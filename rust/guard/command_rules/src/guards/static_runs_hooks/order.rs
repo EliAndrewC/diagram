@@ -33,7 +33,7 @@
 //   past it to the caller's last edit not landed. The landing is matched on the edit's task, not the decide's: the main session's
 //   decides are filed under the task it is deciding, not yet landed, so keyed on that it would be told of an edit landed long before.
 //   A landing line is the main session's, so it lands a builder's edits of its tasks too; an edit with no `task` is landed by none.
-// - A builder (`l7r_lane_facts::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
+// - A builder (`karo_lane_facts::context::builder_transcript`: a subagent's `agent_id`, or the lane runner's headless `--agent builder`, its
 //   log lines its session's with no `by`) is told both tiers' runs, the first tier's `make builder-checks` first and in the
 //   foreground, since `builder_confine_hooks/background.rs` makes a backgrounded one so. A `builder-checks` it started since its last
 //   code edit is a start as `closing-checks` is.
@@ -47,10 +47,10 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::{invoked_for_real, values_for_real};
-use l7r_base::state::field;
-use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::{invoked_for_real, values_for_real};
+use karo_base::state::field;
+use karo_event_log::guards::event_log_hooks::read::pick_jsonl;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
 // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused

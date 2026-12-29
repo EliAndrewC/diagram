@@ -50,8 +50,8 @@ fn crate_step_while(
         if red {
             text.push_str("thread 't::one' panicked at crate_b/src/t.rs:9:5:\n");
             let at =
-                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-            let dir = w.common.join("l7r-events");
+                karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+            let dir = w.common.join("karo-events");
             std::fs::create_dir_all(&dir).unwrap();
             let phase = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
                 "clone": tree.to_string_lossy(), "crates": [CRATE]});

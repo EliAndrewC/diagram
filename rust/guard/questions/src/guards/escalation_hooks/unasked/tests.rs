@@ -4,10 +4,10 @@ use serde_json::{json, Value};
 
 use super::{note, LINE};
 use crate::guards::escalation_hooks::{judge, woken::JUDGE};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane_facts::shown;
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane_facts::shown;
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 const NOTICE: &str = "<task-notification>\n<task-id>b1</task-id>";
 const PEER: &str = "<cross-session-message from=\"u\">done</cross-session-message>";
@@ -164,7 +164,7 @@ impl Told {
 #[test]
 fn the_gm_s_prompt_brings_the_ended_days_figure_once() {
     let t = Told::new("unasked-day");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&t.d.join(".git"))).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&t.d.join(".git"))).unwrap();
     shown::day_ended(&t.d.join(".git"), "yesterday: 3\n");
     assert_eq!(t.prompt(NOTICE), [plain()]);
     assert_eq!(

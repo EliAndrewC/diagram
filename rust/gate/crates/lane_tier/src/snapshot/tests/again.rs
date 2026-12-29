@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use l7r_os::tool::Said;
+use karo_os::tool::Said;
 use serde_json::{json, Value};
 
 use super::super::{again, step, Tier};
@@ -54,7 +54,7 @@ pub(super) fn on_staging(root: &Path, path: &str, text: Option<&str>) {
 pub(super) fn filer(w: &World) -> Rc<Filer> {
     let filer = Rc::new(Filer::default());
     let (own, root) = (Rc::clone(&filer), w.root.clone());
-    l7r_os::testkit::program("timeout", move |dir, args| {
+    karo_os::testkit::program("timeout", move |dir, args| {
         assert!(dir.ends_with("coordinator"), "{}", dir.display());
         let words: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
         assert_eq!(words[..4], ["-k", "10", "600", "env"]);
@@ -69,14 +69,14 @@ pub(super) fn filer(w: &World) -> Rc<Filer> {
         let n = own.asked.borrow().len();
         if let Some(into) = own.told(n - 1, "TASK_FOLD_INTO") {
             let out = format!("task-add: folded into {into} - a note\n");
-            return l7r_os::testkit::says(0, &out);
+            return karo_os::testkit::says(0, &out);
         }
         let at = words.iter().position(|a| a == "--section").unwrap();
         let text = std::fs::read_to_string(&words[at + 1]).unwrap();
         let id = format!("S{n}");
         let file = format!("{TASKS}/{id}.md");
         on_staging(&root, &file, Some(&text.replace("{T}", &id)));
-        l7r_os::testkit::says(0, &format!("task-add: {id} filed in {file}\n"))
+        karo_os::testkit::says(0, &format!("task-add: {id} filed in {file}\n"))
     });
     filer
 }
@@ -123,7 +123,7 @@ pub(super) fn batch(w: &World, now: f64, file: &str, text: &str) {
 
 // The kept outputs of the batch `id`.
 fn kept(w: &World, id: &str) -> PathBuf {
-    w.common.join("l7r-lane/again").join(id)
+    w.common.join("karo-lane/again").join(id)
 }
 
 // Would catch a promotion held for its reports, a test of several left out, a task that does not say where to start or a row without it.
@@ -305,7 +305,7 @@ fn a_rerun_a_stopped_runner_left_is_reported_by_the_next_batch_once() {
     let w = World::new("again-stopped");
     let filer = filer(&w);
     batch(&w, 0.0, "a1.txt", "");
-    let attempts = w.common.join("l7r-lane/attempts");
+    let attempts = w.common.join("karo-lane/attempts");
     std::fs::write(attempts.join("check-1-p1.log"), said(&w, &["t::held"], &[])).unwrap();
     std::fs::write(attempts.join("check-12.log"), said(&w, &["t::other"], &[])).unwrap();
     batch(&w, 1.0, "a2.txt", "");
@@ -341,7 +341,7 @@ fn a_test_that_failed_again_has_a_row_and_no_task() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_filing_past_its_limit_is_ended_with_what_it_started() {
-    let dir = l7r_os::tempdir::TempDir::new("again-limit");
+    let dir = karo_os::tempdir::TempDir::new("again-limit");
     let start = Instant::now();
     let words = ["sh", "-c", "sleep 60 & echo begun; wait"];
     let said = again::within(&dir, "0.5", &words);
@@ -357,7 +357,7 @@ fn a_test_that_passed_only_the_third_time_is_filed_as_passed_and_says_so() {
     let filer = filer(&w);
     let run = said(&w, &[], &["t::x"]);
     batch(&w, 100.0, "rust/c/b.rs", &run);
-    let third = w.common.join("l7r-lane/attempts/check-1-third.log");
+    let third = w.common.join("karo-lane/attempts/check-1-third.log");
     std::fs::write(&third, "").unwrap();
     crate::snapshot::again::third(&third, &run, "rust/c", &["t::x".to_owned()]).unwrap();
     batch(&w, 200.0, "rust/d/b.rs", "");

@@ -1,7 +1,7 @@
 // A glyph unit the round arbiter's ruling discharged. An `ask:` ruling names the units it discharges in its words alone, which no check
 // can read, so the session names them here; without this record a discharged unit reaches the review gate with no verdict and is refused.
 //
-// `l7r-gate reviews discharge --root DIR --ruling TRIGGER UNIT...` records, for each glyph unit owed now, the accept that discharges it
+// `karo-gate reviews discharge --root DIR --ruling TRIGGER UNIT...` records, for each glyph unit owed now, the accept that discharges it
 // and its kind's marks on its map as they read now (`marks::digest`: its tags and text, and the `<defs>` entries they use), in
 // `<git dir>/review-verdicts/<unit>.discharge.json`: beside the verdicts, in the clone's common git dir, which every worktree of it
 // reads. The owed lookup passes over a glyph unit whose record's ruling reads `accept` in that feature and whose
@@ -25,13 +25,13 @@ use crate::record::repo::utc_now;
 use crate::Reply;
 
 const SUFFIX: &str = ".discharge.json";
-const USAGE: &str = "usage: l7r-gate reviews discharge [--root DIR] --ruling TRIGGER UNIT...\n";
+const USAGE: &str = "usage: karo-gate reviews discharge [--root DIR] --ruling TRIGGER UNIT...\n";
 
 // Where unit `slug`'s discharge is recorded: in the git common directory, beside the verdicts. The layout resolver finds it, since a
 // worktree's `.git` is a file and nothing can be joined onto it; None where no repository stands above.
 fn record_of(root: &Path, slug: &str) -> Option<PathBuf> {
     Some(
-        l7r_text::layout::common_dir(root)?
+        karo_text::layout::common_dir(root)?
             .join("review-verdicts")
             .join(format!("{slug}{SUFFIX}")),
     )
@@ -45,11 +45,11 @@ fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 // first of every feature's and the standalone tasks' (an ask is filed under the feature the session was on, not always the one it names).
 fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, String)> {
     let dirs: Vec<PathBuf> = only.map_or_else(
-        || l7r_records::features::rulings::homes(root),
+        || karo_records::features::rulings::homes(root),
         |d| vec![root.join(d)],
     );
     for d in dirs {
-        let log = l7r_records::features::rulings::text(&d);
+        let log = karo_records::features::rulings::text(&d);
         for row in log
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -119,7 +119,7 @@ pub(super) fn take(tree: &Tree, units: &mut Vec<Unit>) -> Vec<Discharged> {
     taken
 }
 
-// `l7r-gate reviews discharge`'s command line: every unit judged first, then each recorded - or none, and every refusal listed.
+// `karo-gate reviews discharge`'s command line: every unit judged first, then each recorded - or none, and every refusal listed.
 // PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -137,7 +137,7 @@ pub fn cli(args: &[String]) -> Reply {
     else {
         return reply(
             String::new(),
-            format!("l7r-gate reviews discharge: {asked} is not a git repository\n"),
+            format!("karo-gate reviews discharge: {asked} is not a git repository\n"),
             1,
         );
     };
@@ -145,7 +145,7 @@ pub fn cli(args: &[String]) -> Reply {
     let refuse = |why: String| {
         reply(
             String::new(),
-            format!("l7r-gate reviews discharge: refused - {why}\n"),
+            format!("karo-gate reviews discharge: refused - {why}\n"),
             1,
         )
     };
@@ -170,7 +170,7 @@ pub fn cli(args: &[String]) -> Reply {
         }
         let Some(u) = owed.iter().find(|u| &u.slug() == slug) else {
             refused.push(format!(
-                "{slug} is not owed now (`l7r-gate reviews owed --landing` lists what is)"
+                "{slug} is not owed now (`karo-gate reviews owed --landing` lists what is)"
             ));
             continue;
         };

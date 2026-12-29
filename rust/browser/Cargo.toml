@@ -1,8 +1,8 @@
 # The ONE browser crate (feature 449 T146, phase 4's S3a, the round arbiter's `ask:449-phase4-slices` Q4 and `ask:449-T80-order` step 4):
 # headless Chromium driven over the DevTools protocol, for the source archive's fetch (`archive.py`'s `Browser`, whose logic is the
 # gate's `archive` crate), the depiction bundle's glyph crop (`glyph_crop.py`) and, at S7, `page_lit`'s pixel reads - never a second
-# browser crate, never a Playwright dependency. Its own binary, `l7r-browser`, which `scripts/gates/l7r-gate.sh browser ...` builds
-# and runs: neither the gate (`l7r-gate`) nor the guard (`l7r-guard`) depends on it, so neither build ever compiles it.
+# browser crate, never a Playwright dependency. Its own binary, `l7r-browser`, which `scripts/gates/karo-gate.sh browser ...` builds
+# and runs: neither the gate (`karo-gate`) nor the guard (`karo-guard`) depends on it, so neither build ever compiles it.
 #
 # NO CDP CLIENT CRATE AND NO WEBSOCKET (a decision the ruling left open): Chromium speaks the protocol over two pipes as NUL-delimited
 # JSON (`--remote-debugging-pipe`, fds 3 and 4, the transport Playwright itself uses), so serde_json alone carries it - chromiumoxide
@@ -15,7 +15,7 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (the key of a kept result): the pinned Chromium's version, `include_str!`'d.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/container/chromium.pin"]
 
 [lib]
@@ -26,7 +26,7 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 # with `testkit`, as every gate crate's test build compiles it (`checks`' `guard_deps/feature_sets.rs`)
-l7r_os = { path = "../guard/shared/os", features = ["testkit"] }
+karo_os = { path = "../guard/shared/os", features = ["testkit"] }
 
 [[bin]]
 name = "l7r-browser"

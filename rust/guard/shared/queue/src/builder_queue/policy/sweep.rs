@@ -14,7 +14,7 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time::Instant;
 
-use l7r_lane::lane_wake::Reading;
+use karo_lane::lane_wake::Reading;
 
 use super::{held, Ranking, Tree};
 use crate::builder_queue::facts::git_ok;
@@ -39,8 +39,8 @@ const STARTS_MOVE: [&str; 6] = [
     "builder-pool.json",
     "builder-pool.log",
     "task-starts.jsonl",
-    "l7r-lane/lane.jsonl",
-    "l7r-lane/repairs.jsonl",
+    "karo-lane/lane.jsonl",
+    "karo-lane/repairs.jsonl",
     "worktrees",
 ];
 
@@ -60,9 +60,9 @@ struct Asked {
 
 impl Asked {
     fn read(clone: &Path, logs: &Reading) -> Self {
-        let _tips = l7r_os::ref_tips::Reading::begin(); // as `repairs::offer`'s
+        let _tips = karo_os::ref_tips::Reading::begin(); // as `repairs::offer`'s
         let common = logs.common();
-        let mut held = l7r_text::builder_pool::read(common);
+        let mut held = karo_text::builder_pool::read(common);
         held.retain(|t| !t.free());
         let ready = crate::builder_queue::repairs::offer_in(&held, logs).ready;
         let lines = [
@@ -80,7 +80,7 @@ impl Asked {
                 .map(|f| super::kept::stat(&common.join(f)))
                 .collect(),
             repairs: ready.into_iter().map(|r| r.id).collect(),
-            early: super::early::standing(common, clone, l7r_os::iso::now())
+            early: super::early::standing(common, clone, karo_os::iso::now())
                 .into_iter()
                 .map(|e| e.name)
                 .collect(),
@@ -148,7 +148,7 @@ pub(super) fn ranked(clone: &Path, logs: &Reading, rank: impl FnOnce() -> Rankin
 // `r` over the pool as it now stands: the work of each tree taken since it was made is gone, and so is what overlaps that tree
 // ([`held::unclash`]), said as a ranking says it.
 fn less(mut r: Ranking, clone: &Path, logs: &Reading) -> Ranking {
-    let mut now = l7r_text::builder_pool::read(logs.common());
+    let mut now = karo_text::builder_pool::read(logs.common());
     now.retain(|t| !t.free());
     let was = std::mem::replace(&mut r.held, now);
     let new: Vec<Tree> = r

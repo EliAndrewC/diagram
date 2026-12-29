@@ -2,12 +2,12 @@
 // the holder's. Two shapes are tried: lines filed under no feature (`_unassigned.jsonl`, marked `fallback`), and lines in one feature's
 // log under a stale task while the tree was held for another feature.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -63,7 +63,7 @@ fn world(d: &Path) {
 
 #[test]
 fn a_pool_tree_s_phase_line_moves_to_its_holder_s_feature_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-hold");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-hold");
     world(&d);
     let ev = d.join("events");
     let unfiled = [

@@ -33,7 +33,7 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed, by: &Readings) ->
     if state == PROBE_FAILED {
         return reply(
             String::new(),
-            format!("l7r-gate reviews prereq verdict: nothing recorded for {map} - {PROBE_FIX}"),
+            format!("karo-gate reviews prereq verdict: nothing recorded for {map} - {PROBE_FIX}"),
             1,
         );
     }
@@ -41,7 +41,7 @@ pub(super) fn verdict_cli(clone: &Path, map: &str, p: &Parsed, by: &Readings) ->
         return reply(
             String::new(),
             format!(
-                "l7r-gate reviews prereq: verdict must be one of {}\n",
+                "karo-gate reviews prereq: verdict must be one of {}\n",
                 VERDICTS.join(", ")
             ),
             1,

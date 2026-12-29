@@ -3,7 +3,7 @@
 // `git mv`, which git refuses on a path still in conflict, so `staging`'s copy is taken before the move; otherwise the hand-in would stick
 // with the archive's conflicts left in its tree. The hand-in commits, `staging`'s part renumbered after the work's, the stray copy gone.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, SPEC, STAGING};
 
@@ -14,7 +14,7 @@ fn ticked(tree: &std::path::Path, task: &str) -> Vec<String> {
         &format!("{SPEC}/tasks-done.md"),
         &format!("# 900-flow - ticked\n\n- [x] {task} ticked\n"),
     );
-    l7r_records::features::archive::fold(&tree.join(SPEC), true).unwrap()
+    karo_records::features::archive::fold(&tree.join(SPEC), true).unwrap()
 }
 
 #[test]
@@ -137,7 +137,7 @@ fn a_hand_in_that_renumbered_the_part_its_base_renumbered_commits_its_own_copy()
         let to = format!("tasks-done/{n:03}-T90-T90.md");
         let archive = tree.join(SPEC).join("archive");
         let read = |rel: &str| std::fs::read_to_string(archive.join(rel)).unwrap();
-        let text = l7r_records::features::archive::merge::renumbered(&read(part), part, &to);
+        let text = karo_records::features::archive::merge::renumbered(&read(part), part, &to);
         let index = read("index.json").replace(part, &to);
         std::fs::write(archive.join(&to), text.unwrap()).unwrap();
         std::fs::write(archive.join("index.json"), index).unwrap();

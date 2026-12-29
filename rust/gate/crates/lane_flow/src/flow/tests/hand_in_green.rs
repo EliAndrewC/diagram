@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{World, STAGING, WORK};
 
@@ -17,7 +17,7 @@ fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_stagin
     let script = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")
         .join(WRITER);
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &w.tree.join(WRITER),
         &std::fs::read_to_string(script).unwrap(),
     );
@@ -25,7 +25,7 @@ fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_stagin
     // its ledger row
     put(&w.tree, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
     put(&w.tree, "docs/process/FLOW_RULE/why.md", "Why.\n");
-    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.tree, &["FLOW_RULE"])
+    karo_gate_process_checks::checks::process_idents::regenerate_refs(&w.tree, &["FLOW_RULE"])
         .unwrap();
     let pass = serde_json::json!({"date": "2026-12-13", "check": "process-format", "agent": "flow-format",
         "subject": "Review of FLOW_RULE - feature 900-flow, task T01", "segment": 0, "wall": "5 s",
@@ -59,5 +59,5 @@ fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_stagin
     assert!(rows.contains("FLOW_RULE"), "{rows}");
     let list = format!("{tip}:docs/process/FLOW_RULE/refs.json");
     let list = git(&w.root, &["show", &list]);
-    assert!(list.contains(l7r_records::ledger::folder::DIR), "{list}");
+    assert!(list.contains(karo_records::ledger::folder::DIR), "{list}");
 }

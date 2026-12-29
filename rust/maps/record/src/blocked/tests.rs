@@ -1,6 +1,6 @@
 use super::{blocked, domains, host, load, refusal, type_name, Rule};
-use l7r_os::tempdir::TempDir;
-use l7r_text::pyjson::value_repr;
+use karo_os::tempdir::TempDir;
+use karo_text::pyjson::value_repr;
 use serde_json::json;
 
 fn dir_with(text: Option<&str>) -> TempDir {

@@ -5,8 +5,8 @@
 
 use std::cell::RefCell;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_lane_snapshot::run::step;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_lane_snapshot::run::step;
 use serde_json::{json, Value};
 
 use super::bisect::{env, handed, lines, world_of};
@@ -31,11 +31,11 @@ const MAKEFILE: &str = concat!(
 #[test]
 fn a_batch_with_two_refused_changes_ejects_both_in_one_attempt() {
     let w = world_of("flow-rows-again", MAKEFILE, &|root| {
-        let at = root.join("scripts/gates/l7r-gate.sh");
-        put(root, "scripts/gates/l7r-gate.sh", LAUNCHER);
+        let at = root.join("scripts/gates/karo-gate.sh");
+        put(root, "scripts/gates/karo-gate.sh", LAUNCHER);
         let exec = std::os::unix::fs::PermissionsExt::from_mode(0o755);
         std::fs::set_permissions(at, exec).unwrap();
-        git(root, &["add", "-f", "scripts/gates/l7r-gate.sh"]);
+        git(root, &["add", "-f", "scripts/gates/karo-gate.sh"]);
     });
     let one = handed(&w, "T03", &[("notes/a.md", "a\n")], None);
     let two = handed(&w, "T04", &[("notes/b.md", "b\n")], None);

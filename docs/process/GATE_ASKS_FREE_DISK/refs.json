@@ -55,7 +55,7 @@
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
     "scripts/make/gate.mk",
     "scripts/make/lane.mk",
-    "tests/hooks/test-l7r-guard.sh",
+    "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-scratch-sweep-hooks.sh"
   ],
   "names": [
@@ -174,7 +174,7 @@
       "rule": "GATE_ASKS_FREE_DISK.asked_first"
     },
     {
-      "file": "tests/hooks/test-l7r-guard.sh",
+      "file": "tests/hooks/test-karo-guard.sh",
       "rule": "GATE_ASKS_FREE_DISK.floor_waits_for_guard"
     },
     {

@@ -6,12 +6,12 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_base::make::targets;
-use l7r_base::state::field;
-use l7r_hooks::guards::feature_approval_hooks::problem;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::make::targets;
+use karo_base::state::field;
+use karo_hooks::guards::feature_approval_hooks::problem;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -24,7 +24,7 @@ pub const GUARD: Guard = Guard {
 const GUARDED: [&str; 2] = ["budget-change", "budget-program"];
 
 static WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r#"(?<![\w-])WORDS=(?:"([^"]*)"|'([^']*)'|(\S+))"#)
+    karo_text::regex::build(r#"(?<![\w-])WORDS=(?:"([^"]*)"|'([^']*)'|(\S+))"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

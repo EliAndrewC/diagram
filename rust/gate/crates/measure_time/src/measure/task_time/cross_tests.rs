@@ -139,21 +139,21 @@ fn pool() -> String {
 }
 
 // The fixture's clone, event log, pool log and transcripts under a scratch directory `name`, returned.
-fn fixture(name: &str) -> l7r_os::tempdir::TempDir {
+fn fixture(name: &str) -> karo_os::tempdir::TempDir {
     fixture_with(name, &[])
 }
 
 // [`fixture`] with `extra` lines added to its event log.
-fn fixture_with(name: &str, extra: &[Value]) -> l7r_os::tempdir::TempDir {
-    let d = l7r_gate_core::ci::fixtures::no_repo(name);
+fn fixture_with(name: &str, extra: &[Value]) -> karo_os::tempdir::TempDir {
+    let d = karo_gate_core::ci::fixtures::no_repo(name);
     let git = d.join("root/.git");
-    std::fs::create_dir_all(git.join("l7r-events")).unwrap();
+    std::fs::create_dir_all(git.join("karo-events")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));
     let text = lines().iter().chain(extra).fold(String::new(), |mut t, v| {
         let _ = writeln!(t, "{v}");
         t
     });
-    std::fs::write(git.join("l7r-events/451-x.jsonl"), text).unwrap();
+    std::fs::write(git.join("karo-events/451-x.jsonl"), text).unwrap();
     std::fs::write(git.join("builder-pool.log"), pool()).unwrap();
     let tu = |id: &str, cmd: &str| {
         format!(

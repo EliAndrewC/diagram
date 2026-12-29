@@ -14,7 +14,7 @@ use super::stale_sheet_counts;
 pub(crate) fn every_pool_sheet_s_notes_type_the_counts_it_draws(sheets: &[(&Path, &str)]) {
     for &(svg, text) in sheets {
         let notes =
-            l7r_gate_core::record::read_text(&svg.with_extension("notes.md")).unwrap_or_default();
+            karo_gate_core::record::read_text(&svg.with_extension("notes.md")).unwrap_or_default();
         let stale = stale_sheet_counts(&notes, text).unwrap();
         // the fix rides in the compared value, so a failure prints it beside the sheet and its stale counts
         assert_eq!(
@@ -33,7 +33,7 @@ fn notes_with_blocks(root: &Path) -> Vec<PathBuf> {
         .iter()
         .map(|m| m.file(".notes.md"))
         .filter(|notes| {
-            l7r_gate_core::record::read_text(notes).is_ok_and(|t| t.contains(super::BEGIN))
+            karo_gate_core::record::read_text(notes).is_ok_and(|t| t.contains(super::BEGIN))
         })
         .collect();
     out.sort();
@@ -55,11 +55,11 @@ pub(crate) fn every_census_block_is_its_manifest_s(root: &Path) {
     // the hamlets with no census block ride in the compared value
     assert_eq!(missing, Vec::<&str>::new());
     for notes in with {
-        let text = l7r_gate_core::record::read_text(&notes).unwrap();
+        let text = karo_gate_core::record::read_text(&notes).unwrap();
         let shown = notes.display().to_string();
         let manifest = PathBuf::from(format!("{}.json", shown.trim_end_matches(".notes.md")));
-        let m =
-            l7r_text::pyjson::loads(&l7r_gate_core::record::read_text(&manifest).unwrap()).unwrap();
+        let m = karo_text::pyjson::loads(&karo_gate_core::record::read_text(&manifest).unwrap())
+            .unwrap();
         let (i, j) = (
             text.find(super::BEGIN).unwrap(),
             text.find(super::END).unwrap(),

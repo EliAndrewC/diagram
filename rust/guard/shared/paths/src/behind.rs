@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_check_rounds::checks::git_stdout;
+use karo_check_rounds::checks::git_stdout;
 
 // The files of `tree` whose uncommitted state stops its checkout of `to`: a tracked file changed since HEAD that `to` holds differently
 // from HEAD, and an untracked file, not ignored, that `to` has and HEAD does not. Sorted, each once.
@@ -32,7 +32,7 @@ pub fn stopping(tree: &Path, to: &str) -> Vec<String> {
         "HEAD",
         to,
     ]);
-    let untracked = l7r_base::untracked::under(tree, &[]);
+    let untracked = karo_base::untracked::under(tree, &[]);
     let mut out: Vec<String> = changed
         .into_iter()
         .filter(|p| moved.contains(p))

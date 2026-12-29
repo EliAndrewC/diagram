@@ -125,12 +125,12 @@ check "a pipe into pytest"                     ok      'cat x | pytest -q'
 check "a pytest word in a quoted -c program"   ok      "python3 -I -c 'print(\"pytest\")'"
 check "grep -c with pytest in its pattern"     ok      'grep -c "a|pytest" notes.txt'
 # GUARD_EDIT_OK: feature 449 T028 - FR-005: a replacement's binary goes through make too
-names_a_target "the guards' binary run directly" "$HOME/.cache/l7r-cargo-target/x/release/l7r-guard --only a PreToolUse"
+names_a_target "the guards' binary run directly" "$HOME/.cache/l7r-cargo-target/x/release/karo-guard --only a PreToolUse"
 names_a_target "the hamlet binary run directly"  "target/release/hamlet pool/hamlets/x/x.spec.json"
-names_a_target "the gate's binary run directly"  "$HOME/.cache/l7r-cargo-target/x/release/l7r-gate --version"
-names_a_target "...from the tools' profile (T95)" "$HOME/.cache/l7r-cargo-target/x/tool/l7r-gate --version"
-check "the gate's wrapper is not the binary"    ok      "scripts/gates/l7r-gate.sh --version"
-check "the guards' wrapper is not the binary"  ok      "scripts/hooks/l7r-guard.sh --version"
+names_a_target "the gate's binary run directly"  "$HOME/.cache/l7r-cargo-target/x/release/karo-gate --version"
+names_a_target "...from the tools' profile (T95)" "$HOME/.cache/l7r-cargo-target/x/tool/karo-gate --version"
+check "the gate's wrapper is not the binary"    ok      "scripts/gates/karo-gate.sh --version"
+check "the guards' wrapper is not the binary"  ok      "scripts/hooks/karo-guard.sh --version"
 check "make hamlet is the compliant form"      ok      "make hamlet SPEC=pool/hamlets/x/x.spec.json"
 
 echo
@@ -191,11 +191,11 @@ EOF"
 # this repository, wherever it stands: a case that names a folder needs it on the disk, and a path written out had none in a copy (F532.T92)
 HELD=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 # Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
-check "S2220: a guard source in a builder's tree" ok      "cd /diagram/.worktrees/b6; sed -i 's/a/b/' rust/guard/src/lib.rs"
+check "S2220: a guard source in a builder's tree" ok      "cd /karo/.worktrees/b6; sed -i 's/a/b/' rust/guard/src/lib.rs"
 check "S2541: a piece of the Makefile there"     ok      "cd /w/.worktrees/b6; sed -i 's/a/b/' scripts/make/a.mk"
 check "S2541: a hook entry there"                blocked "cd /w/.worktrees/b6; sed -i 's/a/b/' .claude/settings.json"
 check "T229: sed -i over a guard source"         blocked "cd $HELD; sed -i 's/a/b/' rust/guard/command_rules/src/guards/make_only_hooks.rs"
-check "T229: a heredoc into the dispatcher script" blocked "cat > scripts/hooks/l7r-guard.sh <<'EOF'
+check "T229: a heredoc into the dispatcher script" blocked "cat > scripts/hooks/karo-guard.sh <<'EOF'
 x
 EOF"
 check "T229: a guard's test file is ordinary"    ok      "cat >> rust/guard/command_rules/src/guards/make_only_hooks/tests.rs <<'EOF'
@@ -236,8 +236,8 @@ check "a quoted sed -i in scratch"                ok      "sed -i 's/a/b/' /tmp/
 check "a Python write standing in scratch"        ok      "cd /tmp/q && python3 -c \"import json;d=json.load(open('.settings/switches.toml'));json.dump(d,open('.settings/switches.toml','w'))\""
 check "...quoted, beside a write it cannot see"   blocked "cp Makefile /tmp/q/Makefile; ls | xargs sed -i 's/a/b/' Makefile"
 check "...quoted, beside one it cannot place"     blocked "sed -i 's/a/b/' /tmp/q/Makefile; F=\$(ls); sed -i 's/a/b/' \$F/Makefile"
-check "...a cd a CDPATH carries out of scratch"   blocked "cd /tmp/q && CDPATH=/diagram/.worktrees cd s && printf x > Makefile"
-check "...a program that leaves scratch"          blocked "cd /tmp/q && python3 -c \"import os; os.chdir('/diagram/.worktrees/s'); open('Makefile','w')\""
+check "...a cd a CDPATH carries out of scratch"   blocked "cd /tmp/q && CDPATH=/karo/.worktrees cd s && printf x > Makefile"
+check "...a program that leaves scratch"          blocked "cd /tmp/q && python3 -c \"import os; os.chdir('/karo/.worktrees/s'); open('Makefile','w')\""
 # ...and a git worktree there of a project repository is a project tree, its commits reaching the repository (review round 2)
 WTP=$(mktemp -d); git -C "$WTP" init -q; git -C "$WTP" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
 WTS=$(mktemp -d); git -C "$WTP" worktree add -q --detach "$WTS/wt" 2>/dev/null; WAS_CM=${CLONE_MAIN-}; export CLONE_MAIN="$WTP"
@@ -315,7 +315,7 @@ python3 -I - <<'EOF'
 import json,glob,subprocess,re,collections
 from datetime import datetime
 seen=set(); wide=[]
-for f in glob.glob('.git/l7r-events/*.jsonl'):
+for f in glob.glob('.git/karo-events/*.jsonl'):
     for line in open(f,errors='replace'):
         if '"cover-build"' not in line: continue
         e=json.loads(line)
@@ -328,7 +328,7 @@ prev=None; tally=collections.Counter(); secs=collections.Counter()
 for w in wide:
     d=round((datetime.fromisoformat(w['t1'].replace('Z','+00:00'))-datetime.fromisoformat(w['t0'].replace('Z','+00:00'))).total_seconds())
     if prev is None: prev=w; continue
-    out=subprocess.run(['git','-C','/diagram','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
+    out=subprocess.run(['git','-C','/karo','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
     files=set(l for l in out.split('\n') if l.startswith('rust/'))
     gl=[f for f in files if f.startswith('rust/guard/') and not istest(f) and (f.startswith('rust/guard/src/shared') or f.startswith(gm))]
     gh=[f for f in files if f.startswith('rust/guard/src/') and not istest(f) and f not in gl]
@@ -399,12 +399,12 @@ echo "6. FREE TEXT REACHES A RECIPE'S TOOL UNCHANGED, THE SHELL NEVER READING IT
 # A recipe that stopped before its last call is red: the hand-in's case once passed on the layout call's MSG alone, no hand-in reached.
 MK=${MAKEFILE_UNDER_TEST:-}; [ -n "$MK" ] || { MK="$GUARD_LOG_ROOT/makefile-whole"; makefile_text "$HERE/../.." > "$MK"; }
 FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/.settings"; cp "$MK" "$FX/Makefile"; mkdir -p "$FX/.settings" && : > "$FX/.settings/switches.toml"
-cat > "$FX/scripts/gates/l7r-gate.sh" <<'STUB'
+cat > "$FX/scripts/gates/karo-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state"|"measure trials") exit 0 ;; "layout switch-home"|"layout coordinator") git rev-parse --show-toplevel; exit 0 ;; "lane setting-filed") printf '%s\n' "${MSG-}" > "$(git rev-parse --show-toplevel)/.setting"; exit 0 ;; "switches set") printf '%s\n' "$@" > .settings/switches.toml ;; esac
 { printf '%s\n' "$@"; printf 'TICK_NOTE=%s\n' "${TICK_NOTE-}"; printf 'MSG=%s\n' "${MSG-}"; } > "$(git rev-parse --show-toplevel)/.argv"
 STUB
-chmod +x "$FX/scripts/gates/l7r-gate.sh"
+chmod +x "$FX/scripts/gates/karo-gate.sh"
 mkdir -p "$FX/http:/a.example"; touch "$FX/http:/a.example/p1"  # what http://a.example/p? and p* would glob to, were globbing on
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 git -C "$FX" init -q && git -C "$FX" add -A && git -C "$FX" commit -qm fixture
@@ -440,7 +440,7 @@ arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "
 # $(FILES), so the shell read a redirection ("cannot open id: No such file") and the target never ran. It catches any of them pasting it again.
 # Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
 P1='research/site/q/<id>.html'; P2='http:/a.example/p?'; P3='a$b`>ran1`'; PS="$P1"$'\n'"$P2"$'\n'"$P3"
-for s in land-tooling state-sync gates/review-tree; do printf '#!/bin/sh\n[ "$1" = push ] || exec "$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" "$@"\n' > "$FX/scripts/$s.sh"; chmod +x "$FX/scripts/$s.sh"; done
+for s in land-tooling state-sync gates/review-tree; do printf '#!/bin/sh\n[ "$1" = push ] || exec "$(git rev-parse --show-toplevel)/scripts/gates/karo-gate.sh" "$@"\n' > "$FX/scripts/$s.sh"; chmod +x "$FX/scripts/$s.sh"; done
 arrives "a list of paths: make rule-history FILES=" "$PS" rule-history RULE=A.one FILES="$P1 $P2 $P3"
 arrives "a list of paths: make land-tooling FILES=" "$PS" land-tooling FILES="$P1 $P2 $P3"
 arrives "a list of paths: make verify FILES=" "$PS" verify T=T1 F=9 FILES="$P1 $P2 $P3"
@@ -449,7 +449,7 @@ arrives "a list of paths as one argument: make arbiter-ask FILES=" "$P1 $P2 $P3"
 # by `MSG="$(printf ...)" make builder-done ... MSG="$MSG"`, where the shell expands $MSG before its prefix assignment holds, so
 # make was given an EMPTY MSG on its command line, which masks the environment's): the refusal of an empty one names that trap.
 # The hand-in is said to be held (500 T89), so the recipe runs here: else it starts over through last-run.sh, which the fixture lacks.
-L7R_HAND_IN_HELD=1 arrives "a multi-line MSG as make's argument: make builder-done MSG=" "land"$'\n'"--hand-in"$'\n'"T1"$'\n'"9"$'\n'"TICK_NOTE="$'\n'"MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
+KARO_HAND_IN_HELD=1 arrives "a multi-line MSG as make's argument: make builder-done MSG=" "land"$'\n'"--hand-in"$'\n'"T1"$'\n'"9"$'\n'"TICK_NOTE="$'\n'"MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
 
 Decisions: none"
 o=$(cd "$FX" && MSG="from the environment" make --no-print-directory builder-done T=T1 F=9 MSG="" 2>&1)
@@ -562,11 +562,11 @@ out=$( cd "$FX" && make --no-print-directory map GEN=pool/hamlets/x/x.gen.py 2>&
 # Asserts EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused.
 O="$GUARD_LOG_ROOT/own"; mkdir -p "$O/rust/gate/crates/plan" "$O/rust/guard/questions"; echo a | tee "$O/rust/gate/crates/plan/a.rs" > "$O/rust/guard/questions/a.rs"
 git init -q -b develop "$O"; git -C "$O" add -A; git -C "$O" -c user.name=t -c user.email=t@t commit -qm one; git -C "$O" worktree add -q --detach "$O/.worktrees/b1"
-names_a_target "the gate's own build, the gate unchanged"   "cd $O/.worktrees/b1 && L7R_GATE_OWN_BUILD=1 make decide"
-names_a_target "the guard's own build, the guard unchanged" "cd $O/.worktrees/b1 && L7R_GUARD_OWN_BUILD=1 make guard-messages SUITE=batching"
-check "...with a reason" ok "cd $O/.worktrees/b1 && OWN_BUILD_OK='the kept one misreads this' L7R_GATE_OWN_BUILD=1 make decide"
+names_a_target "the gate's own build, the gate unchanged"   "cd $O/.worktrees/b1 && KARO_GATE_OWN_BUILD=1 make decide"
+names_a_target "the guard's own build, the guard unchanged" "cd $O/.worktrees/b1 && KARO_GUARD_OWN_BUILD=1 make guard-messages SUITE=batching"
+check "...with a reason" ok "cd $O/.worktrees/b1 && OWN_BUILD_OK='the kept one misreads this' KARO_GATE_OWN_BUILD=1 make decide"
 echo b >> "$O/.worktrees/b1/rust/gate/crates/plan/a.rs"
-check "...the tool's own code changed" ok "cd $O/.worktrees/b1 && L7R_GATE_OWN_BUILD=1 make decide"
+check "...the tool's own code changed" ok "cd $O/.worktrees/b1 && KARO_GATE_OWN_BUILD=1 make decide"
 
 echo
 echo "passed $PASS, failed $FAIL"

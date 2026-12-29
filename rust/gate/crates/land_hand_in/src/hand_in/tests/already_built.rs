@@ -6,10 +6,10 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Started};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Started};
 
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
@@ -20,7 +20,7 @@ const STAGING: &str = "refs/heads/staging";
 
 // 9001's tasks at commit `at`, as every reader lists them.
 fn listed(root: &Path, at: &str) -> String {
-    l7r_records::features::tasks::all_text_at(root, at, "9001")
+    karo_records::features::tasks::all_text_at(root, at, "9001")
 }
 
 // The lines [`listed`] has of the task `id`.
@@ -135,7 +135,7 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
 fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
     let (_dir, root, tree) = world("built-decided");
     let section = "### T01 (why)\n\n- **Approach**: the lock, kept.\n";
-    l7r_gate_core::ci::fixtures::task_text(&root, HOME, "T01", section);
+    karo_gate_core::ci::fixtures::task_text(&root, HOME, "T01", section);
     filed(
         &root,
         "9001 T01: built by hand",
@@ -257,7 +257,7 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
         (&was, &head),
     );
     // a task never filed: task-withdraw's own refusal, the tree put back where it stood
-    let one = l7r_gate_core::ci::fixtures::task_file(HOME, "T01");
+    let one = karo_gate_core::ci::fixtures::task_file(HOME, "T01");
     std::fs::remove_file(root.join(one)).unwrap();
     commit(&root, "T01 gone", &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
@@ -271,7 +271,7 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
 #[test]
 fn a_task_ticked_on_staging_meanwhile_commits_nothing_and_frees_the_tree() {
     let (_dir, root, tree) = world("built-ticked");
-    l7r_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
+    karo_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
     commit(&root, "T01 ticked", &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);
@@ -293,7 +293,7 @@ fn a_task_ticked_on_staging_meanwhile_commits_nothing_and_frees_the_tree() {
 #[test]
 fn of_two_tasks_the_one_ticked_meanwhile_is_left_and_the_other_withdrawn() {
     let (_dir, root, tree) = world("built-ticked-one");
-    l7r_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
+    karo_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
     filed(&root, "T01 ticked", &["T03 three"], &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = of(&root, STAGING, "T01");
@@ -316,7 +316,7 @@ fn of_two_tasks_the_one_ticked_meanwhile_is_left_and_the_other_withdrawn() {
 
 // The staging that holds T01 as 9001's last open box.
 fn last_box(root: &Path) -> String {
-    l7r_gate_core::ci::fixtures::tick(root, HOME, &["T02"]);
+    karo_gate_core::ci::fixtures::tick(root, HOME, &["T02"]);
     commit(root, "T02 done", &[]);
     git(root, &["update-ref", STAGING, "HEAD"]);
     tip(root)
@@ -580,7 +580,7 @@ fn a_hand_in_that_ended_is_named_in_the_pool_s_log_and_writes_no_usage_line() {
     };
     let ran = || crate::hand_in::cli_held(&args, &tree, &var, &crate::NoHold);
     let ended = || {
-        let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG));
+        let log = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG));
         let log = log.unwrap_or_default();
         let rows = log.lines().map(|l| serde_json::from_str(l).unwrap());
         let ended = rows.filter(|r: &serde_json::Value| r["event"] == "withdrawn");
@@ -595,7 +595,7 @@ fn a_hand_in_that_ended_is_named_in_the_pool_s_log_and_writes_no_usage_line() {
     let said = ran();
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(ended(), ["9001 T01"]);
-    assert!(!common.join("l7r-events/usage").exists());
+    assert!(!common.join("karo-events/usage").exists());
 }
 
 // A tree a stopped hand-in left at staging's tip: the commits since its start that staging holds are no change of its own.

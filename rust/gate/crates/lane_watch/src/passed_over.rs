@@ -15,11 +15,11 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::scatter;
-use l7r_gate_core::Reply;
-use l7r_lane::pool_hold;
-use l7r_os::iso;
-use l7r_queue::builder_queue::policy::held::Crates;
+use karo_gate_core::scatter;
+use karo_gate_core::Reply;
+use karo_lane::pool_hold;
+use karo_os::iso;
+use karo_queue::builder_queue::policy::held::Crates;
 
 use crate::watchdog::reply;
 use free::{Ground, Kept, Moment};
@@ -92,7 +92,7 @@ fn known(
     // each task's id as a file is named by it
     let file = |name: &str| {
         let (key, id) = name.split_once(' ').unwrap_or_default();
-        if key == l7r_text::names::STANDALONE {
+        if key == karo_text::names::STANDALONE {
             id.to_owned()
         } else {
             format!("F{key}.{id}")
@@ -342,7 +342,7 @@ impl Asks for Clone<'_> {
         crate::git::git(self.0, args)
     }
     fn batch(&self, names: String) -> Option<Vec<u8>> {
-        l7r_os::objects::batch(self.0, names)
+        karo_os::objects::batch(self.0, names)
     }
 }
 
@@ -358,7 +358,7 @@ fn cli_in(common: &Path, asked: (&str, &str), now: &str, asks: &dyn Asks) -> Rep
         Ok(s) => s,
         Err(why) => return refused(why),
     };
-    let log = common.join(l7r_text::names::POOL_LOG);
+    let log = common.join(karo_text::names::POOL_LOG);
     let text = match std::fs::read(&log) {
         Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
         Err(e) => return refused(format!("{} could not be read: {e}", log.display())),

@@ -36,12 +36,12 @@ which the loss goes on; escalation-check's level then stands in place of the ask
 guard reads for this: escalation-check cuts such a question, with "decide it, go on".
 
 `whole_list_on_return`: he starts long work, leaves, and comes back asking how it goes; he named that as the time to raise what is open,
-all three levels. Three hours is a GUESS (`L7R_GM_BACK_S`). His words for a return are matched too, by a fixed list of phrases, since he
+all three levels. Three hours is a GUESS (`KARO_GM_BACK_S`). His words for a return are matched too, by a fixed list of phrases, since he
 can be back sooner; another wording passes, and the daily list is the floor under it.
 
 `said_until_answered`: nothing counts as heard because it was sent, since a message in a long session is easily missed. The Stop records
 each question that a final message puts to him: a line with its id and more than five words (a GUESS), because a bare id asks him nothing.
-The day is his, on his clock. The hour for an urgent one is a GUESS (`L7R_GM_URGENT_S`); the watchdog wakes the session for it, and stops
+The day is his, on his clock. The hour for an urgent one is a GUESS (`KARO_GM_URGENT_S`); the watchdog wakes the session for it, and stops
 when he has been silent as long as a return takes. The Stop holds the main session alone: one the lane's runner started, another session's
 child or a subagent does not talk to him. It refuses once a message, so a turn can always end.
 

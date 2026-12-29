@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::knobs;
-use l7r_project::Names;
+use karo_lane_facts::knobs;
+use karo_project::Names;
 
 // The knob that holds `manifest`, a crate's `Cargo.toml` under `root`, out of a run; none where no line of `held` names the crate, or the
 // knob is on, no knob, or cannot be read: every check is whole then.
@@ -53,7 +53,7 @@ pub(super) fn nothing(said: &str, cmd: &str) -> crate::Reply {
     crate::Reply {
         stdout: format!(
             "{said}rust-checks: no Rust crate under {}/ - nothing to {cmd}\n",
-            l7r_gate_rustc_base::CRATES
+            karo_gate_rustc_base::CRATES
         ),
         stderr: String::new(),
         code: 0,

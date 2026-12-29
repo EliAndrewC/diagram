@@ -1,7 +1,7 @@
 // A PAGE THAT AN AGENT FILE REPEATS, THROUGH THE FLOW: a page of guidelines reaches `staging` with its copies as they were, T01's hand-in
 // lands on it, and the promotion takes both with the copies written again (S1777), as the project's program gives their text (F532.T96).
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{handed, listed, World, DEVELOP, STAGING};
 

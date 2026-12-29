@@ -25,8 +25,8 @@ everything that does not deserve their attention, and to say why each cut is a c
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 
-Everything you read and run is in the TREE the dispatch names (a worktree under `/diagram/.worktrees/`), never in
-`/diagram`, the one checkout, which holds landed `main` only and may not carry this session's work. Use absolute paths under
+Everything you read and run is in the TREE the dispatch names (a worktree under `/karo/.worktrees/`), never in
+`/karo`, the one checkout, which holds landed `main` only and may not carry this session's work. Use absolute paths under
 that tree - a Bash call keeps no working directory - and write every git call as `git -C <tree>`.
 
 ## Why you exist

@@ -37,7 +37,7 @@
 // faster than a crate at a time, and it was slower where most crates are red.
 //
 // VALIDATION'S LINT CAN TAKE ONE WIDE SLOT ([`wide`]): `rust lint --wide`, `make static`'s, runs every owed crate's passes under one
-// wide slot, as many at once as `L7R_LINT_WIDE` asks (none by default), each place with a target directory of its own; every other lint
+// wide slot, as many at once as `KARO_LINT_WIDE` asks (none by default), each place with a target directory of its own; every other lint
 // keeps the lane, as above.
 //
 // A RED LINT NAMES ITS LINTS: the crate's `lint` line carries `lints`, each clippy lint the red pass named with its count ([`named`]),

@@ -6,20 +6,20 @@ use crate::task_refs::commits;
 use crate::task_refs::read;
 use crate::task_refs::read_of;
 use crate::task_refs::TaskRef;
-use l7r_lane_facts::ref_names::TASK_BRANCHES;
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::branch_of;
-use l7r_text::names::DONE_REFS;
+use karo_lane_facts::ref_names::TASK_BRANCHES;
+use karo_os::tempdir::TempDir;
+use karo_text::names::branch_of;
+use karo_text::names::DONE_REFS;
 
 mod e2e;
 
 // `git -C <root> <args>`'s trimmed stdout, a repository made here held in memory (`testkit::git`).
 fn git(root: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_os::testkit::git::run(&root.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&root.to_string_lossy(), args).ok());
         return String::new();
     }
-    let ran = l7r_os::spawn::output(
+    let ran = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -58,7 +58,7 @@ fn read_lists_a_done_ref_and_a_two_task_branch_as_three_names() {
     let branch = format!("{TASK_BRANCHES}463-T148+T149");
     assert_eq!(
         got,
-        // git's order, by the full name: `refs/heads/` before `refs/l7r/`
+        // git's order, by the full name: `refs/heads/` before `refs/karo/`
         [
             entry(&branch, &b, "463-T148"),
             entry(&branch, &b, "463-T149"),
@@ -93,7 +93,7 @@ fn a_ref_naming_a_moved_task_reads_as_its_new_reference() {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(clone.join("specs")).unwrap();
     std::fs::write(
-        clone.join(l7r_records::features::moved::MAP),
+        clone.join(karo_records::features::moved::MAP),
         "477 T5\t489 T7\t2026-12-17\n477 T8\tS12\t2026-12-20\n",
     )
     .unwrap();

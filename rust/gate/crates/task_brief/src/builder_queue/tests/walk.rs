@@ -2,8 +2,8 @@
 // builder-tree` refuses the ranking's first, here for the builder count, that is a lower one: the task building its own feature's open
 // tooling fix. It is briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{ask, run};
 use crate::tests::OPEN_SPEC;
@@ -34,10 +34,10 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
             asks.set(asks.get() + usize::from(asked));
             None
         });
-        let before = l7r_os::spawn::answering(Some(answers));
+        let before = karo_os::spawn::answering(Some(answers));
         let r = run("builder-next", &[], &root, 3);
         let said = r.stdout + &r.stderr;
-        l7r_os::spawn::answering(before);
+        karo_os::spawn::answering(before);
         assert!(said.contains("make builder-brief T=T01 F=9001"), "{said}");
         count.get()
     };
@@ -56,7 +56,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
         git(&root, &["commit", "-qm", "tasks"]);
         git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
-        l7r_gate_task_tree::world::develops(&root);
+        karo_gate_task_tree::world::develops(&root);
     };
     for dir in ["9001-x", "9002-y"] {
         put(
@@ -110,7 +110,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     assert!(!said.contains("SCHED_OK"), "{said}");
 }
 
-// While `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`) every take is refused, a repair's
+// While `make builder-tree` stands refused for the clone's own commits (`karo_lane::clone_refused`) every take is refused, a repair's
 // too, until `staging` or `origin/main` moves. `make builder-next` and `make builder-done`'s next dispatch then name no pick and say
 // the refusal and its route in its place; once `staging` moves the pick is named again.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
@@ -125,7 +125,7 @@ fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     git(&root, &["commit", "-q", "--allow-empty", "-m", "unfiled"]);
     let common = common_of(&root);
-    l7r_lane::clone_refused::record(
+    karo_lane::clone_refused::record(
         &common,
         "builder-tree: refused - file them: make file-staged MSG=\"<subject>\"\n",
     )

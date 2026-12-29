@@ -1,4 +1,4 @@
-// The partial re-run's table, one batch at a time: `l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO]
+// The partial re-run's table, one batch at a time: `karo-gate measure fixup-reruns --lane <karo-lane dir> [--repo <dir>] [--since ISO]
 // [--until ISO]`, behind `make fixup-reruns`. After a fix-up the lane may keep, from the red attempt, the green checks that the fix-up does
 // not reach or that its kind of fix cannot turn red (`lane_batch`'s `across.rs`), and run the others again; this shows what that
 // saves, and whether a check it kept went red in the next batch.
@@ -25,8 +25,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::reply;
@@ -40,7 +40,7 @@ const SINCE: &str = "2026-12-05T21:00:00Z";
 // fix-up answered, those added while it was under way too.
 const ASKED: [(&str, &str); 2] = [("T203", "40713d3ab9"), ("T222", "02cb921198")];
 
-const USAGE: &str = "usage: l7r-gate measure fixup-reruns --lane <l7r-lane dir> [--repo <dir>] [--since ISO] [--until ISO]\n";
+const USAGE: &str = "usage: karo-gate measure fixup-reruns --lane <karo-lane dir> [--repo <dir>] [--since ISO] [--until ISO]\n";
 
 // One `beside` line: its minutes and its attempt log's file name.
 struct Beside {
@@ -168,7 +168,7 @@ fn batches(ev: &[Value], window: (f64, f64)) -> Vec<Batch> {
 // Whether `built` holds `commit`, by `git merge-base --is-ancestor` in `repo`: None where git cannot say (no such commit, no git).
 #[must_use]
 pub fn is_ancestor(repo: &Path, commit: &str, built: &str) -> Option<bool> {
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args([
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(repo).args([
         "merge-base",
         "--is-ancestor",
         commit,
@@ -357,19 +357,19 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (year, month, day, hour, minute, second) = l7r_os::log::civil(t as u64);
+    let (year, month, day, hour, minute, second) = karo_os::log::civil(t as u64);
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure fixup-reruns: error: {why}\n"),
+        format!("{USAGE}karo-gate measure fixup-reruns: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure fixup-reruns --lane <dir> [--repo <dir>] [--since ISO] [--until ISO]`, `now` the window's end when `--until` is
+// `karo-gate measure fixup-reruns --lane <dir> [--repo <dir>] [--since ISO] [--until ISO]`, `now` the window's end when `--until` is
 // not given and `root` the repository asked of a runner build's ancestry when `--repo` is not.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, now: f64) -> Reply {

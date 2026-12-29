@@ -3,14 +3,14 @@
 // ONE TIER-CYCLE A BATCH. An `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
 // `PreToolUse` where the lane already has that batch's review or fix-up check in hand. It reads the batch's last `owed` line that
 // carries a bundle, or the line of the prompt's `BUNDLE=` where it names one, which tells a review from its fix-up's check. The
-// work is in hand where the lane's runner took that line and its agent still lives (`l7r_lane_facts::agent::lives`), or
+// work is in hand where the lane's runner took that line and its agent still lives (`karo_lane_facts::agent::lives`), or
 // where the reply is recorded (`owed::replied`). The refusal names the runner's agent (pid and output) or the record. A second
 // tier-cycle would review the batch again at full cost, and its reply would overwrite the first one's.
 //
 // IT PASSES a runner's agent that ended with no reply recorded, since the runner's sweep then writes the line again for the
 // session, whose dispatch is the one asked for. It passes a line the runner did not take, another agent type, and a prompt that
 // names no batch or one with no line that carries a bundle. THE ESCAPE is `TIER_CYCLE_OK: <why, two words or more>` in the prompt
-// (`l7r_base::escape`), and it is recorded.
+// (`karo_base::escape`), and it is recorded.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -19,15 +19,15 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::{common_of, re};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane::lane_log::{batches, lines_of, REVIEW_FIELD};
-use l7r_lane::lane_wake::{agent, owed};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_text::names::lane_dir;
-use l7r_text::names::LANE_LOG;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane::lane_log::{batches, lines_of, REVIEW_FIELD};
+use karo_lane::lane_wake::{agent, owed};
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_text::names::lane_dir;
+use karo_text::names::LANE_LOG;
 
 // The escape token, in the dispatch's prompt.
 // PROCESS: ONE_AGENT_PER_JOB.one_tier_cycle_a_batch
@@ -79,7 +79,7 @@ fn held(
         return Some((Held::Recorded, work));
     }
     let pid = line[agent::PID].as_u64().unwrap_or(0);
-    (line[agent::MOVED] == true && l7r_lane_facts::agent::lives(proc, pid, batch)).then(|| {
+    (line[agent::MOVED] == true && karo_lane_facts::agent::lives(proc, pid, batch)).then(|| {
         let log = line[agent::LOG].as_str().unwrap_or_default().to_owned();
         (Held::Running { pid, log }, work)
     })
@@ -96,7 +96,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     let Some(batch) = named(&BATCH, prompt) else {
         return Vec::new();
     };
-    let proc = l7r_text::env::opt("POOL_IDLE_PROC");
+    let proc = karo_text::env::opt("POOL_IDLE_PROC");
     let bundle = named(&BUNDLE, prompt);
     let Some((hold, work)) = held(
         &common_of(clone),

@@ -7,7 +7,7 @@ use super::{
 };
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -24,8 +24,8 @@ fn commit(dir: &Path) {
 }
 
 // A repository with one engine module and a branch `base` at its first commit.
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_os::tempdir::TempDir::new(&format!("gate-delta-{tag}"));
     git(&dir, &["init", "-q", "-b", "main"]);
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    1\n}\n");
     put(&dir, "docs/a.md", "a\n");
@@ -40,7 +40,7 @@ fn delta(dir: &Path) -> serde_json::Value {
 
 #[test]
 fn every_path_kind_is_pinned() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     for path in [
         "pool/hamlets/i/i.spec.json",
@@ -92,7 +92,7 @@ fn every_path_kind_is_pinned() {
 
 #[test]
 fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta");
     assert_eq!(delta(&dir)["files"], serde_json::json!([]));
@@ -115,7 +115,7 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
 // longer than the tenth of a second a test may take.
 #[test]
 fn the_delta_names_each_engine_path_that_changed_and_its_base() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta-engine");
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    2\n}\n");
@@ -133,7 +133,7 @@ fn the_delta_names_each_engine_path_that_changed_and_its_base() {
 
 #[test]
 fn the_key_moves_with_what_runs_and_the_worktree_key_equals_the_tree_key() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("key");
     let head = engine_key(&dir, "HEAD").unwrap();
     assert_eq!(engine_key_worktree(&dir).unwrap(), head);
@@ -152,7 +152,7 @@ fn a_project_with_no_data_folder_is_keyed_by_its_other_directories() {
 // The second part of the key's test, on a repository of its own, since it reads nothing that the first part wrote.
 #[test]
 fn a_comment_alone_keeps_the_worktree_key() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("key-comment");
     let head = engine_key(&dir, "HEAD").unwrap();
     put(
@@ -171,7 +171,7 @@ fn a_comment_alone_keeps_the_worktree_key() {
 // The last part of the key's test, likewise on a repository of its own.
 #[test]
 fn an_untracked_engine_file_moves_the_key_and_its_commit_keeps_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("key-moved");
     let head = engine_key(&dir, "HEAD").unwrap();
     put(&dir, "rust/phases/a.rs", "fn f() {} // c\n");
@@ -205,11 +205,11 @@ fn a_key_over_some_paths_moves_with_them_alone() {
 
 #[test]
 fn a_tree_with_no_engine_keys_on_nothing() {
-    let dir = l7r_os::tempdir::TempDir::new("gate-delta-empty");
+    let dir = karo_os::tempdir::TempDir::new("gate-delta-empty");
     git(&dir, &["init", "-q"]);
     assert_eq!(
         engine_key_worktree(&dir).unwrap(),
-        l7r_base::sha256::hex(b"")
+        karo_base::sha256::hex(b"")
     );
 }
 
@@ -231,7 +231,7 @@ fn a_blob_git_cannot_find_is_none_and_others_are_whole() {
 
 #[test]
 fn the_command_line_answers_and_refuses() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("cli");
     let ask = |args: &[&str]| {
         cli(
@@ -253,14 +253,14 @@ docs/b.md
     assert_eq!(ask(&["nonsense"]).code, 2);
     let bad = ask(&["compute", "no-such-ref"]);
     assert_eq!(bad.code, 1);
-    assert!(bad.stderr.contains("l7r-gate delta: git merge-base"));
+    assert!(bad.stderr.contains("karo-gate delta: git merge-base"));
 }
 
 #[test]
 fn the_route_and_its_reason() {
     // Asserts PAID_CI_RUN_CONDITIONS.route_by_delta.
     use super::Delta;
-    let files: Vec<String> = (0..6).map(|n| format!("l7r/{n}.py")).collect();
+    let files: Vec<String> = (0..6).map(|n| format!("karo/{n}.py")).collect();
     let d = Delta {
         base: String::new(),
         files: files.clone(),
@@ -269,7 +269,7 @@ fn the_route_and_its_reason() {
     assert_eq!(d.route(), "GATED");
     assert!(
         d.reason()
-            .starts_with("6 engine path(s) in our delta: l7r/0.py, ")
+            .starts_with("6 engine path(s) in our delta: karo/0.py, ")
             && d.reason().ends_with("(+2 more)")
     );
     assert_eq!(Delta::default().route(), "DIRECT");
@@ -278,17 +278,17 @@ fn the_route_and_its_reason() {
         files: vec!["a.md".to_owned()],
         ..Delta::default()
     };
-    assert!(docs.reason().contains("none of them diagram engine code"));
+    assert!(docs.reason().contains("none of them karo engine code"));
 }
 
 #[test]
 fn a_short_engine_list_names_every_path_and_no_more() {
     let d = super::Delta {
         base: "b".to_owned(),
-        files: vec!["l7r/a.py".to_owned()],
-        engine: vec!["l7r/a.py".to_owned()],
+        files: vec!["karo/a.py".to_owned()],
+        engine: vec!["karo/a.py".to_owned()],
     };
-    assert_eq!(d.reason(), "1 engine path(s) in our delta: l7r/a.py");
+    assert_eq!(d.reason(), "1 engine path(s) in our delta: karo/a.py");
 }
 
 // An engine file moved out of the engine's directories is in the delta by both its paths, whatever the user's `diff.renames` says:

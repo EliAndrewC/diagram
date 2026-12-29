@@ -12,13 +12,13 @@ const HOME: &str = "specs/open/features/449-x";
 // A commit off the clone's HEAD whose feature holds the task `line` too, finished where `done`, the branch left where it stood: its sha.
 fn snapshot_of(fx: &Fx, line: &str, done: bool, text: &str) -> String {
     git(&fx.root, &["checkout", "-q", "-b", "snap"]);
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, HOME, &[line]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, HOME, &[line]);
     let (id, _) = line.split_once(' ').unwrap();
     if !text.is_empty() {
-        l7r_gate_core::ci::fixtures::task_text(&fx.root, HOME, id, text);
+        karo_gate_core::ci::fixtures::task_text(&fx.root, HOME, id, text);
     }
     if done {
-        l7r_gate_core::ci::fixtures::tick(&fx.root, HOME, &[id]);
+        karo_gate_core::ci::fixtures::tick(&fx.root, HOME, &[id]);
     }
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "filed on staging"]);
@@ -39,8 +39,8 @@ fn under_batch(fx: &mut Fx, snapshot: Option<&str>) {
     if let Some(s) = snapshot {
         line["snapshot"] = s.into();
     }
-    put(&fx.root, ".git/l7r-lane/lane.jsonl", &format!("{line}\n"));
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    put(&fx.root, ".git/karo-lane/lane.jsonl", &format!("{line}\n"));
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_LANE_BATCH", "449-1")]);
 }
 
 // T7, filed in the snapshot alone, is landed beside T1, neither ticked, and the batch says each box left open once.

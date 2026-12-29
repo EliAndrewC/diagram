@@ -1,5 +1,5 @@
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens
-// A FRESH RED DROPS THE CRATE'S KEPT TEST GREENS. A fresh run (`L7R_RUST_FRESH`) asks no kept green, so one that is red over inputs a
+// A FRESH RED DROPS THE CRATE'S KEPT TEST GREENS. A fresh run (`KARO_RUST_FRESH`) asks no kept green, so one that is red over inputs a
 // green was kept at would leave that green on file for the next run that is not fresh to stand on. Such a green rests on something no
 // key holds: the host's own state, which a test read. So every green of the crate's tests goes, whichever check or form of the run
 // kept it, and its next run runs. A red that is the code's own loses nothing but runs of older code.

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use super::super::*;
 use super::{git, put, sha};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
@@ -48,7 +48,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     let attempt = "git merge of origin/main 1234567890 into staging abcdefabcd, aborted";
     let units = r#""rust/lib.rs (a line that is not prose)""#;
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!(
             "{}\n",
             main_entry("r1", &format!("main-{main}"), units, attempt)
@@ -57,7 +57,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     let took = format!(
         r#"{{"utc": "2026-11-29T01:00:00Z", "event": "take-main", "main": "{main}", "conflict": ["rust/lib.rs"], "repair": "r1"}}"#
     );
-    put(&common.join("l7r-lane/lane.jsonl"), &format!("{took}\n"));
+    put(&common.join("karo-lane/lane.jsonl"), &format!("{took}\n"));
     let all = open(&common);
     assert_eq!(ids(&all), ["r1"]);
     let r = &all[0];
@@ -75,7 +75,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     assert!(r.crates().is_empty());
     assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
     // its tree held: in flight
-    let held = vec![l7r_text::builder_pool::Tree {
+    let held = vec![karo_text::builder_pool::Tree {
         tree: common.join("x"),
         feature: "main".to_owned(),
         tasks: vec!["r1".to_owned()],
@@ -104,10 +104,10 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
 fn an_ended_batch_s_stopped_carry_is_offered_until_answered() {
     let (_dir, common, _base, main) = clone("ended");
     let entry = format!(
-        r#"{{"utc": "2026-12-07T00:05:26Z", "repair": "r4", "feature": "", "tasks": [], "kind": "integrate", "ejected": ["{main}"], "batch": "ended-lane-9", "why": "ended", "units": ["its carry onto staging stops in conflict on rust/a.rs"], "attempt": "refs/l7r/fixup-carry/lane-9"}}"#
+        r#"{{"utc": "2026-12-07T00:05:26Z", "repair": "r4", "feature": "", "tasks": [], "kind": "integrate", "ejected": ["{main}"], "batch": "ended-lane-9", "why": "ended", "units": ["its carry onto staging stops in conflict on rust/a.rs"], "attempt": "refs/karo/fixup-carry/lane-9"}}"#
     );
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
     let all = open(&common);
@@ -120,7 +120,7 @@ fn an_ended_batch_s_stopped_carry_is_offered_until_answered() {
     assert_eq!(r.command(), "make builder-brief REPAIR=r4");
     assert_eq!(
         r.read(),
-        format!("the ended batch's fix-up kept at refs/l7r/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", &main[..10])
+        format!("the ended batch's fix-up kept at refs/karo/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", &main[..10])
     );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r4"]);
     put(
@@ -139,7 +139,7 @@ fn a_red_merge_that_took_main_is_open_until_answered() {
     let clone = common.parent().unwrap();
     git(clone, &["branch", "-f", "staging", &main]);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!(
             "{}\n",
             main_entry(
@@ -171,7 +171,7 @@ fn a_red_of_develop_s_own_is_held_under_main_until_answered() {
     )
     .replace(r#""why": "main""#, r#""why": "develop""#);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
     let all = open(&common);
@@ -204,7 +204,7 @@ fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
     )
     .replace(r#""why": "main""#, r#""why": "spent""#);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
     let all = open(&common);
@@ -239,7 +239,7 @@ fn a_hand_ins_red_behind_a_red_merge_is_held_under_main_until_answered() {
     )
     .replace(r#""why": "main""#, r#""why": "hand-ins""#);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
     let all = open(&common);
@@ -266,10 +266,10 @@ fn a_revert_that_cannot_be_made_is_briefed_with_its_stopping_paths() {
     let entry = r#"{"utc": "2026-11-29T01:00:00Z", "repair": "r3", "feature": "462-x", "tasks": ["T5"], "kind": "integrate", "ejected": ["aaa"], "batch": "check-4", "why": "revert", "units": ["rust/a.rs"], "attempt": "git revert --no-commit of aaa on refs/heads/staging, newest first with the later hand-ins it stops on: rust/a.rs"}"#;
     let eject = r#"{"utc": "2026-11-29T01:00:01Z", "event": "eject", "batch": "check-4", "change": "aaa", "repair": "r3", "why": "revert"}"#;
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
-    put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
+    put(&common.join("karo-lane/lane.jsonl"), &format!("{eject}\n"));
     let o = offer(&common, &[]);
     assert_eq!(ids(&o.ready), ["r3"]);
     let r = &o.ready[0];
@@ -310,8 +310,8 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
         r#"{"utc": "2026-11-29T01:00:01Z", "event": "eject", "batch": "check-4", "change": "fff", "repair": "r4", "why": "red"}"#,
         r#"{"utc": "2026-11-29T01:00:03Z", "event": "eject", "batch": "check-4", "change": "www", "repair": "r5", "why": "with", "with": "r4"}"#,
     );
-    put(&common.join("l7r-lane/repairs.jsonl"), entries);
-    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    put(&common.join("karo-lane/repairs.jsonl"), entries);
+    put(&common.join("karo-lane/lane.jsonl"), &lane);
     let r5 = open(&common).into_iter().find(|r| r.id == "r5").unwrap();
     assert_eq!(r5.revert, revert);
     let o = offer(&common, &[]);
@@ -331,13 +331,13 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
     // a with entry whose revert line names no commit develop could hold waits (never offered on a guess)
     git(clone, &["branch", "-f", "develop", &base]);
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &lane.replace(&revert, "0000000000"),
     );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r4"]);
     // no revert line at all: it waits, saying no line names the revert
     let no_revert = lane.split_once('\n').unwrap().1;
-    put(&common.join("l7r-lane/lane.jsonl"), no_revert);
+    put(&common.join("karo-lane/lane.jsonl"), no_revert);
     let o = offer(&common, &[]);
     let said =
         "waits on develop: the revert no revert line names it that ejected its failing change";
@@ -356,10 +356,10 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
         r#"{{"utc": "2026-11-29T01:00:00Z", "repair": "r6", "feature": "461-landing-lane", "tasks": ["T01"], "kind": "integrate", "ejected": ["{held}"], "batch": "hold-lane-1", "why": "hold", "units": ["T01 waits for T09", "make land F=461 T=\"T01 T09\""], "attempt": "/a/lane-3-1.log"}}"#
     );
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
-    put(&common.join("l7r-lane/lane.jsonl"), "");
+    put(&common.join("karo-lane/lane.jsonl"), "");
     git(clone, &["update-ref", "refs/remotes/origin/main", &base]);
     let o = offer(&common, &[]);
     assert_eq!(ids(&o.ready), ["r6"]);
@@ -385,7 +385,7 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
     };
     assert_eq!(no_rows.read(), "the first pass's output /a/x.log");
     // its task's tree held: in flight
-    let tree = l7r_text::builder_pool::Tree {
+    let tree = karo_text::builder_pool::Tree {
         tree: common.join("x"),
         feature: "461".to_owned(),
         tasks: vec!["T01".to_owned()],
@@ -434,13 +434,13 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     );
     // an entry with the two ends in its batch alone
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!(
             "{}\n",
             main_entry("r39", &format!("main-{snap}-{main}"), "", "")
         ),
     );
-    put(&common.join("l7r-lane/lane.jsonl"), "");
+    put(&common.join("karo-lane/lane.jsonl"), "");
     let all = open(&common);
     assert_eq!(ids(&all), ["r39"]);
     let r = &all[0];
@@ -476,7 +476,7 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     let now = format!(
         r#"{{"utc": "2026-11-29T12:00:00Z", "repair": "r40", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-x-y", "why": "main", "units": ["a.txt"], "attempt": "git merge of origin/main 1234567890 into develop's snapshot abcdefabcd, aborted", "main": "{main}", "snapshot": "{snap}"}}"#
     );
-    put(&common.join("l7r-lane/repairs.jsonl"), &format!("{now}\n"));
+    put(&common.join("karo-lane/repairs.jsonl"), &format!("{now}\n"));
     let r = &open(&common)[0];
     assert!(
         r.read()
@@ -488,14 +488,14 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     assert!(open(&common).is_empty());
     // a red merge's batch (`main-<the merge>`) and a taking's (`main-<main>`) name no two ends
     let one = main_entry("r41", &format!("main-{main}"), "", "/a.log");
-    put(&common.join("l7r-lane/repairs.jsonl"), &format!("{one}\n"));
+    put(&common.join("karo-lane/repairs.jsonl"), &format!("{one}\n"));
     assert!(open(&common)[0].snapshot.is_empty());
     // a stalled taking's entry (`closes` `develop`) stays open while staging holds both ends, and closes once develop holds main
     let stalled = now
         .replace("r40", "r42")
         .replace(r#""snapshot": "#, r#""closes": "develop", "snapshot": "#);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{stalled}\n"),
     );
     git(clone, &["branch", "-f", "develop", &snap]);
@@ -512,7 +512,7 @@ fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
     let (_dir, common, base, main) = clone("ancestry");
     let is = |c: &str, b: &str| {
         !c.is_empty()
-            && l7r_os::spawn::output(
+            && karo_os::spawn::output(
                 std::process::Command::new("git")
                     .arg("-C")
                     .arg(&common)
@@ -559,13 +559,13 @@ fn an_unmerged_snapshot_waits_while_a_taking_of_main_is_open() {
         r#"{{"utc": "2026-11-29T12:00:00Z", "repair": "r339", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-{snap}-{main}", "why": "main", "units": ["a.txt"], "attempt": "x", "main": "{main}", "snapshot": "{snap}"}}"#
     );
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{taking}\n{unmerged}\n"),
     );
     let took = format!(
         r#"{{"utc": "2026-11-29T01:00:00Z", "event": "take-main", "main": "{main}", "conflict": ["a.txt"], "repair": "r337"}}"#
     );
-    put(&common.join("l7r-lane/lane.jsonl"), &format!("{took}\n"));
+    put(&common.join("karo-lane/lane.jsonl"), &format!("{took}\n"));
     let o = offer(&common, &[]);
     assert_eq!(ids(&o.ready), ["r337"]);
     assert_eq!(
@@ -624,12 +624,12 @@ fn a_taking_a_later_open_taking_covers_is_closed() {
         )
     };
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &format!("{}\n{}\n", took(&main, "r476"), took(&later, "r477")),
     );
     // the later taking names the same file (its conflict worded otherwise) and one more: the earlier is closed
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &entries(
             r#""a.rs (both sides changed the same words: `x`)", "b.md (added or deleted by one side)""#,
         ),
@@ -638,13 +638,13 @@ fn a_taking_a_later_open_taking_covers_is_closed() {
     assert_eq!(ids(&offer(&common, &[]).ready), ["r477"]);
     // a later taking that does not name every file of the earlier's leaves both open
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &entries(r#""b.md (added or deleted by one side)""#),
     );
     assert_eq!(ids(&open(&common)), ["r476", "r477"]);
     // the later answered while staging still lacks the earlier's tip of main: the earlier is read by its own rule, open
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &entries(r#""a.rs (added or deleted by one side)""#),
     );
     assert_eq!(ids(&open(&common)), ["r477"]);

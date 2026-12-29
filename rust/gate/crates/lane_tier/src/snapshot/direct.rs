@@ -4,7 +4,7 @@
 //
 // 1. The blocking hand-ins of the move: each commit of the first-parent chain `from`..`to` that a hand-in of the pool's log names
 //    (its `done` line, `handed_in`), where the feature's tasks as `to` holds them tag one of its tasks `[blocking]`
-//    (`l7r_queue::builder_queue::policy::blocking`). Where there is none, nothing is done and nothing written.
+//    (`karo_queue::builder_queue::policy::blocking`). Where there is none, nothing is done and nothing written.
 // 2. `origin/main` is fetched and read; where the fetch fails, the last one fetched is read, and a push from a stale one is
 //    refused by origin. Where main already holds `to`, or every blocking change `develop` holds, nothing is done. Where it names
 //    no commit there is no push: a `direct` line with `pushed` false and its `why`, and the batch lands the work.
@@ -47,10 +47,10 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_land_base::branches::{self, short, MAIN};
-use l7r_gate_land_carry::pick_copy;
-use l7r_gate_land_filing::file_staged::register;
-use l7r_queue::builder_queue::policy::on_main;
+use karo_gate_land_base::branches::{self, short, MAIN};
+use karo_gate_land_carry::pick_copy;
+use karo_gate_land_filing::file_staged::register;
+use karo_queue::builder_queue::policy::on_main;
 use serde_json::{json, Value};
 
 use super::{chain, Tier};
@@ -62,7 +62,7 @@ pub const EVENT: &str = "direct";
 
 // git in `tree`: its exit 0 and its stdout and stderr joined.
 pub(super) fn git(tree: &Path, args: &[&str]) -> (bool, String) {
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
+    let done = karo_gate_core::spawn::output(Command::new("git").arg("-C").arg(tree).args(args));
     done.map_or((false, String::new()), |o| {
         let mut said = String::from_utf8_lossy(&o.stdout).into_owned();
         said.push_str(&String::from_utf8_lossy(&o.stderr));
@@ -106,14 +106,14 @@ pub(super) fn blocking(
         let mut any = false;
         for (f, t) in h.owned() {
             if !texts.iter().any(|(g, _)| *g == f) {
-                let text = l7r_records::features::tasks::all_text_at(tree, to, &f);
+                let text = karo_records::features::tasks::all_text_at(tree, to, &f);
                 texts.push((f.clone(), text));
             }
             let text = texts
                 .iter()
                 .find(|(g, _)| *g == f)
                 .map_or("", |(_, x)| x.as_str());
-            any |= l7r_queue::builder_queue::policy::blocking(title(text, &t));
+            any |= karo_queue::builder_queue::policy::blocking(title(text, &t));
         }
         if any {
             out.push((format!("{} {}", h.feature, h.tasks.join(",")), c.clone()));
@@ -151,7 +151,7 @@ pub fn push(tree: &Path, to: &str) -> Result<(), String> {
 // The refresh's failure, its last line.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
 pub fn mirror(tree: &Path) -> Result<(), String> {
-    let script = l7r_os::kept_build::script(tree, "scripts/sync-with-main.sh");
+    let script = karo_os::kept_build::script(tree, "scripts/sync-with-main.sh");
     let done = Command::new(script)
         .arg("mirror")
         .current_dir(tree)
@@ -183,14 +183,14 @@ pub(super) fn on_chain<'h>(
         .filter(|h| !log::superseded(h, hand_ins))
         .collect();
     let commits = found.iter().map(|h| h.commit.clone()).collect();
-    let kept = l7r_lane::lane_log::less_ejected(commits, &log::read(common));
+    let kept = karo_lane::lane_log::less_ejected(commits, &log::read(common));
     found
         .into_iter()
         .filter(|h| kept.contains(&h.commit))
         .collect()
 }
 
-// `h` with only the tasks its commit's message completes (`l7r_gate_land_hand_in::completed`), so that a task a message leaves
+// `h` with only the tasks its commit's message completes (`karo_gate_land_hand_in::completed`), so that a task a message leaves
 // open, as a measurement's `Leaves open:` does, is not ticked from the `done` line. Where `dir` cannot read the message, the
 // `done` line's tasks stand.
 //
@@ -202,10 +202,10 @@ pub(super) fn on_chain<'h>(
 pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
     let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
     let tasks = if read {
-        let kept = l7r_gate_land_hand_in::completed(&h.feature, &h.tasks, &message);
+        let kept = karo_gate_land_hand_in::completed(&h.feature, &h.tasks, &message);
         let inside = on_main::inside(&h.feature, &message);
         let built = |t: &String| {
-            let (f, id) = l7r_text::names::own(&h.feature, t);
+            let (f, id) = karo_text::names::own(&h.feature, t);
             inside.iter().any(|(g, u, _)| g == f && u == id)
         };
         // or left open only to rests the tree's HEAD holds closed (ticked, or withdrawn); a feature's open tasks are read only
@@ -219,9 +219,9 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
                 .contains(t)
         };
         let rest_closed = |t: &String| {
-            let (f, id) = l7r_text::names::own(&h.feature, t);
+            let (f, id) = karo_text::names::own(&h.feature, t);
             let own = (f.to_owned(), id.to_owned());
-            l7r_queue::builder_queue::policy::completes::closed_rests(
+            karo_queue::builder_queue::policy::completes::closed_rests(
                 &h.feature, &own, &message, &is_open,
             )
             .is_some()
@@ -239,10 +239,10 @@ pub fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
 
 // The open task ids of feature `key` as `dir`'s HEAD holds them: none where its directory is missing.
 fn open_ids(dir: &Path, key: &str) -> Vec<String> {
-    l7r_records::features::tasks::all_text_at(dir, "HEAD", key)
+    karo_records::features::tasks::all_text_at(dir, "HEAD", key)
         .lines()
         .filter(|l| l.starts_with("- [ ] "))
-        .filter_map(l7r_records::features::tasks::line_id)
+        .filter_map(karo_records::features::tasks::line_id)
         .map(str::to_owned)
         .collect()
 }
@@ -271,7 +271,7 @@ fn split<'h>(
     .collect();
     let on = on_chain(common, &span, hand_ins);
     let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
-    let held = l7r_gate_task_base::held::held_by(tree, main, &names);
+    let held = karo_gate_task_base::held::held_by(tree, main, &names);
     let blocking: Vec<String> = blocking(tree, to, &span, hand_ins)
         .into_iter()
         .map(|(_, c)| c)

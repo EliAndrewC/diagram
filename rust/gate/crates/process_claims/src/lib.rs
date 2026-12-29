@@ -1,4 +1,4 @@
-// The claims of process decisions, `l7r-gate claims --kind process ...` ([`process`]), and what they share with the project's own
+// The claims of process decisions, `karo-gate claims --kind process ...` ([`process`]), and what they share with the project's own
 // claims, whose crate is built on this one: a Rust file's items ([`items`]), an index's rows ([`rows`], [`saved`]), an agent's reply
 // ([`reply`], [`triage`]) and the command line ([`verbs`]).
 
@@ -10,16 +10,16 @@ pub mod saved;
 pub mod triage;
 pub mod verbs;
 
-use l7r_gate_core::{record, Reply};
+use karo_gate_core::{record, Reply};
 
 // A pattern written here, compiled.
 fn re(pattern: &str) -> fancy_regex::Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 // Catches a pattern added to a module and left out of its `WARM`, which a command would then compile as it first meets it.
 #[cfg(test)]
@@ -48,7 +48,7 @@ mod scratch {
     }
 
     pub fn git_held(root: &Path) {
-        l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+        karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     }
 
     use crate::rows;

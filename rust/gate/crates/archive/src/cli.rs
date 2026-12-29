@@ -1,4 +1,4 @@
-// `l7r-gate record archive <command>`, which the Makefile's recipes run:
+// `karo-gate record archive <command>`, which the Makefile's recipes run:
 //
 // - `url <u> [--key K] [--file F]`: archives one URL now (`make archive URL=`), from the file a session downloaded where the site does not
 //   serve it. `make reserve` calls [`archive_one`] itself.
@@ -22,7 +22,7 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Spec};
+use karo_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_research::record::archive::{self as rec, Cited};
 use serde_json::Value;
 
@@ -52,7 +52,7 @@ pub fn raised(stdout: String, e: &Error) -> Reply {
 fn usage(said: &str) -> Reply {
     reply(
         String::new(),
-        format!("l7r-gate record archive: error: {said}\n"),
+        format!("karo-gate record archive: error: {said}\n"),
         2,
     )
 }
@@ -114,23 +114,23 @@ fn archive_one_from(
             format!(" for {key}")
         }
     );
-    let more = l7r_maps_record::attempts::More {
+    let more = karo_maps_record::attempts::More {
         key,
         route: "archive",
-        ..l7r_maps_record::attempts::More::default()
+        ..karo_maps_record::attempts::More::default()
     };
     // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
-    l7r_maps_record::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
+    karo_maps_record::attempts::add(root, url, "unknown", &sought, "unknown", &more, &research)?;
     let text = |k: &str| {
         row.get(k)
-            .map_or_else(String::new, l7r_text::pyjson::py_str)
+            .map_or_else(String::new, karo_text::pyjson::py_str)
     };
     let reason = text("reason");
     let _ = write!(out, "archive: {} - {url}", text("outcome"));
     if !reason.is_empty() {
         let _ = write!(out, " ({reason})");
     }
-    if row.get("path").is_some_and(l7r_text::pyjson::truthy) {
+    if row.get("path").is_some_and(karo_text::pyjson::truthy) {
         let _ = write!(out, "\n  {}", rec::copy_link(&Value::Object(row)));
     }
     out.push('\n');
@@ -162,7 +162,7 @@ pub struct Reach<'a> {
     pub say: &'a (dyn Fn(&str) + Sync),
 }
 
-// `l7r-gate record archive <command>` for the repository `cwd` is in, with the real working copy and browser. This crate's tests use
+// `karo-gate record archive <command>` for the repository `cwd` is in, with the real working copy and browser. This crate's tests use
 // [`cli_with`].
 #[cfg(not(test))]
 #[must_use]
@@ -188,7 +188,7 @@ pub fn inbox_cli(root: &Path, args: &[String]) -> Reply {
 // [`cli`] with what it reaches given by the caller.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
-    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
+    let root = karo_maps_record::consulted::repo_root(Some(cwd));
     let rest = args.get(1..).unwrap_or(&[]);
     let start = reach.start;
     match args.first().map(String::as_str) {

@@ -59,7 +59,7 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
     let s = "2026-12-11T10-00-00Z";
     step(&at(&root, "SOME_RULE", &out, s, None)).unwrap();
     put(&out, "writer/questions.md", QUESTIONS);
-    let card = format!("/diagram/.worktrees/coordinator/{DIR}/SOME_RULE/CLAUDE.md");
+    let card = format!("/karo/.worktrees/coordinator/{DIR}/SOME_RULE/CLAUDE.md");
     for (lines, why) in [
         (
             vec![call(
@@ -115,7 +115,7 @@ fn a_set_whose_writer_read_the_decision_s_directory_or_had_its_card_attached_is_
                 "Read",
                 &serde_json::json!({"file_path": format!("{DIR}/SOME_RULE_TWO/CLAUDE.md")}),
             ),
-            attached("/diagram/docs/process/CLAUDE.md"),
+            attached("/karo/docs/process/CLAUDE.md"),
             "not json".to_owned(),
         ],
     );

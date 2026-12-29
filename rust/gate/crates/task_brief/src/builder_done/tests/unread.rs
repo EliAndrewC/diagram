@@ -56,7 +56,7 @@ fn a_tree_whose_git_directory_went_commits_nothing_and_stays_held() {
 #[test]
 fn a_git_that_did_not_start_says_so_where_its_stderr_would_be() {
     let (ok, out, err) =
-        l7r_gate_task_base::held::answered(Err(std::io::Error::from_raw_os_error(14)));
+        karo_gate_task_base::held::answered(Err(std::io::Error::from_raw_os_error(14)));
     assert!(!ok && out.is_empty());
     assert_eq!(err, "git did not start: Bad address (os error 14)");
 }
@@ -66,20 +66,20 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
     // a git that did not start, read as no done commit, would let a handout go ahead without a waiting commit's work
     let clone = std::path::Path::new("/c");
     let said =
-        l7r_gate_task_tree::dones::dones_of(Err(std::io::Error::from_raw_os_error(14)), clone)
+        karo_gate_task_tree::dones::dones_of(Err(std::io::Error::from_raw_os_error(14)), clone)
             .map(|d| d.len());
     assert_eq!(
         said,
-        Err("the done commits (refs/l7r/done/, refs/heads/task/) could not be read in /c: git did not start (Bad address (os error 14)) - run it again".to_owned())
+        Err("the done commits (refs/karo/done/, refs/heads/task/) could not be read in /c: git did not start (Bad address (os error 14)) - run it again".to_owned())
     );
     // a read that ran: its lines, each a done commit
     let ran = std::process::Output {
         status: std::os::unix::process::ExitStatusExt::from_raw(0),
         // a task branch a worktree stands on (its third field) is passed over
-        stdout: b"refs/l7r/done/9001-T01\tabc\t\t17\tm\nbroken\nrefs/heads/main\tdef\t\t18\tn\nrefs/heads/task/9001-T02+T03\tfed\t\t19\to\nrefs/heads/task/9001-T04\tbee\t/p/b1\t20\tq\n".to_vec(),
+        stdout: b"refs/karo/done/9001-T01\tabc\t\t17\tm\nbroken\nrefs/heads/main\tdef\t\t18\tn\nrefs/heads/task/9001-T02+T03\tfed\t\t19\to\nrefs/heads/task/9001-T04\tbee\t/p/b1\t20\tq\n".to_vec(),
         stderr: Vec::new(),
     };
-    let read = l7r_gate_task_tree::dones::dones_of(Ok(ran), clone).unwrap();
+    let read = karo_gate_task_tree::dones::dones_of(Ok(ran), clone).unwrap();
     // a done ref's one name, a ref under neither prefix none, a task branch's each of its tasks
     let got: Vec<(&str, &str, &str, &str)> = read
         .iter()
@@ -96,7 +96,7 @@ fn done_refs_git_could_not_read_are_said_never_read_as_none() {
     assert_eq!(
         got,
         [
-            ("9001-T01", "refs/l7r/done/9001-T01", "abc", "m"),
+            ("9001-T01", "refs/karo/done/9001-T01", "abc", "m"),
             ("9001-T02", branch, "fed", "o"),
             ("9001-T03", branch, "fed", "o"),
         ]
@@ -117,7 +117,7 @@ fn a_hand_in_and_the_staging_check_say_unread_done_refs() {
         .unwrap()
         .is_empty());
     assert_eq!(
-        l7r_gate_task_tree::dones::whole::off_staging_of(std::path::Path::new("/c"), why()),
+        karo_gate_task_tree::dones::whole::off_staging_of(std::path::Path::new("/c"), why()),
         "builder-done: the refs could not be read\n"
     );
 }

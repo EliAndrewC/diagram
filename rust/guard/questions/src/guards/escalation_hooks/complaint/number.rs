@@ -6,9 +6,9 @@
 
 use std::path::Path;
 
-use l7r_base::state::field;
-use l7r_lane::owed_due::stamp;
-use l7r_os::tool;
+use karo_base::state::field;
+use karo_lane::owed_due::stamp;
+use karo_os::tool;
 use serde_json::{json, Value};
 
 use super::{change, is, list, push, say, turn, wrong, Given};
@@ -93,7 +93,7 @@ pub(super) fn run(clone: &Path, n: &Value, since: &str, until: &str) -> Result<R
 // The stretch of number `n` that ends at `until`: when it starts.
 fn before(n: &Value, until: &str) -> String {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let at = (l7r_os::iso::parse(until).unwrap_or(0.0) - figure(n, "hours") * 3600.0) as u64;
+    let at = (karo_os::iso::parse(until).unwrap_or(0.0) - figure(n, "hours") * 3600.0) as u64;
     stamp(at)
 }
 
@@ -208,7 +208,7 @@ pub(super) fn chosen(clone: &Path, given: &Given) -> Result<String, String> {
 
 // The stretch of GOOD=, `<utc>/<utc>`.
 fn stretch(given: &str) -> Result<(&str, &str), String> {
-    let time = l7r_os::iso::parse;
+    let time = karo_os::iso::parse;
     given
         .split_once('/')
         .filter(|(a, b)| matches!((time(a), time(b)), (Some(a), Some(b)) if a < b))

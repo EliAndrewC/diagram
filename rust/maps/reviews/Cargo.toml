@@ -1,38 +1,38 @@
 # The map project's reviews, a program of its own that the gate starts by `.settings/project/reviews.toml` and is built on
 # nowhere (F532.T24).
-# What a delta owes in reviews, what a review's dispatch asks first and what it is given (527 T60, out of `l7r_gate_reviews`, on which it
+# What a delta owes in reviews, what a review's dispatch asks first and what it is given (527 T60, out of `karo_gate_reviews`, on which it
 # builds): the crates that read the ledger or the tier review alone rebuild nothing for an edit here (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_maps_reviews"
+name = "karo_maps_reviews"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../../gate/crates/core" }
-l7r_gate_checkpoint = { path = "../../gate/crates/checkpoint" }
+karo_gate_core = { path = "../../gate/crates/core" }
+karo_gate_checkpoint = { path = "../../gate/crates/checkpoint" }
 l7r_gate_pool = { path = "../../gate/crates/pool" }
-l7r_gate_program = { path = "../../gate/programs/common" }
-l7r_gate_reviews = { path = "../../gate/crates/reviews" }
-l7r_maps_agent_sync = { path = "../agent_sync" }
-l7r_text = { path = "../../guard/shared/text" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_base = { path = "../../guard/shared/base" }
-l7r_records = { path = "../../guard/shared/records" }
-l7r_check_rounds = { path = "../../guard/shared/check_rounds" }
-l7r_hooks = { path = "../../guard/shared/hooks" }
+karo_gate_program = { path = "../../gate/programs/common" }
+karo_gate_reviews = { path = "../../gate/crates/reviews" }
+karo_maps_agent_sync = { path = "../agent_sync" }
+karo_text = { path = "../../guard/shared/text" }
+karo_os = { path = "../../guard/shared/os" }
+karo_base = { path = "../../guard/shared/base" }
+karo_records = { path = "../../guard/shared/records" }
+karo_check_rounds = { path = "../../guard/shared/check_rounds" }
+karo_hooks = { path = "../../guard/shared/hooks" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
-l7r_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
-l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
+karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-reviews"
+name = "karo-maps-reviews"
 path = "src/main.rs"
 
 [lints]

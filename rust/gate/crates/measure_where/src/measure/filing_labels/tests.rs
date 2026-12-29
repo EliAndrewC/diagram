@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::feature_report::tests::{git, put};
 use super::*;
@@ -20,7 +20,7 @@ fn task(root: &Path, id: &str, title: &str, types: &str) {
 
 // A last look, then four tasks to read, one moved, one malformed, and a label mended after its filing.
 fn world(root: &Path) {
-    l7r_gate_core::ci::fixtures::held(root, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(root, &["-b", "main"]);
     task(root, "S1", "read by the last look", "type: Hook\n");
     let base = commit(root, "x");
     put(
@@ -122,7 +122,7 @@ fn a_look_shows_no_label_until_the_reader_has_typed_and_keeps_what_was_ruled() {
 fn what_cannot_be_read_is_said() {
     let dir = TempDir::new("filing-labels-none");
     let root = dir.path();
-    l7r_gate_core::ci::fixtures::held(root, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(root, &["-b", "main"]);
     let none = ask(root, &[]);
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("holds no look with a `base`"));

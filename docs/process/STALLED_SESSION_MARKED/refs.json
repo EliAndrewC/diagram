@@ -261,7 +261,7 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/why.md",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     }
   ],
   "rules": [

@@ -1,12 +1,12 @@
 // The one writer of the filter's three lists: `research/not-kept.jsonl`, the kept list and the import check. They have one writer so
 // that every line is added the same way: under the sources ledger's lock, so that two agents never interleave half lines, and only
-// once its URL has passed the blocked list. The attempts log has a writer of its own, `l7r_maps_record::attempts`.
+// once its URL has passed the blocked list. The attempts log has a writer of its own, `karo_maps_record::attempts`.
 
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_maps_record::consulted::{self, norm};
-use l7r_text::pyjson::{dumps, py_str, truthy, value_repr};
+use karo_maps_record::consulted::{self, norm};
+use karo_text::pyjson::{dumps, py_str, truthy, value_repr};
 use serde_json::{json, Map, Value};
 
 use crate::set::work;
@@ -71,10 +71,10 @@ fn url_of(x: &Value) -> Result<String> {
 // # Errors
 // A blocked URL, a line with no URL, the attempts log given as `rel`, the lock or the write.
 pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
-    if rel == l7r_maps_record::attempts::LOG {
+    if rel == karo_maps_record::attempts::LOG {
         return Err(Error::new(
             "ValueError",
-            "the attempts log is written by `add` (l7r-gate record attempts add), its one writer",
+            "the attempts log is written by `add` (karo-gate record attempts add), its one writer",
         ));
     }
     if lines.is_empty() {
@@ -84,7 +84,7 @@ pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
         consulted::check(&url_of(x)?, "the attempts log", &record_dir(root))?;
     }
     // a list kept in a feature's directory is found where that directory now stands
-    let path = l7r_gate_core::spec_dir::resolve(&base(root), rel);
+    let path = karo_gate_core::spec_dir::resolve(&base(root), rel);
     let up = path.parent().unwrap_or(&path);
     crate::mkdir(up)?;
     let _lock = consulted::locked(&consulted::home(root), 30.0)?;
@@ -142,8 +142,8 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
 // # Errors
 // A file that is not UTF-8.
 pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
-    let rel = l7r_gate_core::spec_dir::found(&base(root), rel);
-    Ok(l7r_maps_record::attempts::read(root, &rel)?)
+    let rel = karo_gate_core::spec_dir::found(&base(root), rel);
+    Ok(karo_maps_record::attempts::read(root, &rel)?)
 }
 
 // Moves a page from the kept list to the not-kept list, where it turns out to be a duplicate or to have been kept in error. An
@@ -153,7 +153,7 @@ pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
 // # Errors
 // A page not on the kept list (`ValueError`), the lock, the write, the line.
 pub fn unkeep(root: &Path, raw: &str, reasons: &[String], basis: &str, note: &str) -> Result<()> {
-    let path = l7r_gate_core::spec_dir::resolve(&base(root), KEPT);
+    let path = karo_gate_core::spec_dir::resolve(&base(root), KEPT);
     let q = dumps(&json!(raw), None, false);
     if !read_text(&path)?.contains(&q) {
         return Err(Error::new(
@@ -182,7 +182,7 @@ pub fn drop_verdicts(root: &Path, raw: &str) -> Result<bool> {
     let mut left = Vec::new();
     let _lock = consulted::locked(&consulted::home(root), 30.0)?;
     for rel in [KEPT, NOT_KEPT] {
-        let path = l7r_gate_core::spec_dir::resolve(&base(root), rel);
+        let path = karo_gate_core::spec_dir::resolve(&base(root), rel);
         let text = if path.is_file() {
             read_text(&path)?
         } else {
@@ -224,7 +224,7 @@ pub fn get<'v>(x: &'v Value, k: &str) -> Result<Option<&'v Value>> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'get'",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }

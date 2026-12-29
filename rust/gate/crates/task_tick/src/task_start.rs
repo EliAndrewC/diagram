@@ -1,4 +1,4 @@
-// `l7r-gate task-start <feature> <task>` - `make task-start`. It writes the task's own mark in this tree
+// `karo-gate task-start <feature> <task>` - `make task-start`. It writes the task's own mark in this tree
 // (`task-marks/<feature>/<task>/<tree key>.json`, beside `task-starts.jsonl`, in the git common directory), names its feature in
 // `.tooling/feature.json` and logs its start, unless its feature is held ([`plan_hold`]) or the project whose task it is refuses it
 // ([`project`]).
@@ -9,12 +9,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::log::Entry;
-use l7r_os::plan_text::task_sections;
-use l7r_queue::builder_queue::readings::policy_departure;
-use l7r_queue::sched_escape;
-use l7r_records::features::py_path;
-use l7r_text::py_text::strip;
+use karo_os::log::Entry;
+use karo_os::plan_text::task_sections;
+use karo_queue::builder_queue::readings::policy_departure;
+use karo_queue::sched_escape;
+use karo_records::features::py_path;
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 use crate::tick::Raise;
@@ -44,7 +44,7 @@ fn task_block(tasks: &str, task: &str) -> String {
 // audit`); never fails.
 fn record(event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
-    let _ = l7r_os::log::write(&Entry {
+    let _ = karo_os::log::write(&Entry {
         guard: "perf-first",
         event,
         detail: &detail,
@@ -59,7 +59,7 @@ fn record(event: &str, detail: &str, rule: &str) {
 // Then its brief ranked the work when it handed the tree out, and the start is not ranked again: by then the policy's pick may be another
 // task.
 fn held_here(common: &Path, root: &Path, number: &str, tasks: &[String]) -> bool {
-    let pool = l7r_text::builder_pool::read(common);
+    let pool = karo_text::builder_pool::read(common);
     pool.iter().filter(|t| t.tree == root).any(|t| {
         tasks.iter().all(|x| {
             (t.feature == number && t.tasks.contains(x))
@@ -73,7 +73,7 @@ fn held_here(common: &Path, root: &Path, number: &str, tasks: &[String]) -> bool
 // ranks below the policy's class pick, performance work or a process bugfix of any feature, is refused, naming the pick and its start. It
 // is the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK` or its older name `PERF_LATER_OK`,
 // is for a pick that cannot be worked yet for a reason the tool cannot see: it names this start and that pick
-// (`l7r_queue::sched_escape`), and is recorded whether it passes or not. A start of what its
+// (`karo_queue::sched_escape`), and is recorded whether it passes or not. A start of what its
 // own tree `root` is held for ([`held_here`]) is no departure.
 fn perf_first(
     (common, root): (&Path, &Path),
@@ -140,18 +140,18 @@ fn start(
 ) -> Raise<Option<String>> {
     let (hold_ok, perf_later) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
-    let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
+    let Some(d) = karo_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Some(format!("task-start: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
     // a held feature's task is refused here, where a task becomes active
     let plan = d.join("plan.md");
     // the whole plan, its rolled-over parts too, and the text of each task that is a file of its own
-    let section = if l7r_records::features::spec_dir::has_plan(&d) {
+    let section = if karo_records::features::spec_dir::has_plan(&d) {
         if plan.is_file() {
             read_strict(&plan)?;
         }
-        task_sections(&l7r_records::features::archive::plan_parts::full(&d)).remove(task)
+        task_sections(&karo_records::features::archive::plan_parts::full(&d)).remove(task)
     } else {
         None
     };
@@ -166,7 +166,7 @@ fn start(
         .into_owned();
     let common = PathBuf::from(common_text(cwd)?);
     // the whole open tasks, and the standalone ones, which have no list
-    let text = if l7r_records::features::spec_dir::has_tasks(&d) {
+    let text = if karo_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {
         String::new()
@@ -174,7 +174,7 @@ fn start(
     let block = format!(
         "{}{}",
         task_block(&text, task),
-        l7r_records::features::task_view::own_text(&d, task)
+        karo_records::features::task_view::own_text(&d, task)
     );
     // asked before the scheduling policy, so that a stop of the project's is told first
     let asked = [(task.to_owned(), block)];
@@ -195,7 +195,7 @@ fn told(said: Result<String, String>, out: &mut String) -> Option<String> {
     said.map(|text| out.push_str(&text)).err()
 }
 
-// `l7r-gate task-start <feature> <task>` from `cwd`, the process's environment read. It records no run in the usage log.
+// `karo-gate task-start <feature> <task>` from `cwd`, the process's environment read. It records no run in the usage log.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
@@ -206,7 +206,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
         return reply(String::new(), format!("{USAGE}\n"), 2);
     }
     // the engine's modules are read in the gate's own tree
-    let tree = match env("L7R_GATE_TREE")
+    let tree = match env("KARO_GATE_TREE")
         .map_or_else(|| crate::toplevel_or_dot(cwd), |t| Ok(PathBuf::from(t)))
     {
         Ok(tree) => tree,

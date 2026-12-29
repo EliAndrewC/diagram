@@ -6,7 +6,7 @@
 // ordinary run is (a date: the first day before the copied run's that no run holds), and there sets one figure an item's evidence
 // requirement rests on to a value that item no longer meets.
 //
-// Which run is seeded is told by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit: so
+// Which run is seeded is told by its key, `<git common dir>/karo-seeds/<IDENT>/<run>.json`, outside every tree, bundle and commit: so
 // neither the run's path, its bundle's `bundle.md` nor the default bundle directory tells the assessor a flaw was planted, and a
 // bundle or close with no `DATE=` never reads a seeded run. The key stays in the clone that seeded; so that another clone, or a
 // rebuilt common directory, still tells the run seeded, the seed also lists it in the committed [`MARKS`] by its path's git blob id -
@@ -19,7 +19,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_os::spawn;
+use karo_os::spawn;
 use serde_json::{json, Value};
 
 use super::{complete, git, run_of, Run, BUNDLED};
@@ -31,7 +31,7 @@ pub const LOG: &str = "docs/process/seeded-flaws.jsonl"; // PROCESS: NONE - the 
 
 // Where the seeds' keys stand, under the git common directory: `<SEEDS>/<IDENT>/<run>.json`, outside every tree, every bundle and
 // every commit, so that no assessor meets one.
-const SEEDS: &str = "l7r-seeds"; // PROCESS: NONE - the keys' directory
+const SEEDS: &str = "karo-seeds"; // PROCESS: NONE - the keys' directory
 
 // The assessor whose verdict is recorded, and the agent file its tier is read from.
 const AGENT: &str = "process-assessor"; // PROCESS: NONE - the agent's name
@@ -421,7 +421,7 @@ pub(super) fn close(root: &Path, ident: &str, run: &Run, today: &str) -> Result<
     ))
 }
 
-const USAGE: &str = "usage: l7r-gate check process-self-assessment --seed <IDENT> <ROOT> --date <run> --item <the item's words> \
+const USAGE: &str = "usage: karo-gate check process-self-assessment --seed <IDENT> <ROOT> --date <run> --item <the item's words> \
                      --figure <the figure's words> --value <the planted value>\n";
 
 // `check process-self-assessment --seed ...`.

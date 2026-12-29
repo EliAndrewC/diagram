@@ -2,8 +2,8 @@
 // names the feature's successors or, with none, the claim of one; a feature at its cap is said to stay open, and no close-out is
 // asked of it.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use super::asks::{by_hand, laid, last, ANSWERS};
@@ -16,7 +16,7 @@ fn feature_of(
     tag: &str,
     n: usize,
     spec: &str,
-) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
+) -> (karo_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, root) = quick_repo(tag);
     let mut boxes = String::new();
     for i in 1..=n {
@@ -109,7 +109,7 @@ fn a_task_moved_out_does_not_count_toward_the_cap() {
         "# X\n\n**Status**: Open\n**Successors**: 9002\n",
     );
     let map = "9001 T03\t9002 T01\t2026-12-17\n9001 T05a\t9002 T02\t2026-12-17\n9003 T07\t9001 T40\t2026-12-17\n";
-    put(&root, l7r_records::features::moved::MAP, map);
+    put(&root, karo_records::features::moved::MAP, map);
     let said = add(&root, "room again");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(tasks(&root).contains("- [ ] T100 [rule: unsettled] room again\n"));

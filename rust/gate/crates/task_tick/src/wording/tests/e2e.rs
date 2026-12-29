@@ -1,6 +1,6 @@
 // The wording-only check over a commit read by the real git, which quotes a name that is not ASCII; the git in memory does not.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use crate::tests::{repo, root_of};
 

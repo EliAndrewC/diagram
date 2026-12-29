@@ -23,7 +23,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_os::plan_text::leading_tasks;
+use karo_os::plan_text::leading_tasks;
 
 // The parts' directory, in the feature directory.
 pub const DIR: &str = "archive";
@@ -40,7 +40,7 @@ pub const RECORDS: [&str; 2] = [PLAN_DONE, TASKS_DONE];
 // The plan review's archived parts, under `archive/plan-review/`: closed tasks' entries cut out of the checked-in record while there was one.
 // Read and never added to: the record stands outside git ([`super::review_record`]).
 pub const REVIEW: &str = "plan-review.json";
-// A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
+// A Markdown part's most bytes, its header line counted: the md-size bar (`karo-gate check md-size`'s `CAP`), which
 // `rust/gate/crates/checks/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub const MD_BOUND: usize = 20_000;
@@ -60,7 +60,7 @@ static CUT: LazyLock<Regex> = LazyLock::new(|| build(r"^#{2,3} (.*)"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| build(r"^- \[[ xX]\] ([ST]\d+[a-z]?)?"));
 
 fn build(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A reader of a feature directory's file by its feature-relative path: the working tree's ([`files`]), or a revision's (`git show`).
@@ -538,7 +538,7 @@ fn stage_parts(d: &Path, parts: &[String]) -> Result<(), String> {
 
 pub(super) fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     // `spawn::output` tries again a git that fails to start, as one may on a loaded machine
-    l7r_os::spawn::output(
+    karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(d)
@@ -576,7 +576,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 ## Do not\n\n\
 - Read every part, `cat archive/*`, or Read a part when one task's section is all you need (`make plan-section`).\n\
 - Grep this directory or the feature directory broadly: a common word matches thousands of lines. Grep with `-l` or `-c` first,\n  then read the one part it names.\n\
-- Read the feature's plan review record whole (`l7r-plan-reviews/` of the git directory; 451's stood at 5.0 MB), or its older parts\n  here: `plan-review/`, `index.json` naming each task's (462 T545).\n  `make plan-section` and `make plan-delta` read it for you.\n\n\
+- Read the feature's plan review record whole (`karo-plan-reviews/` of the git directory; 451's stood at 5.0 MB), or its older parts\n  here: `plan-review/`, `index.json` naming each task's (462 T545).\n  `make plan-section` and `make plan-delta` read it for you.\n\n\
 ## The parts\n\n\
 One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
 | record | parts | bytes | first | last |\n|---|---|---|---|---|\n"

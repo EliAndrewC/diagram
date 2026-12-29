@@ -11,7 +11,7 @@ fn said(template: &str, f: &Fields) -> String {
 
 // `text` at `home`'s settings file.
 fn put(home: &Path, text: &str) {
-    l7r_gate_core::ci::fixtures::put(home, FILE, text);
+    karo_gate_core::ci::fixtures::put(home, FILE, text);
 }
 
 #[test]
@@ -85,7 +85,7 @@ fn an_error_names_its_line_in_the_file() {
 // Asserts STATUS_LINE_SAYS_EACH_ONCE.words_in_template.
 #[test]
 fn a_file_that_does_not_read_gives_way_to_the_last_that_did_saying_so() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-segment-format");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-segment-format");
     let (home, common) = (dir.path().join("home"), dir.path().join("common"));
     let mut f = Fields::default();
     f.count("max", 6);

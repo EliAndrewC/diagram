@@ -4,15 +4,15 @@
 // where it is made the same way. So this crate takes the same model files, the same tokenizer settings, the same batches of eight, the same
 // ONNX session on half the cores, and normalizes the first token's state as numpy does.
 //
-// It is a program of its own, which the gate's `semantic` crate runs through `scripts/gates/l7r-gate.sh embed`, so that the gate never
+// It is a program of its own, which the gate's `semantic` crate runs through `scripts/gates/karo-gate.sh embed`, so that the gate never
 // compiles ONNX Runtime.
 //
 // ONE MODEL FOR THE CONTAINER: `serve` holds none; it asks the one `l7r-embed host` every tree's searches share, starting it where none
-// runs, and that server ends once no search has asked for `L7R_EMBED_IDLE_S` seconds.
+// runs, and that server ends once no search has asked for `KARO_EMBED_IDLE_S` seconds.
 //
 // [`places`] holds one of the machine's places while the model is loaded, [`room`] waits for the memory it asks, [`paths`] finds the model and the runtime, [`tok`] loads the
 // tokenizer, [`pool`] normalizes, [`serve`] speaks the protocol, [`host`] is the server and [`relay`] the way to it, [`model`] runs ONNX
-// Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
+// Runtime (the one part only the real model reaches: `tests/hooks/test-karo-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
 
 pub mod host;
 pub mod model;
@@ -74,7 +74,7 @@ pub struct Options {
 const USAGE: &str =
     "usage: l7r-embed serve|host (--cache DIR | --model-dir DIR) [--threads N] [--batch N] [--runtime LIB] [--idle SECONDS]\n";
 
-// The seconds with no caller after which a server ends, where `L7R_EMBED_IDLE_S` names none: a GUESS knob, long
+// The seconds with no caller after which a server ends, where `KARO_EMBED_IDLE_S` names none: a GUESS knob, long
 // enough for a session's next search, short because the model's gigabyte is a tenth of the container's memory.
 // PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
 const IDLE: u64 = 120;
@@ -98,7 +98,7 @@ pub fn options(args: &[String], var: &dyn Fn(&str) -> String) -> Result<Options,
     let mut model_dir = None;
     let mut threads = None;
     let mut batch = serve::BATCH;
-    let mut idle = var("L7R_EMBED_IDLE_S").parse().unwrap_or(IDLE);
+    let mut idle = var("KARO_EMBED_IDLE_S").parse().unwrap_or(IDLE);
     let mut runtime = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {

@@ -10,12 +10,12 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_plan::plan::hand_fix::shapes_process;
-use l7r_gate_plan::plan::questions::damage_named;
-use l7r_gate_plan::plan::questions::past_cases::{self, Past};
-use l7r_gate_plan::plan::rule::{self, Named, Said, Way};
-use l7r_gate_plan::plan::task_section;
-use l7r_text::names::STANDALONE;
+use karo_gate_plan::plan::hand_fix::shapes_process;
+use karo_gate_plan::plan::questions::damage_named;
+use karo_gate_plan::plan::questions::past_cases::{self, Past};
+use karo_gate_plan::plan::rule::{self, Named, Said, Way};
+use karo_gate_plan::plan::task_section;
+use karo_text::names::STANDALONE;
 
 use super::replaced::git;
 use super::{capture, history, looks, review, DIR};

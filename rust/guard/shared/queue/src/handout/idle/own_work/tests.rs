@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 
 use super::{asked, of, runs, Run, Work};
 
@@ -17,17 +17,17 @@ fn a_run_is_known_by_its_goal_or_verb_and_never_by_a_mention() {
     assert_eq!(work(&hand_in), Some(Work::HandIn));
     assert_eq!(work(&["make", "task-add", "F=502"]), Some(Work::Filing));
     assert_eq!(
-        work(&["/x/l7r-gate-1a2b", "land", "--hand-in", "T58", "502"]),
+        work(&["/x/karo-gate-1a2b", "land", "--hand-in", "T58", "502"]),
         Some(Work::HandIn)
     );
     assert_eq!(
-        work(&["/x/l7r-gate", "task-add", "502"]),
+        work(&["/x/karo-gate", "task-add", "502"]),
         Some(Work::Filing)
     );
     for other in [
         &["bash", "-c", "make builder-done T=T58"][..],
         &["make", "builder-checks", "NOTE=before builder-done"],
-        &["/x/l7r-gate", "land", "--tick"],
+        &["/x/karo-gate", "land", "--tick"],
         &["claude", "-p"],
         &[""],
     ] {

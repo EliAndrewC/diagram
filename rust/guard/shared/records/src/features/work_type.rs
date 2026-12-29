@@ -25,7 +25,7 @@ pub const PAGE: &str = "docs/process/question-lists/types.md";
 const SIGNS: &[(&str, &str)] = &[
     (
         "Hook",
-        r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!l7r-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
+        r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!karo-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
     ),
     (
         "Lane",

@@ -14,11 +14,11 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::archive::spec_parts;
+use karo_records::features::archive::spec_parts;
 
-use l7r_gate_core::difflib::{opcodes, Tag};
-use l7r_gate_core::record::{first_chars, py_lines, reply};
-use l7r_gate_core::Reply;
+use karo_gate_core::difflib::{opcodes, Tag};
+use karo_gate_core::record::{first_chars, py_lines, reply};
+use karo_gate_core::Reply;
 
 // Files whose old values are right to stand, beside those the project lists as `kept-as-tested`: they keep the value that was tested,
 // and when one was searched too, 16 of 18 candidates were false.
@@ -29,7 +29,7 @@ const ARCHIVE_DIR: &str = "archive";
 const COMMON: &str = "the and for that this with from are was were has have had not but its their they them then than into onto over each when where which while will would should could may must can one two all any more most some such only also both here there what how why who does did done being been same other after before under between against about";
 
 fn compiled(p: &str) -> Regex {
-    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static TOKEN: LazyLock<Regex> =
@@ -275,7 +275,7 @@ fn skipped(name: &str) -> bool {
     let path = Path::new(name);
     let last = path.file_name().unwrap_or_default().to_string_lossy();
     SKIP_NAMES.contains(&last.as_ref())
-        || l7r_project::here().list("kept-as-tested").contains(&last.as_ref())
+        || karo_project::here().list("kept-as-tested").contains(&last.as_ref())
         || last.ends_with(".jsonl")
         || matches!(last.as_ref(), "plan-done.md" | "tasks-done.md")
         || path
@@ -525,7 +525,7 @@ pub fn render(found: &[Candidate], rest: &str) -> String {
     let listed = if rest.is_empty() {
         blocks.join("\n")
     } else {
-        l7r_base::listed::capped(&blocks, "  ", rest)
+        karo_base::listed::capped(&blocks, "  ", rest)
     };
     format!("stale-terms: {} candidate(s):\n{listed}", found.len())
 }
@@ -568,9 +568,9 @@ fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
     // the feature may stand in another folder at that ref than in the working tree, so it is looked up there
     let base = format!(
         "{}/",
-        l7r_gate_core::spec_dir::rel_at(clone, reference, feature)
+        karo_gate_core::spec_dir::rel_at(clone, reference, feature)
     );
-    let names = l7r_gate_core::record::repo::git(
+    let names = karo_gate_core::record::repo::git(
         clone,
         &["ls-tree", "-r", "--name-only", reference, "--", &base],
     );
@@ -578,7 +578,7 @@ fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
     for full in names.split_whitespace() {
         let mut ask = Command::new("git");
         ask.arg("-C").arg(clone);
-        let shown = l7r_os::spawn::output(ask.args(["show", &format!("{reference}:{full}")]));
+        let shown = karo_os::spawn::output(ask.args(["show", &format!("{reference}:{full}")]));
         if let Some(text) = shown.ok().and_then(|o| String::from_utf8(o.stdout).ok()) {
             out.insert(full[base.len()..].to_owned(), text);
         }
@@ -594,7 +594,7 @@ fn all_found(old: &Files, new: &Files) -> Vec<Candidate> {
 }
 
 fn feature_dir(clone: &Path, feature: &str) -> Option<PathBuf> {
-    use l7r_gate_core::spec_dir::{all, dir, name};
+    use karo_gate_core::spec_dir::{all, dir, name};
     let exact = dir(clone, feature);
     if exact.is_dir() {
         return Some(exact);
@@ -636,7 +636,7 @@ pub fn cli(args: &[String]) -> Reply {
         .to_string_lossy()
         .into_owned();
     // the review-round guard keeps its snapshot in the common git directory, so `--clone` may name a linked worktree
-    let snap = l7r_text::layout::common_git_dir(&clone)
+    let snap = karo_text::layout::common_git_dir(&clone)
         .join("review-round")
         .join(&name)
         .join("snapshot");
@@ -662,7 +662,7 @@ pub fn dirs_cli(args: &[String]) -> Reply {
     let (old, new, rest) = match args {
         [old, new] => (old, new, ""),
         [old, new, rest] => (old, new, rest.as_str()),
-        _ => return refused("usage: l7r-gate record stale-dirs <old dir> <new dir> [<the command that lists every candidate>]"),
+        _ => return refused("usage: karo-gate record stale-dirs <old dir> <new dir> [<the command that lists every candidate>]"),
     };
     let found = all_found(&read_dir(Path::new(old)), &read_dir(Path::new(new)));
     let out = if found.is_empty() {

@@ -1,5 +1,5 @@
 // The re-file's BY THE LANE'S REPAIR rule: a line of a lane repair's work moved to the log of the feature the repair's entry names. The
-// entries are `l7r-lane/repairs.jsonl` in the git common directory, written by the lane alone.
+// entries are `karo-lane/repairs.jsonl` in the git common directory, written by the lane alone.
 //
 // WHY. The writer reads no repair entry. A repair builder's brief names its entry and a bare task (`Repair r56: T605's sha256 reds`) but
 // no feature, so the writer filed its lines under whichever feature the clone last started; and a repair's hand-in books its own `Phase`
@@ -34,11 +34,11 @@ const MAIN: &str = "main";
 
 // The entries of the git common directory over `root` (its `.git` where none is found), by id; none where no file is.
 pub(super) fn entries(root: &Path) -> HashMap<String, Entry> {
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let file = common
-        .join(l7r_text::names::LANE_DIR)
-        .join(l7r_lane::repair_type::FILE);
-    l7r_lane::lane_log::lines_of(&file)
+        .join(karo_text::names::LANE_DIR)
+        .join(karo_lane::repair_type::FILE);
+    karo_lane::lane_log::lines_of(&file)
         .into_iter()
         .map(|e| {
             let field = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("").to_owned();

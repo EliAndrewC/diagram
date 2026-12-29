@@ -35,7 +35,7 @@ static RUNS: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 fn word(c: char) -> bool {

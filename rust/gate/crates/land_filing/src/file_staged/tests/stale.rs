@@ -1,7 +1,7 @@
 // A staged path the index holds stale, an earlier HEAD's copy with HEAD's own on disk, is put right and stops no filing; any other
 // staged path is somebody's, and stops it as before. On the real git, whose index is the question.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::{file, file_committed, stale};

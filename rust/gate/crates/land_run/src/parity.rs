@@ -5,8 +5,8 @@
 //
 // The in-progress rule asks each directory what the push asks it, through the same readers: `open-features --holding` (the
 // landing's in-process `holding`; an error is read as held, as the push does), then `open-features --closed-by-status`
-// (`l7r_records::features::closed_by_status`; an error is read as not closed), the pointer read by `json-field`
-// (`l7r_gate_core::logs::json_field`) and found by `find` (`l7r_records::features::lookup::pointed`). Only the loop over the directories is a copy of the shell's. The landed features are left
+// (`karo_records::features::closed_by_status`; an error is read as not closed), the pointer read by `json-field`
+// (`karo_gate_core::logs::json_field`) and found by `find` (`karo_records::features::lookup::pointed`). Only the loop over the directories is a copy of the shell's. The landed features are left
 // to `hold`, which asks them with the landing's ready ruling. The push lets one feature in progress through where the delta holds
 // that feature's own `specs/` directory alone; this rule refuses it without asking for that case.
 //
@@ -17,7 +17,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 
 use super::{name_of, rel_of, Land};
 
@@ -57,7 +57,7 @@ impl Land {
         let root = self.root.display();
         // the main checkout, the shell's `$MAIN`: the common git directory's parent, by the layout resolver (HEAD was verified
         // above, so the root is a repository's)
-        let main = l7r_text::layout::Layout::of(&self.root)
+        let main = karo_text::layout::Layout::of(&self.root)
             .map(|l| l.main_checkout())
             .unwrap_or_default();
         let main = main.display();
@@ -102,7 +102,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
     }
 
     // The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each
-    // held. `L7R_LAND_READY` and `L7R_LAND_TICKS` speak for the landed features alone, so another feature is refused though the
+    // held. `KARO_LAND_READY` and `KARO_LAND_TICKS` speak for the landed features alone, so another feature is refused though the
     // landing is ruled ready, and though the landing holds a task of the same id. `own` are the landed features' directories, the
     // first the one the refusal names: each is left to its own `hold`, which asks it with its tasks and the ready ruling.
     pub(super) fn others_in_progress(&self, own: &[&Path]) -> Result<Vec<String>, String> {
@@ -112,7 +112,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
             .delta_names()?
             .iter()
             // the feature's directory, open or closed, or the standalone tasks' home
-            .filter_map(|n| l7r_records::features::lookup::holder_of(n))
+            .filter_map(|n| karo_records::features::lookup::holder_of(n))
             .collect();
         dirs.push(self.pointer());
         dirs.sort();
@@ -122,7 +122,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
         let mut out = Vec::new();
         for rel in dirs.iter().filter(|r| !r.is_empty() && !own.contains(r)) {
             let dir = self.root.join(rel);
-            if !l7r_records::features::spec_dir::has_tasks(&dir) {
+            if !karo_records::features::spec_dir::has_tasks(&dir) {
                 continue;
             }
             // asked with no tasks of the landing's, which are its own feature's: another feature's started task of the same id
@@ -132,7 +132,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
             if held.code == 0 && said.is_empty() {
                 continue;
             }
-            if l7r_records::features::closed_by_status(&dir).unwrap_or(false) {
+            if karo_records::features::closed_by_status(&dir).unwrap_or(false) {
                 continue;
             }
             out.push(format!("{rel} has a task IN PROGRESS and the push lands no feature in progress (feature 133): it holds {said} - land its task with its own make land, or move this landing's change to another clone; feature {number}'s landing waits"));
@@ -143,8 +143,8 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
     // `.tooling/feature.json`'s `feature_directory`, '' for none - as the push reads it: its `json-field`, then its
     // `find`, so a pointer kept from before its feature's directory moved is read where the feature stands now.
     fn pointer(&self) -> String {
-        let file = l7r_os::tooling_home::pointer(&self.root);
-        let got = l7r_gate_core::logs::json_field(&[
+        let file = karo_os::tooling_home::pointer(&self.root);
+        let got = karo_gate_core::logs::json_field(&[
             file.to_string_lossy().into_owned(),
             "feature_directory".to_owned(),
         ]);
@@ -152,7 +152,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
         if dir == "-" {
             String::new()
         } else {
-            l7r_records::features::lookup::pointed(&self.root, dir)
+            karo_records::features::lookup::pointed(&self.root, dir)
         }
     }
 }

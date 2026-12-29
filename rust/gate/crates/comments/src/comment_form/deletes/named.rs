@@ -65,7 +65,7 @@ fn holding(root: &Path, patterns: &BTreeSet<&str>) -> Result<Vec<String>, String
     for pattern in patterns {
         grep.args(["-e", pattern]);
     }
-    let out = l7r_gate_core::spawn::output(&mut grep).map_err(|e| format!("git grep: {e}"))?;
+    let out = karo_gate_core::spawn::output(&mut grep).map_err(|e| format!("git grep: {e}"))?;
     // 1 is git's word for no match
     if !matches!(out.status.code(), Some(0 | 1)) {
         return Err(format!(

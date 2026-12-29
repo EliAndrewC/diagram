@@ -22,19 +22,19 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 use super::{blank, gate, matches_any, re, said, short, words, Gate, Hit, Turn, FENCE, QUOTED};
-use l7r_base::state::field;
-use l7r_hooks::protocol::Event;
-use l7r_lane::class_tags;
-use l7r_lane::task_refs::TaskRef;
-use l7r_os::change_kind;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_queue::builder_queue::policy::{self, on_main};
-use l7r_records::features::lookup::{self, At, Folder, Which};
-use l7r_records::features::tasks::{self, id_key};
-use l7r_records::features::{spec_dir, task_view};
-use l7r_text::names::{key_of, STAGING, STANDALONE};
-use l7r_text::regex::Lazy;
+use karo_base::state::field;
+use karo_hooks::protocol::Event;
+use karo_lane::class_tags;
+use karo_lane::task_refs::TaskRef;
+use karo_os::change_kind;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_queue::builder_queue::policy::{self, on_main};
+use karo_records::features::lookup::{self, At, Folder, Which};
+use karo_records::features::tasks::{self, id_key};
+use karo_records::features::{spec_dir, task_view};
+use karo_text::names::{key_of, STAGING, STANDALONE};
+use karo_text::regex::Lazy;
 
 // Is the open task whose line, after its id, is `title` a defect of the lane or the tools every session runs? Its line says so: the tag
 // `[bugfix]`, and a `[kind: <kind>/tooling]`. A bugfix of the map engine holds up the maps alone; a line with no kind says neither.
@@ -149,14 +149,14 @@ impl<'a> Ground<'a> {
         .collect()
     }
 
-    // IS THE TASK ALREADY BUILT: its done ref (`refs/l7r/done/<key>-<id>`) or task branch (`refs/heads/task/<key>-<id>[+...]`) stands on
+    // IS THE TASK ALREADY BUILT: its done ref (`refs/karo/done/<key>-<id>`) or task branch (`refs/heads/task/<key>-<id>[+...]`) stands on
     // origin/main or staging, or its last hand-in, by the pool's log, on origin/main, staging or develop ([`on_main::read`])? The refs
     // first: the log's reading takes seconds on a busy machine.
     fn built(&self, key: &str, id: &str) -> bool {
         // refs that cannot be read count as none
         let refs = self
             .refs
-            .get_or_init(|| l7r_lane::task_refs::read(self.clone).unwrap_or_default());
+            .get_or_init(|| karo_lane::task_refs::read(self.clone).unwrap_or_default());
         let name = format!("{key}-{id}");
         let kept = refs.iter().filter(|r| r.name == name).any(|r| {
             [on_main::MAIN, STAGING]
@@ -165,7 +165,7 @@ impl<'a> Ground<'a> {
         });
         let landed = || {
             // the pool's log in the git common directory the resolver reads, in either layout; none outside a repository
-            l7r_text::layout::common_dir(self.clone)
+            karo_text::layout::common_dir(self.clone)
                 .iter()
                 .flat_map(|c| on_main::read(self.clone, c, &|k| self.open_ids(k)))
                 .map(|o| o.name())
@@ -195,14 +195,14 @@ fn open_lines(text: &str) -> impl Iterator<Item = (&str, &str)> {
 // Does `rev` exist and hold `commit`?
 fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
     let asked = ["merge-base", "--is-ancestor", commit, rev];
-    l7r_os::tool::ask(clone, "git", &asked, "").ok()
+    karo_os::tool::ask(clone, "git", &asked, "").ok()
 }
 
 // The tasks `line` names that are ours ([`is_ours`]) and open, unranked, unbriefed and unbuilt.
 fn owed(ground: &Ground<'_>, line: &str) -> Vec<Owed> {
     // the registry in the git common directory the resolver reads, in either layout
-    let trees = l7r_text::layout::common_dir(ground.clone)
-        .map(|c| l7r_text::builder_pool::read(&c))
+    let trees = karo_text::layout::common_dir(ground.clone)
+        .map(|c| karo_text::builder_pool::read(&c))
         .unwrap_or_default();
     let mut out: Vec<Owed> = Vec::new();
     for c in TASK.captures_iter(line).map_while(Result::ok) {

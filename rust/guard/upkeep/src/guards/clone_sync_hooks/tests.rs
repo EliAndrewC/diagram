@@ -1,7 +1,7 @@
 // The decider on the shapes of `tests/hooks/test-clone-sync-hooks.sh`, which drives the hook itself. Each world is the develop branch
-// layout: a checkout `diagram` with one commit, its coordinator's tree `.worktrees/coordinator` (its `.git` a file naming
-// `diagram/.git`) and the pool's registry naming it, the repository held in memory; the sync script and the gate launcher are stood in
-// for (`l7r_os::testkit`), steered by marker files, so no process is started for them. The rules only a session clone reaches have
+// layout: a checkout `karo` with one commit, its coordinator's tree `.worktrees/coordinator` (its `.git` a file naming
+// `karo/.git`) and the pool's registry naming it, the repository held in memory; the sync script and the gate launcher are stood in
+// for (`karo_os::testkit`), steered by marker files, so no process is started for them. The rules only a session clone reaches have
 // their cases in `clones.rs` and `parked.rs`, on the same checkout with no registry.
 
 use std::path::{Path, PathBuf};
@@ -10,11 +10,11 @@ use serde_json::{json, Value};
 
 use super::claims::{forbidden, forked_from, parked_by, sid_is_live, Sessions, LISTINGS};
 use super::{decide, judge, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::{self, says};
-use l7r_os::tool::{ask, Said};
-use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::{self, says};
+use karo_os::tool::{ask, Said};
+use karo_text::builder_pool::{self, Tree, COORDINATOR};
 
 fn git(dir: &Path, args: &[&str]) -> Said {
     let d = dir.to_string_lossy();
@@ -41,7 +41,7 @@ fn stands(p: &Path) {
 }
 
 const SYNC: &str = "scripts/sync-with-main.sh";
-const GATE: &str = "scripts/gates/l7r-gate.sh";
+const GATE: &str = "scripts/gates/karo-gate.sh";
 
 // The tree's sync: its arguments kept in `sync-args` in the tree's own git directory, a fast-forward to its base - `develop`, a session
 // clone's `origin/main` - where `sync-ff` is there, and its exit from `sync-rc`.
@@ -97,7 +97,7 @@ struct World {
     sessions: PathBuf,
     // The session clone's shape: `advance` fetches, as a clone's own objects need.
     old: bool,
-    _root: l7r_os::tempdir::TempDir,
+    _root: karo_os::tempdir::TempDir,
 }
 
 impl World {
@@ -141,9 +141,9 @@ impl World {
 
     // The checkout, with one commit and `origin/main` at it, and its coordinator's tree; no registry.
     fn made(tag: &str) -> Self {
-        l7r_os::log::quiet();
-        let root = l7r_os::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
-        let main = root.join("diagram");
+        karo_os::log::quiet();
+        let root = karo_os::tempdir::TempDir::new(&format!("guard-cs-{tag}"));
+        let main = root.join("karo");
         let sessions = root.join("sessions");
         std::fs::create_dir_all(&main).unwrap();
         std::fs::create_dir_all(&sessions).unwrap();
@@ -318,8 +318,8 @@ fn told(got: &[Answer], words: &str) -> bool {
 #[test]
 fn the_world_is_the_develop_branch_layout() {
     let w = World::new("shape");
-    let l = l7r_text::layout::Layout::of(&w.clone).unwrap();
-    assert_eq!(l.shape(), l7r_text::layout::Shape::Layout);
+    let l = karo_text::layout::Layout::of(&w.clone).unwrap();
+    assert_eq!(l.shape(), karo_text::layout::Shape::Layout);
     assert_eq!(l.coordinator(), w.clone);
     assert_eq!(
         git(&w.clone, &["rev-parse", "--absolute-git-dir"]).out,
@@ -751,12 +751,12 @@ fn the_entry_passes_a_command_it_has_no_word_on() {
 #[test]
 fn every_test_target_named_is_a_target_of_the_makefile() {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
-    let makefile = l7r_text::makefile::text(std::path::Path::new(root)).unwrap();
+    let makefile = karo_text::makefile::text(std::path::Path::new(root)).unwrap();
     let missing: Vec<&&str> = super::BEHIND_TEST_TARGETS
         .iter()
         .filter(|t| !makefile.lines().any(|l| l.starts_with(&format!("{t}:"))))
         .collect();
-    let elsewhere = l7r_project::testkit::elsewhere("targets");
+    let elsewhere = karo_project::testkit::elsewhere("targets");
     let its = |t: &&&&str| elsewhere.iter().any(|e| e == **t);
     assert!(missing.iter().all(|t| its(&t)), "{missing:?}");
 }
@@ -781,7 +781,7 @@ fn own_make_is_asked_by_bash_and_once_an_edit() {
 }
 
 // The stale-base check's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the binary there
-// is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale gate rebuilt behind a held build slot would run the hook past
+// is and build none (`KARO_GATE_STALE_OK`, `KARO_GATE_NO_BUILD`): a stale gate rebuilt behind a held build slot would run the hook past
 // its timeout.
 // Asserts SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate.
 #[test]
@@ -789,7 +789,7 @@ fn an_edits_gate_queries_build_no_gate() {
     let w = World::new("gate-no-build");
     let asked = w.gitdir.join("gate-asked");
     let stub = format!(
-        "echo \"$1 ${{L7R_GATE_STALE_OK:-}}${{L7R_GATE_NO_BUILD:-}}\" >> {}\nexit 1\n",
+        "echo \"$1 ${{KARO_GATE_STALE_OK:-}}${{KARO_GATE_NO_BUILD:-}}\" >> {}\nexit 1\n",
         asked.display()
     );
     for tree in [&w.tree, &w.clone] {
@@ -807,11 +807,11 @@ fn an_edits_gate_queries_build_no_gate() {
 
 // The prompt prints each line the lane owes the coordinator past the read mark, once, and moves the mark, so a `make lane-wait` killed
 // early loses nothing and a re-armed one does not print it again; a repository with no lane prints nothing and is left with no
-// `l7r-lane/`.
+// `karo-lane/`.
 #[test]
 fn an_unread_lane_line_is_printed_once_and_marked() {
     let w = World::new("lane-line");
-    let lane = w.common.join("l7r-lane");
+    let lane = w.common.join("karo-lane");
     assert!(w.prompt("s", "").is_empty());
     assert!(!lane.exists());
     std::fs::create_dir_all(&lane).unwrap();
@@ -839,20 +839,20 @@ mod unwind;
 #[test]
 fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     let w = World::new("runner-agent");
-    let lane = w.common.join("l7r-lane");
+    let lane = w.common.join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let owed = json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "line": "lane: for the coordinator"});
     std::fs::write(lane.join("lane.jsonl"), format!("{owed}\n")).unwrap();
-    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    karo_text::env::set(karo_lane_facts::agent::ENV, "468-1");
     let said = w.prompt("s", "");
-    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
+    karo_text::env::unset(karo_lane_facts::agent::ENV);
     assert!(said.is_empty(), "{said}");
     // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     let child = w.prompt("s", "");
     drop(builder);
     assert!(child.is_empty(), "{child}");
     // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
-    let _main = l7r_lane_facts::agent::testkit::hook(false);
+    let _main = karo_lane_facts::agent::testkit::hook(false);
     assert!(w.prompt("s", "").contains("lane: for the coordinator"));
 }

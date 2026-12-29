@@ -1,6 +1,6 @@
 // The program's verbs, each asked through its command line.
 
-use l7r_gate_core::{ci::fixtures::no_repo, Reply};
+use karo_gate_core::{ci::fixtures::no_repo, Reply};
 
 fn ask(a: &[&str]) -> Reply {
     super::dispatch(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>()).unwrap()
@@ -10,7 +10,7 @@ fn ask(a: &[&str]) -> Reply {
 #[test]
 fn every_verb_reaches_its_command_and_any_other_word_is_told_the_usage() {
     let _none = no_repo("maps-commands");
-    let usage = "usage: l7r-maps-commands record|";
+    let usage = "usage: karo-maps-commands record|";
     for verb in super::VERBS {
         let said = ask(&[verb, "--no-such-word"]);
         assert!(said.code != 0 && !said.stderr.starts_with(usage), "{verb}");
@@ -31,8 +31,9 @@ fn every_verb_reaches_its_command_and_any_other_word_is_told_the_usage() {
 fn the_project_s_list_has_each_verb_by_its_name() {
     let list = include_str!("../../../../.settings/project/commands.toml");
     for verb in super::VERBS {
-        let line =
-            format!("\n{verb} = \"scripts/gates/l7r-gate.sh project rust/maps/commands {verb}\"\n");
+        let line = format!(
+            "\n{verb} = \"scripts/gates/karo-gate.sh project rust/maps/commands {verb}\"\n"
+        );
         assert!(list.contains(&line), "{verb}");
     }
 }
@@ -51,7 +52,7 @@ fn the_page_session_tools_are_subcommands() {
 // the crates that own those paths.
 #[test]
 fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
-    use l7r_gate_cohort::push::{judged, judges};
+    use karo_gate_cohort::push::{judged, judges};
     let covered = |gate: &str, path: &str| {
         let whole = std::path::Path::new(path);
         let file = whole.extension().is_some_and(|x| x == "json" || x == "md");

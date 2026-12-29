@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_gate_process_checks::checks::process_idents::{merge_ident_json, DIR};
+use karo_gate_process_checks::checks::process_idents::{merge_ident_json, DIR};
 
 use super::super::carry::{hunks, ident_json, new_layout, refs_ident, PAGE};
 use super::put_back::put_back;
@@ -39,7 +39,7 @@ pub(super) fn written(
     if !stops.is_empty() {
         return put_back(tree, tip, &page);
     }
-    if l7r_gate_cohort::make_docs::write(tree).code == 0 {
+    if karo_gate_cohort::make_docs::write(tree).code == 0 {
         must(tree, &["add", "--", PAGE])?;
     } else {
         stops.extend(page);
@@ -51,7 +51,7 @@ pub(super) fn written(
 // where its kind has no rule, a side lacks it, or the conflict stands by the rule too. The kinds:
 //
 // - a Rust file, with its three sides in the one comment form, each `///` and `//!` read as `//`
-//   (`l7r_gate_comments::comment_form::plain`). Without this, the revert of a change written in the old form stops on each file whose doc
+//   (`karo_gate_comments::comment_form::plain`). Without this, the revert of a change written in the old form stops on each file whose doc
 //   lines were rewritten since beside the change's own lines, and to revert the commit that rewrote them would touch thousands of files;
 // - a decision's history, with the change's own entries taken out from among those added beside them ([`without`]);
 // - a decision's `ident.json`, its lists by whole entry as a carry merges them, the rest as text.
@@ -71,7 +71,7 @@ pub(super) fn merged(tree: &Path, path: &str) -> Result<bool, String> {
     }
     let [ours, base, theirs] = [&*sides[0], &*sides[1], &*sides[2]];
     let text = if rust {
-        let plain = |text: &str| l7r_gate_comments::comment_form::plain(text, &|_| true);
+        let plain = |text: &str| karo_gate_comments::comment_form::plain(text, &|_| true);
         clean(tree, [&plain(ours), &plain(base), &plain(theirs)])
     } else if is_history(path) {
         hunks(
@@ -98,7 +98,7 @@ fn is_history(path: &str) -> bool {
 
 // git's merge of three texts, ours first, with its exit (0 where no conflict is left); `form` is how a conflict is shown.
 fn merge_file(tree: &Path, form: &[&str], sides: [&str; 3]) -> Result<(i32, String), String> {
-    let scratch = l7r_os::tempdir::TempDir::new("l7r-eject-sides");
+    let scratch = karo_os::tempdir::TempDir::new("karo-eject-sides");
     let mut args = ["merge-file", "-p", "-q"].map(str::to_owned).to_vec();
     args.extend(form.iter().map(|f| (*f).to_owned()));
     for (name, text) in ["ours", "base", "theirs"].iter().zip(sides) {

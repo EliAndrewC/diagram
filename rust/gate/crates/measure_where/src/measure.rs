@@ -11,4 +11,4 @@ pub mod spec_figures;
 pub mod task_phases;
 pub mod where_time;
 
-use l7r_gate_core::measure::reply;
+use karo_gate_core::measure::reply;

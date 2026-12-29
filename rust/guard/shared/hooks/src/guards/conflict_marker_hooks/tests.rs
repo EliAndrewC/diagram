@@ -8,7 +8,7 @@ use super::{
     judge, staged_by,
 };
 use crate::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_os::session::Session;
 
 mod e2e;
 
@@ -23,13 +23,13 @@ fn triple() -> String {
 
 // The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(karo_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with a tracked file, committed clean.
-fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-conflict-{tag}"));
+fn repo(tag: &str) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-conflict-{tag}"));
     std::fs::create_dir_all(d.join("sub")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
@@ -731,6 +731,6 @@ fn a_variable_built_from_itself_is_put_in_within_bounds() {
         let p = expand("$p$p", &vars);
         vars.insert("p".to_owned(), p);
     }
-    assert!(vars["p"].len() <= 2 * l7r_text::room::PUT_IN);
+    assert!(vars["p"].len() <= 2 * karo_text::room::PUT_IN);
     assert_eq!(expand("$D/a", &vars), "/y/a");
 }

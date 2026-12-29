@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_gate_task_tick::tick;
+use karo_gate_task_tick::tick;
 use serde_json::json;
 
 use super::super::closing_report::unclosed;
@@ -25,7 +25,7 @@ pub(super) fn found(tree: &Path, done: &[(String, String)]) -> Vec<Unclosed> {
         .filter_map(|dir| {
             let owes = unclosed(&root, &dir)
                 .unwrap_or_else(|why| vec![format!("its close check could not be read: {why}")]);
-            (!owes.is_empty()).then(|| (l7r_gate_core::spec_dir::name(&dir), owes))
+            (!owes.is_empty()).then(|| (karo_gate_core::spec_dir::name(&dir), owes))
         })
         .collect()
 }
@@ -42,9 +42,9 @@ pub(super) fn notice(common: Option<&Path>, sha: &str, left: &[Unclosed]) -> Str
         let wrote = common
             .ok_or_else(|| "no git repository".to_owned())
             .and_then(|common| {
-                l7r_lane::lane_log::write::append(
+                karo_lane::lane_log::write::append(
                     common,
-                    &l7r_gate_core::record::repo::utc_now(),
+                    &karo_gate_core::record::repo::utc_now(),
                     "owed",
                     &json!({"handed_in": sha, "unclosed": name, "line": line}),
                 )

@@ -127,7 +127,7 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
         (
             "2026-12-14T03:30:00Z",
             "fixup",
-            json!({"batch": "lane-469", "repair": "r515", "ref": "refs/l7r/batch/lane-469"}),
+            json!({"batch": "lane-469", "repair": "r515", "ref": "refs/karo/batch/lane-469"}),
         ),
         (
             "2026-12-14T04:00:00Z",
@@ -153,7 +153,7 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
 }
 
 // A hand-in under the builder adds [`super::HANDING_IN_S`] to the bound, never an exemption from it, another `make` adds
-// [`l7r_lane::lane_wake::silent::MAKING_S`], and nothing adds none; read from described processes.
+// [`karo_lane::lane_wake::silent::MAKING_S`], and nothing adds none; read from described processes.
 // Asserts LANE_AGENT_ENDED_BY_RUNNER.silent_ended.
 #[test]
 fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob() {
@@ -167,7 +167,7 @@ fn a_hand_in_or_a_make_under_a_silent_builder_grows_its_bound_by_a_bounded_knob(
     );
     let want = (
         super::HANDING_IN_S,
-        l7r_lane::lane_wake::silent::MAKING_S,
+        karo_lane::lane_wake::silent::MAKING_S,
         0.0,
     );
     assert_eq!(got, want);

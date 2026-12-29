@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{call_of, held, judge, now, permit, refusal, Call, Rule, GUARD, PERMIT_FILE};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -28,7 +28,7 @@ fn pool_tree(dir: &TempDir) -> PathBuf {
     dir.path()
         .canonicalize()
         .unwrap()
-        .join("diagram/.worktrees/b1")
+        .join("karo/.worktrees/b1")
 }
 
 // The git common directory of `world`'s layout: the checkout's `.git`, which the coordinator's tree shares.
@@ -44,7 +44,7 @@ fn event(tool: &str, input: &Value, cwd: &Path) -> Event {
 }
 
 fn ask(e: &Event, clone: &Path, at: f64) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     judge(e, &Session::from_input(&e.input), Some(clone), at)
 }
 
@@ -174,7 +174,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
         assert!(edit(&clone, free).is_empty(), "{free}");
     }
     // a builder's report, in the common directory every tree shares
-    let report = common(&clone).join("l7r-reports/461-T1.md");
+    let report = common(&clone).join("karo-reports/461-T1.md");
     assert!(edit(&clone, &report.to_string_lossy()).is_empty());
     // scratch, a pool tree's file, a relative path and a call naming no file
     let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/rust/x.rs", "content": ""});
@@ -405,7 +405,7 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
 #[test]
 fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
-    let clone = Path::new("/diagram/.worktrees/coordinator");
+    let clone = Path::new("/karo/.worktrees/coordinator");
     let spec = refusal(
         Rule::Spec,
         "specs/open/features/461-landing-lane/plan.md",
@@ -413,7 +413,7 @@ fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
         clone,
     );
     assert!(
-        spec.contains("TREE=/diagram/.worktrees/coordinator FEATURE=461 ")
+        spec.contains("TREE=/karo/.worktrees/coordinator FEATURE=461 ")
             && spec.contains("before the command")
     );
     assert!(spec.contains("HEADING=\"...\" [TASK=T<n>]  - either returns one line.\n"));
@@ -436,9 +436,9 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     let (_dir, clone) = world("decide");
     assert!((now(Some("12.5".to_owned())) - 12.5).abs() < f64::EPSILON);
     assert!(now(None) > 1.7e9 && now(Some("soon".to_owned())) > 1.7e9);
-    l7r_os::log::quiet();
-    l7r_text::env::set("COORDINATOR_ROOT", &clone);
-    l7r_text::env::set("L7R_PERMIT_NOW", "1000");
+    karo_os::log::quiet();
+    karo_text::env::set("COORDINATOR_ROOT", &clone);
+    karo_text::env::set("KARO_PERMIT_NOW", "1000");
     let e = event(
         "Edit",
         &json!({"file_path": clone.join("scripts/x.sh")}),
@@ -727,19 +727,19 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
 fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     let (_dir, clone) = world("logs");
     let scripts = [
-        "python3 - <<'PY'\nimport json\nrows=[json.loads(l) for l in open('.git/l7r-events/461-landing-lane.jsonl')]\nprint(len(rows))\nPY",
-        "python3 -c \"import json; print(sum(1 for l in open('.git/l7r-lane/lane.jsonl')))\"",
-        "jq -s 'map(.ms) | add' .git/l7r-events/464-develop-to-main-tier.jsonl",
+        "python3 - <<'PY'\nimport json\nrows=[json.loads(l) for l in open('.git/karo-events/461-landing-lane.jsonl')]\nprint(len(rows))\nPY",
+        "python3 -c \"import json; print(sum(1 for l in open('.git/karo-lane/lane.jsonl')))\"",
+        "jq -s 'map(.ms) | add' .git/karo-events/464-develop-to-main-tier.jsonl",
         "awk '{s+=$3} END {print s}' .git/builder-pool.log",
         "grep hand-in .git/builder-pool.log | cut -d' ' -f2 | sort | uniq -c",
         "tail -n 50 .git/builder-pool.log\nwc -l .git/builder-pool.log",
-        "cat /diagram/.git/l7r-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
-        "for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
-        "timeout 20 python3 scripts/count.py .git/l7r-events/461-landing-lane.jsonl",
+        "cat /karo/.git/karo-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
+        "for f in .git/karo-lane/attempts/*.log; do tail -1 $f; done",
+        "timeout 20 python3 scripts/count.py .git/karo-events/461-landing-lane.jsonl",
         // a script stays one beside other commands - a loop, a second read of the logs, a tally
-        "git fetch -q origin; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
-        "git log -1; while read l; do echo $l; done < .git/l7r-lane/lane.jsonl",
-        "git fetch -q; grep x .git/l7r-lane/lane.jsonl | tail -1; grep y .git/l7r-lane/repairs.jsonl | tail -1",
+        "git fetch -q origin; for f in .git/karo-lane/attempts/*.log; do tail -1 $f; done",
+        "git log -1; while read l; do echo $l; done < .git/karo-lane/lane.jsonl",
+        "git fetch -q; grep x .git/karo-lane/lane.jsonl | tail -1; grep y .git/karo-lane/repairs.jsonl | tail -1",
         "git log -1; grep hand-in .git/builder-pool.log | sort | uniq -c",
     ];
     for cmd in scripts {
@@ -756,24 +756,24 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     for read in [
         "tail -n 20 .git/builder-pool.log",
         "grep T255 .git/builder-pool.log | tail -3",
-        "wc -l .git/l7r-lane/lane.jsonl",
-        "cd /diagram/.worktrees/coordinator && tail -5 .git/l7r-lane/repairs.jsonl",
+        "wc -l .git/karo-lane/lane.jsonl",
+        "cd /karo/.worktrees/coordinator && tail -5 .git/karo-lane/repairs.jsonl",
         "make task-time SINCE=24h",
         "make lane-status",
-        "make task-add F=461 TITLE=\"a python3 script over .git/l7r-events counted by hand\"",
-        "cat >> specs/open/features/461-lane/request.md <<'EOF'\n> a python3 over .git/l7r-events and | sort | uniq\nEOF",
+        "make task-add F=461 TITLE=\"a python3 script over .git/karo-events counted by hand\"",
+        "cat >> specs/open/features/461-lane/request.md <<'EOF'\n> a python3 over .git/karo-events and | sort | uniq\nEOF",
         "git commit -m \"the jq over .git/builder-pool.log | sort | uniq\"",
         "python3 - <<'PY'\nprint(1)\nPY",
         "grep -rn 'builder-pool.log' rust | sort | uniq -c",
         // a command of assignments alone runs no program
-        "LOG=.git/l7r-lane/lane.jsonl",
+        "LOG=.git/karo-lane/lane.jsonl",
         // a one-line read is free wherever it sits - the coordinator's regular look at the lane, the read cut for display, and a
         // filing that mentions a log in its title before a pipe
-        "git fetch -q origin; git log -1 --format='%h %cr' origin/main; git rev-list --count origin/main..develop; tail -n 3 .git/l7r-lane/lane.jsonl; git status --short | grep -v '^??' | head -4",
-        "tail -n 4 .git/l7r-lane/lane.jsonl | cut -c1-200; git log -1 --format='main %h %cr: %s' origin/main | cut -c1-120",
-        "tail -n 4 .git/l7r-lane/lane.jsonl | head -c 600; git log -1 --format='main %h %cr: %s' origin/main | head -n 1",
-        "git rev-parse --short develop; grep '\"tier\":\"check\"' .git/l7r-lane/lane.jsonl | tail -4 | cut -c1-200",
-        "make -s task-add F=464 TITLE=\"after (lane-41, .git/l7r-lane/attempts/lane-41-2.log): x\" 2>&1 | grep -oE \"T[0-9]+\" | head -1; git fetch",
+        "git fetch -q origin; git log -1 --format='%h %cr' origin/main; git rev-list --count origin/main..develop; tail -n 3 .git/karo-lane/lane.jsonl; git status --short | grep -v '^??' | head -4",
+        "tail -n 4 .git/karo-lane/lane.jsonl | cut -c1-200; git log -1 --format='main %h %cr: %s' origin/main | cut -c1-120",
+        "tail -n 4 .git/karo-lane/lane.jsonl | head -c 600; git log -1 --format='main %h %cr: %s' origin/main | head -n 1",
+        "git rev-parse --short develop; grep '\"tier\":\"check\"' .git/karo-lane/lane.jsonl | tail -4 | cut -c1-200",
+        "make -s task-add F=464 TITLE=\"after (lane-41, .git/karo-lane/attempts/lane-41-2.log): x\" 2>&1 | grep -oE \"T[0-9]+\" | head -1; git fetch",
     ] {
         assert!(bash(&clone, read).is_empty(), "{read}");
     }
@@ -860,7 +860,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
 // checkout's own files. Returns the checkout and the coordinator's tree.
 fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-coordinator-{tag}"));
-    let checkout = dir.path().canonicalize().unwrap().join("diagram");
+    let checkout = dir.path().canonicalize().unwrap().join("karo");
     let common = checkout.join(".git");
     let coord = checkout.join(".worktrees/coordinator");
     let b1 = checkout.join(".worktrees/b1");
@@ -870,7 +870,7 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
         put(&tree.join(".git"), &format!("gitdir: {}\n", gd.display()));
     }
     for tree in [&checkout, &coord, &b1] {
-        l7r_os::testkit::git::run(&tree.to_string_lossy(), &["init", "-q"]);
+        karo_os::testkit::git::run(&tree.to_string_lossy(), &["init", "-q"]);
     }
     let mut trees =
         vec![json!({"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""})];
@@ -907,7 +907,7 @@ fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     assert_eq!(session.clone_dir(), Some(coord.as_path()));
     let input = json!({"file_path": coord.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
     let e = event("Edit", &input, &coord);
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let got = judge(&e, &session, session.clone_dir(), 1000.0);
     assert!(refused(&got, "BLOCKED: rust/guard/src/lib.rs"));
     assert!(refused(
@@ -949,28 +949,28 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     assert_eq!(super::common_of(&bare), bare.join(".git"));
 }
 
-// A session the lane's runner started (its environment marker, `l7r_lane_facts::agent`) is no coordinator, as a subagent is
+// A session the lane's runner started (its environment marker, `karo_lane_facts::agent`) is no coordinator, as a subagent is
 // not: its edit of code and its hand carry pass, where the main session's are refused.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     let (_dir, clone) = world("runner-agent");
     assert!(refused(&edit(&clone, "rust/guard/src/lib.rs"), "BLOCKED"));
-    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    karo_text::env::set(karo_lane_facts::agent::ENV, "468-1");
     let (code, carry) = (
         edit(&clone, "rust/guard/src/lib.rs"),
         bash(&clone, "make carry FROM=/x"),
     );
-    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
+    karo_text::env::unset(karo_lane_facts::agent::ENV);
     assert!(code.is_empty(), "{code:?}");
     assert!(carry.is_empty(), "{carry:?}");
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     let child = edit(&clone, "rust/guard/src/lib.rs");
     drop(builder);
     assert!(child.is_empty(), "{child:?}");
     // the main session, whose hooks carry the same variable, is judged as ever
-    let main = l7r_lane_facts::agent::testkit::hook(false);
+    let main = karo_lane_facts::agent::testkit::hook(false);
     let held = edit(&clone, "rust/guard/src/lib.rs");
     drop(main);
     assert!(!held.is_empty());

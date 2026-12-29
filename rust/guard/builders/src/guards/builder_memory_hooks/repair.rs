@@ -3,9 +3,9 @@
 use std::path::Path;
 
 use super::taken;
-use l7r_base::state::field;
-use l7r_lane_facts::{agent, repair_note};
-use l7r_text::env;
+use karo_base::state::field;
+use karo_lane_facts::{agent, repair_note};
+use karo_text::env;
 
 // PROCESS: REPAIR_TREE_AT_ITS_REF.told_at_next_call
 // The word that the lane filed a repair for `holder`'s task, said to the builder it was written for alone.

@@ -12,6 +12,6 @@ Uncommitted work is not lost: a git command that would discard it is refused, an
 - `tree_removal_refused`: `git worktree remove` of a worktree holding modified, staged or untracked files is refused, with the command
   that commits them.
 - `any_spelling_read`: git named by its path, behind a backslash or behind a wrapper such as `env` or `command` is git.
-- `hand_in_work_kept`: `make builder-done` first commits the whole tree, new files too, to `refs/l7r/hand-in-work/<feature>-<task>`.
+- `hand_in_work_kept`: `make builder-done` first commits the whole tree, new files too, to `refs/karo/hand-in-work/<feature>-<task>`.
   Where it cannot, it is refused with nothing done. No escape.
 - `escape_with_reason`: `DISCARD_OK="<why>"` in the command lets any of the git refusals through. A bare token is refused.

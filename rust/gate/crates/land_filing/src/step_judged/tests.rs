@@ -1,6 +1,6 @@
 // A reader's verdict reaches `staging` by its own command.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::file_staged::tests::{World, UNSET};
 use super::*;

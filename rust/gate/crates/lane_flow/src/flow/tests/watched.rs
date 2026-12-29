@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_lane_watch::watchdog::{filing, Finding};
-use l7r_lane_facts::watch_filing::{waiting, Filing};
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_lane_watch::watchdog::{filing, Finding};
+use karo_lane_facts::watch_filing::{waiting, Filing};
 use serde_json::json;
 
 use super::again::{another, file, TASK};
@@ -15,10 +15,10 @@ use super::{handed, World, DEVELOP, STAGING};
 // The filing program: `again.rs`'s stand-in.
 fn filing_program(w: &World) {
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    l7r_os::testkit::program("timeout", move |c, words| {
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
-        l7r_os::testkit::says(said.code, &said.stdout)
+        karo_os::testkit::says(said.code, &said.stdout)
     });
 }
 
@@ -73,7 +73,7 @@ fn a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once
 fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() {
     let w = World::new("flow-watched");
     filing_program(&w);
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     let left = |note: &str| {
         let one = Filing {
             key: "slow-hook Stop a-hooks".to_owned(),
@@ -119,7 +119,7 @@ fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() 
     left("9 of 30");
     let kept = w
         .common
-        .join("l7r-lane/to-file/slow-hook-Stop-a-hooks.json");
+        .join("karo-lane/to-file/slow-hook-Stop-a-hooks.json");
     let mut held: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&kept).unwrap()).unwrap();
     held["kept"] = 0.into();

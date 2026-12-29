@@ -1,6 +1,6 @@
 // Work of a task set aside at a ref no branch holds is left out of its commits once a later hand-in of the task has landed.
 
-use l7r_os::testkit::git::dated;
+use karo_os::testkit::git::dated;
 
 use super::super::super::super::tests::{feature_at, git, repo, unreadable};
 use super::super::tests::session_records::commit;
@@ -8,16 +8,16 @@ use super::super::{commits_of, refusals};
 
 const MARK: &str = "\n\nLedger-rows: written by the hand-in (486 T09)";
 
-// Catches the fault of 519 T86's close-out: its put-back, a test moved to another file, stood at `refs/l7r/keep/back34` alone and was
+// Catches the fault of 519 T86's close-out: its put-back, a test moved to another file, stood at `refs/karo/keep/back34` alone and was
 // judged beside the later hand-in that landed. The same commit is read where no hand-in has landed after it, where the later
 // commit is no hand-in, and where a branch or the tree's own HEAD holds it too.
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop.
 #[test]
 fn work_set_aside_is_not_judged_once_a_later_hand_in_has_landed() {
     for aside in [
-        "refs/l7r/keep/back34",
-        "refs/l7r/hand-in/375-T06",
-        "refs/l7r/hand-in-work/375-T06",
+        "refs/karo/keep/back34",
+        "refs/karo/hand-in/375-T06",
+        "refs/karo/hand-in-work/375-T06",
     ] {
         let root = repo();
         let dir = feature_at(&root, None, "375-x");
@@ -79,6 +79,6 @@ fn work_set_aside_is_not_judged_once_a_later_hand_in_has_landed() {
         assert!(!judged(), "{aside}");
         unreadable("merge-base");
         assert!(judged(), "{aside}");
-        l7r_os::spawn::answering(None);
+        karo_os::spawn::answering(None);
     }
 }

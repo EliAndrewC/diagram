@@ -1,6 +1,6 @@
 use std::io::Write as _;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::super::events::Lines;

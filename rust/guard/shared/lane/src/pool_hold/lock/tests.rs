@@ -3,8 +3,8 @@ use std::collections::BTreeSet;
 use super::super::{clear, holding, named, read, run, set};
 use super::{taken, within, FILE};
 
-fn common(tag: &str) -> l7r_os::tempdir::TempDir {
-    l7r_os::tempdir::TempDir::new(&format!("pool-lists-{tag}"))
+fn common(tag: &str) -> karo_os::tempdir::TempDir {
+    karo_os::tempdir::TempDir::new(&format!("pool-lists-{tag}"))
 }
 
 // Catches a name lost to another writer: eight writers at once put their own tasks first, last, beside another and on hold, and mark

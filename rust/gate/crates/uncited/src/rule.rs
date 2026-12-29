@@ -7,8 +7,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_maps_record::consulted;
 use l7r_gate_archive::fetch::Fetched;
-use l7r_maps_record::consulted;
 use serde_json::json;
 
 use crate::lists::{line, not_kept};
@@ -65,7 +65,7 @@ pub fn access_of(got: &Fetched) -> &'static str {
 // A hash of a text that is the same however its whitespace is laid out.
 #[must_use]
 pub fn digest(text: &str) -> String {
-    l7r_base::sha256::hex(strip(&squeeze(text)).as_bytes())
+    karo_base::sha256::hex(strip(&squeeze(text)).as_bytes())
 }
 
 // Writes the not-kept line of each URL that needs no agent, and passes over a page with no saved text. Returns the counts that

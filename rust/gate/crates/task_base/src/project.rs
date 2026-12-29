@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use l7r_os::listed::by_name;
-use l7r_project::listed::TASKS;
-use l7r_records::features::lookup::place_of;
+use karo_os::listed::by_name;
+use karo_project::listed::TASKS;
+use karo_records::features::lookup::place_of;
 use serde_json::{json, Value};
 
 use crate::place::Raise;

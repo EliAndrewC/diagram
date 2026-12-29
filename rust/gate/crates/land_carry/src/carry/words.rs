@@ -9,7 +9,7 @@
 // A change that both made is made once, and so it can lose an edit: of a base's "06 to 08", "07 and 08" and "06 and 08" give "07 and
 // 08". For that, no conflict in a file is merged by it (S1587).
 
-use l7r_gate_core::difflib::{opcodes, Tag};
+use karo_gate_core::difflib::{opcodes, Tag};
 
 // The kinds of file in which both sides' added blocks can be kept.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -27,7 +27,7 @@ pub(super) enum Prose {
 // The kind of the file at `path`, or None for any other file.
 pub fn kind(path: &str) -> Option<Prose> {
     let name = path.rsplit('/').next().unwrap_or(path);
-    if name == "Makefile" || l7r_text::makefile::piece(path) {
+    if name == "Makefile" || karo_text::makefile::piece(path) {
         return Some(Prose::Makefile);
     }
     match name.rsplit_once('.').map(|(_, ext)| ext) {

@@ -1,5 +1,5 @@
 // The pairing's own state: the pairing state with its dispatch record (`.git/pairing-state.json`), the review rounds
-// (`.git/review-rounds.json`), the bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key and
+// (`.git/review-rounds.json`), the bypass log (the run records' `bypass-log/<YYYY-MM>/`, `karo_records::records`), the engine key and
 // the gate's freshness.
 
 use std::path::{Path, PathBuf};
@@ -7,11 +7,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use l7r_base::sha256;
-use l7r_event_log::guards::event_log_hooks::own_git_dir;
-use l7r_os::kept_build::launcher;
-use l7r_os::tool::{ask, ask_gate_of, Said};
-use l7r_text::layout::common_git_dir;
+use karo_base::sha256;
+use karo_event_log::guards::event_log_hooks::own_git_dir;
+use karo_os::kept_build::launcher;
+use karo_os::tool::{ask, ask_gate_of, Said};
+use karo_text::layout::common_git_dir;
 
 // A JSON object read from `p`, or an empty one where the file is missing or holds none.
 fn object(p: &Path) -> Map<String, Value> {
@@ -47,7 +47,7 @@ pub fn write_pairing(clone: &Path, field: &str, value: &str) {
     let p = pairing_file(clone);
     let mut d = object(&p);
     d.insert(field.to_owned(), Value::String(value.to_owned()));
-    let _ = l7r_os::file_swap::put(&p, dumps(&Value::Object(d), 2).as_bytes());
+    let _ = karo_os::file_swap::put(&p, dumps(&Value::Object(d), 2).as_bytes());
 }
 
 // The clock, which a test can set: `PAIR_NOW`, read only where the clone is a temporary tree.
@@ -56,8 +56,8 @@ pub fn now(clone: &Path) -> i64 {
     let c = clone.to_string_lossy();
     let fixture = c.contains("/test-") || c.contains("/tmp.") || c.starts_with("/tmp/");
     if fixture {
-        // `l7r_text::env`: a test's own environment, so the clock it sets never reaches another test's
-        if let Some(n) = l7r_text::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
+        // `karo_text::env`: a test's own environment, so the clock it sets never reaches another test's
+        if let Some(n) = karo_text::env::opt("PAIR_NOW").and_then(|n| n.trim().parse().ok()) {
             return n;
         }
     }
@@ -92,7 +92,7 @@ pub fn record_dispatch(clone: &Path, map: &str, key: &str, at: i64, owed: &[Stri
     disp.insert(map.to_owned(), json!({"key": key, "at": at}));
     let after = complete(&disp);
     d.insert("dispatched".to_owned(), Value::Object(disp.clone()));
-    let _ = l7r_os::file_swap::put(&p, dumps(&Value::Object(d), 2).as_bytes());
+    let _ = karo_os::file_swap::put(&p, dumps(&Value::Object(d), 2).as_bytes());
     if !after || before {
         return String::new();
     }
@@ -117,7 +117,7 @@ pub fn record_dispatch(clone: &Path, map: &str, key: &str, at: i64, owed: &[Stri
 
 // The active feature's directory (`.tooling/feature.json`), or "none".
 fn feature(clone: &Path) -> String {
-    object(&l7r_os::tooling_home::pointer(clone))
+    object(&karo_os::tooling_home::pointer(clone))
         .get("feature_directory")
         .and_then(Value::as_str)
         .filter(|f| !f.is_empty())
@@ -133,9 +133,9 @@ pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
     let d = object(&common_git_dir(clone).join("review-rounds.json"));
     let top = clone.to_string_lossy();
     let mut args = vec!["-C", &top, "log", "-1", "--format=%ct"];
-    args.extend([l7r_os::work_base::of(clone), "--"]);
-    let paths = l7r_records::features::task_diff::landed_in(
-        &l7r_records::features::lookup::pointed(clone, &f),
+    args.extend([karo_os::work_base::of(clone), "--"]);
+    let paths = karo_records::features::task_diff::landed_in(
+        &karo_records::features::lookup::pointed(clone, &f),
     );
     args.extend(paths.iter().map(String::as_str));
     let landed = ask(clone, "git", &args, "")
@@ -186,17 +186,17 @@ pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
     }
     units.insert(unit.to_owned(), Value::Array(keys));
     d.insert(f, Value::Object(units));
-    let _ = l7r_os::file_swap::put(&p, dumps(&Value::Object(d), 1).as_bytes());
+    let _ = karo_os::file_swap::put(&p, dumps(&Value::Object(d), 1).as_bytes());
 }
 
 // An override's reason, kept where `make audit` reads it, the run records' store; nothing where the tree has no git directory.
 pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
-    if !l7r_check_rounds::checks::common_dir(clone).is_dir() {
+    if !karo_check_rounds::checks::common_dir(clone).is_dir() {
         return;
     }
-    let dir = l7r_records::records::log_dir(clone, l7r_records::records::BYPASS);
+    let dir = karo_records::records::log_dir(clone, karo_records::records::BYPASS);
     let secs = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     let dir = dir.join(format!("{y:04}-{mo:02}"));
     if std::fs::create_dir_all(&dir).is_err() {
         return;
@@ -227,7 +227,7 @@ pub fn engine_key(clone: &Path) -> String {
 }
 
 // PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
-// The engine key of `unit`'s snapshot where the review tree took it (`.git/review-snapshot/<unit>/tree.json`, written by `l7r-gate
+// The engine key of `unit`'s snapshot where the review tree took it (`.git/review-snapshot/<unit>/tree.json`, written by `karo-gate
 // reviews snapshot --commit`), or None. Such a unit is keyed and gated by its snapshot, never by the clone's working tree, which every
 // builder's edit moves.
 #[must_use]
@@ -255,7 +255,7 @@ pub fn wall() -> i64 {
 }
 
 // PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes
-// Whether the clone's gate stamp says the gate is fresh (`l7r-gate stamp --fresh diagram`), asked by `ask_gate`, which shares one walk
+// Whether the clone's gate stamp says the gate is fresh (`karo-gate stamp --fresh diagram`), asked by `ask_gate`, which shares one walk
 // of the sources among this process's gate calls. A gate not built (`tool::UNBUILT`) is read as fresh: the check is skipped.
 #[must_use]
 pub fn stamp_fresh(clone: &Path) -> bool {

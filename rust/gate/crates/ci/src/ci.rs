@@ -6,4 +6,4 @@ pub mod gated;
 pub mod idle;
 
 #[cfg(test)]
-pub use l7r_gate_core::ci::fixtures;
+pub use karo_gate_core::ci::fixtures;

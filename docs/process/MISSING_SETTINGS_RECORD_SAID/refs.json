@@ -254,7 +254,7 @@
     "rust/maps/tasks/src/own_lists.rs",
     "scripts/gates/entry-gate.sh",
     "tests/hooks/test-entry-gate.sh",
-    "tests/hooks/test-l7r-gate.20.sh",
+    "tests/hooks/test-karo-gate.20.sh",
     "tests/hooks/test-listed-hooks.sh"
   ],
   "names": [
@@ -480,7 +480,7 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -548,7 +548,7 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/looks.jsonl",
@@ -977,7 +977,7 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.20.sh",
+      "file": "tests/hooks/test-karo-gate.20.sh",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {

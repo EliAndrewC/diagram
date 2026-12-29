@@ -1,6 +1,6 @@
 // The process rule a task names: its form, the rules of a card, and a rule that is on none.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{
     alters, card, cited, is_card, of_line, read, split, unknown, Named, Said, Way, UNSETTLED,
@@ -109,7 +109,7 @@ fn a_card_gives_each_rule_with_its_whole_text() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card.
 #[test]
 fn a_rule_on_no_card_is_told_with_the_ones_there_are() {
-    let dir = l7r_os::tempdir::TempDir::new("plan-rule");
+    let dir = karo_os::tempdir::TempDir::new("plan-rule");
     let root = dir.to_path_buf();
     put(
         &root,

@@ -2928,7 +2928,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
@@ -2960,7 +2960,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
@@ -2988,7 +2988,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c3.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c3.md",
@@ -3036,7 +3036,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c5.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c5.md",
@@ -3076,7 +3076,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c7.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c7.md",
@@ -3112,7 +3112,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c2.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c2.md",
@@ -3148,7 +3148,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
@@ -3204,7 +3204,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
@@ -3224,7 +3224,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c7.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c7.md",
@@ -3252,7 +3252,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c1.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c2.md",
@@ -3260,7 +3260,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c2.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c3.md",
@@ -3280,7 +3280,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c3.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c4.md",
@@ -3288,7 +3288,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c4.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c5.md",
@@ -3296,7 +3296,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c5.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c6.md",
@@ -3308,7 +3308,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c6.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c7.md",
@@ -3316,7 +3316,7 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cases/c7.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/cut-histories.pl",

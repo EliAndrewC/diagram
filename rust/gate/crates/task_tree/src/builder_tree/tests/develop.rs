@@ -1,10 +1,10 @@
-// The start base at `develop`: the tree handed out at `develop`'s tip, which is kept at `refs/l7r/base/<feature>-<tasks>` until the
+// The start base at `develop`: the tree handed out at `develop`'s tip, which is kept at `refs/karo/base/<feature>-<tasks>` until the
 // release; nothing of main asked, neither `develop` nor `staging` moved, and the start and the base recorded in the registry.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git};
-use l7r_text::builder_pool::{self, Started};
+use karo_gate_core::ci::fixtures::{commit, git};
+use karo_text::builder_pool::{self, Started};
 
 use super::{common_of, env, pool_of, words};
 use crate::builder_tree::{run, Env};
@@ -13,7 +13,7 @@ use crate::told::{doors, layout_world};
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
-const BASE: &str = "refs/l7r/base/9001-T01";
+const BASE: &str = "refs/karo/base/9001-T01";
 
 // The clone with `develop` one commit past its HEAD and `origin/main` one commit past it the other way: their shas.
 fn branches(root: &Path) -> (String, String) {

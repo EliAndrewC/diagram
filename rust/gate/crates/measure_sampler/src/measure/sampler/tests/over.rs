@@ -13,7 +13,7 @@ const GIB: u64 = 1 << 30;
 // The warning of the fixture's `451 T274`.
 fn file(env: &Env) -> PathBuf {
     env.common
-        .join("l7r-events/samples/over-memory/451-T274.json")
+        .join("karo-events/samples/over-memory/451-T274.json")
 }
 
 fn warned(env: &Env) -> Value {
@@ -75,8 +75,8 @@ fn the_cap_is_the_setting_and_a_warning_goes_with_its_holder() {
     let (_dir, env) = world("over-set");
     let mut over = Over::default();
     let set = |v: &str| {
-        l7r_os::testkit::knobs::write(
-            &l7r_lane_facts::knobs::clone_of(&env.common),
+        karo_os::testkit::knobs::write(
+            &karo_lane_facts::knobs::clone_of(&env.common),
             &json!({"builder-mem-gib": {"state": v}}).to_string(),
         );
     };

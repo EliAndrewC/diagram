@@ -1,6 +1,6 @@
 No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to rolls its oldest entries into parts
 
-- `bar_refused`: a tracked `.md` over 20,000 bytes fails `l7r-gate check md-size`: a change's own files in `make builder-checks`, `make
+- `bar_refused`: a tracked `.md` over 20,000 bytes fails `karo-gate check md-size`: a change's own files in `make builder-checks`, `make
   quick` and a filing onto `staging`, every file in `make static`. 20,000 passes, and every byte counts, a citation comment's too.
   Instead: split it by topic or date.
 - `baseline_shrinks`: a file with a row in `rust/gate/crates/checks/md-size-baseline.jsonl` is held to that row's bytes instead. It may shrink and

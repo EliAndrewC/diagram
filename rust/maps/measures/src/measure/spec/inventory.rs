@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::splitlines;
-use l7r_text::py_text::{repr, strip, SPACE_CLASS};
-use l7r_text::pyjson::py_float;
+use karo_records::features::splitlines;
+use karo_text::py_text::{repr, strip, SPACE_CLASS};
+use karo_text::pyjson::py_float;
 use serde_json::{json, Value};
 
 use super::super::events::{re, read_text, Raised};
@@ -245,7 +245,7 @@ fn entry(cmd: &str, note: &str, unit: &str, value: impl Into<Value>) -> Value {
     json!({"command": cmd, "note": note, "taken": "2026-09-13", "unit": unit, "value": value.into()})
 }
 
-// `l7r-gate measure spec 242 inventory-census [--record | --per-page]`.
+// `karo-gate measure spec 242 inventory-census [--record | --per-page]`.
 pub(super) fn census(args: &[String], root: &Path, out: &mut String) -> Ran {
     if args.iter().any(|a| a == "--per-page") {
         return per_page(root, out);
@@ -419,7 +419,7 @@ fn signed(n: usize) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
 
-// `l7r-gate measure spec 238 inventory-shares [--record]`: the shares the `238` research record states, computed here because
+// `karo-gate measure spec 238 inventory-shares [--record]`: the shares the `238` research record states, computed here because
 // shares worked out by hand went wrong.
 pub(super) fn shares(args: &[String], root: &Path, out: &mut String) -> Ran {
     let mut tiers = Tally::default();

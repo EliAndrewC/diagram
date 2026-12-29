@@ -80,7 +80,7 @@ fn a_task_whose_repair_waits_on_staging_is_offered_again_only_once_develop_holds
     let brief = "{\"utc\": \"2026-11-29T03:40:00Z\", \"event\": \"brief\", \"tree\": \"/t\", \"detail\": \"462 T70\", \"kind\": \"build-half\"}\n";
     let mut log = format!("{brief}{}", done("462 T70", &half));
     put(&clone.join(".git/builder-pool.log"), &log);
-    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let lane = clone.join(".git/karo-lane/lane.jsonl");
     let eject = format!("{{\"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{half}\", \"repair\": \"r7\", \"why\": \"revert\"}}\n");
     let before = std::fs::read_to_string(&lane).unwrap();
     put(&lane, &(before + &eject));

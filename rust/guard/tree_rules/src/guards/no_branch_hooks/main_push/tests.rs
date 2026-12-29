@@ -8,19 +8,19 @@ use serde_json::json;
 
 use super::super::decide;
 use super::{hit, TOKEN};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::Held;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::Held;
 
 // The develop branch layout (`testkit::new_layout`, the registry naming the coordinator's tree): the checkout and that tree.
 fn coordinator(tag: &str) -> (Held<PathBuf>, String) {
-    let checkout = l7r_os::testkit::new_layout(tag, true);
+    let checkout = karo_os::testkit::new_layout(tag, true);
     let root = checkout.join(".worktrees/coordinator");
     (checkout, root.to_string_lossy().into_owned())
 }
 
 fn run(cmd: &str, standing: &str) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_input": {"command": cmd}, "cwd": standing}),
@@ -65,7 +65,7 @@ fn every_route_to_main_is_refused_naming_make_file_staged() {
 
 #[test]
 fn off_the_layout_on_the_escape_and_off_main_everything_passes() {
-    let plain = l7r_os::tempdir::TempDir::new("main-push-plain");
+    let plain = karo_os::tempdir::TempDir::new("main-push-plain");
     std::fs::create_dir_all(plain.join(".git")).unwrap();
     let root = plain.to_string_lossy().into_owned();
     for cmd in [
@@ -103,7 +103,7 @@ fn off_the_layout_on_the_escape_and_off_main_everything_passes() {
     assert!(Path::new(&root).is_dir());
 }
 
-// `/diagram/.git` the common directory, every tree a git worktree under `.worktrees/` (its `.git` a file), a push to
+// `/karo/.git` the common directory, every tree a git worktree under `.worktrees/` (its `.git` a file), a push to
 // main from any of them, or from the main checkout, judged by the one registry.
 #[test]
 fn a_push_from_any_tree_of_the_layout_is_refused() {

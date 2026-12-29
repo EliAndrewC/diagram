@@ -6,8 +6,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{cli, corpus, record, NOTICE_BUDGET, REFUSE_BUDGET};
-use l7r_guard_run_state::guards::finished_run_hooks::run_said;
-use l7r_os::tempdir::TempDir;
+use karo_guard_run_state::guards::finished_run_hooks::run_said;
+use karo_os::tempdir::TempDir;
 
 mod unreached;
 
@@ -22,7 +22,7 @@ pub(super) fn put(dir: &Path, name: &str, lines: &[(&str, &str, String)]) {
     std::fs::write(dir.join(name), text).unwrap();
 }
 
-pub(super) fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
+pub(super) fn run(args: &[&str]) -> karo_hooks::protocol::Reply {
     cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 
@@ -113,7 +113,7 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_fixtures_paths_ids_and_numbers_do_not_move_a_wording_and_its_longest_rendering_is_kept() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-corpus");
     let c = d.join("c");
     put(
@@ -175,7 +175,7 @@ fn a_fixtures_paths_ids_and_numbers_do_not_move_a_wording_and_its_longest_render
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-check");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
     let (cs, rs) = (
@@ -284,7 +284,7 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-brevity");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
     let (cs, rs) = (
@@ -380,7 +380,7 @@ fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_newly_rendered_wording_is_baselined_with_its_figure_and_a_reviewed_or_long_one_is_not() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-new-baseline");
     let (c, rec) = (d.join("c"), d.join("r.tsv"));
     let (cs, rs) = (
@@ -446,7 +446,7 @@ fn a_newly_rendered_wording_is_baselined_with_its_figure_and_a_reviewed_or_long_
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_needed() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-budget");
     let (c, rec) = (d.join("c"), d.join("r.tsv"));
     let (cs, rs) = (
@@ -505,7 +505,7 @@ fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_neede
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-worst");
     let crates: Vec<String> = (1..=super::worst::MANY)
         .map(|i| format!("rust/gate/crates/crate_{i:02}"))
@@ -559,7 +559,7 @@ fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
     )
     .unwrap();
     let said = super::worst::worst(&["rust/a".to_owned()], &coordinator);
-    let lists = common.canonicalize().unwrap().join("l7r-lists");
+    let lists = common.canonicalize().unwrap().join("karo-lists");
     let kept: Vec<_> = said
         .iter()
         .filter(|(m, _)| m.guard == "finished-run-hooks")
@@ -578,7 +578,7 @@ fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
 fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     let d = TempDir::new("messages-tree");
     let git = |args: &[&str]| {
-        assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&d.to_string_lossy(), args).ok());
     };
     git(&["init", "-q"]);
     std::fs::create_dir_all(d.join("rust/x/src")).unwrap();
@@ -610,7 +610,7 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-head-path");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
     let (cs, rs) = (
@@ -679,7 +679,7 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
 #[test]
 fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
     let d = TempDir::new("messages-only");
-    assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
+    assert!(karo_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
     std::fs::create_dir_all(d.join(".tooling/logs")).unwrap();
     let (c, r) = (d.join("c"), d.join(".tooling/logs/guard-messages.tsv"));
     put(
@@ -721,7 +721,7 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
     let (clone, tree) = (d.join("clone"), d.join("clone-t"));
     let (cs, ts) = (clone.display().to_string(), tree.display().to_string());
     let git = |args: &[&str]| {
-        let ok = l7r_os::testkit::git::run("/", args).ok();
+        let ok = karo_os::testkit::git::run("/", args).ok();
         assert!(ok, "{args:?}");
     };
     git(&["init", "-q", &cs]);
@@ -740,7 +740,7 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
     ]);
     git(&["-C", &cs, "worktree", "add", "-q", "--detach", &ts]);
     let rendered = clone.join(".git/hooks-test/rendered");
-    let text = "BLOCKED (x): a push from /tmp/w/diagram/.worktrees/coordinator".to_owned();
+    let text = "BLOCKED (x): a push from /tmp/w/karo/.worktrees/coordinator".to_owned();
     put(
         &rendered,
         "layout-world.sh@0123abcd.jsonl",
@@ -775,7 +775,7 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn two_bundles_written_back_to_back_each_keep_their_own_units() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-bundle-dirs");
     // each suite's run judges its own renderings (the Makefile's SUITE= corpus, a directory of its own)
     let (c, r) = (d.join("c"), d.join("r.tsv"));
@@ -834,7 +834,7 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-kept");
     let (c, k, rec) = (d.join("c"), d.join("k"), d.join("guard-messages.tsv"));
     let [cs, ks, rs] = [&c, &k, &rec].map(|p| p.to_string_lossy().into_owned());
@@ -861,7 +861,7 @@ fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed() {
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let d = TempDir::new("messages-stale");
     let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
     let (cs, rs) = (
@@ -927,7 +927,7 @@ fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed(
 fn the_worst_cases_of_a_project_s_guards_are_asked_of_their_program() {
     use std::os::unix::fs::PermissionsExt;
     let d = TempDir::new("messages-listed");
-    assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
+    assert!(karo_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
     for dir in [".settings/project", ".tooling/logs", "c"] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }

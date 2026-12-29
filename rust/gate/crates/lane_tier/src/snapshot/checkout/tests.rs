@@ -1,7 +1,7 @@
 // The main checkout set to follow `develop`: the coordinator's own script, asked in the coordinator's tree, at each move of `develop`.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_land_base::testkit::{coordinator, held};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_land_base::testkit::{coordinator, held};
 
 use super::SCRIPT;
 
@@ -17,14 +17,14 @@ fn a_move_of_develop_asks_the_coordinator_s_script_to_follow() {
     crate::snapshot::tools(&common);
     put(&root, SCRIPT, "echo \"$* $PWD\" >> .git/asked\nexit 1\n");
     crate::snapshot::tools(&common);
-    let clone = l7r_text::layout::Layout::from_common(&common).coordinator();
+    let clone = karo_text::layout::Layout::from_common(&common).coordinator();
     let asked = std::fs::read_to_string(common.join("asked")).unwrap_or_default();
     assert_eq!(asked, format!("follow {}\n", clone.display()));
     // a project that holds none of our scripts: the running build's, in the same tree
     std::fs::remove_file(clone.join(SCRIPT)).unwrap();
     let kept = common.join("kept");
     put(&kept, SCRIPT, "echo \"kept $PWD\" > .git/asked\n");
-    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     super::follow(&common);
     let asked = std::fs::read_to_string(common.join("asked")).unwrap();
     assert_eq!(asked, format!("kept {}\n", clone.display()));

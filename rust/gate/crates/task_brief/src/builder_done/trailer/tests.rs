@@ -1,4 +1,4 @@
-// The trailer is the session's model, from `L7R_SESSION_MODEL`, else the session transcript's last assistant turn, else the plain
+// The trailer is the session's model, from `KARO_SESSION_MODEL`, else the session transcript's last assistant turn, else the plain
 // `Claude`, never a constant model.
 
 use std::collections::BTreeMap;
@@ -21,7 +21,7 @@ fn trailer(name: &str) -> String {
 
 // A transcript of session `id` under the config directory `config`, its lines `lines`.
 fn transcript(config: &Path, id: &str, lines: &[serde_json::Value]) {
-    let dir = config.join("projects").join("-diagram");
+    let dir = config.join("projects").join("-karo");
     std::fs::create_dir_all(&dir).unwrap();
     let text: String = lines.iter().fold(String::new(), |mut text, l| {
         text.push_str(&l.to_string());
@@ -34,41 +34,41 @@ fn transcript(config: &Path, id: &str, lines: &[serde_json::Value]) {
 #[test]
 fn a_model_the_session_names_is_written_by_its_name() {
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", "claude-opus-5-5")]),
+        under(&[("KARO_SESSION_MODEL", "claude-opus-5-5")]),
         trailer("Claude Opus 5.5")
     );
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", "claude-opus-5-5[1m]")]),
+        under(&[("KARO_SESSION_MODEL", "claude-opus-5-5[1m]")]),
         trailer("Claude Opus 5.5")
     );
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", "claude-sonnet-4-5-20250929")]),
+        under(&[("KARO_SESSION_MODEL", "claude-sonnet-4-5-20250929")]),
         trailer("Claude Sonnet 4.5")
     );
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", "claude-3-5-haiku-20241022")]),
+        under(&[("KARO_SESSION_MODEL", "claude-3-5-haiku-20241022")]),
         trailer("Claude Haiku 3.5")
     );
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", "Claude Fable 5.2")]),
+        under(&[("KARO_SESSION_MODEL", "Claude Fable 5.2")]),
         trailer("Claude Fable 5.2")
     );
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", "opus")]),
+        under(&[("KARO_SESSION_MODEL", "opus")]),
         trailer("Claude Opus")
     );
     // nothing read: the plain name, never a model the session may not run
     assert_eq!(under(&[]), trailer("Claude"));
-    assert_eq!(under(&[("L7R_SESSION_MODEL", " ")]), trailer("Claude"));
+    assert_eq!(under(&[("KARO_SESSION_MODEL", " ")]), trailer("Claude"));
     assert_eq!(
-        under(&[("L7R_SESSION_MODEL", " claude-opus-5-5 ")]),
+        under(&[("KARO_SESSION_MODEL", " claude-opus-5-5 ")]),
         trailer("Claude Opus 5.5")
     );
 }
 
 #[test]
 fn the_session_transcript_s_last_assistant_turn_names_the_model() {
-    let dir = l7r_os::tempdir::TempDir::new("trailer-transcript");
+    let dir = karo_os::tempdir::TempDir::new("trailer-transcript");
     let config = dir.path().join("config");
     let id = "c6fd72d1-0000";
     transcript(
@@ -89,7 +89,7 @@ fn the_session_transcript_s_last_assistant_turn_names_the_model() {
     ];
     assert_eq!(under(&env), trailer("Claude Opus 5.5"));
     // the session's own name wins over its transcript
-    let named = [env[0], env[1], ("L7R_SESSION_MODEL", "claude-sonnet-5-5")];
+    let named = [env[0], env[1], ("KARO_SESSION_MODEL", "claude-sonnet-5-5")];
     assert_eq!(under(&named), trailer("Claude Sonnet 5.5"));
     // HOME's .claude where no config directory is set
     let home = dir.path().to_string_lossy().into_owned();
@@ -109,7 +109,7 @@ fn the_session_transcript_s_last_assistant_turn_names_the_model() {
 // Catches a read that stops at the shorter of the two tails, or one that takes an earlier turn from the longer.
 #[test]
 fn a_turn_before_the_shorter_tail_is_found_by_the_longer() {
-    let dir = l7r_os::tempdir::TempDir::new("trailer-tails");
+    let dir = karo_os::tempdir::TempDir::new("trailer-tails");
     let turn = |model: &str| serde_json::json!({"type": "assistant", "message": {"model": model}});
     let long = serde_json::json!({"type": "user", "text": "x".repeat(100 << 10)});
     let c = dir.path().to_string_lossy().into_owned();

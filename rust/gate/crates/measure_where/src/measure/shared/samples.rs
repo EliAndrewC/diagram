@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 // The samples' folder, under the git common directory.
-pub const DIR: &str = "l7r-events/samples";
+pub const DIR: &str = "karo-events/samples";
 // The samples being written.
 pub const FILE: &str = "mem-samples.jsonl";
 

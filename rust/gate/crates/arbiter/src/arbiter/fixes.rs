@@ -2,11 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks;
-use l7r_check_rounds::checks::arbiter as core;
-use l7r_gate_core::spec_dir;
-use l7r_os::work_base;
-use l7r_text::env::Rooted;
+use karo_check_rounds::checks;
+use karo_check_rounds::checks::arbiter as core;
+use karo_gate_core::spec_dir;
+use karo_os::work_base;
+use karo_text::env::Rooted;
 use serde_json::{json, Map, Value};
 
 use super::{
@@ -14,7 +14,7 @@ use super::{
 };
 
 // These are in `reviews::closing` because the closing check reads them too and `reviews` cannot build on this crate.
-use l7r_gate_reviews::reviews::closing::{landing, open_fixes};
+use karo_gate_reviews::reviews::closing::{landing, open_fixes};
 
 // `make arbiter-fix-done ... LANDING=<task> FILES="<the fix's files>" [F=<feature>]`: the fix lands with that task.
 pub(super) struct Landing {
@@ -70,7 +70,7 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
         .ok()
         .flatten()
         .map(|c| spec_dir::dir(root, &c[1]));
-    let all = l7r_records::features::rulings::homes(root);
+    let all = karo_records::features::rulings::homes(root);
     [active, named]
         .into_iter()
         .flatten()
@@ -82,7 +82,7 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
 fn git_output(root: &Path, args: &[&str]) -> Option<String> {
     let mut ask = std::process::Command::new("git");
     ask.arg("-C").arg(root).args(args);
-    let done = l7r_os::spawn::output(&mut ask).ok()?;
+    let done = karo_os::spawn::output(&mut ask).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).trim().to_owned())
@@ -99,7 +99,7 @@ fn committed_here(root: &Path, path: &str) -> bool {
             .is_some_and(|out| out.is_empty())
 }
 
-// On the branch work is compared with (`l7r_os::work_base`), or on main, where `make land-tooling` puts it, after a fetch, with the
+// On the branch work is compared with (`karo_os::work_base`), or on main, where `make land-tooling` puts it, after a fetch, with the
 // same content as at the clone's HEAD.
 fn landed_as_here(root: &Path, path: &str) -> bool {
     let _ = git_output(root, &["fetch", "-q", "origin"]);
@@ -159,7 +159,7 @@ pub(super) fn settle_fix(
                 "{trigger} has no open tooling fix in {name} - `make tick` names the open ones"
             ))
         })?;
-    if !l7r_base::escape::enough(note) {
+    if !karo_base::escape::enough(note) {
         return Err(Stop::Refused(
             "the NOTE (or REASON) needs two words and eight characters - it is what the GM reads"
                 .to_owned(),
@@ -210,7 +210,7 @@ fn landing_task(
     named: &str,
 ) -> Result<(String, String), Stop> {
     let now = |f: &str, t: &str| {
-        l7r_records::features::moved::moved_to(root, f, t)
+        karo_records::features::moved::moved_to(root, f, t)
             .unwrap_or_else(|| (f.to_owned(), t.to_owned()))
     };
     let Some((feature, task)) = landing.split_once(':') else {
@@ -246,7 +246,7 @@ fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
 // Is `task` open in the feature directory `d`'s tasks.md?
 fn open_in(d: &Path, task: &str) -> bool {
     // tasks.md's lines and the tasks that are files
-    l7r_records::features::task_view::open_tasks(d)
+    karo_records::features::task_view::open_tasks(d)
         .lines()
         .any(|l| {
             l.trim_start()
@@ -268,13 +268,13 @@ fn landing_feature(
     if open_in(&d, task) {
         return Ok((d, false));
     }
-    if l7r_records::features::tasks::all_text(&d)
-        .is_ok_and(|t| l7r_records::features::tasks::archived(&t, task))
+    if karo_records::features::tasks::all_text(&d)
+        .is_ok_and(|t| karo_records::features::tasks::archived(&t, task))
     {
         return Ok((d, true));
     }
     // `F=` is easily given as the ruling's feature and not the task's, so the refusal names where the task is open
-    let elsewhere: Vec<String> = l7r_records::features::rulings::homes(root)
+    let elsewhere: Vec<String> = karo_records::features::rulings::homes(root)
         .iter()
         .filter(|o| **o != d && open_in(o, task))
         .map(|o| super::home::name_of(o))
@@ -388,10 +388,10 @@ fn task_named(feature: &str, task: &str) -> String {
 // done row in the tree, uncommitted, and its rerun asks the fix again: the row stands, so nothing is written twice.
 fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> bool {
     let named = task_named(feature, task);
-    l7r_records::features::rulings::homes(root)
+    karo_records::features::rulings::homes(root)
         .into_iter()
         .any(|h| {
-            let rows = l7r_records::features::rulings::text(&h);
+            let rows = karo_records::features::rulings::text(&h);
             rows.lines()
                 .filter_map(|l| serde_json::from_str::<Value>(l).ok())
                 .any(|r| {
@@ -491,9 +491,9 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .strip_prefix("plan:")
         .filter(|_| check == "spec-fidelity")
     {
-        let whole = l7r_records::features::archive::plan_parts::full(&spec_dir::dir(root, slug));
+        let whole = karo_records::features::archive::plan_parts::full(&spec_dir::dir(root, slug));
         let section = core::subject_parts(pass)
-            .and_then(|(task, _)| l7r_os::plan_text::task_sections(&whole).remove(&task));
+            .and_then(|(task, _)| karo_os::plan_text::task_sections(&whole).remove(&task));
         return (
             format!("{}'s plan section {pass}", spec_dir::rel(root, slug)),
             section.unwrap_or_default(),

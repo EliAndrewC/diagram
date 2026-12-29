@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_land_base::lay::lay;
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::lookup::{self, Unit};
+use karo_gate_land_base::lay::lay;
+use karo_os::tempdir::TempDir;
+use karo_records::features::lookup::{self, Unit};
 
 use super::store::{Entry, Store};
 
@@ -109,7 +109,7 @@ fn laid(
             if tip == old {
                 return Ok(());
             }
-            match lay(TempDir::new("l7r-followed").path(), &tip, &old, &new)? {
+            match lay(TempDir::new("karo-followed").path(), &tip, &old, &new)? {
                 Some(text) => {
                     puts[0].push((was.0, Some(store.entry(&was.1.mode, &tip)?)));
                     puts[1].push((now.0, Some(store.entry(&now.1.mode, &text)?)));

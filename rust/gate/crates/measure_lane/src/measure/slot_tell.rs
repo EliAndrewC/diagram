@@ -14,8 +14,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::reply;
@@ -27,7 +27,7 @@ pub mod join;
 pub mod replay;
 
 const USAGE: &str =
-    "usage: l7r-gate measure slot-tell --common <git common dir> [--from ISO] [--to ISO] [--replay]\n";
+    "usage: karo-gate measure slot-tell --common <git common dir> [--from ISO] [--to ISO] [--replay]\n";
 // The window when no `--from` is given: the day before `--to`. A log last written more than a day before the window is not read.
 const DAY: f64 = 86_400.0;
 // The steps read: the telling, the builds and checks it told, and their waits.
@@ -198,12 +198,12 @@ fn logs(events: &Path, since: f64) -> Vec<String> {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure slot-tell: error: {why}\n"),
+        format!("{USAGE}karo-gate measure slot-tell: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure slot-tell ...`, `now` the window's end where no `--to` is given.
+// `karo-gate measure slot-tell ...`, `now` the window's end where no `--to` is given.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let specs = [
@@ -223,10 +223,10 @@ pub fn cli(args: &[String], now: f64) -> Reply {
         return usage("--from and --to take ISO UTC stamps, --from the earlier");
     }
     let common = PathBuf::from(p.text("--common", ""));
-    let events = common.join("l7r-events");
+    let events = common.join("karo-events");
     if !events.is_dir() {
         return usage(&format!(
-            "--common {}: no l7r-events directory",
+            "--common {}: no karo-events directory",
             common.display()
         ));
     }

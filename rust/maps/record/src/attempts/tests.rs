@@ -9,8 +9,8 @@ use super::{
     seed_lines, seen, show, today, verdict, write, Ask, More, LOG,
 };
 use crate::consulted::{norm, VARS};
-use l7r_os::tempdir::TempDir;
-use l7r_text::pyjson::dumps;
+use karo_os::tempdir::TempDir;
+use karo_text::pyjson::dumps;
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
@@ -42,9 +42,9 @@ fn logged(root: &Path) -> Vec<Value> {
 fn a_line_is_made_and_written() {
     let (_d, root, rec) = world("line");
     assert_eq!(base(&root), root);
-    set("L7R_ATTEMPTS_ROOT", "/moved");
+    set("KARO_ATTEMPTS_ROOT", "/moved");
     assert_eq!(base(&root), Path::new("/moved"));
-    set("L7R_ATTEMPTS_ROOT", "");
+    set("KARO_ATTEMPTS_ROOT", "");
     let bad = line("u", &json!("q"), "s", "maybe", &More::default()).unwrap_err();
     assert_eq!(bad.message, "outcome 'maybe' is not one of found, partial, not-found, not-applicable, unreadable, unknown");
     // the standalone tasks have a key of their own, never the first letters of their directory's name
@@ -105,10 +105,10 @@ fn a_line_is_made_and_written() {
     assert_eq!(logged(&root).len(), 1);
     std::fs::write(root.join("research/source-attempts.jsonl"), "").unwrap();
     std::fs::create_dir_all(root.join("dir/research/source-attempts.jsonl")).unwrap();
-    set("L7R_ATTEMPTS_ROOT", &root.join("dir").to_string_lossy());
+    set("KARO_ATTEMPTS_ROOT", &root.join("dir").to_string_lossy());
     assert_eq!(write(&root, &[got], &rec).unwrap_err().kind, "OSError");
     set(
-        "L7R_ATTEMPTS_ROOT",
+        "KARO_ATTEMPTS_ROOT",
         &root.join("research/blocked-domains.json").to_string_lossy(),
     );
     assert_eq!(
@@ -257,7 +257,7 @@ fn the_seed_maps_the_ledger_rows() {
     }
     let home = d.join(".tooling");
     std::fs::create_dir_all(&home).unwrap();
-    set("L7R_SOURCES_HOME", &home.to_string_lossy());
+    set("KARO_SOURCES_HOME", &home.to_string_lossy());
     std::fs::write(
         home.join("sources-consulted.jsonl"),
         format!(

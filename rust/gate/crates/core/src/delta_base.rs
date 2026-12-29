@@ -1,6 +1,6 @@
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper
 // THE BASE A DELTA IS READ FROM. A check that works out its own delta reads it from the merge base of HEAD with `develop`
-// (`l7r_os::work_base`), what every tree starts from. A builder's tree may start past it, on `staging`'s commits, and the check
+// (`karo_os::work_base`), what every tree starts from. A builder's tree may start past it, on `staging`'s commits, and the check
 // would judge those with the work and could refuse it for another task's owed record or claim. So the caller hands the base its
 // work stands on in [`VAR`] to the gates it runs, and each such check reads its delta from that commit where one is named.
 //
@@ -10,12 +10,12 @@
 
 use std::path::Path;
 
-use l7r_os::work_base;
+use karo_os::work_base;
 
 use crate::record::repo::git;
 
 // The variable a caller names the base in.
-pub const VAR: &str = "L7R_DELTA_BASE";
+pub const VAR: &str = "KARO_DELTA_BASE";
 
 // The commit [`VAR`] names, resolved at `root`; None where it is unset, empty or names no commit there. A base that cannot be read
 // never narrows what a check judges: the check falls back to [`against`]'s merge base.

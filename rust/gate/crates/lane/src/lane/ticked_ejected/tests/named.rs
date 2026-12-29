@@ -4,9 +4,9 @@
 
 use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
-use l7r_lane::lane_log::HandIn;
-use l7r_records::features::tasks::TextsAt;
+use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
+use karo_lane::lane_log::HandIn;
+use karo_records::features::tasks::TextsAt;
 use serde_json::{json, Value};
 
 use crate::lane::ticked_ejected::line;
@@ -36,10 +36,10 @@ fn ids(of: &[&str]) -> BTreeSet<String> {
 #[test]
 fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     let dir = repo("ticked-ejected");
-    l7r_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/464-y", &["T82 e"]);
+    karo_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/464-y", &["T82 e"]);
     let spec = "specs/open/features/477-x";
-    l7r_gate_core::ci::fixtures::tasks(&dir, spec, &["T6 c"]);
-    l7r_gate_core::ci::fixtures::tasks_done(&dir, spec, &["T241 a", "T5 b", "T7 d", "T8 f"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, spec, &["T6 c"]);
+    karo_gate_core::ci::fixtures::tasks_done(&dir, spec, &["T241 a", "T5 b", "T7 d", "T8 f"]);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "c"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -92,7 +92,7 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
 #[test]
 fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
     let dir = repo("ticked-joined");
-    l7r_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/477-x", &["T1 a", "T2 b"]);
+    karo_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/477-x", &["T1 a", "T2 b"]);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "c"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -115,7 +115,7 @@ fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
     // r1 filed by A's eject, which found T1 unticked: the entry carries no `ticked`
     put(
         &common,
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &(json!({"utc": "2026-12-09T02:00:00Z", "repair": "r1", "feature": "477-x", "tasks": ["T1"], "kind": "fix", "ejected": [a], "batch": "check-1", "why": "red", "units": [], "attempt": "/a1.log"}).to_string() + "\n"),
     );
     let first = json!({"utc": "2026-12-09T02:00:01Z", "event": "eject", "batch": "check-1", "change": a, "repair": "r1", "why": "red", "ticked": ""});
@@ -124,12 +124,12 @@ fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
         let log = [first.clone(), joined];
         put(
             &common,
-            "l7r-lane/lane.jsonl",
+            "karo-lane/lane.jsonl",
             &log.iter().map(|l| l.to_string() + "\n").collect::<String>(),
         );
         let mut texts = TextsAt::new(&dir, "origin/main");
         let open: BTreeSet<String> =
-            l7r_queue::builder_queue::repairs::open_with(&common, &mut texts)
+            karo_queue::builder_queue::repairs::open_with(&common, &mut texts)
                 .into_iter()
                 .map(|r| r.id)
                 .collect();

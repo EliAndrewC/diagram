@@ -2,10 +2,10 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
-use l7r_maps_shared::page_queue::hold;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{write, Tree, COORDINATOR};
+use karo_gate_core::ci::fixtures::{git, scratch};
+use karo_maps_shared::page_queue::hold;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{write, Tree, COORDINATOR};
 use serde_json::Value;
 
 use super::*;
@@ -73,7 +73,7 @@ fn a_running_queue_holds_its_tree_but_for_its_own_filing() {
     let (d, at) = world("own-tree-running", &["pages"]);
     let (pages, proc) = (at.join("pages"), d.join("proc"));
     std::fs::create_dir_all(proc.join("42")).unwrap();
-    let argv = b"l7r-gate\0page-session\0--work\0/r/run-1.log\0";
+    let argv = b"karo-gate\0page-session\0--work\0/r/run-1.log\0";
     std::fs::write(proc.join("42/cmdline"), argv).unwrap();
     let _mark = hold(&pages, 42, "/r/run-1.log").unwrap();
     let why = "the pages tree's page-session queue is running (pid 42, its run log /r/run-1.log) and a filing would move its checkout under it; its end files the tree itself - make file-pages once the queue has ended (ALL DONE in its run log)";

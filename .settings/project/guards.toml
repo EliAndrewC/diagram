@@ -3,5 +3,5 @@
 # protocol; `rust/guard/shared/hooks/src/guards/listed_hooks.rs` asks them and says what each exit means.
 #
 # `rust/maps/guards/` holds this project's guards, one program for both events they judge.
-PreToolUse = "scripts/gates/l7r-gate.sh project rust/maps/guards judge"
-Stop = "scripts/gates/l7r-gate.sh project rust/maps/guards judge"
+PreToolUse = "scripts/gates/karo-gate.sh project rust/maps/guards judge"
+Stop = "scripts/gates/karo-gate.sh project rust/maps/guards judge"

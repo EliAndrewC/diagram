@@ -16,7 +16,7 @@ goes only when space is short.
   every prompt. A session's first prompt sweeps whatever the day's stamp says, to clear what a crash left. A second sweep finds the lock held and does nothing.
 - **`scratch_by_age`: three ages.** The hourly sweep moves most `/tmp` scratch first, at 6 h (`scratch_moved`); the 24 h and the 3
   days apply to what it leaves, and to all of it where no hourly sweep runs. A builder looks for a moved trial in
-  `.git/l7r-tmp-kept/top`, within 3 days of the move. The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
+  `.git/karo-tmp-kept/top`, within 3 days of the move. The 24 h (`TMP_HOURS`, a GUESS) is for names a tool makes. The 3 days (`SCRATCH_SWEEP_DAYS`, a GUESS) is for
   everything whose use no name tells: a finished session's directory or scratchpad entries, other `/tmp` entries, dead `.gencache`
   stores and hand-made copies of an event log. It stops at the `/tmp` names a later step reads (the list `READ_LATER` in
   `sweep/tmp.rs`), and at a worktree with uncommitted work, a commit no ref holds or a row in the pool's registry, since taking one
@@ -116,7 +116,7 @@ goes only when space is short.
   (`SCRATCH_HOURS`) is the age the moves by hand used, and the 3 days (`KEPT_DAYS`) are counted from the move; both are GUESSES. A small
   loose file at the top of `/tmp` (under 1 MB, `LOOSE`, a GUESS) stays for `scratch_by_age`, since it may be a lock or a stamp. The
   stops of `scratch_by_age` hold here too: another user's entry, a name in `READ_LATER`, a socket or a pipe, and an entry holding a
-  registered worktree, clean or not. One gives way: the folders inside `l7r-check` and `l7r-pass`, both in `READ_LATER`, are moved one
+  registered worktree, clean or not. One gives way: the folders inside `karo-check` and `karo-pass`, both in `READ_LATER`, are moved one
   by one where `bundles_on_image` could not make its link, because they were half of what filled `/tmp`. Nothing is moved onto a disk it
   would bring below the gate's floor (15 GB, a GUESS, `GATE_ASKS_FREE_DISK.asked_first`'s); it stays in `/tmp`.
 - **`bundles_on_image`: a link, so that no name changes.** The check bundles and the search passes were half of what filled `/tmp` on
@@ -127,7 +127,7 @@ goes only when space is short.
 - **`only_under_root`: it deletes with nobody watching.** An empty name in a path built from parts, or a link, could turn one entry's
   removal into its root's or another folder's. The roots are four: the build cache (`~/.cache/l7r-cargo-target`), its
   part on the external drive, `/tmp`, which scratch is
-  moved out of, and `.git/l7r-tmp-kept`, which it is moved into and later deleted from. A path that fails the test is left where it
+  moved out of, and `.git/karo-tmp-kept`, which it is moved into and later deleted from. A path that fails the test is left where it
   stands and not counted. The sweeps at a prompt run with nobody watching too; why the rule covers the hourly one alone is not recorded.
 - **`outside_swept_too`: a link would hide a tree's builds from every sweep.** The sweeps follow no link, and `/proc` names a held file by its
   real path, so the drive's folder is swept as a second cache and not through the link. Its bytes are kept apart because the disk whose

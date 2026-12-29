@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use crate::builder_tree::{self, Pool};
@@ -152,11 +152,11 @@ fn a_hand_in_s_base_is_the_commit_its_tree_started_at() {
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = std::path::PathBuf::from(took.stdout.trim());
     let p = pool(&root);
-    let at = l7r_text::builder_pool::Started {
+    let at = karo_text::builder_pool::Started {
         start: "staging".to_owned(),
         base: git(&root, &["rev-parse", "HEAD"]),
     };
-    l7r_text::builder_pool::set_started(&common_of(&root), &tree, &at).unwrap();
+    karo_text::builder_pool::set_started(&common_of(&root), &tree, &at).unwrap();
     assert_eq!(pool_log::base_at(&p, &tree), Some(at.base));
     assert_eq!(pool_log::base_at(&p, Path::new("/not/held")), None);
 }
@@ -201,12 +201,12 @@ fn a_build_half_s_commit_on_no_ref_is_kept_again_at_its_branch() {
     assert_eq!(lost::kept_again(&p, &t01, "9001"), "");
     // kept under its done ref instead: nothing lost
     git(&root, &["update-ref", "-d", ONE]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &sha]);
     assert_eq!(lost::kept_again(&p, &t01, "9001"), "");
     // another task: nothing of its own
     assert_eq!(lost::kept_again(&p, &["T02".to_owned()], "9001"), "");
     // on no ref again, asked by a handout: put back before the done commits are read, so the handout builds on it
-    git(&root, &["update-ref", "-d", "refs/l7r/done/9001-T01"]);
+    git(&root, &["update-ref", "-d", "refs/karo/done/9001-T01"]);
     let mut e = env(&root);
     e.apply = vec!["/no/such/apply".to_owned()];
     let built = crate::dones::build_on(&p, &root, &t01, "9001", "9001 T01", false, &e);
@@ -267,7 +267,7 @@ fn a_rest_whose_change_the_tree_lacks_refuses_the_hand_in() {
 fn a_listing_whose_done_read_failed_says_why() {
     let (_dir, root) = layout_world("listing-unread");
     let p = pool(&root);
-    let said = l7r_gate_task_base::with_git("/no/such/git", || crate::dones::listed(&p));
+    let said = karo_gate_task_base::with_git("/no/such/git", || crate::dones::listed(&p));
     assert!(
         said.starts_with("builder-trees: the done commits ("),
         "{said}"
@@ -281,7 +281,7 @@ fn a_listing_whose_done_read_failed_says_why() {
 fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
     let done = |name: &str, sha: &str, key: &str| crate::dones::Done {
         name: name.to_owned(),
-        refname: format!("refs/l7r/done/{name}"),
+        refname: format!("refs/karo/done/{name}"),
         sha: sha.to_owned(),
         key: key.to_owned(),
     };
@@ -306,14 +306,14 @@ fn a_commit_the_history_holds_waits_again_where_the_lane_s_log_names_it_ejected(
     let (_dir, root) = layout_world("uncarried-named");
     commit(&root, "rust/a.rs", "fn a() {}\n");
     let sha = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &sha]);
     let all = crate::dones::dones(&root).unwrap();
     let left = |rev: &str| crate::dones::uncarried_by(&root, rev, &all).len();
     assert_eq!((left("HEAD"), left("HEAD~1")), (0, 1));
     // the line naming it cuts it short
     let eject = json!({"batch": "check-1", "change": &sha[..10], "repair": "r1", "why": "red"});
     let now = "2026-12-25T00:00:00Z";
-    l7r_lane::lane_log::write::append(&common_of(&root), now, "eject", &eject).unwrap();
+    karo_lane::lane_log::write::append(&common_of(&root), now, "eject", &eject).unwrap();
     assert_eq!((left("HEAD"), left("HEAD~1")), (1, 1));
 }
 

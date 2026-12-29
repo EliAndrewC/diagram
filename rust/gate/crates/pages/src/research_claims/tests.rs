@@ -1,7 +1,7 @@
 // The claims sheet over a scratch checkout and its tree: what is live, a claim recorded or refused, a release, the sweep of closed features,
 // and every refusal and raise of the command.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use super::{
@@ -23,33 +23,33 @@ fn put(root: &Path, rel: &str, text: &str) {
 // its owner from `git rev-parse --show-toplevel`), its registry naming the coordinator's tree; the tree's gate script, two features
 // closed (one in the checkout, one in the tree) and one open, and a move record naming an old page's section (the question's path built
 // from parts, so the research-pointer check reads no pointer here).
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
-    let d = l7r_gate_core::ci::fixtures::scratch(tag);
+fn world(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
+    let d = karo_gate_core::ci::fixtures::scratch(tag);
     let mirror = std::fs::canonicalize(&*d).unwrap().join("diagram");
     std::fs::create_dir_all(&mirror).unwrap();
-    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&mirror, args);
+    let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&mirror, args);
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&mirror.to_string_lossy(), &["init", "-q"]);
-    l7r_gate_core::ci::fixtures::commit_all(&mirror, "the checkout");
+    karo_os::testkit::git::run(&mirror.to_string_lossy(), &["init", "-q"]);
+    karo_gate_core::ci::fixtures::commit_all(&mirror, "the checkout");
     git(&["worktree", "add", "-q", "--detach", ".worktrees/me"]);
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: mirror.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
+    karo_text::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
     let top = mirror.join(".worktrees/me");
     task_files(&mirror.join("specs/open/features/376-done"), "- [x] T1\n");
     task_files(&top.join("specs/open/features/377-open"), "- [ ] T1\n");
     task_files(&top.join("specs/open/features/378-closed"), "- [x] T1\n");
     put(&top, "specs/open/features/379-file", "");
     put(&top, "specs/notes.md", "");
-    put(&top, "scripts/gates/l7r-gate.sh", "#!/bin/sh\n");
+    put(&top, "scripts/gates/karo-gate.sh", "#!/bin/sh\n");
     {
         use std::os::unix::fs::PermissionsExt as _;
         std::fs::set_permissions(
-            top.join("scripts/gates/l7r-gate.sh"),
+            top.join("scripts/gates/karo-gate.sh"),
             std::fs::Permissions::from_mode(0o755),
         )
         .unwrap();
@@ -99,7 +99,7 @@ fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
     let checkout = top.parent().unwrap().parent().unwrap();
     assert_eq!(mirror(&top), checkout);
     assert_eq!(mirror(Path::new("/a/b")), Path::new("/a/b"));
-    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees, this project's own outside any tree
+    // no `KARO_CLAIMS_SHEET`: the layout's sheet - the one the checkout keeps beside its trees, this project's own outside any tree
     assert_eq!(
         sheet(None, &top),
         checkout.join(".worktrees/RESEARCH-CLAIMS.md")
@@ -204,9 +204,9 @@ fn the_sweep_releases_each_live_claim_of_a_closed_feature() {
     assert!(settled_features(&top).is_empty());
     std::fs::remove_file(top.join(".tooling/affects.json")).unwrap();
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&top, &d.join("kept"));
+    karo_os::testkit::tools_elsewhere(&top, &d.join("kept"));
     assert_eq!(settled_features(&top).len(), 2, "the running build's gate");
-    l7r_text::env::unset("L7R_GATE_STARTED");
+    karo_text::env::unset("KARO_GATE_STARTED");
     assert!(settled_features(&top).is_empty());
     assert!(settled_features(&d.join("nothing")).is_empty());
 }

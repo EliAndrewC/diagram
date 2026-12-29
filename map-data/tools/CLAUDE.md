@@ -21,7 +21,7 @@ bare is rewritten to the target that wraps it, or refused where none does; a bar
 | how much work does a stage do, against its budget? | `make work-budget` (a hamlet), `make budget-sheets` (a sheet) | `rust/phases/src/counts.rs`, `rust/building_maps/src/work_counts.rs` |
 | which of the engine's research claims are owed a check, and what did the checks find? | `make claims-owed`, `make claims-report` | `rust/gate/crates/claims/` |
 | how many footnotes in each section of the record have no source (the ABSENT column)? | `make footnote-census` | `rust/gate/crates/research/` |
-| how has the gate been used, and what does a target cost? | `make audit`; `scripts/gates/l7r-gate.sh measure gatecost <target>` | `rust/gate/crates/measure/` |
+| how has the gate been used, and what does a target cost? | `make audit`; `scripts/gates/karo-gate.sh measure gatecost <target>` | `rust/gate/crates/measure/` |
 
 Built rather than asked, and checked with `CHECK=1`: `make glossary`, `make record` (the research site) and `make source-tags-contract`,
 all in `rust/gate/crates/research/`.

@@ -1,9 +1,9 @@
 // The plan gate's command line, and what the other test modules share.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::Held;
+use karo_os::tempdir::Held;
 use serde_json::{json, Value};
 
 use super::answer;
@@ -28,8 +28,8 @@ pub(super) fn within() -> Value {
 
 // The guard census of these tests, never the live one: the test process's own guard log.
 pub(super) fn quiet_census() -> PathBuf {
-    l7r_os::log::quiet();
-    l7r_os::log::dir()
+    karo_os::log::quiet();
+    karo_os::log::dir()
 }
 
 pub(super) fn feature_at(
@@ -51,7 +51,7 @@ pub(super) fn feature_at(
         plan_files(&dir, text);
     }
     if let Some(value) = review {
-        l7r_records::features::testkit::review(&dir, value.to_string());
+        karo_records::features::testkit::review(&dir, value.to_string());
     }
     dir
 }
@@ -66,26 +66,26 @@ pub(super) fn current(decisions: &[Value], verdict: &str, plan: &str) -> Value {
     json!({"plan_sha256": digest(plan.as_bytes()), "decisions": decisions, "verdict": verdict})
 }
 
-// `git -C root <args>` asked of the git in memory (`l7r_os::testkit::git`), `init` making the repository: no process is started for a
-// fixture, nor for what the code under test asks of it through `l7r_os::spawn`.
+// `git -C root <args>` asked of the git in memory (`karo_os::testkit::git`), `init` making the repository: no process is started for a
+// fixture, nor for what the code under test asks of it through `karo_os::spawn`.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
 
-pub(super) fn repo() -> l7r_os::tempdir::TempDir {
+pub(super) fn repo() -> karo_os::tempdir::TempDir {
     repo_at("builder")
 }
 
 // A repository whose clone record sets the review tier to `tier`; `repo()` is the builder's.
-pub(super) fn repo_at(tier: &str) -> l7r_os::tempdir::TempDir {
+pub(super) fn repo_at(tier: &str) -> karo_os::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
     // every rule judged, whatever a test's tasks are numbered
     let record =
         serde_json::json!({"review-tier": {"state": tier}, "rule-judged-one-in": {"state": "1"}});
-    l7r_os::testkit::knobs::write(&root, &record.to_string());
+    karo_os::testkit::knobs::write(&root, &record.to_string());
     root
 }
 
@@ -600,7 +600,7 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
     assert!(ask(Some("x")).1.contains("needs a REASON"));
     let (ok, passed) = ask(Some("a superseded plan nobody implements"));
     assert!(ok && passed.contains("BYPASSED"));
-    let month = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
+    let month = std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"))
         .unwrap()
         .next()
         .unwrap()
@@ -622,7 +622,7 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
 // The bypass records of `root`, oldest first.
 fn bypass_records(root: &Path) -> Vec<Value> {
     let mut files: Vec<PathBuf> =
-        std::fs::read_dir(l7r_records::records::log_dir(root, "bypass-log"))
+        std::fs::read_dir(karo_records::records::log_dir(root, "bypass-log"))
             .into_iter()
             .flatten()
             .flatten()
@@ -713,7 +713,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
         assert_eq!(record.get("task"), task.as_ref(), "{record}");
     }
     // a feature held on no block of its own (no record of a review) lists none
-    std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
+    std::fs::remove_file(karo_records::features::review_record::path(&dir)).unwrap();
     assert!(ask("the record is rebuilt next").1.contains("BYPASSED"));
     assert!(bypass_records(&root).iter().any(|r| r["held"]
         == json!([{"feature": "specs/open/features/375-x", "rule": "plan-review-missing", "blocks": []}])));
@@ -969,9 +969,9 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
 fn walked(go: impl FnOnce()) -> Vec<String> {
     let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let to = std::sync::Arc::clone(&told);
-    let write = move |e: &l7r_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
+    let write = move |e: &karo_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
     let first = ("first", std::time::SystemTime::now());
-    l7r_os::steps::walk(first, std::sync::Arc::new(write), go, |()| 0);
+    karo_os::steps::walk(first, std::sync::Arc::new(write), go, |()| 0);
     let told = told.lock().unwrap().clone();
     told
 }

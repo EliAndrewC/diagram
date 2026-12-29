@@ -4,7 +4,7 @@
 // `SOURCE_EDIT_OK` with the GM's instruction as its reason is the escape, recorded.
 //
 // An Edit is made on the file's text in memory and the blocks compared, since one whose anchor begins outside a block can run into it. A
-// Bash command that may change the standing text of a file holding a block (`l7r_tree_walk::tree::written::changes`: any write but an
+// Bash command that may change the standing text of a file holding a block (`karo_tree_walk::tree::written::changes`: any write but an
 // append or a git discard) is refused, whatever it means to change, since its result is not known before it runs. A git
 // write that names a directory, a stash or a patch is judged by the files git says it takes ([`under`]), and so is a directory removed,
 // moved or copied into, by a file tool or by git ([`by_dir`]). Not seen: a file named by a
@@ -16,13 +16,13 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{edit_reason, edited_file, enough, escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_tree_walk::tree::glob_is;
-use l7r_tree_walk::tree::written::changes;
+use karo_base::escape::{edit_reason, edited_file, enough, escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_tree_walk::tree::glob_is;
+use karo_tree_walk::tree::written::changes;
 
 mod by_dir;
 mod under;
@@ -42,12 +42,12 @@ pub const TOKEN: &str = "SOURCE_EDIT_OK";
 // rules) or in a source's string, and would be read as a block to the file's end.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds
 static OPENING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
+    karo_text::regex::build(r"(?im)^[ \t]*<!--\s*SOURCE: GM NOTES")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 static CLOSING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?i)<!--\s*END SOURCE\s*-->").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"(?i)<!--\s*END SOURCE\s*-->").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The first match of `re` in `disk` at or after `from`, as its start and end.
@@ -197,7 +197,7 @@ fn scratch(path: &str) -> bool {
 // What a shell command run in `cwd` would do to a file holding a block, or None.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn shell(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     changes(cmd, cwd, &home)
         .iter()
         .flat_map(|p| named(p))
@@ -211,7 +211,7 @@ fn shell(cmd: &str, cwd: &str) -> Option<String> {
 // What a git write of `cmd` over a directory, or of a stash or a patch, would do to a file holding a block, or None.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn git_wide(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     under::held_under(cmd, cwd, &home)
         .map(|f| format!("a git write that may change {f}, which holds a SOURCE block"))
 }
@@ -219,7 +219,7 @@ fn git_wide(cmd: &str, cwd: &str) -> Option<String> {
 // What a command that removes or moves a directory, or puts a file into one, would do to a file there holding a block, or None.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn by_directory(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     by_dir::held_by_dir(cmd, cwd, &home).map(|f| {
         format!("a command that would remove, move or replace {f}, which holds a SOURCE block")
     })

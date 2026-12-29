@@ -3,11 +3,11 @@
 
 use std::time::{Duration, Instant};
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_gate_lane_watch::watchdog::desk::{live, step, told, Desk};
-use l7r_gate_lane_watch::watchdog::find::Finding;
-use l7r_gate_lane_watch::watchdog::idle::IDLE;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_gate_core::record::repo::utc_now;
+use karo_gate_lane_watch::watchdog::desk::{live, step, told, Desk};
+use karo_gate_lane_watch::watchdog::find::Finding;
+use karo_gate_lane_watch::watchdog::idle::IDLE;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
 
 use super::World;
 use crate::dispatch::PROGRAM;
@@ -25,7 +25,7 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_urgent_news_alone_wakes_i
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let stub = w.root.join("stub");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &stub,
         "#!/bin/sh\necho 'Noted.'\necho 'GM: the page is up'\necho 'GM NOW: it is live'\n",
     );
@@ -34,7 +34,7 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_urgent_news_alone_wakes_i
         "ASK" => Some("S5: tell the GM it is live".to_owned()),
         _ => None,
     };
-    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let exe = std::path::Path::new("/no/such/karo-gate");
     let laid = crate::lane::cli(&["desk".to_owned()], &w.coordinator, exe, &env);
     assert_eq!(laid.code, 0, "{}", laid.stderr);
     let d = Desk {
@@ -45,18 +45,18 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_urgent_news_alone_wakes_i
     let until = Instant::now() + Duration::from_secs(20);
     let mut woke = Vec::new();
     while woke.is_empty() && Instant::now() < until {
-        woke = step(&d, l7r_gate_lane_base::hold::now(), Vec::new()).unwrap();
+        woke = step(&d, karo_gate_lane_base::hold::now(), Vec::new()).unwrap();
         std::thread::sleep(Duration::from_millis(20));
     }
     assert_eq!(woke.len(), 1);
     assert_eq!(woke[0].line, "watchdog: news for the GM: it is live");
     // and it stands on the owed list, which no wake that is let go takes it from
-    let owed = std::fs::read_to_string(w.common.join(l7r_lane::owed_due::FILE)).unwrap();
+    let owed = std::fs::read_to_string(w.common.join(karo_lane::owed_due::FILE)).unwrap();
     assert!(owed.contains(r#""state":"open""#) && owed.contains(r#""gm":"it is live""#));
     // what stops no work stands there too, and woke nobody
     assert!(owed.contains(r#""gm":"the page is up""#));
     told(&w.common);
-    let after = step(&d, l7r_gate_lane_base::hold::now(), Vec::new()).unwrap();
+    let after = step(&d, karo_gate_lane_base::hold::now(), Vec::new()).unwrap();
     assert!(after.is_empty());
 }
 
@@ -74,7 +74,7 @@ fn promotion_idle_starts_a_helper_only_once_it_stands_still() {
             Err("the test starts none".to_owned())
         },
     };
-    let now = l7r_gate_lane_base::hold::now();
+    let now = karo_gate_lane_base::hold::now();
     // the first stretch ends within a minute, the second stands
     for (at, since, starts) in [
         (0.0, "A", 0),

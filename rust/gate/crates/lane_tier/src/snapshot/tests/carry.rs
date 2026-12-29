@@ -5,7 +5,7 @@
 // chain holds after the cut; a cut already run red is not run again; and `make tier-carry` carries the tier past a commit on the
 // round arbiter's ruling.
 
-use l7r_gate_land_base::branches::short;
+use karo_gate_land_base::branches::short;
 use serde_json::json;
 
 use super::direct::handed_in;
@@ -34,7 +34,7 @@ fn side(w: &World) -> PathBuf {
 }
 
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -62,7 +62,7 @@ pub(super) fn keep(w: &World, task: &str, file: &str, own: &Value) -> String {
     );
     let sha = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &sha]);
-    let mut line = json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
+    let mut line = json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
         "detail": format!("77 {task}"), "commit": sha, "handed_in": true, "base": "staged"});
     for (k, v) in own.as_object().unwrap() {
         line[k] = v.clone();
@@ -72,7 +72,7 @@ pub(super) fn keep(w: &World, task: &str, file: &str, own: &Value) -> String {
 }
 
 fn of_pool(w: &World) -> usize {
-    std::fs::read_to_string(w.common.join(l7r_text::names::POOL_LOG))
+    std::fs::read_to_string(w.common.join(karo_text::names::POOL_LOG))
         .unwrap_or_default()
         .lines()
         .count()
@@ -90,7 +90,7 @@ pub(super) fn eject(w: &World, x: &str, task: &str, file: &str, repair: &str) ->
     git(&side, &["commit", "-qm", &subject]);
     let revert = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &revert]);
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     crate::log::append(&w.common, &utc, "revert",
         &json!({"branch": STAGING, "reverted": x, "to": revert, "snapshot": "0000000000", "with": []})).unwrap();
     crate::log::append(&w.common, &utc, "eject",
@@ -102,7 +102,7 @@ pub(super) fn eject(w: &World, x: &str, task: &str, file: &str, repair: &str) ->
 fn stuck_on(w: &World, change: &str) {
     crate::log::append(
         &w.common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         "owed",
         &json!({"tier": TIER, "id": "check-0", "why": RED, "stuck": change, "trigger": format!("ask:tier-{}-stuck", short(change)), "line": "stuck"}),
     )
@@ -196,7 +196,7 @@ fn a_cut_already_run_red_is_not_run_again_when_staging_moves() {
 }
 
 // `make tier-carry` as `lane.rs` calls it, run from the world's tree.
-fn carry(w: &World, change: &str, reason: &str) -> l7r_gate_core::Reply {
+fn carry(w: &World, change: &str, reason: &str) -> karo_gate_core::Reply {
     crate::tier_carry::carry(&w.common, &w.root, Some(change), Some(reason))
 }
 
@@ -275,7 +275,7 @@ fn a_carry_line_naming_no_commit_of_the_chain_leaves_the_cut() {
     let (w, _, r18, x93) = incident("carry-elsewhere");
     crate::log::append(
         &w.common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         crate::tier::EVENT,
         &json!({"tier": TIER, "change": "0000000000000000000000000000000000000000"}),
     )

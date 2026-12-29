@@ -2,7 +2,7 @@
 //
 // - A finding may ask nothing of the session ([`silent`]). An [`EVENT`] line of the watchdog's log holds it, as a wake's line would, so that
 //   it is not found again before its time.
-// - News for the GM that stops no work stands on the owed list (`l7r_lane::owed_due::news`). The GM's next message has it told, all of it
+// - News for the GM that stops no work stands on the owed list (`karo_lane::owed_due::news`). The GM's next message has it told, all of it
 //   together; without one the watch wakes the session once the first of it is due.
 // - [`tally`] counts both, for `make watchdog-report`.
 //
@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_lane::owed_due::{self, news};
+use karo_lane::owed_due::{self, news};
 use serde_json::{json, Value};
 
 use super::{record, said, stamp, state, Finding};

@@ -15,12 +15,12 @@ const ROSTER: [&str; 5] = [
     "pool-idle-hooks.sh",
     "gate-hooks.sh",
     "entry-gate.sh",
-    "l7r-gate.sh",
+    "karo-gate.sh",
     "parts.sh",
 ];
 
-fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-own-{tag}"));
+fn tree(tag: &str) -> karo_os::tempdir::TempDir {
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-own-{tag}"));
     for (file, text) in [
         (
             "tests/hooks/test-pool-idle-hooks.sh",
@@ -32,10 +32,10 @@ fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
         ),
         (
             "tests/hooks/test-entry-gate.sh",
-            "\"$ROOT/scripts/gates/l7r-gate.sh\"\n",
+            "\"$ROOT/scripts/gates/karo-gate.sh\"\n",
         ),
-        ("tests/hooks/test-l7r-gate.1.sh", "echo\n"),
-        ("tests/hooks/test-l7r-gate.2.sh", "echo\n"),
+        ("tests/hooks/test-karo-gate.1.sh", "echo\n"),
+        ("tests/hooks/test-karo-gate.2.sh", "echo\n"),
         ("tests/hooks/test-parts.1.sh", "echo\n"),
         ("scripts/gates/entry-gate.sh", ". \"$X/lib/record.sh\"\n"),
     ] {
@@ -94,8 +94,8 @@ fn a_script_its_shards_and_a_helper_it_names_select_it() {
         ["entry-gate.sh"]
     );
     assert_eq!(
-        ask(&root, &["tests/hooks/test-l7r-gate.2.sh"]),
-        ["l7r-gate.sh"]
+        ask(&root, &["tests/hooks/test-karo-gate.2.sh"]),
+        ["karo-gate.sh"]
     );
     assert_eq!(ask(&root, &["tests/hooks/test-parts.1.sh"]), ["parts.sh"]);
     assert_eq!(
@@ -103,7 +103,10 @@ fn a_script_its_shards_and_a_helper_it_names_select_it() {
         ["gate-hooks.sh"]
     );
     // a roster hook another suite names selects only its own suite: the launcher is named by nearly every suite
-    assert_eq!(ask(&root, &["scripts/gates/l7r-gate.sh"]), ["l7r-gate.sh"]);
+    assert_eq!(
+        ask(&root, &["scripts/gates/karo-gate.sh"]),
+        ["karo-gate.sh"]
+    );
 }
 
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
@@ -215,11 +218,11 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
     for (file, text) in [
         (
             "rust/guard/src/guards/pool_idle_hooks.rs",
-            "use l7r_tree_walk::tree::program::{bound_literals};\n",
+            "use karo_tree_walk::tree::program::{bound_literals};\n",
         ),
         (
             "rust/guard/src/guards/gate_hooks/run.rs",
-            "use l7r_text::env;\nuse l7r_os::spawn;\nuse l7r_check_rounds::checks::rounds;\nuse l7r_event_log::agents;\n",
+            "use karo_text::env;\nuse karo_os::spawn;\nuse karo_check_rounds::checks::rounds;\nuse karo_event_log::agents;\n",
         ),
         (
             "rust/guard/shared/queue/src/guards/parts.rs",
@@ -227,7 +230,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ),
         (
             "rust/guard/src/guards/entry_gate.rs",
-            "// l7r_tree_walk::tree, a mention in a comment\nuse l7r_lane::tiers;\n",
+            "// karo_tree_walk::tree, a mention in a comment\nuse karo_lane::tiers;\n",
         ),
         (
             "rust/guard/shared/tree_walk/src/tree.rs",
@@ -244,12 +247,12 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ),
         (
             "rust/guard/src/guards/pool_idle_hooks/tests.rs",
-            "use l7r_base::usage;\n",
+            "use karo_base::usage;\n",
         ),
         // a file of a guard's directory that is no Rust is not read
         (
             "rust/guard/src/guards/pool_idle_hooks/notes.md",
-            "use l7r_text::spelled;\n",
+            "use karo_text::spelled;\n",
         ),
     ] {
         put(&root, file, text);
@@ -262,7 +265,7 @@ fn a_shared_module_selects_the_guards_whose_modules_read_it() {
         ask(&root, &["rust/guard/shared/os/src/spawn/run.rs"]),
         ["gate-hooks.sh"]
     );
-    // a reader through `l7r_check_rounds` and one through `l7r_event_log` select too
+    // a reader through `karo_check_rounds` and one through `karo_event_log` select too
     for split in [
         "rust/guard/shared/check_rounds/src/checks/rounds.rs",
         "rust/guard/shared/event_log/src/agents.rs",

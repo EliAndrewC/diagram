@@ -6,11 +6,11 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{decide, judge, live_reviews, live_rolls, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 struct World {
-    root: l7r_os::tempdir::TempDir,
+    root: karo_os::tempdir::TempDir,
     clone: PathBuf,
     sub: PathBuf,
 }
@@ -21,8 +21,8 @@ fn project(at: &Path) {
 }
 
 fn world(tag: &str) -> World {
-    l7r_os::log::quiet();
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-freeze-{tag}"));
+    karo_os::log::quiet();
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-freeze-{tag}"));
     let clone = root.join("clone");
     let sub = root.join("proj/sess/subagents");
     for d in [clone.join(".git"), sub.clone(), root.join("proc")] {
@@ -110,8 +110,8 @@ impl World {
 }
 
 // `make seeds` and `make cohort`, as the launcher runs them.
-const SEEDS: &str = "bash /t/scripts/gates/l7r-gate.sh hamlet --seeds pool.txt 200";
-const COHORT: &str = "bash /t/scripts/gates/l7r-gate.sh hamlet --cohort 1 48";
+const SEEDS: &str = "bash /t/scripts/gates/karo-gate.sh hamlet --seeds pool.txt 200";
+const COHORT: &str = "bash /t/scripts/gates/karo-gate.sh hamlet --cohort 1 48";
 const MID: &str = r#"{"type":"assistant","message":{"stop_reason":"tool_use"}}"#;
 
 fn refused(got: &[Answer], words: &str) -> bool {
@@ -210,32 +210,32 @@ fn every_roll_is_known_by_the_program_that_runs_it() {
         (SEEDS, Some("Rust gate")),
         ("/c/tool/hamlet --seeds pool.txt 200", Some("Rust gate")),
         (
-            "/c/tool/l7r-gate pool maps --tier hamlet",
+            "/c/tool/karo-gate pool maps --tier hamlet",
             Some("Rust gate"),
         ),
         (COHORT, Some("cohort")),
         ("/c/tool/hamlet --cohort 1 48", Some("cohort")),
         ("target/release/hamlet --budget polder", Some("work-budget")),
         (
-            "/c/tool/l7r-gate-measure measure work-budget --write",
+            "/c/tool/karo-gate-measure measure work-budget --write",
             Some("work-budget"),
         ),
         (
-            "/c/tool/l7r-gate-measure measure work-budget-review direct",
+            "/c/tool/karo-gate-measure measure work-budget-review direct",
             Some("work-budget"),
         ),
         (
-            "bash /t/scripts/gates/l7r-gate.sh rust hamlet --crate rust/building_maps",
+            "bash /t/scripts/gates/karo-gate.sh rust hamlet --crate rust/building_maps",
             Some("work-budget"),
         ),
         (
-            "/c/tool/l7r-rust hamlet --crate rust/phases",
+            "/c/tool/karo-rust hamlet --crate rust/phases",
             Some("work-budget"),
         ),
-        ("/c/tool/l7r-rust test --crate rust/phases", None),
+        ("/c/tool/karo-rust test --crate rust/phases", None),
         ("/c/tool/hamlet pool/hamlets/a/a.spec.json", None),
-        ("bash /t/scripts/gates/l7r-gate.sh cohort seeds", None),
-        ("/c/tool/l7r-gate", None),
+        ("bash /t/scripts/gates/karo-gate.sh cohort seeds", None),
+        ("/c/tool/karo-gate", None),
         ("grep -rn hamlet --cohort Makefile", None),
         ("bash -c make cohort", None),
         ("", None),
@@ -272,7 +272,7 @@ fn what_is_not_the_guards_business_passes() {
         json!({"tool_name": "NotebookEdit", "tool_input": {"notebook_path": notebook.to_string_lossy()}, "transcript_path": "not-a-transcript"}),
     );
     assert!(no_session.is_empty());
-    l7r_text::env::set("AGENT_STALE_S", "300"); // the test thread's own
+    karo_text::env::set("AGENT_STALE_S", "300"); // the test thread's own
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Edit", "tool_input": {"file_path": "/tmp/x"}}),
@@ -399,15 +399,15 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
         t.canonicalize().unwrap()
     };
     let (coord, review) = (tree("coordinator"), tree("review"));
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
-    let layout = l7r_text::layout::Layout::of(&coord).unwrap();
-    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
+    let layout = karo_text::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), karo_text::layout::Shape::Layout);
     assert_eq!(layout.role_tree("review"), review);
     w.reviewing("l1", "building-review", &review);
     let free = w.edit(&coord.join("rust/guard/src/x.rs"));

@@ -3,9 +3,9 @@
 
 use std::path::PathBuf;
 
-use l7r_lane::tiers::{set, RUN_DISPATCH};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_lane::tiers::{set, RUN_DISPATCH};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::super::tests::{moves_named, BY};
@@ -52,7 +52,7 @@ impl Clone {
         let script = format!(
             "#!/bin/sh\necho \"$2\" >> {at}/asked\nn=${{2#*T=S}}; n=${{n%% *}}\n[ $n = 9 ] && {{ echo 'builder-brief: refused - its files are held'; exit 2; }}\ncp {at}/held-$n {at}/next-$n; mv {at}/next-$n {pool}\necho \"BUILDER-BRIEF standalone S$n KIND=fix JOBS=1 TREE={at}/t$n\"\n"
         );
-        l7r_gate_core::write_executable(&c.dir.path().join("shell"), &script);
+        karo_gate_core::write_executable(&c.dir.path().join("shell"), &script);
         c
     }
 
@@ -61,12 +61,12 @@ impl Clone {
         std::fs::copy(from, self.common.join(builder_pool::FILE)).unwrap();
     }
 
-    fn ask(&self, words: &[(&str, &str)]) -> l7r_gate_core::Reply {
+    fn ask(&self, words: &[(&str, &str)]) -> karo_gate_core::Reply {
         let reason = [("REASON", "the GM asked for these")];
         self.ask_bare(&[words, &reason].concat())
     }
 
-    fn ask_bare(&self, words: &[(&str, &str)]) -> l7r_gate_core::Reply {
+    fn ask_bare(&self, words: &[(&str, &str)]) -> karo_gate_core::Reply {
         let at = |f: &str| Some(self.dir.path().join(f).display().to_string());
         let env = |k: &str| match k {
             PROGRAM => Some("true".to_owned()),
@@ -132,7 +132,7 @@ fn as_many_go_on_at_once_as_are_named() {
     let script = format!(
         "#!/bin/sh\nn=${{2#*T=S}}; n=${{n%% *}}\ncp {at}/held-$n {at}/next; mv {at}/next {pool}\n: > {at}/begun-$n\ni=0; while [ ! -e {at}/begun-5 ]; do i=$((i+1)); [ $i -gt 1000 ] && {{ echo 'refused: the fifth never began'; exit 2; }}; sleep 0.02; done\necho \"BUILDER-BRIEF standalone S$n KIND=fix JOBS=1 TREE={at}/t$n\"\n"
     );
-    l7r_gate_core::write_executable(&c.dir.path().join("shell"), &script);
+    karo_gate_core::write_executable(&c.dir.path().join("shell"), &script);
     let r = c.ask(&[("TASKS", "standalone S1 S2 S3 S4 S5")]);
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
 }
@@ -153,7 +153,7 @@ fn a_wrong_ask_starts_nothing_and_says_the_form() {
         (
             &[
                 ("TASKS", "standalone S1"),
-                (l7r_lane_facts::agent::ENV, "run-1"),
+                (karo_lane_facts::agent::ENV, "run-1"),
             ][..],
             "the coordinating session alone",
         ),
@@ -178,18 +178,18 @@ fn a_wrong_ask_starts_nothing_and_says_the_form() {
 // Asserts BUILDER_SCHEDULING_POLICY.departure_refused.
 #[test]
 fn lines_logged_at_the_same_moment_each_stay_whole() {
-    let dir = l7r_os::tempdir::TempDir::new("s2203-lines");
+    let dir = karo_os::tempdir::TempDir::new("s2203-lines");
     let line = json!({"utc": "u", "event": "brief", "tree": "/t", "detail": "standalone S1", "hand": true});
     let gate = std::sync::Barrier::new(8);
     std::thread::scope(|s| {
         for _ in 0..8 {
             s.spawn(|| {
                 gate.wait();
-                (0..100).for_each(|_| l7r_gate_task_tree::builder_tree::log_in(dir.path(), &line));
+                (0..100).for_each(|_| karo_gate_task_tree::builder_tree::log_in(dir.path(), &line));
             });
         }
     });
-    let log = std::fs::read_to_string(dir.path().join(l7r_text::names::POOL_LOG)).unwrap();
+    let log = std::fs::read_to_string(dir.path().join(karo_text::names::POOL_LOG)).unwrap();
     assert_eq!(log.lines().count(), 800);
     let whole = |l: &str| serde_json::from_str::<serde_json::Value>(l).is_ok_and(|l| l == line);
     assert!(log.lines().all(whole));

@@ -34,7 +34,7 @@ const WAITED: [&str; 3] = ["blocking", "parallel", "not measured"];
 //
 // A file that is missing or is no list of objects each naming its `step`.
 pub(super) fn read(root: &Path) -> Result<Vec<Value>, String> {
-    let text = std::fs::read_to_string(l7r_text::settings_dir::at(root, LIST))
+    let text = std::fs::read_to_string(karo_text::settings_dir::at(root, LIST))
         .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
     parsed(&text).ok_or_else(|| {
         format!("check-builder-steps: {LIST} is not {{\"steps\": [{{\"step\": \"...\"}}, ...]}}\n")
@@ -93,7 +93,7 @@ pub(super) fn words(row: &Value, field: &str) -> BTreeSet<String> {
 // The commands the files a builder follows name, but for the two whose own steps are listed.
 pub(super) fn commands(rows: &[Value]) -> BTreeSet<String> {
     let all = rows.iter().flat_map(|r| words(r, "commands"));
-    all.filter(|c| !l7r_lane_facts::call_time::MAKES.contains(&c.as_str()))
+    all.filter(|c| !karo_lane_facts::call_time::MAKES.contains(&c.as_str()))
         .collect()
 }
 
@@ -133,7 +133,7 @@ pub(super) fn key(row: &Value) -> String {
         fields.shift_remove("judged");
         fields.shift_remove("task");
     }
-    l7r_gate_core::record::digest(&[&asked.to_string()])
+    karo_gate_core::record::digest(&[&asked.to_string()])
 }
 
 // What a page tells past its row: the commands the row lacks, and the bytes it states where the page has outgrown them.
@@ -271,9 +271,9 @@ pub(super) fn problems(
     }
     asked_of(rows, ran, &mut found);
     let base =
-        l7r_gate_core::record::repo::git_out(root, &["merge-base", "HEAD", "refs/heads/develop"]);
+        karo_gate_core::record::repo::git_out(root, &["merge-base", "HEAD", "refs/heads/develop"]);
     let before =
-        l7r_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
+        karo_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
     // with no list at the base there is nothing a row was added to
     if let Some(before) = before {
         verdicts(root, rows, &before, moves, &mut found);
@@ -457,7 +457,7 @@ fn unjudged(r: &Value) -> String {
 // PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out
 // A step taken out on the GM's word, back with none of his.
 fn back(step: &str, now: Option<&Value>) -> Option<String> {
-    let his = l7r_text::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
+    let his = karo_text::regex::build(r#"(?i)the GM,? 20\d\d-\d\d-\d\d.*".+""#)
         .expect("a pattern of this file");
     let returned = now.map_or("", |r| r["returned"].as_str().unwrap_or_default());
     let stands = now.is_some_and(out) || his.is_match(returned).unwrap_or(false);
@@ -482,7 +482,7 @@ pub(super) fn judge(
             "check-builder-steps: {step:?} has no row in {LIST}\n"
         ));
     }
-    std::fs::write(l7r_text::settings_dir::at(root, LIST), written(&rows))
+    std::fs::write(karo_text::settings_dir::at(root, LIST), written(&rows))
         .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
     Ok(format!(
         "check-builder-steps: {step:?} - {verdict}, by {by}\n"

@@ -3,7 +3,7 @@
 // with.
 
 use crate::asks::tests::{point, repo, tip};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::super::format::FILE;
@@ -14,7 +14,7 @@ use super::slots::whole;
 fn the_line_takes_its_words_and_order_from_the_settings_file() {
     let dir = repo("lane-segment-format-file");
     let root = dir.path();
-    let n = l7r_queue::builder_queue::builders(Some(root));
+    let n = karo_queue::builder_queue::builders(Some(root));
     let text = "# reordered\n{% if validation_queued %}{{ validation_queued }} to land{% else %}nothing to land{% endif %}\n| {{ builders }} of {{ max }}, {{ max - builders }} free\n";
     put(root, FILE, text);
     let line = format!("nothing to land | 0 of {n}, {n} free");
@@ -44,8 +44,8 @@ fn the_minutes_since_a_start_reach_the_template_as_a_number() {
             clippy::cast_sign_loss,
             reason = "a time of this century, in seconds"
         )]
-        let at = (l7r_os::iso::now() - minutes * 60.0) as u64;
-        l7r_os::iso::utc(at)
+        let at = (karo_os::iso::now() - minutes * 60.0) as u64;
+        karo_os::iso::utc(at)
     };
     super::lines(
         root,

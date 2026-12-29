@@ -2,13 +2,13 @@
 
 use super::{dispatch, NAME};
 
-fn run(a: &[&str]) -> l7r_gate_core::Reply {
+fn run(a: &[&str]) -> karo_gate_core::Reply {
     dispatch(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>()).unwrap()
 }
 
 #[test]
 fn every_verb_reaches_its_own_tool_and_no_other_is_answered() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("maps-reviews");
+    let _none = karo_gate_core::ci::fixtures::no_repo("maps-reviews");
     let usage = run(&[]);
     assert_eq!(usage.code, 2);
     assert!(usage.stderr.starts_with(&format!("usage: {NAME}")));

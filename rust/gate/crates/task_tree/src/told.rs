@@ -1,5 +1,5 @@
-// The pool fixture's clone on the git in memory (`l7r_held_git`): its commits, refs, worktrees and indexes are values, and what `git` would
-// print of them is given to every reader on the test's thread through `l7r_os::spawn::answering`. A test of the queue, the run list
+// The pool fixture's clone on the git in memory (`karo_held_git`): its commits, refs, worktrees and indexes are values, and what `git` would
+// print of them is given to every reader on the test's thread through `karo_os::spawn::answering`. A test of the queue, the run list
 // or the pool's holds then starts no `git`, where the real fixture would start one many times over.
 //
 // The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself.
@@ -14,9 +14,9 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use l7r_gate_core::ci::fixtures::{commit, git, scratch};
-use l7r_os::spawn::{answering, Answers};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{commit, git, scratch};
+use karo_os::spawn::{answering, Answers};
+use karo_os::tempdir::TempDir;
 
 use crate::tests::{root_of, written};
 
@@ -155,7 +155,7 @@ fn answers(asides: &Arc<Mutex<Asides>>) -> Rc<Answers> {
         let cwd = cmd.get_current_dir().unwrap_or(Path::new("."));
         let said = asked(&mut held(&asides), cwd, &words);
         // git's own answer, by the index and the date its environment names
-        Some(said.unwrap_or_else(|| answered(l7r_git_seam::output(cmd, input), &words)))
+        Some(said.unwrap_or_else(|| answered(karo_git_seam::output(cmd, input), &words)))
     })
 }
 
@@ -210,7 +210,7 @@ fn asked(asides: &mut Asides, cwd: &Path, words: &[&str]) -> Option<Output> {
 
 // The git in memory's own answer to `git <words>` in `cwd`.
 fn given(cwd: &Path, words: &[&str]) -> Output {
-    answered(l7r_git_seam::given(cwd, words, ""), words)
+    answered(karo_git_seam::given(cwd, words, ""), words)
 }
 
 // `said`, or the panic of a question the git in memory has no answer for.
@@ -303,13 +303,13 @@ impl Told {
     // The refs and HEADs of the repository a test made at `root` are written on disk too, for code that reads those files itself: call it
     // before the first commit or tree is made there.
     pub fn mirrored(&self, root: &Path) {
-        l7r_git_seam::mirrored(root);
+        karo_git_seam::mirrored(root);
     }
 
     // The same repository given to the threads the test, or the code it runs, starts: for each of them to call.
     pub fn sharing(&self) -> impl Fn() + Send + Sync {
         let asides = Arc::clone(&self.asides);
-        let repository = l7r_git_seam::sharing();
+        let repository = karo_git_seam::sharing();
         move || {
             repository();
             answering(Some(answers(&asides)));
@@ -320,8 +320,8 @@ impl Told {
 // A repository described at `root`, a directory under `dir`, as `git init -b main` leaves it: no commit, `HEAD` on `main`.
 #[must_use]
 pub fn empty(dir: TempDir, root: &Path) -> Told {
-    l7r_git_seam::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
-    l7r_git_seam::mirrored(root);
+    karo_git_seam::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_git_seam::mirrored(root);
     let asides = Arc::default();
     let was = answering(Some(answers(&asides)));
     Told { dir, asides, was }

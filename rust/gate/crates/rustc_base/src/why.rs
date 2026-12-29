@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::sha256;
+use karo_base::sha256;
 use serde_json::{json, Value};
 
 #[cfg(test)]
@@ -36,11 +36,11 @@ mod tests;
 pub const ASK: (&str, &str) = ("CARGO_LOG", "cargo::core::compiler::fingerprint=info");
 // The mark in a unit's fingerprint directory that says the shared cache served it: the compiler's wrapper (`rustc`'s `shared.rs`) leaves it
 // there before it asks the cache, and the compiler takes it away.
-pub const SERVED: &str = "l7r-served";
+pub const SERVED: &str = "karo-served";
 // The module every line of that log names.
 const LOG: &str = " cargo::core::compiler::fingerprint: ";
 // The `reason` of the lines added to stdout.
-const REASON: &str = "l7r-why";
+const REASON: &str = "karo-why";
 
 // Asks cargo for its reasons where a call reads cargo's messages: a run that starts tests is not asked, since they inherit the variable.
 pub fn ask(args: &[String], env: &mut BTreeMap<String, String>) {

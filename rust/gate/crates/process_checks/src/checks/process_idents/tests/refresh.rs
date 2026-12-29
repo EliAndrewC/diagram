@@ -6,7 +6,7 @@ use super::super::{refresh_work, refs_reached, refs_stand, regenerate_refs, ASKE
 use super::layouts::new_ident;
 use super::{ident, GOOD};
 use crate::checks::tests::{based, commit, git, held as repo, put};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 fn refs(root: &std::path::Path, name: &str) -> String {
     std::fs::read_to_string(root.join(format!("{DIR}/{name}/refs.json"))).unwrap()
@@ -150,7 +150,7 @@ fn a_file_a_stored_citation_lists_touches_its_ident() {
 
 // Three idents, SECOND_RULE's and THIRD_RULE's history naming NEW_RULE, their two lists current and NEW_RULE's `refs.json` not
 // written yet, as a conversion leaves it.
-fn a_new_list_naming_two(tag: &str) -> l7r_os::tempdir::TempDir {
+fn a_new_list_naming_two(tag: &str) -> karo_os::tempdir::TempDir {
     let root = repo(tag);
     for name in ["NEW_RULE", "SECOND_RULE", "THIRD_RULE", "FAR_RULE"] {
         new_ident(&root, name);
@@ -288,10 +288,10 @@ fn refresh_work_writes_the_lists_the_tree_moves_against_its_base_and_says_each()
     new_ident(&root, "NEW_RULE");
     commit(&root);
     put(&root, "docs/a.md", "held by NEW_RULE.\n");
-    let _ = l7r_base::untracked::scans();
+    let _ = karo_base::untracked::scans();
     let out = super::run(&root, &["--refresh-work", "HEAD"]);
     assert_eq!(
-        l7r_base::untracked::scans(),
+        karo_base::untracked::scans(),
         1,
         "every reader shares one scan"
     );
@@ -394,7 +394,7 @@ fn the_writer_s_sources_are_each_listed() {
         let path = format!("rust/gate/crates/process_checks/{rel}");
         super::super::WRITER.contains(&path.as_str())
     };
-    let used = l7r_text::regex::build(
+    let used = karo_text::regex::build(
         r"(?:super|crate::checks)::(?:\{([a-z_, ]+)|([a-z_]+(?:::[a-z_]+)?))",
     )
     .unwrap();

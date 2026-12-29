@@ -2,9 +2,9 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::git;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::super::super::tests::has;
 use super::super::commit;

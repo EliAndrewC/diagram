@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 
 use super::{decide, seen, Adjuster, Seen, MEM_UP_S, QUIET_S, SLOT_RATE_S, STEP_GAP_S};
-use l7r_lane::builder_auto;
+use karo_lane::builder_auto;
 
 // A history of samples every ten seconds over `secs`, ending at `end`, each from `f`.
 fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
@@ -110,7 +110,7 @@ fn a_row_is_read_for_its_busy_others() {
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-write");
+    let dir = karo_os::tempdir::TempDir::new("adjust-write");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();
@@ -127,7 +127,7 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
         (Some(3), Some(4), Some(1_795_694_400))
     );
     let lane: Value = serde_json::from_str(
-        std::fs::read_to_string(l7r_lane::lane_log::write::path(&common))
+        std::fs::read_to_string(karo_lane::lane_log::write::path(&common))
             .unwrap()
             .trim(),
     )
@@ -157,7 +157,7 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
     // the lane's log unwritable: the step still lands, and its line says so
     let blocked = dir.join("blocked");
     std::fs::create_dir_all(&blocked).unwrap();
-    std::fs::write(blocked.join("l7r-lane"), "a file where the folder goes").unwrap();
+    std::fs::write(blocked.join("karo-lane"), "a file where the folder goes").unwrap();
     let said = Adjuster::new()
         .after(&blocked, &mut hot, 1_795_694_400, 4, 10)
         .unwrap();
@@ -167,13 +167,13 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
 
 // The clone `common` with a pool of `trees` (each held by `461 T1`) and an event log `log` holding `lines`.
 fn pool_with(common: &std::path::Path, trees: &[&str]) {
-    std::fs::create_dir_all(common.join("l7r-events")).unwrap();
+    std::fs::create_dir_all(common.join("karo-events")).unwrap();
     let trees: Vec<Value> = trees
         .iter()
         .map(|t| json!({"tree": format!("/c/{t}"), "feature": "461", "tasks": ["T1"], "since": ""}))
         .collect();
     std::fs::write(
-        common.join(l7r_text::builder_pool::FILE),
+        common.join(karo_text::builder_pool::FILE),
         json!({ "trees": trees }).to_string(),
     )
     .unwrap();
@@ -201,10 +201,10 @@ fn append(path: &std::path::Path, text: &str) {
 fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_they_grow() {
     // 2026-11-26T12:00:00Z
     let t = 1_795_694_400;
-    let dir = l7r_os::tempdir::TempDir::new("adjust-slots");
+    let dir = karo_os::tempdir::TempDir::new("adjust-slots");
     let common = dir.join("git");
     pool_with(&common, &["c-t1", "c-t2"]);
-    let log = common.join("l7r-events/461-landing-lane.jsonl");
+    let log = common.join("karo-events/461-landing-lane.jsonl");
     // a wait written before the sampler started is not read back, since the logs are too large to read whole
     append(
         &log,
@@ -233,7 +233,7 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
     append(
         &log,
         &wait_line(
-            "diagram-backlog-lane",
+            "karo-backlog-lane",
             "2026-11-26T12:00:10Z",
             "2026-11-26T12:09:10Z",
             false,
@@ -247,7 +247,7 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
         &log,
         "{\"ev\":\"Phase\",\"step\":\"build\",\"note\":\"slot-wait\"}\n",
     );
-    let other = common.join("l7r-events/464-three-tiers.jsonl");
+    let other = common.join("karo-events/464-three-tiers.jsonl");
     append(
         &other,
         &wait_line(
@@ -294,12 +294,12 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
 
 #[test]
 fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten_shorter() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-slot-logs");
+    let dir = karo_os::tempdir::TempDir::new("adjust-slot-logs");
     let common = dir.join("git");
     pool_with(&common, &["c-t1"]);
     let mut w = super::slots::Waits::default();
     w.scan(&common);
-    let log = common.join("l7r-events/461-landing-lane.jsonl");
+    let log = common.join("karo-events/461-landing-lane.jsonl");
     let line = wait_line(
         "c-t1",
         "2026-11-26T12:00:00Z",
@@ -331,7 +331,7 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn no_memory_reading_steps_the_count_down() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-mem");
+    let dir = karo_os::tempdir::TempDir::new("adjust-mem");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let mut a = Adjuster::new();

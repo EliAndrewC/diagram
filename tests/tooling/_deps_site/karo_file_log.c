@@ -1,10 +1,10 @@
 /* What a program a tooling test starts reads, recorded by the C library (feature 383 amendment 3, plan D26).
  *
  * Preloaded (LD_PRELOAD) into every child of a recording tooling test: the C library's ways in to a path are wrapped, and
- * each path under the repository (L7R_TEST_DEP_ROOT) is written to the test's log (L7R_TEST_DEP_LOG) as
+ * each path under the repository (KARO_TEST_DEP_ROOT) is written to the test's log (KARO_TEST_DEP_LOG) as
  * "<test file>\tc-<kind>\t<path>" - the line Python's own recorder writes (`sitecustomize.py`), its kind marked `c-` so each run
  * can check this recorder against Python's. `file` is a path opened for reading, stat-ed or tested for access; `dir` a directory
- * opened or listed. The test's own process (L7R_TEST_DEP_SELF) is not recorded here: its Python audit hook records it. A path opened for writing is not a read. Built by
+ * opened or listed. The test's own process (KARO_TEST_DEP_SELF) is not recorded here: its Python audit hook records it. A path opened for writing is not a read. Built by
  * `tests/tooling/_test_deps.py` with `gcc -shared -fPIC -O2 -ldl`; nothing here may write to stdout or stderr.
  *
  * A wrapper can only see a call that crosses into the library: a call the library makes to itself (fopen's own open, glob's
@@ -55,21 +55,21 @@ static void normalize(char *p) {  /* "/a/./b/../c" -> "/a/c", in place */
 
 static void note(int dirfd, const char *path, const char *kind) {  /* kind may be replaced below */
     if (busy || !path || !*path) return;
-    const char *log = getenv("L7R_TEST_DEP_LOG"), *root = getenv("L7R_TEST_DEP_ROOT"), *file = getenv("L7R_TEST_DEP_FILE");
+    const char *log = getenv("KARO_TEST_DEP_LOG"), *root = getenv("KARO_TEST_DEP_ROOT"), *file = getenv("KARO_TEST_DEP_FILE");
     if (!log || !root || !file || !*file) return;
     /* git's own reads of the repository are its answer, which the git question replays (plan D18) - not file reads; but a git
      * that reads the repository's own git directory is noted once as `c-git`: a guard suite that clones the real repository
-     * reads its content through git, and is never traced (D27). Programs in L7R_TEST_DEP_SKIP (a suite's `cp` building its
+     * reads its content through git, and is never traced (D27). Programs in KARO_TEST_DEP_SKIP (a suite's `cp` building its
      * fixture) are not recorded either: copying is not running. */
     const char *prog = program_invocation_short_name;
     int is_git = strcmp(prog, "git") == 0 || strncmp(prog, "git-", 4) == 0;
-    const char *skip = getenv("L7R_TEST_DEP_SKIP");
+    const char *skip = getenv("KARO_TEST_DEP_SKIP");
     if (!is_git && skip) {
         size_t pl = strlen(prog);
         for (const char *q = skip; (q = strstr(q, prog)) != NULL; q += pl)
             if ((q == skip || q[-1] == ' ') && (q[pl] == 0 || q[pl] == ' ')) return;
     }
-    const char *self = getenv("L7R_TEST_DEP_SELF");  /* the test's own process records itself, in Python */
+    const char *self = getenv("KARO_TEST_DEP_SELF");  /* the test's own process records itself, in Python */
     if (self && atol(self) == (long)getpid()) return;
     busy = 1;
     int saved = errno;
@@ -89,9 +89,9 @@ static void note(int dirfd, const char *path, const char *kind) {  /* kind may b
         snprintf(abs, sizeof abs, "%s/%s", base, path);
     }
     normalize(abs);
-    /* L7R_TEST_DEP_MAP=scripts: a guard suite's fixture holds a COPY of scripts/ under /tmp; a file the suite runs there is the
+    /* KARO_TEST_DEP_MAP=scripts: a guard suite's fixture holds a COPY of scripts/ under /tmp; a file the suite runs there is the
      * repository's own file of that name (D27) */
-    const char *map = getenv("L7R_TEST_DEP_MAP");
+    const char *map = getenv("KARO_TEST_DEP_MAP");
     if (map && *map && strncmp(abs, "/tmp/", 5) == 0) {
         char key[PATH_MAX];
         snprintf(key, sizeof key, "/%s/", map);

@@ -9,7 +9,7 @@ use super::{fold, hand, handed, pending, Folded};
 #[test]
 fn a_fold_answers_its_finding_is_pending_until_handed_and_then_only_to_the_batch_it_was_handed_to()
 {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-fold");
     let common = dir.path();
     let changes = [Change {
         commit: "aaa111".to_owned(),
@@ -50,7 +50,7 @@ fn a_fold_answers_its_finding_is_pending_until_handed_and_then_only_to_the_batch
 
 #[test]
 fn a_log_that_cannot_be_written_is_said() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-ro");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-fold-ro");
     let common = dir.path().join("a-file");
     std::fs::write(&common, "").unwrap();
     assert!(fold(&common, "u", "b", "f1").is_err());
@@ -66,7 +66,7 @@ fn a_log_that_cannot_be_written_is_said() {
 #[test]
 fn a_fold_handed_to_a_voided_fix_up_is_handed_out_again_and_the_fix_up_check_is_told_the_folds_handed_to_it(
 ) {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-voided");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-fold-voided");
     let common = dir.path();
     let changes = [Change {
         commit: "aaa111".to_owned(),

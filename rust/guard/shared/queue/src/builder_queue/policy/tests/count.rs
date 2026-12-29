@@ -3,7 +3,7 @@
 use super::left_rest::handed_in;
 use super::*;
 use crate::builder_queue::policy::count::{queued, read, write, COUNT_KEPT_S, FILE};
-use l7r_lane::lane_wake::Reading;
+use karo_lane::lane_wake::Reading;
 
 fn now(clone: &Path) -> usize {
     queued(clone, &Reading::new(clone.join(".git")))
@@ -25,7 +25,7 @@ fn the_count_is_kept_till_it_is_old_or_the_run_list_is_another() {
     let first = now(&clone);
     assert!(first >= 2, "{first}");
     let tasks = clone.join("specs/open/features/462-efficiency-backlog");
-    l7r_os::testkit::tasks::add(&tasks, "- [ ] T09 ninth\n");
+    karo_os::testkit::tasks::add(&tasks, "- [ ] T09 ninth\n");
     assert_eq!(now(&clone), first, "kept");
     date_back(&clone, COUNT_KEPT_S + 5.0);
     assert_eq!(now(&clone), first + 1, "made again once old");
@@ -61,7 +61,7 @@ fn a_ranking_keeps_the_count_but_not_over_a_run_list() {
 // A count is read back at the very moment it was made, whatever the part of the second, and to its last second, and not after.
 #[test]
 fn a_count_is_read_from_the_moment_it_is_made_to_its_last_second() {
-    let dir = l7r_os::tempdir::TempDir::new("count-moment");
+    let dir = karo_os::tempdir::TempDir::new("count-moment");
     write(dir.path(), 7, 1_000.9);
     assert_eq!(read(dir.path(), 1_000.9), Some(7));
     assert_eq!(read(dir.path(), 1_000.0 + COUNT_KEPT_S), Some(7));

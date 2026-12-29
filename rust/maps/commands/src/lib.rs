@@ -1,14 +1,14 @@
-// The map project's commands: the program `l7r-maps-commands`, whose verbs `.settings/project/commands.toml` lists. The gate starts it for
+// The map project's commands: the program `karo-maps-commands`, whose verbs `.settings/project/commands.toml` lists. The gate starts it for
 // its own verb of the same name, in the caller's folder and with the caller's input and output, and takes its exit as the answer.
 //
 // Each verb is the first word, as it was in the gate: the page sessions' runner starts this program again by it (`page-session`).
 
+use karo_gate_core::Reply;
+use karo_gate_tree::top;
 use l7r_gate_claims::claims;
-use l7r_gate_core::Reply;
-use l7r_gate_tree::top;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-commands";
+pub const NAME: &str = "karo-maps-commands";
 
 // The verbs, by their names in the list.
 pub const VERBS: [&str; 9] = [
@@ -60,9 +60,9 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

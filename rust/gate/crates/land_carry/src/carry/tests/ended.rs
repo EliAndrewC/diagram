@@ -1,8 +1,8 @@
 // A fix-up handed in after the lane ended its batch, and carried from a pool tree. The refs that keep it would wait for a carry into the
 // coordinator's tree that never comes, the batch being gone, and its tasks would read as waiting on a carry for good. The carry of such
-// a commit, from any tree, therefore parks them at `refs/l7r/fixup-ended/<batch>`.
+// a commit, from any tree, therefore parks them at `refs/karo/fixup-ended/<batch>`.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::super::super::folded::KEPT;
@@ -14,7 +14,7 @@ use super::{done, hold, trees, waiting};
 // as superseded.
 fn lane(common: &std::path::Path, sha: &str, ended: bool) {
     let entry = json!({"repair": "r124", "kind": "fixup", "batch": "lane-78", "tasks": ["T01"], "why": "fixup"});
-    put(common, "l7r-lane/repairs.jsonl", &format!("{entry}\n"));
+    put(common, "karo-lane/repairs.jsonl", &format!("{entry}\n"));
     let mut log = format!(
         "{}\n{}\n",
         json!({"event": "batch", "batch": "lane-78", "changes": []}),
@@ -27,7 +27,7 @@ fn lane(common: &std::path::Path, sha: &str, ended: bool) {
         );
         log.push('\n');
     }
-    put(common, "l7r-lane/lane.jsonl", &log);
+    put(common, "karo-lane/lane.jsonl", &log);
     let pool = std::fs::read_to_string(common.join("builder-pool.log")).unwrap_or_default();
     let answer = json!({"event": "done", "commit": sha, "repair_of": "r124"});
     put(common, "builder-pool.log", &format!("{pool}{answer}\n"));

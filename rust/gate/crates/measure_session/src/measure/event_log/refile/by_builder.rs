@@ -4,7 +4,7 @@
 //
 // WHY. The oldest lines of such agents were booked to the mark, so a builder's edits stood under whatever task the feature had started
 // last. The writer now files such a line by its builder's reading (`event_log_hooks/filed.rs`), through the same reader as this rule,
-// `l7r_event_log::agents::agent_builder`. No other rule of the re-file corrects a wrong task within a log.
+// `karo_event_log::agents::agent_builder`. No other rule of the re-file corrects a wrong task within a log.
 //
 // THE RULE. A line is re-booked only where all of these hold:
 // - its agent (an Agent call's or a `SubagentStart`/`Stop`'s `aid`, else its `by`) has a description that names no task;
@@ -64,7 +64,7 @@ pub(super) fn retask(facts: &mut Facts, feature: &str, raw: &str) -> Option<Stri
         .entry(sid.clone())
         .or_insert_with(|| subagents(&facts.projects, &sid))
         .clone()?;
-    let (number, tasks) = l7r_event_log::agents::agent_builder(&dir, &id)?;
+    let (number, tasks) = karo_event_log::agents::agent_builder(&dir, &id)?;
     if facts.named(&number).as_deref() != Some(feature) || tasks.contains(&task) {
         return None;
     }

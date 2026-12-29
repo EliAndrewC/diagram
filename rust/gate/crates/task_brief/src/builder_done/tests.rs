@@ -11,7 +11,7 @@ use super::{guard_file, quoted};
 use bare::{world, FREED, NEXT, SHA};
 
 const T01: &str = "refs/heads/task/9001-T01";
-const T02: &str = "refs/l7r/done/9001-T02";
+const T02: &str = "refs/karo/done/9001-T02";
 const OLD: &str = "01d01d01d01d01d01d01d01d01d01d01d01d01d0";
 
 // The trailer of a hand-in given no model.
@@ -107,7 +107,7 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
 
 #[test]
 fn a_guard_file_is_told_by_its_path() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     for held in [
         "Makefile",
         "rust/x/Makefile",
@@ -122,8 +122,8 @@ fn a_guard_file_is_told_by_its_path() {
         "rust/guard/shared/Cargo.toml",
         "rust/guard/shared/queue/src/handout.rs",
         "rust/guard/shared/queue/Cargo.toml",
-        "scripts/hooks/l7r-guard.sh",
-        "scripts/hooks/l7r-hook",
+        "scripts/hooks/karo-guard.sh",
+        "scripts/hooks/karo-hook",
     ] {
         assert!(guard_file(held));
     }
@@ -140,7 +140,7 @@ fn a_guard_file_is_told_by_its_path() {
     }
 }
 
-// `guard_file` is the guard's own list, read from `l7r_base`, and no copy of it: a copy whose test-file rule was a little wider would
+// `guard_file` is the guard's own list, read from `karo_base`, and no copy of it: a copy whose test-file rule was a little wider would
 // let make builder-done commit a guard source with no `GUARD_EDIT_OK:` line while the guard refuses an Edit of it. The first path
 // below is a guard source that such a rule would let through, for the space in its name.
 #[test]
@@ -155,7 +155,7 @@ fn guard_file_is_the_guard_s_own_list() {
     ] {
         let (got, want) = (
             guard_file(rel),
-            l7r_paths::guard_files::named(&format!("/{rel}")),
+            karo_paths::guard_files::named(&format!("/{rel}")),
         );
         assert_eq!(got, want, "{rel}");
     }
@@ -193,7 +193,7 @@ fn a_hand_in_commits_keeps_and_releases_in_order_and_names_the_two_commands_next
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_builder_the_runner_started_waits_for_no_pick_of_the_next_task() {
-    use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+    use karo_lane::tiers::{set, By, RUN_DISPATCH};
     let picked = |lane_agent: bool, runner: bool| {
         let w = world("done-runner", "T01");
         w.says.borrow_mut().lane_agent = lane_agent;
@@ -297,7 +297,7 @@ fn a_carried_done_commit_s_ref_goes_and_the_new_commit_takes_it() {
 
 // Another task's hand-in keeps the ref of a commit that waits and deletes a carried one's, once though a branch stands for two tasks,
 // and only at the commit it read, since the ref may have moved to a commit with no other. The delete's own asks (the ref unmoved, no
-// tree standing on it or holding its tasks) are the tests' of `l7r_lane::task_refs::delete`.
+// tree standing on it or holding its tasks) are the tests' of `karo_lane::task_refs::delete`.
 #[test]
 fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried_ones() {
     let w = world("done-waits", "T03");
@@ -320,7 +320,7 @@ fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried
 #[test]
 fn a_ref_built_on_and_not_written_over_goes_unless_it_stands_for_another_task() {
     let w = world("done-built-on-ref", "T01");
-    let (old, two) = ("refs/l7r/done/9001-T01", "refs/heads/task/9001-T01+T02");
+    let (old, two) = ("refs/karo/done/9001-T01", "refs/heads/task/9001-T01+T02");
     w.change("??", "scripts/o.py", "o = 1\n");
     for r in [T01, old, two] {
         w.waits(r, OLD, "9001 T01: the build half");
@@ -413,7 +413,7 @@ fn a_superseded_batch_s_fix_up_is_kept_under_its_tasks_done_refs_for_a_carry() {
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     let said = kept.stdout.contains(&format!("make carry COMMIT={SHA}"));
     assert!(said, "{}", kept.stdout);
-    let done = format!("update-ref refs/l7r/done/9001-T01 {SHA}");
+    let done = format!("update-ref refs/karo/done/9001-T01 {SHA}");
     assert!(w.acts().contains(&done));
 }
 

@@ -5,17 +5,17 @@
 //
 // What it takes, in this order:
 // - from each build directory ([`Round::tree`]): all of it, where its tree is gone; else the cargo stores of a builder's `tool/`, where no
-//   tool was built in it lately; each incremental directory unwritten for `L7R_SWEEP_INCREMENTAL_HOURS`; and the artifacts older than
-//   `L7R_SWEEP_OLD_HOURS` that a later build has replaced (`old.rs`);
-// - from `<main checkout>/.git/l7r-tmp-kept`, each entry that has stood there `L7R_SWEEP_KEPT_DAYS`, deleted ([`Round::kept`]), and the same
+//   tool was built in it lately; each incremental directory unwritten for `KARO_SWEEP_INCREMENTAL_HOURS`; and the artifacts older than
+//   `KARO_SWEEP_OLD_HOURS` that a later build has replaced (`old.rs`);
+// - from `<main checkout>/.git/karo-tmp-kept`, each entry that has stood there `KARO_SWEEP_KEPT_DAYS`, deleted ([`Round::kept`]), and the same
 //   from the external drive's folder of builders' large scratch;
 // - the check bundles' folder and the search passes', whose place in `/tmp` is made a link into the kept folder (`homed.rs`);
-// - from `/tmp`, our scratch idle for `L7R_SWEEP_SCRATCH_HOURS`, moved to the kept folder and never deleted where it stands
+// - from `/tmp`, our scratch idle for `KARO_SWEEP_SCRATCH_HOURS`, moved to the kept folder and never deleted where it stands
 //   ([`Round::scratch`]).
 //
-// Bounds: it begins nothing more once `L7R_SWEEP_SECS` have passed, two thirds of them at most on the build directories, and the next
+// Bounds: it begins nothing more once `KARO_SWEEP_SECS` have passed, two thirds of them at most on the build directories, and the next
 // sweep begins at the tree where this one stopped. The build directories come first, since they hold the most and one slow walk of the kept
-// scratch could otherwise use up their share; the kept scratch begins nothing in the last sixth, which is left for `/tmp`. The sweep pauses `L7R_SWEEP_PAUSE_MS` between trees; its starters run it at idle priority.
+// scratch could otherwise use up their share; the kept scratch begins nothing in the last sixth, which is left for `/tmp`. The sweep pauses `KARO_SWEEP_PAUSE_MS` between trees; its starters run it at idle priority.
 //
 // Safety: a path is removed only as [`under`] gives it back, which refuses the root itself, a name with an empty part, a step upward and
 // anything reached through a symbolic link. What a live process holds stays, as in every sweep. An artifact goes under its profile's own
@@ -29,10 +29,10 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_hooks::protocol::Reply;
-use l7r_os::tool::flock_within;
-use l7r_text::builder_pool;
-use l7r_text::names;
+use karo_hooks::protocol::Reply;
+use karo_os::tool::flock_within;
+use karo_text::builder_pool;
+use karo_text::names;
 use serde_json::json;
 
 use super::{cargo, children, idle, leftovers, live_paths, old, prune, tmp, walk};
@@ -41,24 +41,24 @@ use super::{Config, Item};
 mod homed;
 mod passed;
 
-// How long an incremental directory goes unwritten before it goes (GUESS, a knob: `L7R_SWEEP_INCREMENTAL_HOURS`): longer than a builder's
+// How long an incremental directory goes unwritten before it goes (GUESS, a knob: `KARO_SWEEP_INCREMENTAL_HOURS`): longer than a builder's
 // pause between two builds of a crate. One wrongly taken costs one compile of its crate from scratch.
 // PROCESS: DISK_SWEPT_BY_AGE.busy_incremental
 const INCREMENTAL_HOURS: f64 = 6.0;
-// How long ago a replaced artifact was built before it goes (GUESS, a knob: `L7R_SWEEP_OLD_HOURS`).
+// How long ago a replaced artifact was built before it goes (GUESS, a knob: `KARO_SWEEP_OLD_HOURS`).
 // PROCESS: DISK_SWEPT_BY_AGE.old_versions
 const OLD_HOURS: f64 = 24.0;
-// How long our scratch in `/tmp` sits idle before it is moved (GUESS, a knob: `L7R_SWEEP_SCRATCH_HOURS`): the age of the moves that were
+// How long our scratch in `/tmp` sits idle before it is moved (GUESS, a knob: `KARO_SWEEP_SCRATCH_HOURS`): the age of the moves that were
 // made by hand before this sweep (516 T34).
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
 const SCRATCH_HOURS: f64 = 6.0;
-// How long the moved scratch is kept before it is deleted (GUESS, a knob: `L7R_SWEEP_KEPT_DAYS`).
+// How long the moved scratch is kept before it is deleted (GUESS, a knob: `KARO_SWEEP_KEPT_DAYS`).
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
 const KEPT_DAYS: f64 = 3.0;
-// How long a sweep may go on beginning things (GUESS, a knob: `L7R_SWEEP_SECS`): a quarter of the hour between two sweeps.
+// How long a sweep may go on beginning things (GUESS, a knob: `KARO_SWEEP_SECS`): a quarter of the hour between two sweeps.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const SECS: f64 = 900.0;
-// How long a sweep waits for the lock the sweeps share (GUESS, a knob: `L7R_SWEEP_LOCK_SECS`): past the longest a session's own sweep held
+// How long a sweep waits for the lock the sweeps share (GUESS, a knob: `KARO_SWEEP_LOCK_SECS`): past the longest a session's own sweep held
 // it, 338 s, over 171 of them on 2026-12-25. Those held it 43% of the time, so a sweep that waited one second was often never made.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const LOCK_SECS: f64 = 600.0;
@@ -66,7 +66,7 @@ const LOCK_SECS: f64 = 600.0;
 // time runs out goes on to its end.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const SLACK_SECS: f64 = 300.0;
-// The pause between two trees, in milliseconds (GUESS, a knob: `L7R_SWEEP_PAUSE_MS`), in which the disk serves the builds alone.
+// The pause between two trees, in milliseconds (GUESS, a knob: `KARO_SWEEP_PAUSE_MS`), in which the disk serves the builds alone.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 const PAUSE_MS: f64 = 500.0;
 // The least a loose file at the top of `/tmp` holds before it is moved, in bytes: small ones are locks, stamps and notes that a tool may
@@ -75,7 +75,7 @@ const PAUSE_MS: f64 = 500.0;
 const LOOSE: u64 = 1_000_000;
 
 // Where the moved scratch stands, under the main checkout's git directory.
-const KEPT: &str = "l7r-tmp-kept";
+const KEPT: &str = "karo-tmp-kept";
 
 // The sweep's knobs.
 #[derive(Clone)]
@@ -98,22 +98,22 @@ impl Knobs {
     pub(crate) fn of(knob: &dyn Fn(&str, f64) -> f64) -> Self {
         let hours = |k: &str, d: f64| Duration::from_secs_f64(knob(k, d) * 3600.0);
         Self {
-            incremental: hours("L7R_SWEEP_INCREMENTAL_HOURS", INCREMENTAL_HOURS),
-            old: hours("L7R_SWEEP_OLD_HOURS", OLD_HOURS),
-            scratch: hours("L7R_SWEEP_SCRATCH_HOURS", SCRATCH_HOURS),
+            incremental: hours("KARO_SWEEP_INCREMENTAL_HOURS", INCREMENTAL_HOURS),
+            old: hours("KARO_SWEEP_OLD_HOURS", OLD_HOURS),
+            scratch: hours("KARO_SWEEP_SCRATCH_HOURS", SCRATCH_HOURS),
             kept: Duration::from_secs_f64(
-                knob("L7R_SWEEP_KEPT_DAYS", KEPT_DAYS) * super::super::DAY,
+                knob("KARO_SWEEP_KEPT_DAYS", KEPT_DAYS) * super::super::DAY,
             ),
-            within: Duration::from_secs_f64(knob("L7R_SWEEP_SECS", SECS)),
-            pause: Duration::from_secs_f64(knob("L7R_SWEEP_PAUSE_MS", PAUSE_MS) / 1000.0),
+            within: Duration::from_secs_f64(knob("KARO_SWEEP_SECS", SECS)),
+            pause: Duration::from_secs_f64(knob("KARO_SWEEP_PAUSE_MS", PAUSE_MS) / 1000.0),
             #[expect(
                 clippy::cast_possible_truncation,
                 clippy::cast_sign_loss,
                 reason = "a finite, non-negative knob"
             )]
             little: (knob(names::SWEEP_LITTLE_KNOB, names::SWEEP_LITTLE_GB) * 1e9) as u64,
-            sizing: Duration::from_secs_f64(knob("L7R_SWEEP_SIZING_SECS", passed::SIZING_SECS)),
-            lock: Duration::from_secs_f64(knob("L7R_SWEEP_LOCK_SECS", LOCK_SECS)),
+            sizing: Duration::from_secs_f64(knob("KARO_SWEEP_SIZING_SECS", passed::SIZING_SECS)),
+            lock: Duration::from_secs_f64(knob("KARO_SWEEP_LOCK_SECS", LOCK_SECS)),
         }
     }
 
@@ -147,7 +147,7 @@ const PARTS: [(Part, &str, &str); 6] = [
     (
         Part::Moved,
         "moved",
-        "/tmp scratch moved to l7r-tmp-kept (freed on /tmp's disk alone)",
+        "/tmp scratch moved to karo-tmp-kept (freed on /tmp's disk alone)",
     ),
 ];
 
@@ -270,7 +270,7 @@ impl<'a> Round<'a> {
             freed.insert(o.cargo.display().to_string(), json!(there.freed()));
         }
         // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
-        if let Some(home) = l7r_lane_facts::builds_outside::scratch(&self.c.mirror.join(".git")) {
+        if let Some(home) = karo_lane_facts::builds_outside::scratch(&self.c.mirror.join(".git")) {
             let mut there = Round {
                 began: self.began,
                 ..Round::new(self.c, self.now, self.act)
@@ -664,7 +664,7 @@ fn unbuilt(profile: &Path, cutoff: SystemTime) -> bool {
 
 // `t` as the record writes a time.
 fn stamp(t: SystemTime) -> String {
-    l7r_lane::owed_due::stamp(t.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs())
+    karo_lane::owed_due::stamp(t.duration_since(UNIX_EPOCH).unwrap_or_default().as_secs())
 }
 
 // `hourly [act]`: the sweep, only listed without `act`. One that acts adds a line to its record before it waits for the sweeps' lock, and

@@ -1,4 +1,4 @@
-// `l7r-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=`: a self-assessment checklist's form, and a
+// `karo-gate check process-self-assessment <file>` behind `make self-assessment-check FILE=`: a self-assessment checklist's form, and a
 // filled copy's completeness.
 //
 // WHY: a self-assessment's reviewer must rule on each item, not be told to consider them; a checklist is the reviewer's answer
@@ -242,12 +242,12 @@ pub fn cli(args: &[String]) -> Outcome {
     }
     let [file] = args else {
         return Outcome::usage(
-            "usage: l7r-gate check process-self-assessment <a filled self-assessment.md>\n",
+            "usage: karo-gate check process-self-assessment <a filled self-assessment.md>\n",
         );
     };
     if file.starts_with("--") {
         return Outcome::usage(
-            "usage: l7r-gate check process-self-assessment <a filled self-assessment.md>\n",
+            "usage: karo-gate check process-self-assessment <a filled self-assessment.md>\n",
         );
     }
     let Ok(text) = std::fs::read_to_string(file) else {

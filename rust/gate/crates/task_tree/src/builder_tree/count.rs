@@ -21,9 +21,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_queue::builder_queue::{light, repairs};
-use l7r_queue::handout;
-use l7r_text::builder_pool::Tree;
+use karo_queue::builder_queue::{light, repairs};
+use karo_queue::handout;
+use karo_text::builder_pool::Tree;
 use serde_json::json;
 
 use super::{log_in, refused, Env};
@@ -50,7 +50,7 @@ pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> 
 }
 
 // The repairs the lane owes a tree now. It stands in the queue crate so the pool-idle Stop reads the same list as the count.
-pub use l7r_queue::handout::owed;
+pub use karo_queue::handout::owed;
 
 // The refusal of a light tree while the light trees at work in `trees` reach their own count, the setting `builders-light`: asked of every light
 // handout, the lane's runner's too, since nothing else bounds the set. What passes the Rust count by `handout::passes` passes this one,

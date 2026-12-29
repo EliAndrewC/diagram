@@ -6,7 +6,7 @@ Every engine run, check and tool is started through its make target
   told; one no target wraps, or whose arguments the recipe cannot carry, is refused, the first naming what is wrapped.
 - `cargo_refused`: a bare `cargo`, whatever its subcommand, and a bare `rustfmt`, is refused. A question that builds nothing, such as
   `cargo metadata`, `cargo tree` or `cargo --version`, passes.
-- `own_build_refused`: `L7R_GATE_OWN_BUILD=` or `L7R_GUARD_OWN_BUILD=`, which compile a tree's own tool, typed in a builder's tree whose task has
+- `own_build_refused`: `KARO_GATE_OWN_BUILD=` or `KARO_GUARD_OWN_BUILD=`, which compile a tree's own tool, typed in a builder's tree whose task has
   not changed that tool's code. `OWN_BUILD_OK="<reason>"` before the command passes it.
 - `binary_refused`: a Rust binary of the project run by its path, or by a name bound to it. The wrapper scripts pass.
 - `makefile_own`: a `make` given a makefile (`-f`, `--file`, `--makefile`) or a recipe (`-E`, `--eval`) on its command line, wherever

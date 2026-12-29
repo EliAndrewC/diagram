@@ -1,4 +1,4 @@
-# `checks` - `l7r-gate check <name>`
+# `checks` - `karo-gate check <name>`
 
 `src/checks.rs` hands each name to its module. Most names are their file's: `check md-size` is `checks/md_size.rs`, which opens with what
 the check refuses and why. The names that are not: `needs` is answered in `checks.rs` itself; `process-idents`, `process-coverage`, `process-self-assessment` and `decision-quiz` are the
@@ -19,7 +19,7 @@ What is not told by a file's name:
 | `builder_steps.rs`, `builder_steps/` | a promotion refused for a step every builder pays for, or the day's costs of those steps |
 | `ledger_readers.rs` | a push refused for a source that reads the review ledger and has no line in `rust/gate/crates/checks/ledger-readers.jsonl` |
 | `tool-registry.json` | the tools that record their runs; a new one is listed here |
-| `main_refs.rs` | a source of the gate, the guard or the scripts that names main to git with no `NAMES MAIN: <why>` comment above it: work is compared with `develop` (`l7r_os::work_base`) |
+| `main_refs.rs` | a source of the gate, the guard or the scripts that names main to git with no `NAMES MAIN: <why>` comment above it: work is compared with `develop` (`karo_os::work_base`) |
 | `marks.rs` | a reason kept as a comment at the code it speaks of: what lines a mark covers; `main_refs.rs` and `documents/escape_records.rs` read them |
 | `file_scale.rs` | a source file past the 1,000-line bar |
 | `guard_deps.rs`, `guard_deps/` | a manifest that builds on the guard; a library compiled with two sets of features |

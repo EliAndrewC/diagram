@@ -1,7 +1,7 @@
 // A task lands with the files it names: a landing whose section names a new module absent from HEAD is refused in the first pass
 // and lands once the file is committed; each form of line and section is read as the module's doc says.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, NOTE};
 use super::{missing, refusal, Held};
@@ -17,7 +17,7 @@ fn t270s_landing_without_its_new_module_is_refused_in_the_first_pass() {
     let fx = fx("named-t270");
     let d = fx.root.join("specs/open/features/449-x");
     let section = format!("### T1 (why)\n\n  - **Where.** A new module, `{HELD}` (`class`), called by `runs()` in `audit.rs`.\n");
-    l7r_gate_core::ci::fixtures::task_text(&fx.root, "specs/open/features/449-x", "T1", &section);
+    karo_gate_core::ci::fixtures::task_text(&fx.root, "specs/open/features/449-x", "T1", &section);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the tasks"]);
     let tasks = vec!["T1".to_owned()];
@@ -125,8 +125,8 @@ fn the_refusal_names_each_file_and_is_empty_for_none() {
 // A plan rolled over into `plan/` parts: the file a task's section in a part names new is read there.
 #[test]
 fn a_section_in_a_rolled_over_part_is_read() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
-    let dir = l7r_os::tempdir::TempDir::new("named-parts");
+    use karo_records::features::archive::plan_parts::{END, MARK};
+    let dir = karo_os::tempdir::TempDir::new("named-parts");
     let d = dir.path();
     std::fs::create_dir_all(d.join("plan")).unwrap();
     std::fs::write(

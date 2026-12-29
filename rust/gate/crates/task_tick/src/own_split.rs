@@ -1,4 +1,4 @@
-// `l7r-gate own-split <root> <events dir> <feature> <tasks>` - a bundle's own uncommitted files, for `make verify T=<task(s)>`'s review
+// `karo-gate own-split <root> <events dir> <feature> <tasks>` - a bundle's own uncommitted files, for `make verify T=<task(s)>`'s review
 // commit (`scripts/gates/review-tree.sh` step 2). Which task a file belongs to is `claims.rs`'s rule.
 //
 // It prints a line a file:
@@ -21,14 +21,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-use l7r_records::features::archive::plan_parts;
+use karo_records::features::archive::plan_parts;
 
 use crate::{reply, Reply};
 use claims::{claims, dirty_of, now, read_clone, World};
 
 mod claims;
 
-const USAGE: &str = "usage: l7r-gate own-split <root> <events dir> <feature> <tasks>\n";
+const USAGE: &str = "usage: karo-gate own-split <root> <events dir> <feature> <tasks>\n";
 // The files that hold every task's sections, under the feature's `specs/` directory.
 const SECTIONED: [&str; 2] = ["plan.md", "tasks.md"];
 
@@ -44,7 +44,7 @@ pub fn split(w: &World, tasks: &str) -> String {
     // the feature's directory, `F=461` or `F=461-landing-lane` alike
     let sectioned = |rel: &str| {
         // its feature's file, in either layout
-        l7r_records::features::lookup::read(rel)
+        karo_records::features::lookup::read(rel)
             .map(|r| (r.unit.name(), r.file))
             .is_some_and(|(dir, f)| {
                 // a rolled-over part of the plan is sectioned as plan.md is
@@ -82,7 +82,7 @@ pub fn split(w: &World, tasks: &str) -> String {
     out
 }
 
-// `l7r-gate own-split ...` (the module's head): the clone read and its split printed.
+// `karo-gate own-split ...` (the module's head): the clone read and its split printed.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let [root, events, feature, tasks] = args else {

@@ -7,7 +7,7 @@ use super::{found, Bounds, DEVELOP, GM, STUCK};
 use crate::watchdog::Finding;
 
 fn at(s: &str) -> f64 {
-    l7r_os::iso::parse(s).unwrap()
+    karo_os::iso::parse(s).unwrap()
 }
 
 fn bounds() -> Bounds {

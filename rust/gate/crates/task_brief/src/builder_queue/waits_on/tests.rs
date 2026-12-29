@@ -1,7 +1,7 @@
 // The wait a builder writes in its own task's file, over the file `staging` holds.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{asked, with, written};
 use crate::told::layout_world;

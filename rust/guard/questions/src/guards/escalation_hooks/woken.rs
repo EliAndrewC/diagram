@@ -1,7 +1,7 @@
 // A hook that ran in the background wakes the session by its exit (`asyncRewake`), and the screen then shows the GM a bare "Stop hook
 // feedback". The harness hands the prompt hook the whole text, so the prompt hook says on the screen what came ([`said`], a
 // `systemMessage`), and asks the session for one line on whether it was needed ([`JUDGE`]), which the counts
-// of the turns read (`l7r_lane_facts::shown::verdict_within`). The waking hook cannot say it itself: Claude Code 2.1.358 drops a `systemMessage` of its own.
+// of the turns read (`karo_lane_facts::shown::verdict_within`). The waking hook cannot say it itself: Claude Code 2.1.358 drops a `systemMessage` of its own.
 
 // What the session is asked at such a turn.
 // PROCESS: GM_ESCALATIONS_FILTERED.wake_said

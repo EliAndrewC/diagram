@@ -1,4 +1,4 @@
-// `l7r-gate claim`: the next feature number, claimed under a host-wide lock (`make claim SLUG=<slug>`). Sessions work side by
+// `karo-gate claim`: the next feature number, claimed under a host-wide lock (`make claim SLUG=<slug>`). Sessions work side by
 // side in trees of their own, so without the lock two of them take the same number and one has to be renumbered.
 //
 // A number is taken when any of these holds it, all read under the lock:
@@ -32,22 +32,22 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::resolved;
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
-use l7r_gate_core::Reply;
-use l7r_os::tooling_home;
-use l7r_records::features::lookup;
-use l7r_records::features::{feature_dirs, py_name, py_path, splitlines};
-use l7r_text::layout;
-use l7r_text::py_text::{fmt_g, py_float_text, repr, strip};
-use l7r_text::pyjson::{dumps, py_str};
+use karo_check_rounds::checks::resolved;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_gate_core::record::repo::{flock_within, mirror_of, utc_now};
+use karo_gate_core::Reply;
+use karo_os::tooling_home;
+use karo_records::features::lookup;
+use karo_records::features::{feature_dirs, py_name, py_path, splitlines};
+use karo_text::layout;
+use karo_text::py_text::{fmt_g, py_float_text, repr, strip};
+use karo_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
 
 use crate::{raised, read_strict, reply};
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A slug names the directory made, so nothing may follow it, a final newline included.
@@ -56,7 +56,7 @@ static SLUG: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9]+(?:-[a-z0-9]+)*\z
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^([0-9]{3,})-(.+)\n?\z"));
 const LEDGER_NAME: &str = "feature-numbers.jsonl";
 const LOCK_NAME: &str = "feature-numbers.lock";
-const USAGE: &str = "usage: l7r-gate claim [-h] [--renumber FEATURE_DIR] [--dry-run] [--root ROOT] [--main MAIN] [--lock-timeout LOCK_TIMEOUT] [slug]\n";
+const USAGE: &str = "usage: karo-gate claim [-h] [--renumber FEATURE_DIR] [--dry-run] [--root ROOT] [--main MAIN] [--lock-timeout LOCK_TIMEOUT] [slug]\n";
 
 // Why a claim stopped: a refusal (exit 2, nothing written) or an unexpected failure (exit 1).
 enum Stop {
@@ -309,12 +309,12 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     let mut renamed = None;
     if let Some(from) = &moving {
         // renumbered in the folder it stands in
-        let old = l7r_gate_core::spec_dir::dir(root, from);
+        let old = karo_gate_core::spec_dir::dir(root, from);
         let new = old.parent().unwrap_or(root).join(&name);
         renamed = Some((lookup::place_of(&old).1, lookup::place_of(&new).1));
         let mut mv = Command::new("git");
         mv.arg("-C").arg(root).arg("mv").arg(&old).arg(&new);
-        let moved = l7r_os::spawn::output(&mut mv).is_ok_and(|o| o.status.success());
+        let moved = karo_os::spawn::output(&mut mv).is_ok_and(|o| o.status.success());
         if !moved {
             // untracked (a claim not yet committed): a plain rename is the same move
             std::fs::rename(&old, &new).map_err(raise)?;
@@ -359,9 +359,9 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     let _ = writeln!(
         err,
         "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (the hook {}); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
-        l7r_gate_core::record::bundle::today(),
-        l7r_hooks::guards::feature_approval_hooks::GUARD.name,
-        l7r_hooks::guards::feature_approval_hooks::overflow::FORM
+        karo_gate_core::record::bundle::today(),
+        karo_hooks::guards::feature_approval_hooks::GUARD.name,
+        karo_hooks::guards::feature_approval_hooks::overflow::FORM
     );
     let _ = writeln!(err, "export SPECIFY_FEATURE={name}");
     let _ = writeln!(err, "export SPECIFY_FEATURE_DIRECTORY={rel}");
@@ -372,7 +372,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
 fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     let mut ask = Command::new("git");
     ask.args(["rev-parse", "--show-toplevel"]).current_dir(cwd);
-    let out = l7r_os::spawn::output(&mut ask).map_err(|e| e.to_string())?;
+    let out = karo_os::spawn::output(&mut ask).map_err(|e| e.to_string())?;
     if !out.status.success() {
         return Err(format!(
             "subprocess.CalledProcessError: Command '['git', 'rev-parse', '--show-toplevel']' returned non-zero exit status {}.",
@@ -382,7 +382,7 @@ fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(strip(&String::from_utf8_lossy(&out.stdout))))
 }
 
-// `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/open/features/NNN-slug] [--] [slug]` from `cwd`.
+// `karo-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/open/features/NNN-slug] [--] [slug]` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     // what follows `--` is positional; the parser below takes up to one positional before it
@@ -400,7 +400,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let usage = |why: &str| {
         reply(
             String::new(),
-            format!("{USAGE}l7r-gate claim: error: {why}\n"),
+            format!("{USAGE}karo-gate claim: error: {why}\n"),
             2,
         )
     };

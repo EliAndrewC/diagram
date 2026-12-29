@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use super::*;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::Tree;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::Tree;
 
 fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     Tree {
@@ -32,12 +32,12 @@ fn world(tag: &str, open: &str, pool: &str) -> (TempDir, PathBuf) {
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         &format!("- [x] T1 landed\n  - [X] T2 landed, indented\n{open}T4 no box\n- [x]\n"),
     );
     put(&clone.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/9-none"),
         "- [ ] T1 its feature has no spec\n",
     );
@@ -64,42 +64,50 @@ const POOL: &str = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "451",
 // Asserts MEASURED_MAX_BUILDERS.cap_follows_count.
 #[test]
 fn the_counts_are_the_record_s_whatever_the_environment_says() {
-    for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
-        l7r_text::env::set(name, "15");
+    for name in ["KARO_BUILDERS", "KARO_BUILDER_POOL", "KARO_BUILDERS_LIGHT"] {
+        karo_text::env::set(name, "15");
     }
     assert_eq!(builders(None), BUILDERS);
     let t = TempDir::new("queue-builders-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
-    l7r_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "6"}}"#);
+    karo_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "6"}}"#);
     assert_eq!(builders(Some(t.path())), 6);
     assert_eq!(
-        l7r_text::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
-        6 + l7r_text::builder_pool::SPARE
+        karo_text::builder_pool::cap(karo_lane::tiers::builders_at(t.path()), None),
+        6 + karo_text::builder_pool::SPARE
     );
     assert_eq!(
-        l7r_text::builder_pool::cap(None, None),
-        l7r_text::builder_pool::CAP + l7r_text::builder_pool::SPARE
+        karo_text::builder_pool::cap(None, None),
+        karo_text::builder_pool::CAP + karo_text::builder_pool::SPARE
     );
     assert_eq!(recorded(None, 9), 9);
     // a count the clone's living sampler stepped to lowers the queue's count, never the pool's cap, and never raises it
     let common = t.path().join(".git");
     let pid = std::process::id();
-    let start = l7r_lane::builder_auto::began(std::path::Path::new("/proc"), pid).unwrap();
+    let start = karo_lane::builder_auto::began(std::path::Path::new("/proc"), pid).unwrap();
     std::fs::write(
-        common.join(l7r_lane::builder_auto::SAMPLER_PID),
+        common.join(karo_lane::builder_auto::SAMPLER_PID),
         format!("{pid} {start}"),
     )
     .unwrap();
-    std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
+    std::fs::write(
+        common.join(karo_lane::builder_auto::FILE),
+        r#"{"count": 3}"#,
+    )
+    .unwrap();
     assert_eq!(builders(Some(t.path())), 3);
     assert_eq!(
-        l7r_text::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
-        6 + l7r_text::builder_pool::SPARE
+        karo_text::builder_pool::cap(karo_lane::tiers::builders_at(t.path()), None),
+        6 + karo_text::builder_pool::SPARE
     );
-    std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
+    std::fs::write(
+        common.join(karo_lane::builder_auto::FILE),
+        r#"{"count": 9}"#,
+    )
+    .unwrap();
     assert_eq!(builders(Some(t.path())), 6);
-    for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
-        l7r_text::env::unset(name);
+    for name in ["KARO_BUILDERS", "KARO_BUILDER_POOL", "KARO_BUILDERS_LIGHT"] {
+        karo_text::env::unset(name);
     }
 }
 
@@ -180,7 +188,7 @@ fn no_pool_no_free_tree_and_no_task_to_offer_are_not_idle() {
     // the one open task is held
     let (_d, clone) = world("idle-held", OPEN, POOL);
     let held = ["451 T3".to_owned()];
-    l7r_lane::pool_hold::set(&clone.join(".git"), &held, "the GM's go", "t").unwrap();
+    karo_lane::pool_hold::set(&clone.join(".git"), &held, "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
     // no box is open
     let (_d, clone) = world("idle-ticked", "- [x] T3 landed\n", POOL);

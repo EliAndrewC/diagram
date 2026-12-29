@@ -30,7 +30,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::{json, Map, Value};
 
-// The `host-diag` client unless `L7R_HOST_DIAG` names another (empty: none).
+// The `host-diag` client unless `KARO_HOST_DIAG` names another (empty: none).
 pub const HOST_DIAG: &str = "/host-scripts/claude-diagnostics/client/host-diag";
 // The milliseconds a call may take before it is killed and the reading is unknown. GUESS: about ten times the 0.56 s a call was
 // measured to take, and half the sampler's ten-second interval, so a stuck call never costs a sample.
@@ -225,10 +225,10 @@ pub fn call(argv: &[String], timeout: Duration) -> Result<String, String> {
     Ok(text)
 }
 
-// The process group `pgid` sent `KILL`, so that the call's `ssh` and its proxy both end, through `l7r_os::signal`, which never
+// The process group `pgid` sent `KILL`, so that the call's `ssh` and its proxy both end, through `karo_os::signal`, which never
 // signals group 0 or 1.
 fn kill_group(pgid: u32) {
-    use l7r_os::signal::{send, Target, SIGKILL};
+    use karo_os::signal::{send, Target, SIGKILL};
     send(Target::Group(pgid), SIGKILL);
 }
 

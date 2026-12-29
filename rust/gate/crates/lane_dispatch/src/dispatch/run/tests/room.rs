@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 
-use l7r_lane::pool_hold::run::STAND_IN;
-use l7r_lane::{tiers::set, tiers::RUN_DISPATCH, tiers::START_ROOM_MIB, tiers::START_STALL_PCT};
+use karo_lane::pool_hold::run::STAND_IN;
+use karo_lane::{tiers::set, tiers::RUN_DISPATCH, tiers::START_ROOM_MIB, tiers::START_STALL_PCT};
 use serde_json::json;
 
 use super::super::{
@@ -141,7 +141,7 @@ fn a_sweep_that_panics_is_said_and_the_next_one_runs() {
     });
     assert_eq!(runs.load(SeqCst), 4);
     // three times the same words: one wake
-    let woke = l7r_lane::lane_wake::take_unread(&common);
+    let woke = karo_lane::lane_wake::take_unread(&common);
     assert_eq!(woke.len(), 1, "{woke:?}");
     assert!(woke[0].contains("the runner's handouts sweep panicked - the pool's file is cut short"));
     // a panic with other words than a `String` or a `&str` is said without them
@@ -151,7 +151,7 @@ fn a_sweep_that_panics_is_said_and_the_next_one_runs() {
         runs.fetch_add(1, SeqCst);
         std::panic::panic_any(7_u8);
     });
-    let woke = l7r_lane::lane_wake::take_unread(&common);
+    let woke = karo_lane::lane_wake::take_unread(&common);
     assert!(woke[0].contains("the runner's ends sweep panicked - ; it is tried again"));
 }
 
@@ -160,7 +160,7 @@ fn a_sweep_that_panics_is_said_and_the_next_one_runs() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn under_the_stand_in_a_pick_refused_again_and_again_waits_longer_each_time() {
-    let start = l7r_os::iso::parse(NOW).unwrap();
+    let start = karo_os::iso::parse(NOW).unwrap();
     let line = |mv: &str, run: &str, stands: bool| json!({"utc": NOW, "event": "move", "move": mv, "task": "900 T1", "run": run, "heads": "a", refused::STANDS: stands});
     // whether `lines` hold the task back `after` seconds on, `staging` moved or not
     let held = |lines: &[serde_json::Value], after: f64, heads: &str| {

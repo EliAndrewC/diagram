@@ -1,6 +1,6 @@
 // PROCESS: `GM_REVIEW_AFTER_LANDING.one_list_outside_git`
 //
-// THE QUESTIONS THAT WAIT ON THE GM, one list for the whole project: `l7r-gm-questions.jsonl` in the git common directory, which every
+// THE QUESTIONS THAT WAIT ON THE GM, one list for the whole project: `karo-gm-questions.jsonl` in the git common directory, which every
 // worktree shares and git does not track. A question said to him once was forgotten when he missed it, and one he had answered stood open
 // because nothing closed it; so the list holds when each was said and how it was closed.
 //
@@ -15,9 +15,9 @@ use std::collections::BTreeMap;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::iso::epoch;
-use l7r_os::os_lock;
-use l7r_text::layout::{common_dir, Layout, Shape};
+use karo_os::iso::epoch;
+use karo_os::os_lock;
+use karo_text::layout::{common_dir, Layout, Shape};
 use serde_json::{json, Value};
 
 use crate::features::spec_dir;
@@ -26,7 +26,7 @@ mod due;
 pub use due::{due, unsaid_too_long, Turn, BACK_S, URGENT_S};
 
 // The list, in the git common directory.
-pub const FILE: &str = "l7r-gm-questions.jsonl";
+pub const FILE: &str = "karo-gm-questions.jsonl";
 // The guards' state beside it, whose field [`GM_AT`] holds when the GM last wrote.
 const STATE: &str = "escalation-state.json";
 // The field of the guards' state that holds the time of the GM's last message, in UTC.
@@ -311,13 +311,13 @@ pub fn sync(tree: &Path) -> Result<(), String> {
 fn old_rows(from: &Path) -> BTreeMap<String, (String, Value)> {
     let (mut own, mut copies) = (BTreeMap::new(), BTreeMap::new());
     for d in spec_dir::all(from) {
-        let key = l7r_text::names::key_of(&spec_dir::name(&d));
+        let key = karo_text::names::key_of(&spec_dir::name(&d));
         let text = std::fs::read_to_string(d.join("gm-review.jsonl")).unwrap_or_default();
         let rows = text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok());
         for (i, r) in rows.enumerate().filter(|(_, r)| is_question_row(r)) {
-            let old = l7r_text::names::key_of(field(&r["moved_from"], "feature"));
+            let old = karo_text::names::key_of(field(&r["moved_from"], "feature"));
             match r["moved_from"]["row"].as_u64() {
                 Some(row) => copies.insert(format!("{old}#{row}"), (key.clone(), r)),
                 None => own.insert(format!("{key}#{i}"), (key.clone(), r)),
@@ -382,7 +382,7 @@ impl Question {
     fn feature(&self) -> &str {
         let word = self.about.split(['.', ' ', '-']).next().unwrap_or_default();
         let key = word.strip_prefix('F').unwrap_or(word);
-        if l7r_text::names::is_key(key) {
+        if karo_text::names::is_key(key) {
             key
         } else {
             ""
@@ -430,7 +430,7 @@ pub fn gm_wrote(common: &Path) -> Option<f64> {
     (!at.is_empty()).then(|| epoch(at))
 }
 
-// `v[k]` as text, or "". Its own, as `rulings.rs`'s is: `l7r_base::state::field` would tie this crate to `l7r_base`, whose every edit
+// `v[k]` as text, or "". Its own, as `rulings.rs`'s is: `karo_base::state::field` would tie this crate to `karo_base`, whose every edit
 // then rebuilds the crates on this one.
 fn field<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or("")

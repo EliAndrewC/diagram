@@ -5,7 +5,7 @@
 //   10:00:30, so it holds from 10:00:30; 4.00 inside, 9.50 at 10:02:00 with 3 rustc. Its base is 2.00: added 7.50.
 // - B: a builder's test build 10:10:00-10:11:00 in `-b2`, its `slot-small` code 0 to 10:10:10 - the small lane; 3.00 inside: 1.00.
 //   Its line is copied into a second log, read once.
-// - C: a tool build of `l7r-gate` 10:03:00-10:04:00 in `/c/x`, inside A: in neither ALONE nor NO-WIDE, A being wide; 0.00 added
+// - C: a tool build of `karo-gate` 10:03:00-10:04:00 in `/c/x`, inside A: in neither ALONE nor NO-WIDE, A being wide; 0.00 added
 //   (A's 4.00 the base too).
 // - D: a test run of 10 s and a coverage run of 5 s, left out of the readings; E: a tier's lint 10:30:00-10:31:00, with no wait and so
 //   wide, 8.20 at 10:30:30: 6.20, the highest sample with no coverage build live; a hooks suite 10:40:00-10:41:00, none, 0.00.
@@ -16,18 +16,18 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::cli;
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 
-const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:05:00.000Z","make":"done","clone":"/c/diagram-backlog","crates":["rust/gate","rust/gate/crates/arbiter","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"]}
-{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:00:30.000Z","make":"done","clone":"/c/diagram-backlog"}
-{"ev":"Phase","step":"build","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:11:00.000Z","make":"builder-checks","clone":"/c/diagram-backlog-b2","crates":["rust/gate/crates/measure"]}
-{"ev":"Phase","step":"slot-small","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:10:10.000Z","code":0,"make":"builder-checks","clone":"/c/diagram-backlog-b2"}
-{"ev":"Phase","step":"tool-build","t0":"2026-12-01T10:03:00.000Z","t1":"2026-12-01T10:04:00.000Z","clone":"/c/x","name":"l7r-gate"}
+const LOG: &str = r#"{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:05:00.000Z","make":"done","clone":"/c/karo-backlog","crates":["rust/gate","rust/gate/crates/arbiter","c3","c4","c5","c6","c7","c8","c9","c10","c11","c12"]}
+{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:00:00.000Z","t1":"2026-12-01T10:00:30.000Z","make":"done","clone":"/c/karo-backlog"}
+{"ev":"Phase","step":"build","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:11:00.000Z","make":"builder-checks","clone":"/c/karo-backlog-b2","crates":["rust/gate/crates/measure"]}
+{"ev":"Phase","step":"slot-small","t0":"2026-12-01T10:10:00.000Z","t1":"2026-12-01T10:10:10.000Z","code":0,"make":"builder-checks","clone":"/c/karo-backlog-b2"}
+{"ev":"Phase","step":"tool-build","t0":"2026-12-01T10:03:00.000Z","t1":"2026-12-01T10:04:00.000Z","clone":"/c/x","name":"karo-gate"}
 {"ev":"Phase","step":"test","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:10.000Z","make":"quick","clone":"/c/x","crates":["rust/gate/crates/lane"]}
 {"ev":"Phase","step":"cover-run","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:05.000Z","make":"quick","clone":"/c/x"}
 {"ev":"Phase","step":"guard-cases","t0":"2026-12-01T10:41:31.000Z","t1":"2026-12-01T10:41:35.000Z","clone":""}
-{"ev":"Phase","step":"lint","t0":"2026-12-01T10:30:00.000Z","t1":"2026-12-01T10:31:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","crates":["rust/gate/crates/checks"]}
-{"ev":"Phase","step":"suite","t0":"2026-12-01T10:40:00.000Z","t1":"2026-12-01T10:41:00.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","name":"l7r-guard.sh"}
+{"ev":"Phase","step":"lint","t0":"2026-12-01T10:30:00.000Z","t1":"2026-12-01T10:31:00.000Z","make":"check-tier","clone":"/c/karo-backlog-check","crates":["rust/gate/crates/checks"]}
+{"ev":"Phase","step":"suite","t0":"2026-12-01T10:40:00.000Z","t1":"2026-12-01T10:41:00.000Z","make":"check-tier","clone":"/c/karo-backlog-check","name":"karo-guard.sh"}
 {"ev":"Phase","step":"build","t0":"2026-12-01T10:12:00.000Z","t1":"2026-12-01T10:13:00.000Z","clone":"/c/x","scratch":true}
 {"ev":"Phase","step":"build","t0":"2026-12-01T11:00:00.000Z","t1":"2026-12-01T11:30:00.000Z","clone":"/c/x"}
 {"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:38:00.000Z","t1":"2026-12-01T10:38:30.000Z","clone":"/c/none"}
@@ -61,7 +61,7 @@ fn samples() -> String {
     for i in 0..=258_u32 {
         let t = epoch_iso("2026-12-01T09:59:00Z") + f64::from(i * 10);
         let (_, _, _, h, m, s) =
-            l7r_os::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
+            karo_os::log::civil(epoch_iso("2026-12-01T09:59:00Z") as u64 + u64::from(i * 10));
         let key = if i == 258 { "t" } else { "utc" };
         let rustc = if (t - epoch_iso("2026-12-01T10:02:00Z")).abs() < 1.0 {
             3
@@ -80,15 +80,15 @@ fn samples() -> String {
 // A common directory holding the log twice (B's line in the second copy too) and the samples.
 fn common() -> crate::checks::TempDir {
     let dir = crate::checks::scratch("holders");
-    std::fs::create_dir_all(dir.join("l7r-events/samples")).unwrap();
-    std::fs::write(dir.join("l7r-events/470-x.jsonl"), LOG).unwrap();
+    std::fs::create_dir_all(dir.join("karo-events/samples")).unwrap();
+    std::fs::write(dir.join("karo-events/470-x.jsonl"), LOG).unwrap();
     std::fs::write(
-        dir.join("l7r-events/451-y.jsonl"),
+        dir.join("karo-events/451-y.jsonl"),
         LOG.lines().nth(2).unwrap(),
     )
     .unwrap();
-    std::fs::write(dir.join("l7r-events/notes.txt"), "").unwrap();
-    std::fs::write(dir.join("l7r-events/samples/mem-samples.jsonl"), samples()).unwrap();
+    std::fs::write(dir.join("karo-events/notes.txt"), "").unwrap();
+    std::fs::write(dir.join("karo-events/samples/mem-samples.jsonl"), samples()).unwrap();
     dir
 }
 
@@ -146,18 +146,18 @@ fn the_readings_tables_name_each_kind_by_what_it_added_alone_beside_others_and_a
     );
     has(
         &alone,
-        "\ntool build (l7r-gate)            1 wide 1                 0",
+        "\ntool build (karo-gate)            1 wide 1                 0",
     );
     has(
         &alone,
         "\nhooks suite (tier)               1 none 1                 1    0.00",
     );
-    has(&alone, "\ncoverage build workspace (lane gate)     1 wide 1                 0\ntool build (l7r-gate)            1 wide 1                 0");
+    has(&alone, "\ncoverage build workspace (lane gate)     1 wide 1                 0\ntool build (karo-gate)            1 wide 1                 0");
     let no_wide = section("NO-WIDE");
-    assert!(!no_wide.contains("tool build (l7r-gate)            1 wide 1                 1"));
+    assert!(!no_wide.contains("tool build (karo-gate)            1 wide 1                 1"));
     let any = section("ANY");
     opens(any.lines().nth(2).unwrap(), "coverage build workspace (lane gate)     1 wide 1                 1    7.50    7.50    7.50     3  2.00  9.50  2026-12-01T10:02:00 270s wide [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c1]");
-    has(&any, "\ntool build (l7r-gate)            1 wide 1                 1    0.00    0.00    0.00     0  4.00  4.00");
+    has(&any, "\ntool build (karo-gate)            1 wide 1                 1    0.00    0.00    0.00     0  4.00  4.00");
     // D is under 20 s: in no table, only in the regression
     assert!(!any.contains("test run"));
     // the high samples: 9.50 with A live, 8.20 without
@@ -221,8 +221,8 @@ fn a_burst_lists_each_sample_with_every_span_live_at_it() {
     );
     assert_eq!(
         got.stdout,
-        "10:03:30  4.00 rustc  0  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +180s; tool build (l7r-gate) wide /c/x [l7r-gate] +30s\n\
-         10:03:40  4.00 rustc  0  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +190s; tool build (l7r-gate) wide /c/x [l7r-gate] +40s\n"
+        "10:03:30  4.00 rustc  0  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +180s; tool build (karo-gate) wide /c/x [karo-gate] +30s\n\
+         10:03:40  4.00 rustc  0  coverage build workspace (lane gate) wide clone [gate,arbiter,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12] +190s; tool build (karo-gate) wide /c/x [karo-gate] +40s\n"
     );
 }
 
@@ -241,12 +241,12 @@ fn a_window_the_wrong_way_round_no_logs_or_an_unreadable_file_is_a_usage_error()
     assert_eq!(none.code, 2);
     has(&none.stderr, "no event logs or no samples under");
     // --events and --samples given: a directory as a samples file is unreadable, named
-    let events = dir.join("l7r-events").display().to_string();
+    let events = dir.join("karo-events").display().to_string();
     let unread = run(&["--events", &events, "--samples", &events], &dir);
     assert_eq!(unread.code, 2);
     has(&unread.stderr, &format!("{events}: "));
     let given = dir
-        .join("l7r-events/samples/mem-samples.jsonl")
+        .join("karo-events/samples/mem-samples.jsonl")
         .display()
         .to_string();
     let ok = run(&["--events", &events, "--samples", &given], &dir);
@@ -275,20 +275,20 @@ fn slots(dir: &Path) -> String {
         )
     };
     let now = [
-        mark("10:01:20.000", r#""clone":"/c/diagram-backlog-b3","make":"builder-checks","step":"build","crates":["rust/guard"]"#),
-        mark("10:10:10.000", r#""clone":"/c/diagram-backlog-b2","make":"builder-checks","step":"build","crates":["rust/gate/crates/measure"]"#).replace("wide", "small"),
-        mark("10:20:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"guard-cases","name":"l7r_guard""#),
-        mark("10:35:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"lint","crates":["rust/gate/crates/checks"]"#),
+        mark("10:01:20.000", r#""clone":"/c/karo-backlog-b3","make":"builder-checks","step":"build","crates":["rust/guard"]"#),
+        mark("10:10:10.000", r#""clone":"/c/karo-backlog-b2","make":"builder-checks","step":"build","crates":["rust/gate/crates/measure"]"#).replace("wide", "small"),
+        mark("10:20:00.000", r#""clone":"/c/karo-backlog-check","make":"check-tier","step":"guard-cases","name":"karo_guard""#),
+        mark("10:35:00.000", r#""clone":"/c/karo-backlog-check","make":"check-tier","step":"lint","crates":["rust/gate/crates/checks"]"#),
         mark("09:00:00.000", r#""clone":"/c/x","make":"quick","step":"build","crates":["rust/guard"]"#),
         mark("10:00:30.000", r#""clone":"/c/y","make":"quick","step":"build","crates":["rust/guard"]"#),
-        mark("10:36:00.000", r#""clone":"/c/diagram-backlog-check","make":"check-tier","step":"format","crates":["rust/guard"]"#),
+        mark("10:36:00.000", r#""clone":"/c/karo-backlog-check","make":"check-tier","step":"format","crates":["rust/guard"]"#),
         "not json".to_owned(),
         r#"{"ev":"Other","t0":"2026-12-01T10:01:00Z"}"#.to_owned(),
     ];
     std::fs::write(slots.join("holds.jsonl"), now.join("\n") + "\n").unwrap();
     let old = mark(
         "10:03:00.000",
-        r#""clone":"/c/x","make":"guard-edit","step":"tool-build","name":"l7r-gate""#,
+        r#""clone":"/c/x","make":"guard-edit","step":"tool-build","name":"karo-gate""#,
     );
     std::fs::write(slots.join("holds.1.jsonl"), old + "\n").unwrap();
     slots.display().to_string()
@@ -341,17 +341,17 @@ fn a_mark_no_phase_line_closes_is_a_span_from_its_take_to_the_kill() {
 }
 
 // The guard cases' line closes their mark and is a span: `tests/hooks/guard-cases.sh` writes a `guard-cases` Phase line (name
-// `l7r_guard`) at its end, so M4 above is closed by one of 10:20:00-10:20:40 in the tier's tree. That line is a wide holder's span, its
+// `karo_guard`) at its end, so M4 above is closed by one of 10:20:00-10:20:40 in the tier's tree. That line is a wide holder's span, its
 // kind `guard cases (tier)`; its `slot-wait` to 10:20:05 is its own, so it holds from 10:20:05: 35 s.
 #[test]
 fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
     let dir = common();
     std::fs::write(
-        dir.join("l7r-events/470-z.jsonl"),
+        dir.join("karo-events/470-z.jsonl"),
         concat!(
-            r#"{"ev":"Phase","src":"rust","step":"guard-cases","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:40.000Z","make":"check-tier","clone":"/c/diagram-backlog-check","name":"l7r_guard"}"#,
+            r#"{"ev":"Phase","src":"rust","step":"guard-cases","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:40.000Z","make":"check-tier","clone":"/c/karo-backlog-check","name":"karo_guard"}"#,
             "\n",
-            r#"{"ev":"Phase","src":"rust","step":"slot-wait","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:05.000Z","code":0,"make":"check-tier","clone":"/c/diagram-backlog-check"}"#,
+            r#"{"ev":"Phase","src":"rust","step":"slot-wait","t0":"2026-12-01T10:20:00.000Z","t1":"2026-12-01T10:20:05.000Z","code":0,"make":"check-tier","clone":"/c/karo-backlog-check"}"#,
             "\n"
         ),
     )
@@ -362,7 +362,7 @@ fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
     let out = got.stdout;
     has(&out, "\nholds: 7 marks; 3 closed by a Phase line, 1 killed (a span from its mark to the kill), 2 open (no Phase line, no kill in reach), 1 of a step no Phase line closes\n");
     has(&out, "\nguard cases (tier) ");
-    has(&out, " 35s wide [l7r_guard]\n");
+    has(&out, " 35s wide [karo_guard]\n");
 }
 
 // The dependents' compile is read: `check --dependents`' `cargo check` writes a `check` Phase line for each crate, so M9, a `check` mark
@@ -372,21 +372,21 @@ fn a_guard_cases_line_closes_its_mark_and_is_a_wide_span() {
 fn a_dependents_check_line_closes_its_mark_and_is_a_wide_span() {
     let dir = common();
     std::fs::write(
-        dir.join("l7r-events/477-z.jsonl"),
+        dir.join("karo-events/477-z.jsonl"),
         concat!(
-            r#"{"ev":"Phase","src":"rust","step":"check","t0":"2026-12-01T10:38:00.000Z","t1":"2026-12-01T10:38:30.000Z","code":0,"make":"builder-checks","clone":"/c/diagram-backlog-b4","crates":["rust/gate/crates/task"]}"#,
+            r#"{"ev":"Phase","src":"rust","step":"check","t0":"2026-12-01T10:38:00.000Z","t1":"2026-12-01T10:38:30.000Z","code":0,"make":"builder-checks","clone":"/c/karo-backlog-b4","crates":["rust/gate/crates/task"]}"#,
             "\n"
         ),
     )
     .unwrap();
     let slots = slots(&dir);
     let mut holds = std::fs::read_to_string(Path::new(&slots).join("holds.jsonl")).unwrap();
-    holds.push_str(r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:38:00.000Z","clone":"/c/diagram-backlog-b4","make":"builder-checks","step":"check","crates":["rust/gate/crates/task"],"pid":1,"slot":"room"}"#);
+    holds.push_str(r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:38:00.000Z","clone":"/c/karo-backlog-b4","make":"builder-checks","step":"check","crates":["rust/gate/crates/task"],"pid":1,"slot":"room"}"#);
     holds.push('\n');
     // M10, a `check` mark at 10:01:30 that no line closes, taken before the logs' first `check` line, as a mark is that was written
     // before the step had a line. It stays counted apart - never read as open, or as killed by the 9.50 at 10:02:00, within the 30 s
     // reach the closed `check` span gives it.
-    holds.push_str(r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:01:30.000Z","clone":"/c/diagram-backlog-b4","make":"builder-checks","step":"check","crates":["rust/gate/crates/land"],"pid":1,"slot":"wide"}"#);
+    holds.push_str(r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:01:30.000Z","clone":"/c/karo-backlog-b4","make":"builder-checks","step":"check","crates":["rust/gate/crates/land"],"pid":1,"slot":"wide"}"#);
     holds.push('\n');
     std::fs::write(Path::new(&slots).join("holds.jsonl"), holds).unwrap();
     let got = run(&["--from", "2026-12-01T09:59", "--slots", &slots], &dir);
@@ -405,14 +405,14 @@ fn two_spans_of_a_kind_on_one_tree_and_each_coverage_build_size_are_read() {
     let dir = common();
     let twenty: Vec<String> = (1..=20).map(|i| format!("\"w{i}\"")).collect();
     let more = format!(
-        r#"{{"ev":"Phase","step":"build","t0":"2026-12-01T10:06:00.000Z","t1":"2026-12-01T10:07:00.000Z","make":"builder-checks","clone":"/c/diagram-backlog-b2","crates":["rust/gate/crates/lane"]}}
-{{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:06:00.000Z","t1":"2026-12-01T10:06:20.000Z","make":"builder-checks","clone":"/c/diagram-backlog-b2"}}
+        r#"{{"ev":"Phase","step":"build","t0":"2026-12-01T10:06:00.000Z","t1":"2026-12-01T10:07:00.000Z","make":"builder-checks","clone":"/c/karo-backlog-b2","crates":["rust/gate/crates/lane"]}}
+{{"ev":"Phase","step":"slot-wait","t0":"2026-12-01T10:06:00.000Z","t1":"2026-12-01T10:06:20.000Z","make":"builder-checks","clone":"/c/karo-backlog-b2"}}
 {{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:22:00.000Z","t1":"2026-12-01T10:23:00.000Z","make":"crate-checks","clone":"/c/y","crates":["a","b","c"]}}
 {{"ev":"Phase","step":"cover-build","t0":"2026-12-01T10:34:00.000Z","t1":"2026-12-01T10:35:00.000Z","make":"land","clone":"/c/z","crates":[{}]}}
 "#,
         twenty.join(",")
     );
-    std::fs::write(dir.join("l7r-events/472-z.jsonl"), more).unwrap();
+    std::fs::write(dir.join("karo-events/472-z.jsonl"), more).unwrap();
     let got = run(&["--from", "2026-12-01T09:59"], &dir);
     assert_eq!(got.code, 0, "{}", got.stderr);
     let out = got.stdout;
@@ -438,7 +438,7 @@ fn a_nameless_mark_joins_its_step_and_a_killed_small_holder_is_small() {
         concat!(
             r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:09:00.000Z","step":"build","pid":1,"slot":"wide"}"#,
             "\n",
-            r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:01:20.000Z","clone":"/c/diagram-backlog-b5","make":"builder-checks","step":"build","crates":["rust/guard"],"pid":1,"slot":"small"}"#,
+            r#"{"ev":"Hold","src":"rust","t0":"2026-12-01T10:01:20.000Z","clone":"/c/karo-backlog-b5","make":"builder-checks","step":"build","crates":["rust/guard"],"pid":1,"slot":"small"}"#,
             "\n"
         ),
     )

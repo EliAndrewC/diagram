@@ -101,15 +101,15 @@ fn report(name: &str) -> String {
 
 // The report with `extra` rows written after the pool log's two handouts.
 fn report_with(name: &str, extra: &str) -> String {
-    let d = l7r_gate_core::ci::fixtures::no_repo(name);
+    let d = karo_gate_core::ci::fixtures::no_repo(name);
     let git = d.join("root/.git");
-    std::fs::create_dir_all(git.join("l7r-events")).unwrap();
+    std::fs::create_dir_all(git.join("karo-events")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));
     let text = lines().iter().fold(String::new(), |mut t, v| {
         let _ = writeln!(t, "{v}");
         t
     });
-    std::fs::write(git.join("l7r-events/451-x.jsonl"), text).unwrap();
+    std::fs::write(git.join("karo-events/451-x.jsonl"), text).unwrap();
     let hand = |event: &str, tree: &str, detail: &str| json!({"utc": at("00:01"), "event": event, "tree": tree, "detail": detail});
     std::fs::write(
         git.join("builder-pool.log"),

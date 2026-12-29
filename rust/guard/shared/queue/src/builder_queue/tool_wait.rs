@@ -13,7 +13,7 @@
 use std::cell::OnceCell;
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::task_view;
+use karo_records::features::task_view;
 
 use super::facts::git_ok;
 use super::light::Lights;
@@ -23,15 +23,15 @@ use super::staging_start::{named_tasks, now, subject_tasks, DEVELOP, STAGING};
 // What the tools are built from or run by.
 const TOOLS: [&str; 4] = ["rust/gate", "rust/guard", "scripts", "Makefile"];
 
-// The file that names the commit of the build of the tools that runs (`l7r_os::kept_build`;`scripts/hooks/lib/tool-source.sh`, THE LAYOUT).
+// The file that names the commit of the build of the tools that runs (`karo_os::kept_build`;`scripts/hooks/lib/tool-source.sh`, THE LAYOUT).
 #[must_use]
 pub fn build_file() -> PathBuf {
-    let set = |k: &str| l7r_text::env::opt(k).filter(|v| !v.is_empty());
-    let tools = set("L7R_TOOLS_DIR").map_or_else(
+    let set = |k: &str| karo_text::env::opt(k).filter(|v| !v.is_empty());
+    let tools = set("KARO_TOOLS_DIR").map_or_else(
         || PathBuf::from(set("HOME").unwrap_or_default()).join(".cache/l7r-tools"),
         PathBuf::from,
     );
-    l7r_os::kept_build::link(&tools).join("commit")
+    karo_os::kept_build::link(&tools).join("commit")
 }
 
 // The commit the tools are built from: the last good build's, else develop's tip where that file cannot be read or names no commit
@@ -95,7 +95,7 @@ impl ToolWaits {
             return None;
         }
         tasks.iter().find_map(|t| {
-            let (f, id) = l7r_text::names::own(key, t);
+            let (f, id) = karo_text::names::own(key, t);
             let line = self.lights.line_of(f, id)?;
             if line.contains("[blocking]") {
                 return None;
@@ -123,12 +123,12 @@ impl ToolWaits {
         let title = line
             .split_once(id)
             .map_or("", |(_, title)| title.trim_start());
-        let clause = l7r_records::features::waits::landing(title);
+        let clause = karo_records::features::waits::landing(title);
         let h = self.handed().iter().find(|h| {
             on.iter().any(|(f, t)| *f == h.feature && *t == h.task)
                 || h.feature == key && clause.as_ref().is_some_and(|(_, named)| named(&h.task))
         })?;
-        let name = if h.feature == l7r_text::names::STANDALONE {
+        let name = if h.feature == karo_text::names::STANDALONE {
             h.task.clone()
         } else {
             format!("{} {}", h.feature, h.task)

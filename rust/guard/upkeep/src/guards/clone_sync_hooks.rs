@@ -13,14 +13,14 @@ use std::time::Duration;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::make::targets;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_gate_built, within, Said};
-use l7r_text::layout::{Layout, Shape};
-use l7r_text::session_claims;
+use karo_base::make::targets;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_gate_built, within, Said};
+use karo_text::layout::{Layout, Shape};
+use karo_text::session_claims;
 
 #[cfg(test)]
 use claims::GITS;
@@ -51,7 +51,7 @@ const BEHIND_TEST_TARGETS: &[&str] = &[
 
 static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
     // a pool map's spec (`.spec.json`, `.compound.json`) or its hand-drawn sheet (`.svg`), and no frozen map
-    l7r_text::regex::build(r"^(map-data/.*\.py|pool/(?!legacy/).*\.(json|svg))$")
+    karo_text::regex::build(r"^(map-data/.*\.py|pool/(?!legacy/).*\.(json|svg))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -102,12 +102,12 @@ impl Ctx<'_> {
         );
     }
 
-    // A make run, or a running gate's lock, in `clone` (`l7r-gate own-make` and `lock held`).
+    // A make run, or a running gate's lock, in `clone` (`karo-gate own-make` and `lock held`).
     fn running(&self, clone: &Path) -> bool {
         self.making(clone) || locked(clone)
     }
 
-    // A make run in `clone` (`l7r-gate own-make`), asked through this tree's launcher by the binary there is and never a build:
+    // A make run in `clone` (`karo-gate own-make`), asked through this tree's launcher by the binary there is and never a build:
     // rebuilding a stale gate here would run the hook past its timeout.
     // PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
     fn making(&self, clone: &Path) -> bool {
@@ -115,9 +115,9 @@ impl Ctx<'_> {
     }
 }
 
-// A running gate's lock in `clone` (`l7r-gate lock held`), asked of the launcher that serves the clone, by the binary there is as above.
+// A running gate's lock in `clone` (`karo-gate lock held`), asked of the launcher that serves the clone, by the binary there is as above.
 fn locked(clone: &Path) -> bool {
-    l7r_os::kept_build::launcher(clone).is_file() && {
+    karo_os::kept_build::launcher(clone).is_file() && {
         let gitdir = git(clone, &["rev-parse", "--absolute-git-dir"]).out;
         ask_gate_built(Path::new("/"), clone, &["lock", "held", &gitdir]).ok()
     }
@@ -144,9 +144,9 @@ fn dirty(clone: &Path) -> bool {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(
+    let tree = std::env::var("KARO_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
-        l7r_base::kept_tree::files,
+        karo_base::kept_tree::files,
     );
     judge(&Ctx {
         event,
@@ -163,13 +163,13 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
             if home(&clone) {
                 let _ = settings::ensure(&clone);
             }
-            l7r_base::once::forget(said(cx, &clone).as_deref(), cx.input("source"));
+            karo_base::once::forget(said(cx, &clone).as_deref(), cx.input("source"));
         }
         return Vec::new();
     }
     // a session that the lane's runner or another session started is not the coordinator's: its prompt must take none of the lane's
-    // lines, which the coordinator is to read (`l7r_lane::lane_wake::agent`)
-    if cx.event.name == "UserPromptSubmit" && l7r_lane_facts::agent::headless_here() {
+    // lines, which the coordinator is to read (`karo_lane::lane_wake::agent`)
+    if cx.event.name == "UserPromptSubmit" && karo_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     if cx.event.name == "UserPromptSubmit" {
@@ -311,12 +311,12 @@ fn routed(cx: &Ctx, fp: &str) -> Option<(PathBuf, bool)> {
 }
 
 // The edit refused where its clone is marked parked-pending: the move to the develop branch layout leaves the marker
-// [`l7r_text::layout::PARKED_PENDING`] in the clone's `.git`, its JSON naming the coordinator's tree and the time. It is asked before
+// [`karo_text::layout::PARKED_PENDING`] in the clone's `.git`, its JSON naming the coordinator's tree and the time. It is asked before
 // the dirty test and every other, since a parked clone's work, dirty or clean and whoever's, belongs in the coordinator's tree;
 // `make layout-restore STEP=cutover` removes the marker. A marker that does not parse still refuses, naming the registry that holds
 // the tree.
 fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
-    let marker = clone.join(".git").join(l7r_text::layout::PARKED_PENDING);
+    let marker = clone.join(".git").join(karo_text::layout::PARKED_PENDING);
     let mark: Value =
         serde_json::from_str(&std::fs::read_to_string(marker).ok()?).unwrap_or_default();
     let (coord, since) = (text(&mark, "coordinator"), text(&mark, "since"));
@@ -327,7 +327,7 @@ fn parked(cx: &Ctx, clone: &Path) -> Option<Answer> {
         .unwrap_or_default();
     // a marker naming no tree points at the registry the coordinator's tree is read from
     let work = if coord.is_empty() {
-        let registry = cx.main.join(".git").join(l7r_text::builder_pool::FILE);
+        let registry = cx.main.join(".git").join(karo_text::builder_pool::FILE);
         format!(
             "the coordinator's tree, the `coordinator` entry of {}",
             registry.display()
@@ -344,7 +344,7 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
 
 // The seconds an edit's automatic sync-in may take in all, a GUESS: past them it is ended and the edit refused as on a stale base. The
 // script's own waits under `--hook`, `SYNC_FETCH_SECS` and `SYNC_HOOK_LOCK_WAIT`, must end inside it with room for the merge. One that
-// does not end on the TERM it is sent then is killed half a second later (`l7r_os::tool::within`).
+// does not end on the TERM it is sent then is killed half a second later (`karo_os::tool::within`).
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 const SYNC_BOUND_S: u64 = 25;
 
@@ -374,7 +374,7 @@ fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<A
         return vec![Answer::Refuse(format!(
             "BLOCKED: the mirror {m} is carrying a commit GitHub main does not have ({last}), so this clone cannot be judged against it - and \
 `sync-in` will NOT fix it: it reports success.\n\
-That is a STRAY COMMIT in main's tree, almost always a bare `cd /diagram` that leaked into the next command (docs/process/worktrees.md, \
+That is a STRAY COMMIT in main's tree, almost always a bare `cd /karo` that leaked into the next command (docs/process/worktrees.md, \
 'Name the tree in the command').\n\
 It belongs to whoever made it. Do NOT reset it unless it is yours. Find that session \
 (ListAgents / SendMessage); the recovery that loses nothing is: format-patch or copy the content into THAT session's clone and commit it \
@@ -492,9 +492,9 @@ fn common(tree: &Path) -> PathBuf {
     Layout::of(tree).map_or_else(|| tree.join(".git"), |l| l.common().to_path_buf())
 }
 
-// The session's record of what was said once (`l7r_base::once`), in the tree's git common directory.
+// The session's record of what was said once (`karo_base::once`), in the tree's git common directory.
 fn said(cx: &Ctx, clone: &Path) -> Option<PathBuf> {
-    l7r_base::once::file(&common(clone), &cx.event.input)
+    karo_base::once::file(&common(clone), &cx.event.input)
 }
 
 // The lines a prompt says: the unnamed-session notice, the tracked-pointer notice, the lane's unread lines and its standing hold. It
@@ -533,10 +533,10 @@ files your work under their feature. Fix: cd {c} && git rm --cached {pointer} &&
             c = clone.display()
         ));
     }
-    // the lane's unread owed lines, each said once: taking them moves the read mark (`l7r_lane::lane_wake`), which `make lane-wait`
+    // the lane's unread owed lines, each said once: taking them moves the read mark (`karo_lane::lane_wake`), which `make lane-wait`
     // reads too
     let git_dir = common(&clone);
-    lines.extend(l7r_lane::lane_wake::take_unread(&git_dir));
+    lines.extend(karo_lane::lane_wake::take_unread(&git_dir));
     // a standing hold on the lane (`make lane-hold`), named once until another stands or it is released: at the prompt because the
     // model does not read a Stop hook's plain output. A subagent's prompt is not the session's.
     // PROCESS: `LANE_HOLD_RELEASED.named_at_prompt`
@@ -550,16 +550,16 @@ files your work under their feature. Fix: cd {c} && git rm --cached {pointer} &&
 // lane's waiting hand-ins, which take parsing its whole log, only for a hold that is to be said.
 fn hold_line(cx: &Ctx, clone: &Path, git_dir: &Path) -> Option<String> {
     let record = said(cx, clone);
-    let Some(h) = l7r_lane::lane_hold::read(git_dir) else {
-        l7r_base::once::clear(record.as_deref(), "lane-hold");
+    let Some(h) = karo_lane::lane_hold::read(git_dir) else {
+        karo_base::once::clear(record.as_deref(), "lane-hold");
         return None;
     };
     let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
-    l7r_base::once::repeat(record.as_deref(), "lane-hold", &key, 0)
+    karo_base::once::repeat(record.as_deref(), "lane-hold", &key, 0)
         .is_none()
-        .then(|| l7r_lane::lane_wake::Reading::new(git_dir.to_path_buf()))
+        .then(|| karo_lane::lane_wake::Reading::new(git_dir.to_path_buf()))
         .and_then(|r| {
-            let s = l7r_lane::lane_hold::standing_in(&r, l7r_os::iso::now())?;
+            let s = karo_lane::lane_hold::standing_in(&r, karo_os::iso::now())?;
             Some(format!("lane: {}", s.line(clone)))
         })
 }

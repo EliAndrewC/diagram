@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_text::pyjson::{dumps, sorted};
+use karo_text::pyjson::{dumps, sorted};
 use serde_json::{Map, Value};
 
 use crate::record::repo::{fail, Fail};

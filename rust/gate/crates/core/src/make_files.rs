@@ -4,7 +4,7 @@
 // `rust/gate/src/tests/operations.rs`, whose test asks it of what is compiled ([`unsided`], 532 T88).
 //
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder
-// `l7r-gate check make-lists` asks this of the lines a builder's change adds, compiling nothing: four promotions in three days had gone
+// `karo-gate check make-lists` asks this of the lines a builder's change adds, compiling nothing: four promotions in three days had gone
 // red for a line missing from one of the lists. So the lists are read from the tree as text, never from what is compiled in here, since
 // the build that answers may be older than the change. The tests hold every make file, whole, to the same.
 
@@ -21,7 +21,7 @@ const PROGRAMS: &str = "rust/gate/programs";
 const BARE: &str = "rust/gate/src/tests/operations.rs";
 
 // The launcher, whose `gate_program` hands each verb to its program: a line `<verb>|<verb>) GATE_AREA=<program> ;;`.
-const LAUNCHER: &str = "scripts/gates/l7r-gate.sh";
+const LAUNCHER: &str = "scripts/gates/karo-gate.sh";
 
 // The files that hold them and the list of those that ask, as git's pathspecs.
 pub const VERB_FILES: [&str; 3] = ["rust/gate/programs/*/src/lib.rs", BARE, ASKING];
@@ -30,7 +30,12 @@ pub const VERB_FILES: [&str; 3] = ["rust/gate/programs/*/src/lib.rs", BARE, ASKI
 const ROOTS: [&str; 2] = ["--root \"$$(git rev-parse --show-toplevel)\" ", "--root . "];
 
 // How a recipe names the gate's launcher.
-const CALLS: [&str; 4] = ["l7r-gate.sh\" ", "l7r-gate.sh ", "\"$$g\" ", "\"$$gate\" "];
+const CALLS: [&str; 4] = [
+    "karo-gate.sh\" ",
+    "karo-gate.sh ",
+    "\"$$g\" ",
+    "\"$$gate\" ",
+];
 
 // The lists as the tree holds them.
 struct Lists {
@@ -166,7 +171,7 @@ pub fn unlisted(root: &Path, added: &[(String, String)]) -> Result<Vec<String>, 
         strays.retain(|f| lists.stray(f));
         strays.sort();
         strays.dedup();
-        out.extend(strays.iter().map(|form| format!("scripts/make/{file}: a recipe runs `l7r-gate {form}`, which belongs in one list: OPERATIONS of {ASKING} where only make may start it (it writes, compiles or tests), else {FORMS} under the reason that fits")));
+        out.extend(strays.iter().map(|form| format!("scripts/make/{file}: a recipe runs `karo-gate {form}`, which belongs in one list: OPERATIONS of {ASKING} where only make may start it (it writes, compiles or tests), else {FORMS} under the reason that fits")));
     }
     Ok(out)
 }

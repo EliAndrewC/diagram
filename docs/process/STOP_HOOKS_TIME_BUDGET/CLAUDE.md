@@ -1,6 +1,6 @@
 A Stop's guards take under one second together, and each guard's seconds are kept where a slow one shows
 
-It covers the hooks that run as a session's turn ends (`Stop`), and the timing of every guard of `l7r-guard`.
+It covers the hooks that run as a session's turn ends (`Stop`), and the timing of every guard of `karo-guard`.
 
 - `stop_under_a_second`: all the work of a Stop that asks no LLM takes under one second in total (`STOP_BUDGET_SECS`, the GM's figure),
   computing and waiting counted together, the user-level hooks' share with it. A test runs the shipped guard's Stop as one process and

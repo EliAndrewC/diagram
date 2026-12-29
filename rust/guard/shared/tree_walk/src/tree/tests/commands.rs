@@ -2,7 +2,7 @@
 // one.
 
 use crate::tree::{command_head, commands, fed, fed_by, settled_words, steps, Step};
-use l7r_text::spelled::program_of;
+use karo_text::spelled::program_of;
 
 fn programs(cmd: &str) -> Vec<String> {
     commands(cmd)
@@ -14,7 +14,7 @@ fn programs(cmd: &str) -> Vec<String> {
 #[test]
 fn every_command_is_listed_and_no_quoted_or_heredoc_text_is_one() {
     assert_eq!(
-        programs("cd /t && export A=1 B=2 && L7R_X=1 make decide F=451 T=T1 2>&1 | tail -5; git -C /t status"),
+        programs("cd /t && export A=1 B=2 && KARO_X=1 make decide F=451 T=T1 2>&1 | tail -5; git -C /t status"),
         ["cd", "export", "make", "tail", "git"]
     );
     // a quoted command, a heredoc's body: no command of their own
@@ -129,13 +129,13 @@ fn a_cds_redirect_lands_where_the_shell_stood_before_it_moved() {
         redirected("cd /u > $PWD/out2 && echo x > y"),
         at(&["/t/out2", "/u/y"])
     );
-    assert_eq!(redirected("cd /u > /diagram/x.rs"), at(&["/diagram/x.rs"]));
+    assert_eq!(redirected("cd /u > /karo/x.rs"), at(&["/karo/x.rs"]));
     assert_eq!(
         redirected("cd /v &> n; pushd /u >> l; popd > m"),
         at(&["/t/n", "/v/l", "/u/m"])
     );
-    assert_eq!(redirected("cd /u >& /diagram/x.rs"), at(&["/diagram/x.rs"]));
-    let walked = crate::tree::walk("cd /diagram/x > /tmp/l", Some("/t"), "/diagram", "/h");
+    assert_eq!(redirected("cd /u >& /karo/x.rs"), at(&["/karo/x.rs"]));
+    let walked = crate::tree::walk("cd /karo/x > /tmp/l", Some("/t"), "/karo", "/h");
     let placed: Vec<(&str, bool)> = walked
         .targets
         .iter()
@@ -143,7 +143,7 @@ fn a_cds_redirect_lands_where_the_shell_stood_before_it_moved() {
         .collect();
     assert_eq!(
         (placed, walked.final_dir.as_deref()),
-        (vec![("elsewhere", true)], Some("/diagram/x"))
+        (vec![("elsewhere", true)], Some("/karo/x"))
     );
 }
 

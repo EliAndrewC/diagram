@@ -16,16 +16,16 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::targets;
-use l7r_base::state::field;
-use l7r_hooks::guards::feature_approval_hooks::problem;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_maps_shared::parked;
-use l7r_os::log::{self, civil};
-use l7r_os::session::Session;
-use l7r_text::layout;
-use l7r_tree_walk::tree::realpath;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::targets;
+use karo_base::state::field;
+use karo_hooks::guards::feature_approval_hooks::problem;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_maps_shared::parked;
+use karo_os::log::{self, civil};
+use karo_os::session::Session;
+use karo_text::layout;
+use karo_tree_walk::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -42,10 +42,10 @@ const DEFAULT_GLOB: &str =
 // program and not an argument (`\cat <held>` and `/usr/bin/git show` read; `ls rust/cat <held>` is a mention)
 const VERBS: &str = r"cat|sed|head|tail|less|more|grep|rg|ugrep|awk|nl|bat|python3?";
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(&format!(
+    karo_text::regex::build(&format!(
         r#"(?:(?:^|[\s;&|(`$])\\?|(?:^|[;&|(`]|\$\()\s*(?:{}|\w+=\S*\s+)*{})(?:{VERBS}|git["']?\s+(?:show|diff|log|blame))\b"#,
-        l7r_text::spelled::wrapper_words(),
-        l7r_text::spelled::before(&format!("(?:{VERBS}|git)"))
+        karo_text::spelled::wrapper_words(),
+        karo_text::spelled::before(&format!("(?:{VERBS}|git)"))
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
@@ -78,8 +78,8 @@ fn state_for(cwd: &str) -> Option<(String, Value)> {
         serde_json::from_str(&std::fs::read_to_string(common.join("phase-sources.json")).ok()?)
             .ok()?;
     // the open tasks read whole: the tasks that are files of their own, a standalone one's too
-    let dir = l7r_records::features::spec_dir::dir(Path::new(&top), field(&state, "feature"));
-    let tasks = l7r_records::features::tasks::open_text(&dir).ok()?;
+    let dir = karo_records::features::spec_dir::dir(Path::new(&top), field(&state, "feature"));
+    let tasks = karo_records::features::tasks::open_text(&dir).ok()?;
     let open = format!("- [ ] {}", field(&state, "task"));
     let boxed = tasks.lines().any(|l| {
         l.strip_prefix(&open)
@@ -134,9 +134,9 @@ fn held_in_command(cmd: &str, files: &[&str]) -> Option<String> {
         .iter()
         .find(|f| {
             let named =
-                l7r_text::regex::build(&format!(r"(?<![\w.-]){}\b", fancy_regex::escape(f)))
+                karo_text::regex::build(&format!(r"(?<![\w.-]){}\b", fancy_regex::escape(f)))
                     .unwrap_or_else(|e| unreachable!("{e}"));
-            let dir = l7r_text::regex::build(&format!(
+            let dir = karo_text::regex::build(&format!(
                 r#"(?<![\w.-]){}/?(?=[\s'"]|$)"#,
                 fancy_regex::escape(parent_of(f))
             ))
@@ -189,8 +189,8 @@ fn derivation_line(top: &str, state: &Value) -> String {
         field(state, "task"),
     );
     // where the feature stands now: a derivation recorded before its feature moved is read where it moved to
-    let spec = l7r_records::features::spec_dir::rel(Path::new(top), feature);
-    let named = l7r_records::features::spec_dir::found(Path::new(top), field(state, "derivation"));
+    let spec = karo_records::features::spec_dir::rel(Path::new(top), feature);
+    let named = karo_records::features::spec_dir::found(Path::new(top), field(state, "derivation"));
     let greenfield = format!("{spec}/phases/{phase}_greenfield.derivation.md");
     if let Some(path) = [&named, &greenfield]
         .into_iter()
@@ -204,7 +204,7 @@ fn derivation_line(top: &str, state: &Value) -> String {
         format!(" ({named}, which is not in the checkout)")
     };
     // an open task's words are its file's alone, and no other task's stage is held
-    let own = l7r_records::features::task_view::file_of(&Path::new(top).join(&spec), task);
+    let own = karo_records::features::task_view::file_of(&Path::new(top).join(&spec), task);
     let own =
         own.and_then(|(at, _)| Some(at.strip_prefix(top).ok()?.to_string_lossy().into_owned()));
     let at = own.unwrap_or(spec);
@@ -228,7 +228,7 @@ fn parked_hits(event: &Event, base: &str) -> Vec<parked::Hit> {
     let path = field(input, "file_path");
     match event.tool() {
         "Bash" => {
-            let home = l7r_text::env::opt("HOME").unwrap_or_default();
+            let home = karo_text::env::opt("HOME").unwrap_or_default();
             parked::shell_hits(field(input, "command"), base, &home)
         }
         "Write" => {

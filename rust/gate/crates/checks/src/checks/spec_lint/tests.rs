@@ -1,6 +1,6 @@
 // The checks of a spec, each case written by breaking its rule.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use super::super::scratch;
@@ -13,14 +13,14 @@ use super::{
 
 thread_local! {
     // held to the thread's end, so a feature outside any repository is answered as such with no `git` started
-    static OUTSIDE: l7r_os::tempdir::TempDir = l7r_os::testkit::git::elsewhere();
+    static OUTSIDE: karo_os::tempdir::TempDir = karo_os::testkit::git::elsewhere();
 }
 
 fn feature(
     spec: &str,
     tasks: Option<&str>,
     research: Option<&str>,
-) -> (l7r_os::tempdir::TempDir, PathBuf) {
+) -> (karo_os::tempdir::TempDir, PathBuf) {
     OUTSIDE.with(|_| ());
     let root = scratch("spec-lint-test");
     let dir = root.join("specs/open/features/999-a-feature");
@@ -332,7 +332,7 @@ fn check_7_a_task_id_taken_twice() {
         .iter()
         .any(|b| b.contains("tasks-done.md:1: cites FR-404")));
     // split into parts, each part is linted as tasks-done.md is, and an id filed again is taken there too
-    l7r_records::features::archive::fold(&dir, true).unwrap();
+    karo_records::features::archive::fold(&dir, true).unwrap();
     std::fs::write(
         dir.join("tasks.md"),
         "- [ ] T93 a figure\n      research: rendering\n- [ ] T95 again\n",
@@ -547,9 +547,9 @@ fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
     grow("\n**FR-003** Staged, named by nothing.\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "another task's staged batch"]);
-    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    let base = karo_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     let args = owned(&["--delta", &root.display().to_string()]);
-    let at = || l7r_gate_core::delta_base::with(base.trim(), || cli(&args));
+    let at = || karo_gate_core::delta_base::with(base.trim(), || cli(&args));
     assert_eq!(cli(&args).code, 1);
     assert_eq!((at().code, at().stdout), (0, String::new()));
     grow("\n**FR-004** The work's, named by nothing.\n");
@@ -640,7 +640,7 @@ fn a_lint_reads_each_file_once_flat_and_split() {
     .unwrap();
     for split in [false, true] {
         if split {
-            l7r_records::features::archive::fold(&dir, true).unwrap();
+            karo_records::features::archive::fold(&dir, true).unwrap();
             assert!(dir.join("archive").is_dir());
         }
         super::reads();
@@ -699,8 +699,8 @@ fn check_8_an_archive_index_entry_with_no_file() {
 fn check_9_a_task_s_plan_section_standing_twice() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
     assert_eq!(super::check_plan_twice(&dir), Vec::<String>::new());
-    let mark = l7r_records::features::archive::plan_parts::MARK;
-    let end = l7r_records::features::archive::plan_parts::END;
+    let mark = karo_records::features::archive::plan_parts::MARK;
+    let end = karo_records::features::archive::plan_parts::END;
     put(
         &dir,
         "plan.md",
@@ -735,7 +735,7 @@ fn check_9_a_task_s_plan_section_standing_twice() {
         "plan/02-t2.md:2: task T4's plan section stands twice, first at plan/01-t1-to-t2.md:16";
     assert!(got[0].contains(want), "{got:?}");
     assert!(got[1].contains("plan/02-t2.md:6: task T1's"), "{got:?}");
-    let stub = l7r_os::plan_text::STUB_TITLE;
+    let stub = karo_os::plan_text::STUB_TITLE;
     put(&dir, "plan.md", &format!("# Plan\n\n### T7 (a)\n\n### T8 (b)\n\n### T7 part C (late)\n\n### T7 {stub}\n\n### T6 {stub}\n\n### T8 the part of the map\n\n### T6 (written)\n"));
     let got = super::check_plan_twice(&dir);
     assert_eq!(got.len(), 2, "{got:?}");
@@ -752,14 +752,14 @@ fn check_9_a_task_s_plan_section_standing_twice() {
 #[test]
 fn check_12_a_plan_stub_s_heading_with_nothing_under_it() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
-    let stub = l7r_os::plan_text::STUB_TITLE;
+    let stub = karo_os::plan_text::STUB_TITLE;
     let part = "Approach (checklist part A)";
     let whole = format!("### T31 {stub}\n\n- **Approach**: <what>.\n\n### T31 {part}\n\n1. **The goal.** <the place>\n");
     let quiet = format!("# Plan\n\n{whole}\n### T32 (written)\n\n### T32 {part}\n\nProse alone.\n\n```\n### T33 {part}\n### T34 {part}\n```\n\n### Notes {part}\n");
     put(&dir, "plan.md", &quiet);
     assert_eq!(super::check_plan_gutted(&dir), Vec::<String>::new());
-    let mark = l7r_records::features::archive::plan_parts::MARK;
-    let end = l7r_records::features::archive::plan_parts::END;
+    let mark = karo_records::features::archive::plan_parts::MARK;
+    let end = karo_records::features::archive::plan_parts::END;
     let listed = format!("{mark}\n- `plan/01-t29-to-t31.md`\n{end}\n");
     put(
         &dir,
@@ -789,8 +789,8 @@ fn check_12_a_plan_stub_s_heading_with_nothing_under_it() {
 #[test]
 fn check_9_a_repair_section_in_another_part_is_no_second_section() {
     let (_root, dir) = feature(GOOD, Some(TASK), None);
-    let mark = l7r_records::features::archive::plan_parts::MARK;
-    let end = l7r_records::features::archive::plan_parts::END;
+    let mark = karo_records::features::archive::plan_parts::MARK;
+    let end = karo_records::features::archive::plan_parts::END;
     put(
         &dir,
         "plan.md",

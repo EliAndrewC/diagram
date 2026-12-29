@@ -11,8 +11,8 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{map_mut, resolved, text};
-use l7r_os::plan_text::blocks;
-use l7r_records::features::lookup;
+use karo_os::plan_text::blocks;
+use karo_records::features::lookup;
 
 mod own;
 
@@ -23,7 +23,7 @@ const HOLD_MAX_S: f64 = 1800.0;
 const PENDING_S: f64 = 60.0;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task's bundle is `plan-<feature>-<task>-<8 hex>`, the hex its tree's, or the bare `plan-<feature>-<task>`.
@@ -253,7 +253,7 @@ fn held_keys(h: &Value) -> impl Iterator<Item = &str> {
 fn plan_of(root: &Path, h: &Value) -> PathBuf {
     let name = text(h, "feature");
     let dir = lookup::dir_named(root, name).unwrap_or_else(|| root.join("specs").join(name));
-    let files = l7r_records::features::archive::plan_parts::files(&dir);
+    let files = karo_records::features::archive::plan_parts::files(&dir);
     files
         .iter()
         .skip(1)
@@ -283,7 +283,7 @@ pub fn reviewer(
         let held = h.get("blocks").and_then(Value::as_array);
         keys.iter().any(|k| {
             let title = k.trim_start_matches('#').trim();
-            l7r_os::plan_text::leading_tasks(title).contains(&task)
+            karo_os::plan_text::leading_tasks(title).contains(&task)
                 || held.is_some_and(|b| b.iter().any(|b| b == k))
         })
     };
@@ -345,7 +345,7 @@ pub fn snapshot(state: &mut Value, root: Option<&Path>, now: f64) {
 fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
     let task = text(h, "task");
     if !task.is_empty() {
-        return l7r_os::plan_text::section_places(body, task);
+        return karo_os::plan_text::section_places(body, task);
     }
     let want: Vec<&str> = held_keys(h).filter(|k| !own::has(h, k)).collect();
     blocks(body)
@@ -715,7 +715,7 @@ fn hits(h: &Value, s: &Stand, root: &Path, tool: &str, ti: &Value, now: f64) -> 
         // the hold lives. That too is accepted: the cost at worst is a verdict `make plan-verdict` refuses as changed while reviewed,
         // and the review run again.
         let rest =
-            (live(h, now) && !l7r_base::wait::background(ti)).then(|| outside(&s.body, &s.spans));
+            (live(h, now) && !karo_base::wait::background(ti)).then(|| outside(&s.body, &s.spans));
         bash_hits(text(ti, "command"), text(h, "feature"), s, rest.as_deref())
     } else {
         false

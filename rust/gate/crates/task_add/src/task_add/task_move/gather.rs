@@ -4,8 +4,8 @@
 // A task that cannot be placed is REFUSED BY NAME and the move writes nothing: a file that cannot be read as a task, with its faults, a stray
 // `.md` among them; a second open file of one id; or one whose id is ticked or archived elsewhere in the feature, which is a stale copy.
 
-use l7r_records::features::task_view::{self, on_disk, own_id};
-use l7r_records::features::tasks::{archived, id_key, DIR};
+use karo_records::features::task_view::{self, on_disk, own_id};
+use karo_records::features::tasks::{archived, id_key, DIR};
 use std::path::Path;
 
 // One open task: its id, the whole text of its file, and the file by its path under the feature directory.

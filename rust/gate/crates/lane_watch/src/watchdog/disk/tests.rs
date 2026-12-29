@@ -1,6 +1,6 @@
 // The disk sweep missing is a finding past its bound, once and then hourly.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{found, KIND, STALE_S};
@@ -11,7 +11,7 @@ const HOUR: f64 = 3600.0;
 #[test]
 fn no_sweep_ended_within_the_bound_is_said_once_an_hour_until_one_ends() {
     let common = TempDir::new("watchdog-disk");
-    let now = l7r_os::iso::parse("2026-12-24T18:00:00Z").unwrap();
+    let now = karo_os::iso::parse("2026-12-24T18:00:00Z").unwrap();
     let ask = |log: &[_], at| found(&common, log, at, STALE_S, HOUR);
     let none = ask(&[], now).unwrap();
     assert!(none.line.contains("no disk sweep is recorded"));
@@ -19,8 +19,8 @@ fn no_sweep_ended_within_the_bound_is_said_once_an_hour_until_one_ends() {
     assert_eq!(ask(std::slice::from_ref(&said), now), None);
     assert!(ask(&[said], now + HOUR).is_some());
     // the record's last line that reads counts
-    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
-    let record = common.join("l7r-lane/disk-sweep.jsonl");
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
+    let record = common.join("karo-lane/disk-sweep.jsonl");
     std::fs::write(&record, "{\"utc\":\"2026-12-24T16:00:00Z\"}\n{}\ntorn\n").unwrap();
     assert_eq!(ask(&[], now), None);
     let late = ask(&[], now + HOUR).unwrap().line;
@@ -31,11 +31,11 @@ fn no_sweep_ended_within_the_bound_is_said_once_an_hour_until_one_ends() {
 #[test]
 fn a_sweep_that_started_and_never_ended_is_said_once_its_time_is_up() {
     let common = TempDir::new("watchdog-disk-died");
-    let at = |t: &str| l7r_os::iso::parse(&format!("2026-12-24T{t}Z")).unwrap();
+    let at = |t: &str| karo_os::iso::parse(&format!("2026-12-24T{t}Z")).unwrap();
     let write = |lines: &[serde_json::Value]| {
         let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-        std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
-        std::fs::write(common.join("l7r-lane/disk-sweep.jsonl"), text).unwrap();
+        std::fs::create_dir_all(common.join("karo-lane")).unwrap();
+        std::fs::write(common.join("karo-lane/disk-sweep.jsonl"), text).unwrap();
     };
     let ask = |log: &[_], t| found(&common, log, t, STALE_S, HOUR);
     let start = |t: &str, pid: u32| json!({"started": format!("2026-12-24T{t}Z"), "pid": pid, "limit": 1800.0});

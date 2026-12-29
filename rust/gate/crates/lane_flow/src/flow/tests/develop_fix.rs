@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
@@ -34,7 +34,7 @@ fn a_fix_of_a_chance_red_goes_to_develop_ahead_of_the_hand_in_before_it() {
     handed(&w.hand_in());
     crate::tier::line(&w.common, "run", &json!({"id": "check-1", "code": 2})).unwrap();
     let fix = commit(&w, STAGING, "notes/steady.txt", "steady\n");
-    fake(&w.common, l7r_gate_lane_base::check_lock::LOCK);
+    fake(&w.common, karo_gate_lane_base::check_lock::LOCK);
     let env = |k: &str| {
         let v = match k {
             "C" => fix.as_str(),
@@ -46,7 +46,7 @@ fn a_fix_of_a_chance_red_goes_to_develop_ahead_of_the_hand_in_before_it() {
         Some(v.to_owned())
     };
     let words = ["develop-fix".to_owned()];
-    let r = crate::lane::cli(&words, &w.root, Path::new("/no/such/l7r-gate"), &env);
+    let r = crate::lane::cli(&words, &w.root, Path::new("/no/such/karo-gate"), &env);
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
     let files = |r: &str| git(&w.root, &["ls-tree", "-r", "--name-only", r]);
     assert!(files(DEVELOP).contains("notes/steady.txt"));
@@ -90,7 +90,7 @@ fn a_fix_put_onto_develop_without_the_broken_check_is_taken_out_when_that_check_
         Some(v.to_owned())
     };
     let words = ["develop-fix".to_owned()];
-    let r = crate::lane::cli(&words, &w.root, Path::new("/no/such/l7r-gate"), &env);
+    let r = crate::lane::cli(&words, &w.root, Path::new("/no/such/karo-gate"), &env);
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
     let files = |r: &str| git(&w.root, &["ls-tree", "-r", "--name-only", r]);
     assert!(files(DEVELOP).contains("notes/steady.txt"));

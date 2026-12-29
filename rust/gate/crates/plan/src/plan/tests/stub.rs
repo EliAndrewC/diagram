@@ -2,7 +2,7 @@
 // on nothing. It is left out of every bundle `make plan-delta` writes, and the arbiter's accept or process-fault on its round records no
 // verdict for it: it owes its first review once written, whatever was recorded before.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -57,7 +57,7 @@ fn fresh_bundles(root: &Path) {
 
 fn review(dir: &Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap()
 }
@@ -170,7 +170,7 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
         .map(|(k, b, _)| (k, json!({"sha256": block_digest(&b), "verdict": "CLEAR"})))
         .collect();
     let old = json!({"blocks": stub_clear, "tasks": {"T07": {"section_sha256": digest(section.as_bytes()), "verdict": "CLEAR"}}});
-    l7r_records::features::testkit::review(&dir, old.to_string());
+    karo_records::features::testkit::review(&dir, old.to_string());
     plan_files(&dir, plan.replace(FILLED, "the tub by the door"));
     let got = run(&root, &["delta", "375"]);
     assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);

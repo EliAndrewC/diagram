@@ -7,7 +7,7 @@ use crate::claims::carry::touches_engine;
 use crate::claims::report::delta_form_problems;
 use crate::claims::tests::{claims, commit_as_origin, fixture, record_all, split_buildings};
 use crate::claims::units::Unit;
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 const LIB: &str = "rust/phases/src/lib.rs";
 const METHOD: &str = "rust/phases/src/lib.rs::Thing.m#method guess";
@@ -21,7 +21,7 @@ fn edit(root: &Path, from: &str, to: &str) {
 
 // A tree where another task's staged work changed `Thing.m`'s code, so that its claim is owed, and the builder's work changed `reach`'s.
 // Returns the tree's root and the hand-in's base.
-fn staged_below(tag: &str) -> (l7r_os::tempdir::TempDir, String) {
+fn staged_below(tag: &str) -> (karo_os::tempdir::TempDir, String) {
     let root = fixture(tag);
     record_all(&root);
     commit_as_origin(&root, "recorded");
@@ -118,7 +118,7 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
     commit_all(&root, "another task's staged batch");
     let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     put(&root, "b.rs", "x\n");
-    let at = |f: &dyn Fn() -> bool| l7r_gate_core::delta_base::with(&base, f);
+    let at = |f: &dyn Fn() -> bool| karo_gate_core::delta_base::with(&base, f);
     assert!(touches_engine(&root));
     assert!(!at(&|| touches_engine(&root)));
     let bad = |path: &str| Unit {
@@ -138,7 +138,7 @@ fn at_a_hand_in_the_engine_and_the_form_problems_are_the_work_s() {
     let pairs = vec![(bad("a.rs"), Vec::new()), (bad("b.rs"), Vec::new())];
     let file = |p: &[String]| p.iter().map(|x| x[..4].to_owned()).collect::<Vec<_>>();
     assert_eq!(file(&delta_form_problems(&root, &pairs)), ["a.rs"]);
-    let work = l7r_gate_core::delta_base::with(&base, || delta_form_problems(&root, &pairs));
+    let work = karo_gate_core::delta_base::with(&base, || delta_form_problems(&root, &pairs));
     assert_eq!(file(&work), ["b.rs"]);
 }
 

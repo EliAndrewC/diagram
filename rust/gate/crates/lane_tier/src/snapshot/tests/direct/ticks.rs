@@ -71,7 +71,7 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": "77 T02,78:T01",
         "commit": sha, "handed_in": true});
     std::fs::write(
-        w.common.join(l7r_text::names::POOL_LOG),
+        w.common.join(karo_text::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();
@@ -127,7 +127,7 @@ fn a_task_built_inside_the_hand_in_is_completed_by_it() {
 fn a_task_left_open_to_closed_rests_alone_is_completed() {
     let (w, _origin) = world("direct-completed-rests");
     file_tasks(&w.root, "77-x", "T08 open");
-    l7r_gate_core::ci::fixtures::tasks_done(
+    karo_gate_core::ci::fixtures::tasks_done(
         &w.root,
         "specs/open/features/77-x",
         &["T01 done", "T09 withdrawn"],

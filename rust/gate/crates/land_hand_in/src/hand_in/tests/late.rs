@@ -1,8 +1,8 @@
 // A late note (`folded::LATE`) that the builder's own tree held, and so stood in front of it in `make plan-section`, loses its mark in
 // the hand-in's commit, so that the tick closes it with its task as built. One the tree did not hold keeps its mark.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_plan::plan::folded::{FOLDED, LATE};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_plan::plan::folded::{FOLDED, LATE};
 
 use super::{clear, commit, filed, handed, handed_at_head, handed_out, landed, pool, DONE};
 
@@ -16,7 +16,7 @@ fn one(notes: &str) -> String {
 // The hand-in's commit holds its tick: T01 ticked, and the late note `slip` kept open as a box of its own (`T01a`). Its mark kept it
 // from being archived, unbuilt, with T01.
 fn kept_open(root: &std::path::Path, slip: &str) {
-    let open = l7r_records::features::tasks::all_text_at(root, DONE, "9001");
+    let open = karo_records::features::tasks::all_text_at(root, DONE, "9001");
     assert!(
         open.contains(&format!(
             "- [ ] T01a [touches: none] {slip} (folded into T01 late"
@@ -24,7 +24,7 @@ fn kept_open(root: &std::path::Path, slip: &str) {
         "{open}"
     );
     assert!(
-        l7r_records::features::tasks::archived(&open, "T01"),
+        karo_records::features::tasks::archived(&open, "T01"),
         "{open}"
     );
 }
@@ -111,7 +111,7 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
     let said = handed_at_head(&tree, &clear);
     assert_eq!(said.code, 2, "{}", said.stderr);
     let files = git(&tree, &["rev-parse", "--absolute-git-dir"]);
-    std::fs::remove_file(std::path::Path::new(&files).join("l7r-hand-in/9001-T01.held")).unwrap();
+    std::fs::remove_file(std::path::Path::new(&files).join("karo-hand-in/9001-T01.held")).unwrap();
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
     landed(&handed_at_head(&tree, &clear));
@@ -172,7 +172,7 @@ fn a_late_note_on_a_standalone_task_is_unmarked_where_the_tree_held_it() {
     );
     super::register(
         &root,
-        l7r_text::builder_pool::Tree {
+        karo_text::builder_pool::Tree {
             tree: tree.clone(),
             feature: "standalone".to_owned(),
             tasks: vec!["S1".to_owned()],

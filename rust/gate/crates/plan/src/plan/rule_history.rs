@@ -26,7 +26,7 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::checks::git_text;
+use karo_gate_core::checks::git_text;
 
 use super::histories::{self, Texts};
 use super::rule::{card, card_path, cited, split, HOME};
@@ -40,10 +40,11 @@ pub(super) use same_files::same_files;
 pub const USAGE: &str =
     "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a review bundle's folder of the decisions its change wrote in>]\n   or: make rule-history WORDS=\"<words>|<other words>\" [HISTORIES=<the same>]\n";
 
-static NOTE: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"\bRN-\d+\b").unwrap_or_else(|e| unreachable!("{e}")));
+static NOTE: LazyLock<Regex> = LazyLock::new(|| {
+    karo_text::regex::build(r"\bRN-\d+\b").unwrap_or_else(|e| unreachable!("{e}"))
+});
 static DATE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\b20\d\d-\d\d-\d\d\b").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"\b20\d\d-\d\d-\d\d\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // One entry of a decision's history: its decision, where it stands, its heading, its text whole, its `Reopens` lines, the last

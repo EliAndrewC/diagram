@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::features::numbered::{numbered, Reader};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 mod e2e;
 
@@ -48,7 +48,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
             "x",
         ],
     ] {
-        assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), words).ok());
+        assert!(karo_os::testkit::git::run(&d.to_string_lossy(), words).ok());
     }
     d
 }
@@ -57,7 +57,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
 #[test]
 fn a_commit_is_listed_once_and_a_branch_each_time() {
     let d = repo("kept", &[("specs/open/features/001-a/spec.md", OPEN_SPEC)]);
-    let git = |words: &[&str]| l7r_os::testkit::git::run(&d.to_string_lossy(), words);
+    let git = |words: &[&str]| karo_os::testkit::git::run(&d.to_string_lossy(), words);
     let head = git(&["rev-parse", "HEAD"]).out.trim().to_owned();
     let count = |rev: &str| features(At::Rev(d.path(), rev), Which::All).unwrap().len();
     assert_eq!((count(&head), count("HEAD")), (1, 1));
@@ -67,12 +67,12 @@ fn a_commit_is_listed_once_and_a_branch_each_time() {
     assert!(git(&[&who[..], &["commit", "-qm", "b"]].concat()).ok());
     let started = std::rc::Rc::new(std::cell::Cell::new(0));
     let one_more = std::rc::Rc::clone(&started);
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
         one_more.set(one_more.get() + 1);
         None
     })));
     let again = (count(&head), started.get(), count("HEAD"));
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!(again, (1, 0, 2));
 }
 
@@ -83,23 +83,23 @@ fn a_branch_is_listed_once_a_reading() {
         "reading",
         &[("specs/open/features/001-a/spec.md", OPEN_SPEC)],
     );
-    let git = |words: &[&str]| l7r_os::testkit::git::run(&d.to_string_lossy(), words);
-    let mark = || assert!(git(&["update-ref", l7r_text::names::STAGING, "HEAD"]).ok());
+    let git = |words: &[&str]| karo_os::testkit::git::run(&d.to_string_lossy(), words);
+    let mark = || assert!(git(&["update-ref", karo_text::names::STAGING, "HEAD"]).ok());
     let count = || {
-        let at = At::Rev(d.path(), l7r_text::names::STAGING);
+        let at = At::Rev(d.path(), karo_text::names::STAGING);
         features(at, Which::All).unwrap().len()
     };
     mark();
-    let reading = l7r_os::ref_tips::Reading::begin();
+    let reading = karo_os::ref_tips::Reading::begin();
     assert_eq!(count(), 1);
     let started = std::rc::Rc::new(std::cell::Cell::new(0));
     let one_more = std::rc::Rc::clone(&started);
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
         one_more.set(one_more.get() + 1);
         None
     })));
     let again = (count(), started.get());
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!(again, (1, 0));
     put(&d, "specs/open/features/002-b/spec.md", OPEN_SPEC);
     assert!(git(&["add", "-A"]).ok());
@@ -220,7 +220,7 @@ fn a_feature_is_found_by_every_form_of_its_reference_in_each_layout() {
             "specs/498-tasks",
             "specs/498-tasks/plan.md",
             "specs/closed/features/498-tasks/tasks/F498.T06.md",
-            "/diagram/.worktrees/b1/specs/498-an-earlier-name/",
+            "/karo/.worktrees/b1/specs/498-an-earlier-name/",
         ] {
             let found = both(&tree, |at| feature(at, reference).unwrap());
             assert_eq!(found.name, "498-tasks", "{reference}");

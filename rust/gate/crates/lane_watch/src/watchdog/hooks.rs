@@ -3,10 +3,10 @@
 //
 // Two records hold the times, and each check reads what they gained since the last:
 //
-// - The guards' own rows (`l7r_text::names::STOP_TIMING`), of every session: a Stop's and a prompt's whole time, and of any other
+// - The guards' own rows (`karo_text::names::STOP_TIMING`), of every session: a Stop's and a prompt's whole time, and of any other
 //   event the guards that took a second or more.
 // - The session's transcript, where Claude Code writes how long each hook ran: every Stop hook, and another event's where it said
-//   something. It alone holds the hooks that are not this project's, and what `l7r-hook` takes outside its guards.
+//   something. It alone holds the hooks that are not this project's, and what `karo-hook` takes outside its guards.
 //
 // A slow run is first asked whether the machine was stalled while it ran ([`stall`]): one that was tells of the disk or the memory, and is
 // recorded as the stall's, never held against its hook. On 2026-12-26 all three wakes there had been were such runs.
@@ -25,7 +25,7 @@ use std::fmt::Write as _;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::watch_filing::Filing;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -78,7 +78,7 @@ pub const KIND: &str = "slow-hook";
 // The record, in the lane's directory.
 const FILE: &str = "slow-hooks.json";
 // What a hook of ours took outside its guards: the launcher, and a guard program that had to be found.
-const OUTSIDE: &str = "l7r-hook outside its guards";
+const OUTSIDE: &str = "karo-hook outside its guards";
 
 // Where the times are read: the clone's git directory, its event logs' directory, the guard log's and the session's transcript.
 #[derive(Debug, Clone, Copy)]
@@ -89,7 +89,7 @@ pub struct Places<'a> {
     pub transcript: Option<&'a Path>,
 }
 
-// The guard log's directory from `env`, as `l7r_os::log::dir` finds it.
+// The guard log's directory from `env`, as `karo_os::log::dir` finds it.
 #[must_use]
 pub fn log_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
     let home = || PathBuf::from(env("HOME").unwrap_or_default()).join(".claude/guard-log");
@@ -207,7 +207,7 @@ struct Seen {
 impl Seen {
     // The record under `common`, read on from no earlier than [`BACK_S`] before `now`. One that does not read, as an older form's, is none.
     fn read(common: &Path, now: f64) -> Self {
-        let text = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(FILE));
+        let text = std::fs::read_to_string(karo_text::names::lane_dir(common).join(FILE));
         let mut seen: Self = serde_json::from_str(&text.unwrap_or_default()).unwrap_or_default();
         for at in [&mut seen.rows, &mut seen.transcript, &mut seen.events] {
             *at = at.max(now - BACK_S);
@@ -217,7 +217,7 @@ impl Seen {
 
     // A write that fails is passed over: the next check reads the same runs again.
     fn write(&self, common: &Path) {
-        let file = l7r_text::names::lane_dir(common).join(FILE);
+        let file = karo_text::names::lane_dir(common).join(FILE);
         let tmp = file.with_extension("tmp");
         let _ = std::fs::write(&tmp, json!(self).to_string())
             .and_then(|()| std::fs::rename(&tmp, &file));
@@ -277,7 +277,7 @@ fn rows(text: &str) -> Vec<Run> {
         let guards = || steps.iter().filter(|(g, _)| !g.contains(['/', '(']));
         let all = steps.iter().find(|(g, _)| *g == "(all)");
         Some(Run {
-            at: l7r_os::iso::parse(utc)?,
+            at: karo_os::iso::parse(utc)?,
             on: on(event, tool),
             step: slowest(guards().copied(), &steps),
             secs: all.map_or_else(|| guards().map(|(_, s)| s).sum(), |(_, s)| *s),
@@ -307,7 +307,7 @@ fn told(text: &str) -> Vec<Run> {
     let mut out = Vec::new();
     for line in text.lines().filter(|l| l.contains("\"durationMs\"")) {
         let v: Value = serde_json::from_str(line).unwrap_or_default();
-        let Some(at) = v["timestamp"].as_str().and_then(l7r_os::iso::parse) else {
+        let Some(at) = v["timestamp"].as_str().and_then(karo_os::iso::parse) else {
             continue;
         };
         let one = &v["attachment"];
@@ -337,7 +337,7 @@ fn told(text: &str) -> Vec<Run> {
 // comment, or its opening words.
 fn named(command: &str) -> String {
     let run = command.split(" # ").next().unwrap_or_default();
-    if run.contains("/hooks/l7r-hook") {
+    if run.contains("/hooks/karo-hook") {
         return OUTSIDE.to_owned();
     }
     let words = run.split(|c: char| c.is_whitespace() || "\"';/".contains(c));
@@ -376,7 +376,7 @@ fn between(all: Vec<Run>, from: f64, to: f64) -> Vec<Run> {
 pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
     let mut seen = Seen::read(p.common, now);
     let to = now - SETTLE_S;
-    let ours = rows(&tail(&p.log.join(l7r_text::names::STOP_TIMING)));
+    let ours = rows(&tail(&p.log.join(karo_text::names::STOP_TIMING)));
     let theirs = told(&p.transcript.map(tail).unwrap_or_default());
     let newest = |runs: &[Run], was: f64| runs.iter().map(|r| r.at).fold(was, f64::max);
     let late = between(theirs, seen.transcript, to);
@@ -414,7 +414,7 @@ fn unsaid<'a>(common: &Path, seen: &'a Seen) -> Vec<Due<'a>> {
     }
     // a cause is named only once it has begun
     let began = due.iter().map(|d| d.1.since).fold(f64::MAX, f64::min);
-    let log = l7r_lane::lane_wake::watchdog::since(common, began - 1.0);
+    let log = karo_lane::lane_wake::watchdog::since(common, began - 1.0);
     let named: Vec<(&str, f64)> = log
         .iter()
         .flat_map(|l| l["found"].as_array().into_iter().flatten())

@@ -12,13 +12,13 @@ use super::{log, work, Run};
 
 fn switch(clone: &Path, to: &str) {
     let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-12-17T19:00:00Z"}});
-    l7r_os::testkit::knobs::write(clone, &record.to_string());
+    karo_os::testkit::knobs::write(clone, &record.to_string());
 }
 
 // Asserts VALIDATION_STOPS_APART.batch_parked.
 #[test]
 fn validation_off_parks_the_open_batch_at_the_start_and_on_again_resumes_it() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-validation");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-validation");
     let common = dir.path().join(".git");
     log::append(
         &common,

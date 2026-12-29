@@ -15,7 +15,7 @@ fn a_reference_by_path_is_its_number() {
         ("specs/498-a-b/", "F498"),
         ("see specs/498-a-b/spec.md.", "see F498/spec.md."),
         ("specs/498-a-b/plan/", "F498/plan/"),
-        ("/diagram/specs/498-a/spec.md", "F498/spec.md"),
+        ("/karo/specs/498-a/spec.md", "F498/spec.md"),
         ("HEAD:specs/498-a/spec.md", "HEAD:F498/spec.md"),
         ("specs/open/features/498-a/tasks/F498.T06.md", "F498.T06"),
         (
@@ -102,7 +102,7 @@ fn a_program_s_pattern_finds_a_closed_feature() {
 #[test]
 fn a_command_asks_the_lookup() {
     let make = numbered("cat specs/498-a/x", Reader::Shell("$$"), &shared);
-    assert_eq!(make, "cat $$(scripts/gates/l7r-gate.sh find F498/x)");
+    assert_eq!(make, "cat $$(scripts/gates/karo-gate.sh find F498/x)");
 }
 
 fn whole(path: &str, t: &str) -> String {
@@ -111,7 +111,7 @@ fn whole(path: &str, t: &str) -> String {
 
 #[test]
 fn a_document_keeps_what_is_no_reference_of_its_own() {
-    let find = "$(scripts/gates/l7r-gate.sh find F498/a)";
+    let find = "$(scripts/gates/karo-gate.sh find F498/a)";
     let doc =
         "in specs/498-x/a, he said \"see specs/498-x/a\nand specs/498-x/b\" of specs/498-x/a\n\
 > specs/498-x/a\n\
@@ -171,7 +171,7 @@ fn a_line_the_caller_keeps_stays() {
 
 #[test]
 fn a_record_is_no_kind() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     for path in [
         ".tooling/logs/a.md",
         "docs/process/X/history.md",

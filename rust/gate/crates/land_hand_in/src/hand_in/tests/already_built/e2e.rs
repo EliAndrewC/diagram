@@ -9,7 +9,7 @@ fn a_refused_commit_puts_the_tree_back_and_holds_it() {
     on_git();
     let (_dir, root, tree) = world("built-hook");
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
-    l7r_gate_core::write_executable(&root.join(".git/hooks/pre-commit"), "#!/bin/sh\nexit 1\n");
+    karo_gate_core::write_executable(&root.join(".git/hooks/pre-commit"), "#!/bin/sh\nexit 1\n");
     let said = ran(&tree, "c");
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     has(

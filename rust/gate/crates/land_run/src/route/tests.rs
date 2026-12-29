@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::{write, Tree, COORDINATOR, LANE};
-use l7r_text::env::Rooted;
+use karo_text::builder_pool::{write, Tree, COORDINATOR, LANE};
+use karo_text::env::Rooted;
 
 use super::super::tests::{fx, has, NOTE};
 use super::{rule, HandHold as _, Route, ESCAPE, GUARD};
@@ -18,7 +18,7 @@ pub(in super::super) fn adopt(root: &Path, tree: &Path) {
         tasks: vec![LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    let mut trees = l7r_text::builder_pool::read_all(&root.join(".git"));
+    let mut trees = karo_text::builder_pool::read_all(&root.join(".git"));
     trees.retain(|t| !t.lane());
     trees.push(lane);
     write(&root.join(".git"), &trees).unwrap();
@@ -119,7 +119,7 @@ fn the_lane_s_own_tree_passes_unrecorded() {
     );
     // the lane's variables are no escape: the tree decides
     let elsewhere = fx("route-lane-vars");
-    let vars = [("L7R_LANE_BATCH", "461-1"), ("L7R_LAND_ALONE", "1")];
+    let vars = [("KARO_LANE_BATCH", "461-1"), ("KARO_LAND_ALONE", "1")];
     assert!(matches!(
         rule(&rooted(&elsewhere.root, &logs, &vars), "461", &tasks()),
         Route::Refused(_)
@@ -179,13 +179,13 @@ fn main_refuses_outside_the_lane_before_the_landing_and_writes_its_end() {
     assert_eq!(code, Ok(2));
     // nothing of the landing ran: no stub was called
     assert_eq!(fx.log(), "");
-    let log = std::fs::read_to_string(fx.root.join(".git/l7r-events/449-x.jsonl")).unwrap();
+    let log = std::fs::read_to_string(fx.root.join(".git/karo-events/449-x.jsonl")).unwrap();
     assert!(log.contains("\"step\":\"end\""), "{log}");
     // the escape lets it on to the landing, whose unreadable tasks.md then raises in the first pass
     std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     let why = [
         (ESCAPE, "the lane is down for repair"),
-        ("L7R_LAND_ALONE", "1"),
+        ("KARO_LAND_ALONE", "1"),
     ];
     assert!(super::super::main(
         &args,
@@ -249,7 +249,7 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     let why = [
         (ESCAPE, "the lane is down for repair"),
-        ("L7R_LAND_ALONE", "1"),
+        ("KARO_LAND_ALONE", "1"),
     ];
     let hand = Asked::default();
     assert!(run(&why, &hand).is_err());
@@ -260,7 +260,7 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     // the lane's own landing holds nothing: its runner is the lane
     adopt(&fx.root, &fx.root);
     let lane = Asked::default();
-    assert!(run(&[("L7R_LAND_ALONE", "1")], &lane).is_err());
+    assert!(run(&[("KARO_LAND_ALONE", "1")], &lane).is_err());
     assert!(lane.0.borrow().is_empty());
     // the plain seam places nothing
     super::NoHold.place("x");
@@ -282,7 +282,7 @@ fn a_tickless_landing_outside_the_lane_is_logged_as_refused_and_never_as_an_esca
     let logs = fx.dir.join("logs");
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
     let args = ["449".to_owned(), String::new()];
-    let batch = ("L7R_LANE_BATCH", "449-1");
+    let batch = ("KARO_LANE_BATCH", "449-1");
     let why = (ESCAPE, "the lane is down for repair");
     let hold = Asked::default();
     for vars in [&[batch][..], &[batch, why][..]] {
@@ -313,7 +313,7 @@ fn in_the_layout_the_lane_s_worktree_passes_and_another_tree_is_refused_naming_i
     let add = |role: &str| {
         let tree = fx.root.join(".worktrees").join(role);
         let at = tree.to_string_lossy().into_owned();
-        l7r_gate_core::ci::fixtures::git(&fx.root, &["worktree", "add", "-q", "--detach", &at]);
+        karo_gate_core::ci::fixtures::git(&fx.root, &["worktree", "add", "-q", "--detach", &at]);
         tree
     };
     let (lane, coordinator) = (add("land"), add("coordinator"));

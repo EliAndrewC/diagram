@@ -13,7 +13,7 @@ use crate::record::testkit::{self, record};
 
 // The testkit's record with what the modal bundles read besides: the style guide, the variant index, the knob registry and the
 // choices table.
-pub fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
+pub fn scratch(tag: &str) -> karo_os::tempdir::TempDir {
     let root = record(tag);
     read_besides(&root);
     root
@@ -23,7 +23,7 @@ pub fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
 const TODAY: &str = "2026-12-24";
 
 // [`scratch`], its repository held in memory and the day given ([`TODAY`]): no process is started for either.
-pub fn held(tag: &str) -> l7r_os::tempdir::TempDir {
+pub fn held(tag: &str) -> karo_os::tempdir::TempDir {
     crate::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
         let day = cmd.get_program() == "date" && cmd.get_args().eq(["+%F"]);
         day.then(|| std::process::Output {
@@ -229,7 +229,7 @@ fn a_scan_past_a_million_steps_reads_to_the_end() {
 #[test]
 fn a_scan_whose_search_errs_ends_there() {
     let short = |pattern: &str| {
-        let mut b = l7r_text::regex::builder(pattern);
+        let mut b = karo_text::regex::builder(pattern);
         b.backtrack_limit(5).build().unwrap()
     };
     let text = "x7 plain words x8 end";

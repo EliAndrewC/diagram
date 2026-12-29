@@ -6,7 +6,7 @@ use super::*;
 
 #[test]
 fn each_runner_has_its_word_its_locks_and_its_command_line() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-supervised");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-supervised");
     let common = dir.path();
     let launcher = Path::new("/g.sh");
     for (which, word, said, own, lock) in [
@@ -41,7 +41,7 @@ fn each_runner_has_its_word_its_locks_and_its_command_line() {
 
 #[test]
 fn each_runner_s_lines_carry_its_supervisor_and_are_read_back_as_its_own() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-supervised-lines");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-supervised-lines");
     let common = dir.path();
     for which in [Which::Lane, Which::Check] {
         which.append(common, RESTART, json!({"pid": 1})).unwrap();

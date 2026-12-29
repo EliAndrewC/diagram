@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::Ctx;
-use l7r_hooks::protocol::Answer;
+use karo_hooks::protocol::Answer;
 
 // A clone named after a repository, never a session's.
 pub(super) fn forbidden(path: &Path, main: &Path) -> bool {
@@ -100,7 +100,7 @@ pub(super) fn sid_is_live(sid: &str, sessions: &Sessions) -> bool {
 
 // The session `sid` was forked from, or "": a background job Claude Code starts from an interactive session runs as
 // `--fork-session --resume <the parent's transcript or id>`, and the parent - still live, and claiming the same clone - is its
-// dispatcher, as `L7R_DISPATCHER` names a page session's. Were it not named, its claim would refuse the job in their own clone.
+// dispatcher, as `KARO_DISPATCHER` names a page session's. Were it not named, its claim would refuse the job in their own clone.
 pub(super) fn forked_from(sid: &str, sessions: &Sessions) -> String {
     let args = sessions
         .pid_of(sid)
@@ -202,8 +202,8 @@ pub(super) fn live_claim(
     sessions: &std::cell::OnceCell<Sessions>,
 ) -> Option<String> {
     let listed = || sessions.get_or_init(|| Sessions::read(&cx.session.sessions_dir));
-    // `l7r_text::env`: a test reads its own environment, never a session's export
-    let mut dispatcher = l7r_text::env::var("L7R_DISPATCHER");
+    // `karo_text::env`: a test reads its own environment, never a session's export
+    let mut dispatcher = karo_text::env::var("KARO_DISPATCHER");
     if dispatcher.is_empty() {
         dispatcher = forked_from(sid, listed());
     }
@@ -226,7 +226,7 @@ pub(super) fn live_claim(
         fresh && sid_is_live(other, listed()) && {
             #[cfg(test)]
             CLAIMS_READ.with(|n| n.set(n.get() + 1));
-            std::fs::read_to_string(l7r_text::session_claims::file(&cx.main, other))
+            std::fs::read_to_string(karo_text::session_claims::file(&cx.main, other))
                 .ok()
                 .as_deref()
                 == Some(want.as_ref())

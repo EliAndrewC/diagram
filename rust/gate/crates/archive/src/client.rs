@@ -1,4 +1,4 @@
-// The browser, run as a program: `l7r-browser serve` (`rust/browser/`), started through `scripts/gates/l7r-gate.sh browser` so that
+// The browser, run as a program: `l7r-browser serve` (`rust/browser/`), started through `scripts/gates/karo-gate.sh browser` so that
 // building the gate never compiles a browser.
 //
 // The politeness and the retries are here. One browser asks a host for one thing at a time, [`HOST_GAP`] apart. A 429 or 503 is
@@ -90,7 +90,7 @@ pub struct Process {
 // The program that starts the browser: the launcher for the tree `root` is in.
 #[must_use]
 pub fn launcher(root: &Path) -> PathBuf {
-    l7r_os::kept_build::launcher(&l7r_gate_core::record::repo::tree_of(root))
+    karo_os::kept_build::launcher(&karo_gate_core::record::repo::tree_of(root))
 }
 
 impl Process {
@@ -135,7 +135,7 @@ impl Process {
             let _ = child.wait();
             return Err(Error::new(
                 "Error",
-                format!("BrowserType.launch: {}", l7r_text::py_text::strip(&said)),
+                format!("BrowserType.launch: {}", karo_text::py_text::strip(&said)),
             ));
         }
         let scratch = std::env::temp_dir().join(format!(

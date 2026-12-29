@@ -1,7 +1,7 @@
 // The look at how rightly new tasks are typed, filed by the runner when it is due (`snapshot/look.rs`), the filing program
 // a stand-in.
 
-use l7r_os::testkit::says;
+use karo_os::testkit::says;
 use serde_json::json;
 
 use super::again::{batch, filer, on_staging};
@@ -13,13 +13,13 @@ const KEPT: &str = "docs/process/TASK_IS_ITS_OWN_FILE/measurements.jsonl";
 fn looked(w: &World, base: &str) {
     let line = json!({"command": "make filing-labels", "base": base});
     on_staging(&w.root, KEPT, Some(&format!("{line}\n")));
-    let home = l7r_lane_facts::knobs::clone_of(&w.common);
+    let home = karo_lane_facts::knobs::clone_of(&w.common);
     let settings = home.join(".settings");
     std::fs::create_dir_all(&settings).unwrap();
     let row = json!({"filing-look-every": {"takes": "count", "default": "1000", "sets": "x", "why": "x"}});
     std::fs::write(settings.join("knobs.json"), row.to_string()).unwrap();
     let set = json!({"filing-look-every": {"state": "2"}}).to_string();
-    l7r_os::testkit::knobs::write(&home, &set);
+    karo_os::testkit::knobs::write(&home, &set);
 }
 
 fn task(w: &World, id: &str) {

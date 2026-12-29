@@ -2,7 +2,7 @@
 // the landing's `T=` is given it.
 //
 // A task is its own feature's. A repair that spans features is handed in under its first change's feature, with another's task
-// written `<feature>:<task>` (`l7r_text::names::own`). So the landing's features ([`landing`]), its status line ([`named`]) and
+// written `<feature>:<task>` (`karo_text::names::own`). So the landing's features ([`landing`]), its status line ([`named`]) and
 // its `T=` ([`tokens`]) read each task under its own feature. Otherwise another feature's task would be looked for in the
 // `tasks.md` of the feature it was handed in under. [`features`] stays the hand-ins' own, since a repair entry is filed under the
 // feature its change was handed in under.
@@ -77,7 +77,7 @@ pub fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
 // refuses an `F=` feature that `T=` names no task of.
 //
 // Where every hand-in is left with none, `F=` is the set's first feature, whose spec directory the landing runs under, and `T=` is
-// empty, which `make land` takes only from the lane (`L7R_LANE_BATCH`): the work lands and no task is named. Falling back on all
+// empty, which `make land` takes only from the lane (`KARO_LANE_BATCH`): the work lands and no task is named. Falling back on all
 // the tasks there would mark as done what the messages leave open.
 #[must_use]
 pub fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {

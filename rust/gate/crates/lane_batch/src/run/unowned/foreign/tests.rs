@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::run::fixup::tests::strings;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 const ROWS: &str = "rust/gate/crates/checks/md-size-baseline.jsonl";
@@ -86,7 +86,7 @@ fn red_of(unit: &str, at: &str) -> Redden {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_red_naming_its_units_is_not_read_as_foreign() {
-    let t = l7r_os::tempdir::TempDir::new("lane-foreign-units");
+    let t = karo_os::tempdir::TempDir::new("lane-foreign-units");
     let l = super::super::super::Lane {
         common: t.path(),
         now: &|| 0.0,

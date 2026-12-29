@@ -1,4 +1,4 @@
-// Takes main into `staging` (`l7r-gate land --take-main`, run in a tool-owned tree). Two things reach main without passing `staging`:
+// Takes main into `staging` (`karo-gate land --take-main`, run in a tool-owned tree). Two things reach main without passing `staging`:
 // the coordinator's filings and the landing's own commits (the ticks, a fix-up, a tooling landing). A builder fills a plan stub that
 // the coordinator filed, so both must be under `staging` before its hand-in.
 //
@@ -22,14 +22,14 @@
 //
 // A merge the rules cannot finish is aborted, the tree back at `staging`'s tip and `staging` unmoved, and filed as one `integrate`
 // repair whose `why` is `main`. Its `batch` is `main-<origin/main's sha>` and its `ejected` is empty, so the writer's rule of filing
-// once (`l7r_lane::lane_log::write::file`) keeps one entry for a tip of main however many takings meet the conflict. Its `units` are
+// once (`karo_lane::lane_log::write::file`) keeps one entry for a tip of main however many takings meet the conflict. Its `units` are
 // the files, each with why it stops, and its `attempt` is one line saying what was merged into what. The `take-main` line that names
 // the repair (`main`, `conflict`, `repair`) is written once, with the entry.
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_log::write;
+use karo_gate_core::Reply;
+use karo_lane::lane_log::write;
 use serde_json::json;
 
 use super::branches::{self, short, Swap, MAIN, STAGING};
@@ -294,7 +294,7 @@ fn filed(
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_lane::repair_type::INTEGRATE.to_owned(),
+            kind: karo_lane::repair_type::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch,
             why: "main".to_owned(),
@@ -374,7 +374,7 @@ pub fn take_main(tree: &Path, now: &str) -> Result<Took, String> {
     take(tree, now, &|| {})
 }
 
-// `l7r-gate land --take-main`, in `tree`: exit 0 taken or already held, 3 a conflict filed as a repair, 2 refused.
+// `karo-gate land --take-main`, in `tree`: exit 0 taken or already held, 3 a conflict filed as a repair, 2 refused.
 #[must_use]
 pub fn cli(tree: &Path, now: &str) -> Reply {
     let (stdout, stderr, code) = match take_main(tree, now) {

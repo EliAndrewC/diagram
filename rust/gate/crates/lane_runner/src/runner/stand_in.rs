@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{commit, git, scratch};
-use l7r_gate_task_tree::told::Told;
-use l7r_os::spawn::{answering, Answers};
+use karo_gate_core::ci::fixtures::{commit, git, scratch};
+use karo_gate_task_tree::told::Told;
+use karo_os::spawn::{answering, Answers};
 
 use super::{Clock, UNBUILT};
 
@@ -85,7 +85,7 @@ impl Up {
 pub(crate) fn repo(tag: &str) -> Told {
     let dir = scratch(tag);
     let root = dir.path().to_owned();
-    let told = l7r_gate_task_tree::told::empty(dir, &root);
+    let told = karo_gate_task_tree::told::empty(dir, &root);
     told.real_locks();
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
@@ -96,7 +96,7 @@ pub(crate) fn repo(tag: &str) -> Told {
 
 // `lock` taken by this process, its pid in the file: a live runner as every reader of the lock tells one.
 pub(crate) fn holding(lock: &Path) -> std::fs::File {
-    let held = l7r_os::tool::flock_within(lock, 1.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(lock, 1.0).unwrap().unwrap();
     std::fs::write(lock, std::process::id().to_string()).unwrap();
     held
 }

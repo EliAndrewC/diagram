@@ -1,5 +1,5 @@
-// The tick filed onto `staging`: `make tick`, which is `l7r-gate land --tick`. In the coordinator's tree,
-// it runs the tick (`l7r_gate_task_tick::tick`), commits what the tick wrote ([`TICKED`] and the archive's writes, [`archive::WRITTEN`]) as
+// The tick filed onto `staging`: `make tick`, which is `karo-gate land --tick`. In the coordinator's tree,
+// it runs the tick (`karo_gate_task_tick::tick`), commits what the tick wrote ([`TICKED`] and the archive's writes, [`archive::WRITTEN`]) as
 // one commit, and files that commit by ref as `make file-staged COMMITTED=1` does ([`super::filing`]), never pushing main. So a ticked box
 // reaches the branch the queue reads without anyone having to remember a second command. `--archive <feature>`, the tick's archive step
 // alone, is filed the same way.
@@ -16,12 +16,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::clone_kept;
-use l7r_gate_task_add::task_add::lookups::Letting;
-use l7r_gate_task_tick::tick::{self, Env};
-use l7r_records::features::archive;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::clone_kept;
+use karo_gate_task_add::task_add::lookups::Letting;
+use karo_gate_task_tick::tick::{self, Env};
+use karo_records::features::archive;
+use karo_text::builder_pool;
 
 use lookups::Moving;
 
@@ -44,7 +44,7 @@ const TICKED: &[&str] = &[
     "report",
 ];
 
-// `l7r-gate land --tick <feature> <task> [<note>] [--note-from-env] [--boxes]` from `cwd`, the process's environment read.
+// `karo-gate land --tick <feature> <task> [<note>] [--note-from-env] [--boxes]` from `cwd`, the process's environment read.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path) -> Reply {
     let _watch = super::steps::watch();
@@ -161,10 +161,10 @@ fn stands(at: &Path) -> bool {
 // What the tick wrote in `dir`, and the paths `moved` a move with it wrote, committed on HEAD as `msg` and that commit filed onto `staging` by ref, under the tree's commit lock;
 // a change the commit does not take left as it stands, named.
 fn filed(root: &Path, dir: &Path, moved: &[String], msg: &str) -> Result<Reply, String> {
-    let _lock = l7r_gate_reviews::reviews::clone_lock::held(
+    let _lock = karo_gate_reviews::reviews::clone_lock::held(
         root,
         "make tick",
-        l7r_gate_reviews::reviews::clone_lock::WAIT,
+        karo_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     let tracked = git(dir, &["ls-files", "--"])?.1;
     let paths: Vec<&str> = TICKED

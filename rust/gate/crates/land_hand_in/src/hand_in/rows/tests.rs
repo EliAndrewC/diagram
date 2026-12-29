@@ -1,7 +1,7 @@
 // The hand-in's own ledger rows, written into its tree.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::tests::begun;
@@ -10,13 +10,13 @@ use super::written;
 fn tree(tag: &str) -> TempDir {
     let dir = TempDir::new(tag);
     begun(&dir);
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/900-flow", &["T01 one"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/900-flow", &["T01 one"]);
     dir
 }
 
 fn with_ledger(dir: &TempDir) {
-    let at = format!("{}/2026-11.md", l7r_records::ledger::folder::DIR);
-    put(dir, &at, &l7r_records::ledger::folder::head("2026-11", 1));
+    let at = format!("{}/2026-11.md", karo_records::ledger::folder::DIR);
+    put(dir, &at, &karo_records::ledger::folder::head("2026-11", 1));
 }
 
 #[test]
@@ -30,18 +30,18 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
         "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &dir.join("specs/open/features/900-flow"),
         &format!("{record}\n"),
     );
     // a tree without the ledger, as a build from before the ledger's move finds it: said, no row written, so no mark either
     let said = written(&dir, "900", &tasks, "");
     has(&said, "no review ledger at ");
-    assert!(!dir.join(l7r_records::ledger::folder::DIR).exists());
+    assert!(!dir.join(karo_records::ledger::folder::DIR).exists());
     with_ledger(&dir);
     assert_eq!(written(&dir, "900", &tasks, ""), "");
     let rows =
-        l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();
+        karo_records::ledger::folder::read(&dir.join(karo_records::ledger::folder::DIR)).unwrap();
     assert!(rows.contains("task T01"), "{rows}");
     // no specs directory of the feature: nothing asked
     assert_eq!(written(&dir, "901", &tasks, ""), "");
@@ -52,7 +52,7 @@ fn a_write_that_cannot_run_is_said() {
     let dir = tree("hand-in-rows-unread");
     // a ledger that is no text: the write raises on reading it
     std::fs::create_dir_all(dir.join(".tooling/logs")).unwrap();
-    std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
+    std::fs::write(dir.join(karo_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
     let said = written(&dir, "900", &["T01".to_owned()], "");
     has(&said, "hand-in: the ledger's rows could not be written: ");
 }

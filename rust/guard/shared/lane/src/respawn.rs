@@ -1,5 +1,5 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
-// The record of the coordinating session's restarts onto a Claude Code update, `l7r-lane/respawn.jsonl`, which two sides read.
+// The record of the coordinating session's restarts onto a Claude Code update, `karo-lane/respawn.jsonl`, which two sides read.
 // The lane's runner (`rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs`) writes a [`TRY`] line before it runs
 // `claude respawn` and a [`DONE`] line after. The restarted session's start hook
 // (`rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs`) says the last restart not yet said ([`untold`]) and writes a
@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 
 // The record's file, in the lane's directory.
 pub const LOG: &str = "respawn.jsonl";

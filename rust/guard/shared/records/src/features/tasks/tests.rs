@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
@@ -57,7 +57,7 @@ fn ids_of_two_widths_are_one() {
 }
 
 fn git_at(at: &Path, args: &[&str]) {
-    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
 }
 
@@ -69,7 +69,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     let spec = "specs/open/features/9-scratch";
-    l7r_os::testkit::tasks::put(&root.join(&spec), "# Tasks\n\n- [ ] T5 open\n");
+    karo_os::testkit::tasks::put(&root.join(&spec), "# Tasks\n\n- [ ] T5 open\n");
     put(
         &root,
         &format!("{spec}/tasks-done.md"),
@@ -90,8 +90,8 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
         &format!("{spec}/archive/1-T1-T2.md"),
         "# part 1\n\n- [x] T1 first\n- [x] T2 second\n",
     );
-    l7r_os::testkit::tasks::put(&root.join("specs/open/features/10-a"), "- [ ] T1 a\n");
-    l7r_os::testkit::tasks::put(&root.join("specs/open/features/10-b"), "- [ ] T1 b\n");
+    karo_os::testkit::tasks::put(&root.join("specs/open/features/10-a"), "- [ ] T1 a\n");
+    karo_os::testkit::tasks::put(&root.join("specs/open/features/10-b"), "- [ ] T1 b\n");
     for args in [
         &["add", "-A"][..],
         &[
@@ -110,7 +110,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
         git_at(&root, args);
     }
     // the working tree moves on: the rev's text is read, never the tree's
-    l7r_os::testkit::tasks::put(&root.join(&spec), "# Tasks\n\n- [ ] T6 later\n");
+    karo_os::testkit::tasks::put(&root.join(&spec), "# Tasks\n\n- [ ] T6 later\n");
     assert_eq!(
         all_text_at(&root, "HEAD", "9"),
         "# Tasks\n\n- [ ] T5 [touches: none] open\n- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
@@ -126,7 +126,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     );
     assert_eq!(done_text_at(&root, "HEAD", "11-none"), "");
     // the features read together answer as each read alone does, a second feature with parts of its own beside the first
-    l7r_os::testkit::tasks::put(&root.join("specs/open/features/12-more"), "- [ ] T9 more\n");
+    karo_os::testkit::tasks::put(&root.join("specs/open/features/12-more"), "- [ ] T9 more\n");
     put(
         &root,
         "specs/open/features/12-more/archive/index.json",
@@ -172,7 +172,7 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
     use std::os::unix::process::ExitStatusExt as _;
     let asked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
     let seen = std::rc::Rc::clone(&asked);
-    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(
+    let was = karo_os::spawn::answering(Some(std::rc::Rc::new(
         move |_: &std::process::Command, ask: &str| {
             seen.borrow_mut().push(ask.lines().count());
             let reply = ask.lines().map(|n| format!("1111 blob {}\n{n}\n", n.len()));
@@ -188,7 +188,7 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
     let mut out = std::collections::HashMap::new();
     batch(Path::new("/"), &mut out, &rels, &|r| format!("r:{r}"));
     batch(Path::new("/"), &mut out, &[], &str::to_owned);
-    l7r_os::spawn::answering(was);
+    karo_os::spawn::answering(was);
     assert_eq!(*asked.borrow(), [ASKED_AT_ONCE, ASKED_AT_ONCE, 1]);
     assert!(rels
         .iter()
@@ -199,7 +199,7 @@ fn a_long_batch_is_asked_a_part_at_a_time_and_reads_every_name() {
 #[test]
 fn a_part_git_fails_on_reads_as_files_that_are_not_there() {
     use std::os::unix::process::ExitStatusExt as _;
-    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(
+    let was = karo_os::spawn::answering(Some(std::rc::Rc::new(
         |_: &std::process::Command, _: &str| {
             Some(std::process::Output {
                 status: std::process::ExitStatus::from_raw(128 << 8),
@@ -209,7 +209,7 @@ fn a_part_git_fails_on_reads_as_files_that_are_not_there() {
         },
     )));
     let got = blobs(Path::new("/"), "main", "elsewhere", &["a.md"]);
-    l7r_os::spawn::answering(was);
+    karo_os::spawn::answering(was);
     assert_eq!(got["a.md"], None);
 }
 
@@ -312,7 +312,7 @@ fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
     let tmp = TempDir::new("guard-features-moves");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    l7r_os::testkit::tasks::put(&root.join("specs/open/features/9-x"), "- [ ] T1 a\n");
+    karo_os::testkit::tasks::put(&root.join("specs/open/features/9-x"), "- [ ] T1 a\n");
     let map = super::super::moved::MAP;
     put(&root, map, "9 T1\t10 T2\t2026-12-18\n");
     git_at(&root, &["add", "-A"]);
@@ -335,7 +335,7 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     let tmp = TempDir::new("guard-features-all-ticked");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &root.join("specs/open/features/9-x"),
         "- [x] T1 a\n- [ ] T2 b\n",
     );

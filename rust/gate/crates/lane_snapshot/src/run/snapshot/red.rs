@@ -2,7 +2,7 @@
 //
 // - A red that lies only in what one pass can fix (coverage, lint, format) goes to one fix-up builder (`fixup::owed`). The
 //   candidate's ref is the batch's ref, so the builder's tree starts at the candidate, and its hand-in is one commit on
-//   `refs/l7r/batch/<id>`. The next attempt is that ref's tip, nothing carried. A batch gets one fix-up: a red that the fix-up's
+//   `refs/karo/batch/<id>`. The next attempt is that ref's tip, nothing carried. A batch gets one fix-up: a red that the fix-up's
 //   own gate repeats is placed and ejected (`Fix::spent`).
 // - Any other placed red is asked of `origin/main` alone first ([`base`]), and a red the base has too files main's repair and
 //   blames no change. Then the prefix just before the change is asked, and a red that stands there is an earlier change's: a gate's red is
@@ -35,9 +35,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{short, STAGING};
-use l7r_gate_land_carry::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
-use l7r_lane_facts::runner::OPEN_FIELD;
+use karo_gate_land_base::branches::{short, STAGING};
+use karo_gate_land_carry::eject_revert::{eject, of_record, stop_list, Ejected, Ejection};
+use karo_lane_facts::runner::OPEN_FIELD;
 use serde_json::{json, Value};
 
 use super::super::{git, spec_of, HandIn, Lane, Redden};
@@ -51,7 +51,7 @@ pub(in crate::run) mod bisect;
 pub(in crate::run) mod candidate;
 pub(in crate::run) mod step;
 // the candidate's ref, the end words of a red merge, the tree's git reads, a fix-up's hunks and the bringing of a candidate onto
-// main are `l7r_gate_lane_batch`'s, whose run reads them too
+// main are `karo_gate_lane_batch`'s, whose run reads them too
 pub(in crate::run) use crate::run::snapshot_base::{
     clean, head, holds, hunks, onto, ref_of, APART, STARTED,
 };
@@ -208,7 +208,7 @@ fn eject_twice(
         hold: (!trips.is_empty()).then_some(trigger),
         repair: None,
     };
-    let stamp = l7r_gate_core::record::repo::utc_now();
+    let stamp = karo_gate_core::record::repo::utc_now();
     let what = eject(tree, &stamp, &ejection)?;
     let hold = |held: &[String]| hold_out(l, s, held, spent);
     let ask = |subject: &str, why: &str, files: &str| {
@@ -340,9 +340,9 @@ fn hold_out(l: &Lane, s: &Snap, held: &[String], spent: bool) -> Result<HeldOut,
 // The pool log's line `line`, stamped now, appended.
 fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
     use std::io::Write as _;
-    let path = common.join(l7r_text::names::POOL_LOG);
+    let path = common.join(karo_text::names::POOL_LOG);
     let mut line = line.clone();
-    line["utc"] = json!(l7r_gate_core::record::repo::utc_now());
+    line["utc"] = json!(karo_gate_core::record::repo::utc_now());
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -430,14 +430,14 @@ fn main_repair(
     let entry = crate::repairs::Entry {
         feature: spec_named(s.tree, s.id, first)?,
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: format!("main-{merge}"),
         why: "main".to_owned(),
         units: r.units.clone(),
         attempt: r.attempt.clone(),
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let repair = crate::repairs::file(l.common, &now, &entry)?;
     // the same red as that of an earlier repair still open: this repair is withdrawn, and the batch's end line asks for nothing
     if let Some(first) = (asks.same_red)(l.common, &repair, &now)? {
@@ -447,7 +447,7 @@ fn main_repair(
         format!("lane: batch {} (develop's snapshot {}) {what} - filed as integrate repair {repair}{how}; the batch ends with what landed: {}", s.id, short(s.d), r.attempt)
     };
     // where the session dispatches the builders, the end line alone asks for one
-    if !l7r_lane::tiers::runner_dispatches(l.common) {
+    if !karo_lane::tiers::runner_dispatches(l.common) {
         return Ok(said(""));
     }
     let fields =
@@ -501,14 +501,14 @@ pub(in crate::run) fn whole(
     let entry = crate::repairs::Entry {
         feature: spec_of(s.tree, s.id, first)?,
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: format!("{WHOLE}-{}", s.id),
-        why: l7r_queue::builder_queue::repairs::staged::WHY_DEVELOP.to_owned(),
+        why: karo_queue::builder_queue::repairs::staged::WHY_DEVELOP.to_owned(),
         units: r.units.clone(),
         attempt: r.attempt.clone(),
     };
-    let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let repair = crate::repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
     l.append(
         WHOLE,
         &json!({"batch": s.id, "snapshot": s.d, "repair": repair}),
@@ -520,10 +520,10 @@ pub(in crate::run) fn whole(
     let said = |how: &str| {
         format!("lane: batch {} (develop's snapshot {}) is red in {red}, a red that names no unit and so no change: not bisected (499 T34) - filed as ONE integrate repair {repair} on the whole candidate{how}, nothing ejected; the batch ends, nothing landed, and no snapshot batch forms until its commit is on develop: {}", s.id, short(s.d), r.attempt)
     };
-    if !l7r_lane::tiers::runner_dispatches(l.common) {
+    if !karo_lane::tiers::runner_dispatches(l.common) {
         return Ok(said(""));
     }
-    let why = l7r_queue::builder_queue::repairs::staged::WHY_DEVELOP;
+    let why = karo_queue::builder_queue::repairs::staged::WHY_DEVELOP;
     let fields =
         json!({"id": s.id, "snapshot": s.d, "why": why, "repair": repair, "line": said("")});
     let built = (asks.owe)(l.common, l.env, &fields)?;
@@ -547,14 +547,14 @@ pub(in crate::run) fn push_failed(
     let entry = crate::repairs::Entry {
         feature: spec_of(s.tree, s.id, first)?,
         tasks,
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: s.id.to_owned(),
         why: "push".to_owned(),
         units: vec![line.to_owned()],
         attempt: attempt.to_owned(),
     };
-    let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let repair = crate::repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
     Ok(format!("lane: batch {} (develop's snapshot {}) green but its push failed twice ({line}) - filed as integrate repair {repair}, nothing ejected: the changes stay on develop for the next snapshot: {attempt}", s.id, short(s.d)))
 }
 
@@ -591,7 +591,7 @@ pub(in crate::run) fn unmerged(
     let entry = crate::repairs::Entry {
         feature: spec_of(tree, id, first)?,
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: unmerged_key(d, &main),
         why: "main".to_owned(),
@@ -602,7 +602,7 @@ pub(in crate::run) fn unmerged(
             short(d)
         ),
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let ends = [("snapshot", d), ("main", main.as_str())];
     let repair = crate::repairs::file_with(l.common, &now, &entry, &ends)?;
     Ok(format!("lane: batch {id}: develop's snapshot {} does not merge clean with origin/main {} - filed as integrate repair {repair}; the batch ends, nothing landed", short(d), short(&main)))

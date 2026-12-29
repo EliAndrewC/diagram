@@ -5,7 +5,7 @@
 // Each tag is `[...]`, a space inside one too, followed by a space or the line's end. A moved task's old reference
 // ([`super::moved::is_old_reference`]) is passed over wherever it stands among them: a task's own file is read with its fields first, so the
 // reference its title opens with comes after their tags. Any other parenthesis ends the tags. The one reading of a line's tags, which
-// the task's classes (`l7r_lane::class_tags`) ask too: with a second one, a moved task kept its class by one and lost it by the other.
+// the task's classes (`karo_lane::class_tags`) ask too: with a second one, a moved task kept its class by one and lost it by the other.
 #[must_use]
 pub fn tagged(title: &str, tag: &str) -> bool {
     found(title, |own| own == tag).is_some()

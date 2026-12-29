@@ -2,7 +2,7 @@
 
 use super::transcript::{crates, named_clean, phases, runs, steps, union, Lint, Phase, Run};
 use super::{cli, report};
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::{json, Value};
 use std::path::Path;
 
@@ -304,13 +304,13 @@ fn events() -> String {
 fn world(dir: &Path) -> (std::path::PathBuf, std::path::PathBuf) {
     let common = dir.join("common");
     let projects = dir.join("projects");
-    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
-    std::fs::create_dir_all(common.join("l7r-events")).unwrap();
-    std::fs::write(common.join("l7r-lane/lane.jsonl"), LANE).unwrap();
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
+    std::fs::create_dir_all(common.join("karo-events")).unwrap();
+    std::fs::write(common.join("karo-lane/lane.jsonl"), LANE).unwrap();
     std::fs::write(common.join("builder-pool.log"), POOL).unwrap();
-    std::fs::write(common.join("l7r-events/468.jsonl"), events()).unwrap();
+    std::fs::write(common.join("karo-events/468.jsonl"), events()).unwrap();
     std::fs::write(
-        common.join("l7r-events/notes.txt"),
+        common.join("karo-events/notes.txt"),
         phase("s1", "lint-fix", "build", "10:01:00", "10:02:00", ""),
     )
     .unwrap();
@@ -402,7 +402,7 @@ fn a_builder_not_yet_fixed_has_no_rest() {
     let dir = crate::checks::scratch("fixup-builders-unfixed");
     let (common, projects) = world(&dir);
     let lane = LANE.replace("\"code\":0", "\"code\":1");
-    std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
+    std::fs::write(common.join("karo-lane/lane.jsonl"), lane).unwrap();
     let window = (
         epoch_iso("2026-12-05T09:00:00Z"),
         epoch_iso("2026-12-05T12:00:00Z"),
@@ -420,7 +420,7 @@ fn the_window_adds_up_finished_builders_only() {
     let dir = crate::checks::scratch("fixup-builders-window-finished");
     let (common, projects) = world(&dir);
     let lane = LANE.replace("\"code\":0", "\"code\":1");
-    std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
+    std::fs::write(common.join("karo-lane/lane.jsonl"), lane).unwrap();
     let window = (
         epoch_iso("2026-12-05T09:00:00Z"),
         epoch_iso("2026-12-05T12:00:00Z"),
@@ -461,9 +461,9 @@ fn phases_skip_a_stale_file_and_a_missing_directory() {
     let dir = crate::checks::scratch("fixup-builders-phases");
     let (common, _) = world(&dir);
     let sids = vec!["s1".to_owned()];
-    assert!(phases(&common.join("l7r-events"), &sids, f64::MAX).is_empty());
+    assert!(phases(&common.join("karo-events"), &sids, f64::MAX).is_empty());
     assert!(phases(&dir.join("nowhere"), &sids, 0.0).is_empty());
-    let got = phases(&common.join("l7r-events"), &sids, 0.0);
+    let got = phases(&common.join("karo-events"), &sids, 0.0);
     assert_eq!(got["s1"].len(), 15);
 }
 
@@ -527,7 +527,7 @@ fn the_door() {
     let bad = ask(&["--common", &c, "--since", "2026-12-06T00:00:00Z"], now);
     assert!(bad.stderr.contains("--since the earlier"), "{}", bad.stderr);
     let none = ask(&["--common", &p], now).stderr;
-    assert!(none.contains("no l7r-lane/lane.jsonl there"), "{none}");
+    assert!(none.contains("no karo-lane/lane.jsonl there"), "{none}");
     let got = ask(&["--common", &c, "--projects", &p], now);
     assert_eq!(got.code, 0);
     let (out, head) = (

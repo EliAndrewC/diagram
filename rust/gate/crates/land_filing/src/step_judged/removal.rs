@@ -8,8 +8,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_task_brief::pool_hold::run::prioritize;
-use l7r_lane::pool_hold::{self, named, run};
+use karo_gate_task_brief::pool_hold::run::prioritize;
+use karo_lane::pool_hold::{self, named, run};
 use serde_json::Value;
 
 // A task as the lists name it, `standalone S9` or `529 T05`, by the id its row gives, `S9` or `F529.T05`.
@@ -56,7 +56,7 @@ pub(super) fn placed(tree: &Path, text: &str, step: &str, utc: &str) -> String {
         let (feature, task) = n.split_once(' ').unwrap_or(("", n));
         prioritize::run(tree, (task, feature, false), utc)
     };
-    let common = l7r_gate_core::codeid::common_git_dir(tree).unwrap_or_default();
+    let common = karo_gate_core::codeid::common_git_dir(tree).unwrap_or_default();
     let list =
         || run::worked(&common).map_or_else(|| run::standing_priority(&common), |r| r.priority);
     let gm: Vec<String> = named::read(&common).into_iter().map(|n| n.name).collect();

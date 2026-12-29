@@ -1,6 +1,6 @@
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.selected_by_change
-// A CHANGED CRATE'S OWN TESTS THAT REACH ITS CHANGE: `make builder-checks`' tests, `l7r-gate rust test --reaching --crate <dirs>`.
+// A CHANGED CRATE'S OWN TESTS THAT REACH ITS CHANGE: `make builder-checks`' tests, `karo-gate rust test --reaching --crate <dirs>`.
 // Running every test of each changed crate cost over an hour of test time in a day of builders' checks, and a selection by reach was
 // modeled to save over a quarter of it and to miss none of the 29 real reds whose tests were found
 // (`docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
@@ -46,10 +46,10 @@ pub(super) const FLAG: &str = "--reaching";
 const AFTER: &str = "--after";
 // The variable that names the list of what they wrote. The list has a file of its own, since a build older than it takes any other words of
 // the pipe for a red.
-const WROTE: &str = "L7R_CHECKS_WROTE";
+const WROTE: &str = "KARO_CHECKS_WROTE";
 // The variable that hands this run the reading of the tree that the checks beside it go by, worded as `untracked::READ`'s: taken for the
 // first pick and for the crates the change is of, and under a name of its own, since the tests it starts must see the disk as it is.
-pub(super) const TREE: &str = "L7R_PICK_TREE";
+pub(super) const TREE: &str = "KARO_PICK_TREE";
 
 // What the checks beside a run answered.
 #[derive(Debug, PartialEq, Eq)]
@@ -78,7 +78,7 @@ pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 // build (`kept/joined.rs`) it has nothing left to compile. Where none was joined, the first crate after an edit compiles the edited one
 // too and is wide, and each after it compiles itself alone and need not wait for a wide slot.
 pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) -> Ran {
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = phase::opened(world, "check", &[manifest], began);
     let told = inputs
         .filter(|k| !k.git_dir.is_empty())
@@ -213,17 +213,17 @@ fn unbuilt(root: &Path, base: &str, files: &BTreeSet<String>) -> Option<Reply> {
 // at once for them all: the delta, the ids of its files and the changed lines each asked git of every file for themselves.
 fn picked(world: &World, found: &[PathBuf]) -> (Option<Kept>, Result<Picks, Unpicked>) {
     let mut read = None;
-    let picks = l7r_base::untracked::held(|| picked_by(world, found, &mut read));
+    let picks = karo_base::untracked::held(|| picked_by(world, found, &mut read));
     (read, picks)
 }
 
 // Whether the files that `inputs` was read from stand as in the reading of the tree handed on ([`TREE`]), where there is one. The change is
 // taken from that reading and the keys from the disk, so after an edit between the two a key holds code that no test was picked for.
 fn as_read(root: &Path, inputs: &Kept) -> bool {
-    let Some(tree) = l7r_base::untracked::read_tree(root) else {
+    let Some(tree) = karo_base::untracked::read_tree(root) else {
         return true;
     };
-    let moved = l7r_base::untracked::moved(root);
+    let moved = karo_base::untracked::moved(root);
     let paths: Vec<&str> = moved.iter().map(String::as_str).collect();
     let args = [&["ls-tree", "-z", &tree, "--"][..], &paths].concat();
     let rows = kept::git_z(root, &args);
@@ -379,7 +379,7 @@ fn tested(
     };
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
     let pick = || phase::stretch(world, "reach-pick", &found, || picked(world, &found));
-    let first = l7r_base::untracked::given(&world.root.var(TREE), pick);
+    let first = karo_base::untracked::given(&world.root.var(TREE), pick);
     let (read, got) = match word(args) {
         Word::Go => first,
         Word::Again if stands(world, &found, &first) => first,

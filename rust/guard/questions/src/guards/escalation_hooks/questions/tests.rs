@@ -5,11 +5,11 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 use super::{may_answer, note, stop, write_fields, RETURN};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::iso::epoch;
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
-use l7r_records::gm_questions::{ask, close, keep, open, read, Level, New};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::iso::epoch;
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
+use karo_records::gm_questions::{ask, close, keep, open, read, Level, New};
 
 // 10 AM on the GM's clock.
 const NOW: &str = "2026-12-20T15:00:00Z";

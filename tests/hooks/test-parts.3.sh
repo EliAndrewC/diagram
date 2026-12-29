@@ -10,14 +10,14 @@
 # and ends with its store filled, and a tree skipping on another tree's stamp reads the rendering at THAT key, never its own stale one.
 set -u
 # run always as under a lane fix-up's attempt that keeps hooks, its red attempt the same (470 T117): the fixture's recipes must not see it
-export L7R_LANE_ATTEMPT=lane-1-1 L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks"
+export KARO_LANE_ATTEMPT=lane-1-1 KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks"
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 pass=0 fail=0
 check() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "FAIL: $1"; fi; }
 D=$(mktemp -d)
 trap 'rm -rf "$D"' EXIT
 A="$D/a"; B="$D/b"
-GATES="review-gate entry-gate claims-gate cohort-gate plan-gate static-run review-tree l7r-gate"
+GATES="review-gate entry-gate claims-gate cohort-gate plan-gate static-run review-tree karo-gate"
 OTHERS="sync-with-main land-tooling state-sync"
 mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/.settings" "$A/.tooling/logs"
 git -C "$A" init -q -b main
@@ -26,24 +26,24 @@ for g in $GATES; do stub "$A/scripts/gates/$g.sh"; done
 for g in $OTHERS; do stub "$A/scripts/$g.sh"; done
 stub "$A/tests/hooks/parts.sh"; stub "$A/scripts/hooks/fx-hooks.sh"
 # the guard's binary is the real one, asked in the FIXTURE's tree (a suite's key is its own files' there); the gate's launcher does nothing
-BIN=$(L7R_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/l7r-guard.sh" < /dev/null 2> "$D/guard-fresh")
+BIN=$(KARO_GUARD_PRINT_FRESH=1 "$ROOT/scripts/hooks/karo-guard.sh" < /dev/null 2> "$D/guard-fresh")
 # no fresh binary, no fixture (451 T449): a wrapper exec'ing an empty path failed 14 cases for a cause none named
 [ -n "$BIN" ] || { echo "hooks-test: the guard does not build - $(head -1 "$D/guard-fresh")" >&2; exit 1; }
-printf '#!/bin/sh\n[ -z "$L7R_GUARD_PRINT_FRESH" ] || exec env -u L7R_SUITE_OTHER "%s/scripts/hooks/l7r-guard.sh" "$@"\nL7R_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/l7r-guard.sh"
-chmod +x "$A/scripts/hooks/l7r-guard.sh"
-# (L7R_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
+printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || exec env -u KARO_SUITE_OTHER "%s/scripts/hooks/karo-guard.sh" "$@"\nKARO_GUARD_TREE=$(cd "$(dirname "$0")/../.." && pwd) exec "%s" "$@"\n' "$ROOT" "$BIN" > "$A/scripts/hooks/karo-guard.sh"
+chmod +x "$A/scripts/hooks/karo-guard.sh"
+# (KARO_SUITE_OTHER unset there: a kept guard older than the real tree would leave the stamps this file is about unwritten)
 cp "$HERE/hookrun.sh" "$A/tests/hooks/"
 # a stub guard's suite: it counts its run in its tree and renders one refusal, the wording its own
 suite() { # <tree> <guard, as its messages name it> <wording>
   cat > "$1/tests/hooks/test-$2.sh" <<EOF
 #!/bin/sh
 echo ran >> "\$(dirname "\$0")/../../runs-$2"
-mkdir -p "\$L7R_MESSAGE_CORPUS"
-printf '{"guard":"$2","event":"PreToolUse","kind":"refuse","text":"$3"}\n' >> "\$L7R_MESSAGE_CORPUS/messages.jsonl"
+mkdir -p "\$KARO_MESSAGE_CORPUS"
+printf '{"guard":"$2","event":"PreToolUse","kind":"refuse","text":"$3"}\n' >> "\$KARO_MESSAGE_CORPUS/messages.jsonl"
 EOF
   chmod +x "$1/tests/hooks/test-$2.sh"
 }
-for g in $GATES $OTHERS l7r-guard parts; do suite "$A" "$g" "the wording of $g"; done
+for g in $GATES $OTHERS karo-guard parts; do suite "$A" "$g" "the wording of $g"; done
 suite "$A" fx-hooks "the old wording of fx"
 printf 'runs-*\n' > "$A/.gitignore"
 printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/.tooling/logs/guard-messages.tsv"
@@ -52,12 +52,12 @@ uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks
 mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing-program-hook"
 # the recipes, as a session's shell runs them: none of the outer run's make state, never every suite forced, and never the outer run's
 # HOOKS_OWN - a `make hooks-test HOOKS_OWN=<rev>` exports it to every recipe, and the fixture has no such rev (464 T116: 8 passed, 16 failed) -
-# nor the lane's attempt (470 T117): a fix-up's `make land` that keeps hooks exports L7R_LANE_ATTEMPT and L7R_KEPT_ACROSS to every
+# nor the lane's attempt (470 T117): a fix-up's `make land` that keeps hooks exports KARO_LANE_ATTEMPT and KARO_KEPT_ACROSS to every
 # suite, the fixture's first runs marked its suites green at that attempt and its later runs held them there unrun, so the changed
 # wordings were never rendered (lane-168's fix-up r218, 2026-12-05 02:16Z: 10 failed, green alone). This suite runs under both (above).
 # Nor the outer run's SUITE (484 T12): a `make hooks-test SUITE=<name>` leaves `SUITE=parts.3` in this shard's environment, and the
 # fixture's `make guard-messages` then asked for that suite in a tree that has none (2 of 49 failed, green run alone).
-mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
+mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u KARO_LANE_ATTEMPT -u KARO_KEPT_ACROSS make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
 owed() { printf '%s\n' "$1" | grep -c "NOT REVIEWED: $2 "; }
 
@@ -79,7 +79,7 @@ done
 out=$(mk "$A" hooks-test HOOKS_JOBS=2 LAST_RUN_OK="a reason")
 check "... and takes one it reads, and an escape" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 printf 'over:\n\t@$(MAKE) --no-print-directory -f "$(REAL)" hooks-test\n' > "$D/over.mk"
-over() { ( cd "$A" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$D/over.mk" over REAL="$ROOT/Makefile" "$@" 2>&1 ); }
+over() { ( cd "$A" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u KARO_LANE_ATTEMPT -u KARO_KEPT_ACROSS make --no-print-directory -f "$D/over.mk" over REAL="$ROOT/Makefile" "$@" 2>&1 ); }
 out=$(over CRATE=x)
 check "... and under another make, that make's own variables" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 rc=0; out=$(over HOOKS_ONLY=x) || rc=$?
@@ -99,37 +99,37 @@ check "... and its own store holds every wording" '[ "$(mk "$B" guard-messages |
 # told of no attempt runs the suite and stamps for every reader. The gate's launcher here records what it is asked.
 C="$D/c"; git -C "$A" worktree add -q --detach "$C" HEAD
 stamps() { grep '^stamp --write' "$D/stamp-calls"; : > "$D/stamp-calls"; }
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\n[ "$2" != --key ] || echo k0\nexit 0\n' "$D" > "$C/scripts/gates/l7r-gate.sh"
-mk "$C" hooks-test L7R_LANE_ATTEMPT=lane-1-1 > /dev/null
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\n[ "$2" != --key ] || echo k0\nexit 0\n' "$D" > "$C/scripts/gates/karo-gate.sh"
+mk "$C" hooks-test KARO_LANE_ATTEMPT=lane-1-1 > /dev/null
 check "an attempt that keeps no suite stamps the hooks area for every reader" '[ "$(stamps)" = "stamp --write hooks k0" ]'
 printf '# the fix-up\n' >> "$C/tests/hooks/test-state-sync.sh"
-out=$(mk "$C" hooks-test L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks")
+out=$(mk "$C" hooks-test KARO_LANE_ATTEMPT=lane-1-2 KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks")
 check "a suite kept across the fix-up is not run, and the area is stamped for that attempt alone" '[ "$(runs "$C" state-sync)" = 0 ] && [ "$(stamps)" = "stamp --write hooks k0 --this-attempt" ] && case $out in *"stamped for attempt lane-1-2 alone, 1 kept across a fix-up"*) true ;; *) echo "$out"; false ;; esac'
 mk "$C" hooks-test > /dev/null
 check "the next gate runs the kept suite and stamps for every reader" '[ "$(runs "$C" state-sync)" = 1 ] && [ "$(stamps)" = "stamp --write hooks k0" ]'
 printf '# another fix-up\n' >> "$C/tests/hooks/test-state-sync.sh"
-out=$(mk "$C" hooks-test L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks")
+out=$(mk "$C" hooks-test KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks")
 check "with no attempt named nothing is stamped, and the run says so" 'case $out in *"no hooks stamp written: 1 kept across a fix-up"*) true ;; *) echo "$out"; false ;; esac && [ -z "$(stamps)" ]'
 
 # standalone S9: SO DOES `make done`, whose stamps and green record vouch for the crate checks a fix-up kept unrun. The real recipe runs
 # with every sub-make a no-op and the launcher above, which answers `state verified-done` and `state kept-for` as `verified` says.
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\ncase "$1 $2" in "state verified-done") [ -e "%s/verified" ] ;; "state kept-for") cat "%s/verified" ;; esac\n' "$D" "$D" "$D" > "$C/scripts/gates/l7r-gate.sh"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\ncase "$1 $2" in "state verified-done") [ -e "%s/verified" ] ;; "state kept-for") cat "%s/verified" ;; esac\n' "$D" "$D" "$D" > "$C/scripts/gates/karo-gate.sh"
 greens() { grep -E '^(stamp --write|state write)' "$D/stamp-calls" | tr '\n' ';'; : > "$D/stamp-calls"; }
 gate() { : > "$D/stamp-calls"; mk "$C" done MAKE=true IDLE_CTX=0 "$@"; }
-out=$(gate L7R_LANE_ATTEMPT=lane-1-1); got=$(greens)
-check "a make done told to keep nothing is green for every reader" '[ "$got" = "stamp --write diagram;stamp --write page;state write green-local done;" ] || { echo "$got $out"; false; }'
-out=$(gate L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
-check "a make done told to keep crate checks across a fix-up is green for its own attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;stamp --write page --this-attempt;state write green-local done --this-attempt;" ] || { echo "$got $out"; false; }'
+out=$(gate KARO_LANE_ATTEMPT=lane-1-1); got=$(greens)
+check "a make done told to keep nothing is green for every reader" '[ "$got" = "stamp --write karo;stamp --write page;state write green-local done;" ] || { echo "$got $out"; false; }'
+out=$(gate KARO_LANE_ATTEMPT=lane-1-2 KARO_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
+check "a make done told to keep crate checks across a fix-up is green for its own attempt alone" '[ "$got" = "stamp --write karo --this-attempt;stamp --write page --this-attempt;state write green-local done --this-attempt;" ] || { echo "$got $out"; false; }'
 echo --this-attempt > "$D/verified"
-out=$(gate L7R_LANE_ATTEMPT=lane-1-2); got=$(greens)
-check "a make done standing on an attempt's green renews it for that attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;state write green-local done reused;" ] || { echo "$got $out"; false; }'
+out=$(gate KARO_LANE_ATTEMPT=lane-1-2); got=$(greens)
+check "a make done standing on an attempt's green renews it for that attempt alone" '[ "$got" = "stamp --write karo --this-attempt;state write green-local done reused;" ] || { echo "$got $out"; false; }'
 : > "$D/verified"
-out=$(gate L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
-check "... and one standing on a whole green renews it for every reader" '[ "$got" = "stamp --write diagram;state write green-local done reused;" ] || { echo "$got $out"; false; }'
+out=$(gate KARO_LANE_ATTEMPT=lane-1-2 KARO_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
+check "... and one standing on a whole green renews it for every reader" '[ "$got" = "stamp --write karo;state write green-local done reused;" ] || { echo "$got $out"; false; }'
 # F532.T67: THE PORT IS ANSWERED BY THE PROJECT'S OWN PROGRAM. One that gives no answer is said, and never read as rust-only: the reference step
 # was then skipped with a word that the switch stood there. The seed roll, which only an answer of integrated leaves out, runs too.
 rm "$D/verified"
-port() { printf '#!/bin/sh\ncase "$1 $2 $3" in "switches state port") %s ;; "state verified-done "*) exit 1 ;; esac\n' "$1" > "$C/scripts/gates/l7r-gate.sh"; gate; }
+port() { printf '#!/bin/sh\ncase "$1 $2 $3" in "switches state port") %s ;; "state verified-done "*) exit 1 ;; esac\n' "$1" > "$C/scripts/gates/karo-gate.sh"; gate; }
 out=$(port 'echo rust-only')
 check "a make done rolls the seeds and skips its reference step at rust-only" 'case $out in *"reference step SKIPPED"*"== seeds =="*) true ;; *) echo "$out"; false ;; esac'
 out=$(port 'echo integrated')
@@ -182,18 +182,18 @@ check "... nor the first tree, for the other's run between" '[ "$(runs "$B" stat
 # feature 451 T414: A RED SUITE'S LOG OUTLIVES THE RUN, in the COMMON git directory (a linked tree's failure under the main tree's .git),
 # named by the run's FAIL line and handed to the event line's writer; the run's green suites keep none. The gate's launcher here records
 # what it is asked, so the Phase call's spans are read as they left the recipe.
-printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/gate-calls"\nexit 0\n' "$D" > "$B/scripts/gates/l7r-gate.sh"
+printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/gate-calls"\nexit 0\n' "$D" > "$B/scripts/gates/karo-gate.sh"
 printf '#!/bin/sh\necho "case 7: the state-sync case FAILED"\nexit 1\n' > "$B/tests/hooks/test-fx-hooks.sh"
 out=$(mk "$B" hooks-test)
 kept=$(printf '%s\n' "$out" | sed 's/\x1b\[[0-9;]*m//g' | sed -n 's/^HOOK TESTS FAILED: fx-hooks\.sh (whole log kept: \(.*\))$/\1/p')
-check "the FAIL line names the kept log, in the common git directory" 'case $kept in "$A/.git/l7r-hooks-failed/"*-fx-hooks.sh-p*.log) true ;; *) echo "$out"; false ;; esac'
+check "the FAIL line names the kept log, in the common git directory" 'case $kept in "$A/.git/karo-hooks-failed/"*-fx-hooks.sh-p*.log) true ;; *) echo "$out"; false ;; esac'
 check "the kept log holds the suite's whole log" '[ -f "$kept" ] && grep -q "case 7: the state-sync case FAILED" "$kept"'
-check "only the red suite's log is kept" '[ "$(ls "$A/.git/l7r-hooks-failed" | wc -l)" -eq 1 ]'
-check "the event line's span carries the kept log" 'grep -qx "suite:[0-9.]*:[0-9.]*:1:fx-hooks.sh:l7r-hooks-failed/${kept##*/}" <<<"$(grep "event-log phase" "$D/gate-calls" | tr " " "\n")"'
+check "only the red suite's log is kept" '[ "$(ls "$A/.git/karo-hooks-failed" | wc -l)" -eq 1 ]'
+check "the event line's span carries the kept log" 'grep -qx "suite:[0-9.]*:[0-9.]*:1:fx-hooks.sh:karo-hooks-failed/${kept##*/}" <<<"$(grep "event-log phase" "$D/gate-calls" | tr " " "\n")"'
 
 # feature 451 T449: NO FRESH GUARD BINARY, NO FIXTURE RUN - the recipe stops on the build's reason, the line print-fresh writes, and
 # runs no suite (on 2026-11-27 they ran, and failed for a cause none named)
-printf '#!/bin/sh\n[ -z "$L7R_GUARD_PRINT_FRESH" ] || { echo "error: linking with \\`cc\\` failed: exit status: 1" >&2; exit 1; }\nexec "%s" "$@"\n' "$BIN" > "$B/scripts/hooks/l7r-guard.sh"
+printf '#!/bin/sh\n[ -z "$KARO_GUARD_PRINT_FRESH" ] || { echo "error: linking with \\`cc\\` failed: exit status: 1" >&2; exit 1; }\nexec "%s" "$@"\n' "$BIN" > "$B/scripts/hooks/karo-guard.sh"
 s0=$(runs "$B" state-sync)
 out=$(mk "$B" hooks-test)
 check "no fresh guard: the run stops on the build's first error" 'case $out in *"hooks-test: the guard does not build - error: linking with \`cc\` failed: exit status: 1"*) true ;; *) echo "$out"; false ;; esac'
@@ -225,7 +225,7 @@ f1=$(runs "$A" fx-hooks); mk "$A" hooks-test > /dev/null
 check "... and stamped at its real key: the full run skips it" '[ "$(runs "$A" fx-hooks)" = "$f1" ]'
 # what the run waits on is said while it waits, not at its end (S123): the suite here is in line for a compiler place, then runs
 cp "$A/tests/hooks/test-fx-hooks.sh" "$D/fx-suite"
-sed '2a w=$L7R_SUITE_WAITS/$$-1; echo "1 b9 (pid 1): cargo test fx_cases" > "$w"; till "cargo test fx_cases"; echo 2 >> "$w"; echo "a case of fx"; till "last line: a case of fx"' "$D/fx-suite" \
+sed '2a w=$KARO_SUITE_WAITS/$$-1; echo "1 b9 (pid 1): cargo test fx_cases" > "$w"; till "cargo test fx_cases"; echo 2 >> "$w"; echo "a case of fx"; till "last line: a case of fx"' "$D/fx-suite" \
   | sed "2a till() { n=0; until grep -q \"\$1\" '$D/said' || [ \$n -ge 300 ]; do sleep 0.1; n=\$((n + 1)); done; }" > "$A/tests/hooks/test-fx-hooks.sh"
 (export HOOKS_PROGRESS_S=0.1; mk "$A" guard-messages SUITE=fx-hooks) > "$D/said"; out=$(cat "$D/said")
 check "a run says at once what it is about to do" 'case $out in "guard-messages: the guard is made ready, then the suite of fx-hooks runs"*) true ;; *) echo "$out"; false ;; esac'
@@ -233,11 +233,11 @@ check "... that its suite waits for a compiler place, and for which build" 'case
 check "... and then the last line of its log" 'case $out in *" s so far: running, its last line: a case of fx"*) true ;; *) echo "$out"; false ;; esac'
 cp "$D/fx-suite" "$A/tests/hooks/test-fx-hooks.sh"
 # a run in the background holds a stdin that never ends: no step of the target reads it (527 T36), shown by a launcher that would
-cp "$A/scripts/hooks/l7r-guard.sh" "$D/launcher"; mkfifo "$D/open"; exec 9<> "$D/open"
-sed '1a cat > /dev/null' "$D/launcher" > "$A/scripts/hooks/l7r-guard.sh"
+cp "$A/scripts/hooks/karo-guard.sh" "$D/launcher"; mkfifo "$D/open"; exec 9<> "$D/open"
+sed '1a cat > /dev/null' "$D/launcher" > "$A/scripts/hooks/karo-guard.sh"
 ( export ROOT; export -f mk; timeout 60 bash -c 'mk "$1" guard-messages' mk "$A" <&9 > /dev/null 2>&1 ); rc=$?
 check "guard-messages ends under a stdin held open" '[ "$rc" != 124 ]'
-exec 9>&-; cp "$D/launcher" "$A/scripts/hooks/l7r-guard.sh"
+exec 9>&-; cp "$D/launcher" "$A/scripts/hooks/karo-guard.sh"
 # a split suite: every shard runs, each shard's wording judged
 stub "$A/scripts/hooks/sx-hooks.sh"; suite "$A" sx-hooks.1 "the wording of the first shard"; suite "$A" sx-hooks.2 "the wording of the second shard"
 out=$(mk "$A" guard-messages SUITE=sx-hooks.sh)
@@ -275,7 +275,7 @@ rm -f "$M/yy-hooks.sh.jsonl"
 # workflow-hooks' old wordings until it ran those suites here. Now that suite's key at this tree's content picks its rendering; with
 # none at it, the suite is named with its run here and nothing of it is owed or cleared. Here state-sync, out of the store, renders
 # fx-hooks' wordings: a rendering at another tree's key alone, then a newer one there beside one at this tree's key.
-ssk=$(cd "$A" && scripts/hooks/l7r-guard.sh deps --keys state-sync.sh | awk '{ print $2 }')
+ssk=$(cd "$A" && scripts/hooks/karo-guard.sh deps --keys state-sync.sh | awk '{ print $2 }')
 mv "$M/state-sync.sh.jsonl" "$D/ss-store"; mv "$R/state-sync.sh@$ssk.jsonl" "$D/ss-keyed"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"a wording of fx at another tree'"'"'s content"}\n' > "$R/state-sync.sh@ffffffffffffffff.jsonl"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
@@ -294,7 +294,7 @@ check "its rendering at this tree's key is judged, the newer one at another tree
 mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held
-# test-l7r-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
+# test-karo-guard.sh "unchanged since it last went green" on a key a pool tree's run had stamped, while the tier's own runs of that key
 # had been red since check-1591 (477 T73), so a red seen only in the tier stayed hidden. A tier run (HOOKS_OWN) skips a suite only at
 # a key a tier run stamped green; a tier stamp still counts for every other run. fx-hooks, changed since HEAD, is green-stamped above
 # by guard-messages SUITE= and the full run alone.
@@ -330,7 +330,7 @@ check "... and refuses a guard with no suite, naming the form" '[ "$rc" != 0 ] &
 # 524 T92: A FILE EDITED WHILE THE SUITES RUN IS STAMPED GREEN BY NEITHER STAMP. The suites were keyed as the run started and the hook
 # paths hashed as it ended, so an edit in between was stamped with no suite run on it. fx-hooks' suite here appends to the file that
 # `edit-fx` names as it runs; the gate's launcher answers `stamp` as the real one does, its key every script's content.
-printf '#!/bin/sh\ncd "$(dirname "$0")/../.." || exit 1\nk=$(cat scripts/*.sh scripts/*/*.sh tests/hooks/*.sh | sha256sum | cut -c1-16)\ncase "$1 $2" in "stamp --key") echo "$k" ;; "stamp --write") [ "$#" -lt 4 ] || [ "$4" = "$k" ] || exit 1; echo "$k" > .git/area-stamp ;; esac\nexit 0\n' > "$A/scripts/gates/l7r-gate.sh"
+printf '#!/bin/sh\ncd "$(dirname "$0")/../.." || exit 1\nk=$(cat scripts/*.sh scripts/*/*.sh tests/hooks/*.sh | sha256sum | cut -c1-16)\ncase "$1 $2" in "stamp --key") echo "$k" ;; "stamp --write") [ "$#" -lt 4 ] || [ "$4" = "$k" ] || exit 1; echo "$k" > .git/area-stamp ;; esac\nexit 0\n' > "$A/scripts/gates/karo-gate.sh"
 suite "$A" fx-hooks "the old wording of fx"
 for k in $(mk "$A" hooks-test | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p'); do mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture > /dev/null; done
 printf 'r="$(dirname "$0")/../.."; [ ! -f "$r/edit-fx" ] || echo "# edited" >> "$r/$(cat "$r/edit-fx")"\n' >> "$A/tests/hooks/test-fx-hooks.sh"
@@ -357,7 +357,7 @@ cp "$D/fx-kept" "$A/scripts/hooks/fx-hooks.sh"; rm "$A/edit-fx"
 # left" (shell-check-hooks and source-block-hooks, lane-567-2, 2026-12-17). Here land-tooling's suite, its wording the same, changes
 # so it runs, and its run removes state-sync's keyed renderings as that other tree's run did; state-sync is skipped at its stamp.
 s0=$(runs "$A" state-sync)
-printf '#!/bin/sh\nrm -f "$(dirname "$0")/../../.git/hooks-test/rendered/state-sync.sh@"*\necho ran >> "$(dirname "$0")/../../runs-land-tooling"\nmkdir -p "$L7R_MESSAGE_CORPUS"\nprintf '"'"'{"guard":"land-tooling","event":"PreToolUse","kind":"refuse","text":"the wording of land-tooling"}\\n'"'"' >> "$L7R_MESSAGE_CORPUS/messages.jsonl"\n' > "$A/tests/hooks/test-land-tooling.sh"
+printf '#!/bin/sh\nrm -f "$(dirname "$0")/../../.git/hooks-test/rendered/state-sync.sh@"*\necho ran >> "$(dirname "$0")/../../runs-land-tooling"\nmkdir -p "$KARO_MESSAGE_CORPUS"\nprintf '"'"'{"guard":"land-tooling","event":"PreToolUse","kind":"refuse","text":"the wording of land-tooling"}\\n'"'"' >> "$KARO_MESSAGE_CORPUS/messages.jsonl"\n' > "$A/tests/hooks/test-land-tooling.sh"
 out=$(mk "$A" hooks-test)
 check "a rendering removed by another run during the fan-out does not fail the skipped suite's gather" '[ "$(runs "$A" state-sync)" = "$s0" ] && [ "$(runs "$A" land-tooling)" -ge 2 ] && case $out in *"no rendering at its stamp"*|*"guard-messages-store"*) echo "$out"; false ;; *) true ;; esac'
 check "... and the skipped suite's wording is still in the tree's store" 'grep -q "the wording of state-sync" "$A/.git/hooks-test/messages/state-sync.sh.jsonl"'
@@ -373,7 +373,7 @@ check "a suite on no roster fails the run, named" '[ "$(runs "$A" stray)" = 0 ] 
 rm "$A/tests/hooks/test-stray.sh"
 
 # A LIGHT TREE RUNS ITS SUITE AS A BUILDER TREE DOES (500 T18, the GM 2026-12-21): 500 T09 had skipped it there, its messages left to
-# the landing tier; the suite now runs on develop's kept guard (test-l7r-gate.11.sh holds the shim to it, no cargo run)
+# the landing tier; the suite now runs on develop's kept guard (test-karo-gate.11.sh holds the shim to it, no cargo run)
 git -C "$A" worktree add -q --detach "$D/light9" HEAD
 out=$(mk "$D/light9" guard-messages SUITE=fx-hooks)
 check "a light tree's SUITE= runs its suite once, nothing skipped" '[ "$(runs "$D/light9" fx-hooks)" = 1 ] && case $out in *"a light tree"*) echo "$out"; false ;; *"fx-hooks"*"green"*) true ;; *) echo "$out"; false ;; esac'

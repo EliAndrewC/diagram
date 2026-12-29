@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::series::Series;
+use karo_records::features::archive::series::Series;
 
 // The one feature whose `backfill.md` this rolls (another feature's file of that name is a record of its own kind).
 pub const FEATURE: &str = "413-money-tooltip-on-the-record";

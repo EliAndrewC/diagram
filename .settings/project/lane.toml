@@ -4,5 +4,5 @@
 # `shell` it is given, none where that is null. `idle` is asked by the watchdog at each look: what stands empty with work waiting, its `name`,
 # its `line` (`{minutes}` is put in as it is said) and its `evidence`.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-sweep = "scripts/gates/l7r-gate.sh project rust/maps/lane lane sweep"
-idle = "scripts/gates/l7r-gate.sh project rust/maps/lane lane idle"
+sweep = "scripts/gates/karo-gate.sh project rust/maps/lane lane sweep"
+idle = "scripts/gates/karo-gate.sh project rust/maps/lane lane idle"

@@ -48,7 +48,7 @@ fn a_named_claim_is_owed_a_check_and_the_rest_are_cleared() {
     let index = obj(&json!({"k#1": was, "k#2": was, "k#3": was}));
     let mixed = "{\"commit\": \"c1\", \"dirty\": {\"rust/gate/x.rs\": \"b7\"}}";
     let record = |build| {
-        l7r_gate_core::build::with(build, false, || {
+        karo_gate_core::build::with(build, false, || {
             record_triage(
                 &index,
                 &units,
@@ -78,7 +78,7 @@ fn a_named_claim_is_owed_a_check_and_the_rest_are_cleared() {
 
 #[test]
 fn an_empty_reply_is_said() {
-    let root = l7r_gate_core::checks::scratch("claims-triage-empty");
+    let root = karo_gate_core::checks::scratch("claims-triage-empty");
     std::fs::write(root.join("r.md"), " \n").unwrap();
     let path = root.join("r.md").to_string_lossy().into_owned();
     let mut warned = String::new();

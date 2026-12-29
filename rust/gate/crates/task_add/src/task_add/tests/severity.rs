@@ -1,6 +1,6 @@
 // `BUGFIX=` says how bad a bug is, by what happened, in place of a bare 1.
 
-use l7r_lane::class_tags::severity::ALL;
+use karo_lane::class_tags::severity::ALL;
 
 use super::asks::{by_hand, laid, last, ANSWERS};
 use super::own_file::changed;

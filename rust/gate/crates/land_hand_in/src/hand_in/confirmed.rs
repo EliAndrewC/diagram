@@ -24,9 +24,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_comments::comment_form::only::more_than;
-use l7r_gate_task_tree::builder_tree::GREENS;
-use l7r_os::kept_build::LAUNCHER;
+use karo_gate_comments::comment_form::only::more_than;
+use karo_gate_task_tree::builder_tree::GREENS;
+use karo_os::kept_build::LAUNCHER;
 
 use super::super::unfinished::{git_dir, lines};
 use super::{crates_of, io, kept_work, must, Hand};
@@ -51,14 +51,14 @@ struct Green {
     crates: Vec<String>,
 }
 
-// The script `rel` that answers for `tree`: its own, or in another project (`L7R_PROJECT_TREE`, which its Makefile exports) that of the
+// The script `rel` that answers for `tree`: its own, or in another project (`KARO_PROJECT_TREE`, which its Makefile exports) that of the
 // kept build this program was started from. None in a tree that holds our launcher and not the script: its base is older than the script.
 fn script(tree: &Path, rel: &str) -> Option<PathBuf> {
     let ours = tree.join(LAUNCHER).is_file();
-    let at = if ours || l7r_text::env::var("L7R_PROJECT_TREE").is_empty() {
+    let at = if ours || karo_text::env::var("KARO_PROJECT_TREE").is_empty() {
         tree.join(rel)
     } else {
-        l7r_os::kept_build::script(tree, rel)
+        karo_os::kept_build::script(tree, rel)
     };
     Some(at).filter(|s| s.is_file())
 }
@@ -94,8 +94,8 @@ fn differ(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
 // Whether `path` stands where no code does, whatever changes in it.
 fn beside(path: &str) -> bool {
     path.starts_with("specs/")
-        || l7r_text::logs_dir::holds(path)
-        || path.starts_with("docs/") && !l7r_text::settings_dir::holds(path)
+        || karo_text::logs_dir::holds(path)
+        || path.starts_with("docs/") && !karo_text::settings_dir::holds(path)
 }
 
 // Whether `path` is a document by its place or its kind: an edit of it, a conflict resolved there among them, asks no crate's green of a
@@ -114,7 +114,7 @@ fn code(tree: &Path, from: &str, now: &str) -> Result<Vec<String>, String> {
 // The crates of the code `changed` that no green over the same code as `now` names. None in a light tree, which can test no crate: its
 // hand-in has taken the change as a deletion alone (`light.rs`), and promotion tests it.
 fn owed(tree: &Path, changed: &[String], now: &str, greens: &[Green]) -> Vec<String> {
-    if l7r_text::builder_pool::is_light(tree) {
+    if karo_text::builder_pool::is_light(tree) {
         return Vec::new();
     }
     let mut crates = crates_of(tree, changed.iter().map(String::as_str));
@@ -145,7 +145,7 @@ fn untested(crates: &[String]) -> String {
 // alone, since a script that knows no such question may exit 0.
 fn stands(tree: &Path, writer: &Path, now: &str) -> bool {
     let mut script = std::process::Command::new(writer);
-    l7r_os::spawn::output(script.args(["stands", now]).current_dir(tree))
+    karo_os::spawn::output(script.args(["stands", now]).current_dir(tree))
         .is_ok_and(|o| o.stdout == b"stands\n")
 }
 
@@ -231,9 +231,9 @@ pub(super) fn applied(hand: &Hand) {
 // Why the work may not go in where the tree's last kept check ended red and nothing has moved since; none where the script cannot say.
 fn red(tree: &Path) -> Option<String> {
     let mut script = std::process::Command::new("bash");
-    script.arg(l7r_os::kept_build::script(tree, KEEPER));
+    script.arg(karo_os::kept_build::script(tree, KEEPER));
     script.args(["--last", "0"]);
-    let out = l7r_os::spawn::output(script.current_dir(tree)).ok()?;
+    let out = karo_os::spawn::output(script.current_dir(tree)).ok()?;
     let said = String::from_utf8_lossy(&out.stdout).into_owned();
     let fields: Vec<&str> = said.trim_end().split('\t').collect();
     let [goals, exit, _, "stands", log, command] = fields[..] else {

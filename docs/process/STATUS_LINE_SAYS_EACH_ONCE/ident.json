@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate lane segment fills the fields (rust/gate/crates/lane/src/segment.rs) and .settings/status-line.jinja words them, a draft checked by make status-line"
+      "what": "karo-gate lane segment fills the fields (rust/gate/crates/lane/src/segment.rs) and .settings/status-line.jinja words them, a draft checked by make status-line"
     }
   ],
   "self_assessment": [

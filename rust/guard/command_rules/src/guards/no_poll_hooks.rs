@@ -15,7 +15,7 @@
 //
 // A run the harness cannot track - a make or cargo job detached by a lone `&` that no `wait` covers, started under `nohup` or `setsid`,
 // or disowned - is refused, naming the Bash tool's `run_in_background`; `DETACH_OK` escapes. The command is read by
-// `l7r_base::make::detached`'s walk of its shell structure. The same walk finds a `tail -f /dev/null` that nothing ends (`leak.rs`), refused with the same
+// `karo_base::make::detached`'s walk of its shell structure. The same walk finds a `tail -f /dev/null` that nothing ends (`leak.rs`), refused with the same
 // escape; the pause its refusal names, a timed `read` on an empty pipe, is judged as the `sleep` it is.
 //
 // A main-session wait slower than its check is refused too, on the two permitted paths: a wait escaped by `POLL_OK` and the
@@ -26,19 +26,19 @@ use std::path::PathBuf;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::detached::detached;
-use l7r_base::state::field;
-use l7r_base::wait::{
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::detached::detached;
+use karo_base::state::field;
+use karo_base::wait::{
     add_ceiling, bracket_pattern, cron_for, file_watching_loop, file_watching_wait, periodic,
     poll_reason, proof_of_life, scope_make_waits, self_matching, sleep_in_loop, WAIT_CEILING_S,
 };
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_text::regex::Lazy;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_text::regex::Lazy;
+use karo_text::shape::{strip_heredocs, strip_quotes};
 use pace::{longest_wait_sleep, slow_poll};
 
 pub const GUARD: Guard = Guard {
@@ -49,7 +49,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 // What a pattern of a sleep needs in its text.
@@ -143,9 +143,9 @@ fn local_minute() -> u64 {
 
 // PROCESS: `NO_POLLING.every_session`
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let tree = std::env::var("L7R_GUARD_TREE").map_or_else(
+    let tree = std::env::var("KARO_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
-        l7r_base::kept_tree::files,
+        karo_base::kept_tree::files,
     );
     let cmd = event
         .input
@@ -189,7 +189,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     if let Some(done) = waiter::backgrounded(cx, &ti) {
         return done;
     }
-    if l7r_base::wait::background(&ti) {
+    if karo_base::wait::background(&ti) {
         match escape_or_refuse(&cx.cmd, "CRON_OK") {
             Escape::Refused(text) => {
                 cx.log("blocked", "CRON_OK-no-reason");
@@ -380,7 +380,7 @@ fn refuse_self_match(cx: &Ctx, cmd: &str) -> Option<Vec<Answer>> {
     Some(vec![Answer::Refuse(format!(
         "BLOCKED (no-poll): the process pattern {hit} matches this command's own text, so the wait finds itself and never ends \
 (WAIT_BOUNDED_BY_PRODUCER.no_self_match).\nWait on the launched process by its PID (`cmd > log 2>&1 & pid=$!; until ! kill -0 $pid; \
-do sleep 10; done`), on its log with run_in_background,\nor on a make run with `scripts/gates/l7r-gate.sh own-make <target>`. A make \
+do sleep 10; done`), on its log with run_in_background,\nor on a make run with `scripts/gates/karo-gate.sh own-make <target>`. A make \
 or cargo run is itself the Bash call with run_in_background, never detached."
     ))])
 }
@@ -398,7 +398,7 @@ fn bracket_self_match(cx: &Ctx, rule: &str, context: &str) -> Option<Vec<Answer>
     }
     let scoped = scope_make_waits(
         &cx.cmd,
-        &format!("{} own-make", cx.helper("../../gates/l7r-gate.sh")),
+        &format!("{} own-make", cx.helper("../../gates/karo-gate.sh")),
     );
     let fixed = bracket_pattern(scoped.as_deref().unwrap_or(&cx.cmd)).or(scoped);
     if let Some(refused) = refuse_self_match(cx, fixed.as_deref().unwrap_or(&cx.cmd)) {
@@ -446,7 +446,7 @@ const ESCAPED_BRACKET: &str = "POLL_OK permitted this wait, and its process-matc
 finds its own shell.";
 const ESCAPED_CEILING: &str =
     "POLL_OK permitted this wait; past 90 minutes it prints WAIT TIMED OUT and exits 4.";
-const SCOPED: &str = "A wait on a make run was scoped to this working tree (l7r-gate.sh own-make <target>): pgrep finds other sessions' \
+const SCOPED: &str = "A wait on a make run was scoped to this working tree (karo-gate.sh own-make <target>): pgrep finds other sessions' \
 runs too. A run_in_background run needs no waiter.";
 const BACKGROUNDED: &str = "This file-watching wait was BACKGROUNDED for you: its completion notice brings its output; go on with the \
 next thing.";

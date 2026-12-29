@@ -12,7 +12,7 @@ use crate::log::{self, HandIn};
 pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     // the Stop's own reading, which keeps the hand-ins folded and parses only the lane's lines that its rules read: the wait asks this
     // at every poll, and both logs parsed whole took over 200 MB each time
-    let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let r = karo_lane::lane_wake::Reading::new(common.to_path_buf());
     // `origin/main` is not asked yet: a hand-in it holds reads as waiting here, and is dropped below
     let waiting = r.waiting();
     if waiting.is_empty() {

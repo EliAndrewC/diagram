@@ -3,7 +3,7 @@
 // each such task in two places:
 //
 // 1. in the commit's message, a `Built here: T<n> - <what>` line ([`into_msg`]), which the ranking reads off the messages on `staging`,
-//    `develop` and `origin/main` (`l7r_queue::builder_queue::policy::on_main`), so it passes the task over;
+//    `develop` and `origin/main` (`karo_queue::builder_queue::policy::on_main`), so it passes the task over;
 // 2. in a done ref of its own on the hand-in's commit, by which the ranking passes the task over before its carry too, at a hand-in
 //    base off `staging`; the `done` line's `also` list names it as well.
 //
@@ -12,7 +12,7 @@
 // A task the plan section names is one too: at review-tier `builder` the builder writes `Built here: T<n> - <what>` in their own
 // section and gives no `ALSO=`, so the hand-in adds each such task here itself ([`Found::builds`]).
 
-use l7r_queue::builder_queue::policy::on_main;
+use karo_queue::builder_queue::policy::on_main;
 
 use super::Found;
 

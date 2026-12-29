@@ -3,8 +3,8 @@
 use std::os::unix::fs::{symlink, PermissionsExt as _};
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::knobs::recorded;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::knobs::recorded;
 use serde_json::json;
 
 use super::{
@@ -117,7 +117,7 @@ fn a_drive_away_gives_a_plain_folder_at_once_and_a_folder_in_use_is_not_moved() 
     std::fs::remove_file(&marker).unwrap();
     let said = w.placed("b1");
     let held_2 =
-        said.contains("on the laptop's drive again") && said.contains("no .l7r-drive-present");
+        said.contains("on the laptop's drive again") && said.contains("no .karo-drive-present");
     assert!(held_2, "{said}");
     assert!(!w.cache().is_symlink() && empty(&w.cache()));
 }

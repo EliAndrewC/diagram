@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_tree::scans::{makefile, re, read};
+use karo_gate_tree::scans::{makefile, re, read};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
 // The files that must stand: the three contracts and the Makefile, whose targets the contracts name.
@@ -43,7 +43,7 @@ fn load(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
             let name = path
                 .trim_start_matches(".claude/agents/")
                 .trim_end_matches(".md");
-            let text = if path == l7r_text::makefile::ROOT {
+            let text = if path == karo_text::makefile::ROOT {
                 makefile(root)
             } else {
                 read(&full)

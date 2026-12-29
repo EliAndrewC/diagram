@@ -1,13 +1,13 @@
-// The re-file's BY THE LANE'S REPAIR rule: a line of a repair's work is moved to the feature its entry in `l7r-lane/repairs.jsonl` names.
+// The re-file's BY THE LANE'S REPAIR rule: a line of a repair's work is moved to the feature its entry in `karo-lane/repairs.jsonl` names.
 // Two shapes are tried: a repair builder's lines, filed by feature.json's fallback with the bare task its brief names (`Repair r56:
 // T605's sha256 reds`), and the hand-in's own `Phase` lines, booked to the repair's id.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -55,7 +55,7 @@ fn world(d: &Path) {
     );
     task_files(&d.join("specs/open/features/464-d"), "- [ ] T62 x\n");
     put(
-        &d.join(".git/l7r-lane/repairs.jsonl"),
+        &d.join(".git/karo-lane/repairs.jsonl"),
         concat!(
             "{\"repair\":\"r56\",\"feature\":\"462-e\",\"tasks\":[\"T605\"],\"kind\":\"fix\",\"why\":\"red\"}\n",
             "{\"repair\":\"r73\",\"feature\":\"461-b\",\"tasks\":[\"T203\",\"461:T191\"],\"kind\":\"fix\",\"why\":\"red\"}\n",
@@ -80,7 +80,7 @@ fn world(d: &Path) {
 
 #[test]
 fn a_repair_s_lines_move_to_its_entry_s_feature_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-repair");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-repair");
     world(&d);
     let ev = d.join("events");
     let in_464 = [
@@ -162,7 +162,7 @@ fn a_repair_s_lines_move_to_its_entry_s_feature_once() {
 
 #[test]
 fn a_clone_with_no_repairs_file_places_nothing_by_repair() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-repair-none");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-repair-none");
     task_files(&d.join("specs/open/features/464-d"), "- [ ] T62 x\n");
     let ev = d.join("events");
     put(&ev.join("464-d.jsonl"), &line("r87", "", "r87", ""));

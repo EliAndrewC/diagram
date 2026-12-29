@@ -6,7 +6,7 @@ use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{held as repo, put};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 // The history entry `new_ident` writes names `483 T06`; this one names `483 T11, T12` beside it, a bare id after a comma
 // continuing its feature.

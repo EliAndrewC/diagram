@@ -21,7 +21,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use l7r_lane_facts::builds_outside;
+use karo_lane_facts::builds_outside;
 use serde_json::{json, Value};
 
 use super::early::At;
@@ -499,7 +499,7 @@ fn cut(part: &[&str], is: &dyn Fn(&str) -> bool) -> (String, bool) {
 
 // The second tree's build directory, its path and how large it is; none where it is not there.
 fn size_kib(cache: &Path) -> Option<u64> {
-    let said = l7r_os::tool::ask(
+    let said = karo_os::tool::ask(
         Path::new("/"),
         "du",
         &["-skD", &cache.to_string_lossy()],
@@ -557,7 +557,7 @@ fn built(common: &Path, second: &Second, cache: &Path) -> Result<(), String> {
     let began = Instant::now();
     let none = ["none::none".to_owned()];
     for c in &crates {
-        let of = (l7r_gate_land_base::branches::DEVELOP, attempt.as_path());
+        let of = (karo_gate_land_base::branches::DEVELOP, attempt.as_path());
         in_second(common, second, of, &|tree, run| {
             ask(tree, (c, &none), &attempt, run)
         })?;
@@ -575,9 +575,9 @@ fn built(common: &Path, second: &Second, cache: &Path) -> Result<(), String> {
 // [`built`], as the runner starts it on a thread of its own: `second`'s runs take an ordinary compiler place, `caches` is the root of the
 // build directories.
 pub fn readied(common: &Path, second: &Second, caches: &Path) {
-    let tree = l7r_text::layout::Layout::from_common(common)
-        .role_tree(l7r_text::builder_pool::CHECK_DEVELOP);
-    let cache = l7r_text::builder_pool::cache(caches, &tree);
+    let tree = karo_text::layout::Layout::from_common(common)
+        .role_tree(karo_text::builder_pool::CHECK_DEVELOP);
+    let cache = karo_text::builder_pool::cache(caches, &tree);
     if let Err(why) = built(common, second, &cache) {
         let _ = line(common, "develop-built", &json!({"why": why}));
     }

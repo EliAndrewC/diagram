@@ -11,11 +11,11 @@
 
 use std::path::Path;
 
-use l7r_lane::pool_hold::{holding, Held};
-use l7r_queue::builder_queue::policy::designated::Set;
-use l7r_queue::builder_queue::policy::early::Early;
-use l7r_queue::handout::idle::hand;
-use l7r_text::builder_pool::Tree;
+use karo_lane::pool_hold::{holding, Held};
+use karo_queue::builder_queue::policy::designated::Set;
+use karo_queue::builder_queue::policy::early::Early;
+use karo_queue::handout::idle::hand;
+use karo_text::builder_pool::Tree;
 
 use super::heal::{at, is, sent};
 use crate::dispatch::reap::REAP;
@@ -42,7 +42,7 @@ pub fn orphaned(
     trees
         .iter()
         .filter(|t| !t.free())
-        .filter(|t| l7r_os::iso::parse(&t.since).is_some_and(|s| now - s >= ceiling))
+        .filter(|t| karo_os::iso::parse(&t.since).is_some_and(|s| now - s >= ceiling))
         .filter(|t| {
             let key = (t.tree.display().to_string(), t.since.clone());
             !said.contains(&key)
@@ -138,13 +138,13 @@ pub fn by_hand(pool: &[serde_json::Value], t: &Tree, (now, bound): (f64, f64)) -
         return false;
     }
     let ended = hand::ended(&on, t);
-    let young = |s: &str| l7r_os::iso::parse(s).is_some_and(|s| now - s < bound);
+    let young = |s: &str| karo_os::iso::parse(s).is_some_and(|s| now - s < bound);
     brief["utc"].as_str().is_some_and(young) || ended.as_deref().is_some_and(young)
 }
 
 // The two halves of the test for a live builder: a process standing in the tree, and a running agent's brief naming it. A release
 // by hand (`make builder-tree-release`) reads the same test.
-pub use l7r_gate_task_tree::builder_tree::occupied::{named, standing};
+pub use karo_gate_task_tree::builder_tree::occupied::{named, standing};
 
 // The holds already said: each (tree, since) of a [`KIND`] finding in the watchdog's wake lines `lines` written at `after` or
 // later. The caller gives an hour back ([`super::stall::AGAIN_S`]), which makes the finding hourly. A wake line with no time
@@ -171,13 +171,13 @@ pub fn said(lines: &[serde_json::Value], after: f64) -> Vec<(String, String)> {
         .collect()
 }
 
-// The report that the hold `t` left under `common` (`<common>/l7r-reports/<feature number>-<task>.md`, its tasks tried in order), with
+// The report that the hold `t` left under `common` (`<common>/karo-reports/<feature number>-<task>.md`, its tasks tried in order), with
 // the time it was written. One older than the hold's `since` is an earlier run's and is not read.
 #[must_use]
 pub fn report(common: &Path, t: &Tree) -> Option<(f64, String)> {
-    let since = l7r_os::iso::parse(&t.since)?;
+    let since = karo_os::iso::parse(&t.since)?;
     let number = t.feature.split('-').next().unwrap_or(&t.feature);
-    let dir = common.join("l7r-reports");
+    let dir = common.join("karo-reports");
     t.tasks.iter().find_map(|task| {
         let path = dir.join(format!("{number}-{task}.md"));
         let at = std::fs::metadata(&path).ok()?.modified().ok()?;
@@ -210,7 +210,7 @@ pub fn asked(common: &Path, pool: &[serde_json::Value], t: &Tree) -> Option<f64>
     let answered = pool
         .iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(karo_os::iso::parse))
         .any(|b| b > at);
     (crate::dispatch::run::asks(&text) && !answered).then_some(at)
 }

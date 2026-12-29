@@ -1,6 +1,6 @@
 // What the watchdog leaves to be filed waits, whole, until it is filed.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{waiting, Filing};

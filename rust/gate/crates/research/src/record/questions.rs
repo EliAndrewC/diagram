@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::py_text::collapse;
+use karo_text::py_text::collapse;
 
 pub use crate::record::contents::Section;
 use crate::record::contents::{self as ct, Tags, Vocabulary};
@@ -288,7 +288,7 @@ pub fn heading(text: &str) -> Option<(String, String)> {
 }
 
 fn read(path: &Path) -> Result<String> {
-    l7r_gate_core::record::read_text(path)
+    karo_gate_core::record::read_text(path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
 

@@ -27,10 +27,10 @@ pub enum Which {
 // The supervisor's own lock under the git common directory `common`.
 #[must_use]
 pub fn lock_path(common: &Path, which: Which) -> PathBuf {
-    // the names are the guard crates', which read these locks too (`l7r_lane::lane_wake::runner_restarting`)
+    // the names are the guard crates', which read these locks too (`karo_lane::lane_wake::runner_restarting`)
     common.join(log::DIR).join(match which {
-        Which::Lane => l7r_lane::lane_wake::SUPERVISE_LOCK,
-        Which::Check => l7r_lane::lane_wake::SUPERVISE_CHECK_LOCK,
+        Which::Lane => karo_lane::lane_wake::SUPERVISE_LOCK,
+        Which::Check => karo_lane::lane_wake::SUPERVISE_CHECK_LOCK,
     })
 }
 
@@ -108,7 +108,7 @@ impl Which {
         fields["supervisor"] = json!(self.name());
         log::append(
             common,
-            &l7r_gate_core::record::repo::utc_now(),
+            &karo_gate_core::record::repo::utc_now(),
             event,
             &fields,
         )

@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::red::Snap;
 use super::*;
@@ -19,9 +19,9 @@ fn home(tag: &str, at: &str) -> (TempDir, PathBuf) {
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     };
-    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-z", &["T01 one"]);
+    karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-z", &["T01 one"]);
     let record = json!({"review-tier": {"state": at}});
-    l7r_os::testkit::knobs::write(dir.path(), &record.to_string());
+    karo_os::testkit::knobs::write(dir.path(), &record.to_string());
     let common = dir.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
     (dir, common)
@@ -141,7 +141,7 @@ fn a_red_gate_writes_its_run_line_and_files_one_integrate_repair_the_tip_held_un
     assert_eq!(of(&common, "owed").len(), 2);
     // answered by a hand-in develop does not hold yet: held still
     let done = json!({"event": "done", "repair_of": "r1", "commit": "c9"});
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{done}\n")).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), format!("{done}\n")).unwrap();
     let (_, why) = unfixed(&l, &lane, "another tip").unwrap();
     let said = "handed in, its commit not on develop yet";
     assert!(why.contains(said), "{why}");

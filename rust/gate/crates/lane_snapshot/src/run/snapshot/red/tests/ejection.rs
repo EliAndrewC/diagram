@@ -221,8 +221,8 @@ fn a_change_pinned_red_before_is_held_for_the_round_arbiter() {
         .unwrap()
         .starts_with("/a/lane-0-1.log "));
     assert_ne!(
-        l7r_lane::lane_log::state_of(&lines),
-        l7r_lane::lane_log::BatchState::Stopped
+        karo_lane::lane_log::state_of(&lines),
+        karo_lane::lane_log::BatchState::Stopped
     );
     let said = lines.last().unwrap()["line"].as_str().unwrap();
     let owed = "the round arbiter is owed ask:lane-461-T01 - dispatch round-arbiter on m.json";

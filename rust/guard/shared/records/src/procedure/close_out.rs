@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 
 use crate::features::lookup::{feature as found, At};
 use crate::features::{successors, tasks::open_text};
@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn a_close_out_is_found_in_its_conversion_s_feature_and_in_the_successors_that_stand() {
-        let dir = l7r_os::tempdir::TempDir::new("close-out-homes");
+        let dir = karo_os::tempdir::TempDir::new("close-out-homes");
         let put = |p: &str, text: &str| {
             let to = dir.join("specs").join(p);
             std::fs::create_dir_all(to.parent().unwrap()).unwrap();
@@ -111,7 +111,7 @@ mod tests {
         let own = |t: &str| title("500", t, "SOME_RULE");
         put("open/features/500-x/spec.md", "**Successors**: 503, 504\n");
         let tasks = |name: &str, list: String| {
-            l7r_os::testkit::tasks::put(&dir.join("specs/open/features").join(name), list)
+            karo_os::testkit::tasks::put(&dir.join("specs/open/features").join(name), list)
         };
         tasks("500-x", format!("- [ ] T7 {}\n", own("T1")));
         tasks("504-y", format!("- [ ] T3 {}\n", own("T2")));
@@ -127,7 +127,7 @@ mod tests {
     // 502 named 511, 511 named 516 and 516 named 519, where the close-out of 502 T61 stood unfound (2026-12-24)
     #[test]
     fn a_close_out_is_found_at_the_end_of_a_chain_of_successors_and_a_ring_of_them_ends() {
-        let dir = l7r_os::tempdir::TempDir::new("close-out-chain");
+        let dir = karo_os::tempdir::TempDir::new("close-out-chain");
         let put = |p: &str, text: &str| {
             let to = dir.join("specs").join(p);
             std::fs::create_dir_all(to.parent().unwrap()).unwrap();
@@ -137,7 +137,7 @@ mod tests {
         put("open/features/511-b/spec.md", "**Successors**: 516\n");
         put("open/features/516-c/spec.md", "**Successors**: 502, 519\n");
         let own = title("502", "T61", "SOME_RULE");
-        l7r_os::testkit::tasks::put(
+        karo_os::testkit::tasks::put(
             &dir.join("specs/open/features/519-d"),
             format!("- [ ] T39 {own}\n"),
         );
@@ -171,7 +171,7 @@ mod tests {
     fn a_standalone_conversion_s_close_out_is_found_among_the_standalone_tasks() {
         let own = title(STANDALONE, "S50", "SOME_RULE");
         assert_eq!(closes(&own), Some((STANDALONE.into(), "S50".into())));
-        let dir = l7r_os::tempdir::TempDir::new("close-out-standalone");
+        let dir = karo_os::tempdir::TempDir::new("close-out-standalone");
         let home = dir.join("specs/open/standalone-tasks");
         assert_eq!(open_task(&dir, STANDALONE, "S50"), None);
         std::fs::create_dir_all(&home).unwrap();

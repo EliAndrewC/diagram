@@ -79,7 +79,7 @@ pub fn id(dir: &Path, name: &str) -> Option<String> {
     if !fixed && (!shared(name) || !standing()) {
         return now(dir, name);
     }
-    let home = l7r_text::layout::common_dir(dir).unwrap_or_else(|| dir.to_path_buf());
+    let home = karo_text::layout::common_dir(dir).unwrap_or_else(|| dir.to_path_buf());
     let key = (home, name.to_owned());
     let kept = if fixed {
         OF_IDS.with_borrow(|ids| ids.get(&key).cloned())

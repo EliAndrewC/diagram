@@ -60,7 +60,7 @@ pub(super) fn gather(
         book::lane::tag(lines, &lanes);
     })?;
     let window = (lo, got.window.1);
-    let makefile = l7r_text::makefile::text(root).unwrap_or_default();
+    let makefile = karo_text::makefile::text(root).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     // an agent's calls are asked one by one only where a warm brief splits them
     let each = columns::Each {
@@ -129,7 +129,7 @@ pub(super) fn waited_last(g: &mut Gathered) -> cross::Cross {
     let waited = waited_in(g, g.window);
     g.runs.runs = Vec::new();
     g.subs.commands = HashMap::new();
-    l7r_os::arena::trim();
+    karo_os::arena::trim();
     waited
 }
 
@@ -188,7 +188,7 @@ pub(super) fn booked(g: &mut Gathered, flown: &Flown) -> Result<(Ledger, Ledger)
         ..columns::Subagents::default()
     };
     // what the reading and that freed is given back before the booking adds its own
-    l7r_os::arena::trim();
+    karo_os::arena::trim();
     let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
     let carry_of: HashMap<String, String> = g
         .carried

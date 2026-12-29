@@ -10,7 +10,7 @@
       "past_cases": "caught 7 of 10, stopped 0 of 38",
       "figures": {
         "works": {
-          "by_hand": "the session: files of l7r-lane/reverts written since the landing that hold 'stopped on' a path ending in refs.json or make-targets.html; 11 of 30 on 2026-12-28, one is good where the revert takes that decision away, any other is a miss",
+          "by_hand": "the session: files of karo-lane/reverts written since the landing that hold 'stopped on' a path ending in refs.json or make-targets.html; 11 of 30 on 2026-12-28, one is good where the revert takes that decision away, any other is a miss",
           "no_command": "whether the revert takes the decision away is read from its commit"
         },
         "unbroken": {

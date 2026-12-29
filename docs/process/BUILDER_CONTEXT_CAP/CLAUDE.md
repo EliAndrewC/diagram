@@ -1,7 +1,7 @@
 A builder reads files in parts; past 300,000 tokens of context it may only write its handoff, after a band to 340,000.
 
 - `builders_only`: only a builder is read - a subagent of type `builder` or naming no `.claude/agents/` file, or the lane
-  runner's headless builder (`L7R_LANE_AGENT`, a `BUILDER-BRIEF` first prompt); the main session and a defined agent pass.
+  runner's headless builder (`KARO_LANE_AGENT`, a `BUILDER-BRIEF` first prompt); the main session and a defined agent pass.
 - `own_iteration`: a builder's context is its own transcript's last assistant usage, its own last iteration (an advisor call's
   left out); a last call past the read's `TAIL_BYTES` (16 MiB, a GUESS), or a transcript that will not read, passes.
 - `cap`: past the setting `builder-context-cap` (300,000, measured) and the band, every call but the handoff exit is refused, naming the
@@ -10,10 +10,10 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
 - `unedited_told`: a code builder past two thirds of the cap (200,000, measured) whose tree holds no change written since its session
   began is told once, by a notice, to build one part that compiles, file the rest and hand in; not a measurement, a fix-up or a lane
   repair. It refuses nothing, so no escape.
-- `handoff_exit`: the exit is a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent id>.md`, of the builder's
-  report `l7r-reports/<feature>-<task>.md`, or of a handoff its brief names there, which a conversion's source notes (`-sources.md`) are
+- `handoff_exit`: the exit is a Write, Edit or Read of `<git common dir>/karo-handoffs/<task>-<agent id>.md`, of the builder's
+  report `karo-reports/<feature>-<task>.md`, or of a handoff its brief names there, which a conversion's source notes (`-sources.md`) are
   not; the git dir is the session's tree's. It holds what is left with the next command, what each changed file's change does, and what
-  was read that the next step needs, by path and line; the next brief says not to read that again, nor the whole diff. The brief's file on the task's rule stands in another folder, `l7r-task-rules/`.
+  was read that the next step needs, by path and line; the next brief says not to read that again, nor the whole diff. The brief's file on the task's rule stands in another folder, `karo-task-rules/`.
 - `wrap_up_band`: from the cap to 40,000 past it (`CEILING_TOKENS`, a GUESS) the stop point's steps, reads and a `cp` to `/tmp`, the
   handoff or the report pass, each recorded `wrap-up`; code and any other dispatch are refused naming what is left. Escape as `cap`.
 - `stop_point_split`: a code builder (its brief has a line opening `STOP POINT`) is refused a `claims-triage` or `impl-drift`

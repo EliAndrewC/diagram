@@ -1,4 +1,4 @@
-// What `make lane` says of the `validation` switch (`l7r_lane::validation`). While it is `off`, `make lane` opens with one line
+// What `make lane` says of the `validation` switch (`karo_lane::validation`). While it is `off`, `make lane` opens with one line
 // that names it, with its reason and age, the batch it parks and what still goes on, so that nobody takes a main that does not
 // move for a stall.
 
@@ -11,7 +11,7 @@ use crate::log::{self, Batch};
 // PROCESS: VALIDATION_STOPS_APART.switch_said
 #[must_use]
 pub fn status_line(common: &Path, now: f64) -> String {
-    let Some(said) = l7r_lane::validation::said(common, now) else {
+    let Some(said) = karo_lane::validation::said(common, now) else {
         return String::new();
     };
     let open: Vec<String> = log::batches(&log::read(common))
@@ -26,7 +26,7 @@ pub fn status_line(common: &Path, now: f64) -> String {
     };
     format!(
         "lane: {said} - the landing tier forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair{parked}; the run list's builders and the promotion to develop go on, and main not moving is no stall - {}\n",
-        l7r_lane::validation::restore()
+        karo_lane::validation::restore()
     )
 }
 

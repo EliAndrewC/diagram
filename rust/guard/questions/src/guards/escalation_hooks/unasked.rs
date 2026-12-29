@@ -8,7 +8,7 @@ use serde_json::Value;
 
 use super::backward;
 use super::woken::{woken, JUDGE};
-use l7r_base::state::field;
+use karo_base::state::field;
 
 // The line itself; where a hook's wake opened the turn, [`JUDGE`] says the same and asks for a verdict on it.
 // PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet

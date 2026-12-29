@@ -1,4 +1,4 @@
-// The landing lane's command line, `l7r-gate lane` ([`lane`], `make lane`), with its status segment ([`segment`]), the hold that
+// The landing lane's command line, `karo-gate lane` ([`lane`], `make lane`), with its status segment ([`segment`]), the hold that
 // a hand landing places ([`hold`]), the end of an open batch ([`end`]), what `make lane` says of the open detection tasks
 // ([`detection`]) and of the validation switch ([`validation`]), and the runner as `make pool-run` starts it ([`pool_run`]). They
 // stand on the seven crates below this one: `lane_base`, the vocabulary every piece reads; `lane_dispatch`; `lane_watch` and
@@ -16,15 +16,15 @@ pub mod validation;
 
 pub use lane::cli;
 
-use l7r_gate_lane_base::{
+use karo_gate_lane_base::{
     batch_ref, git, lines, locks, log, repairs, ruling, supervised, tier, tree_lock, waiting,
 };
-use l7r_gate_lane_batch::{built, eject_ask, fixup_carry, lock_wait, run};
-use l7r_gate_lane_dispatch::{dispatch, moot, moves, review};
-use l7r_gate_lane_runner::runner;
-use l7r_gate_lane_tier::{develop_fix, mend, snapshot, tier_carry, tiers};
-use l7r_gate_lane_watch::{turns, wake, watchdog};
+use karo_gate_lane_batch::{built, eject_ask, fixup_carry, lock_wait, run};
+use karo_gate_lane_dispatch::{dispatch, moot, moves, review};
+use karo_gate_lane_runner::runner;
+use karo_gate_lane_tier::{develop_fix, mend, snapshot, tier_carry, tiers};
+use karo_gate_lane_watch::{turns, wake, watchdog};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

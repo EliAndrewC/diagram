@@ -4,14 +4,14 @@
 use super::super::coverage::{asked, Asked};
 use super::super::{decide, dispatched, refusal, Said};
 use super::{call, layout_world, marker, pool, said, T271};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 // The block as `make builder-brief` prints it for `kind`, with its own CHECKS line naming `make crate-checks`. `repair` is its REPAIR
 // line (empty for none), and `notes` is what the session wrote under it.
 fn block(kind: &str, repair: &str, notes: &str) -> String {
     format!(
-        "{}\nBlocks: none\nTree (held for T334): {T271} - work ONLY there.\n{repair}STOP POINT ({kind}): red-first.\nCHECKS, first tier only: `make builder-checks CRATE=\"x\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`).\nHAND IN last, the checks clean.\nREPORT to <git common dir>/l7r-reports/451-T334.md as the format says.\n{notes}",
+        "{}\nBlocks: none\nTree (held for T334): {T271} - work ONLY there.\n{repair}STOP POINT ({kind}): red-first.\nCHECKS, first tier only: `make builder-checks CRATE=\"x\"`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`).\nHAND IN last, the checks clean.\nREPORT to <git common dir>/karo-reports/451-T334.md as the format says.\n{notes}",
         marker(kind, 1, "T334", T271).line()
     )
 }
@@ -204,8 +204,8 @@ fn notes_are_read_only_under_a_marker_s_report_line() {
 // Asserts COVERAGE_FLOOR_FULL.landing_tier_only.
 #[test]
 fn the_guard_refuses_the_note_and_records_its_escape() {
-    l7r_os::log::quiet();
-    let dir = l7r_os::tempdir::TempDir::new("builder-brief-coverage");
+    karo_os::log::quiet();
+    let dir = karo_os::tempdir::TempDir::new("builder-brief-coverage");
     let (main, _, tree) = layout_world(&dir);
     let mut good = marker("fix", 1, "T334", T271);
     good.tree = tree;

@@ -59,7 +59,7 @@ fn the_filter_is_a_test_run_s_alone_and_a_flag_is_no_filter() {
     assert_eq!(usage.code, 2);
     assert!(usage
         .stderr
-        .contains("l7r-gate rust test --crate DIR... --only \"FILTER ...\""));
+        .contains("karo-gate rust test --crate DIR... --only \"FILTER ...\""));
     assert!(calls(&world).is_empty());
 }
 
@@ -292,7 +292,7 @@ fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_sta
 // it no longer uses through cargo's minutes.
 #[test]
 fn a_run_is_waited_on_with_freed_memory_given_back() {
-    assert!(l7r_gate_core::given_back(|script| {
+    assert!(karo_gate_core::given_back(|script| {
         run("sh", &own(&["-c", script]), &BTreeMap::new()).stdout
     }));
 }

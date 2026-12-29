@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::knobs;
+use karo_lane_facts::knobs;
 
 // Another container's CPU, cores, past which it is busy. GUESS: a build uses many cores, a session at rest a fraction of one.
 pub const OTHER_CPU_CORES: f64 = 2.0;
@@ -40,7 +40,7 @@ impl Lines {
     pub fn of(common: &Path) -> Self {
         let number = |name: &str, unset: f64| knobs::number(common, name, unset);
         let seconds =
-            |name: &str, unset: u64| l7r_lane::tiers::seconds(common, name).unwrap_or(unset);
+            |name: &str, unset: u64| karo_lane::tiers::seconds(common, name).unwrap_or(unset);
         Self {
             other_cores: number("other-cpu-cores", OTHER_CPU_CORES),
             quiet_s: seconds("other-quiet-s", QUIET_S),

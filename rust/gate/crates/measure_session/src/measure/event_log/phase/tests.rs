@@ -1,6 +1,6 @@
 // The shell's door to the Phase writer: each span a line in the one form, a bad span refused whole.
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use serde_json::Value;
 
 fn args(list: &[&str]) -> Vec<String> {
@@ -8,7 +8,7 @@ fn args(list: &[&str]) -> Vec<String> {
 }
 
 fn lines(root: &std::path::Path) -> Vec<Value> {
-    std::fs::read_dir(root.join(".git/l7r-events"))
+    std::fs::read_dir(root.join(".git/karo-events"))
         .unwrap()
         .flatten()
         .flat_map(|f| {
@@ -85,7 +85,7 @@ fn a_span_carries_its_kept_log() {
         "hooks",
         "--make",
         "done",
-        "suite:10:12:1:state-sync.sh:l7r-hooks-failed/20261126T182700Z-state-sync.sh-p7.log",
+        "suite:10:12:1:state-sync.sh:karo-hooks-failed/20261126T182700Z-state-sync.sh-p7.log",
         "suite:11:13:0:test-a.sh",
     ];
     let r = super::cli(&args(&words), env.reader());
@@ -94,7 +94,7 @@ fn a_span_carries_its_kept_log() {
         .iter()
         .map(|l| (l["name"].to_string(), l.get("log").map(Value::to_string)))
         .collect();
-    let log = "\"l7r-hooks-failed/20261126T182700Z-state-sync.sh-p7.log\"";
+    let log = "\"karo-hooks-failed/20261126T182700Z-state-sync.sh-p7.log\"";
     let want = [
         ("\"state-sync.sh\"".to_owned(), Some(log.to_owned())),
         ("\"test-a.sh\"".to_owned(), None),
@@ -185,8 +185,8 @@ fn nested_marks_each_line() {
     let root = d.display().to_string();
     let env = Rooted::with(".", &[]);
     let base = ["--root", &root, "--src", "rust", "--make", "rust-test"];
-    let nested = [&base[..], &["--nested", "tool-build:1:2:0:l7r-gate"]].concat();
-    let plain = [&base[..], &["tool-build:3:4:0:l7r-gate"]].concat();
+    let nested = [&base[..], &["--nested", "tool-build:1:2:0:karo-gate"]].concat();
+    let plain = [&base[..], &["tool-build:3:4:0:karo-gate"]].concat();
     assert_eq!(super::cli(&args(&nested), env.reader()).code, 0);
     assert_eq!(super::cli(&args(&plain), env.reader()).code, 0);
     let mut got: Vec<(String, Value)> = lines(&d)
@@ -218,7 +218,7 @@ fn findings_ride_on_each_span_of_the_call_and_on_none_without_them() {
         "rust-checks: lint FAILED on rust/x",
         "--finding",
         "--a line opening with dashes",
-        "static:10:12:1:rust lint:l7r-static-failed/a.log",
+        "static:10:12:1:rust lint:karo-static-failed/a.log",
     ];
     let r = super::cli(&args(&words), env.reader());
     assert_eq!((r.code, r.stderr.as_str()), (0, ""));
@@ -231,7 +231,7 @@ fn findings_ride_on_each_span_of_the_call_and_on_none_without_them() {
             "--a line opening with dashes"
         ])
     );
-    assert_eq!(got[0]["log"], "l7r-static-failed/a.log");
+    assert_eq!(got[0]["log"], "karo-static-failed/a.log");
     assert_eq!(got[0]["name"], "rust lint");
     let g = crate::checks::scratch("measure-phase-no-findings");
     std::fs::create_dir_all(g.join(".git")).unwrap();
@@ -268,10 +268,10 @@ fn wide_says_why_on_each_line() {
     let base = ["--root", &root, "--src", "rust", "--make", "x"];
     let why = [
         &base[..],
-        &["tool-build:1:2:0:l7r-gate", "--wide", "newer: a b"],
+        &["tool-build:1:2:0:karo-gate", "--wide", "newer: a b"],
     ]
     .concat();
-    let plain = [&base[..], &["tool-build:3:4:0:l7r-gate"]].concat();
+    let plain = [&base[..], &["tool-build:3:4:0:karo-gate"]].concat();
     assert_eq!(super::cli(&args(&why), env.reader()).code, 0);
     assert_eq!(super::cli(&args(&plain), env.reader()).code, 0);
     let mut got: Vec<Value> = lines(&d).iter().map(|l| l["wide"].clone()).collect();
@@ -294,9 +294,9 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
         )
     };
     let text = [
-        artifact("l7r_base", "lib", "/r/rust/base/Cargo.toml", true),
+        artifact("karo_base", "lib", "/r/rust/base/Cargo.toml", true),
         artifact(
-            "l7r_gate_core",
+            "karo_gate_core",
             "lib",
             "/r/rust/gate/crates/core/Cargo.toml",
             false,
@@ -310,12 +310,12 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
         r#"{"reason":"build-script-executed","fresh":false}"#.to_owned(),
         "not json".to_owned(),
         artifact(
-            "l7r_gate_core",
+            "karo_gate_core",
             "lib",
             "/r/rust/gate/crates/core/Cargo.toml",
             false,
         ),
-        artifact("l7r-gate", "bin", "/r/rust/gate/Cargo.toml", false),
+        artifact("karo-gate", "bin", "/r/rust/gate/Cargo.toml", false),
         r#"{"reason":"build-finished","success":true}"#.to_owned(),
     ]
     .join("\n");
@@ -323,7 +323,7 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
     let env = Rooted::with(".", &[]);
     let json = json.display().to_string();
     let base = ["--root", &root, "--src", "rust", "--make", "x"];
-    let spans = ["slot-wait:1:2:0", "tool-build:2:3:0:l7r-gate"];
+    let spans = ["slot-wait:1:2:0", "tool-build:2:3:0:karo-gate"];
     let with = [
         &base[..],
         &["--cargo-json", &json, "--tokens-lent", "5"],
@@ -338,7 +338,7 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
         (&Value::Null, &Value::Null)
     );
     let built = got.iter().find(|l| l["step"] == "tool-build").unwrap();
-    let want: Value = serde_json::json!(["l7r_gate_core", "guard/build", "l7r-gate"]);
+    let want: Value = serde_json::json!(["karo_gate_core", "guard/build", "karo-gate"]);
     assert_eq!(
         (&built["rebuilt"], &built["tokens_lent"]),
         (&want, &Value::from(5))
@@ -369,7 +369,7 @@ fn each_span_s_line_holds_its_own_processor_seconds() {
     for bad in ["0.3", "0.3,x", "0.3,-1", "0.3,inf", "1,2,3"] {
         assert_eq!(ask(bad).code, 2, "{bad}");
     }
-    assert!(!d.join(".git/l7r-events").exists());
+    assert!(!d.join(".git/karo-events").exists());
     assert_eq!(ask("0.314,0.120").code, 0);
     let mut got: Vec<(String, String)> = lines(&d)
         .iter()
@@ -407,7 +407,7 @@ fn the_build_line_says_why_each_crate_was_compiled() {
         "--cargo-json",
         &json,
         "slot-wait:1:2:0",
-        "tool-build:2:3:0:l7r-gate",
+        "tool-build:2:3:0:karo-gate",
     ];
     assert_eq!(super::cli(&args(&words), env.reader()).code, 0);
     let got = lines(&d);
@@ -433,7 +433,7 @@ fn an_unread_file_writes_no_rebuilt_and_a_bad_count_is_refused() {
     let base = ["--root", &root, "--src", "rust", "--make", "x"];
     let bad = [&base[..], &["--tokens-lent", "many", "tool-build:1:2:0"]].concat();
     assert_eq!(super::cli(&args(&bad), env.reader()).code, 2);
-    assert!(!d.join(".git/l7r-events").exists());
+    assert!(!d.join(".git/karo-events").exists());
     let gone = [
         &base[..],
         &["--cargo-json", "/nonexistent/499-t55", "tool-build:1:2:0"],
@@ -476,7 +476,7 @@ fn the_build_line_names_why_no_kept_build_ran() {
         "--kept-why",
         "own paths edited",
         "slot-wait:1:2:0",
-        "tool-build:2:3:0:l7r-rust",
+        "tool-build:2:3:0:karo-rust",
     ];
     assert_eq!(super::cli(&args(&call), env.reader()).code, 0);
     let got = lines(&d);
@@ -505,7 +505,7 @@ fn the_wait_s_line_names_the_line_the_build_stood_in() {
             "--line",
             line,
             "slot-wait:1:2:0",
-            "tool-build:2:3:0:l7r-rust",
+            "tool-build:2:3:0:karo-rust",
         ];
         super::cli(&args(&call), env.reader()).code
     };

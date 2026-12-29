@@ -6,9 +6,9 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::measure::time_kind;
-use l7r_gate_core::measure::tool_inventory::py_iter;
-use l7r_text::py_text::{collapse, is_space, repr, strip};
+use karo_gate_core::measure::time_kind;
+use karo_gate_core::measure::tool_inventory::py_iter;
+use karo_text::py_text::{collapse, is_space, repr, strip};
 use serde_json::{Map, Value};
 
 use super::super::events::{head, hhmm, py_str, re, truthy, Raised, Tally};
@@ -47,8 +47,8 @@ pub fn command_key(cmd: &str) -> String {
     // the targets it RUNS, as the make parser reads them: a pattern over the words would also take the `make x` of a heredoc or a quoted
     // string, and would name `make -C dir done` by its directory. A make with no target is named by its program
     let mut makes: Vec<String> = Vec::new();
-    for t in l7r_base::make::invoked(cmd) {
-        if t != l7r_base::make::DEFAULT_GOAL && !makes.contains(&t) {
+    for t in karo_base::make::invoked(cmd) {
+        if t != karo_base::make::DEFAULT_GOAL && !makes.contains(&t) {
             makes.push(t);
         }
     }

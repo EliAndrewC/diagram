@@ -68,7 +68,7 @@ mod tests {
     // Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
     #[test]
     fn the_list_holds_the_files_given_and_drops_one_changed_since() {
-        let tree = std::env::temp_dir().join(format!("l7r-given-times-{}", std::process::id()));
+        let tree = std::env::temp_dir().join(format!("karo-given-times-{}", std::process::id()));
         let list = tree.join(".git").join(LIST);
         std::fs::create_dir_all(tree.join(".git")).unwrap();
         let old = SystemTime::now() - Duration::from_secs(60);

@@ -1,6 +1,6 @@
 // The verification state: the most recent verification event of each tree, in `verification-state.json` of the tree's own git directory,
 // so that a merge a day after the local check can still lean on it. A source edit needs no event of its own: the record holds the
-// content hash of the diagram area at the time of the run, and a later reader computes it again.
+// content hash of the karo area at the time of the run, and a later reader computes it again.
 //
 // A gate told to keep crate checks across a fix-up (`rustc/src/rustc/across.rs`) did not run them on the fixed code, so its green names
 // the lane attempt it was part of, and only a run told of that attempt may read it ([`State::stands_for`]). Every other run gates again.
@@ -8,9 +8,9 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_lane::lane_log;
-use l7r_os::log::civil;
-use l7r_text::layout;
+use karo_lane::lane_log;
+use karo_os::log::civil;
+use karo_text::layout;
 use serde_json::{json, Value};
 
 use crate::codeid::{parsed, stated};
@@ -121,7 +121,7 @@ fn commit(root: &Path) -> String {
     cmd.arg("-C")
         .arg(root)
         .args(["rev-parse", "--short", "HEAD"]);
-    let done = l7r_os::spawn::output(&mut cmd);
+    let done = karo_os::spawn::output(&mut cmd);
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out).trim().to_owned()
 }
@@ -130,7 +130,7 @@ fn commit(root: &Path) -> String {
 // ([`lane_run`]). The row names the landing that was red: `home`, its feature, where the run was told one that has a directory under
 // `specs/`, and `tasks`, the tasks it was landing. So the ruling is filed in that feature and its fix is owed by those
 // tasks, not by whichever feature the clone's `.tooling/feature.json` names. The field is `home` and not `feature`, because `feature`
-// limits a row to that feature's gates (`mine` in `l7r_check_rounds::checks::arbiter`), and a red gate holds every gate.
+// limits a row to that feature's gates (`mine` in `karo_check_rounds::checks::arbiter`), and a red gate holds every gate.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
 fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
     let trigger = format!("red-gate@{}", utc(now));
@@ -138,7 +138,7 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
     let feature = run.feature.trim();
     if !feature.is_empty()
         && !feature.contains('/')
-        && l7r_gate_core::spec_dir::dir(root, feature).is_dir()
+        && karo_gate_core::spec_dir::dir(root, feature).is_dir()
     {
         row["home"] = json!(feature);
         let tasks: Vec<&str> = run.tasks.split_whitespace().collect();
@@ -146,7 +146,7 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
             row["tasks"] = json!(tasks);
         }
     }
-    l7r_check_rounds::checks::with_owed(&owed_dir(root), &mut |owed| {
+    karo_check_rounds::checks::with_owed(&owed_dir(root), &mut |owed| {
         if let Some(map) = owed.as_object_mut() {
             map.insert(trigger.clone(), row.clone());
         }
@@ -158,7 +158,7 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn current_hash(root: &Path) -> Result<String, String> {
-    stamp::area_key_named(root, "diagram")
+    stamp::area_key_named(root, "karo")
 }
 
 // # Errors
@@ -181,7 +181,7 @@ enum Only {
 fn write_for(root: &Path, event: &str, target: &str, only: Only) -> Result<State, String> {
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let run = Run {
-        batch: var("L7R_LANE_BATCH"),
+        batch: var("KARO_LANE_BATCH"),
         me: std::process::id(),
         // what the landing told its gate comes first (`make land`), then the feature the shell exported
         feature: [var(GATE_FEATURE), var("SPECIFY_FEATURE")]
@@ -196,11 +196,11 @@ fn write_for(root: &Path, event: &str, target: &str, only: Only) -> Result<State
 
 // The feature that a landing tells its gate it is landing: `make land` sets it and [`GATE_TASKS`] on its `make done`. The landing's
 // `long_runs::run_gate` spells both names out itself, since its crate does not build on this one.
-const GATE_FEATURE: &str = "L7R_GATE_FEATURE";
+const GATE_FEATURE: &str = "KARO_GATE_FEATURE";
 // The tasks of [`GATE_FEATURE`]'s landing, space-separated.
-const GATE_TASKS: &str = "L7R_GATE_TASKS";
+const GATE_TASKS: &str = "KARO_GATE_TASKS";
 
-// Who runs the gate: the batch that `L7R_LANE_BATCH` names, and this process. And the landing it runs for, which a second red names.
+// Who runs the gate: the batch that `KARO_LANE_BATCH` names, and this process. And the landing it runs for, which a second red names.
 #[derive(Default)]
 struct Run {
     batch: String,
@@ -211,9 +211,9 @@ struct Run {
 }
 
 // Whether this run is the lane's own. The lane has its own rule for a second red, which counts by task, so [`second_red_gate`] is not
-// asked of its runs. A run is the lane's where `L7R_LANE_BATCH` is set, it runs in the lane's tree (the one that the pool's registry
-// holds under [`LANE`](l7r_text::builder_pool::LANE)), and either its batch is open in `l7r-lane/lane.jsonl` or the runner that holds
-// `l7r-lane/lane.lock` started it.
+// asked of its runs. A run is the lane's where `KARO_LANE_BATCH` is set, it runs in the lane's tree (the one that the pool's registry
+// holds under [`LANE`](karo_text::builder_pool::LANE)), and either its batch is open in `karo-lane/lane.jsonl` or the runner that holds
+// `karo-lane/lane.lock` started it.
 //
 // Every other run meets [`second_red_gate`], such as a `make land` by hand with the variable exported, in the coordinator's tree or in
 // the lane's with no such batch open. Otherwise the variable would be an escape that nothing records. The tree is asked of the runner's
@@ -227,15 +227,15 @@ fn lane_run(root: &Path, run: &Run) -> bool {
         return false;
     };
     let here = std::fs::canonicalize(root).unwrap_or_default();
-    let in_tree = l7r_text::builder_pool::read_all(&common)
+    let in_tree = karo_text::builder_pool::read_all(&common)
         .iter()
         .any(|t| t.lane() && std::fs::canonicalize(&t.tree).is_ok_and(|p| p == here));
     in_tree && (batch_open(&common, &run.batch) || runner_started(&common, run.me))
 }
 
-// Whether the newest batch `batch` of the lane's log is open, as the lane itself reads it (`l7r_lane::lane_log`).
+// Whether the newest batch `batch` of the lane's log is open, as the lane itself reads it (`karo_lane::lane_log`).
 fn batch_open(common: &Path, batch: &str) -> bool {
-    let log = lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    let log = lane_log::lines_of(&common.join("karo-lane/lane.jsonl"));
     lane_log::batch_states(&log)
         .iter()
         .rev()
@@ -246,8 +246,8 @@ fn batch_open(common: &Path, batch: &str) -> bool {
 // Whether `me` was started by the lane's runner: the pid in the lane's lock file is `me` or an ancestor of it, found through
 // `/proc/<pid>/stat`. The pid is trusted only where that process holds the lock itself.
 fn runner_started(common: &Path, me: u32) -> bool {
-    use l7r_lane_facts::runner::{holder_at, RUNNER_LOCK};
-    let Some(holder) = holder_at(&l7r_text::names::lane_dir(common).join(RUNNER_LOCK)) else {
+    use karo_lane_facts::runner::{holder_at, RUNNER_LOCK};
+    let Some(holder) = holder_at(&karo_text::names::lane_dir(common).join(RUNNER_LOCK)) else {
         return false;
     };
     let mut pid = me;
@@ -359,7 +359,7 @@ fn already_verified(root: &Path, attempt: Option<&str>) -> Result<(bool, String)
     Ok((true, format!("already verified: `make done` was green at {at} ({sha}) against exactly this engine content - nothing it exercises has changed (docs, the Makefile, config and scripts/ do not count)")))
 }
 
-// `l7r-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for`. `--this-attempt` records a green
+// `karo-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for`. `--this-attempt` records a green
 // for the lane attempt the run is part of alone, and is refused where none is named; `kept-for` prints that word where the green that
 // stands is an attempt's, for the stamp that a gate which found it verified writes.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
@@ -391,7 +391,7 @@ fn answer(args: &[String], root: &Path, attempt: Option<String>) -> crate::Reply
         _ => return crate::Reply {
             stdout: String::new(),
             stderr:
-                "usage: l7r-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for\n"
+                "usage: karo-gate state write EVENT TARGET [reused | --this-attempt] | read | dir | verified-done | kept-for\n"
                     .to_owned(),
             code: 2,
         },
@@ -404,7 +404,7 @@ fn answer(args: &[String], root: &Path, attempt: Option<String>) -> crate::Reply
         },
         Err(why) => crate::Reply {
             stdout: String::new(),
-            stderr: format!("l7r-gate state: {why}\n"),
+            stderr: format!("karo-gate state: {why}\n"),
             code: 1,
         },
     }

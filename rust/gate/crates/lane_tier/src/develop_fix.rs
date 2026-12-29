@@ -22,11 +22,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::branches::{self, short, Swap, DEVELOP, STAGING};
-use l7r_gate_land_base::scratch_tree::standing;
-use l7r_gate_land_carry::pick_copy;
-use l7r_gate_land_filing::fast_track;
+use karo_gate_core::Reply;
+use karo_gate_land_base::branches::{self, short, Swap, DEVELOP, STAGING};
+use karo_gate_land_base::scratch_tree::standing;
+use karo_gate_land_carry::pick_copy;
+use karo_gate_land_filing::fast_track;
 use serde_json::json;
 
 use crate::git::git;
@@ -187,7 +187,7 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
     let change = ask.change.trim();
     let skip = Some(ask.skip.trim().to_owned()).filter(|s| !s.is_empty());
     let named = !(change.is_empty() || crates.is_empty() && suites.is_empty());
-    if !named || !l7r_base::escape::enough(ask.reason.trim()) {
+    if !named || !karo_base::escape::enough(ask.reason.trim()) {
         return Err(No(2, USAGE.to_owned()));
     }
     let own = lines(f.common);
@@ -204,7 +204,7 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
     if !holds(f, &sha, &tip(f, STAGING)?) {
         return Err(No(1, format!("{} is not on staging - hand it in first (make builder-done), then put its commit there on develop", short(&sha))));
     }
-    if l7r_lane::lane_log::ejected(&sha, &log::read(f.common)) {
+    if karo_lane::lane_log::ejected(&sha, &log::read(f.common)) {
         return Err(No(
             1,
             format!(
@@ -214,7 +214,7 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
         ));
     }
     let develop = tip(f, DEVELOP)?;
-    let copied = l7r_gate_task_base::held::held_by(f.cwd, &develop, std::slice::from_ref(&sha));
+    let copied = karo_gate_task_base::held::held_by(f.cwd, &develop, std::slice::from_ref(&sha));
     if holds(f, &sha, &develop) || !copied.is_empty() {
         return Err(No(
             1,
@@ -230,7 +230,7 @@ fn asked(f: &Fix, ask: &Ask) -> Result<Read, No> {
     })
 }
 
-// The command's output file, empty: `l7r-lane/attempts/develop-fix-<sha>.log`.
+// The command's output file, empty: `karo-lane/attempts/develop-fix-<sha>.log`.
 fn attempt(common: &Path, sha: &str) -> Result<PathBuf, String> {
     let dir = common.join(log::DIR).join(crate::ask::ATTEMPTS);
     let file = dir.join(format!("{EVENT}-{}.log", short(sha)));
@@ -268,7 +268,7 @@ fn picked(aside: &Path, sha: &str, d: &str) -> Result<String, String> {
 // Steps 2 and 3: the fix picked and its tests green over `develop`'s code as it stands. Returns the tip they ran on and the pick.
 // PROCESS: EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first
 fn tested(f: &Fix, read: &Read, aside: &Path, attempt: &Path) -> Result<(String, String), No> {
-    let afresh = |c: &String| format!("rust-test CRATE={c} L7R_RUST_FRESH=1");
+    let afresh = |c: &String| format!("rust-test CRATE={c} KARO_RUST_FRESH=1");
     let suite = |s: &String| format!("hooks-test SUITE={s}");
     let left = |c: &&String| REPORTED.contains(&c.as_str()) || read.skip.as_ref() == Some(*c);
     let own = f.checks.iter().filter(|c| !left(c));

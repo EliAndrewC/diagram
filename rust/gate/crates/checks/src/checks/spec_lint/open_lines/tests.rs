@@ -1,6 +1,6 @@
 // Check 14, asked through the whole lint.
 
-use l7r_gate_core::ci::fixtures::{put, task_files};
+use karo_gate_core::ci::fixtures::{put, task_files};
 
 use super::super::lint;
 
@@ -29,7 +29,7 @@ fn check_14_an_open_task_on_a_line() {
 // Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
 #[test]
 fn check_14_an_open_task_s_section_in_the_plan() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let root = crate::checks::scratch("spec-lint-open-section");
     let dir = root.join("specs/open/features/9001-x");
     task_files(&dir, "- [x] T01 a\n- [ ] T02 b\n- [ ] T03 c\n");

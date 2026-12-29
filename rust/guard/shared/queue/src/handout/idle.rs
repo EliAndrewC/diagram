@@ -7,7 +7,7 @@
 //   headless one briefed by hand or for a repair, the end recorded at its stop ([`hand`]);
 // - no brief of the tree was made since: the `brief` line of the pool's log, which every `make builder-brief` writes, the runner's resume
 //   and a hand brief alike. So the task's next brief makes its tree count again;
-// - no builder is alive in it, by the runner's launch record (`l7r_lane_facts::launched::working`) or by a live `claude` in the tree.
+// - no builder is alive in it, by the runner's launch record (`karo_lane_facts::launched::working`) or by a live `claude` in the tree.
 //
 // A RESTART UNDER REVIEW KEEPS ITS PLACE: an end whose restart the runner is having reviewed is no idle hold ([`restarting`]), until the
 // review's verdict is STOP or SPLIT. Given away meanwhile, the place would be filled, and the resume on CONTINUE would make a builder
@@ -20,7 +20,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 
 use crate::builder_queue::memo;
 
@@ -140,9 +140,9 @@ fn ended(lines: &Lines, t: &Tree) -> Option<String> {
 
 // [`ended`]'s end and its builder's output, whether or not its restart is under review.
 fn last_end<'a>(lines: &Lines<'a>, t: &Tree) -> Option<(String, &'a Value)> {
-    let since = l7r_os::iso::parse(&t.since).filter(|_| !t.free())?;
+    let since = karo_os::iso::parse(&t.since).filter(|_| !t.free())?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(karo_os::iso::parse);
     let (sent, pool) = lines.on(&tree);
     let end = sent
         .iter()
@@ -179,7 +179,7 @@ pub fn held_idle<'a>(
     (lane, pool): (&[Value], &[Value]),
     trees: &'a [Tree],
 ) -> Vec<(&'a Tree, String)> {
-    let record = l7r_lane_facts::launched::path(common);
+    let record = karo_lane_facts::launched::path(common);
     let dirs = at_work::dirs(proc);
     let lines = Lines::of(lane, pool);
     let inside = |t: &Tree| dirs.iter().any(|d| d.starts_with(&t.tree));
@@ -191,13 +191,13 @@ pub fn held_idle<'a>(
             let own = || hand::ended(on, t).filter(|_| !by_run_list(&lines, t));
             Some((t, ended(&lines, t).or_else(own)?))
         })
-        .filter(|(t, _)| l7r_lane_facts::launched::working(&record, proc, &t.tree).is_none())
+        .filter(|(t, _)| karo_lane_facts::launched::working(&record, proc, &t.tree).is_none())
         .filter(|(t, _)| !inside(t))
         .collect()
 }
 
 // [`held_idle`] over the logs read afresh under `common`, only the lines it reads parsed (`lane_log::kept`): the lane's
-// (`l7r-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and builders' ends. The
+// (`karo-lane/lane.jsonl`) run-list and restart moves and the pool's (`builder-pool.log`) briefs and builders' ends. The
 // `lane_wake::Reading` a caller may hold keeps neither.
 #[must_use]
 pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
@@ -230,8 +230,8 @@ fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree
 
 // The lines of the lane's and the pool's logs under `common` that a hold is asked of.
 fn logs(common: &Path) -> (Vec<Value>, Vec<Value>) {
-    let lane = l7r_lane::lane_log::kept::lines_kept(
-        &l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
+    let lane = karo_lane::lane_log::kept::lines_kept(
+        &karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG),
         common,
         &[
             "\"run-dispatch\"",
@@ -242,8 +242,8 @@ fn logs(common: &Path) -> (Vec<Value>, Vec<Value>) {
             "\"restart-brief\"",
         ],
     );
-    let pool = l7r_lane::lane_log::kept::lines_kept(
-        &common.join(l7r_text::names::POOL_LOG),
+    let pool = karo_lane::lane_log::kept::lines_kept(
+        &common.join(karo_text::names::POOL_LOG),
         common,
         &["\"brief\"", "\"builder-ended\""],
     );

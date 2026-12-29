@@ -1,14 +1,14 @@
 // An ended day of the coordinating session's past its line, filed by the runner (`snapshot/busy_day.rs`), the filing
 // program a stand-in.
 
-use l7r_lane_facts::busy_day;
-use l7r_os::testkit::says;
+use karo_lane_facts::busy_day;
+use karo_os::testkit::says;
 
 use super::again::{batch, filer};
 use super::*;
 
 fn past(w: &World, day: &str) {
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     busy_day::keep(&w.common, day, "was woken 20.0 times an hour", "a table\n").unwrap();
 }
 
@@ -25,7 +25,7 @@ fn a_day_past_its_line_is_filed_once_and_none_beside_the_open_task() {
     assert_eq!(filer.count(), 1);
     let title = filer.told(0, "TASK_TITLE").unwrap();
     assert!(title.starts_with("on 2026-12-24 the coordinating session was woken 20.0 times"));
-    let section = w.common.join("l7r-lane/busy-day.md");
+    let section = w.common.join("karo-lane/busy-day.md");
     let text = std::fs::read_to_string(section).unwrap();
     assert!(text.contains("\nwatch: coordinator-day\n") && text.contains("\na table\n"));
     // the task stands open: the next such day is dropped, not kept for later

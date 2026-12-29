@@ -30,14 +30,14 @@ pub(super) struct Clone {
 impl Clone {
     pub fn new(tag: &str) -> Self {
         let (t, common) = repo(tag);
-        l7r_lane::tiers::set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+        karo_lane::tiers::set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
         let home = t.path().join("home");
         Self { t, common, home }
     }
 
     // The builder `pid` of the task dispatched into the tree at [`SENT`].
     fn dispatched(&self, pid: u32) {
-        let mv = json!({"move": DISPATCHED, "task": "494 T83", "run": "u", "pid": pid, "agent_log": "/a/83.log", FIELD: TREE, "marker": "run-494-T83", "report": self.common.join("l7r-reports/494-T83.md").to_string_lossy()});
+        let mv = json!({"move": DISPATCHED, "task": "494 T83", "run": "u", "pid": pid, "agent_log": "/a/83.log", FIELD: TREE, "marker": "run-494-T83", "report": self.common.join("karo-reports/494-T83.md").to_string_lossy()});
         log::append(&self.common, SENT, moves::MOVE, &mv).unwrap();
     }
 
@@ -90,7 +90,7 @@ fn a_builder_whose_final_message_stands_is_ended_and_read_within_the_minute() {
     assert_eq!(reaps(&made).len(), 1, "{made:?}");
     assert_eq!(reaps(&made)[0]["pid"], b);
     assert_eq!(reaps(&made)[0]["signal"], "TERM");
-    assert!(!l7r_lane_facts::agent::lives(
+    assert!(!karo_lane_facts::agent::lives(
         &crate::dispatch::proc(),
         u64::from(b),
         "run-494-T83"
@@ -120,7 +120,7 @@ fn a_builder_whose_turn_closed_after_its_handoff_is_ended() {
         "",
     );
     assert!(c.swept(LATER).is_empty());
-    let dir = c.common.join("l7r-handoffs");
+    let dir = c.common.join("karo-handoffs");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join(format!("T83-{SESSION}.md")), "the rest\n").unwrap();
     let made = c.swept(LATER);
@@ -168,7 +168,7 @@ fn a_final_message_older_than_the_launch_is_the_builder_s_before_it() {
     let fed = std::fs::File::create(crate::dispatch::prompt_of(&out)).unwrap();
     // its clock set: the test runs at any hour
     let launched = |at: &str| {
-        let secs = std::time::Duration::from_secs_f64(l7r_os::iso::parse(at).unwrap());
+        let secs = std::time::Duration::from_secs_f64(karo_os::iso::parse(at).unwrap());
         fed.set_modified(std::time::UNIX_EPOCH + secs).unwrap();
     };
     launched("2026-12-19T14:11:50Z");
@@ -233,7 +233,7 @@ fn a_repair_the_step_is_restarting_is_left_to_it_and_a_second_restart_rides_the_
     put("batch", json!({"batch": "lane-9"}));
     put(
         "fixup",
-        json!({"batch": "lane-9", "repair": "r7", "base": "b", "ref": "refs/l7r/batch/lane-9"}),
+        json!({"batch": "lane-9", "repair": "r7", "base": "b", "ref": "refs/karo/batch/lane-9"}),
     );
     // a builder gone (a pid no process holds), its repair's turn held by the step
     put("owed", owed(4_294_967_000));

@@ -51,13 +51,13 @@ expect_allow 'git log --oneline -5'
 # Asserts NO_LOCAL_BRANCHES.creation_alone.
 # Asserts UNLANDED_WORK_BACKED_UP.guards_pass_it.
 # GUARD_EDIT_OK: feature 321 FR-005 - test cases only, the guard is unchanged
-expect_allow 'git -C /diagram/.worktrees/x push origin HEAD:refs/heads/backup/x'
-expect_allow 'git -C /diagram/.worktrees/x push origin --delete backup/x'
-expect_allow 'git -C /diagram/.worktrees/x push origin :refs/heads/backup/x'
+expect_allow 'git -C /karo/.worktrees/x push origin HEAD:refs/heads/backup/x'
+expect_allow 'git -C /karo/.worktrees/x push origin --delete backup/x'
+expect_allow 'git -C /karo/.worktrees/x push origin :refs/heads/backup/x'
 
 # --- the lane's two branches are the tools' (feature 461 T132): a hand move refused, a mention, a read and a detached checkout not
 expect_block 'git branch -D staging'
-expect_block 'git -C /diagram/.worktrees/x update-ref refs/heads/develop abc123'
+expect_block 'git -C /karo/.worktrees/x update-ref refs/heads/develop abc123'
 expect_block 'git switch develop'
 expect_block 'git push origin HEAD:refs/heads/staging'
 expect_allow 'git log --oneline staging'
@@ -107,7 +107,7 @@ expect_block "cd ~ && git -C $(realpath --relative-to="$HOME" "$LANE") update-re
 expect_block 'git checkout -b task/463-T157'
 expect_block 'git switch -c task/463-T157+T158'
 expect_block 'git branch task/463-T157'
-expect_block 'git -C /diagram/.worktrees/b2 branch -f refs/heads/task/463-T157 HEAD'
+expect_block 'git -C /karo/.worktrees/b2 branch -f refs/heads/task/463-T157 HEAD'
 expect_block 'git worktree add -b task/463-T157 /tmp/w HEAD'
 # 463 T160: an option that does not change what is made leaves the first name the branch made
 expect_block 'git branch --track task/463-T157 origin/main'

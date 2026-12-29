@@ -3,9 +3,9 @@
 #
 #   layout_world <dir>
 #
-# builds, under <dir>: a bare `origin.git`; the main checkout `diagram`, a clone of it (its `.git` a directory, the git common
-# directory); the four trees of the new shape, `diagram/.worktrees/{coordinator,b1,check,land}`, each a git worktree (its `.git` a
-# file); and the pool's registry `diagram/.git/builder-pool.json` naming the coordinator's tree under the reserved holder
+# builds, under <dir>: a bare `origin.git`; the main checkout `karo`, a clone of it (its `.git` a directory, the git common
+# directory); the four trees of the new shape, `karo/.worktrees/{coordinator,b1,check,land}`, each a git worktree (its `.git` a
+# file); and the pool's registry `karo/.git/builder-pool.json` naming the coordinator's tree under the reserved holder
 # `coordinator` - the word that makes the shape the new one (463 plan D3; `rust/guard/shared/text/src/layout.rs`). It sets
 #   LW_ORIGIN  the bare origin      LW_MAIN   the main checkout     LW_COORD  .worktrees/coordinator
 #   LW_B1      .worktrees/b1        LW_CHECK  .worktrees/check      LW_LAND   .worktrees/land
@@ -17,7 +17,7 @@
 layout_world() {
   local d=$1 r
   d=$(cd "$d" && pwd -P) || { echo "layout_world: no directory $1" >&2; return 1; }
-  LW_ORIGIN=$d/origin.git LW_MAIN=$d/diagram
+  LW_ORIGIN=$d/origin.git LW_MAIN=$d/karo
   LW_COORD=$LW_MAIN/.worktrees/coordinator LW_B1=$LW_MAIN/.worktrees/b1
   LW_CHECK=$LW_MAIN/.worktrees/check LW_LAND=$LW_MAIN/.worktrees/land
   LW_TREES="$LW_COORD $LW_B1 $LW_CHECK $LW_LAND"

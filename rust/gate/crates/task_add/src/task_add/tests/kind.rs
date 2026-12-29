@@ -1,8 +1,8 @@
 // `make task-add KIND=<kind>/<domain>` writes the kind tag (`[kind: <kind>/<domain>]`) after the line's leading tags, the mark by
 // which `make pre-review-figures` counts follow-ups by category.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

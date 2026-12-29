@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::time::{Duration, UNIX_EPOCH};
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 // Would catch: a stopped task outside the designated work briefed again while it stands, or never again once it is over.
@@ -20,7 +20,7 @@ fn a_run_list_builder_put_off_by_designated_work_is_named_once_that_is_over() {
     );
     w.start("b1", "2026-12-22T01:00:05Z", "/a.log");
     assert!(w.names().is_empty());
-    let lane = l7r_text::names::lane_dir(w.common()).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(w.common()).join(karo_text::names::LANE_LOG);
     let was = std::fs::read_to_string(&lane).unwrap();
     let end = json!({"utc": "2026-12-22T02:00:00Z", "event": "move", "move": "run-ended", "task": "491 T36", PUT_OFF: true});
     std::fs::write(&lane, format!("{was}{end}\n")).unwrap();
@@ -30,7 +30,7 @@ fn a_run_list_builder_put_off_by_designated_work_is_named_once_that_is_over() {
 const NOW: &str = "2026-12-22T03:58:00Z";
 
 fn secs(utc: &str) -> f64 {
-    l7r_os::iso::parse(utc).unwrap()
+    karo_os::iso::parse(utc).unwrap()
 }
 
 // A git common directory with a pool, its log and a fake `/proc`.
@@ -64,13 +64,13 @@ impl World {
             tasks: vec![task.to_owned()],
             since: since.to_owned(),
         });
-        l7r_text::builder_pool::write(self.common(), &self.trees).unwrap();
+        karo_text::builder_pool::write(self.common(), &self.trees).unwrap();
     }
 
     fn line(&self, mut line: Value, name: &str, utc: &str) {
         line["utc"] = json!(utc);
         line["tree"] = json!(self.tree(name));
-        let log = self.common().join(l7r_text::names::POOL_LOG);
+        let log = self.common().join(karo_text::names::POOL_LOG);
         let was = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{was}{line}\n")).unwrap();
     }
@@ -96,12 +96,12 @@ impl World {
     fn start(&self, name: &str, utc: &str, log: &str) {
         self.launch(name, utc, log);
         let line = json!({"utc": "2026-12-22T00:59:00Z", "event": "move", "move": "run-dispatch", "builder": self.tree(name), "agent_log": log});
-        let lane = l7r_text::names::lane_dir(self.common()).join(l7r_text::names::LANE_LOG);
+        let lane = karo_text::names::lane_dir(self.common()).join(karo_text::names::LANE_LOG);
         std::fs::write(lane, format!("{line}\n")).unwrap();
     }
 
     fn launch(&self, name: &str, utc: &str, log: &str) {
-        let record = l7r_lane_facts::launched::path(self.common());
+        let record = karo_lane_facts::launched::path(self.common());
         std::fs::create_dir_all(record.parent().unwrap()).unwrap();
         let line = json!({"utc": utc, "tree": self.tree(name), "agent_log": log});
         std::fs::write(record, format!("{line}\n")).unwrap();
@@ -244,11 +244,11 @@ fn a_repair_joined_since_its_brief_is_named_by_its_entry() {
         "b2",
         "2026-12-22T01:00:01Z",
     );
-    let file = l7r_text::names::lane_dir(w.common()).join(repairs::FILE);
+    let file = karo_text::names::lane_dir(w.common()).join(repairs::FILE);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let eject = json!({"utc": "2026-12-22T00:59:00Z", "event": "eject", "batch": "check-9", "change": "8".repeat(40), "repair": "r740", "why": "red"});
     std::fs::write(
-        file.with_file_name(l7r_text::names::LANE_LOG),
+        file.with_file_name(karo_text::names::LANE_LOG),
         format!("{eject}\n"),
     )
     .unwrap();
@@ -349,7 +349,7 @@ fn a_tree_whose_restart_is_another_s_stands_all_the_same() {
     w.start("b1", "2026-12-22T01:00:02Z", "a.log");
     w.hold("b2", "T36", since);
     w.brief("b2", "2026-12-22T01:00:01Z");
-    let reports = w.common().join("l7r-reports");
+    let reports = w.common().join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     std::fs::write(reports.join("491-T36.md"), "STATE: 491 T36; refused: x\n").unwrap();
     assert!(w.names().is_empty());
@@ -364,7 +364,7 @@ fn a_tree_whose_restart_is_another_s_stands_all_the_same() {
 #[test]
 fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
     let w = night("refused");
-    let reports = w.common().join("l7r-reports");
+    let reports = w.common().join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     std::fs::write(
         reports.join("491-T35.md"),
@@ -383,7 +383,7 @@ fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
     f.unwrap().set_modified(UNIX_EPOCH).unwrap();
     assert_eq!(w.names().len(), 2);
     let hold =
-        |n: &str| l7r_lane::pool_hold::set(w.common(), &[n.to_owned()], "waits on the GM", NOW);
+        |n: &str| karo_lane::pool_hold::set(w.common(), &[n.to_owned()], "waits on the GM", NOW);
     hold("491 T36").unwrap();
     assert_eq!(w.names(), ["491 T35"]);
     // a repair is held by its id
@@ -395,7 +395,7 @@ fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
         "2026-12-22T01:00:01Z",
     );
     assert_eq!(r.names().len(), 1);
-    l7r_lane::pool_hold::set(r.common(), &["r692".to_owned()], "its batch waits", NOW).unwrap();
+    karo_lane::pool_hold::set(r.common(), &["r692".to_owned()], "its batch waits", NOW).unwrap();
     assert!(r.names().is_empty());
 }
 
@@ -420,7 +420,7 @@ fn a_run_list_builder_that_waited_is_named_once_its_wait_is_over() {
         w.line(json!({"event": "brief", "kind": "fix"}), "b1", &utc);
     }
     w.start("b1", "2026-12-22T01:03:02Z", "a.log");
-    let lane = l7r_text::names::lane_dir(w.common()).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(w.common()).join(karo_text::names::LANE_LOG);
     let started = std::fs::read_to_string(&lane).unwrap();
     let hold = |utc: &str, until: &str| {
         let m = json!({"utc": utc, "event": "move", "move": early::EARLY, "task": "491 T35", "built": true, "until": until});
@@ -453,7 +453,7 @@ fn a_refused_hand_in_the_session_answered_is_named_once_nothing_holds_it() {
         w.line(json!({"event": "brief", "kind": "fix"}), "b1", &utc);
     }
     w.start("b1", "2026-12-22T01:03:02Z", "a.log");
-    let lane = l7r_text::names::lane_dir(w.common()).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(w.common()).join(karo_text::names::LANE_LOG);
     let run = json!({"utc": "2026-12-22T01:03:01Z", "event": "move", "move": "run-dispatch", "task": "491 T35", "builder": w.tree("b1"), "agent_log": "a.log"});
     let end = json!({"utc": "2026-12-22T02:00:00Z", "event": "move", "move": "run-ended", "task": "491 T35", "agent_log": "a.log"});
     let log = |more: &str| std::fs::write(&lane, format!("{run}\n{end}\n{more}")).unwrap();
@@ -467,9 +467,9 @@ fn a_refused_hand_in_the_session_answered_is_named_once_nothing_holds_it() {
             .unwrap();
     };
     let state = "STATE: NOT met: the hand-in is refused\n";
-    put("l7r-reports/491-T35.md", state, "2026-12-22T01:59:00Z");
+    put("karo-reports/491-T35.md", state, "2026-12-22T01:59:00Z");
     assert!(w.names().is_empty(), "nobody answered");
-    let notes = "l7r-handoffs/491-T35-notes.md";
+    let notes = "karo-handoffs/491-T35-notes.md";
     put(notes, "clear it", "2026-12-22T03:57:00Z");
     assert!(w.names().is_empty(), "it may still be being written");
     put(notes, "clear it", "2026-12-22T03:00:00Z");
@@ -483,6 +483,6 @@ fn a_refused_hand_in_the_session_answered_is_named_once_nothing_holds_it() {
     log("");
     let on = ["tools:b5cd556fc4".to_owned()];
     let name = ["491 T35".to_owned()];
-    l7r_lane::pool_hold::set_as(w.common(), &name, ("its tools", NOW), (None, &on)).unwrap();
+    karo_lane::pool_hold::set_as(w.common(), &name, ("its tools", NOW), (None, &on)).unwrap();
     assert!(w.names().is_empty());
 }

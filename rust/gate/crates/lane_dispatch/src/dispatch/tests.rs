@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::take_unread;
-use l7r_lane::tiers::{set, By, LANE_DISPATCH};
+use karo_lane::lane_wake::take_unread;
+use karo_lane::tiers::{set, By, LANE_DISPATCH};
 use serde_json::json;
 
 use super::{
@@ -47,7 +47,7 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     let stub = t.path().join("stub");
     stand::script(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"started $KARO_LANE_AGENT\"\nexec sleep 30\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
@@ -63,7 +63,7 @@ fn nothing_is_started_at_the_knob_s_default_and_the_agent_is_at_runner() {
     assert!(log::read(&common).to_vec().is_empty());
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let sent = moved(&common, &env, "lane-9", "MODE review: x", &mut fields).unwrap();
-    assert!(sent.log.starts_with(common.join("l7r-lane/agents")));
+    assert!(sent.log.starts_with(common.join("karo-lane/agents")));
     // the owed line carries the agent, and the dispatch is a move of the lane's log
     assert_eq!(fields["moved"], true);
     assert_eq!(fields["pid"], sent.pid);
@@ -145,7 +145,7 @@ fn the_tier_cycle_launch_carries_the_prompt_cache_s_flags() {
         _ => None,
     };
     // the launch reads no other variable here; the fixture's own answer for one
-    assert_eq!(env("L7R_UNSET"), None);
+    assert_eq!(env("KARO_UNSET"), None);
     let sent = send(&common, &env, "lane-9", "MODE review: x").unwrap();
     let argv = argv_of(&sent.log);
     let user_s = user.to_string_lossy().into_owned();
@@ -238,7 +238,7 @@ fn a_test_s_runner_dispatch_names_its_program_or_starts_none() {
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
     let none = |_: &str| None;
     assert_eq!(send(&common, &none, "lane-9", "MODE review: x"), None);
-    assert!(!common.join("l7r-lane/agents").exists());
+    assert!(!common.join("karo-lane/agents").exists());
 }
 
 #[test]
@@ -296,13 +296,13 @@ fn a_prompt_file_that_cannot_be_written_says_why() {
 fn a_word_of_the_caller_s_make_reaches_no_builder() {
     if std::env::var_os("PROCEDURE").is_none() {
         let name = "dispatch::tests::a_word_of_the_caller_s_make_reaches_no_builder";
-        let (passed, said) = l7r_os::testkit::passes_in_time(name, "PROCEDURE", 60);
+        let (passed, said) = karo_os::testkit::passes_in_time(name, "PROCEDURE", 60);
         assert!(passed && said.contains("1 passed"), "{said}");
         return;
     }
-    let t = l7r_os::tempdir::TempDir::new("dispatch-words");
+    let t = karo_os::tempdir::TempDir::new("dispatch-words");
     let common = t.path().join(".git");
-    let script = "echo \"[$PROCEDURE] [$L7R_LANE_AGENT]\"".to_owned();
+    let script = "echo \"[$PROCEDURE] [$KARO_LANE_AGENT]\"".to_owned();
     let sh = ["sh".to_owned(), "-c".to_owned(), script];
     let s = super::start_in(&common, t.path(), "lane-1", &sh).unwrap();
     let until = std::time::Instant::now() + std::time::Duration::from_secs(30);

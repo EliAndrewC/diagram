@@ -31,7 +31,7 @@ held behind a running gate and a build slot the gate holds are not yet told apar
 
 **How it is measured.** The tooling cannot know the dependency from a make target, so the data carries a clue where the
 session knows it: a `Blocks: <feature> T<n>` or `Blocks: none` line in a dispatch (builder, page-session brief, research pass,
-review agent) and an `L7R_BLOCKS` variable on a make run; where none is given, stated defaults decide (a builder's foreground
+review agent) and an `KARO_BLOCKS` variable on a make run; where none is given, stated defaults decide (a builder's foreground
 command blocks its task; a background run only from when its task waits on it; a page session or research pass blocks
 nothing unless its brief names a task). Accuracy of about 90% is enough - the GM, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)"
 

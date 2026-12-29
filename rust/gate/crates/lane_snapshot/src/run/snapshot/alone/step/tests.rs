@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::run::bare::{phase, strings};
-use l7r_gate_reviews::reviews::tier_review::Class;
+use karo_gate_reviews::reviews::tier_review::Class;
 use serde_json::json;
 use std::collections::BTreeMap;
 
@@ -89,7 +89,7 @@ fn a_red_with_no_repair_entry_holds_only_its_own_snapshot() {
 fn an_answer_reaches_develop_by_its_commit_there_or_a_moot_line() {
     let done = |c: &str| json!({"event": "done", "repair_of": "r1", "commit": c});
     let held = |c: &str| c == "on";
-    let moot = json!({"event": l7r_lane::lane_log::MOOT, "repair_of": "r1"});
+    let moot = json!({"event": karo_lane::lane_log::MOOT, "repair_of": "r1"});
     let other = json!({"event": "done", "repair_of": "r2", "commit": "off"});
     assert!(reached(&[other], Some("r1"), &held));
     assert!(!reached(&[done("off")], Some("r1"), &held));

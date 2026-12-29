@@ -26,18 +26,18 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_base::escape::{enough, reason};
-use l7r_base::state::field;
-use l7r_hooks::protocol::timing::part;
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_lane_facts::shown;
-use l7r_os::log::{self, civil};
-use l7r_os::session::Session;
-use l7r_os::sha1;
-use l7r_records::gm_questions::{self, Level, Status};
-use l7r_records::ledger;
-use l7r_text::py_text::lines_kept;
-use l7r_text::regex::Lazy;
+use karo_base::escape::{enough, reason};
+use karo_base::state::field;
+use karo_hooks::protocol::timing::part;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_lane_facts::shown;
+use karo_os::log::{self, civil};
+use karo_os::session::Session;
+use karo_os::sha1;
+use karo_records::gm_questions::{self, Level, Status};
+use karo_records::ledger;
+use karo_text::py_text::lines_kept;
+use karo_text::regex::Lazy;
 use words::said;
 
 pub const GUARD: Guard = Guard {
@@ -56,7 +56,7 @@ const FILTER: &str = "escalation-check";
 const TOLD_AT_DISPATCH: &str = "A review is running, so its findings will need the escalation-check filter before any of them reach the GM: dispatch `escalation-check` with your DRAFT writeup as the prompt, and it returns keep/cut/rewrite per item with the norms it could not verify. The GM asked for this after three findings reached them that no project norm supported (2026-09-12). If you will relay nothing, say so with ESCALATION_OK=\"<reason: 2+ words, 8+ characters>\".";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Each pattern is built only for a text that passes its word check, a necessary condition of a match (`words`).
@@ -444,7 +444,7 @@ pub(crate) fn backward_where(
     keep: &dyn Fn(&[u8]) -> bool,
     visit: &mut dyn FnMut(&Value) -> bool,
 ) -> io::Result<()> {
-    l7r_base::transcript::backward::lines(Path::new(path), &mut |raw| {
+    karo_base::transcript::backward::lines(Path::new(path), &mut |raw| {
         if !keep(raw) {
             return false;
         }
@@ -558,7 +558,7 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
 // The state's file: the session's, so every tree keeps it in the git common directory the layout resolver reads - `<clone>/.git`,
 // or the main checkout's `.git` in the develop branch layout; none where no `.git` stands above `clone`.
 fn state_path(clone: &Path) -> Option<PathBuf> {
-    l7r_text::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
+    karo_text::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
 }
 
 fn read_state(clone: &Path) -> Map<String, Value> {
@@ -582,7 +582,7 @@ fn write_fields(clone: &Path, fields: &[(&str, String)]) {
         state.insert((*k).to_owned(), Value::String(v.clone()));
     }
     if let Some(path) = state_path(clone) {
-        let _ = l7r_os::file_swap::put(&path, Value::Object(state).to_string().as_bytes());
+        let _ = karo_os::file_swap::put(&path, Value::Object(state).to_string().as_bytes());
     }
 }
 
@@ -596,7 +596,7 @@ fn now_stamp() -> String {
 
 // The clone's review ledger, its month files joined; none where it is missing or not UTF-8.
 fn ledger_text(clone: &Path) -> Option<String> {
-    l7r_records::ledger::folder::read(&clone.join(l7r_records::ledger::folder::DIR)).ok()
+    karo_records::ledger::folder::read(&clone.join(karo_records::ledger::folder::DIR)).ok()
 }
 
 // How many measured rows the ledger holds when a review is dispatched; "0" where it cannot be read.
@@ -660,7 +660,7 @@ fn returned(event: &Event, clone: &Path) {
             .map(Path::to_path_buf)
             .unwrap_or_default(),
     };
-    if l7r_event_log::agents::session_dispatched(&dir, id) {
+    if karo_event_log::agents::session_dispatched(&dir, id) {
         write_fields(clone, &[("out", String::new())]);
     }
 }
@@ -774,7 +774,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
     // a headless session, one the lane's runner started or another session's child, shares the clone's state but is not the
     // session that talks to the GM: it neither arms nor disarms, and its Stop neither is refused for the coordinator's returned
     // review nor spends that one refusal
-    if l7r_lane_facts::agent::headless_here() {
+    if karo_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     let Some(clone) = top_of(here) else {
@@ -809,7 +809,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let unasked = part("unasked", || unasked::note(prompt, transcript));
         let his = unasked.is_none() && !prompt.trim().is_empty() && !unasked::sent(prompt);
         let unstarted = unasked.is_some();
-        let common = l7r_text::layout::common_dir(&clone).unwrap_or_default();
+        let common = karo_text::layout::common_dir(&clone).unwrap_or_default();
         let day = his.then(|| shown::day_said(&common)).flatten();
         let reads = part("reads", || owed::reads::latest(&clone, transcript));
         let lines: Vec<String> = [
@@ -818,7 +818,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             }),
             part("owed", || owed::note(&clone, &reads, his)),
             part("arbiter", || {
-                let said = l7r_base::once::file(&common, &event.input);
+                let said = karo_base::once::file(&common, &event.input);
                 owed::arbiter(&clone, &reads, said.as_deref())
             }),
             unasked,

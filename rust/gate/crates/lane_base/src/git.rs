@@ -17,7 +17,7 @@ pub fn common_dir(cwd: &Path) -> Result<Option<PathBuf>, String> {
 // `git -C cwd args`'s stdout, where it succeeded.
 #[must_use]
 pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(args));
+    let done = karo_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(args));
     done.ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -28,7 +28,7 @@ pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
 #[must_use]
 pub fn lacks(cwd: &Path, tip: &str, commit: &str) -> bool {
     let ask = ["merge-base", "--is-ancestor", commit, tip];
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(ask));
+    let done = karo_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(ask));
     done.is_ok_and(|o| o.status.code() == Some(1))
 }
 
@@ -36,7 +36,7 @@ pub fn lacks(cwd: &Path, tip: &str, commit: &str) -> bool {
 // main checkout, whose `tasks.md` files lag behind the coordinator's filings.
 #[must_use]
 pub fn pool_tree(common: &Path) -> std::path::PathBuf {
-    l7r_text::layout::Layout::from_common(common).coordinator()
+    karo_text::layout::Layout::from_common(common).coordinator()
 }
 
 #[cfg(test)]

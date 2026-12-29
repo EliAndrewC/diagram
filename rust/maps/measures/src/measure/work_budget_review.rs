@@ -30,8 +30,8 @@ use serde_json::Value;
 use super::commas;
 use super::work_budget::{budget_at, parse, HAMLET_READS};
 use crate::codeid::common_git_dir;
+use karo_gate_tree::delta::worktree_key;
 use l7r_gate_pool::{walk, Walk, LIVE, TREES};
-use l7r_gate_tree::delta::worktree_key;
 
 // The sizes an accepted stage is held at, where its entry names none.
 //
@@ -169,7 +169,7 @@ fn kept_or_run(
     let dir = common_git_dir(root)
         .ok_or("work-budget-review: no git directory to keep the counts in")?
         .join("work-budget-review");
-    let key = l7r_base::sha256::hex(format!("{KEPT_FORM}\0{key}\0{asked}").as_bytes());
+    let key = karo_base::sha256::hex(format!("{KEPT_FORM}\0{key}\0{asked}").as_bytes());
     let file = dir.join(format!("{group}-{}.txt", &key[..16]));
     if let Ok(text) = std::fs::read_to_string(&file) {
         return Ok((text, true));
@@ -191,9 +191,9 @@ fn kept_or_run(
     Ok((text, false))
 }
 
-// One counting run through the wrapper: `l7r-gate.sh rust hamlet --crate <crate>` with the counters on.
+// One counting run through the wrapper: `karo-gate.sh rust hamlet --crate <crate>` with the counters on.
 fn wrapped(root: &Path, krate: &str, args: &str, envs: &[(&str, &str)]) -> Result<String, String> {
-    let done = l7r_os::kept_build::start(root)
+    let done = karo_os::kept_build::start(root)
         .args(["rust", "hamlet", "--crate"])
         .arg(root.join(krate))
         .env("HAMLET_ARGS", args)
@@ -487,7 +487,7 @@ fn ratio(ops: i64, budget: f64) -> String {
 }
 
 fn review(route: &str, root: &Path) -> Result<(i32, String), String> {
-    let file = l7r_text::settings_dir::at(root, "rust/gate/crates/trials/work-budget.json");
+    let file = karo_text::settings_dir::at(root, "rust/gate/crates/trials/work-budget.json");
     let table: Value = std::fs::read_to_string(&file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
@@ -574,7 +574,7 @@ fn review(route: &str, root: &Path) -> Result<(i32, String), String> {
     Ok((1, out))
 }
 
-// `l7r-gate measure work-budget-review <ROUTE>`.
+// `karo-gate measure work-budget-review <ROUTE>`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let route = args.first().map_or("", String::as_str);

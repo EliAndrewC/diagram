@@ -7,8 +7,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_gate_core::checks::git_text;
-use l7r_gate_plan::plan::code_lines;
+use karo_gate_core::checks::git_text;
+use karo_gate_plan::plan::code_lines;
 
 // A line of an earlier commit that the fix took away: its file and number in that commit, and its text.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -13,7 +13,7 @@ use crate::checks::scratch;
 
 fn read(dir: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap()
 }
@@ -94,7 +94,7 @@ fn recording_declines_without_the_reviewer_and_refuses_what_it_cannot_trust() {
         None
     ))
     .contains("no plan.md"));
-    assert!(!l7r_records::features::review_record::path(&dir).exists());
+    assert!(!karo_records::features::review_record::path(&dir).exists());
     let out = record(
         &dir,
         &json!({"plan_sha256": digest(PLAN.as_bytes()), "decisions": [narrow_bad()]}),
@@ -315,7 +315,7 @@ fn a_recorded_verdict_is_written_in_the_house_style_its_id_and_straight_quotes_t
     )
     .unwrap();
     let written =
-        std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap();
+        std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap();
     let got = &read(&dir)["decisions"][0];
     assert_eq!(got["id"], "D9r residual: the old behavior - kept");
     assert_eq!(
@@ -600,10 +600,10 @@ mod accept;
 #[test]
 fn a_verdict_its_running_review_records_again_is_one_round() {
     let dir = feature(Some(PLAN_TASKS), None);
-    let root = l7r_records::features::lookup::place_of(&dir).0;
+    let root = karo_records::features::lookup::place_of(&dir).0;
     std::fs::create_dir_all(root.join(".git")).unwrap();
     let review_by = |aid: &str| {
-        let hold = json!({"feature": "243-x", "task": "T05", "t": l7r_os::iso::now(), "state": "running", "aid": aid});
+        let hold = json!({"feature": "243-x", "task": "T05", "t": karo_os::iso::now(), "state": "running", "aid": aid});
         let holds = json!({"plan_holds": {"t": hold}});
         std::fs::write(root.join(".git/plan-holds.json"), holds.to_string()).unwrap();
     };

@@ -9,7 +9,7 @@
 #        hookrun.sh --keep <gitdir> <job> <log>                          keep a failed log no job wrote; print its name
 #        hookrun.sh --swept <work-dir> <gitdir> <guard> <suite> <sha>   a job of a run that has swept: it lists no temp directory
 #        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
-#        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at L7R_LANE_ATTEMPT
+#        hookrun.sh --mark <gitdir>                                      mark each `<guard> <key>` line of stdin green at KARO_LANE_ATTEMPT
 #        hookrun.sh --across <gitdir> <guard>                            the key, sha and red attempt a fix-up's attempt stands on (exit 1: none)
 #        hookrun.sh --suite <gitdir> <tree store> <guard> [<target>]     run one guard's suite (every shard) into the tree's store, stamped; its lines say <target> (guard-messages, or hooks-test)
 #        hookrun.sh --stored <tree store> <guard> <out-dir> [<rendered> [<kept-dir>]]   copy that guard's stored renderings into
@@ -33,7 +33,7 @@ set -uo pipefail
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.long_suite_split
 # THE SHARD FORM (feature 451 T20, plan D17): a suite `test-<name>.sh` may be split into `test-<name>.<k>.sh` (k all digits) beside
 # nothing else of that name; each shard is a job of its own, so one long suite no longer holds every run's wall time:
-# l7r-gate.sh 38.3 s and entry-gate.sh 34.0 s of a 40.8 s full run, measured 2026-11-20 (HOOKS_ALL=1 make hooks-test, its "ran" line).
+# karo-gate.sh 38.3 s and entry-gate.sh 34.0 s of a 40.8 s full run, measured 2026-11-20 (HOOKS_ALL=1 make hooks-test, its "ran" line).
 # A shard's job writes only its own .rc, .log, .s and .reads under `<guard>.<k>`; `--close`, after the fan-out, stamps the suite - its
 # sha, its trace and its shard list - only when every shard's job is ok: one line of the suite's stamp, and its key's trace written whole (451 T304).
 # No fork per name: `make hooks-test` asks --jobs for every suite before the fan-out, so one call takes them all;
@@ -44,7 +44,7 @@ set -uo pipefail
 # on the command line, not an exported variable: a suite that runs this runner itself (test-parts) would inherit a variable.
 sweep_gone() {
   local d p
-  for d in "${TMPDIR:-/tmp}"/l7r-hooks-suite-*-p[0-9]*.*; do
+  for d in "${TMPDIR:-/tmp}"/karo-hooks-suite-*-p[0-9]*.*; do
     p=${d##*-p}; p=${p%%.*}
     case $p in '' | *[!0-9]*) continue ;; esac
     [ -d "$d" ] && [ ! -e "/proc/$p" ] && [ -n "$(find "$d" -maxdepth 0 -mmin +180)" ] && rm -rf "$d"
@@ -54,15 +54,15 @@ sweep_gone() {
 # A FAILED SUITE'S WHOLE LOG IS KEPT (feature 451 T414): the job's log lives in the run's mktemp work directory, which `make hooks-test`
 # removes on exit, so the red state-sync run of 2026-11-26 18:27 UTC left one event line (its name, 94.7 s, exit 1) and nothing a later
 # reader (451 T314) could open; the land log that held the printed copy was overwritten by the next landing. A red job's log is copied
-# into the COMMON git directory - every worktree of a clone runs its suites there - as `l7r-hooks-failed/<utc>-<job>-p<pid>.log`: the
+# into the COMMON git directory - every worktree of a clone runs its suites there - as `karo-hooks-failed/<utc>-<job>-p<pid>.log`: the
 # time first, to the nanosecond, so the names' order is their age; the job (`<guard>` or a shard's `<guard>.<k>`) and the runner's pid,
 # so two trees failing one suite in one instant never write one file; no colon or space, so the name rides in the event line's span.
 # Its name relative to that directory is printed (`--keep`) or left in `<job>.kept`, for the FAIL line and the event line. A green
 # suite's log is not kept, as before.
 keep_failed() { # <gitdir> <job> <log>: copy the log whole, moved into place, and print its name
-  local dir=$1/l7r-hooks-failed name
+  local dir=$1/karo-hooks-failed name
   name=$(date -u +%Y%m%dT%H%M%S.%NZ)-$2-p$$.log
-  mkdir -p "$dir" && cp "$3" "$dir/.$name.part" && mv -f "$dir/.$name.part" "$dir/$name" && printf 'l7r-hooks-failed/%s\n' "$name"
+  mkdir -p "$dir" && cp "$3" "$dir/.$name.part" && mv -f "$dir/.$name.part" "$dir/$name" && printf 'karo-hooks-failed/%s\n' "$name"
 }
 # THE BOUND (HOOKS_FAILED_KEEP, a GUESS knob: 50, about one fully red run of the 70 suite files' worth of the latest failures): the
 # oldest kept logs past it are removed. Nothing a later run reuses is among them: no runner, stamp, key or check reads this directory
@@ -70,7 +70,7 @@ keep_failed() { # <gitdir> <job> <log>: copy the log whole, moved into place, an
 # `--sweep <gitdir>` before the fan-out, so no job of the run removes a log another job's FAIL line is about to name (a run's logs
 # can outnumber the bound); a job run by hand, unswept, bounds them after keeping its own, the newest.
 bound_failed() { # <gitdir>
-  local dir=$1/l7r-hooks-failed keep=${HOOKS_FAILED_KEEP:-50} f
+  local dir=$1/karo-hooks-failed keep=${HOOKS_FAILED_KEEP:-50} f
   case $keep in '' | *[!0-9]*) keep=50 ;; esac
   [ -d "$dir" ] || return 0
   ls "$dir" | grep -E '^[0-9]{8}T[0-9.]+Z-.+\.log$' | sort | head -n "-$keep" | while IFS= read -r f; do rm -f "$dir/$f"; done
@@ -90,7 +90,7 @@ stamp_key() { # <gitdir> <guard> <key> [<shard>...]: the key first with its shar
   mkdir -p "${f%/*}" && { printf '%s\n' "$line"; if [ -f "$f" ]; then cat "$f"; echo; fi; } | awk -v k="$key" -v n="$(stamp_keep)" 'NF && (NR == 1 || $1 != k) && ++c <= n' > "$f.$$.part" && mv -f "$f.$$.part" "$f" && rm -f "$f.jobs"   # the one shard list before T304
 }
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
-# THE CORRECTNESS TIER'S OWN GREENS (477 T84): from check-1595 (2026-12-07 10:54Z) the tier held test-l7r-guard.sh "unchanged since
+# THE CORRECTNESS TIER'S OWN GREENS (477 T84): from check-1595 (2026-12-07 10:54Z) the tier held test-karo-guard.sh "unchanged since
 # it last went green" on a key a pool tree's run had stamped, while every tier run of that key since check-1591 had been red (477 T73),
 # so a red seen only in the tier stayed hidden. A green run by the tier's `make hooks-test` (HOOKS_OWN, which tells this script by
 # HOOKS_TIER=1) is kept besides in `hooks-test/<guard>.tier`, the same key set and bound, and a tier run skips a suite only at a key
@@ -105,21 +105,21 @@ TIER=${HOOKS_TIER:-}; unset HOOKS_TIER
 HELD=${HOOKS_HELD:-}; unset HOOKS_HELD
 held_still() { # <work-dir> <guard> <key> <its jobs>
   [ -n "$HELD" ] || return 0; case $3 in unkeyed-*) return 0 ;; esac
-  [ "$(suite_key "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/hooks/l7r-guard.sh" "$2" "$4" 2>/dev/null)" != "$3" ] || return 0
+  [ "$(suite_key "$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/scripts/hooks/karo-guard.sh" "$2" "$4" 2>/dev/null)" != "$3" ] || return 0
   printf '%s\n' "$2" >> "$1/moved"; return 1
 }
 stamp_tier() { [ -z "$TIER" ] || stamp_key "$@"; }   # <gitdir> <guard>.tier <key> [<shard>...]
 # A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP (feature 468 T24, after 468 T19 did it for the crate checks; the GM
 # 2026-12-01: "if all of our unit tests have passed, but there were linting errors, and then we fix the linting errors, then I don't
 # think it's necessary to rerun the unit tests ... that will be caught during the next landing"). The lane tells each attempt's
-# `make land` its attempt (L7R_LANE_ATTEMPT=<batch>-<n>) and a fix-up's attempt what its fix keeps (L7R_KEPT_ACROSS=<sha>
+# `make land` its attempt (KARO_LANE_ATTEMPT=<batch>-<n>) and a fix-up's attempt what its fix keeps (KARO_KEPT_ACROSS=<sha>
 # <batch>-<red attempt> <check,check>, the lane's class table `KEEPS`, rust/gate/crates/lane_batch/src/run/fixup/across.rs). A suite
 # green at an attempt - run green here, or held at a kept key by `make hooks-test` (`--mark`) - is MARKED `<attempt> <key>` in
 # `hooks-test/<guard>.attempts`, the last HOOKS_ATTEMPT_KEEP (8, a GUESS, as the crate checks' KEEP: a batch's attempts before its one
 # fix-up are few). A fix-up's attempt told to keep `hooks` stands on its red attempt's mark (`--across`): not run, held at the marked
 # key (its rendering read for the messages check), and no stamp written for the fixed code - so the next landing's gate runs it.
-mark_attempt() { # <gitdir> <guard> <key>: the suite green at L7R_LANE_ATTEMPT, where the lane names one
-  local a=${L7R_LANE_ATTEMPT:-} f=$1/hooks-test/$2.attempts k=${HOOKS_ATTEMPT_KEEP:-8}
+mark_attempt() { # <gitdir> <guard> <key>: the suite green at KARO_LANE_ATTEMPT, where the lane names one
+  local a=${KARO_LANE_ATTEMPT:-} f=$1/hooks-test/$2.attempts k=${HOOKS_ATTEMPT_KEEP:-8}
   case $a in '' | *[[:space:]]*) return 0 ;; esac
   case $k in '' | *[!0-9]* | 0) k=8 ;; esac
   mkdir -p "${f%/*}" && { if [ -f "$f" ]; then awk -v a="$a" '$1 != a' "$f"; fi; printf '%s %s\n' "$a" "$3"; } | tail -n "$k" > "$f.$$.part" && mv -f "$f.$$.part" "$f"
@@ -129,7 +129,7 @@ mark_attempt() { # <gitdir> <guard> <key>: the suite green at L7R_LANE_ATTEMPT, 
 # attempt adds `<job> <kept log>` to `hooks-test/reds/<attempt>`, which the lane reads beside the attempt's output
 # (`stream::hook_reds`, rust/gate/crates/lane_batch/src/run/stream.rs); the last HOOKS_ATTEMPT_KEEP attempts' files are kept.
 red_at_attempt() { # <gitdir> <job> <kept log>
-  local a=${L7R_LANE_ATTEMPT:-} d=$1/hooks-test/reds k=${HOOKS_ATTEMPT_KEEP:-8}
+  local a=${KARO_LANE_ATTEMPT:-} d=$1/hooks-test/reds k=${HOOKS_ATTEMPT_KEEP:-8}
   case $a in '' | */* | *[[:space:]]*) return 0 ;; esac
   case $k in '' | *[!0-9]* | 0) k=8 ;; esac
   mkdir -p "$d" && printf '%s %s\n' "$2" "$3" >> "$d/$a"
@@ -137,7 +137,7 @@ red_at_attempt() { # <gitdir> <job> <kept log>
 }
 across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps hooks and the suite is marked at its red attempt
   local sha at checks scope= key
-  read -r sha at checks _ <<< "${L7R_KEPT_ACROSS:-}"
+  read -r sha at checks _ <<< "${KARO_KEPT_ACROSS:-}"
   [ -n "${checks:-}" ] || return 1
   # a bare `hooks` stands wherever marked, `hooks:<scope>` within its scope (review f261: a lint fix-up's suites bare, a
   # coverage gap's `hooks:reach`)
@@ -158,7 +158,7 @@ across_of() { # <gitdir> <guard>: `<key> <sha> <attempt>` where the fix-up keeps
 suite_bound() { local b=${HOOKS_SUITE_TIMEOUT_S:-1200}; case $b in '' | *[!0-9]* | 0) b=1200 ;; esac; printf '%s' "$b"; }
 SUITE_GRACE_S=2
 # A WAIT FOR A COMPILER PLACE IS LEFT OUT OF THE BOUND (527 T07): test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having
-# only stood in line for a token behind other trees' builds, and passed when run again. Each such wait is a file of L7R_SUITE_WAITS
+# only stood in line for a token behind other trees' builds, and passed when run again. Each such wait is a file of KARO_SUITE_WAITS
 # (`_build_slot_waits`, scripts/hooks/lib/build-slot.sh): `<start> <what it builds>`, then `<end>`, in microseconds, named `<pid>-<n>`.
 # waited_us <dir> <now>: the microseconds up to <now> in which at least one build of the suite waited, waits side by side counted
 # once; a wait with no end runs to <now> while its process lives, and one whose process is gone leaves nothing out.
@@ -284,7 +284,7 @@ case ${1:-} in
   mark_attempt "$GITDIR" "$GUARD" "$SHA"
   if [ -n "${HOOKS_SHIM:-}" ]; then
     for s in "$@"; do shard_k "$s" && cat "$WORK/$GUARD.$SK.reads" 2>/dev/null; done > "$WORK/$GUARD.reads"
-    "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/hooks/l7r-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$GUARD.reads" "$HOOKS_ROOT" >/dev/null 2>&1
+    "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$GUARD.reads" "$HOOKS_ROOT" >/dev/null 2>&1
   fi
   exit 0 ;;
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
@@ -303,22 +303,22 @@ case ${1:-} in
   # make exports its command line's SUITE= (and BUNDLE=) to the recipe: a suite that runs `make guard-messages` in a fixture
   # (test-parts.3.sh) took its SUITE branch and failed 2 cases, as HOOKS_OWN did there (464 T116)
   unset SUITE BUNDLE
-  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; G="$ROOT/scripts/hooks/l7r-guard.sh"
+  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"; G="$ROOT/scripts/hooks/karo-guard.sh"
   jobs=$("$0" --jobs "$ROOT/tests/hooks" "$T" | awk '{ $1 = ""; print substr($0, 2) }')
   case $jobs in
   '') printf '%s: no tests/hooks/%s, nor its shards tests/hooks/%s.<k>.sh\n  fix: SUITE=<a guard on the roster, as scripts/hooks/<name>-hooks.sh names it, e.g. SUITE=static-runs-hooks>\n' "$say" "$T" "${T%.sh}" >&2; exit 1 ;;
   '!') exit 1 ;;
   esac
   W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-  export L7R_SUITE_BUILD=${L7R_SUITE_BUILD:-kept} L7R_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
+  export KARO_SUITE_BUILD=${KARO_SUITE_BUILD:-kept} KARO_SUITE_OTHER="$W/other-build"  # the programs from a kept build (516, lib/suite-build.sh)
   # which guard that is, said before a compile can outlast the call and after the run (S24); a fixture's copy holds no library
   guard_said() { [ ! -r "$ROOT/scripts/hooks/lib/suite-build.sh" ] || (. "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_guard_said "$ROOT" "${B%.sh}" "$say" "$1"); }
   guard_said before
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
   mkdir -p "$W/guard-waits"
-  built() { L7R_SUITE_WAITS="$W/guard-waits" L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null; }
+  built() { KARO_SUITE_WAITS="$W/guard-waits" KARO_GUARD_RUN=$$ KARO_GUARD_BUILD_SECS=600 KARO_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null; }
   gfresh=$(said_while "$say" 'the guard made ready' "$W/guard-fresh" "$W/guard-waits" built) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
-  export L7R_GUARD_FRESH=$gfresh
+  export KARO_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
   for j in $jobs; do
     id=$B; ! shard_k "$j" || id=$B.$SK
@@ -338,7 +338,7 @@ case ${1:-} in
   printf '%s: %s green (%s s)\n' "$say" "$T" "$(awk '{ s += $1 } END { printf "%.1f", s }' "$W"/*.s)"
   exit 0 ;;
 --stored)
-  # that guard's renderings in the store, copied into <out> for `l7r-guard messages check|owed` to judge alone: a stale rendering of
+  # that guard's renderings in the store, copied into <out> for `karo-guard messages check|owed` to judge alone: a stale rendering of
   # another guard left in a reused pool tree's store is not this builder's (feature 470 T09)
   # GUARD_EDIT_OK: 477 T128 - AND ITS WORDINGS AS EVERY OTHER SUITE RENDERS THEM: test-checks-hooks.sh renders check-bundle-hooks'
   # and record-edit-hooks' refusals, so judged on its own file a guard's 7 such wordings owed a review only the whole-store check
@@ -365,7 +365,7 @@ case ${1:-} in
       j=${f##*/}; j=${j%@*}; mine "$j" && continue; grep -qF "\"$G\"" "$f" || continue; seen="$seen$j "; b=${j%.sh*}.sh
       if [ -z "${key[$b]:-}" ]; then
         jobs=$("$0" --jobs "$ROOT/tests/hooks" "test-$b" 2> /dev/null | awk '{ $1 = ""; print substr($0, 2) }')
-        case $jobs in '' | '!') key[$b]=none ;; *) key[$b]=$(suite_key "$ROOT/scripts/hooks/l7r-guard.sh" "$b" "$jobs") ;; esac
+        case $jobs in '' | '!') key[$b]=none ;; *) key[$b]=$(suite_key "$ROOT/scripts/hooks/karo-guard.sh" "$b" "$jobs") ;; esac
       fi
       if [ -f "$R/$j@${key[$b]}.jsonl" ]; then pick "$R/$j@${key[$b]}.jsonl" "$j" "$O"
       elif [ -n "$K" ]; then pick "$f" "$j" "$K"
@@ -394,15 +394,15 @@ t0=${EPOCHREALTIME/,/.}
 # `make done` into every suite, and sync-with-main's "it fires" cases came back escaped (rc 0 where 1 was asserted). Each
 # `*_OK` variable the session set is cleared here; a case that tests an escape sets its own.
 while IFS="=" read -r name _; do case "$name" in *_OK) unset "$name" 2>/dev/null ;; esac; done < <(env)
-# GUARD_EDIT_OK: 470 T99 - NOR THE LANE RUNNER'S MARKER: a builder the runner started headless (`L7R_LANE_AGENT`, 468 T78) carried it
+# GUARD_EDIT_OK: 470 T99 - NOR THE LANE RUNNER'S MARKER: a builder the runner started headless (`KARO_LANE_AGENT`, 468 T78) carried it
 # into `make guard-messages`, and every hook read the suite's fixture session as that agent - test-escalation-hooks.sh 59 of 118
 # red, each armed review passed (r212, 2026-12-04). A case that tests the marker sets its own.
-unset L7R_LANE_AGENT
+unset KARO_LANE_AGENT
 # nor hookrun's own word for its calls (516): a case's fixture launcher would take a kept build for the fake it tests
-[ "${L7R_SUITE_BUILD:-}" = own ] || unset L7R_SUITE_BUILD
+[ "${KARO_SUITE_BUILD:-}" = own ] || unset KARO_SUITE_BUILD
 # GUARD_EDIT_OK: 500 T29 - NOR A CHILD SESSION'S: Claude Code sets CLAUDE_CODE_CHILD_SESSION in every shell a session starts, and a
 # suite run under a builder has that builder's own `claude` process above it, which the coordinator's guards read as no coordinator
-# (`l7r_lane_facts::agent::headless_here`: the variable here makes them ask the process, 502 T36).
+# (`karo_lane_facts::agent::headless_here`: the variable here makes them ask the process, 502 T36).
 unset CLAUDE_CODE_CHILD_SESSION
 # GUARD_EDIT_OK: main r516 - NOR A HEADLESS SESSION'S ENTRYPOINT: 470 T110's idle check passes a `claude -p` Stop at once
 # (CLAUDE_CODE_ENTRYPOINT=sdk-cli), so a suite run from a headless session or the lane's runner read every fixture Stop as
@@ -412,7 +412,7 @@ unset CLAUDE_CODE_ENTRYPOINT
 # GUARD_EDIT_OK: S2160 - NOR THE SESSION'S FEATURE: a builder exports its own (SPECIFY_FEATURE, as its brief says), which stands over the
 # feature a suite's fixture names, so the arbiter read the fixture's owed trigger as another feature's and its ruling as none -
 # test-checks-hooks.sh 2 of 27 red (2026-12-27), test-pair-hooks.sh 7 (S1176). A case that tests an exported feature sets its own.
-unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY L7R_FEATURE_DIRECTORY L7R_EVENTS_DIR
+unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY KARO_FEATURE_DIRECTORY KARO_EVENTS_DIR
 # GUARD_EDIT_OK: feature 383 amendment 4 - beside other suites a split suite runs in at most PARTS_MAX parts (make hooks-test sets it from the cores and the suites running; two when run without it): eight
 # suites of eight parts each hit the containers' shared 10 GB memory cap (2026-10-17). A suite run alone keeps its own count.
 export PARTS_MAX=${PARTS_MAX:-2}
@@ -421,7 +421,7 @@ export PARTS_MAX=${PARTS_MAX:-2}
 # It sits under the temp directory itself, so a guard that knows a fixture by its /tmp/ path still does. A SIGKILL cannot be
 # caught, so a killed suite's own traps never run: this runner removes the directory whole after the suite, on every path out of it,
 # an INT or a TERM exiting through it after stopping the suite; and a runner stopped by SIGKILL, whose trap never ran, leaves its
-# directory to the next run, which removes every l7r-hooks-suite-*-p<pid>.* whose pid is gone and which has not changed in three hours
+# directory to the next run, which removes every karo-hooks-suite-*-p<pid>.* whose pid is gone and which has not changed in three hours
 # (the GM 2026-11-11: "don't touch dirs younger than a few hours (a running gate may own them)" - a killed runner's suite can still be
 # running in it); directories of the form before T101 are left to the GM's laptop session.
 [ -n "$SWEPT" ] || sweep_gone
@@ -430,17 +430,17 @@ export PARTS_MAX=${PARTS_MAX:-2}
 # returned) killed the runner by the default action and left the directory - parts.2's "a TERM of the runner leaves nothing" failed
 # 12 of 400 runs, 16 loops side by side at load 40-67 (2026-12-04), 0 of 800 with this order.
 SUITE_TMP=""; SUITE_PID=""
-trap 'rm -rf "${TMPDIR:-/tmp}/l7r-hooks-suite-$GUARD-p$$."*' EXIT
+trap 'rm -rf "${TMPDIR:-/tmp}/karo-hooks-suite-$GUARD-p$$."*' EXIT
 trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; exit 130' INT
 trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; exit 143' TERM
-SUITE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/l7r-hooks-suite-$GUARD-p$$.XXXXXX")
+SUITE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/karo-hooks-suite-$GUARD-p$$.XXXXXX")
 # GUARD_EDIT_OK: feature 383 amendment 3 (plan D27), adding an operation - under the C-library recorder when make hooks-test built
-# it, so a green suite's reads are kept (`l7r-guard trace`): a fixture's copy of scripts/ counts as the file it copies,
+# it, so a green suite's reads are kept (`karo-guard trace`): a fixture's copy of scripts/ counts as the file it copies,
 # the fixture's cp does not
 # feature 451 T170: every message the suite's guards render is kept (`protocol::keep`), and a green suite's set replaces its last in
-# the tree's store (below, 451 T281), which `make hooks-test` holds to the budget and the review (`l7r-guard messages check`)
+# the tree's store (below, 451 T281), which `make hooks-test` holds to the budget and the review (`karo-guard messages check`)
 rm -rf "$WORK/$ID.messages" "$WORK/$ID.kept"
-export L7R_MESSAGE_CORPUS="$WORK/$ID.messages"
+export KARO_MESSAGE_CORPUS="$WORK/$ID.messages"
 # 471 T15: the event log reads the soft cap's state at a session's Stop and prompt; a suite reads an empty one, never the
 # session's own (a suite that tests the cap sets its own)
 export USAGE_CAP_DIR="$WORK/$ID.usage-cap"
@@ -461,13 +461,13 @@ UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GI
 # so every suite's git gets an ssh that fails at once and names the fix, over whatever the session set (its keys and agent are no
 # fixture's); test-sync-with-main.sh sets the same for a run outside this runner (469 T11). Pinned hermetically in test-parts.2.sh.
 # NO SUITE STARTS THE REAL CLAUDE (feature 468 T158): a stub `claude` first on the suite's PATH, which appends its arguments to
-# `$WORK/$ID.claude-calls` and exits 0, and the test marker `L7R_TEST=1`, under which the lane's dispatch starts no `claude` the
-# environment does not name (`L7R_LANE_CLAUDE`; rust/gate/crates/lane_dispatch/src/dispatch.rs, `program`). WHY: on 2026-12-05 two runs of
+# `$WORK/$ID.claude-calls` and exits 0, and the test marker `KARO_TEST=1`, under which the lane's dispatch starts no `claude` the
+# environment does not name (`KARO_LANE_CLAUDE`; rust/gate/crates/lane_dispatch/src/dispatch.rs, `program`). WHY: on 2026-12-05 two runs of
 # 468 T157's test started the real program for a tier-cycle review, spending tokens from a test.
 mkdir -p "$WORK/$ID.bin"; rm -f "$WORK/$ID.claude-calls"
 rm -rf "$WORK/$ID.waits"; mkdir -p "$WORK/$ID.waits"   # the suite's waits for a compiler place (527 T07)
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> %s\nexit 0\n' "'$WORK/$ID.claude-calls'" > "$WORK/$ID.bin/claude"; chmod +x "$WORK/$ID.bin/claude"
-UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" L7R_TEST=1 "L7R_SUITE_WAITS=$WORK/$ID.waits")
+UNSYNCED_GIT+=("PATH=$WORK/$ID.bin:$PATH" KARO_TEST=1 "KARO_SUITE_WAITS=$WORK/$ID.waits")
 UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ssh ($1) - no fixture may reach the network; name a missing local remote, file://<dir>/<name>.git (469 T12)" >&2; return 255; }; hookrun_no_ssh')
 # A SUITE'S TMPDIR IS A TMPFS (feature 473 T08), as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs,
 # its WHY and measurements there): the suite runs in a user and mount namespace of its own (`unshare -Urm`) with a tmpfs mounted OVER
@@ -476,22 +476,22 @@ UNSYNCED_GIT+=('GIT_SSH_COMMAND=hookrun_no_ssh() { echo "hookrun: a suite ran ss
 # The tmpfs lives only in the namespace, so from outside its directory reads empty: the wrap, still inside, writes the leak pin's
 # listing to `$WORK/$ID.left` (the work directory, never the TMPDIR, so nothing is left beside it), and it goes with the namespace's
 # last process - a SIGKILLed or timed-out suite's scratch too. One probe a job (about 35 ms, 2026-12-01): where it fails (unprivileged
-# user namespaces off, no unshare) the log says why and the suite runs on the disk, as before; L7R_TESTS_TMPFS=0 (the Rust runners'
+# user namespaces off, no unshare) the log says why and the suite runs on the disk, as before; KARO_TESTS_TMPFS=0 (the Rust runners'
 # knob) keeps the disk. The tmpfs's cap (2g, as the Rust runners', a GUESS: pages cost memory only as written, against the
 # containers' shared cap) - a full run's peak 193 MB, once entry-gate's and sync-with-main's fixtures stopped copying git objects
 # (858 MB before): F473/measurements/2026-12-01/473-t08-hooks-tmpfs/results.md.
 WRAP=()
 rm -f "$WORK/$ID.left"; : > "$WORK/$ID.log"
-if [ "${L7R_TESTS_TMPFS:-1}" != 0 ]; then
+if [ "${KARO_TESTS_TMPFS:-1}" != 0 ]; then
   if why=$(unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-user="$2" --map-group="$3" -U true' sh "$SUITE_TMP" "$(id -u)" "$(id -g)" 2>&1 < /dev/null); then
     WRAP=(unshare -Urm sh -c 'at=$1 left=$2 u=$3 g=$4; shift 4
 mount -t tmpfs -o size=2g,mode=1777 tmpfs "$at" || echo "hookrun: the suite'"'"'s tmpfs did not mount at $at - its TMPDIR is on the disk" >&2
 unshare --map-user="$u" --map-group="$g" -U -- "$@"
 rc=$?
-{ ls -A "$at"; ls -A "$at/l7r-tmp" 2>/dev/null | sed "s|^|l7r-tmp/|"; } > "$left"
+{ ls -A "$at"; ls -A "$at/karo-tmp" 2>/dev/null | sed "s|^|karo-tmp/|"; } > "$left"
 exit $rc' sh "$SUITE_TMP" "$WORK/$ID.left" "$(id -u)" "$(id -g)")
   else
-    printf 'hookrun: the suite'"'"'s TMPDIR stays on the disk this run: `unshare -Urm` and a nested `unshare -U` failed: %s\n  fix: it goes on a tmpfs where unprivileged user namespaces are on; L7R_TESTS_TMPFS=0 turns it off and this line with it\n' "${why:-unshare not found}" >> "$WORK/$ID.log"
+    printf 'hookrun: the suite'"'"'s TMPDIR stays on the disk this run: `unshare -Urm` and a nested `unshare -U` failed: %s\n  fix: it goes on a tmpfs where unprivileged user namespaces are on; KARO_TESTS_TMPFS=0 turns it off and this line with it\n' "${why:-unshare not found}" >> "$WORK/$ID.log"
   fi
 fi
 # the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
@@ -499,8 +499,8 @@ fi
 BOUND=$(suite_bound)
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -f "$WORK/$ID.reads"
-  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
-    L7R_TEST_DEP_FILE="$GUARD" L7R_TEST_DEP_SKIP="cp" L7R_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
+  setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 KARO_TEST_DEP_LOG="$WORK/$ID.reads" KARO_TEST_DEP_ROOT="$HOOKS_ROOT" \
+    KARO_TEST_DEP_FILE="$GUARD" KARO_TEST_DEP_SKIP="cp" KARO_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 else
   setsid -w "${WRAP[@]}" env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null >> "$WORK/$ID.log" 2>&1 &
 fi
@@ -529,27 +529,27 @@ if [ -e "$WORK/$ID.timedout" ]; then
   [ "${waited:-0}" != 0 ] || waited=
   printf '\nTIMEOUT: %s timed out after %s s (HOOKS_SUITE_TIMEOUT_S)%s; its process tree was killed so the run, and any tier holding it, goes on\n  fix: the log above ends where the suite blocked - rerun it alone (bash tests/hooks/%s) and find the process that waits (ps -ef --forest); a suite that is only slow on this host may raise the bound, HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test\n' "$SUITE" "$BOUND" "$waited" "$SUITE" >> "$WORK/$ID.log"
 fi
-# l7r-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
-# SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; l7r-tmp is the TempDirs' own subdirectory
+# karo-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
+# SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; karo-tmp is the TempDirs' own subdirectory
 # (462 T371), which every guard process making one leaves: passed over, and what is inside it named
 # (on the tmpfs, read from the listing the wrap wrote inside it, 473 T08)
-if [ -f "$WORK/$ID.left" ]; then listed() { cat "$WORK/$ID.left"; }; else listed() { ls -A "$SUITE_TMP" 2>/dev/null; ls -A "$SUITE_TMP/l7r-tmp" 2>/dev/null | sed 's|^|l7r-tmp/|'; }; fi
-left=$(listed | grep -vx -e 'l7r-test-scratch' -e 'l7r-tmp' | tr '\n' ' ')
+if [ -f "$WORK/$ID.left" ]; then listed() { cat "$WORK/$ID.left"; }; else listed() { ls -A "$SUITE_TMP" 2>/dev/null; ls -A "$SUITE_TMP/karo-tmp" 2>/dev/null | sed 's|^|karo-tmp/|'; }; fi
+left=$(listed | grep -vx -e 'karo-test-scratch' -e 'karo-tmp' | tr '\n' ' ')
 rm -rf "$WORK/$ID.waits"; rm -f "$WORK/$ID.left" "$WORK/$ID.bin/claude"; rmdir "$WORK/$ID.bin" 2>/dev/null   # the stub claude goes with the run (468 T158); its calls file, written only on a call, stays
 if [ -n "$left" ] && [ -z "$TIMED_OUT" ]; then   # a killed suite's scratch is expected; the directory goes whole below
-  printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds an l7r_os::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
+  printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds a karo_os::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
   rc=1
 fi
 # feature 383 amendment 3 (plan D27): each suite's seconds beside it, so hooks-test can say which suites ran and what each cost
 t1=${EPOCHREALTIME/,/.}
 awk -v a="$t0" -v b="$t1" 'BEGIN { printf "%.1f", b - a }' > "$WORK/$ID.s"
 # feature 451 T153: the suite's span and exit beside it, `<t0> <t1> <rc>`, which `make hooks-test` hands to the one Phase writer in ONE
-# call after the fan-out (`l7r-gate measure event-log phase`), so each suite's minutes reach `make where-time` as hook suites and feed the task time breakdown (`make task-time`, 451 T243)
+# call after the fan-out (`karo-gate measure event-log phase`), so each suite's minutes reach `make where-time` as hook suites and feed the task time breakdown (`make task-time`, 451 T243)
 printf '%s %s %s\n' "$t0" "$t1" "$rc" > "$WORK/$ID.span"
 # feature 449 T125: kept beside the suite's stamp, pass or fail, so the next run starts the longest suites first
 mkdir -p "$GITDIR/hooks-test" && cp "$WORK/$ID.s" "$GITDIR/hooks-test/$ID.s"
 # GUARD_EDIT_OK: feature 449 T205 - THE LAUNCHERS' SOURCES, EXPANDED ONCE: a launcher given the run's fresh binary
-# (L7R_GATE_FRESH, L7R_GUARD_FRESH) skips the walk of its Rust sources and writes their roots here as `c-tree` lines instead; each
+# (KARO_GATE_FRESH, KARO_GUARD_FRESH) skips the walk of its Rust sources and writes their roots here as `c-tree` lines instead; each
 # root becomes every path under it - a directory listed and stat'ed, a file stat'ed, a missing one stat'ed - as the walk read them, so
 # `trace stamp` keeps the suite tied to those sources exactly as before, from one walk a suite where there was one a call
 if [ "$rc" -eq 0 ] && [ -n "${HOOKS_SHIM:-}" ] && grep -q "$(printf '\tc-tree\t')" "$WORK/$ID.reads" 2>/dev/null; then
@@ -559,9 +559,9 @@ if [ "$rc" -eq 0 ] && [ -n "${HOOKS_SHIM:-}" ] && grep -q "$(printf '\tc-tree\t'
   done >> "$WORK/$ID.reads"
 fi
 if [ "$rc" -eq 0 ]; then
-  # feature 451 T281: the rendering goes to the TREE's store (HOOKS_MESSAGES, `l7r-guard messages store`; one in the common git
+  # feature 451 T281: the rendering goes to the TREE's store (HOOKS_MESSAGES, `karo-guard messages store`; one in the common git
   # directory was every worktree's, each tree's run replacing the others' renderings) and, named by the key the job ran at, beside
-  # the SHARED stamp, where a tree that skips the suite on this stamp fills its own store from it (`l7r-guard messages gather`).
+  # the SHARED stamp, where a tree that skips the suite on this stamp fills its own store from it (`karo-guard messages gather`).
   # One keyed rendering a job, written before the stamp that names its key and moved into place whole.
   M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages}; R=$GITDIR/hooks-test/rendered
   mkdir -p "$M" "$R" && cat "$WORK/$ID.messages/messages.jsonl" > "$M/$ID.jsonl" 2>/dev/null || : > "$M/$ID.jsonl"
@@ -574,7 +574,7 @@ if [ "$rc" -eq 0 ]; then
   ls -t -- "$R/$ID@"*.jsonl | awk -v n="$(stamp_keep)" 'NR > n' | while IFS= read -r f; do rm -f "$f"; done
   # a shard stamps nothing: its suite is stamped by --close once every shard is green
   [ -n "$K" ] || { stamp_key "$GITDIR" "$GUARD" "$SHA"; stamp_tier "$GITDIR" "$GUARD.tier" "$SHA"; mark_attempt "$GITDIR" "$GUARD" "$SHA"; }
-  [ -z "$K" ] && [ -n "${HOOKS_SHIM:-}" ] && "$HERE/../../scripts/hooks/l7r-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$ID.reads" "$HOOKS_ROOT" >/dev/null 2>&1
+  [ -z "$K" ] && [ -n "${HOOKS_SHIM:-}" ] && "$HERE/../../scripts/hooks/karo-guard.sh" trace stamp "$GITDIR" "$GUARD" "$SHA" "$(stamp_keep)" "$WORK/$ID.reads" "$HOOKS_ROOT" >/dev/null 2>&1
   printf 'ok' > "$WORK/$ID.rc"
 else
   printf 'FAIL' > "$WORK/$ID.rc"

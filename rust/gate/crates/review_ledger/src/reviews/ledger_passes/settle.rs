@@ -3,11 +3,11 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::reply::read_lossy;
-use l7r_records::ledger::cost::{cells, cost, py_mtime, segments};
-use l7r_records::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
-use l7r_text::py_text::py_lines;
-use l7r_text::pyjson::falsy;
+use karo_check_rounds::checks::reply::read_lossy;
+use karo_records::ledger::cost::{cells, cost, py_mtime, segments};
+use karo_records::ledger::{measured_cells, measured_rows, COLUMNS, MEASURED_HEADING};
+use karo_text::py_text::py_lines;
+use karo_text::pyjson::falsy;
 use serde_json::{json, Map, Value};
 
 use super::{field, norm, py_path, required, text, Pass};
@@ -16,7 +16,7 @@ use crate::record::bundle::py_str;
 // Where the costed passes are kept. A pass's cells, once costed, are kept with its transcript's path, size and mtime: a finished
 // transcript never changes, and a resumed agent's appends change both. So a run where every pass is already costed reads no
 // transcript, and the transcripts are listed only for the passes that are new.
-pub const SETTLED: &str = "l7r-cache/ledger-settled.json";
+pub const SETTLED: &str = "karo-cache/ledger-settled.json";
 
 // The logged passes, oldest first; a line that is not a pass is skipped.
 //
@@ -180,7 +180,7 @@ impl<'a> Transcripts<'a> {
         // a reviewer that a program started headless is a session of its own, its id a UUID
         let own = || {
             let uuid = agent.contains('-');
-            uuid.then(|| l7r_records::ledger::cost::session_transcript(agent, root))
+            uuid.then(|| karo_records::ledger::cost::session_transcript(agent, root))
         };
         newest.map(|(_, p)| p.clone()).or_else(|| own().flatten())
     }
@@ -257,14 +257,14 @@ fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
 // is lent to the dump and given back, not copied: it is large, and the run keeps it for a second write ([`keep_learned`]).
 fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
     let whole = Value::Object(std::mem::take(kept));
-    let text = l7r_text::pyjson::dumps(&whole, None, true);
+    let text = karo_text::pyjson::dumps(&whole, None, true);
     if let Value::Object(m) = whole {
         *kept = m;
     }
     let _ = kept_file
         .parent()
         .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| l7r_os::file_swap::put(kept_file, text.as_bytes()));
+        .and_then(|()| karo_os::file_swap::put(kept_file, text.as_bytes()));
 }
 
 // The pass with the cells laid over it, a new key after the pass's own.

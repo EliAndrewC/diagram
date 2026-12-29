@@ -141,7 +141,7 @@ pub fn triage(
             );
         }
     }
-    let manifest = out.join(l7r_gate_core::record::bundle::MANIFEST);
+    let manifest = out.join(karo_gate_core::record::bundle::MANIFEST);
     write(&manifest, &m)?;
     write(
         &out.join("triage.json"),
@@ -277,7 +277,7 @@ pub fn judging(
             }
         }
     }
-    let manifest = out.join(l7r_gate_core::record::bundle::MANIFEST);
+    let manifest = out.join(karo_gate_core::record::bundle::MANIFEST);
     write(&manifest, &m)?;
     let only: Vec<&Claim> = claims.iter().map(|(c, _)| *c).collect();
     write(

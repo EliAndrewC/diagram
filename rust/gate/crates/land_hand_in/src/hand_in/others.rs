@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::lookup::{self, Kind, Unit};
+use karo_records::features::lookup::{self, Kind, Unit};
 
 use super::super::unfinished::lines;
 use super::must;

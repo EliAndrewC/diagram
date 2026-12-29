@@ -14,13 +14,13 @@ use super::{cli, read_at, units, FAMILIES};
 
 use crate::record::modals;
 use crate::record::testkit::{edit_everything, held, held_at, PAGE, WELL};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn run(root: &Path, args: &[&str]) -> crate::Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
     all.extend(args.iter().map(|s| (*s).to_owned()));
     // its own environment, never the session's
-    super::cli_in(&all, &l7r_text::env::Rooted::with(".", &[]))
+    super::cli_in(&all, &karo_text::env::Rooted::with(".", &[]))
 }
 
 fn none() -> Named<'static> {
@@ -175,7 +175,7 @@ fn the_store_keeps_every_answer_and_settles() {
         ["modal-accuracy", "modal-references", "modal-gaps"]
     );
     assert!(reply_checks("nothing").is_empty());
-    let own = l7r_text::env::Rooted::with(&root, &[]);
+    let own = karo_text::env::Rooted::with(&root, &[]);
     assert!(file_outside(&root, "c", "no heading", "")
         .unwrap()
         .filed
@@ -215,7 +215,7 @@ fn the_store_keeps_every_answer_and_settles() {
 #[test]
 fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets() {
     let root = crate::checks::scratch("owed-outside-effect");
-    let own = l7r_text::env::Rooted::with(&root, &[]);
+    let own = karo_text::env::Rooted::with(&root, &[]);
     let row_178 = "- map-data/buildings/programs/magistracies.md | types.json:magistracies row `armory`, why column | \"14 by 16.7 to 14 by 20 ft in a hall\" names only the drawn back-row size, while the band's default form runs to 18 by 41 ft; effect: none on the map, but the table's why does not cover the band it sits beside";
     let row_170 = "- rust/building_maps/src/place.rs | windbreak_default, the \"declared\" arm | A record with a declared wind from NW prints \"a local wind from the northwest that departs from the region's northwesterly winter wind\" | effect: map - the place card a reader sees contradicts itself";
     let silent = "- research/questions/0019-x.drawing.html | the fringe | the page is silent on the fringe's width";
@@ -246,7 +246,7 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     );
     let bare = crate::checks::scratch("owed-outside-none");
     let none = file_outside_in(
-        &l7r_text::env::Rooted::with(&bare, &[]),
+        &karo_text::env::Rooted::with(&bare, &[]),
         "c",
         &format!("## OUTSIDE THE CHANGE\n{silent}\n"),
     )
@@ -254,7 +254,7 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     // nothing filed, no found row written; the listed note is kept in noted.jsonl
     assert!(none.filed.is_empty() && !bare.join("specs/_unfiled/found.jsonl").exists());
     // the other defect of `docs/process/feature-work/part-2.md`, a tool that refuses valid input, is filed too
-    let guard = "- rust/guard/src/guards/make_only_hooks.rs | the direct-binary refusal | it reads a mention of the gate binary's path as a run of it | effect: tool - the make-only guard refuses `find ... -newer <tool/l7r-gate>`, a valid command";
+    let guard = "- rust/guard/src/guards/make_only_hooks.rs | the direct-binary refusal | it reads a mention of the gate binary's path as a run of it | effect: tool - the make-only guard refuses `find ... -newer <tool/karo-gate>`, a valid command";
     let tool = file_outside_in(
         &own,
         "impl-drift",
@@ -263,7 +263,7 @@ fn an_outside_note_is_filed_only_where_it_names_a_wrong_outcome_its_reader_meets
     .unwrap();
     assert_eq!(
         (tool.filed.len(), tool.dropped.len(), &tool.filed[0]["effect"]),
-        (1, 0, &serde_json::json!("tool - the make-only guard refuses `find ... -newer <tool/l7r-gate>`, a valid command"))
+        (1, 0, &serde_json::json!("tool - the make-only guard refuses `find ... -newer <tool/karo-gate>`, a valid command"))
     );
 }
 
@@ -386,7 +386,7 @@ fn pop_ups_are_read_each_as_its_file_stood_at_its_answer() {
         git(&root, &["add", "-A"]);
         let mut cmd = std::process::Command::new("git");
         cmd.arg("-C").arg(&root).args(["commit", "-qm", when]);
-        let done = l7r_gate_core::spawn::output(cmd.env("GIT_COMMITTER_DATE", when)).unwrap();
+        let done = karo_gate_core::spawn::output(cmd.env("GIT_COMMITTER_DATE", when)).unwrap();
         assert!(done.status.success());
     };
     text(WELL, "Well one.");
@@ -512,12 +512,12 @@ fn the_store_with_the_test_variable_given() {
     );
     assert!(store_given(&root, Some("".into())).ends_with(".git/record-checks"));
     // the store a root's own environment names, and none named there though the process may export one
-    let rooted = l7r_text::env::Rooted::with(&*root, &[("RECORD_CHECKS_DIR", "/x/z")]);
+    let rooted = karo_text::env::Rooted::with(&*root, &[("RECORD_CHECKS_DIR", "/x/z")]);
     assert_eq!(
         super::answers::store_in(&rooted),
         std::path::PathBuf::from("/x/z")
     );
-    let unnamed = l7r_text::env::Rooted::with(&*root, &[]);
+    let unnamed = karo_text::env::Rooted::with(&*root, &[]);
     assert!(super::answers::store_in(&unnamed).ends_with(".git/record-checks"));
 }
 
@@ -525,7 +525,7 @@ fn the_store_with_the_test_variable_given() {
 fn a_record_with_no_commit_and_the_seams_noise() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = crate::checks::scratch("owed-nocommit");
-    l7r_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
     put(
         &root,
         "research/questions/0094-trade.html",
@@ -747,7 +747,7 @@ fn a_translated_pair_and_a_gloss_are_owed_units() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
 #[test]
 fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
-    use l7r_gate_core::build::with;
+    use karo_gate_core::build::with;
     let root = held("owed-build");
     edit_everything(&root);
     let rows = units(&root, None, None, &FAMILIES, "").unwrap();
@@ -803,7 +803,7 @@ fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
 // names the delta.
 #[test]
 fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
-    use l7r_gate_core::build::with;
+    use karo_gate_core::build::with;
     let root = held("owed-build-own");
     let file = "rust/gate/crates/owed/src/record/owed/answers.rs";
     let base = git(&root, &["rev-parse", "HEAD"]);
@@ -848,7 +848,7 @@ fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
 #[test]
 fn a_record_answer_is_mixed_only_by_code_that_builds_or_records_it() {
-    use l7r_gate_core::build::with;
+    use karo_gate_core::build::with;
     let root = held("owed-build-closure");
     edit_everything(&root);
     let rows = units(&root, None, None, &FAMILIES, "").unwrap();

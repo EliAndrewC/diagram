@@ -3,7 +3,7 @@
 // `docs/process/<IDENT>/refs.json`, a second run writing the same bytes; the check assembles it afresh and refuses a new-layout
 // ident whose file is missing or stale.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::refs::MARKED;

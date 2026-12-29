@@ -4,7 +4,7 @@ check speaks once the session is idle, so a session that is rightly waiting spen
 - **`idle_check_says`: the check has to be able to say nothing.** A background Stop hook wakes the
   session only when it exits with a refusal, so it can look and stay silent. Each idle stretch begins at a Stop, so one check a Stop
   covers them all.
-  - The 300 s is a GUESS, from the GM's suggestion of a check every five minutes. `L7R_IDLE_CHECK_SECS` sets it for a test.
+  - The 300 s is a GUESS, from the GM's suggestion of a check every five minutes. `KARO_IDLE_CHECK_SECS` sets it for a test.
   - The check reads open tasks alone. What else the session owes is `COORDINATOR_KEPT_AWAKE`'s (`docs/process/COORDINATOR_KEPT_AWAKE/`).
 - **`open_work_told`: the reason is recorded, not only the stop.** A set-down is a row with its reason, and a wait on the GM is one too:
   `WHY="awaiting the GM on <what>"`.

@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::record::testkit::{held as record, PAGE};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::record::testkit::{held as record, PAGE};
 
 use super::{blocks, Block};
 
@@ -30,7 +30,7 @@ pub(super) fn edit(path: &str, old: &str, new: Option<&str>) -> String {
     s + ">>>\n"
 }
 
-pub(super) fn run(root: &Path, reply: &str, extra: &[&str]) -> l7r_gate_core::Reply {
+pub(super) fn run(root: &Path, reply: &str, extra: &[&str]) -> karo_gate_core::Reply {
     put(root, "reply.md", reply);
     let mut args = vec![
         "reply.md".to_owned(),
@@ -39,7 +39,7 @@ pub(super) fn run(root: &Path, reply: &str, extra: &[&str]) -> l7r_gate_core::Re
     ];
     args.extend(extra.iter().map(|s| (*s).to_owned()));
     // the test's own environment: its round settles into its own store, never a session's exported one
-    super::cli_in(&args, &l7r_text::env::Rooted::with(root, &[]))
+    super::cli_in(&args, &karo_text::env::Rooted::with(root, &[]))
 }
 
 pub(super) fn page(root: &Path) -> String {

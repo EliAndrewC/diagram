@@ -48,8 +48,8 @@ fn every_form_that_makes_a_branch_names_it() {
         "printf 'option no-deref\\nupdate refs/heads/x abc\\n' | git update-ref --stdin",
         "git symbolic-ref refs/heads/x refs/heads/main",
         "git push . HEAD:x",
-        "git push -o ci.skip -f /diagram +HEAD:refs/heads/x",
-        "git push file:///diagram HEAD:x",
+        "git push -o ci.skip -f /karo +HEAD:refs/heads/x",
+        "git push file:///karo HEAD:x",
         "B=x; git branch $B",
         "if true; then git branch x; fi",
     ] {
@@ -177,10 +177,10 @@ fn only_a_git_call_acting_in_the_other_repository_passes() {
         "ls /host-l7r-repo && git checkout -b x",
         "git checkout -b x # like /host-l7r-repo",
         "(cd /host-l7r-repo && git status); git branch x",
-        "git -C /host-l7r-repo/../diagram branch x",
+        "git -C /host-l7r-repo/../karo branch x",
         "git -C /host-l7r-repo-copy branch x",
         "git -C /host-l7r-repo status && git branch x",
-        "cd /host-l7r-repo && git -C /diagram branch x",
+        "cd /host-l7r-repo && git -C /karo branch x",
     ] {
         assert_eq!(named(cmd).as_deref(), Some("x"), "{cmd}");
     }
@@ -192,12 +192,12 @@ fn only_a_git_call_acting_in_the_other_repository_passes() {
 // Asserts NO_LOCAL_BRANCHES.hand_branch_refused.
 #[test]
 fn a_ref_that_stands_is_moved_and_not_made() {
-    let dir = l7r_os::tempdir::TempDir::new("no-branch-made");
+    let dir = karo_os::tempdir::TempDir::new("no-branch-made");
     let repo = dir.path().to_string_lossy().into_owned();
     let commit = ["commit", "-q", "--allow-empty", "-m", "a"];
     let update = ["update-ref", "refs/heads/old", "HEAD"];
     for args in [&["init", "-q"][..], &commit, &update] {
-        assert!(l7r_os::testkit::git::run(&repo, args).ok());
+        assert!(karo_os::testkit::git::run(&repo, args).ok());
     }
     for make in [
         "git update-ref refs/heads/@ HEAD",
@@ -213,7 +213,7 @@ fn a_ref_that_stands_is_moved_and_not_made() {
     }
     // a handout's branch is refused where it stands too
     let task = ["update-ref", "refs/heads/task/1-T1", "HEAD"];
-    assert!(l7r_os::testkit::git::run(&repo, &task).ok());
+    assert!(karo_os::testkit::git::run(&repo, &task).ok());
     let moved = made("git push . HEAD:task/1-T1", &repo);
     assert_eq!(moved.as_deref(), Some("task/1-T1"));
 }
@@ -223,14 +223,14 @@ fn a_ref_that_stands_is_moved_and_not_made() {
 // Asserts NO_LOCAL_BRANCHES.creation_alone.
 #[test]
 fn a_switch_to_a_remotes_branch_makes_it_here() {
-    let dir = l7r_os::tempdir::TempDir::new("no-branch-guess");
+    let dir = karo_os::tempdir::TempDir::new("no-branch-guess");
     let repo = dir.path().to_string_lossy().into_owned();
     let commit = ["commit", "-q", "--allow-empty", "-m", "a"];
     let ours = ["update-ref", "refs/heads/old", "HEAD"];
     let theirs = ["update-ref", "refs/remotes/origin/x", "HEAD"];
     let both = ["update-ref", "refs/remotes/origin/old", "HEAD"];
     for args in [&["init", "-q"][..], &commit, &ours, &theirs, &both] {
-        assert!(l7r_os::testkit::git::run(&repo, args).ok());
+        assert!(karo_os::testkit::git::run(&repo, args).ok());
     }
     for cmd in [
         "git switch x",

@@ -23,7 +23,7 @@ Use whenever `make claims-owed` names claims, at the push's refusal, and for the
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 ## Read the BUNDLE you are given, and nothing under the repository
 
-Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle`, under `/tmp/l7r-check/`). **Read it once: it holds
+Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle`, under `/tmp/karo-check/`). **Read it once: it holds
 every unit's source, its claims and the constants it reads INLINE, and lists the cited questions, each a file under
 `questions/` beside it (the page as its reader meets it - heading and blocks, `[intro]` marking the intro, no markup). Read
 each question a claim cites once; a question that bears on a decision no claim names may be grepped for.** Do not open a file under

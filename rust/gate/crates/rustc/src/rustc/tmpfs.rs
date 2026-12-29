@@ -18,17 +18,17 @@
 // guard's test sees.
 //
 // Where it cannot run (a host with unprivileged user namespaces off, or no `unshare`), one probe a process finds out and says so once on
-// stderr, and every run keeps its `TMPDIR` on the disk. `L7R_TESTS_TMPFS=0` turns it off; it is on by default.
+// stderr, and every run keeps its `TMPDIR` on the disk. `KARO_TESTS_TMPFS=0` turns it off; it is on by default.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // The knob: `0` keeps every test run's TMPDIR on the disk.
-pub(super) const KNOB: &str = "L7R_TESTS_TMPFS";
+pub(super) const KNOB: &str = "KARO_TESTS_TMPFS";
 
 // The suffix of the listing beside a mount point, to which each wrapped run appends its tmpfs's entries (`left`). A `TMPDIR` with such a
 // file beside it is one that a run mounts (`tests_tmp`, `wrapped`).
@@ -41,7 +41,7 @@ pub(super) fn listing(at: &Path) -> PathBuf {
 
 // The environment entry `tests_tmp` sets on a run whose TMPDIR is a mount point, and `run_seen` takes off before the program starts,
 // starting it through `wrapped` instead.
-pub(super) const WRAP: &str = "L7R_TESTS_TMPFS_WRAP";
+pub(super) const WRAP: &str = "KARO_TESTS_TMPFS_WRAP";
 
 // The program that makes the namespaces.
 const UNSHARE: &str = "unshare";

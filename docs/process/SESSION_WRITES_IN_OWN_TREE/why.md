@@ -1,12 +1,12 @@
 The mirror is where every session's work is integrated, so a stray write or commit there mixes into another session's landing. The
-sessions made such writes without meaning to: a shell starts in `/diagram`, a subagent's starts where its parent's stands, and a
-bare `cd /diagram` in one call is still in force in the next. The guards that ran inside the tools saw no `git commit`. A guard that
+sessions made such writes without meaning to: a shell starts in `/karo`, a subagent's starts where its parent's stands, and a
+bare `cd /karo` in one call is still in force in the next. The guards that ran inside the tools saw no `git commit`. A guard that
 asked where the shell STOOD refused almost only correct work: scratch files and trees written by their full paths. So the question
 is where the write lands.
 
-- **`landing_judged`: the shell's directory comes with the call, and the command's text moves it.** The walk (`l7r_tree_walk::tree`)
+- **`landing_judged`: the shell's directory comes with the call, and the command's text moves it.** The walk (`karo_tree_walk::tree`)
   takes the directory the hook is given, follows each `cd` (a `CDPATH`'s too), assignment and subshell, and classes each write: the
-  mirror, a tree under it, in the directory of trees of either layout (`/diagram/.worktrees/`, or the older layout's), or elsewhere.
+  mirror, a tree under it, in the directory of trees of either layout (`/karo/.worktrees/`, or the older layout's), or elsewhere.
   Both are read because a tree's write is never the mirror's in either. A correct command is told nothing. The walk is shared: other guards
   that ask where a write lands read it, under their own decisions. A scratch repository made inside a tree is taken for the mirror
   while the shell stands in it, a fault of the code.
@@ -44,7 +44,7 @@ is where the write lands.
   scratch, since its start is known; `/$X/b`, whose start the mirror lies under, counts as nothing known. With nothing known, a
   shell last known in the mirror makes it the mirror's, else `cd $(somewhere) && git commit` would be a way past the guard; from a
   tree it is elsewhere.
-- **`quoted_word_whole`: `cp /tmp/a "/diagram/x y"` once passed**, its destination read from the word before. A `$(...)` in double
+- **`quoted_word_whole`: `cp /tmp/a "/karo/x y"` once passed**, its destination read from the word before. A `$(...)` in double
   quotes is walked as a command outside quotes is. A refusal shows such a word as an empty pair of quotes, the text the guards that
   read a segment were built on.
 - **`program_judged`: an interpreter can write anywhere, so its write counts where the shell stands unless the program is seen only
@@ -56,7 +56,7 @@ is where the write lands.
   other program that writes keeps the shell's place. A script file's program is not read here, and no source says why.
 - **`records_outside`: builders and the close-out write their reports there from every tree**, and a report moved into a tree would
   land as a stray file. Git's own files beside them (`HEAD`, `index`, `refs/`) stay the mirror's. The code knows the records by the
-  prefix `l7r-`, the page runner's by `.git/page-sessions/`, and a tree's own (`.git/worktrees/<tree>/`) by their not bearing one of
+  prefix `karo-`, the page runner's by `.git/page-sessions/`, and a tree's own (`.git/worktrees/<tree>/`) by their not bearing one of
   git's names, which are few where a builder names a log as it likes. Elsewhere in `.git/` a record under another name is refused.
 - **`reads_unheld`: a precise hook would fire on nearly every correct command.** To catch a diagnostic that reports the wrong tree
   it would have to ask `git -C` of every git call. It rests on habit (`docs/process/worktrees/part-4.md`, "Name the tree in the

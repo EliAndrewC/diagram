@@ -9,7 +9,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::make::running_goals;
+use karo_base::make::running_goals;
 use serde_json::{json, Value};
 
 use crate::Reply;
@@ -41,7 +41,7 @@ fn acquire(git_dir: &Path, pid: u64, proc_root: &Path, now: f64) -> String {
             clippy::cast_sign_loss,
             reason = "a whole second since the epoch"
         )]
-        let (_, _, _, h, mi, s) = l7r_os::log::civil(held["t"].as_f64().unwrap_or(0.0) as u64);
+        let (_, _, _, h, mi, s) = karo_os::log::civil(held["t"].as_f64().unwrap_or(0.0) as u64);
         return format!("a `make done` is already running in this clone (pid {other}, started {h:02}:{mi:02}:{s:02}): two gates on one tree write the same maps and coverage files and fail together (feature 375 follow-up). Wait for its notification, or stop it first.");
     }
     let _ = std::fs::write(
@@ -95,7 +95,7 @@ fn runs_as(raw: &[u8]) -> Vec<String> {
 // Is a process under `proc_root` a make of this target, working inside `top`? An empty target is any make.
 // PROCESS: `NO_POLLING.make_waits_scoped`
 fn own_make(proc_root: &Path, top: &Path, target: &str) -> bool {
-    let Ok(pattern) = l7r_text::regex::build(&format!("^make (?:{target})")) else {
+    let Ok(pattern) = karo_text::regex::build(&format!("^make (?:{target})")) else {
         return false;
     };
     let pids = std::fs::read_dir(proc_root).into_iter().flatten().flatten();
@@ -112,7 +112,7 @@ fn top_of(cwd: &Path) -> PathBuf {
         .unwrap_or_default()
 }
 
-// `l7r-gate own-make <target words...>`: exit 0 while a `make <target>` runs in this working tree, 1 otherwise.
+// `karo-gate own-make <target words...>`: exit 0 while a `make <target>` runs in this working tree, 1 otherwise.
 #[must_use]
 pub fn own_make_cli(args: &[String], proc_root: &Path) -> Reply {
     if args.is_empty() {
@@ -122,7 +122,7 @@ pub fn own_make_cli(args: &[String], proc_root: &Path) -> Reply {
     reply(String::new(), i32::from(!found))
 }
 
-// `l7r-gate lock acquire <git dir> <make pid> | held <git dir>`.
+// `karo-gate lock acquire <git dir> <make pid> | held <git dir>`.
 pub fn cli(args: &[String], proc_root: &Path) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {

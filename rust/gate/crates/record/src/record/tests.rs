@@ -25,7 +25,7 @@ fn lines_split_as_python_splits_them() {
     assert!(py_lines("").is_empty());
 }
 
-fn canon_tree(tag: &str) -> l7r_os::tempdir::Held<Vec<PathBuf>> {
+fn canon_tree(tag: &str) -> karo_os::tempdir::Held<Vec<PathBuf>> {
     let a = crate::checks::scratch(tag);
     std::fs::create_dir_all(a.join("deep")).unwrap();
     std::fs::write(
@@ -87,7 +87,7 @@ fn no_term_is_refused() {
     assert_eq!(canon(&words(&[" | "]), &[]).code, 2);
 }
 
-fn money_tree(tag: &str, held: Option<&str>) -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn money_tree(tag: &str, held: Option<&str>) -> (karo_os::tempdir::TempDir, PathBuf) {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("research/assets")).unwrap();
     if let Some(text) = held {
@@ -136,7 +136,7 @@ fn the_command_line_routes_each_verb() {
 // printed with its kind.
 #[test]
 fn the_site_verbs_reach_the_research_crate() {
-    let d = l7r_gate_core::checks::scratch("site-verbs");
+    let d = karo_gate_core::checks::scratch("site-verbs");
     let run = |verb: &str, rest: &[&str]| site_tools(verb, &words(rest), &d, &d);
     assert_eq!(run("site", &["--bogus"]).code, 2);
     assert_eq!(run("site-stale", &[]).code, 2);

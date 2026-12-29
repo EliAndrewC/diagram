@@ -23,7 +23,7 @@ fn a_ranking_is_kept_across_stops_while_nothing_it_reads_changes() {
     let first = idle(&clone, 3);
     assert!(matches!(first, Verdict::Idle(_)));
     assert!(clone
-        .join(".git/l7r-cache/pool-idle-ranking.json")
+        .join(".git/karo-cache/pool-idle-ranking.json")
         .is_file());
     assert_eq!(idle(&clone, 3), first);
 }
@@ -81,14 +81,14 @@ fn a_ranking_over_a_file_just_written_is_not_kept() {
 #[test]
 fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
     let (_dir, clone) = world("kept-lands", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
     );
     let common = clone.join(".git");
-    let log = common.join("l7r-events/451-x.jsonl");
+    let log = common.join("karo-events/451-x.jsonl");
     let land = |at: u64| {
-        let at = l7r_os::iso::utc(at);
+        let at = karo_os::iso::utc(at);
         format!("{{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"{at}\",\"tasks\":[\"T4\"]}}\n")
     };
     let add = |line: &str| {
@@ -99,7 +99,7 @@ fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
     add(&land(now() - 2 * 86_400));
     age(&clone);
     let ranked = || {
-        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let logs = karo_lane::lane_wake::Reading::new(common.clone());
         let before = policy::kept::made();
         let _ = policy::kept::ranked(&clone, &logs);
         policy::kept::made() - before
@@ -141,7 +141,7 @@ fn a_runner_keeps_its_ranking_in_memory_and_leaves_the_file_alone() {
     };
     assert_eq!((ranked(), ranked()), (1, 0));
     assert!(!file.exists());
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T4 new\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T4 new\n");
     assert_eq!(ranked(), 1, "a task file changed");
 }
 
@@ -169,7 +169,7 @@ fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
     assert_eq!((walk("a", false), walk("a", false)), (1, 1), "no ranking");
     assert_eq!((walk("a", true), walk("a", true)), (1, 0), "kept");
     assert_eq!((walk("b", true), walk("b", true)), (1, 0), "its ground");
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T4 new\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T4 new\n");
     assert_eq!((walk("b", true), walk("b", true)), (1, 1), "just written");
     age(&clone);
     assert_eq!(
@@ -187,22 +187,22 @@ fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
 #[test]
 fn a_first_event_log_moves_a_ranking_that_found_none() {
     let (_dir, clone) = world("kept-first-land", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
     );
     let common = clone.join(".git");
     age(&clone);
     let ranked = || {
-        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let logs = karo_lane::lane_wake::Reading::new(common.clone());
         let before = policy::kept::made();
         let _ = policy::kept::ranked(&clone, &logs);
         policy::kept::made() - before
     };
     assert_eq!((ranked(), ranked()), (1, 0), "kept with no log");
-    let at = l7r_os::iso::utc(now() - 60);
+    let at = karo_os::iso::utc(now() - 60);
     put(
-        &common.join("l7r-events/451-x.jsonl"),
+        &common.join("karo-events/451-x.jsonl"),
         &format!("{{\"src\":\"land\",\"step\":\"end\",\"landed\":true,\"t1\":\"{at}\",\"tasks\":[\"T4\"]}}\n"),
     );
     assert_eq!(ranked(), 1, "the first landing");
@@ -263,14 +263,14 @@ fn a_runner_s_kept_answer_lapses_though_nothing_moved() {
 fn a_brief_under_way_moves_the_print() {
     let (_dir, clone) = world("kept-briefing", OPEN, POOL);
     let common = clone.join(".git");
-    let at = l7r_lane::lane_wake::briefing::path(&common, "r7");
+    let at = karo_lane::lane_wake::briefing::path(&common, "r7");
     put(&at, "x");
     age(&clone);
     let print = policy::kept::Print::take(&clone, &common, now());
     assert!(print.still(&clone, &common, now()));
-    let held = l7r_os::tool::flock_within(&at, 1.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&at, 1.0).unwrap().unwrap();
     assert!(!print.still(&clone, &common, now()));
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
 }
 
@@ -288,7 +288,7 @@ fn print_world() -> (TempDir, PathBuf, PathBuf) {
         "[package]\nname = \"g\"\n",
     );
     put(&clone.join("rust/guard/src/lib.rs"), "\n");
-    l7r_os::testkit::knobs::write(&clone, "{}\n");
+    karo_os::testkit::knobs::write(&clone, "{}\n");
     put(&clone.join("docs/process/reviewer-notes/a.md"), "note\n");
     // a folder in a flat directory is printed, not walked
     put(
@@ -336,7 +336,7 @@ fn a_change_to_any_input_moves_the_print() {
     };
     moved("a task's file, its size kept", &|| {
         let feature = clone.join("specs/open/features/451-x");
-        let p = l7r_os::testkit::tasks::path(&feature, "T3", true);
+        let p = karo_os::testkit::tasks::path(&feature, "T3", true);
         let text = std::fs::read_to_string(&p).unwrap();
         assert!(text.contains("title: open\n"), "{text}");
         put(&p, &text.replace("title: open\n", "title: OPEN\n"));
@@ -360,7 +360,7 @@ fn a_change_to_any_input_moves_the_print() {
         );
     });
     moved("a feature made", &|| {
-        l7r_os::testkit::tasks::put(&clone.join("specs/open/features/452-y"), "- [ ] T1 new\n");
+        karo_os::testkit::tasks::put(&clone.join("specs/open/features/452-y"), "- [ ] T1 new\n");
     });
     // a feature under `specs/open/features/`, two levels deeper: its files and its plan parts are printed the same
     let new = clone.join("specs/open/features/453-z");
@@ -383,7 +383,7 @@ fn a_change_to_any_input_moves_the_print() {
         );
     });
     moved("a setting", &|| {
-        l7r_os::testkit::knobs::write(&clone, "{\"a\": 1}\n");
+        karo_os::testkit::knobs::write(&clone, "{\"a\": 1}\n");
     });
     moved("a reviewer note", &|| {
         put(&clone.join("docs/process/reviewer-notes/b.md"), "n\n");
@@ -403,18 +403,18 @@ fn a_change_to_any_input_moves_the_print() {
     let print = policy::kept::Print::take(&clone, &common, t);
     // a supervisor's lock too: a runner it is restarting is read as one living
     for lock in [
-        l7r_lane_facts::runner::RUNNER_LOCK,
-        l7r_lane::lane_wake::CHECK_LOCK,
+        karo_lane_facts::runner::RUNNER_LOCK,
+        karo_lane::lane_wake::CHECK_LOCK,
         "supervise-lane.lock",
         "supervise-check.lock",
     ] {
-        let held = l7r_os::tool::flock_within(&common.join("l7r-lane").join(lock), 1.0)
+        let held = karo_os::tool::flock_within(&common.join("karo-lane").join(lock), 1.0)
             .unwrap()
             .unwrap();
         assert!(!print.still(&clone, &common, t), "{lock} held");
         // let go by `flock -u`, not the close: a child another test's thread forks holds a copy of the descriptor until its exec, and the
         // next print would read the lock as held
-        assert!(l7r_os::tool::flock(&held, "-u"));
+        assert!(karo_os::tool::flock(&held, "-u"));
         drop(held);
     }
     // a pass lapsing: the clock is read only through the passes' bound
@@ -422,7 +422,7 @@ fn a_change_to_any_input_moves_the_print() {
         &common.join(crate::sched_pass::FILE),
         &format!(
             "{{\"passes\": [{{\"name\": \"451 T3\", \"line\": \"a b\", \"utc\": \"{}\", \"state\": \"s\"}}]}}\n",
-            l7r_os::iso::utc(t)
+            karo_os::iso::utc(t)
         ),
     );
     age(&clone);
@@ -475,7 +475,7 @@ fn a_ranking_under_a_hold_or_a_line_until_a_time_is_kept_only_till_then() {
     let lapses = || {
         age(&clone);
         let _ = std::fs::remove_file(&file);
-        let logs = l7r_lane::lane_wake::Reading::new(common.clone());
+        let logs = karo_lane::lane_wake::Reading::new(common.clone());
         let _ = policy::kept::ranked(&clone, &logs);
         let print = std::fs::read_to_string(&file).unwrap();
         let print: serde_json::Value = serde_json::from_str(print.lines().next().unwrap()).unwrap();
@@ -483,12 +483,12 @@ fn a_ranking_under_a_hold_or_a_line_until_a_time_is_kept_only_till_then() {
     };
     assert_eq!(lapses(), None);
     let (held, lined) = (32_472_144_000, 32_472_144_060);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 (waits: 2999-01-01T00:01Z) the cap\n",
     );
     assert_eq!(lapses(), Some(lined));
     let names = ["451 T3".to_owned()];
-    l7r_lane::pool_hold::set_until(&common, &names, ("the days", "t"), Some(held)).unwrap();
+    karo_lane::pool_hold::set_until(&common, &names, ("the days", "t"), Some(held)).unwrap();
     assert_eq!(lapses(), Some(held));
 }

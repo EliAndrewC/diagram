@@ -1,12 +1,12 @@
-// `l7r-gate set-down`: the reason, the one directory, the part B the arbiter has not ruled on, the usage cap, the escape, the row written
+// `karo-gate set-down`: the reason, the one directory, the part B the arbiter has not ruled on, the usage cap, the escape, the row written
 // and what raises.
 
-use l7r_gate_core::ci::fixtures::relist;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::relist;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{put, scratch};
+use karo_os::tempdir::TempDir;
 
 use super::{cli, cli_with, get, git_dir, truthy};
 use crate::tests::{env_of, held_repo, root_of};
@@ -399,14 +399,14 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
     // no mark at all: nothing to clear, nothing said of one
     assert!(!down(&root, &[]).stdout.contains("mark"));
     // a later task-start of the feature sets it again
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
         crate::task_start::cli_with(&words(&["9001", "T01"]), &root, &env).code,
         0
     );
     // ...as the task's own mark, which a set-down of its feature in this tree clears again
-    let own =
-        l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap();
+    let own = karo_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root)
+        .unwrap();
     assert!(std::fs::read_to_string(&own)
         .unwrap()
         .starts_with("{\"feature\": \"9001-x\", \"task\": \"T01\", \"tree\": "));
@@ -469,7 +469,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_
     let dir = held_repo("set-down-layout");
     let root = root_of(&dir);
     let coordinator = root.join(".worktrees").join("coordinator");
-    let added = l7r_gate_core::spawn::output(
+    let added = karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&root)
@@ -480,13 +480,13 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_
     .status;
     assert!(added.success());
     assert!(coordinator.join(".git").is_file());
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
     let common = std::fs::canonicalize(root.join(".git")).unwrap();
     assert_eq!(git_dir(&coordinator), Some(common.clone()));
     std::fs::write(

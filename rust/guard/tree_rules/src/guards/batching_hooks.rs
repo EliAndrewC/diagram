@@ -8,10 +8,10 @@
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -136,7 +136,7 @@ impl State {
     fn write(&self, at: u64, hist: &str) {
         // over the line before it, never truncated: a truncated file goes to the disk at its close, and this runs at every lookup
         let line = format!("{at} {} {} {hist}", self.calls, self.rearm);
-        let _ = l7r_os::file_swap::first_line(&self.path, &line, LINE_WIDTH);
+        let _ = karo_os::file_swap::first_line(&self.path, &line, LINE_WIDTH);
     }
 }
 
@@ -172,8 +172,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        // `l7r_text::env`, so a test can give its own environment
-        &Config::from_env(&l7r_text::env::opt, now_ms),
+        // `karo_text::env`, so a test can give its own environment
+        &Config::from_env(&karo_text::env::opt, now_ms),
     )
 }
 

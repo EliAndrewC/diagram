@@ -1,16 +1,16 @@
 // The arbiter bundle's sections, each on a scratch repository.
 
 // A root carrying an empty environment, so that a test never reads the session's exports.
-fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
-    l7r_text::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> karo_text::env::Rooted {
+    karo_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::*;
 use crate::record::bundle::tests::{held as scratch, state};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 #[test]
 fn the_cascade_and_the_oscillation() {
@@ -30,7 +30,7 @@ fn the_cascade_and_the_oscillation() {
         .map(|e| e.to_string() + "\n")
         .collect::<String>()
         + "not json\n\n";
-    let path = l7r_text::layout::log_path_in(&root, "500-f", own(&root).reader());
+    let path = karo_text::layout::log_path_in(&root, "500-f", own(&root).reader());
     put(
         &root,
         &path.strip_prefix(&root).unwrap().to_string_lossy(),
@@ -121,31 +121,31 @@ fn the_red_gates() {
     let root = scratch("arbiter-red");
     assert!(red_gate_runs(&root)[0].contains("- (no red make done in the run log)"));
     let head = git(&root, &["rev-parse", "HEAD"]);
-    put(&root, ".git/l7r-records/run-log/a/1.json", &json!({"target": "done", "result": "failed: 2 tests", "commit": head, "utc": "t1", "failed_tests": 2, "failed_names": ["t::a"]}).to_string());
+    put(&root, ".git/karo-records/run-log/a/1.json", &json!({"target": "done", "result": "failed: 2 tests", "commit": head, "utc": "t1", "failed_tests": 2, "failed_names": ["t::a"]}).to_string());
     put(
         &root,
-        ".git/l7r-records/run-log/a/2.json",
+        ".git/karo-records/run-log/a/2.json",
         &json!({"target": "done", "result": "failed", "commit": head, "utc": "t2"}).to_string(),
     );
     put(
         &root,
-        ".git/l7r-records/run-log/a/3.json",
+        ".git/karo-records/run-log/a/3.json",
         &json!({"target": "done", "result": "failed: tree moved"}).to_string(),
     );
     put(
         &root,
-        ".git/l7r-records/run-log/a/4.json",
+        ".git/karo-records/run-log/a/4.json",
         &json!({"target": "done", "result": "failed", "commit": "deadbeef"}).to_string(),
     );
     put(
         &root,
-        ".git/l7r-records/run-log/a/5.json",
+        ".git/karo-records/run-log/a/5.json",
         &json!({"target": "done", "result": "failed", "utc": "t5"}).to_string(),
     );
-    put(&root, ".git/l7r-records/run-log/a/6.json", "bad");
+    put(&root, ".git/karo-records/run-log/a/6.json", "bad");
     put(
         &root,
-        ".git/l7r-records/run-log/a/7.json",
+        ".git/karo-records/run-log/a/7.json",
         &json!({"target": "quick", "result": "failed"}).to_string(),
     );
     let text = &red_gate_runs(&root)[0];

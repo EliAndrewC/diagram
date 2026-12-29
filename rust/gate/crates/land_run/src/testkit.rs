@@ -1,4 +1,4 @@
-// `l7r-gate land` on scratch repositories: a clone with a bare origin, every tool the landing runs a stub that logs its call and
+// `karo-gate land` on scratch repositories: a clone with a bare origin, every tool the landing runs a stub that logs its call and
 // answers from files a test writes, and the in-process questions answered by [`Fake`]. The tick and the first pass's tick check are
 // the task gate's own, in process: each test's tasks are real, and so are their refusals.
 
@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
-use l7r_gate_core::write_executable;
-pub use l7r_gate_land_base::testkit::{coordinator, has, hook, layout};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_core::write_executable;
+pub use karo_gate_land_base::testkit::{coordinator, has, hook, layout};
+use karo_os::tempdir::TempDir;
 
 mod held;
 
@@ -120,7 +120,7 @@ fn carried(input: &str) -> String {
     let name = dir.file_name().unwrap().to_string_lossy();
     let feature = name.split('-').next().unwrap();
     // the next id over the feature's open tasks
-    let open = l7r_records::features::task_view::open_tasks(dir);
+    let open = karo_records::features::task_view::open_tasks(dir);
     let ids = open.lines().filter_map(|l| l.strip_prefix("- [ ] T"));
     let ids = ids.filter_map(|l| l.split(' ').next()?.parse::<u32>().ok());
     let n = ids.max().unwrap_or(0) + 1;
@@ -128,7 +128,7 @@ fn carried(input: &str) -> String {
         format!("---\nid: F{feature}.T{n:02}\ntitle: Carried by the stand-in\ntype: Lane\n---\n");
     put(dir, &format!("tasks/F{feature}.T{n:02}.md"), &task);
     let row = serde_json::json!({"task": format!("T{n:02}"), "keys": of["keys"]});
-    let row = l7r_text::pyjson::dumps(&row, None, false);
+    let row = karo_text::pyjson::dumps(&row, None, false);
     put(dir, super::carry_filed::CARRIED, &format!("{row}\n"));
     "claims-carry: filed".to_owned()
 }
@@ -271,7 +271,7 @@ impl Fx {
 pub fn push_call(fx: &Fx) -> String {
     format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
-        tool("gates/l7r-gate.sh"),
+        tool("gates/karo-gate.sh"),
         fx.root.display()
     )
 }
@@ -298,12 +298,12 @@ pub const TASKS: &str = "- [ ] T1 [touches: none] one\n      research: rendering
 // The open tasks of the feature whose directory is `home` in the tree `root`, as every reader lists them.
 #[must_use]
 pub fn listed(root: &Path, home: &str) -> String {
-    l7r_records::features::tasks::open_text(&root.join(home)).unwrap()
+    karo_records::features::tasks::open_text(&root.join(home)).unwrap()
 }
 
 // The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`${0##*/}`).
 const TOOLS: &[&str] = &[
-    "tree/scripts/gates/l7r-gate.sh",
+    "tree/scripts/gates/karo-gate.sh",
     "tree/scripts/gates/entry-gate.sh",
     "tree/scripts/gates/claims-gate.sh",
     "tree/scripts/gates/review-gate.sh",
@@ -317,8 +317,8 @@ const TOOLS: &[&str] = &[
 // from a fixture into `~/.claude/guard-log`. One directory for the process, set before the fixture is built, so every test whose
 // landing asks the tick's checks writes there (the plan and task crates' `quiet_census`).
 pub fn quiet_census() -> PathBuf {
-    l7r_os::log::quiet();
-    l7r_os::log::dir()
+    karo_os::log::quiet();
+    karo_os::log::dir()
 }
 
 // The files every fixture starts from, written once a test binary: the clone's, feature 449's tasks among them, and the stub
@@ -328,9 +328,9 @@ fn files() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
         quiet_census();
-        let dir = l7r_os::tempdir::beside_binary("land-files");
+        let dir = karo_os::tempdir::beside_binary("land-files");
         let root = dir.join("repo");
-        l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/449-x", &OPEN);
+        karo_gate_core::ci::fixtures::tasks(&root, "specs/open/features/449-x", &OPEN);
         put(&root, "specs/open/features/449-x/plan.md", PLAN);
         put(
             &root,
@@ -338,14 +338,14 @@ fn files() -> &'static Path {
             "| ledger |\n",
         );
         // the builder's review tier, the process these tests are written for
-        l7r_os::testkit::knobs::write(&root, "{\"review-tier\": {\"state\": \"builder\"}}\n");
+        karo_os::testkit::knobs::write(&root, "{\"review-tier\": {\"state\": \"builder\"}}\n");
         // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
         put(
             &root,
             "Makefile",
             "x:   ## [tests] the fixture's target\n\techo x\n",
         );
-        assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
+        assert_eq!(karo_gate_cohort::make_docs::write(&root).code, 0);
         std::fs::create_dir_all(dir.join("stub")).unwrap();
         for &tool in TOOLS {
             std::fs::create_dir_all(dir.join(tool).parent().unwrap()).unwrap();
@@ -393,7 +393,7 @@ fn uncommitted() -> &'static Path {
 
 // [`files`] in a directory `name` of its own, the clone a repository with nothing committed.
 fn laid(name: &str) -> PathBuf {
-    let dir = l7r_os::tempdir::beside_binary(name);
+    let dir = karo_os::tempdir::beside_binary(name);
     copy_tree(files(), &dir);
     let root = dir.join("repo");
     // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its
@@ -419,7 +419,7 @@ fn laid(name: &str) -> PathBuf {
 fn reviewed(root: &Path) {
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    l7r_records::features::testkit::review(&root.join("specs/open/features/449-x"), review);
+    karo_records::features::testkit::review(&root.join("specs/open/features/449-x"), review);
 }
 
 // `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file
@@ -479,7 +479,7 @@ fn landing(dir: TempDir) -> Fx {
     let scripts = dir.join("tree/scripts");
     let bin = dir.join("bin");
     let answers = Rc::new(Answers::default());
-    let mut land = Land::new_in(&l7r_text::env::Rooted::with(root.clone(), &[]), &scripts);
+    let mut land = Land::new_in(&karo_text::env::Rooted::with(root.clone(), &[]), &scripts);
     land.make = bin.join("make").to_string_lossy().into_owned();
     land.said = Some(RefCell::default());
     // a clock that moves only when the wait sleeps: a wait that runs out does so after its two polls, never after 400 real ms

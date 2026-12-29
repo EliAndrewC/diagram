@@ -9,10 +9,10 @@
 
 use std::path::Path;
 
-use l7r_lane::pool_hold;
-use l7r_records::features::lookup::is_home_dir;
-use l7r_records::features::task_view;
-use l7r_records::procedure::close_out;
+use karo_lane::pool_hold;
+use karo_records::features::lookup::is_home_dir;
+use karo_records::features::task_view;
+use karo_records::procedure::close_out;
 
 use super::{cap, id, lock, strip, Env};
 
@@ -38,7 +38,7 @@ pub(super) fn held(
     }
     let name = format!("{number} {tid}");
     let why = format!("{close}'s close-out fix round, briefed by the close-out itself");
-    let until = l7r_records::features::waits::time(utc).map(|t| t + HELD_S);
+    let until = karo_records::features::waits::time(utc).map(|t| t + HELD_S);
     // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
     pool_hold::set_until(common, std::slice::from_ref(&name), (&why, utc), until)?;
     Ok(Some(format!("task-add: {name} is held from the run list for {close}'s close-out, whose brief takes it - make builder-brief T={tid} F={number} KIND=fix CLOSE_OUT={close}\n")))
@@ -98,7 +98,7 @@ fn put(
     id::reserve(d, &own)?;
     task_view::open_new(d, &own, &close_out::title(number, task, ident), "Rule text")?;
     let mut said = format!("hand-in: {home} {own} filed, the close-out of {number} {task}\n");
-    if let Some(common) = l7r_text::layout::common_dir(root) {
+    if let Some(common) = karo_text::layout::common_dir(root) {
         let parent = [format!("{number} {task}")];
         let kind = (&parent[..], Some("docs"), Some("tooling"));
         let joined = pool_hold::hold_filed_as(&common, &format!("{home} {own}"), utc, kind)?;

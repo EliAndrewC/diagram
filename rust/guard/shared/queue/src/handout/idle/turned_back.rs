@@ -65,8 +65,8 @@ fn capped(state: &str) -> bool {
 
 // Whether report `text` names a handoff under `common` written since `since`.
 fn handed_off(common: &Path, text: &str, since: f64) -> bool {
-    let dir = common.join("l7r-handoffs");
-    text.split("l7r-handoffs/")
+    let dir = common.join("karo-handoffs");
+    text.split("karo-handoffs/")
         .skip(1)
         .filter_map(|rest| rest.split_whitespace().next()?.split_once(".md"))
         .filter_map(|(stem, _)| super::hand::moved(&dir.join(format!("{stem}.md"))))

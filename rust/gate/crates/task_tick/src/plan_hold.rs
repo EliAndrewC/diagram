@@ -11,11 +11,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_lane::pool_hold;
-use l7r_queue::builder_queue::hold_on;
-use l7r_records::features::lookup;
-use l7r_records::features::splitlines;
-use l7r_text::py_text::{strip, SPACE_CLASS};
+use karo_lane::pool_hold;
+use karo_queue::builder_queue::hold_on;
+use karo_records::features::lookup;
+use karo_records::features::splitlines;
+use karo_text::py_text::{strip, SPACE_CLASS};
 
 use crate::re;
 use crate::tick::text::lstrip;
@@ -65,7 +65,7 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
             n.ends_with(ext) && n.len() > ext.len()
         })
     };
-    let data = l7r_text::data_dir::dir();
+    let data = karo_text::data_dir::dir();
     for top in data.into_iter().chain(["pool"]) {
         let mut all = Vec::new();
         walk(&tree.join(top), &mut all);
@@ -104,8 +104,8 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
 // hold of it stands.
 fn holder(d: &Path) -> Option<String> {
     let root = lookup::place_of(d).0;
-    let common = l7r_text::layout::common_dir(&root)?;
-    let key = l7r_text::names::key_of(&d.file_name()?.to_string_lossy());
+    let common = karo_text::layout::common_dir(&root)?;
+    let key = karo_text::names::key_of(&d.file_name()?.to_string_lossy());
     let hold = pool_hold::read(&common)
         .into_iter()
         .find(|h| h.name == key)?;
@@ -121,7 +121,7 @@ fn holder(d: &Path) -> Option<String> {
 
 // The open task's line and the indented lines under it ('' when it is not there).
 fn task_lines(d: &Path, task: &str) -> Raise<String> {
-    let text = l7r_records::features::tasks::open_text(d)?;
+    let text = karo_records::features::tasks::open_text(d)?;
     let head = re(&format!(
         r"^[{SPACE_CLASS}]*- \[[ xX]\] {}\b",
         fancy_regex::escape(task)

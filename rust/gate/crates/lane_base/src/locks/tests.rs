@@ -1,8 +1,8 @@
 // The runners' lock read: free, held by a live process that wrote its pid, or held with another's pid in the file.
 
-use l7r_os::tool::flock;
+use karo_os::tool::flock;
 
-use l7r_gate_core::ci::fixtures::scratch;
+use karo_gate_core::ci::fixtures::scratch;
 
 use super::*;
 
@@ -30,8 +30,8 @@ fn the_holder_is_the_pid_the_file_names_only_where_that_process_holds_the_lock()
     let dir = scratch("lane-locks");
     let common = dir.path();
     let path = lock_path(common);
-    assert!(path.ends_with("l7r-lane/lane.lock"));
-    assert!(stop_path(common).ends_with("l7r-lane/stop-request"));
+    assert!(path.ends_with("karo-lane/lane.lock"));
+    assert!(stop_path(common).ends_with("karo-lane/stop-request"));
     // no file: free, and no runner's
     assert!(!held(common));
     assert_eq!(holder(common), None);
@@ -45,8 +45,8 @@ fn the_holder_is_the_pid_the_file_names_only_where_that_process_holds_the_lock()
     assert!(!held(common));
     assert_eq!(holder(common), None);
     assert_eq!(
-        argv(Path::new("/b/l7r-gate"), Path::new("/c/.git")),
-        ["/b/l7r-gate", "lane", "--work", "/c/.git"]
+        argv(Path::new("/b/karo-gate"), Path::new("/c/.git")),
+        ["/b/karo-gate", "lane", "--work", "/c/.git"]
     );
 }
 

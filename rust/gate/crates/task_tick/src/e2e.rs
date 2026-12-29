@@ -1,7 +1,7 @@
 // The tests kept on a repository on disk, by the real `git` (491 plan D4): a config git cannot read, whose refusal is the thing tested, and
 // which the git in memory never reads. The base crate's `tests/e2e.rs` tests its helpers for the same.
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
+use karo_gate_core::ci::fixtures::{git, scratch};
 
 use crate::tests::{env_of, repo, root_of};
 

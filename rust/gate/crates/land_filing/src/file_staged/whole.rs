@@ -14,10 +14,10 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_checks::checks::introduced;
-use l7r_gate_core::{delta_base, spec_dir, Reply};
-use l7r_records::features::numbered::{numbered, Reader};
-use l7r_text::measurements;
+use karo_gate_checks::checks::introduced;
+use karo_gate_core::{delta_base, spec_dir, Reply};
+use karo_records::features::numbered::{numbered, Reader};
+use karo_text::measurements;
 use serde_json::Value;
 
 use super::super::fast_track::agent_tier;
@@ -34,7 +34,7 @@ static MARKER: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"\b(?:changes|adds) `?[A-Z][A-Z0-9_]*\.[a-z]"));
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -242,7 +242,7 @@ fn said(row: Row, tree: &Path, at: &Path, base: &str) -> Result<Vec<String>, Str
     let root = at.to_string_lossy().into_owned();
     let check = |args: &[&str]| {
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-        delta_base::with(base, || l7r_gate_checks::checks::cli(&args, at))
+        delta_base::with(base, || karo_gate_checks::checks::cli(&args, at))
     };
     Ok(match row {
         // An ident's generated `refs.json` is left out: `staging`'s is written by the filing's own door and `develop`'s by the lay
@@ -257,7 +257,7 @@ fn said(row: Row, tree: &Path, at: &Path, base: &str) -> Result<Vec<String>, Str
         }),
         Row::Money => money(tree, at)?,
         // the scan `make static` asks at the promotion: a row and its file apart would stand red on `develop`
-        Row::AgentTiers => l7r_gate_checks::checks::agent_tiers(at),
+        Row::AgentTiers => karo_gate_checks::checks::agent_tiers(at),
     })
 }
 
@@ -273,8 +273,8 @@ fn refused(reply: &Reply, own: &dyn Fn(&str) -> bool) -> Vec<String> {
 // The record's amounts of money owed a decision at `at`. The command stands in another program of the gate, so the launcher of `tree`
 // is asked for it.
 fn money(tree: &Path, at: &Path) -> Result<Vec<String>, String> {
-    let mut asked = l7r_os::kept_build::start(tree);
-    let done = l7r_gate_core::spawn::output(
+    let mut asked = karo_os::kept_build::start(tree);
+    let done = karo_gate_core::spawn::output(
         asked
             .args(["record", "money-candidates", "--check"])
             .current_dir(at),

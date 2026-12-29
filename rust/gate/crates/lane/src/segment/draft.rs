@@ -5,12 +5,12 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::format;
 use crate::asks::Asks;
 
-// `l7r-gate lane segment --draft [<file>]` from `cwd`.
+// `karo-gate lane segment --draft [<file>]` from `cwd`.
 pub(crate) fn cli(cwd: &Path, draft: Option<&str>, asks: &dyn Asks) -> Reply {
     let refused = |why: &str| Reply {
         stdout: String::new(),
@@ -20,7 +20,7 @@ pub(crate) fn cli(cwd: &Path, draft: Option<&str>, asks: &dyn Asks) -> Reply {
     let Ok(Some(common)) = asks.clone_dir() else {
         return refused("no repository here");
     };
-    let home = l7r_lane_facts::knobs::clone_of(&common);
+    let home = karo_lane_facts::knobs::clone_of(&common);
     let file = draft.map_or_else(|| home.join(format::FILE), |f| cwd.join(f));
     let text = match std::fs::read_to_string(&file) {
         Ok(text) => text,

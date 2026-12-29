@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
-use l7r_gate_core::scatter;
+use karo_gate_core::scatter;
 
 // The steps in the writer's order (`phase.rs`'s `HAND_IN` doc). A part is placed after the step it nests in, a step not named
 // here after `lane-start` ([`rank`]).

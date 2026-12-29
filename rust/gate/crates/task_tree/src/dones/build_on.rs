@@ -6,7 +6,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 use serde_json::json;
 
 use super::{carry_command, dones, git, lost, name_now, rest, uncarried, Done, BUILDS_ON};
@@ -59,19 +59,19 @@ pub fn ejected_by(p: &Pool, repair: Option<&str>) -> Vec<String> {
     let Some(id) = repair else {
         return Vec::new();
     };
-    l7r_queue::builder_queue::repairs::open(&p.common)
+    karo_queue::builder_queue::repairs::open(&p.common)
         .into_iter()
-        .find(|r| r.id == id && r.kind != l7r_queue::builder_queue::repairs::INTEGRATE)
+        .find(|r| r.id == id && r.kind != karo_queue::builder_queue::repairs::INTEGRATE)
         .map(|r| r.changes)
         .unwrap_or_default()
 }
 
 // The bases the registry records for the trees held for a task of `names` ([`name_now`]) (`builder_pool::started`).
 fn held_bases(p: &Pool, names: &[String]) -> Vec<String> {
-    l7r_text::builder_pool::read_all(&p.common)
+    karo_text::builder_pool::read_all(&p.common)
         .iter()
         .filter(|t| holds_one(&p.clone, t, names))
-        .filter_map(|t| l7r_text::builder_pool::started(&p.common, &t.tree))
+        .filter_map(|t| karo_text::builder_pool::started(&p.common, &t.tree))
         .map(|s| s.base)
         .collect()
 }
@@ -86,7 +86,7 @@ pub(super) fn holds_one(clone: &Path, tree: &Tree, names: &[String]) -> bool {
 // so it is no done commit; read as one, the hand-in would ask for a carry of the commit the tree was handed out at.
 fn at_base(d: &Done, bases: &[String]) -> bool {
     d.refname
-        .starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES)
+        .starts_with(karo_lane_facts::ref_names::TASK_BRANCHES)
         && bases.contains(&d.sha)
 }
 
@@ -171,10 +171,10 @@ pub fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<Str
         .args(stacked)
         .args(["", sha])
         .current_dir(tree)
-        // the tree's own gate: with an inherited `L7R_GATE_TREE` it would read another tree's scripts
-        .env_remove("L7R_GATE_TREE");
+        // the tree's own gate: with an inherited `KARO_GATE_TREE` it would read another tree's scripts
+        .env_remove("KARO_GATE_TREE");
     let applied =
-        l7r_os::spawn::output(&mut door).map_err(|e| format!("it did not start ({program}: {e})"));
+        karo_os::spawn::output(&mut door).map_err(|e| format!("it did not start ({program}: {e})"));
     match applied {
         Ok(o) if o.status.success() => None,
         Ok(o) => Some(format!(

@@ -1,6 +1,6 @@
 // The one writer of the past measurements' figures, and where their files are found.
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 use serde_json::{json, Value};
 
 use super::{command, feature_file, record};
@@ -34,7 +34,7 @@ fn the_figures_are_written_as_the_python_wrote_them() {
         .starts_with("OSError"));
     assert_eq!(
         command("238", "inventory-shares", " --record"),
-        "scripts/gates/l7r-gate.sh measure spec 238 inventory-shares --record"
+        "scripts/gates/karo-gate.sh measure spec 238 inventory-shares --record"
     );
 }
 

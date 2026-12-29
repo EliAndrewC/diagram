@@ -11,7 +11,7 @@ use super::beside::{group, GROUPS};
 use super::sized::{class_of, inline_tests, named, parse, renamed_to, Class};
 use super::tests::{args, world};
 use super::*;
-use l7r_gate_core::ci::fixtures::{git_at as git, put};
+use karo_gate_core::ci::fixtures::{git_at as git, put};
 
 #[test]
 fn a_subject_names_its_tasks_in_the_builders_and_the_repairs_forms() {
@@ -221,7 +221,7 @@ fn append(p: &Path, text: &str) {
 fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
     let (d, root) = world();
     let r = Path::new(&root);
-    l7r_gate_core::ci::fixtures::held(r, &[]);
+    karo_gate_core::ci::fixtures::held(r, &[]);
     commit(
         r,
         "451 T1: a source and its test",
@@ -242,7 +242,7 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
         "449: T1's coverage repair before its gate",
         &[("tests/x.sh", "1\n2\n")],
     );
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     for (t0, t1) in [("01:05", "01:10"), ("01:15", "01:20")] {
         let _ = writeln!(

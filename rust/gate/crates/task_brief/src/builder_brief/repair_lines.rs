@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_queue::builder_queue::repairs::{self, staged, Repair};
+use karo_queue::builder_queue::repairs::{self, staged, Repair};
 
 // A correctness-tier repair (`staging` to `develop`, a `check-<n>` batch) mends the small things its red names as a fix-up does, since a
 // task for each costs more than mending it (468 T91, the GM 2026-12-03: "Should that also apply for the staging -> develop promotion
@@ -117,7 +117,7 @@ fn joined(r: &Repair) -> bool {
 pub(super) fn repair_line(r: &Repair, tree: &Path) -> String {
     // the changes after the one in conflict wait in a file, one command a change
     let rest = || {
-        l7r_gate_task_tree::dones::rest::path(tree)
+        karo_gate_task_tree::dones::rest::path(tree)
             .ok()
             .filter(|r| r.is_file())
     };
@@ -289,12 +289,12 @@ pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> Stri
     }
 }
 
-// A fix-up's head start (`l7r_gate_task_base::carried::lacked`): each fix-up the lane's end or its own builder put on `clone`'s
+// A fix-up's head start (`karo_gate_task_base::carried::lacked`): each fix-up the lane's end or its own builder put on `clone`'s
 // `staging` that the batch `r` stands at lacks, taken first, then the red run again before anything is fixed - else two fix-ups
 // make one fix twice, and taking main into `staging` stops on every file of it. Empty where none is lacked.
 // PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first
 pub(super) fn carried_first(clone: &Path, r: &Repair) -> String {
-    let lacked = l7r_gate_task_base::carried::lacked(clone, &r.at, &r.batch);
+    let lacked = karo_gate_task_base::carried::lacked(clone, &r.at, &r.batch);
     if lacked.is_empty() {
         return String::new();
     }

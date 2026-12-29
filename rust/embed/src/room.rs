@@ -31,7 +31,7 @@ const STALL_PCT: f64 = 10.0;
 const FRESH: Duration = Duration::from_secs(60);
 
 // The variable naming the cgroup asked, which [`crate::relay::command`] sets; a server started with none asks for no room.
-pub const CGROUP: &str = "L7R_EMBED_CGROUP";
+pub const CGROUP: &str = "KARO_EMBED_CGROUP";
 
 // Where the figures are read: the container's cgroup, and the sampler's limit.
 pub struct Room {
@@ -46,7 +46,7 @@ impl Room {
         let cgroup = var(CGROUP);
         (!cgroup.is_empty()).then(|| Self {
             cgroup: cgroup.into(),
-            limit: Path::new(&var("HOME")).join(".cache/l7r-build-slots/mem-limit"),
+            limit: Path::new(&var("HOME")).join(".cache/karo-build-slots/mem-limit"),
         })
     }
 

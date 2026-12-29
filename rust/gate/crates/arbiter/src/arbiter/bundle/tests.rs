@@ -1,18 +1,18 @@
 // The arbiter's bundle end to end, on a scratch record with a check state, an owed record and a feature.
 
 // A root carrying an empty environment, so that a test never reads the session's exports.
-fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
-    l7r_text::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> karo_text::env::Rooted {
+    karo_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::{args, held as scratch, state};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn feature(root: &Path) {
     programs(root);
@@ -27,7 +27,7 @@ fn feature(root: &Path) {
         "specs/open/features/500-f/request.md",
         "the GM's words",
     );
-    l7r_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
+    karo_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
     put(root, "specs/open/features/500-f/plan.md", "the plan");
     task_files(
         &root.join("specs/open/features/500-f"),
@@ -534,7 +534,7 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
 // which names no task, in the directory it names.
 #[test]
 fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
-    let root = l7r_os::tempdir::TempDir::new("bundle-moved");
+    let root = karo_os::tempdir::TempDir::new("bundle-moved");
     for d in [
         "specs/open/features/489-next",
         "specs/open/features/413-money",
@@ -543,7 +543,7 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     }
     put(
         &root,
-        l7r_records::features::moved::MAP,
+        karo_records::features::moved::MAP,
         "477 T241\t489 T7\t2026-12-17\n477 T9\t777 T1\t2026-12-17\n477 T8\tS118\t2026-12-25\n",
     );
     assert_eq!(

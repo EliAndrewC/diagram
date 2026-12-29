@@ -1,6 +1,6 @@
 // A setting's trial is looked at once its hours have passed, a look that leaves no line is started again, and what it found is told once.
 
-use l7r_lane_facts::watch_filing::waiting;
+use karo_lane_facts::watch_filing::waiting;
 use serde_json::{json, Value};
 
 use super::super::restart::At;
@@ -35,7 +35,7 @@ impl World {
     }
 
     fn rows(&self, rows: &[Value]) {
-        let lane = self.common.join("l7r-lane");
+        let lane = self.common.join("karo-lane");
         std::fs::create_dir_all(&lane).unwrap();
         let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
         std::fs::write(lane.join("trials.jsonl"), text).unwrap();

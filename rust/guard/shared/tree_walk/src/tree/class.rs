@@ -3,15 +3,15 @@
 // The mirror's directories that hold its trees, under both layouts the resolver knows (`layout::CLONES`, `layout::WORKTREES`).
 // Both are read, whatever layout the registry names: a tree's write is never the mirror's in either, and the walk then reads no file
 // for each target it classes.
-pub(super) const TREE_DIRS: [&str; 2] = [l7r_text::layout::CLONES, l7r_text::layout::WORKTREES];
+pub(super) const TREE_DIRS: [&str; 2] = [karo_text::layout::CLONES, karo_text::layout::WORKTREES];
 
-// The project's records in the common directory, `<mirror>/.git/l7r-<name>/` (`l7r-reports`, `l7r-handoffs`, `l7r-close-out`, ...) and
+// The project's records in the common directory, `<mirror>/.git/karo-<name>/` (`karo-reports`, `karo-handoffs`, `karo-close-out`, ...) and
 // the page runner's `<mirror>/.git/page-sessions/` (each session's `continue.md`, the run logs), are
 // no part of the mirror's checkout: every tree shares that directory, and builders and the close-out write their reports there. Read as
 // the mirror's, a report would be refused, or moved into the tree's root. Git's own files beside them stay the mirror's. So with a
 // tree's own git directory, `<mirror>/.git/worktrees/<tree>/`, where the project keeps that tree's logs and states (`a_trees_record`).
 // PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside
-const RECORDS: [&str; 2] = [".git/l7r-", ".git/page-sessions/"];
+const RECORDS: [&str; 2] = [".git/karo-", ".git/page-sessions/"];
 
 fn a_record(path: &str, main: &str) -> bool {
     RECORDS

@@ -1,7 +1,7 @@
 // A withdrawn task's move and a deleted path that FILES names, each filed in one run, on the real git: its refusals are the question.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file};
-use l7r_gate_task_add::task_withdraw;
+use karo_gate_core::ci::fixtures::{git, put, task_file};
+use karo_gate_task_add::task_withdraw;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

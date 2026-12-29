@@ -5,7 +5,7 @@
 // 1. The batch ends, nothing landed and nothing ejected (`fixup::ended`, then `ended_batch`), and its changes wait for develop's
 //    next snapshot.
 // 2. Its fix-up is carried onto `staging` by the end every batch has (`fixup_carry::at_end`). Where that carry stops in conflict,
-//    the fix-up is kept at `refs/l7r/fixup-ended/<batch>`, and a unit of the repair below names it ([`step`]): to be taken first,
+//    the fix-up is kept at `refs/karo/fixup-ended/<batch>`, and a unit of the repair below names it ([`step`]): to be taken first,
 //    or, where the stopped carry was filed as a repair of its own, as that repair's.
 // 3. The findings are filed as one repair: one `integrate` entry with `why` [`WHY`], no `eject` line and no task, its units the
 //    findings (`review <id> <class>`) and its attempt the findings log. It is held under `main` and briefed as a fix, as a red
@@ -23,7 +23,7 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::tier_review::{self, Class};
+use karo_gate_reviews::reviews::tier_review::{self, Class};
 use serde_json::{json, Value};
 
 use super::super::seam::drive;
@@ -34,8 +34,8 @@ mod step;
 
 use step::{Desc, Do, Finding, Outcome};
 
-// The `why` of the repair entry ([`l7r_queue::builder_queue::repairs::staged::WHY_SPENT`], which the queue reads).
-pub const WHY: &str = l7r_queue::builder_queue::repairs::staged::WHY_SPENT;
+// The `why` of the repair entry ([`karo_queue::builder_queue::repairs::staged::WHY_SPENT`], which the queue reads).
+pub const WHY: &str = karo_queue::builder_queue::repairs::staged::WHY_SPENT;
 // The lane log's event of such an end: `batch`, `snapshot` (the tip it froze), `repair`.
 pub const EVENT: &str = "spent";
 
@@ -115,7 +115,7 @@ fn read(
         found: found.iter().map(finding).collect(),
         kept: (!carry.is_empty()).then(|| (kept, carry.to_owned())),
         apart,
-        dispatches: l7r_lane::tiers::runner_dispatches(l.common),
+        dispatches: karo_lane::tiers::runner_dispatches(l.common),
     }
 }
 
@@ -134,14 +134,14 @@ fn act(
             let entry = crate::repairs::Entry {
                 feature: spec_of(tree, id, feature)?,
                 tasks: Vec::new(),
-                kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+                kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
                 ejected: Vec::new(),
                 batch: key(id),
                 why: WHY.to_owned(),
                 units,
                 attempt: tier_review::path(l.common).to_string_lossy().into_owned(),
             };
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             Outcome::Filed(crate::repairs::file(l.common, &now, &entry)?)
         }
         Do::Line(repair) => {
@@ -177,7 +177,7 @@ fn waits_by(common: &Path, (lane, event): (&[Value], &str), holds: &dyn Fn(&str)
         .find(|x| x["event"] == "done" && x["repair_of"] == repair)
         .and_then(|x| x["commit"].as_str())
         .map(holds);
-    let open = || l7r_queue::builder_queue::repairs::open(common);
+    let open = || karo_queue::builder_queue::repairs::open(common);
     step::holds(answered, &|| open().iter().any(|r| r.id == repair))
 }
 

@@ -1,14 +1,14 @@
-// WHETHER A HOLD'S CONDITIONS STILL HOLD IT: each word of a hold's `"on"` (`l7r_lane::pool_hold::on`) judged from the record it names -
-// the GM's question by `l7r_records::gm_questions`, the lane's batch by [`super::lane`], the tools' build by [`super::tool_wait`], a feature by whether it is open. A word that names nothing
+// WHETHER A HOLD'S CONDITIONS STILL HOLD IT: each word of a hold's `"on"` (`karo_lane::pool_hold::on`) judged from the record it names -
+// the GM's question by `karo_records::gm_questions`, the lane's batch by [`super::lane`], the tools' build by [`super::tool_wait`], a feature by whether it is open. A word that names nothing
 // holds nothing: `make pool-hold` refuses one when it is given, and one gone since costs one more naming.
 
 use std::path::Path;
 
-use l7r_lane::lane_log::{self, BatchState};
-use l7r_lane::pool_hold::on::{read, Cond, Filing, SESSION};
-use l7r_lane::pool_hold::Held;
-use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::gm_questions;
+use karo_lane::lane_log::{self, BatchState};
+use karo_lane::pool_hold::on::{read, Cond, Filing, SESSION};
+use karo_lane::pool_hold::Held;
+use karo_records::features::lookup::{features, At, Which};
+use karo_records::gm_questions;
 
 use super::lane;
 
@@ -40,7 +40,7 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
         Cond::Feature(n) => features(At::Tree(clone), Which::Open)
             .unwrap_or_default()
             .iter()
-            .any(|f| l7r_text::names::key_of(&f.name) == n)
+            .any(|f| karo_text::names::key_of(&f.name) == n)
             .then(|| format!("feature {n}")),
     }
 }

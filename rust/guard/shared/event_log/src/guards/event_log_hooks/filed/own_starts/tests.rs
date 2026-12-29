@@ -4,11 +4,11 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{read, Start};
-use l7r_base::transcript::grown::forget;
-use l7r_os::tempdir::TempDir;
+use karo_base::transcript::grown::forget;
+use karo_os::tempdir::TempDir;
 
 const LOG: &str = ".git/task-starts.jsonl";
-const KEPT: &str = ".git/l7r-kept-starts";
+const KEPT: &str = ".git/karo-kept-starts";
 
 fn add(d: &Path, row: &Value) {
     let mut to = std::fs::OpenOptions::new();
@@ -54,7 +54,7 @@ fn a_call_reads_only_the_starts_appended_since_the_last() {
     let more = next.to_string().len() as u64 + 1;
     assert_eq!(tasks(&d), (vec!["T1".to_owned(), "T3".to_owned()], more));
     let at = |d: &Path| read(d, &d.join(".git")).0[0].2;
-    assert_eq!(at(&d), l7r_os::iso::parse("2026-11-25T01:00:00Z"));
+    assert_eq!(at(&d), karo_os::iso::parse("2026-11-25T01:00:00Z"));
     assert!(at(&d).is_some());
 }
 

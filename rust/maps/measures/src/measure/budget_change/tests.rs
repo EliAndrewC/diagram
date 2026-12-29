@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 use serde_json::json;
 
 use super::{as_float, cli, fixed, py_float_text, py_int_of, py_int_text, py_repr, verdict_of};

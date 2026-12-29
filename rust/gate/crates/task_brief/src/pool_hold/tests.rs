@@ -1,7 +1,7 @@
 // `make pool-hold`: a hold set with its reason, listed, lifted by name or whole, refused without a reason or with words that name no
 // task, outside a repository; and a builder's tree taken for a held task - cold, then warm - lifting it.
 
-use l7r_lane::pool_hold;
+use karo_lane::pool_hold;
 
 use super::run;
 use crate::builder_tree::{self};
@@ -54,7 +54,7 @@ fn a_hold_is_set_listed_and_lifted() {
     ));
     assert!(r("r5", "", true).stdout.contains("lifted r5"));
     // a SCHED_OK's pass is listed apart, as no hold, and CLEAR=1 naming it ends it
-    l7r_queue::sched_pass::record(
+    karo_queue::sched_pass::record(
         &common,
         &[("9001 T03".to_owned(), "cmd".to_owned())],
         "9001 T03 waits on its review",
@@ -67,10 +67,10 @@ fn a_hold_is_set_listed_and_lifted() {
     assert!(r("9001 T03", "", true)
         .stdout
         .contains("lifted 9001 T03 (a SCHED_OK's pass)"));
-    assert!(l7r_queue::sched_pass::read(&common).is_empty());
+    assert!(karo_queue::sched_pass::read(&common).is_empty());
     // so is a task held off because its builder stopped before building, and the answer names that hold
-    let early = serde_json::json!({"move": l7r_queue::builder_queue::policy::early::EARLY, "task": "9001 T03", "why": "a light tree", "until": "2999-01-01T00:00:00Z"});
-    l7r_lane::lane_log::write::append(&common, "2026-12-05T06:00:00Z", "move", &early).unwrap();
+    let early = serde_json::json!({"move": karo_queue::builder_queue::policy::early::EARLY, "task": "9001 T03", "why": "a light tree", "until": "2999-01-01T00:00:00Z"});
+    karo_lane::lane_log::write::append(&common, "2026-12-05T06:00:00Z", "move", &early).unwrap();
     assert!(r("", "", false).stdout.ends_with(
         "pool-hold: 9001 T03 - its run-list builder stopped before building (a light tree): held off not before 2999-01-01T00:00:00Z\n"
     ));
@@ -98,7 +98,7 @@ fn a_hold_is_set_listed_and_lifted() {
         (0, "pool-hold: nothing held\n")
     );
     // no repository: refused
-    let none = l7r_os::tempdir::TempDir::new("pool-hold-none");
+    let none = karo_os::tempdir::TempDir::new("pool-hold-none");
     assert_eq!(run(&none, "", "", false, "t").code, 2);
 }
 
@@ -196,7 +196,7 @@ fn the_pool_is_paused_listed_and_resumed() {
     std::fs::create_dir_all(pool_hold::path(&common).join("x")).unwrap();
     assert_eq!(super::pause(&root, "the GM stopped the run", "t").code, 1);
     // no repository: refused
-    let none = l7r_os::tempdir::TempDir::new("pool-pause-none");
+    let none = karo_os::tempdir::TempDir::new("pool-pause-none");
     assert_eq!(super::pause(&none, "the GM stopped the run", "t").code, 2);
     assert_eq!(super::resume(&none).code, 2);
 }
@@ -269,7 +269,7 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
     assert_eq!(f("off", "").code, 1);
     std::fs::remove_dir_all(&scratch).unwrap();
     // no repository: refused
-    let none = l7r_os::tempdir::TempDir::new("pool-hold-filings-none");
+    let none = karo_os::tempdir::TempDir::new("pool-hold-filings-none");
     assert_eq!(
         super::filings(&none, "on", "the GM decides each filing", "t").code,
         2
@@ -399,7 +399,7 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
-    use l7r_text::names::{lane_dir, LANE_LOG, POOL_LOG};
+    use karo_text::names::{lane_dir, LANE_LOG, POOL_LOG};
     let (dir, root) = layout_world("pool-hold-tree");
     let common = common_of(&root);
     let take = builder_tree::run(&words(&["take", "T01", "9001-x"]), &root, &env(&dir));
@@ -512,8 +512,8 @@ fn a_prioritized_task_held_off_as_too_early_is_said() {
     let (_dir, root) = layout_world("prioritize-early");
     let common = common_of(&root);
     let first = |t: &str| super::run::prioritize::run(&root, (t, "9001", false), "u").stdout;
-    let early = serde_json::json!({"move": l7r_queue::builder_queue::policy::early::EARLY, "task": "9001 T02", "why": "no whole day yet", "until": "2999-01-01T00:00:00Z"});
-    l7r_lane::lane_log::write::append(&common, "2026-12-25T19:45:27Z", "move", &early).unwrap();
+    let early = serde_json::json!({"move": karo_queue::builder_queue::policy::early::EARLY, "task": "9001 T02", "why": "no whole day yet", "until": "2999-01-01T00:00:00Z"});
+    karo_lane::lane_log::write::append(&common, "2026-12-25T19:45:27Z", "move", &early).unwrap();
     let said = "prioritize: 9001 T02 is NOT offered yet - its run-list builder stopped before building (no whole day yet): held off not before 2999-01-01T00:00:00Z; if that reason is gone, make pool-hold CLEAR=1 TASKS=\"9001 T02\" lifts it\n";
     let put = first("T02");
     assert!(put.ends_with(said), "{put}");

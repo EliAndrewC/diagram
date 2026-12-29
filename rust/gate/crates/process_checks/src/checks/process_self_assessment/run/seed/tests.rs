@@ -14,7 +14,7 @@ const SEEDED_DATE: &str = "2026-12-06";
 
 // The seed's key, under the git common directory, outside every tree and every bundle.
 fn key_at(root: &Path) -> PathBuf {
-    root.join(".git/l7r-seeds/SOME_RULE/2026-12-06.json")
+    root.join(".git/karo-seeds/SOME_RULE/2026-12-06.json")
 }
 const ITEM: &str = "No builder waited on a tree past ten minutes.";
 
@@ -66,7 +66,7 @@ fn author() -> String {
 }
 
 // An ident with its checklist and its assessor's agent file, and a run of 2026-12-07 authored, measured and committed.
-fn measured(tag: &str) -> l7r_os::tempdir::TempDir {
+fn measured(tag: &str) -> karo_os::tempdir::TempDir {
     let root = held(tag);
     for (file, text) in [
         ("decision.md", "# The decision\n"),
@@ -160,7 +160,7 @@ fn seed_copies_the_run_plants_the_figure_and_writes_its_key_leaving_the_copied_r
     has(&said, SEEDED);
     has(&said, "DATE=2026-12-06");
     has(&said, "make self-assessment-close");
-    has(&said, "l7r-seeds/SOME_RULE/2026-12-06.json");
+    has(&said, "karo-seeds/SOME_RULE/2026-12-06.json");
     assert_eq!(texts(&root.join(RUN)), before);
     let copied = |file: &str| std::fs::read_to_string(root.join(SEEDED).join(file)).unwrap();
     assert_eq!(copied("author.md"), author());
@@ -191,7 +191,7 @@ fn the_seeded_run_takes_the_first_free_day_before_the_copied_run_s_and_a_run_nam
     start(&root, "SOME_RULE", "2026-12-06").unwrap();
     has(&planted(&root), "assessments/2026-12-05/");
     assert!(root
-        .join(".git/l7r-seeds/SOME_RULE/2026-12-05.json")
+        .join(".git/karo-seeds/SOME_RULE/2026-12-05.json")
         .is_file());
     std::fs::create_dir_all(root.join("docs/process/SOME_RULE/assessments/legacy")).unwrap();
     has(
@@ -550,8 +550,8 @@ fn the_command_line_seeds_and_names_its_usage() {
 fn a_seed_whose_key_cannot_be_written_and_a_close_whose_record_cannot_be_written_are_refused() {
     let root = measured("psa-seed-unwritable");
     // the keys' directory stands as a file, so neither the key nor the seeded run is written
-    std::fs::create_dir_all(root.join(".git/l7r-seeds")).unwrap();
-    std::fs::write(root.join(".git/l7r-seeds/SOME_RULE"), "").unwrap();
+    std::fs::create_dir_all(root.join(".git/karo-seeds")).unwrap();
+    std::fs::write(root.join(".git/karo-seeds/SOME_RULE"), "").unwrap();
     let refused = seed(
         &root,
         "SOME_RULE",
@@ -563,7 +563,7 @@ fn a_seed_whose_key_cannot_be_written_and_a_close_whose_record_cannot_be_written
     .unwrap_err();
     has(&refused, &format!("{SEEDED}/ cannot be written"));
     assert!(!root.join(SEEDED).exists());
-    std::fs::remove_file(root.join(".git/l7r-seeds/SOME_RULE")).unwrap();
+    std::fs::remove_file(root.join(".git/karo-seeds/SOME_RULE")).unwrap();
     assessed(
         &root,
         &root.join("out"),
@@ -597,7 +597,7 @@ fn a_seeded_run_in_a_clone_without_its_key_is_still_seeded_and_its_close_writes_
     assert!(marks.lines().all(|l| l.len() == 40), "{marks}");
     let named = marks.contains(SEEDED_DATE) || marks.contains("SOME_RULE");
     assert!(!named, "{marks}");
-    std::fs::remove_dir_all(root.join(".git/l7r-seeds")).unwrap();
+    std::fs::remove_dir_all(root.join(".git/karo-seeds")).unwrap();
     let why = run_close(&root, "SOME_RULE", Some(SEEDED_DATE)).unwrap_err();
     has(&why, "is a seeded run");
     has(&why, "close it in the clone that seeded it");

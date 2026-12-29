@@ -19,15 +19,15 @@ use fancy_regex::Regex;
 
 use crate::guards::conflict_marker_hooks::{copies_by, each_command, LEADING};
 use crate::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_tree_walk::tree::realpath;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_tree_walk::tree::realpath;
 // the status line, the closing words and the task box are the ones `make open-features` reads
-use l7r_base::state::field;
-use l7r_os::tool::{ask, ask_gate_within, Said};
-use l7r_os::transcript::norm;
-use l7r_records::features::{gm_box_alone, only_gm_open, BOX, CLOSING, STATUS};
-use l7r_text::spelled::{names, script_at};
+use karo_base::state::field;
+use karo_os::tool::{ask, ask_gate_within, Said};
+use karo_os::transcript::norm;
+use karo_records::features::{gm_box_alone, only_gm_open, BOX, CLOSING, STATUS};
+use karo_text::spelled::{names, script_at};
 
 pub mod overflow;
 
@@ -50,18 +50,17 @@ const STANDING: &str =
     "you should treat features that I have asked to be filed as automatic approval";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)^\*\*Approved\*\*: the GM, (\d{4}-\d{2}-\d{2}), "(.+)"[ \t]*$"#));
 static SPEC: LazyLock<Regex> = LazyLock::new(|| {
     let name = r"(\d{3,})-([a-z0-9][a-z0-9-]*)/spec\.md$";
-    re(&[r"(?:^|/)", l7r_records::features::spec_dir::PATTERN, name].concat())
+    re(&[r"(?:^|/)", karo_records::features::spec_dir::PATTERN, name].concat())
 });
 // The request's opening line: the heading quoted or appended further down is no filing.
-static FILED_FOR_GM: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\A\s*# Request: EliAndrewC/diagram#\d+"));
+static FILED_FOR_GM: LazyLock<Regex> = LazyLock::new(|| re(r"\A\s*# Request: EliAndrewC/karo#\d+"));
 static OPEN_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[ \] (.*)$"));
 static TASK_ID: LazyLock<Regex> = LazyLock::new(|| re(r"^([ST]\d+[a-z]?)\b"));
 
@@ -142,7 +141,7 @@ pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     }
     // a renumbering not yet staged: HEAD's spec of the same slug is gone; a spec beside one that still stands is a copy, and so
     // new
-    let held = l7r_records::features::spec_dir::all_at(Path::new(top), "HEAD");
+    let held = karo_records::features::spec_dir::all_at(Path::new(top), "HEAD");
     let gone = git(top, &["diff", "--cached", "--name-only", "--diff-filter=D"]).out;
     let same_slug = re(&format!(r"(?:^|/)\d{{3,}}-{}$", fancy_regex::escape(slug)));
     !held.iter().any(|d| {
@@ -251,7 +250,7 @@ fn push_repos(cmd: &str, base: &str) -> BTreeSet<String> {
 }
 
 // A feature's state at a revision, by the reading `make open-features` gives its status line and tasks, with what the guard
-// compares. The glyph clock's walk for reopened features (`l7r-gate reviews`) reads it too.
+// compares. The glyph clock's walk for reopened features (`karo-gate reviews`) reads it too.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 pub struct AtRev {
     // `closed`, `done - GM review pending` or `open`.
@@ -299,7 +298,7 @@ fn close_owed(top: &str, dir: &str) -> Close {
     let owed = owes_close(
         top,
         dir,
-        l7r_records::features::close_check(),
+        karo_records::features::close_check(),
         Duration::from_secs(20),
     );
     if let Ok(mut m) = CLOSE_ASKED.lock() {
@@ -317,17 +316,17 @@ fn close_owed(top: &str, dir: &str) -> Close {
 fn owes_close(
     top: &str,
     dir: &str,
-    handed: Option<l7r_records::features::CloseOwed>,
+    handed: Option<karo_records::features::CloseOwed>,
     limit: Duration,
 ) -> Close {
     let root = Path::new(top);
     if let Some(check) = handed {
-        return match check(&l7r_records::features::spec_dir::dir(root, dir)) {
+        return match check(&karo_records::features::spec_dir::dir(root, dir)) {
             Ok(r) if r.is_empty() => Close::Passes,
             _ => Close::Owes,
         };
     }
-    let d = l7r_records::features::spec_dir::rel(root, dir);
+    let d = karo_records::features::spec_dir::rel(root, dir);
     let args = ["close-check", "--reasons-json", d.as_str(), "specs"];
     let said = ask_gate_within(root, root, &args, limit);
     if !said.ok() {
@@ -335,7 +334,7 @@ fn owes_close(
         let raised = said.code == 1
             && said
                 .err
-                .contains("Traceback (most recent call last):\n  l7r-gate close-check");
+                .contains("Traceback (most recent call last):\n  karo-gate close-check");
         return if raised { Close::Owes } else { Close::Unasked };
     }
     match serde_json::from_str::<Vec<String>>(&said.out) {
@@ -349,31 +348,31 @@ fn owes_close(
 // none.
 #[must_use]
 pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
-    let prefix = l7r_records::features::spec_dir::all_at(Path::new(top), rev)
+    let prefix = karo_records::features::spec_dir::all_at(Path::new(top), rev)
         .into_iter()
         .find(|d| d.rsplit('/').next() == Some(dir))?;
-    let held = l7r_records::features::spec_dir::record_at(
+    let held = karo_records::features::spec_dir::record_at(
         Path::new(top),
         rev,
         &prefix,
         &[
-            l7r_records::features::tasks::OPEN,
+            karo_records::features::tasks::OPEN,
             "spec.md",
             "gm-review.jsonl",
         ],
-        l7r_records::features::archive::TASKS_DONE,
+        karo_records::features::archive::TASKS_DONE,
     );
     let at = |name: &str| held.get(name).cloned();
     // the ticked tasks archived in tasks-done.md, or in its parts under archive/, are read with the open ones: from tasks.md
     // alone, a feature whose every task was archived would read open at HEAD and be refused as reopened
     let done =
-        l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE);
+        karo_records::features::archive::text(&at, karo_records::features::archive::TASKS_DONE);
     // the lines of tasks.md, and the feature's tasks that are files of their own, open and finished (498 T07)
-    let open = at(l7r_records::features::tasks::OPEN).unwrap_or_default();
-    let files = l7r_records::features::task_view::of_named(Path::new(top), rev, dir);
-    let own = [true, false].map(|o| l7r_records::features::task_view::lines(&files, o));
-    let open = l7r_records::features::tasks::joined(&open, &own.concat());
-    let tasks = l7r_records::features::tasks::joined(&open, &done);
+    let open = at(karo_records::features::tasks::OPEN).unwrap_or_default();
+    let files = karo_records::features::task_view::of_named(Path::new(top), rev, dir);
+    let own = [true, false].map(|o| karo_records::features::task_view::lines(&files, o));
+    let open = karo_records::features::tasks::joined(&open, &own.concat());
+    let tasks = karo_records::features::tasks::joined(&open, &done);
     let [spec, rows] = ["spec.md", "gm-review.jsonl"].map(|f| at(f).unwrap_or_default());
     let status = STATUS
         .captures(&spec)
@@ -395,7 +394,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let ticked = boxes.iter().filter(|b| *b != " ").count();
     let open_rows = rows
         .lines()
-        .filter(|l| l7r_records::features::waits_for_review(l))
+        .filter(|l| karo_records::features::waits_for_review(l))
         .count();
     // the rule of `make open-features`: a feature with no task open waits for the GM's review while a row does. With none it is
     // closed, but where an older tasks.md holds his box open only if its close check passes or could not be asked. One whose one
@@ -442,14 +441,14 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.hidden_task
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
-    let base = l7r_os::work_base::merge_base(Path::new(top));
+    let base = karo_os::work_base::merge_base(Path::new(top));
     if base.is_empty() {
         return Vec::new();
     }
     let changed = git(top, &["diff", "--name-only", &base, "HEAD", "--", "specs/"]).out;
     let dirs: BTreeSet<&str> = changed
         .lines()
-        .filter_map(l7r_records::features::spec_dir::feature_of)
+        .filter_map(karo_records::features::spec_dir::feature_of)
         .filter(|(_, file)| !file.is_empty())
         .map(|(name, _)| name)
         .collect();
@@ -493,7 +492,7 @@ fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, 
             let (gm, unasked) = (by(|w| w.gm_box, GM_BOX), by(|w| w.unasked, UNASKED));
             out.push((
                 format!("{kind}{found}{gm}{unasked}"),
-                l7r_records::features::spec_dir::file_rel(Path::new(top), dir, "spec.md"),
+                karo_records::features::spec_dir::file_rel(Path::new(top), dir, "spec.md"),
             ));
         }
     }
@@ -529,7 +528,7 @@ fn why_kind(kind: &str) -> String {
         "short" => "the approval quote is under three words - a bare \"yes\" approves nothing".to_owned(),
         "not-found" => "the quoted words are in no message the GM wrote in this session".to_owned(),
         "overflow-unnamed" => "is no successor of the feature its overflow line names - no specs/task-map.tsv line moves a task from there to here, nor does that spec's **Successors**: line name it".to_owned(),
-        "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", l7r_records::features::TASK_CAP - 1),
+        "overflow-under-cap" => format!("the feature its overflow line names holds fewer than {} tasks, so it is not full", karo_records::features::TASK_CAP - 1),
         "reopened" => "closed before, and this push lands it OPEN".to_owned(),
         "reopened-not-found" => "reopened and left open; the approval line it adds quotes words the GM did not write in this session".to_owned(),
         "hidden-open" => "an unticked task added under a status line that still says closed".to_owned(),
@@ -566,7 +565,7 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
         text += "\nThis command itself touches a spec.md, but the guard judged the file as it stands NOW, before the command\nruns: an approval line the command would write is not seen. Write and commit the approval line in its own\ncommand first, then run the git add / commit / sync-with-main.sh step on its own.\n";
     }
     if kinds.contains("not-found") {
-        text += "\nAn issue gm-assistant filed for the GM (request.md opens \"# Request: EliAndrewC/diagram#N\") is approved by\nhis standing words (2026-10-18) - quote them on the line:\n  **Approved**: the GM, 2026-10-18, \"you should treat features that I have asked to be filed as automatic approval\"\n";
+        text += "\nAn issue gm-assistant filed for the GM (request.md opens \"# Request: EliAndrewC/karo#N\") is approved by\nhis standing words (2026-10-18) - quote them on the line:\n  **Approved**: the GM, 2026-10-18, \"you should treat features that I have asked to be filed as automatic approval\"\n";
     }
     if bad
         .iter()

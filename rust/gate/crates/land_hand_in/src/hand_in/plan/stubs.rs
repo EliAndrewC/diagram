@@ -19,7 +19,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::features::archive::plan_parts;
+use karo_records::features::archive::plan_parts;
 
 use super::super::super::carry::{feature_dir, held_at, plan_file, stale_stubs};
 use super::super::super::unfinished::{git, lines};
@@ -29,13 +29,13 @@ use super::super::super::unfinished::{git, lines};
 // other files); `None` where `plan` holds no stub block of it, or the stub's blocks are the task's only ones. By block, not the stub
 // whole: the apply's section merge puts a task's sections together, so the builder's section lands between the stub's blocks.
 fn beside(plan: &str, rest: &str, task: &str) -> Option<String> {
-    let heading = l7r_text::regex::build(&format!(
+    let heading = karo_text::regex::build(&format!(
         r"^#{{2,6}} (?:[ST][0-9]+[a-z]?, )*{}\b",
         fancy_regex::escape(task)
     ))
     .unwrap_or_else(|e| unreachable!("{e}"));
     let headed = |line: &str| heading.is_match(line).unwrap_or(false);
-    let stub = |block: &str| l7r_gate_plan::plan::template::stub_block(task, block);
+    let stub = |block: &str| karo_gate_plan::plan::template::stub_block(task, block);
     // a filled block of the task, in `text`: its blocks headed by the task, any one no stub's
     let filled = |text: &str| blocks(text).iter().any(|b| headed(b) && !stub(b));
     let all = blocks(plan);
@@ -154,7 +154,7 @@ mod tests {
 
     #[test]
     fn a_stub_goes_only_beside_another_section_of_its_task() {
-        let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
+        let stub = karo_gate_plan::plan::template::stubs("T7")[1].clone();
         let plan = format!("# P\n\n{stub}\n### T70 (other)\n");
         // the task's only section: kept
         assert_eq!(beside(&plan, "", "T7"), None);
@@ -185,10 +185,10 @@ mod tests {
     // staged; a plan.md that cannot be written refuses, naming it.
     #[test]
     fn a_stub_beside_its_section_in_a_part_is_dropped_and_an_unwritable_plan_said() {
-        use l7r_gate_core::ci::fixtures::{git, held_repo, put};
-        use l7r_records::features::archive::plan_parts::{END, MARK};
+        use karo_gate_core::ci::fixtures::{git, held_repo, put};
+        use karo_records::features::archive::plan_parts::{END, MARK};
         use std::os::unix::fs::PermissionsExt;
-        let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
+        let stub = karo_gate_plan::plan::template::stubs("T7")[1].clone();
         let plan = format!("# P\n\n{MARK}\n- `plan/01-a.md`\n{END}\n\n{stub}");
         let world = |tag: &str| {
             let tree = held_repo(tag);
@@ -227,14 +227,14 @@ mod tests {
     // The base's closed task brought back as a stub in a plan that cannot be written: refused, naming it.
     #[test]
     fn a_stub_brought_back_into_an_unwritable_plan_is_said() {
-        use l7r_gate_core::ci::fixtures::{git, held_repo, put};
+        use karo_gate_core::ci::fixtures::{git, held_repo, put};
         use std::os::unix::fs::PermissionsExt;
         let tree = held_repo("stubs-back-unwritable");
         put(&tree, "specs/open/features/9-x/plan.md", "# P\n");
-        l7r_gate_core::ci::fixtures::tasks_done(&tree, "specs/open/features/9-x", &["T7 done"]);
+        karo_gate_core::ci::fixtures::tasks_done(&tree, "specs/open/features/9-x", &["T7 done"]);
         git(&tree, &["add", "-A"]);
         git(&tree, &["commit", "-qm", "T7 closed"]);
-        let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();
+        let stub = karo_gate_plan::plan::template::stubs("T7")[1].clone();
         put(
             &tree,
             "specs/open/features/9-x/plan.md",

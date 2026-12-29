@@ -53,26 +53,23 @@ fn a_builder_s_lines_carry_the_tree_its_brief_named() {
         p
     };
     // the builder's dispatch: its own line carries no tree, the main session's
-    let brief = "BUILDER-BRIEF 492 T02 KIND=fix JOBS=1 TREE=/diagram/.worktrees/b3\nBlocks: none";
+    let brief = "BUILDER-BRIEF 492 T02 KIND=fix JOBS=1 TREE=/karo/.worktrees/b3\nBlocks: none";
     assert_eq!(tree_on(&d, &dispatch("tu-b", brief)), Value::Null);
     assert_eq!(
         tree_on(&d, &read(Some("abuild"))),
-        json!("/diagram/.worktrees/b3")
+        json!("/karo/.worktrees/b3")
     );
     // a review's brief and a brief whose marker is not its first line keep none
     tree_on(
         &d,
-        &dispatch(
-            "tu-r",
-            "Plan review of 492 T02\nTREE=/diagram/.worktrees/b3",
-        ),
+        &dispatch("tu-r", "Plan review of 492 T02\nTREE=/karo/.worktrees/b3"),
     );
     assert_eq!(tree_on(&d, &read(Some("areview"))), Value::Null);
     tree_on(
         &d,
         &dispatch(
             "tu-o",
-            "Do this.\nBUILDER-BRIEF 492 T03 TREE=/diagram/.worktrees/b4",
+            "Do this.\nBUILDER-BRIEF 492 T03 TREE=/karo/.worktrees/b4",
         ),
     );
     assert_eq!(tree_on(&d, &read(Some("aother"))), Value::Null);
@@ -86,7 +83,7 @@ fn a_builder_s_lines_carry_the_tree_its_brief_named() {
     assert_eq!(tree_on(&d, &read(Some("anocall"))), Value::Null);
     assert_eq!(tree_on(&d, &read(Some("amissing"))), Value::Null);
     // a call id that is not a plain name keeps nothing
-    let side = d.join(".git").join("l7r-events-dispatches");
+    let side = d.join(".git").join("karo-events-dispatches");
     tree_on(&d, &dispatch("../tu", brief));
     assert!(!side.join("tu").exists());
     // an empty kept tree is none

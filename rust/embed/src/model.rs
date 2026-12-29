@@ -3,7 +3,7 @@
 // where it declares them), its first output read and each row's first token taken (`PoolingType.CLS`).
 //
 // The one part of the crate only the real model and runtime reach, so it is left out of the test build (`#[cfg(not(test))]`): the
-// end-to-end case in `tests/hooks/test-l7r-gate.3.sh` runs its lines, and the unit tests feed [`crate::serve`] a stand-in
+// end-to-end case in `tests/hooks/test-karo-gate.3.sh` runs its lines, and the unit tests feed [`crate::serve`] a stand-in
 // [`crate::Network`].
 
 #[cfg(not(test))]

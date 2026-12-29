@@ -139,9 +139,9 @@ fn a_guard_file_read_or_mentioned_and_a_non_guard_written_are_left_alone() {
         "cd .claude && cat > settings.local.json <<'EOF'\nx\nEOF",
         "cd tests/hooks && cat > test-a-hooks.sh <<'EOF'\nx\nEOF",
         // the dispatcher's suite is no dispatcher, nor is a hooks suite's scratch directory the launcher
-        "python3 - <<'EOF'\np='tests/hooks/test-l7r-guard.sh'; s=open(p).read()\nopen(p,'w').write(s)\nEOF",
-        "sed -i s/a/b/ tests/hooks/test-l7r-guard.sh",
-        "echo x > /tmp/l7r-hooks-suite-pair-hooks.sh-1/x",
+        "python3 - <<'EOF'\np='tests/hooks/test-karo-guard.sh'; s=open(p).read()\nopen(p,'w').write(s)\nEOF",
+        "sed -i s/a/b/ tests/hooks/test-karo-guard.sh",
+        "echo x > /tmp/karo-hooks-suite-pair-hooks.sh-1/x",
     ] {
         assert_eq!(v(cmd), "ok", "{cmd}");
     }
@@ -153,10 +153,10 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
     // the walk judges by `guard_file_hooks::held`
     for cmd in [
         "sed -i s/a/b/ rust/guard/src/guards/make_only_hooks.rs",
-        "cat > scripts/hooks/l7r-guard.sh <<'EOF'\nx\nEOF",
-        "cat > scripts/hooks/l7r-hook <<'EOF'\nx\nEOF",
-        "cat > scripts/hooks/l7r-kept.sh <<'EOF'\nx\nEOF",
-        "python3 - <<'EOF'\np='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)\nEOF",
+        "cat > scripts/hooks/karo-guard.sh <<'EOF'\nx\nEOF",
+        "cat > scripts/hooks/karo-hook <<'EOF'\nx\nEOF",
+        "cat > scripts/hooks/karo-kept.sh <<'EOF'\nx\nEOF",
+        "python3 - <<'EOF'\np='scripts/hooks/karo-hook'; s=open(p).read()\nopen(p,'w').write(s)\nEOF",
         "cd rust/guard && cat >> Cargo.toml <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared && tee tree.rs",
         "cd rust/guard/shared/src && tee tree.rs",
@@ -189,7 +189,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
     }
 }
 
-// Catches a guard file that `guard_files::named` holds and `GUARD_FILE` leaves out, as `l7r-kept.sh` was: these writes the walk does not
+// Catches a guard file that `guard_files::named` holds and `GUARD_FILE` leaves out, as `karo-kept.sh` was: these writes the walk does not
 // place, so the pattern alone judges them. The last form names the file by its own name after a `cd`, which catches one that `GUARD_NAMES`
 // and `SOURCE_NAMES` leave out. Every file of the tree that the list holds is asked, so none of the lists can part from it.
 #[test]
@@ -204,14 +204,14 @@ fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
     let files = String::from_utf8_lossy(&listed.stdout).into_owned();
     let held: Vec<&str> = files
         .lines()
-        .filter(|p| l7r_paths::guard_files::named(&format!("/{p}")))
+        .filter(|p| karo_paths::guard_files::named(&format!("/{p}")))
         .collect();
     for path in [
         "Makefile",
         ".claude/settings.json",
-        "scripts/hooks/l7r-guard.sh",
-        "scripts/hooks/l7r-kept.sh",
-        "scripts/hooks/l7r-hook",
+        "scripts/hooks/karo-guard.sh",
+        "scripts/hooks/karo-kept.sh",
+        "scripts/hooks/karo-hook",
         ".settings/project/guards.toml",
     ] {
         assert!(held.contains(&path), "{path}");
@@ -232,7 +232,7 @@ fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
     }
     assert!(passed.is_empty(), "{passed:#?}");
     // a suite whose name ends as a dispatcher's does is none
-    let suite = "find . -name x -exec sed -i s/a/b/ tests/hooks/test-l7r-kept.sh \\;";
+    let suite = "find . -name x -exec sed -i s/a/b/ tests/hooks/test-karo-kept.sh \\;";
     assert_eq!(v(suite), "ok", "{suite}");
 }
 
@@ -242,18 +242,18 @@ fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
 #[test]
 fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
     // Asserts GUARD_EDIT_STATES_REASON.shell_route.
-    let d = l7r_os::tempdir::TempDir::new("make-only-t02");
+    let d = karo_os::tempdir::TempDir::new("make-only-t02");
     let s = d.display().to_string();
-    let edit = "p='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)";
+    let edit = "p='scripts/hooks/karo-hook'; s=open(p).read()\nopen(p,'w').write(s)";
     std::fs::write(d.join("edit.py"), edit).unwrap();
     std::fs::write(
         d.join("read.py"),
-        "print(open('scripts/hooks/l7r-hook').read())",
+        "print(open('scripts/hooks/karo-hook').read())",
     )
     .unwrap();
     let join = "import pathlib\nroot = pathlib.Path('.')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\nif \"gm-request.md\" in hook: pass\nopen('/tmp/t45-o', 'w').write(hook)";
     std::fs::write(d.join("join.py"), join).unwrap();
-    let argv = "import subprocess\nold = ['scripts/hooks/l7r-guard.sh', '--only', 'x']\nsubprocess.run(old, input='{}')";
+    let argv = "import subprocess\nold = ['scripts/hooks/karo-guard.sh', '--only', 'x']\nsubprocess.run(old, input='{}')";
     for cmd in [
         format!("python3 {s}/edit.py"),
         format!("cat > {s}/fresh.py <<'EOF'\n{edit}\nEOF\npython3 {s}/fresh.py"),
@@ -326,7 +326,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
         assert_eq!(got, "ok", "{cmd}");
     }
     for cmd in [
-        "printf x > /diagram/.clones/s/Makefile",
+        "printf x > /karo/.clones/s/Makefile",
         "echo x > $CLAUDE_PROJECT_DIR/Makefile",
         "F=$(ls); sed -i s/a/b/ $F/Makefile",
         "printf x > /tmp/q/Makefile; F=$(ls); sed -i s/a/b/ $F/Makefile",
@@ -336,11 +336,11 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
         "sed -i s/a/b/ /tmp/q/Makefile; cd $X && sed -i s/a/b/ Makefile",
         "cd /tmp/q && python3 -c \"open('Makefile','w')\"; ls | xargs python3 -c \"open('Makefile','w')\"",
         "python3 -c \"open('Makefile','w').write('x')\"",
-        "cd /tmp/q && python3 -c \"import os; os.chdir('/diagram/.clones/s'); open('Makefile','w')\"",
-        "cd /tmp/q && python3 - <<'EOF'\nimport os; os.chdir('/diagram/.clones/s'); open('Makefile','w')\nEOF",
-        "cd /tmp/q && CDPATH=/diagram/.clones cd s && printf x > Makefile",
-        "cd /tmp/q && CDPATH=/diagram/.clones cd s && cp /tmp/x Makefile",
-        "cd /tmp/q && CDPATH=/diagram/.clones cd s && python3 -c \"open('Makefile','w')\"",
+        "cd /tmp/q && python3 -c \"import os; os.chdir('/karo/.clones/s'); open('Makefile','w')\"",
+        "cd /tmp/q && python3 - <<'EOF'\nimport os; os.chdir('/karo/.clones/s'); open('Makefile','w')\nEOF",
+        "cd /tmp/q && CDPATH=/karo/.clones cd s && printf x > Makefile",
+        "cd /tmp/q && CDPATH=/karo/.clones cd s && cp /tmp/x Makefile",
+        "cd /tmp/q && CDPATH=/karo/.clones cd s && python3 -c \"open('Makefile','w')\"",
     ] {
         let got = v(cmd);
         assert_eq!(got, "guard-write", "{cmd}");
@@ -352,7 +352,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
 #[test]
 fn a_builders_write_of_a_guards_source_in_its_tree_passes() {
     // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
-    let b = "cd /diagram/.worktrees/b6;";
+    let b = "cd /karo/.worktrees/b6;";
     let py = "python3 - <<'E'\ndef sub(p,a,b):\n    s=open(p).read(); open(p,'w').write(s.replace(a,b))\nsub('rust/guard/src/lib.rs','a','b')";
     for (cmd, want) in [
         (format!("{b} sed -i s/a/b/ rust/guard/src/lib.rs"), "ok"),
@@ -370,11 +370,11 @@ fn a_builders_write_of_a_guards_source_in_its_tree_passes() {
             "guard-write",
         ),
         (
-            format!("{b} sed -i s/a/b/ rust/guard/src/lib.rs scripts/hooks/l7r-hook"),
+            format!("{b} sed -i s/a/b/ rust/guard/src/lib.rs scripts/hooks/karo-hook"),
             "guard-write",
         ),
         (
-            format!("cd /diagram/.worktrees/coordinator; {py}\nE"),
+            format!("cd /karo/.worktrees/coordinator; {py}\nE"),
             "guard-write",
         ),
         (
@@ -422,9 +422,9 @@ fn a_sed_is_read_to_the_end_of_its_own_command() {
 fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("worktree");
-    let place = l7r_os::tempdir::TempDir::new("guard-makeonly-worktree-place");
+    let place = karo_os::tempdir::TempDir::new("guard-makeonly-worktree-place");
     let s = place.canonicalize().unwrap();
-    l7r_text::env::set("TMPDIR", std::env::temp_dir());
+    karo_text::env::set("TMPDIR", std::env::temp_dir());
     std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();
     std::fs::write(d.join(".git/worktrees/w/commondir"), "../..").unwrap();
     std::fs::create_dir_all(s.join("wt")).unwrap();
@@ -439,7 +439,7 @@ fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
         format!("cp /tmp/x {w}/rust/guard/src/guards/a.rs"),
         format!("cd {w} && sed -i s/a/b/ Makefile"),
         format!("cd {w} && python3 -c \"open('Makefile','w')\""),
-        "git -C /diagram/.clones/s worktree add --detach /tmp/q HEAD && printf x > /tmp/q/Makefile"
+        "git -C /karo/.clones/s worktree add --detach /tmp/q HEAD && printf x > /tmp/q/Makefile"
             .to_owned(),
     ] {
         let got = v(&cmd);
@@ -459,7 +459,7 @@ fn a_name_like_a_guard_files_clears_only_its_own_write() {
         "cp a web/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json",
         "printf x > web/settings.json; F=$(ls); sed -i s/a/b/ $F/.claude/settings.json",
         "echo x > /tmp/q/rolls.py; find . -name Makefile -exec sed -i s/a/b/ Makefile \\;",
-        "cd /tmp/q && CDPATH=/diagram/.clones cd s && cp a web/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json",
+        "cd /tmp/q && CDPATH=/karo/.clones cd s && cp a web/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json",
     ]
     .map(|cmd| (cmd, "guard-write"))
     .into_iter()
@@ -494,7 +494,7 @@ fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
         assert_eq!(got, "ok", "{cmd}");
     }
     let tree = v(&format!(
-        "printf x > /diagram/.clones/s/{}/../Makefile",
+        "printf x > /karo/.clones/s/{}/../Makefile",
         "d".repeat(130)
     ));
     assert_eq!(tree, "guard-write");
@@ -620,7 +620,7 @@ fn a_guard_file_named_in_a_perl_edits_text_is_no_guard_write() {
     // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     for cmd in [
         "perl -0pi -e 's|    let x = world\\(\"a\"\\);\\n|    put(&root, \"Makefile\", \"quick:\\\\n\\\\t\\@true\\\\n\");\\n| or die' rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
-        "cd /tmp; perl -0pi -e '\ns|(  \\]) \\{\\n(  put\\(&root, \"Makefile\", &format!\\(\"q\"\\)\\);\\n\\})|$1},\"]\"),(q{$2|;\n' /diagram/x/tests/a.rs",
+        "cd /tmp; perl -0pi -e '\ns|(  \\]) \\{\\n(  put\\(&root, \"Makefile\", &format!\\(\"q\"\\)\\);\\n\\})|$1},\"]\"),(q{$2|;\n' /karo/x/tests/a.rs",
         "T=rust/guard/command_rules/src/guards/make_only_hooks/tests\nperl -0pi -e \"s|d=\\{\\{'tests':T\\+'/writes.rs','at':'Makefile'\\}\\}|d=[T+'/writes.rs','{HOOKS}.rs','Makefile']|; s/d\\['what'\\]/d[1]/; s/d\\['at'\\]/d[2]/\" $T/guard_writes.rs",
         "perl -pi -e 's|a|Path(\"Makefile\").write_text(y)|' tests/a.py",
         "perl -pi - a.md <<'E'\ns/a/'.settings\\/switches.toml'/;\nE",
@@ -952,7 +952,7 @@ fn no_comment_passes_a_makefile_a_program_s_command_writes() {
 
 // A repository with two make pieces, a guard's source, a folder of no guard file and one git ignores, and beside it in scratch a copy of
 // each kind to put in.
-fn guarded(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+fn guarded(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
     let d = world(tag);
     for rel in [
         "rust/guard/shared/a/src/lib.rs",
@@ -973,7 +973,7 @@ fn guarded(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
         &["add", "Makefile", "scripts", "docs"],
         &["commit", "-qm", "one"],
     ] {
-        l7r_os::testkit::git::run(&at, args);
+        karo_os::testkit::git::run(&at, args);
     }
     d
 }
@@ -1028,7 +1028,7 @@ fn a_guard_file_reached_through_a_directory_is_written() {
         ("rm -rf docs", false),
         ("rm -rf out", false),
         ("rm -rf wt", false),
-        ("rm -rf gone /tmp/l7r-none", false),
+        ("rm -rf gone /tmp/karo-none", false),
         ("mv docs notes", false),
         ("cp -r scripts /tmp/x/", false),
         ("cp /tmp/rust.mk /tmp/q/scripts/make/", false),
@@ -1155,15 +1155,15 @@ fn a_heredoc_that_is_only_stored_writes_no_guard_file() {
     assert_eq!(stored("tools/mk.py", "'E'", "echo ok"), "guard-write");
 }
 
-// T33's: `> /tmp/s.$n` in a loop over suite names ends a scratch name in `l7r-hook`.
+// T33's: `> /tmp/s.$n` in a loop over suite names ends a scratch name in `karo-hook`.
 // Asserts GUARD_EDIT_STATES_REASON.shell_route.
 #[test]
 fn a_scratch_name_ending_in_the_launchers_name_is_no_guard_file() {
     assert_eq!(
-        v("for n in l7r-hook one; do echo $n > /tmp/q/s.$n; done"),
+        v("for n in karo-hook one; do echo $n > /tmp/q/s.$n; done"),
         "ok"
     );
-    assert_eq!(v("echo x > scripts/hooks/l7r-hook"), "guard-write");
+    assert_eq!(v("echo x > scripts/hooks/karo-hook"), "guard-write");
 }
 
 // S1981's: a command that says `worktree add` judges scratch by name alone, but a builder's own recipe is no scratch.

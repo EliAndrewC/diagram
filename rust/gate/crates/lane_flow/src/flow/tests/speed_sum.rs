@@ -2,9 +2,9 @@
 // counted. Once it is on `develop`, one that changes a process rule has its sum kept for the judge of what landed unreviewed, whose refusal is
 // filed as the task that goes on; one that changes none is kept for nobody.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_process_checks::checks::process_idents::looks::asking;
-use l7r_gate_process_checks::checks::process_idents::looks::take::World as Looks;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_process_checks::checks::process_idents::looks::asking;
+use karo_gate_process_checks::checks::process_idents::looks::take::World as Looks;
 
 use super::standalone::{filed, files, hand_in_as, CLOSED, OPEN, OWN};
 use super::{handed, World, STAGING};
@@ -26,7 +26,7 @@ fn landed(world: &str, way: &str) {
     let looks = Looks {
         tree: &w.coordinator,
         common: &w.common,
-        now: l7r_os::iso::epoch("2026-12-01T04:00:00Z"),
+        now: karo_os::iso::epoch("2026-12-01T04:00:00Z"),
         before: None,
         run: &|target| Some(target.to_owned()),
         file: &|_| Ok(()),
@@ -45,7 +45,7 @@ fn landed(world: &str, way: &str) {
     put(&w.tree, "scripts/x.mk", "# the word\n");
     let done = || hand_in_as(&w, "S2: fewer starts\n\nDecisions: none");
     let stops = || {
-        let kept = std::fs::read_to_string(w.common.join("l7r-speed-aims.jsonl"));
+        let kept = std::fs::read_to_string(w.common.join("karo-speed-aims.jsonl"));
         kept.unwrap_or_default().lines().count()
     };
     section("");
@@ -70,7 +70,7 @@ fn landed(world: &str, way: &str) {
 
     assert!(w.promote());
     asking::step(&looks).unwrap();
-    let kept = l7r_gate_plan::plan::hand_fix::all(&w.common);
+    let kept = karo_gate_plan::plan::hand_fix::all(&w.common);
     if way == "serves" {
         assert!(kept.is_empty());
         return;
@@ -82,11 +82,11 @@ fn landed(world: &str, way: &str) {
     let commit = row["commit"].as_str().unwrap();
     put(
         &w.common,
-        &format!("l7r-hand-fixes/{commit}.json"),
+        &format!("karo-hand-fixes/{commit}.json"),
         &row.to_string(),
     );
     asking::step(&looks).unwrap();
-    let filed = l7r_lane_facts::watch_filing::waiting(&w.common);
+    let filed = karo_lane_facts::watch_filing::waiting(&w.common);
     assert_eq!(filed.len(), 1);
     assert!(filed[0].title.starts_with("S2's speed-up goes on"));
 }

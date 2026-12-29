@@ -39,7 +39,7 @@ const REPO: &str = "/repo";
 fn a_python_or_a_gate_between_make_and_this_process_changes_nothing() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
     let mut t = Tree::default();
-    t.0.insert(1, ("l7r-gate", "/repo", argv(&["l7r-gate"])));
+    t.0.insert(1, ("karo-gate", "/repo", argv(&["karo-gate"])));
     t.0.insert(2, ("bash", "/repo", argv(&["bash"])));
     t.0.insert(3, ("make", "/repo/sub", argv(&["make", "ci-status"])));
     assert_eq!(compute(&t, Path::new(REPO)), (true, ""));
@@ -221,7 +221,7 @@ fn each_operation_names_a_target_that_stands() {
         .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
         .collect();
     // a project's own programs answer these, and its repository holds their recipes
-    let elsewhere = l7r_project::testkit::elsewhere("verbs");
+    let elsewhere = karo_project::testkit::elsewhere("verbs");
     for (words, target) in OPERATIONS.iter().copied() {
         let verb = words.split(' ').next().unwrap();
         let its = elsewhere.iter().any(|v| v == verb);
@@ -229,7 +229,7 @@ fn each_operation_names_a_target_that_stands() {
             continue;
         }
         assert!(text.contains(&format!("\n{target}:")), "{target}");
-        let run = ["l7r-gate.sh\" ", "l7r-gate.sh "].iter().any(|g| {
+        let run = ["karo-gate.sh\" ", "karo-gate.sh "].iter().any(|g| {
             [" ", "\n"]
                 .iter()
                 .any(|end| text.contains(&format!("{g}{verb}{end}")))

@@ -14,9 +14,9 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use super::underway::watches;
-use l7r_base::make;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Event;
+use karo_base::make;
+use karo_base::state::field;
+use karo_hooks::protocol::Event;
 
 // The variable a session's processes carry its id in.
 const SESSION: &str = "CLAUDE_CODE_SESSION_ID";
@@ -24,7 +24,7 @@ const SESSION: &str = "CLAUDE_CODE_SESSION_ID";
 // Where the processes are read: a test's own table, else `/proc`.
 pub(super) fn proc() -> PathBuf {
     PathBuf::from(
-        l7r_text::env::opt(l7r_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned()),
+        karo_text::env::opt(karo_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned()),
     )
 }
 
@@ -87,7 +87,7 @@ pub(super) fn makes(proc: &Path, tree: &Path, targets: &[&str]) -> bool {
             let gate = |w: &String| {
                 w.rsplit('/')
                     .next()
-                    .is_some_and(|n| n.starts_with("l7r-gate"))
+                    .is_some_and(|n| n.starts_with("karo-gate"))
             };
             (program(w) == "make" || w.iter().take(2).any(gate))
                 && w.iter().any(|x| targets.contains(&x.as_str()))

@@ -3,13 +3,13 @@
 // refused, the refusal naming the handoff file and the next step.
 //
 // Who is a builder: a payload with an `agent_id`, which only a subagent's carries, whose `agent_type` is no defined
-// check of the tree (`l7r_lane_facts::builder_brief::defined_check`). `context_cap_hooks/payloads.json` holds captured
+// check of the tree (`karo_lane_facts::builder_brief::defined_check`). `context_cap_hooks/payloads.json` holds captured
 // payloads of a builder, a defined agent and the main session. The main session and a defined agent pass before any
 // transcript is read for its context, so a review agent is never stopped as it finishes. A headless builder is a
 // top-level `claude -p` with no `agent_id`; it is known by the environment it was started with and the `BUILDER-BRIEF`
 // marker in its first prompt ([`builder_of`]).
 //
-// Its context is read from its own transcript (`l7r_lane_facts::context`). For a subagent the payload's `transcript_path` is
+// Its context is read from its own transcript (`karo_lane_facts::context`). For a subagent the payload's `transcript_path` is
 // the session's, so the builder's own is derived from it; for a headless builder it is the builder's own. Where the
 // context cannot be read the call passes: a guard that cannot see the context does not guess it.
 //
@@ -19,8 +19,8 @@
 // point, where its brief tells it to stop building and hand in. Anything else is refused, naming what is still allowed.
 // Past the ceiling only the exit is left.
 //
-// The exit: a Write, Edit or Read of the builder's handoff in `<git common dir>/l7r-handoffs/`, or of a report in `<git
-// common dir>/l7r-reports/`. A handoff is any file there whose name ends `<agent_id>.md`, so that no two builders share
+// The exit: a Write, Edit or Read of the builder's handoff in `<git common dir>/karo-handoffs/`, or of a report in `<git
+// common dir>/karo-reports/`. A handoff is any file there whose name ends `<agent_id>.md`, so that no two builders share
 // one, or a file the builder's brief names there ([`named`]). The Read is let through because the Write tool refuses to
 // overwrite a file it has not read. The git directory and the permit are those of the session's tree, not of the tree
 // the builder's shell stands in ([`seat`]).
@@ -40,17 +40,17 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::permit_reason;
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_event_log::guards::event_log_hooks::filed_at;
-use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::context::{builder_transcript, ceiling_of, context, own_transcript, PAST_CAP};
-use l7r_lane_facts::{agent::headless_by, agent::ENV as LANE_ENV};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_records::features::tasks::{all_text, archived};
-use l7r_text::layout::{common_git_dir, log_path_in};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_event_log::guards::event_log_hooks::filed_at;
+use karo_event_log::guards::event_log_hooks::read::pick_jsonl;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_lane_facts::context::{builder_transcript, ceiling_of, context, own_transcript, PAST_CAP};
+use karo_lane_facts::{agent::headless_by, agent::ENV as LANE_ENV};
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_records::features::tasks::{all_text, archived};
+use karo_text::layout::{common_git_dir, log_path_in};
 
 pub const GUARD: Guard = Guard {
     name: "context-cap-hooks",
@@ -62,15 +62,15 @@ pub const GUARD: Guard = Guard {
 // The context, in tokens, past which a builder's next tool call is refused. The value stands in the shared crate
 // because the idle check reads it too, to tell a capped builder's wake from a stalled one's.
 // PROCESS: BUILDER_CONTEXT_CAP.cap
-pub const CONTEXT_CAP_TOKENS: u64 = l7r_lane_facts::context::CAP_TOKENS;
+pub const CONTEXT_CAP_TOKENS: u64 = karo_lane_facts::context::CAP_TOKENS;
 
 const TOKEN: &str = "CONTEXT_OK";
 
 // The handoffs' directory under the clone's common git dir.
-const HANDOFFS: &str = "l7r-handoffs";
+const HANDOFFS: &str = "karo-handoffs";
 
 // The directory beside it where each builder writes its full report, its final message holding only the headline.
-const REPORTS: &str = "l7r-reports";
+const REPORTS: &str = "karo-reports";
 
 // What the guard says of a builder's call past the cap.
 #[derive(Debug, PartialEq, Eq)]
@@ -124,9 +124,9 @@ enum Stale {
     Landed(String),
 }
 
-// The time a permit is judged at: `L7R_PERMIT_NOW`, with which a test sets the clock, else the clock.
+// The time a permit is judged at: `KARO_PERMIT_NOW`, with which a test sets the clock, else the clock.
 fn now(env: &dyn Fn(&str) -> Option<String>) -> f64 {
-    env("L7R_PERMIT_NOW")
+    env("KARO_PERMIT_NOW")
         .and_then(|n| n.parse().ok())
         .unwrap_or_else(|| {
             SystemTime::now()
@@ -158,7 +158,7 @@ fn answer(
         fire("context-cap", kind, detail, rule, &event.input, session);
     };
     let clone = || session.clone_dir().map(Path::to_path_buf);
-    let cap = l7r_lane_facts::knobs::context_cap_at(here);
+    let cap = karo_lane_facts::knobs::context_cap_at(here);
     match judge(&event.input, here, env, cap, &clone) {
         None => Vec::new(),
         Some(Said::Handoff(path)) => {
@@ -314,7 +314,7 @@ struct Builder {
 
 // The builder behind a call: None for the main session, an id no path can take, a call in no tree, or a defined agent.
 // A top-level `claude -p` that the lane's runner or another session started carries no `agent_id`, so it is known by
-// its environment and by the `BUILDER-BRIEF` marker in its first prompt (`l7r_lane_facts::context::headless`); without that
+// its environment and by the `BUILDER-BRIEF` marker in its first prompt (`karo_lane_facts::context::headless`); without that
 // reading the cap would never see it. Only such a session's transcript is read here; the main session returns with
 // nothing read.
 // PROCESS: BUILDER_CONTEXT_CAP.builders_only
@@ -328,7 +328,7 @@ fn builder_of(input: &Value, here: &Path, env: &dyn Fn(&str) -> Option<String>) 
         c => PathBuf::from(c),
     })?;
     let kind = field(input, "agent_type");
-    let defined = plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind);
+    let defined = plain(kind) && karo_lane_facts::builder_brief::defined_check(&tree, kind);
     (!defined).then_some(Builder { tree, agent, own })
 }
 
@@ -446,7 +446,7 @@ fn resume(
         return Some(Said::ResumeNoMeta(to.to_owned()));
     };
     let kind = field(&meta, "agentType");
-    if plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind) {
+    if plain(kind) && karo_lane_facts::builder_brief::defined_check(&tree, kind) {
         return None;
     }
     let past = context(&own).filter(|&n| n > cap);
@@ -515,7 +515,7 @@ fn task_landed(
             .is_some_and(|d| stamp(text(l, "t")).as_str() > d)
     };
     let ticked =
-        all_text(&l7r_records::features::spec_dir::dir(root, &feature)).unwrap_or_default();
+        all_text(&karo_records::features::spec_dir::dir(root, &feature)).unwrap_or_default();
     // A list (`T12,T13`, or a runner's `T12-T13`) has landed once every task it names has.
     own.task.split([',', '-']).all(|task| {
         lines.iter().filter(since).any(|l| {
@@ -603,7 +603,7 @@ fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> Path
 fn common_of(root: &Path) -> PathBuf {
     Some(root)
         .filter(|r| r.join(".git").exists())
-        .and_then(l7r_text::layout::common_dir)
+        .and_then(karo_text::layout::common_dir)
         .unwrap_or_else(|| common_git_dir(root))
 }
 
@@ -755,7 +755,7 @@ mod own;
 mod split;
 mod unedited;
 
-pub const WRAP_UP_CEILING_TOKENS: u64 = l7r_lane_facts::context::CEILING_TOKENS;
+pub const WRAP_UP_CEILING_TOKENS: u64 = karo_lane_facts::context::CEILING_TOKENS;
 
 use split::Split;
 

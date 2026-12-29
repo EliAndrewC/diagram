@@ -30,7 +30,7 @@ pub(super) fn bundle_refusal(
     }
     let heading = section.lines().next().unwrap_or_default();
     let title = heading.trim_start_matches('#').trim();
-    let listed = l7r_os::plan_text::leading_tasks(title);
+    let listed = karo_os::plan_text::leading_tasks(title);
     let same =
         listed.len() == members.len() && listed.iter().all(|t| members.iter().any(|m| m == t));
     if !same {

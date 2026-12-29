@@ -4,7 +4,7 @@ Load this file when: you write, rewrite or change a new-layout ident's directory
 `why.md`), or you are the `process-format` agent reviewing one.
 
 Feature 483 T14 (spec US7 scenario 5, FR-026, FR-027, SC-016; plan D13). Each standard the GM set in his reviews of the pilot ident
-(2026-12-09, -10 and -11) is one rule here, named once. A rule marked `checked` is refused by `l7r-gate check process-idents`
+(2026-12-09, -10 and -11) is one rule here, named once. A rule marked `checked` is refused by `karo-gate check process-idents`
 (`make quick`), its refusal naming the rule; a rule marked `judged` is the `process-format` agent's (`.claude/agents/process-format.md`),
 dispatched on the bundles `make process-format-bundle` writes. The agent reads the checked rules too and reports one the check
 missed. An old-layout ident (`decision.md`) is neither checked nor reviewed until the roll-out rewrites it (FR-001); `no_ok_ident`
@@ -95,7 +95,7 @@ of run 3's 103 fell on text there from the start).
 - `fix_rounds`: an ident is run and fixed at most twice; its third run is its last (2, a GUESS against the pilot's runs 2 to 4:
   15 of 16, 4 of 5 and 8 of 10 findings on text an earlier run saw).
 - `third_run_classed`: each of the third run's findings is classed by a fixed-string search of its WORDS in each earlier run's
-  bundle (`<git common dir>/l7r-process-format/<UTC>/`), each file's section joined to one line: the words in that file of an
+  bundle (`<git common dir>/karo-process-format/<UTC>/`), each file's section joined to one line: the words in that file of an
   earlier bundle, text an earlier run saw; the file there and the words not, text a fix wrote; the file in none, a file new to
   the bundle. WORDS standing whole in the third run's own text of the file are one passage, whatever quotations it holds; others
   are split where one quotation is joined to the next, each passage classed alone. `make procedure-sort` does it, on
@@ -123,7 +123,7 @@ source its conversion had read (2026-12-12). A notes file is the builder's, neve
 the ident's: the agent judges none, and no check reads it.
 
 - `source_notes`: the builder that converts, rewrites or changes an ident writes, before it hands in, `<git common
-  dir>/l7r-handoffs/<feature>-<task>-sources.md` (the task it was briefed as): a bullet a source it read - the commit, the
+  dir>/karo-handoffs/<feature>-<task>-sources.md` (the task it was briefed as): a bullet a source it read - the commit, the
   feature and task with the spec, plan or research item, the ruling, the file - with its path, bytes and line, the reasons and
   figures it took from that source into which file. The common git directory is every pool tree's, so a fix round in
   another tree reads it, and no landing's sweep takes it. `make builder-brief` names it for that task's later briefs in the

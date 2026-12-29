@@ -12,14 +12,14 @@
 // A REWRITE AND NOT A REFUSAL: the compliant call is this one with two fields changed, so a refusal would cost the builder a turn for
 // nothing. Every builder is held, at every review tier: a moved call gives the builder its turn back at 180 s, so it can still write a
 // plan section beside the run. A call the confinement refuses is refused first, since its write is what matters; one it lets through is
-// rewritten. A mention (`echo make crate-checks`) runs no target (`l7r_base::make::invoked`).
+// rewritten. A mention (`echo make crate-checks`) runs no target (`karo_base::make::invoked`).
 
 use serde_json::Value;
 
 use crate::guards::last_run_hooks::SLOW;
-use l7r_base::make::invoked;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Answer;
+use karo_base::make::invoked;
+use karo_base::state::field;
+use karo_hooks::protocol::Answer;
 
 // The make targets a builder runs that can pass 10 minutes.
 pub(crate) const LONG: &[&str] = &[

@@ -76,7 +76,7 @@ fn a_command_left_to_validation_is_counted_on_its_check_and_is_no_red() {
     step_timed(&w, &[], &|tree, target, attempt| {
         let code = m.run(tree, target, attempt);
         if target == "rust-test" {
-            let said = "l7r-gate.sh: not run in promotion: 'rust recount' - develop's kept l7r-rust, 0123456789, has no \"recount\"; left to validation\n";
+            let said = "karo-gate.sh: not run in promotion: 'rust recount' - develop's kept karo-rust, 0123456789, has no \"recount\"; left to validation\n";
             let text = std::fs::read_to_string(attempt).unwrap() + said;
             std::fs::write(attempt, text).unwrap();
         }

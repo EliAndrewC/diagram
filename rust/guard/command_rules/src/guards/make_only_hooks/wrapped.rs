@@ -203,7 +203,7 @@ pub(super) fn makefile_for(cwd: &str, tree: &Path) -> String {
         .into_iter()
         .flat_map(Path::ancestors)
         .find(|d| d.join("Makefile").is_file());
-    l7r_text::makefile::text(found.unwrap_or(tree)).unwrap_or_default()
+    karo_text::makefile::text(found.unwrap_or(tree)).unwrap_or_default()
 }
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten

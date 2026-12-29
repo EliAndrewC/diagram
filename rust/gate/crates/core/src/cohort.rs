@@ -4,13 +4,13 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::settings_file::{committed, entries};
+use karo_text::settings_file::{committed, entries};
 use serde_json::{Map, Value};
 
 // `git <args>`: whether it succeeded, and its stdout.
 #[must_use]
 pub fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     done.map_or((false, String::new()), |o| {
         (
             o.status.success(),
@@ -61,7 +61,7 @@ pub fn percent(part: usize, whole: usize) -> f64 {
 
 // The switches' file, whose `port` entry is the port switch: at `rust-only` the hamlet reviews are set aside, at `integrated`
 // they are owed.
-pub use l7r_text::settings_file::SWITCHES;
+pub use karo_text::settings_file::SWITCHES;
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 
 fn port_state(data: &Map<String, Value>) -> Option<String> {
@@ -78,7 +78,7 @@ fn port_state(data: &Map<String, Value>) -> Option<String> {
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
-    let now = if let Some(gone) = l7r_project::settings::missing(root, SWITCHES) {
+    let now = if let Some(gone) = karo_project::settings::missing(root, SWITCHES) {
         eprintln!("port switch: {gone} - the last committed state in force");
         None
     } else {

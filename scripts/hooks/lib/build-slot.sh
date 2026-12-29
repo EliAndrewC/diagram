@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build-slot.sh - THE TOOL BUILDS TAKE A BUILD SLOT AND WRITE A PHASE LINE (feature 461 T207). Sourced by the three launchers that run
-# `cargo build --profile tool`: `scripts/gates/l7r-gate.sh` (l7r-gate, l7r-rust and the other tool binaries, on a make after the tree's
-# gate or guard sources moved), `scripts/hooks/l7r-guard.sh`'s detached guard build, and `tool-source.sh`'s refresh of develop's tools.
+# `cargo build --profile tool`: `scripts/gates/karo-gate.sh` (karo-gate, karo-rust and the other tool binaries, on a make after the tree's
+# gate or guard sources moved), `scripts/hooks/karo-guard.sh`'s detached guard build, and `tool-source.sh`'s refresh of develop's tools.
 #
 # WHY: the checks' cargo calls each hold one of the machine's build slots (`rust/gate/crates/rustc/src/rustc/slot.rs`, 451 T284), but
 # these builds took none and wrote no `Phase` line. Measured 2026-11-29 (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-29/461-t162-builds/results.md`, a
@@ -12,7 +12,7 @@
 # WHICH SLOT: a WIDE slot, waited for in the wide queue as a check's build is (`slot.rs`' `around`). Measured, T207's census (2026-11-29
 # 22:54Z-23:08Z, 416 looks every 2 s, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-29/461-t207-tool-slots/results.md`): one tree's tool build reached
 # 11 rustc and 2.54 GiB at once (the develop refresh 10 and 2.40), past the small lane's class (1.42 GiB at the most)
-# and at a wide slot's 2.0 GiB. `L7R_TOOL_BUILD_SLOT=small` (a GUESS knob) takes the lane's own rule
+# and at a wide slot's 2.0 GiB. `KARO_TOOL_BUILD_SLOT=small` (a GUESS knob) takes the lane's own rule
 # instead - the lane first, else a wide slot free at that instant, never a place in the wide queue (`around_small`, 451 T347, T425) -
 # for when the waits in `make task-time` cost more than the memory: what would move the default is a tool build measured under 1.42.
 
@@ -23,9 +23,9 @@
 # builds under 30 s from 2026-12-19 01:35Z to 13:35Z waited 497 min, 121 of them develop refreshes', 141 min
 # (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/results.md`).
 
-# THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), `L7R_BUILD_SLOTS` (2; 0 is no slot and no
-# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (14, or 2 at the policy `places`; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
-# the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
+# THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/karo-build-slots/` (`KARO_BUILD_SLOT_DIR`), `KARO_BUILD_SLOTS` (2; 0 is no slot and no
+# lane), `KARO_BUILD_SLOTS_SMALL` (2), `KARO_BUILD_SLOTS_ROOM` (14, or 2 at the policy `places`; the room slots past the count, below), `KARO_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
+# the cargo started under a slot carries `KARO_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
 #
@@ -38,26 +38,26 @@
 
 # A LOWERED MEMORY LIMIT (489 T76; `rust/gate/crates/memory/src/mem_limit.rs` says why and holds the same figures): the wide slots are
 # counted at each look, and the tokens as the build joins the pool, against the live limit - the lower of `memory.max` under
-# `L7R_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
-# slot, no room slot and 4 tokens. A count set by hand (`L7R_BUILD_SLOTS`, `L7R_BUILD_TOKENS`) stands whatever the limit; the recorded
+# `KARO_MEM_CGROUP` (/sys/fs/cgroup) and the sampler's `mem-limit` beside the slots, read while under 60 s old. At 8 GiB: one wide
+# slot, no room slot and 4 tokens. A count set by hand (`KARO_BUILD_SLOTS`, `KARO_BUILD_TOKENS`) stands whatever the limit; the recorded
 # settings (`_build_slot_laid`) are lowered as the default is.
 
-# A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial; `slot/pool.rs` says why): a builder tree's `l7r-gate` tool build
+# A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial; `slot/pool.rs` says why): a builder tree's `karo-gate` tool build
 # (`_build_slot_gate`) marks its wait for a first token on `token-want-gate`, which a long build's first gives way to, and while it
 # is short of a further token it holds `token-want-gate-more`, which every other build's growth but a critical one's gives way to.
-# So does any tool build of a tree held by one of the priority's first (511 T22; `slot/first.rs`), which `l7r-rust first` answers.
-# Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first` (or `L7R_BUILD_GATE_FIRST=off` on one run).
+# So does any tool build of a tree held by one of the priority's first (511 T22; `slot/first.rs`), which `karo-rust first` answers.
+# Its back-out: `echo off > ~/.cache/karo-build-slots/gate-first` (or `KARO_BUILD_GATE_FIRST=off` on one run).
 
 # WHOSE CARGO (497 T54): build_slot_cargo <cargo> sets BUILD_SLOT_REAL - 1 where <cargo> is the machine's own, the account's
 # ~/.cargo/bin/cargo or the one PATH finds, empty for a test's stand-in - and BUILD_SLOT_HOME, the account's home from its passwd entry
-# (`L7R_TOOLS_HOME` a test's), never HOME, which a suite moves. A launcher asks it before its take: a real cargo takes a slot and books
-# its line whatever its target directory, and its tokens are always the machine's, a scratch `L7R_BUILD_SLOT_DIR` holding slots
+# (`KARO_TOOLS_HOME` a test's), never HOME, which a suite moves. A launcher asks it before its take: a real cargo takes a slot and books
+# its line whatever its target directory, and its tokens are always the machine's, a scratch `KARO_BUILD_SLOT_DIR` holding slots
 # alone. WHY: the launchers read a named target as a test's fake, and a scratch slot directory brought 8 tokens of its own, so real
 # builds could run outside the pool: 249 of 20,000 samples since 2026-12-17T20:00Z held over 8 rustc, 23 at the most.
 # PROCESS: COMPILER_PLACES_SHARED.every_cargo_joins
 build_slot_cargo() {
   local at=$1 on uid home _
-  BUILD_SLOT_REAL= BUILD_SLOT_HOME=${L7R_TOOLS_HOME:-}
+  BUILD_SLOT_REAL= BUILD_SLOT_HOME=${KARO_TOOLS_HOME:-}
   if [ -z "$BUILD_SLOT_HOME" ]; then
     while IFS=: read -r _ _ uid _ _ home _; do [ "$uid" = "$UID" ] && { BUILD_SLOT_HOME=$home; break; }; done < /etc/passwd
     [ -n "$BUILD_SLOT_HOME" ] || BUILD_SLOT_HOME=$(getent passwd "$UID" | cut -d: -f6)
@@ -179,14 +179,14 @@ build_slot_ended() {
 # build_slot_take <who> [ceiling seconds] [tree] [name] [step] [ahead] [critical]: a slot taken for the build about to start, waiting while every one is held (said
 # each minute on stderr), and its START MARK written beside the slots (`_build_slot_mark`, 470 T49) - <tree>, <name> and <step> (default
 # `tool-build`) the ones its Phase line will name, so a reader joins the two. Sets BUILD_SLOT_FD (the held file's descriptor, empty for none), BUILD_SLOT_KIND (wide, small or none), BUILD_SLOT_T0 and
-# BUILD_SLOT_T1 (the wait's span in epoch seconds, empty where it never waited), BUILD_SLOT_UNDER (1 under a holder's mark) and exports L7R_BUILD_SLOT_HELD where one was taken.
+# BUILD_SLOT_T1 (the wait's span in epoch seconds, empty where it never waited), BUILD_SLOT_UNDER (1 under a holder's mark) and exports KARO_BUILD_SLOT_HELD where one was taken.
 # THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358): <ahead> non-empty - the caller's tree is the registry's coordinator
 # (`build_slot_ahead_of`) - holds the `ahead` file beside the slots from its first look until it holds a slot, so no other taker
 # takes a counted wide slot meanwhile (`rust/gate/crates/rustc/src/rustc/slot/ahead.rs` says why, with the 2026-12-10 figures); every other
-# call, finding `ahead` held, takes no counted wide slot until it has gone (a room slot it may, 489 T74; the lane, under `L7R_TOOL_BUILD_SLOT=small`, stays its own).
+# call, finding `ahead` held, takes no counted wide slot until it has gone (a room slot it may, 489 T74; the lane, under `KARO_TOOL_BUILD_SLOT=small`, stays its own).
 # Where a second coordinator build holds it, this one waits behind it as any other call does.
 # ON THE CRITICAL PATH (477 T689, T707; 497 T11): <critical> non-empty takes the critical slot and the pool's reserved tokens, as a run
-# marked `L7R_BUILD_CRITICAL` does (`slot/critical.rs`) - the develop tool refresh passes it, promotion and validation both standing
+# marked `KARO_BUILD_CRITICAL` does (`slot/critical.rs`) - the develop tool refresh passes it, promotion and validation both standing
 # until it ends. WHY THE SLOT TOO: with the tokens alone it stood 780 s and 1200 s on 2026-12-19 behind builders' builds.
 # WHERE IT BUILDS: BUILD_SLOT_TARGET, cargo's build directory (`<target>/<profile>`), which no other build may hold as this one takes its
 # token (`_build_slot_busy`); a launcher whose directory no other build shares names none.
@@ -199,25 +199,25 @@ build_slot_take() {
 }
 
 # _build_slot_waits <who>: this call has begun to wait - its start, in microseconds, and what it builds, in a file of its own under
-# L7R_SUITE_WAITS, the directory `tests/hooks/hookrun.sh` gives each suite, whose watchdog leaves the wait out of the suite's bound.
+# KARO_SUITE_WAITS, the directory `tests/hooks/hookrun.sh` gives each suite, whose watchdog leaves the wait out of the suite's bound.
 # Written once a call, and by a real cargo's alone (`build_slot_cargo`): a stand-in's wait is its suite's own doing, a hang there a hang.
 # WHY: test-source-block-hooks.sh was killed at 1200 s on 2026-12-24 having only stood in line for a compiler token.
 _build_slot_waits() {
-  [ -z "$_BUILD_SLOT_WAITS" ] && [ -n "${BUILD_SLOT_REAL:-}" ] && [ -d "${L7R_SUITE_WAITS:-}" ] || return 0
+  [ -z "$_BUILD_SLOT_WAITS" ] && [ -n "${BUILD_SLOT_REAL:-}" ] && [ -d "${KARO_SUITE_WAITS:-}" ] || return 0
   # PROCESS: NONE - a counter naming this shell's next wait apart from its last, no setting
   _BUILD_SLOT_WAITS_N=$((${_BUILD_SLOT_WAITS_N:-0} + 1))
-  _BUILD_SLOT_WAITS=$L7R_SUITE_WAITS/$BASHPID-$_BUILD_SLOT_WAITS_N
+  _BUILD_SLOT_WAITS=$KARO_SUITE_WAITS/$BASHPID-$_BUILD_SLOT_WAITS_N
   printf '%s %s\n' "${EPOCHREALTIME/[.,]/}" "$1" 2>/dev/null > "$_BUILD_SLOT_WAITS" || _BUILD_SLOT_WAITS=
 }
 
 _build_slot_take() {
-  local who=$1 ceiling=${2:-${L7R_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${L7R_BUILD_SLOTS:-}
+  local who=$1 ceiling=${2:-${KARO_BUILD_SLOT_CEILING:-900}} tree=${3:-} name=${4:-} step=${5:-tool-build} ahead=${6:-} critical=${7:-} wide=${KARO_BUILD_SLOTS:-}
   # PROCESS: COMPILER_PLACES_SHARED.short_builds_apart - the lane's width, `slot.rs`'s `SMALL_DEFAULT` (489 T57)
-  local small=${L7R_BUILD_SLOTS_SMALL:-2}
-  local room=${L7R_BUILD_SLOTS_ROOM:-} place
-  local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind tokens
+  local small=${KARO_BUILD_SLOTS_SMALL:-2}
+  local room=${KARO_BUILD_SLOTS_ROOM:-} place
+  local dir=${KARO_BUILD_SLOT_DIR:-$HOME/.cache/karo-build-slots} began now next=60000000 f fd i afd= behind tokens
   BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_TURN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO= BUILD_SLOT_LENT= BUILD_SLOT_LINE=
-  [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
+  [ -n "${KARO_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   # PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - `mem_limit.rs`'s `WIDE`
   case $wide in ''|*[!0-9]*) _build_slot_laid "$dir" build-wide 2; wide=$_BUILD_SLOT_LAID ;; esac
@@ -227,10 +227,10 @@ _build_slot_take() {
   case $ceiling in ''|*[!0-9]*) ceiling=900 ;; esac
   [ "$wide" -eq 0 ] && return 0
   # told it has nothing to compile (489 T47): no slot, no token; -j 1 bounds a wrong telling
-  [ "${L7R_TOOL_BUILD_SLOT:-}" = none ] && { _build_slot_set CARGO_BUILD_JOBS 1; return 0; }
+  [ "${KARO_TOOL_BUILD_SLOT:-}" = none ] && { _build_slot_set CARGO_BUILD_JOBS 1; return 0; }
   # a real cargo's tokens are the machine's, wherever its slots are (`build_slot_cargo`)
-  tokens=$dir; [ -n "${BUILD_SLOT_REAL:-}" ] && tokens=$BUILD_SLOT_HOME/.cache/l7r-build-slots && mkdir -p "$tokens" 2>/dev/null
-  local mark=${L7R_BUILD_CRITICAL:-}
+  tokens=$dir; [ -n "${BUILD_SLOT_REAL:-}" ] && tokens=$BUILD_SLOT_HOME/.cache/karo-build-slots && mkdir -p "$tokens" 2>/dev/null
+  local mark=${KARO_BUILD_CRITICAL:-}
   [ -n "${mark//[[:space:]]/}" ] && critical=1
   local gate=; [ -z "$critical" ] && _build_slot_gate "$tokens" "$tree" "$name" "$step" && gate=1
   if ! mkdir -p "$dir" 2>/dev/null; then
@@ -238,15 +238,15 @@ _build_slot_take() {
     _build_slot_join "$tokens" "$critical" "$gate" "$tree"; return 0
   fi
   local files=() crit=0 wfd= open
-  # THE CRITICAL SLOT (477 T706): a build on the critical path - `L7R_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
+  # THE CRITICAL SLOT (477 T706): a build on the critical path - `KARO_BUILD_CRITICAL`, the correctness tier's makes, `slot/critical.rs`'s
   # mark, or develop's refresh, which says so itself (497 T11) - takes `critical-<i>` first, then a wide slot, whichever frees first
   if [ -n "$critical" ]; then
     # PROCESS: COMPILER_PLACES_SHARED.critical_first - a GUESS: the critical slots' count, `slot/critical.rs`'s `DEFAULT`
-    crit=${L7R_BUILD_SLOTS_CRITICAL:-1}
+    crit=${KARO_BUILD_SLOTS_CRITICAL:-1}
     case $crit in ''|*[!0-9]*) crit=1 ;; esac
     for ((i = 0; i < crit; i++)); do files+=("critical-$i"); done
   fi
-  [ "${L7R_TOOL_BUILD_SLOT:-wide}" = small ] && for ((i = 0; i < small; i++)); do files+=("small-$i"); done
+  [ "${KARO_TOOL_BUILD_SLOT:-wide}" = small ] && for ((i = 0; i < small; i++)); do files+=("small-$i"); done
   for ((i = 0; i < wide + room; i++)); do files+=("slot-$i"); done
   began=${EPOCHREALTIME/[.,]/}
   while :; do
@@ -262,7 +262,7 @@ _build_slot_take() {
     behind=
     # the wide and room slots open at this look: under a limit that lowers the count, the counted ones left and no room slot (489 T76)
     open=$((wide + room))
-    if [ -z "${L7R_BUILD_SLOTS:-}" ]; then
+    if [ -z "${KARO_BUILD_SLOTS:-}" ]; then
       _build_slot_limit "$dir"; now=$(_build_slot_wide "$wide"); [ "$now" -lt "$wide" ] && open=$now
     fi
     if [ -n "$ahead" ] && [ -z "$afd" ] && { exec {afd}<> "$dir/ahead"; } 2>/dev/null; then
@@ -285,7 +285,7 @@ _build_slot_take() {
         printf '%s\n' "$who" > "$dir/$f"
         BUILD_SLOT_FD=$fd BUILD_SLOT_KIND=wide; [ "${f%%-*}" = small ] && BUILD_SLOT_KIND=small
         [ "${f%%-*}" = critical ] && BUILD_SLOT_KIND=critical
-        export L7R_BUILD_SLOT_HELD=1
+        export KARO_BUILD_SLOT_HELD=1
         place=${f%%-*}
         # a room slot's mark names its place, as slot.rs's `mark_as` does: `room`, and `room-2` for any past the first
         if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
@@ -321,7 +321,7 @@ _build_slot_take() {
       echo "l7r-tools: waiting on a build slot, $(((now - began) / 1000000)) s so far (feature 461 T207); held by: $(_build_slot_holders "$dir" "${files[@]}")${behind:+; waiting ahead: $(_build_slot_holders "$dir" ahead)}" >&2
       next=$((next + 60000000))
     fi
-    sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
+    sleep "${KARO_BUILD_SLOT_POLL:-0.5}"
   done
 }
 
@@ -414,36 +414,36 @@ build_slot_ahead_of() {
 }
 
 # _build_slot_gate <dir> <tree> <name> <step>: true where this build is a builder's gate build that goes first (499 T57) - an
-# `l7r-gate` tool build in a builder's pool tree (`<common>/.worktrees/b<N>`), or any tool build BUILD_SLOT_FIRST marks (511 T22), unless the word `off` stands in `L7R_BUILD_GATE_FIRST`
+# `karo-gate` tool build in a builder's pool tree (`<common>/.worktrees/b<N>`), or any tool build BUILD_SLOT_FIRST marks (511 T22), unless the word `off` stands in `KARO_BUILD_GATE_FIRST`
 # or, without it, in `gate-first` beside the slots. It takes no token or slot kept for promotion
 # PROCESS: COMPILER_PLACES_SHARED.gate_build_first
 _build_slot_gate() {
-  local word=${L7R_BUILD_GATE_FIRST:-}
+  local word=${KARO_BUILD_GATE_FIRST:-}
   [ -n "${word//[[:space:]]/}" ] || { read -r word < "$1/gate-first"; } 2>/dev/null
   [ "${word//[[:space:]]/}" != off ] && [ "$4" = tool-build ] || return 1
   [ -n "${BUILD_SLOT_FIRST:-}" ] && return 0
-  [ "$3" = l7r-gate ] || return 1
+  [ "$3" = karo-gate ] || return 1
   case ${2%/} in */.worktrees/b[0-9]|*/.worktrees/b[0-9][0-9]) return 0 ;; esac
   return 1
 }
 
 # build_slot_critical_of <tree>: BUILD_SLOT_CRITICAL, the mark this build of <tree>'s tool runs under - the run's own
-# `L7R_BUILD_CRITICAL`, else `1` where the repair the tree's builder holds is one promotion waits for (494 T58), asked of develop's good
-# `l7r-rust` (`critical`; `slot/critical.rs` has the rule and its why). Never under a
+# `KARO_BUILD_CRITICAL`, else `1` where the repair the tree's builder holds is one promotion waits for (494 T58), asked of develop's good
+# `karo-rust` (`critical`; `slot/critical.rs` has the rule and its why). Never under a
 # holder's mark, and empty where that build is missing or too old to know the word. The caller hands it to `build_slot_take` alone.
-# Off the critical path, a builder's tree's build yields the CPU (501 T37, `nice.rs`): the launcher ($$) lowered by `l7r-rust nice`,
+# Off the critical path, a builder's tree's build yields the CPU (501 T37, `nice.rs`): the launcher ($$) lowered by `karo-rust nice`,
 # its build inheriting it - asked only of a build that knows the word (its knob's name in the binary), never of an older one.
 # It sets BUILD_SLOT_FIRST too: 1 where no such mark stands and the tree is held by one of the priority's first (`first`, 511 T22).
 # PROCESS: COMPILER_PLACES_SHARED.awaited_is_critical
 build_slot_critical_of() {
-  local ask=${L7R_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/running/l7r-rust
-  [ -x "$ask" ] || ask=${ask%/running/*}/good/l7r-rust
-  BUILD_SLOT_CRITICAL=${L7R_BUILD_CRITICAL:-} BUILD_SLOT_FIRST=
-  [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ -z "${L7R_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
-  L7R_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
-  [ -z "$BUILD_SLOT_CRITICAL" ] && L7R_GATE_TREE=$1 "$ask" first < /dev/null > /dev/null 2>&1 && BUILD_SLOT_FIRST=1
-  [ -z "$BUILD_SLOT_CRITICAL" ] && grep -q L7R_BUILDER_NICE "$ask" 2>/dev/null \
-    && L7R_GATE_TREE=$1 "$ask" nice "$$" < /dev/null > /dev/null 2>&1
+  local ask=${KARO_TOOLS_DIR:-${real:-$HOME}/.cache/l7r-tools}/running/karo-rust
+  [ -x "$ask" ] || ask=${ask%/running/*}/good/karo-rust
+  BUILD_SLOT_CRITICAL=${KARO_BUILD_CRITICAL:-} BUILD_SLOT_FIRST=
+  [ -z "${BUILD_SLOT_CRITICAL//[[:space:]]/}" ] && [ -z "${KARO_BUILD_SLOT_HELD:-}" ] && [ -x "$ask" ] || return 0
+  KARO_GATE_TREE=$1 "$ask" critical < /dev/null > /dev/null 2>&1 && BUILD_SLOT_CRITICAL=1
+  [ -z "$BUILD_SLOT_CRITICAL" ] && KARO_GATE_TREE=$1 "$ask" first < /dev/null > /dev/null 2>&1 && BUILD_SLOT_FIRST=1
+  [ -z "$BUILD_SLOT_CRITICAL" ] && grep -q KARO_BUILDER_NICE "$ask" 2>/dev/null \
+    && KARO_GATE_TREE=$1 "$ask" nice "$$" < /dev/null > /dev/null 2>&1
   return 0
 }
 
@@ -452,7 +452,7 @@ build_slot_critical_of() {
 # 0 where it lent none, empty where no broker ran: 499 T55, for the build's Phase line); the caller's own CARGO_BUILD_JOBS, CARGO_MAKEFLAGS and MAKEFLAGS put back
 build_slot_drop() {
   local v w
-  if [ -n "${BUILD_SLOT_FD:-}" ]; then exec {BUILD_SLOT_FD}>&-; BUILD_SLOT_FD=; unset L7R_BUILD_SLOT_HELD; fi
+  if [ -n "${BUILD_SLOT_FD:-}" ]; then exec {BUILD_SLOT_FD}>&-; BUILD_SLOT_FD=; unset KARO_BUILD_SLOT_HELD; fi
   if [ -n "${BUILD_SLOT_BROKER:-}" ]; then
     rm -f "$BUILD_SLOT_FIFO" "$BUILD_SLOT_FIFO.tick"; wait "$BUILD_SLOT_BROKER" 2>/dev/null
     BUILD_SLOT_LENT=0; { read -r BUILD_SLOT_LENT < "$BUILD_SLOT_FIFO.lent"; } 2>/dev/null; rm -f "$BUILD_SLOT_FIFO.lent"
@@ -484,13 +484,13 @@ _build_slot_set() {
 }
 
 # _build_slot_lent <dir>: THE POLICY (494 T22, `slot/policy.rs` says why): true at `tokens`, the default - a build waits for no place, only
-# for its first token, and grows by the lane's and the critical path's idle ones; false where `L7R_BUILD_POLICY`, or without it the file
+# for its first token, and grows by the lane's and the critical path's idle ones; false where `KARO_BUILD_POLICY`, or without it the file
 # `policy` beside the slots, says `places`: four wide places and nothing lent.
 _build_slot_lent() { _build_slot_word "$1"; [ "$_BUILD_SLOT_WORD" != places ]; }
 
 # _build_slot_word <dir>: the policy's word in _BUILD_SLOT_WORD, empty where none is given (`policy.rs`' `word`)
 _build_slot_word() {
-  local word=${L7R_BUILD_POLICY:-}
+  local word=${KARO_BUILD_POLICY:-}
   [ -n "${word//[[:space:]]/}" ] || { [ -r "$1/policy" ] && read -r word < "$1/policy"; }
   _BUILD_SLOT_WORD=${word//[[:space:]]/}
 }
@@ -512,14 +512,14 @@ cargo_log_apart() {
 }
 
 # build_slot_writer <target directory> <the tools' directory>: the gate binary that writes a build's `Phase` line: a test's own
-# (L7R_TOOL_PHASE_GATE), else, for a real cargo, the kept one, and the target directory's only where none is kept; none for a test's
-# stand-in cargo. The kept one comes first because a builder's tree makes no `tool/l7r-gate` any more, and the one an old build left there
+# (KARO_TOOL_PHASE_GATE), else, for a real cargo, the kept one, and the target directory's only where none is kept; none for a test's
+# stand-in cargo. The kept one comes first because a builder's tree makes no `tool/karo-gate` any more, and the one an old build left there
 # files by the rules of its day: a line it wrote for a standalone task named no task, and lay in no feature's log.
 # PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 build_slot_writer() {
-  local gate=${L7R_TOOL_PHASE_GATE:-}
+  local gate=${KARO_TOOL_PHASE_GATE:-}
   if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
-    gate=$2/running/l7r-gate; [ -x "$gate" ] || gate=$2/good/l7r-gate; [ -x "$gate" ] || gate=$1/tool/l7r-gate
+    gate=$2/running/karo-gate; [ -x "$gate" ] || gate=$2/good/karo-gate; [ -x "$gate" ] || gate=$1/tool/karo-gate
   fi
   printf '%s\n' "$gate"
 }
@@ -531,7 +531,7 @@ build_slot_writer() {
 # gate binary is not there to write it. UNDER A HOLDER'S MARK (`build_slot_take` took no slot: a check's cargo - a test binary `make
 # rust-test` started - ran the launcher) the line is still written, marked `--nested` and with no wait, its holder's step spanning it:
 # `make task-time` books the nested span compile and the holder's step only the rest, and never counts it loose beside its holder.
-# WHY (461 T219): T207 wrote none here, so 461 T218's land test, which rebuilt the tree's l7r-gate inside `make rust-test` (136 s, 15
+# WHY (461 T219): T207 wrote none here, so 461 T218's land test, which rebuilt the tree's karo-gate inside `make rust-test` (136 s, 15
 # rustc, 3.61 GiB, T214's census 2026-11-30), was booked as that test step and never showed as tool-build.
 # AN OWNER (470 T74): <feature> [<task>] as the sixth and seventh words file the lines there (`--feature`, `--task`) - a SHARED build's,
 # whose root's feature.json names whichever feature started last; a tree's own build passes none and is filed by the writer's chain.

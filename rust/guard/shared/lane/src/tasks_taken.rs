@@ -12,9 +12,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::Layout;
-use l7r_text::names::{is_key, lane_dir, STANDALONE};
-use l7r_text::py_text::{is_standalone, is_task};
+use karo_text::layout::Layout;
+use karo_text::names::{is_key, lane_dir, STANDALONE};
+use karo_text::py_text::{is_standalone, is_task};
 
 // The seconds the record's lock is waited for, `<its name>.lock` beside it, which a session may take itself too: it is held for one
 // start's reading and writing.
@@ -63,7 +63,7 @@ pub fn work(tasks: &str, briefs: &[String]) -> Result<Work, String> {
     }
     if let Some(why) = tasks.strip_prefix("none") {
         let why = why.trim_start_matches([':', ',', ' ']);
-        return if l7r_base::escape::enough(why) {
+        return if karo_base::escape::enough(why) {
             Ok(Work::Tasks(Vec::new()))
         } else {
             Err(format!(
@@ -111,7 +111,7 @@ pub fn claim(
     let said = |e: std::io::Error| format!("{}: {e}", record.display());
     std::fs::create_dir_all(&lane).map_err(said)?;
     // a lock not had in time is passed: a launcher may hold starts apart by one of its own, so only a session's own line could be lost
-    let _turn = l7r_os::tool::flock_within(&record.with_extension("lock"), LOCK_S);
+    let _turn = karo_os::tool::flock_within(&record.with_extension("lock"), LOCK_S);
     let (tree, note) = take()?;
     let name = |t: &Path| {
         t.file_name()

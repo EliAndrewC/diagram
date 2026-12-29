@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::review_record::{ALONE_ASKED, PLAN_REVIEW, RULE_CHECK};
+use karo_records::features::review_record::{ALONE_ASKED, PLAN_REVIEW, RULE_CHECK};
 use serde_json::{json, Map, Value};
 
 use super::history::History;
@@ -304,7 +304,7 @@ fn read(path: &Path) -> String {
 
 // The spec's files' texts, `spec.md` and then each part of its `spec/` folder.
 fn specs_of(dir: &Path) -> Vec<String> {
-    let files = l7r_records::features::archive::spec_parts::files(dir);
+    let files = karo_records::features::archive::spec_parts::files(dir);
     files.iter().map(|f| read(f)).collect()
 }
 
@@ -504,7 +504,7 @@ fn build_for(
         .to_string_lossy()
         .into_owned();
     // No request, no bundle: a review against the spec alone tests the plan for self-consistency only.
-    let alone = l7r_records::features::lookup::is_home_dir(spec_dir);
+    let alone = karo_records::features::lookup::is_home_dir(spec_dir);
     if !alone && !spec_dir.join("request.md").is_file() {
         return Err(format!("plan bundle: feature {feature}'s request.md is missing - write the GM's words there verbatim (the request and every amendment, as the spec's 'The request' quotes them), commit it, and build again"));
     }
@@ -593,7 +593,7 @@ fn build_for(
         left
     };
     write("request-index.md", format!("# The request's sections left out - each earlier amendment, its heading and first line\n\n{shown}"));
-    let top = l7r_records::features::lookup::place_of(spec_dir).0;
+    let top = karo_records::features::lookup::place_of(spec_dir).0;
     write(
         "blocks.md",
         under
@@ -718,7 +718,7 @@ fn judged(spec_dir: &Path, under: &[(String, String)]) -> Vec<(String, String)> 
 
 // The tree a bundle is built from: the spec directory's, absolute, where the reviewed text is and where its verdict records.
 pub(super) fn tree_of(spec_dir: &Path) -> String {
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     std::path::absolute(root)
         .unwrap_or_default()
         .display()

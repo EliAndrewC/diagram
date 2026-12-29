@@ -2,14 +2,14 @@
 // then finds nothing to resolve and files no repair. Left to the landing, main would stop on the same conflict and `staging` would lack
 // main until another builder had mended it.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_lane::lane_log::write::repairs;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_lane::lane_log::write::repairs;
+use karo_text::builder_pool;
 
 use super::{handed, World, DEVELOP, FEATURE, GATES, STAGING, WORK};
 
-const AT: &str = "refs/l7r/batch/lane-1";
+const AT: &str = "refs/karo/batch/lane-1";
 
 fn fix_up(w: &World) -> Reply {
     let args = ["T01".to_owned(), FEATURE.to_owned()];
@@ -17,7 +17,7 @@ fn fix_up(w: &World) -> Reply {
         "MSG" => "900 T01: the fix-up\n\nDecisions: none".to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
+    karo_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 // Asserts FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders.
@@ -29,7 +29,7 @@ fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() 
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     for &gate in GATES {
         let at = lane.join("scripts/gates").join(gate);
-        l7r_gate_core::write_executable(&at, "#!/bin/sh\nexit 1\n");
+        karo_gate_core::write_executable(&at, "#!/bin/sh\nexit 1\n");
     }
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", "the gates"]);
@@ -46,12 +46,12 @@ fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() 
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(&at, format!("{had}{text}\n")).unwrap();
     };
-    add("l7r-lane/repairs.jsonl", &format!("{{\"repair\": \"r1\", \"feature\": \"{FEATURE}-flow\", \"tasks\": [\"T01\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"lane-1\", \"why\": \"fixup\", \"units\": [\"a lint\"], \"attempt\": \"/a.log\"}}"));
+    add("karo-lane/repairs.jsonl", &format!("{{\"repair\": \"r1\", \"feature\": \"{FEATURE}-flow\", \"tasks\": [\"T01\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"lane-1\", \"why\": \"fixup\", \"units\": [\"a lint\"], \"attempt\": \"/a.log\"}}"));
     add(
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         "{\"event\": \"batch\", \"batch\": \"lane-1\", \"changes\": [\"a\"]}",
     );
-    add("l7r-lane/lane.jsonl", &format!("{{\"event\":\"fixup\", \"batch\": \"lane-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"a\"]}}"));
+    add("karo-lane/lane.jsonl", &format!("{{\"event\":\"fixup\", \"batch\": \"lane-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"a\"]}}"));
     let filed = repairs(&w.common).len();
     // its builder's tree, at the batch
     let mut trees = builder_pool::read_all(&w.common);
@@ -68,7 +68,7 @@ fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() 
     add("builder-pool.log", &format!("{{\"utc\": \"{since}\", \"event\": \"brief\", \"tree\": \"{tree}\", \"detail\": \"{FEATURE} T01\", \"kind\": \"fixup\", \"repair\": \"r1\"}}"));
     git(&w.tree, &["checkout", "-q", "-f", "--detach", &base]);
     // the batch waits for it, so its builder's builds are on the critical path
-    let awaited = l7r_lane::lane_log::promotion::awaited(&w.common, &w.tree);
+    let awaited = karo_lane::lane_log::promotion::awaited(&w.common, &w.tree);
     assert_eq!(awaited.as_deref(), Some("r1"));
     // another hand-in changes the line the fix-up changes
     git(&lane, &["checkout", "-q", "--detach", STAGING]);

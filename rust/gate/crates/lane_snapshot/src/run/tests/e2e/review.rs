@@ -6,8 +6,8 @@
 // of `rust/gate/crates/lane_snapshot/src/run/snapshot/`, and `rust/gate/crates/lane_batch/src/run/snapshot_base/step.rs`.
 
 use super::*;
-use l7r_gate_lane_dispatch::review::cli as review_cli;
-use l7r_gate_reviews::reviews::tier_review::{self, State};
+use karo_gate_lane_dispatch::review::cli as review_cli;
+use karo_gate_reviews::reviews::tier_review::{self, State};
 
 // A staged world at `review-tier` `develop-to-main` whose landing and gate run [`TOLD`].
 fn review_world(tag: &str) -> World {
@@ -52,7 +52,7 @@ fn check(w: &World, id: &str, commit: &str, reply: &str) -> i32 {
 
 // The fix-up builder's one commit on the batch's ref, adding `fixed.txt`.
 fn fix_up(w: &World, id: &str) -> String {
-    let name = format!("refs/l7r/batch/{id}");
+    let name = format!("refs/karo/batch/{id}");
     let tree = w.dir.path().join(format!("fix-{id}"));
     let at = tree.to_string_lossy().into_owned();
     git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &name]);
@@ -76,7 +76,7 @@ fn fix_up(w: &World, id: &str) -> String {
 // keeps across a fix-up>`.
 const TOLD: &str = concat!(
     "\t",
-    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); echo "$@|$$L7R_LANE_ATTEMPT|$$L7R_KEPT_ACROSS" >> "$$c/gates""#,
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); echo "$@|$$KARO_LANE_ATTEMPT|$$KARO_KEPT_ACROSS" >> "$$c/gates""#,
     "\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n",
 );
 
@@ -147,7 +147,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     );
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     // the fix-up's tree starts at the candidate, develop's snapshot, at its ref; its builder is owed once, by its repair
-    let candidate = git(&w.clone, &["rev-parse", "refs/l7r/batch/lane-1"]);
+    let candidate = git(&w.clone, &["rev-parse", "refs/karo/batch/lane-1"]);
     assert_eq!(candidate, two);
     let asked = w.owed().pop().unwrap();
     assert!(
@@ -175,7 +175,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     );
     assert_eq!(of(&w, "owed").last().unwrap()["fixup"], json!(fixed));
     // its one dispatch is the tier-cycle agent's, the full commit in its prompt
-    let check_at = l7r_gate_lane_dispatch::review::check_path(&w.common, "lane-1");
+    let check_at = karo_gate_lane_dispatch::review::check_path(&w.common, "lane-1");
     let prompt = format!(
         "its prompt `MODE check: TREE={} BATCH=lane-1 COMMIT={fixed} BUNDLE={}`",
         w.clone.display(),
@@ -183,7 +183,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     );
     assert!(owed.last().unwrap().contains(&prompt), "{owed:?}");
     assert_eq!(fixed.len(), 40, "{fixed}");
-    let bundle = std::fs::read_to_string(l7r_gate_lane_dispatch::review::check_path(
+    let bundle = std::fs::read_to_string(karo_gate_lane_dispatch::review::check_path(
         &w.common, "lane-1",
     ))
     .unwrap();

@@ -15,9 +15,9 @@ const GOOD: &str = "| 2026-10-02 | plan-review | privy | PASS | reads | nothing 
 
 #[test]
 fn a_relative_file_is_taken_from_where_make_ran_else_the_repository() {
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-resolve");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-resolve");
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     let top = std::fs::canonicalize(&*d).unwrap();
     std::fs::create_dir_all(top.join("sub/inner")).unwrap();
     std::fs::write(top.join("here.md"), "").unwrap();
@@ -32,7 +32,7 @@ fn a_relative_file_is_taken_from_where_make_ran_else_the_repository() {
 
 #[test]
 fn lines_shows_at_most_eighty_and_says_how_many() {
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-lines");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-lines");
     let f = d.join("h.md");
     let mut body: String = (1..=90)
         .flat_map(|n| ["- 269 line ".to_owned(), n.to_string(), "\r\n".to_owned()])
@@ -61,7 +61,7 @@ fn lines_shows_at_most_eighty_and_says_how_many() {
 
 #[test]
 fn append_writes_one_line_and_a_newline_only_where_owed() {
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-append");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-append");
     let f = d.join("new/dir/c.md");
     append(&f, "one\n").unwrap();
     append(&f, "two").unwrap();
@@ -93,7 +93,7 @@ fn a_ledger_row_is_linted_and_closed_with_its_cost() {
     assert!(ledger_row_problems(Path::new("/r/dev/other.md"), "| x |").is_empty());
     assert_eq!(with_cost("| a | b |  ", "1 s | 2k"), "| a | b | 1 s | 2k |");
     assert_eq!(with_cost("| a | b", "1 s | 2k"), "| a | b | 1 s | 2k |");
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-cost");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-cost");
     let home = d.to_string_lossy().into_owned();
     assert_eq!(
         agent_cells("nobody", &home).unwrap_err(),
@@ -115,7 +115,7 @@ fn a_ledger_row_is_linted_and_closed_with_its_cost() {
 
 #[test]
 fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-cli");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-cli");
     let cwd = std::fs::canonicalize(&*d).unwrap();
     std::fs::write(cwd.join("c.md"), "a\nb\n").unwrap();
     std::fs::create_dir_all(cwd.join(".tooling/logs")).unwrap();
@@ -182,13 +182,13 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
         std::fs::read_to_string(cwd.join(".tooling/logs/review-ledger/2026-10.md")).unwrap(),
         format!(
             "{}{row} 9 s | 0k in (0k cached) / 0.1k out |\n",
-            l7r_records::ledger::folder::head("2026-10", 1)
+            karo_records::ledger::folder::head("2026-10", 1)
         )
     );
 }
 
 // `make append` run in `cwd` with `vars` as its environment.
-fn run_at(cwd: &Path, a: &[&str], vars: &[(&str, &str)]) -> l7r_gate_core::Reply {
+fn run_at(cwd: &Path, a: &[&str], vars: &[(&str, &str)]) -> karo_gate_core::Reply {
     let map: HashMap<String, String> = vars
         .iter()
         .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
@@ -207,7 +207,7 @@ fn run_at(cwd: &Path, a: &[&str], vars: &[(&str, &str)]) -> l7r_gate_core::Reply
 // stands at its path) is raised naming it.
 #[test]
 fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_raised() {
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-cli-folder");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-cli-folder");
     let cwd = std::fs::canonicalize(&*d).unwrap();
     std::fs::create_dir_all(cwd.join(".tooling/logs")).unwrap();
     let run = |a: &[&str], vars: &[(&str, &str)]| run_at(&cwd, a, vars);
@@ -268,7 +268,7 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
 // sessions into the next numbered part, a pointer line left where they stood, so the queue's filing at its end is not refused.
 #[test]
 fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-handoff");
     let cwd = std::fs::canonicalize(&*d).unwrap();
     let briefs = cwd.join("specs/open/features/487-x/briefs");
     std::fs::create_dir_all(&briefs).unwrap();
@@ -377,7 +377,7 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
 #[test]
 fn a_roll_over_that_cannot_write_names_the_file() {
     use std::os::unix::fs::PermissionsExt as _;
-    let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff-unwritable");
+    let d = karo_gate_core::ci::fixtures::scratch("coord-handoff-unwritable");
     let briefs = d.join("specs/open/features/487-x/briefs");
     std::fs::create_dir_all(&briefs).unwrap();
     let head = briefs.join("handoff.md");

@@ -1,4 +1,4 @@
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{briefed, DEFERRED};

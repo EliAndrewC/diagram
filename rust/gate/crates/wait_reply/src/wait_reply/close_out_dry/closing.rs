@@ -9,8 +9,8 @@ use super::{ends, of_type, prompt_of, scene_run, set_aside, CLAIMS};
 const FAULT: &str = "rust/guard/src/guards/stray.rs::(file)#X";
 const BUNDLE: &str = "runner format-close bundle";
 const JUDGE: &str = "process-format format-close";
-const SAVED: &str = "/t/l7r-close-out/485-T136-format-close.md";
-const NEW: &str = "/t/l7r-close-out/485-T136-format-close-new.md";
+const SAVED: &str = "/t/karo-close-out/485-T136-format-close.md";
+const NEW: &str = "/t/karo-close-out/485-T136-format-close-new.md";
 
 // A run passed by process-format run 1 whose drift step files and names one fault of the code, the closing run owed and finding
 // `count`, `over` the scene's other lists and `steps` the runner's other steps.
@@ -18,7 +18,7 @@ fn closing(args: &Value, count: i64, over: &Value, steps: &Value) -> (String, Ve
     let mut runner = json!({
         "drift1 bundle": [{"line": "BUNDLE", "path": CLAIMS}],
         "drift1 code 1 file": [{"line": "T901"}],
-        "format-close bundle": [{"line": "BUNDLE", "path": "/c/l7r-process-format/9"}],
+        "format-close bundle": [{"line": "BUNDLE", "path": "/c/karo-process-format/9"}],
         "format-close sort": [{"line": "", "text": "", "count": count, "path": NEW}],
         "X-format-close ask": [{"line": "ask:X-format-close", "path": "/b/MANIFEST.md"}],
     });
@@ -58,7 +58,7 @@ fn the_text_written_after_the_last_format_run_is_judged_once_before_the_record()
     ends(&result, "; fallback none");
     assert_eq!(of_type(&calls, "process-format"), 2);
     let ran = prompt_of(&calls, BUNDLE);
-    let cmd = "make process-format-bundle IDENTS=X CHANGED=1 PREVIOUS=/t/l7r-close-out/485-T136-format1.md";
+    let cmd = "make process-format-bundle IDENTS=X CHANGED=1 PREVIOUS=/t/karo-close-out/485-T136-format1.md";
     assert!(ran.contains(cmd), "{ran}");
     let order = [
         "runner drift1 naming",
@@ -70,7 +70,7 @@ fn the_text_written_after_the_last_format_run_is_judged_once_before_the_record()
     let order = order.map(|l| at(&calls, l));
     assert!(order.is_sorted(), "{order:?}");
     let judge = prompt_of(&calls, JUDGE);
-    assert!(judge.contains("/c/l7r-process-format/9/X.md"), "{judge}");
+    assert!(judge.contains("/c/karo-process-format/9/X.md"), "{judge}");
     let record = prompt_of(&calls, "runner record");
     assert!(record.contains(&format!("FORMAT={SAVED} ")), "{record}");
     assert_eq!(of_type(&calls, "verdict-apply"), 0);
@@ -118,14 +118,14 @@ fn the_closing_run_s_findings_are_applied_once_and_the_rest_ruled() {
     assert!(ask.contains(aside) && ask.contains(&bare), "{ask}");
     let record = prompt_of(&calls, "runner record");
     let ruled = "RULED=ask:X-format-close\n";
-    let back = "run it again with FORMAT=/t/l7r-close-out/485-T136-X-format-close-ruling.md";
+    let back = "run it again with FORMAT=/t/karo-close-out/485-T136-X-format-close-ruling.md";
     assert!(record.contains(ruled) && record.contains(back), "{record}");
 
     // any other ruling stops for the session's fixes, the ruling the format verdict of its resume
     over["arbiter"] =
         json!([{"verdict": "continue", "count": 0, "text": "{\"ruling\": \"continue\"}"}]);
     let (result, calls) = closing(&none, 2, &over, &steps);
-    let resume = "format: '/t/l7r-close-out/485-T136-X-format-close-ruling.md'";
+    let resume = "format: '/t/karo-close-out/485-T136-X-format-close-ruling.md'";
     let ok = result.contains("STOPPED at step 4") && result.contains(resume);
     assert!(ok, "{result}");
     assert!(prompt_of(&calls, "runner record").is_empty());
@@ -148,7 +148,7 @@ fn a_closing_run_after_the_third_follows_its_new_ground() {
     let (result, calls) = closing(&none, 0, &over, &none);
     ends(&result, "; fallback none");
     let ran = prompt_of(&calls, BUNDLE);
-    let follows = "PREVIOUS=/t/l7r-close-out/485-T136-format3-new.md";
+    let follows = "PREVIOUS=/t/karo-close-out/485-T136-format3-new.md";
     assert!(ran.contains(follows), "{ran}");
 }
 
@@ -164,13 +164,13 @@ fn a_resume_is_judged_but_for_the_closing_run_s_own_ruling() {
         let (result, calls) = closing(&given, 0, &none, steps);
         ends(&result, "; fallback none");
         let ran = prompt_of(&calls, BUNDLE);
-        let names = "grep -sHm1 '^BUNDLE: ' /t/485-T136-X-format-ruling.md /t/l7r-close-out/485-T136-format-close-new.md";
+        let names = "grep -sHm1 '^BUNDLE: ' /t/485-T136-X-format-ruling.md /t/karo-close-out/485-T136-format-close-new.md";
         assert!(ran.contains(names), "{ran}");
         let record = prompt_of(&calls, "runner record");
         assert!(record.contains(&format!("FORMAT={SAVED} ")), "{record}");
     }
 
-    let own = "/t/l7r-close-out/485-T136-X-format-close-ruling.md";
+    let own = "/t/karo-close-out/485-T136-X-format-close-ruling.md";
     let (result, calls) = closing(&json!({"format": own}), 0, &none, &none);
     ends(&result, "; fallback none");
     assert!(prompt_of(&calls, BUNDLE).is_empty());
@@ -181,15 +181,16 @@ fn a_resume_is_judged_but_for_the_closing_run_s_own_ruling() {
 // The file a command's `<name>=` names, its shell run over the verdicts saved in a scratch directory: each a file name and the time
 // of the run whose bundle it was given on, none for a ruling.
 fn picked(command: &str, name: &str, saved: &[(&str, &str)]) -> String {
-    let dir = l7r_gate_core::ci::fixtures::scratch("close-out-newest");
+    let dir = karo_gate_core::ci::fixtures::scratch("close-out-newest");
     for (file, run) in saved {
-        let bundle =
-            format!("BUNDLE: /c/l7r-process-format/{run}/X.md\nprocess-format: X - 1 finding(s)\n");
+        let bundle = format!(
+            "BUNDLE: /c/karo-process-format/{run}/X.md\nprocess-format: X - 1 finding(s)\n"
+        );
         let ruling = "{\"ruling\": \"continue\"}".to_owned();
         std::fs::write(dir.join(file), if run.is_empty() { ruling } else { bundle }).unwrap();
     }
     let word = command.split_once(name).unwrap().1.lines().next().unwrap();
-    let here = word.replace("/t/l7r-close-out", &dir.to_string_lossy());
+    let here = word.replace("/t/karo-close-out", &dir.to_string_lossy());
     let mut shell = std::process::Command::new("bash");
     let out = shell.arg("-c").arg(format!("printf '%s\\n' {here}"));
     let said = String::from_utf8(out.output().unwrap().stdout).unwrap();
@@ -223,7 +224,7 @@ fn a_resume_follows_and_records_the_newest_verdict_whichever_it_is_given() {
         (run3, &stale[..], run3, run3),
     ];
     for (given, saved, followed, recorded) in cases {
-        let args = json!({"format": format!("/t/l7r-close-out/{given}")});
+        let args = json!({"format": format!("/t/karo-close-out/{given}")});
         let (result, calls) = closing(&args, 0, &none, &nothing);
         ends(&result, "; fallback none");
         let ran = picked(&prompt_of(&calls, BUNDLE), "PREVIOUS=", saved);
@@ -233,7 +234,7 @@ fn a_resume_follows_and_records_the_newest_verdict_whichever_it_is_given() {
         assert_eq!(kept, recorded, "{given}");
     }
     // a ruling saved under another name is known by its text, which names no bundle
-    let args = json!({"format": "/t/l7r-close-out/own.md"});
+    let args = json!({"format": "/t/karo-close-out/own.md"});
     let (_, calls) = closing(&args, 0, &none, &nothing);
     let saved = [("own.md", ""), (run3, t3)];
     let record = prompt_of(&calls, "runner record");
@@ -290,7 +291,7 @@ fn a_closing_run_s_edits_send_the_claims_to_a_triage_again() {
     assert!(order.is_sorted(), "{order:?}");
     // the reply is saved with its bundle's triage.json, which `make procedure-close` reads beside it
     let saved = prompt_of(&calls, "runner triage3 record");
-    let dir = "/t/l7r-close-out/485-T136-triage3";
+    let dir = "/t/karo-close-out/485-T136-triage3";
     let copied = format!("cp /c/triage/triage.json {dir}/triage.json && make claims-triaged KIND=process BUNDLE=/c/triage REPLY={dir}/reply.md");
     let ok = saved.contains(OTHERS) && saved.contains(&copied);
     assert!(ok, "{saved}");
@@ -403,7 +404,7 @@ fn a_ruling_to_go_on_with_the_drift_claims_names_the_args_of_the_next_run() {
     let accept = json!({"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"});
     let over = json!({"drift": [drifted(&[left, fault]), drifted(&[left])], "arbiter": [go_on]});
     let (result, calls) = closing(&none, 2, &over, &thrice());
-    let args = format!("runs close-out again with format: '/t/l7r-close-out/485-T136-format1.md', drift_continued: 'ask:X-drift', filed: ['485 T901 {FAULT}']; last reply");
+    let args = format!("runs close-out again with format: '/t/karo-close-out/485-T136-format1.md', drift_continued: 'ask:X-drift', filed: ['485 T901 {FAULT}']; last reply");
     let ok = result.contains("STOPPED at step 4 - the arbiter ruled continue on the drift claims")
         && result.contains(&args);
     assert!(ok, "{result}");
@@ -415,7 +416,7 @@ fn a_ruling_to_go_on_with_the_drift_claims_names_the_args_of_the_next_run() {
         "arbiter": [accept, go_on],
     });
     let (result, _) = closing(&none, 2, &over, &thrice());
-    let args = format!("format: '/t/l7r-close-out/485-T136-format-close.md', drift_ruled: 'ask:X-drift {LEFT}', drift_continued: 'ask:X-drift-close'; last reply");
+    let args = format!("format: '/t/karo-close-out/485-T136-format-close.md', drift_ruled: 'ask:X-drift {LEFT}', drift_continued: 'ask:X-drift-close'; last reply");
     assert!(result.contains(&args), "{result}");
 
     // so does a stop on the closing run's findings, and a format accept's trigger goes on as `ruled`
@@ -425,7 +426,7 @@ fn a_ruling_to_go_on_with_the_drift_claims_names_the_args_of_the_next_run() {
     let mut steps = thrice();
     steps["format-close sort"] = old;
     let (result, _) = closing(&given, 2, &over, &steps);
-    let args = format!("format: '/t/l7r-close-out/485-T136-X-format-close-ruling.md', drift_ruled: 'ask:X-drift {LEFT}', drift_continued: 'ask:X-drift-close', ruled: 'ask:X-format'; last reply");
+    let args = format!("format: '/t/karo-close-out/485-T136-X-format-close-ruling.md', drift_ruled: 'ask:X-drift {LEFT}', drift_continued: 'ask:X-drift-close', ruled: 'ask:X-format'; last reply");
     assert!(result.contains(&args), "{result}");
 }
 

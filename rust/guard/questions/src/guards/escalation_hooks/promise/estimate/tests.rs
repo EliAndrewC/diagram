@@ -5,12 +5,12 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{estimate, rule};
-use l7r_hooks::protocol::Event;
-use l7r_os::session::Session;
+use karo_hooks::protocol::Event;
+use karo_os::session::Session;
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-estimate-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-estimate-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)

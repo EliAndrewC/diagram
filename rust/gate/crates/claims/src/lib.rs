@@ -1,17 +1,17 @@
-// The research claims' tools: `l7r-gate claims <command>`, which the `make claims-*` targets run, `l7r-gate tunables` and `l7r-gate
+// The research claims' tools: `karo-gate claims <command>`, which the `make claims-*` targets run, `karo-gate tunables` and `karo-gate
 // impl-check`.
 
 pub mod claims;
 
-use l7r_gate_core::{codeid, logs, Reply};
+use karo_gate_core::{codeid, logs, Reply};
+use karo_gate_plan::plan;
+use karo_gate_reviews::reviews;
+use karo_gate_tree::delta;
 use l7r_gate_owed::record;
-use l7r_gate_plan::plan;
-use l7r_gate_reviews::reviews;
-use l7r_gate_tree::delta;
 
 #[cfg(test)]
-use l7r_gate_core::{checks, write_executable};
+use karo_gate_core::{checks, write_executable};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

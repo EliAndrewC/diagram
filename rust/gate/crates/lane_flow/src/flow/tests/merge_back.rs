@@ -5,7 +5,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, DEVELOP, STAGING};
 
@@ -38,7 +38,7 @@ fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
         );
     }
     let lane = w.lane();
-    let introduced = l7r_gate_land_base::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
+    let introduced = karo_gate_land_base::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
@@ -68,7 +68,7 @@ fn main_merged_back_with_a_copy_built_on_since_and_a_list_both_sides_changed_fil
     assert!(w.promote());
     git(&lane, &["fetch", "-q", "origin"]);
     git(&lane, &["checkout", "-q", "--detach", "origin/main"]);
-    assert!(l7r_gate_land_carry::pick_copy(&lane, &change)
+    assert!(karo_gate_land_carry::pick_copy(&lane, &change)
         .unwrap()
         .is_some());
     listed(&lane, &["a.rs", "b.rs", "seams.rs", "c.rs"]);
@@ -82,7 +82,7 @@ fn main_merged_back_with_a_copy_built_on_since_and_a_list_both_sides_changed_fil
     git(&lane, &["update-ref", STAGING, "HEAD"]);
     assert!(w.promote());
     assert_eq!(
-        l7r_lane::lane_log::write::repairs(&w.common),
+        karo_lane::lane_log::write::repairs(&w.common),
         Vec::<serde_json::Value>::new()
     );
     let main = w.tip("origin/main");

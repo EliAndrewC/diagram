@@ -2,7 +2,7 @@
 // with no other row that names a change of it ([`super::beside`]). No run of the frozen snapshot can pass then, while `develop` may
 // answer the rows. So the batch waits ([`WAIT`], `pending`): the runner stops, and no resume or hand-in runs the snapshot again. Once
 // `develop`'s tip is past the snapshot - looked at in a resume and at each step's poll of the open batch - the rows' checks run once on
-// each tip ([`recheck`]: `make land`'s first pass alone, `L7R_LAND_FIRST_PASS`, over the refused attempt's set, in the lane's tree
+// each tip ([`recheck`]: `make land`'s first pass alone, `KARO_LAND_FIRST_PASS`, over the refused attempt's set, in the lane's tree
 // brought onto `origin/main` at that tip):
 //
 // - Where none of those checks refuses there, the batch ends, nothing landed or ejected, with one [`REFORMED`] line naming the rows and
@@ -22,8 +22,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{self, short, DEVELOP};
-use l7r_gate_land_run::FIRST_PASS;
+use karo_gate_land_base::branches::{self, short, DEVELOP};
+use karo_gate_land_run::FIRST_PASS;
 use serde_json::{json, Value};
 
 use super::super::snapshot_base::onto::onto_main;

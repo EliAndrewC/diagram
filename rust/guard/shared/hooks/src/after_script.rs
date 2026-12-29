@@ -14,17 +14,17 @@ use serde_json::{json, Value};
 
 use crate::guards::conflict_marker_hooks::LEADING;
 use crate::protocol::{Answer, Event, OnPass};
-use l7r_base::escape::{enough, reasons_used};
-use l7r_base::make::POS;
-use l7r_base::state::field;
-use l7r_os::tool::ask;
-use l7r_text::regex::Lazy;
-use l7r_text::spelled::{command_at, name_of};
-use l7r_tree_walk::tree::realpath;
-use l7r_tree_walk::tree::written::git_args;
+use karo_base::escape::{enough, reasons_used};
+use karo_base::make::POS;
+use karo_base::state::field;
+use karo_os::tool::ask;
+use karo_text::regex::Lazy;
+use karo_text::spelled::{command_at, name_of};
+use karo_tree_walk::tree::realpath;
+use karo_tree_walk::tree::written::git_args;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // One guard's look.
@@ -131,7 +131,7 @@ fn mark(event: &Event, name: &str) -> Option<PathBuf> {
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || *c == '_')
         .collect();
-    (!id.is_empty()).then(|| std::env::temp_dir().join(format!("l7r-script-start-{id}-{name}")))
+    (!id.is_empty()).then(|| std::env::temp_dir().join(format!("karo-script-start-{id}-{name}")))
 }
 
 // What a command says: its own words, and the text of each file it names (its script).

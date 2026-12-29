@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, no_repo, repo};
+use karo_gate_core::ci::fixtures::{commit, git, no_repo, repo};
 
 use crate::attribute::reds;
 use crate::place::Place;

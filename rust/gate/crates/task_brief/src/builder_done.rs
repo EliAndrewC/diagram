@@ -1,4 +1,4 @@
-// `l7r-gate builder-done`: a pool tree goes to its next task the moment its builder's work is committed. A linked worktree's commit is
+// `karo-gate builder-done`: a pool tree goes to its next task the moment its builder's work is committed. A linked worktree's commit is
 // in the clone's object store, so nothing about carrying, resolving, checking or landing it needs the tree; a tree kept through all of
 // that stands idle while tasks wait in the queue.
 //
@@ -44,14 +44,14 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
+use karo_gate_core::Reply;
+use karo_hooks::guards::conflict_marker_hooks::has_conflict;
 use serde_json::json;
 
 use crate::builder_tree::{self, every_path, read_rows, refused, text, Env, Pool};
 use crate::reply;
-use l7r_gate_task_base::held::{git, REFS};
-use l7r_gate_task_tree::dones::{
+use karo_gate_task_base::held::{git, REFS};
+use karo_gate_task_tree::dones::{
     briefs, build_on, built_on, carry_command, dones, kind_of, name_now, off_staging, pool_log,
     rest, uncarried, whole, Done,
 };
@@ -75,7 +75,7 @@ const OPS: [(&str, &str); 6] = [
 
 // A guard file by its path in the tree: the guard's own list, asked of `/<rel>`.
 pub(crate) fn guard_file(rel: &str) -> bool {
-    l7r_paths::guard_files::named(&format!("/{rel}"))
+    karo_paths::guard_files::named(&format!("/{rel}"))
 }
 
 // `s` as one word of a shell command.
@@ -117,7 +117,7 @@ impl Ask<'_> {
     // The task's done ref after [`REFS`]: `<feature>-<task>`. Another feature's task (`464:T82`, in a repair spanning features) goes
     // under its own feature, because a colon makes no valid ref name and git would keep nothing.
     fn ref_of(&self, task: &str) -> String {
-        l7r_lane::lane_log::ref_name(self.feature, task)
+        karo_lane::lane_log::ref_name(self.feature, task)
     }
 }
 
@@ -158,7 +158,7 @@ fn stands(tree: &Path, doors: &Doors) -> Result<Stands, String> {
     let marked =
         |path: &String| std::fs::read_to_string(tree.join(path)).is_ok_and(|t| has_conflict(&t));
     let marked = paths.iter().map(|(_, p)| p).find(|p| marked(p)).cloned();
-    let since = l7r_base::untracked::since(tree, "HEAD");
+    let since = karo_base::untracked::since(tree, "HEAD");
     let since: Vec<&str> = since.iter().map(String::as_str).collect();
     let form = ["--no-color", "--no-ext-diff", "-U1", "--", "*.rs"];
     let diff = [&["diff"], &since[..], &form].concat();
@@ -191,7 +191,7 @@ fn uncommitted(tree: &Path, a: &Ask) -> String {
         "make builder-tree-release T={tasks} F={} frees the tree",
         a.feature
     );
-    if l7r_text::builder_pool::is_light(tree) {
+    if karo_text::builder_pool::is_light(tree) {
         return format!("{head}. A task that needs code: run no hand-in and no release, and write `RUNNER: a Rust builder takes it` under FOR THE SESSION in the report, which frees this light tree and gives the task to a Rust builder. Otherwise {free}\n");
     }
     format!("{head}; {free}\n")
@@ -400,7 +400,7 @@ impl Found {
 
     // The re-run in the gate script's own form, with no make: a tree whose Makefile holds a conflict's markers cannot run
     // [`Found::command`], since make cannot parse it. It is what the `builder-done` recipe would run: in the tree, `MSG` and `GUARD` in
-    // the environment, `script` the launcher the recipe picks and `L7R_GATE_STALE_OK=1` where it sets it (`stale`).
+    // the environment, `script` the launcher the recipe picks and `KARO_GATE_STALE_OK=1` where it sets it (`stale`).
     #[must_use]
     pub fn script_command(&self, script: &Path, stale: bool) -> String {
         // GUARD= always: the Makefile is a guard file, so a hand-in that changes it is refused without one (`unready`)
@@ -409,7 +409,7 @@ impl Found {
             self.tree.display(),
             quoted(&self.ask().msg()),
             quoted(&self.guard),
-            if stale { " L7R_GATE_STALE_OK=1" } else { "" },
+            if stale { " KARO_GATE_STALE_OK=1" } else { "" },
             script.display(),
             self.tasks.join(","),
             self.feature
@@ -503,8 +503,8 @@ impl Found {
     }
 
     // The tree and its hold, as the registry names them.
-    fn hold(&self) -> l7r_text::builder_pool::Tree {
-        l7r_text::builder_pool::Tree {
+    fn hold(&self) -> karo_text::builder_pool::Tree {
+        karo_text::builder_pool::Tree {
             tree: self.tree.clone(),
             feature: self.feature.clone(),
             tasks: self.held.clone(),
@@ -521,7 +521,7 @@ impl Found {
 
     fn kept_in(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         self.spend();
         let (kept, unkept) = self.keep_refs(sha);
         if handed_in.is_none() && !unkept.is_empty() {
@@ -529,7 +529,7 @@ impl Found {
         }
         self.supersede(&kept);
         self.part("refs", began);
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         builder_tree::log_line(p, &self.done_line(sha, handed_in, env));
         self.part("log", began);
         if !self.rest.is_empty() {
@@ -541,12 +541,12 @@ impl Found {
             (self.doors.release)(p, (a.tasks, a.feature), env)
         });
         // the tasks' starts in this tree end with the hand-in: the work is the lane's (or the landing's) now, not the tree's
-        let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        let ended = || karo_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
         if self.timed("marks", ended) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
         let next = self.timed("next", || {
-            if env.lane_agent && l7r_lane::tiers::run_dispatches(&p.common) {
+            if env.lane_agent && karo_lane::tiers::run_dispatches(&p.common) {
                 RUNNERS_NEXT.to_owned()
             } else {
                 (self.doors.next)(p, a.feature)
@@ -613,7 +613,7 @@ impl Found {
         let a = self.ask();
         let done = |t: &String| format!("{REFS}{}", a.ref_of(t));
         let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
-        let branch = l7r_text::names::branch_of(a.feature, &names);
+        let branch = karo_text::names::branch_of(a.feature, &names);
         let mut kept = vec![format!("refs/heads/{branch}")];
         kept.extend(self.also.iter().map(done));
         self.write_refs(kept, sha)
@@ -678,8 +678,8 @@ impl Found {
         }
         // a light tree's deletion of code, taken with nothing built: the reason it is safe, by which such hand-ins are counted
         let message = self.message();
-        let deletion = l7r_gate_comments::comment_form::deletes::reason(&message);
-        if let Some(said) = deletion.filter(|_| l7r_text::builder_pool::is_light(tree)) {
+        let deletion = karo_gate_comments::comment_form::deletes::reason(&message);
+        if let Some(said) = deletion.filter(|_| karo_text::builder_pool::is_light(tree)) {
             line["deletion"] = json!(said);
         }
         if let Some(base) = handed_in {
@@ -687,7 +687,7 @@ impl Found {
             line["base"] = json!(base);
             // the commit its base stood at, so the correctness tier can hold this commit back for the repair of an ejected one the base held
             if let Some(at) = (self.doors.base_at)(p, tree) {
-                line[l7r_lane::lane_log::built::bases::BASE_AT] = json!(at);
+                line[karo_lane::lane_log::built::bases::BASE_AT] = json!(at);
             }
         }
         line
@@ -732,7 +732,7 @@ impl Found {
     // own hand-in releases it, so no next dispatch is printed.
     fn stays(&self, sha: &str, kept: &[String], handed_in: Option<&str>) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
-        let ended = || l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        let ended = || karo_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks);
         self.timed("marks", ended);
         let rest = self.rest.join(",");
         let lane = handed_in.map_or(String::new(), |_| self.lane_line());
@@ -755,7 +755,7 @@ impl Found {
 // (`builder_tree/launched.rs`); untold, builders took it that they could file nothing more and left the find to the session (S2577).
 pub(crate) const LATE_FIND: &str = "builder-done: a find not filed yet: run make task-add here all the same - it goes onto staging by itself\n";
 
-// `l7r-gate builder-done <tasks> <feature>` from `cwd`, `MSG` and `GUARD` read from the environment.
+// `karo-gate builder-done <tasks> <feature>` from `cwd`, `MSG` and `GUARD` read from the environment.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let var = |n: &str| std::env::var(n).unwrap_or_default();

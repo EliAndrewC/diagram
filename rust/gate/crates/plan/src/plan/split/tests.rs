@@ -1,12 +1,12 @@
 // `plan split` over scratch features: a closed feature's finished sections moved, its review left whole, its report cut; an open feature's open section left; a rerun moves nothing.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
 use super::super::tests::{current, feature_at, git, repo, run, write_json};
-use l7r_records::features::archive;
+use karo_records::features::archive;
 
 // A plan with a general block, a section whose heading names example ids and a task's section with an unreviewed part B.
 const PLAN: &str = "# Plan\n\n## Summary\n\nsum\n\n### T05 (`T=\"T1,T2\"` read as one task)\n\nfive\n\n### T06 (the sixth)\n\nsix\n\n### T06 part B (2026-11-27T07:20Z)\n\nowed\n";
@@ -66,7 +66,7 @@ fn a_closed_feature_s_split_moves_its_sections_cuts_its_report_and_leaves_its_re
     let plan = read(&dir, "plan.md");
     assert!(plan.contains("## Summary") && !plan.contains("### T05") && !plan.contains("### T06"));
     // the review's record is no part of the split: nothing of it is written under `archive/`
-    let left: Value = l7r_records::features::review_record::value(&dir).unwrap();
+    let left: Value = karo_records::features::review_record::value(&dir).unwrap();
     assert_eq!(left, record());
     assert!(!dir.join("archive/plan-review").exists());
     // the report: an index naming its parts

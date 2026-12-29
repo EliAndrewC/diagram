@@ -1,47 +1,47 @@
-# The gate's program for every verb no other area takes (499 T38, the split 499 T31 measured): `l7r-gate-rest`, built from the crates
+# The gate's program for every verb no other area takes (499 T38, the split 499 T31 measured): `karo-gate-rest`, built from the crates
 # its verbs are answered by - the plan, the process claims, the push, the authoring tools, the stamps, the logs, `layout` and `find` - with the checks crate, through which `plan delta` and `plan decide` lint.
 [package]
-name = "l7r_gate_program_rest"
+name = "karo_gate_program_rest"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: as `rust/gate`'s, the push credential's file (feature 449 T93)
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["development-secrets.ini"]
 
 [dependencies]
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_gate_arbiter = { path = "../../crates/arbiter" }
-l7r_gate_author = { path = "../../crates/author" }
-l7r_gate_checks = { path = "../../crates/checks" }
-l7r_gate_ci = { path = "../../crates/ci" }
-l7r_gate_cohort = { path = "../../crates/cohort" }
-l7r_gate_core = { path = "../../crates/core" }
-l7r_gate_diffrun = { path = "../../crates/diffrun" }
-l7r_gate_places = { path = "../../crates/places" }
-l7r_gate_plan = { path = "../../crates/plan" }
-l7r_gate_plan_procedure = { path = "../../crates/plan_procedure" }
-l7r_gate_process_claims = { path = "../../crates/process_claims" }
-l7r_gate_program = { path = "../common" }
-l7r_gate_reviews = { path = "../../crates/reviews" }
-l7r_gate_rustc = { path = "../../crates/rustc" }
-l7r_gate_spec_files = { path = "../../crates/spec_files" }
-l7r_gate_task_base = { path = "../../crates/task_base" }
-l7r_gate_tree = { path = "../../crates/tree" }
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_records = { path = "../../../guard/shared/records" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_gate_arbiter = { path = "../../crates/arbiter" }
+karo_gate_author = { path = "../../crates/author" }
+karo_gate_checks = { path = "../../crates/checks" }
+karo_gate_ci = { path = "../../crates/ci" }
+karo_gate_cohort = { path = "../../crates/cohort" }
+karo_gate_core = { path = "../../crates/core" }
+karo_gate_diffrun = { path = "../../crates/diffrun" }
+karo_gate_places = { path = "../../crates/places" }
+karo_gate_plan = { path = "../../crates/plan" }
+karo_gate_plan_procedure = { path = "../../crates/plan_procedure" }
+karo_gate_process_claims = { path = "../../crates/process_claims" }
+karo_gate_program = { path = "../common" }
+karo_gate_reviews = { path = "../../crates/reviews" }
+karo_gate_rustc = { path = "../../crates/rustc" }
+karo_gate_spec_files = { path = "../../crates/spec_files" }
+karo_gate_task_base = { path = "../../crates/task_base" }
+karo_gate_tree = { path = "../../crates/tree" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_records = { path = "../../../guard/shared/records" }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
+karo_gate_core = { path = "../../crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-gate-rest"
+name = "karo-gate-rest"
 path = "src/main.rs"
 
 [lints]

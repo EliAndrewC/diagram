@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
 
-use l7r_records::features::recent::{is_id, Recent};
+use karo_records::features::recent::{is_id, Recent};
 
 use super::must_raw;
 
@@ -21,7 +21,7 @@ pub(super) fn sizes(tree: &Path, rev: &str, paths: &[&str]) -> Result<Vec<Option
         .fold(String::new(), |all, p| all + rev + ":" + p + "\n");
     let mut git = Command::new("git");
     git.arg("-C").arg(tree).args(["cat-file", "--batch-check"]);
-    let said = l7r_os::spawn::fed(&mut git, ask).map_err(|e| format!("git cat-file: {e}"))?;
+    let said = karo_os::spawn::fed(&mut git, ask).map_err(|e| format!("git cat-file: {e}"))?;
     let said = String::from_utf8_lossy(&said.stdout).into_owned();
     // `<id> blob <bytes>`, or `<what was asked> missing`
     let out: Vec<Option<usize>> = said

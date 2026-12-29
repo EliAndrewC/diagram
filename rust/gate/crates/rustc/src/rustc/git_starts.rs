@@ -1,5 +1,5 @@
 // THE TESTS THAT START THE REAL GIT, COUNTED. A crate's test program tells a file of each `git` it starts, by the test that did
-// (`l7r_os::testkit::git::starting`), and more such tests in one module than the list says are too many: the rule was written down on
+// (`karo_os::testkit::git::starting`), and more such tests in one module than the list says are too many: the rule was written down on
 // 2026-12-16 with nothing to hold it, and ten days later one new module's 39 tests started 1,115 a run. The modules that stood over it when the
 // count began are in `git_starts_standing.txt`, each with its own number, which goes down as they are mended and never up. The number
 // of starts goes on the run's `test` line.
@@ -12,7 +12,7 @@
 // THE LIST IS MADE BY THIS COUNT: `make test-times CRATE="<dir> ..." GIT=1` runs each crate's tests whole, as promotion does, and prints
 // its rows ([`rows`]). The first list was made otherwise, and left ten modules out.
 //
-// NOT SEEN: a `git` started past `l7r_os` (a test's own `Command`, a script, a `make`), and one from a thread a test made, which is counted
+// NOT SEEN: a `git` started past `karo_os` (a test's own `Command`, a script, a `make`), and one from a thread a test made, which is counted
 // for the crate and for no test. A run of the tests that a hand names (`ONLY=`, `AGAIN=`) counts those alone. The coverage run counts nothing.
 //
 // A BUILDER'S RUN OF THE TESTS A CHANGE REACHES (`reaching.rs`) counts a module as a whole run does: where one of its tests started git and the
@@ -30,8 +30,8 @@ use super::run::TESTS;
 use super::{cargo_in, changed, crates, shown, side, start, Ran, World};
 use crate::Reply;
 
-// The variable that names the file, as `l7r_os`'s test build reads it.
-pub(super) const TO: &str = "L7R_GIT_STARTS";
+// The variable that names the file, as `karo_os`'s test build reads it.
+pub(super) const TO: &str = "KARO_GIT_STARTS";
 // The make goals of a builder's own run.
 const BUILDERS: [&str; 2] = ["builder-checks", "rust-test"];
 // What opens promotion's line of a crate past its number; its JSON record follows.
@@ -133,7 +133,7 @@ fn over<'a>(standing: &str, krate: &str, told: &'a str) -> Vec<Past<'a>> {
 // What a builder is told of a module past its number.
 fn refusal(krate: &str, (module, n, most): &Past) -> String {
     format!("rust-checks: {krate}: {n} tests of `{module}` start the real git, {most} may\n  fix: hand the code \
-        its values, or hold the repository in memory (`l7r_gate_core::ci::fixtures::held_repo`, in a guard `l7r_os::testkit::git::run`)\n")
+        its values, or hold the repository in memory (`karo_gate_core::ci::fixtures::held_repo`, in a guard `karo_os::testkit::git::run`)\n")
 }
 
 // Whether the tree's change holds a file of the crate at `dir`: one whose nearest manifest is the crate's.

@@ -89,7 +89,7 @@ fn a_link_on_a_mixed_session_drops_the_named_crates_sessions_and_builds_once_mor
     cache(&profile);
     let first = ran(101, &link_error(&profile));
     let linked = healed(&world, &a, first, LOCK_S, &mut || ran(0, "")).stderr;
-    let dropped = "l7r-gate rust: the link failed on a mixed incremental session (rust-lld: undefined hidden symbol) - a build of this crate was killed while rustc compiled it (feature 451 T336); dropped incremental/dep-ccc, incremental/k-aaa, incremental/k-bbb, .fingerprint/dep-name-fedcba9876543210, .fingerprint/k-0123456789abcdef and built again: linked\n";
+    let dropped = "karo-gate rust: the link failed on a mixed incremental session (rust-lld: undefined hidden symbol) - a build of this crate was killed while rustc compiled it (feature 451 T336); dropped incremental/dep-ccc, incremental/k-aaa, incremental/k-bbb, .fingerprint/dep-name-fedcba9876543210, .fingerprint/k-0123456789abcdef and built again: linked\n";
     assert_eq!(linked, dropped);
     assert_eq!(heals(&root), [0, 0]);
 }
@@ -148,7 +148,7 @@ fn any_other_result_and_a_link_that_names_nothing_of_the_tree_come_back_unbuilt(
     // another cargo holds the build directory: nothing is dropped under it; an overridden target directory is the one read
     let mut world = world;
     world.target_override = Some(world.target.display().to_string());
-    let held = l7r_os::tool::flock_within(&profile.join(".cargo-lock"), 30.0).unwrap();
+    let held = karo_os::tool::flock_within(&profile.join(".cargo-lock"), 30.0).unwrap();
     assert!(held.is_some());
     let waited = healed(&world, &a, ran(101, &link_error(&profile)), 0.0, &mut never);
     let said = waited.stderr;

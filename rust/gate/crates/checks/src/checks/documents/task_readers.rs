@@ -146,7 +146,7 @@ mod tests {
     // Asserts FEATURE_NAMED_BY_NUMBER.whole_id_read.
     #[test]
     fn every_source_under_rust_is_read_and_an_exempt_line_alone_is_left() {
-        let top = l7r_os::tempdir::TempDir::new("task-readers");
+        let top = karo_os::tempdir::TempDir::new("task-readers");
         let seeded = "re(r\"^\\((\\d+) T\\d+\")\nre(r\"(\\d{3}) T\\d+\")\n";
         for name in ["rust/a/src/x.rs", EXEMPT[0].0, "docs/x.rs"] {
             let at = top.join(name);

@@ -100,7 +100,7 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
     let (words, mut env) = cargo_call(world, &args, crates[0], &[], None);
     let slot = slot::around_as(world, step, &crates, &words, &mut env);
     world.shared.wrap(world, &words, &mut env);
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = phase::opened(world, step, &crates, began);
     let ran = keeping(&tolds, &mut || {
         run_in(Some(&world.root), &world.cargo, &words, &env)
@@ -128,7 +128,7 @@ pub(in crate::rustc) fn keeping(tolds: &[&Told], go: &mut dyn FnMut() -> Ran) ->
 
 impl Verdict {
     // The crate's kept result as [`Verdict::ask`] reads it before any build: whether it stands, none where only its test binary can
-    // say. A fresh run (`L7R_RUST_FRESH`) stands on nothing.
+    // say. A fresh run (`KARO_RUST_FRESH`) stands on nothing.
     pub(super) fn standing(
         world: &World,
         cmd: &str,

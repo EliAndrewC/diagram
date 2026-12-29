@@ -1,4 +1,4 @@
-// The lane runner's runs are not the session's. The runner (`l7r-gate lane --work`, detached to init) runs `make builder-brief` in
+// The lane runner's runs are not the session's. The runner (`karo-gate lane --work`, detached to init) runs `make builder-brief` in
 // the coordinator's tree for each task it hands out, and a Stop must not refuse the coordinator's turn over it.
 
 use std::path::Path;
@@ -15,10 +15,10 @@ fn a_make_the_lane_runner_started_is_not_the_session_s() {
     let c = common.to_string_lossy().into_owned();
     w.add(
         40,
-        "l7r-gate",
+        "karo-gate",
         1,
         Path::new("/"),
-        &["/x/l7r-gate", "lane", "--work", &c],
+        &["/x/karo-gate", "lane", "--work", &c],
         None,
     );
     w.add(
@@ -55,10 +55,10 @@ fn a_harness_under_the_runner_still_holds_its_own_run() {
     let w = world("lane-runner-builder");
     w.add(
         40,
-        "l7r-gate",
+        "karo-gate",
         1,
         Path::new("/"),
-        &["/x/l7r-gate", "lane", "--work", "--tier", "check", "/c"],
+        &["/x/karo-gate", "lane", "--work", "--tier", "check", "/c"],
         None,
     );
     w.add(50, "claude", 40, Path::new("/"), &["claude", "-p"], None);
@@ -76,8 +76,8 @@ fn a_harness_under_the_runner_still_holds_its_own_run() {
 #[test]
 fn a_make_of_a_quiet_job_is_not_the_session_s() {
     let w = world("quiet-job");
-    let job = ["/x/l7r-gate", "lane", "--quiet-job", "i", "/s.sh", "land"];
-    w.add(40, "l7r-gate", 1, &w.clone, &job, None);
+    let job = ["/x/karo-gate", "lane", "--quiet-job", "i", "/s.sh", "land"];
+    w.add(40, "karo-gate", 1, &w.clone, &job, None);
     w.add(41, "bash", 40, &w.clone, &["bash", "/s.sh"], None);
     w.add(42, "make", 41, &w.clone, &["make", "done"], None);
     assert_eq!(w.run("Stop"), Vec::new());

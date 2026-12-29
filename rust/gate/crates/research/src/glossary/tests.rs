@@ -3,7 +3,7 @@
 
 use super::{load, unused, Term};
 use crate::fixture::put;
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 
 #[test]
 fn a_glossary_the_import_could_not_build_is_refused() {

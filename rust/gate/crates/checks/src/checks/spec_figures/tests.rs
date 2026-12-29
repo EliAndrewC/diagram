@@ -1,6 +1,6 @@
 // Check 5: a measured figure is derived, not typed.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -21,7 +21,7 @@ fn measured(
     recorded: &Value,
     research: Option<&str>,
     number: u32,
-) -> l7r_os::tempdir::Held<PathBuf> {
+) -> karo_os::tempdir::Held<PathBuf> {
     let root = scratch("figures");
     let dir = root.join(format!("specs/open/features/{number}-a-feature"));
     std::fs::create_dir_all(&dir).unwrap();

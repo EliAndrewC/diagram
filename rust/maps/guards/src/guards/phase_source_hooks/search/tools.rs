@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::filter::{rel_to, Filter, FindTest, RgGlob, Root, Style};
 use super::{Search, Tool};
-use l7r_tree_walk::tree::realpath;
+use karo_tree_walk::tree::realpath;
 // A tool's words parsed: (flag, value) in order, and the positional words. `short` lists the short flags that take a value,
 // `long` the long ones.
 pub(super) fn options(
@@ -277,7 +277,7 @@ fn pathspecs(specs: &[&str], cwd: &str, top: &str) -> (Vec<Root>, Filter) {
         } else {
             format!("{base}/{path}")
         };
-        let rel = l7r_tree_walk::tree::normpath(&joined);
+        let rel = karo_tree_walk::tree::normpath(&joined);
         let rel = if rel == "." { String::new() } else { rel };
         if magic.contains(['!', '^']) || words.contains(&"exclude") {
             filter.specs_out.push(rel);

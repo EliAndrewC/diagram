@@ -76,7 +76,7 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
             got.code,
             got.stdout.is_empty(),
             got.stderr
-                .starts_with("Traceback (most recent call last):\n  l7r-gate reviews census\n"),
+                .starts_with("Traceback (most recent call last):\n  karo-gate reviews census\n"),
         )
     };
     let good = format!("{HEAD}{ROW}");
@@ -161,7 +161,7 @@ fn the_figures_are_printed_as_pythons_format_prints_them() {
 fn a_bad_command_line_is_argparses_exit_two() {
     let got = cli(&args(&["--bogus"]), std::path::Path::new("."));
     assert_eq!((got.code, got.stdout.as_str()), (2, ""));
-    assert!(got.stderr.contains("usage: l7r-gate reviews census"));
+    assert!(got.stderr.contains("usage: karo-gate reviews census"));
 }
 
 // A finding repeated under another `acted on` cell, as two writers of one pass leave it, counts its class and author-missed once.

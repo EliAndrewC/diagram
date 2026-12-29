@@ -1,12 +1,12 @@
 // What a task verb asks of the landing lane, named as the trait [`LaneSteps`], so that neither this crate nor the task program built on
-// it names a lane crate: a task program that held the lane would hold about nine tenths of the gate's lines. `l7r-gate`, which does hold
+// it names a lane crate: a task program that held the lane would hold about nine tenths of the gate's lines. `karo-gate`, which does hold
 // the lane, hands in the lane's own steps (`rust/gate/programs/lane/src/lane_steps.rs`); the task program hands in its own way to reach
 // them (`rust/gate/programs/task/src/lib.rs`).
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::memo::Scope;
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::memo::Scope;
 
 // What a task verb asks of the lane.
 pub trait LaneSteps {

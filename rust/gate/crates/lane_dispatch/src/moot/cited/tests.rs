@@ -3,11 +3,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::Reply;
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::lane_log::{lines_of, mooted};
-use l7r_queue::builder_queue::repairs::open;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::Reply;
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::lane_log::{lines_of, mooted};
+use karo_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 const REASON: &str = "its re-land stands on staging, applied on the arbiter's ruling";
@@ -30,7 +30,7 @@ fn line(l: &Value) -> String {
 fn world(tag: &str, rows: &[Value]) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-x", &["T01 a task"]);
+    karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-x", &["T01 a task"]);
     git(dir.path(), &["add", "-A"]);
     git(dir.path(), &["commit", "-qm", "c"]);
     commit(dir.path(), "rust/a.rs", "fn a() {\n    one();\n}\n");
@@ -44,10 +44,10 @@ fn world(tag: &str, rows: &[Value]) -> World {
     git(dir.path(), &["update-ref", "refs/heads/staging", &main]);
     put(dir.path(), ".git/builder-pool.log", "");
     let eject = json!({"utc": "2026-12-16T16:10:24Z", "event": "eject", "of_batch": "lane-554", "change": change, "repair": "r60", "why": "arbiter"});
-    put(dir.path(), ".git/l7r-lane/lane.jsonl", &line(&eject));
+    put(dir.path(), ".git/karo-lane/lane.jsonl", &line(&eject));
     let entry = json!({"utc": "2026-12-16T16:10:24Z", "repair": "r60", "feature": "464-x", "tasks": ["T01"], "kind": "fix", "ejected": [change], "batch": "lane-554", "why": "arbiter", "units": [UNIT], "attempt": "ask:lane-464-T01"});
-    put(dir.path(), ".git/l7r-lane/repairs.jsonl", &line(&entry));
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    put(dir.path(), ".git/karo-lane/repairs.jsonl", &line(&entry));
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let text: String = rows.iter().map(line).collect();
     put(
         &coordinator,
@@ -71,7 +71,7 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
     // A commit of `message` on `branch` (moved to it), its parent that branch's tip.
@@ -110,7 +110,7 @@ impl World {
 #[test]
 fn an_arbiter_s_repair_a_staging_commit_names_citing_its_ruling_is_moot() {
     let w = world("moot-cited", &[row(TRIGGER, "continue")]);
-    let msg = format!("464 T01: the change re-landed (repair r60) - applied from refs/l7r/hand-in/464-T01 by the round arbiter's ruling {TRIGGER}");
+    let msg = format!("464 T01: the change re-landed (repair r60) - applied from refs/karo/hand-in/464-T01 by the round arbiter's ruling {TRIGGER}");
     let sha = w.commit_on("refs/heads/staging", &msg);
     assert!(open(&w.common).iter().any(|r| r.id == "r60"));
     let r = w.moot("r60");
@@ -189,7 +189,7 @@ fn an_unwritable_log_writes_nothing_and_says_so() {
         "refs/heads/staging",
         &format!("464 T01: repair r60 on {TRIGGER}"),
     );
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir_all(&log).unwrap();
     let r = w.moot("r60");

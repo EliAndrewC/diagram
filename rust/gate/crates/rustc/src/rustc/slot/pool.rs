@@ -3,7 +3,7 @@
 // module are in `docs/process/audits/build-slot.md`, its parts 3 to 6; a builder's gate build's are in
 // `docs/process/audits/declined-rust-compile-levers.md`.
 //
-// So the machine has ONE pool of compiler tokens (the setting `compiler-places`, or `L7R_BUILD_TOKENS`), files `token-<i>` beside the slot files, each held by an
+// So the machine has ONE pool of compiler tokens (the setting `compiler-places`, or `KARO_BUILD_TOKENS`), files `token-<i>` beside the slot files, each held by an
 // `flock(2)` of its open file - a holder that dies, killed or not, frees its tokens with no daemon and nothing to clear. Every
 // cargo a slot's take starts joins the pool through a GNU make jobserver of its own: a fifo (`jobserver-<pid>-<n>`) named to it by
 // `CARGO_MAKEFLAGS` and `MAKEFLAGS` as `--jobserver-auth=fifo:<path>`, which cargo joins and hands on to each rustc it starts. The
@@ -17,11 +17,11 @@
 // tokens back for the critical path. A flock is freed by its holder's death, and a call's broker takes only the tokens its run may
 // (below), so both hold. The pool is still one machine-wide count; only the fifo is per call.
 //
-// THE RESERVED TOKENS (`L7R_BUILD_TOKENS_RESERVED`): tokens `0..k` start only a run marked `L7R_BUILD_CRITICAL` - the correctness
+// THE RESERVED TOKENS (`KARO_BUILD_TOKENS_RESERVED`): tokens `0..k` start only a run marked `KARO_BUILD_CRITICAL` - the correctness
 // tier's checks and the lane gate's builds (`lane_tier::snapshot::command` and `lane_base::ask::in_tree`) - so a promotion or a
 // landing has k to start on; every other call starts from past them, and never has fewer than one token to start on.
 //
-// THE LANE'S OWN TOKENS (`L7R_BUILD_TOKENS_EXPRESS`): the ones just past the reserve start a small-lane build, or a critical one,
+// THE LANE'S OWN TOKENS (`KARO_BUILD_TOKENS_EXPRESS`): the ones just past the reserve start a small-lane build, or a critical one,
 // and no other; the lane asks them where no common one is free - so a short build starts while the long ones hold every token they
 // may. Without them the lane's builds had their place and then waited minutes for a token. At the defaults: 0-1 the critical
 // path's, 2-3 the lane's, 4-7 common (a count set past eight adds common ones alone); of the four left under an 8 GiB memory limit the lane and the long builds have one each,
@@ -45,7 +45,7 @@
 // or lowered with the limit, or with the memory in use past the ninth token's line. IT COMES BACK as soon as the build could grow by a
 // common token, which becomes its first in the lent one's stead ([`Broker::look`]); while other builds wait for those it keeps the
 // lent one to its end, unless a critical build holds the place below it: then the next common one free is the borrower's before any
-// other build's but a critical one's first ([`Pool::regained`]), so that the next critical build has a place. Its back-out: `echo off > ~/.cache/l7r-build-slots/lend-idle` (`docs/process/audits/build-slot/part-8.md`).
+// other build's but a critical one's first ([`Pool::regained`]), so that the next critical build has a place. Its back-out: `echo off > ~/.cache/karo-build-slots/lend-idle` (`docs/process/audits/build-slot/part-8.md`).
 //
 // THE NINTH TOKEN: one more file, `token-quick`, past the count - a small-lane or critical build's FIRST token alone, where every other it may
 // start on is held, since a short build often waited longer for a token than it ran. It has no number, so no look over the counted
@@ -64,12 +64,12 @@
 // left unread or returned by cargo, and no other build grows meanwhile. A FIRST token does not give way to it: critical builds run
 // for more than half of a busy day, and ordinary ones would stand still through them.
 //
-// A BUILDER'S GATE BUILD GOES FIRST: a builder waits on its tree's `l7r-gate` build, which beside other compiles runs at several
+// A BUILDER'S GATE BUILD GOES FIRST: a builder waits on its tree's `karo-gate` build, which beside other compiles runs at several
 // times the length it has alone. So that build (`build-slot.sh`'s `_build_slot_gate`, the shell's alone; a hand-in's tool builds in
 // a builder's tree count as one) marks its wait for a first token on [`GATE`], which a long build's first gives way to as to a
 // short one's, and while it is short of a further token it holds [`GATE_MORE`], which every build's growth here gives way to - a
 // critical build's alone excepted, which still grows first. The count stands; a
-// token given there is one another compile waits for. Its back-out: `echo off > ~/.cache/l7r-build-slots/gate-first`.
+// token given there is one another compile waits for. Its back-out: `echo off > ~/.cache/karo-build-slots/gate-first`.
 //
 // SO DOES A PRIORITIZED TASK'S (`first.rs`): a long build of its tree marks [`GATE`] for its wait too and does not give way to that mark
 // itself. Its tickets are of a kind of their own, so it stands behind no longer waiter off the list, only behind an older one on it. It
@@ -100,32 +100,32 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_gate_rustc_base::line::Line;
+use karo_gate_rustc_base::line::Line;
 
 use super::mark;
 use super::ticket::{self, Ticket};
 use crate::rustc::target_lock::Turn;
 
 // How many compiler tokens the machine has, for one run: over the machine's setting (`make tiers SET=compiler-places=`,
-// `l7r_lane::compiler_places`), which stands over the default. `0` is no pool (cargo's own -j: a back-out, never a setting).
-pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
+// `karo_lane::compiler_places`), which stands over the default. `0` is no pool (cargo's own -j: a back-out, never a setting).
+pub(in crate::rustc) const TOKENS: &str = "KARO_BUILD_TOKENS";
 // PROCESS: COMPILER_PLACES_SHARED.one_pool
 // THE COUNT (UNRESEARCHED, a knob for the process reviewer): eight. A line fitted to measured builds (3.83 GiB with no rustc, 0.235
 // GiB for each) puts eight at 5.7 GiB, well under memguard's kill at about 9.3. Each crate's own peak is unmeasured, and would
 // judge it.
-pub(in crate::rustc) const TOKENS_DEFAULT: usize = l7r_lane::compiler_places::TOKENS;
+pub(in crate::rustc) const TOKENS_DEFAULT: usize = karo_lane::compiler_places::TOKENS;
 // How many of them only a run marked critical takes.
-pub(in crate::rustc) const RESERVED: &str = "L7R_BUILD_TOKENS_RESERVED";
+pub(in crate::rustc) const RESERVED: &str = "KARO_BUILD_TOKENS_RESERVED";
 // PROCESS: COMPILER_PLACES_SHARED.critical_first
 // THE RESERVE (UNRESEARCHED, the setting `critical-places`): two.
-pub(in crate::rustc) const RESERVED_DEFAULT: usize = l7r_lane::compiler_places::CRITICAL.unset;
+pub(in crate::rustc) const RESERVED_DEFAULT: usize = karo_lane::compiler_places::CRITICAL.unset;
 // How many past those start a small-lane build or a critical one, and no other.
-pub(in crate::rustc) const EXPRESS: &str = "L7R_BUILD_TOKENS_EXPRESS";
+pub(in crate::rustc) const EXPRESS: &str = "KARO_BUILD_TOKENS_EXPRESS";
 // PROCESS: COMPILER_PLACES_SHARED.short_builds_apart
 // THE LANE'S SHARE (the setting `short-places`): two, one for each of the lane's places, MEASURED by a replay of 12 h at its
 // worst case, a long build holding every common token to its end: lane builds wait 509 min for a token at one, 64 at two and 2 at
 // three (`docs/process/audits/build-slot/part-4.md`). Each is one fewer of the long builds' six, which the replay does not charge.
-pub(in crate::rustc) const EXPRESS_DEFAULT: usize = l7r_lane::compiler_places::SHORT.unset;
+pub(in crate::rustc) const EXPRESS_DEFAULT: usize = karo_lane::compiler_places::SHORT.unset;
 // The variables cargo reads its jobserver from (`CARGO_MAKEFLAGS` first); both set so a make between reads it too.
 pub(in crate::rustc) const FLAGS: [&str; 2] = ["CARGO_MAKEFLAGS", "MAKEFLAGS"];
 // The files a waiter for its first token holds a shared lock on, as many as its rank: the common tokens' (every waiter's), the lane's own
@@ -161,7 +161,7 @@ const TOKEN: u8 = b'+';
 extern "C" {
     fn mkfifo(path: *const std::ffi::c_char, mode: u32) -> i32;
 }
-pub(in crate::rustc) use l7r_os::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
+pub(in crate::rustc) use karo_os::os_lock::{LOCK_EX, LOCK_NB, LOCK_SH, LOCK_UN};
 // Linux's `O_NONBLOCK` (the same on x86_64 and aarch64).
 // PROCESS: NONE
 const O_NONBLOCK: i32 = 0o4000;
@@ -205,7 +205,7 @@ pub(in crate::rustc) struct Follows {
 }
 
 impl Pool {
-    // The pool under `dir` as the run's environment has it: none at `L7R_BUILD_TOKENS=0`; `critical` takes the reserved tokens too.
+    // The pool under `dir` as the run's environment has it: none at `KARO_BUILD_TOKENS=0`; `critical` takes the reserved tokens too.
     pub(in crate::rustc) fn of(
         env: &dyn Fn(&str) -> Option<String>,
         dir: &Path,
@@ -213,11 +213,11 @@ impl Pool {
     ) -> Option<Self> {
         let knob = |k: &str, d: usize| env(k).and_then(|v| v.trim().parse().ok()).unwrap_or(d);
         // PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
-        let laid = |l: l7r_lane::compiler_places::Laid| l.read(dir).unwrap_or(l.unset);
-        let count = knob(TOKENS, laid(l7r_lane::compiler_places::PLACES));
+        let laid = |l: karo_lane::compiler_places::Laid| l.read(dir).unwrap_or(l.unset);
+        let count = knob(TOKENS, laid(karo_lane::compiler_places::PLACES));
         let most = count.saturating_sub(1);
-        let reserved = knob(RESERVED, laid(l7r_lane::compiler_places::CRITICAL)).min(most);
-        let express = knob(EXPRESS, laid(l7r_lane::compiler_places::SHORT)).min(most - reserved);
+        let reserved = knob(RESERVED, laid(karo_lane::compiler_places::CRITICAL)).min(most);
+        let express = knob(EXPRESS, laid(karo_lane::compiler_places::SHORT)).min(most - reserved);
         (count > 0).then(|| Self {
             dir: dir.to_path_buf(),
             count,
@@ -284,7 +284,7 @@ impl Pool {
 
     // The tokens the machine has at this look.
     fn counted(&self) -> usize {
-        use l7r_gate_memory::mem_limit;
+        use karo_gate_memory::mem_limit;
         self.cgroup.as_ref().map_or(self.count, |cg| {
             let limit = mem_limit::live(cg, &self.dir, std::time::SystemTime::now());
             mem_limit::tokens(limit, self.count)
@@ -368,7 +368,7 @@ impl Pool {
     fn room(&self) -> bool {
         self.cgroup.as_ref().is_some_and(|cg| {
             self.counted() == self.count
-                && l7r_gate_memory::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now())
+                && karo_gate_memory::mem_limit::quick(cg, &self.dir, std::time::SystemTime::now())
         })
     }
 
@@ -528,7 +528,7 @@ impl Pool {
                 ));
                 idle = super::orphan::swept(Path::new("/proc"), &self.dir, &idle, w.say);
             }
-            l7r_os::arena::settle();
+            karo_os::arena::settle();
             std::thread::sleep(w.poll);
         };
         let stood = Line::stood(&line.began, &line.pool.kind(), line.since);
@@ -593,7 +593,7 @@ fn index(file: &File) -> Option<usize> {
 }
 
 pub(in crate::rustc) fn locked(file: &File, op: i32) -> bool {
-    l7r_os::os_lock::asked(file, op).unwrap_or(false)
+    karo_os::os_lock::asked(file, op).unwrap_or(false)
 }
 
 // A call joined to the pool: its first token and its fifo's broker, which frees every token it holds and removes the fifo when

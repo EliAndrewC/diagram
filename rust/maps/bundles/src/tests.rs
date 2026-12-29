@@ -1,8 +1,8 @@
 // The program's verbs, each asked as the round arbiter asks it.
 
-use l7r_gate_core::ci::fixtures::{commit_all, put};
-use l7r_gate_core::record::bundle::tests::held as scratch;
-use l7r_gate_core::record::testkit::edit_everything;
+use karo_gate_core::ci::fixtures::{commit_all, put};
+use karo_gate_core::record::bundle::tests::held as scratch;
+use karo_gate_core::record::testkit::edit_everything;
 use serde_json::json;
 
 use super::*;
@@ -22,7 +22,7 @@ fn said(root: &Path, verb: &str, on: &Value) -> String {
 #[test]
 fn the_projects_list_names_every_verb_and_no_other() {
     let list = include_str!("../../../../.settings/project/bundles.toml");
-    let opening = "\"scripts/gates/l7r-gate.sh project rust/maps/bundles bundles ";
+    let opening = "\"scripts/gates/karo-gate.sh project rust/maps/bundles bundles ";
     let listed: Vec<String> = list
         .lines()
         .filter(|l| !l.starts_with('#'))
@@ -115,7 +115,7 @@ fn what_is_no_verb_or_no_json_is_said() {
         none.code == 2
             && none
                 .stderr
-                .starts_with("usage: l7r-maps-bundles bundles subject-files|")
+                .starts_with("usage: karo-maps-bundles bundles subject-files|")
     );
     let broken = run(&root, "question", &mut "{".as_bytes());
     assert!(broken.code == 1 && broken.stderr.contains("its input is no JSON"));

@@ -1,11 +1,11 @@
 // What the reports read of a transcript, kept beside it: its model calls with their tokens, its `Bash` calls' commands, the notices of its
 // background runs and the runs it stopped, a line each. A transcript is only ever appended to, so a later report reads the kept rows and
-// the bytes added since (`l7r_base::transcript::grown`).
+// the bytes added since (`karo_base::transcript::grown`).
 //
 // WHY. A week's report read about 9 GB of transcripts anew each time, 87 of its 217 s of processor time (2026-12-25), and all but the last
 // hours of them had not changed since the report before.
 //
-// The rows are kept in the session's own directory, `<sid>/l7r-kept-rows/<stamp>/<transcript's name>`, and go with it; a session with no such
+// The rows are kept in the session's own directory, `<sid>/karo-kept-rows/<stamp>/<transcript's name>`, and go with it; a session with no such
 // directory has no agent's transcript and is read whole. No row is cut to a report's window here: each report cuts its own.
 //
 // Kept rows are read again only by the code that wrote them: their stamp is of the source of everything that decides a row ([`SOURCES`]).
@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::SystemTime;
 
-use l7r_base::transcript::grown::{self, Kept};
-use l7r_event_log::guards::event_log_hooks::session_names;
+use karo_base::transcript::grown::{self, Kept};
+use karo_event_log::guards::event_log_hooks::session_names;
 use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
@@ -305,7 +305,7 @@ fn uses_of(content: Option<&Value>) -> Uses {
 // Where the rows under `stamp` are kept in the directory `session`, made if it is not there. Making it takes away every other stamp's rows
 // but the last used ones', and the files of before S1865, which stood beside the directories: 48 MB a stamp for nine days (2026-12-26).
 fn kept_dir(session: &Path, stamp: &str) -> PathBuf {
-    let all = session.join("l7r-kept-rows");
+    let all = session.join("karo-kept-rows");
     let own = all.join(stamp);
     if let Ok(dir) = File::open(&own) {
         // a report that finds nothing new writes nothing, and has used them all the same

@@ -1,6 +1,6 @@
 // The check's self-test, over a record of its own: its rows name question files, and retired forms, that are not the record's.
 
-use l7r_gate_tree::checks::scratch;
+use karo_gate_tree::checks::scratch;
 
 use super::super::Outcome;
 use super::{exempt, line_problems, Forms, Mapping, MAPPING};

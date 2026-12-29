@@ -418,7 +418,7 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/results/2026-12-25T06-38-00Z/commands.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

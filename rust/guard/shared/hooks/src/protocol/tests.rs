@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 
 use super::{run, Answer, Event, Guard, Reply, REFUSED};
-use l7r_os::session::Session;
+use karo_os::session::Session;
 
 fn bash(command: &str) -> Event {
     Event {
@@ -289,7 +289,7 @@ fn every(_: &Event, _: &Session) -> Vec<Answer> {
 // Asserts GUARD_MESSAGE_TERSE.budget_by_kind.
 #[test]
 fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
-    let d = l7r_os::tempdir::TempDir::new("protocol-corpus");
+    let d = karo_os::tempdir::TempDir::new("protocol-corpus");
     let g = |events: &'static [&'static str]| Guard {
         name: "kept-hooks",
         events,
@@ -299,14 +299,14 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
     // no corpus named: nothing is written
     let _ = run(&mut bash("x"), &[g(&["PreToolUse"])]);
     assert!(!d.join("messages.jsonl").exists());
-    l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m").as_os_str());
+    karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("m").as_os_str());
     let _ = run(&mut bash("x"), &[g(&["PreToolUse"])]);
     let mut prompt = Event {
         name: "UserPromptSubmit".to_owned(),
         input: json!({}),
     };
     let _ = run(&mut prompt, &[g(&["UserPromptSubmit"])]);
-    l7r_text::env::unset("L7R_MESSAGE_CORPUS");
+    karo_text::env::unset("KARO_MESSAGE_CORPUS");
     let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap();
     let lines: Vec<Value> = kept
         .lines()
@@ -333,9 +333,9 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
     assert_eq!(lines[0]["guard"], "kept-hooks");
     // a corpus that cannot be opened keeps nothing and decides as before
     std::fs::write(d.join("file"), "").unwrap();
-    l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("file").as_os_str());
+    karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("file").as_os_str());
     assert_eq!(run(&mut bash("x"), &[g(&["PreToolUse"])]).code, 2);
-    l7r_text::env::unset("L7R_MESSAGE_CORPUS");
+    karo_text::env::unset("KARO_MESSAGE_CORPUS");
 }
 
 // An answer said outside `run`, as the Stop's idle check says its block, is kept as a hook's is where a suite names a corpus, and
@@ -343,13 +343,13 @@ fn a_suite_run_keeps_each_message_for_its_budget_and_a_session_keeps_none() {
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn an_answer_said_outside_run_is_kept_only_under_a_suite_s_corpus() {
-    let d = l7r_os::tempdir::TempDir::new("protocol-said");
+    let d = karo_os::tempdir::TempDir::new("protocol-said");
     let said = Answer::Refuse("idle".to_owned());
     super::keep_said("set-down-hooks", "Stop", &said);
     assert!(!d.join("m").exists());
-    l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m").as_os_str());
+    karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("m").as_os_str());
     super::keep_said("set-down-hooks", "Stop", &said);
-    l7r_text::env::unset("L7R_MESSAGE_CORPUS");
+    karo_text::env::unset("KARO_MESSAGE_CORPUS");
     let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap();
     let line: Value = serde_json::from_str(kept.trim_end()).unwrap();
     assert_eq!(
@@ -382,8 +382,8 @@ fn stop_guard(name: &'static str, decide: fn(&Event, &Session) -> Vec<Answer>) -
 // Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn each_guard_of_a_stop_leaves_a_timing_row() {
-    let d = l7r_os::tempdir::TempDir::new("protocol-timing");
-    l7r_text::env::set("GUARD_LOG_DIR", d.path().as_os_str());
+    let d = karo_os::tempdir::TempDir::new("protocol-timing");
+    karo_text::env::set("GUARD_LOG_DIR", d.path().as_os_str());
     let rows = || {
         std::fs::read_to_string(d.join("stop-timing.tsv"))
             .unwrap_or_default()
@@ -437,10 +437,10 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
     stop.name = "SubagentStop".to_owned();
     run(&mut stop, &[stop_guard("held-hooks", hold)]);
     assert_eq!(rows()[3][1], "SubagentStop");
-    l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("corpus").as_os_str());
+    karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("corpus").as_os_str());
     run(&mut stop, &[stop_guard("held-hooks", hold)]);
-    l7r_text::env::unset("L7R_MESSAGE_CORPUS");
-    l7r_text::env::unset("GUARD_LOG_DIR");
+    karo_text::env::unset("KARO_MESSAGE_CORPUS");
+    karo_text::env::unset("GUARD_LOG_DIR");
     assert_eq!(rows().len(), 5);
 }
 
@@ -464,7 +464,7 @@ fn once(e: &Event, _: &Session) -> Vec<Answer> {
 // Catches a notice said once that a refused call used up; with no record to keep, it is said at each call.
 #[test]
 fn a_notice_said_once_is_said_again_where_the_call_was_refused() {
-    let d = l7r_os::tempdir::TempDir::new("protocol-notice-once");
+    let d = karo_os::tempdir::TempDir::new("protocol-notice-once");
     let at = d.join("said.json");
     let mut call = bash(&at.to_string_lossy());
     assert_eq!(run(&mut call, &[guard(once), guard(refuse)]).code, 2);
@@ -477,7 +477,7 @@ fn a_notice_said_once_is_said_again_where_the_call_was_refused() {
 // A guard's kept write is applied only when no guard refuses or holds the call, whichever guard decides first.
 #[test]
 fn a_kept_write_waits_for_the_call_to_pass() {
-    let d = l7r_os::tempdir::TempDir::new("protocol-on-pass");
+    let d = karo_os::tempdir::TempDir::new("protocol-on-pass");
     let at = d.join("mark");
     let call = || bash(&at.to_string_lossy());
     let refused = run(&mut call(), &[guard(refuse), guard(keeps)]);
@@ -493,8 +493,8 @@ fn a_kept_write_waits_for_the_call_to_pass() {
 // asked of a program kept under the asking guard's name too, where no review of it is owed.
 #[test]
 fn a_listed_program_s_guards_are_a_part_of_the_guard_that_asks_it() {
-    let d = l7r_os::tempdir::TempDir::new("protocol-part");
-    l7r_text::env::set("GUARD_LOG_DIR", d.path());
+    let d = karo_os::tempdir::TempDir::new("protocol-part");
+    karo_text::env::set("GUARD_LOG_DIR", d.path());
     let stop = |more: Value| Event {
         name: "Stop".to_owned(),
         input: more,
@@ -504,7 +504,7 @@ fn a_listed_program_s_guards_are_a_part_of_the_guard_that_asks_it() {
     let rows = std::fs::read_to_string(d.join("stop-timing.tsv")).unwrap();
     let names: Vec<&str> = rows.lines().filter_map(|l| l.split('\t').nth(2)).collect();
     assert_eq!(names, ["listed-hooks/g"]);
-    l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+    karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("m"));
     run(&mut stop(json!({ super::ONLY: "x" })), &[guard(refuse)]);
     assert!(!d.join("m").exists());
     run(&mut stop(json!({})), &[guard(refuse)]);

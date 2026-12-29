@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{concerns, uncited, worked, Fix, Named};
 use crate::pool_hold::run;
@@ -24,7 +24,7 @@ fn fix(root: &Path) -> Fix<'_> {
 fn tasks(root: &Path, feature: &str, text: &str) {
     let d = root.join("specs/open/features").join(feature);
     std::fs::create_dir_all(&d).unwrap();
-    l7r_os::testkit::tasks::put(&d, text);
+    karo_os::testkit::tasks::put(&d, text);
 }
 
 // 490, the ruling's feature, and 495, whose T21 cites the ruling.
@@ -153,7 +153,7 @@ fn a_fix_whose_task_became_a_standalone_one_is_worked_where_a_builder_holds_it()
     std::fs::create_dir_all(&alone).unwrap();
     let text = "---\nid: S7\ntitle: the fix\ntype: Lane\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), text).unwrap();
-    let map = root.join(l7r_records::features::moved::MAP);
+    let map = root.join(karo_records::features::moved::MAP);
     std::fs::write(map, "495 T30\tS7\t2026-12-25\n").unwrap();
     let pending = ("495".to_owned(), "T30".to_owned());
     assert!(!worked(fix(root), root, Some(&pending)));

@@ -1,9 +1,9 @@
 // A PROCESS CHANGE'S LOOK, FILED THROUGH THE FLOW: a trigger stands on `develop`, its look is taken, and the record stands on `staging` by
 // the same filing a handout starts beside itself, the coordinator's tree left as it was.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_filing::file_staged::file_beside;
-use l7r_gate_process_checks::checks::process_idents::looks::take::{take, World as Looks};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_filing::file_staged::file_beside;
+use karo_gate_process_checks::checks::process_idents::looks::take::{take, World as Looks};
 
 use super::{World, DEVELOP, STAGING};
 
@@ -24,7 +24,7 @@ fn a_look_s_record_is_filed_onto_staging() {
     git(&lane, &["commit", "-qm", "900: a trigger"]);
     git(&lane, &["update-ref", STAGING, "HEAD"]);
     git(&lane, &["update-ref", DEVELOP, "HEAD"]);
-    let log = l7r_text::names::lane_dir(&w.common).join(l7r_text::names::LANE_LOG);
+    let log = karo_text::names::lane_dir(&w.common).join(karo_text::names::LANE_LOG);
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let had = std::fs::read_to_string(&log).unwrap_or_default();
     let tip = w.tip(DEVELOP);
@@ -37,7 +37,7 @@ fn a_look_s_record_is_filed_onto_staging() {
         let said = file_beside(&w.coordinator, sha);
         (said.code == 0).then_some(()).ok_or(said.stderr)
     };
-    let now = l7r_os::iso::epoch("2026-12-01T04:00:00Z");
+    let now = karo_os::iso::epoch("2026-12-01T04:00:00Z");
     let looks = Looks {
         tree: &w.coordinator,
         common: &w.common,

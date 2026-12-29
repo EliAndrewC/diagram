@@ -1,4 +1,4 @@
-// News for the GM that a helper handed the session, on the owed list since the runner wrote it there (`l7r_lane::owed_due::news`). It is told
+// News for the GM that a helper handed the session, on the owed list since the runner wrote it there (`karo_lane::owed_due::news`). It is told
 // at their next message or some hours on, and a session that judged it could wait longer let it go: on 2026-12-26 a question for the GM,
 // asleep then, was answered "NOT NEEDED" and stood nowhere after. So it stays till a message to them holds it, which is read here at each
 // Stop, or till the session quotes their answer to it, which is looked up in the transcripts (`make owed-done ID= ANSWERED=`). A reason of
@@ -6,10 +6,10 @@
 
 use std::path::Path;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::Event;
-use l7r_lane::owed_due::{stamp, GM_NEWS};
-use l7r_lane_facts::turns::transcripts;
+use karo_base::state::field;
+use karo_hooks::protocol::Event;
+use karo_lane::owed_due::{stamp, GM_NEWS};
+use karo_lane_facts::turns::transcripts;
 use serde_json::{json, Value};
 
 use super::super::complaint::moment::{holds as quotes, utc};

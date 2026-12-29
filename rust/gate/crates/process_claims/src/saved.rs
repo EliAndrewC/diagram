@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-use l7r_gate_core::split_doc;
+use karo_gate_core::split_doc;
 
 use crate::record::repo::{read_universal, Fail};
 use crate::rows::Index;
@@ -47,7 +47,7 @@ pub fn keep_unread(
         for k in &keys {
             rows.insert((*k).clone(), index[k.as_str()].clone());
         }
-        o.warn(&format!("claims: {} row(s) of {path} kept as they stood: this tool finds no claim there, and the file moved or still holds some. A tool older than this tree misreads it: run the command again with L7R_GATE_OWN_BUILD=1", keys.len()));
+        o.warn(&format!("claims: {} row(s) of {path} kept as they stood: this tool finds no claim there, and the file moved or still holds some. A tool older than this tree misreads it: run the command again with KARO_GATE_OWN_BUILD=1", keys.len()));
     }
     Ok(())
 }

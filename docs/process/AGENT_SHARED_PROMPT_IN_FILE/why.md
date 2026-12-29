@@ -50,7 +50,7 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   passes without its blocks being compared.
 - **`prompts_compared`: type and model, because the fix is that type's file.** Another type has another system prompt, so the two
   could share nothing whatever their prompts held. The guard keeps the prompts it passed under the git directory, in
-  `l7r-agent-prompts/`, a file a session. `KEEP`, 30 prompts, and `CAP`, 65,536 characters of each, are GUESSES no measurement
+  `karo-agent-prompts/`, a file a session. `KEEP`, 30 prompts, and `CAP`, 65,536 characters of each, are GUESSES no measurement
   sized: a repeat of an older prompt, or past the cut, is not seen. Why the comparison also stops at the session and at the
   model is unexplained. A store that cannot be read passes the prompt. The headless fourth launch that
   `repeated_block_refused` names is not kept for later comparison, a fault.

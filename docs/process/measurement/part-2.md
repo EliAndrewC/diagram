@@ -9,7 +9,7 @@ Nothing is remembered; four sources are written as the work happens, and every r
 **The hook event log.** The guard's `event-log-hooks` (`rust/guard/shared/event_log/src/guards/event_log_hooks.rs`) writes ONE JSON line a
 hook event (`PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit`, `Stop`; `ev`
 is the payload's own event name) to
-`<git common dir>/l7r-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature). It never refuses and never prints: a hook on
+`<git common dir>/karo-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature). It never refuses and never prints: a hook on
 every tool call must not be able to stop one. The GM's reason for it (2026-10-10, quoted in that module), `F375/request.md`, "Feature 375 - the GM's request". A line's fields, where they apply:
 
 | field | holds |
@@ -35,12 +35,12 @@ every tool call must not be able to stop one. The GM's reason for it (2026-10-10
 
 Two line kinds are no hook event's own: **`BgEnd`**, a background shell's end (its `status`, `exit`, start `t0`, and its launch's
 `make`, `cat` and `task`), written when the main session is notified the run finished; and **`Phase`**, below. The model's own time is
-the gap from one `PostToolUse` to the next `PreToolUse`. The command `l7r-gate measure event-log`
+the gap from one `PostToolUse` to the next `PreToolUse`. The command `karo-gate measure event-log`
 (`rust/gate/crates/measure_session/src/measure/event_log.rs`) is the hook's entry point (`hook`), prints a transcript as the same events
 (`from-transcript`), re-files old lines (`refile`, `make events-refile`) and writes Phase lines (`phase`).
 
 **Phase lines, written by make recipes.** A long target times its own steps and writes them through
-`l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--task <T>] [--nested] <step>:<t0>:<t1>:<code>...`
+`karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--task <T>] [--nested] <step>:<t0>:<t1>:<code>...`
 (`event_log/phase.rs`). Each `Phase` line holds its `src`, `step`, start `t0`, end `t1`, exit `code`, `make` target, `task`, and where
 they apply `run` (the pid of the outermost make it ran under: steps of one run go side by side, so their minutes overlap), `nested` (a span its holder's own step already holds, so never counted twice), `findings` and `crates`. The checks'
 wrapper, `make land`, `make hooks-test` (one line a hook suite) and other recipes write them. A second writer, the guard's
@@ -52,22 +52,22 @@ wake's end, with the wake's kind and its `turns` and `calls`, read by `task_time
 time and usage, the one source of **tokens** and of **model calls**; the readers read them back after the fact, so no new writer is
 needed (`task_time/turns.rs`, `where_time/columns/spent.rs`).
 
-**The records and git.** The gate's run log (`<git common dir>/l7r-records/run-log/`: every gate run with its elapsed seconds, scope,
+**The records and git.** The gate's run log (`<git common dir>/karo-records/run-log/`: every gate run with its elapsed seconds, scope,
 result and commit) and bypass log; the guard log (`~/.claude/guard-log/`, every block, rewrite, reminder and escape of every guard);
-the review ledger (`.tooling/logs/review-ledger/`, each review's cost cells); the lane's log (`<git common dir>/l7r-lane/`); the pool's log
-(`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
+the review ledger (`.tooling/logs/review-ledger/`, each review's cost cells); the lane's log (`<git common dir>/karo-lane/`); the pool's log
+(`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/karo-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 
-**Who reads the run records.** `<git common dir>/l7r-records/` holds six logs (2026-12-27: `find` for the files, a search of `rust/` and
+**Who reads the run records.** `<git common dir>/karo-records/` holds six logs (2026-12-27: `find` for the files, a search of `rust/` and
 `scripts/` for the readers). The first two are still written:
 
 | log | files | newest record | read by |
 |---|---|---|---|
 | `bypass-log` | 6,696 | 2026-12-27 | `make audit`, `make tool-yield` |
 | `run-log` | 3,419 | 2026-12-22 | `make audit`, `make feature-report`, the round arbiter's bundle, the check that a run's time is plausible, the hook on measurements |
-| `cohort-log` | 860 | 2026-11-06 | `l7r-gate cohort check`, the count of fresh seeds; nothing writes it now |
+| `cohort-log` | 860 | 2026-11-06 | `karo-gate cohort check`, the count of fresh seeds; nothing writes it now |
 | `perf-log` | 1,023 | 2026-11-06 | the work-budget bundle, which opens one file, the newest call-chain report; nothing writes it now |
-| `rust-gate` | 95 | 2026-11-06 | `l7r-gate cohort check`; nothing writes it now |
+| `rust-gate` | 95 | 2026-11-06 | `karo-gate cohort check`; nothing writes it now |
 | `idle-log` | 17 | 2026-09-04 | the hook that runs the tests in an idle session, which writes it too |
 
 So nobody reads 1,022 files of the `perf-log`, and they could go. They are 7.7 MB outside the repository, where no search passes over
@@ -79,7 +79,7 @@ for a history in one `git log`, never one git an object. 500 objects took 1.06 s
 `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1573-git-processes/results.md`).
 
 <!-- PROCESS: TASK_USAGE_LOGGED -->
-**The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent
+**The usage log.** `<git common dir>/karo-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent
 (`rust/gate/crates/measure_usage/src/measure/usage_log.rs`, whose header defines each field):
 
 - a line for each finished task, written by `make builder-done` with no more than the task, the time, the percentage and the account, and
@@ -142,14 +142,14 @@ are given whole; the reference table gives their tests.
 | `make measure-compare` | two windows of the task time breakdown side by side: tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking, each side's blocking by category | `rust/gate/crates/measure_time/src/measure/task_time/compare.rs` |
 | `make where-time` | where one feature's time went, by task and bucket, with each agent's minutes and tokens; `BY=tick` books each tick-to-tick window instead | `rust/gate/crates/measure_where/src/measure/where_time.rs` |
 | `make feature-report` | where a feature's time and dispatches went, as a table from the event log, the run log and git, with its review rounds and its regression rate | `rust/gate/crates/measure_where/src/measure/feature_report.rs` |
-| `l7r-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]` | how long the model takes per turn against the context it reads: a least-squares fit of seconds on context and output size, and how much of the model time the context explains (no make target runs it; the subcommand is kept as the command it was) | `rust/gate/crates/measure_session/src/measure/turn_time.rs` |
+| `karo-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]` | how long the model takes per turn against the context it reads: a least-squares fit of seconds on context and output size, and how much of the model time the context explains (no make target runs it; the subcommand is kept as the command it was) | `rust/gate/crates/measure_session/src/measure/turn_time.rs` |
 | `make tree-idle` | each builder tree's busy and idle minutes over a window, the idle classed by what the main session was doing | `rust/gate/crates/measure_lane/src/measure/tree_idle.rs` |
 | `make pool-count` | the builders' trees held against the builder count, replayed from the pool's log | `rust/gate/crates/measure_lane/src/measure/pool_count.rs` |
 | `make tier-counts` | the same counts apart for hand-ins onto `origin/main` and onto `staging`, the window cut where the lane's log says that choice changed (last on 2026-11-29; it is no setting now): hand-in to develop, develop to main, hand-in to main, conflicts, the minutes main waited behind a hold, trees held and load | `rust/gate/crates/measure_lane/src/measure/tier_counts.rs` |
 | `make builders-table` | a row for each task a pool tree held in a window: minutes, turns, output tokens, changed lines, compile requests beside compiler runs, compile minutes with waits (and the longest), minutes waiting for a compiler place, crates rebuilt beside those its change called for, minutes building our own tools and the hand-in's (S1274) | `rust/gate/crates/measure/src/measure/builders_table.rs` |
-| `make tool-builds` | the builder trees' tool builds over a window and their slot waits by binary and make; the gate builds of a paperwork make and the l7r-rust builds classed by the task's edited crates and the tree's HEAD on develop, why each build with only a built-on crate edited found no kept build, and the kept-build runs the transcripts carry | `rust/gate/crates/measure_lane/src/measure/tool_builds.rs` |
+| `make tool-builds` | the builder trees' tool builds over a window and their slot waits by binary and make; the gate builds of a paperwork make and the karo-rust builds classed by the task's edited crates and the tree's HEAD on develop, why each build with only a built-on crate edited found no kept build, and the kept-build runs the transcripts carry | `rust/gate/crates/measure_lane/src/measure/tool_builds.rs` |
 | `make slot-tell` | the pool trees' one-crate builds and checks over a window joined to the slot-tell line that told each, by telling and crates compiled with their slot-wait minutes, and why the told-wide-compiled-one were told wide; with `REPLAY=1` the telling replayed from each tree's reflog, as told before 497 T46 and by its rule | `rust/gate/crates/measure_lane/src/measure/slot_tell.rs` |
 | `make check-changes` | staging's changes per correctness-tier snapshot by kind (hand-in, merge, refs.json, revert, other) and the tier minutes each kind cost, the no-hand-in snapshots, each bisection against its bound | `rust/gate/crates/measure_lane/src/measure/check_changes.rs` |
 | `make fixup-builders` | each lane fix-up builder in the window: its briefed, dispatched and fixed times and its make runs | `rust/gate/crates/measure_lane/src/measure/fixup_builders.rs` |
 | `make fixup-reruns` | the partial re-run's table, one lane batch with a fix-up at a time: the red attempt's and the re-run's minutes | `rust/gate/crates/measure_lane/src/measure/fixup_reruns.rs` |
-| `make coordinator-handover` | writes the coordinating session's state, run by hand (owed items, builders in flight, the lane, the GM's last words) to `<git common dir>/l7r-handover/` | `rust/gate/crates/measure_session/src/measure/handover.rs` |
+| `make coordinator-handover` | writes the coordinating session's state, run by hand (owed items, builders in flight, the lane, the GM's last words) to `<git common dir>/karo-handover/` | `rust/gate/crates/measure_session/src/measure/handover.rs` |

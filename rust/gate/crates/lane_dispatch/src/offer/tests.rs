@@ -2,10 +2,10 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_task_base::testkit::OPEN_SPEC;
-use l7r_gate_task_tree::told;
-use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_task_base::testkit::OPEN_SPEC;
+use karo_gate_task_tree::told;
+use karo_queue::builder_queue::{Idle, Unlisted, Verdict};
+use karo_text::builder_pool::{self, Tree};
 
 use super::{free_pick, named, pick, Offer, Seen};
 
@@ -38,7 +38,7 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
             })
             .collect(),
         next: next.iter().map(|n| (*n).to_owned()).collect(),
-        pick: l7r_queue::handout::Pick::default(),
+        pick: karo_queue::handout::Pick::default(),
         passed: Vec::new(),
         owed: Vec::new(),
     })
@@ -77,7 +77,7 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     // no pool, no queue: nothing offered
     assert!(pick(&common)().is_empty());
     // a pause of the GM's
-    l7r_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-05T12:00:00Z").unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-05T12:00:00Z").unwrap();
     assert!(pick(&common)().is_empty());
     // a builder in flight
     let held = Tree {
@@ -90,17 +90,17 @@ fn no_pick_is_offered_with_a_builder_in_flight_under_a_pause_or_with_no_queue() 
     assert!(pick(&common)().is_empty());
 }
 
-// While `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`), every take is refused until
+// While `make builder-tree` stands refused for the clone's own commits (`karo_lane::clone_refused`), every take is refused until
 // `staging` or `origin/main` moves: nothing is offered then, and the pick again once `staging` moves.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let t = told::dir("lane-wake-offer-clone");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open"]);
+    karo_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open"]);
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     git(
@@ -127,12 +127,12 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     };
     builder_pool::write(&common, &[free]).unwrap();
     assert_eq!(pick(&common)(), ["451 T3"]);
-    l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    karo_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     assert!(pick(&common)().is_empty());
     // staging moved: the record holds nothing
     put(
         &common,
-        l7r_lane::clone_refused::STAGING,
+        karo_lane::clone_refused::STAGING,
         "4444444444444444444444444444444444444444\n",
     );
     assert_eq!(pick(&common)(), ["451 T3"]);
@@ -143,13 +143,17 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let t = told::dir("lane-wake-offer-free");
     t.real_locks();
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open", "T5 held"]);
+    karo_gate_core::ci::fixtures::tasks(
+        &repo,
+        "specs/open/features/451-x",
+        &["T3 open", "T5 held"],
+    );
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     let id = [
@@ -184,27 +188,27 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     builder_pool::write(&common, &[tree("repo-b1", &[]), tree("repo-b2", &["T5"])]).unwrap();
     assert!(pick(&common)().is_empty());
     assert_eq!(free_pick(&common), ["451 T3"]);
-    l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    karo_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     assert!(free_pick(&common).is_empty());
-    std::fs::remove_file(common.join(l7r_lane::clone_refused::FILE)).unwrap();
-    l7r_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
+    std::fs::remove_file(common.join(karo_lane::clone_refused::FILE)).unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
     // Of a run list promotion's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
     // runner's own walk (free_verdict) names the pick it briefs.
-    l7r_lane::pool_hold::resume(&common).unwrap();
-    let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_lane::tiers::By {
+    karo_lane::pool_hold::resume(&common).unwrap();
+    let names = karo_lane::pool_hold::run::parse("451 T3").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = karo_lane::tiers::By {
         why: "477 T419's test",
         who: "test",
         utc: "2026-12-12T12:00:00Z",
     };
-    l7r_lane::tiers::set(&repo, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(&repo, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     assert_eq!(free_pick(&common), ["451 T3"]);
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap();
+    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
     assert_eq!(
@@ -214,7 +218,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
         ["451 T3"]
     );
     // A pick the runner holds back is passed over as a refused one is; the only one held, none is named.
-    let back = |p: &l7r_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
+    let back = |p: &karo_queue::handout::Pick| p.key == "451" && p.tasks.iter().any(|t| t == "T3");
     assert_eq!(super::free_verdict(&common, &back, false), None);
     assert!(crate::dispatch::run::pick(&common, &["451 T3".to_owned()], false).is_none());
     assert_eq!(
@@ -225,7 +229,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     let kept = |back: &str| crate::dispatch::run::pick_kept(&common, &[back.to_owned()]);
     assert_eq!(kept("451 T9").as_deref(), Some("451 T3"));
     assert_eq!(kept("451 T3"), None);
-    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(karo_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
 }
 
@@ -234,12 +238,12 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let t = told::dir("lane-wake-offer-count");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &repo,
         "specs/open/features/451-x",
         &[
@@ -265,12 +269,12 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
         tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
         since: since.to_owned(),
     };
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "495 T15's test",
         who: "test",
         utc: "2026-12-21T12:00:00Z",
     };
-    l7r_lane::tiers::set(&repo, "builders", "1", by).unwrap();
+    karo_lane::tiers::set(&repo, "builders", "1", by).unwrap();
     let held = tree("repo-b2", "451", &["T5"], "2026-12-21T12:00:00Z");
     builder_pool::write(&common, &[tree("repo-b1", "", &[], ""), held]).unwrap();
     assert!(free_pick(&common).is_empty());
@@ -285,12 +289,12 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let t = told::dir("lane-wake-offer-built");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &repo,
         "specs/open/features/451-x",
         &["T3 red on key ff8983905809d86d; bundle it", "T4 open"],
@@ -372,7 +376,7 @@ fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
-    use l7r_queue::builder_queue::{Idle, Unlisted};
+    use karo_queue::builder_queue::{Idle, Unlisted};
     let brief = "make builder-brief T=T77 F=494 KIND=fix";
     let idle = |unlisted: bool, repair: bool| Idle {
         tree: "/b1".into(),
@@ -388,7 +392,7 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
             .into_iter()
             .collect(),
         next: Vec::new(),
-        pick: l7r_queue::handout::Pick {
+        pick: karo_queue::handout::Pick {
             repair,
             ..Default::default()
         },
@@ -404,9 +408,9 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
     assert_eq!(asked(idle(false, false)), ground);
     assert_eq!(asked(idle(false, true)), brief);
     // the runner's walk: grounded below the picks it held back, as it was where it held none back
-    let walked = |passed: Vec<(String, Option<l7r_queue::handout::Refusal>)>| {
-        let walk = l7r_queue::builder_queue::Walk {
-            verdict: l7r_queue::builder_queue::Verdict::Idle(idle(false, false)),
+    let walked = |passed: Vec<(String, Option<karo_queue::handout::Refusal>)>| {
+        let walk = karo_queue::builder_queue::Walk {
+            verdict: karo_queue::builder_queue::Verdict::Idle(idle(false, false)),
             passed,
             refused: None,
             run_done: None,
@@ -420,7 +424,7 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
     assert!(!walked(Vec::new()).contains("SCHED_OK"));
 }
 
-// The offer's walk asks the queue's own rule of a fix's tree's room (`l7r_queue`'s tests hold its cases): a pool whose held tree is no
+// The offer's walk asks the queue's own rule of a fix's tree's room (`karo_queue`'s tests hold its cases): a pool whose held tree is no
 // repair's or fix-up's has room for a new tree only below the builder count.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
@@ -434,7 +438,7 @@ fn a_held_tree_no_fix_holds_makes_room_only_below_the_count() {
         tasks: vec!["T3".to_owned()],
         since: "2026-12-21T05:50:00Z".to_owned(),
     };
-    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(&common)));
+    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(&common)));
     let trees: Vec<Tree> = (0..builders).map(held).collect();
     assert!(!super::fix_room(&common, &trees));
     assert!(super::rust_room(&common, &trees[1..]));
@@ -447,8 +451,8 @@ fn a_held_tree_no_fix_holds_makes_room_only_below_the_count() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_taken() {
-    use l7r_gate_core::ci::fixtures::{git, put};
-    use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+    use karo_gate_core::ci::fixtures::{git, put};
+    use karo_lane::tiers::{set, By, RUN_DISPATCH};
     let t = told::dir("lane-offer-light");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
@@ -462,7 +466,7 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
     let common = repo.join(".git");
     let commit = |tasks: &[&str]| {
         let _ = std::fs::remove_dir_all(repo.join("specs"));
-        l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", tasks);
+        karo_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", tasks);
         put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
         git(&repo, &["add", "-A"]);
         let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -497,8 +501,8 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
     commit(&["T3 [kind: docs/map] a page"]);
     assert_eq!(picked(), None);
     // a run list that names it asks for it
-    let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let names = karo_lane::pool_hold::run::parse("451 T3").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     assert_eq!(picked().unwrap().0, "451 T3");
 }
 
@@ -508,23 +512,27 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
-    use l7r_gate_core::ci::fixtures::{git, put};
-    use l7r_lane::builder_auto;
+    use karo_gate_core::ci::fixtures::{git, put};
+    use karo_lane::builder_auto;
     let t = told::dir("lane-wake-offer-stepped");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open", "T5 held"]);
+    karo_gate_core::ci::fixtures::tasks(
+        &repo,
+        "specs/open/features/451-x",
+        &["T3 open", "T5 held"],
+    );
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     let common = repo.join(".git");
-    let by = |why| l7r_lane::tiers::By {
+    let by = |why| karo_lane::tiers::By {
         why,
         who: "test",
         utc: "2026-12-23T12:00:00Z",
     };
-    l7r_lane::tiers::set(&repo, "builders", "2", by("the count's test")).unwrap();
+    karo_lane::tiers::set(&repo, "builders", "2", by("the count's test")).unwrap();
     let runner = by("the runner's test");
-    l7r_lane::tiers::set(&repo, l7r_lane::tiers::RUN_DISPATCH, "runner", runner).unwrap();
+    karo_lane::tiers::set(&repo, karo_lane::tiers::RUN_DISPATCH, "runner", runner).unwrap();
     git(&repo, &["add", "-A"]);
     let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
     git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
@@ -537,8 +545,8 @@ fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
     std::fs::create_dir_all(t.path().join("repo-b1")).unwrap();
     let held = tree("repo-b2", &["T5"], ("451-x", "2026-12-23T12:00:00Z"));
     builder_pool::write(&common, &[tree("repo-b1", &[], ("", "")), held]).unwrap();
-    let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let names = karo_lane::pool_hold::run::parse("451 T3").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let pid = std::process::id();
     let began = builder_auto::began(std::path::Path::new("/proc"), pid).unwrap();
     let step = |count: &str| put(&common, builder_auto::FILE, count);

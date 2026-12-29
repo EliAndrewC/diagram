@@ -1,6 +1,6 @@
 // PROCESS: `GM_ASSISTANT_TREE_UNWRITTEN`
 //
-// `gm-tree-hooks`: NO WRITE LANDS IN GM-ASSISTANT'S MAIN WORKING TREE FROM A DIAGRAM SESSION, because uncommitted edits there make every
+// `gm-tree-hooks`: NO WRITE LANDS IN GM-ASSISTANT'S MAIN WORKING TREE FROM A KARO SESSION, because uncommitted edits there make every
 // gm-assistant push be refused. Judged: the file a file tool names, and a Bash command's WRITE targets as the main-tree guard's interpreter
 // finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are not this guard's business, and git's own writes
 // there are repo-safety's; a file git's redirect or output option fills is judged here. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit say-so; an edit has no escape, because the compliant
@@ -8,14 +8,14 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
-use l7r_base::listed::capped;
-use l7r_base::state::field;
-use l7r_hooks::after_script::{said, unread, Look};
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_tree_walk::tree::{classify, git_writes_a_file, normpath, walk_judged, Target};
+use karo_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
+use karo_base::listed::capped;
+use karo_base::state::field;
+use karo_hooks::after_script::{said, unread, Look};
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_tree_walk::tree::{classify, git_writes_a_file, normpath, walk_judged, Target};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -65,7 +65,7 @@ pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String>
 // subcommand's output option names, since repo-safety refuses git's writing verbs alone and passes both.
 // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left
 fn gits_own(t: &Target) -> bool {
-    l7r_text::spelled::program_of(&t.head) == "git" && !t.redirect && !git_writes_a_file(&t.head)
+    karo_text::spelled::program_of(&t.head) == "git" && !t.redirect && !git_writes_a_file(&t.head)
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

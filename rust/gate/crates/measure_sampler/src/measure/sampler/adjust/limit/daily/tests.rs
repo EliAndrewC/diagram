@@ -12,14 +12,14 @@ fn the_day_s_own_change_is_recorded_and_told_to_nobody() {
     // midnight by the GM's clock
     let day = 1_798_261_200;
     let run = |hour_min: (u64, u64), from: u64, to: u64| {
-        let dir = l7r_os::tempdir::TempDir::new("adjust-limit-daily");
+        let dir = karo_os::tempdir::TempDir::new("adjust-limit-daily");
         let at = day + hour_min.0 * 3600 + hour_min.1 * 60;
         let limits = (Some(from * GIB), Some(to * GIB));
         let said = tell(&dir, at, limits, (12, 12, 12), (0, 0)).unwrap();
-        let log = std::fs::read_to_string(dir.join("l7r-lane/lane.jsonl")).unwrap();
+        let log = std::fs::read_to_string(dir.join("karo-lane/lane.jsonl")).unwrap();
         let line: serde_json::Value = serde_json::from_str(&log).unwrap();
         assert_eq!((&line["why"], &line["to"]), (&json!(WHY), &json!(to * GIB)));
-        let wakes = l7r_lane::lane_wake::owes(&dir);
+        let wakes = karo_lane::lane_wake::owes(&dir);
         assert_eq!(said.contains("Tell the GM this"), wakes, "{said}");
         wakes
     };

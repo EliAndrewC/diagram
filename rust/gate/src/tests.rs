@@ -8,13 +8,13 @@ fn words(w: &[&str]) -> Vec<String> {
 
 #[test]
 fn it_says_its_version_and_refuses_what_it_does_not_know() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    assert_eq!(cli(&words(&["--version"])).stdout, "l7r-gate 0.1.0\n");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    assert_eq!(cli(&words(&["--version"])).stdout, "karo-gate 0.1.0\n");
     let unknown = cli(&words(&["no-such-verb"]));
     assert_eq!(unknown.code, 2);
     assert!(unknown
         .stderr
-        .contains("l7r-gate: no subcommand no-such-verb"));
+        .contains("karo-gate: no subcommand no-such-verb"));
     assert!(cli(&[]).stderr.contains("(none given)"));
     // names that are no verb are refused, so a caller that still uses one fails and does not pass
     for gone in ["owed-door", "checks-door", "claims-door"] {
@@ -24,11 +24,11 @@ fn it_says_its_version_and_refuses_what_it_does_not_know() {
     assert_eq!(super::cli_os(&bad).code, 101);
 }
 
-// `l7r-gate` answers every area's verbs - one of each program, each reaching its own command - and the lane's.
+// `karo-gate` answers every area's verbs - one of each program, each reaching its own command - and the lane's.
 // Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn every_area_s_verbs_are_answered_here() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(cli(&words(&["check"])).code, 2);
     assert_eq!(cli(&words(&["reviews"])).code, 2);
     assert_ne!(cli(&words(&["measure", "--no-such-word"])).code, 0);
@@ -36,15 +36,15 @@ fn every_area_s_verbs_are_answered_here() {
     assert_eq!(cli(&words(&["tick"])).code, 2);
     assert_eq!(cli(&words(&["task-add"])).code, 2);
     // `builder-next` asks the lane's close first, then the task crate's verb: outside a repository both answer alike
-    let root = l7r_os::tempdir::TempDir::new("gate-builder-next");
-    let lane = l7r_gate_program_lane::InProcess {
-        exe: l7r_gate_program_lane::exe(),
+    let root = karo_os::tempdir::TempDir::new("gate-builder-next");
+    let lane = karo_gate_program_lane::InProcess {
+        exe: karo_gate_program_lane::exe(),
     };
-    let next = l7r_gate_program_task::dispatch_with(&words(&["builder-next"]), &lane, root.path())
+    let next = karo_gate_program_task::dispatch_with(&words(&["builder-next"]), &lane, root.path())
         .unwrap();
     assert_eq!(
         next.code,
-        l7r_gate_task::cli("builder-next", &[], root.path()).code
+        karo_gate_task::cli("builder-next", &[], root.path()).code
     );
 }
 
@@ -53,7 +53,7 @@ fn every_area_s_verbs_are_answered_here() {
 // Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn the_lane_is_a_subcommand() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let status = cli(&words(&["lane", "status"]));
     assert_eq!(status.code, 1);
     assert!(status.stderr.ends_with(" is in no git repository\n"));
@@ -76,7 +76,7 @@ fn the_lane_is_a_subcommand() {
 #[test]
 fn the_launcher_hands_each_verb_to_its_program() {
     let script = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/gates/l7r-gate.sh"),
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/gates/karo-gate.sh"),
     )
     .unwrap();
     let arm = |area: &str| -> Vec<String> {
@@ -95,13 +95,13 @@ fn the_launcher_hands_each_verb_to_its_program() {
         v
     };
     let programs: [(&str, &[&str]); 7] = [
-        ("rest", l7r_gate_program_rest::VERBS),
-        ("checks", l7r_gate_program_checks::VERBS),
-        ("measure", l7r_gate_program_measure::VERBS),
-        ("reviews", l7r_gate_program_reviews::VERBS),
-        ("task", l7r_gate_program_task::VERBS),
-        ("land", l7r_gate_program_land::VERBS),
-        ("lane", l7r_gate_program_lane::VERBS),
+        ("rest", karo_gate_program_rest::VERBS),
+        ("checks", karo_gate_program_checks::VERBS),
+        ("measure", karo_gate_program_measure::VERBS),
+        ("reviews", karo_gate_program_reviews::VERBS),
+        ("task", karo_gate_program_task::VERBS),
+        ("land", karo_gate_program_land::VERBS),
+        ("lane", karo_gate_program_lane::VERBS),
     ];
     let mut all = Vec::new();
     for (area, verbs) in programs {
@@ -114,22 +114,22 @@ fn the_launcher_hands_each_verb_to_its_program() {
     assert_eq!(all.len(), n, "a verb in two programs");
 }
 
-// A program that asks another area's verb names the area (`l7r_gate_core::program`): each name is that program's, and the verbs asked
+// A program that asks another area's verb names the area (`karo_gate_core::program`): each name is that program's, and the verbs asked
 // through it are its own.
 // Asserts CRATE_SPLIT_BY_ITS_USERS.program_per_area.
 #[test]
 fn each_area_asked_of_another_program_answers_the_verbs_asked() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    use l7r_gate_core::program::{LAND, MEASURE};
-    assert_eq!(l7r_gate_program_land::NAME, format!("l7r-gate-{LAND}"));
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    use karo_gate_core::program::{LAND, MEASURE};
+    assert_eq!(karo_gate_program_land::NAME, format!("karo-gate-{LAND}"));
     assert_eq!(
-        l7r_gate_program_measure::NAME,
-        format!("l7r-gate-{MEASURE}")
+        karo_gate_program_measure::NAME,
+        format!("karo-gate-{MEASURE}")
     );
     for verb in ["land", "backup-push"] {
-        assert!(l7r_gate_program_land::VERBS.contains(&verb), "{verb}");
+        assert!(karo_gate_program_land::VERBS.contains(&verb), "{verb}");
     }
-    assert!(l7r_gate_program_measure::VERBS.contains(&"measure"));
+    assert!(karo_gate_program_measure::VERBS.contains(&"measure"));
 }
 
 mod operations;

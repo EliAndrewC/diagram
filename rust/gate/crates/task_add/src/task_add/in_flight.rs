@@ -2,14 +2,14 @@
 // would have its half-checked file swept into the task's commit, and could not take it back out if its own checks then failed. A hand-in
 // carries the task's work and the filings that ENDED in its tree, never one still being written.
 //
-// So the two share one lock of the tree (`l7r-filing.lock` in the tree's own git directory), held by the hand-in for its whole run and
+// So the two share one lock of the tree (`karo-filing.lock` in the tree's own git directory), held by the hand-in for its whole run and
 // by a filing from before it writes until what it wrote is kept or gone. The later of the two waits, and a filing that waited out a
 // hand-in finds its tree released and files itself onto `staging` ([`super::released`]).
 
 use std::path::{Path, PathBuf};
 
 // The per-tree lock a filing's writes and a hand-in's run share.
-const LOCK: &str = "l7r-filing.lock";
+const LOCK: &str = "karo-filing.lock";
 // How long either waits for the other's hold of [`LOCK`], in seconds (GUESS, a knob, unmeasured). The longest hold is a hand-in's whole
 // run, which is seconds.
 const WAIT_S: f64 = 900.0;
@@ -30,7 +30,7 @@ pub fn hold(tree: &Path) -> Result<Option<std::fs::File>, String> {
         return Ok(None);
     };
     let path = dir.join(LOCK);
-    let held = l7r_os::tool::flock_within(&path, WAIT_S)
+    let held = karo_os::tool::flock_within(&path, WAIT_S)
         .map_err(|e| format!("{}: {e}", path.display()))?;
     // made whether or not it is needed: a test that had to reach it would wait out the whole of [`WAIT_S`]
     let still = format!("{} is still held after {WAIT_S} s: a make task-add or a make builder-done in this tree has not ended (its process: fuser -v {})", path.display(), path.display());

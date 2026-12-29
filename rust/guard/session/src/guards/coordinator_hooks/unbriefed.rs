@@ -4,7 +4,7 @@
 // It cannot see a builder whose prompt names nothing, or whose brief is kept in a file (`Your full brief is at <file>`); what the
 // builder does is seen. So here, where the main session's own writes are judged, an ad-hoc subagent's Edit, Write or
 // `NotebookEdit` of a file `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `spec_and_plan_writes` or `code_writes` holds is refused
-// where its dispatch - its own transcript's first row, `l7r_lane_facts::context::brief`, as `context_cap_hooks` reads it - carries no
+// where its dispatch - its own transcript's first row, `karo_lane_facts::context::brief`, as `context_cap_hooks` reads it - carries no
 // `BUILDER-BRIEF` line. A reader is never refused: nothing here judges a read, a dispatch, or a call outside the coordinator's
 // tree.
 //
@@ -24,13 +24,13 @@ use serde_json::Value;
 
 use super::{held_edit, permit};
 use crate::guards::builder_brief_hooks::escape;
-use l7r_base::escape::enough;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane_facts::builder_brief;
-use l7r_lane_facts::{context::brief, context::own_transcript};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::escape::enough;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane_facts::builder_brief;
+use karo_lane_facts::{context::brief, context::own_transcript};
+use karo_os::log;
+use karo_os::session::Session;
 
 // A name a path can take: an agent's id or type.
 fn plain(name: &str) -> bool {
@@ -72,7 +72,7 @@ pub(super) fn judge(
         return Vec::new();
     }
     // a tree with no builder pool has no builder to brief, as for the main session
-    if !l7r_text::builder_pool::read_all(&super::common_of(clone))
+    if !karo_text::builder_pool::read_all(&super::common_of(clone))
         .iter()
         .any(|t| !t.coordinator())
     {

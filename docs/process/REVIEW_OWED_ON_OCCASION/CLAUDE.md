@@ -1,6 +1,6 @@
 A map or sheet review is owed only when what it judges is new or changed, and the push refuses while it is owed
 
-**Owed**, as `l7r-gate reviews owed` answers; a map that only moved owes nothing:
+**Owed**, as `karo-gate reviews owed` answers; a map that only moved owes nothing:
 
 - `change_detected`: from the delta, a map new to the pool owes `settlement-review`, a sheet `building-review`, an element new to
   a map or redrawn by changed engine code `glyph-check`, and one new to a sheet `size-audit` too. On a map or sheet itself new to
@@ -16,7 +16,7 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 
 - `undeclared_refused`: a change to drawing or placement code, or to a map's own spec, that `change_detected` does not already
   answer, with no line of the started task's. Instead: `- none: T<n> - <why>` or the occasion's line.
-- `failed_ask_refused`: an ask of `l7r-gate` that fails - what is owed, undeclared or not drawn, whether a spec has its verdict,
+- `failed_ask_refused`: an ask of `karo-gate` that fails - what is owed, undeclared or not drawn, whether a spec has its verdict,
   whether the arbiter accepted a unit - so that the answer is unknown. Instead: mend the error it prints, push again.
 - `line_runnable`: a line owing a review nobody can run. Instead: the form the refusal prints.
 - `drawn_first`: a map or compound sheet that the engine draws, whose drawing is not current and cannot be redrawn. Instead: fix the

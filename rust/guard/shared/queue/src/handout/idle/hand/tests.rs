@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // The rule over a whole log, its lines on the hold's tree picked as the caller picks them.
 fn ended(pool: &[Value], t: &Tree) -> Option<String> {
@@ -27,7 +27,7 @@ fn hold(tree: &Path, since: &str) -> Tree {
 }
 
 fn epoch(utc: &str) -> SystemTime {
-    UNIX_EPOCH + Duration::from_secs_f64(l7r_os::iso::parse(utc).unwrap())
+    UNIX_EPOCH + Duration::from_secs_f64(karo_os::iso::parse(utc).unwrap())
 }
 
 // A clone's common directory with b7 held for 501 T01 and its builder's transcript, last moved as it stopped at 12:50:00Z.
@@ -63,7 +63,7 @@ impl World {
     }
 
     fn held(&self, since: &str) {
-        l7r_text::builder_pool::write(&self.common, &[hold(&self.b7, since)]).unwrap();
+        karo_text::builder_pool::write(&self.common, &[hold(&self.b7, since)]).unwrap();
     }
 
     fn prompt(&self, text: &str) {
@@ -82,12 +82,12 @@ impl World {
     }
 
     fn log(&self) -> Vec<Value> {
-        l7r_lane::lane_log::lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        karo_lane::lane_log::lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
     // The lane's log with the lines `lines`, each a move.
     fn lane(&self, lines: &[Value]) {
-        let log = l7r_text::names::lane_dir(&self.common).join(l7r_text::names::LANE_LOG);
+        let log = karo_text::names::lane_dir(&self.common).join(karo_text::names::LANE_LOG);
         std::fs::create_dir_all(log.parent().unwrap()).unwrap();
         let text: Vec<String> = lines.iter().map(|l| format!("{l}\n")).collect();
         std::fs::write(&log, text.concat()).unwrap();
@@ -95,7 +95,7 @@ impl World {
 
     fn brief(&self, utc: &str) {
         let line = json!({"utc": utc, "event": "brief", "tree": self.b7, "detail": "501 T01"});
-        let log = self.common.join(l7r_text::names::POOL_LOG);
+        let log = self.common.join(karo_text::names::POOL_LOG);
         let was = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{was}{line}\n")).unwrap();
     }
@@ -105,7 +105,7 @@ impl World {
 #[test]
 fn a_hand_builder_s_end_leaves_its_held_tree_idle_until_it_goes_on_or_is_briefed_again() {
     let w = World::new("idle");
-    let trees = l7r_text::builder_pool::read(&w.common);
+    let trees = karo_text::builder_pool::read(&w.common);
     let proc = w.common.join("proc");
     let idle = || super::super::said(&super::super::held_idle_in(&w.common, &proc, &trees));
     w.brief("2026-12-21T12:24:05Z");
@@ -116,7 +116,7 @@ fn a_hand_builder_s_end_leaves_its_held_tree_idle_until_it_goes_on_or_is_briefed
     assert_eq!(idle(), ended);
     // the count and the room for a new tree read it alike: b7 is no place of a count of one, and a second tree may be made
     let count = |n| {
-        let read = l7r_lane::lane_wake::Reading::new(w.common.clone());
+        let read = karo_lane::lane_wake::Reading::new(w.common.clone());
         let room = crate::builder_queue::fix_room(&read, &trees, n);
         (crate::builder_queue::held_at(&read, &trees, n), room)
     };
@@ -170,9 +170,9 @@ fn an_end_that_is_not_the_hold_s_own_is_neither_written_nor_read() {
 #[test]
 fn a_run_list_builder_that_stopped_keeps_its_place_until_the_runner_has_read_its_end() {
     let w = World::new("run-list");
-    let trees = l7r_text::builder_pool::read(&w.common);
+    let trees = karo_text::builder_pool::read(&w.common);
     let count = || {
-        let read = l7r_lane::lane_wake::Reading::new(w.common.clone());
+        let read = karo_lane::lane_wake::Reading::new(w.common.clone());
         crate::builder_queue::held_at(&read, &trees, 1)
     };
     let sent = |task: &str| {

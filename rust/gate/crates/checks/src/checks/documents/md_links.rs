@@ -11,8 +11,8 @@ use super::{files_under, re, read, rel};
 // The directories whose `.md` files are checked, at every depth: the guidance and process pages, and the pool's notes.
 const TREES: &[&str] = &[
     "docs",
-    l7r_text::settings_dir::NEW,
-    l7r_text::logs_dir::DIR,
+    karo_text::settings_dir::NEW,
+    karo_text::logs_dir::DIR,
     "map-data",
     "pool",
 ];
@@ -78,7 +78,7 @@ mod tests {
         crate::checks::tests::put(&dir, "elsewhere/x.md", "[n](nowhere.md)\n");
         crate::checks::tests::put(&dir, "docs/settings/a.md", "[n](../process/none.md)\n");
         // moved, it is read in its new place and not again through the link
-        l7r_gate_core::ci::fixtures::settings_moved(&dir);
+        karo_gate_core::ci::fixtures::settings_moved(&dir);
         let fix = "resolves to no file from the page's own directory - repoint it at the file's present path, counting the ../ levels from this page, or drop the link where the file is gone";
         assert_eq!(
             scan(&dir),

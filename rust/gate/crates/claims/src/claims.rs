@@ -1,7 +1,7 @@
 // PROCESS: `RESEARCH_CLAIMS_CHECKED`
 //
-// The research claims' tools: `l7r-gate claims <command>` behind `make claims-*`, `l7r-gate tunables` behind `make tunables`, and
-// `l7r-gate impl-check` behind `make impl-check` and the closing check. A claim belongs to a unit: a Rust item of the crates the
+// The research claims' tools: `karo-gate claims <command>` behind `make claims-*`, `karo-gate tunables` behind `make tunables`, and
+// `karo-gate impl-check` behind `make impl-check` and the closing check. A claim belongs to a unit: a Rust item of the crates the
 // claims walk reads, or a section of a procedure document ([`scope`]).
 
 use std::path::Path;
@@ -9,8 +9,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_gate_process_claims::verbs::{answer, usage, Verbs};
-use l7r_gate_process_claims::{items as rust, reply as said, triage as triaged};
+use karo_gate_process_claims::verbs::{answer, usage, Verbs};
+use karo_gate_process_claims::{items as rust, reply as said, triage as triaged};
 
 use crate::record::args::{given_root, parse, Parsed, Spec};
 use crate::Reply;
@@ -64,7 +64,7 @@ pub fn rekeys(path: &str) -> bool {
             .is_some_and(|rest| rest == ".md" || rest.starts_with('/'))
     };
     source
-        || REKEYED.contains(&&*l7r_text::settings_dir::named(path))
+        || REKEYED.contains(&&*karo_text::settings_dir::named(path))
         || units::PROCEDURES.iter().any(|(doc, _)| part(doc))
 }
 
@@ -133,15 +133,15 @@ pub fn flight_live(root: &Path) -> Result<Vec<String>, crate::record::repo::Fail
 }
 
 // A temporary directory no other run of this process or another takes, removed when it is dropped - on a `?` and a panic too.
-pub fn temp_dir(tag: &str) -> l7r_os::tempdir::TempDir {
-    l7r_os::tempdir::TempDir::new(&format!("claims-{tag}"))
+pub fn temp_dir(tag: &str) -> karo_os::tempdir::TempDir {
+    karo_os::tempdir::TempDir::new(&format!("claims-{tag}"))
 }
 
 // `git -C dir args...` fed `input`; its stdout, or None where it failed.
 #[must_use]
 pub fn stdin_git(dir: &Path, args: &[&str], input: &str) -> Option<String> {
     let mut cmd = std::process::Command::new("git");
-    let done = l7r_os::spawn::fed(cmd.arg("-C").arg(dir).args(args), input.to_owned()).ok()?;
+    let done = karo_os::spawn::fed(cmd.arg("-C").arg(dir).args(args), input.to_owned()).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
@@ -254,7 +254,7 @@ fn warm(cmd: &str) {
 
 // Why a research command refuses the flags it was given: a kind that is not the research claims', or a flag that names a process ident, now
 // or before its conversion, since a research claim cites a page and never an ident. The process claims' commands are the crate
-// `process_claims`', asked before this one ([`l7r_gate_process_claims::process::asked`]).
+// `process_claims`', asked before this one ([`karo_gate_process_claims::process::asked`]).
 // PROCESS: NONE
 fn refused(p: &Parsed) -> Option<String> {
     let kind = p.text("--kind", "research");
@@ -269,7 +269,7 @@ fn refused(p: &Parsed) -> Option<String> {
     ))
 }
 
-// `l7r-gate claims [--root DIR] <command> [...]`, of the research claims.
+// `karo-gate claims [--root DIR] <command> [...]`, of the research claims.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -284,7 +284,7 @@ pub fn cli(args: &[String]) -> Reply {
     )
 }
 
-// `l7r-gate tunables [--root DIR] [--path P] [--all] [--count] [--inline]`.
+// `karo-gate tunables [--root DIR] [--path P] [--all] [--count] [--inline]`.
 #[must_use]
 pub fn tunables_cli(args: &[String]) -> Reply {
     let specs = [
@@ -296,7 +296,7 @@ pub fn tunables_cli(args: &[String]) -> Reply {
     ];
     let p = match parse(args, &specs) {
         Ok(p) => p,
-        Err(why) => return usage("l7r-gate tunables", &why),
+        Err(why) => return usage("karo-gate tunables", &why),
     };
     let root = match given_root(p.text("--root", ".")) {
         Ok(root) => root,
@@ -322,7 +322,7 @@ pub fn tunables_cli(args: &[String]) -> Reply {
         },
         Err(why) => Reply {
             stdout: String::new(),
-            stderr: format!("Traceback (most recent call last):\n  l7r-gate tunables\n{why}\n"),
+            stderr: format!("Traceback (most recent call last):\n  karo-gate tunables\n{why}\n"),
             code: 1,
         },
     }

@@ -12,7 +12,7 @@ use super::super::unfinished::git_dir;
 use super::{io, must};
 
 // Where a run's scratch stands while it runs, in the tree's own git directory.
-const ASIDE: &str = "l7r-scratch-aside";
+const ASIDE: &str = "karo-scratch-aside";
 // The scratch's paths: the scratch directory, and a root file ending `.out`.
 // PROCESS: BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside
 const SCRATCH_DIR: &str = ".scratch";

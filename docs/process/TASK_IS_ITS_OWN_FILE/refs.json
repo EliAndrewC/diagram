@@ -679,7 +679,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",

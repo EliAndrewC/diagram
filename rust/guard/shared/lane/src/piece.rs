@@ -1,9 +1,9 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.ready_entry`
-// A PIECE OF WORK as its paths and its waits, held in memory alone: what the ranking (`l7r_queue::builder_queue`) checks for an overlap
+// A PIECE OF WORK as its paths and its waits, held in memory alone: what the ranking (`karo_queue::builder_queue`) checks for an overlap
 // with a held tree, and what the run list's count judges a listed task by. It is here, below the queue, so that a crate that names it
 // does not name the queue and is not recompiled by its edits (519 T26).
 
-use l7r_text::py_text::is_task;
+use karo_text::py_text::is_task;
 
 // One piece of work: the tasks of one dispatch.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -19,7 +19,7 @@ pub struct Entry {
 #[must_use]
 pub fn qualified(word: &str) -> Option<(&str, &str)> {
     let (feature, task) = word.split_once(':')?;
-    (l7r_text::names::is_key(feature) && is_task(task)).then_some((feature, task))
+    (karo_text::names::is_key(feature) && is_task(task)).then_some((feature, task))
 }
 
 #[cfg(test)]

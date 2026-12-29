@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo};
+use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo};
 
 use super::super::narrowed;
 use super::lines;
@@ -16,7 +16,7 @@ fn world(
     base: &str,
     tip: &str,
     fix: &str,
-) -> (l7r_os::tempdir::TempDir, String, String) {
+) -> (karo_os::tempdir::TempDir, String, String) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     commit(p, "g.txt", "g\n");

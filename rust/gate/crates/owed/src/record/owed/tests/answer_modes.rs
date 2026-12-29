@@ -9,8 +9,8 @@ use super::super::answers::{
 };
 use super::run;
 use crate::record::testkit::{edit_everything, held, NOTES};
-use l7r_gate_core::ci::fixtures::put;
-use l7r_maps_record::units::Unit;
+use karo_gate_core::ci::fixtures::put;
+use karo_maps_record::units::Unit;
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.
@@ -62,7 +62,7 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
     );
     assert!(!root.join("dev/bypass-log").exists());
     assert!(
-        std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
+        std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"))
             .unwrap()
             .next()
             .is_some()

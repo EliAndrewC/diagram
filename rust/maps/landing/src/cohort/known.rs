@@ -10,7 +10,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::args::given_root;
+use karo_gate_core::record::args::given_root;
 use serde_json::Value;
 
 use super::room;
@@ -18,11 +18,11 @@ use super::{int, newest_first, records, seeds_of, text, truthy, Repo, ENGINE_PAT
 
 const AUDIT: &str = "F328/audit";
 static SEEDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?i)\bseeds?\s+((?:\d+(?:\s*,\s*|\s+and\s+|\s*,\s*and\s+)?)+)")
+    karo_text::regex::build(r"(?i)\bseeds?\s+((?:\d+(?:\s*,\s*|\s+and\s+|\s*,\s*and\s+)?)+)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static NUMBER: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"\d+").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| karo_text::regex::build(r"\d+").unwrap_or_else(|e| unreachable!("{e}")));
 
 // Every seed number a row's words list after "seed" or "seeds".
 pub(super) fn seeds_named(words: &str) -> BTreeSet<i64> {
@@ -48,7 +48,7 @@ fn failing_seeds(record: &Value) -> Vec<i64> {
 }
 
 fn open_rows(root: &Path) -> Vec<Value> {
-    let audit = l7r_gate_core::spec_dir::resolve(root, AUDIT);
+    let audit = karo_gate_core::spec_dir::resolve(root, AUDIT);
     let closed: Value = serde_json::from_str(
         &std::fs::read_to_string(audit.join("waves.json")).unwrap_or_default(),
     )
@@ -264,7 +264,7 @@ fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
 
 // Mark the newest record rolled over an uncommitted engine diff with that tree's engine key, so it is never read as its commit's baseline.
 fn stamp(repo: &Repo<'_>) -> String {
-    let log = l7r_records::records::log_dir(repo.root, l7r_records::records::COHORT);
+    let log = karo_records::records::log_dir(repo.root, karo_records::records::COHORT);
     let mut names: Vec<_> = std::fs::read_dir(&log)
         .into_iter()
         .flatten()
@@ -305,7 +305,7 @@ fn say(stdout: String) -> crate::Reply {
     }
 }
 
-// `l7r-gate cohort known [--root R] [--stamp]`.
+// `karo-gate cohort known [--root R] [--stamp]`.
 pub fn cli(words: &[&str], repo: &Repo<'_>) -> crate::Reply {
     let given = words.windows(2).find(|w| w[0] == "--root").map(|w| w[1]);
     if let Some(Err(said)) = given.map(given_root) {

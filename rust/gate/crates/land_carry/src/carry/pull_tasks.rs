@@ -1,4 +1,4 @@
-// A `specs/open/features/*/tasks.md` merged by the carry's rules on the pulls of main: `l7r-gate land --merge-tasks %O %A %B %P`, the merge driver that
+// A `specs/open/features/*/tasks.md` merged by the carry's rules on the pulls of main: `karo-gate land --merge-tasks %O %A %B %P`, the merge driver that
 // `.gitattributes` names `tasks` for every feature's tasks.md and that `scripts/sync-with-main.sh` defines on its own merges alone (of main
 // and of `develop`). It takes `git merge-file --diff3` of the three sides and settles each conflict by the carry's tasks.md rules
 // ([`super::keep_both`]): both sides' added task blocks are kept, and a block one side removed or ticked wins over the other's untouched or
@@ -12,14 +12,14 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::{git, keep_both, taken, Kind};
 
 // The driver's usage, as `scripts/sync-with-main.sh` names it.
-pub const USAGE: &str = "usage: l7r-gate land --merge-tasks <base> <ours> <theirs> <path>   (git's tasks driver for the pulls of main: merge.tasks.driver, 461 T240)";
+pub const USAGE: &str = "usage: karo-gate land --merge-tasks <base> <ours> <theirs> <path>   (git's tasks driver for the pulls of main: merge.tasks.driver, 461 T240)";
 
-// `l7r-gate land --merge-tasks %O %A %B %P`: the merge written to `%A`, exit 0; exit 1, `%A` untouched, where a rule does not settle a
+// `karo-gate land --merge-tasks %O %A %B %P`: the merge written to `%A`, exit 0; exit 1, `%A` untouched, where a rule does not settle a
 // hunk or a file cannot be read or written; exit 2 for a wrong call.
 #[must_use]
 pub fn driver(args: &[String]) -> Reply {

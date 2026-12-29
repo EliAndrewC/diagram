@@ -62,7 +62,7 @@ impl Edits {
         tree: &Path,
         files: &[(String, String, String)],
     ) -> Result<(), String> {
-        let dir = l7r_os::tempdir::TempDir::new("l7r-tree-edit");
+        let dir = karo_os::tempdir::TempDir::new("karo-tree-edit");
         let at = dir.path().join("text");
         for (mode, path, text) in files {
             std::fs::write(&at, text).map_err(crate::io)?;
@@ -79,7 +79,7 @@ impl Edits {
     //
     // Where git fails.
     pub fn made(&self, tree: &Path, of: &str) -> Result<String, String> {
-        let dir = l7r_os::tempdir::TempDir::new("l7r-tree-edit");
+        let dir = karo_os::tempdir::TempDir::new("karo-tree-edit");
         let index = dir.path().join("index");
         let index = Some(index.as_path());
         asked(tree, index, &["read-tree", of], "")?;
@@ -125,7 +125,7 @@ pub(super) fn asked(
     if let Some(index) = index {
         git.env("GIT_INDEX_FILE", index);
     }
-    let done = l7r_os::spawn::fed_bytes(&mut git, input.as_bytes().to_vec())
+    let done = karo_os::spawn::fed_bytes(&mut git, input.as_bytes().to_vec())
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if done.status.success() {
         return Ok(String::from_utf8_lossy(&done.stdout).into_owned());

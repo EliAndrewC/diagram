@@ -14,8 +14,8 @@ use serde_json::{json, Value};
 use super::now_utc as rfc3339_now;
 use super::sections::{heading, in_lines, leading_task, re};
 use super::task::active_task;
-use l7r_records::features::spec_dir;
-use l7r_text::layout;
+use karo_records::features::spec_dir;
+use karo_text::layout;
 
 // The name each run is recorded under in the `usage_log`, for `make tool-yield`.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
@@ -122,7 +122,7 @@ fn part_items(list: &str, part: &str) -> Vec<u32> {
 
 // The domain the kind tag of a task's line names, `map` or `tooling`; None where it has no tag that reads.
 fn domain_in(line: &str) -> Option<&'static str> {
-    l7r_os::change_kind::of(line)?.ok().map(|t| t.domain)
+    karo_os::change_kind::of(line)?.ok().map(|t| t.domain)
 }
 
 // Whether the task whose line is `line` is tooling work by its kind tag (`[kind: <kind>/tooling]`), which never owes a part B.
@@ -140,8 +140,8 @@ fn domain_of(root: &Path, dir: &Path, task: &str) -> Option<&'static str> {
         return domain_in(line);
     }
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    l7r_gate_core::change_kind::lines(root, &name)
-        .get(&l7r_records::features::tasks::id_key(task))
+    karo_gate_core::change_kind::lines(root, &name)
+        .get(&karo_records::features::tasks::id_key(task))
         .and_then(|line| domain_in(line))
 }
 
@@ -224,7 +224,7 @@ fn future_stamps(plan: &str, now: &str, whose: &dyn Fn(&str) -> bool) -> Vec<Str
         .filter(|m| parse_utc(m.as_str()).is_some_and(|t| t > clock))
         .filter(|m| {
             let title = m.as_str().trim_start_matches('#').trim();
-            l7r_os::plan_text::leading_tasks(title)
+            karo_os::plan_text::leading_tasks(title)
                 .into_iter()
                 .any(whose)
         })
@@ -345,7 +345,7 @@ pub(super) fn owe(
 // Where a section of `task` is written, from the feature directory `dir`: its own file while it is open, else plan.md, where a finished
 // task's stands and one's with no file. Nobody reads an open task's section in plan.md.
 fn written_in(dir: &Path, task: &str) -> String {
-    use l7r_records::features::{archive::plan_parts::PLAN, task_view};
+    use karo_records::features::{archive::plan_parts::PLAN, task_view};
     let own = task_view::file_of(dir, task).filter(|(_, open)| *open);
     let own =
         own.and_then(|(at, _)| Some(at.strip_prefix(dir).ok()?.to_string_lossy().into_owned()));
@@ -563,11 +563,12 @@ fn owed_refusal(
 fn last_tick(root: &Path, dir: &Path) -> i64 {
     let name = spec_dir::name(dir);
     // A tick of a task that is a file of its own writes in the tasks' folder.
-    let paths = ["tasks.md", l7r_records::features::tasks::DIR].map(|f| spec_dir::places(&name, f));
+    let paths =
+        ["tasks.md", karo_records::features::tasks::DIR].map(|f| spec_dir::places(&name, f));
     let mut args = vec!["log", "-1", "--format=%ct", "--grep=ticked", "--"];
     args.extend(paths.iter().flatten().map(String::as_str));
-    if l7r_records::features::lookup::is_home_dir(dir) {
-        args.extend(l7r_records::features::task_diff::STANDALONE_FILES);
+    if karo_records::features::lookup::is_home_dir(dir) {
+        args.extend(karo_records::features::task_diff::STANDALONE_FILES);
     }
     super::git_line(root, &args).parse().unwrap_or(0)
 }
@@ -582,7 +583,7 @@ fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut out = vec![active.to_owned()];
     // A start and its `make task-unstart` read as no start.
-    let starts = l7r_records::features::marks::live_starts(
+    let starts = karo_records::features::marks::live_starts(
         &std::fs::read_to_string(path).unwrap_or_default(),
     );
     for raw in starts.lines() {
@@ -606,7 +607,7 @@ fn flight(root: &Path) -> Option<(PathBuf, String, Vec<String>)> {
     let (dir, task) = active_task(root);
     let dir = dir.filter(|d| {
         !task.is_empty()
-            && l7r_records::features::spec_dir::has_plan(d)
+            && karo_records::features::spec_dir::has_plan(d)
             && checklist(root, None).is_some()
     })?;
     let name = dir
@@ -697,7 +698,7 @@ fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
     if trigger.starts_with(&format!("hour:{name}@")) {
         return true;
     }
-    let log = l7r_records::features::rulings::text(dir);
+    let log = karo_records::features::rulings::text(dir);
     log.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|r| r["trigger"] == trigger)
@@ -723,7 +724,7 @@ pub(super) fn withdraw(
         return Err(format!("{trigger} is owed by no round arbiter's ruling - answer it with {task}'s section (feature 385 D9)"));
     }
     if stands(dir, &name, task, trigger) {
-        return Err(format!("the ruling of {trigger} still stands for {task} in {} - answer its part B (feature 385 D9)", l7r_records::features::lookup::place_of(dir).1));
+        return Err(format!("the ruling of {trigger} still stands for {task} in {} - answer its part B (feature 385 D9)", karo_records::features::lookup::place_of(dir).1));
     }
     let mut rows = owed_entries(root);
     let same = |r: &Value| r["feature"] == *name && r["task"] == task && r["trigger"] == trigger;

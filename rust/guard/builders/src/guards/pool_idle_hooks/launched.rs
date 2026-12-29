@@ -9,10 +9,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::transcript::grown::{self, Kept};
-use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
-use l7r_set_down::guards::set_down_hooks::still_running;
-use l7r_text::shape::shlex;
+use karo_base::transcript::grown::{self, Kept};
+use karo_guard_run_state::guards::stall_watchdog_hooks::pass;
+use karo_set_down::guards::set_down_hooks::still_running;
+use karo_text::shape::shlex;
 
 // A request blob repeats the history sent to the model, copies of its calls included, so it is not read; `set_down_hooks` passes
 // it over too.
@@ -210,7 +210,7 @@ fn before(at: &str, since: &str) -> bool {
 // process began is no running call of this session, and a make it ran that still runs is read in `/proc`.
 pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
     // A background session's process is named for its version, not `claude`; this finds it too.
-    let pid = l7r_lane_facts::session_proc::session(proc, own)?;
+    let pid = karo_lane_facts::session_proc::session(proc, own)?;
     let boot: u64 = std::fs::read_to_string(proc.join("stat"))
         .ok()?
         .lines()
@@ -225,7 +225,7 @@ pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
         .nth(19)?
         .parse()
         .ok()?;
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(boot + ticks / 100);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(boot + ticks / 100);
     Some(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}"))
 }
 

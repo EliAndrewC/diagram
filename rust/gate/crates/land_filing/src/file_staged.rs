@@ -1,4 +1,4 @@
-// The coordinator's filing onto `staging`: `make file-staged MSG="<subject>" [FILES="<new paths>"]` (`l7r-gate land --file-staged`),
+// The coordinator's filing onto `staging`: `make file-staged MSG="<subject>" [FILES="<new paths>"]` (`karo-gate land --file-staged`),
 // run in the clone. The coordinating session never pushes to main. Its commits - `make task-add`,
 // `make task-withdraw`, ledger rows, request.md, arbiter rulings - go onto `staging`, the correctness tier promotes them to `develop`
 // with the hand-ins, and the lane lands `develop`'s snapshot on main.
@@ -11,7 +11,7 @@
 //    reading the same (`rolled::only`) and a withdrawn task's staged move (`withdrawn::only`) are not unfinished work; any other staged path is,
 //    but one the index holds stale, which is put right first ([`stale`]).
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
-//    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
+//    - changes to the files the coordinator keeps by hand (`karo_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      a standalone task's file, the reviewer notes, the review ledger and a few more), and a new one of them under `docs/` (`new_kept`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
 //    - a file of rulings whose only change is done rows appended (`done_rows`);
@@ -27,7 +27,7 @@
 //      ([`held::kept`]) keeps the drafts, as a ref ([`kept_ref`]), until what each owes is paid and a later filing files them. The
 //      filing from a held tree ([`file_from`]) does the same ([`kept_ref::beside`]). While a directory is held, `staging..HEAD` keeps
 //      every commit since the hold, so the reply counts the commits whose change `staging` lacks by content
-//      ([`l7r_gate_task_base::lacked`]).
+//      ([`karo_gate_task_base::lacked`]).
 //    - A filing of files under `specs/` alone is laid onto `develop` at once, `staging` taking that
 //      commit by a merge ([`super::fast_track`]), so that its tasks are offered while `staging` stands ahead of `develop`.
 // 4. A lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times.
@@ -58,11 +58,11 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::spec_dir;
-use l7r_gate_core::Reply;
-use l7r_gate_plan::plan::hand_fix;
-use l7r_paths::coordinator;
-use l7r_records::features::archive;
+use karo_gate_core::spec_dir;
+use karo_gate_core::Reply;
+use karo_gate_plan::plan::hand_fix;
+use karo_paths::coordinator;
+use karo_records::features::archive;
 
 use super::branches::{self, short, Swap, STAGING};
 use super::common_dir;
@@ -173,7 +173,7 @@ fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 // Whether a staged `path` is the tick's own archive write: a feature directory's `plan-done.md`, `tasks-done.md` or anything under its
-// `archive/` ([`l7r_records::features::archive::WRITTEN`]). The tick stages these, so step 2 commits them with `MSG` as it does tracked
+// `archive/` ([`karo_records::features::archive::WRITTEN`]). The tick stages these, so step 2 commits them with `MSG` as it does tracked
 // changes.
 fn the_tick_s(path: &str) -> bool {
     // the feature's own file, in either layout of `specs/`
@@ -208,7 +208,7 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     if door == Door::Clone
         && Path::new(&own) != common
         && !registry_coordinator(tree, &common)?
-        && l7r_gate_task_base::paperwork_tree::of(Path::new(&must(
+        && karo_gate_task_base::paperwork_tree::of(Path::new(&must(
             tree,
             &["rev-parse", "--show-toplevel"],
         )?))
@@ -252,8 +252,8 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
 // itself a linked tree of the main checkout, so refusing every linked tree would refuse its filings too. Any other linked tree, a
 // builder's, is still refused.
 fn registry_coordinator(tree: &Path, common: &Path) -> Result<bool, String> {
-    let layout = l7r_text::layout::Layout::from_common(common);
-    if layout.shape() != l7r_text::layout::Shape::Layout {
+    let layout = karo_text::layout::Layout::from_common(common);
+    if layout.shape() != karo_text::layout::Shape::Layout {
         return Ok(false);
     }
     let top = must(tree, &["rev-parse", "--show-toplevel"])?;
@@ -511,23 +511,23 @@ fn run(
     if let Some(why) = ground(tree, Door::Clone)? {
         return Ok(refused(&why));
     }
-    // a settings file as git knows it here, since the commands that name one say its old path (`l7r_text::settings_dir`)
+    // a settings file as git knows it here, since the commands that name one say its old path (`karo_text::settings_dir`)
     let files: &[String] = &files
         .iter()
-        .map(|f| l7r_text::settings_dir::tracked(tree, f))
+        .map(|f| karo_text::settings_dir::tracked(tree, f))
         .collect::<Vec<_>>();
     // the tree's commit lock, held to the reply: no tier-cycle commit lands in the clone while the filing runs
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
-    let _lock = l7r_gate_reviews::reviews::clone_lock::held(
+    let _lock = karo_gate_reviews::reviews::clone_lock::held(
         tree,
         "make file-staged",
-        l7r_gate_reviews::reviews::clone_lock::WAIT,
+        karo_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     // the session's plan reviews' ledger rows, written into the clone for step 2 to commit with the rest (`plan_rows.rs`)
     let rows = plan_rows::written(tree, home);
     // ESCAPE RECORDED ELSEWHERE: LEDGER_ROWS_OK as filing
     let escape = std::env::var("LEDGER_ROWS_OK").unwrap_or_default();
-    if let Some(why) = own_passes::refusal(tree, home, &escape, &l7r_os::log::dir()) {
+    if let Some(why) = own_passes::refusal(tree, home, &escape, &karo_os::log::dir()) {
         return Ok(refused(&why));
     }
     let (made, left, done, mut split) = match committed(tree, msg, files)? {
@@ -580,10 +580,10 @@ fn committed_only(tree: &Path, between: Option<&dyn Fn()>) -> Result<Reply, Stri
         return Ok(refused(&why));
     }
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
-    let _lock = l7r_gate_reviews::reviews::clone_lock::held(
+    let _lock = karo_gate_reviews::reviews::clone_lock::held(
         tree,
         "make file-staged COMMITTED=1",
-        l7r_gate_reviews::reviews::clone_lock::WAIT,
+        karo_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     let left = lines(&git(tree, &["diff", "HEAD", "--no-renames", "--name-only"])?.1);
     // the roll-over of a rolling file its commits carried past the bar is a tool's own commit, as the refs' is
@@ -664,7 +664,7 @@ fn filing(
         return Ok(said);
     }
     // counted by content, not ancestry: a held filing leaves the clone's own commits beside staging's copy of them
-    let unfiled = l7r_gate_task_base::lacked::lacked(tree, &from)?;
+    let unfiled = karo_gate_task_base::lacked::lacked(tree, &from)?;
     if door == Door::Clone {
         if let Some(refusal) = hand_answers::refusal(tree, &from)? {
             return Ok(refusal);
@@ -709,7 +709,7 @@ fn filing(
     }
 }
 
-// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) and `HOME` are read
+// `karo-gate land --file-staged` (`make file-staged`), from the clone: `MSG`, `FILES` and `COMMITTED` ([`file_committed`]) and `HOME` are read
 // from the environment, as `make builder-done` reads MSG. `verb` `--file-own` files a tree of the project's own ([`own_tree`]).
 #[must_use]
 pub fn cli(verb: &str, tree: &Path) -> Reply {

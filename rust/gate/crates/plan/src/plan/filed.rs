@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::cohort::git;
-use l7r_records::features::{lookup, task_file, task_view};
+use karo_gate_core::cohort::git;
+use karo_records::features::{lookup, task_file, task_view};
 
 use super::template::without_stub;
 

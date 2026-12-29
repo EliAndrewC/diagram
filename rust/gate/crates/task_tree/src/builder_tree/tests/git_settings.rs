@@ -1,6 +1,6 @@
 // The repository's git settings, set where a tree is made: `cold.rs` runs the container setup's git-config section there.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::{env, layout_world, words};
 use crate::builder_tree::run;

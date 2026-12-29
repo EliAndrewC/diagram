@@ -1,5 +1,5 @@
 // No new tree past the process slots' hard line: a handout that would give a tree to a task holding none is refused while the
-// container's `pids.current` is past `l7r_base::pids::REFUSE_FRAC` of its `pids.max`. A builder's check run fans out to about 450
+// container's `pids.current` is past `karo_base::pids::REFUSE_FRAC` of its `pids.max`. A builder's check run fans out to about 450
 // to 500 tasks, so past the line one more builder may no longer fit under the limit, where every fork in the container fails and
 // whatever is running breaks part way.
 //
@@ -9,7 +9,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_base::pids;
+use karo_base::pids;
 
 use super::{refused, Env};
 use crate::Reply;

@@ -21,8 +21,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_os::spawn::output;
-use l7r_text::builder_pool;
+use karo_os::spawn::output;
+use karo_text::builder_pool;
 
 use super::{spec_of, task_line, STAGING};
 use crate::builder_tree::Env;
@@ -75,7 +75,7 @@ pub fn asked(
     let Some(closed) = task_line(text, id) else {
         return no(format!("{home} has no task {id}"));
     };
-    if !matches!(l7r_records::procedure::of(&closed), Some(Ok(_))) {
+    if !matches!(karo_records::procedure::of(&closed), Some(Ok(_))) {
         return no(format!("{home} {id} runs no procedure (its line carries no [procedure: <name>] tag), so it has no close-out; a close-out's fix round names the procedure task it closes"));
     }
     let round = format!(" of {named}: ");
@@ -132,7 +132,7 @@ pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
                 Some(Err(e)) => format!("the gate binary could not run: {e}\n"),
                 None => "the gate binary is not known, so its land door cannot run\n".to_owned(),
             };
-            Err(format!("builder-brief: refused - the close-out's own commits in {} are not on staging, and its round's tree would be built without them (500 T19); filing them failed: {said}Commit or set aside what stands uncommitted there, then run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, and brief the round again\n", cwd.display()))
+            Err(format!("builder-brief: refused - the close-out's own commits in {} are not on staging, and its round's tree would be built without them (500 T19); filing them failed: {said}Commit or set aside what stands uncommitted there, then run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD, and brief the round again\n", cwd.display()))
         }
     }
 }
@@ -152,7 +152,7 @@ fn holder(common: &Path, key: &str, bundle: &[String]) -> Option<(std::path::Pat
     let t = pool
         .iter()
         .find(|t| !t.free() && t.feature == key && bundle.iter().any(|x| t.tasks.contains(x)))?;
-    let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap_or_default();
     let last = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

@@ -64,7 +64,7 @@ fn the_trial_after_ten_minutes_of_them_is_refused_with_the_load() {
     let w = world("trial", &["T06"], "");
     typed(&w, "Check, Speed-up");
     let build =
-        "(time L7R_GATE_OWN_BUILD=1 scripts/gates/l7r-gate.sh check process-idents) 2>&1 | tail -3";
+        "(time KARO_GATE_OWN_BUILD=1 scripts/gates/karo-gate.sh check process-idents) 2>&1 | tail -3";
     ran(&w, &[(sh(build), 0, 6), (sh(WRITES), 10, 14)]);
     assert!(
         w.bash("bash /tmp/470-t06-tri.sh 7").is_empty(),
@@ -287,7 +287,7 @@ fn a_test_run_while_a_manifest_stands_at_another_setting_is_a_trial() {
 #[test]
 fn callgrind_is_held_in_any_task_but_a_measurement() {
     let w = world("trial-callgrind", &["T06"], "");
-    let run = "L7R_X=1 timeout 175 valgrind --tool=callgrind --callgrind-out-file=/tmp/470-t06-cg.%p ./gate";
+    let run = "KARO_X=1 timeout 175 valgrind --tool=callgrind --callgrind-out-file=/tmp/470-t06-cg.%p ./gate";
     let script = "cat > /tmp/470-t06-cg.sh <<'E'\nvalgrind --tool=callgrind $1\nE\nls";
     ran(&w, &[(sh(script), 0, 0), (sh(run), 0, 12)]);
     for kind in ["Lane", "Speed-up"] {
@@ -322,7 +322,7 @@ fn callgrind_is_held_in_any_task_but_a_measurement() {
 fn a_script_of_the_task_s_scratch_is_read_where_it_stands() {
     let w = world("trial-disk", &["T06"], "");
     typed(&w, "Speed-up");
-    let kept = w.base.join("l7r-tmp-kept/builders");
+    let kept = w.base.join("karo-tmp-kept/builders");
     put(&kept.join("470-t06-turns.sh"), "time ./old\ntime ./new\n");
     put(&kept.join("470-t06-list.sh"), "ls\n");
     let turns = format!("cd {}; timeout 165 bash 470-t06-turns.sh 7", kept.display());

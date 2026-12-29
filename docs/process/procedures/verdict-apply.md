@@ -21,7 +21,7 @@ task-add` refuses one (485 T132).
 replaces: plan review
 
 The verdict it applies and the ident's files, checked before the first edit by `make procedure-apply IDENT=<IDENT>
-VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1).
+VERDICT=<the verdict file>` (`karo-gate plan procedure-apply`, the agent's step 1).
 
 - The verdict is a `process-format` reply on the ident: its count line `process-format: <IDENT> - <n> finding(s)`, and at
   least one rule ruled BROKEN; else refused, naming a fix-round builder or the run again.
@@ -51,7 +51,7 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
   - A card over the size with every named cut made is a size alone and owes no builder (490 T65): the next run reads it as it
     stands. Pitfall: 490 T02's round 2 filed a builder for a card 240 bytes over.
 - Run `make process-refs IDENT=<IDENT>`, then `check process-idents --of <IDENT>`, `check house-style-delta` and `check md-size` told the
-  base of work not yet checked (`L7R_DELTA_BASE`, HEAD's merge base with `staging`: what stands there was checked at its own
+  base of work not yet checked (`KARO_DELTA_BASE`, HEAD's merge base with `staging`: what stands there was checked at its own
   hand-in, 511 T27), before the hand-in: the checks a conversion trips on, each in seconds.
   <!-- PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop -->
   - A red is the ident's own (its directory, a citation of it) or in a file changed here; any other is printed as passed over and
@@ -67,7 +67,7 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
 - A set-aside finding's fact is read once, by the `fix-reader` (`.claude/agents/fix-reader.md`, 490 T68): given `TREE=`, `IDENT=`,
   `VERDICT=` and the set-aside findings, it returns them as a verdict, each FIX completed from the code with its path on a
   `READ:` line, and a `LEFT:` line for each it cannot settle or that changes code. The workflow keeps the completed ones as
-  `<COMMON>/l7r-close-out/<FEATURE>-<TASK>-facts<run>.md` and sends that to `verdict-apply` in the same round; only the `LEFT:`
+  `<COMMON>/karo-close-out/<FEATURE>-<TASK>-facts<run>.md` and sends that to `verdict-apply` in the same round; only the `LEFT:`
   lines, and what that second apply sets aside, go to a fix-round builder, who reads the source notes.
   - Pitfall: a whole builder for facts the code states cost 2.2M tokens and 9.7 min (490 T61, conversion trial 2's); trial 3's
     six, read once and applied, took 62 s and about 37k tokens for the apply.

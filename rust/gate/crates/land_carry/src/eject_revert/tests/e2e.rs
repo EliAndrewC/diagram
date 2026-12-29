@@ -1,8 +1,8 @@
 // The ejection where a hook of the clone's acts, on the real git: the repository in memory runs no hook. And the record put
 // back where a merge stopped on it, git's own index and files.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::{hook, repo};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::{hook, repo};
 
 use super::super::eject;
 use super::super::put_back::put_back;

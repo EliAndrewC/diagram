@@ -82,7 +82,7 @@ fn walk<'a>(
     out: &mut Vec<Piece>,
 ) {
     if node.name.is_empty() {
-        if !l7r_text::py_text::strip(node.text).is_empty() {
+        if !karo_text::py_text::strip(node.text).is_empty() {
             out.push((
                 wrapped(node.text, chain, seen),
                 tag(inherited),
@@ -219,7 +219,7 @@ pub fn write_sheet_page(
     let svg = if let Some(s) = svg {
         s
     } else {
-        read = l7r_gate_core::record::read_text(Path::new(svg_path))
+        read = karo_gate_core::record::read_text(Path::new(svg_path))
             .map_err(|e| crate::py::os_error(&e, svg_path))?;
         read.as_str()
     };

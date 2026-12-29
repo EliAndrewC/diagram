@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::designated::{change, Designated};
 use super::{of_features, read, record, FILE};

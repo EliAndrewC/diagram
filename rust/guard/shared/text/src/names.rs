@@ -7,12 +7,12 @@ use std::path::{Path, PathBuf};
 pub const POOL_LOG: &str = "builder-pool.log";
 // The hand-ins' `built_on` lists, beside [`POOL_LOG`] and out of its lines: a `done` line's commit and the commits its base held.
 pub const POOL_BUILT: &str = "builder-pool-built.jsonl";
-// Where a done commit is kept until it is carried: `refs/l7r/done/<feature>-<task>`.
-pub const DONE_REFS: &str = "refs/l7r/done/";
+// Where a done commit is kept until it is carried: `refs/karo/done/<feature>-<task>`.
+pub const DONE_REFS: &str = "refs/karo/done/";
 // A paperwork tree's name before its dispatch's (`make paperwork-tree`).
 pub const PAPERWORK_PREFIX: &str = "paperwork-";
 // The lane's directory, in the git common directory.
-pub const LANE_DIR: &str = "l7r-lane";
+pub const LANE_DIR: &str = "karo-lane";
 // The lane's log, in [`LANE_DIR`].
 pub const LANE_LOG: &str = "lane.jsonl";
 // The tag of a measurement's task, which `builder_brief::measurement` reads as it does `[measure]`.
@@ -20,14 +20,14 @@ pub const MEASUREMENT_TAG: &str = "[measurement]";
 // The branch that a hand-in lands on. The correctness tier promotes it to `develop`.
 pub const STAGING: &str = "refs/heads/staging";
 
-// Whether `exe`, a command line's first word or a process's `comm`, names a program of the gate: `l7r-gate`, or an area's own
-// `l7r-gate-<area>`, which a tree whose tools differ from the kept build runs for that area's verbs. A reader of a process table
-// should ask this and not compare the name with `l7r-gate`, or it takes a runner that an area's program started for none. The
-// launcher, `l7r-gate.sh`, is no program of the gate.
+// Whether `exe`, a command line's first word or a process's `comm`, names a program of the gate: `karo-gate`, or an area's own
+// `karo-gate-<area>`, which a tree whose tools differ from the kept build runs for that area's verbs. A reader of a process table
+// should ask this and not compare the name with `karo-gate`, or it takes a runner that an area's program started for none. The
+// launcher, `karo-gate.sh`, is no program of the gate.
 #[must_use]
 pub fn is_gate(exe: &str) -> bool {
     let name = exe.rsplit('/').next().unwrap_or_default();
-    name.strip_prefix("l7r-gate").is_some_and(|rest| {
+    name.strip_prefix("karo-gate").is_some_and(|rest| {
         rest.is_empty()
             || rest.strip_prefix('-').is_some_and(|area| {
                 !area.is_empty() && area.bytes().all(|b| b.is_ascii_lowercase())
@@ -82,7 +82,7 @@ pub const DISK_SWEEP: &str = "disk-sweep.jsonl";
 // and the watchdog names those folders once the disk runs short.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub const SWEEP_LITTLE_GB: f64 = 1.0;
-pub const SWEEP_LITTLE_KNOB: &str = "L7R_SWEEP_LITTLE_GB";
+pub const SWEEP_LITTLE_KNOB: &str = "KARO_SWEEP_LITTLE_GB";
 
 // The feature and the bare id of `task`, one of `feature`'s hand-in. A hand-in may name another feature's task, `<feature>:<task>`,
 // as a repair that spans features does; a bare id is `feature`'s own, but a standalone task's ([`key_for`]). A reader that matches a task to a `tasks.md` or a done ref
@@ -95,9 +95,9 @@ pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
         .unwrap_or((key_for(feature, task), task))
 }
 
-// The branch that a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`l7r_lane::task_refs` says why). Each
+// The branch that a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`karo_lane::task_refs` says why). Each
 // task is read by its own feature ([`own`]), which is named again where it is not the first task's. No task gives
-// `task/<feature>-`, which stands for none (`l7r_lane_facts::ref_names::names`).
+// `task/<feature>-`, which stands for none (`karo_lane_facts::ref_names::names`).
 #[must_use]
 pub fn branch_of(feature: &str, tasks: &[&str]) -> String {
     let owned: Vec<(&str, &str)> = tasks.iter().map(|t| own(feature, t)).collect();

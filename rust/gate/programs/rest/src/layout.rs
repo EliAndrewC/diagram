@@ -1,10 +1,10 @@
-// `l7r-gate layout <name>`: the layout resolver for the shell scripts. A shell script cannot call the Rust resolver
-// (`l7r_text::layout`), so it asks this command where something is, rather than work it out from a tree's name. This reads through `l7r_text::layout` alone, so the scripts get the answers the guards and the gate's crates get.
+// `karo-gate layout <name>`: the layout resolver for the shell scripts. A shell script cannot call the Rust resolver
+// (`karo_text::layout`), so it asks this command where something is, rather than work it out from a tree's name. This reads through `karo_text::layout` alone, so the scripts get the answers the guards and the gate's crates get.
 //
 // THE CONTRACT: asked in any directory of any tree (the working directory, which the wrapper keeps), it prints one path and a newline,
 // exit 0:
 //
-// - `common` - the git common directory; `main-checkout` - the main checkout (`/diagram`); `coordinator` - the coordinator's tree;
+// - `common` - the git common directory; `main-checkout` - the main checkout (`/karo`); `coordinator` - the coordinator's tree;
 //   `switch-home` - where `.settings/switches.toml` lives; `carry-tree` - the tree a carry runs in;
 // - `role-tree <role>` - where the tree of a role is made (`land`, `check`, `b<N>`, `pages`), whether or not it exists;
 // - `shape` - the word `clone` or `layout` in place of a path.
@@ -14,10 +14,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_text::layout::{Layout, Shape};
+use karo_gate_core::Reply;
+use karo_text::layout::{Layout, Shape};
 
-const USAGE: &str = "usage: l7r-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role> - one path (shape: clone or layout) for the tree the working directory stands in\n";
+const USAGE: &str = "usage: karo-gate layout common|main-checkout|coordinator|switch-home|carry-tree|shape|role-tree <role> - one path (shape: clone or layout) for the tree the working directory stands in\n";
 
 // What a command line asks: one of the resolver's answers.
 enum Name {
@@ -87,7 +87,7 @@ pub fn cli(args: &[String], here: &Path) -> Reply {
         None => Reply {
             stdout: String::new(),
             stderr: format!(
-                "l7r-gate layout: no git tree holds {} - run it from inside a tree of the repository\n",
+                "karo-gate layout: no git tree holds {} - run it from inside a tree of the repository\n",
                 here.display()
             ),
             code: 1,

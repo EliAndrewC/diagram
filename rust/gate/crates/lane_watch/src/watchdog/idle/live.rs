@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_lane::deliberate;
-use l7r_lane::lane_log::promotion::held_short;
-use l7r_queue::builder_queue::repairs;
-use l7r_queue::handout::idle::left::waits_behind;
+use karo_lane::deliberate;
+use karo_lane::lane_log::promotion::held_short;
+use karo_queue::builder_queue::repairs;
+use karo_queue::handout::idle::left::waits_behind;
 
 use super::{idle, Bounds, Repair, Seen, Staged, TASK};
 use crate::supervised::{self, Which};
@@ -60,8 +60,8 @@ pub fn repair(common: &Path, id: &str) -> Repair {
 fn worked(common: &Path, task: &str) -> Repair {
     let (feature, id) = task
         .split_once(' ')
-        .unwrap_or((l7r_text::names::STANDALONE, task));
-    if l7r_text::builder_pool::holding(common, feature, id).is_some() {
+        .unwrap_or((karo_text::names::STANDALONE, task));
+    if karo_text::builder_pool::holding(common, feature, id).is_some() {
         Repair::Worked
     } else {
         Repair::Unworked("no builder's tree holds it".to_owned())
@@ -73,7 +73,7 @@ const HELD: &str = "promotion-held";
 
 // When promotion was last seen held on purpose under `common`; none where it never was.
 fn held(common: &Path) -> Option<f64> {
-    let kept = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(HELD)).ok()?;
+    let kept = std::fs::read_to_string(karo_text::names::lane_dir(common).join(HELD)).ok()?;
     kept.trim().parse().ok()
 }
 
@@ -81,7 +81,7 @@ fn held(common: &Path) -> Option<f64> {
 // promotion is said too soon, never missed.
 fn holding(common: &Path, now: f64) {
     let _ = std::fs::write(
-        l7r_text::names::lane_dir(common).join(HELD),
+        karo_text::names::lane_dir(common).join(HELD),
         now.to_string(),
     );
 }
@@ -100,7 +100,7 @@ pub fn found(common: &Path, now: f64, b: &Bounds) -> Option<Finding> {
         staged: &staged,
         runner: tier_alive_of(common)(),
         supervisor: supervised::held(common, Which::Check),
-        hold: l7r_lane::lane_hold::read(common)
+        hold: karo_lane::lane_hold::read(common)
             .filter(|_| deliberate::held(common, deliberate::Tier::Promotion))
             .map(|h| h.said(now)),
         short: &short,

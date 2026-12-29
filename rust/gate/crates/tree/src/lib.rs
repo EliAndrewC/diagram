@@ -8,17 +8,17 @@ pub mod scans;
 pub mod stamp;
 pub mod state;
 
-// The time ratchets (`l7r-gate measure ratchet`, `rust/gate/crates/tree/ratchets.json`), beside the cost tools' shared helpers.
+// The time ratchets (`karo-gate measure ratchet`, `rust/gate/crates/tree/ratchets.json`), beside the cost tools' shared helpers.
 pub mod measure {
-    pub use l7r_gate_core::measure::*;
+    pub use karo_gate_core::measure::*;
     pub mod ratchet;
 }
 
-pub use l7r_gate_core::{codeid, Reply};
+pub use karo_gate_core::{codeid, Reply};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 pub(crate) mod layout_world;

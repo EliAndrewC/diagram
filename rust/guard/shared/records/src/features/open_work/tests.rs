@@ -1,7 +1,7 @@
 // The marks of the open tasks, read from a list, from files and from a commit.
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use std::path::Path;
 
 fn put(root: &Path, rel: &str, text: &str) {
@@ -38,7 +38,7 @@ fn work(name: &str, kind: &str, types: &[&str], research: &[&str]) -> OpenWork {
 fn every_open_task_is_read_with_its_marks_in_a_tree_and_at_a_commit() {
     let d = TempDir::new("open-work");
     let feature = "specs/open/features/417-ways";
-    l7r_os::testkit::tasks::put(&d.join(&feature), "- [ ] T01 [kind: docs/map] prices\n      research: physical, sources\n- [x] T02 done\n      research: sources\n- [ ] T03 bare\n",
+    karo_os::testkit::tasks::put(&d.join(&feature), "- [ ] T01 [kind: docs/map] prices\n      research: physical, sources\n- [x] T02 done\n      research: sources\n- [ ] T03 bare\n",
     );
     put(&d, &format!("{feature}/tasks/notes.md"), "- [ ] T09 x\n");
     put(

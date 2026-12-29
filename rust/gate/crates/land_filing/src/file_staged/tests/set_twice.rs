@@ -1,8 +1,8 @@
 // One setting given one value twice, on `staging` and in the clone: the clone files on (S1976).
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_reviews::reviews::clone_kept::{every, keep};
-use l7r_text::settings_file::SWITCHES;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_reviews::reviews::clone_kept::{every, keep};
+use karo_text::settings_file::SWITCHES;
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;

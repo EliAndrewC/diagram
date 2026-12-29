@@ -39,7 +39,7 @@ const NOT_ESCAPES: &[(&str, &str)] = &[
     ("FOO_OK", "a seeded name of the close-out's dry run"),
     ("KWARG_OK", "a pattern of the Python reader's"),
     (
-        "L7R_GATE_STALE_OK",
+        "KARO_GATE_STALE_OK",
         "a launcher's setting: run the gate binary there is",
     ),
     ("NOT_OK", "the words of a red test run"),
@@ -52,7 +52,10 @@ const NOT_ESCAPES: &[(&str, &str)] = &[
         "retired: read of old transcripts alone, for the event log",
     ),
     ("SAID_OK", "a pattern for what a suite prints"),
-    ("STALE_OK", "short for L7R_GATE_STALE_OK in a recipe's note"),
+    (
+        "STALE_OK",
+        "short for KARO_GATE_STALE_OK in a recipe's note",
+    ),
     (
         "UNFILED_OK",
         "read no more: a message that carries it is told so",
@@ -141,7 +144,7 @@ type Sources = BTreeMap<String, Source>;
 fn sources(top: &Path) -> Sources {
     let mut files = files_under(&top.join("rust/guard"), ".rs");
     files.extend(files_under(&top.join("rust/gate"), ".rs"));
-    for tools in l7r_project::Names::at(top).list("tools") {
+    for tools in karo_project::Names::at(top).list("tools") {
         files.extend(files_under(&top.join(tools), ".rs"));
     }
     files.extend(files_under(&top.join("scripts"), ".sh"));
@@ -246,7 +249,7 @@ fn marked<'a>(
     for m in source.marks(name, NONE_OWED) {
         let (token, why) = m.says.split_once(" - ").unwrap_or((m.says, ""));
         read_here(&m, token);
-        if !l7r_base::escape::enough(why) {
+        if !karo_base::escape::enough(why) {
             lost.push(format!("{name}:{}: its `{NONE_OWED}:` does not say why - `{NONE_OWED}: <token> - <why, in two words or more>`", m.line));
         }
     }
@@ -338,7 +341,7 @@ fn own_floors(sources: &Sources) -> Vec<String> {
     for (file, source) in sources.iter().filter(|(file, _)| file.ends_with(".rs")) {
         let mut code = source.code.clone();
         for m in source.marks(file, FLOOR) {
-            let said = l7r_base::escape::enough(m.says);
+            let said = karo_base::escape::enough(m.says);
             if !said
                 || !OWN_FLOOR
                     .is_match(&code[m.covers.clone()].join("\n"))
@@ -349,7 +352,7 @@ fn own_floors(sources: &Sources) -> Vec<String> {
             code[m.covers].fill(String::new());
         }
         if OWN_FLOOR.is_match(&code.join("\n")).unwrap_or(false) {
-            problems.push(format!("{file} counts a reason's words or characters itself - call l7r_base::escape::enough, or, where it is no escape's reason, mark the statement `{FLOOR}: <what the text is>`"));
+            problems.push(format!("{file} counts a reason's words or characters itself - call karo_base::escape::enough, or, where it is no escape's reason, mark the statement `{FLOOR}: <what the text is>`"));
         }
     }
     problems

@@ -5,7 +5,7 @@
 // again ([`advance`], [`Swap::Lost`]). No lock is held past git's own for the move, which another's move waits out
 // ([`REF_LOCK_WAIT_MS`]).
 //
-// `make tiers-init` (`l7r-gate land --tiers-init`, [`init`]) makes both at `origin/main` after a fetch, and does nothing where they
+// `make tiers-init` (`karo-gate land --tiers-init`, [`init`]) makes both at `origin/main` after a fetch, and does nothing where they
 // stand. The local refs are the truth: nothing here reads origin's copies of them.
 //
 // [`advance`] is the one function that moves either ref, for the hand-in, the filings, the taking of main, the correctness tier and the
@@ -14,7 +14,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::unfinished::git;
 
@@ -40,7 +40,7 @@ pub const REF_LOCK_WAIT_MS: u32 = 10_000;
 const WAITED_IN_TESTS_MS: u32 = 2_000;
 
 fn waited_ms() -> u32 {
-    if l7r_gate_core::program::real() {
+    if karo_gate_core::program::real() {
         REF_LOCK_WAIT_MS
     } else {
         WAITED_IN_TESTS_MS
@@ -150,7 +150,7 @@ pub fn short(sha: &str) -> String {
     sha.chars().take(10).collect()
 }
 
-// `l7r-gate land --tiers-init` (`make tiers-init`), from any tree of the clone.
+// `karo-gate land --tiers-init` (`make tiers-init`), from any tree of the clone.
 #[must_use]
 pub fn init_cli(cwd: &Path) -> Reply {
     match init(cwd) {

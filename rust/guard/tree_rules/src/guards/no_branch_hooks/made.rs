@@ -9,10 +9,10 @@
 
 use std::path::Path;
 
-use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call};
-use l7r_os::tool;
-use l7r_text::spelled::names;
-use l7r_tree_walk::tree::normpath;
+use karo_hooks::guards::conflict_marker_hooks::{each_command, git_call};
+use karo_os::tool;
+use karo_text::spelled::names;
+use karo_tree_walk::tree::normpath;
 
 // The repository a session may branch in.
 const OTHER: &str = "/host-l7r-repo";
@@ -235,7 +235,7 @@ fn of_branches(to: &str) -> bool {
     !to.is_empty() && (to.starts_with("refs/heads/") || !other.iter().any(|k| to.starts_with(k)))
 }
 
-// The local branch a `push <path> <src>:<dst>` makes in a repository named by its place on this disk (`.`, `../b2`, `/diagram`,
+// The local branch a `push <path> <src>:<dst>` makes in a repository named by its place on this disk (`.`, `../b2`, `/karo`,
 // `file://`), git run in `repo`; none for a named remote or a URL (GitHub), for a delete (`:<dst>`, `--delete`), or for a place under
 // `/host-l7r-repo`.
 fn pushed<'a>(args: &[&'a str], repo: &str) -> Option<&'a str> {

@@ -14,8 +14,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_cohort::close_check::closing_owed;
-use l7r_records::features::state_given_vocabulary;
+use karo_gate_cohort::close_check::closing_owed;
+use karo_records::features::state_given_vocabulary;
 
 use super::{stood_at, touched, written_before, Held, TempDir};
 
@@ -51,7 +51,7 @@ fn owing(tree: &Path, to: &str, closed: &[String]) -> Result<Vec<(String, Vec<St
     let found = closing_owed(
         at,
         &closed.iter().map(|d| at.join(d)).collect::<Vec<PathBuf>>(),
-        l7r_gate_task_base::project::close_owed,
+        karo_gate_task_base::project::close_owed,
     );
     Ok(found?
         .into_iter()

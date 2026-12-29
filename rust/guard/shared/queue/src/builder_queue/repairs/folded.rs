@@ -11,13 +11,13 @@ use std::path::Path;
 
 use serde_json::Value;
 
-pub use l7r_lane::repair_type::Folded;
+pub use karo_lane::repair_type::Folded;
 
 // The lane log's event of a fix-up folded into the next one (a copy of the land crate's `land::folded::EVENT`, since this crate
 // stands under it; the lane crate's `repairs/tests.rs` pins the two equal).
 pub const EVENT: &str = "folded";
 // Where a folded fix-up's commit is parked, its batch after it (a copy of the land crate's `land::folded::KEPT`, pinned alike).
-pub const KEPT: &str = "refs/l7r/fixup-ended/";
+pub const KEPT: &str = "refs/karo/fixup-ended/";
 
 // The fix-ups folded into fix-up `id` among the lane's `lines`, under the git common directory `common`, in the order folded, each
 // with a commit to take (the module's doc); one with none to take is left out.
@@ -44,8 +44,8 @@ pub fn into(common: &Path, lines: &[Value], id: &str) -> Vec<Folded> {
 
 // The commit a late hand-in of `batch`'s folded fix-up was parked at, none where no such ref stands.
 fn kept(common: &Path, batch: &str) -> Option<String> {
-    // `l7r_os::spawn` tries a failed start again
-    let out = l7r_os::spawn::output(
+    // `karo_os::spawn` tries a failed start again
+    let out = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)

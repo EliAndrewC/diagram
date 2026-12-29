@@ -13,9 +13,9 @@
 
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_records::features::archive::{self, plan_parts, PLAN_DONE};
-use l7r_records::features::spec_dir;
+use karo_base::diff::{rows, Row};
+use karo_records::features::archive::{self, plan_parts, PLAN_DONE};
+use karo_records::features::spec_dir;
 
 use super::super::super::unfinished::{git, lines};
 use super::super::paths::{feature_dir, plan_file, tasks_md};

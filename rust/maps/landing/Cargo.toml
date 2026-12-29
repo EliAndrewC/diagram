@@ -2,7 +2,7 @@
 # project's, started by the lines of `.settings/project/landing.toml` and built on by no crate of the gate (F532.T26).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 [package]
-name = "l7r_maps_landing"
+name = "karo_maps_landing"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -10,30 +10,30 @@ publish = false
 [dependencies]
 fancy-regex = { workspace = true }
 l7r_gate_claims = { path = "../../gate/crates/claims" }
-l7r_gate_core = { path = "../../gate/crates/core" }
-l7r_gate_plan = { path = "../../gate/crates/plan" }
-l7r_gate_program = { path = "../../gate/programs/common" }
-l7r_gate_tree = { path = "../../gate/crates/tree" }
-l7r_maps_agent_sync = { path = "../agent_sync" }
-l7r_maps_record = { path = "../record" }
-l7r_maps_shared = { path = "../shared" }
-l7r_text = { path = "../../guard/shared/text" }
-l7r_project = { path = "../../guard/shared/project" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_records = { path = "../../guard/shared/records" }
+karo_gate_core = { path = "../../gate/crates/core" }
+karo_gate_plan = { path = "../../gate/crates/plan" }
+karo_gate_program = { path = "../../gate/programs/common" }
+karo_gate_tree = { path = "../../gate/crates/tree" }
+karo_maps_agent_sync = { path = "../agent_sync" }
+karo_maps_record = { path = "../record" }
+karo_maps_shared = { path = "../shared" }
+karo_text = { path = "../../guard/shared/text" }
+karo_project = { path = "../../guard/shared/project" }
+karo_os = { path = "../../guard/shared/os" }
+karo_records = { path = "../../guard/shared/records" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
-l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
 l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-landing"
+name = "karo-maps-landing"
 path = "src/main.rs"
 
 [lints]

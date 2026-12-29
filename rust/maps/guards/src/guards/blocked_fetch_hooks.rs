@@ -10,21 +10,21 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 use serde_json::Value;
 
-use l7r_base::cited_url::url_id;
-use l7r_base::listed;
-use l7r_base::state::field;
-use l7r_check_rounds::checks;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_maps_record::attempts;
-use l7r_maps_record::blocked::{blocked, domains, refusal, Rule};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout::{Layout, Shape};
-use l7r_text::shape::strip_heredocs;
-use l7r_tree_walk::tree::realpath;
+use karo_base::cited_url::url_id;
+use karo_base::listed;
+use karo_base::state::field;
+use karo_check_rounds::checks;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_maps_record::attempts;
+use karo_maps_record::blocked::{blocked, domains, refusal, Rule};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout::{Layout, Shape};
+use karo_text::shape::strip_heredocs;
+use karo_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
     name: "blocked-fetch-hooks",
@@ -38,7 +38,7 @@ pub const GUARD: Guard = Guard {
 const SOUGHT_CHARS: usize = 300;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FETCHER: Lazy = Lazy::new(
@@ -48,7 +48,7 @@ static FETCHER: Lazy = Lazy::new(
     },
     || re(r"(?:^|[\s;&|(`$])(?:curl|wget|lynx|w3m|xh|https?)\s|python3?\s+-m\s+urllib"),
 );
-// The make targets that fetch, looked for among the targets `l7r_base::make::invoked` reads: a pattern over the text would take
+// The make targets that fetch, looked for among the targets `karo_base::make::invoked` reads: a pattern over the text would take
 // `echo make archive` for a run.
 const MAKE_FETCH: [&str; 6] = [
     "source-pages",
@@ -106,7 +106,7 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
         return None;
     }
     let cmd = field(input, "command");
-    let maker = l7r_base::make::invoked(cmd)
+    let maker = karo_base::make::invoked(cmd)
         .iter()
         .any(|t| MAKE_FETCH.contains(&t.as_str()));
     let fetcher = FETCHER.is_match(cmd);
@@ -338,7 +338,7 @@ pub fn attempts_said(url: &str, said: &[String]) -> String {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let tree =
-        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
+        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
     judge(event, session, &Ctx { here, tree })
 }
 

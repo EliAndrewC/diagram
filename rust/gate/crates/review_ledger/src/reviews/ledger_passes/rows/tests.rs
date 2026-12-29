@@ -149,7 +149,7 @@ fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
         &json!({}),
     ));
     p.insert("date".to_owned(), json!("2026-12-18"));
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &repo.join("specs/open/features/901-flow-2"),
         r#"{"tasks": {"T02": {"reviewed": "2026-12-18"}}}"#,
     );
@@ -198,7 +198,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     );
     assert!(in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
     let record = |text: &str| {
-        l7r_records::features::testkit::review(&repo.join("specs/open/features/449-x"), text)
+        karo_records::features::testkit::review(&repo.join("specs/open/features/449-x"), text)
     };
     record("{");
     assert!(!in_the_record(&p(task, None), &repo).unwrap());
@@ -217,7 +217,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
 }
 
 // A plan review's record named after a line of many `recorded` words. Both patterns are searched under `fancy_regex`'s default limit of
-// a million steps, which `l7r_text::regex` lifts, so the test counts steps and waits on no clock: `each`, which tries every such word
+// a million steps, which `karo_text::regex` lifts, so the test counts steps and waits on no clock: `each`, which tries every such word
 // to its line's end, meets the limit, and `PLAN_RECORDED`, which starts at the line's first, answers.
 #[test]
 fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
@@ -226,7 +226,7 @@ fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
         "recorded x ".repeat(3_000)
     );
     let search = |pattern: &str| {
-        let mut b = l7r_text::regex::builder(pattern);
+        let mut b = karo_text::regex::builder(pattern);
         b.backtrack_limit(1_000_000)
             .build()
             .unwrap()

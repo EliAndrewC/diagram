@@ -3,10 +3,10 @@
 //
 // The rule: past the budget (or, from the low-disk trigger, short of the free-space share), whole profiles of live trees' build
 // directories go - `debug/`, `cover-gate/`, `tool/`, each a child directory, never the build directory's own files (the guard's kept
-// `l7r-guard.good`, the run lock and record) - until the shortfall is met. A profile goes only where
+// `karo-guard.good`, the run lock and record) - until the shortfall is met. A profile goes only where
 // - it is not in the mirror's build directory (the guard hook runs its kept binary), not in a kept builder pool tree's (below), and
 //   not in a build directory in use (`cargo::in_use`: a live process holds a path under it, or its run record names a live member);
-// - nothing in it changed in the last `L7R_CACHE_IDLE_HOURS`.
+// - nothing in it changed in the last `KARO_CACHE_IDLE_HOURS`.
 //
 // The order: idle trees' profiles first. A tree is idle where none of its trees exists (a landing tree between landings, a name the
 // suites build into), or where each one's HEAD log (`.git/logs/HEAD`: a commit, a checkout, a reset) is older than the knob and no
@@ -33,7 +33,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_text::layout::{self, Layout};
+use karo_text::layout::{self, Layout};
 
 use super::cargo::{in_use, BUILT_INTO};
 use super::{bytes, children, newest, Config};
@@ -114,15 +114,15 @@ fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for (clone, common) in registries(c) {
         let mut handed = 0;
-        let cap = l7r_text::builder_pool::cap(
-            l7r_lane::tiers::builders_at(&clone),
-            l7r_lane::tiers::tree_spare_at(&clone),
+        let cap = karo_text::builder_pool::cap(
+            karo_lane::tiers::builders_at(&clone),
+            karo_lane::tiers::tree_spare_at(&clone),
         );
         // the lane's tree by its role's name, wherever the layout makes it (`<clone>-land`, or `.worktrees/land` in the develop branch
         // layout)
         let land_tree = Layout::from_common(&common).role_tree("land");
         // the registry whole: `read` leaves the lane's tree out
-        for t in l7r_text::builder_pool::read_all(&common) {
+        for t in karo_text::builder_pool::read_all(&common) {
             let Some(name) = t.tree.file_name().map(|n| n.to_string_lossy().into_owned()) else {
                 continue;
             };

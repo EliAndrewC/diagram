@@ -1,6 +1,6 @@
 // What waits: the hand-ins no batch took and `origin/main` lacks, and the changes `staging` holds ahead of `develop`.
 
-use l7r_gate_core::ci::fixtures::{commit, git as run, held_repo};
+use karo_gate_core::ci::fixtures::{commit, git as run, held_repo};
 use serde_json::json;
 
 use super::*;
@@ -13,16 +13,16 @@ fn a_hand_in_waits_until_a_batch_takes_it_or_main_holds_it() {
     run(&dir, &["commit", "--allow-empty", "-qm", "one"]);
     let one = run(&dir, &["rev-parse", "HEAD"]);
     let done = json!({"utc": "2026-11-28T03:00:00Z", "event": "done", "tree": "/t", "detail": "461 T01", "commit": one, "handed_in": true});
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     // handed in, its done ref gone: no longer the lane's
     assert_eq!(waiting_on(&common), []);
-    run(&dir, &["update-ref", "refs/l7r/done/461-T01", &one]);
+    run(&dir, &["update-ref", "refs/karo/done/461-T01", &one]);
     let waits: Vec<String> = waiting_on(&common).into_iter().map(|h| h.commit).collect();
     assert_eq!(waits, [one.clone()]);
     // a later look starts from the fold this one kept, and so does not parse the pool's log again
-    let kept = std::fs::read_dir(common.join(l7r_base::kept_file::CACHE)).unwrap();
-    let fold = |n: &str| n.starts_with(&format!("fold-{}-", l7r_text::names::POOL_LOG));
+    let kept = std::fs::read_dir(common.join(karo_base::kept_file::CACHE)).unwrap();
+    let fold = |n: &str| n.starts_with(&format!("fold-{}-", karo_text::names::POOL_LOG));
     let names = kept.flatten().map(|e| e.file_name().into_string().unwrap());
     assert_eq!(names.filter(|n| fold(n)).count(), 1);
     run(&dir, &["update-ref", "refs/remotes/origin/main", &one]);

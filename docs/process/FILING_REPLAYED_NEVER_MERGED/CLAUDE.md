@@ -25,7 +25,7 @@ and the filing of a held tree's commit. A builder's hand-in and the promotion's 
 - `not_under_a_session`: a tree whose filing moves it is not filed by hand while sessions started one after another by a runner work in it;
   the runner files it when they have ended. Instead: wait for that end.
 - `held_place_by_ref`: where a feature directory was held back, the coordinator's tree stays, and its commit merged with the new tip is
-  kept as the ref `refs/worktree/l7r-file-staged-kept`. The next filing files HEAD merged with it, or HEAD alone where the two conflict,
+  kept as the ref `refs/worktree/karo-file-staged-kept`. The next filing files HEAD merged with it, or HEAD alone where the two conflict,
   and a filing that holds nothing back drops it. One whose every change is held back leaves it as it stands.
 
 No escape opens any of these.

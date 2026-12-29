@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_event_log::guards::event_log_hooks::read::reversals;
-use l7r_event_log::guards::event_log_hooks::round_capped;
+use karo_event_log::guards::event_log_hooks::read::reversals;
+use karo_event_log::guards::event_log_hooks::round_capped;
 use serde_json::{Map, Value};
 
 use super::super::events::{
@@ -28,7 +28,7 @@ pub const DECISION_AGENTS: [&str; 4] = [
 
 static SUBJECT: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"/(?:l7r-check|[^/]+)/([^/]+?)(?:-(?:quote-check|record-format|source-reader|source-applicability|intro-check|translation-check|record-style|modal-[a-z]+))?/MANIFEST\.md$",
+        r"/(?:karo-check|[^/]+)/([^/]+?)(?:-(?:quote-check|record-format|source-reader|source-applicability|intro-check|translation-check|record-style|modal-[a-z]+))?/MANIFEST\.md$",
     )
 });
 static TOKENS: LazyLock<Regex> =
@@ -69,8 +69,8 @@ fn waiting(nxt: &Event) -> String {
 fn spec_edit(e: &Event, name: &str) -> bool {
     // a file of the feature, in either layout
     is(e, "cat", "edit")
-        && l7r_records::features::lookup::read_in(&or_s(e, "path")).is_some_and(|r| {
-            r.unit == l7r_records::features::lookup::Unit::Feature(name) && !r.file.is_empty()
+        && karo_records::features::lookup::read_in(&or_s(e, "path")).is_some_and(|r| {
+            r.unit == karo_records::features::lookup::Unit::Feature(name) && !r.file.is_empty()
         })
 }
 
@@ -146,7 +146,7 @@ pub fn tool_detail(events: &[Event]) -> Result<Tally<String>, Raised> {
     Ok(out)
 }
 
-// The checked thing a MANIFEST path names: `0105` for `/tmp/l7r-check/0105-quote-check/MANIFEST.md`.
+// The checked thing a MANIFEST path names: `0105` for `/tmp/karo-check/0105-quote-check/MANIFEST.md`.
 #[must_use]
 pub fn subject(manifest: &str) -> String {
     if let Ok(Some(c)) = SUBJECT.captures(manifest) {

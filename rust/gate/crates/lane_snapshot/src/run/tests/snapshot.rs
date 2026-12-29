@@ -19,7 +19,7 @@ impl World {
     }
 
     fn switches(&self, record: &str) {
-        l7r_os::testkit::knobs::write(&self.clone, &record);
+        karo_os::testkit::knobs::write(&self.clone, &record);
         let main = git(&self.clone, &["rev-parse", "origin/main"]);
         git(&self.clone, &["update-ref", "refs/heads/staging", &main]);
         git(&self.clone, &["update-ref", "refs/heads/develop", &main]);
@@ -58,14 +58,14 @@ impl World {
         }
         // a change of two features (`T01,462:T02`) kept under a ref a task, each under its own feature's
         for t in task.split(',') {
-            let (f, t) = l7r_text::names::own("461", t);
+            let (f, t) = karo_text::names::own("461", t);
             git(
                 &self.clone,
-                &["update-ref", &format!("refs/l7r/done/{f}-{t}"), &sha],
+                &["update-ref", &format!("refs/karo/done/{f}-{t}"), &sha],
             );
         }
         let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
-        let log = self.common.join(l7r_text::names::POOL_LOG);
+        let log = self.common.join(karo_text::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();
@@ -73,7 +73,7 @@ impl World {
     }
 
     // What `tree` has staged committed as `subject`, one that `develop` does not hold yet. The lane knows a change main holds by its
-    // author's second and its subject (`l7r_gate_task_base::held`), and a test makes several commits a second: two of one subject
+    // author's second and its subject (`karo_gate_task_base::held`), and a test makes several commits a second: two of one subject
     // were read as one whenever no second passed between them, and the later one never landed (S2443).
     fn commit_new(&self, tree: &Path, subject: &str) {
         let held = git(&self.clone, &["log", "--format=%s", "refs/heads/develop"]);
@@ -142,10 +142,10 @@ impl World {
         sha
     }
 
-    // The correctness tier's `moved` line (`l7r_gate_lane_tier::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
+    // The correctness tier's `moved` line (`karo_gate_lane_tier::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
     // where the move was a bisection's prefix (`e2e/placed.rs`).
     pub(super) fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
-        let mut v = json!({"tier": l7r_gate_lane_base::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
+        let mut v = json!({"tier": karo_gate_lane_base::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
         if prefix {
             v["prefix"] = json!(1);
             v["ran"] = json!(ran);

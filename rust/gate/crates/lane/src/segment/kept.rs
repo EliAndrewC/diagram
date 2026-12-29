@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use crate::asks::Asks;
 
@@ -65,11 +65,11 @@ pub(crate) fn file(common: &Path) -> PathBuf {
     common.join(crate::log::DIR).join(FILE)
 }
 
-// `l7r-gate lane segment --cached` from `cwd`: the kept line where it is no older than [`STALE`], a refresh started by `exe`
+// `karo-gate lane segment --cached` from `cwd`: the kept line where it is no older than [`STALE`], a refresh started by `exe`
 // (this binary) where it is older than [`FRESH`] or missing; nothing outside a repository. `begun` is the redraw's start.
 #[must_use]
 pub fn cached(cwd: &Path, exe: &Path, begun: Instant) -> Reply {
-    let stdout = l7r_text::layout::common_dir(cwd)
+    let stdout = karo_text::layout::common_dir(cwd)
         .map(|common| shown(&file(&common), cwd, exe, begun, WAIT))
         .unwrap_or_default();
     Reply {
@@ -150,7 +150,7 @@ fn log_blank(kept: &Path, cause: &str) {
     if std::fs::metadata(&log).is_ok_and(|m| m.len() > BLANK_LOG_BOUND) {
         let _ = std::fs::rename(&log, log.with_extension("log.old"));
     }
-    let at = l7r_gate_core::record::repo::utc_now();
+    let at = karo_gate_core::record::repo::utc_now();
     let _ = std::fs::create_dir_all(log.parent().unwrap_or(Path::new(".")))
         .and_then(|()| {
             std::fs::OpenOptions::new()
@@ -180,7 +180,7 @@ fn read(kept: &Path) -> String {
 // the redraw and its timeout's kill reaches only the redraw; the error where it did not start.
 fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
     use std::os::unix::process::CommandExt as _;
-    l7r_os::spawn::spawn(
+    karo_os::spawn::spawn(
         Command::new(exe)
             .args(["lane", "segment", "--refresh"])
             .current_dir(cwd)
@@ -191,13 +191,13 @@ fn start(cwd: &Path, exe: &Path) -> std::io::Result<std::process::Child> {
     )
 }
 
-// `l7r-gate lane segment --refresh` from `cwd`: the line made ([`super::line`]) and put in place by a rename, under the lock;
+// `karo-gate lane segment --refresh` from `cwd`: the line made ([`super::line`]) and put in place by a rename, under the lock;
 // nothing outside a repository. It prints nothing. Its exit is [`LOCKED`] where another refresh holds the lock and [`UNWRITTEN`]
 // where the line could not be put in place, so that a blank redraw that waited for it can say why.
 #[must_use]
 pub(crate) fn refresh(cwd: &Path, asks: &dyn Asks) -> Reply {
     // the logs are parsed on several threads, and each one's own arena would keep what its part freed
-    l7r_os::arena::cap();
+    karo_os::arena::cap();
     let code = match asks.clone_dir() {
         Ok(Some(common)) => match made(&common, cwd, asks) {
             Made::Kept => 0,
@@ -227,7 +227,7 @@ pub(super) enum Made {
 // The line under `common` made and kept, where this refresh takes the lock at once.
 pub(super) fn made(common: &Path, cwd: &Path, asks: &dyn Asks) -> Made {
     let lock = common.join(crate::log::DIR).join(LOCK);
-    let Ok(Some(_held)) = l7r_os::tool::flock_within(&lock, 0.0) else {
+    let Ok(Some(_held)) = karo_os::tool::flock_within(&lock, 0.0) else {
         return Made::Locked;
     };
     let kept = file(common);

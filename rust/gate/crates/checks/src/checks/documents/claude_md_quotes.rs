@@ -10,11 +10,11 @@ use super::{files_in, files_under, re, read, rel};
 
 const QUOTE: &str =
     r#"((?:[\w./-]+/)?CLAUDE\.md)`?[,:]?\s*(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
-static NESTED: l7r_project::Kept<[&str; 4]> = l7r_project::Kept::new(|| {
+static NESTED: karo_project::Kept<[&str; 4]> = karo_project::Kept::new(|| {
     [
         "research/CLAUDE.md",
         "tests/CLAUDE.md",
-        l7r_text::data_dir::path("CLAUDE.md"),
+        karo_text::data_dir::path("CLAUDE.md"),
         "scripts/CLAUDE.md",
     ]
 });
@@ -31,7 +31,7 @@ fn sources(root: &Path) -> Vec<PathBuf> {
         .filter(|p| !p.components().any(|c| c.as_os_str() == "__pycache__"))
         .chain(
             std::iter::once(".claude/settings.json".to_owned())
-                .chain(l7r_text::makefile::files(root))
+                .chain(karo_text::makefile::files(root))
                 .map(|p| root.join(p))
                 .filter(|p| p.is_file()),
         )
@@ -54,7 +54,7 @@ fn quotes(root: &Path) -> Vec<(String, String, String)> {
             out.push((
                 rel(&p, root),
                 (*name).to_owned(),
-                l7r_text::py_text::strip(&caps[2]).to_owned(),
+                karo_text::py_text::strip(&caps[2]).to_owned(),
             ));
         }
     }

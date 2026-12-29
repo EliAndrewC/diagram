@@ -9,7 +9,7 @@
 // no block's end says where the next one starts. A block's lines are packed as an [`Event`] is, their keys and shared texts numbered by the
 // block's own tables, and take this process's numbers as they are read.
 //
-// They stand at `<common>/l7r-cache/lines-<log>-<stamp>.kept`, the log being `<common>/l7r-events/<log>.jsonl`; a log elsewhere is read whole and
+// They stand at `<common>/karo-cache/lines-<log>-<stamp>.kept`, the log being `<common>/karo-events/<log>.jsonl`; a log elsewhere is read whole and
 // keeps nothing. The stamp is of the source that decides a kept line ([`SOURCES`]). Builds of two stamps keep their lines apart, and a third's
 // takes the place of the one written longest ago.
 //
@@ -23,9 +23,9 @@ use std::os::unix::fs::{FileExt as _, MetadataExt as _};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use l7r_base::kept_file::{fnv, tail_of, CACHE};
-use l7r_base::transcript::grown;
-use l7r_text::py_text::strip;
+use karo_base::kept_file::{fnv, tail_of, CACHE};
+use karo_base::transcript::grown;
+use karo_text::py_text::strip;
 use serde::de::{Deserialize, Deserializer, IgnoredAny, MapAccess, Visitor};
 use serde_json::{Map, Value};
 
@@ -300,9 +300,9 @@ fn give(
     Ok(())
 }
 
-// Where the lines of `log` are kept; none for a log that is not in an `l7r-events` directory.
+// Where the lines of `log` are kept; none for a log that is not in an `karo-events` directory.
 fn kept_at(log: &Path) -> Option<PathBuf> {
-    let dir = log.parent().filter(|d| d.ends_with("l7r-events"))?;
+    let dir = log.parent().filter(|d| d.ends_with("karo-events"))?;
     let name = format!("lines-{}-{}.kept", log.file_stem()?.to_str()?, *STAMP);
     Some(dir.with_file_name(CACHE).join(name))
 }
@@ -432,7 +432,7 @@ impl<'a> Keeping<'a> {
     fn done(&self) {
         if let Some(Ok(_)) = &self.file {
             let first = !self.at.exists();
-            // A rename over a file that is there waits for the disk (`l7r_os::file_swap`), so the old one goes first. A report that comes
+            // A rename over a file that is there waits for the disk (`karo_os::file_swap`), so the old one goes first. A report that comes
             // in between finds none, and reads the log.
             let _ = std::fs::remove_file(self.at);
             let _ = std::fs::rename(&self.new, self.at);

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::rc::Rc;
 
-use l7r_text::py_text::is_standalone;
+use karo_text::py_text::is_standalone;
 
 use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
@@ -56,7 +56,7 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
         .args(["ls-tree", "-z", "--full-tree"])
         .args(words);
     // its start retried, as the revision's other reads are
-    let out = l7r_os::spawn::output(&mut git);
+    let out = karo_os::spawn::output(&mut git);
     if !out.as_ref().is_ok_and(|o| o.status.success()) {
         listed::failed();
     }
@@ -112,7 +112,7 @@ thread_local! {
 
 // The features of `rev`, in number order, a commit's kept: a branch's too while a reading of the branches stands, as the commit it stood at.
 fn rev_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
-    let rev = &l7r_os::ref_tips::pinned(dir, rev);
+    let rev = &karo_os::ref_tips::pinned(dir, rev);
     if !is_id(rev) {
         return listed_features(dir, rev);
     }
@@ -169,7 +169,7 @@ impl At<'_> {
         };
         let text = |r: &String| {
             let bytes = std::fs::read(root.join(r)).ok()?;
-            Some(l7r_text::lossy::owned(bytes))
+            Some(karo_text::lossy::owned(bytes))
         };
         rels.iter().map(|r| (r.clone(), text(r))).collect()
     }

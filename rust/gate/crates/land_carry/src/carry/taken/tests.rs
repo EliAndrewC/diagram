@@ -1,6 +1,6 @@
 // The boxes that a change applied again files a second time are dropped by id and words, with the lines under each.
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::ci::fixtures::{commit, git};
 
 use crate::held::bare as repo;
 
@@ -90,8 +90,8 @@ fn a_withdrawal_and_its_open_copy_stand_once_withdrawn_whichever_side_added_whic
 #[test]
 fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
     // only a closed box's unfilled stub goes: an open box's stub stands, and a closed box with no stub drops nothing
-    let dir = l7r_os::tempdir::TempDir::new("taken-unstubbed");
-    let plan = l7r_gate_plan::plan::template::TEMPLATE.replace("{T}", "T1");
+    let dir = karo_os::tempdir::TempDir::new("taken-unstubbed");
+    let plan = karo_gate_plan::plan::template::TEMPLATE.replace("{T}", "T1");
     std::fs::write(dir.path().join("plan.md"), &plan).unwrap();
     let boxes = "- [ ] T1 one\n- [x] T2 two\n";
     let ids = ["T1".to_owned(), "T2".to_owned()];

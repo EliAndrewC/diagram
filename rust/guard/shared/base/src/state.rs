@@ -40,7 +40,7 @@ mod tests {
 
     #[test]
     fn a_sessions_file_is_named_safely_in_its_directory() {
-        let d = l7r_os::tempdir::TempDir::new("guard-state");
+        let d = karo_os::tempdir::TempDir::new("guard-state");
         assert_eq!(
             session_file(
                 &json!({"session_id": "a/b c"}),
@@ -51,8 +51,8 @@ mod tests {
             d.join("a_b_c.subset")
         );
         assert_eq!(
-            session_file(&json!({}), None, "/tmp/l7r-guard-default", "m"),
-            std::path::Path::new("/tmp/l7r-guard-default/nosession.m")
+            session_file(&json!({}), None, "/tmp/karo-guard-default", "m"),
+            std::path::Path::new("/tmp/karo-guard-default/nosession.m")
         );
         assert_eq!(
             (field(&json!({"k": "v"}), "k"), field(&json!({}), "k")),

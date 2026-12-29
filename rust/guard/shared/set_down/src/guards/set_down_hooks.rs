@@ -8,7 +8,7 @@
 // because a check that spoke on every error would wake the session after each of its turns.
 //
 // The readings - the waits, the holds, the active test and the policy's class pick - are the queue's
-// (`l7r_queue::builder_queue::readings`), and this crate stands above the queue, so that an edit here rebuilds none of the
+// (`karo_queue::builder_queue::readings`), and this crate stands above the queue, so that an edit here rebuilds none of the
 // queue's dependents.
 
 use std::collections::{HashMap, HashSet};
@@ -18,16 +18,16 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::listed::start_in_hook;
-use l7r_os::log::{self, Entry};
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_project::listed::{read, TASKS};
-use l7r_queue::builder_queue::memo::Scope;
-use l7r_queue::builder_queue::parked;
-use l7r_queue::builder_queue::readings::{
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::listed::start_in_hook;
+use karo_os::log::{self, Entry};
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_project::listed::{read, TASKS};
+use karo_queue::builder_queue::memo::Scope;
+use karo_queue::builder_queue::parked;
+use karo_queue::builder_queue::readings::{
     active, holds, instant, landings, now, open_boxes, policy_pick, rows, waits_on, Lands,
 };
 
@@ -42,7 +42,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A launch is read from the tool's own record and never from its text: a notice's words reach the transcript quoted, and a quote
@@ -227,7 +227,7 @@ fn alive(
     if read.ids.contains_key(id) {
         return runs(read, dir, id, known);
     }
-    let Some(parent) = l7r_event_log::agents::parent_of(dir, id) else {
+    let Some(parent) = karo_event_log::agents::parent_of(dir, id) else {
         return Ok(false);
     };
     let own = dir.join(format!("agent-{parent}.jsonl"));
@@ -428,11 +428,11 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
         return Vec::new();
     };
     // where the blocks already said are kept, so that an unchanged one is not said again
-    let said = l7r_base::once::file(&l7r_text::layout::common_git_dir(&root), &event.input);
+    let said = karo_base::once::file(&karo_text::layout::common_git_dir(&root), &event.input);
     // a compaction may drop a block from the session's context, so after one, a clear or a resume, the next check says it in
     // full. A SessionStart itself refuses nothing
     if event.name == "SessionStart" {
-        l7r_base::once::forget(said.as_deref(), field(&event.input, "source"));
+        karo_base::once::forget(said.as_deref(), field(&event.input, "source"));
         return Vec::new();
     }
     let transcript = field(&event.input, "transcript_path");
@@ -457,13 +457,13 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
         .is_some_and(Vec::is_empty);
     let got = verdict(&root, transcript, listed_idle);
     if !matches!(got, Ok(Some(_))) {
-        l7r_base::once::clear(said.as_deref(), "set-down");
+        karo_base::once::clear(said.as_deref(), "set-down");
     }
     match got {
         Ok(None) => Vec::new(),
         Err(why) => read_error(why, "stop"),
         Ok(Some(text)) => {
-            if l7r_base::once::repeat(said.as_deref(), "set-down", &text, now() / 1_000_000)
+            if karo_base::once::repeat(said.as_deref(), "set-down", &text, now() / 1_000_000)
                 .is_some()
             {
                 log::fire(
@@ -490,8 +490,8 @@ pub(crate) fn judge(event: &Event, session: &Session, seam: Option<String>) -> V
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // read through `l7r_text::env`, so that a test reads its own environment and never a session's export
-    judge(event, session, l7r_text::env::opt("SET_DOWN_ROOT"))
+    // read through `karo_text::env`, so that a test reads its own environment and never a session's export
+    judge(event, session, karo_text::env::opt("SET_DOWN_ROOT"))
 }
 
 mod builders;
@@ -500,7 +500,7 @@ mod last_words;
 mod stalls;
 use builders::runner_builds;
 pub use idle::{idle_check, idle_check_after, idle_check_with, status, Procs};
-use l7r_event_log::agents::builder_brief;
+use karo_event_log::agents::builder_brief;
 
 #[cfg(test)]
 mod tests;

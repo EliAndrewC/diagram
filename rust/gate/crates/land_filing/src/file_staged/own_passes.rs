@@ -13,8 +13,8 @@
 
 use std::path::Path;
 
-use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
-use l7r_os::log::Entry;
+use karo_gate_review_ledger::reviews::ledger_passes::{cli, Env};
+use karo_os::log::Entry;
 
 // The days a pass is left to whatever ran it before the session's filing refuses on it. The day is a GUESS.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
@@ -24,12 +24,12 @@ const FILING_WAIT_DAYS: u32 = 1;
 // guard log's directory; the passes are priced from the transcripts under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
 pub(super) fn refusal(tree: &Path, home: &str, escape: &str, log: &Path) -> Option<String> {
-    if l7r_gate_task_base::paperwork_tree::of(tree).is_some() {
+    if karo_gate_task_base::paperwork_tree::of(tree).is_some() {
         return None;
     }
     let before = days_ago(FILING_WAIT_DAYS);
     let owed = owed(tree, home, &before)?;
-    if l7r_base::escape::enough(escape) {
+    if karo_base::escape::enough(escape) {
         // ESCAPE RECORDED HERE: LEDGER_ROWS_OK as filing
         record(log, "escaped", escape, "ledger-rows-ok");
         return None;
@@ -46,7 +46,7 @@ pub(super) fn refusal(tree: &Path, home: &str, escape: &str, log: &Path) -> Opti
 
 // What `ledger-owed` says of the session's passes dated before `before`, or why it could not be asked; none where none is owed.
 fn owed(tree: &Path, home: &str, before: &str) -> Option<String> {
-    let ledger = tree.join(l7r_records::ledger::folder::DIR);
+    let ledger = tree.join(karo_records::ledger::folder::DIR);
     let at = ledger.to_string_lossy();
     let args = [
         "--refuse", "--filing", "--brief", "--before", before, "--ledger", &at,
@@ -76,7 +76,7 @@ fn record(log: &Path, event: &str, detail: &str, rule: &str) {
         input: &serde_json::Value::Null,
         session_name: "",
     };
-    let _ = l7r_os::log::write_at(log, &entry, std::time::SystemTime::now());
+    let _ = karo_os::log::write_at(log, &entry, std::time::SystemTime::now());
 }
 
 #[cfg(test)]

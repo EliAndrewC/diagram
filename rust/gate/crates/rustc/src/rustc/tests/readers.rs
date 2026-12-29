@@ -1,4 +1,4 @@
-// The tests that read the tree, keyed apart: a crate that names its tree-reading tests (`[package.metadata.l7r] readers`) runs only them
+// The tests that read the tree, keyed apart: a crate that names its tree-reading tests (`[package.metadata.karo] readers`) runs only them
 // where its test binaries already passed whole and only what it declares it reads moved.
 
 use super::*;
@@ -16,7 +16,7 @@ fn readers_world() -> (TempDir, Held<World>) {
     let (root, a, _) = kept_crates();
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n# the one test that reads scripts/\nreaders = [\"tree::reads\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\n# the one test that reads scripts/\nreaders = [\"tree::reads\"]\n",
     )
     .unwrap();
     std::fs::create_dir_all(root.join("scripts")).unwrap();
@@ -86,7 +86,7 @@ fn a_crate_naming_no_readers_or_a_builder_s_filter_runs_as_before() {
     let a = root.join("rust/a/Cargo.toml");
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\n",
     )
     .unwrap();
     assert_eq!(answer(&world, "test", &[], false).code, 0);
@@ -96,7 +96,7 @@ fn a_crate_naming_no_readers_or_a_builder_s_filter_runs_as_before() {
     // a builder's filter is its own words, never widened by the readers'
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\"]\n",
     )
     .unwrap();
     assert_eq!(answer(&world, "test", &[], false).code, 0);
@@ -147,7 +147,7 @@ fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
     assert!(calls(&world).is_empty(), "refused before any cargo");
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"tree::helped\", \"tree::deep::\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"tree::helped\", \"tree::deep::\"]\n",
     )
     .unwrap();
     assert_eq!(
@@ -165,7 +165,7 @@ fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
         .contains(&"rust/a/src/tree/flat.rs:1 tree::flat::".to_owned()));
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"tree::helped\", \"tree::deep::\", \"tree::flat::\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"tree::helped\", \"tree::deep::\", \"tree::flat::\"]\n",
     )
     .unwrap();
     assert_eq!(unnamed_readers(&root, &found).len(), 2);
@@ -174,7 +174,7 @@ fn every_test_that_names_the_tree_is_a_named_reader_or_the_run_is_refused() {
     // a crate naming no readers is never asked
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\n",
     )
     .unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());
@@ -189,7 +189,7 @@ fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
     let (root, world) = readers_world();
     std::fs::write(
         root.join("rust/a/Cargo.toml"),
-        "[package]\n[package.metadata.l7r]\nreads = [\".\"]\nreaders = [\"tree::reads\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\".\"]\nreaders = [\"tree::reads\"]\n",
     )
     .unwrap();
     assert_eq!(answer(&world, "test", &[], false).code, 0);
@@ -240,7 +240,7 @@ fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
     );
     std::fs::write(
         root.join("rust/a/Cargo.toml"),
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"other::uses\", \"tree::deep::\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::reads\", \"other::uses\", \"tree::deep::\"]\n",
     )
     .unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());
@@ -281,7 +281,7 @@ fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     );
     std::fs::write(
         root.join("rust/a/Cargo.toml"),
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::\"]\n",
     )
     .unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());
@@ -312,7 +312,7 @@ fn a_test_in_an_inline_module_is_named_by_its_true_path() {
     );
     std::fs::write(
         root.join("rust/a/Cargo.toml"),
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::tests::reads\", \"tree::tests::deep::far\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::tests::reads\", \"tree::tests::deep::far\"]\n",
     )
     .unwrap();
     assert_eq!(
@@ -324,7 +324,7 @@ fn a_test_in_an_inline_module_is_named_by_its_true_path() {
     );
     std::fs::write(
         root.join("rust/a/Cargo.toml"),
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\nreaders = [\"tree::tests::\", \"tree::\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\nreaders = [\"tree::tests::\", \"tree::\"]\n",
     )
     .unwrap();
     assert!(unnamed_readers(&root, &found).is_empty());

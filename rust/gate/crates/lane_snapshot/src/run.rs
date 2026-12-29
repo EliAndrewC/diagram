@@ -1,9 +1,9 @@
-// The batch step. Where no batch is open, one is formed ([`form`]) and run, by the run `l7r_gate_lane_batch::run` holds or as the
+// The batch step. Where no batch is open, one is formed ([`form`]) and run, by the run `karo_gate_lane_batch::run` holds or as the
 // snapshot that carries `develop` to main ([`snapshot`]); a killed or stopped runner's open batch is resumed ([`resume`]). Every
 // item and module of that run is read here as its own (the glob below), so the modules here name it as if they were its children
 // (`super::Lane`, `crate::run::seam`).
 
-use l7r_gate_lane_batch::run::sets::run_batch;
+use karo_gate_lane_batch::run::sets::run_batch;
 #[cfg_attr(
     not(test),
     expect(
@@ -11,9 +11,9 @@ use l7r_gate_lane_batch::run::sets::run_batch;
         reason = "every item and module of that run is read here as its own, the tests' too"
     )
 )]
-use l7r_gate_lane_batch::run::*;
-use l7r_lane::lane_log::built::{self, bases::Bases};
-use l7r_lane::lane_log::tail::Rows;
+use karo_gate_lane_batch::run::*;
+use karo_lane::lane_log::built::{self, bases::Bases};
+use karo_lane::lane_log::tail::Rows;
 
 use crate::ask::{in_tree, ATTEMPTS};
 use crate::attribute::Change;
@@ -42,7 +42,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     // open batch stays parked as it stands until a step after the switch is `on` again. No `declines` line is written either: its
     // `owed` line would wake the session over a deliberate stop.
     // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
-    if l7r_lane::validation::off(l.common) {
+    if karo_lane::validation::off(l.common) {
         return Ok(false);
     }
     // whether the runner is the build the tools' ref names is asked as the step begins, before anything can move that ref
@@ -53,7 +53,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let ran = form(l, &mut asked)?;
     declines::after(l, asked.declined.as_deref())?;
     // the logs parsed in this step are freed by now: their pages are given back, or a runner that polls for days would keep them
-    l7r_os::arena::trim();
+    karo_os::arena::trim();
     Ok(ran)
 }
 

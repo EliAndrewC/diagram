@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{put, tasks};
-use l7r_lane::pool_hold::{self, came_of};
+use karo_gate_core::ci::fixtures::{put, tasks};
+use karo_lane::pool_hold::{self, came_of};
 use serde_json::{json, Value};
 
 use super::{cli, one, price, sweep, LIFTED, STOPPED, TOLD};
@@ -44,7 +44,7 @@ fn spent(common: &Path, percent: u64) {
         week("2026-12-29T02:30:00Z", percent),
     ];
     let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
-    put(common, "l7r-events/usage/usage.jsonl", &text);
+    put(common, "karo-events/usage/usage.jsonl", &text);
 }
 
 fn swept(common: &Path, now: &str) -> Vec<Value> {
@@ -66,7 +66,7 @@ fn held(common: &Path) -> Vec<String> {
 // Asserts WORK_PRICED_BEFORE_START.new_price_is_told.
 #[test]
 fn a_price_is_its_last_lines_counted_from_the_first() {
-    let day = l7r_os::iso::epoch("2026-12-28T00:00:00Z");
+    let day = karo_os::iso::epoch("2026-12-28T00:00:00Z");
     assert_eq!(one(" 4 points, told 2026-12-28."), Some((4.0, day)));
     assert_eq!(one(" 4 points"), None);
     assert_eq!(one(" some points, told 2026-12-28"), None);
@@ -94,7 +94,7 @@ fn a_feature_on_course_to_pass_its_price_is_told_once_before_it_does() {
     let held_2 = early.contains("within its price") && early.contains("too little");
     assert!(held_2, "{early}");
     // Catches a share of the tokens that rests on another model's price and does not say so
-    let log = common.join("l7r-events/usage/usage.jsonl");
+    let log = common.join("karo-events/usage/usage.jsonl");
     let new = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, new.replace("claude-opus-5-5", "claude-opus-5-7")).unwrap();
     let named = "; no price is known for claude-opus-5-7: priced as claude-opus-5-6";
@@ -216,7 +216,7 @@ fn a_feature_with_no_price_is_named_and_a_closed_one_with_nothing_open_left_out(
 // Asserts WORK_PRICED_BEFORE_START.price_told_first.
 #[test]
 fn a_feature_worked_with_no_price_is_said_once() {
-    use l7r_text::builder_pool::{self, Tree};
+    use karo_text::builder_pool::{self, Tree};
     let (_stand, common, clone) = priced("priced-wanted");
     put(&clone, "specs/open/features/532-x/plan.md", "no price\n");
     assert!(swept(&common, "2026-12-29T03:00:00Z").is_empty());

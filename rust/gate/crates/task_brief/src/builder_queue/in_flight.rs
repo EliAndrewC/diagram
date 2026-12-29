@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use crate::builder_tree;
 
@@ -17,8 +17,8 @@ pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -
     // a light tree a runner's repair holds is said once, among the light ones
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
     // a repair or fix-up briefed by hand stands outside the count as the runner's own do, each tree named with its repair
-    let read = l7r_queue::builder_queue::memo::reading(common);
-    let outside = l7r_queue::builder_queue::repairs::runner_held_for(&read, &rust);
+    let read = karo_queue::builder_queue::memo::reading(common);
+    let outside = karo_queue::builder_queue::repairs::runner_held_for(&read, &rust);
     let mut beside = if outside.is_empty() {
         String::new()
     } else {
@@ -33,16 +33,16 @@ pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -
         )
     };
     let proc = Path::new("/proc");
-    let idle = l7r_queue::handout::idle::held_idle_in(common, proc, trees);
+    let idle = karo_queue::handout::idle::held_idle_in(common, proc, trees);
     if !idle.is_empty() {
-        let said = l7r_queue::handout::idle::said(&idle);
+        let said = karo_queue::handout::idle::said(&idle);
         let _ = write!(
             beside,
             " (+{} held idle, outside the count: {said})",
             idle.len()
         );
     }
-    let light = l7r_queue::builder_queue::light::held(common, proc, trees).len();
+    let light = karo_queue::builder_queue::light::held(common, proc, trees).len();
     if light > 0 {
         let _ = write!(beside, " (+{light} light, by their own count)");
     }
@@ -50,7 +50,7 @@ pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -
     (flying, format!("builder-next: {flying} of {builders} builders in flight{beside}, {free} pool tree(s) free\n"))
 }
 
-// A tree's name as the pool says it, `b1` of `/diagram/.worktrees/b1`.
+// A tree's name as the pool says it, `b1` of `/karo/.worktrees/b1`.
 fn name_of(tree: &Path) -> String {
     tree.file_name().map_or_else(
         || tree.display().to_string(),
@@ -64,7 +64,7 @@ mod tests {
 
     #[test]
     fn a_tree_is_named_by_its_directory_and_one_with_no_name_by_its_path() {
-        assert_eq!(name_of(Path::new("/diagram/.worktrees/b1")), "b1");
+        assert_eq!(name_of(Path::new("/karo/.worktrees/b1")), "b1");
         assert_eq!(name_of(Path::new("/")), "/");
     }
 }

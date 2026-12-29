@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
-use l7r_gate_reviews::reviews::tier_review::{self, Change};
-use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
-use l7r_gate_task_tree::told::{repo, Told};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_reviews::reviews::tier_review::{self, Change};
+use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
+use karo_gate_task_tree::told::{repo, Told};
 
 const TASKS: &str = "- [ ] T01 a\n- [ ] T02 b\n- [ ] GM review\n";
 
@@ -165,7 +165,7 @@ fn a_finding_a_task_line_already_carries_is_named_and_deferred_never_filed_again
     let check = checked(&common);
     let dir = tree("carry-named");
     let named = "T116 measure T106's after-figure once it runs on main (lane-125 review f2, scope)";
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &[named]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &[named]);
     let head = git(&dir, &["rev-parse", "HEAD"]);
     // the filer, were it asked, would file T09: said beside the name, which it is not
     let (said, code) = super::super::fixed(
@@ -540,7 +540,7 @@ fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
 // A `task-add` reply naming no id is a refusal, its words and the records it had changed kept for the commit.
 #[test]
 fn a_reply_naming_no_id_is_a_refusal_keeping_its_archive_moves() {
-    let refused = l7r_gate_core::Reply {
+    let refused = karo_gate_core::Reply {
         stdout: String::new(),
         stderr: "task-add: refused, nothing written\n".to_owned(),
         code: 2,

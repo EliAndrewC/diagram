@@ -24,7 +24,7 @@ const STEP: u64 = 1 << 20;
 fn first_time(f: &File, at: u64) -> Option<f64> {
     rows(f, at).ok()?.skip(1).find_map(|l| {
         let v = serde_json::from_slice::<Value>(&l).ok()?;
-        l7r_os::iso::parse(v["t"].as_str()?)
+        karo_os::iso::parse(v["t"].as_str()?)
     })
 }
 
@@ -75,7 +75,7 @@ pub fn builds(events: &Path, since: f64) -> Vec<Build> {
 // `lines` that had started by then; else the tree's name and the run's pid.
 #[must_use]
 pub fn name(common: &Path, lines: &[Value], (clone, pid): (&str, u64), start: f64) -> Named {
-    let layout = l7r_text::layout::Layout::from_common(common);
+    let layout = karo_text::layout::Layout::from_common(common);
     let tier = [CHECK, LAND]
         .into_iter()
         .find(|t| layout.role_tree(t.tree) == Path::new(clone));
@@ -96,7 +96,7 @@ fn begun(lines: &[Value], tier: &Tier, at: f64) -> Option<String> {
     let by = starts.filter(|l| {
         l["utc"]
             .as_str()
-            .and_then(l7r_os::iso::parse)
+            .and_then(karo_os::iso::parse)
             .is_some_and(|t| t <= at)
     });
     by.filter_map(|l| l[tier.id].as_str())

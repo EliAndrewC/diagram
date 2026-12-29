@@ -21,7 +21,7 @@ use super::{Ground, Source, Work};
 // nothing where there is no `develop`.
 pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) {
     // no develop: the handout refuses on its own (`builder_tree/base.rs`), so nothing is held back here for it
-    if l7r_os::ref_tips::id(g.clone, DEVELOP).is_none() {
+    if karo_os::ref_tips::id(g.clone, DEVELOP).is_none() {
         return;
     }
     let mut keys: Vec<&str> = out
@@ -31,7 +31,7 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
         .collect();
     keys.sort_unstable();
     keys.dedup();
-    let mut develop = l7r_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
+    let mut develop = karo_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
     develop.prefetch(&keys);
     let staged = Staged::read(g.clone);
     let tools = ToolWaits::new(g.clone, &super::super::common_of(g.clone));
@@ -70,10 +70,10 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     *out = kept;
 }
 
-// The file `path` as `rev` holds it in `clone`, none where it lacks it. Asked of the reading's one `git cat-file` ([`l7r_os::objects`]):
+// The file `path` as `rev` holds it in `clone`, none where it lacks it. Asked of the reading's one `git cat-file` ([`karo_os::objects`]):
 // the Makefile stands in some twenty pieces, and a `git show` apiece at `develop` and at `staging` was 44 of a listing's 97 gits.
 fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
-    let said = l7r_os::objects::batch(clone, format!("{rev}:{path}\n"))?;
+    let said = karo_os::objects::batch(clone, format!("{rev}:{path}\n"))?;
     // `<oid> <type> <size>`, then the body; `<name> missing` gives no size
     let end = said.iter().position(|b| *b == b'\n')?;
     let size = String::from_utf8_lossy(&said[..end]);
@@ -86,15 +86,15 @@ fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
 // ([`super::super::memo`]), since one ranking asks for each rev's Makefile several times.
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     super::super::memo::kept("makefile-targets", &clone.join(rev), || {
-        let _one_git = l7r_os::ref_tips::Reading::begin();
-        l7r_lane_facts::builder_brief::targets(
-            &l7r_text::makefile::text_by(|path| file_at(clone, rev, path).ok_or(()))
+        let _one_git = karo_os::ref_tips::Reading::begin();
+        karo_lane_facts::builder_brief::targets(
+            &karo_text::makefile::text_by(|path| file_at(clone, rev, path).ok_or(()))
                 .unwrap_or_default(),
         )
     })
 }
 
-// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`l7r_lane_facts::builder_brief::mechanism`]): the clone's
+// THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`karo_lane_facts::builder_brief::mechanism`]): the clone's
 // Makefile's, and `develop`'s and `staging`'s too, a tree starting at `develop`. Read from
 // the clone's Makefile alone, a task that names a target already handed in would be sized as a new mechanism, two builders' work.
 #[must_use]
@@ -107,7 +107,7 @@ pub fn known(clone: &Path) -> BTreeSet<String> {
 
 // The targets of the clone's own Makefile.
 fn here(clone: &Path) -> BTreeSet<String> {
-    l7r_lane_facts::builder_brief::targets(&l7r_text::makefile::text(clone).unwrap_or_default())
+    karo_lane_facts::builder_brief::targets(&karo_text::makefile::text(clone).unwrap_or_default())
 }
 
 // THE TARGETS A HAND-IN PUT ON `staging` THAT `develop` LACKS: those of `staging`'s Makefile that neither `develop`'s nor the
@@ -158,7 +158,7 @@ impl Staged {
     #[must_use]
     pub fn named(&self, clone: &Path, line: &str) -> Option<String> {
         let t =
-            l7r_lane_facts::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
+            karo_lane_facts::builder_brief::named_targets(line).find(|t| self.only.contains(*t))?;
         let range = format!("{DEVELOP}..{STAGING}");
         let added = format!("^{t}:");
         let log = git_ok(
@@ -198,7 +198,7 @@ impl Staged {
 #[must_use]
 pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     const TAIL: &str = "it waits for the correctness tier to promote staging (468 T186)";
-    let on_staging = l7r_records::features::tasks::all_text_at(clone, STAGING, key);
+    let on_staging = karo_records::features::tasks::all_text_at(clone, STAGING, key);
     if task_line(&on_staging, task).is_none() {
         return "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)".to_owned();
     }
@@ -209,12 +209,12 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     let added = format!("^- \\[.\\] {task} ");
     let mut args = vec!["log", "--format=%H%x09%s"];
     // a task that is a file of its own was added by the commit that added the file, wherever its feature stood then
-    let own = l7r_records::features::task_view::of_named(clone, STAGING, &dir);
-    let file = l7r_records::features::task_view::holding(&own, task).map(|f| f.path.as_str());
+    let own = karo_records::features::task_view::of_named(clone, STAGING, &dir);
+    let file = karo_records::features::task_view::holding(&own, task).map(|f| f.path.as_str());
     let in_dir = format!("/{dir}/");
     let rel = file.and_then(|f| f.split_once(&in_dir));
-    let rel = rel.map_or(l7r_records::features::tasks::OPEN, |(_, rel)| rel);
-    let files = l7r_records::features::spec_dir::places(&dir, rel);
+    let rel = rel.map_or(karo_records::features::tasks::OPEN, |(_, rel)| rel);
+    let files = karo_records::features::spec_dir::places(&dir, rel);
     if file.is_some() {
         args.extend(["--diff-filter=A", &range, "--"]);
     } else {

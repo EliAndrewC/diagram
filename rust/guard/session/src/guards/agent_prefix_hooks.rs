@@ -18,14 +18,14 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
-use l7r_base::escape::sound_reason;
-use l7r_base::sha256;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_text::py_text::lines_kept;
+use karo_base::escape::sound_reason;
+use karo_base::sha256;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_text::py_text::lines_kept;
 
 pub const GUARD: Guard = Guard {
     name: "agent-prefix-hooks",
@@ -110,7 +110,7 @@ fn finding(new: &str, old: &str) -> Option<(usize, usize)> {
 fn store(git_dir: &Path, session: &str) -> PathBuf {
     let name = sha256::hex(session.as_bytes());
     git_dir
-        .join("l7r-agent-prompts")
+        .join("karo-agent-prompts")
         .join(format!("{}.jsonl", &name[..16]))
 }
 
@@ -152,7 +152,7 @@ fn remember(git_dir: &Path, session: &str, key: &str, prompt: &str, now: f64) {
     rows.push(json!({"key": key, "prompt": kept, "t": now}).to_string());
     let from = rows.len().saturating_sub(KEEP);
     let text = rows[from..].join("\n") + "\n";
-    let _ = l7r_os::file_swap::put(&path, text.as_bytes());
+    let _ = karo_os::file_swap::put(&path, text.as_bytes());
 }
 
 // The verdict on one dispatch.
@@ -308,9 +308,9 @@ pub(crate) fn judge(
 // headless.
 fn switches(env: &dyn Fn(&str) -> Option<String>) -> (Option<f64>, bool, bool) {
     (
-        env("L7R_AGENT_NOW").and_then(|c| c.parse().ok()),
-        env("L7R_WAVE_UNIT").as_deref() == Some("1"),
-        env("L7R_DISPATCHER").is_some_and(|v| !v.is_empty()),
+        env("KARO_AGENT_NOW").and_then(|c| c.parse().ok()),
+        env("KARO_WAVE_UNIT").as_deref() == Some("1"),
+        env("KARO_DISPATCHER").is_some_and(|v| !v.is_empty()),
     )
 }
 

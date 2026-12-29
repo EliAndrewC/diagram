@@ -9,12 +9,12 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::cited_url::{held_texts, url_id};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout::Layout;
+use karo_base::cited_url::{held_texts, url_id};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout::Layout;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -41,7 +41,7 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         None => root.to_path_buf(),
     };
     let store = store.map_or_else(
-        || l7r_os::tooling_home::path(&mirror, "source-archive"),
+        || karo_os::tooling_home::path(&mirror, "source-archive"),
         PathBuf::from,
     );
     // the archive's own id, from the function that files a page there: a second reading of a URL here could miss a page that is held
@@ -95,14 +95,14 @@ fn seen_before(state: &Path, actor: &str, url: &str) -> bool {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
-    let state = std::env::var("L7R_ARCHIVE_FIRST_STATE")
-        .unwrap_or_else(|_| "/tmp/l7r-archive-first".to_owned());
+    let state = std::env::var("KARO_ARCHIVE_FIRST_STATE")
+        .unwrap_or_else(|_| "/tmp/karo-archive-first".to_owned());
     judge(
         event,
         session,
         &here,
         Path::new(&state),
-        std::env::var("L7R_ARCHIVE_STORE").ok().as_deref(),
+        std::env::var("KARO_ARCHIVE_STORE").ok().as_deref(),
     )
 }
 

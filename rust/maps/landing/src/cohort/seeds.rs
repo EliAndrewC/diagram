@@ -243,11 +243,11 @@ fn load(log: &Path) -> (Vec<Value>, Value) {
     (recs, known)
 }
 
-// `l7r-gate cohort seeds [--log L] [--record FILE --key KEY]`.
+// `karo-gate cohort seeds [--log L] [--record FILE --key KEY]`.
 pub fn cli(words: &[&str], root: &Path) -> crate::Reply {
     let flag = |name: &str| words.windows(2).find(|w| w[0] == name).map(|w| w[1]);
     let log = flag("--log").map_or_else(
-        || l7r_records::records::log_dir(root, l7r_records::records::COHORT),
+        || karo_records::records::log_dir(root, karo_records::records::COHORT),
         std::path::PathBuf::from,
     );
     let (recs, known) = load(&log);

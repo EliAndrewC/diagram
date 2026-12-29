@@ -454,7 +454,7 @@
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/questions.md",

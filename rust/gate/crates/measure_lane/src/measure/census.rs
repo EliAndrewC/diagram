@@ -1,10 +1,10 @@
-// `l7r-gate measure census` (`make census SECONDS=`): a live census of every compiler process, for a question about what builds run side by
+// `karo-gate measure census` (`make census SECONDS=`): a live census of every compiler process, for a question about what builds run side by
 // side and who started them.
 //
 // Each look (every `--every` seconds) is one JSON line: the cgroup's anonymous memory; for each `rustc` or `clippy-driver` process its tree
 // and profile (read from its `--out-dir` under `l7r-cargo-target/`), its crate, whether it runs under a build slot (its environment carries
-// `L7R_BUILD_SLOT_HELD`, which the slot's holder sets on the cargo it starts), its RSS and its ORIGIN, the first ancestor
-// that names it ([`origin`]); and the RSS of every `l7r-* lane` process and of any other `l7r-*` process over [`BIG_KB`]. It reads `/proc`
+// `KARO_BUILD_SLOT_HELD`, which the slot's holder sets on the cargo it starts), its RSS and its ORIGIN, the first ancestor
+// that names it ([`origin`]); and the RSS of every `karo-* lane` process and of any other `karo-*` process over [`BIG_KB`]. It reads `/proc`
 // and the cgroup's `memory.stat` alone and writes nothing but its output file.
 //
 // It is a command that ends at its window, where the sampler (`make sampler`) runs detached for hours: a census measures for minutes, at a
@@ -14,8 +14,8 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_text::names::is_gate;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_text::names::is_gate;
 use serde_json::{json, Value};
 
 use super::reply;
@@ -27,12 +27,12 @@ use crate::Reply;
 pub const MAX_S: f64 = 4.0 * 3600.0;
 // The seconds between looks unless `--every` says otherwise.
 pub const EVERY_S: f64 = 2.0;
-// The RSS, in KiB, past which an `l7r-*` process that is no lane's is written (about 200 MB).
+// The RSS, in KiB, past which an `karo-*` process that is no lane's is written (about 200 MB).
 pub const BIG_KB: u64 = 200_000;
 // The folder of the git common directory a census writes to unless `--out` names a file.
-pub const DIR: &str = "l7r-census";
+pub const DIR: &str = "karo-census";
 
-const USAGE: &str = "usage: l7r-gate measure census --common <git common dir> (--seconds <n> [--every 2] [--out <file>] | --report <file>)\n";
+const USAGE: &str = "usage: karo-gate measure census --common <git common dir> (--seconds <n> [--every 2] [--out <file>] | --report <file>)\n";
 
 // Where a look reads the machine.
 pub struct Env {
@@ -92,7 +92,7 @@ impl Env {
     fn slotted(&self, pid: u32) -> bool {
         let env = self.read(pid, "environ");
         env.split(|b| *b == 0)
-            .any(|kv| kv.starts_with(b"L7R_BUILD_SLOT_HELD="))
+            .any(|kv| kv.starts_with(b"KARO_BUILD_SLOT_HELD="))
     }
 
     // Every process's pid.
@@ -122,11 +122,11 @@ fn chain(env: &Env, pid: u32, n: usize) -> Vec<(u32, String, Vec<String>)> {
 }
 
 // Who started a compiler process: the first of its ancestors, itself included, that names it.
-// - `l7r-rust <verb>`, a checks run: `checks:<verb>`.
-// - A command line naming `l7r-guard.sh`: `guard-rebuild`.
-// - A `cargo` with a tool profile: the wrapper above it, `l7r-guard.sh` (`guard-rebuild`) or `l7r-gate.sh` (`tool-rebuild`), and
+// - `karo-rust <verb>`, a checks run: `checks:<verb>`.
+// - A command line naming `karo-guard.sh`: `guard-rebuild`.
+// - A `cargo` with a tool profile: the wrapper above it, `karo-guard.sh` (`guard-rebuild`) or `karo-gate.sh` (`tool-rebuild`), and
 //   `tool-rebuild:unknown-wrapper` with neither.
-// - `l7r-gate lane`: `lane:tier` for the correctness tier, `lane:land` for the landing lane; `l7r-gate <verb>`: `gate:<verb>`.
+// - `karo-gate lane`: `lane:tier` for the correctness tier, `lane:land` for the landing lane; `karo-gate <verb>`: `gate:<verb>`.
 // - `rust-analyzer`; and `other` where no ancestor names it.
 #[must_use]
 pub fn origin(env: &Env, pid: u32) -> String {
@@ -135,17 +135,17 @@ pub fn origin(env: &Env, pid: u32) -> String {
         let line = args.join(" ");
         let verb = args.get(1).map(String::as_str);
         match (comm.as_str(), verb) {
-            ("l7r-rust", Some(v)) => return format!("checks:{v}"),
-            _ if line.contains("l7r-guard.sh") => return "guard-rebuild".to_owned(),
+            ("karo-rust", Some(v)) => return format!("checks:{v}"),
+            _ if line.contains("karo-guard.sh") => return "guard-rebuild".to_owned(),
             ("cargo", _)
                 if args.iter().any(|a| a == "--profile") && args.iter().any(|a| a == "tool") =>
             {
                 let wrapper = up.iter().skip(i + 1).find_map(|(_, _, a)| {
                     let l = a.join(" ");
-                    if l.contains("l7r-guard.sh") {
+                    if l.contains("karo-guard.sh") {
                         Some("guard-rebuild")
                     } else {
-                        l.contains("l7r-gate.sh").then_some("tool-rebuild")
+                        l.contains("karo-gate.sh").then_some("tool-rebuild")
                     }
                 });
                 return wrapper.unwrap_or("tool-rebuild:unknown-wrapper").to_owned();
@@ -219,13 +219,13 @@ pub fn look(env: &Env, t: f64, every: f64) -> Value {
                 .into_iter()
                 .skip(1)
                 .map(|(_, c, a)| match a.get(1) {
-                    Some(v) if c == "l7r-rust" || is_gate(&c) => format!("{c}:{v}"),
+                    Some(v) if c == "karo-rust" || is_gate(&c) => format!("{c}:{v}"),
                     _ => c,
                 })
                 .collect();
             procs.push(json!({"comm": comm, "tree": tree, "prof": prof, "crate": crate_name, "slot": env.slotted(pid),
                 "origin": origin(env, pid), "rss_kb": env.rss_kb(pid), "chain": above}));
-        } else if comm.starts_with("l7r-") {
+        } else if comm.starts_with("karo-") {
             let (args, rss) = (env.args(pid), env.rss_kb(pid));
             if args.get(1).is_some_and(|a| a == "lane") || rss > BIG_KB {
                 let said: String = args
@@ -276,7 +276,7 @@ pub fn sample(
 
 pub mod report;
 
-// `l7r-gate measure census` over `env`, the clock and the pause handed in.
+// `karo-gate measure census` over `env`, the clock and the pause handed in.
 #[must_use]
 pub fn run(
     args: &[String],
@@ -368,7 +368,7 @@ fn nap(s: f64) {
     std::thread::sleep(std::time::Duration::from_secs_f64(s));
 }
 
-// `l7r-gate measure census ...` on the machine, by the wall clock.
+// `karo-gate measure census ...` on the machine, by the wall clock.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let mut clock = || {

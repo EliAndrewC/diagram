@@ -16,7 +16,7 @@ research/not-kept.jsonl merge=union
 # the notes a check listed and did not file (451 T229): every clone's recording command appends, so union keeps both sides' lines
 noted.jsonl merge=union
 # a feature's tasks list (461 T240): the pulls of main (scripts/sync-with-main.sh) define the `tasks` driver, the carry's tasks.md rules
-# (`l7r-gate land --merge-tasks`), so a tick's archived boxes and newly filed ones at the same end merge; every other merge: text
+# (`karo-gate land --merge-tasks`), so a tick's archived boxes and newly filed ones at the same end merge; every other merge: text
 tasks.md merge=tasks
 # a feature's tasks rolled over into parts (477 T330): a part holds tasks.md's own boxes, so it merges by the same rules; a task's
 # own file beside them (F498.T06.md, 498 T06) is no list of boxes, so only a name opening with a digit is a part
@@ -27,11 +27,11 @@ specs/**/tasks/[0-9]*.md merge=tasks
 # the row's old and new states both
 specs/**/rulings/*.jsonl merge=union
 claims-carried.jsonl merge=union
-# a feature's plan and its rolled-over parts (501 T43): by section, `l7r-gate land --merge-plan`, set by `make git-settings`; undefined, or
+# a feature's plan and its rolled-over parts (501 T43): by section, `karo-gate land --merge-plan`, set by `make git-settings`; undefined, or
 # where the section rule stops, git's text merge runs as before
 plan.md merge=plan
 specs/**/plan/[0-9]*.md merge=plan
-# the files a tool writes as records under keys (493 T24), merged by key by `l7r-gate land --merge-keyed`, set by `make git-settings`;
+# the files a tool writes as records under keys (493 T24), merged by key by `karo-gate land --merge-keyed`, set by `make git-settings`;
 # where a rule stops the path is left unmerged, and with no driver set git's text merge runs. `every_file_has_a_rule_or_a_reason`
 # (rust/gate/crates/land_carry) refuses a new file that no rule merges and no reason names
 docs/process/claims-index.json merge=keyed

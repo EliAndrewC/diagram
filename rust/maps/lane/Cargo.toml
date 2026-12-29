@@ -2,39 +2,39 @@
 # start by `.settings/project/lane.toml`, and that no crate of the gate is built on (F532.T95).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 [package]
-name = "l7r_maps_lane"
+name = "karo_maps_lane"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../../gate/crates/core" }
+karo_gate_core = { path = "../../gate/crates/core" }
 # the lane's log and its moves, and what it takes from the environment of an agent it starts
-l7r_gate_lane_base = { path = "../../gate/crates/lane_base" }
-l7r_gate_lane_dispatch = { path = "../../gate/crates/lane_dispatch" }
+karo_gate_lane_base = { path = "../../gate/crates/lane_base" }
+karo_gate_lane_dispatch = { path = "../../gate/crates/lane_dispatch" }
 l7r_gate_pages = { path = "../../gate/crates/pages" }
-l7r_gate_program = { path = "../../gate/programs/common" }
-l7r_gate_task_base = { path = "../../gate/crates/task_base" }
-l7r_maps_shared = { path = "../shared" }
-l7r_lane = { path = "../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_queue = { path = "../../guard/shared/queue" }
-l7r_records = { path = "../../guard/shared/records" }
-l7r_text = { path = "../../guard/shared/text" }
+karo_gate_program = { path = "../../gate/programs/common" }
+karo_gate_task_base = { path = "../../gate/crates/task_base" }
+karo_maps_shared = { path = "../shared" }
+karo_lane = { path = "../../guard/shared/lane" }
+karo_lane_facts = { path = "../../guard/shared/lane_facts" }
+karo_os = { path = "../../guard/shared/os" }
+karo_queue = { path = "../../guard/shared/queue" }
+karo_records = { path = "../../guard/shared/records" }
+karo_text = { path = "../../guard/shared/text" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_event_log = { path = "../../guard/shared/event_log" }
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_event_log = { path = "../../guard/shared/event_log" }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
-l7r_gate_land_base = { path = "../../gate/crates/land_base", features = ["testkit"] }
-l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../../gate/crates/task_tree", features = ["testkit"] }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_gate_land_base = { path = "../../gate/crates/land_base", features = ["testkit"] }
+karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../../gate/crates/task_tree", features = ["testkit"] }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-lane"
+name = "karo-maps-lane"
 path = "src/main.rs"
 
 [lints]

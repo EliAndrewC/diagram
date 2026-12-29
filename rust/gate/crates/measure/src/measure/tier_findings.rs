@@ -1,10 +1,10 @@
-// `l7r-gate measure tier-findings` (`make tier-findings`): the tier review's findings a class at a time, each with how many a
+// `karo-gate measure tier-findings` (`make tier-findings`): the tier review's findings a class at a time, each with how many a
 // dependent had to change for and how many had occurred before the fix, since a bare count does not say what a finding was worth.
 // The log and its reading are the reviews crate's `tier_review`.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_reviews::reviews::tier_review;
+use karo_gate_reviews::reviews::tier_review;
 
 use crate::Reply;
 
@@ -12,7 +12,7 @@ use crate::Reply;
 #[must_use]
 pub fn cli(_rest: &[String], root: &Path) -> Reply {
     let common =
-        l7r_os::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
+        karo_os::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
             "rev-parse",
             "--path-format=absolute",
             "--git-common-dir",

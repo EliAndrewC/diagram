@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_lane::pool_hold::run::Run;
-use l7r_queue::builder_queue::{builders, policy};
+use karo_lane::pool_hold::run::Run;
+use karo_queue::builder_queue::{builders, policy};
 use serde_json::Value;
 
 use crate::{log, moves};
@@ -29,7 +29,7 @@ pub(super) fn told(common: &Path, run: &Run, mv: &str) -> Vec<String> {
 // The ranking of the clone `clone` of `common`, where the sweep `moved` or a tree stands free: a quiet poll with every tree at work ranks
 // nothing.
 pub(super) fn ranking(common: &Path, clone: &Path, moved: bool) -> Option<policy::Ranking> {
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let read = karo_lane::lane_wake::Reading::new(common.to_path_buf());
     let asked = moved || super::dry::room(&read, builders(Some(clone))) > 0;
     asked.then(|| policy::kept::ranked(clone, &read))
 }

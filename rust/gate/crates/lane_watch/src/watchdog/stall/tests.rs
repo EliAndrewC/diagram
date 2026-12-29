@@ -2,14 +2,14 @@
 // hand-in waiting past the hour, validation queued with no batch open and its work kept from `develop` - are each a finding past
 // its bound, once and then hourly, naming the next command.
 
-use l7r_gate_task_tree::told;
-use l7r_lane::lane_log::HandIn;
+use karo_gate_task_tree::told;
+use karo_lane::lane_log::HandIn;
 use serde_json::{json, Value};
 
 use super::{period, read, said, stalls, tier_red, Bounds, Lane, Red, HAND_IN, QUEUED, TIER_RED};
 
 fn at(utc: &str) -> f64 {
-    l7r_os::iso::parse(utc).unwrap()
+    karo_os::iso::parse(utc).unwrap()
 }
 
 fn run(utc: &str, id: &str, red: &[&str]) -> Value {
@@ -237,11 +237,11 @@ fn validation_queued_with_no_batch_and_main_unmoved_wakes_with_what_it_waits_on(
 fn the_live_reading_reads_the_tier_s_lines() {
     let t = told::dir("lane-watchdog-stall");
     let common = t.path();
-    let dir = l7r_text::names::lane_dir(common);
+    let dir = karo_text::names::lane_dir(common);
     std::fs::create_dir_all(&dir).unwrap();
     let lines: String = tier().iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(
-        dir.join(l7r_text::names::LANE_LOG),
+        dir.join(karo_text::names::LANE_LOG),
         lines + "{\"event\":\"start\"}\n",
     )
     .unwrap();
@@ -256,7 +256,7 @@ fn the_live_reading_reads_the_tier_s_lines() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
-    use l7r_lane::lane_log::write::{file, Entry};
+    use karo_lane::lane_log::write::{file, Entry};
     let t = told::dir("lane-watchdog-stall-live");
     let git = |args: &[&str]| {
         let mut git = std::process::Command::new("git");
@@ -264,7 +264,7 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
             .arg(t.path())
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
             .args(args);
-        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
+        let out = karo_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{out:?}");
         String::from_utf8_lossy(&out.stdout).trim().to_owned()
     };
@@ -301,8 +301,8 @@ fn the_live_reading_names_the_waiting_hand_in_the_stall_and_the_open_repair() {
     let eject = json!({"repair": "r1", "change": "abc", "branch": "staging", "batch": "check-7"});
     crate::log::append(&common, "2026-12-03T10:00:01Z", "eject", &eject).unwrap();
     let done = json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "commit": sha, "detail": "485 T136", "handed_in": true});
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{done}\n")).unwrap();
-    let (_, moved) = l7r_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), format!("{done}\n")).unwrap();
+    let (_, moved) = karo_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
     let lane = read(&common, moved + 3600.0, 1800.0);
     assert_eq!(lane.waiting.len(), 1, "{lane:?}");
     assert_eq!(lane.waiting[0].commit, sha);
@@ -325,7 +325,7 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
             .arg(t.path())
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
             .args(args);
-        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
+        let out = karo_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{out:?}");
         String::from_utf8_lossy(&out.stdout).trim().to_owned()
     };
@@ -342,10 +342,10 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     let common = t.path().join(".git");
     let batch = json!({"batch": "lane-569", "changes": ["abcdef1"]});
     crate::log::append(&common, "2026-12-17T10:00:00Z", "batch", &batch).unwrap();
-    let (_, moved) = l7r_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
+    let (_, moved) = karo_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
     assert!(read(&common, moved + 7200.0, 1800.0).batch_open);
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    l7r_os::testkit::knobs::write(t.path(), &record.to_string());
+    karo_os::testkit::knobs::write(t.path(), &record.to_string());
     let lane = read(&common, moved + 7200.0, 1800.0);
     assert!(!lane.batch_open);
     let (stall, _) = lane.unmoved.unwrap();
@@ -427,19 +427,19 @@ fn a_red_an_open_task_or_a_ruling_names_is_placed_and_not_said() {
 fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
     let t = told::dir("lane-watchdog-stall-placed");
     let common = t.path().join(".git");
-    let dir = l7r_text::names::lane_dir(&common);
+    let dir = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&dir).unwrap();
     let spec = "specs/open/features/9501-x";
-    l7r_gate_core::ci::fixtures::tasks(t.path(), spec, &["T01 check-3479's red"]);
+    karo_gate_core::ci::fixtures::tasks(t.path(), spec, &["T01 check-3479's red"]);
     let red = run("2026-12-21T10:51:28Z", "check-3479", &["hooks-changed"]);
-    std::fs::write(dir.join(l7r_text::names::LANE_LOG), format!("{red}\n")).unwrap();
+    std::fs::write(dir.join(karo_text::names::LANE_LOG), format!("{red}\n")).unwrap();
     let now = at("2026-12-21T13:12:42Z");
     let placed = read(&common, now, 1800.0).placed;
     let own = placed.len() == 1 && placed[0].ends_with(" check-3479's red");
     assert!(own, "{placed:?}");
     let moved = json!({"utc": "2026-12-21T11:00:00Z", "event": "moved", "tier": "check"});
     std::fs::write(
-        dir.join(l7r_text::names::LANE_LOG),
+        dir.join(karo_text::names::LANE_LOG),
         format!("{red}\n{moved}\n"),
     )
     .unwrap();

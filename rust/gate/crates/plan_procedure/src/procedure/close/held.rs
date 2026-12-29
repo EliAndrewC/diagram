@@ -6,8 +6,8 @@ use std::fs::File;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_plan::plan;
-use l7r_os::tempdir::TempDir;
+use karo_gate_plan::plan;
+use karo_os::tempdir::TempDir;
 
 // Each file that what `root` holds uncommitted changes out of the scope of the close-out task `own` (the feature it stands in, and
 // its id), as the hand-in refuses it ([`super::scope_at_hand_in`]). Work that cannot be read is a refusal, never a clear.
@@ -46,7 +46,7 @@ fn git(root: &Path, index: Option<&Path>, args: &[&str]) -> Option<String> {
     if let Some(index) = index {
         cmd.env("GIT_INDEX_FILE", index);
     }
-    let out = l7r_os::spawn::output(&mut cmd).ok()?;
+    let out = karo_os::spawn::output(&mut cmd).ok()?;
     let said = String::from_utf8_lossy(&out.stdout).trim().to_owned();
     out.status.success().then_some(said)
 }

@@ -1,11 +1,11 @@
 // PROCESS: `GM_REVIEW_AFTER_LANDING.said_until_answered`
 //
-// An urgent question of the GM's that no message has put to him for an hour while he is about (`l7r_records::gm_questions`): something is
+// An urgent question of the GM's that no message has put to him for an hour while he is about (`karo_records::gm_questions`): something is
 // being lost while it waits, so the watch wakes the session to say it again. Each question is said by one wake an hour at most.
 
 use std::path::Path;
 
-use l7r_records::gm_questions::{self as list, Question, Turn};
+use karo_records::gm_questions::{self as list, Question, Turn};
 use serde_json::{json, Value};
 
 use super::Finding;
@@ -28,8 +28,8 @@ pub fn found(
         back: false,
         since: list::gm_wrote(common)?,
         now,
-        back_s: knob("L7R_GM_BACK_S", list::BACK_S),
-        urgent_s: knob("L7R_GM_URGENT_S", list::URGENT_S),
+        back_s: knob("KARO_GM_BACK_S", list::BACK_S),
+        urgent_s: knob("KARO_GM_URGENT_S", list::URGENT_S),
     };
     let log = log(now - turn.urgent_s);
     let told: Vec<&Value> = log

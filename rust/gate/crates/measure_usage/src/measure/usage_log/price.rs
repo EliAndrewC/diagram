@@ -98,8 +98,8 @@ pub fn of_session(projects: &Path, tree: &str, span: (f64, f64)) -> Option<Cost>
 
 #[cfg(test)]
 mod tests {
-    use l7r_os::iso::epoch;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::iso::epoch;
+    use karo_os::tempdir::TempDir;
 
     use super::{of_session, of_tasks};
 
@@ -113,7 +113,7 @@ mod tests {
                 r#"{{"type":"assistant","timestamp":"{utc}","message":{{"id":"{id}","model":"claude-opus-5-5","usage":{{"input_tokens":100,"cache_creation_input_tokens":40,"cache_creation":{{"ephemeral_1h_input_tokens":40}},"cache_read_input_tokens":200,"output_tokens":10}}}}}}"#
             )
         };
-        let own = dir.join("-diagram--worktrees-pages3");
+        let own = dir.join("-karo--worktrees-pages3");
         let agents = own.join("a/subagents");
         std::fs::create_dir_all(&agents).unwrap();
         let both = [
@@ -128,8 +128,8 @@ mod tests {
         .unwrap();
         let span = (epoch("2026-12-25T04:34:00Z"), epoch("2026-12-25T04:40:00Z"));
         let price = |tree: &str| of_session(&dir, tree, span).map(|c| c.tokens);
-        assert_eq!(price("/diagram/.worktrees/pages3"), Some(420.0));
-        assert_eq!(price("/diagram/.worktrees/pages4"), None);
+        assert_eq!(price("/karo/.worktrees/pages3"), Some(420.0));
+        assert_eq!(price("/karo/.worktrees/pages4"), None);
     }
 
     fn row(utc: &str, task: &str, more: &str, output: i64) -> String {

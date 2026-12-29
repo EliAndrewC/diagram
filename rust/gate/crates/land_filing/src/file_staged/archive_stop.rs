@@ -12,7 +12,7 @@ pub fn feature(stops: &[String]) -> Option<String> {
     stops.iter().find_map(|s| {
         let path = s.split_whitespace().next().unwrap_or_default();
         // a feature's archive, in either layout of `specs/`
-        let (dir, file) = l7r_gate_core::spec_dir::feature_of(path)?;
+        let (dir, file) = karo_gate_core::spec_dir::feature_of(path)?;
         let under = file.strip_prefix("archive/").is_some_and(|r| !r.is_empty());
         under.then(|| dir.split('-').next().unwrap_or_default().to_owned())
     })

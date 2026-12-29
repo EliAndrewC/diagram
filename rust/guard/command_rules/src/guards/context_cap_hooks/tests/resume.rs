@@ -172,7 +172,7 @@ fn refused(answers: &[Answer]) -> String {
 #[test]
 fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     // Asserts BUILDER_CONTEXT_CAP.resume_refused.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = resumed("r-text", 310_000, Some("T05"));
     let ask = |input: Value| {
         let e = Event {
@@ -239,7 +239,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = resumed("r-permit", 350_000, Some("T05"));
     f.git();
     // the resume, escaped
@@ -280,7 +280,7 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
         .ends_with(" - the resumed builder finishes its step\n"));
     let store = std::fs::read_to_string(
         f.common()
-            .join("worktrees/coordinator/l7r-guard-permits.jsonl"),
+            .join("worktrees/coordinator/karo-guard-permits.jsonl"),
     )
     .unwrap();
     assert!(store.contains(&format!("\"file\":\"{key}\"")), "{store}");
@@ -301,7 +301,7 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     };
     assert!(answer(&e, &Session::from_input(&e.input), Path::new("/"), &none).is_empty());
     // a permit an hour old is spent
-    let late = |k: &str| (k == "L7R_PERMIT_NOW").then(|| format!("{}", now(&none) + 3601.0));
+    let late = |k: &str| (k == "KARO_PERMIT_NOW").then(|| format!("{}", now(&none) + 3601.0));
     assert!(matches!(
         judge(
             &f.bash("builder", "make quick"),
@@ -319,13 +319,13 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
 impl Fixture {
     // The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
     fn coordinator_at(&self, tree: &Path) {
-        let entry = l7r_text::builder_pool::Tree {
+        let entry = karo_text::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&self.common(), &[entry]).unwrap();
+        karo_text::builder_pool::write(&self.common(), &[entry]).unwrap();
     }
 
     // The session of `input`, its seams this fixture's: an empty sessions directory, no real `HOME`; its main checkout the one
@@ -348,7 +348,7 @@ impl Fixture {
 #[test]
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = Fixture::new("checkout", &[call(350_000)], Some("T60"));
     f.briefed("T60", 350_000);
     let checkout = f.checkout();
@@ -417,7 +417,7 @@ fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
 // Asserts BUILDER_CONTEXT_CAP.resume_refused.
 #[test]
 fn a_resume_holds_only_the_dispatch_the_first_line_and_the_landings() {
-    let d = l7r_os::tempdir::TempDir::new("guard-cap-held");
+    let d = karo_os::tempdir::TempDir::new("guard-cap-held");
     let log = d.join("log.jsonl");
     let lines = [
         json!({"ev": "PreToolUse", "tool": "Agent", "id": "call"}),

@@ -7,7 +7,7 @@
 // [`SLOW_SECS`], since a row for every guard of every tool call would be dozens a call and only the slow ones are read. A Stop
 // and a prompt also leave a [`TOTAL`].
 //
-// A suite's run, known by `L7R_MESSAGE_CORPUS`, leaves none: not every suite names a guard log of its own, and its rows would
+// A suite's run, known by `KARO_MESSAGE_CORPUS`, leaves none: not every suite names a guard log of its own, and its rows would
 // read as a session's Stops. A row that cannot be written is dropped, so that timing never costs a Stop its answer.
 
 use std::fmt::Write as _;
@@ -16,7 +16,7 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 // The file of the rows, in the guard log's directory. The readers of the log's own entries there glob for `.json` alone.
-pub const FILE: &str = l7r_text::names::STOP_TIMING;
+pub const FILE: &str = karo_text::names::STOP_TIMING;
 
 // Past this size the file is moved to `stop-timing.1.tsv`, over the one before it, before the next rows are written. At about 100
 // bytes a row it holds some 120,000. A file has to last a day or more, so that the one before it still covers a guard grown slow since:
@@ -72,7 +72,7 @@ pub fn parts() -> Vec<(&'static str, f64)> {
 // Whether this run's guards are timed: those of every event are, except in a suite's run.
 #[must_use]
 pub fn timed() -> bool {
-    l7r_text::env::opt("L7R_MESSAGE_CORPUS").is_none()
+    karo_text::env::opt("KARO_MESSAGE_CORPUS").is_none()
 }
 
 // What all the Stop work that asks no LLM may take in total: every Stop entry together, this guard's and the user-level hooks'.
@@ -115,7 +115,7 @@ fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
 // log's directory.
 pub fn record(
     (event, tool): (&str, &str),
-    session: &l7r_os::session::Session,
+    session: &karo_os::session::Session,
     timings: &[(&str, f64)],
 ) {
     let timings = kept(event, timings);
@@ -123,9 +123,9 @@ pub fn record(
         return;
     }
     // a test's rows go to the crate's shared test log where the test names none, never to a session's
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     write_rows(
-        &l7r_os::log::dir(),
+        &karo_os::log::dir(),
         &rows((event, tool), session, &timings, SystemTime::now()),
     );
 }
@@ -133,12 +133,12 @@ pub fn record(
 // The text of the rows, one line a guard.
 fn rows(
     (event, tool): (&str, &str),
-    session: &l7r_os::session::Session,
+    session: &karo_os::session::Session,
     timings: &[(&str, f64)],
     now: SystemTime,
 ) -> String {
     let secs = now.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
     let clean = |t: &str| t.replace(['\t', '\n'], " ");
     let (id, cwd, tool) = (clean(&session.id), clean(&session.cwd), clean(tool));

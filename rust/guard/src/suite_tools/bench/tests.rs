@@ -10,9 +10,9 @@ use serde_json::{json, Value};
 use super::{
     answer, classify, classify_printed, cli, diff, guard_named, refresh, verdicts, window_commands,
 };
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::quiet;
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::quiet;
+use karo_os::session::Session;
 
 mod e2e;
 
@@ -40,8 +40,8 @@ fn stub(name: &'static str) -> Guard {
     }
 }
 
-fn base(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-bench-{tag}"));
+fn base(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_os::tempdir::TempDir::new(&format!("guard-bench-{tag}"));
     std::fs::create_dir_all(dir.join("tests/hooks/fixtures")).unwrap();
     dir
 }

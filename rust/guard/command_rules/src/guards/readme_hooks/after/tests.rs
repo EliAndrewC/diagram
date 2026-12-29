@@ -6,13 +6,13 @@ use std::time::{Duration, SystemTime};
 use serde_json::json;
 
 use super::super::decide;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::git;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::git;
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("readme-after-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("readme-after-{tag}"));
     let at = d.canonicalize().unwrap();
     std::fs::create_dir_all(at.join("docs")).unwrap();
     std::fs::write(at.join("README.md"), "his\n").unwrap();
@@ -55,7 +55,7 @@ const BUILT: &str = "python3 - <<'E'\nn = 'READ' + 'ME'\nopen(n + '.md', 'w').wr
 fn a_readme_a_script_wrote_is_told_after_it() {
     // Asserts README_WRITTEN_BY_GM.script_judged_after.
     let d = world("told");
-    l7r_text::env::set("CLONE_MAIN", &d);
+    karo_text::env::set("CLONE_MAIN", &d);
     for file in ["README.md", "docs/readme.rst"] {
         let got = call(&d, BUILT, file);
         let path = d.join(file).to_string_lossy().into_owned();
@@ -72,7 +72,7 @@ fn what_is_no_session_s_readme_is_not_told() {
     // Asserts README_WRITTEN_BY_GM.gm_delegated_escape.
     // Asserts README_WRITTEN_BY_GM.tree_bounds.
     let (d, other) = (world("free"), world("other"));
-    l7r_text::env::set("CLONE_MAIN", &d);
+    karo_text::env::set("CLONE_MAIN", &d);
     assert!(call(&d, BUILT, "docs/readme-hooks.sh").is_empty());
     assert!(call(&d, "git status", "README.md").is_empty());
     let his = format!("{BUILT}\n# README_OK: the GM said to fix the link table");

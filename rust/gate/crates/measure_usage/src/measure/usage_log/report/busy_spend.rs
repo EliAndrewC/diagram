@@ -45,7 +45,7 @@ const MAIN: &str = "main";
 
 // A task: its feature and its ids.
 type Key = (String, Vec<String>);
-// Each task's commits with the lines each changed, none for a task whose commits are not found (`l7r_gate_pace`'s `changed`).
+// Each task's commits with the lines each changed, none for a task whose commits are not found (`karo_gate_pace`'s `changed`).
 type Commits = Result<Vec<Option<Vec<(String, usize)>>>, String>;
 // What finds them in the clone whose git directory is given, since a moment.
 pub type Changed<'a> = &'a dyn Fn(&Path, &str, &[Key]) -> Commits;
@@ -235,7 +235,7 @@ fn render(
     (out, None)
 }
 
-// `l7r-gate measure busy-spend [--root <tree>] --since <utc> [--until <utc>]`, `changed` finding the tasks' commits.
+// `karo-gate measure busy-spend [--root <tree>] --since <utc> [--until <utc>]`, `changed` finding the tasks' commits.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, changed: Changed) -> Reply {

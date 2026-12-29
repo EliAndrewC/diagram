@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::tier_review;
+use karo_gate_reviews::reviews::tier_review;
 
 use super::beside::Way;
 use super::{fetch, pass, Seen, Tier};
@@ -54,7 +54,7 @@ pub(super) fn marks(common: &Path) -> Option<Vec<String>> {
     let tips = crate::git::git(common, &refs).filter(|said| !said.is_empty())?;
     let files = [
         log::path(common),
-        common.join(l7r_text::names::POOL_LOG),
+        common.join(karo_text::names::POOL_LOG),
         tier_review::path(common),
         crate::repairs::path(common),
     ];

@@ -3,17 +3,17 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{counted, judge, GUARD};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::Held;
-use l7r_os::testkit::git::run;
-use l7r_os::testkit::{dir, new_layout};
-use l7r_os::testkit::{launcher, says};
-use l7r_os::tool::Said;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::Held;
+use karo_os::testkit::git::run;
+use karo_os::testkit::{dir, new_layout};
+use karo_os::testkit::{launcher, says};
+use karo_os::tool::Said;
 
 // The tree's gate launcher, stood in for: `answers` is given the words it is run with.
 fn gate(tree: &Path, answers: impl Fn(&[&str]) -> Said + 'static) {
-    launcher(&tree.join("scripts/gates/l7r-gate.sh"), answers);
+    launcher(&tree.join("scripts/gates/karo-gate.sh"), answers);
 }
 
 fn event(tool: &str, cwd: Option<&Path>, sub: &str, prompt: &str) -> Event {
@@ -69,8 +69,8 @@ fn coordinator_at(name: &str) -> Held<PathBuf> {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.
 #[test]
 fn a_dispatch_into_the_repository_is_refused_with_its_command() {
-    let _none = l7r_os::testkit::git::elsewhere();
-    l7r_os::log::quiet();
+    let _none = karo_os::testkit::git::elsewhere();
+    karo_os::log::quiet();
     let d = dir("bundle");
     gate(&d, |_| says(0, ""));
     let at = Some(d.path());
@@ -157,8 +157,8 @@ fn a_dispatch_into_the_repository_is_refused_with_its_command() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused.
 #[test]
 fn a_bundle_is_held_to_what_it_owes() {
-    let _none = l7r_os::testkit::git::elsewhere();
-    l7r_os::log::quiet();
+    let _none = karo_os::testkit::git::elsewhere();
+    karo_os::log::quiet();
     let d = dir("owed");
     gate(&d, |_| says(0, ""));
     let at = Some(d.path());
@@ -218,7 +218,7 @@ fn a_bundle_is_held_to_what_it_owes() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn decide_first_runs_first() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let root = coordinator_at("decide");
     gate(&root, |words| match words[0] {
         "plan" => says(1, "decide first: make decide F=9 T=T1"),
@@ -271,7 +271,7 @@ fn decide_first_runs_first() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_check_is_judged_on_its_own_task_never_the_mark_s() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let root = coordinator_at("decide-own");
     gate(&root, |words| match words {
         ["plan", _, _] => says(1, "999-x T2: decide first (the mark's)"),
@@ -347,8 +347,8 @@ fn a_call_with_no_directory_stands_where_the_hook_does() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held.
 #[test]
 fn a_quote_check_alone_is_kept_once_the_call_has_passed() {
-    l7r_os::log::quiet();
-    let root = l7r_os::testkit::memory_clone_at("bundle-kept");
+    karo_os::log::quiet();
+    let root = karo_os::testkit::memory_clone_at("bundle-kept");
     gate(&root, |_| says(0, ""));
     let bundle = root.join("MANIFEST.md");
     let units = "owed-checks: quote-check record-format\nunit: quote-check:0105#bath new\n";
@@ -367,7 +367,7 @@ fn a_quote_check_alone_is_kept_once_the_call_has_passed() {
     let [Answer::OnPass(write)] = got.as_slice() else {
         panic!("{got:?}")
     };
-    let kept = || l7r_check_rounds::checks::load(&root.join(".git/quote-flags.json"));
+    let kept = || karo_check_rounds::checks::load(&root.join(".git/quote-flags.json"));
     assert!(kept()["sent"]["t1"].is_null());
     (write.apply)(&write.with);
     assert_eq!(kept()["sent"]["t1"]["notes"], json!({"0105#bath": "new"}));
@@ -378,8 +378,8 @@ fn a_quote_check_alone_is_kept_once_the_call_has_passed() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held.
 #[test]
 fn a_capped_stage_and_a_failing_footnote_are_refused() {
-    l7r_os::log::quiet();
-    let root = l7r_os::testkit::memory_clone_at("bundle-own-counts");
+    karo_os::log::quiet();
+    let root = karo_os::testkit::memory_clone_at("bundle-own-counts");
     let ask = |sub: &str, prompt: &str| {
         counted(&event("Agent", Some(&root), sub, prompt).input, sub, prompt)
     };
@@ -388,7 +388,7 @@ fn a_capped_stage_and_a_failing_footnote_are_refused() {
     for v in 1..=2 {
         std::fs::write(phases.join(format!("field.verdict-{v}.txt")), "x").unwrap();
     }
-    let stage = "Read /tmp/l7r-check/work-budget-budget-field/MANIFEST.md";
+    let stage = "Read /tmp/karo-check/work-budget-budget-field/MANIFEST.md";
     assert!(ask("work-budget", stage).contains("passes its cap"));
     let escaped = format!("{stage} ARBITER_OK=\"the arbiter ruled it\"");
     assert_eq!(ask("work-budget", &escaped), "");
@@ -413,11 +413,11 @@ fn a_capped_stage_and_a_failing_footnote_are_refused() {
 // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
 fn a_tree_with_no_launcher_has_the_decision_asked_of_the_running_build() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = coordinator_at("decide-kept");
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
-    std::fs::write(d.join("scripts/gates/l7r-gate.sh"), "").unwrap();
-    l7r_os::testkit::tools_elsewhere(&d, &d.join("kept"));
+    std::fs::write(d.join("scripts/gates/karo-gate.sh"), "").unwrap();
+    karo_os::testkit::tools_elsewhere(&d, &d.join("kept"));
     gate(&d.join("kept"), |words| match words[0] {
         "plan" => says(1, "decide first: make decide F=9 T=T1"),
         _ => says(0, ""),

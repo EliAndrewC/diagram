@@ -1,7 +1,7 @@
 // A filing of the process reviewer notes or their ledger asks `check process-coverage` of what it would put on `staging`: a note with no
 // id, a source that is not filed, or a row taken out stops it, `staging` unmoved; a whole one files.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file;

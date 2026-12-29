@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::freed;
@@ -41,7 +41,7 @@ fn held(dir: TempDir, trees: &[Tree]) -> TempDir {
     let entry = json!({"repair": "r9", "tasks": ["T02", "T01"]});
     put(
         dir.path(),
-        ".git/l7r-lane/repairs.jsonl",
+        ".git/karo-lane/repairs.jsonl",
         &format!("{other}\n{entry}\n"),
     );
     builder_pool::write(&dir.path().join(".git"), trees).unwrap();
@@ -123,7 +123,7 @@ fn a_tree_whose_head_cannot_be_read_says_why_its_work_was_not_kept() {
 #[test]
 fn a_git_that_cannot_start_is_said_by_its_verb() {
     // an index path holding a NUL: the spawn itself is refused
-    let dir = l7r_gate_core::ci::fixtures::scratch("fixup-tree-spawn");
+    let dir = karo_gate_core::ci::fixtures::scratch("fixup-tree-spawn");
     let said = super::scratch(dir.path(), Path::new("a\0b"), &["status"]);
     assert_eq!(said, Err("git status could not be started".to_owned()));
 }

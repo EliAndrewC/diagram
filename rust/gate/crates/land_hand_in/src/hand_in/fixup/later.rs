@@ -19,14 +19,14 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::tier_review;
-use l7r_lane::lane_log::lines_of;
-use l7r_lane_facts::runner;
-use l7r_queue::builder_queue::repairs::Repair;
+use karo_gate_reviews::reviews::tier_review;
+use karo_lane::lane_log::lines_of;
+use karo_lane_facts::runner;
+use karo_queue::builder_queue::repairs::Repair;
 use serde_json::Value;
 
 // The file of the tree's git directory holding the units its refusals named.
-pub(super) const SHOWN: &str = "l7r-fixup-shown";
+pub(super) const SHOWN: &str = "karo-fixup-shown";
 
 fn strings(v: &Value) -> Vec<String> {
     v.as_array()
@@ -73,7 +73,7 @@ fn log_ended(at: &str) -> bool {
 // Whether `pid`, the runner that started an attempt, still runs the lane: the lock file names it and it holds the lock itself. Another runner holding the lock, one restarted after the first was killed mid-gate, is no sign the attempt runs: no line
 // of its own will ever end it.
 fn own_runner_lives(common: &Path, pid: u64) -> bool {
-    let lock = l7r_text::names::lane_dir(common).join(runner::RUNNER_LOCK);
+    let lock = karo_text::names::lane_dir(common).join(runner::RUNNER_LOCK);
     runner::holder_at(&lock).is_some_and(|holder| u64::from(holder) == pid)
 }
 
@@ -129,7 +129,7 @@ pub fn held(
     r: &Repair,
     briefed: Option<&str>,
 ) -> Result<Option<String>, String> {
-    let lane = lines_of(&l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG));
+    let lane = lines_of(&karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG));
     let lines: Vec<&Value> = lane
         .iter()
         .filter(|l| l["batch"] == r.batch.as_str())

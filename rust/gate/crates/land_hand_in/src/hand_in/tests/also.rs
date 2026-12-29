@@ -5,16 +5,16 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_queue::builder_queue::policy::on_main::{self, At};
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_queue::builder_queue::policy::on_main::{self, At};
+use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};
 use super::{found_saying, landed, pool};
 
-const ALSO_DONE: &str = "refs/l7r/done/9001-T03";
+const ALSO_DONE: &str = "refs/karo/done/9001-T03";
 
 // The pool's last `done` line.
 fn done_line(root: &Path) -> Value {
@@ -26,7 +26,7 @@ fn done_line(root: &Path) -> Value {
 }
 
 // 9001 T01's hand-in, MSG `msg`.
-fn handed(tree: &Path, msg: &str) -> l7r_gate_core::Reply {
+fn handed(tree: &Path, msg: &str) -> karo_gate_core::Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     run(&args, tree, (msg, "", ""), &clear)
 }
@@ -39,7 +39,7 @@ fn a_task_built_in_full_under_the_hand_in_is_kept_and_passed_over() {
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let msg =
-        l7r_gate_task_brief::builder_done::also("9001 T01: the work\n\nDecisions: none", "T03")
+        karo_gate_task_brief::builder_done::also("9001 T01: the work\n\nDecisions: none", "T03")
             .unwrap();
     let said = handed(&t01, &msg);
     landed(&said);
@@ -77,12 +77,12 @@ fn a_task_built_in_full_under_the_hand_in_is_kept_and_passed_over() {
 fn the_also_task_s_done_ref_passes_it_over_until_its_carry() {
     let (_dir, root, t01) = pool("also-clone");
     put(&t01, "rust/a.rs", "fn a() {}\n");
-    let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "T03 T04").unwrap();
+    let msg = karo_gate_task_brief::builder_done::also("9001 T01: the work", "T03 T04").unwrap();
     super::at_head(&t01);
     landed(&handed(&t01, &msg));
     let sha = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     assert_eq!(git(&root, &["rev-parse", ALSO_DONE]), sha);
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T04"]), sha);
+    assert_eq!(git(&root, &["rev-parse", "refs/karo/done/9001-T04"]), sha);
     assert_eq!(done_line(&root)["also"], serde_json::json!(["T03", "T04"]));
 }
 
@@ -103,7 +103,7 @@ fn an_also_word_that_is_no_task_id_is_refused_with_nothing_done() {
     let said = super::super::cli_with(&args, &t01, &var, &close);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     has(&said.stderr, "ALSO names \"115\", no task id");
-    assert_eq!(git(&root, &["for-each-ref", "refs/l7r/"]), "");
+    assert_eq!(git(&root, &["for-each-ref", "refs/karo/"]), "");
 }
 
 // Feature 902's task T87, finished where `done`, its section `own`, none where that is empty, and T01's tree at that commit, T01 and T87 briefed
@@ -111,12 +111,12 @@ fn an_also_word_that_is_no_task_id_is_refused_with_nothing_done() {
 fn elsewhere(tag: &str, done: bool, own: &str, tier: &str) -> (super::TempDir, std::path::PathBuf) {
     let (dir, root, t01) = pool(tag);
     let home = "specs/open/features/902-y";
-    l7r_gate_core::ci::fixtures::tasks(&root, home, &["T87 a fault", "T88 last"]);
+    karo_gate_core::ci::fixtures::tasks(&root, home, &["T87 a fault", "T88 last"]);
     if !own.is_empty() {
-        l7r_gate_core::ci::fixtures::task_text(&root, home, "T87", own);
+        karo_gate_core::ci::fixtures::task_text(&root, home, "T87", own);
     }
     if done {
-        l7r_gate_core::ci::fixtures::tick(&root, home, &["T87"]);
+        karo_gate_core::ci::fixtures::tick(&root, home, &["T87"]);
     }
     let plan = [("specs/open/features/902-y/plan.md", "# Plan\n")];
     super::commit(&root, "another feature", &plan);
@@ -134,9 +134,9 @@ fn elsewhere(tag: &str, done: bool, own: &str, tier: &str) -> (super::TempDir, s
 #[test]
 fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_done() {
     const REFUSED: &str = "ALSO= names a task of another feature";
-    let stub = &l7r_gate_plan::plan::template::stubs("T87")[1];
+    let stub = &karo_gate_plan::plan::template::stubs("T87")[1];
     let said =
-        |also: &str| l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
+        |also: &str| karo_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
     let refused = |t01: &Path, also: &str| {
         super::super::also_elsewhere::refused(&found_saying(t01, &said(also))).is_some()
     };
@@ -148,7 +148,7 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
         &whole.stderr,
         "\n  make task-withdraw F=902 T=T87 WHY=\"built in full by 9001 T01\"\n",
     );
-    assert_eq!(git(&t01, &["for-each-ref", "refs/l7r/"]), "");
+    assert_eq!(git(&t01, &["for-each-ref", "refs/karo/"]), "");
     // a task of the hand-in's own feature, and one of no feature there is, are not this refusal's
     for also in ["T03", "777:T01"] {
         assert!(!refused(&t01, also), "{also}");
@@ -170,15 +170,15 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
 // A build half ticks nothing, so what it names is left to its closing half.
 #[test]
 fn a_build_half_naming_another_feature_s_task_is_not_refused_for_it() {
-    let stub = &l7r_gate_plan::plan::template::stubs("T87")[1];
+    let stub = &karo_gate_plan::plan::template::stubs("T87")[1];
     let (_dir, t01) = elsewhere("also-half", false, stub, "builder");
-    let log = l7r_text::layout::common_dir(&t01)
+    let log = karo_text::layout::common_dir(&t01)
         .unwrap()
         .join("builder-pool.log");
     let was = std::fs::read_to_string(&log).unwrap();
     let brief = serde_json::json!({"utc": "2026-12-25T00:00:01Z", "event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
     std::fs::write(&log, format!("{was}{brief}\n")).unwrap();
-    let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "902:T87").unwrap();
+    let msg = karo_gate_task_brief::builder_done::also("9001 T01: the work", "902:T87").unwrap();
     assert!(super::super::also_elsewhere::refused(&found_saying(&t01, &msg)).is_none());
 }
 
@@ -205,7 +205,7 @@ fn a_task_another_builder_s_tree_holds_is_refused_naming_the_tree_and_the_line_f
     super::super::super::tests::layout::coordinator(&root);
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let said =
-        |also: &str| l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
+        |also: &str| karo_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
     let refused = |also: &str| {
         super::super::also_elsewhere::refused(&found_saying(&t01, &said(also))).map(|r| r.stderr)
     };
@@ -213,7 +213,7 @@ fn a_task_another_builder_s_tree_holds_is_refused_naming_the_tree_and_the_line_f
     assert_eq!((whole.code, whole.stdout.as_str()), (2, ""));
     has(&whole.stderr, "put its line in your report's FOR THE SESSION field:\n  9001 T03, held by /w/b3, is built in full by 9001 T01: make run-stop T=T03 F=9001 ");
     has(&whole.stderr, "\n  902 T87, held by /w/b4, ");
-    assert_eq!(git(&root, &["for-each-ref", "refs/l7r/"]), "");
+    assert_eq!(git(&root, &["for-each-ref", "refs/karo/"]), "");
     // its own tree's task, and one no tree holds
     assert_eq!((refused("T01"), refused("T05")), (None, None));
     let brief = serde_json::json!({"utc": "2026-12-25T00:00:01Z", "event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});

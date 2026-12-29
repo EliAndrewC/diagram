@@ -3,8 +3,8 @@
 use std::cell::RefCell;
 use std::time::Duration;
 
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit;
 use serde_json::{json, Value};
 
 use super::{ask, kept, Asker, FILE};
@@ -53,7 +53,7 @@ fn each_reply_s_tokens_are_kept_whatever_it_says() {
     let counts = json!({"turns": 1, "fresh": 2, "write_5m": 600, "write_1h": 12, "cache_read": 7, "output": 4});
     assert_eq!(kept.len(), 2);
     for (at, models) in kept {
-        assert!((l7r_os::iso::now() - at).abs() < 60.0);
+        assert!((karo_os::iso::now() - at).abs() < 60.0);
         assert_eq!(models["claude-haiku-5-5"], counts);
     }
 }

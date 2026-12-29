@@ -1,6 +1,6 @@
 // THE COORDINATOR'S TICK OF A FEATURE'S LAST BUILDING TASK, a lookup of its own left open.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::tick::tick;
 use super::{World, STAGING};
@@ -12,7 +12,7 @@ use super::{World, STAGING};
 fn a_tick_that_leaves_only_a_lookup_closes_its_feature_and_makes_it_standalone() {
     let w = World::new("flow-tick-lookup");
     let open = "specs/open/features/900-flow";
-    l7r_gate_core::ci::fixtures::tick(&w.coordinator, open, &["T01"]);
+    karo_gate_core::ci::fixtures::tick(&w.coordinator, open, &["T01"]);
     put(&w.coordinator, &format!("{open}/report.md"), "# r\n");
     let lookup = "---\nid: F900.T03\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
     put(&w.coordinator, &format!("{open}/tasks/F900.T03.md"), lookup);

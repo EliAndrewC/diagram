@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::testkit::OPEN_SPEC;
-use l7r_text::names::POOL_LOG;
+use karo_text::names::POOL_LOG;
 
 const STARTED: &str =
     "{\"feature\": \"451-x\", \"task\": \"T3\", \"utc\": \"2026-11-27T01:00:00Z\"}\n";
@@ -17,7 +17,7 @@ fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
     let common = clone.join(".git");
     put(&common.join("task-starts.jsonl"), STARTED);
     put(&clone.join("Makefile"), "land:\n");
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [x] T3 landed\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [x] T3 landed\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n");
     // T6's line implies a measurement, so its brief names KIND=measurement MEASURES=
     let names = |prefer: &str| -> Vec<String> {
         unlisted(&clone, &common, prefer)
@@ -83,18 +83,18 @@ fn the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_own_files_w
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     let dir = clone.join("specs/open/features/451-x");
-    l7r_os::testkit::tasks::put(&dir, "- [ ] T1 promoted\n");
+    karo_os::testkit::tasks::put(&dir, "- [ ] T1 promoted\n");
     put(&dir.join("plan.md"), "### T1\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &dir,
         "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n",
     );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "filed"]);
-    l7r_os::testkit::tasks::put(&dir, "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n- [ ] T3 [bugfix] only in the clone\n");
+    karo_os::testkit::tasks::put(&dir, "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n- [ ] T3 [bugfix] only in the clone\n");
     // no `staging`: the clone's own file
     let none = std::collections::BTreeMap::new();
     assert!(policy::asked(&clone, "451", &["T3".to_owned()], &none).bugfix);
@@ -130,7 +130,7 @@ fn the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_own_files_w
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     let dir = TempDir::new("builder-queue-layout");
-    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("karo");
     std::fs::create_dir_all(&checkout).unwrap();
     git(&checkout, &["init", "-q"]);
     git(&checkout, &["commit", "-q", "--allow-empty", "-m", "one"]);
@@ -146,7 +146,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
         ],
     );
     assert!(coord.join(".git").is_file());
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &coord.join("specs/open/features/451-x"),
         "- [x] T1 landed\n- [ ] T3 open\n",
     );
@@ -155,10 +155,10 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     std::fs::create_dir_all(&b1).unwrap();
     let common = checkout.join(".git");
     let entry = |t: &Path, tasks: &[&str]| tree(&t.to_string_lossy(), "", tasks);
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &common,
         &[
-            entry(&coord, &[l7r_text::builder_pool::COORDINATOR]),
+            entry(&coord, &[karo_text::builder_pool::COORDINATOR]),
             entry(&checkout.join(".worktrees/b0"), &["T5"]),
             entry(&b1, &[]),
         ],
@@ -188,7 +188,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
 #[test]
 fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let (dir, clone) = world("pool-hold", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n- [ ] T8 open\n",
     );
@@ -203,7 +203,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     );
     // the count 2: at most two next
     assert_eq!(tasks(&idle(&clone, 2)).1, "451 T6 451 T7");
-    l7r_lane::pool_hold::set(&common, &["451 T3".to_owned()], "a round-two pick", "t").unwrap();
+    karo_lane::pool_hold::set(&common, &["451 T3".to_owned()], "a round-two pick", "t").unwrap();
     assert_eq!(
         tasks(&idle(&clone, 3)),
         ("451 T6".to_owned(), "451 T7 451 T8".to_owned())
@@ -216,7 +216,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     // Held until a time ahead, it is passed over with that time and waits on no go; once the time has come it is offered again
     let until = |t: Option<u64>| {
         let names = ["451 T3".to_owned()];
-        l7r_lane::pool_hold::set_until(&common, &names, ("the samples' days", "t"), t).unwrap();
+        karo_lane::pool_hold::set_until(&common, &names, ("the samples' days", "t"), t).unwrap();
         policy::ranked(&clone, "")
     };
     let r = until(Some(32_472_144_000));
@@ -234,16 +234,16 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
     let on = |n: &str, on: &[&str]| {
         let on: Vec<String> = on.iter().map(|w| (*w).to_owned()).collect();
-        l7r_lane::pool_hold::set_as(&common, &[n.to_owned()], ("the list", "t"), (None, &on))
+        karo_lane::pool_hold::set_as(&common, &[n.to_owned()], ("the list", "t"), (None, &on))
             .unwrap();
     };
     on("451 T6", &["run"]);
     on("451 T7", &["run", "session"]);
     let r = policy::ranked(&clone, "");
     assert!(r.passed.iter().all(|p| p.name != "451 T6"));
-    let left = l7r_lane::pool_hold::recorded(&common);
+    let left = karo_lane::pool_hold::recorded(&common);
     assert_eq!((left.len(), left[0].name.as_str()), (1, "451 T7"));
-    let said = l7r_lane::pool_hold::ended::take(&common);
+    let said = karo_lane::pool_hold::ended::take(&common);
     assert_eq!(said[0].0, "451 T3");
     assert_eq!(said[1], ("451 T6".to_owned(), "run".to_owned()));
     let _ = dir;
@@ -255,7 +255,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
 #[test]
 fn a_task_a_reviewer_note_holds_is_passed_over() {
     let (_dir, clone) = world("reviewer-hold", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n",
     );
@@ -293,7 +293,7 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
 #[test]
 fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
     let (_dir, clone) = world("pool-hold-ticked", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [x] T4 done\n- [X] T9 done\n",
     );
@@ -309,16 +309,16 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
             .map(|c| c.join(" "))
             .collect::<Vec<_>>()
     };
-    l7r_lane::pool_hold::set(
+    karo_lane::pool_hold::set(
         &common,
         &names("451 T3 451 T4 451 T5 451 T9 999 T1"),
         "the GM's go",
         "t",
     )
     .unwrap();
-    l7r_lane::pool_hold::set(&common, &["r7".to_owned()], "the GM's go", "t").unwrap();
+    karo_lane::pool_hold::set(&common, &["r7".to_owned()], "the GM's go", "t").unwrap();
     let _ = policy::ranked(&clone, "");
-    let held: Vec<String> = l7r_lane::pool_hold::read(&common)
+    let held: Vec<String> = karo_lane::pool_hold::read(&common)
         .into_iter()
         .map(|h| h.name)
         .collect();
@@ -341,10 +341,10 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
         .collect();
     assert_eq!(kept, ["451 T3"]);
     // nothing more ticked: the file is left as it was
-    let before = std::fs::read_to_string(l7r_lane::pool_hold::path(&common)).unwrap();
+    let before = std::fs::read_to_string(karo_lane::pool_hold::path(&common)).unwrap();
     let _ = policy::ranked(&clone, "");
     assert_eq!(
-        std::fs::read_to_string(l7r_lane::pool_hold::path(&common)).unwrap(),
+        std::fs::read_to_string(karo_lane::pool_hold::path(&common)).unwrap(),
         before
     );
 }
@@ -355,21 +355,21 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
 #[test]
 fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
     let (_dir, clone) = world("stop-reads", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
     let common = clone.join(".git");
     let count = |name: &str| {
-        l7r_lane::lane_log::PARSED.with_borrow(|p| {
+        karo_lane::lane_log::PARSED.with_borrow(|p| {
             p.iter()
                 .filter(|f| f.file_name().is_some_and(|n| n == name))
                 .count()
         })
     };
     let stop = |skip: &str| {
-        l7r_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
-        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        karo_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
+        let read = karo_lane::lane_wake::Reading::new(common.clone());
         let v = idle_past_in(&clone, 3, skip, &read);
         let _ = (read.lane().len(), read.pool().len());
         (v, count("lane.jsonl"), count(POOL_LOG))
@@ -397,11 +397,11 @@ fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
 #[test]
 fn the_walk_names_the_first_pick_its_question_clears() {
     let (_dir, clone) = world("walk", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
-    let read = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
+    let read = karo_lane::lane_wake::Reading::new(clone.join(".git"));
     let refuse = |which: &'static [&'static str]| {
         move |p: &crate::handout::Pick| {
             p.tasks
@@ -430,7 +430,7 @@ fn the_walk_names_the_first_pick_its_question_clears() {
         (Vec::new(), Some("T3 refused".to_owned()))
     );
     // nothing to hand out: quiet, nothing asked
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [x] T3 landed\n",
     );
@@ -458,7 +458,7 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
 #[test]
 fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     let (_dir, clone) = world("walk-light", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
     );
@@ -469,8 +469,8 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         p.to_string_lossy().into_owned()
     };
     let named = |trees: &[Tree], builders: usize| {
-        l7r_text::builder_pool::write(&common, trees).unwrap();
-        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        karo_text::builder_pool::write(&common, trees).unwrap();
+        let read = karo_lane::lane_wake::Reading::new(common.clone());
         let walk = |v: Verdict| match v {
             Verdict::Idle(i) => {
                 let tree = i.tree.file_name().unwrap_or_default();
@@ -482,7 +482,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         let runner = walk(
             runner_walk_in(
                 &clone,
-                (builders, l7r_lane::tiers::lights(&common)),
+                (builders, karo_lane::tiers::lights(&common)),
                 &read,
                 |_| None::<String>,
             )
@@ -527,7 +527,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     assert_eq!(named(&[busy(&b2)], 1), (quiet.clone(), quiet.clone()));
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [x] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
     );
@@ -539,7 +539,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
 #[test]
 fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
     let (_dir, clone) = world("walk-light-repair", OPEN, POOL);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
     );
@@ -554,9 +554,9 @@ fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
         tree(&at("light1"), "461", &["T81"]),
         tree(&at("b1"), "", &[]),
     ];
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    karo_text::builder_pool::write(&common, &trees).unwrap();
     let walk = || {
-        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        let read = karo_lane::lane_wake::Reading::new(common.clone());
         match runner_walk_in(&clone, (3, 1), &read, |_| None::<String>).verdict {
             Verdict::Idle(i) => (picked(&i), i.tree.file_name().unwrap().to_owned()),
             _ => (String::new(), std::ffi::OsString::new()),
@@ -565,11 +565,11 @@ fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
     // the light count reached: the docs task waits, the free Rust tree no place of its own
     assert_eq!(walk().0, "");
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
-        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r9\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234569\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}\n",
+        &common.join("karo-lane/repairs.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r9\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234569\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}\n",
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         "{\"utc\": \"2026-12-06T01:20:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234569\", \"repair\": \"r9\", \"why\": \"red\"}\n",
     );
     let (tasks, at) = walk();

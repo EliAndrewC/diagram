@@ -5,11 +5,11 @@ use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, refused, run};
 use crate::checks::tests::{commit, held as repo, put};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 // `NEW_RULE` with `new_ident`'s entry (483 T06, its run under Measurements) rolled into `history/01.md` and a newer entry
 // (483 T11) left in history.md.
-fn rolled(tag: &str) -> l7r_os::tempdir::TempDir {
+fn rolled(tag: &str) -> karo_os::tempdir::TempDir {
     let root = repo(tag);
     new_ident(&root, "NEW_RULE");
     put(

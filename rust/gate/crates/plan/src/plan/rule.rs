@@ -11,7 +11,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
 
 use super::lint::task_line::line_of;
 

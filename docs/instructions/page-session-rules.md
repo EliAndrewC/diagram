@@ -80,7 +80,7 @@ loads when you touch `research/`, and your brief says the rest.
   registry entry takes its source tags too: `TAGS="period=..; region=..; kind=.."` (values and cut-offs in
   `research/source-tags.json`; period follows the evidence, not the publication), and its limits paragraph states only
   what is specific to the work - its labels carry the category's standard limits (feature 305).
-- The check bundles' `/tmp/l7r-check` is the tools' and stays.
+- The check bundles' `/tmp/karo-check` is the tools' and stays.
 
 ## Agents
 

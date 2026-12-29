@@ -1,14 +1,14 @@
 // The feature's own files rolled over at the hand-in, before the first pass, so that the commit holds each within the md-size bar.
 // A builder's plan section is appended by hand, and other sections land on the base while its tree is out, so the plan can pass the
 // bar with nobody having written a file too long; on `staging` it would turn every batch of the lane red. Past the bar, plan.md
-// rolls over into its `plan/` parts (`archive::plan_parts` of `l7r_records`, `make plan-split`'s own step, which stages them); the
+// rolls over into its `plan/` parts (`archive::plan_parts` of `karo_records`, `make plan-split`'s own step, which stages them); the
 // open tasks, the request and the histories of the process decisions it changes likewise, each below. The crates' row indexes are sorted into their parts here too, past the bar or
 // not ([`guides_rolled`]).
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::features::archive::{history_parts, plan_parts, request, MD_BOUND};
+use karo_records::features::archive::{history_parts, plan_parts, request, MD_BOUND};
 
 use crate::guides;
 
@@ -19,7 +19,7 @@ pub(super) fn rolled(tree: &Path, feature: &str, tasks: &[String]) -> Result<Str
     // no stub of a task the base closed meanwhile comes back with the work
     let back = stubs::brought_back(tree)?;
     // a filled section takes the place of its task's stub filed meanwhile, before the plan's size is read
-    let stubs = match l7r_gate_task_base::place::spec_dir(tree, feature) {
+    let stubs = match karo_gate_task_base::place::spec_dir(tree, feature) {
         Some(dir) => stubs::dropped(tree, &dir, tasks)?,
         None => String::new(),
     };
@@ -33,7 +33,7 @@ pub(super) fn rolled(tree: &Path, feature: &str, tasks: &[String]) -> Result<Str
 
 // The plan's roll-over; what the hand-in says of it, "" where it stood within the bar or the tree holds no plan of the feature.
 fn plan_rolled(tree: &Path, feature: &str) -> Result<String, String> {
-    let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature)
+    let Some(dir) = karo_gate_task_base::place::spec_dir(tree, feature)
         .filter(|d| d.join(plan_parts::PLAN).is_file())
     else {
         return Ok(String::new());
@@ -43,7 +43,7 @@ fn plan_rolled(tree: &Path, feature: &str) -> Result<String, String> {
         return Ok(String::new());
     }
     // the directory from the root, open or closed
-    let rel = l7r_records::features::lookup::place_of(&dir).1;
+    let rel = karo_records::features::lookup::place_of(&dir).1;
     let mut said = String::new();
     let _ = writeln!(
         said,
@@ -57,7 +57,7 @@ fn plan_rolled(tree: &Path, feature: &str) -> Result<String, String> {
 // quoted in or those filed on the base since, cut into its `request/` parts by `make request-split`'s own step
 // (`archive::request::write`, which stages them); what the hand-in says of it, "" where it stood within the bar.
 fn request_rolled(tree: &Path, feature: &str) -> Result<String, String> {
-    let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature)
+    let Some(dir) = karo_gate_task_base::place::spec_dir(tree, feature)
         .filter(|d| d.join(request::REQUEST).is_file())
     else {
         return Ok(String::new());
@@ -67,7 +67,7 @@ fn request_rolled(tree: &Path, feature: &str) -> Result<String, String> {
         return Ok(String::new());
     }
     // the directory from the root, open or closed
-    let rel = l7r_records::features::lookup::place_of(&dir).1;
+    let rel = karo_records::features::lookup::place_of(&dir).1;
     Ok(format!(
         "hand-in: {rel}/request.md was past the {MD_BOUND}-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into {}\n",
         parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")

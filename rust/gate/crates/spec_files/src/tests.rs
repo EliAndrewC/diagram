@@ -8,11 +8,11 @@ fn words(list: &[&str]) -> Vec<String> {
 #[test]
 fn each_word_reaches_its_own_command() {
     for (verb, says) in [
-        ("found", "usage: l7r-gate record found"),
+        ("found", "usage: karo-gate record found"),
         ("stale-terms", "stale-terms: name the feature"),
         (
             "stale-dirs",
-            "stale-terms: usage: l7r-gate record stale-dirs",
+            "stale-terms: usage: karo-gate record stale-dirs",
         ),
     ] {
         assert!(super::asked(&words(&[verb])), "{verb}");

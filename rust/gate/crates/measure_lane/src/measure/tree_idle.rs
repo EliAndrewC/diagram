@@ -1,9 +1,9 @@
-// `l7r-gate measure tree-idle` (`make tree-idle`) - each builder tree's busy and idle minutes over a window, the idle classed by what
+// `karo-gate measure tree-idle` (`make tree-idle`) - each builder tree's busy and idle minutes over a window, the idle classed by what
 // the coordinating session was doing, and the HELD pass.
 //
 // THE METHOD. A builder is an `Agent` dispatch of the session's transcript (`--transcript`, its file stem the session id) whose
-// prompt names a tree - its brief's `TREE=<path>`, else a `.clones/diagram-backlog-<t|b><n>` or `.worktrees/<t|b><n>` path - mapped
-// to the `agentId` its tool result names. Every feature's event log (`*.jsonl` of `--events`, or `l7r-events/` of `--common`) is
+// prompt names a tree - its brief's `TREE=<path>`, else a `.clones/karo-backlog-<t|b><n>` or `.worktrees/<t|b><n>` path - mapped
+// to the `agentId` its tool result names. Every feature's event log (`*.jsonl` of `--events`, or `karo-events/` of `--common`) is
 // read, since one session's builders write their `SubagentStart` and `SubagentStop` lines to many. A builder is busy from its first
 // start to its last stop. One with no `SubagentStop` ends at its last logged event (`aid` or `by`), not at the window's end, which would
 // hold its tree busy the whole window. Each is clipped to the window, and one wholly outside it is dropped, since it would count as
@@ -21,15 +21,15 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::events::re;
 use super::reply;
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure tree-idle --transcript <session.jsonl> (--common <git common dir> | --events <dir>) --from ISO --to ISO [--min-gap MIN] [--warm TREE,...]\n";
+const USAGE: &str = "usage: karo-gate measure tree-idle --transcript <session.jsonl> (--common <git common dir> | --events <dir>) --from ISO --to ISO [--min-gap MIN] [--warm TREE,...]\n";
 
 // The seconds between the samples an idle stretch is classed at.
 const STEP: f64 = 10.0;
@@ -44,13 +44,13 @@ const CLASSES: [&str; 3] = [
 
 static TREE_MARK: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^BUILDER-BRIEF .*\bTREE=(\S+)"));
 static TREE_PATH: LazyLock<Regex> =
-    LazyLock::new(|| re(r"/\.(?:clones|worktrees)/(diagram-backlog-[tb]\d+|[tb]\d+)\b"));
+    LazyLock::new(|| re(r"/\.(?:clones|worktrees)/(karo-backlog-[tb]\d+|[tb]\d+)\b"));
 static AGENT_ID: LazyLock<Regex> = LazyLock::new(|| re(r"agentId: (a[0-9a-f]{12,})"));
 
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure tree-idle: error: {why}\n"),
+        format!("{USAGE}karo-gate measure tree-idle: error: {why}\n"),
         2,
     )
 }
@@ -199,7 +199,7 @@ fn inside(spans: &[(f64, f64)], t: f64) -> bool {
     reason = "a window's epoch second, positive"
 )]
 fn civil(t: f64) -> (String, String) {
-    let (year, month, day, hour, min, sec) = l7r_os::log::civil(t as u64);
+    let (year, month, day, hour, min, sec) = karo_os::log::civil(t as u64);
     (
         format!("{hour:02}:{min:02}"),
         format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"),
@@ -377,7 +377,7 @@ fn logs(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-// `l7r-gate measure tree-idle ...`.
+// `karo-gate measure tree-idle ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let p = match parse(
@@ -420,7 +420,7 @@ pub fn cli(args: &[String]) -> Reply {
     let events = if p.has("--events") {
         PathBuf::from(p.text("--events", ""))
     } else {
-        Path::new(p.text("--common", "")).join("l7r-events")
+        Path::new(p.text("--common", "")).join("karo-events")
     };
     let texts = logs(&events);
     if texts.is_empty() {

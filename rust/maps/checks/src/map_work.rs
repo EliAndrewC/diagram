@@ -4,15 +4,15 @@
 // out of the Rust checks (the crates a run takes, builder-checks' built-on compile, the lane's tiers) and skips the process paths that build or run them (make
 // quick's `building-maps building-programs --check`, the landing's and the push's work-budget review, render-sync's maps), each skip
 // saying the switch's name. Never `rust/browser`, `rust/embed` or the gate crates `pool`, `registry`, `research` and `core`, which
-// `l7r-gate` builds or runs. The map crates' text is still read: a delta of their comments alone still runs house-style and the
+// `karo-gate` builds or runs. The map crates' text is still read: a delta of their comments alone still runs house-style and the
 // citation checks, which build nothing.
 //
 // PROCESS: HELD_CODE_LEFT_UNCHECKED.text_still_checked
 
 use std::path::Path;
 
-use l7r_lane::tiers;
-use l7r_lane_facts::knobs;
+use karo_lane::tiers;
+use karo_lane_facts::knobs;
 
 // Is the map work switched off for the tree holding `path`: its clone's record reads `map-work` `off`. No git directory, or a
 // record that does not read, is `on` - every check whole.

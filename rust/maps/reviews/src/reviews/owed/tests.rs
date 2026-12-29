@@ -1,7 +1,7 @@
 // What a delta owes, on scratch repositories: detected occasions, declared ones, the dedupe, the refusal for undeclared code, the
 // command line.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::json;
@@ -612,8 +612,8 @@ fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved()
     put(&r, "map-data/x.py", "x\n");
     gits(&r, "git add -A");
     let asked = |msg: &str| {
-        l7r_gate_core::delta_base::with(&base, || {
-            l7r_gate_core::pending_message::with(msg, || check_declared(&r))
+        karo_gate_core::delta_base::with(&base, || {
+            karo_gate_core::pending_message::with(msg, || check_declared(&r))
         })
     };
     assert!(asked("fix-up: a gap").unwrap().contains("(map-data/x.py)"));
@@ -741,7 +741,7 @@ fn the_command_line_refuses_what_argparse_refused_and_sets_the_marks() {
     assert_eq!(out(&["--glyph-gate"]).code, 2);
     assert!(out(&["--help"])
         .stdout
-        .starts_with("usage: l7r-gate reviews owed"));
+        .starts_with("usage: karo-gate reviews owed"));
     assert_eq!(out(&["--landing-mark", "on"]).code, 0);
     assert!(r.join(".git/glyph-landing").is_file());
     assert_eq!(out(&["--landing-mark", "off"]).code, 0);
@@ -840,7 +840,7 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
             "glyph-check--well--m"
         ]
     );
-    let (desc, units, _) = l7r_gate_core::delta_base::with(&base, || all_owed(&r));
+    let (desc, units, _) = karo_gate_core::delta_base::with(&base, || all_owed(&r));
     assert_eq!(slugs(&units), ["settlement-review--n"]);
     assert_eq!(desc, format!("the hand-in base ({})", &base[..8]));
 }
@@ -849,7 +849,7 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
 // checkout lacks.
 #[test]
 fn a_root_that_does_not_stand_reads_no_mirror_copy_the_checkout_lacks() {
-    let d = l7r_os::tempdir::TempDir::new("owed-mirror-gone");
+    let d = karo_os::tempdir::TempDir::new("owed-mirror-gone");
     std::fs::create_dir_all(d.path().join(".git")).unwrap();
     crate::layout_world::name_coordinator(
         &d.path().join(".git"),

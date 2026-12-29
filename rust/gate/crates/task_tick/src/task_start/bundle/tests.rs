@@ -1,8 +1,8 @@
 // `make task-start T=a,b,c`: the bundle marked under its first task with every member listed, each start logged with the first task's last,
 // every member's refusal asked before anything is written.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::super::cli_with;
 use super::members;
@@ -17,7 +17,7 @@ fn words(a: &[&str]) -> Vec<String> {
 fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
     let dir = held_repo("start-bundle");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let split = members("T03, T01 T03,T02");
     assert_eq!(split, ["T03", "T01", "T02"]);
     let said = cli_with(&words(&["9001", "T01,T02,T03"]), &root, &env);
@@ -30,7 +30,8 @@ fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
     let lands = first.contains("make land F=9001 T=T01,T02,T03");
     assert!(opens && names && lands, "{first}");
     let mark = std::fs::read_to_string(
-        l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
+        karo_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root)
+            .unwrap(),
     )
     .unwrap();
     let head = "{\"feature\": \"9001-x\", \"task\": \"T01\", \"tasks\": [\"T01\", \"T02\", \"T03\"], \"tree\": ";
@@ -45,7 +46,8 @@ fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
     let spaced = cli_with(&words(&["9001", "T02 T01"]), &root, &env);
     assert_eq!(spaced.code, 0, "{}", spaced.stderr);
     let again = std::fs::read_to_string(
-        l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T02", &root).unwrap(),
+        karo_records::features::marks::own_file(&root.join(".git"), "9001-x", "T02", &root)
+            .unwrap(),
     )
     .unwrap();
     let listed = again.contains("\"task\": \"T02\", \"tasks\": [\"T02\", \"T01\"]");
@@ -56,7 +58,7 @@ fn a_bundle_is_marked_under_its_first_task_with_every_member_logged() {
 fn every_member_s_refusal_is_named_and_nothing_written() {
     let dir = held_repo("start-bundle-refused");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let refused = cli_with(&words(&["9001", "T01,T09,T77"]), &root, &env);
     assert_eq!(refused.code, 2);
     assert!(
@@ -102,10 +104,10 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
 fn a_held_feature_refuses_its_bundle_once() {
     let dir = held_repo("start-bundle-held");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let on = ["F9003".to_owned()];
     let whole = ["9001".to_owned()];
-    l7r_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
+    karo_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
         .unwrap();
     put(
         &root,
@@ -127,7 +129,7 @@ fn a_held_feature_refuses_its_bundle_once() {
 fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() {
     let dir = held_repo("start-bundle-perf");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     let bare = cli_with(&words(&["9001", "T01,T02"]), &root, &env);
     assert_eq!(bare.code, 0, "{}", bare.stderr);
@@ -150,7 +152,7 @@ fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() 
 fn performance_first_is_asked_of_each_member_the_waiting_task_counted_started_when_it_is_one() {
     let dir = held_repo("start-bundle-perf-each");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     task_files(
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 a\n- [ ] T02 [perf] the fast gate\n- [ ] T03 [perf] the faster gate\n",

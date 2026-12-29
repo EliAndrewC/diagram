@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::number_ranges;
+use karo_base::number_ranges;
 
 use crate::record::fragments as frag;
 use crate::record::notes::{notes_of, Notes};

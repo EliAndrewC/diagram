@@ -4,8 +4,8 @@ use super::super::archive::plan_parts;
 use super::super::tasks::{all_text, all_text_at, done_text, done_text_at, open_text};
 use super::super::waits::landing;
 use super::*;
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool::ask;
+use karo_os::tempdir::TempDir;
+use karo_os::tool::ask;
 
 const OPEN: &str = "---\nid: F498.T06\ntitle: the parser\ntype: Task handling\nwaits-on: F498.T04, F498.T05, S118\ntouches: rust/a, rust/b\nkind: speed/tooling\nbugfix: yes\nresearch: rendering\n---\n\nWhy it is.\n";
 const LINE: &str = "- [ ] T06 [kind: speed/tooling] [bugfix] [touches: rust/a, rust/b] [waits-on: S118] (waits: T04, T05 land) the parser\n      research: rendering\n";
@@ -54,7 +54,7 @@ fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision()
         assert_eq!(plan_parts::full(&d), plan);
 
         let git = |words: &[&str]| {
-            assert!(l7r_os::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+            assert!(karo_os::testkit::git::run(&t.path().to_string_lossy(), words).ok())
         };
         git(&["init", "-q", "-b", "main"]);
         git(&["add", "."]);
@@ -174,7 +174,7 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
         std::fs::write(p, own(id)).unwrap();
     }
     let git = |words: &[&str]| {
-        assert!(l7r_os::testkit::git::run(&t.path().to_string_lossy(), words).ok())
+        assert!(karo_os::testkit::git::run(&t.path().to_string_lossy(), words).ok())
     };
     git(&["init", "-q", "-b", "main"]);
     git(&["add", "."]);
@@ -374,10 +374,10 @@ fn a_file_s_research_boxes_are_those_above_its_first_heading() {
 fn every_task_s_text_lists_the_task_files_once() {
     let t = tree("specs/open/features/498-x");
     let d = t.path().join("specs/open/features/498-x");
-    let _ = l7r_os::held::makes();
+    let _ = karo_os::held::makes();
     let text = all_text(&d).unwrap();
     assert!(text.contains(LINE) && text.contains(CLOSED_LINE), "{text}");
-    assert_eq!(l7r_os::held::makes()["task files"], 1);
+    assert_eq!(karo_os::held::makes()["task files"], 1);
 }
 
 // Catches a task that a held one names by a deferral read as gone, or a call that asks of one task reading every one there is.
@@ -401,7 +401,7 @@ fn a_call_that_asks_of_a_few_standalone_tasks_holds_those_and_the_ones_they_name
         let files = of_dir(&home);
         files.iter().map(|f| (f.id().to_owned(), f.open)).collect()
     };
-    let held = l7r_os::held::held(|| {
+    let held = karo_os::held::held(|| {
         hold_named(&home, &["S1"]);
         ids()
     });
@@ -410,7 +410,7 @@ fn a_call_that_asks_of_a_few_standalone_tasks_holds_those_and_the_ones_they_name
     assert_eq!(ids().len(), 6);
     // a call that wants the texts of those alone, finished ones too, holds no task they name; one with no file has every file read
     let own = |asked: &[&str]| {
-        l7r_os::held::held(|| {
+        karo_os::held::held(|| {
             hold_own(&home, asked);
             ids()
         })
@@ -422,13 +422,13 @@ fn a_call_that_asks_of_a_few_standalone_tasks_holds_those_and_the_ones_they_name
     );
     assert_eq!(own(&["S1", "S404"]).len(), 6);
     // and where one task's file stands is asked of no other
-    let _ = l7r_os::held::makes();
+    let _ = karo_os::held::makes();
     let at = |id: &str| file_of(&home, id).map(|(p, open)| (p.ends_with(format!("{id}.md")), open));
     assert_eq!(
         (at("S1"), at("S2")),
         (Some((true, true)), Some((true, false)))
     );
-    assert_eq!(l7r_os::held::makes().get("task files"), None);
+    assert_eq!(karo_os::held::makes().get("task files"), None);
     assert_eq!(at("S404"), None);
 }
 
@@ -448,7 +448,7 @@ fn a_standalone_task_s_own_lines_are_read_from_its_file_alone() {
     put("closed", "S2");
     put("open", "S3");
     let home = t.path().join("specs/open/standalone-tasks");
-    let _ = l7r_os::held::makes();
+    let _ = karo_os::held::makes();
     let own = |id: &str| own_lines(&home, id);
     assert!(own("S1").unwrap().starts_with("- [ ] S1 "));
     assert!(own("S2").unwrap().starts_with("- [x] S2 "));
@@ -467,5 +467,5 @@ fn a_standalone_task_s_own_lines_are_read_from_its_file_alone() {
     assert!(!held.contains("S3"), "{held}");
     assert_eq!(asked.take(), ["S1.md", "S404.md"]);
     assert_eq!(open_own_at(&read, &ids(&["S1", "T1"])), None);
-    assert_eq!(l7r_os::held::makes().get("task files"), None);
+    assert_eq!(karo_os::held::makes().get("task files"), None);
 }

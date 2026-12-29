@@ -22,9 +22,9 @@ const WINDOW_S: f64 = 300.0;
 const LINE_MIN: usize = 40;
 
 static NUMBERS: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"[0-9]+").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| karo_text::regex::build(r"[0-9]+").unwrap_or_else(|e| unreachable!("{e}")));
 static WORDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"[a-z][a-z-]*").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"[a-z][a-z-]*").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // One subagent run.
@@ -386,7 +386,7 @@ fn families(rs: &[Run], recent: &str) -> Vec<(String, usize, usize, String, Stri
     out
 }
 
-// `l7r-gate measure subagent-cache [--since D] [--root D] [--families RECENT]`.
+// `karo-gate measure subagent-cache [--since D] [--root D] [--families RECENT]`.
 pub fn cli(args: &[String], home: &Path, today: &str) -> crate::Reply {
     let flag = |name: &str| {
         args.windows(2)
@@ -394,7 +394,7 @@ pub fn cli(args: &[String], home: &Path, today: &str) -> crate::Reply {
             .map(|w| w[1].as_str())
     };
     let since = flag("--since").unwrap_or(today);
-    let root = flag("--root").map_or_else(|| home.join(".claude/projects/-diagram"), PathBuf::from);
+    let root = flag("--root").map_or_else(|| home.join(".claude/projects/-karo"), PathBuf::from);
     let rs = runs(&root, since);
     if rs.is_empty() {
         return reply(

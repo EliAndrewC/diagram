@@ -1,8 +1,8 @@
 // A tick honors the review tier its task was briefed at, so that a switch of the tier does not ask a plan review that the task's brief told
 // its builder not to ask.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::{checks, refusal::Section};
@@ -49,10 +49,10 @@ fn a_tick_asks_the_plan_review_only_of_a_task_briefed_at_builder() {
     .join("\n");
     put(
         &root,
-        &format!(".git/{}", l7r_text::names::POOL_LOG),
+        &format!(".git/{}", karo_text::names::POOL_LOG),
         &(log + "\n"),
     );
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |task: &str| {
         checks(&root, &d, "n", &words(&[task]), false, &env, Section::Owed)
             .unwrap()

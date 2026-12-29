@@ -10,7 +10,7 @@ use crate::guards::scratch_sweep_hooks::Config;
 
 // The last line of the sweep's record.
 fn record(c: &Config) -> Value {
-    let file = c.mirror.join(".git/l7r-lane/disk-sweep.jsonl");
+    let file = c.mirror.join(".git/karo-lane/disk-sweep.jsonl");
     let text = std::fs::read_to_string(file).unwrap();
     serde_json::from_str(text.lines().last().unwrap()).unwrap()
 }
@@ -35,14 +35,14 @@ fn a_sweep_that_freed_little_records_the_largest_folders_it_passed_over_and_why(
         fill(&c.cargo.join(name).join("debug/deps/big"), bytes);
         profile(&c.cargo.join(name).join("debug"));
     }
-    put(&c.mirror.join(".git/l7r-tmp-kept/top/x"));
+    put(&c.mirror.join(".git/karo-tmp-kept/top/x"));
     let build = hold(&c.cargo.join("b1/debug/deps"));
     act(&c, at(30));
     let line = record(&c);
     let said = |folder: &str| why(&line, "image", folder).unwrap();
     assert_eq!(said("b1"), "its own build runs");
     assert!(said("b2").contains("not past its age"));
-    assert!(said("l7r-tmp-kept").contains("after its days"));
+    assert!(said("karo-tmp-kept").contains("after its days"));
     let sizes: Vec<u64> = line["passed"]["image"]["largest"]
         .as_array()
         .unwrap()

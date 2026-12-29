@@ -1,11 +1,11 @@
 // A DAY ON WHICH THE COORDINATING SESSION WAS WOKEN, OR WORKED BY HAND, PAST ITS LINE FILES A TASK BY ITSELF, so that nobody has to notice
-// it: the day waits in the lane's directory (`l7r_lane_facts::busy_day`) and beside the next batch's run is filed as a standalone task, by the
+// it: the day waits in the lane's directory (`karo_lane_facts::busy_day`) and beside the next batch's run is filed as a standalone task, by the
 // program behind `make task-add`. One such task is open at a time (its header says [`HEADER`]); a day past the line meanwhile is dropped,
 // its figures still in `make session-turns`. A filing that fails is said once a day and tried again beside the first batch an hour on.
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
 
-use l7r_lane_facts::busy_day;
-use l7r_text::layout::Layout;
+use karo_lane_facts::busy_day;
+use karo_text::layout::Layout;
 
 use super::again::{open_with, Filing};
 use super::beside::Files;

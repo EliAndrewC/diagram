@@ -23,7 +23,7 @@ const CITED: &[&str] = &[
     "Makefile",
     ".claude/agents",
     "docs",
-    l7r_text::settings_dir::NEW,
+    karo_text::settings_dir::NEW,
 ];
 
 static SLASHES: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|\s)(//[/!]?)\s*PROCESS:(.*)$"));
@@ -152,7 +152,7 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
 
 // Every folder and file a citation is read in: [`CITED`], and the project's own tools (`tools` of its names).
 fn places() -> Vec<&'static str> {
-    [CITED, &l7r_project::here().list("tools")].concat()
+    [CITED, &karo_project::here().list("tools")].concat()
 }
 
 // Whether the citations of `path` are read: it is one of [`places`], or lies in one.
@@ -167,7 +167,7 @@ pub fn under(path: &str) -> bool {
 // Every file under `CITED` at `root` of a kind that cites, tracked or untracked (not ignored), sorted.
 #[must_use]
 pub fn files(root: &Path) -> Vec<String> {
-    let mut paths = l7r_base::untracked::with_tracked(root, &places()).unwrap_or_default();
+    let mut paths = karo_base::untracked::with_tracked(root, &places()).unwrap_or_default();
     paths.retain(|p| form(p).is_some());
     paths
 }

@@ -4,7 +4,7 @@
 // own: half a second with the files in memory, and 18 s waiting on the disk with them out of it.
 //
 // None of it changes: a pass is logged when its agent stops, its transcript and its meta file already written, so an answer stands, a
-// miss too (`settle::costed` keeps its misses by the same rule). They are kept in `l7r-cache/ledger-facts.json` under the transcripts'
+// miss too (`settle::costed` keeps its misses by the same rule). They are kept in `karo-cache/ledger-facts.json` under the transcripts'
 // root, and read anew under another root or another [`FORM`]. A reading that fails is not kept.
 
 use std::collections::BTreeSet;

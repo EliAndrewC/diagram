@@ -4,8 +4,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_os::tempdir::{Held, TempDir};
-use l7r_text::env::Rooted;
+use karo_os::tempdir::{Held, TempDir};
+use karo_text::env::Rooted;
 use serde_json::{json, Value};
 
 use super::critical::{all_held, world};
@@ -28,7 +28,7 @@ fn held_tree(repair: Option<&str>, why: &str) -> TempDir {
     let brief = json!({"utc": since, "event": "brief", "tree": dir.path(), "kind": "fix", "repair": repair});
     line(&common.join("builder-pool.log"), &brief);
     let entry = json!({"utc": since, "repair": "r622", "kind": "integrate", "why": why});
-    line(&common.join("l7r-lane/repairs.jsonl"), &entry);
+    line(&common.join("karo-lane/repairs.jsonl"), &entry);
     dir
 }
 
@@ -79,7 +79,7 @@ fn an_ordinary_builder_and_an_integrate_repair_wait_for_a_counted_slot() {
 // Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 #[test]
 fn the_verb_answers_for_the_tree_it_runs_in() {
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, Into::into);
+    let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, Into::into);
     let said = crate::rustc::cli(&[critical::STEP.to_owned()]);
     assert_eq!(said.code, critical::answer(&tree).code);
     assert!(said.stdout.is_empty() && said.stderr.is_empty());

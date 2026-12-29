@@ -412,7 +412,7 @@ pub(super) fn tick_held(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>
         owned = judged();
         &owned
     };
-    let tasks = l7r_records::features::tasks::joined(
+    let tasks = karo_records::features::tasks::joined(
         // tasks.md's lines and the tasks that are files
         &super::once::tasks(spec_dir),
         &super::once::tasks_done(spec_dir),
@@ -568,7 +568,7 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     else {
         return Vec::new();
     };
-    let tasks = l7r_records::features::tasks::joined(
+    let tasks = karo_records::features::tasks::joined(
         &super::once::tasks(spec_dir),
         &super::once::tasks_done(spec_dir),
     );
@@ -668,7 +668,7 @@ fn read_base(spec_dir: &Path, delta: bool) -> Base {
             .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok())
     };
     // the standalone tasks have no plan stage, so a record not begun owes each task its own review and never a whole plan's
-    let unbegun = review.is_none() && l7r_records::features::lookup::is_home_dir(spec_dir);
+    let unbegun = review.is_none() && karo_records::features::lookup::is_home_dir(spec_dir);
     if (delta || unbegun) && !parsed(&review) {
         review = Some("{}".to_owned());
     }
@@ -960,7 +960,7 @@ pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     let plan_path = spec_dir.join("plan.md");
     let plan = super::once::plan_bytes(spec_dir);
     let review = reviewed(spec_dir);
-    let done = l7r_records::features::archive::plan_done(spec_dir);
+    let done = karo_records::features::archive::plan_done(spec_dir);
     judge(
         plan.as_deref(),
         review.as_deref(),

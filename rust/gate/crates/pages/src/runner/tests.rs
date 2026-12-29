@@ -19,7 +19,7 @@ pub(super) fn executable(path: &Path, text: &str) {
     // written by `install` (`core::write_executable`), never this process: a file it wrote itself can be "Text file busy" when run while
     // another test thread's fork holds it open
     put(path, "");
-    l7r_gate_core::write_executable(path, text);
+    karo_gate_core::write_executable(path, text);
 }
 
 // A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the three prompt files, its record
@@ -75,7 +75,7 @@ pub(super) fn write_brief(n: usize) -> String {
 
 #[test]
 fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-floor");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-floor");
     let root = tree(&d);
     let flags = floor_flags(&format!("{root}/"), None);
     let main = checkout(&root);
@@ -116,7 +116,7 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
 // that has it twice, and one that loses it.
 #[test]
 fn a_session_has_the_user_s_file_in_its_system_prompt_and_not_in_its_message() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-user-file");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-user-file");
     let root = tree(&d);
     let home = d.join("home").to_string_lossy().into_owned();
     let var = |k: &str| (k == "HOME").then(|| home.clone());
@@ -142,7 +142,7 @@ fn a_session_has_the_user_s_file_in_its_system_prompt_and_not_in_its_message() {
 
 #[test]
 fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-admit");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-admit");
     let root = tree(&d);
     let logs = d.join("log").to_string_lossy().into_owned();
     let vars: HashMap<&str, String> = [("GUARD_LOG_DIR", logs.clone())].into_iter().collect();
@@ -220,7 +220,7 @@ fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
 // Catches a page session started with nobody told which task waits on it, which `make task-time` then books as holding up nothing.
 #[test]
 fn a_brief_that_names_no_waiter_is_refused_at_launch_and_takes_the_session_s_before_it() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-waiter");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-waiter");
     let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
@@ -287,7 +287,7 @@ fn a_brief_that_names_no_waiter_is_refused_at_launch_and_takes_the_session_s_bef
 
 #[test]
 fn a_session_s_command_and_its_feature() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-command");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-command");
     let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
@@ -349,7 +349,7 @@ fn a_session_s_command_and_its_feature() {
 
 #[test]
 fn the_plan_admits_first_then_makes_each_item() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-plan");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-plan");
     let root = tree(&d);
     let main = checkout(&root);
     let esc = escape_log::Env {
@@ -442,7 +442,7 @@ fn the_plan_admits_first_then_makes_each_item() {
 
 #[test]
 fn the_queue_is_started_detached_with_its_own_command_line() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-detach");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-detach");
     let root = d.to_string_lossy().into_owned();
     let seen = d.join("argv");
     let exe = d.join("fake-gate");
@@ -472,7 +472,7 @@ fn the_queue_is_started_detached_with_its_own_command_line() {
 
 #[test]
 fn the_launch_refuses_raises_or_starts_and_prints_the_wait() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-launch");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-launch");
     let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
@@ -562,7 +562,7 @@ fn the_launch_refuses_raises_or_starts_and_prints_the_wait() {
 
 #[test]
 fn the_command_line_s_work_form() {
-    let d = l7r_gate_core::ci::fixtures::scratch("runner-cli");
+    let d = karo_gate_core::ci::fixtures::scratch("runner-cli");
     let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,

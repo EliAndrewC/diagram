@@ -24,7 +24,7 @@ pub const IDLE: &str = "idle";
 // The asking kept as `name`; null where there is none or it does not read.
 #[must_use]
 pub fn read(common: &Path, name: &str) -> Value {
-    let at = l7r_text::names::lane_dir(common).join(name);
+    let at = karo_text::names::lane_dir(common).join(name);
     let text = std::fs::read_to_string(at).unwrap_or_default();
     serde_json::from_str(&text).unwrap_or(Value::Null)
 }
@@ -34,7 +34,7 @@ pub fn read(common: &Path, name: &str) -> Value {
 // # Errors
 // The file could not be written.
 pub fn write(common: &Path, name: &str, v: &Value) -> Result<(), String> {
-    let dir = l7r_text::names::lane_dir(common);
+    let dir = karo_text::names::lane_dir(common);
     let tmp = dir.join(format!("{name}.tmp"));
     std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(&tmp, v.to_string()))

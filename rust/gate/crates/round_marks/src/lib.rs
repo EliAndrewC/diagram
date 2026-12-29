@@ -7,15 +7,15 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::reply;
-use l7r_event_log::guards::event_log_hooks::verdict_of;
-use l7r_text::py_text::{is_space, strip};
+use karo_check_rounds::checks::reply;
+use karo_event_log::guards::event_log_hooks::verdict_of;
+use karo_text::py_text::{is_space, strip};
 use serde_json::Value;
 
-use l7r_gate_core::difflib::{opcodes, Tag};
-use l7r_gate_core::record::bundle::{findall, head, hit, py_repr, pyre, split_on};
-use l7r_gate_core::record::py_lines;
-use l7r_gate_core::record::repo::read_text;
+use karo_gate_core::difflib::{opcodes, Tag};
+use karo_gate_core::record::bundle::{findall, head, hit, py_repr, pyre, split_on};
+use karo_gate_core::record::py_lines;
+use karo_gate_core::record::repo::read_text;
 
 mod transcripts;
 
@@ -27,7 +27,7 @@ static TOP_START: LazyLock<Regex> =
 static MRULE: LazyLock<Regex> = LazyLock::new(|| pyre(r"\bM\d+(?:\.\d+)?\b"));
 static NOT_FINDING: LazyLock<Regex> = LazyLock::new(|| {
     pyre(
-        r"(?i)^(?:`?/tmp/l7r-check\S*`?\s*$|`?\S*MANIFEST\.md`?\s*$|(?:\*\*)?(?:ok|pass|passes|clean|confirmed|dismissed|ordinary english)\b)",
+        r"(?i)^(?:`?/tmp/karo-check\S*`?\s*$|`?\S*MANIFEST\.md`?\s*$|(?:\*\*)?(?:ok|pass|passes|clean|confirmed|dismissed|ordinary english)\b)",
     )
 });
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
@@ -255,7 +255,7 @@ pub fn mark_rounds(replies: &[String], others: &[(String, String)]) -> Vec<Vec<(
 // The directory every session's transcripts lie under, its agents' among them.
 #[must_use]
 pub fn transcripts() -> PathBuf {
-    l7r_gate_core::measure::home()
+    karo_gate_core::measure::home()
         .join(".claude")
         .join("projects")
 }
@@ -331,9 +331,9 @@ pub fn last_edits(root: &Path, reply_text: &str, files: &[String]) -> Vec<String
         .collect()
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

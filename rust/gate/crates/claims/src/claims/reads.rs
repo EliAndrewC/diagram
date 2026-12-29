@@ -10,7 +10,7 @@
 use std::path::Path;
 
 use super::context::{constant, Tables};
-pub use l7r_gate_process_claims::triage::stamp;
+pub use karo_gate_process_claims::triage::stamp;
 
 use super::units::{rust_core, sha, tokens};
 

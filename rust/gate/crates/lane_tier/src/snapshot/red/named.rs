@@ -4,7 +4,7 @@
 // change would be charged with it. With the suites named (`HOOKS_NAMED`, the Makefile's `hooks-test`), the prefix before that
 // change is red too, and the change is not ejected (`super::bisect::stands_before`).
 
-// A red unit of a hook suite (`l7r_gate_lane_base::attribute`'s `hooks <guard file>`).
+// A red unit of a hook suite (`karo_gate_lane_base::attribute`'s `hooks <guard file>`).
 const SUITE: &str = "hooks ";
 
 // The targets whose run reads `HOOKS_OWN` and takes the names: the tier's `hooks-changed`.

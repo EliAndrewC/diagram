@@ -58,7 +58,7 @@ fn no_subject_no_value_or_a_pure_insertion_yields_nothing() {
 // Asserts STALE_TERMS_SEARCHED.records_not_searched.
 #[test]
 fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     assert!(watched_lines("request.md", "x\n").is_empty());
     assert!(watched_lines("request/01-the-question.md", "x\n").is_empty());
     assert!(watched_lines("measure/a.md", "x\n").is_empty());
@@ -72,7 +72,7 @@ fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
         assert!(watched_lines(record, "x\n").is_empty(), "{record}");
     }
     // and what the project lists as keeping the value that was tested
-    for kept in l7r_project::here().list("kept-as-tested") {
+    for kept in karo_project::here().list("kept-as-tested") {
         assert!(watched_lines(kept, "x\n").is_empty(), "{kept}");
     }
     assert!(watched_lines("measurements.json", "x\n").is_empty());
@@ -318,7 +318,7 @@ fn write(root: &Path, name: &str, text: &[u8]) {
 
 #[test]
 fn a_directory_is_read_as_text_alone() {
-    let d = l7r_gate_core::checks::scratch("stale-read");
+    let d = karo_gate_core::checks::scratch("stale-read");
     write(&d, "deep/a.md", b"x");
     write(&d, "__pycache__/b.md", b"y");
     write(&d, "bin.dat", &[0xff, 0xfe]);
@@ -326,9 +326,9 @@ fn a_directory_is_read_as_text_alone() {
     assert_eq!(read_dir(&d).keys().collect::<Vec<_>>(), ["deep/a.md"]);
 }
 
-fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
-    let root = l7r_gate_core::checks::scratch(tag);
-    l7r_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
+fn clone(tag: &str) -> karo_os::tempdir::TempDir {
+    let root = karo_gate_core::checks::scratch(tag);
+    karo_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
     write(&root, "specs/open/features/449-x/spec.md", OLD.as_bytes());
     write(
         &root,
@@ -336,7 +336,7 @@ fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
         b"keep `tier` on Sonnet\n",
     );
     write(&root, "specs/open/features/449-x/raw.dat", &[0xff]);
-    l7r_gate_core::ci::fixtures::commit_all(&root, "a");
+    karo_gate_core::ci::fixtures::commit_all(&root, "a");
     write(&root, "specs/open/features/449-x/spec.md", NEW.as_bytes());
     root
 }
@@ -373,7 +373,7 @@ fn a_ref_a_snapshot_and_their_absence_are_each_answered() {
 // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
 #[test]
 fn the_guards_question_gives_the_count_and_the_report_or_nothing() {
-    let root = l7r_gate_core::checks::scratch("stale-dirs");
+    let root = karo_gate_core::checks::scratch("stale-dirs");
     write(&root, "old/s.md", OLD.as_bytes());
     write(&root, "old/p.md", b"keep `tier` on Sonnet\n");
     write(&root, "new/s.md", NEW.as_bytes());
@@ -421,7 +421,7 @@ fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
     assert!(short.ends_with("\n  and 38 more: `make stale-terms F=451`"));
     let all = render(&many, "");
     assert!(all.contains("plan.md:40 ") && !all.contains(" more"));
-    let root = l7r_gate_core::checks::scratch("stale-dirs-rest");
+    let root = karo_gate_core::checks::scratch("stale-dirs-rest");
     write(&root, "old/s.md", OLD.as_bytes());
     write(&root, "old/p.md", b"keep `tier` on Sonnet\n");
     write(&root, "new/s.md", NEW.as_bytes());
@@ -622,7 +622,7 @@ fn a_word_re_wrapped_onto_the_next_line_is_no_old_value_and_the_real_catches_sta
 fn a_linked_worktree_reads_the_clones_snapshot() {
     let root = clone("stale-linked");
     let wt = root.join("linked");
-    l7r_gate_core::ci::fixtures::git(&root, &["worktree", "add", "-q", "--detach", "linked"]);
+    karo_gate_core::ci::fixtures::git(&root, &["worktree", "add", "-q", "--detach", "linked"]);
     write(
         &root,
         ".git/review-round/449-x/snapshot/spec.md",
@@ -636,7 +636,7 @@ fn a_linked_worktree_reads_the_clones_snapshot() {
 // the first by name.
 #[test]
 fn a_feature_s_number_finds_its_first_directory_by_name() {
-    let t = l7r_gate_core::checks::scratch("stale-terms-feature-dir");
+    let t = karo_gate_core::checks::scratch("stale-terms-feature-dir");
     let root = t.path();
     for d in ["specs/open/features/470-b", "specs/open/features/470-a"] {
         std::fs::create_dir_all(root.join(d)).unwrap();

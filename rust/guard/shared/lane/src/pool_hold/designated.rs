@@ -1,7 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
 // THE DESIGNATED WORK (`make designate`): the tasks and features the GM names while usage is short. While it stands the scheduler works
 // only those, what they wait on, the repairs, the new showstoppers, the new bugs of the status line and what comes of any of them; the ranking orders them as ever. This
-// is the record; which tasks are in is worked out from it at each ranking (`l7r_queue::builder_queue::policy::designated`), never stored.
+// is the record; which tasks are in is worked out from it at each ranking (`karo_queue::builder_queue::policy::designated`), never stored.
 //
 // It stands in a file of its own beside the hold's: a tree built before it writes `pool-hold.json` whole and drops what it does not
 // know, so one hold from such a tree would end the mode. Each change is made under a lock, since two filings at once each add to it.
@@ -72,7 +72,7 @@ pub fn recorded(common: &Path) -> Option<Designated> {
 // The designated work standing under `common`; none where the record is absent, unreadable or past its reset.
 #[must_use]
 pub fn read(common: &Path) -> Option<Designated> {
-    recorded(common).filter(|d| !over(d, l7r_os::iso::now()))
+    recorded(common).filter(|d| !over(d, karo_os::iso::now()))
 }
 
 // Whether the week of `d` has reset by `now`.
@@ -99,7 +99,7 @@ pub fn change<T>(
     let p = common.join(FILE);
     let said = |e: std::io::Error| format!("{}: {e}", p.display());
     let held = || std::io::Error::other("its lock is held");
-    let lock = l7r_os::tool::flock_within(&common.join(format!("{FILE}.lock")), WAIT_S)
+    let lock = karo_os::tool::flock_within(&common.join(format!("{FILE}.lock")), WAIT_S)
         .and_then(|l| l.ok_or_else(held))
         .map_err(said)?;
     let was = recorded(common);
@@ -114,7 +114,7 @@ pub fn change<T>(
         }
         None => std::fs::remove_file(&p),
     };
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
     done.map_err(said)?;
     Ok(out)
 }
@@ -152,11 +152,11 @@ pub fn change_from<P, T>(
 // # Errors
 // [`change`]'s.
 pub fn ended(common: &Path) -> Result<Option<Designated>, String> {
-    if recorded(common).is_none_or(|d| !over(&d, l7r_os::iso::now())) {
+    if recorded(common).is_none_or(|d| !over(&d, karo_os::iso::now())) {
         return Ok(None);
     }
     change(common, |d| {
-        let past = d.as_ref().is_some_and(|d| over(d, l7r_os::iso::now()));
+        let past = d.as_ref().is_some_and(|d| over(d, karo_os::iso::now()));
         past.then(|| d.take()).flatten()
     })
 }

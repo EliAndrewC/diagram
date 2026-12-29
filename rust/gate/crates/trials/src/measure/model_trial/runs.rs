@@ -111,10 +111,10 @@ impl Trial {
             .stdin(Stdio::null())
             .stdout(file)
             .stderr(copy);
-        // the gate `prepare` handed the case, so that the run's `make` compiles none (S2225's `L7R_GATE_AS_BUILT`)
+        // the gate `prepare` handed the case, so that the run's `make` compiles none (S2225's `KARO_GATE_AS_BUILT`)
         let gate = super::fair::gate_of(out);
         if let Ok(gate) = std::fs::canonicalize(gate) {
-            command.env("L7R_GATE_AS_BUILT", gate);
+            command.env("KARO_GATE_AS_BUILT", gate);
         }
         if alone {
             command.process_group(0);

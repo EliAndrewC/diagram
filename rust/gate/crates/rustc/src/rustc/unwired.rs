@@ -19,7 +19,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_rustc_base::{blanked, rust_sources};
+use karo_gate_rustc_base::{blanked, rust_sources};
 
 use super::kept::module_under;
 use super::{phase, re, World};

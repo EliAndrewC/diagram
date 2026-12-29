@@ -1,5 +1,5 @@
 // The iteration switches `claims`, `port` and `research`: `.settings/switches.toml` holds each that differs from its default. `research` is read by
-// `l7r_maps_shared::switches`, which takes a missing or malformed entry as `open`. For the other two:
+// `karo_maps_shared::switches`, which takes a missing or malformed entry as `open`. For the other two:
 //
 // - No file, and a file without the entry, is the defaults, except in a tree of this project, where the file should be: there it closes as a malformed one does,
 //   and says MISSING.
@@ -11,14 +11,14 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_lane::pool_hold::category;
-use l7r_text::layout::{self, Layout, Shape};
-use l7r_text::settings_file::{self, committed, entries, SWITCHES};
+use karo_lane::pool_hold::category;
+use karo_text::layout::{self, Layout, Shape};
+use karo_text::settings_file::{self, committed, entries, SWITCHES};
 
 use serde_json::{json, Map, Value};
 
-use l7r_gate_core::codeid::{gate_tree, stated};
-use l7r_gate_core::Reply;
+use karo_gate_core::codeid::{gate_tree, stated};
+use karo_gate_core::Reply;
 
 const CLAIMS_STATES: [&str; 2] = ["report", "clean"];
 const DEFAULT_CLAIMS: &str = "report";
@@ -80,7 +80,7 @@ impl Switches {
 // The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
     let data = committed(SWITCHES, |p| {
-        l7r_gate_core::record::repo::git_show(root, "HEAD", p)
+        karo_gate_core::record::repo::git_show(root, "HEAD", p)
     })
     .unwrap_or_default();
     let port = data.get("port").cloned().unwrap_or_default();
@@ -146,7 +146,7 @@ fn axis(
 
 // The research axis through its one reader, which the guard and the tick share.
 fn research_axis(root: &Path) -> Axis {
-    let r = l7r_maps_shared::switches::research(root);
+    let r = karo_maps_shared::switches::research(root);
     Axis {
         state: r.state,
         why: r.why,
@@ -160,7 +160,7 @@ pub fn read(root: &Path) -> Switches {
     // a file missing from a tree of this project does not mean "never set", so it closes as a malformed one does, and says so
     // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
     let file = SWITCHES;
-    if let Some(gone) = l7r_project::settings::missing(root, file) {
+    if let Some(gone) = karo_project::settings::missing(root, file) {
         return Switches {
             research: research_axis(root),
             ..closed("MISSING", &gone, root)
@@ -195,7 +195,7 @@ pub fn read(root: &Path) -> Switches {
 }
 
 fn who_am_i(root: &Path) -> String {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -244,7 +244,7 @@ pub fn write(
     let allowed = match name {
         "claims" => CLAIMS_STATES,
         "port" => PORT_STATES,
-        "research" => l7r_maps_shared::switches::RESEARCH_STATES,
+        "research" => karo_maps_shared::switches::RESEARCH_STATES,
         _ => ["", ""],
     };
     if state.is_empty() || !allowed.contains(&state) {
@@ -276,7 +276,7 @@ pub fn write(
 // tree, whichever tree asks), else from `root` where no git directory stands above it.
 fn tiers(root: &Path) -> String {
     let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
-    l7r_lane::tiers::describe_knobs(&home)
+    karo_lane::tiers::describe_knobs(&home)
 }
 
 // The line of each category of tasks on hold, with its count and what is at work ([`category::lines`]).
@@ -317,7 +317,7 @@ pub fn describe(sw: &Switches) -> String {
     .join("\n")
 }
 
-// `l7r-gate switches show | state AXIS | map-skip WHAT | set AXIS STATE --why W`.
+// `karo-gate switches show | state AXIS | map-skip WHAT | set AXIS STATE --why W`.
 pub fn cli(args: &[String], root: &Path, utc: &str) -> Reply {
     let say = |stdout: String, stderr: String, code: i32| Reply {
         stdout,
@@ -361,7 +361,7 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> Reply {
         },
         _ => say(
             String::new(),
-            "usage: l7r-gate switches show | state AXIS | map-skip WHAT | set AXIS STATE --why W\n"
+            "usage: karo-gate switches show | state AXIS | map-skip WHAT | set AXIS STATE --why W\n"
                 .to_owned(),
             2,
         ),
@@ -369,16 +369,16 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> Reply {
 }
 
 fn utc_of(secs: u64) -> String {
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
-// `l7r-gate switches ...`, refused outside this project's make.
-pub fn guarded(args: &[String], root: &Path, procs: &dyn l7r_gate_core::via_make::Procs) -> Reply {
+// `karo-gate switches ...`, refused outside this project's make.
+pub fn guarded(args: &[String], root: &Path, procs: &dyn karo_gate_core::via_make::Procs) -> Reply {
     let tree = gate_tree(root);
     if let Some(text) =
-        l7r_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches")
+        karo_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches")
     {
         return Reply {
             stdout: String::new(),

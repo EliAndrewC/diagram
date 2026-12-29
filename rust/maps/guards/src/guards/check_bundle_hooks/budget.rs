@@ -7,14 +7,14 @@ use std::time::UNIX_EPOCH;
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_check_rounds::checks::arbiter::{self, epoch_iso};
-use l7r_check_rounds::checks::{clone_root, handle, name_of, text};
+use karo_check_rounds::checks::arbiter::{self, epoch_iso};
+use karo_check_rounds::checks::{clone_root, handle, name_of, text};
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const ROUND_CAP: usize = 2;
 
 static STAGE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"/work-budget-budget-([a-z_]+)/MANIFEST\.md")
+    karo_text::regex::build(r"/work-budget-budget-([a-z_]+)/MANIFEST\.md")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -69,7 +69,7 @@ fn refusal(feature_dir: Option<&Path>, rulings: &Map<String, Value>, prompt: &st
     let stage = caps[1].to_owned();
     let found = verdicts(dir, &stage);
     let last = found.iter().map(|p| mtime(p)).fold(0.0_f64, f64::max);
-    let named = l7r_text::regex::build(&format!(
+    let named = karo_text::regex::build(&format!(
         r"(?<![a-z_]){}(?![a-z_])",
         fancy_regex::escape(&stage)
     ))

@@ -2,9 +2,9 @@
 // through this crate's own refusals: the runner's own tests file it with a stand-in, which asks nothing. With it the types the
 // close-out script gives its own filings, which the first look found wrong.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_measure_where::measure::filing_look::{answers, TEXT};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_measure_where::measure::filing_look::{answers, TEXT};
 
 use super::close_out_filings::{filed, rendered_in};
 use super::own_file::{put_lists, world};

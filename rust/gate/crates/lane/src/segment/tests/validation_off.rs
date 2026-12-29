@@ -1,7 +1,7 @@
 // The status segment with the validation switch off.
 
 use crate::asks::tests::repo;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{lines, segment, AT, BATCH_AT};
@@ -14,7 +14,7 @@ fn validation_switched_off_reads_off_and_its_queue() {
     let batch =
         json!({"utc": BATCH_AT, "event": "batch", "batch": "lane-569", "changes": ["aaaaaaa1"]});
     lines(dir.path(), &[batch]);
-    l7r_os::testkit::knobs::write(dir.path(), &json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": AT}}).to_string());
+    karo_os::testkit::knobs::write(dir.path(), &json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": AT}}).to_string());
     assert_eq!(
         segment(dir.path()),
         "promotion queue empty · validation off, 1 queued\n"

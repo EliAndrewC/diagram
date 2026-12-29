@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::cli;
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
@@ -11,7 +11,7 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn run(root: &Path) -> l7r_gate_core::Reply {
+fn run(root: &Path) -> karo_gate_core::Reply {
     cli(&[root.display().to_string()])
 }
 

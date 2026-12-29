@@ -13,7 +13,7 @@ fn the_record_of_an_apply_is_no_carry_of_the_day() {
         line.replacen('{', &format!("{{\"src\":\"{src}\","), 1)
     };
     let log = [of("overlap", 7), of("hand-in", 2)];
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
     let carry = &took["builder-done:carry"];
     assert_eq!((carry.times, carry.min), (1, 2.0));
@@ -31,7 +31,7 @@ fn the_server_and_what_runs_inside_another_step_are_no_steps_of_the_day() {
         phase(day, "builder-checks", "check:process-idents", 3),
         phase(day, "builder-done", "write:lists", 5),
     ];
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
     let named: Vec<&str> = took.keys().map(String::as_str).collect();
     assert_eq!(
@@ -56,11 +56,11 @@ fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() 
         "{\"ev\":\"Other\",\"note\":\"\\\"Phase\\\" builder-done\",\"t1\":\"2026-12-22\"}"
             .to_owned(),
     ];
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let sample =
         json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 6e9, "516 T0": 9e9}});
     w.put(
-        ".git/l7r-events/samples/mem-samples.jsonl",
+        ".git/karo-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
     let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
@@ -87,7 +87,7 @@ fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() 
     assert_eq!(told.code, 0, "{}", told.stderr);
     assert!(told.stdout.contains("\"builder-checks: rust format\" (blocking) took 1200.0 s a run, stated 60.0 (20 min over 1 runs); the log holds steps no row names: builder-done:unheard"), "{}", told.stdout);
     let owed =
-        std::fs::read_to_string(l7r_lane::lane_log::write::path(&w.root().join(".git"))).unwrap();
+        std::fs::read_to_string(karo_lane::lane_log::write::path(&w.root().join(".git"))).unwrap();
     let named = owed.contains("\"owed\"") && owed.contains("builder-steps");
     assert!(named, "{owed}");
     // the same day again: nothing more is told
@@ -129,10 +129,10 @@ fn a_command_builders_are_told_of_is_timed_by_their_calls_alone() {
         // no builder: it called neither command
         call("b", "decide", "6", 900_000),
     ];
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let sample = json!({"utc": "2026-12-22T10:25:00Z", "tree_pss": {"516 T07": 6e9}});
     w.put(
-        ".git/l7r-events/samples/mem-samples.jsonl",
+        ".git/karo-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
     let mut rows = w.rows();
@@ -161,10 +161,10 @@ fn a_step_past_twice_its_memory_alone_is_told_of() {
     rows[0]["minutes_day"] = json!(20);
     w.list(&rows);
     let long = phase("2026-12-22", "builder-checks", "format", 20);
-    w.put(".git/l7r-events/516-x.jsonl", &long);
+    w.put(".git/karo-events/516-x.jsonl", &long);
     let sample = json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 60e9}});
     w.put(
-        ".git/l7r-events/samples/mem-samples.jsonl",
+        ".git/karo-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
     let said = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
@@ -178,7 +178,7 @@ fn a_step_past_twice_its_memory_alone_is_told_of() {
 fn told_on(w: &World, day: u32, runs: usize, mins: u32) -> String {
     let date = format!("2026-12-{day}");
     let log = vec![phase(&date, "builder-checks", "format", mins); runs];
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let next = format!("2026-12-{}T09:00:00Z", day + 1);
     let got = daily(w.root(), &next);
     got.stdout + &got.stderr
@@ -225,12 +225,12 @@ fn a_step_s_runs_are_the_lines_of_its_own_name() {
     let day = "2026-12-22";
     let mut log = vec![phase(day, "builder-checks", "part", 0); 20];
     log.push(phase(day, "builder-checks", "format", 20));
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let said = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
     assert!(said.contains("(20 min over 1 runs)"), "{said}");
     // the step's own line gone, its part goes on: one run is taken, not a division by none
     w.put(
-        ".git/l7r-events/516-x.jsonl",
+        ".git/karo-events/516-x.jsonl",
         &phase("2026-12-23", "builder-checks", "part", 20),
     );
     let said = daily(w.root(), "2026-12-24T09:00:00Z").stdout;
@@ -251,7 +251,7 @@ fn a_part_inside_a_step_s_own_line_is_not_counted_twice() {
     w.list(&rows);
     let log = ["format", "format:part", "formatted"]
         .map(|s| phase("2026-12-22", "builder-checks", s, 10));
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let table = w.ask(&["--cost", "2026-12-22"]).stdout;
     let own = "20.0 min       1.0 stated";
     assert!(table.lines().any(|l| l.contains(own)), "{table}");
@@ -273,7 +273,7 @@ fn a_reading_is_told_apart_from_a_step_with_no_row() {
         json!({"t": "2026-12-22T10:30:00.000Z", "sid": "a", "ev": "PostToolUse", "id": make, "make": make, "ms": 600_000}).to_string()
     };
     let log = ["builder-done", "census", "tiers"].map(call);
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let table = w.ask(&["--cost", "2026-12-22"]).stdout;
     let line = |of: &str| {
         let mut each = table.lines();
@@ -310,7 +310,7 @@ fn a_call_s_time_is_a_command_s_only_as_far_as_it_ran_and_a_followed_run_is_one(
         // named second, and the rest of the call is the other's
         call(&["task-add", "decide"], "4", "11:10:00", 10),
     ];
-    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
     let told: BTreeSet<String> = ["decide", "task-add"].map(str::to_owned).into();
     let took = cost::day(&w.root().join(".git"), day, &told);
     let of = |make: &str| (took[make].times, took[make].min);
@@ -328,7 +328,7 @@ fn the_time_the_machine_slept_is_no_step_s() {
     let samples = ["10:00:00", "10:05:00", "10:25:00", "10:29:00"]
         .map(|t| json!({"utc": format!("{day}T{t}Z"), "tree_pss": {}}).to_string());
     w.put(
-        ".git/l7r-events/samples/mem-samples.jsonl",
+        ".git/karo-events/samples/mem-samples.jsonl",
         &samples.join("\n"),
     );
     let call = |make: &str, ms: u64| {
@@ -338,7 +338,7 @@ fn the_time_the_machine_slept_is_no_step_s() {
     let slept = step.replacen('{', "{\"asleep\":1200,", 1);
     let calls = [call("builder-done", 1000), call("decide", 28 * 60_000)];
     let took = |log: &[&str], of: &str| {
-        w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+        w.put(".git/karo-events/516-x.jsonl", &log.join("\n"));
         let told: BTreeSet<String> = ["decide".to_owned()].into();
         cost::day(&w.root().join(".git"), day, &told)[of].min
     };
@@ -362,10 +362,10 @@ fn a_refused_step_is_held_against_the_memory_it_says_was_measured() {
     rows[0]["minutes_day"] = json!(20);
     rows[0]["gb_min_measured"] = json!(8);
     let long = phase("2026-12-22", "builder-checks", "format", 20);
-    w.put(".git/l7r-events/516-x.jsonl", &long);
+    w.put(".git/karo-events/516-x.jsonl", &long);
     let sample = json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 60e9}});
     w.put(
-        ".git/l7r-events/samples/mem-samples.jsonl",
+        ".git/karo-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
     let told = |rows: &[Value]| {

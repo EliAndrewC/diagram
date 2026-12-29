@@ -11,12 +11,12 @@ use std::path::Path;
 
 use serde_json::Value;
 
-pub use l7r_lane::repair_type::Linted;
+pub use karo_lane::repair_type::Linted;
 
 // The lane log's event of a lint head start made for a fix-up.
 pub const EVENT: &str = "linted";
 // Where the head start is kept, its batch after it.
-pub const KEPT: &str = "refs/l7r/fixup-lint/";
+pub const KEPT: &str = "refs/karo/fixup-lint/";
 
 // The head start made for fix-up `id` among the lane's `lines`, under the git common directory `common`: the last [`EVENT`] line
 // naming it whose ref still holds its commit; none where there is no such line or the ref moved or went.
@@ -28,8 +28,8 @@ pub fn of(common: &Path, lines: &[Value], id: &str) -> Option<Linted> {
         .find(|l| l["event"] == EVENT && l["repair"] == id)?;
     let commit = line["commit"].as_str()?;
     let batch = line["batch"].as_str()?;
-    // `l7r_os::spawn` tries a failed start again
-    let out = l7r_os::spawn::output(
+    // `karo_os::spawn` tries a failed start again
+    let out = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)

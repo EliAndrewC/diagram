@@ -35,7 +35,7 @@ const COMMON: [&str; 14] = [
 ];
 
 static FOLDER: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?:docs/process/[A-Z0-9_]+/)?measurements/[\w./-]*\w")
+    karo_text::regex::build(r"(?:docs/process/[A-Z0-9_]+/)?measurements/[\w./-]*\w")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

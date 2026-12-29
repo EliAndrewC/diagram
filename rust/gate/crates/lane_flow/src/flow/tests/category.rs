@@ -1,8 +1,8 @@
 // A CATEGORY ON HOLD (`make pool-hold CATEGORY=`) THROUGH THE FLOW: its tasks are passed over when work is picked, one filed later too,
 // and what is handed in meanwhile lands.
 
-use l7r_lane::pool_hold::category::{self, Category};
-use l7r_queue::builder_queue::Verdict;
+use karo_lane::pool_hold::category::{self, Category};
+use karo_queue::builder_queue::Verdict;
 
 use super::{World, DEVELOP, FEATURE};
 
@@ -13,9 +13,9 @@ fn a_task_of_a_held_category_is_passed_over_and_still_lands() {
     let w = World::new("flow-category");
     let listed = ["T02", "T03"].map(|t| (format!("{FEATURE} {t}"), None));
     let run = ("the run", "2026-12-25T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &listed, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &listed, run, (false, 2, 10)).unwrap();
     let picked =
-        || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 0, false) {
+        || match karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 0, false) {
             Some(Verdict::Idle(i)) => Some(i.pick.tasks),
             _ => None,
         };
@@ -30,7 +30,7 @@ fn a_task_of_a_held_category_is_passed_over_and_still_lands() {
     super::handed(&w.hand_in());
     assert_eq!(picked(), None);
     w.file_tasks(&|tree| {
-        l7r_gate_core::ci::fixtures::tasks(
+        karo_gate_core::ci::fixtures::tasks(
             tree,
             super::SPEC,
             &["T03 [kind: local/tooling] filed later"],

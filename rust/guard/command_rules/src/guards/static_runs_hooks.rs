@@ -24,18 +24,18 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::invoked_for_real;
-use l7r_base::state::field;
-use l7r_check_rounds::checks::git_stdout;
-use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
-use l7r_event_log::guards::event_log_hooks::{filed_at, own_task};
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_os::tool::ask_git_private;
-use l7r_text::layout::common_git_dir;
-use l7r_tree_walk::tree::walk;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::invoked_for_real;
+use karo_base::state::field;
+use karo_check_rounds::checks::git_stdout;
+use karo_event_log::guards::event_log_hooks::read::pick_jsonl;
+use karo_event_log::guards::event_log_hooks::{filed_at, own_task};
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_os::tool::ask_git_private;
+use karo_text::layout::common_git_dir;
+use karo_tree_walk::tree::walk;
 
 mod order;
 
@@ -190,12 +190,12 @@ fn order_answer(
         let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
         let home = env("HOME").unwrap_or_default();
         let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
-        l7r_lane_facts::knobs::review_tier_at(&tree).at_builder()
+        karo_lane_facts::knobs::review_tier_at(&tree).at_builder()
     };
     // a builder, dispatched or the lane runner's headless one; a headless session's transcript is read only when this is asked
     let builder = || {
-        let lane = l7r_lane_facts::agent::headless_by(env);
-        l7r_lane_facts::context::builder_transcript(input, lane).is_some()
+        let lane = karo_lane_facts::agent::headless_by(env);
+        karo_lane_facts::context::builder_transcript(input, lane).is_some()
     };
     match order::told(input, &root, &read, &caller, &beside, &builder)? {
         order::Told::Decide(text) => {
@@ -303,7 +303,7 @@ fn judge(
     // from the start made after an undo, which would make `make task-unstart` an escape with no reason recorded. An `unstart` row
     // names its feature and task under `unstart`, so `runs` reads it as no start of any task.
     let starts =
-        std::fs::read_to_string(common_git_dir(&root).join(l7r_records::features::marks::STARTS))
+        std::fs::read_to_string(common_git_dir(&root).join(karo_records::features::marks::STARTS))
             .unwrap_or_default();
     let runs = runs(
         &lines,
@@ -452,7 +452,7 @@ fn runs(lines: &[Value], starts: &str, feature: &str, task: &str, own: &str) -> 
 // The crates the delta of the tree `root` changes: the files `git diff --name-only` of `develop`'s merge base names, and the
 // untracked ones, each under `rust/` mapped to the nearest directory above it whose `Cargo.toml` is a package's.
 fn delta_crates(root: &Path) -> Vec<String> {
-    let base = l7r_os::work_base::merge_base(root);
+    let base = karo_os::work_base::merge_base(root);
     let mut paths = String::new();
     if !base.is_empty() {
         // on a private index: a work-tree diff takes the tree's index lock where an entry is stale
@@ -460,7 +460,7 @@ fn delta_crates(root: &Path) -> Vec<String> {
         paths = ask_git_private(Path::new("/"), &at, &["diff", "--name-only", &base]).out;
     }
     paths.push('\n');
-    paths.push_str(&l7r_base::untracked::lines(root));
+    paths.push_str(&karo_base::untracked::lines(root));
     crates_of(root, paths.lines())
 }
 

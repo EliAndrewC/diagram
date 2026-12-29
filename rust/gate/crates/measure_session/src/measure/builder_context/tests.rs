@@ -83,7 +83,7 @@ fn a_builder_is_counted_by_its_calls() {
 // Catches a session outside the window or of no brief read as a builder's, a gate repair's builder left out, and a request's copy of a message kept.
 #[test]
 fn a_builder_of_the_window_alone_is_read() {
-    let d = l7r_os::tempdir::TempDir::new("builder-context-window");
+    let d = karo_os::tempdir::TempDir::new("builder-context-window");
     let path = d.join("a.jsonl");
     let read = |brief: &str, since: &str, until: &str| {
         let rows = [
@@ -201,8 +201,8 @@ fn a_session_stands_under_the_bar_of_its_start() {
 // Catches a group left out of a table, a peak at the cap counted past it, and an old transcript or one of no builder read into the figures.
 #[test]
 fn the_tables_group_by_bar_model_and_tree() {
-    let d = l7r_os::tempdir::TempDir::new("builder-context");
-    let at = d.join("projects/-diagram-b1");
+    let d = karo_os::tempdir::TempDir::new("builder-context");
+    let at = d.join("projects/-karo-b1");
     std::fs::create_dir_all(&at).unwrap();
     let light = "BUILDER-BRIEF 9 T1 TREE=/repo/.worktrees/light1";
     let past = [

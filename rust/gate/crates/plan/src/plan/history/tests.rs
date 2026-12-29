@@ -4,7 +4,7 @@ use super::super::sections::{block_digest, digest};
 use super::super::tests::{git, repo};
 use super::{answered, counted, git_dirs, keep, recall, History, CHUNK};
 use crate::checks::scratch;
-use l7r_os::testkit::git::sharing;
+use karo_os::testkit::git::sharing;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Duration;
@@ -341,7 +341,7 @@ fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     assert_eq!(missing(plan.clone()), (None, (4, 4)));
     assert!(std::fs::read_to_string(&file)
         .unwrap()
-        .starts_with(&format!("l7r plan-index 2 {stamp}\n")));
+        .starts_with(&format!("karo plan-index 2 {stamp}\n")));
     assert_eq!(missing(plan.clone()), (None, (1, 1)));
     // a build of another digest code writes its index in a file of its own: this one's still answers, and leaves the other's be
     let theirs = root.join(".git/plan-index/specs%2F1-x%2Fplan.md.000000000000.idx");
@@ -401,7 +401,7 @@ fn a_history_looks_its_git_directory_up_once() {
 // part is a version - so a section edited in its part has its earlier texts, as one in plan.md has.
 #[test]
 fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let root = repo();
     let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(dir.join("plan")).unwrap();
@@ -537,7 +537,7 @@ fn a_task_s_own_file_has_its_earlier_texts() {
 // commit has it, a plan's part and a task's own file with it, whatever place it stands at now, and the index kept before it answers after.
 #[test]
 fn a_moved_feature_keeps_its_versions_from_before_the_move() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let root = repo();
     let places = [
         "specs/1-x",
@@ -647,7 +647,7 @@ fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
 // sections' parts alone, every version since the roll-over read as one that could not be read, and none was kept.
 #[test]
 fn a_decision_edited_in_its_part_has_its_earlier_text() {
-    use l7r_records::features::archive::plan_parts::{HEAD_END, HEAD_MARK};
+    use karo_records::features::archive::plan_parts::{HEAD_END, HEAD_MARK};
     let root = repo();
     let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(dir.join("plan")).unwrap();

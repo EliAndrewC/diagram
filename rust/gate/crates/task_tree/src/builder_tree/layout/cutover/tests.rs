@@ -10,12 +10,12 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_review_ledger::reviews::ledger_passes::{settled, unanswered, Pass, SETTLED};
-use l7r_lane::lane_hold::{self, Hold};
-use l7r_records::ledger::MEASURED_HEADING;
-use l7r_text::builder_pool::{self, Tree, LANE};
-use l7r_text::layout::{Layout, Shape, PARKED_PENDING};
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_review_ledger::reviews::ledger_passes::{settled, unanswered, Pass, SETTLED};
+use karo_lane::lane_hold::{self, Hold};
+use karo_records::ledger::MEASURED_HEADING;
+use karo_text::builder_pool::{self, Tree, LANE};
+use karo_text::layout::{Layout, Shape, PARKED_PENDING};
 
 use super::super::tests::{files, has, ready};
 use super::PAGES_REF;
@@ -23,7 +23,7 @@ use crate::builder_tree::run;
 use crate::told::world;
 use crate::world::{env, words};
 
-pub(super) fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
+pub(super) fn layout(at: &Path, dir: &Path, verb: &str, step: &str) -> karo_gate_core::Reply {
     run(&words(&["layout", verb, step]), at, &env(dir))
 }
 
@@ -47,7 +47,7 @@ pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
     commit(&clone, "work.txt", "the clone's own commit\n");
     let tip = git(&clone, &["rev-parse", "HEAD"]);
     for r in [
-        "refs/l7r/done/9001-T01",
+        "refs/karo/done/9001-T01",
         "refs/heads/staging",
         "refs/heads/develop",
     ] {
@@ -77,7 +77,7 @@ pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
         entry(root.join(".clones/sess-land"), vec![LANE.to_owned()]),
     ];
     builder_pool::write(&common, &pool).unwrap();
-    let lane = common.join("l7r-lane");
+    let lane = common.join("karo-lane");
     put(&lane, "lane.jsonl", "{\"event\":\"batch\",\"batch\":\"lane-1\",\"changes\":[\"abc\"]}\n{\"event\":\"landed\",\"batch\":\"lane-1\"}\n");
     put(&lane.join("attempts"), "lane-1-1.log", "green\n");
     let hold = Hold {
@@ -96,9 +96,9 @@ pub(super) fn today(root: &Path, dir: &Path) -> PathBuf {
 pub(super) fn state(root: &Path, clone: &Path) {
     let (c, m) = (clone.join(".git"), root.join(".git"));
     // append-only, both written: merged (the mirror's file with no last newline, so the merge puts one between)
-    put(&m, "l7r-events/e.jsonl", "{\"m\":1}");
-    put(&c, "l7r-events/e.jsonl", "{\"c\":1}\n{\"c\":2}\n");
-    put(&c, "l7r-events/samples/s.jsonl", "{\"s\":1}\n");
+    put(&m, "karo-events/e.jsonl", "{\"m\":1}");
+    put(&c, "karo-events/e.jsonl", "{\"c\":1}\n{\"c\":2}\n");
+    put(&c, "karo-events/samples/s.jsonl", "{\"s\":1}\n");
     put(&m, "tool-usage.jsonl", "{\"m\":1}\n");
     put(&c, "tool-usage.jsonl", "{\"c\":1}\n");
     // append-only, the clone's only; state with a namesake; state the clone's only; a tree's own record; the handout pause's
@@ -112,7 +112,7 @@ pub(super) fn state(root: &Path, clone: &Path) {
     put(&c, "shop-searched.json", "{\"k\":1}\n");
     put(&c, "layout-pause", "2026-11-26T10:00:00Z\n");
     // a cache and a dead log: not moved
-    put(&c, "l7r-cache/x", "cached\n");
+    put(&c, "karo-cache/x", "cached\n");
     put(&c, "verify-gate-1.log", "old\n");
     before_the_inventory(&c.join("verify-gate-1.log"));
 }
@@ -133,7 +133,7 @@ pub(super) fn before_the_inventory(path: &Path) {
 const GONE: &str = "agone#0#perf-audit#9 s";
 const BOTH: &str = "aboth#0#perf-audit#5 s";
 
-// `l7r-cache/ledger-settled.json` in the clone, a pass costed there whose transcript is gone, and the mirror's own, a key of both.
+// `karo-cache/ledger-settled.json` in the clone, a pass costed there whose transcript is gone, and the mirror's own, a key of both.
 fn settled_costs(c: &Path, m: &Path) {
     let kept = |wall: &str| {
         format!("{{\"path\": \"/gone/agent.jsonl\", \"stat\": [1, 2.0], \"cells\": {{\"wall\": \"{wall}\", \"tokens\": \"3k in / 1k out\", \"logged\": \"9 s | 2k in / 1k out\"}}}}")
@@ -158,7 +158,7 @@ fn settled_costs(c: &Path, m: &Path) {
 // kept and the clone's copy left. A pass costed in the clone whose transcript is gone still reads as answered by a ledger row of
 // those cells.
 fn a_settled_pass_whose_transcript_is_gone_still_reads_as_answered(dir: &Path, c: &Path, m: &Path) {
-    assert!(c.join("l7r-cache/x").exists() && !m.join("l7r-cache/x").exists());
+    assert!(c.join("karo-cache/x").exists() && !m.join("karo-cache/x").exists());
     let merged: serde_json::Value = serde_json::from_str(&read(&m.join(SETTLED))).unwrap();
     assert_eq!(merged[BOTH]["cells"]["wall"], "the mirror's", "{merged}");
     assert!(read(&c.join(SETTLED)).contains(GONE));
@@ -181,7 +181,7 @@ pub(super) fn read_only(p: &Path) -> bool {
 
 #[test]
 fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-grounds");
     dir.real_locks();
     let clone = today(&root, &dir);
@@ -191,10 +191,10 @@ fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
     lane_hold::remove(&common).unwrap();
     put(
         &common,
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         "{\"event\":\"batch\",\"batch\":\"lane-2\",\"changes\":[\"def\"]}\n",
     );
-    let tier = l7r_os::tool::flock_within(&common.join("l7r-lane/check.lock"), 1.0)
+    let tier = karo_os::tool::flock_within(&common.join("karo-lane/check.lock"), 1.0)
         .unwrap()
         .unwrap();
     let mut pool = builder_pool::read_all(&common);
@@ -247,7 +247,7 @@ fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
 
 #[test]
 fn from_the_main_checkout_and_after_the_cutover_the_move_is_refused() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-where");
     let clone = today(&root, &dir);
     let here = layout(&root, &dir, "check", "cutover");
@@ -277,10 +277,10 @@ fn from_the_main_checkout_and_after_the_cutover_the_move_is_refused() {
 // record in the coordinator's git directory, and the clone's copy read-only.
 fn the_state_moved_by_its_rules(m: &Path, c: &Path) {
     assert_eq!(
-        read(&m.join("l7r-events/e.jsonl")),
+        read(&m.join("karo-events/e.jsonl")),
         "{\"m\":1}\n{\"c\":1}\n{\"c\":2}\n"
     );
-    assert_eq!(read(&m.join("l7r-events/samples/s.jsonl")), "{\"s\":1}\n");
+    assert_eq!(read(&m.join("karo-events/samples/s.jsonl")), "{\"s\":1}\n");
     assert_eq!(read(&m.join("tool-usage.jsonl")), "{\"m\":1}\n{\"c\":1}\n");
     assert_eq!(read(&m.join("builder-pool.log")), "{\"event\":\"take\"}\n");
     assert_eq!(read(&m.join("arbiter-owed.json")), "{\"clone\":true}\n");
@@ -326,7 +326,7 @@ fn the_registry_reserves_three_and_the_layout_reads(root: &Path, m: &Path) {
 
 #[test]
 fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-move");
     let e = env(&dir);
     let clone = today(&root, &dir);
@@ -345,14 +345,14 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
     );
     let pages_head = git(&pages, &["rev-parse", "HEAD"]);
     std::fs::create_dir_all(e.cache.join("sess-b1")).unwrap();
-    let lane_before = std::fs::read(c.join("l7r-lane/lane.jsonl")).unwrap();
+    let lane_before = std::fs::read(c.join("karo-lane/lane.jsonl")).unwrap();
     let head = git(&clone, &["rev-parse", "HEAD"]);
     let refs = git(
         &clone,
         &[
             "for-each-ref",
             "--format=%(refname) %(objectname)",
-            "refs/l7r",
+            "refs/karo",
             "refs/heads/staging",
             "refs/heads/develop",
         ],
@@ -374,7 +374,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
             "mark the clone parked-pending",
         ],
     );
-    assert!(!check.stdout.contains("l7r-cache/x"), "{}", check.stdout);
+    assert!(!check.stdout.contains("karo-cache/x"), "{}", check.stdout);
     has(
         &check.stdout,
         &["merge the clone's settled ledger costs into"],
@@ -403,13 +403,13 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
         assert_eq!(git(&root, &["rev-parse", name]).trim(), sha, "{name}");
     }
     // the lane's log: moved first, its bytes equal; the old copy renamed and read-only
-    let moved = m.join("l7r-lane/lane.jsonl");
+    let moved = m.join("karo-lane/lane.jsonl");
     assert!(std::fs::read(&moved).unwrap().starts_with(&lane_before));
-    assert_eq!(read(&m.join("l7r-lane/attempts/lane-1-1.log")), "green\n");
+    assert_eq!(read(&m.join("karo-lane/attempts/lane-1-1.log")), "green\n");
     assert!(lane_hold::read(&m).is_some());
-    let old = c.join("l7r-lane.moved-463/lane.jsonl");
+    let old = c.join("karo-lane.moved-463/lane.jsonl");
     assert_eq!(std::fs::read(&old).unwrap(), lane_before);
-    assert!(read_only(&old) && !c.join("l7r-lane").exists());
+    assert!(read_only(&old) && !c.join("karo-lane").exists());
     the_state_moved_by_its_rules(&m, &c);
     // not moved: the cache and the dead log; but the cache's settled ledger costs are merged in, being a record
     a_settled_pass_whose_transcript_is_gone_still_reads_as_answered(&dir, &c, &m);
@@ -440,7 +440,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
 
 #[test]
 fn a_move_stopped_part_way_names_the_restore_and_a_second_run_finishes_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-stop");
     let clone = today(&root, &dir);
     state(&root, &clone);
@@ -457,9 +457,9 @@ fn a_move_stopped_part_way_names_the_restore_and_a_second_run_finishes_it() {
         ],
     );
     // the lane's log is moved, the layout not switched, the stop on the moved log
-    assert!(m.join("l7r-lane/lane.jsonl").exists());
+    assert!(m.join("karo-lane/lane.jsonl").exists());
     assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
-    let log = read(&m.join("l7r-lane/lane.jsonl"));
+    let log = read(&m.join("karo-lane/lane.jsonl"));
     let stop = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
@@ -479,19 +479,19 @@ fn a_move_stopped_part_way_names_the_restore_and_a_second_run_finishes_it() {
 
 #[test]
 fn a_fetch_git_refuses_stops_the_move_before_anything_is_moved() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-fetch");
     let clone = today(&root, &dir);
     // a ref of the checkout where the carried refs need a directory: the fetch fails (no ref of the same name, so no ground), nothing
     // else is done
-    git(&root, &["update-ref", "refs/l7r/done", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done", "HEAD"]);
     // and the checkout's lane directory a file, so the stop's `layout` line cannot be written
-    std::fs::write(root.join(".git/l7r-lane"), "not a directory\n").unwrap();
+    std::fs::write(root.join(".git/karo-lane"), "not a directory\n").unwrap();
     let r = layout(&clone, &dir, "move", "cutover");
     assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
     has(&r.stderr, &["layout-move: STOPPED - git fetch"]);
     has(&r.stdout, &["the `layout` line could NOT be written"]);
-    assert!(clone.join(".git/l7r-lane/lane.jsonl").exists());
+    assert!(clone.join(".git/karo-lane/lane.jsonl").exists());
     assert_eq!(Layout::of(&root).unwrap().shape(), Shape::Clone);
 }
 
@@ -499,7 +499,7 @@ fn a_fetch_git_refuses_stops_the_move_before_anything_is_moved() {
 // `io`, which this reaches); and the checkout's registry with no entry for the correctness tier's tree is given one, reserved.
 #[test]
 fn a_marker_it_cannot_write_fails_the_move_naming_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-marker");
     let clone = today(&root, &dir);
     let (c, m) = (clone.join(".git"), root.join(".git"));
@@ -521,11 +521,11 @@ fn a_marker_it_cannot_write_fails_the_move_naming_it() {
 
 #[test]
 fn the_read_back_names_a_file_or_a_ref_that_does_not_read_back_equal() {
-    l7r_project::testkit::shop();
-    let d = Path::new("/w/l7r-events/e.jsonl");
+    karo_project::testkit::shop();
+    let d = Path::new("/w/karo-events/e.jsonl");
     assert_eq!(super::checked(d, b"a\n", b"a\n"), Ok(()));
     let said = super::checked(d, b"a\n", b"a\nb\n").unwrap_err();
-    let head = said.starts_with("/w/l7r-events/e.jsonl: read back 1 rows sha256 ");
+    let head = said.starts_with("/w/karo-events/e.jsonl: read back 1 rows sha256 ");
     assert!(head, "{said}");
     assert!(said.contains(", wanted 2 rows sha256 "), "{said}");
     let refs = vec![("refs/heads/develop".to_owned(), "a".repeat(40))];
@@ -544,7 +544,7 @@ fn the_read_back_names_a_file_or_a_ref_that_does_not_read_back_equal() {
 
 #[test]
 fn an_unreadable_clone_a_dirty_coordinator_and_a_kept_pages_ref_are_named() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-grounds-2");
     let clone = today(&root, &dir);
     // the clone's index unreadable, so git status fails; an untracked path in the coordinator's tree; a pages clone whose ref the
@@ -588,7 +588,7 @@ fn an_unreadable_clone_a_dirty_coordinator_and_a_kept_pages_ref_are_named() {
 
 #[test]
 fn a_coordinator_checkout_git_refuses_stops_the_move_before_the_registry() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-checkout");
     let clone = today(&root, &dir);
     // the coordinator's index locked: its status still reads clean, its checkout cannot write
@@ -604,7 +604,7 @@ fn a_coordinator_checkout_git_refuses_stops_the_move_before_the_registry() {
 
 #[test]
 fn a_pages_clone_git_cannot_fetch_from_stops_the_move_before_the_registry() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-pages");
     let clone = today(&root, &dir);
     // a pages clone that is no repository: it stands (its `.git` is there), its HEAD cannot be fetched
@@ -623,7 +623,7 @@ fn a_pages_clone_git_cannot_fetch_from_stops_the_move_before_the_registry() {
 
 #[test]
 fn a_rename_or_a_read_only_pass_that_fails_names_its_path() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, _root) = world("cutover-io");
     let gone = dir.join("gone");
     let err = super::aside(&gone, ".moved-463").unwrap_err();
@@ -638,16 +638,16 @@ fn a_rename_or_a_read_only_pass_that_fails_names_its_path() {
 // leaves the rows already there as they stand, so each is counted once.
 #[test]
 fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_once_on_a_re_run() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, _root) = world("cutover-merge");
-    let (src, dst) = (dir.join("clone/l7r-said"), dir.join("checkout/l7r-said"));
+    let (src, dst) = (dir.join("clone/karo-said"), dir.join("checkout/karo-said"));
     put(&src, "s.jsonl", "{\"c\":1}\n");
     put(&dst, "s.jsonl", "{\"m\":1}\n");
-    put(&dir.join("clone"), "l7r-said.moved-463", "");
+    put(&dir.join("clone"), "karo-said.moved-463", "");
     let err = super::carry(&src, &dst, super::Rule::Merge).unwrap_err();
-    assert!(err.contains("l7r-said.moved-463 stands already"), "{err}");
+    assert!(err.contains("karo-said.moved-463 stands already"), "{err}");
     assert_eq!(read(&dst.join("s.jsonl")), "{\"m\":1}\n");
-    std::fs::remove_file(dir.join("clone/l7r-said.moved-463")).unwrap();
+    std::fs::remove_file(dir.join("clone/karo-said.moved-463")).unwrap();
     // the first run's append stood before it stopped: the re-run leaves it, a hook's later row beside it
     put(&dst, "s.jsonl", "{\"m\":1}\n{\"c\":1}\n{\"hook\":1}\n");
     let line = super::carry(&src, &dst, super::Rule::Merge).unwrap();
@@ -664,20 +664,20 @@ fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_on
 // are not named.
 #[test]
 fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inventory_is_named() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, root) = world("cutover-unclassed");
     let clone = today(&root, &dir);
     state(&root, &clone);
     let c = clone.join(".git");
-    put(&c, "l7r-novel/a.json", "{}\n");
+    put(&c, "karo-novel/a.json", "{}\n");
     put(&c, "novel-state.json", "{}\n");
     put(&c, "stray-old.jsonl", "{}\n");
     before_the_inventory(&c.join("stray-old.jsonl"));
     put(&c, "task-add-9001-x.lock", "");
     put(&c, "t9001-land.log", "a session's run\n");
-    put(&c, "l7r-spec-cycle/9001-r1-amend.md", "drafted\n");
-    put(&c, "l7r-static-failed/x.log", "red\n");
-    put(&c, "l7r-filing/9001-T03.json", "{}\n");
+    put(&c, "karo-spec-cycle/9001-r1-amend.md", "drafted\n");
+    put(&c, "karo-static-failed/x.log", "red\n");
+    put(&c, "karo-filing/9001-T03.json", "{}\n");
     let before = files(&dir);
     let check = layout(&clone, &dir, "check", "cutover");
     assert_eq!(check.code, 1, "{}{}", check.stdout, check.stderr);
@@ -686,7 +686,7 @@ fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inven
         &[
             "9 of 10 preconditions stand",
             "NOT  2 entries of the clone's git directory",
-            "in no class of migration.md's inventory and written since it (2026-12-01T15:10Z): l7r-novel/, novel-state.json - class each",
+            "in no class of migration.md's inventory and written since it (2026-12-01T15:10Z): karo-novel/, novel-state.json - class each",
         ],
     );
     let line = check
@@ -698,9 +698,9 @@ fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inven
         "stray-old",
         "task-add-9001",
         "t9001-land",
-        "l7r-spec-cycle",
-        "l7r-static-failed",
-        "l7r-filing",
+        "karo-spec-cycle",
+        "karo-static-failed",
+        "karo-filing",
     ] {
         assert!(!line.contains(left), "{line}");
     }
@@ -708,30 +708,30 @@ fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inven
     assert_eq!(moved.code, 2, "{}{}", moved.stdout, moved.stderr);
     has(
         &moved.stderr,
-        &["waits on 1 precondition", "l7r-novel/, novel-state.json"],
+        &["waits on 1 precondition", "karo-novel/, novel-state.json"],
     );
     assert_eq!(files(&dir), before);
-    std::fs::remove_dir_all(c.join("l7r-novel")).unwrap();
+    std::fs::remove_dir_all(c.join("karo-novel")).unwrap();
     std::fs::remove_file(c.join("novel-state.json")).unwrap();
     let ok = layout(&clone, &dir, "move", "cutover");
     assert_eq!(ok.code, 0, "{}{}", ok.stdout, ok.stderr);
     let m = root.join(".git");
     assert_eq!(
-        read(&m.join("l7r-spec-cycle/9001-r1-amend.md")),
+        read(&m.join("karo-spec-cycle/9001-r1-amend.md")),
         "drafted\n"
     );
-    assert_eq!(read(&m.join("l7r-static-failed/x.log")), "red\n");
-    assert!(!m.join("l7r-filing").exists());
+    assert_eq!(read(&m.join("karo-static-failed/x.log")), "red\n");
+    assert!(!m.join("karo-filing").exists());
     assert!(c.join("stray-old.jsonl").exists());
 }
 
 #[test]
 fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_names_a_non_object() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (dir, _root) = world("cutover-settle-in");
     let (src, dst) = (
         dir.join("c/ledger-settled.json"),
-        dir.join("m/l7r-cache/ledger-settled.json"),
+        dir.join("m/karo-cache/ledger-settled.json"),
     );
     put(&dir, "c/ledger-settled.json", "{\"a\": 1, \"b\": 2}");
     let line = super::settle_in(&src, &dst).unwrap().unwrap();
@@ -748,11 +748,11 @@ fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_nam
 // coordinator's own git directory, the rest into the checkout's common one - never by a rule spelled beside it.
 #[test]
 fn every_moved_in_entry_s_home_is_home_of_s_answer() {
-    l7r_project::testkit::shop();
-    let dir = l7r_os::tempdir::TempDir::new("cutover-home");
+    karo_project::testkit::shop();
+    let dir = karo_os::tempdir::TempDir::new("cutover-home");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let dest = root.join("diagram/.git");
-    let coordinator = root.join("diagram/.worktrees/coordinator");
+    let dest = root.join("karo/.git");
+    let coordinator = root.join("karo/.worktrees/coordinator");
     let gd = dest.join("worktrees/coordinator");
     std::fs::create_dir_all(&gd).unwrap();
     std::fs::create_dir_all(&coordinator).unwrap();
@@ -762,7 +762,7 @@ fn every_moved_in_entry_s_home_is_home_of_s_answer() {
     )
     .unwrap();
     let cut = super::Cut {
-        clone: root.join("diagram/.clones/sess"),
+        clone: root.join("karo/.clones/sess"),
         dest: dest.clone(),
         layout: Layout::moving_in(&dest, &coordinator),
     };
@@ -778,6 +778,6 @@ fn every_moved_in_entry_s_home_is_home_of_s_answer() {
             common += 1;
         }
     }
-    assert_eq!(own, l7r_text::layout::tree_records().len());
+    assert_eq!(own, karo_text::layout::tree_records().len());
     assert!(common > 80, "{common}");
 }

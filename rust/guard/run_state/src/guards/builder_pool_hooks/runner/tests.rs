@@ -5,21 +5,21 @@ use std::path::Path;
 
 use super::{refusal, KILL};
 
-fn proc(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
+fn proc(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_os::tempdir::TempDir::new(&format!("lane-kill-{tag}"));
     for (pid, argv, comm) in [
         (
             "100",
-            "/c-land/target/tool/l7r-gate\0lane\0--work\0/c/.git\0",
-            "l7r-gate",
+            "/c-land/target/tool/karo-gate\0lane\0--work\0/c/.git\0",
+            "karo-gate",
         ),
         (
             "200",
-            "/c-land/target/tool/l7r-gate\0lane\0--work\0--tier\0check\0/c/.git\0",
-            "l7r-gate",
+            "/c-land/target/tool/karo-gate\0lane\0--work\0--tier\0check\0/c/.git\0",
+            "karo-gate",
         ),
         ("300", "make\0land\0F=464\0T=T89\0", "make"),
-        ("400", "/x/l7r-gate\0lane\0wait\0", "l7r-gate"),
+        ("400", "/x/karo-gate\0lane\0wait\0", "karo-gate"),
     ] {
         std::fs::create_dir_all(dir.join(pid)).unwrap();
         std::fs::write(dir.join(pid).join("cmdline"), argv).unwrap();
@@ -49,18 +49,18 @@ fn a_kill_of_either_runner_is_refused() {
         "sleep 1; kill 300 100",
         "cd /tmp && /bin/kill 200",
         "pkill -f 'lane --work'",
-        "pkill -9 -f l7r-gate.lane",
+        "pkill -9 -f karo-gate.lane",
         "pkill --full 'tier check'",
-        "pkill l7r-gate",
-        "killall l7r-gate",
+        "pkill karo-gate",
+        "killall karo-gate",
         "pkill -f 'lane --wor[k]'",
         // a pattern that is not the last word, or is one of several names
         "pkill -f 'lane --work' -u root",
-        "pkill l7r-gate 2> /dev/null",
-        "killall l7r-gate foo",
+        "pkill karo-gate 2> /dev/null",
+        "killall karo-gate foo",
         // the options that change how a pattern matches
-        "killall -r 'l7r-gate.*'",
-        "killall -I L7R-GATE",
+        "killall -r 'karo-gate.*'",
+        "killall -I KARO-GATE",
         "pkill -fi 'LANE --WORK'",
         "pkill -v python",
         // held to the runner's own group
@@ -72,16 +72,16 @@ fn a_kill_of_either_runner_is_refused() {
     }
 }
 
-// The lane's runner by its area's own program, `l7r-gate-lane` (501 T45), read as no runner before; `pkill lane` reaches that one's name.
+// The lane's runner by its area's own program, `karo-gate-lane` (501 T45), read as no runner before; `pkill lane` reaches that one's name.
 // Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
 #[test]
 fn a_kill_of_a_runner_by_the_lane_s_own_program_is_refused() {
     let p = proc("area");
     std::fs::create_dir_all(p.join("500")).unwrap();
-    let argv = "/x/l7r-gate-lane\0lane\0--work\0/c/.git\0";
+    let argv = "/x/karo-gate-lane\0lane\0--work\0/c/.git\0";
     std::fs::write(p.join("500/cmdline"), argv).unwrap();
-    std::fs::write(p.join("500/comm"), "l7r-gate-lane\n").unwrap();
-    for cmd in ["kill 500", "killall l7r-gate-lane", "pkill lane"] {
+    std::fs::write(p.join("500/comm"), "karo-gate-lane\n").unwrap();
+    for cmd in ["kill 500", "killall karo-gate-lane", "pkill lane"] {
         assert_eq!(ask(cmd, &p).as_deref(), Some(KILL), "{cmd}");
     }
 }
@@ -102,13 +102,13 @@ fn a_kill_of_anything_else_or_a_mention_passes() {
         "pkill lane",
         "killall make",
         // a probe, and a `pkill` held to what is no runner
-        "pkill -0 l7r-gate",
-        "killall -s 0 l7r-gate",
+        "pkill -0 karo-gate",
+        "killall -s 0 karo-gate",
         "pkill -P $$",
-        "pkill -P 300 l7r-gate",
+        "pkill -P 300 karo-gate",
         "pkill -g 300 -f lane",
         "pkill -s 300 -f lane",
-        "pkill -x l7r",
+        "pkill -x karo",
         "echo kill 100",
         "grep -n 'kill 100' notes.txt",
         "make lane-stop NOW=1",
@@ -231,10 +231,10 @@ fn a_killall_of_a_group_reaches_the_runner_through_any_process_in_it() {
 #[test]
 fn a_pkill_by_terminal_or_pid_file_reaches_the_runner_it_names() {
     let p = proc("terminal");
-    let argv = "/x/l7r-gate\0lane\0--work\0";
-    add(&p, "500", "1", argv, "l7r-gate");
+    let argv = "/x/karo-gate\0lane\0--work\0";
+    add(&p, "500", "1", argv, "karo-gate");
     let on = |tty: &str| {
-        let stat = format!("500 (l7r-gate) S 1 500 500 {tty} 0");
+        let stat = format!("500 (karo-gate) S 1 500 500 {tty} 0");
         std::fs::write(p.join("500/stat"), stat).unwrap();
     };
     let refused = |cmd: &str| ask(cmd, &p).as_deref() == Some(KILL);
@@ -265,11 +265,11 @@ fn a_pkill_by_terminal_or_pid_file_reaches_the_runner_it_names() {
 fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     use serde_json::json;
 
-    use l7r_hooks::protocol::{Answer, Event};
-    use l7r_os::session::Session;
-    l7r_os::log::quiet();
+    use karo_hooks::protocol::{Answer, Event};
+    use karo_os::session::Session;
+    karo_os::log::quiet();
     let p = proc("decide");
-    l7r_text::env::set("BUILDER_POOL_PROC", &*p);
+    karo_text::env::set("BUILDER_POOL_PROC", &*p);
     let run = |cmd: &str| {
         let input = json!({"cwd": "/", "tool_input": {"command": cmd}});
         let s = Session::from_input(&input);
@@ -302,7 +302,7 @@ fn the_guard_log_tells_each_refusal_of_a_kill_from_the_others() {
     add(&p, "500", "100", "make\0hooks-test\0", "make");
     add(&p, "1", "0", "tini\0--\0sleep\0infinity\0", "tini");
     add(&p, "7", "1", "sleep\0infinity\0", "sleep");
-    l7r_text::env::set("BUILDER_POOL_PROC", &*p);
+    karo_text::env::set("BUILDER_POOL_PROC", &*p);
     let cases = [
         ("kill 100", "lane-runner-killed"),
         ("pkill -f 'lane --work'", "lane-runner-killed"),
@@ -311,16 +311,16 @@ fn the_guard_log_tells_each_refusal_of_a_kill_from_the_others() {
         ("kill 7", "keep-alive-killed"),
     ];
     for (cmd, rule) in cases {
-        let dir = l7r_os::tempdir::TempDir::new("lane-kill-log");
-        l7r_text::env::set("GUARD_LOG_DIR", &*dir);
+        let dir = karo_os::tempdir::TempDir::new("lane-kill-log");
+        karo_text::env::set("GUARD_LOG_DIR", &*dir);
         let input = serde_json::json!({"cwd": "/", "tool_input": {"command": cmd}});
-        let session = l7r_os::session::Session::from_input(&input);
-        let event = l7r_hooks::protocol::Event {
+        let session = karo_os::session::Session::from_input(&input);
+        let event = karo_hooks::protocol::Event {
             name: "PreToolUse".to_owned(),
             input,
         };
         let said = super::super::decide(&event, &session);
-        l7r_text::env::unset("GUARD_LOG_DIR");
+        karo_text::env::unset("GUARD_LOG_DIR");
         assert_eq!(said.len(), 1, "{cmd}");
         let rows: String = std::fs::read_dir(&*dir)
             .unwrap()

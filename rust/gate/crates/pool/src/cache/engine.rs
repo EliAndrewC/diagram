@@ -6,8 +6,8 @@
 // with no such note is hashed whole.
 //
 // A stale binary is no engine: an id read from a binary older than its sources would answer `CACHED` after an engine edit. So the binary
-// is asked of `scripts/gates/l7r-gate.sh <engine>` with `L7R_GATE_PRINT_FRESH=1`, which builds it where it is stale and prints its path. A
-// check that must not build ([`super::is_current`]) sets `L7R_GATE_STALE_OK=1` and `L7R_GATE_NO_BUILD=1` too, so that neither a stale nor a
+// is asked of `scripts/gates/karo-gate.sh <engine>` with `KARO_GATE_PRINT_FRESH=1`, which builds it where it is stale and prints its path. A
+// check that must not build ([`super::is_current`]) sets `KARO_GATE_STALE_OK=1` and `KARO_GATE_NO_BUILD=1` too, so that neither a stale nor a
 // missing binary is built and no path is printed for either; and a map whose engine cannot be named fresh is not current.
 //
 // Research: plumbing - NONE: names and identifies the engine binaries, deciding nothing about a map
@@ -36,7 +36,7 @@ impl Engine {
         }
     }
 
-    // The engine's word to `l7r-gate.sh`, and its name in an entry's meta.
+    // The engine's word to `karo-gate.sh`, and its name in an entry's meta.
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {
@@ -55,7 +55,7 @@ pub trait Binaries {
     fn binary(&mut self, engine: Engine) -> Result<PathBuf, String>;
 }
 
-// The launcher that serves the tree (`l7r_os::kept_build`), given `<engine>`, asked for each engine's fresh binary; `build` false builds none.
+// The launcher that serves the tree (`karo_os::kept_build`), given `<engine>`, asked for each engine's fresh binary; `build` false builds none.
 pub struct Launcher {
     pub root: PathBuf,
     pub build: bool,
@@ -63,19 +63,19 @@ pub struct Launcher {
 
 impl Binaries for Launcher {
     fn binary(&mut self, engine: Engine) -> Result<PathBuf, String> {
-        let mut cmd = l7r_os::kept_build::start(&self.root);
+        let mut cmd = karo_os::kept_build::start(&self.root);
         cmd.arg(engine.word())
-            .env("L7R_GATE_PRINT_FRESH", "1")
+            .env("KARO_GATE_PRINT_FRESH", "1")
             .current_dir(&self.root);
         if self.build {
-            cmd.env_remove("L7R_GATE_STALE_OK")
-                .env_remove("L7R_GATE_NO_BUILD");
+            cmd.env_remove("KARO_GATE_STALE_OK")
+                .env_remove("KARO_GATE_NO_BUILD");
         } else {
             // neither a stale binary built nor a missing one: the launcher builds where there is none unless told not to
-            cmd.env("L7R_GATE_STALE_OK", "1")
-                .env("L7R_GATE_NO_BUILD", "1");
+            cmd.env("KARO_GATE_STALE_OK", "1")
+                .env("KARO_GATE_NO_BUILD", "1");
         }
-        let done = l7r_os::spawn::output(&mut cmd)
+        let done = karo_os::spawn::output(&mut cmd)
             .map_err(|e| format!("the {} engine's launcher did not start: {e}", engine.word()))?;
         let path = String::from_utf8_lossy(&done.stdout).trim().to_owned();
         if done.status.success() && !path.is_empty() {
@@ -168,7 +168,7 @@ pub fn identity(path: &Path) -> Result<(String, u64), String> {
     }
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok((
-        format!("sha256:{}", l7r_base::sha256::hex(&bytes)),
+        format!("sha256:{}", karo_base::sha256::hex(&bytes)),
         bytes.len() as u64,
     ))
 }
@@ -180,14 +180,14 @@ pub struct Ran {
     pub stderr: String,
 }
 
-// `binary args...` run from the tree's root with the tree named to it (`L7R_GATE_TREE`, the launcher's), its output kept.
+// `binary args...` run from the tree's root with the tree named to it (`KARO_GATE_TREE`, the launcher's), its output kept.
 //
 // # Errors
 // The binary did not start.
 pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
     let mut cmd = Command::new(binary);
-    cmd.args(args).env("L7R_GATE_TREE", root).current_dir(root);
-    let done = l7r_os::spawn::output(&mut cmd)
+    cmd.args(args).env("KARO_GATE_TREE", root).current_dir(root);
+    let done = karo_os::spawn::output(&mut cmd)
         .map_err(|e| format!("{} did not start: {e}", binary.display()))?;
     Ok(Ran {
         code: done.status.code().unwrap_or(-1),

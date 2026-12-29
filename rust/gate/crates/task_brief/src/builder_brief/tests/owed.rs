@@ -2,8 +2,8 @@
 // path and outranks every class, `[blocking]` included. Two owed entries stand here - a fix repair r1 and a fix-up r2 - beside a
 // `[blocking]` box: either brief is taken with no ground, and a task's brief departs from them.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, pool_of, run, words, world};
 
@@ -16,16 +16,16 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
         &root,
         &["commit-tree", &tree_of, "-p", "HEAD", "-m", "as carried"],
     );
-    let at = "refs/l7r/batch/9001-1";
+    let at = "refs/karo/batch/9001-1";
     git(&root, &["update-ref", at, &base]);
     put(
         &common_of(&root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T02\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T01\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [\"rust/x lint\"], \"attempt\": \"/l/b.log\"}\n",
     );
     put(
         &common_of(&root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r1\"}}\n{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r2\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\"]}}\n", "0".repeat(40)),
     );
     let e = env(&dir);
@@ -62,12 +62,12 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     let (c1, c2) = ("1".repeat(40), "2".repeat(40));
     put(
         &common_of(&root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n",
     );
     put(
         &common_of(&root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{c1}\", \"repair\": \"r1\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{c2}\", \"repair\": \"r1\"}}\n"),
     );
     put(
@@ -109,7 +109,7 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
 // cut can lose the path it names; a fix-up with none adds nothing.
 #[test]
 fn a_fix_up_owed_by_a_refusal_names_its_rows_whole() {
-    let r = l7r_queue::builder_queue::repairs::Repair {
+    let r = karo_queue::builder_queue::repairs::Repair {
         kind: "fixup".to_owned(),
         units: vec!["first-pass push-checks: cut".to_owned()],
         refused: "push-checks: one whole row\nplan-gate.sh: another".to_owned(),
@@ -117,7 +117,7 @@ fn a_fix_up_owed_by_a_refusal_names_its_rows_whole() {
     };
     let line = super::super::repair_line(&r, std::path::Path::new("/nowhere"));
     assert!(line.ends_with("\nREFUSED by make land's first pass, whole: push-checks: one whole row\nREFUSED by make land's first pass, whole: plan-gate.sh: another"), "{line}");
-    let none = l7r_queue::builder_queue::repairs::Repair {
+    let none = karo_queue::builder_queue::repairs::Repair {
         refused: String::new(),
         ..r
     };

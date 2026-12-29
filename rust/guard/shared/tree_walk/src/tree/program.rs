@@ -3,7 +3,7 @@
 // shell stands, a directory, so without this `cd <dir> && python3 - <<'EOF' ... p='a.rs' ... open(p,'w')` rewrites a file that no guard
 // and no log names.
 //
-// The body is the one `l7r_tree_walk::tree`'s target carries; `py_c` has already judged it a writer. A literal joined to the next by `/`
+// The body is the one `karo_tree_walk::tree`'s target carries; `py_c` has already judged it a writer. A literal joined to the next by `/`
 // or `,` (`Path('.settings') / 'switches.toml'`, `os.path.join(...)`) is read as one path. A literal whose every use is a read - `open(L)`,
 // `open(L, 'r')`, `Path(L).read_text()` - names nothing written (`reads`), so a program that reads one file and writes another
 // names the other alone. Where it cannot tell, it counts the name, as `py_c` does: a literal bound to a name counts unless every
@@ -28,8 +28,8 @@ use std::cell::OnceCell;
 use fancy_regex::Regex;
 
 use super::normpath;
-use l7r_text::regex::Lazy;
-use l7r_text::shape::triple_quoted_spans;
+use karo_text::regex::Lazy;
+use karo_text::shape::triple_quoted_spans;
 
 mod argv;
 pub mod commands;
@@ -44,7 +44,7 @@ use root::scratch_rooted;
 use uses::{chain_read, only_read, tested};
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 // Each string literal of a program (one line, no whitespace inside: a path), in order, its text and where that starts: what
@@ -351,9 +351,9 @@ fn tail_could(text: &str) -> bool {
 // `placed` (gate-write's and the event log's) takes only a literal that is a path where the shell stands: `shaped`, and not `joined_on`
 // a base the program computes unless it is an `absolute_part` of the path, which lands where it names. Such a reader lets pass a path
 // it cannot resolve, where make-only counts any literal naming a guard file. `placed` also names a literal that `bound` places only
-// where it places it, not where the shell stands too, and those placements come first: a root's own literal (`R = Path('l7r')`) is a
+// where it places it, not where the shell stands too, and those placements come first: a root's own literal (`R = Path('karo')`) is a
 // directory beside a computed write, which a caller may take, and named first it would hide the file the write reaches (`put('x/a.py')`
-// writes `l7r/x/a.py`, not `l7r`).
+// writes `karo/x/a.py`, not `karo`).
 fn each(
     body: &str,
     dir: Option<&str>,
@@ -613,9 +613,9 @@ pub fn joined(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> bool) -> O
 // Whether a program writes a path it computes: the target of a write `Program::writes` reads (`open(X, <w, a or x>)`, `X.write_text(`,
 // `X.write_bytes(`) holding a name, or a method write whose receiver it cannot read (`a.b.write_text(`) - so a directory the program
 // names can hold that write (`R = pathlib.Path("research")`, `p = R / path`, `p.write_text(..)`, or
-// `for p in pathlib.Path("l7r").rglob("*.py"): p.write_text(new)`). Those are true writes into the tree, which gate-write refuses only
+// `for p in pathlib.Path("karo").rglob("*.py"): p.write_text(new)`). Those are true writes into the tree, which gate-write refuses only
 // by the directory's literal. A writer it does not read - one of `UNREAD_WRITERS`, a dotted `open` with a write mode - counts as one,
-// since it may be (`shutil.copy(a, 'l7r/')` beside a directory literal); an `open` whose mode is computed does not.
+// since it may be (`shutil.copy(a, 'karo/')` beside a directory literal); an `open` whose mode is computed does not.
 // PROCESS: HOOK_EVENTS_LOGGED.computed_write_counted
 #[must_use]
 pub fn writes_computed(body: &str) -> bool {

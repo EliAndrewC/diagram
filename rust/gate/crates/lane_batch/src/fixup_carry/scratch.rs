@@ -8,7 +8,7 @@ use super::git;
 
 // `git -C dir args` against the index file `index` (a scratch index, so no work tree or real index moves): the exit code and stdout.
 pub(super) fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, String) {
-    l7r_gate_core::spawn::output(
+    karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -43,7 +43,7 @@ const CHECKED: &[&str] = &[
 // `<clone>-carry`, so that its `rust-compiles` keeps one cargo target of its own, the dependencies still built from the last check.
 pub(super) fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
     use crate::run::snapshot_base::hunks::{crates_of, rust_compiles};
-    let dir = l7r_os::tempdir::TempDir::new("l7r-lane-carry-compiles");
+    let dir = karo_os::tempdir::TempDir::new("karo-lane-carry-compiles");
     let name = clone
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
@@ -114,7 +114,7 @@ pub(super) fn restored(entry: &str, f: &str) -> Option<String> {
 // the parent's. None where nothing is left outside them or git fails.
 pub(super) fn outside(clone: &Path, commit: &str, files: &[String]) -> Option<String> {
     let parent = format!("{commit}^");
-    let dir = l7r_os::tempdir::TempDir::new("l7r-lane-carry-outside");
+    let dir = karo_os::tempdir::TempDir::new("karo-lane-carry-outside");
     let index = dir.path().join("index");
     (indexed(clone, &index, &["read-tree", commit]).0 == Some(0)).then_some(())?;
     for f in files {

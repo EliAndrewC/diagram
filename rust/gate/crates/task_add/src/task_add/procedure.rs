@@ -12,8 +12,8 @@
 
 use std::path::Path;
 
-use l7r_records::procedure::{find, of, tagged, OPEN};
-use l7r_text::py_text::strip;
+use karo_records::procedure::{find, of, tagged, OPEN};
+use karo_text::py_text::strip;
 
 use crate::builder_brief::procedure::{apply_is_no_task, backticked, ident, APPLY, CONVERSION};
 use crate::tick::Env;

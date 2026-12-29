@@ -1,6 +1,6 @@
 // The one crate that drives a browser: headless Chromium over the `DevTools` protocol. It serves the source archive's fetches and renders
 // (`serve`, run by the gate's `archive` crate), the glyph crop of a depiction bundle (`crop`) and the two screenshots of a page that the
-// building maps' engine compares (`lit`). It is a binary of its own, reached as a program (`scripts/gates/l7r-gate.sh browser ...`), so
+// building maps' engine compares (`lit`). It is a binary of its own, reached as a program (`scripts/gates/karo-gate.sh browser ...`), so
 // that neither the gate nor the guard ever compiles it.
 //
 // Throughout, a page is opened, set up and driven with the commands Playwright 1.62 sends, so that it lays out, draws and fails as it

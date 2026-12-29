@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane_facts::agent;
+use karo_gate_core::record::repo::utc_now;
+use karo_lane_facts::agent;
 use serde_json::json;
 
 use super::{handed, World};
@@ -26,12 +26,12 @@ fn a_builder_s_draft_report_ends_nothing_until_its_hand_in() {
         .unwrap();
     let pid = builder.id();
     let proc = Path::new("/proc");
-    let lives = l7r_base::poll::until(
+    let lives = karo_base::poll::until(
         std::time::Duration::from_secs(15),
         std::time::Duration::from_millis(10),
         || agent::lives(proc, u64::from(pid), mark),
     );
-    let report = w.common.join("l7r-reports/900-T01.md");
+    let report = w.common.join("karo-reports/900-T01.md");
     let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": pid, "agent_log": "/a/1.log", "marker": mark, "builder": w.tree.to_string_lossy(), "report": report.to_string_lossy()});
     let start = utc_now();
     log::append(&w.common, &start, moves::MOVE, &mv).unwrap();
@@ -41,7 +41,7 @@ fn a_builder_s_draft_report_ends_nothing_until_its_hand_in() {
         "STATE: 900 T01; NOT met: the hand-in is still open\nCHECKS: open.\nCOMMIT: open.\n",
     )
     .unwrap();
-    let start = l7r_os::iso::parse(&start).unwrap();
+    let start = karo_os::iso::parse(&start).unwrap();
     let dated = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(start - 0.004);
     let file = std::fs::File::options().append(true).open(&report);
     file.unwrap().set_modified(dated).unwrap();

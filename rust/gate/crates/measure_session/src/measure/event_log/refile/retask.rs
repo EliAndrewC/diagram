@@ -3,7 +3,7 @@
 //
 // WHY. The hook once booked a page session's lines to the clone's mark, the task started last, and `make where-time` credited their
 // minutes there; the re-file's other rules move lines across features and never re-task such a line within one. The task and the feature
-// come from the guard's own reader (`l7r_event_log::agents::page_session_brief`, over the clone's `page-sessions/index.txt`), and the log
+// come from the guard's own reader (`karo_event_log::agents::page_session_brief`, over the clone's `page-sessions/index.txt`), and the log
 // rewritten is that feature's, in `from`. A line already on the brief's task is not changed, so a second run changes nothing. A session
 // the index does not list, or whose brief names no task, is reported and left.
 
@@ -18,7 +18,7 @@ use crate::Reply;
 
 // One session re-booked: its lines by task before, and the task they go to.
 fn session(root: &Path, from: &Path, sid: &str, dry: bool, out: &mut String) -> Result<(), String> {
-    let Some((feature, task)) = l7r_event_log::agents::page_session_brief(root, sid) else {
+    let Some((feature, task)) = karo_event_log::agents::page_session_brief(root, sid) else {
         let _ = writeln!(
             out,
             "retask: {sid}: no page-session brief naming a task in the index, left"

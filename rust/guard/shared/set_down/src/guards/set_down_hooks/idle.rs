@@ -9,10 +9,10 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 use super::{judge, rows, stalls};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tool::ask;
 
 // The clone's git common directory with the feature and time of its last `make task-start`, or None where it has none. An Err
 // where git cannot name the directory or the start log cannot be read.
@@ -41,7 +41,7 @@ pub(super) fn last_start(root: &Path) -> Result<Option<(PathBuf, String, String)
     }))
 }
 
-// How long the idle check waits after a Stop before it looks again, in seconds: `L7R_IDLE_CHECK_SECS`, a GUESS of 300.
+// How long the idle check waits after a Stop before it looks again, in seconds: `KARO_IDLE_CHECK_SECS`, a GUESS of 300.
 // PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
 pub(super) const IDLE_SECS: u64 = 300;
 
@@ -50,13 +50,13 @@ pub(super) const IDLE_SECS: u64 = 300;
 pub(super) const ENTRYPOINT: &str = "CLAUDE_CODE_ENTRYPOINT";
 const HEADLESS: &str = "sdk-cli";
 
-// How long past [`IDLE_SECS`] the idle check may go on looking, in seconds: `L7R_IDLE_WAIT_SECS`, a GUESS. It is the day that the
+// How long past [`IDLE_SECS`] the idle check may go on looking, in seconds: `KARO_IDLE_WAIT_SECS`, a GUESS. It is the day that the
 // hook entry's `timeout` in `.claude/settings.json` gives, less [`IDLE_SECS`] and a minute for the reads. Only a Stop arms another
 // check, and a session whose builder is at work has none, so this one has to outlast that work. Past it the check ends in silence.
 // PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch
 pub(super) const WAIT_SECS: u64 = 86_040;
 
-// How often the idle check looks again while a builder's live work runs on, in seconds: `L7R_IDLE_RECHECK_SECS`, a GUESS of 60.
+// How often the idle check looks again while a builder's live work runs on, in seconds: `KARO_IDLE_RECHECK_SECS`, a GUESS of 60.
 // It has to look, because the end of a background shell reaches only the builder that started it. A minute's lateness is little
 // beside the 600 s bound.
 // PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch
@@ -114,7 +114,7 @@ fn fragment(command: &str) -> Option<&str> {
 // How long a fragment of a command must be to name its process. A CONVENTION: a shorter one, such as `sleep 60`, would name many.
 const FRAGMENT: usize = 12;
 
-// The idle check, `l7r-guard --idle-check`: gives the words to say, or None. Claude Code runs it at the Stop with `asyncRewake`,
+// The idle check, `karo-guard --idle-check`: gives the words to say, or None. Claude Code runs it at the Stop with `asyncRewake`,
 // in the background, waking the session only on exit 2 with the check's stderr as a reminder. That is how it can stay silent: a
 // cron always submits a prompt, and a `Notification` hook cannot speak to the session.
 //
@@ -160,11 +160,11 @@ pub fn idle_check_after(
     first: &dyn Fn(&Value) -> Option<String>,
 ) -> Option<String> {
     // a subagent, or a session the lane's runner started, is no coordinator, so its Stop wakes nobody
-    if !field(input, "agent_id").is_empty() || l7r_lane_facts::agent::headless_here() {
+    if !field(input, "agent_id").is_empty() || karo_lane_facts::agent::headless_here() {
         return None;
     }
     // a headless `claude -p` ends with its turn, so nothing is left to wake, and its process would stay up for the whole wait
-    if l7r_text::env::opt(ENTRYPOINT).as_deref() == Some(HEADLESS) {
+    if karo_text::env::opt(ENTRYPOINT).as_deref() == Some(HEADLESS) {
         return None;
     }
     let listed: Option<Vec<Value>> = input
@@ -180,7 +180,7 @@ pub fn idle_check_after(
     let session = Session::from_input(input);
     if let (Some(listed), Some(root)) = (
         &listed,
-        super::root_of(&event, &session, l7r_text::env::opt("SET_DOWN_ROOT")),
+        super::root_of(&event, &session, karo_text::env::opt("SET_DOWN_ROOT")),
     ) {
         keep_list(&root, field(input, "session_id"), listed);
     }
@@ -188,7 +188,7 @@ pub fn idle_check_after(
     if let Some(said) = first(input) {
         return Some(said);
     }
-    let secs = secs_of("L7R_IDLE_CHECK_SECS", IDLE_SECS).saturating_sub(began.elapsed().as_secs());
+    let secs = secs_of("KARO_IDLE_CHECK_SECS", IDLE_SECS).saturating_sub(began.elapsed().as_secs());
     if secs > 0 {
         procs.sleep(Duration::from_secs(secs));
     }
@@ -207,7 +207,7 @@ pub fn idle_check_after(
         event.input["background_tasks"] = Value::Array(now);
     }
     // a Stop's answer is its refusal or none (`judge`)
-    match judge(&event, &session, l7r_text::env::opt("SET_DOWN_ROOT")).pop() {
+    match judge(&event, &session, karo_text::env::opt("SET_DOWN_ROOT")).pop() {
         Some(Answer::Refuse(text)) => Some(text),
         _ => None,
     }
@@ -215,7 +215,7 @@ pub fn idle_check_after(
 
 // Where the list of the session's last Stop is kept for [`status`]: `<git common dir>/idle-listed/<session>.json`.
 fn kept_list(root: &Path, session: &str) -> PathBuf {
-    l7r_text::layout::common_git_dir(root)
+    karo_text::layout::common_git_dir(root)
         .join("idle-listed")
         .join(format!("{session}.json"))
 }
@@ -229,7 +229,7 @@ fn keep_list(root: &Path, session: &str, listed: &[Value]) {
     let file = kept_list(root, session);
     let _ = file.parent().map(std::fs::create_dir_all);
     let kept = serde_json::json!({"at": super::now() / 1_000_000, "background_tasks": listed});
-    let _ = l7r_os::file_swap::put(&file, kept.to_string().as_bytes());
+    let _ = karo_os::file_swap::put(&file, kept.to_string().as_bytes());
 }
 
 // The status probe, `make builder-status`: the state of each builder comes from here and never from its last message. It says
@@ -245,7 +245,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
         input: input.clone(),
     };
     let session = Session::from_input(input);
-    let Some(root) = super::root_of(&event, &session, l7r_text::env::opt("SET_DOWN_ROOT")) else {
+    let Some(root) = super::root_of(&event, &session, karo_text::env::opt("SET_DOWN_ROOT")) else {
         return "builder-status: no clone to read the open tasks from".to_owned();
     };
     let sid = field(input, "session_id");
@@ -264,7 +264,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
         .iter()
         .map(|r| field(r, "id").to_owned())
         .collect();
-    let bound = secs_of("L7R_STALL_SECS", stalls::STALL_SECS);
+    let bound = secs_of("KARO_STALL_SECS", stalls::STALL_SECS);
     let found = stalls::stalled(
         Path::new(field(input, "transcript_path")),
         &root,
@@ -273,7 +273,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
     );
     let mut lines = vec![format!(
         "builder-status: the Stop list of {} UTC, re-read now; stalled = silent over {bound} s, nothing live.",
-        l7r_base::once::hhmm(kept["at"].as_i64().unwrap_or(0))
+        karo_base::once::hhmm(kept["at"].as_i64().unwrap_or(0))
     )];
     lines.extend(found.working);
     lines.extend(found.stalls.iter().map(stalls::Stall::line));
@@ -284,7 +284,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
         let head = format!("- {id} ");
         lines.iter().any(|l| l.starts_with(&head))
     };
-    let others: Vec<String> = l7r_lane_facts::builder_brief::live::live(
+    let others: Vec<String> = karo_lane_facts::builder_brief::live::live(
         &super::subagents(Path::new(field(input, "transcript_path"))),
         Duration::from_secs(bound),
         std::time::SystemTime::now(),
@@ -302,7 +302,7 @@ pub fn status(input: &Value, procs: &dyn Procs) -> String {
 
 // The seconds of a knob: `name` from the environment, else `default`.
 fn secs_of(name: &str, default: u64) -> u64 {
-    l7r_text::env::opt(name)
+    karo_text::env::opt(name)
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(default)
 }
@@ -385,7 +385,7 @@ enum Watched {
 // Names the stalled builders and the waiters on a dead producer. Each is said once while its line is unchanged, under a key of
 // its own in the session's said-once record (`once`), so that one that stalled long ago is not said again beside a new one.
 //
-// The list is read again ([`reread`]) at each look. While a builder still within the bound (`L7R_STALL_SECS`, else
+// The list is read again ([`reread`]) at each look. While a builder still within the bound (`KARO_STALL_SECS`, else
 // [`stalls::STALL_SECS`]) may cross it, or a builder's live work may end, it looks again, at the crossing or after each
 // [`RECHECK_SECS`], until [`WAIT_SECS`] have passed: when the builder is the last thing running, no later Stop arms another
 // check. A turn of the session's own silences it.
@@ -399,14 +399,14 @@ fn watched(
     procs: &dyn Procs,
 ) -> Watched {
     let who = field(&event.input, "session_id");
-    let Some(root) = super::root_of(event, session, l7r_text::env::opt("SET_DOWN_ROOT")) else {
+    let Some(root) = super::root_of(event, session, karo_text::env::opt("SET_DOWN_ROOT")) else {
         return Watched::Quiet(reread(listed, who, procs).0);
     };
-    let bound = secs_of("L7R_STALL_SECS", stalls::STALL_SECS);
+    let bound = secs_of("KARO_STALL_SECS", stalls::STALL_SECS);
     let bound_for = Duration::from_secs(bound);
-    let recheck = Duration::from_secs(secs_of("L7R_IDLE_RECHECK_SECS", RECHECK_SECS));
-    let deadline = procs.now() + Duration::from_secs(secs_of("L7R_IDLE_WAIT_SECS", WAIT_SECS));
-    let said = l7r_base::once::file(&l7r_text::layout::common_git_dir(&root), &event.input);
+    let recheck = Duration::from_secs(secs_of("KARO_IDLE_RECHECK_SECS", RECHECK_SECS));
+    let deadline = procs.now() + Duration::from_secs(secs_of("KARO_IDLE_WAIT_SECS", WAIT_SECS));
+    let said = karo_base::once::file(&karo_text::layout::common_git_dir(&root), &event.input);
     loop {
         let (now_listed, waiters) = reread(listed, who, procs);
         let live: HashSet<String> = now_listed
@@ -419,7 +419,7 @@ fn watched(
             pairs
                 .into_iter()
                 .filter(|(key, line)| {
-                    l7r_base::once::repeat(said.as_deref(), key, line, now).is_none()
+                    karo_base::once::repeat(said.as_deref(), key, line, now).is_none()
                 })
                 .map(|(_, line)| line)
                 .collect()
@@ -438,7 +438,7 @@ fn watched(
                 .collect(),
         );
         if let Some(text) = notice(&waiting, &stalled, bound) {
-            l7r_os::log::fire(
+            karo_os::log::fire(
                 "set-down",
                 "reminded",
                 "idle: stalled agent",

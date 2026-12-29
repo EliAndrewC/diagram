@@ -1,7 +1,7 @@
 // The pool's own release and handout on real `git`, whose index holds each file's time: the git in memory (`told`) keeps none, and would
 // write a file anew at each `checkout -f` whatever its time.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{aged, time};
 use crate::builder_tree::run;

@@ -143,7 +143,7 @@ fn the_logged_line_carries_the_writes() {
 // Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn an_edits_end_names_the_full_lines_it_added_and_cut() {
-    use l7r_records::features::touch::line_digest;
+    use karo_records::features::touch::line_digest;
     let d = clone("edit-lines");
     let f = d.join("m.txt");
     std::fs::write(&f, "a: new one\nb: same\nb: same\n").unwrap();

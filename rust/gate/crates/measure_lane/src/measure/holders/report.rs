@@ -50,11 +50,11 @@ impl<'a> Index<'a> {
     }
 }
 
-// A clone's name as the tables print it: what follows `diagram-backlog` in its path, or `clone` for the clone itself; a path without it
+// A clone's name as the tables print it: what follows `karo-backlog` in its path, or `clone` for the clone itself; a path without it
 // whole, and `?` where the line names none.
 fn tree(h: &Span) -> &str {
     let c = if h.clone.is_empty() { "?" } else { &h.clone };
-    Some(c.rsplit("diagram-backlog").next().unwrap_or(c))
+    Some(c.rsplit("karo-backlog").next().unwrap_or(c))
         .filter(|t| !t.is_empty())
         .unwrap_or("clone")
 }

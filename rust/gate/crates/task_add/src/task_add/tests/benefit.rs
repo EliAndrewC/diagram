@@ -2,8 +2,8 @@
 // min/day|turns/day, <source>"` is written on its line, and it is refused without. `BENEFIT_OK="<reason>"` is the escape for an
 // unknown one, written `[benefit: unknown, GUESS]`.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

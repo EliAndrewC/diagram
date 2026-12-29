@@ -1,11 +1,11 @@
 // `make queue` and `make builder-next` on a real repository and its pool: the queue listed with each state computed,
 // an entry appended or refused, the next entry named with what it passed over and why.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::Reply;
 
 use super::run;
 use crate::builder_tree::{self, Env};
@@ -25,7 +25,7 @@ fn queued(tag: &str) -> (crate::told::Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/open/features/9001-x/spec.md", OPEN_SPEC);
     task_files(&root.join("specs/open/features/9001-x"), TASKS);
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -68,14 +68,14 @@ fn the_pick_is_named_with_its_command_and_the_count_after_it() {
     // the living sampler's stepped count holding the pool under the recorded one is said, with its reading and age
     let common = common_of(&root);
     let pid = std::process::id();
-    let start = l7r_lane::builder_auto::began(Path::new("/proc"), pid).unwrap();
+    let start = karo_lane::builder_auto::began(Path::new("/proc"), pid).unwrap();
     std::fs::write(
-        common.join(l7r_lane::builder_auto::SAMPLER_PID),
+        common.join(karo_lane::builder_auto::SAMPLER_PID),
         format!("{pid} {start}"),
     )
     .unwrap();
     std::fs::write(
-        common.join(l7r_lane::builder_auto::FILE),
+        common.join(karo_lane::builder_auto::FILE),
         r#"{"count": 1, "at": 1, "utc": "1970-01-01T00:00:01Z", "why": "the containers' shared memory cap"}"#,
     )
     .unwrap();
@@ -115,7 +115,7 @@ fn a_feature_that_is_none_is_refused_only_where_nothing_else_is_to_say() {
         picked.stdout
     );
     // outside a repository
-    let out = l7r_os::tempdir::TempDir::new("task-queue-nowhere");
+    let out = karo_os::tempdir::TempDir::new("task-queue-nowhere");
     assert_eq!(
         ask("queue", &[], &out).stderr,
         "queue: not in a git repository\n"
@@ -168,7 +168,7 @@ fn with_perf(tag: &str) -> (crate::told::Told, PathBuf, Env) {
             TASKS.replace("[measurement] ", "")
         ),
     );
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "task-starts.jsonl",
@@ -218,7 +218,7 @@ fn a_standalone_task_is_named_by_its_own_file() {
     let file = "specs/open/standalone-tasks/S6.md";
     let text = "---\nid: S6\ntitle: the faster gate\ntype: Lane\nkind: speed/tooling\nblocking: yes\n---\n";
     put(&root, file, text);
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let next = ask("builder-next", &["standalone"], &root);
     let at = format!("S6, open in {file},");
     assert!(next.stdout.contains(&at), "{} {}", next.stdout, next.stderr);
@@ -230,12 +230,12 @@ fn a_standalone_task_is_named_by_its_own_file() {
 #[test]
 fn the_queue_names_what_the_gm_called_out_behind_other_work() {
     let (_dir, root, _e, _tree) = queued("queue-called-out");
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let title = format!("it goes (the GM, {}, in chat - 'why hide it?')", &now[..10]);
     let file = |title: &str| {
         let text = format!("---\nid: S6\ntitle: {title}\ntype: Lane\nkind: local/tooling\n---\n");
         put(&root, "specs/open/standalone-tasks/S6.md", &text);
-        l7r_gate_task_tree::world::filed_on_develop(&root);
+        karo_gate_task_tree::world::filed_on_develop(&root);
         ask("queue", &["9001"], &root).stdout
     };
     assert!(!file(&title).contains("called out"));
@@ -267,10 +267,10 @@ fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
         .stdout
         .starts_with("BUILDER-BRIEF 9001 T06 KIND=fix JOBS=1 TREE="));
     let tree = root.to_string_lossy().into_owned();
-    let env = crate::tests::env_of(&[("L7R_GATE_TREE", &tree)]);
-    let started = l7r_gate_task_tick::task_start::cli_with(&words(&["9001", "T06"]), &root, &env);
+    let env = crate::tests::env_of(&[("KARO_GATE_TREE", &tree)]);
+    let started = karo_gate_task_tick::task_start::cli_with(&words(&["9001", "T06"]), &root, &env);
     assert_eq!(started.code, 0, "{}", started.stderr);
-    let other = l7r_gate_task_tick::task_start::cli_with(&words(&["9001", "T02"]), &root, &env);
+    let other = karo_gate_task_tick::task_start::cli_with(&words(&["9001", "T02"]), &root, &env);
     assert_eq!(other.code, 0, "{}", other.stderr);
     drop(dir);
 }
@@ -287,7 +287,7 @@ fn repaired(root: &Path) {
     let all = ["r1", "r2", "r3", "r4"];
     put(
         &common_of(root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &(entry("r1", "T02", "fix")
             + &entry("r2", "T01", "fix")
             + &entry("r3", "T03", "integrate")
@@ -295,7 +295,7 @@ fn repaired(root: &Path) {
     );
     put(
         &common_of(root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &all.map(eject).concat(),
     );
 }
@@ -342,7 +342,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let answered = ["r1", "r2", "r3", "r4"]
         .map(|r| format!("{{\"event\":\"moot\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
-    let log = common_of(&root).join(l7r_text::names::POOL_LOG);
+    let log = common_of(&root).join(karo_text::names::POOL_LOG);
     let logged = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, logged + &answered).unwrap();
     let quiet = ask("builder-next", &["9001"], &root).stdout;

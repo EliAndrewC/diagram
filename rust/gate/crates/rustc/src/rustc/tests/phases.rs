@@ -11,12 +11,12 @@ use super::reaching::{edit, shape};
 use super::side::built;
 use super::*;
 use crate::Reply;
-use l7r_event_log::guards::event_log_hooks::now_stamp;
+use karo_event_log::guards::event_log_hooks::now_stamp;
 
 // Every `Phase` line in the tree's event logs, in the order written (the log a line is filed in is the process's feature's, so every
 // log is read).
 pub(super) fn phases(root: &Path) -> Vec<Value> {
-    let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/l7r-events"))
+    let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/karo-events"))
         .into_iter()
         .flatten()
         .flatten()
@@ -278,7 +278,7 @@ fn the_run_s_target_is_its_make_s_first_goal_or_the_gate_s_own_form() {
         "rust-test"
     );
     assert_eq!(
-        run_target("/home/u/.cache/l7r-rust test --crate a", "test"),
+        run_target("/home/u/.cache/karo-rust test --crate a", "test"),
         "rust-test"
     );
     // a goal-less make names no goal
@@ -291,9 +291,9 @@ fn the_run_s_target_is_its_make_s_first_goal_or_the_gate_s_own_form() {
 #[test]
 fn a_builder_s_base_is_timed() {
     use super::super::phase::asked_under;
-    let dir = l7r_os::tempdir::TempDir::new("516-t21-asked");
+    let dir = karo_os::tempdir::TempDir::new("516-t21-asked");
     let events = dir.join("events").display().to_string();
-    let root = l7r_text::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
+    let root = karo_text::env::Rooted::with(dir.path(), &[("KARO_EVENTS_DIR", &events)]);
     let go = |code| {
         move |_: &Path| Reply {
             stdout: "said".to_owned(),
@@ -408,7 +408,7 @@ fn the_builder_s_format_writes_one_line_a_run_from_the_program_s_start() {
 fn a_stopped_build_s_line_names_its_crates() {
     let (root, world) = built("phases-cut");
     let write = crate::rustc::phase::stopped(&world, "build", &[root.join("rust/a/Cargo.toml")]);
-    let ended = l7r_os::steps::Ended {
+    let ended = karo_os::steps::Ended {
         step: "build".to_owned(),
         span: (std::time::SystemTime::now(), std::time::SystemTime::now()),
         code: 143,

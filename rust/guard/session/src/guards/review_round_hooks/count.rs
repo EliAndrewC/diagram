@@ -8,8 +8,8 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use super::{hit, re};
-use l7r_base::state::field;
-use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS, SETTLER, TEXT};
+use karo_base::state::field;
+use karo_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS, SETTLER, TEXT};
 
 // A block key's task list: that of a heading (`### T05, T06 Approach`), or of a removed block's heading behind its marker
 // (`(removed) ### T24 (...)`).
@@ -117,7 +117,7 @@ impl<'de> serde::Deserialize<'de> for SlimReview {
 #[cfg(test)]
 pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
     rounds_in(
-        block_reviews(&l7r_records::features::review_record::path(feature_dir)).as_ref(),
+        block_reviews(&karo_records::features::review_record::path(feature_dir)).as_ref(),
         task,
         repair_of(feature_dir, task).as_deref(),
     )
@@ -131,7 +131,7 @@ pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
         r"(?m)^#{{2,4}}\s+{} repair r(\d+)\b",
         fancy_regex::escape(task)
     ));
-    let plan = l7r_records::features::archive::plan_parts::full(d);
+    let plan = karo_records::features::archive::plan_parts::full(d);
     heads
         .captures_iter(&plan)
         .map_while(Result::ok)
@@ -223,7 +223,7 @@ fn rows_of<'v>(doc: Option<&'v Value>, task: &str, repair: Option<&str>) -> Rows
     // A round of the task's unfilled stub (its first heading still `### <task> (<why: ...>)`, as `make task-add` writes it) is no
     // round of a section, so the count stops there as at a CLEAR. A stub rides in other tasks' reviews, and their BLOCKED rounds
     // are not its own.
-    let stub = format!("### {task} {}", l7r_os::plan_text::STUB_TITLE);
+    let stub = format!("### {task} {}", karo_os::plan_text::STUB_TITLE);
     let unwritten = |r: &Value| keys(r).iter().any(|s| *s == stub);
     let own = |r: &Value| {
         keys(r).iter().all(|s| {

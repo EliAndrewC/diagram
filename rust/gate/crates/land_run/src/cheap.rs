@@ -7,14 +7,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_task_tick::tick::Section;
-use l7r_records::features::{rulings, splitlines};
-use l7r_text::py_text::strip;
+use karo_gate_task_tick::tick::Section;
+use karo_records::features::{rulings, splitlines};
+use karo_text::py_text::strip;
 
 use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;
 
-// Its name in the tooling home (`l7r_os::tooling_home`).
+// Its name in the tooling home (`karo_os::tooling_home`).
 const PHASE_TEMPLATE: &str = "templates/phase-checklist.md";
 static PHASE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*phase:\s*([a-z_]+)\s*$"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[([ xX])\] (\d\. \*\*[^*]+\*\*)"));
@@ -22,7 +22,7 @@ static FILED_INTO: LazyLock<Regex> =
     LazyLock::new(|| re(r"filed into (\S+) [ST]\d+(?:; commit (\S+) and)?"));
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A reply as a command's run is read: its code, its stdout then its stderr.
@@ -43,8 +43,8 @@ const CLAIMS: &str = "claims-gate.sh";
 // The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
 const RANGED: [&str; 2] = ["review-gate.sh", "plan-gate.sh"];
 // The variable that tells the checks that read their own delta the hand-in base: `push-checks`, `entry-gate.sh`'s `record-owed`
-// and the claims gate, each through `l7r_gate_core::delta_base`.
-const DELTA_BASE: &str = l7r_gate_core::delta_base::VAR;
+// and the claims gate, each through `karo_gate_core::delta_base`.
+const DELTA_BASE: &str = karo_gate_core::delta_base::VAR;
 
 // The first pass's two modes: the landing's, and the hand-in's in a builder's tree. At hand-in the delta is the working tree
 // against `base`, and the records are written into the tree uncommitted. It asks what the builder can answer: each task's tick
@@ -71,8 +71,8 @@ pub(super) const AFTER_GATE: [&str; 2] = ["gate-stamp selftest", "gate-stamp"];
 pub(super) const OWN_FORM: [&str; 1] = ["ledger-owed"];
 
 impl Land {
-    // `l7r-gate claims --root <root> --delta-base=<base> <args>`, asked of the project's list: the hand-in's base, or an empty one. This
-    // process is never handed the `L7R_DELTA_BASE` the gates are, so the base is always given: an export of that variable then never
+    // `karo-gate claims --root <root> --delta-base=<base> <args>`, asked of the project's list: the hand-in's base, or an empty one. This
+    // process is never handed the `KARO_DELTA_BASE` the gates are, so the base is always given: an export of that variable then never
     // narrows a landing.
     pub fn claims(&self, args: &[&str]) -> Result<(i32, String), String> {
         let root = self.root.to_string_lossy().into_owned();
@@ -102,7 +102,7 @@ impl Land {
         }
     }
 
-    // `l7r-gate reviews ledger-owed <args>`, in process, run from the root as the command is.
+    // `karo-gate reviews ledger-owed <args>`, in process, run from the root as the command is.
     fn ledger(&self, args: &[&str]) -> (i32, String) {
         let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
         said(self.inproc.ledger(&args, &self.root))
@@ -113,13 +113,13 @@ impl Land {
     // the rows of its own tasks' passes and of every pass no other landing writes; another open task's plan review is left to
     // that task's landing (`reviews`' `ledger_passes/left.rs`).
     //
-    // A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
+    // A lane batch's ask (`KARO_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
     // session's to the session's own filing (`left/lane.rs`); the variable reaches the ask in process. A hand-in's ask, whose root
     // is the pool tree the registry holds for `tasks`, counts only those tasks' passes the same way (`left/hand_in.rs`), by the
     // registry alone.
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
-        let ledger = self.root.join(l7r_records::ledger::folder::DIR);
+        let ledger = self.root.join(karo_records::ledger::folder::DIR);
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());
         let asked = [
             "--ledger",
@@ -162,7 +162,7 @@ impl Land {
             let named = FILED_INTO.captures(&out).ok().flatten();
             let rel = named.as_ref().map_or_else(
                 || rel_of(&self.root, d),
-                |m| l7r_gate_core::spec_dir::rel(&self.root, &m[1]),
+                |m| karo_gate_core::spec_dir::rel(&self.root, &m[1]),
             );
             // the task's own file, which the reply names, taken out of the landing's tree with the row
             let task = named
@@ -326,7 +326,7 @@ impl Land {
         }
         for g in groups {
             // one row, though several features owe it: the refusal names no feature
-            let began = l7r_event_log::guards::event_log_hooks::began();
+            let began = karo_event_log::guards::event_log_hooks::began();
             let owed = self.ledger_refusal(&g.d, &g.tasks);
             self.pass_line("ledger", began, 0);
             if !owed.is_empty() && !stops.contains(&owed) {
@@ -382,14 +382,14 @@ impl Land {
         &self,
         (g, batch): (
             &Group,
-            &[l7r_gate_reviews::reviews::closing::landing::Ticked],
+            &[karo_gate_reviews::reviews::closing::landing::Ticked],
         ),
         note: &str,
         section: Section,
         held: &super::named::Held,
     ) -> Result<Vec<String>, String> {
         let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
-        let text = l7r_records::features::tasks::open_text(d)?;
+        let text = karo_records::features::tasks::open_text(d)?;
         // the feature's whole plan, read once for all its tasks and only where one is asked of its files
         let plan = std::cell::OnceCell::new();
         let mut by_why: Vec<(String, Vec<String>)> = Vec::new();
@@ -403,7 +403,7 @@ impl Land {
         // none are asked of a lane batch: a landing ticks nothing, and each box's checks are asked where the hand-in ticks it.
         // Asked here they would guard no tick, and could hold a whole batch for a round arbiter's fix opened since
         let lane =
-            self.hand_in.borrow().is_none() && !strip(&self.root.var("L7R_LANE_BATCH")).is_empty();
+            self.hand_in.borrow().is_none() && !strip(&self.root.var("KARO_LANE_BATCH")).is_empty();
         let rows: Vec<(String, String, String)> = if lane {
             tasks
                 .iter()
@@ -411,7 +411,7 @@ impl Land {
                 .collect()
         } else {
             let env = self.tick_env();
-            l7r_gate_task_tick::tick::checks_of(
+            karo_gate_task_tick::tick::checks_of(
                 &self.root,
                 d,
                 note,
@@ -486,11 +486,11 @@ impl Land {
             // a landing
             let pending = self.pending_message.borrow().clone();
             let told = [
-                ("L7R_LAND_TICKS", ticks),
+                ("KARO_LAND_TICKS", ticks),
                 (DELTA_BASE, base.unwrap_or("")),
-                (l7r_gate_core::pending_message::VAR, pending.as_str()),
+                (karo_gate_core::pending_message::VAR, pending.as_str()),
             ];
-            let began = l7r_event_log::guards::event_log_hooks::began();
+            let began = karo_event_log::guards::event_log_hooks::began();
             let (rc, out) = self.run(&cmd, &told)?;
             self.pass_line(gate, began, rc);
             if rc == 0 {
@@ -526,7 +526,7 @@ impl Land {
     fn short_close_ok(&self) -> Option<String> {
         // ESCAPE RECORDED ELSEWHERE: CLOSE_OK
         let given = self.root.var("CLOSE_OK");
-        let short = !given.is_empty() && !l7r_base::escape::enough(strip(&given));
+        let short = !given.is_empty() && !karo_base::escape::enough(strip(&given));
         short.then(|| "CLOSE_OK needs a REASON, not just a value: two words and eight characters, saying why this feature closes without what closing owes".to_owned())
     }
 
@@ -539,12 +539,12 @@ impl Land {
         let mut cmd = vec![gate.as_str()];
         cmd.extend(push_rows(&root));
         // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
-        if l7r_base::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
+        if karo_base::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
             cmd.extend(["--skip", "closing"]);
         }
         let base = self.hand_in.borrow().clone().unwrap_or_default();
         let told = [
-            ("L7R_LAND_TICKS", ticks),
+            ("KARO_LAND_TICKS", ticks),
             ("SPECIFY_FEATURE", &name_of(d)),
             (DELTA_BASE, &base),
         ];
@@ -580,7 +580,7 @@ impl Land {
             return Ok(String::new());
         };
         let rel = format!("{}/phases/{stage}.md", rel_of(&self.root, d));
-        let at = l7r_os::tooling_home::path(&self.root, PHASE_TEMPLATE);
+        let at = karo_os::tooling_home::path(&self.root, PHASE_TEMPLATE);
         let template = py_read(&at)?;
         let boxes = boxes_in(&template);
         if !self.root.join(&rel).is_file() {
@@ -608,7 +608,7 @@ impl Land {
         let changed: Vec<String> = self
             .delta_names()?
             .into_iter()
-            .filter(|n| n.starts_with("rust/") || n.starts_with(l7r_text::data_dir::path("")))
+            .filter(|n| n.starts_with("rust/") || n.starts_with(karo_text::data_dir::path("")))
             .collect();
         if changed.is_empty() {
             return Ok(String::new());
@@ -653,7 +653,7 @@ pub fn push_row(out: &str) -> String {
 
 // A refused gate as the first pass says it.
 fn gate_said(gate: &str, out: &str) -> String {
-    format!("{gate}: {}", l7r_gate_cohort::push::heads(out))
+    format!("{gate}: {}", karo_gate_cohort::push::heads(out))
 }
 
 // The landing's first-pass row of the gate script `gate` that refused saying `out`, with the claims checks `in_flight`: none for
@@ -677,7 +677,7 @@ fn every_row_said(out: &str) -> String {
         .into_iter()
         .partition(|l| l.starts_with("sync-with-main: "));
     if rows.is_empty() {
-        return l7r_gate_cohort::push::heads(&rest.join("\n"));
+        return karo_gate_cohort::push::heads(&rest.join("\n"));
     }
     rows.into_iter().map(strip).collect::<Vec<_>>().join(" | ")
 }
@@ -687,7 +687,7 @@ fn phase_of(d: &Path, text: &str, task: &str) -> Option<String> {
     if !name_of(d).starts_with("444-") {
         return None;
     }
-    let own = l7r_records::features::task_view::own_text(d, task);
+    let own = karo_records::features::task_view::own_text(d, task);
     let block = task_block(text, task) + &own;
     PHASE
         .captures(&block)
@@ -702,7 +702,7 @@ fn task_block(text: &str, task: &str) -> String {
         r"(?ms)^- \[[ xX]\] {}\b.*?(?=^- \[|\z)",
         fancy_regex::escape(task)
     );
-    l7r_text::regex::build(&pattern)
+    karo_text::regex::build(&pattern)
         .ok()
         .and_then(|r| r.find(text).ok().flatten())
         .map_or_else(String::new, |m| m.as_str().to_owned())

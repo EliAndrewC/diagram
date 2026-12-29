@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_gate_plan::plan::questions::past_cases::LOG;
+use karo_gate_plan::plan::questions::past_cases::LOG;
 
 use super::super::cli;
 use crate::checks::tests::{git, put, repo};
@@ -35,9 +35,9 @@ fn promoted(dir: &Path, hour: usize) {
         .unwrap();
     assert!(took.success());
     let tip = git(dir, &["rev-parse", "refs/heads/develop"]);
-    let log = l7r_text::names::lane_dir(&dir.join(".git"));
+    let log = karo_text::names::lane_dir(&dir.join(".git"));
     std::fs::create_dir_all(&log).unwrap();
-    let log = log.join(l7r_text::names::LANE_LOG);
+    let log = log.join(karo_text::names::LANE_LOG);
     let had = std::fs::read_to_string(&log).unwrap_or_default();
     let line = format!(
         "{{\"utc\":\"{utc}\",\"event\":\"promoted\",\"develop\":\"{}\"}}\n",

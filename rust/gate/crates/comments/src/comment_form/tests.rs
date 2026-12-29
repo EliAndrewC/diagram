@@ -2,7 +2,7 @@
 
 use super::only::{comments_only, work_base, HAND_IN_REFS};
 use super::{doc_marks, item_doc, module_header, opener, plain, text};
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use karo_gate_core::ci::fixtures::{commit, git, repo};
 
 // Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
@@ -122,7 +122,7 @@ fn a_held_tree_s_work_is_read_from_its_start_or_from_head_while_its_hand_in_stan
     let held = |tree: &std::path::Path| {
         let entry = serde_json::json!({"tree": tree, "feature": "9001", "tasks": ["T1", "489:T2"], "start": "develop", "base": start});
         let pool = serde_json::json!({ "trees": [entry] });
-        std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+        std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
     };
     held(&root);
     assert_eq!(work_base(&common, &root), Some(start.clone()));

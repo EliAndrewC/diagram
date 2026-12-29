@@ -1,4 +1,4 @@
-// `l7r-gate check procedures` passes a tree whose procedure files are whole and refuses one naming each broken file.
+// `karo-gate check procedures` passes a tree whose procedure files are whole and refuses one naming each broken file.
 
 use super::cli;
 
@@ -9,7 +9,7 @@ fn run(args: &[&str]) -> super::Outcome {
 // Asserts PROCEDURE_BY_TASK_KIND.close_out_replaces_review.
 #[test]
 fn whole_files_pass_a_broken_one_is_refused_and_a_bad_form_is_usage() {
-    let d = l7r_os::tempdir::TempDir::new("check-procedures");
+    let d = karo_os::tempdir::TempDir::new("check-procedures");
     let root = d.path().to_string_lossy().into_owned();
     let said = run(&[&root]);
     assert_eq!(

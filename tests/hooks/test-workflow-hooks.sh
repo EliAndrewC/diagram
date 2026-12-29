@@ -27,7 +27,7 @@ cat > "$T/stub.sh" <<EOF
 #!/bin/bash
 p="\$(cat)"; printf '%s\n' "\$p" >> "$SEEN"
 grep -q 'REFUSE-ME' <<< "\$p" && { echo "BLOCKED by the stub guard: its own words" >&2; exit 2; }
-[ "\${L7R_WAVE_UNIT:-}" = 1 ] || { echo "the unit came without L7R_WAVE_UNIT" >&2; exit 2; }
+[ "\${KARO_WAVE_UNIT:-}" = 1 ] || { echo "the unit came without KARO_WAVE_UNIT" >&2; exit 2; }
 exit 0
 EOF
 chmod +x "$T/stub.sh"

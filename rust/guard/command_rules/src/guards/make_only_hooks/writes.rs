@@ -3,8 +3,8 @@
 use super::*;
 use crate::guards::guard_file_hooks::{main_checkout, permitted, scratch};
 use crate::guards::readme_hooks::{through_dir, through_git, Sought};
-use l7r_project::Kept;
-use l7r_tree_walk::tree::written::conflict_side;
+use karo_project::Kept;
+use karo_tree_walk::tree::written::conflict_side;
 
 // The patterns over the text, for what the shell walk cannot see (a write inside `find -exec`) or cannot place. A name ends at a space,
 // the end or a separator, so `do sed -i s/a/b/ Makefile; done` is caught too. Each is searched only in a text holding the word every
@@ -417,7 +417,7 @@ pub(super) fn holds(segment: &[String], said: &[String]) -> bool {
 }
 
 // Whether a name `clean` binds to a binary's path is run at a command position of `text` (its quotes kept, so `"$b"` is read):
-// `b=~/x/l7r-guard; $b --version` runs a binary whose path stands only in the binding.
+// `b=~/x/karo-guard; $b --version` runs a binary whose path stands only in the binding.
 pub(super) fn bound_run(clean: &str, text: &str) -> bool {
     BOUND
         .captures_iter(clean)

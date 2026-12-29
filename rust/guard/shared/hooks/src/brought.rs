@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_os::tool::{ask, Said};
-use l7r_tree_walk::tree::written::{git_operands, GitWrite};
+use karo_os::tool::{ask, Said};
+use karo_tree_walk::tree::written::{git_operands, GitWrite};
 
 // The files a git answer names, NUL between them; None where git refused.
 #[must_use]

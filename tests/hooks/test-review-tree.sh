@@ -22,7 +22,7 @@ unset REVIEW_TREE_OK
 S=$T/stub; mkdir -p "$S"
 cat > "$S/gate" <<'EOF'
 #!/usr/bin/env bash
-# the stub l7r-gate.sh: owed from $STUB/owed, $STUB/why, $STUB/undrawn; the key from $STUB/key; the snapshot a line a unit
+# the stub karo-gate.sh: owed from $STUB/owed, $STUB/why, $STUB/undrawn; the key from $STUB/key; the snapshot a line a unit
 d=$STUB
 # the bundle's own files: the real attribution (461 T36)
 [ "$1" = own-split ] && exec "$REAL_GATE" "$@"
@@ -86,9 +86,9 @@ printf 'generated\n' > "$C/d.txt"; mkdir -p "$C/specs/open/features/900-x"; prin
   printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T2","path":"%s/b.txt"}\n' "$now" "$C"
   printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T1","path":"%s/specs/open/features/900-x/plan.md"}\n' "$now" "$C"
 } > "$EV/900-x.jsonl"
-STUB=$S; REAL_GATE=$REPO/scripts/gates/l7r-gate.sh; export STUB REAL_GATE
+STUB=$S; REAL_GATE=$REPO/scripts/gates/karo-gate.sh; export STUB REAL_GATE
 echo K1 > "$S/key"
-run() { ( cd "$C" && L7R_EVENTS_DIR=$EV REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make \
+run() { ( cd "$C" && KARO_EVENTS_DIR=$EV REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make \
   bash scripts/gates/review-tree.sh 900-x "T1" "$@" ) > "$T/out" 2>&1; echo $?; }
 gate_rec() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(d.get(sys.argv[2]))' "$CM/review-trees/$1.json" "$2"; }
 wait_state() { for _ in $(seq 1 200); do [ "$(gate_rec "$1" state)" != running ] && return; sleep 0.05; done; }

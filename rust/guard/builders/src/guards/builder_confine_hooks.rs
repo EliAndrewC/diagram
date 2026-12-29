@@ -4,26 +4,26 @@
 // copied from the session's paths, lands in that clone. The builder's tree then lacks its own work, and a landing meets the work in the
 // clone as an uncommitted change that is nobody's.
 //
-// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief, the first row of its own transcript (`l7r_lane_facts::context::brief`),
-// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`l7r_lane_facts::builder_brief::parse`); and a headless builder
-// (`l7r_lane_facts::context::headless`), which has no `agent_id`: a session that the lane's runner or another session started, with the marker
-// in its first prompt. Its tree is the one the pool's registry (`l7r_text::builder_pool`, in the common git directory of the marker's
+// WHO IS CONFINED: a subagent (a payload with `agent_id`) whose brief, the first row of its own transcript (`karo_lane_facts::context::brief`),
+// holds the `BUILDER-BRIEF` marker `make builder-brief` prints (`karo_lane_facts::builder_brief::parse`); and a headless builder
+// (`karo_lane_facts::context::headless`), which has no `agent_id`: a session that the lane's runner or another session started, with the marker
+// in its first prompt. Its tree is the one the pool's registry (`karo_text::builder_pool`, in the common git directory of the marker's
 // tree) holds for the marker's feature and any of its tasks. The marker's word alone is not enough: a tree released at the hand-in and
 // handed to another task is no longer this builder's. The main session and an agent with no marker pass. So do a brief that cannot be
 // read, a marker whose tree has no git directory and a clone with no registry: a guard that cannot see the pool does not guess at it.
 //
 // WHAT IS REFUSED: a write outside the places the builder may write, by the Edit, Write or `NotebookEdit` tool or by a Bash command.
-// What a command writes is read by `l7r_tree_walk::tree::written`, as the coordinator's guard reads it (a redirect, `sed -i`, `tee`,
+// What a command writes is read by `karo_tree_walk::tree::written`, as the coordinator's guard reads it (a redirect, `sed -i`, `tee`,
 // `cp`, `mv`, a git write's files, a Python literal). `stray.rs` adds a directory that a file tool names, and the known start of a path
 // the walk can read only in part. The places it may write:
 // - its tree;
-// - Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad), `/tmp/l7r-check` and `/dev` (`/dev/null`);
+// - Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad), `/tmp/karo-check` and `/dev` (`/dev/null`);
 // - its own tasks' scratch files, `/tmp/<feature>-t<n>-*`, which its brief names, `/tmp/<feature>-t<n>.*` too, and no other task's;
 // - their large scratch, by the same name on the external drive, `/ext/builds/scratch/<feature>-t<n>-*`, and on the repository's own disk,
-//   `<common git directory>/l7r-tmp-kept/builders/<feature>-t<n>-*` (`builder_brief::large_scratch_homes`);
+//   `<common git directory>/karo-tmp-kept/builders/<feature>-t<n>-*` (`builder_brief::large_scratch_homes`);
 // - the build folder of a copy of the tree it made there, `~/.cache/l7r-cargo-target/<feature>-t<n>-*`, named for the copy;
 // - a directory `mktemp` makes, where no git tree holds it;
-// - its handoff and report directories in the common git directory (`l7r-handoffs/`, `l7r-reports/`), which its brief names.
+// - its handoff and report directories in the common git directory (`karo-handoffs/`, `karo-reports/`), which its brief names.
 // The rest of the common git directory is written by the tooling's own commands (`make task-add`, `make builder-done`). A make recipe
 // makes those writes and no word of the command names them, so they pass unseen. The refusal names the builder's tree and, where the file
 // lies in another tree (the session's clone, another pool tree), the same path in the builder's own.
@@ -51,17 +51,17 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::escape::{enough, escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::builder_brief;
-use l7r_lane_facts::{context::brief, context::builder_transcript};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::builder_pool;
-use l7r_text::layout;
-use l7r_tree_walk::tree::realpath;
-use l7r_tree_walk::tree::written::written;
+use karo_base::escape::{enough, escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_lane_facts::builder_brief;
+use karo_lane_facts::{context::brief, context::builder_transcript};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::builder_pool;
+use karo_text::layout;
+use karo_tree_walk::tree::realpath;
+use karo_tree_walk::tree::written::written;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -85,16 +85,16 @@ pub(crate) const TOKEN: &str = "BUILDER_CONFINE_OK";
 
 // The places outside its tree any builder may write, by prefix: Claude's own scratch root (the scratchpad lies under it), the
 // check scratch the tooling names, and the devices.
-const OPEN: [&str; 3] = ["/tmp/claude-", "/tmp/l7r-check", "/dev/"];
+const OPEN: [&str; 3] = ["/tmp/claude-", "/tmp/karo-check", "/dev/"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     let open: Vec<String> = OPEN.iter().map(|p| (*p).to_owned()).collect();
     judge(event, session, &open, &home)
 }
 
 // The common git directory's state a builder writes by hand: its handoff and its report (the brief names both).
-const STATE_DIRS: [&str; 2] = ["l7r-handoffs", "l7r-reports"];
+const STATE_DIRS: [&str; 2] = ["karo-handoffs", "karo-reports"];
 
 // A confined builder: its marker, the tree the registry holds for its task (None once released), the common git directory and
 // the session's grant from its brief.
@@ -117,7 +117,7 @@ struct Builder {
 // The builder behind `input`, or None where the call is no pool builder's or its pool cannot be read.
 fn builder(input: &Value) -> Option<Builder> {
     // a subagent's own transcript, or a headless builder's session transcript
-    let (_, own) = builder_transcript(input, l7r_lane_facts::agent::headless_here())?;
+    let (_, own) = builder_transcript(input, karo_lane_facts::agent::headless_here())?;
     let text = brief(&own);
     let marker = builder_brief::parse(&text)?;
     let common = layout::common_dir(&marker.tree)?;
@@ -165,7 +165,7 @@ pub(crate) fn briefed_tree_of(input: &Value) -> Option<PathBuf> {
 
 // The builder whose own call `input` is.
 fn caller(input: &Value) -> Option<Builder> {
-    if field(input, "agent_id").is_empty() && !l7r_lane_facts::agent::headless_here() {
+    if field(input, "agent_id").is_empty() && !karo_lane_facts::agent::headless_here() {
         return None;
     }
     builder(input)
@@ -375,7 +375,7 @@ fn fired(event: &Event, session: &Session, what: &str, rule: &str) {
 // What a runner-started builder's call gets for its wait (`wait.rs`); `moved`: it is about to run in the foreground.
 fn held_wait(event: &Event, input: &Value, moved: bool) -> Option<wait::Held> {
     if !field(&event.input, "agent_id").is_empty()
-        || !l7r_lane_facts::agent::headless_here()
+        || !karo_lane_facts::agent::headless_here()
         || (!moved && input.get("run_in_background") == Some(&Value::Bool(true)))
     {
         return None;
@@ -386,7 +386,7 @@ fn held_wait(event: &Event, input: &Value, moved: bool) -> Option<wait::Held> {
     }
     let b = builder(&event.input)?;
     let id = field(&event.input, "tool_use_id");
-    wait::held(&call, id, &b.own, l7r_os::iso::now())
+    wait::held(&call, id, &b.own, karo_os::iso::now())
 }
 
 // The refusal of a light builder's call `cmd` that builds; None passes it.
@@ -478,7 +478,7 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
     let shell = event.tool() == "Bash";
     let cmd = field(input, "command");
     // the cheap screen: neither a subagent nor a session the lane's runner or another session started, so no file is read
-    if field(&event.input, "agent_id").is_empty() && !l7r_lane_facts::agent::headless_here() {
+    if field(&event.input, "agent_id").is_empty() && !karo_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     let read = plan::read(event.tool(), input);
@@ -628,9 +628,9 @@ fn whole_verdict(
 ) -> Option<Vec<Answer>> {
     let b = builder(&event.input)?;
     let bar = whole::bar_at(
-        l7r_lane::tiers::read_bar(&b.common)?,
+        karo_lane::tiers::read_bar(&b.common)?,
         &b.own,
-        l7r_lane_facts::knobs::context_cap_at(&b.home),
+        karo_lane_facts::knobs::context_cap_at(&b.home),
     );
     let over = whole::over(read, bar, &b.brief);
     if over.is_empty() {

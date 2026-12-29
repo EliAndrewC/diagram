@@ -1,4 +1,4 @@
-// A pull of main keeps no closed task's stale stub: `l7r-gate land --pull-stubs <before>`, run by `scripts/sync-with-main.sh` after each
+// A pull of main keeps no closed task's stale stub: `karo-gate land --pull-stubs <before>`, run by `scripts/sync-with-main.sh` after each
 // pull of main and after the coordinator tree's merge of `develop`, `<before>` the clone's HEAD before that one merge. It reads HEAD's
 // own merge alone, so two merges are asked one after the other, never once for both. Where the pull made a merge commit (HEAD's first
 // parent is `<before>`, a second beside it), each `specs/open/features/*/plan.md` either parent changed loses the unfilled stub of each
@@ -15,7 +15,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::unfinished::lines;
 use super::paths::feature_dir;

@@ -3,12 +3,12 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done, tick};
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::task_view::set_field;
+use karo_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done, tick};
+use karo_os::tempdir::TempDir;
+use karo_records::features::task_view::set_field;
 
 use crate::held::bare as repo;
-use l7r_gate_core::write_executable;
+use karo_gate_core::write_executable;
 
 use super::super::refused_on_develop;
 use super::{brought, brought_to_develop, named, sought, Change, Files, Moved, Row};
@@ -148,7 +148,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
         "whole-money",
         &[
             (BACKFILL, row),
-            (l7r_project::FILE, super::super::tests::ROLLING),
+            (karo_project::FILE, super::super::tests::ROLLING),
         ],
     );
     // a row moved whole to a part, or one added, takes none out
@@ -160,9 +160,9 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
     assert_eq!(brought(&root, &start, &moved).unwrap(), [""; 0]);
     let missing = on(&root, &[(part, "")]);
     let said = brought(&root, &start, &missing).unwrap_err();
-    assert!(said.contains("l7r-gate.sh"), "{said}");
+    assert!(said.contains("karo-gate.sh"), "{said}");
     // the launcher's own check a stand-in: an amount is owed where the backfill does not name it
-    let launcher = root.join("scripts/gates/l7r-gate.sh");
+    let launcher = root.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
     let ask = |script: &str| {
         write_executable(&launcher, &format!("#!/bin/sh\n{script}\n"));
@@ -177,7 +177,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
     let broken = ask("echo 'no build' >&2; exit 2").unwrap_err();
     assert_eq!(broken, "the record's money check did not run: no build");
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
+    karo_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
     assert_eq!(brought(&root, &start, &missing).unwrap_err(), broken);
 }
 

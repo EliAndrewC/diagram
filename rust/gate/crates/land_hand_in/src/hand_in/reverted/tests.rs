@@ -1,7 +1,7 @@
 // What a revert accounts for: the code the work changes, never other lines of its file, and never a commit that only takes lines
 // out. The whole way through is the lane's flow test, `flow/tests/onto_staging.rs`.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::super::tests::has;
 use super::super::tests::{commit, pool};

@@ -1,6 +1,6 @@
 // A kept file newly opened under `docs/` goes in with the filing.
 
-use l7r_gate_core::ci::fixtures::{git, put, settings_before, settings_moved};
+use karo_gate_core::ci::fixtures::{git, put, settings_before, settings_moved};
 
 use super::{with_a_foreign_draft, World, SPEC_MD, STAGING, UNSET};
 

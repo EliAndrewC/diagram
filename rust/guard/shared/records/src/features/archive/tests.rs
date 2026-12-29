@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use super::*;
-use l7r_os::plan_text::task_sections;
-use l7r_os::tempdir::TempDir;
+use karo_os::plan_text::task_sections;
+use karo_os::tempdir::TempDir;
 
 // A plan section of about `bytes` bytes under `heading`, in lines of 100 bytes as a record's prose stands, since a cut falls at a
 // line break.
@@ -318,7 +318,7 @@ fn a_review_part_is_read_for_its_task_beside_the_live_record() {
 
 // `git <args>` in `at`, asserted to succeed.
 fn git_in(at: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
     said.out
 }
@@ -392,7 +392,7 @@ fn an_io_error_names_its_path() {
     assert_eq!(io(Path::new("b"), ran).err(), Some("b: no git".to_owned()));
 }
 
-// A feature's records are held within the md-size bar (`l7r-gate check md-size`, 20,000 bytes): a flat record past it folds at a
+// A feature's records are held within the md-size bar (`karo-gate check md-size`, 20,000 bytes): a flat record past it folds at a
 // tick unasked, and every part a fold writes is within it, its header line counted. A task larger than the bar is cut at line
 // breaks into parts of its own, each named for it, so its reader still opens it whole.
 // Asserts PLAN_READ_BY_SECTION.records_cut.

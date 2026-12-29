@@ -1,21 +1,21 @@
-// The gate's program for the landing's verbs, `l7r-gate-land`: those of [`VERBS`]. Being a program of its own, it is built
+// The gate's program for the landing's verbs, `karo-gate-land`: those of [`VERBS`]. Being a program of its own, it is built
 // without the lane's crates. A verb that is not a landing (a hand-in, a carry, a tick, a filing) runs here, and the lane's steps
 // after it are asked through the launcher ([`Remote`]), only where the lane would do something. A landing, or its stop, is handed
-// over whole, because it runs under the lane's hold, which lives in the lane's crates. `l7r-gate` answers the same verbs through
+// over whole, because it runs under the lane's hold, which lives in the lane's crates. `karo-gate` answers the same verbs through
 // [`dispatch_with`], with the lane in process.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_land::lane_door::{HeldLanding, LaneSteps};
-use l7r_gate_land_run::HandHold;
-use l7r_gate_program::lane_ask;
+use karo_gate_core::Reply;
+use karo_gate_land::lane_door::{HeldLanding, LaneSteps};
+use karo_gate_land_run::HandHold;
+use karo_gate_program::lane_ask;
 use serde_json::{json, Value};
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-gate-land";
+pub const NAME: &str = "karo-gate-land";
 
-// The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `land` arm, word for word (a test in `rust/gate/src/tests.rs`
+// The verbs this program answers: `scripts/gates/karo-gate.sh`'s `land` arm, word for word (a test in `rust/gate/src/tests.rs`
 // holds the two equal).
 pub const VERBS: &[&str] = &["land", "tick", "backup-push", "meets-staging"];
 
@@ -31,7 +31,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
 // [`dispatch`] from `cwd`, the lane's steps asked of `lane`.
 #[must_use]
 pub fn dispatch_with(args: &[String], lane: &dyn LaneSteps, cwd: &Path) -> Option<Reply> {
-    let land = |words: &[String]| l7r_gate_land::lane_door::land_or_hand_in(words, cwd, lane);
+    let land = |words: &[String]| karo_gate_land::lane_door::land_or_hand_in(words, cwd, lane);
     Some(match args.first()?.as_str() {
         // every form of the tick goes through the land crate's door, which files one made in the coordinator's tree
         // onto `staging`
@@ -39,9 +39,9 @@ pub fn dispatch_with(args: &[String], lane: &dyn LaneSteps, cwd: &Path) -> Optio
         "land" => land(&args[1..]),
         // the detached backup push, started after a move of staging or develop where that branch has stood ahead of `origin/main`
         // too long
-        "backup-push" => l7r_gate_land_base::backup::cli(&args[1..], cwd),
+        "backup-push" => karo_gate_land_base::backup::cli(&args[1..], cwd),
         // a builder's work asked, before it compiles, for the conflict its hand-in would stop on
-        "meets-staging" => l7r_gate_land::meets_staging(&args[1..], cwd),
+        "meets-staging" => karo_gate_land::meets_staging(&args[1..], cwd),
         _ => return None,
     })
 }
@@ -67,7 +67,7 @@ impl Remote {
 
 impl LaneSteps for Remote {
     fn held(&self, args: &[String], cwd: &Path, land: &HeldLanding<'_>) -> Reply {
-        if l7r_gate_land::verbs::is_verb(args) {
+        if karo_gate_land::verbs::is_verb(args) {
             return land(args, cwd, &Hold { lane: self, cwd });
         }
         // a landing, or its stop, runs whole on the other side, under the lane's hold
@@ -76,7 +76,7 @@ impl LaneSteps for Remote {
     }
     fn on_hand_in(&self, args: &[String], done: Reply, serves: bool, cwd: &Path) -> Reply {
         // only a hand-in that handed work in starts the lane's runner
-        // (`l7r_gate_lane_runner::runner::on_hand_in`)
+        // (`karo_gate_lane_runner::runner::on_hand_in`)
         if args.first().map(String::as_str) != Some("--hand-in") || !serves {
             return done;
         }
@@ -91,7 +91,7 @@ impl LaneSteps for Remote {
         cwd: &Path,
     ) -> Reply {
         // only a hand-in, a filing or a tick that passed and put a commit on `staging` starts the correctness tier's runner
-        // (`l7r_gate_lane_runner::runner::on_hand_in_check_tier`)
+        // (`karo_gate_lane_runner::runner::on_hand_in_check_tier`)
         let verb = args.first().map(String::as_str);
         let filed = matches!(
             verb,
@@ -129,11 +129,11 @@ impl HandHold for Hold<'_> {
 
 // Said where a verb asks the hold a landing places: nothing is placed or lifted.
 const NOT_A_LANDING: &str =
-    "l7r-gate-land: a hand landing's hold is placed by l7r-gate, which runs the landing (499 T38); this verb neither places nor lifts it\n";
+    "karo-gate-land: a hand landing's hold is placed by karo-gate, which runs the landing (499 T38); this verb neither places nor lifts it\n";
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

@@ -3,7 +3,7 @@
 // whenever work happens in that directory, so what a README holds is invisible to the next session unless it happens to look.
 // `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
-// Judged: the file a file tool names, and a Bash command's write targets as `l7r_tree_walk::tree`'s walk finds them, with the files that
+// Judged: the file a file tool names, and a Bash command's write targets as `karo_tree_walk::tree`'s walk finds them, with the files that
 // a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`), those either
 // reaches through a directory (`by_dir`), and those a merge, a patch or a stash brings (`by_merge`). A README written in
 // the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it, in a command a
@@ -24,18 +24,18 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 use crate::guards::make_only_hooks::interp;
 pub(crate) use by_dir::Sought;
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout;
-use l7r_text::shape::{shlex, triple_quoted_spans};
-use l7r_tree_walk::tree::{classify, git_valued, normpath, walk_judged, GitRun, Target};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout;
+use karo_text::shape::{shlex, triple_quoted_spans};
+use karo_tree_walk::tree::{classify, git_valued, normpath, walk_judged, GitRun, Target};
 
 pub const GUARD: Guard = Guard {
     name: "readme-hooks",
@@ -45,7 +45,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
@@ -86,11 +86,11 @@ static PY_WRITE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 // The name one README of a program is given while its place alone is asked for (`unplaced`).
-const ASKED: &str = "README.l7rasked";
+const ASKED: &str = "README.karoasked";
 // Where a program whose directory is unknown is taken to stand, so a path it spells in full is told from a relative one: deep enough
 // that a path's `..`s stay under its first part, `LOST_ROOT`.
-const LOST: &str = "/.l7r-readme-lost/d/d/d/d/d/d/d/d/d/d/d/d";
-const LOST_ROOT: &str = "/.l7r-readme-lost";
+const LOST: &str = "/.karo-readme-lost/d/d/d/d/d/d/d/d/d/d/d/d";
+const LOST_ROOT: &str = "/.karo-readme-lost";
 // A Python line that writes a file: a write, an open (its read-only opens exempt by the literal reader), a move or a removal.
 static PY_WRITES: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -111,18 +111,18 @@ const SHELLS: [&str; 4] = ["bash", "sh", "dash", "zsh"];
 static MAKES: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r#"\bgit((?:[ \t]+(?:(?:{})[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+|-(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+))*)[ \t]+(worktree[ \t]+add|clone)\b((?:[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+)*)"#,
-        l7r_text::spelled::GIT_VALUED.join("|")
+        karo_text::spelled::GIT_VALUED.join("|")
     ))
 });
 // The files a made work tree's call is written as, for the walk to resolve, each followed by the call's number (`made_trees`):
 // the source's, whose place says whether it is this project's, and the new work tree's own.
-const MADE: &str = ".l7r-readme-made.";
-const PLACE: &str = ".l7r-readme-place.";
+const MADE: &str = ".karo-readme-made.";
+const PLACE: &str = ".karo-readme-place.";
 // The word a `git worktree add` is asked by, its number after it, where the command names a `GIT_DIR`: the walk's own reading of the call
 // (`Walk.gits`) says which repository it lands in.
-const RUN: &str = "l7r-readme-run.";
-static PROBE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.l7r-readme-(made|place)\.(\d+)$"));
-// What the walk keeps of a segment (`l7r_tree_walk::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
+const RUN: &str = "karo-readme-run.";
+static PROBE: LazyLock<Regex> = LazyLock::new(|| re(r"/\.karo-readme-(made|place)\.(\d+)$"));
+// What the walk keeps of a segment (`karo_tree_walk::tree`'s `Target.segment`): a probe whose place it cannot resolve, cut there, has lost
 // its number.
 const SEGMENT_KEPT: usize = 120;
 // A quoted string held in a string's text (`'(tmp / "README.md").write_text(1)'`): the string is a program's text, not a path.
@@ -208,7 +208,7 @@ fn origin(git: &str) -> Option<String> {
 }
 
 // A remote's URL as the repository it names: its scheme and user dropped, an scp-style host's `:` a `/`, a trailing `/` and
-// `.git` dropped - `git@github.com:EliAndrewC/diagram.git` and `https://github.com/EliAndrewC/diagram` are one, compared whole,
+// `.git` dropped - `git@github.com:EliAndrewC/karo.git` and `https://github.com/EliAndrewC/karo` are one, compared whole,
 // so `.../diagram-research` is another.
 fn key(url: &str) -> String {
     let rest = url.split_once("://").map_or(url, |(_, r)| r);
@@ -598,7 +598,7 @@ fn probed(cmd: &str, mirror: Option<&str>) -> (String, Vec<bool>) {
         };
         urls.push(url);
         // a place relative to where git runs; none named (`git worktree add` alone) is one the walk cannot resolve
-        let place = place.map_or_else(|| "$L7R_README_NO_PLACE".to_owned(), |p| at_git(at, &p));
+        let place = place.map_or_else(|| "$KARO_README_NO_PLACE".to_owned(), |p| at_git(at, &p));
         format!("{asked}touch {source}/{MADE}{k} && touch {place}/{PLACE}{k}")
     });
     (probe.into_owned(), urls)
@@ -761,7 +761,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => {}
     }
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     let Some(found) = hit(event, &main, &home) else {
         return after::marked(event, &main);
     };

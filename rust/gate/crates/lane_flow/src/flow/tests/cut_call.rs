@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_os::signal::{send, Target, SIGKILL};
+use karo_os::signal::{send, Target, SIGKILL};
 
 use super::{handed, World, STAGING};
 
@@ -18,12 +18,12 @@ fn a_cut_hand_in_whose_test_is_gone_ends_and_leaves_no_process() {
     let at = w.root.display().to_string();
     let asked = Asked::of(&w);
     assert!(asked.cut(&asked.stand_in));
-    assert!(l7r_base::poll::named(&at));
+    assert!(karo_base::poll::named(&at));
     drop(w);
-    assert!(l7r_base::poll::until(
+    assert!(karo_base::poll::until(
         Duration::from_secs(30),
         Duration::from_millis(50),
-        || !l7r_base::poll::named(&at)
+        || !karo_base::poll::named(&at)
     ));
 }
 
@@ -40,7 +40,7 @@ impl Asked {
         std::fs::create_dir_all(&side).unwrap();
         // the run stands at its gate while the real hand-in does its work and frees the tree, then ends
         let at = side.display();
-        let stands = l7r_base::poll::stands(&side);
+        let stands = karo_base::poll::stands(&side);
         let recipe = format!(
             "builder-done:\n\t@echo ran >> {at}/count; touch {at}/began; until [ -e {at}/gate ] || ! {stands}; do sleep 0.05; done; echo handed in to the lane\n"
         );
@@ -71,7 +71,7 @@ impl Asked {
     fn cut(&self, script: &Path) -> bool {
         let mut call = self.call(script).process_group(0).spawn().unwrap();
         let began =
-            l7r_base::poll::until(Duration::from_secs(30), Duration::from_millis(20), || {
+            karo_base::poll::until(Duration::from_secs(30), Duration::from_millis(20), || {
                 self.side.join("began").exists()
             });
         assert!(send(Target::Group(call.id()), SIGKILL));
@@ -93,7 +93,7 @@ fn a_cut_hand_in_begun_by_an_older_script_answers_the_same_words_from_the_new_on
     let older = asked.side.join("older.sh");
     let then = now.replace(
         drops,
-        "then asked_words \"$@\"; echo L7R_GATE_STARTED=1; else",
+        "then asked_words \"$@\"; echo KARO_GATE_STARTED=1; else",
     );
     std::fs::write(&older, then).unwrap();
     let began = asked.cut(&older);

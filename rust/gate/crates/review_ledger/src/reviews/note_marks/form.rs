@@ -57,11 +57,11 @@ fn is_wait(on: &str) -> bool {
         || on
             .strip_prefix("GM: ")
             .is_some_and(|q| !q.trim().is_empty())
-        || l7r_text::py_text::is_standalone(on)
+        || karo_text::py_text::is_standalone(on)
         || requirement
         || on
             .split_once('.')
-            .is_some_and(|(f, t)| feature(f) && l7r_text::py_text::is_feature_task(t))
+            .is_some_and(|(f, t)| feature(f) && karo_text::py_text::is_feature_task(t))
 }
 
 // What a mark is judged against: the ledger's ids, the time now, and a finder for its evidence and for a file.

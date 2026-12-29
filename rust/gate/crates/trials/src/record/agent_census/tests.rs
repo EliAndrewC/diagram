@@ -21,9 +21,9 @@ fn turn(id: &str, model: &str, n: i64) -> String {
 }
 
 // A projects directory: one check run, two ad-hoc ones, a run outside the repository and one that never answered.
-fn projects(tag: &str) -> l7r_os::tempdir::TempDir {
+fn projects(tag: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    let run = "-diagram-x/s1/subagents";
+    let run = "-karo-x/s1/subagents";
     put(
         &root,
         &format!("{run}/agent-1.jsonl"),
@@ -68,7 +68,7 @@ fn projects(tag: &str) -> l7r_os::tempdir::TempDir {
         &format!("{run}/agent-4.meta.json"),
         r#"{"agentType": "fork", "model": "INHERIT"}"#,
     );
-    put(&root, "-diagram/s2/subagents/agent-5.jsonl", "");
+    put(&root, "-karo/s2/subagents/agent-5.jsonl", "");
     put(
         &root,
         "-other/s3/subagents/agent-6.jsonl",
@@ -76,7 +76,7 @@ fn projects(tag: &str) -> l7r_os::tempdir::TempDir {
     );
     put(
         &root,
-        "-diagram-x/s1/subagents/other.jsonl",
+        "-karo-x/s1/subagents/other.jsonl",
         &turn("m7", "m-opus", 10),
     );
     root
@@ -90,7 +90,7 @@ fn the_transcripts_are_this_repositorys_only() {
         .map(|p| p.strip_prefix(&root).unwrap().display().to_string())
         .collect();
     assert_eq!(names.len(), 5);
-    assert!(names[0].starts_with("-diagram/s2"), "{names:?}");
+    assert!(names[0].starts_with("-karo/s2"), "{names:?}");
     assert!(transcripts(&root.join("no-such")).is_empty());
 }
 
@@ -136,14 +136,10 @@ fn a_census_with_nothing_is_the_header_and_an_adhoc_row_with_a_named_model_shows
         Path::new("/x"),
     );
     assert_eq!(got.stdout.lines().count(), 2);
+    put(&root, "-karo/s/subagents/agent-1.jsonl", &turn("a", "m", 1));
     put(
         &root,
-        "-diagram/s/subagents/agent-1.jsonl",
-        &turn("a", "m", 1),
-    );
-    put(
-        &root,
-        "-diagram/s/subagents/agent-1.meta.json",
+        "-karo/s/subagents/agent-1.meta.json",
         r#"{"agentType": "Plan", "model": "opus"}"#,
     );
     let named = cli(
@@ -163,11 +159,7 @@ fn a_census_with_nothing_is_the_header_and_an_adhoc_row_with_a_named_model_shows
 fn the_default_root_is_under_home() {
     let home = crate::checks::scratch("ac-home");
     let root = home.join(".claude/projects");
-    put(
-        &root,
-        "-diagram/s/subagents/agent-1.jsonl",
-        &turn("a", "m", 1),
-    );
+    put(&root, "-karo/s/subagents/agent-1.jsonl", &turn("a", "m", 1));
     assert!(cli(&[], &home).stdout.contains("unknown"));
 }
 
@@ -257,7 +249,7 @@ fn the_json_and_the_record_are_written_as_python_writes_them() {
     let kept = std::fs::read_to_string(&record_file).unwrap();
     assert!(kept.starts_with("{\n \"keep\": {\n  \"value\": 1.5,\n  \"note\": \"caf\\u00e9\"\n },\n \"census.spec-fidelity.runs\": {\n  \"value\": 1,"), "{kept}");
     assert!(!kept.contains("census.old"));
-    assert!(kept.contains(&format!("\"command\": \"scripts/gates/l7r-gate.sh measure agent-census --until 2026-09-19 --record {c}\"")));
+    assert!(kept.contains(&format!("\"command\": \"scripts/gates/karo-gate.sh measure agent-census --until 2026-09-19 --record {c}\"")));
     assert!(kept.contains("\"census.adhoc.Explore.on_fable\": {\n  \"value\": 1,"));
     assert!(kept.contains("\"census.Explore.input_per_run\": {\n  \"value\": 1010,"));
 }

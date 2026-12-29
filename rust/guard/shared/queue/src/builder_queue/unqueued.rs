@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-// The closing and not-yet-open Status words, lowercased: [`l7r_records::features::CLOSING`]'s three, and the two that hold a feature back.
+// The closing and not-yet-open Status words, lowercased: [`karo_records::features::CLOSING`]'s three, and the two that hold a feature back.
 const NOT_OPEN: [&str; 5] = ["done", "superseded", "withdrawn", "deferred", "draft"];
 
 // Is the spec text `spec` open and its last verdict FAITHFUL?
@@ -48,7 +48,7 @@ pub fn held_back(spec: &str) -> Option<String> {
         Some(l) if l.contains("CHANGES REQUIRED") => {
             Some("its spec's last verdict is CHANGES REQUIRED, not FAITHFUL".to_owned())
         }
-        Some(l) if l7r_records::features::refusal::says_not_faithful(l) => {
+        Some(l) if karo_records::features::refusal::says_not_faithful(l) => {
             Some("its spec's last verdict is NOT FAITHFUL".to_owned())
         }
         Some(_) => None,
@@ -84,9 +84,9 @@ pub fn features(clone: &Path) -> Vec<String> {
 
 // [`features`] read afresh.
 fn read_features(clone: &Path) -> Vec<String> {
-    let dirs: Vec<_> = l7r_records::features::spec_dir::all(clone)
+    let dirs: Vec<_> = karo_records::features::spec_dir::all(clone)
         .into_iter()
-        .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        .filter(|d| karo_records::features::spec_dir::has_tasks(d))
         .collect();
     // the task index reads only the specs that moved since it kept them, and those in one git call
     let facts = super::task_index::spec_facts(&dirs);
@@ -97,9 +97,9 @@ fn read_features(clone: &Path) -> Vec<String> {
         .filter_map(|(d, _)| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .collect();
     // the standalone tasks have no spec to be ruled on: each is put forward as it is filed (498 T24)
-    let home = l7r_records::features::spec_dir::dir(clone, l7r_text::names::STANDALONE);
+    let home = karo_records::features::spec_dir::dir(clone, karo_text::names::STANDALONE);
     if home.is_dir() {
-        out.push(l7r_records::features::spec_dir::name(&home));
+        out.push(karo_records::features::spec_dir::name(&home));
     }
     out.sort();
     out

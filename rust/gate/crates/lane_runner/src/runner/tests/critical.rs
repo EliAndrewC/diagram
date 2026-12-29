@@ -1,4 +1,4 @@
-// The mark that gives a build the slot reserved for the critical path (`l7r_gate_rustc`'s `slot/critical.rs`). The correctness
+// The mark that gives a build the slot reserved for the critical path (`karo_gate_rustc`'s `slot/critical.rs`). The correctness
 // tier's checks and the landing gate carry it on the `make`s they run. Nothing else a runner starts may carry or inherit it,
 // neither a builder it dispatches nor its own tool's build, or the reserved slot would be shared with ordinary work.
 
@@ -6,7 +6,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_rustc_base::BUILD_CRITICAL;
+use karo_gate_rustc_base::BUILD_CRITICAL;
 
 use crate::ask::{in_tree, STRIPPED};
 

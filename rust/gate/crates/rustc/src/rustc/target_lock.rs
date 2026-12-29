@@ -8,7 +8,7 @@
 // very instant waits for no longer than that. The wait is the slot's own throughput
 // rule, never a refusal: its ceiling, notice and poll are the slot's knobs, past the ceiling the call goes on to its slot all the
 // same (said), and a lock file missing or one that cannot be locked, or no slots on the machine (a run under a holder,
-// `L7R_BUILD_SLOTS=0`) is no wait.
+// `KARO_BUILD_SLOTS=0`) is no wait.
 //
 // AND AGAIN BEFORE THE TOKEN: the slot taken, a call may stand for minutes in line for a compiler token while another cargo of the
 // tree starts, and the token it then got would be held with nothing compiling. So with its token in hand it looks once more, and where the
@@ -16,7 +16,7 @@
 // token would stand idle after all; the slot is kept, places being plenty and tokens the line.
 //
 // THE TURN: cargo takes its lock only a while after it starts, so two calls that each saw it free would each hold a token. A call with
-// a token takes the file `.l7r-turn` beside the lock, never waiting for it, and holds it with its token; one that finds it taken gives the
+// a token takes the file `.karo-turn` beside the lock, never waiting for it, and holds it with its token; one that finds it taken gives the
 // token back. The shell's tool builds take the same file (`build-slot-pool.sh`, `_build_slot_turn`), and a cheap one builds in the checks' own
 // directory. A take under a holder takes neither token nor turn, so no call waits for its own. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
 // coverage build's falls in none, its clock starting after its slot is taken.
@@ -67,7 +67,7 @@ fn held(lock: &Path) -> bool {
 
 // The turn's file, beside cargo's `lock`.
 fn turn_file(lock: &Path) -> PathBuf {
-    lock.with_file_name(".l7r-turn")
+    lock.with_file_name(".karo-turn")
 }
 
 // A build directory's turn, held until dropped; no file where it could not be locked at all.

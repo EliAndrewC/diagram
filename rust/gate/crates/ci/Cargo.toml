@@ -1,12 +1,12 @@
-# The route and a gated push's conditions, the push's credential (feature 449 T92's split): `l7r-gate ci`, `github-token`.
+# The route and a gated push's conditions, the push's credential (feature 449 T92's split): `karo-gate ci`, `github-token`.
 [package]
-name = "l7r_gate_ci"
+name = "karo_gate_ci"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93). A change there runs them again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/"]
 readers = [
   "ci::features::tests::the_merge_and_the_review_gate_read_one_verdict",
@@ -14,22 +14,22 @@ readers = [
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_arbiter = { path = "../arbiter" }
-l7r_gate_core = { path = "../core" }
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_tree = { path = "../tree" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
+karo_gate_arbiter = { path = "../arbiter" }
+karo_gate_core = { path = "../core" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_tree = { path = "../tree" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 # the made-up project (`testkit::shop`) the tests work for
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

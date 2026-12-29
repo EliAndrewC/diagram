@@ -1,6 +1,6 @@
 // `make task-add FIGURE=`: the figure a speed-up is to lower, held to the settings and written into its file.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::figure::asked;
 use super::super::speed_up::CLOSE_OUT;
@@ -102,7 +102,7 @@ fn a_draft_s_own_figure_is_held_to_the_same() {
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn only_a_filer_s_speed_up_is_asked() {
-    let dir = l7r_os::tempdir::TempDir::new("task-figure-who");
+    let dir = karo_os::tempdir::TempDir::new("task-figure-who");
     let speed = "Lane, speed-up";
     let said = |types: &str, env: &[(&str, &str)], need: bool| {
         asked(&dir, types, None, (&env_of(env), need))
@@ -121,7 +121,7 @@ fn only_a_filer_s_speed_up_is_asked() {
         assert!(said(speed, &[("TASK_FIGURE", odd)], true).is_err(), "{odd}");
     }
     // the watchdog's own filing of a slow hook is a speed-up, and answers
-    let hook = l7r_lane_facts::watch_filing::Filing {
+    let hook = karo_lane_facts::watch_filing::Filing {
         hook: "a-hooks/part".to_owned(),
         ..Default::default()
     };

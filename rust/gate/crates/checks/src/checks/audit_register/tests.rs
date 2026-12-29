@@ -18,7 +18,7 @@ const MAKE: &str = "# the chain\n.PHONY: done\nX := 1\ninclude other.mk\n\ndone:
 const ENTRY: &str = "---\nkind: adopted\ntitle: the x guard\nfor: x\nmeasured: 2026-11-25\nmeasurement: m\ncommand: make x\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: 2026-11-25\ncadence-days: 30\ncovers: rust/guard/src/guards/new_hooks.rs\n---\nwhy\n";
 
 // A repository at its base: a Makefile, a guard, a constant, an agent.
-fn base(tag: &str) -> l7r_os::tempdir::TempDir {
+fn base(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "Makefile", MAKE);
     put(
@@ -354,10 +354,10 @@ fn the_command_line_and_the_replay() {
     );
     assert_eq!(raw.code, 1, "{raw:?}");
     // the delta's form through the command line: committed, nothing past the base (no origin/main: the base is HEAD)
-    let _ = l7r_base::untracked::scans();
+    let _ = karo_base::untracked::scans();
     assert_eq!(cli(&owned(&["--delta", &root]), &dir).code, 0);
     // the delta asks for the untracked files several times, and one scan answers them all
-    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(karo_base::untracked::scans(), 1);
 }
 
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant.
@@ -419,12 +419,12 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let dir = base("hand-in");
-    let git = |args: &[&str]| l7r_gate_core::record::repo::git(&dir, args);
+    let git = |args: &[&str]| karo_gate_core::record::repo::git(&dir, args);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&dir, "rust/guard/src/guards/staged_hooks.rs", "// staged\n");
     commit(&dir);
     let at_base = git(&["rev-parse", "HEAD"]);
-    let at = || l7r_gate_core::delta_base::with(at_base.trim(), || judged(&dir));
+    let at = || karo_gate_core::delta_base::with(at_base.trim(), || judged(&dir));
     assert_eq!(judged(&dir).code, 1);
     assert_eq!(at().code, 0);
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");

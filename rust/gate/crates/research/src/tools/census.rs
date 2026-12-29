@@ -1,11 +1,11 @@
-// `l7r-gate record footnote-census` (`make footnote-census`): the record's footnotes counted BY KIND, so that a note that is no problem is
+// `karo-gate record footnote-census` (`make footnote-census`): the record's footnotes counted BY KIND, so that a note that is no problem is
 // never counted among the problems. Of the four columns only ABSENT is a backlog; the classifier is the record's own
 // ([`crate::citations::footnote_form`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_gate_core::record::args::parse;
+use karo_gate_core::record::args::parse;
 
 use super::{said, usage, Run};
 use crate::citations::{footnote_form, is_settled};

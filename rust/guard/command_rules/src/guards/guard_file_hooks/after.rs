@@ -1,4 +1,4 @@
-// The guard files that a script, or a write whose files the command does not name, left changed (`l7r_hooks::after_script`): one with
+// The guard files that a script, or a write whose files the command does not name, left changed (`karo_hooks::after_script`): one with
 // no reason in the command and no permit is told, and so is a Makefile left with a recipe comment that would run what it names.
 
 use std::path::Path;
@@ -10,16 +10,16 @@ use super::{
     budget, hazard_text, held, permit_reason, project_makefile, re, real_path, recipe_hazards,
     shown, TOKEN,
 };
-use l7r_base::escape::{enough, reasons_used};
-use l7r_base::make::invoked;
-use l7r_base::state::field;
-use l7r_hooks::after_script::{trees, unread, Look};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_paths::guard_files::places;
-use l7r_text::makefile::top_of;
-use l7r_text::regex::Lazy;
+use karo_base::escape::{enough, reasons_used};
+use karo_base::make::invoked;
+use karo_base::state::field;
+use karo_hooks::after_script::{trees, unread, Look};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_paths::guard_files::places;
+use karo_text::makefile::top_of;
+use karo_text::regex::Lazy;
 
 // A Makefile, or a piece of the root one, that a redirect or a file tool writes by name: `unread` passes it, since its file is named, but what
 // its recipe comments would run is read from the file alone.
@@ -133,7 +133,7 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         .into_iter()
         .filter(|f| held(f))
         .filter(|f| !(reasoned && !project_makefile(&real_path(f))))
-        .filter(|f| !(made && (budget(f) || l7r_text::settings_dir::is_file(f, "switches.toml"))))
+        .filter(|f| !(made && (budget(f) || karo_text::settings_dir::is_file(f, "switches.toml"))))
         .filter(|f| permit_reason(f, at).is_empty())
         .collect();
     if files.is_empty() {

@@ -47,7 +47,7 @@ fn a_reason_names_the_tasks_it_waits_for() {
 #[test]
 fn a_reason_that_is_its_own_explanation_is_told_from_one_somebody_must_lift() {
     for own in [
-        "in flight (/diagram/.worktrees/b9)",
+        "in flight (/karo/.worktrees/b9)",
         "handed in, its hand-in waiting on the lane",
         "handed in: its hand-in de0f03fcbc is on staging",
         "it waits on the time its line gives, 2026-12-25T20:30:00Z",

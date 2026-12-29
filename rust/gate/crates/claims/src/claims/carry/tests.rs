@@ -1,6 +1,6 @@
 // The carry record, the switch, the known drifts and the push's verdict at `report` and at `clean`.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -10,7 +10,7 @@ use super::{
     spec_glob, target, tasks, touches_engine, TASK_NAMED,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 fn feature(root: &Path) {
     task_files(&root.join("specs/open/features/405-claims"), "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n");
@@ -64,7 +64,7 @@ fn the_switch_and_the_record() {
         ("{\"claims\": {\"state\": \"odd\"}}", "clean"),
         ("{\"claims\": {\"state\": \"report\"}}", "report"),
     ] {
-        l7r_os::testkit::knobs::write(&root, &text);
+        karo_os::testkit::knobs::write(&root, &text);
         assert_eq!(claims_mode(&root), mode, "{text}");
     }
     feature(&root);
@@ -107,7 +107,7 @@ fn the_switch_and_the_record() {
 
 // The carry's tree: the claims feature and the active one committed as `origin/main`. Each test of it builds its own, to keep
 // each under the tenth of a second a test may take.
-fn filing(tag: &str) -> l7r_os::tempdir::TempDir {
+fn filing(tag: &str) -> karo_os::tempdir::TempDir {
     let root = fixture(tag);
     feature(&root);
     commit_as_origin(&root, "features");
@@ -115,9 +115,9 @@ fn filing(tag: &str) -> l7r_os::tempdir::TempDir {
 }
 
 // [`filing`] with the switch at `clean`.
-fn filing_clean(tag: &str) -> l7r_os::tempdir::TempDir {
+fn filing_clean(tag: &str) -> karo_os::tempdir::TempDir {
     let root = filing(tag);
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     root
 }
 
@@ -128,7 +128,7 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
     assert!(carry_to(&root, "405", "", &["k".into()], "")
         .unwrap_err()
         .contains("the claims switch is at report"));
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     assert!(!touches_engine(&root));
     assert!(carry_to(&root, "405", "", &["k".into()], "ask:none")
         .unwrap_err()
@@ -211,7 +211,7 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
     });
     feature(&root);
     commit_as_origin(&root, "features");
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     assert!(!touches_engine(&root));
     put(&root, "map-data/added.py", "x = 1\n");
     assert!(!touches_engine(&root));
@@ -246,12 +246,12 @@ const KNOWN_ROW: &str = "{\"kind\": \"known-drift\", \"claim\": \"rust/phases/sr
 const KNOWN_TASKS: &str = "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n";
 
 // Every claim recorded on `origin/main`, then `reach` named for the claims feature's T01 in a commit of its own.
-fn pushed(tag: &str) -> l7r_os::tempdir::TempDir {
+fn pushed(tag: &str) -> karo_os::tempdir::TempDir {
     pushed_naming(tag, "feature 405 T01")
 }
 
 // [`pushed`] with `task` named in that task's place.
-fn pushed_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
+fn pushed_naming(tag: &str, task: &str) -> karo_os::tempdir::TempDir {
     let root = crate::claims::tests::fixture(tag);
     feature(&root);
     // the recording written as `record_all` writes it, pinned by `the_recorded_rust_units_are_what_record_all_writes`: a real
@@ -270,12 +270,12 @@ fn pushed_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
 }
 
 // [`pushed`] with `reach` checked DRIFTED and `GAP` recorded a DRIFTED finding outside the change.
-fn drifted(tag: &str) -> l7r_os::tempdir::TempDir {
+fn drifted(tag: &str) -> karo_os::tempdir::TempDir {
     drifted_naming(tag, "feature 405 T01")
 }
 
 // [`drifted`] with `task` named in the claims feature's task's place.
-fn drifted_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
+fn drifted_naming(tag: &str, task: &str) -> karo_os::tempdir::TempDir {
     let root = pushed_naming(tag, task);
     let o = root.join("b").to_string_lossy().into_owned();
     claims(&root, &["bundle", "--units", REACH, "--out", &o]);
@@ -298,14 +298,14 @@ fn drifted_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
 }
 
 // [`drifted`] with the switch at `clean`.
-fn at_clean(tag: &str) -> l7r_os::tempdir::TempDir {
+fn at_clean(tag: &str) -> karo_os::tempdir::TempDir {
     let root = drifted(tag);
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     root
 }
 
 // [`at_clean`] with the known drift recorded for the GM, as `make claims-known` records it.
-fn known_recorded(tag: &str) -> l7r_os::tempdir::TempDir {
+fn known_recorded(tag: &str) -> karo_os::tempdir::TempDir {
     let root = at_clean(tag);
     task_files(&root.join("specs/open/features/405-claims"), KNOWN_TASKS);
     put(
@@ -325,7 +325,7 @@ fn a_refused_carry_reads_no_claim() {
     std::fs::write(root.join("rust/phases/src/lib.rs"), [0xff, 0xfe]).unwrap();
     let ask = |state: &str, feature: &str| {
         let set = format!("{{\"claims\": {{\"state\": \"{state}\"}}}}");
-        l7r_os::testkit::knobs::write(&root, &set);
+        karo_os::testkit::knobs::write(&root, &set);
         claims(&root, &["carry", "--feature", feature])
     };
     let refused = |state: &str, said: &str| {
@@ -366,7 +366,7 @@ fn a_drift_the_change_names_is_known_and_one_outside_it_a_carry() {
 #[test]
 fn a_drift_that_names_a_standalone_task_is_known_and_recorded() {
     let root = drifted_naming("claims-carry-gate-standalone", "standalone S2");
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     let own = "---\nid: S2\ntitle: fix `reach`\ntype: Lane\n---\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     let got = claims(&root, &["known"]);
@@ -616,7 +616,7 @@ fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
     let root = filing_clean("claims-carry-moved");
     put(
         &root,
-        l7r_records::features::moved::MAP,
+        karo_records::features::moved::MAP,
         "398 T9\t405 T03\t2026-12-17\n",
     );
     assert!(carry_to(&root, "398", "T9", &["k".into()], "ask:x")

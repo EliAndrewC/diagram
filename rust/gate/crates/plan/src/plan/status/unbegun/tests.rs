@@ -1,6 +1,6 @@
 // The first tick and the first push of a feature whose plan was never reviewed.
 
-use l7r_gate_core::ci::fixtures::{relist, task_files};
+use karo_gate_core::ci::fixtures::{relist, task_files};
 use serde_json::{json, Value};
 
 use super::super::super::task::push_owed;

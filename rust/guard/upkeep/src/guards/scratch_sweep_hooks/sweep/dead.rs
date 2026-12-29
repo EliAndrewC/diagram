@@ -37,7 +37,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_os::tool::flock_within;
+use karo_os::tool::flock_within;
 
 use super::cargo::BUILT_INTO;
 use super::{bytes, children, Config, Item};
@@ -48,7 +48,7 @@ mod manifest;
 pub(crate) const WHY: &str =
     "only the builds in it that its tree's Cargo.lock and Cargo.toml files say no code there can use";
 // How every workspace crate is named, one gone from the lock too.
-const OURS: &str = "l7r";
+const OURS: &str = "karo";
 // The crate names cargo gives a package's own build script, as a dep of its other units.
 const SCRIPTS: [&str; 2] = ["build_script_build", "build_script_main"];
 // A prompt starts the sweep at most this often, a guess: a profile in use is left for the next start, and a crate split's landing

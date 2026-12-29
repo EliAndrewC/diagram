@@ -32,7 +32,7 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "S1233", "rule": "stale_base_synced_first", "figures": {"works": {"by_hand": "the session: hook runs in /diagram/.worktrees/.sync-in.steps.log whose end line says more than 25.5 s; 5 of 1,120 on 2026-12-26, all of 2026-12-08 to 12-18, one or more after the landing is a miss"}, "unbroken": {"by_hand": "the session: hook runs in that log with no end line, so cut short; 2 of 1,120 on 2026-12-26, more than 2 in 50 landed tasks is a miss"}, "used": {"by_hand": "the session: hook runs in that log since the landing; 1,120 from 2026-12-08 to 12-22 and none after on 2026-12-26, 0 at the third look is a miss: the bound met no sync"}}},
+    {"kind": "looks", "task": "S1233", "rule": "stale_base_synced_first", "figures": {"works": {"by_hand": "the session: hook runs in /karo/.worktrees/.sync-in.steps.log whose end line says more than 25.5 s; 5 of 1,120 on 2026-12-26, all of 2026-12-08 to 12-18, one or more after the landing is a miss"}, "unbroken": {"by_hand": "the session: hook runs in that log with no end line, so cut short; 2 of 1,120 on 2026-12-26, more than 2 in 50 landed tasks is a miss"}, "used": {"by_hand": "the session: hook runs in that log since the landing; 1,120 from 2026-12-08 to 12-22 and none after on 2026-12-26, 0 at the third look is a miss: the bound met no sync"}}},
     {
       "kind": "event",
       "case": "in the span of the last 50 landed tasks, more than 2 sync-in runs whose step=mirror reached its bound (SYNC_LOCK_WAIT by hand, SYNC_HOOK_LOCK_WAIT for a hook's), more than 2 hook fetches cut at SYNC_FETCH_SECS, or more than 2 hook runs ended at SYNC_BOUND_S (each 4%, a GUESS), each run taken as a task of its own, an upper bound, as .sync-in.steps.log shows"
@@ -59,7 +59,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "measurements/results/2026-12-24T00-28-01Z/steps.sh on /diagram/.worktrees/.sync-in.steps.log: each step's runs, median, ninetieth percentile and longest, and each lock wait or fetch at or past a bound"
+      "what": "measurements/results/2026-12-24T00-28-01Z/steps.sh on /karo/.worktrees/.sync-in.steps.log: each step's runs, median, ninetieth percentile and longest, and each lock wait or fetch at or past a bound"
     }
   ],
   "untested_by_design": [

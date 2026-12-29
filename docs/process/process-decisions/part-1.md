@@ -106,7 +106,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
   into and landed from; a tree for a one-line edit would add a handout, a carry and a release to the cheapest changes; the
   danger was two writers in one tree, which one writer a tree removes (451 T302). Reopens if the session's own edits come to
   collide with carries or gates in the clone. *(History: since 463's cutover, 2026-12-02, the session's own tree is itself a
-  worktree, `/diagram/.worktrees/coordinator`, the pool's reserved `coordinator` entry; the session still edits there, never in a
+  worktree, `/karo/.worktrees/coordinator`, the pool's reserved `coordinator` entry; the session still edits there, never in a
   pool tree, so one writer a tree stands.)*
 - **Keeping a builder alive for follow-up** (declined 2026-11-26 by the GM, `F451/request.md`, "2026-11-26: two tiers of checking, and the plan review's later rounds (451 T308)"): a later fix, a gate failure or even a design that proved wrong, goes to a fresh agent briefed from the plan
   section, the commit and the report. That day two fresh builders closed out others' work in 8 and 22 minutes while the

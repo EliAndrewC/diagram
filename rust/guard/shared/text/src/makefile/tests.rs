@@ -5,7 +5,7 @@ use super::{copy, files, holds, piece, text, text_by, top_of};
 fn tree(files: &[(&str, &str)]) -> PathBuf {
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let root = std::env::temp_dir().join(format!("l7r-text-makefile-{}-{n}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-text-makefile-{}-{n}", std::process::id()));
     std::fs::create_dir_all(root.join("scripts/make")).unwrap();
     for (path, body) in files {
         std::fs::write(root.join(path), body).unwrap();

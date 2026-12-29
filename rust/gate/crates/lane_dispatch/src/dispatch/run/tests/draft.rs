@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::report::{checking, stops, Checking, CHECKING_S, OVERDUE};
@@ -17,7 +17,7 @@ use crate::{log, moves};
 
 const MARK: &str = "run-497-T07";
 // A draft as a builder really left it, cut to what is read.
-const DRAFT: &str = "STATE: 497 T07 (part A). NOT met: the first tier's checks and the hand-in are still open; tree /diagram/.worktrees/b7; nothing staged or committed.\n\nCHECKS: open.\n\nCOMMIT: open.\n\nFOR THE SESSION: none\n";
+const DRAFT: &str = "STATE: 497 T07 (part A). NOT met: the first tier's checks and the hand-in are still open; tree /karo/.worktrees/b7; nothing staged or committed.\n\nCHECKS: open.\n\nCOMMIT: open.\n\nFOR THE SESSION: none\n";
 const HANDED: &str = "STATE: 497 T07; STOP POINT met; handed in: refs/heads/task/497-T07 6b2664addf\nCHECKS: GREEN\nFOR THE SESSION: nothing owed\n";
 const STOPPED: &str = "STATE: 497 T07; STOP POINT NOT met: stopped at the context cap before any test was written\nCHECKS: none run\nCOMMIT: none\nFOR THE SESSION: a fresh builder\n";
 
@@ -40,9 +40,9 @@ impl World {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap()
             .as_secs();
-        let path = common.join("l7r-reports/497-T07.md");
+        let path = common.join("karo-reports/497-T07.md");
         let mv = json!({"move": DISPATCHED, "task": "497 T07", "run": "u", "pid": builder, "agent_log": "/a/7.log", FIELD: tree.to_string_lossy(), "marker": MARK, "report": path.to_string_lossy()});
-        log::append(&common, &l7r_os::iso::utc(began - 60), moves::MOVE, &mv).unwrap();
+        log::append(&common, &karo_os::iso::utc(began - 60), moves::MOVE, &mv).unwrap();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, report).unwrap();
         Self {
@@ -56,9 +56,9 @@ impl World {
 
     // A line of the pool's log: a hand-in from `tree`, `late` seconds after this world began.
     fn done(&self, tree: &Path, late: i64) {
-        let at = l7r_os::iso::utc(self.began.checked_add_signed(late).unwrap());
+        let at = karo_os::iso::utc(self.began.checked_add_signed(late).unwrap());
         let line = json!({"utc": at, "event": "done", "tree": tree.to_string_lossy(), "detail": "497 T07"});
-        let file = self.common.join(l7r_text::names::POOL_LOG);
+        let file = self.common.join(karo_text::names::POOL_LOG);
         let was = std::fs::read_to_string(&file).unwrap_or_default();
         std::fs::write(&file, format!("{was}{line}\n")).unwrap();
     }
@@ -70,7 +70,7 @@ impl World {
             clippy::cast_sign_loss,
             reason = "a test's own small count of seconds"
         )]
-        let now = l7r_os::iso::utc(self.began + late as u64);
+        let now = karo_os::iso::utc(self.began + late as u64);
         outlived(&self.common, &now, &crate::dispatch::proc(), REAP_S)
     }
 }
@@ -141,7 +141,7 @@ fn a_draft_whose_check_runs_past_its_bound_is_ended_and_its_end_says_so() {
     assert_eq!(made[0]["why"], OVERDUE);
     let proc = &crate::dispatch::proc();
     let pid = u64::from(w.builder);
-    assert!(!l7r_lane_facts::agent::lives(proc, pid, MARK));
+    assert!(!karo_lane_facts::agent::lives(proc, pid, MARK));
     let late = "2030-01-01T00:00:00Z";
     let ends = ended(&w.common, &crate::dispatch::tests::no_env, late, proc);
     let line = ends[0]["line"].as_str().unwrap();
@@ -161,7 +161,7 @@ fn a_make_that_ended_as_it_was_read_is_no_live_check() {
     std::fs::create_dir_all(&own).unwrap();
     std::fs::create_dir_all(&tree).unwrap();
     std::os::unix::fs::symlink(&tree, own.join("cwd")).unwrap();
-    let marker = format!("{}={MARK}\0", l7r_lane_facts::agent::ENV);
+    let marker = format!("{}={MARK}\0", karo_lane_facts::agent::ENV);
     std::fs::write(own.join("environ"), marker).unwrap();
     std::fs::write(own.join("cmdline"), "make\0").unwrap();
     let stat = |rest: &str| std::fs::write(own.join("stat"), format!("41 (make) S{rest}")).unwrap();

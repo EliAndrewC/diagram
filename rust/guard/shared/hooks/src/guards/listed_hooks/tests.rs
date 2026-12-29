@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 
 use super::{asked_at, decide, dropped, judge, GUARD};
 use crate::protocol::{run, Answer, Event, Guard};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 fn put(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
@@ -201,7 +201,7 @@ fn the_next_program_sees_what_the_one_before_rewrote() {
 fn what_waits_for_the_call_to_pass_is_handed_back_only_then() {
     let does = "in=$(cat)\ncase $in in *OnPass*) echo \"$in\" > kept ;; *) echo '{\"onPass\": {\"n\": 1}}' ;; esac";
     let d = project("listed-pass", ASKED, does);
-    l7r_text::env::set("CLAUDE_PROJECT_DIR", d.path());
+    karo_text::env::set("CLAUDE_PROJECT_DIR", d.path());
     let refuses = Guard {
         name: "no-hooks",
         decide: |_, _| vec![Answer::Refuse("no".to_owned())],
@@ -211,7 +211,7 @@ fn what_waits_for_the_call_to_pass_is_handed_back_only_then() {
     assert_eq!(run(&mut event, &[GUARD, refuses]).code, 2);
     assert!(!d.join("kept").exists());
     assert_eq!(run(&mut event, &[GUARD]).code, 0);
-    l7r_text::env::unset("CLAUDE_PROJECT_DIR");
+    karo_text::env::unset("CLAUDE_PROJECT_DIR");
     let kept: Value =
         serde_json::from_str(&std::fs::read_to_string(d.join("kept")).unwrap()).unwrap();
     assert_eq!(kept, json!({"hook_event_name": "OnPass", "with": {"n": 1}}));
@@ -283,9 +283,9 @@ fn the_session_s_project_judges_a_call_made_outside_it() {
     let no = [Answer::Refuse("no".to_owned())];
     assert_eq!(judged(&event, &[scratch.path(), d.path()]), no);
     assert_eq!(judged(&event, &[Path::new("/"), scratch.path()]), []);
-    l7r_text::env::set("L7R_GUARD_TREE", d.path());
+    karo_text::env::set("KARO_GUARD_TREE", d.path());
     assert_eq!(decide(&event, &Session::from_input(&event.input)), no);
-    l7r_text::env::unset("L7R_GUARD_TREE");
+    karo_text::env::unset("KARO_GUARD_TREE");
     // a tree of this project older than its list, which says so and is let through
     put(&scratch.join("rust/Cargo.toml"), "");
     let missing = judged(&event, &[scratch.path()]);
@@ -298,7 +298,7 @@ fn the_session_s_project_judges_a_call_made_outside_it() {
 // Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
 #[test]
 fn a_program_is_asked_as_a_hook_s_query_so_nothing_is_built_in_the_call() {
-    let does = "[ -z \"$L7R_GATE_HOOK\" ] || exit 75\necho waited for the build";
+    let does = "[ -z \"$KARO_GATE_HOOK\" ] || exit 75\necho waited for the build";
     let told = said(does);
     let skipped = matches!(&told[0], Answer::Notice(t) if t.contains("could not be started"));
     assert!(skipped, "{told:?}");
@@ -321,7 +321,7 @@ fn a_program_is_told_the_call_s_folder_and_a_suite_asks_its_own_checkout() {
         json!(std::env::current_dir().unwrap())
     );
     let own = project("listed-own", ASKED, "echo own >&2; exit 2");
-    l7r_text::env::set("L7R_GUARD_TREE", own.path());
+    karo_text::env::set("KARO_GUARD_TREE", own.path());
     event.input[super::ONLY] = json!("x-hooks");
     let said = decide(&event, &Session::from_input(&event.input));
     assert_eq!(said, [Answer::Refuse("own".to_owned())]);

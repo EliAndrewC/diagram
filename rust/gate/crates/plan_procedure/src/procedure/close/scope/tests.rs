@@ -1,7 +1,7 @@
 // The close-out holds the task's hand-in diff to the opening check's scope: the ident's directory and the make targets' records by
 // path, any other file only where declared or citing and changing comment lines alone.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use std::path::Path;
@@ -106,7 +106,7 @@ fn the_scope_by_path_comment_lines_and_citation() {
     assert!(check("stray\n").is_empty());
 }
 
-// The close-out takes by path the one list the opening check reads (`l7r_records::procedure::conversion_records`), and another
+// The close-out takes by path the one list the opening check reads (`karo_records::procedure::conversion_records`), and another
 // feature's records stay out.
 #[test]
 fn the_records_in_scope_by_path_are_the_shared_list() {
@@ -116,11 +116,11 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
         declared: &[],
     };
     for at in ["specs", "specs/open/features", "specs/closed/features"] {
-        for r in l7r_records::procedure::conversion_records(&format!("{at}/485-f")) {
+        for r in karo_records::procedure::conversion_records(&format!("{at}/485-f")) {
             assert!(scope.by_path(&r), "{r}");
         }
-        for r in l7r_records::procedure::conversion_records(&format!("{at}/999-g")) {
-            let shared = r.starts_with("docs/") || l7r_text::logs_dir::holds(&r);
+        for r in karo_records::procedure::conversion_records(&format!("{at}/999-g")) {
+            let shared = r.starts_with("docs/") || karo_text::logs_dir::holds(&r);
             assert!(shared || !scope.by_path(&r), "{r}");
         }
     }
@@ -199,14 +199,14 @@ fn the_hand_in_diff_read_from_its_refs() {
     std::fs::write(root.join("rust/d.rs"), "fn g() { 1; }\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T06"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T06", "HEAD"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
     assert!(ok, "{got:?}");
     // a ref whose commit has no parent: its diff cannot be read
     git(&root, &["checkout", "-q", "--orphan", "lone"]);
     git(&root, &["commit", "-qm", "lone"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T07", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T07", "HEAD"]);
     let got = refusals(&root, &dir, "T07", "X_Y");
     let ok = got.len() == 1 && got[0].contains("could not be read");
     assert!(ok, "{got:?}");
@@ -237,7 +237,7 @@ fn a_moved_task_s_commits_are_read_under_its_old_id_too() {
         [new.clone(), old.clone()]
     );
     let by_ref = made("a subject naming no task");
-    git(&root, &["update-ref", "refs/l7r/done/374-T60", &by_ref]);
+    git(&root, &["update-ref", "refs/karo/done/374-T60", &by_ref]);
     let read = commits_of(&root, "375", "T06").unwrap();
     assert!(read.contains(&by_ref), "{read:?}");
 }
@@ -260,7 +260,7 @@ fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() 
     let made = |subject: &str, path: &str| {
         std::fs::write(root.join(path), format!("{subject}\n")).unwrap();
         git(&root, &["add", "-A"]);
-        let mark = l7r_gate_plan::plan::HAND_IN_MARK;
+        let mark = karo_gate_plan::plan::HAND_IN_MARK;
         git(&root, &["commit", "-qm", subject, "-m", mark]);
     };
     let refused = |task: &str| refusals(&root, &home, task, "X_Y");
@@ -298,10 +298,10 @@ fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() 
         "a subject naming no task",
         "specs/open/features/495-old/plan.md",
     );
-    git(&root, &["update-ref", "refs/l7r/done/495-T99", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/495-T99", "HEAD"]);
     assert_eq!(refused("S12"), Vec::<String>::new());
     made("S12: a fix round", "specs/open/features/495-old/tasks.md");
-    git(&root, &["update-ref", "refs/l7r/done/495-T99", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/495-T99", "HEAD"]);
     let got = refused("S12");
     assert!(names(
         &got,
@@ -485,7 +485,7 @@ fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     std::fs::write(root.join("a"), "c\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T08: converted"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T08", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T08", "HEAD"]);
     unreadable("rev-list");
     let got = refusals(&root, &dir, "T08", "X_Y");
     let ok = got.len() == 1 && got[0].contains("(git rev-list failed in");
@@ -609,7 +609,7 @@ fn a_script_with_no_extension_takes_comment_lines_by_its_first_line() {
             "git-hooks/pre-commit",
             "#!/usr/bin/env bash\n# PROCESS: `X_Y`\n",
         ),
-        ("hooks/l7r-hook", "#!/bin/sh -e\n"),
+        ("hooks/karo-hook", "#!/bin/sh -e\n"),
         ("hooks/dashed", "#! /usr/bin/env -S python3 -u\n"),
         ("hooks/versioned", "#!/usr/bin/python3.12\n"),
         ("hooks/node", "#!/usr/bin/env node\n"),
@@ -663,7 +663,7 @@ fn a_citing_file_s_change_is_a_comment_where_a_light_tree_s_hand_in_takes_it_as_
     for (i, (path, was, now, comment)) in changes.iter().enumerate() {
         let task = format!("T{}", 10 + i);
         commit(&root, &format!("375 {task}: converted"), &[(path, now)]);
-        let read = l7r_gate_comments::comment_form::only::comments_only(path, was, now);
+        let read = karo_gate_comments::comment_form::only::comments_only(path, was, now);
         assert_eq!(read, *comment, "{path}");
         let got = refusals(&root, &dir, &task, "X_Y");
         assert_eq!(got.is_empty(), *comment, "{path}: {got:?}");

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use super::{bundle, changed_lines, mark_changed};
 use crate::claims::index::current;
 use crate::claims::tests::{claims, fixture};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 #[test]
 fn the_lines_a_delta_changed_are_marked() {

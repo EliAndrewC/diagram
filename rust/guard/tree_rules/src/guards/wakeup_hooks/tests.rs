@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 
 use super::decide;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const WAKE: &str = "Continue feature 262.";
 const LOOP: &str = "/loop check the deploy";
@@ -40,9 +40,9 @@ fn append(tr: &str, text: &str) {
     std::io::Write::write_all(&mut f, text.as_bytes()).unwrap();
 }
 
-fn transcript(tag: &str, rows: &[Value]) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-wakeup-{tag}"));
+fn transcript(tag: &str, rows: &[Value]) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let dir = karo_os::tempdir::TempDir::new(&format!("guard-wakeup-{tag}"));
     let path = dir.join("transcript.jsonl");
     std::fs::write(&path, rows.iter().map(ran).collect::<String>()).unwrap();
     let held = path.to_string_lossy().into_owned();
@@ -132,7 +132,7 @@ fn the_call_fails_closed_and_the_turn_end_open() {
         "could not establish"
     ));
     assert!(call("/no/such", &json!({"stop": true})).is_empty());
-    let dir = l7r_os::tempdir::TempDir::new("guard-wakeup-broken");
+    let dir = karo_os::tempdir::TempDir::new("guard-wakeup-broken");
     let path = dir.join("broken.jsonl");
     std::fs::write(&path, "[\"/loop x\"]\n{not json /loop\n").unwrap();
     let broken = path.to_string_lossy().into_owned();

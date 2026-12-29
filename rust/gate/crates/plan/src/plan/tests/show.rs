@@ -1,10 +1,10 @@
-// `l7r-gate plan section <feature> <task[,task]> [--cited]` prints exactly a task's plan sections and no other task's, so that a builder
+// `karo-gate plan section <feature> <task[,task]> [--cited]` prints exactly a task's plan sections and no other task's, so that a builder
 // reads its own sections and not the whole plan.
 
 use super::super::sections::parses;
 use super::super::show::cited;
 use super::{feature_at, git, repo, run, write_json};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 const PLAN: &str = "# plan\n\n**D1 - a decision.**\n\n## Tasks\n\n### T05 (the bath)\n\n- the bath, beside T06, 451 T08 and 449 T92; T11 and T99 too\n\n### T05 Approach (checklist part A)\n\n1. **The goal.** a bath\n\n### T06 (the wells, left by T05)\n\n- a well, by T11 and 449\n  T92\n\n### T07, T08 Approach (checklist part A)\n\n1. **Shared.** both\n\n### T08 (its own)\n\n- eight\n\n### T09 (mentions T10 only)\n\n- nine\n\n### T92 (this feature's own T92)\n\n- not 449's\n\n### T05 part B (2026-11-27T07:20Z)\n\n- the bath again\n";
 const DONE: &str = "# the plan's finished sections\n\n<!-- plan-archive: archived 2026-11-20 -->\n### T11 (archived)\n\n- eleven\n<!-- plan-archive: archived 2026-11-21 -->\n";
@@ -343,8 +343,8 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     // in a rolled-over part, the part is named
     let parts = format!(
         "# plan\n\n{}\n- `plan/01-t12.md`\n{}\n",
-        l7r_records::features::archive::plan_parts::MARK,
-        l7r_records::features::archive::plan_parts::END
+        karo_records::features::archive::plan_parts::MARK,
+        karo_records::features::archive::plan_parts::END
     );
     std::fs::write(dir.join("plan.md"), parts).unwrap();
     std::fs::create_dir_all(dir.join("plan")).unwrap();
@@ -484,7 +484,7 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     let recorded = run(&root, &[&verb[..], &["--as", "spec-fidelity"]].concat());
     let said = "CLEAR recorded for standalone-tasks S2";
     assert!(recorded.stdout.contains(said), "{}", recorded.stderr);
-    let text = std::fs::read_to_string(l7r_records::features::review_record::path(&home)).unwrap();
+    let text = std::fs::read_to_string(karo_records::features::review_record::path(&home)).unwrap();
     let record: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(record["tasks"]["S2"]["verdict"], "CLEAR");
     assert!(record["tasks"].get("S3").is_none(), "{text}");
@@ -511,13 +511,13 @@ fn plan_delta_in_a_held_tree_judges_its_own_standalone_tasks_alone() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2, S3, S4: filed"]);
     let held = |tasks: &[&str]| {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: root.to_path_buf(),
             feature: "standalone".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        karo_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
         run(&root, &["delta", "standalone"])
     };
     // a tree held for nothing of the home judges every section, as the coordinating session's does

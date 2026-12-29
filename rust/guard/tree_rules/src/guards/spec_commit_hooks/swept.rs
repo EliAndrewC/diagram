@@ -5,8 +5,8 @@
 // feature's subject, so that the cycle could not judge the commit as its own.
 //
 // How an agent's edit is known to stand uncommitted: each Edit, Write or `NotebookEdit` of a writer agent ([`WRITERS`], its
-// payload's `agent_type`), and each file its Bash command writes (`l7r_tree_walk::tree::written`), is recorded at the call in
-// `<git common dir>/l7r-agent-edits.json`: the file, the agent, its id, the call, the time and the file's blob at `HEAD` then.
+// payload's `agent_type`), and each file its Bash command writes (`karo_tree_walk::tree::written`), is recorded at the call in
+// `<git common dir>/karo-agent-edits.json`: the file, the agent, its id, the call, the time and the file's blob at `HEAD` then.
 // The record holds while `HEAD` still has that blob (no commit has taken the file since: the agent's own commit spends it, as
 // does any later commit of the file) and the file still differs from `HEAD`. A record that fails either is spent, dropped from
 // the store at the guard's next call in its tree, but for a Bash command's record whose write may still come ([`GRACE`]);
@@ -26,13 +26,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use serde_json::{json, Map, Value};
 
 use super::{calls, carried, quoted, Commit};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_git_private};
-use l7r_tree_walk::tree::realpath;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_git_private};
+use karo_tree_walk::tree::realpath;
 
 // The agents whose edits are recorded, each of which edits in the coordinator's tree: the two spec agents, the tier review's
 // cycle, a procedure's close-out runner, and the close-out's verdict-apply step, which edits an ident's directory.
@@ -45,7 +45,7 @@ const WRITERS: &[&str] = &[
 ];
 const TOKEN: &str = "SWEEP_OK";
 // The record, one entry a file (a later edit replaces it), so it is bounded by the few files the agents edit.
-const RECORD: &str = "l7r-agent-edits.json";
+const RECORD: &str = "karo-agent-edits.json";
 
 fn now() -> f64 {
     SystemTime::now()
@@ -110,7 +110,7 @@ fn load(common: &Path) -> Map<String, Value> {
 
 fn save(common: &Path, all: &Map<String, Value>) {
     let text = Value::Object(all.clone()).to_string();
-    let _ = l7r_os::file_swap::put(&common.join(RECORD), text.as_bytes());
+    let _ = karo_os::file_swap::put(&common.join(RECORD), text.as_bytes());
 }
 
 // The files the agent's call edits, absolute.
@@ -120,8 +120,8 @@ fn edited(event: &Event, base: &str) -> Vec<PathBuf> {
         "Edit" | "Write" => vec![field(&ti, "file_path").to_owned()],
         "NotebookEdit" => vec![field(&ti, "notebook_path").to_owned()],
         "Bash" => {
-            let home = l7r_text::env::opt("HOME").unwrap_or_default();
-            l7r_tree_walk::tree::written::written(field(&ti, "command"), base, &home)
+            let home = karo_text::env::opt("HOME").unwrap_or_default();
+            karo_tree_walk::tree::written::written(field(&ti, "command"), base, &home)
         }
         _ => Vec::new(),
     };

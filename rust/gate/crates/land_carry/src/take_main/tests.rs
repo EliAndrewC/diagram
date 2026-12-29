@@ -4,9 +4,9 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::lane_log::write;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane::lane_log::write;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::branches::STAGING;
@@ -14,7 +14,7 @@ use super::super::carry::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::super::carry::{self, Form};
 use super::{cli, take, take_main, verified, Sides, Took, MAIN, TAKE_TRIES};
 use crate::held::repo;
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 // What the taking of main names in a failure: `origin/main` onto `staging`.
 const TAKEN: Sides = Sides {
@@ -100,7 +100,7 @@ impl World {
 
     // The lane log's lines.
     fn lines(&self) -> Vec<Value> {
-        l7r_lane::lane_log::lines_of(&write::path(&self.common()))
+        karo_lane::lane_log::lines_of(&write::path(&self.common()))
     }
 
     // Another writer's move of `staging`, made with no tree: an empty commit on its tip.
@@ -447,7 +447,7 @@ fn the_review_ledger_is_merged_by_its_rows_each_kept_once() {
 #[test]
 fn a_clean_merge_through_the_gate_says_it_was_verified_with_nothing_resolved() {
     let w = World::new("take-main-cli-clean", &[]);
-    let said = super::cli(&w.tree, &l7r_gate_core::record::repo::utc_now());
+    let said = super::cli(&w.tree, &karo_gate_core::record::repo::utc_now());
     assert_eq!(
         (said.code, said.stdout.as_str()),
         (

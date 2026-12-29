@@ -1,6 +1,6 @@
 // A PROCESS CHANGE AT ITS HAND-IN: what its task's field `rule` has it leave behind.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::standalone::{cleared, filed_beside, files, hand_in, CLOSED, LARGE, OPEN, OWN};
 use super::{handed, World, STAGING, WORK};

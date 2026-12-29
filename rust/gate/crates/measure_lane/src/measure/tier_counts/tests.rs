@@ -380,10 +380,10 @@ fn of_the_logs_only_what_the_counts_ask_is_held() {
 #[test]
 fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     let dir = crate::checks::scratch("tier-counts");
-    std::fs::create_dir_all(dir.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(dir.join("karo-lane")).unwrap();
     std::fs::create_dir_all(dir.join(crate::measure::shared::samples::DIR)).unwrap();
     std::fs::write(
-        dir.join("l7r-lane/lane.jsonl"),
+        dir.join("karo-lane/lane.jsonl"),
         "torn\n{\"utc\":\"2026-11-29T00:00:00Z\",\"event\":\"push\"}\n",
     )
     .unwrap();
@@ -445,7 +445,7 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     // with no --common the tree's own git directory is read: a scratch tree has none, so an empty report
     assert_eq!(ask(&["--since", "1h"]).code, 0);
     // an event log the reader cannot read: the cross-blocking cell says why, and the report still prints
-    std::fs::create_dir_all(dir.join(".git/l7r-events/unreadable.jsonl")).unwrap();
+    std::fs::create_dir_all(dir.join(".git/karo-events/unreadable.jsonl")).unwrap();
     crate::layout_world::coordinator_of(&dir);
     let r = ask(&["--common", &there, "--since", "2h"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -459,7 +459,7 @@ mod e2e {
 
     // `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
     fn git_at(dir: &std::path::Path, when: &str, args: &[&str]) -> String {
-        let out = l7r_os::spawn::output(
+        let out = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)

@@ -4,8 +4,8 @@ use std::cell::{Cell, RefCell};
 use std::path::Path;
 use std::process::Command;
 
-use l7r_lane::lane_wake::WATCHDOG_LOCK;
-use l7r_os::tempdir::TempDir;
+use karo_lane::lane_wake::WATCHDOG_LOCK;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
@@ -14,8 +14,8 @@ use super::{
 use crate::watchdog::{watch, Watch};
 
 fn hold(common: &Path) -> std::fs::File {
-    let lock = l7r_text::names::lane_dir(common).join(WATCHDOG_LOCK);
-    l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap()
+    let lock = karo_text::names::lane_dir(common).join(WATCHDOG_LOCK);
+    karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap()
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
@@ -26,7 +26,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
     let held = hold(common);
     let ran = RefCell::new(String::new());
     let exec = |c: &mut Command| {
-        assert!(!l7r_lane_facts::runner::lock_held(common, WATCHDOG_LOCK));
+        assert!(!karo_lane_facts::runner::lock_held(common, WATCHDOG_LOCK));
         *ran.borrow_mut() = format!("{c:?}");
         std::io::Error::other("a test")
     };
@@ -34,11 +34,14 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
     assert_eq!(failed.code, 1);
     assert!(failed.stderr.contains("could not be run: a test"));
     let ran = ran.into_inner();
-    assert!(ran.contains("l7r-gate.sh\" \"lane\" \"watchdog\""), "{ran}");
-    assert!(ran.contains("L7R_GATE_TOOLS=\"1\""), "{ran}");
-    assert!(ran.contains("-u L7R_GATE_FRESH"), "{ran}");
+    assert!(
+        ran.contains("karo-gate.sh\" \"lane\" \"watchdog\""),
+        "{ran}"
+    );
+    assert!(ran.contains("KARO_GATE_TOOLS=\"1\""), "{ran}");
+    assert!(ran.contains("-u KARO_GATE_FRESH"), "{ran}");
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    let held_2 = ran.contains("L7R_PROJECT_TREE=");
+    let held_2 = ran.contains("KARO_PROJECT_TREE=");
     assert!(held_2, "a tree with no launcher: {ran}");
 }
 
@@ -48,7 +51,7 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 #[test]
 fn a_running_watch_that_is_asked_gives_its_place() {
-    const IN_CHILD: &str = "L7R_WATCHDOG_EXEC_CHILD";
+    const IN_CHILD: &str = "KARO_WATCHDOG_EXEC_CHILD";
     if std::env::var_os(IN_CHILD).is_none() {
         let test = "watchdog::restart::tests::a_running_watch_that_is_asked_gives_its_place";
         let ran = Command::new(std::env::current_exe().unwrap())
@@ -60,9 +63,9 @@ fn a_running_watch_that_is_asked_gives_its_place() {
         assert!(ran.status.success() && said.contains("1 passed"), "{said}");
         return;
     }
-    let t = l7r_gate_task_tree::told::dir("lane-watchdog-restart-run");
+    let t = karo_gate_task_tree::told::dir("lane-watchdog-restart-run");
     let common = t.path().join("repo/.git");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
     let gate = t.path().join("no-gate").display().to_string();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0.05".to_owned()),
@@ -90,7 +93,7 @@ fn a_running_watch_that_is_asked_gives_its_place() {
 fn the_command_waits_for_the_new_one_s_start_and_its_lock_and_says_where_none_came() {
     let t = TempDir::new("lane-watchdog-restart-cli");
     let common = t.path();
-    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(common)).unwrap();
     let none = cli(common);
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("none runs"), "{}", none.stderr);
@@ -121,13 +124,13 @@ fn the_command_waits_for_the_new_one_s_start_and_its_lock_and_says_where_none_ca
     // a start whose lock was let go again is none
     let dying = |s: f64| {
         clock.set(clock.get() + s);
-        l7r_os::tool::flock_released(&held);
+        karo_os::tool::flock_released(&held);
         state::record(common, &json!({"t": clock.get(), "event": "start"})).unwrap();
     };
     assert_eq!(cli_by(common, &now, &dying).code, 1);
     // a log that takes no write is the error
     let full = t.path().join("full");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&full)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&full)).unwrap();
     std::os::unix::fs::symlink("/dev/full", state::log_path(&full)).unwrap();
     let _held = hold(&full);
     assert_eq!(cli_by(&full, &now, &idle).code, 1);
@@ -146,21 +149,21 @@ fn a_new_program_among_the_kept_tools_is_seen_whichever_name_started_the_watch()
     std::fs::write(at("me"), "one program").unwrap();
     let new = |started: &str| {
         let started = at(started).display().to_string();
-        let env = |n: &str| (n == "L7R_GATE_STARTED").then(|| started.clone());
+        let env = |n: &str| (n == "KARO_GATE_STARTED").then(|| started.clone());
         outrun(&env, &at("me"))
     };
     // none laid yet
-    assert!(!new("good/l7r-gate"));
-    std::fs::write(at("good/l7r-gate"), "one program").unwrap();
-    assert!(!new("good/l7r-gate") && !new("good.aaaa/l7r-gate"));
-    std::fs::write(at("good/l7r-gate"), "two program").unwrap();
-    assert!(new("good/l7r-gate") && new("good.aaaa/l7r-gate"));
-    assert!(!new("tool/l7r-gate"));
+    assert!(!new("good/karo-gate"));
+    std::fs::write(at("good/karo-gate"), "one program").unwrap();
+    assert!(!new("good/karo-gate") && !new("good.aaaa/karo-gate"));
+    std::fs::write(at("good/karo-gate"), "two program").unwrap();
+    assert!(new("good/karo-gate") && new("good.aaaa/karo-gate"));
+    assert!(!new("tool/karo-gate"));
     // the build named as running is the one followed, not the newest
     std::fs::create_dir(at("running")).unwrap();
     std::fs::write(at("running/commit"), "aaaa").unwrap();
-    std::fs::write(at("running/l7r-gate"), "one program").unwrap();
-    assert!(!new("good/l7r-gate") && !new("good.aaaa/l7r-gate"));
+    std::fs::write(at("running/karo-gate"), "one program").unwrap();
+    assert!(!new("good/karo-gate") && !new("good.aaaa/karo-gate"));
     assert!(!outrun(&|_| None, &at("me")));
 }
 
@@ -168,9 +171,9 @@ fn a_new_program_among_the_kept_tools_is_seen_whichever_name_started_the_watch()
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 #[test]
 fn a_watch_takes_a_new_build_once_it_has_stood_its_time_and_logs_it() {
-    let t = l7r_gate_task_tree::told::dir("lane-watchdog-took");
+    let t = karo_gate_task_tree::told::dir("lane-watchdog-took");
     let common = t.path();
-    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(common)).unwrap();
     let clock = Cell::new(1000.0);
     let w = Watch {
         common,

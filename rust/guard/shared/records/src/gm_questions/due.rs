@@ -1,13 +1,13 @@
 // WHEN A QUESTION IS SAID TO THE GM AGAIN. Nothing counts as seen because it was sent, since a message in a long session is easily missed.
 
-use l7r_os::iso::epoch;
+use karo_os::iso::epoch;
 
 use super::{Level, Question};
 
-// GUESS knob (`L7R_GM_BACK_S`): how long after his last message the GM's next one is a return. It also ends the time he is taken to be about.
+// GUESS knob (`KARO_GM_BACK_S`): how long after his last message the GM's next one is a return. It also ends the time he is taken to be about.
 // PROCESS: GM_REVIEW_AFTER_LANDING.whole_list_on_return
 pub const BACK_S: f64 = 3.0 * 3600.0;
-// GUESS knob (`L7R_GM_URGENT_S`): how long an urgent question may stand unsaid while he is about.
+// GUESS knob (`KARO_GM_URGENT_S`): how long an urgent question may stand unsaid while he is about.
 // PROCESS: GM_REVIEW_AFTER_LANDING.said_until_answered
 pub const URGENT_S: f64 = 3600.0;
 
@@ -29,7 +29,7 @@ pub struct Turn {
 // The day of `t` on the GM's clock.
 fn day(t: f64) -> f64 {
     #[expect(clippy::cast_precision_loss, reason = "a few hours")]
-    let offset = l7r_os::iso::gm_utc_offset_hours() as f64 * 3600.0;
+    let offset = karo_os::iso::gm_utc_offset_hours() as f64 * 3600.0;
     ((t + offset) / 86_400.0).floor()
 }
 

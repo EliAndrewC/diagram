@@ -102,7 +102,7 @@ fn dispatches_rounds_and_tripwires_are_counted() {
             &format!("q{i}"),
             "quote-check",
             "record check",
-            json!({"manifest": "/tmp/l7r-check/0105-quote-check/MANIFEST.md", "waiver": i}),
+            json!({"manifest": "/tmp/karo-check/0105-quote-check/MANIFEST.md", "waiver": i}),
         ));
         list.push(json!({"t": at("08:00:01"), "ev": "PostToolUse", "tool": "Agent", "id": format!("q{i}")}));
         list.push(agent(
@@ -161,7 +161,7 @@ fn dispatches_rounds_and_tripwires_are_counted() {
     assert!(dispatches(&evs(&[json!({"t": "x"})])).is_err());
     assert_eq!(verdicts(&e).len(), 2);
     assert_eq!(
-        subject("/tmp/l7r-check/0105-quote-check/MANIFEST.md"),
+        subject("/tmp/karo-check/0105-quote-check/MANIFEST.md"),
         "0105"
     );
     assert_eq!(subject("/a/b/c/x.md"), "c");

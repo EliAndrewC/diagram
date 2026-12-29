@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::repo::cat_blobs;
-use l7r_gate_rustc_base::blanked;
+use karo_gate_core::record::repo::cat_blobs;
+use karo_gate_rustc_base::blanked;
 
 use super::super::cover::package_name;
 use super::super::kept::{depended, fn_end, rel_dir};

@@ -1,7 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
-// `l7r-gate designate`: the work the GM designates while usage is short. `make designate WORK="530 503 S2117"` sets it, tasks and whole
+// `karo-gate designate`: the work the GM designates while usage is short. `make designate WORK="530 503 S2117"` sets it, tasks and whole
 // features together; `ADD=` and `DROP=` change it, `LAST=` names work for its end, `CLEAR=1` ends it, and with none of these it is listed.
-// While it stands the scheduling policy offers only the set worked out from it (`l7r_queue::builder_queue::policy::designated`), and it
+// While it stands the scheduling policy offers only the set worked out from it (`karo_queue::builder_queue::policy::designated`), and it
 // ends by itself as the account's week resets.
 //
 // `GOAL="<words>"` names what the work is for: every open task that serves it is printed (`policy::goal`), and stands in the listing until it
@@ -16,13 +16,13 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::pool_hold::{self, designated};
-use l7r_queue::builder_queue::policy::designated::{cut_off, names, standing, Set};
-use l7r_queue::builder_queue::policy::goal;
-use l7r_queue::builder_queue::policy::queued::holds;
-use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
-use l7r_queue::builder_queue::{memo, policy, readings};
+use karo_gate_core::Reply;
+use karo_lane::pool_hold::{self, designated};
+use karo_queue::builder_queue::policy::designated::{cut_off, names, standing, Set};
+use karo_queue::builder_queue::policy::goal;
+use karo_queue::builder_queue::policy::queued::holds;
+use karo_queue::builder_queue::policy::run::{feature, mark, Mark};
+use karo_queue::builder_queue::{memo, policy, readings};
 use serde_json::json;
 
 use crate::builder_tree::{log_in, pool, refused, Pool};
@@ -43,7 +43,7 @@ pub struct Words {
     pub leave: String,
 }
 
-// `l7r-gate designate` from `cwd`, its words read from `DESIGNATE_WORK`, `_ADD`, `_DROP`, `_LAST`, `_GM`, `_CLEAR`, `_GOAL` and
+// `karo-gate designate` from `cwd`, its words read from `DESIGNATE_WORK`, `_ADD`, `_DROP`, `_LAST`, `_GM`, `_CLEAR`, `_GOAL` and
 // `_LEAVE`.
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
@@ -59,7 +59,7 @@ pub fn cli(cwd: &Path) -> Reply {
         goal: var("GOAL"),
         leave: var("LEAVE"),
     };
-    run(cwd, &w, &env, &l7r_gate_core::record::repo::utc_now())
+    run(cwd, &w, &env, &karo_gate_core::record::repo::utc_now())
 }
 
 // The names each word of the command gives.
@@ -257,7 +257,7 @@ fn finished(d: &mut designated::Designated, named: &Named, cut: &[String]) {
 
 // The ranking the runner hands out by.
 fn ranking(p: &Pool) -> policy::Ranking {
-    let read = l7r_lane::lane_wake::Reading::new(p.common.clone());
+    let read = karo_lane::lane_wake::Reading::new(p.common.clone());
     policy::kept::ranked(&p.clone, &read)
 }
 
@@ -313,8 +313,8 @@ fn turned(d: &mut Option<designated::Designated>, named: &Named, reset: Option<u
 
 // The reset of the account's week by the newest live usage reading.
 fn reset(env: &dyn Fn(&str) -> Option<String>) -> Option<u64> {
-    let dir = l7r_base::soft_cap::cap_dir(env)?;
-    l7r_base::soft_cap::resets(&dir, l7r_os::iso::now())
+    let dir = karo_base::soft_cap::cap_dir(env)?;
+    karo_base::soft_cap::resets(&dir, karo_os::iso::now())
 }
 
 // The holds of the tasks `all` named by themselves: lifted where the GM's words are given, said either way.
@@ -375,7 +375,7 @@ fn listed(p: &Pool, asked: bool) -> String {
     };
     let until = d.reset.map_or_else(
         || "at the week's usage reset, which the first usage reading gives".to_owned(),
-        |r| format!("at the week's usage reset, {}", l7r_os::iso::utc(r)),
+        |r| format!("at the week's usage reset, {}", karo_os::iso::utc(r)),
     );
     let _ = writeln!(
         out,
@@ -459,7 +459,7 @@ fn members(p: &Pool, set: &Set, out: &mut String) {
     let stood: Vec<String> = open
         .iter()
         .filter(|t| policy::ranks_blocking(&t.title) || policy::status_line::bug(&t.title))
-        .map(|t| format!("{} {}", l7r_text::names::key_of(&t.feature), t.id))
+        .map(|t| format!("{} {}", karo_text::names::key_of(&t.feature), t.id))
         .filter(|n| set.member(n).is_none())
         .collect();
     if !stood.is_empty() {

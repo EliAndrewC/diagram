@@ -9,7 +9,7 @@ use serde_json::json;
 
 use super::*;
 use crate::run::described::{words, world, World};
-use l7r_os::kept_build::LAUNCHER;
+use karo_os::kept_build::LAUNCHER;
 
 const POINTER: &str =
     "sync-with-main: a pointer does not resolve (above) - it said: f/t2.md:1: no such page\n";
@@ -28,7 +28,7 @@ fn launched(tag: &str, says: impl Fn(&Path, &str, &Command) -> (i32, String) + '
 
 // The launcher's rows refused with `said`, every other program passing.
 fn rows_alone(program: &str, said: &str) -> (i32, String) {
-    if program == "l7r-gate.sh" {
+    if program == "karo-gate.sh" {
         return (1, said.to_owned());
     }
     (0, String::new())
@@ -59,7 +59,7 @@ fn a_change_an_ejection_brings_to_light_is_ejected_in_the_same_attempt() {
     let asked = Rc::new(RefCell::new(Vec::new()));
     let kept = Rc::clone(&asked);
     let w = launched("rows-again-one", move |tree, program, cmd| {
-        if program == "l7r-gate.sh" && cmd.get_args().next().is_some() {
+        if program == "karo-gate.sh" && cmd.get_args().next().is_some() {
             kept.borrow_mut().push(words(cmd));
             if holds(tree, "f/new.md") {
                 return (1, POINTER.replace("t2", "new"));
@@ -86,7 +86,7 @@ fn a_change_an_ejection_brings_to_light_is_ejected_in_the_same_attempt() {
     let text = std::fs::read_to_string(at).unwrap();
     assert!(text.contains("f/new.md:1"), "{text}");
     let first = &asked.borrow()[0];
-    assert!(first.starts_with("l7r-gate.sh push-checks /"), "{first}");
+    assert!(first.starts_with("karo-gate.sh push-checks /"), "{first}");
     let skips = "--every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed";
     assert!(first.ends_with(skips), "{first}");
 }
@@ -114,7 +114,7 @@ fn a_change_another_gate_names_goes_or_waits_in_the_same_attempt() {
         let said = match program {
             "plan-gate.sh" if plan => {
                 let mut env = cmd.get_envs();
-                let ticks = env.find(|(k, _)| *k == "L7R_LAND_TICKS").unwrap().1;
+                let ticks = env.find(|(k, _)| *k == "KARO_LAND_TICKS").unwrap().1;
                 let ticks = ticks.unwrap().to_string_lossy();
                 format!("f/plan.md:1: no CLEAR review of {ticks}\n")
             }
@@ -149,7 +149,7 @@ fn a_row_an_ejection_brings_to_light_is_charged_to_the_change_that_brought_it() 
     let w = launched("rows-again-earlier", |tree, program, cmd| {
         let said = match program {
             _ if !holds(tree, "rule.txt") => return (0, String::new()),
-            "l7r-gate.sh" if cmd.get_args().next().is_some() => POINTER.to_owned(),
+            "karo-gate.sh" if cmd.get_args().next().is_some() => POINTER.to_owned(),
             "make" => crate::run::bare::row("push-checks: f/t2.md:1: no such page"),
             _ => return (0, String::new()),
         };
@@ -234,7 +234,10 @@ fn the_rows_command_s_refusal_is_a_row_and_its_failed_build_is_none() {
         let exec = std::os::unix::fs::PermissionsExt::from_mode(0o755);
         std::fs::set_permissions(at, exec).unwrap();
     };
-    put(&gate, "touch gate-asked; echo \"$L7R_PROJECT_TREE\" > told");
+    put(
+        &gate,
+        "touch gate-asked; echo \"$KARO_PROJECT_TREE\" > told",
+    );
     let marked = b.tree.join("gate-asked");
     let of = |text: &str| {
         put(&launcher, text);
@@ -255,9 +258,9 @@ fn the_rows_command_s_refusal_is_a_row_and_its_failed_build_is_none() {
     assert!(said.contains("f/a.md:1: no page"), "{said}");
     // a project with no scripts of its own is asked of the running build's, each told the tree it judges
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&b.tree, &b.tree.join("kept"));
+    karo_os::testkit::tools_elsewhere(&b.tree, &b.tree.join("kept"));
     std::fs::remove_file(&marked).unwrap();
-    let _ = of("echo \"sync-with-main: $L7R_PROJECT_TREE\"");
+    let _ = of("echo \"sync-with-main: $KARO_PROJECT_TREE\"");
     assert!(marked.exists());
     let told = std::fs::read_to_string(b.tree.join("told")).unwrap();
     assert_eq!(told, format!("{}\n", b.tree.display()));

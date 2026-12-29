@@ -228,7 +228,7 @@ fn a_pattern_that_matches_its_own_command_is_found() {
 fn a_loop_gets_a_ceiling_once() {
     let until = add_ceiling("until grep -q x f; do sleep 1; done", WAIT_CEILING_S).unwrap();
     assert!(
-        until.contains(" || { [ \"$(( $(date +%s) - ${L7R_WAIT_T0:=$(date +%s)} ))\" -ge 5400 ] && { echo \"WAIT TIMED OUT after 90 min")
+        until.contains(" || { [ \"$(( $(date +%s) - ${KARO_WAIT_T0:=$(date +%s)} ))\" -ge 5400 ] && { echo \"WAIT TIMED OUT after 90 min")
     );
     let whiles = add_ceiling("while true; do sleep 1; done", 60).unwrap();
     assert!(whiles.contains(" -lt 60 ] || {"));
@@ -236,7 +236,7 @@ fn a_loop_gets_a_ceiling_once() {
     assert_eq!(add_ceiling("echo hi", WAIT_CEILING_S), None);
     assert!(add_ceiling("bash -c \"until x; do sleep 1; done\"", 60)
         .unwrap()
-        .contains("[ \\\"\\$(( \\$(date +%s) - \\${L7R_WAIT_T0:=\\$(date +%s)} ))\\\" -ge 60 ]"));
+        .contains("[ \\\"\\$(( \\$(date +%s) - \\${KARO_WAIT_T0:=\\$(date +%s)} ))\\\" -ge 60 ]"));
 }
 
 // Asserts NO_POLLING.periodic_reports.
@@ -293,7 +293,7 @@ fn a_periodic_report_has_its_period() {
         periodic(&bg("while [ $SECONDS ]; do sleep 1; done"), "."),
         Some(3600)
     );
-    let d = l7r_os::tempdir::TempDir::new("guard-wait");
+    let d = karo_os::tempdir::TempDir::new("guard-wait");
     std::fs::write(d.join("r.sh"), "while true; do date; sleep 120; done\n").unwrap();
     assert_eq!(periodic(&bg("bash r.sh"), &d.to_string_lossy()), Some(120));
     // a loop in a script's single quotes is data, not its own; one an interpreter's -c runs, and double quotes, still count
@@ -379,7 +379,7 @@ fn a_loop_held_by_a_file_is_no_period() {
 }
 
 // The variable that makes a child run read the loop.
-const LOOP_CHILD: &str = "L7R_WAIT_QUOTE_IN_TIME";
+const LOOP_CHILD: &str = "KARO_WAIT_QUOTE_IN_TIME";
 
 // A file-watching loop whose condition holds a quote no later quote closes, then forty escapes: 2^40 tries for a backtracking search of
 // quoted strings.
@@ -434,9 +434,9 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
 // Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]
 fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
-    let quoted = l7r_text::regex::build(r#"(?s)\\.|('[^']*'|"(?:\\.|[^"\\])*")"#).unwrap();
-    let punct = l7r_text::regex::build(r"[|<>;&]").unwrap();
-    let texts = l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "|", "é"], 4);
+    let quoted = karo_text::regex::build(r#"(?s)\\.|('[^']*'|"(?:\\.|[^"\\])*")"#).unwrap();
+    let punct = karo_text::regex::build(r"[|<>;&]").unwrap();
+    let texts = karo_os::testkit::texts_by(&["\"", "'", "\\", "a", "|", "é"], 4);
     for text in &texts {
         let want = quoted.replace_all(text, |c: &fancy_regex::Captures| {
             let Some(quoted) = c.get(1).map(|m| m.as_str()) else {
@@ -455,7 +455,7 @@ fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
 fn run_under(shell: &str, script: &str) -> (i32, String, String) {
     let out = std::process::Command::new("timeout")
         .args(["10", shell, "-c", script])
-        .env_remove("L7R_WAIT_T0")
+        .env_remove("KARO_WAIT_T0")
         .output()
         .unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
@@ -474,7 +474,7 @@ fn the_ceiling_fires_under_sh_as_under_bash() {
     let ceiled = add_ceiling("until false; do sleep 0.1; done; echo AFTER", 60).unwrap();
     let once = add_ceiling("until false; do exit 7; done", 60).unwrap();
     let whiles = add_ceiling("while true; do exit 7; done", 60).unwrap();
-    let past = "L7R_WAIT_T0=1; ";
+    let past = "KARO_WAIT_T0=1; ";
     let cases = [
         format!("{past}{ceiled}"),
         once,
@@ -538,7 +538,7 @@ fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
     let (rc, _, err) = run_under("bash", &format!("bash -n -c {}", shell_quote(script)));
     assert_eq!((rc, err.as_str()), (0, ""));
     let looped = add_ceiling("for i in 1 2; do exit 7; done", 60).unwrap();
-    let cases = [format!("L7R_WAIT_T0=1; {looped}"), looped.clone()];
+    let cases = [format!("KARO_WAIT_T0=1; {looped}"), looped.clone()];
     for shell in ["sh", "bash"] {
         let (out, _) = codes_under(shell, &cases);
         assert_eq!((shell, codes(&out)), (shell, vec![4, 7]));
@@ -646,7 +646,7 @@ fn a_here_document_a_shell_runs_is_ceiled() {
 fn a_loop_whose_do_is_on_the_next_line_still_parses() {
     let ceiled = add_ceiling("while true\ndo exit 7; done", 60).unwrap();
     assert!(ceiled.starts_with("while true && {"), "{ceiled}");
-    let cases = [format!("L7R_WAIT_T0=1; {ceiled}"), ceiled.clone()];
+    let cases = [format!("KARO_WAIT_T0=1; {ceiled}"), ceiled.clone()];
     let (out, _) = codes_under("bash", &cases);
     assert_eq!(codes(&out), [4, 7]);
 }
@@ -694,7 +694,7 @@ fn a_ceiling_is_escaped_for_every_quote_round_its_loop() {
     cases.push(format!("bash -c \": $( (echo a) ); {after}\""));
     for cmd in &cases {
         let ceiled = add_ceiling(cmd, 60).unwrap();
-        let past = format!("export L7R_WAIT_T0=1; {ceiled}");
+        let past = format!("export KARO_WAIT_T0=1; {ceiled}");
         let (out, err) = codes_under("bash", &[ceiled.clone(), past]);
         assert_eq!((codes(&out), err.as_str()), (vec![7, 4], ""), "{ceiled}");
     }
@@ -803,9 +803,9 @@ fn in_body(word: &str, script: &str) -> String {
 #[test]
 fn a_ceiling_in_an_expanded_here_document_is_worked_out_by_the_loops_own_shell() {
     for script in [
-        "L7R_WAIT_T0=1; until false; do exit 7; done",
-        "L7R_WAIT_T0=1; while true; do exit 7; done",
-        "L7R_WAIT_T0=1; for i in 1; do exit 7; done",
+        "KARO_WAIT_T0=1; until false; do exit 7; done",
+        "KARO_WAIT_T0=1; while true; do exit 7; done",
+        "KARO_WAIT_T0=1; for i in 1; do exit 7; done",
     ] {
         let one = in_body("E", script);
         for cmd in [
@@ -840,7 +840,7 @@ fn a_ceiling_in_an_expanded_here_document_is_worked_out_by_the_loops_own_shell()
 // Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
 #[test]
 fn a_clause_in_an_expanded_here_document_keeps_what_the_outer_shell_runs() {
-    let run = "bash <<E\necho '$(L7R_WAIT_T0=1; until false; do exit 7; done)'\nE";
+    let run = "bash <<E\necho '$(KARO_WAIT_T0=1; until false; do exit 7; done)'\nE";
     let (_, out, err) = run_under("bash", &add_ceiling(run, 60).unwrap());
     assert!(out.starts_with("WAIT TIMED OUT"), "{out}{err}");
     let watch = "F=/tmp/no-such.log; bash <<E\nuntil [ -s \"$F\" ]; do sleep 5; done\nE";

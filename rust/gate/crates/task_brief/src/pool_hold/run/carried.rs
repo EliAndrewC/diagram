@@ -1,6 +1,6 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.refused_task_carried`
 // A refused task carried. A list set over a standing one carries onto its end each task of the standing list whose brief the lane's
-// runner was refused under it (a `run-refused` move, `l7r_queue::builder_queue::policy::run::RUNNER_REFUSED`, keyed by the list's
+// runner was refused under it (a `run-refused` move, `karo_queue::builder_queue::policy::run::RUNNER_REFUSED`, keyed by the list's
 // `utc`), whose box is still open and which the new list does not name. Each is said and keeps the depth it stood with. Otherwise a task
 // refused for a passing want, such as memory, and left off the next list would never be briefed again, with nothing said. A list set
 // again without the task drops it, because its refusal was under the list before.
@@ -11,8 +11,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane::pool_hold::run::Run;
-use l7r_queue::builder_queue::policy::run::{mark, Mark, RUNNER_REFUSED};
+use karo_lane::pool_hold::run::Run;
+use karo_queue::builder_queue::policy::run::{mark, Mark, RUNNER_REFUSED};
 
 // The names `names` with each task of the standing run `was` that the lane's log under `common` holds a [`RUNNER_REFUSED`] move for
 // under `was` and whose box under `clone` is open appended, in `was`'s order, each with its depth there and said on `out`.
@@ -26,8 +26,8 @@ pub(super) fn carried(
     let Some(was) = was else {
         return names;
     };
-    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
-    let lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
+    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let refused = |name: &str| {
         lines.iter().any(|l| {
             l["event"] == "move"

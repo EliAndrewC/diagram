@@ -66,7 +66,7 @@ fn host(
     }
 }
 
-fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
+fn scratch(tag: &str) -> karo_os::tempdir::TempDir {
     crate::checks::scratch(&format!("runstats-{tag}"))
 }
 
@@ -186,7 +186,7 @@ fn a_test_id_is_kept_by_name_and_a_coverage_floor_names_its_modules() {
         .collect();
     let mut all: Vec<&str> = ids.iter().map(String::as_str).collect();
     all.push("111 test");
-    all.push("120 uncovered l7r/x.py 5-6");
+    all.push("120 uncovered karo/x.py 5-6");
     marks(&dir, &all);
     let out = end(&dir, &bare);
     assert_eq!(out["failed_tests"], 26);
@@ -195,7 +195,7 @@ fn a_test_id_is_kept_by_name_and_a_coverage_floor_names_its_modules() {
         FAILED_NAMES_KEPT
     );
     let (.., names) = failure_marks(&dir);
-    assert!(names.contains(&"uncovered l7r/x.py 5-6".to_owned()));
+    assert!(names.contains(&"uncovered karo/x.py 5-6".to_owned()));
 }
 
 fn ask(words: &[&str], h: &Host) -> crate::Reply {
@@ -283,7 +283,7 @@ fn numbers_print_as_python_printed_them() {
     assert!((tenth(1.25) - 1.2).abs() < 1e-9);
 }
 
-// No environment: a test's Phase line goes to its scratch clone's log, never to the `L7R_EVENTS_DIR` a session exported.
+// No environment: a test's Phase line goes to its scratch clone's log, never to the `KARO_EVENTS_DIR` a session exported.
 fn no_env(_: &str) -> Option<String> {
     None
 }
@@ -307,7 +307,7 @@ fn a_gate_phase_with_its_tree_writes_its_phase_line() {
     let pre = ask(&["phase-pre", &g, "preflight", "2", &root], &bare).code;
     assert_eq!(pre, 0);
     assert_eq!(ask(&["phase", &g, "static", "3"], &bare).code, 0);
-    let text = std::fs::read_to_string(dot_git.join("l7r-events/_unassigned.jsonl")).unwrap();
+    let text = std::fs::read_to_string(dot_git.join("karo-events/_unassigned.jsonl")).unwrap();
     let rows: Vec<Value> = text
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -327,6 +327,6 @@ fn a_gate_phase_with_its_tree_writes_its_phase_line() {
         rows[0]["t0"].as_str().unwrap(),
         rows[0]["t1"].as_str().unwrap(),
     );
-    let secs = l7r_os::iso::parse(t1).unwrap() - l7r_os::iso::parse(t0).unwrap();
+    let secs = karo_os::iso::parse(t1).unwrap() - karo_os::iso::parse(t0).unwrap();
     assert!((secs - 4.0).abs() < 0.01, "{secs}");
 }

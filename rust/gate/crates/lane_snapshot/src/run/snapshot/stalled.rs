@@ -15,7 +15,7 @@
 //   second repair would find nothing to hand in. One `owed` line [`OWED`] names the answered repair, said once.
 // - None is open and there is no such repair: one `integrate` entry with `why` `main` is filed, its ends the two tips and its units
 //   the files `git merge-tree` finds in conflict, as the lane's own `red::unmerged` files one. But its `closes` is `develop`
-//   (`l7r_queue::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main. Closed
+//   (`karo_queue::builder_queue::repairs::staged::CLOSES_ON_DEVELOP`): the queue closes it once `develop` holds that main. Closed
 //   once `staging` holds both ends, it would close with `develop` unmoved. One `owed` line [`OWED`] names it. It is filed once for
 //   each pair of tips, by its batch [`key`]: an entry of that key that was answered while the decline still stands is not filed
 //   again, since the first did not end the stall and the session has to ask why.
@@ -26,8 +26,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{self, short};
-use l7r_queue::builder_queue::repairs::{open, staged::CLOSES_ON_DEVELOP, Repair, RUNNER_OWNS};
+use karo_gate_land_base::branches::{self, short};
+use karo_queue::builder_queue::repairs::{open, staged::CLOSES_ON_DEVELOP, Repair, RUNNER_OWNS};
 use serde_json::{json, Value};
 
 use super::{git, Lane};
@@ -72,11 +72,11 @@ fn spell(
     (d, main): (&str, &str),
     stood: f64,
 ) -> Result<(), String> {
-    let trees: Vec<_> = l7r_text::builder_pool::read(l.common)
+    let trees: Vec<_> = karo_text::builder_pool::read(l.common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
-    let offer = l7r_queue::builder_queue::repairs::offer(l.common, &trees);
+    let offer = karo_queue::builder_queue::repairs::offer(l.common, &trees);
     let held = |id: &str| {
         offer
             .passed
@@ -111,7 +111,7 @@ fn spell(
 }
 
 // The repair the tier's taking of main `main` filed for its conflict: the last `take-main` line of `lane` with that `main`, a
-// `conflict` and a `repair` (`l7r_gate_land_carry::take_main`).
+// `conflict` and a `repair` (`karo_gate_land_carry::take_main`).
 fn conflict_of(lane: &[Value], main: &str) -> Option<String> {
     lane.iter()
         .rev()
@@ -204,7 +204,7 @@ fn stalled(
     let entry = repairs::Entry {
         feature: String::new(),
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch,
         why: "main".to_owned(),
@@ -216,7 +216,7 @@ fn stalled(
             short(d)
         ),
     };
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     let ends = [
         ("snapshot", d),
         ("main", main),

@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::super::{judge_lane, Lane};
 use super::launched;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -51,7 +51,7 @@ fn a_background_lane_wait_with_no_notice_yet_passes_the_lane_rule() {
     let clone = dir.join("c");
     let batch = json!({"event": "batch", "batch": "470-1", "changes": ["abcdef1"]});
     put(
-        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &clone.join(".git/karo-lane/lane.jsonl"),
         &format!("{batch}\n"),
     );
     let proc = dir.join("proc");
@@ -108,7 +108,7 @@ fn only_a_running_background_wait_of_this_clone_counts() {
         ),
         (one("make lane-wait", true, &here), true),
         (
-            one("L7R_X=1 make -s lane-wait > /dev/null", true, &here),
+            one("KARO_X=1 make -s lane-wait > /dev/null", true, &here),
             true,
         ),
         (one(&format!("cd {c} && make lane-wait"), true, there), true),
@@ -464,7 +464,7 @@ fn the_kept_calls_are_read_back_by_a_new_process() {
     let kept = std::fs::read_dir(dir.join("t"))
         .unwrap()
         .map(|e| e.unwrap().path())
-        .find(|p| p.to_string_lossy().contains("l7r-kept-lane-wait-"))
+        .find(|p| p.to_string_lossy().contains("karo-kept-lane-wait-"))
         .unwrap();
     let text = std::fs::read_to_string(&kept).unwrap();
     assert!(text.contains("\ntoolu_0 2026-12-10T10:00:00Z b0 -\ntoolu_1 - - -\nend\n"));
@@ -491,7 +491,7 @@ fn a_launch_whose_output_is_stale_or_gone_with_no_wait_in_proc_is_no_wait() {
     let clone = dir.join("c");
     let batch = json!({"event": "batch", "batch": "470-1", "changes": ["abcdef1"]});
     put(
-        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &clone.join(".git/karo-lane/lane.jsonl"),
         &format!("{batch}\n"),
     );
     let proc = dir.join("proc");

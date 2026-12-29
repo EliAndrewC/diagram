@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 
 // What a run does for the tree it is in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -55,7 +55,7 @@ fn asked(argv: &[u8]) -> Option<(Work, Option<(String, String)>)> {
             goal("task-add").then_some((Work::Filing, None))
         };
     }
-    if !program.starts_with("l7r-gate") {
+    if !program.starts_with("karo-gate") {
         return None;
     }
     match rest {

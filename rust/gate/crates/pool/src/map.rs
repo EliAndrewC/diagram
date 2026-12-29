@@ -35,7 +35,7 @@ pub fn resolve<'a>(root: &Path, w: &'a Walk, target: &str) -> Result<&'a Map, St
     };
     found.ok_or_else(|| {
         format!(
-            "make map: no pool map is named {target} - name its folder (MAP=pool/<tier>/<map>), a file in it, or its name; `l7r-gate pool list` lists them"
+            "make map: no pool map is named {target} - name its folder (MAP=pool/<tier>/<map>), a file in it, or its name; `karo-gate pool list` lists them"
         )
     })
 }
@@ -76,7 +76,7 @@ pub fn cli(root: &Path, args: &[&str], binaries: &mut dyn Binaries, opts: Option
         for a in args {
             match resolve(root, &w, a) {
                 Ok(m) if m.kind == Kind::Report => {
-                    return (String::new(), format!("make map: {} holds no map the pool walk can classify (`l7r-gate pool index` names why)\n", m.rel()), 1);
+                    return (String::new(), format!("make map: {} holds no map the pool walk can classify (`karo-gate pool index` names why)\n", m.rel()), 1);
                 }
                 Ok(m) => maps.push(m.clone()),
                 Err(why) => return (String::new(), format!("{why}\n"), 1),

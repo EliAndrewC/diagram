@@ -3,13 +3,13 @@
 use std::path::PathBuf;
 
 use super::{cli, describe, read, write};
-use l7r_gate_core::ci::fixtures::{commit, held_repo, put, scratch};
+use karo_gate_core::ci::fixtures::{commit, held_repo, put, scratch};
 
 fn sets(dir: &std::path::Path, name: &str, state: &str) {
     write(dir, name, state, "because", "2026-01-01T00:00:00Z").unwrap();
 }
 
-fn ask(dir: &std::path::Path, args: &[&str]) -> l7r_gate_core::Reply {
+fn ask(dir: &std::path::Path, args: &[&str]) -> karo_gate_core::Reply {
     cli(
         &args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
         dir,
@@ -63,7 +63,7 @@ fn an_empty_reason_and_an_unknown_state_or_axis_are_refused() {
 fn a_malformed_file_closes_and_a_throw_repairs_it() {
     let dir = held_repo("bad");
     for body in ["not json", "[]"] {
-        l7r_os::testkit::knobs::write(&dir, body);
+        karo_os::testkit::knobs::write(&dir, body);
         let sw = read(&dir);
         assert!(!sw.error.is_empty() && sw.claims.state == "clean" && sw.port.state == "rust-only",);
         assert!(describe(&sw).contains("MALFORMED"));
@@ -77,13 +77,13 @@ fn a_malformed_file_closes_and_a_throw_repairs_it() {
 fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
     // Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
     let dir = held_repo("unknown");
-    l7r_os::testkit::knobs::write(&dir, "{\"scope\": {\"state\": \"locked\"}}");
+    karo_os::testkit::knobs::write(&dir, "{\"scope\": {\"state\": \"locked\"}}");
     assert!(read(&dir).error.is_empty());
-    l7r_os::testkit::knobs::write(&dir, "{\"claims\": 3}");
+    karo_os::testkit::knobs::write(&dir, "{\"claims\": 3}");
     let sw = read(&dir);
     assert!(sw.claims.state == "clean" && sw.claims.why.contains("the claims entry is MALFORMED"));
     commit(&dir, super::SWITCHES, "[port]\nstate = \"integrated\"\n");
-    l7r_os::testkit::knobs::write(&dir, "{\"port\": {\"state\": \"nonsense\"}}");
+    karo_os::testkit::knobs::write(&dir, "{\"port\": {\"state\": \"nonsense\"}}");
     let closed = read(&dir);
     assert_eq!(closed.port.state, "integrated");
     assert!(closed
@@ -114,7 +114,7 @@ fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
 #[test]
 fn the_guard_refuses_outside_make_and_answers_under_it() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
-    use l7r_gate_core::via_make::Procs;
+    use karo_gate_core::via_make::Procs;
     struct Tree(&'static str, String);
     impl Procs for Tree {
         fn ancestry(&self) -> Vec<u32> {
@@ -171,7 +171,7 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let dir = held_repo("tiers-kept");
     let knob = "{\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &dir,
         &format!("{{\"review-tier\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
     );
@@ -193,7 +193,7 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert!(ask(&bare, &["show"])
         .stdout
         .contains("  review-tier        develop-to-main        (default)\n"));
-    l7r_os::testkit::knobs::write(&dir, "{");
+    karo_os::testkit::knobs::write(&dir, "{");
     sets(&dir, "claims", "clean");
     assert!(std::fs::read_to_string(dir.join(super::SWITCHES))
         .unwrap()
@@ -217,13 +217,13 @@ fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
     std::fs::create_dir_all(&common).unwrap();
     let coordinator = checkout.join(".worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
     (checkout, coordinator, b1)
@@ -237,7 +237,7 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let (_checkout, coordinator, b1) = develop_layout(&dir);
     let knob =
         "{\"review-tier\": {\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
-    l7r_os::testkit::knobs::write(&coordinator, knob);
+    karo_os::testkit::knobs::write(&coordinator, knob);
     for tree in [&coordinator, &b1] {
         let shown = ask(tree, &["show"]).stdout;
         assert!(shown.contains("  review-tier        builder "), "{tree:?}");
@@ -276,7 +276,7 @@ fn the_map_skip_answers_by_the_map_work_knob() {
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     let runs = ask(&dir, &["map-skip", "render-sync's maps"]);
     assert_eq!((runs.code, runs.stdout.as_str()), (1, ""));
-    l7r_os::testkit::knobs::write(&dir, r#"{"map-work": {"state": "off", "why": "w"}}"#);
+    karo_os::testkit::knobs::write(&dir, r#"{"map-work": {"state": "off", "why": "w"}}"#);
     let skips = ask(&dir, &["map-skip", "render-sync's maps"]);
     assert_eq!(skips.code, 0);
     assert!(
@@ -351,7 +351,7 @@ fn a_throw_outside_the_coordinator_s_tree_is_refused_and_writes_nothing() {
 #[test]
 fn the_crates_held_with_the_map_work_are_the_two_that_only_draw_maps() {
     let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let names = l7r_project::Names::at(&top);
+    let names = karo_project::Names::at(&top);
     let held = ["map-work rust/building_maps", "map-work rust/phases"];
     assert_eq!(names.list("held-crates"), held);
 }

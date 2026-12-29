@@ -1,6 +1,6 @@
 # The source archive's capture (feature 449 T146, phase 4's S3a under `ask:449-phase4-slices`): `scripts/record/archive.py` ported - one
 # fetch, one capture, the working copy of the PRIVATE archive repository, the manifest's rows, the backfill's lanes and
-# `l7r-gate record archive ...`. The browser is the one browser crate (`rust/browser/`), run as a program, never a dependency here, so
+# `karo-gate record archive ...`. The browser is the one browser crate (`rust/browser/`), run as a program, never a dependency here, so
 # the gate's build never compiles it. On `core`, `research` and the guard; `record` takes it for its dispatch and `make reserve`'s
 # archiving at citation. Since T147 (S3b) also `archive_ops.py`'s port (`ops`), on `downloads` for the download list's entry keys the
 # inbox resolves in process; `record downloads ingest` reaches the inbox through the callback `record` hands it, so `downloads` never
@@ -13,26 +13,26 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
+karo_gate_core = { path = "../core" }
 l7r_gate_downloads = { path = "../downloads" }
 l7r_gate_research = { path = "../research" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_maps_record = { path = "../../../maps/record" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_maps_record = { path = "../../../maps/record" }
 serde_json = { workspace = true }
 
 [features]
 # the tests' world and browser, for the crates whose tests drive the archive (feature 449 T147: the `uncited` crate)
-testkit = ["l7r_gate_research/testkit", "l7r_os/testkit"]
+testkit = ["l7r_gate_research/testkit", "karo_os/testkit"]
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_archive = { path = ".", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

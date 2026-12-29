@@ -2,7 +2,7 @@
 
 use super::run;
 use crate::record::testkit::{edit_everything, held};
-use l7r_gate_core::ci::fixtures::{commit_all, git};
+use karo_gate_core::ci::fixtures::{commit_all, git};
 
 // `make record-owed BETWEEN=` lists every unit the delta owes, answered or not, so it marks the answered ones, or its count would be
 // read as answers still to get; `--unanswered` drops them.

@@ -1,5 +1,5 @@
 // The decider over a tree on disk whose git repository is held in memory: the lint and the cost run in process
-// (`l7r_records::ledger`), the gate's `reviews ledger-owed` stood in for by a file's words. `tests/hooks/test-ledger-hooks.sh` drives the
+// (`karo_records::ledger`), the gate's `reviews ledger-owed` stood in for by a file's words. `tests/hooks/test-ledger-hooks.sh` drives the
 // hook itself.
 
 use std::path::{Path, PathBuf};
@@ -8,9 +8,9 @@ use std::time::{Duration, SystemTime};
 use serde_json::json;
 
 use super::{commit_root, decide, judge, stages_ledger, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::{launcher, says};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::{launcher, says};
 
 mod e2e;
 
@@ -23,19 +23,19 @@ const OPEN: &str = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing 
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(karo_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with a whole ledger, a tree whose gate wrapper prints a file's words as the owed report, and a projects directory where
 // agent `a1` has a transcript.
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, String, PathBuf) {
+fn world(tag: &str) -> (karo_os::tempdir::TempDir, String, PathBuf) {
     world_by(tag, git)
 }
 
 // [`world`], its repository made by `git`: the one held in memory, or `e2e.rs`'s real one.
-fn world_by(tag: &str, git: fn(&str, &[&str])) -> (l7r_os::tempdir::TempDir, String, PathBuf) {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
+fn world_by(tag: &str, git: fn(&str, &[&str])) -> (karo_os::tempdir::TempDir, String, PathBuf) {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-ledger-{tag}"));
     let repo = d.join("repo");
     let gates = d.join("tree/scripts/gates");
     let subagents = d.join("projects/p/s/subagents");
@@ -58,7 +58,7 @@ fn world_by(tag: &str, git: fn(&str, &[&str])) -> (l7r_os::tempdir::TempDir, Str
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "one"]);
     let owed = d.join("owed");
-    launcher(&gates.join("l7r-gate.sh"), move |_| {
+    launcher(&gates.join("karo-gate.sh"), move |_| {
         std::fs::read_to_string(&owed).map_or_else(|_| says(1, ""), |t| says(0, &t))
     });
     let stamps = [
@@ -249,7 +249,7 @@ fn an_unchanged_owed_report_is_said_once_a_session() {
     assert!(commit("", true));
 }
 
-// The owed report runs the gate binary there is and never builds one (`ask_gate_apart`'s `L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a
+// The owed report runs the gate binary there is and never builds one (`ask_gate_apart`'s `KARO_GATE_STALE_OK`, `KARO_GATE_NO_BUILD`): a
 // stale gate rebuilt inside the hook would hold the commit for most of a minute.
 #[test]
 fn the_owed_report_never_builds_the_gate() {
@@ -257,11 +257,11 @@ fn the_owed_report_never_builds_the_gate() {
     let (_dir, at, tree) = world("built");
     // run, not stood in for: its environment is what is asserted
     let tree = tree.join("run");
-    let launcher = tree.join("scripts/gates/l7r-gate.sh");
+    let launcher = tree.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
     std::fs::write(
         &launcher,
-        "echo \"stale-ok=${L7R_GATE_STALE_OK:-} no-build=${L7R_GATE_NO_BUILD:-}\"\n",
+        "echo \"stale-ok=${KARO_GATE_STALE_OK:-} no-build=${KARO_GATE_NO_BUILD:-}\"\n",
     )
     .unwrap();
     let got = run("git commit -m other", &at, &tree);
@@ -275,7 +275,7 @@ fn a_slow_owed_report_is_told_by_a_later_commit() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late.
     let (_dir, at, tree) = world("slow");
     let gates = format!("{at}/scripts/gates");
-    let write = |body: &str| std::fs::write(format!("{gates}/l7r-gate.sh"), body).unwrap();
+    let write = |body: &str| std::fs::write(format!("{gates}/karo-gate.sh"), body).unwrap();
     std::fs::create_dir_all(&gates).unwrap();
     write("echo run >> runs\nuntil [ -e go ]; do sleep 0.02; done\necho slow-owed\n");
     let kept = Path::new(&at).join(".git").join(super::KEPT);
@@ -319,16 +319,20 @@ fn a_slow_owed_report_is_told_by_a_later_commit() {
 fn the_repositorys_own_tools_come_first_and_nothing_else_is_read() {
     let (_dir, at, tree) = world("own");
     std::fs::create_dir_all(format!("{at}/scripts/gates")).unwrap();
-    std::fs::write(format!("{at}/scripts/gates/l7r-gate.sh"), "echo own-owed\n").unwrap();
+    std::fs::write(
+        format!("{at}/scripts/gates/karo-gate.sh"),
+        "echo own-owed\n",
+    )
+    .unwrap();
     let got = run("git commit -m x", &at, &tree);
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("own-owed")));
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     // where neither the repository nor the guard's tree has one, the running build's, told the repository
     let kept = tree.parent().unwrap().join("kept");
-    l7r_os::testkit::tools_elsewhere(Path::new(&at), &kept);
+    karo_os::testkit::tools_elsewhere(Path::new(&at), &kept);
     std::fs::write(
-        kept.join("scripts/gates/l7r-gate.sh"),
-        "echo \"owed of $L7R_PROJECT_TREE\"\n",
+        kept.join("scripts/gates/karo-gate.sh"),
+        "echo \"owed of $KARO_PROJECT_TREE\"\n",
     )
     .unwrap();
     let got = run("git commit -m x", &at, &tree.join("none"));

@@ -3,7 +3,7 @@
 // different answers.
 //
 // - A WORKSPACE BUILD is an event log `Phase` line with step `cover-build`, [`MIN_CRATES`] or more crates and [`MIN_COMPILED`] or more
-//   compiled; a line repeated across the logs (`<git common dir>/l7r-events/*.jsonl`) is counted once by (t0, clone, crates). It is in the
+//   compiled; a line repeated across the logs (`<git common dir>/karo-events/*.jsonl`) is counted once by (t0, clone, crates). It is in the
 //   window when its `t0` is. Its wall time is `t1 - t0` (the build slot is taken before `t0`, so a slot wait is not in it).
 // - PEAK MEMORY is the samples' `shared.used` (the shared slice's anonymous plus kernel memory, the figure memguard judges by) from every
 //   `mem-samples*.jsonl` under the events directory's `samples/`: the window's highest and each build's highest within its own span (`-`
@@ -18,8 +18,8 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::{median, reply};
@@ -35,7 +35,7 @@ const MIN_COMPILED: u64 = 20;
 
 const GIB: f64 = 1_073_741_824.0;
 
-const USAGE: &str = "usage: l7r-gate measure cover-builds --events <l7r-events dir> [--memwatch <dir>] [--since ISO] [--until ISO]\n";
+const USAGE: &str = "usage: karo-gate measure cover-builds --events <karo-events dir> [--memwatch <dir>] [--since ISO] [--until ISO]\n";
 
 // Where the report reads: the event logs (their `samples/` beneath) and memwatch's directory.
 pub struct Dirs {
@@ -139,7 +139,7 @@ fn samples(events: &Path, window: (f64, f64)) -> Vec<(f64, String, Option<f64>, 
     out
 }
 
-// memguard's kills in the window: each notice's time and what it killed (`l7r-gate in the diagram container (1.6 GB)`).
+// memguard's kills in the window: each notice's time and what it killed (`karo-gate in the karo container (1.6 GB)`).
 fn kills(memwatch: &Path, window: (f64, f64)) -> Vec<(f64, String)> {
     let mut out: Vec<(f64, String)> = std::fs::read_dir(memwatch.join("events"))
         .into_iter()
@@ -176,7 +176,7 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (year, month, day, hour, minute, second) = l7r_os::log::civil(t as u64);
+    let (year, month, day, hour, minute, second) = karo_os::log::civil(t as u64);
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z")
 }
 
@@ -251,12 +251,12 @@ fn report(dirs: &Dirs, window: (f64, f64)) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure cover-builds: error: {why}\n"),
+        format!("{USAGE}karo-gate measure cover-builds: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure cover-builds --events <dir> [--memwatch <dir>] [--since ISO] [--until ISO]`, `now` the window's end when
+// `karo-gate measure cover-builds --events <dir> [--memwatch <dir>] [--since ISO] [--until ISO]`, `now` the window's end when
 // `--until` is not given; `--memwatch` defaults to `$HOME/.claude/memwatch`.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {

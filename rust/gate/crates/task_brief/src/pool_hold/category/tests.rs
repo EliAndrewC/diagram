@@ -1,7 +1,7 @@
 // `make pool-hold CATEGORY=` and `make open-tasks`: a category held, listed, counted and lifted, single holds left as they are, and each
 // refusal.
 
-use l7r_lane::pool_hold;
+use karo_lane::pool_hold;
 
 use super::super::cli_with;
 use crate::told::layout_world;

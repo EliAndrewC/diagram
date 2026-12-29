@@ -1,4 +1,4 @@
-// The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs`
+// The checks the gate runs over text: `karo-gate check <name> ...`. Each check is one module and its run is recorded; `needs`
 // and `agent-models` are no checks of their own, and record none here.
 //
 // A name that is none of these is the project's own, by its line in `.settings/project/checks.toml`: its program is started with the words
@@ -6,10 +6,10 @@
 
 use std::path::Path;
 
-pub use l7r_gate_tree::checks::*;
+pub use karo_gate_tree::checks::*;
 
-// The process checks are a crate of their own (`l7r_gate_process_checks`), and are asked by name here as every other check is.
-use l7r_gate_process_checks::checks::{
+// The process checks are a crate of their own (`karo_gate_process_checks`), and are asked by name here as every other check is.
+use karo_gate_process_checks::checks::{
     decision_quiz, process_coverage, process_idents, process_self_assessment,
 };
 
@@ -67,10 +67,10 @@ fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
 // (`builder_steps.rs`), with the processor seconds it and the git it asked used (`cpu`), since its time by the clock is mostly how busy
 // the machine was. A check asked by anything else writes none.
 fn timed(root: &Path, name: &str, (began, cpu): (std::time::SystemTime, Option<f64>), code: i32) {
-    let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
-    if let Some(make) = goal.filter(|g| l7r_lane_facts::call_time::MAKES.contains(&g.as_str())) {
+    let goal = karo_base::make::outermost_goal(Path::new("/proc"), std::process::id());
+    if let Some(make) = goal.filter(|g| karo_lane_facts::call_time::MAKES.contains(&g.as_str())) {
         line(
-            &l7r_text::env::Rooted::process(root),
+            &karo_text::env::Rooted::process(root),
             (&make, name),
             (began, cpu),
             code,
@@ -79,23 +79,23 @@ fn timed(root: &Path, name: &str, (began, cpu): (std::time::SystemTime, Option<f
 }
 
 fn line(
-    root: &l7r_text::env::Rooted,
+    root: &karo_text::env::Rooted,
     (make, name): (&str, &str),
     (began, cpu): (std::time::SystemTime, Option<f64>),
     code: i32,
 ) {
-    use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+    use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
     let span = (began, std::time::SystemTime::now());
     let mut row = phase_row("check", &format!("check:{name}"), span, code, make, root);
     row.extend(cpu.map(|s| ("cpu".to_owned(), serde_json::Value::from(s))));
     let _ = append_row_with(root, None, row, root.reader());
 }
 
-// `l7r-gate check <name> [args]`.
+// `karo-gate check <name> [args]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
-    let began = l7r_event_log::guards::event_log_hooks::began();
-    let spending = l7r_os::cpu::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
+    let spending = karo_os::cpu::began();
     let own;
     #[rustfmt::skip] // an arm a line
     let (tool, outcome) = match args.first().map(String::as_str) {
@@ -119,8 +119,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("make-lists") => (make_lists::USAGE_LOG_TOOL, make_lists::cli(rest)),
         // the factory's ties to the project it works on that a change adds, by the code that counts them (F532)
         Some("split-ties") => {
-            let said = l7r_gate_split::added::cli(rest);
-            (l7r_gate_split::added::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
+            let said = karo_gate_split::added::cli(rest);
+            (karo_gate_split::added::USAGE_LOG_TOOL, Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
         }
         Some("tree-scans") => (tree_scans::USAGE_LOG_TOOL, tree_scans::cli(rest, root)),
         Some("pipe-race") => (pipe_race::USAGE_LOG_TOOL, pipe_race::cli(rest, root)),
@@ -132,7 +132,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("procedures") => (procedures::USAGE_LOG_TOOL, procedures::cli(rest)),
         Some("decision-quiz") => (decision_quiz::USAGE_LOG_TOOL, decision_quiz::cli(rest)),
         // the agents' models listed, and one set (`make agent-model`)
-        Some("agent-models") => return documents::agent_models::set::cli(rest, root, &l7r_gate_core::record::repo::utc_now()[..10]),
+        Some("agent-models") => return documents::agent_models::set::cli(rest, root, &karo_gate_core::record::repo::utc_now()[..10]),
         Some("needs") => {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
@@ -148,7 +148,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     timed(
         root,
         args.first().map_or("", String::as_str),
-        (began, l7r_os::cpu::since(spending)),
+        (began, karo_os::cpu::since(spending)),
         outcome.code,
     );
     crate::stamp::record_for(

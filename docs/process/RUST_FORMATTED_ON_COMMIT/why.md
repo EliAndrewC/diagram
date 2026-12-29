@@ -15,7 +15,7 @@ no make target formats; it is not for lane time.
   which the lane's tools make some of their commits, the hand-in of a repair to `main` or of a revert among them. That limit is
   git's, and `gate_check_kept` is what stands behind it.
 - **`known_text_skipped`: rustfmt's answer for that text is already known.** `make builder-checks` keeps a hash of each text that rustfmt
-  left unchanged, in `l7r-cache/formatted-texts` under the common git directory, over all that decides rustfmt's answer. A hand-in follows those
+  left unchanged, in `karo-cache/formatted-texts` under the common git directory, over all that decides rustfmt's answer. A hand-in follows those
   checks, so most of its texts are there. The hook makes the hash itself, in shell, because a commit must not wait for a gate program to
   be built; a test in `rust/gate/crates/rustc` runs the hook on what the gate kept, so the two cannot part unnoticed. A text whose
   hash cannot be made is only formatted.

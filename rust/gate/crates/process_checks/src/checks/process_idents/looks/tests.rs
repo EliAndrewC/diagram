@@ -1,8 +1,8 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_lane_facts::watch_filing::{waiting, Filing};
-use l7r_os::tempdir::TempDir;
+use karo_lane_facts::watch_filing::{waiting, Filing};
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::take::{counted, take, World, DAMAGE, DONE};
@@ -58,9 +58,9 @@ pub(super) fn world_in(dir: TempDir, all: &[Value]) -> TempDir {
         "{{\"utc\":\"2026-11-30T00:00:00Z\",\"event\":\"promoted\",\"develop\":\"{}\"}}\n{{\"utc\":\"2026-12-01T00:00:00Z\",\"event\":\"promoted\",\"develop\":\"{}\"}}\n",
         old.trim(), tip.trim()
     );
-    let lane = l7r_text::names::lane_dir(&dir.join(".git"));
+    let lane = karo_text::names::lane_dir(&dir.join(".git"));
     std::fs::create_dir_all(&lane).unwrap();
-    std::fs::write(lane.join(l7r_text::names::LANE_LOG), lines).unwrap();
+    std::fs::write(lane.join(karo_text::names::LANE_LOG), lines).unwrap();
     dir
 }
 
@@ -99,7 +99,7 @@ fn at_by(
 }
 
 pub(super) fn records(dir: &Path) -> Vec<Value> {
-    let text = l7r_gate_core::checks::git_text(dir, &["show", &format!("{STAGING}:{RECORDS}")]);
+    let text = karo_gate_core::checks::git_text(dir, &["show", &format!("{STAGING}:{RECORDS}")]);
     text.lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -296,7 +296,7 @@ fn a_run_whose_filing_fails_is_done_over_whole() {
     assert!(filed(&dir)[0]
         .note
         .contains("by T2 (SOME_RULE.one) too, so neither is credited"));
-    let damage = l7r_text::names::lane_dir(&dir.join(".git")).join(DAMAGE);
+    let damage = karo_text::names::lane_dir(&dir.join(".git")).join(DAMAGE);
     assert_eq!(std::fs::read_to_string(damage).unwrap().lines().count(), 2);
 }
 
@@ -332,13 +332,13 @@ fn a_change_that_landed_before_its_trigger_starts_where_it_landed() {
 #[test]
 fn the_command_stamps_its_end_and_the_listing_names_the_trigger() {
     let dir = world_in(held("looks-cli"), &[]);
-    let lane = l7r_text::names::lane_dir(&dir.join(".git"));
+    let lane = karo_text::names::lane_dir(&dir.join(".git"));
     let ask = |mode: &str| super::super::cli(&[mode.to_owned(), dir.display().to_string()]);
     let done = ask("--looks");
     assert_eq!(done.code, 0);
     assert!(done.stdout.starts_with("process-looks: 0 trigger(s)"));
     assert!(lane.join(DONE).exists());
-    let held = l7r_os::tool::flock_within(&lane.join("looks.lock"), 0.0).unwrap();
+    let held = karo_os::tool::flock_within(&lane.join("looks.lock"), 0.0).unwrap();
     assert!(held.is_some() && ask("--looks").stdout.contains("another run"));
     drop(held);
     assert!(ask("--looks-count").stdout.starts_with("TAKEN 0 LATE 0"));

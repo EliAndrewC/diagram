@@ -3,7 +3,7 @@
 // same targets and crates may be a fix worked on step by step or waste, and only the edits between tell the two apart.
 //
 // - AN EDIT is an `Edit`, `MultiEdit`, `Write` or `NotebookEdit` call its result did not refuse, or a write the guards' shell walk
-//   (`l7r_tree_walk::tree::walk`: `sed -i`, `perl -pi`, `cp`, `mv`, `tee`, a redirect, a git write that names a file) finds in a Bash call
+//   (`karo_tree_walk::tree::walk`: `sed -i`, `perl -pi`, `cp`, `mv`, `tee`, a redirect, a git write that names a file) finds in a Bash call
 //   no hook blocked, at the call's stamp, under the builder's tree. A relative path is read from where the shell stood: the directory a
 //   foreground call's `cd` left, kept to the next call as the harness keeps it, or the tree's top where the `cd` left the tree.
 // - It BELONGS to the crate whose directory is the longest that holds it, among the crates the builder lint-fixed and those they build on.
@@ -52,7 +52,7 @@ pub fn edits(rows: &[Value], tree: &str) -> Vec<(f64, String)> {
                     .collect()
             } else if name == "Bash" && !s.is_some_and(|s| s.blocked) {
                 let command = c["input"]["command"].as_str().unwrap_or_default();
-                let walk = l7r_tree_walk::tree::walk(command, Some(&cwd), tree, "");
+                let walk = karo_tree_walk::tree::walk(command, Some(&cwd), tree, "");
                 if c["input"]["run_in_background"] != true {
                     cwd = walk
                         .final_dir

@@ -4,9 +4,9 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-use l7r_lane::lane_wake::INFO;
-use l7r_lane::pool_hold::run::Run;
-use l7r_records::features::{lookup, task_view};
+use karo_lane::lane_wake::INFO;
+use karo_lane::pool_hold::run::Run;
+use karo_records::features::{lookup, task_view};
 use serde_json::{json, Value};
 
 use super::{said, BRANCHES, LANDED, LISTED, WHY};
@@ -39,12 +39,12 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 // `common`, by one `git grep`, and those of its finished tasks with a file of their own ([`filed`]); none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     // the feature's directory, open or closed
-    let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
+    let specs = karo_gate_core::spec_dir::pathspecs_of(feature);
     let mut ask = std::process::Command::new("git");
     ask.arg("--git-dir").arg(common);
     ask.args(["grep", "-h", "-o", "-E", r"^- \[[xX]\] T[^ ]+"]);
     ask.args([branch, "--"]).args(&specs);
-    let out = l7r_gate_core::spawn::output(&mut ask);
+    let out = karo_gate_core::spawn::output(&mut ask);
     let Ok(out) = out else { return Vec::new() };
     let mut ids = filed(common, branch, feature);
     let lines = String::from_utf8_lossy(&out.stdout);
@@ -86,7 +86,7 @@ impl Ticks {
         ask.arg("--git-dir").arg(common);
         ask.args(["for-each-ref", "--format=%(refname) %(objectname)"]);
         ask.args(["refs/heads/develop", "refs/remotes/origin/main"]);
-        let out = l7r_gate_core::spawn::output(&mut ask);
+        let out = karo_gate_core::spawn::output(&mut ask);
         let refs = out.map(|o| o.stdout).unwrap_or_default();
         let tips = format!("{} {}", common.display(), String::from_utf8_lossy(&refs));
         let mut kept = KEPT.take();
@@ -150,7 +150,7 @@ pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String
 // ([`ticked_ids`]), however many lists wait on them.
 #[must_use]
 pub fn landed(common: &Path, now: &str) -> Vec<Value> {
-    let standing = l7r_lane::pool_hold::run::worked(common);
+    let standing = karo_lane::pool_hold::run::worked(common);
     let lines = log::read(common);
     if let Some(r) = &standing {
         let held = lists(&lines, None).contains(&(r.utc.clone(), names(r)));
@@ -204,8 +204,8 @@ const DESIGNATED: &str = "designated";
 // The one line that says the designated work (`make designate`) is done, once for each time it is set or added to, by the lane's `lines`:
 // no task of the set is open. The set is worked out only once every task and feature named is done, since each sweep asks.
 fn designated_done(common: &Path, now: &str, lines: &[Value]) -> Vec<Value> {
-    use l7r_queue::builder_queue::policy::{designated, run};
-    let Some(d) = l7r_lane::pool_hold::designated::read(common) else {
+    use karo_queue::builder_queue::policy::{designated, run};
+    let Some(d) = karo_lane::pool_hold::designated::read(common) else {
         return Vec::new();
     };
     let told = lines
@@ -233,9 +233,9 @@ fn designated_done(common: &Path, now: &str, lines: &[Value]) -> Vec<Value> {
 // usage reading at hand is given the reset by the first that comes, the cap's directory from `env`. A failed write is tried again the
 // next sweep.
 pub(super) fn designation_kept(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) {
-    use l7r_lane::pool_hold::designated;
+    use karo_lane::pool_hold::designated;
     if let Ok(Some(d)) = designated::ended(common) {
-        l7r_gate_task_tree::builder_tree::log_in(
+        karo_gate_task_tree::builder_tree::log_in(
             common,
             &json!({"utc": now, "event": "designated", "what": "ended", "detail": d.names.join(", ")}),
         );
@@ -243,9 +243,9 @@ pub(super) fn designation_kept(common: &Path, env: &dyn Fn(&str) -> Option<Strin
     if designated::read(common).is_none_or(|d| d.reset.is_some()) {
         return;
     }
-    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
-    let dir = l7r_base::soft_cap::cap_dir(env);
-    if let Some(at) = dir.and_then(|dir| l7r_base::soft_cap::resets(&dir, clock)) {
+    let clock = karo_os::iso::parse(now).unwrap_or(0.0);
+    let dir = karo_base::soft_cap::cap_dir(env);
+    if let Some(at) = dir.and_then(|dir| karo_base::soft_cap::resets(&dir, clock)) {
         let _ = designated::change(common, |d| {
             if let Some(d) = d {
                 d.reset = d.reset.or(Some(at));

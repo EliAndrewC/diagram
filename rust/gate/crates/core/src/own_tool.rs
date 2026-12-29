@@ -1,13 +1,13 @@
-// WHOSE BUILD REFUSED: in a builder's tree that edited a crate a command only builds on, `scripts/gates/l7r-gate.sh` runs
-// develop's kept build of `l7r-rust`, and of `l7r-gate` for a paperwork command, and says so in one line, its commit and the
-// setting that runs the tree's own, `L7R_GATE_OWN_BUILD=1`. The choice is made in `scripts/hooks/lib/tool-source.sh`
+// WHOSE BUILD REFUSED: in a builder's tree that edited a crate a command only builds on, `scripts/gates/karo-gate.sh` runs
+// develop's kept build of `karo-rust`, and of `karo-gate` for a paperwork command, and says so in one line, its commit and the
+// setting that runs the tree's own, `KARO_GATE_OWN_BUILD=1`. The choice is made in `scripts/hooks/lib/tool-source.sh`
 // (`tools_beside`, `tools_paperwork`). The line stands above all a run prints, so a red repeats it last, where its reader
 // looks.
 
 use crate::Reply;
 
 // The variable the launcher hands its line in.
-const KEPT: &str = "L7R_GATE_KEPT";
+const KEPT: &str = "KARO_GATE_KEPT";
 
 // The reply of the program's whole run `cli`, the launcher's line read and dropped before it, so no program it starts repeats the line.
 pub fn run(cli: impl FnOnce() -> Reply) -> Reply {

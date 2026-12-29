@@ -3,7 +3,7 @@
 // stand unanswered, and the record gate would refuse the next batch on them though their rounds were accepted.
 //
 // Each ruling noted since then in the common directory's `arbiter-ruled.jsonl` is read from its feature, the tree's own
-// and the coordinator's (`l7r_check_rounds::checks::arbiter::rulings_at`). Only an ACCEPT closes a unit, since a continue lets another round
+// and the coordinator's (`karo_check_rounds::checks::arbiter::rulings_at`). Only an ACCEPT closes a unit, since a continue lets another round
 // run. A round's ruling closes its `<check>|q:<NNNN>` units; an ask's closes those of each `round:<check>|q:<NNNN>@<n>` its words name in
 // full.
 //
@@ -22,9 +22,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter::{rulings_at, unit_of};
-use l7r_os::iso::epoch;
-use l7r_text::pyjson::py_text;
+use karo_check_rounds::checks::arbiter::{rulings_at, unit_of};
+use karo_os::iso::epoch;
+use karo_text::pyjson::py_text;
 use serde_json::Value;
 
 use super::answers::{answer, bypass_log, unanswered_in, Named};
@@ -33,7 +33,7 @@ use crate::record::delta::Delta;
 use crate::record::re;
 use crate::record::repo::{git, Fail};
 use crate::Reply;
-use l7r_maps_record::units::question;
+use karo_maps_record::units::question;
 
 // A round trigger named in full in an ask's words.
 static ROUND: LazyLock<Regex> = LazyLock::new(|| re(r"round:[a-z]+(?:-[a-z]+)*\|q:\d{4}@\d+"));
@@ -48,7 +48,7 @@ struct Closing {
 
 // The `(feature, trigger)` of each ruling noted at or after `since` in the common directory's `arbiter-ruled.jsonl`.
 fn noted(root: &Path, since: f64) -> Vec<(String, String)> {
-    let path = l7r_check_rounds::checks::common_dir(root).join(l7r_check_rounds::checks::RULED);
+    let path = karo_check_rounds::checks::common_dir(root).join(karo_check_rounds::checks::RULED);
     std::fs::read_to_string(path)
         .unwrap_or_default()
         .lines()
@@ -70,7 +70,7 @@ fn field(row: &Value, key: &str) -> String {
 fn closings(root: &Path, since: f64) -> Vec<Closing> {
     let mut out = Vec::new();
     for (feature, trigger) in noted(root, since) {
-        let rows = rulings_at(root, &l7r_gate_core::spec_dir::dir(root, &feature));
+        let rows = rulings_at(root, &karo_gate_core::spec_dir::dir(root, &feature));
         let Some(row) = rows
             .get(&trigger)
             .filter(|r| field(r, "ruling") == "accept")
@@ -109,8 +109,8 @@ const ROUND_GAP_S: f64 = 600.0;
 // The units the ruled round read: the latest batch of dispatches of `check` on question `q` between `since` and `until`, as [`ROUND_GAP_S`]
 // joins them, each with the owed units the dispatch log keeps for it.
 fn covered(root: &Path, check: &str, q: &str, since: f64, until: f64) -> HashSet<String> {
-    let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy())
-        .map(|p| l7r_check_rounds::checks::store::load_all(&p))
+    let state = karo_check_rounds::checks::state_path(&root.to_string_lossy())
+        .map(|p| karo_check_rounds::checks::store::load_all(&p))
         .unwrap_or_default();
     let subject = format!("q:{q}");
     let mut sent: Vec<(f64, &Value)> = state

@@ -26,18 +26,18 @@ fn reap(common: &Path) {
 
 // A stand-in for the lane tree's launcher, committed in the test's repository. Like cargo it fails on a conflict's markers in a
 // `rust/` file, whether it is asked to print or to run, as the real launcher builds where stale in both cases. Else it prints its
-// path (`L7R_GATE_PRINT_FRESH`), or runs as the runner, taking the lock and holding it.
+// path (`KARO_GATE_PRINT_FRESH`), or runs as the runner, taking the lock and holding it.
 const BUILDS_FROM_RUST: &str = "#!/bin/sh\n\
     t=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)\"\n\
     grep -rqs '^<<<<<<<' \"$t/rust\" && { echo 'error: this file contains an unclosed delimiter' >&2; exit 1; }\n\
-    [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
-    exec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n";
+    [ -n \"$KARO_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
+    exec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n";
 
 // The main checkout, its bare `origin`, and beside the coordinator's tree the lane's tree, in the pool's registry and at
 // `origin/main`. `origin/main` and a hand-in's commit (the sha returned) each changed `rust/x.rs` in another way, so that commit,
 // picked onto the lane's tree, stops in conflict and leaves the tree as a stopped carry does.
 struct Stopped {
-    _dir: l7r_os::tempdir::TempDir,
+    _dir: karo_os::tempdir::TempDir,
     checkout: PathBuf,
     common: PathBuf,
     land: PathBuf,
@@ -45,7 +45,7 @@ struct Stopped {
 }
 
 fn stopped_world(tag: &str) -> Stopped {
-    use l7r_gate_core::ci::fixtures::{git, put, scratch};
+    use karo_gate_core::ci::fixtures::{git, put, scratch};
     let dir = scratch(tag);
     let (origin, checkout) = (dir.path().join("origin.git"), dir.path().join("repo"));
     std::fs::create_dir_all(&checkout).unwrap();
@@ -67,9 +67,9 @@ fn stopped_world(tag: &str) -> Stopped {
         &checkout,
         &["remote", "add", "origin", &origin.to_string_lossy()],
     );
-    let script = checkout.join("scripts/gates/l7r-gate.sh");
+    let script = checkout.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&script, BUILDS_FROM_RUST);
+    karo_gate_core::write_executable(&script, BUILDS_FROM_RUST);
     put(&checkout, "rust/x.rs", "base\n");
     git(&checkout, &["add", "-A"]);
     git(&checkout, &["commit", "-qm", "the world"]);
@@ -77,7 +77,10 @@ fn stopped_world(tag: &str) -> Stopped {
     put(&checkout, "rust/x.rs", "theirs\n");
     git(&checkout, &["commit", "-qam", "461 T01: the hand-in"]);
     let theirs = git(&checkout, &["rev-parse", "HEAD"]);
-    git(&checkout, &["update-ref", "refs/l7r/done/461-T01", &theirs]);
+    git(
+        &checkout,
+        &["update-ref", "refs/karo/done/461-T01", &theirs],
+    );
     git(&checkout, &["reset", "-q", "--hard", &base]);
     put(&checkout, "rust/x.rs", "ours\n");
     git(&checkout, &["commit", "-qam", "main moved"]);
@@ -85,7 +88,7 @@ fn stopped_world(tag: &str) -> Stopped {
     git(&checkout, &["fetch", "-q", "origin"]);
     // The trees stand under `<checkout>/.worktrees/`, which the checkout's own status passes over.
     put(&checkout, ".git/info/exclude", "/.worktrees/\n");
-    let trees = checkout.join(l7r_text::layout::WORKTREES);
+    let trees = checkout.join(karo_text::layout::WORKTREES);
     let [land, coordinator] = ["land", "coordinator"].map(|role| {
         let tree = trees.join(role);
         let at = tree.to_string_lossy().into_owned();
@@ -96,14 +99,14 @@ fn stopped_world(tag: &str) -> Stopped {
         tree
     });
     let common = checkout.join(".git");
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
+        tasks: vec![karo_text::builder_pool::LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    l7r_text::builder_pool::write(&common, &[held]).unwrap();
-    l7r_gate_core::ci::layout_world::name_coordinator(&common, &coordinator);
+    karo_text::builder_pool::write(&common, &[held]).unwrap();
+    karo_gate_core::ci::layout_world::name_coordinator(&common, &coordinator);
     let w = Stopped {
         _dir: dir,
         checkout,
@@ -118,7 +121,7 @@ fn stopped_world(tag: &str) -> Stopped {
 impl Stopped {
     // Picks the hand-in onto the lane's tree. It stops in conflict, the pick left in progress.
     fn pick(&self) {
-        let done = l7r_gate_core::spawn::output(
+        let done = karo_gate_core::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&self.land)
@@ -130,7 +133,7 @@ impl Stopped {
     }
 
     fn picking(&self) -> bool {
-        l7r_gate_core::spawn::output(
+        karo_gate_core::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&self.land)
@@ -163,10 +166,10 @@ impl Stopped {
         }
     }
 
-    fn start(&self) -> l7r_gate_core::Reply {
-        let exe = runner_exe(&self.common, Path::new("/nowhere/l7r-gate"));
+    fn start(&self) -> karo_gate_core::Reply {
+        let exe = runner_exe(&self.common, Path::new("/nowhere/karo-gate"));
         let tree = crate::built::launcher_tree(&self.common);
-        assert_eq!(exe, tree.join("scripts/gates/l7r-gate.sh"));
+        assert_eq!(exe, tree.join("scripts/gates/karo-gate.sh"));
         start(&self.common, &exe, "setsid", WAIT_S)
     }
 }
@@ -199,23 +202,23 @@ fn a_stopped_carry_s_conflict_in_the_lane_s_tree_is_reset_away_before_the_build_
 // A stand-in for a launcher too old to know the lane: it "builds" well enough, but run as the runner it knows no `lane` subcommand
 // and ends without taking the lock.
 const NO_LANE: &str = "#!/bin/sh\n\
-    [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
-    echo \"l7r-gate: unknown subcommand $1\" >&2; exit 2\n";
+    [ -n \"$KARO_GATE_PRINT_FRESH\" ] && { echo \"$0\"; exit 0; }\n\
+    echo \"karo-gate: unknown subcommand $1\" >&2; exit 2\n";
 
 // The stopped world with no pick in progress. `origin/main` was given the old launcher and then the lane's own back, and the lane's
 // tree stands at the old one, behind `origin/main`.
 fn stale_world(tag: &str) -> Stopped {
-    use l7r_gate_core::ci::fixtures::git;
+    use karo_gate_core::ci::fixtures::git;
     let w = stopped_world(tag);
     git(&w.land, &["cherry-pick", "--abort"]);
-    let script = w.checkout.join("scripts/gates/l7r-gate.sh");
-    l7r_gate_core::write_executable(&script, NO_LANE);
+    let script = w.checkout.join("scripts/gates/karo-gate.sh");
+    karo_gate_core::write_executable(&script, NO_LANE);
     git(
         &w.checkout,
         &["commit", "-qam", "the launcher before the lane crate"],
     );
     let old = git(&w.checkout, &["rev-parse", "HEAD"]);
-    l7r_gate_core::write_executable(&script, BUILDS_FROM_RUST);
+    karo_gate_core::write_executable(&script, BUILDS_FROM_RUST);
     git(&w.checkout, &["commit", "-qam", "the lane crate"]);
     git(&w.checkout, &["push", "-q", "origin", "main"]);
     git(&w.land, &["checkout", "-q", "--detach", &old]);
@@ -226,7 +229,7 @@ fn stale_world(tag: &str) -> Stopped {
 fn a_lane_tree_behind_origin_main_is_brought_to_it_before_the_build_so_its_launcher_knows_the_lane()
 {
     let w = stale_world("lane-start-stale-tree");
-    let old = l7r_gate_core::ci::fixtures::git(&w.land, &["rev-parse", "HEAD"]);
+    let old = karo_gate_core::ci::fixtures::git(&w.land, &["rev-parse", "HEAD"]);
     let started = w.start();
     let pid = holder(&w.common);
     reap(&w.common);
@@ -256,22 +259,22 @@ fn a_lane_tree_behind_origin_main_is_brought_to_it_before_the_build_so_its_launc
 
 // A stand-in for the lane tree's launcher. It "builds", failing as cargo does where `<common>/build-fails` exists, and prints its
 // binary, `<common>/tool`; the test writes the build's id beside that, in `tool.build.json`, where a reset of the tree does not
-// reach. Run as the runner that another replaced itself with (`L7R_LANE_LOCK_FD`, the lock handed down) it sleeps and keeps that
+// reach. Run as the runner that another replaced itself with (`KARO_LANE_LOCK_FD`, the lock handed down) it sleeps and keeps that
 // descriptor. Run by a start it takes the lock and holds it.
 const STAMPED: &str = "#!/bin/sh\n\
     c=$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\n\
     [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
-    [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
-    [ -n \"$L7R_LANE_LOCK_FD\" ] && { echo \"$L7R_LANE_LOCK_FD\" > \"$c/handed-down\"; exec sleep 30; }\n\
-    exec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n";
+    [ -n \"$KARO_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
+    [ -n \"$KARO_LANE_LOCK_FD\" ] && { echo \"$KARO_LANE_LOCK_FD\" > \"$c/handed-down\"; exec sleep 30; }\n\
+    exec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n";
 
 // The stopped world with no pick in progress, and [`STAMPED`] the launcher of `origin/main` and of the lane's tree.
 fn stamped_world(tag: &str) -> Stopped {
-    use l7r_gate_core::ci::fixtures::git;
+    use karo_gate_core::ci::fixtures::git;
     let w = stopped_world(tag);
     git(&w.land, &["cherry-pick", "--abort"]);
-    let script = w.checkout.join("scripts/gates/l7r-gate.sh");
-    l7r_gate_core::write_executable(&script, STAMPED);
+    let script = w.checkout.join("scripts/gates/karo-gate.sh");
+    karo_gate_core::write_executable(&script, STAMPED);
     git(&w.checkout, &["commit", "-qam", "the stamped launcher"]);
     git(&w.checkout, &["push", "-q", "origin", "main"]);
     git(
@@ -287,7 +290,7 @@ fn stamped_world(tag: &str) -> Stopped {
 // The world of a runner over an open batch whose tree's tool, built from `main`, is not its own build.
 fn moved_world(tag: &str) -> Stopped {
     let w = stamped_world(tag);
-    let main = l7r_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
+    let main = karo_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
     std::fs::write(
         w.common.join("tool.build.json"),
         format!(r#"{{"commit": "{main}", "dirty": {{}}}}"#),
@@ -320,7 +323,7 @@ fn the_runner_of_the_test_below() {
     let named = std::env::var("T153_RUNNER_COMMON").ok();
     if named.is_some() {
         // the child stands in for the program, so it reads the environment it was given
-        l7r_text::env::started();
+        karo_text::env::started();
     }
     let common = named.map_or(none, PathBuf::from);
     let done = work_cli(&common, &|k| std::env::var(k).ok());
@@ -351,8 +354,8 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
         .env("T153_RUNNER_COMMON", &w.common)
         // Allows this child its `exec`.
         .env(crate::runner::EXEC_CHILD, "1")
-        .env("L7R_GATE_BUILD", OWN)
-        .env_remove("L7R_LANE_LOCK_FD")
+        .env("KARO_GATE_BUILD", OWN)
+        .env_remove("KARO_LANE_LOCK_FD")
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
@@ -367,7 +370,7 @@ fn a_runner_whose_tree_s_tool_moved_goes_on_as_the_tree_s_build_same_pid_lock_ke
     assert!(!returned(&w.common).exists());
     // The same pid holds the lock, by the descriptor handed down.
     assert_eq!(holder(&w.common), Some(child.id()));
-    let main = l7r_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
+    let main = karo_gate_core::ci::fixtures::git(&w.checkout, &["rev-parse", "origin/main"]);
     let why = format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &main[..10]);
     let lines = crate::log::read(&w.common).to_vec();
     let events: Vec<&str> = lines.iter().filter_map(|l| l["event"].as_str()).collect();

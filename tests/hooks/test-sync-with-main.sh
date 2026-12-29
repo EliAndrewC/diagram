@@ -11,10 +11,10 @@
 # which needs the whole skill and is tested in tests/ci/; here the seam supplies the answer.
 set -uo pipefail
 # the suite's own runs start clean: the lane's make land (once 451 T88's land-alone's) exports SYNC_BACKUP=off and
-# L7R_LAND_ALONE=1, which every scratch run here would otherwise inherit (cases 10-11 then saw no backup); and a caller's
-# L7R_GATE_STALE_OK read as the hook's own in case 43's sync-in by hand (511 T18, 2026-12-23);
+# KARO_LAND_ALONE=1, which every scratch run here would otherwise inherit (cases 10-11 then saw no backup); and a caller's
+# KARO_GATE_STALE_OK read as the hook's own in case 43's sync-in by hand (511 T18, 2026-12-23);
 # and a builder's exported feature, whose glyph-landing mark case 05's push then cleared in place of the fixture's own (S1989)
-unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY SYNC_BACKUP L7R_LAND_ALONE L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS
+unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY SYNC_BACKUP KARO_LAND_ALONE KARO_GATE_STALE_OK KARO_GATE_NO_BUILD KARO_GATE_TOOLS
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYNC="$HERE/../../scripts/sync-with-main.sh"
 source "$HERE/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
@@ -54,7 +54,7 @@ expect_out() { case "$OUT" in *"$1"*) : ;; *) echo "FAIL  output lacks '$1': $OU
 template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c}
   local d=$1; rm -rf "$d"; mkdir -p "$d"
   git init -q --bare -b main "$d/github.git"
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x .settings .tooling/logs/review-ledger specs/open/features && : > .tooling/logs/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && mkdir -p .settings && : > .settings/switches.toml && uncited_scripts . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x .settings .tooling/logs/review-ledger specs/open/features && : > .tooling/logs/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && mkdir -p .settings && : > .settings/switches.toml && uncited_scripts . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh" > scripts/gates/karo-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
   git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main
@@ -62,7 +62,7 @@ template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c
   stamp_hooks "$d"
   # T109: the push's self-tests passed once here, as a real tree's are after its first push, so each copy keeps them (they are kept
   # against this tree's scripts/ and gate binary, which every case shares); each self-test is pinned by its own crate's tests
-  ( cd "$d/main/.worktrees/c" && scripts/gates/l7r-gate.sh push-checks "$PWD" >/dev/null 2>&1 ) || true
+  ( cd "$d/main/.worktrees/c" && scripts/gates/karo-gate.sh push-checks "$PWD" >/dev/null 2>&1 ) || true
   rm -f "$(gitdir "$d/main/.worktrees/c")/gate-green-"* "$d/main/.git/gate-green-"* "$d/main/.git/tool-usage.jsonl"
 }
 # the pool's registry in the common directory, naming the tree c under the reserved holder `coordinator` - the new shape's mark (463 D3)
@@ -88,7 +88,7 @@ syncmain() { # $1 = topology dir, then args
   local d=$1; shift
   ( cd "$d/main/.worktrees/c" && CLONE_MAIN="$d/main" CLONE_GITHUB="$d/github.git" GITHUB_TOKEN=unused "$SYNC" "$@" 2>&1 )
 }
-stamp_hooks() { ( cd "$1/main/.worktrees/c" && scripts/gates/l7r-gate.sh stamp --write hooks >/dev/null && scripts/gates/l7r-gate.sh stamp --write diagram >/dev/null ); }
+stamp_hooks() { ( cd "$1/main/.worktrees/c" && scripts/gates/karo-gate.sh stamp --write hooks >/dev/null && scripts/gates/karo-gate.sh stamp --write karo >/dev/null ); }
 
 # GUARD_EDIT_OK: feature 321 - new cases for the backup step at the stop; nothing existing loosened. (Feature 375 amendment 4: the
 # helpers they share are defined here, before the cases, so a case finds them whichever part runs it.)
@@ -108,15 +108,15 @@ start() {
   rm -rf "$g/task-marks"; mkdir -p "$g/task-marks/$feature/$task"
   printf '{"feature": "%s", "task": "%s", "tree": "%s", "utc": "%s"}\n' "$feature" "$task" "$top" "$t" \
     > "$g/task-marks/$feature/$task/$(printf '%s' "$top" | sed 's/[^A-Za-z0-9._-]/_/g').json"
-  mkdir -p "$g/l7r-events"
+  mkdir -p "$g/karo-events"
   git -C "$c" diff-tree --no-commit-id --name-only -r HEAD | while read -r f; do
     printf '{"ev":"PostToolUse","cat":"edit","task":"%s","t":"%s","path":"%s/%s"}\n' "$task" "$t" "$top" "$f"
-  done >> "$g/l7r-events/$feature.jsonl"
+  done >> "$g/karo-events/$feature.jsonl"
 }
 # in a tree: feature directory $1's plan reviewed CLEAR, its record in the common directory where the plan gate reads it (S1518)
 reviewed() {
-  local g; g=$(common .); mkdir -p "$g/l7r-plan-reviews"
-  printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum "$1/plan.md" | cut -d' ' -f1)" > "$g/l7r-plan-reviews/${1##*/}.json"
+  local g; g=$(common .); mkdir -p "$g/karo-plan-reviews"
+  printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum "$1/plan.md" | cut -d' ' -f1)" > "$g/karo-plan-reviews/${1##*/}.json"
 }
 # in a tree: feature 140-x moved to the folder of the closed features, where the push wants one that closed (498 T13), and back
 settled() { mkdir -p specs/closed/features && mv specs/open/features/140-x specs/closed/features/; }

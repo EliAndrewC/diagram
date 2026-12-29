@@ -1,5 +1,5 @@
 // THE LOOK AT A SETTING'S TRIAL, STARTED BY THE RUNNER once the trial's hours have passed (529 T11). A set of a setting leaves a line in
-// `l7r-lane/trials.jsonl` with the time of its look (`measure trials`, the `trials` crate); at that time [`LOOK`] is let go, which judges
+// `karo-lane/trials.jsonl` with the time of its look (`measure trials`, the `trials` crate); at that time [`LOOK`] is let go, which judges
 // every trial due and writes each one's line. Where such a line has something under `tell`, the session is told it once, by an `owed` line.
 //
 // Each step is a `move` line of the lane's log: [`LOOKED`], a look started; [`TOLD`], a trial told. Nothing of the lane waits for a look: it
@@ -7,8 +7,8 @@
 // still without one [`LATE_S`] past its time is filed as a task.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
 
-use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::names::lane_dir;
+use karo_lane_facts::watch_filing::Filing;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::super::builder::SHELL;
@@ -24,7 +24,7 @@ const AGAIN_S: f64 = 3_600.0;
 // PROCESS: GUESS
 const LATE_S: f64 = 14_400.0;
 // The look, let go at once: its words go to a file of their own, since a pipe held open would hold the runner.
-const LOOK: &str = "d=\"$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/trials\"; mkdir -p \"$d\" && setsid -f nice -n 10 make -s trial-look > \"$d/look.out\" 2>&1 < /dev/null";
+const LOOK: &str = "d=\"$(git rev-parse --path-format=absolute --git-common-dir)/karo-lane/trials\"; mkdir -p \"$d\" && setsid -f nice -n 10 make -s trial-look > \"$d/look.out\" 2>&1 < /dev/null";
 
 fn wrote(at: At<'_>, mv: Value) -> Option<Value> {
     let written = log::append(at.common, at.now, moves::MOVE, &mv);
@@ -51,7 +51,7 @@ fn due(rows: &[Value], clock: f64) -> Option<f64> {
     };
     rows.iter()
         .filter(|r| r["event"] == "set" && !looked(r))
-        .filter_map(|r| l7r_os::iso::parse(&text(r, "look_at")))
+        .filter_map(|r| karo_os::iso::parse(&text(r, "look_at")))
         .filter(|t| *t <= clock)
         .reduce(f64::min)
 }
@@ -61,7 +61,7 @@ fn late() -> Filing {
     Filing {
         key: "setting-trials-late".to_owned(),
         mark: "a setting's trial gets no look".to_owned(),
-        title: "a setting's trial is hours past its look and has no line: find why (l7r-lane/trials/look.out) and mend it".to_owned(),
+        title: "a setting's trial is hours past its look and has no line: find why (karo-lane/trials/look.out) and mend it".to_owned(),
         note: "make trials lists the trials that are due".to_owned(),
         asks: "It is done when make trials shows no trial as due.".to_owned(),
         ..Filing::default()
@@ -87,7 +87,7 @@ pub fn sweep(at: At<'_>) -> Vec<Value> {
             made.extend(wrote(at, json!({"move": TOLD, "trial": trial})));
         }
     }
-    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
     let Some(since) = due(&rows, clock) else {
         return made;
     };

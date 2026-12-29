@@ -156,10 +156,10 @@ impl Fake {
             thrown("Uncaught", Some("TypeError: no raster"), &json!({}))
         } else if raster {
             json!({"result": {"type": "boolean", "value": true}})
-        } else if e.contains("l7rMap.mode()") {
+        } else if e.contains("karoMap.mode()") {
             let vector = !url.contains("stuck") && (!url.contains("zoomy") || self.presses >= 2);
             json!({"result": {"value": if vector { "vector" } else { "raster" }}})
-        } else if e.contains("l7rMap.zoom()") {
+        } else if e.contains("karoMap.zoom()") {
             json!({"result": {"value": 1.5}})
         } else if e.contains("getScreenCTM") {
             json!({"result": {"value": [2, 0, 0, 2, 10.5, -4]}})

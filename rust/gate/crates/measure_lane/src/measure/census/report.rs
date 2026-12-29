@@ -3,9 +3,9 @@
 //   they held together at one look, whether they ran under a slot, and its EPISODES, the runs of looks with that origin in one tree, a gap
 //   of up to [`BRIDGE`] intervals bridged;
 // - the looks where an unslotted compile ran beside a slotted one;
-// - the RSS of the `l7r-*` processes over the census: a row each for some ([`lanes`] says which), then the count of all that are no lane's,
+// - the RSS of the `karo-*` processes over the census: a row each for some ([`lanes`] says which), then the count of all that are no lane's,
 //   with the highest and the median of their maxima;
-// - the guard's hook processes over [`BIG_KB`] (`l7r-guard.good`) at their most at one look.
+// - the guard's hook processes over [`BIG_KB`] (`karo-guard.good`) at their most at one look.
 //
 // A checks run's origin keeps its verb (`checks:test`); every other's is cut at its first colon (`lane:tier` is `lane`).
 
@@ -169,7 +169,7 @@ pub fn render(text: &str) -> String {
     out
 }
 
-// The `l7r-*` processes: a row for each `lane` one and for any other seen more than once or past [`LISTED_KB`]; then the count of all that
+// The `karo-*` processes: a row for each `lane` one and for any other seen more than once or past [`LISTED_KB`]; then the count of all that
 // are no lane's, with the highest and the median of their maxima; then the guard's hook processes at their most at one look.
 fn lanes(out: &mut String, looks: &[(f64, Value)]) {
     let mut seen: BTreeMap<(u64, String, String), Seen> = BTreeMap::new();
@@ -185,7 +185,7 @@ fn lanes(out: &mut String, looks: &[(f64, Value)]) {
         }
     }
     let mib = |k: u64| fixed(gib(k) * 1024.0, 0);
-    let _ = writeln!(out, "\nl7r-* processes (every `lane` one, any other over {} MB): pid, comm, args, first and last look, RSS MiB first / max / last", BIG_KB / 1000);
+    let _ = writeln!(out, "\nkaro-* processes (every `lane` one, any other over {} MB): pid, comm, args, first and last look, RSS MiB first / max / last", BIG_KB / 1000);
     let mut others: Vec<u64> = Vec::new();
     for key in &order {
         let v = &seen[key];
@@ -214,7 +214,7 @@ fn lanes(out: &mut String, looks: &[(f64, Value)]) {
     others.sort_unstable();
     let _ = writeln!(
         out,
-        "  other l7r-* over {} MB: {} processes, RSS max {} MiB, median of their maxima {} MiB",
+        "  other karo-* over {} MB: {} processes, RSS max {} MiB, median of their maxima {} MiB",
         BIG_KB / 1000,
         others.len(),
         mib(others.last().copied().unwrap_or(0)),
@@ -228,7 +228,7 @@ fn lanes(out: &mut String, looks: &[(f64, Value)]) {
             .as_array()
             .into_iter()
             .flatten()
-            .filter(|x| x["comm"] == "l7r-guard.good")
+            .filter(|x| x["comm"] == "karo-guard.good")
             .map(kb)
             .collect();
         if !g.is_empty() {

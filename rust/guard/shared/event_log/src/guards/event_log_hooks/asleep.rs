@@ -12,11 +12,11 @@ const LEAST: Duration = Duration::from_secs(10);
 // Both clocks at the start of each step that asked for them, by the wall clock's.
 static STARTS: Mutex<Vec<(SystemTime, Instant)>> = Mutex::new(Vec::new());
 
-// A step's start, for `phase_row`'s span: `SystemTime::now()`, with the monotonic clock and the processor time (`l7r_os::cpu`) read
+// A step's start, for `phase_row`'s span: `SystemTime::now()`, with the monotonic clock and the processor time (`karo_os::cpu`) read
 // beside it.
 #[must_use]
 pub fn began() -> SystemTime {
-    let (wall, awake) = (l7r_os::cpu::began(), Instant::now());
+    let (wall, awake) = (karo_os::cpu::began(), Instant::now());
     let mut starts = STARTS.lock().unwrap_or_else(PoisonError::into_inner);
     starts.push((wall, awake));
     wall

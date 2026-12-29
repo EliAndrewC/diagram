@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 
 // A step's answer, or what it raised.
 pub type Raise<T> = Result<T, String>;
@@ -14,7 +14,7 @@ pub type Env<'e> = &'e dyn Fn(&str) -> Option<String>;
 // The repository root: git's answer, or the nearest ancestor holding `specs/`, or `start` itself.
 #[must_use]
 pub fn repo_root(start: &Path) -> PathBuf {
-    let out = l7r_gate_core::spawn::output(
+    let out = karo_gate_core::spawn::output(
         crate::git_command()
             .args(["rev-parse", "--show-toplevel"])
             .current_dir(start),
@@ -39,7 +39,7 @@ pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {
         return specs.is_dir().then_some(specs);
     }
     let name = feature.strip_prefix("./").unwrap_or(feature);
-    l7r_records::features::lookup::dir_named(root, name)
+    karo_records::features::lookup::dir_named(root, name)
         .or_else(|| crate::feature_at(root, name).ok())
 }
 
@@ -52,7 +52,7 @@ pub fn feature_key(f: &str) -> String {
         .rsplit('/')
         .next()
         .unwrap_or("");
-    let digits = l7r_text::names::key_of(name);
+    let digits = karo_text::names::key_of(name);
     if digits.is_empty() {
         name.to_owned()
     } else {

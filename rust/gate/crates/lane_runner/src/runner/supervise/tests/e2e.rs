@@ -6,10 +6,10 @@ use super::*;
 // it then sleeps, to be killed; the second time it writes an `idle` stop and exits.
 fn fake_runner(dir: &Path) -> PathBuf {
     let exe = dir.join("fake-runner.sh");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &exe,
         "#!/bin/sh\n\
-         d=\"$3/l7r-lane\"; mkdir -p \"$d\"\n\
+         d=\"$3/karo-lane\"; mkdir -p \"$d\"\n\
          again=; [ -e \"$0.ran\" ] && again=1; touch \"$0.ran\"\n\
          exec 9<>\"$d/lane.lock\"; flock -w 1 9 || exit 0\n\
          echo $$ > \"$d/lane.lock\"\n\
@@ -67,9 +67,9 @@ fn sc_007_a_real_runner_killed_with_no_session_and_no_hand_in_is_started_again()
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_ahead() {
-    use l7r_gate_core::ci::fixtures::git;
+    use karo_gate_core::ci::fixtures::git;
     // Real git: `lane_work` counts `develop`'s commits by a `rev-list` that the described repository does not answer.
-    let dir = l7r_gate_core::ci::fixtures::repo("supervise-work-ahead");
+    let dir = karo_gate_core::ci::fixtures::repo("supervise-work-ahead");
     let common = dir.path().join(".git");
     git(
         dir.path(),
@@ -107,7 +107,7 @@ fn the_lane_s_work_is_a_waiting_hand_in_or_develop_ahead_and_the_tier_s_staging_
         Some("1 change(s) on staging not promoted".to_owned())
     );
     // A hand-in waits on the lane, told by its done ref and its line in the pool's log.
-    git(dir.path(), &["update-ref", "refs/l7r/done/486-T12", &two]);
+    git(dir.path(), &["update-ref", "refs/karo/done/486-T12", &two]);
     let done = json!({"event": "done", "handed_in": true, "detail": "486 T12", "commit": two, "utc": "2026-12-14T04:00:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
     assert_eq!(lane_work(&common), Some("1 hand-in(s) waiting".to_owned()));

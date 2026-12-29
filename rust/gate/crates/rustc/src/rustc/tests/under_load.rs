@@ -214,7 +214,7 @@ fn every_loop_runs_beside_its_burners_the_red_counted_and_named_and_one_phase_li
     let (root, _, _) = kept_crates();
     let world = world_with(&root, "");
     let (caller, _w) = pipe();
-    let cmd = "echo copy $L7R_UNDER_LOAD_COPY; [ \"$L7R_UNDER_LOAD_LOOP\" != 2 ]";
+    let cmd = "echo copy $KARO_UNDER_LOAD_COPY; [ \"$KARO_UNDER_LOAD_LOOP\" != 2 ]";
     let began = Instant::now();
     let reply = entry(
         &world,
@@ -368,7 +368,7 @@ fn the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written() {
     let goes = std::thread::spawn(move || {
         // `poll::until`: every line covered whatever the timing
         let two = Duration::from_millis(2);
-        let _ = l7r_base::poll::until(two * 10_000, two, || set(&logs) >= 2);
+        let _ = karo_base::poll::until(two * 10_000, two, || set(&logs) >= 2);
         drop(w);
     });
     let reply = entry(
@@ -481,7 +481,7 @@ fn the_caller_starts_its_warden_in_a_group_of_its_own_and_hands_back_its_report(
     let fake = root.join("warden");
     crate::write_executable(
         &fake,
-        "#!/bin/sh\nread -r _ _ _ _ group _ < /proc/$$/stat; [ \"$group\" = \"$$\" ] && echo own-group\necho \"warden=$L7R_UNDER_LOAD_WARDEN args=$*\"\nexit 3\n",
+        "#!/bin/sh\nread -r _ _ _ _ group _ < /proc/$$/stat; [ \"$group\" = \"$$\" ] && echo own-group\necho \"warden=$KARO_UNDER_LOAD_WARDEN args=$*\"\nexit 3\n",
     );
     k.exe = fake;
     k.argv = vec!["a".into(), "b".into()];

@@ -26,13 +26,13 @@ different processes". The prompt carries:
 
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->
 - `TREE=<the tree>`: a paperwork tree (`make paperwork-tree FOR=<dispatch>`, 477 T656) or the coordinator's
-  (`/diagram/.worktrees/coordinator`), committed in and never filed by you (step 4), or the task's HELD pool tree;
+  (`/karo/.worktrees/coordinator`), committed in and never filed by you (step 4), or the task's HELD pool tree;
 - `FEATURE=<the number>`, `TASK=T<n>` (the task whose close-out this is), `ROUND=<1 or 2, or 3 for new ground>`;
-- `IDENT=<the ident>` and `VERDICT=<the verdict file>` (`<COMMON>/l7r-close-out/<FEATURE>-<TASK>-format<run>.md`, or `-facts<run>.md`:
+- `IDENT=<the ident>` and `VERDICT=<the verdict file>` (`<COMMON>/karo-close-out/<FEATURE>-<TASK>-format<run>.md`, or `-facts<run>.md`:
   the findings a first apply set aside, each `FIX:` completed from the code by the `fix-reader`, 490 T68);
 - `HELD=1` where the tree is a held pool tree.
 
-A drift round (490 T91) sends the same prompt with `ROUND=drift<run>` and `VERDICT=<COMMON>/l7r-close-out/<FEATURE>-<TASK>-drift<run>-text.md`:
+A drift round (490 T91) sends the same prompt with `ROUND=drift<run>` and `VERDICT=<COMMON>/karo-close-out/<FEATURE>-<TASK>-drift<run>-text.md`:
 the `process-drift` claims whose fix is the decision's text, written as a format verdict.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -44,7 +44,7 @@ source notes, no sources, no other decision's directory. The next `process-forma
 your edit (the procedure's close-out).
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-Everything you read, run and write is in `TREE`, never in `/diagram`. Use absolute paths, put `cd <TREE> &&` in the same command
+Everything you read, run and write is in `TREE`, never in `/karo`. Use absolute paths, put `cd <TREE> &&` in the same command
 as each `make`, and write every git call as `git -C <TREE>`. Send the reads you already know you need in ONE message.
 
 ## The steps
@@ -80,8 +80,8 @@ as each `make`, and write every git call as `git -C <TREE>`. Send the reads you 
      owes it no builder. One with a cut not made says so instead.
    - House style: hyphens only, American spellings, and the directory's own words where the FIX quotes them.
 4. **The cheap checks, then the hand-in.** `cd <TREE> && make process-refs IDENT=<IDENT> &&
-   ( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/l7r-gate.sh check process-idents --of <IDENT> . &&
-   scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size )` (the
+   ( export KARO_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; scripts/gates/karo-gate.sh check process-idents --of <IDENT> . &&
+   scripts/gates/karo-gate.sh check house-style-delta . && scripts/gates/karo-gate.sh check md-size )` (the
    base: what `staging` holds was checked at its own hand-in, 511 T27); a red is the ident's own or in a file changed here, fixed and
    the checks run again; a line `passed over, another task's` is no red and wants nothing (500 T46).
    Then hand in by the docs route, the directory's paths, each file you cited a rule in and each other ident's `refs.json` process-refs says it `wrote ... too`

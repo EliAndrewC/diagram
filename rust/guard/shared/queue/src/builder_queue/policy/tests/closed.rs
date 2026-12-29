@@ -11,7 +11,7 @@ fn feature(clone: &Path, name: &str, status: &str) {
             "# A feature\n\n**Status**: {status}\n\n## Review history\n\n- round 1: FAITHFUL.\n"
         ),
     );
-    l7r_os::testkit::tasks::put(&clone.join(format!("specs/open/features/{name}")), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] T3 filed too\n- [ ] T4 held\n- [ ] T5 named\n- [ ] GM review (make gm-reviewed)\n");
+    karo_os::testkit::tasks::put(&clone.join(format!("specs/open/features/{name}")), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] T3 filed too\n- [ ] T4 held\n- [ ] T5 named\n- [ ] GM review (make gm-reviewed)\n");
 }
 
 #[test]
@@ -53,10 +53,10 @@ fn an_open_box_of_a_closed_feature_is_named_passed_over() {
     assert!(policy_closed::passed(&clone, &r)
         .iter()
         .all(|p| p.why == policy_closed::WHY));
-    assert!(l7r_records::features::closed_text(
+    assert!(karo_records::features::closed_text(
         "**Status**: Withdrawn 2026-10-28"
     ));
-    assert!(!l7r_records::features::closed_text("**Status**: Open"));
+    assert!(!karo_records::features::closed_text("**Status**: Open"));
 }
 
 fn commit(clone: &Path) {
@@ -92,10 +92,10 @@ fn only_a_box_filed_after_the_close_is_named() {
     );
     commit(&clone);
     let tasks = clone.join("specs/open/features/9134-late");
-    l7r_os::testkit::tasks::add(&tasks, "- [ ] T6 filed after the close\n");
+    karo_os::testkit::tasks::add(&tasks, "- [ ] T6 filed after the close\n");
     commit(&clone);
     // filed after the close, not yet committed: no commit dates it before the close
-    l7r_os::testkit::tasks::add(&tasks, "- [ ] T7 filed, uncommitted\n");
+    karo_os::testkit::tasks::add(&tasks, "- [ ] T7 filed, uncommitted\n");
     feature(&clone, "9135-unsaid", "Withdrawn 2026-12-05");
     let r = ranked(&clone, "");
     let names: Vec<String> = policy_closed::passed(&clone, &r)
@@ -140,18 +140,18 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     );
     commit(&clone);
     let tasks = clone.join("specs/open/features/9137-kept");
-    let add_t6 = || l7r_os::testkit::tasks::add(&tasks, "- [ ] T6 filed after the close\n");
+    let add_t6 = || karo_os::testkit::tasks::add(&tasks, "- [ ] T6 filed after the close\n");
     add_t6();
     commit(&clone);
     staging();
     let r = ranked(&clone, "");
     let read = || {
-        let before = l7r_os::testkit::git::asked();
+        let before = karo_os::testkit::git::asked();
         let names: Vec<String> = policy_closed::passed(&clone, &r)
             .into_iter()
             .map(|p| p.name)
             .collect();
-        (names, l7r_os::testkit::git::asked() - before)
+        (names, karo_os::testkit::git::asked() - before)
     };
     let (first, walked) = read();
     assert_eq!(first, ["9137 T6"]);

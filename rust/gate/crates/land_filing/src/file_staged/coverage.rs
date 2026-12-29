@@ -1,6 +1,6 @@
 // The process reviewer notes and their ledger, checked where they are filed. A filing whose commit changes
 // `docs/process/reviewer-notes.md`, one of its parts (`docs/process/reviewer-notes/`) or `docs/process/coverage.jsonl` is asked
-// `l7r-gate check process-coverage`'s judgment over the commit `staging` would move to, and stopped, `staging` unmoved, on any refusal.
+// `karo-gate check process-coverage`'s judgment over the commit `staging` would move to, and stopped, `staging` unmoved, on any refusal.
 // The ratchet is read against `staging`'s tip, so it judges what this filing changes. The check stands here because no check of the
 // promotion asks it: at the push alone, a note added without an id would first be seen with a whole batch behind it. It is asked again of
 // a filing laid onto `develop` ([`super::super::fast_track`]).
@@ -13,13 +13,13 @@ use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
-use l7r_gate_core::record::repo::cat_blobs;
-use l7r_gate_core::spec_dir;
-use l7r_gate_process_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
-use l7r_records::features::lookup::{self, in_numbered, At, Which};
+use karo_gate_core::record::repo::cat_blobs;
+use karo_gate_core::spec_dir;
+use karo_gate_process_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
+use karo_records::features::lookup::{self, in_numbered, At, Which};
 
-use l7r_gate_checks::checks::introduced;
-use l7r_gate_land_carry::carry::{is_notes_part, notes_hold_themselves};
+use karo_gate_checks::checks::introduced;
+use karo_gate_land_carry::carry::{is_notes_part, notes_hold_themselves};
 
 use super::super::unfinished::git;
 use super::objects::Files;

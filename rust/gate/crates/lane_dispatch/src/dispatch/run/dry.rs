@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::{builders, held_at, light::Lights, policy};
+use karo_queue::builder_queue::{builders, held_at, light::Lights, policy};
 use serde_json::{json, Value};
 
 use super::{LANDED, WHY};
@@ -27,7 +27,7 @@ pub const DRY: &str = "run-dry";
 // and none with no tree free under the count.
 #[must_use]
 pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> {
-    let Some(run) = l7r_lane::pool_hold::run::worked(common) else {
+    let Some(run) = karo_lane::pool_hold::run::worked(common) else {
         return Vec::new();
     };
     let told = log::read(common).iter().any(|l| {
@@ -39,7 +39,7 @@ pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> 
         return Vec::new();
     }
     let clone = crate::git::pool_tree(common);
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let read = karo_lane::lane_wake::Reading::new(common.to_path_buf());
     let free = room(&read, builders(Some(&clone)));
     if free == 0 {
         return Vec::new();
@@ -73,8 +73,8 @@ pub(super) fn startable(r: &policy::Ranking, clone: &Path, common: &Path, lights
 
 // The Rust trees free on disk that the builder count `builders` still lets be taken, over the pool `read` reads. The runner's own
 // repair builders and the trees held idle are outside the count, as the handout counts them (`held_at`).
-pub(super) fn room(read: &l7r_lane::lane_wake::Reading, builders: usize) -> usize {
-    let trees = l7r_text::builder_pool::read(read.common());
+pub(super) fn room(read: &karo_lane::lane_wake::Reading, builders: usize) -> usize {
+    let trees = karo_text::builder_pool::read(read.common());
     let free = trees
         .iter()
         .filter(|t| t.free() && !t.light() && t.tree.is_dir())

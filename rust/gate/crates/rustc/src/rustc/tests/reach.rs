@@ -345,7 +345,7 @@ fn a_deleted_file_a_test_module_s_use_line_reach_nothing_and_a_last_attribute_na
 // The world a test's `part` gives: the named filters over a fresh test world (the recording `then` runs nothing).
 pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
     move |only| World {
-        root: l7r_text::env::Rooted::with(root, &[]),
+        root: karo_text::env::Rooted::with(root, &[]),
         cargo: "cargo".to_owned(),
         path_dir: PathBuf::new(),
         target_override: None,
@@ -357,7 +357,7 @@ pub(super) fn part_of(root: &Path) -> impl Fn(Vec<String>) -> World + '_ {
         hamlet_spec: String::new(),
         cover_work: None,
         unsaid: super::super::phase::UNSAID,
-        began: l7r_event_log::guards::event_log_hooks::began(),
+        began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
         make: "builder-checks".to_owned(),
         slots: super::super::slot::Slots::off(),

@@ -1,4 +1,4 @@
-use l7r_gate_core::ci::fixtures::plan_files;
+use karo_gate_core::ci::fixtures::plan_files;
 
 use super::finished::{world, CODE, HOME};
 use crate::checks::tests::{based, commit, put};
@@ -24,7 +24,7 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
         "## A. The approach\n\n1. **The goal.** x\n",
     );
     let tier = "{\"review-tier\": {\"state\": \"builder\"}}";
-    l7r_os::testkit::knobs::write(&root, tier);
+    karo_os::testkit::knobs::write(&root, tier);
     commit(&root);
     based(&root);
     // ten code lines or more: a smaller change owes no answer
@@ -36,14 +36,14 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
     };
     let none = told("yes");
     assert!(!none.stdout.contains("will refuse"), "{}", none.stdout);
-    let tree = l7r_text::builder_pool::Tree {
+    let tree = karo_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "901".to_owned(),
         tasks: vec!["T01".to_owned(), "9:T01".to_owned()],
         since: String::new(),
     };
-    let common = l7r_text::layout::common_dir(&root).unwrap();
-    l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    let common = karo_text::layout::common_dir(&root).unwrap();
+    karo_text::builder_pool::write(&common, &[tree]).unwrap();
     let out = told("yes");
     assert_eq!(out.code, 0, "{}", out.stderr);
     for wants in [
@@ -79,7 +79,7 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
     );
     assert!(at("block") < usize::MAX, "{out}");
     // a section nobody has begun
-    let stub = l7r_gate_plan::plan::template::section_for("- [ ] T01 a slow check");
+    let stub = karo_gate_plan::plan::template::section_for("- [ ] T01 a slow check");
     plan_files(&root.join(HOME), format!("# Plan\n\n{stub}"));
     let out = super::run(&root, &["--delta"]).stdout;
     assert!(
@@ -94,7 +94,7 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
 fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
     let root = world("foretold-alone", "serves NEW_RULE.bites");
     let tier = "{\"review-tier\": {\"state\": \"builder\"}}";
-    l7r_os::testkit::knobs::write(&root, tier);
+    karo_os::testkit::knobs::write(&root, tier);
     put(
         &root,
         "docs/process/approach-checklist.md",
@@ -113,14 +113,14 @@ fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
     commit(&root);
     based(&root);
     put(&root, CODE, &"fn f() {}\n".repeat(12));
-    let tree = l7r_text::builder_pool::Tree {
+    let tree = karo_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "standalone".to_owned(),
         tasks: vec!["S7".to_owned()],
         since: String::new(),
     };
-    let common = l7r_text::layout::common_dir(&root).unwrap();
-    l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    let common = karo_text::layout::common_dir(&root).unwrap();
+    karo_text::builder_pool::write(&common, &[tree]).unwrap();
     let out = super::run(&root, &["--delta"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
     for wants in [
@@ -138,14 +138,14 @@ fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
 fn a_guard_file_is_named_before_the_hand_in_asks_its_reason() {
     let root = world("foretold-guard", "none: a plain fault");
     based(&root);
-    let tree = l7r_text::builder_pool::Tree {
+    let tree = karo_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "901".to_owned(),
         tasks: vec!["T01".to_owned()],
         since: String::new(),
     };
-    let common = l7r_text::layout::common_dir(&root).unwrap();
-    l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    let common = karo_text::layout::common_dir(&root).unwrap();
+    karo_text::builder_pool::write(&common, &[tree]).unwrap();
     put(&root, "rust/guard/shared/os/src/tests.rs", "fn t() {}\n");
     let told = || super::run(&root, &["--delta"]).stdout;
     assert!(!told().contains("GUARD="));

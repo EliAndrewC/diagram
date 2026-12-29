@@ -2,13 +2,13 @@
 //
 // `make coordinator-handover`: THE COORDINATING SESSION'S STATE, WRITTEN BY HAND. A compaction's summary can lose a state or the GM's
 // words, so the session or the GM runs this when a record that outlives the summary is wanted. It writes, under `<git common
-// dir>/l7r-handover/<utc>.md`:
+// dir>/karo-handover/<utc>.md`:
 //
 // - the open owed items (`make owed`) and what waits on the GM (`make gm-review`);
 // - the builders in flight (`make task-progress`) and the pool (`make builder-trees`);
 // - the landing lane's batches and repairs (`make lane`), the queues (`make queue`) and the knobs (`make tiers`);
 // - each held pool tree's task with its brief's file, the newest brief in the session's scratchpad whose marker line names that task;
-// - the GM's own messages (`l7r_os::transcript::gm_messages`), newest last: his standing directions as he gave them, since a reader
+// - the GM's own messages (`karo_os::transcript::gm_messages`), newest last: his standing directions as he gave them, since a reader
 //   needs his words and not a summary of them.
 //
 // Each state's section is the make target's own output, so there is one reading of each state and never a second. A section is cut at
@@ -22,13 +22,13 @@
 //   followed its own, and its own line names its transcript, that one has carried its words up to then, so the reading starts at that
 //   later time.
 //
-// The session and its transcript are found from the note the coordinating session's Stop hook leaves (`l7r_lane::handover::seen`);
+// The session and its transcript are found from the note the coordinating session's Stop hook leaves (`karo_lane::handover::seen`);
 // `--transcript` and `--session` override it.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_lane::handover;
+use karo_lane::handover;
 use serde_json::json;
 
 use super::reply;
@@ -95,19 +95,19 @@ fn ask_of(args: &[String]) -> Result<Ask, String> {
     Ok(ask)
 }
 
-// `l7r-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]`.
+// `karo-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]`.
 #[must_use]
 pub fn cli(args: &[String], now: u64) -> Reply {
     match ask_of(args) {
         Ok(ask) => write(&ask, now),
-        Err(why) => reply(String::new(), format!("l7r-gate measure handover: {why}\nusage: l7r-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]\n"), 2),
+        Err(why) => reply(String::new(), format!("karo-gate measure handover: {why}\nusage: karo-gate measure handover --root <clone> [--transcript <path>] [--session <id>] [--make <program>] [--tmp <dir>]\n"), 2),
     }
 }
 
 // The handover written and logged for `ask` at `now`.
 fn write(ask: &Ask, now: u64) -> Reply {
     // (eager: every test's clone has its git directory, so a closure here is a line no test reaches)
-    let common = l7r_text::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
+    let common = karo_text::layout::common_dir(&ask.root).unwrap_or(ask.root.join(".git"));
     let seen = handover::seen(&common);
     let session = ask
         .session
@@ -119,8 +119,8 @@ fn write(ask: &Ask, now: u64) -> Reply {
         .clone()
         .or_else(|| seen.as_ref().map(|s| s.transcript.clone()))
         .unwrap_or_default();
-    let tokens = l7r_lane_facts::context::context(Path::new(&transcript)).unwrap_or(0);
-    let utc = l7r_os::iso::utc(now);
+    let tokens = karo_lane_facts::context::context(Path::new(&transcript)).unwrap_or(0);
+    let utc = karo_os::iso::utc(now);
     let log = handover::log(&common);
     let own = log
         .iter()
@@ -173,7 +173,7 @@ compaction's summary lost a state or the GM's words - each section below is its 
         return reply(
             String::new(),
             format!(
-                "l7r-gate measure handover: {} not written: {e}\n",
+                "karo-gate measure handover: {} not written: {e}\n",
                 file.display()
             ),
             1,
@@ -228,7 +228,7 @@ fn transcript_gm(path: &str, since: &str) -> Option<Vec<String>> {
             let _ = writeln!(s, "{l}");
             s
         });
-    Some(l7r_os::transcript::gm_messages(&kept))
+    Some(karo_os::transcript::gm_messages(&kept))
 }
 
 fn since_words(since: &str) -> String {
@@ -277,7 +277,7 @@ fn section(ask: &Ask, target: &str) -> String {
 
 // Each held pool tree's task and the newest brief in the session's scratchpad whose marker line names it.
 fn briefs(common: &Path, tmp: &Path, session: &str) -> String {
-    let held: Vec<_> = l7r_text::builder_pool::read(common)
+    let held: Vec<_> = karo_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();

@@ -39,7 +39,7 @@ pub fn refusal(output: &str) -> Option<&str> {
 // with the batch open, naming the refusal's `line`.
 // PROCESS: GATE_ASKS_FREE_DISK.runner_frees_or_stops
 pub fn freed(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Result<(), String> {
-    let gone = l7r_gate_task_tree::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
+    let gone = karo_gate_task_tree::builder_tree::shed::for_floor(&l.coordinator_tree(), l.env);
     on(l, id, (n, line, at), &gone)
 }
 

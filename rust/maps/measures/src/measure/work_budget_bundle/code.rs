@@ -16,7 +16,7 @@ use super::pyast::{self, Callee, Module, What};
 use super::{glob, py_re, read, rglob, R};
 
 pub(super) const HAMLET: &str = "map-data/hamletgen";
-// The package the Python in `map-data/` calls itself by, from the folder's place before 2026-12-25 (`l7r_text::data_dir`).
+// The package the Python in `map-data/` calls itself by, from the folder's place before 2026-12-25 (`karo_text::data_dir`).
 const PACKAGE: &str = "l7r.diagram";
 // The Rust workspace, which holds the phases' crate.
 pub(super) const RUST: &str = "rust";
@@ -268,7 +268,7 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
 // A report that does not read.
 pub(super) fn fanout_section(root: &Path, phase: &str) -> R<String> {
     let Some(newest) = glob(
-        &l7r_records::records::log_dir(root, l7r_records::records::PERF),
+        &karo_records::records::log_dir(root, karo_records::records::PERF),
         "",
         ".txt",
     )
@@ -589,7 +589,7 @@ impl<'a> Code<'a> {
         }
         // the stages are what is budgeted, so a derivation has to be able to name them
         let budgets =
-            l7r_text::settings_dir::at(&self.root, "rust/gate/crates/trials/work-budget.json");
+            karo_text::settings_dir::at(&self.root, "rust/gate/crates/trials/work-budget.json");
         if budgets.is_file() {
             let table: Value = super::loads(&read(&budgets)?)
                 .map_err(|e| format!("{}: {e}", budgets.display()))?;

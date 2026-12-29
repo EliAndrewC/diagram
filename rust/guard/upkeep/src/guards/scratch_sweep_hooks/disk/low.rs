@@ -1,4 +1,4 @@
-// The low-disk trigger. A prompt reads the cache's disk (`df`, one process: the hook stays cheap); below `L7R_DISK_FREE_PCT` free it
+// The low-disk trigger. A prompt reads the cache's disk (`df`, one process: the hook stays cheap); below `KARO_DISK_FREE_PCT` free it
 // starts `--scratch-sweep evict`, detached, at most once an hour ([`EVERY`]). The eviction takes the scratch the sweep takes by age,
 // what `make cache-clean` takes, and live trees' idle profiles and old variants (`sweep/evict.rs`, `sweep/variants.rs`) until the cache
 // is within its budget and the disk back at the share free, whichever asks more. It writes one line of what it freed, which the next
@@ -13,7 +13,7 @@ use serde_json::json;
 
 use super::super::{dead_builds, locked_by, record, sweep, total, Config};
 use super::gb;
-use l7r_hooks::protocol::Reply;
+use karo_hooks::protocol::Reply;
 
 // At most one eviction this often (GUESS, a constant): one with nothing it may take would otherwise walk the whole cache, tens of
 // seconds, at every prompt, and an hour still catches a disk filling under a day's builds.
@@ -119,13 +119,13 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
             let disk = if short > 0 { "under" } else { "at or above" };
             let line = if items.is_empty() {
                 format!(
-                    "disk {disk} {pct}% free (L7R_DISK_FREE_PCT): the eviction found nothing it may take - every build directory \
+                    "disk {disk} {pct}% free (KARO_DISK_FREE_PCT): the eviction found nothing it may take - every build directory \
                      in use or built within {} h; make disk-audit lists what holds the disk",
                     c.cache_age.as_secs() / 3600
                 )
             } else {
                 format!(
-                    "disk {disk} {pct}% free (L7R_DISK_FREE_PCT): the eviction {verb} {} of the idle scratch and the build cache \
+                    "disk {disk} {pct}% free (KARO_DISK_FREE_PCT): the eviction {verb} {} of the idle scratch and the build cache \
                      ({} entries; make disk-audit lists the rest)",
                     gb(total),
                     items.len()

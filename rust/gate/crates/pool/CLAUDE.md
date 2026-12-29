@@ -9,5 +9,5 @@ Paths are under `src/`.
 | `index.rs` | `pool/index.html` |
 | `map.rs`, `maps.rs` | `make map` (one map); `make maps` (the pool, choosing its own scope) |
 | `cache.rs`, `cache/` | why a map was redrawn or served: `draw.rs` its key, `engine.rs` the engine's identity, `table.rs` and `hold.rs` the files read |
-| `lib.rs` | `l7r-gate pool index`, `find`, `list`, `map`; `Currency`, whether many maps are current, in one walk |
+| `lib.rs` | `karo-gate pool index`, `find`, `list`, `map`; `Currency`, whether many maps are current, in one walk |
 | `counts.rs` | the counted work, compiled in only for the counting run |

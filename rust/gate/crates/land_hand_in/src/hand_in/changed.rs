@@ -8,7 +8,7 @@ pub fn against(tree: &std::path::Path, base: &str) -> Vec<String> {
     if let Ok((0, text)) = super::super::unfinished::git(tree, &asked) {
         out.extend(text.lines().filter(|l| !l.is_empty()).map(str::to_owned));
     }
-    for new in l7r_base::untracked::under(tree, &[]) {
+    for new in karo_base::untracked::under(tree, &[]) {
         if !out.contains(&new) {
             out.push(new);
         }

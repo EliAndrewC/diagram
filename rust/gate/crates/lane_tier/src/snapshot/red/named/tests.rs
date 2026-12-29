@@ -13,12 +13,12 @@ fn hooks_changed_names_every_red_suite_and_nothing_else_does() {
     let red = units(&[
         "hooks sync-with-main.sh",
         "rust/gate/crates/task test",
-        "hooks l7r-gate.sh",
+        "hooks karo-gate.sh",
     ]);
-    assert_eq!(suites(&red), ["sync-with-main.sh", "l7r-gate.sh"]);
+    assert_eq!(suites(&red), ["sync-with-main.sh", "karo-gate.sh"]);
     assert_eq!(
         target("hooks-changed", &red),
-        "hooks-changed HOOKS_NAMED=sync-with-main.sh,l7r-gate.sh"
+        "hooks-changed HOOKS_NAMED=sync-with-main.sh,karo-gate.sh"
     );
     // the full run runs every suite already, and another target reads no HOOKS_NAMED
     assert_eq!(target("hooks-test", &red), "hooks-test");

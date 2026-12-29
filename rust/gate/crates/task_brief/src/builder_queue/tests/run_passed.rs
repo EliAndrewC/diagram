@@ -2,8 +2,8 @@
 // clause (here the held tree, the path, and that rewording the line frees it), so that a task at the head of the list is not left
 // unoffered with nothing said of why.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::{ask, queued};
 use crate::pool_hold::run::{run as pool_run, Words};
@@ -23,7 +23,7 @@ fn a_listed_task_passed_over_above_the_pick_is_named_with_why() {
         "# Y\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
     );
     task_files(&root.join("specs/open/features/9002-y"), "- [ ] T1 [bugfix] [touches: rust/guard/src/lib.rs] a stall, as rust/guard/src/lib.rs:40 showed\n- [ ] T2 [touches: rust/guard/src/a.rs] another, seen in rust/guard/src/a.rs\n- [ ] T3 a doc, docs/c.md\n- [ ] T4 [touches: rust/guard/src/lib.rs] the guard's lib, rust/guard/src/lib.rs\n");
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let list = |tasks: &str| {
         let words = Words {
             tasks: tasks.to_owned(),
@@ -63,9 +63,9 @@ fn a_prioritized_task_left_out_is_named_with_why_beside_the_pick() {
         &root.join("specs/open/features/9002-y"),
         "- [ ] T1 [touches: rust/guard/src/lib.rs] a stall, as rust/guard/src/lib.rs:40 showed\n- [ ] T3 a doc, docs/c.md\n",
     );
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let first = ["9002 T3".to_owned(), "9002 T1".to_owned()];
-    l7r_lane::pool_hold::run::write_priority(
+    karo_lane::pool_hold::run::write_priority(
         &crate::builder_tree::pool(&root).unwrap().common,
         &first,
         "u",

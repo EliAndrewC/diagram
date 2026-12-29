@@ -6,10 +6,10 @@
 // Asserts TASK_IS_ITS_OWN_FILE.compiler_asked.
 #[test]
 fn a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-kinded");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-kinded");
     let tree = dir.path();
     let home = "specs/open/features/477-x";
-    l7r_gate_core::ci::fixtures::tasks(tree, home, &["T5 [kind: speed/map] x"]);
+    karo_gate_core::ci::fixtures::tasks(tree, home, &["T5 [kind: speed/map] x"]);
     let kinded = |title: &str, parents: &[String]| {
         super::kinded(tree, title, parents).unwrap_or_else(|no| no.why)
     };
@@ -41,7 +41,7 @@ fn a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change() {
 // Asserts TASK_APPROACH_ANSWERED.finding_takes_domain.
 #[test]
 fn a_carried_finding_that_names_documents_alone_is_filed_as_docs() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-kinded-docs");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-kinded-docs");
     let kinded = |title: &str| super::kinded(dir.path(), title, &[]).unwrap();
     let docs = "`docs/process/X/why.md:12` still says ten (edge, 477 T6), as docs/process/a.md.";
     assert_eq!(kinded(docs), format!("[kind: docs/tooling] {docs}"));

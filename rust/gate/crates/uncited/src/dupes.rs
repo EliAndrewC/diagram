@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_maps_record::consulted::{self, norm};
+use karo_maps_record::consulted::{self, norm};
 
 use crate::entries::{entry_holding, merge};
 use crate::lists::{field, read, unkeep};
@@ -33,7 +33,7 @@ pub fn fingerprint(text: Option<&str>) -> String {
         return String::new();
     }
     let tail: String = body[200..].iter().collect();
-    l7r_os::sha1::hex(tail.as_bytes())
+    karo_os::sha1::hex(tail.as_bytes())
 }
 
 // The 4-grams of a text's first `limit` characters, its whitespace squeezed first.

@@ -34,7 +34,7 @@ fn hold(root: &Path, who: &str, at: &str) -> tree_lock::Held {
     let common = root.join(".git");
     let who = who.replace("PID", &std::process::id().to_string());
     let held = tree_lock::take(&common, &who).unwrap().unwrap();
-    let secs = l7r_os::iso::epoch(at);
+    let secs = karo_os::iso::epoch(at);
     let when = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(secs);
     std::fs::File::options()
         .write(true)
@@ -91,11 +91,11 @@ fn any_other_hold_of_the_lane_tree_with_no_batch_formed_reads_the_same_and_a_reb
         drop(held);
     }
     // the runner's own `rebuild` line under the hold: said once, from that line
-    let text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
+    let text = std::fs::read_to_string(root.join(".git/karo-lane/lane.jsonl")).unwrap();
     let rebuild = json!({"utc": "2026-12-06T01:33:00Z", "event": "rebuild", "pid": 10431});
-    l7r_gate_core::ci::fixtures::put(
+    karo_gate_core::ci::fixtures::put(
         root,
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &format!("{text}{rebuild}\n"),
     );
     let _held = hold(root, "the lane's runner (pid PID), forming a batch", AT);
@@ -113,11 +113,11 @@ fn an_open_batch_reads_its_own_state_under_the_hold() {
     let dir = repo("lane-segment-tree-hold-open");
     let root = dir.path();
     five_waiting(root);
-    let text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
+    let text = std::fs::read_to_string(root.join(".git/karo-lane/lane.jsonl")).unwrap();
     let batch = json!({"utc": AT, "event": "batch", "batch": "lane-221", "changes": ["x"]});
-    l7r_gate_core::ci::fixtures::put(
+    karo_gate_core::ci::fixtures::put(
         root,
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &format!("{text}{batch}\n"),
     );
     let _held = hold(
@@ -213,13 +213,13 @@ fn the_tier_s_runner_s_rebuild_under_the_tree_s_lock_is_said_by_promotion_alone(
     let root = dir.path();
     five_waiting(root);
     let pid = std::process::id();
-    let log = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
+    let log = std::fs::read_to_string(root.join(".git/karo-lane/lane.jsonl")).unwrap();
     let since = local(AT);
     let reads = |by: u32, more: &str| {
         let rebuild = json!({"utc": AT, "event": "rebuild", "tier": "check", "pid": by});
-        l7r_gate_core::ci::fixtures::put(
+        karo_gate_core::ci::fixtures::put(
             root,
-            ".git/l7r-lane/lane.jsonl",
+            ".git/karo-lane/lane.jsonl",
             &format!("{log}{rebuild}\n{more}"),
         );
         segment(root)

@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_tree::checks::git_z;
+use karo_gate_core::Reply;
+use karo_gate_tree::checks::git_z;
 
 use crate::sides::{Lists, Side, DECISIONS};
 use crate::source::Source;
@@ -69,20 +69,20 @@ fn answer(args: &[String], root: &Path, tracked: Option<Vec<String>>) -> Reply {
 }
 
 fn printed(wanted: Wanted, root: &Path, paths: &[String]) -> Result<String, String> {
-    l7r_os::steps::at("split-count:lists");
+    karo_os::steps::at("split-count:lists");
     let (lists, open) = placed(root, paths)?;
     if let Wanted::Files(side) = wanted {
         return Ok(listed(&lists, paths, side));
     }
-    l7r_os::steps::at("split-count:reader");
+    karo_os::steps::at("split-count:reader");
     let mut reader = Reader::of(&Source::Tree(root.to_owned()), paths, &lists)?;
-    l7r_os::steps::at("split-count:ties");
+    karo_os::steps::at("split-count:ties");
     Ok(match wanted {
         Wanted::Unplaced => unplaced(&reader, &lists, paths, root),
         Wanted::Ties(kind) => Ties::of(&mut reader, root, paths, &lists, Some(kind)).lines(kind),
         _ => {
             let ties = Ties::of(&mut reader, root, paths, &lists, None);
-            l7r_os::steps::at("split-count:table");
+            karo_os::steps::at("split-count:table");
             counts(&lists, paths, &open) + &ties.table(&lists)
         }
     })

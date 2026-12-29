@@ -8,7 +8,7 @@ const DAILY: [(i64, u64, u64); 2] = [(1, 10, 12), (6, 12, 10)];
 // Whether the change from `was` to `now` at `at` is the day's own ([`DAILY`]). The clock read here is the GM's standard time all year, so
 // under daylight time the hour before is the one.
 pub(super) fn is(at: u64, was: u64, now: u64) -> bool {
-    let local = i64::try_from(at).unwrap_or(0) + l7r_os::iso::gm_utc_offset_hours() * 3600;
+    let local = i64::try_from(at).unwrap_or(0) + karo_os::iso::gm_utc_offset_hours() * 3600;
     let hour = local.div_euclid(3600).rem_euclid(24);
     DAILY
         .iter()

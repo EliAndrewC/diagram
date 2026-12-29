@@ -1,4 +1,4 @@
-// THE LANDING TIER'S BISECTION: the lane's runner itself (`l7r_gate_lane_snapshot::run::step`) over `develop`'s snapshot, in the flow's
+// THE LANDING TIER'S BISECTION: the lane's runner itself (`karo_gate_lane_snapshot::run::step`) over `develop`'s snapshot, in the flow's
 // world with a stand-in `make` in the lane's tree. Its `land` and `done` are red in a test while the tree holds the bad change's file, and
 // the first pass is refused on a row naming a file while the tree holds that file without the change after it. The chain: A (a change
 // repair r ejected), its revert, r's hand-in (900 T03, `repair_of`), the commit that mends it (900 T04, rewriting r's line), the bad change
@@ -16,14 +16,14 @@
 use std::cell::RefCell;
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::{tiers::set, tiers::By};
-use l7r_lane_facts::knobs::REVIEW_TIER;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane::{tiers::set, tiers::By};
+use karo_lane_facts::knobs::REVIEW_TIER;
 use serde_json::{json, Value};
 
 use super::{World, DEVELOP, FEATURE, STAGING};
 use crate::run::Lane;
-use l7r_gate_lane_snapshot::run::step;
+use karo_gate_lane_snapshot::run::step;
 
 // The bad change's file, and the one after it.
 const BAD: &str = "notes/q.txt";
@@ -115,14 +115,14 @@ pub(super) fn handed(
     let named: Vec<&str> = files.iter().map(|(file, _)| *file).collect();
     let subject = format!("{FEATURE} {task}: work on {}", named.join(" "));
     let sha = commit(w, files, None, &subject);
-    let done = format!("refs/l7r/done/{FEATURE}-{task}");
+    let done = format!("refs/karo/done/{FEATURE}-{task}");
     git(&w.root, &["update-ref", &done, &sha]);
     let mut line = json!({"utc": "2026-12-20T00:00:01Z", "event": "done", "handed_in": true, "base": "staged",
         "detail": format!("{FEATURE} {task}"), "commit": sha});
     if let Some(r) = repair_of {
         line["repair_of"] = json!(r);
     }
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();
@@ -136,7 +136,7 @@ pub(super) fn lines(w: &World, event: &str) -> Vec<Value> {
 
 pub(super) fn env(name: &str) -> Option<String> {
     // the stream read at the gate's end alone, however slowly the test runs (as `quiet_env` in lane_snapshot's `run/tests.rs`)
-    (name == "L7R_LANE_STREAM_S").then(|| "86400".to_owned())
+    (name == "KARO_LANE_STREAM_S").then(|| "86400".to_owned())
 }
 
 // A (900 T02) on the chain, ejected by a repair entry and reverted: the entry's id, which a later hand-in answers.
@@ -270,7 +270,7 @@ fn a_prefix_before_the_change_that_made_a_directory_is_not_red_for_the_fix_up_s_
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &after]);
     }
-    let at = "refs/l7r/batch/lane-1";
+    let at = "refs/karo/batch/lane-1";
     git(&w.root, &["update-ref", at, &fix]);
     let all = [&first, &second, &maker, &bad, &after];
     let open = json!({"batch": "lane-1", "mode": "snapshot", "snapshot": after, "changes": all});

@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::AT_DEVELOP;
+use karo_gate_core::record::AT_DEVELOP;
 
 use super::{git, held, put, run, store, units, write_answer};
 use crate::record::testkit::NOTES;
@@ -13,7 +13,7 @@ const DEVELOP: &str = "refs/heads/develop";
 
 // `--unanswered` as the lane's batch asks it, a landing's empty base handed to it.
 fn unanswered(root: &Path) -> String {
-    l7r_gate_core::delta_base::with("", || run(root, &["--unanswered"]).stdout)
+    karo_gate_core::delta_base::with("", || run(root, &["--unanswered"]).stdout)
 }
 
 // The note `k` with the link `href`: the quote-check unit on it owed against the base's.

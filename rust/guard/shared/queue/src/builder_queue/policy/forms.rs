@@ -43,7 +43,7 @@ fn line(raw: &str) -> Result<(String, Form), String> {
         return Err("it carries no note=<the GM's words, dated>".to_owned());
     }
     let (key, words) = head.split_once(' ').unwrap_or((head, ""));
-    if !l7r_text::names::is_key(key) {
+    if !karo_text::names::is_key(key) {
         return Err(format!("`{key}` is no feature's number"));
     }
     Ok((key.to_owned(), form(words.trim())?))
@@ -80,7 +80,7 @@ pub fn read(common: &Path) -> (BTreeMap<String, Form>, String) {
 // # Errors
 // The file's path and the write's error.
 pub fn set(common: &Path, key: &str, said: Option<(&str, &str)>) -> Result<bool, String> {
-    let _lists = l7r_lane::pool_hold::lock::taken(common)?;
+    let _lists = karo_lane::pool_hold::lock::taken(common)?;
     let old = lines(common);
     let own = |l: &String| l.split(' ').next() == Some(key);
     let mut new: Vec<String> = old.iter().filter(|l| !own(l)).cloned().collect();

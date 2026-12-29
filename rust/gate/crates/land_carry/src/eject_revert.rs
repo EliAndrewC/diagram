@@ -60,10 +60,10 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_task_base::held::REFS as DONE_REFS;
-use l7r_lane::lane_log::write;
-use l7r_lane::repair_type::{INTEGRATE, ON_TOP, WHY_ON_TOP};
-use l7r_lane_facts::ref_names::TASK_BRANCHES;
+use karo_gate_task_base::held::REFS as DONE_REFS;
+use karo_lane::lane_log::write;
+use karo_lane::repair_type::{INTEGRATE, ON_TOP, WHY_ON_TOP};
+use karo_lane_facts::ref_names::TASK_BRANCHES;
 use serde_json::{json, Value};
 
 use super::branches::{self, short};
@@ -80,13 +80,13 @@ use swapped::swapped;
 use untick::Untick;
 
 // The review ledger's folder of month files, the one part of the record outside `specs/`.
-pub const LEDGER: &str = l7r_records::ledger::folder::DIR;
+pub const LEDGER: &str = karo_records::ledger::folder::DIR;
 
 // Whether `path` is of the record: under `specs/`, or in the review ledger.
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays
 #[must_use]
 pub fn of_record(path: &str) -> bool {
-    path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
+    path.starts_with("specs/") || karo_records::ledger::folder::is_ledger(path)
 }
 
 // One ejection to make.
@@ -760,7 +760,7 @@ const STOPS_NAMED: usize = 2;
 
 // A revert's stops as its entry's attempt and the lane's own line name them. [`STOPS_NAMED`] or fewer are all given. Of more, the
 // first are given, then how many more there are and the file in the lane's directory that holds every one, one a line
-// (`l7r-lane/reverts/<batch>-<change>.txt`). A revert can stop on hundreds of paths, and a brief that named them all would be too long
+// (`karo-lane/reverts/<batch>-<change>.txt`). A revert can stop on hundreds of paths, and a brief that named them all would be too long
 // to dispatch.
 //
 // # Errors
@@ -770,7 +770,7 @@ pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String
     if stops.len() <= STOPS_NAMED {
         return Ok(stops.join("; "));
     }
-    let dir = common.join("l7r-lane/reverts");
+    let dir = common.join("karo-lane/reverts");
     let file = dir.join(format!("{}-{}.txt", e.batch, short(&e.change)));
     std::fs::create_dir_all(&dir)
         .and_then(|()| std::fs::write(&file, stops.join("\n") + "\n"))
@@ -794,7 +794,7 @@ pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     // the layout resolver finds the common directory, since the `.git` of a worktree is a file
-    let common = l7r_text::layout::common_dir(tree)
+    let common = karo_text::layout::common_dir(tree)
         .ok_or_else(|| format!("{} is no git tree", tree.display()))?;
     let done = taken_off(tree, &common, now, e)?;
     if !matches!(done, Ejected::Settled { .. }) {
@@ -810,7 +810,7 @@ pub const DELETION_RED: &str = "deletion-red";
 // the rule that takes them untested is judged.
 fn deletion_red(tree: &Path, common: &Path, now: &str, e: &Ejection) -> Result<(), String> {
     let message = must(tree, &["log", "-1", "--format=%B", &e.change])?;
-    let Some(said) = l7r_gate_comments::comment_form::deletes::reason(&message) else {
+    let Some(said) = karo_gate_comments::comment_form::deletes::reason(&message) else {
         return Ok(());
     };
     let fields = json!({"batch": e.batch, "change": e.change, "feature": e.feature, "tasks": e.tasks, "why": e.why, "said": said});
@@ -871,12 +871,12 @@ fn taken_off(tree: &Path, common: &Path, now: &str, e: &Ejection) -> Result<Ejec
 // reverted work, so the `eject` line and the repair entry name them as `ticked`, by which the repair queue knows not to take those
 // ticks for an answer to the repair.
 fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
-    let mut texts = l7r_records::features::tasks::TextsAt::new(tree, rev);
+    let mut texts = karo_records::features::tasks::TextsAt::new(tree, rev);
     e.tasks
         .iter()
         .filter(|t| {
             let (key, id) = task_now(&mut texts, &e.feature, t);
-            l7r_records::features::tasks::archived(texts.get(&key), &id)
+            karo_records::features::tasks::archived(texts.get(&key), &id)
         })
         .cloned()
         .collect()
@@ -915,11 +915,11 @@ mod tests;
 // The feature key and id that `task` has now, `task` being an id of `feature` or `<key>:<id>` of another: where the task map at the
 // rev of `texts` moved it, its new place, else as it is written.
 pub(super) fn task_now(
-    texts: &mut l7r_records::features::tasks::TextsAt,
+    texts: &mut karo_records::features::tasks::TextsAt,
     feature: &str,
     task: &str,
 ) -> (String, String) {
-    let (key, id) = l7r_text::names::own(feature, task);
-    l7r_records::features::moved::moved_in(&texts.moves(), key, id)
+    let (key, id) = karo_text::names::own(feature, task);
+    karo_records::features::moved::moved_in(&texts.moves(), key, id)
         .unwrap_or_else(|| (key.to_owned(), id.to_owned()))
 }

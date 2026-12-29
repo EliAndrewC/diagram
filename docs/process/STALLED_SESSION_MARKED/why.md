@@ -4,7 +4,7 @@ Nothing inside a session can report that the session has stopped, so the watch s
   its pid file names no live process, and a lock keeps it to one; it also comes back that way after a restart. Each pass is a
   fresh process, so a changed rule takes effect without restarting the loop. The period, 5 minutes, puts the mark within 5
   minutes of the hour for the cost of one short run; it was reasoned, not measured. To see what a pass would do, run
-  `STALL_DRYRUN=1 scripts/hooks/l7r-guard.sh --stall-watchdog once`: it prints its judgment and touches nothing.
+  `STALL_DRYRUN=1 scripts/hooks/karo-guard.sh --stall-watchdog once`: it prints its judgment and touches nothing.
 - **`stall_shape`: silent, not waiting, and with work left.** Each part keeps a healthy session out.
   - Silence is read from the newest write to the session's transcript or to that of any agent it started, a workflow's among them.
     A session whose agents write is at work. The hour is the figure the GM's request named.
@@ -50,7 +50,7 @@ Nothing inside a session can report that the session has stopped, so the watch s
   - Six hours is past the 2 hours at which the harness ends a background run and past every gate run but one, and well under the
     ages of the two leaks that `history.md` records.
   - It looks under the shells a session started, not at the session's other children, which live as long as the session. The
-    scratch directory is `/l7r-tmp/`.
+    scratch directory is `/karo-tmp/`.
   - Only the coordinating session's `make watchdog` and the hook entries that run it and its guard are passed over, with what
     runs under them and the shell above them, since they run by design until they have something to tell. Every other wait is
     named: naming a healthy one costs one log line. No source says who acts on the line.

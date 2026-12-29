@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::plan::git_line;
-use l7r_text::regex;
+use karo_gate_core::plan::git_line;
+use karo_text::regex;
 use serde_json::{json, Value};
 
 use super::{all, kept_at, put};

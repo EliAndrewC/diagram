@@ -4,7 +4,7 @@
 //
 // The rule, for each profile (a directory holding `.fingerprint/`: `debug`, `tool`, `cover-gate/target/debug`, ...): an
 // `incremental/<crate>-<id>/` directory goes when
-// - nothing was written in it in the `L7R_CACHE_STALE_HOURS` before the profile's own last build. It is not "before now", so a profile
+// - nothing was written in it in the `KARO_CACHE_STALE_HOURS` before the profile's own last build. It is not "before now", so a profile
 //   no one has built for a while keeps its working set whole (the eviction's to take);
 // - and it is not its crate's newest in the profile. Only a crate its tree's manifests still name has this exemption: a package of the
 //   tree's Cargo.lock, or a target (a test, a binary) a unit of such a package was built for. Where no one tree answers for the

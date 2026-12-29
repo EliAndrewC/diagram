@@ -2,9 +2,9 @@
 // thing is itself under way. The reasons are sentences made in several places of this policy; this is the one place that reads them
 // back, and its tests hold the forms.
 
-use l7r_records::features::lookup::task_file;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_records::features::lookup::task_file;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 
 // What a reason says its task waits for.
 #[derive(Debug, Clone, PartialEq, Eq)]

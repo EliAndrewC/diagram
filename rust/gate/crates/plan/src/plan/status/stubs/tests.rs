@@ -1,6 +1,6 @@
 // A stub's leaving after a CLEAR owes no review; a written block's does.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::collections::BTreeSet;
 
 use serde_json::{json, Map, Value};

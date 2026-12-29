@@ -98,10 +98,10 @@ fn a_prefix_that_ran_nothing_shows_nothing() {
 #[test]
 fn a_hook_suite_s_red_is_a_run_s_to_answer() {
     let b = bare("lane-ahead-suite");
-    let text = "HOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/x.log)\nhooks-test FAILED: l7r-guard.sh\n";
+    let text = "HOOK TESTS FAILED: karo-guard.sh (whole log kept: /c/x.log)\nhooks-test FAILED: karo-guard.sh\n";
     let r = redden(&reds(&[], text), &[]);
-    assert_eq!(r.units, ["hooks l7r-guard.sh"]);
-    assert!(of_run(&r, "hooks l7r-guard.sh", &b.tree));
+    assert_eq!(r.units, ["hooks karo-guard.sh"]);
+    assert!(of_run(&r, "hooks karo-guard.sh", &b.tree));
     assert!(!of_run(&r, "hooks another.sh", &b.tree));
 }
 
@@ -177,7 +177,7 @@ fn a_crate_s_red_is_asked_of_the_prefix_before_by_the_crate_s_own_tests() {
             w.change("T02", &[("lib/two/x.rs", "x\n")]),
         ];
         assert_eq!(asked(&w, &of, &r), (stood.clone(), 1));
-        let probe = json!(["rust-test CRATE=lib/two L7R_RUST_FRESH=1"]);
+        let probe = json!(["rust-test CRATE=lib/two KARO_RUST_FRESH=1"]);
         assert_eq!(w.each("run", "targets"), [probe]);
         assert_eq!(w.each("run", "prefix"), [json!(of[0].commit)]);
         let spared = w.of("spared");

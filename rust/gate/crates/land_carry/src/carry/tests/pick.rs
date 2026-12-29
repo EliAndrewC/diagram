@@ -1,7 +1,7 @@
 // The one pick asked directly: a conflicted pick that drops task lines of the base is resolved by the rules, and a pick whose every
 // change HEAD holds already is skipped as empty. Each is `Done`, with no pick left standing.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::pick::{pick, Lines, Picked};
 use super::super::Rules;

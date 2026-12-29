@@ -13,12 +13,12 @@ fn put(w: &World, file: &str, subject: &str, of: Option<&Value>) -> String {
     let sha = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &sha]);
     if let Some(of) = of {
-        let mut line = serde_json::json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "detail": "77 T74",
+        let mut line = serde_json::json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "done", "detail": "77 T74",
             "commit": sha});
         for (k, v) in of.as_object().unwrap() {
             line[k] = v.clone();
         }
-        let log = w.common.join(l7r_text::names::POOL_LOG);
+        let log = w.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{line}\n")).unwrap();
     }

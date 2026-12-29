@@ -12,7 +12,7 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   is not this rule's but `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s. An agent it launched is no shell and is not held here;
   a plan review is `review_awaited`'s. It comes before the other hold; no source says why.
 - **`not_ready_held`: the verdict store is read.** The gate
-  answers for the one task (`l7r-gate plan decided <root> <feature> <task>`). The deferral's form is `PLAN_LINTED_BEFORE_REVIEW`'s
+  answers for the one task (`karo-gate plan decided <root> <feature> <task>`). The deferral's form is `PLAN_LINTED_BEFORE_REVIEW`'s
   (`docs/process/PLAN_LINTED_BEFORE_REVIEW/`), asked again here so that a section decided under an escape is held until its
   deferral is filed. A builder is an agent of no defined type but `builder`, launched by the session itself, its brief naming a
   feature and task; a bundle's is judged on its first member, whose section is every member's. A defined checker passes because it

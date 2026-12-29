@@ -5,7 +5,7 @@ use crate::asks::tests::{point, repo, tip};
 use serde_json::json;
 
 use super::{hand_in, lines, local, segment};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 const MOVED: &str = "2026-12-05T20:23:55Z";
 const REBUILD: &str = "2026-12-05T20:23:56Z";
@@ -88,9 +88,9 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
         "promotion: 5 queued (rebuilding tools since {since}) · "
     )));
     // a torn line after it (a write cut short) is skipped, not read as its end
-    let mut text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
+    let mut text = std::fs::read_to_string(root.join(".git/karo-lane/lane.jsonl")).unwrap();
     text.push_str("{\"event\":\"rebuilt\",\"tier\":\"che\n");
-    put(root, ".git/l7r-lane/lane.jsonl", &text);
+    put(root, ".git/karo-lane/lane.jsonl", &text);
     assert!(segment(root).starts_with(&format!(
         "promotion: 5 queued (rebuilding tools since {since}) · "
     )));
@@ -146,7 +146,7 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     // a held lane with a rebuild still open (a runner killed in it) says both
     put(
         root,
-        ".git/l7r-lane/hold.json",
+        ".git/karo-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
     lines(root, &[runner("rebuild", false, &json!({}))]);

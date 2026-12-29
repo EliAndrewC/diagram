@@ -1,37 +1,37 @@
 # The review ledger: its lint and costs, the row each check's pass owes, the census and the reviewers' calibration
-# (527 T60, out of `l7r_gate_reviews`, on which it builds; docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md).
+# (527 T60, out of `karo_gate_reviews`, on which it builds; docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/527-t60-five-crates/results.md).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_gate_review_ledger"
+name = "karo_gate_review_ledger"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the Makefile, whose `ledger-owed` recipe a test
 # runs (484 T43). A change there runs it again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["Makefile", "scripts/make/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_core = { path = "../core" }
+karo_gate_reviews = { path = "../reviews" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 # the made-up project (`testkit::shop`) the tests work for
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_gate_review_worlds = { path = "../review_worlds" }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_review_worlds = { path = "../review_worlds" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{own_task, refusal, undecided, Own};
-use l7r_os::tempdir::Held;
-use l7r_os::testkit::{new_layout, says};
+use karo_os::tempdir::Held;
+use karo_os::testkit::{new_layout, says};
 
 // The coordinator's tree of a develop branch layout, its `.tooling/feature.json` naming feature 999-x.
 fn coordinator_at(name: &str) -> Held<PathBuf> {
@@ -141,19 +141,19 @@ fn a_page_session_s_brief_names_its_task() {
     let ask = || own_task(&input("a check", "Read the bundle.", &none), &root);
     let unset = ask();
     assert_eq!(unset, None);
-    l7r_text::env::set("L7R_PAGE_SESSION", "s1");
+    karo_text::env::set("KARO_PAGE_SESSION", "s1");
     let by_line = ask();
     assert_eq!(by_line, Some(own("449-x", &["T197"])));
-    l7r_text::env::set("L7R_PAGE_SESSION", "s2");
+    karo_text::env::set("KARO_PAGE_SESSION", "s2");
     let by_name = ask();
     assert_eq!(by_name, Some(own("449-x", &["T201"])));
-    l7r_text::env::set("L7R_PAGE_SESSION", "s3");
+    karo_text::env::set("KARO_PAGE_SESSION", "s3");
     let outside_specs = ask();
     assert_eq!(outside_specs, None);
-    l7r_text::env::set("L7R_PAGE_SESSION", "s9");
+    karo_text::env::set("KARO_PAGE_SESSION", "s9");
     let unindexed = ask();
     assert_eq!(unindexed, None);
-    l7r_text::env::unset("L7R_PAGE_SESSION");
+    karo_text::env::unset("KARO_PAGE_SESSION");
 }
 
 // The gate is asked of the check's own tasks, each member of a bundle; the mark's form is asked only where nothing names one, and a
@@ -192,7 +192,7 @@ fn only_a_spoken_code_one_refuses() {
     for said in [
         says(1, " \n"),
         says(0, "words"),
-        says(l7r_os::tool::UNBUILT, "not built"),
+        says(karo_os::tool::UNBUILT, "not built"),
     ] {
         assert_eq!(refusal(&said), None);
     }

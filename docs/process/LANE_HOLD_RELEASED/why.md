@@ -34,7 +34,7 @@ the one session that can lift it, at the moments it reads, and no more often tha
   GUESS, sized from the same attempts. It is read under a pause as well; why the pause silences the one bound and not the other is
   unexplained, the source stating it and giving no reason.
 - **`reminded_once`: a hold is a stop someone chose, and the guard cannot tell one in use from one forgotten.** It asks once, by holding the Stop,
-  because a block reaches the model. The hold's placing time is recorded in `l7r-lane/deliberate-reminded.json` of
+  because a block reaches the model. The hold's placing time is recorded in `karo-lane/deliberate-reminded.json` of
   the git common directory, so a hold released and placed again is asked of afresh. Where that record cannot be written the
   reminder is said all the same, so a fault there repeats it and never loses it. A hold file that does not parse is a hold with no readable
   time: it counts as past the bound, which costs one reminder, where the other reading would let it stand unasked.

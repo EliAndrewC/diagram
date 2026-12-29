@@ -6,7 +6,7 @@
 //   command that could hold an escape.
 // - A waiter whose producer is dead is reported once at a turn's end, where no make run of the tree is still going.
 //
-// [`cli`] holds the modes run by hand and through `scripts/hooks/finished-run-hooks.sh`, which `l7r-gate reviews prereq` asks for
+// [`cli`] holds the modes run by hand and through `scripts/hooks/finished-run-hooks.sh`, which `karo-gate reviews prereq` asks for
 // the live runs.
 
 use std::collections::HashMap;
@@ -15,10 +15,10 @@ use std::path::{Path, PathBuf};
 use memchr::memmem;
 use serde_json::{json, Value};
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
+use karo_os::log;
+use karo_os::session::Session;
 
 mod background;
 mod recorded;
@@ -58,10 +58,10 @@ impl Ctx {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `l7r_text::env`, where a test sets its own: a test of the real process table must run its own tree's
+            // `karo_text::env`, where a test sets its own: a test of the real process table must run its own tree's
             // `writer-alive.sh`, since the main checkout's, its guard stale, would start a build that outlives the test run
-            tree: l7r_text::env::opt("L7R_GUARD_TREE")
-                .map_or_else(|| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
+            tree: karo_text::env::opt("KARO_GUARD_TREE")
+                .map_or_else(|| PathBuf::from("/karo"), karo_base::kept_tree::files),
             now: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0)),
@@ -75,7 +75,7 @@ impl Ctx {
 
 // The idle check's process table: which of a session's background shells still run, and which wait on a dead producer. The idle
 // check reads it to look at the Stop's list again after its wait (`set_down_hooks::idle_check_with`).
-impl l7r_set_down::guards::set_down_hooks::Procs for Ctx {
+impl karo_set_down::guards::set_down_hooks::Procs for Ctx {
     fn writers(&self, session: &str) -> Option<HashMap<String, Vec<u32>>> {
         let pids = self.procs.pids();
         if pids.is_empty() {
@@ -124,7 +124,7 @@ impl l7r_set_down::guards::set_down_hooks::Procs for Ctx {
 
 // The process table the idle check reads.
 #[must_use]
-pub fn idle_procs() -> impl l7r_set_down::guards::set_down_hooks::Procs {
+pub fn idle_procs() -> impl karo_set_down::guards::set_down_hooks::Procs {
     Ctx::real()
 }
 
@@ -167,7 +167,7 @@ pub(crate) fn told(mark: &Value) {
                 if background::is_note(at) {
                     std::fs::write(at, text)
                 } else {
-                    l7r_os::file_swap::put(at, text.as_bytes())
+                    karo_os::file_swap::put(at, text.as_bytes())
                 }
             },
         );
@@ -188,7 +188,7 @@ pub(crate) fn report(clone: &Path, me: Option<&str>, c: &Ctx) -> Option<Report> 
     marks.extend(notes);
     let listed = |of: fn(&Said) -> &String| {
         let lines: Vec<String> = said.iter().map(of).cloned().collect();
-        l7r_base::listed::capped_kept(&lines, "", &common_of(clone))
+        karo_base::listed::capped_kept(&lines, "", &common_of(clone))
     };
     (!said.is_empty()).then(|| Report {
         line: listed(|s| &s.line),
@@ -206,7 +206,7 @@ fn clone_of(dir: &str) -> Option<PathBuf> {
 // from a tree under `.worktrees/`, whose `.git` is a file. `tree` holds a `.git` (`clone_of`), so the resolver's walk stops at it.
 // Where that file names no `gitdir:`, the answer is the `.git` itself.
 fn common_of(tree: &Path) -> PathBuf {
-    l7r_text::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
+    karo_text::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -229,8 +229,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     // may no longer hold what was said
     if event.name == "SessionStart" {
         let git_dir = common_of(&clone);
-        let said = l7r_base::once::file(&git_dir, &event.input);
-        l7r_base::once::forget(said.as_deref(), field(&event.input, "source"));
+        let said = karo_base::once::file(&git_dir, &event.input);
+        karo_base::once::forget(said.as_deref(), field(&event.input, "source"));
         return Vec::new();
     }
     let stop = event.name == "Stop";
@@ -242,16 +242,16 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         let transcript = Path::new(field(&event.input, "transcript_path"));
         let me = field(&event.input, "session_id");
         // an unchanged refusal is said in full once, then in one line until it changes or a Stop passes without it
-        let said = l7r_base::once::file(&common_of(&clone), &event.input);
+        let said = karo_base::once::file(&common_of(&clone), &event.input);
         // a run that will wake the session asks nothing of it: its pass is recorded and never said, since the line would ride on
         // every other hook's block
         // PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
         let mut waits = Vec::new();
         let Some(refusal) = hold(&clone, c, (transcript, me), &mut waits, &fire) else {
-            l7r_base::once::clear(said.as_deref(), "finished-run");
+            karo_base::once::clear(said.as_deref(), "finished-run");
             return at_the_end(&clone, c, finished, &fire);
         };
-        let mut words = l7r_base::once::say(said.as_deref(), "finished-run", &refusal, c.now);
+        let mut words = karo_base::once::say(said.as_deref(), "finished-run", &refusal, c.now);
         // every refusal reaches the session, so the finished run rides on this one and is told; it stands outside the text said
         // once, whose repeat is one line
         // PROCESS: FINISHED_RUN_REPORTED.told_once
@@ -310,7 +310,7 @@ fn dead_waiters(clone: &Path, c: &Ctx) -> Option<(String, Value)> {
     if !c.procs.live_runs(clone).is_empty() {
         return None;
     }
-    let file = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("dead-waiter.told");
+    let file = karo_event_log::guards::event_log_hooks::own_git_dir(clone).join("dead-waiter.told");
     let stale = c.procs.stale_waiters(&c.tree, Some(clone));
     if stale.is_empty() {
         let _ = std::fs::remove_file(&file);
@@ -388,7 +388,7 @@ fn launch_of(
     since: Option<std::time::SystemTime>,
 ) -> Option<(Option<String>, String)> {
     let born = since.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
-    let before = |late| born.map(|d| l7r_os::iso::utc(d.saturating_sub(late).as_secs()));
+    let before = |late| born.map(|d| karo_os::iso::utc(d.saturating_sub(late).as_secs()));
     let (floor, phase_floor) = (before(LATE), before(LATE_PHASE));
     let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
     let needle = format!("\"bg\":\"{id}\"");
@@ -415,7 +415,7 @@ fn launch_of(
     files.reverse();
     let row = files.into_iter().find_map(|(_, file)| {
         let mut found = None;
-        let _ = l7r_base::transcript::backward::lines(&file, &mut |raw| {
+        let _ = karo_base::transcript::backward::lines(&file, &mut |raw| {
             if needle.find(raw).is_some() {
                 found = serde_json::from_slice::<Value>(raw)
                     .ok()
@@ -468,7 +468,7 @@ fn starter(
         return Starter::Harness;
     };
     let running = *known.borrow_mut().entry(agent.clone()).or_insert_with(|| {
-        l7r_set_down::guards::set_down_hooks::still_running(transcript, &agent).unwrap_or(false)
+        karo_set_down::guards::set_down_hooks::still_running(transcript, &agent).unwrap_or(false)
     });
     if running {
         Starter::Builder(agent)
@@ -489,13 +489,13 @@ fn hold(
     fire: &dyn Fn(&str, &str, &str),
 ) -> Option<String> {
     // the mark is the tree's: the runs it lists are this tree's, and another tree's empty list would clear a shared one
-    let told = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("live-run.told");
+    let told = karo_event_log::guards::event_log_hooks::own_git_dir(clone).join("live-run.told");
     let live = c.procs.live_runs(clone);
     if live.is_empty() {
         let _ = std::fs::remove_file(&told);
         return None;
     }
-    let logs = l7r_text::layout::log_path(clone, "_");
+    let logs = karo_text::layout::log_path(clone, "_");
     let logs = logs.parent().unwrap_or(clone);
     let known = std::cell::RefCell::default();
     let roots = c
@@ -515,7 +515,7 @@ fn hold(
     if pids.iter().all(|p| known.contains(&p.as_str())) {
         return None; // already told for every one of these runs: a turn may close deliberately
     }
-    let _ = l7r_os::file_swap::put(&told, pids.join(",").as_bytes());
+    let _ = karo_os::file_swap::put(&told, pids.join(",").as_bytes());
     // the runs refused and no other live one, since the guard log's refusals are counted by the target named first
     let listed = unwatched
         .iter()
@@ -573,7 +573,7 @@ pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
 }
 
 // The block over the runs said: the first few and the file holding them all, since the list grows with the runs. Its first eight
-// words stay as they are, since `l7r_base::once` makes its one-line repeat of them.
+// words stay as they are, since `karo_base::once` makes its one-line repeat of them.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
@@ -582,7 +582,7 @@ pub fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
         "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; nothing will wake you for it. Wait in the background:\n{}\n\
 Then report what it said. Ending on purpose: end the turn again.",
-        l7r_base::listed::capped_kept(runs, "  ", git_dir)
+        karo_base::listed::capped_kept(runs, "  ", git_dir)
     )
 }
 
@@ -623,7 +623,7 @@ pub(crate) fn with(args: &[String], c: &Ctx) -> Reply {
         ),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --finished-run check <clone>|seen <clone>|live <clone>|judge <clone>|stale [clone]|alive <file>\n".to_owned(),
+            stderr: "usage: karo-guard --finished-run check <clone>|seen <clone>|live <clone>|judge <clone>|stale [clone]|alive <file>\n".to_owned(),
             code: 2,
         },
     }

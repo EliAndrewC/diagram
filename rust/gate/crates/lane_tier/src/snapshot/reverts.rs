@@ -17,8 +17,8 @@
 
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_land_base::branches::short;
+use karo_base::diff::{rows, Row};
+use karo_gate_land_base::branches::short;
 
 // A snapshot's red where it reverts what `develop` holds: its `run` line's red unit and its `owed` line's `why`.
 // PROCESS: DEVELOP_KEEPS_TICKED_WORK.standing_revert_holds_snapshot
@@ -108,7 +108,7 @@ fn ids(tasks: &str) -> Vec<&str> {
 fn repairs(subject: &str, key: &str, tasks: &[&str]) -> bool {
     let keyed = subject.strip_prefix(key).and_then(|r| r.strip_prefix(' '));
     // a standalone task's hand-in may name its id alone
-    let bare = (key == l7r_text::names::STANDALONE).then_some(subject);
+    let bare = (key == karo_text::names::STANDALONE).then_some(subject);
     let Some(rest) = keyed.or(bare) else {
         return false;
     };
@@ -141,7 +141,7 @@ fn cancelled_by<'a>(
             !later[k + 1..]
                 .iter()
                 .filter_map(|(_, s)| eject_of(s))
-                .any(|(_, _, sha)| l7r_lane::lane_log::names(c, sha))
+                .any(|(_, _, sha)| karo_lane::lane_log::names(c, sha))
         })
         .map(|(_, (c, _))| c.as_str())
         .next_back()
@@ -241,11 +241,11 @@ pub const AGAIN_S: f64 = 60.0 * 60.0;
 
 // The state `reading`'s held ejects stand in over `develop` `d`, under the git common directory `common`: each held line (its
 // eject, the hand-in it reverts and the files still reverted), `develop`, and each repair filed for a held task
-// (`l7r-lane/repairs.jsonl`, its feature and a task shared) with the count of the pool log's lines naming it (`repair` or
+// (`karo-lane/repairs.jsonl`, its feature and a task shared) with the count of the pool log's lines naming it (`repair` or
 // `repair_of`: a brief, a hand-in, a moot answer) - so a repair filed, briefed or handed in is a new state.
 pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
-    let dir = common.join(l7r_text::names::LANE_DIR);
-    let filed = l7r_lane::lane_log::lines_of(&dir.join(l7r_queue::builder_queue::repairs::FILE));
+    let dir = common.join(karo_text::names::LANE_DIR);
+    let filed = karo_lane::lane_log::lines_of(&dir.join(karo_queue::builder_queue::repairs::FILE));
     let mut repairs: Vec<&str> = filed
         .iter()
         .filter(|e| {
@@ -267,7 +267,7 @@ pub(super) fn state(common: &Path, d: &str, reading: &Reading) -> String {
     let pool = if repairs.is_empty() {
         Vec::new()
     } else {
-        l7r_lane::lane_log::lines_with(&common.join(l7r_text::names::POOL_LOG), &tokens)
+        karo_lane::lane_log::lines_with(&common.join(karo_text::names::POOL_LOG), &tokens)
     };
     let moved: Vec<String> = repairs
         .iter()

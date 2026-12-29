@@ -7,10 +7,10 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::super::super::tests::has;
@@ -443,7 +443,7 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
         if !once_.replace(true) {
             landed(&second(&t02_));
             let dir = git(&t01_, &["rev-parse", "--absolute-git-dir"]);
-            let file = Path::new(&dir).join("l7r-hand-in/9001-T01.base");
+            let file = Path::new(&dir).join("karo-hand-in/9001-T01.base");
             let _ = std::fs::remove_file(&file);
             std::fs::create_dir_all(&file).unwrap();
         }

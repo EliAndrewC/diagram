@@ -8,10 +8,10 @@
 
 use fancy_regex::Regex;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -26,7 +26,7 @@ mod touch;
 const SHEET: &str = "RESEARCH-CLAIMS";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The tool that would touch the sheet, or None.

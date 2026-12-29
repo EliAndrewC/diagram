@@ -1,7 +1,7 @@
 // The files a tool writes as records under keys, merged by key and never as lines: two sides that add records at neighboring keys then
 // meet in no conflict, where git's text merge stops though no record is in question. The carry asks [`merged`] of a conflicted path, the
 // promotion's merge asks it where no driver is set (`rust/gate/crates/land_filing/src/fast_track/spec_files.rs`), and every other merge
-// git makes reaches it by the driver `.gitattributes` names `keyed`: `l7r-gate land --merge-keyed %O %A %B %P`, which
+// git makes reaches it by the driver `.gitattributes` names `keyed`: `karo-gate land --merge-keyed %O %A %B %P`, which
 // `make git-settings` sets in the git config every tree shares. Which file is of which kind: [`kind`].
 //
 // A record that only one side added, changed or removed is that side's, and one both changed alike is taken. One both changed differently
@@ -12,13 +12,13 @@
 use std::collections::{BTreeMap, HashSet};
 use std::process::Command;
 
-use l7r_gate_core::Reply;
-use l7r_gate_process_claims::process::{merge, BLOCKS, INDEX};
-use l7r_gate_process_claims::rows::map_of;
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::moved::MAP;
-use l7r_records::features::rulings;
-use l7r_text::settings_file::{STEP_BACK, SWITCHES};
+use karo_gate_core::Reply;
+use karo_gate_process_claims::process::{merge, BLOCKS, INDEX};
+use karo_gate_process_claims::rows::map_of;
+use karo_os::tempdir::TempDir;
+use karo_records::features::moved::MAP;
+use karo_records::features::rulings;
+use karo_text::settings_file::{STEP_BACK, SWITCHES};
 
 use serde_json::{json, Value};
 
@@ -61,17 +61,17 @@ const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
 const AGENT_MODELS: &str = ".settings/agent-models.json";
 
 fn kind(path: &str) -> Option<Kind> {
-    let project = l7r_project::here();
+    let project = karo_project::here();
     match path {
         INDEX => Some(Kind::Claims),
         BLOCKS => Some(Kind::Store),
         _ if project.file("claims-index") == Some(path) => Some(Kind::Claims),
         _ if project.file("claims-pages") == Some(path) => Some(Kind::Store),
         KNOBS | AGENT_MODELS => Some(Kind::Object),
-        _ if path == l7r_text::data_dir::path("interactive/assets/glossary.json") => {
+        _ if path == karo_text::data_dir::path("interactive/assets/glossary.json") => {
             Some(Kind::Object)
         }
-        l7r_text::logs_dir::GUARD_MESSAGES => Some(Kind::Rows { heading: true }),
+        karo_text::logs_dir::GUARD_MESSAGES => Some(Kind::Rows { heading: true }),
         "research/assets/glossary-variants.txt" => Some(Kind::Rows { heading: false }),
         STEPS => Some(Kind::Steps),
         GIT_STARTS => Some(Kind::Modules),
@@ -101,7 +101,7 @@ pub const NO_KEYED: &str = "merge.keyed.driver=false";
 pub const BY_KEY: &str = "each record by its key";
 
 // The driver's usage, as `scripts/container/setup-dev-env.sh` sets it.
-pub const USAGE: &str = "usage: l7r-gate land --merge-keyed <base> <ours> <theirs> <path>   (git's keyed driver: merge.keyed.driver, set by make git-settings)";
+pub const USAGE: &str = "usage: karo-gate land --merge-keyed <base> <ours> <theirs> <path>   (git's keyed driver: merge.keyed.driver, set by make git-settings)";
 
 // `path` merged from its `[base, ours, theirs]` texts, or why its rule stops; `None` where it is no file merged by key. A task's own file with
 // a ruling in it is asked first: its rulings go by row and the text above them as text ([`rulings::merged`]). It is no [`is_keyed`] file, since
@@ -128,7 +128,7 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
 
 // The three sides' text as git merges it, or that both changed one place of it.
 fn by_text(sides: [&str; 3]) -> Result<String, String> {
-    let dir = TempDir::new("l7r-merge-text");
+    let dir = TempDir::new("karo-merge-text");
     let files = ["base", "ours", "theirs"].map(|name| dir.join(name));
     for (file, text) in files.iter().zip(sides) {
         std::fs::write(file, text).map_err(|e| e.to_string())?;
@@ -136,7 +136,7 @@ fn by_text(sides: [&str; 3]) -> Result<String, String> {
     let [base, ours, theirs] = &files;
     let mut git = Command::new("git");
     git.args(["merge-file", "-p"]).args([ours, base, theirs]);
-    let ran = l7r_os::spawn::output(&mut git).map_err(|e| e.to_string())?;
+    let ran = karo_os::spawn::output(&mut git).map_err(|e| e.to_string())?;
     if !ran.status.success() {
         return Err("both sides changed the task's text in one place".to_owned());
     }
@@ -498,7 +498,7 @@ pub(super) fn laid<'a>(
     out
 }
 
-// `l7r-gate land --merge-keyed %O %A %B %P`: the merge written to `%A`, exit 0; exit 1, `%A` untouched, where the file's rule stops: git
+// `karo-gate land --merge-keyed %O %A %B %P`: the merge written to `%A`, exit 0; exit 1, `%A` untouched, where the file's rule stops: git
 // then leaves the path unmerged with our side's text in the file. The driver runs no text merge after that exit, because two sides that
 // disagree on one record can differ in different lines of it, which a text merge joins, with no conflict, into a record neither side
 // wrote. Exit 2 for a call it cannot answer, after which git's text merge runs.

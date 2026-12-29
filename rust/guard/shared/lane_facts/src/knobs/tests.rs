@@ -11,9 +11,9 @@ use super::{
     review_tier_at, value, Knob, Knobs, Reuse, ReviewTier, Takes, BUILDER_REUSE, EMBED_PLACES,
     REVIEW_TIER,
 };
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::knobs::{listed, recorded, repo, write};
-use l7r_text::settings_file::SWITCHES;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::knobs::{listed, recorded, repo, write};
+use karo_text::settings_file::SWITCHES;
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
@@ -22,7 +22,7 @@ fn built_in(name: &str) -> Knob {
 
 // Is the setting `name` one of a project's own, whose list holds its row and the tools' repository none?
 fn its(name: &str) -> bool {
-    let all = l7r_project::testkit::elsewhere("knobs");
+    let all = karo_project::testkit::elsewhere("knobs");
     all.iter().any(|n| n == name)
 }
 

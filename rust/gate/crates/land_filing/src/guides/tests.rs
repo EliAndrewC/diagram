@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use l7r_records::features::archive::MD_BOUND;
+use karo_records::features::archive::MD_BOUND;
 
 use super::{claims, crates_of, key, roll, rolled, spans, Doc, INDEX};
 
@@ -67,7 +67,7 @@ fn a_span_is_a_topic_only_where_it_names_a_path() {
     for no in [
         "make plan-split",
         "--carry",
-        "L7R_LANE_BATCH",
+        "KARO_LANE_BATCH",
         "",
         "/",
         ".rs",
@@ -215,7 +215,7 @@ fn rows_put_into_a_text_with_no_table_make_one() {
 // Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn a_crate_directory_rolls_in_place() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("guide-roll");
+    let dir = karo_gate_core::ci::fixtures::scratch("guide-roll");
     let krate = dir.path().join("demo");
     assert_eq!(roll(&krate), Ok(Vec::new()));
     std::fs::create_dir_all(krate.join("guide")).unwrap();
@@ -258,7 +258,7 @@ fn an_index_with_no_module_table_or_a_parts_line_with_no_cell_is_passed_over() {
 #[test]
 fn a_crate_directory_with_no_guide_or_one_that_cannot_be_written_is_said() {
     use std::os::unix::fs::PermissionsExt as _;
-    let dir = l7r_gate_core::ci::fixtures::scratch("guide-roll-errors");
+    let dir = karo_gate_core::ci::fixtures::scratch("guide-roll-errors");
     let krate = dir.path().join("demo");
     std::fs::create_dir_all(&krate).unwrap();
     std::fs::write(

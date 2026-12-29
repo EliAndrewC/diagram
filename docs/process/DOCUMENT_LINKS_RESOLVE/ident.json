@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/documents/md_links.rs, the md-links scan of l7r-gate check tree-scans"
+      "what": "rust/gate/crates/checks/src/checks/documents/md_links.rs, the md-links scan of karo-gate check tree-scans"
     }
   ],
   "self_assessment": [

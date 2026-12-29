@@ -20,7 +20,7 @@ first (`make modal-triage`, rule (D)); the form bundle shows the item in `drawin
 drawing page otherwise owes only `modal-depiction`, whose contract is the Depiction tab, so a new guess the map draws reached no
 check of the Guesses tab). Answer them with `make modal-bundle KIND=<key> FOR=modal-research` (or `FOR=modal-form`),
 the dispatch, then `make record-checked`. **The push REFUSES** (`scripts/gates/entry-gate.sh`, the record gate) until every owed unit
-is answered, or discharged with `RECORD_CHECKS_OK="<why>"`, which goes to `.git/l7r-records/bypass-log/` and `make audit`. `ENTRY_DRIFT_OK="<what
+is answered, or discharged with `RECORD_CHECKS_OK="<why>"`, which goes to `.git/karo-records/bypass-log/` and `make audit`. `ENTRY_DRIFT_OK="<what
 moved, and why no modal is now wrong>"` discharges the modals' units alone, for a sweep over the pages that moved no finding. It is enforced on the GM's ruling, `F234/request.md`, "The GM's request, as written". No mechanical key separates "this page now says something different" from "this page was
 maintained" - that is a judgment about meaning, so the session supplies it in writing.
 
@@ -31,7 +31,7 @@ either says nothing about any modal.
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves -->
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared -->
 <!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
-**A renamed question owes its inbound links:** `l7r-gate check entry-headings` (`rust/gate/crates/registry/src/headings.rs`) fails the push when a modal's
+**A renamed question owes its inbound links:** `karo-gate check entry-headings` (`rust/gate/crates/registry/src/headings.rs`) fails the push when a modal's
 `Entry:` resolves to no question (`make fragment-move` renames one with every pointer to it). A question deliberately not
 written is named in the declared form `research/contents.json#<section> (no dedicated entry - recorded as silent)`, which `make audit`
 enumerates.

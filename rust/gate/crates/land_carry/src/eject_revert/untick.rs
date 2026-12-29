@@ -24,8 +24,8 @@ mod plan;
 
 use std::path::Path;
 
-use l7r_gate_core::spec_dir;
-use l7r_records::features::{lookup, rulings, shelf, tasks};
+use karo_gate_core::spec_dir;
+use karo_records::features::{lookup, rulings, shelf, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};

@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_hooks::guards::house_style_hooks::americanize_record;
-use l7r_text::py_text::strip;
+use karo_hooks::guards::house_style_hooks::americanize_record;
+use karo_text::py_text::strip;
 
 use crate::re;
 

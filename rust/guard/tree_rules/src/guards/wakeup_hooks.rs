@@ -13,10 +13,10 @@ use std::os::unix::fs::MetadataExt;
 
 use serde_json::{Map, Value};
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -207,7 +207,7 @@ fn save(keep: &std::path::Path, path: &str, ino: u64, offset: u64, seen: &Seen) 
     let text = serde_json::json!({"path": path, "ino": ino, "offset": offset, "live": seen.live, "prompts": prompts, "waiting": seen.waiting});
     let Some(dir) = keep.parent() else { return };
     let _ = std::fs::create_dir_all(dir);
-    let _ = l7r_os::file_swap::put(keep, text.to_string().as_bytes());
+    let _ = karo_os::file_swap::put(keep, text.to_string().as_bytes());
 }
 
 const OWN_PROMPT: &str = "BLOCKED: a live /loop paces itself with its OWN prompt - \"/loop <the loop input>\" - and this wakeup carries\nsomething else, which makes it a fallback timer riding on the loop (feature 263). Re-arm with the loop prompt.";

@@ -4,14 +4,14 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_os::testkit::git;
+use karo_os::testkit::git;
 
-use l7r_lane_facts::context::PAST_CAP;
+use karo_lane_facts::context::PAST_CAP;
 
 use super::{calls, cli, held, key_of, refusal_for, rows_of};
 
-fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-dropped-{tag}"));
+fn clone(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_os::tempdir::TempDir::new(&format!("guard-dropped-{tag}"));
     git::run(&dir.to_string_lossy(), &["init", "-q"]);
     dir
 }
@@ -39,7 +39,7 @@ fn transcript(dir: &Path, rows: &[Value]) -> Value {
     json!({"transcript_path": path})
 }
 
-const BUN: &str = "read /tmp/l7r-check/b/MANIFEST.md";
+const BUN: &str = "read /tmp/karo-check/b/MANIFEST.md";
 
 // Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
 #[test]
@@ -52,9 +52,10 @@ fn a_refused_dispatch_blocks_until_sent_again() {
     ];
     let why = refusal_for(&dir, &transcript(&dir, &first)).unwrap();
     assert!(why.starts_with("BLOCKED: 1 dispatch(es)"));
-    assert!(why.contains("impl-drift on /tmp/l7r-check/b/MANIFEST.md - refused: not decided"));
-    assert!(why
-        .contains("make dispatch-dropped TYPE=impl-drift BUNDLE=\"/tmp/l7r-check/b/MANIFEST.md\""));
+    assert!(why.contains("impl-drift on /tmp/karo-check/b/MANIFEST.md - refused: not decided"));
+    assert!(why.contains(
+        "make dispatch-dropped TYPE=impl-drift BUNDLE=\"/tmp/karo-check/b/MANIFEST.md\""
+    ));
     let mut sent = first.to_vec();
     sent.push(agent("3", "b", "impl-drift", BUN));
     assert_eq!(refusal_for(&dir, &transcript(&dir, &sent)), None);
@@ -95,7 +96,7 @@ fn a_recorded_drop_answers_it_and_needs_a_reason() {
             "--type",
             "x",
             "--bundle",
-            "/tmp/l7r-check/b/MANIFEST.md",
+            "/tmp/karo-check/b/MANIFEST.md",
             "--why",
             why,
         ]
@@ -175,7 +176,7 @@ fn what_it_cannot_read_passes() {
     assert_eq!(calls(&no_block)[0].why, "");
     assert!(refusal_for(&dir, &transcript(&dir, &no_block))
         .unwrap()
-        .contains("x on /tmp/l7r-check/b/MANIFEST.md\n"));
+        .contains("x on /tmp/karo-check/b/MANIFEST.md\n"));
     assert!(calls(&[json!({"message": {"content": [{"type": "text"}]}})]).is_empty());
     let not_list = [json!({"message": {"content": "text"}})];
     assert!(calls(&not_list).is_empty());
@@ -183,7 +184,7 @@ fn what_it_cannot_read_passes() {
 
 #[test]
 fn a_directory_that_is_no_repository_still_answers() {
-    let dir = l7r_os::tempdir::TempDir::new("guard-dropped-plain");
+    let dir = karo_os::tempdir::TempDir::new("guard-dropped-plain");
     assert_eq!(super::gitdir(&dir), dir.join(".git"));
 }
 
@@ -200,7 +201,7 @@ fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
             "2",
             &id,
             "impl-drift",
-            &format!("read /tmp/l7r-check/b{i}/MANIFEST.md"),
+            &format!("read /tmp/karo-check/b{i}/MANIFEST.md"),
         ));
         rows.push(refused(&id));
     }
@@ -222,7 +223,7 @@ fn many_dispatches_left_name_the_first_few_and_the_files_holding_them_all() {
 // read.
 #[test]
 fn in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory() {
-    let d = l7r_os::tempdir::TempDir::new("guard-dropped-layout");
+    let d = karo_os::tempdir::TempDir::new("guard-dropped-layout");
     let root = std::fs::canonicalize(d.path()).unwrap();
     let common = root.join("diagram/.git");
     let tree = root.join("diagram/.worktrees/coordinator");
@@ -245,7 +246,7 @@ fn in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory
         "--type",
         "x",
         "--bundle",
-        "/tmp/l7r-check/b/MANIFEST.md",
+        "/tmp/karo-check/b/MANIFEST.md",
         "--why",
         "the round was folded",
     ]

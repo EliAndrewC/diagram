@@ -36,7 +36,7 @@ fn the_lane_s_pass_runs_the_batch_tree_s_own_tools_and_inherits_no_pin() {
     assert_eq!(land.scripts, Path::new("/batch/tree/scripts"));
     assert_eq!(dropped(&land), pins());
     // the push's table run through the tree's own launcher
-    assert_eq!(land.gate(), "/batch/tree/scripts/gates/l7r-gate.sh");
+    assert_eq!(land.gate(), "/batch/tree/scripts/gates/karo-gate.sh");
 }
 
 #[test]
@@ -50,14 +50,14 @@ fn a_task_s_first_pass_keeps_the_hand_in_s_tools() {
     assert!(dropped(&land).is_empty());
     // an export still reaches a command of the tree's own tools
     let own = crate::Land::own_tools(tree);
-    own.export("L7R_GATE_FRESH", "/kept");
+    own.export("KARO_GATE_FRESH", "/kept");
     let c = own.command(&["true"]);
     let fresh = c
         .get_envs()
-        .find(|(k, _)| *k == OsStr::new("L7R_GATE_FRESH"));
+        .find(|(k, _)| *k == OsStr::new("KARO_GATE_FRESH"));
     assert_eq!(
         fresh,
-        Some((OsStr::new("L7R_GATE_FRESH"), Some(OsStr::new("/kept"))))
+        Some((OsStr::new("KARO_GATE_FRESH"), Some(OsStr::new("/kept"))))
     );
 }
 
@@ -72,20 +72,20 @@ fn pins() -> Vec<String> {
 // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
 fn a_tree_with_no_scripts_is_judged_by_the_running_build_s() {
-    let d = l7r_os::tempdir::TempDir::new("hand-in-tools-kept");
+    let d = karo_os::tempdir::TempDir::new("hand-in-tools-kept");
     let tree = d.join("tree");
     std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
-    std::fs::write(tree.join("scripts/gates/l7r-gate.sh"), "").unwrap();
+    std::fs::write(tree.join("scripts/gates/karo-gate.sh"), "").unwrap();
     let land = crate::Land::own_tools(&tree);
     let told = || {
         let c = land.command(&["true"]);
         let mut all = c.get_envs();
-        all.find(|(k, _)| *k == "L7R_PROJECT_TREE")
+        all.find(|(k, _)| *k == "KARO_PROJECT_TREE")
             .and_then(|(_, v)| v.map(std::path::PathBuf::from))
     };
     assert_eq!(told(), None);
-    l7r_os::testkit::tools_elsewhere(&tree, &d.join("kept"));
-    let kept = d.join("kept/scripts/gates/l7r-gate.sh");
+    karo_os::testkit::tools_elsewhere(&tree, &d.join("kept"));
+    let kept = d.join("kept/scripts/gates/karo-gate.sh");
     assert_eq!(land.gate(), kept.to_string_lossy());
     assert_eq!(told(), Some(tree));
 }

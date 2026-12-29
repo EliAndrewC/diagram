@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::write_executable;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::write_executable;
 
 // `make crate-checks CRATE="rust/a rust/b"` in a repository holding the real Makefile and a gate stub red on any call holding
 // `red` (none where empty); the exit and the gate's calls in order.
@@ -18,7 +18,7 @@ fn checks(root: &Path, red: &str) -> (Option<i32>, Vec<String>) {
 fn made(root: &Path, red: &str, goal: &[&str]) -> (Option<i32>, Vec<String>) {
     let seen = root.join(format!("seen-{}", red.replace(' ', "_")));
     write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+        &root.join("scripts/gates/karo-gate.sh"),
         &format!(
             "#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\ncase \"$*\" in *'{red}'*) [ -n '{red}' ] && exit 1;; esac\nexit 0\n",
             seen.display()
@@ -44,12 +44,12 @@ fn made(root: &Path, red: &str, goal: &[&str]) -> (Option<i32>, Vec<String>) {
 }
 
 // A repository holding the real Makefile, committed: a builder's tree always has a HEAD, and with none `make builder-checks` reads
-// every path as the tree's own work, l7r-gate's sources among them, and asks a fresh build's process-idents first.
-fn with_makefile(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+// every path as the tree's own work, karo-gate's sources among them, and asks a fresh build's process-idents first.
+fn with_makefile(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_os::tempdir::TempDir::new(tag);
     git(dir.path(), &["init", "-q", "."]);
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, dir.path());
+    karo_text::makefile::copy(&tree, dir.path());
     std::fs::create_dir_all(dir.path().join("scripts/gates")).unwrap();
     // the recipes keep their green by it; what it keeps is its own tests' (`land_hand_in`'s `confirmed`)
     write_executable(

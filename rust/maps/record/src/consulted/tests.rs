@@ -9,7 +9,7 @@ use super::{
     append, by_key, check, context, earlier, get, home, line, locked, norm, now, read, read_lines,
     repo_root, show, text, unquote, valid_outcome, VARS,
 };
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const LIST: &str = r#"{"domains": [{"domain": "bad.example", "reason": "machine text", "approved": {"date": "2026-10-02", "words": "block it"}}]}"#;
 
@@ -59,7 +59,7 @@ fn the_ledger_lives_under_the_checkout() {
     assert_eq!(home(Path::new("/x/y")), Path::new("/x/y/.tooling"));
     assert_eq!(repo_root(Some(Path::new("/"))), Path::new("/"));
     assert!(repo_root(None).is_absolute());
-    set("L7R_SOURCES_HOME", "/elsewhere");
+    set("KARO_SOURCES_HOME", "/elsewhere");
     assert_eq!(home(&root), Path::new("/elsewhere"));
     clear();
 }
@@ -68,7 +68,7 @@ fn the_ledger_lives_under_the_checkout() {
 fn the_ledger_lives_under_the_main_checkout_from_every_tree() {
     clear();
     // the registry naming the coordinator: every tree, and the checkout, reads the checkout's `.tooling/`
-    let checkout = l7r_os::testkit::new_layout("consulted-home-new", true);
+    let checkout = karo_os::testkit::new_layout("consulted-home-new", true);
     for tree in [".worktrees/coordinator", ".worktrees/b1"] {
         std::fs::create_dir_all(checkout.join(tree).join("sub")).unwrap();
         let root = repo_root(Some(&checkout.join(tree).join("sub")));
@@ -105,7 +105,7 @@ fn a_line_carries_its_context() {
     set("CLAUDE_CODE_SESSION_ID", "abc");
     assert_eq!(got(&root).unwrap()["feature"], "312");
     assert_eq!(got(&root).unwrap()["session"], "abc");
-    set("L7R_PAGE_SESSION", "page");
+    set("KARO_PAGE_SESSION", "page");
     assert_eq!(got(&root).unwrap()["session"], "page");
     std::fs::write(&pointer, "{").unwrap();
     assert_eq!(got(&root).unwrap()["feature"], "");

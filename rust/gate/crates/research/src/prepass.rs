@@ -2,7 +2,7 @@
 // session-note shapes and the vocabulary candidates that a regular expression finds, and the rare words the agent rules on: words of the
 // entry that the glossary does not define and that at most two of the record's fragments use. It decides nothing and edits nothing.
 //
-// `l7r-gate record record-prepass` is the command (the `bundle` crate); `apply-edits` calls [`prepass_words`] in process. Nothing is kept
+// `karo-gate record record-prepass` is the command (the `bundle` crate); `apply-edits` calls [`prepass_words`] in process. Nothing is kept
 // between runs: each reads the record once.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -11,10 +11,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::html_text::unescape;
-use l7r_records::features::lookup::PATTERN;
-use l7r_text::py_text::{repr, split, strip};
-use l7r_text::pyjson::py_str;
+use karo_os::html_text::unescape;
+use karo_records::features::lookup::PATTERN;
+use karo_text::py_text::{repr, split, strip};
+use karo_text::pyjson::py_str;
 use serde_json::{json, Map, Value};
 
 use crate::pyre::{casefold, py};
@@ -158,7 +158,7 @@ pub fn known_terms(glossary: &Map<String, Value>) -> Result<HashSet<String>> {
                 known.extend(s.chars().map(|c| casefold(&c.to_string())));
             }
             Some(Value::Object(m)) if !m.is_empty() => known.extend(m.keys().map(|k| casefold(k))),
-            Some(v) if l7r_text::pyjson::truthy(v) => {
+            Some(v) if karo_text::pyjson::truthy(v) => {
                 return Err(Error::new("TypeError", "object is not iterable"));
             }
             _ => {}

@@ -6,7 +6,7 @@
 // And with nobody asking ([`outrun`]): a watch that nothing woke went on for hours starting the desk's helpers and the readers by the rules
 // of its old build, 57 launches in the 3.2 hours after S2556 landed. The lane's runner does the same for itself (`lane_batch`'s `built.rs`).
 //
-// The watch itself makes the change: at its next step it lets its lock go and runs `l7r-gate.sh lane watchdog` in its own place
+// The watch itself makes the change: at its next step it lets its lock go and runs `karo-gate.sh lane watchdog` in its own place
 // (`exec`), as the lane's runner does. Its process, and so the hook entry or background command that waits on it, stays, and is still
 // woken by its exit; one started from here would wake no session. The command waits until the new one's start is on the log.
 
@@ -14,10 +14,10 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::Reply;
-use l7r_gate_lane_base::program::same_program;
-use l7r_lane::lane_wake::WATCHDOG_LOCK;
-use l7r_lane_facts::runner::lock_held;
+use karo_gate_core::Reply;
+use karo_gate_lane_base::program::same_program;
+use karo_lane::lane_wake::WATCHDOG_LOCK;
+use karo_lane_facts::runner::lock_held;
 use serde_json::json;
 
 use super::{reply, stamp, state};
@@ -26,8 +26,8 @@ use super::{reply, stamp, state};
 pub const EVENT: &str = "restart";
 // What the watch ends with where it was asked.
 pub const TAKEN: &str = "watchdog: restarting onto the kept tools' current build";
-// The program run in the tree's `l7r-gate.sh`'s place, as the guard's hook entry reads it: a test's.
-pub const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
+// The program run in the tree's `karo-gate.sh`'s place, as the guard's hook entry reads it: a test's.
+pub const GATE_VAR: &str = "KARO_WATCHDOG_GATE";
 // How long the command waits for the new watch: the running one's step, a check it is in the middle of, and the launcher's look at
 // the kept tools.
 // PROCESS: GUESS
@@ -42,15 +42,15 @@ pub const STANDS_S: f64 = 1800.0;
 // The line of the watchdog's log that says a watch took a new build unasked.
 pub const TOOK: &str = "took-build";
 
-// The kept tools' running `l7r-gate` (`l7r_os::kept_build`), for a process that their launcher started from them (`L7R_GATE_STARTED`, `good/l7r-gate` or
-// `good.<commit>/l7r-gate`). None for a tree's own build or a test, which follow no kept tools.
+// The kept tools' running `karo-gate` (`karo_os::kept_build`), for a process that their launcher started from them (`KARO_GATE_STARTED`, `good/karo-gate` or
+// `good.<commit>/karo-gate`). None for a tree's own build or a test, which follow no kept tools.
 fn kept(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
-    let started = PathBuf::from(env("L7R_GATE_STARTED")?);
+    let started = PathBuf::from(env("KARO_GATE_STARTED")?);
     let dir = started.parent()?;
     let name = dir.file_name()?.to_str()?;
     let tools = dir.parent()?;
     (name == "good" || name.starts_with("good."))
-        .then(|| l7r_os::kept_build::link(tools).join("l7r-gate"))
+        .then(|| karo_os::kept_build::link(tools).join("karo-gate"))
 }
 
 // Whether the kept tools' program is another than `running`. One that is not there, as while a new build is laid, is no new one.
@@ -79,7 +79,7 @@ pub fn asked(common: &Path, since: f64) -> bool {
 // This process replaced by `c`'s program: it returns only where that failed.
 #[must_use]
 pub fn live(c: &mut Command) -> std::io::Error {
-    l7r_os::signal::exec(c)
+    karo_os::signal::exec(c)
 }
 
 // The watch replaced by a new one, its lock `held` let go first. The reply is the failure's.
@@ -90,24 +90,24 @@ pub fn again(
     held: File,
     exec: &dyn Fn(&mut Command) -> std::io::Error,
 ) -> Reply {
-    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
-    let gate = env(GATE_VAR).map_or_else(|| l7r_os::kept_build::launcher(&tree), PathBuf::from);
-    l7r_os::tool::flock_released(&held);
+    let tree = karo_text::layout::Layout::from_common(common).coordinator();
+    let gate = env(GATE_VAR).map_or_else(|| karo_os::kept_build::launcher(&tree), PathBuf::from);
+    karo_os::tool::flock_released(&held);
     drop(held);
     let mut c = Command::new(&gate);
     c.args(["lane", "watchdog"])
-        .env("L7R_GATE_TOOLS", "1")
-        .env("L7R_GATE_STALE_OK", "1");
+        .env("KARO_GATE_TOOLS", "1")
+        .env("KARO_GATE_STALE_OK", "1");
     // what the launcher told this build of itself, which would hold the new start to it
     for v in [
-        "L7R_GATE_FRESH",
-        "L7R_GATE_STARTED",
-        "L7R_GATE_BUILD",
-        "L7R_GATE_TREE",
+        "KARO_GATE_FRESH",
+        "KARO_GATE_STARTED",
+        "KARO_GATE_BUILD",
+        "KARO_GATE_TREE",
     ] {
         c.env_remove(v);
     }
-    l7r_os::kept_build::serve(&mut c, &tree);
+    karo_os::kept_build::serve(&mut c, &tree);
     let e = exec(&mut c);
     reply(
         String::new(),
@@ -116,7 +116,7 @@ pub fn again(
     )
 }
 
-// `l7r-gate lane watchdog restart` (`make watchdog-restart`): exit 0 once the new watch holds the lock, exit 1 where none runs to
+// `karo-gate lane watchdog restart` (`make watchdog-restart`): exit 0 once the new watch holds the lock, exit 1 where none runs to
 // restart or none came.
 #[must_use]
 pub fn cli(common: &Path) -> Reply {

@@ -24,21 +24,21 @@ use std::process::{Command, Stdio};
 
 use serde_json::{json, Value};
 
-use l7r_base::state::field;
-use l7r_lane::owed_due::{due, AtWork};
-use l7r_lane::wait_for::row_holds;
-use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
+use karo_base::state::field;
+use karo_lane::owed_due::{due, AtWork};
+use karo_lane::wait_for::row_holds;
+use karo_os::os_lock::{asked, LOCK_EX, LOCK_NB};
 
 use super::{dir, now, open_rows, running};
 
 // The readings' file, in the clone's common git directory. Beside it, `.lock` is held by the one reading being made, and `.asked`
 // holds the second of the first asking that nothing has answered.
-const FILE: &str = "l7r-prompt-reads.json";
+const FILE: &str = "karo-prompt-reads.json";
 // GUESS: how long a reading may be out before it is taken as lost, in seconds; the longest seen took 12.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after
 pub(crate) const LOST_S: u64 = 600;
 // A test's seam: `now` makes the readings in the prompt or the Stop and starts none.
-pub(crate) const HOW: &str = "L7R_PROMPT_READS";
+pub(crate) const HOW: &str = "KARO_PROMPT_READS";
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct Reads {
@@ -68,7 +68,7 @@ impl Reads {
             let work = AtWork::of(&common, running(transcript));
             taken.retain(|(id, row)| work.takes(*id, field(row, "note")));
         }
-        let rule = l7r_check_rounds::checks::arbiter::to_rule(clone, &l7r_text::env::opt);
+        let rule = karo_check_rounds::checks::arbiter::to_rule(clone, &karo_text::env::opt);
         Self {
             held,
             taken: taken.into_iter().map(|(id, _)| id).collect(),
@@ -93,7 +93,7 @@ impl Reads {
 
     fn keep(&self, clone: &Path, transcript: &str) {
         let v = json!({"at": now(), "transcript": transcript, "held": self.held, "taken": self.taken, "rule": self.rule});
-        if l7r_os::file_swap::put(&file(clone, ""), v.to_string().as_bytes()).is_ok() {
+        if karo_os::file_swap::put(&file(clone, ""), v.to_string().as_bytes()).is_ok() {
             let _ = std::fs::remove_file(file(clone, ".asked"));
         }
     }
@@ -111,7 +111,7 @@ fn lost(clone: &Path) -> bool {
 
 // The readings a prompt's lines and a Stop go by: those kept, or made here where their maker is broken or a test asks it.
 pub(crate) fn latest(clone: &Path, transcript: &str) -> Reads {
-    if !lost(clone) && l7r_text::env::opt(HOW).as_deref() != Some("now") {
+    if !lost(clone) && karo_text::env::opt(HOW).as_deref() != Some("now") {
         return Reads::kept(clone, transcript);
     }
     let reads = Reads::made(clone, transcript);
@@ -121,7 +121,7 @@ pub(crate) fn latest(clone: &Path, transcript: &str) -> Reads {
 
 // Starts a reading beside the session, which ends by itself; none where a test makes them in the prompt.
 pub(crate) fn start(clone: &Path, transcript: &str) {
-    if l7r_text::env::opt(HOW).as_deref() == Some("now") {
+    if karo_text::env::opt(HOW).as_deref() == Some("now") {
         return;
     }
     // a test's own binary is no guard, so a test starts a program that does nothing
@@ -149,7 +149,7 @@ fn start_by(clone: &Path, transcript: &str, exe: &Path) {
         .status();
 }
 
-// `l7r-guard --escalation prompt-reads <clone> <transcript>`: the detached reading, made and kept. Where another is being made this one
+// `karo-guard --escalation prompt-reads <clone> <transcript>`: the detached reading, made and kept. Where another is being made this one
 // is left to it, so a busy machine never has two.
 pub(crate) fn make(clone: &Path, transcript: &str) {
     let lock = std::fs::File::create(file(clone, ".lock"));
@@ -158,7 +158,7 @@ pub(crate) fn make(clone: &Path, transcript: &str) {
     if let Some(held) = lock.ok().filter(ours) {
         Reads::made(clone, transcript).keep(clone, transcript);
         // let go by name: a child another thread forks holds a copy of the handle past the close
-        l7r_os::tool::flock_released(&held);
+        karo_os::tool::flock_released(&held);
     }
 }
 

@@ -50,10 +50,10 @@ count briefs nothing new rather than queueing.
 467 T38 made a changed shared module (`rust/guard/shared/<piece>/src/<m>`) select the guards whose own module reads `m` directly
 (`rust/guard/src/suite_tools/deps/own/readers.rs`), leaving a guard that reaches `m` only through another shared module to the crates'
 tests and the develop-to-main promotion's full `make hooks-test`. T49 asked whether a regression ever slipped through such an indirect
-reader before widening. MEASURED 2026-12-02 over the lane's `l7r-lane/lane.jsonl` (every batch `run` event, its `red` list) and
-`l7r-hooks-failed/`: of 115 promotion runs since 461 T182 started the tier (2026-11-29 05:09Z), 9 of them since T38 landed
-(2026-12-01 23:38Z), five were red in a hook suite and none of those was a guard module's suite: `l7r-gate.sh` (lane-25, 28, 29: the
-gate binary's freshness), `l7r-guard.sh` (lane-30: the detached build's 0.3 s timing) and `sync-with-main.sh` (lane-31: a lock). The
+reader before widening. MEASURED 2026-12-02 over the lane's `karo-lane/lane.jsonl` (every batch `run` event, its `red` list) and
+`karo-hooks-failed/`: of 115 promotion runs since 461 T182 started the tier (2026-11-29 05:09Z), 9 of them since T38 landed
+(2026-12-01 23:38Z), five were red in a hook suite and none of those was a guard module's suite: `karo-gate.sh` (lane-25, 28, 29: the
+gate binary's freshness), `karo-guard.sh` (lane-30: the detached build's 0.3 s timing) and `sync-with-main.sh` (lane-31: a lock). The
 correctness tier's own `hooks-changed` was red 39 times, each caught before develop. Over the 16 shared modules changed on develop
 since T38 (`git diff --name-only aeea20dc6b develop -- rust/guard/shared/src`), the closure over the shared modules' own reads makes
 40 to 57 of the 57 modules under the guards' directories indirect-only readers for 12 of them (`builder_auto` and `lane_log` 57, `tree`
@@ -80,7 +80,7 @@ baseline, and reran T45's `holders.py` over the same window. The record is
 Memory: with no other wide holder beside it, the build added 1.83 GiB at the median and 1.95 at most (T45: 4.85-5.23). No sample
 reached 8.0 GiB (highest 7.41, with no coverage build live), and no memguard kill fell in the window.
 
-**DECIDED.** `L7R_COVER_JOBS` stays at 10; `cover.rs`'s doc records the measurement.
+**DECIDED.** `KARO_COVER_JOBS` stays at 10; `cover.rs`'s doc records the measurement.
 
 **No longer so (S1261, 2026-12-26).** The knob is gone. Every such build has since joined the machine's pool of compiler tokens, and a
 cargo so joined ignores a `-j`: 6 compilers at once with `-j 2` and without it. The pool alone bounds the build.
@@ -103,12 +103,12 @@ first, then ran a cold 29-crate build in one slot beside other trees' wide holde
 - **Observed.** After T48, samples with a workspace build alone peaked at 7.32 GiB shared, and samples with two other wide holders
   peaked at 7.82. With no other wide holder, the build added 1.63 GiB at the median and 3.29 at most. Before T48, the -j 22 build
   beside another wide holder reached 9.78.
-- **Live.** A cold build ran in one slot for 718 s, with another wide holder beside it (mostly a `l7r-gate` tool build) in 67
+- **Live.** A cold build ran in one slot for 718 s, with another wide holder beside it (mostly a `karo-gate` tool build) in 67
   samples: p50 5.48, max 7.70 GiB. No kill fell.
 - **The cost of the hold.** 20 builds held both slots for 49.6 minutes, and inside those spans other trees waited 177.3 of the
   window's 1,007.4 slot-wait minutes.
 
-**DECIDED.** The build takes one wide slot at -j 10. `L7R_COVER_EVERY_SLOT=1` (default 0) gives back T48's hold.
+**DECIDED.** The build takes one wide slot at -j 10. `KARO_COVER_EVERY_SLOT=1` (default 0) gives back T48's hold.
 
 **Declined.**
 
@@ -182,7 +182,7 @@ an hour of task delay a day.
 The GM, 2026-12-03, of five wakes in 14 minutes over landed and fast-forward lines: *"That is sooooooo much output and so many
 turns!"* 468 T129 writes such lines `info`: a batch landed, a filings fast-forward, and a heartbeat while the landing runner's own
 batches move (`wake.rs`'s `MOVES`, narrowed by review f195). None of them ends `make lane-wait`. Each rides, summed up, with the next
-line that owes an action. The record, which `python3 -I replay.py /diagram/.git/l7r-lane/lane.jsonl <from> <to>` reproduces, is
+line that owes an action. The record, which `python3 -I replay.py /karo/.git/karo-lane/lane.jsonl <from> <to>` reproduces, is
 `docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md`.
 
 - **Wakes.** Over 08:30-11:30Z 2026-12-03, 10 -> 3. Over 11:09-11:23Z, 4 -> 0. Over 2026-12-01, 194 -> 170.

@@ -4,7 +4,7 @@
 use std::ffi::OsString;
 use std::os::unix::ffi::OsStringExt as _;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::{cli, cli_at, cli_os};
 
@@ -22,24 +22,24 @@ fn words(w: &[&str]) -> Vec<String> {
 
 #[test]
 fn a_program_answers_its_verbs_and_refuses_another_by_its_name() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(
-        cli("l7r-gate-x", &words(&["mine", "a"]), &mine).stdout,
+        cli("karo-gate-x", &words(&["mine", "a"]), &mine).stdout,
         "mine a"
     );
-    let other = cli("l7r-gate-x", &words(&["theirs"]), &mine);
+    let other = cli("karo-gate-x", &words(&["theirs"]), &mine);
     assert_eq!(
         (other.code, other.stderr.as_str()),
-        (2, "l7r-gate-x: no subcommand theirs\n")
+        (2, "karo-gate-x: no subcommand theirs\n")
     );
-    assert!(cli("l7r-gate-x", &[], &mine)
+    assert!(cli("karo-gate-x", &[], &mine)
         .stderr
         .contains("(none given)"));
 }
 
 #[test]
 fn the_command_line_as_bytes() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let os = |a: &[&str]| a.iter().map(OsString::from).collect::<Vec<_>>();
     assert_eq!(cli_os("p", &os(&["mine"]), &mine).stdout, "mine");
     // too few words for `log guard`
@@ -56,11 +56,11 @@ fn the_command_line_as_bytes() {
 
 #[test]
 fn a_moved_task_is_read_where_it_moved() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_os::tempdir::TempDir::new("program-moved");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    let root = karo_os::tempdir::TempDir::new("program-moved");
     std::fs::create_dir_all(root.join("specs")).unwrap();
     std::fs::write(
-        root.join(l7r_records::features::moved::MAP),
+        root.join(karo_records::features::moved::MAP),
         "477 T241\t489 T7\t2026-12-17\n",
     )
     .unwrap();
@@ -85,8 +85,8 @@ fn a_moved_task_is_read_where_it_moved() {
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn the_close_check_asks_the_project_too() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_os::tempdir::TempDir::new("program-close-owed");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    let root = karo_os::tempdir::TempDir::new("program-close-owed");
     let d = root.join("specs/open/features/200-a");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# A\n").unwrap();
@@ -107,10 +107,10 @@ fn the_close_check_asks_the_project_too() {
 // `main` ends its process on the reply: this test's own binary run again as the program, its line printed and its exit code taken.
 #[test]
 fn main_prints_the_reply_and_ends_the_process_on_its_code() {
-    const CHILD: &str = "L7R_GATE_PROGRAM_MAIN_CHILD";
+    const CHILD: &str = "KARO_GATE_PROGRAM_MAIN_CHILD";
     let own = "tests::main_prints_the_reply_and_ends_the_process_on_its_code";
     if std::env::var_os(CHILD).is_some() {
-        super::main("l7r-gate-x", &|_| {
+        super::main("karo-gate-x", &|_| {
             Some(Reply {
                 stdout: "said\n".to_owned(),
                 stderr: "warned\n".to_owned(),
@@ -120,7 +120,7 @@ fn main_prints_the_reply_and_ends_the_process_on_its_code() {
     }
     let mut child = std::process::Command::new(std::env::current_exe().unwrap());
     child.args(["--exact", own, "--nocapture"]).env(CHILD, "1");
-    let out = l7r_gate_core::spawn::output(&mut child).unwrap();
+    let out = karo_gate_core::spawn::output(&mut child).unwrap();
     assert_eq!(out.status.code(), Some(7));
     assert!(String::from_utf8_lossy(&out.stdout).contains("said\n"));
     assert!(String::from_utf8_lossy(&out.stderr).contains("warned\n"));

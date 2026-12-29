@@ -112,7 +112,7 @@ fn by_prompt(facts: &mut Facts, task: &str, text: &str) -> Option<String> {
 }
 
 // The text of a transcript's first record, its prompt; "" where none is read. The same reading as the guard's
-// `l7r_event_log::agents::prompt_text`.
+// `karo_event_log::agents::prompt_text`.
 fn prompt(transcript: &Path) -> String {
     let mut first = String::new();
     if let Ok(file) = std::fs::File::open(transcript) {

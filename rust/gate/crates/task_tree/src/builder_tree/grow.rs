@@ -30,8 +30,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 
 use super::keep::{self, PICK};
 use super::{

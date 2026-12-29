@@ -1,8 +1,8 @@
 // A revert that stops where a later hand-in wrote beside the change in one decision's files, or in a page a tool writes: the two come
 // apart by a rule, and the change alone is reverted.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
 
 use super::super::alone::{alone, picked};
 use super::super::{eject, one, Ejected};

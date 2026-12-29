@@ -17,7 +17,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
+use karo_gate_reviews::reviews::closing::landing::{self, Ticked};
 use serde_json::Value;
 
 use super::HandIn;
@@ -25,7 +25,7 @@ use super::HandIn;
 // Each change of `todo` whose ticks wait on a fix pending outside the batch, by its index, and one row a change. The candidate is
 // in `tree`, and its HEAD says what the batch carries, as everywhere (`builder_done::holds`).
 pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
-    let dir = |f: &str| l7r_gate_task_base::place::spec_dir(tree, f);
+    let dir = |f: &str| karo_gate_task_base::place::spec_dir(tree, f);
     let name = |d: &Path| {
         d.file_name()
             .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
@@ -66,12 +66,12 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
 }
 
 // Whether the task `(f, t)` is ticked in the candidate, by the same reading as `land`'s `ticked::drop_ticked`: `tasks.md` and the
-// archived tasks, flat or in parts under `archive/` (`l7r_records::features::tasks::all_text`). The first pass drops such a task
+// archived tasks, flat or in parts under `archive/` (`karo_records::features::tasks::all_text`). The first pass drops such a task
 // from the landing's tick, so its feature is asked nothing.
 fn ticked((f, t): &(String, String), dir: &dyn Fn(&str) -> Option<std::path::PathBuf>) -> bool {
     dir(f).is_some_and(|d| {
-        l7r_records::features::tasks::archived(
-            &l7r_records::features::tasks::all_text(&d).unwrap_or_default(),
+        karo_records::features::tasks::archived(
+            &karo_records::features::tasks::all_text(&d).unwrap_or_default(),
             t,
         )
     })

@@ -10,7 +10,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::state::field;
+use karo_base::state::field;
 
 use super::{locked, open, stamp, FILE, GM_NEWS};
 
@@ -151,7 +151,7 @@ pub fn late(common: &Path, since: f64, now: f64) -> usize {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok());
     let stood = |r: &Value| {
         let at = r["at"].as_f64().filter(|at| *at >= since)?;
-        let end = l7r_os::iso::parse(field(r, "done")).unwrap_or(now);
+        let end = karo_os::iso::parse(field(r, "done")).unwrap_or(now);
         Some(end - at)
     };
     #[allow(clippy::cast_precision_loss, reason = "six hours in seconds")]

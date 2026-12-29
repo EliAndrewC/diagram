@@ -30,7 +30,7 @@ fn store() -> Store {
 }
 
 // A tree holding the notes, the ledger and one ident's directory (`TOKEN_COST_FIRST` has none).
-fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn world(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     put(&d, NOTES, NOTES_TEXT);
     put(&d, LEDGER, LEDGER_TEXT);
@@ -516,7 +516,7 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
         let args = ["--ids".to_owned(), ids.to_owned()];
         bundle_by(&args, &d, &|| Some("c0".to_owned()))
     };
-    put(&d, ".git/l7r-note-marks/marks.jsonl", MARKS);
+    put(&d, ".git/karo-note-marks/marks.jsonl", MARKS);
     let got = bundle("RN-001,RN-004");
     assert_eq!(got.code, 0, "{}", got.stderr);
     let md = got
@@ -528,7 +528,7 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
         .next()
         .unwrap()
         .to_owned();
-    assert!(md.contains("/l7r-coverage/"), "{md}");
+    assert!(md.contains("/karo-coverage/"), "{md}");
     let text = std::fs::read_to_string(&md).unwrap();
     assert!(text.contains("TREE: c0\n"), "{text}");
     put(&d, "reply.txt", &reply(Path::new(&md), GOOD));
@@ -551,7 +551,7 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
 #[test]
 fn a_repository_with_no_commit_is_said_and_a_record_not_json_refused() {
     let d = world("cov-uncommitted");
-    put(&d, ".git/l7r-note-marks/marks.jsonl", MARKS);
+    put(&d, ".git/karo-note-marks/marks.jsonl", MARKS);
     let got = bundle_by(&[], &d, &|| None);
     let at = got.stdout.split("Read the bundle ").nth(1).unwrap();
     let text = std::fs::read_to_string(at.split(" and rule").next().unwrap()).unwrap();
@@ -630,7 +630,7 @@ mod e2e {
         let id = super::super::super::git(&d, &["rev-parse", "HEAD"]).unwrap();
         let mark =
             format!("{{\"note\": \"RN-001\", \"state\": \"full\", \"evidence\": [\"{id}\"]}}\n");
-        put(&d, ".git/l7r-note-marks/marks.jsonl", &mark);
+        put(&d, ".git/karo-note-marks/marks.jsonl", &mark);
         let got = bundle_cli(&["--ids".to_owned(), "RN-001".to_owned()], &d);
         let at = got.stdout.split("Read the bundle ").nth(1).unwrap();
         let text = std::fs::read_to_string(at.split(" and rule").next().unwrap()).unwrap();

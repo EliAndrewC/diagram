@@ -107,7 +107,7 @@ fn a_crate_s_key_moves_with_its_own_inputs_and_not_the_other_crates() {
     // a declared path moves the key, and nothing else outside the crate does
     std::fs::write(
         &a,
-        "[package]\n\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n\n[dependencies]\n",
+        "[package]\n\n[package.metadata.karo]\nreads = [\"scripts/\"]\n\n[dependencies]\n",
     )
     .unwrap();
     let narrow = key("cover", Reads::Tests, &[], "cargo 1");
@@ -119,7 +119,7 @@ fn a_crate_s_key_moves_with_its_own_inputs_and_not_the_other_crates() {
         narrow,
         key("cover", Reads::Tests, &[("Makefile", "9")], "cargo 1")
     );
-    std::fs::write(&a, "[package]\n[package.metadata.l7r]\nreads = [\".\"]\n").unwrap();
+    std::fs::write(&a, "[package]\n[package.metadata.karo]\nreads = [\".\"]\n").unwrap();
     let tree = key("cover", Reads::Tests, &[], "cargo 1");
     assert_ne!(
         tree,
@@ -235,7 +235,7 @@ pub(super) fn binary_world() -> (TempDir, Held<World>) {
     // a declares what its tests read: its binary key carries those paths, its own sources the binary
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"scripts/\"]\n",
     )
     .unwrap();
     let world = fakes::world_of(&root, binary_cargo);
@@ -520,7 +520,7 @@ fn a_comment_in_a_manifest_moves_no_key_but_of_a_crate_that_reads_it() {
     }
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"rust/Cargo.toml\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"rust/Cargo.toml\"]\n",
     )
     .unwrap();
     let read = files[0];
@@ -574,7 +574,7 @@ fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
     );
     std::fs::write(
         &a,
-        "[package]\n[package.metadata.l7r]\nreads = [\"rust/a/src/\"]\n",
+        "[package]\n[package.metadata.karo]\nreads = [\"rust/a/src/\"]\n",
     )
     .unwrap();
     // a lint runs no test, so a declared read moves no lint key
@@ -795,7 +795,7 @@ fn the_code_views_are_kept_by_content_and_read_again_where_it_moved() {
     );
     // a cache under another stamp (its views code moved) is not read: with the file gone there is nothing to answer
     let text = std::fs::read_to_string(&cache).unwrap();
-    std::fs::write(&cache, text.replacen("l7r-rust views", "another stamp", 1)).unwrap();
+    std::fs::write(&cache, text.replacen("karo-rust views", "another stamp", 1)).unwrap();
     assert!(super::super::kept::code_ids_kept(&root, &ids, Some(&cache))
         .0
         .is_empty());
@@ -810,7 +810,7 @@ fn the_code_views_are_kept_by_content_and_read_again_where_it_moved() {
     assert!(kept.contains("rust/a/src/lib.rs id2\t") && !kept.contains(" id1\t"));
 }
 
-// The views are kept by the code that computes them: a rebuilt `l7r-rust` whose views code is the same keeps every view, and a
+// The views are kept by the code that computes them: a rebuilt `karo-rust` whose views code is the same keeps every view, and a
 // cache under another stamp - the views code moved - is thrown away whole and written again under the new one.
 #[test]
 fn a_rebuilt_binary_keeps_its_views_and_a_moved_views_code_does_not() {
@@ -828,7 +828,7 @@ fn a_rebuilt_binary_keeps_its_views_and_a_moved_views_code_does_not() {
             .to_owned()
     };
     let before = stamp();
-    assert!(before.starts_with("l7r-rust views "));
+    assert!(before.starts_with("karo-rust views "));
     // the file gone, so only the kept views can answer; the binary's own size, time and content are no part of the stamp
     std::fs::remove_file(root.join(lib)).unwrap();
     assert_eq!(
@@ -841,10 +841,10 @@ fn a_rebuilt_binary_keeps_its_views_and_a_moved_views_code_does_not() {
         &root,
         &ids,
         (Some(&cache), None),
-        "l7r-rust views other",
+        "karo-rust views other",
     );
     assert!(moved.0.is_empty());
-    assert_eq!(stamp(), "l7r-rust views other");
+    assert_eq!(stamp(), "karo-rust views other");
 }
 
 // Each tree computed the views of every file its new commit had moved, though another tree had them. A second tree reads none of the

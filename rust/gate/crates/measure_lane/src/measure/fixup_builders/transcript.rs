@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 // The latest a headless launch's first transcript line comes after its dispatch line and is still read as its own, in seconds. The launches
@@ -207,7 +207,7 @@ pub fn runs(rows: &[Value]) -> (Vec<Run>, usize) {
         let Some(t) = at(r) else { continue };
         for c in r["message"]["content"].as_array().into_iter().flatten() {
             let cmd = c["input"]["command"].as_str().unwrap_or_default();
-            let made = l7r_base::make::invoked(cmd);
+            let made = karo_base::make::invoked(cmd);
             if c["type"] != "tool_use" || c["name"] != "Bash" || made.is_empty() {
                 continue;
             }

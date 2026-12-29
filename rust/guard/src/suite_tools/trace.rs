@@ -1,6 +1,6 @@
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
-// `l7r-guard trace`: a guard suite's inputs by what it READ the last time it went green. Each suite runs under the preloaded C-library
-// recorder (`tests/tooling/_deps_site/l7r_file_log.c`); every file it opens, stats or lists under the repository is kept by content
+// `karo-guard trace`: a guard suite's inputs by what it READ the last time it went green. Each suite runs under the preloaded C-library
+// recorder (`tests/tooling/_deps_site/karo_file_log.c`); every file it opens, stats or lists under the repository is kept by content
 // when the suite goes green, and the suite is skipped while every read is unchanged. A suite that read the repository's own git
 // directory (a clone of it: its content comes through git, which the recorder does not follow), or a file git ignores, is not traced:
 // it keeps the `deps` key.
@@ -13,15 +13,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Map, Value};
 
 use crate::suite_tools::deps::tool_root;
-use l7r_base::sha256;
-use l7r_hooks::protocol::Reply;
-use l7r_os::sha1;
-use l7r_os::tool::ask;
+use karo_base::sha256;
+use karo_hooks::protocol::Reply;
+use karo_os::sha1;
+use karo_os::tool::ask;
 
-const SKIP: [&str; 2] = [".git/l7r-cache/", ".git/hooks-test/"]; // content caches and the stamps themselves
+const SKIP: [&str; 2] = [".git/karo-cache/", ".git/hooks-test/"]; // content caches and the stamps themselves
 
 fn source(repo: &Path) -> PathBuf {
-    repo.join("tests/tooling/_deps_site/l7r_file_log.c")
+    repo.join("tests/tooling/_deps_site/karo_file_log.c")
 }
 
 fn recorder_version(repo: &Path) -> String {
@@ -35,7 +35,7 @@ pub fn shim(repo: &Path, gitdir: &Path, compiler: &str) -> String {
     if version.is_empty() {
         return String::new();
     }
-    let so = gitdir.join(format!("l7r-cache/l7r_file_log-{version}.so"));
+    let so = gitdir.join(format!("karo-cache/karo_file_log-{version}.so"));
     if so.is_file() {
         return so.to_string_lossy().into_owned();
     }
@@ -159,7 +159,7 @@ impl Now {
         }
         for path in git_z(root, &["diff", "--name-only", "-z"])
             .into_iter()
-            .chain(l7r_base::untracked::under(root, &[]))
+            .chain(karo_base::untracked::under(root, &[]))
         {
             let id = hash_file(&root.join(&path));
             ids.insert(path, id);
@@ -317,7 +317,7 @@ pub fn fresh(repo: &Path, gitdir: &Path, root: &Path, guards: &[String]) -> Vec<
         .collect()
 }
 
-// `l7r-guard trace`: `shim <gitdir>`, `stamp <gitdir> <guard> <key> <keep> <log> <root>`, `fresh <gitdir> <root> <guard>...` (a line
+// `karo-guard trace`: `shim <gitdir>`, `stamp <gitdir> <guard> <key> <keep> <log> <root>`, `fresh <gitdir> <root> <guard>...` (a line
 // a fresh guard, `<guard> <key>`).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -344,7 +344,7 @@ pub(crate) fn answer(repo: &Path, args: &[String], compiler: &str) -> Reply {
                 .map(|(g, k)| [g.as_str(), " ", k, "\n"].concat())
                 .collect(),
         ),
-        _ => Reply { stdout: String::new(), stderr: "usage: l7r-guard trace shim <gitdir> | stamp <gitdir> <guard> <key> <keep> <log> <root> | fresh <gitdir> <root> <guard>...\n".to_owned(), code: 2 },
+        _ => Reply { stdout: String::new(), stderr: "usage: karo-guard trace shim <gitdir> | stamp <gitdir> <guard> <key> <keep> <log> <root> | fresh <gitdir> <root> <guard>...\n".to_owned(), code: 2 },
     }
 }
 

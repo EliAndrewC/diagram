@@ -10,7 +10,7 @@ fn cache(dir: &std::path::Path, rel: &str) {
 
 #[test]
 fn it_removes_a_directory_holding_only_bytecode() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = scratch("remove");
     cache(&dir, "ledgers/gone");
     let done = check(&dir);
@@ -20,7 +20,7 @@ fn it_removes_a_directory_holding_only_bytecode() {
 
 #[test]
 fn it_refuses_a_stale_directory_holding_anything_but_bytecode() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = scratch("refuse");
     put(&dir, "ledgers/gone/__pycache__/notes.txt", "x");
     let done = check(&dir);
@@ -36,7 +36,7 @@ fn it_refuses_a_stale_directory_holding_anything_but_bytecode() {
 
 #[test]
 fn a_real_package_a_data_directory_a_fresh_clone_and_other_trees_are_left_alone() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = scratch("alone");
     cache(&dir, "ledgers/alive");
     put(&dir, "ledgers/alive/mod.py", "x");
@@ -51,7 +51,7 @@ fn a_real_package_a_data_directory_a_fresh_clone_and_other_trees_are_left_alone(
 
 #[test]
 fn a_clones_directory_is_scanned_as_any_other() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // only `.worktrees/` holds other trees' copies; a directory named `.clones` is one like any other
     let dir = scratch("clones");
     cache(&dir, "ledgers/.clones/x");
@@ -60,7 +60,7 @@ fn a_clones_directory_is_scanned_as_any_other() {
 
 #[test]
 fn a_link_to_a_directory_is_not_descended() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = scratch("link");
     cache(&dir, "elsewhere/stale");
     std::fs::create_dir_all(dir.join("ledgers")).unwrap();
@@ -71,7 +71,7 @@ fn a_link_to_a_directory_is_not_descended() {
 
 #[test]
 fn the_command_line_takes_a_root_and_a_self_test() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = scratch("cli");
     assert_eq!(cli(&[dir.display().to_string()]).code, 0);
     assert!(cli(&["--selftest".to_owned()])

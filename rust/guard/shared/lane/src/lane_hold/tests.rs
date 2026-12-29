@@ -8,7 +8,7 @@ use serde_json::json;
 
 use super::{path, read, remove, standing_in, write, Hold, FILE, STALE_S};
 use crate::lane_wake::Reading;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
 const AT: f64 = 1_795_892_400.0;
@@ -17,7 +17,7 @@ fn hold() -> Hold {
     Hold {
         utc: "2026-11-28T19:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
-        who: "the tree diagram-backlog".to_owned(),
+        who: "the tree karo-backlog".to_owned(),
         wind_down: false,
     }
 }
@@ -25,10 +25,10 @@ fn hold() -> Hold {
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
-    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
+    let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
@@ -38,17 +38,17 @@ fn a_hold_is_written_whole_read_back_and_removed_once() {
     assert_eq!(read(t.path()), None);
     assert_eq!(remove(t.path()), Ok(false));
     write(t.path(), &hold()).unwrap();
-    assert_eq!(path(t.path()), t.path().join("l7r-lane").join(FILE));
+    assert_eq!(path(t.path()), t.path().join("karo-lane").join(FILE));
     assert_eq!(read(t.path()), Some(hold()));
     // one JSON object, and nothing left beside it
     let text = std::fs::read_to_string(path(t.path())).unwrap();
     let v: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
         v,
-        json!({"utc": "2026-11-28T19:00:00Z", "reason": "the hand landing of T101", "who": "the tree diagram-backlog"})
+        json!({"utc": "2026-11-28T19:00:00Z", "reason": "the hand landing of T101", "who": "the tree karo-backlog"})
     );
     assert_eq!(
-        std::fs::read_dir(t.path().join("l7r-lane"))
+        std::fs::read_dir(t.path().join("karo-lane"))
             .unwrap()
             .count(),
         1
@@ -61,7 +61,7 @@ fn a_hold_is_written_whole_read_back_and_removed_once() {
 fn a_hold_that_cannot_be_written_or_removed_names_its_file() {
     let t = TempDir::new("lane-hold-unwritable");
     // the lane's directory is a file: nothing can be made under it
-    std::fs::write(t.path().join("l7r-lane"), "").unwrap();
+    std::fs::write(t.path().join("karo-lane"), "").unwrap();
     let said = write(t.path(), &hold()).unwrap_err();
     assert!(said.starts_with(&format!("lane: {}: ", path(t.path()).display())));
     let said = remove(t.path()).unwrap_err();
@@ -72,7 +72,7 @@ fn a_hold_that_cannot_be_written_or_removed_names_its_file() {
 #[test]
 fn a_file_that_does_not_parse_is_a_hold_all_the_same() {
     let t = TempDir::new("lane-hold-torn");
-    std::fs::create_dir_all(t.path().join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(t.path().join("karo-lane")).unwrap();
     std::fs::write(path(t.path()), "{\"utc\": \"2026-1").unwrap();
     let h = read(t.path()).unwrap();
     assert_eq!(h.reason, "its file does not parse");
@@ -98,7 +98,7 @@ fn a_hold_s_age_and_words_are_read_at_the_time_given() {
     assert_eq!(h.age_s(AT - 5.0), Some(0.0));
     assert_eq!(
         h.said(AT + 754.0),
-        "12 min, by the tree diagram-backlog: the hand landing of T101"
+        "12 min, by the tree karo-backlog: the hand landing of T101"
     );
 }
 
@@ -130,7 +130,7 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
     );
     // an old hold with nothing waiting under it holds no Stop
     assert!(!s.stale(STALE_S));
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &sha]);
+    git(t.path(), &["update-ref", "refs/karo/done/461-T12", &sha]);
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
     // a later Stop's reading
@@ -156,7 +156,7 @@ fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
     write(common, &hold()).unwrap();
     assert_eq!(
         super::winding(common).as_deref(),
-        Some("the lane is held (by the tree diagram-backlog: the hand landing of T101) under the pool's pause (the GM's cutover)")
+        Some("the lane is held (by the tree karo-backlog: the hand landing of T101) under the pool's pause (the GM's cutover)")
     );
     crate::pool_hold::resume(common).unwrap();
     // a plain hold with no pause: the batch in flight finishes
@@ -172,6 +172,6 @@ fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
     assert_eq!(v["wind_down"], json!(true));
     assert_eq!(
         super::winding(common).as_deref(),
-        Some("the lane is wound down by make lane-hold WIND_DOWN=1 (by the tree diagram-backlog: the hand landing of T101)")
+        Some("the lane is wound down by make lane-hold WIND_DOWN=1 (by the tree karo-backlog: the hand landing of T101)")
     );
 }

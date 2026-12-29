@@ -1,10 +1,10 @@
 // A filing under designated work: whether it is in, and why, is written down and said, and nothing is held.
 
-use l7r_lane::pool_hold::{self, designated};
-use l7r_text::builder_pool;
+use karo_lane::pool_hold::{self, designated};
+use karo_text::builder_pool;
 
 use super::super::tests::{common_of, env_of, landed, quick_repo, words};
-use l7r_gate_core::ci::fixtures::{put, task_files};
+use karo_gate_core::ci::fixtures::{put, task_files};
 
 const UTC: &str = "2026-12-27T15:00:00Z";
 

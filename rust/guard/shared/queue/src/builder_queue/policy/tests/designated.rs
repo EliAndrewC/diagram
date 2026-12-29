@@ -4,8 +4,8 @@
 use super::*;
 use crate::builder_queue::policy::ahead::Lines;
 use crate::builder_queue::policy::designated::{self, standing, LAST, OFF, OUTSIDE, REPAIR};
-use l7r_lane::pool_hold;
-use l7r_lane::pool_hold::designated::{change, filed, Designated, OF_REPAIR, SHOWSTOPPER};
+use karo_lane::pool_hold;
+use karo_lane::pool_hold::designated::{change, filed, Designated, OF_REPAIR, SHOWSTOPPER};
 
 pub(super) const UTC: &str = "2026-12-27T15:00:00Z";
 
@@ -23,7 +23,7 @@ pub(super) fn designate(clone: &Path, names: &[&str], last: &[&str]) {
 
 pub(super) fn tasks(clone: &Path, feature: &str, lines: &str) {
     let dir = clone.join("specs/open/features").join(feature);
-    l7r_os::testkit::tasks::put(&dir, lines);
+    karo_os::testkit::tasks::put(&dir, lines);
     put(&dir.join("spec.md"), OPEN_SPEC);
 }
 
@@ -185,7 +185,7 @@ fn a_tree_left_by_work_outside_the_set_holds_no_member_back() {
     let at = clone.join(".worktrees/b0");
     let mut held = tree(&at.to_string_lossy(), "480", &["T1"]);
     held.since = "2026-12-27T01:00:00Z".to_owned();
-    l7r_text::builder_pool::write(&git, &[held]).unwrap();
+    karo_text::builder_pool::write(&git, &[held]).unwrap();
     designate(&clone, &["470"], &[]);
     let brief = |utc: &str, more: &str| {
         let line = format!(
@@ -195,7 +195,7 @@ fn a_tree_left_by_work_outside_the_set_holds_no_member_back() {
         put(&git.join("builder-pool.log"), &line);
     };
     // just briefed, its builder is being started
-    let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    let now = karo_os::iso::utc(karo_os::iso::now() as u64);
     brief(&now, "");
     assert!(names(&ranked(&clone, "").work).is_empty());
     brief("2026-12-27T01:00:01Z", "");
@@ -253,7 +253,7 @@ fn what_stands_still_is_told_of_the_members_alone() {
     let told = |n: &str| set.told(n);
     assert!(told("470 T1") && told("470 T2"));
     assert!(!told("470 T3") && !told("480 T1"));
-    let tree = |feature: &str, tasks: &[&str]| l7r_text::builder_pool::Tree {
+    let tree = |feature: &str, tasks: &[&str]| karo_text::builder_pool::Tree {
         tree: "/w/b1".into(),
         feature: feature.to_owned(),
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
@@ -264,7 +264,7 @@ fn what_stands_still_is_told_of_the_members_alone() {
         assert!(!set.untold(&tree("470", in_it)), "{in_it:?}");
     }
     // a tool's tree is no task's
-    let lane = l7r_text::builder_pool::Tree {
+    let lane = karo_text::builder_pool::Tree {
         tree: "/w/land".into(),
         ..tree("", &["lane"])
     };
@@ -357,7 +357,7 @@ fn a_task_under_way_as_its_work_is_taken_off_finishes() {
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
 fn the_set_asks_git_no_more_for_more_features_and_done_tasks() {
-    use l7r_os::testkit::git::asked;
+    use karo_os::testkit::git::asked;
     let asks = |tag: &str, many: usize| {
         let (_dir, clone) = world(tag, "");
         let common = clone.join(".git");
@@ -382,7 +382,7 @@ fn the_set_asks_git_no_more_for_more_features_and_done_tasks() {
         crate::testkit::git(&clone, &["add", "-A"]);
         crate::testkit::git(&clone, &["commit", "-q", "-m", "the tasks"]);
         crate::testkit::git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-        std::fs::write(common.join(l7r_text::names::POOL_LOG), log).unwrap();
+        std::fs::write(common.join(karo_text::names::POOL_LOG), log).unwrap();
         let named: Vec<String> = (0..many)
             .map(|n| format!("standalone S{}", 700 + n))
             .collect();

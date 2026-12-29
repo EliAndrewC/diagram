@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, GUARD};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 pub(crate) struct World {
     _dir: TempDir,
@@ -25,13 +25,13 @@ pub(crate) fn put(path: &Path, text: &str) {
 
 // A clone with a pool tree held by task T06 of feature 470, and the builder `a1`'s brief naming it (`extra` lines after the marker).
 pub(crate) fn world(tag: &str, holder: &[&str], extra: &str) -> World {
-    let trees = l7r_os::testkit::held_linked_worktree;
+    let trees = karo_os::testkit::held_linked_worktree;
     world_on(trees, tag, holder, extra)
 }
 
 // [`world`] on the real git, for a test whose child asks git itself.
 pub(crate) fn real_world(tag: &str, holder: &[&str], extra: &str) -> World {
-    world_on(l7r_os::testkit::linked_worktree, tag, holder, extra)
+    world_on(karo_os::testkit::linked_worktree, tag, holder, extra)
 }
 
 fn world_on(
@@ -66,13 +66,13 @@ impl World {
     fn open(&self) -> Vec<String> {
         vec![
             format!("{}/scratch/", self.base.display()),
-            format!("{}/l7r-check", self.base.display()),
+            format!("{}/karo-check", self.base.display()),
             "/dev/".to_owned(),
         ]
     }
 
     fn ask(&self, agent: &str, tool: &str, input: &Value, cwd: &Path) -> Vec<Answer> {
-        l7r_os::log::quiet();
+        karo_os::log::quiet();
         let mut payload = json!({"tool_name": tool, "tool_input": input, "cwd": cwd,
             "transcript_path": self.base.join("s.jsonl")});
         if !agent.is_empty() {
@@ -143,9 +143,9 @@ fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
     for file in [
         w.tree.join("rust/x.rs"),
         w.base.join("scratch/t06-notes.txt"),
-        w.base.join("l7r-check/out.log"),
-        w.clone.join(".git/l7r-handoffs/T06-build.md"),
-        w.clone.join(".git/l7r-reports/470-T06.md"),
+        w.base.join("karo-check/out.log"),
+        w.clone.join(".git/karo-handoffs/T06-build.md"),
+        w.clone.join(".git/karo-reports/470-T06.md"),
     ] {
         assert!(w.write(&file).is_empty(), "{}", file.display());
     }
@@ -191,7 +191,7 @@ fn its_own_tasks_scratch_in_tmp_passes_and_another_s_is_refused_naming_its_own()
 #[test]
 fn its_own_tasks_large_scratch_on_the_repository_s_disk_passes_and_another_s_is_refused() {
     let w = world("large-scratch", &["T06"], "");
-    let kept = w.clone.join(".git/l7r-tmp-kept");
+    let kept = w.clone.join(".git/karo-tmp-kept");
     let own = kept.join("builders/470-t06-replay");
     assert!(w.write(&own.join("a/notes.txt")).is_empty());
     let copy = format!("cp -r {} {}", w.tree.display(), own.display());
@@ -199,7 +199,10 @@ fn its_own_tasks_large_scratch_on_the_repository_s_disk_passes_and_another_s_is_
     for other in ["builders/470-t07-replay", "470-t06-replay", "top/x"] {
         let said = w.write(&kept.join(other).join("a.txt"));
         let text = refusal(&said).expect(other);
-        assert!(text.contains("/l7r-tmp-kept/builders/470-t06-*`"), "{text}");
+        assert!(
+            text.contains("/karo-tmp-kept/builders/470-t06-*`"),
+            "{text}"
+        );
     }
 }
 
@@ -211,7 +214,7 @@ fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
     let drive = w.clone.with_file_name("drive");
     std::fs::create_dir_all(&drive).unwrap();
     // the settings are read in the coordinator's tree, as the registry names it
-    let home = l7r_lane_facts::knobs::clone_of(&w.clone.join(".git")).join(".settings");
+    let home = karo_lane_facts::knobs::clone_of(&w.clone.join(".git")).join(".settings");
     std::fs::create_dir_all(&home).unwrap();
     let list = serde_json::json!({
         "builds-outside": {"takes": "trees", "default": ""},
@@ -220,11 +223,11 @@ fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
     std::fs::write(home.join("knobs.json"), list.to_string()).unwrap();
     let own = drive.join("scratch/470-t06-copy/a.txt");
     assert!(refusal(&w.write(&own)).is_some());
-    std::fs::write(drive.join(".l7r-drive-present"), "").unwrap();
+    std::fs::write(drive.join(".karo-drive-present"), "").unwrap();
     assert!(w.write(&own).is_empty());
     let kept = w
         .clone
-        .join(".git/l7r-tmp-kept/builders/470-t06-copy/a.txt");
+        .join(".git/karo-tmp-kept/builders/470-t06-copy/a.txt");
     assert!(w.write(&kept).is_empty());
     let said = w.write(&drive.join("scratch/470-t07-copy/a.txt"));
     let text = refusal(&said).unwrap();
@@ -237,7 +240,7 @@ fn its_large_scratch_on_the_external_drive_passes_while_the_drive_is_there() {
 #[test]
 fn the_large_scratch_s_folder_is_made_and_its_copies_builds_are_its_own() {
     let w = world("copies", &["T06"], "");
-    let kept = w.clone.join(".git/l7r-tmp-kept/builders");
+    let kept = w.clone.join(".git/karo-tmp-kept/builders");
     let make = format!("mkdir -p {}", kept.display());
     assert!(w.bash(&make).is_empty());
     std::fs::create_dir_all(&kept).unwrap();
@@ -397,7 +400,7 @@ fn a_tree_the_registry_no_longer_holds_for_the_task_is_not_its_own() {
     assert!(none, "{said:?}");
     // its report still passes
     assert!(w
-        .write(&w.clone.join(".git/l7r-reports/470-T06.md"))
+        .write(&w.clone.join(".git/karo-reports/470-T06.md"))
         .is_empty());
     // a bundle's tree is held by each of its tasks
     let b = world("bundle", &["T05", "T06"], "");
@@ -569,7 +572,7 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
 #[test]
 fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit() {
     let w = world("plan-tier", &["T06"], "");
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &w.clone,
         &json!({"review-tier": {"state": "builder"}}).to_string(),
     );
@@ -616,7 +619,7 @@ fn a_plan_file_in_conflict_is_read_freely() {
     assert!(w.bash(&sed).is_empty());
 }
 
-// The lane runner's headless builder - no `agent_id`, `L7R_LANE_AGENT` on its process, its marker in its session transcript's first
+// The lane runner's headless builder - no `agent_id`, `KARO_LANE_AGENT` on its process, its marker in its session transcript's first
 // prompt after rows that carry no message - is confined as a dispatched one; without the lane's marker the same call is the main
 // session's and passes.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
@@ -639,7 +642,7 @@ fn the_lane_runner_s_headless_builder_is_confined() {
             .collect::<String>(),
     );
     let ask = || {
-        l7r_os::log::quiet();
+        karo_os::log::quiet();
         let input = json!({"file_path": w.clone.join("x.txt"), "content": "x"});
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -649,17 +652,17 @@ fn the_lane_runner_s_headless_builder_is_confined() {
         judge(&e, &Session::from_input(&e.input), &w.open(), "/home/x")
     };
     assert!(ask().is_empty());
-    l7r_text::env::set("L7R_LANE_AGENT", "lane-9");
+    karo_text::env::set("KARO_LANE_AGENT", "lane-9");
     let refused = ask();
-    l7r_text::env::unset("L7R_LANE_AGENT");
+    karo_text::env::unset("KARO_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
     // a child session (`claude -p --agent builder`, no lane marker) is confined the same
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     let child = ask();
     drop(builder);
     assert_eq!(child, refused);
     // the main session, whose hooks carry the same variable, is no builder
-    let _main = l7r_lane_facts::agent::testkit::hook(false);
+    let _main = karo_lane_facts::agent::testkit::hook(false);
     assert!(ask().is_empty());
 }
 
@@ -863,7 +866,7 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
     );
     let call = |message: &str, id: &str, ago: f64| {
         #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let at = l7r_os::iso::utc((l7r_os::iso::now() - ago) as u64);
+        let at = karo_os::iso::utc((karo_os::iso::now() - ago) as u64);
         json!({"type": "assistant", "timestamp": at,
             "message": {"id": message, "content": [{"type": "tool_use", "id": id}]}})
     };
@@ -878,7 +881,7 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
     let rows: String = rows.iter().map(|r| r.to_string() + "\n").collect();
     put(&w.base.join("s.jsonl"), &rows);
     let ask = |id: &str, input: Value| {
-        l7r_os::log::quiet();
+        karo_os::log::quiet();
         let e = Event {
             name: "PreToolUse".to_owned(),
             input: json!({"tool_name": "Bash", "tool_input": input, "cwd": w.tree, "tool_use_id": id,
@@ -893,7 +896,7 @@ fn a_runner_started_builder_s_wait_ends_before_its_cache_does() {
         })
     };
     let check = |timeout: u64| json!({"command": "timeout 170 make builder-checks CRATE=x", "timeout": timeout});
-    let _runner = l7r_lane_facts::agent::testkit::hook(true);
+    let _runner = karo_lane_facts::agent::testkit::hook(true);
     // one call given 590 s is cut to 240; an id the transcript does not hold yet likewise
     assert_eq!(given(&ask("zz", check(590_000))), Some(240_000));
     // within the 240 s nothing is changed, the default timeout among it

@@ -9,7 +9,7 @@ use fancy_regex::Regex;
 pub const NO_VERDICT: &str = "no verdict";
 
 static NONE_GIVEN: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"(?i)^[\s*_`#>-]*(?:no verdict|not reviewed|not mine to rule|not a round for this agent|i (?:haven['\u2019]t|have not) reviewed this)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))

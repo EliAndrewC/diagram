@@ -1,5 +1,5 @@
 // The tools' own commits that no filing has brought onto `staging` yet, filed alone. A tool that commits on the coordinator's tree
-// keeps its commit by ref at once (`l7r_gate_reviews::reviews::clone_kept`). A filing of the clone brings it along where nothing
+// keeps its commit by ref at once (`karo_gate_reviews::reviews::clone_kept`). A filing of the clone brings it along where nothing
 // stops. Two cases are left, and neither may lose the commit (526 T37, two rulings of 2026-12-24):
 // - the filing stopped on something else the clone holds, another commit's text or a check it fails;
 // - the clone has since been checked out elsewhere, so its HEAD no longer holds the commit.
@@ -10,8 +10,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::clone_kept;
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::clone_kept;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::pick::filing_held;

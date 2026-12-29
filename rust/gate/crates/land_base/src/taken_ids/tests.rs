@@ -1,6 +1,6 @@
 // A task id put on a second task line between two commits is named; one standing already, or a change elsewhere, is not.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::introduced;
 use crate::testkit::{held::repo, TASKS};

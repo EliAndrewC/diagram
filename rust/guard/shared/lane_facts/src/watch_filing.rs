@@ -32,7 +32,7 @@ pub struct Filing {
 }
 
 fn dir(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join("to-file")
+    karo_text::names::lane_dir(common).join("to-file")
 }
 
 impl Filing {

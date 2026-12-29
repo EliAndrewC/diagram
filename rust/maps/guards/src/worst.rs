@@ -1,19 +1,19 @@
-// The messages of these guards that grow with a list, at their worst case, which `l7r-guard messages` asks for (`listed_hooks::WORST`) and
+// The messages of these guards that grow with a list, at their worst case, which `karo-guard messages` asks for (`listed_hooks::WORST`) and
 // holds to a message's budget: the suites render each with the few items their fixtures hold. Each item is as long as the longest the
 // sessions' transcripts showed of its kind.
 // PROCESS: GUARD_MESSAGE_TERSE.worst_case_held
 
 use std::path::Path;
 
-use l7r_check_rounds::checks::handle;
-use l7r_text::layout;
+use karo_check_rounds::checks::handle;
+use karo_text::layout;
 use serde_json::{json, Value};
 
 use crate::guards::blocked_fetch_hooks;
 use crate::guards::pair_hooks::dropped::{self, Call};
 use crate::guards::pair_hooks::review;
 
-// The items each list holds, as many as `l7r-guard`'s own worst cases have.
+// The items each list holds, as many as `karo-guard`'s own worst cases have.
 // PROCESS: GUARD_MESSAGE_TERSE.worst_case_held
 const MANY: usize = 40;
 
@@ -67,7 +67,7 @@ pub fn worst(root: &Path) -> Vec<Value> {
     let kinds = many(|i| format!("choice/byre_form--detached_common{i:02}"));
     let attempts = blocked_fetch_hooks::attempts_said(URL, &attempts());
     let prereq = review::prereq_refusal("glyph-check", &problems(), &git_dir);
-    // said by `checks-hooks` of `l7r-guard`, but over pop-ups, which only this project has; never capped: the list is the fix command's argument
+    // said by `checks-hooks` of `karo-guard`, but over pop-ups, which only this project has; never capped: the list is the fix command's argument
     let batch = handle::blocked_text(&handle::batch_said("modal-depiction", &kinds));
     [
         ("blocked-fetch-hooks", "notice", attempts),

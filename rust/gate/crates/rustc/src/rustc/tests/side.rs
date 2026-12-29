@@ -57,7 +57,7 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
             c.dir.display(),
             cargo.map(|k| c.var(k)).join("|")
         );
-        if c.var("TMPDIR").contains("/l7r-rust-tests-a-p") {
+        if c.var("TMPDIR").contains("/karo-rust-tests-a-p") {
             env.push_str("own-tmp\n");
         }
         let git = ["GIT_CONFIG_COUNT", "GIT_CONFIG_KEY_0", "GIT_CONFIG_VALUE_0"];
@@ -120,7 +120,7 @@ fn starts(root: &Path, mut world: Held<World>, make: &str) -> (Reply, Vec<String
     for (crate_, n) in [("a", 6), ("b", 5)] {
         let lib = world.target.join(format!("{crate_}-lib"));
         // a program runs on a worker of its own, which then asks git of the change: this thread's repository is its too
-        let repository = l7r_os::testkit::git::sharing();
+        let repository = karo_os::testkit::git::sharing();
         fakes::binary(&lib, "starts git", move |c| {
             repository();
             let told: String = (0..n).map(|t| format!("m::tests::t{t}\n")).collect();
@@ -254,8 +254,8 @@ fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
     });
     fakes::binary(&world.target.join("a-it"), "leaves two", |c| {
         let tmp = Path::new(c.var("TMPDIR"));
-        std::fs::write(tmp.join("l7r-leak-t160"), "").unwrap();
-        std::fs::create_dir_all(tmp.join("l7r-tmp/l7r-leak-t62")).unwrap();
+        std::fs::write(tmp.join("karo-leak-t160"), "").unwrap();
+        std::fs::create_dir_all(tmp.join("karo-tmp/karo-leak-t62")).unwrap();
         fakes::says(0, "test result: ok. 1 passed\n")
     });
     let done = answer(&world, "test", &[], false);
@@ -273,7 +273,7 @@ fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
         done.stderr.contains("test FAILED on rust/a")
             && done
                 .stderr
-                .contains("left 2 entries in their TMPDIR, which they must remove: l7r-leak-t160, l7r-tmp/l7r-leak-t62"),
+                .contains("left 2 entries in their TMPDIR, which they must remove: karo-leak-t160, karo-tmp/karo-leak-t62"),
         "{}",
         done.stderr
     );

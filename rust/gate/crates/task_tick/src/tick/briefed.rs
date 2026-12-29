@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::knobs::ReviewTier;
+use karo_lane_facts::knobs::ReviewTier;
 use serde_json::Value;
 
 // When the first brief at review-tier `builder` was written. A brief line that holds no `tier` was briefed at `builder` if it was written
@@ -26,9 +26,9 @@ pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 #[must_use]
 pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {
-    let now = l7r_lane_facts::knobs::review_tier_at(root);
-    let briefs = l7r_lane_facts::knobs::common_of(root)
-        .map(|c| l7r_lane::lane_log::kept::pool_lines(&c, &["\"brief\""]))
+    let now = karo_lane_facts::knobs::review_tier_at(root);
+    let briefs = karo_lane_facts::knobs::common_of(root)
+        .map(|c| karo_lane::lane_log::kept::pool_lines(&c, &["\"brief\""]))
         .unwrap_or_default();
     let number = feature.split('-').next().unwrap_or_default();
     let names = |line: &Value| {

@@ -1,6 +1,6 @@
 No source file stands past 1,000 raw lines and no directory past 5,000 files of its own: either is split
 
-- `over_bar_refused`: a source file of more than 1,000 raw lines fails `l7r-gate check file-scale`, in `make quick`, in the gate's
+- `over_bar_refused`: a source file of more than 1,000 raw lines fails `karo-gate check file-scale`, in `make quick`, in the gate's
   `make static` and at every push to main. 1,000 passes, 1,001 fails. The refusal names each file and prints how to split it.
   It caps a file; a function's length is `FUNCTION_SPLIT_BY_STEPS.hundred_line_cap`.
 - `filing_asked`: `make file-staged` refuses a filing that would leave a source file it changes past the bar, `staging` unmoved. It reads

@@ -13,8 +13,8 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use super::{re, verdict_of, HISTORY, NEXT_SECTION};
-use l7r_base::state::field;
-use l7r_check_rounds::checks;
+use karo_base::state::field;
+use karo_check_rounds::checks;
 
 // The round arbiter's ruling that a history entry names, as in `@7`.
 static RULING: LazyLock<Regex> = LazyLock::new(|| re(r"@(\d+)\b"));

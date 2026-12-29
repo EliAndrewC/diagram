@@ -1,7 +1,7 @@
 // A hand-in's tree that gives a second task the id of a ticked line is refused; one whose file has an id of its own is not.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_land_base::testkit::held::repo;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_land_base::testkit::held::repo;
 
 use super::refused;
 

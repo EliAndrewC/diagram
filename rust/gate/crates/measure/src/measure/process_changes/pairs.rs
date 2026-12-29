@@ -11,7 +11,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_records::features::review_record::RULE_CHECK;
+use karo_records::features::review_record::RULE_CHECK;
 use serde_json::Value;
 
 use super::{said, share, tasks};

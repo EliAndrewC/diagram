@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use super::counter_only;
 use crate::claims::tests::{claims, fixture};
 use crate::claims::units::{all_rust_units, rust_units, Unit};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 const BASE: &str = "// Research: the reach - NONE: plumbing
 pub fn reach(counts: &mut Counts, xs: &[u32]) -> u32 {
@@ -130,7 +130,7 @@ fn an_added_counter_that_reads_a_constant_is_code() {
         "    tally(counts, \"test@reach\", BINS as u64);",
         "    tally(counts, \"test@reach\", 2 * (n + BINS) as u64);",
         "    self.counts.add(\"test@reach\", RING.len());",
-        "    #[cfg(feature = \"counters\")]\n    eprintln!(\"{}\", l7r_other::BINS);",
+        "    #[cfg(feature = \"counters\")]\n    eprintln!(\"{}\", karo_other::BINS);",
         "    #[cfg(feature = \"counters\")]\n    eprintln!(\"{BINS}\");",
         "    #[cfg(feature = \"counters\")]\n    eprintln!(\"at {n:>WIDTH$} of\");",
         "    #[cfg(feature = \"counters\")]\n    {\n        for k in 0..BINS { counts.0.insert(k, 1); }\n    }",
@@ -276,6 +276,6 @@ fn at_a_hand_in_the_clear_reads_the_base_s_version() {
     let cleared = "claims-owed: 1 claim(s) cleared without a triage";
     let got = claims(&root, &["owed"]);
     assert!(!got.stdout.contains(cleared), "{}", got.stdout);
-    let at = l7r_gate_core::delta_base::with(base.trim(), || claims(&root, &["owed"]));
+    let at = karo_gate_core::delta_base::with(base.trim(), || claims(&root, &["owed"]));
     assert!(at.stdout.contains(cleared), "{}", at.stdout);
 }

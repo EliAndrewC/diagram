@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_text::settings_file::{alone, entries, with, SWITCHES};
+use karo_text::settings_file::{alone, entries, with, SWITCHES};
 use serde_json::{Map, Value};
 
 use super::by_key;

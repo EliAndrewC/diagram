@@ -6,9 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 
-use l7r_gate_tree::scans::{dirs_under, re, read};
+use karo_gate_tree::scans::{dirs_under, re, read};
 
 const DOC: &str = "research/citation-rules.md";
 // The table's later parts, `part-2.md` and on, read after the head, which is the first, up to the first number absent.
@@ -29,8 +29,8 @@ fn roots(repo: &Path) -> Vec<PathBuf> {
     out.extend(under);
     out.extend(
         [
-            l7r_text::data_dir::path("interactive"),
-            l7r_text::data_dir::path("interactive/record"),
+            karo_text::data_dir::path("interactive"),
+            karo_text::data_dir::path("interactive/record"),
             "research",
             "tests/interactive",
             "tests/hooks",
@@ -65,7 +65,7 @@ fn rows(doc: &str) -> Option<Vec<Vec<String>>> {
     let start = doc.find(HEADING)?;
     let row = re(r"^\| \d+ \|");
     Some(
-        l7r_records::features::splitlines(&doc[start..])
+        karo_records::features::splitlines(&doc[start..])
             .into_iter()
             .filter(|l| row.is_match(l).unwrap_or(false))
             .map(cells)

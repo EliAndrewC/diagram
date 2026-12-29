@@ -3,7 +3,7 @@
 // - `specs/498-standalone-tasks` is `F498`, a file in it `F498/spec.md`, a task's own file `F498.T06`, a standalone one's `S123`;
 // - the pattern form, which names no number (`specs/<feature>/spec.md`, `specs/{name}/`), is the new layout's,
 //   `specs/open/features/<feature>/spec.md`; as a regular expression, one that takes either folder.
-// - in a command, which no lookup reads for its program, it is asked of the lookup: `cat $(scripts/gates/l7r-gate.sh find F498/spec.md)`.
+// - in a command, which no lookup reads for its program, it is asked of the lookup: `cat $(scripts/gates/karo-gate.sh find F498/spec.md)`.
 //
 // [`numbered`] turns one stretch of text. [`text`] turns a whole file by what kind it is ([`kind`]), leaving as written what is no
 // reference of the project's own: a quotation, a block of the GM's notes, captured output, a review history, a test's strings.
@@ -11,7 +11,7 @@
 // Read by the landing of work cut before the features moved (`land_carry`'s `relaid.rs`), and by the script that moves them.
 
 use fancy_regex::Captures;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 use super::lookup::{self, PathRead, Unit};
 use super::re;
@@ -43,7 +43,7 @@ static PATTERN: Lazy = Lazy::new(could, || {
 });
 
 // The command that prints where a reference stands.
-const FIND: &str = "scripts/gates/l7r-gate.sh find";
+const FIND: &str = "scripts/gates/karo-gate.sh find";
 
 // A path's number form; none where it names no feature or task. `shared` says whether two features have a number, which are then told
 // apart by their whole names.
@@ -138,7 +138,7 @@ const RECORDS: [&str; 4] = ["request.md", "history.md", "plan-done.md", "tasks-d
 
 // The building types' declaration, which `make building-programs` renders into `map-data/buildings/programs/`.
 fn building_types() -> &'static str {
-    l7r_text::data_dir::path("buildings/types.json")
+    karo_text::data_dir::path("buildings/types.json")
 }
 
 // The kind of the file at `path`; none where its text is left as written whole: a record, or no text these tools write.
@@ -169,7 +169,7 @@ pub fn kind(path: &str) -> Option<Kind> {
         "Makefile" | "mk" => code("#", Reader::Shell("$$")),
         "py" | "toml" | "yml" | "yaml" => code("#", Reader::Code),
         // the settings' lines name features; every other list is a record's
-        "json" | "jsonl" if l7r_text::settings_dir::holds(path) => code("#", Reader::Code),
+        "json" | "jsonl" if karo_text::settings_dir::holds(path) => code("#", Reader::Code),
         // a page's tables are rendered from its text, so it is turned as the page is, or the page is stale beside it
         "json" if path == building_types() => code("#", Reader::Human),
         _ => None,

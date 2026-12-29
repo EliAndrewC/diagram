@@ -4,7 +4,7 @@
 // Code that needs to know which maps exist should ask the walk instead of listing the folders itself, so that all of it agrees on what is
 // a map and of what kind.
 //
-// The commands, `l7r-gate pool <command>` in the gate and `l7r-pool <command>` as this crate's own program:
+// The commands, `karo-gate pool <command>` in the gate and `l7r-pool <command>` as this crate's own program:
 //
 // - `index`: write `pool/index.html` where it differs; what the walk could not classify is printed on stderr.
 // - `find <map> [<suffix>]`: the map's kind tag and folder; with a suffix, the folder's `<map><suffix>` where the listing holds it.

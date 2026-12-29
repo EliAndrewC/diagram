@@ -1,19 +1,19 @@
 // A tool built in a builder's tree that had not changed it is said once.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{found, KIND, SHOWN, WINDOW_S};
 
 fn at(t: &str) -> f64 {
-    l7r_os::iso::parse(&format!("2026-12-25T{t}Z")).unwrap()
+    karo_os::iso::parse(&format!("2026-12-25T{t}Z")).unwrap()
 }
 
 // A build's `Phase` line that ended at `to` after a minute, its reason `why`.
 fn line(to: &str, why: &str, task: &Value) -> String {
     let from = super::super::stamp(at(to) - 60.0);
     json!({"ev": "Phase", "step": "tool-build", "t0": from, "t1": format!("2026-12-25T{to}Z"), "clone": "/d/.worktrees/b7",
-        "name": "l7r-gate", "kept_why": why, "task": task})
+        "name": "karo-gate", "kept_why": why, "task": task})
     .to_string()
 }
 
@@ -44,7 +44,7 @@ fn a_needless_build_is_said_once_and_a_needed_one_never() {
     write(&[needed, line("17:40:00", spare, &json!("S9"))]);
     let one = found(&events, &[], now).unwrap();
     assert_eq!(one.kind, KIND);
-    let want = "l7r-gate in b7 (S9), 60 s: own build asked -";
+    let want = "karo-gate in b7 (S9), 60 s: own build asked -";
     assert!(one.line.contains(want), "{}", one.line);
     let all = super::super::filing::of(&one);
     assert_eq!(

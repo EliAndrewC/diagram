@@ -17,7 +17,7 @@
 // ONE HEAL, REACHED FROM EACH BUILD THIS TOOL RUNS: the test build (`built`, from `stepped`, which a red binary key's build falls
 // through to) and the coverage build (`cover.rs`, its family's build directory named, `healed_under`, tried once a family: the
 // crate-by-crate builds after a failed heal heal nothing again). The two launchers heal their own builds in shell, the tools'
-// (`scripts/gates/l7r-gate.sh`) and the guard's (`scripts/hooks/l7r-guard.sh`), and cannot reach this code: each builds the binary
+// (`scripts/gates/karo-gate.sh`) and the guard's (`scripts/hooks/karo-guard.sh`), and cannot reach this code: each builds the binary
 // that would hold it, in the tool profile whose shared crate is what fails to link, and the guard's hooks never wait on the gate's
 // tool.
 
@@ -141,13 +141,13 @@ pub(super) fn healed_under(
     if built.code == 0 || !built.stderr.contains(SIGN) {
         return built;
     }
-    let began = l7r_event_log::guards::event_log_hooks::began();
-    let mut note = "l7r-gate rust: the link failed on a mixed incremental session (rust-lld: undefined hidden symbol) - a build of this crate was killed while rustc compiled it (feature 451 T336)".to_owned();
+    let began = karo_event_log::guards::event_log_hooks::began();
+    let mut note = "karo-gate rust: the link failed on a mixed incremental session (rust-lld: undefined hidden symbol) - a build of this crate was killed while rustc compiled it (feature 451 T336)".to_owned();
     let found = named(target, &built.stderr);
     let held: Vec<_> = found
         .profiles
         .iter()
-        .filter_map(|p| l7r_os::tool::flock_within(&p.join(".cargo-lock"), lock_s).ok()?)
+        .filter_map(|p| karo_os::tool::flock_within(&p.join(".cargo-lock"), lock_s).ok()?)
         .collect();
     if found.sessions.is_empty() || held.len() < found.profiles.len() {
         let _ = writeln!(note, "; nothing was dropped (the linker names no crate with an incremental directory under this tree's target directory, or another cargo held the build directory for {lock_s} s). The repair: remove the crate's directories under <target>/debug/incremental/ (<crate>-*) and run again. The link's own words:");

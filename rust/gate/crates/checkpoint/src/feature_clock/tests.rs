@@ -1,6 +1,6 @@
 // The feature's clock on scratch repositories: the active feature, its first event and its reopening.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::super::now;
 use super::super::tests::{bare, commit, feature, put, real_repo};
@@ -49,7 +49,7 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
     assert_eq!(feature_start(&r, "900-x"), None);
     put(
         &r,
-        ".git/l7r-events/900-x.jsonl",
+        ".git/karo-events/900-x.jsonl",
         "{\"t\": \"1970-01-01T00:01:00Z\"}\n{\"t\": 5}\n",
     );
     assert_eq!(first_event(&r, "900-x"), Some(60.0));
@@ -63,7 +63,7 @@ fn the_start_is_the_first_event_or_the_last_reopening() {
     };
     assert_eq!(reopened_at(90.0), Some(90.0));
     assert_eq!(reopened_at(30.0), Some(60.0));
-    put(&r, ".git/l7r-events/900-y.jsonl", "not json\n");
+    put(&r, ".git/karo-events/900-y.jsonl", "not json\n");
     assert_eq!(first_event(&r, "900-y"), None);
 }
 
@@ -75,14 +75,14 @@ fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
     let r = bare("start-aside");
     put(
         &r,
-        ".git/l7r-events/900-x.jsonl",
+        ".git/karo-events/900-x.jsonl",
         "{\"ev\": \"Phase\", \"t\": \"1970-01-01T00:00:30Z\"}\n{\"ev\": \"BgEnd\", \"t\": \"1970-01-01T00:00:40Z\"}\n\
          {\"ev\": \"PreToolUse\", \"t\": \"1970-01-01T00:01:00Z\"}\n",
     );
     assert_eq!(first_event(&r, "900-x"), Some(60.0));
     put(
         &r,
-        ".git/l7r-events/900-y.jsonl",
+        ".git/karo-events/900-y.jsonl",
         "{\"ev\": \"Phase\", \"t\": \"1970-01-01T00:00:30Z\"}\n",
     );
     assert_eq!(first_event(&r, "900-y"), None);
@@ -94,8 +94,8 @@ fn a_phase_or_a_bgend_line_is_never_the_feature_s_start() {
 #[test]
 fn the_start_reads_the_log_only_to_its_first_event() {
     let r = bare("start-first-line");
-    let path = r.join(".git/l7r-events/900-x.jsonl");
-    put(&r, ".git/l7r-events/900-x.jsonl", "");
+    let path = r.join(".git/karo-events/900-x.jsonl");
+    put(&r, ".git/karo-events/900-x.jsonl", "");
     let mut bytes = b"{\"ev\": \"Phase\", \"t\": \"1970-01-01T00:00:30Z\"}\n{\"t\": \"1970-01-01T00:01:00Z\"}\n".to_vec();
     bytes.extend_from_slice(b"\xff\xfe not text\n");
     std::fs::write(&path, &bytes).unwrap();

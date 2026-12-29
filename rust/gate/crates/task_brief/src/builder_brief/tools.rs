@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_text::measurements;
+use karo_text::measurements;
 
 // The measure subcommands a measurement of the session's own time and load starts from, as the line names them.
 pub const TOOLS: &str = "`make task-time`, `make measure-compare A= B=`, `make census SECONDS=` (run_in_background), `make sampler-report`, `make tier-counts`, `make where-time F=`";
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn a_script_is_named_by_the_words_its_record_shares_with_the_line() {
-        let d = l7r_gate_core::checks::scratch("brief-tools");
+        let d = karo_gate_core::checks::scratch("brief-tools");
         let root = d.join("clone");
         let put = |rel: &str| {
             let p = root.join(rel);

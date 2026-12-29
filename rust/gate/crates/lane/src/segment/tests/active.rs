@@ -6,8 +6,8 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use crate::asks::tests::repo;
-use l7r_gate_core::ci::fixtures::put;
-use l7r_queue::handout::idle::at_work::LIVE_S;
+use karo_gate_core::ci::fixtures::put;
+use karo_queue::handout::idle::at_work::LIVE_S;
 use serde_json::json;
 
 use super::super::active::{asking_s, count, Active};
@@ -38,12 +38,12 @@ fn process(root: &Path, pid: &str, program: &str, to: &Path) {
 
 // The event log's file `name` under the repository's git directory, holding `text`.
 fn events(root: &Path, name: &str, text: &str) {
-    put(root, &format!(".git/l7r-events/{name}"), text);
+    put(root, &format!(".git/karo-events/{name}"), text);
 }
 
 // The builders active now, none of them the lane's own, by the processes of the fake `/proc` (absent until a test makes one).
 fn read(root: &Path) -> Active {
-    let logs = l7r_lane::lane_wake::Reading::new(root.join(".git"));
+    let logs = karo_lane::lane_wake::Reading::new(root.join(".git"));
     let a = count(
         &logs,
         &root.join("proc"),
@@ -80,7 +80,7 @@ fn a_held_tree_is_active_by_a_recent_line_carrying_it() {
     // a file last written before the window is not opened, its lines whatever they say
     events(root, "477-lane.jsonl", &line(root, "b2", 5));
     assert_eq!(now(root), 1);
-    let file = root.join(".git/l7r-events/477-lane.jsonl");
+    let file = root.join(".git/karo-events/477-lane.jsonl");
     let f = std::fs::File::options().write(true).open(file).unwrap();
     f.set_modified(SystemTime::now() - Duration::from_secs(LIVE_S * 2))
         .unwrap();
@@ -171,7 +171,7 @@ fn a_held_tree_whose_every_task_is_on_hold_is_waiting_not_empty() {
     put(root, ".git/builder-pool.json", &format!("{registry:#}"));
     let hold = |task: &str, until: Option<u64>| {
         let name = [format!("491 {task}")];
-        l7r_lane::pool_hold::set_until(&common, &name, ("until T39 lands", "u"), until).unwrap();
+        karo_lane::pool_hold::set_until(&common, &name, ("until T39 lands", "u"), until).unwrap();
     };
     assert_eq!(read(root).empty, ["b9", "b1", "b2"]);
     hold("T50", None);
@@ -200,7 +200,7 @@ fn a_held_tree_whose_builder_asked_the_session_is_not_empty() {
     let registry = json!({"trees": [held("light3", "T90"), held("b1", "T91"), held("b2", "T92"), held("b3", "T93")]});
     put(root, ".git/builder-pool.json", &format!("{registry:#}"));
     let report = |task: &str, field: &str, secs: u64| {
-        let rel = format!(".git/l7r-reports/524-{task}.md");
+        let rel = format!(".git/karo-reports/524-{task}.md");
         put(
             root,
             &rel,
@@ -254,20 +254,20 @@ fn a_held_tree_answered_or_waiting_on_a_named_event_is_waiting() {
             .unwrap();
     };
     for task in ["S1911", "S1900", "S1", "S2"] {
-        let rel = format!(".git/l7r-reports/standalone-{task}.md");
+        let rel = format!(".git/karo-reports/standalone-{task}.md");
         let text = "STATE: stopped\nFOR THE SESSION: clear the ref?\n";
         write(&rel, text, 2100);
         // its builder's own
-        let rel = format!(".git/l7r-handoffs/standalone-{task}-build.md");
+        let rel = format!(".git/karo-handoffs/standalone-{task}-build.md");
         write(&rel, "where it stands", 2050);
     }
     assert_eq!(read(root).asking, ["b12", "b1", "b2", "b3"]);
-    let notes = ".git/l7r-handoffs/standalone-S1911-notes.md";
+    let notes = ".git/karo-handoffs/standalone-S1911-notes.md";
     write(notes, "clear it", 60);
     let early = |task: &str, until: Option<&str>| json!({"utc": stamp(1900), "event": "move", "move": "run-early", "task": format!("standalone {task}"), "until": until});
     let lane = [early("S1", Some("2999-01-01T00:00:00Z")), early("S2", None)];
     let lane: String = lane.iter().map(|l| format!("{l}\n")).collect();
-    put(root, ".git/l7r-lane/lane.jsonl", &lane);
+    put(root, ".git/karo-lane/lane.jsonl", &lane);
     let a = read(root);
     assert_eq!(a.waiting, ["b2", "b12"]);
     assert_eq!(a.asking, ["b1", "b3"]);
@@ -308,7 +308,7 @@ fn an_empty_tree_is_said_with_its_task_and_why_nobody_works_on_it() {
         ("524-T2", "STOP POINT met; refused: its tick"),
         ("524-T3", "NOT met: its trial"),
     ] {
-        let rel = format!(".git/l7r-reports/{name}.md");
+        let rel = format!(".git/karo-reports/{name}.md");
         put(
             root,
             &rel,
@@ -363,7 +363,7 @@ fn a_tree_under_restart_review_or_held_idle_is_named_not_counted() {
     ];
     let write = |lane: &[serde_json::Value]| {
         let text: String = lane.iter().map(|l| l.to_string() + "\n").collect();
-        put(root, ".git/l7r-lane/lane.jsonl", &text);
+        put(root, ".git/karo-lane/lane.jsonl", &text);
     };
     write(&lane);
     let b7_empty = || {

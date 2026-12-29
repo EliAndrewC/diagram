@@ -5,11 +5,11 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::STAGING;
-use l7r_queue::builder_queue::{policy, readings};
-use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::task_view;
-use l7r_text::names::key_of;
+use karo_gate_land_base::branches::STAGING;
+use karo_queue::builder_queue::{policy, readings};
+use karo_records::features::lookup::{features, At, Which};
+use karo_records::features::task_view;
+use karo_text::names::key_of;
 
 // The folder of the standalone tasks, which no listing of the features holds.
 const HOME: &str = "standalone-tasks";

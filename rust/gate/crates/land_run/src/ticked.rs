@@ -4,8 +4,8 @@
 // rest. Where every task is ticked it drops them all and lands with no task, by hand or as a lane batch: that is the normal case.
 //
 // It is read after the done commits are carried, since `carry_done` reads the dropped task's done ref too, and before the first
-// pass. A task is ticked as the tick and the lane read one: `l7r_records::features::tasks::archived` in
-// `l7r_records::features::tasks::all_text` (tasks.md, tasks-done.md and its archive parts). The root tasks.md and tasks-done.md
+// pass. A task is ticked as the tick and the lane read one: `karo_records::features::tasks::archived` in
+// `karo_records::features::tasks::all_text` (tasks.md, tasks-done.md and its archive parts). The root tasks.md and tasks-done.md
 // alone would miss a box archived into an `archive/tasks-done/` part. The lane's fix hold reads a box by the same text (`ticked` in
 // `rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs`), so the hold and this pass agree on what is ticked.
 //
@@ -37,10 +37,10 @@ pub(super) fn drop_ticked(
 ) -> (Vec<Group>, Vec<String>) {
     let mut kept = Vec::new();
     let mut notes = Vec::new();
-    let mut at = snapshot.map(|(root, sha)| l7r_records::features::tasks::TextsAt::new(root, sha));
+    let mut at = snapshot.map(|(root, sha)| karo_records::features::tasks::TextsAt::new(root, sha));
     for g in groups {
         // the reader the tick uses: the open and archived text, archive parts included
-        let mut text = l7r_records::features::tasks::all_text(&g.d).unwrap_or_default();
+        let mut text = karo_records::features::tasks::all_text(&g.d).unwrap_or_default();
         // and the batch's snapshot's, where the box was ticked on develop
         if let Some(at) = at.as_mut() {
             text.push('\n');
@@ -50,7 +50,7 @@ pub(super) fn drop_ticked(
             .tasks
             .iter()
             .cloned()
-            .partition(|t| l7r_records::features::tasks::archived(&text, t));
+            .partition(|t| karo_records::features::tasks::archived(&text, t));
         notes.extend(ticked.iter().map(|t| {
             format!(
                 "land: {} is already ticked - dropped from this landing's tick, its change landed with the rest (461 T254)",

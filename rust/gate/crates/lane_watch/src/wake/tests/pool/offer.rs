@@ -4,9 +4,9 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_gate_task_tree::told;
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_lane::owed_due;
+use karo_gate_task_tree::told;
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_lane::owed_due;
 use serde_json::json;
 
 use super::super::super::offer::{Offer, GRACE_S};
@@ -173,7 +173,7 @@ fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
 // is read here through the verdicts that `make builder-next` gives. An owed item ends the wait, so that the test does not spin.
 #[test]
 fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
-    use l7r_queue::builder_queue::{Idle, Verdict};
+    use karo_queue::builder_queue::{Idle, Verdict};
 
     use super::super::super::offer::named;
     let t = told::dir("lane-wake-offer-repair");
@@ -189,7 +189,7 @@ fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
             why: String::new(),
             unlisted: Vec::new(),
             next: next.iter().map(|n| (*n).to_owned()).collect(),
-            pick: l7r_queue::handout::Pick::default(),
+            pick: karo_queue::handout::Pick::default(),
             passed: Vec::new(),
             owed: Vec::new(),
         })

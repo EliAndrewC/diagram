@@ -3,8 +3,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::iso::epoch;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::iso::epoch;
 
 use super::known::{cut, Figure, Known};
 use super::pool::{hand_ins, read, researched, researched_for, unpriced, weighed, HandIn, Kind};
@@ -12,7 +12,7 @@ use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Wor
 use super::{cli, compared, stamp};
 use crate::checks::scratch;
 use crate::Reply;
-use l7r_gate_measure_usage::measure::usage_log::price::Cost;
+use karo_gate_measure_usage::measure::usage_log::price::Cost;
 
 const NOW: &str = "2026-12-26T06:00:00Z";
 
@@ -414,7 +414,7 @@ fn two_short_periods_alike_by_chance_cannot_tell_and_the_higher_count_is_kept() 
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
     put(&root, ".git/builder-pool.log", &format!("{log}{done}\n"));
     let spent = r#"{"utc":"2026-12-26T05:30:00Z","feature":"standalone","tasks":["S1"],"parts":[{"model":"claude-opus-5-7","tokens":{"fresh":1000}}]}"#;
-    put(&root, ".git/l7r-events/usage/usage.jsonl", spent);
+    put(&root, ".git/karo-events/usage/usage.jsonl", spent);
     let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
     for words in [&two[..], &["--matters", "2"]] {
         let said = ask(&root, words).stdout;
@@ -500,7 +500,7 @@ fn a_steady_pool_gives_the_other_three_words_and_the_settings_that_moved() {
 fn a_settings_commit_inside_the_span_is_listed() {
     let root = scratch("how-sure-settings");
     git(&root, &["init", "-q"]);
-    l7r_os::testkit::knobs::write(&root, "{}\n");
+    karo_os::testkit::knobs::write(&root, "{}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "chore: tiers builders=12"]);
     let when: f64 = git(&root, &["log", "-1", "--format=%ct"])

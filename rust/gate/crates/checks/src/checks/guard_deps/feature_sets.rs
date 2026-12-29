@@ -17,7 +17,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git_show;
+use karo_gate_core::record::repo::git_show;
 
 use super::{manifests, uncommented};
 use crate::checks::documents::files_under;
@@ -25,7 +25,7 @@ use crate::checks::{git_z, Outcome};
 
 // The name the runs of `cli` are recorded under in the `usage_log`.
 pub(in crate::checks) const USAGE_LOG_TOOL: &str = "check-feature-sets";
-const USAGE: &str = "usage: l7r-gate check feature-sets --delta ROOT\n";
+const USAGE: &str = "usage: karo-gate check feature-sets --delta ROOT\n";
 
 // What a manifest says of its crate.
 #[derive(Clone, Default)]
@@ -193,7 +193,7 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
 const TOLD_APART: (&str, &str, &str) = (
     "testkit",
     "rust/gate/crates/core/src/program.rs",
-    "`l7r_gate_core::program::real()` or `env()`",
+    "`karo_gate_core::program::real()` or `env()`",
 );
 
 // Each source under `root/rust` that says so elsewhere, with the mend.
@@ -225,8 +225,8 @@ fn asked_of_the_compiler(root: &Path) -> Vec<String> {
 
 // The crate whose `env` tells a program from a test by what its `main` said, and the two ways a `main` says it: itself, or by the gate
 // programs' common `main`, which does.
-const TOLD_BY: &str = "l7r_text";
-const SAYS: [&str; 2] = ["::started();", "l7r_gate_program::main("];
+const TOLD_BY: &str = "karo_text";
+const SAYS: [&str; 2] = ["::started();", "karo_gate_program::main("];
 
 // Each program that links [`TOLD_BY`] and does not say that it is one: it would read a test's empty environment (S1123).
 fn unsaid(root: &Path, crates: &BTreeMap<String, Crate>) -> Vec<String> {
@@ -241,7 +241,7 @@ fn unsaid(root: &Path, crates: &BTreeMap<String, Crate>) -> Vec<String> {
                 continue;
             }
             bad.push(format!(
-                "{}: a program that links `{TOLD_BY}` and never says it is one is taken for a test, and reads none of its environment - open its `main` with `{TOLD_BY}::env::started();` (a gate program: `l7r_gate_core::program::started();`)",
+                "{}: a program that links `{TOLD_BY}` and never says it is one is taken for a test, and reads none of its environment - open its `main` with `{TOLD_BY}::env::started();` (a gate program: `karo_gate_core::program::started();`)",
                 main.strip_prefix(root).unwrap_or(&main).display()
             ));
         }
@@ -287,14 +287,14 @@ fn too_few(crates: &BTreeMap<String, Crate>) -> Option<String> {
 
 // Every manifest under `root/rust` that differs from the one at `base`, one new to git and one gone among them; None where git cannot say.
 fn changed(root: &Path, base: &str) -> Option<Vec<String>> {
-    let since = l7r_base::untracked::since(root, base);
+    let since = karo_base::untracked::since(root, base);
     let mut args = vec!["diff", "--name-only", "--no-renames", "-z"];
     args.extend(since.iter().map(String::as_str));
     args.extend(["--", "rust"]);
     let mut out = git_z(root, &args)?;
     // a diff against a tree read whole names a new file itself
     if since.len() == 1 {
-        out.extend(l7r_base::untracked::under(root, &["rust"]));
+        out.extend(karo_base::untracked::under(root, &["rust"]));
     }
     out.retain(|p| p.ends_with("/Cargo.toml"));
     Some(out)
@@ -319,8 +319,8 @@ fn before(
     out
 }
 
-// `l7r-gate check feature-sets --delta ROOT`, a step of `make builder-checks` where a manifest changed: the splits this change makes,
-// before anything compiles with them. The base is the hand-in's (`L7R_DELTA_BASE`), else the merge base with `develop`. A split that stood
+// `karo-gate check feature-sets --delta ROOT`, a step of `make builder-checks` where a manifest changed: the splits this change makes,
+// before anything compiles with them. The base is the hand-in's (`KARO_DELTA_BASE`), else the merge base with `develop`. A split that stood
 // at the base is another change's to mend, so it is counted and refuses nothing here; `make static` refuses each.
 // PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 pub(in crate::checks) fn cli(args: &[String]) -> Outcome {
@@ -328,7 +328,7 @@ pub(in crate::checks) fn cli(args: &[String]) -> Outcome {
         [flag, root] if flag == "--delta" => Path::new(root),
         _ => return Outcome::usage(USAGE),
     };
-    let base = Some(l7r_gate_core::delta_base::of(root))
+    let base = Some(karo_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let Some(changed) = changed(root, &base) else {
@@ -428,7 +428,7 @@ mod tests {
     // Asserts RUST_BUILD_SETTINGS.one_feature_set.
     #[test]
     fn code_a_program_alone_has_is_refused_but_where_the_two_are_told_apart() {
-        let root = l7r_os::tempdir::TempDir::new("feature-sets-apart");
+        let root = karo_os::tempdir::TempDir::new("feature-sets-apart");
         let off = "#[cfg(not(any(test, feature = \"testkit\")))]\nfn a() {}\n";
         for (name, text) in [
             (TOLD_APART.1, off),
@@ -462,7 +462,7 @@ mod tests {
     }
 
     // A repository of 33 crates, `a` and `b` both on `low`, whose `kit` neither turns on; committed, and the delta's base.
-    fn workspace(tag: &str) -> l7r_os::tempdir::TempDir {
+    fn workspace(tag: &str) -> karo_os::tempdir::TempDir {
         let dir = repo(tag);
         put(&dir, "rust/Cargo.toml", "[workspace]\n");
         let low = "[package]\nname = \"low\"\n[features]\nkit = []\n";
@@ -506,10 +506,10 @@ mod tests {
         assert_eq!(got.stdout, "check-feature-sets: 4 manifest(s) changed, no library given a second feature set (34 crates read, 0 split(s) stood before)\n");
         // by the reading of the tree handed on: the same, the new one counted once, and the disk not scanned for one
         let told = reading(&dir);
-        l7r_base::untracked::scans();
-        let by_read = l7r_base::untracked::given(&told, || asked(&dir));
+        karo_base::untracked::scans();
+        let by_read = karo_base::untracked::given(&told, || asked(&dir));
         assert_eq!(by_read.stdout, got.stdout);
-        assert_eq!(l7r_base::untracked::scans(), 0);
+        assert_eq!(karo_base::untracked::scans(), 0);
     }
 
     // Would catch a builder refused for a split that stood before its change, a crate taken out read as one that stands, and a tree
@@ -551,10 +551,10 @@ mod tests {
         };
         put(
             &dir,
-            "rust/l7r_text/Cargo.toml",
-            "[package]\nname = \"l7r_text\"\n",
+            "rust/karo_text/Cargo.toml",
+            "[package]\nname = \"karo_text\"\n",
         );
-        on("mid", "dependencies", "l7r_text");
+        on("mid", "dependencies", "karo_text");
         for name in ["mute", "says", "common"] {
             on(name, "dependencies", "mid");
         }
@@ -566,12 +566,12 @@ mod tests {
         put(
             &dir,
             "rust/says/src/main.rs",
-            "fn main() {\n    l7r_text::env::started();\n}\n",
+            "fn main() {\n    karo_text::env::started();\n}\n",
         );
         put(
             &dir,
             "rust/common/src/main.rs",
-            "fn main() {\n    l7r_gate_program::main(\n    );\n}\n",
+            "fn main() {\n    karo_gate_program::main(\n    );\n}\n",
         );
         let got = unsaid(&dir, &read_all(&dir));
         let named: Vec<_> = got.iter().filter_map(|l| l.split(':').next()).collect();

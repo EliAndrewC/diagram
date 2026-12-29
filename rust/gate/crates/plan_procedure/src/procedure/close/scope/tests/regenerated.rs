@@ -39,10 +39,10 @@ fn another_ident_s_refs_as_regenerated_is_in_scope_and_a_hand_edit_is_not() {
     );
     // what a command built in the checkout, under its name in the build cache, goes with it
     let aside = format!(
-        "/l7r-close-refs-{}/scripts/gates/l7r-gate.sh",
+        "/karo-close-refs-{}/scripts/gates/karo-gate.sh",
         std::process::id()
     );
-    let built = l7r_os::tool::gate_binary_in(std::path::Path::new(&aside), None).unwrap();
+    let built = karo_os::tool::gate_binary_in(std::path::Path::new(&aside), None).unwrap();
     std::fs::create_dir_all(&built).unwrap();
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
     assert!(!built.exists());

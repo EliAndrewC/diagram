@@ -2,7 +2,7 @@
 // at 5 s, is priced again from its agent's transcript under `HOME`; a hand-in that took `HOME` from the process would look for it among the
 // machine's own.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{handed, World, FEATURE, MSG, STAGING, WORK};
 
@@ -35,9 +35,9 @@ fn a_hand_in_prices_its_plan_review_from_the_home_it_is_given() {
         _ => String::new(),
     };
     let args = ["T01".to_owned(), FEATURE.to_owned()];
-    handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
-    let dir = l7r_records::ledger::folder::DIR;
-    let row = l7r_gate_core::ci::fixtures::git(&w.root, &["grep", "task T01", STAGING, "--", dir]);
+    handed(&karo_gate_land::hand_in_with(&args, &w.tree, &var));
+    let dir = karo_records::ledger::folder::DIR;
+    let row = karo_gate_core::ci::fixtures::git(&w.root, &["grep", "task T01", STAGING, "--", dir]);
     assert!(
         row.contains("| 42 s |") && !row.contains("| 5 s |"),
         "{row}"
@@ -70,8 +70,8 @@ fn a_hand_in_s_commit_names_the_model_of_the_session_it_is_given() {
             _ => String::new(),
         };
         let args = ["T01".to_owned(), FEATURE.to_owned()];
-        handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
-        let commits = l7r_gate_core::ci::fixtures::git(&w.root, &["log", "--format=%B", STAGING]);
+        handed(&karo_gate_land::hand_in_with(&args, &w.tree, &var));
+        let commits = karo_gate_core::ci::fixtures::git(&w.root, &["log", "--format=%B", STAGING]);
         let trailer = format!("Co-Authored-By: {name} <noreply@anthropic.com>");
         assert!(commits.contains(&trailer), "{commits}");
     }

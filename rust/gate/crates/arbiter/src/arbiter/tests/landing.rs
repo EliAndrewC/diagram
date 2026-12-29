@@ -3,7 +3,7 @@
 // landing is refused by the open fix. `LANDING=<task>` takes a fix whose files and test are committed in the clone and leaves it open
 // with a pending row that names the task; a hand-in's fix has its done row.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -15,7 +15,7 @@ const TEST: &str = "rust/x/src/tests.rs";
 const FIX: &str = "rust/x/src/x.rs";
 
 // An open fix `ask:e1` in 999-x, whose T01 is open and T02 ticked, and the fix's file and test written but not committed.
-fn fixture(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+fn fixture(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
     let root = clone_at(tag);
     std::fs::write(
         root.join("specs/open/features/999-x/arbiter.jsonl"),
@@ -48,7 +48,7 @@ fn pending(root: &Path) -> Value {
 
 // The rows of `feature`'s rulings under `root`, oldest first.
 fn rows(root: &Path, feature: &str) -> Vec<Value> {
-    l7r_records::features::rulings::text(&root.join("specs/open/features").join(feature))
+    karo_records::features::rulings::text(&root.join("specs/open/features").join(feature))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -138,7 +138,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
 
 // The task's own hand-in records the fix where it stands uncommitted, the hand-in's commit carrying it.
 fn at_hand_in(root: &Path, trigger: &str, note: &str, test: &str) -> Result<(), String> {
-    let rooted = l7r_text::env::Rooted::with(root, &[]);
+    let rooted = karo_text::env::Rooted::with(root, &[]);
     let files = [FIX.to_owned(), TEST.to_owned()];
     crate::arbiter::pend_at_hand_in(&rooted, trigger, (note, test), ("999", "T01"), &files)
 }
@@ -174,7 +174,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         assert_eq!(rows(&root, "999-x").len(), 1);
     }
     // a ticked task settles a committed fix at once, never a hand-in's, which stands uncommitted
-    let rooted = l7r_text::env::Rooted::with(&root, &[]);
+    let rooted = karo_text::env::Rooted::with(&root, &[]);
     let said = ("the fix built here", TEST);
     let why =
         crate::arbiter::pend_at_hand_in(&rooted, "ask:e1", said, ("999", "T02"), &[FIX.to_owned()])
@@ -199,14 +199,14 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
     );
     assert_eq!(rows(&root, "999-x").len(), 2);
     // ...but another task's hand-in of it, the fix done, is refused
-    let rooted = l7r_text::env::Rooted::with(&root, &[]);
+    let rooted = karo_text::env::Rooted::with(&root, &[]);
     let other = crate::arbiter::pend_at_hand_in(&rooted, "ask:e1", said, ("999", "T03"), &[]);
     assert!(other.unwrap_err().contains("no open tooling fix"));
 }
 
 // [`fixture`] with the fix committed and a second feature, 998-y, whose T05 is open and T06 ticked (archived): the fix's ruling
 // stands in 999-x, its task in 998-y.
-fn across(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+fn across(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
     let root = fixture(tag);
     committed(&root, FIX);
     committed(&root, TEST);
@@ -322,7 +322,7 @@ fn a_fix_ruled_with_the_standalone_tasks_is_found_and_so_is_one_of_them() {
     // the hand-in finds the fix, and its rerun the row that the first pass left
     at_hand_in(&root, "ask:s7", "the fix built here", TEST).unwrap();
     let named = |row: &Value| (row["fix_of"].clone(), row["task"].clone());
-    let alone = l7r_records::features::rulings::text(&home);
+    let alone = karo_records::features::rulings::text(&home);
     let last: Value = serde_json::from_str(alone.lines().last().unwrap()).unwrap();
     assert_eq!(named(&last), (json!("ask:s7"), json!("999 T01")));
     let settled = "{\"fix_of\": \"ask:s7\", \"status\": \"done\", \"task\": \"999 T01\"}\n";
@@ -347,7 +347,7 @@ fn landing_on_a_ticked_task_settles_the_fix_now() {
         "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written beside its ruling in feature 999\n"
     );
     assert!(open_fixes(&root.join("specs/open/features/999-x")).is_empty());
-    let log = l7r_records::features::rulings::text(&root.join("specs/open/features/999-x"));
+    let log = karo_records::features::rulings::text(&root.join("specs/open/features/999-x"));
     let row: Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
     assert_eq!(row["fix_of"], "ask:e1");
     assert_eq!(row["status"], "done");
@@ -400,7 +400,7 @@ fn a_hand_in_finds_a_ruling_held_back_in_the_clone_and_names_its_route() {
     )
     .unwrap();
     let pool = pool_of(&root, "pool");
-    let rooted = l7r_text::env::Rooted::with(&pool, &[]);
+    let rooted = karo_text::env::Rooted::with(&pool, &[]);
     let said = ("the fix built here", TEST);
     let files = [TEST.to_owned()];
     // found in the clone, and refused: its done row cannot ride the hand-in's commit, whose tree has no 998-y, and the route is named

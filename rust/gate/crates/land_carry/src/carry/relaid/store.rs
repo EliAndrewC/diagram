@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::spawn;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::spawn;
+use karo_os::tempdir::TempDir;
 
 use super::Sides;
 
@@ -28,7 +28,7 @@ impl<'a> Store<'a> {
     pub fn new(root: &'a Path) -> Self {
         Self {
             root,
-            dir: TempDir::new("l7r-relaid"),
+            dir: TempDir::new("karo-relaid"),
         }
     }
 

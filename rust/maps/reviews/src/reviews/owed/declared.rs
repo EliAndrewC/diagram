@@ -12,10 +12,10 @@ use serde_json::Value;
 use super::{found, pool_map_names, re, safe, Tree, Unit, DECLARED};
 use crate::record::bundle::py_repr;
 use crate::reviews::git;
-use l7r_gate_core::difflib::ratio;
-use l7r_gate_core::spec_dir;
-use l7r_records::features::stood::Stood;
-use l7r_records::features::task_view;
+use karo_gate_core::difflib::ratio;
+use karo_gate_core::spec_dir;
+use karo_records::features::stood::Stood;
+use karo_records::features::task_view;
 
 // a line with nothing after its colon is read too, so `- placement-changed:` is refused with its form, never passed over
 static OCCASION: LazyLock<Regex> =
@@ -64,7 +64,7 @@ fn read_strict(path: &Path) -> String {
 
 // Feature directory `dir`'s open tasks.
 fn boxes_strict(dir: &Path) -> String {
-    let text = l7r_records::features::task_view::open_tasks(dir);
+    let text = karo_records::features::task_view::open_tasks(dir);
     crate::record::repo::universal(&text)
 }
 
@@ -123,7 +123,7 @@ fn active_features(
             found.insert(s.dir.clone());
         }
     }
-    let pointer = std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
+    let pointer = std::fs::read_to_string(karo_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .and_then(|v| {
@@ -132,7 +132,7 @@ fn active_features(
         })
         .unwrap_or_default();
     if !pointer.is_empty() {
-        let pointer = l7r_records::features::lookup::pointed(root, &pointer);
+        let pointer = karo_records::features::lookup::pointed(root, &pointer);
         if found_box(&boxes_strict(&root.join(&pointer))) {
             found.insert(pointer);
         }
@@ -148,7 +148,7 @@ fn active_features(
             continue;
         };
         let dir = spec_dir::dir(root, name);
-        if !l7r_records::features::spec_dir::has_tasks(&dir) {
+        if !karo_records::features::spec_dir::has_tasks(&dir) {
             continue;
         }
         let rel = spec_dir::rel(root, name);
@@ -232,7 +232,7 @@ pub fn occasions_section(text: &str) -> Option<Vec<(String, String)>> {
 }
 
 // The `Occasion: <kind>: <argument>` lines of the delta's own commit messages - where a tweak declares - and of the message a
-// hand-in's commit will carry (`l7r_gate_core::pending_message`), since a hand-in is judged before that commit exists.
+// hand-in's commit will carry (`karo_gate_core::pending_message`), since a hand-in is judged before that commit exists.
 // PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 fn commit_occasions(root: &Path, base: &str) -> Vec<(String, String)> {
     let log = if base.is_empty() {
@@ -240,7 +240,7 @@ fn commit_occasions(root: &Path, base: &str) -> Vec<(String, String)> {
     } else {
         git(root, &["log", "--format=%B", &format!("{base}..HEAD")]).unwrap_or_default()
     };
-    let log = format!("{log}\n{}", l7r_gate_core::pending_message::text());
+    let log = format!("{log}\n{}", karo_gate_core::pending_message::text());
     splitlines(&log)
         .into_iter()
         .filter_map(|line| {
@@ -634,7 +634,7 @@ fn started_answers(
         let task = match started {
             Some(s) if *f == s.dir => s.task.clone(),
             Some(_) => continue,
-            None => l7r_records::features::active_task(&root.join(f)).unwrap_or_default(),
+            None => karo_records::features::active_task(&root.join(f)).unwrap_or_default(),
         };
         if task.is_empty() {
             continue;
@@ -648,13 +648,13 @@ fn started_answers(
         ));
         // the archived tasks at the base: tasks-done.md, or its parts under archive/
         let home = shown.stood.dir(f).trim_end_matches('/').to_owned();
-        let record = l7r_records::features::archive::TASKS_DONE;
+        let record = karo_records::features::archive::TASKS_DONE;
         let held = spec_dir::record_at(root, shown.base, &home, &[], record);
-        let done = l7r_records::features::archive::text(&|rel| held.get(rel).cloned(), record);
+        let done = karo_records::features::archive::text(&|rel| held.get(rel).cloned(), record);
         // and the closed ones that are files of their own (S1612)
         let home = home.strip_prefix("specs/").unwrap_or(&home);
         let own = task_view::of_revision(root, shown.base, &[home]).concat();
-        let done = l7r_records::features::tasks::joined(&done, &task_view::lines(&own, false));
+        let done = karo_records::features::tasks::joined(&done, &task_view::lines(&own, false));
         if found(&ticked, &boxes_at(shown, f)) || found(&ticked, &done) {
             return (
                 false,

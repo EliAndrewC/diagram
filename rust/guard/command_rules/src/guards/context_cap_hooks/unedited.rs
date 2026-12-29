@@ -14,8 +14,8 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::json;
 
-use l7r_hooks::protocol::{Answer, OnPass};
-use l7r_lane_facts::builder_brief::{parse, Marker};
+use karo_hooks::protocol::{Answer, OnPass};
+use karo_lane_facts::builder_brief::{parse, Marker};
 
 // The context, in tokens, past which a builder with no edit made is told so, under the default cap. Of the builders at
 // 200,000 or more at their first edit 77% passed the cap, against 33% of those from 150,000.
@@ -42,7 +42,7 @@ pub(super) struct Look {
 // PROCESS: BUILDER_CONTEXT_CAP.unedited_told
 pub(super) fn look(b: &super::Builder, tokens: u64, tool: &str) -> Option<Look> {
     let mark = super::common_of(&b.tree)
-        .join("l7r-said")
+        .join("karo-said")
         .join(format!("{}.unedited", b.agent));
     if mark.exists() || matches!(tool, "Edit" | "Write" | "NotebookEdit") {
         return None;
@@ -71,9 +71,9 @@ fn parted(brief: &str) -> Option<Marker> {
 // counts, as every change does where `began` is no time.
 fn edited(tree: &Path, began: &str) -> bool {
     let second = began.split('.').next().unwrap_or_default();
-    let began = l7r_os::iso::epoch(&format!("{second}Z")).max(0.0);
+    let began = karo_os::iso::epoch(&format!("{second}Z")).max(0.0);
     let since = UNIX_EPOCH + Duration::from_secs_f64(began);
-    l7r_base::untracked::moved(tree).iter().any(|p| {
+    karo_base::untracked::moved(tree).iter().any(|p| {
         std::fs::symlink_metadata(tree.join(p))
             .and_then(|m| m.modified())
             .map_or(true, |t| t >= since)
@@ -87,7 +87,7 @@ pub(super) fn marked(mark: &Path) -> Answer {
         apply: |with| {
             let mark = PathBuf::from(super::text(with, "mark"));
             let _ = mark.parent().map(std::fs::create_dir_all);
-            let _ = l7r_os::file_swap::put(&mark, b"");
+            let _ = karo_os::file_swap::put(&mark, b"");
         },
         with: json!({ "mark": mark }),
     })

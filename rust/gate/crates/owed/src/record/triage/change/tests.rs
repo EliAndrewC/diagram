@@ -391,7 +391,7 @@ the classic stable, and the one door is a GUESS.</li>\n";
 fn added_to(page: &str, block: &str) -> (Change, Vec<String>) {
     let (old, fresh) = (format!("{page}</ul>"), format!("{page}{block}</ul>"));
     let c = change(&old, &fresh);
-    let now = l7r_maps_record::pages::read_page(&fresh)
+    let now = karo_maps_record::pages::read_page(&fresh)
         .blocks
         .into_iter()
         .map(|b| b.words)

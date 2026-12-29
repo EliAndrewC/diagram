@@ -41,7 +41,7 @@ pub struct Extra {
     // The coordinator's wakes by kind ([`wakes`](super::wakes)).
     pub wakes: super::wakes::Wakes,
     // How busy the machine was in the window, where the sampler has it.
-    pub load: Option<l7r_lane_facts::machine_load::Load>,
+    pub load: Option<karo_lane_facts::machine_load::Load>,
 }
 
 // THE BUNDLES: for each landed task that was built together with others, all the tasks of that group. Two kinds of group are found:

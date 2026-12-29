@@ -8,7 +8,7 @@
 // repository that two projects would share. A word that is a branch's name counts as a whole string, but not as a field's name.
 
 use fancy_regex::Regex;
-use l7r_text::regex::build;
+use karo_text::regex::build;
 use serde_json::Value;
 
 use super::paths;

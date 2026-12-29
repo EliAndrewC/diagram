@@ -1,6 +1,6 @@
 use std::cell::Cell;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::*;
@@ -20,7 +20,7 @@ fn wake(kind: &str, key: &Value) -> Value {
 #[test]
 fn the_looks_are_asked_for_every_ten_minutes_and_their_silence_is_said() {
     let dir = TempDir::new("watch-looks");
-    let lane = l7r_text::names::lane_dir(dir.path());
+    let lane = karo_text::names::lane_dir(dir.path());
     std::fs::create_dir_all(&lane).unwrap();
     let asked = Cell::new(0);
     let start = || asked.set(asked.get() + 1);
@@ -44,7 +44,7 @@ fn the_looks_are_asked_for_every_ten_minutes_and_their_silence_is_said() {
 #[test]
 fn ongoing_damage_is_logged_once_and_wakes_nobody() {
     let dir = TempDir::new("watch-damage");
-    let lane = l7r_text::names::lane_dir(dir.path());
+    let lane = karo_text::names::lane_dir(dir.path());
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(
         lane.join(DAMAGES),
@@ -67,6 +67,6 @@ fn ongoing_damage_is_logged_once_and_wakes_nobody() {
 #[test]
 fn a_run_that_cannot_start_ends_nothing() {
     let dir = TempDir::new("watch-looks-live");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(dir.path())).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(dir.path())).unwrap();
     assert!(live(dir.path(), &|_| None, T0, 3_600.0).is_empty());
 }

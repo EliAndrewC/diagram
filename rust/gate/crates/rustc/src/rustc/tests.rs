@@ -12,7 +12,7 @@ use super::{
 };
 use crate::checks::scratch;
 use crate::rustc::run::Ran;
-use l7r_os::tempdir::{Held, TempDir};
+use karo_os::tempdir::{Held, TempDir};
 
 mod across;
 mod again;
@@ -124,7 +124,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
 // A world of `root` that builds in `target` with `cargo`.
 fn world_at(root: &Path, target: &Path, cargo: String) -> World {
     World {
-        root: l7r_text::env::Rooted::with(root, &[]),
+        root: karo_text::env::Rooted::with(root, &[]),
         cargo,
         path_dir: target.to_path_buf(),
         target_override: None,
@@ -137,7 +137,7 @@ fn world_at(root: &Path, target: &Path, cargo: String) -> World {
         cover_work: None,
         make: "static".to_owned(),
         unsaid: super::phase::UNSAID,
-        began: l7r_event_log::guards::event_log_hooks::began(),
+        began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
@@ -358,29 +358,29 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
         })
     };
     // an empty `TempDir` subdirectory is not a leak: every test process that makes a `TempDir` leaves one
-    let world = leaving(&["l7r-tmp/"]);
+    let world = leaving(&["karo-tmp/"]);
     let clean = check(&world, "test", &a, false);
     assert_eq!(clean.code, 0, "{}", clean.stderr);
     let used = std::fs::read_to_string(world.target.join("tmpdir")).unwrap();
-    let under = std::env::temp_dir().join("l7r-tmp/l7r-rust-tests-a-");
+    let under = std::env::temp_dir().join("karo-tmp/karo-rust-tests-a-");
     assert!(used.trim().starts_with(&under.display().to_string()));
     assert!(!Path::new(used.trim()).exists());
     // the process's shared directory is not a leak: the runner removes it with the run's directory
     let leaky = leaving(&[
-        "l7r-leak-1/",
-        "l7r-test-scratch/",
-        "l7r-tmp/l7r-leak-3/",
-        "l7r-leak-2",
+        "karo-leak-1/",
+        "karo-test-scratch/",
+        "karo-tmp/karo-leak-3/",
+        "karo-leak-2",
     ]);
     for cmd in ["test", "test-counters", "test-no-counters"] {
         let done = check(&leaky, cmd, &a, false);
         assert_eq!(done.code, 1, "{cmd}");
         assert!(done.stderr.contains(
-            "the tests left 3 entries in their TMPDIR, which they must remove: l7r-leak-1, l7r-leak-2, l7r-tmp/l7r-leak-3"
+            "the tests left 3 entries in their TMPDIR, which they must remove: karo-leak-1, karo-leak-2, karo-tmp/karo-leak-3"
         ));
         assert!(done.stderr.contains("TempDir::new(tag)"));
     }
-    let one = leaving(&["l7r-leak"]);
+    let one = leaving(&["karo-leak"]);
     let said = check(&one, "test", &a, false).stderr;
     assert!(said.contains("left 1 entry in"));
     let used = std::fs::read_to_string(one.target.join("tmpdir")).unwrap();
@@ -389,8 +389,8 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
         if c.opens("llvm-cov report") {
             let tmp = Path::new(c.var("TMPDIR"));
             assert!(tmp.is_absolute());
-            std::fs::write(tmp.join("l7r-cover"), "").unwrap();
-            std::fs::create_dir_all(tmp.join("l7r-tmp/l7r-cover-2")).unwrap();
+            std::fs::write(tmp.join("karo-cover"), "").unwrap();
+            std::fs::create_dir_all(tmp.join("karo-tmp/karo-cover-2")).unwrap();
         }
         fakes::lcov_cargo(c)
     });
@@ -422,7 +422,7 @@ fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
         format!("{} - lines no test reaches: 3\n", source.display())
     );
     let saw = std::fs::read_to_string(world.target.join("report-saw")).unwrap();
-    assert_eq!(saw, "l7r_x-keep\n");
+    assert_eq!(saw, "karo_x-keep\n");
     let work = world.target.join("cover-a");
     assert!(!work.join("view/a").exists());
     assert!(work.join("lcov-a.info").is_file());
@@ -546,7 +546,7 @@ fn the_kept_checks_and_the_small_helpers() {
 fn the_command_line_runs_from_the_environment() {
     let reply = super::cli(&["nothing".to_owned()]);
     assert_eq!(reply.code, 2);
-    assert!(reply.stderr.contains("usage: l7r-gate rust"));
+    assert!(reply.stderr.contains("usage: karo-gate rust"));
 }
 
 #[test]
@@ -642,7 +642,7 @@ fn the_real_cargo_tests_a_real_crate() {
     }
     let target = scratch("rustc-real-target");
     let world = World {
-        root: l7r_text::env::Rooted::with(root.to_path_buf(), &[]),
+        root: karo_text::env::Rooted::with(root.to_path_buf(), &[]),
         cargo: "cargo".to_owned(),
         path_dir: target.to_path_buf(),
         target_override: None,
@@ -655,7 +655,7 @@ fn the_real_cargo_tests_a_real_crate() {
         cover_work: None,
         make: "static".to_owned(),
         unsaid: super::phase::UNSAID,
-        began: l7r_event_log::guards::event_log_hooks::began(),
+        began: karo_event_log::guards::event_log_hooks::began(),
         at_once: Box::new(|_| ()),
         slots: super::slot::Slots::off(),
         small: super::slot::Slots::off(),
@@ -679,10 +679,10 @@ fn the_real_cargo_tests_a_real_crate() {
     std::fs::write(crate_dir.join("src/lib.rs"), "pub fn moved() {}\n").unwrap();
     let words = ["check", "--quiet", super::phase::JSON];
     let ran = super::run::cargo_in(&world, &words, &crate_dir.join("Cargo.toml"), &[], None);
-    let first = l7r_gate_rustc_base::why::units(&ran.stdout);
+    let first = karo_gate_rustc_base::why::units(&ran.stdout);
     std::fs::write(crate_dir.join("src/lib.rs"), "pub fn again() {}\n").unwrap();
     let ran = super::run::cargo_in(&world, &words, &crate_dir.join("Cargo.toml"), &[], None);
-    let then = l7r_gate_rustc_base::why::units(&ran.stdout);
+    let then = karo_gate_rustc_base::why::units(&ran.stdout);
     assert_eq!((first.len(), then.len()), (1, 1), "{}", ran.stderr);
     assert!(first[0]["why"].as_str().unwrap().starts_with("none"));
     let file = then[0]["why"].as_str().unwrap();
@@ -826,7 +826,7 @@ fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused()
     let (root, a, b) = kept_crates();
     std::fs::write(
         &a,
-        "[package]\nname = \"a\"\n\n[package.metadata.l7r]\n# why\nreads = [\n  \"scripts/\",\n  \"Makefile\",\n]\n\n[dependencies]\nx = \"1\"\n",
+        "[package]\nname = \"a\"\n\n[package.metadata.karo]\n# why\nreads = [\n  \"scripts/\",\n  \"Makefile\",\n]\n\n[dependencies]\nx = \"1\"\n",
     )
     .unwrap();
     std::fs::write(
@@ -840,12 +840,12 @@ fn a_manifest_declares_what_its_tests_read_and_an_undeclared_reader_is_refused()
     for cmd in ["test", "test-counters", "cover"] {
         let refused = answer(&world, cmd, &[], false);
         assert_eq!(refused.code, 1);
-        assert_eq!(refused.stderr, "rust-checks: these crates' sources name the tree outside the crate (CARGO_MANIFEST_DIR, top(), toplevel()) but their Cargo.toml declares nothing their tests read, so a kept result could stand over a tree the tests no longer pass on:\n  rust/b/\nadd `[package.metadata.l7r]` with `reads = [\"<path>/\", ...]` (\".\" the whole tree) to each Cargo.toml\n");
+        assert_eq!(refused.stderr, "rust-checks: these crates' sources name the tree outside the crate (CARGO_MANIFEST_DIR, top(), toplevel()) but their Cargo.toml declares nothing their tests read, so a kept result could stand over a tree the tests no longer pass on:\n  rust/b/\nadd `[package.metadata.karo]` with `reads = [\"<path>/\", ...]` (\".\" the whole tree) to each Cargo.toml\n");
     }
     assert!(calls(&world).is_empty(), "refused before any cargo");
     // lint reads no tree
     assert_eq!(answer(&world, "lint", &[], false).code, 0);
-    std::fs::write(&b, "[package]\n[package.metadata.l7r]\nreads = [\".\"]\n").unwrap();
+    std::fs::write(&b, "[package]\n[package.metadata.karo]\nreads = [\".\"]\n").unwrap();
     assert!(undeclared(&both).is_empty());
 }
 

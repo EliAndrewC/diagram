@@ -22,14 +22,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::scatter;
-use l7r_gate_plan::plan::hand_fix;
-use l7r_gate_plan::plan::questions::six_answered;
-use l7r_gate_plan::plan::rule::{self, Said};
-use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::review_record::{DIR as REVIEWS, MOVED_FROM, RULE_ROUNDS, SECONDS};
-use l7r_records::features::task_file::listed;
-use l7r_records::ledger::folder;
+use karo_gate_core::scatter;
+use karo_gate_plan::plan::hand_fix;
+use karo_gate_plan::plan::questions::six_answered;
+use karo_gate_plan::plan::rule::{self, Said};
+use karo_records::features::lookup::{features, At, Which};
+use karo_records::features::review_record::{DIR as REVIEWS, MOVED_FROM, RULE_ROUNDS, SECONDS};
+use karo_records::features::task_file::listed;
+use karo_records::ledger::folder;
 use serde_json::Value;
 
 use super::usage_log;
@@ -50,7 +50,7 @@ const ATTEMPTS: &str = "Attempts";
 const ARBITER: &str = "round-arbiter";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Tasks as a page names them: `529 T04`, `F529.T04`, `483 T46, T47`, `S2005`.
@@ -515,13 +515,13 @@ fn report(root: &Path, common: &Path) -> Result<String, String> {
         + &pairs::section(&kept.rounds, &kept.seconds))
 }
 
-// `l7r-gate measure process-changes`.
+// `karo-gate measure process-changes`.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     if !args.is_empty() {
         return super::reply(String::new(), "usage: make process-changes\n".to_owned(), 2);
     }
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     match report(root, &common) {
         Ok(md) => super::reply(md, String::new(), 0),
         Err(why) => super::reply(String::new(), format!("process-changes: {why}\n"), 1),

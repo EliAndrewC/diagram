@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use l7r_lane_facts::runner::holder_at;
+use karo_lane_facts::runner::holder_at;
 
 use crate::log;
 use crate::probe::free;
@@ -18,8 +18,8 @@ pub const STOP: &str = "stop-request";
 // The `why` of the `stop` line of a runner that a hold ended, and of one that left at its start under a hold.
 pub const HELD: &str = "make lane-hold";
 
-// The launcher's file name (`scripts/gates/l7r-gate.sh`): a runner program of this name is built before the spawn.
-pub const LAUNCHER: &str = "l7r-gate.sh";
+// The launcher's file name (`scripts/gates/karo-gate.sh`): a runner program of this name is built before the spawn.
+pub const LAUNCHER: &str = "karo-gate.sh";
 
 // GUESS knob (`LANE_IDLE_S`; `docs/process/audits/lane-runner.md`): the seconds with no hand-in after which the runner ends. A
 // stopped runner costs one restart at the next hand-in, a running idle one a sleeping process. An hour keeps it up across a
@@ -31,11 +31,11 @@ pub const LANE_IDLE_S: f64 = 3600.0;
 pub const POLL_S: f64 = 5.0;
 
 // GUESS: how long a start waits for the runner it spawned to hold the lock before it says it failed. It covers the spawn alone: a
-// stale `l7r-gate` is rebuilt before the spawn, and that build is waited for whole.
+// stale `karo-gate` is rebuilt before the spawn, and that build is waited for whole.
 pub const START_WAIT_S: f64 = 5.0;
 
 // GUESS knob (`LANE_DEAD_GRACE_S`): how long no runner must hold the lock over an open batch before the runner is called dead. It
-// is longer than a start's [`START_WAIT_S`] and a short rebuild of the lane tree's `l7r-gate`, and short against a gate's
+// is longer than a start's [`START_WAIT_S`] and a short rebuild of the lane tree's `karo-gate`, and short against a gate's
 // minutes.
 pub const DEAD_GRACE_S: f64 = 30.0;
 
@@ -66,7 +66,7 @@ pub fn held_at(lock: &Path) -> bool {
     std::fs::File::open(lock).is_ok_and(|f| !free(&f))
 }
 
-// The live runner's pid, only where that process holds the lock itself ([`l7r_lane_facts::runner::holder_at`]).
+// The live runner's pid, only where that process holds the lock itself ([`karo_lane_facts::runner::holder_at`]).
 #[must_use]
 pub fn holder(common: &Path) -> Option<u32> {
     holder_at(&lock_path(common))
@@ -109,7 +109,7 @@ pub fn knob(env: &dyn Fn(&str) -> Option<String>, name: &str, default: f64) -> R
 
 // The variable in which a runner that replaces itself hands down its lock's descriptor, so that the lock is never free in
 // between. It is among [`crate::ask::STRIPPED`]: no start's spawn and no `make` of a batch inherits it.
-pub const LOCK_FD: &str = "L7R_LANE_LOCK_FD";
+pub const LOCK_FD: &str = "KARO_LANE_LOCK_FD";
 
 #[cfg(test)]
 pub(crate) mod tests;

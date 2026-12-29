@@ -12,12 +12,12 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::lookup::{self, Unit};
-use l7r_records::features::rulings;
-use l7r_text::layout::WORKTREES;
+use karo_records::features::lookup::{self, Unit};
+use karo_records::features::rulings;
+use karo_text::layout::WORKTREES;
 use serde_json::Value;
 
-use l7r_gate_tree::checks::{has_ext, py_lines};
+use karo_gate_tree::checks::{has_ext, py_lines};
 
 use super::{git_text, Outcome};
 
@@ -141,7 +141,7 @@ const SITE_NAMED: &[&str] = &[
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_text::regex::build(text).unwrap()
+    karo_text::regex::build(text).unwrap()
 }
 
 // The forms every line is asked about. A path may be followed by a full stop, the end of its sentence, but not by one with a word after
@@ -711,7 +711,7 @@ fn check_copy(root: &Path, dir: &str, names: &[&str]) -> Vec<String> {
         return Vec::new();
     }
     let mapping = Mapping::named(&record, names);
-    let mut paths: Vec<String> = l7r_gate_tree::scans::dirs_under(&root.join(dir))
+    let mut paths: Vec<String> = karo_gate_tree::scans::dirs_under(&root.join(dir))
         .iter()
         .flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten())
         .filter(|e| e.path().is_file())

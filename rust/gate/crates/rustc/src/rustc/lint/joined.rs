@@ -67,7 +67,7 @@ fn together(
     (found, say): (&[PathBuf], &mut String),
     inputs: &mut Kept,
 ) -> BTreeMap<PathBuf, Wrote> {
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let crates: Vec<&Path> = members.iter().map(|(m, _)| *m).collect();
     let _held = phase::opened(world, STEP, &crates, began);
     let (words, mut env) = cargo_call(world, &["clippy"], crates[0], &[], None);

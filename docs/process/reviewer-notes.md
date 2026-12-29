@@ -15,7 +15,7 @@ dated rulings file of the feature then at work, `specs/open/features/<feature>/r
 item's id (503 T25; a day past the size bar takes `rulings-<YYYY-MM-DD>/part-<n>.md`). The items to RN-101 stand in
 `F503`, listed in its `sorting/rulings-notes.md`. Each block of his words here is a pointer line in its place -
 ``The GM's words: `<path, or F498/request.md>`, "<heading>", from "<opening words>".`` - read as that block by `check process-coverage` and `make
-coverage-bundle` (`l7r_gate_core::quoted`), a pointer that finds no words refused. A new note's words go to their home first, and
+coverage-bundle` (`karo_gate_core::quoted`), a pointer that finds no words refused. A new note's words go to their home first, and
 the note keeps the item's id line and a pointer line.
 
 <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->

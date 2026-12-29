@@ -1,6 +1,6 @@
 // The glyph crop, on the tests' Chromium: the steps run, the PNG and the kinds written, each refusal.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{crop, options};
 use crate::page::Browser;
@@ -92,7 +92,7 @@ fn the_real_chromium_renders_and_crops_a_local_page() {
     std::fs::write(
         &lit_page,
         "<!DOCTYPE html><html><body style='margin:0'><svg id='map' viewBox='0 0 100 100' width='400' height='400'>\
-         <rect id='w' x='10' y='10' width='50' height='50' fill='#336'/></svg><script>window.l7rMap = {rasterReady: () => true, \
+         <rect id='w' x='10' y='10' width='50' height='50' fill='#336'/></svg><script>window.karoMap = {rasterReady: () => true, \
          mode: () => 'vector', zoom: () => 1, highlight: (k) => { document.getElementById('w').setAttribute('fill', k ? '#fc0' : '#336'); }};\
          </script></body></html>",
     )

@@ -7,7 +7,7 @@ use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
 use crate::checks::tests::{commit, held as repo, put};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 const GUARD: &str = "rust/guard/src/guards/some_hooks.rs";
 

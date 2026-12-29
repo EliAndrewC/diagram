@@ -10,8 +10,8 @@ use super::{
 };
 use crate::lane_wake::watchdog::{record, see};
 use crate::lane_wake::WATCHDOG_LOCK;
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::lane_dir;
+use karo_os::tempdir::TempDir;
+use karo_text::names::lane_dir;
 
 fn lane(tag: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(&format!("lane-guard-{tag}"));
@@ -21,7 +21,7 @@ fn lane(tag: &str) -> (TempDir, PathBuf) {
 }
 
 fn hold(common: &Path) -> std::fs::File {
-    l7r_os::tool::flock_within(&lane_dir(common).join(WATCHDOG_LOCK), 5.0)
+    karo_os::tool::flock_within(&lane_dir(common).join(WATCHDOG_LOCK), 5.0)
         .unwrap()
         .unwrap()
 }
@@ -60,7 +60,7 @@ fn a_watchdog_that_died_is_said_three_minutes_after_it_was_last_seen() {
     // seen until 1300, then killed
     let each = |t: f64| {
         if t > 1300.0 {
-            l7r_os::tool::flock_released(&held);
+            karo_os::tool::flock_released(&held);
         }
     };
     let (at, line) = guard(&common, (1000.0, 9e9), None, &each).unwrap();
@@ -122,9 +122,9 @@ fn a_stop_on_the_gm_s_word_stands_till_the_scheduler_is_on_or_work_waits() {
         record(&common, &l).unwrap();
     };
     let git = |args: &[&str]| {
-        assert!(l7r_os::testkit::git::run(&common.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&common.to_string_lossy(), args).ok());
     };
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     stop(now, true);
     // most of a day with nothing waiting
     assert_eq!(guard(&common, (now, now + 72_000.0), None, QUIET), None);
@@ -162,7 +162,7 @@ fn a_stop_on_the_gm_s_word_stands_till_the_scheduler_is_on_or_work_waits() {
     };
     let on = |t: f64| {
         if t > next + 9200.0 {
-            let clone = l7r_lane_facts::knobs::clone_of(&common);
+            let clone = karo_lane_facts::knobs::clone_of(&common);
             crate::tiers::set(&clone, crate::tiers::RUN_DISPATCH, "runner", by).unwrap();
         }
     };
@@ -251,7 +251,7 @@ fn an_old_guard_gives_its_lock_to_a_stop_s_and_a_young_one_keeps_it() {
     // old: a Stop's asks, and one alone
     assert!(take(&common, &b, false, 1000.0 + HAND_S).is_none());
     assert!(lane_dir(&common).join(NEXT).exists());
-    let asks = l7r_os::tool::flock_within(&lane_dir(&common).join(NEXT), 5.0)
+    let asks = karo_os::tool::flock_within(&lane_dir(&common).join(NEXT), 5.0)
         .unwrap()
         .unwrap();
     let long = Bounds {
@@ -269,13 +269,13 @@ fn an_old_guard_gives_its_lock_to_a_stop_s_and_a_young_one_keeps_it() {
     // with the watchdog down it stays and says so, its count not begun again
     let each = |t: f64| {
         if t >= 1000.0 + HAND_S {
-            l7r_os::tool::flock_released(&up);
+            karo_os::tool::flock_released(&up);
         }
     };
     let (at, line) = guard(&common, (1000.0, 9e9), None, &each).unwrap();
     assert!((at - 1000.0 - HAND_S - 120.0).abs() < 0.1, "{at}");
     assert!(line.contains("NO WATCHDOG RUNS"), "{line}");
-    l7r_os::tool::flock_released(&asks);
+    karo_os::tool::flock_released(&asks);
     // its lock let go while a Stop's waits: taken at once, the new one's time in it
     let wait = Bounds { poll_s: 25.0, ..b };
     let next = std::thread::scope(|s| {
@@ -308,7 +308,7 @@ fn a_guard_no_turn_replaced_wakes_the_session_an_hour_before_its_hook_is_ended()
          this turn: that starts the next. It asks nothing else."
     );
     // it is no word on the watchdog: one that dies then is said at its own time
-    l7r_os::tool::flock_released(&up);
+    karo_os::tool::flock_released(&up);
     let from = at + 60.0;
     let (at, line) = guard(&common, (from, 9e9), None, QUIET).unwrap();
     assert!((at - from - DOWN_S).abs() < 0.1, "{at}");

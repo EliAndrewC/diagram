@@ -73,7 +73,7 @@ presented with an overwhelming amount of third party sources."* Who the record i
 <!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->
 - A question's heading id is also the slug of its file's name, so renaming a heading moves the file and the link: `make fragment-move`
   does it with every pointer.
-- A page shows a question that cannot be found as nothing at all, with no error. `l7r-gate check entry-headings` refuses it at the push; after
+- A page shows a question that cannot be found as nothing at all, with no error. `karo-gate check entry-headings` refuses it at the push; after
   adding a kind, open a page that draws it and look at its References tab.
 
 ## A sheet's tags

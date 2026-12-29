@@ -1,6 +1,6 @@
 No engine edit lands in a tree that a running map review reads, or that a roll is running in
 
-- `engine_edit_waits`: an Edit, Write or NotebookEdit of an engine path (one `l7r-gate plan engine-edit` says yes to: Rust source
+- `engine_edit_waits`: an Edit, Write or NotebookEdit of an engine path (one `karo-gate plan engine-edit` says yes to: Rust source
   and Cargo files, the pool's map files) is refused while a review or a roll holds its tree, a comment-only edit too. A doc, a test
   outside `rust/` or a script passes. No escape: draft the fix outside the tree and make it once they have returned, or stop the review.
 - `review_unfinished`: a review holds from its dispatch until its `meta.json` says `finished`, its transcript ends on `end_turn`,

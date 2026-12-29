@@ -4,15 +4,15 @@
 use std::path::Path;
 
 use super::{write, HOST};
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool;
+use karo_os::tempdir::TempDir;
+use karo_os::tool;
 
 fn at(cmd: &str, cwd: &str) -> Option<String> {
     write(cmd, Some(cwd), "/home/u", HOST).map(|h| format!("{} {}", h.sub, h.place))
 }
 
 fn refused(cmd: &str) -> bool {
-    at(cmd, "/diagram").is_some()
+    at(cmd, "/karo").is_some()
 }
 
 fn git(dir: &str, args: &[&str]) {
@@ -46,7 +46,7 @@ fn every_git_write_there_is_refused_however_the_repository_is_named() {
         "pushd /host-l7r-repo && git commit -m x",
         "cd /host-l7r-repo\ngit commit -m x",
         "R=/host-l7r-repo; git -C $R/setting add x",
-        "for r in /diagram /host-l7r-repo; do git -C $r pull; done",
+        "for r in /karo /host-l7r-repo; do git -C $r pull; done",
         "git -C / -C host-l7r-repo commit -m x",
         "git -C /host-l7r-repo/$sub commit -m x",
         "git push /host-l7r-repo HEAD:main",
@@ -65,7 +65,7 @@ fn every_git_write_there_is_refused_however_the_repository_is_named() {
         // the repositories beside it, and gm-assistant's main tree
         "git -C /host-l7r-repo/simulator commit -m x",
         "git -C /host-l7r-repo/gm-assistant commit -m x",
-        "git -C /host-l7r-repo/diagram commit -m x",
+        "git -C /host-l7r-repo/karo commit -m x",
         "git -C /host-l7r-repo worktree add /host-l7r-repo/gm-assistant/.worktrees/a",
     ] {
         assert!(refused(cmd), "{cmd}");
@@ -88,7 +88,7 @@ fn a_command_that_writes_nothing_there_passes() {
         "git -C /host-l7r-repo commit --help",
         "git -C /host-l7r-repo --version",
         // a write elsewhere on the same line
-        "cd /host-l7r-repo && git log; cd /diagram && git commit -m x",
+        "cd /host-l7r-repo && git log; cd /karo && git commit -m x",
         "(cd /host-l7r-repo && git log); git commit -m x",
         "git -C /host-l7r-repo log && git commit -m x",
         "export GIT_DIR=/host-l7r-repo/.git; git log; unset GIT_DIR; git commit -m x",
@@ -105,7 +105,7 @@ fn a_command_that_writes_nothing_there_passes() {
         // a place the walk cannot know
         "cat /host-l7r-repo/README.md; git -C $(somewhere) commit -m x",
     ] {
-        assert_eq!(at(cmd, "/diagram"), None, "{cmd}");
+        assert_eq!(at(cmd, "/karo"), None, "{cmd}");
     }
 }
 

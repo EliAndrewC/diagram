@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "l7r-gate switches map-skip (rust/maps/checks/src/switches.rs), asked by the Makefile's steps that run their programs"
+      "what": "karo-gate switches map-skip (rust/maps/checks/src/switches.rs), asked by the Makefile's steps that run their programs"
     }
   ],
   "self_assessment": [

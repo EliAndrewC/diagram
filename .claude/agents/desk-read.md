@@ -16,7 +16,7 @@ work and called it whole; a reader that had no part in it found two items lost. 
 
 # Judge it, from the evidence alone
 
-1. Read the ask to its end, and what it names. The evidence is the `desk` lines of `/diagram/.git/l7r-lane/watchdog.jsonl`, whose `asks` and
+1. Read the ask to its end, and what it names. The evidence is the `desk` lines of `/karo/.git/karo-lane/watchdog.jsonl`, whose `asks` and
    `report` stand side by side, and each line's `log`. `docs/process/audits/session-desk.md` says what counts as failing.
 2. Doubt each report: open what it says it did - the task filed, the note written, the item closed, the figure given - and look whether it is so. A
    report is no evidence of itself. Take a sample of ten, the ones with most at stake first, or all where there are fewer.

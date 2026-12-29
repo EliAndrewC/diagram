@@ -1,7 +1,7 @@
 // A bundle's one plan section: `make decide T=a,b,c` reads it and prints one MODE 4 dispatch judging every task in it, its one verdict is
 // recorded under each task, and the tick, `plan decided` and the builder-stop guard read it as each task's.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use serde_json::{json, Value};
 
 use super::super::tick_gate;
@@ -11,7 +11,7 @@ const BUNDLE: &str = "# plan\n\n**D1 - a decision.** Each tub by a door.\n\n### 
 const BOXES: &str =
     "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the well\n- [ ] T07 the gate\n- [ ] T08 the lane\n";
 
-fn bundle_feature(plan: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn bundle_feature(plan: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, BOXES);
@@ -133,7 +133,7 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
     );
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     for t in ["T05", "T06", "T07"] {

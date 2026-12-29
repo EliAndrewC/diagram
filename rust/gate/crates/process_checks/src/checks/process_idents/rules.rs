@@ -148,7 +148,7 @@ pub(super) fn check(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         if !known.contains(&bare) {
             let its = listed(&known);
             problems.push(format!("{}:{} names {}, no rule of {name} - {its} ({own}CLAUDE.md); name one of them, or add the rule to its card (483 plan D11)", r.file, r.line, r.rule));
-        } else if r.file.starts_with(&own) && l7r_text::measurements::unit(&r.file).is_none() {
+        } else if r.file.starts_with(&own) && karo_text::measurements::unit(&r.file).is_none() {
             // a saved measurement's files stay as its run wrote them, a patch among them
             problems.push(format!("{}:{} names {} in its own decision's files - write it bare there, `{bare}`; the full form is for files outside {own} (483 plan D11)", r.file, r.line, r.rule));
         }

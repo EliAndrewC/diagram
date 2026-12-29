@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, SystemTime};
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
+use karo_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Map, Value};
 
 use super::super::runlock::Clock;
@@ -72,12 +72,12 @@ pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Chi
         .spawn()
 }
 
-// `sig` to every process of `group`, by kill(2) through `l7r_os::signal`: a `kill` program cannot start at the container's process
+// `sig` to every process of `group`, by kill(2) through `karo_os::signal`: a `kill` program cannot start at the container's process
 // limit, and that module never sends to group 0 (ours), 1 or one past `i32`. A group of 1 would be `kill -- -1`, every process there
 // is.
 pub(super) fn signal(group: i32, sig: i32) {
-    let target = l7r_os::signal::Target::Group(u32::try_from(group).unwrap_or(0));
-    l7r_os::signal::send(target, sig);
+    let target = karo_os::signal::Target::Group(u32::try_from(group).unwrap_or(0));
+    karo_os::signal::send(target, sig);
 }
 
 // Where a run's standard output and error go: both to its log, or both nowhere if the log cannot be made.
@@ -122,8 +122,8 @@ impl Copy {
                 Command::new(&self.shell)
                     .args(["-c", &self.cmd])
                     .current_dir(&self.root)
-                    .env("L7R_UNDER_LOAD_COPY", copy.to_string())
-                    .env("L7R_UNDER_LOAD_LOOP", turn.to_string())
+                    .env("KARO_UNDER_LOAD_COPY", copy.to_string())
+                    .env("KARO_UNDER_LOAD_LOOP", turn.to_string())
                     .env_remove(WARDEN)
                     .stdin(Stdio::null())
                     .stdout(out)
@@ -190,13 +190,13 @@ fn end(
         *g = true;
     }
     if ended != Ended::Done {
-        signal(group, l7r_os::signal::SIGTERM);
+        signal(group, karo_os::signal::SIGTERM);
         let until = knobs.clock.now() + knobs.grace;
         while !copies.iter().all(JoinHandle::is_finished) && knobs.clock.now() < until {
             knobs.clock.sleep(knobs.poll);
         }
     }
-    signal(group, l7r_os::signal::SIGKILL);
+    signal(group, karo_os::signal::SIGKILL);
     copies
         .into_iter()
         .flat_map(|h| h.join().unwrap_or_default())
@@ -209,7 +209,7 @@ pub(super) fn run(world: &World, ask: &Ask, knobs: &Knobs, caller: Box<dyn Read 
     let deadline = start + ask.max;
     let load0 = load(&knobs.proc_root);
     let dir = knobs.out_root.join(format!(
-        "l7r-under-load-{}-{}",
+        "karo-under-load-{}-{}",
         now_stamp(began).replace([':', '.'], ""),
         std::process::id()
     ));

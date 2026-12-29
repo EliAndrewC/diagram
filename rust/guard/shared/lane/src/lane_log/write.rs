@@ -1,5 +1,5 @@
-// The lane's two writers, where every crate reaches them: the log's ([`append`], `l7r-lane/lane.jsonl`) and the repair entries' ([`file`],
-// `l7r-lane/repairs.jsonl`), both in the git common directory. They stand here and not in the lane's crates because the taking of main
+// The lane's two writers, where every crate reaches them: the log's ([`append`], `karo-lane/lane.jsonl`) and the repair entries' ([`file`],
+// `karo-lane/repairs.jsonl`), both in the git common directory. They stand here and not in the lane's crates because the taking of main
 // (`rust/gate/crates/land_carry/src/take_main.rs`) writes a `take-main` line and files an `integrate` entry, and the lane's runner runs
 // that taking, so the crate of the taking cannot build on the lane's. A second writer of either file's form would be a copy to keep in step
 // by hand.
@@ -14,8 +14,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use l7r_text::names::LANE_DIR;
-use l7r_text::names::LANE_LOG;
+use karo_text::names::LANE_DIR;
+use karo_text::names::LANE_LOG;
 
 // The lane log's events, the only ones [`append`] writes, many with the main fields of their line. The files named are under
 // `rust/gate/crates/`. The correctness tier is the run over a frozen tip of `staging` that moves `develop`.
@@ -90,7 +90,7 @@ pub const EVENTS: &[&str] = &[
     // superseded one's), `into`, `into_batch`, `units` (added), `commit` (where it was handed in), `parked`
     "folded",
     // the lane's lint head start for a fix-up it asked (`lane_batch/src/run/fixup/head.rs`): `repair`, `batch`, `commit` (kept at
-    // `refs/l7r/fixup-lint/<batch>`), `base`, `crates` (those `make lint-fix` ran over), `failed`, `left` (past its cap)
+    // `refs/karo/fixup-lint/<batch>`), `base`, `crates` (those `make lint-fix` ran over), `failed`, `left` (past its cap)
     "linted",
     // a run of the develop branch layout's migration that wrote: `verb` (`move`, `restore`), `step`, `checkout`, and what it made or
     // removed (`made`, `left`, `failed`; `removed`)
@@ -252,7 +252,7 @@ fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) ->
     let at = common.join(LANE_DIR).join(REPAIRS_LOCK);
     // each refusal names the repairs' file, as a failed write does, and the lock
     let of = repairs_path(common);
-    let lock = match l7r_os::tool::flock_within(&at, secs) {
+    let lock = match karo_os::tool::flock_within(&at, secs) {
         Ok(Some(lock)) => lock,
         Ok(None) => {
             return Err(format!(
@@ -270,7 +270,7 @@ fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) ->
         }
     };
     let out = f();
-    let _ = l7r_os::tool::flock(&lock, "-u");
+    let _ = karo_os::tool::flock(&lock, "-u");
     out
 }
 

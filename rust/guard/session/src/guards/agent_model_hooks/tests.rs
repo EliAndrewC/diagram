@@ -5,16 +5,16 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, judge};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
-// A main checkout `diagram/` with two worktrees under `.worktrees/`, `coordinator` and `b1`, laid out as files alone so that no git is
+// A main checkout `karo/` with two worktrees under `.worktrees/`, `coordinator` and `b1`, laid out as files alone so that no git is
 // started. The checkout's `.git` holds the one registry, the coordinator's entry first. Returns the tree `b1`, which holds
 // `quote-check`'s agent file.
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-agentmodel-{tag}"));
-    let main = d.canonicalize().unwrap().join("diagram");
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-agentmodel-{tag}"));
+    let main = d.canonicalize().unwrap().join("karo");
     let common = main.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let (coordinator, b1) = (
@@ -23,13 +23,13 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     );
     worktree(&common, &coordinator, "coordinator");
     worktree(&common, &b1, "b1");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator,
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     std::fs::write(b1.join(".claude/agents/quote-check.md"), "x").unwrap();
     d.hold(b1)
 }

@@ -4,13 +4,13 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::repo;
 use serde_json::json;
 
 use super::super::{bundle_path, cli};
 
-// A procedure file of `l7r_records::procedure`'s shape, `replaces` its opening check's word.
+// A procedure file of `karo_records::procedure`'s shape, `replaces` its opening check's word.
 fn procedure_file(replaces: &str) -> String {
     format!("# x\n\n## Opening check\n\nreplaces: {replaces}\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n  - Pitfall: twice.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n")
 }
@@ -39,7 +39,7 @@ fn a_change_whose_every_task_runs_a_procedure_replacing_the_plan_review_is_left_
         "docs/process/procedures/keep.md",
         &procedure_file("nothing"),
     );
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         tree,
         "specs/open/features/464-x",
         &[
@@ -48,7 +48,7 @@ fn a_change_whose_every_task_runs_a_procedure_replacing_the_plan_review_is_left_
             "T03 [procedure: keep] the gate",
         ],
     );
-    l7r_gate_core::ci::fixtures::tasks_done(
+    karo_gate_core::ci::fixtures::tasks_done(
         tree,
         "specs/open/features/464-x",
         &["T04 [procedure: conv] the wall"],
@@ -67,7 +67,7 @@ fn a_change_whose_every_task_runs_a_procedure_replacing_the_plan_review_is_left_
             let _ = writeln!(out, "{}", json!({"event": "done", "handed_in": true, "detail": format!("464 {t}"), "commit": sha, "utc": "u"}));
             out
         });
-    put(&common, l7r_text::names::POOL_LOG, &pool);
+    put(&common, karo_text::names::POOL_LOG, &pool);
     crate::log::append(
         &common,
         "u",

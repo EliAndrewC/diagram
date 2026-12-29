@@ -1,5 +1,5 @@
 // THE POLICY: how a build waits, one word for the whole machine - the file [`FILE`] beside the slot files, read by each run at its
-// start, or `L7R_BUILD_POLICY` in a run's own environment over it. `build-slot.sh`'s `_build_slot_word` reads the same.
+// start, or `KARO_BUILD_POLICY` in a run's own environment over it. `build-slot.sh`'s `_build_slot_word` reads the same.
 //
 // - `tokens`, the default: NO PLACES. A build waits for its first compiler token alone; the wide places stand at 16, past every
 //   first token the pool gives, so none is waited for. IDLE TOKENS ARE LENT (`pool.rs`): a build grows by the lane's tokens while
@@ -7,10 +7,10 @@
 //   from every ordinary build. A NINTH TOKEN (`pool.rs`' `QUICK`) is a short build's first where every other it may start on is
 //   held.
 // - `one`: `tokens` with only the first of the critical path's two kept back, and `all`: with both lent. The back-outs:
-//   `echo one > ~/.cache/l7r-build-slots/policy`, or `all`.
-// - `eight`: `tokens` without the ninth. Its back-out: `echo eight > ~/.cache/l7r-build-slots/policy`.
+//   `echo one > ~/.cache/karo-build-slots/policy`, or `all`.
+// - `eight`: `tokens` without the ninth. Its back-out: `echo eight > ~/.cache/karo-build-slots/policy`.
 // - `places`: four wide places, nothing lent, no ninth token. The back-out of the whole:
-//   `echo places > ~/.cache/l7r-build-slots/policy`. Every build started after it follows.
+//   `echo places > ~/.cache/karo-build-slots/policy`. Every build started after it follows.
 //
 // WHY NO PLACES: a build holds its first token to its end, so the four common tokens are four wide builds at once whatever the
 // places. WHY LENT: half the pool stood idle for the lane and the critical path while long builds waited; a replay with those
@@ -23,7 +23,7 @@ use std::time::Duration;
 // The machine's word, beside the slot files.
 pub(in crate::rustc) const FILE: &str = "policy";
 // A run's own word, over the machine's.
-pub(in crate::rustc) const KNOB: &str = "L7R_BUILD_POLICY";
+pub(in crate::rustc) const KNOB: &str = "KARO_BUILD_POLICY";
 // The word that brings the places back.
 const PLACES: &str = "places";
 // The word that takes the ninth token away.
@@ -37,8 +37,8 @@ const ALL: &str = "all";
 const KEPT: usize = 2;
 // How long the critical path's second token stands idle before a long build that waits may start on it (`pool.rs`, "ONE IDLE PLACE
 // IS LENT"): seconds, a run's own over the machine's file beside the slots, or the word [`OFF`], the back-out:
-// `echo off > ~/.cache/l7r-build-slots/lend-idle`. `build-slot-pool.sh`'s `_build_slot_lend_idle` reads the same.
-pub(in crate::rustc) const LEND: &str = "L7R_BUILD_LEND_IDLE";
+// `echo off > ~/.cache/karo-build-slots/lend-idle`. `build-slot-pool.sh`'s `_build_slot_lend_idle` reads the same.
+pub(in crate::rustc) const LEND: &str = "KARO_BUILD_LEND_IDLE";
 pub(in crate::rustc) const LEND_FILE: &str = "lend-idle";
 const OFF: &str = "off";
 // PROCESS: COMPILER_PLACES_SHARED.idle_critical_place_lent

@@ -202,7 +202,7 @@ fn the_times_are_utc() {
     let home = home_of(&std::path::PathBuf::from("/m"));
     assert_eq!(
         home,
-        std::env::var_os("L7R_SOURCES_HOME")
+        std::env::var_os("KARO_SOURCES_HOME")
             .map_or_else(|| std::path::PathBuf::from("/m/.tooling"), Into::into)
     );
 }

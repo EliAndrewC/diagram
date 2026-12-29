@@ -14,7 +14,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::plan_text::leading_tasks;
+use karo_os::plan_text::leading_tasks;
 use serde_json::{json, Value};
 
 use super::approach::tooling_line;

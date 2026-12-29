@@ -30,14 +30,14 @@ use std::time::Duration;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::ask_within;
-use l7r_text::shape::{executing_backticks, strip_heredocs};
-use l7r_text::spelled::{command_at, names, GIT_VALUED};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::ask_within;
+use karo_text::shape::{executing_backticks, strip_heredocs};
+use karo_text::spelled::{command_at, names, GIT_VALUED};
 
 pub const GUARD: Guard = Guard {
     name: "shell-check-hooks",
@@ -53,7 +53,7 @@ const CO_AUTHOR_ADDRESS: &str = "noreply@anthropic.com";
 const PARSE_LIMIT: Duration = Duration::from_secs(10);
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -259,8 +259,8 @@ fn runs(seg: &[Word], name: &str) -> Option<usize> {
 // their values, so that `then git commit`, `nice git commit` and `git -C <dir> commit` are commits too.
 fn commit_at(seg: &[Word]) -> Option<(usize, Vec<&str>)> {
     let (past, words) = script_words_past(seg);
-    let mut at = l7r_text::spelled::command_at(&words);
-    if !l7r_text::spelled::names(words.get(at)?, "git") {
+    let mut at = karo_text::spelled::command_at(&words);
+    if !karo_text::spelled::names(words.get(at)?, "git") {
         return None;
     }
     at += 1;

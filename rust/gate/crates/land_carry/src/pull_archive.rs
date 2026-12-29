@@ -1,6 +1,6 @@
-// Finishes a merge of main that stopped on a feature's archive, by the archive's merge rule (`l7r_records::features::archive::merge`).
+// Finishes a merge of main that stopped on a feature's archive, by the archive's merge rule (`karo_records::features::archive::merge`).
 // It serves the merges of main that git runs by itself: the pulls of `scripts/sync-with-main.sh`, the merge of main in
-// `scripts/land-tooling.sh`, and the lane's bringing of a batch onto main (`onto_main`). `l7r-gate land --merge-archive`, run in the
+// `scripts/land-tooling.sh`, and the lane's bringing of a batch onto main (`onto_main`). `karo-gate land --merge-archive`, run in the
 // stopped tree, resolves and stages each archive index and note and each plan.md ([`by_section`]), and commits the merge where nothing
 // else is unmerged. A merge made by the taking's rules or a carry resolves the archive inside `carry::resolve_all` instead.
 //
@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::unfinished::{git, lines};
 
@@ -65,7 +65,7 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
     if unmerged.is_empty() {
         return Err("no unmerged path - no merge stopped here".to_owned());
     }
-    let mut done = l7r_records::features::archive::merge::resolve(root, &unmerged, "MERGE_HEAD")?;
+    let mut done = karo_records::features::archive::merge::resolve(root, &unmerged, "MERGE_HEAD")?;
     let mut rest: Vec<String> = Vec::new();
     for p in &unmerged {
         if done.iter().any(|(d, _)| d == p) {
@@ -99,7 +99,7 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// `l7r-gate land --merge-archive`. Exit 0: the merge is committed and each path named. Exit 1: it is not, and the merge still stands.
+// `karo-gate land --merge-archive`. Exit 0: the merge is committed and each path named. Exit 1: it is not, and the merge still stands.
 #[must_use]
 pub fn cli(root: &Path) -> Reply {
     let (stderr, code) = match finish(root) {

@@ -141,7 +141,7 @@ fn a_tooling_crate_s_lint_fixed_clean_is_taken_whole_and_the_first_pass_is_not_a
     assert_eq!(did.last(), Some(&Do::Take(SHA.to_owned())));
     let made = made.unwrap();
     assert_eq!(made.end, End::Taken);
-    assert_eq!(fields(&d, &made)["fixup"], "refs/l7r/batch/lane-9");
+    assert_eq!(fields(&d, &made)["fixup"], "refs/karo/batch/lane-9");
     let (_, message) = ended(&d, &w);
     assert!(message.starts_with("lane: clippy --fix and format of rust/gate/crates/x - the head start of fix-up r1 (batch lane-9, 468 T73), taken whole as the fix-up (468 T93)"), "{message}");
     // the crate beside the tooling's by its name's opening alone is none of it
@@ -273,8 +273,8 @@ fn a_held_head_start_is_taken_once_its_gate_has_ended_and_the_reply_is_in_with_n
 fn a_held_line_taken_names_the_ref_and_holds_no_more() {
     let held = json!({"utc": "t", "event": EVENT, "held": true, "units": ["x lint"], "commit": SHA, "base": BASE});
     assert_eq!(
-        taken(&held, "refs/l7r/batch/lane-9"),
-        json!({"commit": SHA, "base": BASE, "fixup": "refs/l7r/batch/lane-9"})
+        taken(&held, "refs/karo/batch/lane-9"),
+        json!({"commit": SHA, "base": BASE, "fixup": "refs/karo/batch/lane-9"})
     );
 }
 
@@ -282,7 +282,7 @@ fn a_held_line_taken_names_the_ref_and_holds_no_more() {
 #[test]
 fn a_held_line_that_is_no_object_is_taken_as_it_stands() {
     assert_eq!(
-        taken(&json!("held"), "refs/l7r/batch/lane-9"),
+        taken(&json!("held"), "refs/karo/batch/lane-9"),
         json!("held")
     );
 }

@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_records::features::{feature_dirs, lookup, moved, py_name, successors, tasks, TASK_CAP};
+use karo_records::features::{feature_dirs, lookup, moved, py_name, successors, tasks, TASK_CAP};
 
 // The overflow line's form, for a refusal to print. Its date is that of the GM's words that approve every overflow.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line

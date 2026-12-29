@@ -12,7 +12,7 @@ use crate::checks::scratch;
 
 const PLAN: &str = "# Plan\n\n## Task sections\n\n### T87 (make-only refused a guard file's name)\n\nThe scratch tree is no guard file.\n\n### T87 Approach (checklist part A)\n\n1. **The goal.** The lane.\n\n### T90 (another)\n\nElse.\n";
 
-fn feature() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn feature() -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
     let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
@@ -49,7 +49,7 @@ fn row(verdict: &str, decisions: &Value) -> Value {
 fn t87_s_fifth_round_names_the_four_before() {
     let (_root, dir) = feature();
     let out = scratch("rounds-out");
-    let stub = format!("### T87 {}", l7r_os::plan_text::STUB_TITLE);
+    let stub = format!("### T87 {}", karo_os::plan_text::STUB_TITLE);
     let within = json!([{"id": "T87-scratch", "class": "within", "summary": "s"}]);
     let blocked = json!([{"id": "D6 worktree", "class": "narrowing", "ruling": "NOT LEGITIMATE", "summary": "a worktree is held"}]);
     let review = json!({
@@ -60,7 +60,7 @@ fn t87_s_fifth_round_names_the_four_before() {
         ],
         "tasks": {"T87": {"section_sha256": "0".repeat(64), "verdict": "CLEAR"}},
     });
-    l7r_records::features::testkit::review(&dir, review.to_string());
+    karo_records::features::testkit::review(&dir, review.to_string());
     let text = earlier(&task_prompt(&dir, &out, "T87", false).unwrap());
     assert!(!text.contains("every block here is new"), "{text}");
     let fourth = text.contains("- round 4, 2026-11-22, CLEAR: 1 decision(s), every one within");
@@ -78,7 +78,7 @@ fn t87_s_fifth_round_names_the_four_before() {
     let other = "### T90\n\n- round 1, undated, BLOCKED: 0 decision(s), every one within";
     let both = text.contains("### T87\n\n- round 1,") && text.contains(other);
     assert!(both, "{text}");
-    l7r_records::features::testkit::review(&dir, "{}");
+    karo_records::features::testkit::review(&dir, "{}");
     let text = earlier(&task_prompt(&dir, &out, "T87", false).unwrap());
     let untouched = !text.contains("The rounds before") && text.contains("every block here is new");
     assert!(untouched, "{text}");

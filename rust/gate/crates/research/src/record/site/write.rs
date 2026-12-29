@@ -7,7 +7,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::{SiteFiles, SITE};
 use crate::{Error, Result};
@@ -140,7 +140,7 @@ pub fn fingerprint(tree: &Path, code: &[u8]) -> String {
             Err(_) => all.push(b'-'),
         }
     }
-    all.extend_from_slice(b"l7r-gate\0");
+    all.extend_from_slice(b"karo-gate\0");
     all.extend_from_slice(sha256::hex(code).as_bytes());
     sha256::hex(&all)
 }
@@ -149,7 +149,7 @@ pub fn fingerprint(tree: &Path, code: &[u8]) -> String {
 #[must_use]
 pub fn read_stamp(site_dir: &Path) -> String {
     crate::read(&site_dir.join(STAMP))
-        .map(|t| l7r_text::py_text::strip(&t).to_owned())
+        .map(|t| karo_text::py_text::strip(&t).to_owned())
         .unwrap_or_default()
 }
 

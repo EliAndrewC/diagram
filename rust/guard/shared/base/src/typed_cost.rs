@@ -1,6 +1,6 @@
 // A run time typed into a message: "takes 14-30 minutes", "(4.1 s measured)", "`make done` (~70 s". A figure typed into a string goes
-// out of date and nothing says so, so a message asks the run log (`l7r-gate measure gatecost <target>`) or gives no figure. The guard
-// messages (`l7r-guard messages check`) and the Makefile's printed text (`l7r-gate check tree-scans`) are both read by this one rule.
+// out of date and nothing says so, so a message asks the run log (`karo-gate measure gatecost <target>`) or gives no figure. The guard
+// messages (`karo-guard messages check`) and the Makefile's printed text (`karo-gate check tree-scans`) are both read by this one rule.
 //
 // Many correct messages hold a duration: a run's own logged seconds, a limit, how long ago something was written. A rendered message
 // does not show which figure was typed, so the rule reads how a figure is said, and takes only one tied to what a run costs. A figure
@@ -10,10 +10,10 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_text::regex::build;
+use karo_text::regex::build;
 
 // The words to print after a typed figure is named.
-pub const FIX: &str = "cut the figure, which goes out of date with nothing to say so, or ask the run log when the message is printed: l7r-gate measure gatecost <target>";
+pub const FIX: &str = "cut the figure, which goes out of date with nothing to say so, or ask the run log when the message is printed: karo-gate measure gatecost <target>";
 
 // The three ways a run's cost is said: after a cost verb, beside `cold`, `warm` or `measured`, and directly after a named target.
 static COST: LazyLock<Regex> = LazyLock::new(|| {

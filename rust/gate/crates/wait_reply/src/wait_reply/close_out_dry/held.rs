@@ -76,7 +76,7 @@ fn a_fault_an_open_task_holds_is_settled_by_it_and_the_rest_filed() {
     let asked = prompt_of(&calls, "fix-reader held1");
     has(
         &asked,
-        "\nHELD FAULTS TREE=/t IDENT=X TASKS=/t/l7r-close-out/485-T136-held1.md\n",
+        "\nHELD FAULTS TREE=/t IDENT=X TASKS=/t/karo-close-out/485-T136-held1.md\n",
     );
     has(
         &asked,
@@ -158,7 +158,7 @@ fn a_standalone_task_holds_a_fault_by_its_id_alone() {
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
 #[test]
 fn a_fix_round_s_builder_is_told_the_faults_filed_before_it() {
-    let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
+    let own = json!({"tree": "/karo/.worktrees/light1", "as": "T140"});
     let told = format!("none to be filed again: {ROUTE} (485 T901).");
     for args in [json!({}), own] {
         let (_, calls) = round_run(&args, (1, &set_aside(&[ASIDE])), &json!({}));
@@ -173,7 +173,7 @@ fn a_fix_round_s_builder_is_told_the_faults_filed_before_it() {
 // The tests kept on the real program.
 mod e2e {
     use super::*;
-    use l7r_gate_core::ci::fixtures::{git, put, scratch};
+    use karo_gate_core::ci::fixtures::{git, put, scratch};
     use std::path::Path;
     use std::process::Command;
 
@@ -213,10 +213,10 @@ mod e2e {
         put(at, &format!("{feature}/plan.md"), "no task\n");
         put(
             at,
-            "l7r-reports/522-T999.md",
+            "karo-reports/522-T999.md",
             "- filed: T7 - a\n- filed: S8\n",
         );
-        put(at, "l7r-close-out/x", "");
+        put(at, "karo-close-out/x", "");
         let full = "task-add: refused, nothing written: 485 is full. File it in a successor: make task-add F=522";
         let over = json!({
             "take": [{"path": at}],
@@ -239,8 +239,8 @@ mod e2e {
     fn the_open_tasks_are_asked_of_the_gate_with_the_report_s_and_the_session_s() {
         let d = scratch("close-out-held");
         let at: &Path = &d;
-        put(at, "l7r-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed as F486.T04, a third\n- filed: `x`\n- filed: S12a a wait\n- NOT filed: seen once, T70\n");
-        put(at, "l7r-close-out/x", "");
+        put(at, "karo-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed as F486.T04, a third\n- filed: `x`\n- filed: S12a a wait\n- NOT filed: seen once, T70\n");
+        put(at, "karo-close-out/x", "");
         let command = |filed: &Value| {
             let found = json!([drifted(&[(ROUTE, CODE)])]);
             let over = json!({"take": [{"path": at}]});
@@ -256,10 +256,10 @@ mod e2e {
             asked(),
             "-s\nfound-by\nF=485\nT=T136\nNAMED=487 T12,S7,rust/gate/crates/land_run/src/route.rs,T65,486 T3,F486.T04,S12a\n"
         );
-        let file = std::fs::read_to_string(at.join("l7r-close-out/485-T136-held1.md"));
+        let file = std::fs::read_to_string(at.join("karo-close-out/485-T136-held1.md"));
         has(&file.unwrap(), "485 T65 the old 9 T9\n");
         // no report and no task open: none
-        std::fs::remove_file(at.join("l7r-reports/485-T136.md")).unwrap();
+        std::fs::remove_file(at.join("karo-reports/485-T136.md")).unwrap();
         let none = command(&json!([]));
         assert_eq!(sh("true", &none), ("NONE\n".to_owned(), true));
         assert_eq!(

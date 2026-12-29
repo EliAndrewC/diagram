@@ -111,9 +111,9 @@ pub fn place_sections(tree: &Path, inputs: &Path) -> Result<String, String> {
     Ok(placed)
 }
 
-// The gate of a case, `<out>/bin/l7r-gate`.
+// The gate of a case, `<out>/bin/karo-gate`.
 pub fn gate_of(out: &Path) -> PathBuf {
-    out.join("bin/l7r-gate")
+    out.join("bin/karo-gate")
 }
 
 // Develop's good build of the gate under `tools`, put into the case (a link where one file system holds both, since the build is some
@@ -128,6 +128,6 @@ pub fn hand_gate(tools: &Path, out: &Path) -> bool {
         let (from, to) = (good.join(name), out.join("bin").join(name));
         std::fs::hard_link(&from, &to).is_ok() || std::fs::copy(&from, &to).is_ok()
     };
-    let _ = take("l7r-gate.build.json");
-    take("l7r-gate")
+    let _ = take("karo-gate.build.json");
+    take("karo-gate")
 }

@@ -4,8 +4,8 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_memory::mem_limit;
-use l7r_lane::compiler_places;
+use karo_gate_memory::mem_limit;
+use karo_lane::compiler_places;
 
 use super::{Branch, Seen, Taker, Tier, DEVELOP, MAIN, TOKENS_VAR};
 use crate::tier::TIER;
@@ -20,7 +20,7 @@ const SAMPLER: [&str; 3] = ["measure", "sampler", "run"];
 // several names with one prefix.
 #[must_use]
 pub fn takes_tokens(comm: &str, argv: &[&str]) -> bool {
-    let gate = comm.starts_with("l7r-gate") && argv.get(1..4) != Some(&SAMPLER[..]);
+    let gate = comm.starts_with("karo-gate") && argv.get(1..4) != Some(&SAMPLER[..]);
     gate || matches!(comm, "make" | "cargo" | "rustc")
 }
 
@@ -122,7 +122,7 @@ fn promoted(lines: &[serde_json::Value]) -> Option<f64> {
     let last = lines
         .iter()
         .rfind(|l| l["event"] == "moved" && l["tier"] == TIER)?;
-    l7r_os::iso::parse(last["utc"].as_str()?)
+    karo_os::iso::parse(last["utc"].as_str()?)
 }
 
 // The branches under `common`, whose lane's log holds `lines`: `develop`, fed by `staging`, and `origin/main`, fed by `develop`. The
@@ -140,7 +140,7 @@ pub fn branches(common: &Path, lines: &[serde_json::Value]) -> (Option<Branch>, 
         moved: at,
         behind,
     };
-    let main = (!l7r_lane::validation::off(common)).then(|| {
+    let main = (!karo_lane::validation::off(common)).then(|| {
         let (at, behind) = moved(
             common,
             "refs/remotes/origin/main",
@@ -183,7 +183,7 @@ pub fn read(common: &Path, proc: &Path, pool: usize) -> Seen {
         lines,
         develop,
         main,
-        mends: l7r_lane::owed_due::mend::open_lines(common),
+        mends: karo_lane::owed_due::mend::open_lines(common),
         takers: takers(proc),
         pool,
     }
@@ -191,7 +191,7 @@ pub fn read(common: &Path, proc: &Path, pool: usize) -> Seen {
 
 // The build slots' logs, older first (`slot/mark.rs` of the `rustc` crate), and the variable that names their directory.
 const HOLDS: [&str; 2] = ["holds.1.jsonl", "holds.jsonl"];
-const SLOT_DIR: &str = "L7R_BUILD_SLOT_DIR";
+const SLOT_DIR: &str = "KARO_BUILD_SLOT_DIR";
 
 // How many crates the build slots' log shows built in `tier`'s tree under `common` since `since` (epoch seconds), each counted
 // once, from the `Hold` rows that name that tree. None where there is no such log.
@@ -202,9 +202,9 @@ pub fn built(
     tier: &Tier,
     since: f64,
 ) -> Option<usize> {
-    let home = || Some(Path::new(&env("HOME")?).join(".cache/l7r-build-slots"));
+    let home = || Some(Path::new(&env("HOME")?).join(".cache/karo-build-slots"));
     let dir = env(SLOT_DIR).map(PathBuf::from).or_else(home)?;
-    let tree = l7r_text::layout::Layout::from_common(common).role_tree(tier.tree);
+    let tree = karo_text::layout::Layout::from_common(common).role_tree(tier.tree);
     let tree = tree.display().to_string();
     let from = crate::watchdog::stamp(since);
     let texts: Vec<String> = HOLDS

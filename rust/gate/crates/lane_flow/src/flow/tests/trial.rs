@@ -1,9 +1,9 @@
 // A TIMED TRIAL THROUGH THE FLOW: a task filed with the field `trial` is handed in as any other is and closed on `staging` and `develop`,
 // while its code stands on neither, kept at a ref of its own.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use super::standalone::{filed_beside, files, hand_in_as, CLOSED, KEY, OPEN, OWN};
 use super::{handed, World, DEVELOP, STAGING, WORK};
@@ -32,11 +32,11 @@ fn handed_as(tag: &str, text: &str) -> (World, String) {
 fn a_trial_is_closed_on_staging_and_its_code_kept_off_it() {
     let text = OWN.replace("\nresearch:", "\ntrial: standard-change\nresearch:");
     let (w, said) = handed_as("flow-trial", &text);
-    let found = said.contains("its code is kept at refs/l7r/trial/S2");
+    let found = said.contains("its code is kept at refs/karo/trial/S2");
     assert!(found, "{said}");
     let tip = w.tip(STAGING);
     assert_eq!(w.changed(&tip), [CLOSED]);
-    let kept = w.tip("refs/l7r/trial/S2");
+    let kept = w.tip("refs/karo/trial/S2");
     assert!(w.changed(&kept).contains(&WORK.to_owned()));
     assert!(w.promote());
     assert_eq!(files(&w, &w.tip(DEVELOP)), [CLOSED]);
@@ -74,7 +74,7 @@ fn a_trial_is_not_handed_in_with_another_task() {
         _ => String::new(),
     };
     let args = ["S2,S3".to_owned(), KEY.to_owned()];
-    let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var).stderr;
+    let said = karo_gate_land::hand_in_with(&args, &w.tree, &var).stderr;
     let found = said.contains("this hand-in holds a trial and another task");
     assert!(found, "{said}");
     assert_eq!(w.tip(STAGING), was);

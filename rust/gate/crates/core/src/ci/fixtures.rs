@@ -46,7 +46,7 @@ pub fn git_at(dir: &Path, when: &str, args: &[&str]) -> String {
 }
 
 // Writes the tasks of `list`, one box line a task, as the files of the feature directory `d`, in place of those it had
-// (`l7r_os::testkit::tasks`). An open feature has no `tasks.md`: one is written for a line that is no task's, as a closed feature may
+// (`karo_os::testkit::tasks`). An open feature has no `tasks.md`: one is written for a line that is no task's, as a closed feature may
 // hold it, and for a list with no task, by which the directory is known for a feature's. A directory whose name has no number holds feature 1's. What the feature's plan said of each task stands after it where that task's section
 // belongs ([`plan_files`]).
 pub fn task_files(d: &Path, list: impl AsRef<str>) {
@@ -56,7 +56,7 @@ pub fn task_files(d: &Path, list: impl AsRef<str>) {
     let _ = std::fs::remove_dir_all(d.join("tasks"));
     let _ = std::fs::remove_file(d.join("tasks.md"));
     for (rel, text) in
-        l7r_os::testkit::tasks::files(if numbered { &name } else { "1-x" }, list.as_ref())
+        karo_os::testkit::tasks::files(if numbered { &name } else { "1-x" }, list.as_ref())
     {
         put(d, &rel, &text);
     }
@@ -75,7 +75,7 @@ pub fn task_files(d: &Path, list: impl AsRef<str>) {
 
 // The whole plan of the feature directory `d` as every reader has it: plan.md with its parts, and the text of each open task's file.
 pub fn whole_plan(d: &Path) -> String {
-    l7r_records::features::archive::plan_parts::full(d)
+    karo_records::features::archive::plan_parts::full(d)
 }
 
 // Writes `plan`, a whole plan's text, as the feature directory `d` keeps one: each open task's sections in that task's file, in place of
@@ -85,7 +85,7 @@ pub fn whole_plan(d: &Path) -> String {
 //
 // Where a file cannot be read or written, or is no task's: one in a directory whose name has no feature number is not.
 pub fn plan_files(d: &Path, plan: impl AsRef<str>) {
-    use l7r_records::features::{task_file, task_view};
+    use karo_records::features::{task_file, task_view};
     let plan = plan.as_ref();
     let files = task_view::of_dir(d);
     let places = task_view::sections_of(plan, &files);
@@ -155,7 +155,7 @@ pub fn tasks(dir: &Path, home: &str, tasks: &[&str]) {
     }
     for task in tasks {
         let (id, title) = task.split_once(' ').unwrap();
-        l7r_records::features::task_view::open_new(&dir.join(home), id, title, "Lane").unwrap();
+        karo_records::features::task_view::open_new(&dir.join(home), id, title, "Lane").unwrap();
     }
 }
 
@@ -201,7 +201,7 @@ pub fn task_text(dir: &Path, home: &str, id: &str, text: &str) {
 #[must_use]
 pub fn task_file(home: &str, id: &str) -> String {
     let name = home.rsplit('/').next().unwrap_or_default();
-    format!("{home}/tasks/F{}.{id}.md", l7r_text::names::key_of(name))
+    format!("{home}/tasks/F{}.{id}.md", karo_text::names::key_of(name))
 }
 
 // The tasks of the feature directory `d` written again with `from` made `to` in their list, one box line a task, open and finished: the
@@ -211,7 +211,7 @@ pub fn task_file(home: &str, id: &str) -> String {
 //
 // Where the list does not hold `from`.
 pub fn relist(d: &Path, from: &str, to: &str) {
-    use l7r_records::features::task_view::{lines, of_dir};
+    use karo_records::features::task_view::{lines, of_dir};
     let files = of_dir(d);
     let own = std::fs::read_to_string(d.join("tasks.md")).unwrap_or_default();
     let list = own + &lines(&files, true) + &lines(&files, false);
@@ -226,7 +226,7 @@ pub fn relist(d: &Path, from: &str, to: &str) {
 //
 // Where the folder cannot be moved.
 pub fn settings_before(dir: &Path) {
-    use l7r_text::settings_dir::{NEW, OLD};
+    use karo_text::settings_dir::{NEW, OLD};
     std::fs::create_dir_all(dir.join("docs")).unwrap();
     std::fs::rename(dir.join(NEW), dir.join(OLD)).unwrap();
 }
@@ -237,7 +237,7 @@ pub fn settings_before(dir: &Path) {
 //
 // Where the folder cannot be moved.
 pub fn settings_moved(dir: &Path) {
-    use l7r_text::settings_dir::{NEW, OLD};
+    use karo_text::settings_dir::{NEW, OLD};
     std::fs::create_dir_all(dir.join(OLD)).unwrap();
     std::fs::create_dir_all(dir.join(NEW)).unwrap();
     for entry in std::fs::read_dir(dir.join(OLD)).unwrap().flatten() {
@@ -269,8 +269,8 @@ pub fn commit_all(dir: &Path, msg: &str) -> String {
 }
 
 // A scratch directory of the test, removed when it is dropped.
-pub fn scratch(tag: &str) -> l7r_os::tempdir::TempDir {
-    l7r_os::tempdir::TempDir::new(&format!("gate-ci-{tag}"))
+pub fn scratch(tag: &str) -> karo_os::tempdir::TempDir {
+    karo_os::tempdir::TempDir::new(&format!("gate-ci-{tag}"))
 }
 
 // `dir` made a repository of `main` with an identity, by git. `maintenance.auto` is off because each commit would start a process
@@ -284,7 +284,7 @@ fn init(dir: &Path) {
 
 // A repository, with `origin/main` at its first commit, and one engine file. Git makes it once in a process; each call writes that one
 // again and starts no git.
-pub fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+pub fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     static REPO: LazyLock<Kept> = LazyLock::new(|| {
         Kept::of("kept-repo", |dir| {
             init(dir);
@@ -305,20 +305,20 @@ pub fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
 // Where the repository cannot be made.
 pub fn held(dir: &Path, more: &[&str]) {
     let words = [&["init", "-q"], more].concat();
-    l7r_os::testkit::git::run(&dir.to_string_lossy(), &words);
+    karo_os::testkit::git::run(&dir.to_string_lossy(), &words);
 }
 
 // A scratch directory in no repository, for a test whose code asks git about one: each question is answered from values, as [`held`]'s are,
 // that there is none here.
-pub fn no_repo(tag: &str) -> l7r_os::tempdir::TempDir {
+pub fn no_repo(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = scratch(tag);
     held(&dir.join(".held"), &[]);
     dir
 }
 
-// [`repo`], held in memory ([`l7r_os::testkit::git`]): no process is started for it, nor for what is asked of it through
+// [`repo`], held in memory ([`karo_os::testkit::git`]): no process is started for it, nor for what is asked of it through
 // [`crate::spawn`].
-pub fn held_repo(tag: &str) -> l7r_os::tempdir::TempDir {
+pub fn held_repo(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = scratch(tag);
     held(&dir, &["-b", "main"]);
     based(&dir);
@@ -343,8 +343,8 @@ mod tests {
         let dir = scratch("fixture-tasks");
         tasks(&dir, HOME, &["T01 [blocking] the lane is broken", "T02 b"]);
         tasks_done(&dir, HOME, &["T03 c"]);
-        let listed = l7r_records::features::task_view::of_dir(&dir.join(HOME));
-        let lines = |open| l7r_records::features::task_view::lines(&listed, open);
+        let listed = karo_records::features::task_view::of_dir(&dir.join(HOME));
+        let lines = |open| karo_records::features::task_view::lines(&listed, open);
         let open = lines(true);
         assert!(open.contains("- [ ] T01 [blocking] "), "{open}");
         assert!(open.contains(" b\n") && !open.contains("T03"), "{open}");

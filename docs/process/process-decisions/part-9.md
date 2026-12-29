@@ -26,7 +26,7 @@ the gate does not get the same rule, in his words, `F503/rulings-2026-12-05/part
 words. Built as 468 T208. Figures: hooks-test ran a median 119 s per full gate on 2026-12-05 (12 full gates; lane-213's 4.3
 min under load), beside the static group. What would reopen it: a hooks-test red that a change outside the hook paths caused.
 468 T210 widened the hook paths to the gate (`rust/gate`) and all of `scripts/`, the tools the suites call: 135 of the 146
-`tests/hooks/*.sh` suites run `l7r-gate` or make targets; the skip stands for a batch touching only the engine and its records.
+`tests/hooks/*.sh` suites run `karo-gate` or make targets; the skip stands for a batch touching only the engine and its records.
 
 ## Validation re-runs only what the fix-up touched (the GM, 2026-12-05)
 
@@ -133,7 +133,7 @@ promotion's critical path. Built as 468 T200. Not measured: tokens and minutes p
 
 **463 step 13** (the park deleted, the point of no return): pre-approved by the GM in the words above; it still waits for its own precondition (a day of landing on the new layout since step 12, `make layout-check` clean).
 
-**Amended** (the GM, 2026-12-05 ~09:20Z, `F503/rulings-2026-12-05/part-2.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/diagram`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match.
+**Amended** (the GM, 2026-12-05 ~09:20Z, `F503/rulings-2026-12-05/part-2.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)"). Step 13's precondition is now: the new layout confirmed working (step 12 landed and a batch landed through it since) and nothing unsaved in the park (`make layout-check`: every parked ref and commit reachable from `/karo`'s refs or `origin`, and no parked tree holding an uncommitted change, untracked file or stash entry). The one-day wait (GUESS: 24 hours) is dropped; 463 T036's line amended to match.
 
 Declined: holding the run for the GM's 1-per-2 bar on every filing (all counts miss it, 0.87 and 0.60; the real-defect count is the one that measures circling, his words, `F503/rulings-2026-12-05/part-2.md`, "The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)").
 

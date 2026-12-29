@@ -1,4 +1,4 @@
-// `l7r-gate builder-tree layout move cutover` (`make layout-move STEP=cutover`) and `make layout-check STEP=cutover`'s list: the cutover
+// `karo-gate builder-tree layout move cutover` (`make layout-move STEP=cutover`) and `make layout-check STEP=cutover`'s list: the cutover
 // from the session clone to the develop branch layout, run from the clone.
 //
 // [`grounds`] are its preconditions: the cutover has not run (the checkout's registry holds no coordinator's entry); the command runs
@@ -8,7 +8,7 @@
 // are what the move would do. The move refuses, nothing written, while any ground does not stand; else it goes in this order, steps 1 to
 // 6 under the pool's lock of both common directories:
 //
-// 1. The refs: every ref under `refs/l7r` and the branches `staging` and `develop` of the clone fetched into the main checkout at their
+// 1. The refs: every ref under `refs/karo` and the branches `staging` and `develop` of the clone fetched into the main checkout at their
 //    own names, with the clone's HEAD, by one `git fetch` without `+` (a non-fast-forward is refused, never forced), then each read back
 //    equal. `main` is not carried: the checkout's is `origin`'s.
 // 2. The common directory's state ([`ENTRIES`]), the lane's log first. Each file is copied and checked by rows and SHA-256. A merged one
@@ -23,7 +23,7 @@
 //    work in the new layout's `pages` tree from here.
 // 5. The registry of the main checkout naming the new trees, `.worktrees/coordinator`, `land` and `check` reserved: written after the
 //    state and the coordinator's tree, since this entry switches the resolver to the new layout.
-// 6. The old clone marked parked-pending: [`l7r_text::layout::PARKED_PENDING`] in its common directory, which the guard reads to refuse
+// 6. The old clone marked parked-pending: [`karo_text::layout::PARKED_PENDING`] in its common directory, which the guard reads to refuse
 //    an edit there.
 // 7. The locks let go, one `layout` line on the lane's log - the moved one, the checkout's.
 //
@@ -33,12 +33,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_review_ledger::reviews::ledger_passes::SETTLED;
-use l7r_lane::lane_hold;
-use l7r_lane::lane_log;
-use l7r_text::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
-use l7r_text::layout::{tree_records, Layout, PARKED_PENDING};
+use karo_gate_core::Reply;
+use karo_gate_review_ledger::reviews::ledger_passes::SETTLED;
+use karo_lane::lane_hold;
+use karo_lane::lane_log;
+use karo_text::builder_pool::{self, Tree, CHECK, COORDINATOR, LANE};
+use karo_text::layout::{tree_records, Layout, PARKED_PENDING};
 use serde_json::{json, Map, Value};
 
 use super::super::{lock, refused, Env, Pool};
@@ -55,7 +55,7 @@ pub(crate) const PRE: &str = ".pre-463";
 // The correctness tier's runner's lock in the lane's directory (the lane crate's `runner::check::LOCK`, which this crate cannot name:
 // the lane crate builds on it): held while the tier's runner lives, so a snapshot may be in flight.
 const TIER_LOCK: &str = "check.lock";
-// The branches carried beside `refs/l7r`.
+// The branches carried beside `refs/karo`.
 const BRANCHES: &[&str] = &["refs/heads/staging", "refs/heads/develop"];
 
 // How an entry of the clone's git directory is carried.
@@ -72,29 +72,29 @@ pub(crate) enum Rule {
 // for the layout it moves into ([`Cut::home`]). `layout-pause`, the marker of the handouts' pause, is moved in so handouts from the new
 // registry stay paused, and `make layout-unpause` in the coordinator's tree ends the pause and says its minutes.
 const ENTRIES: &[(&str, Rule)] = &[
-    ("l7r-lane", Rule::MoveIn),
+    ("karo-lane", Rule::MoveIn),
     // append-only, written on both sides - merged
-    ("l7r-events", Rule::Merge),
+    ("karo-events", Rule::Merge),
     ("tool-usage.jsonl", Rule::Merge),
     // append-only, the clone's live and the checkout's no longer written - merged, the clone's rows appended
     ("check-passes.jsonl", Rule::Merge),
     ("check-replies", Rule::Merge),
-    ("l7r-said", Rule::Merge),
+    ("karo-said", Rule::Merge),
     // append-only, the clone's only - moved in
     ("builder-pool.log", Rule::MoveIn),
     ("builder-pool-built.jsonl", Rule::MoveIn),
-    ("l7r-events-dispatches", Rule::MoveIn),
-    ("l7r-handoffs", Rule::MoveIn),
-    ("l7r-hooks-failed", Rule::MoveIn),
-    ("l7r-owed.jsonl", Rule::MoveIn),
-    ("l7r-promises.jsonl", Rule::MoveIn),
-    ("l7r-records", Rule::MoveIn),
-    ("l7r-reports", Rule::MoveIn),
+    ("karo-events-dispatches", Rule::MoveIn),
+    ("karo-handoffs", Rule::MoveIn),
+    ("karo-hooks-failed", Rule::MoveIn),
+    ("karo-owed.jsonl", Rule::MoveIn),
+    ("karo-promises.jsonl", Rule::MoveIn),
+    ("karo-records", Rule::MoveIn),
+    ("karo-reports", Rule::MoveIn),
     ("sync-done.log", Rule::MoveIn),
     ("task-starts.jsonl", Rule::MoveIn),
     ("tooling-state.log", Rule::MoveIn),
     ("dropped-dispatches.jsonl", Rule::MoveIn),
-    ("l7r-guard-permits.jsonl", Rule::MoveIn),
+    ("karo-guard-permits.jsonl", Rule::MoveIn),
     ("land-cohort.log", Rule::MoveIn),
     ("land-fresh.log", Rule::MoveIn),
     ("land-tooling-steps.jsonl", Rule::MoveIn),
@@ -110,7 +110,7 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("escalation-state.json", Rule::MoveIn),
     ("gate-green-hooks", Rule::MoveIn),
     ("hooks-test", Rule::MoveIn),
-    ("l7r-agent-prompts", Rule::MoveIn),
+    ("karo-agent-prompts", Rule::MoveIn),
     ("pairing-state.json", Rule::MoveIn),
     ("semantic-id-cache-2.json", Rule::MoveIn),
     ("finished-run.seen", Rule::MoveIn),
@@ -122,14 +122,14 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("claims-in-flight", Rule::MoveIn),
     ("feature-clock.json", Rule::MoveIn),
     ("gate-green-browser", Rule::MoveIn),
-    ("gate-green-diagram", Rule::MoveIn),
+    ("gate-green-karo", Rule::MoveIn),
     ("gate-green-page", Rule::MoveIn),
     ("glyph-clock.json", Rule::MoveIn),
     ("idle-listed", Rule::MoveIn),
-    ("l7r-builders-auto.json", Rule::MoveIn),
-    ("l7r-census", Rule::MoveIn),
-    ("l7r-coordinator-permit.json", Rule::MoveIn),
-    ("l7r-lists", Rule::MoveIn),
+    ("karo-builders-auto.json", Rule::MoveIn),
+    ("karo-census", Rule::MoveIn),
+    ("karo-coordinator-permit.json", Rule::MoveIn),
+    ("karo-lists", Rule::MoveIn),
     ("push-gates", Rule::MoveIn),
     ("review-round", Rule::MoveIn),
     ("review-rounds.json", Rule::MoveIn),
@@ -162,8 +162,8 @@ const ENTRIES: &[(&str, Rule)] = &[
     ("layout-pause", Rule::MoveIn),
     // the spec-cycle agent's replies (`.claude/agents/spec-cycle.md`; a cycle in flight reads them back) and `static-run.sh`'s kept
     // failure logs, each the clone's only - moved in
-    ("l7r-spec-cycle", Rule::MoveIn),
-    ("l7r-static-failed", Rule::MoveIn),
+    ("karo-spec-cycle", Rule::MoveIn),
+    ("karo-static-failed", Rule::MoveIn),
 ];
 
 // Every entry the move carries, in order: [`ENTRIES`], then each of [`tree_records`], moved in to [`Layout::home_of`]'s answer.
@@ -201,12 +201,12 @@ impl Cut {
     }
 }
 
-// The refs the clone carries, each with its commit: every ref under `refs/l7r` and the two branches, in `for-each-ref`'s order.
+// The refs the clone carries, each with its commit: every ref under `refs/karo` and the two branches, in `for-each-ref`'s order.
 fn carried(w: &World) -> Vec<(String, String)> {
     let mut args = vec![
         "for-each-ref",
         "--format=%(refname) %(objectname)",
-        "refs/l7r",
+        "refs/karo",
     ];
     args.extend(BRANCHES);
     git_in(&w.common, &args)
@@ -231,8 +231,8 @@ fn pages_clone(w: &World) -> Option<PathBuf> {
 
 // Whether the correctness tier's runner holds its lock: the file opened (never made) and the lock not to be had at once.
 fn tier_running(common: &Path) -> bool {
-    let path = common.join(l7r_text::names::LANE_DIR).join(TIER_LOCK);
-    std::fs::File::open(path).is_ok_and(|f| !l7r_os::tool::flock(&f, "-n"))
+    let path = common.join(karo_text::names::LANE_DIR).join(TIER_LOCK);
+    std::fs::File::open(path).is_ok_and(|f| !karo_os::tool::flock(&f, "-n"))
 }
 
 // Every precondition of the cutover, in order (the module's doc).
@@ -278,7 +278,7 @@ pub(crate) fn grounds(w: &World) -> Vec<Ground> {
 fn lane_grounds(w: &World, cut: &Cut) -> Vec<Ground> {
     let mut out = Vec::new();
     // the lane's log is read where it stands: the clone's, or - a move stopped after carrying it - the checkout's
-    let lane = if w.common.join(l7r_text::names::LANE_DIR).exists() {
+    let lane = if w.common.join(karo_text::names::LANE_DIR).exists() {
         w.common.clone()
     } else {
         cut.dest.clone()
@@ -499,7 +499,7 @@ pub(crate) fn actions(w: &World) -> Vec<String> {
 fn summed(body: &[u8]) -> (usize, String) {
     (
         body.split(|b| *b == b'\n').count() - 1,
-        l7r_base::sha256::hex(body),
+        karo_base::sha256::hex(body),
     )
 }
 
@@ -708,7 +708,7 @@ fn object(path: &Path) -> Result<Map<String, Value>, String> {
     }
 }
 
-// The settled ledger costs merged. `l7r-cache` stays with the clone as a cache, but its `ledger-settled.json` keeps the costs of passes
+// The settled ledger costs merged. `karo-cache` stays with the clone as a cache, but its `ledger-settled.json` keeps the costs of passes
 // whose transcripts are since pruned, which nothing can measure again: left behind, those passes read as owed and every landing is
 // refused. Each key of the clone's `src` the checkout's `dst` lacks is added, none overwritten, the whole written to a temporary name and
 // renamed over `dst`, since live sessions write it; the clone's copy is left. A line, or none where there is nothing to add.

@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::{handed, World, DEVELOP, WORK};
 

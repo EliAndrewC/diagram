@@ -10,7 +10,7 @@ Part 4 of [process-decisions.md](../process-decisions.md), which lists every par
 items 1-5 and 7)?
 
 **Decided, and to be re-measured** - two code builders at once is what was measured to shorten total time, in worktrees
-that are REUSED so their build caches are warm. The reuse is now the tooling's (451 T285): `make builder-tree` hands a builder a tree of the standing pool (`/diagram/.worktrees/b<N>` since 463's cutover; the session clone's, history), `make land` frees it with its cache in place, and a guard refuses a hand-made worktree and the removal of a pool tree or its cache. Two is NOT a memory cap (three fit; below) and not the conclusion: the GM,
+that are REUSED so their build caches are warm. The reuse is now the tooling's (451 T285): `make builder-tree` hands a builder a tree of the standing pool (`/karo/.worktrees/b<N>` since 463's cutover; the session clone's, history), `make land` frees it with its cache in place, and a guard refuses a hand-made worktree and the removal of a pool tree or its cache. Two is NOT a memory cap (three fit; below) and not the conclusion: the GM,
 2026-11-26, asking whether synchronization would serve better than limiting builders in advance (`F451/request.md`, "2026-11-26: a build slot instead of a builder cap (451 T284)") - so the count is re-measured at three and four once the warm pool (451 T285) and the build slot (451 T284) are in,
 and the number recorded then is the largest that still shortens total time. Both halves of the
 pre-approval's condition are measured: total time (below) and peak memory under a margin (the memory paragraph below). Three or four
@@ -71,19 +71,19 @@ the same samples joined with the checks' `Phase` lines (`docs/process/MEASURED_M
 twelve of the highest memory samples and seven of the eight highest compiler counts fell where all three trees were in a
 COVERAGE BUILD at once, the machine ran three compiling steps at once for 1,396 of the run's 2,602 s, and one tree's own closing
 checks never ran two compiling cargo calls at once. So each cargo call of the checks that compiles (a coverage build, a test
-build, a `cargo test`, clippy, a stage's `cargo run`; not `cargo fmt`) now holds one of `L7R_BUILD_SLOTS` machine-wide slots
-(`rust/gate/crates/rustc/src/rustc/slot.rs`: a `flock` under `~/.cache/l7r-build-slots/`, freed when its holder dies, no
+build, a `cargo test`, clippy, a stage's `cargo run`; not `cargo fmt`) now holds one of `KARO_BUILD_SLOTS` machine-wide slots
+(`rust/gate/crates/rustc/src/rustc/slot.rs`: a `flock` under `~/.cache/karo-build-slots/`, freed when its holder dies, no
 daemon), a builder's checks and a landing's gate alike, and a wait is booked by `make task-time` as `waiting on a build slot`.
 The count is 2, a GUESS: the third coinciding compile is the measured peak and added load, not throughput, on 22 cores. Chosen by
 the building session under the GM's words above; not yet measured is whether it shortens three builders' closing checks, which
 is the re-measurement this entry owes at three and four builders (falsifier: slot waits plus compile exceeding the unslotted
-compile minutes, or closing checks at three builders no faster with it than at `L7R_BUILD_SLOTS=0`). Not covered: the wrapper's
+compile minutes, or closing checks at three builders no faster with it than at `KARO_BUILD_SLOTS=0`). Not covered: the wrapper's
 own tool build and a hook suite's guard build, which were not at the peaks (at most 2.6 GiB and 13 compilers where no check's
 phase ran).
 
 The small lane (451 T347, 2026-11-26; the same audit). A test build the checks can tell compiles its crate alone - its
 dependencies' files and their times unmoved since the same build last passed in that target directory - takes a lane of its
-own, `L7R_BUILD_SLOTS_SMALL` wide (1, a GUESS: 0.19 to 1.42 GiB a build against the 1.6 GiB left beside two wide builds; 2 since
+own, `KARO_BUILD_SLOTS_SMALL` wide (1, a GUESS: 0.19 to 1.42 GiB a build against the 1.6 GiB left beside two wide builds; 2 since
 489 T57, 2026-12-18, on the GM's go-ahead, the audit's part 2), and
 never a wide slot: with both wide slots held it waited 60 s before and 1 to 2 ms after
 (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/lane-results.md`). Chosen by the building session; the day's `waiting on a
@@ -91,8 +91,8 @@ build slot` minutes with the lane live are not yet read.
 
 The token pool (477 T700, 2026-12-17; the same audit, part 2). The GM asked why compilers were limited per builder when the total at
 once is what is throttled: since 477 T628 each slot's cargo had a fixed -j, so a lone build took 3 of 22 cores. Every slot-taking
-cargo now joins one machine-wide pool of `L7R_BUILD_TOKENS` (8) tokens through a jobserver fifo of its own, a lone build taking
-all 8, `L7R_BUILD_TOKENS_RESERVED` (2) kept for the tier's and the lane gate's builds; the slots stay as the bound on calls.
+cargo now joins one machine-wide pool of `KARO_BUILD_TOKENS` (8) tokens through a jobserver fifo of its own, a lone build taking
+all 8, `KARO_BUILD_TOKENS_RESERVED` (2) kept for the tier's and the lane gate's builds; the slots stay as the bound on calls.
 Chosen by the building session under his words; its after-measurement is owed.
 
 **What followed.** `docs/instructions/builder-brief.md`'s SIZING paragraph names the count; the frictions of running several

@@ -3,8 +3,8 @@
 
 use std::cell::Cell;
 
-use l7r_gate_task_tree::told;
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_gate_task_tree::told;
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, owed, tick, HOLD_S};
@@ -233,7 +233,7 @@ fn promotion_idle_said_quiets_the_heartbeat_until_a_snapshot() {
     use crate::watchdog::{idle, record};
     use serde_json::json;
     let t = told::dir("lane-wake-idle-said");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(t.path())).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(t.path())).unwrap();
     let snapshot = |utc: &str| [json!({"utc": utc, "event": "snapshot", "tier": "check"})];
     let before = snapshot("1970-01-01T00:01:00Z");
     assert!(!idle::said_since(t.path(), &before));
@@ -269,13 +269,13 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         .parse()
         .unwrap();
     let common = t.path().join(".git");
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-01-01T00:00:00Z".to_owned(),
         reason: "the GM's wind-down".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     let clock = std::cell::Cell::new(at + 2.0 * HEARTBEAT_S + 10.0);
     let now = || clock.get();
     let alive = || false;
@@ -307,7 +307,7 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         .cloned()
         .collect();
     assert_eq!(beats.len(), 1, "{beats:?}");
-    assert_eq!(beats[0][l7r_lane::lane_wake::INFO], true);
+    assert_eq!(beats[0][karo_lane::lane_wake::INFO], true);
     // promotion ran after the hold was placed, so the hold is none of its own and the next period's line owes
     let ran = serde_json::json!({"tier": "check"});
     log::append(&common, "2026-01-01T00:00:01Z", "start", &ran).unwrap();
@@ -316,5 +316,5 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
     assert!(super::super::beat(&w, &all, &all).unwrap());
     let last = log::read(&common).last().cloned().unwrap();
     assert_eq!(last["why"], "heartbeat");
-    assert!(last.get(l7r_lane::lane_wake::INFO).is_none(), "{last}");
+    assert!(last.get(karo_lane::lane_wake::INFO).is_none(), "{last}");
 }

@@ -36,8 +36,8 @@ fn a_title_is_held_by_the_words_it_opens_with() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn the_project_is_asked_once_a_ranking_and_one_that_fails_holds_nothing() {
-    l7r_os::log::quiet();
-    let root = l7r_os::testkit::clone_at("parked-asked");
+    karo_os::log::quiet();
+    let root = karo_os::testkit::clone_at("parked-asked");
     assert_eq!(*of(&root), Parked::default());
     let count = root.join("asked");
     let lists = |script: &str| crate::testkit::parks(&root, script);

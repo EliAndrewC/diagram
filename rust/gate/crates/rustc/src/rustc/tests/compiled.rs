@@ -117,7 +117,7 @@ fn a_test_build_and_a_lint_write_the_crates_cargo_compiled() {
 fn a_build_line_names_its_units_a_red_one_s_too() {
     let (root, ..) = kept_crates();
     let why =
-        json!({"reason": "l7r-why", "package": "a", "target": "a", "test": true, "why": "dep b"});
+        json!({"reason": "karo-why", "package": "a", "target": "a", "test": true, "why": "dep b"});
     let world = fakes::world_of(&root, move |c| {
         let said = if c.is("", &["message-format=json"]) {
             why.to_string()

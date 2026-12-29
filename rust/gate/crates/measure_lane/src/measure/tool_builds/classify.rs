@@ -18,7 +18,7 @@ pub const OWN: &str = "own crate edited";
 pub const LEFT: &str = "only a crate it builds on edited";
 pub const NO_SOURCE: &str = "no tool source in the task commits";
 
-// `l7r-rust`'s own crates: the `SOURCES` of its arm in `scripts/gates/l7r-gate.sh` (a test holds the two alike).
+// `karo-rust`'s own crates: the `SOURCES` of its arm in `scripts/gates/karo-gate.sh` (a test holds the two alike).
 pub const RUST_OWN: [&str; 6] = ["comments", "core", "memory", "rustc", "rustc_base", "tree"];
 
 // What the classing asks of git and the trees' reflogs.

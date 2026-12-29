@@ -2,12 +2,12 @@
 // the output calls amendment 6, and under the one before it (`old_rule`), amendment 1. It also counts the edits that only the old rule
 // asked for: those that changed the About tag and nothing the present rule reads.
 //
-// `l7r-gate measure depiction-replay [--since 2026-10-05] [--until <commit>] [--record <measurements.json> --key <key>]`.
+// `karo-gate measure depiction-replay [--since 2026-10-05] [--until <commit>] [--record <measurements.json> --key <key>]`.
 
 use std::path::Path;
 
-use l7r_text::data_dir;
-use l7r_text::pyjson;
+use karo_text::data_dir;
+use karo_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use crate::record::args::{parse, Spec};
@@ -135,7 +135,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Err(complaint) => {
             return super::reply(
                 String::new(),
-                format!("usage: l7r-gate measure depiction-replay: {complaint}\n"),
+                format!("usage: karo-gate measure depiction-replay: {complaint}\n"),
                 2,
             )
         }
@@ -146,7 +146,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     s.insert("since".to_owned(), json!(since));
     s.insert(
         "until".to_owned(),
-        json!(l7r_text::py_text::strip(&git_out(
+        json!(karo_text::py_text::strip(&git_out(
             &tree,
             &["rev-parse", "--short", until]
         ))),

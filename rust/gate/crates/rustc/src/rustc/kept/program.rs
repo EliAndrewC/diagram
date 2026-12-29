@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::{declared_reads, inputs, kept_path, Kept, Reads, World};
 

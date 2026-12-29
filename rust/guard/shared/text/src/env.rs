@@ -1,8 +1,8 @@
 // The process environment as the shared crates' callers read it. A program reads the process's own; a test reads a map of the
-// test's own thread, empty until the test names a variable. So what a session has exported (`L7R_FEATURE_DIRECTORY`, say) never
+// test's own thread, empty until the test names a variable. So what a session has exported (`KARO_FEATURE_DIRECTORY`, say) never
 // reaches a test, and a test that names a variable never races another. Four variables are exceptions: `HOME` is the process's
 // where the test names none, because a test's world is built under the real home and temp directory; the guard log's
-// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` and `L7R_TOOLS_DIR` are each a
+// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` and `KARO_TOOLS_DIR` are each a
 // directory that does not exist where the test names neither it nor `HOME` ([`NO_SESSIONS`], [`NO_TOOLS`]).
 //
 // TOLD AT RUN TIME, BY NO FEATURE (S1867): a program's `main` says first that it is one ([`started`]), and [`real`] takes any other
@@ -23,7 +23,7 @@ thread_local! {
 
 static STARTED: AtomicBool = AtomicBool::new(false);
 
-// Said first by the `main` of every program that links this crate (the gate's by `l7r_gate_core::program::started`): this process is no
+// Said first by the `main` of every program that links this crate (the gate's by `karo_gate_core::program::started`): this process is no
 // test.
 pub fn started() {
     STARTED.store(true, Ordering::Relaxed);
@@ -54,20 +54,20 @@ pub fn opt(name: &str) -> Option<String> {
 
 // The sessions directory of a test that names none: no such directory. The real home's holds a file for each session of the machine, a
 // hundred and more, and a test that asked a session's name parsed every one of them and could be answered by one.
-pub const NO_SESSIONS: &str = "/nonexistent/l7r-test-sessions";
+pub const NO_SESSIONS: &str = "/nonexistent/karo-test-sessions";
 
 // The shared tools' directory of a test that names none: no such directory. The real home's is written anew at each build of develop, at any
 // moment of a test: eleven tests of the kept ranking failed at once when one ended beside them (S2712).
-pub const NO_TOOLS: &str = "/nonexistent/l7r-test-tools";
+pub const NO_TOOLS: &str = "/nonexistent/karo-test-tools";
 
 // An environment variable, read from the test thread's own map; `HOME`, where the test names none, the process's, and
-// `CLONE_SESSIONS_DIR` and `L7R_TOOLS_DIR`, where it names neither the variable nor `HOME`, [`NO_SESSIONS`] and [`NO_TOOLS`].
+// `CLONE_SESSIONS_DIR` and `KARO_TOOLS_DIR`, where it names neither the variable nor `HOME`, [`NO_SESSIONS`] and [`NO_TOOLS`].
 fn held(name: &str) -> Option<String> {
     let named = |n: &str| VARS.with(|v| v.borrow().get(n).cloned());
     named(name).or_else(|| match name {
         "HOME" => std::env::var(name).ok(),
         "CLONE_SESSIONS_DIR" if named("HOME").is_none() => Some(NO_SESSIONS.to_owned()),
-        "L7R_TOOLS_DIR" if named("HOME").is_none() => Some(NO_TOOLS.to_owned()),
+        "KARO_TOOLS_DIR" if named("HOME").is_none() => Some(NO_TOOLS.to_owned()),
         _ => None,
     })
 }
@@ -204,12 +204,12 @@ mod tests {
     // Would catch: a test's verdict moved by a build of the real tools that ends beside it.
     #[test]
     fn a_test_reads_no_real_build_of_the_tools() {
-        assert_eq!(opt("L7R_TOOLS_DIR").as_deref(), Some(NO_TOOLS));
+        assert_eq!(opt("KARO_TOOLS_DIR").as_deref(), Some(NO_TOOLS));
         assert!(!Path::new(NO_TOOLS).exists());
         set("HOME", "/h");
-        assert_eq!(opt("L7R_TOOLS_DIR"), None);
-        set("L7R_TOOLS_DIR", "/t");
-        assert_eq!(opt("L7R_TOOLS_DIR").as_deref(), Some("/t"));
+        assert_eq!(opt("KARO_TOOLS_DIR"), None);
+        set("KARO_TOOLS_DIR", "/t");
+        assert_eq!(opt("KARO_TOOLS_DIR").as_deref(), Some("/t"));
     }
 
     // `HOME`, where the test names none, is the process's; a test that names it reads its own.
@@ -226,16 +226,16 @@ mod tests {
     fn a_rooted_reads_its_own_environment_and_derefs_to_its_root() {
         let own = Rooted::with(
             "/r",
-            &[("L7R_FEATURE_DIRECTORY", "specs/open/features/900-x")],
+            &[("KARO_FEATURE_DIRECTORY", "specs/open/features/900-x")],
         );
         assert_eq!(
-            own.opt("L7R_FEATURE_DIRECTORY").as_deref(),
+            own.opt("KARO_FEATURE_DIRECTORY").as_deref(),
             Some("specs/open/features/900-x")
         );
-        assert_eq!(own.var("L7R_EVENTS_DIR"), "");
+        assert_eq!(own.var("KARO_EVENTS_DIR"), "");
         assert_eq!(own.opt("HOME"), std::env::var("HOME").ok());
         assert_eq!(
-            (own.reader())("L7R_FEATURE_DIRECTORY").as_deref(),
+            (own.reader())("KARO_FEATURE_DIRECTORY").as_deref(),
             Some("specs/open/features/900-x")
         );
         let there = own.at("/s");
@@ -244,7 +244,7 @@ mod tests {
             (Path::new("/s"), Path::new("/s/a").to_path_buf())
         );
         assert_eq!(
-            there.var("L7R_FEATURE_DIRECTORY"),
+            there.var("KARO_FEATURE_DIRECTORY"),
             "specs/open/features/900-x"
         );
         let p: &Path = own.as_ref();
@@ -253,24 +253,24 @@ mod tests {
             (Path::new("/r"), "Rooted(\"/r\")".to_owned())
         );
         let proc = Rooted::process("/r");
-        set("L7R_EVENTS_DIR", "/e");
-        assert_eq!(proc.var("L7R_EVENTS_DIR"), "/e");
-        unset("L7R_EVENTS_DIR");
-        assert_eq!(proc.opt("L7R_EVENTS_DIR"), None);
+        set("KARO_EVENTS_DIR", "/e");
+        assert_eq!(proc.var("KARO_EVENTS_DIR"), "/e");
+        unset("KARO_EVENTS_DIR");
+        assert_eq!(proc.opt("KARO_EVENTS_DIR"), None);
     }
 
     // A program reads the process's environment, never the thread's map.
     #[test]
     fn a_program_built_as_the_tests_are_reads_the_processes_environment() {
         set("PATH", "/a/test's");
-        set("L7R_S160_MAP_ONLY", "v");
+        set("KARO_S160_MAP_ONLY", "v");
         assert!(!real());
         assert_eq!(opt("PATH").as_deref(), Some("/a/test's"));
         let (told, path, map_only, sessions) = as_program(|| {
             (
                 real(),
                 opt("PATH"),
-                opt("L7R_S160_MAP_ONLY"),
+                opt("KARO_S160_MAP_ONLY"),
                 opt("CLONE_SESSIONS_DIR"),
             )
         });
@@ -284,7 +284,7 @@ mod tests {
     // What the guard's `main` says first holds for the whole process, so it is said in a child of this test binary.
     #[test]
     fn a_process_that_said_it_started_is_a_program_on_every_thread() {
-        const CHILD: &str = "L7R_S160_STARTED_CHILD";
+        const CHILD: &str = "KARO_S160_STARTED_CHILD";
         if std::env::var_os(CHILD).is_some() {
             started();
             assert!(std::thread::spawn(real).join().unwrap());
@@ -305,8 +305,8 @@ mod tests {
 
     #[test]
     fn a_variable_unset_is_empty() {
-        assert_eq!(var("L7R_T40_UNSET"), "");
-        set("L7R_T40_UNSET", "v");
-        assert_eq!(var("L7R_T40_UNSET"), "v");
+        assert_eq!(var("KARO_T40_UNSET"), "");
+        set("KARO_T40_UNSET", "v");
+        assert_eq!(var("KARO_T40_UNSET"), "v");
     }
 }

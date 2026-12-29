@@ -29,7 +29,7 @@ fn git(dir: &Path, args: &[&str], stdin: &str, env: &[(&str, &Path)]) -> Result<
     for (k, v) in env {
         cmd.env(k, v);
     }
-    let done = io(args, l7r_os::spawn::fed_bytes(&mut cmd, stdin.into()))?;
+    let done = io(args, karo_os::spawn::fed_bytes(&mut cmd, stdin.into()))?;
     if done.status.success() {
         Ok(String::from_utf8_lossy(&done.stdout).into_owned())
     } else {
@@ -120,7 +120,7 @@ fn written(path: &Path, text: &str) -> Result<(), String> {
 // The ledger's place: its repository's top, its path there, and the private index the commit builds in.
 struct At<'a> {
     ledger: &'a Path,
-    // The text that opens a month file HEAD does not have yet ([`l7r_records::ledger::folder::head`]), a part of the commit.
+    // The text that opens a month file HEAD does not have yet ([`karo_records::ledger::folder::head`]), a part of the commit.
     opening: String,
     top: std::path::PathBuf,
     rel: String,
@@ -206,15 +206,15 @@ fn commit_under<L>(
         std::path::PathBuf::from(git(dir, &["rev-parse", "--show-toplevel"], "", &[])?.trim());
     let gitdir = git(&top, &["rev-parse", "--absolute-git-dir"], "", &[])?;
     let index =
-        Path::new(gitdir.trim()).join(format!("l7r-ledger-commit-{}.index", std::process::id()));
-    let opening = l7r_records::ledger::folder::part(&name)
+        Path::new(gitdir.trim()).join(format!("karo-ledger-commit-{}.index", std::process::id()));
+    let opening = karo_records::ledger::folder::part(&name)
         .filter(|_| {
             ledger
                 .parent()
                 .and_then(Path::file_name)
                 .is_some_and(|d| d == "review-ledger")
         })
-        .map(|(month, n)| l7r_records::ledger::folder::head(&month, n))
+        .map(|(month, n)| karo_records::ledger::folder::head(&month, n))
         .unwrap_or_default();
     let at = At {
         ledger,

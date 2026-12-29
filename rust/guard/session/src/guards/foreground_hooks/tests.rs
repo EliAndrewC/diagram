@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, SLOW};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -27,7 +27,7 @@ pub(super) fn world(tag: &str) -> (TempDir, PathBuf) {
 
 fn knob(clone: &Path, seconds: &str) {
     let record = json!({"coordinator-foreground-s": {"state": seconds}});
-    l7r_os::testkit::knobs::write(clone, &record.to_string());
+    karo_os::testkit::knobs::write(clone, &record.to_string());
 }
 
 // The answers to `input` where every other guard passes it: the writes kept for that are made, and left out.
@@ -45,7 +45,7 @@ pub(super) fn ask(clone: &Path, input: &Value) -> Vec<Answer> {
 
 // The answers as the guard gives them, its kept writes not made: what stands where another guard refuses the call.
 pub(super) fn asked(clone: &Path, input: &Value) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: input.clone(),

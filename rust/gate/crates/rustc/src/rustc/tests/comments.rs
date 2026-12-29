@@ -14,7 +14,7 @@ fn alone(root: &Path) -> Option<String> {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn the_verdict_reads_the_tree_s_delta() {
-    let dir = l7r_os::tempdir::TempDir::new("485-t58-comments");
+    let dir = karo_os::tempdir::TempDir::new("485-t58-comments");
     let root = dir.path();
     held(root);
     std::fs::create_dir_all(root.join("c/src")).unwrap();
@@ -73,7 +73,7 @@ fn the_verdict_reads_the_tree_s_delta() {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn a_deletion_compiles_nothing_in_a_light_tree_alone() {
-    let dir = l7r_os::tempdir::TempDir::new("s1513-deletion");
+    let dir = karo_os::tempdir::TempDir::new("s1513-deletion");
     for (name, ends) in [("light1", true), ("b1", false)] {
         let root = dir.path().join(name);
         std::fs::create_dir_all(&root).unwrap();
@@ -95,7 +95,7 @@ fn a_deletion_compiles_nothing_in_a_light_tree_alone() {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
 fn the_research_record_moved_or_written_compiles_nothing_in_a_light_tree() {
-    let dir = l7r_os::tempdir::TempDir::new("s1809-move");
+    let dir = karo_os::tempdir::TempDir::new("s1809-move");
     let root = dir.path().join("light1");
     let works = root.join("research/sources/010-works-cited");
     std::fs::create_dir_all(works.join("a")).unwrap();

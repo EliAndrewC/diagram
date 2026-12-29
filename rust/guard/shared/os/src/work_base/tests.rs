@@ -1,5 +1,5 @@
 use super::{handed_in, merge_base, of, word, DEVELOP, MAIN};
-use l7r_text::names::STAGING;
+use karo_text::names::STAGING;
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.base_from_helper and WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging.
 // Would catch work compared with main while `develop` stands, and a repository with no `develop` left with nothing to compare with.

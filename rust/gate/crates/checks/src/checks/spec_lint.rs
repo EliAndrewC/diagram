@@ -26,13 +26,13 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_hooks::guards::feature_approval_hooks::{
+use karo_hooks::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
-use l7r_records::features::archive::spec_parts;
-use l7r_records::features::stood::Stood;
-use l7r_records::features::task_view;
-use l7r_text::layout::WORKTREES;
+use karo_records::features::archive::spec_parts;
+use karo_records::features::stood::Stood;
+use karo_records::features::task_view;
+use karo_text::layout::WORKTREES;
 use serde_json::Value;
 
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
@@ -55,7 +55,7 @@ const FIGURE_SECTIONS: [&str; 4] = [
 const NARRATING_SECTIONS: [&str; 2] = ["decisions recorded", "review history"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static POINTER: LazyLock<Regex> =
@@ -70,7 +70,7 @@ static WITHDRAWN: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\s*(?:[-*+]\s+)?WITHDRAWN:\s*(.+?)\s*$"));
 // The verbatim records: the hook fixtures, and the logs' folder by the one constant that holds its path.
 static RECORDS: LazyLock<Regex> = LazyLock::new(|| {
-    let logs = fancy_regex::escape(l7r_text::logs_dir::DIR);
+    let logs = fancy_regex::escape(karo_text::logs_dir::DIR);
     re(&format!(r"(^|/)(tests/hooks/fixtures|{logs})/"))
 });
 static CRITERION: LazyLock<Regex> =
@@ -82,13 +82,13 @@ static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?|(?<=\()lin
 
 // A file's text through the shared reader, so that under [`lint_in`]'s hold, or a caller's own, each file is read from disk once.
 fn read(path: &Path) -> String {
-    l7r_base::held::text(path)
+    karo_base::held::text(path)
 }
 
 // This thread's reads through the shared reader, by path, since the last call; the count is cleared.
 #[cfg(test)]
 fn reads() -> BTreeMap<PathBuf, usize> {
-    l7r_base::held::reads().into_iter().collect()
+    karo_base::held::reads().into_iter().collect()
 }
 
 fn line_at(text: &str, at: usize) -> usize {
@@ -193,7 +193,7 @@ pub(super) fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 // Every text file a withdrawn figure could be standing in: what git tracks or would keep, or, off a git tree, a walk.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
 fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
-    let listed = l7r_base::untracked::with_tracked(tree_root, &[]).unwrap_or_default();
+    let listed = karo_base::untracked::with_tracked(tree_root, &[]).unwrap_or_default();
     let mut paths: Vec<PathBuf> = listed.iter().map(|n| tree_root.join(n)).collect();
     if paths.is_empty() {
         walk(tree_root, &mut paths);
@@ -332,7 +332,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     for (tasks, text) in files {
         for (n, line) in py_lines(text).enumerate() {
             // the one reading of a task line's id, which the filing onto staging and the correctness tier ask too
-            let Some(id) = l7r_records::features::tasks::line_id(line) else {
+            let Some(id) = karo_records::features::tasks::line_id(line) else {
                 continue;
             };
             let here = if files.len() > 1 {
@@ -344,7 +344,7 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
             } else {
                 format!("line {}", n + 1)
             };
-            let key = l7r_records::features::tasks::id_key(id);
+            let key = karo_records::features::tasks::id_key(id);
             let words = line.split_once(id).map_or("", |(_, w)| w.trim());
             if let Some((first, was, said)) = seen.get(&key) {
                 let first = if was == id {
@@ -371,20 +371,20 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     bad
 }
 
-// Check 10: an open task line whose `(waits: ...)` clause no tool reads (`l7r_records::features::waits`), so that it holds nothing.
+// Check 10: an open task line whose `(waits: ...)` clause no tool reads (`karo_records::features::waits`), so that it holds nothing.
 // PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`
 fn check_waits(tasks: &Path, text: &str) -> Vec<String> {
     py_lines(text)
         .enumerate()
         .filter_map(|(n, line)| {
-            let id = l7r_records::features::tasks::line_id(line)?;
+            let id = karo_records::features::tasks::line_id(line)?;
             let title = line.strip_prefix("- [ ] ")?.strip_prefix(id)?.trim_start();
-            let clause = l7r_records::features::waits::unread(title)?;
+            let clause = karo_records::features::waits::unread(title)?;
             Some(format!(
                 "{}:{}: {id}'s `{clause}` is read by no tool, so it waits on nothing - give {}",
                 tasks.display(),
                 n + 1,
-                l7r_records::features::waits::FORMS
+                karo_records::features::waits::FORMS
             ))
         })
         .collect()
@@ -398,7 +398,7 @@ const NO_PART: &str = "- a merge kept a part one side had renamed or removed (47
 // once, at its first line in the index.
 // PROCESS: SPEC_WORKING_FILES_WHOLE.archive_entry_has_file
 fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
-    let at = spec_dir.join(l7r_records::features::archive::INDEX);
+    let at = spec_dir.join(karo_records::features::archive::INDEX);
     let text = read(&at);
     let Ok(index) = serde_json::from_str::<Value>(&text) else {
         return Vec::new();
@@ -424,7 +424,7 @@ fn check_archive_parts(spec_dir: &Path) -> Vec<String> {
             }
         }
     }
-    let dir = spec_dir.join(l7r_records::features::archive::DIR);
+    let dir = spec_dir.join(karo_records::features::archive::DIR);
     named
         .into_iter()
         .filter(|p| !dir.join(p).is_file())
@@ -473,11 +473,11 @@ pub(super) fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
 
 // [`lint`] with check 2 reading `tree`: the working tree, or the base's at [`at_base`].
 //
-// The run is held (`l7r_base::held`): several checks read the same files, and a caller that holds its own call (`make decide`, `make
+// The run is held (`karo_base::held`): several checks read the same files, and a caller that holds its own call (`make decide`, `make
 // plan-delta`) reads them again in the plan crate, so each file they ask is read from disk once and served from memory after. That
 // is sound because the lint writes nothing it reads. Check 2's scan of the tree reads its files itself, outside the hold.
 fn lint_in(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
-    l7r_base::untracked::held(|| l7r_base::held::held(|| lint_held(spec_dir, tree)))
+    karo_base::untracked::held(|| karo_base::held::held(|| lint_held(spec_dir, tree)))
 }
 
 fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
@@ -487,14 +487,14 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     }
     let tasks = spec_dir.join("tasks.md");
     let mut bad = check_withdrawn(spec_dir, tree);
-    if l7r_records::features::spec_dir::has_tasks(spec_dir) {
+    if karo_records::features::spec_dir::has_tasks(spec_dir) {
         // the lists a closed feature keeps
         let lists = [tasks, spec_dir.join("tasks-done.md")];
         let mut files: Vec<PathBuf> = lists.into_iter().filter(|f| f.is_file()).collect();
         // a split archive's parts, each a file of the feature's tasks as tasks-done.md is
-        let at = l7r_base::held::files(spec_dir);
+        let at = karo_base::held::files(spec_dir);
         files.extend(
-            l7r_records::features::archive::paths(&at)
+            karo_records::features::archive::paths(&at)
                 .into_iter()
                 .filter(|p| p.starts_with("archive/tasks-done/"))
                 .map(|p| spec_dir.join(p)),
@@ -548,7 +548,7 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
 // PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open
 // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 fn check_task_lists(spec_dir: &Path) -> Vec<String> {
-    let (_, place) = l7r_records::features::lookup::place_of(spec_dir);
+    let (_, place) = karo_records::features::lookup::place_of(spec_dir);
     if !place.starts_with("specs/open/") {
         return Vec::new();
     }
@@ -608,7 +608,7 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     }
     let dir = scratch("spec-lint-base");
     for name in listing.split_whitespace() {
-        let shown = l7r_os::spawn::output(
+        let shown = karo_os::spawn::output(
             Command::new("git")
                 .arg("-C")
                 .arg(root)
@@ -628,21 +628,21 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
 }
 
 // Every `specs/open/features/NNN-*/` the delta against the merge base touches, by an untracked file too; at a hand-in,
-// the delta against the base it names (`l7r_gate_core::delta_base`). A moved file is there by both its paths, so that what the base
+// the delta against the base it names (`karo_gate_core::delta_base`). A moved file is there by both its paths, so that what the base
 // held at the old one is counted for the new.
 fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
     let top = std::fs::canonicalize(root).unwrap_or_default();
-    let base = l7r_gate_core::delta_base::of(&top);
+    let base = karo_gate_core::delta_base::of(&top);
     let base = if base.trim().is_empty() {
         "HEAD"
     } else {
         base.trim()
     };
-    let since = l7r_base::untracked::since(&top, base);
+    let since = karo_base::untracked::since(&top, base);
     let mut args = vec!["diff", "--no-renames", "--name-only"];
     args.extend(since.iter().map(String::as_str));
     let mut names = git_text(&top, &args);
-    names += &l7r_base::untracked::lines(&top);
+    names += &karo_base::untracked::lines(&top);
     let files: Vec<String> = names
         .split_whitespace()
         .filter(|n| n.starts_with("specs/"))
@@ -655,8 +655,8 @@ fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
 fn dirs_of(top: &Path, files: &[String]) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
     for name in files {
-        let dir = l7r_records::features::lookup::read(name)
-            .filter(|r| matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_)))
+        let dir = karo_records::features::lookup::read(name)
+            .filter(|r| matches!(r.unit, karo_records::features::lookup::Unit::Feature(_)))
             .map_or_else(PathBuf::new, |r| top.join(r.home));
         if dir.is_dir() && !out.contains(&dir) {
             out.push(dir);
@@ -728,7 +728,7 @@ const SELFTEST: [Row; 13] = [
 ];
 
 fn checks_one_to_four(dir: &Path) -> Vec<String> {
-    lint(dir, &l7r_records::features::lookup::place_of(dir).0)
+    lint(dir, &karo_records::features::lookup::place_of(dir).0)
         .into_iter()
         .filter(|x| !is_check5(x) && !x.contains(CHECK6_MARK))
         .collect()
@@ -783,7 +783,7 @@ fn selftest() -> Outcome {
     )
 }
 
-// `l7r-gate check spec-lint --delta ROOT [DIR...] | DIR... | --selftest | --figure-pattern`.
+// `karo-gate check spec-lint --delta ROOT [DIR...] | DIR... | --selftest | --figure-pattern`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let has = |flag: &str| args.iter().any(|a| a == flag);
     if has("--selftest") {
@@ -807,11 +807,11 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         return Outcome::out(String::new());
     };
     let tree = std::fs::canonicalize(first)
-        .map(|p| l7r_records::features::lookup::place_of(&p).0)
+        .map(|p| karo_records::features::lookup::place_of(&p).0)
         .unwrap_or_default();
     // what the delta introduced, against the base it was read from
     let merged = if delta {
-        l7r_gate_core::delta_base::of(root)
+        karo_gate_core::delta_base::of(root)
     } else {
         String::new()
     };

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # install-sccache.sh - the compiler cache a task's first build shares with the other trees (S1527), pinned by `sccache.pin` beside this
-# script: its release archive downloaded once from the project's GitHub releases into ~/.cache/l7r-sccache/<version>/, its SHA-256 checked.
+# script: its release archive downloaded once from the project's GitHub releases into ~/.cache/karo-sccache/<version>/, its SHA-256 checked.
 # setup-dev-env.sh runs it; it runs alone too, and is idempotent.
 set -euo pipefail
 HERE=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 # shellcheck source=sccache.pin
 . "$HERE/sccache.pin"
 NAME="sccache-v$SCCACHE_VERSION-x86_64-unknown-linux-musl"
-DEST="$HOME/.cache/l7r-sccache/$SCCACHE_VERSION"
+DEST="$HOME/.cache/karo-sccache/$SCCACHE_VERSION"
 
 if [ ! -x "$DEST/sccache" ]; then
     tmp=$(mktemp -d)

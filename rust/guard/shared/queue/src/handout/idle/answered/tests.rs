@@ -8,7 +8,7 @@ use super::*;
 // Asserts POOL_TREES_KEPT_BUSY.answered_taken_up.
 #[test]
 fn a_handoff_of_the_task_written_after_the_end_is_the_answer() {
-    let dir = l7r_os::tempdir::TempDir::new("answered");
+    let dir = karo_os::tempdir::TempDir::new("answered");
     let common: &Path = &dir;
     let t = Tree {
         tree: common.join("b12"),
@@ -18,7 +18,7 @@ fn a_handoff_of_the_task_written_after_the_end_is_the_answer() {
     };
     assert_eq!(answered(common, &t, 1000.0), None);
     let put = |name: &str, at: u64| {
-        let p = common.join("l7r-handoffs").join(name);
+        let p = common.join("karo-handoffs").join(name);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(&p, "x").unwrap();
         let f = std::fs::File::options().write(true).open(p).unwrap();

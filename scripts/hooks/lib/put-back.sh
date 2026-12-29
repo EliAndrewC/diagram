@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# put-back.sh - WHETHER A TOOL'S SOURCES MOVED SINCE ITS BUILD (S1880), sourced by the launchers (`scripts/gates/l7r-gate.sh`,
-# `scripts/hooks/l7r-guard.sh`) and by `tool-source.sh` for its kept answers.
+# put-back.sh - WHETHER A TOOL'S SOURCES MOVED SINCE ITS BUILD (S1880), sourced by the launchers (`scripts/gates/karo-gate.sh`,
+# `scripts/hooks/karo-guard.sh`) and by `tool-source.sh` for its kept answers.
 #
 # WHY NOT `find -newer` ALONE: that reads the time a command can set. A source put back by `cp -p`, `tar` or `mv` stands at a time from
 # before the build, so the launcher ran the program of the text it replaced, and cargo, which reads the same time, would have built

@@ -3,14 +3,14 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::lane_log::write;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane::lane_log::write;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::branches::DEVELOP;
 use super::{merge_onto, Based};
 use crate::held::repo;
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 const MAIN_REF: &str = "refs/remotes/origin/main";
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -171,7 +171,7 @@ fn a_clean_merge_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout
 const FEATURE: &str = "specs/open/features/461-x";
 
 // Each task in `ticks` archived by its own tick on the commit `at` names - its tasks-done.md tail folded into a part, as the tick's
-// archive step folds it ([`l7r_records::features::archive::fold`]) - committed and `to` moved there: its sha.
+// archive step folds it ([`karo_records::features::archive::fold`]) - committed and `to` moved there: its sha.
 fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
     git(tree, &["checkout", "-q", "--detach", at]);
     let d = tree.join(FEATURE);
@@ -181,7 +181,7 @@ fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
             "tasks-done.md",
             &format!("# 461-x - the ticked tasks\n\n- [x] {t} ticked\n"),
         );
-        l7r_records::features::archive::fold(&d, true).unwrap();
+        karo_records::features::archive::fold(&d, true).unwrap();
     }
     git(tree, &["add", "-A"]);
     git(tree, &["commit", "-qm", &format!("a tick to {to}")]);

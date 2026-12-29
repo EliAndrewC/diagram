@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, judge, now_from, permit_reason, read_context, TOKEN};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::git;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::git;
 
-pub(super) fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
+pub(super) fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
     std::fs::create_dir_all(d.join("scripts/hooks")).unwrap();
     std::fs::create_dir_all(d.join("specs/x")).unwrap();
     std::fs::create_dir_all(d.join("tests")).unwrap();
@@ -23,7 +23,7 @@ pub(super) fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     std::fs::write(d.join("Makefile"), "all:\n").unwrap();
     // `CLONE_MAIN` makes this world a project tree. It lies under the temp directory, where a guard file's name would
     // otherwise be scratch and not held.
-    l7r_text::env::set("CLONE_MAIN", &d);
+    karo_text::env::set("CLONE_MAIN", &d);
     keep.hold(d)
 }
 
@@ -118,7 +118,7 @@ fn a_marker_that_already_stood_is_no_reason_for_a_new_edit() {
         "with no reason"
     ));
     let row = json!({"file": hook, "reason": "a live permit", "at": 900.0});
-    std::fs::write(d.join(".git/l7r-guard-permits.jsonl"), format!("{row}\n")).unwrap();
+    std::fs::write(d.join(".git/karo-guard-permits.jsonl"), format!("{row}\n")).unwrap();
     assert!(swap(&format!("{old}b")).is_empty());
 }
 
@@ -149,7 +149,7 @@ fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
         json!({"file": root, "reason": "the older one", "at": 100.0}),
         json!({"file": root, "reason": "the live one", "at": 900.0})
     );
-    std::fs::write(d.join(".git/l7r-guard-permits.jsonl"), rows).unwrap();
+    std::fs::write(d.join(".git/karo-guard-permits.jsonl"), rows).unwrap();
     assert_eq!(permit_reason(&root, 1000.0), "the live one");
     assert_eq!(permit_reason(&root, 900.0 + 3601.0), "");
     assert!(edit(&root, "x").is_empty());
@@ -165,7 +165,7 @@ fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
     assert_eq!(permit_reason(&d.to_string_lossy(), 1.0), "");
     assert!((now_from(Some("5".to_owned())) - 5.0).abs() < 1e-6);
     assert!(now_from(None) > 1.0);
-    std::fs::write(d.join(".git/l7r-guard-permits.jsonl"), "not json\n").unwrap();
+    std::fs::write(d.join(".git/karo-guard-permits.jsonl"), "not json\n").unwrap();
     assert_eq!(permit_reason(&root, 1000.0), "");
 }
 
@@ -237,7 +237,7 @@ fn an_input_with_no_file_passes() {
 #[test]
 fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
-    let dir = l7r_os::tempdir::TempDir::new("guard-permit");
+    let dir = karo_os::tempdir::TempDir::new("guard-permit");
     std::fs::create_dir_all(dir.join("scripts/hooks")).unwrap();
     git::run(&dir.to_string_lossy(), &["init", "-q"]);
     let hook = dir.join("scripts/hooks/x-hooks.sh");
@@ -273,7 +273,7 @@ fn make_guard_edit_grants_a_guard_file_with_a_reason_and_only_that() {
     assert_eq!(super::permit_reason(real, now), "adding a case to it");
     assert_eq!(super::permit_reason(real, now + 7200.0), "");
     assert_eq!(grant(&path(&hook), "a second reason here").code, 0);
-    let store = dir.join(".git/l7r-guard-permits.jsonl");
+    let store = dir.join(".git/karo-guard-permits.jsonl");
     assert_eq!(std::fs::read_to_string(&store).unwrap().lines().count(), 2);
     assert!(super::live_rows(&store, now + 7200.0).is_empty());
     std::fs::write(&store, "not json\n").unwrap();
@@ -301,7 +301,7 @@ fn tracked_makefiles(root: &str) -> Vec<String> {
 #[test]
 fn the_scan_lists_every_makefile_the_guard_reads() {
     // Asserts RECIPE_COMMENT_NEVER_RUNS.tree_scanned.
-    let d = l7r_os::tempdir::TempDir::new("guard-gf-scan-list");
+    let d = karo_os::tempdir::TempDir::new("guard-gf-scan-list");
     std::fs::create_dir_all(d.join("specs/x")).unwrap();
     for name in [
         "Makefile",
@@ -546,7 +546,7 @@ fn no_recipe_comment_in_the_repository_would_run() {
         .collect();
     assert_eq!(bad, Vec::<String>::new());
     // The scan reaches the Makefile's comments that stand after a `;`: given a backtick, each line holding one is told.
-    let text = l7r_text::makefile::text(std::path::Path::new(root)).unwrap();
+    let text = karo_text::makefile::text(std::path::Path::new(root)).unwrap();
     let text = text.replace("; : \"", "; : \"`b` ");
     let told = recipe_hazards(&text);
     let later: Vec<&str> = text.lines().filter(|l| l.contains("; : \"`b`")).collect();
@@ -570,7 +570,7 @@ fn no_marker_stands_in_the_makefile_or_its_pieces() {
     // Catches a marker that got past the guards: a shell write they could not place on the file.
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
     let mut names = tracked_makefiles(root);
-    names.retain(|n| l7r_text::makefile::holds(n));
+    names.retain(|n| karo_text::makefile::holds(n));
     assert!(names.iter().any(|n| n == "Makefile"));
     assert!(names.iter().any(|n| n == "scripts/make/gate.mk"));
     let read = |n: &String| std::fs::read_to_string(format!("{root}/{n}")).unwrap();
@@ -636,9 +636,9 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
         "/r/rust/guard/Cargo.toml",
         "/r/rust/guard/src/agent_model_rule.txt",
         "/r/rust/guard/src/guards/house_style_words.tsv",
-        "/r/scripts/hooks/l7r-guard.sh",
+        "/r/scripts/hooks/karo-guard.sh",
         // The hook entries' launcher.
-        "/r/scripts/hooks/l7r-hook",
+        "/r/scripts/hooks/karo-hook",
     ] {
         assert!(super::held(held), "{held} is held");
         assert!(super::grantable(held), "{held} is granted");
@@ -652,8 +652,8 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
         "/r/rust/guard/src/guards/tests/words.tsv",
         "/r/tests/hooks/test-make-only-hooks.sh",
         "/r/rust/other/src/lib.rs",
-        "/r/scripts/hooks/l7r-hooks-suite-x",
-        "/r/scripts/l7r-hook",
+        "/r/scripts/hooks/karo-hooks-suite-x",
+        "/r/scripts/karo-hook",
     ] {
         assert!(!super::held(loose), "{loose} is not held");
         assert!(!super::grantable(loose), "{loose} is not granted");
@@ -667,24 +667,24 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
 // user's own hooks) is held.
 #[test]
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("scratch");
-    let place = l7r_os::tempdir::TempDir::new("guard-gf-scratch-place");
+    let place = karo_os::tempdir::TempDir::new("guard-gf-scratch-place");
     let s = place.canonicalize().unwrap();
-    l7r_text::env::set("TMPDIR", std::env::temp_dir());
+    karo_text::env::set("TMPDIR", std::env::temp_dir());
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     let freed = [
         p(&s, "Makefile"),
         p(&s, "rust/gate/crates/trials/work-budget.json"),
         p(&s, "rust/guard/src/guards/a.rs"),
         "/tmp/tmp.XXXXXXXXXX/rust/gate/crates/trials/work-budget.json".to_owned(),
-        // where `/tmp/l7r-check` leads
-        "/diagram/.git/l7r-tmp-kept/l7r-check/one/Makefile".to_owned(),
+        // where `/tmp/karo-check` leads
+        "/karo/.git/karo-tmp-kept/karo-check/one/Makefile".to_owned(),
     ];
     let got: Vec<bool> = freed.iter().map(|f| super::held(f)).collect();
     assert_eq!(got, [false; 5], "{freed:?}");
-    let home = l7r_text::env::var("HOME");
+    let home = karo_text::env::var("HOME");
     let kept = [
         p(&d, "Makefile"),
         p(&s, "link/Makefile"),
@@ -706,7 +706,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
 #[test]
 fn a_guards_source_or_a_makefile_in_a_builders_tree_is_held_by_the_hand_in_alone() {
     // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
-    let b = "/diagram/.worktrees/b6";
+    let b = "/karo/.worktrees/b6";
     for free in [
         "rust/guard/src/lib.rs",
         "rust/guard/session/Cargo.toml",
@@ -714,17 +714,17 @@ fn a_guards_source_or_a_makefile_in_a_builders_tree_is_held_by_the_hand_in_alone
         "Makefile",
         "scripts/make/a.mk",
     ] {
-        for tree in [b, "/diagram/.worktrees/light2"] {
+        for tree in [b, "/karo/.worktrees/light2"] {
             let file = format!("{tree}/{free}");
             assert!(!super::held(&file), "{file}");
-            assert!(l7r_paths::guard_files::named(&file), "{file}");
+            assert!(karo_paths::guard_files::named(&file), "{file}");
         }
     }
     for kept in [
         "/web/Makefile",
         "/../coordinator/Makefile",
         "/../../scripts/make/a.mk",
-        "/scripts/hooks/l7r-guard.sh",
+        "/scripts/hooks/karo-guard.sh",
         "/.claude/settings.json",
         "/.settings/switches.toml",
         "/../coordinator/rust/guard/src/lib.rs",
@@ -732,9 +732,9 @@ fn a_guards_source_or_a_makefile_in_a_builders_tree_is_held_by_the_hand_in_alone
         assert!(super::held(&format!("{b}{kept}")), "{kept}");
     }
     for tree in [
-        "/diagram",
-        "/diagram/.worktrees/coordinator",
-        "/diagram/.worktrees/land",
+        "/karo",
+        "/karo/.worktrees/coordinator",
+        "/karo/.worktrees/land",
     ] {
         for name in ["rust/guard/src/lib.rs", "Makefile", "scripts/make/a.mk"] {
             let file = format!("{tree}/{name}");
@@ -754,7 +754,7 @@ fn a_builders_makefile_takes_an_edit_with_no_reason_and_still_no_marker() {
     let d = world("builders-makefile");
     let at = d.join(".worktrees/b6");
     std::fs::create_dir_all(at.join("scripts/make")).unwrap();
-    l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]);
     for name in ["Makefile", "scripts/make/a.mk"] {
         let file = p(&at, name);
         assert!(edit(&file, "x").is_empty(), "{name}");
@@ -769,16 +769,16 @@ fn a_builders_makefile_takes_an_edit_with_no_reason_and_still_no_marker() {
 fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("tmpdir");
-    l7r_text::env::set("TMPDIR", "/var/t87-scratch");
+    karo_text::env::set("TMPDIR", "/var/t87-scratch");
     let away = super::held("/var/t87-scratch/tmp.XXXXXXXXXX/Makefile");
     assert!(!away);
-    let home = l7r_text::env::var("HOME");
+    let home = karo_text::env::var("HOME");
     for wide in ["/".to_owned(), home.clone(), "/home".to_owned()] {
-        l7r_text::env::set("TMPDIR", &wide);
+        karo_text::env::set("TMPDIR", &wide);
         let kept = super::held(&format!("{home}/x/Makefile"));
         assert!(kept, "TMPDIR={wide}");
     }
-    l7r_text::env::set("TMPDIR", &*d);
+    karo_text::env::set("TMPDIR", &*d);
     let inside = super::held(&p(&d, "tmp.XXXXXXXXXX/Makefile"));
     assert!(inside);
     let relative = super::held("x/Makefile");
@@ -793,9 +793,9 @@ fn tmpdir_is_scratch_only_where_it_is_a_place_of_its_own() {
 fn a_worktree_in_scratch_of_a_project_repository_is_held() {
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("worktree");
-    let place = l7r_os::tempdir::TempDir::new("guard-gf-worktree-place");
+    let place = karo_os::tempdir::TempDir::new("guard-gf-worktree-place");
     let s = place.canonicalize().unwrap();
-    l7r_text::env::set("TMPDIR", std::env::temp_dir());
+    karo_text::env::set("TMPDIR", std::env::temp_dir());
     let name = d.file_name().unwrap().to_string_lossy().into_owned();
     for (common, pointed) in [
         (d.join(".git/worktrees/w"), "../.."),
@@ -828,19 +828,19 @@ fn a_worktree_in_scratch_of_a_project_repository_is_held() {
 
 // A guard file's name in no repository - a scratch copy, or a place no repository holds - is refused its permit with
 // the reason, and nothing is written: joined onto git's empty answer, the store's name would be a stray
-// `l7r-guard-permits.jsonl` in the shell's directory, where no reader looks.
+// `karo-guard-permits.jsonl` in the shell's directory, where no reader looks.
 #[test]
 fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() {
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
-    let place = l7r_os::tempdir::TempDir::new("guard-gf-norepo");
+    let place = karo_os::tempdir::TempDir::new("guard-gf-norepo");
     let s = place.canonicalize().unwrap();
-    l7r_text::env::set("TMPDIR", std::env::temp_dir());
+    karo_text::env::set("TMPDIR", std::env::temp_dir());
     let copy = s.join("rust/guard/src/guards/make_only_hooks/script.rs");
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
     std::fs::write(&copy, "").unwrap();
     let stray = std::env::current_dir()
         .unwrap()
-        .join("l7r-guard-permits.jsonl");
+        .join("karo-guard-permits.jsonl");
     let grant = |file: &str| {
         super::cli(&[
             "grant".to_owned(),
@@ -859,7 +859,7 @@ fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() 
     assert!(told, "{a}");
     let told = b.contains("in no repository") && b.contains("GUARD_EDIT_OK");
     assert!(told, "{b}");
-    assert!(!s.join("l7r-guard-permits.jsonl").exists());
+    assert!(!s.join("karo-guard-permits.jsonl").exists());
 }
 
 // A Read of a guard file's name that the scratch rule frees is told nothing, since its edit passes; the same name in a
@@ -870,9 +870,9 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
     // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("read-scratch");
-    let place = l7r_os::tempdir::TempDir::new("guard-gf-read-scratch-place");
+    let place = karo_os::tempdir::TempDir::new("guard-gf-read-scratch-place");
     let s = place.canonicalize().unwrap();
-    l7r_text::env::set("TMPDIR", std::env::temp_dir());
+    karo_text::env::set("TMPDIR", std::env::temp_dir());
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     std::fs::create_dir_all(s.join("wt")).unwrap();
     std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();
@@ -905,7 +905,7 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
 // never refused the permit its refusal names. The work budgets stay ungranted: their writers are the budget targets.
 #[test]
 fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.files_held.
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     // Asserts GUARD_EDIT_STATES_REASON.told_on_read.

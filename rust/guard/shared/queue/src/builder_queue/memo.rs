@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_os::ref_tips::Reading;
+use karo_os::ref_tips::Reading;
 
 // A reading kept: what it is and where it was read, to the reading.
 type Kept = HashMap<(&'static str, PathBuf), Box<dyn Any>>;
@@ -67,20 +67,20 @@ pub fn kept<T: Clone + 'static>(what: &'static str, at: &Path, read: impl FnOnce
 // its own for each asker outside a scope. WHY: `make builder-next` asks the owed repairs, the runners' trees and the ranking one after
 // another, and each parsed both logs and sorted their repairs again. A command that writes either log begins no scope around the write.
 #[must_use]
-pub fn reading(common: &Path) -> Rc<l7r_lane::lane_wake::Reading> {
+pub fn reading(common: &Path) -> Rc<karo_lane::lane_wake::Reading> {
     kept("the lane's reading", common, || {
-        Rc::new(l7r_lane::lane_wake::Reading::new(common.to_path_buf()))
+        Rc::new(karo_lane::lane_wake::Reading::new(common.to_path_buf()))
     })
 }
 
 // Whether the knob `name` reads `word` in the switch record that the repository whose git common directory is `common` reads
-// ([`l7r_lane_facts::knobs::clone_of`]); false where it cannot be read. Kept a ranking, since one ranking asks for a knob many
+// ([`karo_lane_facts::knobs::clone_of`]); false where it cannot be read. Kept a ranking, since one ranking asks for a knob many
 // times, each a read of the record.
 pub fn shared_knob_is(common: &Path, name: &'static str, word: &str) -> bool {
     let clone = kept("switch home", common, || {
-        l7r_lane_facts::knobs::clone_of(common)
+        karo_lane_facts::knobs::clone_of(common)
     });
-    let read = || l7r_lane_facts::knobs::value(&clone, name).unwrap_or_default();
+    let read = || karo_lane_facts::knobs::value(&clone, name).unwrap_or_default();
     kept(name, &clone, read) == word
 }
 
@@ -116,7 +116,7 @@ mod tests {
     // Would catch: each asker of a command parsing the lane's logs for itself, or a reading outliving its scope and hiding a later line.
     #[test]
     fn the_askers_of_a_scope_share_one_reading_of_the_lane() {
-        let dir = l7r_os::tempdir::TempDir::new("memo-reading");
+        let dir = karo_os::tempdir::TempDir::new("memo-reading");
         let common = dir.path();
         assert!(!Rc::ptr_eq(&reading(common), &reading(common)));
         let command = Scope::begin();
@@ -135,16 +135,16 @@ mod tests {
     // than the print of the refs it is kept under.
     #[test]
     fn a_ranking_asks_where_staging_stands_once_and_for_itself() {
-        let clone = l7r_os::testkit::clone_at("memo-tips");
+        let clone = karo_os::testkit::clone_at("memo-tips");
         let git = |args: &[&str]| crate::builder_queue::facts::git_ok(&clone, args).unwrap();
         let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
         let commit = ["commit", "-q", "--allow-empty", "-m", "more"];
         let moved = || {
             git(&[&who[..], &commit[..]].concat());
-            git(&["update-ref", l7r_text::names::STAGING, "HEAD"]);
+            git(&["update-ref", karo_text::names::STAGING, "HEAD"]);
             git(&["rev-parse", "HEAD"]).trim().to_owned()
         };
-        let tip = || l7r_os::ref_tips::id(&clone, l7r_text::names::STAGING).unwrap();
+        let tip = || karo_os::ref_tips::id(&clone, karo_text::names::STAGING).unwrap();
         let first = moved();
         let walk = Scope::begin();
         assert_eq!(tip(), first);
@@ -161,15 +161,15 @@ mod tests {
     // Would catch: a knob read from another tree's record or outliving its ranking, or one that cannot be read taken for a word.
     #[test]
     fn a_knob_is_read_once_a_ranking_and_afresh_after_it() {
-        let dir = l7r_os::tempdir::TempDir::new("memo-knob");
+        let dir = karo_os::tempdir::TempDir::new("memo-knob");
         let clone = dir.path().join("clone");
         let common = clone.join(".git");
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
             let text = format!("{{\"review-tier\": {{\"state\": \"{word}\"}}}}");
-            l7r_os::testkit::knobs::write(&clone, &text);
+            karo_os::testkit::knobs::write(&clone, &text);
         };
-        let name = l7r_lane_facts::knobs::REVIEW_TIER;
+        let name = karo_lane_facts::knobs::REVIEW_TIER;
         let is = |word: &str| shared_knob_is(&common, name, word);
         set("builder");
         assert!(is("builder"));

@@ -6,7 +6,7 @@
 //
 // WHY HERE, IN THE GUARD: the guards log every check's pass with its cost cells (`checks::passes`), refuse a commit of a short row
 // (`ledger_hooks`) and read a review's rows (`escalation_hooks`), and the guard crates cannot depend on the gate's. So the one
-// implementation lives here: the guards call it in process, and the gate's `l7r-gate reviews ledger-lint`, `review-cost` and
+// implementation lives here: the guards call it in process, and the gate's `karo-gate reviews ledger-lint`, `review-cost` and
 // `ledger-owed` build on it.
 
 pub mod cost;
@@ -16,8 +16,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_text::py_text::py_lines;
-use l7r_text::py_text::{repr, strip};
+use karo_text::py_text::py_lines;
+use karo_text::py_text::{repr, strip};
 
 // The measured table's heading: the rows under it, up to the next `## `, are the ones a script totals.
 pub const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)";
@@ -81,7 +81,7 @@ pub const COLUMNS: [&str; 10] = [
 const RULE_FROM: &str = "2026-10-11";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WALL: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+ s$"));
@@ -184,7 +184,7 @@ fn rule(line: &str) -> bool {
             '-' if odd => return false,
             '-' => dashed = true,
             ' ' => {}
-            c if l7r_text::py_text::is_space(c) => odd |= dashed,
+            c if karo_text::py_text::is_space(c) => odd |= dashed,
             _ => return false,
         }
     }

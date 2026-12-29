@@ -56,7 +56,7 @@ fn red_in(
         std::fs::write(attempt, text).unwrap();
         if events && alone.is_none() && !red.is_empty() {
             let at =
-                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+                karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
             // a line a crate, as a run whose crates fail apart
             let lines: String = red
                 .iter()
@@ -66,7 +66,7 @@ fn red_in(
                     format!("{line}\n")
                 })
                 .collect();
-            let log = w.common.join("l7r-events/_unassigned.jsonl");
+            let log = w.common.join("karo-events/_unassigned.jsonl");
             std::fs::create_dir_all(log.parent().unwrap()).unwrap();
             let before = std::fs::read_to_string(&log).unwrap_or_default();
             std::fs::write(&log, before + &lines).unwrap();
@@ -137,7 +137,7 @@ fn a_change_goes_on_with_its_mend_where_another_red_stands() {
         .unwrap();
     assert_eq!(
         targets(&green),
-        ["rust-test CRATE=rust/crate_b L7R_RUST_FRESH=1"]
+        ["rust-test CRATE=rust/crate_b KARO_RUST_FRESH=1"]
     );
     let said = of(&w, "owed");
     let on = said.iter().filter_map(|l| l["line"].as_str());
@@ -255,10 +255,10 @@ fn a_quick_check_s_repair_is_asked_by_the_check_itself() {
         })
     };
     run();
-    assert_eq!(l7r_queue::builder_queue::repairs::open(&w.common).len(), 1);
+    assert_eq!(karo_queue::builder_queue::repairs::open(&w.common).len(), 1);
     assert_eq!(of(&w, "recheck")[0]["whole"][0], "builder-steps");
     put(&w, "row.json", "{}\n");
     run();
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }

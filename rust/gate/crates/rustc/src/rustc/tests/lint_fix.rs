@@ -1,4 +1,4 @@
-// `l7r-gate rust lint --fix --crate DIR...`, the lane's lint fix: it runs every lint pass of a crate with clippy's `--fix`, formats the
+// `karo-gate rust lint --fix --crate DIR...`, the lane's lint fix: it runs every lint pass of a crate with clippy's `--fix`, formats the
 // crate, then lints it strictly, one crate after another. A crate whose fix fails, or that is still red under `-D warnings` after it, is
 // red, and the next is still fixed. Where it can, it first fixes a family's crates together in one call a pass, which `lint_joined.rs`
 // tests; here each crate is fixed alone.

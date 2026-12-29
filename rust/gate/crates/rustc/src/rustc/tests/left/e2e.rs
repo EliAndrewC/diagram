@@ -15,7 +15,7 @@ fn running(pid: &str) -> bool {
 // machine)? Polled, never a fixed sleep: a test's own GUESS cap.
 fn ends(pid: &str) -> bool {
     let ten = std::time::Duration::from_secs(10);
-    l7r_base::poll::until(ten, ten / 5000, || !running(pid))
+    karo_base::poll::until(ten, ten / 5000, || !running(pid))
 }
 
 // The one whole run over real processes: a stand-in that starts a `sleep` holding its output and another holding none of it, and waits

@@ -13,7 +13,7 @@ writes gigabytes, so it is asked before it has spent anything.
 - **`unread_disk_passes`: an unknown is not a shortage.** A `df` that fails says nothing about the space, and freeing some would not
   answer a refusal on it.
 - **`floor_waits_for_guard`: the asking is often the first call a new tree makes of its own guard.** A hook waits 45 s at most for that
-  build (`L7R_GUARD_BUILD_SECS`, a GUESS, set to end before the hook's own timeout), and a machine under load passed that, so the gate
+  build (`KARO_GUARD_BUILD_SECS`, a GUESS, set to end before the hook's own timeout), and a machine under load passed that, so the gate
   died before it was asked anything. The 600 s is a GUESS, ten times the slowest cold build then measured, 60.0 s; past it the command
   fails and is run again.
 - **`runner_frees_or_stops`: the space is often held by trees nobody uses.** The runner takes only what the pool would drop anyway

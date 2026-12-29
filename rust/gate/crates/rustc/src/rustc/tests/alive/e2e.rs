@@ -15,7 +15,7 @@ fn one_binary(c: &fakes::Call) -> Ran {
 }
 
 // The knob a test shortens the bound with (`alive.rs`).
-const KNOB: &str = "L7R_RUST_ALIVE_MS";
+const KNOB: &str = "KARO_RUST_ALIVE_MS";
 
 // The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`). Without the gate
 // no bound rules out the race, since on a loaded machine the record can hold the stand-in's shell alone, its `sleep 46.3` not yet
@@ -38,7 +38,7 @@ fn lingering(root: &Path) -> String {
 // The world with its bound shortened to `ms`.
 fn bounded(world: Held<World>, root: &Path, ms: &str) -> Held<World> {
     world.map(|w| World {
-        root: l7r_text::env::Rooted::with(
+        root: karo_text::env::Rooted::with(
             root,
             &[(KNOB, ms), (GATE_KNOB, &gate(root).display().to_string())],
         ),
@@ -102,7 +102,7 @@ fn a_built_binary_past_its_bound_is_caught_once_and_its_per_test_times_end_its_r
         .as_str()
         .unwrap()
         .to_owned();
-    let said = "rust-checks: SLOW: a test program still ran past its bound of 0.001 s (L7R_RUST_ALIVE_MS): tests still running ";
+    let said = "rust-checks: SLOW: a test program still ran past its bound of 0.001 s (KARO_RUST_ALIVE_MS): tests still running ";
     assert!(
         out.contains(said) && out.contains(&format!("its record: {named}\n")),
         "{out}"

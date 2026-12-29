@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::Layout;
+use karo_text::layout::Layout;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Secrets {
@@ -79,11 +79,11 @@ fn load_from(places: &[PathBuf]) -> Result<Secrets, String> {
 pub fn load_secrets(root: &Path) -> Result<Secrets, String> {
     load_from(&candidates(
         root,
-        std::env::var_os("DIAGRAM_SECRETS").map(PathBuf::from),
+        std::env::var_os("KARO_SECRETS").map(PathBuf::from),
     ))
 }
 
-// `l7r-gate github-token`: the push's credential. A tree with no secrets prints no token and the reason, and the push then reports
+// `karo-gate github-token`: the push's credential. A tree with no secrets prints no token and the reason, and the push then reports
 // its own failure.
 #[must_use]
 pub fn github_token(root: &Path) -> crate::Reply {

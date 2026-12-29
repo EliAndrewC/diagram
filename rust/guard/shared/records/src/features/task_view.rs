@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_os::plan_text::leading_tasks;
+use karo_os::plan_text::leading_tasks;
 
 use super::archive::plan_parts::PLAN;
 use super::lookup::{self, is_home_dir, place_of, task_file, At, Feature, Folder};
@@ -54,18 +54,18 @@ pub fn of_dir(d: &Path) -> Vec<Listed> {
     once_of(d).as_ref().clone()
 }
 
-// [`of_dir`], listed and parsed once in a call that holds its reads (`l7r_os::held`): a standalone task's home is over a thousand
+// [`of_dir`], listed and parsed once in a call that holds its reads (`karo_os::held`): a standalone task's home is over a thousand
 // files, and a tick asks for them from a dozen places.
 #[must_use]
 pub fn once_of(d: &Path) -> Rc<Vec<Listed>> {
-    l7r_os::held::made("task files", d, || read_dir(d))
+    karo_os::held::made("task files", d, || read_dir(d))
 }
 
 // For a call that holds its reads and asks of the standalone tasks `ids` alone, `d` their home: [`once_of`] gives it those, each task
 // whose id their texts hold, and each that those texts' hold in turn, and no other is read. A reader that counts or lists every task
 // is not for such a call.
 pub fn hold_named(d: &Path, ids: &[&str]) {
-    let _ = l7r_os::held::made("task files", d, || {
+    let _ = karo_os::held::made("task files", d, || {
         named_from(&place_of(d).0, ids, FOLLOWED)
     });
 }
@@ -76,7 +76,7 @@ pub fn hold_own(d: &Path, ids: &[&str]) {
     if is_home_dir(d) {
         let own = named_from(&place_of(d).0, ids, 1);
         if ids.iter().all(|id| holding(&own, id).is_some()) {
-            let _ = l7r_os::held::made("task files", d, || own);
+            let _ = karo_os::held::made("task files", d, || own);
         }
     }
 }
@@ -175,10 +175,10 @@ pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
     listed_at(dir, rev, &homes)
 }
 
-// Every standalone task's file as `rev` holds it, parsed once a reading for a commit ([`l7r_os::made`]).
+// Every standalone task's file as `rev` holds it, parsed once a reading for a commit ([`karo_os::made`]).
 fn standalone_at(dir: &Path, rev: &str) -> Vec<Listed> {
-    let at = l7r_os::ref_tips::pinned(dir, rev);
-    let made = l7r_os::made::of_commit("standalone task files", &at, || {
+    let at = karo_os::ref_tips::pinned(dir, rev);
+    let made = karo_os::made::of_commit("standalone task files", &at, || {
         let (found, good) = super::tasks::listed::whole(|| listed(At::Rev(dir, &at), None));
         let good = good && found.is_ok();
         (in_order(found.unwrap_or_default()), good)
@@ -334,7 +334,7 @@ pub fn open_new(d: &Path, own: &str, title: &str, or_type: &str) -> Result<PathB
     let (dir, id) = if is_home_dir(d) {
         (d.to_path_buf(), own.to_owned())
     } else {
-        let key = l7r_text::names::key_of(&py_name(d));
+        let key = karo_text::names::key_of(&py_name(d));
         (d.join(super::tasks::DIR), format!("F{key}.{own}"))
     };
     let path = dir.join(format!("{id}.md"));

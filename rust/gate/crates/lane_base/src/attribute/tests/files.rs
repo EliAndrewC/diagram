@@ -4,14 +4,14 @@ use super::*;
 
 // A real batch's coverage red: the gate's lines no test reaches, verbatim, under the lane's tree. Both crates' `cover-run` Phase
 // lines were green, so these lines are all the record holds of it.
-const LANE: &str = "/diagram/.clones/diagram-backlog-land";
+const LANE: &str = "/karo/.clones/karo-backlog-land";
 const T545: &str = "rust-checks: cover FAILED on rust/gate/crates/plan
-/diagram/.clones/diagram-backlog-land/rust/gate/crates/plan/src/plan/split.rs - lines no test reaches: 88, 208
-/diagram/.clones/diagram-backlog-land/rust/gate/crates/plan/src/plan/split/tests.rs - lines no test reaches: 70, 99, 130, 196
+/karo/.clones/karo-backlog-land/rust/gate/crates/plan/src/plan/split.rs - lines no test reaches: 88, 208
+/karo/.clones/karo-backlog-land/rust/gate/crates/plan/src/plan/split/tests.rs - lines no test reaches: 70, 99, 130, 196
 
 rust-checks: cover FAILED on rust/guard/shared
-\u{1b}[1m/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/features/archive/report.rs - lines no test reaches: 127\u{1b}[0m
-/diagram/.clones/diagram-backlog-land/rust/guard/shared/records/src/features/archive/report/tests.rs - lines no test reaches: 62
+\u{1b}[1m/karo/.clones/karo-backlog-land/rust/guard/shared/records/src/features/archive/report.rs - lines no test reaches: 127\u{1b}[0m
+/karo/.clones/karo-backlog-land/rust/guard/shared/records/src/features/archive/report/tests.rs - lines no test reaches: 62
 ";
 
 fn batch_462_3() -> [Change; 6] {
@@ -174,7 +174,7 @@ const REGEX_SCANS: &str = "\
 
 thread 'checks::documents::regex_scans::every_regex_is_built_unlimited_and_every_scan_ends_on_its_error' panicked at gate/crates/checks/src/checks/documents/regex_scans.rs:129:5:
 assertion `left == right` failed
-  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `l7r_text::regex::build(pattern)` (in the guard crate `l7r_text::regex::build`), or `regex::builder(pattern)` to set another option first\"]
+  left: [\"rust/guard/src/suite_tools/deps/own/readers.rs:94: `Regex::new` keeps fancy_regex's 1,000,000-step limit, past which a search errs (a scan spins, a single search reads as no match) - build it with `karo_text::regex::build(pattern)` (in the guard crate `karo_text::regex::build`), or `regex::builder(pattern)` to set another option first\"]
  right: []
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 ";
@@ -241,7 +241,7 @@ fn a_repo_wide_check_s_red_names_the_change_holding_a_path_its_failure_names_ove
     // an absolute path under the tree is read from its root; a URL, a bare word and a module path are no path
     let other = FILE_SCALE.replace(
         "\"rust/guard/shared/records/src/tree.rs\"",
-        "\"/lane/rust/guard/shared/records/src/tree.rs\", https://example.org/a.rs l7r_text::regex",
+        "\"/lane/rust/guard/shared/records/src/tree.rs\", https://example.org/a.rs karo_text::regex",
     );
     let r = reds(&events, SPAN, &at("/lane"), &other);
     assert_eq!(

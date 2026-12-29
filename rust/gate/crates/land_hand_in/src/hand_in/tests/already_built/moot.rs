@@ -5,8 +5,8 @@ use std::cell::Cell;
 use std::path::Path;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::Reply;
 
 use super::{
     built, commit, has, held, of, repair_ran, repair_world, tip, Close, BETWEEN, HOME, STAGING,
@@ -80,7 +80,7 @@ fn a_moot_that_leaves_its_feature_unclosed_says_so() {
         "9001-x has no open task left and is not closed: 9002-y's SC-001 is carried here",
     );
     let log = std::fs::read_to_string(
-        l7r_text::names::lane_dir(&root.join(".git")).join(l7r_text::names::LANE_LOG),
+        karo_text::names::lane_dir(&root.join(".git")).join(karo_text::names::LANE_LOG),
     );
     has(&log.unwrap(), "\"unclosed\":\"9001-x\"");
 }
@@ -186,8 +186,8 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
 fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
     let (_dir, root, tree) = repair_world("moot-boxes");
     let own = root.join(HOME).join("tasks/F9001.T01.md");
-    l7r_records::features::task_view::set_field(&own, "research", "physical").unwrap();
-    l7r_gate_core::ci::fixtures::task_text(&root, HOME, "T01", "      - [ ] a source read\n");
+    karo_records::features::task_view::set_field(&own, "research", "physical").unwrap();
+    karo_gate_core::ci::fixtures::task_text(&root, HOME, "T01", "      - [ ] a source read\n");
     // the project's own word on the boxes refuses the tick
     let list = ".settings/project/tasks.toml";
     let line = "boxes = \"sh boxes.sh\"\n";

@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_os::iso::epoch;
+use karo_os::iso::epoch;
 use serde_json::{json, Value};
 
 use super::super::settled::FILE;
@@ -39,7 +39,7 @@ fn samples(w: &World, until: &str, disk: f64) {
         }
     }
     let _ = writeln!(all, "{{\"utc\":\"{}\",broken", stamp(epoch(until) - 5.0));
-    let dir = w.place.common.join("l7r-events/samples");
+    let dir = w.place.common.join("karo-events/samples");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("mem-samples.jsonl"), all).unwrap();
     std::fs::write(dir.join("sampler.log"), "x").unwrap();
@@ -54,7 +54,7 @@ fn finished(w: &World, minutes: f64) {
     let mut all = row(SET, minutes - 1.0) + &row(SET, minutes + 1.0) + &row(SET, 0.0);
     all += &row("2026-12-01T00:00:00Z", 90.0);
     let _ = writeln!(all, "{{\"utc\":\"{SET}\",\"minutes\":\"unknown\"}}");
-    let dir = w.place.common.join("l7r-events/usage");
+    let dir = w.place.common.join("karo-events/usage");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("usage.jsonl"), all).unwrap();
 }
@@ -261,7 +261,7 @@ fn every_answer_kept_can_be_read_and_names_figures_there_are() {
                 .iter()
                 .any(|(m, _)| m == name);
             assert!(
-                measured || l7r_lane_facts::knobs::knob(&tree, name).is_ok(),
+                measured || karo_lane_facts::knobs::knob(&tree, name).is_ok(),
                 "{name}"
             );
         }

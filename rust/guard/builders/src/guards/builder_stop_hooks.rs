@@ -7,11 +7,11 @@
 // passes a builder alone.
 //
 // WHO IS HELD BY THE REST: a `SubagentStop` of a builder that the session itself dispatched (its meta file's `spawnDepth` is 1: a builder's
-// own helper is not held). Its `agent_type` is no defined check (`l7r_lane_facts::builder_brief::defined_check`), its brief names a feature and a
+// own helper is not held). Its `agent_type` is no defined check (`karo_lane_facts::builder_brief::defined_check`), its brief names a feature and a
 // task (the prompt's `BUILDER-BRIEF` marker, else the meta file's `description`; of a bundle the first member counts), and that task is
 // started (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes.
 //
-// WHAT HOLDS IT: the gate's own reading of the verdict store that `make plan-verdict` writes, asked per task (`l7r-gate plan decided <root>
+// WHAT HOLDS IT: the gate's own reading of the verdict store that `make plan-verdict` writes, asked per task (`karo-gate plan decided <root>
 // <feature> <task>`, `task::task_refusal`). It refuses where the task's plan section carries no current CLEAR verdict (a wording-only
 // section, its task verdict typo aside, or every block CLEAR), or where a found-and-left deferral in it names no filed open task. The stop
 // is answered with `decision: block` and that reason, so the builder keeps working: the refusal names `make decide F= T=` and the review to
@@ -29,7 +29,7 @@
 // `make decide`, so the gate is not asked. The background rule holds at every tier.
 //
 // A STOP THAT STANDS IS RECORDED: a builder's stop that this guard does not hold is written to the pool's log as the builder's end
-// (`l7r_queue::handout::idle::hand`), except one passed because its review is still out. Until then the tree it holds counts as a builder
+// (`karo_queue::handout::idle::hand`), except one passed because its review is still out. Until then the tree it holds counts as a builder
 // at work. A headless builder's end is recorded too: a `claude -p` ends by its own session's Stop, which this guard never holds.
 //
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
@@ -40,17 +40,17 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_event_log::agents::builder_brief;
-use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::{context::context, context::headless, context::own_transcript};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_os::tool::ask_gate_within;
-use l7r_queue::handout::idle::hand;
-use l7r_text::layout;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_event_log::agents::builder_brief;
+use karo_guard_run_state::guards::finished_run_hooks::runs::Procs;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_lane_facts::{context::context, context::headless, context::own_transcript};
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_os::tool::ask_gate_within;
+use karo_queue::handout::idle::hand;
+use karo_text::layout;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -90,7 +90,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let clone = session.clone_dir().map(Path::to_path_buf);
     // a headless builder's end is its own session's Stop, recorded and never held
     if event.name == "Stop" {
-        let lane = l7r_lane_facts::agent::headless_here();
+        let lane = karo_lane_facts::agent::headless_here();
         session_end(&event.input, lane, session_tree(&event.input, &here, clone));
         return Vec::new();
     }
@@ -168,12 +168,12 @@ fn own_of(input: &Value) -> Option<PathBuf> {
 // session's `tree`, whose prompt may quote the brief of the builder it reviews.
 fn agents_own(input: &Value, tree: Option<&Path>) -> Option<PathBuf> {
     let kind = field(input, "agent_type");
-    let check = |t: &Path| plain(kind) && l7r_lane_facts::builder_brief::defined_check(t, kind);
+    let check = |t: &Path| plain(kind) && karo_lane_facts::builder_brief::defined_check(t, kind);
     own_of(input).filter(|_| !tree.is_some_and(check))
 }
 
 // A session's own Stop with payload `input`: its end is recorded where it is a headless builder's. `lane` says whether this process is
-// one's (`l7r_lane_facts::agent::headless_here`).
+// one's (`karo_lane_facts::agent::headless_here`).
 fn session_end(input: &Value, lane: bool, tree: Option<PathBuf>) {
     record_end(headless(input, lane).map(|(_, own)| own), tree);
 }
@@ -243,7 +243,7 @@ pub(crate) fn judge_at(
     };
     // the background rule is asked of every agent, before any test of a builder
     let kind = field(input, "agent_type");
-    let defined = plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind);
+    let defined = plain(kind) && karo_lane_facts::builder_brief::defined_check(&tree, kind);
     let brief = brief_of(&own).filter(|_| !defined);
     let who = brief
         .as_ref()
@@ -251,7 +251,7 @@ pub(crate) fn judge_at(
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes
     // the cap refuses the calls of a builder alone, so a defined agent past it can still wait for its shell
     let past_cap =
-        || context(&own).filter(|t| !defined && *t > l7r_lane_facts::knobs::context_cap_at(&tree));
+        || context(&own).filter(|t| !defined && *t > karo_lane_facts::knobs::context_cap_at(&tree));
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
     let live = background::live(&own, procs);
     if live.is_empty() {
@@ -313,7 +313,7 @@ fn not_ready(
     }
     // a builder briefed by a moved task's old reference is held where the task stands now
     let (feature, task) =
-        l7r_records::features::moved::moved_to(tree, &feature, &task).unwrap_or((feature, task));
+        karo_records::features::moved::moved_to(tree, &feature, &task).unwrap_or((feature, task));
     let Some(dir) = spec_dir(tree, &feature) else {
         return Said::Quiet;
     };
@@ -324,7 +324,7 @@ fn not_ready(
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only
     // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review, as `make decide` says: its review is the
     // tier's batched one, and a builder held here for either could only escape
-    if !l7r_lane_facts::knobs::review_tier_at(tree).at_builder() {
+    if !karo_lane_facts::knobs::review_tier_at(tree).at_builder() {
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
@@ -377,9 +377,9 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
 
 // The one directory of feature `feature` with a tasks.md, open or closed.
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
-    let mut found = l7r_records::features::spec_dir::matching(tree, feature)
+    let mut found = karo_records::features::spec_dir::matching(tree, feature)
         .into_iter()
-        .filter(|p| l7r_records::features::spec_dir::has_tasks(p));
+        .filter(|p| karo_records::features::spec_dir::has_tasks(p));
     let one = found.next()?;
     found.next().is_none().then_some(one)
 }
@@ -391,7 +391,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
     // a start and its `make task-unstart` read as no start; the common directory is the layout resolver's, since a worktree's `.git` is a
     // file, under which no path can be joined
     let starts = layout::common_dir(tree)
-        .map(|c| l7r_records::features::marks::starts_text(&c))
+        .map(|c| karo_records::features::marks::starts_text(&c))
         .unwrap_or_default();
     let since = starts
         .lines()
@@ -409,7 +409,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
         .max()?;
     let open = format!("- [ ] {task} ");
     // the open boxes tasks.md's lines and the tasks that are files
-    l7r_records::features::tasks::open_text(dir)
+    karo_records::features::tasks::open_text(dir)
         .unwrap_or_default()
         .lines()
         .any(|l| format!("{} ", l.trim_start()).starts_with(&open))
@@ -431,10 +431,10 @@ fn handed_in(
     since: &str,
 ) -> Option<String> {
     let common = layout::common_dir(tree)?;
-    let first = l7r_lane_facts::builder_brief::live::first(own);
+    let first = karo_lane_facts::builder_brief::live::first(own);
     let launched = first["timestamp"].as_str().unwrap_or_default();
-    let lines = l7r_lane::lane_log::kept::hand_in_lines(&common);
-    l7r_lane::lane_log::hand_ins(&lines)
+    let lines = karo_lane::lane_log::kept::hand_in_lines(&common);
+    karo_lane::lane_log::hand_ins(&lines)
         .into_iter()
         .rev()
         .find(|h| {
@@ -450,14 +450,14 @@ fn handed_in(
 // Whether the hand-in `h` completed `task`, by its commit's message (`completes::ticked`, the reading its own tick takes): a task on a
 // `Leaves open:` line is not, nor is any of a build half's, whose message has such a line for each. Where git cannot read the commit in
 // `common`, the `done` line decides: each of its tasks but a build half's.
-fn completed(common: &Path, h: &l7r_lane::lane_log::HandIn, task: &str) -> bool {
+fn completed(common: &Path, h: &karo_lane::lane_log::HandIn, task: &str) -> bool {
     let mut git = std::process::Command::new("git");
     git.arg("-C").arg(common);
     git.args(["log", "-1", "--format=%B", &h.commit]);
-    match l7r_os::spawn::output(&mut git) {
+    match karo_os::spawn::output(&mut git) {
         Ok(o) if o.status.success() => {
             let message = String::from_utf8_lossy(&o.stdout);
-            l7r_queue::builder_queue::policy::completes::ticked(&h.feature, &h.tasks, &message)
+            karo_queue::builder_queue::policy::completes::ticked(&h.feature, &h.tasks, &message)
                 .iter()
                 .any(|t| t == task)
         }
@@ -469,9 +469,9 @@ fn completed(common: &Path, h: &l7r_lane::lane_log::HandIn, task: &str) -> bool 
 // Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review`. A tag with no file, or a file
 // the reader refuses, runs the default.
 fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
-    use l7r_records::procedure::{find, of, Replaces};
+    use karo_records::procedure::{find, of, Replaces};
     let open = format!("- [ ] {task} ");
-    l7r_records::features::tasks::open_text(dir)
+    karo_records::features::tasks::open_text(dir)
         .unwrap_or_default()
         .lines()
         .filter(|l| format!("{} ", l.trim_start()).starts_with(&open))

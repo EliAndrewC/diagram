@@ -18,7 +18,7 @@
 
 use std::collections::BTreeSet;
 
-use l7r_lane::lane_log::write;
+use karo_lane::lane_log::write;
 use serde_json::{json, Value};
 
 use super::{ejectable, files_of, line, short, stands, Red, Snap, Tier, DEVELOP_RED, RED};

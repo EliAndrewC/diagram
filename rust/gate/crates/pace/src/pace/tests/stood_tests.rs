@@ -116,7 +116,7 @@ fn a_move_that_staging_does_not_show_still_took_code() {
 fn the_red_snapshots_are_told_by_what_was_wrong() {
     let (w, _) = staging("pace-stood-red");
     let runs = |clock: &str, id: &str, code: i32, red: &[&str], output: &str| {
-        let log = w.place.common.join(format!("l7r-lane/{id}.log"));
+        let log = w.place.common.join(format!("karo-lane/{id}.log"));
         if !output.is_empty() {
             std::fs::write(&log, output).unwrap();
         }
@@ -190,6 +190,6 @@ fn the_stops_since_a_change_landed_leave_out_the_one_it_ended() {
     assert!(code == 0 && said.contains("an-hour 0"), "{said}");
     assert_eq!(w.cli(&["report", "noon"]).1, 1);
     assert_eq!(w.cli(&["report", ""]).1, 0);
-    std::fs::remove_file(w.place.common.join("l7r-lane/lane.jsonl")).unwrap();
+    std::fs::remove_file(w.place.common.join("karo-lane/lane.jsonl")).unwrap();
     assert!(stood::since(&w.place.common, 0.0, 1.0).is_err());
 }

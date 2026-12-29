@@ -2,7 +2,7 @@
 // time; a minute that runs beside the work is none, however many there are, so a report that states one sum of both misleads whoever
 // reads it. What makes a minute blocking is in `docs/process/measurement/part-1.md`, section 3.
 //
-// [`REPORTS`] is the list. `l7r-gate measure` prints a report's row above it ([`headed`]); a report behind another door calls
+// [`REPORTS`] is the list. `karo-gate measure` prints a report's row above it ([`headed`]); a report behind another door calls
 // [`headed`] itself. A report that states no time is in [`NO_TIME`], and the measure crate's test holds that each of its subcommands is
 // in one of the two.
 
@@ -230,7 +230,7 @@ pub const REPORTS: &[Report] = &[
     ),
 ];
 
-// The subcommands of `l7r-gate measure` that state no time to a reader, or whose output a recipe or a recorded measurement reads.
+// The subcommands of `karo-gate measure` that state no time to a reader, or whose output a recipe or a recorded measurement reads.
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
 pub const NO_TIME: &[&str] = &[
     "builder-context",

@@ -17,7 +17,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-ledger-readers";
 
 const LIST: &str = "rust/gate/crates/checks/ledger-readers.jsonl";
 
-// The ledger is a folder, which a reader finds by its name or through `l7r_records::ledger::folder`.
+// The ledger is a folder, which a reader finds by its name or through `karo_records::ledger::folder`.
 const NAMES: [&str; 2] = ["review-ledger", "ledger::folder"];
 
 #[derive(serde::Deserialize)]
@@ -70,7 +70,7 @@ fn row(file: &str) -> String {
 // Every refusal of the change `changed` names, in the tree at `root`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state
 fn refusals(root: &Path, changed: &[String]) -> Vec<String> {
-    let text = std::fs::read_to_string(l7r_text::settings_dir::at(root, LIST)).unwrap_or_default();
+    let text = std::fs::read_to_string(karo_text::settings_dir::at(root, LIST)).unwrap_or_default();
     let (files, malformed) = listed(&text);
     let mut out = Vec::new();
     // each file judged, with whether the list names it
@@ -81,7 +81,7 @@ fn refusals(root: &Path, changed: &[String]) -> Vec<String> {
         .collect();
     if changed
         .iter()
-        .any(|p| l7r_text::settings_dir::named(p) == LIST)
+        .any(|p| karo_text::settings_dir::named(p) == LIST)
     {
         out.extend(malformed);
         judged.extend(files.iter().map(|f| (f.as_str(), true)));
@@ -101,7 +101,7 @@ fn refusals(root: &Path, changed: &[String]) -> Vec<String> {
     out
 }
 
-// `l7r-gate check ledger-readers [ROOT]`.
+// `karo-gate check ledger-readers [ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = args.first().map_or(root, Path::new);
     let bad = refusals(root, &delta_files(root));

@@ -31,15 +31,15 @@ pub use git_writes::{applied, git_writes, Applied, DiffRun, GitWrite};
 // read past, its redirects left out; None where the head runs no git.
 #[must_use]
 pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
-    let words = l7r_text::shape::shlex(head)
+    let words = karo_text::shape::shlex(head)
         .unwrap_or_else(|| head.split_whitespace().map(str::to_owned).collect());
     let mut it = words
         .into_iter()
-        .skip_while(|w| l7r_text::spelled::name_of(w) != "git")
+        .skip_while(|w| karo_text::spelled::name_of(w) != "git")
         .skip(1);
     let sub = loop {
         let w = it.next()?;
-        if l7r_text::spelled::GIT_VALUED.contains(&w.as_str()) {
+        if karo_text::spelled::GIT_VALUED.contains(&w.as_str()) {
             it.next();
         } else if !w.starts_with('-') {
             break w;
@@ -109,11 +109,11 @@ fn diffed(t: &super::Target) -> Option<Vec<String>> {
         return None;
     }
     // where the diff runs: the shell's place, then each `-C` before the subcommand
-    let words = l7r_text::shape::shlex(&t.head)?;
+    let words = karo_text::shape::shlex(&t.head)?;
     let mut dir = t.at.clone().filter(|d| d.starts_with('/'))?;
     let mut it = words
         .iter()
-        .skip_while(|w| l7r_text::spelled::name_of(w) != "git")
+        .skip_while(|w| karo_text::spelled::name_of(w) != "git")
         .skip(1);
     while let Some(w) = it.next().filter(|w| *w != &sub) {
         if w == "-C" {
@@ -340,7 +340,7 @@ fn appends(t: &super::Target) -> bool {
     let words: Vec<&str> = t.whole.split_whitespace().collect();
     let tee = words
         .iter()
-        .position(|w| l7r_text::spelled::name_of(w) == "tee");
+        .position(|w| karo_text::spelled::name_of(w) == "tee");
     tee.is_some_and(|k| super::python::tee_files(&words[k..]).1)
 }
 
@@ -440,7 +440,7 @@ pub fn changes(command: &str, cwd: &str, home: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{changes, discards, written};
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // An append and a git discard change no standing text; a truncation beside an append does.
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_discards: the committed text put back is a discard, an older commit's is not.
@@ -821,7 +821,7 @@ mod tests {
     #[test]
     fn a_patchs_top_is_the_layout_tree_its_diff_runs_in() {
         let dir = TempDir::new("written-layout");
-        let main = dir.path().canonicalize().unwrap().join("diagram");
+        let main = dir.path().canonicalize().unwrap().join("karo");
         let tree = main.join(".worktrees/b1");
         std::fs::create_dir_all(main.join(".git/worktrees/b1")).unwrap();
         std::fs::create_dir_all(tree.join("sub")).unwrap();

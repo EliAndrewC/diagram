@@ -2,15 +2,15 @@
 // workflow's dry run (`wait_reply`'s `close_out_dry.rs`) gives its filings canned replies, so it stays green when `make task-add`
 // begins to ask for an answer the workflow does not give, and a close-out would then stop at its first filing.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
 use fancy_regex::Regex;
-use l7r_gate_core::ci::fixtures::put;
-use l7r_text::regex::build;
+use karo_gate_core::ci::fixtures::put;
+use karo_text::regex::build;
 use serde_json::{json, Value};
 
 use super::{landed, quick_repo};

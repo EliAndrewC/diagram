@@ -1,4 +1,4 @@
-// `l7r-gate record archive ...`, run through [`cli_with`] on the tests' world.
+// `karo-gate record archive ...`, run through [`cli_with`] on the tests' world.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -97,7 +97,7 @@ fn url_logs_a_dead_attempt_and_each_failure() {
         let (r, _, _) = run(&w, bad, &browser, "");
         assert_eq!((r.code, r.stdout.as_str()), (2, ""));
         assert!(
-            r.stderr.starts_with("l7r-gate record archive: error: "),
+            r.stderr.starts_with("karo-gate record archive: error: "),
             "{}",
             r.stderr
         );
@@ -133,7 +133,7 @@ fn backfill_report_and_the_gms_copies_and_each_refusal() {
         (r.code, r.stderr.as_str()),
         (
             2,
-            "l7r-gate record archive: error: argument --workers: invalid int value: 'x'\n"
+            "karo-gate record archive: error: argument --workers: invalid int value: 'x'\n"
         )
     );
     let table = w.dir.path().join("kept.tsv");

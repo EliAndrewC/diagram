@@ -19,15 +19,15 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use karo_lane::pool_hold;
+use karo_maps_shared::page_queue::occupied;
+use karo_queue::builder_queue::{light::RESEARCH, policy, readings};
+use karo_records::features::lookup::{features, task_file, At, Which};
+use karo_records::features::task_view;
+use karo_text::layout::Layout;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 use l7r_gate_pages::trees;
-use l7r_lane::pool_hold;
-use l7r_maps_shared::page_queue::occupied;
-use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
-use l7r_records::features::lookup::{features, task_file, At, Which};
-use l7r_records::features::task_view;
-use l7r_text::layout::Layout;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
 
 // The brief of a research session, from the coordinator's tree's top.
 pub const BRIEF: &str = "docs/instructions/research-any.md";
@@ -60,7 +60,7 @@ pub fn look(common: &Path, proc: &Path) -> Option<Look> {
     if pool_hold::paused(common).is_some() {
         return None;
     }
-    let count = l7r_lane::tiers::research_trees(common);
+    let count = karo_lane::tiers::research_trees(common);
     let made = trees::made(&Layout::from_common(common));
     let (busy, idle): (Vec<PathBuf>, Vec<PathBuf>) =
         made.into_iter().partition(|t| occupied(t, proc));
@@ -72,12 +72,12 @@ pub fn look(common: &Path, proc: &Path) -> Option<Look> {
     let live = busy.len();
     let mut tasks = open(common, &taken(common, &at_work));
     // under designated work a place takes its tasks alone, and the trees whose task is one; a tree whose task cannot be told is left
-    if let Some(set) = policy::designated::standing(&l7r_gate_lane_base::git::pool_tree(common)) {
+    if let Some(set) = policy::designated::standing(&karo_gate_lane_base::git::pool_tree(common)) {
         tasks.retain(|t| set.passed(std::slice::from_ref(t)).is_none());
-        let claims = l7r_lane::tasks_taken::read(common, trees::TAKEN);
+        let claims = karo_lane::tasks_taken::read(common, trees::TAKEN);
         let claims: Vec<_> = claims
             .lines()
-            .filter_map(l7r_lane::tasks_taken::claimed)
+            .filter_map(karo_lane::tasks_taken::claimed)
             .collect();
         unfiled.retain(|tree| {
             let of = |(task, at): &(String, &str)| {
@@ -108,13 +108,13 @@ pub fn name(tree: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// The tasks taken by the record (`l7r_lane::tasks_taken`) whose tree is one of `at_work`: a session stands there, or its work is not on `staging`
+// The tasks taken by the record (`karo_lane::tasks_taken`) whose tree is one of `at_work`: a session stands there, or its work is not on `staging`
 // yet. One taken in a tree since emptied and filed is free again where its box is still open. One session may take several, so every line
 // of a tree stands until the tree is given further work.
 fn taken(common: &Path, at_work: &[String]) -> BTreeSet<String> {
-    l7r_lane::tasks_taken::read(common, trees::TAKEN)
+    karo_lane::tasks_taken::read(common, trees::TAKEN)
         .lines()
-        .filter_map(l7r_lane::tasks_taken::claimed)
+        .filter_map(karo_lane::tasks_taken::claimed)
         .filter(|(_, tree)| at_work.iter().any(|t| t == tree))
         .map(|(task, _)| task)
         .collect()
@@ -128,7 +128,7 @@ fn boxes(clone: &Path) -> BTreeMap<String, String> {
         "specs/open/features/*/tasks/*.md",
     ];
     let lines =
-        l7r_gate_lane_base::git::git(clone, &[&args[..], &files].concat()).unwrap_or_default();
+        karo_gate_lane_base::git::git(clone, &[&args[..], &files].concat()).unwrap_or_default();
     let mut features: BTreeMap<String, String> = BTreeMap::new();
     for l in lines.lines() {
         let at = l
@@ -165,7 +165,7 @@ fn tasks(clone: &Path) -> BTreeMap<String, String> {
 // field has it, else the first open box of its own feature whose words wait on it. None where nobody waits.
 #[must_use]
 pub fn waiter(common: &Path, task: &str) -> Option<String> {
-    let clone = l7r_gate_lane_base::git::pool_tree(common);
+    let clone = karo_gate_lane_base::git::pool_tree(common);
     let (key, id) = task.split_once(' ')?;
     let word = if key == STANDALONE {
         id.to_owned()
@@ -174,7 +174,7 @@ pub fn waiter(common: &Path, task: &str) -> Option<String> {
     };
     let field = format!(r"^waits-on:(.*[ ,])?{}([ ,]|$)", word.replace('.', r"\."));
     let args = ["grep", "-lE", &field, STAGING, "--", "specs/open"];
-    let files = l7r_gate_lane_base::git::git(&clone, &args).unwrap_or_default();
+    let files = karo_gate_lane_base::git::git(&clone, &args).unwrap_or_default();
     let named = files.lines().find_map(|l| {
         let file = l.rsplit('/').next()?.strip_suffix(".md")?;
         task_file(file)
@@ -182,7 +182,7 @@ pub fn waiter(common: &Path, task: &str) -> Option<String> {
             .or_else(|| is_standalone(file).then(|| format!("{STANDALONE} {file}")))
     });
     named.or_else(|| {
-        let of_key = |(dir, _): &(String, String)| l7r_text::names::key_of(dir) == key;
+        let of_key = |(dir, _): &(String, String)| karo_text::names::key_of(dir) == key;
         let (dir, text) = boxes(&clone).into_iter().find(of_key)?;
         let all = readings::open_boxes(&text);
         // its own box alone, so that a wait on another task is not read as one on it
@@ -203,9 +203,9 @@ pub fn waiter(common: &Path, task: &str) -> Option<String> {
 pub fn waited(common: &Path, work: &Work) -> Option<String> {
     match work {
         Work::Task(t) => waiter(common, t),
-        Work::Unfiled(tree) => l7r_lane::tasks_taken::read(common, trees::TAKEN)
+        Work::Unfiled(tree) => karo_lane::tasks_taken::read(common, trees::TAKEN)
             .lines()
-            .filter_map(l7r_lane::tasks_taken::claimed)
+            .filter_map(karo_lane::tasks_taken::claimed)
             .filter(|(_, at)| *at == name(tree))
             .find_map(|(task, _)| waiter(common, &task)),
     }
@@ -213,7 +213,7 @@ pub fn waited(common: &Path, work: &Work) -> Option<String> {
 
 // The open research tasks that can start and are not `taken`, by name, in the policy's order.
 fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
-    let clone = l7r_gate_lane_base::git::pool_tree(common);
+    let clone = karo_gate_lane_base::git::pool_tree(common);
     let holds = pool_hold::read(common);
     let mut lands = readings::Lands::new();
     let mut work = Vec::new();
@@ -221,12 +221,12 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
     for (dir, text) in tasks(&clone) {
         let dir = dir.as_str();
         let boxes = readings::open_boxes(&text);
-        let spec = l7r_records::features::spec_dir::dir(&clone, dir);
-        let closed = l7r_records::features::closed_by_status(&spec).unwrap_or(false);
+        let spec = karo_records::features::spec_dir::dir(&clone, dir);
+        let closed = karo_records::features::closed_by_status(&spec).unwrap_or(false);
         if closed || readings::holds::held(&clone, dir).is_some() {
             continue;
         }
-        let key = l7r_text::names::key_of(dir);
+        let key = karo_text::names::key_of(dir);
         for (k, (id, title)) in boxes.iter().enumerate() {
             let name = format!("{key} {id}");
             if !research(title)
@@ -271,7 +271,7 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
 
 // Whether a task's `title` says it is research: its kind tag ([`RESEARCH`]).
 fn research(title: &str) -> bool {
-    matches!(l7r_os::change_kind::of(title), Some(Ok(t)) if t.written() == RESEARCH)
+    matches!(karo_os::change_kind::of(title), Some(Ok(t)) if t.written() == RESEARCH)
 }
 
 // Whether a task's `title` is the reply on a GitHub issue, in the words every research feature's line has for it.

@@ -1,4 +1,4 @@
-// `l7r-gate check measurement-doc [ROOT]`: `docs/process/measurement.md` names every measurement make target and every measurement
+// `karo-gate check measurement-doc [ROOT]`: `docs/process/measurement.md` names every measurement make target and every measurement
 // module, and every other Makefile target is recorded as ruled out with its reason.
 //
 // PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.asked_late
@@ -6,7 +6,7 @@
 // document fails here, and any other target added fails until `.tooling/logs/measurement-ruled-out.jsonl` records why it reports no figure.
 //
 // The sets: a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement targets are
-// rule 1's, a target with a recipe line holding `l7r-gate.sh" measure `, and rule 2's, the targets [`NAMED`]'s
+// rule 1's, a target with a recipe line holding `karo-gate.sh" measure `, and rule 2's, the targets [`NAMED`]'s
 // entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry stale, and
 // refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason, naming a
 // measurement target or naming no target. The modules are the `.rs` files directly in the `src/measure/` of any crate of the gate, found by
@@ -36,7 +36,7 @@ const DOC: &str = "docs/process/measurement.md";
 const PARTS: &str = "docs/process/measurement";
 // Where a name is looked for, as the problems say it.
 const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/process/measurement/";
-const RULED_OUT: &str = l7r_text::logs_dir::RULED_OUT;
+const RULED_OUT: &str = karo_text::logs_dir::RULED_OUT;
 // PROCESS: MEASURING_DESCRIBED_ONCE.measured_tree_only
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
@@ -46,12 +46,12 @@ const MODULES: &str = "src/measure";
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named
 // Rule 1's recipe pattern.
-const RULE_ONE: &str = "l7r-gate.sh\" measure ";
+const RULE_ONE: &str = "karo-gate.sh\" measure ";
 const RULE_ONE_WHY: &str = "rule 1: its recipe runs the gate's measure subcommand";
 
 // An entry of rule 2's list, each kind finding its targets and going stale its own way.
 pub(super) enum Entry {
-    // A gate subcommand: every target with a recipe line running `l7r-gate.sh" <it>`.
+    // A gate subcommand: every target with a recipe line running `karo-gate.sh" <it>`.
     Subcommand(&'static str),
     // A script: every target with a recipe line holding its path.
     Script(&'static str),
@@ -166,7 +166,7 @@ impl Make {
 impl Entry {
     fn finds(&self, make: &Make) -> BTreeSet<String> {
         match self {
-            Self::Subcommand(s) => make.running(|line| whole(line, &format!("l7r-gate.sh\" {s}"))),
+            Self::Subcommand(s) => make.running(|line| whole(line, &format!("karo-gate.sh\" {s}"))),
             Self::Script(p) => make.running(|line| line.contains(p)),
             Self::Name(n) => make.targets.iter().filter(|t| t == n).cloned().collect(),
         }
@@ -277,7 +277,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
         };
     }
     let mut problems = Vec::new();
-    let make = l7r_text::makefile::text(root).ok().map_or_else(
+    let make = karo_text::makefile::text(root).ok().map_or_else(
         || {
             problems.push(format!(
                 "{MAKEFILE} cannot be read - the check reads its targets there"
@@ -346,10 +346,10 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     Verdict { problems, summary }
 }
 
-// `l7r-gate check measurement-doc [ROOT]`, rule 2 by `named`.
+// `karo-gate check measurement-doc [ROOT]`, rule 2 by `named`.
 pub(super) fn cli(args: &[String], named: &[Entry]) -> Outcome {
     if args.len() > 1 || args.first().is_some_and(|a| a.starts_with("--")) {
-        return Outcome::usage("usage: l7r-gate check measurement-doc [ROOT]\n");
+        return Outcome::usage("usage: karo-gate check measurement-doc [ROOT]\n");
     }
     let root = PathBuf::from(args.first().map_or(".", String::as_str));
     let v = judge(&root, named);

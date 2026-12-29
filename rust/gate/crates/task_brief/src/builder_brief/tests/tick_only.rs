@@ -1,8 +1,8 @@
 // A task that only ticks others is refused a brief, however it is asked for, since a pool tree may not run `make tick`: the session's
 // own command is printed. It would catch a pool tree handed out for work its builder is then refused.
 
-use l7r_gate_core::ci::fixtures::{git, task_files};
-use l7r_lane_facts::builder_brief::stands;
+use karo_gate_core::ci::fixtures::{git, task_files};
+use karo_lane_facts::builder_brief::stands;
 
 use super::{env, pool_of, run, words, world};
 
@@ -15,9 +15,9 @@ fn a_tick_only_task_is_refused_a_brief_with_the_session_s_make_tick() {
     task_files(&root.join("specs/open/features/9001-x"), TASKS);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "ticks"]);
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let e = env(&dir);
-    let tick = |t: &str| l7r_queue::builder_queue::policy::tick_command("9001", &[t.to_owned()]);
+    let tick = |t: &str| karo_queue::builder_queue::policy::tick_command("9001", &[t.to_owned()]);
     // of any kind, and ahead of its own wait, which clears nothing for a brief
     for (t, kind) in [("T02", "fix"), ("T02", "build-half"), ("T04", "fix")] {
         let r = run(&words(&[t, "9001", kind]), &root, &e, "");

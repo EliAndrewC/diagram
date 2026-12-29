@@ -35,8 +35,8 @@ foreground; one that outlives a call (moved to the background at 180 s, or start
 with `timeout 170 tail --pid=<its pid> -f /dev/null`, repeated until it ends (the builders' wait, 464 T86), then read its output and
 finish, the verdict in your last message.
 
-Everything you read and run is in the TREE the dispatch names (a worktree under `/diagram/.worktrees/`), never in
-`/diagram`, the one checkout, which holds landed `main` only and may not carry this session's work. Use absolute paths under
+Everything you read and run is in the TREE the dispatch names (a worktree under `/karo/.worktrees/`), never in
+`/karo`, the one checkout, which holds landed `main` only and may not carry this session's work. Use absolute paths under
 that tree - a Bash call keeps no working directory - and write every git call as `git -C <tree>`.
 
 You did not write the specification and you are not here to improve it. A better idea that the GM did

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-l7r-gate.19.sh - the nineteenth shard of l7r-gate.sh's suite: A MEASUREMENT OF AN OLDER TOOL COMPILES NOTHING (the GM, 2026-12-24;
+# test-karo-gate.19.sh - the nineteenth shard of karo-gate.sh's suite: A MEASUREMENT OF AN OLDER TOOL COMPILES NOTHING (the GM, 2026-12-24;
 # scripts/hooks/lib/tool-source.sh's `kept-at`, scripts/gates/callgrind.sh). A scratch checkout whose commits change the gate, a comment,
 # a note and the gate again, two of them with a kept build; a trap stands for cargo, and a fake valgrind runs the program it is given.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
@@ -9,7 +9,7 @@ TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
-for v in $(compgen -e | grep '^L7R_'); do unset "$v"; done
+for v in $(compgen -e | grep '^KARO_'); do unset "$v"; done
 M="$TMP/main" TOOLS="$TMP/tools"; mkdir -p "$M"/rust/{gate,guard}/src "$M/scripts/hooks" "$M/scripts/gates" "$M/.cargo" "$TMP/bin"
 cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"; cp "$ROOT/scripts/gates/callgrind.sh" "$M/scripts/gates/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo 'fn g() {}' > "$M/rust/guard/src/lib.rs"
@@ -20,27 +20,27 @@ commit() { n=$((n + 1)); echo "$2" > "$M/$1"; git -C "$M" add -A; GIT_COMMITTER_
 # keep <sha>: a kept build of it, each program naming its commit
 keep() {
   mkdir -p "$TOOLS/good.$1"; echo "$1" > "$TOOLS/good.$1/commit"; echo "$M" > "$TOOLS/good.$1/clone"; echo rust/gate/src/lib.rs > "$TOOLS/good.$1/compiled"
-  for b in l7r-gate l7r-guard l7r-rust; do printf '#!/usr/bin/env bash\necho "%s %s $*"\n' "$b" "$1" > "$TOOLS/good.$1/$b"; chmod +x "$TOOLS/good.$1/$b"; done
+  for b in karo-gate karo-guard karo-rust; do printf '#!/usr/bin/env bash\necho "%s %s $*"\n' "$b" "$1" > "$TOOLS/good.$1/$b"; chmod +x "$TOOLS/good.$1/$b"; done
 }
 commit rust/gate/src/lib.rs 'fn a() {}'; one=$SHA
 commit rust/gate/src/lib.rs $'// said\nfn a() {}'; comment=$SHA
 commit note.md x; note=$SHA
 commit rust/gate/src/lib.rs 'fn b() {}'; other=$SHA
 commit rust/gate/src/lib.rs 'fn c() {}'; last=$SHA
-export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/bin/cargo"
+export KARO_TOOLS_DIR="$TOOLS" KARO_TOOLS_CARGO="$TMP/bin/cargo"
 printf '#!/usr/bin/env bash\ntouch "%s/cargo-ran"\nexit 1\n' "$TMP" > "$TMP/bin/cargo"; chmod +x "$TMP/bin/cargo"
 at() { bash "$M/scripts/hooks/lib/tool-source.sh" kept-at "$M" "$@" 2>&1; }
 
 mkdir -p "$TOOLS"
-is "no build kept: said, exit 1" "l7r-tools: no kept l7r-gate holds the tool sources of ${one:0:10}, and none is compiled for a measurement; no build is kept in $TOOLS 1" "$(at l7r-gate "$one") $(at l7r-gate "$one" > /dev/null; echo $?)"
+is "no build kept: said, exit 1" "l7r-tools: no kept karo-gate holds the tool sources of ${one:0:10}, and none is compiled for a measurement; no build is kept in $TOOLS 1" "$(at karo-gate "$one") $(at karo-gate "$one" > /dev/null; echo $?)"
 keep "$one"; keep "$last"
-is "the commit's own build" "$TOOLS/good.$one/l7r-gate" "$(at l7r-gate "$one")"
-is "a comment moved: the kept build of the same program" "$TOOLS/good.$one/l7r-gate" "$(at l7r-gate "$comment")"
-is "a commit of no tool source after it: the same" "$TOOLS/good.$one/l7r-gate" "$(at l7r-gate "$note")"
-is "the gate changed: none, the nearest named" "l7r-tools: no kept l7r-gate holds the tool sources of ${other:0:10}, and none is compiled for a measurement; the nearest kept is ${last:0:10} (2026-12-24T05:00:00Z): name that commit" "$(at l7r-gate "$other")"
-case $(at l7r-guard "$other") in "$TOOLS"/good.*/l7r-guard) got=kept ;; *) got=none ;; esac
+is "the commit's own build" "$TOOLS/good.$one/karo-gate" "$(at karo-gate "$one")"
+is "a comment moved: the kept build of the same program" "$TOOLS/good.$one/karo-gate" "$(at karo-gate "$comment")"
+is "a commit of no tool source after it: the same" "$TOOLS/good.$one/karo-gate" "$(at karo-gate "$note")"
+is "the gate changed: none, the nearest named" "l7r-tools: no kept karo-gate holds the tool sources of ${other:0:10}, and none is compiled for a measurement; the nearest kept is ${last:0:10} (2026-12-24T05:00:00Z): name that commit" "$(at karo-gate "$other")"
+case $(at karo-guard "$other") in "$TOOLS"/good.*/karo-guard) got=kept ;; *) got=none ;; esac
 is "the guard, whose own sources stood still: kept" kept "$got"
-is "a word that names no commit" "l7r-tools: nope names no commit of $M" "$(at l7r-gate nope)"
+is "a word that names no commit" "l7r-tools: nope names no commit of $M" "$(at karo-gate nope)"
 
 # make callgrind: the before by REF=, the after by BIN=, a refusal where neither or both are given
 cat > "$TMP/bin/valgrind" <<'EOF'
@@ -52,7 +52,7 @@ grind() { (cd "$M" && env PATH="$TMP/bin:$PATH" CMD="measure x" SLUG=s FOR=A_DEC
 day=$(date -u +%F); mkdir -p "$M/docs/process/A_DECISION" "$M/specs/closed/features/451-x" "$M/specs/open/standalone-tasks"
 out=$(grind REF="$comment")
 is "REF=: the kept build of it is run" "ref: $comment|instructions (Ir): 42" "$(sed -n 1p <<< "${out#*callgrind$'\n'}")|$(grep '^instructions' <<< "$out")"
-is "...and its output kept" "l7r-gate $one measure x" "$(zcat "$M/docs/process/A_DECISION/measurements/$day/callgrind-s/${comment:0:10}/stdout.txt.gz")"
+is "...and its output kept" "karo-gate $one measure x" "$(zcat "$M/docs/process/A_DECISION/measurements/$day/callgrind-s/${comment:0:10}/stdout.txt.gz")"
 printf '#!/usr/bin/env bash\necho "after $*"\n' > "$TMP/after"; chmod +x "$TMP/after"; d=bin-$(sha256sum < "$TMP/after" | cut -c1-10)
 is "BIN=: that program, under its digest" "binary: $TMP/after|after measure x" "$(grind BIN="$TMP/after" | grep '^binary')|$(zcat "$M/docs/process/A_DECISION/measurements/$day/callgrind-s/$d/stdout.txt.gz")"
 grind BIN="$TMP/after" FOR=F451 > /dev/null; grind BIN="$TMP/after" FOR=S9 > /dev/null

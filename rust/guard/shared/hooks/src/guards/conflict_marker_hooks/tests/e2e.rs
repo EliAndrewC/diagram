@@ -6,7 +6,7 @@ use std::path::Path;
 
 use super::super::{index_conflicted, marked, staged_by, Told};
 use super::{refused, run, triple};
-use l7r_os::tool::ask;
+use karo_os::tool::ask;
 
 fn git(dir: &str, args: &[&str]) -> bool {
     let set = [
@@ -23,9 +23,9 @@ fn git(dir: &str, args: &[&str]) -> bool {
 }
 
 // A repository with a tracked file and one in a directory, committed clean.
-fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-conflict-e2e-{tag}"));
+fn repo(tag: &str) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-conflict-e2e-{tag}"));
     std::fs::create_dir_all(d.join("sub")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     assert!(git(&at, &["init", "-q", "-b", "main"]));
@@ -44,7 +44,7 @@ fn what_is_staged_is_read_with_the_index_locked_and_leaves_it_as_it_was() {
     let r = repo("locked");
     let at = r.as_str();
     std::fs::write(format!("{at}/a.md"), triple()).unwrap();
-    l7r_os::tool::stale(&Path::new(at).join("sub/ok.md"));
+    karo_os::tool::stale(&Path::new(at).join("sub/ok.md"));
     let index = || std::fs::read(format!("{at}/.git/index")).unwrap();
     let before = index();
     let want = BTreeSet::from([format!("{at}/a.md")]);
@@ -121,7 +121,7 @@ fn many_staged_files_are_judged_by_one_question_as_by_one_each() {
         index_conflicted(&Told::default(), "git commit -m x", &format!("{at}/sub")),
         want
     );
-    let started = || l7r_os::spawn::SPAWNED.with(std::cell::Cell::get);
+    let started = || karo_os::spawn::SPAWNED.with(std::cell::Cell::get);
     for (name, ..) in &files {
         std::fs::write(Path::new(at).join(name), "clean\n").unwrap();
     }
@@ -147,7 +147,7 @@ fn each_question_of_a_command_is_put_to_git_once() {
     let (a, b) = (one.as_str(), two.as_str());
     std::fs::write(Path::new(a).join("clean.md"), "clean\n").unwrap();
     std::fs::write(Path::new(b).join("bad.md"), triple()).unwrap();
-    let started = || l7r_os::spawn::SPAWNED.with(std::cell::Cell::get);
+    let started = || karo_os::spawn::SPAWNED.with(std::cell::Cell::get);
     let before = started();
     assert!(run("git add clean.md", a).is_empty());
     // the top, the index's path and the dry run

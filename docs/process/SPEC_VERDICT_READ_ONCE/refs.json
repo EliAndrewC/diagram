@@ -122,7 +122,7 @@
     },
     {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",

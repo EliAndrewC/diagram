@@ -19,9 +19,9 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_log::{ejected, mooted, names};
-use l7r_lane::repair_type::ON_TOP;
-use l7r_queue::builder_queue::repairs::{staged::WHY_ON_TOP, INTEGRATE};
+use karo_lane::lane_log::{ejected, mooted, names};
+use karo_lane::repair_type::ON_TOP;
+use karo_queue::builder_queue::repairs::{staged::WHY_ON_TOP, INTEGRATE};
 use serde_json::{json, Value};
 
 use super::waits::repair_of;

@@ -4,7 +4,7 @@
 use super::super::bundles::writer;
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, git, held, put};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 // Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources, FEATURE_NAMED_BY_NUMBER.number_not_path.
 #[test]

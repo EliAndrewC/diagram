@@ -5,12 +5,12 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_comments::comment_form;
-use l7r_text::py_text::{collapse, strip};
+use karo_gate_comments::comment_form;
+use karo_text::py_text::{collapse, strip};
 #[cfg(test)]
 use serde_json::Value;
 
-pub use l7r_gate_process_claims::items::{items, section_blocks, sha, splitlines, Item, COMMENT};
+pub use karo_gate_process_claims::items::{items, section_blocks, sha, splitlines, Item, COMMENT};
 
 use super::grammar::{claims_of, lstrip, parse_claim, Claim};
 use crate::record::re;
@@ -158,14 +158,14 @@ pub fn procedure_text(root: &Path, rel: &str) -> Result<Option<String>, Fail> {
     if !PROCEDURES.iter().any(|(doc, _)| *doc == rel) {
         return Ok(Some(head));
     }
-    l7r_gate_core::split_doc::whole(head, rel, |p| read_universal(&root.join(p))).map(Some)
+    karo_gate_core::split_doc::whole(head, rel, |p| read_universal(&root.join(p))).map(Some)
 }
 
 // A procedure document whole at the commit `sha`, its head and parts each read by `git show`; empty where it is not there.
 #[must_use]
 pub fn procedure_at(root: &Path, sha: &str, rel: &str) -> String {
     let show = |p: &str| crate::record::repo::git(root, &["show", &format!("{sha}:{p}")]);
-    l7r_gate_core::split_doc::whole(show(rel), rel, |p| {
+    karo_gate_core::split_doc::whole(show(rel), rel, |p| {
         Ok::<_, std::convert::Infallible>(Some(show(p)).filter(|t| !t.is_empty()))
     })
     .unwrap_or_else(|never| match never {})

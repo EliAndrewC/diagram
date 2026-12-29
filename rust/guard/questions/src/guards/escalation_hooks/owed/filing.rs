@@ -8,11 +8,11 @@
 // whose WHEN= says a landing in words passes this rule too, and `make owe` then refuses it with the condition to write. The
 // escape is `FILING_WAITS_OK="<reason>"` on the make call, two words or more, recorded.
 
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 use super::{landing, record};
 use crate::guards::escalation_hooks::re;
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
 
 const TOKEN: &str = "FILING_WAITS_OK";
 const TICK: &str = "tick";
@@ -48,7 +48,7 @@ fn filings(text: &str) -> Vec<(String, String)> {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub(super) fn refused(text: &str, when: &str, why: &str) -> Option<String> {
     let mut found = filings(text);
-    if l7r_lane_facts::wait_cond::parse(when).is_some() || landing::worded(when).is_some() {
+    if karo_lane_facts::wait_cond::parse(when).is_some() || landing::worded(when).is_some() {
         found.retain(|(target, _)| target != TICK);
     }
     if found.is_empty() {

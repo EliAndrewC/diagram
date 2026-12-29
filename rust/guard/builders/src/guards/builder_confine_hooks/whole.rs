@@ -1,6 +1,6 @@
 // A BUILDER'S CALL READS AT MOST THE BAR'S BYTES OF FILES, ALL ITS READS TOGETHER. The files one tool call shows are sized as the call
 // would print them and added up: a Read's, whole or by its offset and limit, and each that a Bash command's `cat`, `nl`, `sed`, `head` and
-// `tail` print with no pipe after it and no redirect to a file. Past the bar (`l7r_lane::tiers::read_bar`, the knob `builder-read-bar`)
+// `tail` print with no pipe after it and no redirect to a file. Past the bar (`karo_lane::tiers::read_bar`, the knob `builder-read-bar`)
 // the call is refused before it runs. The refusal names each file's bytes read and its own size, and the ranged read that replaces it:
 // `grep -n` for the place, then `sed -n '<a>,<b>p'`.
 //
@@ -30,11 +30,11 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_text::braces::{spread as spread_braces, WORDS};
-use l7r_text::shape::shlex;
-use l7r_text::spelled::{command_at, name_of};
-use l7r_tree_walk::tree::{fed_by, shown};
+use karo_base::state::field;
+use karo_text::braces::{spread as spread_braces, WORDS};
+use karo_text::shape::shlex;
+use karo_text::spelled::{command_at, name_of};
+use karo_tree_walk::tree::{fed_by, shown};
 
 // The escape's token, in a Bash command or opening a line of the brief.
 // ESCAPE RECORDED ELSEWHERE: WHOLE_READ_OK
@@ -462,7 +462,7 @@ const EARLY: u64 = 3;
 // and refusing past it was measured to save more than it costs (S2538). A context that does not read, as before its first turn is written,
 // is held to the knob's.
 pub(crate) fn bar_at(bar: u64, own: &Path, cap: u64) -> u64 {
-    match l7r_lane_facts::context::context(own) {
+    match karo_lane_facts::context::context(own) {
         Some(tokens) if tokens < cap / EARLY => bar.saturating_add(bar / 2),
         _ => bar,
     }
@@ -515,7 +515,7 @@ fn runs(path: &Path, brief: &str) -> bool {
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("PROCEDURE "))
         .filter_map(|l| l.split([' ', ':']).next())
-        .any(|name| path.ends_with(format!("{}/{name}.md", l7r_records::procedure::DIR)))
+        .any(|name| path.ends_with(format!("{}/{name}.md", karo_records::procedure::DIR)))
 }
 
 // The brief's lines that order a file read whole: its launch rules (`Read first: ...`) and its report's format (`REPORT to ... as <format>

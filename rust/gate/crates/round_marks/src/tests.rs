@@ -3,11 +3,11 @@
 use serde_json::json;
 
 use super::*;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 #[test]
 fn findings_are_read_whole() {
-    let numbered = "Verdict: findings\n1. the first numbered finding:\n   - its evidence\n2. **2.** short\n\n- a bullet the numbers pass over\n3. /tmp/l7r-check/x/MANIFEST.md\n# head\n4. a fourth finding long enough\nplain text\n5. ok, passes\n";
+    let numbered = "Verdict: findings\n1. the first numbered finding:\n   - its evidence\n2. **2.** short\n\n- a bullet the numbers pass over\n3. /tmp/karo-check/x/MANIFEST.md\n# head\n4. a fourth finding long enough\nplain text\n5. ok, passes\n";
     assert_eq!(
         findings_of(numbered),
         vec![
@@ -68,7 +68,7 @@ fn rounds_are_marked_new_repeated_and_reversing() {
 
 #[test]
 fn replies_files_and_edits() {
-    let root = l7r_gate_core::checks::scratch("marks-replies");
+    let root = karo_gate_core::checks::scratch("marks-replies");
     put(&root, "r.md", "the kept reply");
     let none = Transcripts::new(Path::new(""));
     let reply = |v| reply_in(&v, &none);
@@ -111,7 +111,7 @@ fn replies_files_and_edits() {
 
 #[test]
 fn a_reply_from_the_agents_own_transcript() {
-    let root = l7r_gate_core::checks::scratch("marks-transcript");
+    let root = karo_gate_core::checks::scratch("marks-transcript");
     put(
         &root,
         "h/a/b/subagents/agent-x1.jsonl",
@@ -127,7 +127,7 @@ fn a_reply_from_the_agents_own_transcript() {
 fn a_wave_round_reads_its_agent_s_reply_over_a_wrong_kept_copy() {
     // the kept reply is the request sent to the agent; the transcript of an agent of a workflow, under its session's
     // subagents/workflows/<run>/, holds the reply it gave through StructuredOutput
-    let root = l7r_gate_core::checks::scratch("marks-wave");
+    let root = karo_gate_core::checks::scratch("marks-wave");
     put(&root, "kept.md", "[Truncated: PARTIAL view - MANIFEST.md");
     put(
         &root,

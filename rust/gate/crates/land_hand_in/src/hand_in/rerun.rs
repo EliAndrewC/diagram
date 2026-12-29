@@ -1,6 +1,6 @@
 // The command a stopped hand-in prints to run it again.
 
-use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
+use karo_hooks::guards::conflict_marker_hooks::has_conflict;
 
 use super::{onto_staging, Hand};
 
@@ -9,7 +9,7 @@ use super::{onto_staging, Hand};
 // resolved; and the Makefile is a guard file whose edit wants a permit, so make guard-edit's own form is named beside it. The
 // script is the one the recipe picks: the coordinator's, stale allowed.
 pub(super) fn rerun(hand: &Hand) -> String {
-    let marked = l7r_text::makefile::files(&hand.tree)
+    let marked = karo_text::makefile::files(&hand.tree)
         .iter()
         .map(|path| hand.tree.join(path))
         .find(|at| std::fs::read_to_string(at).is_ok_and(|t| has_conflict(&t)));
@@ -21,12 +21,12 @@ pub(super) fn rerun(hand: &Hand) -> String {
         };
     };
     // the coordinator's tree by the layout resolver, never the common directory's parent, which can be the main checkout instead
-    let top = l7r_text::layout::Layout::from_common(hand.f.common()).coordinator();
-    let launcher = l7r_os::kept_build::launcher(&top);
+    let top = karo_text::layout::Layout::from_common(hand.f.common()).coordinator();
+    let launcher = karo_os::kept_build::launcher(&top);
     let mut script = hand.f.script_command(&launcher, true);
     // the running build's launcher answers for the tree it is told, which a person's shell does not name
     let kept = !launcher.starts_with(&top);
-    if let Some((name, tree)) = l7r_os::kept_build::told(&top).filter(|_| kept) {
+    if let Some((name, tree)) = karo_os::kept_build::told(&top).filter(|_| kept) {
         script = script.replacen("&& ", &format!("&& {name}={} ", tree.display()), 1);
     }
     if hand.named.bring {
@@ -35,7 +35,7 @@ pub(super) fn rerun(hand: &Hand) -> String {
     format!(
         "{} (make cannot parse the Makefile while its conflict's markers stand: edit it after {} permit grant {} \"<why>\" (make guard-edit's own form))",
         script,
-        l7r_os::kept_build::script(&hand.tree, "scripts/hooks/l7r-guard.sh").display(),
+        karo_os::kept_build::script(&hand.tree, "scripts/hooks/karo-guard.sh").display(),
         makefile.display()
     )
 }

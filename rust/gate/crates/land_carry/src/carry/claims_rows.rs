@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_process_claims::process::merge;
-pub(super) use l7r_gate_process_claims::process::{BLOCKS, INDEX};
+use karo_gate_process_claims::process::merge;
+pub(super) use karo_gate_process_claims::process::{BLOCKS, INDEX};
 
 use super::super::unfinished::git;
 

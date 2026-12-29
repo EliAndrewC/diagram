@@ -110,7 +110,7 @@ fn a_revert_that_cannot_be_made_and_a_ref_that_cannot_be_moved_are_errors() {
     assert_eq!(calls.last(), Some(&Do::Move));
     assert!(end
         .unwrap_err()
-        .contains("refs/l7r/batch/lane-2 could not be moved"));
+        .contains("refs/karo/batch/lane-2 could not be moved"));
     // a stray answer to the HEAD's reading reads as none
     let mut outs = vec![Outcome::Done(true), Outcome::Done(true)];
     let d = desc(vec![line("e", "", true)], false);

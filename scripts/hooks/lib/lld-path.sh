@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# lld-path.sh - sourced by the two build wrappers, `scripts/gates/l7r-gate.sh` and `scripts/hooks/l7r-guard.sh`.
+# lld-path.sh - sourced by the two build wrappers, `scripts/gates/karo-gate.sh` and `scripts/hooks/karo-guard.sh`.
 # lld_missing <tree>: true, with the fix on stderr, when <tree>/.cargo/config.toml links through a `gcc-ld` directory this machine lacks
 # (feature 449 T96). Every cargo build reads that file, so a toolchain that moved would otherwise fail every link with gcc's
 # "cannot find 'ld'", which names nothing to change.

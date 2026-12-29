@@ -1,4 +1,4 @@
-// HOW BUSY THE MACHINE WAS over a span, from the memory sampler's lines (`l7r-events/samples`, one every ten seconds), for every tool that
+// HOW BUSY THE MACHINE WAS over a span, from the memory sampler's lines (`karo-events/samples`, one every ten seconds), for every tool that
 // prints or judges a time: the same step takes six times as long on a busy machine, so a time alone says nothing of the change it is held
 // against.
 //
@@ -12,11 +12,11 @@
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
-use l7r_os::iso;
+use karo_os::iso;
 use serde_json::{json, Value};
 
 // The samples' folder, under the git common directory (`measure_where`'s `shared/samples.rs` reads it by the same name).
-const DIR: &str = "l7r-events/samples";
+const DIR: &str = "karo-events/samples";
 // The processor stall, in per cent, that adds an idle machine's time once more to a step: 11.5, 12.2, 12.7 and 13.4 for four steps nobody
 // changed, over 11,244 runs of 2026-12-26 to 28.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load

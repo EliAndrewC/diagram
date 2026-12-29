@@ -10,7 +10,7 @@ use super::{
     USAGE,
 };
 use crate::fixture::{put, tree};
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 
 fn args(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -19,14 +19,14 @@ fn args(a: &[&str]) -> Vec<String> {
 fn git(dir: &Path, a: &[&str]) {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let mut ask = Command::new("git");
-    let done = l7r_os::spawn::output(ask.arg("-C").arg(dir).args(who).args(a)).unwrap();
+    let done = karo_os::spawn::output(ask.arg("-C").arg(dir).args(who).args(a)).unwrap();
     assert!(done.status.success());
 }
 
-fn repo() -> l7r_gate_core::checks::TempDir {
+fn repo() -> karo_gate_core::checks::TempDir {
     let d = scratch("memo-repo");
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     d
 }
 
@@ -104,7 +104,7 @@ fn the_inputs_are_read_as_content_ids_read_them() {
     put(&d, "in/new.txt", "new");
     put(&d, "in/ignored.txt", "ignored");
     let ids = content_ids(&d, &["in".to_owned()]);
-    let blob = l7r_gate_core::codeid::git_blob_id;
+    let blob = karo_gate_core::codeid::git_blob_id;
     assert_eq!(
         ids.into_iter().collect::<Vec<_>>(),
         [
@@ -167,7 +167,7 @@ fn a_pass_is_kept_and_replayed_and_a_refusal_is_not() {
         (first.stdout.as_str(), first.stderr.as_str(), first.code),
         ("out\n", "err\n", 0)
     );
-    let kept = std::fs::read_to_string(d.join(".git/l7r-cache/memo-n.json")).unwrap();
+    let kept = std::fs::read_to_string(d.join(".git/karo-cache/memo-n.json")).unwrap();
     assert!(
         kept.starts_with("{\"key\": \"")
             && kept.ends_with("\", \"out\": \"out\\n\", \"err\": \"err\\n\"}")
@@ -182,13 +182,13 @@ fn a_pass_is_kept_and_replayed_and_a_refusal_is_not() {
     let failing = args(&["sh", "-c", "echo no; exit 3"]);
     let refusing = Memo::new(&d, "f", &["in".to_owned()], "code", &failing, false);
     assert_eq!(refusing.run(|| command(&d, &failing)).unwrap().code, 3);
-    assert!(!d.join(".git/l7r-cache/memo-f.json").exists());
-    put(&d, ".git/l7r-cache/memo-f.json", "not json");
+    assert!(!d.join(".git/karo-cache/memo-f.json").exists());
+    put(&d, ".git/karo-cache/memo-f.json", "not json");
     assert_eq!(refusing.hit(), None);
-    std::fs::remove_file(d.join(".git/l7r-cache/memo-f.json")).unwrap();
-    std::fs::create_dir_all(d.join(".git/l7r-cache/memo-f.json")).unwrap();
+    std::fs::remove_file(d.join(".git/karo-cache/memo-f.json")).unwrap();
+    std::fs::create_dir_all(d.join(".git/karo-cache/memo-f.json")).unwrap();
     refusing.keep("o", "e");
-    assert!(d.join(".git/l7r-cache/memo-f.json").is_dir());
+    assert!(d.join(".git/karo-cache/memo-f.json").is_dir());
 }
 
 #[test]
@@ -228,14 +228,14 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
         "{\"a\": \"a bund under the ochiba\"}\n",
     );
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&t.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&t.to_string_lossy(), &["init", "-q"]);
     git(&t, &["add", "-A"]);
     let r = cli(&[], &t, "p", "2026-11-16").unwrap();
     assert_eq!((r.code, r.stderr.as_str()), (2, USAGE));
     let pass = cli(&args(&["record"]), &t, "p", "2026-11-16").unwrap();
     assert_eq!(pass.stdout, "record: builds cleanly (20 page(s))\n");
     // the kept pass marked, to tell a replay from a run
-    let path = t.join(".git/l7r-cache/memo-record.json");
+    let path = t.join(".git/karo-cache/memo-record.json");
     let kept = std::fs::read_to_string(&path)
         .unwrap()
         .replace("record: builds cleanly", "KEPT");
@@ -255,7 +255,7 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
             .stdout,
         "glossary: in sync (2 terms)\n"
     );
-    assert!(t.join(".git/l7r-cache/memo-glossary.json").is_file());
+    assert!(t.join(".git/karo-cache/memo-glossary.json").is_file());
     let general = args(&[
         "n", "--inputs", "research", "--code", "x.py", "--", "sh", "-c", "exit 5",
     ]);
@@ -286,6 +286,6 @@ fn a_changed_input_is_read_by_its_bytes() {
     git(&d, &["add", "-A"]);
     put(&d, "map-data/assets/a.json", "changed");
     let ids = content_ids(&d, &["map-data/assets".to_owned()]);
-    let blob = l7r_gate_core::codeid::git_blob_id;
+    let blob = karo_gate_core::codeid::git_blob_id;
     assert_eq!(ids["map-data/assets/a.json"], blob(b"changed"));
 }

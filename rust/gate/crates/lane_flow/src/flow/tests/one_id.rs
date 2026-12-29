@@ -1,6 +1,6 @@
 // ONE ID TAKEN BY TWO WRITERS, met at the hand-in that brings the second.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, SPEC, STAGING, WORK};
 

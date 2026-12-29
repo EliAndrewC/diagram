@@ -25,10 +25,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::change_kind;
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_core::scatter;
-use l7r_records::features::tasks::id_key;
+use karo_gate_core::change_kind;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_gate_core::scatter;
+use karo_records::features::tasks::id_key;
 use serde_json::{Map, Value};
 
 use super::super::events::{fixed, ts};
@@ -833,7 +833,7 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
 }
 
 fn common_of(root: &Path) -> Result<PathBuf, String> {
-    l7r_text::layout::common_dir(root)
+    karo_text::layout::common_dir(root)
         .ok_or_else(|| format!("{} is in no repository", root.display()))
 }
 
@@ -883,7 +883,7 @@ fn run(
     Ok(render(&got, &rows, (lo, hi), secs(now)))
 }
 
-// `l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO] [--task <id> [--feature <feature>]]`: a
+// `karo-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO] [--task <id> [--feature <feature>]]`: a
 // task with no feature is a standalone one. `last` starts where the last
 // `make task-time SINCE=last` ended, and leaves that marker where it is.
 // PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone
@@ -893,7 +893,7 @@ pub fn cli(args: &[String], now: u64) -> Reply {
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO] [--task <id> [--feature <feature>]]\n{why}\n");
+            let usage = format!("usage: karo-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO] [--task <id> [--feature <feature>]]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };

@@ -18,7 +18,7 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     let settled: Vec<Value> = vec![r("CLEAR", &own); 4];
     let doc = json!({ "block_reviews": settled }).to_string();
     for d in [&*clone, &*pool] {
-        l7r_records::features::testkit::review(&d.join("specs/open/features/301-x"), &doc);
+        karo_records::features::testkit::review(&d.join("specs/open/features/301-x"), &doc);
     }
     let rep = "### T76 repair r560 (integrate: five paths in conflict)";
     std::fs::write(
@@ -26,7 +26,7 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
         format!("# Plan\n\n{rep}\n\nThe merge.\n"),
     )
     .unwrap();
-    let prompt = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T76-0123abcd/MANIFEST.md";
+    let prompt = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/karo-check/plan-301-x-blocks-T76-0123abcd/MANIFEST.md";
     let input = |cwd: &std::path::Path| json!({"session_id": "t", "cwd": cwd.join("specs").to_string_lossy(), "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
     let c = plain(&clone);
     let at = |cwd: &std::path::Path| {
@@ -57,7 +57,7 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     let write = |d: &std::path::Path, rows: &[Value], plan: &str| {
         let dir = d.join("specs/open/features/301-x");
         let doc = json!({ "block_reviews": rows }).to_string();
-        l7r_records::features::testkit::review(&dir, doc);
+        karo_records::features::testkit::review(&dir, doc);
         std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{plan}")).unwrap();
     };
     let settled = [r(task), r(task), r(task), r(first)];
@@ -122,9 +122,9 @@ fn the_rounds_are_counted_from_the_record_outside_git() {
     let dir = d.join("specs/open/features/301-x");
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let one = json!({ "block_reviews": [r] }).to_string();
-    l7r_records::features::testkit::review(&dir, one);
+    karo_records::features::testkit::review(&dir, one);
     assert_eq!(super::plan_rounds(&dir, "T14"), 1);
-    let own = l7r_records::features::review_record::path(&dir);
+    let own = karo_records::features::review_record::path(&dir);
     assert!(own.starts_with(d.join(".git")), "{own:?}");
     std::fs::create_dir_all(own.parent().unwrap()).unwrap();
     std::fs::write(&own, json!({ "block_reviews": [r, r] }).to_string()).unwrap();

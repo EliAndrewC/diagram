@@ -22,7 +22,7 @@ use super::{fault, read, said_in, Block, ANSWER, CHANGE};
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
 pub const SEVENTH: usize = 7;
 // The refusals, one a line: `utc` and `task`, as a history entry writes it.
-pub const LOG: &str = "l7r-past-cases.jsonl";
+pub const LOG: &str = "karo-past-cases.jsonl";
 const NONE: &str = "none on record";
 const UNSETTLED: &str = "not settled";
 
@@ -114,7 +114,7 @@ pub fn said_of(section: &str, whose: Option<&str>) -> Option<Past> {
 
 // A refusal of `task` for this question kept, from the tree at `root`; one that cannot be written stops nothing.
 pub fn refused(root: &Path, task: &str) {
-    let Some(common) = l7r_text::layout::common_dir(root) else {
+    let Some(common) = karo_text::layout::common_dir(root) else {
         return;
     };
     let mut open = std::fs::OpenOptions::new();

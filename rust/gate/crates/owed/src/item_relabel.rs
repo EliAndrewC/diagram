@@ -6,8 +6,8 @@
 
 use std::collections::HashSet;
 
-use l7r_gate_core::checks::scratch;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::checks::scratch;
+use karo_gate_core::ci::fixtures::put;
 use l7r_gate_registry::about::{about_feature, parse_explanation};
 use l7r_gate_registry::items::resolve;
 
@@ -42,7 +42,7 @@ fn a_relabel_regenerates_the_bullet_and_owes_no_check() {
     let none: HashSet<String> = HashSet::new();
     let c = page_change(&old, &fresh, &none, &none, &[]);
     assert_eq!(c.pairs.len(), 1, "the relabel is a changed block: {c:?}");
-    let blocks: Vec<String> = l7r_maps_record::pages::read_page(&fresh)
+    let blocks: Vec<String> = karo_maps_record::pages::read_page(&fresh)
         .blocks
         .into_iter()
         .map(|b| b.words)

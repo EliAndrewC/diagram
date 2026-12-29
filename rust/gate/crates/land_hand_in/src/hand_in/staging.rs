@@ -7,7 +7,7 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::spawn;
+use karo_gate_core::spawn;
 
 // The most paths given to one `git add`; past it the whole tree is added, its walk by then the smaller cost.
 // PROCESS: GUESS

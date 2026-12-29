@@ -9,7 +9,7 @@ use super::{clone, last_line, none, session_files};
 // One clone working two features, `.tooling/feature.json` naming `449-b`, the one whose task started last; a `451 T26` builder, a
 // `449 T236` builder, briefs naming only a task, only a feature, or neither.
 pub(super) struct Builders {
-    pub(super) d: l7r_os::tempdir::TempDir,
+    pub(super) d: karo_os::tempdir::TempDir,
     pub(super) cwd: String,
     pub(super) transcript: String,
 }
@@ -167,10 +167,10 @@ fn a_line_nothing_names_is_filed_by_feature_json_and_marked() {
         b.filed(&b.bash(None, "make where-time F=4", "PreToolUse")),
         want("449-b", "T236", true)
     );
-    // a session that declares its feature (a page session's L7R_FEATURE_DIRECTORY, a SPECIFY_FEATURE naming one) is not marked
+    // a session that declares its feature (a page session's KARO_FEATURE_DIRECTORY, a SPECIFY_FEATURE naming one) is not marked
     let p = b.bash(None, "make static", "PreToolUse");
     for (k, v) in [
-        ("L7R_FEATURE_DIRECTORY", "specs/open/features/451-a/"),
+        ("KARO_FEATURE_DIRECTORY", "specs/open/features/451-a/"),
         ("SPECIFY_FEATURE", "451-a"),
     ] {
         let log = append(&p, "T", &b.d, &|e: &str| (e == k).then(|| v.to_owned())).unwrap();

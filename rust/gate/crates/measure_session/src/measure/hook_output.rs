@@ -1,10 +1,10 @@
-// `l7r-gate measure hook-output` (`make hook-output`): how many blocks of hook output reached a session in a window, and their bytes. The
-// blocks are the `l7r-hook` notes a `UserPromptSubmit` added and the holds a `Stop` raised. Every such block is read by the session, and
+// `karo-gate measure hook-output` (`make hook-output`): how many blocks of hook output reached a session in a window, and their bytes. The
+// blocks are the `karo-hook` notes a `UserPromptSubmit` added and the holds a `Stop` raised. Every such block is read by the session, and
 // a hold costs it a turn, so a change to a reminder is judged by these figures before and after.
 //
-// THE METHOD. Main-session records (no sidechain) with `--from <= timestamp < --to` are read. A PROMPT is an `l7r-hook`
+// THE METHOD. Main-session records (no sidechain) with `--from <= timestamp < --to` are read. A PROMPT is an `karo-hook`
 // `UserPromptSubmit` `hook_success` attachment; a NOTE is the first match of `--note` in its text (`stdout`, else `content`). A HOLD is
-// the first match of `--hold` in an `l7r-hook Stop]` error of a `stop_hook_summary`; it is ALONE when that error says nothing else, and
+// the first match of `--hold` in an `karo-hook Stop]` error of a `stop_hook_summary`; it is ALONE when that error says nothing else, and
 // then it alone cost the extra turn. A block's bytes are its UTF-8 bytes plus one closing newline, as the session reads it. Each block is
 // also counted by its FORM: its text up to the first ` - `, `:` or newline, digits read as `N`. The patterns default to the owed
 // reminders'.
@@ -15,14 +15,14 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::{json, Value};
 
 use super::reply;
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure hook-output --transcript <session.jsonl> --from ISO --to ISO [--note REGEX] [--hold REGEX] [--list] [--json]\n";
+const USAGE: &str = "usage: karo-gate measure hook-output --transcript <session.jsonl> --from ISO --to ISO [--note REGEX] [--hold REGEX] [--list] [--json]\n";
 
 // The owed note in both its wordings, `OWED, OPEN - ` in older transcripts and `OWED, DUE - ` or `owed: N open, none due` in newer ones,
 // so that windows on both sides of the change are counted alike.
@@ -123,7 +123,7 @@ pub fn tally(lines: impl BufRead, window: (f64, f64), note: &Regex, hold: &Regex
                 && a["command"]
                     .as_str()
                     .unwrap_or_default()
-                    .contains("l7r-hook");
+                    .contains("karo-hook");
         if ours && a["hookEvent"] == "UserPromptSubmit" {
             out.prompts += 1;
             let text = a["stdout"]
@@ -144,7 +144,7 @@ pub fn tally(lines: impl BufRead, window: (f64, f64), note: &Regex, hold: &Regex
                 .flatten()
                 .filter_map(Value::as_str)
             {
-                if !err.contains("l7r-hook Stop]") {
+                if !err.contains("karo-hook Stop]") {
                     continue;
                 }
                 let Some(t) = first(hold, err) else { continue };
@@ -173,7 +173,7 @@ fn head(text: &str) -> String {
 #[must_use]
 pub fn report(f: &Figures, from: &str, to: &str) -> String {
     let mut s = format!(
-        "window {from} .. {to} (main session)\nprompts {} (l7r-hook UserPromptSubmit outputs), Stop summaries {}\n",
+        "window {from} .. {to} (main session)\nprompts {} (karo-hook UserPromptSubmit outputs), Stop summaries {}\n",
         f.prompts, f.stop_summaries
     );
     for (name, t, extra) in [
@@ -191,12 +191,12 @@ pub fn report(f: &Figures, from: &str, to: &str) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure hook-output: error: {why}\n"),
+        format!("{USAGE}karo-gate measure hook-output: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure hook-output ...`.
+// `karo-gate measure hook-output ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let p = match parse(
@@ -220,8 +220,8 @@ pub fn cli(args: &[String]) -> Reply {
         return usage("--from and --to take ISO UTC stamps, --from the earlier");
     }
     let (note, hold) = match (
-        l7r_text::regex::build(p.text("--note", NOTE)),
-        l7r_text::regex::build(p.text("--hold", HOLD)),
+        karo_text::regex::build(p.text("--note", NOTE)),
+        karo_text::regex::build(p.text("--hold", HOLD)),
     ) {
         (Ok(n), Ok(h)) => (n, h),
         (Err(e), _) | (_, Err(e)) => return usage(&format!("a pattern that is no regex: {e}")),

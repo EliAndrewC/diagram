@@ -2,7 +2,7 @@
 
 use super::super::claims::{CLAIMS_READ, GITS};
 use super::{git, told, World};
-use l7r_hooks::protocol::Answer;
+use karo_hooks::protocol::Answer;
 
 // The git subcommands and claim files one Edit of `a.txt` by `s` asks and opens, and its answers.
 fn edit_costs(w: &World) -> (Vec<String>, u32, Vec<Answer>) {

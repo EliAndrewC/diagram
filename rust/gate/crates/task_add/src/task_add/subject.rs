@@ -4,7 +4,7 @@
 //
 // Asked of `make task-add` itself and of no program's filing that has nobody to ask, a tier review's carry.
 
-use l7r_records::features::work_type::PAGE;
+use karo_records::features::work_type::PAGE;
 
 // The types that say what the work is on.
 pub(super) const SUBJECTS: [&str; 8] = [

@@ -6,8 +6,8 @@ use serde_json::json;
 
 use super::{ask, common, event, put, refused, world};
 use crate::guards::coordinator_hooks::{judge, PERMIT_FILE};
-use l7r_hooks::protocol::Answer;
-use l7r_os::session::Session;
+use karo_hooks::protocol::Answer;
+use karo_os::session::Session;
 
 // A subagent's Edit of `file` in `clone`, its type `kind`, dispatched with `brief` (its own transcript's first row; none written
 // where `brief` is None).
@@ -69,7 +69,7 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
         0.0
     )
     .is_empty());
-    let report = common(&clone).join("l7r-reports/461-T1.md");
+    let report = common(&clone).join("karo-reports/461-T1.md");
     assert!(sub_edit(&clone, &report.to_string_lossy(), "", Some(hand), 0.0).is_empty());
     // a briefed builder, a defined agent, an escaped dispatch, the permit, an unreadable brief
     let marked = "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=/x/.worktrees/b1\nbuild it";
@@ -126,7 +126,7 @@ fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {
     let input = json!({"file_path": clone.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
     let mut e = event("Edit", &input, &clone);
     e.input["agent_id"] = json!("a5dd43c87068bca07");
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     assert!(judge(&e, &Session::from_input(&e.input), None, 0.0).is_empty());
     std::fs::remove_file(common(&clone).join("builder-pool.json")).unwrap();
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(hand), 0.0).is_empty());

@@ -3,14 +3,14 @@
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
-use l7r_lane_facts::busy_day;
+use karo_lane_facts::busy_day;
 
 use super::*;
 use crate::snapshot::{polled, Rest};
 
 // One poll of the runner at 100 s over a hand-in of `a.txt` with a busy day waiting, `during` asked while its first check runs.
 fn poll(w: &World, during: &dyn Fn()) -> Result<bool, String> {
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     busy_day::keep(&w.common, "2026-12-24", "was woken", "a table\n").unwrap();
     w.hand_in("a.txt");
     let checks = checks();
@@ -66,7 +66,7 @@ fn a_filing_is_made_while_the_checks_run() {
 #[test]
 fn a_filing_that_errs_is_said_once_the_batch_is_dealt_with() {
     let w = World::new("beside-errs");
-    std::fs::create_dir_all(w.common.join("l7r-lane/busy-day.md")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane/busy-day.md")).unwrap();
     let said = poll(&w, &|| ()).unwrap_err();
     assert!(said.contains("busy-day.md"), "{said}");
     assert!(holds(&w, DEVELOP, "a.txt"));

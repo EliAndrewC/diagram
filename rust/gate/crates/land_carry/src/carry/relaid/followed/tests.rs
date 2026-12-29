@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::git;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::pick::{pick, Lines, Picked};
 use super::super::super::Rules;

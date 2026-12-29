@@ -1,4 +1,4 @@
-// THE COORDINATOR'S BUILD WAITS AHEAD. The coordinating session's own tool build (`l7r-gate.sh`'s and `l7r-guard.sh`'s, in the tree
+// THE COORDINATOR'S BUILD WAITS AHEAD. The coordinating session's own tool build (`karo-gate.sh`'s and `karo-guard.sh`'s, in the tree
 // the registry holds under `coordinator`) holds up more than itself: a message the GM types meanwhile is read only once that call
 // ends. At the policy `places`, in an ordinary place among the waiters, it can stand for minutes while the builds of builder
 // trees take slot after slot.

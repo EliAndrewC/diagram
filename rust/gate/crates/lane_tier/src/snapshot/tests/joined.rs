@@ -16,7 +16,7 @@ fn world(tag: &str) -> World {
 
 // A line appended to the pool's log.
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -29,7 +29,7 @@ fn hand_in_as(w: &World, task: &str, file: &str) -> String {
     pool_line(
         w,
         &serde_json::json!({"event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": sha,
-            "utc": l7r_gate_core::record::repo::utc_now()}),
+            "utc": karo_gate_core::record::repo::utc_now()}),
     );
     sha
 }
@@ -39,7 +39,7 @@ fn repaired(w: &World, r: &str, task: &str) {
     pool_line(
         w,
         &serde_json::json!({"event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": format!("fix-{task}"),
-            "repair_of": r, "utc": l7r_gate_core::record::repo::utc_now()}),
+            "repair_of": r, "utc": karo_gate_core::record::repo::utc_now()}),
     );
 }
 
@@ -65,7 +65,7 @@ fn a_snapshot_ejecting_two_unrelated_changes_files_one_repair_whose_brief_names_
     assert_eq!(filed.len(), 1, "{filed:?}");
     assert_eq!(filed[0]["repair"], r);
     // ONE builder: the entry offered once, its brief naming both tasks
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(open[0].tasks, ["T02", "T03"]);
     assert_eq!(open[0].changes, [one.clone(), two.clone()]);
@@ -82,11 +82,11 @@ fn a_snapshot_ejecting_two_unrelated_changes_files_one_repair_whose_brief_names_
     assert!(said.contains(&format!("joined repair {r}")), "{said}");
     // TWO HAND-INS: the first answers T02 alone, the entry open for T03; the second closes it
     repaired(&w, r, "T02");
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(open[0].tasks, ["T03"]);
     repaired(&w, r, "T03");
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
     // a later ejection, the repair closed: a new repair opens
     let three = hand_in_as(&w, "T04", "bad.txt");
     assert!(step_by(&w, &m, &mut None));

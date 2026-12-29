@@ -1,35 +1,35 @@
-# What the sessions, their hooks and the reviews cost (494 T35, split from `l7r_gate_measure`): each module a report.
+# What the sessions, their hooks and the reviews cost (494 T35, split from `karo_gate_measure`): each module a report.
 [package]
-name = "l7r_gate_measure_session"
+name = "karo_gate_measure_session"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_measure_where = { path = "../measure_where" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_gate_rustc_base = { path = "../rustc_base" }
-l7r_gate_checkpoint = { path = "../checkpoint" }
-l7r_gate_tree = { path = "../tree" }
-l7r_gate_trials = { path = "../trials" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_core = { path = "../core" }
+karo_gate_measure_where = { path = "../measure_where" }
+karo_gate_reviews = { path = "../reviews" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_gate_rustc_base = { path = "../rustc_base" }
+karo_gate_checkpoint = { path = "../checkpoint" }
+karo_gate_tree = { path = "../tree" }
+karo_gate_trials = { path = "../trials" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

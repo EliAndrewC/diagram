@@ -45,7 +45,7 @@ wrong reason looks just like one that works.
   (question 11 of `measurements.md`).
 - **DEEPER WHEN**: the fault has never got through; something else is known to catch it; or no real fault turns up in the last 30 days
   (GUESS). Then count its reds over those days and sort them: a real fault, a small point of wording, or the check's own mistake. The
-  logs of the lane's runs are in `l7r-lane/attempts/` under the git common directory. One that has caught nothing is judged on what it
+  logs of the lane's runs are in `karo-lane/attempts/` under the git common directory. One that has caught nothing is judged on what it
   costs. Stop there.
 - **What happened**: running new tests once before the code existed surprised 5 of 33 tasks and changed no design. The GM dropped that run.
   A check on formatting looked just as idle: formatting alone had sent back no batch in a week. It still went red once, and was kept.

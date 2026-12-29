@@ -4,9 +4,9 @@
 //
 // A commit by hand that such a checkout leaves is kept by git's own hook and named by the next filing (S1981).
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_filing::file_staged::file_committed;
-use l7r_gate_reviews::reviews::clone_kept::{every, keep, under, LEFT};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_filing::file_staged::file_committed;
+use karo_gate_reviews::reviews::clone_kept::{every, keep, under, LEFT};
 
 use super::{World, STAGING};
 

@@ -28,13 +28,13 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use l7r_base::make::invoked;
-use l7r_base::state::field;
-use l7r_lane_facts::builder_brief;
-use l7r_lane_facts::context::brief;
-use l7r_records::features::{spec_dir, task_file};
-use l7r_text::regex::{build, Lazy};
-use l7r_text::shape::{strip_heredocs, strip_quotes};
+use karo_base::make::invoked;
+use karo_base::state::field;
+use karo_lane_facts::builder_brief;
+use karo_lane_facts::context::brief;
+use karo_records::features::{spec_dir, task_file};
+use karo_text::regex::{build, Lazy};
+use karo_text::shape::{strip_heredocs, strip_quotes};
 
 use crate::guards::last_run_hooks::SLOW;
 
@@ -178,8 +178,8 @@ fn waits(text: &str, path: &str) -> bool {
 // Whether `file` lies in a builder's scratch.
 fn scratch(file: &Path) -> bool {
     file.starts_with("/tmp")
-        || file.iter().any(|d| d == "l7r-tmp-kept")
-        || l7r_lane_facts::builds_outside::scratch_over(file).is_some()
+        || file.iter().any(|d| d == "karo-tmp-kept")
+        || karo_lane_facts::builds_outside::scratch_over(file).is_some()
 }
 
 // What `cmd` does to the manifest it names from `from` to `to`: `sets`, whether the setting it holds is given and not taken out, where it
@@ -370,7 +370,7 @@ fn waited(own: &Path, seen: &mut Seen) -> Vec<(f64, f64)> {
             continue;
         }
         let row: Value = serde_json::from_str(&line).unwrap_or_default();
-        let Some(at) = l7r_os::iso::parse(field(&row, "timestamp")) else {
+        let Some(at) = karo_os::iso::parse(field(&row, "timestamp")) else {
             continue;
         };
         let content = row.pointer("/message/content").and_then(Value::as_array);

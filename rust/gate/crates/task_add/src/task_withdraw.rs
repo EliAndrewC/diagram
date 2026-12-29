@@ -1,4 +1,4 @@
-// `l7r-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=`: the way out for a filed task that turned out a
+// `karo-gate task-withdraw <feature> <task(s)>` - `make task-withdraw F= T= WHY=`: the way out for a filed task that turned out a
 // duplicate or no defect. A landing or a tick closes a box as work done, and such a task has at most an unfilled plan stub.
 //
 // WHAT IT WRITES, and commits none of it:
@@ -28,16 +28,18 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::enough;
-use l7r_event_log::guards::event_log_hooks::append_row_with;
-use l7r_gate_plan::plan::{filed, template::without_stub};
-use l7r_queue::builder_queue::policy::completes;
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::moved::{self, ids, Move};
-use l7r_records::features::{gm_box_open, lookup::is_home_dir, marks, task_view, tasks as archive};
-use l7r_text::builder_pool;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::{is_standalone, strip};
+use karo_base::escape::enough;
+use karo_event_log::guards::event_log_hooks::append_row_with;
+use karo_gate_plan::plan::{filed, template::without_stub};
+use karo_queue::builder_queue::policy::completes;
+use karo_records::features::archive::plan_parts;
+use karo_records::features::moved::{self, ids, Move};
+use karo_records::features::{
+    gm_box_open, lookup::is_home_dir, marks, task_view, tasks as archive,
+};
+use karo_text::builder_pool;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::{is_standalone, strip};
 use serde_json::{json, Value};
 
 use crate::tick::text::task_line;
@@ -98,7 +100,7 @@ fn code_commits(log: &str) -> Vec<Commit> {
     let record = |p: &str| {
         p.starts_with("specs/")
             || p.starts_with("docs/process/audits/")
-            || l7r_records::ledger::folder::is_ledger(p)
+            || karo_records::ledger::folder::is_ledger(p)
     };
     log.split('\u{1}')
         .filter_map(|commit| {
@@ -142,7 +144,7 @@ fn carried(read: &Read, task: &str) -> Result<Vec<String>, String> {
         read.own.is_some() && git(root, &ask).0 == Some(0)
     };
     if let Some((Commit { subject, .. }, _)) = code.iter().find(|(c, _)| !staged(c)) {
-        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", l7r_os::work_base::word(l7r_os::work_base::of(root))));
+        return Err(format!("{task}'s code is carried in the clone (the commit \"{subject}\", since {}): a task with code closes by a landing - make land F={number} T={task}", karo_os::work_base::word(karo_os::work_base::of(root))));
     }
     if let Some((Commit { sha, subject }, (n, t))) = code.first() {
         let message = git(root, &["log", "-1", "--format=%B", sha]).1;
@@ -304,7 +306,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         read_strict(&plan_path)?;
     }
     let plan = plan_parts::full(d);
-    // A withdrawal asks the commits not on `develop` yet (`l7r_os::work_base`). A builder closing its own task asks every one naming
+    // A withdrawal asks the commits not on `develop` yet (`karo_os::work_base`). A builder closing its own task asks every one naming
     // it in the history, by each id it has had, since a commit is what the task was built by whether or not `develop` has it already. A
     // map that cannot be read moves nothing, as its every reader takes it.
     let moves = moved::read(root).unwrap_or_default();
@@ -313,7 +315,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         .flat_map(|t| ids(&moves, &number, t))
         .flat_map(patterns)
         .collect();
-    let unlanded = format!("{}..HEAD", l7r_os::work_base::of(root));
+    let unlanded = format!("{}..HEAD", karo_os::work_base::of(root));
     let mut log = vec!["log", "--format=%x01%H %s", "--name-only"];
     if own.is_some() {
         log.extend(subjects.iter().map(String::as_str));
@@ -324,7 +326,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         // the whole open tasks, where such a box is ticked
         tasks: crate::open_tasks::whole(d)?,
         done: archive::done_text(d)?,
-        review: l7r_records::features::review_record::value(d).unwrap_or(Value::Null),
+        review: karo_records::features::review_record::value(d).unwrap_or(Value::Null),
         marks: started(&common),
         pool: builder_pool::read(&common),
         root: root.to_path_buf(),
@@ -349,7 +351,7 @@ fn withdraw(
 ) -> Raise<Result<String, Reply>> {
     let root = repo_root(cwd);
     let Some(d) =
-        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        spec_dir(&root, feature).filter(|d| karo_records::features::spec_dir::has_tasks(d))
     else {
         return Ok(Err(reply(
             String::new(),
@@ -472,7 +474,7 @@ fn every_open_named(text: &str, tasks: &[String]) -> bool {
         .all(|l| archive::line_id(l).is_some_and(|id| named.contains(&archive::id_key(id))))
 }
 
-// `l7r-gate task-withdraw <feature> <task(s)>` from `cwd`, `why` what `TASK_WHY` says.
+// `karo-gate task-withdraw <feature> <task(s)>` from `cwd`, `why` what `TASK_WHY` says.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, why: &str) -> Reply {
     cli_with(args, cwd, why, &|k| std::env::var(k).ok())
@@ -522,7 +524,7 @@ pub fn built(own: &Path, feature: &str, tasks: &[String], why: &str) -> Result<V
     };
     let root = repo_root(own);
     let Some(d) =
-        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        spec_dir(&root, feature).filter(|d| karo_records::features::spec_dir::has_tasks(d))
     else {
         return Ok(tasks.iter().map(plain).collect());
     };

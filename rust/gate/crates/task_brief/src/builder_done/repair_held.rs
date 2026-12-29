@@ -3,8 +3,8 @@
 // task, so the repair is handed in as the task from that tree. A builder who asks by the repair's id would be told only that it "holds
 // no pool tree"; this adds the tree and the commands that hand the repair in from it.
 
-use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool::Tree;
+use karo_queue::builder_queue::repairs;
+use karo_text::builder_pool::Tree;
 
 use super::pool_log::briefs;
 use crate::builder_tree::{self, feature_key, Pool};
@@ -29,7 +29,7 @@ pub fn said(p: &Pool, trees: &[Tree], tasks: &[String]) -> String {
         .iter()
         .find(|t| builder_tree::holds(t, &r.tasks, &key))
     else {
-        return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{}, then {done} from it", r.tasks.first().map_or_else(String::new, |t| l7r_lane::lane_log::ref_name(&key, t)));
+        return format!(" - {id} is {key} {task}'s repair and no tree holds it: make builder-next hands one out ({brief}), carry in the work a stopped hand-in kept at refs/karo/hand-in/{}, then {done} from it", r.tasks.first().map_or_else(String::new, |t| karo_lane::lane_log::ref_name(&key, t)));
     };
     let briefed = briefs(p, &held.tree, &held.holder())
         .iter()

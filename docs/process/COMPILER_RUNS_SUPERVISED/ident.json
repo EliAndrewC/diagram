@@ -94,7 +94,7 @@
       "rule": "slow_runs_recorded",
       "figures": {
         "works": {
-          "by_hand": "the session: the l7r-lane/attempts/*.log files written since the landing that hold a `rust-checks: cover tests <crate>` line above 31 s and no `rust-checks: SLOW: a test program` line; 33 of 33 in the 7 days to 2026-12-26, above 0 is a miss"
+          "by_hand": "the session: the karo-lane/attempts/*.log files written since the landing that hold a `rust-checks: cover tests <crate>` line above 31 s and no `rust-checks: SLOW: a test program` line; 33 of 33 in the 7 days to 2026-12-26, above 0 is a miss"
         },
         "unbroken": {
           "by_hand": "the session: `cover FAILED` blocks in those logs with no unreached line, failed step or leak in them, a `SLOW` line alone; above 0 is a miss",

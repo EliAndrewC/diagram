@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use super::moves::moved_only;
 use super::{git_text, Outcome};
 
-const USAGE: &str = "usage: l7r-gate check question-size [--report | --all] [--base <rev>]\n";
+const USAGE: &str = "usage: karo-gate check question-size [--report | --all] [--base <rev>]\n";
 // PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped
 const CAP: usize = 20_000;
 const RECORD: &str = "research";
@@ -38,7 +38,7 @@ fn with_commas(n: usize) -> String {
 
 fn is_question(rel: &str) -> bool {
     let (dirs, name) = rel.rsplit_once('/').unwrap_or(("", rel));
-    let pattern = l7r_text::regex::build(r"^[0-9]{4}-[^.]+(?:\.drawing)?\.html$").unwrap();
+    let pattern = karo_text::regex::build(r"^[0-9]{4}-[^.]+(?:\.drawing)?\.html$").unwrap();
     pattern.is_match(name).unwrap_or(false) && dirs.split('/').any(|p| p == "questions")
 }
 
@@ -55,7 +55,7 @@ fn question_of(rel: &str) -> String {
 // and the size-edit rule all read this one measure: by the file's bytes, a page's item tags could make a plain correction read as an edit
 // to fit the cap.
 fn prose(text: &str) -> usize {
-    let money = l7r_text::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
+    let money = karo_text::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
     l7r_gate_research::record::items::strip(&money.replace_all(text, "$1")).len()
 }
 
@@ -64,7 +64,7 @@ fn size(path: &Path) -> usize {
 }
 
 fn merge_base(root: &Path) -> String {
-    l7r_gate_core::delta_base::of(root)
+    karo_gate_core::delta_base::of(root)
 }
 
 #[cfg(test)]
@@ -76,7 +76,7 @@ fn changed_from(root: &Path, base: &str) -> Vec<String> {
     let against = if base.is_empty() { "HEAD" } else { base };
     let names = git_text(root, &["diff", "--name-only", against, "--", RECORD]);
     let mut all: Vec<String> = names.split_whitespace().map(str::to_owned).collect();
-    all.extend(l7r_base::untracked::under(root, &[RECORD]));
+    all.extend(karo_base::untracked::under(root, &[RECORD]));
     let moved = moved_only(root, base, &all);
     let wanted: BTreeSet<String> = all
         .iter()
@@ -146,7 +146,7 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
     // Only a split's pointer, `<a class="moved" href=...>`, carries a token: the triage (POINTER in
     // `rust/gate/crates/owed/src/record/triage/change.rs`) follows no other link, so a section kept behind a plain link would pass here and be
     // owed as removed there.
-    let link = l7r_text::regex::build(
+    let link = karo_text::regex::build(
         r#"<a\s+class="moved"\s+href="(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)(?:#[^"]*)?""#,
     )
     .unwrap();
@@ -169,19 +169,19 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
     Some(out)
 }
 
-// `l7r-gate check question-size [--report | --all] [--base <rev>]`: the questions a change touched (`make quick`), each held to its limit
+// `karo-gate check question-size [--report | --all] [--base <rev>]`: the questions a change touched (`make quick`), each held to its limit
 // and, if the change is a size edit, to keeping every claim; or with `--all` every question of the record held to its limit (`make
 // static`), since one over the cap that no change touches would otherwise stand unseen. `--base` names the base a delta run diffs against,
 // by default the hand-in's base where one is named, else the merge base with `origin/main`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let escape = std::env::var("SIZE_EDIT_OK").ok();
-    logged_to(args, root, escape.as_deref(), &l7r_os::log::dir())
+    logged_to(args, root, escape.as_deref(), &karo_os::log::dir())
 }
 
 // The size edit of `q` that `SIZE_EDIT_OK` let through, kept in the guard log at `log`.
 // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 fn record_size_edit(root: &Path, q: &str, why: &str, log: &Path) {
-    let entry = l7r_os::log::Entry {
+    let entry = karo_os::log::Entry {
         guard: "question-size",
         event: "escaped",
         detail: &format!("{q}: {why}"),
@@ -190,7 +190,7 @@ fn record_size_edit(root: &Path, q: &str, why: &str, log: &Path) {
         input: &serde_json::json!({ "cwd": root.to_string_lossy() }),
         session_name: "",
     };
-    let _ = l7r_os::log::write_at(log, &entry, std::time::SystemTime::now());
+    let _ = karo_os::log::write_at(log, &entry, std::time::SystemTime::now());
 }
 
 // [`cli`] with `SIZE_EDIT_OK`'s value handed in and an escape kept in the guard log at `log`.
@@ -258,7 +258,7 @@ fn logged_to(args: &[String], root: &Path, escape: Option<&str>, log: &Path) -> 
         for q in &pages {
             if let Some(refusal) = size_edit_refusal(root, &base, q, limit(q)) {
                 match escape {
-                    Some(why) if l7r_base::escape::enough(why) => {
+                    Some(why) if karo_base::escape::enough(why) => {
                         record_size_edit(root, q, why, log);
                         let _ = writeln!(note, "question-size: {q}: a size edit's claim check stood aside - SIZE_EDIT_OK: {why}");
                     }

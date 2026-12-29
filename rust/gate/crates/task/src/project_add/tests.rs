@@ -1,6 +1,6 @@
-// Tests of the command line of `make project-add`; what it does is tested beside `l7r_project::projects`.
+// Tests of the command line of `make project-add`; what it does is tested beside `karo_project::projects`.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::cli;
 

@@ -1,7 +1,7 @@
-// A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW: its line tags a procedure (`[procedure: <name>]`, [`l7r_records::procedure`]) whose
+// A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW: its line tags a procedure (`[procedure: <name>]`, [`karo_records::procedure`]) whose
 // file says `replaces: plan review`. Its plan review is judged on its close-out record, the row `make procedure-close` writes into
 // plan review record (`"as": "procedure"`), never on a CLEAR verdict: the plan crate's judgment ([`super::status`]) holds the tick, the
-// push and the landing's first pass (`l7r-gate plan decided`) until that row is written, and leaves the task's own section out of every
+// push and the landing's first pass (`karo-gate plan decided`) until that row is written, and leaves the task's own section out of every
 // block it owes (`make plan-delta` bundles none of it). The builder-stop hold and the hand-in ask neither: the close-out's
 // process-format runs and triage are the session's dispatches after the hand-in, so a hold there would wait on what cannot run yet.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
@@ -9,7 +9,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_records::procedure::{self, Replaces};
+use karo_records::procedure::{self, Replaces};
 use serde_json::Value;
 
 use super::status::text_of;
@@ -23,7 +23,7 @@ pub const AS: &str = "procedure";
 
 // The tree a spec directory stands in, open or closed.
 pub(super) fn root_of(spec_dir: &Path) -> PathBuf {
-    l7r_records::features::lookup::place_of(spec_dir).0
+    karo_records::features::lookup::place_of(spec_dir).0
 }
 
 // A feature's tasks whose procedure replaces the plan review ([`replacing`]).
@@ -63,7 +63,7 @@ pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
 
 // [`replacing`] of a feature's directory: its tasks.md and tasks-done.md read whole, the procedures under its tree.
 pub(super) fn replacing_in(spec_dir: &Path) -> Replacing {
-    let tasks = l7r_records::features::tasks::joined(
+    let tasks = karo_records::features::tasks::joined(
         &super::once::tasks(spec_dir),
         &super::once::tasks_done(spec_dir),
     );
@@ -120,7 +120,7 @@ pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) 
     let Some(why) = escaped else {
         return (false, why_held);
     };
-    if !l7r_base::escape::enough(why.trim()) {
+    if !karo_base::escape::enough(why.trim()) {
         super::guard_log("blocked", why, "PLAN_REVIEW_OK-no-reason");
         return (false, "tick: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.".to_owned());
     }
@@ -128,7 +128,7 @@ pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) 
     // ESCAPE RECORDED HERE: PLAN_REVIEW_OK as procedure
     super::guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
     let held = serde_json::json!([super::held_row(
-        &l7r_records::features::lookup::place_of(spec_dir).1,
+        &karo_records::features::lookup::place_of(spec_dir).1,
         "procedure-close-owed",
         &[]
     )]);
@@ -149,18 +149,18 @@ pub fn procedure_of(spec_dir: &Path, task: &str) -> Option<String> {
 
 // [`replacing_in`] as far as `task` asks it: a standalone task's own line answers, and the thousands of others are not read.
 fn of_task(spec_dir: &Path, task: &str) -> Replacing {
-    l7r_records::features::task_view::own_lines(spec_dir, task).map_or_else(
+    karo_records::features::task_view::own_lines(spec_dir, task).map_or_else(
         || replacing_in(spec_dir),
         |own| replacing(&root_of(spec_dir), &own, ""),
     )
 }
 
-// The rows the push of `range` owes, each its file, rule and reason (`l7r-gate plan push`). At a review tier past the builder's no
+// The rows the push of `range` owes, each its file, rule and reason (`karo-gate plan push`). At a review tier past the builder's no
 // builder's plan review is owed at the push: the tier's own batched review is asked in its place, [`super::tier_review_owed`]. But a
 // procedure task's close-out is no builder's review and is held at every tier: the push's `procedure-close-owed` rows are asked beside it.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, String)> {
-    let tier = l7r_lane_facts::knobs::review_tier_at(root);
+    let tier = karo_lane_facts::knobs::review_tier_at(root);
     let owed = super::task::push_owed(root, range, "HEAD");
     if tier.at_builder() {
         return owed;

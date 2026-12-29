@@ -6,14 +6,14 @@
 // git, since the Stop hook would pay for that every turn.
 //
 // The record holds only what differs from a default, so a missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
-// tree tracks it: a layout may have moved it past the build reading it (`l7r_project::settings`), so it is refused. A file or an
+// tree tracks it: a layout may have moved it past the build reading it (`karo_project::settings`), so it is refused. A file or an
 // entry that does not parse, and a value the knob does not take, are refused with the knob's values, and each caller says what it
 // does with a refusal: the hand-in stops, while the handout and the Stop rule keep their stricter reading.
 //
 // The list of the knobs is a settings file beside the record ([`list`]). A new knob is a row of that file, and its name stands where
 // it is read, as the text handed to [`value`]: a constant here would compile every crate built on this one.
 //
-// Only the readings the crates below the lane ask for are here; the other knobs' and the set are the lane's (`l7r_lane::tiers`).
+// Only the readings the crates below the lane ask for are here; the other knobs' and the set are the lane's (`karo_lane::tiers`).
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use serde_json::{Map, Value};
 
-use l7r_text::settings_file::{entries, SWITCHES};
+use karo_text::settings_file::{entries, SWITCHES};
 
 pub mod list;
 pub use list::{Knob, Knobs, Takes};
@@ -132,19 +132,19 @@ pub fn knob(clone: &Path, name: &str) -> Result<Knob, String> {
 // directory's parent only where it names none.
 #[must_use]
 pub fn clone_of(common: &Path) -> PathBuf {
-    l7r_text::layout::Layout::from_common(common).switch_home()
+    karo_text::layout::Layout::from_common(common).switch_home()
 }
 
 thread_local! {
-    // The record's last text and its entries ([`l7r_text::kept_text`]).
+    // The record's last text and its entries ([`karo_text::kept_text`]).
     static RECORD: list::Last = const { RefCell::new(None) };
 }
 
 // The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
-// tracks the record ([`l7r_project::settings::missing`]): a record that was moved would otherwise be read as one never set.
+// tracks the record ([`karo_project::settings::missing`]): a record that was moved would otherwise be read as one never set.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
-    if let Some(why) = l7r_project::settings::missing(clone, SWITCHES) {
+    if let Some(why) = karo_project::settings::missing(clone, SWITCHES) {
         return Err(why);
     }
     let path = clone.join(SWITCHES);
@@ -152,7 +152,7 @@ pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
         return Ok(Arc::default());
     };
     let found =
-        RECORD.with(|last| l7r_text::kept_text::kept(last, body, |text| entries(text).ok()));
+        RECORD.with(|last| karo_text::kept_text::kept(last, body, |text| entries(text).ok()));
     found.ok_or_else(|| {
         format!(
             "{} is MALFORMED (no table of settings): mend it, or set a switch again (make switches)",
@@ -231,10 +231,10 @@ pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
 }
 
 // The git common directory of the tree holding `path`, found from the files alone by the layout resolver's
-// [`common_dir`](l7r_text::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
+// [`common_dir`](karo_text::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
 #[must_use]
 pub fn common_of(path: &Path) -> Option<PathBuf> {
-    l7r_text::layout::common_dir(path)
+    karo_text::layout::common_dir(path)
 }
 
 // The review tier of the tree holding `path`, as every command and guard that asks it reads it. No git directory reads the

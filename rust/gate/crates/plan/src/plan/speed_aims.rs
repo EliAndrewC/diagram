@@ -13,11 +13,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::plan::git_line;
-use l7r_gate_core::scatter;
-use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::task_file::listed;
-use l7r_text::layout::common_dir;
+use karo_gate_core::plan::git_line;
+use karo_gate_core::scatter;
+use karo_records::features::lookup::{features, At, Which};
+use karo_records::features::task_file::listed;
+use karo_text::layout::common_dir;
 use serde_json::{json, Value};
 
 use super::checklist::judged_landed;
@@ -25,7 +25,7 @@ use super::hand_fix::{self, rules_on_sum, SUM};
 use super::questions::{is_speed_up, should};
 use super::rule::{alters, FIELD};
 
-const KEPT: &str = "l7r-speed-aims.jsonl";
+const KEPT: &str = "karo-speed-aims.jsonl";
 // The day after the rule was written: a speed-up filed before it was asked for no such line.
 const SINCE: &str = "2026-12-29T00:00:00Z";
 // How many passed sums a second reader is given.

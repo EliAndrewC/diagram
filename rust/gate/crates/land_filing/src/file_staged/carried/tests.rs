@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::carried;
 use crate::held::repo;
@@ -11,14 +11,26 @@ use crate::held::repo;
 const F: &str = "notes.md";
 
 // A repository at a commit holding `F`, a second commit `to` beside it that appends a line: (its dir, its top, head, to).
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String, String) {
+fn world(
+    tag: &str,
+) -> (
+    karo_os::tempdir::TempDir,
+    std::path::PathBuf,
+    String,
+    String,
+) {
     world_in(repo(tag))
 }
 
 // [`world`] in the repository `made`.
 fn world_in(
-    (dir, root): (l7r_os::tempdir::TempDir, std::path::PathBuf),
-) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String, String) {
+    (dir, root): (karo_os::tempdir::TempDir, std::path::PathBuf),
+) -> (
+    karo_os::tempdir::TempDir,
+    std::path::PathBuf,
+    String,
+    String,
+) {
     put(&root, F, "a\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "head"]);

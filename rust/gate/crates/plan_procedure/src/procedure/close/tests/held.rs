@@ -18,7 +18,7 @@ fn a_close_out_s_own_work_out_of_scope_is_refused_at_the_record() {
     };
     put("docs/process/procedures/conv.md", CONV);
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
-    let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
+    let own = karo_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     task_files(
         &dir,
         format!("- [ ] T06 [procedure: conv] convert `XX_FIXTURE`\n- [ ] T08 {own}\n"),
@@ -36,11 +36,11 @@ fn a_close_out_s_own_work_out_of_scope_is_refused_at_the_record() {
     put("docs/process/XX_FIXTURE/why.md", "b\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T06"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T06", "HEAD"]);
     let (format, triage) = (root.join("format.md"), root.join("triage.md"));
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let close = || run(&root, &["procedure-close", "375", "T06", &format, &triage]);
-    let record = l7r_records::features::review_record::path(&dir);
+    let record = karo_records::features::review_record::path(&dir);
 
     put("docs/process/XX_FIXTURE/why.md", "c\n");
     put("docs/process/Y_OTHER/why.md", "c\n");

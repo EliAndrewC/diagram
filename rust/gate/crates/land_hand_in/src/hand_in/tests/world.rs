@@ -1,4 +1,4 @@
-// The repositories in memory these tests stand on (`l7r_held_git`): `git` started through `l7r_os::spawn`, by a fixture or by the code
+// The repositories in memory these tests stand on (`karo_held_git`): `git` started through `karo_os::spawn`, by a fixture or by the code
 // under test, is answered from values and no process runs. A test that needs git itself says so first ([`on_git`]).
 
 use std::cell::{Cell, RefCell};
@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::{fx, fx_uncommitted, Fx};
 
@@ -16,7 +16,7 @@ use super::super::super::tests::{fx, fx_uncommitted, Fx};
 fn answered() {
     let answers = |cmd: &Command, input: &str| {
         if cmd.get_program() != "flock" {
-            let repo = || stepped(cmd).or_else(|| l7r_held_git::output(cmd, input));
+            let repo = || stepped(cmd).or_else(|| karo_held_git::output(cmd, input));
             return told(cmd).or_else(repo);
         }
         let free = || Output {
@@ -26,7 +26,7 @@ fn answered() {
         };
         (!REAL_LOCKS.get()).then(free)
     };
-    l7r_os::spawn::answering(Some(Rc::new(answers)));
+    karo_os::spawn::answering(Some(Rc::new(answers)));
 }
 
 // What the test's own step ([`stepping`]) answers `cmd` with, its words those after `-C <dir>`; None where it leaves it to the repository.
@@ -84,7 +84,7 @@ pub fn refusing(of: &str, why: &str) -> impl Fn(&[String]) -> Option<(i32, Strin
 // `root` made a repository in memory, its files left as they stand.
 pub fn begun(root: &Path) {
     answered();
-    l7r_held_git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_held_git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     // where git keeps a branch's lock
     std::fs::create_dir_all(root.join(".git/refs/heads")).unwrap();
 }
@@ -114,15 +114,15 @@ pub fn on_git() {
     ON_GIT.set(true);
 }
 
-// `l7r_gate_land_base::testkit::repo`, held in memory.
+// `karo_gate_land_base::testkit::repo`, held in memory.
 pub fn repo(tag: &str) -> (TempDir, PathBuf) {
     if ON_GIT.get() {
-        return l7r_gate_land_base::testkit::repo(tag);
+        return karo_gate_land_base::testkit::repo(tag);
     }
-    let dir = l7r_gate_core::ci::fixtures::scratch(tag);
+    let dir = karo_gate_core::ci::fixtures::scratch(tag);
     let root = dir.join("repo");
     begun(&root);
-    l7r_gate_land_base::testkit::begun(&root);
+    karo_gate_land_base::testkit::begun(&root);
     (dir, root)
 }
 
@@ -133,6 +133,6 @@ pub fn landing(tag: &str) -> Fx {
     }
     let fx = fx_uncommitted(tag);
     begun(&fx.root);
-    l7r_gate_land_run::testkit::over_origin(&fx.dir);
+    karo_gate_land_run::testkit::over_origin(&fx.dir);
     fx
 }

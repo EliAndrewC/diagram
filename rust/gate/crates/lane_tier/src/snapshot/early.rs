@@ -11,7 +11,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
+use karo_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use super::asked::{self, Answer};

@@ -44,8 +44,8 @@ fn each_kind_refused_and_passed(path: &str, uncited: &str, cited: &str, name: &s
 // Asserts SETTING_CITES_ITS_DECISION.new_setting_cites.
 #[test]
 fn the_projects_own_tools_are_read_as_the_tooling_is() {
-    l7r_project::testkit::shop();
-    let tools = l7r_project::here().list(super::TOOLS);
+    karo_project::testkit::shop();
+    let tools = karo_project::here().list(super::TOOLS);
     assert!(!tools.is_empty());
     for dir in tools {
         each_kind_refused_and_passed(
@@ -129,7 +129,7 @@ fn what_is_no_setting_is_not_read() {
     put(
         &root,
         "scripts/a.sh",
-        "RUST_TOOLCHAIN=1.87.0\nx=${lower:-5}\nL7R_GATE_STALE_OK=1 make it\n",
+        "RUST_TOOLCHAIN=1.87.0\nx=${lower:-5}\nKARO_GATE_STALE_OK=1 make it\n",
     );
     put(&root, "scripts/b.bin", "\u{0}\u{ff}\u{fe}");
     std::fs::write(root.join("scripts/c.bin"), [0xffu8, 0xfe, 0x00]).unwrap();
@@ -370,7 +370,7 @@ fn commit_at(root: &Path, seconds: u64) {
             git.arg("c")
                 .env("GIT_COMMITTER_DATE", format!("@{seconds} +0000"));
         }
-        assert!(l7r_os::spawn::output(&mut git).unwrap().status.success());
+        assert!(karo_os::spawn::output(&mut git).unwrap().status.success());
     }
 }
 
@@ -764,7 +764,7 @@ fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
 // Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
 fn the_baseline_is_judged_from_by_each_of_its_names() {
-    let names = l7r_text::settings_dir::names(super::BASELINE);
+    let names = karo_text::settings_dir::names(super::BASELINE);
     assert!(names.len() == 3 && names.iter().all(|n| super::judged_from(n)));
     assert!(!super::judged_from(".settings/knobs.json"));
 }

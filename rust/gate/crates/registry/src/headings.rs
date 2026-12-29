@@ -154,11 +154,11 @@ fn selftest(root: &Path) -> Result<std::result::Result<String, String>> {
     })
 }
 
-// `l7r-gate check entry-headings [ROOT] | --selftest`: exit 1 naming each broken entry; a failed self-test exits 1 with its reason. The
+// `karo-gate check entry-headings [ROOT] | --selftest`: exit 1 naming each broken entry; a failed self-test exits 1 with its reason. The
 // second value says whether the run is recorded in the usage log: one whose registry did not load, or whose self-test failed, is not.
 #[must_use]
-pub fn cli(args: &[String], tool_root: &Path) -> (l7r_gate_core::Reply, bool) {
-    let reply = |stdout: String, stderr: String, code: i32| l7r_gate_core::Reply {
+pub fn cli(args: &[String], tool_root: &Path) -> (karo_gate_core::Reply, bool) {
+    let reply = |stdout: String, stderr: String, code: i32| karo_gate_core::Reply {
         stdout,
         stderr,
         code,

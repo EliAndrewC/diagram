@@ -358,7 +358,7 @@ fn operation(args: &[String]) -> Option<&'static (&'static str, &'static str)> {
 // process table is read for an operation alone.
 pub fn refused(args: &[String], procs: &dyn Procs, repo: &Path) -> Option<Reply> {
     let (words, target) = operation(args)?;
-    refusal(procs, repo, &format!("l7r-gate {words}"), target).map(|stderr| Reply {
+    refusal(procs, repo, &format!("karo-gate {words}"), target).map(|stderr| Reply {
         stdout: String::new(),
         stderr,
         code: 2,

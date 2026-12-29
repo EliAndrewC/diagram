@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::env::Rooted;
+use karo_os::tempdir::TempDir;
+use karo_text::env::Rooted;
 use serde_json::json;
 
 use super::borrow::none;
@@ -114,12 +114,12 @@ fn a_run_goes_first_where_the_priority_s_first_hold_its_tree() {
     };
     assert!(!goes(&[]));
     assert_eq!(first::answer(tree).code, 1);
-    l7r_lane::pool_hold::run::write_priority(&common, &["511 T22".to_owned()], "u").unwrap();
+    karo_lane::pool_hold::run::write_priority(&common, &["511 T22".to_owned()], "u").unwrap();
     assert!(goes(&[]));
     assert_eq!(first::answer(tree).code, 0);
     // backed out for one run, and for all
     assert!(!goes(&[(first::KNOB, "off")]));
-    let slots = home.join(".cache/l7r-build-slots");
+    let slots = home.join(".cache/karo-build-slots");
     std::fs::create_dir_all(&slots).unwrap();
     std::fs::write(slots.join(first::FILE), "off\n").unwrap();
     assert!(!goes(&[]) && goes(&[(first::KNOB, "on")]));
@@ -131,7 +131,7 @@ fn a_run_goes_first_where_the_priority_s_first_hold_its_tree() {
 // Asserts BUILDER_SCHEDULING_POLICY.first_at_every_wait.
 #[test]
 fn the_verb_answers_for_the_tree_it_runs_in() {
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, Into::into);
+    let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, Into::into);
     let said = crate::rustc::cli(&[first::STEP.to_owned()]);
     assert_eq!(said.code, first::answer(&tree).code);
     assert!(said.stdout.is_empty() && said.stderr.is_empty());

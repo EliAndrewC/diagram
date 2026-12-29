@@ -1,11 +1,11 @@
 // The owed list and the promise rulings: the two files the promise rules ([`super::promise`]) read, and their commands - `make
 // owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled`, `make stop-pass` ([`stop_pass`]) - with the replay that shows what the detection
-// reads in a transcript, `l7r-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
+// reads in a transcript, `karo-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
 //
 // Both files are in the clone's common git directory, one JSON line a row, so writing one is no tracked write and works while a
-// landing's gate runs, which is when items are owed: `l7r-owed.jsonl` - `utc`, `at` (its seconds), `note`, `when`, `state`
+// landing's gate runs, which is when items are owed: `karo-owed.jsonl` - `utc`, `at` (its seconds), `note`, `when`, `state`
 // (`open` or `done`), `reminded` (the seconds it was last named by a held Stop), and once closed `done` and `done_note`; an
-// item's id is its line number. `l7r-promises.jsonl` - `utc`, `ruling`, `promise`, `named`.
+// item's id is its line number. `karo-promises.jsonl` - `utc`, `ruling`, `promise`, `named`.
 //
 // Only a due item is named, since naming every open item at each Stop and prompt costs a turn and its text each time. An item is
 // due once its `when` is a date, `YYYY-MM-DD` with an optional `THH:MM`, at or past ([`due`]), or a condition that holds
@@ -23,24 +23,24 @@ use serde_json::{json, Value};
 
 use super::promise::{boundary, detect, landing, parts, promises, read, Hit, Part};
 use super::top_of;
-use l7r_hooks::protocol::Reply;
-use l7r_os::log;
+use karo_hooks::protocol::Reply;
+use karo_os::log;
 
-use l7r_base::state::field;
-pub(crate) use l7r_lane::owed_due::due;
-use l7r_lane::owed_due::news::words;
-use l7r_lane::owed_due::stamp;
-use l7r_lane::owed_due::{locked, named, AtWork, GM_NEWS};
-use l7r_lane::wait_for;
-use l7r_lane_facts::wait_cond;
-use l7r_records::features::{task_file, task_view};
+use karo_base::state::field;
+pub(crate) use karo_lane::owed_due::due;
+use karo_lane::owed_due::news::words;
+use karo_lane::owed_due::stamp;
+use karo_lane::owed_due::{locked, named, AtWork, GM_NEWS};
+use karo_lane::wait_for;
+use karo_lane_facts::wait_cond;
+use karo_records::features::{task_file, task_view};
 use reads::Reads;
 
-// GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
+// GUESS knob (no measurement yet; `KARO_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
 // and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const HOLD_MINUTES: u64 = 60;
-// GUESS knob (`L7R_PROMISE_WAIT_MINUTES` overrides): how long a Stop passes for an `escalation-check` that is out over an open
+// GUESS knob (`KARO_PROMISE_WAIT_MINUTES` overrides): how long a Stop passes for an `escalation-check` that is out over an open
 // promise before the check is taken as lost. About five times the longest run of that check found, 110 s; most take about half a
 // minute.
 // PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
@@ -54,32 +54,32 @@ const SHARED: usize = 3;
 const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
 pub(crate) fn hold_minutes() -> u64 {
-    let set = l7r_text::env::opt("L7R_OWED_HOLD_MINUTES");
+    let set = karo_text::env::opt("KARO_OWED_HOLD_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(HOLD_MINUTES)
 }
 
 pub(crate) fn wait_minutes() -> u64 {
-    let set = l7r_text::env::opt("L7R_PROMISE_WAIT_MINUTES");
+    let set = karo_text::env::opt("KARO_PROMISE_WAIT_MINUTES");
     set.and_then(|v| v.parse().ok()).unwrap_or(WAIT_MINUTES)
 }
 
-// Now, in seconds: a suite's `L7R_OWED_NOW`, else the clock.
+// Now, in seconds: a suite's `KARO_OWED_NOW`, else the clock.
 pub(crate) fn now() -> u64 {
-    let set = l7r_text::env::opt("L7R_OWED_NOW").and_then(|v| v.parse().ok());
+    let set = karo_text::env::opt("KARO_OWED_NOW").and_then(|v| v.parse().ok());
     let clock = SystemTime::now().duration_since(UNIX_EPOCH);
     set.unwrap_or_else(|| clock.map_or(0, |d| d.as_secs()))
 }
 
 pub(crate) fn dir(clone: &Path) -> PathBuf {
-    l7r_text::layout::common_git_dir(clone)
+    karo_text::layout::common_git_dir(clone)
 }
 
 fn owed_file(clone: &Path) -> PathBuf {
-    dir(clone).join("l7r-owed.jsonl")
+    dir(clone).join("karo-owed.jsonl")
 }
 
 fn rulings_file(clone: &Path) -> PathBuf {
-    dir(clone).join("l7r-promises.jsonl")
+    dir(clone).join("karo-promises.jsonl")
 }
 
 pub(super) fn rows(path: &Path) -> Vec<Value> {
@@ -150,9 +150,9 @@ fn running(transcript: &str) -> Vec<String> {
     if transcript.is_empty() {
         return Vec::new();
     }
-    let read = l7r_set_down::guards::set_down_hooks::young_briefs(
+    let read = karo_set_down::guards::set_down_hooks::young_briefs(
         Path::new(transcript),
-        l7r_lane::quiet_job::KEEPS,
+        karo_lane::quiet_job::KEEPS,
     );
     read.unwrap_or_default()
 }
@@ -205,7 +205,7 @@ const CAP_NAMED: &str = "cap_named";
 
 // The `utc` of the soft cap's pause standing over the clone's git directory, none under no pause or the GM's own.
 fn capped(clone: &Path) -> Option<String> {
-    let pause = l7r_lane::pool_hold::paused(&dir(clone))?;
+    let pause = karo_lane::pool_hold::paused(&dir(clone))?;
     pause.soft_cap.map(|_| pause.utc)
 }
 
@@ -329,7 +329,7 @@ fn waited(
             ok(format!("{cond} HOLDS{when}: {evidence}{then}"))
         }
         wait_for::Ended::Ceiling(s) => Reply {
-            stdout: format!("{cond} does not hold yet after {s} s (the wait's ceiling, L7R_WAIT_FOR_CEILING_S): arm it again - make wait-for {again} with run_in_background - or drop it\n"),
+            stdout: format!("{cond} does not hold yet after {s} s (the wait's ceiling, KARO_WAIT_FOR_CEILING_S): arm it again - make wait-for {again} with run_in_background - or drop it\n"),
             stderr: String::new(),
             code: 1,
         },
@@ -428,21 +428,21 @@ const ARBITER_OWED: &str = "arbiter-owed";
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_said_once
 pub(crate) fn arbiter(clone: &Path, reads: &Reads, said: Option<&Path>) -> Option<String> {
     let now = now();
-    let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
+    let mut rows: Vec<(f64, String)> = karo_check_rounds::checks::arbiter::owed(clone)
         .into_iter()
         .filter(|(t, _)| reads.rule.contains(t))
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {
         // a trigger that comes back after none stood is told again
-        l7r_base::once::clear(said, ARBITER_OWED);
+        karo_base::once::clear(said, ARBITER_OWED);
         return None;
     }
     rows.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
     let mut names: Vec<&str> = rows.iter().map(|(_, t)| t.as_str()).collect();
     names.sort_unstable();
     let at = i64::try_from(now).unwrap_or(0);
-    if l7r_base::once::repeat(said, ARBITER_OWED, &names.join("\n"), at).is_some() {
+    if karo_base::once::repeat(said, ARBITER_OWED, &names.join("\n"), at).is_some() {
         return None;
     }
     let more = rows.len().saturating_sub(NOTED);
@@ -653,7 +653,7 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
 // task-add ... BUGFIX=` and the re-run: the filing allots its id under the feature's lock (the gate's), which this command does
 // not take, so it files nothing itself.
 fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
-    let key = l7r_text::env::opt("SPECIFY_FEATURE").unwrap_or_default();
+    let key = karo_text::env::opt("SPECIFY_FEATURE").unwrap_or_default();
     let key: String = key.chars().take_while(char::is_ascii_digit).collect();
     let feature = if key.is_empty() {
         "<feature>"
@@ -667,7 +667,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         |id: &str| format!("make promise-ruled RULING=FILE PROMISE=\"{promise}\" NAMED=\"{id}\"");
     let (f, id) = match words[..] {
         [f, id] if is_id(id) && digits(f) => (f, id),
-        [id] if l7r_text::py_text::is_standalone(id) => (l7r_text::names::STANDALONE, id),
+        [id] if karo_text::py_text::is_standalone(id) => (karo_text::names::STANDALONE, id),
         [id] if is_id(id) => {
             return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
         }
@@ -678,10 +678,10 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     let filing = || {
         format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
-    let found = l7r_records::features::spec_dir::matching(clone, f);
+    let found = karo_records::features::spec_dir::matching(clone, f);
     let mut open = found
         .iter()
-        .filter_map(|dir| l7r_records::features::task_view::file_of(dir, id));
+        .filter_map(|dir| karo_records::features::task_view::file_of(dir, id));
     match open.next() {
         Some((path, true)) => rank_file(clone, &path, &format!("{f} {id}")),
         _ => Err(filing()),

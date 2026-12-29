@@ -102,7 +102,7 @@ fn subcommand_at<'a>(toks: &[&'a str]) -> (usize, Option<&'a str>) {
     let (mut i, mut c_path) = (1, None);
     while i < toks.len() {
         let t = toks[i];
-        if l7r_text::spelled::GIT_VALUED.contains(&t) && i + 1 < toks.len() {
+        if karo_text::spelled::GIT_VALUED.contains(&t) && i + 1 < toks.len() {
             if t == "-C" {
                 c_path = Some(toks[i + 1]);
             }
@@ -125,7 +125,7 @@ pub fn git_writes_a_file(head: &str) -> bool {
     let (i, _) = subcommand_at(&toks);
     let git = toks
         .first()
-        .is_some_and(|t| l7r_text::spelled::name_of(t) == "git");
+        .is_some_and(|t| karo_text::spelled::name_of(t) == "git");
     git && toks.get(i).is_some_and(|sub| {
         let args = &toks[i + 1..];
         !changes_the_repository(sub, args)

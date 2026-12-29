@@ -11,14 +11,14 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 
 use super::Land;
 
 // How many of the foreign changes a refusal shows.
 const SHOWN: usize = 6;
 // The handoffs' directory under the common git directory (`context_cap_hooks.rs`'s `HANDOFFS`).
-const HANDOFFS: &str = "l7r-handoffs";
+const HANDOFFS: &str = "karo-handoffs";
 // A handoff older than this is no open builder's (a knob, a CONVENTION: a builder's handoff is read by the fresh builder dispatched
 // after it, within an hour or so). Without it an old handoff would be taken for an open one, since task numbers repeat across
 // features: of those measured (`docs/process/audits/landing-waits-and-reserves.md`), each that wrongly matched was at least two
@@ -38,7 +38,7 @@ impl Land {
             .collect())
     }
 
-    // The open builder handoffs that name this clone: `<common git dir>/l7r-handoffs/T<n>-<agent>.md` written in the last day
+    // The open builder handoffs that name this clone: `<common git dir>/karo-handoffs/T<n>-<agent>.md` written in the last day
     // ([`HANDOFF_FRESH_S`]) whose text names the clone's root as a whole path - not a worktree beside it, `<root>-t235` - and whose task
     // is not landed here and is open in some feature or standalone (a handoff's task ticked is a closed handoff, as the context-cap guard
     // reads a resume).
@@ -61,13 +61,13 @@ impl Land {
         let root = self.root.to_string_lossy().into_owned();
         // the open tasks of every feature, open or closed, tasks.md's lines and the tasks that are files, and the standalone ones, which
         // have no list
-        let open: Vec<String> = l7r_gate_core::spec_dir::all(&self.root)
+        let open: Vec<String> = karo_gate_core::spec_dir::all(&self.root)
             .into_iter()
-            .chain([l7r_gate_core::spec_dir::dir(
+            .chain([karo_gate_core::spec_dir::dir(
                 &self.root,
-                l7r_text::names::STANDALONE,
+                karo_text::names::STANDALONE,
             )])
-            .map(|d| l7r_records::features::task_view::open_tasks(&d))
+            .map(|d| karo_records::features::task_view::open_tasks(&d))
             .flat_map(|text| open_tasks(&text))
             .collect();
         let mut found: Vec<PathBuf> = std::fs::read_dir(&dir)

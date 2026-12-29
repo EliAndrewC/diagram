@@ -25,12 +25,12 @@ use std::time::SystemTime;
 use serde_json::{json, Value};
 
 use crate::guards::pair_hooks::REVIEW_AGENTS;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::session::Session;
-use l7r_os::transcript::last_record;
-use l7r_os::{log, proc_table};
-use l7r_tree_walk::tree::{owner, realpath};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::session::Session;
+use karo_os::transcript::last_record;
+use karo_os::{log, proc_table};
+use karo_tree_walk::tree::{owner, realpath};
 
 pub const GUARD: Guard = Guard {
     name: "engine-freeze-hooks",
@@ -39,7 +39,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The rolls an engine edit may not land under, by the words `l7r-gate` is asked with, and the kind the refusal names. `make seeds`,
+// The rolls an engine edit may not land under, by the words `karo-gate` is asked with, and the kind the refusal names. `make seeds`,
 // which `make done` runs, and `make maps` are the Rust gate's rolls. Each command is known from its start to its end, so the time
 // between two of its runs is held too: `measure work-budget` and `pool maps` ask the launcher again for each run, which builds the
 // engine anew where its sources moved.
@@ -67,16 +67,16 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         session,
         &Ctx {
             procs: PathBuf::from("/proc"),
-            // `l7r_text::env`, where a test sets its own
-            stale: l7r_text::env::opt("AGENT_STALE_S")
+            // `karo_text::env`, where a test sets its own
+            stale: karo_text::env::opt("AGENT_STALE_S")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300),
         },
     )
 }
 
-// The kind of roll a process is, from its `/proc` command line: the launcher (`bash <tree>/scripts/gates/l7r-gate.sh <words>`), the
-// program it becomes (`l7r-gate`, `l7r-gate-<area>`, `l7r-rust` for its `rust` words), or the hamlet driver's own (`hamlet <flags>`).
+// The kind of roll a process is, from its `/proc` command line: the launcher (`bash <tree>/scripts/gates/karo-gate.sh <words>`), the
+// program it becomes (`karo-gate`, `karo-gate-<area>`, `karo-rust` for its `rust` words), or the hamlet driver's own (`hamlet <flags>`).
 // It is read by the program that runs, never by words found anywhere in the line, so a command that only names a roll is none.
 // PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree
 fn roll_kind(cmdline: &str) -> Option<&'static str> {
@@ -86,8 +86,8 @@ fn roll_kind(cmdline: &str) -> Option<&'static str> {
     let program = base(argv.next()?);
     let own = match program.as_str() {
         "hamlet" => Some("hamlet"),
-        "l7r-rust" => Some("rust"),
-        gate if gate.starts_with("l7r-gate") => None,
+        "karo-rust" => Some("rust"),
+        gate if gate.starts_with("karo-gate") => None,
         _ => return None,
     };
     let words: Vec<&str> = own.into_iter().chain(argv).take(2).collect();
@@ -136,7 +136,7 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
             .0,
     );
     // a worktree in either layout: its own `.git`, a directory, or a file the resolver reads a git common directory from
-    let worktree = tree.join(".git").exists() && l7r_text::layout::common_dir(&tree).is_some();
+    let worktree = tree.join(".git").exists() && karo_text::layout::common_dir(&tree).is_some();
     (tree.is_absolute() && worktree).then_some(tree)
 }
 

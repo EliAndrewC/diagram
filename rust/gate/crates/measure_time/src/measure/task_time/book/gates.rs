@@ -1,7 +1,7 @@
 // What waits on a gate in flight is booked to the batch whose gate it is, not to the task whose run met it: the task is ready,
 // and only the gate holds it up. Two such waits are found here:
 //
-// - A CARRY behind a running gate. Nothing may merge into a tree while its gate runs (`l7r_gate_tree::lock`), so a main
+// - A CARRY behind a running gate. Nothing may merge into a tree while its gate runs (`karo_gate_tree::lock`), so a main
 //   session's `make carry` that overlaps a gate is held behind it or refused by it. A gate holds its own tree only: a
 //   landing's, the `clone` of its lines; a lane run's, the lane's tree, never the clone a session carries into. So a carry is
 //   the batch's where its own line names the gate's tree ([`Run::tree`]), or, where it wrote none, where it failed

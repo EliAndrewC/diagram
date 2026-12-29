@@ -65,7 +65,7 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
                 "preflight regenerates `make {name}` and make quick checks no such file - add its check line to `_doc-checks:` in the Makefile and to CHECKED here"
             )),
             Some((_, line)) if !quick.contains(line) => out.push(format!(
-                "make quick does not check `make {name}`'s file - add `\"$(TOOLS_AT)/scripts/gates/l7r-gate.sh\" {line}` to `_doc-checks:` in the Makefile"
+                "make quick does not check `make {name}`'s file - add `\"$(TOOLS_AT)/scripts/gates/karo-gate.sh\" {line}` to `_doc-checks:` in the Makefile"
             )),
             Some(_) => {}
         }
@@ -77,7 +77,7 @@ fn problems(makefile: &str, preflight: &str) -> Vec<String> {
 }
 
 // How a line of the recipe calls the gate's binary, up to the words it is given.
-const GATE_CALL: &str = "l7r-gate.sh\" ";
+const GATE_CALL: &str = "karo-gate.sh\" ";
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`
 // The engine check runs last. `building-maps ...` first builds `l7r-building-maps` where it is stale, which took 342 s from nothing, and every other line
@@ -90,7 +90,7 @@ fn order_problems(makefile: &str) -> Vec<String> {
     let engine = format!("{GATE_CALL}building-maps ");
     let checks: Vec<&str> = quick.lines().filter(|l| l.contains(GATE_CALL)).collect();
     let Some(first_engine) = checks.iter().position(|l| l.contains(&engine)) else {
-        return vec!["no line of `_quick:` in the Makefile reads as the engine build, so its order is not checked - call it as `l7r-gate.sh\" building-maps ...` or `\"$$g\" building-maps ...`, or teach `order_problems` in derived_quick.rs the new form".to_owned()];
+        return vec!["no line of `_quick:` in the Makefile reads as the engine build, so its order is not checked - call it as `karo-gate.sh\" building-maps ...` or `\"$$g\" building-maps ...`, or teach `order_problems` in derived_quick.rs the new form".to_owned()];
     };
     checks[first_engine..]
         .iter()
@@ -107,7 +107,7 @@ fn order_problems(makefile: &str) -> Vec<String> {
 // PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`
 fn past_doc_checks(makefile: &str) -> Option<String> {
     let own = recipe(makefile, "_quick");
-    let checks: Vec<&str> = own.lines().filter(|l| l.contains("l7r-gate.sh")).collect();
+    let checks: Vec<&str> = own.lines().filter(|l| l.contains("karo-gate.sh")).collect();
     let alone = checks.len() == 1 && checks[0].contains(" building-maps building-programs --check");
     let split =
         own.contains(" _doc-checks") && !recipe(makefile, "_doc-checks").contains("building-maps");
@@ -131,7 +131,7 @@ mod tests {
     // Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
     #[test]
     fn a_cheap_check_after_the_engine_line_is_named() {
-        let g = "\t@\"$(TOOLS_AT)/scripts/gates/l7r-gate.sh\"";
+        let g = "\t@\"$(TOOLS_AT)/scripts/gates/karo-gate.sh\"";
         let late = format!("_quick:\n{g} check md-size\n{g} building-maps building-programs --check\n{g} check process-idents .\n");
         let said = order_problems(&late);
         assert_eq!(said.len(), 1);
@@ -142,7 +142,7 @@ mod tests {
             format!("_quick:\n{g} check md-size\n{g} building-maps building-programs --check\n");
         assert!(order_problems(&last).is_empty());
         // the engine line as the Makefile writes it: the gate's path held in `g`, its skip switch before it
-        let held = "\t@g=\"$(TOOLS_AT)/scripts/gates/l7r-gate.sh\"; \"$$g\" switches map-skip \"make quick's building-maps building-programs --check\" || \"$$g\" building-maps building-programs --check";
+        let held = "\t@g=\"$(TOOLS_AT)/scripts/gates/karo-gate.sh\"; \"$$g\" switches map-skip \"make quick's building-maps building-programs --check\" || \"$$g\" building-maps building-programs --check";
         let docs = "\t@$(MAKE) --no-print-directory _doc-checks";
         let after = format!("\n_doc-checks:\n{g} check md-size\n");
         let said = order_problems(&format!("_quick:\n{held}\n{docs}\n{after}"));
@@ -175,7 +175,7 @@ mod tests {
     // Asserts GATE_PREFLIGHT_FIRST.quick_engine_last.
     #[test]
     fn a_check_quick_runs_past_the_doc_checks_and_the_build_is_named() {
-        let g = "\t@\"$(TOOLS_AT)/scripts/gates/l7r-gate.sh\"";
+        let g = "\t@\"$(TOOLS_AT)/scripts/gates/karo-gate.sh\"";
         let docs = "\t@$(MAKE) --no-print-directory _doc-checks\n";
         let build = "building-maps building-programs --check";
         let whole = format!("_quick:\n{docs}{g} {build}\n\n_doc-checks:\n{g} check md-size\n");

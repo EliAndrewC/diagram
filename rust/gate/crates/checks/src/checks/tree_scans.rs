@@ -1,4 +1,4 @@
-// `l7r-gate check tree-scans [--root ROOT]`: every rule about the repository that only a read of the whole of it can ask, a step of
+// `karo-gate check tree-scans [--root ROOT]`: every rule about the repository that only a read of the whole of it can ask, a step of
 // `make static`.
 //
 // They were unit tests, each reading every spec, page or source of a kind in an unoptimized build, so a builder's run of a crate paid for
@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_gate_tree::scans::{run, Scan};
-use l7r_os::listed::named;
-use l7r_project::listed::CHECKS;
+use karo_gate_tree::scans::{run, Scan};
+use karo_os::listed::named;
+use karo_project::listed::CHECKS;
 
 use super::Outcome;
 use super::{documents, guard_deps};
@@ -54,7 +54,7 @@ fn both(scans: &[Scan], root: &Path) -> Outcome {
     let theirs = match said {
         Ok(None) => return own,
         Ok(Some(said)) => said,
-        Err(why) => l7r_os::tool::Said {
+        Err(why) => karo_os::tool::Said {
             code: 1,
             out: String::new(),
             err: format!("tree-scans: {why}\n"),
@@ -67,12 +67,12 @@ fn both(scans: &[Scan], root: &Path) -> Outcome {
     }
 }
 
-// `l7r-gate check tree-scans [--root ROOT]`.
+// `karo-gate check tree-scans [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args {
         [] => both(SCANS, root),
         [flag, at] if flag == "--root" => both(SCANS, Path::new(at)),
-        _ => Outcome::usage("usage: l7r-gate check tree-scans [--root ROOT]\n"),
+        _ => Outcome::usage("usage: karo-gate check tree-scans [--root ROOT]\n"),
     }
 }
 

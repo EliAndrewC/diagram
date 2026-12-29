@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{cased, decide, exempt, plan, report, Report, EM, SPAN};
 use crate::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_os::session::Session;
 
 const WORD: &str = concat!("col", "our");
 const WORD_FIXED: &str = "color";
@@ -30,7 +30,7 @@ fn edit(path: &str, new: &str) -> Event {
 }
 
 fn answers(e: &Event) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     decide(e, &Session::from_input(&e.input))
 }
 
@@ -234,7 +234,7 @@ fn a_directory_whose_name_runs_past_an_extension_names_no_file() {
     // Asserts HOUSE_STYLE_CORRECTED.outside_left.
     let write = |dir: &str| {
         report(&bash(&format!(
-            "cd /tmp/t45/{dir}/diagram/.clones/c && python3 - <<'PY'\np = 'docs/a.html'\nopen(p, 'w').write('the {WORD}')\nPY"
+            "cd /tmp/t45/{dir}/karo/.clones/c && python3 - <<'PY'\np = 'docs/a.html'\nopen(p, 'w').write('the {WORD}')\nPY"
         )))
     };
     for dir in ["run.ab8Q", "run.py8Q", "run.sh8Q", "run.md8Q", "run.json"] {
@@ -282,7 +282,7 @@ fn a_refusal_is_logged_under_its_rule() {
     let mut halves = edit("/r/a.py", &WORD[..3]);
     halves.input["tool_input"]["content"] = json!(&WORD[3..]);
     halves.input["tool_input"]["old_string"] = json!(WORD);
-    let rows = l7r_os::testkit::logged(|| {
+    let rows = karo_os::testkit::logged(|| {
         answers(&edit("specs/open/features/1-x/request.md", WORD));
         answers(&halves);
     });
@@ -352,7 +352,7 @@ fn the_table_is_asked_of_whole_words_and_builds_no_pattern_a_row() {
             [*british]
         );
     }
-    let built = l7r_text::regex::BUILT.lock().unwrap().clone();
+    let built = karo_text::regex::BUILT.lock().unwrap().clone();
     let a_row = |p: &&String| super::PAIRS.iter().any(|(b, _)| p.contains(b));
     assert_eq!(built.iter().find(a_row), None);
 }
@@ -512,8 +512,8 @@ fn a_pattern_argument_nothing_closes_is_held_in_time() {
 // double and a single quote, a backslash, a letter, a newline and a character of two bytes.
 #[test]
 fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
-    let pattern = l7r_text::regex::build(r#"(?s)\\.|('[^']*'|"(?:\\.|[^"\\])*")"#).unwrap();
-    for text in l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4) {
+    let pattern = karo_text::regex::build(r#"(?s)\\.|('[^']*'|"(?:\\.|[^"\\])*")"#).unwrap();
+    for text in karo_os::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4) {
         let mut bytes = text.as_bytes().to_vec();
         let found = pattern.captures_iter(&text).map_while(Result::ok);
         for m in found.filter_map(|c| c.get(1)) {
@@ -529,7 +529,7 @@ fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
 #[test]
 fn a_pattern_argument_is_held_where_the_shape_held_it() {
     // Asserts HOUSE_STYLE_CORRECTED.names_left.
-    let shape = l7r_text::regex::build(r#"(?s)re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1"#).unwrap();
+    let shape = karo_text::regex::build(r#"(?s)re\.(?:compile|search|match|fullmatch|split|sub|subn|findall|finditer)\(\s*[rbuf]{0,2}(['"])(?:\\.|(?!\1).)*\1"#).unwrap();
     let pieces = [
         "re.compile(",
         "re.subn( ",
@@ -541,7 +541,7 @@ fn a_pattern_argument_is_held_where_the_shape_held_it() {
         "\n",
         "é",
     ];
-    let texts = l7r_os::testkit::texts_by(&pieces, 3);
+    let texts = karo_os::testkit::texts_by(&pieces, 3);
     let called = texts.iter().map(|t| format!("re.compile({t}"));
     for text in texts.iter().cloned().chain(called) {
         let want: Vec<(usize, usize)> = shape
@@ -664,7 +664,7 @@ fn a_search_and_a_sed_are_held_whatever_options_stand_before_them() {
     let write = format!("echo the {WORD} >> b.md");
     let fixed = format!("echo the {WORD_FIXED} >> b.md");
     for search in [
-        "git -C /diagram grep -n",
+        "git -C /karo grep -n",
         "git -c 'a.b=c d' --no-pager grep",
         "git --git-dir /x/.git grep",
         "git --config-env a.b=HOME grep",
@@ -685,7 +685,7 @@ fn a_search_and_a_sed_are_held_whatever_options_stand_before_them() {
         assert_eq!(got, format!("{search} \"the {WORD}\" a.md; {fixed}"));
         assert!(warned.is_empty(), "{search}");
     }
-    let inner = format!("n=$(git -C /diagram grep -c \"the {WORD}\" a.md); {write}");
+    let inner = format!("n=$(git -C /karo grep -c \"the {WORD}\" a.md); {write}");
     assert_eq!(run(&inner).0, inner.replace(&write, &fixed));
     for sed in [
         "ls | xargs -n 1 sed -i",
@@ -710,7 +710,7 @@ fn a_command_is_exempt_by_the_file_it_writes() {
     let rules = "rust/gate/crates/checks/src/checks/house_style_delta.rs";
     let of = |cmd: &str| report(&bash(cmd));
     for corrected in [
-        format!("echo the {WORD} >> docs/a.md; cat /diagram/CLAUDE.md"),
+        format!("echo the {WORD} >> docs/a.md; cat /karo/CLAUDE.md"),
         format!("echo the {WORD} >> docs/a.md; cat /host-l7r-repo/x.md"),
         format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('docs/a.md', 'w').write('the {WORD}')\nPY"),
         format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('research/a.html', 'w').write('the {WORD}')\nPY"),

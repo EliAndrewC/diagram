@@ -1,13 +1,13 @@
 // A check that passed stays passed across its batch's fix-up. A fix-up's commit moves the keys of the crates it touches, so without
 // this a batch would run every test again after a fix that can hardly change their answer. The lane tells each attempt's `make land`
-// which attempt it is (`L7R_LANE_ATTEMPT=<batch>-<n>`), and a fix-up's attempt what its fix keeps (`L7R_KEPT_ACROSS=<sha>
+// which attempt it is (`KARO_LANE_ATTEMPT=<batch>-<n>`), and a fix-up's attempt what its fix keeps (`KARO_KEPT_ACROSS=<sha>
 // <batch>-<red attempt> <check,check>`); which fix keeps which check is the lane's to say (`lane_batch/src/run/fixup/across.rs`,
 // `docs/process/audits/fixup-kept-results.md`).
 //
 // A crate green at an attempt, whether run or standing on its kept key, is marked with that attempt beside its kept keys
 // (`rust-checks/<check>-<crate>.attempts`, the last [`KEEP`]). A check the fix-up's attempt is told to keep stands on its red
 // attempt's mark: it is not run, its line says `kept across fix-up <sha>`, and no green is kept for the fixed code. The fix moved the
-// check's key, so the next landing's gate runs it, and that is the backstop. A fresh run (`L7R_RUST_FRESH`) and a filtered one
+// check's key, so the next landing's gate runs it, and that is the backstop. A fresh run (`KARO_RUST_FRESH`) and a filtered one
 // stand on nothing.
 //
 // A check may carry a scope, `<check>:<scope>`, which limits its keep to some crates; with none it holds for all, and any other
@@ -38,9 +38,9 @@ use super::kept::{kept_path, Kept};
 use super::World;
 
 // The variable naming the attempt a run is part of (the lane's).
-const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+const ATTEMPT: &str = "KARO_LANE_ATTEMPT";
 // The variable naming what a fix-up's attempt keeps (the lane's).
-const ACROSS: &str = "L7R_KEPT_ACROSS";
+const ACROSS: &str = "KARO_KEPT_ACROSS";
 // A check's scope in [`ACROSS`] that limits its keep to the crates the fix-up's commit does not touch (the lane's).
 const UNTOUCHED: &str = "untouched";
 // A check's scope in [`ACROSS`] that limits its keep to the crates the fix-up's commit does not reach (the lane's).
@@ -135,7 +135,7 @@ fn touched(root: &Path, sha: &str) -> Option<BTreeSet<String>> {
         "-z",
         sha,
     ]);
-    let done = l7r_os::spawn::output(&mut git)
+    let done = karo_os::spawn::output(&mut git)
         .ok()
         .filter(|o| o.status.success())?;
     let text = String::from_utf8_lossy(&done.stdout);

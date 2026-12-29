@@ -1,6 +1,6 @@
 // WHAT THE SCHEDULING POLICY ASKS OF A FEATURE AND A TASK: a task's waits (`waits_on`, `Lands`), a feature's holds, whether a task
 // is performance work, the open performance, bugfix and unqueued work of every active feature, the set-down since a start - and the
-// policy's class pick that the Stop names and `make task-start` asks. The set-down Stop guard (`l7r_set_down`) reads these here and
+// policy's class pick that the Stop names and `make task-start` asks. The set-down Stop guard (`karo_set_down`) reads these here and
 // stands above this crate, so an edit of that guard rebuilds none of this crate's dependents.
 
 use std::collections::{HashMap, HashSet};
@@ -13,12 +13,12 @@ use serde_json::Value;
 use crate::builder_queue::common_of;
 use crate::builder_queue::perf::performance;
 use crate::builder_queue::policy::{self, Ranked, Ranking};
-use l7r_base::state::field;
-use l7r_records::features::lookup::{feature, is_feature_id, task, At};
-use l7r_records::features::task_view;
+use karo_base::state::field;
+use karo_records::features::lookup::{feature, is_feature_id, task, At};
+use karo_records::features::task_view;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // An open box of tasks.md: its id and the rest of its line.
@@ -35,7 +35,7 @@ pub fn rows(path: &Path) -> Result<Vec<Value>, String> {
     // `read` names the file in its error, so a refusal over it says which
     let text = read(path)?;
     // a start that `make task-unstart` took back reads as no start; no log but the start log holds an `unstart` row
-    Ok(l7r_records::features::marks::live_starts(&text)
+    Ok(karo_records::features::marks::live_starts(&text)
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect())
@@ -54,13 +54,13 @@ pub type Lands = HashMap<String, HashMap<String, i64>>;
 // An ISO time in microseconds past the epoch, UTC. A time without a zone is read as UTC.
 #[must_use]
 pub fn instant(text: &str) -> Option<i64> {
-    l7r_os::iso::moment(text).map(|(at, zone)| at - zone.unwrap_or(0))
+    karo_os::iso::moment(text).map(|(at, zone)| at - zone.unwrap_or(0))
 }
 
-// Now, in microseconds past the epoch: `L7R_WAITS_NOW` (an ISO time, for the tests), else the clock.
+// Now, in microseconds past the epoch: `KARO_WAITS_NOW` (an ISO time, for the tests), else the clock.
 #[must_use]
 pub fn now() -> i64 {
-    l7r_text::env::opt("L7R_WAITS_NOW")
+    karo_text::env::opt("KARO_WAITS_NOW")
         .and_then(|n| instant(&n))
         .unwrap_or_else(|| {
             std::time::SystemTime::now()
@@ -73,7 +73,7 @@ pub fn now() -> i64 {
 // task in its `tasks` (a batch lands several), else its `task`. A task the log holds no such line for has none, and reads as landed
 // long ago.
 pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> {
-    let log = l7r_text::layout::log_path(root, feature);
+    let log = karo_text::layout::log_path(root, feature);
     let mut out = HashMap::new();
     // a ranking that reads these is kept only while they read the same: said before a missing log returns, or the first landing it is
     // made for would move no print
@@ -107,7 +107,7 @@ pub fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, Stri
 const GM_ANSWER: &str = "the GM's answer to a question naming it";
 
 // What a task cannot start for yet, as the passed-over reason says it; none where it can start. It waits where its `(waits: ...)`
-// clause is unmet (`l7r_records::features::waits`), where it comes `after T<n>` an open task, where an open task's line says it
+// clause is unmet (`karo_records::features::waits`), where it comes `after T<n>` an open task, where an open task's line says it
 // `lands before` it, or where an open GM question names it. The scheduling policy, its class pick ([`policy_pick`]) and the Stop
 // all ask this one reading, so none names a task that another would not start. `boxes` are the feature's open boxes; the event log
 // is read only for a clause that names a day after a landing.
@@ -170,7 +170,7 @@ fn stands_open(root: &Path, word: &str) -> bool {
     let at = At::Tree(root);
     if is_feature_id(word) {
         return feature(at, word).map_or(true, |f| {
-            l7r_records::features::state(&root.join(f.path)).map_or(true, |s| s != "closed")
+            karo_records::features::state(&root.join(f.path)).map_or(true, |s| s != "closed")
         });
     }
     task(at, word).map_or(true, |t| t.open)
@@ -202,7 +202,7 @@ pub fn open_boxes(text: &str) -> Vec<(String, String)> {
 
 // Whether the spec's status line closes the feature. A spec that cannot be read closes nothing.
 fn closed_by_status(spec_dir: &Path) -> bool {
-    l7r_records::features::closed_by_status(spec_dir).unwrap_or(false)
+    karo_records::features::closed_by_status(spec_dir).unwrap_or(false)
 }
 
 // An open task of an active feature: its feature's directory name, its id and the rest of its line.
@@ -234,9 +234,9 @@ pub fn active(
     since: &str,
     starting: bool,
 ) -> Result<Vec<(String, String)>, String> {
-    let spec_dir = l7r_records::features::spec_dir::dir(root, feature);
+    let spec_dir = karo_records::features::spec_dir::dir(root, feature);
     let tasks = spec_dir.join("tasks.md");
-    if feature.is_empty() || !l7r_records::features::spec_dir::has_tasks(&spec_dir) {
+    if feature.is_empty() || !karo_records::features::spec_dir::has_tasks(&spec_dir) {
         return Ok(Vec::new());
     }
     if tasks.is_file() {
@@ -255,7 +255,7 @@ pub fn active(
 // each ask every active feature.
 fn open_kept(spec_dir: &Path) -> Result<Vec<(String, String)>, String> {
     crate::builder_queue::memo::kept("open boxes", spec_dir, || {
-        let text = l7r_records::features::tasks::open_text(spec_dir)?;
+        let text = karo_records::features::tasks::open_text(spec_dir)?;
         Ok(open_boxes(&text))
     })
 }
@@ -295,29 +295,29 @@ pub struct Pick {
 
 // A feature directory's key: the number its name opens with.
 fn key_of(name: &str) -> String {
-    l7r_text::names::key_of(name)
+    karo_text::names::key_of(name)
 }
 
 // The clone's feature directory keyed `key` (the first by name) and its open boxes; an empty name where none is.
 fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
-    let Some(dir) = l7r_records::features::spec_dir::matching(clone, key)
+    let Some(dir) = karo_records::features::spec_dir::matching(clone, key)
         .into_iter()
         .next()
     else {
         return (String::new(), Vec::new());
     };
     // the open boxes of the parts a long tasks file is split into count too
-    let boxes = l7r_records::features::tasks::open_text(&dir)
+    let boxes = karo_records::features::tasks::open_text(&dir)
         .map(|t| open_boxes(&t))
         .unwrap_or_default();
-    (l7r_records::features::spec_dir::name(&dir), boxes)
+    (karo_records::features::spec_dir::name(&dir), boxes)
 }
 
 // The tree whose specs the policy ranks, for the git common directory `git_dir`: the coordinator's, as the layout resolver gives
 // it. The common directory's parent would not do, since in the develop branch layout that is the main checkout, whose specs are
 // main's.
 fn clone_of(git_dir: &Path) -> PathBuf {
-    l7r_text::layout::Layout::from_common(git_dir).coordinator()
+    karo_text::layout::Layout::from_common(git_dir).coordinator()
 }
 
 // The ranking of the coordinator's tree ([`clone_of`]) of the git common directory `git_dir`, with `prefer` the feature directory
@@ -459,7 +459,7 @@ fn open_where(
             continue;
         }
         let boxes = active(root, &downs, &feature, &since, feature == prefer)?;
-        let spec_dir = l7r_records::features::spec_dir::dir(root, &feature);
+        let spec_dir = karo_records::features::spec_dir::dir(root, &feature);
         let headings = if !perf || boxes.is_empty() {
             String::new()
         } else {
@@ -488,17 +488,17 @@ fn open_where(
 }
 
 // Whether a task waits on the GM's answer, so that it is not named as the next to start: an open question of his list names it
-// ([`l7r_records::gm_questions::Question::asks`]). Once the question is closed, the task can start.
+// ([`karo_records::gm_questions::Question::asks`]). Once the question is closed, the task can start.
 fn asks_the_gm(root: &Path, feature: &str, id: &str) -> bool {
     let open = crate::builder_queue::memo::kept("gm open", root, || {
-        std::rc::Rc::new(l7r_records::gm_questions::open(root))
+        std::rc::Rc::new(karo_records::gm_questions::open(root))
     });
     if open.is_empty() {
         return false;
     }
-    let key = l7r_text::names::key_of(feature);
-    let moves = l7r_records::features::moved::moves(root);
-    let names = l7r_records::features::moved::ids(&moves, &key, id);
+    let key = karo_text::names::key_of(feature);
+    let moves = karo_records::features::moved::moves(root);
+    let names = karo_records::features::moved::ids(&moves, &key, id);
     open.iter().any(|q| names.iter().any(|(f, t)| q.asks(f, t)))
 }
 
@@ -509,7 +509,7 @@ pub(super) use boxes::READ as BOX_LINES_READ;
 mod day;
 use day::within_day;
 pub use day::{day_after_waits, until_waits};
-pub use l7r_records::features::waits::landing;
+pub use karo_records::features::waits::landing;
 mod gm_ready;
 pub use gm_ready::{ready_for_gm, Ready};
 pub mod holds;

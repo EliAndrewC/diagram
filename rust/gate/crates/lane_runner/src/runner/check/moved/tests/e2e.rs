@@ -27,7 +27,7 @@ fn the_tier_s_runner_of_the_test_below() {
     let named = std::env::var("T184_RUNNER_COMMON").ok();
     if named.is_some() {
         // the child stands in for the program, so it reads the environment it was given
-        l7r_text::env::started();
+        karo_text::env::started();
     }
     let common = named.map_or(none, PathBuf::from);
     let done = crate::runner::check::work_cli(&common, &|k| std::env::var(k).ok());
@@ -55,9 +55,9 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
         .env("T184_RUNNER_COMMON", &w.common)
         // Allows this child its `exec`.
         .env(crate::runner::EXEC_CHILD, "1")
-        .env("L7R_GATE_BUILD", OWN)
+        .env("KARO_GATE_BUILD", OWN)
         .env("LANE_IDLE_S", "0")
-        .env_remove("L7R_LANE_LOCK_FD")
+        .env_remove("KARO_LANE_LOCK_FD")
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()

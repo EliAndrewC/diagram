@@ -1,7 +1,7 @@
 // A light builder's hand-in takes documents, comments and deletions alone, the research record a document too: its tree compiled nothing, so a change of code there was
 // checked by nobody. A deletion of code is taken where the commit's message says why it is safe and no code still names a file that is
-// gone (`l7r_gate_comments::comment_form::deletes`); promotion tests it, and a red there ejects it. This is asked of every hand-in from a tree named `light<N>`, a repair's and a close-out's too, by the rule `make
-// builder-checks` has for a comment-only delta (`l7r_gate_comments::comment_form::only`). Anything else is refused and turned back: the
+// gone (`karo_gate_comments::comment_form::deletes`); promotion tests it, and a red there ejects it. This is asked of every hand-in from a tree named `light<N>`, a repair's and a close-out's too, by the rule `make
+// builder-checks` has for a comment-only delta (`karo_gate_comments::comment_form::only`). Anything else is refused and turned back: the
 // work is kept at a ref, the tree freed, and the task is a Rust builder's from then on, whose tree starts with that work (the task
 // crate's `builder_tree/back.rs`).
 //
@@ -11,12 +11,12 @@
 // While a path stands unmerged, as after a hand-in that stopped on a conflict, nothing is judged: the resume answers that first,
 // and its next run is judged against the base the work then stands on (`only::work_base`, which `make builder-checks` reads too).
 
-use l7r_gate_comments::comment_form::deletes;
-use l7r_gate_comments::comment_form::only::{more_than, work_base};
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_queue::builder_queue::light::Lights;
-use l7r_text::builder_pool;
+use karo_gate_comments::comment_form::deletes;
+use karo_gate_comments::comment_form::only::{more_than, work_base};
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_queue::builder_queue::light::Lights;
+use karo_text::builder_pool;
 
 use super::super::unfinished::{git, git_dir, lines};
 use super::{must, said, scratch_ref, FILES};
@@ -40,7 +40,8 @@ pub fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {
         must(tree, &all).map(|out| lines(&out))
     };
     let mut files = named(&["diff", "--name-only", "--no-renames", &since])?;
-    files.extend(l7r_base::untracked::files(tree).ok_or("git could not list the untracked files")?);
+    files
+        .extend(karo_base::untracked::files(tree).ok_or("git could not list the untracked files")?);
     let changed = more_than(tree, &since, files.iter().map(String::as_str));
     if changed.is_empty() {
         return Ok(None);

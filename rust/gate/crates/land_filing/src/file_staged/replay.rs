@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::pick::{filing_held, pick, Lines, Picked, Stop as PickStop};
@@ -177,7 +177,7 @@ fn dropped(
     mine.dedup();
     let mut out = Vec::new();
     for p in mine {
-        let rolled = l7r_records::ledger::folder::is_ledger(&p)
+        let rolled = karo_records::ledger::folder::is_ledger(&p)
             && kept.iter().any(|k| k.starts_with(&format!("{p} (")));
         if p.starts_with("specs/") || theirs.contains(&p) || rolled {
             continue;
@@ -233,7 +233,7 @@ pub(super) fn nothing_own(tree: &Path, from: &str, moves: bool) -> Result<Option
 
 // `tree` checked out at `to` after its filing, where its HEAD still stands at `head` ([`super::under`]). It is a plain checkout, which
 // carries uncommitted work that `to` does not change. Returns none where the clone moved, else a note. Where the checkout stops, the
-// clone is left at `head` and the note names the files that stop it (`l7r_paths::behind`), the filing that takes them where they are the
+// clone is left at `head` and the note names the files that stop it (`karo_paths::behind`), the filing that takes them where they are the
 // session's own records, and the checkout to run once another writer's are committed; without those names the clone can stand behind
 // unnoticed. Nothing is laid on another writer's files: [`super::carried`] is for a tree of the project's own alone, where no session runs.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout
@@ -245,12 +245,12 @@ pub(super) fn moved_plain(tree: &Path, head: &str, to: &str) -> Result<Option<St
     if rc == 0 {
         return Ok(None);
     }
-    let files = l7r_paths::behind::stopping(tree, to);
+    let files = karo_paths::behind::stopping(tree, to);
     let filing = (!files.is_empty()).then(|| {
         format!(
             " - the files that hold it: {}; the session's own records, file them now, which moves it: {};",
             files.join(", "),
-            l7r_paths::behind::command(&files)
+            karo_paths::behind::command(&files)
         )
     });
     let filing = filing.unwrap_or_default();

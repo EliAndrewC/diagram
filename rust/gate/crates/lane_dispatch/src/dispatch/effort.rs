@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::knobs::{clone_of, value};
+use karo_lane_facts::knobs::{clone_of, value};
 
 // The setting's name.
 pub const KNOB: &str = "builder-effort";

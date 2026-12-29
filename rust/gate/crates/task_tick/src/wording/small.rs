@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::{commit_lines, reviewed_from, tree_lines};
+use karo_gate_plan::plan::{commit_lines, reviewed_from, tree_lines};
 
 const LINE: &str = "**Small change.**";
 
@@ -25,7 +25,7 @@ fn review(then: &str) -> String {
 
 // Why the line does not pass the task: its section's review ruled BLOCKED.
 pub(super) fn blocked(spec_dir: &Path, task: &str, section: &str, then: &str) -> Option<String> {
-    l7r_gate_plan::plan::section_blocked(spec_dir, section).then(|| {
+    karo_gate_plan::plan::section_blocked(spec_dir, section).then(|| {
         format!("{task}'s section says small change, but its plan review ruled BLOCKED, and a fault found is answered whatever the size - mend it, {}", review(then))
     })
 }

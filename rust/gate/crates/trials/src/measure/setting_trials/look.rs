@@ -5,8 +5,8 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::machine_load;
-use l7r_text::names::lane_dir;
+use karo_lane_facts::machine_load;
+use karo_text::names::lane_dir;
 use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};

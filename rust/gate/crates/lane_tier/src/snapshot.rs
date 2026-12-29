@@ -30,14 +30,14 @@
 // 2c. After a step that ran nothing, the runner's polls are skipped until a branch tip or a log moves (`rest.rs`).
 //
 // 3. The tree is brought to S and each of `check-tier-checks` run there, as `make --no-print-directory check-tier <target>`.
-//    Every target's output goes to the attempt's one file (`l7r-lane/attempts/check-<n>.log`). The goal `check-tier` does
-//    nothing; it stands first because `l7r_base::make::outermost_goal` reads a run's first goal, so the checks' Phase lines carry
+//    Every target's output goes to the attempt's one file (`karo-lane/attempts/check-<n>.log`). The goal `check-tier` does
+//    nothing; it stands first because `karo_base::make::outermost_goal` reads a run's first goal, so the checks' Phase lines carry
 //    `make=check-tier` and their time is counted as the tier's. The quick checks run first, all of them, in an order read from the
 //    lane's log (`order.rs`), then the ones that can compile, all of them too, so that the `run` line names each red target. A
 //    quick check that fails is asked of `develop` at once, and ends the run where `develop` does not fail alike (`early.rs`).
 //
 // 3a. Before the checks, the snapshot is asked (`questions.rs`) whether it puts a task id on a second task line that `develop` did not have
-//     (`l7r_gate_land_base::taken_ids`), which the landing gate would refuse. That ends the run, no check asked: a red of its own ([`TAKEN`] on the `run`
+//     (`karo_gate_land_base::taken_ids`), which the landing gate would refuse. That ends the run, no check asked: a red of its own ([`TAKEN`] on the `run`
 //     line) with one `owed` line naming each id. Nothing is ejected for it: an ejection's revert keeps `specs/`, so it could not
 //     take the line out. The snapshot is not run again until `staging` moves. A feature the snapshot closes without what closing
 //     owes is held the same way (`closes.rs`).
@@ -83,10 +83,10 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_land_base::branches::{self, DEVELOP, STAGING};
-use l7r_gate_land_carry::take_main::{take_main, Took};
-use l7r_gate_land_filing::fast_track::{promote, Unmoved};
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_land_base::branches::{self, DEVELOP, STAGING};
+use karo_gate_land_carry::take_main::{take_main, Took};
+use karo_gate_land_filing::fast_track::{promote, Unmoved};
 use serde_json::{json, Value};
 
 use crate::log;
@@ -132,7 +132,7 @@ pub use reverts::REVERTS;
 // The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
 pub const GOAL: &str = "check-tier";
 // The `why` of a red snapshot's `owed` line.
-pub const RED: &str = l7r_lane::lane_log::promotion::RED;
+pub const RED: &str = karo_lane::lane_log::promotion::RED;
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.lint_at_validation
 // The checks whose red is reported and never ejected, where `check-tier-checks` names one, as its setting does not: the red is named under
@@ -224,7 +224,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
     leftover::ended(t.common)?;
     skipped::ask(t)?;
     let tree = (t.tree)("")?;
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     match take_main(&tree, &now) {
         Ok(Took::Held | Took::Merged { .. }) => {}
         Ok(Took::Conflict {
@@ -565,8 +565,8 @@ pub(crate) fn timed_by(
 // `target` run by the tier's `make`, the runner's memory given back first: it waits minutes here and, unlike the lane's runner, has
 // no sweep that reads the logs meanwhile, so the rows it keeps parsed are dropped and their pages returned.
 pub(crate) fn waited(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> i32 {
-    l7r_lane::lane_log::tail::release(t.common);
-    l7r_os::arena::settle();
+    karo_lane::lane_log::tail::release(t.common);
+    karo_os::arena::settle();
     unrefused(t.common, target, attempt, &|| {
         (t.make)(tree, target, attempt)
     })
@@ -589,7 +589,7 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
 #[must_use]
 pub fn make_apart(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let mut c = command(tree, target);
-    c.env_remove(l7r_gate_rustc_base::BUILD_CRITICAL);
+    c.env_remove(karo_gate_rustc_base::BUILD_CRITICAL);
     run_command(c, target, attempt, &|_| {})
 }
 
@@ -624,7 +624,7 @@ fn run_command(
         .open(attempt)
         .and_then(|f| f.set_len(before));
     let _ = append_to(attempt, &line);
-    if let Some(common) = l7r_text::layout::common_dir(&tree) {
+    if let Some(common) = karo_text::layout::common_dir(&tree) {
         let t1 = now_stamp(SystemTime::now());
         let said = json!({"tree": tree, "target": target, "t0": t0, "t1": t1, "why": line.trim(), "attempt": attempt.to_string_lossy()});
         let _ = self::line(&common, DRIVE_LOST, &said);
@@ -685,21 +685,21 @@ fn unmade(attempt: &Path, from: usize) -> bool {
 #[must_use]
 pub fn command(tree: &Path, target: &str) -> std::process::Command {
     let mut c = std::process::Command::new("make");
-    // each word of a target is an argument of its own: the probe of `develop` alone is `rust-test CRATE=<dir> L7R_RUST_FRESH=1`
+    // each word of a target is an argument of its own: the probe of `develop` alone is `rust-test CRATE=<dir> KARO_RUST_FRESH=1`
     c.args(["--no-print-directory", GOAL])
         .args(target.split_whitespace())
         .current_dir(tree)
         .stdin(std::process::Stdio::null());
     crate::ask::no_caller_words(&mut c);
-    // promotion waits on the tier's builds, so they take the critical build slot (`l7r_gate_rustc`'s `slot/critical.rs`)
-    c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
+    // promotion waits on the tier's builds, so they take the critical build slot (`karo_gate_rustc`'s `slot/critical.rs`)
+    c.env(karo_gate_rustc_base::BUILD_CRITICAL, "1");
     c
 }
 
 // The tools' refresh started when `develop` moves, the same look that `staging`'s own moves start, so that a tooling fix
 // `develop` took does not wait for a session's next command; and the main checkout set to follow it ([`checkout::follow`]).
 pub fn tools(common: &Path) {
-    l7r_gate_land_base::tools_look::check(common);
+    karo_gate_land_base::tools_look::check(common);
     checkout::follow(common);
 }
 
@@ -718,7 +718,7 @@ fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
 //
 // The pool's refusal, as it said it.
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
-    brought(common, l7r_text::builder_pool::CHECK, commit)
+    brought(common, karo_text::builder_pool::CHECK, commit)
 }
 
 // The production second tree (`asked.rs`): `builder-tree check-develop <commit>`, run so too.
@@ -727,18 +727,18 @@ pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
 //
 // The pool's refusal, as it said it.
 pub fn second_tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
-    brought(common, l7r_text::builder_pool::CHECK_DEVELOP, commit)
+    brought(common, karo_text::builder_pool::CHECK_DEVELOP, commit)
 }
 
 // `builder-tree <verb> [<commit>]` run in process, its path.
 fn brought(common: &Path, verb: &str, commit: &str) -> Result<PathBuf, String> {
     // the coordinator's tree, from which the lane runner's `coordinator_tree` asks the pool too
-    let clone = &l7r_text::layout::Layout::from_common(common).coordinator();
+    let clone = &karo_text::layout::Layout::from_common(common).coordinator();
     let mut args = vec![verb.to_owned()];
     if !commit.is_empty() {
         args.push(commit.to_owned());
     }
-    let said = l7r_gate_task_tree::builder_tree::cli(&args, clone);
+    let said = karo_gate_task_tree::builder_tree::cli(&args, clone);
     if said.code != 0 {
         return Err(said.stderr.trim_end().to_owned());
     }

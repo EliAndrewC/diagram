@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call, LEADING};
-use l7r_lane_facts::agent::desk::SCRATCH;
-use l7r_text::spelled::{command_at, names};
+use karo_hooks::guards::conflict_marker_hooks::{each_command, git_call, LEADING};
+use karo_lane_facts::agent::desk::SCRATCH;
+use karo_text::spelled::{command_at, names};
 
 use super::{git_at, read};
 
@@ -66,7 +66,7 @@ fn by_program(cmd: &str, words: &[String], here: &str) -> Option<String> {
     }
     let has = |w: &str| args.iter().any(|a| a == w);
     let sweeps = (has("disk-sweep") && has("DRY=0")) || (has("--scratch-sweep") && has("act"));
-    (sweeps && cmd.contains("L7R_SWEEP_")).then(|| "a sweep at ages of your own".to_owned())
+    (sweeps && cmd.contains("KARO_SWEEP_")).then(|| "a sweep at ages of your own".to_owned())
 }
 
 // Whether `cmd` holds the path `p` as a word of its own. One that came of a variable does not: what the reader of commands puts in its place
@@ -84,7 +84,7 @@ fn own(p: &str, here: &str) -> bool {
     if text.contains(['$', '`', '*', '?', '[', '{']) || text.split('/').any(|c| c == "..") {
         return false;
     }
-    if let Some(folder) = l7r_text::env::opt(SCRATCH) {
+    if let Some(folder) = karo_text::env::opt(SCRATCH) {
         return at.starts_with(folder);
     }
     let name = text.strip_prefix(OWN).unwrap_or_default();
@@ -117,7 +117,7 @@ fn by_git(words: &[String], here: &str) -> Option<String> {
 // The refusal of `what`.
 pub(super) fn refusal(what: &str) -> String {
     let what: String = what.chars().take(120).collect();
-    let folder = l7r_text::env::opt(SCRATCH).unwrap_or_else(|| format!("{OWN}<name>"));
+    let folder = karo_text::env::opt(SCRATCH).unwrap_or_else(|| format!("{OWN}<name>"));
     format!(
         "BLOCKED (discard): a helper of the desk deletes nothing that cannot be brought back: {what}\n\n\
 Say it in a `SESSION:` line: what it would free or mend, and what is in it. A file in the way: `mv` it into {KEPT}/ and leave it there.\n\

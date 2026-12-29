@@ -46,7 +46,7 @@ pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
     let mut bad: Vec<String> = Vec::new();
     let (mut none, mut named) = (false, false);
     for (i, raw) in reply.split('\n').enumerate() {
-        let line = l7r_text::py_text::strip(raw);
+        let line = karo_text::py_text::strip(raw);
         if line.is_empty() {
             continue;
         }
@@ -78,7 +78,7 @@ pub fn refused(reply: &str, units: &Map<String, Value>) -> Option<String> {
 // moves only then. Every clear does so, the page-move clear too: a row left with the build of an earlier answer would hide that such a
 // build cleared it, or say so of one that a clean build cleared.
 pub fn stamp_build(row: &mut Map<String, Value>) {
-    match l7r_gate_core::build::current().filter(|b| !l7r_gate_core::build::dirty(b).is_empty()) {
+    match karo_gate_core::build::current().filter(|b| !karo_gate_core::build::dirty(b).is_empty()) {
         Some(b) => row.insert("build".into(), b),
         None => row.shift_remove("build"),
     };
@@ -150,7 +150,7 @@ pub fn read_reply(
     warned: &mut String,
 ) -> Result<String, Fail> {
     let reply = crate::record::reply::reply_of(root, path)?;
-    if l7r_text::py_text::strip(&reply).is_empty() {
+    if karo_text::py_text::strip(&reply).is_empty() {
         let _ = writeln!(
             warned,
             "{cmd}: refused - no reply text in {path}; {nothing}"

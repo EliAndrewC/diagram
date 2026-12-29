@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 // The makes whose command a builder's tree can run from a kept build (`tools_paperwork` in `scripts/hooks/lib/tool-command.sh`). `tiers`
@@ -77,13 +77,13 @@ impl Build {
 // Row D's candidate: the gate, whole or one area's program, built by a paperwork make.
 #[must_use]
 pub fn is_d(b: &Build) -> bool {
-    (b.name == "l7r-gate" || b.name.starts_with("l7r-gate-")) && PAPER.contains(&b.make.as_str())
+    (b.name == "karo-gate" || b.name.starts_with("karo-gate-")) && PAPER.contains(&b.make.as_str())
 }
 
-// Row E's candidate: every `l7r-rust` build.
+// Row E's candidate: every `karo-rust` build.
 #[must_use]
 pub fn is_e(b: &Build) -> bool {
-    b.name == "l7r-rust"
+    b.name == "karo-rust"
 }
 
 // The tree name of a builder's clone path (`b<N>` under a `.worktrees` directory), else none.
@@ -281,8 +281,8 @@ pub fn table(builds: &[Build]) -> String {
         }
     };
     let groups: [Group; 2] = [
-        ("D candidates: l7r-gate, a paperwork make", is_d),
-        ("E candidates: l7r-rust", is_e),
+        ("D candidates: karo-gate, a paperwork make", is_d),
+        ("E candidates: karo-rust", is_e),
     ];
     for (label, of) in groups {
         row(&mut out, label, builds.iter().filter(|b| of(b)));

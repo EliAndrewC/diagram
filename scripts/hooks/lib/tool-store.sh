@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # tool-store.sh - ONE BUILD OF A TOOL SERVES EVERY TREE THAT NEEDS THE SAME ONE (feature 497 T90; the GM 2026-12-20: "we need to make
 # it so that tool builds can be skipped when a binary matching that code already exists"). Sourced by what runs `cargo build --profile
-# tool`: `scripts/gates/l7r-gate.sh` (its six programs, and l7r-gate's areas' since 499 T38), `scripts/hooks/l7r-guard.sh`'s detached build and `tool-source.sh`'s refresh.
+# tool`: `scripts/gates/karo-gate.sh` (its six programs, and karo-gate's areas' since 499 T38), `scripts/hooks/karo-guard.sh`'s detached build and `tool-source.sh`'s refresh.
 #
 # WHY: each tree built its own. Of 414 tool builds from 2026-12-20T04:00Z to 11:40Z, 147 stood in the promotion's, validation's,
 # review and coordinator's trees at a commit, and 115 of them built content an earlier build of that night had; so did 18 of the shared
-# copies' 65. `tools_same` (461 T213) shares the kept l7r-gate and l7r-rust by commit alone: never the guard or an engine, and never a
+# copies' 65. `tools_same` (461 T213) shares the kept karo-gate and karo-rust by commit alone: never the guard or an engine, and never a
 # tree's build with another tree.
 #
 # THE KEY is the content a binary is built from: every file of its crate closure (`tools_closure`), the few compiled in from outside it (`tools_outside`), the workspace's manifest (the
@@ -25,10 +25,10 @@
 # (`build_slot_take`'s BUILD_SLOT_STORE). Where that build fails, the waiting call builds and prints its own errors.
 #
 # `store/asks.log` has a line an ask: time, tree, binary, key, `served`, `waited`, `built`, `unkept`, `unserved` or `failed`, the
-# outermost make's goal (`L7R_MAKE_GOAL`, the Makefile's; `-` where no make ran it), the tree's task (`tool_store_task`) - the last two
+# outermost make's goal (`KARO_MAKE_GOAL`, the Makefile's; `-` where no make ran it), the tree's task (`tool_store_task`) - the last two
 # since 499 T33 - and why, for `unkept` (`tool_store_why`), `unserved` (a kept build not copied out) and `failed` (the launcher's
 # reason, 499 T29), `-` on every other line. WHY
-# (499 T86): test-l7r-gate.13.sh's refresh case went red twice under the lane's load (2026-12-21 03:27Z and 05:02Z), its guard's build
+# (499 T86): test-karo-gate.13.sh's refresh case went red twice under the lane's load (2026-12-21 03:27Z and 05:02Z), its guard's build
 # unkept or unserved, and the log could not say which: 221 runs of it here (2026-12-21) never failed. It was `moved` (501 T25, `tool_store_open`).
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all
 
@@ -38,12 +38,12 @@ declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 tool_store_list() {
   local tree=$1 crate
   case $2 in
-    l7r-gate) crate=rust/gate ;; l7r-rust) crate=rust/gate/crates/rustc ;; l7r-guard) crate=rust/guard ;;
+    karo-gate) crate=rust/gate ;; karo-rust) crate=rust/gate/crates/rustc ;; karo-guard) crate=rust/guard ;;
     # each area's program of the gate (499 T38), keyed by its own crate's closure, so an edit of another area keeps its key
-    l7r-gate-*) crate=rust/gate/programs/${2#l7r-gate-} ;;
+    karo-gate-*) crate=rust/gate/programs/${2#karo-gate-} ;;
     l7r-building-maps) crate=rust/building_maps ;; hamlet) crate=rust/phases ;;
     l7r-browser) crate=rust/browser ;; l7r-embed) crate=rust/embed ;;
-    l7r-*-*) crate=${2#l7r-}; crate=${crate/-//}; crate=rust/${crate//-/_} ;;  # a project's own (`tools_side_paths`)
+    karo-*-*) crate=${2#karo-}; crate=${crate/-//}; crate=rust/${crate//-/_} ;;  # a project's own (`tools_side_paths`)
     *) return 1 ;;
   esac
   [ -d "$tree/$crate" ] || return 1
@@ -59,7 +59,7 @@ tool_store_list() {
 
 # tool_store_named <tree>: the files of STORE_LIST's crates that bear a test's name, `*_tests.rs`, but that a program's module names with no
 # `#[cfg(test)]` over it. WHY (S2854): `lane_tier/src/snapshot/git_tests.rs` is one; left out by its name, it made every build of
-# l7r-gate `unkept`, 646 of the refresh's 735 asks in the day to 2026-12-29T15:43Z
+# karo-gate `unkept`, 646 of the refresh's 735 asks in the day to 2026-12-29T15:43Z
 tool_store_named() {
   ( cd "$1" && grep '\.rs$' <<< "$STORE_LIST" | xargs -r -d '\n' awk '
       FNR == 1 { gate = "" }
@@ -93,7 +93,7 @@ tool_store_shared() {
 }
 
 # tool_store_hash <tree> <binary>: STORE_HASH, the key; empty where there is none: no crate, no toolchain to name, or a compiler flag,
-# wrapper or profile set in the environment, which the key does not hold (l7r-gate.sh and the refresh clear the first two themselves
+# wrapper or profile set in the environment, which the key does not hold (karo-gate.sh and the refresh clear the first two themselves
 # and say so by STORE_PLAIN=1)
 tool_store_hash() {
   local tree=$1 home sum
@@ -142,7 +142,7 @@ tool_store_open() {
     STORE_KEYS[$b]=$STORE_HASH STORE_LISTS[$b]=$STORE_LIST
   done
   # PROCESS: GUESS - how long a call waits on another's compile, the shared builds' own wait (`tools_develop_wait`)
-  STORE_ON=1 STORE_END=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+  STORE_ON=1 STORE_END=$((SECONDS + ${KARO_TOOLS_WAIT_SECS:-1800}))
 }
 
 # tool_store_at <binary>: STORE_AT, its place in the store; tool_store_kept <binary>: true where it stands there whole
@@ -159,7 +159,7 @@ tool_store_log() {
   why=${why//[$'\t\n']/ }  # one field: a tab or a line break in a launcher's reason would split the line
   # PROCESS: GUESS - the log's size, about a week of asks
   [ "$(stat -c %s "$f" 2>/dev/null || echo 0)" -lt 1048576 ] || mv -f "$f" "$f.1"
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${L7R_MAKE_GOAL:--}" \
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$(date -u +%FT%TZ)" "$STORE_TREE" "$1" "${STORE_KEYS[$1]}" "$2" "${KARO_MAKE_GOAL:--}" \
     "$(tool_store_task "$STORE_TREE")" "${why:--}" >> "$f"
 } 2>/dev/null
 
@@ -334,8 +334,8 @@ tool_store_fail() {
   done
 }
 
-# tool_store_prune <binary>: its kept builds unused for L7R_TOOLS_STORE_HOURS removed, but never the newest L7R_TOOLS_STORE_KEEP by last
-# use, and always those past the newest L7R_TOOLS_STORE_MOST; and its locks unused for a day. WHY BY AGE (501 T19): a count alone, 12,
+# tool_store_prune <binary>: its kept builds unused for KARO_TOOLS_STORE_HOURS removed, but never the newest KARO_TOOLS_STORE_KEEP by last
+# use, and always those past the newest KARO_TOOLS_STORE_MOST; and its locks unused for a day. WHY BY AGE (501 T19): a count alone, 12,
 # removed 32 builds asked again within 7 hours (3.44 days to 2026-12-23), up to 61 builds of their program later on a busy day.
 # SET FOR EVERY TREE AT ONCE, no commit (the GM's RN-222): `echo '6 8 64' > ~/.cache/l7r-tools/store/keep`, the newest, the hours and the
 # most; a file that is not three whole numbers from 1 up is passed over, and a variable of a call's own stands over it
@@ -344,10 +344,10 @@ tool_store_prune() {
   # replayed on asks.log, the three avoid those 32 and hold 7.8 GB at the busiest, against 3.5 for the count of 12
   # all three GUESSES (docs/process/audits/build-slot/part-7.md, "The tool store keeps by last use")
   # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use
-  local keep=${L7R_TOOLS_STORE_KEEP:-6} hours=${L7R_TOOLS_STORE_HOURS:-8} most=${L7R_TOOLS_STORE_MOST:-64} at d n=0 old set=
+  local keep=${KARO_TOOLS_STORE_KEEP:-6} hours=${KARO_TOOLS_STORE_HOURS:-8} most=${KARO_TOOLS_STORE_MOST:-64} at d n=0 old set=
   { read -r set < "$STORE/keep"; } 2>/dev/null
   if [[ $set =~ ^([1-9][0-9]*)\ ([1-9][0-9]*)\ ([1-9][0-9]*)$ ]]; then
-    keep=${L7R_TOOLS_STORE_KEEP:-${BASH_REMATCH[1]}} hours=${L7R_TOOLS_STORE_HOURS:-${BASH_REMATCH[2]}} most=${L7R_TOOLS_STORE_MOST:-${BASH_REMATCH[3]}}
+    keep=${KARO_TOOLS_STORE_KEEP:-${BASH_REMATCH[1]}} hours=${KARO_TOOLS_STORE_HOURS:-${BASH_REMATCH[2]}} most=${KARO_TOOLS_STORE_MOST:-${BASH_REMATCH[3]}}
   fi
   old=$((EPOCHSECONDS - hours * 3600))
   while read -r at d; do
@@ -360,7 +360,7 @@ tool_store_prune() {
 
 # shared_cache_on <tree> <target> <home>: SHARED_CACHE, what a builder's own tool build has in its environment, so that it writes the
 # libraries the tests write and reads those another tree compiled (`rustc/src/rustc/shared.rs`, S1947). The tests' wrapper where it is
-# there; and the cache's settings where a kept l7r-rust knows the step and starts a server, which `shared_cache_off <tree> <target>
+# there; and the cache's settings where a kept karo-rust knows the step and starts a server, which `shared_cache_off <tree> <target>
 # <home>` stops, its counts written. A setting is a line `NAME=value`: a program that answers otherwise is not believed.
 # PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 shared_cache_on() {
@@ -378,12 +378,12 @@ shared_cache_off() {
   done
   SHARED_CACHE=()
 }
-# shared_cache_ask <tree> <target> <home> <word>...: the kept l7r-rust nearest the tree's HEAD, asked `tool-cache <word>...`. The server it
+# shared_cache_ask <tree> <target> <home> <word>...: the kept karo-rust nearest the tree's HEAD, asked `tool-cache <word>...`. The server it
 # starts outlives this call, so it is handed none of the caller's locks or slots
 shared_cache_ask() (
-  tools_at "$3"; tools_nearest "$1" l7r-rust || exit 0
+  tools_at "$3"; tools_nearest "$1" karo-rust || exit 0
   for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
   # PROCESS: GUESS - a minute is past the asking's longest under load: it reads the tree's manifests and its change
-  HOME=$3 L7R_GATE_TREE=$1 CARGO_TARGET_DIR=$2 timeout 60 "$TOOLS/good.$TOOLS_SHA/l7r-rust" tool-cache "${@:4}" < /dev/null 2> /dev/null
+  HOME=$3 KARO_GATE_TREE=$1 CARGO_TARGET_DIR=$2 timeout 60 "$TOOLS/good.$TOOLS_SHA/karo-rust" tool-cache "${@:4}" < /dev/null 2> /dev/null
   exit 0
 )

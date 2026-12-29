@@ -1,15 +1,15 @@
-// The lane's own steps behind the task and land crates' doors: `l7r_gate_task`'s and `l7r_gate_land`'s `lane_door::LaneSteps`, each
+// The lane's own steps behind the task and land crates' doors: `karo_gate_task`'s and `karo_gate_land`'s `lane_door::LaneSteps`, each
 // step answered by the lane crate's own function. This program links the lane, so its doors are answered in process. The task and
 // land programs are built without the lane and ask each step of this one, as `lane-step <step> <reply file>` through the launcher
-// ([`step`], `l7r_gate_program::lane_ask`).
+// ([`step`], `karo_gate_program::lane_ask`).
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_land::lane_door::{HeldLanding, LaneSteps as _};
-use l7r_gate_program::lane_ask::{reply_json, reply_of, words};
-use l7r_gate_task::lane_door::LaneSteps as _;
+use karo_gate_core::Reply;
+use karo_gate_land::lane_door::{HeldLanding, LaneSteps as _};
+use karo_gate_program::lane_ask::{reply_json, reply_of, words};
+use karo_gate_task::lane_door::LaneSteps as _;
 use serde_json::Value;
 
 // The lane in process: `exe` the binary the lane's runner is started from.
@@ -17,24 +17,24 @@ pub struct InProcess {
     pub exe: PathBuf,
 }
 
-impl l7r_gate_task::lane_door::LaneSteps for InProcess {
+impl karo_gate_task::lane_door::LaneSteps for InProcess {
     fn before_next(&self, cwd: &Path) -> bool {
-        l7r_gate_lane_dispatch::moves::before_next(cwd)
+        karo_gate_lane_dispatch::moves::before_next(cwd)
     }
     fn task_add(&self, args: &[String], cwd: &Path) -> Reply {
-        l7r_gate_lane_dispatch::review::at_once::task_add(args, cwd)
+        karo_gate_lane_dispatch::review::at_once::task_add(args, cwd)
     }
     fn after_verb(&self, verb: &str, done: Reply, cwd: &Path) -> Reply {
-        l7r_gate_lane::pool_run::after_verb(verb, done, cwd, &self.exe)
+        karo_gate_lane::pool_run::after_verb(verb, done, cwd, &self.exe)
     }
 }
 
-impl l7r_gate_land::lane_door::LaneSteps for InProcess {
+impl karo_gate_land::lane_door::LaneSteps for InProcess {
     fn held(&self, args: &[String], cwd: &Path, land: &HeldLanding<'_>) -> Reply {
-        l7r_gate_lane::lane::held(args, cwd, &self.exe, land)
+        karo_gate_lane::lane::held(args, cwd, &self.exe, land)
     }
     fn on_hand_in(&self, args: &[String], done: Reply, serves: bool, cwd: &Path) -> Reply {
-        l7r_gate_lane_runner::runner::on_hand_in(args, done, serves, cwd, &self.exe)
+        karo_gate_lane_runner::runner::on_hand_in(args, done, serves, cwd, &self.exe)
     }
     fn on_hand_in_check_tier(
         &self,
@@ -43,17 +43,17 @@ impl l7r_gate_land::lane_door::LaneSteps for InProcess {
         staged: bool,
         cwd: &Path,
     ) -> Reply {
-        l7r_gate_lane_runner::runner::on_hand_in_check_tier(args, done, staged, cwd, &self.exe)
+        karo_gate_lane_runner::runner::on_hand_in_check_tier(args, done, staged, cwd, &self.exe)
     }
 }
 
-// `l7r-gate lane-step <step> <reply file>`: the step's input read as one JSON object from `input`, the step answered from `cwd` by
+// `karo-gate lane-step <step> <reply file>`: the step's input read as one JSON object from `input`, the step answered from `cwd` by
 // [`InProcess`], and its reply written to the file as one JSON object. This command's own reply is empty, so what the step said
 // while it ran is all its caller sees on stdout and stderr.
 pub fn step(args: &[String], input: &mut dyn Read, cwd: &Path, exe: &Path) -> Reply {
     let [name, file] = args else {
         return said(
-            "usage: l7r-gate lane-step <step> <reply file> (499 T38), the step's input on stdin\n",
+            "usage: karo-gate lane-step <step> <reply file> (499 T38), the step's input on stdin\n",
             2,
         );
     };
@@ -98,7 +98,7 @@ fn answer(name: &str, v: &Value, cwd: &Path, exe: &Path) -> Option<Reply> {
         }
         "task-add" => lane.task_add(&args, cwd),
         "after-verb" => lane.after_verb(&text("verb"), done(), cwd),
-        "land-held" => lane.held(&args, cwd, &l7r_gate_land::cli_held),
+        "land-held" => lane.held(&args, cwd, &karo_gate_land::cli_held),
         "on-hand-in" => lane.on_hand_in(&args, done(), flag("serves"), cwd),
         "check-tier" => lane.on_hand_in_check_tier(&args, done(), flag("staged"), cwd),
         "moot" => {
@@ -120,8 +120,8 @@ fn said(stderr: &str, code: i32) -> Reply {
 
 #[cfg(test)]
 mod tests {
-    use l7r_gate_land::lane_door::LaneSteps as _;
-    use l7r_gate_task::lane_door::LaneSteps as _;
+    use karo_gate_land::lane_door::LaneSteps as _;
+    use karo_gate_task::lane_door::LaneSteps as _;
 
     use super::InProcess;
 
@@ -129,17 +129,17 @@ mod tests {
     // the land crate's usage refusal held by the lane, and neither runner starts for a verb that is not a hand-in.
     #[test]
     fn each_lane_step_is_the_lane_crate_s_own() {
-        let _none = l7r_gate_core::ci::fixtures::no_repo("lane-steps");
-        let root = l7r_os::tempdir::TempDir::new("gate-lane-steps");
+        let _none = karo_gate_core::ci::fixtures::no_repo("lane-steps");
+        let root = karo_os::tempdir::TempDir::new("gate-lane-steps");
         let lane = InProcess {
-            exe: "/no/such/l7r-gate".into(),
+            exe: "/no/such/karo-gate".into(),
         };
         let filed = lane.task_add(&[], root.path());
-        let own = l7r_gate_lane_dispatch::review::at_once::task_add(&[], root.path());
+        let own = karo_gate_lane_dispatch::review::at_once::task_add(&[], root.path());
         assert_eq!((filed.code, filed.stderr), (own.code, own.stderr));
         let carry = ["--carry".to_owned()];
-        let r = l7r_gate_land::lane_door::land_or_hand_in(&carry, root.path(), &lane);
-        let plain = l7r_gate_land::cli(&carry, root.path());
+        let r = karo_gate_land::lane_door::land_or_hand_in(&carry, root.path(), &lane);
+        let plain = karo_gate_land::cli(&carry, root.path());
         assert_eq!(
             (r.code, r.stdout, r.stderr),
             (plain.code, plain.stdout, plain.stderr)
@@ -150,16 +150,16 @@ mod tests {
     // command line, an input or a step it cannot read is refused.
     #[test]
     fn each_step_asked_is_answered_in_process_and_written() {
-        let _none = l7r_gate_core::ci::fixtures::no_repo("lane-steps");
-        let root = l7r_os::tempdir::TempDir::new("gate-lane-step");
+        let _none = karo_gate_core::ci::fixtures::no_repo("lane-steps");
+        let root = karo_os::tempdir::TempDir::new("gate-lane-step");
         let file = root.join("reply.json");
-        let exe = std::path::Path::new("/no/such/l7r-gate");
+        let exe = std::path::Path::new("/no/such/karo-gate");
         let ask = |name: &str, input: &str| {
             let words = [name.to_owned(), file.display().to_string()];
             let r = super::step(&words, &mut input.as_bytes(), root.path(), exe);
             assert_eq!((r.code, r.stderr.as_str()), (0, ""), "{name}");
             let v = serde_json::from_str(&std::fs::read_to_string(&file).unwrap()).unwrap();
-            l7r_gate_program::lane_ask::reply_of(&v).unwrap()
+            karo_gate_program::lane_ask::reply_of(&v).unwrap()
         };
         let lane = InProcess { exe: exe.into() };
         let done = r#"{"code": 0, "stderr": "", "stdout": "done"}"#;
@@ -196,7 +196,7 @@ mod tests {
         let carry = ["--carry".to_owned()];
         assert_eq!(
             ask("land-held", r#"{"args": ["--carry"]}"#),
-            lane.held(&carry, root.path(), &l7r_gate_land::cli_held)
+            lane.held(&carry, root.path(), &karo_gate_land::cli_held)
         );
         assert!(ask("moot", r#"{"repair": "r1", "reason": "why"}"#)
             .stderr
@@ -208,7 +208,7 @@ mod tests {
         let at = file.display().to_string();
         assert!(refused(&[], "")
             .stderr
-            .starts_with("usage: l7r-gate lane-step"));
+            .starts_with("usage: karo-gate lane-step"));
         assert!(refused(&["task-add", &at], "no")
             .stderr
             .contains("its input is no JSON object"));

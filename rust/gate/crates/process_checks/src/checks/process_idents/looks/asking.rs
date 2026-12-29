@@ -19,8 +19,8 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_plan::plan::hand_fix;
-use l7r_lane_facts::watch_filing::Filing;
+use karo_gate_plan::plan::hand_fix;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::kept::{self, moved, ASKED, DAY, ENDED, IDLE, RUNNING};
@@ -101,7 +101,7 @@ fn failing(key: &str, mark: &str, note: &str) -> Filing {
         mark: mark.to_owned(),
         title: format!("{mark}: {note}"),
         note: note.to_owned(),
-        asks: "Read the agent's output file and the file of the asking in l7r-lane/, and mend what stops it. It is done when `make process-looks COUNT=1` shows FAILED no higher after the next asking.".to_owned(),
+        asks: "Read the agent's output file and the file of the asking in karo-lane/, and mend what stops it. It is done when `make process-looks COUNT=1` shows FAILED no higher after the next asking.".to_owned(),
         ..Filing::default()
     }
 }
@@ -128,7 +128,7 @@ fn day(w: &World) -> Result<String, String> {
     let Some(newest) = looked.iter().map(|r| words(r, "utc")).max() else {
         return Ok(said);
     };
-    let at = l7r_text::names::lane_dir(w.common).join("looks-day.md");
+    let at = karo_text::names::lane_dir(w.common).join("looks-day.md");
     std::fs::write(&at, page::text(w, &looked)).map_err(|e| format!("{}: {e}", at.display()))?;
     let about: Vec<Value> = looked
         .iter()
@@ -187,7 +187,7 @@ fn answers(w: &World, v: &mut Value) -> Result<String, String> {
         faults += usize::from(row["filed"] == true);
         kept_rows += &format!("{row}\n");
     }
-    let at = l7r_text::names::lane_dir(w.common).join(ANSWERS);
+    let at = karo_text::names::lane_dir(w.common).join(ANSWERS);
     let had = std::fs::read_to_string(&at).unwrap_or_default();
     // a pass cut short after this is done over
     if !rows(&had).any(|r| r["day"] == v["day"]) {
@@ -269,7 +269,7 @@ fn value(w: &World, words: &[String], pattern: &str) -> Option<f64> {
         c.args(["-k", "10", COMMAND_S, "git", "--no-pager", "-C"])
             .arg(w.tree)
             .args(&words[1..]);
-        let done = l7r_gate_core::spawn::output(&mut c).ok()?;
+        let done = karo_gate_core::spawn::output(&mut c).ok()?;
         // `git grep` that finds nothing ends with 1
         let none = words[1] == "grep" && done.status.code() == Some(1) && done.stderr.is_empty();
         if !done.status.success() && !none {
@@ -293,7 +293,7 @@ pub fn counted(root: &Path) -> String {
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     );
     let common = Path::new(common.trim());
-    let text = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(ANSWERS));
+    let text = std::fs::read_to_string(karo_text::names::lane_dir(common).join(ANSWERS));
     let all: Vec<Value> = rows(&text.unwrap_or_default()).collect();
     let judged = hand_fix::all(common)
         .iter()
@@ -305,7 +305,7 @@ pub fn counted(root: &Path) -> String {
         .iter()
         .map(|k| count(&kept::read(common, k), "failures"))
         .sum();
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     let w = World {
         tree: root,
         common,

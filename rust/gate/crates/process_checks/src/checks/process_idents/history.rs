@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-pub(in crate::checks) use l7r_gate_plan::plan::histories::{files, PARTS};
+pub(in crate::checks) use karo_gate_plan::plan::histories::{files, PARTS};
 
 // `dir`'s history as one text, the parts first; "" where it has none.
 pub(in crate::checks) fn text(dir: &Path) -> String {

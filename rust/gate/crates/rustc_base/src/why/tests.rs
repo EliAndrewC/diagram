@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 use serde_json::{json, Value};
 
 use super::{ask, of_file, taken, units, ASK, SERVED};
@@ -26,8 +26,8 @@ fn cargo_s_log_is_taken_out_of_its_words_and_each_reason_said() {
         missing,
         causes.to_owned(),
         "error: y\n\n    kept\n".to_owned(),
-        dirty("FsStatusOutdated(StaleDepFingerprint { name: \"l7r_base\" })"),
-        dirty("FsStatusOutdated(StaleDependency { name: \"l7r_os\", dep_mtime: 2, max_mtime: 1 })"),
+        dirty("FsStatusOutdated(StaleDepFingerprint { name: \"karo_base\" })"),
+        dirty("FsStatusOutdated(StaleDependency { name: \"karo_os\", dep_mtime: 2, max_mtime: 1 })"),
         dirty("FsStatusOutdated(StaleItem(ChangedFile { reference: \"/t/dep\", stale: \"/w/a/src/lib.rs\", stale_mtime: 1 }))"),
         dirty("FsStatusOutdated(StaleItem(MissingFile(\"/w/a/old.rs\")))"),
         dirty("RustflagsChanged { old: [], new: [] }"),
@@ -53,8 +53,8 @@ fn cargo_s_log_is_taken_out_of_its_words_and_each_reason_said() {
         whys,
         [
             ("b", "test", "none"),
-            ("a", "", "dep l7r_base"),
-            ("a", "", "dep l7r_os"),
+            ("a", "", "dep karo_base"),
+            ("a", "", "dep karo_os"),
             ("a", "", "file /w/a/src/lib.rs"),
             ("a", "", "gone /w/a/old.rs"),
             ("a", "", "RustflagsChanged"),
@@ -120,7 +120,7 @@ fn a_unit_says_its_time_its_content_and_what_stands_beside_it() {
     let hash = |c: char| c.to_string().repeat(16);
     let lib = target.join(format!("debug/deps/liba-{}.rlib", hash('1')));
     let text = artifact(&dir, "a", &lib, false)
-        + &json!({"reason": "l7r-why", "package": "a", "target": "a", "test": false, "why": "none"})
+        + &json!({"reason": "karo-why", "package": "a", "target": "a", "test": false, "why": "none"})
             .to_string();
     let one = || units(&text).remove(0);
     // no build directory: what cargo's message says alone

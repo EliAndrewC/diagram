@@ -24,9 +24,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::splitlines;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::dumps;
+use karo_records::features::splitlines;
+use karo_text::py_text::strip;
+use karo_text::pyjson::dumps;
 use serde_json::Value;
 
 use super::index::{current, owed, QUESTIONS};
@@ -43,7 +43,7 @@ const RECORD: &str = "implementation-check.md";
 const USAGE: &str = "impl_check.py <feature dir>           what is owed and what is missing; exit 1 if anything is missing";
 
 fn re(p: &str) -> Regex {
-    l7r_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
+    karo_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
 // The directory where older commits have the research pages, in two halves so that no search for the old path finds it here.
@@ -114,7 +114,7 @@ fn py_int(s: &str) -> Result<i128, String> {
     let bad = || {
         format!(
             "ValueError: invalid literal for int() with base 10: {}",
-            l7r_text::py_text::repr(s)
+            karo_text::py_text::repr(s)
         )
     };
     if !ok {
@@ -153,7 +153,7 @@ fn changed_questions(root: &Path, number: i128) -> Vec<String> {
     ]);
     // the two places the pages have stood, so that git compares no other directory
     ask.args([QUESTIONS.to_owned(), format!("{OLD_ROOT}/{QUESTIONS}")]);
-    let said = l7r_os::spawn::fed(&mut ask, own).map(|o| o.stdout);
+    let said = karo_os::spawn::fed(&mut ask, own).map(|o| o.stdout);
     let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
     let mut found: Vec<String> = said
         .split(['\0', '\n'])
@@ -190,7 +190,7 @@ fn shown(v: &Value) -> Result<String, String> {
         Value::Null | Value::Bool(false) | Value::String(_) => "-".to_owned(),
         Value::Number(n) if n.as_f64() == Some(0.0) => "-".to_owned(),
         Value::Bool(true) => "1".to_owned(),
-        Value::Number(_) => l7r_text::pyjson::py_str(v),
+        Value::Number(_) => karo_text::pyjson::py_str(v),
         Value::Array(a) if a.is_empty() => "-".to_owned(),
         Value::Object(o) if o.is_empty() => "-".to_owned(),
         _ => {
@@ -391,7 +391,7 @@ pub fn missing_each(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
         if real.parent().and_then(Path::parent).is_none() {
             return Err("IndexError: 1".to_owned());
         }
-        let root = l7r_records::features::lookup::place_of(&real).0;
+        let root = karo_records::features::lookup::place_of(&real).0;
         let (_, miss) = report(&root, d, &mut |r| memo.get(r))?;
         let n = name(d);
         out.push(
@@ -406,7 +406,7 @@ pub fn missing_each(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
 fn raised(why: &str) -> Reply {
     Reply {
         stdout: String::new(),
-        stderr: format!("Traceback (most recent call last):\n  l7r-gate impl-check\n{why}\n"),
+        stderr: format!("Traceback (most recent call last):\n  karo-gate impl-check\n{why}\n"),
         code: 1,
     }
 }
@@ -426,13 +426,13 @@ fn feature_dir(word: &str, root: &Path) -> Result<PathBuf, String> {
         format!("{n:03}-")
     };
     // a feature's directory may stand among the open or the closed, and `feature_dirs` reads both
-    let found = l7r_records::features::feature_dirs(&root.join("specs"))
+    let found = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .find(|d| l7r_records::features::py_name(d).starts_with(&prefix));
+        .find(|d| karo_records::features::py_name(d).starts_with(&prefix));
     Ok(found.unwrap_or(d))
 }
 
-// `l7r-gate impl-check <F | feature dir>` (`make impl-check F=`), `root` the repository whose features and claims it reads.
+// `karo-gate impl-check <F | feature dir>` (`make impl-check F=`), `root` the repository whose features and claims it reads.
 // `<F> --file` files what no standalone task holds ([`file_unheld`]).
 // `--missing-json DIR...` asks [`missing_each`] from a command line and prints one JSON list a directory.
 #[must_use]

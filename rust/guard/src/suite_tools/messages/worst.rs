@@ -18,12 +18,12 @@ use serde_json::json;
 
 use super::Message;
 use crate::guards::{discard_hooks, finished_run_hooks, review_round_hooks, static_runs_hooks};
-use l7r_base::listed as lists;
-use l7r_check_rounds::checks::{self, git_stdout};
-use l7r_hooks::guards::listed_hooks::{KIND, WORST};
-use l7r_os::listed::start;
-use l7r_project::listed::read;
-use l7r_text::layout;
+use karo_base::listed as lists;
+use karo_check_rounds::checks::{self, git_stdout};
+use karo_hooks::guards::listed_hooks::{KIND, WORST};
+use karo_os::listed::start;
+use karo_project::listed::read;
+use karo_text::layout;
 
 // The items each list holds at its worst case: past [`lists::SHOWN`] many times over, a GUESS (the longest list the transcripts showed
 // held 34).
@@ -74,7 +74,7 @@ fn runs() -> Vec<String> {
         let log = if i == 2 {
             "(no file)".to_owned()
         } else {
-            format!("/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/t185/static-{i:02}.log")
+            format!("/tmp/claude-1000/-karo/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/t185/static-{i:02}.log")
         };
         finished_run_hooks::run_said(950_000 + u32::try_from(i).unwrap_or(0), "static", &log)
     })
@@ -89,7 +89,7 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
     // root in no repository keeps its own `.git`
     let git_dir = layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let triggers = many(|i| {
-        format!("reversal:/diagram/.clones/diagram-backlog/rust/guard/command_rules/src/guards/context_cap_hooks/case_{i:02}.rs")
+        format!("reversal:/karo/.clones/karo-backlog/rust/guard/command_rules/src/guards/context_cap_hooks/case_{i:02}.rs")
     });
     let files =
         many(|i| format!("map-data/interactive/assets/modals/sheet/writing-rooms-{i:02}.md"));
@@ -122,7 +122,7 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
             "discard-hooks",
             "refuse",
             discard_hooks::tree_refusal(&[(
-                "/diagram/.clones/diagram-backlog/.worktrees/probe".to_owned(),
+                "/karo/.clones/karo-backlog/.worktrees/probe".to_owned(),
                 files.clone(),
             )]),
         ),

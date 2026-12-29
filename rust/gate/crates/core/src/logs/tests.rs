@@ -10,7 +10,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     crate::ci::fixtures::held(&root, &[]);
     crate::ci::fixtures::git(&root, &["commit", "-q", "--allow-empty", "-m", "a"]);
@@ -18,7 +18,7 @@ fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
 }
 
 fn one_record(root: &Path, log: &str) -> Value {
-    let months: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(root, log))
+    let months: Vec<_> = std::fs::read_dir(karo_records::records::log_dir(root, log))
         .unwrap()
         .flatten()
         .collect();
@@ -66,7 +66,7 @@ fn a_run_is_recorded_with_its_mode_and_stats_and_the_pointer_to_it() {
     assert_eq!(r["tree"].as_str(), tree.to_str());
     let pointer = std::fs::read_to_string(root.join(".git/last-run-record")).unwrap();
     assert!(
-        pointer.contains("/.git/l7r-records/run-log/")
+        pointer.contains("/.git/karo-records/run-log/")
             && pointer.starts_with('/')
             && Path::new(&pointer).is_file()
     );
@@ -105,7 +105,7 @@ fn a_malformed_run_is_refused() {
 fn a_run_or_a_bypass_that_cannot_be_written_says_so() {
     let root = repo("logs-nowrite");
     std::fs::write(
-        l7r_records::records::store(&root),
+        karo_records::records::store(&root),
         "a file where the store goes",
     )
     .unwrap();
@@ -237,7 +237,7 @@ fn a_landing_names_the_task_last_started() {
 #[test]
 fn a_landing_names_its_own_trees_last_start_not_another_worktrees() {
     let root = repo("logs-land-tree");
-    let top = l7r_records::features::marks::places(&root).unwrap().1;
+    let top = karo_records::features::marks::places(&root).unwrap().1;
     let other = root.join("elsewhere");
     std::fs::write(
         root.join("task-starts.jsonl"),
@@ -319,7 +319,7 @@ fn a_float_is_written_as_python_writes_it() {
         (-2.5e-7, "-2.5e-07"),
         (1e100, "1e+100"),
     ] {
-        assert_eq!(l7r_text::pyjson::py_float(f), want);
+        assert_eq!(karo_text::pyjson::py_float(f), want);
     }
 }
 
@@ -336,7 +336,7 @@ fn every_value_is_written_in_its_python_form() {
 
 #[test]
 fn the_json_corners_are_pythons() {
-    assert_eq!(l7r_text::pyjson::py_float(-0.0), "-0.0");
+    assert_eq!(karo_text::pyjson::py_float(-0.0), "-0.0");
     // DEL escaped, as Python's `ensure_ascii` escapes it
     assert_eq!(super::one_line(&json!("del\u{7f}")), "\"del\\u007f\"");
     assert_eq!(super::one_line_utf8(&json!("del\u{7f}")), "\"del\u{7f}\"");

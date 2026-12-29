@@ -1,6 +1,6 @@
-// The verbs whose steps are told in the event log, a `Phase` line each (`l7r_os::steps`): each step ends where the next begins, so the
+// The verbs whose steps are told in the event log, a `Phase` line each (`karo_os::steps`): each step ends where the next begins, so the
 // command has no second without a name, from the start of the make that ran it. The verb's own code names a step with
-// `l7r_os::steps::at`, as `<command>:<step>`. The first, `<command>:start`, is what ran before this program: make's reading of its files
+// `karo_os::steps::at`, as `<command>:<step>`. The first, `<command>:start`, is what ran before this program: make's reading of its files
 // and the launcher.
 // PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
 
@@ -8,9 +8,9 @@ use std::ffi::OsString;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::steps;
-use l7r_gate_core::Reply;
-use l7r_text::env::Rooted;
+use karo_event_log::guards::event_log_hooks::steps;
+use karo_gate_core::Reply;
+use karo_text::env::Rooted;
 
 // The words a command line opens with, and the command it is.
 const WALKED: [(&[&str], &str); 4] = [
@@ -34,22 +34,22 @@ pub(super) fn by_name(args: &[OsString], go: impl FnOnce() -> Reply) -> Reply {
     let Some(name) = command(args) else {
         return go();
     };
-    let root = Rooted::process(l7r_gate_tree::top());
+    let root = Rooted::process(karo_gate_tree::top());
     under(&root, Path::new("/proc"), name, go)
 }
 
 fn under(root: &Rooted, proc: &Path, name: &str, go: impl FnOnce() -> Reply) -> Reply {
     let own = std::process::id();
-    let first = l7r_base::make::outermost(proc, own).unwrap_or(own);
+    let first = karo_base::make::outermost(proc, own).unwrap_or(own);
     let began = steps::began(proc, first).unwrap_or_else(SystemTime::now);
-    let make = l7r_base::make::outermost_goal(proc, own).unwrap_or_default();
+    let make = karo_base::make::outermost_goal(proc, own).unwrap_or_default();
     let write = steps::writer(root, "gate", &make, serde_json::Map::new());
     let first = format!("{name}:start");
     let go = || {
-        l7r_os::steps::at(&format!("{name}:read"));
+        karo_os::steps::at(&format!("{name}:read"));
         go()
     };
-    l7r_os::steps::walk((&first, began), write, go, |r| r.code)
+    karo_os::steps::walk((&first, began), write, go, |r| r.code)
 }
 
 #[cfg(test)]
@@ -79,12 +79,12 @@ mod tests {
     // Would catch a command whose start, a step of its code or its last step with its code goes unwritten.
     #[test]
     fn a_command_s_steps_are_written_from_its_start_to_its_end() {
-        let dir = l7r_os::tempdir::TempDir::new("walked");
+        let dir = karo_os::tempdir::TempDir::new("walked");
         let events = dir.join("events");
         std::fs::create_dir_all(&events).unwrap();
-        let root = Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", events.to_str().unwrap())]);
+        let root = Rooted::with(dir.path(), &[("KARO_EVENTS_DIR", events.to_str().unwrap())]);
         let done = under(&root, Path::new("/proc"), "decide", || {
-            l7r_os::steps::at("decide:lint");
+            karo_os::steps::at("decide:lint");
             Reply {
                 stdout: String::new(),
                 stderr: String::new(),

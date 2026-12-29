@@ -8,7 +8,7 @@ seems to.
     trial of level 0 measured them.
   - The guard's crates stood at 2 because a test held the guards run at a session's stop to one second in its own build. That test asks the
     shipped guard now. Seven of the eight took 1,185 s of processor to compile from nothing at 2 and take 170 at 0, for suites 7 s dearer
-    together; the eighth, `l7r_guard_command_rules`, took 115 to 145 and takes 18.
+    together; the eighth, `karo_guard_command_rules`, took 115 to 145 and takes 18.
   - `minijinja` is at 0 because the status line's template alone runs in it, once a refresh, so its compile is what it costs.
   - The crates the guard shares with the gate are at 0, though their tests were measured at about three times the processor time there
     and the guard's at about twice. Whether to raise them is an open task.
@@ -47,7 +47,7 @@ seems to.
     cache may not have it, and the builder would compile it again.
   - A library that does not compile in the fill fails nothing: the batch's tests have passed, and the tree that needs it says so.
   - Each compile stays cargo's own descendant, on the build's own places, and ends with the build.
-  - Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
+  - Back-out: `echo off > ~/.cache/karo-build-slots/shared-build`.
 - `few_lints_allowed`: clippy with both sets denied took the place of the Python linter.
   - `similar_names` and `case_sensitive_file_extension_comparisons` were 7 of the 46 places the automatic lint fix left over four days,
     each a builder's work by hand for no reader's gain: the tree's own files are all named in lower case.

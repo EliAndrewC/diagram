@@ -12,9 +12,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_os::iso;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::falsy;
+use karo_os::iso;
+use karo_text::py_text::strip;
+use karo_text::pyjson::falsy;
 
 // A JSON line's `message`, where it is an object.
 fn message(d: &Value) -> Option<&serde_json::Map<String, Value>> {
@@ -309,7 +309,7 @@ pub fn last_cells(agent: &str, root: &Path) -> Result<String, String> {
 // Where the file cannot be read or is not UTF-8.
 pub fn read_segments(path: &Path) -> Result<Vec<Vec<String>>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    Ok(segments(&l7r_text::py_text::py_lines(&text)))
+    Ok(segments(&karo_text::py_text::py_lines(&text)))
 }
 
 #[cfg(test)]

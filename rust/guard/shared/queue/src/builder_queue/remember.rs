@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane::lane_log;
+use karo_lane::lane_log;
 
 // Whether `skip` names `n` whole: `461 T8` passes over no `461 T83`.
 pub(super) fn named(skip: &str, n: &str) -> bool {
@@ -30,13 +30,13 @@ fn word(line: &str, n: &str) -> bool {
 // line naming none adds nothing. The owed list is read once, and only for a line naming an `r<n>`. The trees are [`Self::trees`]'s.
 pub(super) struct Waits<'a> {
     common: &'a Path,
-    held: &'a [l7r_text::builder_pool::Tree],
+    held: &'a [karo_text::builder_pool::Tree],
     owed: Option<Vec<String>>,
 }
 
 impl<'a> Waits<'a> {
     // Over the git common directory `common`, `held` the pool's trees (a free one is left out).
-    pub(super) fn new(common: &'a Path, held: &'a [l7r_text::builder_pool::Tree]) -> Self {
+    pub(super) fn new(common: &'a Path, held: &'a [karo_text::builder_pool::Tree]) -> Self {
         Self {
             common,
             held,
@@ -102,7 +102,7 @@ impl<'a> Waits<'a> {
 }
 
 // A TASK'S STATE as a remembered `SCHED_OK` stands over it: its handout command, then each hand-in ref naming it
-// ([`l7r_lane::task_refs::read`], a done ref or a task branch) with its commit and its hand-in's state on the lane
+// ([`karo_lane::task_refs::read`], a done ref or a task branch) with its commit and its hand-in's state on the lane
 // ([`lane_log::HandInState`]; `origin/main` is not asked, as in [`lane_log::waiting_unasked`]). So the pass ends when its hand-in
 // moves - a ref made or deleted, a batch formed over it, an ejection, a landing - which the command alone would not show. The state
 // is kept and not a count of the log's lines naming the commit, since each `run` and `push` of its batch names it again while its
@@ -112,7 +112,7 @@ pub(super) struct HandIns<'a> {
     clone: &'a Path,
     all: &'a [lane_log::HandIn],
     lane: &'a [serde_json::Value],
-    read: Option<Vec<(l7r_lane::task_refs::TaskRef, lane_log::HandInState)>>,
+    read: Option<Vec<(karo_lane::task_refs::TaskRef, lane_log::HandInState)>>,
 }
 
 impl<'a> HandIns<'a> {
@@ -133,7 +133,7 @@ impl<'a> HandIns<'a> {
     pub(super) fn state(&mut self, key: &str, task: &str, command: &str) -> String {
         let (clone, all, lane) = (self.clone, self.all, self.lane);
         let refs = self.read.get_or_insert_with(|| on_lane(clone, all, lane));
-        let (f, t) = l7r_text::names::own(key, task);
+        let (f, t) = karo_text::names::own(key, task);
         let name = format!("{f}-{t}");
         let mut out = command.to_owned();
         for (r, state) in refs.iter().filter(|(r, _)| r.name == name) {
@@ -150,8 +150,8 @@ fn on_lane(
     clone: &Path,
     all: &[lane_log::HandIn],
     log: &[serde_json::Value],
-) -> Vec<(l7r_lane::task_refs::TaskRef, lane_log::HandInState)> {
-    let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
+) -> Vec<(karo_lane::task_refs::TaskRef, lane_log::HandInState)> {
+    let refs = karo_lane::task_refs::read(clone).unwrap_or_default();
     let mine: Vec<lane_log::HandIn> = refs
         .iter()
         .map(|r| {

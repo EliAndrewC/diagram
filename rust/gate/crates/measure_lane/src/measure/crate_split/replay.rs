@@ -14,7 +14,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_gate_core::record::args::{parse, Spec};
 
 use super::{output, Refused};
 

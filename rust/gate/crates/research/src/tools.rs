@@ -1,6 +1,6 @@
 // The record's site and its small tools as commands: `make record` and render-sync's stamped build ([`site`]), `make glossary`
 // ([`glossary`]), `make footnote-census` ([`census`]), `make source-tags-contract` ([`contract`]), and the checks whose last pass is
-// kept ([`memo`]). `l7r-gate record <verb>` (the `record` crate) dispatches here, and the push asks [`memo::cli`] in process, which runs
+// kept ([`memo`]). `karo-gate record <verb>` (the `record` crate) dispatches here, and the push asks [`memo::cli`] in process, which runs
 // [`site::check`] and [`glossary::check`] or replays their last pass.
 //
 // Each command returns [`Run`]: `Ok` the reply it means to give, a refusal included; `Err` a failure it does not handle, which [`reply`]
@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use crate::Error;
 
@@ -35,7 +35,7 @@ pub fn said(stdout: impl Into<String>, stderr: impl Into<String>, code: i32) -> 
 pub fn usage(verb: &str, complaint: &str) -> Reply {
     said(
         "",
-        format!("l7r-gate record {verb}: error: {complaint}\n"),
+        format!("karo-gate record {verb}: error: {complaint}\n"),
         2,
     )
 }
@@ -54,7 +54,7 @@ pub fn py_str(e: &Error) -> String {
         && ((e.message.starts_with('\'') && e.message.ends_with('\''))
             || (e.message.starts_with('"') && e.message.ends_with('"')));
     if e.kind == "KeyError" && !quoted {
-        l7r_text::py_text::repr(&e.message)
+        karo_text::py_text::repr(&e.message)
     } else {
         e.message.clone()
     }
@@ -77,7 +77,7 @@ pub fn program_id() -> String {
 pub fn tree_of(cwd: &Path) -> PathBuf {
     let mut ask = std::process::Command::new("git");
     ask.args(["rev-parse", "--show-toplevel"]).current_dir(cwd);
-    let out = l7r_os::spawn::output(&mut ask);
+    let out = karo_os::spawn::output(&mut ask);
     out.ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())

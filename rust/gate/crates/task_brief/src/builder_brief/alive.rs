@@ -1,16 +1,16 @@
 // A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED, or two builders would work one tree: `make builder-status` can say
 // nothing is live while the first builder still writes its transcript. A brief whose tasks a pool tree already holds is refused
 // where a builder of the asking session (`CLAUDE_CODE_SESSION_ID`) whose brief names that tree moved its transcript within
-// `l7r_lane_facts::builder_brief::live::LIVE_SECS`; `HOLDER_OK` is its escape. The brief of the lane's runner is no hand brief
+// `karo_lane_facts::builder_brief::live::LIVE_SECS`; `HOLDER_OK` is its escape. The brief of the lane's runner is no hand brief
 // (`run_held` holds the session's brief over the runner's builder).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_lane_facts::{
+use karo_lane_facts::{
     builder_brief::live::live, builder_brief::live::session_dir, builder_brief::live::LIVE_SECS,
 };
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use crate::builder_tree::Env;
 
@@ -34,7 +34,7 @@ pub fn holder(key: &str, tasks: &[String], common: &Path, env: &Env) -> Result<S
     let Some(b) = found.iter().find(|b| b.marker.tree == held.tree) else {
         return Ok(String::new());
     };
-    if l7r_base::escape::enough(&env.holder_ok) {
+    if karo_base::escape::enough(&env.holder_ok) {
         return Ok(format!(
             "builder-brief: {} is held by a live builder of this session, {}; briefed again on HOLDER_OK: {}\n",
             held.tree.display(),

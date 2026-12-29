@@ -11,7 +11,7 @@
 // `PLAN_REVIEWED_BEFORE_TICK.blocks_judged` (`status`), `PLAN_REVIEWED_BEFORE_TICK.reviewer_records` (`record`) and
 // `PLAN_REVIEWED_BEFORE_TICK.builder_tier` ([`tier_review_owed`]).
 //
-// `make tick` and `make task-start` ask it in process (`l7r-gate tick`, `l7r-gate task-start`, the task gate's crate).
+// `make tick` and `make task-start` ask it in process (`karo-gate tick`, `karo-gate task-start`, the task gate's crate).
 
 mod approach;
 pub use approach::tooling_line;
@@ -61,9 +61,9 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use l7r_base::{escape, sha256};
-use l7r_os::log::{civil, write as log_write, Entry};
-use l7r_records::features::review_record;
+use karo_base::{escape, sha256};
+use karo_os::log::{civil, write as log_write, Entry};
+use karo_records::features::review_record;
 use serde_json::{json, Value};
 
 pub use history::blobs;
@@ -79,9 +79,9 @@ pub use status::{unwritten, Shared};
 use task::resolve;
 pub use task::{newly_held, standalone_held, touched_features, unreviewed};
 
-pub use l7r_gate_core::plan::*;
+pub use karo_gate_core::plan::*;
 
-const BUNDLES: &str = "/tmp/l7r-check";
+const BUNDLES: &str = "/tmp/karo-check";
 
 fn clock() -> (i64, u32, u32, u64, u64, u64) {
     civil(
@@ -137,18 +137,18 @@ fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
     json!({"feature": feature, "rule": rule, "blocks": blocks})
 }
 
-// The reason is kept in the run records' store (`l7r_records::records`, the clone's `l7r-records/bypass-log/`), which `make audit` lists
+// The reason is kept in the run records' store (`karo_records::records`, the clone's `karo-records/bypass-log/`), which `make audit` lists
 // and `scripts/state-sync.sh` carries; a tree with no git directory records nothing. `held` is what the plan gate listed where
 // `PLAN_REVIEW_OK` was honored ([`held_row`]): the reason is the session's wording, often a standing one carried from push to push that
 // names a cause the gate never had, so a reader classifies an escape by `held`. `task` is the task a tick asked for (none at a push, which
 // asks no one task): the place names only the feature, so without it `make audit` could not count a tick's escapes by the task that owned
 // what was held.
 fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>, task: Option<&str>) {
-    if !l7r_check_rounds::checks::common_dir(root).is_dir() {
+    if !karo_check_rounds::checks::common_dir(root).is_dir() {
         return;
     }
     let (y, mo, d, h, mi, s) = clock();
-    let dir = l7r_records::records::log_dir(root, l7r_records::records::BYPASS)
+    let dir = karo_records::records::log_dir(root, karo_records::records::BYPASS)
         .join(format!("{y:04}-{mo:02}"));
     let _ = std::fs::create_dir_all(&dir);
     let commit = git_line(root, &["rev-parse", "--short", "HEAD"]);
@@ -290,7 +290,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         let named = missing.unwrap_or_else(|| words[2].clone());
         // At a review tier past the builder's, a builder's task owes no plan section and no `make decide`: its commit's Decisions list is
         // what the tier's batched review reads (`tier_review_owed`).
-        let tier = l7r_lane_facts::knobs::review_tier_at(root);
+        let tier = karo_lane_facts::knobs::review_tier_at(root);
         if verb == "decide" && !tier.at_builder() {
             return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
         }
@@ -302,10 +302,10 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     if verb == "section-sha" {
         return said(digest(section.as_bytes()) + "\n");
     }
-    let top = l7r_records::features::lookup::place_of(&dir).0;
+    let top = karo_records::features::lookup::place_of(&dir).0;
     // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
-    l7r_os::steps::at("decide:lint");
+    karo_os::steps::at("decide:lint");
     let small = small::held(&top, &section);
     let mut found = lint::decide_findings(&dir, &section, &members);
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
@@ -321,7 +321,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     }
     // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
     // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
-    l7r_os::steps::at("decide:approach");
+    karo_os::steps::at("decide:approach");
     let mut checklist: Vec<String> = members
         .iter()
         .filter_map(|t| approach::refusal_of(&dir, &top, t, None, small.is_none()))
@@ -341,7 +341,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
-    l7r_os::steps::at("decide:questions");
+    karo_os::steps::at("decide:questions");
     let ask = if small.is_none() {
         questions::refusal
     } else {
@@ -361,14 +361,14 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             .filter_map(|(_, t, _)| ask(t, Some(&lead))),
     );
     // its process rule and the questions on a process change (`questions/answers/change.rs`)
-    l7r_os::steps::at("decide:change");
+    karo_os::steps::at("decide:change");
     let change = |t: &str, host: Option<&str>| questions::change_refusal(&top, &dir, t, host);
     checklist.extend(members.iter().filter_map(|t| change(t, None)));
     let within = inside::named(&section);
     let within = within.iter().filter(|(_, t, _)| !members.contains(t));
     checklist.extend(within.filter_map(|(_, t, _)| change(t, Some(&lead))));
     let shown = members.join(", ");
-    l7r_os::steps::at("decide:checklist");
+    karo_os::steps::at("decide:checklist");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
         &dir,
@@ -378,7 +378,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         (!checklist.is_empty()).then(|| checklist.join("; ")),
     );
     if !why.is_empty() {
-        l7r_os::steps::at("decide:size");
+        karo_os::steps::at("decide:size");
         // the size first, since it is why the rest is asked
         let size = small::not_small(&top, &section);
         let told = size
@@ -394,7 +394,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             defer::record(&top, &dir, t, reason);
         }
     }
-    l7r_os::steps::at("decide:rule");
+    karo_os::steps::at("decide:rule");
     let unasked = checklist::said(&section, &shown);
     let changed = checklist::changed(&top);
     let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
@@ -429,7 +429,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         Err(why) => return fail(why + "\n", 1),
         Ok(all) => all,
     };
-    l7r_os::steps::at("decide:bundle");
+    karo_os::steps::at("decide:bundle");
     let prompt = if let Some(words) = &unasked {
         Ok(if rules.is_empty() {
             words.clone()
@@ -475,7 +475,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             } else {
                 KEPT
             };
-            l7r_os::steps::at("decide:told");
+            karo_os::steps::at("decide:told");
             let owed = rule::hand_in_owes(&once::text(&dir.join("tasks.md")), &members);
             let tried: String = members
                 .iter()
@@ -564,7 +564,7 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
         Err(thin) => return fail(thin, 2),
         Ok(taken) => taken,
     };
-    let top = &l7r_records::features::lookup::place_of(&dir).0;
+    let top = &karo_records::features::lookup::place_of(&dir).0;
     // A section decided under DEFER_FORM_OK keeps it when its block changes; the guard log is read only for a block that asks, since it is
     // read whole.
     let decided = std::cell::OnceCell::new();
@@ -727,7 +727,7 @@ fn approach_verb(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::R
         }
         (Some("ruled"), 2) => approach::ruled(root, &words[1], None),
         (Some("owe-in-flight"), 3) => approach::owe_in_flight(root, &words[1], &words[2], None),
-        _ => return fail("usage: l7r-gate plan approach owed <feature> <task> | ruled <trigger> | owe-in-flight <trigger> <part> | withdraw <feature> <task> <trigger> (APPROACH_WHY=\"<reason>\")\n", 2),
+        _ => return fail("usage: karo-gate plan approach owed <feature> <task> | ruled <trigger> | owe-in-flight <trigger> <part> | withdraw <feature> <task> <trigger> (APPROACH_WHY=\"<reason>\")\n", 2),
     };
     crate::stamp::record_for(root, approach::USAGE_LOG_TOOL, "passed");
     said(answer.map_or(String::new(), |m| m + "\n"))
@@ -739,7 +739,7 @@ pub fn owe_in_flight(root: &Path, trigger: &str, part: &str) -> Option<String> {
     approach::owe_in_flight(root, trigger, part, None)
 }
 
-// `l7r-gate plan door bypass-record <root> <place> <why> [range]` is `plan-gate.sh`'s record of a push's `PLAN_REVIEW_OK`, with what the
+// `karo-gate plan door bypass-record <root> <place> <why> [range]` is `plan-gate.sh`'s record of a push's `PLAN_REVIEW_OK`, with what the
 // gate holds over `range`; `plan door active-task <root>` is the review-round guard's question (`review_round_hooks.rs`). These two callers
 // run the binary; `make tick` and `make task-start` ask the plan gate in process.
 fn door(words: &[String]) -> crate::Reply {
@@ -749,7 +749,7 @@ fn door(words: &[String]) -> crate::Reply {
             let root = Path::new(word(1));
             let held = words
                 .get(4)
-                .map(|range| Value::from(push_holds(root, range, environment("L7R_LANE_BATCH").as_deref())));
+                .map(|range| Value::from(push_holds(root, range, environment("KARO_LANE_BATCH").as_deref())));
             bypass_record(root, word(2), word(3), held, None);
             said("")
         }
@@ -761,7 +761,7 @@ fn door(words: &[String]) -> crate::Reply {
             ))
         }
         _ => fail(
-            "usage: l7r-gate plan door bypass-record <root> <place> <why> [range] | active-task <root>\n",
+            "usage: karo-gate plan door bypass-record <root> <place> <why> [range] | active-task <root>\n",
             2,
         ),
     }
@@ -806,7 +806,7 @@ pub use status::section_blocked;
 // holds the gate never applied, and `make audit` would list the wrong ones.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
-    let tier = l7r_lane_facts::knobs::review_tier_at(root);
+    let tier = karo_lane_facts::knobs::review_tier_at(root);
     if tier.at_builder() {
         return task::push_held(root, range, "HEAD")
             .iter()
@@ -819,8 +819,8 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
         .collect()
 }
 
-// The usage line `answer` gives for words it does not take, the three verbs `l7r_gate_plan_procedure` answers above it among them.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
+// The usage line `answer` gives for words it does not take, the three verbs `karo_gate_plan_procedure` answers above it among them.
+pub(super) const USAGE: &str = "usage: karo-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -914,7 +914,7 @@ fn answer(
         }
         ("slim" | "archive" | "delta" | "split", 2) => {
             let Some(dir) =
-                resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
+                resolve(&words[1], root).filter(|d| karo_records::features::spec_dir::has_plan(d))
             else {
                 return fail(
                     format!("{verb}: no single feature {} with a plan.md\n", words[1]),
@@ -937,8 +937,8 @@ fn answer(
                     let name = dir.file_name().unwrap_or_default().to_string_lossy();
                     // Folded into parts and staged, as the tick does both.
                     // PROCESS: PLAN_READ_BY_SECTION.cut_when
-                    if let Err(why) = l7r_records::features::archive::fold(&dir, false)
-                        .and_then(|_| l7r_records::features::archive::stage(&dir))
+                    if let Err(why) = karo_records::features::archive::fold(&dir, false)
+                        .and_then(|_| karo_records::features::archive::stage(&dir))
                     {
                         return fail(format!("plan-archive: {why}\n"), 1);
                     }
@@ -960,7 +960,7 @@ fn answer(
             let range = words
                 .get(1)
                 .cloned()
-                .unwrap_or_else(|| l7r_gate_core::delta_base::range(root));
+                .unwrap_or_else(|| karo_gate_core::delta_base::range(root));
             // The builder's plan reviews, or past its tier the tier's review and the procedure close-outs.
             let found = procedure::push_rows(root, &range);
             let lines: Vec<String> = found
@@ -986,15 +986,15 @@ pub fn replaces_plan_review(spec_dir: &Path, task: &str) -> bool {
 
 // What the plan gate owes at a review tier past the builder's - each row, its rule and its reason, as [`task::push_owed`]'s rows. A
 // builder's task owes no plan section there; the tier's one batched review is owed in its place, and this asks it of the push the lane
-// makes for a batch (`L7R_LANE_BATCH`, which the lane's landing is given): [`tier_review_owed_for`].
+// makes for a batch (`KARO_LANE_BATCH`, which the lane's landing is given): [`tier_review_owed_for`].
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 #[must_use]
 pub fn tier_review_owed(
     root: &Path,
     _range: &str,
-    tier: l7r_lane_facts::knobs::ReviewTier,
+    tier: karo_lane_facts::knobs::ReviewTier,
 ) -> Vec<(String, &'static str, String)> {
-    tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
+    tier_review_owed_for(root, tier, environment("KARO_LANE_BATCH").as_deref())
 }
 
 // [`tier_review_owed`] for the lane's `batch`: where `review-tier` is `develop-to-main` and the lane's log
@@ -1008,18 +1008,18 @@ pub fn tier_review_owed(
 #[must_use]
 pub fn tier_review_owed_for(
     root: &Path,
-    tier: l7r_lane_facts::knobs::ReviewTier,
+    tier: karo_lane_facts::knobs::ReviewTier,
     batch: Option<&str>,
 ) -> Vec<(String, &'static str, String)> {
-    use l7r_gate_reviews::reviews::tier_review::{self, State};
-    if tier == l7r_lane_facts::knobs::ReviewTier::Builder {
+    use karo_gate_reviews::reviews::tier_review::{self, State};
+    if tier == karo_lane_facts::knobs::ReviewTier::Builder {
         return Vec::new();
     }
-    let (Some(batch), Some(common)) = (batch, l7r_lane_facts::knobs::common_of(root)) else {
+    let (Some(batch), Some(common)) = (batch, karo_lane_facts::knobs::common_of(root)) else {
         return Vec::new();
     };
-    let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
-    let batches = l7r_lane::lane_log::batches(&lane);
+    let lane = karo_lane::lane_log::lines_of(&karo_lane::lane_log::write::path(&common));
+    let batches = karo_lane::lane_log::batches(&lane);
     let Some(first) = batches
         .iter()
         .find(|b| b.id == batch)
@@ -1029,7 +1029,7 @@ pub fn tier_review_owed_for(
         return Vec::new();
     };
     let row = format!("lane batch {batch}");
-    if tier == l7r_lane_facts::knobs::ReviewTier::StagedToDevelop {
+    if tier == karo_lane_facts::knobs::ReviewTier::StagedToDevelop {
         return staged_review_owed(&common, &lane, &first["snapshot"], row);
     }
     match tier_review::standing(&common, batch) {
@@ -1050,7 +1050,7 @@ fn staged_review_owed(
     snapshot: &serde_json::Value,
     row: String,
 ) -> Vec<(String, &'static str, String)> {
-    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    use karo_gate_reviews::reviews::tier_review::{self, State};
     let moved = lane.iter().rev().find(|l| {
         l["event"] == "moved"
             && l["tier"] == "check"
@@ -1099,14 +1099,14 @@ pub fn approach_ruled(root: &Path, trigger: &str) -> Option<String> {
     approach::ruled(root, trigger, None)
 }
 
-// The round arbiter's accept as the plan's verdict: the blocks recorded CLEAR, for `l7r-gate arbiter`, which has just written the ruling
+// The round arbiter's accept as the plan's verdict: the blocks recorded CLEAR, for `karo-gate arbiter`, which has just written the ruling
 // this reads.
 #[must_use]
 pub fn arbiter_accept_listed(dir: &Path, trigger: &str) -> Accepted {
     record::arbiter_accept(dir, trigger, None).unwrap_or_default()
 }
 
-// [`record::nit::arbiter_nit`], for `l7r-gate arbiter nit`.
+// [`record::nit::arbiter_nit`], for `karo-gate arbiter nit`.
 //
 // # Errors
 // A section that holds more than the fix, or the record that could not be written.
@@ -1119,7 +1119,7 @@ pub fn arbiter_nit_listed(
     record::nit::arbiter_nit(dir, trigger, old, new)
 }
 
-// `l7r-gate plan <verb> ...`.
+// `karo-gate plan <verb> ...`.
 pub fn cli(words: &[String], root: &Path) -> crate::Reply {
     answer(
         words,

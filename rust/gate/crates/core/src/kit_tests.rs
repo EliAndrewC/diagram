@@ -22,7 +22,7 @@ fn the_fixtures_build_a_repository_and_a_check_state() {
     assert_eq!(
         crate::record::bundle::default_root(),
         std::env::temp_dir().join(format!(
-            "l7r-test-scratch/l7r-l7r-check-tests-p{}-0",
+            "karo-test-scratch/karo-karo-check-tests-p{}-0",
             std::process::id()
         ))
     );

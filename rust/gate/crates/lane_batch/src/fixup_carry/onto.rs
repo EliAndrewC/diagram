@@ -8,8 +8,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{self, Swap, STAGING};
-use l7r_gate_land_carry::carry::relaid;
+use karo_gate_land_base::branches::{self, Swap, STAGING};
+use karo_gate_land_carry::carry::relaid;
 
 use super::{conflicts, git, scratch, stands, Ended, TRIES};
 
@@ -117,7 +117,7 @@ pub(super) fn heading(fix: &Ended, id: &str, how: &str, subject: &str) -> String
         "lane-end: batch {id}'s fix-up {} {} - {}\n\nThe batch ended {how}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
         fix.repair,
         // the mark by which a hand-in's listing and the routine moot know the carry
-        l7r_gate_task_base::carried::mark(&fix.commit),
+        karo_gate_task_base::carried::mark(&fix.commit),
         subject.trim()
     )
 }

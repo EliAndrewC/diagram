@@ -69,6 +69,6 @@ EDIT: none - the sentence is held wording. Saying on the Depiction tab that the 
 ---
 
 Bundles judged:
-- /tmp/l7r-check/p7c-modal-form/01-sheet-barracks/MANIFEST.md
-- /tmp/l7r-check/p7c-modal-form/02-sheet-karo-s-house/MANIFEST.md
-- /tmp/l7r-check/p7c-modal-form/03-sheet-retainers-quarters/MANIFEST.md
+- /tmp/karo-check/p7c-modal-form/01-sheet-barracks/MANIFEST.md
+- /tmp/karo-check/p7c-modal-form/02-sheet-karo-s-house/MANIFEST.md
+- /tmp/karo-check/p7c-modal-form/03-sheet-retainers-quarters/MANIFEST.md

@@ -2,7 +2,7 @@
 // (`rust/gate/crates/rustc/src/rustc/git_starts.rs`), and goes on; the line is read and filed as every such finding is (`ruled.rs`).
 // PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::Value;
 
 use super::beside::Files;
@@ -36,7 +36,7 @@ fn filing(krate: &str, id: &str, records: &[Value]) -> Filing {
         mark: format!("git-tests {krate}"),
         title: format!("{krate} holds no more tests that start the real git than its modules may"),
         note: format!("in {id}, whole: {}", said.join(", ")),
-        asks: format!("Hand the code its values, or hold the repository in memory (`l7r_gate_core::ci::fixtures::held_repo`, in a guard `l7r_os::testkit::git::run`). `make test-times CRATE={krate} GIT=1` counts them."),
+        asks: format!("Hand the code its values, or hold the repository in memory (`karo_gate_core::ci::fixtures::held_repo`, in a guard `karo_os::testkit::git::run`). `make test-times CRATE={krate} GIT=1` counts them."),
         rule: "serves TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few".to_owned(),
         ..Filing::default()
     }

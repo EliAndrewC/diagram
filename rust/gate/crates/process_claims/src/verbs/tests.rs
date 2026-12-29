@@ -50,7 +50,7 @@ fn a_line_that_cannot_be_read_is_a_usage_error() {
 
 #[test]
 fn a_command_is_run_at_its_base_refused_by_its_crate_or_its_failure_printed() {
-    let root = l7r_gate_core::checks::scratch("claims-verbs");
+    let root = karo_gate_core::checks::scratch("claims-verbs");
     let at = format!("--root={}", root.display());
     let ask = |refused: Option<&str>, more: &[&str]| {
         let args = [&[at.as_str()], more, &["go"]].concat();
@@ -67,7 +67,7 @@ fn a_command_is_run_at_its_base_refused_by_its_crate_or_its_failure_printed() {
     let refused = ask(Some("not so"), &[]);
     assert_eq!(
         (refused.code, refused.stderr.as_str()),
-        (2, "l7r-gate claims go: not so\n")
+        (2, "karo-gate claims go: not so\n")
     );
     for more in [&[][..], &["--delta-base=abc"]] {
         let got = ask(None, more);

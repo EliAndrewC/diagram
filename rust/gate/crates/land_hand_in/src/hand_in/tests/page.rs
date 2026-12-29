@@ -4,8 +4,8 @@
 
 use super::super::run;
 use super::{clear, commit, done, git, handed_at_head, landed, pool, DONE};
-use l7r_gate_cohort::make_docs;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_cohort::make_docs;
+use karo_gate_core::ci::fixtures::put;
 
 const BASE: &str = "all: ## [tests] the base\n\t@echo base\n";
 const PAGE: &str = "docs/generated/make-targets.html";
@@ -14,7 +14,7 @@ const PAGE: &str = "docs/generated/make-targets.html";
 fn with_page(
     tag: &str,
 ) -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     std::path::PathBuf,
     std::path::PathBuf,
 ) {
@@ -101,7 +101,7 @@ fn a_hand_in_that_leaves_the_makefile_alone_leaves_the_page_alone() {
 #[test]
 fn a_page_that_cannot_be_written_is_left_to_the_checks_that_read_it() {
     // a delta that deletes the Makefile names it, and the page cannot be read from a Makefile that is gone: nothing written, nothing said
-    let dir = l7r_os::tempdir::TempDir::new("hand-in-page-gone");
+    let dir = karo_os::tempdir::TempDir::new("hand-in-page-gone");
     let staged = ["Makefile".to_owned()];
     assert_eq!(super::super::page::regenerated(dir.path(), &staged), "");
     assert!(!dir.path().join(PAGE).exists());

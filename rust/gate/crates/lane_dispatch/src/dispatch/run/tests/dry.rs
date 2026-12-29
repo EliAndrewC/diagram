@@ -3,12 +3,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_task_base::testkit::OPEN_SPEC;
-use l7r_lane::lane_wake::take_unread;
-use l7r_lane::pool_hold;
-use l7r_lane::tiers::{set, RUN_DISPATCH};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_task_base::testkit::OPEN_SPEC;
+use karo_lane::lane_wake::take_unread;
+use karo_lane::pool_hold;
+use karo_lane::tiers::{set, RUN_DISPATCH};
+use karo_text::builder_pool::{self, Tree};
 use serde_json::Value;
 
 use super::super::dry::{said, DRY};
@@ -30,7 +30,7 @@ fn world(tag: &str, held: usize) -> (Stand, PathBuf) {
         "T5 docs/f5.md",
         "T6 [kind: docs/tooling] docs/f6.md",
     ];
-    l7r_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/451-x", &tasks);
+    karo_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/451-x", &tasks);
     put(t.path(), "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);
@@ -110,7 +110,7 @@ fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
     let soft = pool_hold::Pause {
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: NOW.to_owned(),
-        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
             account: "499-t40-none".to_owned(),
             usage: 100.0,
             cap: 100.0,
@@ -183,13 +183,13 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     use super::super::{handouts_until, tells, LISTED};
     let (t, common) = world("s2641-pass", 0);
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
-    set(t.path(), l7r_lane::tiers::BUILDER_COUNT, "3", BY).unwrap();
+    set(t.path(), karo_lane::tiers::BUILDER_COUNT, "3", BY).unwrap();
     // b1 is at T1, whose file T2 to T5 touch too
     let all = ["T1", "T2", "T3", "T4", "T5"];
     let all = all.map(|n| format!("- [ ] {n} [touches: docs/f1.md] one\n"));
     let home = t.path().join("specs/open/features/451-x");
     std::fs::remove_dir_all(home.join("tasks")).unwrap();
-    l7r_os::testkit::tasks::put(&home, &all.concat());
+    karo_os::testkit::tasks::put(&home, &all.concat());
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "one file"]);
     git(t.path(), &["branch", "-f", "staging"]);
@@ -198,7 +198,7 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     trees[0].tasks = vec!["T1".to_owned()];
     builder_pool::write(&common, &trees).unwrap();
     run_list(&common, &["451 T1", "451 T2", "451 T3"], "u1");
-    let ranked = l7r_queue::builder_queue::policy::kept::made;
+    let ranked = karo_queue::builder_queue::policy::kept::made;
     let before = ranked();
     let pass = || handouts_until(&common, &|_| None, NOW, &|| false);
     let _ = pass();
@@ -215,8 +215,8 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     let _ = pass();
     assert_eq!(places().len(), 1);
     pool_hold::run::clear(&common).unwrap();
-    l7r_lane::pool_hold::designated::change(&common, |d| {
-        *d = Some(l7r_lane::pool_hold::designated::Designated {
+    karo_lane::pool_hold::designated::change(&common, |d| {
+        *d = Some(karo_lane::pool_hold::designated::Designated {
             names: vec!["451 T1".to_owned(), "451 T3".to_owned()],
             ..Default::default()
         });
@@ -227,7 +227,7 @@ fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
     let only = "451 T3 overlaps 451 T1's held tree at docs/f1.md";
     assert_eq!(last, serde_json::json!([only]));
     // the tells say the lists, where the runner starts the builders
-    l7r_lane::pool_hold::designated::change(&common, |d| *d = None).unwrap();
+    karo_lane::pool_hold::designated::change(&common, |d| *d = None).unwrap();
     run_list(&common, &["451 T2"], "u2");
     let _ = tells(&common, &|_| None, NOW, &|| false);
     assert_eq!(moves_named(&common, LISTED).len(), 1);

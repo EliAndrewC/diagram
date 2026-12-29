@@ -1,5 +1,5 @@
 // A task id on two task lines, asked where a commit reaches `staging` or `develop`. It is spec-lint's check (`task id T<n> is taken`),
-// read by the shared [`l7r_records::features::tasks::taken`] over each feature's tasks (tasks.md, its archive and the tasks that are
+// read by the shared [`karo_records::features::tasks::taken`] over each feature's tasks (tasks.md, its archive and the tasks that are
 // files of their own, as one) at two commits. Only what the later one adds is named: a duplicate already standing at the earlier is not this commit's.
 //
 // It is asked where a branch moves because git's text merge lets a second line through as a clean change: a commit applied a second
@@ -10,7 +10,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::tasks::{all_text_at, id_key, taken};
+use karo_records::features::tasks::{all_text_at, id_key, taken};
 
 use super::branches::short;
 use super::unfinished::git;
@@ -35,7 +35,7 @@ pub fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, S
         .lines()
         // the feature the path is in, in either layout of `specs/`
         .filter_map(|p| {
-            let (dir, rest) = l7r_gate_core::spec_dir::feature_of(p)?;
+            let (dir, rest) = karo_gate_core::spec_dir::feature_of(p)?;
             let tasks =
                 rest == "tasks.md" || rest == "tasks-done.md" || rest.starts_with("archive/")
                 // a task that is a file

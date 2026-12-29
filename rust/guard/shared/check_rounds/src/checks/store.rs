@@ -13,7 +13,7 @@ use serde_json::{json, Map, Value};
 
 use super::rounds::t_of;
 use super::{array_mut, load, locked, map_mut, save, text};
-use l7r_text::pyjson::falsy;
+use karo_text::pyjson::falsy;
 
 pub(crate) mod page_lists;
 pub(crate) mod readings;

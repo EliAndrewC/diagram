@@ -22,8 +22,8 @@ move alone: lower beside something plainly worse is a trade, written with both f
    | of | must not get worse | from |
    |---|---|---|
    | a builder | bugs filed against its tasks within three days, reds, second builders: each by itself (below) | `trouble.py <side> <side>` (below) |
-   | a check | serious faults missed, under 5%; edge cases missed, under 20%; false blocks, held to the same two bars by what they stop | the same cases on the old tier: `scripts/gates/l7r-gate.sh measure model-trial`, or live runs read by both |
-   | a check | the price of the work it judged, repeat rounds and all, not of one run | the task's lines of `/diagram/.git/l7r-events/usage/usage.jsonl` |
+   | a check | serious faults missed, under 5%; edge cases missed, under 20%; false blocks, held to the same two bars by what they stop | the same cases on the old tier: `scripts/gates/karo-gate.sh measure model-trial`, or live runs read by both |
+   | a check | the price of the work it judged, repeat rounds and all, not of one run | the task's lines of `/diagram/.git/karo-events/usage/usage.jsonl` |
 
    A builder's trouble is of kinds that weigh differently, the worst first. Each has its own count and its own bar; one percentage of them
    all is never the verdict (the GM, 2026-12-28). The bars are GUESSES, the rates those of 776 tasks before low effort.

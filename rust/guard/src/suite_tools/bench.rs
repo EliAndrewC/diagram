@@ -1,4 +1,4 @@
-// `l7r-guard bench`: a frozen window of real commands replayed through a guard's decision, in process, and the verdicts diffed against
+// `karo-guard bench`: a frozen window of real commands replayed through a guard's decision, in process, and the verdicts diffed against
 // the guard as it stood at a ref. A change to an exemption can pass its own cases while it changes many real verdicts for the worse:
 // the verdict diff over the window is the check such a change owes.
 
@@ -11,11 +11,11 @@ use serde::Serialize;
 use serde_json::{json, Value};
 
 use crate::suite_tools::deps::tool_root;
-use l7r_hooks::guards::house_style_hooks::has_mark;
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_tree_walk::tree::walk;
+use karo_hooks::guards::house_style_hooks::has_mark;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_tree_walk::tree::walk;
 
 // silent | corrected | reported | blocked, from what a decision answered.
 #[must_use]
@@ -190,7 +190,7 @@ fn verdicts_at(
 ) -> Result<(Vec<&'static str>, String), String> {
     let (script, at) = (root.join(KEPT), root.to_string_lossy());
     let script = script.to_string_lossy();
-    let words = [&*script, "kept-at", &*at, "l7r-guard", reference];
+    let words = [&*script, "kept-at", &*at, "karo-guard", reference];
     let kept = ask(root, "bash", &words, "");
     if kept.code != 0 {
         return Err(format!("hookbench: {}", kept.err.trim_end()));
@@ -277,7 +277,7 @@ fn diff_report(
     out
 }
 
-// `l7r-guard bench`: `--refresh [DAYS]` freezes the window; `<guard> [--against <ref>]` replays it.
+// `karo-guard bench`: `--refresh [DAYS]` freezes the window; `<guard> [--against <ref>]` replays it.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let projects =
@@ -287,7 +287,7 @@ pub fn cli(args: &[String]) -> Reply {
 
 pub(crate) fn answer(root: &Path, args: &[String], all: &[Guard], projects: &Path) -> Reply {
     // the bench is not a guard firing: no case of it reaches the real log, and its own log goes when the bench returns
-    let own_log = l7r_os::tempdir::TempDir::new("hookbench-log");
+    let own_log = karo_os::tempdir::TempDir::new("hookbench-log");
     let fallback = own_log.as_os_str().to_owned();
     std::env::set_var(
         "GUARD_LOG_DIR",

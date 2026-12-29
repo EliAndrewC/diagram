@@ -1,9 +1,9 @@
 // A late note in the ticked task's file is taken out of it and kept open as a task of its own, a letter of the task's number that no text
 // of the feature names; a plain note stays; a note no letter is left for stays, and that is said.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_plan::plan::folded::{FOLDED, LATE};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_plan::plan::folded::{FOLDED, LATE};
 
 use std::path::Path;
 
@@ -17,7 +17,7 @@ fn split(root: &Path, d: &Path, list: &str, task: &str) -> super::Split {
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
-    let dir = l7r_os::tempdir::TempDir::new("task-late-split");
+    let dir = karo_os::tempdir::TempDir::new("task-late-split");
     let d = dir.join("specs/open/features/9001-x");
     put(&d, "plan-done.md", "## T02a an old task\n");
     let text = format!("- [ ] T02 two\n      research: rendering\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n{FOLDED}a slip{LATE}T02's hand-in waited]\n- [ ] GM review (make gm-reviewed F=9001)\n");
@@ -48,7 +48,7 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
-    let dir = l7r_os::tempdir::TempDir::new("task-late-full");
+    let dir = karo_os::tempdir::TempDir::new("task-late-full");
     let d = dir.join("specs/open/features/9001-x");
     let every: String = ('a'..='z').flat_map(|l| ['T', '0', '5', l, ' ']).collect();
     put(&d, "plan.md", &every);
@@ -65,8 +65,8 @@ fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
-    use l7r_gate_core::ci::fixtures::git;
-    let dir = l7r_os::tempdir::TempDir::new("task-late-handed");
+    use karo_gate_core::ci::fixtures::git;
+    let dir = karo_os::tempdir::TempDir::new("task-late-handed");
     let root = dir.join("repo");
     let d = root.join("specs/open/features/9001-x");
     std::fs::create_dir_all(&root).unwrap();
@@ -80,7 +80,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     let line = |detail: &str, sha: &str| {
         format!("{{\"event\": \"done\", \"detail\": \"{detail}\", \"commit\": \"{sha}\"}}\n")
     };
-    let pool = root.join(".git").join(l7r_text::names::POOL_LOG);
+    let pool = root.join(".git").join(karo_text::names::POOL_LOG);
     let text = format!("- [ ] T02 two\n{FOLDED}new\n");
     let ticked = commit("- [x] T02 two\n");
     let open = commit("- [ ] T02 two\n");
@@ -105,7 +105,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_becomes_a_file_beside_its_task_s() {
-    let dir = l7r_os::tempdir::TempDir::new("task-late-file");
+    let dir = karo_os::tempdir::TempDir::new("task-late-file");
     crate::tests::held_at(&dir);
     let d = dir.join("specs/open/features/9001-x");
     let host = |notes: &str| {
@@ -133,7 +133,7 @@ fn a_late_note_becomes_a_file_beside_its_task_s() {
     let own =
         format!("---\nid: F9001.T02a\ntitle: {title}\ntype: Lane\nresearch: rendering\n---\n\n");
     assert_eq!(read(&new), own);
-    let staged = l7r_gate_core::ci::fixtures::git(&dir, &["ls-files"]);
+    let staged = karo_gate_core::ci::fixtures::git(&dir, &["ls-files"]);
     assert!(staged.contains("tasks/F9001.T02a.md"), "{staged}");
 
     // a standalone task's is named by its id alone, and a host whose header cannot be read stops the tick

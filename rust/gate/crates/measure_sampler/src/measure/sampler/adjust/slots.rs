@@ -3,7 +3,7 @@
 // lane's or the correctness tier's), read as the event logs grow. A wait's line is written when the wait ends, so a wait still
 // going is counted once it is over.
 //
-// The logs (`<git common dir>/l7r-events/*.jsonl`, the samples' folder not descended) hold hundreds of megabytes, so they are never
+// The logs (`<git common dir>/karo-events/*.jsonl`, the samples' folder not descended) hold hundreds of megabytes, so they are never
 // read whole: the first scan takes each log's end, and each later scan reads only the whole lines written since, a log first seen
 // then from its start. A log grown shorter (rewritten) is read again from its start.
 
@@ -23,7 +23,7 @@ pub struct Waits {
 }
 
 fn epoch(v: &Value, key: &str) -> Option<f64> {
-    let t = l7r_check_rounds::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
+    let t = karo_check_rounds::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
     (t > 0.0).then_some(t)
 }
 
@@ -36,11 +36,11 @@ fn name(path: &Path) -> String {
 impl Waits {
     // The lines written since the last scan read, under the clone whose git common directory is `common`.
     pub fn scan(&mut self, common: &Path) {
-        let trees: BTreeSet<String> = l7r_text::builder_pool::read(common)
+        let trees: BTreeSet<String> = karo_text::builder_pool::read(common)
             .iter()
             .map(|t| name(&t.tree))
             .collect();
-        let logs = std::fs::read_dir(common.join("l7r-events"))
+        let logs = std::fs::read_dir(common.join("karo-events"))
             .into_iter()
             .flatten()
             .flatten()

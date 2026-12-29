@@ -2,8 +2,8 @@
 // tasks filed under it named, back in the ranking); setting it lifts a pause and the listed tasks' holds; refused for a bad `FOLLOW=`, words
 // naming no task, a knob that does not read, and outside a repository; unwritable, said.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_lane::pool_hold;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_lane::pool_hold;
 
 use super::{ended, run, Words};
 use crate::told::layout_world;
@@ -246,14 +246,14 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
         "{}",
         bad.stderr
     );
-    l7r_os::testkit::knobs::write(&root, "{\"run-follow-cap\": {\"state\": \"many\"}}\n");
+    karo_os::testkit::knobs::write(&root, "{\"run-follow-cap\": {\"state\": \"many\"}}\n");
     let bad = run(&root, &words("9001 T02", "on"), "u");
     assert!(
         bad.code == 2 && bad.stderr.contains("run-follow-cap takes a whole number"),
         "{}",
         bad.stderr
     );
-    let none = l7r_os::tempdir::TempDir::new("pool-run-none");
+    let none = karo_os::tempdir::TempDir::new("pool-run-none");
     assert_eq!(run(&none, &Words::default(), "u").code, 2);
     // the binary's verb (no POOL_RUN_* in a test: the listing)
     assert_eq!(crate::pool_hold::run::cli(&root).code, 0);

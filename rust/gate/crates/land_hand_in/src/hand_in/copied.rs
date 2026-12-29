@@ -15,7 +15,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_text::measurements::{self, ROOTS};
+use karo_text::measurements::{self, ROOTS};
 
 use super::must;
 
@@ -90,7 +90,7 @@ pub(super) fn flags(
             said.push(format!("{path} is named as {from} is"));
         } else if let Some(sub) = subs.iter().find(|s| held(s)) {
             said.push(format!(
-                "{path} is named for the measure subcommand {sub} (l7r-gate measure {sub})"
+                "{path} is named for the measure subcommand {sub} (karo-gate measure {sub})"
             ));
         }
     }
@@ -194,7 +194,7 @@ mod tests {
             [
                 "d/b/t9-census.py is a copy of d/a/t1-census.py",
                 "d/b/t9-census.sh is named as d/a/t1-census.py is",
-                "d/b/t9-task-time-split.py is named for the measure subcommand task-time (l7r-gate measure task-time)",
+                "d/b/t9-task-time-split.py is named for the measure subcommand task-time (karo-gate measure task-time)",
             ]
         );
     }

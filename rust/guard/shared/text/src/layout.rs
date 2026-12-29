@@ -35,7 +35,7 @@ pub const CLONES: &str = ".clones";
 #[must_use]
 pub fn tree_records() -> Vec<&'static str> {
     let mut all = vec!["verification-state.json"];
-    all.extend(l7r_project::here().list("tree-records"));
+    all.extend(karo_project::here().list("tree-records"));
     all
 }
 
@@ -49,7 +49,7 @@ pub const PARKED_PENDING: &str = "layout-parked-pending";
 // no repository above, that of the project this process works in. None for a project that names no such sheet.
 #[must_use]
 pub fn shared_sheet(at: &Path) -> Option<PathBuf> {
-    let project = l7r_project::here();
+    let project = karo_project::here();
     let layout = Layout::of(at).or_else(|| Layout::of(project.top.as_deref()?))?;
     Some(layout.shared_sheet(project.file("shared-sheet")?))
 }
@@ -295,7 +295,7 @@ pub fn common_git_dir(root: &Path) -> PathBuf {
     }
 }
 
-// A feature's event log: under `L7R_EVENTS_DIR`, else under the git common directory; `_unassigned` for no feature.
+// A feature's event log: under `KARO_EVENTS_DIR`, else under the git common directory; `_unassigned` for no feature.
 #[must_use]
 pub fn log_path(root: &Path, feature: &str) -> PathBuf {
     log_path_in(root, feature, &crate::env::opt)
@@ -307,12 +307,12 @@ pub fn log_path_in(root: &Path, feature: &str, env: &dyn Fn(&str) -> Option<Stri
     log_in(&events_dir(&|| common_git_dir(root), env), feature)
 }
 
-// The directory of the event logs: `L7R_EVENTS_DIR`, else under the git common directory, which `common` is asked for only then.
+// The directory of the event logs: `KARO_EVENTS_DIR`, else under the git common directory, which `common` is asked for only then.
 #[must_use]
 pub fn events_dir(common: &dyn Fn() -> PathBuf, env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
-    env("L7R_EVENTS_DIR")
+    env("KARO_EVENTS_DIR")
         .filter(|d| !d.is_empty())
-        .map_or_else(|| common().join("l7r-events"), PathBuf::from)
+        .map_or_else(|| common().join("karo-events"), PathBuf::from)
 }
 
 // The log of `feature` in the directory of the event logs.

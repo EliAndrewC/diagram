@@ -1,4 +1,4 @@
-// An owed item comes due (the owed list itself is the escalation guard's `owed.rs`): when an item of `l7r-owed.jsonl` in the git
+// An owed item comes due (the owed list itself is the escalation guard's `owed.rs`): when an item of `karo-owed.jsonl` in the git
 // common directory is due ([`due`]), and the open items due at a moment ([`due_open`]). Here so `make lane-wait`
 // asks the same rule, at its start and each poll: the Stop rule names a due item only at a Stop, so one that comes due while the
 // coordinator is stopped would wait for its next prompt.
@@ -7,17 +7,17 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_os::iso::gm_utc_offset_hours;
-use l7r_os::log::civil;
-use l7r_os::os_lock;
+use karo_base::state::field;
+use karo_os::iso::gm_utc_offset_hours;
+use karo_os::log::civil;
+use karo_os::os_lock;
 
 pub mod mend;
 pub mod news;
 
 // The owed list's file, in the git common directory.
-pub const FILE: &str = "l7r-owed.jsonl";
-const LOCK: &str = "l7r-owed.lock";
+pub const FILE: &str = "karo-owed.jsonl";
+const LOCK: &str = "karo-owed.lock";
 // The field of an item that is news for the GM: the words a helper gave for them. The Stop closes such an item once a message shown to them
 // holds it, and `make owed-done ANSWERED=` once they have answered it (the escalation guard's `owed/news.rs`).
 // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
@@ -42,7 +42,7 @@ pub fn stamp(secs: u64) -> String {
 }
 
 // Whether `row`'s trigger has come by `now`: its `when` opens with a date (`YYYY-MM-DD`, optionally `THH:MM` or ` HH:MM`) at or
-// before `now`'s stamp - a date alone read on the GM's clock ([`l7r_os::iso::gm_utc_offset_hours`]), a time as UTC, the clock of every stamp the
+// before `now`'s stamp - a date alone read on the GM's clock ([`karo_os::iso::gm_utc_offset_hours`]), a time as UTC, the clock of every stamp the
 // list writes. A `when` that names an event is never due here - the hook cannot see an event come.
 #[must_use]
 pub fn due(row: &Value, now: u64) -> bool {
@@ -100,7 +100,7 @@ pub const DESK_ASKS: [&str; 3] = ["ask", "judge", "run"];
 // The asks that a helper of the session's desk works on or that wait there for one, each file's text: laid within [`crate::quiet_job::KEEPS`],
 // since a file older than that is one no watchdog has read.
 fn desk_asks(common: &Path) -> Vec<String> {
-    let dir = l7r_text::names::lane_dir(common).join(DESK);
+    let dir = karo_text::names::lane_dir(common).join(DESK);
     let files = std::fs::read_dir(dir).into_iter().flatten().flatten();
     let young = |f: &std::fs::DirEntry| {
         let at = f.metadata().and_then(|m| m.modified());
@@ -156,7 +156,7 @@ pub fn named(text: &str, name: &str) -> bool {
 // The task that `note` opens with, before its colon: `503 T54`, `standalone S9`.
 fn task_of(note: &str) -> Option<&str> {
     let task = note.split_once(':')?.0.trim();
-    l7r_text::py_text::is_task(task.rsplit(' ').next()?).then_some(task)
+    karo_text::py_text::is_task(task.rsplit(' ').next()?).then_some(task)
 }
 
 // Leaves out of `items`, each an id and its row, those that running work takes on ([`AtWork`]), read only where there is one.

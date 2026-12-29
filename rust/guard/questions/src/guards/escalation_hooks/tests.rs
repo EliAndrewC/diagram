@@ -1,4 +1,4 @@
-// The decider over a fixture clone and its ledger, read in process by `l7r_records::ledger` (`tests/hooks/test-escalation-hooks.sh`, replayed
+// The decider over a fixture clone and its ledger, read in process by `karo_records::ledger` (`tests/hooks/test-escalation-hooks.sh`, replayed
 // through the shim, is the verdict).
 
 use std::path::{Path, PathBuf};
@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{classify, cli, decide, filtered_since_gm, judge, judge_ask, read_state, run_cli};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/432-x")).unwrap();
     let held = d.canonicalize().unwrap();
@@ -389,7 +389,7 @@ fn a_report_of_an_ask_a_check_s_question_or_a_figure_is_no_ask() {
         assert_eq!(classify(s).0.len(), n, "{s}");
     }
     let offers = [
-        "If you'd rather it be plain `diagram-backlog`, that's a one-line change.",
+        "If you'd rather it be plain `karo-backlog`, that's a one-line change.",
         "- **Three or four at once stays only for work that compiles nothing,** and only if you want that rule kept.",
     ];
     for s in offers {
@@ -556,7 +556,7 @@ fn the_seams_take_only_a_fixture_path() {
     assert_eq!(armed(&d), "");
     assert_eq!(run_cli(&args(&["arm", &at]), &d).code, 0);
     assert_eq!(armed(&d), "settlement-review");
-    assert_eq!(run_cli(&args(&["arm", "/diagram"]), &d).code, 2);
+    assert_eq!(run_cli(&args(&["arm", "/karo"]), &d).code, 2);
     assert_eq!(run_cli(&args(&["other"]), &d).code, 0);
     assert!(run_cli(&args(&["state", "/"]), &d)
         .stdout
@@ -583,7 +583,7 @@ fn outside_a_repository_nothing_is_said() {
 #[test]
 fn a_review_armed_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
-    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&d);
+    let (clone, tree) = karo_os::testkit::held_linked_worktree(&d);
     ledger(&tree, "");
     agent("building-review", "go", &tree);
     assert_eq!(armed(&clone), "building-review");
@@ -597,28 +597,28 @@ fn a_review_armed_in_a_linked_worktree_is_the_clones() {
 #[test]
 fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
     let d = world("layout");
-    let (checkout, coord) = l7r_os::testkit::held_linked_worktree(&d);
-    let entry = l7r_text::builder_pool::Tree {
+    let (checkout, coord) = karo_os::testkit::held_linked_worktree(&d);
+    let entry = karo_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
-    let shape = l7r_text::layout::Layout::of(&coord).map(|l| l.shape());
-    assert_eq!(shape, Some(l7r_text::layout::Shape::Layout));
+    karo_text::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    let shape = karo_text::layout::Layout::of(&coord).map(|l| l.shape());
+    assert_eq!(shape, Some(karo_text::layout::Shape::Layout));
     ledger(&coord, "");
     agent("building-review", "go", &coord);
     assert_eq!(armed(&checkout), "building-review");
     assert_eq!(armed(&coord), "building-review");
     assert!(checkout.join(".git/escalation-state.json").is_file());
-    let nowhere = l7r_os::tempdir::TempDir::new("guard-esc-norepo");
-    assert!(l7r_text::layout::common_dir(&nowhere).is_none());
+    let nowhere = karo_os::tempdir::TempDir::new("guard-esc-norepo");
+    assert!(karo_text::layout::common_dir(&nowhere).is_none());
     super::arm(&nowhere, "building-review");
     assert_eq!(armed(&nowhere), "");
 }
 
-// A session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) shares the clone's state but is not the
+// A session the lane's runner started (its environment marker, `karo_lane::lane_wake::agent`) shares the clone's state but is not the
 // coordinator: its Stop is not refused for the coordinator's returned review - nor spends that one refusal - and its own review
 // dispatch arms nothing.
 // Asserts GM_ESCALATIONS_FILTERED.review_filtered.
@@ -628,11 +628,11 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     ledger(&d, "");
     agent("settlement-review", "go", &d);
     back("settlement-review", "r1", 1, &d);
-    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    karo_text::env::set(karo_lane_facts::agent::ENV, "468-1");
     let (its_stop, its_review) = (stop(&d), agent("building-review", "go", &d));
-    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
+    karo_text::env::unset(karo_lane_facts::agent::ENV);
     // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     let (child_stop, child_review) = (stop(&d), agent("building-review", "go", &d));
     drop(builder);
     assert!(its_stop.is_empty(), "{its_stop:?}");
@@ -641,7 +641,7 @@ fn a_session_the_lane_s_runner_started_neither_arms_nor_spends_the_coordinator_s
     assert!(child_review.is_empty(), "{child_review:?}");
     assert_eq!(armed(&d), "settlement-review");
     // the main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` too, is judged as ever
-    let _main = l7r_lane_facts::agent::testkit::hook(false);
+    let _main = karo_lane_facts::agent::testkit::hook(false);
     assert!(refused(&stop(&d), "FINDINGS UNFILTERED: settlement-review"));
 }
 
@@ -693,7 +693,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
             .concat()
             + "- [x] T42 lists\n"
     };
-    l7r_os::testkit::tasks::put(&d.join("specs/open/features/432-x"), tasks("T43"));
+    karo_os::testkit::tasks::put(&d.join("specs/open/features/432-x"), tasks("T43"));
     let q = json!({"kind": "question", "status": "kept", "question": "the lists are ready for his review (432 T43, 432 T44)"});
     std::fs::write(
         d.join("specs/open/features/432-x/gm-review.jsonl"),
@@ -708,7 +708,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     assert!(listed && command, "{got:?}");
     assert!(stop_with(&input, &d).is_empty());
     // a second task ready: named by the final message, it is told without a refusal
-    l7r_os::testkit::tasks::put(&d.join("specs/open/features/432-x"), tasks("T43 T44"));
+    karo_os::testkit::tasks::put(&d.join("specs/open/features/432-x"), tasks("T43 T44"));
     let named =
         json!({"session_id": "t", "last_assistant_message": "432 T44 is yours now", "cwd": d});
     assert!(stop_with(&named, &d).is_empty());
@@ -734,7 +734,7 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
-    use l7r_text::builder_pool::{write, Tree, COORDINATOR};
+    use karo_text::builder_pool::{write, Tree, COORDINATOR};
     let d = world("gm-ready-tree");
     let tree = d.join(".worktrees/coordinator");
     let own = d.join(".git/worktrees/coordinator");
@@ -760,7 +760,7 @@ fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
     let mut answered = open.clone();
     answered["reviewed"] = json!("2026-12-22");
     let ask = |at: &Path, row: &serde_json::Value| {
-        l7r_os::testkit::tasks::put(&at.join("specs/open/features/432-x"), task);
+        karo_os::testkit::tasks::put(&at.join("specs/open/features/432-x"), task);
         std::fs::write(
             at.join("specs/open/features/432-x/gm-review.jsonl"),
             format!("{row}\n"),

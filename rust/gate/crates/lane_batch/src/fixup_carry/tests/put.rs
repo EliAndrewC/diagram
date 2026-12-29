@@ -2,7 +2,7 @@
 // git refuses, a conflict left to a hand, a red compile, a swap lost on every try), and the road of a clean one and of a conflicted
 // one to the swap. Its calls against a repository are [`super::carried`]'s.
 
-use l7r_gate_land_base::branches::Swap;
+use karo_gate_land_base::branches::Swap;
 
 use super::super::onto::{merged, next, Call, Carry, Outcome, Step};
 use super::super::{STAGING, TRIES};
@@ -176,7 +176,7 @@ fn the_carry_s_message_names_the_fix_up_and_how_its_batch_ended() {
         dropped: false,
     };
     let said = super::super::onto::heading(&fix, "lane-13", "by the ruling", "the fix\n");
-    let mark = l7r_gate_task_base::carried::mark(&fix.commit);
+    let mark = karo_gate_task_base::carried::mark(&fix.commit);
     assert!(
         said.starts_with(&format!(
             "lane-end: batch lane-13's fix-up r34 {mark} - the fix\n\n"

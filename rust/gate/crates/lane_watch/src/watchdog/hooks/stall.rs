@@ -38,7 +38,7 @@ const KEPT: [&str; 10] = [
 ];
 
 fn file(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join(FILE)
+    karo_text::names::lane_dir(common).join(FILE)
 }
 
 // One sample: when, and the disk's and the memory's pressure, the host's or the container's, whichever is higher.
@@ -58,7 +58,7 @@ impl Sample {
 
 // The samples of `common` that its file's end holds.
 fn samples(common: &Path) -> Vec<Sample> {
-    let text = super::tail(&common.join(l7r_gate_memory::memuse::SAMPLES));
+    let text = super::tail(&common.join(karo_gate_memory::memuse::SAMPLES));
     let one = |line: &str| {
         let row: Value = serde_json::from_str(line).ok()?;
         let most = |key: &str| {
@@ -66,7 +66,7 @@ fn samples(common: &Path) -> Vec<Sample> {
             of("host").max(of("own"))
         };
         Some(Sample {
-            at: l7r_os::iso::parse(row["utc"].as_str()?)?,
+            at: karo_os::iso::parse(row["utc"].as_str()?)?,
             disk: most("io_full"),
             memory: most("mem_full"),
             row,

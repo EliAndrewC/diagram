@@ -69,13 +69,13 @@ fn single_quoted(line: &str) -> Vec<String> {
 // Where the title of `task`'s own file in the feature directory `d` stands (`tasks/F451.T3.md:3`), and that line; none where the task is
 // a line of `tasks.md`. A standalone task's own file is its request, so its title is held to none.
 fn title_of(d: &Path, task: &str) -> Option<(String, String)> {
-    use l7r_records::features::{lookup::is_home_dir, task_view};
+    use karo_records::features::{lookup::is_home_dir, task_view};
     if is_home_dir(d) {
         return None;
     }
     let files = super::super::once::files(d);
     let path = task_view::on_disk(d, task_view::holding(&files, task)?);
-    let text = l7r_base::held::read(&path)?;
+    let text = karo_base::held::read(&path)?;
     let at = text.lines().position(|l| l.starts_with("title: "))?;
     let rel = path.strip_prefix(d).unwrap_or(&path).display();
     Some((
@@ -92,10 +92,10 @@ fn title_of(d: &Path, task: &str) -> Option<(String, String)> {
 pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String, String)> {
     // the whole request, its parts too where it is split
     let whole =
-        l7r_records::features::archive::request::full_with(spec_dir, super::super::once::text);
+        karo_records::features::archive::request::full_with(spec_dir, super::super::once::text);
     let req = folded(&whole);
-    let name = l7r_records::features::tasks::OPEN;
-    let text = l7r_base::held::read(&spec_dir.join(name)).unwrap_or_default();
+    let name = karo_records::features::tasks::OPEN;
+    let text = karo_base::held::read(&spec_dir.join(name)).unwrap_or_default();
     let mut out = Vec::new();
     for task in tasks {
         let own = title_of(spec_dir, task);

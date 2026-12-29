@@ -6,15 +6,15 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::super::tests::{has, key, push_call, tool, Fx};
 use super::{io, must, none as clear, pass, run, Asked, FirstPass, Found, Words};
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 use gated::{at_hand_in, handed_in, refused_by_the_first_pass, refused_by_the_tick, REFS_DONE};
 
@@ -55,10 +55,10 @@ mod world;
 pub(super) use world::{begun, landing, on_git, printing, real_locks, refusing, stepping};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
-pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
+pub(super) const SCRATCH: &str = "refs/karo/hand-in/9001-T01";
 const DONE: &str = "refs/heads/task/9001-T01";
 // Where a superseded fix-up's work is kept for a carry, and an `ALSO=` task's commit.
-const CARRIED: &str = "refs/l7r/done/9001-T01";
+const CARRIED: &str = "refs/karo/done/9001-T01";
 
 fn with_line(line: &str) -> String {
     TASKS.replace(
@@ -107,7 +107,7 @@ pub(super) const HOME: &str = "specs/open/features/9001-x";
 
 // [`commit`] of the open tasks `open` of [`HOME`], each a file of its own, with `files` beside them.
 pub(super) fn filed(tree: &Path, subject: &str, open: &[&str], files: &[(&str, &str)]) {
-    l7r_gate_core::ci::fixtures::tasks(tree, HOME, open);
+    karo_gate_core::ci::fixtures::tasks(tree, HOME, open);
     commit(tree, subject, files);
 }
 
@@ -137,7 +137,7 @@ fn handed_saying(tree: &Path, first: FirstPass, msg: &str) -> Reply {
 
 // `staging` made at the clone's HEAD, where these worlds' other work is committed.
 pub(super) fn at_head(tree: &Path) {
-    let common = l7r_text::layout::common_dir(tree).unwrap();
+    let common = karo_text::layout::common_dir(tree).unwrap();
     let head = git(&common, &["rev-parse", "HEAD"]);
     git(&common, &["update-ref", "refs/heads/staging", &head]);
 }
@@ -161,7 +161,7 @@ pub(super) fn holds(root: &Path, name: &str) -> bool {
 
 // The tree's own hand-in files.
 pub(super) fn files(tree: &Path) -> PathBuf {
-    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-hand-in")
+    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("karo-hand-in")
 }
 
 fn held(root: &Path) -> bool {
@@ -435,9 +435,9 @@ fn an_apply_refused_puts_the_work_back_uncommitted() {
             return None;
         }
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
-        let said = l7r_held_git::run(&at.to_string_lossy(), &words);
+        let said = karo_held_git::run(&at.to_string_lossy(), &words);
         put(&at, "stray.txt", "x\n");
-        l7r_held_git::run(&at.to_string_lossy(), &["add", "stray.txt"]);
+        karo_held_git::run(&at.to_string_lossy(), &["add", "stray.txt"]);
         Some((said.code, said.err))
     });
     let said = handed_at_head(&tree, &clear);
@@ -470,9 +470,9 @@ fn a_scratch_ref_this_tree_did_not_leave_is_refused() {
         &root,
         &said,
         2,
-        "hand-in: refused - nothing done: refs/l7r/hand-in/9001-T01 stands",
+        "hand-in: refused - nothing done: refs/karo/hand-in/9001-T01 stands",
     );
-    has(&said.stderr, "git update-ref -d refs/l7r/hand-in/9001-T01");
+    has(&said.stderr, "git update-ref -d refs/karo/hand-in/9001-T01");
 }
 
 // A commit of `files` in the clone: its sha.
@@ -494,7 +494,7 @@ fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted
         &root,
         &said,
         2,
-        "hand-in: git update-ref refs/l7r/hand-in/9001-T01 ",
+        "hand-in: git update-ref refs/karo/hand-in/9001-T01 ",
     );
     has(&said.stderr, "the work is back in the tree uncommitted");
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), old);

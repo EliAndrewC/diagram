@@ -3,13 +3,13 @@
 // machine's page cache - a host not asked again in the run once a fetch from it has failed - and each passage judged VERBATIM, DIFFERS or
 // NOT-ON-PAGE against the page's visible text, both sides squeezed alike ([`squeeze`]) and nothing else forgiven. Its parts: [`html`] the
 // visible text, [`codecs`] the charsets, [`fetch`] the one seam to the network, [`judge`] the verdicts, [`canon`] the GM's notes read as
-// a page; `l7r-gate record quote-verbatim` is the command (the `bundle` crate), and `owed::translation` reads [`passages`] in process.
+// a page; `karo-gate record quote-verbatim` is the command (the `bundle` crate), and `owed::translation` reads [`passages`] in process.
 
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::html_text::unescape;
-use l7r_text::py_text::{strip, SPACE_CLASS};
+use karo_os::html_text::unescape;
+use karo_text::py_text::{strip, SPACE_CLASS};
 use serde_json::{json, Map, Value};
 use unicode_normalization::UnicodeNormalization as _;
 

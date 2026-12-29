@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_os::tempdir::{Held, TempDir};
+use karo_os::tempdir::{Held, TempDir};
 use serde_json::{json, Value};
 
 use super::phases::phases;
@@ -36,7 +36,7 @@ impl Place {
         std::fs::write(krate.join("Cargo.toml"), "[package]\nname = \"a\"\n").unwrap();
         std::fs::write(krate.join("src/lib.rs"), "").unwrap();
         let pin = include_str!("../../../../../../../scripts/container/sccache.pin");
-        let bin = home.join(".cache/l7r-sccache").join(version(pin));
+        let bin = home.join(".cache/karo-sccache").join(version(pin));
         std::fs::create_dir_all(&bin).unwrap();
         let exe = bin.join("sccache");
         std::fs::write(&exe, "").unwrap();
@@ -66,7 +66,7 @@ impl Place {
 
     // A directory of the cache that holds entries.
     fn shelf(&self) -> PathBuf {
-        let shelf = self.home.join(".cache/l7r-sccache/cache/a/b");
+        let shelf = self.home.join(".cache/karo-sccache/cache/a/b");
         std::fs::create_dir_all(&shelf).unwrap();
         shelf
     }
@@ -103,7 +103,7 @@ impl Place {
     // Whether a run of the tree as it now stands has the cache.
     pub(super) fn has(&self, world: &World) -> bool {
         let env = self.told(world, &self.shared(), &["check"]);
-        env.contains_key("L7R_COMPILE_CACHE")
+        env.contains_key("KARO_COMPILE_CACHE")
     }
 
     fn lines(&self, step: &str) -> Vec<Value> {
@@ -137,12 +137,12 @@ fn a_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
         socket.len() < 100,
         "a socket's path is cut at 108: {socket}"
     );
-    let cache = place.home.join(".cache/l7r-sccache/cache");
+    let cache = place.home.join(".cache/karo-sccache/cache");
     let wrapper = world.target.join(WRAPPER);
     let paths = format!("{}:{}", place.root.display(), world.target.display());
     let want = [
-        ("L7R_COMPILE_CACHE", place.exe.to_str().unwrap()),
-        ("L7R_OWN_CRATES", ""),
+        ("KARO_COMPILE_CACHE", place.exe.to_str().unwrap()),
+        ("KARO_OWN_CRATES", ""),
         ("RUSTC_WRAPPER", wrapper.to_str().unwrap()),
         ("SCCACHE_ALLOW_INCREMENTAL", "cache"),
         ("SCCACHE_BASEDIRS", &paths),
@@ -188,7 +188,7 @@ fn every_run_of_a_task_has_the_cache_and_writes_its_own_counts() {
     for run in 1..=2 {
         let shared = place.shared();
         let env = place.told(&world, &shared, &["check"]);
-        assert!(env.contains_key("L7R_COMPILE_CACHE"), "run {run}");
+        assert!(env.contains_key("KARO_COMPILE_CACHE"), "run {run}");
         shared.ended(&world);
         let last = place.asked();
         let end = ["--show-stats --stats-format json", "--stop-server"];
@@ -316,7 +316,7 @@ fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up
     let wrapper = &env["RUSTC_WRAPPER"];
     let said = |cache: &str| {
         let mut call = std::process::Command::new(wrapper);
-        let out = call.env("L7R_COMPILE_CACHE", cache).args(["echo", "a b"]);
+        let out = call.env("KARO_COMPILE_CACHE", cache).args(["echo", "a b"]);
         String::from_utf8(out.output().unwrap().stdout).unwrap()
     };
     let (root, target) = (place.root.display(), world.target.display());
@@ -337,7 +337,7 @@ fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up
         let words =
             "echo $CARGO_PRIMARY_PACKAGE$CARGO_SBOM_PATH$CARGO_LOG$CARGO_HOME$CARGO_PKG_NAME";
         let out = call
-            .env("L7R_COMPILE_CACHE", cache)
+            .env("KARO_COMPILE_CACHE", cache)
             .args(["sh", "-c", words]);
         String::from_utf8(out.output().unwrap().stdout).unwrap()
     };
@@ -345,7 +345,7 @@ fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up
     // a crate the task changed goes past the cache, and one whose name only holds its name does not
     let of = |krate: &str| {
         let mut call = std::process::Command::new(wrapper);
-        call.envs([("L7R_COMPILE_CACHE", "echo"), ("L7R_OWN_CRATES", "a b")]);
+        call.envs([("KARO_COMPILE_CACHE", "echo"), ("KARO_OWN_CRATES", "a b")]);
         let out = call.env("CARGO_PKG_NAME", krate).args(["echo", "x"]);
         let said = String::from_utf8(out.output().unwrap().stdout).unwrap();
         said.starts_with("echo x ")
@@ -365,12 +365,12 @@ fn a_crate_s_mark_says_the_cache_served_it_until_its_compiler_compiles() {
     std::fs::write(world.target.join("one-path"), "").unwrap();
     let env = place.told(&world, &world.shared, &["test", "--no-run"]);
     let made = world.target.join("debug/.fingerprint/a-12");
-    let mark = made.join(l7r_gate_rustc_base::why::SERVED);
+    let mark = made.join(karo_gate_rustc_base::why::SERVED);
     let deps = world.target.join("debug/deps").display().to_string();
     // the wrapper asked for one unit with `more` words, over a `cache` that is a program: what it printed, and whether the mark stands
     let asked = |cache: &str, own: &str, more: &[&str]| {
         let mut call = std::process::Command::new(&env["RUSTC_WRAPPER"]);
-        call.envs([("L7R_COMPILE_CACHE", cache), ("L7R_OWN_CRATES", own)]);
+        call.envs([("KARO_COMPILE_CACHE", cache), ("KARO_OWN_CRATES", own)]);
         call.env("CARGO_PKG_NAME", "a").arg("echo");
         call.args(["-C", "extra-filename=-12", "--out-dir", &deps]);
         let out = call.args(more).output().unwrap();
@@ -426,7 +426,7 @@ fn a_crate_built_alone_has_the_cache_and_a_build_told_nothing_moved_the_one_path
     let place = Place::new(0, SERVED);
     let cargo = |c: &fakes::Call| {
         let has = |k| !c.var(k).is_empty();
-        let said = (has("RUSTC_WRAPPER"), has("L7R_COMPILE_CACHE"));
+        let said = (has("RUSTC_WRAPPER"), has("KARO_COMPILE_CACHE"));
         fakes::noted(c.beside, "wrapped", &format!("{said:?}"));
         fakes::says(0, "")
     };
@@ -486,7 +486,7 @@ fn a_task_s_own_crates_are_those_it_changed_and_those_built_on_them() {
     let tree = crate::plan::git_line(&place.root, &["write-tree"]);
     fakes::git(&place.root, &["reset", "-q", "--hard"]);
     let read = format!("{tree} {}", place.root.display());
-    let by_read = l7r_base::untracked::given(&read, || own_crates(&place.root));
+    let by_read = karo_base::untracked::given(&read, || own_crates(&place.root));
     assert_eq!(by_read, "b c");
 }
 
@@ -502,7 +502,7 @@ fn a_crate_that_differs_is_a_task_s_own_and_neither_of_promotion_s_trees_has_one
     for (holder, own) in [("S1", "b c"), ("check", ""), ("check-develop", "")] {
         place.held(&[holder], "t1");
         let env = place.told(&world, &place.shared(), &["check"]);
-        assert_eq!(env["L7R_OWN_CRATES"], own, "{holder}");
+        assert_eq!(env["KARO_OWN_CRATES"], own, "{holder}");
     }
 }
 
@@ -673,7 +673,7 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     let all = |w: &str| builds.iter().all(|b| b.contains(w));
     assert!(all(" --lib --examples --keep-going ") && !calls.contains("--bin"));
     // a note of each of the three, by which a task's tree gives up its own copy of `b`, and promotion's gives up none
-    let notes = place.home.join(".cache/l7r-sccache/stands");
+    let notes = place.home.join(".cache/karo-sccache/stands");
     assert_eq!(std::fs::read_dir(&notes).unwrap().count(), 3);
     let copy = library(&world.target, "b", at(5), false);
     std::fs::write(world.target.join(ONE_PATH), "").unwrap();
@@ -737,7 +737,7 @@ fn a_launcher_s_build_is_told_the_cache_s_settings_and_its_end_writes_the_counts
     let told: BTreeMap<&str, &str> = said.lines().filter_map(|l| l.split_once('=')).collect();
     let wrapper = world.target.join(WRAPPER);
     assert_eq!(told["RUSTC_WRAPPER"], wrapper.to_str().unwrap());
-    assert_eq!(told["L7R_COMPILE_CACHE"], place.exe.to_str().unwrap());
+    assert_eq!(told["KARO_COMPILE_CACHE"], place.exe.to_str().unwrap());
     let socket = Path::new(told["SCCACHE_SERVER_UDS"]);
     let dir = socket.parent().unwrap();
     assert!(dir.is_dir(), "the server outlives the step");

@@ -11,10 +11,10 @@ use super::{
     tree_of, Said, Stale, CONTEXT_CAP_TOKENS, WRAP_UP_CEILING_TOKENS,
 };
 use crate::guards::guard_file_hooks::cli;
-use l7r_hooks::protocol::{run, Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::worktree;
+use karo_hooks::protocol::{run, Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::worktree;
 
 const PINNED: &str = include_str!("payloads.json");
 pub(super) const AID: &str = "af3dc58915037d8d6";
@@ -38,8 +38,8 @@ pub(super) fn call(tokens: u64) -> Value {
         "input_tokens": 2, "cache_read_input_tokens": tokens - 102, "cache_creation_input_tokens": 100, "output_tokens": 50}}})
 }
 
-// A checkout `diagram/` whose `.git` is the common directory and holds the registry, whose coordinator's entry names
-// the session's tree `diagram/.worktrees/coordinator` (`tree`), which holds a defined agent `review-x`; and the
+// A checkout `karo/` whose `.git` is the common directory and holds the registry, whose coordinator's entry names
+// the session's tree `karo/.worktrees/coordinator` (`tree`), which holds a defined agent `review-x`; and the
 // session's transcript directory holding the builder's own transcript of `rows`. `task` puts a started task in force
 // for feature 451-x.
 pub(super) struct Fixture {
@@ -49,19 +49,19 @@ pub(super) struct Fixture {
 impl Fixture {
     pub(super) fn new(tag: &str, rows: &[Value], task: Option<&str>) -> Self {
         let dir = TempDir::new(&format!("guard-context-cap-{tag}"));
-        let checkout = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
+        let checkout = std::fs::canonicalize(dir.path()).unwrap().join("karo");
         let (common, tree) = (
             checkout.join(".git"),
             checkout.join(".worktrees/coordinator"),
         );
         worktree(&common, &tree, "coordinator");
-        let entry = l7r_text::builder_pool::Tree {
+        let entry = karo_text::builder_pool::Tree {
             tree: tree.clone(),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+        karo_text::builder_pool::write(&common, &[entry]).unwrap();
         std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
         std::fs::write(tree.join(".claude/agents/review-x.md"), "---\n").unwrap();
         if let Some(t) = task {
@@ -85,7 +85,7 @@ impl Fixture {
 
     // The main checkout.
     fn checkout(&self) -> PathBuf {
-        std::fs::canonicalize(self.dir.join("diagram")).unwrap()
+        std::fs::canonicalize(self.dir.join("karo")).unwrap()
     }
 
     // The session's tree, the coordinator's.
@@ -102,7 +102,7 @@ impl Fixture {
     // calls that asks nothing of the tree's own git directory, which [`Self::git`] writes for the real git.
     pub(super) fn held(self) -> Self {
         for at in [self.checkout(), self.tree()] {
-            assert!(l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
+            assert!(karo_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
         }
         self
     }
@@ -111,7 +111,7 @@ impl Fixture {
     // --absolute-git-dir`: the checkout's repository initialized, and the tree's own git directory given its `HEAD` and
     // `gitdir` as `git worktree add` writes them.
     fn git(&self) {
-        let said = l7r_os::tool::ask(
+        let said = karo_os::tool::ask(
             Path::new("/"),
             "git",
             &["init", "-q", &self.checkout().to_string_lossy()],
@@ -145,7 +145,7 @@ impl Fixture {
     }
 
     fn handoffs(&self) -> PathBuf {
-        self.common().join("l7r-handoffs")
+        self.common().join("karo-handoffs")
     }
 
     // The pinned `which` payload, its `cwd` and `transcript_path` this fixture's, its tool `tool` with `tool_input`.
@@ -473,10 +473,10 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
 // Asserts BUILDER_CONTEXT_CAP.cap.
 #[test]
 fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = Fixture::new("cap-set", &[call(320_000)], None);
     let set = |cap: &str| json!({"builder-context-cap": {"state": cap}});
-    let (t, _) = l7r_os::testkit::knobs::recorded("cap-set-record", &set("400000"));
+    let (t, _) = karo_os::testkit::knobs::recorded("cap-set-record", &set("400000"));
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: f.bash("builder", "make quick"),
@@ -490,7 +490,7 @@ fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
         ),
         ("250000", "past the cap of 250000."),
     ] {
-        l7r_os::testkit::knobs::write(t.path(), &set(cap).to_string());
+        karo_os::testkit::knobs::write(t.path(), &set(cap).to_string());
         let said = format!("{:?}", ask());
         assert!(said.contains(words), "{said}");
     }
@@ -501,7 +501,7 @@ fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
 #[test]
 fn the_bands_answers_and_records() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = Fixture::new("band-answer", &[call(320_000)], None);
     let ask = |input: Value| {
         let e = Event {
@@ -563,7 +563,7 @@ fn what_it_cannot_read_it_passes() {
 #[test]
 fn the_report_file_passes_as_the_handoff_does() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
-    let reports = |f: &Fixture| f.common().join("l7r-reports");
+    let reports = |f: &Fixture| f.common().join("karo-reports");
     for tokens in [WRAP_UP_CEILING_TOKENS + 10_000, CONTEXT_CAP_TOKENS + 10_000] {
         let f = Fixture::new("report", &[call(tokens)], None).held();
         let report = reports(&f).join("464-T104.md");
@@ -600,7 +600,7 @@ fn the_handoff_path_compares_by_its_real_directory() {
     std::fs::create_dir_all(f.handoffs()).unwrap();
     let dotted = f
         .common()
-        .join("../.git/l7r-handoffs")
+        .join("../.git/karo-handoffs")
         .join(format!("x-{AID}.md"));
     assert!(is_handoff(
         &dotted.display().to_string(),
@@ -616,7 +616,7 @@ fn the_handoff_path_compares_by_its_real_directory() {
 #[test]
 fn the_hook_entry_passes_the_main_session() {
     // Asserts BUILDER_CONTEXT_CAP.builders_only.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = Fixture::new("entry", &[call(900_000)], None);
     let mut e = Event {
         name: "PreToolUse".to_owned(),
@@ -634,7 +634,7 @@ fn the_hook_entry_passes_the_main_session() {
 #[test]
 fn the_answers_and_their_records() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = Fixture::new("answer", &[call(350_000)], None);
     let ask = |input: Value| {
         let e = Event {
@@ -709,7 +709,7 @@ impl Fixture {
 
     // The feature's event log (451-x's, under the clone's git dir).
     fn events(&self, lines: &[Value]) {
-        let d = self.common().join("l7r-events");
+        let d = self.common().join("karo-events");
         std::fs::create_dir_all(&d).unwrap();
         let text: String = lines.iter().map(|r| r.to_string() + "\n").collect();
         std::fs::write(d.join("451-x.jsonl"), text).unwrap();
@@ -728,7 +728,7 @@ impl Fixture {
     }
 
     fn tasks(&self, text: &str) {
-        l7r_os::testkit::tasks::put(&self.tree().join("specs/open/features/451-x"), text);
+        karo_os::testkit::tasks::put(&self.tree().join("specs/open/features/451-x"), text);
     }
 
     // The main session's `SendMessage` to `to`, with `summary`.
@@ -784,8 +784,8 @@ fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
     let (common, coord) = (f.common(), f.tree());
     let b1 = f.checkout().join(".worktrees/b1");
     worktree(&common, &b1, "b1");
-    let handoff = common.join("l7r-handoffs").join(format!("{AID}.md"));
-    let report = common.join("l7r-reports/463-T016.md");
+    let handoff = common.join("karo-handoffs").join(format!("{AID}.md"));
+    let report = common.join("karo-reports/463-T016.md");
     let at = |tool: &str, ti: Value| {
         let mut input = f.input("builder", tool, ti);
         input["cwd"] = json!(b1);
@@ -811,7 +811,7 @@ fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
                 Some(Said::Handoff(file.display().to_string()))
             );
         }
-        let under_the_file = b1.join(".git/l7r-reports/463-T016.md");
+        let under_the_file = b1.join(".git/karo-reports/463-T016.md");
         let input = at(
             "Write",
             json!({"file_path": under_the_file, "content": "x"}),
@@ -830,7 +830,7 @@ fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
     std::fs::create_dir_all(&bare).unwrap();
     assert_eq!(
         super::common_of(&bare),
-        l7r_text::layout::common_git_dir(&bare)
+        karo_text::layout::common_git_dir(&bare)
     );
 }
 
@@ -857,7 +857,7 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
     };
     std::fs::create_dir_all(f.dir.join("proj")).unwrap();
     write(brief, 350_000);
-    let lane = |k: &str| (k == "L7R_LANE_AGENT").then(|| "lane-9".to_owned());
+    let lane = |k: &str| (k == "KARO_LANE_AGENT").then(|| "lane-9".to_owned());
     let at = |input: &Value, env: &dyn Fn(&str) -> Option<String>| {
         judge(input, Path::new("/"), env, CONTEXT_CAP_TOKENS, &no_tree)
     };
@@ -883,11 +883,11 @@ fn a_headless_lane_builder_is_held_as_a_dispatched_one() {
         Some(Said::Handoff(handoff.display().to_string()))
     );
     // A session another session started (`claude -p --agent builder`, no lane marker) is held the same.
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     assert_eq!(at(&quick, &|k| builder.var(k)), at(&quick, &lane));
     drop(builder);
     // The main session's hook carries the variable too, and is held as none.
-    let main = l7r_lane_facts::agent::testkit::hook(false);
+    let main = karo_lane_facts::agent::testkit::hook(false);
     assert_eq!(at(&quick, &|k| main.var(k)), None);
     drop(main);
     // The main session, for which nothing is read, and a lane agent whose first prompt holds no marker: both pass.

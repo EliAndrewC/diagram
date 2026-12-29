@@ -22,16 +22,16 @@ use std::cell::LazyCell;
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_lane::lane_wake::ancestry;
-use l7r_lane::pool_hold;
-use l7r_lane_facts::agent;
-use l7r_queue::builder_queue::policy::{
+use karo_lane::lane_wake::ancestry;
+use karo_lane::pool_hold;
+use karo_lane_facts::agent;
+use karo_queue::builder_queue::policy::{
     self,
     awaits::{awaits, Awaits},
     designated::{self, Set},
     run::{left_out, mark, Mark},
 };
-use l7r_text::builder_pool::Tree as Held;
+use karo_text::builder_pool::Tree as Held;
 use serde_json::Value;
 
 use super::{Asked, Shown, Tree, Waiting};
@@ -49,12 +49,12 @@ const MOVES: [&str; 4] = ["take", "brief", "done", "hand-in-conflict"];
 #[must_use]
 pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: &[Value]) -> Asked {
     let clone = crate::git::pool_tree(common);
-    let held: Vec<Held> = l7r_text::builder_pool::read(common)
+    let held: Vec<Held> = karo_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
     let count =
-        l7r_queue::builder_queue::recorded(Some(&clone), l7r_queue::builder_queue::BUILDERS);
+        karo_queue::builder_queue::recorded(Some(&clone), karo_queue::builder_queue::BUILDERS);
     let off = off(common);
     let mut idle = Vec::new();
     let promoting = shown.promoting.as_ref();
@@ -70,7 +70,7 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
     let stands = empty(common, &held, shown, log, &|| all.as_ref());
     let priorities = priorities(common, &clone, &held, shown, count, &|| all.as_ref());
     drop(all);
-    let lights = l7r_lane::tiers::lights(common);
+    let lights = karo_lane::tiers::lights(common);
     // the pool's log is read only where one is past its count
     let (count_then, lights_then) = if shown.builders > count || shown.light > lights {
         counts_then(common)
@@ -111,7 +111,7 @@ fn counts_then(common: &Path) -> (Option<usize>, Option<usize>) {
         if outside.remove(path) || !task {
             continue;
         }
-        let light = l7r_text::builder_pool::is_light(Path::new(path));
+        let light = karo_text::builder_pool::is_light(Path::new(path));
         let (then, field) = if light {
             (&mut lights, "lights")
         } else {
@@ -160,7 +160,7 @@ fn empty<'a>(
 
 // How validation is switched off under `common`, by its switch or by `make lane-hold`; none where it is on.
 fn off(common: &Path) -> Option<String> {
-    if l7r_lane::validation::off(common) {
+    if karo_lane::validation::off(common) {
         return Some("make tiers SET=validation=off".to_owned());
     }
     crate::hold::standing(common).map(|h| format!("make lane-hold, {}", h.reason))
@@ -168,7 +168,7 @@ fn off(common: &Path) -> Option<String> {
 
 // Whether a process stands in the tree of `role`, where that stage's commands run.
 fn stands(common: &Path, proc: &Path, role: &str) -> bool {
-    let tree = l7r_text::layout::Layout::from_common(common).role_tree(role);
+    let tree = karo_text::layout::Layout::from_common(common).role_tree(role);
     !orphan::standing(proc, &tree).is_empty()
 }
 
@@ -220,7 +220,7 @@ fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
             .chain(&shown.waiting)
             .chain(&shown.asking);
         let holds = |x: &String| {
-            let (k, id) = l7r_text::names::own(key, x);
+            let (k, id) = karo_text::names::own(key, x);
             task == format!("{k} {id}")
         };
         t.tasks.iter().any(holds) && !idle.any(|n| *n == name(t))
@@ -349,7 +349,7 @@ pub fn wait(common: &Path, shown: &Shown, name: &str) -> Option<Wait> {
     }
     let ranking = policy::kept::ranked(
         &crate::git::pool_tree(common),
-        &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
+        &karo_lane::lane_wake::Reading::new(common.to_path_buf()),
     );
     // passed over as handed in, which would keep it silent for good
     let owed = ranking
@@ -396,7 +396,7 @@ pub fn explained(common: &Path, shown: &Shown, found: &[Finding]) -> Vec<(String
 
 // The time of the task `name`'s last move: its newest line of the pool's log `pool`, or of the lane's log naming its commit.
 fn moved(common: &Path, pool: &[Value], name: &str, commit: Option<&str>) -> Option<f64> {
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(karo_os::iso::parse);
     let own = pool
         .iter()
         .rev()

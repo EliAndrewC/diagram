@@ -102,7 +102,7 @@ fn a_feature_main_does_not_hold_is_named_as_the_candidate_names_it() {
 
 // The knob `lane-dispatch` set to `runner` in `b`'s clone.
 fn runner_dispatches(b: &Bare) {
-    use l7r_lane::tiers::{set, By, LANE_DISPATCH};
+    use karo_lane::tiers::{set, By, LANE_DISPATCH};
     let by = By {
         why: "the trial of 468 T144",
         who: "test",
@@ -164,7 +164,7 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         (&ended["batch"], &ended["moved"]),
         (&json!(ID), &json!(true))
     );
-    assert!(l7r_lane::lane_wake::take_unread(&b.common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread(&b.common).is_empty());
 }
 
 #[test]
@@ -179,7 +179,7 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
     assert!(said.contains(APART), "{said}");
     super::super::super::landed::ended_batch(&l, ID, &[h.clone()], &[], Some(said), 1, None)
         .unwrap();
-    let taken = l7r_lane::lane_wake::take_unread_split(&b.common);
+    let taken = karo_lane::lane_wake::take_unread_split(&b.common);
     let owing: Vec<&String> = taken
         .iter()
         .filter(|(_, info)| !info)
@@ -193,7 +193,7 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
 #[test]
 fn the_pool_s_line_that_cannot_be_written() {
     let b = bare("lane-red-pool");
-    let log = b.common.join(l7r_text::names::POOL_LOG);
+    let log = b.common.join(karo_text::names::POOL_LOG);
     std::fs::create_dir_all(&log).unwrap();
     assert!(pool_line(&b.common, &json!({}))
         .unwrap_err()
@@ -250,7 +250,7 @@ const LANE_535: &str = "land: the green-gate stamp does not cover this content -
 // without them the line would say `red in` and name nothing.
 #[test]
 fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
-    let dir = l7r_os::tempdir::TempDir::new("t606-cause");
+    let dir = karo_os::tempdir::TempDir::new("t606-cause");
     let attempt = dir.join("lane-535-1.log");
     std::fs::write(&attempt, LANE_535).unwrap();
     let attempt = attempt.to_string_lossy().into_owned();
@@ -285,7 +285,7 @@ fn a_refused_tree_s_hand_in_owes_one_line_and_no_other_tree_s_does() {
         done("a", true),
     ];
     let text: Vec<String> = lines.iter().map(|x| format!("{x}\n")).collect();
-    std::fs::write(b.common.join(l7r_text::names::POOL_LOG), text.concat()).unwrap();
+    std::fs::write(b.common.join(karo_text::names::POOL_LOG), text.concat()).unwrap();
     hand_ins_built_on(&b.common).unwrap();
     hand_ins_built_on(&b.common).unwrap();
     let pool = log::pool(&b.common).to_vec();

@@ -1,6 +1,6 @@
 // A task found by its reference: a file of its own, or a line of its feature's lists, where a task ticked as a line stands.
 
-use l7r_text::names::STANDALONE;
+use karo_text::names::STANDALONE;
 
 use super::words::own_id;
 use super::{feature, no_word, one, word, At, Feature, Folder, Missed, Word};

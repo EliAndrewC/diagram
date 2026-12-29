@@ -9,7 +9,7 @@ use super::*;
 const ID: &str = "lane-1";
 
 fn line() -> Value {
-    json!({"event": "fixup", "batch": ID, "repair": "r1", "base": "b0", "ref": "refs/l7r/batch/lane-1"})
+    json!({"event": "fixup", "batch": ID, "repair": "r1", "base": "b0", "ref": "refs/karo/batch/lane-1"})
 }
 
 fn fixed(commit: &str, code: i32) -> Value {

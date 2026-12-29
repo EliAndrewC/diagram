@@ -1,6 +1,6 @@
 // A refused step's task goes to the head of the list, behind the removals that take more minutes and what the GM called a priority.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 use serde_json::json;
 
 use super::super::super::file_staged::tests::{World, UNSET};
@@ -45,7 +45,7 @@ fn a_refused_step_s_task_goes_ahead_of_every_speed_up() {
     let files: Vec<(&str, &str)> = files.iter().map(|(f, t)| (&**f, &**t)).collect();
     w.hand_in(&files);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
-    let common = l7r_gate_core::codeid::common_git_dir(&w.root).unwrap();
+    let common = karo_gate_core::codeid::common_git_dir(&w.root).unwrap();
     // S4 is a speed-up of a step, S5 what the GM called for
     let named_so =
         |ids: &[&str]| -> Vec<String> { ids.iter().map(|id| format!("standalone {id}")).collect() };

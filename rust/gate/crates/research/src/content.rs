@@ -17,7 +17,7 @@ pub const ASSETS: &str = "map-data/interactive/assets";
 // A file that cannot be read (`OSError`) or is not JSON (`JSONDecodeError`), each in the library's words.
 pub fn content(tree: &Path, name: &str) -> Result<Value> {
     let path = tree.join(ASSETS).join(name);
-    let text = l7r_gate_core::record::read_text(&path)
+    let text = karo_gate_core::record::read_text(&path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
     crate::json(&text).map_err(|e| Error::new("JSONDecodeError", e))
 }

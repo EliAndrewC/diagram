@@ -1,10 +1,10 @@
 // The research claims sign-up sheet, claimed and asked through one tool - never opened by hand:
 //
 // ```text
-// l7r-gate research-claims claim <questions> --feature N [--status S] [--release OWNER --why W]   make research-claim
-// l7r-gate research-claims query <questions>                                                     make research-claims
-// l7r-gate research-claims sweep                                 release every live claim of a finished feature, a line for each owner
-// l7r-gate research-claims move --to DIR [--then SWITCH] [--reown FROM=TO]   the sheet moved under its lock, the old sealed ([`moving`])
+// karo-gate research-claims claim <questions> --feature N [--status S] [--release OWNER --why W]   make research-claim
+// karo-gate research-claims query <questions>                                                     make research-claims
+// karo-gate research-claims sweep                                 release every live claim of a finished feature, a line for each owner
+// karo-gate research-claims move --to DIR [--then SWITCH] [--reown FROM=TO]   the sheet moved under its lock, the old sealed ([`moving`])
 // ```
 //
 // WHY. Parallel research sessions share one sheet, the main checkout's: a session says which questions it is working on and checks that
@@ -32,26 +32,26 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::{py_name, py_parent, splitlines};
-use l7r_text::py_text::strip;
+use karo_records::features::{py_name, py_parent, splitlines};
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 use crate::{py_path, raised, reply, text};
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
-// The sheet a cwd in no project reads, unless `L7R_CLAIMS_SHEET` names another; a tree reads its layout's.
+// The sheet a cwd in no project reads, unless `KARO_CLAIMS_SHEET` names another; a tree reads its layout's.
 pub const SHEET: &str = "/diagram/.worktrees/RESEARCH-CLAIMS.md";
 
-// The sheet: `L7R_CLAIMS_SHEET` where it is set (an empty value is the directory `.`), else the layout's sheet seen from `cwd`
-// (`l7r_text::layout::shared_sheet`: the main checkout's, outside any repository the project's own, or [`SHEET`] where no project is found).
+// The sheet: `KARO_CLAIMS_SHEET` where it is set (an empty value is the directory `.`), else the layout's sheet seen from `cwd`
+// (`karo_text::layout::shared_sheet`: the main checkout's, outside any repository the project's own, or [`SHEET`] where no project is found).
 #[must_use]
 pub fn sheet(var: Option<String>, cwd: &Path) -> PathBuf {
-    let own = || l7r_text::layout::shared_sheet(cwd).unwrap_or(SHEET.into());
+    let own = || karo_text::layout::shared_sheet(cwd).unwrap_or(SHEET.into());
     var.map_or_else(own, |v| py_path(&v))
 }
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static RELEASED: LazyLock<Regex> =
@@ -93,14 +93,14 @@ pub struct Row {
 
 // The repository's top (`git rev-parse --show-toplevel` in `cwd`), else `.`.
 fn root(cwd: &Path) -> PathBuf {
-    let top = l7r_gate_core::record::repo::git(cwd, &["rev-parse", "--show-toplevel"]);
+    let top = karo_gate_core::record::repo::git(cwd, &["rev-parse", "--show-toplevel"]);
     py_path(strip(&top))
 }
 
 // The main checkout the tree at `top` belongs to, as the layout resolver answers it - `/diagram` of a tree `/diagram/.worktrees/<role>`;
 // the tree itself where no repository stands above it.
 fn mirror(top: &Path) -> PathBuf {
-    l7r_text::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
+    karo_text::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
 }
 
 // (old page, old section number) -> the question's number, from `research/moved-303.json`; nothing where it cannot be read.
@@ -167,21 +167,21 @@ pub fn parse(line: &str) -> Option<Row> {
 }
 
 fn strip_start(text: &str) -> &str {
-    text.trim_start_matches(l7r_text::py_text::is_space)
+    text.trim_start_matches(karo_text::py_text::is_space)
 }
 
 // The number of every feature `make open-features` reads as closed, or as done with a review pending, in the main checkout's `specs/` and
-// this tree's (`l7r_records::features`, in process). A vocabulary that cannot be read, or a top with no gate script to run, retires
+// this tree's (`karo_records::features`, in process). A vocabulary that cannot be read, or a top with no gate script to run, retires
 // nothing, and a directory whose state cannot be read is skipped: a claim is released only on an answer that is sure. The vocabulary is
 // read once here, not again for each feature.
 fn settled_features(top: &Path) -> BTreeSet<String> {
-    use l7r_records::features::{state_given_vocabulary, vocabulary};
+    use karo_records::features::{state_given_vocabulary, vocabulary};
     let mut roots: Vec<PathBuf> = vec![mirror(top).join("specs"), top.join("specs")];
     roots.dedup();
     let dirs: Vec<PathBuf> = roots
         .iter()
         // the features, open and closed
-        .flat_map(|specs| l7r_records::features::feature_dirs(specs))
+        .flat_map(|specs| karo_records::features::feature_dirs(specs))
         .filter(|d| {
             let n = py_name(d);
             n.len() >= 4
@@ -189,7 +189,7 @@ fn settled_features(top: &Path) -> BTreeSet<String> {
                 && n.as_bytes()[3] == b'-'
         })
         .collect();
-    if dirs.is_empty() || !runnable(&l7r_os::kept_build::launcher(top)) || vocabulary(top).is_err()
+    if dirs.is_empty() || !runnable(&karo_os::kept_build::launcher(top)) || vocabulary(top).is_err()
     {
         return BTreeSet::new();
     }
@@ -268,7 +268,7 @@ fn distinct(
 // The sheet's lines, none where it is no file.
 fn read_lines(sheet: &Path) -> String {
     if sheet.is_file() {
-        l7r_records::features::read_text(sheet).unwrap_or_default()
+        karo_records::features::read_text(sheet).unwrap_or_default()
     } else {
         String::new()
     }
@@ -286,7 +286,7 @@ fn locked(sheet: &Path) -> Result<std::fs::File, String> {
         .open(&lock)
         .map_err(fail)?;
     let refused = format!("{}: flock failed", lock.display());
-    l7r_os::tool::flock(&file, "-x")
+    karo_os::tool::flock(&file, "-x")
         .then_some(file)
         .ok_or(refused)
 }
@@ -469,13 +469,13 @@ pub fn claim(ask: &Ask, top: &Path, sheet: &Path, today: &str) -> Result<(i32, S
     Ok((0, format!("research-claim: recorded - {line}")))
 }
 
-const USAGE: &str = "usage: l7r-gate research-claims [-h] [--feature FEATURE] [--status STATUS] [--release RELEASE] [--why WHY] [--to TO] [--then THEN] [--reown REOWN] {claim,query,sweep,move} [questions]\n";
+const USAGE: &str = "usage: karo-gate research-claims [-h] [--feature FEATURE] [--status STATUS] [--release RELEASE] [--why WHY] [--to TO] [--then THEN] [--reown REOWN] {claim,query,sweep,move} [questions]\n";
 
 // What the command reads of its process.
 pub struct Env {
     // The working directory, whose repository's top is the owner.
     pub cwd: PathBuf,
-    // [`sheet`]: `L7R_CLAIMS_SHEET`, else the layout's.
+    // [`sheet`]: `KARO_CLAIMS_SHEET`, else the layout's.
     pub sheet: PathBuf,
     // The local date as `YYYY-MM-DD`, asked only by a write.
     pub today: fn() -> String,
@@ -483,15 +483,15 @@ pub struct Env {
     pub hold_wait: f64,
 }
 
-// `l7r-gate research-claims claim|query|sweep|move ...`: a query exits 0 whether or not a claim is live; a claim 0, 1 refused, or 2 for a
+// `karo-gate research-claims claim|query|sweep|move ...`: a query exits 0 whether or not a claim is live; a claim 0, 1 refused, or 2 for a
 // release with no why or a claim with no feature; a move 0 or 1 refused; `Q=` naming nothing 1; a command line that cannot be read 2.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
-    use l7r_gate_core::record::args::{parse_with, Spec};
+    use karo_gate_core::record::args::{parse_with, Spec};
     let usage = |why: &str| {
         reply(
             String::new(),
-            format!("{USAGE}l7r-gate research-claims: error: {why}\n"),
+            format!("{USAGE}karo-gate research-claims: error: {why}\n"),
             2,
         )
     };

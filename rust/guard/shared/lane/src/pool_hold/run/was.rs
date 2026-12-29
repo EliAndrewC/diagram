@@ -6,7 +6,7 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_text::names::POOL_LOG;
+use karo_text::names::POOL_LOG;
 use serde_json::json;
 
 // The event of the line, in the pool's log.

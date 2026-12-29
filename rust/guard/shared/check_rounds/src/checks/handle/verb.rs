@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_base::escape;
-use l7r_os::log;
+use karo_base::escape;
+use karo_os::log;
 use serde_json::Value;
 
 use super::super::rounds::{applied_refusal, subject_of_path};

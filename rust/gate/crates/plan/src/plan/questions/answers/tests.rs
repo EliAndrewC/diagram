@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::tests::{block, with_trial};
 use super::super::{AFTER, AFTER_PROMPT, ANSWER, COST_PROMPT, PROMPT, TRIAL_PROMPT};

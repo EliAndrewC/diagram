@@ -1,14 +1,14 @@
 // What a pattern can find against the style guide (`research/STYLE.md`), listed for the `record-style` agent: the metric figure with no
 // conversion, the visible "GM", the paragraph over [`MAX_WORDS`] words, the absence note in its old form and the kanji without its gloss
 // (each a finding), and the sentences resting on an absence note, the years in lead lines and the lead lines themselves (each to rule
-// on). `l7r-gate record style-prepass` is the command (the `bundle` crate), and `owed::translation` reads [`glosses`] in process.
+// on). `karo-gate record style-prepass` is the command (the `bundle` crate), and `owed::translation` reads [`glosses`] in process.
 
 use std::collections::{BTreeMap, HashSet};
 use std::hash::BuildHasher;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_text::py_text::{split, strip};
+use karo_text::py_text::{split, strip};
 
 use crate::pyre::py;
 use crate::re;

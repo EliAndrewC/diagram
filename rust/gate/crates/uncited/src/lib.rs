@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
 
+pub use karo_gate_core::Reply;
 pub use l7r_gate_archive::{Error, Result};
-pub use l7r_gate_core::Reply;
 
 pub mod bundles;
 pub mod cli;
@@ -29,9 +29,9 @@ pub mod random;
 pub mod rule;
 pub mod set;
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod testkit;
@@ -39,13 +39,13 @@ mod testkit;
 // The list of the pages kept, which the archive reads too.
 pub const KEPT: &str = l7r_gate_archive::ops::KEPT;
 // The pages not kept, each with its reasons. Every clone appends to this file, so git merges it by keeping both sides' lines.
-pub const NOT_KEPT: &str = l7r_maps_record::attempts::NOT_KEPT;
+pub const NOT_KEPT: &str = karo_maps_record::attempts::NOT_KEPT;
 // What the check of the imported copies found, and the verdicts that a reader then let stand ([`imports`]).
 pub const MISFILED: &str = "specs/312-uncited-source-catalog/import-check.jsonl";
 // The registry.
 pub const SOURCES: &str = "research/sources";
 // The uncited works' group of the registry.
-pub const UNCITED: &str = l7r_maps_record::attempts::UNCITED;
+pub const UNCITED: &str = karo_maps_record::attempts::UNCITED;
 // The reasons a not-kept line may give.
 pub const REASONS: [&str; 6] = [
     "off-topic",
@@ -75,7 +75,7 @@ pub fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut space = false;
     for c in text.chars() {
-        if l7r_text::py_text::is_space(c) {
+        if karo_text::py_text::is_space(c) {
             if !space {
                 out.push(' ');
             }
@@ -91,7 +91,7 @@ pub fn squeeze(text: &str) -> String {
 // `str::trim`, but of the whitespace [`squeeze`] reads.
 #[must_use]
 pub fn strip(text: &str) -> &str {
-    l7r_text::py_text::strip(text)
+    karo_text::py_text::strip(text)
 }
 
 #[must_use]
@@ -117,13 +117,13 @@ pub fn tokens(text: &str) -> usize {
 // The local date, as `YYYY-MM-DD`.
 #[must_use]
 pub fn today() -> String {
-    l7r_maps_record::attempts::today()
+    karo_maps_record::attempts::today()
 }
 
-// The tree whose `research/` holds the record's lists: the clone, or `L7R_ATTEMPTS_ROOT` where a test sets it.
+// The tree whose `research/` holds the record's lists: the clone, or `KARO_ATTEMPTS_ROOT` where a test sets it.
 #[must_use]
 pub fn base(root: &Path) -> PathBuf {
-    l7r_maps_record::attempts::base(root)
+    karo_maps_record::attempts::base(root)
 }
 
 // The directory whose blocked list a URL is checked against.
@@ -176,7 +176,7 @@ pub fn lines_keep(text: &str) -> Vec<&str> {
 // As [`lines_keep`], without the line breaks.
 #[must_use]
 pub fn lines(text: &str) -> Vec<&str> {
-    l7r_records::features::splitlines(text)
+    karo_records::features::splitlines(text)
 }
 
 // A file's text, with `\r\n` and a lone `\r` read as `\n`.
@@ -238,7 +238,7 @@ fn strerror(e: &std::io::Error) -> String {
 // # Errors
 // Not JSON: a `JSONDecodeError`, but in the words of the JSON library used here, not in Python's.
 pub fn loads(text: &str) -> Result<serde_json::Value> {
-    l7r_text::pyjson::loads(text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
+    karo_text::pyjson::loads(text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
 #[must_use]
@@ -272,7 +272,7 @@ pub fn numbered_html(name: &str) -> bool {
 pub fn registry_files(root: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = entries(&base(root).join(SOURCES))
         .into_iter()
-        .flat_map(|d| l7r_base::number_ranges::listed(&d))
+        .flat_map(|d| karo_base::number_ranges::listed(&d))
         .filter(|f| numbered_html(&name_of(f)))
         .collect();
     out.sort();
@@ -302,7 +302,7 @@ pub fn registry_keys(root: &Path) -> std::collections::BTreeSet<String> {
 // The files of `dir`, its number folders' among them, whose whole key is `key`, in path order: `0100-a-b.html` is not a file of the key `b`.
 #[must_use]
 pub fn entry_files(dir: &Path, key: &str) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = l7r_base::number_ranges::listed(dir)
+    let mut out: Vec<PathBuf> = karo_base::number_ranges::listed(dir)
         .into_iter()
         .filter(|f| key_of(&name_of(f)) == Some(key))
         .collect();

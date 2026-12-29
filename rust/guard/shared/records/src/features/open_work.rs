@@ -1,13 +1,13 @@
 // WHAT KIND OF WORK EACH OPEN TASK IS, by the marks its filing left: its kind and domain, its types, and what its `research:` field says.
-// A hold of a whole category of tasks (`l7r_lane::pool_hold::category`) is judged on these, so that it covers a task filed after it.
+// A hold of a whole category of tasks (`karo_lane::pool_hold::category`) is judged on these, so that it covers a task filed after it.
 //
 // The `research:` field is a list of words. `sources` says that the task's own work searches for sources or reads them, which is what
 // costs; `physical` that it decides how something real was made and owes the research boxes; `rendering` that nothing is searched.
 
 use super::lookup::{features, is_task_id, standalone_home, At, Which};
 use super::{task_file, tasks};
-use l7r_os::change_kind;
-use l7r_text::names::STANDALONE;
+use karo_os::change_kind;
+use karo_text::names::STANDALONE;
 
 // The word of the `research:` field that says a task's own work is an internet search for new sources.
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over

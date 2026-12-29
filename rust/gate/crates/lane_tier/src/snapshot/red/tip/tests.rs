@@ -3,24 +3,24 @@
 use std::cell::RefCell;
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::commit;
-use l7r_lane::lane_log::write;
+use karo_gate_core::ci::fixtures::commit;
+use karo_lane::lane_log::write;
 
 use super::*;
 use crate::log;
 
 struct World {
-    dir: l7r_gate_task_tree::told::Told,
+    dir: karo_gate_task_tree::told::Told,
     attempt: PathBuf,
 }
 
 // A repository of one commit holding `crate_b`, a package, and `output` as the snapshot's attempt file.
 fn world(tag: &str, output: &str) -> World {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+    let dir = karo_os::tempdir::TempDir::new(tag);
     let root = dir.path().to_path_buf();
-    let dir = l7r_gate_task_tree::told::empty(dir, &root);
+    let dir = karo_gate_task_tree::told::empty(dir, &root);
     commit(dir.path(), "rust/crate_b/Cargo.toml", "[package]\n");
-    let attempts = dir.join(".git/l7r-lane/attempts");
+    let attempts = dir.join(".git/karo-lane/attempts");
     std::fs::create_dir_all(&attempts).unwrap();
     let attempt = attempts.join("check-1.log");
     std::fs::write(&attempt, output).unwrap();
@@ -56,7 +56,7 @@ impl World {
         let entry = write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: "check-1".to_owned(),
             why: crate::tier::DEVELOP_RED.to_owned(),
@@ -111,21 +111,21 @@ fn words(all: &[&str]) -> Vec<String> {
 
 const PANIC: &str = "thread 'a::b' panicked at crate_b/src/a.rs:3:5:\nrust/x.rs is wrong\n\n";
 const TEST: &str = "rust/crate_b/src/a.rs test";
-const RUN: &str = "rust-test CRATE=rust/crate_b L7R_RUST_FRESH=1";
+const RUN: &str = "rust-test CRATE=rust/crate_b KARO_RUST_FRESH=1";
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_repair_s_reds_are_run_by_crate_and_by_suite_each_once() {
-    let suite = "HOOK TESTS FAILED: l7r-gate.sh.5 (whole log kept: /x)\n";
+    let suite = "HOOK TESTS FAILED: karo-gate.sh.5 (whole log kept: /x)\n";
     let w = world("tip-targets", &format!("{PANIC}{suite}"));
-    let hooks = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=l7r-gate.sh";
+    let hooks = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=karo-gate.sh";
     let both = words(&["rust-changed", "hooks-changed"]);
     let of = |red: &[String], units: &[&str]| {
         afresh(&w.common(), &w.snap(red), &words(units), &[]).map(|a| a.targets())
     };
     // a unit of its own, then a whole target: every red read of the snapshot
     assert_eq!(of(&both, &[TEST]), Some(words(&[RUN])));
-    assert_eq!(of(&both, &["hooks l7r-gate.sh"]), Some(words(&[hooks])));
+    assert_eq!(of(&both, &["hooks karo-gate.sh"]), Some(words(&[hooks])));
     assert_eq!(
         of(&both, &["rust-changed", "hooks-changed"]),
         Some(words(&[RUN, hooks]))
@@ -235,7 +235,7 @@ fn a_taken_turn_or_a_tree_that_cannot_be_read_runs_nothing() {
     let r = w.filed(&units);
     let (ran, line) = w.owed(&r, &units, &Err("no tree".to_owned()), &|_| 0);
     assert_eq!((ran.len(), &line["info"]), (0, &json!(null)));
-    let nowhere = l7r_os::tempdir::TempDir::new("tip-nowhere");
+    let nowhere = karo_os::tempdir::TempDir::new("tip-nowhere");
     let (ran, _) = w.owed(&r, &units, &Ok(nowhere.path().to_path_buf()), &|_| 0);
     assert!(ran.is_empty());
     let (ran, _) = w.owed(&r, &words(&["docs/a.md"]), &Err(String::new()), &|_| 0);
@@ -268,7 +268,7 @@ fn a_repair_whose_tests_were_left_on_the_tip_is_not_closed() {
     let r = w.filed(&units);
     let common = w.common();
     let make = |_: &Path, _: &str, attempt: &Path| {
-        let said = "l7r-gate.sh: not run in promotion: 'rust test --crate rust/crate_b' - no \"--crate\"\n";
+        let said = "karo-gate.sh: not run in promotion: 'rust test --crate rust/crate_b' - no \"--crate\"\n";
         std::fs::write(attempt, said).unwrap();
         0
     };
@@ -303,7 +303,7 @@ fn a_repair_is_worked_while_its_own_builder_lives() {
     assert!(!worked(&common, &proc, "r1"));
     std::fs::create_dir_all(proc.join("7")).unwrap();
     std::fs::write(proc.join("7/stat"), "7 (claude) S 1").unwrap();
-    std::fs::write(proc.join("7/environ"), "L7R_LANE_AGENT=check-1-r1\0").unwrap();
+    std::fs::write(proc.join("7/environ"), "KARO_LANE_AGENT=check-1-r1\0").unwrap();
     assert!(worked(&common, &proc, "r1"));
     assert!(!worked(&common, &proc, "r2"));
 }
@@ -311,7 +311,7 @@ fn a_repair_is_worked_while_its_own_builder_lives() {
 // Catches a red crate asked of a tree that has no such directory: its run fails there for want of the crate, and reads as the red.
 #[test]
 fn runs_are_held_by_a_tree_with_every_crate_they_ask() {
-    let dir = l7r_os::tempdir::TempDir::new("tip-held-by");
+    let dir = karo_os::tempdir::TempDir::new("tip-held-by");
     let runs = Runs {
         checks: Vec::new(),
         afresh: Afresh {

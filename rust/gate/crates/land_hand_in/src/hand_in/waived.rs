@@ -66,7 +66,7 @@ pub fn named(
 
 // The last ruling of feature directory `home` whose trigger is `trigger`, if any.
 fn row_of(home: &Path, trigger: &str) -> Option<serde_json::Value> {
-    l7r_records::features::rulings::text(home)
+    karo_records::features::rulings::text(home)
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
         .filter(|r| r.get("trigger").and_then(serde_json::Value::as_str) == Some(trigger))
@@ -94,11 +94,11 @@ fn path_char(c: char) -> bool {
 
 // Where a ruling is read, in turn: the feature's directory in the tree, then in the coordinator's tree, where a ruling is recorded
 // before it is filed onto `staging`.
-pub(super) fn homes(f: &l7r_gate_task_brief::builder_done::Found) -> Vec<std::path::PathBuf> {
-    let coordinator = l7r_text::layout::Layout::from_common(f.common()).coordinator();
+pub(super) fn homes(f: &karo_gate_task_brief::builder_done::Found) -> Vec<std::path::PathBuf> {
+    let coordinator = karo_text::layout::Layout::from_common(f.common()).coordinator();
     [f.tree(), coordinator.as_path()]
         .into_iter()
-        .filter_map(|t| l7r_gate_task_base::place::spec_dir(t, f.feature()))
+        .filter_map(|t| karo_gate_task_base::place::spec_dir(t, f.feature()))
         .collect()
 }
 

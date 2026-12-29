@@ -648,6 +648,2025 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a0370574b86f7eca156b9f298392b5e69a23f8c86f3f865add60bbc2e79467a6"
 
 [[package]]
+name = "karo_base"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
+ "memchr",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_check_rounds"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_held_git",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "memchr",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_event_log"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_hooks",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_run",
+ "karo_gate_lane_batch",
+ "karo_gate_program",
+ "karo_gate_program_checks",
+ "karo_gate_program_land",
+ "karo_gate_program_lane",
+ "karo_gate_program_measure",
+ "karo_gate_program_rest",
+ "karo_gate_program_reviews",
+ "karo_gate_program_task",
+ "karo_gate_task",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_os",
+ "l7r_gate_archive",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+]
+
+[[package]]
+name = "karo_gate_arbiter"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_checkpoint",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_reviews",
+ "karo_gate_round_marks",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_author"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_checkpoint"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_review_worlds",
+ "karo_gate_reviews",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_checks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_process_checks",
+ "karo_gate_rustc_base",
+ "karo_gate_split",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_ci"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_arbiter",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_cohort"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_reviews",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_comments"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_core"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_diffrun"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_land"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_filing",
+ "karo_gate_land_hand_in",
+ "karo_gate_land_run",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
+]
+
+[[package]]
+name = "karo_gate_land_base"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_gate_ci",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_plan",
+ "karo_git_seam",
+ "karo_held_git",
+ "karo_lane",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_land_carry"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_cohort",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_plan",
+ "karo_gate_process_checks",
+ "karo_gate_process_claims",
+ "karo_gate_review_ledger",
+ "karo_gate_task_add",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_land_filing"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_arbiter",
+ "karo_gate_checks",
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_plan",
+ "karo_gate_process_checks",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_task_add",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_land_hand_in"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_arbiter",
+ "karo_gate_cohort",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_filing",
+ "karo_gate_land_run",
+ "karo_gate_plan",
+ "karo_gate_plan_procedure",
+ "karo_gate_process_checks",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_task_add",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_land_run"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_filing",
+ "karo_gate_land_run",
+ "karo_gate_memory",
+ "karo_gate_plan",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_git_seam",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_land",
+ "karo_gate_land_base",
+ "karo_gate_land_run",
+ "karo_gate_lane_base",
+ "karo_gate_lane_batch",
+ "karo_gate_lane_dispatch",
+ "karo_gate_lane_runner",
+ "karo_gate_lane_tier",
+ "karo_gate_lane_watch",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "minijinja",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_base"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_rustc_base",
+ "karo_gate_task_base",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_batch"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_hand_in",
+ "karo_gate_land_run",
+ "karo_gate_lane_base",
+ "karo_gate_lane_batch",
+ "karo_gate_lane_dispatch",
+ "karo_gate_lane_snapshot",
+ "karo_gate_lane_tier",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_dispatch"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_checks",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_lane_base",
+ "karo_gate_measure_usage",
+ "karo_gate_memory",
+ "karo_gate_plan",
+ "karo_gate_process_checks",
+ "karo_gate_reviews",
+ "karo_gate_task_add",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tree",
+ "karo_gate_wait_reply",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_flow"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_checks",
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_land",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_filing",
+ "karo_gate_land_run",
+ "karo_gate_lane",
+ "karo_gate_lane_base",
+ "karo_gate_lane_batch",
+ "karo_gate_lane_dispatch",
+ "karo_gate_lane_snapshot",
+ "karo_gate_lane_tier",
+ "karo_gate_lane_watch",
+ "karo_gate_plan",
+ "karo_gate_process_checks",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_task_add",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_runner"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_run",
+ "karo_gate_lane_base",
+ "karo_gate_lane_batch",
+ "karo_gate_lane_dispatch",
+ "karo_gate_lane_snapshot",
+ "karo_gate_lane_tier",
+ "karo_gate_memory",
+ "karo_gate_rustc_base",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_snapshot"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_run",
+ "karo_gate_lane_base",
+ "karo_gate_lane_batch",
+ "karo_gate_lane_dispatch",
+ "karo_gate_lane_tier",
+ "karo_gate_reviews",
+ "karo_gate_rustc_base",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_tier"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_checks",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_land_carry",
+ "karo_gate_land_filing",
+ "karo_gate_land_hand_in",
+ "karo_gate_land_run",
+ "karo_gate_lane_base",
+ "karo_gate_lane_dispatch",
+ "karo_gate_measure_where",
+ "karo_gate_reviews",
+ "karo_gate_rustc_base",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_lane_watch"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_lane_base",
+ "karo_gate_lane_dispatch",
+ "karo_gate_memory",
+ "karo_gate_process_checks",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_queue",
+ "karo_records",
+ "karo_set_down",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure"
+version = "0.1.0"
+dependencies = [
+ "aho-corasick",
+ "fancy-regex",
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_measure_lane",
+ "karo_gate_measure_sampler",
+ "karo_gate_measure_session",
+ "karo_gate_measure_time",
+ "karo_gate_measure_usage",
+ "karo_gate_measure_where",
+ "karo_gate_places",
+ "karo_gate_plan",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_tree",
+ "karo_gate_trials",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure_lane"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_measure_time",
+ "karo_gate_measure_where",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_os",
+ "karo_text",
+ "karo_tree_walk",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure_sampler"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_measure_usage",
+ "karo_gate_measure_where",
+ "karo_gate_memory",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure_session"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_checkpoint",
+ "karo_gate_core",
+ "karo_gate_measure_where",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_rustc_base",
+ "karo_gate_tree",
+ "karo_gate_trials",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure_time"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_measure_where",
+ "karo_gate_tree",
+ "karo_gate_trials",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure_usage"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_measure_where",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_measure_where"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_review_ledger",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "memchr",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_memory"
+version = "0.1.0"
+dependencies = [
+ "karo_os",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_pace"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_split",
+ "karo_held_git",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_places"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_lane",
+ "karo_os",
+ "karo_project",
+]
+
+[[package]]
+name = "karo_gate_plan"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_reviews",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_plan_procedure"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_check_rounds",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_process_checks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_arbiter",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_process_claims",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_process_claims"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_program"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_program_checks"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_checks",
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+]
+
+[[package]]
+name = "karo_gate_program_land"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_land",
+ "karo_gate_land_base",
+ "karo_gate_land_run",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_os",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_program_lane"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_land",
+ "karo_gate_land_base",
+ "karo_gate_land_run",
+ "karo_gate_lane",
+ "karo_gate_lane_batch",
+ "karo_gate_lane_dispatch",
+ "karo_gate_lane_runner",
+ "karo_gate_program",
+ "karo_gate_task",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_os",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_program_measure"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_measure",
+ "karo_gate_pace",
+ "karo_gate_program",
+ "karo_gate_split",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_text",
+]
+
+[[package]]
+name = "karo_gate_program_rest"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_gate_arbiter",
+ "karo_gate_author",
+ "karo_gate_checks",
+ "karo_gate_ci",
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_diffrun",
+ "karo_gate_places",
+ "karo_gate_plan",
+ "karo_gate_plan_procedure",
+ "karo_gate_process_claims",
+ "karo_gate_program",
+ "karo_gate_reviews",
+ "karo_gate_rustc",
+ "karo_gate_spec_files",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+]
+
+[[package]]
+name = "karo_gate_program_reviews"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_checkpoint",
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_gate_wait_reply",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+]
+
+[[package]]
+name = "karo_gate_program_task"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_task",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_os",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_review_ledger"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_review_worlds",
+ "karo_gate_reviews",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_review_worlds"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_reviews"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_review_worlds",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_round_marks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_rustc"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_memory",
+ "karo_gate_rustc_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_rustc_base"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_os",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_spec_files"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_review_ledger",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_split"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_task"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_task_add",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+]
+
+[[package]]
+name = "karo_gate_task_add"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_measure_where",
+ "karo_gate_plan",
+ "karo_gate_review_ledger",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_gate_task_brief",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_task_base"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_task_base",
+ "karo_git_seam",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_task_brief"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_plan_procedure",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_gate_task_tick",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_task_tick"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_checkpoint",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_task_tree"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_review_ledger",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_git_seam",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_set_down",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_tree"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_trials"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_measure_usage",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_gate_wait_reply"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_core",
+ "karo_gate_reviews",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_git_seam"
+version = "0.1.0"
+dependencies = [
+ "karo_os",
+ "memchr",
+]
+
+[[package]]
+name = "karo_guard"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_guard_builders",
+ "karo_guard_command_rules",
+ "karo_guard_questions",
+ "karo_guard_run_state",
+ "karo_guard_session",
+ "karo_guard_tree_rules",
+ "karo_guard_upkeep",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_set_down",
+ "karo_text",
+ "karo_tree_walk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_builders"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_guard_run_state",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_set_down",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_command_rules"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_guard_run_state",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_questions"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_guard_run_state",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_queue",
+ "karo_records",
+ "karo_set_down",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_run_state"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_event_log",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_set_down",
+ "karo_text",
+ "karo_tree_walk",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_session"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_paths",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_tree_rules"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_guard_upkeep"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_held_git"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_git_seam",
+ "karo_os",
+ "karo_text",
+ "memchr",
+]
+
+[[package]]
+name = "karo_hooks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_lane"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_check_rounds",
+ "karo_held_git",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "memchr",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_lane_facts"
+version = "0.1.0"
+dependencies = [
+ "karo_base",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_agent_sync"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_gate_core",
+ "karo_gate_review_worlds",
+ "karo_gate_reviews",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
+]
+
+[[package]]
+name = "karo_maps_bundles"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_round_marks",
+ "karo_gate_task_base",
+ "karo_held_git",
+ "karo_maps_landing",
+ "karo_maps_record",
+ "karo_text",
+ "l7r_gate_bundle",
+ "l7r_gate_claims",
+ "l7r_gate_owed",
+ "l7r_gate_pool",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_checks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_maps_shared",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "l7r_gate_claims",
+ "l7r_gate_downloads",
+ "l7r_gate_owed",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_commands"
+version = "0.1.0"
+dependencies = [
+ "karo_gate_cohort",
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "l7r_gate_archive",
+ "l7r_gate_claims",
+ "l7r_gate_pages",
+ "l7r_gate_pool",
+ "l7r_gate_record",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+]
+
+[[package]]
+name = "karo_maps_guards"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane_facts",
+ "karo_maps_record",
+ "karo_maps_shared",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_landing"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_maps_agent_sync",
+ "karo_maps_record",
+ "karo_maps_shared",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "l7r_gate_claims",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_lane"
+version = "0.1.0"
+dependencies = [
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_land_base",
+ "karo_gate_lane_base",
+ "karo_gate_lane_dispatch",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_gate_task_tree",
+ "karo_held_git",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_maps_shared",
+ "karo_os",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "l7r_gate_pages",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_measures"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_measure_where",
+ "karo_gate_tree",
+ "karo_gate_trials",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "l7r_gate_owed",
+ "l7r_gate_pool",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_record"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_reviews"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_checkpoint",
+ "karo_gate_core",
+ "karo_gate_program",
+ "karo_gate_review_worlds",
+ "karo_gate_reviews",
+ "karo_gate_task_base",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_maps_agent_sync",
+ "karo_os",
+ "karo_records",
+ "karo_text",
+ "l7r_gate_pool",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_shared"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "karo_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_maps_tasks"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_places",
+ "karo_gate_plan",
+ "karo_gate_program",
+ "karo_gate_task_base",
+ "karo_held_git",
+ "karo_maps_shared",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_os"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_git_seam",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "memchr",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "karo_paths"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "karo_tree_walk",
+]
+
+[[package]]
+name = "karo_project"
+version = "0.1.0"
+dependencies = [
+ "basic-toml",
+ "karo_os",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_queue"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_records",
+ "karo_text",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_records"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_held_git",
+ "karo_os",
+ "karo_project",
+ "karo_text",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_set_down"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_lane",
+ "karo_lane_facts",
+ "karo_os",
+ "karo_project",
+ "karo_queue",
+ "karo_records",
+ "karo_text",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_text"
+version = "0.1.0"
+dependencies = [
+ "basic-toml",
+ "fancy-regex",
+ "karo_os",
+ "karo_project",
+ "memchr",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "karo_tree_walk"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
+ "memchr",
+ "serde_json",
+]
+
+[[package]]
 name = "kurbo"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -660,23 +2679,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "l7r_base"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
- "memchr",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "l7r_browser"
 version = "0.1.0"
 dependencies = [
- "l7r_os",
+ "karo_os",
  "serde_json",
 ]
 
@@ -690,14 +2696,14 @@ dependencies = [
  "i_overlay",
  "image",
  "jpeg-encoder",
- "l7r_base",
- "l7r_gate_core",
+ "karo_base",
+ "karo_gate_core",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "l7r_gate_pool",
  "l7r_gate_registry",
  "l7r_gate_research",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "png 0.18.1",
  "resvg",
  "roxmltree 0.20.0",
@@ -706,96 +2712,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "l7r_check_rounds"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_held_git",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "memchr",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "l7r_embed"
 version = "0.1.0"
 dependencies = [
- "l7r_os",
+ "karo_os",
  "ort",
  "serde_json",
  "tokenizers",
-]
-
-[[package]]
-name = "l7r_event_log"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_hooks",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_archive",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_lane_batch",
- "l7r_gate_program",
- "l7r_gate_program_checks",
- "l7r_gate_program_land",
- "l7r_gate_program_lane",
- "l7r_gate_program_measure",
- "l7r_gate_program_rest",
- "l7r_gate_program_reviews",
- "l7r_gate_program_task",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_os",
-]
-
-[[package]]
-name = "l7r_gate_arbiter"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_checkpoint",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_reviews",
- "l7r_gate_round_marks",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -803,31 +2726,16 @@ name = "l7r_gate_archive"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
+ "karo_base",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_maps_record",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "l7r_gate_archive",
- "l7r_gate_core",
  "l7r_gate_downloads",
  "l7r_gate_research",
- "l7r_held_git",
- "l7r_maps_record",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_author"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "serde_json",
 ]
 
@@ -836,82 +2744,19 @@ name = "l7r_gate_bundle"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_core",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_round_marks",
+ "karo_held_git",
+ "karo_maps_record",
+ "karo_os",
+ "karo_text",
  "l7r_gate_owed",
  "l7r_gate_pool",
  "l7r_gate_registry",
  "l7r_gate_research",
- "l7r_gate_round_marks",
- "l7r_held_git",
- "l7r_maps_record",
- "l7r_os",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_checkpoint"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_review_worlds",
- "l7r_gate_reviews",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_checks"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_process_checks",
- "l7r_gate_rustc_base",
- "l7r_gate_split",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_ci"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_arbiter",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
  "serde",
  "serde_json",
 ]
@@ -921,84 +2766,22 @@ name = "l7r_gate_claims"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_gate_comments",
- "l7r_gate_core",
+ "karo_base",
+ "karo_gate_comments",
+ "karo_gate_core",
+ "karo_gate_plan",
+ "karo_gate_process_claims",
+ "karo_gate_reviews",
+ "karo_gate_tree",
+ "karo_held_git",
+ "karo_maps_record",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "l7r_gate_owed",
- "l7r_gate_plan",
- "l7r_gate_process_claims",
  "l7r_gate_registry",
  "l7r_gate_research",
- "l7r_gate_reviews",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_maps_record",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_cohort"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_reviews",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_comments"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_core"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_diffrun"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "serde_json",
 ]
 
@@ -1007,612 +2790,12 @@ name = "l7r_gate_downloads"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
+ "karo_base",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
  "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_land"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_filing",
- "l7r_gate_land_hand_in",
- "l7r_gate_land_run",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
-]
-
-[[package]]
-name = "l7r_gate_land_base"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_ci",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_plan",
- "l7r_git_seam",
- "l7r_held_git",
- "l7r_lane",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_land_carry"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_cohort",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_plan",
- "l7r_gate_process_checks",
- "l7r_gate_process_claims",
- "l7r_gate_review_ledger",
- "l7r_gate_task_add",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_land_filing"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_arbiter",
- "l7r_gate_checks",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_plan",
- "l7r_gate_process_checks",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_task_add",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_land_hand_in"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_arbiter",
- "l7r_gate_cohort",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_filing",
- "l7r_gate_land_run",
- "l7r_gate_plan",
- "l7r_gate_plan_procedure",
- "l7r_gate_process_checks",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_task_add",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_land_run"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_filing",
- "l7r_gate_land_run",
- "l7r_gate_memory",
- "l7r_gate_plan",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_git_seam",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_land",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_lane_base",
- "l7r_gate_lane_batch",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_runner",
- "l7r_gate_lane_tier",
- "l7r_gate_lane_watch",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "minijinja",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_base"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_rustc_base",
- "l7r_gate_task_base",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_batch"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_hand_in",
- "l7r_gate_land_run",
- "l7r_gate_lane_base",
- "l7r_gate_lane_batch",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_snapshot",
- "l7r_gate_lane_tier",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_dispatch"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_checks",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_lane_base",
- "l7r_gate_measure_usage",
- "l7r_gate_memory",
- "l7r_gate_plan",
- "l7r_gate_process_checks",
- "l7r_gate_reviews",
- "l7r_gate_task_add",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tree",
- "l7r_gate_wait_reply",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_flow"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_checks",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_land",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_filing",
- "l7r_gate_land_run",
- "l7r_gate_lane",
- "l7r_gate_lane_base",
- "l7r_gate_lane_batch",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_snapshot",
- "l7r_gate_lane_tier",
- "l7r_gate_lane_watch",
- "l7r_gate_plan",
- "l7r_gate_process_checks",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_task_add",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_runner"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_lane_base",
- "l7r_gate_lane_batch",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_snapshot",
- "l7r_gate_lane_tier",
- "l7r_gate_memory",
- "l7r_gate_rustc_base",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_snapshot"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_run",
- "l7r_gate_lane_base",
- "l7r_gate_lane_batch",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_tier",
- "l7r_gate_reviews",
- "l7r_gate_rustc_base",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_tier"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_checks",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_land_carry",
- "l7r_gate_land_filing",
- "l7r_gate_land_hand_in",
- "l7r_gate_land_run",
- "l7r_gate_lane_base",
- "l7r_gate_lane_dispatch",
- "l7r_gate_measure_where",
- "l7r_gate_reviews",
- "l7r_gate_rustc_base",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_lane_watch"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_lane_base",
- "l7r_gate_lane_dispatch",
- "l7r_gate_memory",
- "l7r_gate_process_checks",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_queue",
- "l7r_records",
- "l7r_set_down",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure"
-version = "0.1.0"
-dependencies = [
- "aho-corasick",
- "fancy-regex",
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_measure_lane",
- "l7r_gate_measure_sampler",
- "l7r_gate_measure_session",
- "l7r_gate_measure_time",
- "l7r_gate_measure_usage",
- "l7r_gate_measure_where",
- "l7r_gate_places",
- "l7r_gate_plan",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_tree",
- "l7r_gate_trials",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure_lane"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_measure_time",
- "l7r_gate_measure_where",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_os",
- "l7r_text",
- "l7r_tree_walk",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure_sampler"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_measure_usage",
- "l7r_gate_measure_where",
- "l7r_gate_memory",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure_session"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_checkpoint",
- "l7r_gate_core",
- "l7r_gate_measure_where",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_rustc_base",
- "l7r_gate_tree",
- "l7r_gate_trials",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure_time"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_measure_where",
- "l7r_gate_tree",
- "l7r_gate_trials",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure_usage"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_measure_where",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_measure_where"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_review_ledger",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "memchr",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_memory"
-version = "0.1.0"
-dependencies = [
- "l7r_os",
- "memchr",
  "serde_json",
 ]
 
@@ -1621,33 +2804,17 @@ name = "l7r_gate_owed"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_maps_record",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "l7r_gate_registry",
  "l7r_gate_research",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_maps_record",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_pace"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_split",
- "l7r_held_git",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "serde",
  "serde_json",
 ]
@@ -1657,69 +2824,16 @@ name = "l7r_gate_pages"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_review_ledger",
- "l7r_held_git",
- "l7r_lane",
- "l7r_maps_shared",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_places"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_lane",
- "l7r_os",
- "l7r_project",
-]
-
-[[package]]
-name = "l7r_gate_plan"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_reviews",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_plan_procedure"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_check_rounds",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_gate_review_ledger",
+ "karo_held_git",
+ "karo_lane",
+ "karo_maps_shared",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "serde_json",
 ]
 
@@ -1727,195 +2841,11 @@ dependencies = [
 name = "l7r_gate_pool"
 version = "0.1.0"
 dependencies = [
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_process_checks"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_arbiter",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_process_claims",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_process_claims"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program_checks"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_checks",
- "l7r_gate_core",
- "l7r_gate_program",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
-]
-
-[[package]]
-name = "l7r_gate_program_land"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_land",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_program",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program_lane"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_land",
- "l7r_gate_land_base",
- "l7r_gate_land_run",
- "l7r_gate_lane",
- "l7r_gate_lane_batch",
- "l7r_gate_lane_dispatch",
- "l7r_gate_lane_runner",
- "l7r_gate_program",
- "l7r_gate_task",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_program_measure"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_measure",
- "l7r_gate_pace",
- "l7r_gate_program",
- "l7r_gate_split",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_text",
-]
-
-[[package]]
-name = "l7r_gate_program_rest"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_gate_arbiter",
- "l7r_gate_author",
- "l7r_gate_checks",
- "l7r_gate_ci",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_diffrun",
- "l7r_gate_places",
- "l7r_gate_plan",
- "l7r_gate_plan_procedure",
- "l7r_gate_process_claims",
- "l7r_gate_program",
- "l7r_gate_reviews",
- "l7r_gate_rustc",
- "l7r_gate_spec_files",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
-]
-
-[[package]]
-name = "l7r_gate_program_reviews"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_checkpoint",
- "l7r_gate_core",
- "l7r_gate_program",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_gate_wait_reply",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
-]
-
-[[package]]
-name = "l7r_gate_program_task"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_program",
- "l7r_gate_task",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_os",
+ "karo_base",
+ "karo_event_log",
+ "karo_gate_core",
+ "karo_os",
+ "karo_text",
  "serde_json",
 ]
 
@@ -1924,25 +2854,25 @@ name = "l7r_gate_record"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
+ "karo_base",
+ "karo_check_rounds",
+ "karo_gate_core",
+ "karo_gate_places",
+ "karo_held_git",
+ "karo_hooks",
+ "karo_maps_record",
+ "karo_os",
+ "karo_project",
+ "karo_text",
  "l7r_gate_archive",
  "l7r_gate_bundle",
- "l7r_gate_core",
  "l7r_gate_downloads",
  "l7r_gate_owed",
  "l7r_gate_pages",
- "l7r_gate_places",
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_semantic",
  "l7r_gate_uncited",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_maps_record",
- "l7r_os",
- "l7r_project",
- "l7r_text",
  "serde",
  "serde_json",
 ]
@@ -1952,12 +2882,12 @@ name = "l7r_gate_registry"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_gate_core",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_os",
+ "karo_text",
  "l7r_gate_registry",
  "l7r_gate_research",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
  "serde_json",
 ]
 
@@ -1966,112 +2896,16 @@ name = "l7r_gate_research"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
+ "karo_base",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_maps_record",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "l7r_gate_research",
- "l7r_held_git",
- "l7r_maps_record",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "serde_json",
  "unicode-normalization",
-]
-
-[[package]]
-name = "l7r_gate_review_ledger"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_review_worlds",
- "l7r_gate_reviews",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_review_worlds"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_reviews"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_review_worlds",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_round_marks"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_rustc"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_event_log",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_memory",
- "l7r_gate_rustc_base",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_rustc_base"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
- "l7r_os",
- "l7r_text",
- "serde_json",
 ]
 
 [[package]]
@@ -2079,231 +2913,14 @@ name = "l7r_gate_semantic"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_lane_facts",
+ "karo_maps_record",
+ "karo_os",
+ "karo_text",
  "l7r_gate_archive",
- "l7r_gate_core",
  "l7r_gate_research",
- "l7r_held_git",
- "l7r_lane_facts",
- "l7r_maps_record",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_spec_files"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_review_ledger",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_split"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_task"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_task_add",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
-]
-
-[[package]]
-name = "l7r_gate_task_add"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_measure_where",
- "l7r_gate_plan",
- "l7r_gate_review_ledger",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_gate_task_brief",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_task_base"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_task_base",
- "l7r_git_seam",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_task_brief"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_comments",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_plan_procedure",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_gate_task_tick",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_task_tick"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_checkpoint",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_task_tree"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_review_ledger",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_git_seam",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_set_down",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_tree"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_trials"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_measure_usage",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
  "serde_json",
 ]
 
@@ -2312,639 +2929,22 @@ name = "l7r_gate_uncited"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
+ "karo_base",
+ "karo_gate_core",
+ "karo_held_git",
+ "karo_maps_record",
+ "karo_os",
+ "karo_records",
+ "karo_text",
  "l7r_gate_archive",
- "l7r_gate_core",
  "l7r_gate_downloads",
  "l7r_gate_research",
- "l7r_held_git",
- "l7r_maps_record",
- "l7r_os",
- "l7r_records",
- "l7r_text",
  "serde_json",
-]
-
-[[package]]
-name = "l7r_gate_wait_reply"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_core",
- "l7r_gate_reviews",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_git_seam"
-version = "0.1.0"
-dependencies = [
- "l7r_os",
- "memchr",
-]
-
-[[package]]
-name = "l7r_guard"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_guard_builders",
- "l7r_guard_command_rules",
- "l7r_guard_questions",
- "l7r_guard_run_state",
- "l7r_guard_session",
- "l7r_guard_tree_rules",
- "l7r_guard_upkeep",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_set_down",
- "l7r_text",
- "l7r_tree_walk",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_builders"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_guard_run_state",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_set_down",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_command_rules"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_guard_run_state",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_questions"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_guard_run_state",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_queue",
- "l7r_records",
- "l7r_set_down",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_run_state"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_event_log",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_set_down",
- "l7r_text",
- "l7r_tree_walk",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_session"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_paths",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_tree_rules"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_guard_upkeep"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_held_git"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_git_seam",
- "l7r_os",
- "l7r_text",
- "memchr",
-]
-
-[[package]]
-name = "l7r_hooks"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_lane"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_check_rounds",
- "l7r_held_git",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "memchr",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_lane_facts"
-version = "0.1.0"
-dependencies = [
- "l7r_base",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_agent_sync"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_gate_core",
- "l7r_gate_review_worlds",
- "l7r_gate_reviews",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
-]
-
-[[package]]
-name = "l7r_maps_bundles"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_bundle",
- "l7r_gate_claims",
- "l7r_gate_core",
- "l7r_gate_owed",
- "l7r_gate_pool",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_round_marks",
- "l7r_gate_task_base",
- "l7r_held_git",
- "l7r_maps_landing",
- "l7r_maps_record",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_checks"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_gate_claims",
- "l7r_gate_core",
- "l7r_gate_downloads",
- "l7r_gate_owed",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_maps_shared",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_commands"
-version = "0.1.0"
-dependencies = [
- "l7r_gate_archive",
- "l7r_gate_claims",
- "l7r_gate_cohort",
- "l7r_gate_core",
- "l7r_gate_pages",
- "l7r_gate_pool",
- "l7r_gate_program",
- "l7r_gate_record",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
-]
-
-[[package]]
-name = "l7r_maps_guards"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane_facts",
- "l7r_maps_record",
- "l7r_maps_shared",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_landing"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_gate_claims",
- "l7r_gate_core",
- "l7r_gate_plan",
- "l7r_gate_program",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_task_base",
- "l7r_gate_tree",
- "l7r_held_git",
- "l7r_maps_agent_sync",
- "l7r_maps_record",
- "l7r_maps_shared",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_lane"
-version = "0.1.0"
-dependencies = [
- "l7r_event_log",
- "l7r_gate_core",
- "l7r_gate_land_base",
- "l7r_gate_lane_base",
- "l7r_gate_lane_dispatch",
- "l7r_gate_pages",
- "l7r_gate_program",
- "l7r_gate_task_base",
- "l7r_gate_task_tree",
- "l7r_held_git",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_maps_shared",
- "l7r_os",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_measures"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_measure_where",
- "l7r_gate_owed",
- "l7r_gate_pool",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_gate_tree",
- "l7r_gate_trials",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_record"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_gate_core",
- "l7r_held_git",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_reviews"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_checkpoint",
- "l7r_gate_core",
- "l7r_gate_pool",
- "l7r_gate_program",
- "l7r_gate_review_worlds",
- "l7r_gate_reviews",
- "l7r_gate_task_base",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_maps_agent_sync",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_shared"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "l7r_tree_walk",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_maps_tasks"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_gate_core",
- "l7r_gate_places",
- "l7r_gate_plan",
- "l7r_gate_program",
- "l7r_gate_task_base",
- "l7r_held_git",
- "l7r_maps_shared",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_os"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_git_seam",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "memchr",
- "serde",
- "serde_json",
- "unicode-normalization",
-]
-
-[[package]]
-name = "l7r_paths"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "l7r_tree_walk",
 ]
 
 [[package]]
 name = "l7r_phases"
 version = "0.1.0"
-
-[[package]]
-name = "l7r_project"
-version = "0.1.0"
-dependencies = [
- "basic-toml",
- "l7r_os",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_queue"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_records",
- "l7r_text",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_records"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_held_git",
- "l7r_os",
- "l7r_project",
- "l7r_text",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_set_down"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_base",
- "l7r_check_rounds",
- "l7r_event_log",
- "l7r_held_git",
- "l7r_hooks",
- "l7r_lane",
- "l7r_lane_facts",
- "l7r_os",
- "l7r_project",
- "l7r_queue",
- "l7r_records",
- "l7r_text",
- "memchr",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_text"
-version = "0.1.0"
-dependencies = [
- "basic-toml",
- "fancy-regex",
- "l7r_os",
- "l7r_project",
- "memchr",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "l7r_tree_walk"
-version = "0.1.0"
-dependencies = [
- "fancy-regex",
- "l7r_held_git",
- "l7r_os",
- "l7r_text",
- "memchr",
- "serde_json",
-]
 
 [[package]]
 name = "libc"

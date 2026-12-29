@@ -9,9 +9,9 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_plan::plan::histories::{self, Number};
-use l7r_records::features::lookup::{self, At};
-use l7r_text::names::STANDALONE;
+use karo_gate_plan::plan::histories::{self, Number};
+use karo_records::features::lookup::{self, At};
+use karo_text::names::STANDALONE;
 
 use super::git;
 use crate::checks::process_idents::DIR;
@@ -50,7 +50,7 @@ fn own(dir: &Path, base: &Path, into: &mut BTreeSet<Task>) {
 pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     let mut found = BTreeSet::new();
     // read as the process claims and `check process-idents` read them: bare or in backticks, alone, in a list or with a rule
-    let citing: BTreeSet<String> = l7r_gate_process_claims::process::cite::read(root)
+    let citing: BTreeSet<String> = karo_gate_process_claims::process::cite::read(root)
         .into_iter()
         .filter(|c| c.names.iter().any(|n| n == ident))
         .map(|c| c.path)
@@ -70,12 +70,12 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     let dir = root.join(DIR).join(ident);
     own(&dir, &dir, &mut found);
     // each feature's name and its path from the root, open or closed
-    let features: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
+    let features: Vec<(String, String)> = karo_records::features::feature_dirs(&root.join("specs"))
         .iter()
         .map(|d| {
             (
-                l7r_records::features::py_name(d),
-                l7r_records::features::lookup::place_of(d).1,
+                karo_records::features::py_name(d),
+                karo_records::features::lookup::place_of(d).1,
             )
         })
         .collect();
@@ -104,8 +104,8 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
             let mut boxes: Vec<String> = boxes.lines().map(str::to_owned).collect();
             // a task that is a file of its own has no box
             for home in &dirs {
-                let files = l7r_records::features::task_view::of_dir(&root.join(home));
-                let held = l7r_records::features::task_view::holding(&files, &format!("T{own}"));
+                let files = karo_records::features::task_view::of_dir(&root.join(home));
+                let held = karo_records::features::task_view::holding(&files, &format!("T{own}"));
                 boxes.extend(held.map(|f| f.path.clone()));
             }
             let at = if boxes.is_empty() {

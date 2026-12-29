@@ -1,7 +1,7 @@
 // The setting behind the format on commit: a handout leaves the clone's `core.hooksPath` at the relative scripts/git-hooks, read by
 // every pool tree, and puts it back where it was changed.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::{env, layout_world, words};
 use crate::builder_tree::hooks_path::{KEY, VALUE};

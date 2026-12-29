@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::write_executable;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::write_executable;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::tests::printing;
@@ -82,9 +82,9 @@ fn a_project_with_no_scripts_is_asked_for_its_green_by_the_running_build() {
     let build = TempDir::new("confirmed-build");
     std::fs::create_dir_all(build.path().join("scripts/gates")).unwrap();
     write_executable(&build.path().join(WRITER), "#!/bin/sh\n");
-    l7r_text::env::set("L7R_GATE_STARTED", build.path().join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", build.path().join("karo-gate"));
     assert_eq!(why(&t01), "", "a tree of the tools' own");
-    l7r_text::env::set("L7R_PROJECT_TREE", &root);
+    karo_text::env::set("KARO_PROJECT_TREE", &root);
     has(&why(&t01), "(none stands in this tree)");
     green(&t01, &[]);
     assert_eq!(why(&t01), "");

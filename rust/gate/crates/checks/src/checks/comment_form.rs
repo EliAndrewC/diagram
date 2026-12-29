@@ -1,17 +1,17 @@
 // One Rust comment form, plain `//`: more than one way of doing a thing costs a project over time. A comment
-// run directly above an item is its doc, and the block at the top of a file is the module's header (`l7r_gate_comments::comment_form`).
+// run directly above an item is its doc, and the block at the top of a file is the module's header (`karo_gate_comments::comment_form`).
 //
 // - `--tree`, a step of `make static`, refuses each real `///` or `//!` (never one in a string literal) in a tracked `.rs` file under
 //   `rust/`;
 // - `--all` rewrites them all, the fix the refusal names;
-// - `--fix` rewrites those on a line the delta adds to a `.rs` file. Its base is the hand-in's (`L7R_DELTA_BASE`), else the merge base
+// - `--fix` rewrites those on a line the delta adds to a `.rs` file. Its base is the hand-in's (`KARO_DELTA_BASE`), else the merge base
 //   with `develop`, so only the change's own lines are touched.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_comments::comment_form::{doc_marks, plain, text};
+use karo_base::diff::{rows, Row};
+use karo_gate_comments::comment_form::{doc_marks, plain, text};
 
 use super::{git_text, git_z, Outcome};
 
@@ -21,11 +21,11 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-comment-form";
 type Added = BTreeMap<String, Option<BTreeSet<usize>>>;
 
 fn added(root: &Path) -> Added {
-    let base = Some(l7r_gate_core::delta_base::of(root))
+    let base = Some(karo_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut out: Added = BTreeMap::new();
-    let since = l7r_base::untracked::since(root, &base);
+    let since = karo_base::untracked::since(root, &base);
     let mut args = vec!["diff", "-U0", "--no-color", "--no-ext-diff"];
     args.extend(since.iter().map(String::as_str));
     args.extend(["--", "*.rs"]);
@@ -46,7 +46,7 @@ fn added(root: &Path) -> Added {
             _ => {}
         }
     }
-    for name in l7r_base::untracked::under(root, &["*.rs"]) {
+    for name in karo_base::untracked::under(root, &["*.rs"]) {
         out.insert(name, None);
     }
     out
@@ -97,7 +97,7 @@ fn rewritten(root: &Path, path: &str, rewrite: &dyn Fn(&str) -> String) -> bool 
     new != source && std::fs::write(&at, new).is_ok()
 }
 
-// `l7r-gate check comment-form --tree | --fix | --all [ROOT]`.
+// `karo-gate check comment-form --tree | --fix | --all [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let root = std::fs::canonicalize(
         args.iter()
@@ -132,7 +132,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     }
     if !has("--tree") {
         return Outcome::usage(
-            "usage: l7r-gate check comment-form --tree | --fix | --all [ROOT]\n",
+            "usage: karo-gate check comment-form --tree | --fix | --all [ROOT]\n",
         );
     }
     // PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form

@@ -85,7 +85,7 @@ impl Run<'_> {
             Ok(id) => id,
             Err(why) => return Ok(outcome(Verdict::Failed(why), String::new())),
         };
-        let began = l7r_event_log::guards::event_log_hooks::began();
+        let began = karo_event_log::guards::event_log_hooks::began();
         match self.check(m, &id)? {
             None => {
                 self.phase(m, "cached", (began, SystemTime::now()), 0);
@@ -204,7 +204,7 @@ impl Run<'_> {
             "hash_block",
             usize::try_from((bytes.len() as u64).div_ceil(engine::BLOCK)).unwrap_or(0),
         );
-        let spec_digest = l7r_base::sha256::hex(&bytes);
+        let spec_digest = karo_base::sha256::hex(&bytes);
         let io = at(staging);
         let staged_spec = staging.join(spec.file_name().unwrap_or_default());
         let args = match m.kind {
@@ -397,7 +397,7 @@ impl Run<'_> {
                 digest: spec_digest,
             },
             artifacts: records,
-            key: l7r_base::sha256::hex(key_text.as_bytes()),
+            key: karo_base::sha256::hex(key_text.as_bytes()),
             reads: reads.len(),
         };
         self.count("record", 2 + artifacts.len());

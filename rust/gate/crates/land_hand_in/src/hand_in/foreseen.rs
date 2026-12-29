@@ -1,4 +1,4 @@
-// The conflict a hand-in would stop on, refused before a builder compiles (exit [`CONFLICT`]): `l7r-gate meets-staging refuse|compile`,
+// The conflict a hand-in would stop on, refused before a builder compiles (exit [`CONFLICT`]): `karo-gate meets-staging refuse|compile`,
 // which `scripts/gates/meets-staging.sh` asks for `make builder-checks` (`refuse`) and for `make rust-test` and `make crate-checks`
 // (`compile`). A builder who met it at the hand-in had tested its work already, and tested it again after. `compile` lets one case by,
 // in one line: a conflict the tree is resolving already, whose resolution is to be tested though `staging` has moved again meanwhile.
@@ -24,10 +24,10 @@ use std::time::UNIX_EPOCH;
 
 mod touched;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found, Words};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::{self, Found, Words};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;
@@ -50,7 +50,7 @@ const SHOWN: usize = 5;
 const NAMED: usize = 200;
 
 const USAGE: &str =
-    "usage: l7r-gate meets-staging refuse|compile   (scripts/gates/meets-staging.sh asks it)\n";
+    "usage: karo-gate meets-staging refuse|compile   (scripts/gates/meets-staging.sh asks it)\n";
 
 // The file each step of the ask is written to as it begins, `<seconds since 1970> <step>`: the script that asks ends an ask past its time
 // and says from it what the time went to. None where it is not named.
@@ -59,7 +59,7 @@ pub(super) struct Steps(pub(super) Option<PathBuf>);
 
 impl Steps {
     // The variable `scripts/gates/meets-staging.sh` names the file in.
-    const VAR: &str = "L7R_MEETS_STEPS";
+    const VAR: &str = "KARO_MEETS_STEPS";
 
     fn begin(&self, step: &str) {
         let Some(at) = &self.0 else { return };
@@ -112,7 +112,7 @@ pub(super) fn cli_at(args: &[String], cwd: &Path, steps: &Steps) -> Reply {
 
 fn met(cwd: &Path, steps: &Steps) -> Result<Option<Met>, String> {
     steps.begin("the tree's hold and base");
-    let top = l7r_gate_task_base::place::repo_root(cwd);
+    let top = karo_gate_task_base::place::repo_root(cwd);
     let held = |t: &builder_pool::Tree| !t.free() && t.tree == top;
     let common = common_of(cwd)?;
     // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.handed_in_trees_asked
@@ -142,7 +142,7 @@ fn met(cwd: &Path, steps: &Steps) -> Result<Option<Met>, String> {
         return Ok(None);
     };
     steps.begin("the work written as a commit");
-    let dir = TempDir::new("l7r-meets-staging");
+    let dir = TempDir::new("karo-meets-staging");
     let index = dir.path().join("index");
     let paths = written(&top, changed)?;
     let work = kept_work::snapshot_of(&top, &index, &from, &paths)?;

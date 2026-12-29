@@ -2,8 +2,8 @@
 // The README a git command removes, renames or puts in place. The walk's target for such a command is the tree git runs in, so the
 // files are read from its words, as `Walk.gits` gives them.
 
-use l7r_tree_walk::tree::written::{discard, git_operands};
-use l7r_tree_walk::tree::{normpath, GitRun};
+use karo_tree_walk::tree::written::{discard, git_operands};
+use karo_tree_walk::tree::{normpath, GitRun};
 
 use super::by_dir::{by_git, Sought};
 

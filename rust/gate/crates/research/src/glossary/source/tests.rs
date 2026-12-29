@@ -10,7 +10,7 @@ use super::{
     write_index, write_source, write_term_files, HERE,
 };
 use crate::fixture::put;
-use l7r_gate_core::checks::{scratch, TempDir};
+use karo_gate_core::checks::{scratch, TempDir};
 
 const G: &str = "{\n \"b/c\": {\n  \"def\": \"x\",\n  \"variants\": [\n   \"B\",\n   \"\u{3a3}\u{3af}\u{3c3}\u{3c5}\u{3c6}\u{3bf}\u{3c2}\"\n  ]\n },\n \"a%\": {\n  \"variants\": [\n   \"a\"\n  ],\n  \"def\": 1\n }\n}\n";
 

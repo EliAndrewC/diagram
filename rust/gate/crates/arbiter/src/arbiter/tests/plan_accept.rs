@@ -1,7 +1,7 @@
 // `make arbiter-ruled` on one task's plan round records that task's blocks and its task verdict, never the whole plan's, and says
 // which they were; and a batch's plan accept is applied too.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::{clone_at, owe, python_tools, rule_file, run};
@@ -13,7 +13,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 x\n- [ ] T02 y\n";
 
 fn review(root: &std::path::Path) -> Value {
     serde_json::from_str(
-        &l7r_records::features::review_record::text(&root.join("specs/open/features/999-x"))
+        &karo_records::features::review_record::text(&root.join("specs/open/features/999-x"))
             .unwrap(),
     )
     .unwrap()
@@ -123,7 +123,7 @@ fn a_process_fault_on_an_unwritten_section_s_round_records_no_verdict() {
     let line =
         "arbiter-ruled: no verdict recorded - T02's section is still the `make task-add` template";
     assert!(said.stdout.contains(line), "{}", said.stdout);
-    let path = l7r_records::features::review_record::path(&root.join("specs/open/features/999-x"));
+    let path = karo_records::features::review_record::path(&root.join("specs/open/features/999-x"));
     assert!(
         !path.exists()
             || review(&root)
@@ -146,7 +146,7 @@ fn a_rule_judged_alone_is_bundled_and_ruled_by_its_own_rounds() {
     let last = json!({"answers_sha256": "b", "verdict": "BLOCKED", "process_rule": []});
     let write = |rounds: &[Value]| {
         let doc = json!({"rule_rounds": rounds, "process_rules": {"T01": last}});
-        l7r_records::features::testkit::review(&dir, doc.to_string());
+        karo_records::features::testkit::review(&dir, doc.to_string());
     };
     let trigger = "round:spec-fidelity|plan:999-x#T01-rule@3";
     owe(

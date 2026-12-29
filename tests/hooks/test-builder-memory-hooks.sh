@@ -15,7 +15,7 @@ git -C "$C" worktree add -q --detach "$T"
 C=$(cd "$C" && pwd -P) T=$(cd "$T" && pwd -P)
 printf '{"trees": [{"tree": "%s", "feature": "470", "tasks": ["T06"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"
 jq -nc --arg b "BUILDER-BRIEF 470 T06 KIND=fix JOBS=1 TREE=$T" '{type:"user",message:{role:"user",content:$b}}' > "$W/s/subagents/agent-a1.jsonl"
-WARNING="$C/.git/l7r-events/samples/over-memory/470-T06.json"
+WARNING="$C/.git/karo-events/samples/over-memory/470-T06.json"
 mkdir -p "$(dirname "$WARNING")"
 # the longest command line the sampler keeps, cut at 240 bytes, so that the notice is judged at its longest
 ARGS="python3 $(printf '/tmp/470-t06-%.0s' $(seq 19)) ..."
@@ -47,16 +47,16 @@ run a1 PostToolUse; ok silent
 
 # --- a repair filed for the builder's task: said once, to the builder it was written for
 # Asserts REPAIR_TREE_AT_ITS_REF.told_at_next_call.
-NOTE="$C/.git/l7r-lane/told/470-T06.json"
+NOTE="$C/.git/karo-lane/told/470-T06.json"
 mkdir -p "$(dirname "$NOTE")"
 filed() { jq -nc '{utc:"u",marker:"run-470-T06",repair:"r729",brief:"make builder-brief T=T06 F=470 KIND=fix REPAIR=r729"}' > "$NOTE"; }
 filed
-L7R_LANE_AGENT=run-470-r729 run a1 PostToolUse; ok silent
+KARO_LANE_AGENT=run-470-r729 run a1 PostToolUse; ok silent
 filed
-L7R_LANE_AGENT=run-470-T06 run a1 PostToolUse
+KARO_LANE_AGENT=run-470-T06 run a1 PostToolUse
 ok says 'the lane filed repair r729 for your task'
 ok says 'make builder-brief T=T06 F=470 KIND=fix REPAIR=r729'
-L7R_LANE_AGENT=run-470-T06 run a1 PostToolUse; ok silent
+KARO_LANE_AGENT=run-470-T06 run a1 PostToolUse; ok silent
 
 echo "test-builder-memory-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

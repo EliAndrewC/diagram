@@ -8,7 +8,7 @@ use crate::record::repo::git;
 use crate::record::testkit::{
     before_the_move, edit_everything, held, move_map_data, record, PAGE, WELL,
 };
-use l7r_gate_core::ci::fixtures::{commit_all, put};
+use karo_gate_core::ci::fixtures::{commit_all, put};
 
 mod e2e;
 
@@ -46,7 +46,7 @@ fn the_shared_diff_prints_what_each_narrow_diff_printed() {
     let mut delta = Delta::new(&root);
     for specs in [
         &["research/questions"][..],
-        &l7r_maps_record::units::SOURCE_DIRS[..],
+        &karo_maps_record::units::SOURCE_DIRS[..],
         &Delta::WATCHED[..],
     ] {
         assert_eq!(
@@ -221,14 +221,14 @@ fn a_diff_git_cannot_run_is_refused_not_read_as_nothing_changed() {
             stderr: b"fatal: index file corrupt\n".to_vec(),
         })
     };
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(corrupt)));
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(corrupt)));
     let repair = format!(
         "; repair the index, e.g. git -C {} reset -q",
         root.display()
     );
     let refused = crate::record::owed::units_in(&mut Delta::new(&root), None, None, &families, "")
         .unwrap_err();
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     let said = refused.starts_with("cannot tell what changed: git diff failed: ")
         && refused.contains("index")
         && refused.ends_with(&repair);
@@ -256,10 +256,10 @@ fn at_a_hand_in_the_record_owed_is_read_from_the_base_it_names() {
     put(&root, "scripts/work.sh", "true\n");
     let owed = || {
         let all = ["--root".to_owned(), root.to_string_lossy().into_owned()];
-        crate::record::owed::cli_in(&all, &l7r_text::env::Rooted::with(".", &[])).stdout
+        crate::record::owed::cli_in(&all, &karo_text::env::Rooted::with(".", &[])).stdout
     };
     assert!(owed().contains("unit(s) owed"));
-    let at = |f: &dyn Fn() -> String| l7r_gate_core::delta_base::with(&base, f);
+    let at = |f: &dyn Fn() -> String| karo_gate_core::delta_base::with(&base, f);
     assert_eq!(at(&owed), "record-owed: no record check is owed\n");
     assert_eq!(at(&|| crate::record::owed::merge_base(&root)), base);
     assert_eq!(at(&|| Delta::new(&root).merge_base()), base);
@@ -299,13 +299,13 @@ fn a_listing_after_an_edit_reads_the_tree_again_and_the_base_no_more() {
     // blocks would settle a unit at words that no longer stand; a base read again would double the run.
     use crate::record::owed::{units_in, FAMILIES};
     let list = |delta: &mut Delta| {
-        let before = l7r_os::testkit::git::asked();
+        let before = karo_os::testkit::git::asked();
         let rows: Vec<(String, String)> = units_in(delta, None, None, &FAMILIES, "")
             .unwrap()
             .into_iter()
             .map(|u| (u.slug, u.fingerprint))
             .collect();
-        (rows, l7r_os::testkit::git::asked() - before)
+        (rows, karo_os::testkit::git::asked() - before)
     };
     let root = held("delta-edited");
     let mut delta = Delta::new(&root);
@@ -333,7 +333,7 @@ fn a_revision_s_words_are_read_once_and_another_s_apart() {
     for rev in ["a", "a", "b"] {
         let _ = delta.index_at(rev, |_| {
             read.push(rev);
-            l7r_maps_record::units::Index::default()
+            karo_maps_record::units::Index::default()
         });
     }
     assert_eq!(read, ["a", "b"]);

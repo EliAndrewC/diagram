@@ -7,11 +7,11 @@
 // watchdog's `pick` wake (`rust/gate/crates/lane_watch/src/watchdog/find.rs`) names its task to a session that has gone idle.
 //
 // IT DOES NOT FIRE: in a builder or any subagent (a payload with an `agent_id` passes); in a session the lane's runner started or a
-// child session (`l7r_lane::lane_wake::agent`); in a session with no clone, but for the refusal of a second spec cycle ([`amending`]),
+// child session (`karo_lane::lane_wake::agent`); in a session with no clone, but for the refusal of a second spec cycle ([`amending`]),
 // which reads the session's transcript alone. Two refusals are asked of a subagent's call too, a second lane-wait's or watchdog's
 // ([`again`]) and a second tier cycle's ([`twice`]), since whoever makes it doubles the work.
 //
-// THE POOL'S PAUSE (`l7r_lane::pool_hold::paused`): while `make pool-pause REASON=` stands, the lane hold's bound for waiting hand-ins
+// THE POOL'S PAUSE (`karo_lane::pool_hold::paused`): while `make pool-pause REASON=` stands, the lane hold's bound for waiting hand-ins
 // (`LANE_HOLD_STALE_S`, below) is not read, and the pause is recorded (`pool-paused`). The hold's bound on age
 // (`DELIBERATE_STOP_REMIND_S`) still holds the coordinator's Stop, paused or not (`LANE_HOLD_RELEASED.standing_bound`), and under a
 // pause the GM made so does the lane rule, every part of it: such a pause stops handouts, not the lane.
@@ -21,7 +21,7 @@
 // stands the lane rule is not asked: the session has been told to wind down, and a block at every Stop would spend what the cap
 // saves.
 //
-// THE LANE'S HOLD, A DELIBERATE STOP (`l7r_lane::lane_hold`, [`deliberate`]): a standing `make lane-hold` is a stop someone chose, and it
+// THE LANE'S HOLD, A DELIBERATE STOP (`karo_lane::lane_hold`, [`deliberate`]): a standing `make lane-hold` is a stop someone chose, and it
 // stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`, `Lane::Held`) and a passing Stop
 // prints the hold's one line, once a day where the hold is the GM's own. An owed dispatch, or an owed list with nothing to wake the session, still blocks the Stop, since the lane's
 // hold stopped neither. Where hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob), or it has stood
@@ -31,12 +31,12 @@
 // up. The standing hold is also named at the PROMPT, once (`clone-sync-hooks`).
 //
 // AN OWED REVIEW DISPATCH: while the lane's open batch awaits a tier review or a fix-up check whose reply is not recorded and neither
-// this session's transcript nor the clone's event logs hold a dispatch of its bundle (`l7r_lane::lane_wake::owed`), the Stop is held
+// this session's transcript nor the clone's event logs hold a dispatch of its bundle (`karo_lane::lane_wake::owed`), the Stop is held
 // naming the `owed` line. A `make lane-wait` running does not pass it, since that line was already shown and wakes nothing again, and
 // `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //
 // THE HEARTBEAT: while the lane's work has waited `LANE_HEARTBEAT_S` (an hour, a GUESS knob) to reach `develop` - `staging` ahead of it,
-// a batch open, a hand-in `develop` lacks (`l7r_lane::lane_wake::heartbeat`) - the Stop is held naming what the lane waits on, unless a
+// a batch open, a hand-in `develop` lacks (`karo_lane::lane_wake::heartbeat`) - the Stop is held naming what the lane waits on, unless a
 // `make watchdog` or a `make lane-wait` of the clone runs (either writes the stall's line again each time `LANE_HEARTBEAT_S` passes, and
 // so wakes the session). `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners
 // will wake the session: a lane can stand still for hours with no runner writing a line.
@@ -51,15 +51,15 @@ use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::timing::part;
-use l7r_hooks::protocol::{Answer, Event, Guard, OnPass};
-use l7r_lane::lane_hold;
-use l7r_lane::lane_wake;
-use l7r_lane_facts::agent;
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_text::layout;
+use karo_base::state::field;
+use karo_hooks::protocol::timing::part;
+use karo_hooks::protocol::{Answer, Event, Guard, OnPass};
+use karo_lane::lane_hold;
+use karo_lane::lane_wake;
+use karo_lane_facts::agent;
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_text::layout;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -70,7 +70,7 @@ pub const GUARD: Guard = Guard {
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The git common directory of the session's clone or coordinator's tree, asked of the layout resolver, since in the develop branch
@@ -92,20 +92,20 @@ fn own_tree(cwd: &str) -> Option<PathBuf> {
 // GUESS knob); a value that is no number is the default's.
 // PROCESS: `LANE_HOLD_RELEASED.stale_bound`
 fn stale_s() -> f64 {
-    l7r_text::env::opt("LANE_HOLD_STALE_S")
+    karo_text::env::opt("LANE_HOLD_STALE_S")
         .and_then(|v| v.trim().parse().ok())
         .unwrap_or(lane_hold::STALE_S)
 }
 
 // The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
 fn reason(escape: &Regex, message: &str) -> Option<String> {
-    l7r_base::escape::given(escape, message)
+    karo_base::escape::given(escape, message)
 }
 
 // PROCESS: `COORDINATOR_HANDOVER_NOTE.stop_noted`
 // The coordinator's Stop noted for `make coordinator-handover`; `here` is the session's own tree ([`decide`]'s reading).
 fn handover_stop(event: &Event, here: Option<&Path>, clone: Option<&Path>) {
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -127,7 +127,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     // a suite names its clone; a session's is the one it resolves to
-    let root = l7r_text::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
+    let root = karo_text::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
     if event.name == "PreToolUse" {
@@ -146,12 +146,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         fire("pool-idle", kind, detail, rule, &event.input, session);
     };
     // a suite names its `/proc`
-    let proc = l7r_text::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let proc = karo_text::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     let held = part("hold", || {
         deliberate::read(&event.input, clone, read.as_ref(), now)
     });
@@ -219,7 +219,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // the day's saying is recorded once the Stop passes: another guard's refusal drops the line
     let record = record.flatten().map(|with| {
         Answer::OnPass(OnPass {
-            apply: l7r_lane::deliberate::said,
+            apply: karo_lane::deliberate::said,
             with,
         })
     });

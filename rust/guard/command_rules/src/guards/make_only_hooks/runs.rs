@@ -1,5 +1,5 @@
 // The command lines a Perl, Ruby or Node program runs, read by the one reader of a Python program's
-// (`l7r_tree_walk::tree::program::commands`): the program is rewritten in Python's spelling, each call that runs a command as `system(..)`
+// (`karo_tree_walk::tree::program::commands`): the program is rewritten in Python's spelling, each call that runs a command as `system(..)`
 // or `run([..])`. Without it `perl -e 'system("sed -i s/a/b/ README.md")'` writes what the same line in a shell is refused.
 //
 // Read: the calls of `ARGVS` and `LINES`, with or without parentheses, backquotes, `qx` and `%x`, a `cwd` or a `chdir`, a name bound once,
@@ -12,9 +12,9 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
-use l7r_tree_walk::tree::program::commands::commands;
-use l7r_tree_walk::tree::walk_scripts;
+use karo_text::regex::Lazy;
+use karo_tree_walk::tree::program::commands::commands;
+use karo_tree_walk::tree::walk_scripts;
 
 use super::edits::only_edits;
 use super::foreign::{variable, word, DECLARES};
@@ -77,7 +77,7 @@ const NODE_FILES: [&str; 5] = ["rename", "unlink", "rm", "cp", "truncate"];
 // The words that end the arguments of a call written without parentheses.
 const ENDS: [&str; 7] = ["or", "and", "if", "unless", "while", "until", "do"];
 // The name of a command's nth foreign program, where its Python stand-in holds it.
-const STANDS: &str = "l7r_foreign_";
+const STANDS: &str = "karo_foreign_";
 
 // A Perl, Ruby or Node program given as a word, its groups 1 the language, 2 and 3 the text in single or double quotes. A quote that a
 // single-quoted text spells (`'\''`) is part of it, and an option may hold a value (`-MFile::Copy`).
@@ -86,14 +86,14 @@ static GIVEN: Lazy = Lazy::new(
     || {
         let text = r#"(?:'((?:[^']|'\\''|'"'"')*)'|"((?:\\.|[^"\\])*)")"#;
         let e = r"(?:-[a-zA-Z0-9]*[eE]|-p|--eval|--print)";
-        l7r_text::regex::build(&format!(
+        karo_text::regex::build(&format!(
             r"(?<![\w.-])(perl|ruby|node)\s+(?:-[\w:=,./-]+\s+)*?{e}[\s=]*{text}"
         ))
         .unwrap_or_else(|e| unreachable!("{e}"))
     },
 );
 static LANGUAGE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?<![\w.-])(?:perl|ruby|node)(?![\w.-])[^|;&\n]*")
+    karo_text::regex::build(r"(?<![\w.-])(?:perl|ruby|node)(?![\w.-])[^|;&\n]*")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

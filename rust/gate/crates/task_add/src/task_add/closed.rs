@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::{closed_by_status, closed_text, successors};
+use karo_records::features::{closed_by_status, closed_text, successors};
 
 use crate::tick::spec_dir;
 
@@ -34,7 +34,7 @@ pub(super) fn elsewhere(d: &Path, text: &str) -> Option<String> {
     if named.is_empty() {
         return None;
     }
-    let (root, _) = l7r_records::features::lookup::place_of(d);
+    let (root, _) = karo_records::features::lookup::place_of(d);
     let open = named
         .iter()
         .rev()

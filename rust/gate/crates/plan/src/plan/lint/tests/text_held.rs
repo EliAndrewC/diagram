@@ -2,7 +2,7 @@
 // bundle's item 4, a wrapped quotation, a count with words before its noun, a number joined to a letter or a hyphen in item 4 and a
 // multiple after a bare "to".
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use super::super::{decide_findings, decide_refusal, has_label};

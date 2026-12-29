@@ -3,8 +3,8 @@
 use std::fmt::Write as _;
 
 use super::*;
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::archive::MD_BOUND;
+use karo_os::tempdir::TempDir;
+use karo_records::features::archive::MD_BOUND;
 
 // A backfill.md of `count` passed-over lines of about 600 bytes under its head, its second section's heading after the fifth, and a
 // fenced example whose `- ` line is no unit.

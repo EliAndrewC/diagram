@@ -7,7 +7,7 @@
 use super::super::super::fixup::{self, Fix};
 use super::*;
 
-const NAME: &str = "refs/l7r/batch/lane-1";
+const NAME: &str = "refs/karo/batch/lane-1";
 
 // The landing red with the common directory's `gap` file's text while the tree holds no `fixed.txt` - the file a fix-up adds: the
 // text printed first, so a task's Phase line is written beside it, and the landing ended ([`GAP_ENDS`]) before its own `red` check.
@@ -47,7 +47,7 @@ fn fix(w: &World, id: &str, file: &str) -> String {
 // The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt.
 fn telling(w: &World) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    let told = "land:\n\t@echo \"$$L7R_LANE_ATTEMPT\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
+    let told = "land:\n\t@echo \"$$KARO_LANE_ATTEMPT\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
     put(&w.clone, "Makefile", &makefile.replacen("land:\n", told, 1));
     git(&w.clone, &["commit", "-qam", "the told stand-in"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
@@ -120,7 +120,7 @@ fn refused_keeps_it(w: &World, l: &Lane, fixed: &str) {
 // `main` already holds by a hand push read landed with no batch, its done ref deleted; no box ticked; and the tree's lock held
 // under the batch's name while it lands.
 fn the_next_batch(w: &World, l: &Lane, late: &str) {
-    git(&w.clone, &["update-ref", "-d", "refs/l7r/done/462-T01"]);
+    git(&w.clone, &["update-ref", "-d", "refs/karo/done/462-T01"]);
     git(&w.clone, &["update-ref", "refs/heads/task/462-T01", late]);
     let clash = w.hand_in("461", "T03", "late.txt", "other\n");
     let pushed = w.hand_in("461", "T04", "pushed.txt", "p\n");
@@ -148,7 +148,7 @@ fn the_next_batch(w: &World, l: &Lane, late: &str) {
     );
     assert_eq!(git(&w.land(), &["status", "--porcelain"]), "");
     assert_eq!(w.origin_holds("late.txt"), "late");
-    assert_eq!(w.refs(), "refs/l7r/done/461-T03");
+    assert_eq!(w.refs(), "refs/karo/done/461-T03");
     assert_eq!(git(&w.clone, &["for-each-ref", "refs/heads/task/"]), "");
     let boxes = main_boxes(w);
     assert!(!boxes.contains("- [x]"), "{boxes}");

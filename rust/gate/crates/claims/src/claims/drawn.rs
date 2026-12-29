@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use l7r_base::sha256;
+use karo_base::sha256;
 use serde_json::Value;
 
 use super::index::field;

@@ -10,7 +10,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_text::names::{key_of, STANDALONE};
+use karo_text::names::{key_of, STANDALONE};
 
 use crate::features::lookup::{feature, features, standalone_home, word, At, Which, Word};
 use crate::features::moved;

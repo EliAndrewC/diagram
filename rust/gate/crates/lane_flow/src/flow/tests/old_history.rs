@@ -2,7 +2,7 @@
 // gives another id, though the two share their early commits, and main does not move. The same work lands once the record gives that
 // commit its own id, so nothing else refused it.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, DEVELOP};
 

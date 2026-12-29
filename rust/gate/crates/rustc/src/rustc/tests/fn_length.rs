@@ -108,7 +108,7 @@ fn an_allowance_on_the_function_or_the_file_leaves_it() {
 // Asserts FUNCTION_SPLIT_BY_STEPS.hundred_line_cap.
 #[test]
 fn the_verb_judges_the_functions_the_delta_changed() {
-    let dir = l7r_os::tempdir::TempDir::new("477-t677-fn-length");
+    let dir = karo_os::tempdir::TempDir::new("477-t677-fn-length");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     held(&root);
     std::fs::create_dir_all(root.join("rust/c/src")).unwrap();
@@ -196,13 +196,13 @@ fn the_verb_names_its_base() {
         let reply = run(Path::new("."), &args);
         assert_eq!(reply.code, 2, "{words:?}");
         assert!(
-            reply.stderr.starts_with("usage: l7r-gate rust fn-length"),
+            reply.stderr.starts_with("usage: karo-gate rust fn-length"),
             "{}",
             reply.stderr
         );
     }
     drop(none);
-    let dir = l7r_os::tempdir::TempDir::new("477-t677-fn-length-base");
+    let dir = karo_os::tempdir::TempDir::new("477-t677-fn-length-base");
     held(dir.path());
     let reply = run(dir.path(), &["--base".to_owned(), "nowhere".to_owned()]);
     assert_eq!(reply.code, 2);

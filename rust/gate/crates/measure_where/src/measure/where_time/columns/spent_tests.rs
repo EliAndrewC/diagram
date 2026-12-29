@@ -2,7 +2,7 @@
 // path and each agent's span and tokens under its own task; a refused landing and a plan re-round as rework - each through the command's
 // own reading (`booked`, then `tables`, then `render`).
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -12,7 +12,7 @@ use super::super::super::feature_report::tests::put;
 use super::super::{booked, render, tables};
 
 // T06's plan review bundle, which a2 and a3 were dispatched on.
-const PLAN: &str = "/tmp/l7r-plan-delta/plan-901-s-T06/MANIFEST.md";
+const PLAN: &str = "/tmp/karo-plan-delta/plan-901-s-T06/MANIFEST.md";
 
 fn at(hms: &str) -> String {
     format!("2026-11-01T{hms}Z")
@@ -76,14 +76,14 @@ fn report_since(
     order: &[&str],
 ) -> String {
     let d = crate::checks::scratch(tag);
-    l7r_gate_core::ci::fixtures::held(&d, &[]);
+    karo_gate_core::ci::fixtures::held(&d, &[]);
     crate::layout_world::coordinator_of(&d);
     task_files(
         &d.join("specs/open/features/901-s"),
         "- [ ] T05\n- [ ] T06\n",
     );
-    put(&d, ".git/l7r-events/901-s.jsonl", &jsonl(own));
-    put(&d, ".git/l7r-events/900-o.jsonl", &jsonl(other));
+    put(&d, ".git/karo-events/901-s.jsonl", &jsonl(own));
+    put(&d, ".git/karo-events/900-o.jsonl", &jsonl(other));
     for (rel, text) in files {
         put(&d, &format!("home/-proj/{rel}"), text);
     }
@@ -336,25 +336,25 @@ fn an_agents_minutes_are_its_spans_inside_the_window_counted_once() {
 // naming no task, goes to the mark, T05. The `all` row is the rounds table's own sum.
 #[test]
 fn a_plan_re_round_is_a_later_round_of_one_review_on_one_subject() {
-    let plan = "/tmp/l7r-plan-delta/plan-901-s-T07/MANIFEST.md";
+    let plan = "/tmp/karo-plan-delta/plan-901-s-T07/MANIFEST.md";
     let mut own = vec![line("08:00:00", "UserPromptSubmit", &json!({"gm": true}))];
     for (i, (agent, manifest, task)) in [
         ("spec-fidelity", plan, "T07"),
         (
             "spec-fidelity",
-            "/tmp/l7r-check/T07-blocks/MANIFEST.md",
+            "/tmp/karo-check/T07-blocks/MANIFEST.md",
             "T07",
         ),
         ("spec-fidelity", plan, "T07"),
         ("spec-fidelity", "", "T07"),
         (
             "quote-check",
-            "/tmp/l7r-check/0105-quote-check/MANIFEST.md",
+            "/tmp/karo-check/0105-quote-check/MANIFEST.md",
             "T07",
         ),
         (
             "quote-check",
-            "/tmp/l7r-check/0105-quote-check/MANIFEST.md",
+            "/tmp/karo-check/0105-quote-check/MANIFEST.md",
             "T07",
         ),
         ("spec-fidelity", plan, ""),
@@ -484,7 +484,7 @@ fn an_agent_goes_to_the_task_its_stop_names_before_the_mark_its_start_carries() 
 // is outside), one re-round.
 #[test]
 fn a_re_round_inside_the_window_counts_a_first_round_before_since() {
-    let plan = |p: &str| format!("/tmp/l7r-plan-delta/plan-901-s-{p}/MANIFEST.md");
+    let plan = |p: &str| format!("/tmp/karo-plan-delta/plan-901-s-{p}/MANIFEST.md");
     let mut own = vec![line("07:49:00", "UserPromptSubmit", &json!({"gm": true}))];
     for (i, (t, p)) in [
         ("07:50:00", "A"),

@@ -2,7 +2,7 @@
 // something for us is a measured question. A tool too new to have gathered measurements is marked so.
 //
 // THE TOOLS are listed from the code, never from what has fired, so a tool that never fired reads 0: the inventory (`core`'s
-// `measure::tool_inventory`, which `l7r-gate check tool-signals` reads too), the Makefile's targets, the `.claude/agents/` types and the
+// `measure::tool_inventory`, which `karo-gate check tool-signals` reads too), the Makefile's targets, the `.claude/agents/` types and the
 // registry's steps. THE RECORDS (`tool_yield/records.rs`) are the guard log, the main checkout's event logs and usage log, the review
 // ledger, the round arbiter's rulings and the bypass log. A broken settings file, Makefile or registry, or a bypass record that is no
 // object, fails the command with exit 1.
@@ -10,11 +10,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::measure::tool_inventory::{
+use karo_gate_core::measure::tool_inventory::{
     check_paths, ending, hook_guards, makefile, read_lossy, read_text, recipe, registry, targets,
 };
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_os::log::civil;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_os::log::civil;
 use serde_json::Value;
 
 use super::events::{py_str, re, Raised};
@@ -283,7 +283,7 @@ impl Inventory {
                 }
             }
         }
-        for line in l7r_records::features::splitlines(make_diff) {
+        for line in karo_records::features::splitlines(make_diff) {
             let m = HUNK
                 .captures(line)
                 .ok()
@@ -353,7 +353,7 @@ pub(crate) fn collect_keeping(
     let began = records::tally_usage(&mut t, &usage);
     let mut events = Vec::new();
     for d in &dirs {
-        let mut logs = ending(&d.join("l7r-events"), ".jsonl");
+        let mut logs = ending(&d.join("karo-events"), ".jsonl");
         logs.sort();
         events.extend(logs);
     }
@@ -460,14 +460,14 @@ pub fn now() -> f64 {
         .map_or(0.0, |d| d.as_secs_f64())
 }
 
-// `l7r-gate measure tool-yield [--kind KIND] [--root ROOT]`; `root` is the tree read where `--root` names none.
+// `karo-gate measure tool-yield [--kind KIND] [--root ROOT]`; `root` is the tree read where `--root` names none.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, home: &Path) -> Reply {
     let specs = [Spec::value("--kind"), Spec::value("--root")];
     let usage = |why: &str| {
         reply(
             String::new(),
-            format!("usage: l7r-gate measure tool-yield [--kind {{,guard,check,target,review,step}}] [--root ROOT]\nl7r-gate measure tool-yield: error: {why}\n"),
+            format!("usage: karo-gate measure tool-yield [--kind {{,guard,check,target,review,step}}] [--root ROOT]\nkaro-gate measure tool-yield: error: {why}\n"),
             2,
         )
     };
@@ -479,7 +479,7 @@ pub fn cli(args: &[String], root: &Path, home: &Path) -> Reply {
     if !KINDS.contains(&kind) {
         return usage(&format!(
             "argument --kind: invalid choice: {} (choose from '', 'guard', 'check', 'target', 'review', 'step')",
-            l7r_text::py_text::repr(kind)
+            karo_text::py_text::repr(kind)
         ));
     }
     let root = PathBuf::from(p.text("--root", &root.display().to_string()));
@@ -487,7 +487,7 @@ pub fn cli(args: &[String], root: &Path, home: &Path) -> Reply {
         Ok(t) => reply(table(&t, kind, now()), String::new(), 0),
         Err(why) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate measure tool-yield\n{why}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate measure tool-yield\n{why}\n"),
             1,
         ),
     }

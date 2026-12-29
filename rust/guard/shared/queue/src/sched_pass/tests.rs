@@ -2,7 +2,7 @@
 // a damaged file keeping nothing, and never written into the pool's hold.
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn picks(of: &[(&str, &str)]) -> Vec<(String, String)> {
     of.iter()
@@ -41,7 +41,7 @@ fn a_pass_stands_in_its_state_alone_and_ends_by_name_or_whole() {
         p.said(),
         "set aside by a SCHED_OK at u2 until the pick changes (SCHED_OK: 468 T5 waits again; make pool-hold CLEAR=1 TASKS=\"468 T5\" ends it)"
     );
-    assert!(!common.join(l7r_lane::pool_hold::FILE).exists());
+    assert!(!common.join(karo_lane::pool_hold::FILE).exists());
     assert!(clear(&common, &["999 T1".to_owned()]).is_empty());
     assert_eq!(clear(&common, &["r2".to_owned()]), ["r2"]);
     assert_eq!(clear(&common, &[]), ["468 T5"]);

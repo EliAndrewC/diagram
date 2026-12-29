@@ -4,9 +4,9 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::write_executable;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::write_executable;
+use karo_text::builder_pool;
 
 use super::{run, Env};
 
@@ -125,7 +125,7 @@ fn a_discard_takes_a_free_tree_over_its_work_and_no_cold_one_is_made_past_it() {
             .unwrap()
             .contains("\"event\":\"discard\"")
     );
-    assert_eq!(git(&root, &["for-each-ref", "refs/l7r/keep"]), "");
+    assert_eq!(git(&root, &["for-each-ref", "refs/karo/keep"]), "");
     assert!(!dir.join("repo/.worktrees/b2").exists());
     // a lock file left under another name than the pool's own holds no turn
     put(&common_of(&root), "builder-pool.lock", "");
@@ -308,7 +308,7 @@ fn what_cannot_be_done_says_so_and_a_landing_s_release_never_fails() {
         &[],
     ] {
         let said = run(&words(bad), &root, &e).stderr;
-        assert!(said.starts_with("usage: l7r-gate builder-tree"), "{bad:?}");
+        assert!(said.starts_with("usage: karo-gate builder-tree"), "{bad:?}");
     }
     assert!(super::cli(&[], &root).stderr.starts_with("usage:"));
     // a hold names its feature, so every hold is one the handout's freeing step reads
@@ -387,7 +387,7 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
         "- [X] T08 archived\n",
     );
     // the archive split into parts: T08 is read there
-    l7r_records::features::archive::fold(&root.join("specs/open/features/9001-x"), true).unwrap();
+    karo_records::features::archive::fold(&root.join("specs/open/features/9001-x"), true).unwrap();
     assert!(!root
         .join("specs/open/features/9001-x/tasks-done.md")
         .exists());
@@ -454,11 +454,11 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
     let not_asked = "the memory sampler was not asked for (/no/such/gate: ";
     assert!(again.stderr.contains(not_asked));
     // the words: the gate binary's own `measure sampler start`; none at the knob's 0 or with no binary known
-    let gate = || Some(std::path::PathBuf::from("/x/l7r-gate"));
+    let gate = || Some(std::path::PathBuf::from("/x/karo-gate"));
     let asked = super::sampler_words(gate(), "");
     assert_eq!(
         asked,
-        words(&["/x/l7r-gate", "measure", "sampler", "start"])
+        words(&["/x/karo-gate", "measure", "sampler", "start"])
     );
     assert_eq!(super::sampler_words(gate(), "1"), asked);
     assert!(super::sampler_words(gate(), "0").is_empty());
@@ -466,23 +466,23 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
     // the apply's words: the gate binary's no-commit carry; none with no binary known
     assert_eq!(
         super::apply_words(gate()),
-        words(&["/x/l7r-gate", "land", "--carry", "--no-commit"])
+        words(&["/x/karo-gate", "land", "--carry", "--no-commit"])
     );
     assert!(super::apply_words(None).is_empty());
     // the land doors' words
-    assert_eq!(super::land_words(gate()), words(&["/x/l7r-gate", "land"]));
+    assert_eq!(super::land_words(gate()), words(&["/x/karo-gate", "land"]));
     assert!(super::land_words(None).is_empty());
-    let apart = ["setsid", "/x/l7r-gate", "builder-tree", "file-head"];
+    let apart = ["setsid", "/x/karo-gate", "builder-tree", "file-head"];
     assert_eq!(super::env::beside_words(gate()), words(&apart));
     assert!(super::env::beside_words(None).is_empty());
     // the task program, which every handout runs as, has neither verb: each goes through the launcher
-    let task = || Some(std::path::PathBuf::from("/x/l7r-gate-task"));
+    let task = || Some(std::path::PathBuf::from("/x/karo-gate-task"));
     for asked in [
         super::sampler_words(task(), ""),
         super::land_words(task()),
         super::apply_words(task()),
     ] {
-        assert!(asked[0].ends_with("/scripts/gates/l7r-gate.sh"));
+        assert!(asked[0].ends_with("/scripts/gates/karo-gate.sh"));
     }
 }
 
@@ -515,7 +515,7 @@ fn the_handout_reads_the_clone_s_record_and_refuses_one_that_does_not_parse() {
     let (dir, root) = layout_world("pool-knobs");
     let common = common_of(&root).to_string_lossy().into_owned();
     let record = |body: &str| {
-        l7r_os::testkit::knobs::write(&root, &body);
+        karo_os::testkit::knobs::write(&root, &body);
     };
     // no record, and outside a repository: the defaults, and nothing refused
     assert_eq!(super::knobs(&common), "");
@@ -601,20 +601,20 @@ fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit
     let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
     let made = |m: &str| git(&root, &["commit-tree", &tree_of, "-p", "HEAD", "-m", m]);
     let done = made("9001 T01: its change");
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &done]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &done]);
     let batch = made("the batch as carried");
-    let at = "refs/l7r/batch/9001-1";
+    let at = "refs/karo/batch/9001-1";
     git(&root, &["update-ref", at, &batch]);
     let take = |last: &str| run(&words(&["take", "T01", "9001", last]), &root, &e);
     // no such ref: refused, nothing held
-    let none = take("at=refs/l7r/batch/9001-9");
+    let none = take("at=refs/karo/batch/9001-9");
     assert_eq!(none.code, 2);
     assert!(none
         .stderr
-        .contains("refs/l7r/batch/9001-9 names no commit in"));
+        .contains("refs/karo/batch/9001-9 names no commit in"));
     assert!(pool_of(&root).is_empty());
     // cold, at the ref: the new tree stands at the batch's commit
-    let cold = take("at=refs/l7r/batch/9001-1");
+    let cold = take("at=refs/karo/batch/9001-1");
     assert_eq!(cold.code, 0, "{}", cold.stderr);
     let tree = PathBuf::from(cold.stdout.trim());
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), batch);
@@ -630,7 +630,7 @@ fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit
     let plain = take("");
     assert_eq!(plain.code, 2, "{}", plain.stderr);
     assert!(plain.stderr.contains("could not build on"));
-    let warm = take("at=refs/l7r/batch/9001-1");
+    let warm = take("at=refs/karo/batch/9001-1");
     assert_eq!(warm.code, 0, "{}", warm.stderr);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), batch);
     let held = format!(
@@ -655,7 +655,7 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
         assert_eq!(git(&b1, &["config", "--get", key]), value);
     }
     // no watcher: this container's git has none to run
-    let fsmonitor = l7r_gate_core::spawn::output(std::process::Command::new("git").args([
+    let fsmonitor = karo_gate_core::spawn::output(std::process::Command::new("git").args([
         "-C",
         &b1.to_string_lossy(),
         "config",
@@ -690,7 +690,7 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
 // settings git sees that the index has moved and writes nothing.
 #[test]
 fn a_status_under_the_pool_s_settings_never_writes_back_an_index_it_read_before_a_commit() {
-    let dir = l7r_os::tempdir::TempDir::new("pool-late-status");
+    let dir = karo_os::tempdir::TempDir::new("pool-late-status");
     let (root, begun, go) = (
         dir.path().join("r"),
         dir.path().join("begun"),
@@ -718,7 +718,7 @@ fn a_status_under_the_pool_s_settings_never_writes_back_an_index_it_read_before_
     file.set_modified(old).unwrap();
     let at = root.clone();
     let status = std::thread::spawn(move || {
-        l7r_gate_core::spawn::output(
+        karo_gate_core::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&at)
@@ -758,7 +758,7 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
     let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
     let made = |m: &str| git(&root, &["commit-tree", &tree_of, "-p", "HEAD", "-m", m]);
     let done = made("9001 T01: the failing change");
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &done]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &done]);
     let staging = made("staging's tip");
     git(&root, &["update-ref", "refs/heads/staging", &staging]);
     let main = "a".repeat(40);
@@ -843,7 +843,7 @@ fn a_git_that_did_not_start_is_never_read_as_no_repository() {
     assert!(super::NoPool::NotARepo.refusal("task-add").is_none());
     // a directory outside the one repository this thread holds
     let _told = crate::told::repo("builder-tree-elsewhere");
-    let dir = l7r_os::tempdir::TempDir::new("builder-tree-no-repo");
+    let dir = karo_os::tempdir::TempDir::new("builder-tree-no-repo");
     let none = super::pool(dir.path()).err().unwrap();
     assert_eq!(none.to_string(), "not in a git repository");
     // a start's own error reads as one that did not start
@@ -859,7 +859,7 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path()
     // a failed `git rev-parse --absolute-git-dir` read as an empty path would make the handout write its files, and wipe the
     // message store, relative to the process's working directory
     let (_world, root) = layout_world("pool-git-dir-names");
-    let dir = l7r_gate_core::ci::fixtures::scratch("pool-git-dir-fails");
+    let dir = karo_gate_core::ci::fixtures::scratch("pool-git-dir-fails");
     for tree in [dir.path().to_path_buf(), dir.path().join("gone")] {
         let said = super::tree_git_dir(&tree).unwrap_err();
         let want = format!(
@@ -880,7 +880,7 @@ fn a_git_that_cannot_name_the_tree_s_git_dir_is_an_error_never_a_relative_path()
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
 fn a_cache_on_the_external_drive_has_the_size_of_its_folder_there() {
-    let dir = l7r_os::tempdir::TempDir::new("pool-size-linked");
+    let dir = karo_os::tempdir::TempDir::new("pool-size-linked");
     let (to, cache) = (dir.join("ext/b1"), dir.join("b1"));
     std::fs::create_dir_all(&to).unwrap();
     std::fs::write(to.join("lib"), vec![1_u8; 3 << 20]).unwrap();

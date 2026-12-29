@@ -3,7 +3,7 @@
 // readers, each over a part of the command that the walk does not read as a file written:
 //
 // - a Python program's body, which the walk's target carries once it is judged a writer: the files its string literals name, read by
-//   `l7r_tree_walk::tree::program` and re-exported here for the README and gate-write guards. A guard directory named counts
+//   `karo_tree_walk::tree::program` and re-exported here for the README and gate-write guards. A guard directory named counts
 //   (`Path('rust/guard/src/guards') / name`).
 // - a shell's body (`bash -c '...'`, `bash <<EOF`, `cat <<EOF | bash`): judged as a command of its own.
 // - a Perl, Ruby or Node body (`-e '...'` or a heredoc): its literals are read as Python's are, none exempted as a read, and then the
@@ -17,21 +17,21 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 use super::writes::without_stored_text;
 use super::{edits, foreign, runs};
 use crate::guards::guard_file_hooks::{held, named};
-use l7r_text::shape::{
+use karo_text::shape::{
     blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS,
 };
-pub(super) use l7r_tree_walk::tree::changes_files;
-use l7r_tree_walk::tree::program::commands::commands;
-pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
-use l7r_tree_walk::tree::walk_scripts;
+pub(super) use karo_tree_walk::tree::changes_files;
+use karo_tree_walk::tree::program::commands::commands;
+pub(crate) use karo_tree_walk::tree::program::{code, joined, program_names};
+use karo_tree_walk::tree::walk_scripts;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 // A shell's `-c` program, single- or double-quoted.
@@ -54,7 +54,7 @@ static OTHER_E: Lazy = Lazy::new(
 );
 // What a backslash keeps as written inside a shell's double quotes.
 pub(super) static ESCAPED: LazyLock<Regex> = LazyLock::new(|| re(r#"\\([$`"\\])"#));
-// A heredoc, its groups 1 the `-` of a `<<-`, 2 the delimiter, 3 the opener's words after it, 4 the body (`l7r_tree_walk::tree::python`'s
+// A heredoc, its groups 1 the `-` of a `<<-`, 2 the delimiter, 3 the opener's words after it, 4 the body (`karo_tree_walk::tree::python`'s
 // shape).
 static HEREDOC: Lazy = Lazy::new(
     |t| t.contains("<<"),

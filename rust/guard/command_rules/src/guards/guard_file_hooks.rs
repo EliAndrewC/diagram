@@ -14,13 +14,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{edit_reason, edit_texts, edited_file, enough};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_text::shape::executing_backticks;
+use karo_base::escape::{edit_reason, edit_texts, edited_file, enough};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_text::shape::executing_backticks;
 
 mod after;
 mod recipe;
@@ -38,7 +38,7 @@ const TOKEN: &str = "GUARD_EDIT_OK";
 const PERMIT_SECONDS: f64 = 3600.0;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -72,8 +72,8 @@ fn git_out(path: &str, arg: &str) -> String {
 // The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, since the budget targets are its
 // only writers.
 fn budget(path: &str) -> bool {
-    l7r_text::settings_dir::is_file(path, "work-budget.json")
-        || l7r_paths::guard_files::budgets(path)
+    karo_text::settings_dir::is_file(path, "work-budget.json")
+        || karo_paths::guard_files::budgets(path)
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
@@ -91,27 +91,27 @@ fn grantable(path: &str) -> bool {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
-// `l7r-guard permit grant <file> <reason>`, which `make guard-edit` runs: the reason stated once, outside the file, and
+// `karo-guard permit grant <file> <reason>`, which `make guard-edit` runs: the reason stated once, outside the file, and
 // honored for an hour.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let [verb, file, reason] = args else {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard permit grant <file> <reason>\n".to_owned(),
+            stderr: "usage: karo-guard permit grant <file> <reason>\n".to_owned(),
             code: 2,
         };
     };
     if verb != "grant" {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard permit grant <file> <reason>\n".to_owned(),
+            stderr: "usage: karo-guard permit grant <file> <reason>\n".to_owned(),
             code: 2,
         };
     }
     let (real, at) = (
         real_path(file),
-        now_from(l7r_text::env::opt("L7R_PERMIT_NOW")),
+        now_from(karo_text::env::opt("KARO_PERMIT_NOW")),
     );
     let usage =
         "Usage: make guard-edit FILE=<guard file> WHY=\"<why this edit to a guard is legitimate>\"";
@@ -140,7 +140,7 @@ pub fn cli(args: &[String]) -> Reply {
             format!("make guard-edit: {real} is in no repository and is scratch, not a guard file, so its edits need no permit.\n")
         });
     }
-    let store = Path::new(&git_dir).join("l7r-guard-permits.jsonl");
+    let store = Path::new(&git_dir).join("karo-guard-permits.jsonl");
     let mut rows = live_rows(&store, at);
     rows.push(serde_json::json!({"file": real, "reason": reason, "at": at}));
     let text: String = rows
@@ -148,7 +148,7 @@ pub fn cli(args: &[String]) -> Reply {
         .map(|r| format!("{r}\n"))
         .collect::<Vec<_>>()
         .concat();
-    let _ = l7r_os::file_swap::put(&store, text.as_bytes());
+    let _ = karo_os::file_swap::put(&store, text.as_bytes());
     let until = ask(
         Path::new("/"),
         "date",
@@ -195,14 +195,14 @@ fn real_path(file: &str) -> String {
 
 // Whether `path` is the Makefile at the top of its checkout, or a piece of it (`scripts/make/<subject>.mk`).
 pub(crate) fn project_makefile(path: &str) -> bool {
-    l7r_text::makefile::top_of(path).is_some_and(|top| top == git_out(path, "--show-toplevel"))
+    karo_text::makefile::top_of(path).is_some_and(|top| top == git_out(path, "--show-toplevel"))
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.told_on_read
 // The text a Read of a guard file is told. None for a copy in scratch, whose edit passes.
 pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     // A Makefile below the top is told nothing, though an edit of it is held: the notice speaks of the project's.
-    let makefile = l7r_text::makefile::top_of(path).is_some();
+    let makefile = karo_text::makefile::top_of(path).is_some();
     let makefile_below = makefile && !project_makefile(path);
     if !named(path) || budget(path) || makefile_below || !held(path) {
         return None;
@@ -403,20 +403,20 @@ fn asked_at_hand_in(file: &str) -> bool {
     file.starts_with('/')
         && hit(
             &BUILDERS_OWN,
-            &l7r_tree_walk::tree::realpath(Path::new(file)).to_string_lossy(),
+            &karo_tree_walk::tree::realpath(Path::new(file)).to_string_lossy(),
         )
 }
 
 // A guard file by its name alone, wherever it stands.
-pub(crate) use l7r_paths::guard_files::named;
+pub(crate) use karo_paths::guard_files::named;
 
-// The project's trees: the checkout with the trees nested in it, and the l7r mount. `CLONE_MAIN` adds a test's own
+// The project's trees: the checkout with the trees nested in it, and the karo mount. `CLONE_MAIN` adds a test's own
 // world.
-const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
+const TREES: [&str; 2] = ["/karo", "/host-l7r-repo"];
 
 // The main checkout, or a test's own.
 pub(crate) fn main_checkout() -> String {
-    l7r_text::env::opt("CLONE_MAIN").unwrap_or_else(|| TREES[0].to_owned())
+    karo_text::env::opt("CLONE_MAIN").unwrap_or_else(|| TREES[0].to_owned())
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.scratch_free
@@ -424,30 +424,30 @@ pub(crate) fn main_checkout() -> String {
 // links resolved so that a scratch link into a project tree is that tree's, lies under `/tmp` or `$TMPDIR` and in no
 // project tree. A `$TMPDIR` of `/`, the home directory or a place holding it is no scratch of its own. A git worktree
 // in scratch of a project repository is a project tree (`project_worktree`). The folder of scratch the sweep keeps in the
-// repository's git directory is scratch too, since `/tmp/l7r-check` and `/tmp/l7r-pass` are links into it, and so is the external
+// repository's git directory is scratch too, since `/tmp/karo-check` and `/tmp/karo-pass` are links into it, and so is the external
 // drive's, where a builder's copies of the repository stand.
 //
 // Every other place keeps the reading by name: `/Makefile`, where the walk puts a path it cannot place
 // (`$UNSET/Makefile`), and `~/.claude/settings.json`, which registers the user's own hooks.
 pub(crate) fn scratch(file: &str) -> bool {
-    use l7r_tree_walk::tree::realpath;
+    use karo_tree_walk::tree::realpath;
     if !file.starts_with('/') {
         return false;
     }
     let real = realpath(Path::new(file));
-    let home = l7r_text::env::var("HOME");
-    let temp = l7r_text::env::opt("TMPDIR")
+    let home = karo_text::env::var("HOME");
+    let temp = karo_text::env::opt("TMPDIR")
         .filter(|t| t.starts_with('/'))
         .map(|t| realpath(Path::new(&t)))
         .filter(|t| t.as_path() != Path::new("/") && !Path::new(&home).starts_with(t));
     let trees: Vec<PathBuf> = TREES
         .iter()
         .map(|t| (*t).to_owned())
-        .chain(l7r_text::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
+        .chain(karo_text::env::opt("CLONE_MAIN").filter(|t| t.starts_with('/')))
         .map(|t| realpath(Path::new(&t)))
         .collect();
-    let kept = real.ancestors().find(|a| a.ends_with(".git/l7r-tmp-kept"));
-    if let Some(root) = kept.or_else(|| l7r_lane_facts::builds_outside::scratch_over(&real)) {
+    let kept = real.ancestors().find(|a| a.ends_with(".git/karo-tmp-kept"));
+    if let Some(root) = kept.or_else(|| karo_lane_facts::builds_outside::scratch_over(&real)) {
         return !project_worktree(&real, root, &trees);
     }
     let mut roots = std::iter::once(realpath(Path::new("/tmp"))).chain(temp);
@@ -470,13 +470,13 @@ fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
     else {
         return false;
     };
-    l7r_text::layout::common_dir(top).is_some_and(|common| {
-        let common = l7r_tree_walk::tree::realpath(&common);
+    karo_text::layout::common_dir(top).is_some_and(|common| {
+        let common = karo_tree_walk::tree::realpath(&common);
         trees.iter().any(|t| common.starts_with(t))
     })
 }
 
-// The time a permit is granted and judged at: `env`, a test's own setting of `L7R_PERMIT_NOW`, else the clock.
+// The time a permit is granted and judged at: `env`, a test's own setting of `KARO_PERMIT_NOW`, else the clock.
 fn now_from(env: Option<String>) -> f64 {
     let seam = env.and_then(|n| n.parse().ok());
     let clock = SystemTime::now()
@@ -494,7 +494,7 @@ pub(crate) fn permit_reason(file: &str, at: f64) -> String {
     if store.is_empty() {
         return String::new();
     }
-    let text = std::fs::read_to_string(Path::new(&store).join("l7r-guard-permits.jsonl"))
+    let text = std::fs::read_to_string(Path::new(&store).join("karo-guard-permits.jsonl"))
         .unwrap_or_default();
     let rows: Result<Vec<Value>, _> = text
         .lines()
@@ -514,7 +514,7 @@ pub(crate) fn permit_reason(file: &str, at: f64) -> String {
 
 // Whether a permit stands now for this file.
 pub(crate) fn permitted(file: &str) -> bool {
-    !permit_reason(file, now_from(l7r_text::env::opt("L7R_PERMIT_NOW"))).is_empty()
+    !permit_reason(file, now_from(karo_text::env::opt("KARO_PERMIT_NOW"))).is_empty()
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
@@ -591,7 +591,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        now_from(l7r_text::env::opt("L7R_PERMIT_NOW")),
+        now_from(karo_text::env::opt("KARO_PERMIT_NOW")),
     )
 }
 

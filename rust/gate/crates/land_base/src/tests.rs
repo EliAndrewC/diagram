@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use crate::scratch_tree::standing;
 use crate::testkit::held::{self, repo};
@@ -48,9 +48,9 @@ fn a_standing_tree_is_kept_and_brought_clean_to_the_next_commit() {
     let second = git(&root, &["rev-parse", "HEAD"]);
     let held = standing(&root, &first).unwrap();
     let at = held.at().to_path_buf();
-    assert!(crate::name_of(&at).starts_with("l7r-filing-0-"));
+    assert!(crate::name_of(&at).starts_with("karo-filing-0-"));
     assert_eq!(git(&at, &["rev-parse", "HEAD"]), first);
-    let bin = l7r_os::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None).unwrap();
+    let bin = karo_os::tool::gate_binary_in(&at.join("scripts/gates/karo-gate.sh"), None).unwrap();
     let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
     std::fs::create_dir_all(target.join("tool")).unwrap();
     // what a killed holder leaves: a merge begun, an edit, a file untracked and one ignored
@@ -109,7 +109,7 @@ fn a_standing_tree_has_one_holder_and_a_broken_one_is_made_again() {
 fn the_free_standing_tree_with_the_fewest_files_to_change_is_taken() {
     let (_dir, root) = repo("base-standing-near");
     // each tree's `HEAD` is read from its file
-    l7r_held_git::mirrored(&root);
+    karo_held_git::mirrored(&root);
     held::locks_real();
     let first = git(&root, &["rev-parse", "HEAD"]);
     for n in 0..5 {
@@ -169,7 +169,7 @@ fn the_fixtures_registry_keeps_one_coordinator() {
     let (_dir, root) = repo("base-fixtures");
     coordinator(&root);
     coordinator(&root);
-    let pool = l7r_text::builder_pool::read_all(&root.join(".git"));
+    let pool = karo_text::builder_pool::read_all(&root.join(".git"));
     assert_eq!(pool.iter().filter(|t| t.coordinator()).count(), 1);
 }
 

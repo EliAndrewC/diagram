@@ -34,7 +34,7 @@ pub use hand_in::{held as hand_in, note as hand_in_note};
 pub use lane::{note as lane_note, Lane};
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\bfeature ((?:\d{3}|standalone)-[\w-]+)"));
@@ -61,8 +61,9 @@ pub struct Landing<'a> {
 // withdrawn or renumbered task is ticked nowhere, and its row, left to a landing that never comes, would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
     // tasks.md's lines and the tasks that are files
-    let text =
-        l7r_records::features::task_view::open_tasks(&l7r_gate_core::spec_dir::dir(repo, feature));
+    let text = karo_records::features::task_view::open_tasks(&karo_gate_core::spec_dir::dir(
+        repo, feature,
+    ));
     text.lines().any(|line| {
         line.strip_prefix("- [ ] ")
             .is_some_and(|rest| rest.split_whitespace().next() == Some(task))
@@ -73,10 +74,10 @@ fn open(repo: &Path, feature: &str, task: &str) -> bool {
 // of the feature it went to and its id there, since a review dispatched before the move names the old ones. As named where nothing
 // moved it, or where not exactly one directory holds the number it moved to.
 pub(super) fn moved(repo: &Path, feature: String, task: String) -> (String, String) {
-    let Some((number, id)) = l7r_records::features::moved::moved_to(repo, &feature, &task) else {
+    let Some((number, id)) = karo_records::features::moved::moved_to(repo, &feature, &task) else {
         return (feature, task);
     };
-    match l7r_records::features::spec_dir::matching(repo, &number).as_slice() {
+    match karo_records::features::spec_dir::matching(repo, &number).as_slice() {
         [one] => (super::super::gm_review::name(one), id),
         _ => (feature, task),
     }

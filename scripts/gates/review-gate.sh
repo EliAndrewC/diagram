@@ -43,7 +43,7 @@ RG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # PROCESS: REVIEW_OWED_ON_OCCASION.escape_skips_refusal
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
 if [ -n "${REVIEW_GATE_OK:-}" ]; then
-  if ! "$RG_HERE/l7r-gate.sh" escape reason-ok <<<"$REVIEW_GATE_OK" >/dev/null; then
+  if ! "$RG_HERE/karo-gate.sh" escape reason-ok <<<"$REVIEW_GATE_OK" >/dev/null; then
     guard_log review-gate blocked "$REVIEW_GATE_OK" REVIEW_GATE_OK-no-reason
     printf 'review-gate: REVIEW_GATE_OK needs a REASON, not just a value - two words and eight characters.\n' >&2
     printf 'It ships with the push and is what a later audit reads, so say what makes this case exempt.\n' >&2
@@ -81,12 +81,12 @@ fail=""
 # after the claim.
 # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes
 claim_only=""
-# GUARD_EDIT_OK: 498 T05 - the features the push changes a file of, asked of the one lookup in either layout (`l7r-gate find --paths`); a
+# GUARD_EDIT_OK: 498 T05 - the features the push changes a file of, asked of the one lookup in either layout (`karo-gate find --paths`); a
 # gate that cannot say which refuses, since no spec would be asked for
 spec_dirs=""
 if grep -q '^specs/' <<< "$changed"; then
   # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
-  named=$("$RG_HERE/l7r-gate.sh" find --paths <<< "$changed") || { [ -n "$escaped" ] && bypassed; printf 'review-gate: l7r-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
+  named=$("$RG_HERE/karo-gate.sh" find --paths <<< "$changed") || { [ -n "$escaped" ] && bypassed; printf 'review-gate: karo-gate find --paths failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
   spec_dirs=$(awk -F'\t' '$3 != "" {print $2}' <<< "$named" | sort -u)
 fi
 if [ -n "$spec_dirs" ] && [ "$(printf '%s\n' "$spec_dirs" | wc -l)" -eq 1 ] \
@@ -119,7 +119,7 @@ touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< "$spec_dirs")
 answered() {
   local rc err
   err="$(mktemp)"
-  "$RG_HERE/l7r-gate.sh" "$@" 2>"$err"; rc=$?
+  "$RG_HERE/karo-gate.sh" "$@" 2>"$err"; rc=$?
   SAID="$(tail -n 8 "$err")"; rm -f "$err"
   return "$rc"
 }
@@ -149,15 +149,15 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # only a ruling on the spec AS IT READS NOW (the ruling carries the spec's hash; plan review round 2): an amended spec is
   # never passed on an old ruling, whichever clone pushes it
   # PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
-  # ONE READING OF THE VERDICT (feature 442): the FAITHFUL line and the arbiter's standing ruling, asked of `l7r-gate arbiter spec-verdict`,
+  # ONE READING OF THE VERDICT (feature 442): the FAITHFUL line and the arbiter's standing ruling, asked of `karo-gate arbiter spec-verdict`,
   # the function the merge's feature-complete check (`rust/gate/crates/ci/src/ci/features.rs`) asks too - two readings drifted twice (features 387, 440)
   # GUARD_EDIT_OK: 468 T13 - ONE READING OF WHAT A SPEC OWES: the exemptions above (filed, withdrawn or superseded) and the
-  # verdict are asked of `l7r-gate arbiter spec-owes` (`spec_owes` in rust/gate/crates/arbiter/src/arbiter.rs),
+  # verdict are asked of `karo-gate arbiter spec-owes` (`spec_owes` in rust/gate/crates/arbiter/src/arbiter.rs),
   # which `make file-staged` asks too before it files a feature's directory, so a filing never puts on staging what this refuses
   # (lane-68, 2026-12-01: eight unreviewed specs filed). Its exit is 1 where the spec owes, so a gate that cannot run it refuses.
   answered arbiter spec-owes "$(dirname "$spec")"; rc=$?
   if [ "$rc" -gt 1 ]; then
-    printf '\n\033[1mREVIEW GATE: `l7r-gate arbiter spec-owes` failed (exit %s), so whether %s has its verdict is unknown.\033[0m\n' "$rc" "$spec"
+    printf '\n\033[1mREVIEW GATE: `karo-gate arbiter spec-owes` failed (exit %s), so whether %s has its verdict is unknown.\033[0m\n' "$rc" "$spec"
     printf '%s\n' "$SAID"
     fail="$fail $spec"; rules="$rules spec-unknown"
   elif [ "$rc" -eq 1 ]; then
@@ -174,7 +174,7 @@ done
 
 # --- 2. every OWED review unit ships on its reviewer's VERDICT RECORD (feature 294) -------------------------
 # GUARD_EDIT_OK: feature 294 - THE OCCASIONS REPLACE THE MOVED MANIFEST (GM 2026-10-01: the review checks run only when
-# what they judge is new or changed; research R1 sorts every check). A push ships when every unit `l7r-gate reviews owed` owes
+# what they judge is new or changed; research R1 sorts every check). A push ships when every unit `karo-gate reviews owed` owes
 # - `<check>:<subject>`, detected from the delta or declared in the feature's `## Occasions` - has a PASS or NEEDS-WORK
 # record at the engine key being pushed (feature 240's record, per unit since this feature). A map that moved and owes
 # nothing ships. The notes-file touch that stood in for a review on a never-reviewed map (2026-07-27) and the
@@ -193,9 +193,9 @@ done
 asked() {
   local rc err
   err="$(mktemp)"
-  ANSWER="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" "$@" 2>"$err")"; rc=$?
+  ANSWER="$("$RG_HERE/karo-gate.sh" reviews owed --root "$ROOT" "$@" 2>"$err")"; rc=$?
   if [ "$rc" -gt 1 ] || { [ "$rc" -eq 1 ] && [ -z "$ANSWER" ]; }; then
-    printf '\n\033[1mREVIEW GATE: `l7r-gate reviews owed %s` failed, so the reviews this push owes are unknown.\033[0m\n' "$*"
+    printf '\n\033[1mREVIEW GATE: `karo-gate reviews owed %s` failed, so the reviews this push owes are unknown.\033[0m\n' "$*"
     tail -n 8 "$err"
     ANSWER=""; fail="$fail owed-units"; rules="$rules unit-list-unknown"
   fi
@@ -228,19 +228,19 @@ fi
 # 461 T169's hand-in (rust/gate/crates/lane alone, 2026-11-29) asked `--undrawn`, which named all seven live maps not current - the
 # tree's checkout had moved rust/guard/shared past both engine binaries - and the redraw rebuilt the building-map engine and drew the two
 # compounds, 23.6 of the hand-in's 42 s. The redraw is asked only for a path an engine is built from or a map's spec
-# (`l7r-gate pool drawn-from`, `rust/gate/crates/pool/src/cache/engine.rs`'s `DRAWN_FROM`); a map left not current is a problem line.
+# (`karo-gate pool drawn-from`, `rust/gate/crates/pool/src/cache/engine.rs`'s `DRAWN_FROM`); a map left not current is a problem line.
 port=""
 undrawn=""
 mapfile -t delta_paths <<<"$changed"
 # (S1819: an ask that fails is taken for a yes, and the next one says what is stale)
-if ! drawn_from="$("$RG_HERE/l7r-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" || [ -n "$drawn_from" ]; then
+if ! drawn_from="$("$RG_HERE/karo-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" || [ -n "$drawn_from" ]; then
   # PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
   asked --undrawn; undrawn="$ANSWER"
 fi
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded
 unknown=()   # GUARD_EDIT_OK: feature 449 T232 - the hamlets whose units are not known at rust-only, recorded with the set-aside units
 if [ -n "$undrawn" ]; then
-  port="$(cd "$ROOT" && "$RG_HERE/l7r-gate.sh" cohort port 2>/dev/null || echo integrated)"
+  port="$(cd "$ROOT" && "$RG_HERE/karo-gate.sh" cohort port 2>/dev/null || echo integrated)"
   redrawn=""
   while IFS=$'\t' read -r kind at; do
     [ -n "$at" ] || continue
@@ -303,7 +303,7 @@ asked --landing --verdicts; owed_rows="$ANSWER"
 # GUARD_EDIT_OK: feature 449 T221 - `make map` runs the Rust hamlet driver now (a tenth of a second, no Python); T232 - a hamlet not
 # current is redrawn above at either state of the switch, and at rust-only its units are set aside here
 # GUARD_EDIT_OK: feature 449 T232 - the port asked once wherever a unit or an unknown hamlet may be set aside or a deferred one cleared
-[ -n "$port" ] || port="$(cd "$ROOT" && "$RG_HERE/l7r-gate.sh" cohort port 2>/dev/null || echo integrated)"
+[ -n "$port" ] || port="$(cd "$ROOT" && "$RG_HERE/karo-gate.sh" cohort port 2>/dev/null || echo integrated)"
 # GUARD_EDIT_OK: feature 449 T232 - WHAT IS SET ASIDE IS RECORDED, AND THE RECORD SHIPS WITH THE PUSH: the gate runs before the push,
 # and the push lands HEAD, so the record is committed here (as `make land` commits its escape records, feature 408)
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
@@ -333,7 +333,7 @@ if [ "$port" = "rust-only" ]; then
   owed_rows="$kept"
   # GUARD_EDIT_OK: feature 449 T232 - the units set aside and the hamlets not known, recorded until the throw back owes them
   # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
-  if ! "$RG_HERE/l7r-gate.sh" reviews deferred set-aside --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --moved "${unknown[@]}" "${aside[@]}"; then
+  if ! "$RG_HERE/karo-gate.sh" reviews deferred set-aside --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --moved "${unknown[@]}" "${aside[@]}"; then
     printf '\n\033[1mREVIEW GATE: the reviews set aside at rust-only could not be recorded.\033[0m\n'
     printf 'Without the record they are owed by nothing once this push lands (449 T232): fix what the line above names and push again.\n'
     fail="$fail deferred-record"; rules="$rules deferred-not-recorded"
@@ -376,7 +376,7 @@ while IFS=$'\t' read -r unit _ verdict rec_key now_content carried occasion <&3;
   else
     printf '\n\033[1mREVIEW GATE: %s has a %s verdict at engine key %s, but the tree being pushed is %s.\033[0m\n' "$unit" "$verdict" "${rec_key:0:12}" "${tree_key:0:12}"
     if [ "$now_content" != "-" ] && [ "$rc" -gt 1 ]; then
-      printf 'Whether the arbiter accepted it as it stands is unknown: `l7r-gate arbiter unit-ruled` failed (exit %s).\n%s\n' "$rc" "$SAID"
+      printf 'Whether the arbiter accepted it as it stands is unknown: `karo-gate arbiter unit-ruled` failed (exit %s).\n%s\n' "$rc" "$SAID"
     else
       printf 'The content moved again after that review: dispatch it again (`make verify`), within the two-round cap.\n'
     fi
@@ -389,7 +389,7 @@ done 3<<<"$owed_rows"
 # Only on a push that ships: a review cleared on a refused one would stand for a hamlet edited again before it lands
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.owed_until_reviewed
 if [ -z "$fail" ] && [ "$port" != "rust-only" ] && [ "${#passed[@]}" -gt 0 ] && [ -f "$ROOT/.tooling/logs/deferred-reviews.jsonl" ]; then
-  "$RG_HERE/l7r-gate.sh" reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
+  "$RG_HERE/karo-gate.sh" reviews deferred reviewed --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${passed[@]}" || true
   record_commit "the review gate's reviewed set-aside hamlet reviews (444 FR-023, 449 T232)" || true
 fi
 
@@ -400,7 +400,7 @@ fi
 # glyph unit with no answer marks the work LANDING, so the dispatch this refusal asks for is due and passes the pair guard
 # without GLYPH_DUE_OK - a clean push clears the mark (sync-with-main.sh)
 # PROCESS: GLYPH_CHECK_HOURLY.landing_due
-case " $fail " in *" glyph-check--"*) "$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing-mark on >/dev/null 2>&1 ;; esac
+case " $fail " in *" glyph-check--"*) "$RG_HERE/karo-gate.sh" reviews owed --root "$ROOT" --landing-mark on >/dev/null 2>&1 ;; esac
 if [ -n "$fail" ]; then
   printf '\n\033[1mreview-gate FAILED:%s\033[0m\n' "$fail"
   printf 'If a case is genuinely exempt - a superseded spec, a drawing change another task declared -\n'

@@ -4,7 +4,7 @@
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_text::py_text::{collapse, is_space, strip};
+use karo_text::py_text::{collapse, is_space, strip};
 
 use crate::record::re;
 

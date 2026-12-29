@@ -7,7 +7,7 @@
 // tree that carries this module's mark. `make paperwork-tree-drop FOR=<dispatch>` removes it once the dispatch has reported.
 //
 // - NO BUILD CACHE, so that a tree is made in seconds: no entry in the pool's registry. In a marked tree the gate's
-//   launcher (`scripts/gates/l7r-gate.sh`) runs the kept shared build, as a light tree's does, since a cold build of its own would take
+//   launcher (`scripts/gates/karo-gate.sh`) runs the kept shared build, as a light tree's does, since a cold build of its own would take
 //   minutes. The coordinator's tree's runs only where none is kept: nothing rebuilds that one when develop moves, so it can lack a rule
 //   that has landed. Where both are missing, the tree builds its own.
 // - THE MARK is a file, [`MARK`], in the tree's own git directory: `{"dispatch": ..., "since": ...}`. Only this module writes it, so a
@@ -22,16 +22,16 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::{own_git_dir, Layout, Shape};
+use karo_text::layout::{own_git_dir, Layout, Shape};
 use serde_json::json;
 
 use crate::{reply, Reply};
 
 // The mark's name in a paperwork tree's own git directory.
-pub const MARK: &str = "l7r-paperwork";
+pub const MARK: &str = "karo-paperwork";
 
 // The tree's name under `.worktrees/`: this prefix and the dispatch's name.
-pub const PREFIX: &str = l7r_text::names::PAPERWORK_PREFIX;
+pub const PREFIX: &str = karo_text::names::PAPERWORK_PREFIX;
 
 // A paperwork tree's mark: the dispatch it was made for and when.
 #[derive(Debug, PartialEq, Eq)]
@@ -69,12 +69,12 @@ pub fn of(tree: &Path) -> Option<Paperwork> {
 
 // The ref at which a held filing keeps its place beside `staging`'s tip (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`). It
 // is the worktree's own and goes with it.
-const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
+const KEPT: &str = "refs/worktree/karo-file-staged-kept";
 
 const USAGE: &str =
-    "usage: l7r-gate paperwork-tree make <dispatch> | drop <dispatch> [<reason>] | list\n";
+    "usage: karo-gate paperwork-tree make <dispatch> | drop <dispatch> [<reason>] | list\n";
 
-// `l7r-gate paperwork-tree <args>` from `cwd`.
+// `karo-gate paperwork-tree <args>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let secs = std::time::SystemTime::now()
@@ -215,7 +215,7 @@ fn dropped(at: &Home, name: &str, reason: &str) -> Result<Reply, String> {
             tree.display()
         )));
     }
-    let forced = l7r_base::escape::enough(reason.trim());
+    let forced = karo_base::escape::enough(reason.trim());
     let held = if forced { Vec::new() } else { unfiled(&tree)? };
     if !held.is_empty() {
         return Ok(refused(&format!(

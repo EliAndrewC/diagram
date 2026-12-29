@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{World, STAGING, WORK};
 
@@ -31,7 +31,7 @@ fn a_stopped_hand_in_does_not_go_on_over_the_builder_s_own_red() {
     let said = w.hand_in();
     assert!(said.stderr.contains("STOPPED"), "{}", said.stderr);
     let writer = std::fs::read_to_string(gates.join("builder-green.sh")).unwrap();
-    l7r_gate_core::write_executable(&w.tree.join(WRITER), &writer);
+    karo_gate_core::write_executable(&w.tree.join(WRITER), &writer);
     git(&w.tree, &["add", "-A"]);
     put(&w.tree, WORK, "the flow's work\n");
     checked(&w, 1);

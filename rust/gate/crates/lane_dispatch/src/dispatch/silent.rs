@@ -4,7 +4,7 @@
 // tree for hours. This runs on the runner's thread of the ends (`crate::moves::ended`).
 //
 // A builder the runner started, for the run list or for a batch's fix-up, is silent when it lives but its transcript has not been
-// written for longer than the bound (`l7r_lane::lane_wake::silent`, `LANE_RUN_SILENT_S`). [`MAKING_S`] is added while a `make`
+// written for longer than the bound (`karo_lane::lane_wake::silent`, `LANE_RUN_SILENT_S`). [`MAKING_S`] is added while a `make`
 // runs under it and [`HANDING_IN_S`] while a hand-in does; both are bounded, so that a hand-in hung on the outage is ended too.
 // `super::reap::Sweep::end` ends it (TERM, then KILL a minute later), with [`SILENT`] as the `why` of its `reap` move.
 //
@@ -17,8 +17,8 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
-use l7r_lane::lane_wake::silent::{silent, MAKING_S};
+use karo_lane::lane_wake::agent::{LOG, MOVED, PID};
+use karo_lane::lane_wake::silent::{silent, MAKING_S};
 use serde_json::{json, Value};
 
 use super::builder::{descendants, handing_in, making, FIELD};
@@ -58,7 +58,7 @@ pub fn extra(proc: &Path, below: &[u32]) -> f64 {
 // written. `proc` is the `/proc` read, `home` where the transcripts are and `bound` the seconds of silence.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, bound: f64) -> Vec<Value> {
-    let Some(clock) = l7r_os::iso::parse(now) else {
+    let Some(clock) = karo_os::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -67,7 +67,7 @@ pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, bound: f64) -> V
         .filter(|l| l["event"] == moves::MOVE && l["move"] == REAP)
         .collect();
     let mut made = Vec::new();
-    let formed = l7r_lane::lane_log::batches(&lines);
+    let formed = karo_lane::lane_log::batches(&lines);
     for s in silent((&lines, &formed), proc, home, clock, bound) {
         let b = &s.builder;
         let grace = bound + extra(proc, &descendants(proc, b.pid));

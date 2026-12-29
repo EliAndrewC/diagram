@@ -1,32 +1,32 @@
 # What every program of the gate shares (499 T38, the split 499 T31 measured): the command line as the process gives it, make's task
-# arguments read through the task map, the state rule's close check, and a lane step asked of `l7r-gate` (`lane_ask`).
+# arguments read through the task map, the state rule's close check, and a lane step asked of `karo-gate` (`lane_ask`).
 [package]
-name = "l7r_gate_program"
+name = "karo_gate_program"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
-[package.metadata.l7r]
-reads = ["scripts/gates/l7r-gate.sh"]
+[package.metadata.karo]
+reads = ["scripts/gates/karo-gate.sh"]
 
 [dependencies]
 # the writer of a verb's steps to the event log (`walked.rs`)
-l7r_event_log = { path = "../../../guard/shared/event_log" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_gate_cohort = { path = "../../crates/cohort" }
-l7r_gate_core = { path = "../../crates/core" }
-l7r_gate_task_base = { path = "../../crates/task_base" }
-l7r_gate_tree = { path = "../../crates/tree" }
-l7r_records = { path = "../../../guard/shared/records" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_gate_cohort = { path = "../../crates/cohort" }
+karo_gate_core = { path = "../../crates/core" }
+karo_gate_task_base = { path = "../../crates/task_base" }
+karo_gate_tree = { path = "../../crates/tree" }
+karo_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
-l7r_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
-l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
+karo_gate_core = { path = "../../crates/core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

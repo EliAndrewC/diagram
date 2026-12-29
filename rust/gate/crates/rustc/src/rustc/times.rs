@@ -11,8 +11,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::Instant;
 
-use l7r_gate_comments::comment_form;
-use l7r_os::tempdir::TempDir;
+use karo_gate_comments::comment_form;
+use karo_os::tempdir::TempDir;
 
 use super::cover::package_name;
 use super::kept::test_targets;
@@ -228,13 +228,13 @@ fn report(
     );
 }
 
-// `l7r-gate rust test-times --crate DIR...`, timed against `bar` with `runs` runs a test: the report on stdout; exit 0 whatever the
+// `karo-gate rust test-times --crate DIR...`, timed against `bar` with `runs` runs a test: the report on stdout; exit 0 whatever the
 // times, 1 when a crate's tests did not build, 2 with no crate named.
 pub(super) fn test_times(world: &World, named: &[String], bar: f64, runs: usize) -> Reply {
     if named.is_empty() {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: make test-times CRATE=<crate dir> (l7r-gate rust test-times --crate DIR...): each test of the crate timed alone, best of three\n".to_owned(),
+            stderr: "usage: make test-times CRATE=<crate dir> (karo-gate rust test-times --crate DIR...): each test of the crate timed alone, best of three\n".to_owned(),
             code: 2,
         };
     }

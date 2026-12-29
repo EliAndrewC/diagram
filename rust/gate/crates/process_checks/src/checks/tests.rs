@@ -4,11 +4,11 @@ use std::path::Path;
 use std::process::{Command, Output};
 use std::rc::Rc;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // `git -C <dir> <args>`, answered from memory in a repository of [`held`] and by the real git in one of [`repo`].
 pub(super) fn asked(dir: &Path, args: &[&str]) -> Output {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap()
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap()
 }
 
 // [`asked`], its output where it exits 0, as a fixture's own command must.
@@ -19,7 +19,7 @@ pub(super) fn git(dir: &Path, args: &[&str]) -> String {
 }
 
 pub(super) fn repo(tag: &str) -> TempDir {
-    let dir = l7r_gate_core::checks::scratch(tag);
+    let dir = karo_gate_core::checks::scratch(tag);
     for args in [
         &["init", "-q", "-b", "main"][..],
         &["config", "user.email", "t@t"],
@@ -33,11 +33,11 @@ pub(super) fn repo(tag: &str) -> TempDir {
 // The day a check run in a repository of [`held`] is told it is.
 const TODAY: &str = "2026-12-24";
 
-// [`repo`], its commits, refs and index held in memory (`l7r_held_git`) and its files on disk: every `git` this thread starts through
-// `l7r_os::spawn` from here on is answered from values, with no process. A directory this thread holds no repository for is the
+// [`repo`], its commits, refs and index held in memory (`karo_held_git`) and its files on disk: every `git` this thread starts through
+// `karo_os::spawn` from here on is answered from values, with no process. A directory this thread holds no repository for is the
 // real git's. `date +%F` is answered [`TODAY`], so a run of the check starts no process for the day.
 pub(super) fn held(tag: &str) -> TempDir {
-    l7r_os::spawn::answering(Some(Rc::new(|cmd: &Command, input: &str| {
+    karo_os::spawn::answering(Some(Rc::new(|cmd: &Command, input: &str| {
         let day = cmd.get_program() == "date" && cmd.get_args().eq(["+%F"]);
         if day {
             return Some(Output {
@@ -46,11 +46,11 @@ pub(super) fn held(tag: &str) -> TempDir {
                 stderr: Vec::new(),
             });
         }
-        l7r_held_git::output(cmd, input)
+        karo_held_git::output(cmd, input)
     })));
-    let dir = l7r_gate_core::checks::scratch(tag);
+    let dir = karo_gate_core::checks::scratch(tag);
     let at = dir.path().to_string_lossy().into_owned();
-    l7r_held_git::run(&at, &["init", "-q", "-b", "main"]);
+    karo_held_git::run(&at, &["init", "-q", "-b", "main"]);
     dir
 }
 

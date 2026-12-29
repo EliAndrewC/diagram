@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use super::{done_refs, named, Lane};
 use crate::lines::landed_line;
 use crate::log::{self, HandIn};
-use l7r_lane::lane_wake::INFO;
+use karo_lane::lane_wake::INFO;
 
 // Ends a batch. Each landed change's done ref is deleted, then the `landed` line is written, with a hold's `hold`, and its one
 // `owed` line: `said` where the caller gives one, else the landed line's own words, and after either the suites the batch filed as
@@ -25,7 +25,7 @@ pub fn ended_batch(
 ) -> Result<(), String> {
     // an ejected change's ref stays, for its repair's hand-in to supersede
     let lane = log::read(l.common);
-    let gone = l7r_lane::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
+    let gone = karo_lane::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
     // with nothing landed no ref is deleted, so none is read and the repository is left alone
     let refs = if gone.is_empty() {
         Vec::new()
@@ -35,7 +35,7 @@ pub fn ended_batch(
     for (name, sha) in refs {
         if gone.contains(&sha) {
             // a ref is left where a tree stands on it or holds its tasks
-            let _ = l7r_lane::task_refs::delete(l.common, &name, &sha);
+            let _ = karo_lane::task_refs::delete(l.common, &name, &sha);
         }
     }
     let lines = log::batches(&lane)
@@ -83,7 +83,7 @@ pub fn ended_batch(
         fields[INFO] = json!(true);
     }
     if moved {
-        fields[l7r_lane::lane_wake::agent::MOVED] = json!(true);
+        fields[karo_lane::lane_wake::agent::MOVED] = json!(true);
     }
     l.append("owed", &fields)
 }

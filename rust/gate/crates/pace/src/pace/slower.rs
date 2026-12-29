@@ -1,4 +1,4 @@
-// CRATES WHOSE TESTS GREW SLOW, from the logs that promotion's runs leave (`l7r-lane/attempts/`), so that nothing is run or timed for it. In
+// CRATES WHOSE TESTS GREW SLOW, from the logs that promotion's runs leave (`karo-lane/attempts/`), so that nothing is run or timed for it. In
 // December 2026 one test waited out a real 160 s three times, and its crate took 487 s a run for 9 s before, for four days with nobody told.
 //
 // A crate is one where the fastest of its whole runs in the look's hours took over [`TIMES`] its median of the week before, and [`FLOOR_S`] or more.
@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 pub const NAME: &str = "crates-tests-slower";

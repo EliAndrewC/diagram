@@ -10,7 +10,7 @@ const PLAN: &str = "### T1 the section heading of a plan\n\nThe first line of th
 const GONE: &str = "A line the plan held once and dropped since, long enough.";
 
 fn git_ok(dir: &Path, args: &[&str]) {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -21,7 +21,7 @@ fn git_ok(dir: &Path, args: &[&str]) {
     assert!(done.status.success(), "{err}");
 }
 
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("specs/open/features/1-x")).unwrap();
     std::fs::write(
@@ -34,7 +34,7 @@ fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
         "An unrelated line that is long enough to count.\n",
     )
     .unwrap();
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     git_ok(&root, &["config", "user.email", "t@t"]);
     git_ok(&root, &["config", "user.name", "t"]);
     git_ok(&root, &["add", "-A"]);
@@ -220,7 +220,7 @@ fn the_lines_known_are_the_files_now_and_their_history() {
 
 // A commit of `root` at the fixed `date` (author and committer both).
 fn commit_at(root: &Path, date: &str, msg: &str) {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -255,7 +255,7 @@ fn the_history_bound_is_the_days_utc_midnight_whatever_the_hour_or_zone() {
 #[test]
 fn a_builder_in_the_window_is_counted() {
     let dir = crate::checks::scratch("reads-builders");
-    let sub = dir.join("-diagram-x/s1/subagents");
+    let sub = dir.join("-karo-x/s1/subagents");
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join("-other/s/subagents")).unwrap();
     std::fs::write(
@@ -270,7 +270,7 @@ fn a_builder_in_the_window_is_counted() {
     .unwrap();
     std::fs::write(sub.join("notes.txt"), "").unwrap();
     std::fs::write(
-        dir.join("-diagram-x/s1/top.jsonl"),
+        dir.join("-karo-x/s1/top.jsonl"),
         transcript("472 T07", "2026-12-01T10:00:00Z"),
     )
     .unwrap();
@@ -280,8 +280,8 @@ fn a_builder_in_the_window_is_counted() {
     )
     .unwrap();
     // the same file name under another project is read once
-    std::fs::create_dir_all(dir.join("-diagram-y/subagents")).unwrap();
-    std::fs::write(dir.join("-diagram-y/subagents/agent-a.jsonl"), "").unwrap();
+    std::fs::create_dir_all(dir.join("-karo-y/subagents")).unwrap();
+    std::fs::write(dir.join("-karo-y/subagents/agent-a.jsonl"), "").unwrap();
     let found = transcripts(&dir);
     assert_eq!(found.len(), 2, "{found:?}");
     let (a, known) = (ask(true), lines());
@@ -339,7 +339,7 @@ fn a_builder_in_the_window_is_counted() {
 fn the_report_and_the_command_line() {
     let root = repo("reads-cli");
     let projects = crate::checks::scratch("reads-projects");
-    let sub = projects.join("-diagram/s/subagents");
+    let sub = projects.join("-karo/s/subagents");
     std::fs::create_dir_all(&sub).unwrap();
     for (i, t) in ["1 T1", "1 T2", "1 T3"].iter().enumerate() {
         std::fs::write(
@@ -487,7 +487,7 @@ fn builder_transcript(day: &str) -> [String; 4] {
 
 // A projects directory of four transcripts in the window (a session, a reviewing subagent, a builder subagent, a headless
 // builder), one after it and one of another project; and a root holding the files they read.
-fn rank_fixture(tag: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDir) {
+fn rank_fixture(tag: &str) -> (karo_os::tempdir::TempDir, karo_os::tempdir::TempDir) {
     let root = crate::checks::scratch(&format!("{tag}-root"));
     std::fs::create_dir_all(root.join("docs")).unwrap();
     std::fs::create_dir_all(root.join("specs/open/features/1-x")).unwrap();
@@ -498,25 +498,25 @@ fn rank_fixture(tag: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDi
     .unwrap();
     std::fs::write(root.join("specs/open/features/1-x/plan.md"), "### T1\n").unwrap();
     let projects = crate::checks::scratch(&format!("{tag}-projects"));
-    let sub = projects.join("-diagram-x/sess/subagents");
+    let sub = projects.join("-karo-x/sess/subagents");
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(projects.join("-other")).unwrap();
     let (day, before) = ("2026-12-01T10:00:00Z", "2026-11-30T23:00:00Z");
     let session = [
         rec("user", before, "", &json!("hello")),
-        rec("assistant", before, "m0", &json!([use_("o", "Read", &json!({"file_path": "/diagram/docs/big.md"}))])),
+        rec("assistant", before, "m0", &json!([use_("o", "Read", &json!({"file_path": "/karo/docs/big.md"}))])),
         rec("user", before, "", &json!([result("o", &json!("early"))])),
-        rec("assistant", day, "m1", &json!([use_("a", "Read", &json!({"file_path": "/diagram/.worktrees/b1/docs/big.md"}))])),
+        rec("assistant", day, "m1", &json!([use_("a", "Read", &json!({"file_path": "/karo/.worktrees/b1/docs/big.md"}))])),
         rec("user", day, "", &json!([result("a", &json!("x".repeat(100)))])),
-        json!({"type": "attachment", "timestamp": day, "attachment": {"type": "nested_memory", "path": "/diagram/rust/CLAUDE.md",
-            "content": {"path": "/diagram/rust/CLAUDE.md", "content": "y".repeat(40)}}})
+        json!({"type": "attachment", "timestamp": day, "attachment": {"type": "nested_memory", "path": "/karo/rust/CLAUDE.md",
+            "content": {"path": "/karo/rust/CLAUDE.md", "content": "y".repeat(40)}}})
         .to_string(),
         rec("assistant", day, "m2", &json!([{"type": "text", "text": "a"}])),
         rec("assistant", day, "m2", &json!([{"type": "text", "text": "b"}])),
         rec("assistant", day, "m3", &json!([{"type": "text", "text": "c"}])),
         "not json".to_owned(),
     ];
-    std::fs::write(projects.join("-diagram-x/sess.jsonl"), session.join("\n")).unwrap();
+    std::fs::write(projects.join("-karo-x/sess.jsonl"), session.join("\n")).unwrap();
     let review = review_transcript(day);
     std::fs::write(sub.join("agent-a.jsonl"), review.join("\n")).unwrap();
     std::fs::write(
@@ -546,11 +546,7 @@ fn rank_fixture(tag: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDi
             &json!([result("g", &json!("w".repeat(8)))]),
         ),
     ];
-    std::fs::write(
-        projects.join("-diagram-x/headless.jsonl"),
-        headless.join("\n"),
-    )
-    .unwrap();
+    std::fs::write(projects.join("-karo-x/headless.jsonl"), headless.join("\n")).unwrap();
     let late = "2026-12-03T10:00:00Z";
     let after = [
         rec(
@@ -566,7 +562,7 @@ fn rank_fixture(tag: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDi
             &json!([result("h", &json!("v".repeat(1000)))]),
         ),
     ];
-    std::fs::write(projects.join("-diagram-x/late.jsonl"), after.join("\n")).unwrap();
+    std::fs::write(projects.join("-karo-x/late.jsonl"), after.join("\n")).unwrap();
     std::fs::write(projects.join("-other/elsewhere.jsonl"), session.join("\n")).unwrap();
     (root, projects)
 }

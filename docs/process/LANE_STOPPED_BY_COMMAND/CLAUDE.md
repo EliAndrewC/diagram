@@ -1,6 +1,6 @@
 The lane's runners are stopped by `make lane-stop`, never by a hand kill, which is refused
 
-There are two runners, each an `l7r-gate lane --work` process: `TIER=lane` is validation's, `TIER=check` promotion's.
+There are two runners, each an `karo-gate lane --work` process: `TIER=lane` is validation's, `TIER=check` promotion's.
 
 - `stopped_by_command`: `make lane-stop NOW=1 TIER=<lane|check>` ends that runner's whole process group at once, writes its `stop`
   line and leaves the other running. Without `NOW=1` a runner ends after its batch or check in flight; with no `TIER=`, both do.

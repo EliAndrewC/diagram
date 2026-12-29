@@ -10,7 +10,7 @@ threshold: one such gate in ten (GUESS; it reopens the knob)
 cost: one `git fetch origin main` and one `git log` over the batch's changes every 30 s while a beside gate runs, about a second each, in the runner, not on any builder's path
 last-audited: never
 cadence-days: 30
-covers: L7R_LANE_MAIN_S
+covers: KARO_LANE_MAIN_S
 covers: MAIN_KNOB
 covers: MAIN_S
 ---

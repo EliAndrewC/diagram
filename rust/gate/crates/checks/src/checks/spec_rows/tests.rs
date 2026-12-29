@@ -3,14 +3,14 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use super::{brought, NAMES};
 
 const DIR: &str = "specs/open/features/300-x";
 
 // A copy holding the feature's spec, and `plan` its plan.
-fn copy(tag: &str, plan: &str) -> l7r_os::tempdir::TempDir {
+fn copy(tag: &str, plan: &str) -> karo_os::tempdir::TempDir {
     let dir = scratch(tag);
     put(&dir, &format!("{DIR}/spec.md"), "# Spec\n");
     put(&dir, &format!("{DIR}/plan.md"), plan);
@@ -18,12 +18,12 @@ fn copy(tag: &str, plan: &str) -> l7r_os::tempdir::TempDir {
 }
 
 // A tree whose project lists the script `body` as its `spec-rows`.
-fn project(tag: &str, body: &str) -> l7r_os::tempdir::TempDir {
+fn project(tag: &str, body: &str) -> karo_os::tempdir::TempDir {
     let tree = scratch(tag);
-    let list = l7r_project::listed::file("checks");
+    let list = karo_project::listed::file("checks");
     put(&tree, &list, "spec-rows = \"./rows.sh\"\n");
     let script = format!("#!/bin/sh\n{body}\n");
-    l7r_gate_core::write_executable(&tree.join("rows.sh"), &script);
+    karo_gate_core::write_executable(&tree.join("rows.sh"), &script);
     tree
 }
 

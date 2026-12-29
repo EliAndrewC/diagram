@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
 
-use l7r_text::names::STANDALONE;
+use karo_text::names::STANDALONE;
 
 // The map, relative to the repository root: outside every feature directory, so no feature's close removes it.
 pub const MAP: &str = "specs/task-map.tsv";
@@ -40,7 +40,7 @@ fn reference(text: &str) -> Option<Reference> {
     }
     let (feature, task) = text.split_once(' ')?;
     let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
-    (digits && l7r_text::py_text::is_feature_task(task))
+    (digits && karo_text::py_text::is_feature_task(task))
         .then(|| (feature.to_owned(), task.to_owned()))
 }
 
@@ -187,7 +187,7 @@ pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
 
 // Task `task` as a [`Reference`], where its caller gave `feature`: a standalone one's key is [`STANDALONE`] whatever was given.
 fn keyed(feature: &str, task: &str) -> Reference {
-    let key = l7r_text::names::key_for(feature, task);
+    let key = karo_text::names::key_for(feature, task);
     (key.to_owned(), task.to_owned())
 }
 
@@ -226,19 +226,19 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
         .map_or("", |at| &text[at + number.len()..]);
     after
         .split(|c: char| !c.is_ascii_alphanumeric())
-        .find(|w| l7r_text::py_text::is_task(w))
+        .find(|w| karo_text::py_text::is_task(w))
         .and_then(|t| moved_to(root, number, t))
         .map_or_else(|| number.to_owned(), |(f, _)| f)
 }
 
-// A hand-in ref's name `<feature>-<task>` (`l7r_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
+// A hand-in ref's name `<feature>-<task>` (`karo_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
 // under `root` moved it, or as `standalone-S123` where it is now a standalone task: the form every
-// other hand-in ref of it has and every reader compares (`l7r_lane::lane_log::ref_name`). Any other name as
+// other hand-in ref of it has and every reader compares (`karo_lane::lane_log::ref_name`). Any other name as
 // written.
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
-        Some((f, t)) if number(f) == Some(f) && l7r_text::py_text::is_feature_task(t) => {
+        Some((f, t)) if number(f) == Some(f) && karo_text::py_text::is_feature_task(t) => {
             let (f, t) = resolve(root, f, t);
             format!("{f}-{t}")
         }
@@ -249,7 +249,7 @@ pub fn resolve_name(root: &Path, name: &str) -> String {
 // MAKE'S ARGUMENTS RESOLVED: a feature argument (`F=`, `477` or its slug) and a task list (`T=`, commas or spaces between, another
 // feature's task as `<feature>:T<n>`) read where each task stands now by the map under `root` - the feature of the first task,
 // every other task bare where it shares that feature and `<feature>:T<n>` where it does not (the hand-in's form,
-// `l7r_text::names::own`), and a task that is now a standalone one as its id alone, `S123`. `None` where nothing moved, or where
+// `karo_text::names::own`), and a task that is now a standalone one as its id alone, `S123`. `None` where nothing moved, or where
 // the arguments are not a feature and task ids alone (`T=D10`, a step or a heading, a repair `r<n>`): the command then reads them
 // as written.
 #[must_use]
@@ -262,8 +262,8 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let mut moved = false;
     let mut now = Vec::new();
     for w in &words {
-        let (f, t) = l7r_text::names::own(given, w);
-        if number(f) != Some(f) || !l7r_text::py_text::is_task(t) {
+        let (f, t) = karo_text::names::own(given, w);
+        if number(f) != Some(f) || !karo_text::py_text::is_task(t) {
             return None;
         }
         let r = resolve(root, f, t);
@@ -274,7 +274,7 @@ pub fn resolve_args(root: &Path, feature: &str, tasks: &str) -> Option<(String, 
     let joined: Vec<String> = now
         .into_iter()
         .map(|(f, t)| {
-            if f == lead || l7r_text::py_text::is_standalone(&t) {
+            if f == lead || karo_text::py_text::is_standalone(&t) {
                 t
             } else {
                 format!("{f}:{t}")

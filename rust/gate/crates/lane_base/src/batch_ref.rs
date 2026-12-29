@@ -8,7 +8,7 @@ use serde_json::Value;
 use crate::git::git;
 
 // Where a batch is kept as it was carried, its id after it.
-pub const REF: &str = "refs/l7r/batch/";
+pub const REF: &str = "refs/karo/batch/";
 
 // The short sha a line names.
 fn short(sha: &str) -> String {

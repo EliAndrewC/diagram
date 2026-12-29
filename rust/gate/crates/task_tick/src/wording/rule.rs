@@ -17,8 +17,8 @@ pub(super) fn or_rule(
         return said;
     }
     // PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial
-    l7r_gate_plan::plan::rule_unjudged(spec_dir, task, section, changed)
-        .or_else(|| l7r_gate_plan::plan::second_read_owed(spec_dir, task, section))
+    karo_gate_plan::plan::rule_unjudged(spec_dir, task, section, changed)
+        .or_else(|| karo_gate_plan::plan::second_read_owed(spec_dir, task, section))
         .map_or(said, |why| format!("{why}, {then}"))
 }
 

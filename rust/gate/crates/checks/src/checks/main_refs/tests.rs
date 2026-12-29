@@ -1,6 +1,6 @@
 use super::{judged, naming, own, scan};
 use crate::checks::tests::repo;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 const ASK: &str = "let b = git(&[\"merge-base\", \"HEAD\", \"origin/main\"]);\n";
 
@@ -85,7 +85,7 @@ fn a_mark_over_nothing_or_with_no_reason_is_named() {
 fn a_range_is_read_and_a_file_s_own_unit_tests_are_not() {
     let text = "f(\"{base}..origin/main\")\n#[cfg(test)]\nfn only() {}\n#[cfg(test)]\nmod tests {\n\"origin/main\"\n";
     assert_eq!(naming(true, &own(true, text)), [0]);
-    assert!(judged("scripts/hooks/l7r-hook") && judged("scripts/a.py"));
+    assert!(judged("scripts/hooks/karo-hook") && judged("scripts/a.py"));
     assert!(!judged("scripts/a.json") && !judged("rust/guard/x/start_tests.rs"));
 }
 

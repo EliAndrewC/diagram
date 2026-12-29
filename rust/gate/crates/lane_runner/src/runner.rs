@@ -1,9 +1,9 @@
-// The lane's runner: one detached `l7r-gate lane --work <common>` for each clone, which runs the hand-ins in batches and lands
+// The lane's runner: one detached `karo-gate lane --work <common>` for each clone, which runs the hand-ins in batches and lands
 // them. `make lane-start` starts it, and so does a hand-in where the lane serves hand-ins ([`on_hand_in`]). It is spawned through
 // `setsid`, so it has a session and a process group of its own; its standard streams are `/dev/null`, and it inherits none of the
 // caller's descriptors, since a caller that reads the start through a pipe would otherwise wait for the runner to end.
 //
-// Whether a runner lives is told by its lock alone: `l7r-lane/lane.lock` in the git common directory, held by `flock`. The pid
+// Whether a runner lives is told by its lock alone: `karo-lane/lane.lock` in the git common directory, held by `flock`. The pid
 // written in that file is believed only while the lock is held, and held by that very process ([`holder`]), because a new runner
 // takes the lock before it writes its pid, and for that instant the file still names the last runner. A second start finds the lock
 // held, names the running pid and starts nothing.
@@ -26,7 +26,7 @@
 // killed runner cannot; its open batch is resumed at the next start. A request left for a runner that was killed names a pid that
 // is not the next runner's, which removes it at its start.
 //
-// While a hold stands (`l7r-lane/hold.json`, `crate::hold`), [`start`] refuses and names it, a hand-in is told that it is queued, a
+// While a hold stands (`karo-lane/hold.json`, `crate::hold`), [`start`] refuses and names it, a hand-in is told that it is queued, a
 // runner on its way up leaves before it takes its lock, and the loop ends between batches with [`HELD`] as its `why`. The hold
 // needs no stop request beside it.
 // PROCESS: `LANE_HOLD_RELEASED.runner_held`
@@ -45,9 +45,9 @@ use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_tree::builder_tree::stopped_merge::in_lane;
-use l7r_os::tool::flock_within;
+use karo_gate_core::Reply;
+use karo_gate_task_tree::builder_tree::stopped_merge::in_lane;
+use karo_os::tool::flock_within;
 use serde_json::json;
 
 use crate::built::{built_from, keep, launcher_tree, prebuild, Moved, TOOLS};
@@ -75,17 +75,17 @@ mod term;
 pub const TAKE_S: f64 = 1.0;
 
 // The two variables that tell the launcher to build nothing. They are set on a start's spawn while another process holds the lane's
-// tree (`crate::tree_lock`), and on every runner that a supervisor spawns. The launcher otherwise builds a stale `l7r-gate` before
+// tree (`crate::tree_lock`), and on every runner that a supervisor spawns. The launcher otherwise builds a stale `karo-gate` before
 // it `exec`s, here in the very tree the holder works in, and a build longer than [`START_WAIT_S`] makes the start say "holds no
 // lock" of a runner that comes up later. With both set it runs the tool there is, stale or not, and builds none where there is
 // none. The runner drops both at once ([`work_cli`]), so nothing it runs inherits them, and rebuilds its tool once it holds the
 // tree's lock.
-pub const UNBUILT: [&str; 2] = ["L7R_GATE_STALE_OK", "L7R_GATE_NO_BUILD"];
+pub const UNBUILT: [&str; 2] = ["KARO_GATE_STALE_OK", "KARO_GATE_NO_BUILD"];
 
 // Set in the child process that a test of an `exec` runs in (`exec_tests`). An `exec` in the test process itself, which has many
 // threads, frees the environment while another thread's spawn may be reading it.
 #[cfg(test)]
-pub(crate) const EXEC_CHILD: &str = "L7R_LANE_EXEC_CHILD";
+pub(crate) const EXEC_CHILD: &str = "KARO_LANE_EXEC_CHILD";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -135,7 +135,7 @@ fn adopt_at(path: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<std::fs
     let want = std::fs::metadata(path).ok()?;
     let got = std::fs::metadata(format!("/proc/self/fd/{fd}")).ok()?;
     if (want.dev(), want.ino()) != (got.dev(), got.ino())
-        || !l7r_lane_facts::runner::holds(std::process::id(), path)
+        || !karo_lane_facts::runner::holds(std::process::id(), path)
     {
         return None;
     }
@@ -158,7 +158,7 @@ fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     let child = std::env::var_os(EXEC_CHILD).is_some();
     #[cfg(test)]
     assert!(child, "486 T18: a test's exec runs in a child (exec_tests)");
-    l7r_os::signal::exec(&mut exec_command(words, fd))
+    karo_os::signal::exec(&mut exec_command(words, fd))
 }
 
 // [`exec_words`]'s command. The caller's words and builder settings are taken off here as they are at the spawn, in case the
@@ -194,7 +194,7 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     c.env(TOOLS, "1");
     // a kept launcher answers for the coordinator's tree, whichever tree's `make` starts the runner
     let common = words.last().map_or(".", String::as_str);
-    l7r_os::kept_build::serve(&mut c, &launcher_tree(Path::new(common)));
+    karo_os::kept_build::serve(&mut c, &launcher_tree(Path::new(common)));
     c
 }
 
@@ -216,12 +216,12 @@ fn unbuilt_why(by: Option<&str>) -> String {
 }
 
 // The program the runner runs: the launcher that serves the tree that starts the runners ([`launcher_tree`]: the
-// coordinator's), its own or the running build's (`l7r_os::kept_build`), where one stands. It sees that the tool is built, develop's build of it ([`TOOLS`]), and `exec`s it, so the runner's command line is still
+// coordinator's), its own or the running build's (`karo_os::kept_build`), where one stands. It sees that the tool is built, develop's build of it ([`TOOLS`]), and `exec`s it, so the runner's command line is still
 // `<binary> lane --work <common>`, which the stall watchdog looks for. The caller's own binary, `fallback`, would be a builder's
 // tree's, rebuilt or removed under the runner; it serves only where there is no such tree yet, or in a scratch repository.
 #[must_use]
 pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
-    Some(l7r_os::kept_build::launcher(&launcher_tree(common)))
+    Some(karo_os::kept_build::launcher(&launcher_tree(common)))
         .filter(|p| p.is_file())
         .unwrap_or_else(|| fallback.to_path_buf())
 }
@@ -230,9 +230,9 @@ pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
 // there, and the log's last batch is open with its last `carry` line's code not 0 (the code is read here because `log::state_of`
 // takes any `carry` line for a batch at its gate). A pick in progress with no such batch is somebody's own work and is left alone.
 fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
-    let tree = l7r_text::builder_pool::read_all(common)
+    let tree = karo_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_text::builder_pool::Tree::lane)?
+        .find(karo_text::builder_pool::Tree::lane)?
         .tree;
     crate::git::git(&tree, &["rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"])?;
     let b = log::batches(&log::read(common)).pop().filter(Batch::open)?;
@@ -271,7 +271,7 @@ fn reset_stopped(common: &Path, bring: &dyn Fn(&Path) -> Reply) -> (String, Stri
 
 // The tree `builder-tree lane` runs from: the coordinator's, never the main checkout that holds `common`.
 fn home(common: &Path) -> PathBuf {
-    l7r_text::layout::Layout::from_common(common).coordinator()
+    karo_text::layout::Layout::from_common(common).coordinator()
 }
 
 // The lane's tree with its HEAD's short sha, where that tree should be brought to `origin/main` before a start: no tracked file is
@@ -283,9 +283,9 @@ fn home(common: &Path) -> PathBuf {
 // A tree at `origin/main`, one with changes, one off `origin/main` with no batch open (somebody's own commits) and one whose fetch
 // fails are left as they are.
 fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
-    let tree = l7r_text::builder_pool::read_all(common)
+    let tree = karo_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_text::builder_pool::Tree::lane)?
+        .find(karo_text::builder_pool::Tree::lane)?
         .tree;
     let git = |args: &[&str]| crate::git::git(&tree, args);
     git(&["fetch", "-q", "origin", "main"])?;
@@ -335,7 +335,7 @@ pub(crate) struct Doors<'a> {
 
 // The live [`Doors::bring`]: `builder-tree lane`, run from `home`.
 fn brought(home: &Path) -> Reply {
-    l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], home)
+    karo_gate_task_tree::builder_tree::cli(&["lane".to_owned()], home)
 }
 
 // [`start`] with its doors handed in.
@@ -453,7 +453,7 @@ fn kill_group(sig: i32, pid: u32) {
     crate::dispatch::builder::signal(&[group_target(pid)], sig);
 }
 
-// What [`kill_group`] signals: the group `pid` leads. `l7r_os::signal` refuses the pids 0 and 1 and any past `i32`: as a group,
+// What [`kill_group`] signals: the group `pid` leads. `karo_os::signal` refuses the pids 0 and 1 and any past `i32`: as a group,
 // kill(2) would read 0 as the sender's own and 1 as every process, and a pid past `i32` would wrap to a wrong target.
 fn group_target(pid: u32) -> crate::dispatch::builder::Target {
     crate::dispatch::builder::Target::Group(pid)
@@ -494,7 +494,7 @@ fn stop_within(common: &Path, now: bool, wait_s: f64, settle_s: f64) -> Reply {
         let fields = json!({"pid": pid, "why": "make lane-stop NOW=1"});
         let wrote = log::append(
             common,
-            &l7r_gate_core::record::repo::utc_now(),
+            &karo_gate_core::record::repo::utc_now(),
             "stop",
             &fields,
         );
@@ -581,14 +581,14 @@ fn moved_stop(
 // that cannot be read count as none.
 fn on_lane(common: &Path) -> BTreeSet<String> {
     let pool = crate::log::pool(common);
-    let refs = l7r_lane::task_refs::commits(common).unwrap_or_default();
+    let refs = karo_lane::task_refs::commits(common).unwrap_or_default();
     log::on_lane(log::hand_ins(&pool), &refs, &log::read(common))
         .into_iter()
         .map(|h| h.commit)
         .collect()
 }
 
-// `l7r-gate lane --work <common>`: the detached runner itself. It takes the lock, or leaves at once where another runner won the
+// `karo-gate lane --work <common>`: the detached runner itself. It takes the lock, or leaves at once where another runner won the
 // race.
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
@@ -600,7 +600,7 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     term::catch();
     keep_logs(
         crate::gate::exe().as_deref(),
-        l7r_lane::lane_log::tail::enable,
+        karo_lane::lane_log::tail::enable,
     );
     // 502 T38: a wait of its steps on a lock is said on the lane's log, with who holds it
     crate::lock_wait::watch(crate::gate::exe().as_deref(), common, None);
@@ -639,7 +639,7 @@ fn nap(s: f64) {
 }
 
 // A runner reads the lane's and the pool's logs many times a poll, so it keeps them parsed and reads only the bytes appended since
-// (`l7r_lane::lane_log::tail`). The switch holds for the whole process, so it stays off in a test harness, where some tests rewrite
+// (`karo_lane::lane_log::tail`). The switch holds for the whole process, so it stays off in a test harness, where some tests rewrite
 // a log in place; there `gate` is none.
 fn keep_logs(gate: Option<&Path>, enable: impl Fn()) {
     if gate.is_some() {
@@ -675,11 +675,11 @@ fn work_cli_with(
         env,
         moved: &moved,
     };
-    let built = built_from(&env(l7r_gate_core::build::ENV).unwrap_or_default());
+    let built = built_from(&env(karo_gate_core::build::ENV).unwrap_or_default());
     let asked = || moved.borrow().as_ref().map(|m: &Moved| m.why.clone());
-    let mut resume = |b: &Batch, r: &[String]| l7r_gate_lane_snapshot::run::resume(&lane, b, r);
+    let mut resume = |b: &Batch, r: &[String]| karo_gate_lane_snapshot::run::resume(&lane, b, r);
     let mut step = check::revive::with(common, || {
-        crate::moves::after(common, l7r_gate_lane_snapshot::run::step(&lane))
+        crate::moves::after(common, karo_gate_lane_snapshot::run::step(&lane))
     });
     let mut run = Run {
         common,
@@ -767,7 +767,7 @@ fn ended(
         let said = format!("lane: {}: {e}", m.launcher.display());
         let _ = log::append(
             common,
-            &l7r_gate_core::record::repo::utc_now(),
+            &karo_gate_core::record::repo::utc_now(),
             "stop",
             &json!({"pid": pid, "why": format!("error: {said}")}),
         );
@@ -788,7 +788,7 @@ fn ended(
 // Every hand-in starts the lane's runner, where it put work in the lane (`serves`): a tree only brought
 // onto `staging` did not. A refused hand-in
 // starts nothing. The start's lines come after the hand-in's, and its failure never changes the hand-in's exit. `land` is the
-// arguments of `l7r-gate land`; any verb but `--hand-in` passes through untouched.
+// arguments of `karo-gate land`; any verb but `--hand-in` passes through untouched.
 #[must_use]
 pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, exe: &Path) -> Reply {
     if land.first().map(String::as_str) != Some("--hand-in") || !in_lane(done.code) || !serves {

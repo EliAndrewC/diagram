@@ -3,23 +3,23 @@
 // there. A command that appends a row and commits is judged on the ledger as it will be committed. `LEDGER_LINT_OK` with a reason is the
 // escape.
 //
-// The lint and the cost are `l7r_records::ledger`, called in process, the one implementation the gate's commands build on too. What is
+// The lint and the cost are `karo_records::ledger`, called in process, the one implementation the gate's commands build on too. What is
 // owed is asked of the gate by command (`reviews ledger-owed`), since the guard crate cannot depend on the gate's. That listing refuses
 // nothing and takes many seconds under load, so a commit waits for it a moment at most and a later one shows its words ([`owed`]).
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{notice_once, Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_git_private};
-use l7r_records::ledger::cost::last_cells;
-use l7r_records::ledger::problems;
-use l7r_text::shape::shlex;
-use l7r_text::spelled::{names, GIT_VALUED};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{notice_once, Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_git_private};
+use karo_records::ledger::cost::last_cells;
+use karo_records::ledger::problems;
+use karo_text::shape::shlex;
+use karo_text::spelled::{names, GIT_VALUED};
 
 mod apart;
 use apart::ask_gate_apart;
@@ -33,7 +33,7 @@ pub const GUARD: Guard = Guard {
 };
 
 // The review ledger's folder of month files; a staged path under it is one of them.
-const LEDGER: &str = l7r_records::ledger::folder::DIR;
+const LEDGER: &str = karo_records::ledger::folder::DIR;
 // A path under the folder, so `.tooling/logs/review-ledger-r0.json` beside it is no match.
 const UNDER: &str = ".tooling/logs/review-ledger/";
 // The other names `make append` takes for the ledger and routes into the folder: where the folder stood before 503 T67, and the single
@@ -67,12 +67,12 @@ pub(crate) struct Ctx {
 impl Ctx {
     // The gate's wrapper: the repository's own copy, else this tree's, else the running build's.
     fn gate(&self, root: &str) -> PathBuf {
-        let name = "scripts/gates/l7r-gate.sh";
+        let name = "scripts/gates/karo-gate.sh";
         let own = Path::new(root).join(name);
         if own.is_file() {
             own
         } else {
-            l7r_os::kept_build::launcher(&self.tree)
+            karo_os::kept_build::launcher(&self.tree)
         }
     }
 
@@ -151,12 +151,12 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
 // then the row this command appends. A month file that cannot be read is an error naming it.
 fn short_rows(folder: &Path, row: Option<&str>) -> std::io::Result<Vec<String>> {
     // each named by its path from the clone's root, so its reader opens the row without searching
-    let mut out: Vec<String> = l7r_records::ledger::folder::problems(folder)?
+    let mut out: Vec<String> = karo_records::ledger::folder::problems(folder)?
         .into_iter()
         .map(|p| format!("{LEDGER}/{p}"))
         .collect();
     if let Some(r) = row {
-        let text = format!("{}\n{r}\n", l7r_records::ledger::MEASURED_HEADING);
+        let text = format!("{}\n{r}\n", karo_records::ledger::MEASURED_HEADING);
         out.extend(problems(&text).into_iter().map(|p| {
             format!(
                 "the row appended: {}",
@@ -202,7 +202,7 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
 
 // The git directory that every tree of `root`'s repository shares.
 fn common_of(root: &Path) -> PathBuf {
-    l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
+    karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
 
 // What the commit is told is owed: the count and the commands; empty where it is told nothing.
@@ -233,7 +233,7 @@ fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let tree =
-        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
+        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
     let projects = Path::new(&std::env::var("HOME").unwrap_or_default()).join(".claude/projects");
     judge(
         event,
@@ -243,7 +243,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             tree,
             projects,
             // a hook suite's own, since its cases read the words of the listing at the commit itself, whatever the load
-            wait: l7r_text::env::opt("L7R_LEDGER_OWED_WAIT_SECS")
+            wait: karo_text::env::opt("KARO_LEDGER_OWED_WAIT_SECS")
                 .and_then(|s| s.parse().ok())
                 .map_or(WAIT, Duration::from_secs),
         },
@@ -337,7 +337,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     if !told.is_empty() {
         // once a session while its words are unchanged; an agent's commits share its session's id, and are told apart by its own
         // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged
-        let said = l7r_base::once::file(&common_of(Path::new(&root)), &event.input);
+        let said = karo_base::once::file(&common_of(Path::new(&root)), &event.input);
         let key = format!("ledger-owed {}", field(&event.input, "agent_id"));
         out = notice_once(said.as_deref(), key.trim_end(), &told, told.clone());
     }

@@ -38,8 +38,8 @@ fn briefed(tr: &std::path::Path, id: &str, marker: &str) {
 #[test]
 fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
     let (_dir, c, tr) = world("live-status", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-live",
                        "background_tasks": []});
     let _ = idle_check(&input);
@@ -71,8 +71,8 @@ fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
         "{said}"
     );
     assert!(!said.contains("No builder"), "{said}");
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
 // A builder that the runner launched into a held tree counts as running while its process lives, so the session is not told that
@@ -80,11 +80,11 @@ fn a_live_builder_of_no_task_in_progress_is_named_with_its_tree() {
 // Asserts SESSION_SET_DOWN_CHECKED.runner_counted.
 #[test]
 fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
-    use l7r_text::builder_pool::{self, Tree};
+    use karo_text::builder_pool::{self, Tree};
     let (_dir, c, tr) = world("runner-builder", "no");
     let common = super::common(&c);
     let proc = common.join("proc");
-    l7r_text::env::set("SET_DOWN_PROC", &proc);
+    karo_text::env::set("SET_DOWN_PROC", &proc);
     let pool = |tasks: &[&str]| {
         let mut trees = builder_pool::read_all(&common);
         trees.retain(|t| t.tree != std::path::Path::new("/w/b2"));
@@ -102,7 +102,7 @@ fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
             .is_some_and(|t| t.contains("nothing is running"))
     };
     pool(&["T01"]);
-    let record = l7r_lane_facts::launched::path(&common);
+    let record = karo_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     let launch = json!({"utc": "2026-12-19T01:00:05Z", "tree": "/w/b2", "pid": 41, "marker": "run-496-T01", "agent_log": "/a/41.log"});
     std::fs::write(&record, format!("{launch}\n")).unwrap();
@@ -111,12 +111,12 @@ fn a_builder_the_lane_s_runner_started_counts_as_running_while_it_lives() {
     let at = proc.join("41");
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), "41 (claude) S 1 0").unwrap();
-    let mark = format!("{}=run-496-T01\0", l7r_lane_facts::agent::ENV);
+    let mark = format!("{}=run-496-T01\0", karo_lane_facts::agent::ENV);
     std::fs::write(at.join("environ"), mark).unwrap();
     // alive: running, the harness's own list of the session's work empty or not given
     assert!(!idle(true) && !idle(false));
     // its tree given back, its process not yet gone: it works nothing
     pool(&[]);
     assert!(idle(true));
-    l7r_text::env::unset("SET_DOWN_PROC");
+    karo_text::env::unset("SET_DOWN_PROC");
 }

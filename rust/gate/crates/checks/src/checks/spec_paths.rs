@@ -20,10 +20,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_comments::comment_form::text as rust_comment;
-use l7r_records::features::lookup::{features, read_in, same_number, task, At, Unit, Which};
-use l7r_records::features::numbered::{kind, numbered, Kind, Reader};
-use l7r_records::features::spec_dir::as_today;
+use karo_gate_comments::comment_form::text as rust_comment;
+use karo_records::features::lookup::{features, read_in, same_number, task, At, Unit, Which};
+use karo_records::features::numbered::{kind, numbered, Kind, Reader};
+use karo_records::features::spec_dir::as_today;
 
 use super::{git_text, Outcome};
 
@@ -50,7 +50,7 @@ static IN_REGEX: LazyLock<Regex> =
 const CODE: [&str; 4] = ["rust/", "scripts/", "Makefile", ".claude/"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_text::regex::build(text).unwrap()
+    karo_text::regex::build(text).unwrap()
 }
 
 // Whether `path` is text left as written whole.
@@ -232,7 +232,7 @@ fn delta(root: &Path, base: &str) -> Delta {
             out.removed.push((old.clone(), text.to_owned()));
         }
     }
-    for name in l7r_base::untracked::under(root, &[]) {
+    for name in karo_base::untracked::under(root, &[]) {
         let body = std::fs::read(root.join(&name)).unwrap_or_default();
         let body = String::from_utf8_lossy(&body);
         let lines = body.lines().enumerate().map(|(i, t)| (i + 1, t.to_owned()));
@@ -243,7 +243,7 @@ fn delta(root: &Path, base: &str) -> Delta {
 
 // The commit the change is read from: `delta_base`'s, or the one that brought this check in where that is later.
 fn base(root: &Path) -> String {
-    let asked = l7r_gate_core::delta_base::of(root);
+    let asked = karo_gate_core::delta_base::of(root);
     let began = git_text(
         root,
         &[
@@ -337,10 +337,10 @@ fn findings(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// `l7r-gate check spec-paths --delta [ROOT]`.
+// `karo-gate check spec-paths --delta [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.first().map(String::as_str) != Some("--delta") {
-        return Outcome::usage("usage: l7r-gate check spec-paths --delta [ROOT]\n");
+        return Outcome::usage("usage: karo-gate check spec-paths --delta [ROOT]\n");
     }
     let root = std::fs::canonicalize(args.get(1).map_or(".", String::as_str)).unwrap_or_default();
     let bad = findings(&root);

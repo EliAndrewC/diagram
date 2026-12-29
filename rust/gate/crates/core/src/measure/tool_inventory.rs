@@ -1,5 +1,5 @@
 // The project's tools listed from the code: the guards wired in `.claude/settings.json`, the refusing checks, the Makefile's
-// targets and the registered steps. ONE implementation, which `l7r-gate check tool-signals` and `l7r-gate measure tool-yield`
+// targets and the registered steps. ONE implementation, which `karo-gate check tool-signals` and `karo-gate measure tool-yield`
 // and `fix-yield` all read; it lives here because the crates of the checks and the measures cannot build on each other and all
 // build on `core`.
 //
@@ -24,7 +24,7 @@ pub const ENTRY_SCRIPTS: [&str; 3] = [
 ];
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static HOOK: LazyLock<Regex> = LazyLock::new(|| compiled(r"scripts/hooks/([\w-]+)-hooks\.sh"));
@@ -135,7 +135,7 @@ pub fn targets_of(make: &str) -> BTreeSet<String> {
 //
 // The Makefile or a piece cannot be read.
 pub fn makefile(root: &Path) -> Result<String, String> {
-    l7r_text::makefile::text_by(|path| read_text(&root.join(path)))
+    karo_text::makefile::text_by(|path| read_text(&root.join(path)))
 }
 
 // Every target the Makefile defines.

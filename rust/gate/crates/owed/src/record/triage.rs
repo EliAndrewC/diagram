@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_maps_record::pages::read_page;
-use l7r_text::pyjson;
+use karo_maps_record::pages::read_page;
+use karo_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use super::args::{given_root, parse, Parsed, Spec};
@@ -39,7 +39,7 @@ fn default_out(root: &Path) -> PathBuf {
     let name = root
         .file_name()
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-    l7r_gate_core::record::bundle::default_root().join(format!("modal-triage-{name}"))
+    karo_gate_core::record::bundle::default_root().join(format!("modal-triage-{name}"))
 }
 
 // Whether the unit is owed only because a page it names moved.
@@ -979,7 +979,9 @@ pub fn cli(args: &[String]) -> Reply {
     let parsed_main = match parse(&args[..split_at], &main) {
         Ok(p) => p,
         Err(complaint) => {
-            return usage(&format!("usage: l7r-gate record modal-triage: {complaint}"))
+            return usage(&format!(
+                "usage: karo-gate record modal-triage: {complaint}"
+            ))
         }
     };
     let root = match given_root(parsed_main.text("--root", ".")) {
@@ -1001,13 +1003,13 @@ pub fn cli(args: &[String]) -> Reply {
             run_replay,
         ),
         _ => {
-            return usage("usage: l7r-gate record modal-triage bundle | record | replay --edits F")
+            return usage("usage: karo-gate record modal-triage bundle | record | replay --edits F")
         }
     };
     let parsed = match parse(rest, specs) {
         Ok(p) if verb != "record" || (!p.text("--bundle", "").is_empty() && !p.text("--reply", "").is_empty()) => p,
-        Ok(_) => return usage("usage: l7r-gate record modal-triage record: the arguments --bundle and --reply are required"),
-        Err(complaint) => return usage(&format!("usage: l7r-gate record modal-triage {verb}: {complaint}")),
+        Ok(_) => return usage("usage: karo-gate record modal-triage record: the arguments --bundle and --reply are required"),
+        Err(complaint) => return usage(&format!("usage: karo-gate record modal-triage {verb}: {complaint}")),
     };
     runner(&root, &parsed).unwrap_or_else(|why| Reply {
         stdout: String::new(),

@@ -8,10 +8,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::py_parent;
+use karo_records::features::py_parent;
 
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
-// The md-size bar (`l7r_gate_tree::checks::MD_SIZE_CAP`), which the handoff is held within.
+// The md-size bar (`karo_gate_tree::checks::MD_SIZE_CAP`), which the handoff is held within.
 pub const BAR: usize = 20_000;
 
 // Whether `path` is a feature's handoff, `specs/open/features/<feature>/briefs/handoff.md`.
@@ -19,8 +19,8 @@ pub const BAR: usize = 20_000;
 fn is_handoff(path: &Path) -> bool {
     // the feature's directory `specs/open/features/<feature>` or `specs/closed/features/<feature>`
     let text = path.to_string_lossy();
-    l7r_gate_core::spec_dir::read_in(&text).is_some_and(|r| {
-        matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))
+    karo_gate_core::spec_dir::read_in(&text).is_some_and(|r| {
+        matches!(r.unit, karo_records::features::lookup::Unit::Feature(_))
             && r.file == "briefs/handoff.md"
     })
 }
@@ -102,6 +102,6 @@ pub fn roll(path: &Path, line: &str) -> Result<Option<PathBuf>, String> {
     )
     .map_err(|e| fail(path, e))?;
     // staged where the head stands in a tree, so the session's commit takes the part with the head; outside one, nothing to stage
-    let _ = l7r_gate_core::record::repo::git(&dir, &["add", "--", "handoff.md", &name]);
+    let _ = karo_gate_core::record::repo::git(&dir, &["add", "--", "handoff.md", &name]);
     Ok(Some(part))
 }

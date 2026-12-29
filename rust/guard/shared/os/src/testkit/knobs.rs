@@ -2,12 +2,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::settings_file::SWITCHES;
+use karo_text::settings_file::SWITCHES;
 use serde_json::{Map, Value};
 
 use crate::tempdir::Held;
 
-// Where the readers in `l7r_lane_facts`, which stands above this crate, look for the list (`knobs::list::LIST`): its own tests read
+// Where the readers in `karo_lane_facts`, which stands above this crate, look for the list (`knobs::list::LIST`): its own tests read
 // what is written here.
 const LIST: &str = ".settings/knobs.json";
 
@@ -94,7 +94,7 @@ pub fn listed(t: &Repo, body: &str) {
 pub struct Outside {
     pub repo: Repo,
     pub tree: PathBuf,
-    // the build caches' root, for `L7R_BUILDER_CACHE`, and the tree's own folder in it
+    // the build caches' root, for `KARO_BUILDER_CACHE`, and the tree's own folder in it
     pub caches: PathBuf,
     pub cache: PathBuf,
     // the drive's marker file: removed, the drive is away
@@ -134,7 +134,7 @@ pub fn outside(name: &str, tree: &str) -> Outside {
     });
     std::fs::create_dir_all(repo.path().join(".settings")).unwrap();
     std::fs::write(repo.path().join(LIST), rows.to_string()).unwrap();
-    let marker = ext.join(".l7r-drive-present");
+    let marker = ext.join(".karo-drive-present");
     std::fs::write(&marker, "").unwrap();
     Outside {
         cache: caches.join(tree),

@@ -2,8 +2,8 @@
 // file-staged`'s own code from two trees that stand at one commit. Both are on `develop` before any promotion, two new files' commits,
 // with `staging` a hand-in ahead; and the promotion after them meets no conflict.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_filing::file_staged::file_committed;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_filing::file_staged::file_committed;
 use std::path::{Path, PathBuf};
 
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
@@ -13,19 +13,22 @@ type Files = Vec<(String, String)>;
 // A world where trees start at `develop`, with a second tree beside the coordinator's that files as it does (`make paperwork-tree`).
 fn two_trees(tag: &str) -> (World, PathBuf) {
     let w = World::new(tag);
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-25T00:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    let other = w.root.join(l7r_text::layout::WORKTREES).join("paperwork-t");
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
+    let other = w
+        .root
+        .join(karo_text::layout::WORKTREES)
+        .join("paperwork-t");
     let at = other.to_string_lossy().into_owned();
     git(
         &w.root,
         &["worktree", "add", "-q", "--detach", &at, STAGING],
     );
-    l7r_gate_task_base::paperwork_tree::mark(&other, "t", "2026-12-25T00:00:00Z").unwrap();
+    karo_gate_task_base::paperwork_tree::mark(&other, "t", "2026-12-25T00:00:00Z").unwrap();
     (w, other)
 }
 

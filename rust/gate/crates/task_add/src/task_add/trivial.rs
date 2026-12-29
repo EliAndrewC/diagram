@@ -15,7 +15,7 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
 
 use crate::re;
 use crate::tick::Env;

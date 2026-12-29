@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_os::session::Session;
+use karo_os::session::Session;
 
 // A hook event: its name (`PreToolUse`, `Stop`, ...) and the input Claude Code handed it, rewritten in place as guards rewrite it.
 pub struct Event {
@@ -52,7 +52,7 @@ pub struct OnPass {
     pub with: Value,
 }
 
-// The notice `line`, said once in the session's said-once record `file` (`l7r_base::once`) under `key` while `text` is unchanged: none
+// The notice `line`, said once in the session's said-once record `file` (`karo_base::once`) under `key` while `text` is unchanged: none
 // where it was said, else the notice and the record of it. The record is written only where the call passes, since a refusal by any
 // guard drops the notice: recorded at the decision, it would never be said.
 #[must_use]
@@ -60,12 +60,12 @@ pub fn notice_once(file: Option<&Path>, key: &str, text: &str, line: String) -> 
     let Some(file) = file else {
         return vec![Answer::Notice(line)];
     };
-    if l7r_base::once::since(file, key, text).is_some() {
+    if karo_base::once::since(file, key, text).is_some() {
         return Vec::new();
     }
     let noted = |with: &Value| {
         let of = |k: &str| with[k].as_str().unwrap_or_default();
-        l7r_base::once::note(Path::new(of("file")), of("key"), of("text"), 0);
+        karo_base::once::note(Path::new(of("file")), of("key"), of("text"), 0);
     };
     vec![
         Answer::Notice(line),
@@ -124,7 +124,7 @@ pub fn judged(event: &mut Event, guards: &[Guard]) -> (Reply, Vec<OnPass>) {
     asked(event, guards, "listed-hooks/")
 }
 
-// The key on the input of `l7r-guard --only <guard>` for a guard that a listed program holds: which of its guards the program asks.
+// The key on the input of `karo-guard --only <guard>` for a guard that a listed program holds: which of its guards the program asks.
 pub const ONLY: &str = "only_guard";
 
 // The key on the input, `true` for the guards asked after one that refused the call: every guard is still asked, so that all refusals are
@@ -144,7 +144,7 @@ fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPa
     let session = Session::from_input(&event.input);
     // the program asked for one guard of its own keeps what that guard said, under that guard's name
     let corpus =
-        l7r_text::env::opt("L7R_MESSAGE_CORPUS").filter(|_| event.input.get(ONLY).is_none());
+        karo_text::env::opt("KARO_MESSAGE_CORPUS").filter(|_| event.input.get(ONLY).is_none());
     let timed = timing::timed();
     let mut timings = Vec::new();
     for guard in takers {
@@ -259,9 +259,9 @@ fn asked(event: &mut Event, guards: &[Guard], part_of: &str) -> (Reply, Vec<OnPa
     (reply, on_pass)
 }
 
-// Keeps each message a suite renders, so that it can be held to its budget. With `L7R_MESSAGE_CORPUS` set - by
+// Keeps each message a suite renders, so that it can be held to its budget. With `KARO_MESSAGE_CORPUS` set - by
 // `tests/hooks/hookrun.sh` for a suite's run, never by a session - each refusal, block, notice and prompt text is a line of
-// `<dir>/messages.jsonl`, which `l7r-guard messages check` holds to its budget and its review (`suite_tools::messages`). A
+// `<dir>/messages.jsonl`, which `karo-guard messages check` holds to its budget and its review (`suite_tools::messages`). A
 // rewrite is not kept, since it says nothing to the reader. A printed text is kept only at a prompt or a session's start, where
 // it is context.
 // PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
@@ -286,11 +286,11 @@ fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
     }
 }
 
-// Keeps an answer said outside [`run`] as [`keep`] keeps a hook's. The background idle check of the Stop (`l7r-guard
+// Keeps an answer said outside [`run`] as [`keep`] keeps a hook's. The background idle check of the Stop (`karo-guard
 // --idle-check`) speaks the block of set-down-hooks with no hook run, so without this its messages could be neither judged nor
 // pruned in `.tooling/logs/guard-messages.tsv`.
 pub fn keep_said(guard: &str, event: &str, answer: &Answer) {
-    if let Some(dir) = l7r_text::env::opt("L7R_MESSAGE_CORPUS") {
+    if let Some(dir) = karo_text::env::opt("KARO_MESSAGE_CORPUS") {
         keep(Path::new(&dir), guard, event, answer);
     }
 }

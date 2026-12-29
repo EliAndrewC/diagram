@@ -1,4 +1,4 @@
-// The map project's own measurements, `l7r-maps-measures`: the reports of [`REPORTS`], which the gate's `measure` starts by the project's
+// The map project's own measurements, `karo-maps-measures`: the reports of [`REPORTS`], which the gate's `measure` starts by the project's
 // list (`.settings/project/measures.toml`), and the work budgets' two tools, `work-budget-bundle` and `budget-change`, which the recipes
 // of `scripts/make/budgets.mk` run by themselves. The tools are built on none of it (F532 FR-017).
 
@@ -7,14 +7,14 @@ pub mod measure;
 use std::path::Path;
 
 #[cfg(test)]
-use l7r_gate_core::ci::layout_world;
+use karo_gate_core::ci::layout_world;
 #[cfg(test)]
-use l7r_gate_core::write_executable;
-use l7r_gate_core::{checks, codeid, cohort, plan, via_make, Reply};
+use karo_gate_core::write_executable;
+use karo_gate_core::{checks, codeid, cohort, plan, via_make, Reply};
 
 // The record's tools the pop-ups' replay reads.
 pub mod record {
-    pub use l7r_gate_core::record::*;
+    pub use karo_gate_core::record::*;
     pub use l7r_gate_owed::record::modals;
 }
 
@@ -55,7 +55,7 @@ fn refused(args: &[String], procs: &dyn via_make::Procs, repo: &Path) -> Option<
 // The command line `args`, in the tree here.
 #[must_use]
 pub fn run(args: &[String]) -> Reply {
-    let root = l7r_gate_tree::top();
+    let root = karo_gate_tree::top();
     let cwd = std::env::current_dir().unwrap_or_default();
     refused(args, &via_make::Live, &codeid::gate_tree(&root))
         .unwrap_or_else(|| cli(args, &root, &cwd))
@@ -108,7 +108,7 @@ pub fn cli(args: &[String], root: &Path, cwd: &Path) -> Reply {
         _ => measure::reply(
             String::new(),
             format!(
-                "usage: l7r-maps-measures {} | work-budget-bundle | budget-change\n",
+                "usage: karo-maps-measures {} | work-budget-bundle | budget-change\n",
                 REPORTS.join(" | ")
             ),
             2,
@@ -116,9 +116,9 @@ pub fn cli(args: &[String], root: &Path, cwd: &Path) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

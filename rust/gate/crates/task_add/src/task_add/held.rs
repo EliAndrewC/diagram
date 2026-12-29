@@ -10,9 +10,9 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::repairs::FIXUP;
-use l7r_text::builder_pool;
-use l7r_text::layout::Layout;
+use karo_queue::builder_queue::repairs::FIXUP;
+use karo_text::builder_pool;
+use karo_text::layout::Layout;
 
 use crate::{reply, Reply};
 
@@ -28,7 +28,7 @@ pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
     let t = builder_pool::read(&p.common)
         .into_iter()
         .find(|t| !t.free() && canon(&t.tree) == here)?;
-    let kind = l7r_gate_task_tree::dones::kind_of(&p, &t.tree, &t.holder())?;
+    let kind = karo_gate_task_tree::dones::kind_of(&p, &t.tree, &t.holder())?;
     if kind != FIXUP {
         return None;
     }

@@ -1,13 +1,13 @@
 // The figures' command over a scratch clone.
 
-use l7r_gate_core::ci::fixtures::{held_repo as repo, put, scratch};
+use karo_gate_core::ci::fixtures::{held_repo as repo, put, scratch};
 
 use super::cli;
 
 #[test]
 fn the_figures_are_a_row_a_class_and_a_directory_in_no_repository_is_said() {
     let dir = repo("tier-findings");
-    put(&dir.path().join(".git"), "l7r-lane/findings.jsonl", "{\"event\":\"finding\",\"batch\":\"b\",\"id\":\"f1\",\"class\":\"scope\",\"dependent\":false,\"occurred\":true}\n{\"event\":\"reviewed\",\"batch\":\"b\"}\n");
+    put(&dir.path().join(".git"), "karo-lane/findings.jsonl", "{\"event\":\"finding\",\"batch\":\"b\",\"id\":\"f1\",\"class\":\"scope\",\"dependent\":false,\"occurred\":true}\n{\"event\":\"reviewed\",\"batch\":\"b\"}\n");
     let said = cli(&[], dir.path());
     assert_eq!(said.code, 0);
     assert!(

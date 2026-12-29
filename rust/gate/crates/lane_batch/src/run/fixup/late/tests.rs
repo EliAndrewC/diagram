@@ -1,12 +1,12 @@
 // The reply after the fix-up's commit on a bare directory: what is owed again, what is refused, and the batch read again after. The
 // two commits made one are tested end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::super::tests::{entry, lane, of};
 use super::*;
 
-const REF: &str = "refs/l7r/batch/lane-9";
+const REF: &str = "refs/karo/batch/lane-9";
 
 // Batch lane-9 awaiting its fix-up. Its one `owed` line asks for the tier review, whose reply is recorded red with finding f1 where
 // `red`.
@@ -14,7 +14,7 @@ fn batch(l: &Lane, red: bool) -> Batch {
     if red {
         let finding = json!({"event": "finding", "batch": "lane-9", "id": "f1", "class": "scope", "commit": "1111111111", "text": "t"});
         let reviewed = json!({"event": "reviewed", "batch": "lane-9"});
-        let at = l7r_gate_reviews::reviews::tier_review::path(l.common);
+        let at = karo_gate_reviews::reviews::tier_review::path(l.common);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, format!("{finding}\n{reviewed}\n")).unwrap();
     }

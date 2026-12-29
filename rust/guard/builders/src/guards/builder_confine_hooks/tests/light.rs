@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::json;
 
-use l7r_base::light_builds::BUILDS;
+use karo_base::light_builds::BUILDS;
 
 use super::super::light::builds;
 use super::{put, refusal, world};
@@ -73,10 +73,10 @@ fn a_mention_builds_nothing() {
 // `mark` spares it by name. A new step that compiles nothing, as `rust base` does (it prints a commit), is spared there and never listed in
 // BUILDS, which would refuse a light builder a command that builds nothing.
 fn built(makefile: &str) -> BTreeSet<String> {
-    let re = |p: &str| l7r_text::regex::build(p).unwrap();
+    let re = |p: &str| karo_text::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");
     let mark = re(
-        r#"(?:l7r-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|building-maps|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
+        r#"(?:karo-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|building-maps|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
     );
     let sub = re(r"\$\(MAKE\) (?:--no-print-directory )?([a-z_][\w-]*)");
     let mut runs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -145,9 +145,9 @@ fn a_rust_step_that_compiles_nothing_is_no_build() {
 fn the_list_is_the_makefile_s() {
     let at = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
     let listed: BTreeSet<String> = BUILDS.iter().map(|t| (*t).to_owned()).collect();
-    let built = built(&l7r_text::makefile::text(std::path::Path::new(at)).unwrap());
+    let built = built(&karo_text::makefile::text(std::path::Path::new(at)).unwrap());
     assert!(built.is_subset(&listed), "{:?}", &built - &listed);
-    let elsewhere = l7r_project::testkit::elsewhere("targets");
+    let elsewhere = karo_project::testkit::elsewhere("targets");
     let mut gone = &listed - &built;
     gone.retain(|t| !elsewhere.contains(t));
     assert_eq!(gone, BTreeSet::new());

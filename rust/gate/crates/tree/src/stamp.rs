@@ -6,8 +6,8 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::sha256;
-use l7r_text::layout;
+use karo_base::sha256;
+use karo_text::layout;
 
 use crate::codeid::{self, stated, Cache};
 
@@ -31,10 +31,10 @@ struct Area {
 
 const AREAS: [Area; 3] = [
     Area {
-        name: "diagram",
+        name: "karo",
         // every path that `delta::is_engine` names. A change to one missing here would owe the gate and leave this key unmoved, so
         // that `make land` skipped the `make done` for want of which the push then refused it. The test
-        // `every_engine_path_is_in_the_diagram_area` holds the two lists together
+        // `every_engine_path_is_in_the_karo_area` holds the two lists together
         patterns: &[
             "rust/*.rs",
             "rust/*Cargo.toml",
@@ -56,10 +56,10 @@ const AREAS: [Area; 3] = [
         // The map's code and its records (map-data/, pool/, research/, the engine crates), the docs and the specs are out, because a change
         // to them is not expected to break a hook test; a hook test broken by one would reopen that
         // (`docs/process/process-decisions/part-9.md`, "Validation skips the hook tests when no hook changed"). The gate is in,
-        // because most of the hook suites run `l7r-gate` or a make target. Rust is hashed by its code, so that an edit of a comment
+        // because most of the hook suites run `karo-gate` or a make target. Rust is hashed by its code, so that an edit of a comment
         // moves nothing.
         patterns: &[
-            // everything under scripts/: the hook launchers (`scripts/hooks/l7r-hook` among them), every shell script that hooks-test
+            // everything under scripts/: the hook launchers (`scripts/hooks/karo-hook` among them), every shell script that hooks-test
             // covers (the gate scripts, `sync-with-main.sh`, `land-tooling.sh`), and the data files that they and the
             // guards read (`scripts/container/*.pin`)
             "scripts/*",
@@ -72,8 +72,8 @@ const AREAS: [Area; 3] = [
             ".claude/settings*.json",
             // the suites drive make targets throughout and no list of those is kept, so the whole Makefile stands for them
             "Makefile",
-            // the sources of the `l7r-guard` and `l7r-gate` binaries. An edit of the gate alone can change what a hook does, since
-            // guards run `scripts/gates/l7r-gate.sh` (`review_round_hooks.rs`, `builder_stop_hooks.rs`, `pool_idle_hooks.rs` and
+            // the sources of the `karo-guard` and `karo-gate` binaries. An edit of the gate alone can change what a hook does, since
+            // guards run `scripts/gates/karo-gate.sh` (`review_round_hooks.rs`, `builder_stop_hooks.rs`, `pool_idle_hooks.rs` and
             // more), as do many of the suites. An engine crate's Rust is in neither binary and stays out
             "rust/guard/*.rs",
             "rust/gate/*.rs",
@@ -97,10 +97,10 @@ const AREAS: [Area; 3] = [
     },
 ];
 
-// The patterns of `area` that every tree has: its own, and for `diagram` the types' declaration in the project's data folder, where it has one.
+// The patterns of `area` that every tree has: its own, and for `karo` the types' declaration in the project's data folder, where it has one.
 fn listed(area: &Area) -> impl Iterator<Item = &'static str> {
-    let has = area.name == "diagram" && l7r_text::data_dir::dir().is_some();
-    let types = has.then(|| l7r_text::data_dir::path("*buildings/types.json"));
+    let has = area.name == "karo" && karo_text::data_dir::dir().is_some();
+    let types = has.then(|| karo_text::data_dir::path("*buildings/types.json"));
     area.patterns.iter().copied().chain(types)
 }
 
@@ -110,7 +110,7 @@ fn listed(area: &Area) -> impl Iterator<Item = &'static str> {
 fn patterns(area: &Area, root: &Path) -> Vec<String> {
     let mut all: Vec<String> = listed(area).map(str::to_owned).collect();
     if area.name == "hooks" {
-        let names = l7r_project::Names::at(root);
+        let names = karo_project::Names::at(root);
         let own = names.folder("guards").map(str::to_owned);
         for folder in own.into_iter().chain(names.list_kept("guard-libraries")) {
             all.extend([format!("{folder}/*.rs"), format!("{folder}/*Cargo.toml")]);
@@ -120,8 +120,8 @@ fn patterns(area: &Area, root: &Path) -> Vec<String> {
 }
 
 // PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
-// What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
-const DIAGRAM_EXCLUDED: &[&str] = &[
+// What `karo` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
+const KARO_EXCLUDED: &[&str] = &[
     "tests/",
     "scripts/",
     "specs/",
@@ -177,18 +177,18 @@ fn coverage_sources(root: &Path) -> Vec<String> {
         .map(|s| format!("{s}/"))
         .collect();
     if got.is_empty() {
-        vec![l7r_text::data_dir::path("").to_owned()]
+        vec![karo_text::data_dir::path("").to_owned()]
     } else {
         got
     }
 }
 
 fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
-    if area.name != "diagram" {
+    if area.name != "karo" {
         return Vec::new();
     }
     let measured = coverage_sources(root);
-    DIAGRAM_EXCLUDED
+    KARO_EXCLUDED
         .iter()
         .copied()
         .filter(|sub| !measured.iter().any(|m| sub.starts_with(m.as_str())))
@@ -203,7 +203,7 @@ fn frozen_record(path: &str) -> bool {
 
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     let done = stated(
-        l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
+        karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
         "cannot start git",
     )?;
     if done.status.success() {
@@ -326,7 +326,7 @@ fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
 }
 
 // The variable naming the attempt a run is part of, `<batch>-<n>` (the lane's; `lane_base/src/ask.rs`).
-pub(crate) const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+pub(crate) const ATTEMPT: &str = "KARO_LANE_ATTEMPT";
 
 // The lane attempt this run is part of; none outside the lane.
 #[must_use]
@@ -417,9 +417,9 @@ fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String
 const USAGE_LOG_TOOL: &str = "gate-stamp";
 
 // One line in `<git common dir>/tool-usage.jsonl`, where every refusing check leaves its outcome. The guard's one writer
-// (`l7r_base::usage`) writes it and never fails the tool.
+// (`karo_base::usage`) writes it and never fails the tool.
 pub fn record_for(root: &Path, tool: &str, outcome: &str) {
-    l7r_base::usage::record(root, tool, "check", outcome);
+    karo_base::usage::record(root, tool, "check", outcome);
 }
 
 fn record(root: &Path, outcome: &str) {
@@ -429,7 +429,7 @@ fn record(root: &Path, outcome: &str) {
 // PROCESS: PUSH_NEEDS_GREEN_GATE.hash_tested_first
 // Prove the hash still bites, since a checker never seen failing is not a checker; the failure, if it does not.
 fn selftest(root: &Path) -> Result<(), String> {
-    let dir = l7r_os::tempdir::TempDir::new("gate-selftest");
+    let dir = karo_os::tempdir::TempDir::new("gate-selftest");
     selftest_in(&dir, root, &SELFTEST)
 }
 
@@ -489,7 +489,7 @@ fn listing(files: &[PathBuf], root: &Path) -> String {
         .collect()
 }
 
-// Is `path` in a byte-hashed area? The patterns decide, so a file not yet on disk is answered too. No exclusion is asked: `diagram`
+// Is `path` in a byte-hashed area? The patterns decide, so a file not yet on disk is answered too. No exclusion is asked: `karo`
 // alone has any, and it is not hashed by bytes.
 #[must_use]
 pub fn in_raw_area(path: &str) -> bool {
@@ -514,7 +514,7 @@ pub fn raw_matches(paths: &mut dyn Read) -> Result<String, String> {
         .collect())
 }
 
-// `l7r-gate stamp --write <area> [<key at the gate's start>] [--this-attempt] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
+// `karo-gate stamp --write <area> [<key at the gate's start>] [--this-attempt] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
 // paths on stdin). Each run of the first four leaves its outcome in the usage log; the other three only answer a question.
 // `--this-attempt` keeps the green for the lane attempt [`ATTEMPT`] names alone, and is refused where none is named.
 pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
@@ -573,7 +573,7 @@ fn answer(
             Ok(key) => say(format!("{key}\n"), String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },
-        (Some("--check"), _) => match refusals(root, args.get(1).map_or_else(|| l7r_gate_core::delta_base::against(root), String::as_str), attempt) {
+        (Some("--check"), _) => match refusals(root, args.get(1).map_or_else(|| karo_gate_core::delta_base::against(root), String::as_str), attempt) {
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
             Ok(bad) if bad.is_empty() => say(String::new(), String::new(), 0),
             Ok(bad) => {
@@ -581,7 +581,7 @@ fn answer(
                 say(String::new(), format!("gate-stamp: refusing to push code that no green gate has seen (docs/process/PUSH_NEEDS_GREEN_GATE/):\n{}gate-stamp: run the named gate at the repository root and push again - it stamps on success.\ngate-stamp: a cohort/sweep regression is NOT covered here; check it separately.\ngate-stamp: escape hatch, with a reason: GATE_STAMP_OK='<why this push is safe>'\n", lines.concat()), 1)
             }
         },
-        _ => say(String::new(), "usage: l7r-gate stamp --write <area> [<key at the gate's start>] [--this-attempt] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),
+        _ => say(String::new(), "usage: karo-gate stamp --write <area> [<key at the gate's start>] [--this-attempt] | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match\n".to_owned(), 2),
     }
 }
 

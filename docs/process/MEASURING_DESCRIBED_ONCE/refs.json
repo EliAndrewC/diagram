@@ -208,7 +208,7 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
@@ -256,7 +256,7 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",

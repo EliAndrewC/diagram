@@ -1,6 +1,6 @@
 // What a script can see before a plan review spends a round on it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use super::super::tests::{feature_at, run};
@@ -666,7 +666,7 @@ fn a_count_spelled_as_a_word_needs_a_label() {
 // Asserts PLAN_LINTED_BEFORE_REVIEW.gm_words_held and PLAN_LINTED_BEFORE_REVIEW.task_line_held.
 #[test]
 fn the_gms_words_in_a_split_requests_part_are_the_requests() {
-    use l7r_records::features::archive::request::{END, MARK};
+    use karo_records::features::archive::request::{END, MARK};
     let dir = scratch("t294-split-request");
     let words = "we should make it so that whatever tooling we use leaves no room";
     std::fs::write(
@@ -847,7 +847,7 @@ fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
 // A rolled-over plan on disk at `dir`: its head and T02's section in plan.md after the parts' list, T01's section, `body`, in the one
 // part. The whole plan as it reads back is returned.
 fn rolled_over(dir: &Path, body: &str) -> String {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     std::fs::write(
         dir.join("plan.md"),
         format!("# Plan\n\n{MARK}\n- `plan/01-t01.md`\n{END}\n\n## T02 b\n\nIt takes 9 s.\n"),
@@ -859,7 +859,7 @@ fn rolled_over(dir: &Path, body: &str) -> String {
         format!("<!-- Part 1 of the plan -->\n\n{body}"),
     )
     .unwrap();
-    let whole = l7r_records::features::archive::plan_parts::full(dir);
+    let whole = karo_records::features::archive::plan_parts::full(dir);
     assert_eq!(
         whole,
         format!("# Plan\n\n{body}## T02 b\n\nIt takes 9 s.\n")

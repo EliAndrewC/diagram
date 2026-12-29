@@ -16,8 +16,8 @@ use serde_json::Value;
 
 use crate::tier::lines;
 
-// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
-const EVENTS_DIR: &str = "l7r-events";
+// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `KARO_EVENTS_DIR`).
+const EVENTS_DIR: &str = "karo-events";
 
 // GUESS: how long before the run began a log may have been last written and still be read. A file's time is taken from a coarser clock than
 // a line's, by some milliseconds; the rest is for a clock set back while the run went on.
@@ -56,7 +56,7 @@ pub(super) fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
 
 // The logs of `dir` written since `began`, by name; all of them where `began` is no time.
 fn written_since(dir: &Path, began: &str) -> Vec<PathBuf> {
-    let since = l7r_os::iso::parse(began)
+    let since = karo_os::iso::parse(began)
         .and_then(|s| Duration::try_from_secs_f64(s).ok())
         .map_or(SystemTime::UNIX_EPOCH, |s| {
             SystemTime::UNIX_EPOCH + s.saturating_sub(SLACK)

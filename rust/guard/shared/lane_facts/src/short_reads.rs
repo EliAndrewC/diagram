@@ -11,11 +11,11 @@ use std::io::Write as _;
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_os::{iso, tool};
+use karo_os::{iso, tool};
 use serde_json::{json, Map, Value};
 
 // The record, under the git common directory, beside the usage log.
-pub const FILE: &str = "l7r-events/usage/short-reads.jsonl";
+pub const FILE: &str = "karo-events/usage/short-reads.jsonl";
 
 // Who asks and how: its name in the record, the model, the effort where it sets one, and the longest it waits.
 #[derive(Debug, Clone, Copy)]
@@ -51,7 +51,7 @@ pub fn ask(tree: &Path, by: &Asker, system: &str, prompt: &str) -> Option<String
     ]);
     let said = tool::ask_within(&std::env::temp_dir(), "claude", &args, by.limit);
     let reply: Value = serde_json::from_str(&said.out).ok()?;
-    if let Some(common) = l7r_text::layout::common_dir(tree) {
+    if let Some(common) = karo_text::layout::common_dir(tree) {
         keep(&common.join(FILE), by.name, &reply);
     }
     Some(reply["result"].as_str()?.to_owned())

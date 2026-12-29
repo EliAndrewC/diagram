@@ -46,7 +46,7 @@
       "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     }
   ],
@@ -106,7 +106,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
-    "scripts/gates/l7r-gate.sh"
+    "scripts/gates/karo-gate.sh"
   ],
   "names": [
     {
@@ -239,7 +239,7 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/commands.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/commands.txt",
@@ -695,7 +695,7 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-28T04-25-19Z/results.md",
@@ -812,7 +812,7 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     }
   ]

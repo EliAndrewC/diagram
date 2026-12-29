@@ -2,13 +2,13 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::{history_parts, plan_parts, request, size_row};
 
 // `git <args>` in `at`, asserted to succeed.
 fn git_in(at: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
     said.out
 }

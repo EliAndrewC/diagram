@@ -26,8 +26,8 @@ fn world(tag: &str) -> World {
 fn hand_in_as(w: &World, feature: &str, task: &str, file: &str) -> String {
     let sha = w.hand_in(file);
     let line = serde_json::json!({"event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha,
-        "utc": l7r_gate_core::record::repo::utc_now()});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+        "utc": karo_gate_core::record::repo::utc_now()});
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -94,7 +94,7 @@ fn a_bisection_stuck_on_a_change_it_cannot_eject_names_each_red_s_source_asks_on
     // T02 ejected before, its revert never made: it stands in the chain and cannot be ejected again
     crate::log::append(
         &w.common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         "eject",
         &serde_json::json!({"batch": "check-0", "change": t02, "why": "revert"}),
     )

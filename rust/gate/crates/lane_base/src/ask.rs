@@ -7,34 +7,34 @@ use std::os::fd::AsRawFd as _;
 use std::path::Path;
 use std::process::{Child, Command, ExitStatus, Stdio};
 
-use l7r_gate_land_base::branches;
+use karo_gate_land_base::branches;
 
 use crate::{drive, tripwire};
 
 // What `make` in the lane's tree never inherits from whoever started the runner. A runner is often started by a hand-in, so it
 // carries `make builder-done`'s own variables, and `MAKEFLAGS` would hand those given on that command line to every `make` below.
-// `L7R_FEATURE_DIRECTORY` would file the attempt's event lines under another feature, where the attribution never looks.
+// `KARO_FEATURE_DIRECTORY` would file the attempt's event lines under another feature, where the attribution never looks.
 pub const STRIPPED: &[&str] = &[
     "MSG",
     "GUARD",
     "T",
     "F",
-    "L7R_GATE_TREE",
+    "KARO_GATE_TREE",
     "MAKEFLAGS",
     "MAKEOVERRIDES",
     "MFLAGS",
     "MAKELEVEL",
-    "L7R_FEATURE_DIRECTORY",
-    // the caller's own goal and its ask for a fresh run, which [`needed`]'s `L7R_` would keep
-    "L7R_MAKE_GOAL",
-    "L7R_RUST_FRESH",
+    "KARO_FEATURE_DIRECTORY",
+    // the caller's own goal and its ask for a fresh run, which [`needed`]'s `KARO_` would keep
+    "KARO_MAKE_GOAL",
+    "KARO_RUST_FRESH",
     crate::locks::LOCK_FD,
     // an attempt's own mark and its fix-up's: only the runner sets them
     ATTEMPT,
     ACROSS,
     // the mark of a build on the critical path: the lane and the correctness tier set it on their own `make`s, and one inherited
     // would give a builder's or a tool's build the same priority
-    l7r_gate_rustc_base::BUILD_CRITICAL,
+    karo_gate_rustc_base::BUILD_CRITICAL,
 ];
 
 // The names [`needed`] keeps whole: the shell's and the machine's own, the push's credentials, and the lane's one setting with no
@@ -76,9 +76,9 @@ const NEEDED_OPENINGS: [&str; 18] = [
     "CLAUDE",
     "COREPACK_",
     "DEBUGINFOD_",
-    "DIAGRAM_",
+    "KARO_",
     "GIT_",
-    "L7R_",
+    "KARO_",
     "LANE_",
     "LC_",
     "NPM_",
@@ -94,7 +94,7 @@ const NEEDED_ENDINGS: [&str; 3] = ["_S", "_DIR", "_PROXY"];
 // Whether a runner needs the variable `k` of its caller's. A `make` target of ours takes its words in capitals and hands them down
 // in the environment (`PROCEDURE`, `TASK_KIND`, `SPECIFY_FEATURE`, an escape's `COORDINATOR_EDIT_OK`), where a builder's own `make`
 // would take them for its own. So a name in capitals is kept only by the lists above, and a target's new variable needs no line
-// here; a new setting of a runner's does, unless it opens with `L7R_` or `LANE_`. A name with a small letter is no target's.
+// here; a new setting of a runner's does, unless it opens with `KARO_` or `LANE_`. A name with a small letter is no target's.
 fn needed(k: &str) -> bool {
     !STRIPPED.contains(&k)
         && (k.contains(|c: char| c.is_ascii_lowercase())
@@ -123,9 +123,9 @@ pub fn no_words_of(c: &mut Command, names: impl Iterator<Item = std::ffi::OsStri
 // `c` with none of its caller's builder settings (502 T28): a runner started from a builder's shell serves the
 // pool's default tokens. Asked at the runner's start and its own replacement, so nothing it runs inherits them.
 pub fn no_builder_settings(c: &mut Command) {
-    c.env_remove(l7r_gate_rustc_base::BUILD_TOKENS);
+    c.env_remove(karo_gate_rustc_base::BUILD_TOKENS);
     // a base handed to the check or the landing that started this is not its work's
-    c.env_remove(l7r_gate_core::delta_base::VAR);
+    c.env_remove(karo_gate_core::delta_base::VAR);
 }
 
 // The attempts' directory, in the lane's directory.
@@ -147,9 +147,9 @@ pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str
     c.env("LINT_OWN", branches::MAIN);
     // PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main
     // ...and every check reads its delta from main, as an empty base says: what the lane tests lands there
-    c.env(l7r_gate_core::delta_base::VAR, "");
+    c.env(karo_gate_core::delta_base::VAR, "");
     // the lane waits on these builds, so they take the build slot and the job tokens kept for the critical path
-    c.env(l7r_gate_rustc_base::BUILD_CRITICAL, "1");
+    c.env(karo_gate_rustc_base::BUILD_CRITICAL, "1");
     c.envs(env.iter().copied());
     c
 }
@@ -168,7 +168,7 @@ pub fn outcome(o: std::io::Result<std::process::Output>) -> (i32, String, String
 }
 
 // `run` run to its end, its output on `out` and `err`: its exit, -1 where it has none or could not start. An answer given in its place
-// (`l7r_os::spawn::answering`) is written there the same, so that a test says what a `make` of the lane's tree would.
+// (`karo_os::spawn::answering`) is written there the same, so that a test says what a `make` of the lane's tree would.
 #[must_use]
 pub fn ended(run: Command, kept: (File, File)) -> i32 {
     ran(run, kept, |mut c| c.wait()).map_or(-1, |s| s.code().unwrap_or(-1))
@@ -214,7 +214,7 @@ pub fn ran(
     (mut out, mut err): (File, File),
     wait: impl FnOnce(Child) -> std::io::Result<ExitStatus>,
 ) -> std::io::Result<ExitStatus> {
-    if let Some(given) = l7r_os::spawn::given(&run, "") {
+    if let Some(given) = karo_os::spawn::given(&run, "") {
         let kept = out.write_all(&given.stdout);
         return kept
             .and_then(|()| err.write_all(&given.stderr))
@@ -247,7 +247,7 @@ pub fn ask_in(
     files: &str,
     attempt: &str,
 ) -> String {
-    let spec_dir = l7r_gate_core::spec_dir::rel(tree, spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(tree, spec);
     let env = [
         ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
@@ -274,9 +274,9 @@ pub fn ask_in(
 }
 
 // The variable every attempt's `make land` is told its own attempt in: `<batch>-<n>`.
-pub const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+pub const ATTEMPT: &str = "KARO_LANE_ATTEMPT";
 // The variable a fix-up's attempt is told what it keeps in: `<the fix-up's sha> <batch>-<red attempt> <check,check>`.
-pub const ACROSS: &str = "L7R_KEPT_ACROSS";
+pub const ACROSS: &str = "KARO_KEPT_ACROSS";
 
 #[cfg(test)]
 mod tests;

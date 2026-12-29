@@ -3,7 +3,7 @@
 
 use super::{kept, moved_from, repathed};
 use crate::held::repo;
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 #[test]
 fn a_text_whose_paths_alone_changed_is_repathed() {
@@ -13,7 +13,7 @@ fn a_text_whose_paths_alone_changed_is_repathed() {
         // what splitting a crate does to a file: a crate's own path becomes the new crate's
         (
             "    if crate::builder_brief::mechanism(line, known).is_some() {\n",
-            "    if l7r_lane::builder_brief::mechanism(line, known).is_some() {\n",
+            "    if karo_lane::builder_brief::mechanism(line, known).is_some() {\n",
         ),
         (
             "a constant of rust/guard/shared/src/builder_pool.rs\\n",
@@ -35,7 +35,7 @@ fn a_text_changed_in_anything_else_is_not() {
         ("f(line)", "f(line) || true"),
         ("f(1)", "f(2)"),
         // another item, another type's constant, a path no more
-        ("crate::a::one()", "l7r_lane::a::two()"),
+        ("crate::a::one()", "karo_lane::a::two()"),
         ("u32::MAX", "u64::MAX"),
         ("crate::a::one()", "one()"),
         // another tree, another kind of file, a division
@@ -45,7 +45,7 @@ fn a_text_changed_in_anything_else_is_not() {
         // spaces and line breaks are the text's own
         ("\"a b\"", "\"a  b\""),
         // bytes that are no text, read alike whatever they were
-        ("crate::a::b \u{FFFD}", "l7r_lane::a::b \u{FFFD}"),
+        ("crate::a::b \u{FFFD}", "karo_lane::a::b \u{FFFD}"),
     ] {
         assert!(!repathed(old, new), "{old:?} to {new:?}");
     }

@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_comments::comment_form;
-use l7r_text::names::STANDALONE;
+use karo_base::diff::{rows, Row};
+use karo_gate_comments::comment_form;
+use karo_text::names::STANDALONE;
 
 // What starts a Rust item, after any `pub`, `pub(...)` and qualifier.
 const ITEMS: [&str; 10] = [

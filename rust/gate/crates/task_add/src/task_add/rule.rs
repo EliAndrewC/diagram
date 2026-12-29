@@ -1,5 +1,5 @@
 // WHICH PROCESS RULE A TASK SERVES, CHANGES OR ADDS, asked as it is filed (`RULE=`, the field `rule` of its file; its form:
-// `l7r_gate_plan::plan::rule`). A change to our process that names its rule can be read beside the attempts before it
+// `karo_gate_plan::plan::rule`). A change to our process that names its rule can be read beside the attempts before it
 // (`make rule-history`), and three tasks on one rule in a week did not ask why the one before was not enough.
 //
 // A rule on no card is refused, and so is a tooling task that names none and does not say why; a program's filing, which has nobody to ask, is
@@ -10,8 +10,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::change_kind;
-use l7r_gate_plan::plan::rule::{read, unknown, FORM, UNSETTLED};
+use karo_gate_core::change_kind;
+use karo_gate_plan::plan::rule::{read, unknown, FORM, UNSETTLED};
 
 use super::{one_line, speed_up};
 use crate::tick::Env;

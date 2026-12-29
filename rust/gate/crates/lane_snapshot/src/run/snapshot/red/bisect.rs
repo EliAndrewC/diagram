@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
+use karo_gate_land_base::branches::short;
 use serde_json::Value;
 
 use super::{

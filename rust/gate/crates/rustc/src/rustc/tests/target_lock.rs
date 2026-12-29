@@ -11,7 +11,7 @@ use super::pool::pool_at;
 use super::runlock::Stepped;
 use super::slot::{quick, spare, telling};
 use super::{calls, two_crates, world_with, World};
-use l7r_base::poll::until;
+use karo_base::poll::until;
 
 use crate::checks::scratch;
 use crate::rustc::cargo_in;
@@ -305,7 +305,7 @@ fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
 #[test]
 fn a_turn_whose_file_cannot_be_made_is_taken_with_none() {
     let target = scratch("target-lock-no-turn");
-    std::fs::create_dir_all(target.join("debug/.l7r-turn")).unwrap();
+    std::fs::create_dir_all(target.join("debug/.karo-turn")).unwrap();
     let lock = target.join("debug/.cargo-lock");
     let first = turn(&lock);
     assert!(first.is_some() && turn(&lock).is_some());

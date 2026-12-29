@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use super::super::triple_quoted_spans;
 
 // The variable that makes a child run read the text.
-const CHILD: &str = "L7R_SHAPE_TRIPLE_IN_TIME";
+const CHILD: &str = "KARO_SHAPE_TRIPLE_IN_TIME";
 
 // An opening nothing closes, then forty escapes and a lone quote: 2^40 tries for the backtracking search.
 fn unclosed() -> String {
@@ -55,7 +55,7 @@ fn the_scan_finds_the_triple_quoted_strings_the_pattern_found() {
     let pattern =
         crate::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
     let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
-    let texts = l7r_os::testkit::texts_by(&pieces, 4);
+    let texts = karo_os::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(text)

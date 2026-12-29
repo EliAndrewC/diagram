@@ -15,7 +15,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_registry::about::FeatureClass;
 use l7r_gate_research::Error;
 use serde_json::json;
@@ -76,7 +76,7 @@ pub(crate) type Registry = dyn Fn(&Path) -> Result<Vec<FeatureClass>, Error>;
 
 // A list of strings as Python prints one: `['a', 'b']`.
 pub(crate) fn py_list(items: &[String]) -> String {
-    let shown: Vec<String> = items.iter().map(|s| l7r_text::py_text::repr(s)).collect();
+    let shown: Vec<String> = items.iter().map(|s| karo_text::py_text::repr(s)).collect();
     format!("[{}]", shown.join(", "))
 }
 
@@ -92,7 +92,7 @@ fn draw(
     (path, placed_out, out): Asked<'_>,
     registry: &Registry,
 ) -> Result<super::page::Census, Error> {
-    let svg = l7r_gate_core::record::read_text(Path::new(path))
+    let svg = karo_gate_core::record::read_text(Path::new(path))
         .map_err(|e| crate::py::os_error(&e, path))?;
     crate::reads::note(&std::path::absolute(path).unwrap_or_default()); // empty only for an empty path, refused above
     let text = placed(&svg)?;

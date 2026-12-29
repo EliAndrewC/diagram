@@ -1,4 +1,4 @@
-// `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: one task ticked in a feature's tasks.md
+// `karo-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: one task ticked in a feature's tasks.md
 // or its own file (a standalone task's, F=standalone, always is one), with its verify note. It is a tool of its own, and one that refuses rather than guesses, because a tick written by a script made up on
 // the spot can match nothing and say nothing, or cut the file short.
 //
@@ -6,7 +6,7 @@
 // - `--boxes` ticks a physical task's research boxes.
 // - `--note-from-env` takes the note from `$TICK_NOTE`, because a note quoting code in backticks must never pass through a shell that would
 //   run it.
-// - `--landing` is `make land`'s tick, written before the push that carries it, for a task named in `L7R_LAND_TICKS`.
+// - `--landing` is `make land`'s tick, written before the push that carries it, for a task named in `KARO_LAND_TICKS`.
 //
 // A refused tick writes nothing to the feature's files. The last tick closes the feature only past the closing check, and a tick archives
 // the plan's finished sections and the ticked tasks.
@@ -29,9 +29,9 @@ pub mod text;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
-use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
-use l7r_text::pyjson::dumps;
+use karo_gate_reviews::reviews::closing::landing::{self, Ticked};
+use karo_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
+use karo_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::project::{self, Boxes};
@@ -40,7 +40,7 @@ pub use refusal::{Ask, Env, Section};
 use text::Refused;
 
 // The error of a [`Raise`] is the message of what failed, some worded as the Python exception each stands for.
-pub use l7r_gate_task_base::place::{repo_root, spec_dir, Raise};
+pub use karo_gate_task_base::place::{repo_root, spec_dir, Raise};
 
 // The name the tick's automatic archive step is recorded under in the usage log (`usage_log`), registered in `rust/gate/crates/checks/tool-registry.json`.
 // The tick itself records no run.
@@ -49,7 +49,7 @@ const USAGE_LOG_TOOL: &str = "tick-archive";
 // The environment word `land --tick` sets where it files the tick's commit onto `staging`. The tick then writes the box alone and leaves
 // the archive move to that filing, which makes it on the commit `staging` takes after its merge, so that no tasks-done.md or part is
 // written on two sides.
-pub const ARCHIVED_AT_FILING: &str = "L7R_TICK_ARCHIVED_AT_FILING";
+pub const ARCHIVED_AT_FILING: &str = "KARO_TICK_ARCHIVED_AT_FILING";
 
 // The usage texts keep the name of the script this command replaced; tests hold them word for word.
 const USAGE: &str =
@@ -103,7 +103,7 @@ pub fn checks_of(
     section: Section,
 ) -> Raise<Vec<Checked>> {
     // each file read once for every task's refusals: nothing asked here writes what it reads
-    l7r_gate_plan::plan::held_reads(|| {
+    karo_gate_plan::plan::held_reads(|| {
         checks_held(root, dir, note, (tasks, batch), boxes, env, section)
     })
 }
@@ -121,7 +121,7 @@ fn checks_held(
     // the whole open tasks as lines
     let text = crate::open_tasks::whole(dir)?;
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
-    let shared = l7r_gate_plan::plan::Shared::default();
+    let shared = karo_gate_plan::plan::Shared::default();
     let mut out = Vec::new();
     for task in tasks {
         let own = project::boxes(root, &text, task)?;
@@ -182,7 +182,7 @@ fn close_owed(
     if is_home_dir(dir) {
         return Ok(());
     }
-    let open = l7r_records::features::splitlines(text)
+    let open = karo_records::features::splitlines(text)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
@@ -289,7 +289,7 @@ fn closing(ask: &Ask, out: &mut String, err: &mut String) -> Raise<bool> {
 }
 
 // What the closing check says of the feature of `ask`.
-fn closes_of(ask: &Ask) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
+fn closes_of(ask: &Ask) -> Raise<karo_gate_reviews::reviews::closing::Closes> {
     closes_in(&ask.root, ask.dir)
 }
 
@@ -297,9 +297,9 @@ fn closes_of(ask: &Ask) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
 //
 // # Errors
 // As `reviews::closing::closes`.
-pub fn closes_in(root: &Path, dir: &Path) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
-    l7r_gate_reviews::reviews::closing::closes(
-        l7r_gate_task_base::project::close_owed,
+pub fn closes_in(root: &Path, dir: &Path) -> Raise<karo_gate_reviews::reviews::closing::Closes> {
+    karo_gate_reviews::reviews::closing::closes(
+        karo_gate_task_base::project::close_owed,
         &root.join("specs"),
         dir,
     )
@@ -320,7 +320,7 @@ struct Judged {
     // what the project says of its boxes, where the tick ticks them
     boxes: Option<Boxes>,
     late: late::Split,
-    host: Option<l7r_gate_plan::plan::Host>,
+    host: Option<karo_gate_plan::plan::Host>,
     leaving: leaving::Leaving,
     // the tasks still open after it, and what was said on the way
     remaining: usize,
@@ -336,7 +336,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let Ask { root, dir, .. } = *ask;
     // nothing is written until every refusal is answered, so each file is read, and what is made of the task files made, once for them all;
     // the hold ends before the first write
-    let judged = l7r_gate_plan::plan::held_reads(|| judged(ask, boxes, landing));
+    let judged = karo_gate_plan::plan::held_reads(|| judged(ask, boxes, landing));
     let Judged {
         line,
         boxes,
@@ -382,7 +382,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let changed = archived(dir, "tick", true, &mut out, &mut err);
     // the archive step is recorded on every tick
     let outcome = if changed { "changed" } else { "unchanged" };
-    l7r_base::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
+    karo_base::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
     reply(out, err, 0)
 }
 
@@ -446,7 +446,7 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         Ok(judged) => judged,
         Err(why) => return Err(raised("tick", out, &err, &why)),
     };
-    let remaining = l7r_records::features::splitlines(&new)
+    let remaining = karo_records::features::splitlines(&new)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
@@ -479,7 +479,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     // The plan's finished sections go at every tick, unasked: left as a step to remember, they pile up in plan.md and every review reads
     // them.
     let moved = if plan && dir.join("plan.md").is_file() {
-        l7r_gate_plan::plan::archive_finished(dir)
+        karo_gate_plan::plan::archive_finished(dir)
     } else {
         Vec::new()
     };
@@ -493,7 +493,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     // Where the feature's records are split into parts (`make archive-split`), what this tick archived joins the parts. A flat record past
     // `archive::TRIGGER`, the md-size bar, is split here unasked.
     // PROCESS: PLAN_READ_BY_SECTION.cut_when
-    match l7r_records::features::archive::fold(dir, false) {
+    match karo_records::features::archive::fold(dir, false) {
         Ok(parts) if !parts.is_empty() => {
             let _ = writeln!(
                 out,
@@ -509,7 +509,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     }
     // The parts, the index and a first flat tail are new files, which a filing of tracked changes (`make file-staged`) does not take, so
     // they are staged here.
-    if let Err(why) = l7r_records::features::archive::stage(dir) {
+    if let Err(why) = karo_records::features::archive::stage(dir) {
         let _ = writeln!(
             err,
             "{tool}: the archive's new files stay unstaged - {why}; git add them before filing"
@@ -522,7 +522,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
 fn written(
     ask: &Ask,
     late: &late::Split,
-    host: Option<&l7r_gate_plan::plan::Host>,
+    host: Option<&karo_gate_plan::plan::Host>,
     boxes: Option<&Boxes>,
 ) -> Raise<()> {
     late.write(ask.dir)?;
@@ -542,17 +542,17 @@ fn from_root<'p>(path: &'p Path, root: &Path) -> Raise<&'p Path> {
 }
 
 // `new`, the tasks' text with `task` ticked on `line`, with ` built inside T<host>` appended to that line where a section names the
-// task built inside it ([`l7r_gate_plan::plan::built_inside`]); and that host.
+// task built inside it ([`karo_gate_plan::plan::built_inside`]); and that host.
 fn inside_box(
     dir: &Path,
     task: &str,
     new: String,
     line: &str,
-) -> (String, Option<l7r_gate_plan::plan::Host>) {
-    let Some(host) = l7r_gate_plan::plan::built_inside(dir, task) else {
+) -> (String, Option<karo_gate_plan::plan::Host>) {
+    let Some(host) = karo_gate_plan::plan::built_inside(dir, task) else {
         return (new, None);
     };
-    let suffix = l7r_gate_plan::plan::box_suffix(&host.task);
+    let suffix = karo_gate_plan::plan::box_suffix(&host.task);
     (
         new.replacen(line, &format!("{line}{suffix}"), 1),
         Some(host),
@@ -564,7 +564,7 @@ fn file_closed(
     dir: &Path,
     task: &str,
     note: &str,
-    host: Option<&l7r_gate_plan::plan::Host>,
+    host: Option<&karo_gate_plan::plan::Host>,
     boxes: Option<&Boxes>,
 ) -> Raise<()> {
     let files = task_view::once_of(dir);
@@ -589,18 +589,18 @@ fn file_closed(
 
 // The tick of a task built inside `host`'s section, after its box: its unfilled stub removed from plan.md, where one stands, and a
 // `TaskBuiltInside` line written to the feature's event log. Returns what it says.
-fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> {
+fn inside_written(ask: &Ask, host: &karo_gate_plan::plan::Host) -> Raise<String> {
     let (dir, task) = (ask.dir, ask.task);
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut said = format!("tick: {task} closed built inside {}'s section", host.task);
     // the stub is taken from the file holding it, plan.md or a rolled-over part; a plan.md gone is an empty plan
-    for path in l7r_records::features::archive::plan_parts::files(dir) {
+    for path in karo_records::features::archive::plan_parts::files(dir) {
         let plan = path
             .is_file()
             .then(|| read_strict(&path))
             .transpose()?
             .unwrap_or_default();
-        if let Ok(Some(left)) = l7r_gate_plan::plan::template::without_stub(&plan, task) {
+        if let Ok(Some(left)) = karo_gate_plan::plan::template::without_stub(&plan, task) {
             crate::write_file(&path, left.as_bytes())?;
             let rel = path
                 .strip_prefix(dir)
@@ -608,15 +608,18 @@ fn inside_written(ask: &Ask, host: &l7r_gate_plan::plan::Host) -> Raise<String> 
                 .display()
                 .to_string();
             let _ = write!(said, ", its unfilled plan stub removed from {name}/{rel}");
-            let _ = l7r_records::features::archive::plan_parts::tidy(dir);
+            let _ = karo_records::features::archive::plan_parts::tidy(dir);
             break;
         }
     }
     let row = json!({"ev": "TaskBuiltInside", "src": "tick", "task": task, "host": host.task, "what": host.what});
     let row = row.as_object().cloned().unwrap_or_default();
-    if let Some(log) =
-        l7r_event_log::guards::event_log_hooks::append_row_with(ask.root, Some(&name), row, ask.env)
-    {
+    if let Some(log) = karo_event_log::guards::event_log_hooks::append_row_with(
+        ask.root,
+        Some(&name),
+        row,
+        ask.env,
+    ) {
         let _ = write!(said, "; recorded in {}", log.display());
     }
     Ok(said + "\n")
@@ -627,7 +630,7 @@ fn resolve_cli(args: &[String], cwd: &Path) -> Reply {
     if args.len() != 1 {
         return reply(
             String::new(),
-            "usage: l7r-gate tick --resolve <feature>\n".to_owned(),
+            "usage: karo-gate tick --resolve <feature>\n".to_owned(),
             2,
         );
     }
@@ -637,13 +640,13 @@ fn resolve_cli(args: &[String], cwd: &Path) -> Reply {
     reply(format!("{}\n", dumps(&said, None, true)), String::new(), 0)
 }
 
-// `l7r-gate tick ...` from `cwd`, the process's environment read.
+// `karo-gate tick ...` from `cwd`, the process's environment read.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path) -> Reply {
     cli_with(words, cwd, &|k| std::env::var(k).ok())
 }
 
-// `l7r-gate tick ...` from `cwd`, `env` what the environment says.
+// `karo-gate tick ...` from `cwd`, `env` what the environment says.
 pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     cli_letting(words, cwd, env, None)
 }
@@ -678,17 +681,17 @@ pub fn cli_letting(
     let Some(dir) = spec_dir(&root, feature) else {
         return no_dir(feature, &root);
     };
-    if !l7r_records::features::spec_dir::has_tasks(&dir) {
+    if !karo_records::features::spec_dir::has_tasks(&dir) {
         return reply(
             String::new(),
             format!("tick: {} has no task\n", dir.display()),
             2,
         );
     }
-    let ticks = env("L7R_LAND_TICKS").unwrap_or_default();
+    let ticks = env("KARO_LAND_TICKS").unwrap_or_default();
     // `--landing` leaves the landed check out, so it is `make land`'s alone
-    if landing && !l7r_text::py_text::split(&ticks).contains(&task.as_str()) {
-        return reply(String::new(), format!("tick: refused - --landing is `make land`'s, for a task it names in L7R_LAND_TICKS; {task} is not one - make land F={feature} T={task}\n"), 2);
+    if landing && !karo_text::py_text::split(&ticks).contains(&task.as_str()) {
+        return reply(String::new(), format!("tick: refused - --landing is `make land`'s, for a task it names in KARO_LAND_TICKS; {task} is not one - make land F={feature} T={task}\n"), 2);
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // no hand tick waits on the lane, because the lane ticks nothing

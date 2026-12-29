@@ -70,7 +70,7 @@
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     }
   ],
@@ -107,7 +107,7 @@
     "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/light.rs",
     "rust/guard/shared/base/src/light_builds.rs",
-    "scripts/gates/l7r-gate.sh",
+    "scripts/gates/karo-gate.sh",
     "tests/hooks/test-builder-confine-hooks.sh"
   ],
   "names": [
@@ -225,7 +225,7 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
@@ -297,7 +297,7 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [
@@ -406,7 +406,7 @@
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {

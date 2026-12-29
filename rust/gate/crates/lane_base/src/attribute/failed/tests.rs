@@ -126,8 +126,8 @@ fn what_each_run_words_anew_is_no_difference() {
         ),
         ("at 2026-12-26T01:21:07.5Z, late", "at 2026-12-26T01:23:59Z, late", There::Same),
         (
-            "load 23.18->23.18\nerror: `/tmp/l7r-tmp/p1794152-37/wrap rustc -vV`\n/tmp/l7r-tmp/p1794152-37/wrap: 2: exec: /usr/bin/time: not found",
-            "load 47.37->47.37\nerror: `/tmp/l7r-tmp/p1994682-3/wrap /home/agent/bin/rustc -vV`\n/tmp/l7r-tmp/p1994682-3/wrap: 2: exec: /usr/bin/time: not found",
+            "load 23.18->23.18\nerror: `/tmp/karo-tmp/p1794152-37/wrap rustc -vV`\n/tmp/karo-tmp/p1794152-37/wrap: 2: exec: /usr/bin/time: not found",
+            "load 47.37->47.37\nerror: `/tmp/karo-tmp/p1994682-3/wrap /home/agent/bin/rustc -vV`\n/tmp/karo-tmp/p1994682-3/wrap: 2: exec: /usr/bin/time: not found",
             There::Same,
         ),
         (
@@ -138,8 +138,8 @@ fn what_each_run_words_anew_is_no_difference() {
         ("long: docs/2026-12-25/a.md", "long: docs/2026-12-26/a.md", There::Else),
         ("2026-12-25 é", "2026-12-26 é", There::Else),
         (
-            "/diagram/.worktrees/check/docs/a/CLAUDE.md",
-            "/diagram/.worktrees/check/docs/b/CLAUDE.md",
+            "/karo/.worktrees/check/docs/a/CLAUDE.md",
+            "/karo/.worktrees/check/docs/b/CLAUDE.md",
             There::Else,
         ),
     ] {

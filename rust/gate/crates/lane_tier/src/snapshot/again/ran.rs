@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land_base::branches::STAGING;
-use l7r_records::features::lookup::{home, Folder, Kind};
+use karo_gate_land_base::branches::STAGING;
+use karo_records::features::lookup::{home, Folder, Kind};
 use serde_json::Value;
 
 use super::{id_of, said, whole_header, Batch, Test};

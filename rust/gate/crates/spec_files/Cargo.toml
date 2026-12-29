@@ -3,25 +3,25 @@
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_gate_spec_files"
+name = "karo_gate_spec_files"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_records = { path = "../../../guard/shared/records" }
+karo_gate_core = { path = "../core" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

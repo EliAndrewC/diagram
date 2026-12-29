@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::pool_hold;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-use l7r_lane_facts::launched;
+use karo_gate_core::record::repo::utc_now;
+use karo_lane::pool_hold;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_lane_facts::launched;
 use serde_json::Value;
 
 use super::World;
@@ -40,13 +40,13 @@ impl Flow {
         pool_hold::run::set(&w.common, &listed, ("the flow", &now), (false, 2, 10)).unwrap();
         let (stub, shell) = (w.root.join("claude-stand-in"), w.root.join("shell"));
         let ran = w.root.join("ran");
-        l7r_gate_core::write_executable(&stub, script);
+        karo_gate_core::write_executable(&stub, script);
         // a shell that answers the release itself and keeps its command
         let script = format!(
             "#!/bin/sh\ncase \"$2\" in make\\ builder-tree-release*) echo \"$2\" >> '{}'; exit 0;; esac\nexec sh -c \"$2\"\n",
             ran.display()
         );
-        l7r_gate_core::write_executable(&shell, &script);
+        karo_gate_core::write_executable(&shell, &script);
         let mut f = Self {
             w,
             stub,
@@ -54,7 +54,7 @@ impl Flow {
             ran,
             pid: 0,
         };
-        let cmd = format!("printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/l7r-reports/900-T01.md\\n'", f.w.tree.display());
+        let cmd = format!("printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/karo-reports/900-T01.md\\n'", f.w.tree.display());
         let pick = Some(("900 T01".to_owned(), cmd));
         let made = next(&f.w.common, &|k: &str| f.env(k), &now, pick);
         f.pid = u32::try_from(made.last().unwrap()["pid"].as_u64().unwrap()).unwrap();
@@ -100,9 +100,9 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
     });
     let live = launched::working(&launched::path(&w.common), Path::new("/proc"), &w.tree);
     // the group of the builder the test itself started, ended whatever the asserts say
-    l7r_os::signal::send(
-        l7r_os::signal::Target::Group(f.pid),
-        l7r_os::signal::SIGKILL,
+    karo_os::signal::send(
+        karo_os::signal::Target::Group(f.pid),
+        karo_os::signal::SIGKILL,
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(live.is_none(), "{live:?}");
@@ -112,7 +112,7 @@ fn a_run_list_builder_is_stopped_held_and_never_briefed_again() {
     assert_eq!(f.moved(DISPATCHED).len(), 1);
     assert!(f.moved("restart-review").is_empty());
     assert_eq!(f.moved(ENDED)[0]["stopped"], "the GM set it aside");
-    let woke = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let woke = karo_lane::lane_wake::take_unread_split(&w.common);
     assert!(woke.iter().all(|(_, info)| *info), "{woke:?}");
     assert_eq!(pool_hold::read(&w.common)[0].name, "900 T01");
 }

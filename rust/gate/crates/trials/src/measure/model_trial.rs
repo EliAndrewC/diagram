@@ -45,7 +45,7 @@ const SIGNALS: [&str; 16] = [
 const SONNET: &str = "sonnet";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
@@ -55,11 +55,11 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         .collect()
 });
 // A path outside every checkout: a bundle under `/tmp/`, or a git directory - the main checkout's, which every worktree shares, or that
-// of a session clone (`/diagram/.clones/<name>`), which older recorded runs name.
+// of a session clone (`/karo/.clones/<name>`), which older recorded runs name.
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
-        r#"(?:/tmp/|/diagram/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
-        fancy_regex::escape(l7r_text::layout::CLONES)
+        r#"(?:/tmp/|/karo/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
+        fancy_regex::escape(karo_text::layout::CLONES)
     ))
 });
 static REFLOG: LazyLock<Regex> = LazyLock::new(|| compiled(r"@\{(\d+)\}"));
@@ -257,9 +257,9 @@ impl Trial {
     // their clones stand in.
     fn transcripts_of(&self, agent: &str) -> Vec<PathBuf> {
         let mut found = Vec::new();
-        let projects = children(&self.projects).into_iter().filter(|p| {
-            named(p, "-diagram", "") && !p.to_string_lossy().contains("-l7r-tmp-kept-")
-        });
+        let projects = children(&self.projects)
+            .into_iter()
+            .filter(|p| named(p, "-karo", "") && !p.to_string_lossy().contains("-karo-tmp-kept-"));
         for entry in projects.flat_map(|p| children(&p)) {
             if named(&entry, "", ".jsonl") && headless_run_of(&entry, agent) {
                 found.push(entry);
@@ -428,7 +428,7 @@ pub fn words(args: &[String]) -> Words<'_> {
 }
 
 const USAGE: &str =
-    "usage: l7r-gate measure model-trial catalog <agent> [--since D] [--replayable] | prepare <transcript> <out> [--model M] [--effort E] [--change C|none] [--head] [--omit-claude-md yes|no] [--as-subagent] [--at C] | run <out> [--runs N] | usage <out> | run-all <root> [--runs N] [--parallel N] | snapshot <out> | collect <out>\n";
+    "usage: karo-gate measure model-trial catalog <agent> [--since D] [--replayable] | prepare <transcript> <out> [--model M] [--effort E] [--change C|none] [--head] [--omit-claude-md yes|no] [--as-subagent] [--at C] | run <out> [--runs N] | usage <out> | run-all <root> [--runs N] [--parallel N] | snapshot <out> | collect <out>\n";
 
 impl Trial {
     fn dispatch(&self, verb: &str, w: &Words) -> Result<(String, i32), String> {
@@ -457,7 +457,7 @@ impl Trial {
     }
 }
 
-// `l7r-gate measure model-trial ...`.
+// `karo-gate measure model-trial ...`.
 #[must_use]
 pub fn cli(args: &[String], trial: &Trial) -> crate::Reply {
     let Some(verb) = args.first() else {
@@ -480,7 +480,7 @@ pub fn live(home: &Path, clone: &Path) -> Trial {
         clone: clone.to_owned(),
         projects: home.join(".claude/projects"),
         claude: "claude".to_owned(),
-        tools: std::env::var_os("L7R_TOOLS_DIR")
+        tools: std::env::var_os("KARO_TOOLS_DIR")
             .map_or_else(|| home.join(".cache/l7r-tools"), PathBuf::from),
     }
 }

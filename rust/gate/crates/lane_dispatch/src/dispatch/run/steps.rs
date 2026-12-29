@@ -14,9 +14,9 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_log::kept;
-use l7r_queue::builder_queue::{light::BACK, repairs};
-use l7r_queue::handout::idle::stopped::report_name;
+use karo_lane::lane_log::kept;
+use karo_queue::builder_queue::{light::BACK, repairs};
+use karo_queue::handout::idle::stopped::report_name;
 use serde_json::{json, Value};
 
 use super::{asks, launch, not_before, report, started_at};
@@ -106,7 +106,7 @@ pub fn given_back(
     l: &Value,
 ) -> bool {
     let tree = l[FIELD].as_str().unwrap_or_default();
-    if !l7r_text::builder_pool::is_light(Path::new(tree)) {
+    if !karo_text::builder_pool::is_light(Path::new(tree)) {
         return false;
     }
     let open = repairs::open(common);
@@ -115,7 +115,7 @@ pub fn given_back(
     };
     let first = r.tasks.first().map_or("", String::as_str);
     let report = common
-        .join("l7r-reports")
+        .join("karo-reports")
         .join(format!("{}.md", report_name(&r.key, first, &r.id)));
     // a report written before this builder started is another's of the same name
     let own = written(&report.to_string_lossy()).is_some_and(|t| not_before(t, started_at(l)));
@@ -162,14 +162,14 @@ pub fn take(
 fn rust(common: &Path, now: &str, d: &Value) -> Result<(), String> {
     let name = d["task"].as_str().unwrap_or_default();
     let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
-    if !l7r_text::builder_pool::is_light(tree) {
+    if !karo_text::builder_pool::is_light(tree) {
         return Err(format!("{} is no light tree", tree.display()));
     }
     // a repair is named with its id after its tasks
     let name = name.split(" (").next().unwrap_or_default();
     let (feature, tasks) = name.split_once(' ').ok_or("its task is not named")?;
     let tasks: Vec<String> = tasks.split(',').map(str::to_owned).collect();
-    l7r_gate_task_tree::builder_tree::given(common, tree, (feature, &tasks), now)
+    karo_gate_task_tree::builder_tree::given(common, tree, (feature, &tasks), now)
 }
 
 // Whether the hand-in of dispatch line `d`'s builder was turned back since it started: a [`BACK`] line of the pool's log for its tree.
@@ -183,7 +183,7 @@ pub fn turned_back(common: &Path, d: &Value) -> bool {
                 && l["tree"] == d[FIELD]
                 && l["utc"]
                     .as_str()
-                    .and_then(l7r_os::iso::parse)
+                    .and_then(karo_os::iso::parse)
                     .is_some_and(|t| t >= since)
         })
 }

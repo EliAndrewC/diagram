@@ -48,8 +48,8 @@ fn each_small_process_change_that_landed_is_kept_once() {
     put(&kept_at(&root, &id), &judged).unwrap();
     keep().unwrap();
     assert_eq!(all(&common), [judged]);
-    std::fs::remove_dir_all(common.join("l7r-hand-fixes")).unwrap();
-    std::fs::write(common.join("l7r-hand-fixes"), "a file").unwrap();
+    std::fs::remove_dir_all(common.join("karo-hand-fixes")).unwrap();
+    std::fs::write(common.join("karo-hand-fixes"), "a file").unwrap();
     assert!(keep().unwrap_err().contains("was not kept"));
 }
 

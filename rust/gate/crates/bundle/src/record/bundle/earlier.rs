@@ -7,14 +7,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter as core;
-use l7r_check_rounds::checks::rounds::{
+use karo_check_rounds::checks::arbiter as core;
+use karo_check_rounds::checks::rounds::{
     notes_of_manifest, subjects_of_manifest, unit_rulings, PAGE_CHECKS,
 };
-use l7r_check_rounds::checks::{load, reply, state_path, store::load_all};
-use l7r_event_log::guards::event_log_hooks::verdict_of;
-use l7r_gate_round_marks::{dispatches, last_edits, mark_rounds};
-use l7r_text::env::Rooted;
+use karo_check_rounds::checks::{load, reply, state_path, store::load_all};
+use karo_event_log::guards::event_log_hooks::verdict_of;
+use karo_gate_round_marks::{dispatches, last_edits, mark_rounds};
+use karo_text::env::Rooted;
 use serde_json::Value;
 
 use crate::record::bundle::subject::{reply_of, subject_files};
@@ -121,17 +121,17 @@ fn ruling_lines(
         .into_iter()
         .filter(|(t, _)| t.starts_with(&prefix))
         .map(|(t, r)| {
-            let text = |k: &str| r.get(k).map(l7r_text::pyjson::py_text);
+            let text = |k: &str| r.get(k).map(karo_text::pyjson::py_text);
             let mut line = format!(
                 "- the round arbiter on `{t}`: **{}** - {}",
                 text("ruling").unwrap_or_else(|| "?".to_owned()),
                 text("why").unwrap_or_else(|| "(no reason recorded)".to_owned())
             );
-            if let Some(what) = r.get("what").filter(|w| !l7r_text::pyjson::falsy(Some(w))) {
+            if let Some(what) = r.get("what").filter(|w| !karo_text::pyjson::falsy(Some(w))) {
                 let _ = write!(
                     line,
                     " | what the next round looks at: {}",
-                    l7r_text::pyjson::py_text(what)
+                    karo_text::pyjson::py_text(what)
                 );
             }
             line

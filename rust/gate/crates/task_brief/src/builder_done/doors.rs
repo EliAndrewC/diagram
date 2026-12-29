@@ -6,8 +6,8 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::Tree;
+use karo_gate_core::Reply;
+use karo_text::builder_pool::Tree;
 
 use super::{dones, git, pool_log, rest, uncarried, Done};
 use crate::builder_tree::{self, stopped_merge, Env, NoPool, Pool};
@@ -72,7 +72,7 @@ impl Doors {
             unapplied: Box::new(rest::unapplied),
             base_at: Box::new(pool_log::base_at),
             delete: Box::new(|clone, refname, sha| {
-                let _ = l7r_lane::task_refs::delete(clone, refname, sha);
+                let _ = karo_lane::task_refs::delete(clone, refname, sha);
             }),
             release: Box::new(|p, (tasks, feature), env| {
                 builder_tree::release(p, tasks, feature, env)

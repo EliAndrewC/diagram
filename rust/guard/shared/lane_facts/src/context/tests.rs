@@ -9,7 +9,7 @@ use super::{
     brief, builder_transcript, call_of, context, context_of, headless, own_transcript,
     past_ceiling, usage_of, Call,
 };
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // An assistant row of one model call whose context is `tokens`.
 fn call(tokens: u64) -> String {

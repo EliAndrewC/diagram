@@ -1,4 +1,4 @@
-// The decider against a fixture clone whose `git`, gate and `make` answer in memory (`l7r_os::testkit`), the gate from files the test
+// The decider against a fixture clone whose `git`, gate and `make` answer in memory (`karo_os::testkit`), the gate from files the test
 // writes, so no test starts a process. `tests/hooks/test-pair-hooks.sh` runs the guard as a hook, on a real launcher.
 
 use std::path::{Path, PathBuf};
@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::{git, launcher, program, says};
-use l7r_os::tool::{Said, UNBUILT};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::{git, launcher, program, says};
+use karo_os::tool::{Said, UNBUILT};
 
-const GATE: &str = "scripts/gates/l7r-gate.sh";
+const GATE: &str = "scripts/gates/karo-gate.sh";
 
 // What the gate launcher answers `words` for the clone `at`, each branch from the clone's `.git/<file>`: `plan decided`, `reviews <tool>`
 // and the stamp.
@@ -63,14 +63,14 @@ fn gate(at: &Path, words: &[&str]) -> Said {
 }
 
 struct Fixture {
-    clone: l7r_os::tempdir::TempDir,
+    clone: karo_os::tempdir::TempDir,
     input: Value,
 }
 
 impl Fixture {
     fn new(tag: &str, tool: &str, tool_input: &Value) -> Self {
-        l7r_os::log::quiet();
-        let clone = l7r_os::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
+        karo_os::log::quiet();
+        let clone = karo_os::tempdir::TempDir::new(&format!("guard-pair-{tag}"));
         git::run(&clone.to_string_lossy(), &["init", "-q"]);
         let script = clone.join(GATE);
         std::fs::create_dir_all(script.parent().unwrap()).unwrap();
@@ -210,12 +210,12 @@ fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     let f = Fixture::new(
         "decide",
         "Agent",
-        &review("read /tmp/l7r-check/x/MANIFEST.md"),
+        &review("read /tmp/karo-check/x/MANIFEST.md"),
     );
     f.set("undecided", "T1's decisions have no verdict")
         .set("green", "");
     let why = refusal(&f.judge());
-    assert!(why.contains("BLOCKED: settlement-review on /tmp/l7r-check/x/MANIFEST.md: it names no task it serves"), "{why}");
+    assert!(why.contains("BLOCKED: settlement-review on /tmp/karo-check/x/MANIFEST.md: it names no task it serves"), "{why}");
     assert!(why.contains("T1's decisions have no verdict"), "{why}");
     let bare = Fixture::new("decide-bare", "Agent", &review("no bundle named"));
     bare.set("undecided", "no verdict");
@@ -300,9 +300,9 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
 // The guard log's rows of a call `f` lets through, in a log of its own: a row that names an escape and not its reason shows here.
 fn guard_rows(f: &Fixture) -> String {
     let dir = f.clone.join("guard-log");
-    l7r_text::env::set("GUARD_LOG_DIR", dir.as_os_str());
+    karo_text::env::set("GUARD_LOG_DIR", dir.as_os_str());
     let said = f.judge();
-    l7r_text::env::unset("GUARD_LOG_DIR");
+    karo_text::env::unset("GUARD_LOG_DIR");
     assert!(said.is_empty());
     let files = std::fs::read_dir(dir).unwrap().flatten();
     files
@@ -461,7 +461,7 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
 #[test]
 fn pair_ok_owes_its_reason_and_the_bypass_record_keeps_it() {
     let bypass = |f: &Fixture| -> Vec<String> {
-        let dir = l7r_records::records::log_dir(&f.clone, l7r_records::records::BYPASS);
+        let dir = karo_records::records::log_dir(&f.clone, karo_records::records::BYPASS);
         let months = std::fs::read_dir(dir).into_iter().flatten().flatten();
         let files = months.flat_map(|m| std::fs::read_dir(m.path()).unwrap().flatten());
         files
@@ -617,7 +617,7 @@ fn a_turn_may_not_end_with_a_dropped_dispatch() {
 
 #[test]
 fn the_clone_is_the_sessions_else_the_cwds_tree() {
-    let d = l7r_os::tempdir::TempDir::new("guard-pair-root");
+    let d = karo_os::tempdir::TempDir::new("guard-pair-root");
     std::fs::create_dir_all(d.join(".tooling/session-claims")).unwrap();
     std::fs::create_dir_all(d.join(".clones/mine/.git")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
@@ -659,7 +659,7 @@ fn the_clone_is_the_sessions_else_the_cwds_tree() {
 // whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
 #[test]
 fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
-    let d = l7r_os::tempdir::TempDir::new("guard-pair-layout");
+    let d = karo_os::tempdir::TempDir::new("guard-pair-layout");
     let root = std::fs::canonicalize(d.path()).unwrap();
     let main = root.join("diagram");
     let common = main.join(".git");
@@ -677,13 +677,13 @@ fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_
     none.main_seam = Some(main.to_string_lossy().into_owned());
     // with no coordinator's entry, no layout is seen: a checkout without a `.clones/` is not main's tree
     assert_eq!(find_root(&none, &main), Some((main.clone(), false)));
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(find_root(&none, &main), Some((main.clone(), true)));
     assert_eq!(
         find_root(&none, &tree.join("rust")),
@@ -753,7 +753,7 @@ fn a_gate_not_built_skips_the_review_checks() {
 fn a_lookup_is_asked_of_the_running_build_where_the_tree_has_no_launcher() {
     let f = Fixture::new("kept", "Bash", &json!({}));
     let kept = f.clone.join("kept");
-    l7r_os::testkit::tools_elsewhere(&f.clone, &kept);
+    karo_os::testkit::tools_elsewhere(&f.clone, &kept);
     launcher(&kept.join(GATE), |words| says(0, &words.join(" ")));
     let e = Event {
         name: "PreToolUse".to_owned(),

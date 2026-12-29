@@ -1,9 +1,9 @@
 // A TASK'S LATER COMMITS EJECTED WITH ITS HAND-IN are its one repair's, laid back with it in their order. The ejection is the land crate's
 // (`eject_revert::eject`), in the lane's tree. The ejection of a promoted task, its revert read whole, is `fix.rs`'s walk.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land_base::testkit::hook;
-use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_land_base::testkit::hook;
+use karo_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
 
 use super::{World, STAGING, WORK};
 
@@ -12,8 +12,8 @@ use super::{World, STAGING, WORK};
 // the tree the eject took out.
 #[test]
 fn a_task_s_later_commits_ejected_with_its_hand_in_are_laid_back_by_its_one_repair() {
-    use l7r_gate_core::ci::fixtures::put;
-    use l7r_gate_land_carry::carry::apply::{apply, Applied};
+    use karo_gate_core::ci::fixtures::put;
+    use karo_gate_land_carry::carry::apply::{apply, Applied};
 
     let w = World::new("flow-eject-rounds");
     let lane = w.lane();
@@ -48,7 +48,7 @@ fn a_task_s_later_commits_ejected_with_its_hand_in_are_laid_back_by_its_one_repa
     let tree = w.tip(&format!("{STAGING}^{{tree}}"));
     assert_ne!(tree, whole);
     // one open repair, the task's own, naming every commit in its order
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(open[0].tasks, ["T01"]);
     assert_eq!(open[0].changes, changes);
@@ -65,7 +65,7 @@ fn a_task_s_later_commits_ejected_with_its_hand_in_are_laid_back_by_its_one_repa
 // task put it, however many they are.
 #[test]
 fn the_folder_of_the_record_a_task_moved_stays_moved_when_the_task_is_ejected() {
-    use l7r_gate_core::ci::fixtures::put;
+    use karo_gate_core::ci::fixtures::put;
 
     let w = World::new("flow-eject-moved-record");
     let lane = w.lane();
@@ -110,7 +110,7 @@ fn the_folder_of_the_record_a_task_moved_stays_moved_when_the_task_is_ejected() 
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
 #[test]
 fn a_hand_in_that_moves_staging_under_an_ejection_stays_and_the_revert_goes_on_top_of_it() {
-    use l7r_gate_core::ci::fixtures::put;
+    use karo_gate_core::ci::fixtures::put;
 
     let w = World::new("flow-eject-moved");
     let lane = w.lane();

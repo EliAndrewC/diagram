@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, pool_of, words};
 use crate::builder_tree::run;
@@ -53,7 +53,7 @@ fn a_hand_release_is_refused_while_a_process_stands_in_the_tree() {
         "9001 T01"
     );
     // the asker standing in the tree is its own builder: freed
-    process(&e.proc, std::process::id(), "l7r-gate", &b1, 901);
+    process(&e.proc, std::process::id(), "karo-gate", &b1, 901);
     let own = run(&words(&["release", "T01", "9001-x"]), &root, &e);
     assert_eq!(own.code, 0, "{}", own.stderr);
     std::fs::remove_dir_all(e.proc.join(std::process::id().to_string())).unwrap();
@@ -108,7 +108,7 @@ fn a_hand_release_is_refused_while_a_running_agent_s_brief_names_the_tree() {
     let r = run(&words(&["take", "T01", "9001-x"]), &root, &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let b1 = dir.join("repo/.worktrees/b1");
-    let project = e.config.join("projects/-diagram");
+    let project = e.config.join("projects/-karo");
     put(
         &project,
         "s1.jsonl",
@@ -216,8 +216,8 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
         "{}",
         based.stderr
     );
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/base/9001-T01"]), head);
-    let started = l7r_text::builder_pool::started(&common_of(&root), &b1).unwrap();
+    assert_eq!(git(&root, &["rev-parse", "refs/karo/base/9001-T01"]), head);
+    let started = karo_text::builder_pool::started(&common_of(&root), &b1).unwrap();
     assert_eq!(
         (started.start.as_str(), started.base.as_str()),
         ("develop", head.as_str())

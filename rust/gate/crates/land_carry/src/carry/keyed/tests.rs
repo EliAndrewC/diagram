@@ -25,7 +25,7 @@ fn words(w: &[&str]) -> Vec<String> {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     assert_eq!(kind(MESSAGES), Some(Kind::Rows { heading: true }));
     assert_eq!(kind("specs/task-map.tsv/notes.md"), None);
     let glossary = "ledgers/interactive/assets/glossary.json";
@@ -38,10 +38,10 @@ fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn the_claims_files_go_by_the_claims_own_rules() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let row = |day: &str| format!("{{\n \"k\": {{\n  \"date\": \"{day}\"\n }}\n}}\n");
     // and the two files the project names of its own
-    let own = |key| l7r_project::here().file(key).unwrap();
+    let own = |key| karo_project::here().file(key).unwrap();
     for index in [INDEX, own("claims-index")] {
         let sides = [&*row("2026-12-01"), &row("2026-12-03"), &row("2026-12-02")];
         assert_eq!(done(index, sides), Ok(row("2026-12-03")));
@@ -90,7 +90,7 @@ fn a_tables_rows_are_each_the_side_that_changed_it() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn an_objects_records_are_merged_and_one_both_changed_stops() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let sides = [
         "{}",
         "{\"b\": {\"def\": \"B\"}}",
@@ -195,7 +195,7 @@ fn an_entry_both_changed_and_two_new_orders_stop() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
-    let dir = l7r_os::tempdir::TempDir::new("l7r-keyed-driver");
+    let dir = karo_os::tempdir::TempDir::new("karo-keyed-driver");
     let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
     let run = |path: &str, sides: [&str; 3]| {
         let files = [at("o"), at("a"), at("b")];

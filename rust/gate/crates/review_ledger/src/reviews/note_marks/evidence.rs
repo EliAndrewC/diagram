@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::spec_dir::found;
+use karo_gate_core::spec_dir::found;
 
 // Where the decisions and the lists stand.
 const PROCESS: &str = "docs/process";

@@ -1,8 +1,8 @@
 // A crate with too many tests on the real git, which promotion's run said and did not hold (`snapshot/git_tests.rs`), filed as one task, the
 // filing program a stand-in.
 
-use l7r_lane_facts::watch_filing::waiting;
-use l7r_os::testkit::says;
+use karo_lane_facts::watch_filing::waiting;
+use karo_os::testkit::says;
 
 use super::again::{batch, filer, on_staging};
 use super::*;

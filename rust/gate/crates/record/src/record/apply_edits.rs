@@ -1,6 +1,6 @@
 // PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles
 //
-// Apply the ready-made edits a check agent's report ends its findings with: `l7r-gate record apply-edits` (`make apply-edits`).
+// Apply the ready-made edits a check agent's report ends its findings with: `karo-gate record apply-edits` (`make apply-edits`).
 //
 // - An EDIT block is applied only where its old text occurs exactly once in a record file or a pop-up's file.
 // - A GLOSSARY block reserves its file under the host-wide lock ([`super::reserve`]).
@@ -15,13 +15,13 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
+use karo_base::number_ranges;
+use karo_hooks::guards::house_style_hooks::americanize_within;
+use karo_text::env::Rooted;
+use karo_text::py_text::{repr, strip};
+use karo_text::pyjson::{dumps, py_str};
 use l7r_gate_research::prepass::prepass_words;
 use l7r_gate_research::pyre::py;
-use l7r_hooks::guards::house_style_hooks::americanize_within;
-use l7r_text::env::Rooted;
-use l7r_text::py_text::{repr, strip};
-use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
 
 use super::reserve::{reserve, Ask, Refused};
@@ -38,13 +38,13 @@ const ROOTS: [&str; 4] = [RECORD, MODALS, SHEET_MODALS, MODAL_FILES];
 const TERMS: &str = "map-data/interactive/assets/glossary/";
 
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"(?sm)^(?P<ind>[ \t]*)EDIT[ \t]+(?:\((?P<cat>[A-Za-z][A-Za-z -]*)\)[ \t]+)?`?(?P<path>[^\n`]+?)`?[ \t]*\n\k<ind><<<\n(?P<old>.*?)\n\k<ind>===\n(?:(?P<new>.*?)\n)??\k<ind>>>>[ \t]*$",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static GLOSSARY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_gate_core::record::re(
+    karo_gate_core::record::re(
         r"(?m)^[ \t]*GLOSSARY[ \t]+(?P<term>[^|\n]+?)[ \t]*\|[ \t]*(?P<variants>[^|\n]*?)[ \t]*\|[ \t]*(?P<def>[^\n]+?)[ \t]*$",
     )
 });
@@ -312,7 +312,7 @@ fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
     let mut have = HashSet::new();
     for path in number_ranges::listed(&root.join(TERMS)) {
         if path.extension().is_some_and(|x| x == "json") {
-            let data: Value = l7r_text::pyjson::loads(&read(&path)?)
+            let data: Value = karo_text::pyjson::loads(&read(&path)?)
                 .map_err(|e| format!("JSONDecodeError: {e}"))?;
             let t = data.get("term").map_or_else(String::new, |v| {
                 v.as_str().map(str::to_lowercase).unwrap_or_default()
@@ -339,7 +339,7 @@ fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
         url: "",
         tags: "",
         command: std::env::args().collect::<Vec<_>>().join(" "),
-        var: &l7r_maps_record::consulted::var,
+        var: &karo_maps_record::consulted::var,
     };
     match reserve(&ask) {
         Ok(path) => Ok(format!(
@@ -373,7 +373,7 @@ fn touched_questions(found: &[Block]) -> Vec<String> {
 
 // Whether `root` is a repository's top level.
 fn is_repo(root: &Path) -> bool {
-    let (ok, top) = l7r_gate_core::cohort::git(root, &["rev-parse", "--show-toplevel"]);
+    let (ok, top) = karo_gate_core::cohort::git(root, &["rev-parse", "--show-toplevel"]);
     ok && l7r_gate_research::resolve(Path::new(strip(&top))) == l7r_gate_research::resolve(root)
 }
 
@@ -390,7 +390,7 @@ fn usage(e: &str) -> Reply {
     }
 }
 
-// `l7r-gate record apply-edits <report> [--root R] [--skip 2,5] [--dry-run]`.
+// `karo-gate record apply-edits <report> [--root R] [--skip 2,5] [--dry-run]`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_in(args, &Rooted::process(cwd))
@@ -424,12 +424,12 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
     };
     // an EDIT line the parser cannot read refuses the whole reply before any block is applied or settled, since the round
     // would otherwise settle with a fix left out
-    let unread = l7r_check_rounds::checks::reply::unread_edits(&report);
+    let unread = karo_check_rounds::checks::reply::unread_edits(&report);
     if !unread.is_empty() {
-        return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", l7r_check_rounds::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
+        return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", karo_check_rounds::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
     }
     let found = blocks(&report);
-    let form = l7r_text::py_text::py_lines(&report)
+    let form = karo_text::py_text::py_lines(&report)
         .into_iter()
         .map(strip)
         .find(|l| !l.is_empty())

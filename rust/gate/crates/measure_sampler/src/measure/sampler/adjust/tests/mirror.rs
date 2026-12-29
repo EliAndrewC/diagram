@@ -6,7 +6,7 @@
 use serde_json::json;
 
 use super::super::{decide, decide_owed, Adjuster, Lines, Owed, Reason, Seen, MEM_UP_S, QUIET_S};
-use l7r_lane::builder_auto;
+use karo_lane::builder_auto;
 
 // The span these records' rows cover.
 const WINDOW_S: u64 = 600;
@@ -77,7 +77,7 @@ fn another_reading_s_step_is_owed_to_it_beside_a_memory_step_still_owed() {
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_why() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-mirror");
+    let dir = karo_os::tempdir::TempDir::new("adjust-mirror");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     // a record with no `owed` or `mem_owed`: its why names the shared cap, so one step is owed
@@ -112,7 +112,7 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-mirror-line");
+    let dir = karo_os::tempdir::TempDir::new("adjust-mirror-line");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let at0: u64 = 1_796_183_915;
@@ -133,7 +133,7 @@ fn an_older_record_stepped_on_the_handout_s_reading_is_given_its_step_back() {
 
 #[test]
 fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-seed");
+    let dir = karo_os::tempdir::TempDir::new("adjust-seed");
     let file = dir.join("mem-samples.jsonl");
     let end: u64 = 1_796_200_000;
     let mut text = String::from("{\"utc\": \"a partial line\"\n");

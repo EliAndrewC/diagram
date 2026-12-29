@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::hands::{self, Real};
@@ -22,7 +22,7 @@ struct World {
 fn executable(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     // never written by this process: a file it wrote can be "Text file busy" while another test thread's fork holds it open
-    l7r_gate_core::write_executable(at, &format!("#!/bin/bash\n{text}"));
+    karo_gate_core::write_executable(at, &format!("#!/bin/bash\n{text}"));
 }
 
 // A `claude` under `home` that writes the prompt and then its reply to its session's transcript: `reply` is shell, `$turn` the turn's
@@ -42,7 +42,7 @@ echo '{"type":"user","timestamp":"2026-12-28T20:00:00Z","message":{"role":"user"
 impl World {
     fn new(tag: &str, reply: &str) -> Self {
         let w = Self {
-            dir: l7r_gate_core::checks::scratch(tag),
+            dir: karo_gate_core::checks::scratch(tag),
         };
         std::fs::create_dir_all(w.common()).unwrap();
         executable(&w.at("claude"), &claude(w.dir.path(), reply));
@@ -159,7 +159,7 @@ fn a_silent_agent_is_ended() {
 #[test]
 fn the_guard_routes_a_review_or_refuses_it_and_make_and_git_run_in_the_tree() {
     let w = World::new("cycle-guard", "");
-    let guard = w.at("tree/scripts/hooks/l7r-guard.sh");
+    let guard = w.at("tree/scripts/hooks/karo-guard.sh");
     let ask = || w.with(LONG, |h| h.routed("MODE 2: x"));
     executable(&guard, "cat > \"${0%/scripts/*}/call\"");
     assert_eq!(
@@ -190,11 +190,11 @@ fn the_guard_routes_a_review_or_refuses_it_and_make_and_git_run_in_the_tree() {
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     std::fs::remove_file(&guard).unwrap();
     let tools = w.at("tools");
-    l7r_text::env::set("L7R_TOOLS_DIR", &tools);
-    assert!(ask().unwrap_err().contains("l7r-guard.sh: "));
+    karo_text::env::set("KARO_TOOLS_DIR", &tools);
+    assert!(ask().unwrap_err().contains("karo-guard.sh: "));
     executable(
-        &tools.join("good/scripts/hooks/l7r-guard.sh"),
-        "echo \"for $L7R_PROJECT_TREE\" >&2; exit 2",
+        &tools.join("good/scripts/hooks/karo-guard.sh"),
+        "echo \"for $KARO_PROJECT_TREE\" >&2; exit 2",
     );
     assert_eq!(
         ask().unwrap_err(),
@@ -227,7 +227,7 @@ fn an_ask_is_laid_down_once_a_feature() {
     assert!(lay(&ASKED).stderr.contains("already stands"));
     assert_eq!(ask::of(&ask::all(&w.common())[0]).heading, "The GM");
     let held = World::new("cycle-ask-held", "");
-    std::fs::write(held.common().join("l7r-spec-cycle"), "").unwrap();
+    std::fs::write(held.common().join("karo-spec-cycle"), "").unwrap();
     assert_eq!(ask::cli(&held.common(), &vars(&ASKED), NOW).code, 1);
 }
 
@@ -242,11 +242,14 @@ fn the_runner_starts_an_ask_and_says_its_end() {
     for (does, line) in [spoke, ("sleep 1", "it ended with no line of report")] {
         let w = World::new("cycle-sweep", "");
         let (common, env, proc) = (w.common(), w.env(), Path::new("/proc"));
-        let home = l7r_text::layout::Layout::from_common(&common).coordinator();
+        let home = karo_text::layout::Layout::from_common(&common).coordinator();
         std::fs::create_dir_all(&home).unwrap();
         // told the coordinator's tree, which has no launcher of its own
         // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-        let told = format!("[ \"$L7R_PROJECT_TREE\" = '{}' ] || exit 1", home.display());
+        let told = format!(
+            "[ \"$KARO_PROJECT_TREE\" = '{}' ] || exit 1",
+            home.display()
+        );
         executable(&w.at("cycle"), &format!("{told}\n{does}"));
         let at = At {
             common: &common,
@@ -285,7 +288,7 @@ fn a_cycle_runs_from_its_ask_to_its_line() {
     let go = |env: &(dyn Fn(&str) -> Option<String> + Sync)| hands::cli(&common, env, "900").stdout;
     assert!(go(&env).contains("no ask of this feature stands"));
     assert_eq!(ask::cli(&common, &vars(&ASKED), NOW).code, 0);
-    let home = l7r_text::layout::Layout::from_common(&common).coordinator();
+    let home = karo_text::layout::Layout::from_common(&common).coordinator();
     std::fs::create_dir_all(&home).unwrap();
     assert!(go(&env).contains("no tree"));
     let tree = home.with_file_name("paperwork-spec-cycle-900");
@@ -295,7 +298,7 @@ fn a_cycle_runs_from_its_ask_to_its_line() {
     let spec = tree.join("specs/open/features/900-x");
     std::fs::create_dir_all(&spec).unwrap();
     std::fs::write(spec.join("spec.md"), "# x\n").unwrap();
-    executable(&tree.join("scripts/hooks/l7r-guard.sh"), "cat > /dev/null");
+    executable(&tree.join("scripts/hooks/karo-guard.sh"), "cat > /dev/null");
     let targets = "plan-delta:\n\t@echo \"no block of 900-x's plan is owed a review\"\nfile-staged ledger-owed:\n\t@true\n";
     std::fs::write(tree.join("Makefile"), targets).unwrap();
     assert!(go(&|_| None).contains("no program to start an agent with"));

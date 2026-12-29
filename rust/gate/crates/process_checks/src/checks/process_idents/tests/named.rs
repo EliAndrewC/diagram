@@ -102,7 +102,7 @@ fn a_task_s_plan_section_and_brief_are_read() {
         &format!("{DIR}/plan.md"),
         "# Plan\n\n### T84 (the escape)\n\n- item 4\n\n### T85 (the replay)\n\n- 206 escapes\n",
     );
-    let agents = root.join(".git/l7r-lane/agents");
+    let agents = root.join(".git/karo-lane/agents");
     std::fs::create_dir_all(&agents).unwrap();
     for (name, text) in [
         (
@@ -125,7 +125,7 @@ fn a_task_s_plan_section_and_brief_are_read() {
         &said,
         &[
             "- 243 T84's plan section (specs/open/features/243-some-feature/plan.md):\n\n````text\n### T84 (the escape)\n\n- item 4\n````\n",
-            "- 243 T84's brief (l7r-lane/agents/run-243-T84-2026-12-17T010000Z.log.prompt):\n\n````text\nthe newer brief\n````\n",
+            "- 243 T84's brief (karo-lane/agents/run-243-T84-2026-12-17T010000Z.log.prompt):\n\n````text\nthe newer brief\n````\n",
             "- 243 T85's plan section (specs/open/features/243-some-feature/plan.md):",
             "- T99's plan section: the entry names no feature for it\n",
         ],
@@ -149,7 +149,7 @@ fn a_task_s_plan_section_and_brief_are_read() {
             "- standalone S2 (specs/open/standalone-tasks/S2.md): - [ ] S2 [touches: none] two\n",
             "- standalone S2's plan section (specs/open/standalone-tasks/",
             "- item 5\n",
-            "- standalone S2's brief (l7r-lane/agents/run-standalone-S2-2026-12-17T010000Z.log.prompt):\n\n````text\nits brief",
+            "- standalone S2's brief (karo-lane/agents/run-standalone-S2-2026-12-17T010000Z.log.prompt):\n\n````text\nits brief",
         ],
     );
     // a brief from before the lane kept them

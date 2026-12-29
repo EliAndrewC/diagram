@@ -1,6 +1,6 @@
 // What a reader wants of an append-only log, kept as the log grows. The lane's log and the pool's run to megabytes, the pool-idle
 // Stop hook reads them at each Stop, and many of their lines are read by nothing in it. So which lines a reader can use is kept
-// at `<common>/l7r-cache/kept-<log>-<stamp>.idx`, each such line's byte span and the offset scanned to; a reading scans only the
+// at `<common>/karo-cache/kept-<log>-<stamp>.idx`, each such line's byte span and the offset scanned to; a reading scans only the
 // bytes appended since, then parses the kept lines alone.
 //
 // A rewritten log is read afresh: one of another inode, one shorter than its kept offset, or one whose last kept bytes changed is
@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 // The kept index's directory under the git common directory.
-pub const CACHE: &str = "l7r-cache";
+pub const CACHE: &str = "karo-cache";
 
 // The bytes before the kept offset whose hash tells an appended log from a rewritten one. A GUESS: a rewrite that keeps the
 // inode, a length no shorter and these bytes is read as growth.
@@ -108,11 +108,11 @@ pub fn text_kept_without(
     for (s, e) in cut(unended, tokens, key.as_deref()) {
         text.extend_from_slice(&unended[s..e]);
     }
-    l7r_text::lossy::owned(text)
+    karo_text::lossy::owned(text)
 }
 
 // A reader's facts, folded as the log grows: the state `S` that `fold` makes of `file`'s lines holding one of `tokens`, in order.
-// It is kept at `<common>/l7r-cache/fold-<log>-<name>-<stamp>.json` with the offset folded to, and each reading folds only the
+// It is kept at `<common>/karo-cache/fold-<log>-<name>-<stamp>.json` with the offset folded to, and each reading folds only the
 // complete lines appended since. A rewritten log is folded afresh from its start, as [`text_kept`] reads one, and so is a kept
 // state that does not parse: a torn file, or `S` of another shape, which is why `name` should carry its version. An unended last
 // line is folded into the state returned and never kept, so it is folded again when it ends. The default state for a missing
@@ -321,7 +321,7 @@ fn write_atomic(at: &Path, bytes: &[u8]) {
     let _ = at
         .parent()
         .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| l7r_os::file_swap::put(at, bytes));
+        .and_then(|()| karo_os::file_swap::put(at, bytes));
 }
 
 #[cfg(test)]

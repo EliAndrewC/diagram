@@ -25,12 +25,12 @@ use std::path::Path;
 use fancy_regex::Regex;
 
 use super::{marks, path_write, program_of, quoted, substituted, Env, Known, Program, Write};
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 pub(super) mod files;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 // Each pattern is built only for a text that could match it (`Lazy`): its gate is the literals one of which every match holds, or none
@@ -128,7 +128,7 @@ static LITERAL: Lazy = Lazy::new(
 );
 static READ_MODE: Lazy = Lazy::new(|_| true, || re(r"^[rbtU]*$"));
 static ANY_MODE: Lazy = Lazy::new(|_| true, || re(r"^[rbtUwax+]*$"));
-// An import where a statement can start: a line, after `;`, or after a compound statement's `:` (`try: import l7r`).
+// An import where a statement can start: a line, after `;`, or after a compound statement's `:` (`try: import karo`).
 static IMPORT: Lazy = Lazy::new(
     |t| t.contains("import"),
     || re(r"(?m)(?:^|[;:])\s*import\s+([^;\n#]+)"),

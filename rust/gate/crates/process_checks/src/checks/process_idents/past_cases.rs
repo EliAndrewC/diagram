@@ -10,15 +10,15 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::scatter;
-use l7r_gate_plan::plan::questions::past_cases::{said_of, Past, LOG};
-use l7r_gate_plan::plan::questions::{changes_a_rule, CHANGE};
-use l7r_gate_plan::plan::rule;
-use l7r_records::features::change_block::TITLES;
-use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::task_file::{listed, Listed};
-use l7r_records::features::task_view::WITHDRAWN;
-use l7r_text::names::STANDALONE;
+use karo_gate_core::scatter;
+use karo_gate_plan::plan::questions::past_cases::{said_of, Past, LOG};
+use karo_gate_plan::plan::questions::{changes_a_rule, CHANGE};
+use karo_gate_plan::plan::rule;
+use karo_records::features::change_block::TITLES;
+use karo_records::features::lookup::{features, At, Which};
+use karo_records::features::task_file::{listed, Listed};
+use karo_records::features::task_view::WITHDRAWN;
+use karo_text::names::STANDALONE;
 
 use super::finished::said;
 use super::looks::take::{promoted, rows, utc};
@@ -81,8 +81,8 @@ fn answer(file: &Listed, all: &[Listed]) -> Option<Past> {
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
 #[must_use]
 pub fn report(root: &Path, count: bool) -> Outcome {
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
-    let develop = l7r_os::work_base::of(root);
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let develop = karo_os::work_base::of(root);
     let Some(since) = asked_since(root, &common) else {
         return Outcome::out(
             "UNANSWERED 0 REASKED 0 COUNTED 0: develop does not hold the question yet\n".to_owned(),

@@ -58,7 +58,7 @@ printf '%s\n' '{"type":"user","origin":{"kind":"task-notification"},"message":{"
 run "" '{"command":"bash /x/mend.sh","run_in_background":true}'
 if [ "$RC" -eq 2 ] && grep -qF 'make desk ASK="' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: one more job should go to the desk, got rc=$RC: $OUT"; fi
 # a call moved to the background at the cap is a job from then on (S2508)
-rm "$C/.git/l7r-lane/wake-kept"
+rm "$C/.git/karo-lane/wake-kept"
 jq -nc --arg cwd "$C" '{hook_event_name:"PostToolUse",tool_name:"Bash",tool_input:{command:"bash /x/slow.sh"},tool_response:{backgroundTaskId:"b7"},session_id:"s1",cwd:$cwd}' | "$HOOK" PostToolUse >/dev/null 2>&1
 run "" '{"command":"bash /x/next.sh","run_in_background":true}'
 if [ "$RC" -eq 2 ] && grep -qF 'make desk ASK="' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: a job after a moved call should go to the desk, got rc=$RC: $OUT"; fi

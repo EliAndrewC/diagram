@@ -12,7 +12,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: 
 source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/set-down-hooks.sh"
-SETDOWN="$HERE/../../scripts/gates/l7r-gate.sh"  # `l7r-gate set-down`, set-down.py's port (feature 449 T135)
+SETDOWN="$HERE/../../scripts/gates/karo-gate.sh"  # `karo-gate set-down`, set-down.py's port (feature 449 T135)
 T=$(mktemp -d)
 GUARD_LOG_DIR="$T/log"; export GUARD_LOG_DIR
 USAGE_CAP_DIR="$T/cap"; export USAGE_CAP_DIR  # never the real session's cap
@@ -200,10 +200,10 @@ printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": [{"id": "b9",
 # once that file stands - a line made beforehand, one write. The 3 s wait is all the clock left: one `cat` against it.
 jq -nc '{"type": "user", "message": {"content": "the GM answers"}}' > "$T/answer14"
 ( n=0; until [ -e "$L/.git/idle-listed/s14.json" ] || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n + 1)); done; cat "$T/answer14" >> "$T/trL.jsonl" ) &
-rc=$(printf '{"session_id": "s14", "cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | L7R_IDLE_CHECK_SECS=3 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)
+rc=$(printf '{"session_id": "s14", "cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | KARO_IDLE_CHECK_SECS=3 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)
 wait
 [ "$rc" = 0 ] && [ ! -s "$T/err" ] && ok "a prompt while it waited: silent, that turn's Stop arms the next" || no "turned" "rc=$rc $(cat "$T/err")"
-rc=$(printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | L7R_IDLE_CHECK_SECS=1 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)
+rc=$(printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | KARO_IDLE_CHECK_SECS=1 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)
 [ "$rc" = 2 ] && grep -q "make set-down F=449" "$T/err" && ok "idle through its wait: the block, exit 2 (asyncRewake wakes the session)" || no "idle" "rc=$rc $(cat "$T/err")"
 
 echo "set-down-hooks: $PASS passed, $FAIL failed"

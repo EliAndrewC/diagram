@@ -8,13 +8,13 @@ use super::super::progress::{self, Tier};
 use super::super::twice::{self, live, Build, Count};
 use super::super::{lines, record, reply, stamp};
 use super::{flags, line, Words, ANSWER};
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 // PROCESS: NONE - the runs before it that the fourth question shows
 const BEFORE: usize = 5;
 // PROCESS: NONE - the last answers the sixth question shows
 const ANSWERS: usize = 3;
-// How `make slow-run RUN=` hands the run on: the wrapper `scripts/gates/l7r-gate.sh` sets a `RUN` of its own, so that name would reach
+// How `make slow-run RUN=` hands the run on: the wrapper `scripts/gates/karo-gate.sh` sets a `RUN` of its own, so that name would reach
 // here as the path of this program.
 const RUN: &str = "SLOW_RUN";
 
@@ -189,13 +189,13 @@ impl Env<'_> {
 #[must_use]
 pub fn output(common: &Path, named: &twice::Named, clone: &str, start: f64) -> Option<String> {
     if named.tier.is_some() {
-        let attempts = l7r_text::names::lane_dir(common).join(crate::ask::ATTEMPTS);
+        let attempts = karo_text::names::lane_dir(common).join(crate::ask::ATTEMPTS);
         return progress::live::attempt(&attempts, &named.run).map(|(_, text)| text);
     }
     live::kept_output(Path::new(clone), start)
 }
 
-// `l7r-gate lane watchdog slow-run` (`make slow-run`) at `now`, the event logs in `events`: the figures of RUN= or, with none named, of
+// `karo-gate lane watchdog slow-run` (`make slow-run`) at `now`, the event logs in `events`: the figures of RUN= or, with none named, of
 // the run flagged last, else the last run of a tier; with CAUSE= its answer recorded, with MARK= its mark.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.slow_run_answered`
 #[must_use]

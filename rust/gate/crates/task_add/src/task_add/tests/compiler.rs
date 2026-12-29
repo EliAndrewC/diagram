@@ -1,8 +1,8 @@
 // `make task-add` asks what of a task needs a compiler: a filing where nothing does is made a `docs` task, which a builder that compiles
 // nothing takes, and a long part that needs none is sent off as a task of its own.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

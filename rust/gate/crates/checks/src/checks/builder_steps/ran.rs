@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_rustc_base::blanked;
+use karo_gate_rustc_base::blanked;
 
 const HAND_IN: &str = "rust/gate/crates/land_hand_in/src";
 const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
@@ -56,7 +56,7 @@ pub(super) struct Ran {
 
 // Each first group `pattern` captures in `text`.
 fn found(pattern: &str, text: &str) -> Vec<String> {
-    let of = l7r_text::regex::build(pattern).expect("a pattern of this file");
+    let of = karo_text::regex::build(pattern).expect("a pattern of this file");
     of.captures_iter(text)
         .map_while(Result::ok)
         .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))
@@ -76,7 +76,7 @@ impl Tree<'_> {
     fn text(&self, rel: &str) -> Result<String, String> {
         match self.old {
             Some((rev, moved)) if moved.iter().any(|m| m == rel) => {
-                Ok(l7r_gate_core::record::repo::git_show(self.root, rev, rel).unwrap_or_default())
+                Ok(karo_gate_core::record::repo::git_show(self.root, rev, rel).unwrap_or_default())
             }
             _ => read(&self.root.join(rel)),
         }
@@ -210,17 +210,17 @@ fn brief(tree: Tree) -> Result<Told, String> {
 // `rev` lacked, and each of those files that grew. Pages are not among them: [`page`] is asked of each.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
 pub(super) fn added(root: &Path, rev: &str) -> Result<Ran, String> {
-    use l7r_gate_core::record::repo::{git_out, git_show};
+    use karo_gate_core::record::repo::{git_out, git_show};
     let brief_top = format!("{BRIEF}.rs");
     let specs = [HAND_IN, BRIEF, &brief_top, "docs", RECIPES[0], RECIPES[1]];
-    let since = l7r_base::untracked::since(root, rev);
+    let since = karo_base::untracked::since(root, rev);
     let mut args = vec!["diff", "--name-only", "--no-renames"];
     args.extend(since.iter().map(String::as_str));
     args.push("--");
     args.extend(specs);
     let named = git_out(root, &args);
     let mut moved: Vec<String> = named.lines().map(str::to_owned).collect();
-    moved.extend(l7r_base::untracked::under(root, &specs));
+    moved.extend(karo_base::untracked::under(root, &specs));
     let mut ran = Ran::default();
     if moved.is_empty() {
         return Ok(ran);
@@ -274,7 +274,7 @@ pub(super) fn page(text: &str) -> Told {
 // The code of a source, its comments and the tests at its end left out.
 fn code(text: &str) -> String {
     let own = text.split("#[cfg(test)]\nmod tests {").next();
-    l7r_gate_comments::comment_form::strip(own.unwrap_or_default()).unwrap_or_default()
+    karo_gate_comments::comment_form::strip(own.unwrap_or_default()).unwrap_or_default()
 }
 
 // The documents a source of the brief names, but for the pages every builder reads, which have rows of their own.
@@ -351,7 +351,7 @@ const LOG: &str = "measure event-log";
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
 fn recipe(text: &str) -> BTreeSet<String> {
     // the gate is asked by its path, or through a function of the recipe that hands its words on to it; a body may hold `}` of its own
-    let mut askers = vec![r#""\$g""#.to_owned(), r#"l7r-gate\.sh"?"#.to_owned()];
+    let mut askers = vec![r#""\$g""#.to_owned(), r#"karo-gate\.sh"?"#.to_owned()];
     askers.extend(
         found(r#"\b(\w+)\(\) *\{(?:(?!\(\) *\{).)*?"\$g" "\$@""#, text)
             .iter()
@@ -376,7 +376,7 @@ fn recipe(text: &str) -> BTreeSet<String> {
         }
     }
     for script in found(r"(scripts/[\w./-]+\.sh)", text) {
-        if script != "scripts/gates/l7r-gate.sh" {
+        if script != "scripts/gates/karo-gate.sh" {
             out.insert(format!("builder-checks: {script}"));
         }
     }
@@ -429,7 +429,7 @@ mod tests {
     // Asserts BUILDER_STEP_WEIGHED.row_judged.
     #[test]
     fn a_recipe_s_verbs_its_listed_steps_and_its_other_scripts_are_its_steps() {
-        let text = "g=\"$top/scripts/gates/l7r-gate.sh\"; \"$g\" rust format --changed; X=1 \"$g\" check file-scale .; \\\n\
+        let text = "g=\"$top/scripts/gates/karo-gate.sh\"; \"$g\" rust format --changed; X=1 \"$g\" check file-scale .; \\\n\
             for step in \"test --reaching\" \"check --dependents\" lint ; do \"$g\" rust $step; done; bash scripts/new/step.sh";
         let want = set(&[
             "builder-checks: rust format",

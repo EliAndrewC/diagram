@@ -3,7 +3,7 @@
 // bisection starts, marked `unnamed`; the bisection goes on, and its ejection is owed as any other. A snapshot of one change says
 // nothing here: no prefix is run, and the ejection's line follows at once.
 
-use l7r_lane::lane_log::promotion::UNNAMED;
+use karo_lane::lane_log::promotion::UNNAMED;
 use serde_json::json;
 
 use super::{line, short, tip, Snap, Tier, RED};

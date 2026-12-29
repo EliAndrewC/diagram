@@ -7,10 +7,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_text::py_text::py_lines;
+use karo_text::py_text::py_lines;
 
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"(?sm)^(?P<ind>[ \t]*)EDIT[ \t]+(?:\((?P<cat>[A-Za-z][A-Za-z -]*)\)[ \t]+)?`?(?P<path>[^\n`]+?)`?[ \t]*\n\k<ind><<<\n(?P<old>.*?)\n\k<ind>===\n(?P<new>.*?)\n?\k<ind>>>>[ \t]*$",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -244,23 +244,23 @@ mod tests {
     use super::{
         blocks, categorized, factual, reply_file, reply_of, response_text, unread_edits, NO_EDIT,
     };
-    use l7r_os::testkit::dir;
+    use karo_os::testkit::dir;
 
     // An EDIT header or fence the parser does not read is named, never dropped: the category after the path, a bullet, bold, a fence at
     // another indent. A block that is read, prose naming EDIT and `EDITS:` are not named.
     #[test]
     fn an_edit_line_the_parser_cannot_read_is_named() {
         for (reply, line) in [
-            ("EDIT `l7r/m.md` (TRUTH)\n<<<\na\n===\nb\n>>>\n", 1),
-            ("note\n- EDIT l7r/m.md\n<<<\na\n===\nb\n>>>\n", 2),
-            ("**EDIT** `l7r/m.md`\n<<<\na\n===\nb\n>>>\n", 1),
-            ("EDIT l7r/m.md\n  <<<\na\n===\nb\n>>>\n", 1),
+            ("EDIT `karo/m.md` (TRUTH)\n<<<\na\n===\nb\n>>>\n", 1),
+            ("note\n- EDIT karo/m.md\n<<<\na\n===\nb\n>>>\n", 2),
+            ("**EDIT** `karo/m.md`\n<<<\na\n===\nb\n>>>\n", 1),
+            ("EDIT karo/m.md\n  <<<\na\n===\nb\n>>>\n", 1),
         ] {
             let (got, at) = (unread_edits(reply), format!("line {line}: "));
             assert!(!got.is_empty() && got[0].starts_with(&at), "{reply:?}");
             assert!(blocks(reply).is_empty(), "{reply:?}");
         }
-        let fine = "Two EDIT blocks follow.\nEDITS:\nEDIT (LINKS) `l7r/m.md`\n<<<\na\n===\nb\n>>>\n  EDIT l7r/n.md\n  <<<\n  c\n  ===\n  >>>\n";
+        let fine = "Two EDIT blocks follow.\nEDITS:\nEDIT (LINKS) `karo/m.md`\n<<<\na\n===\nb\n>>>\n  EDIT karo/n.md\n  <<<\n  c\n  ===\n  >>>\n";
         assert_eq!(unread_edits(fine), Vec::<String>::new());
         assert_eq!(blocks(fine).len(), 2);
     }
@@ -269,10 +269,10 @@ mod tests {
     // a real block beside it is still read; a bulleted header naming a path is still refused.
     #[test]
     fn the_contract_line_edit_none_is_not_an_unread_edit() {
-        let reply = "FIX 1 needs a source.\nEDIT: none - a source to find\n- EDIT: none - a choice for the GM\n**EDIT: none** - research\nEDIT `l7r/m.md`\n<<<\na\n===\nb\n>>>\n";
+        let reply = "FIX 1 needs a source.\nEDIT: none - a source to find\n- EDIT: none - a choice for the GM\n**EDIT: none** - research\nEDIT `karo/m.md`\n<<<\na\n===\nb\n>>>\n";
         assert_eq!(unread_edits(reply), Vec::<String>::new());
         assert_eq!(blocks(reply).len(), 1);
-        assert!(!unread_edits("- EDIT l7r/m.md\n<<<\na\n===\nb\n>>>\n").is_empty());
+        assert!(!unread_edits("- EDIT karo/m.md\n<<<\na\n===\nb\n>>>\n").is_empty());
     }
 
     // A real modal-form reply, byte for byte, with three findings ending `EDIT: none - <why>` beside three real blocks: it reads whole,
@@ -290,7 +290,7 @@ mod tests {
     // indented or bold - as no block.
     #[test]
     fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
-        let named = l7r_text::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
+        let named = karo_text::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
         // the plain word first: the pattern over every line of every agent file was most of the test's time
         let says_edit = |l: &str| l.to_ascii_lowercase().contains("edit");
         let agents =
@@ -464,11 +464,11 @@ mod tests {
     #[test]
     fn lines_split_as_python_splits_them() {
         assert_eq!(
-            l7r_text::py_text::py_lines("a\r\nb\u{2028}c\rd\ne"),
+            karo_text::py_text::py_lines("a\r\nb\u{2028}c\rd\ne"),
             ["a", "b", "c", "d", "e"]
         );
-        assert_eq!(l7r_text::py_text::py_lines("a\n"), ["a"]);
-        assert!(l7r_text::py_text::py_lines("").is_empty());
+        assert_eq!(karo_text::py_text::py_lines("a\n"), ["a"]);
+        assert!(karo_text::py_text::py_lines("").is_empty());
         // The byte scan against the char scan: every boundary, a CR at the end, and the characters that share a boundary's lead byte (C2,
         // E2 80) or end in its last byte, which split nothing.
         for text in [
@@ -479,7 +479,7 @@ mod tests {
             "plain\n\nlines\r\n\n",
             "a\r\r\nb\u{2028}\nc\x0b",
         ] {
-            let got = l7r_text::py_text::py_lines(text);
+            let got = karo_text::py_text::py_lines(text);
             assert_eq!(got, char_lines(text), "{text:?}");
         }
     }
@@ -497,12 +497,12 @@ mod tests {
     #[test]
     fn an_edit_s_category_is_read_off_its_header_and_its_path_stays_whole() {
         let reply =
-            "EDIT (LINKS) `l7r/m.md`\n<<<\na\n===\nb\n>>>\nEDIT l7r/n.md\n<<<\nc\n===\nd\n>>>\n";
+            "EDIT (LINKS) `karo/m.md`\n<<<\na\n===\nb\n>>>\nEDIT karo/n.md\n<<<\nc\n===\nd\n>>>\n";
         let got = categorized(reply);
-        assert_eq!(got[0].0, "l7r/m.md");
+        assert_eq!(got[0].0, "karo/m.md");
         assert_eq!(got[0].3, "LINKS");
         assert_eq!(got[1].3, "");
-        assert_eq!(blocks(reply)[0].0, "l7r/m.md");
+        assert_eq!(blocks(reply)[0].0, "karo/m.md");
     }
 
     #[test]

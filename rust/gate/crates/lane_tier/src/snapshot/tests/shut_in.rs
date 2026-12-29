@@ -1,6 +1,6 @@
 // Promotion shut in by its own tool (`snapshot/red/shut_in.rs`), told with the command that ends it.
 
-use l7r_gate_land_base::branches;
+use karo_gate_land_base::branches;
 use serde_json::json;
 
 use super::*;
@@ -131,7 +131,7 @@ fn a_red_with_a_repair_of_develop_s_open_is_not_told() {
     red_before(&w, "check-1", "rust/c test", &[&old]);
     let entry = json!({"utc": "2026-12-20T09:30:00Z", "repair": "r7", "feature": "", "tasks": [], "kind": "integrate",
         "ejected": [], "batch": "check-1", "why": "develop", "units": ["rust/c test"], "attempt": "/a"});
-    let queue = w.common.join("l7r-lane/repairs.jsonl");
+    let queue = w.common.join("karo-lane/repairs.jsonl");
     std::fs::write(queue, format!("{entry}\n")).unwrap();
     step_red(&w, "rust/c/src/bad.rs");
     assert_eq!(told(&w), Vec::<Value>::new());

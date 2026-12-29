@@ -11,10 +11,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_plan::plan::hand_fix::{self, unanswered};
-use l7r_gate_task_base::paperwork_tree;
-use l7r_paths::coordinator;
+use karo_gate_core::Reply;
+use karo_gate_plan::plan::hand_fix::{self, unanswered};
+use karo_gate_task_base::paperwork_tree;
+use karo_paths::coordinator;
 
 use super::super::branches::{short, STAGING};
 use super::super::common_dir;

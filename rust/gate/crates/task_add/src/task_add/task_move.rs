@@ -31,15 +31,15 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::sha256;
-use l7r_os::plan_text::{blocks, task_sections};
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::archive::{request, stage_paths};
-use l7r_records::features::lookup::{is_home_dir, place_of};
-use l7r_records::features::task_view;
-use l7r_records::features::tasks::{done_text, id_key};
-use l7r_records::features::{moved, review_record, successors, TASK_CAP, TASK_FILL};
-use l7r_text::py_text::is_task;
+use karo_base::sha256;
+use karo_os::plan_text::{blocks, task_sections};
+use karo_records::features::archive::plan_parts;
+use karo_records::features::archive::{request, stage_paths};
+use karo_records::features::lookup::{is_home_dir, place_of};
+use karo_records::features::task_view;
+use karo_records::features::tasks::{done_text, id_key};
+use karo_records::features::{moved, review_record, successors, TASK_CAP, TASK_FILL};
+use karo_text::py_text::is_task;
 use serde_json::{json, Value};
 
 use super::id::{count, next_id, next_standalone, reserve};
@@ -71,7 +71,7 @@ pub struct Settings<'a> {
     pub date: String,
     pub common: Option<PathBuf>,
     // The lane's open repair entries, the only ones [`records`] renames.
-    pub open_repairs: Vec<l7r_queue::builder_queue::repairs::Repair>,
+    pub open_repairs: Vec<karo_queue::builder_queue::repairs::Repair>,
     // the ids' keys of the tasks that stay where they are
     pub stay: BTreeSet<String>,
     // one named task alone ([`one`]): whole into the one feature given, its old file taken out, the waits that name it renamed
@@ -122,7 +122,8 @@ fn ids_from(first: &str, n: usize) -> Vec<String> {
 
 // The run list's tasks of feature `num`, in order (`477 T241:2` gives `T241`).
 fn run_list(common: Option<&Path>, num: &str) -> Vec<String> {
-    let text = common.and_then(|c| std::fs::read_to_string(c.join(l7r_lane::pool_hold::FILE)).ok());
+    let text =
+        common.and_then(|c| std::fs::read_to_string(c.join(karo_lane::pool_hold::FILE)).ok());
     let v: Value = text
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or(Value::Null);
@@ -380,7 +381,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     let mut repaired = 0;
     if let Some(common) = &s.common {
         // the run list and the holds, the priority's list and the GM's marks name their tasks alike
-        use l7r_lane::pool_hold;
+        use karo_lane::pool_hold;
         let _lists = pool_hold::lock::taken(common)?;
         for file in [
             pool_hold::FILE,
@@ -399,7 +400,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
                 )?;
             }
         }
-        l7r_lane::lane_log::write::edited(common, &mut |t: &str| {
+        karo_lane::lane_log::write::edited(common, &mut |t: &str| {
             let (new, n) =
                 records::repairs_text(t, &dir_name(d), &s.open_repairs, &m.moved, &m.dirs);
             repaired = n;
@@ -431,7 +432,7 @@ fn put_file(
         .map_err(|why| format!("{}: {}", b.file, why.join("; ")))?;
     let mut name = format!("{}.md", rewrite::whole_id(new.0, new.1));
     if !is_home_dir(dir) {
-        name = format!("{}/{name}", l7r_records::features::tasks::DIR);
+        name = format!("{}/{name}", karo_records::features::tasks::DIR);
     }
     let at = dir.join(&name);
     let folder = at.parent().unwrap_or(dir);
@@ -612,8 +613,8 @@ fn unreviewed(d: &Path, moved: &Moved, taken_out: bool) -> Result<(), String> {
 // The keys of the tasks of feature `num` that a builder's tree of the pool or a hand-in waiting on the lane holds, by the git common
 // directory `common`: another feature's task is named `<feature>:T<n>` there.
 pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
-    let trees = l7r_text::builder_pool::read(common);
-    let lane = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let trees = karo_text::builder_pool::read(common);
+    let lane = karo_lane::lane_wake::Reading::new(common.to_path_buf());
     let trees = trees.iter().map(|t| (&t.feature, &t.tasks));
     let waiting = lane.waiting().iter().map(|h| (&h.feature, &h.tasks));
     let mut out = BTreeSet::new();
@@ -631,14 +632,14 @@ pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
 
 // A further successor claimed by `make claim` from the repository at `root`: the directory it made.
 fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
-    let mut gate = l7r_os::kept_build::start(root);
+    let mut gate = karo_os::kept_build::start(root);
     let out = gate
         .args(["claim", "--", slug])
         .current_dir(root)
         .output()
         .map_err(|e| format!("{}: {e}", gate.get_program().display()))?;
     // where `make claim` made it, open or closed
-    let made = l7r_records::features::feature_dirs(&root.join("specs"))
+    let made = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|p| {
             p.file_name()
@@ -652,7 +653,7 @@ fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
     })
 }
 
-// `l7r-gate task-move <closing> [<successor> ...]`, or `--one <task> <from> <to>`, from `cwd`.
+// `karo-gate task-move <closing> [<successor> ...]`, or `--one <task> <from> <to>`, from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
@@ -708,10 +709,10 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         }
     }
     let claim = |slug: &str| claim_in(&root, slug);
-    let common = l7r_text::layout::common_dir(&root);
+    let common = karo_text::layout::common_dir(&root);
     let open_repairs = common
         .as_deref()
-        .map_or_else(Vec::new, l7r_queue::builder_queue::repairs::open);
+        .map_or_else(Vec::new, karo_queue::builder_queue::repairs::open);
     let s = Settings {
         fill: TASK_FILL,
         cap: TASK_CAP,

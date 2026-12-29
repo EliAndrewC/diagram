@@ -4,8 +4,8 @@
 // Much of it answers as Python does: what counts as whitespace or a letter, on which the record's patterns rest, how a number is rounded,
 // and the words of many refusals. A comment here therefore names the Python function whose behavior the code has.
 //
-// What the guards also need stands in `l7r_base`: a cited URL's id, the blocked-domain list, HTML escaping. The patterns of a stored
-// original and of its placeholder stand in `l7r_maps_record::units`.
+// What the guards also need stands in `karo_base`: a cited URL's id, the blocked-domain list, HTML escaping. The patterns of a stored
+// original and of its placeholder stand in `karo_maps_record::units`.
 //
 // There is no cache for the whole process. A reader takes the record's directory and a loaded [`record::questions::Record`], and a caller
 // that wants a result kept keeps it.
@@ -49,8 +49,8 @@ impl fmt::Display for Error {
     }
 }
 
-impl From<l7r_maps_record::blocked::Fault> for Error {
-    fn from(f: l7r_maps_record::blocked::Fault) -> Self {
+impl From<karo_maps_record::blocked::Fault> for Error {
+    fn from(f: karo_maps_record::blocked::Fault) -> Self {
         Self::new(f.kind, f.message)
     }
 }
@@ -60,9 +60,9 @@ pub type Result<T> = std::result::Result<T, Error>;
 // A pattern that the source spells out, compiled; one that does not compile is a bug here, so it panics.
 #[must_use]
 pub(crate) fn re(pattern: &str) -> fancy_regex::Regex {
-    // `l7r_text::regex` lifts the regex crate's limit of a million steps, past which a search fails instead of answering. The registry's
+    // `karo_text::regex` lifts the regex crate's limit of a million steps, past which a search fails instead of answering. The registry's
     // page is several megabytes, and a lazy scan from an `<em>` that no `</em>` closes runs to its end, past that limit.
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static DECIMAL: std::sync::LazyLock<fancy_regex::Regex> =
@@ -122,7 +122,7 @@ pub fn resolve(p: &std::path::Path) -> std::path::PathBuf {
 }
 
 // Python's `\s`, as a regex class body.
-pub(crate) use l7r_text::py_text::SPACE_CLASS;
+pub(crate) use karo_text::py_text::SPACE_CLASS;
 
 pub(crate) fn drop_all(pattern: &fancy_regex::Regex, text: &str) -> String {
     pattern.replace_all(text, "").into_owned()
@@ -141,7 +141,7 @@ pub(crate) fn caps<'t>(
 
 // A file read as Python's `open(encoding="utf-8").read()`: universal newlines, None where it cannot be read.
 pub(crate) fn read(path: &std::path::Path) -> Option<String> {
-    l7r_gate_core::record::read_text(path).ok()
+    karo_gate_core::record::read_text(path).ok()
 }
 
 // The JSON parsed, or what is wrong with it, in the JSON library's own words.
@@ -158,9 +158,9 @@ pub mod fixture;
 pub fn has_ext(name: &str, ext: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, e)| e == ext)
 }
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

@@ -2,7 +2,7 @@
 // both trees are listed, so a section that both moved stands in two of them and its task would be read twice. The resolution keeps
 // one copy, the first in the plan's reading order.
 
-use l7r_records::features::archive::plan_parts::{self, END, MARK};
+use karo_records::features::archive::plan_parts::{self, END, MARK};
 
 use super::super::super::tests::has;
 use super::{at_builder, carried_by_every_rule as carried, commit, git, layout};

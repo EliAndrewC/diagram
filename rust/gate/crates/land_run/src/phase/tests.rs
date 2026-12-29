@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
 use serde_json::Value;
 
 use super::super::tests::{fx, given, tool, Fx, NOTE};
@@ -13,7 +13,7 @@ use super::super::tests::{fx, given, tool, Fx, NOTE};
 // Every landing line in the tree's event logs, in the order written. Every log is read, since a line is filed in its task's
 // feature's log or else in the process's.
 fn every(root: &Path) -> Vec<Value> {
-    let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/l7r-events"))
+    let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/karo-events"))
         .into_iter()
         .flatten()
         .flatten()
@@ -117,7 +117,7 @@ fn a_clean_landing_writes_each_step_in_order_and_its_end() {
     assert!(at(end, "t1") <= at(&all[5], "t0"));
     assert_eq!(
         at(end, "t0"),
-        l7r_event_log::guards::event_log_hooks::now_stamp(began)
+        karo_event_log::guards::event_log_hooks::now_stamp(began)
     );
     assert_eq!(end["tasks"], serde_json::json!(["T1"]));
     assert_eq!(end["landed"], true);
@@ -190,7 +190,7 @@ fn the_lines_are_filed_in_the_landed_feature_even_unstarted() {
     std::fs::create_dir_all(fx.root.join("specs/open/features/450-other")).unwrap();
     put(&fx.root, "untracked.txt", "x");
     assert_eq!(landing(&fx, &["T1"]), Ok(2));
-    let log = std::fs::read_to_string(fx.root.join(".git/l7r-events/449-x.jsonl")).unwrap();
+    let log = std::fs::read_to_string(fx.root.join(".git/karo-events/449-x.jsonl")).unwrap();
     let filed: Vec<Value> = log
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -222,11 +222,11 @@ fn main_s_refusal_is_filed_by_its_feature_word() {
             " ",
             &super::super::scripts_of,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
-    let log = std::fs::read_to_string(fx.root.join(".git/l7r-events/449-x.jsonl")).unwrap();
+    let log = std::fs::read_to_string(fx.root.join(".git/karo-events/449-x.jsonl")).unwrap();
     assert!(log.contains("\"step\":\"end\""), "{log}");
 }
 
@@ -242,7 +242,7 @@ fn a_first_pass_that_raises_writes_code_one() {
 fn a_red_gate_writes_its_code_and_nothing_after_but_the_end() {
     let fx = fx("phase-red");
     fx.answer(
-        &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),
+        &format!("{} stamp --check origin/main", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
@@ -321,8 +321,8 @@ fn a_push_that_merged_is_a_landing_whatever_its_code() {
 fn a_landing_of_two_tasks_names_both_in_its_end() {
     let fx = fx("phase-two");
     put(&fx.root, "specs/open/features/449-x/report.md", "# r\n");
-    l7r_gate_core::ci::fixtures::git(&fx.root, &["add", "-A"]);
-    l7r_gate_core::ci::fixtures::git(&fx.root, &["commit", "-qm", "449-x: its report"]);
+    karo_gate_core::ci::fixtures::git(&fx.root, &["add", "-A"]);
+    karo_gate_core::ci::fixtures::git(&fx.root, &["commit", "-qm", "449-x: its report"]);
     fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "1");
     assert_eq!(landing(&fx, &["T1", "T2"]), Ok(1));
     assert_eq!(steps(&fx.root).last(), Some(&s("end", 1)));
@@ -345,7 +345,7 @@ fn main_s_refusals_write_an_end() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -357,7 +357,7 @@ fn main_s_refusals_write_an_end() {
             " ",
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -365,7 +365,7 @@ fn main_s_refusals_write_an_end() {
     assert_eq!(end_of(&fx.root)["code"], 2);
     let other = scratch("phase-main-none");
     put(&other, "x", "");
-    l7r_gate_core::ci::fixtures::git(&other, &["init", "-q"]);
+    karo_gate_core::ci::fixtures::git(&other, &["init", "-q"]);
     assert_eq!(
         super::super::main(
             &args(&["7", "T3"]),
@@ -373,7 +373,7 @@ fn main_s_refusals_write_an_end() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -381,7 +381,7 @@ fn main_s_refusals_write_an_end() {
 }
 
 fn gate(rest: &str) -> String {
-    format!("{} {rest}", tool("gates/l7r-gate.sh"))
+    format!("{} {rest}", tool("gates/karo-gate.sh"))
 }
 
 // An engine delta with no landing cohort, 8 GB free, whose stamp names `make done` (the second pass's own fixture, `named`).
@@ -459,13 +459,13 @@ fn the_make_target_is_the_outermost_make_s_first_goal() {
         &["make", "land-batch", "F=451", "NOTE=two words", "T=T1"],
     );
     proc(&p, 20, 30, "make", &["make", "-C", "x", "inner"]);
-    proc(&p, 10, 20, "l7r-gate", &["l7r-gate", "land"]);
+    proc(&p, 10, 20, "karo-gate", &["karo-gate", "land"]);
     assert_eq!(super::run_target(&p, 10), "land-batch");
     // a goal-less make, and no make at all
     proc(&p, 31, 40, "make", &["make", "F=451"]);
-    proc(&p, 11, 31, "l7r-gate", &["l7r-gate", "land"]);
+    proc(&p, 11, 31, "karo-gate", &["karo-gate", "land"]);
     assert_eq!(super::run_target(&p, 11), "land");
-    proc(&p, 12, 40, "l7r-gate", &["l7r-gate", "land"]);
+    proc(&p, 12, 40, "karo-gate", &["karo-gate", "land"]);
     assert_eq!(super::run_target(&p, 12), "land");
     assert_eq!(super::run_target(&p, 99), "land");
 }
@@ -485,7 +485,7 @@ fn a_comma_list_names_every_task_it_lists() {
                 " ",
                 &super::super::scripts_of,
                 &nothing,
-                &l7r_text::env::Rooted::with(".", &[])
+                &karo_text::env::Rooted::with(".", &[])
             ),
             Ok(2)
         );
@@ -505,25 +505,25 @@ fn a_comma_list_names_every_task_it_lists() {
             NOTE,
             &super::super::scripts_of,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
 }
 
-// A landing of `T="T1,T2"` lands both, hands both to the push's `L7R_LAND_TICKS` (which `sync-with-main.sh` reads) and names both
+// A landing of `T="T1,T2"` lands both, hands both to the push's `KARO_LAND_TICKS` (which `sync-with-main.sh` reads) and names both
 // in its `end`.
 #[test]
 fn a_comma_list_lands_every_task_it_lists() {
     let fx = fx("phase-comma-land");
     let d = fx.root.join("specs/open/features/449-x");
     // a third task open, so that landing two does not close the feature
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/449-x", &["T3 three"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/449-x", &["T3 three"]);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "T3"]);
     let to = fx.stub.join("ticks");
     fx.does("sync-with-main.sh done", move |cmd| {
-        std::fs::write(&to, given(cmd, "L7R_LAND_TICKS")).unwrap();
+        std::fs::write(&to, given(cmd, "KARO_LAND_TICKS")).unwrap();
         String::new()
     });
     let tasks = super::super::task_ids("T1,T2");

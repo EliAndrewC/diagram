@@ -4,7 +4,7 @@
   "values": [
     {"name": "FLOOR_GB", "value": 15, "date": "2026-11-22", "measurement": 1, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:FLOOR_GB"},
     {"name": "NAMED", "value": 6, "date": "2026-11-22", "measurement": null, "at": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs:NAMED"},
-    {"name": "L7R_GUARD_COLD_SECS", "value": 600, "date": "2026-11-27", "measurement": 2, "at": "Makefile:L7R_GUARD_COLD_SECS"}
+    {"name": "KARO_GUARD_COLD_SECS", "value": 600, "date": "2026-11-27", "measurement": 2, "at": "Makefile:KARO_GUARD_COLD_SECS"}
   ],
   "triggers": [
     {"kind": "event", "case": "a gate that passed the floor failed for want of disk space, or the build cache's disk was replaced by one of another size"}

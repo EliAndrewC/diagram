@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
 
 use super::cli;
 use crate::held::{asked, repo};
@@ -23,7 +23,7 @@ fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
             "tasks-done.md",
             &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
         );
-        l7r_records::features::archive::fold(&d, true).unwrap();
+        karo_records::features::archive::fold(&d, true).unwrap();
     }
     for (rel, text) in files {
         put(root, rel, text);

@@ -144,7 +144,7 @@ fn compiles(tree: &Path, fix: &str) -> bool {
 #[must_use]
 pub fn crates_of(tree: &Path, files: &str) -> Vec<String> {
     let rust = |f: &&str| Path::new(f).extension().is_some_and(|e| e == "rs");
-    l7r_gate_land_hand_in::crates_of(tree, files.lines().filter(rust))
+    karo_gate_land_hand_in::crates_of(tree, files.lines().filter(rust))
 }
 
 // Checks `crates` in `tree` with one `make rust-compiles`: true where there are none, false where the check is red or cannot
@@ -158,10 +158,10 @@ pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
     let mut run = in_tree(
         tree,
         &["--no-print-directory", "rust-compiles", &words],
-        &[("L7R_COMPILES_ROOT", &booked.to_string_lossy())],
+        &[("KARO_COMPILES_ROOT", &booked.to_string_lossy())],
     );
     let check = || {
-        let ended = l7r_os::spawn::given(&run, "").map_or_else(
+        let ended = karo_os::spawn::given(&run, "").map_or_else(
             || run.stdout(std::process::Stdio::null()).status(),
             |given| Ok(given.status),
         );
@@ -216,7 +216,7 @@ pub fn take(
         return Some(Taken::Absent);
     };
     let read = |sha: &str| {
-        l7r_gate_core::spawn::output(
+        karo_gate_core::spawn::output(
             Command::new("git")
                 .arg("-C")
                 .arg(repo)
@@ -240,7 +240,7 @@ pub fn take(
 // in a conflict. Each side is read by `read` into a file of its own. None where one cannot be read or written, or merge-file
 // fails.
 fn merged(read: &dyn Fn(&str) -> Option<Vec<u8>>, sides: [&str; 3]) -> Option<Vec<u8>> {
-    let dir = l7r_os::tempdir::TempDir::new("l7r-lane-hunks");
+    let dir = karo_os::tempdir::TempDir::new("karo-lane-hunks");
     let mut paths = Vec::new();
     for (name, sha) in ["ours", "base", "theirs"].into_iter().zip(sides) {
         let at = dir.path().join(name);
@@ -248,7 +248,7 @@ fn merged(read: &dyn Fn(&str) -> Option<Vec<u8>>, sides: [&str; 3]) -> Option<Ve
         paths.push(at);
     }
     // merge-file's exit is the count of its conflicts, at most 127; past that it is an error
-    l7r_gate_core::spawn::output(
+    karo_gate_core::spawn::output(
         Command::new("git")
             .args(["merge-file", "--ours", "-p"])
             .args(&paths),

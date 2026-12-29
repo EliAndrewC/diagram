@@ -1,7 +1,7 @@
 // A change under `specs/` alone, judged with no grep of the tree, and each change that still asks the whole check.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::delta_base;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::delta_base;
 
 use super::super::{ASKED, DIR};
 use super::layouts::new_ident;
@@ -12,7 +12,7 @@ use crate::checks::Outcome;
 const TASKS: &str = "specs/open/features/483-some-feature/tasks.md";
 
 // A tree with one new-layout ident and one feature, committed.
-fn standing(slug: &str) -> l7r_os::tempdir::TempDir {
+fn standing(slug: &str) -> karo_os::tempdir::TempDir {
     let root = repo(slug);
     new_ident(&root, "NEW_RULE");
     put(&root, TASKS, "- [ ] T1 open\n");

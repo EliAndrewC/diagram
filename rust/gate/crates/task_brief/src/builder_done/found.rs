@@ -4,8 +4,8 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{Done, Doors, Found, USAGE};
 use crate::builder_tree::{self, feature_key, refused, task_list, Pool};
@@ -118,7 +118,7 @@ fn asked(args: &[String], Words { msg, guard, .. }: Words) -> Result<Asked, Repl
         )));
     }
     let guard = guard.trim();
-    if !guard.is_empty() && !l7r_base::escape::enough(guard) {
+    if !guard.is_empty() && !karo_base::escape::enough(guard) {
         return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
     }
     Ok(Asked {

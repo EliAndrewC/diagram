@@ -15,10 +15,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::lookup::{self, is_home_dir, At, Kind};
-use l7r_records::features::task_file::{self, TaskFile};
-use l7r_records::features::tasks::{id_key, line_id};
-use l7r_records::features::{gm_box_open, TASK_CAP, TASK_FILL};
+use karo_records::features::lookup::{self, is_home_dir, At, Kind};
+use karo_records::features::task_file::{self, TaskFile};
+use karo_records::features::tasks::{id_key, line_id};
+use karo_records::features::{gm_box_open, TASK_CAP, TASK_FILL};
 
 use super::task_move::{held, number, run, Settings};
 use crate::tick::leaving::{Leaving, Lookups};
@@ -63,7 +63,7 @@ fn only_lookups(root: &Path, d: &Path, ticking: &BTreeSet<String>) -> Result<Lea
     if !left.is_subset(&looking) {
         return Ok(Leaving::default());
     }
-    let taken = l7r_text::layout::common_dir(root).map(|c| held(&c, &number(d)));
+    let taken = karo_text::layout::common_dir(root).map(|c| held(&c, &number(d)));
     let at_work: Vec<String> = taken
         .unwrap_or_default()
         .intersection(&left)

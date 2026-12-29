@@ -1,7 +1,7 @@
 // The brief of a repair held under `main` names, in its STOP POINT, the feature and task its reds trace to: the plan steps read a
 // feature's plan, so `make plan-delta F=main` would be refused.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, run, words, world};
 
@@ -16,7 +16,7 @@ fn stop(out: &str) -> &str {
 // it, red on `unit`, and the repair entry it filed under `main`; the brief asked by `REPAIR=r1` alone, at review-tier `builder`.
 fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String) {
     let (dir, root) = world(tag);
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &root,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
@@ -29,12 +29,12 @@ fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String)
     let common = common_of(&root);
     put(
         &common,
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\":\"2026-12-12T13:06:05Z\",\"event\":\"batch\",\"batch\":\"lane-421\",\"mode\":\"snapshot\",\"snapshot\":\"{sha}\",\"changes\":[],\"alone\":true,\"engine\":[\"{path}\"],\"review_only\":[\"{sha}\"]}}\n"),
     );
     put(
         &common,
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &format!("{{\"utc\":\"2026-12-12T13:14:15Z\",\"repair\":\"r1\",\"feature\":\"464-develop-to-main-tier\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"lane-421\",\"why\":\"red\",\"units\":[\"{unit}\"],\"attempt\":\"/l/lane-421-1.log\"}}\n"),
     );
     let r = run(

@@ -5,11 +5,11 @@
 
 use std::fmt::Write as _;
 
-use l7r_text::builder_pool::{self, Tree};
+use karo_text::builder_pool::{self, Tree};
 
 use crate::builder_tree::Pool;
 use crate::run_held;
-use l7r_gate_task_tree::dones::briefs;
+use karo_gate_task_tree::dones::briefs;
 
 // The names a hold takes the work in `t` by: the lane repair its last brief names, else each of its tasks.
 fn held_by(p: &Pool, t: &Tree) -> Vec<String> {

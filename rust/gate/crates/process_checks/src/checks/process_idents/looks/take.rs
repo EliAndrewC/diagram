@@ -13,8 +13,8 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use l7r_lane_facts::machine_load;
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::machine_load;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::landed::{args, landed};
@@ -28,7 +28,7 @@ use crate::checks::{git_text, Outcome};
 // PROCESS: GUESS
 pub(super) const COMMAND_S: &str = "600";
 // The ref that holds the commit until it is filed.
-const REF: &str = "refs/l7r/looks";
+const REF: &str = "refs/karo/looks";
 // In the lane's directory: the lock one run holds, and when the last good end was.
 const LOCK: &str = "looks.lock";
 pub const DONE: &str = "looks.json";
@@ -80,7 +80,7 @@ pub(crate) fn utc(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "a time of day after 1970"
     )]
-    l7r_os::iso::utc(t as u64)
+    karo_os::iso::utc(t as u64)
 }
 
 pub(crate) fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
@@ -89,7 +89,7 @@ pub(crate) fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
 
 // The tips `develop` was promoted to, oldest first, by the lane's log in `common`.
 pub(crate) fn promoted(common: &Path) -> Vec<(f64, String)> {
-    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let text = std::fs::read_to_string(log).unwrap_or_default();
     let lines = text.lines().filter(|l| l.contains("\"promoted\""));
     lines
@@ -97,7 +97,7 @@ pub(crate) fn promoted(common: &Path) -> Vec<(f64, String)> {
         .filter(|l| l["event"] == "promoted")
         .filter_map(|l| {
             let tip = l["develop"].as_str()?.to_owned();
-            Some((l7r_os::iso::parse(l["utc"].as_str()?)?, tip))
+            Some((karo_os::iso::parse(l["utc"].as_str()?)?, tip))
         })
         .collect()
 }
@@ -139,8 +139,8 @@ impl World<'_> {
 
     // Every trigger that stands.
     fn standing(&self) -> Vec<Standing> {
-        let develop = l7r_os::work_base::of(self.tree);
-        let staging = l7r_os::work_base::handed_in(self.tree);
+        let develop = karo_os::work_base::of(self.tree);
+        let staging = karo_os::work_base::handed_in(self.tree);
         let files = format!("{}/*/ident.json", super::super::DIR);
         let found = self.git(&["grep", "-l", "-F", "\"looks\"", develop, "--", &files]);
         let promoted = promoted(self.common);
@@ -167,7 +167,7 @@ impl World<'_> {
                 // the first look's record holds the start, so it is found once
                 let last = recorded(ident, &one.records).filter(|r| one.is(r)).last();
                 one.start = match &last {
-                    Some(r) => l7r_os::iso::parse(words(r, "start"))
+                    Some(r) => karo_os::iso::parse(words(r, "start"))
                         .map(|t| (t, words(r, "develop").to_owned())),
                     None => self.start(&promoted, path, &one.trigger),
                 };
@@ -186,7 +186,7 @@ impl World<'_> {
         if gone < earliest(one.last)? {
             return None;
         }
-        let range = format!("{tip}..{}", l7r_os::work_base::of(self.tree));
+        let range = format!("{tip}..{}", karo_os::work_base::of(self.tree));
         let words = args(&range, None);
         let words: Vec<&str> = words.iter().map(String::as_str).collect();
         let tasks = landed(&self.git(&words), None);
@@ -210,7 +210,7 @@ impl World<'_> {
             .iter()
             .flat_map(|o| recorded(&o.ident, &o.records))
             .filter(|r| {
-                !one.is(r) && l7r_os::iso::parse(words(r, "start")).is_some_and(|t| t >= start)
+                !one.is(r) && karo_os::iso::parse(words(r, "start")).is_some_and(|t| t >= start)
             });
         let mut out: Vec<String> = standing
             .chain(looked)
@@ -364,7 +364,7 @@ impl World<'_> {
             return Ok(());
         }
         let key = format!("{mark} {n}");
-        let at = l7r_text::names::lane_dir(self.common).join(DAMAGE);
+        let at = karo_text::names::lane_dir(self.common).join(DAMAGE);
         let mut had = std::fs::read_to_string(&at).unwrap_or_default();
         if rows(&had).any(|l| l["key"] == key.as_str()) {
             return Ok(());
@@ -376,7 +376,7 @@ impl World<'_> {
 
     // The records `taken` written onto `staging`, each change's trigger cut out after its third look.
     fn record(&self, taken: &[(&Standing, Value)]) -> Result<(), String> {
-        let staging = l7r_os::work_base::handed_in(self.tree);
+        let staging = karo_os::work_base::handed_in(self.tree);
         let mut files: Vec<(String, String)> = Vec::new();
         for (one, record) in taken {
             let mut edit = |path: String, to: &dyn Fn(String) -> String| {
@@ -415,7 +415,7 @@ impl World<'_> {
 
     // Each of `files`, its path and its whole text, written onto `staging` in one commit.
     pub(super) fn commit(&self, files: &[(String, String)], subject: &str) -> Result<(), String> {
-        let staging = l7r_os::work_base::handed_in(self.tree);
+        let staging = karo_os::work_base::handed_in(self.tree);
         let base = self.git(&["rev-parse", staging]);
         let who = self.git(&["var", "GIT_COMMITTER_IDENT"]);
         let mut stream = format!(
@@ -456,7 +456,7 @@ fn imported(tree: &Path, stream: &str) -> Result<(), String> {
 
 // The number `pattern`'s first group finds in `out`.
 pub(super) fn number(out: &str, pattern: &str) -> Option<f64> {
-    let caps = l7r_text::regex::build(pattern)
+    let caps = karo_text::regex::build(pattern)
         .ok()?
         .captures(out)
         .ok()
@@ -516,7 +516,7 @@ fn triggers<'a>(file: &'a Value, ident: &'a str) -> impl Iterator<Item = Value> 
 // A filing, the word to the watchdog or the commit that could not be written; the looks are then due again.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 pub fn take(w: &World) -> Result<String, String> {
-    let began = l7r_os::iso::now();
+    let began = karo_os::iso::now();
     let all = w.standing();
     let mut taken = Vec::new();
     for one in &all {
@@ -524,7 +524,7 @@ pub fn take(w: &World) -> Result<String, String> {
             taken.push((one, w.look(&all, one, due)?));
         }
     }
-    let took = (l7r_os::iso::now() - began).round();
+    let took = (karo_os::iso::now() - began).round();
     for (_, r) in &mut taken {
         r["run_s"] = json!(took);
     }
@@ -569,7 +569,7 @@ pub fn take(w: &World) -> Result<String, String> {
 
 // The looks on record on `staging`, each rule in full.
 fn on_record(root: &Path) -> Vec<Value> {
-    let staging = l7r_os::work_base::handed_in(root);
+    let staging = karo_os::work_base::handed_in(root);
     let files = format!("{}/*/{RECORDS}", super::super::DIR);
     let found = git_text(root, &["grep", "-F", "\"look\"", staging, "--", &files]);
     let row = |line: &str| {
@@ -632,30 +632,30 @@ pub fn cli(root: &Path) -> Outcome {
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     );
     let common = Path::new(common.trim());
-    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(common).coordinator();
     let make = |target: &str| {
         let words = format!("make -s {target}");
         let mut c = kept(Command::new("timeout"));
         c.args(["-k", "10", COMMAND_S, "bash", "-c", &words])
             .current_dir(&tree);
-        let done = l7r_gate_core::spawn::output(&mut c)
+        let done = karo_gate_core::spawn::output(&mut c)
             .ok()
             .filter(|o| o.status.success())?;
         Some(String::from_utf8_lossy(&done.stdout).into_owned())
     };
     let file = |sha: &str| {
-        let mut c = kept(l7r_os::kept_build::start(&tree));
+        let mut c = kept(karo_os::kept_build::start(&tree));
         c.args(["land", "--file-beside", sha]).current_dir(&tree);
-        let done = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
+        let done = karo_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
         let said = String::from_utf8_lossy(&done.stderr).trim().to_owned();
         done.status.success().then_some(()).ok_or(said)
     };
     let last =
-        std::fs::read_to_string(l7r_text::names::lane_dir(common).join(DONE)).unwrap_or_default();
+        std::fs::read_to_string(karo_text::names::lane_dir(common).join(DONE)).unwrap_or_default();
     let before = serde_json::from_str::<Value>(&last)
         .ok()
         .and_then(|v| v["done"].as_f64());
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     guarded(&World {
         tree: &tree,
         common,
@@ -668,14 +668,14 @@ pub fn cli(root: &Path) -> Outcome {
 
 // `c` with the kept tools and nothing built.
 fn kept(mut c: Command) -> Command {
-    c.envs([("L7R_GATE_TOOLS", "1"), ("L7R_GATE_STALE_OK", "1")]);
+    c.envs([("KARO_GATE_TOOLS", "1"), ("KARO_GATE_STALE_OK", "1")]);
     c
 }
 
 // [`take`] and what is asked of an agent after it ([`asking::step`]) under its lock, a second run ending at once, and its good end stamped.
 pub(super) fn guarded(w: &World) -> Outcome {
-    let dir = l7r_text::names::lane_dir(w.common);
-    let lock = match l7r_os::tool::flock_within(&dir.join(LOCK), 0.0) {
+    let dir = karo_text::names::lane_dir(w.common);
+    let lock = match karo_os::tool::flock_within(&dir.join(LOCK), 0.0) {
         Ok(Some(lock)) => lock,
         Ok(None) => return Outcome::out("process-looks: another run takes the looks\n".to_owned()),
         Err(e) => return Outcome::refuse(format!("process-looks: {e}\n")),
@@ -689,7 +689,7 @@ pub(super) fn guarded(w: &World) -> Outcome {
     };
     let done = both.and_then(|said| stamp(&said).map(|()| said).map_err(|e| e.to_string()));
     // let go for every copy of it: a child another thread starts may still hold one
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
     match done {
         Ok(said) => Outcome::out(said),
         Err(e) => Outcome::refuse(format!(

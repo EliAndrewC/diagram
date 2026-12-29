@@ -7,8 +7,8 @@ use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, Asked};
@@ -88,9 +88,9 @@ fn a_resume_makes_a_second_commit_only_where_a_rule_still_had_a_path_to_resolve(
             told.set(told.get() + usize::from(has("commit-tree") && has("-F")));
             None
         };
-        l7r_os::spawn::answering(Some(Rc::new(seen)));
+        karo_os::spawn::answering(Some(Rc::new(seen)));
         let resumed = handed_at_head(&tree, &clear);
-        l7r_os::spawn::answering(None);
+        karo_os::spawn::answering(None);
         landed(&resumed);
         has(&resumed.stdout, "hand-in: the base moved since ");
         assert_eq!(made.get(), usize::from(ruled));
@@ -180,7 +180,7 @@ fn a_tree_moved_off_its_recorded_base_is_still_refused_never_resumed() {
         &root,
         &again,
         2,
-        "hand-in: refused - nothing done: refs/l7r/hand-in/9001-T01 stands",
+        "hand-in: refused - nothing done: refs/karo/hand-in/9001-T01 stands",
     );
     assert!(holds(&root, SCRATCH));
 }

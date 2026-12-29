@@ -4,8 +4,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::{spawn, spec_dir};
-use l7r_maps_record::backfill_parts::{self, DIR, FEATURE, FILE, SERIES};
+use karo_gate_core::{spawn, spec_dir};
+use karo_maps_record::backfill_parts::{self, DIR, FEATURE, FILE, SERIES};
 
 // Whether `path` is the backfill or, where `parts` are asked too, one of its parts.
 fn is_ours(path: &str, parts: bool) -> bool {

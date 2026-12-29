@@ -17,18 +17,18 @@ pub fn link(tools: &Path) -> PathBuf {
 }
 
 // The launcher of our programs, from a tree's top.
-pub const LAUNCHER: &str = "scripts/gates/l7r-gate.sh";
+pub const LAUNCHER: &str = "scripts/gates/karo-gate.sh";
 
-// The shared tools' directory: `L7R_TOOLS_DIR`, else the account's own; none where the account has no home.
+// The shared tools' directory: `KARO_TOOLS_DIR`, else the account's own; none where the account has no home.
 #[must_use]
 pub fn tools() -> Option<PathBuf> {
-    let named = l7r_text::env::opt("L7R_TOOLS_DIR").filter(|v| !v.is_empty());
+    let named = karo_text::env::opt("KARO_TOOLS_DIR").filter(|v| !v.is_empty());
     let own = || Some(crate::tool::account_home()?.join(".cache/l7r-tools"));
     named.map(PathBuf::from).or_else(own)
 }
 
 // The launcher that starts one of our programs for `tree`, as [`script`] finds it. A kept one answers for the project its
-// `L7R_PROJECT_TREE` names.
+// `KARO_PROJECT_TREE` names.
 #[must_use]
 pub fn launcher(tree: &Path) -> PathBuf {
     script(tree, LAUNCHER)
@@ -52,7 +52,7 @@ pub fn told(tree: &Path) -> Option<(&'static str, PathBuf)> {
         return None;
     }
     let tree = std::path::absolute(tree).unwrap_or_else(|_| tree.to_path_buf());
-    Some(("L7R_PROJECT_TREE", tree))
+    Some(("KARO_PROJECT_TREE", tree))
 }
 
 // The command that starts [`launcher`]'s for `tree`, no words given yet.
@@ -64,10 +64,10 @@ pub fn start(tree: &Path) -> Command {
 }
 
 // Our script `rel` for `tree`: the tree's own, else, in a project that holds none of ours, that of the kept build this program was started
-// from (`L7R_GATE_STARTED`), else that of the running build.
+// from (`KARO_GATE_STARTED`), else that of the running build.
 #[must_use]
 pub fn script(tree: &Path, rel: &str) -> PathBuf {
-    let started = l7r_text::env::opt("L7R_GATE_STARTED").map(PathBuf::from);
+    let started = karo_text::env::opt("KARO_GATE_STARTED").map(PathBuf::from);
     script_of(tree, rel, started, tools())
 }
 
@@ -104,8 +104,8 @@ mod tests {
     fn a_project_with_no_scripts_is_served_by_the_build_that_started_the_program() {
         let d = crate::tempdir::TempDir::new("kept-launcher");
         let (build, tree) = (d.path().join("good.0123"), d.path().join("project"));
-        let at = |p: &Path| p.join("scripts/gates/l7r-gate.sh");
-        let started = Some(build.join("l7r-gate"));
+        let at = |p: &Path| p.join("scripts/gates/karo-gate.sh");
+        let started = Some(build.join("karo-gate"));
         let served = |t: &Path, by: Option<PathBuf>| script_of(t, LAUNCHER, by, None);
         assert_eq!(served(&tree, started.clone()), at(&tree), "none kept");
         for p in [&build, &tree] {
@@ -131,7 +131,7 @@ mod tests {
         let told = |tree: &Path| {
             let asked = start(tree);
             let mut all = asked.get_envs();
-            all.find(|(k, _)| *k == "L7R_PROJECT_TREE")
+            all.find(|(k, _)| *k == "KARO_PROJECT_TREE")
                 .and_then(|(_, v)| v.map(PathBuf::from))
         };
         assert_eq!(told(d.path()).as_deref(), Some(d.path()));

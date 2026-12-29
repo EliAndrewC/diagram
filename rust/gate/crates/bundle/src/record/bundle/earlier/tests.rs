@@ -10,7 +10,7 @@ fn section(root: &Path, out: &Path, manifest: &str) -> Result<String, Fail> {
     section_in(&Rooted::with(root, &[]), out, manifest)
 }
 use crate::record::bundle::tests::{held as scratch, state};
-use l7r_gate_core::ci::fixtures::{commit_all, put};
+use karo_gate_core::ci::fixtures::{commit_all, put};
 
 #[test]
 fn the_rounds_rulings_and_replies_of_a_unit() {

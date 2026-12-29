@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
-use l7r_os::iso::epoch;
-use l7r_text::builder_pool::Tree;
+use karo_os::iso::epoch;
+use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
 // The file moved aside, then the one written now.

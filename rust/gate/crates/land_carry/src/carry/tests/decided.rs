@@ -3,14 +3,14 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::super::tests::has;
 use super::super::decided::UNDECIDED;
 use super::super::pick::{pick, Lines, Picked};
 use super::super::Rules;
 use super::{carried, commit, trees, with_line, TASKS_MD};
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 const PLAN: &str = "specs/open/features/451-x/plan.md";
 const PART: &str = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";

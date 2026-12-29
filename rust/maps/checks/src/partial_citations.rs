@@ -12,8 +12,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_gate_core::checks::py_lines;
-use l7r_gate_core::Reply;
+use karo_gate_core::checks::py_lines;
+use karo_gate_core::Reply;
 use l7r_gate_downloads::record::{access_tags, read_text};
 
 use crate::reply;
@@ -23,7 +23,7 @@ const CONFIRMED_NAME: &str = "partial-confirmations.jsonl";
 const UNREADABLE: [&str; 3] = ["paywalled", "gm-partial", "never-read"];
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static NOTE: LazyLock<Regex> =

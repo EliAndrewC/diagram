@@ -7,7 +7,7 @@
 
 use serde_json::Value;
 
-use l7r_text::regex;
+use karo_text::regex;
 
 pub mod asking;
 pub mod clock;

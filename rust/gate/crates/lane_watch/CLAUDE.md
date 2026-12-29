@@ -8,9 +8,9 @@
 |  | `wake.rs`: what `make lane-wait` wakes for, and its knobs; `wake/step.rs` one poll |  |
 |  | `wake/quiet.rs`: the lines held back while the runner gives out the work |  |
 |  | `wake/promotion.rs`: a repair nobody holds; `drained.rs` the lane empty; `owed_now.rs` a runner given up, a fix-up overdue |  |
-|  | `watchdog.rs`: the watch, its log `l7r-lane/watchdog.jsonl`; `watchdog/find.rs` every finding it asks for |  |
-|  | `watchdog.rs`'s stand-in: the watch the stall watchdog starts while no session's own runs; its log's reading and `down` are `l7r_lane::lane_wake::watchdog` |  |
-|  | `watchdog/apart.rs`: the reads that take memory, each made by a short-lived child, `l7r-gate lane watchdog ask <what>` |  |
+|  | `watchdog.rs`: the watch, its log `karo-lane/watchdog.jsonl`; `watchdog/find.rs` every finding it asks for |  |
+|  | `watchdog.rs`'s stand-in: the watch the stall watchdog starts while no session's own runs; its log's reading and `down` are `karo_lane::lane_wake::watchdog` |  |
+|  | `watchdog/apart.rs`: the reads that take memory, each made by a short-lived child, `karo-gate lane watchdog ask <what>` |  |
 |  | `watchdog/pick.rs`: a free tree with work offered; `orphan.rs` a held tree with no builder; `heal.rs` one it frees itself |  |
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/stuck.rs` a standstill of `develop`, its helper's and then the session's; `progress/live.rs` their readers |  |
@@ -24,7 +24,7 @@
 |  | `watchdog/hooks.rs`: a hook slow past 3 seconds in a real share of its runs, with its slowest step |  |
 |  | `watchdog/hooks/runs.rs`: how often each hook ran in the last day, from the event logs |  |
 |  | `watchdog/hooks/stall.rs`: a moment the machine stood still, told by the sampler's pressure: its record and its count |  |
-|  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart`, and a new build taken unasked |  |
+|  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `karo_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart`, and a new build taken unasked |  |
 |  | `watchdog/desk.rs`: what goes to a helper in place of waking the session, and what of its report wakes it; `make desk`; `desk/settle.rs` what is asked again before a helper starts |  |
 |  | `watchdog/looks.rs`: the looks at process changes asked for; `looks/asked.rs` the agent they ask for, started and ended |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |

@@ -69,7 +69,7 @@ fn what_argparse_refuses_is_refused() {
 // Catches a mistyped root read as a place that holds nothing, and a root refused that is there.
 #[test]
 fn a_root_that_is_no_directory_is_refused() {
-    let dir = l7r_os::tempdir::TempDir::new("args-given-root");
+    let dir = karo_os::tempdir::TempDir::new("args-given-root");
     let real = std::fs::canonicalize(&*dir).unwrap();
     assert_eq!(given_root(&dir.to_string_lossy()).unwrap(), real);
     let here = std::fs::canonicalize(".").unwrap();

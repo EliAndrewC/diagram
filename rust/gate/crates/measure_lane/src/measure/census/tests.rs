@@ -1,4 +1,4 @@
-// The census over a fake `/proc`: each compiler's origin, tree, profile and slot; the `l7r-*` processes kept; the looks taken for the
+// The census over a fake `/proc`: each compiler's origin, tree, profile and slot; the `karo-*` processes kept; the looks taken for the
 // window and no longer; the command line; and the tables.
 
 use std::path::Path;
@@ -20,16 +20,16 @@ fn proc(root: &Path, (pid, comm, parent): (u32, &str, u32), args: &[&str], rss: 
     )
     .unwrap();
     let env = if slot {
-        "A=1\0L7R_BUILD_SLOT_HELD=1\0"
+        "A=1\0KARO_BUILD_SLOT_HELD=1\0"
     } else {
         "A=1\0"
     };
     std::fs::write(d.join("environ"), env).unwrap();
 }
 
-const OUT: &str = "/home/u/.cache/l7r-cargo-target/diagram-b3/tool/deps";
+const OUT: &str = "/home/u/.cache/l7r-cargo-target/karo-b3/tool/deps";
 
-// A machine with a compiler of every origin, the `l7r-*` processes the census keeps and those it does not.
+// A machine with a compiler of every origin, the `karo-*` processes the census keeps and those it does not.
 #[expect(
     clippy::too_many_lines,
     reason = "one fake machine, a block a process tree the census must name"
@@ -46,13 +46,13 @@ fn machine(dir: &Path) -> Env {
         );
     };
     proc(&p, (10, "bash", 1), &["bash"], 10, false);
-    proc(&p, (20, "l7r-rust", 10), &["l7r-rust", "lint"], 10, false);
+    proc(&p, (20, "karo-rust", 10), &["karo-rust", "lint"], 10, false);
     proc(&p, (21, "cargo", 20), &["cargo", "test"], 10, false);
     rustc(30, 21, true);
     proc(
         &p,
         (40, "bash", 1),
-        &["bash", "scripts/hooks/l7r-guard.sh", "x"],
+        &["bash", "scripts/hooks/karo-guard.sh", "x"],
         10,
         false,
     );
@@ -67,7 +67,7 @@ fn machine(dir: &Path) -> Env {
     proc(
         &p,
         (50, "bash", 1),
-        &["bash", "scripts/gates/l7r-gate.sh", "rust"],
+        &["bash", "scripts/gates/karo-gate.sh", "rust"],
         10,
         false,
     );
@@ -95,24 +95,24 @@ fn machine(dir: &Path) -> Env {
     );
     proc(
         &p,
-        (70, "l7r-gate", 1),
-        &["l7r-gate", "lane", "--work", "--tier", "check"],
+        (70, "karo-gate", 1),
+        &["karo-gate", "lane", "--work", "--tier", "check"],
         11_000,
         false,
     );
     rustc(71, 70, true);
     proc(
         &p,
-        (72, "l7r-gate", 1),
-        &["l7r-gate", "lane", "--work"],
+        (72, "karo-gate", 1),
+        &["karo-gate", "lane", "--work"],
         14_000,
         false,
     );
     rustc(73, 72, true);
     proc(
         &p,
-        (80, "l7r-gate", 1),
-        &["l7r-gate", "measure", "task-time"],
+        (80, "karo-gate", 1),
+        &["karo-gate", "measure", "task-time"],
         700_000,
         false,
     );
@@ -128,23 +128,23 @@ fn machine(dir: &Path) -> Env {
     );
     proc(
         &p,
-        (100, "l7r-rust", 1),
-        &["l7r-rust", "test", "--crate", "x"],
+        (100, "karo-rust", 1),
+        &["karo-rust", "test", "--crate", "x"],
         10,
         false,
     );
     rustc(101, 100, true);
     proc(
         &p,
-        (110, "l7r-guard.good", 1),
-        &["l7r-guard.good", "PreToolUse"],
+        (110, "karo-guard.good", 1),
+        &["karo-guard.good", "PreToolUse"],
         300_000,
         false,
     );
     proc(
         &p,
-        (120, "l7r-gate", 1),
-        &["l7r-gate", "tick"],
+        (120, "karo-gate", 1),
+        &["karo-gate", "tick"],
         9_000,
         false,
     );
@@ -183,7 +183,7 @@ fn each_compiler_is_named_by_the_first_ancestor_that_names_it() {
     proc(
         &env.proc,
         (140, "bash", 1),
-        &["sh", "-c", "l7r-guard.sh"],
+        &["sh", "-c", "karo-guard.sh"],
         1,
         false,
     );
@@ -191,8 +191,8 @@ fn each_compiler_is_named_by_the_first_ancestor_that_names_it() {
     assert_eq!(origin(&env, 141), "guard-rebuild");
     // an area's own program, its `comm` cut at 15 characters (501 T45)
     for (pid, comm, verb, want) in [
-        (150, "l7r-gate-lane", "lane", "lane:land"),
-        (152, "l7r-gate-measur", "measure", "gate:measure"),
+        (150, "karo-gate-lane", "lane", "lane:land"),
+        (152, "karo-gate-measur", "measure", "gate:measure"),
     ] {
         proc(&env.proc, (pid, comm, 1), &[comm, verb], 1, false);
         proc(&env.proc, (pid + 1, "rustc", pid), &["rustc"], 1, false);
@@ -201,7 +201,7 @@ fn each_compiler_is_named_by_the_first_ancestor_that_names_it() {
     let words = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     assert_eq!(
         tree_profile(&words(&["--out-dir", OUT])),
-        ("diagram-b3".to_owned(), "tool".to_owned())
+        ("karo-b3".to_owned(), "tool".to_owned())
     );
     let deep = "/c/l7r-cargo-target/t/debug/build/x";
     assert_eq!(
@@ -223,7 +223,7 @@ fn each_compiler_is_named_by_the_first_ancestor_that_names_it() {
 }
 
 #[test]
-fn a_look_writes_every_compiler_and_the_l7r_processes_it_keeps() {
+fn a_look_writes_every_compiler_and_the_karo_processes_it_keeps() {
     let d = crate::checks::scratch("census");
     let env = machine(&d);
     let v = look(&env, ts("2026-11-29T20:00:00Z").unwrap(), 2.0);
@@ -242,7 +242,7 @@ fn a_look_writes_every_compiler_and_the_l7r_processes_it_keeps() {
             first["prof"].as_str(),
             first["crate"].as_str()
         ),
-        (Some("diagram-b3"), Some("tool"), Some("c"))
+        (Some("karo-b3"), Some("tool"), Some("c"))
     );
     assert_eq!(
         (first["slot"].as_bool(), first["rss_kb"].as_u64()),
@@ -250,7 +250,7 @@ fn a_look_writes_every_compiler_and_the_l7r_processes_it_keeps() {
     );
     assert_eq!(
         first["chain"],
-        serde_json::json!(["cargo", "l7r-rust:lint", "bash"])
+        serde_json::json!(["cargo", "karo-rust:lint", "bash"])
     );
     let named = procs.iter().find(|p| p["comm"] == "clippy-driver").unwrap();
     assert_eq!(
@@ -322,7 +322,7 @@ fn the_command_runs_a_census_or_reports_an_earlier_one() {
     let c = common.display().to_string();
     let r = ask(&["--common", &c, "--seconds", "4"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let file = common.join("l7r-census/census-2026-11-29T200000Z.jsonl");
+    let file = common.join("karo-census/census-2026-11-29T200000Z.jsonl");
     assert!(
         r.stdout.starts_with(&format!(
             "census: 3 looks written to {}\n\nlooks: 3, ",
@@ -383,16 +383,16 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
                 p("lane:tier", "lane", true, 10),
             ],
             vec![
-                lane(7, "l7r-gate", "lane --work", 14_336),
-                lane(9, "l7r-guard.good", "PreToolUse", 300_000),
+                lane(7, "karo-gate", "lane --work", 14_336),
+                lane(9, "karo-guard.good", "PreToolUse", 300_000),
             ],
         ),
         (
             "20:00:02",
             vec![p("checks:test", "b1", true, 10)],
             vec![
-                lane(7, "l7r-gate", "lane --work", 10_240),
-                lane(8, "l7r-gate", "measure task-time", 700_000),
+                lane(7, "karo-gate", "lane --work", 10_240),
+                lane(8, "karo-gate", "measure task-time", 700_000),
             ],
         ),
         // past the bridge of three intervals: a new episode
@@ -403,8 +403,8 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
                 p("checks:lint", "b2", false, 10),
             ],
             vec![
-                lane(9, "l7r-guard.good", "PreToolUse", 250_000),
-                lane(11, "l7r-guard.good", "PreToolUse", 250_000),
+                lane(9, "karo-guard.good", "PreToolUse", 250_000),
+                lane(11, "karo-guard.good", "PreToolUse", 250_000),
             ],
         ),
     ];
@@ -420,16 +420,16 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
         "| lane | 1 | 1 | 0.00 | yes | lane: 1, 2 |\n",
         "| checks:lint | 1 | 1 | 0.00 | no | b2: 1, 2 |\n",
         "looks with an unslotted compile beside a slotted one: 1 of 3; the most unslotted at once: 2 at 2026-11-29T20:00:10Z (2 compiler processes in all)\n",
-        "  7 l7r-gate lane --work 2026-11-29T20:00:00Z - 2026-11-29T20:00:02Z (2 looks)  14 / 14 / 10\n",
-        "  8 l7r-gate measure task-time 2026-11-29T20:00:02Z - 2026-11-29T20:00:02Z (1 looks)  684 / 684 / 684\n",
-        "  9 l7r-guard.good PreToolUse 2026-11-29T20:00:00Z - 2026-11-29T20:00:10Z (2 looks)  293 / 293 / 244\n",
-        "  other l7r-* over 200 MB: 3 processes, RSS max 684 MiB, median of their maxima 293 MiB\n",
+        "  7 karo-gate lane --work 2026-11-29T20:00:00Z - 2026-11-29T20:00:02Z (2 looks)  14 / 14 / 10\n",
+        "  8 karo-gate measure task-time 2026-11-29T20:00:02Z - 2026-11-29T20:00:02Z (1 looks)  684 / 684 / 684\n",
+        "  9 karo-guard.good PreToolUse 2026-11-29T20:00:00Z - 2026-11-29T20:00:10Z (2 looks)  293 / 293 / 244\n",
+        "  other karo-* over 200 MB: 3 processes, RSS max 684 MiB, median of their maxima 293 MiB\n",
         "  guard hook processes over 200 MB: at most 2 at one look (2026-11-29T20:00:10Z), 0.48 GiB together; looks with any: 2 of 3\n",
     ] {
         assert!(out.contains(want), "{want}\n---\n{out}");
     }
     // seen once and small: not listed, but counted among the others
-    assert!(!out.contains("  11 l7r-guard.good"), "{out}");
+    assert!(!out.contains("  11 karo-guard.good"), "{out}");
     let quiet = report::render("{\"t\": \"2026-11-29T20:00:00Z\", \"procs\": [], \"lanes\": []}\n");
     assert!(quiet.contains("the most unslotted at once: 0\n"), "{quiet}");
     assert!(quiet.contains("guard hook processes over 200 MB: at most 0 at one look, 0.00 GiB together; looks with any: 0 of 1"), "{quiet}");

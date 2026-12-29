@@ -13,9 +13,9 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::plan::{git_line, pretty};
-use l7r_lane::owed_due::mend;
-use l7r_records::features::review_record::RULE_CHECK;
+use karo_gate_core::plan::{git_line, pretty};
+use karo_lane::owed_due::mend;
+use karo_records::features::review_record::RULE_CHECK;
 use serde_json::{json, Value};
 
 pub use super::checklist::lands_code;
@@ -34,7 +34,7 @@ use super::sections::digest;
 pub mod unanswered;
 
 // Where they are kept, under the git common directory.
-const DIR: &str = "l7r-hand-fixes";
+const DIR: &str = "karo-hand-fixes";
 // The questions of the page, the last of which is the six on a process change.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answered_whole
 const PLAIN: std::ops::RangeInclusive<usize> = 1..=9;
@@ -86,7 +86,7 @@ fn checked(root: &Path, text: &str) -> Result<String, String> {
     }
     let mut wrong: Vec<String> = asked
         .iter()
-        .filter(|n| !of(n).is_some_and(l7r_base::escape::enough))
+        .filter(|n| !of(n).is_some_and(karo_base::escape::enough))
         .map(|n| format!("{n} is not answered"))
         .collect();
     let of_rule = |why: String| format!("{RULE}, its rule: {why}");
@@ -124,7 +124,7 @@ fn whole(root: &Path, commit: &str) -> Result<String, Stop> {
 
 // The file of the commit `id`.
 fn kept_at(root: &Path, id: &str) -> PathBuf {
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
     common.join(DIR).join(format!("{id}.json"))
 }
 
@@ -162,9 +162,9 @@ fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
 // What a fix `id` kept while promotion stands red is told: filed is not fixed, and how its mend is owed; empty where promotion is not red.
 // PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed
 fn owed_mend(root: &Path, id: &str) -> String {
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
-    let log = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
-    let red = mend::red_now(&l7r_lane::lane_log::lines_with(&log, &["\"check\""]));
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let log = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
+    let red = mend::red_now(&karo_lane::lane_log::lines_with(&log, &["\"check\""]));
     red.map_or_else(String::new, |batch| {
         format!("hand-fix: promotion stands red ({batch}). If this fix mends it, it is not fixed yet: once it is filed, make promotion-mend C={} BATCH={batch}, which keeps it owed until a batch that holds it has passed; say it is fixed only then\n", &id[..12])
     })

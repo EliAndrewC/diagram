@@ -101,7 +101,7 @@ fn the_waits_beside_are_read_in_time_order_past_a_log_that_cannot_be_read() {
     let wait = |t0: &str, t1: &str| {
         json!({"ev": "Phase", "step": "slot-wait", "t0": t0, "t1": t1, "clone": tree}).to_string()
     };
-    let events = env.common.join("l7r-events");
+    let events = env.common.join("karo-events");
     put(
         &events.join("461-a.jsonl"),
         &format!(
@@ -175,13 +175,13 @@ fn a_row_splits_out_the_measurements_and_books_its_hours_hand_ins_waits_and_larg
         v.to_string()
     };
     // the pool tree's wait counts, NUL bytes and all; the clone's own, a scratch wait and another step do not
-    let events = env.common.join("l7r-events");
+    let events = env.common.join("karo-events");
     put(
         &events.join("461-landing-lane.jsonl"),
         &format!(
             "{}\u{0}\n{}\n{}\n{}\n{{\"slot-wait\" broken\n",
             wait(&tree("b1"), false),
-            wait(&tree("diagram-backlog"), false),
+            wait(&tree("karo-backlog"), false),
             wait(&tree("b1"), true),
             wait(&tree("b1"), false).replace("\"slot-wait\"", "\"build\""),
         ),
@@ -260,10 +260,10 @@ fn a_row_for_each_count_of_trees_at_work() {
         span("b2", "cover-run", ("15", "25")),
         span("b1", "tool-build", ("28", "45")),
         span("b2", "slot-wait", ("28", "45")),
-        span("diagram-backlog", "build", ("28", "55")),
+        span("karo-backlog", "build", ("28", "55")),
     ];
     put(
-        &env.common.join("l7r-events/461-a.jsonl"),
+        &env.common.join("karo-events/461-a.jsonl"),
         &(lines.join("\n") + "\n"),
     );
     let out = report(&env, &[]);

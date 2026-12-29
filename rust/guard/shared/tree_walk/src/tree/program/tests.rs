@@ -6,7 +6,7 @@ use std::process::Command;
 use super::{all_program_names, bound_literals, program_names, without_text, writes_computed};
 
 // The variable naming the program a child run reads, as `tree/tests/builds.rs` has one for a command.
-const CHILD: &str = "L7R_PROGRAM_BUILDS_OF";
+const CHILD: &str = "KARO_PROGRAM_BUILDS_OF";
 
 // Each program and how many of the reader's patterns it builds, read as the event log reads it: every name, in the crate's
 // directory, each an existing file. Here only a literal that names a file and stands in `open(` or `Path(` builds any, two for
@@ -49,7 +49,7 @@ fn a_program_builds_only_the_patterns_it_reaches() {
         let names = all_program_names(&body.to_string_lossy(), Some(dir), true, true, &|p| {
             Path::new(p).is_file()
         });
-        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
+        let built = karo_text::regex::BUILT.lock().unwrap().clone();
         println!("T96 built {}", serde_json::to_string(&built).unwrap());
         println!("T96 names {}", serde_json::to_string(&names).unwrap());
         return;
@@ -394,7 +394,7 @@ fn each_gate_passes_wherever_its_pattern_matches() {
 // one among them), U+180E, U+200B and U+FEFF inside a literal, alone and beside a word.
 #[test]
 fn the_literals_are_what_the_literal_pattern_found() {
-    let pattern = l7r_text::regex::build(r#"(['"])([^'"\s\\]+)\1"#).unwrap();
+    let pattern = karo_text::regex::build(r#"(['"])([^'"\s\\]+)\1"#).unwrap();
     let found = |body: &str| -> Vec<(usize, String)> {
         pattern
             .captures_iter(body)
@@ -443,7 +443,7 @@ fn the_literals_are_what_the_literal_pattern_found() {
 // or more also holds pairs it never reads.
 #[test]
 fn the_runs_hold_every_pair_the_joined_pattern_read() {
-    let pattern = l7r_text::regex::build(
+    let pattern = karo_text::regex::build(
         r#"(?:\bjoin\(\s*(['"])([^'"\s\\]+)\1\s*,|(['"])([^'"\s\\]+)\3\s*\)?\s*/)\s*(['"])([^'"\s\\]+)\5"#,
     )
     .unwrap();
@@ -479,7 +479,7 @@ fn the_runs_hold_every_pair_the_joined_pattern_read() {
 }
 
 // The variable that makes a child run read the program.
-const TRIPLE_CHILD: &str = "L7R_PROGRAM_TRIPLE_IN_TIME";
+const TRIPLE_CHILD: &str = "KARO_PROGRAM_TRIPLE_IN_TIME";
 
 // A program writing a file, then a triple quote nothing later closes and forty escapes. A backtracking pattern for triple-quoted
 // text would try 2^40 readings of it and hold every guard that reads the program past its time. The lone quote at the end lets
@@ -510,9 +510,9 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
 #[test]
 fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
     let pattern = r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#;
-    let pattern = l7r_text::regex::build(pattern).unwrap();
+    let pattern = karo_text::regex::build(pattern).unwrap();
     let pieces = ["\"\"\"", "'''", "\"", "'", "\\", "a", "\n", "é"];
-    let texts = l7r_os::testkit::texts_by(&pieces, 4);
+    let texts = karo_os::testkit::texts_by(&pieces, 4);
     for text in &texts {
         let (scan, old) = (
             without_text(text),
@@ -525,7 +525,7 @@ fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
 // A real command, whole: a heredoc's program whose `sub` writes `root+path`, `root` being the module's literal.
 const T92: &str = r###"printf '\nmod accept;\n' >> rust/gate/crates/plan/src/plan/record/tests.rs && python3 - <<'EOF'
 import re
-root='/diagram/.clones/diagram-backlog/rust/gate/crates/'
+root='/karo/.clones/karo-backlog/rust/gate/crates/'
 def sub(path, old, new, count=1):
     p=root+path; s=open(p).read()
     assert s.count(old)>=1, (path, old)
@@ -565,7 +565,7 @@ sub('arbiter/src/arbiter.rs', """                named.len()
             );""", """                named.blocks.len()
             );""")
 EOF
-git -C /diagram/.clones/diagram-backlog diff --stat -- rust/gate/crates/plan rust/gate/crates/arbiter"###;
+git -C /karo/.clones/karo-backlog diff --stat -- rust/gate/crates/plan rust/gate/crates/arbiter"###;
 
 // On a real command read as the event log reads it (the walk's program, resolved where it runs), each `sub(..)` call's path is
 // placed on the module's `root`. Placed where the shell stands, it would name none of the files written. Make-only's reading,
@@ -573,7 +573,7 @@ git -C /diagram/.clones/diagram-backlog diff --stat -- rust/gate/crates/plan rus
 // Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn a_parameter_written_onto_a_module_root_is_placed_there() {
-    let clone = "/diagram/.clones/diagram-backlog";
+    let clone = "/karo/.clones/karo-backlog";
     let walk = crate::tree::walk_judged(T92, Some(clone), "", "/home/x");
     let found = walk
         .targets
@@ -607,7 +607,7 @@ fn a_parameter_written_onto_a_module_root_is_placed_there() {
 const BINDS: &[(&str, &[&str])] = &[
     ("root='src/'\ndef edit(p, old, new): s=open(root+p).read(); open(root+p,'w').write(s)\nedit('a.rs', 'x', 'y')", &["/w/src/a.rs"]),
     ("root = '/r/'  # the crates\ndef sub(path, old, count=1):\n    p=root+path; s=open(p).read()\n\n    open(p, 'w').write(s)\nsub('b.rs', '')\nsub(path='c.rs', old='')\nx = 1", &["/r/b.rs", "/r/c.rs"]),
-    ("R = Path('l7r/')\ndef f(path):\n    p = R / path\n    p.write_text('x')\nf('x/b.py')\nf('/abs/d.py')", &["/w/l7r/x/b.py", "/abs/d.py"]),
+    ("R = Path('karo/')\ndef f(path):\n    p = R / path\n    p.write_text('x')\nf('x/b.py')\nf('/abs/d.py')", &["/w/karo/x/b.py", "/abs/d.py"]),
     ("R = pathlib.Path('/k')\ndef f(rel, *, mode):\n    open(os.path.join(R, rel), mode='a').write('x')\nf('e.json', mode=1)", &["/k/e.json"]),
     ("R = \"/r\"\ndef edit(rel, old):\n    p=f\"{R}/{rel}\"; s=open(p).read()\n    open(p,'w').write(s)\nedit('v.html', 'o')", &["/r/v.html"]),
     ("R = '/q'\ndef f(p, s):\n    Path(R, p).write_text(s)\n    (Path(R) / 'sub' / p).write_bytes(s)\n    return (R + '/' + p).write_text(s)\nf('g.rs', '')", &["/q/g.rs", "/q/sub/g.rs"]),
@@ -684,7 +684,7 @@ fn a_parameter_is_placed_by_each_form_and_fails_open_beside_them() {
 
 // A hook's path as make-only's guard file reads it in these tests: a `-hooks.sh` or the dispatcher.
 fn hook(p: &str) -> bool {
-    p.ends_with("-hooks.sh") || p.ends_with("/l7r-guard.sh")
+    p.ends_with("-hooks.sh") || p.ends_with("/karo-guard.sh")
 }
 
 // A path joined by `/` and read whole, the join's parenthesis followed by `.read_text(` or `.read_bytes(`, is a read: its
@@ -726,8 +726,8 @@ fn a_read_through_a_join_is_a_read() {
 // Asserts HOOK_EVENTS_LOGGED.program_writes_named.
 #[test]
 fn an_argv_list_bound_to_a_name_and_run_is_a_command_run() {
-    let ran = "old = ['/c/scripts/hooks/l7r-guard.sh', '--only', 'readme-hooks', 'PreToolUse']\n\
-               new = ['/k/scripts/hooks/l7r-guard.sh', '--only', 'x']\n\
+    let ran = "old = ['/c/scripts/hooks/karo-guard.sh', '--only', 'readme-hooks', 'PreToolUse']\n\
+               new = ['/k/scripts/hooks/karo-guard.sh', '--only', 'x']\n\
                a = subprocess.run(old, input=d, capture_output=True)\nprint({f'old={k[0]} new={k[1]}': v})\n\
                v = [subprocess.run(g, input=e) for g in (old, new)]\nsubprocess.check_output(new)";
     let closed = all_program_names(ran, Some("/w"), true, false, &hook);
@@ -736,7 +736,7 @@ fn an_argv_list_bound_to_a_name_and_run_is_a_command_run() {
     assert!(placed.is_empty(), "{placed:?}");
     let unread = all_program_names(ran, Some("/w"), false, false, &hook);
     assert_eq!(unread.len(), 2, "{unread:?}");
-    let list = "old = ['/c/scripts/hooks/l7r-guard.sh', '--only']\n";
+    let list = "old = ['/c/scripts/hooks/karo-guard.sh', '--only']\n";
     for tail in [
         "open(old[0], 'w')",
         "print(f'{old}')\nsubprocess.run(old)",
@@ -747,7 +747,7 @@ fn an_argv_list_bound_to_a_name_and_run_is_a_command_run() {
     ] {
         let body = format!("{list}{tail}");
         let closed = all_program_names(&body, Some("/w"), true, false, &hook);
-        assert_eq!(closed, ["/c/scripts/hooks/l7r-guard.sh"], "{body}");
+        assert_eq!(closed, ["/c/scripts/hooks/karo-guard.sh"], "{body}");
     }
 }
 
@@ -760,7 +760,7 @@ fn an_argv_whose_program_writes_the_file_it_names_is_a_write() {
         let closed = all_program_names(body, Some("/w"), true, false, &hook);
         !closed.is_empty()
     };
-    let h = "'/c/scripts/hooks/l7r-guard.sh'";
+    let h = "'/c/scripts/hooks/karo-guard.sh'";
     let wrong: Vec<_> = [
         ("run(['sed', '-i', 's/a/b/', H])", true),
         ("run(['sed', '-n', '1p', H])", false),
@@ -800,11 +800,11 @@ fn an_argv_whose_program_writes_the_file_it_names_is_a_write() {
         ("run(['ionice', '-c', '3', 'sed', '-i', 's/a/b/', H])", true),
         ("run(['nice', '-n', '5', 'cat', H])", false),
         (
-            "run(['dd', 'if=x', 'of=/c/scripts/hooks/l7r-guard.sh'])",
+            "run(['dd', 'if=x', 'of=/c/scripts/hooks/karo-guard.sh'])",
             true,
         ),
         (
-            "run(['dd', 'if=/c/scripts/hooks/l7r-guard.sh', 'of=/tmp/x'])",
+            "run(['dd', 'if=/c/scripts/hooks/karo-guard.sh', 'of=/tmp/x'])",
             false,
         ),
         ("run(['dd', H])", false),
@@ -890,17 +890,17 @@ fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
         "open(rf'{d}/x', 'w')",
         "open(out, 'w')",
         "open(out, mode='a')",
-        "shutil.copy(a, 'l7r/')",
+        "shutil.copy(a, 'karo/')",
         "shutil.copytree('a', d)",
         "os.replace(a, b)",
-        "tarfile.open(t).extractall('l7r')",
+        "tarfile.open(t).extractall('karo')",
         "io.open(P, \"w\", encoding=\"utf-8\").write(s)",
         "io.open(P, mode='w').write(s)",
         "Path('a.md').open('w').write(s)",
         "(d / 'a.py').write_text('x')",
         "a.b.write_text(s)",
         shapes,
-        "for p in pathlib.Path(\"l7r\").rglob(\"*.py\"):\n    p.write_text(new)",
+        "for p in pathlib.Path(\"karo\").rglob(\"*.py\"):\n    p.write_text(new)",
     ] {
         let computed = writes_computed(body);
         assert!(computed, "{body}");
@@ -937,7 +937,7 @@ fn a_literal_a_function_writes_as_given_is_spanned() {
         ("def edit(p):\n    open(p, 'w').write('x')\nedit('a.py')", &["a.py"]),
         ("import pathlib\nx = \"\"\"a b\"\"\"\ndef edit(f, s):\n    pathlib.Path(f).write_text(s)\nedit('b.py', '/tmp/a')", &["b.py"]),
         ("def edit(path, old):\n    n = Path(path)\n    n.write_text(old)\nedit(old='x', path='c.py')", &["c.py"]),
-        ("R = Path('l7r')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('d.py')", &["d.py"]),
+        ("R = Path('karo')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('d.py')", &["d.py"]),
         ("def show(p):\n    print(open(p).read())\nshow('e.py')", &[]),
         ("def edit(p):\n    p = p.strip()\n    open(p, 'w')\nedit('f.py')", &[]),
         ("def edit(p):\n    n = Path(p)\n    n = n.parent\n    open(n, 'w')\nedit('g.py')", &[]),

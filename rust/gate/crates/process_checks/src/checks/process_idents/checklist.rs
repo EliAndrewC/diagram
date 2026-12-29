@@ -10,7 +10,7 @@
 // The baseline (`rust/gate/crates/process_checks/process-citation-baseline.jsonl`, shared with the settings' rows): a checklist's row is `{"kind":
 // "checklist", "file": <path>}`; a row of any other kind is not this module's. It only shrinks: a row whose checklist is now tagged
 // or gone is refused (take the line out), and so is a row the merge base's copy lacks (at a hand-in, the base it names,
-// `l7r_gate_core::delta_base`); a baseline the base has none of is the first one, free.
+// `karo_gate_core::delta_base`); a baseline the base has none of is the first one, free.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -62,19 +62,19 @@ fn rows(text: &str) -> BTreeSet<String> {
 
 // The merge base's checklist rows, where the base has a baseline; at a hand-in, the base it names.
 fn base_rows(root: &Path) -> Option<BTreeSet<String>> {
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     let base = Some(base.trim()).filter(|b| !b.is_empty())?;
-    let text = l7r_gate_core::record::repo::git_show(root, base, BASELINE)?;
+    let text = karo_gate_core::record::repo::git_show(root, base, BASELINE)?;
     Some(rows(&text))
 }
 
 // Every checklist at `root` judged: each problem pushed onto `problems`.
 pub(super) fn judge(root: &Path, problems: &mut Vec<String>) -> Checklists {
     let specs = ["docs", ".tooling", "*self-assessment.md"];
-    let mut paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
+    let mut paths = karo_base::untracked::with_tracked(root, &specs).unwrap_or_default();
     paths.retain(|p| is_checklist(p) && !root.join(p).is_symlink());
     let listed = rows(
-        &std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default(),
+        &std::fs::read_to_string(karo_text::settings_dir::at(root, BASELINE)).unwrap_or_default(),
     );
     let mut out = Checklists {
         cited: Vec::new(),

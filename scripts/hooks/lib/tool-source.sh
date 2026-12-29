@@ -4,24 +4,24 @@
 # WHY: a tooling fix waited for the lane to land develop on main before any session or runner ran it. The measurement behind the
 # ruling (tier 3's reds on 2026-11-29): coverage (most) and lint (~10), ~6 hook or test reds the correctness tier's narrower run
 # missed, ~4 review findings none breaking a session; the one tooling bug that stopped work (a short-commit stall) was on main. So
-# where a `develop` branch stands the tools every session and runner USE - the guard a hook runs, the gate (`l7r-gate`, `l7r-rust`) a
+# where a `develop` branch stands the tools every session and runner USE - the guard a hook runs, the gate (`karo-gate`, `karo-rust`) a
 # clone's own make runs, the lane's and the correctness tier's runners - are one build of develop's tip, shared by the account; a
 # tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a revert on develop in
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
 #
 # WHO STILL COMPILES (`tools_which`, below; the GM, 2026-12-24: "We don't want everyone to compile their own version"): develop's refresh,
 # and beside it a builder's tree for a command or flag that only its own code has, a call that asks by
-# `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1`, a suite's fixture (the target and cargo seams), and a checkout whose tools are off.
+# `KARO_GATE_OWN_BUILD=1` or `KARO_GUARD_OWN_BUILD=1`, a suite's fixture (the target and cargo seams), and a checkout whose tools are off.
 # Every other call, a print-fresh among them, runs develop's kept copy; tests/hooks/test-one-build.sh lists the places. PROMOTION'S CHECK
 # TREE COMPILES NO TOOL AT ALL: a command that copy does not know is left to validation there (`tools_left`). A BUILDER'S TREE
 # RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
 # `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
-# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). In a clone with no `develop` nothing here acts: every call is its tree's own.
+# cheap profile, in a folder of its own (`karo-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). In a clone with no `develop` nothing here acts: every call is its tree's own.
 #
-# THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
+# THE LAYOUT, under TOOLS (`KARO_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
 # (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that passed
-# (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it was built
+# (`karo-guard`, `karo-gate`, `karo-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it was built
 # from, 463 T147; and that commit's hook scripts, `main-checkout` naming the checkout they serve, `tools_shell`); `failed` the sha whose
 # build did not pass, never retried until develop moves; `on` the clone the tools come from, present while it has a `develop`;
 # `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
@@ -31,19 +31,19 @@
 # cost more compile minutes than they saved (docs/process/audits/build-slot/part-8.md, with what would bring them back).
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead
 #
-# KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
+# KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `karo-guard --self-check` or `karo-gate --version` fails, is
 # stamped `failed` and leaves `good` where it was. With no good build yet a call waits for the refresh and, with none after it, is refused.
 #
 # A call beside a good build never waits for the next (462 T573's rule): the gate's own call starts the refresh detached and runs
-# the last good build. Only validation's query waits (`L7R_GATE_TOOLS=1` with `L7R_GATE_PRINT_FRESH=1`, the lane crate's `built::build`): it
-# compares builds. PROMOTION'S QUERY DOES NOT (`L7R_GATE_TOOLS_AHEAD=1` beside those two, `built::build_ahead`; the GM, 2026-12-24: "there's no
+# the last good build. Only validation's query waits (`KARO_GATE_TOOLS=1` with `KARO_GATE_PRINT_FRESH=1`, the lane crate's `built::build`): it
+# compares builds. PROMOTION'S QUERY DOES NOT (`KARO_GATE_TOOLS_AHEAD=1` beside those two, `built::build_ahead`; the GM, 2026-12-24: "there's no
 # reason to have promotion wait on the tooling builds"): it names the kept build that stands, with a second line, `owed`, while develop's own
 # is still to come (`tools_ahead`). It stood 21.8 minutes in the 24 hours before, 20.6 of them with a hand-in waiting on staging.
 #
 # THE REFRESH ITSELF is `tool-refresh.sh`, beside this file: a runner's wait for it, when it gives way to one (502 T38), the build, the kept builds.
 # THE CRATES A COMMAND IS MADE OF, and so whose edit keeps it from a kept build, are `tool-command.sh`, beside this file.
 
-# what the shared tools are built from, from the tree's root: `l7r-gate.sh`'s SOURCES and GUARD_SRC for `l7r-gate`, the widest of the three
+# what the shared tools are built from, from the tree's root: `karo-gate.sh`'s SOURCES and GUARD_SRC for `karo-gate`, the widest of the three
 TOOLS_SOURCES=(rust/gate rust/guard scripts/container/sccache.pin rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
 
 # A CHANGE OF COMMENTS ALONE IS NO CHANGE OF A TOOL (516 T51; the GM, 2026-12-23): the compares below ask git whether two commits hold the
@@ -107,13 +107,13 @@ tools_untested() {
 . "${BASH_SOURCE[0]%/*}/tool-command.sh"
 
 # tools_at <home>: TOOLS, the tools' directory
-tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
+tools_at() { TOOLS=${KARO_TOOLS_DIR:-$1/.cache/l7r-tools}; }
 
-# THE LAYOUT, READ AS THE RESOLVER READS IT (feature 463 T071, plan D2): every other script asks `l7r-gate.sh layout <name>`, but this
-# file IS that command's launcher - `l7r-gate.sh` sources it to choose the binary before any binary runs - so a call from here would
+# THE LAYOUT, READ AS THE RESOLVER READS IT (feature 463 T071, plan D2): every other script asks `karo-gate.sh layout <name>`, but this
+# file IS that command's launcher - `karo-gate.sh` sources it to choose the binary before any binary runs - so a call from here would
 # run the launcher again, here again, without end, and would add a process to every gate call, which reads this with none started.
-# So it reads the same files `l7r_text::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
-# `l7r-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
+# So it reads the same files `karo_text::layout` reads, the same way, and `tests/hooks/test-karo-gate.4.sh` pins its answers to
+# `karo-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
 # `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `.settings/switches.toml` and own gate calls
 # they follow: the registry's coordinator entry (`<common>/builder-pool.json`, a tree held by `coordinator` alone), else the common
 # directory's parent, today's clone.
@@ -198,7 +198,7 @@ tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0;
 # (463 T147). A holder holds while it stands (`-e`: the new layout's coordinator holds a `.git` file, 463 T071) - but never one whose
 # common directory holds the cutover's parked-pending marker (`layout::PARKED_PENDING`, written by step 8), and, against a registry's
 # switch home (the coordinator's tree), never one that is not its own registry's switch home: a clone whose registry names no
-# coordinator. WHY: after step 8's cutover `on` kept naming the parked clone /diagram/.clones/diagram-backlog, which stood, so the
+# coordinator. WHY: after step 8's cutover `on` kept naming the parked clone /karo/.clones/karo-backlog, which stood, so the
 # coordinator never took it and develop's shared build froze at 754dc45abc for ~11 h (2026-12-02 19:50Z to 2026-12-03 06:38Z) while
 # every tree built its own tools (472 T15: 12,261.8 s waited on build slots in 24 h). Read with no process started.
 tools_holds() {
@@ -266,11 +266,11 @@ tools_check() {
   if [ "${2:-}" = ahead ] && tools_first "$TOOLS/good/clone" && [ "$TOOLS_LINE" = "$clone" ]; then
     # (75: `lane-wait` is held)
     flock -n -s -E 75 "$TOOLS/lane-wait" true 2>/dev/null; [ $? -eq 75 ] && return 0
-    L7R_GATE_TOOLS=1 L7R_TOOLS_DIR="$TOOLS" tools_detached setsid bash "$lib" wait "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+    KARO_GATE_TOOLS=1 KARO_TOOLS_DIR="$TOOLS" tools_detached setsid bash "$lib" wait "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1 &
   elif [ -n "${2:-}" ]; then
     tools_wait "$clone" "$lib"
   else
-    L7R_TOOLS_DIR="$TOOLS" tools_detached setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+    KARO_TOOLS_DIR="$TOOLS" tools_detached setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
   fi
   return 0
 }
@@ -278,7 +278,7 @@ tools_check() {
 # tools_detached <command>...: <command> run as a build that outlives its caller: from `/` and with its own temporary directory,
 # `$TOOLS/tmp`, never the caller's. WHY (499 T29): staging's c76a8b5e1b refresh, started at 2026-12-21T19:47:57Z by a call inside a
 # hooks suite, compiled in that suite's working directory and `TMPDIR`; the suite ended and removed both, so rustc stopped on
-# "couldn't create a temp dir ... /tmp/l7r-hooks-suite-l7r-gate.sh-p3648486.FHwFO5/rustchwWzuO" (build.log) and sh on `getcwd()`,
+# "couldn't create a temp dir ... /tmp/karo-hooks-suite-karo-gate.sh-p3648486.FHwFO5/rustchwWzuO" (build.log) and sh on `getcwd()`,
 # the store logged three `failed`, and the build stood failed for code that compiles, each tree there building its own
 tools_detached() {
   mkdir -p "$TOOLS/tmp" 2>/dev/null
@@ -310,12 +310,12 @@ tools_develop_owed() {
 
 # tools_wait_said <tree> <start>: a wait for a shared build, written as the waiting tree's own Phase line, step `tool-wait` (<start> in
 # microseconds): the build's line is the tools' own, so a call stood minutes here with nothing in the log to say why. A suite's names no
-# writer (`L7R_TOOL_PHASE_GATE`) and writes none.
+# writer (`KARO_TOOL_PHASE_GATE`) and writes none.
 tools_wait_said() {
-  local gate=${L7R_TOOL_PHASE_GATE:-}
+  local gate=${KARO_TOOL_PHASE_GATE:-}
   . "${BASH_SOURCE[0]%/*}/build-slot.sh" || return 0
-  [ -n "$gate" ] || { [ -n "${L7R_TOOLS_DIR:-}" ] || gate=$TOOLS/good/l7r-gate; }
-  BUILD_SLOT_T0= build_slot_phase "$gate" "$1" "$(_build_slot_s "$2")" 0 "${SHARED:-l7r-gate}" "" "" tool-wait
+  [ -n "$gate" ] || { [ -n "${KARO_TOOLS_DIR:-}" ] || gate=$TOOLS/good/karo-gate; }
+  BUILD_SLOT_T0= build_slot_phase "$gate" "$1" "$(_build_slot_s "$2")" 0 "${SHARED:-karo-gate}" "" "" tool-wait
 }
 
 # tools_develop_wait <clone> <tree> <path>...: a tree that matched no kept build, its <path>s develop's tip's own (489 T67), waits for
@@ -324,13 +324,13 @@ tools_wait_said() {
 # the refresh holds it on through any newer develop: the tree leaves once its own commit's build is kept. Where the lock comes free with
 # the build still owed, the refresh runs here, at develop's tip as it then stands, so an older tip never replaces a newer good build.
 tools_develop_wait() {
-  local clone=$1 tree=$2 lib us=${EPOCHREALTIME/[.,]/} at end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+  local clone=$1 tree=$2 lib us=${EPOCHREALTIME/[.,]/} at end=$((SECONDS + ${KARO_TOOLS_WAIT_SECS:-1800}))
   shift 2
   tools_develop_owed && tools_unedited "$tree" "$TOOLS_WANT" "$@" || return 1
   tools_lib "$clone"; lib=$TOOLS_LIB
-  echo "l7r-gate: waiting for the shared build of develop's tools, ${TOOLS_WANT:0:10}, in place of this tree's own (489 T67)" >&2
+  echo "karo-gate: waiting for the shared build of develop's tools, ${TOOLS_WANT:0:10}, in place of this tree's own (489 T67)" >&2
   while at=$SECONDS; tools_develop_owed && [ "$at" -lt "$end" ]; do
-    L7R_TOOLS_DIR="$TOOLS" setsid -w flock -E 75 -w 1 "$TOOLS/lock" bash "$lib" develop "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1
+    KARO_TOOLS_DIR="$TOOLS" setsid -w flock -E 75 -w 1 "$TOOLS/lock" bash "$lib" develop "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1
     [ $? -eq 75 ] || break
     [ "$SECONDS" -gt "$at" ] || sleep 1  # it gave way to the lane at once (502 T38)
   done
@@ -341,7 +341,7 @@ tools_develop_wait() {
 # tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone and the good build is one
 # of that clone's develop (its `clone` stamp); empty otherwise. WHY THE STAMP (463 T147): `on` taken at the layout cutover while `good`
 # was a build from before it put every session on a tool that did not know the new layout (`make file-staged` refused 'a linked
-# tree, not the clone'); until a build of the new clone's develop passes, each tree runs its own. `l7r-guard.sh`'s hook reads the same.
+# tree, not the clone'); until a build of the new clone's develop passes, each tree runs its own. `karo-guard.sh`'s hook reads the same.
 tools_use() {
   local at
   tools_run; at=$TOOLS_RUN
@@ -407,7 +407,7 @@ tools_stamp() {
 # only for a kept build `tools_may` names;
 # a match is kept in <stamp> (the sha), so a later call pays one `find -newer` of the paths (about 11 ms) while nothing moved.
 # The new stamp is written under a name of this process's own and moved into place: two runs of one tree sharing one name had the second's mv
-# find none, "cannot stat .tools-same.l7r-gate.checks.new", and its command fail (S1319; `tools_beside` the same).
+# find none, "cannot stat .tools-same.karo-gate.checks.new", and its command fail (S1319; `tools_beside` the same).
 tools_same() {
   local tree=$1 name=$2 stamp=$3 new=$3.new.$BASHPID sha
   shift 3
@@ -477,7 +477,7 @@ tools_may() {
   return 0
 }
 
-# tools_light <tree>: true for a light builder's tree (`light<N>`, `l7r_text::builder_pool::is_light`'s names), where nothing compiles
+# tools_light <tree>: true for a light builder's tree (`light<N>`, `karo_text::builder_pool::is_light`'s names), where nothing compiles
 tools_light() {
   local at=${1##*/}
   case $at in light[0-9]*) at=${at#light} ;; *-light[0-9]*) at=${at##*-light} ;; *) return 1 ;; esac
@@ -485,23 +485,23 @@ tools_light() {
 }
 
 # tools_paper <tree>: TOOLS_PAPER, the git directory of a paperwork dispatch's tree (`make paperwork-tree`'s, which holds the mark
-# `l7r-paperwork`); false for any other tree. It has no build cache, by design
+# `karo-paperwork`); false for any other tree. It has no build cache, by design
 tools_paper() {
   TOOLS_PAPER=
   [ -f "$1/.git" ] || return 1
   IFS= read -r TOOLS_PAPER < "$1/.git"; TOOLS_PAPER=${TOOLS_PAPER#gitdir: }
   case $TOOLS_PAPER in /*) ;; *) TOOLS_PAPER=$1/$TOOLS_PAPER ;; esac
-  [ -e "$TOOLS_PAPER/l7r-paperwork" ]
+  [ -e "$TOOLS_PAPER/karo-paperwork" ]
 }
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
-# tools_which <tree> <name> <ask> [wait|ahead]: WHICH COPY OF A TOOL A CALL RUNS, for both launchers (`l7r-gate.sh`, `l7r-guard.sh`). TOOLS_WHICH:
+# tools_which <tree> <name> <ask> [wait|ahead]: WHICH COPY OF A TOOL A CALL RUNS, for both launchers (`karo-gate.sh`, `karo-guard.sh`). TOOLS_WHICH:
 # - `kept`, the default: develop's one build, TOOLS_BIN, empty where none is kept. Nothing is compiled for the call; where develop has
 #   moved on, its one refresh is started (`tools_check`), and with `wait` it is waited for (`ahead`: `tools_ahead`);
 # - `builder`: a tree work is done in (`tools_builder_tree`): a kept build, but for an edit of the tool's own code (`tools_kept_any`). The
 #   search and browser programs are `kept` there too, until the tree holds work of its own on them (`tools_own_work`);
 # - `own`: the launcher's own way: the tree's own build for a tree of no repository, or of one whose tools are off or another checkout's;
-#   and a call that asked by L7R_GATE_OWN_BUILD=1 or L7R_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which the launcher says and logs.
+#   and a call that asked by KARO_GATE_OWN_BUILD=1 or KARO_GUARD_OWN_BUILD=1, TOOLS_ASKED set, which the launcher says and logs.
 # A light tree, a paperwork one and PROMOTION'S CHECK TREE are `kept` whatever the tools are and whatever a call asks: none compiles
 # (the GM, 2026-12-24: tools are compiled in one place, for develop, and promotion has no compile check).
 # <ask> is `hook` (a hook's call or query), `state` (a command on the hooks' state), `tools` (a runner's), each develop's in any tree; `own`;
@@ -572,8 +572,8 @@ tools_kept_wait() {
 # A place that compiles stands in tests/hooks/test-one-build.sh's list, with its reason
 tools_no_compile() {
   [ "${TOOLS_WHICH:-own}" = kept ] || return 1
-  local own="L7R_GATE_OWN_BUILD=1" at="$TOOLS/good/$2" log=$TOOLS/build.log
-  [ "$2" != l7r-guard ] || own="L7R_GUARD_OWN_BUILD=1"
+  local own="KARO_GATE_OWN_BUILD=1" at="$TOOLS/good/$2" log=$TOOLS/build.log
+  [ "$2" != karo-guard ] || own="KARO_GUARD_OWN_BUILD=1"
   ! tools_side_paths "$2" || at=$TOOLS/side/$2/$2 log=$TOOLS/side/build.log
   if tools_never "$1"; then own="a builder's tree tries a change of the tool"; else own="$own builds and runs the tree's own"; fi
   echo "${0##*/}: refused - ${1##*/} compiles no $2: it runs develop's kept copy, $at, and none is there (why: $log; mend it on develop, whose next refresh builds it); $own" >&2
@@ -607,7 +607,7 @@ tools_behind() {
 }
 
 # tools_builder_tree <tree>: true where <tree> is one that work is done in: a tree under the checkout's `.worktrees/` that has none of
-# `l7r_text::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
+# `karo_text::builder_pool::ROLES`' names (the coordinator's, the lane's, the correctness tier's, a review's and a page session's have
 # them), or, wherever it stands, one on a `task/` branch. WHY NOT THE BRANCH ALONE: a hand-in detaches its tree and a builder resumed
 # after a conflict works on there, and a handout whose carried work conflicts is never put on its branch (git makes none over an
 # unmerged index), so on 2026-12-23 four trees with builders in them (b1, b2, b6, b9) read as no builder's and built the tools again.
@@ -623,35 +623,35 @@ tools_builder_tree() {
 }
 
 # tools_own <name> [<word>...]: TOOLS_OWN_IN, the pathspecs of the tool's OWN code for the command <word>...: the crate that runs it
-# (`tools_crate_of`), those named for it (`task_brief` for task) and the dispatch; for l7r-guard a named guard's own files, else its crates.
+# (`tools_crate_of`), those named for it (`task_brief` for task) and the dispatch; for karo-guard a named guard's own files, else its crates.
 # Tests left out. Every other crate it is built from - core, rust/guard/shared - is one it only builds on.
 tools_own() {
   case $1:${2:-} in
-    l7r-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
-    l7r-guard:messages|l7r-guard:deps|l7r-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
+    karo-guard:--only) TOOLS_OWN_IN=("rust/guard/*/guards/${3//-/_}*") ;;
+    karo-guard:messages|karo-guard:deps|karo-guard:trace) TOOLS_OWN_IN=(rust/guard/src) ;;  # the suites' runner asks these over any guard
     hamlet:*) TOOLS_OWN_IN=(rust/phases) ;;  # the engines, asked by a suite alone (`suite_kept`)
     l7r-building-maps:*) TOOLS_OWN_IN=(rust/building_maps) ;;
-    l7r-embed:*|l7r-browser:*) TOOLS_OWN_IN=("rust/${1#l7r-}") ;;
-    l7r-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
+    l7r-embed:*|l7r-browser:*) TOOLS_OWN_IN=("rust/${1#karo-}") ;;
+    karo-guard:*) TOOLS_OWN_IN=(rust/guard ':(exclude)rust/guard/shared') ;;
     *) tools_crate_of "$1" "${2:-}"; TOOLS_OWN_IN=("$TOOLS_CRATE" "${TOOLS_CRATE}_*" $TOOLS_ALSO)
-      [ "$1" = l7r-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
+      [ "$1" = karo-rust ] || TOOLS_OWN_IN+=(rust/gate/src rust/gate/programs)
       [ "${2:-}" != check ] || TOOLS_OWN_IN+=(rust/gate/crates/process_checks) ;;
   esac
-  [[ $1 != l7r-*-* ]] || ! tools_side_paths "$1" || TOOLS_OWN_IN=("${SIDE_PATHS[@]}")
+  [[ $1 != karo-*-* ]] || ! tools_side_paths "$1" || TOOLS_OWN_IN=("${SIDE_PATHS[@]}")
   TOOLS_OWN_IN+=(':(exclude)*tests*' ':(exclude)*.md')
 }
 
 # tools_code_edited <tree> <name>: true where <tree> holds work of its own under the code of the tool <name> as a whole, whatever command is
 # asked: an uncommitted edit, or a commit on neither staging nor develop. The libraries it is only built from (the gate's core crate,
 # rust/guard/shared), tests and `.md` files are none of it. True for the drawing programs, which the tree that runs them builds.
-# `typed-gate` is any program L7R_GATE_OWN_BUILD can build, for a hook that sees the setting and not which.
+# `typed-gate` is any program KARO_GATE_OWN_BUILD can build, for a hook that sees the setting and not which.
 tools_code_edited() {
   local in=()
   case $2 in
-    l7r-guard) in=(rust/guard ':(exclude)rust/guard/shared') ;;
-    l7r-rust) in=(rust/gate/crates/comments rust/gate/crates/tree rust/gate/crates/rustc rust/gate/crates/rustc_base rust/gate/crates/memory) ;;
-    l7r-gate|l7r-gate-*) in=(rust/gate ':(exclude)rust/gate/crates/core') ;;
-    l7r-embed|l7r-browser) in=("rust/${2#l7r-}") ;;
+    karo-guard) in=(rust/guard ':(exclude)rust/guard/shared') ;;
+    karo-rust) in=(rust/gate/crates/comments rust/gate/crates/tree rust/gate/crates/rustc rust/gate/crates/rustc_base rust/gate/crates/memory) ;;
+    karo-gate|karo-gate-*) in=(rust/gate ':(exclude)rust/gate/crates/core') ;;
+    l7r-embed|l7r-browser) in=("rust/${2#karo-}") ;;
     typed-gate) in=(rust/gate rust/embed rust/browser ':(exclude)rust/gate/crates/core') ;;
     *) tools_side_paths "$2" && in=("${SIDE_PATHS[@]}") || return 0 ;;
   esac
@@ -674,18 +674,18 @@ tools_unchanged_why() {
   if [ -n "${reason// /}" ]; then printf '%s (tool unchanged, built for: %s)\n' "$1" "$reason"; else printf '%s (tool unchanged)\n' "$1"; fi
 }
 
-# tools_typed_spare <directory> typed-gate|l7r-guard: `tools_spare_build` for the tree <directory> stands in: the hook's question about a
+# tools_typed_spare <directory> typed-gate|karo-guard: `tools_spare_build` for the tree <directory> stands in: the hook's question about a
 # typed setting (`make-only-hooks`)
 tools_typed_spare() {
   local tree
   tree=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null) && [ -n "$tree" ] && tools_spare_build "$tree" "$2"
 }
 
-# tools_kept_any <tree> <name> <clone> <word>...: TOOLS_BIN, a kept <name> - l7r-gate (its areas' programs too), l7r-rust or l7r-guard -
+# tools_kept_any <tree> <name> <clone> <word>...: TOOLS_BIN, a kept <name> - karo-gate (its areas' programs too), karo-rust or karo-guard -
 # for the command <word>... in a builder's tree, whatever it edited: the kept build nearest HEAD that HEAD holds, else develop's good one.
 # WHY (the GM, 2026-12-23: "if we change a shared library that our tools use, then we should not rebuild the tools in the builder ...
 # Because if there are bugs, then we will catch them at promotion. ... Unless we are modifying the code for a tool itself, we do not
-# rebuild the tool in a builder"): l7r-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
+# rebuild the tool in a builder"): karo-rust alone was built ten times, 39 minutes, in three hours; in the 92 minutes after it stopped the
 # other tools were, 9 times, 48 minutes. The change is tried by its crates' own tests.
 # THE ONE CASE THAT BUILDS: a command the kept build does not know (`tools_unknown`), a task's that adds one and calls it.
 # What an older copy does miss is a changed rule or a key newly read from the tree; the launcher's line says so under a red.
@@ -720,7 +720,7 @@ tools_unknown() {
 # tools_side_verb <tree> <name> <word>...: where TOOLS_BIN, the kept build of a project's own program, lacks a command that <tree>'s code of
 # it has, TOOLS_BIN is the newest kept one that has it, develop's build of its tip waited for where that one is owed: develop's gate is
 # refreshed, and a project's list moves, before the programs kept beside it are built (F532.T86). Where none has it TOOLS_BIN stays, and
-# the usage it answers is said by its caller (`l7r_os::listed`)
+# the usage it answers is said by its caller (`karo_os::listed`)
 tools_side_verb() {
   local tree=$1 name=$2 sha
   shift 2
@@ -749,7 +749,7 @@ tools_project_use() {
     tools_use "$TOOLS_CLONE" "$name"
     if [ -n "${TOOLS_HOOK:-}" ]; then tools_side_start "$TOOLS_CLONE"
     elif [ -z "$TOOLS_BIN" ]; then
-      ! tools_side_owed "$TOOLS_CLONE" "$name" "$TOOLS_WANT" || { echo "l7r-gate: waiting for the first build of $name, of $TOOLS_CLONE's develop" >&2; tools_side_wait "$TOOLS_CLONE" "$name"; }
+      ! tools_side_owed "$TOOLS_CLONE" "$name" "$TOOLS_WANT" || { echo "karo-gate: waiting for the first build of $name, of $TOOLS_CLONE's develop" >&2; tools_side_wait "$TOOLS_CLONE" "$name"; }
     else
       tools_side_start "$TOOLS_CLONE"; tools_side_verb "$tree" "$name" "$@"
     fi
@@ -788,12 +788,12 @@ tools_beside_kept() {
 
 # tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the commit a BUILDER'S
 # tree stands on, where the tree edited only crates the command builds on (489 T66, T65; ruling `ask:t65-t66-kept-tool-build`,
-# 2026-12-19). Its <own path>s - for l7r-rust the rustc, rustc_base, memory, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
+# 2026-12-19). Its <own path>s - for karo-rust the rustc, rustc_base, memory, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
 # the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
 # (`docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE
-# ALONE (`tools_builder_tree`): every other runs develop's (`tools_which`). l7r-rust's
+# ALONE (`tools_builder_tree`): every other runs develop's (`tools_which`). karo-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 # AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
 # a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds
@@ -855,7 +855,7 @@ tools_beside_take() {
 tools_kept_at() {
   local tree=$1 name=$2 sha=$3 own=rust/gate d at when=() ids=() p was= next= list
   TOOLS_BIN= TOOLS_SHA=
-  [ "$name" != l7r-guard ] || own=rust/guard
+  [ "$name" != karo-guard ] || own=rust/guard
   for d in "$TOOLS"/good.*/; do d=${d%/}; d=${d##*/good.}; tools_kept "$d" && [ -x "$TOOLS/good.$d/$name" ] && when+=("$d"); done
   [ "${#when[@]}" -gt 0 ] || return 1
   # each kept commit by its distance from <sha> in seconds, before it or after; one git process, a commit no longer here left out
@@ -888,7 +888,7 @@ tools_nearest() {
 }
 
 # tools_newest <tree> <name> <clone>: TOOLS_BIN, `tools_nearest`'s build while the tools are on for <clone>, for a call that waits for
-# no build and makes none (the launcher's `L7R_GATE_AS_BUILT`): the tree's own uncommitted edits, and a commit not built yet, are not in it
+# no build and makes none (the launcher's `KARO_GATE_AS_BUILT`): the tree's own uncommitted edits, and a commit not built yet, are not in it
 tools_newest() {
   tools_first "$TOOLS/on"; [ "$TOOLS_LINE" = "$3" ] && tools_nearest "$1" "$2" || return 1
   TOOLS_BIN=$TOOLS/good.$TOOLS_SHA/$2
@@ -896,7 +896,7 @@ tools_newest() {
 
 # `check <clone>`: tools_check from outside a gate call (464 T71) - run right after develop moves, so the
 # refresh of develop's new tip starts then (detached, never waited on), not at the next gate call in the clone or runner's query;
-# under the account's home, as l7r-gate.sh's own call reads it. In a clone with no develop it does nothing.
+# under the account's home, as karo-gate.sh's own call reads it. In a clone with no develop it does nothing.
 if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_cargo
   tools_at "$TOOLS_REAL"
@@ -937,7 +937,7 @@ if [ "${1:-}" = side ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
   . "${BASH_SOURCE[0]%/*}/build-slot.sh" && . "${BASH_SOURCE[0]%/*}/tool-store.sh" || exit 1
   # PROCESS: GUESS - a look every two seconds, for as long as any call waits on the refresh
-  while tools_develop "$2"; tools_side_any "$2" || exit 0; [ -z "$SIDE_OTHER" ] && tools_develop_owed && [ -x "$TOOLS/side/l7r-embed/l7r-embed" ] && [ -x "$TOOLS/side/l7r-browser/l7r-browser" ] && [ "$SECONDS" -lt "${L7R_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
+  while tools_develop "$2"; tools_side_any "$2" || exit 0; [ -z "$SIDE_OTHER" ] && tools_develop_owed && [ -x "$TOOLS/side/l7r-embed/l7r-embed" ] && [ -x "$TOOLS/side/l7r-browser/l7r-browser" ] && [ "$SECONDS" -lt "${KARO_TOOLS_WAIT_SECS:-1800}" ]; do sleep 2; done
   for sha in 1 2; do
     sha=$TOOLS_WANT; [ -n "$sha" ] || exit 0
     tools_side_build "$2" "$sha" || exit 1

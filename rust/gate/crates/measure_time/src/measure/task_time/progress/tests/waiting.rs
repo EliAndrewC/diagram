@@ -1,6 +1,6 @@
 // The hand-ins waiting to be promoted, listed however long ago they were made.
 
-use l7r_gate_core::ci::fixtures::{commit, git, held};
+use karo_gate_core::ci::fixtures::{commit, git, held};
 
 use super::*;
 
@@ -16,7 +16,7 @@ fn a_hand_in_older_than_the_read_back_is_listed_until_develop_holds_it() {
     git(&root, &["config", "user.name", "t"]);
     let made = |file: &str| {
         commit(&root, file, "x\n");
-        l7r_gate_core::plan::git_line(&root, &["rev-parse", "HEAD"])
+        karo_gate_core::plan::git_line(&root, &["rev-parse", "HEAD"])
     };
     let one = made("a");
     git(&root, &["checkout", "-q", "-b", "staging"]);

@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{CHECK_LOCK, WATCHDOG_LOCK};
-use l7r_lane_facts::runner::{lock_held, runner_lives};
-use l7r_text::names::lane_dir;
+use karo_lane_facts::runner::{lock_held, runner_lives};
+use karo_text::names::lane_dir;
 
 pub mod guard;
 
@@ -25,7 +25,7 @@ pub const LOG: &str = "watchdog.jsonl";
 // What the stall watchdog's passes saw of it, beside the log: when it last ran (`up`) and when its being down was last said (`said`).
 pub const SEEN: &str = "watchdog-seen.json";
 // Set, and not blank, on a watchdog the stall watchdog started.
-pub const UNATTENDED_VAR: &str = "L7R_WATCHDOG_UNATTENDED";
+pub const UNATTENDED_VAR: &str = "KARO_WATCHDOG_UNATTENDED";
 // The field, `true`, of such a one's lines in the log.
 pub const UNATTENDED: &str = "unattended";
 // The field, `true`, of a wake's line whose findings went to the desk's helper in place of the session.
@@ -187,7 +187,7 @@ pub fn seen(common: &Path) -> (Option<f64>, Option<f64>) {
 // [`SEEN`] written; one that cannot be is written at the next pass.
 pub fn see(common: &Path, up: Option<f64>, said: Option<f64>) {
     let line = json!({"up": up, "said": said});
-    let _ = l7r_os::file_swap::put(&lane_dir(common).join(SEEN), line.to_string().as_bytes());
+    let _ = karo_os::file_swap::put(&lane_dir(common).join(SEEN), line.to_string().as_bytes());
 }
 
 // Whether a runner of the lane lives: validation's or promotion's.

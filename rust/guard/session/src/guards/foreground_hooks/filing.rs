@@ -23,12 +23,12 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::guards::coordinator_hooks::common_of;
-use l7r_base::make::invoked;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{notice_once, Answer, Event};
-use l7r_lane::quiet_job::{dir, FILING, FILINGS, RECORDS};
-use l7r_text::layout::Layout;
-use l7r_text::shape::strip_heredocs;
+use karo_base::make::invoked;
+use karo_base::state::field;
+use karo_hooks::protocol::{notice_once, Answer, Event};
+use karo_lane::quiet_job::{dir, FILING, FILINGS, RECORDS};
+use karo_text::layout::Layout;
+use karo_text::shape::strip_heredocs;
 
 // How many texts deep a make is looked for, the command's own the first: the session's filings of 2026-12-25 went four deep, a script that runs
 // another that takes in a third. It bounds a script that runs itself.
@@ -224,7 +224,7 @@ pub(super) fn answer(
     let ti = apart(input, id, Path::new(cwd), clone)?;
     fire("rewrote", &super::shown(cmd), "quiet-job");
     let mut answers = vec![Answer::Rewrite(ti)];
-    let said = l7r_base::once::file(&common_of(clone), &event.input);
+    let said = karo_base::once::file(&common_of(clone), &event.input);
     answers.extend(notice_once(
         said.as_deref(),
         "quiet-job",

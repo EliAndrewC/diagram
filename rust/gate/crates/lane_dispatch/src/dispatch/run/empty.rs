@@ -10,9 +10,9 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::Reading;
-use l7r_queue::builder_queue::policy;
-use l7r_text::builder_pool::Tree;
+use karo_lane::lane_wake::Reading;
+use karo_queue::builder_queue::policy;
+use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 use super::places;
@@ -24,12 +24,12 @@ pub const PLACES: &str = "run-places";
 
 // The move at `now` where it says something new, the sweep having begun no more starts for `why`; the line written.
 pub(super) fn said(common: &Path, now: &str, why: &str, keyed: bool) -> Vec<Value> {
-    let trees = l7r_text::builder_pool::read(common);
+    let trees = karo_text::builder_pool::read(common);
     // a clone whose pool never made a Rust tree has no builder's place, as `fix_room` reads it
     if trees.iter().all(Tree::light) {
         return Vec::new();
     }
-    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let filled = places::filled(&Reading::new(common.to_path_buf()), &trees);
     let empty = builders.saturating_sub(filled);
     let held = if empty > 0 && why == NO_PICK {

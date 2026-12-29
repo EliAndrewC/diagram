@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_checks::checks::REGISTER_TOLD;
-use l7r_gate_core::delta_base;
+use karo_gate_checks::checks::REGISTER_TOLD;
+use karo_gate_core::delta_base;
 
 use super::scale::specs_alone;
 
@@ -18,7 +18,7 @@ pub struct Said {
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.filing_asked
-// What `l7r-gate check audit-register --delta` says of `to`, its base `tip`, the commit `staging` (for the direct route, main) stands
+// What `karo-gate check audit-register --delta` says of `to`, its base `tip`, the commit `staging` (for the direct route, main) stands
 // at: of what the work itself adds. Run in this process, as `md_size.rs` runs its check, in `tree`, whose files are `to`'s. Nothing is
 // refused where `AUDIT_ENTRY_OK` passes it, and nothing asked where `tip..to` stays under `specs/`, which holds no measurement,
 // mechanism or entry: the usual filing, spared the check's half second.
@@ -27,7 +27,7 @@ pub fn asked(tree: &Path, tip: &str, to: &str) -> Result<Said, String> {
         return Ok(Said::default());
     }
     let args = ["audit-register", "--delta", &tree.to_string_lossy()].map(str::to_owned);
-    let said = delta_base::with(tip, || l7r_gate_checks::checks::cli(&args, tree));
+    let said = delta_base::with(tip, || karo_gate_checks::checks::cli(&args, tree));
     let lines = |text: &str| text.lines().map(str::to_owned).collect::<Vec<String>>();
     let mut told = lines(&said.stdout);
     told.retain(|l| l.starts_with(REGISTER_TOLD));

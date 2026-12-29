@@ -4,10 +4,10 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_filing::fast_track::{self, Track};
-use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
-use l7r_text::logs_dir;
+use karo_gate_core::Reply;
+use karo_gate_land_filing::fast_track::{self, Track};
+use karo_hooks::guards::conflict_marker_hooks::has_conflict;
+use karo_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
@@ -72,7 +72,7 @@ pub(super) fn committed(
         made.sha.clone_from(closed);
     }
     loop {
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         let swap = staged::moved(hand, &made.sha);
         stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
         match swap {
@@ -134,7 +134,7 @@ fn strayed(tree: &Path, staged: &[String]) -> Vec<String> {
 // What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message. The
 // `write` line stepped, its parts those that read more than the work's own files.
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
-    let start = l7r_os::cpu::began();
+    let start = karo_os::cpu::began();
     // a late note this tree held beside its section, and so built, is handed in unmarked, to be archived with its task at the tick
     let unmarked = late::seen(hand)?;
     // a conversion's close-out is filed as its own task, the conversion left open to it
@@ -150,7 +150,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // come before the lists below, since a row may name a decision
     if hand.rows.is_none() {
         let (feature, tasks) = (hand.f.feature(), hand.f.tasks());
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         let said = rows::written(&hand.tree, feature, tasks, hand.named.home);
         hand.f.part("rows", began);
         hand.rows = Some(said);
@@ -158,7 +158,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let rows = hand.rows.clone().unwrap_or_default();
     // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
     // carry only those that `staging`'s move reaches
-    let lists = l7r_os::cpu::began();
+    let lists = karo_os::cpu::began();
     // what stands is staged and read whole once, for the lists and for the first pass, which would each look at every file again
     let read = staging::read(&hand.tree)?;
     let cache = hand.cache();
@@ -196,7 +196,7 @@ fn first_asked(hand: &Hand, first: FirstPass, w: &Written) -> Option<Reply> {
     }
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     let kind = hand.f.kind().unwrap_or_default();
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let message = w.message.as_str();
     let asked = Asked {
         tree: &hand.tree,
@@ -217,7 +217,7 @@ fn first_asked(hand: &Hand, first: FirstPass, w: &Written) -> Option<Reply> {
 fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     // the records a clear first pass wrote into the tree go into the commit with the work
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     staging::all(&hand.tree)?;
     let staged = lines(&must(
         &hand.tree,
@@ -235,7 +235,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
         Ok(done) => done,
         Err(refused) => return Ok(Err(refused)),
     };
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let (rc, out) = commit(hand, message)?;
     stepped(hand.f, "commit", began, rc);
     if rc != 0 {
@@ -252,7 +252,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
 // The commit `made` kept on its task branch and the tree released, the notices read before the release; the hand-in's end said with every line `w` wrote.
 fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
     let ((tree, base), sha) = (where_of(hand), made.sha.as_str());
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     // a copied measurement script is flagged, never refused; read before the keep releases the tree
     let flagged = copied::notice(&hand.tree, &hand.base, sha);
     // a feature with no plan review that the work brings into the batch is told
@@ -272,7 +272,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
     let owed = hand.f.timed("claims", || claims_owed::owed(&commit));
     // a feature its ticks left with no task and could not close, read before the release too
     let left = unclosed::found(&hand.tree, &made.done);
-    let common = l7r_text::layout::common_dir(&hand.tree);
+    let common = karo_text::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::WORD));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();

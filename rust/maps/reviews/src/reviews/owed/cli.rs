@@ -1,10 +1,10 @@
-// `l7r-gate reviews owed`'s command line: the modes, their parse and the run that answers each.
+// `karo-gate reviews owed`'s command line: the modes, their parse and the run that answers each.
 //
 // Research: plumbing - NONE: parses and dispatches the owed tool's modes, deciding nothing about a map
 
 use std::fmt::Write as _;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 use super::super::prereq::{self, shipping};
 use super::super::readings::Readings;
@@ -30,10 +30,10 @@ const MODES: &[&str] = &[
 ];
 
 fn usage(why: &str) -> Reply {
-    reply(String::new(), format!("l7r-gate reviews owed: {why}\n"), 2)
+    reply(String::new(), format!("karo-gate reviews owed: {why}\n"), 2)
 }
 
-// `l7r-gate reviews owed`'s command line, over the process's own environment.
+// `karo-gate reviews owed`'s command line, over the process's own environment.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
@@ -64,7 +64,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     };
     if p.on("--help") {
         return reply(
-            "usage: l7r-gate reviews owed [--root DIR] [--why | --units | --verdicts | --answered | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG | --landing-mark {on,off}] [--landing] [--escaped]\n".to_owned(),
+            "usage: karo-gate reviews owed [--root DIR] [--why | --units | --verdicts | --answered | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG | --landing-mark {on,off}] [--landing] [--escaped]\n".to_owned(),
             String::new(),
             0,
         );

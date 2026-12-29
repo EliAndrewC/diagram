@@ -36,7 +36,7 @@ fn patterns(asked: &str) -> Result<Vec<Regex>, String> {
         c == '|' && depth == 0
     });
     let parts = parts.map(str::trim).filter(|p| !p.is_empty());
-    let all = parts.map(|p| l7r_text::regex::build(&format!("(?i){p}")));
+    let all = parts.map(|p| karo_text::regex::build(&format!("(?i){p}")));
     all.collect::<Result<_, _>>().map_err(|e| e.to_string())
 }
 

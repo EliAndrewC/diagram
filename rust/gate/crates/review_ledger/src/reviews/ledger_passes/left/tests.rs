@@ -1,7 +1,7 @@
 // A landing of T1 with T2's open plan review owed refuses nothing for T2, writes T1's own row, and still refuses a ticked task's, a
 // block review's and any other pass.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use serde_json::json;
@@ -194,7 +194,10 @@ fn record_world(
     tag: &str,
     log: &[String],
     metas: &[(&str, &str, serde_json::Value)],
-) -> (l7r_os::tempdir::Held<std::path::PathBuf>, super::super::Env) {
+) -> (
+    karo_os::tempdir::Held<std::path::PathBuf>,
+    super::super::Env,
+) {
     let (d, env) = world(tag, log);
     task_files(
         &env.cwd.join("specs/open/features/449-x"),
@@ -250,8 +253,8 @@ fn record_world(
 fn another_started_task_s_record_passes_are_its_own_and_the_landing_s_own_still_refuse() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
-        pass("quote-check", "q1", "pass-q1 Run quote-check on the bundle /tmp/l7r-check/q-0229-quote-check-t2/MANIFEST.md (question 0229)", &json!({})),
-        pass("record-format", "q2", "pass-q2 Run record-format on the bundle /tmp/l7r-check/q-0229-record-format/MANIFEST.md", &json!({})),
+        pass("quote-check", "q1", "pass-q1 Run quote-check on the bundle /tmp/karo-check/q-0229-quote-check-t2/MANIFEST.md (question 0229)", &json!({})),
+        pass("record-format", "q2", "pass-q2 Run record-format on the bundle /tmp/karo-check/q-0229-record-format/MANIFEST.md", &json!({})),
         pass("source-reader", "q3", "pass-q3 Run source-reader on the bundle", &json!({})),
         pass("modal-form", "q4", "pass-q4 Judge the four pop-ups", &json!({})),
         pass("impl-drift", "q5", "pass-q5 Judge the claims", &json!({})),
@@ -334,9 +337,9 @@ fn another_started_task_s_record_passes_are_its_own_and_the_landing_s_own_still_
 fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let log = [
-        pass("quote-check", "s1", "pass-s1 Run your check on the bundle: /tmp/l7r-check/q-0123-quote-check-t2a/MANIFEST.md", &json!({})),
-        pass("quote-check", "s2", "pass-s2 Run your check on the bundle: /tmp/l7r-check/q-0116-quote-check-t2b/MANIFEST.md", &json!({})),
-        pass("quote-check", "s3", "pass-s3 Run your check on the bundle: /tmp/l7r-check/q-0116-quote-check-t5/MANIFEST.md", &json!({})),
+        pass("quote-check", "s1", "pass-s1 Run your check on the bundle: /tmp/karo-check/q-0123-quote-check-t2a/MANIFEST.md", &json!({})),
+        pass("quote-check", "s2", "pass-s2 Run your check on the bundle: /tmp/karo-check/q-0116-quote-check-t2b/MANIFEST.md", &json!({})),
+        pass("quote-check", "s3", "pass-s3 Run your check on the bundle: /tmp/karo-check/q-0116-quote-check-t5/MANIFEST.md", &json!({})),
     ];
     let metas = [
         (
@@ -405,7 +408,7 @@ fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session
         pass(
             "quote-check",
             q,
-            &format!("pass-{q} Run your check on the bundle: /tmp/l7r-check/q-0359-quote-check/MANIFEST.md"),
+            &format!("pass-{q} Run your check on the bundle: /tmp/karo-check/q-0359-quote-check/MANIFEST.md"),
             &json!({}),
         )
     });
@@ -681,7 +684,7 @@ fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
     let said = &first.stdout;
     assert!(said.contains("1 recorded plan review row(s)"), "{said}");
     let kept: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(env.cwd.join(".git/l7r-cache/ledger-settled.json")).unwrap(),
+        &std::fs::read_to_string(env.cwd.join(".git/karo-cache/ledger-settled.json")).unwrap(),
     )
     .unwrap();
     let quoted = &kept["r7#0#spec-fidelity#5 s"]["quoted"];
@@ -735,7 +738,7 @@ fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
     put(&env.cwd, ".git/task-starts.jsonl", &format!("{start}\n"));
     let map =
         "300 T9\t449 T2\t2026-12-17\n300 T8\t449 T3\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n";
-    put(&env.cwd, l7r_records::features::moved::MAP, map);
+    put(&env.cwd, karo_records::features::moved::MAP, map);
     let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
     let got = cli(&args(&[&L[..], &other].concat()), &env);
     assert!(got.stdout.contains("left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 449-x T3"), "{}", got.stdout);
@@ -760,7 +763,7 @@ fn a_pass_naming_a_task_now_standalone_is_left_to_it() {
     let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     put(&env.cwd, "specs/open/standalone-tasks/S7.md", task);
     let map = "300 T9\tS7\t2026-12-25\n";
-    put(&env.cwd, l7r_records::features::moved::MAP, map);
+    put(&env.cwd, karo_records::features::moved::MAP, map);
     let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
     let got = cli(&args(&[&L[..], &other].concat()), &env);
     assert!(got.stdout.contains("standalone-tasks S7"), "{}", got.stdout);

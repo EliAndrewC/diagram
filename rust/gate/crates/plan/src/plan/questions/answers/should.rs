@@ -11,8 +11,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::plan_text::task_sections;
-use l7r_records::features::task_view;
+use karo_os::plan_text::task_sections;
+use karo_records::features::task_view;
 
 use super::super::super::{once, sections::re};
 use super::super::{has, AFTER, ANSWER, SPEED};

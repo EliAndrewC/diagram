@@ -1,8 +1,8 @@
 // A revert that would touch a file its change never changed (`foreign`). Each such file is named against the stacked revert that brings
 // it, a renamed file by both its paths.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_lane::repair_type::WHY_ON_TOP as ON_TOP;
+use karo_gate_core::ci::fixtures::git;
+use karo_lane::repair_type::WHY_ON_TOP as ON_TOP;
 
 use super::super::{eject, Ejected};
 use super::{events, units, World, NOW};

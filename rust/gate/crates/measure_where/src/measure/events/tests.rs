@@ -12,10 +12,10 @@ fn ev(v: &Value) -> Event {
     v.as_object().unwrap().clone().into()
 }
 
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let run = |args: &[&str]| {
-        assert!(l7r_os::spawn::output(
+        assert!(karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&*d)
@@ -25,7 +25,7 @@ fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
         .status
         .success());
     };
-    l7r_gate_core::ci::fixtures::held(&d, &[]);
+    karo_gate_core::ci::fixtures::held(&d, &[]);
     run(&[
         "-c",
         "user.name=a",
@@ -179,7 +179,7 @@ fn a_feature_and_its_logs_are_found() {
     );
     assert_eq!(spec_dir(&d, "13").unwrap(), None);
     assert!(spec_dir(&d, "x").is_err());
-    let log = |root: &Path| root.join(".git/l7r-events/012-a.jsonl");
+    let log = |root: &Path| root.join(".git/karo-events/012-a.jsonl");
     std::fs::create_dir_all(log(&d).parent().unwrap()).unwrap();
     std::fs::write(log(&d), "").unwrap();
     assert_eq!(event_logs(&d, "012-a"), [log(&d)]);
@@ -290,7 +290,7 @@ fn the_new_line_kinds_are_set_aside_from_the_stream() {
 #[test]
 fn the_turn_lines_come_from_every_features_log() {
     let d = repo("measure-events-turns");
-    let logs = d.join(".git/l7r-events");
+    let logs = d.join(".git/karo-events");
     std::fs::create_dir_all(&logs).unwrap();
     let line = |t: &str, sid: &str, ev: &str| json!({"t": t, "sid": sid, "ev": ev}).to_string();
     let text = [
@@ -331,18 +331,18 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
     std::fs::create_dir_all(&tree).unwrap();
     std::fs::write(gd.join("commondir"), "../..\n").unwrap();
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(
-        l7r_text::layout::Layout::of(&tree).unwrap().shape(),
-        l7r_text::layout::Shape::Layout
+        karo_text::layout::Layout::of(&tree).unwrap().shape(),
+        karo_text::layout::Shape::Layout
     );
-    let log = |c: &Path| c.join("l7r-events/012-a.jsonl");
+    let log = |c: &Path| c.join("karo-events/012-a.jsonl");
     std::fs::create_dir_all(log(&common).parent().unwrap()).unwrap();
     std::fs::write(
         log(&common),

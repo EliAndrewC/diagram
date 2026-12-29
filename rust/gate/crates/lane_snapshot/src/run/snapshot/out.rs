@@ -37,7 +37,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_gate_land_base::branches::short;
+use karo_gate_land_base::branches::short;
 
 use super::super::{git, named, HandIn, Lane};
 use super::red::ref_of;
@@ -45,7 +45,7 @@ use crate::run::seam::drive;
 
 pub(in crate::run) mod rests;
 mod step;
-// the hold-out's line and what it took off are `l7r_gate_lane_batch`'s, whose run reads them too
+// the hold-out's line and what it took off are `karo_gate_lane_batch`'s, whose run reads them too
 pub(in crate::run) use crate::run::snapshot_base::{held_all, origin_of, HELD_OUT};
 
 use step::{Desc, Do, Link, Outcome, Stopped};
@@ -189,7 +189,7 @@ fn act(on: &On, a: Do) -> Outcome {
     match a {
         // `pick_copy` and not git's own pick, which would append again a task's box that main already holds
         Do::Pick(c) => {
-            if let Ok(Some(_)) = l7r_gate_land_carry::pick_copy(tree, &c) {
+            if let Ok(Some(_)) = karo_gate_land_carry::pick_copy(tree, &c) {
                 Outcome::Picked(head(tree))
             } else {
                 let _ = git(tree, &["cherry-pick", "--abort"]);

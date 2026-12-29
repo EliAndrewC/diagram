@@ -21,7 +21,7 @@ pub(super) const RED_LINES: &str = concat!(
     r#"@for f in specs/open/features/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done"#,
     "\n",
     "\t",
-    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); fail=; for t in $(T); do if [ -f "$$c/phase-$$t" ]; then mkdir -p "$$c/l7r-events"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; sed "s|@TREE@|$$(pwd)|; s|@T@|$$now|g" "$$c/phase-$$t" >> "$$c/l7r-events/$$SPECIFY_FEATURE.jsonl"; fail=1; fi; done; [ -z "$$fail" ]"#,
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); fail=; for t in $(T); do if [ -f "$$c/phase-$$t" ]; then mkdir -p "$$c/karo-events"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; sed "s|@TREE@|$$(pwd)|; s|@T@|$$now|g" "$$c/phase-$$t" >> "$$c/karo-events/$$SPECIFY_FEATURE.jsonl"; fail=1; fi; done; [ -z "$$fail" ]"#,
     "\n\t",
     r#"@if [ -f "$$(git rev-parse --git-common-dir)/kill" ]; then kill -9 $$PPID; fi"#,
     "\n\t",
@@ -55,7 +55,7 @@ pub(super) const PROBE_LINES: &str = concat!(
     "\n"
 );
 
-// `make land`'s first pass alone (`L7R_LAND_FIRST_PASS`, as the snapshot's gated attempt asks it): each run's tasks kept in the
+// `make land`'s first pass alone (`KARO_LAND_FIRST_PASS`, as the snapshot's gated attempt asks it): each run's tasks kept in the
 // common directory's `first-passes`, and the tree's `refuse.md`, the `refuse` and `refuse-<task>` files' refusals said there as the
 // landing's first pass says them; else clean.
 pub(super) const FIRST_LINES: &str = concat!(
@@ -67,7 +67,7 @@ pub(super) const FIRST_LINES: &str = concat!(
 // The stand-in Makefile: `make carry` a cherry-pick, `make land` (its first pass above) says what it was given and pushes. It ticks
 // nothing, as the real landing ticks nothing (`land/ticks.rs`, TASK_TICK_BRANCH.landing_ticks_nothing), so that no test asserts a
 // tick the real one never writes.
-pub(super) const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\nifdef L7R_LAND_FIRST_PASS\n@FIRST@else\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n@PUSH@\tgit push -q origin HEAD:main\nendif\n";
+pub(super) const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\nifdef KARO_LAND_FIRST_PASS\n@FIRST@else\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$KARO_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$KARO_LAND_ALONE backup=$$SYNC_BACKUP\"\n@PUSH@\tgit push -q origin HEAD:main\nendif\n";
 
 // The round arbiter's ask, as the lane runs it in its tree: its words kept in the common directory's `asked` file, the bundle named
 // on stdout.
@@ -77,10 +77,10 @@ pub(super) const ASK: &str = concat!(
     "\n"
 );
 
-// The world in the develop branch layout (`l7r_text::layout`, [`Shape::Layout`](l7r_text::layout::Shape::Layout)): the main
+// The world in the develop branch layout (`karo_text::layout`, [`Shape::Layout`](karo_text::layout::Shape::Layout)): the main
 // checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's registry beside the lane's tree, so
 // the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
-// `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.
+// `karo_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.
 //
 // It stands on the ground that the crate running these tests gives it: the real git, or the one in memory (`lane_batch`'s
 // `src/tests/held.rs`, which does these recipes in Rust, so one changed here is changed there).
@@ -114,7 +114,7 @@ pub(in super::super) fn world(tag: &str) -> World {
             .replace("@PROBE@", PROBE_LINES)
             + ASK),
     );
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &clone,
         "specs/open/features/461-x",
         &[
@@ -128,7 +128,7 @@ pub(in super::super) fn world(tag: &str) -> World {
         ],
     );
     // a second feature, for a batch of several features, its task ids the same as the first's
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &clone,
         "specs/open/features/462-y",
         &["T01 one", "T02 two"],
@@ -141,7 +141,7 @@ pub(in super::super) fn world(tag: &str) -> World {
     );
     git(&clone, &["push", "-q", "origin", "main"]);
     git(&clone, &["fetch", "-q", "origin"]);
-    let land = clone.join(l7r_text::layout::WORKTREES).join("land");
+    let land = clone.join(karo_text::layout::WORKTREES).join("land");
     git(
         &clone,
         &[
@@ -163,10 +163,10 @@ pub(in super::super) fn world(tag: &str) -> World {
     builder_pool::write(&common, &[held_by_lane]).unwrap();
     let checkout = clone;
     git(&checkout, &["checkout", "-q", "--detach"]);
-    let clone = l7r_gate_core::ci::layout_world::coordinator_tree(&checkout);
+    let clone = karo_gate_core::ci::layout_world::coordinator_tree(&checkout);
     git(&clone, &["checkout", "-q", "main"]);
     assert_eq!(
-        l7r_text::layout::Layout::from_common(&common).coordinator(),
+        karo_text::layout::Layout::from_common(&common).coordinator(),
         clone
     );
     World {
@@ -180,5 +180,5 @@ pub(in super::super) fn world(tag: &str) -> World {
 
 // Feature 461-x's tasks as `origin/main` holds them, a box a line, open or finished.
 pub(super) fn main_boxes(w: &World) -> String {
-    l7r_records::features::tasks::all_text_at(&w.clone, "origin/main", "461")
+    karo_records::features::tasks::all_text_at(&w.clone, "origin/main", "461")
 }

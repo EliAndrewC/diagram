@@ -5,7 +5,7 @@
 // telling starts one rustc past the pool's count and no more. A call waits for its first token past the slots' ceiling, said each
 // minute, so that it never compiles outside that count.
 //
-// With no slots at all (`L7R_BUILD_SLOTS=0`, a run under a holder) nothing is set and the holder's jobserver, already in the
+// With no slots at all (`KARO_BUILD_SLOTS=0`, a run under a holder) nothing is set and the holder's jobserver, already in the
 // environment, is inherited. A -j on the command line is ignored by a cargo with a jobserver (cargo says so).
 
 use std::collections::BTreeMap;
@@ -13,7 +13,7 @@ use std::fs::File;
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_gate_rustc_base::line::Line;
+use karo_gate_rustc_base::line::Line;
 
 use super::pool::{self, locked, Joined, Wait, LOCK_UN};
 use super::Slots;

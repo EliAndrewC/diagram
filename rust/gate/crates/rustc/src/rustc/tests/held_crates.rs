@@ -7,7 +7,7 @@ use super::{answer, calls, two_crates, world_with};
 use crate::rustc::held_crates::kept;
 
 // `rust/a`, `rust/b` and two crates the project lists as held by `validation`, in a clone with its own git directory whose record holds that knob at `state`.
-fn clone(state: &str) -> l7r_os::tempdir::TempDir {
+fn clone(state: &str) -> karo_os::tempdir::TempDir {
     let (root, ..) = two_crates();
     for dir in ["rust/drawn", "rust/rolled"] {
         std::fs::create_dir_all(root.join(dir).join("src")).unwrap();
@@ -16,7 +16,7 @@ fn clone(state: &str) -> l7r_os::tempdir::TempDir {
     }
     super::fakes::held(&root);
     let body = format!("{{\"validation\": {{\"state\": \"{state}\", \"why\": \"w\"}}}}");
-    l7r_os::testkit::knobs::write(&root, &body);
+    karo_os::testkit::knobs::write(&root, &body);
     list(
         &root,
         "\"validation rust/drawn\", \"validation rust/rolled\"",
@@ -27,7 +27,7 @@ fn clone(state: &str) -> l7r_os::tempdir::TempDir {
 // The project's list of held crates, `lines` its texts.
 fn list(root: &Path, lines: &str) {
     let text = format!("[lists]\nheld-crates = [{lines}]\n");
-    l7r_gate_core::ci::fixtures::put(root, l7r_project::FILE, &text);
+    karo_gate_core::ci::fixtures::put(root, karo_project::FILE, &text);
 }
 
 fn named(dirs: &[&str]) -> Vec<String> {

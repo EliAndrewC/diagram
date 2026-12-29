@@ -11,8 +11,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::{pages_nth, pages_role, Tree};
-use l7r_text::layout::Layout;
+use karo_text::builder_pool::{pages_nth, pages_role, Tree};
+use karo_text::layout::Layout;
 use serde_json::{json, Map, Value};
 
 use super::pss::Working;

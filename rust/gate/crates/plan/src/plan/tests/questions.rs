@@ -50,7 +50,7 @@ fn decide_counts_a_refusal_over_a_small_speed_up_s_sum() {
         run(&root, &["decide", "standalone", "S7"])
     };
     let kept =
-        || std::fs::read_to_string(root.join(".git/l7r-speed-aims.jsonl")).unwrap_or_default();
+        || std::fs::read_to_string(root.join(".git/karo-speed-aims.jsonl")).unwrap_or_default();
     let refused = decide("");
     let why = "`**Should take.**` is not written";
     assert!(refused.stderr.contains(why), "{}", refused.stderr);
@@ -134,7 +134,7 @@ fn an_answer_due_after_the_work_leaves_the_verdict_standing() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     let review: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     let history = super::super::history::History::new(&dir.join("plan.md"), "HEAD");

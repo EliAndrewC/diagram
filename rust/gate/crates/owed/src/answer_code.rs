@@ -1,11 +1,11 @@
-// The code that can run in a recorded answer, one table a kind of answer: `l7r_gate_core::build` judges by it whether an uncommitted file of
+// The code that can run in a recorded answer, one table a kind of answer: `karo_gate_core::build` judges by it whether an uncommitted file of
 // the build that answered could have touched the answer. A new path dependency of a table's roots is added to that table, or the scan
 // `build-closure` of the map project's `check tree-scans` is red.
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked
 
 use std::path::Path;
 
-use l7r_gate_core::build::closure::gaps;
+use karo_gate_core::build::closure::gaps;
 
 // A RECORD answer (`record-checked`, `apply-edits`, the modal triage; its bundle `check-bundle`'s or `modal-bundle`'s): the
 // `owed` crate records and triages, the `bundle` crate builds the bundle, and their path dependencies are what they call.

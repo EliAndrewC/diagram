@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_project::listed::Listed;
+use karo_project::listed::Listed;
 
 use super::{by_name, each, handed, named, start, start_in_hook, told, told_in_hook, told_within};
 use super::{project_place, LAUNCHER};
@@ -11,7 +11,7 @@ use crate::testkit::write_executable;
 
 fn project(name: &str, checks: &str) -> TempDir {
     let dir = TempDir::new(name);
-    let file = dir.path().join(l7r_project::listed::file("checks"));
+    let file = dir.path().join(karo_project::listed::file("checks"));
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     std::fs::write(file, checks).unwrap();
     dir
@@ -65,7 +65,7 @@ fn one_that_gives_no_answer_in_its_time_is_ended_and_said() {
     let held = why.ends_with("it gave no answer in 1 s and was ended");
     assert!(held, "{why}");
     let bare = project("listed-within-none", "");
-    std::fs::remove_file(bare.path().join(l7r_project::listed::file("checks"))).unwrap();
+    std::fs::remove_file(bare.path().join(karo_project::listed::file("checks"))).unwrap();
     assert_eq!(
         told_within(bare.path(), ("checks", "echo"), "", 60),
         Ok(None)
@@ -163,25 +163,25 @@ fn shop(name: &str) -> (TempDir, Listed) {
         write_executable(&at, text);
     };
     std::fs::create_dir(top.join(".git")).unwrap();
-    let launcher = "scripts/gates/l7r-gate.sh";
+    let launcher = "scripts/gates/karo-gate.sh";
     put(
         launcher,
-        "#!/bin/sh\necho \"launcher [$L7R_GATE_HOOK] $*\"\n",
+        "#!/bin/sh\necho \"launcher [$KARO_GATE_HOOK] $*\"\n",
     );
     let says = |at: &str| {
-        let env = "[$L7R_GATE_HOOK] $L7R_GATE_NO_BUILD $L7R_GATE_BUILD ${L7R_GATE_TREE##*/} ${L7R_GATE_STARTED##*/}";
+        let env = "[$KARO_GATE_HOOK] $KARO_GATE_NO_BUILD $KARO_GATE_BUILD ${KARO_GATE_TREE##*/} ${KARO_GATE_STARTED##*/}";
         format!("#!/bin/sh\necho \"{at} {env} $* $(cat)\"\n")
     };
-    for at in ["l7r-shop-two-words", "running.l7r-shop-two-words"] {
-        put(&format!("tools/side/{at}/l7r-shop-two-words"), &says(at));
+    for at in ["karo-shop-two-words", "running.karo-shop-two-words"] {
+        put(&format!("tools/side/{at}/karo-shop-two-words"), &says(at));
         put(
-            &format!("tools/side/{at}/l7r-shop-two-words.build.json"),
+            &format!("tools/side/{at}/karo-shop-two-words.build.json"),
             "id\n",
         );
         put(&format!("tools/side/{at}/clone"), &top.to_string_lossy());
     }
     put("tools/on", &format!("{}\n", top.display()));
-    l7r_text::env::set("L7R_TOOLS_DIR", top.join("tools"));
+    karo_text::env::set("KARO_TOOLS_DIR", top.join("tools"));
     let listed = Listed {
         name: "Stop".to_owned(),
         command: format!("{launcher} project rust/shop/two_words judge a"),
@@ -201,11 +201,11 @@ fn hooked(d: &TempDir, listed: &Listed) -> String {
 fn a_kept_program_is_started_itself_the_running_build_s_first() {
     let (d, listed) = shop("listed-kept");
     let top = d.path().file_name().unwrap().to_string_lossy().into_owned();
-    let said = |at: &str| format!("{at} [] 1 id {top} l7r-shop-two-words judge a in");
-    assert_eq!(hooked(&d, &listed), said("l7r-shop-two-words"));
+    let said = |at: &str| format!("{at} [] 1 id {top} karo-shop-two-words judge a in");
+    assert_eq!(hooked(&d, &listed), said("karo-shop-two-words"));
     std::fs::create_dir(d.path().join("tools/running")).unwrap();
     std::fs::write(d.path().join("tools/running/commit"), "0\n").unwrap();
-    assert_eq!(hooked(&d, &listed), said("running.l7r-shop-two-words"));
+    assert_eq!(hooked(&d, &listed), said("running.karo-shop-two-words"));
 }
 
 // Catches a hook that compiles or waits where no program is kept for this repository, and a kept one of another repository started.
@@ -220,13 +220,13 @@ fn with_none_kept_the_launcher_is_asked_as_by_a_hook() {
     std::fs::write(tools.join("on"), other.path().to_string_lossy().as_ref()).unwrap();
     assert_eq!(hooked(&d, &listed), query, "kept for another repository");
     std::fs::write(tools.join("on"), d.path().to_string_lossy().as_ref()).unwrap();
-    std::fs::remove_file(tools.join("side/l7r-shop-two-words/l7r-shop-two-words")).unwrap();
+    std::fs::remove_file(tools.join("side/karo-shop-two-words/karo-shop-two-words")).unwrap();
     assert_eq!(hooked(&d, &listed), query, "none kept");
     // the real tools' directory, which keeps no such program, and a fixture's own target
-    l7r_text::env::unset("L7R_TOOLS_DIR");
-    l7r_text::env::set("HOME", d.path());
+    karo_text::env::unset("KARO_TOOLS_DIR");
+    karo_text::env::set("HOME", d.path());
     assert_eq!(hooked(&d, &listed), query);
-    l7r_text::env::set("L7R_GATE_TARGET", d.path());
+    karo_text::env::set("KARO_GATE_TARGET", d.path());
     assert_eq!(hooked(&d, &listed), query);
 }
 
@@ -242,7 +242,7 @@ fn a_project_without_the_launcher_is_served_by_the_running_build() {
     listed.top = other.path().to_path_buf();
     std::fs::create_dir_all(tools.join("good/scripts/gates")).unwrap();
     let running = tools.join("good").join(LAUNCHER);
-    let says = "#!/bin/sh\necho \"running [$L7R_GATE_HOOK] $L7R_PROJECT_TREE $*\"\n";
+    let says = "#!/bin/sh\necho \"running [$KARO_GATE_HOOK] $KARO_PROJECT_TREE $*\"\n";
     write_executable(&running, says);
     let of = |hook: &str| {
         let top = other.path().display();
@@ -254,11 +254,11 @@ fn a_project_without_the_launcher_is_served_by_the_running_build() {
     let main = other.path().canonicalize().unwrap();
     let name = main.to_string_lossy()[1..].replace('/', "+");
     assert_eq!(place, tools.join("projects").join(name));
-    let kept = place.join("l7r-shop-two-words");
+    let kept = place.join("karo-shop-two-words");
     std::fs::create_dir_all(place.parent().unwrap()).unwrap();
     std::fs::create_dir(&place).unwrap();
-    std::fs::rename(tools.join("side/l7r-shop-two-words"), kept).unwrap();
-    assert!(hooked(&d, &listed).starts_with("l7r-shop-two-words [] 1 id"));
+    std::fs::rename(tools.join("side/karo-shop-two-words"), kept).unwrap();
+    assert!(hooked(&d, &listed).starts_with("karo-shop-two-words [] 1 id"));
 }
 
 // Catches a suite that judges develop's kept program in place of the one its tree changes.
@@ -266,7 +266,7 @@ fn a_project_without_the_launcher_is_served_by_the_running_build() {
 #[test]
 fn a_suite_s_call_goes_to_the_launcher_as_a_typed_one() {
     let (d, listed) = shop("listed-suite");
-    l7r_text::env::set("L7R_LISTED_SUITE", "1");
+    karo_text::env::set("KARO_LISTED_SUITE", "1");
     assert_eq!(
         hooked(&d, &listed),
         "launcher [] project rust/shop/two_words judge a"
@@ -279,7 +279,7 @@ fn a_suite_s_call_goes_to_the_launcher_as_a_typed_one() {
 #[test]
 fn a_build_that_does_not_know_the_words_gave_no_answer() {
     let (d, mut listed) = shop("listed-usage");
-    let launcher = d.path().join("scripts/gates/l7r-gate.sh");
+    let launcher = d.path().join("scripts/gates/karo-gate.sh");
     let ask = |says: &str, listed: &Listed| {
         write_executable(
             &launcher,
@@ -287,7 +287,7 @@ fn a_build_that_does_not_know_the_words_gave_no_answer() {
         );
         start(d.path(), listed, "")
     };
-    let why = ask("usage: l7r-shop-two-words tasks a|b ...", &listed).unwrap_err();
+    let why = ask("usage: karo-shop-two-words tasks a|b ...", &listed).unwrap_err();
     let held = why.contains("does not know what it was asked") && why.contains("tasks a|b");
     assert!(held, "{why}");
     assert_eq!(
@@ -295,9 +295,9 @@ fn a_build_that_does_not_know_the_words_gave_no_answer() {
         2
     );
     assert_eq!(ask("a box is open", &listed).unwrap().code, 2);
-    listed.command = "sh scripts/gates/l7r-gate.sh".to_owned();
+    listed.command = "sh scripts/gates/karo-gate.sh".to_owned();
     assert_eq!(
-        ask("usage: l7r-shop-two-words tasks", &listed)
+        ask("usage: karo-shop-two-words tasks", &listed)
             .unwrap()
             .code,
         2

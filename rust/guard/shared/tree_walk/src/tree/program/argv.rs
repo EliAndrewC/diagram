@@ -7,7 +7,7 @@
 use super::parse::{closing, split};
 use crate::tree::options::written;
 use crate::tree::{writes_files, NOT_TEXT};
-use l7r_text::spelled::{command_at, name_of};
+use karo_text::spelled::{command_at, name_of};
 
 // The elements of the display or the call whose bracket opens at `open`, read on the mask; none where it never closes.
 pub(super) fn elements(mask: &str, open: usize) -> Vec<(usize, usize)> {

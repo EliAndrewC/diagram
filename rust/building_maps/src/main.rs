@@ -1,12 +1,12 @@
-// `l7r-building-maps`: the building-map engine's command, which `scripts/gates/l7r-gate.sh building-maps ...` runs.
+// `l7r-building-maps`: the building-map engine's command, which `scripts/gates/karo-gate.sh building-maps ...` runs.
 //
 // Research:
 //     the binary - NONE: prints the command's reply
 
 fn main() {
-    l7r_gate_core::program::started();
+    karo_gate_core::program::started();
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let tree = std::env::var("L7R_GATE_TREE").unwrap_or_else(|_| ".".to_owned());
+    let tree = std::env::var("KARO_GATE_TREE").unwrap_or_else(|_| ".".to_owned());
     let reply = l7r_building_maps::cli_in(
         &args,
         std::path::Path::new(&tree),

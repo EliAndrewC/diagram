@@ -60,21 +60,21 @@ pub fn repo(r: &Path) {
     put(r, "specs/open/features/001-x/arbiter.jsonl", "{\"ruling\": \"change-route\", \"utc\": \"2026-01-03T00:00:00Z\"}\n{\"ruling\": \"continue\", \"utc\": \"2026-01-03T00:00:00Z\", \"tooling_fix\": \"x\"}\n{\"utc\": \"2026-01-03T00:00:00Z\"}\n");
     put(
         r,
-        ".git/l7r-records/bypass-log/d/a.json",
+        ".git/karo-records/bypass-log/d/a.json",
         r#"{"target": "lint now", "utc": "2026-01-04T00:00:00Z"}"#,
     );
     put(
         r,
-        ".git/l7r-records/bypass-log/d/b.json",
+        ".git/karo-records/bypass-log/d/b.json",
         r#"{"target": "", "utc": "2026-01-04T00:00:00Z"}"#,
     );
-    put(r, ".git/l7r-records/bypass-log/d/c.json", "nope");
+    put(r, ".git/karo-records/bypass-log/d/c.json", "nope");
     put(
         r,
-        ".git/l7r-records/bypass-log/d/e.json",
+        ".git/karo-records/bypass-log/d/e.json",
         r#"{"target": "nosuch"}"#,
     );
-    std::fs::create_dir_all(r.join(".git/l7r-records/bypass-log/d/g.json")).unwrap();
+    std::fs::create_dir_all(r.join(".git/karo-records/bypass-log/d/g.json")).unwrap();
     put(
         r,
         ".git/tool-usage.jsonl",
@@ -82,7 +82,7 @@ pub fn repo(r: &Path) {
     );
     put(
         r,
-        ".git/l7r-events/x.jsonl",
+        ".git/karo-events/x.jsonl",
         "{\"t\": \"2026-01-01T00:00:00Z\", \"ev\": \"PreToolUse\", \"id\": \"a\", \"make\": \"lint\"}\n{\"t\": \"2026-01-01T00:00:01Z\", \"ev\": \"PostToolUse\", \"id\": \"a\", \"make\": \"lint\"}\n{\"t\": \"2026-01-04T00:00:00Z\", \"ev\": \"PreToolUse\", \"id\": \"b\", \"make\": \"lint\"}\n{\"t\": \"2026-01-04T00:00:00Z\", \"ev\": \"PreToolUse\", \"id\": \"b\", \"make\": \"lint\"}\n{\"t\": \"2026-01-04T00:00:01Z\", \"ev\": \"PostToolUseFailure\", \"id\": \"b\", \"make\": \"lint\"}\n{\"t\": \"2026-01-04T00:00:00Z\", \"ev\": \"SubagentStart\", \"agent\": \"rev\"}\n{\"t\": \"2026-01-04T00:00:00Z\", \"ev\": \"Stop\", \"make\": \"x\"}\n{\"t\": \"2026-01-04T00:00:00Z\", \"ev\": \"PreToolUse\", \"make\": \"build\"}\n",
     );
     put(
@@ -131,7 +131,7 @@ fn a_change_maps_to_its_tools() {
         ".claude/agents/rev.md",
         "scripts/step.py",
         "scripts/tools/lint.py",
-        "l7r/x.py",
+        "karo/x.py",
     ]
     .map(str::to_owned)
     .to_vec();
@@ -196,7 +196,7 @@ fn every_tool_is_counted_and_reported() {
     assert!(table(&t, "target", now + 30.0 * DAY).contains(
         "| target | build | 2026-01-04 | 0 | 2 | 1 | 0 | 1 run(s) with no outcome record |"
     ));
-    put(&r, ".git/l7r-records/bypass-log/d/f.json", "[1]");
+    put(&r, ".git/karo-records/bypass-log/d/f.json", "[1]");
     assert!(collect(&r, &r.join("guard-log")).is_err());
     put(
         &r,

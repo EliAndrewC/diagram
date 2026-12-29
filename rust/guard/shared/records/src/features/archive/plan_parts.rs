@@ -32,7 +32,7 @@ use super::series::{body, number, FILL, KEEP};
 #[cfg(test)]
 use super::MD_BOUND;
 use crate::features::task_view;
-use l7r_os::plan_text::{leading_tasks, STUB_TITLE};
+use karo_os::plan_text::{leading_tasks, STUB_TITLE};
 
 // The plan, feature-relative.
 pub const PLAN: &str = "plan.md";
@@ -173,7 +173,7 @@ pub fn full_with(read: super::Read) -> String {
 // read of it (`task_view::apart`).
 #[must_use]
 pub fn full(d: &Path) -> String {
-    let whole = l7r_os::held::made("whole plan", d, || {
+    let whole = karo_os::held::made("whole plan", d, || {
         let files = task_view::once_of(d);
         task_view::with_sections(task_view::apart(&SERIES.full(d), &files), &files, true)
     });

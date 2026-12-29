@@ -10,7 +10,7 @@ fn a_manifest_that_declares_a_read_of_specs_is_refused_before_any_cargo() {
     let (root, a, _b) = kept_crates();
     let world = world_with(&root, "exit 0");
     let reads = |list: &str| {
-        let text = format!("[package]\n[package.metadata.l7r]\nreads = [{list}]\n");
+        let text = format!("[package]\n[package.metadata.karo]\nreads = [{list}]\n");
         std::fs::write(&a, text).unwrap();
     };
     reads("\"docs/\", \"F463/migration.md\", \"specs/open/\"");
@@ -30,7 +30,7 @@ fn a_changed_file_of_specs_picks_no_crate_though_one_declares_the_whole_tree() {
     let (root, world) = super::changed::based("specs-alone");
     std::fs::write(
         root.join("rust/b/Cargo.toml"),
-        "[package]\nname = \"b\"\n[package.metadata.l7r]\nreads = [\".\"]\n",
+        "[package]\nname = \"b\"\n[package.metadata.karo]\nreads = [\".\"]\n",
     )
     .unwrap();
     let task = root.join("specs/open/standalone-tasks/S7.md");

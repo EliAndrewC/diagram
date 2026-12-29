@@ -1,6 +1,6 @@
-// The check bundles and the search passes, written on the repository's own disk from the start: `/tmp/l7r-check` and `/tmp/l7r-pass` are
+// The check bundles and the search passes, written on the repository's own disk from the start: `/tmp/karo-check` and `/tmp/karo-pass` are
 // made links into the kept folder, so every tool, contract and saved reply names them as before. What is written there stands its
-// `L7R_SWEEP_KEPT_DAYS` under one path, where a move would leave a resumed session's path empty.
+// `KARO_SWEEP_KEPT_DAYS` under one path, where a move would leave a resumed session's path empty.
 
 use std::os::unix::fs::{symlink, MetadataExt as _};
 use std::path::Path;
@@ -10,7 +10,7 @@ use super::super::super::disk::free;
 use super::{held, kept_root, leftovers, live_paths, size, under, Item, Part, Round};
 
 // The folders of `/tmp` that stand in the kept folder, by their name in both.
-pub(super) const GROUPS: [&str; 2] = ["l7r-check", "l7r-pass"];
+pub(super) const GROUPS: [&str; 2] = ["karo-check", "karo-pass"];
 
 impl Round<'_> {
     // Each group's place in `/tmp` made a link to its folder in the kept one. A folder that stands there, as a tool makes one in a new

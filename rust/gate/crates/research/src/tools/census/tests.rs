@@ -16,7 +16,7 @@ fn the_census_is_the_pythons() {
         (bad.code, bad.stderr.as_str()),
         (
             2,
-            "l7r-gate record footnote-census: error: unrecognized arguments: --x\n"
+            "karo-gate record footnote-census: error: unrecognized arguments: --x\n"
         )
     );
     put(&t, &q("0001-paddies.notes.html"), "<li data-note=\"k\">no publicly readable source (searched 2026-01-01: x) settled 2026-02-02</li>\n<li data-note=\"n\">no source is owed: physical necessity</li>\n");

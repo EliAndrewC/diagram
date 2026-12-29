@@ -1,36 +1,36 @@
-# What every lane crate reads (494 T35, split from `l7r_gate_lane` by its module graph): the lane's log, its repairs, the runners'
+# What every lane crate reads (494 T35, split from `karo_gate_lane` by its module graph): the lane's log, its repairs, the runners'
 # locks, a standing hold, a batch's lines and the arbiter's ruling. It depends on no other lane crate.
 [package]
-name = "l7r_gate_lane_base"
+name = "karo_gate_lane_base"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_gate_rustc_base = { path = "../rustc_base" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
+karo_gate_core = { path = "../core" }
+karo_gate_rustc_base = { path = "../rustc_base" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
-l7r_paths = { path = "../../../guard/shared/paths" }
-l7r_records = { path = "../../../guard/shared/records" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+karo_paths = { path = "../../../guard/shared/paths" }
+karo_records = { path = "../../../guard/shared/records" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
-l7r_gate_land_base = { path = "../land_base" }
-l7r_gate_task_base = { path = "../task_base" }
+karo_gate_land_base = { path = "../land_base" }
+karo_gate_task_base = { path = "../task_base" }
 
 [dev-dependencies]
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_base = { path = "../../../guard/shared/base" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_gate_land_carry = { path = "../land_carry" }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_gate_land_carry = { path = "../land_carry" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

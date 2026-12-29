@@ -20,7 +20,7 @@ fn spend(h: &Held) {
     for n in 1..=RESUMES {
         let mv = json!({"move": ENDED, "task": h.name, "agent_log": format!("/a/{n}.log"), "owes": true});
         log::append(&h.common, "2026-12-14T08:02:00Z", moves::MOVE, &mv).unwrap();
-        let aside = h.common.join(format!("l7r-reports/477-T16-ended-{n}.md"));
+        let aside = h.common.join(format!("karo-reports/477-T16-ended-{n}.md"));
         let of = format!("/a/{n}.log");
         let resumed = json!({"resumes": of, "kept": aside.to_string_lossy()});
         dispatch_with(
@@ -32,7 +32,7 @@ fn spend(h: &Held) {
         std::fs::write(aside, format!("STATE: attempt {n}, {} tests red\n", 9 - n)).unwrap();
     }
     std::fs::write(h.tree.join("parser.rs"), "fn parse() {}\n").unwrap();
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &h.tree,
         "specs/open/features/477-lane",
         &["T15 another", "T16 the parser reads every form"],
@@ -68,16 +68,16 @@ fn verdict(h: &Held, reply: &str) -> Value {
     asked[0].clone()
 }
 
-fn overrule(h: &Held, vars: &[(&str, &str)]) -> l7r_gate_core::Reply {
+fn overrule(h: &Held, vars: &[(&str, &str)]) -> karo_gate_core::Reply {
     let env = |k: &str| {
         vars.iter()
             .find(|(n, _)| *n == k)
             .map(|(_, v)| (*v).to_owned())
     };
-    over::overrule(&h.common, &env, &l7r_gate_core::record::repo::utc_now())
+    over::overrule(&h.common, &env, &karo_gate_core::record::repo::utc_now())
 }
 
-fn restart_override(h: &Held, task: &str, reason: &str) -> l7r_gate_core::Reply {
+fn restart_override(h: &Held, task: &str, reason: &str) -> karo_gate_core::Reply {
     let vars = [("T", task), ("F", "477"), ("REASON", reason)];
     overrule(h, &vars)
 }
@@ -86,7 +86,7 @@ fn restart_override(h: &Held, task: &str, reason: &str) -> l7r_gate_core::Reply 
 #[test]
 fn a_third_stop_is_reviewed_on_every_attempt_and_continued_with_the_reviewer_s_notes() {
     let h = spent("t98-continue");
-    let handoffs = h.common.join("l7r-handoffs");
+    let handoffs = h.common.join("karo-handoffs");
     std::fs::create_dir_all(&handoffs).unwrap();
     std::fs::write(handoffs.join("T16-a1.md"), "left: the quoted form\n").unwrap();
     let reply = "VERDICT: CONTINUE\nWHY: 8, then 7, then 2 tests red.\nNOTES: the quoted form alone is left.\n";
@@ -143,7 +143,7 @@ fn a_split_or_a_stop_wakes_the_session_with_the_reasons_its_tree_held() {
         ] {
             assert!(w[0].contains(said), "{said}: {}", w[0]);
         }
-        assert!(!l7r_text::builder_pool::read(&h.common)[0].free());
+        assert!(!karo_text::builder_pool::read(&h.common)[0].free());
         // said once
         let _ = reviewed(&h, "");
         assert!(woke(&h.common).is_empty());
@@ -183,7 +183,7 @@ fn a_review_that_does_not_start_wakes_the_session_and_never_restarts() {
     for blocked in [false, true] {
         let h = spent("t98-unstarted");
         if blocked {
-            std::fs::write(h.common.join("l7r-lane/restarts"), "a file\n").unwrap();
+            std::fs::write(h.common.join("karo-lane/restarts"), "a file\n").unwrap();
         }
         let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
         let _ = sweep(
@@ -267,7 +267,7 @@ fn a_continue_whose_run_list_changed_wakes_the_session_with_why() {
         "the run list was set again while it was reviewed",
     );
     ungranted(
-        &|h| std::fs::remove_file(l7r_lane::pool_hold::path(&h.common)).unwrap(),
+        &|h| std::fs::remove_file(karo_lane::pool_hold::path(&h.common)).unwrap(),
         "no run list stands",
     );
 }
@@ -281,7 +281,7 @@ fn a_continue_whose_tree_was_taken_or_briefed_by_hand_wakes_the_session_with_why
     );
     let by_hand = |h: &Held| {
         let l = json!({"utc": "2026-12-14T09:00:30Z", "event": "brief", "tree": h.tree});
-        std::fs::write(h.common.join(l7r_text::names::POOL_LOG), format!("{l}\n")).unwrap();
+        std::fs::write(h.common.join(karo_text::names::POOL_LOG), format!("{l}\n")).unwrap();
     };
     ungranted(&by_hand, "was briefed by hand since its builder ended");
 }
@@ -350,7 +350,7 @@ fn a_repair_s_restarts_are_reviewed_under_its_own_name() {
     );
     spend(&h);
     std::fs::remove_dir_all(h.tree.join("specs")).unwrap();
-    let lane = h.common.join("l7r-lane");
+    let lane = h.common.join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let entry = json!({"id": "r9", "feature": "477", "tasks": ["T16"], "kind": "fix", "units": ["the lint of lane"]});
     std::fs::write(lane.join("repairs.jsonl"), format!("{entry}\n")).unwrap();
@@ -390,7 +390,7 @@ fn an_override_is_refused_where_there_is_nothing_for_it_to_restart() {
         ("T", "T16"),
         ("F", "477"),
         ("REASON", why),
-        ("L7R_LANE_AGENT", "run-477-T16"),
+        ("KARO_LANE_AGENT", "run-477-T16"),
     ];
     let own = overrule(&h, &vars);
     assert!(own.code == 1 && own.stderr.contains("the coordinating session alone"));
@@ -485,7 +485,7 @@ fn a_bundle_says_the_line_of_a_task_with_a_file_of_its_own() {
 fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
     let h = spent("t98-no-line");
     std::fs::remove_dir_all(h.tree.join("specs/open/features/477-lane")).unwrap();
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &h.tree,
         "specs/open/features/468-lane",
         &["T16 another feature's"],
@@ -509,9 +509,9 @@ fn an_override_under_a_live_runner_asks_no_start() {
     let h = spent("t98-live");
     let _ = verdict(&h, "VERDICT: STOP\nWHY: the same test is red.\n");
     h.t.real_locks();
-    let lane = l7r_text::names::lane_dir(&h.common);
-    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
-    let lock = l7r_os::tool::flock_within(&lock, 5.0).unwrap();
+    let lane = karo_text::names::lane_dir(&h.common);
+    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let lock = karo_os::tool::flock_within(&lock, 5.0).unwrap();
     assert!(lock.is_some());
     let r = restart_override(&h, "T16", "the failure was the machine's");
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -526,7 +526,7 @@ fn a_held_task_is_neither_reviewed_nor_restarted_on_its_review() {
     let hold = |h: &Held| {
         let name = ["477 T16".to_owned()];
         let at = "2026-12-14T08:30:00Z";
-        l7r_lane::pool_hold::set(&h.common, &name, "waits for the GM", at).unwrap();
+        karo_lane::pool_hold::set(&h.common, &name, "waits for the GM", at).unwrap();
     };
     let reply = "VERDICT: CONTINUE\nWHY: near done.\n";
     let h = spent("t49-unreviewed");
@@ -558,7 +558,7 @@ fn a_held_task_is_neither_reviewed_nor_restarted_on_its_review() {
 fn a_task_taken_over_from_a_stopped_builder_keeps_every_report_through_its_reviews() {
     let h = held("s1662", "477 T16; NOT met: the first report");
     let taken_over = json!({"before": 1});
-    let log = h.common.join("l7r-lane/lane.jsonl");
+    let log = h.common.join("karo-lane/lane.jsonl");
     std::fs::write(&log, "").unwrap();
     dispatch_with(&h, "/a/1.log", "2026-12-14T08:01:00Z", &taken_over);
     let reply = h.t.path().join("reply");
@@ -612,11 +612,11 @@ fn a_task_taken_over_from_a_stopped_builder_keeps_every_report_through_its_revie
 #[test]
 fn a_report_is_never_moved_onto_an_earlier_one() {
     let h = held("s1662-free", "477 T16; NOT met: this list's");
-    let old = h.common.join("l7r-reports/477-T16-ended-1.md");
+    let old = h.common.join("karo-reports/477-T16-ended-1.md");
     std::fs::write(&old, "an earlier list's").unwrap();
     let _ = swept(&h);
     assert_eq!(std::fs::read_to_string(&old).unwrap(), "an earlier list's");
-    let kept = h.common.join("l7r-reports/477-T16-ended-2.md");
+    let kept = h.common.join("karo-reports/477-T16-ended-2.md");
     assert!(std::fs::read_to_string(&kept).is_ok_and(|t| t.contains("this list's")));
     let d = moves_named(&h.common, DISPATCHED);
     assert_eq!(d[1]["kept"], kept.to_string_lossy().as_ref());

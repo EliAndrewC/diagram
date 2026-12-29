@@ -1,47 +1,47 @@
-# A builder's commit carried onto a tree, main taken into `staging`, a landed change taken back out (497 T92, split from `l7r_gate_land`).
+# A builder's commit carried onto a tree, main taken into `staging`, a landed change taken back out (497 T92, split from `karo_gate_land`).
 [package]
-name = "l7r_gate_land_carry"
+name = "karo_gate_land_carry"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_process_checks = { path = "../process_checks" }
-l7r_gate_process_claims = { path = "../process_claims" }
-l7r_gate_cohort = { path = "../cohort" }
-l7r_gate_comments = { path = "../comments" }
-l7r_gate_core = { path = "../core" }
-l7r_gate_land_base = { path = "../land_base" }
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_queue = { path = "../../../guard/shared/queue" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_process_checks = { path = "../process_checks" }
+karo_gate_process_claims = { path = "../process_claims" }
+karo_gate_cohort = { path = "../cohort" }
+karo_gate_comments = { path = "../comments" }
+karo_gate_core = { path = "../core" }
+karo_gate_land_base = { path = "../land_base" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_gate_task_base = { path = "../task_base" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_queue = { path = "../../../guard/shared/queue" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_gate_task_add = { path = "../task_add" }
-l7r_gate_task_brief = { path = "../task_brief" }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_gate_task_add = { path = "../task_add" }
+karo_gate_task_brief = { path = "../task_brief" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true
 
 # the append-only rows' merge rules are read of the tree's .gitattributes (477 T565); the notes are no longer read (501 T26, RN-225)
 # and the tracked data files' list, each merged by a rule or left with a reason (493 T24)
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".gitattributes"]
 # the tests that read the tree, run by `make builder-checks` whatever the change reaches (`rustc/reaching.rs`)
 readers = ["carry::tests::appended::", "carry::keyed::tests::tree::", "carry::keyed::tests::git::"]

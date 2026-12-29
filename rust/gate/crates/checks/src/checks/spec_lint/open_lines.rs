@@ -1,12 +1,12 @@
 // Check 14: an open task on a line of `tasks.md`, or its section in `plan.md` or a part of it. Every reader leaves both out
-// (`tasks::listed_in` and `task_view::apart` of `l7r_records::features`), so the task would be work nobody knows is open, and the section
+// (`tasks::listed_in` and `task_view::apart` of `karo_records::features`), so the task would be work nobody knows is open, and the section
 // words that no builder and no review is shown.
 // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 
 use std::path::Path;
 
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::task_view;
+use karo_records::features::archive::plan_parts;
+use karo_records::features::task_view;
 
 use super::read;
 
@@ -15,7 +15,7 @@ pub(super) fn check_open_lines(spec_dir: &Path) -> Vec<String> {
     let tasks = spec_dir.join("tasks.md");
     let text = read(&tasks);
     let open = text.lines().enumerate().filter_map(|(n, line)| {
-        let id = l7r_records::features::tasks::open_box(line)?;
+        let id = karo_records::features::tasks::open_box(line)?;
         Some(format!(
             "{}:{}: {id} is an open task on a line, which no tool reads - file it by make task-add and take the line out",
             tasks.display(),

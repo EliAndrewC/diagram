@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 
 use super::{crate_of, kind_of, plan, still_stale, WHY};
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 
@@ -89,7 +89,7 @@ fn a_held_profile_and_a_build_directory_a_live_gate_records_are_skipped_whole() 
     profile(&busy.join("debug"));
     std::fs::write(
         c.proc.join("1/stat"),
-        format!("1 (l7r-gate) S {}777 0\n", "0 ".repeat(18)),
+        format!("1 (karo-gate) S {}777 0\n", "0 ".repeat(18)),
     )
     .unwrap();
     std::fs::write(
@@ -171,15 +171,15 @@ fn a_unit_never_goes_by_age_and_an_incremental_directory_by_its_writes_alone() {
 #[test]
 fn the_newest_of_a_crate_no_manifest_names_is_not_kept() {
     let (base, mut c) = world();
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     let lock = c.mirror.join("rust/Cargo.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    std::fs::write(&lock, "[[package]]\nname = \"l7r-foo\"\n").unwrap();
-    let p = c.cargo.join("diagram/debug");
-    let world = ".fingerprint/l7r-foo-bbbb/test-integration-test-world";
+    std::fs::write(&lock, "[[package]]\nname = \"karo-foo\"\n").unwrap();
+    let p = c.cargo.join("karo/debug");
+    let world = ".fingerprint/karo-foo-bbbb/test-integration-test-world";
     put(&p.join(world), 1, 1);
-    for name in ["l7r_gone-x1", "l7r_foo-x2", "world-x3"] {
+    for name in ["karo_gone-x1", "karo_foo-x2", "world-x3"] {
         put(&p.join("incremental").join(name).join("s-1/f"), 100, 100);
     }
-    assert_eq!(planned(&c, &[]), vec![p.join("incremental/l7r_gone-x1")]);
+    assert_eq!(planned(&c, &[]), vec![p.join("incremental/karo_gone-x1")]);
 }

@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::order::staged;
@@ -31,7 +31,7 @@ fn red(w: &World, tree: &Path, target: &str) -> i32 {
 
 // The red Phase lines of a run in `tree`, one for each of `crates`.
 pub(super) fn phases(w: &World, tree: &Path, crates: &[&str]) {
-    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
     let lines: String = crates
         .iter()
         .map(|c| {
@@ -41,7 +41,7 @@ pub(super) fn phases(w: &World, tree: &Path, crates: &[&str]) {
         })
         .collect();
     // after those of the runs before, which the search reads the snapshot's red from
-    let log = "l7r-events/_unassigned.jsonl";
+    let log = "karo-events/_unassigned.jsonl";
     let before = std::fs::read_to_string(w.common.join(log)).unwrap_or_default();
     put(&w.common, log, &(before + &lines));
 }
@@ -101,7 +101,7 @@ fn a_repair_of_a_part_of_a_red_stays_open_while_its_crate_is_red() {
         (&put_out["change"], &put_out["on_top"]),
         (&json!(bad), &json!(true))
     );
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert!(open.iter().any(|r| put_out["repair"] == r.id.as_str()));
 }
 

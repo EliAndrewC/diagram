@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{sizes, Files};
 

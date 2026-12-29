@@ -21,12 +21,12 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::vec::IntoIter;
 
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::shape::shlex;
-use l7r_text::spelled;
-use l7r_tree_walk::tree::{steps, Step};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::shape::shlex;
+use karo_text::spelled;
+use karo_tree_walk::tree::{steps, Step};
 
 use super::runner::Seen;
 
@@ -483,7 +483,7 @@ fn refusal(cmd: &str, proc: &Path) -> Option<String> {
 
 // The guard's refusal of `cmd` where a kill in it can stop the whole container (`BUILDER_POOL_PROC`, a test's `/proc`).
 pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Answer> {
-    let proc = l7r_text::env::opt("BUILDER_POOL_PROC");
+    let proc = karo_text::env::opt("BUILDER_POOL_PROC");
     let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
     let shown: String = cmd.chars().take(200).collect();
     // PROCESS: CONTAINER_KILL_REFUSED.keep_alive, GUARD_FIRINGS_LOGGED.rule_named

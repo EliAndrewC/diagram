@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{ask_stop, hold, mark, marker, occupied, running, stop_asked, Running, MARKER};
 
@@ -16,7 +16,7 @@ fn a_mark_names_a_running_queue_only_where_its_process_holds_its_run_log() {
     std::fs::create_dir_all(proc.join("42")).unwrap();
     std::fs::write(
         proc.join("42/cmdline"),
-        b"l7r-gate\0page-session\0--work\0/r/run-1.log\0",
+        b"karo-gate\0page-session\0--work\0/r/run-1.log\0",
     )
     .unwrap();
     assert_eq!(marker(&tree), tree.join(".git").join(MARKER));
@@ -70,7 +70,7 @@ fn a_tree_is_occupied_by_its_queue_or_by_a_session_standing_in_it() {
     process("1", "bash\n", &tree);
     process("2", "claude\n", &d);
     assert!(!occupied(&tree, &proc));
-    std::fs::write(proc.join("1/cmdline"), b"l7r-gate\0/r/run-1.log\0").unwrap();
+    std::fs::write(proc.join("1/cmdline"), b"karo-gate\0/r/run-1.log\0").unwrap();
     let marked = hold(&tree, 1, "/r/run-1.log").unwrap();
     assert!(occupied(&tree, &proc));
     drop(marked);

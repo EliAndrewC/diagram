@@ -97,7 +97,7 @@ fn an_end_whose_repair_s_builder_runs_already_is_owed_moved() {
         let said = format!("lane: r1, {said}");
         ended_batch(&b.lane(), "lane-1", &[], &[], Some(said), 1, None).unwrap();
         assert_eq!(b.events(), ["landed", "owed"]);
-        assert_eq!(b.lines()[1][l7r_lane::lane_wake::agent::MOVED], moved);
+        assert_eq!(b.lines()[1][karo_lane::lane_wake::agent::MOVED], moved);
     }
 }
 

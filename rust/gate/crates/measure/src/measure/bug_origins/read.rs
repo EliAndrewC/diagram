@@ -4,8 +4,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_lane_facts::knobs::{clone_of, value};
-use l7r_lane_facts::short_reads::{self, Asker};
+use karo_lane_facts::knobs::{clone_of, value};
+use karo_lane_facts::short_reads::{self, Asker};
 use serde_json::Value;
 
 use super::blame::{stood_before, Line};
@@ -43,7 +43,7 @@ pub struct Said {
 // The model that reads in the clone holding `root` ([`KNOB`]); the default where the record does not read.
 #[must_use]
 pub fn model(root: &Path) -> String {
-    let common = l7r_text::layout::common_dir(root);
+    let common = karo_text::layout::common_dir(root);
     let set = common.and_then(|c| value(&clone_of(&c), KNOB).ok());
     set.unwrap_or_else(|| MODEL.to_owned())
 }

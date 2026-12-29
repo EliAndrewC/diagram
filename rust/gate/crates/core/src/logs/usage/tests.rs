@@ -8,7 +8,7 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     crate::ci::fixtures::held(&root, &[]);
     root
@@ -126,13 +126,13 @@ fn argparse_refusals_are_exit_two_and_help_is_zero() {
     ] {
         let said = record_cli(&words(form), &root);
         assert_eq!((said.code, said.stdout.as_str()), (2, ""), "{form:?}");
-        assert!(said.stderr.starts_with("l7r-gate log usage: error: "));
+        assert!(said.stderr.starts_with("karo-gate log usage: error: "));
     }
     assert!(lines(&root).is_empty());
     for form in [&["-h"][..], &["--help"], &["--he"], &["--tool", "a", "-h"]] {
         let said = record_cli(&words(form), &root);
         assert_eq!(said.code, 0);
-        assert!(said.stdout.starts_with("usage: l7r-gate log usage"));
+        assert!(said.stdout.starts_with("usage: karo-gate log usage"));
     }
 }
 

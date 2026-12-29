@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Tests for scripts/pages/page-session.sh (feature 475 T04, from 463 T85; built in the new shape by 476 T58): the tree a page's
-# sessions run in, the one `l7r-gate.sh page-session --take <briefs>` names (501 T97) wherever it is started, refused (exit 2) where none
+# sessions run in, the one `karo-gate.sh page-session --take <briefs>` names (501 T97) wherever it is started, refused (exit 2) where none
 # is taken, under a lock that stands until the runner has returned - and the arguments it hands the runner.
 # Run: tests/hooks/test-page-session.sh   (exit 0 = all green)
 #
-# NOTHING HERE STARTS A PAGE SESSION: the script runs from a copy in a scratch repository whose scripts/gates/l7r-gate.sh is a stub -
+# NOTHING HERE STARTS A PAGE SESSION: the script runs from a copy in a scratch repository whose scripts/gates/karo-gate.sh is a stub -
 # it answers `page-session --take` as each case says and, asked any other `page-session`, only logs its arguments. `claude` on PATH is a stub that
 # logs a call and fails (the script only asks that it exists), PATH holds no real claude, and HOME is a scratch one.
 set -uo pipefail
@@ -32,7 +32,7 @@ setup() {
   N="$T/n"; R="$N/.worktrees/coordinator" P="$N/.worktrees/pages"; g init -q "$N"
   mkdir -p "$N/scripts/pages" "$N/scripts/gates" "$N/sub"
   cp "$PS" "$N/scripts/pages/page-session.sh"
-  cat > "$N/scripts/gates/l7r-gate.sh" <<EOS
+  cat > "$N/scripts/gates/karo-gate.sh" <<EOS
 #!/bin/sh
 [ "\$1" = page-session ] || exit 9
 held=free; flock -n "$N/.git/l7r-pages.lock" true || held=held
@@ -48,7 +48,7 @@ case "\$1" in
 esac
 exit 9
 EOS
-  chmod +x "$N/scripts/gates/l7r-gate.sh"
+  chmod +x "$N/scripts/gates/karo-gate.sh"
   echo keep > "$N/sub/f"; echo .worktrees/ > "$N/.gitignore"
   g -C "$N" add -A && g -C "$N" commit -qm base
   g -C "$N" worktree add -q --detach "$R"; g -C "$N" config user.name Test; g -C "$N" config user.email test@example.invalid
@@ -193,7 +193,7 @@ ok "exit 0, the runner handed it, no commit added" \
 
 echo "case 16: make file-pages files each tree the gate names idle, one failing filing not stopping the next; none idle, nothing filed (501 T97)"
 setup; pages; g -C "$N" worktree add -q --detach "${P}2"
-cat > "$N/scripts/gates/l7r-gate.sh" <<EOS
+cat > "$N/scripts/gates/karo-gate.sh" <<EOS
 #!/bin/sh
 case "\$*" in
   "page-session --idle") cat "$T/role"; exit \$(cat "$T/role.rc") ;;

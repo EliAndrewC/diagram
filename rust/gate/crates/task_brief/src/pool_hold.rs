@@ -1,22 +1,22 @@
-// `l7r-gate pool-hold`: the picks the session holds for the GM's go. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
+// `karo-gate pool-hold`: the picks the session holds for the GM's go. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
 // REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `ON="GM:<question id> lane:<id> tools:<commit> F<n> session"` in place of `UNTIL=` ends it once each is met ([`on`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
 //
-// A hold is recorded once, in the git common directory (`l7r_lane::pool_hold`), so that the pool-idle Stop does not ask about the same
+// A hold is recorded once, in the git common directory (`karo_lane::pool_hold`), so that the pool-idle Stop does not ask about the same
 // waiting task at every freed tree. The scheduling policy passes a held task over, for `make builder-next` and the pool-idle Stop
 // alike, until it is lifted here or a builder's tree is taken for it ([`go`]), which is the GM's go acted on.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::pool_hold;
-use l7r_queue::builder_queue::policy::early;
+use karo_gate_core::Reply;
+use karo_lane::pool_hold;
+use karo_queue::builder_queue::policy::early;
 
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
 use crate::run_held;
 
-// `l7r-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR`, `POOL_HOLD_UNTIL` and
+// `karo-gate pool-hold` from `cwd`, its words read from `POOL_HOLD_TASKS`, `POOL_HOLD_REASON`, `POOL_HOLD_CLEAR`, `POOL_HOLD_UNTIL` and
 // `POOL_HOLD_FILINGS` (the Makefile's `TASKS=`, `REASON=`, `CLEAR=`, `UNTIL=` and `FILINGS=`, the last [`filings`]).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
@@ -33,12 +33,12 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
             cwd,
             &word,
             &var("REASON"),
-            &l7r_gate_core::record::repo::utc_now(),
+            &karo_gate_core::record::repo::utc_now(),
         );
     }
     let clear = !var("CLEAR").is_empty();
     let (tasks, reason) = (var("TASKS"), var("REASON"));
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     if !var("CATEGORY").trim().is_empty() || !var("RUNNING").trim().is_empty() {
         return category::cli(cwd, var, (clear, &utc));
     }
@@ -93,7 +93,7 @@ pub fn ends(
 // `UNTIL=`'s `word` as epoch seconds, read as a task line's `(waits: <time>)` is; an error where it is no UTC time, or one
 // `utc` has reached.
 fn ahead(word: &str, utc: &str) -> Result<u64, String> {
-    use l7r_records::features::waits::time;
+    use karo_records::features::waits::time;
     let at = time(word)
         .ok_or_else(|| format!("UNTIL={word} is no UTC time - give UNTIL=2026-12-25T00:00Z"))?;
     if time(utc).is_some_and(|now| at <= now) {
@@ -161,9 +161,9 @@ fn lift(p: &Pool, names: &[String], utc: &str) -> Reply {
     let common = &p.common;
     let mut lifted = pool_hold::clear(common, names);
     // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
-    // a SCHED_OK's pass (l7r_queue::sched_pass, its own record) ends here too
+    // a SCHED_OK's pass (karo_queue::sched_pass, its own record) ends here too
     lifted.extend(
-        l7r_queue::sched_pass::clear(common, names)
+        karo_queue::sched_pass::clear(common, names)
             .into_iter()
             .map(|n| format!("{n} (a SCHED_OK's pass)")),
     );
@@ -189,7 +189,7 @@ fn lift(p: &Pool, names: &[String], utc: &str) -> Reply {
 // lifts it by hand. The priority lifts none: the next builder would stop for the same reason.
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 pub(crate) fn held_off(p: &Pool, ids: &[String], out: &mut String) {
-    let off = early::standing(&p.common, &p.clone, l7r_os::iso::now());
+    let off = early::standing(&p.common, &p.clone, karo_os::iso::now());
     for e in off.iter().filter(|e| ids.contains(&e.name)) {
         let _ = writeln!(
             out,
@@ -222,7 +222,7 @@ fn list(p: &Pool) -> Reply {
         // a hold is `make pool-hold`'s alone: a pick that a SCHED_OK passed over is none, and is listed below
         let until = h
             .until
-            .map_or_else(String::new, |t| format!(" until {}", l7r_os::iso::utc(t)));
+            .map_or_else(String::new, |t| format!(" until {}", karo_os::iso::utc(t)));
         let until = match (h.on.is_empty(), h.until) {
             (false, _) => format!(" on {}", h.on.join(", ")),
             (true, None) => ", its end unnamed".to_owned(),
@@ -236,7 +236,7 @@ fn list(p: &Pool) -> Reply {
     }
     out.push_str(&pool_hold::category::lines(common, &held));
     // the picks a SCHED_OK passed over, kept apart from the hold and said as no hold
-    for s in l7r_queue::sched_pass::read(common) {
+    for s in karo_queue::sched_pass::read(common) {
         let _ = writeln!(
             out,
             "pool-hold: {} set aside by a SCHED_OK since {} until the pick changes or it lapses at its bound, no hold - {}",
@@ -244,7 +244,7 @@ fn list(p: &Pool) -> Reply {
         );
     }
     // the tasks held off because their builder stopped before building
-    let off = early::standing(common, &p.clone, l7r_os::iso::now());
+    let off = early::standing(common, &p.clone, karo_os::iso::now());
     for e in &off {
         let _ = writeln!(out, "pool-hold: {} - {}", e.name, e.why);
     }
@@ -275,7 +275,7 @@ fn hold(
     (utc, until): (&str, Option<u64>),
     turn: Turn<'_>,
 ) -> Reply {
-    if !l7r_base::escape::enough(reason.trim()) {
+    if !karo_base::escape::enough(reason.trim()) {
         return refused("pool-hold: a hold states why - make pool-hold TASKS=\"<F> T<n> [T<n> ...] [<F> T<n> ...]\" REASON=\"<why it waits, two words or more>\"\n".to_owned());
     }
     if let Some(no) = until.and_then(|_| undated(&p.common, names)) {
@@ -300,7 +300,7 @@ fn hold(
     let end = until.map_or_else(String::new, |t| {
         format!(
             "{}, when it lifts itself, or before then ",
-            l7r_os::iso::utc(t)
+            karo_os::iso::utc(t)
         )
     });
     reply(
@@ -314,7 +314,7 @@ fn hold(
     )
 }
 
-// The hold on filing (`l7r_lane::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task `make task-add`
+// The hold on filing (`karo_lane::pool_hold::filings_on`): `make pool-hold FILINGS=on REASON="<why>"` holds each task `make task-add`
 // files as it is filed, while handouts run, until `FILINGS=off`. Refused for a reason of fewer than two words, or a word neither `on`
 // nor `off`.
 #[must_use]
@@ -325,7 +325,7 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
     };
     match word.trim() {
         "on" => {
-            if !l7r_base::escape::enough(reason.trim()) {
+            if !karo_base::escape::enough(reason.trim()) {
                 return refused("pool-hold: a hold on filing states why - make pool-hold FILINGS=on REASON=\"<why each filing waits, two words or more>\"\n".to_owned());
             }
             if let Err(e) = pool_hold::filings_on(&p.common, reason.trim(), utc) {
@@ -359,7 +359,7 @@ pub fn filings(cwd: &Path, word: &str, reason: &str, utc: &str) -> Reply {
     }
 }
 
-// `l7r-gate pool-pause` from `cwd`: `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`. `SOFT_CAP=1`
+// `karo-gate pool-pause` from `cwd`: `make pool-pause REASON="<why>"`, its reason read from `POOL_PAUSE_REASON`. `SOFT_CAP=1`
 // (`POOL_PAUSE_SOFT_CAP`) is the weekly soft cap's pause, read from the session's own usage reading.
 #[must_use]
 pub fn pause_cli(cwd: &Path) -> Reply {
@@ -369,11 +369,11 @@ pub fn pause_cli(cwd: &Path) -> Reply {
         cwd,
         &env("POOL_PAUSE_REASON").unwrap_or_default(),
         soft.then_some(&env as Env),
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
     )
 }
 
-// The pool paused (`l7r_lane::pool_hold::pause`): the pool-idle Stop names no handout, though its wake rules still hold, and each task
+// The pool paused (`karo_lane::pool_hold::pause`): the pool-idle Stop names no handout, though its wake rules still hold, and each task
 // filed is held as it is filed, until `make pool-resume`. Refused for a reason of fewer than two words.
 #[must_use]
 pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
@@ -383,7 +383,7 @@ pub fn pause(cwd: &Path, reason: &str, utc: &str) -> Reply {
 // The environment's reader [`pause_with`] takes for a soft cap's pause.
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-// [`pause`], or with `soft` the weekly soft cap's pause (`l7r_base::soft_cap`). That one records the session's reading
+// [`pause`], or with `soft` the weekly soft cap's pause (`karo_base::soft_cap`). That one records the session's reading
 // (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap, so
 // that the pause lifts itself once the cap is above the figure or the week has reset; where no reason is given, its reason says so. It is refused where the
 // session has no live reading, or its figure is under the cap: no soft cap stops the run then, and a pause for another reason is
@@ -402,13 +402,13 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
     } else {
         (reason.trim().to_owned(), None)
     };
-    if !l7r_base::escape::enough(&reason) {
+    if !karo_base::escape::enough(&reason) {
         return refused("pool-pause: a pause states why - make pool-pause REASON=\"<why the run is stopped, two words or more>\"\n".to_owned());
     }
     let lifts = soft_cap.as_ref().map_or(String::new(), |s| {
         format!(
             "; it lifts itself once the soft cap is above {}% or the week resets",
-            l7r_base::soft_cap::pct(s.usage)
+            karo_base::soft_cap::pct(s.usage)
         )
     });
     let z = pool_hold::Pause {
@@ -430,25 +430,25 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
 fn soft_cap(
     reason: &str,
     env: &dyn Fn(&str) -> Option<String>,
-) -> Result<(String, Option<l7r_base::soft_cap::SoftCap>), String> {
+) -> Result<(String, Option<karo_base::soft_cap::SoftCap>), String> {
     let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
     #[expect(
         clippy::cast_precision_loss,
         reason = "epoch seconds as the hook's float clock"
     )]
     let now = crate::now_secs() as f64;
-    let reading = l7r_base::soft_cap::cap_dir(env)
+    let reading = karo_base::soft_cap::cap_dir(env)
         .filter(|_| !sid.is_empty())
-        .and_then(|dir| Some((l7r_base::soft_cap::reading(&dir, &sid, now)?, dir)));
+        .and_then(|dir| Some((karo_base::soft_cap::reading(&dir, &sid, now)?, dir)));
     let Some((r, dir)) = reading else {
         return Err("SOFT_CAP=1 reads this session's usage, and it has no live reading (CLAUDE_CODE_SESSION_ID's latest-<session>.json under ~/.claude/usage-cap, its week not reset) - make pool-pause REASON=\"<why>\" pauses it without".to_owned());
     };
-    let cap = l7r_base::soft_cap::cap_in_force(&dir, &r.account);
+    let cap = karo_base::soft_cap::cap_in_force(&dir, &r.account);
     if r.usage < cap {
         return Err(format!(
             "SOFT_CAP=1, but the weekly soft cap ({}) is not reached: the 7-day figure is {}% - make pool-pause REASON=\"<why>\" pauses for another reason",
-            l7r_base::soft_cap::cap_said(cap),
-            l7r_base::soft_cap::pct(r.usage)
+            karo_base::soft_cap::cap_said(cap),
+            karo_base::soft_cap::pct(r.usage)
         ));
     }
     let told = if reason.trim().is_empty() {
@@ -458,7 +458,7 @@ fn soft_cap(
     };
     Ok((
         told,
-        Some(l7r_base::soft_cap::SoftCap {
+        Some(karo_base::soft_cap::SoftCap {
             account: r.account,
             usage: r.usage,
             cap,
@@ -470,7 +470,7 @@ fn soft_cap(
 // The reason a soft cap's pause states where none is given: the cap, the reading's figure and account, and how it lifts. `make
 // pool-pause SOFT_CAP=1` and the lane runner's own pause at the cap both say it.
 #[must_use]
-pub fn soft_cap_reason(r: &l7r_base::soft_cap::Reading, cap: f64) -> String {
+pub fn soft_cap_reason(r: &karo_base::soft_cap::Reading, cap: f64) -> String {
     let who = if r.name.is_empty() {
         "this account".to_owned()
     } else {
@@ -478,13 +478,13 @@ pub fn soft_cap_reason(r: &l7r_base::soft_cap::Reading, cap: f64) -> String {
     };
     format!(
         "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the week resets or the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
-        l7r_base::soft_cap::pct(cap),
-        l7r_base::soft_cap::pct(r.usage),
-        l7r_base::soft_cap::pct(r.usage)
+        karo_base::soft_cap::pct(cap),
+        karo_base::soft_cap::pct(r.usage),
+        karo_base::soft_cap::pct(r.usage)
     )
 }
 
-// `l7r-gate pool-resume` from `cwd`: the pause lifted; the tasks filed under it, named, go back to the ranking. A
+// `karo-gate pool-resume` from `cwd`: the pause lifted; the tasks filed under it, named, go back to the ranking. A
 // run list standing is ended too, so that the pool returns to the scheduling policy.
 #[must_use]
 pub fn resume(cwd: &Path) -> Reply {
@@ -570,6 +570,6 @@ pub mod on;
 pub mod run;
 
 #[cfg(test)]
-use l7r_gate_task_tree::go::go;
+use karo_gate_task_tree::go::go;
 #[cfg(test)]
 mod tests;

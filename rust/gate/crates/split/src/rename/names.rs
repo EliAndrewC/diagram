@@ -37,7 +37,7 @@ impl Names {
     // # Errors
     // A pattern could not be built.
     pub fn of(to: &str, old: [&str; 2], kept: &[String]) -> Result<Self, String> {
-        let build = |p: &str| l7r_text::regex::build(p).map_err(|e| e.to_string());
+        let build = |p: &str| karo_text::regex::build(p).map_err(|e| e.to_string());
         let mut words: Vec<String> = kept.iter().map(|k| fancy_regex::escape(k).into()).collect();
         let any = format!("(?i:{}|{})", old[0], old[1]);
         // the longest first, so that none hides a longer one

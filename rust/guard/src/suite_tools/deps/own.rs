@@ -1,5 +1,5 @@
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier
-// `l7r-guard deps --own <changed-paths file> <guard>...`: the guards among those named whose OWN sources a delta changed, one a line -
+// `karo-guard deps --own <changed-paths file> <guard>...`: the guards among those named whose OWN sources a delta changed, one a line -
 // the correctness tier's suite selection (`make hooks-changed`).
 //
 // The freshness key (`deps --keys`) holds a suite to everything it reaches, the guard and gate binaries' whole sources among them, so
@@ -12,13 +12,13 @@
 //   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //   files name it;
-// - a module of a shared crate its Rust module's code reads directly (`crate::m`, `l7r_<piece>::m`; `own/readers.rs`);
+// - a module of a shared crate its Rust module's code reads directly (`crate::m`, `karo_<piece>::m`; `own/readers.rs`);
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
 // - a shell source the suite's key holds (`Tree::key_paths`): a helper reached only through another helper, and every `scripts/` file
 //   and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures. The tier writes the hooks stamp only where no
 //   suite whose key moved went unrun, so a suite left out here on a shell edit would cost it the stamp.
 //
-// The launcher that nearly every suite names, `l7r-gate.sh`, selects only its own suite (and `sync-with-main.sh`'s, as any `scripts/`
+// The launcher that nearly every suite names, `karo-gate.sh`, selects only its own suite (and `sync-with-main.sh`'s, as any `scripts/`
 // file does): at this tier the Rust behind a launcher is checked by the crates' own tests, and every suite runs at the develop-to-main
 // promotion. A guard's link in `tests/hooks/` that another suite names is in that suite's key, and selects it too.
 
@@ -26,8 +26,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::Tree;
-use l7r_hooks::protocol::Reply;
-use l7r_paths::guard_files::module_dirs;
+use karo_hooks::protocol::Reply;
+use karo_paths::guard_files::module_dirs;
 
 // The harness every suite runs under: a change to it selects every suite.
 const HARNESS: [&str; 2] = ["hookrun.sh", "guard-shim.sh"];
@@ -154,7 +154,7 @@ pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
     let Ok(text) = std::fs::read_to_string(list) else {
         return Reply {
             stdout: String::new(),
-            stderr: format!("l7r-guard deps --own: cannot read the changed paths file {list}\n"),
+            stderr: format!("karo-guard deps --own: cannot read the changed paths file {list}\n"),
             code: 2,
         };
     };

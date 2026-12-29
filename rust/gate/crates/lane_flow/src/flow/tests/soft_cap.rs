@@ -3,10 +3,10 @@
 // comes first again. With the runner's builders on an API key with budget left, the soft cap's pause holds no listed task; the GM's still
 // holds all. It asks the runner's pick alone, no outcome of git's, so it stands on `light.rs`'s described repository.
 
-use l7r_lane::pool_hold::{self, Pause};
-use l7r_lane::tiers;
-use l7r_queue::builder_queue::Verdict;
-use l7r_text::builder_pool::{self, Tree};
+use karo_lane::pool_hold::{self, Pause};
+use karo_lane::tiers;
+use karo_queue::builder_queue::Verdict;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::light::{world, World};
@@ -18,7 +18,7 @@ fn picked(w: &World) -> Option<(Vec<String>, bool)> {
 
 // [`picked`] with the runner's builders on an API key with budget left (`keyed`) or not.
 fn picked_on(w: &World, keyed: bool) -> Option<(Vec<String>, bool)> {
-    match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 0, keyed) {
+    match karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 0, keyed) {
         Some(Verdict::Idle(i)) => Some((i.pick.tasks, i.pick.repair)),
         _ => None,
     }
@@ -48,14 +48,14 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
         who: "t",
         utc: now,
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     tiers::set(&clone, tiers::BUILDER_COUNT, "2", by).unwrap();
     assert_eq!(picked(&w), Some((vec!["T08".to_owned()], false)));
     // the soft cap's pause, at a figure no cap in force passes: the listed task is not offered
     let soft = Pause {
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: now.to_owned(),
-        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
             account: "499-t10-none".to_owned(),
             usage: 100.0,
             cap: 100.0,

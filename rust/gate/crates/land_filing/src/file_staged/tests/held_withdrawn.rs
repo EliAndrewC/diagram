@@ -1,7 +1,7 @@
 // 459, withdrawn on the GM's word with no task, was held for a report of work never done, under a line that opened by naming a verdict it
 // did not owe. Would catch either again.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file;

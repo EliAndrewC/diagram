@@ -27,10 +27,10 @@ mapfile -d '' staged < <(git diff --cached --name-only -z --diff-filter=ACMR -- 
 # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
 # The rustfmt: the one installed in the account's ~/.cargo/bin, as `make format FILE=` takes it, else the PATH's (495 T65). Neither the
 # agents' shells nor the lane's processes hold that directory on their PATH, so a hook that asked the PATH alone formatted nothing there
-# (measured 2026-12-20). The account's home is the passwd entry's, read as scripts/gates/l7r-gate.sh reads it, never $HOME, which a
+# (measured 2026-12-20). The account's home is the passwd entry's, read as scripts/gates/karo-gate.sh reads it, never $HOME, which a
 # caller may have set elsewhere; rustfmt is run with it as HOME, since the installed one is rustup's, which finds its toolchain there.
-# `L7R_RUSTFMT_HOME` is the suite's seam.
-home=${L7R_RUSTFMT_HOME:-}
+# `KARO_RUSTFMT_HOME` is the suite's seam.
+home=${KARO_RUSTFMT_HOME:-}
 if [ -z "$home" ]; then
   while IFS=: read -r _ _ uid _ _ dir _; do [ "$uid" = "$UID" ] && { home=$dir; break; }; done < /etc/passwd
   [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
@@ -95,7 +95,7 @@ survey() {
 }
 
 # PROCESS: RUST_FORMATTED_ON_COMMIT.known_text_skipped
-# Each staged text of `todo` that `make builder-checks` keeps as one rustfmt left as it was (its line in `l7r-cache/formatted-texts`,
+# Each staged text of `todo` that `make builder-checks` keeps as one rustfmt left as it was (its line in `karo-cache/formatted-texts`,
 # made by rust/gate/crates/rustc/src/rustc/fmtfile/known.rs) marked in `known`. The line is the first 32 digits of the SHA-256 of
 # what decides rustfmt's answer, with a NUL between each: what `rustfmt --version` says where the file stands, the configuration's text,
 # the edition and the text. The hook must make the same line: a test there runs the hook on what the gate kept. A file whose line
@@ -143,7 +143,7 @@ for i in "${!staged[@]}"; do
   # a link is no Rust text, whatever it is called
   if [ -f "$scratch/in/$f" ] && [ ! -L "$scratch/in/$f" ]; then todo+=("$i"); fi
 done
-[ "${#todo[@]}" -eq 0 ] || mark_known "${places[1]}/l7r-cache/formatted-texts"
+[ "${#todo[@]}" -eq 0 ] || mark_known "${places[1]}/karo-cache/formatted-texts"
 
 # How many rustfmts run at once: a hand-in of 30 files spent 6 to 8 seconds in each of its two commits running them one by one. A
 # GUESS, a knob: each is a fraction of a second of one processor.

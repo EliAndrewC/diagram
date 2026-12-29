@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::whole::{held, held_with};
 use crate::builder_tree::{self, Env};
@@ -30,7 +30,7 @@ pub(super) fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -
     sha
 }
 
-pub(super) fn take(root: &Path, e: &Env, w: &[&str]) -> l7r_gate_core::Reply {
+pub(super) fn take(root: &Path, e: &Env, w: &[&str]) -> karo_gate_core::Reply {
     builder_tree::run(&words(w), root, e)
 }
 
@@ -166,7 +166,7 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
     ] {
         git(
             &root,
-            &["update-ref", &format!("refs/l7r/done/9001-{task}"), sha],
+            &["update-ref", &format!("refs/karo/done/9001-{task}"), sha],
         );
     }
     let tasks: Vec<String> = ["T01", "T02", "T03", "T04"]
@@ -179,11 +179,11 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
             (
                 older,
                 vec![
-                    "refs/l7r/done/9001-T02".to_owned(),
-                    "refs/l7r/done/9001-T03".to_owned()
+                    "refs/karo/done/9001-T02".to_owned(),
+                    "refs/karo/done/9001-T03".to_owned()
                 ]
             ),
-            (newer, vec!["refs/l7r/done/9001-T01".to_owned()]),
+            (newer, vec!["refs/karo/done/9001-T01".to_owned()]),
         ]
     );
 }
@@ -218,8 +218,8 @@ fn a_repair_s_ejected_changes_are_its_work() {
     let p = builder_tree::pool(&root).ok().unwrap();
     assert!(crate::dones::build_on::ejected_by(&p, None).is_empty());
     let change = git(&root, &["rev-parse", "HEAD"]);
-    put(&common_of(&root).join("l7r-lane"), "repairs.jsonl", &format!("{{\"utc\": \"2026-12-20T10:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n"));
-    put(&common_of(&root).join("l7r-lane"), "lane.jsonl", &format!("{{\"utc\": \"2026-12-20T10:00:01Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
+    put(&common_of(&root).join("karo-lane"), "repairs.jsonl", &format!("{{\"utc\": \"2026-12-20T10:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n"));
+    put(&common_of(&root).join("karo-lane"), "lane.jsonl", &format!("{{\"utc\": \"2026-12-20T10:00:01Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
     assert_eq!(crate::dones::build_on::ejected_by(&p, Some("r1")), [change]);
     assert!(crate::dones::build_on::ejected_by(&p, Some("r2")).is_empty());
 }
@@ -231,8 +231,8 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     commit(&root, "scripts/n.py", "n = 1\n");
     let sha = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T02", &sha]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &sha]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T02", &sha]);
     let e = Env {
         apply: carrying(),
         ..crate::world::env(&dir)
@@ -252,7 +252,7 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     );
     assert!(
         took.stderr
-            .contains("the handout could not build on refs/l7r/done/9001-T02"),
+            .contains("the handout could not build on refs/karo/done/9001-T02"),
         "{}",
         took.stderr
     );
@@ -269,14 +269,14 @@ fn a_held_task_s_waiting_commit_is_named_and_an_unstarted_read_refuses() {
     git(&root, &["commit", "-qm", "9001 T01: the waiting one"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &sha]);
     let p = builder_tree::pool(&root).ok().unwrap();
     let dones = crate::dones::dones(&root).unwrap();
     let t01 = ["T01".to_owned()];
     let w = crate::dones::waits(&p, &dones, &t01, "9001", &[]).unwrap();
-    assert!(w.starts_with("refs/l7r/done/9001-T01 ("), "{w}");
+    assert!(w.starts_with("refs/karo/done/9001-T01 ("), "{w}");
     assert_eq!(crate::dones::waits(&p, &dones, &t01, "9001", &[sha]), None);
-    let unread = l7r_gate_task_base::with_git("/no/such/git", || {
+    let unread = karo_gate_task_base::with_git("/no/such/git", || {
         crate::dones::handout_waits(&p, &t01, "9001", &crate::world::env(&dir))
     })
     .unwrap();
@@ -284,7 +284,7 @@ fn a_held_task_s_waiting_commit_is_named_and_an_unstarted_read_refuses() {
         unread.starts_with("builder-tree: refused - no tree handed out: the done commits ("),
         "{unread}"
     );
-    let built = l7r_gate_task_base::with_git("/no/such/git", || {
+    let built = karo_gate_task_base::with_git("/no/such/git", || {
         crate::dones::build_on(&p, &b1, &t01, "9001", "9001 T01", false, &e)
     })
     .unwrap_err();
@@ -318,7 +318,7 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
         git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
         git(
             &root,
-            &["update-ref", &format!("refs/l7r/done/9001-{task}"), &sha],
+            &["update-ref", &format!("refs/karo/done/9001-{task}"), &sha],
         );
         sha
     };
@@ -334,7 +334,7 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
         "{}",
         kept.stderr
     );
-    let later = format!("builder-tree: it builds on refs/l7r/done/9001-T02 ({}), not yet carried: not applied yet\n", &second[..10]);
+    let later = format!("builder-tree: it builds on refs/karo/done/9001-T02 ({}), not yet carried: not applied yet\n", &second[..10]);
     assert!(kept.stderr.contains(&later), "{}", kept.stderr);
     let rest = std::fs::read_to_string(crate::dones::rest::path(&b1).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={second}\n"));
@@ -372,9 +372,9 @@ fn a_moved_task_s_done_commits_are_found_by_either_name() {
         (sha, vec![refname.to_owned()])
     };
     let old = at("o.txt", 1_600_000_000, "refs/heads/task/9001-T01");
-    let new = at("n.txt", 1_700_000_000, "refs/l7r/done/9001-T02");
-    let alone = at("a.txt", 1_700_000_001, "refs/l7r/done/9001-T07");
-    let other = at("b.txt", 1_700_000_002, "refs/l7r/done/9002-T05");
+    let new = at("n.txt", 1_700_000_000, "refs/karo/done/9001-T02");
+    let alone = at("a.txt", 1_700_000_001, "refs/karo/done/9001-T07");
+    let other = at("b.txt", 1_700_000_002, "refs/karo/done/9002-T05");
     git(&root, &["checkout", "-q", "-"]);
     let carried = |feature: &str, task: &str| {
         crate::dones::to_carry(&root, feature, &[task.to_owned()]).unwrap()
@@ -405,11 +405,11 @@ fn the_start_of_a_tree_held_under_a_moved_task_s_old_name_is_no_done_commit() {
     git(&tree, &["commit", "-q", "--allow-empty", "-m", "the start"]);
     let base = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/heads/task/9001-T01", &base]);
-    let started = l7r_text::builder_pool::Started {
+    let started = karo_text::builder_pool::Started {
         start: "develop".to_owned(),
         base,
     };
-    l7r_text::builder_pool::set_started(&common_of(&root), &tree, &started).unwrap();
+    karo_text::builder_pool::set_started(&common_of(&root), &tree, &started).unwrap();
     let dones = crate::dones::dones(&root).unwrap();
     let t02 = ["T02".to_owned()];
     assert_eq!(dones[0].name, "9001-T02");

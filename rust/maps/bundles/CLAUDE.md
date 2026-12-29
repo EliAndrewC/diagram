@@ -1,6 +1,6 @@
 # `rust/maps/bundles/` - what the maps add to the round arbiter's work
 
-The program `l7r-maps-bundles`, started by the lines of `.settings/project/bundles.toml`; `rust/gate/crates/arbiter/src/arbiter/project.rs`
+The program `karo-maps-bundles`, started by the lines of `.settings/project/bundles.toml`; `rust/gate/crates/arbiter/src/arbiter/project.rs`
 asks them, and `rust/guard/shared/check_rounds/src/checks/project.rs` one. Paths are under `src/`.
 
 | file | look here when |

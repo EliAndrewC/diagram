@@ -6,11 +6,11 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::tiers::{set, By, LANE_DISPATCH};
-use l7r_queue::builder_queue::repairs::runner_held;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::record::repo::utc_now;
+use karo_lane::tiers::{set, By, LANE_DISPATCH};
+use karo_queue::builder_queue::repairs::runner_held;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::{ask, World};
@@ -71,7 +71,7 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
     builder_pool::write(&w.common, &trees).unwrap();
     let said = |t: &Path| json!({"t": utc_now(), "ev": "Phase", "tree": t}).to_string() + "\n";
     let busy: String = trees.iter().map(|t| said(&t.tree)).collect();
-    put(&w.root, ".git/l7r-events/_unassigned.jsonl", &busy);
+    put(&w.root, ".git/karo-events/_unassigned.jsonl", &busy);
     // the brief says it began, waits to be let go (90 s at most), then prints its block; the builder works on until it is ended
     let (began, go) = (w.root.join("began"), w.root.join("go"));
     let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
@@ -81,8 +81,8 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
         go.display(),
         b9.display()
     );
-    l7r_gate_core::write_executable(&shell, &script);
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nsleep 120\n");
+    karo_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&claude, "#!/bin/sh\nsleep 120\n");
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
@@ -92,7 +92,7 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
     let (during, built) = std::thread::scope(|s| {
         let owed = s.spawn(|| tier::owe(&w.common, &env, &fields));
         // ended by the brief begun, or by the start over without one; the limit is for a start that hangs, and only a failure waits it out
-        let _ = l7r_base::poll::until(Duration::from_secs(600), Duration::from_millis(20), || {
+        let _ = karo_base::poll::until(Duration::from_secs(600), Duration::from_millis(20), || {
             began.exists() || owed.is_finished()
         });
         let during = (began.exists(), head(&w), outside(&w));

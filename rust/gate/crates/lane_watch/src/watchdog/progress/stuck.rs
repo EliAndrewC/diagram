@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::watchdog as state;
+use karo_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
 use super::super::stall::{period, said};
@@ -73,7 +73,7 @@ pub fn found(
     let own = format!("{head} - THIS STANDSTILL IS YOURS until develop takes the work: find which check is red and why, and {ASKED}");
     let alarm = find(DEVELOP, b.develop_s, 0.0, own);
     let ask = format!("{head} - a helper has had it and develop still stands: it is this session's now. Read what the helper found (make lane; \
-         the last desk lines of l7r-lane/watchdog.jsonl), weigh make develop-fix, and {ASKED}");
+         the last desk lines of karo-lane/watchdog.jsonl), weigh make develop-fix, and {ASKED}");
     let mut stuck = find(STUCK, b.develop_s + b.stuck_s, b.again_s, ask);
     if let Some(f) = stuck.as_mut().filter(|_| !told(log, &at)) {
         let news = news(since);
@@ -95,8 +95,8 @@ pub fn given(common: &Path) -> bool {
     let Some(began) = state::newest(common, &gave).as_ref().and_then(since) else {
         return false;
     };
-    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
-    let moves = l7r_lane::lane_log::lines_with(&log, &["\"moved\""]);
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let moves = karo_lane::lane_log::lines_with(&log, &["\"moved\""]);
     let since_then = |l: &Value| l["utc"].as_str().is_some_and(|t| t > began.as_str());
     let mut own = moves
         .iter()
@@ -115,7 +115,7 @@ fn told(log: &[Value], at: &str) -> bool {
 // What the GM is told of a standstill since `since`, its hour by their clock.
 fn news(since: f64) -> String {
     #[expect(clippy::cast_precision_loss, reason = "a clock's hours")]
-    let here = stamp(since + l7r_os::iso::gm_utc_offset_hours() as f64 * 3600.0);
+    let here = stamp(since + karo_os::iso::gm_utc_offset_hours() as f64 * 3600.0);
     let clock = here.get(11..16).unwrap_or_default();
     format!("Finished work has not been getting through our automatic checks since {clock} your time, and waits. Nothing is lost, and I am looking into what stops it.")
 }
@@ -125,7 +125,7 @@ fn reds(lines: &[Value], since: f64) -> String {
     let mut out: Vec<String> = Vec::new();
     let mut ids: Vec<&str> = Vec::new();
     for l in lines.iter().filter(|l| l["event"] == CHECK.end) {
-        let after = l["utc"].as_str().and_then(l7r_os::iso::parse);
+        let after = l["utc"].as_str().and_then(karo_os::iso::parse);
         let id = l[CHECK.id].as_str().unwrap_or_default();
         if !CHECK.holds(l)
             || super::green(l)

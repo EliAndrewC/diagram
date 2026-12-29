@@ -1,7 +1,7 @@
 use std::ffi::OsString;
 use std::os::unix::ffi::OsStringExt as _;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::Value;
 
 use super::cli;
@@ -99,7 +99,7 @@ fn a_byte_that_is_not_utf8_is_pythons_surrogate_and_a_bad_call_is_refused() {
         &d,
     );
     assert_eq!(
-        (r.code, r.stderr.starts_with("usage: l7r-gate log guard")),
+        (r.code, r.stderr.starts_with("usage: karo-gate log guard")),
         (2, true)
     );
     // input that is not UTF-8: no payload fields, the name still read from it (here none resolves: the id names it), and bytes that

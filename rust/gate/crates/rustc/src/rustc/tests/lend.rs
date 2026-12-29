@@ -6,7 +6,7 @@ use std::fs::File;
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_gate_memory::mem_limit::{write, FILE, USED};
+use karo_gate_memory::mem_limit::{write, FILE, USED};
 
 use super::borrow::{none, Build};
 use super::ninth::{machine, pool_in};
@@ -73,7 +73,7 @@ fn held_as(dir: &Path, name: &str, mode: i32) -> File {
 }
 
 fn soon(f: impl FnMut() -> bool) -> bool {
-    l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
+    karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
 }
 
 // Catches a long build waiting for minutes with a place idle, one lent as soon as it is seen free, and one lent to a build that has

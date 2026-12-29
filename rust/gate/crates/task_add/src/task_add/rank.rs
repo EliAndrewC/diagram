@@ -1,5 +1,5 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit, BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked
-// THE RANK IS ASKED AT FILING. The scheduling policy (`l7r_queue::builder_queue::policy`) ranks a task by the class marks of its line, so
+// THE RANK IS ASKED AT FILING. The scheduling policy (`karo_queue::builder_queue::policy`) ranks a task by the class marks of its line, so
 // a speed-up or an urgent fix filed without its mark waits as plain work until someone notices. So `make task-add` asks for the mark
 // where the kind says the task is one of these, and refuses, nothing written, where the filing does not answer:
 //
@@ -13,10 +13,10 @@
 // Not asked: a filing that is not `make task-add`'s own (`need` false, as the tier review's carry is); a note under another box
 // (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
 
-use l7r_gate_core::change_kind::of;
-use l7r_queue::builder_queue::perf::performance;
-use l7r_queue::builder_queue::policy::{blocking, bugfix, detection};
-use l7r_text::py_text::strip;
+use karo_gate_core::change_kind::of;
+use karo_queue::builder_queue::perf::performance;
+use karo_queue::builder_queue::policy::{blocking, bugfix, detection};
+use karo_text::py_text::strip;
 
 use crate::tick::Env;
 use crate::{reply, Reply};

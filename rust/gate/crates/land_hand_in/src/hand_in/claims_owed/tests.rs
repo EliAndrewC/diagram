@@ -1,7 +1,7 @@
 // A hand-in owing a claims check says so on the lane's owed line at once.
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::{lane_dir, LANE_LOG};
+use karo_os::tempdir::TempDir;
+use karo_text::names::{lane_dir, LANE_LOG};
 use serde_json::Value;
 
 use super::*;
@@ -77,7 +77,7 @@ fn nothing_owed_says_nothing_and_an_unwritable_line_is_said() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn the_owed_claims_are_the_project_s_and_no_answer_is_said() {
-    use l7r_gate_core::ci::fixtures::put;
+    use karo_gate_core::ci::fixtures::put;
     let dir = TempDir::new("hand-in-claims-read");
     let t = tasks();
     let c = commit(dir.path(), &t);

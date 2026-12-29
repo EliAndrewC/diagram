@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{file, line, read, Listed, COMMANDS, REVIEWS};
 

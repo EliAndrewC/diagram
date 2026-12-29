@@ -10,9 +10,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_text::py_text::{repr, split, strip};
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::{Error, Result};
-use l7r_text::py_text::{repr, split, strip};
 use serde_json::{json, Value};
 
 use crate::conditions;
@@ -160,7 +160,7 @@ pub fn parse_explanation(doc: Option<&str>, name: &str) -> Result<Vec<(String, S
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
     let mut cur: Option<usize> = None;
     let text = expandtabs(doc);
-    for raw in l7r_gate_core::record::py_lines(&text) {
+    for raw in karo_gate_core::record::py_lines(&text) {
         let line = strip(raw);
         if let Ok(Some(m)) = TAG_LINE.captures(line) {
             let tag = m[1].to_owned();
@@ -269,7 +269,7 @@ pub fn about_paragraphs(text: &str) -> Vec<String> {
 // The Guesses tab's bullets from a parsed value, each without its `- `.
 #[must_use]
 pub fn guess_bullets(text: &str) -> Vec<String> {
-    l7r_gate_core::record::py_lines(text)
+    karo_gate_core::record::py_lines(text)
         .into_iter()
         .filter(|l| !strip(l).is_empty())
         .map(|l| strip(&l.chars().skip(2).collect::<String>()).to_owned())
@@ -328,7 +328,7 @@ pub fn about_feature(name: &str, key: &str, parts: &[(String, String)]) -> Resul
     }
     let raw_guesses = get(parts, "Guesses");
     if !raw_guesses.is_empty()
-        && !l7r_gate_core::record::py_lines(raw_guesses)
+        && !karo_gate_core::record::py_lines(raw_guesses)
             .iter()
             .all(|l| l.starts_with("- "))
     {
@@ -373,7 +373,7 @@ pub fn modal_text(tree: &Path, registry: &Registry, key: &str) -> Result<Option<
     if !path.is_file() {
         return Ok(None);
     }
-    l7r_gate_core::record::read_text(&path)
+    karo_gate_core::record::read_text(&path)
         .map(Some)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
@@ -525,7 +525,9 @@ pub fn not_highlighted(tree: &Path) -> Result<Rulings> {
             .into_iter()
             .flatten()
             .map(|r| {
-                std::array::from_fn(|i| r.get(i).map_or_else(String::new, l7r_text::pyjson::py_str))
+                std::array::from_fn(|i| {
+                    r.get(i).map_or_else(String::new, karo_text::pyjson::py_str)
+                })
             })
             .collect()
     };

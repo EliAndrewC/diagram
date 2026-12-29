@@ -6,10 +6,10 @@ use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 use serde_json::{Map, Value};
 
-use l7r_lane_facts::{context::call_of, context::Call};
+use karo_lane_facts::{context::call_of, context::Call};
 
 use super::{
     digest, first_group, first_of, heading_only, make_target, or_empty, re, text_of, truthy,
@@ -26,7 +26,7 @@ pattern!(BLOCKS_LINE, r"(?m)^Blocks:[ \t]*(\S[^\n]*?)[ \t]*$");
 // not be the end of the bundle's path
 pattern!(
     REVIEW_BUNDLE,
-    r#"([^\s`"'<>)=]*l7r-lane/reviews/[^\s`"'<>)=]+\.md)"#
+    r#"([^\s`"'<>)=]*karo-lane/reviews/[^\s`"'<>)=]+\.md)"#
 );
 // The lane review bundle that a prompt reads, its path alone: the Agent line's `bundle`, which `lane_wake::owed::logged` matches as
 // the end of the owed bundle's path. A test of the gate's asks it of the lane's own review prompts, so that the two stay in step.
@@ -37,15 +37,15 @@ pub fn review_bundle(prompt: &str) -> Option<String> {
 
 gated!(
     BLOCKS_ENV,
-    |t| t.contains("L7R_BLOCKS="),
-    r#"\bL7R_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#
+    |t| t.contains("KARO_BLOCKS="),
+    r#"\bKARO_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#
 );
 
 // The task that a command's own `T=` names. A heredoc's body is left out, since it is text written to a file. The line's `own_t`
 // and the static-runs guard's refusal of a bare `make closing-checks` share this one reading.
 #[must_use]
 pub fn own_task(command: &str) -> Option<String> {
-    first_of(&TASK, &l7r_text::shape::strip_heredocs(command))
+    first_of(&TASK, &karo_text::shape::strip_heredocs(command))
 }
 
 // The task that a dispatch's or a page's brief says is waiting on this work, from its line `Blocks: <feature> T<n>`, `Blocks: T<n>`
@@ -55,7 +55,7 @@ pub fn blocks_line(text: &str) -> Option<String> {
     first_group(&BLOCKS_LINE, text)
 }
 
-// The same said by a command, `L7R_BLOCKS=<feature>:T<n>` (or quoted, `"451 T5"`, or `none`), its `:` read as a space.
+// The same said by a command, `KARO_BLOCKS=<feature>:T<n>` (or quoted, `"451 T5"`, or `none`), its `:` read as a space.
 fn blocks_env(command: &str) -> Option<String> {
     let c = BLOCKS_ENV.captures(command)?;
     let v = (1..=3).find_map(|i| c.get(i))?.as_str();
@@ -68,28 +68,28 @@ gated!(
     r#"\bT=(?:"([^"]*)"|'([^']*)'|(\S+))"#
 );
 // the first group is the name of a done ref, the second that of a task branch (`task/<feature>-<T1>[+<T2>...]`, bare or under
-// `refs/heads/`); a `task/` directory inside a path does not match. `l7r_lane_facts::ref_names::names` reads the tasks from each
+// `refs/heads/`); a `task/` directory inside a path does not match. `karo_lane_facts::ref_names::names` reads the tasks from each
 gated!(
     HAND_IN_REF,
-    |t| t.contains("refs/l7r/done/") || t.contains("task/"),
-    r"\brefs/l7r/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
+    |t| t.contains("refs/karo/done/") || t.contains("task/"),
+    r"\brefs/karo/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
 );
 pattern!(A_TASK, r"^[ST]\d+[a-z]?$");
 
 // The task ids that the hand-in refs in `command` name: each done ref's and each task branch's, in order, without the feature. A
 // name with no `T<n>` in it gives none.
 fn hand_in_tasks(command: &str) -> Vec<String> {
-    use l7r_text::names::DONE_REFS;
+    use karo_text::names::DONE_REFS;
     HAND_IN_REF
         .captures_iter(command)
         .map_while(Result::ok)
         .flat_map(|c| match (c.get(1), c.get(2)) {
             (Some(done), _) => {
-                l7r_lane_facts::ref_names::names(&format!("{DONE_REFS}{}", done.as_str()))
+                karo_lane_facts::ref_names::names(&format!("{DONE_REFS}{}", done.as_str()))
             }
-            (None, branch) => l7r_lane_facts::ref_names::names(&format!(
+            (None, branch) => karo_lane_facts::ref_names::names(&format!(
                 "{}{}",
-                l7r_lane_facts::ref_names::TASK_BRANCHES,
+                karo_lane_facts::ref_names::TASK_BRANCHES,
                 branch.map_or("", |m| m.as_str())
             )),
         })
@@ -99,7 +99,7 @@ fn hand_in_tasks(command: &str) -> Vec<String> {
 }
 
 // The tasks that a main session's call names itself, in order, each once. For a Bash command they are every `T=` value outside its
-// heredocs (`T=T5`, `T=T5,T6`, `T="T5 T6"`), else the tasks of the done refs (`refs/l7r/done/451-T5`) and task branches
+// heredocs (`T=T5`, `T=T5,T6`, `T="T5 T6"`), else the tasks of the done refs (`refs/karo/done/451-T5`) and task branches
 // (`task/451-T5+T6`) it names. For an Agent call they are the task ids of its description, else of its prompt's first line
 // (`BUILDER-BRIEF 451 T5,T6`), else of its `Blocks:` line. A call that names none, and any other tool, gives none.
 //
@@ -120,7 +120,7 @@ pub fn session_names(tool: &str, input: &Value) -> Vec<String> {
     };
     let named: Vec<String> = match tool {
         "Bash" => {
-            let command = l7r_text::shape::strip_heredocs(&field("command"));
+            let command = karo_text::shape::strip_heredocs(&field("command"));
             let given: Vec<String> = T_ARGS
                 .captures_iter(&command)
                 .map_while(Result::ok)
@@ -170,7 +170,7 @@ fn edit_lines(out: &mut Map<String, Value>, ti: &Map<String, Value>, payload: &V
         return;
     };
     let old = text_of(ti.get("old_string"));
-    if let Some(lines) = l7r_records::features::touch::edit_lines_of(&after, &old, new) {
+    if let Some(lines) = karo_records::features::touch::edit_lines_of(&after, &old, new) {
         out.insert("adds".into(), Value::from_iter(lines.adds));
         out.insert("cuts".into(), Value::from_iter(lines.cuts));
     }
@@ -196,7 +196,7 @@ pub(super) fn tool_fields(
         // every target, where the call runs more than one: `make` holds the first alone, so a guard that counts the runs of
         // `static` would miss the one in `make rust-test CRATE=x && make static`
         let mut all: Vec<String> = Vec::new();
-        for t in l7r_base::make::invoked(&command) {
+        for t in karo_base::make::invoked(&command) {
             if !all.contains(&t) {
                 all.push(t);
             }
@@ -318,7 +318,7 @@ pub(super) fn run_fields(out: &mut Map<String, Value>, ev: &str, payload: &Value
     }
 }
 
-// The files that a Bash call wrote, as `writes` on the line of its end: what [`written`](l7r_tree_walk::tree::written::written)
+// The files that a Bash call wrote, as `writes` on the line of its end: what [`written`](karo_tree_walk::tree::written::written)
 // says the command wrote, each an absolute path. By them the closing checks and a landing tell which task changed a file; without
 // them a file written by a redirect or `sed -i` is nobody's. The readers match a path exactly and never by its start, since a
 // directory would claim every file under it. A call that wrote nothing has no field.
@@ -346,8 +346,8 @@ fn bash_writes(out: &mut Map<String, Value>, payload: &Value) {
         return;
     }
     let cwd = text_of(payload.get("cwd"));
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
-    let paths = l7r_tree_walk::tree::written::written(&command, &cwd, &home);
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
+    let paths = karo_tree_walk::tree::written::written(&command, &cwd, &home);
     if !paths.is_empty() {
         out.insert("writes".into(), Value::from(paths));
     }
@@ -378,7 +378,7 @@ pub(super) fn agent_cost(out: &mut Map<String, Value>, payload: &Value) {
 
 // [`agent_cost`], waiting at most `wait` for the reply.
 pub(super) fn agent_cost_within(out: &mut Map<String, Value>, payload: &Value, wait: Duration) {
-    use l7r_lane_facts::{context::context, context::own_transcript};
+    use karo_lane_facts::{context::context, context::own_transcript};
     use std::io::Read as _;
     let own = text_of(payload.get("agent_transcript_path"));
     let path = if own.is_empty() {

@@ -149,7 +149,7 @@ fn names(chars: &[char], sources: &[&str], found: &mut Vec<String>) -> Vec<Strin
                 .filter(|c| !c.is_whitespace())
                 .collect();
             let shared = path
-                .strip_prefix("l7r_base::")
+                .strip_prefix("karo_base::")
                 .map(|m| word(&m.chars().collect::<Vec<_>>(), 0));
             let ok = ["std::", "core::", "alloc::"]
                 .iter()
@@ -205,7 +205,7 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
         let next = next_at(&chars, i + w.len()).map(|(_, c)| c);
         let colons = rest == "::" && !(i >= 2 && chars[i - 2..i] == [':', ':']);
         let module = || word(&chars, i + w.len() + 2);
-        let shared = w == "l7r_base"
+        let shared = w == "karo_base"
             && sources.contains(&format!("rust/guard/shared/base/src/{}.rs", module()).as_str());
         if colons && !(ROOTS.contains(&w.as_str()) || known.contains(&w) || shared) {
             found.push(format!("the path {w}::"));
@@ -273,7 +273,7 @@ fn the_views_reach_nothing_outside_their_hashed_sources() {
 fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     let names = ["a/code.rs", "rust/guard/shared/base/src/sha256.rs"];
     let at = "a/code.rs";
-    let clean = "use std::fmt::Write as _;\nuse l7r_base::sha256;\n#[derive(Clone, Debug)]\nstruct V { a: u8 }\nconst S: &str = include_str!(\"code.rs\");\nmacro_rules! m { () => {} }\nfn f(x: &str) -> String { m!(); let c = '\"'; format!(\"{x}{c}\") + &sha256::hex(b\"\") + &String::new() + &V::g() }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
+    let clean = "use std::fmt::Write as _;\nuse karo_base::sha256;\n#[derive(Clone, Debug)]\nstruct V { a: u8 }\nconst S: &str = include_str!(\"code.rs\");\nmacro_rules! m { () => {} }\nfn f(x: &str) -> String { m!(); let c = '\"'; format!(\"{x}{c}\") + &sha256::hex(b\"\") + &String::new() + &V::g() }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
     assert_eq!(reach(at, clean, &names), Vec::<String>::new());
     // a cfg on the architecture alone picks between the file's own code
     let arch = "#[cfg(target_arch = \"x86_64\")]\nfn f() {}\n#[cfg(not( target_arch = \"x86_64\" ))]\nfn f() {}\n";
@@ -282,7 +282,7 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f() { super::g() }", "the path super::"),
         ("fn f() { crate::g() }", "the path crate::"),
         ("use super::g;", "use super::g"),
-        ("use l7r_text::regex;", "use l7r_text::regex"),
+        ("use karo_text::regex;", "use karo_text::regex"),
         ("use fancy_regex::Regex;", "use fancy_regex::Regex"),
         (
             "fn f() { fancy_regex::escape(\"\") }",
@@ -320,8 +320,8 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f(g: fn(u8) -> u8) {}", "fn, code handed in"),
         ("fn f<T>(t: T) {}", "the generic fn f"),
         (
-            "use l7r_base::sha256;\nfn f() { l7r_text::regex::build(\"\") }",
-            "the path l7r_text::",
+            "use karo_base::sha256;\nfn f() { karo_text::regex::build(\"\") }",
+            "the path karo_text::",
         ),
         (
             "fn f() { ::fancy_regex::escape(\"\") }",
@@ -362,7 +362,7 @@ fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
     let one = [("a.rs", "fn a() {}"), ("b.rs", "fn b() {}")];
     let base = stamp_of(&one, (16, 0, 0));
     assert_eq!(base, stamp_of(&one, (16, 0, 0)));
-    assert!(base.starts_with("l7r-rust views "));
+    assert!(base.starts_with("karo-rust views "));
     assert_ne!(
         base,
         stamp_of(&[("a.rs", "fn a() { }"), one[1]], (16, 0, 0))

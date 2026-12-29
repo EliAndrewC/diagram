@@ -1,6 +1,6 @@
 What each task took in time, turns and tokens is logged as it finishes, by rule, beside the week's usage and its account
 
-The log is `<git common dir>/l7r-events/usage/usage.jsonl`, one JSON line an entry, never committed. Its fields:
+The log is `<git common dir>/karo-events/usage/usage.jsonl`, one JSON line an entry, never committed. Its fields:
 `rust/gate/crates/measure_usage/src/measure/usage_log.rs`.
 
 - `logged_as_task_finishes`: the memory sampler adds one line for each `make builder-done` that ended its tasks, read from the pool's log at its next

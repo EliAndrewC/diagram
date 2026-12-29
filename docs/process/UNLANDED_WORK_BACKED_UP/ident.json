@@ -52,7 +52,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_base/src/backup.rs, asked after each move of staging or develop, starts l7r-gate backup-push where the branch is past its bound"
+      "what": "rust/gate/crates/land_base/src/backup.rs, asked after each move of staging or develop, starts karo-gate backup-push where the branch is past its bound"
     }
   ],
   "self_assessment": [

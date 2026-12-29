@@ -13,7 +13,7 @@ use super::Lane;
 const GATE_POLL_S: f64 = 1.0;
 
 // The gate of a killed runner is waited out before the lane's tree is brought. A plain `kill` of a runner's pid leaves the rest of
-// its process group, so its gate runs on. While a live `make done` holds the tree's gate lock (`l7r_gate_tree::lock::holder`, the
+// its process group, so its gate runs on. While a live `make done` holds the tree's gate lock (`karo_gate_tree::lock::holder`, the
 // lock the Makefile's `done` takes), one `gate-wait` line for batch `id` names its pid, and the reset is put off until it ends.
 // Such a gate can only be a killed runner's: only the runner gates in the lane's tree, and a landing by hand there holds the tree's
 // lock, which a resume waits for first.
@@ -24,7 +24,7 @@ pub fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
     let Some((t, dir)) = lane_tree(l, id, wait_s)? else {
         return Ok(());
     };
-    let holder = || l7r_gate_tree::lock::holder(&dir, Path::new("/proc"));
+    let holder = || karo_gate_tree::lock::holder(&dir, Path::new("/proc"));
     left(l, id, &t, (&holder, GATE_POLL_S))
 }
 
@@ -50,9 +50,9 @@ fn left(
 //
 // The tree's git directory that git could not name.
 pub fn lane_tree(l: &Lane, id: &str, wait_s: f64) -> Result<Option<(PathBuf, PathBuf)>, String> {
-    let Some(t) = l7r_text::builder_pool::read_all(l.common)
+    let Some(t) = karo_text::builder_pool::read_all(l.common)
         .into_iter()
-        .find(l7r_text::builder_pool::Tree::lane)
+        .find(karo_text::builder_pool::Tree::lane)
     else {
         return Ok(None);
     };
@@ -70,7 +70,7 @@ pub fn lane_tree(l: &Lane, id: &str, wait_s: f64) -> Result<Option<(PathBuf, Pat
 pub fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
     gate_left(l, id, super::gate_lock::GIT_DIR_WAIT_S)?;
     let brought =
-        l7r_gate_task_tree::builder_tree::cli(&["lane".to_owned()], &l.coordinator_tree());
+        karo_gate_task_tree::builder_tree::cli(&["lane".to_owned()], &l.coordinator_tree());
     if brought.code != 0 {
         return Err(format!("lane: batch {id}: {}", brought.stderr.trim()));
     }
@@ -78,7 +78,7 @@ pub fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
 }
 
 // Whether this runner is no longer its tree's build, asked before a batch is formed or resumed. The tree is brought to
-// `origin/main` for batch `id`, its tool built and waited for, and that build compared with the runner's own (`L7R_GATE_BUILD` of
+// `origin/main` for batch `id`, its tool built and waited for, and that build compared with the runner's own (`KARO_GATE_BUILD` of
 // [`Lane::env`]; [`crate::built::tool_moved`]). True where they differ, with [`Lane::moved`] set: the caller forms and runs
 // nothing, so that the batch is the next runner's, which is the tree's build. It is asked once a batch, before its `batch` line or
 // its resumed attempt, and never at a later attempt's reset, because a halving's state lives in the runner and a batch is served
@@ -104,17 +104,17 @@ pub fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
 // [`moved`]'s call: the tool's compare given the runner's own build id, its move or none.
 type Ask<'a> = dyn Fn(Option<&str>) -> Result<Option<crate::built::Moved>, String> + 'a;
 
-// [`outrun`]'s comparison, made by `ask` on the runner's own build id (`L7R_GATE_BUILD` of [`Lane::env`]): its answer is kept in
+// [`outrun`]'s comparison, made by `ask` on the runner's own build id (`KARO_GATE_BUILD` of [`Lane::env`]): its answer is kept in
 // [`Lane::moved`], and true is returned where the tool moved. A test gives its own `ask`.
 fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
-    let own = (l.env)(l7r_gate_core::build::ENV);
+    let own = (l.env)(karo_gate_core::build::ENV);
     let moved = ask(own.as_deref())?;
     let is = moved.is_some();
     *l.moved.borrow_mut() = moved;
     Ok(is)
 }
 
-// Whether the runner is the tools' ref's build as its step begins: the commit of its build id (`L7R_GATE_BUILD`, built from no
+// Whether the runner is the tools' ref's build as its step begins: the commit of its build id (`KARO_GATE_BUILD`, built from no
 // uncommitted source) is the tip of the ref the tools follow ([`crate::built::tools_ref`]). It is one `rev-parse`, with no tree
 // brought and nothing built. The id is the one the runner took last ([`crate::built::own_id`]). A runner handed no id reads as
 // current, as [`outrun`]'s comparison reads it as unmoved.
@@ -124,7 +124,7 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 // start again each time and never form a batch.
 #[must_use]
 pub fn current(l: &Lane) -> bool {
-    let own = (l.env)(l7r_gate_core::build::ENV);
+    let own = (l.env)(karo_gate_core::build::ENV);
     let tip = || {
         let (_, rev) = crate::built::TOOLS_REF;
         super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1

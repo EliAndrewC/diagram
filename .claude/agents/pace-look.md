@@ -20,12 +20,12 @@ means, so that what slows the builders is mended with nobody asking. Nobody wait
 
 Your prompt names the page. Read it whole. For each figure on it, ask in this order:
 
-1. **Is it the right number?** Read two of the tasks it names (`git show --stat <commit>`, the report `/diagram/.git/l7r-reports/<feature>-<task>.md`). Did
+1. **Is it the right number?** Read two of the tasks it names (`git show --stat <commit>`, the report `/karo/.git/karo-reports/<feature>-<task>.md`). Did
    the work itself need what was counted? What a figure counts is in `.settings/pace.json`, how it is counted in
    `rust/gate/crates/pace/src/pace/figures.rs` and `minutes.rs`. Then ask whether it still measures the right thing: could it fall while builders
    get no faster, or rise with nothing wrong? And did minutes go to something that no figure counts? For minutes at work the page says where they
    went, by part: take the largest, and where it is `make-other-min` or `unnamed-min`, read `minutes` of those two tasks' rows in
-   `l7r-events/usage/usage.jsonl`. For the smallest changes it also says what their builds compiled, by why (`small.rs` there). A count that is wrong or missing is a cause: file the task that mends or adds it.
+   `karo-events/usage/usage.jsonl`. For the smallest changes it also says what their builds compiled, by why (`small.rs` there). A count that is wrong or missing is a cause: file the task that mends or adds it.
 2. **One task or many?** One task far past it, the others within, is that task's own story: a chance, unless the same thing would happen to the next
    task like it.
 3. **A cause or a chance?** The crates named and cargo's reasons say what was done again. Set the figure beside the looks before it. Two figures often
@@ -38,12 +38,12 @@ Your prompt names the page. Read it whole. For each figure on it, ask in this or
 
 Two figures are promotion's, from `staging` to `develop`, and are of no task: `compile-min-a-change` and `wait-to-develop-min`. Each is a change's
 already, so a longer run that carried more is not on the page. In question 1, read two of the changes or crates the page names, and the lines
-`run`, `eject` and `moved` of `/diagram/.git/l7r-lane/lane.jsonl` for their hours; in question 2, ask whether one red run or one crate held most of it.
+`run`, `eject` and `moved` of `/karo/.git/karo-lane/lane.jsonl` for their hours; in question 2, ask whether one red run or one crate held most of it.
 Few changes with Rust in them make a change dear with nothing wrong: say so as a chance where the minutes themselves did not rise.
 
 One is of the crates' tests: `crates-tests-slower` counts those whose tests take over twice their week's time. Ask of each the page marks SLOWER which
 landing began it (question 4, over that crate's files) and which test holds the time: the page names the slowest where the run did, else
-`l7r-lane/attempts/check-*.log`. A test that waits in real time is the cause to file, and so is work repeated for every test.
+`karo-lane/attempts/check-*.log`. A test that waits in real time is the cause to file, and so is work repeated for every test.
 
 <!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->
 `steps-refused-a-day-on` counts steps that a reader refused and builders still run. Ask only of those marked OVER A DAY, and answer once for all: an
@@ -79,7 +79,7 @@ One finished task, the median by its minutes, with its every step beside what th
 - No `should` on its row: the task that was to give it is closed. Sum it yourself by question 10 of `docs/process/builder-step-checklist.md` and file
   the task that writes it, with what the step takes above it.
 - No row: say what the step is, and file its row, or `NOTE` the task that names the time it stands for.
-- `unnamed time`: read the task's lines in `/diagram/.git/l7r-events/` for the longest stretches that no step covers, and say what ran there.
+- `unnamed time`: read the task's lines in `/karo/.git/karo-events/` for the longest stretches that no step covers, and say what ran there.
 - `calls that run no make`: the builder's reading, its edits and git, over a twentieth of the task. Name the longest, and what an index, a tool or a
   shorter page would have spared; a call that did the task's own work is a chance.
 

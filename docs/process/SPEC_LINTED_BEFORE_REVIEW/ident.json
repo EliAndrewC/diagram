@@ -5,7 +5,7 @@
   "triggers": [{"kind": "event", "case": "a check of the lint refuses correct text, or a review returns a figure the lint passed"},
     {"kind": "looks", "task": "S1023", "rule": "withdrawn_gone", "figures": {"works": {"by_hand": "the session: 'withdrawn text still standing' findings of check spec-lint that name a file under .tooling/logs/, run over each spec directory whose research.md holds a line opening WITHDRAWN:; above 0 is a miss"}, "unbroken": {"by_hand": "the session: for each such marker, git grep -F of its text outside .tooling/logs/ and tests/hooks/fixtures/, the lines no finding names and no Decisions recorded or Review history section holds; above 0 is a miss"}, "used": {"by_hand": "the session: git grep -lE '^[[:space:]]*([-*+] )?WITHDRAWN:' over specs/open research.md files; 0 on 2026-12-28; below 1 at the third look is a miss"}}}],
   "enforcement": [
-    {"kind": "tool", "what": "l7r-gate check spec-lint refuses each finding in make quick, make decide, the static checks and the push"},
+    {"kind": "tool", "what": "karo-gate check spec-lint refuses each finding in make quick, make decide, the static checks and the push"},
     {"kind": "tool", "what": "make figures runs each recorded command again and fails on a moved count"}
   ],
   "self_assessment": [{"kind": "tool", "what": "measurements/results/<run>/count.sh counts the lint's refusals and the reviews returned as not reviewable"}],

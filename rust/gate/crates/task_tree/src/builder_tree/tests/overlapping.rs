@@ -1,7 +1,7 @@
 // The overlap at a handout (`overlap.rs`), asked of the take itself: the notice naming each held tree whose paths, read from its
 // task lines or its brief's crates, meet those of the task handed out.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::PathBuf;
 
 use crate::builder_tree::{self, Env};
@@ -106,7 +106,7 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let quiet = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     assert!(!quiet.stderr.contains("NOTICE"), "{}", quiet.stderr);
     builder_tree::run(&words(&["release", "T23", "9001"]), &root, &e);
-    l7r_text::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
+    karo_text::builder_pool::set_crates(&common_of(&root), &t24, &["docs".to_owned()]).unwrap();
     let took = builder_tree::run(&words(&["take", "T23", "9001"]), &root, &e);
     let notice = format!(
         "builder-tree: NOTICE - 9001 T23's task line overlaps 9001 T24 in flight at docs ({}): ",

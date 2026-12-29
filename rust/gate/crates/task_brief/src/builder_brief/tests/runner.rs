@@ -1,9 +1,9 @@
 // One repair, one builder; one task, one builder. A hand brief of a repair the lane's runner owns is refused, naming `REPAIR_HAND_OK`,
-// and the runner's own brief (run under `L7R_LANE_AGENT`) of a repair whose tree a hand brief holds is refused, its builder the
+// and the runner's own brief (run under `KARO_LANE_AGENT`) of a repair whose tree a hand brief holds is refused, its builder the
 // session's; the runner's brief of a tree it briefed itself (a restart) is not. The tests below the repairs' hold a run-list task to
 // the same.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, pool_of, run, words, world};
 
@@ -14,15 +14,15 @@ fn owned(root: &std::path::Path) {
     let change = "8".repeat(40);
     put(
         &common_of(root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"repair\": \"r213\", \"feature\": \"\", \"tasks\": [], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"check-9\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"/l/a.log\"}}\n"),
     );
     put(
         &common_of(root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"event\": \"eject\", \"batch\": \"check-9\", \"change\": \"{change}\", \"repair\": \"r213\", \"why\": \"red\"}}\n{{\"utc\": \"2026-12-04T13:12:05Z\", \"event\": \"owed\", \"id\": \"check-9\", \"repair\": \"r213\", \"line\": \"lane: r213\", \"moved\": true}}\n"),
     );
-    l7r_os::testkit::knobs::write(root, "{\"lane-dispatch\": {\"state\": \"runner\"}}");
+    karo_os::testkit::knobs::write(root, "{\"lane-dispatch\": {\"state\": \"runner\"}}");
 }
 
 const ASK: [&str; 9] = ["r213", "main", "fix", "", "", "", "", "", "r213"];
@@ -99,7 +99,7 @@ fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_befor
     let change = "8".repeat(40);
     put(
         &common_of(&root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"event\": \"eject\", \"batch\": \"check-9\", \"change\": \"{change}\", \"repair\": \"r213\", \"why\": \"red\"}}\n"),
     );
     let mut e = env(&dir);
@@ -133,7 +133,7 @@ fn a_repair_whose_runner_s_builder_is_gone_is_briefed_again_in_its_tree() {
     let tree = pool_of(&root)[0].tree.clone();
     e.lane_agent = false;
     // the wake: its last `owed` line no longer the runner's
-    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("karo-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     let woke = "{\"utc\": \"2026-12-04T13:12:11Z\", \"event\": \"owed\", \"id\": \"check-9\", \"repair\": \"r213\", \"line\": \"lane: r213 ended\"}\n";
     std::fs::write(&lane, format!("{was}{woke}")).unwrap();
@@ -164,7 +164,7 @@ fn a_repair_whose_runner_s_builder_is_gone_is_briefed_again_in_its_tree() {
 fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::Path, live: bool) {
     put(
         &common_of(root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-12-13T14:03:00Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"run\": \"x\", \"pid\": 4242, \"agent_log\": \"/l/run-9001-T01.out\", \"builder\": \"{}\", \"marker\": \"run-9001-T01\"}}\n", tree.display()),
     );
     let state = if live { "S" } else { "Z" };
@@ -172,7 +172,7 @@ fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::
     put(
         proc,
         "4242/environ",
-        "HOME=/h\0L7R_LANE_AGENT=run-9001-T01\0",
+        "HOME=/h\0KARO_LANE_AGENT=run-9001-T01\0",
     );
 }
 
@@ -198,7 +198,7 @@ fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it()
     assert_eq!(gone.code, 0, "{}", gone.stderr);
     // ...and a living one whose end is logged (by its output file) holds nothing either
     dispatched(&root, &e.proc, &tree, true);
-    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("karo-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&lane).unwrap();
     text.push_str("{\"utc\": \"2026-12-13T14:30:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"agent_log\": \"/l/run-9001-T01.out\"}\n");
     std::fs::write(&lane, text).unwrap();
@@ -228,7 +228,7 @@ fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own
     put(
         &e.proc,
         &format!("{me}/stat"),
-        &format!("{me} (l7r-gate) S 4300 1\n"),
+        &format!("{me} (karo-gate) S 4300 1\n"),
     );
     put(&e.proc, "4300/stat", "4300 (sh) S 4343 1\n");
     let own = run(&ask, &root, &e, "");
@@ -280,14 +280,14 @@ fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_namin
     let tree = pool_of(&root)[0].tree.clone();
     put(
         &common_of(&root),
-        "l7r-lane/agents/launched.jsonl",
+        "karo-lane/agents/launched.jsonl",
         &format!("{{\"utc\": \"2026-12-16T08:44:47Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/run-9001-T01.log\"}}\n", tree.display()),
     );
     put(&e.proc, "4242/stat", "4242 (claude) S 1 1\n");
     put(
         &e.proc,
         "4242/environ",
-        "HOME=/h\0L7R_LANE_AGENT=run-9001-T01\0",
+        "HOME=/h\0KARO_LANE_AGENT=run-9001-T01\0",
     );
     let hand = run(&ask, &root, &e, "");
     assert_eq!(hand.code, 2, "{}", hand.stdout);
@@ -319,7 +319,7 @@ fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s
     put(
         &e.proc,
         &format!("{me}/stat"),
-        &format!("{me} (l7r-gate) S 4343 1\n"),
+        &format!("{me} (karo-gate) S 4343 1\n"),
     );
     let runner = || {
         let lock = crate::run_held::briefing(&common, "9001 T01", 4343);
@@ -333,16 +333,16 @@ fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s
         assert_eq!(r.stderr, format!("builder-brief: refused - {} was handed out for 9001 T01 by a hand brief at 2026-11-26T12:00:00Z, and no report or handoff of its builder stands since: the run list's brief would start a second builder in it (495 T55, 2026-12-20)\n", tree.display()));
     };
     refused();
-    put(&common, "l7r-handoffs/9001-T01-notes.md", "notes\n");
-    put(&common, "l7r-reports/9001-T011.md", "STATE: another's\n");
-    let report = common.join("l7r-reports/9001-T01.md");
-    put(&common, "l7r-reports/9001-T01.md", "STATE: an older one\n");
+    put(&common, "karo-handoffs/9001-T01-notes.md", "notes\n");
+    put(&common, "karo-reports/9001-T011.md", "STATE: another's\n");
+    let report = common.join("karo-reports/9001-T01.md");
+    put(&common, "karo-reports/9001-T01.md", "STATE: an older one\n");
     let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
     let f = std::fs::File::options().write(true).open(&report).unwrap();
     f.set_modified(old).unwrap();
     refused();
     // its report written since: that builder ended, so the runner's brief takes the tree, its line no hand brief's
-    put(&common, "l7r-reports/9001-T01.md", "STATE: ended\n");
+    put(&common, "karo-reports/9001-T01.md", "STATE: ended\n");
     let own = runner();
     assert_eq!(own.code, 0, "{}", own.stderr);
     let log = std::fs::read_to_string(common.join("builder-pool.log")).unwrap();
@@ -369,7 +369,7 @@ fn the_runner_s_brief_takes_the_tree_of_a_hand_briefed_builder_that_is_gone() {
     let tree = pool_of(&root)[0].tree.clone();
     // the runner above this process on the test's `/proc` stand-in
     let me = std::process::id();
-    let stat = format!("{me} (l7r-gate) S 4343 1\n");
+    let stat = format!("{me} (karo-gate) S 4343 1\n");
     put(&e.proc, &format!("{me}/stat"), &stat);
     let _lock = crate::run_held::briefing(&common, "9001 T01", 4343);
     // its builder may still be starting
@@ -421,7 +421,7 @@ fn a_brief_while_another_hand_brief_of_the_task_runs_is_refused() {
 #[test]
 fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_holds_no_one() {
     use crate::run_held::{briefing_path, briefing_within, turn};
-    let dir = l7r_os::tempdir::TempDir::new("brief-missed");
+    let dir = karo_os::tempdir::TempDir::new("brief-missed");
     let common = dir.path();
     let first = briefing_within(common, "9001 T01", (1, "a"), 0.0);
     assert!(!first.missed());
@@ -429,7 +429,7 @@ fn a_briefing_lock_held_past_the_wait_is_missed_and_one_that_cannot_be_asked_hol
     drop(first);
     assert!(!briefing_within(common, "9001 T01,T02", (2, "b"), 0.0).missed());
 
-    let dir = l7r_os::tempdir::TempDir::new("brief-unasked");
+    let dir = karo_os::tempdir::TempDir::new("brief-unasked");
     let locks = briefing_path(dir.path(), "9001", "T01");
     let locks = locks.parent().unwrap();
     std::fs::create_dir_all(locks.parent().unwrap()).unwrap();

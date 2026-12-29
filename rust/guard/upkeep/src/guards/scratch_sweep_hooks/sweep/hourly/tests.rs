@@ -7,8 +7,8 @@ use std::time::{Duration, Instant, SystemTime};
 
 use super::{aged, live_paths, run, under, walk, Round, PARTS};
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool::flock_within;
+use karo_os::tempdir::TempDir;
+use karo_os::tool::flock_within;
 
 const HOUR: u64 = 3600;
 
@@ -48,7 +48,7 @@ pub(super) fn drop_held(mut p: Child) {
 
 // A main checkout whose registry holds a coordinator's tree and the builder's trees `b1` and `b2`.
 pub(super) fn world(tag: &str) -> (TempDir, Config) {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new(&format!("hourly-{tag}"));
     let mut c = Config::from_env(&|_| None, 4242);
     c.uid = std::os::unix::fs::MetadataExt::uid(&std::fs::metadata(&*base).unwrap());
@@ -56,7 +56,7 @@ pub(super) fn world(tag: &str) -> (TempDir, Config) {
     c.state = base.join("state");
     c.cargo = base.join("cargo");
     c.clones = base.join("clones");
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     c.tmp = base.join("tmp");
     c.lock_wait = 60.0;
     c.floor = 0;
@@ -85,7 +85,7 @@ pub(super) fn profile(p: &Path) {
         "deps/liba-00000000000000a1.rlib",
         "build/a-00000000000000a1/out",
         "incremental/a-1/s/x.o",
-        "l7r-gate",
+        "karo-gate",
     ] {
         put(&p.join(f));
     }
@@ -104,7 +104,7 @@ fn round(c: &Config, now: SystemTime) -> Round<'_> {
 
 // The entries the last sweep's record gives `part`.
 fn entries(c: &Config, part: &str) -> u64 {
-    let file = c.mirror.join(".git/l7r-lane/disk-sweep.jsonl");
+    let file = c.mirror.join(".git/karo-lane/disk-sweep.jsonl");
     let text = std::fs::read_to_string(file).unwrap();
     let line: serde_json::Value = serde_json::from_str(text.lines().last().unwrap()).unwrap();
     line["parts"][part]["entries"].as_u64().unwrap()
@@ -159,14 +159,14 @@ fn a_cache_or_a_kept_folder_that_is_a_link_loses_nothing() {
     put(&c.tmp.join("work/x"));
     symlink(real.join("cargo"), base.join("cargo-link")).unwrap();
     c.cargo = base.join("cargo-link");
-    symlink(real.join("kept"), c.mirror.join(".git/l7r-tmp-kept")).unwrap();
+    symlink(real.join("kept"), c.mirror.join(".git/karo-tmp-kept")).unwrap();
     act(&c, at(900));
     // the group a link in a real kept folder: nothing is moved through it
-    std::fs::remove_file(c.mirror.join(".git/l7r-tmp-kept")).unwrap();
-    std::fs::create_dir(c.mirror.join(".git/l7r-tmp-kept")).unwrap();
-    symlink(real.join("group"), c.mirror.join(".git/l7r-tmp-kept/top")).unwrap();
+    std::fs::remove_file(c.mirror.join(".git/karo-tmp-kept")).unwrap();
+    std::fs::create_dir(c.mirror.join(".git/karo-tmp-kept")).unwrap();
+    symlink(real.join("group"), c.mirror.join(".git/karo-tmp-kept/top")).unwrap();
     act(&c, at(900));
-    for kept in ["cargo/lost/debug/l7r-gate", "kept/top/x", "group/x"] {
+    for kept in ["cargo/lost/debug/karo-gate", "kept/top/x", "group/x"] {
         assert!(real.join(kept).exists(), "{kept}");
     }
     assert!(c.tmp.join("work/x").exists() && !real.join("group/work").exists());
@@ -179,7 +179,7 @@ fn it_only_lists_without_act_and_records_a_line_with_it() {
     let lost = c.cargo.join("lost");
     profile(&lost.join("debug"));
     put(&c.tmp.join("work/x"));
-    let record = c.mirror.join(".git/l7r-lane/disk-sweep.jsonl");
+    let record = c.mirror.join(".git/karo-lane/disk-sweep.jsonl");
     for args in [vec!["hourly"], vec!["hourly", "DRY=0"]] {
         let args: Vec<String> = args.into_iter().map(str::to_owned).collect();
         let r = with(&args, &mut c, at(30));
@@ -272,7 +272,7 @@ fn a_builder_s_tool_stores_go_but_not_its_programs_nor_another_tree_s_nor_one_it
     for store in [".fingerprint", "deps", "build", "incremental"] {
         assert!(!stands("b1", store), "{store}");
     }
-    assert!(stands("b1", "l7r-gate") && stands("b2", "deps") && stands("coordinator", "deps"));
+    assert!(stands("b1", "karo-gate") && stands("b2", "deps") && stands("coordinator", "deps"));
     assert_eq!(entries(&c, "tool"), 4);
 }
 
@@ -311,7 +311,7 @@ fn a_sweep_out_of_time_stops_and_the_next_begins_after_the_last_tree_done() {
     for name in ["b1", "b2"] {
         profile(&c.cargo.join(name).join("debug"));
     }
-    let kept = c.mirror.join(".git/l7r-tmp-kept/top/x");
+    let kept = c.mirror.join(".git/karo-tmp-kept/top/x");
     put(&kept);
     put(&c.tmp.join("work/x"));
     c.hourly.within = Duration::ZERO;
@@ -337,7 +337,7 @@ fn a_sweep_out_of_time_stops_and_the_next_begins_after_the_last_tree_done() {
 fn a_builder_s_large_scratch_goes_whole_once_it_has_stood_its_days() {
     let (_base, c) = world("large");
     let common = c.mirror.join(".git");
-    let own = l7r_lane_facts::builder_brief::large_scratch(&common, "standalone", "S1582");
+    let own = karo_lane_facts::builder_brief::large_scratch(&common, "standalone", "S1582");
     let copy = std::path::PathBuf::from(format!("{own}replay"));
     put(&copy.join("a/x"));
     put(&copy.join("y"));
@@ -356,9 +356,9 @@ fn a_builder_s_scratch_on_the_external_drive_goes_entry_by_entry_and_is_counted_
     let drive = base.join("ext/builds");
     put(&drive.join("b1/debug/x"));
     std::os::unix::fs::symlink(drive.join("b1"), c.cargo.join("b1")).unwrap();
-    std::fs::write(drive.join(l7r_lane_facts::builds_outside::MARKER), "").unwrap();
+    std::fs::write(drive.join(karo_lane_facts::builds_outside::MARKER), "").unwrap();
     // the settings are read in the coordinator's tree
-    let set = l7r_lane_facts::knobs::clone_of(&c.mirror.join(".git")).join(".settings");
+    let set = karo_lane_facts::knobs::clone_of(&c.mirror.join(".git")).join(".settings");
     std::fs::create_dir_all(&set).unwrap();
     let list = serde_json::json!({
         "builds-outside": {"takes": "trees", "default": "b1"},
@@ -380,8 +380,8 @@ fn idle_scratch_is_moved_whole_and_what_is_used_fresh_small_or_read_later_stays(
     let (_base, c) = world("moved");
     let output = "claude-1/-p/s1/tasks/t.output";
     let going = [
-        ("l7r-check/one/a/b", "l7r-check/one/a/b"),
-        ("l7r-pass/two", "l7r-pass/two"),
+        ("karo-check/one/a/b", "karo-check/one/a/b"),
+        ("karo-pass/two", "karo-pass/two"),
         // its name is taken there by an earlier move
         ("work/x", "top/work.2/x"),
         ("tmp.abc/x", "top/tmp.abc/x"),
@@ -391,7 +391,7 @@ fn idle_scratch_is_moved_whole_and_what_is_used_fresh_small_or_read_later_stays(
         "used/x",
         "fresh/x",
         "small.lock",
-        "l7r-dl/x",
+        "karo-dl/x",
         "secret/github-credentials",
         "claude-1/-p/s1/notes",
     ];
@@ -399,10 +399,10 @@ fn idle_scratch_is_moved_whole_and_what_is_used_fresh_small_or_read_later_stays(
         put(&c.tmp.join(f));
     }
     symlink("/etc", c.tmp.join("link")).unwrap();
-    symlink("b", c.tmp.join("l7r-check/one/a/c")).unwrap();
+    symlink("b", c.tmp.join("karo-check/one/a/c")).unwrap();
     std::fs::write(c.tmp.join("large.log"), vec![7; 2_000_000]).unwrap();
     written(&c.tmp.join("fresh"), at(29));
-    let kept = c.mirror.join(".git/l7r-tmp-kept");
+    let kept = c.mirror.join(".git/karo-tmp-kept");
     put(&kept.join("top/work/before"));
     let held = hold(&c.tmp.join("used"));
     act(&c, at(30));
@@ -410,10 +410,10 @@ fn idle_scratch_is_moved_whole_and_what_is_used_fresh_small_or_read_later_stays(
     for (from, to) in going {
         assert!(kept.join(to).is_file(), "{to}");
         // the bundles and the passes are read through their folder's link as before (`homed.rs`)
-        let through = from.starts_with("l7r-");
+        let through = from.starts_with("karo-");
         assert_eq!(c.tmp.join(from).exists(), through, "{from}");
     }
-    assert!(kept.join("l7r-check/one/a/c").is_symlink());
+    assert!(kept.join("karo-check/one/a/c").is_symlink());
     assert!(kept.join("top/work/before").exists() && kept.join("top/large.log").exists());
     for f in staying {
         assert!(c.tmp.join(f).exists(), "{f}");
@@ -432,7 +432,7 @@ fn scratch_stays_where_the_disk_it_would_go_to_is_short_or_its_copy_fails() {
     assert!(c.tmp.join("work/x").exists());
     // a part left from a sweep cut short stands in the way until its days are over
     c.floor = 0;
-    put(&c.mirror.join(".git/l7r-tmp-kept/top/.part-work/y"));
+    put(&c.mirror.join(".git/karo-tmp-kept/top/.part-work/y"));
     act(&c, at(30));
     assert!(c.tmp.join("work/x").exists());
     act(&c, at(80));
@@ -446,8 +446,8 @@ fn scratch_stays_where_the_disk_it_would_go_to_is_short_or_its_copy_fails() {
 #[test]
 fn moved_scratch_is_deleted_once_it_has_stood_its_days_counted_from_the_move() {
     let (_base, c) = world("kept");
-    let kept = c.mirror.join(".git/l7r-tmp-kept");
-    for f in ["top/a/x", "l7r-check/b/x", "loose", "top/used/x"] {
+    let kept = c.mirror.join(".git/karo-tmp-kept");
+    for f in ["top/a/x", "karo-check/b/x", "loose", "top/used/x"] {
         put(&kept.join(f));
     }
     // written long before it was moved here
@@ -457,7 +457,7 @@ fn moved_scratch_is_deleted_once_it_has_stood_its_days_counted_from_the_move() {
     let held = hold(&kept.join("top/used"));
     act(&c, at(74));
     drop_held(held);
-    assert!(!kept.join("top/a").exists() && !kept.join("l7r-check/b").exists());
+    assert!(!kept.join("top/a").exists() && !kept.join("karo-check/b").exists());
     assert!(!kept.join("loose").exists() && kept.join("top/used/x").exists());
     assert_eq!(entries(&c, "kept"), 3);
 }
@@ -467,7 +467,7 @@ fn moved_scratch_is_deleted_once_it_has_stood_its_days_counted_from_the_move() {
 #[test]
 fn an_entry_moved_lately_costs_one_look_and_an_old_one_with_a_fresh_file_stays() {
     let (_base, c) = world("look");
-    let entry = c.mirror.join(".git/l7r-tmp-kept/top/a");
+    let entry = c.mirror.join(".git/karo-tmp-kept/top/a");
     for f in ["x", "b/y", "b/z"] {
         put(&entry.join(f));
     }
@@ -496,7 +496,7 @@ fn an_entry_moved_lately_costs_one_look_and_an_old_one_with_a_fresh_file_stays()
 #[test]
 fn the_build_directories_come_before_the_kept_scratch_which_leaves_time_for_tmp() {
     let (_base, mut c) = world("order");
-    let top = c.mirror.join(".git/l7r-tmp-kept/top");
+    let top = c.mirror.join(".git/karo-tmp-kept/top");
     profile(&c.cargo.join("b1/debug"));
     put(&top.join("a/x"));
     put(&c.tmp.join("work/x"));
@@ -519,7 +519,7 @@ fn the_build_directories_come_before_the_kept_scratch_which_leaves_time_for_tmp(
 
 // The lines of the sweeps' record.
 fn lines(c: &Config) -> Vec<serde_json::Value> {
-    let text = std::fs::read_to_string(c.mirror.join(".git/l7r-lane/disk-sweep.jsonl"));
+    let text = std::fs::read_to_string(c.mirror.join(".git/karo-lane/disk-sweep.jsonl"));
     let text = text.unwrap_or_default();
     text.lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -575,7 +575,7 @@ fn a_record_not_written_is_said_and_the_sweep_is_made() {
     let (_base, c) = world("unwritten");
     let lost = c.cargo.join("lost");
     profile(&lost.join("debug"));
-    put(&c.mirror.join(".git/l7r-lane"));
+    put(&c.mirror.join(".git/karo-lane"));
     let r = run(&c, at(30), true);
     assert!(r.code == 1 && r.stderr.contains("record could not be written"));
     assert!(!lost.exists());
@@ -610,7 +610,7 @@ fn the_build_directories_on_the_external_drive_are_swept_and_counted_apart() {
     act(&c, at(30));
     assert!(old("b1") && old("b2"));
     assert_eq!(last(), serde_json::json!({}));
-    std::fs::write(drive.join(l7r_lane_facts::builds_outside::MARKER), "").unwrap();
+    std::fs::write(drive.join(karo_lane_facts::builds_outside::MARKER), "").unwrap();
     let held = hold(&drive.join("b2/debug/deps"));
     act(&c, at(30));
     drop_held(held);

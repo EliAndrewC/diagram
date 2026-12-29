@@ -1,4 +1,4 @@
-// A deliberate stop. A recorded `make lane-hold` (`crate::lane_hold`, `l7r-lane/hold.json`) is a stop someone chose, its reason and time on
+// A deliberate stop. A recorded `make lane-hold` (`crate::lane_hold`, `karo-lane/hold.json`) is a stop someone chose, its reason and time on
 // record, and it stops the lane's runner. While it stands, a lane at rest is the hold working and no stall, and the guards must tell the two
 // apart: the Stop guard for an idle pool does not ask its stall holds (`Lane::Stalled`, `Lane::Held`). A pool pause is no deliberate stop of
 // the lane, since it stops handouts while the work in flight goes on to land, so it silences none of this.
@@ -21,8 +21,8 @@ use serde_json::{json, Value};
 use crate::lane_hold::Standing;
 use crate::lane_log::follow::Mark;
 use crate::lane_wake::{CHECK_LOCK, SUPERVISE_CHECK_LOCK};
-use l7r_lane_facts::runner::lock_held;
-use l7r_text::names::{lane_dir, LANE_LOG};
+use karo_lane_facts::runner::lock_held;
+use karo_text::names::{lane_dir, LANE_LOG};
 
 // GUESS knob (`DELIBERATE_STOP_REMIND_S`): how old a hold grows before the Stop is held once with a reminder. Two hours: a hold for a hand
 // landing ends with its one gate run, and the slowest gate attempt measured took under half an hour, so a hold past two hours is more
@@ -69,7 +69,7 @@ pub fn held(common: &Path, tier: Tier) -> bool {
     if tier == Tier::Promotion && lives() {
         return false;
     }
-    let Some(placed) = l7r_os::iso::parse(&hold.utc) else {
+    let Some(placed) = karo_os::iso::parse(&hold.utc) else {
         return true;
     };
     !begun_since(&lane_dir(common).join(LANE_LOG), tier, placed)
@@ -85,7 +85,7 @@ fn begun_since(log: &Path, tier: Tier, placed: f64) -> bool {
             return;
         }
         let line: Value = serde_json::from_str(line).unwrap_or_default();
-        let at = line["utc"].as_str().and_then(l7r_os::iso::parse);
+        let at = line["utc"].as_str().and_then(karo_os::iso::parse);
         begun = tier.begins(&line) && at.is_some_and(|t| t > placed);
     };
     let last = Mark::default().follow(log, &mut |l| take(l.unwrap_or_default()));
@@ -163,7 +163,7 @@ pub fn line_due(
 // Writes [`line_due`]'s record.
 pub fn said(record: &Value) {
     let of = |k: &str| record[k].as_str().unwrap_or_default();
-    let _ = l7r_os::file_swap::put(Path::new(of("file")), of("row").as_bytes());
+    let _ = karo_os::file_swap::put(Path::new(of("file")), of("row").as_bytes());
 }
 
 // The bound: `DELIBERATE_STOP_REMIND_S` from `env`, else [`REMIND_S`]; a value that is no number is the default's.
@@ -197,7 +197,7 @@ pub fn remind_once(
     }
     let row = json!({"key": key}).to_string() + "\n";
     let _ = std::fs::create_dir_all(lane_dir(common))
-        .and_then(|()| l7r_os::file_swap::put(&file, row.as_bytes()));
+        .and_then(|()| karo_os::file_swap::put(&file, row.as_bytes()));
     Some(format!(
         "a deliberate stop has stood past its reminder bound: {}. Said once: if it is over, release it; if not, end the turn again\n",
         s.line(clone)

@@ -34,7 +34,7 @@ fn turn(t: &str, context: i64) -> Value {
 }
 
 fn wave(root: &Path) -> (PathBuf, PathBuf) {
-    let proj = root.join("-diagram");
+    let proj = root.join("-karo");
     let session = proj.join("s1");
     let run = session.join("subagents/workflows/wf_1");
     for (i, (read, written)) in [(0, 6178), (3462, 2716), (3462, 2716), (3462, 2716)]
@@ -94,7 +94,7 @@ fn a_workflow_wave_against_the_last_hand_launched_one() {
             && out.matches("read   3,462  written   2,716").count() == 3
     );
     assert!(out.contains("main-session wakes: 1, median context re-read 930k"));
-    assert!(out.contains("LAST HAND-LAUNCHED WAVE: 4 quote-check in one message (-diagram/s1)"));
+    assert!(out.contains("LAST HAND-LAUNCHED WAVE: 4 quote-check in one message (-karo/s1)"));
     assert!(out.contains("main-session wakes: 2, median context re-read 405k"));
     assert_eq!(newest_run(&proj), Some(run.clone()));
     let got = cli(
@@ -112,7 +112,7 @@ fn a_workflow_wave_against_the_last_hand_launched_one() {
 #[test]
 fn nothing_to_measure() {
     let root = crate::checks::scratch("wave-none");
-    let run = root.join("-diagram/s/subagents/workflows/wf_9");
+    let run = root.join("-karo/s/subagents/workflows/wf_9");
     std::fs::create_dir_all(&run).unwrap();
     assert!(report(&run).contains("has no agent with a request yet"));
     agent(&run, "a", "2026-10-17T22:34:41.000Z", 1, 2, &json!({}));

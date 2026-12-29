@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::record::repo::{cat_blobs, git_show};
-use l7r_gate_tree::checks::git_z;
+use karo_gate_core::record::repo::{cat_blobs, git_show};
+use karo_gate_tree::checks::git_z;
 
 #[derive(Debug, Clone)]
 pub enum Source {

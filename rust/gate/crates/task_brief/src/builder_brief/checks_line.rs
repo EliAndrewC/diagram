@@ -2,7 +2,7 @@
 // a fix's coverage-repair note - and the waits for a long run or a plan review, of which a fix-up's own CHECKS line takes one for a
 // long run.
 
-use l7r_queue::builder_queue::repairs::Repair;
+use karo_queue::builder_queue::repairs::Repair;
 
 // The wait for a check `scripts/gates/last-run.sh` keeps, in a brief with no plan review.
 pub(super) const CHECK_WAIT: &str =

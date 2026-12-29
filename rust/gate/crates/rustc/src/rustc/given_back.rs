@@ -2,7 +2,7 @@
 // A TREE GOES BACK TO THE CACHE'S COPY of a library its task no longer changes (S2118). A task's own crates are compiled past the cache
 // (`shared.rs`), over the state the compiler keeps, which writes one text in more than one file (S2067). Once the change has landed, that text
 // stands in the cache too, in other bytes. Cargo finds the tree's own copy fresh and keeps it, and since a crate's key holds the bytes of
-// its libraries, every crate built on it was missed from then on, for each later task in the tree: `l7r_os`, compiled by S2083 in b9, cost
+// its libraries, every crate built on it was missed from then on, for each later task in the tree: `karo_os`, compiled by S2083 in b9, cost
 // S1698, S2101 and S1765 every library above it, while seven other trees were served the same text (2026-12-27).
 //
 // So promotion, after its fill, leaves a note of each library that stands in the cache ([`noted`]): its name, cargo's hash of the unit and
@@ -28,11 +28,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::sha256;
-use l7r_gate_rustc_base::why::SERVED;
+use karo_base::sha256;
+use karo_gate_rustc_base::why::SERVED;
 use serde_json::json;
 
-use l7r_text::layout;
+use karo_text::layout;
 
 use super::kept::{alone, built_from, sources::holds};
 use super::{cover, crates, phase, World};
@@ -40,7 +40,7 @@ use super::{cover, crates, phase, World};
 // The step whose line says how many libraries a run gave back.
 pub(super) const STEP: &str = "shared-back";
 // The mark in a unit's fingerprint directory that says the cache was asked for it; the wrapper leaves it.
-pub(super) const ASKED: &str = "l7r-asked";
+pub(super) const ASKED: &str = "karo-asked";
 // What the last asking rested on, in the tree's own git directory.
 pub(super) const TOLD: &str = "given-back";
 
@@ -170,7 +170,7 @@ pub(super) fn given_back(
     task: Option<&str>,
     own: &dyn Fn() -> String,
 ) {
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let mut found = past_the_cache(&world.target);
     // the usual run ends here, or at the next: nothing is read of the crates
     if found.is_empty() {

@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::{ask, handed, World, DEVELOP, SPEC, STAGING};
 use crate::run::bare::fake;
@@ -15,8 +15,8 @@ const BLOCKING: &str = "specs/open/features/901-b/tasks/closed/F901.T01.md";
 // 901's tasks in the lane's tree `lane`: the blocking T01 finished, T09 open, so its close is not asked.
 fn blocking_ticked(lane: &Path) {
     let spec = "specs/open/features/901-b";
-    l7r_gate_core::ci::fixtures::tasks(lane, spec, &["T09 a later one"]);
-    l7r_gate_core::ci::fixtures::tasks_done(lane, spec, &["T01 [blocking] the lane is broken"]);
+    karo_gate_core::ci::fixtures::tasks(lane, spec, &["T09 a later one"]);
+    karo_gate_core::ci::fixtures::tasks_done(lane, spec, &["T01 [blocking] the lane is broken"]);
 }
 
 // The one walk of a plain hand-in through promotion. QUEUED FOR ONE STAGE AT A TIME: `make lane` reads the hand-in as promotion's until the
@@ -33,7 +33,7 @@ fn a_promotion_adds_no_change_of_its_own_outlives_validation_s_stop_and_passes_t
     assert!(said.contains(", 1 waiting (1 for promotion)\n"), "{said}");
     // a stand-in for each runner's process; the promotion itself runs here
     fake(&w.common, crate::locks::LOCK);
-    fake(&w.common, l7r_gate_lane_base::check_lock::LOCK);
+    fake(&w.common, karo_gate_lane_base::check_lock::LOCK);
     let moved = w.promote_during(&|| validation_alone_stops(&w));
     let _ = ask(&["stop", "--now", "--tier", "check"], &w.root);
     assert!(moved);
@@ -68,7 +68,7 @@ fn validation_alone_stops(w: &World) {
     let said = ask(&["stop", "--now", "--tier", "lane"], &w.root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!crate::locks::held(&w.common));
-    assert!(l7r_gate_lane_base::check_lock::holder(&w.common).is_some());
+    assert!(karo_gate_lane_base::check_lock::holder(&w.common).is_some());
 }
 
 // HAND-INS BUILT ON AN EJECTED CHANGE: T01 is ejected and its repair not yet in. Documents alone, their tree's base holding T01 and not the
@@ -76,7 +76,7 @@ fn validation_alone_stops(w: &World) {
 // that holds the repair is on the critical path - its tree's builds take the critical slot - and a builder that holds another task is not.
 #[test]
 fn documents_built_on_an_ejected_change_are_promoted_and_code_waits_for_the_repair_s_builder() {
-    use l7r_lane::lane_log::promotion::awaited;
+    use karo_lane::lane_log::promotion::awaited;
     let w = World::new("flow-promotion-awaited");
     let before = w.tip(DEVELOP);
     let repair = super::repair::ejected(&w);
@@ -105,7 +105,7 @@ pub(super) fn onto_staging(w: &World, files: &[&str], subject: &str) -> String {
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     for f in files {
-        l7r_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
+        karo_gate_core::ci::fixtures::put(&lane, f, &format!("{subject}\n"));
     }
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", subject]);
@@ -119,7 +119,7 @@ fn answering(w: &World, file: &str, of: &serde_json::Value) -> String {
     let fix = onto_staging(w, &[file], "900 T01 repair: the red mended on top");
     let done = serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "tree": "t", "detail": "900 T01", "commit": fix,
         "repair_of": of, "base": "staged"});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     fix
@@ -137,7 +137,7 @@ fn fixed_on_top(tag: &str) -> (World, serde_json::Value) {
     handed(&w.hand_in());
     onto_staging(&w, &[super::WORK, "notes/other.txt"], "477 T580: the sweep");
     assert!(w.promote_by(&red_unfixed));
-    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    let entries = karo_lane::lane_log::write::repairs(&w.common);
     assert_eq!(entries.len(), 1, "{entries:?}");
     assert_eq!(entries[0]["why"], "on-top");
     let repair = entries[0]["repair"].clone();
@@ -164,7 +164,7 @@ fn promotion_waits_for_the_repair_of_a_red_change_it_could_not_revert() {
     let fix = answering(&w, "notes/fix.txt", &repair);
     assert!(w.promote_by(&red_unfixed));
     assert_eq!(w.tip(DEVELOP), fix);
-    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    let entries = karo_lane::lane_log::write::repairs(&w.common);
     assert_eq!(entries.len(), 1, "nothing else ejected");
 }
 
@@ -175,7 +175,7 @@ fn promotion_goes_on_once_the_ejected_repair_of_such_a_change_is_answered_moot()
     let (w, repair) = fixed_on_top("flow-promotion-on-top-moot");
     let vain = answering(&w, "notes/vain.txt", &repair);
     assert!(w.promote_by(&red_unfixed));
-    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    let entries = karo_lane::lane_log::write::repairs(&w.common);
     assert_eq!(entries.len(), 2, "{entries:?}");
     let mend = onto_staging(&w, &["notes/fix.txt"], "900 T02: the mend");
     let before = w.tip(DEVELOP);
@@ -204,7 +204,7 @@ fn promotion_is_not_cut_at_a_blocking_hand_in_short_of_the_mend_of_a_red_answere
     let blocking = onto_staging(&w, &[], "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-26T00:08:31Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged"});
-    added(&w.common.join(l7r_text::names::POOL_LOG), &done);
+    added(&w.common.join(karo_text::names::POOL_LOG), &done);
     let mend = onto_staging(&w, &["notes/fix.txt"], "the red's tests mended");
     let now = "2026-12-26T00:28:00Z";
     let said = crate::moot::moot(&w.common, repair.as_str(), Some("mended on staging"), now);
@@ -226,14 +226,14 @@ pub(super) fn added(file: &Path, line: &serde_json::Value) {
 // A hand-in of `file` on `staging`, T02's, its tree's base holding the ejected `change` and not the revert.
 fn built_on(w: &World, change: &str, file: &str) -> String {
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::put(&w.tree, file, "the flow, told\n");
+    karo_gate_core::ci::fixtures::put(&w.tree, file, "the flow, told\n");
     git(&w.tree, &["add", file]);
     git(&w.tree, &["commit", "-qm", "900 T02: the flow told"]);
     let told = git(&w.tree, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &told]);
     let done = serde_json::json!({"utc": "2026-12-19T02:06:00Z", "event": "done", "tree": "t", "detail": "900 T02", "commit": told,
         "handed_in": true, "base": "staged", "built_on": [change]});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     told
@@ -243,7 +243,7 @@ fn built_on(w: &World, change: &str, file: &str) -> String {
 // once the lane declines to form a batch for that main.
 #[test]
 fn the_builder_of_main_s_conflict_is_on_the_critical_path_once_validation_stands_for_it() {
-    use l7r_lane::lane_log::{promotion::awaited, write};
+    use karo_lane::lane_log::{promotion::awaited, write};
     let w = World::new("flow-promotion-main-conflict");
     let lane = w.lane();
     let edit = |text: &str| {
@@ -277,7 +277,7 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
     let lane = w.lane();
     let put = |file: &str, subject: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        l7r_gate_core::ci::fixtures::put(&lane, file, "later\n");
+        karo_gate_core::ci::fixtures::put(&lane, file, "later\n");
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", subject]);
         git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -292,7 +292,7 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
             let fix = put("notes/fix.txt", "900 T02: check-1's red mended");
             let done = serde_json::json!({"utc": "2026-12-20T09:42:53Z", "event": "done", "tree": "t", "detail": "900 T02",
                 "commit": fix, "handed_in": true, "base": "staged"});
-            let log = w.common.join(l7r_text::names::POOL_LOG);
+            let log = w.common.join(karo_text::names::POOL_LOG);
             let text = std::fs::read_to_string(&log).unwrap_or_default();
             std::fs::write(&log, format!("{text}{done}\n")).unwrap();
         }
@@ -303,7 +303,7 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
     assert!(w.ticked_at(STAGING, "T01"), "T01 not ejected");
     assert!(w.promote_by(&red));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    assert!(karo_lane::lane_log::write::repairs(&w.common).is_empty());
 }
 
 // A CHANGE AT FAULT GOES ON WITH ITS MEND: a commit that names nothing rewrites the red change's file during the last prefix. The change is
@@ -315,7 +315,7 @@ fn a_change_at_fault_is_tried_with_a_later_mend_of_its_file_before_it_is_ejected
     let lane = w.lane();
     let put = |file: &str, text: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        karo_gate_core::ci::fixtures::put(&lane, file, text);
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", "900: a later change"]);
         git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -330,7 +330,7 @@ fn a_change_at_fault_is_tried_with_a_later_mend_of_its_file_before_it_is_ejected
         i32::from(text.is_ok_and(|t| t == "bad\n"))
     };
     assert!(!w.promote_by(&red) || w.tip(DEVELOP) != w.tip(STAGING));
-    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    assert!(karo_lane::lane_log::write::repairs(&w.common).is_empty());
     assert!(w.promote_by(&red));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }
@@ -347,7 +347,7 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
         ("notes/cure.txt", "900: T01's own red mended"),
     ] {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        l7r_gate_core::ci::fixtures::put(&lane, file, "later\n");
+        karo_gate_core::ci::fixtures::put(&lane, file, "later\n");
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", subject]);
         git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -395,7 +395,7 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     let lane = w.lane();
     let put = |file: &str, text: &str, subject: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        karo_gate_core::ci::fixtures::put(&lane, file, text);
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", subject]);
         git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -409,7 +409,7 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     let blocking = put("notes/blocks.txt", "b\n", "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     let red = |tree: &Path, _: &str| {
@@ -450,7 +450,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     let done = |detail: &str, commit: &str, on: &[&str]| {
         let line = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
             "commit": commit, "handed_in": true, "base": "staged", "built_on": on});
-        let log = w.common.join(l7r_text::names::POOL_LOG);
+        let log = w.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{line}\n")).unwrap();
     };
@@ -569,7 +569,7 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     let planned = |on: &str, more: &str| {
         git(&w.tree, &["checkout", "-q", "--detach", on]);
         let text = format!("{}{}{more}", super::PLAN, stub.repeat(3));
-        l7r_gate_core::ci::fixtures::put(&w.tree, &path, &text);
+        karo_gate_core::ci::fixtures::put(&w.tree, &path, &text);
         git(&w.tree, &["add", &path]);
         git(&w.tree, &["commit", "-qm", "900: a plan section"]);
         git(&w.tree, &["rev-parse", "HEAD"])
@@ -612,8 +612,8 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
 // `c`, the change `fix` of `staging` on `develop`'s tip, put onto `develop` as `make develop-fix` puts it.
 fn put_on_develop(w: &World, fix: &str, c: &str) {
     let d = w.tip(DEVELOP);
-    let (swap, _) = l7r_gate_land_filing::fast_track::put(&w.root, &d, fix, c).unwrap();
-    assert!(matches!(swap, l7r_gate_land_base::branches::Swap::Moved));
+    let (swap, _) = karo_gate_land_filing::fast_track::put(&w.root, &d, fix, c).unwrap();
+    assert!(matches!(swap, karo_gate_land_base::branches::Swap::Moved));
 }
 
 // A `[blocking]` HAND-IN WITH A MECHANISM NO AUDIT ENTRY NAMES: promoted onto `develop`, and not offered to main by the direct route, which
@@ -624,19 +624,19 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
     let w = World::new("flow-direct-audit");
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::tasks(&lane, "specs/open/features/901-b", &["T09 a later one"]);
+    karo_gate_core::ci::fixtures::tasks(&lane, "specs/open/features/901-b", &["T09 a later one"]);
     let blocking = |task: &str, file: &str, text: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
         // T01's file stays beside T02's, so that the route still reads it as blocking
         let done = format!("{task} [blocking] the lane is broken");
-        l7r_gate_core::ci::fixtures::tasks_done(&lane, "specs/open/features/901-b", &[&done]);
-        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        karo_gate_core::ci::fixtures::tasks_done(&lane, "specs/open/features/901-b", &[&done]);
+        karo_gate_core::ci::fixtures::put(&lane, file, text);
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", &format!("901 {task}: the work")]);
         git(&lane, &["update-ref", STAGING, "HEAD"]);
         let done = serde_json::json!({"utc": "2026-12-25T00:00:00Z", "event": "done", "tree": "t",
             "detail": format!("901 {task}"), "commit": git(&lane, &["rev-parse", "HEAD"]), "handed_in": true});
-        let log = w.common.join(l7r_text::names::POOL_LOG);
+        let log = w.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{done}\n")).unwrap();
         assert!(w.promote_by(&|_, _| 0));
@@ -663,15 +663,15 @@ fn a_blocking_hand_in_that_cannot_go_to_main_alone_does_not_keep_back_the_next()
     let handed = |task: &str, tag: &str, file: &str, text: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
         let done = format!("{task} {tag}the lane is broken");
-        l7r_gate_core::ci::fixtures::tasks_done(&lane, "specs/open/features/901-b", &[&done]);
-        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        karo_gate_core::ci::fixtures::tasks_done(&lane, "specs/open/features/901-b", &[&done]);
+        karo_gate_core::ci::fixtures::put(&lane, file, text);
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", &format!("901 {task}: the work")]);
         git(&lane, &["update-ref", STAGING, "HEAD"]);
         let commit = git(&lane, &["rev-parse", "HEAD"]);
         let done = serde_json::json!({"utc": "2026-12-28T00:00:00Z", "event": "done", "tree": "t",
             "detail": format!("901 {task}"), "commit": commit, "handed_in": true});
-        let log = w.common.join(l7r_text::names::POOL_LOG);
+        let log = w.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap_or_default();
         std::fs::write(&log, format!("{text}{done}\n")).unwrap();
         commit
@@ -687,7 +687,7 @@ fn a_blocking_hand_in_that_cannot_go_to_main_alone_does_not_keep_back_the_next()
             .clone()
     };
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::tasks(&lane, "specs/open/features/901-b", &["T09 a later one"]);
+    karo_gate_core::ci::fixtures::tasks(&lane, "specs/open/features/901-b", &["T09 a later one"]);
     handed("T01", "", "both.txt", "a\n");
     let built_on = handed("T02", "[blocking] ", "both.txt", "a\nb\n");
     let l = promoted();
@@ -713,7 +713,7 @@ fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion
         "specs/closed/features/901-shut/report.md",
     );
     let shut = "# Shut\n\n**Status**: Done 2026-12-22 (900 T01)\n\n**Affects**: tooling\n";
-    l7r_gate_core::ci::fixtures::put(&w.tree, spec, shut);
+    karo_gate_core::ci::fixtures::put(&w.tree, spec, shut);
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
     assert!(w.promote());
@@ -741,7 +741,7 @@ fn a_hand_in_promoted_with_its_tests_left_is_tested_by_the_next_promotion() {
     let w = World::new("flow-promotion-untested");
     let before = w.tip(DEVELOP);
     handed(&w.hand_in());
-    let left = "l7r-gate.sh: not run in promotion: 'rust test --own develop' - develop's kept l7r-rust has no \"--own\"\n";
+    let left = "karo-gate.sh: not run in promotion: 'rust test --own develop' - develop's kept karo-rust has no \"--own\"\n";
     w.promote_check("rust-changed", &|_, _| (0, left.to_owned()));
     let first = w.tip(DEVELOP);
     assert_ne!(first, before);
@@ -775,7 +775,7 @@ fn a_held_red_change_that_nothing_reverted_reads_as_stuck_on_the_arbiter() {
         std::fs::write(log, format!("{text}{line}\n")).unwrap();
     };
     add(
-        &w.common.join(l7r_text::names::POOL_LOG),
+        &w.common.join(karo_text::names::POOL_LOG),
         serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "handed_in": true, "detail": "900 T01", "commit": before}),
     );
     add(
@@ -786,7 +786,7 @@ fn a_held_red_change_that_nothing_reverted_reads_as_stuck_on_the_arbiter() {
     let tip = w.tip(STAGING);
     assert!(w.promote_by(&red_unfixed));
     assert_eq!(w.tip(STAGING), tip);
-    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    assert!(karo_lane::lane_log::write::repairs(&w.common).is_empty());
     let line = ask(&["segment"], &w.root).stdout;
     assert!(
         line.contains("stuck - red left on staging: arbiter asked"),

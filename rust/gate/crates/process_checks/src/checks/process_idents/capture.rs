@@ -15,29 +15,29 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_plan::plan::rule::{self, Said, Way};
-use l7r_records::features::lookup::holder_of;
-use l7r_records::features::task_file::{self, Listed};
-use l7r_records::features::{rulings, task_view};
-use l7r_text::names::STANDALONE;
+use karo_gate_plan::plan::rule::{self, Said, Way};
+use karo_records::features::lookup::holder_of;
+use karo_records::features::task_file::{self, Listed};
+use karo_records::features::{rulings, task_view};
+use karo_text::names::STANDALONE;
 
 use super::{format, review, DIR};
 use crate::checks::delta_base;
 
-pub(super) use l7r_gate_plan::plan::histories::{
+pub(super) use karo_gate_plan::plan::histories::{
     ids, last_id, md_files, number, HistoryRow, Number,
 };
 
 // A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
 // (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`), a closing hyphen the prose's.
 static RULING: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
+    karo_text::regex::build(r"\bask:[A-Za-z0-9_](?:[A-Za-z0-9_-]*[A-Za-z0-9_])?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The change marker of a task line.
 static MARKER: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
+    karo_text::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -74,23 +74,23 @@ fn task_box(line: &str) -> Option<(Number, bool, String)> {
 // Every feature directory, open or closed, sorted, with its feature number: its path from `root`; the standalone tasks'
 // home last, by their word.
 pub(super) fn features(root: &Path) -> Vec<(String, String)> {
-    let mut dirs: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
+    let mut dirs: Vec<(String, String)> = karo_records::features::feature_dirs(&root.join("specs"))
         .iter()
         .filter_map(|path| {
-            let d = l7r_records::features::py_name(path);
+            let d = karo_records::features::py_name(path);
             let feature = d
                 .get(..3)
                 .filter(|f| f.bytes().all(|b| b.is_ascii_digit()))?;
             d[3..].starts_with('-').then(|| {
                 (
                     feature.to_owned(),
-                    l7r_records::features::lookup::place_of(path).1,
+                    karo_records::features::lookup::place_of(path).1,
                 )
             })
         })
         .collect();
     dirs.sort();
-    let home = l7r_records::features::spec_dir::rel(root, STANDALONE);
+    let home = karo_records::features::spec_dir::rel(root, STANDALONE);
     dirs.push((STANDALONE.to_owned(), home));
     dirs
 }
@@ -104,7 +104,7 @@ fn task_files<'r>(root: &'r Path, dir: &str) -> impl Iterator<Item = (String, St
         .into_iter()
         .map(|file| {
             let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
-            (file, l7r_records::features::tasks::listed_in(&text))
+            (file, karo_records::features::tasks::listed_in(&text))
         })
         .chain(own.into_iter().map(|f| {
             let line = task_view::line(&f);
@@ -133,7 +133,10 @@ fn changed_files(root: &Path, dir: &str, delta: &[String]) -> Vec<(String, Strin
     own.filter_map(|file| {
         let text = std::fs::read_to_string(root.join(file)).ok()?;
         if lists.contains(file) {
-            return Some((file.clone(), l7r_records::features::tasks::listed_in(&text)));
+            return Some((
+                file.clone(),
+                karo_records::features::tasks::listed_in(&text),
+            ));
         }
         let task = task_file::read(file.rsplit('/').next()?, &text).ok()?;
         // a finished one stands in a folder `closed`, a standalone task's outside `dir`
@@ -161,7 +164,7 @@ fn unnamed(root: &Path, delta: &[String]) -> bool {
     let files: Vec<(String, String, String)> = delta.iter().filter_map(of_ident).collect();
     let base = delta_base(root);
     let asks: Vec<String> = files.iter().map(|(f, ..)| format!("{base}:{f}")).collect();
-    let was = l7r_gate_core::record::repo::cat_blobs(root, &asks);
+    let was = karo_gate_core::record::repo::cat_blobs(root, &asks);
     files.iter().zip(was).any(|((_, name, file), was)| {
         if LAYOUT.contains(&file.as_str()) {
             return was.is_empty() || file == OLD;
@@ -250,7 +253,7 @@ pub(super) fn task_line(
 // A feature's plan decisions named after its number, `243 D1, D2`, `243 D3 to D5`, `485 plan D2/D5`, `461 T136, D21`: the feature
 // and the list as written.
 static DECISIONS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"\bF?(\d{3})(?: |\.(?=T))(?:plan )?(?:T\d+, )*(D\d+[a-z]?(?:(?:, and |, | and | to |-|/)D\d+[a-z]?)*)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -298,14 +301,14 @@ pub(super) fn decision(
     dirs.iter()
         .filter(|(f, _)| f == feature)
         .find_map(|(_, dir)| {
-            l7r_gate_plan::plan::decision(&root.join(dir), id)
+            karo_gate_plan::plan::decision(&root.join(dir), id)
                 .map(|(file, block)| (format!("{dir}/{file}"), block))
                 .or_else(|| {
                     std::iter::once(format!("{dir}/spec.md"))
                         .chain(md_files(root, &format!("{dir}/spec")))
                         .find_map(|file| {
                             let text = std::fs::read_to_string(root.join(&file)).ok()?;
-                            l7r_gate_plan::plan::decision_in(&text, id).map(|block| (file, block))
+                            karo_gate_plan::plan::decision_in(&text, id).map(|block| (file, block))
                         })
                 })
         })

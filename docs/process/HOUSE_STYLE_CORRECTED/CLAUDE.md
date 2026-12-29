@@ -34,7 +34,7 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
 - `spec_commit_read`: a `spec-amend` or `spec-cycle` commit is refused for a British spelling on a line it adds outside the spans
   of `quotations_held`, each word named with its house form; the request files are not read; `SPEC_COMMIT_OK="<reason>"` escapes,
   for a proper name that keeps its British spelling unquoted; any other word is put in its house form or quoted.
-- `delta_fails_quick`: `make quick`, through its `_doc-checks` target, runs `l7r-gate check house-style-delta`, red with
+- `delta_fails_quick`: `make quick`, through its `_doc-checks` target, runs `karo-gate check house-style-delta`, red with
   `path:line: word` for a British spelling on a line the change adds or in an untracked file. It passes a moved line, a
   name (`names_kept`), the spans of `quotations_held` read over the whole file and the exempt paths; it reads the hook's
   table and checks no dash.

@@ -87,7 +87,7 @@ fn problems(rows: &[Value], root: &Path) -> Vec<String> {
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut rows = Vec::new();
     // the clone's store of run records (`make state-restore` brings it to a fresh clone)
-    let store = l7r_records::records::log_dir(root, l7r_records::records::RUN);
+    let store = karo_records::records::log_dir(root, karo_records::records::RUN);
     rows_under(&store, &mut rows);
     problems(&rows, root)
 }
@@ -112,7 +112,7 @@ mod tests {
         rows
     }
 
-    fn tree(baseline: u32) -> l7r_os::tempdir::TempDir {
+    fn tree(baseline: u32) -> karo_os::tempdir::TempDir {
         let dir = crate::checks::scratch("plausible-history");
         let table =
             format!("{{\"quick\": {{\"baseline\": 11}}, \"done\": {{\"baseline\": {baseline}}}}}");

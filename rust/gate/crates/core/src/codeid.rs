@@ -5,8 +5,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::sha256;
-use l7r_os::sha1;
+use karo_base::sha256;
+use karo_os::sha1;
 use serde_json::Value;
 
 const CACHE_NAME: &str = "semantic-id-cache-2.json";
@@ -189,7 +189,7 @@ fn read_table(path: &Path) -> BTreeMap<String, String> {
 // The repository's common git directory (a worktree's and its parent's are the same one), or None outside a repository.
 #[must_use]
 pub fn common_git_dir(root: &Path) -> Option<PathBuf> {
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "rev-parse",
         "--path-format=absolute",
         "--git-common-dir",
@@ -262,10 +262,10 @@ fn said(what: &str) -> impl FnOnce(std::io::Error) -> String + '_ {
     move |e| format!("{what}: {e}")
 }
 
-// The gate's own tree: the wrapper's (`L7R_GATE_TREE`), since a fixture repository the binary runs in is not it; without the wrapper, `root`.
+// The gate's own tree: the wrapper's (`KARO_GATE_TREE`), since a fixture repository the binary runs in is not it; without the wrapper, `root`.
 #[must_use]
 pub fn gate_tree(root: &Path) -> PathBuf {
-    std::env::var_os("L7R_GATE_TREE").map_or_else(|| root.to_path_buf(), PathBuf::from)
+    std::env::var_os("KARO_GATE_TREE").map_or_else(|| root.to_path_buf(), PathBuf::from)
 }
 
 // Each file's id, in order, of its `(path, data)`: a `.rs` file's from the cache where its blob is kept there, else worked out

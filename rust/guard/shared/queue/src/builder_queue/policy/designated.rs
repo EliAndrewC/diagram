@@ -1,5 +1,5 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
-// THE DESIGNATED WORK'S SET ([`l7r_lane::pool_hold::designated`]): which open tasks are in it, and why each is. It is worked out at each
+// THE DESIGNATED WORK'S SET ([`karo_lane::pool_hold::designated`]): which open tasks are in it, and why each is. It is worked out at each
 // ranking and never stored, since a wait changes and `make designate DROP=` takes a cause away. The ranking, `make designate`'s listing,
 // the research places and the briefs all ask this one reading.
 //
@@ -16,13 +16,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_lane::pool_hold::designated::Designated;
-use l7r_records::features::lookup::is_feature_id;
-use l7r_records::features::lookup::task_file;
-use l7r_records::features::task_view::waits_outside;
-use l7r_text::builder_pool::Tree;
-use l7r_text::names::{own, STANDALONE};
-use l7r_text::py_text::{is_standalone, is_task};
+use karo_lane::pool_hold::designated::Designated;
+use karo_records::features::lookup::is_feature_id;
+use karo_records::features::lookup::task_file;
+use karo_records::features::task_view::waits_outside;
+use karo_text::builder_pool::Tree;
+use karo_text::names::{own, STANDALONE};
+use karo_text::py_text::{is_standalone, is_task};
 
 use super::ahead::Lines;
 use super::awaits::{awaits, Awaits};
@@ -253,7 +253,7 @@ pub fn set(f: &From, d: &Designated) -> Set {
 #[must_use]
 pub fn standing(clone: &Path) -> Option<Set> {
     let common = common_of(clone);
-    let d = l7r_lane::pool_hold::designated::read(&common)?;
+    let d = karo_lane::pool_hold::designated::read(&common)?;
     let _memo = memo::Scope::begin();
     Some(memo::kept("designated", clone, || set_over(clone, &d)))
 }
@@ -262,7 +262,7 @@ pub fn standing(clone: &Path) -> Option<Set> {
 // its tree.
 #[must_use]
 pub fn cut_off(clone: &Path, was: &Designated, now: &Designated) -> Vec<String> {
-    let trees = l7r_text::builder_pool::read(&common_of(clone));
+    let trees = karo_text::builder_pool::read(&common_of(clone));
     let at: BTreeSet<String> = trees
         .iter()
         .flat_map(|t| t.tasks.iter().map(|x| whole(&t.feature, x)))
@@ -300,7 +300,7 @@ fn set_over(clone: &Path, d: &Designated) -> Set {
     };
     let (owed, left) =
         on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of);
-    let held = l7r_text::builder_pool::read(&common).into_iter();
+    let held = karo_text::builder_pool::read(&common).into_iter();
     let from = From {
         clone,
         reads: &reads,
@@ -314,7 +314,7 @@ fn set_over(clone: &Path, d: &Designated) -> Set {
 
 // [`set`] over the ground `g`, read once a ranking; none where nothing is designated.
 pub(super) fn of(g: &Ground) -> Option<Set> {
-    let d = l7r_lane::pool_hold::designated::read(&common_of(g.clone))?;
+    let d = karo_lane::pool_hold::designated::read(&common_of(g.clone))?;
     // the set stands no longer than its week
     if let Some(at) = d.reset {
         super::kept::lapses_at(at);
@@ -484,7 +484,7 @@ impl Walk<'_> {
     // The open tasks of the feature keyed `key` whose lines cite the tooling fix `trigger`: those that build it.
     fn citing(&mut self, key: &str, trigger: &str) -> Vec<String> {
         let cites = |line: &str| {
-            let cited = l7r_check_rounds::checks::arbiter::cited(line);
+            let cited = karo_check_rounds::checks::arbiter::cited(line);
             cited.iter().any(|c| c == trigger)
         };
         let open = self.lines.open(key).iter();

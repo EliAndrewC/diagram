@@ -2,8 +2,8 @@
 // full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it, since it
 // changes no word a check reads.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::record::testkit::{edit_everything, held as record, NOTES};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::record::testkit::{edit_everything, held as record, NOTES};
 
 use super::{assemblable, edit, run};
 use crate::record::owed::{self, answers};
@@ -13,12 +13,12 @@ const COMMA: &str =
     "<ol><li data-orig=\"o1\">\u{300c}\u{57a3}\u{6839}\u{3001}\u{306e}\u{5916}\u{300d}</li></ol>\n";
 
 // A record whose note `t` quotes an original carrying an ideographic comma, every owed unit answered at its words now.
-fn answered_all(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn answered_all(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let root = record(tag);
     edit_everything(&root);
     assemblable(&root);
     put(&root, ORIGINALS, COMMA);
-    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&karo_text::env::Rooted::with(&*root, &[]));
     for u in owed::units(&root, None, None, &owed::FAMILIES, "").unwrap() {
         answers::write_answer(&store, &u.slug, &u.fingerprint, "0 findings", None).unwrap();
     }
@@ -106,7 +106,7 @@ fn a_variant_swapped_inside_a_link_moves_it_and_does_not_settle() {
         .replace("https://e.org/n", "https://e.org/n,1")
         .replace("</li>", " Pages 3, 4.</li>");
     put(&root, NOTES, &notes.replace(&was, &line));
-    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&karo_text::env::Rooted::with(&*root, &[]));
     for u in owed::units(&root, None, None, &owed::FAMILIES, "").unwrap() {
         answers::write_answer(&store, &u.slug, &u.fingerprint, "0 findings", None).unwrap();
     }

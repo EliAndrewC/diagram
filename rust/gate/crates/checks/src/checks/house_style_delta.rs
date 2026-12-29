@@ -9,10 +9,10 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::diff::{Reader, Row};
-use l7r_hooks::guards::house_style_hooks::in_a_name;
-use l7r_records::features::lookup::PATTERN;
-use l7r_text::layout::WORKTREES;
+use karo_base::diff::{Reader, Row};
+use karo_hooks::guards::house_style_hooks::in_a_name;
+use karo_records::features::lookup::PATTERN;
+use karo_text::layout::WORKTREES;
 
 use super::moves::moved_only;
 use super::{git_text, Outcome};
@@ -24,11 +24,11 @@ const EXEMPT_DIRS: [&str; 2] = ["/host-l7r-repo/", "/tests/hooks/fixtures/"];
 // A directory of this name anywhere on a path holds other trees' copies of the files.
 const TREE_DIRS: [&str; 1] = [WORKTREES];
 
-// A pattern with no step limit (`l7r_text::regex`). With a limit, a word-boundary pattern's search over a long line gives up with an
+// A pattern with no step limit (`karo_text::regex`). With a limit, a word-boundary pattern's search over a long line gives up with an
 // `Err`, which `find_iter` repeats without advancing, so a `.flatten()` over it never ends: a one-line JSON file is enough to hang
 // `make quick`. Every scan here therefore also ends at its first `Err`.
 fn pattern(text: &str) -> Regex {
-    l7r_text::regex::build(text).unwrap()
+    karo_text::regex::build(text).unwrap()
 }
 
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
@@ -115,7 +115,7 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     for moved in moved_only(root, base, &names) {
         added.remove(&moved);
     }
-    for name in l7r_base::untracked::under(root, &[]) {
+    for name in karo_base::untracked::under(root, &[]) {
         let p = root.join(&name);
         if p.is_file() {
             let body = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
@@ -134,7 +134,7 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     let stripped = line.trim();
-    l7r_os::spawn::output(
+    karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -164,7 +164,7 @@ fn british_in(text: &str) -> Vec<(usize, usize)> {
 // Every British spelling this change wrote, as `path:line: word`.
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn findings(root: &Path) -> Vec<String> {
-    let base_text = l7r_gate_core::delta_base::of(root);
+    let base_text = karo_gate_core::delta_base::of(root);
     let base = if base_text.is_empty() {
         "HEAD"
     } else {
@@ -213,7 +213,7 @@ fn findings(root: &Path) -> Vec<String> {
 fn selftest() -> Outcome {
     let root = super::scratch("house-style");
     let git = |args: &[&str]| {
-        let _ = l7r_os::spawn::output(Command::new("git").arg("-C").arg(&root).args(args));
+        let _ = karo_os::spawn::output(Command::new("git").arg("-C").arg(&root).args(args));
     };
     let write = |name: &str, text: &str| {
         let _ = std::fs::write(root.join(name), text);
@@ -255,7 +255,7 @@ fn selftest() -> Outcome {
     )
 }
 
-// `l7r-gate check house-style-delta [ROOT]`.
+// `karo-gate check house-style-delta [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     if args.iter().any(|a| a == "--selftest") {
         return selftest();

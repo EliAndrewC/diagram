@@ -26,7 +26,7 @@ const BUNDLES: &str = "bundles";
 // # Errors
 // The list cannot be read, or the program could not be started or failed.
 pub fn asked(root: &Path, name: &str, on: &Value) -> Result<Option<String>, String> {
-    l7r_os::listed::told(root, (BUNDLES, name), &on.to_string())
+    karo_os::listed::told(root, (BUNDLES, name), &on.to_string())
 }
 
 // The lines [`asked`] gives; none where the project lists no such program.

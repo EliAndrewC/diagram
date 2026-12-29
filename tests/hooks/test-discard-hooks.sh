@@ -148,12 +148,12 @@ expect_allow 'git worktree list'
 # --- a helper of the coordinating session's desk deletes nothing but its own scratch, and no reason lets it by (S1925: 28 GB of kept scratch
 # was deleted by one on 2026-12-26). The guard runs nothing, so no path here is touched.
 # Asserts COORDINATOR_KEPT_AWAKE.desk_deletes_nothing.
-export L7R_LANE_AGENT=session-desk
-expect_block 'rm -r /diagram/.git/l7r-tmp-kept/top   # DISCARD_OK it frees the disk'
+export KARO_LANE_AGENT=session-desk
+expect_block 'rm -r /karo/.git/karo-tmp-kept/top   # DISCARD_OK it frees the disk'
 expect_allow 'rm -r /tmp/desk-look'
 expect_block 'rm -rf /tmp/desk-*'
-unset L7R_LANE_AGENT
-expect_allow 'rm -r /diagram/.git/l7r-tmp-kept/top'
+unset KARO_LANE_AGENT
+expect_allow 'rm -r /karo/.git/karo-tmp-kept/top'
 
 # --- allowed: wrong mode, or no command at all
 printf '{"tool_input":{"command":"git checkout -- dirty.py"}}' | (cd "$TMP" && "$HOOK" posttool >/dev/null 2>&1)

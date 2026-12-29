@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::Value;
 
 use super::{handed, World, DEVELOP, STAGING};
@@ -44,7 +44,7 @@ fn step(w: &World, cases: &[&str]) -> Vec<String> {
         cases.get(n).map_or((0, String::new()), |case| {
             (
                 1,
-                format!("HOOK TESTS FAILED: l7r-gate.sh.1 (whole log kept: /x)\n  FAIL  {case}\n"),
+                format!("HOOK TESTS FAILED: karo-gate.sh.1 (whole log kept: /x)\n  FAIL  {case}\n"),
             )
         })
     };
@@ -65,7 +65,7 @@ fn owed_stray(w: &World) -> usize {
 // Nothing ejected: no line of one, no repair filed, T01 ticked on `staging` still.
 fn nothing_ejected(w: &World) {
     assert!(lines(w, "eject").is_empty());
-    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    assert!(karo_lane::lane_log::write::repairs(&w.common).is_empty());
     assert!(w.ticked_at(STAGING, "T01"));
 }
 

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::plan::git_line;
+use karo_gate_core::plan::git_line;
 use serde_json::json;
 
 use super::super::super::rule_first::tests::world;

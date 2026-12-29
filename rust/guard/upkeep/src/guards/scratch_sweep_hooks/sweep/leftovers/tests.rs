@@ -12,7 +12,7 @@ use super::{
 };
 use crate::guards::scratch_sweep_hooks::sweep::{landed_leftovers, remove, Item};
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const DAY: u64 = 86_400;
 
@@ -34,8 +34,8 @@ fn put(top: &Path, path: &Path, days: u64) {
 fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-leftovers");
     let mut c = Config::from_env(&|_| None, 4242);
-    c.mirror = base.join("diagram");
-    c.clones = base.join("diagram/.clones");
+    c.mirror = base.join("karo");
+    c.clones = base.join("karo/.clones");
     std::fs::create_dir_all(c.clones.join("clone/.git")).unwrap();
     std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
     // a worktree: its `.git` a file, its scratch in its clone's
@@ -93,8 +93,8 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
         [
-            "diagram/.clones/clone/.git/review-snapshot/building-review--old",
-            "diagram/.git/review-snapshot/size-audit--old"
+            "karo/.clones/clone/.git/review-snapshot/building-review--old",
+            "karo/.git/review-snapshot/size-audit--old"
         ]
     );
     // the worktree's .git is a file: no git directory of its own
@@ -106,7 +106,7 @@ fn a_snapshot_goes_idle_a_week_unless_it_carries_a_verdict() {
 // the formula rather than calling the code it checks.
 fn sheet_key(sheet: &str, svg: &str, notes: &str) -> String {
     let data = format!("{sheet}.svg\0{svg}\0{sheet}.notes.md\0{notes}\0");
-    l7r_base::sha256::hex(data.as_bytes())[..16].to_owned()
+    karo_base::sha256::hex(data.as_bytes())[..16].to_owned()
 }
 
 // A review tree's snapshot of `unit` on sheet `s` (its copy's drawing and notes both `x`), `days` idle, and its verdict where given.
@@ -161,11 +161,11 @@ fn a_review_tree_s_snapshot_goes_idle_once_it_carries_no_verdict() {
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
         [
-            "diagram/.git/review-snapshot/glyph-check--moved",
-            "diagram/.git/review-snapshot/glyph-check--none",
-            "diagram/.git/review-snapshot/glyph-check--nr",
-            "diagram/.git/review-snapshot/glyph-check--torn",
-            "diagram/.git/review-snapshot/glyph-check--unclean",
+            "karo/.git/review-snapshot/glyph-check--moved",
+            "karo/.git/review-snapshot/glyph-check--none",
+            "karo/.git/review-snapshot/glyph-check--nr",
+            "karo/.git/review-snapshot/glyph-check--torn",
+            "karo/.git/review-snapshot/glyph-check--unclean",
         ]
     );
 }
@@ -176,7 +176,7 @@ fn stub_gate(base: &Path) -> PathBuf {
     let gate = base.join("gate");
     // written by `install`, never this process: a parallel test's fork can hold this process's write descriptor open, and the stub's
     // run then fails `Text file busy`, every tree's ask unanswered and nothing taken
-    l7r_os::testkit::write_executable(
+    karo_os::testkit::write_executable(
         &gate,
         "#!/bin/sh\n[ \"$1 $2 $3 $5 $6\" = 'reviews owed --root --units --landing' ] || exit 9\n\
          [ -f \"$4/rc\" ] && exit \"$(cat \"$4/rc\")\"\n\
@@ -215,8 +215,8 @@ fn a_carried_snapshot_goes_idle_once_no_tree_owes_its_unit() {
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
         [
-            "diagram/.git/review-snapshot/glyph-check--mirror-owes",
-            "diagram/.git/review-snapshot/glyph-check--owed-nowhere",
+            "karo/.git/review-snapshot/glyph-check--mirror-owes",
+            "karo/.git/review-snapshot/glyph-check--owed-nowhere",
         ]
     );
     // a tree whose ask fails: owed unknown, every carried one kept
@@ -249,23 +249,23 @@ fn the_gate_asked_is_the_kept_one_and_never_a_trees_own() {
         Path::new("/named/gate")
     );
     assert_eq!(
-        configured("L7R_TOOLS_DIR", "/tools"),
-        Path::new("/tools/good/l7r-gate")
+        configured("KARO_TOOLS_DIR", "/tools"),
+        Path::new("/tools/good/karo-gate")
     );
     c.gate = configured("", "");
-    assert_eq!(c.gate, base.join("home/.cache/l7r-tools/good/l7r-gate"));
+    assert_eq!(c.gate, base.join("home/.cache/l7r-tools/good/karo-gate"));
     // a tree's old build, which would say no tree owes anything, is not asked
     c.cargo = base.join("home/.cache/l7r-cargo-target");
     let old = c.cargo.join("clone/tool");
     std::fs::create_dir_all(&old).unwrap();
-    std::fs::rename(stub_gate(top), old.join("l7r-gate")).unwrap();
+    std::fs::rename(stub_gate(top), old.join("karo-gate")).unwrap();
     assert!(names(&snapshots(&c, ago(7)), top).is_empty());
     let kept = c.gate.parent().unwrap();
     std::fs::create_dir_all(kept).unwrap();
     std::fs::rename(stub_gate(top), &c.gate).unwrap();
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
-        ["diagram/.git/review-snapshot/glyph-check--owed-nowhere"]
+        ["karo/.git/review-snapshot/glyph-check--owed-nowhere"]
     );
 }
 
@@ -276,22 +276,22 @@ fn the_gate_asked_is_the_kept_one_and_never_a_trees_own() {
 fn an_event_log_s_copy_goes_idle_and_the_log_never() {
     let (base, c) = world();
     let top = &*base;
-    let events = c.mirror.join(".git/l7r-events");
+    let events = c.mirror.join(".git/karo-events");
     put(top, &events.join("449-rust-codebase.jsonl.pre-t168"), 10);
     put(top, &events.join("449-rust-codebase.jsonl"), 10);
     put(top, &events.join("450-x.jsonl.pre-t9"), 1);
     put(
         top,
         &c.clones
-            .join("clone/.git/l7r-events/400-y.jsonl.pre-refile"),
+            .join("clone/.git/karo-events/400-y.jsonl.pre-refile"),
         10,
     );
     put(top, &c.mirror.join(".git/pairing-key.pre-463"), 10);
     assert_eq!(
         names(&event_copies(&c, ago(3)), top),
         [
-            "diagram/.clones/clone/.git/l7r-events/400-y.jsonl.pre-refile",
-            "diagram/.git/l7r-events/449-rust-codebase.jsonl.pre-t168"
+            "karo/.clones/clone/.git/karo-events/400-y.jsonl.pre-refile",
+            "karo/.git/karo-events/449-rust-codebase.jsonl.pre-t168"
         ]
     );
 }
@@ -309,8 +309,8 @@ fn a_dead_store_of_the_generation_cache_goes_idle_and_the_live_one_never() {
     assert_eq!(
         names(&dead_stores(&c, ago(3)), top),
         [
-            "diagram/.clones/clone/.gencache/rolls",
-            "diagram/.clones/wt/.gencache/h10"
+            "karo/.clones/clone/.gencache/rolls",
+            "karo/.clones/wt/.gencache/h10"
         ]
     );
 }
@@ -327,19 +327,19 @@ fn a_landing_takes_its_tasks_directories_in_the_git_directory_and_never_a_note_o
         "t2040/x",
         "t31-parked/x",
         "tmp.x/y",
-        "l7r-handoffs/T204-scratch/run.sh",
-        "l7r-handoffs/T204-a1b2c3.md",
-        "l7r-handoffs/T2041-scratch/x",
-        "l7r-handoffs/T31-scripts/x",
-        "l7r-handoffs/probe/x",
+        "karo-handoffs/T204-scratch/run.sh",
+        "karo-handoffs/T204-a1b2c3.md",
+        "karo-handoffs/T2041-scratch/x",
+        "karo-handoffs/T31-scripts/x",
+        "karo-handoffs/probe/x",
     ] {
         put(top, &git.join(f), 0);
     }
     assert_eq!(
         names(&landed(&git, &[204, 31]), &git),
         [
-            "l7r-handoffs/T204-scratch",
-            "l7r-handoffs/T31-scripts",
+            "karo-handoffs/T204-scratch",
+            "karo-handoffs/T31-scripts",
             "t204",
             "t31-parked"
         ]
@@ -359,7 +359,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_w
     let top = &*base;
     c.root = base.join("root");
     c.keep = "sess".to_owned();
-    let pad = c.root.join("-diagram--clones-x/sess/scratchpad");
+    let pad = c.root.join("-karo--clones-x/sess/scratchpad");
     for f in [
         "t51-a.txt",
         "t515-b/x",
@@ -370,7 +370,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_its_own_session_s_scratchpad_by_w
     ] {
         put(top, &pad.join(f), 0);
     }
-    put(top, &c.root.join("-diagram/other/scratchpad/t51-c"), 0);
+    put(top, &c.root.join("-karo/other/scratchpad/t51-c"), 0);
     // an entry holding a registered worktree's tree stays
     let tree = pad.join("t51-wt/tree");
     std::fs::create_dir_all(tree.parent().unwrap()).unwrap();
@@ -392,7 +392,7 @@ fn an_entry_naming_its_feature_is_taken_by_that_feature_s_landing_alone() {
     let top = &*base;
     c.root = base.join("root");
     c.keep = "sess".to_owned();
-    let pad = c.root.join("-diagram/sess/scratchpad");
+    let pad = c.root.join("-karo/sess/scratchpad");
     for f in [
         "473-t05-a.log",
         "473-t05/x",
@@ -447,7 +447,7 @@ fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_
         ("451-time", "- [ ] T170 ours\n"),
     ] {
         std::fs::create_dir_all(specs.join(dir)).unwrap();
-        l7r_os::testkit::tasks::put(&specs.join(dir), text);
+        karo_os::testkit::tasks::put(&specs.join(dir), text);
     }
     let starts = git.join("task-starts.jsonl");
     std::fs::write(
@@ -497,7 +497,7 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
             "  - [ ] **T007** old form\n- [ ] GM review\n- [ ] T50 open\n- [x] T60 done\n",
         ),
     ] {
-        l7r_os::testkit::tasks::put(&specs.join(dir), text);
+        karo_os::testkit::tasks::put(&specs.join(dir), text);
     }
     // no start at all: task-starts.jsonl holds nothing
     let starts = git.join("task-starts.jsonl");
@@ -587,12 +587,12 @@ fn an_entry_with_an_unreadable_directory_is_kept() {
 // The coordinator's entry in the registry of the common directory `common`, which is what makes a tree read as the develop branch
 // layout.
 fn name_coordinator(common: &Path, tree: &Path) {
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         common,
-        &[l7r_text::builder_pool::Tree {
+        &[karo_text::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -624,14 +624,14 @@ fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
     assert_eq!(
         names(&dead_stores(&c, ago(3)), top),
         [
-            "diagram/.worktrees/b1/.gencache/rolls",
-            "diagram/.worktrees/coordinator/.gencache/h10"
+            "karo/.worktrees/b1/.gencache/rolls",
+            "karo/.worktrees/coordinator/.gencache/h10"
         ]
     );
     // the trees' `.git` files are no git directories of their own: the mirror's, once
     assert_eq!(
         names(&snapshots(&c, ago(7)), top),
-        ["diagram/.git/review-snapshot/u--old"]
+        ["karo/.git/review-snapshot/u--old"]
     );
 }
 
@@ -641,24 +641,24 @@ fn in_the_develop_branch_layout_the_worktrees_leftovers_are_swept() {
 #[test]
 fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
     let base = TempDir::new("guard-sweep-open-layout");
-    let git = base.join("diagram/.git");
+    let git = base.join("karo/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let coordinator = base.join("diagram/.worktrees/coordinator");
+    let coordinator = base.join("karo/.worktrees/coordinator");
     name_coordinator(&git, &coordinator);
     // the main checkout's specs lag: 417's T163 ticked there, open in the coordinator's tree
     for (tree, text) in [
-        (base.join("diagram"), "- [x] T163 done\n"),
+        (base.join("karo"), "- [x] T163 done\n"),
         (coordinator.clone(), "- [ ] T163 open\n"),
     ] {
         let dir = tree.join("specs/open/features/417-seeds");
         std::fs::create_dir_all(&dir).unwrap();
-        l7r_os::testkit::tasks::put(&dir, text);
+        karo_os::testkit::tasks::put(&dir, text);
     }
     let starts = git.join("task-starts.jsonl");
     std::fs::write(&starts, "").unwrap();
     assert_eq!(open_elsewhere(&starts, "451", &[163]), [163]);
     // no coordinator's entry: the common directory's parent
-    std::fs::remove_file(git.join(l7r_text::builder_pool::FILE)).unwrap();
+    std::fs::remove_file(git.join(karo_text::builder_pool::FILE)).unwrap();
     assert!(open_elsewhere(&starts, "451", &[163]).is_empty());
 }
 
@@ -676,7 +676,7 @@ fn an_open_number_of_a_moved_feature_holds() {
         ("451-time", "- [ ] T170 ours\n"),
     ] {
         std::fs::create_dir_all(homes.join(dir)).unwrap();
-        l7r_os::testkit::tasks::put(&homes.join(dir), text);
+        karo_os::testkit::tasks::put(&homes.join(dir), text);
     }
     let starts = git.join("task-starts.jsonl");
     let start = r#"{"feature": "417-seeds", "task": "T164", "utc": "2000-01-01T00:00:00Z"}"#;

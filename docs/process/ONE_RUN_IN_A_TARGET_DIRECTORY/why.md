@@ -9,7 +9,7 @@ turns red on the collision with nothing wrong in the code.
     after a run is killed.
   - Where a check writes several directories it takes them in one sorted order, so that no two checks each hold what the other wants.
   - A load run (`make under-load`) joins no lock itself: its copies' own checks do.
-  - A `cargo` started outside `l7r-gate rust` takes no turn, and can still spoil a check beside it. The lock stands where every check
+  - A `cargo` started outside `karo-gate rust` takes no turn, and can still spoil a check beside it. The lock stands where every check
     passes before it writes, and a bare `cargo` is refused before it starts (`EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused`).
   - The 30 s between a waiter's lines is a GUESS: often enough to be seen in a log, seldom enough to read.
 - `run_is_outermost_make`: one `make` runs several checks side by side, and a check's own tests can start another. As runs of their own

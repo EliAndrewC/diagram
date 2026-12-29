@@ -5,8 +5,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_lane::lane_log::HandIn;
-use l7r_text::names::own;
+use karo_lane::lane_log::HandIn;
+use karo_text::names::own;
 
 // The tasks, as (feature, task), whose last hand-in of `all` is a build half's, each with that hand-in's commit.
 pub(super) fn open(all: &[HandIn]) -> BTreeMap<(&str, &str), &str> {

@@ -1,6 +1,6 @@
 // VALIDATION'S LINT IN ONE WIDE SLOT: `rust lint --wide`, which `make static` asks (`scripts/gates/static-run.sh`), can run every owed
 // crate's passes side by side under ONE wide build slot, where each pass otherwise takes the small lane one at a time. It is OFF BY
-// DEFAULT: `WIDTH` is 0, so `--wide` keeps the small lane unless `L7R_LINT_WIDE` asks for a width. The builders' lints (`make
+// DEFAULT: `WIDTH` is 0, so `--wide` keeps the small lane unless `KARO_LINT_WIDE` asks for a width. The builders' lints (`make
 // crate-checks`, `BUILDER_LINT=1`, `make lint-fix`, `make lint-changed`) ask no `--wide`.
 //
 // WHAT IT WAS FOR: a lint pass is nearly serial, so one at a time in the lane leaves most cores idle while validation waits on it, and
@@ -33,8 +33,8 @@ use super::{named, passes, STRICT};
 // The flag that asks for it, the lint's alone.
 pub(in crate::rustc) const FLAG: &str = "--wide";
 // The knob: how many passes at once; `0` is the small lane, as without the flag.
-const KNOB: &str = "L7R_LINT_WIDE";
-// THE WIDTH (a knob: `L7R_LINT_WIDE`): none, the small lane (the file's opening comment has why). Ask no width above 3: three cold
+const KNOB: &str = "KARO_LINT_WIDE";
+// THE WIDTH (a knob: `KARO_LINT_WIDE`): none, the small lane (the file's opening comment has why). Ask no width above 3: three cold
 // passes take 1.74 GiB at the most measured, 0.58 each, under a wide slot's 2.0. A width would be worth trying again once `rust cover`
 // no longer decides how long `make static` takes.
 const WIDTH: usize = 0;
@@ -135,7 +135,7 @@ pub(in crate::rustc) fn linted_side_by_side(
             let (crates, answers, queue, each) = (&crates, &answers, &queue, &each);
             s.spawn(move || {
                 while let Some((c, p, words)) = next(queue) {
-                    let began = l7r_event_log::guards::event_log_hooks::began();
+                    let began = karo_event_log::guards::event_log_hooks::began();
                     let red = {
                         let mut all = lock(crates);
                         all[c].0.get_or_insert(began);

@@ -1,11 +1,11 @@
 // A task the tree's tasks.md lacks but `staging`'s holds is the feature's own: a pool tree's tasks.md can be older than the task's filing
 // on `staging`, and the fallback rule would then move the feature's own lines to another that has a task of the same id.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -13,7 +13,7 @@ fn put(path: &Path, text: &str) {
 }
 
 fn git(d: &Path, args: &[&str]) {
-    let ok = l7r_os::spawn::output(
+    let ok = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(d)
@@ -36,7 +36,7 @@ fn git(d: &Path, args: &[&str]) {
 #[test]
 fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
     let d = crate::checks::scratch("measure-refile-staging");
-    l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
     task_files(&d.join("specs/open/features/471-a"), "- [ ] T21 x\n");
     task_files(&d.join("specs/open/features/461-b"), "- [ ] T22 y\n");
     git(&d, &["add", "specs"]);
@@ -85,7 +85,7 @@ fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
 #[test]
 fn a_standalone_task_s_lines_go_to_its_home_s_log() {
     let d = crate::checks::scratch("measure-refile-standalone");
-    l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
     task_files(&d.join("specs/open/features/471-a"), "- [ ] T21 x\n");
     let own = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     put(&d.join("specs/open/standalone-tasks/S2.md"), own);

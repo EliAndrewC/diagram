@@ -62,7 +62,7 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
   back: for `blocks` and `bg` to the defaults (no clue; a foreground run), for `by` to the transcript's call id or else the
   subagent's time window (`task_phases.rs`), and for `names` to the transcript's own tool call (`task_time/turns.rs`).
 <!-- PROCESS: MEASURING_DESCRIBED_ONCE.others_ruled_out -->
-- **The drift check's known limit** (spec FR-034): `l7r-gate check measurement-doc` holds every measurement make target and module to
+- **The drift check's known limit** (spec FR-034): `karo-gate check measurement-doc` holds every measurement make target and module to
   being named here, and places each target by two rules or by a ruled-out list with a reason each,
   `.tooling/logs/measurement-ruled-out.jsonl`. A target wrongly recorded as ruled out is caught by no check, since whether a target reports a
   figure is a judgment no check can make.

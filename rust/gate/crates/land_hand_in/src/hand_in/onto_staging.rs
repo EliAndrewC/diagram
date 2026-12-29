@@ -18,11 +18,11 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tree::builder_tree::{lock, task_branch};
-use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tree::builder_tree::{lock, task_branch};
+use karo_hooks::guards::conflict_marker_hooks::has_conflict;
+use karo_text::builder_pool;
 
 use super::super::branches::short;
 use super::super::unfinished::lines;

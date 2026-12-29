@@ -1,14 +1,14 @@
-# What `l7r_records` needs of the old `l7r_base` beside `l7r_text` (S164): programs started, signals, temporary directories, locks, the session
-# and its transcript, the guard log, dates. An edit of `l7r_base`, which stands on it, recompiles neither (`shared/text/Cargo.toml` says why three).
+# What `karo_records` needs of the old `karo_base` beside `karo_text` (S164): programs started, signals, temporary directories, locks, the session
+# and its transcript, the guard log, dates. An edit of `karo_base`, which stands on it, recompiles neither (`shared/text/Cargo.toml` says why three).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_os"
+name = "karo_os"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the launchers under scripts/.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
 # run. A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until named here.
@@ -19,18 +19,18 @@ readers = [
 ]
 
 [lib]
-name = "l7r_os"
+name = "karo_os"
 
 [features]
 # THE REPOSITORY IN MEMORY AND THE FIXTURES (`src/testkit.rs`; feature 491 T38), for the tests of the guard and of the gate alike.
-# `l7r_gate_core`'s `testkit` turns it on, which every gate crate's test
+# `karo_gate_core`'s `testkit` turns it on, which every gate crate's test
 # build names already.
-testkit = ["dep:l7r_git_seam"]
+testkit = ["dep:karo_git_seam"]
 
 [dependencies]
-l7r_text = { path = "../text" }
+karo_text = { path = "../text" }
 # the programs a project lists (F532.T20)
-l7r_project = { path = "../project" }
+karo_project = { path = "../project" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
@@ -40,15 +40,15 @@ fancy-regex = "0.14"
 # a URL's host read as CPython's `urlsplit` reads it, NFKC included (feature 449 T148, `url_host`): the workspace's pin, Unicode 16.0
 unicode-normalization = "=0.1.24"
 # where the tests' git in memory answers, in a build with `testkit` alone (491 T37, S2363)
-l7r_git_seam = { path = "../git_seam", optional = true }
+karo_git_seam = { path = "../git_seam", optional = true }
 
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
 # `default` on, as the crates built beside this one have it, so one build serves both (S1652)
 memchr = "2"
-l7r_held_git = { path = "../held_git" }
-l7r_os = { path = ".", features = ["testkit"] }
+karo_held_git = { path = "../held_git" }
+karo_os = { path = ".", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

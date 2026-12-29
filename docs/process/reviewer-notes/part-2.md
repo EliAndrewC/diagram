@@ -30,8 +30,8 @@ many bytes of the plan builders read into context.
 The GM's words: `F503/rulings-2026-11-27/part-1.md`, "RN-007: His sixth message (2026-11-27, the afternoon after): the MACHINE's resources as metrics - CPU, memory, disk space, disk writes and the file-system journal", from "Okay, that sounds good. And then I guess we".
 
 What the session knows today of where these are and are not recorded (2026-11-27; a starting point, not a design): the clone's
-memory and load sampler (451 T274, `make sampler-start` / `make sampler-report`) writes a JSON line every `L7R_SAMPLE_S` seconds to
-`l7r-events/samples/mem-samples.jsonl` in the git common directory - the cgroup's memory and the load average, nothing per process
+memory and load sampler (451 T274, `make sampler-start` / `make sampler-report`) writes a JSON line every `KARO_SAMPLE_S` seconds to
+`karo-events/samples/mem-samples.jsonl` in the git common directory - the cgroup's memory and the load average, nothing per process
 and no disk; `make disk-audit` reports disk SPACE by area against its budgets when run, keeping no history (it found the build
 cache at 246.8 GB against 100 GB that day, filed as 451 T515); nothing records disk WRITES, I/O wait or the journal's contention
 (jbd2), though the journal was the contended resource on earlier days; CPU is seen only as the load average.

@@ -13,8 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{given_root, parse_with, Spec};
-use l7r_lane_facts::machine_load::{self, Load};
+use karo_gate_core::record::args::{given_root, parse_with, Spec};
+use karo_lane_facts::machine_load::{self, Load};
 use serde_json::Value;
 
 use super::super::events::fixed;
@@ -51,11 +51,11 @@ pub struct Figures {
 // one holds the ones before it; what came after a hand-in is lines of its own (`after`), added where its task is counted.
 #[must_use]
 pub fn tokens(common: &Path, window: (f64, f64)) -> Option<f64> {
-    let text = std::fs::read_to_string(common.join("l7r-events/usage/usage.jsonl")).ok()?;
+    let text = std::fs::read_to_string(common.join("karo-events/usage/usage.jsonl")).ok()?;
     let mut tasks: BTreeMap<String, f64> = BTreeMap::new();
     let lines = text.lines().filter(|l| l.contains("\"tasks\""));
     for v in lines.filter_map(|l| serde_json::from_str::<Value>(l).ok()) {
-        let at = v["utc"].as_str().and_then(l7r_os::iso::parse);
+        let at = v["utc"].as_str().and_then(karo_os::iso::parse);
         let in_window = at.is_some_and(|t| window.0 <= t && t < window.1);
         let Some(total) = v["tokens"]["total"].as_f64().filter(|_| in_window) else {
             continue;
@@ -346,9 +346,9 @@ pub fn render(a: &Figures, b: &Figures) -> String {
     out
 }
 
-const USAGE: &str = "usage: l7r-gate measure compare --a <from>[..<to>] --b <from>[..<to>] [--feature F] [--root R] [--back 48h]   (each end <N>h or an ISO UTC time)";
+const USAGE: &str = "usage: karo-gate measure compare --a <from>[..<to>] --b <from>[..<to>] [--feature F] [--root R] [--back 48h]   (each end <N>h or an ISO UTC time)";
 
-// `l7r-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`), from the root's
+// `karo-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`), from the root's
 // event logs and the transcripts under `projects`; `now` is the time that `<N>h` counts back from.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {

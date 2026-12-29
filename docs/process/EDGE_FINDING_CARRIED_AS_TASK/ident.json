@@ -8,14 +8,14 @@
       "rule": "closed_to_standalone",
       "figures": {
         "works": {
-          "by_hand": "the session: the lines of the tier-cycle agents' transcripts holding both `carried:` and `NOT filed` with `closes it`, `TASK_CAP` or `no single feature`, written since the landing; above 0 is a miss, and with no `deferred` line in l7r-lane/findings.jsonl since the landing it says nothing",
+          "by_hand": "the session: the lines of the tier-cycle agents' transcripts holding both `carried:` and `NOT filed` with `closes it`, `TASK_CAP` or `no single feature`, written since the landing; above 0 is a miss, and with no `deferred` line in karo-lane/findings.jsonl since the landing it says nothing",
           "ongoing": true
         },
         "unbroken": {
-          "by_hand": "the session: `uncarried` lines of l7r-lane/findings.jsonl written since the landing; 3 in the log to 2026-12-09, above 0 is a miss"
+          "by_hand": "the session: `uncarried` lines of karo-lane/findings.jsonl written since the landing; 3 in the log to 2026-12-09, above 0 is a miss"
         },
         "used": {
-          "by_hand": "the session: `deferred` lines of l7r-lane/findings.jsonl since the landing whose task opens `standalone `; none while a review is recorded with a finding on a closed feature's change is a miss"
+          "by_hand": "the session: `deferred` lines of karo-lane/findings.jsonl since the landing whose task opens `standalone `; none while a review is recorded with a finding on a closed feature's change is a miss"
         }
       }
     },

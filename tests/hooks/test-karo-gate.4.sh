@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-l7r-gate.4.sh - the fourth shard of l7r-gate.sh's suite: THE TOOLS FROM DEVELOP (feature 464 T62; scripts/hooks/lib/tool-source.sh).
+# test-karo-gate.4.sh - the fourth shard of karo-gate.sh's suite: THE TOOLS FROM DEVELOP (feature 464 T62; scripts/hooks/lib/tool-source.sh).
 # A scratch checkout in the new shape (476 T69: the coordinator's tree under its `.worktrees/`, the registry naming it, a builder's tree
 # beside it, a `develop` branch) beside two fake cargos - the tree's own build answers
 # `own`, the tools' build answers `develop <the VERSION file it was built from>` - so the redirect, on where `develop` stands and off where it does not,
@@ -20,7 +20,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 checkout() {
   local m=$1
   mkdir -p "$m/scripts/gates" "$m/scripts/hooks/lib" "$m/rust/gate" "$m/.settings"
-  cp "$ROOT/scripts/gates/l7r-gate.sh" "$m/scripts/gates/"
+  cp "$ROOT/scripts/gates/karo-gate.sh" "$m/scripts/gates/"
   cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$m/scripts/hooks/lib/"
   : > "$m/rust/Cargo.toml"; : > "$m/rust/Cargo.lock"; echo v1 > "$m/VERSION"; : > "$m/rust/gate/lib.rs"
   git init -q -b main "$m" && git -C "$m" add -A && git -C "$m" commit -qm base && git -C "$m" branch develop
@@ -46,7 +46,7 @@ develop() {
 cat > "$TMP/cargo-own" <<'EOF'
 #!/usr/bin/env bash
 mkdir -p "$CARGO_TARGET_DIR/tool"
-for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "own $*"\n' > "$CARGO_TARGET_DIR/tool/$b"; chmod +x "$CARGO_TARGET_DIR/tool/$b"; done
+for b in karo-gate karo-rust; do printf '#!/usr/bin/env bash\necho "own $*"\n' > "$CARGO_TARGET_DIR/tool/$b"; chmod +x "$CARGO_TARGET_DIR/tool/$b"; done
 EOF
 # the tools' cargo: a build of what its working directory (the tools' src) holds, each call counted
 cat > "$TMP/cargo-tools" <<'EOF'
@@ -55,18 +55,18 @@ echo build >> "$CALLS"
 [ -e BREAK ] && { echo "error[E0308]: mismatched types" >&2; exit 101; }
 v=$(cat VERSION); check=0; [ -e BADCHECK ] && check=1
 mkdir -p "$CARGO_TARGET_DIR/tool"
-printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit %s\necho "develop %s guard"\n' "$check" "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
-for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
+printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit %s\necho "develop %s guard"\n' "$check" "$v" > "$CARGO_TARGET_DIR/tool/karo-guard"
+for b in karo-gate karo-rust; do printf '#!/usr/bin/env bash\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
 chmod +x "$CARGO_TARGET_DIR/tool/"*
 EOF
 chmod +x "$TMP/cargo-own" "$TMP/cargo-tools"
 TOOLS="$TMP/tools"
-unset L7R_GATE_FRESH  # make hooks-test names its own tree's build so; the cases below say when a call carries it
+unset KARO_GATE_FRESH  # make hooks-test names its own tree's build so; the cases below say when a call carries it
 # a caller's own: with STALE_OK inherited, a tree that edits a tool source ran develop's build where its own was wanted (511 T18, 2026-12-23)
-unset L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS L7R_GATE_TOOLS_AHEAD L7R_GATE_HOOK L7R_GATE_PRINT_FRESH L7R_GATE_OWN_BUILD
-export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" CALLS="$TMP/calls" \
-  L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
-gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
+unset KARO_GATE_STALE_OK KARO_GATE_NO_BUILD KARO_GATE_TOOLS KARO_GATE_TOOLS_AHEAD KARO_GATE_HOOK KARO_GATE_PRINT_FRESH KARO_GATE_OWN_BUILD
+export KARO_TOOLS_DIR="$TOOLS" KARO_TOOLS_CARGO="$TMP/cargo-tools" CALLS="$TMP/calls" \
+  KARO_GATE_TARGET="$TMP/own-target" KARO_GATE_CARGO="$TMP/cargo-own"
+gate() { "$C/scripts/gates/karo-gate.sh" "$@" 2>/dev/null; }
 # settle [sha]: the detached refresh ended. Given the sha a refresh was started for, it first waits (30 s at most) for that refresh's
 # own start - build.log's "building develop's <sha>" line - since the setsid'd refresh can reach the lock after this does, and a lock
 # taken before it says nothing of it (464 T119: case 2 read `own x` once in 21 runs on 2026-11-30)
@@ -88,67 +88,67 @@ is "no develop: the tree's own gate" "own x" "$(gate x)"
 tools on; develop v1
 dev1=$(git -C "$C" rev-parse develop)
 out=$(gate x); settle "$dev1"
-is "staged, none kept yet: the call waits for develop's and builds none of its own" "develop v1 l7r-gate x" "$out"
-is "staged: the refresh built develop's tip" "develop v1 l7r-gate x" "$(gate x)"
-is "staged: the rust verb is develop's l7r-rust" "develop v1 l7r-rust y" "$(gate rust y)"
+is "staged, none kept yet: the call waits for develop's and builds none of its own" "develop v1 karo-gate x" "$out"
+is "staged: the refresh built develop's tip" "develop v1 karo-gate x" "$(gate x)"
+is "staged: the rust verb is develop's karo-rust" "develop v1 karo-rust y" "$(gate rust y)"
 is "staged: built once" 1 "$(calls)"
-is "staged: the good build's id names develop's tip" "{\"commit\": \"$dev1\", \"dirty\": {}}" "$(cat "$TOOLS/good/l7r-gate.build.json")"
+is "staged: the good build's id names develop's tip" "{\"commit\": \"$dev1\", \"dirty\": {}}" "$(cat "$TOOLS/good/karo-gate.build.json")"
 
 # 3. every call of a tree that is no builder's runs develop's: a print-fresh (hooks-test) names it by its commit's folder, a fresh-binary
-# call runs it, and so does a lane's tree with an edit; a builder's runs a kept one (test-l7r-gate.6.sh)
-is "print-fresh: develop's, by its commit" "$TOOLS/good.$dev1/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
+# call runs it, and so does a lane's tree with an edit; a builder's runs a kept one (test-karo-gate.6.sh)
+is "print-fresh: develop's, by its commit" "$TOOLS/good.$dev1/karo-gate" "$(KARO_GATE_PRINT_FRESH=1 gate)"
 L="$M/.worktrees/b1"
-echo edit >> "$L/rust/gate/lib.rs"  # a tree whose tool sources match a good build shares it (461 T213, test-l7r-gate.6.sh)
-is "a builder's tree that edits a tool source: a kept build" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
+echo edit >> "$L/rust/gate/lib.rs"  # a tree whose tool sources match a good build shares it (461 T213, test-karo-gate.6.sh)
+is "a builder's tree that edits a tool source: a kept build" "develop v1 karo-gate x" "$(KARO_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/karo-gate.sh" x 2>/dev/null)"
 git -C "$M" worktree add -q --detach "$M/.worktrees/land" "$(git -C "$L" rev-parse HEAD)" 2>/dev/null; echo edit >> "$M/.worktrees/land/rust/gate/lib.rs"
-is "a lane's tree that edits a tool source: develop's" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
-is "fresh-binary call naming this tree's build: develop's still" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
-is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
+is "a lane's tree that edits a tool source: develop's" "develop v1 karo-gate x" "$(KARO_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/karo-gate.sh" x 2>/dev/null)"
+is "fresh-binary call naming this tree's build: develop's still" "develop v1 karo-gate x" "$(KARO_GATE_FRESH="$TMP/own-target/tool/karo-gate" gate x)"
+is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 karo-gate x" "$(KARO_GATE_FRESH="$TOOLS/good/karo-gate" gate x)"
 # a second checkout's coordinator does not take the tools while the first's stands
 M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"
-L7R_GATE_TARGET="$TMP/c2-target" "$C2/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; settle
+KARO_GATE_TARGET="$TMP/c2-target" "$C2/scripts/gates/karo-gate.sh" x > /dev/null 2>&1; settle
 is "a second checkout: the tools stay the first's coordinator's" "$C" "$(cat "$TOOLS/on")"
-# 4. the runners' query and run (L7R_GATE_TOOLS=1) are the tools', from any tree of the checkout
-is "a runner's query from a builder's tree: the tools' binary" "$TOOLS/good/l7r-gate" "$(L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$L/scripts/gates/l7r-gate.sh" 2>/dev/null)"
-is "a runner's run from a builder's tree: develop's" "develop v1 l7r-gate lane" "$(L7R_GATE_TOOLS=1 "$L/scripts/gates/l7r-gate.sh" lane 2>/dev/null)"
+# 4. the runners' query and run (KARO_GATE_TOOLS=1) are the tools', from any tree of the checkout
+is "a runner's query from a builder's tree: the tools' binary" "$TOOLS/good/karo-gate" "$(KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 "$L/scripts/gates/karo-gate.sh" 2>/dev/null)"
+is "a runner's run from a builder's tree: develop's" "develop v1 karo-gate lane" "$(KARO_GATE_TOOLS=1 "$L/scripts/gates/karo-gate.sh" lane 2>/dev/null)"
 
 # 5. develop that does not compile: the runners' query waits for it, it is kept off, the last good build stays in use, one line says
 # so once, and it is not built again until develop moves
 develop v2 BREAK; dev2=$(git -C "$C" rev-parse develop)
-is "broken develop: the query waits and names the last good build" "$TOOLS/good/l7r-gate" "$(L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate)"
-is "broken develop: still v1's" "develop v1 l7r-gate x" "$(gate x)"
+is "broken develop: the query waits and names the last good build" "$TOOLS/good/karo-gate" "$(KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 gate)"
+is "broken develop: still v1's" "develop v1 karo-gate x" "$(gate x)"
 is "broken develop: stamped failed" "$dev2" "$(cat "$TOOLS/failed")"
-err=$(L7R_GATE_TOOLS=1 "$C/scripts/gates/l7r-gate.sh" x 2>&1 >/dev/null)
+err=$(KARO_GATE_TOOLS=1 "$C/scripts/gates/karo-gate.sh" x 2>&1 >/dev/null)
 is "broken develop: one line says so (said already by the call before)" "" "$err"
 develop v2b BREAK
-err=$(L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$C/scripts/gates/l7r-gate.sh" 2>/dev/null >/dev/null; "$C/scripts/gates/l7r-gate.sh" x 2>&1 >/dev/null)
+err=$(KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 "$C/scripts/gates/karo-gate.sh" 2>/dev/null >/dev/null; "$C/scripts/gates/karo-gate.sh" x 2>&1 >/dev/null)
 case $err in *"did not build"*"kept off: the tools stay on develop's ${dev1:0:10}"*) is "broken develop: the notice" ok ok ;; *) is "broken develop: the notice" "...kept off..." "$err" ;; esac
-is "broken develop: the notice said once" "" "$("$C/scripts/gates/l7r-gate.sh" x 2>&1 >/dev/null)"
+is "broken develop: the notice said once" "" "$("$C/scripts/gates/karo-gate.sh" x 2>&1 >/dev/null)"
 n=$(calls); gate x >/dev/null; gate x >/dev/null; settle
 is "broken develop: not built again until develop moves" "$n" "$(calls)"
 
 # 6. a build that fails the guard's self-check is kept off the same way
 develop v3 BADCHECK
-L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate >/dev/null
-is "self-check failed: v1's still" "develop v1 l7r-gate x" "$(gate x)"
-case $(cat "$TOOLS/build.log") in *"failed l7r-guard --self-check"*) is "self-check failed: said" ok ok ;; *) is "self-check failed: said" said "$(tail -2 "$TOOLS/build.log")" ;; esac
+KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 gate >/dev/null
+is "self-check failed: v1's still" "develop v1 karo-gate x" "$(gate x)"
+case $(cat "$TOOLS/build.log") in *"failed karo-guard --self-check"*) is "self-check failed: said" ok ok ;; *) is "self-check failed: said" said "$(tail -2 "$TOOLS/build.log")" ;; esac
 
 # 7. a good develop again: the tools move, and a file develop did not change keeps its time (no full rebuild)
 was=$(stat -c %Y.%y "$TOOLS/src/rust/Cargo.toml")
 develop v4
-L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate >/dev/null
-is "good develop: the tools move" "develop v4 l7r-gate x" "$(gate x)"
+KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 gate >/dev/null
+is "good develop: the tools move" "develop v4 karo-gate x" "$(gate x)"
 is "good develop: an unchanged file is not rewritten" "$was" "$(stat -c %Y.%y "$TOOLS/src/rust/Cargo.toml")"
 [ -e "$TOOLS/src/BADCHECK" ]; is "good develop: a file develop removed is removed" 1 $?
 
-# 7b. promotion's query (`L7R_GATE_TOOLS_AHEAD=1`) names the kept build at once, `owed` on a second line, and develop's own once it is there;
+# 7b. promotion's query (`KARO_GATE_TOOLS_AHEAD=1`) names the kept build at once, `owed` on a second line, and develop's own once it is there;
 # validation's, without that word, waits (above)
 dev4=$(git -C "$C" rev-parse develop); develop v5; dev5=$(git -C "$C" rev-parse develop)
-ahead() { L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 L7R_GATE_TOOLS_AHEAD=1 gate | tr '\n' ' '; }
+ahead() { KARO_GATE_TOOLS=1 KARO_GATE_PRINT_FRESH=1 KARO_GATE_TOOLS_AHEAD=1 gate | tr '\n' ' '; }
 exec 7> "$TOOLS/lock"; flock 7  # the refresh held at its start
-is "promotion's query: the kept build, develop's owed" "$TOOLS/good.$dev4/l7r-gate owed " "$(ahead 7>&-)"
+is "promotion's query: the kept build, develop's owed" "$TOOLS/good.$dev4/karo-gate owed " "$(ahead 7>&-)"
 exec 7>&-; settle "$dev5"
-is "promotion's query, once it is built: develop's, nothing owed" "$TOOLS/good.$dev5/l7r-gate " "$(ahead)"
+is "promotion's query, once it is built: develop's, nothing owed" "$TOOLS/good.$dev5/karo-gate " "$(ahead)"
 
 # 8. develop gone: the tools go off and every call is its tree's own again
 tools off
@@ -156,11 +156,11 @@ is "develop gone: the tree's own gate" "own x" "$(gate x)"
 [ -e "$TOOLS/on" ]; is "develop gone: the tools are off" 1 $?
 tools on
 
-# 9. THE LAYOUT IS THE RESOLVER'S (feature 463 T071): tool-source.sh is `l7r-gate.sh layout`'s own launcher, so it reads the files the
+# 9. THE LAYOUT IS THE RESOLVER'S (feature 463 T071): tool-source.sh is `karo-gate.sh layout`'s own launcher, so it reads the files the
 # resolver reads itself - and its every answer is pinned here to the real gate's `layout switch-home` and `layout common`, asked in the
 # tree (the tree's own build, the fixture's seams off), in a checkout whose trees stand under `.worktrees/`, the registry naming the
 # coordinator's tree. (The clone shape's and the silent registry's cases went with 476 T69: no tree stands in that shape.)
-lay() { (cd "$1" && env -u L7R_GATE_TARGET -u L7R_GATE_CARGO -u L7R_TOOLS_DIR -u L7R_TOOLS_CARGO "$ROOT/scripts/gates/l7r-gate.sh" layout "$2" </dev/null); }
+lay() { (cd "$1" && env -u KARO_GATE_TARGET -u KARO_GATE_CARGO -u KARO_TOOLS_DIR -u KARO_TOOLS_CARGO "$ROOT/scripts/gates/karo-gate.sh" layout "$2" </dev/null); }
 ts() { (. "$C/scripts/hooks/lib/tool-source.sh"; tools_clone_of "$1"; printf '%s %s' "$TOOLS_CLONE" "$TOOLS_COMMON"); }
 want() { printf '%s %s' "$(lay "$1" switch-home)" "$(lay "$1" common)"; }
 N="$TMP/n"; git init -q -b main "$N" && git -C "$N" commit -q --allow-empty -m base && git -C "$N" branch develop
@@ -194,7 +194,7 @@ is "an 'on' naming another checkout's standing coordinator's tree (a .git file) 
 # coordinator holds nothing: here the second checkout's, its coordinator held beside a task.
 sed -i 's/"coordinator"/"coordinator",\n        "T9"/' "$M2/.git/builder-pool.json"
 # (the switch home holds the launcher, as every tree of the tools' own project does: one without it is another project's, S2833)
-mkdir -p "$CO/scripts/gates"; : > "$CO/scripts/gates/l7r-gate.sh"
+mkdir -p "$CO/scripts/gates"; : > "$CO/scripts/gates/karo-gate.sh"
 T10="$TMP/t10"; mkdir -p "$T10"; printf '%s\n' "$C2" > "$T10/on"; git -C "$N" rev-parse develop > "$T10/failed"
 ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO" )
 is "the switch home takes 'on' from a standing tree its registry no longer names coordinator" "$CO" "$(cat "$T10/on")"
@@ -202,43 +202,43 @@ is "the switch home takes 'on' from a standing tree its registry no longer names
 # every session on a tool that did not know the new layout. Until a build of the switch home's develop passes, each tree runs its own.
 dn=$(git -C "$N" rev-parse develop); old=0000000000000000000000000000000000000001
 mkdir -p "$T10/good.$old"; printf '%s\n' "$old" > "$T10/good.$old/commit"; printf '%s\n' "$C2" > "$T10/good.$old/clone"
-printf '#!/usr/bin/env bash\n' > "$T10/good.$old/l7r-gate"; chmod +x "$T10/good.$old/l7r-gate"; ln -sfn "good.$old" "$T10/good"
+printf '#!/usr/bin/env bash\n' > "$T10/good.$old/karo-gate"; chmod +x "$T10/good.$old/karo-gate"; ln -sfn "good.$old" "$T10/good"
 printf '%s\n' "$C2" > "$T10/on"; printf '%s\n' "$dn" > "$T10/failed"  # (no refresh started: develop's tip stamped failed)
-got=$(. "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO"; tools_use "$CO" l7r-gate; printf %s "$TOOLS_BIN")
+got=$(. "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO"; tools_use "$CO" karo-gate; printf %s "$TOOLS_BIN")
 is "'on' taken from another tree: that tree's good build is not served" "" "$got"
 is "...'on' is the switch home's" "$CO" "$(cat "$T10/on")"
 # a good build of the very commit the switch home's develop holds is the same program: it is served, and stamped the switch home's
 mkdir -p "$T10/good.$dn"; printf '%s\n' "$dn" > "$T10/good.$dn/commit"; printf '%s\n' "$C2" > "$T10/good.$dn/clone"
-printf '#!/usr/bin/env bash\n' > "$T10/good.$dn/l7r-gate"; chmod +x "$T10/good.$dn/l7r-gate"; ln -sfn "good.$dn" "$T10/good"
-got=$(. "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO"; tools_use "$CO" l7r-gate; printf %s "$TOOLS_BIN")
-is "a good build of the switch home's develop tip: served" "$T10/good/l7r-gate" "$got"
+printf '#!/usr/bin/env bash\n' > "$T10/good.$dn/karo-gate"; chmod +x "$T10/good.$dn/karo-gate"; ln -sfn "good.$dn" "$T10/good"
+got=$(. "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO"; tools_use "$CO" karo-gate; printf %s "$TOOLS_BIN")
+is "a good build of the switch home's develop tip: served" "$T10/good/karo-gate" "$got"
 is "...and stamped the switch home's" "$CO" "$(cat "$T10/good/clone" 2>/dev/null)"
 # the refresh stamps the switch home it built from (case 2's build, the coordinator's tree above)
 is "the refresh stamps its build with the switch home it came from" "$C" "$(cat "$TOOLS/good/clone" 2>/dev/null)"
 
 # 11. THE REFRESH TAKES THE RESERVED TOKENS (477 T689; 477 T707): develop's tool refresh is on the critical path - at ~03:31Z
 # 2026-12-17 the lane's runner waited 6+ minutes on the tools lock while it compiled at a wide slot's -j 3 - so it joins the token
-# pool (`slot/pool.rs`) as a critical run does, on the reserved token-0, with no fixed -j; `L7R_BUILD_TOKENS=0` is cargo's own
+# pool (`slot/pool.rs`) as a critical run does, on the reserved token-0, with no fixed -j; `KARO_BUILD_TOKENS=0` is cargo's own
 # Asserts COMPILER_PLACES_SHARED.awaited_is_critical.
 cat > "$TMP/cargo-jobs" <<'EOS'
 #!/usr/bin/env bash
-t=held; flock -n "$L7R_BUILD_SLOT_DIR/token-0" true 2>/dev/null && t=free
+t=held; flock -n "$KARO_BUILD_SLOT_DIR/token-0" true 2>/dev/null && t=free
 echo "jobs=${CARGO_BUILD_JOBS:-unset} token-0=$t flags=${CARGO_MAKEFLAGS:+set}" >> "$JOBS_LOG"
 exec "$CARGO_TOOLS" "$@"
 EOS
 chmod +x "$TMP/cargo-jobs"
-export L7R_MEM_CGROUP="$TMP/no-cgroup"  # the machine's own limit, lowered or not, is no part of these cases (489 T76)
+export KARO_MEM_CGROUP="$TMP/no-cgroup"  # the machine's own limit, lowered or not, is no part of these cases (489 T76)
 develop v11; d11=$(git -C "$C" rev-parse develop)
 refresh_jobs() { # [VAR=value ...]: one refresh of develop's tip in a fresh tools directory under a scratch slot directory; its cargo's -j
   local t="$TMP/t11"; rm -rf "$t" "$TMP/jobs.log"; mkdir -p "$t"
-  ( unset L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_SLOT_HELD CARGO_MAKEFLAGS; . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export "$@" L7R_BUILD_SLOT_DIR="$TMP/slots11" JOBS_LOG="$TMP/jobs.log" \
-    CARGO_TOOLS="$TMP/cargo-tools" L7R_TOOLS_CARGO="$TMP/cargo-jobs"; tools_refresh "$C" "$d11" > /dev/null 2>&1 )
+  ( unset KARO_BUILD_TOKENS KARO_BUILD_TOKENS_RESERVED KARO_BUILD_CRITICAL KARO_BUILD_SLOT_HELD CARGO_MAKEFLAGS; . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export "$@" KARO_BUILD_SLOT_DIR="$TMP/slots11" JOBS_LOG="$TMP/jobs.log" \
+    CARGO_TOOLS="$TMP/cargo-tools" KARO_TOOLS_CARGO="$TMP/cargo-jobs"; tools_refresh "$C" "$d11" > /dev/null 2>&1 )
   tail -n 1 "$TMP/jobs.log" 2>/dev/null
 }
-is "the refresh: on the reserved token, no fixed -j" "jobs=unset token-0=held flags=set" "$(refresh_jobs L7R_BUILD_JOBS=3)"
-is "the refresh: the old critical knob is read no more" "jobs=unset token-0=held flags=set" "$(refresh_jobs L7R_BUILD_JOBS_CRITICAL=5)"
-is "the refresh: no pool is cargo's own" "jobs=unset token-0=free flags=" "$(refresh_jobs L7R_BUILD_TOKENS=0)"
-is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "$("$TMP/t11/good/l7r-gate" x 2>/dev/null)"
+is "the refresh: on the reserved token, no fixed -j" "jobs=unset token-0=held flags=set" "$(refresh_jobs KARO_BUILD_JOBS=3)"
+is "the refresh: the old critical knob is read no more" "jobs=unset token-0=held flags=set" "$(refresh_jobs KARO_BUILD_JOBS_CRITICAL=5)"
+is "the refresh: no pool is cargo's own" "jobs=unset token-0=free flags=" "$(refresh_jobs KARO_BUILD_TOKENS=0)"
+is "the refresh: still built and made the good build" "develop v11 karo-gate x" "$("$TMP/t11/good/karo-gate" x 2>/dev/null)"
 
 # 12. DEVELOP'S REFRESH TAKES THE CRITICAL SLOT (497 T11): promotion and validation both stand until it ends, and on 2026-12-19 it
 # waited 780 s, then 1200 s, for one of the four wide and room slots behind builders' builds, `critical-0` free beside them. Every
@@ -258,9 +258,9 @@ release12() { kill "${HELD12[@]}" 2>/dev/null; wait "${HELD12[@]}" 2>/dev/null; 
 # mark's `slot`, whether it waited and whether cargo ran
 built12() {
   local t="$TMP/t12" out; rm -rf "$t" "$TMP/jobs.log" "$S12/holds.jsonl"; mkdir -p "$t"; : > "$S12/critical-0"
-  out=$( unset L7R_BUILD_TOKENS L7R_BUILD_TOKENS_RESERVED L7R_BUILD_CRITICAL L7R_BUILD_SLOT_HELD L7R_BUILD_SLOTS L7R_BUILD_SLOTS_ROOM L7R_BUILD_SLOTS_CRITICAL CARGO_MAKEFLAGS L7R_BUILD_POLICY
-    . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export L7R_BUILD_POLICY="${3:-}" L7R_BUILD_SLOT_CEILING=0 L7R_BUILD_SLOT_DIR="$S12" JOBS_LOG="$TMP/jobs.log" \
-    CARGO_TOOLS="$TMP/cargo-tools" L7R_TOOLS_CARGO="$TMP/cargo-jobs"; "$1" "$C" "$2" 2>&1 )
+  out=$( unset KARO_BUILD_TOKENS KARO_BUILD_TOKENS_RESERVED KARO_BUILD_CRITICAL KARO_BUILD_SLOT_HELD KARO_BUILD_SLOTS KARO_BUILD_SLOTS_ROOM KARO_BUILD_SLOTS_CRITICAL CARGO_MAKEFLAGS KARO_BUILD_POLICY
+    . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$t; export KARO_BUILD_POLICY="${3:-}" KARO_BUILD_SLOT_CEILING=0 KARO_BUILD_SLOT_DIR="$S12" JOBS_LOG="$TMP/jobs.log" \
+    CARGO_TOOLS="$TMP/cargo-tools" KARO_TOOLS_CARGO="$TMP/cargo-jobs"; "$1" "$C" "$2" 2>&1 )
   printf 'critical-0=%s mark=%s waited=%s cargo=%s' "$([ -s "$S12/critical-0" ] && echo signed || echo empty)" \
     "$(sed -n 's/.*"slot":"\([^"]*\)".*/\1/p' "$S12/holds.jsonl" 2>/dev/null | tail -n 1)" \
     "$(case $out in *"on a build slot"*) echo yes ;; *) echo no ;; esac)" "$(grep -c . "$TMP/jobs.log" 2>/dev/null)"
@@ -276,5 +276,5 @@ is "develop's refresh, every token past the reserve held: on the reserved token-
   "$(built12 tools_refresh "$d11") $(grep -o 'token-0=[a-z]*' "$TMP/jobs.log")"
 release12
 
-[ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"
+[ "$FAILED" -eq 0 ] && echo "test-karo-gate.4.sh: all passed"
 exit "$FAILED"

@@ -187,7 +187,7 @@ mod tests {
         free_mib, live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S,
         FULL, USED,
     };
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
     use std::time::{Duration, SystemTime};
 
     const GIB: u64 = 1 << 30;
@@ -311,7 +311,7 @@ mod tests {
         assert_eq!(free_mib(&cg, &slots, late), Some(5 * 1024));
     }
 
-    // The room and the stall a start asks, the settings' defaults (`l7r_lane::tiers::start_room`).
+    // The room and the stall a start asks, the settings' defaults (`karo_lane::tiers::start_room`).
     const SET: (u64, u32) = (2560, 10);
 
     // Catches a builder started into a container short of memory, or none started where its figures cannot be read.

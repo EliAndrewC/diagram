@@ -2,7 +2,7 @@
 
 use super::touching;
 use crate::record::testkit::{before_the_move, held, move_map_data, record, WELL};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn names(of: &[&str]) -> Vec<String> {
     of.iter().map(|n| (*n).to_owned()).collect()

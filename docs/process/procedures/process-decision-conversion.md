@@ -5,7 +5,7 @@ process decision's directory, `docs/process/<IDENT>/`, into the format `docs/pro
 session closing such a task.
 
 Feature 485 T01 (spec US2 scenarios 1-3, FR-005, FR-006; plan D2, D4, D6, D7, D9). The three parts below are read by
-`l7r_records::procedure` (485 T02): the `## ` headings in this order, the `replaces:` line under the first, a checklist step a
+`karo_records::procedure` (485 T02): the `## ` headings in this order, the `replaces:` line under the first, a checklist step a
 list line and its pitfall a nested line under it. A task of this kind skips the plan section, its Approach block, `make decide`
 and the plan review; the close-out below is what replaces the plan review's judgment and the default's close (spec US1
 scenarios 4 and 5). The lane's mechanical checks (`make quick`, the batch gate) stand as for every task. The figures are 483
@@ -48,14 +48,14 @@ citation task is briefed after; the close-out's runs then judge the citations, n
 earlier conversion's text, not the citations (`docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`).
 `make builder-brief` holds it (485 T44): a task's first brief on an ident already in the new layout is refused until the run's
 passing reply, or the round arbiter's ruling on the format trigger, is saved as `<IDENT>-verdict.md` beside its bundle under
-`<git common dir>/l7r-process-format/<run>/`; the refusal names the run. Pitfall: 485 T39's brief passed `COORDINATOR_KEPT_AWAKE`
+`<git common dir>/karo-process-format/<run>/`; the refusal names the run. Pitfall: 485 T39's brief passed `COORDINATOR_KEPT_AWAKE`
 with no bundle ever written for it, so its close-out judged the old text with the citations (T42).
 
 ## Working checklist
 
 <!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->
 
-- List the sources before reading any, in the source notes: `<git common dir>/l7r-handoffs/<feature>-<task>-sources.md`
+- List the sources before reading any, in the source notes: `<git common dir>/karo-handoffs/<feature>-<task>-sources.md`
   (process-format.md's `source_notes`; 477 T410), a bullet a source - the commit, the feature and task with its spec, plan or
   research item, the ruling, the file - with its path and its BYTES (`wc -c <files>`; `make plan-section T= F= | wc -c` for a
   plan section). One over 10,000 bytes (a GUESS) is marked `by grep` and never read whole, the ident's own `decision.md` and
@@ -83,7 +83,7 @@ with no bundle ever written for it, so its close-out judged the old text with th
   - Pitfall: trial 6's first builder (495 T23) read for 5 minutes, 98 result blocks in batches of up to 30 KB, three source
     files and the 449 plan sections whole, reached 318,876 tokens and lost the one command that would have written the
     directory; a second builder started from its handoff.
-- Run the cheap checks first: `scripts/gates/l7r-gate.sh check process-idents --delta .`, which writes a missing or stale
+- Run the cheap checks first: `scripts/gates/karo-gate.sh check process-idents --delta .`, which writes a missing or stale
   `refs.json` itself (516 T19), then `make doc-checks`: every check of quick but its engine build, which a light tree refuses, its text, size and
   ident checks first, so a red on them comes back in seconds (477 T409, 500 T35). Where a citing comment in a
   crate changed, `make builder-checks CRATE="<that crate>"` after.

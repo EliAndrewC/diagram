@@ -1,12 +1,12 @@
 // The feature report a closing tick asks for is written only where the tasks are the feature's last open boxes and no report.md
 // stands; a writer's refusal is said.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, held_repo, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, held_repo, put};
+use karo_os::tempdir::TempDir;
 
 use super::{finish, unclosed, written};
 

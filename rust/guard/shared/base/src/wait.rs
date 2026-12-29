@@ -10,12 +10,12 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use l7r_text::shape::{
+use karo_text::shape::{
     blank_text_bodies, run_by_interpreter, shell_quoted_spans, strip_quotes, DELIMITER,
 };
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 macro_rules! pattern {
@@ -95,7 +95,7 @@ pattern!(
 // older session may still hold; plain, or escaped for the quotes it stands in
 pattern!(
     CEILING_CLAUSE,
-    r#"\s(?:\|\||&&) \{ \[ \\*"(?:\\*\$SECONDS|\\*\$\(\( \\*\$\(date \+%s\) - \\*\$\{L7R_WAIT_T0:=\\*\$\(date \+%s\)\} \)\))\\*" -(?:ge|lt) \d+ \] (?:&&|\|\|) \{ echo \\*"WAIT TIMED OUT[^"]*"; exit 4; \}; \}"#
+    r#"\s(?:\|\||&&) \{ \[ \\*"(?:\\*\$SECONDS|\\*\$\(\( \\*\$\(date \+%s\) - \\*\$\{KARO_WAIT_T0:=\\*\$\(date \+%s\)\} \)\))\\*" -(?:ge|lt) \d+ \] (?:&&|\|\|) \{ echo \\*"WAIT TIMED OUT[^"]*"; exit 4; \}; \}"#
 );
 // The proof-of-life clause `proof_of_life` adds, plain or escaped for the quotes it stands in. It is the guard's own, so a wait
 // that has it is still a file watch: the guard's rewrite, given back as a new call, must not be refused as a busy-wait
@@ -141,8 +141,8 @@ pattern!(BARE_NUMBER, r"(?<![\w./=-])(\d+)(?![\w./])");
 pub const WAIT_CEILING_S: u64 = 90 * 60;
 const TIMED_OUT: &str = "WAIT TIMED OUT";
 // The seconds since a ceiled wait's first loop test, in POSIX shell: bash's `$SECONDS` is empty under `sh -c` (dash), where a ceiling
-// that used it would only print an error on every loop and never fire. `L7R_WAIT_T0` is set on the first test.
-const ELAPSED_S: &str = "$(( $(date +%s) - ${L7R_WAIT_T0:=$(date +%s)} ))";
+// that used it would only print an error on every loop and never fire. `KARO_WAIT_T0` is set on the first test.
+const ELAPSED_S: &str = "$(( $(date +%s) - ${KARO_WAIT_T0:=$(date +%s)} ))";
 
 fn found(p: &Regex, text: &str) -> bool {
     p.is_match(text).unwrap_or(false)
@@ -620,7 +620,7 @@ pub fn self_matching(cmd: &str) -> Vec<String> {
         .iter()
         .map(|c| c.get(4).map_or("", |m| m.as_str()))
         .filter(|pat| !pat.contains('$') && !pat.trim().is_empty())
-        .filter(|pat| l7r_text::regex::build(pat).is_ok_and(|p| found(&p, cmd)))
+        .filter(|pat| karo_text::regex::build(pat).is_ok_and(|p| found(&p, cmd)))
         .map(str::to_owned)
         .collect()
 }

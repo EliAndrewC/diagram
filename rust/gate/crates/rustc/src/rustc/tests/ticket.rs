@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime};
 
-use l7r_base::poll::until;
+use karo_base::poll::until;
 
 use super::borrow::none;
 use super::pool::pool_at;
@@ -149,7 +149,7 @@ fn a_waiter_holds_back_no_call_of_another_kind() {
     assert!(long.take_first(None).0.is_some());
 }
 
-// The shell's builds stand in the same line, so they name a kind in the same words: `tests/hooks/test-l7r-gate.18.sh` holds these four.
+// The shell's builds stand in the same line, so they name a kind in the same words: `tests/hooks/test-karo-gate.18.sh` holds these four.
 // Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 #[test]
 fn a_kind_is_named_as_the_shell_names_it() {
@@ -164,9 +164,9 @@ fn a_kind_is_named_as_the_shell_names_it() {
     let critical = limited(Pool::of(&none, &dir, true).unwrap());
     assert_eq!(critical.kind(), "wait-2-0-0-8-111-");
     let by_hand = |k: &str| match k {
-        "L7R_BUILD_TOKENS" => Some("4".to_owned()),
-        "L7R_BUILD_TOKENS_RESERVED" => Some("9".to_owned()),
-        "L7R_BUILD_POLICY" => Some("places".to_owned()),
+        "KARO_BUILD_TOKENS" => Some("4".to_owned()),
+        "KARO_BUILD_TOKENS_RESERVED" => Some("9".to_owned()),
+        "KARO_BUILD_POLICY" => Some("places".to_owned()),
         _ => None,
     };
     let set = Pool::of(&by_hand, &dir, false).unwrap();
@@ -245,7 +245,7 @@ fn a_waiter_starts_on_no_token_past_a_lowered_count_and_marks_its_wait_anew() {
     let long = Pool::of(&none, &dir, false)
         .unwrap()
         .following(&none, false);
-    let by_hand = |k: &str| (k == "L7R_BUILD_TOKENS").then(|| "8".to_owned());
+    let by_hand = |k: &str| (k == "KARO_BUILD_TOKENS").then(|| "8".to_owned());
     let set = Pool::of(&by_hand, &dir, false).unwrap();
     let set = set.following(&by_hand, false);
     let comes =

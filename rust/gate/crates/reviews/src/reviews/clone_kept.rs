@@ -11,16 +11,16 @@ use std::path::Path;
 use std::process::Command;
 
 // Where the kept commits stand, each under its full id. Shared by every tree, so a commit outlives the tree it was made in.
-pub const PREFIX: &str = "refs/l7r/unfiled/";
+pub const PREFIX: &str = "refs/karo/unfiled/";
 
 // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept
 // Where the git hook `scripts/git-hooks/post-checkout` keeps a commit that a checkout took the coordinator's tree or a paperwork tree
 // off while `staging` lacked it. A hand may have left it on purpose, so a filing names it and does not file it.
-pub const LEFT: &str = "refs/l7r/left/";
+pub const LEFT: &str = "refs/karo/left/";
 
 // `git -C tree args`: its trimmed stdout where it succeeded.
 fn git(tree: &Path, args: &[&str]) -> Option<String> {
-    let ran = l7r_os::spawn::output(Command::new("git").arg("-C").arg(tree).args(args)).ok()?;
+    let ran = karo_os::spawn::output(Command::new("git").arg("-C").arg(tree).args(args)).ok()?;
     let out = String::from_utf8_lossy(&ran.stdout).trim().to_owned();
     ran.status.success().then_some(out)
 }

@@ -7,12 +7,12 @@ use std::time::{Duration, SystemTime};
 use serde_json::{json, Value};
 
 use super::{cli, decide, judge, last_type, next_turn, report, scan, Limits, Look, SHARES};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
-fn dir(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-stall-{tag}"));
+fn dir(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-stall-{tag}"));
     let d = root.join("sess/subagents");
     std::fs::create_dir_all(&d).unwrap();
     root.hold(d)
@@ -211,8 +211,8 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&["pending", at])).stdout, "w\n");
     assert_eq!(cli(&args(&["ack", "/proc/nope/x", "i"])).code, 1);
     // the test thread's own environment, not the process's
-    l7r_text::env::set("AGENT_WATCH_TICKS", "2");
-    l7r_text::env::set("AGENT_TICK_S", "0");
+    karo_text::env::set("AGENT_WATCH_TICKS", "2");
+    karo_text::env::set("AGENT_TICK_S", "0");
     assert_eq!(cli(&args(&["watch", at])).code, 0);
     assert_eq!(cli(&args(&["ack", at])).code, 2);
     assert_eq!(cli(&args(&[])).code, 2);
@@ -226,7 +226,7 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
     let p = d.join("agent-big.jsonl");
     let body = format!("{{\"x\":\"{}\"}}\n", "y".repeat(100));
     std::fs::write(&p, format!("{}{{\"type\":\"user\"}}\n", body.repeat(2_000))).unwrap();
-    let (line, read) = l7r_os::transcript::last_line(&p).unwrap();
+    let (line, read) = karo_os::transcript::last_line(&p).unwrap();
     assert_eq!(line, b"{\"type\":\"user\"}");
     assert!(read <= 4_096, "read {read} bytes");
 }

@@ -1,7 +1,7 @@
 // The dispatch tests' stand: a repository, the processes the runner starts and the shells it asks, all described in memory, so that a
 // test starts no program and waits on no clock.
 //
-// - The repository is `l7r_gate_task_tree::told`'s: git's answers are values.
+// - The repository is `karo_gate_task_tree::told`'s: git's answers are values.
 // - A script (a stub written by [`script`], or the words after `sh -c`) is read by [`sh::Sh`], which knows the few commands these
 //   fixtures use and stops the test at any other.
 // - An agent `dispatch::start_with` would start is run by the same reader to its first `sleep` or `wait`, its output already in its
@@ -22,10 +22,10 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use l7r_gate_task_tree::told::{self, Told};
-use l7r_os::signal::{Target, SIGKILL};
-use l7r_os::spawn::{answering, Answers};
-use l7r_os::tempdir::TempDir;
+use karo_gate_task_tree::told::{self, Told};
+use karo_os::signal::{Target, SIGKILL};
+use karo_os::spawn::{answering, Answers};
+use karo_os::tempdir::TempDir;
 
 pub mod sh;
 
@@ -74,7 +74,7 @@ impl Table {
         let at = self.at(p.pid);
         std::fs::create_dir_all(&at).unwrap();
         // the fields after the state: parent, group, session, then up to the 22nd, the start in ticks since the boot
-        let ticks = (l7r_os::iso::now() - BOOTED) * 100.0;
+        let ticks = (karo_os::iso::now() - BOOTED) * 100.0;
         let zeros = "0 ".repeat(15);
         let stat = format!(
             "{} (described) S {} {} {} {zeros}{ticks:.0} 0\n",
@@ -209,12 +209,12 @@ fn answers(inner: Option<Rc<Answers>>) -> Rc<Answers> {
 }
 
 // What `program args` run in `dir` answers in the stand in force; none where none is in force and it is to be started.
-pub fn asked(dir: &Path, program: &str, args: &[&str]) -> Option<l7r_os::tool::Said> {
+pub fn asked(dir: &Path, program: &str, args: &[&str]) -> Option<karo_os::tool::Said> {
     in_force()?;
     let mut sh = sh::Sh::of(Command::new(program).args(args).current_dir(dir)).unwrap();
     sh.run_program();
     let text = |t: &str| t.trim_end_matches('\n').to_owned();
-    Some(l7r_os::tool::Said {
+    Some(karo_os::tool::Said {
         code: sh.status,
         out: text(&sh.out),
         err: text(&sh.err),
@@ -260,7 +260,7 @@ pub fn over(told: Told) -> Stand {
 
 // Every unread owed line under `common`, those that owe nothing too, which no wake says: a test of a line's words reads it here.
 pub fn unread(common: &Path) -> Vec<String> {
-    let all = l7r_lane::lane_wake::take_unread_split(common);
+    let all = karo_lane::lane_wake::take_unread_split(common);
     all.into_iter().map(|(line, _)| line).collect()
 }
 
@@ -283,7 +283,7 @@ pub fn dir(tag: &str) -> Stand {
 pub fn git(dir: &Path, args: &[&str]) -> String {
     let mut c = Command::new("git");
     c.arg("-C").arg(dir).args(args);
-    let o = l7r_gate_core::spawn::output(&mut c).unwrap();
+    let o = karo_gate_core::spawn::output(&mut c).unwrap();
     String::from_utf8_lossy(&o.stdout).trim().to_owned()
 }
 
@@ -304,7 +304,7 @@ pub fn standing(all: &[&[&str]], mark: &str, tree: &Path) -> u32 {
     let words = |one: &&[&str]| one.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
     let (first, below) = all.split_first().unwrap();
     let mut sh = sh::Sh::default();
-    let marker = (l7r_lane_facts::agent::ENV, mark);
+    let marker = (karo_lane_facts::agent::ENV, mark);
     sh.env.insert(marker.0.to_owned(), marker.1.to_owned());
     sh.cwd = tree.to_path_buf();
     sh.blocked = Some(words(first));
@@ -324,14 +324,14 @@ pub fn lingering(mark: &str) -> u32 {
 
 // Whether the process `pid` stands with the agent's marker `mark`.
 pub fn lives(pid: u32, mark: &str) -> bool {
-    l7r_lane_facts::agent::lives(&super::proc(), u64::from(pid), mark)
+    karo_lane_facts::agent::lives(&super::proc(), u64::from(pid), mark)
 }
 
 // A shell on `text` with the agent's marker `mark`, begun in `tree` ([`begin`]); its process id.
 pub fn shell(text: &str, mark: &str, tree: &Path) -> u32 {
     let mut c = Command::new("sh");
     c.args(["-c", text]).current_dir(tree);
-    begin(c.env(l7r_lane_facts::agent::ENV, mark))
+    begin(c.env(karo_lane_facts::agent::ENV, mark))
 }
 
 // The script `text` at `path`, for the stand to read. It is no executable file, so nothing can start it.

@@ -70,7 +70,7 @@ fn runs(lines: &[Value], tier: &Tier) -> Vec<(f64, f64, f64)> {
     firsts(lines, tier)
         .into_iter()
         .filter_map(|l| {
-            let at = l7r_os::iso::parse(l["utc"].as_str()?)?;
+            let at = karo_os::iso::parse(l["utc"].as_str()?)?;
             let n = *carried.get(l[tier.id].as_str()?)?;
             #[expect(clippy::cast_precision_loss, reason = "the changes of a run")]
             let n = n as f64;
@@ -119,7 +119,7 @@ pub fn climb(lines: &[Value], log: &[Value], tier: &Tier, now: f64) -> Option<Fi
     };
     let line = format!(
         "watchdog: {}'s usual time has climbed: {} in the last day, where a week before it was {} - more changes a run do not explain it: the \
-         checks of its run lines in l7r-lane/lane.jsonl give each step's minutes; find the step that grew, and name the open task that mends it or file \
+         checks of its run lines in karo-lane/lane.jsonl give each step's minutes; find the step that grew, and name the open task that mends it or file \
          one (make task-add)",
         tier.name,
         of(&last),

@@ -11,8 +11,8 @@
 
 use std::path::Path;
 
-use l7r_text::builder_pool;
-use l7r_text::names::STANDALONE;
+use karo_text::builder_pool;
+use karo_text::names::STANDALONE;
 
 use super::{feature_key, places, reply, task_list, Reply};
 

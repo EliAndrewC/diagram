@@ -11,7 +11,7 @@ fn cut(cmd: &str) -> bool {
 fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
     let refused = [
         "git cherry-pick 54994cc07d d910852e54 2>&1 | tail -10",
-        "cd /diagram/.worktrees/coordinator && git -C . merge --no-edit refs/heads/staging 2>&1 | tail -3",
+        "cd /karo/.worktrees/coordinator && git -C . merge --no-edit refs/heads/staging 2>&1 | tail -3",
         "git --attr-source HEAD merge x | tail -3",
         "git revert --no-edit abc123 | head -5",
         "git merge staging 2>&1 | grep -v Auto",

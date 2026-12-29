@@ -1,13 +1,13 @@
-# The text checks and the spec lint (feature 449 T92's split): `l7r-gate check <name>`.
+# The text checks and the spec lint (feature 449 T92's split): `karo-gate check <name>`.
 [package]
-name = "l7r_gate_checks"
+name = "karo_gate_checks"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the settings files, the project's list of its checks and the landing's step files (516 T09). Every rule about the whole tree is
 # `check tree-scans`' to ask, a step of `make static` (491 T30), so a change elsewhere runs none of this crate's tests again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".settings/project/checks.toml", ".tooling/templates/spec-template.md", "rust/gate/crates/cohort/src/push.rs", "rust/gate/crates/land_run/src/lib.rs", "rust/gate/crates/land_run/src/cheap.rs", "rust/gate/crates/land_run/src/carry_done.rs", "rust/gate/crates/land_run/src/long_runs.rs"]
 # The tests that read them (477 T122, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run.
 # A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
@@ -21,32 +21,32 @@ readers = [
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_comments = { path = "../comments" }
-l7r_gate_core = { path = "../core" }
+karo_gate_comments = { path = "../comments" }
+karo_gate_core = { path = "../core" }
 # the process checks, asked by name (their own crate since 499 T91)
-l7r_gate_process_checks = { path = "../process_checks" }
-l7r_gate_rustc_base = { path = "../rustc_base" }
+karo_gate_process_checks = { path = "../process_checks" }
+karo_gate_rustc_base = { path = "../rustc_base" }
 # the ties a change adds between the factory and the project it works on (F532)
-l7r_gate_split = { path = "../split" }
-l7r_gate_tree = { path = "../tree" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
+karo_gate_split = { path = "../split" }
+karo_gate_tree = { path = "../tree" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
-l7r_paths = { path = "../../../guard/shared/paths" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_paths = { path = "../../../guard/shared/paths" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 # the checks the project lists as its own (F532.T64)
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 # A dev-dependency is named only for a library that this crate's tests build (F532.T82).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 

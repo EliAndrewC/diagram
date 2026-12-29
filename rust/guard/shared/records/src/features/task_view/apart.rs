@@ -2,7 +2,7 @@
 // text alone. A finished task's section there is read still: a repair of a ticked task writes one (`docs/instructions/builder/fix.md`).
 // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 
-use l7r_os::plan_text::led_spans;
+use karo_os::plan_text::led_spans;
 
 use super::super::task_file::Listed;
 use super::super::tasks::id_key;

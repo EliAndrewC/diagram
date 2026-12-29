@@ -11,14 +11,14 @@
       "rule": "fixup_ends_with_batch",
       "figures": {
         "works": {
-          "by_hand": "the session: the refs/l7r/fixup-ended/ names on the `owed` lines of l7r-lane/lane.jsonl that git does not hold and whose line lacks `was NOT written`; 0 of 33 on 2026-12-26, above 0 is a miss",
+          "by_hand": "the session: the refs/karo/fixup-ended/ names on the `owed` lines of karo-lane/lane.jsonl that git does not hold and whose line lacks `was NOT written`; 0 of 33 on 2026-12-26, above 0 is a miss",
           "ongoing": true
         },
         "unbroken": {
-          "by_hand": "the session: the `owed` lines saying a refs/l7r/fixup- ref `was NOT written` where git holds that ref at the commit the line names; 0 on 2026-12-26, above 0 is a miss"
+          "by_hand": "the session: the `owed` lines saying a refs/karo/fixup- ref `was NOT written` where git holds that ref at the commit the line names; 0 on 2026-12-26, above 0 is a miss"
         },
         "used": {
-          "by_hand": "the session: the `owed` lines of l7r-lane/lane.jsonl holding `; its fix-up r`, each written by the code changed; 4 in the 7 days to 2026-12-26, below 1 in a week is a miss"
+          "by_hand": "the session: the `owed` lines of karo-lane/lane.jsonl holding `; its fix-up r`, each written by the code changed; 4 in the 7 days to 2026-12-26, below 1 in a week is a miss"
         }
       }
     },

@@ -2,17 +2,17 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, held, put};
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::branches::{DEVELOP, STAGING};
-use l7r_lane::owed_due::mend::standing;
+use karo_gate_core::ci::fixtures::{git, held, put};
+use karo_gate_core::Reply;
+use karo_gate_land_base::branches::{DEVELOP, STAGING};
+use karo_lane::owed_due::mend::standing;
 use serde_json::json;
 
 use super::{cli, passed, Ask, QUESTIONS};
 use crate::tier::line;
 
 struct World {
-    _dir: l7r_os::tempdir::TempDir,
+    _dir: karo_os::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
 }
@@ -27,7 +27,7 @@ fn commit(root: &Path, file: &str) -> String {
 impl World {
     // `develop` at the start, `staging` two commits on: a mend of a tool, then one of a page. check-7 stands red.
     fn new(tag: &str) -> (Self, String, String) {
-        let dir = l7r_os::tempdir::TempDir::new(tag);
+        let dir = karo_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         held(&root, &["-b", "main"]);
@@ -78,7 +78,7 @@ fn the_questions_say_whether_the_mend_acts_in_the_tools_that_judge() {
     // the page asks what the command asks, in the same words
     let list = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../..")
-        .join(l7r_lane::owed_due::mend::PAGE);
+        .join(karo_lane::owed_due::mend::PAGE);
     let list = std::fs::read_to_string(list).unwrap().replace('`', "");
     assert!(QUESTIONS.iter().all(|q| list.contains(q)));
 }
@@ -121,7 +121,7 @@ fn a_mend_is_owed_once_answered_and_closed_by_its_batch_or_its_ejection() {
     let text = std::fs::read_to_string(&log).unwrap() + &gone.to_string() + "\n";
     std::fs::write(&log, text).unwrap();
     at(&tool);
-    let list = std::fs::read_to_string(w.common.join(l7r_lane::owed_due::FILE)).unwrap();
+    let list = std::fs::read_to_string(w.common.join(karo_lane::owed_due::FILE)).unwrap();
     assert!(standing(&w.common).is_empty());
     assert!(list.contains("fixed: check-9 passed with it") && list.contains("it was ejected"));
 }

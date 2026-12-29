@@ -2,7 +2,7 @@
 // every turn, and the memory line's yield to an owed repair and the count's pass, which read this offer, would hold room for it and
 // refuse every other tree. Passed over, it is said once, by `make builder-next`'s passed list, with its reason. [`super::offer`]
 // passes over an open entry
-// - HELD by `make pool-hold TASKS=r<n>` (`l7r_lane::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it; or
+// - HELD by `make pool-hold TASKS=r<n>` (`karo_lane::pool_hold`), until `make pool-hold CLEAR=1` or a tree taken for it; or
 // - SET ASIDE by a `SCHED_OK` that named it, kept with its line while the entry reads the same ([`Reader::state`]: its command, its
 //   ejected changes and its feature's open tooling fixes) in `crate::sched_pass`'s own record, never the hold; or
 // - WAITING ON A ROUND-ARBITER TOOLING FIX open on `staging` in its own feature
@@ -30,9 +30,9 @@ use serde_json::Value;
 
 use super::{staged, Repair, FIXUP};
 use crate::builder_queue::branches::DEVELOP;
-use l7r_lane::fix_task::{self, Fix};
-use l7r_lane::pool_hold::{self, Held};
-use l7r_text::names::STAGING;
+use karo_lane::fix_task::{self, Fix};
+use karo_lane::pool_hold::{self, Held};
+use karo_text::names::STAGING;
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 use crate::sched_pass::{self, Pass};
 
@@ -137,7 +137,7 @@ impl<'a> Reader<'a> {
         let mut fixes = self.open_fixes(key);
         if staged && !fixes.is_empty() {
             if let Some((_, rows)) = rows_at(self.common, key, STAGING) {
-                let there = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
+                let there = karo_check_rounds::checks::arbiter::open_fixes_in(&rows);
                 fixes.retain(|(t, _)| there.iter().any(|(x, _)| x == t));
             }
         }
@@ -180,7 +180,7 @@ impl<'a> Reader<'a> {
     }
 
     // Whether the fix of `trigger` refuses no tick of `tasks`: its task is being worked - a builder's tree holds it, or it is
-    // prioritized - and none of them is the ruling's own ([`l7r_lane::fix_task`], the tick's own reading).
+    // prioritized - and none of them is the ruling's own ([`karo_lane::fix_task`], the tick's own reading).
     // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
     fn spared(
         &mut self,
@@ -190,7 +190,7 @@ impl<'a> Reader<'a> {
         tasks: &[String],
     ) -> bool {
         let common = self.common;
-        let root = l7r_text::layout::Layout::from_common(common).coordinator();
+        let root = karo_text::layout::Layout::from_common(common).coordinator();
         let fix = Fix {
             root: &root,
             home: key,
@@ -220,22 +220,22 @@ impl<'a> Reader<'a> {
     fn cited(&mut self, key: &str, tasks: &[String]) -> Vec<String> {
         let common = self.common;
         let text = self.lines.entry(key.to_owned()).or_insert_with(|| {
-            let tree = l7r_text::layout::Layout::from_common(common).coordinator();
-            l7r_records::features::spec_dir::matching(&tree, key)
+            let tree = karo_text::layout::Layout::from_common(common).coordinator();
+            karo_records::features::spec_dir::matching(&tree, key)
                 .first()
-                .and_then(|d| l7r_records::features::tasks::all_text(d).ok())
+                .and_then(|d| karo_records::features::tasks::all_text(d).ok())
                 .unwrap_or_default()
         });
         let ids: Vec<String> = tasks
             .iter()
-            .map(|t| l7r_records::features::tasks::id_key(t))
+            .map(|t| karo_records::features::tasks::id_key(t))
             .collect();
         text.lines()
             .filter(|l| {
-                l7r_records::features::tasks::line_id(l)
-                    .is_some_and(|id| ids.contains(&l7r_records::features::tasks::id_key(id)))
+                karo_records::features::tasks::line_id(l)
+                    .is_some_and(|id| ids.contains(&karo_records::features::tasks::id_key(id)))
             })
-            .flat_map(l7r_check_rounds::checks::arbiter::cited)
+            .flat_map(karo_check_rounds::checks::arbiter::cited)
             .collect()
     }
 
@@ -269,15 +269,15 @@ impl<'a> Reader<'a> {
             .clone()
     }
 
-    // Feature `key`'s open tooling fixes as `staging` (`l7r_os::work_base::handed_in`) holds them, read in the coordinator's tree; none where it
+    // Feature `key`'s open tooling fixes as `staging` (`karo_os::work_base::handed_in`) holds them, read in the coordinator's tree; none where it
     // cannot be read. A hand-in's tick reads it there, and an ejection reopens a fix there that `develop` may still hold settled.
     fn open_fixes(&mut self, key: &str) -> Vec<(String, String)> {
         if let Some(read) = self.open.get(key) {
             return read.clone();
         }
-        let rows = rows_at(self.common, key, l7r_os::work_base::handed_in(self.common))
+        let rows = rows_at(self.common, key, karo_os::work_base::handed_in(self.common))
             .map_or_else(String::new, |(_, r)| r);
-        let open = l7r_check_rounds::checks::arbiter::open_fixes_in(&rows);
+        let open = karo_check_rounds::checks::arbiter::open_fixes_in(&rows);
         self.rows.insert(key.to_owned(), rows);
         self.open.insert(key.to_owned(), open.clone());
         open
@@ -302,11 +302,11 @@ impl<'a> Reader<'a> {
 
 // Feature `key`'s directory and its rulings at `at`, read in the coordinator's tree; none where it has none or either cannot be read.
 fn rows_at(common: &Path, key: &str, at: &str) -> Option<(String, String)> {
-    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
-    let dir = l7r_records::features::spec_dir::name(
-        l7r_records::features::spec_dir::matching(&tree, key).first()?,
+    let tree = karo_text::layout::Layout::from_common(common).coordinator();
+    let dir = karo_records::features::spec_dir::name(
+        karo_records::features::spec_dir::matching(&tree, key).first()?,
     );
-    let rows = l7r_records::features::rulings::text_at(&tree, at, &dir);
+    let rows = karo_records::features::rulings::text_at(&tree, at, &dir);
     (!rows.is_empty()).then_some((dir, rows))
 }
 

@@ -1,7 +1,7 @@
 // The tests kept on a repository on disk, by the real `git` (491 plan D4): a config git cannot read, whose refusal is the thing tested, and
 // which the git in memory never reads.
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
+use karo_gate_core::ci::fixtures::{git, scratch};
 
 // Catches a git that failed - here a repository whose config git cannot read (exit 128, "bad config line") - given as the "" or "." that
 // a relative path is built from. Only git's own "not a git repository", or a directory gone, is no repository.

@@ -5,7 +5,7 @@
 // hand, is judged with the load all the same; a hand-in is asked to say it (`finished.rs`).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
-use l7r_lane_facts::machine_load;
+use karo_lane_facts::machine_load;
 use serde_json::Value;
 
 use super::{words, Stands, LOOKS, USED};
@@ -22,7 +22,7 @@ const TRUSTED: f64 = 2.24;
 fn reads_as_time(f: &Value) -> bool {
     let tool = !words(f, "target").is_empty();
     let text = words(f, if tool { "figure" } else { "by_hand" });
-    l7r_text::regex::build(TIMES).is_ok_and(|r| r.is_match(text).unwrap_or(false))
+    karo_text::regex::build(TIMES).is_ok_and(|r| r.is_match(text).unwrap_or(false))
 }
 
 // Whether the figure `f`, called `name`, is a clock time. The count of use is none, whatever it is a count of, unless it says so.

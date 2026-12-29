@@ -12,7 +12,7 @@
 //    line's `review_only` lists the commits of integrate repairs in the same span ([`review_only`]), such as a merge of main or a
 //    revert made by hand. The batch lands them with its changes though no hand-in names them; the tier review reads them, and they
 //    tick nothing. The candidate is the lane's tree with D and `origin/main` in it: D itself where it holds main (the usual case,
-//    `staging` having taken main before D was frozen), else a merge of the two. It is kept at `refs/l7r/batch/<id>`
+//    `staging` having taken main before D was frozen), else a merge of the two. It is kept at `refs/karo/batch/<id>`
 //    ([`super::BATCH_REF`]) while the batch is open and deleted when it ends.
 // 2. Gate and push. `make land` runs in the candidate over the batch's features and every change's tasks: the first pass, `make
 //    done` and the push. No change is carried onto the tree, since the candidate holds them all, and the landing's own carry
@@ -23,7 +23,7 @@
 // A hold in the first pass is handled in this order:
 //
 // - (a) The hold is asked against the candidate. The landing is given every task of the snapshot, and the first pass exempts a
-//   started task that the landing itself ticks (`l7r_records::features::holding_for`). So a task the row waits for that is in the
+//   started task that the landing itself ticks (`karo_records::features::holding_for`). So a task the row waits for that is in the
 //   snapshot satisfies it, wherever it stands in the chain.
 // - (b) A hold that still stands holds out only the changes it names and those built on them ([`out`]), so that one hold does not
 //   keep every change after it off main. The candidate is formed again without them, a later change whose pick stops without them
@@ -59,8 +59,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land_base::branches::{self, short, DEVELOP};
-use l7r_gate_land_carry::take_main::take_main;
+use karo_gate_land_base::branches::{self, short, DEVELOP};
+use karo_gate_land_carry::take_main::take_main;
 use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Lane};
@@ -71,7 +71,7 @@ mod claims_owed;
 mod filings;
 mod out;
 pub use claims_owed::held as claims_held;
-// `l7r_gate_lane_batch`'s, whose run reads it too
+// `karo_gate_lane_batch`'s, whose run reads it too
 pub(crate) use crate::run::snapshot_base::HOLD_RECHECK_S;
 pub use out::{hold_out, HeldOut};
 mod pending;
@@ -151,7 +151,7 @@ fn in_chain(
     lane: &[Value],
 ) -> Vec<HandIn> {
     let commits = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let kept = l7r_lane::lane_log::less_ejected(commits, lane);
+    let kept = karo_lane::lane_log::less_ejected(commits, lane);
     let mut out: Vec<(usize, HandIn)> = hand_ins
         .iter()
         .filter(|h| kept.contains(&h.commit) && !on_main.contains(&h.commit))
@@ -258,7 +258,7 @@ fn main_waits(common: &Path, d: &str, main: &str) -> Option<String> {
     // It holds nothing here: [`main_in_flight`] holds a `d` that does not merge clean with main, and one that does may form its
     // batch at once.
     let base = format!("main-{main}");
-    l7r_queue::builder_queue::repairs::open(common)
+    karo_queue::builder_queue::repairs::open(common)
         .iter()
         .find(|r| r.batch == base && r.main.is_empty())
         .map(|r| format!("repair {} on origin/main {} is open: no batch forms over that tip of main until it is answered or main moves (477 T30)", r.id, short(main)))
@@ -305,7 +305,7 @@ fn in_flight(
 // Whether the taking of any tip of main has its repair open. An earlier tip's counts too: main has moved on since, and the
 // correctness tier takes the new tip next, so a batch formed between the two would file a repair for the same conflict.
 fn taking(common: &Path) -> bool {
-    l7r_queue::builder_queue::repairs::open(common)
+    karo_queue::builder_queue::repairs::open(common)
         .iter()
         .any(|r| !r.main.is_empty() && r.snapshot.is_empty())
 }
@@ -721,7 +721,7 @@ fn after_push(l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
     owed_untaken(
         l,
         id,
-        take_main(tree, &l7r_gate_core::record::repo::utc_now()).map(|_| ()),
+        take_main(tree, &karo_gate_core::record::repo::utc_now()).map(|_| ()),
     )
 }
 
@@ -797,7 +797,7 @@ fn ended_by_hold(
         units: h.rows.iter().chain(&h.commands).cloned().collect(),
         attempt: h.attempt.clone(),
     };
-    let repair = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let repair = repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
     let waited = ((now - since) / 60.0).round();
     let line = format!("lane: {} held on develop for {waited} minutes ({}) - filed as repair {repair} (integrate, hold): a fresh agent runs the row's own command{land}", named(&set[..1]), h.rows.join("; "));
     l.append("owed", &json!({"batch": id, "line": line}))

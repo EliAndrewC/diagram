@@ -14,18 +14,18 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::{held, named, project_makefile};
-use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
-use l7r_base::make::own_recipe::gives_own_recipe;
-use l7r_base::make::{DIRS, POS};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::regex::Lazy;
-use l7r_text::shape::{
+use karo_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
+use karo_base::make::own_recipe::gives_own_recipe;
+use karo_base::make::{DIRS, POS};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::regex::Lazy;
+use karo_text::shape::{
     blank, blank_heredocs, quoted_spans, shell_quoted_spans, strip_heredocs, strip_quotes,
 };
-use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk, NOT_TEXT};
+use karo_tree_walk::tree::{uncommented, walk_scripts, Target, Walk, NOT_TEXT};
 
 mod edits;
 mod foreign;
@@ -52,25 +52,25 @@ pub const GUARD: Guard = Guard {
 
 // The guard files by name, for the patterns over a command's text: the guards' own sources (every file there but a test file), the
 // two dispatchers and the hook entries' launcher among them. Those last three are whole names: were a word or a dash allowed before
-// `l7r-guard.sh`, the dispatcher's own suite, `tests/hooks/test-l7r-guard.sh`, would count as a guard file. It is the name's end alone: a
+// `karo-guard.sh`, the dispatcher's own suite, `tests/hooks/test-karo-guard.sh`, would count as a guard file. It is the name's end alone: a
 // pattern that must cross the path before it writes `[\w./-]*` itself, and one that needs no path does not, since that run, tried again
 // from each byte of a path, is most of what a search costs.
-static GUARD_FILE: l7r_project::Kept<String> = l7r_project::Kept::new(|| {
+static GUARD_FILE: karo_project::Kept<String> = karo_project::Kept::new(|| {
     // the project's own guards and their libraries stand in the folders its names give, held as the tooling's are (`guard_files::named`)
-    let own = l7r_paths::guard_files::own_folders().map(|folder| {
+    let own = karo_paths::guard_files::own_folders().map(|folder| {
         let folder = fancy_regex::escape(folder);
         format!(r"|{folder}/(?:src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|Cargo\.toml)")
     });
     // and its table of time budgets, at its home and in the settings folder, where it once stood
-    let table = l7r_project::here().file("budget-table");
-    let table = table.zip(l7r_paths::guard_files::budgets_name());
+    let table = karo_project::here().file("budget-table");
+    let table = table.zip(karo_paths::guard_files::budgets_name());
     let table = table.map(|(file, name)| {
         let [file, name] = [file, name].map(fancy_regex::escape);
         format!(r"|{file}|(?:docs/|\.)settings/{name}")
     });
     let own: String = own.chain(table).collect();
     format!(
-        r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|work-budget\.json)|\.settings/project/guards\.toml|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){{0,2}}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){{0,2}}Cargo\.toml|(?<![\w-])l7r-(?:guard|kept)\.sh|(?<![\w.-])l7r-hook(?![\w.-]){own})"
+        r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.toml|work-budget\.json)|\.settings/project/guards\.toml|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){{0,2}}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){{0,2}}Cargo\.toml|(?<![\w-])karo-(?:guard|kept)\.sh|(?<![\w.-])karo-hook(?![\w.-]){own})"
     )
 });
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
@@ -87,7 +87,7 @@ const GUARD_NAMES: &[&str] = &[
 ];
 // What else makes a command worth walking: the guards' own sources, whose names are directories, a manifest and three scripts, not
 // suffixes. A write is never cleared by one of these names, as it can be by one of `GUARD_NAMES`: a `.rs` file overrules a pattern only
-// where the walk placed it in scratch, and only for its own statement. `l7r-hook` is the launcher's whole name, distinct enough to
+// where the walk placed it in scratch, and only for its own statement. `karo-hook` is the launcher's whole name, distinct enough to
 // screen by.
 const SOURCE_NAMES: &[&str] = &[
     "guard/src",
@@ -100,14 +100,14 @@ const SOURCE_NAMES: &[&str] = &[
     "guard/questions",
     "guard/tree_rules",
     "Cargo.toml",
-    "l7r-guard.sh",
-    "l7r-kept.sh",
-    "l7r-hook",
+    "karo-guard.sh",
+    "karo-kept.sh",
+    "karo-hook",
 ];
 const SUITE_NAME: &str = "<a-suite>";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -150,17 +150,17 @@ lazy!(
     RUSTFMT,
     format!(
         r"(?:{POS}|(?:^|\W){}|-exec(?:dir)?\s+){DIRS}rustfmt(?:[^\w.-]|$)",
-        l7r_text::spelled::wrapper_text("xargs")
+        karo_text::spelled::wrapper_text("xargs")
     )
 );
 lazy!(
     RUSTFMT_INFO,
     r"(?:\S*/)?rustfmt\s+(?:--version|-V|--help|-h)(?=\s*(?:$|[;&|\n)]))"
 );
-// Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_text::names::is_gate` reads them) by their form, and so a
-// project's own (`l7r-<folder>-<package>`, F532.T24), a folder of such a name let through;
+// Every program the workspace builds, the gate's one an area (`karo-gate-land`, as `karo_text::names::is_gate` reads them) by their form, and so a
+// project's own (`karo-<folder>-<package>`, F532.T24), a folder of such a name let through;
 // `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
-const BINARIES: &str = r"(?:(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)|l7r-[a-z]+-[a-z-]+(?:[^\w./-]|$))";
+const BINARIES: &str = r"(?:(?:karo-guard|karo-gate(?:-[a-z]+)?|l7r-pool|karo-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)|karo-[a-z]+-[a-z-]+(?:[^\w./-]|$))";
 lazy!(BINARY, format!(r"{POS}{DIRS}{BINARIES}"));
 // a name bound to a binary's path; `bound_run` asks whether it is run at a command position
 lazy!(
@@ -262,7 +262,7 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     // a Rust binary of ours that `BINARIES` names, since make is the one entry point
     // the project's own programs are told by words of their own, since they keep their names when the tooling's change (F532.T38)
     let named = [
-        "l7r-",
+        "karo-",
         "l7r-pool",
         "l7r-browser",
         "l7r-embed",
@@ -320,9 +320,9 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize, looped: bool) -
     let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
     // the project's own guards and their libraries, as the tools' below, and its table of budgets: `rust/` may be named apart
     let own = |text: &str| {
-        l7r_paths::guard_files::own_folders()
+        karo_paths::guard_files::own_folders()
             .map(|own| own.trim_start_matches("rust/"))
-            .chain(l7r_paths::guard_files::budgets_name())
+            .chain(karo_paths::guard_files::budgets_name())
             .any(|own| text.contains(own))
     };
     let names = |text: &str| {
@@ -631,7 +631,7 @@ fn own_build_refused(
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let tree =
-        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
+        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
     judge(event, session, &Ctx { tree, here })
 }
 

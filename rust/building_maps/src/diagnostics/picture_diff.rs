@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::Error;
 
 use super::args::{parse, py_int, Parsed, Takes};
@@ -219,7 +219,7 @@ pub fn load(host: &Host, path: &str, width: Option<usize>) -> Result<Rgb, Error>
         let bytes = std::fs::read(path).map_err(|e| crate::py::os_error(&e, path))?;
         return rgb(&bytes, path);
     }
-    let text = l7r_gate_core::record::read_text(Path::new(path))
+    let text = karo_gate_core::record::read_text(Path::new(path))
         .map_err(|e| crate::py::os_error(&e, path))?;
     let mut args: Vec<String> = match width.filter(|w| *w > 0) {
         Some(w) => vec!["--width".into(), w.to_string()],
@@ -276,7 +276,7 @@ fn measure(
     let stats = diff_stats(&one, &two, threshold)?;
     let mut classes = None;
     if let Some(source) = page.or(svg).filter(|_| stats.differing > 0) {
-        let text = l7r_gate_core::record::read_text(Path::new(source))
+        let text = karo_gate_core::record::read_text(Path::new(source))
             .map_err(|e| crate::py::os_error(&e, source))?;
         let ids = if page.is_some() {
             decode_idmap(&text)?.map(|m| (m.red, m.green, m.width, sorted_palette(&m.palette)))

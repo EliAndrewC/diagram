@@ -1,6 +1,6 @@
 // Staging's changes in each correctness snapshot, by kind, and the tier minutes each kind cost: `make check-changes`.
 //
-// The lane's log (`<git common dir>/l7r-lane/lane.jsonl`) holds, for the correctness tier (`tier` `check`), a `snapshot` line with its
+// The lane's log (`<git common dir>/karo-lane/lane.jsonl`) holds, for the correctness tier (`tier` `check`), a `snapshot` line with its
 // `changes` (the first-parent chain from `develop` to the snapshot) and a `run` line for each check run, a bisection's prefix runs carrying
 // `prefix`. The window takes snapshots by their time; a re-check writes a further snapshot line under the same id, which is skipped. Each
 // change is of one KIND: a hand-in (a `done` line of the pool's log with `handed_in` true names its commit), a merge (two parents), a
@@ -24,9 +24,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::cohort::truthy;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::cohort::truthy;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::{median, reply};
@@ -47,7 +47,7 @@ const KINDS: [&str; 5] = ["hand-in", "merge", "refs.json", "revert", "other"];
 const BANDS: [(usize, usize); 5] = [(1, 1), (2, 3), (4, 7), (8, 15), (16, usize::MAX)];
 const MISSING: &str = "(not in the repository)";
 
-const USAGE: &str = "usage: l7r-gate measure check-changes --lane <lane.jsonl> --pool <builder-pool.log> --repo <git dir> [--since ISO] [--until ISO]\n";
+const USAGE: &str = "usage: karo-gate measure check-changes --lane <lane.jsonl> --pool <builder-pool.log> --repo <git dir> [--since ISO] [--until ISO]\n";
 
 // A commit's parent count and subject, as the repository holds it.
 pub type Commit = (usize, String);
@@ -80,7 +80,7 @@ fn log(repo: &Path, shas: &[&str]) -> Option<Vec<u8>> {
         "--format=%H%x00%P%x00%s",
     ]);
     let asked = format!("{}\n", shas.join("\n"));
-    Some(l7r_os::spawn::fed(&mut ask, asked).ok()?.stdout)
+    Some(karo_os::spawn::fed(&mut ask, asked).ok()?.stdout)
 }
 
 // A change's kind, and for the other kind its subject cut short.
@@ -385,12 +385,12 @@ fn bands(out: &mut String, snaps: &[Snap]) {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure check-changes: error: {why}\n"),
+        format!("{USAGE}karo-gate measure check-changes: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure check-changes --lane <path> --pool <path> --repo <git dir> [--since ISO] [--until ISO]`, `now` the window's
+// `karo-gate measure check-changes --lane <path> --pool <path> --repo <git dir> [--since ISO] [--until ISO]`, `now` the window's
 // end when `--until` is not given.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {

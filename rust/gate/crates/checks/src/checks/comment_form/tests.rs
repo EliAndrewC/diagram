@@ -31,7 +31,7 @@ fn the_fix_rewrites_a_doc_marker_the_change_wrote_and_none_it_found_or_quoted() 
     put(&dir, "rust/new.rs", "//! a new file\nfn n() {}\n");
     put(&dir, "notes.md", "/// not rust\n/// still not\n");
     let told = reading(&dir);
-    let fixed = l7r_base::untracked::given(&told, || run(&dir, "--fix"));
+    let fixed = karo_base::untracked::given(&told, || run(&dir, "--fix"));
     assert_eq!(
         fixed.stdout,
         "check-comment-form: 2 line(s) in 2 file(s) rewritten to `//`\n"
@@ -52,7 +52,7 @@ fn the_hand_in_s_named_base_is_the_delta_s_and_a_flag_is_asked() {
     let dir = repo("comment-form-base");
     put(&dir, "rust/a.rs", "/// before the base\nfn a() {}\n");
     commit(&dir);
-    let at = l7r_gate_core::checks::git_text(&dir, &["rev-parse", "HEAD"]);
+    let at = karo_gate_core::checks::git_text(&dir, &["rev-parse", "HEAD"]);
     put(
         &dir,
         "rust/a.rs",
@@ -62,7 +62,7 @@ fn the_hand_in_s_named_base_is_the_delta_s_and_a_flag_is_asked() {
     // no origin/main: the delta is read from HEAD, so a committed line is no change's
     let none = run(&dir, "--fix").stdout;
     assert!(none.contains(" 0 line(s) in 0 file(s)"), "{none}");
-    let named = l7r_gate_core::delta_base::with(at.trim(), || run(&dir, "--fix"));
+    let named = karo_gate_core::delta_base::with(at.trim(), || run(&dir, "--fix"));
     assert!(named.stdout.contains(" 1 line(s) in 1 file(s)"));
     assert_eq!(
         read(&dir, "rust/a.rs"),

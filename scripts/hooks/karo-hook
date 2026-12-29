@@ -1,10 +1,10 @@
 #!/bin/sh
-# scripts/hooks/l7r-hook <event> | setup - the one command each hook entry of .claude/settings.json calls (feature 451 T169).
+# scripts/hooks/karo-hook <event> | setup - the one command each hook entry of .claude/settings.json calls (feature 451 T169).
 #
 # WHY A LAUNCHER (the GM 2026-11-23, specs/451-time-retro-and-efficiency/request.md "on hook output length"): the harness prints an
 # entry's command with every block or notice it emits, and the entries' 239-330 character commands were 1.66M characters of one
-# session's transcript, 6,665 stored occurrences (measured 2026-11-23). So each entry is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>`,
-# held to 64 characters by tests/hooks/test-l7r-guard.sh, and what the commands carried is here:
+# session's transcript, 6,665 stored occurrences (measured 2026-11-23). So each entry is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/karo-hook <event>`,
+# held to 64 characters by tests/hooks/test-karo-guard.sh, and what the commands carried is here:
 #
 # - DEVELOP'S SCRIPTS FIRST. The GM, 2026-12-24, 10:11 AM Eastern: "why is anything still running scripts from the main checkout?
 #   Everything should be running scripts from develop, right? Can we find what things are still running out of the main checkout and
@@ -13,7 +13,7 @@
 #   the main checkout's, then the tree's own beside this file, each where the one before is missing or fails.
 #   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 #   THE KEPT COPY CANNOT LOCK A SESSION OUT: a shell exits 2 on a script's syntax error, and exit 2 is a hook's block, so the kept
-#   dispatcher's (l7r-kept.sh) own exit is never this file's. It runs as a child and says what its guard answered: 80 a pass, 82 a block, 97 a guard
+#   dispatcher's (karo-kept.sh) own exit is never this file's. It runs as a child and says what its guard answered: 80 a pass, 82 a block, 97 a guard
 #   past its memory bound, which the main checkout's copy records and asks no guard after (S1833), 99 a guard that crashed. Anything else is a broken script,
 #   and leaves the call to the main checkout's copy, given the same input (so the input is read here first, by `cat` from fd 0: a hook's
 #   is a socket, which /dev/stdin cannot open).
@@ -24,11 +24,11 @@
 #   NOT the kept copy: where the build is another tree's or serves another main checkout (its file `main-checkout`; a suite's). While
 #   develop's newest tools build stands failed, the kept copy is the last that passed (HOOK_AND_GUARD_BRANCH.failed_build_falls_back).
 #   This file is the project tree's own, found by $CLAUDE_PROJECT_DIR, which the harness sets for every hook. Test seams: CLONE_MAIN,
-#   the main checkout, as in scripts/sync-with-main.sh; L7R_TOOLS_DIR, the tools' directory.
-# - <event>: the Rust guards' one dispatcher, scripts/hooks/l7r-guard.sh (feature 449 T005). Each entry's timeout (60 s; PreToolUse
-#   600 s) stays above the wrapper's 45 s build limit (L7R_GUARD_BUILD_SECS), the longest an unmarked call waits for a build, as a
+#   the main checkout, as in scripts/sync-with-main.sh; KARO_TOOLS_DIR, the tools' directory.
+# - <event>: the Rust guards' one dispatcher, scripts/hooks/karo-guard.sh (feature 449 T005). Each entry's timeout (60 s; PreToolUse
+#   600 s) stays above the wrapper's 45 s build limit (KARO_GUARD_BUILD_SECS), the longest an unmarked call waits for a build, as a
 #   margin; the suite checks it. A hook's call waits for none (below).
-# - L7R_GUARD_HOOK=1: says the call is a hook's, so the wrapper does not wait for a guard build - beside a good binary it runs that (462
+# - KARO_GUARD_HOOK=1: says the call is a hook's, so the wrapper does not wait for a guard build - beside a good binary it runs that (462
 #   T573: a prompt waited 45 s for a 67.9 s build and then ran the old binary), with none it goes through at once with its notice (467
 #   T27: a fresh container's build from nothing, the one a hook meets, passes 45 s at load). Said HERE, the one door a hook comes through, never guessed
 #   from the event's name: a suite or a make target that calls the wrapper itself still waits for the guard it just edited.
@@ -49,24 +49,24 @@
 # (F451/measurements/2026-11-27/hook-floor/t456-launcher.txt). `bash` by PATH, as the setup line runs its script: dash's PATH search is
 # a few stats and no fork, and no fixed path is assumed (here /bin/bash and /usr/bin/bash are one file, but a container need not be).
 # The choice still asks the exec bit, so a copy not executable is passed over as before.
-d=${0%/*} m=${CLONE_MAIN:-/diagram} t=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=
+d=${0%/*} m=${CLONE_MAIN:-/karo} t=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=
 # k: the kept copy, where it may be used. No process, on every hook call
 serves() { # <kept build>: it has scripts, of the tools' own tree, for this main checkout
-  [ -x "$1/scripts/hooks/l7r-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \
+  [ -x "$1/scripts/hooks/karo-kept.sh" ] && read -r on < "$t/on" && [ -e "$on/.git" ] \
     && read -r at < "$1/clone" && [ "$at" = "$on" ] && read -r at < "$1/main-checkout" && [ "$at" = "$m" ]
 } 2>/dev/null
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 # THE RUNNING BUILD (F532.T33), where `make running-build` named one (lib/tool-running.sh), is asked in place of develop's newest
 g=$t/good; [ ! -e "$t/running/commit" ] || g=$t/running
 # ANOTHER PROJECT'S SETTINGS START THIS FILE FROM THE RUNNING BUILD ITSELF, having no `scripts/` of their own:
-# `~/.cache/l7r-tools/running/scripts/hooks/l7r-hook <event>`. The main checkout is then the one that build serves, and the guards are
+# `~/.cache/l7r-tools/running/scripts/hooks/karo-hook <event>`. The main checkout is then the one that build serves, and the guards are
 # told the project's own, read from its `.git` with no process started
-unset L7R_PROJECT_TREE
+unset KARO_PROJECT_TREE
 case $d in "$t"/running/scripts/hooks)
   { read -r m < "$t/running/main-checkout"; } 2>/dev/null
   p=${CLAUDE_PROJECT_DIR:-}
   if [ -f "$p/.git" ]; then read -r _ p < "$p/.git"; p=${p%/.git/worktrees/*}; fi
-  if [ -e "$p/.git" ] && ! [ "$p" -ef "$m" ]; then export L7R_PROJECT_TREE="$p"; fi ;;
+  if [ -e "$p/.git" ] && ! [ "$p" -ef "$m" ]; then export KARO_PROJECT_TREE="$p"; fi ;;
 esac
 if serves "$g"; then k=$g/scripts; fi
 if [ "${1:-}" = setup ]; then
@@ -75,7 +75,7 @@ if [ "${1:-}" = setup ]; then
   [ -f "$s" ] || s=$d/../container/setup-dev-env.sh
   exec bash "$s" --ensure
 fi
-export L7R_GUARD_HOOK=1
+export KARO_GUARD_HOOK=1
 case ${1:-} in
   # Idle: the Stop's background idle check (451 T183), an asyncRewake entry - its exit 2 wakes an idle session
   # PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
@@ -85,20 +85,20 @@ case ${1:-} in
   # WatchdogGuard: the watchdog's guard, at the same two events: its exit 2 wakes the session where no watchdog has run for 3 minutes
   WatchdogGuard) set -- --watchdog-guard ;;
 esac
-h=$m/scripts/hooks/l7r-guard.sh; [ -x "$h" ] || h=$d/l7r-guard.sh
+h=$m/scripts/hooks/karo-guard.sh; [ -x "$h" ] || h=$d/karo-guard.sh
 [ -n "$k" ] || exec bash "$h" "$@"
 in=$(cat)
 said=$t/crashed.$$  # where a dispatcher whose guard crashed writes that guard's exit
 answer() { # <kept scripts> <event>...: the call given to that copy, the exit its dispatcher's
   s=$1; shift
-  L7R_GUARD_CRASH_SAID=$said sh "$s/hooks/l7r-kept.sh" "$@" << E
+  KARO_GUARD_CRASH_SAID=$said sh "$s/hooks/karo-kept.sh" "$@" << E
 $in
 E
 }
 earlier() { # e: the scripts of the newest kept build whose guard is not the program that crashed (builds share one, hard-linked)
   while IFS= read -r e; do
     e=${e%/}
-    if serves "$e" && [ -x "$e/l7r-guard" ] && ! cmp -s "$e/l7r-guard" "$g/l7r-guard"; then e=$e/scripts; return 0; fi
+    if serves "$e" && [ -x "$e/karo-guard" ] && ! cmp -s "$e/karo-guard" "$g/karo-guard"; then e=$e/scripts; return 0; fi
   done << E
 $(ls -1dt "$t"/good.*/ 2>/dev/null)
 E
@@ -114,8 +114,8 @@ if [ "$rc" = 99 ]; then
     case $now in 80 | 82 | 97)
       rc=$now
       # logged here, since the main checkout's copy, which logs a crash it meets, is not asked
-      printf '%s' "$in" | bash -c 'INPUT=$(cat); . "$1"; guard_log l7r-guard develop-crashed "$2" develop-crashed' - "$e/hooks/lib/guardlog.sh" \
-        "develop's guard ($g/l7r-guard) exit $code on ${1:-}; the build before it (${e%/scripts}) answered (S94)" > /dev/null 2>&1 ;;
+      printf '%s' "$in" | bash -c 'INPUT=$(cat); . "$1"; guard_log karo-guard develop-crashed "$2" develop-crashed' - "$e/hooks/lib/guardlog.sh" \
+        "develop's guard ($g/karo-guard) exit $code on ${1:-}; the build before it (${e%/scripts}) answered (S94)" > /dev/null 2>&1 ;;
     esac
   fi
   rm -f "$said"
@@ -123,11 +123,11 @@ fi
 case $rc in
   80) exit 0 ;;
   82) exit 2 ;;
-  97) export L7R_GUARD_PAST_BOUND=1 ;;
+  97) export KARO_GUARD_PAST_BOUND=1 ;;
   99) ;;  # its guard crashed, and it said so; no earlier build answered
-  *) n="l7r-hook: develop's scripts in $g/scripts failed on ${1:-} (exit $rc), so $h answered: \`sh -n\` its l7r-kept.sh, and fix it on develop"
+  *) n="karo-hook: develop's scripts in $g/scripts failed on ${1:-} (exit $rc), so $h answered: \`sh -n\` its karo-kept.sh, and fix it on develop"
     echo "$n" >&2
-    # the next command that runs the tools says it (scripts/gates/l7r-gate.sh)
+    # the next command that runs the tools says it (scripts/gates/karo-gate.sh)
     [ -e "$t/notice" ] || { echo "$n" > "$t/notice"; } 2>/dev/null ;;
 esac
 exec bash "$h" "$@" << E

@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check question-size (rust/maps/checks/src/question_size.rs), in make quick and make static"
+      "what": "karo-gate check question-size (rust/maps/checks/src/question_size.rs), in make quick and make static"
     },
     {
       "kind": "reviewer",

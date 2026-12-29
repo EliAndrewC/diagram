@@ -14,12 +14,12 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, PoisonError};
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::{rustfmt, World};
 
 // The kept file, under the common git directory.
-pub(in crate::rustc) const FILE: &str = "l7r-cache/formatted-texts";
+pub(in crate::rustc) const FILE: &str = "karo-cache/formatted-texts";
 
 // How many lines the file may hold before it is cut: a line is 33 bytes, so 3.3 MB at most. A knob.
 // PROCESS: GUESS
@@ -76,7 +76,7 @@ fn configuration(world: &World, dir: &Path) -> String {
 impl Known {
     // What the repository of the world's tree keeps; none outside a repository.
     pub(super) fn of(world: &World) -> Option<Self> {
-        let at = l7r_gate_core::codeid::common_git_dir(&world.root)?.join(FILE);
+        let at = karo_gate_core::codeid::common_git_dir(&world.root)?.join(FILE);
         let stood = std::fs::read_to_string(&at).unwrap_or_default();
         Some(Self {
             stood: stood.lines().map(str::to_owned).collect(),

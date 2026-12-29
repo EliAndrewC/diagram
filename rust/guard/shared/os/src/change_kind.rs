@@ -14,7 +14,7 @@
 // join counted under it ([`follow`]).
 //
 // [`of`] is the one reader of the tag. It stands in this crate because both the pool's policy and the gate read it, and the
-// pool's crate cannot depend on the gate's; `l7r_gate_core::change_kind` re-exports it beside its readers of the tasks files.
+// pool's crate cannot depend on the gate's; `karo_gate_core::change_kind` re-exports it beside its readers of the tasks files.
 
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[kind: ";
@@ -172,7 +172,7 @@ pub fn tagged(title: &str, tag: &Tag) -> String {
 }
 
 // `title` with the written tag `tag` placed after its leading bracketed tags: the place of the kind tag and of the procedure tag
-// (`l7r_records::procedure::tagged`).
+// (`karo_records::procedure::tagged`).
 #[must_use]
 pub fn placed(title: &str, tag: &str) -> String {
     let (head, rest) = leading(title);

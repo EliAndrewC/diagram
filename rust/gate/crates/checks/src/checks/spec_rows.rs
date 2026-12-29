@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_os::listed::named;
-use l7r_project::listed::CHECKS;
+use karo_os::listed::named;
+use karo_project::listed::CHECKS;
 
 use super::{conflict, spec_lint};
 

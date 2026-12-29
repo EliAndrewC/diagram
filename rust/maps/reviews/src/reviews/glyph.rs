@@ -3,7 +3,7 @@
 // The push's refusal marks the work as landing (`glyph-landing-<feature>`), and the pair guard's dispatches are `pairing-state.json`'s
 // `dispatched`.
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
@@ -11,7 +11,7 @@ use serde_json::{json, Map, Value};
 use super::owed::Unit;
 use super::readings::Readings;
 use super::{as_float, gitdir, int_of, local_time, now, read_object, write_json};
-use l7r_gate_checkpoint::feature_clock::{active_feature, entry, feature_start, PAIRING};
+use karo_gate_checkpoint::feature_clock::{active_feature, entry, feature_start, PAIRING};
 
 // An hour of the feature's time.
 // PROCESS: GLYPH_CHECK_HOURLY.due_on_hour
@@ -30,7 +30,7 @@ fn nowhere() -> PathBuf {
 // pushed, so [`active_feature`] would give nearly every landing the one name "".
 // PROCESS: GLYPH_CHECK_HOURLY.landing_due
 fn landing_feature(root: &Rooted) -> String {
-    l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader())
+    karo_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader())
         .and_then(|d| Some(d.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default()
 }
@@ -164,7 +164,7 @@ pub fn mark_landing(root: &Rooted, on: bool) {
     let mark = g.join(mark_file(&feature));
     if on {
         let body = json!({"feature": feature, "at": now()});
-        let _ = std::fs::write(mark, l7r_text::pyjson::dumps(&body, None, true) + "\n");
+        let _ = std::fs::write(mark, karo_text::pyjson::dumps(&body, None, true) + "\n");
     } else {
         let _ = std::fs::remove_file(mark);
     }

@@ -1,8 +1,8 @@
 // A filing writes its task's file alone: no archive move. Only the writer onto `staging` (`make file-staged`, the hand-in's commit)
 // archives, after its merge.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

@@ -1,5 +1,5 @@
-// `l7r-gate pool-run`: the pool's run list. `make pool-run TASKS="<F> T<n>[:<depth>] ..." [FOLLOW=1] [REASON=]` sets an allow-list over
-// the guard's `l7r_lane::pool_hold::run`: the scheduling policy offers only those tasks, in the order given, until every one is ticked
+// `karo-gate pool-run`: the pool's run list. `make pool-run TASKS="<F> T<n>[:<depth>] ..." [FOLLOW=1] [REASON=]` sets an allow-list over
+// the guard's `karo_lane::pool_hold::run`: the scheduling policy offers only those tasks, in the order given, until every one is ticked
 // or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make pool-resume`. A bare `make pool-run` lists it.
 //
 // Setting a list is the GM's go on what it names, so a pause that stands is lifted (and put back by `CLEAR=1`) and each listed task's
@@ -14,10 +14,10 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::{change_kind, Reply};
-use l7r_lane::pool_hold::{self, run::Run};
-use l7r_lane::tiers;
-use l7r_records::features::tasks::id_key;
+use karo_gate_core::{change_kind, Reply};
+use karo_lane::pool_hold::{self, run::Run};
+use karo_lane::tiers;
+use karo_records::features::tasks::id_key;
 
 use crate::builder_tree::{pool, refused};
 use crate::reply;
@@ -25,7 +25,7 @@ use crate::reply;
 // The reason a run is recorded with where `REASON=` gives none: the list is the GM's own choice.
 const REASON: &str = "the GM's run list";
 
-// `l7r-gate pool-run` from `cwd`, its words read from `POOL_RUN_TASKS`, `POOL_RUN_REASON`, `POOL_RUN_CLEAR` and `POOL_RUN_FOLLOW`
+// `karo-gate pool-run` from `cwd`, its words read from `POOL_RUN_TASKS`, `POOL_RUN_REASON`, `POOL_RUN_CLEAR` and `POOL_RUN_FOLLOW`
 // (the Makefile's `TASKS=`, `REASON=`, `CLEAR=` and `FOLLOW=`).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
@@ -38,7 +38,7 @@ pub fn cli(cwd: &Path) -> Reply {
             clear: !var("CLEAR").is_empty(),
             follow: var("FOLLOW"),
         },
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
     )
 }
 
@@ -196,8 +196,8 @@ fn sorted(
     was: Option<&Run>,
     out: &mut String,
 ) -> Result<Vec<(String, Option<u64>)>, String> {
-    use l7r_queue::builder_queue::policy::run::{mark, Mark};
-    let held: Vec<String> = l7r_text::builder_pool::read_all(common)
+    use karo_queue::builder_queue::policy::run::{mark, Mark};
+    let held: Vec<String> = karo_text::builder_pool::read_all(common)
         .into_iter()
         .flat_map(|t| {
             t.tasks
@@ -216,7 +216,7 @@ fn sorted(
                 ticked.push(n.clone());
                 let (key, id) = n.split_once(' ').unwrap_or_default();
                 let open =
-                    repairs.get_or_insert_with(|| l7r_queue::builder_queue::repairs::open(common));
+                    repairs.get_or_insert_with(|| karo_queue::builder_queue::repairs::open(common));
                 for r in open
                     .iter()
                     .filter(|r| r.key == key && r.tasks.iter().any(|t| t == id))
@@ -264,7 +264,7 @@ type Kinded = (Vec<(String, Option<u64>)>, BTreeMap<String, String>);
 
 // `make builder-next`'s line of the run list the ranking `r` read: what is left of it, or that it is done and nothing else is
 // handed out; empty where no run stands.
-pub(crate) fn next_line(r: &l7r_queue::builder_queue::policy::Ranking) -> String {
+pub(crate) fn next_line(r: &karo_queue::builder_queue::policy::Ranking) -> String {
     r.run
         .as_ref()
         .and_then(|s| s.done().or_else(|| s.standing()))
@@ -275,7 +275,7 @@ pub(crate) fn next_line(r: &l7r_queue::builder_queue::policy::Ranking) -> String
 // naming every task with its place. Empty where there are none.
 pub(crate) fn over_lines(
     verb: &str,
-    over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
+    over: &[(usize, karo_queue::builder_queue::policy::Passed)],
 ) -> String {
     by_reason(
         &format!("{verb}: passed over on the run list, above its pick"),
@@ -286,7 +286,7 @@ pub(crate) fn over_lines(
 // The same as [`over_lines`] for the priority's tasks `over` left out of its offers, where no run list stands.
 pub(crate) fn first_lines(
     verb: &str,
-    over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
+    over: &[(usize, karo_queue::builder_queue::policy::Passed)],
 ) -> String {
     by_reason(
         &format!("{verb}: left out of the priority (make prioritize)"),
@@ -295,7 +295,7 @@ pub(crate) fn first_lines(
 }
 
 // `over` as lines opening `lead`, one line for each reason, in order, naming every task with its place.
-fn by_reason(lead: &str, over: &[(usize, l7r_queue::builder_queue::policy::Passed)]) -> String {
+fn by_reason(lead: &str, over: &[(usize, karo_queue::builder_queue::policy::Passed)]) -> String {
     let mut by: Vec<(&str, Vec<String>)> = Vec::new();
     for (n, p) in over {
         let name = format!("{n}. {}", p.name);

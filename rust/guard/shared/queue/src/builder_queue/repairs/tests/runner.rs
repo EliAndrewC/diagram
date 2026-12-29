@@ -10,7 +10,7 @@ const OWED_MOVED: &str = r#"{"utc": "2026-11-28T03:00:10Z", "event": "owed", "ba
 const OWED_WOKE: &str = r#"{"utc": "2026-11-28T03:00:20Z", "event": "owed", "batch": "461-7", "repair": "r1", "line": "lane: r1's builder ended with nothing handed in"}"#;
 
 fn runner(common: &std::path::Path, state: &str) {
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &super::coordinator(common),
         &format!(r#"{{"lane-dispatch": {{"state": "{state}"}}}}"#),
     );
@@ -22,7 +22,7 @@ fn lane_with(common: &std::path::Path, extra: &[&str]) {
         text.push_str(l);
         text.push('\n');
     }
-    put(&common.join("l7r-lane/lane.jsonl"), &text);
+    put(&common.join("karo-lane/lane.jsonl"), &text);
 }
 
 fn ready(common: &std::path::Path) -> Vec<String> {
@@ -64,9 +64,9 @@ fn at_the_session_s_dispatch_or_with_no_moved_line_the_repair_is_offered() {
 fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_it_lives() {
     let (_dir, common) = world("runner-take-main");
     runner(&common, "runner");
-    let entries = std::fs::read_to_string(common.join("l7r-lane/repairs.jsonl")).unwrap();
+    let entries = std::fs::read_to_string(common.join("karo-lane/repairs.jsonl")).unwrap();
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!(
             "{entries}{}\n",
             r#"{"utc": "2026-12-04T13:06:29Z", "repair": "r213", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-0eb5", "why": "main", "units": ["a.rs (a line)"], "attempt": "git merge"}"#
@@ -79,11 +79,11 @@ fn a_taking_of_main_s_conflict_is_the_tier_runner_s_before_its_owed_line_while_i
     assert!(runner_owned(&common).is_empty());
     let lock = std::fs::File::create(
         common
-            .join("l7r-lane")
-            .join(l7r_lane::lane_wake::CHECK_LOCK),
+            .join("karo-lane")
+            .join(karo_lane::lane_wake::CHECK_LOCK),
     )
     .unwrap();
-    assert!(l7r_os::tool::flock(&lock, "-x"));
+    assert!(karo_os::tool::flock(&lock, "-x"));
     let o = offer(&common, &[]);
     let (_, why) = o.passed.iter().find(|(r, _)| r.id == "r213").unwrap();
     assert_eq!(
@@ -142,7 +142,7 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
     runner(&common, "runner");
     assert_eq!(named(&trees), ["/b1"]);
     // each with the repair its builder works, which the status line marks by its kind
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
     let with: Vec<String> = runner_held_for(&read, &trees)
         .iter()
         .map(|(t, r)| format!("{} {}", t.tree.display(), r.id))
@@ -157,7 +157,7 @@ fn the_runner_s_builders_trees_are_named_outside_the_count_until_it_gives_them_u
 // Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() {
-    use l7r_lane::lane_wake::briefing;
+    use karo_lane::lane_wake::briefing;
     let (_dir, common) = world("runner-briefing");
     runner(&common, "runner");
     lane_with(&common, &[]);
@@ -165,7 +165,7 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
     let outside = || runner_held(&common, &trees).len();
     assert_eq!(outside(), 0);
     let turn = briefing::path(&common, "r1");
-    let lock = l7r_os::tool::flock_within(&turn, 0.0).unwrap().unwrap();
+    let lock = karo_os::tool::flock_within(&turn, 0.0).unwrap().unwrap();
     // the run list's turn of it, unmarked: its tree counts until its `run-dispatch` move
     assert_eq!(outside(), 0);
     std::fs::write(&turn, briefing::MARK).unwrap();
@@ -180,7 +180,7 @@ fn a_repair_the_runner_is_briefing_is_outside_the_count_before_its_moved_line() 
     assert_eq!(outside(), 0);
     runner(&common, "runner");
     lane_with(&common, &[]);
-    assert!(l7r_os::tool::flock(&lock, "-u"));
+    assert!(karo_os::tool::flock(&lock, "-u"));
     assert_eq!(outside(), 0);
     assert_eq!(ready(&common), ["r1", "r2", "r3"]);
 }
@@ -230,7 +230,7 @@ fn a_repair_the_run_list_started_is_outside_the_count_until_its_builder_ends() {
 
 // The parses of the file named `name` on this thread since the last clear (`lane_log::PARSED`).
 fn parsed(name: &str) -> usize {
-    l7r_lane::lane_log::PARSED.with_borrow(|p| {
+    karo_lane::lane_log::PARSED.with_borrow(|p| {
         p.iter()
             .filter(|f| f.file_name().is_some_and(|n| n == name))
             .count()
@@ -250,15 +250,15 @@ fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
         tasks: vec!["T13".to_owned()],
         since: String::new(),
     }];
-    l7r_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
+    karo_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
     // one reading: the count of the runners' trees, the idle rule's, then the lane rule's logs and waiting hand-ins
-    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let r = karo_lane::lane_wake::Reading::new(common.clone());
     assert_eq!(runner_held_in(&r, &trees).len(), 1);
     assert_eq!(runner_held_in(&r, &trees).len(), 1);
     let _ = (r.lane().len(), r.waiting().len());
     let counts = (
         parsed("lane.jsonl"),
-        parsed(l7r_text::names::POOL_LOG.rsplit('/').next().unwrap()),
+        parsed(karo_text::names::POOL_LOG.rsplit('/').next().unwrap()),
         parsed("repairs.jsonl"),
     );
     assert_eq!(counts, (1, 1, 1));
@@ -271,9 +271,9 @@ fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
     let (_dir, clone, common) = super::coordinator_with_task("runner-offer");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    let trees = l7r_text::builder_pool::read(&common);
-    l7r_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
-    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let trees = karo_text::builder_pool::read(&common);
+    karo_lane::lane_log::PARSED.with_borrow_mut(Vec::clear);
+    let r = karo_lane::lane_wake::Reading::new(common.clone());
     assert!(runner_held_in(&r, &trees).is_empty());
     let ranking = crate::builder_queue::policy::ranked_in(&clone, "", &r);
     assert_eq!(parsed("repairs.jsonl"), 1);
@@ -295,8 +295,8 @@ fn a_stop_s_offers_and_runners_count_read_the_runner_s_repairs_once() {
     let (_dir, clone, common) = super::coordinator_with_task("runner-owned-once");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    let trees = l7r_text::builder_pool::read(&common);
-    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let trees = karo_text::builder_pool::read(&common);
+    let r = karo_lane::lane_wake::Reading::new(common.clone());
     super::super::runner::OWNED_READS.set(0);
     assert!(runner_held_in(&r, &trees).is_empty());
     let ranking = crate::builder_queue::policy::ranked_in(&clone, "", &r);
@@ -324,14 +324,14 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     let (_dir, clone, common) = super::coordinator_with_task("runner-idle");
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
-    let mut trees = l7r_text::builder_pool::read_all(&common);
-    trees.push(l7r_text::builder_pool::Tree {
+    let mut trees = karo_text::builder_pool::read_all(&common);
+    trees.push(karo_text::builder_pool::Tree {
         tree: b2,
         feature: "461".to_owned(),
         tasks: vec!["T13".to_owned()],
         since: "2026-12-05T12:00:00Z".to_owned(),
     });
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    karo_text::builder_pool::write(&common, &trees).unwrap();
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
@@ -360,21 +360,21 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
     lane_with(&common, &[OWED_MOVED]);
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
     // b2 holds r1's task for the runner's builder: outside the count, so a tree beyond it is room
-    let mut trees = l7r_text::builder_pool::read_all(&common);
+    let mut trees = karo_text::builder_pool::read_all(&common);
     trees.push(held(&b2.to_string_lossy(), "461", &["T13"]));
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    karo_text::builder_pool::write(&common, &trees).unwrap();
     let Verdict::Idle(i) = idle(&clone, 1) else {
         panic!("{:?}", idle(&clone, 1))
     };
     assert_eq!(i.tree, std::path::PathBuf::new(), "{i:?}");
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
-    let pool = l7r_text::builder_pool::read(&common);
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
+    let pool = karo_text::builder_pool::read(&common);
     assert!(crate::builder_queue::fix_room(&read, &pool, 1));
     // a tree for the builders and one for the fix already stand: no more room
     assert!(!crate::builder_queue::fix_room(&read, &pool, 0));
     // the session's dispatch, no brief naming r1: b2 is no fix's tree but an ordinary builder's, the pool at its count
     runner(&common, "session");
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
     assert!(!crate::builder_queue::fix_room(&read, &pool, 1));
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
     // the same dispatch, r1 briefed by hand into b2: a fix's tree, so a tree beyond it is room again
@@ -386,7 +386,7 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
         &common.join("builder-pool.log"),
         &format!("{}{brief}\n", super::DONES),
     );
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
     assert!(crate::builder_queue::fix_room(&read, &pool, 1));
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
 }
@@ -402,11 +402,11 @@ fn with_fewer_trees_than_the_count_there_is_room_for_a_new_one() {
     runner(&common, "session");
     lane_with(&common, &[OWED_MOVED]);
     super::registry(&common, &[]);
-    let mut trees = l7r_text::builder_pool::read_all(&common);
+    let mut trees = karo_text::builder_pool::read_all(&common);
     trees.push(held(&b2.to_string_lossy(), "461", &["T13"]));
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
-    let pool = l7r_text::builder_pool::read(&common);
+    karo_text::builder_pool::write(&common, &trees).unwrap();
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
+    let pool = karo_text::builder_pool::read(&common);
     let room = |n| crate::builder_queue::fix_room(&read, &pool, n);
     assert_eq!((room(1), room(2)), (false, true));
     assert_eq!(crate::builder_queue::at_work(&read, &pool), 1);
@@ -426,12 +426,12 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     // the lane's runner lives through its head start
     let lock = std::fs::File::create(
         common
-            .join("l7r-lane")
-            .join(l7r_lane_facts::runner::RUNNER_LOCK),
+            .join("karo-lane")
+            .join(karo_lane_facts::runner::RUNNER_LOCK),
     )
     .unwrap();
-    assert!(l7r_os::tool::flock(&lock, "-x"));
-    let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/461-7"}"#;
+    assert!(karo_os::tool::flock(&lock, "-x"));
+    let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/karo/batch/461-7"}"#;
     lane_with(&common, &[fixup]);
     let o = offer(&common, &[]);
     let (_, why) = o.passed.iter().find(|(r, _)| r.id == "r1").unwrap();
@@ -463,25 +463,25 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
     drop(lock);
 }
 
-// A fix-up's `fixup` line makes it the runner's only while the lane's runner lives (its lock, `l7r_lane_facts::runner::RUNNER_LOCK`) and until an
+// A fix-up's `fixup` line makes it the runner's only while the lane's runner lives (its lock, `karo_lane_facts::runner::RUNNER_LOCK`) and until an
 // UNBUILT `owed` line of its batch (`stuck::reowe`, which names no repair). A runner dead or stopped with `NOW=1` mid head start
 // writes no `linted` or `owed` line naming it, and nothing else gives the repair back.
 #[test]
 fn a_fix_up_s_head_start_is_the_runner_s_only_while_it_lives_and_until_its_batch_is_owed_unbuilt() {
     let (_dir, common) = world("runner-fixup-dead");
     runner(&common, "runner");
-    let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/461-7"}"#;
+    let fixup = r#"{"utc": "2026-12-05T23:48:34Z", "event": "fixup", "batch": "461-7", "n": 1, "repair": "r1", "base": "b", "ref": "refs/karo/batch/461-7"}"#;
     lane_with(&common, &[fixup]);
     // no lane runner lives: no `linted` or `owed` line will come, so the session's
     assert!(runner_owned(&common).is_empty());
     assert_eq!(ready(&common), ["r1", "r2", "r3"]);
     let lock = std::fs::File::create(
         common
-            .join("l7r-lane")
-            .join(l7r_lane_facts::runner::RUNNER_LOCK),
+            .join("karo-lane")
+            .join(karo_lane_facts::runner::RUNNER_LOCK),
     )
     .unwrap();
-    assert!(l7r_os::tool::flock(&lock, "-x"));
+    assert!(karo_os::tool::flock(&lock, "-x"));
     assert_eq!(runner_owned(&common), ["r1"]);
     // the batch's fix-up owed unbuilt past the ceiling: the session's to brief, the runner alive
     let unbuilt = r#"{"utc": "2026-12-06T00:33:40Z", "event": "owed", "batch": "461-7", "why": "fixup-unbuilt", "at": 1.0, "line": "lane: batch 461-7's fix-up r1 is owed 45 minutes"}"#;
@@ -503,7 +503,7 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
     let (_dir, common) = world("runner-owed-tree");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
-    let owed = |held: &[l7r_text::builder_pool::Tree]| -> Vec<String> {
+    let owed = |held: &[karo_text::builder_pool::Tree]| -> Vec<String> {
         crate::handout::owed(&common, held)
             .into_iter()
             .map(|r| r.id)
@@ -516,8 +516,8 @@ fn a_runner_owned_repair_is_owed_a_tree_until_a_tree_holds_its_tasks() {
         .find(|(r, _)| r.id == "r1")
         .unwrap()
         .0;
-    let tree = |feature: &str| l7r_text::builder_pool::Tree {
-        tree: "/diagram/.worktrees/b1".into(),
+    let tree = |feature: &str| karo_text::builder_pool::Tree {
+        tree: "/karo/.worktrees/b1".into(),
         feature: feature.to_owned(),
         tasks: r1.tasks.clone(),
         since: "2026-11-28T03:00:30Z".to_owned(),
@@ -547,15 +547,15 @@ fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
     let other = r#"{"utc": "2026-11-28T03:00:11Z", "event": "owed", "batch": "461-9", "repair": "r3", "line": "lane: owed r3", "moved": true}"#;
     lane_with(&common, &[OWED_MOVED, other]);
     // r3 the runner's too, but of 999 as filed here
-    let entries = std::fs::read_to_string(common.join("l7r-lane/repairs.jsonl")).unwrap();
+    let entries = std::fs::read_to_string(common.join("karo-lane/repairs.jsonl")).unwrap();
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &entries.replace(
             r#""repair": "r3", "feature": "461-landing-lane""#,
             r#""repair": "r3", "feature": "999-other""#,
         ),
     );
-    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let r = karo_lane::lane_wake::Reading::new(common.clone());
     let named = |trees: &[Tree]| -> Vec<String> {
         runner_held_in(&r, trees)
             .iter()
@@ -585,7 +585,7 @@ fn with_no_tree_free_the_idle_rule_reads_no_repair() {
     lane_with(&common, &[OWED_MOVED]);
     super::registry(&common, &[]);
     crate::builder_queue::light::record(&common, 0);
-    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let r = karo_lane::lane_wake::Reading::new(common.clone());
     super::super::OPENED.set(0);
     super::super::runner::OWNED_READS.set(0);
     // asked through idle_past_in, as the other tests ask it: a generic instantiated here alone would leave lines uncovered

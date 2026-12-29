@@ -2,10 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_cohort::make_docs;
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_cohort::make_docs;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::{
@@ -14,7 +14,7 @@ use super::{
 };
 
 const PAGE: &str = "docs/generated/make-targets.html";
-const KEPT: &str = "refs/l7r/keep/9001-T01-light";
+const KEPT: &str = "refs/karo/keep/9001-T01-light";
 
 // [`pool`]'s world with T01 (`title`) holding a tree named light1, a Rust file there with a comment.
 fn light(tag: &str, title: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -49,7 +49,7 @@ fn free(root: &Path) -> bool {
 }
 
 // What the hand-in of `tree` with `msg` is told of its being a light one: none where it may go on.
-fn judged(tree: &Path, msg: &str) -> Option<l7r_gate_core::Reply> {
+fn judged(tree: &Path, msg: &str) -> Option<karo_gate_core::Reply> {
     super::super::light::judged(&super::found_saying(tree, msg), false).unwrap()
 }
 

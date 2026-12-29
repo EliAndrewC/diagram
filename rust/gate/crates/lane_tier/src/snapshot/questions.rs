@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
+use karo_gate_land_base::branches::short;
 use serde_json::json;
 
 use super::{append_to, closes, reverts, Tier, REVERTS};
@@ -34,7 +34,7 @@ pub(super) fn ask(
 ) -> Result<Found, String> {
     // a task id on a second task line that `develop` did not have is placed on no change and ejected by no revert (an ejection
     // keeps `specs/`): the snapshot is held red, with one owed line naming each id
-    let taken = l7r_gate_land_base::taken_ids::introduced(tree, d, s)?;
+    let taken = karo_gate_land_base::taken_ids::introduced(tree, d, s)?;
     if !taken.is_empty() {
         append_to(attempt, &format!("== {TAKEN} ==\n{}\n", taken.join("\n")))?;
     }
@@ -88,7 +88,7 @@ impl Found {
                 short(s),
                 self.taken.join("; "),
                 short(d),
-                l7r_text::layout::Layout::from_common(t.common)
+                karo_text::layout::Layout::from_common(t.common)
                     .coordinator()
                     .display()
             );

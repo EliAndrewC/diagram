@@ -1,6 +1,6 @@
 // The test on real git: the repository in memory runs no hook.
 
-use l7r_gate_core::write_executable;
+use karo_gate_core::write_executable;
 
 use super::super::on_git;
 use super::*;
@@ -21,7 +21,7 @@ fn a_hand_in_undone_leaves_its_branch_at_its_base_and_one_that_ends_keeps_its_co
     let base = git(&root, &["rev-parse", BRANCH]);
     // a reference-transaction hook vetoes the scratch ref: the hand-in is undone
     let veto =
-        "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\ngrep -q refs/l7r/hand-in/ || exit 0\nexit 1\n";
+        "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\ngrep -q refs/karo/hand-in/ || exit 0\nexit 1\n";
     let at = root.join(".git/hooks/reference-transaction");
     std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
     write_executable(&at, veto);

@@ -4,7 +4,7 @@
 
 use super::super::tests::{dir, put};
 use super::{cli, figures, read, report, wording, Figures, Reading};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 // A table above the measured one: its header and rule are no rows, and its two data rows are counted but never read.
@@ -109,7 +109,7 @@ fn ledger() -> String {
 
 // A clone holding the three fixtures: spec-fidelity's capped rounds the arbiter ruled, quote-check's wording-only fix, and
 // glyph-check's pass of 470 T5 that a later task line marks a regression.
-fn clone(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn clone(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger = ledger();
     // a repeat of one finding, as two trees' writers left it, is read once
@@ -337,7 +337,7 @@ fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
 }
 
 // A ledger of 20 rows each for modal-depiction and modal-form, every one a finding fixed.
-fn ledger_of(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn ledger_of(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let ledger: String = ["modal-depiction", "modal-form"]
         .iter()
@@ -506,7 +506,7 @@ fn the_command_line() {
     assert_eq!(bad.code, 2);
     assert!(bad
         .stderr
-        .starts_with("usage: l7r-gate reviews calibration [--root ROOT] [--json]\n"));
+        .starts_with("usage: karo-gate reviews calibration [--root ROOT] [--json]\n"));
     let gone = cli(&args(&["--root", &d.join("none").to_string_lossy()]), &d);
     assert_eq!(gone.code, 1);
     assert!(gone.stderr.contains("review-ledger"));

@@ -1,4 +1,4 @@
-// `l7r-gate reviews census [--root CLONE]`, behind `make review-census`: is each review check pulling its weight? One line for each
+// `karo-gate reviews census [--root CLONE]`, behind `make review-census`: is each review check pulling its weight? One line for each
 // check: its runs, its NOT-REVIEWABLE runs, its findings by class, the faults its author had missed, its wall time, and its tokens (of
 // the measured table's rows alone, since the older data holds none).
 //
@@ -14,9 +14,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::ledger::{cell, clean, measured_rows, COLUMNS};
-use l7r_text::py_text::{py_float_of, split};
-use l7r_text::pyjson::py_str;
+use karo_records::ledger::{cell, clean, measured_rows, COLUMNS};
+use karo_text::py_text::{py_float_of, split};
+use karo_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::ledger::raised;
@@ -28,11 +28,12 @@ use crate::Reply;
 // The finding classes, in the report's column order.
 pub const CLASSES: [&str; 4] = ["geometric", "judgment", "paperwork", "nothing"];
 // The thousands of input tokens a tokens cell opens with, in the decimal digits of any script.
-static TOK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}")));
+static TOK: LazyLock<Regex> = LazyLock::new(|| {
+    karo_text::regex::build(r"^(\d+)k in").unwrap_or_else(|e| unreachable!("{e}"))
+});
 // One decimal digit of any script (Unicode `Nd`).
 static ND: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| karo_text::regex::build(r"^\d$").unwrap_or_else(|e| unreachable!("{e}")));
 
 fn is_nd(c: char) -> bool {
     ND.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false)
@@ -268,7 +269,7 @@ pub fn report(totals: &Tally) -> String {
 //
 // A file unreadable or undecodable, r0 data that is not JSON, and what `tally` refuses.
 pub fn census(root: &Path) -> Result<String, String> {
-    let r0_path = root.join(l7r_text::logs_dir::LEDGER_R0);
+    let r0_path = root.join(karo_text::logs_dir::LEDGER_R0);
     let r0 = if r0_path.is_file() {
         let text =
             std::fs::read_to_string(&r0_path).map_err(|e| format!("{}: {e}", r0_path.display()))?;
@@ -277,8 +278,8 @@ pub fn census(root: &Path) -> Result<String, String> {
         Value::Array(Vec::new())
     };
     // the ledger is a file a month, read here as one text
-    let ledger = root.join(l7r_records::ledger::folder::DIR);
-    let text = l7r_records::ledger::folder::read(&ledger)
+    let ledger = root.join(karo_records::ledger::folder::DIR);
+    let text = karo_records::ledger::folder::read(&ledger)
         .map_err(|e| format!("{}: {e}", ledger.display()))?;
     Ok(report(&tally(&r0, &universal(&text))?))
 }
@@ -291,7 +292,7 @@ pub fn cli(args: &[String], tree: &Path) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("usage: l7r-gate reviews census [--root ROOT]\nl7r-gate reviews census: error: {why}\n"),
+                format!("usage: karo-gate reviews census [--root ROOT]\nkaro-gate reviews census: error: {why}\n"),
                 2,
             )
         }

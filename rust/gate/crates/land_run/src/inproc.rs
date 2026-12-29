@@ -5,18 +5,18 @@
 
 use std::path::Path;
 
-use l7r_project::listed::LANDING;
+use karo_project::listed::LANDING;
 
 use crate::Reply;
 
 // The landing's in-process questions.
 pub(super) trait Inproc {
-    // `l7r-gate claims <args>`, answered by the project's `claims` at `root`; nothing where it lists none.
+    // `karo-gate claims <args>`, answered by the project's `claims` at `root`; nothing where it lists none.
     fn claims(&self, args: &[String], root: &Path) -> Result<Reply, String>;
-    // `l7r-gate reviews ledger-owed <args>`, run from `root`.
+    // `karo-gate reviews ledger-owed <args>`, run from `root`.
     fn ledger(&self, args: &[String], root: &Path) -> Reply;
     // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
-    // `l7r-gate open-features --holding <dir>`, the landing's tasks in `L7R_LAND_TICKS`, run from `root`.
+    // `karo-gate open-features --holding <dir>`, the landing's tasks in `KARO_LAND_TICKS`, run from `root`.
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply;
     // What the program `name` that the project lists for a landing prints, given `input`; "" where it lists none.
     fn told(&self, root: &Path, name: &str, input: &str) -> Result<String, String>;
@@ -31,7 +31,7 @@ pub(super) struct Real {
 impl Inproc for Real {
     // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
     fn claims(&self, args: &[String], root: &Path) -> Result<Reply, String> {
-        let said = l7r_os::listed::named(root, (LANDING, "claims"), args)?.unwrap_or_default();
+        let said = karo_os::listed::named(root, (LANDING, "claims"), args)?.unwrap_or_default();
         Ok(Reply {
             stdout: said.out,
             stderr: said.err,
@@ -40,17 +40,17 @@ impl Inproc for Real {
     }
 
     fn ledger(&self, args: &[String], root: &Path) -> Reply {
-        use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
+        use karo_gate_review_ledger::reviews::ledger_passes::{cli, Env};
         cli(args, &Env::in_tree(root, &self.home))
     }
 
     fn holding(&self, dir: &str, ticks: &str, root: &Path) -> Reply {
-        l7r_gate_cohort::open_features::holding_reply(dir, ticks, root)
+        karo_gate_cohort::open_features::holding_reply(dir, ticks, root)
     }
 
     // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
     fn told(&self, root: &Path, name: &str, input: &str) -> Result<String, String> {
-        let said = l7r_os::listed::told(root, (LANDING, name), input)?;
+        let said = karo_os::listed::told(root, (LANDING, name), input)?;
         Ok(said.unwrap_or_default())
     }
 }
@@ -58,8 +58,8 @@ impl Inproc for Real {
 #[cfg(test)]
 pub mod tests {
     use super::{Inproc, Real};
-    use l7r_gate_core::ci::fixtures::put;
-    use l7r_gate_land_base::testkit::held::bare as repo;
+    use karo_gate_core::ci::fixtures::put;
+    use karo_gate_land_base::testkit::held::bare as repo;
 
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     // Each real answer is its command's, on a scratch tree with no ledger row owed and no active task.
@@ -80,7 +80,7 @@ pub mod tests {
                 .code,
             0
         );
-        l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/1-x", &["T1 a"]);
+        karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/1-x", &["T1 a"]);
         let held = Real::default().holding(
             &dir.join("specs/open/features/1-x").to_string_lossy(),
             "",
@@ -156,7 +156,7 @@ pub mod tests {
         let dir = repo("inproc-t157");
         let root = dir.to_path_buf();
         put(&dir, ".tooling/logs/review-ledger.md", "| a |\n");
-        l7r_gate_core::ci::fixtures::tasks(
+        karo_gate_core::ci::fixtures::tasks(
             &dir,
             "specs/open/features/449-x",
             &["T1 one", "T2 two"],
@@ -168,7 +168,7 @@ pub mod tests {
         };
         let other = line(
             "o1",
-            "Run quote-check on the bundle /tmp/l7r-check/q-0229-quote-check-t2/MANIFEST.md",
+            "Run quote-check on the bundle /tmp/karo-check/q-0229-quote-check-t2/MANIFEST.md",
         );
         put(&dir, "passes.jsonl", &other);
         let (log, ledger) = (

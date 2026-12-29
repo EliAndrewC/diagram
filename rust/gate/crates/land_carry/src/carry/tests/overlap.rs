@@ -11,7 +11,7 @@ use super::{carried, commit, git, trees, with_line, TASKS_MD};
 
 // Every `overlap` line in the tree's event logs, in order.
 fn lines(root: &Path) -> Vec<Value> {
-    let dir = root.join(".git/l7r-events");
+    let dir = root.join(".git/karo-events");
     let mut logs: Vec<_> = std::fs::read_dir(&dir)
         .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
         .unwrap_or_default();
@@ -31,7 +31,7 @@ fn lines(root: &Path) -> Vec<Value> {
 
 #[test]
 fn each_class_is_named() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     for (path, want) in [
         ("specs/open/features/468-x/tasks.md", "spec"),
         ("specs/open/features/468-x/noted.jsonl", "spec"),
@@ -65,7 +65,7 @@ fn each_class_is_named() {
         assert_eq!(class(path), want, "{path}");
     }
     // the project's own guards are listed as the tools' are
-    let own = l7r_project::here().folder("guards").unwrap();
+    let own = karo_project::here().folder("guards").unwrap();
     let of = |rest: &str| class(&format!("{own}/src/{rest}"));
     assert_eq!(
         ["guards.rs", "lib.rs", "guards/a.rs"].map(of),
@@ -207,7 +207,7 @@ fn a_clean_apply_writes_its_line() {
 #[test]
 fn a_held_landing_writes_one_held_line_naming_each_file() {
     let (_dir, root) = crate::held::repo("overlap-held");
-    let rooted = l7r_text::env::Rooted::with(&root, &[]);
+    let rooted = karo_text::env::Rooted::with(&root, &[]);
     let tasks = ["T1".to_owned()];
     super::super::overlap::held(&rooted, ("451", &tasks), &std::collections::BTreeMap::new());
     assert!(lines(&root).is_empty());

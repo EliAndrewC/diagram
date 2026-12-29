@@ -1,10 +1,10 @@
-// `l7r-gate record source-tags-contract [--check]` (`make source-tags-contract`): the source vocabulary derived into the file the
+// `karo-gate record source-tags-contract [--check]` (`make source-tags-contract`): the source vocabulary derived into the file the
 // `source-applicability` agent's bundle carries as `tags.md`, so the agent - which launches without the record's CLAUDE.md files -
 // judges tags against the same explanations the labels show; `--check` writes nothing and exits 1 while the block is stale.
 
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_gate_core::record::args::{parse, Spec};
 
 use super::{said, usage, Run};
 use crate::record::source_tags as st;

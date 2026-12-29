@@ -193,7 +193,7 @@ fn asked(
 #[test]
 fn a_dotted_path_on_stdin_or_put_in_the_index_is_read_as_the_real_git_reads_it() {
     let real = asked(&real_git, &|cmd, input| {
-        l7r_os::spawn::fed(cmd, input.to_owned()).unwrap()
+        karo_os::spawn::fed(cmd, input.to_owned()).unwrap()
     });
     let held = asked(&crate::run, &|cmd, input| {
         crate::output(cmd, input).unwrap()

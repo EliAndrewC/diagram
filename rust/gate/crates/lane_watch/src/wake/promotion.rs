@@ -1,4 +1,4 @@
-// The repairs that no builder takes up. The lane's own heartbeat (`l7r_lane::lane_wake::heartbeat`) says that work waits too long to
+// The repairs that no builder takes up. The lane's own heartbeat (`karo_lane::lane_wake::heartbeat`) says that work waits too long to
 // reach `develop`, and nothing else tells of a repair left alone. So `make lane-wait` also looks for one ([`unheld`]) and writes an
 // `owed` line, which ends the wait and which the prompt hook (`clone-sync-hooks`) shows like any other.
 //
@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::INFO;
+use karo_lane::lane_wake::INFO;
 use serde_json::{json, Value};
 
 use crate::log;
@@ -46,7 +46,7 @@ pub struct Watch<'a> {
 
 // A line's `utc` as epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l7r_os::iso::parse(l["utc"].as_str()?)
+    karo_os::iso::parse(l["utc"].as_str()?)
 }
 
 // An open repair no builder works.
@@ -144,7 +144,7 @@ pub fn unheld(
 
 // Whether the correctness tier's runner holds its lock under `common`.
 pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
-    move || l7r_lane_facts::runner::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
+    move || karo_lane_facts::runner::lock_held(common, karo_lane::lane_wake::CHECK_LOCK)
 }
 
 // The open repair entries under `common` that no builder works and the lane's runner does not own, each with the last sign of a
@@ -152,9 +152,9 @@ pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
 // it), and those whose tree is held with no builder in it ([`empty`]). One the runner owns is among them only where promotion left its
 // builder's start to the thread beside its step and none has come since ([`unstarted`]).
 pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
-    use l7r_queue::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
+    use karo_queue::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
     move || {
-        let held: Vec<_> = l7r_text::builder_pool::read(common)
+        let held: Vec<_> = karo_text::builder_pool::read(common)
             .into_iter()
             .filter(|t| !t.free())
             .collect();
@@ -179,7 +179,7 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
         let of: Vec<&str> = of.iter().map(String::as_str).collect();
         let lane = log::holding(&log::path(common), &of);
         let pool = log::pool_holding(common, &SIGNS);
-        let now = l7r_os::iso::parse(&l7r_gate_core::record::repo::utc_now()).unwrap_or_default();
+        let now = karo_os::iso::parse(&karo_gate_core::record::repo::utc_now()).unwrap_or_default();
         out.into_iter()
             .filter_map(|(id, why)| {
                 if why != RUNNER_OWNS {
@@ -214,7 +214,7 @@ fn unstarted(lane: &[Value], id: &str, now: f64) -> bool {
 // The repairs of `held` whose tree has no builder in it, each with its tree and how its builder ended. One whose end the runner has
 // not read is among them, since a runner killed meanwhile, or out of memory's room, never reads it.
 fn empty(common: &Path, held: &[(String, String)]) -> Vec<(String, String)> {
-    use l7r_queue::handout::idle::stopped::{standing, Stopped};
+    use karo_queue::handout::idle::stopped::{standing, Stopped};
     let id = |s: &Stopped| s.brief["repair"].as_str().unwrap_or_default().to_owned();
     standing(common, &crate::real::proc(), std::time::SystemTime::now())
         .into_iter()
@@ -305,7 +305,7 @@ pub fn step(
     }
     log::append(
         common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         "owed",
         &fields,
     )?;

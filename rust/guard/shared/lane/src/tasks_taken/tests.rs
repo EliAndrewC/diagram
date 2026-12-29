@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use l7r_text::layout::Layout;
-use l7r_text::names::lane_dir;
+use karo_text::layout::Layout;
+use karo_text::names::lane_dir;
 
 use super::{claim, claimed, read, work, Work};
 
@@ -69,7 +69,7 @@ fn a_line_that_is_no_claim_is_none() {
 }
 
 // A clone's record in a scratch folder, and the starts made on it.
-struct Site(l7r_os::tempdir::TempDir);
+struct Site(karo_os::tempdir::TempDir);
 
 impl Site {
     // The tree `tree` asked for on `work`, `live` the trees at work, `filed` whether its own work is all on `staging`.
@@ -92,7 +92,7 @@ impl Site {
 }
 
 fn site(tag: &str) -> Site {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+    let dir = karo_os::tempdir::TempDir::new(tag);
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     Site(dir)
 }

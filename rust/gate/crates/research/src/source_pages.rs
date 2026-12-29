@@ -3,7 +3,7 @@
 // parts; `MANIFEST.txt` lists every pointer as `pointer | file | state`, and a URL an earlier save into `<out>` holds is passed over.
 // With a ledger, what is printed tells each other URL's earlier reads, and a `pending` ledger line is appended for each page saved. Where
 // the ledger also says what is sought, the earlier attempts are told too, and an attempt is logged for each of those URLs, but for one of
-// a blocked domain, which is never fetched. `l7r-gate record source-pages` is the command, in the `bundle` crate; that crate also calls
+// a blocked domain, which is never fetched. `karo-gate record source-pages` is the command, in the `bundle` crate; that crate also calls
 // [`save`] for a check bundle, from the page cache alone.
 
 use std::fmt::Write as _;
@@ -11,8 +11,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_maps_record::attempts::{self, Ask, More};
-use l7r_maps_record::consulted;
+use karo_maps_record::attempts::{self, Ask, More};
+use karo_maps_record::consulted;
 use serde_json::{Map, Value};
 
 use crate::pages::{parts, wrapped, CachedPages, PART};
@@ -35,7 +35,7 @@ static BLOB: LazyLock<Regex> =
 static HOST_CHARS: LazyLock<Regex> = LazyLock::new(|| re(r"[^a-z0-9.-]+"));
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+)-"));
 
-fn fault(f: l7r_maps_record::blocked::Fault) -> Error {
+fn fault(f: karo_maps_record::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
@@ -78,7 +78,7 @@ pub fn judged_before(root: &Path, url: &str, question: &str) -> Result<Vec<Value
 // Has the reason two words and eight characters, the project's bar for an escape's reason?
 #[must_use]
 pub fn reason_ok(reason: &str) -> bool {
-    l7r_base::escape::enough(l7r_text::py_text::strip(reason))
+    karo_base::escape::enough(karo_text::py_text::strip(reason))
 }
 
 // The name of a page's file, `<nn>-<host>.txt`, the host read as `page` where the URL has none.
@@ -100,7 +100,7 @@ pub fn file_for(index: usize, url: &str) -> String {
 // A long page cut to its front and a window around each quoted passage found in it; a short page whole.
 #[must_use]
 pub fn excerpt(text: &str, quotes: &[String]) -> String {
-    let words = |t: &str| l7r_text::py_text::collapse(t);
+    let words = |t: &str| karo_text::py_text::collapse(t);
     let flat: Vec<char> = words(text).chars().collect();
     if flat.len() <= LIMIT {
         return text.to_owned();
@@ -210,7 +210,7 @@ pub fn saved_rows(out: &Path) -> Result<Vec<Row>> {
     let text =
         String::from_utf8(raw).map_err(|e| Error::new("UnicodeDecodeError", e.to_string()))?;
     let text = text.replace("\r\n", "\n").replace('\r', "\n");
-    Ok(l7r_text::py_text::py_lines(&text)
+    Ok(karo_text::py_text::py_lines(&text)
         .into_iter()
         .skip(1)
         .map(|line| {

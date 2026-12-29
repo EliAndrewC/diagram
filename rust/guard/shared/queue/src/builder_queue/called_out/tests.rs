@@ -1,8 +1,8 @@
 // What the GM called out lately is read in a title, and named where it stands behind other work.
 
-use l7r_lane::pool_hold::run as pool_run;
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::tasks;
+use karo_lane::pool_hold::run as pool_run;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::tasks;
 
 use super::{behind, fresh, quoted};
 use crate::builder_queue::policy::ranked;
@@ -10,7 +10,7 @@ use crate::testkit::{git, OPEN_SPEC};
 
 // The epoch seconds of `utc`.
 fn at(utc: &str) -> f64 {
-    l7r_os::iso::epoch(utc)
+    karo_os::iso::epoch(utc)
 }
 
 const NOW: &str = "2026-12-28T12:00:00Z";

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_lane::pool_hold::Held;
+use karo_lane::pool_hold::Held;
 
 use super::{stands, unmet};
 
@@ -15,7 +15,7 @@ const ASKED: &str =
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feature_closed() {
-    let dir = l7r_os::tempdir::TempDir::new("hold-on");
+    let dir = karo_os::tempdir::TempDir::new("hold-on");
     let clone: &Path = &dir;
     let common = clone.join(".git");
     let on = |w: &str| unmet(clone, &common, w);
@@ -26,7 +26,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
         &clone.join("specs/open/features/449-a/spec.md"),
         "**Status**: Open\n",
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/449-a"), "- [ ] T1 x\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/449-a"), "- [ ] T1 x\n");
     assert_eq!(on("GM:449#0").as_deref(), Some("the GM (question 449#0)"));
     assert_eq!(on("GM:449#3"), None);
     assert_eq!(on("F449").as_deref(), Some("feature 449"));
@@ -35,7 +35,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     assert_eq!(on("price").as_deref(), Some("a new price"));
     // what a filing is held under
     assert_eq!((on("run"), on("pause"), on("filings")), (None, None, None));
-    l7r_lane::pool_hold::pause(&common, "the GM stopped it", "t").unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM stopped it", "t").unwrap();
     assert_eq!(on("pause").as_deref(), Some("pause"));
     // no batch of the lane's log has that name
     assert_eq!(on("lane:lane-9"), None);
@@ -50,7 +50,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     };
     assert!(stands(clone, &common, &h));
     // answered: the feature still holds it; closed too: nothing does
-    l7r_records::gm_questions::close(&common, "449#0", "answered", &[], "t").unwrap();
+    karo_records::gm_questions::close(&common, "449#0", "answered", &[], "t").unwrap();
     assert!(on("GM:449#0").is_none() && stands(clone, &common, &h));
     std::fs::create_dir_all(clone.join("specs/closed/features")).unwrap();
     std::fs::rename(
@@ -67,10 +67,10 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_condition_names_its_batch_until_that_batch_lands() {
-    let dir = l7r_os::tempdir::TempDir::new("hold-on");
+    let dir = karo_os::tempdir::TempDir::new("hold-on");
     let clone: &Path = &dir;
     let common = clone.join(".git");
-    let log = l7r_lane::lane_log::write::path(&common);
+    let log = karo_lane::lane_log::write::path(&common);
     let open = "{\"event\": \"batch\", \"batch\": \"lane-9\", \"changes\": []}\n";
     put(&log, open);
     let on = unmet(clone, &common, "lane:lane-9").unwrap();
@@ -85,11 +85,11 @@ fn a_lane_condition_names_its_batch_until_that_batch_lands() {
 #[test]
 fn a_tools_condition_holds_until_the_shared_tools_are_built_with_its_commit() {
     use crate::testkit::git;
-    let dir = l7r_os::tempdir::TempDir::new("hold-on");
+    let dir = karo_os::tempdir::TempDir::new("hold-on");
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(&clone).unwrap();
-    l7r_text::env::set("L7R_TOOLS_DIR", dir.join("tools"));
+    karo_text::env::set("KARO_TOOLS_DIR", dir.join("tools"));
     git(&clone, &["init", "-q"]);
     let commit = |n: &str| {
         put(&clone.join("a"), n);

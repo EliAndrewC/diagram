@@ -1,7 +1,7 @@
 // What owes a capped round, on a scratch record.
 
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
-use l7r_gate_core::record::bundle::tests::held as scratch;
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::record::bundle::tests::held as scratch;
 use serde_json::json;
 
 use super::*;
@@ -89,7 +89,7 @@ fn the_capped_round_cause_reads_the_record_s_owed_list() {
     // the one test here that computes the owed list: about 35 `git` calls and 0.1 s on the fixture, which is why the cases below give the
     // list instead
     let root = scratch("arbiter-capped-real");
-    l7r_gate_core::record::testkit::edit_everything(&root);
+    karo_gate_core::record::testkit::edit_everything(&root);
     let out = root.join("out");
     std::fs::create_dir_all(&out).unwrap();
     let files = vec!["research/questions/0094-trade.notes.html".to_owned()];
@@ -104,7 +104,7 @@ fn the_capped_round_cause() {
         |owed: Result<Vec<Unit>, String>| super::GIVEN.with(|g| *g.borrow_mut() = Some(owed));
     give(Ok(Vec::new()));
     let root = scratch("arbiter-capped");
-    l7r_gate_core::record::testkit::edit_everything(&root);
+    karo_gate_core::record::testkit::edit_everything(&root);
     let out = root.join("out");
     std::fs::create_dir_all(&out).unwrap();
     let files = vec!["research/questions/0094-trade.notes.html".to_owned()];
@@ -160,11 +160,11 @@ fn a_small_since_is_read_as_a_timestamp_not_a_day_of_the_month() {
     let root = scratch("arbiter-since-small");
     let out = root.join("out");
     std::fs::create_dir_all(&out).unwrap();
-    put(&root, l7r_gate_core::record::testkit::NOTES, "<ol></ol>\n");
+    put(&root, karo_gate_core::record::testkit::NOTES, "<ol></ol>\n");
     git(&root, &["add", "-A"]);
     let when = "@100000 +0000";
-    l7r_gate_core::ci::fixtures::git_at(&root, when, &["commit", "-qm", "dated in 1970"]);
-    let files = vec![l7r_gate_core::record::testkit::NOTES.to_owned()];
+    karo_gate_core::ci::fixtures::git_at(&root, when, &["commit", "-qm", "dated in 1970"]);
+    let files = vec![karo_gate_core::record::testkit::NOTES.to_owned()];
     let lines =
         capped_round_cause(&root, &out, ("quote-check", "q:0094"), &files, 1.0, &[]).unwrap();
     assert!(lines[2].contains(" dated in 1970"), "{lines:?}");

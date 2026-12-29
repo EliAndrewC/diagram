@@ -3,7 +3,7 @@
 // points, so a raise is a second line under the first, for the whole and not for the rest.
 //
 // WHAT IS THE FEATURE'S: its own tasks, those of the successors its spec names, and every task the record says came of one of them
-// (`l7r_lane::pool_hold::came_of`); a repair is, where a task it mended is. THE SHARE DONE is of all of those known now: the ones finished
+// (`karo_lane::pool_hold::came_of`); a repair is, where a task it mended is. THE SHARE DONE is of all of those known now: the ones finished
 // since the price was told, beside the ones whose boxes are open.
 //
 // Every [`EVERY_S`] each is looked at ([`Row::standing`]). ON COURSE to pass its price, the session is told once a price ([`TOLD`]). At
@@ -18,14 +18,14 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_measure_usage::measure::usage_log::list_prices::aside;
-use l7r_gate_measure_usage::measure::usage_log::report::spend::{since, Spend};
-use l7r_lane::pool_hold::{self, came_of, on};
-use l7r_queue::builder_queue::{policy, spec_texts};
-use l7r_records::features::lookup::{features, At as Where, Which};
-use l7r_records::features::successors;
-use l7r_text::names::{key_of, lane_dir, STANDALONE};
+use karo_gate_core::Reply;
+use karo_gate_measure_usage::measure::usage_log::list_prices::aside;
+use karo_gate_measure_usage::measure::usage_log::report::spend::{since, Spend};
+use karo_lane::pool_hold::{self, came_of, on};
+use karo_queue::builder_queue::{policy, spec_texts};
+use karo_records::features::lookup::{features, At as Where, Which};
+use karo_records::features::successors;
+use karo_text::names::{key_of, lane_dir, STANDALONE};
 use serde_json::{json, Value};
 
 use super::restart::{is, At};
@@ -76,7 +76,7 @@ fn one(line: &str) -> Option<(f64, f64)> {
         // a day alone counts from its start
         format!("{told}T00:00:00Z")
     };
-    Some((points, l7r_os::iso::parse(&told)?))
+    Some((points, karo_os::iso::parse(&told)?))
 }
 
 // The price the plan `text` holds; none where it holds none that can be read.
@@ -267,15 +267,15 @@ fn mark(key: &str) -> String {
 // written.
 #[must_use]
 pub fn sweep(at: At<'_>) -> Vec<Value> {
-    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
     let file = lane_dir(at.common).join(LOOKED);
     let last = std::fs::read_to_string(&file).unwrap_or_default();
-    let last = l7r_os::iso::parse(last.trim()).unwrap_or(0.0);
+    let last = karo_os::iso::parse(last.trim()).unwrap_or(0.0);
     if clock - last < EVERY_S {
         return Vec::new();
     }
     let _ = std::fs::create_dir_all(lane_dir(at.common));
-    let _ = l7r_os::file_swap::put(&file, at.now.as_bytes());
+    let _ = karo_os::file_swap::put(&file, at.now.as_bytes());
     look(at.common, clock).map_or_else(Vec::new, |l| {
         let mut made = held_to(at, &l.rows);
         made.extend(wanted(at, &l.bare));
@@ -309,7 +309,7 @@ fn stopped(lines: &[Value], r: &Row) -> bool {
 // Each feature of `bare`, those with no price, that a builder holds a tree for, said to the session once.
 fn wanted(at: At<'_>, bare: &[String]) -> Vec<Value> {
     let lines = log::read(at.common);
-    let trees = l7r_text::builder_pool::read(at.common);
+    let trees = karo_text::builder_pool::read(at.common);
     let worked = |k: &String| trees.iter().any(|t| !t.free() && key_of(&t.feature) == *k);
     let told = |k: &String| {
         lines
@@ -418,7 +418,7 @@ fn held_to(at: At<'_>, rows: &[Row]) -> Vec<Value> {
 // `make work-price` in the clone whose git common directory is `common`, at `now`: each priced feature's figures, and the open features with no price; last `NUMBER <those that passed their price with nobody told before> WORK <those priced>`.
 #[must_use]
 pub fn cli(common: &Path, now: &str) -> Reply {
-    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(now).unwrap_or(0.0);
     let Some(found) = look(common, clock) else {
         return Reply {
             stdout: String::new(),

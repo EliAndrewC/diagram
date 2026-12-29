@@ -344,9 +344,9 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
 // The ruling on `trigger` recorded in any feature, where the arbiter's readers find it.
 fn ruling(root: &Path, trigger: &str) -> Option<Value> {
     // every feature, whether its directory stands in `specs/` itself or in the `features/` of `specs/open/` or `specs/closed/`
-    let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
+    let dirs = karo_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
-        .filter_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d).remove(trigger))
+        .filter_map(|d| karo_check_rounds::checks::arbiter::rulings_at(root, d).remove(trigger))
         .find(|row| row.get("ruling").and_then(Value::as_str).is_some())
 }
 
@@ -436,7 +436,7 @@ pub(in crate::checks) fn settle(
     ))
 }
 
-const USAGE: &str = "usage: l7r-gate check process-self-assessment --dispute <IDENT> <ROOT> --item <words> [--date <run>] \
+const USAGE: &str = "usage: karo-gate check process-self-assessment --dispute <IDENT> <ROOT> --item <words> [--date <run>] \
                      [--by author|assessor --verdict <verdict> --why <what backs it>]\n";
 
 // `check process-self-assessment --dispute ...`.

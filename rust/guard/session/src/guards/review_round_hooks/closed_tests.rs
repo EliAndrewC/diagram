@@ -48,8 +48,8 @@ fn rule(dir: &Path, what: &str) {
 // A feature with a round dispatched (answered CHANGES REQUIRED by its reviewer where `reviewed`), then a next dispatch ending in
 // `last`: its rewritten prompt ("" for `last` given) and the pass the guard then holds.
 fn sent_after(g: &Given, last: &str) -> (String, String) {
-    l7r_os::log::quiet();
-    let held = l7r_os::tempdir::TempDir::new("guard-round-closed");
+    karo_os::log::quiet();
+    let held = karo_os::tempdir::TempDir::new("guard-round-closed");
     let dir = held.canonicalize().unwrap();
     let feat = dir.join("specs/open/features/301-x");
     let sub = dir.join("sess/subagents");
@@ -57,8 +57,8 @@ fn sent_after(g: &Given, last: &str) -> (String, String) {
     std::fs::create_dir_all(&sub).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_os::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
-        l7r_os::testkit::says(0, "")
+    karo_os::testkit::launcher(&dir.join("scripts/gates/karo-gate.sh"), |_| {
+        karo_os::testkit::says(0, "")
     });
     if !g.what.is_empty() {
         rule(&dir, g.what);

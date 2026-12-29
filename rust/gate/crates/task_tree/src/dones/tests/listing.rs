@@ -1,7 +1,7 @@
 // What `make builder-trees` says of the done commits not yet carried: one kept under a done ref and a task branch named once, waiting on
 // the lane until main holds it; and a read that git could not start.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::{dones_of, listed};
 use crate::builder_tree::pool;
@@ -14,7 +14,7 @@ fn a_done_commit_not_carried_is_listed_once_until_main_holds_it() {
     git(&tree, &["add", "-A"]);
     git(&tree, &["commit", "-qm", "9001 T01: listed"]);
     let sha = git(&tree, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &sha]);
     git(&root, &["update-ref", "refs/heads/task/9001-T01", &sha]);
     let said = listed(&p);
     assert!(said.contains("waiting on the lane"), "{said}");

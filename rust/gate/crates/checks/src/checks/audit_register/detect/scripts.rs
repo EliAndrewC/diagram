@@ -14,7 +14,7 @@ use super::{file_at, landing_recipes, makefile_at, LANDING_SCRIPTS};
 const OWN_DIR: [&str; 2] = ["$(dirname \"$0\")", "$(dirname \"${BASH_SOURCE[0]}\")"];
 
 // The extension of a landing script, and of a named script read in its turn. Only shell scripts are read, because a script also names data:
-// a pin file in `scripts/gates/l7r-gate.sh`'s `SOURCES=(... scripts/container/chromium.pin)` is no landing step.
+// a pin file in `scripts/gates/karo-gate.sh`'s `SOURCES=(... scripts/container/chromium.pin)` is no landing step.
 const SHELL: &str = "sh";
 
 fn is_ident(c: char) -> bool {

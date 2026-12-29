@@ -8,7 +8,7 @@ asks why we work the way we do, or reopens one of these questions.
 *Reading the dated records (463 T165):* each entry keeps the words of its day. Where one written before 2026-12-02 names the
 session clone as the place work is carried into and landed from - its builders' trees, `make carry` into it, its backup
 branch, a gate repaired in it - that is history: since 463's cutover (2026-12-02, T140) every tree is a worktree of the
-checkout `/diagram` at `/diagram/.worktrees/<role>`, and work reaches main through `staging`, `develop` and `main` by name
+checkout `/karo` at `/karo/.worktrees/<role>`, and work reaches main through `staging`, `develop` and `main` by name
 ([`worktrees.md`](../process/worktrees.md), "The layout" and "The three branches and the switch").
 
 The GM, 2026-11-25, `F503/rulings-2026-11-25.md`, "Process decisions are stored where the next session finds their reasoning (2026-11-25)".

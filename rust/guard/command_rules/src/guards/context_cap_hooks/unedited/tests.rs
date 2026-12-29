@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::super::tests::{call, no_tree, none, Fixture, AID};
 use super::super::{answer, judge, Said, CONTEXT_CAP_TOKENS};
 use super::{edited, notice, notice_at, parted, Look};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const LONG_AGO: &str = "2001-01-01T00:00:00.000Z";
 const AHEAD: &str = "2999-01-01T00:00:00.000Z";
@@ -53,7 +53,7 @@ fn ask(input: Value) -> Vec<Answer> {
 #[test]
 fn a_builder_far_in_with_no_edit_is_told_once() {
     // Asserts BUILDER_CONTEXT_CAP.unedited_told.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = builder("unedited-once", 200_001, AHEAD);
     let said = ask(f.bash("builder", "ls"));
     let [Answer::Notice(text), Answer::OnPass(write)] = said.as_slice() else {
@@ -71,7 +71,7 @@ fn a_builder_far_in_with_no_edit_is_told_once() {
 #[test]
 fn a_builder_that_has_edited_is_marked_and_told_nothing() {
     // Asserts BUILDER_CONTEXT_CAP.unedited_told.
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let f = builder("unedited-edited", 250_000, LONG_AGO);
     std::fs::write(f.tree().join("new.rs"), "x").unwrap();
     let said = ask(f.bash("builder", "ls"));

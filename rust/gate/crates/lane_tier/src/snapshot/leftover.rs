@@ -1,7 +1,7 @@
 // The check that a killed runner left running, and the check another live run refuses.
 //
 // Memguard, or any KILL, ends the runner's pid alone, and the `make` it had started runs on in the tier's tree. The next runner would
-// move that tree under it, and its own check would be refused by the leftover's lock (`l7r_gate_rustc`'s `runlock.rs`). So each check
+// move that tree under it, and its own check would be refused by the leftover's lock (`karo_gate_rustc`'s `runlock.rs`). So each check
 // the runner starts is recorded in [`RECORD`] while it runs ([`recorded`]), and the record is gone when the check has ended. A record
 // that stands before the tree is brought is a dead runner's: what is left of that check is ended first ([`ended`]).
 //
@@ -12,8 +12,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use l7r_gate_rustc_base::refused_by;
-use l7r_os::signal::{send, Target, SIGKILL, SIGTERM};
+use karo_gate_rustc_base::refused_by;
+use karo_os::signal::{send, Target, SIGKILL, SIGTERM};
 use serde_json::{json, Value};
 
 use super::{line, run_make, untested};

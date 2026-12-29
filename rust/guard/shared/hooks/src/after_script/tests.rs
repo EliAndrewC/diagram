@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::{said, trees, unread, Look, STARTS, UNNAMED};
 use crate::protocol::{Answer, Event};
-use l7r_os::testkit::git;
+use karo_os::testkit::git;
 
 // Catches a way of starting a script that leaves no mark, and a mark left for commands that start none.
 #[test]
@@ -122,8 +122,8 @@ fn event(id: &str) -> Event {
 }
 
 // A repository that holds `a` and `b`.
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    let d = l7r_os::tempdir::TempDir::new(&format!("after-script-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    let d = karo_os::tempdir::TempDir::new(&format!("after-script-{tag}"));
     let at = d.canonicalize().unwrap();
     for f in ["a", "b"] {
         std::fs::write(at.join(f), "old\n").unwrap();
@@ -239,7 +239,7 @@ fn each_look_has_a_mark_of_its_own_and_a_call_with_no_id_none() {
 #[test]
 fn a_script_is_read_for_the_trees_it_names() {
     let d = world("names");
-    let here = l7r_os::tempdir::TempDir::new("after-script-here");
+    let here = karo_os::tempdir::TempDir::new("after-script-here");
     std::fs::write(here.join("x.py"), format!("R='{}/q'\n", d.display())).unwrap();
     assert!(said("python3 x.py", &here).contains("R='"));
     assert!(trees("python3 x.py", &here).contains(&d));

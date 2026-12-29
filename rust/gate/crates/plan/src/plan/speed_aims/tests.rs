@@ -96,7 +96,7 @@ fn a_verdict_is_found_where_either_judge_wrote_it() {
     let row = |id: &str, verdict: &Value| {
         let row = json!({"commit": id, "sum": format!("{id}: 3 reads"), "verdict": verdict});
         put(
-            &common.join("l7r-hand-fixes"),
+            &common.join("karo-hand-fixes"),
             &format!("{id}.json"),
             &row.to_string(),
         );

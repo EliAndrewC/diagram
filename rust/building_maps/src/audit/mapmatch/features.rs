@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
+use karo_text::pyjson::truthy;
 use l7r_gate_research::Error;
-use l7r_text::pyjson::truthy;
 use serde_json::{Map, Value};
 
 use crate::audit::checks::min_of;
@@ -281,9 +281,9 @@ pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFea
 // # Errors
 // The file cannot be read, or is not JSON.
 pub fn load_map(path: &Path) -> Result<Value, Error> {
-    let text = l7r_gate_core::record::read_text(path)
+    let text = karo_gate_core::record::read_text(path)
         .map_err(|e| crate::py::os_error(&e, &path.to_string_lossy()))?;
-    l7r_text::pyjson::loads(&text)
+    karo_text::pyjson::loads(&text)
         .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))
 }
 

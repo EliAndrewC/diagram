@@ -17,7 +17,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_os::signal::{send, Target, SIGTERM};
+use karo_os::signal::{send, Target, SIGTERM};
 
 use super::run::{run, Ran};
 use super::{alive, own};

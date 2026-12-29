@@ -1,4 +1,4 @@
-// The wrap-up band: from the cap to `l7r_lane_facts::context::CEILING_TOKENS` a builder may run only the steps of its stop point, where its
+// The wrap-up band: from the cap to `karo_lane_facts::context::CEILING_TOKENS` a builder may run only the steps of its stop point, where its
 // brief tells it to stop building and only check its work, have it reviewed and hand it in. The cap prices new work;
 // without the band it would also stop a builder with a few mechanical commands left, and the coordinating session would
 // have to run them. Code still owed goes to a fresh builder.
@@ -13,16 +13,16 @@
 // - the one plan review's dispatch, as `make decide` and `make plan-delta` print it;
 // - an Edit of the builder's own plan section ([`plan`]).
 //
-// The commands are read by `l7r_tree_walk::tree::commands`, so a `make decide` inside quotes or a heredoc is not taken
+// The commands are read by `karo_tree_walk::tree::commands`, so a `make decide` inside quotes or a heredoc is not taken
 // for a command. The handoff's own Write is the cap's exit, judged before the band. Everything else is refused, the
 // refusal saying what is still allowed.
 
 use serde_json::Value;
 
-use l7r_base::make::invoked;
-use l7r_base::state::field;
-use l7r_text::spelled::{command_at, name_of};
-use l7r_tree_walk::tree::{command_head, commands, shown, walk};
+use karo_base::make::invoked;
+use karo_base::state::field;
+use karo_text::spelled::{command_at, name_of};
+use karo_tree_walk::tree::{command_head, commands, shown, walk};
 
 // The make targets of a stop point: the decision and its review, the wait for that review's reply, filing and
 // withdrawing a task found, a builder's own checks (`builder-checks`), the hand-in, and the record that a refused dispatch

@@ -10,8 +10,8 @@
 
 use std::path::Path;
 
-use l7r_base::sha256;
-use l7r_text::py_text::strip;
+use karo_base::sha256;
+use karo_text::py_text::strip;
 use serde_json::{json, Map, Value};
 
 use crate::fetch::{

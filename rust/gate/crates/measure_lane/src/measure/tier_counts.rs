@@ -1,4 +1,4 @@
-// `l7r-gate measure tier-counts` (`make tier-counts`): what the landing tiers cost and catch, counted under both settings of the
+// `karo-gate measure tier-counts` (`make tier-counts`): what the landing tiers cost and catch, counted under both settings of the
 // `hand-in-base` knob from log lines that exist under both, so that the settings can be compared.
 //
 // THE WINDOW (`--since`, default the last 24 hours; `--until`, default now) is cut at every `knob` line of the lane's log whose `knob` is
@@ -6,7 +6,7 @@
 // has the setting the first one after its start moved FROM, else `origin`. The pieces of one setting are one COLUMN; a piece at any other
 // setting than `SETTINGS`' two is in none. Every column is headed by its concurrency, since two windows of unlike concurrency are not to be
 // compared bare: the hours it holds, the pool trees held over them, time-weighted from the pool's log (`builder-pool.log`,
-// `task_time::held`'s holds), and the machine's median load (`load1` of the sampler's samples, `l7r-events/samples/`).
+// `task_time::held`'s holds), and the machine's median load (`load1` of the sampler's samples, `karo-events/samples/`).
 //
 // THE COUNTS, a line each, read in the column its START falls in:
 // - hand-in to `develop` (staged only, else "-"): a `done` line of the pool's log (`handed_in`, `base` `staged`) to the first
@@ -37,9 +37,9 @@ use std::fmt::Write as _;
 use std::io::BufRead;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_core::record::repo::git;
-use l7r_text::layout::common_git_dir;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_gate_core::record::repo::git;
+use karo_text::layout::common_git_dir;
 use serde_json::Value;
 
 use super::events::{fixed, ts};
@@ -61,13 +61,13 @@ pub const KNOB: &str = "hand-in-base";
 // Every log the counts read, each line with its time.
 #[derive(Debug, Default, Clone)]
 pub struct Logs {
-    // The lane's log (`l7r-lane/lane.jsonl`), of its lines what the counts ask ([`of_lane`]).
+    // The lane's log (`karo-lane/lane.jsonl`), of its lines what the counts ask ([`of_lane`]).
     pub lane: Vec<(f64, Value)>,
     // The builder pool's log (`builder-pool.log`), its lines the counts ask ([`of_pool`]).
     pub pool: Vec<(f64, Value)>,
     // The pool's log's text, for the holds.
     pub pool_text: String,
-    // The lane's repairs (`l7r-lane/repairs.jsonl`).
+    // The lane's repairs (`karo-lane/repairs.jsonl`).
     pub repairs: Vec<(f64, Value)>,
     // The sampler's samples: (when, `load1`).
     pub load: Vec<(f64, f64)>,
@@ -81,7 +81,7 @@ pub struct Logs {
 
 // When `origin/main` first held each hand-in of `pool` made at or after `lo`: the time of the first entry of its reflog in the git common
 // directory `common` whose history brought in the commit's author time and subject. That is the one rule of "carried"
-// (`l7r_gate_task_base::held::held_by`), and a cherry-pick or the session's carry keeps both. The reflog's time is when this clone saw
+// (`karo_gate_task_base::held::held_by`), and a cherry-pick or the session's carry keeps both. The reflog's time is when this clone saw
 // main move (its push, or a fetch of another clone's), the nearest the logs hold to the landing; a commit's own times are the builder's.
 // It costs one `git log` for each reflog entry from the one before `lo`, and stops once every hand-in `origin/main` holds is placed.
 #[must_use]
@@ -221,7 +221,7 @@ fn kept(text: impl BufRead, of: impl Fn(Value) -> Option<Value>) -> Vec<(f64, Va
 
 // What the counts ask of the lane's log of the git common directory `common`; nothing where there is none.
 fn lane_of(common: &Path) -> Vec<(f64, Value)> {
-    std::fs::File::open(common.join("l7r-lane/lane.jsonl"))
+    std::fs::File::open(common.join("karo-lane/lane.jsonl"))
         .map(|f| kept(std::io::BufReader::new(f), of_lane))
         .unwrap_or_default()
 }
@@ -250,7 +250,7 @@ pub fn read(common: &Path) -> Logs {
         lane: lane_of(common),
         pool: kept(pool_text.as_bytes(), of_pool),
         pool_text,
-        repairs: lines(&text(&common.join("l7r-lane/repairs.jsonl"))),
+        repairs: lines(&text(&common.join("karo-lane/repairs.jsonl"))),
         load,
         main: BTreeMap::new(),
         waited: Vec::new(),
@@ -466,7 +466,7 @@ fn by_word(words: &[String]) -> Vec<String> {
     seen.into_iter().map(|(w, n)| format!("{w} {n}")).collect()
 }
 
-// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]`: the report for the clone `root`
+// `karo-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]`: the report for the clone `root`
 // belongs to, the cross-blocking figures read from the root's event logs and pool logs and the transcripts
 // under `projects`, `--back` hours before the window, as `make task-time` reads them.
 #[must_use]
@@ -477,7 +477,7 @@ pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
         Spec::value("--common"),
         Spec::value("--back"),
     ];
-    let usage = "usage: l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]";
+    let usage = "usage: karo-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]";
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => return reply(String::new(), format!("{usage}\n{why}\n"), 2),
@@ -511,7 +511,7 @@ pub fn cli(args: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
                 .collect();
             // the events are read and let go before the logs are, so that the two are never held at once
             let waited = task_time::waited(root, &cut, back_h, projects);
-            l7r_os::arena::trim();
+            karo_os::arena::trim();
             let mut logs = read(&common);
             logs.main = reached(&common, &logs.pool, w.0);
             match waited {

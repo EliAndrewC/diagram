@@ -1,7 +1,7 @@
 // The head start's actor where there is no repository to act on: nothing made, nothing taken, no line written. Its decisions are
 // tested in `step/tests.rs`; the commit, its ref and the side tree end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
-use l7r_gate_core::ci::fixtures::{git, no_repo, put, repo};
+use karo_gate_core::ci::fixtures::{git, no_repo, put, repo};
 use serde_json::json;
 
 use super::super::tests::{entry, lane, of as lines, strings};

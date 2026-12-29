@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::process::{Child, Command};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::env::Rooted;
+use karo_os::tempdir::TempDir;
+use karo_text::env::Rooted;
 use serde_json::json;
 
 use crate::rustc::nice::{answer, at_start, lower, of, to_stderr, DEFAULT, KNOB};

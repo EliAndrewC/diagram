@@ -1,5 +1,5 @@
 // THE FILING CHECKLIST ASKED AT FILING, in place of a plan review. A measurement task, and one whose kind is `docs`, is filed with the
-// first three answers of the plan gate's filing checklist (`l7r_gate_plan::plan::checklist`): `FIGURES=`, `POPULATION=` and `BEFORE=`.
+// first three answers of the plan gate's filing checklist (`karo_gate_plan::plan::checklist`): `FIGURES=`, `POPULATION=` and `BEFORE=`.
 // They are written into its plan section, and the last, what is left, is its builder's to answer at the hand-in. A measurement that
 // leaves its sample or its order out is what a review would block, and asking for them at filing costs no work redone. Any other filing
 // may give them. A `docs` or measurement task that would land code is refused before this ([`super::compiler`]).
@@ -14,9 +14,9 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::checklist::{as_filed, by_list, carries};
-use l7r_queue::builder_queue::policy::measurement;
-use l7r_records::procedure::{find, of as procedure, Replaces};
+use karo_gate_plan::plan::checklist::{as_filed, by_list, carries};
+use karo_queue::builder_queue::policy::measurement;
+use karo_records::procedure::{find, of as procedure, Replaces};
 
 use super::{one_line, strip};
 use crate::tick::Env;
@@ -24,7 +24,7 @@ use crate::{reply, Reply};
 
 // Whether a filing of `title` is asked the checklist.
 fn owes(title: &str, root: &Path) -> bool {
-    let docs = l7r_gate_core::change_kind::of(title)
+    let docs = karo_gate_core::change_kind::of(title)
         .and_then(Result::ok)
         .is_some_and(|tag| tag.kind.word == "docs");
     let replaced = || {
@@ -60,7 +60,7 @@ pub(super) fn asked(
         return Ok(String::new());
     }
     if answers.iter().all(String::is_empty) {
-        let builder = l7r_lane_facts::knobs::review_tier_at(d).at_builder();
+        let builder = karo_lane_facts::knobs::review_tier_at(d).at_builder();
         if !(need && builder && owes(title, root)) {
             return Ok(String::new());
         }

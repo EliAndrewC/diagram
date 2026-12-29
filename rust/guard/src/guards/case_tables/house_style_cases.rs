@@ -23,7 +23,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("an en-dash inside curly quotes", edit("/r/docs/a.md", "", "Wikipedia: “Tang (618\u{2013}907)”"), "ok"),
         ("a straight-quoted passage in prose", edit("/r/docs/a.md", "", "the chapter reads \"a draught animal\" on the page"), "ok"),
         ("an HTML <q> element", edit("/r/research/site/q/a.html", "", "<q>a plain-colour sheath</q>"), "ok"),
-        ("a straight-quoted string in CODE is still corrected", edit("/r/l7r/x.py", "", "label = \"the colour\""), "rewritten:label = \"the color\""),
+        ("a straight-quoted string in CODE is still corrected", edit("/r/karo/x.py", "", "label = \"the colour\""), "rewritten:label = \"the color\""),
         ("a quotation beside a plain violation: only the plain one is corrected", edit("/r/docs/a.md", "", "「colour」 and the colour"), "rewritten:「colour」 and the color"),
         ("the GM verbatim request is refused, not corrected", edit("/r/specs/164-x/request.md", "", "fix the colour"), "blocked"),
         // a split request's part is the GM's words as request.md is
@@ -59,15 +59,15 @@ pub(super) fn cases() -> Vec<Case> {
         ("a quoted alternation holding a dash is one search", cmd("grep -oE '\\*\\*(HIGH|MEDIUM|LOW)\\*\\*|\u{2014} \\*\\*(HIGH|LOW)' a.md"), "ok"),
         ("the research session's exact sweep is not rewritten", cmd("for f in *.md; do echo \"=== $f\"; grep -oE '\\*\\*(HIGH|MEDIUM|LOW)\\*\\*|\u{2014} \\*\\*(HIGH|LOW)' \"$f\" | sed 's/[\u{2014}*]//g' | sort; done"), "warned:\u{2014}"),
         // The session's own state directory is outside the project, as `/tmp` is: the auto-memory's index line format uses an em-dash.
-        ("the auto-memory index", cmd("cat >> /home/agent/.claude/projects/-diagram/memory/MEMORY.md <<'EOF'\n- [A](b.md) \u{2014} the hook\nEOF"), "ok"),
+        ("the auto-memory index", cmd("cat >> /home/agent/.claude/projects/-karo/memory/MEMORY.md <<'EOF'\n- [A](b.md) \u{2014} the hook\nEOF"), "ok"),
         // ...and the exemption is decided by where the write lands. Judging every path the command mentions is wrong in both directions:
         // the case above mentions `b.md` in its own body, and the case below mentions the memory file while it writes a project file.
-        ("a memory read beside a project write", cmd("grep -c x /home/agent/.claude/projects/-diagram/memory/MEMORY.md; cat > docs/x.md <<'EOF'\nthe colour of it\nEOF"), "rewritten:grep -c x /home/agent/.claude/projects/-diagram/memory/MEMORY.md; cat > docs/x.md <<'EOF'\nthe color of it\nEOF"),
+        ("a memory read beside a project write", cmd("grep -c x /home/agent/.claude/projects/-karo/memory/MEMORY.md; cat > docs/x.md <<'EOF'\nthe colour of it\nEOF"), "rewritten:grep -c x /home/agent/.claude/projects/-karo/memory/MEMORY.md; cat > docs/x.md <<'EOF'\nthe color of it\nEOF"),
         ("a scratchpad write", cmd("cat > /tmp/claude-1000/x/notes.md <<'EOF'\nthe colour of it\nEOF"), "ok"),
-        // ...and the write target is read as the main-tree guard reads one (`l7r_tree_walk::tree::walk`), because a scan of the raw text
+        // ...and the write target is read as the main-tree guard reads one (`karo_tree_walk::tree::walk`), because a scan of the raw text
         // mistakes a target behind a variable, or a quote line in a heredoc's body.
-        ("a memory write behind a variable", cmd("M=/home/agent/.claude/projects/-diagram/memory/MEMORY.md; cat >> $M <<'EOF'\n- [A](b.md) \u{2014} the colour\nEOF"), "ok"),
-        ("a memory directory behind a variable", cmd("M=/home/agent/.claude/projects/-diagram/memory; cat > $M/project_x.md <<'EOF'\nthe colour of it\nEOF"), "ok"),
+        ("a memory write behind a variable", cmd("M=/home/agent/.claude/projects/-karo/memory/MEMORY.md; cat >> $M <<'EOF'\n- [A](b.md) \u{2014} the colour\nEOF"), "ok"),
+        ("a memory directory behind a variable", cmd("M=/home/agent/.claude/projects/-karo/memory; cat > $M/project_x.md <<'EOF'\nthe colour of it\nEOF"), "ok"),
         ("a scratchpad heredoc whose body carries a quote line", cmd("cat > /tmp/claude-1000/x/b.md <<'EOF'\n> the colour, quoted from the page\nEOF"), "ok"),
         // A program heredoc can write anywhere, and where every target that can be resolved is outside the project the command is left
         // alone. The two mistakes are not equal: a correction that should not have happened rewrites someone else's text silently,

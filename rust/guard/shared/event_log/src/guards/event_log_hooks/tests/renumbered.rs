@@ -245,7 +245,7 @@ fn a_builders_own_closing_step_files_its_later_lines() {
 fn a_correction_is_read_only_where_it_names_a_task() {
     let b = Builders::new("t106-edges");
     let dir =
-        b.d.join(".git/l7r-events-dispatches")
+        b.d.join(".git/karo-events-dispatches")
             .join(format!("{SID}.tasks"));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("a451"), "not a task\n").unwrap();

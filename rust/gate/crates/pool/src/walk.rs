@@ -61,7 +61,7 @@ impl Kind {
         matches!(self, Self::Compound | Self::HandSheet)
     }
 
-    // The kind's one-word tag, as `l7r-gate pool find` and `list` print it.
+    // The kind's one-word tag, as `karo-gate pool find` and `list` print it.
     #[must_use]
     pub fn tag(self) -> &'static str {
         match self {

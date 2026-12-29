@@ -5,14 +5,14 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_check_rounds::checks::rounds::ROUND_CAP;
-use l7r_check_rounds::checks::state_path;
-use l7r_event_log::guards::event_log_hooks::read::{read_jsonl, reversals};
-use l7r_os::log::civil;
-use l7r_text::env::Rooted;
-use l7r_text::layout::common_git_dir;
-use l7r_text::layout::log_path_in;
-use l7r_text::py_text::strip;
+use karo_check_rounds::checks::rounds::ROUND_CAP;
+use karo_check_rounds::checks::state_path;
+use karo_event_log::guards::event_log_hooks::read::{read_jsonl, reversals};
+use karo_os::log::civil;
+use karo_text::env::Rooted;
+use karo_text::layout::common_git_dir;
+use karo_text::layout::log_path_in;
+use karo_text::py_text::strip;
 use serde_json::{json, Value};
 
 use crate::record::bundle::{head, py_str, sort_paths, write};
@@ -33,7 +33,7 @@ pub fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 
 // Whether a value is there and is not empty, zero or false.
 pub fn truthy(v: Option<&Value>) -> bool {
-    !l7r_text::pyjson::falsy(v)
+    !karo_text::pyjson::falsy(v)
 }
 
 // The field `k` as text, or `default` where there is none.
@@ -195,7 +195,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         return record;
     }
     let (Ok(feature), Ok(rounds)) = (
-        json_file(&l7r_os::tooling_home::pointer(root)),
+        json_file(&karo_os::tooling_home::pointer(root)),
         json_file(&common_git_dir(root).join("review-rounds.json")),
     ) else {
         return Vec::new();
@@ -210,9 +210,9 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         .and_then(Value::as_array)
         .map(|a| a.iter().map(py_str).collect())
         .unwrap_or_default();
-    let branch = l7r_os::work_base::of(root);
-    let paths = l7r_records::features::task_diff::landed_in(
-        &l7r_records::features::lookup::pointed(root, &feature),
+    let branch = karo_os::work_base::of(root);
+    let paths = karo_records::features::task_diff::landed_in(
+        &karo_records::features::lookup::pointed(root, &feature),
     );
     let mut args = vec!["log", "-1", "--format=%ct", branch, "--"];
     args.extend(paths.iter().map(String::as_str));
@@ -239,7 +239,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    vec![format!("## The round counter\n\nepoch: {when} (the feature's tasks.md last landed on {}). Rounds counted after it: {} of the {} kept - {names}.\n", l7r_os::work_base::word(branch), live.len(), kept.len())]
+    vec![format!("## The round counter\n\nepoch: {when} (the feature's tasks.md last landed on {}). Rounds counted after it: {} of the {} kept - {names}.\n", karo_os::work_base::word(branch), live.len(), kept.len())]
 }
 
 // The commits on HEAD's first-parent line, or None outside a repository.
@@ -247,7 +247,7 @@ fn own_line(root: &Path) -> Option<HashSet<String>> {
     let mut ask = Command::new("git");
     ask.arg("-C").arg(root);
     ask.args(["rev-list", "--first-parent", "HEAD"]);
-    let done = l7r_os::spawn::output(&mut ask).ok()?;
+    let done = karo_os::spawn::output(&mut ask).ok()?;
     done.status.success().then(|| {
         String::from_utf8_lossy(&done.stdout)
             .split_whitespace()
@@ -272,7 +272,7 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
     }
     let stat = strip(&git_out(root, &["diff", "--stat", &ca, &cb])).to_owned();
     let diff = git_out(root, &["diff", &ca, &cb])
-        .trim_end_matches(l7r_text::py_text::is_space)
+        .trim_end_matches(karo_text::py_text::is_space)
         .to_owned();
     if stat.is_empty() && diff.is_empty() {
         return vec![format!("  (between these two: no diff from {ca} to {cb} - a commit is not in this clone, or nothing changed)")];
@@ -295,9 +295,9 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
 // A red-gate trigger's evidence: the last four red `make done` runs of this feature's line, each with its own failed tests.
 pub fn red_gate_runs(root: &Path) -> Vec<String> {
     let mut files: Vec<PathBuf> = Vec::new();
-    for d in std::fs::read_dir(l7r_records::records::log_dir(
+    for d in std::fs::read_dir(karo_records::records::log_dir(
         root,
-        l7r_records::records::RUN,
+        karo_records::records::RUN,
     ))
     .into_iter()
     .flatten()

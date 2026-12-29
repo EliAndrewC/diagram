@@ -71,7 +71,7 @@ fi
 # echo "$c rc=$?" >> sum.txt; done`) holds the summary open only for each echo, so between steps nothing holds it and it ages past
 # the belt while the run goes on. Read alone, that was death: T55's builder's `until grep -q ^total seq.times` ended at 55 s, exit
 # 3, while its run ran, and 8 of the 11 firings whose wait's output was still on disk (2026-11-17 to 21) were followed by a write to
-# the file. So the last question is the run's own process, asked of the kernel by pid (`l7r-guard --finished-run alive`, the /proc
+# the file. So the last question is the run's own process, asked of the kernel by pid (`karo-guard --finished-run alive`, the /proc
 # walk of rust/guard/run_state/src/guards/finished_run_hooks/runs.rs): is a live process - not this wait's own ancestry, not a waiter - WRITING
 # the file (a `>`, `>>` or `tee` into it) on its command line or in the script it runs? Naming it is not enough: a reader names it
 # too, inside the harness's `bash -c` wrapper (a Monitor's `tail -f f | grep`, a file-test wait `until [ -s f ]`). Only its printed
@@ -84,11 +84,11 @@ HERE=${BASH_SOURCE[0]%/*}
 # so the real home, from the password database, as tests/hooks/guard-shim.sh pins it
 REAL=$(getent passwd "$(id -u)" | cut -d: -f6)
 # and the wrapper by its directory's clean path: it names its tree, its cargo target and its sources from the path it was called by,
-# and called as `.../lib/../l7r-guard.sh` it took `..` for the tree's name - its target ~/.cache itself, its sources a path that does
-# not exist - so the binary it built there once was never rebuilt (measured 2026-11-21: ~/.cache/l7r-guard.good, built 03:56, still
+# and called as `.../lib/../karo-guard.sh` it took `..` for the tree's name - its target ~/.cache itself, its sources a path that does
+# not exist - so the binary it built there once was never rebuilt (measured 2026-11-21: ~/.cache/karo-guard.good, built 03:56, still
 # answered `names it` after the walk's source said `writes it`, and 1 GB of cargo output sat in ~/.cache/tool)
 HOOKS=$(cd "$HERE/.." 2>/dev/null && pwd)
-RUN=$(HOME=${REAL:-$HOME} "$HOOKS/l7r-guard.sh" --finished-run alive "$P" </dev/null 2>/dev/null)
+RUN=$(HOME=${REAL:-$HOME} "$HOOKS/karo-guard.sh" --finished-run alive "$P" </dev/null 2>/dev/null)
 case "$RUN" in alive\ *) exit 0 ;; esac
 
 echo "writer-alive: nothing holds $P open for writing, no live process writes it, and it has not been written for $((NOW - MTIME))s - the run that was producing it is gone (a killed or OOM'd detached run looks exactly like this). Read what the log DOES have; the thing you were waiting for may never have been printed."

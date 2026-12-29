@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
-use l7r_text::builder_pool::{write, Tree, COORDINATOR};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
+use karo_text::builder_pool::{write, Tree, COORDINATOR};
 
 use super::{idle_cli, next, take_cli, World};
 
@@ -12,7 +12,7 @@ mod claims;
 mod stops;
 
 struct Site {
-    dir: l7r_os::tempdir::TempDir,
+    dir: karo_os::tempdir::TempDir,
     main: PathBuf,
 }
 
@@ -24,7 +24,7 @@ impl Site {
         put(&main, "page.html", "one\n");
         put(&main, ".gitignore", ".worktrees/\n");
         // held in memory, the files on disk
-        l7r_os::testkit::git::run(&main.to_string_lossy(), &["init", "-q"]);
+        karo_os::testkit::git::run(&main.to_string_lossy(), &["init", "-q"]);
         git(&main, &["add", "-A"]);
         git(&main, &["commit", "-qm", "base"]);
         git(&main, &["branch", "staging"]);
@@ -80,7 +80,7 @@ impl Site {
 
     // A queue running in `name`: its runner's mark, and its process as `/proc` shows it. Ended by [`Site::ended`].
     fn runs(&self, name: &str, pid: u32) {
-        let mark = l7r_maps_shared::page_queue::marker(&self.tree(name));
+        let mark = karo_maps_shared::page_queue::marker(&self.tree(name));
         std::fs::write(mark, format!("{pid} /run-{pid}.log\n")).unwrap();
         put(
             &self.dir,
@@ -94,7 +94,7 @@ impl Site {
     }
 
     fn record(&self, count: &str) {
-        l7r_os::testkit::knobs::write(
+        karo_os::testkit::knobs::write(
             &self.tree(COORDINATOR),
             &format!(r#"{{"research-trees": {{"state": "{count}"}}}}"#),
         );
@@ -143,7 +143,7 @@ fn each_queue_at_once_takes_a_tree_of_its_own_up_to_the_count() {
 #[test]
 fn the_next_tree_is_an_idle_filed_one_then_one_not_made_yet() {
     let s = Site::new("trees-next");
-    let layout = l7r_text::layout::Layout::of(&s.main).unwrap();
+    let layout = karo_text::layout::Layout::of(&s.main).unwrap();
     let named = || next(&layout, 2, &s.dir);
     assert_eq!(named(), Some(s.tree("pages")));
     let _ = s.take(&[]);

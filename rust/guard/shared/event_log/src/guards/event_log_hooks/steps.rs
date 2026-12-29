@@ -1,4 +1,4 @@
-// The writer of a step that `l7r_os::steps` holds: its `Phase` line, in the one form ([`super::phase_row`]). A step that a signal cut off
+// The writer of a step that `karo_os::steps` holds: its `Phase` line, in the one form ([`super::phase_row`]). A step that a signal cut off
 // says `"cut": true`, its code the exit the signal gives (143 for a TERM). A reader of red lines passes over it (`lane_base`'s `attribute.rs`): the step was
 // stopped, and says nothing of the code it checked.
 
@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use l7r_os::steps::{Ended, Write};
-use l7r_text::env::Rooted;
+use karo_os::steps::{Ended, Write};
+use karo_text::env::Rooted;
 use serde_json::{Map, Value};
 
 use super::{append_row_with, phase_row};
@@ -19,7 +19,7 @@ pub fn writer(root: &Rooted, src: &str, make: &str, fields: Map<String, Value>) 
     Arc::new(move |e: &Ended| {
         let mut row = phase_row(&src, &e.step, e.span, e.code, &make, &root);
         row.extend(fields.clone());
-        row.extend(l7r_os::cpu::since(e.span.0).map(|s| ("cpu".to_owned(), Value::from(s))));
+        row.extend(karo_os::cpu::since(e.span.0).map(|s| ("cpu".to_owned(), Value::from(s))));
         row.extend(e.cut.then(|| ("cut".to_owned(), Value::Bool(true))));
         let _ = append_row_with(&root, None, row, root.reader());
     })
@@ -62,16 +62,16 @@ mod tests {
     // Would catch a stopped step that reads as a red one, an ended step marked as stopped, and a field of the caller's lost.
     #[test]
     fn a_stopped_step_says_so_and_an_ended_one_does_not() {
-        let dir = l7r_os::tempdir::TempDir::new("event-log-steps");
+        let dir = karo_os::tempdir::TempDir::new("event-log-steps");
         let events = dir.join("events");
         std::fs::create_dir_all(&events).unwrap();
-        let root = Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", events.to_str().unwrap())]);
+        let root = Rooted::with(dir.path(), &[("KARO_EVENTS_DIR", events.to_str().unwrap())]);
         let fields = Map::from_iter([("crates".to_owned(), Value::from(vec!["rust/a"]))]);
         let write = writer(&root, "rust", "rust-test", fields);
         for (step, code, cut) in [("test", 0, false), ("build", 143, true)] {
             write(&Ended {
                 step: step.to_owned(),
-                span: (l7r_os::cpu::began(), SystemTime::now()),
+                span: (karo_os::cpu::began(), SystemTime::now()),
                 code,
                 cut,
             });
@@ -89,7 +89,7 @@ mod tests {
     // Would catch a start read from another field, a name holding a `)` shifting them, and a time given where none is told.
     #[test]
     fn a_process_s_start_is_read_from_the_kernel_s_count() {
-        let dir = l7r_os::tempdir::TempDir::new("event-log-began");
+        let dir = karo_os::tempdir::TempDir::new("event-log-began");
         std::fs::create_dir_all(dir.join("7")).unwrap();
         std::fs::write(dir.join("uptime"), "100.50 9.0\n").unwrap();
         let stat = "7 (a b) c) S 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 9050 20\n";

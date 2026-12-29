@@ -20,7 +20,7 @@ GATE="$HERE/../../scripts/gates/entry-gate.sh"
 # dealt beside the rest by tests/hooks/parts.sh (`run_parts`, PARTS_MAX-capped like every split suite), each clone the case's own:
 # its page, its bypass log, its guard log and its answers' store, all removed with it.
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-export L7R_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
+export KARO_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
 # the clone's sparse set (fixture): what the gate reads of a tree - the record's pages, the pop-ups' files and the project's names (feature 451 T40, F532.T10)
 SPARSE="research/questions research/sources map-data/interactive .settings/project"
 PASS=0; FAIL=0
@@ -31,7 +31,7 @@ ok() { if [ "$1" = "$2" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); printf 
 fixture() {
   local d; d=$(mktemp -d -p "$T")
   ROOT="$d/clone"
-  # A SPARSE CLONE (feature 451 T40): the gate reads the record's pages and the pop-ups' files (`l7r-gate record record-owed`'s
+  # A SPARSE CLONE (feature 451 T40): the gate reads the record's pages and the pop-ups' files (`karo-gate record record-owed`'s
   # LISTED and WATCHED paths) and the delta, which git answers for a path left out as unchanged; checking out all the tree's
   # 28,472 files (8,499 here) cost each case about 1 s of its clone (1.6 s against 0.6 s, measured 2026-11-20) and each gate the
   # index of them all, and the gate's output at every state this suite drives was the full clone's line for line, measured
@@ -48,7 +48,7 @@ fixture() {
   # 710e86ef1d: "no record change is quiet: got 1 want 0"); with it set, the delta is the suite's own edits wherever it runs.
   git -C "$ROOT" update-ref refs/remotes/origin/main HEAD
   PAGE="$ROOT/research/questions/0094-rooms-for-a-parley-across-a-border.html"
-  BL="$ROOT/.git/l7r-records/bypass-log"
+  BL="$ROOT/.git/karo-records/bypass-log"
   BAK="$d/page.bak"; cp "$PAGE" "$BAK"
   GUARD_LOG_DIR="$d/guard-log"; RECORD_CHECKS_DIR="$d/checks"; mkdir -p "$GUARD_LOG_DIR" "$RECORD_CHECKS_DIR"
   export GUARD_LOG_DIR RECORD_CHECKS_DIR
@@ -69,7 +69,7 @@ edit() {
 # SIDE BY SIDE (feature 451 T40): the three answer different checks' units, each into its own unit's record (one file a unit in the
 # answers' store), so none waits on another; one after another they were half of case 4's chain, the full hook run's last suite.
 answer_all() {
-  local g="$HERE/../../scripts/gates/l7r-gate.sh" check q notes kinds
+  local g="$HERE/../../scripts/gates/karo-gate.sh" check q notes kinds
   "$g" record record-owed --root "$ROOT" --unanswered --slugs | awk '
     { i = index($0, ":"); if (!i) next; c = substr($0, 1, i - 1); s = substr($0, i + 1); j = index(s, "#")
       if (c == "modal-accuracy" || c == "modal-references" || c == "modal-gaps") { c = "modal-research"; if ((c, s) in seen) next; seen[c, s] = 1 }
@@ -125,7 +125,7 @@ case "$out" in *modal-accuracy:*|*modal-form:*) r=1 ;; *quote-check:0094#*) r=0 
 ok "$r" 0 "ENTRY_DRIFT_OK discharges the modals' units"
 
 # Asserts RECORD_CHECKS_OWED_BY_WORDS.push_refuses.
-# 7. a real RECORD_CHECKS_OK reason discharges every unit AND lands in the clone's bypass records (.git/l7r-records)
+# 7. a real RECORD_CHECKS_OK reason discharges every unit AND lands in the clone's bypass records (.git/karo-records)
 before=$(find "$BL" -name '*.json' 2>/dev/null | wc -l)   # none: a fresh clone's store is empty
 ( cd "$ROOT" && RECORD_CHECKS_OK="a probe sentence, no check owed" "$GATE" >/dev/null 2>&1 ); ok $? 0 "a reason discharges it"
 after=$(find "$BL" -name '*.json' | wc -l)
@@ -155,15 +155,15 @@ edit "a short distance apart." "a short walk apart."
 case_places() {  # the wait for one of the record's places (511 T04): the gate beside a stand-in tool that says what it was handed
 local d; d="$(mktemp -d "$T/places-XXXX")"
 mkdir -p "$d/gates" "$d/hooks"; cp "$GATE" "$d/gates/"; cp -r "$HERE/../../scripts/hooks/lib" "$d/hooks/"
-printf '#!/usr/bin/env bash\n[ "$1" = record ] || exit 1\necho "record: most=$L7R_RECORD_PLACES_MOST" >&2; echo "another word" >&2\n' > "$d/gates/l7r-gate.sh"
-chmod +x "$d/gates/l7r-gate.sh"
+printf '#!/usr/bin/env bash\n[ "$1" = record ] || exit 1\necho "record: most=$KARO_RECORD_PLACES_MOST" >&2; echo "another word" >&2\n' > "$d/gates/karo-gate.sh"
+chmod +x "$d/gates/karo-gate.sh"
 git init -q "$d/tree"
-ok "$(cd "$d/tree" && L7R_DELTA_BASE='' "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=900" "a landing's wait ends, and is said alone"
-ok "$(cd "$d/tree" && L7R_DELTA_BASE=abc "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=" "a hand-in's wait has no end"
+ok "$(cd "$d/tree" && KARO_DELTA_BASE='' "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=900" "a landing's wait ends, and is said alone"
+ok "$(cd "$d/tree" && KARO_DELTA_BASE=abc "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=" "a hand-in's wait has no end"
 
 # Catches a command that gave no answer read as nothing owed, and that pass stored for the content.
 # Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
-printf '#!/usr/bin/env bash\n[ "$1 $2" != "push-gate pass" ] || touch "%s/passed"\n[ "$1" = record ] || exit 1\nexit 2\n' "$d" > "$d/gates/l7r-gate.sh"
+printf '#!/usr/bin/env bash\n[ "$1 $2" != "push-gate pass" ] || touch "%s/passed"\n[ "$1" = record ] || exit 1\nexit 2\n' "$d" > "$d/gates/karo-gate.sh"
 out="$(cd "$d/tree" && "$d/gates/entry-gate.sh" 2>&1)"; ok $? 1 "no answer refuses"
 case "$out" in *"could not be read (exit 2)"*"make record-owed"*) r=0 ;; *) r=1 ;; esac
 ok "$r" 0 "the refusal says there was no answer"

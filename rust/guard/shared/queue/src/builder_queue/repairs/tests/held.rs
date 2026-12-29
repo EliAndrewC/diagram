@@ -204,7 +204,7 @@ fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_wor
         &checkout.join("specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &checkout.join("specs/open/features/461-landing-lane"),
         "- [ ] T20 a\n- [ ] T21 b\n- [ ] T22 the round arbiter's fix for ask:x-stuck.\n",
     );
@@ -228,14 +228,14 @@ fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_wor
         entry("r7", "T22", "red", "/a7.log"),
     ]
     .concat();
-    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    put(&common.join("karo-lane/repairs.jsonl"), &entries);
     let lane = [
         eject("r5", "arbiter"),
         eject("r6", "arbiter"),
         eject("r7", "red"),
     ]
     .concat();
-    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    put(&common.join("karo-lane/lane.jsonl"), &lane);
     // r5 answers another ruling: it waits; r6 answers the fix's own ruling, r7's T22 cites it: both build it
     assert_eq!(ids(&offer(&common, &[]).ready), ["r6", "r7"]);
     let why = passed(&common);

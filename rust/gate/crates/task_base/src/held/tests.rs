@@ -42,7 +42,7 @@ fn no_commits_are_held_by_none() {
 fn the_keys_of_a_kept_branch_are_those_git_logs() {
     let dir = crate::testkit::held_repo("held-keys");
     let root = dir.join("repo");
-    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&root, args);
+    let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&root, args);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
     let own = super::keys_since(&root, "HEAD~0", 0);
     assert_eq!(own.len(), 1);

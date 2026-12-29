@@ -18,11 +18,11 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tree::builder_tree::stopped_merge::{Owed, OWED};
-use l7r_lane::repair_type::Repair;
-use l7r_queue::builder_queue::repairs::FIXUP;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tree::builder_tree::stopped_merge::{Owed, OWED};
+use karo_lane::repair_type::Repair;
+use karo_queue::builder_queue::repairs::FIXUP;
 
 use super::super::super::branches::{self, short, Swap, STAGING};
 use super::super::super::keep;
@@ -50,7 +50,7 @@ fn holds(tree: &Path, owed: &Owed, tip: &str) -> Result<bool, String> {
 }
 
 fn subject(owed: &Owed, tip: &str) -> String {
-    l7r_gate_task_base::carried::merged(&owed.batch, &owed.repair, &owed.commit, tip)
+    karo_gate_task_base::carried::merged(&owed.batch, &owed.repair, &owed.commit, tip)
 }
 
 // The fix-up merged onto `staging`'s tip and `staging` moved there.
@@ -93,7 +93,7 @@ fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
 // PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in, FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits, FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders, FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop
 pub fn first(f: &Found, owed: &Owed) -> Result<Reply, String> {
     let tree = f.tree();
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let end = made(tree, owed).unwrap_or_else(End::Not);
     let code = match end {
         End::Merged(_) | End::Held => 0,
@@ -119,7 +119,7 @@ fn ended(f: &Found, owed: &Owed, words: &str) -> Result<Reply, String> {
     let tree = f.tree();
     must(tree, &["reset", "-q", "--hard"])?;
     must(tree, &["checkout", "-q", "--detach", &owed.commit])?;
-    let at = format!("refs/l7r/batch/{}", owed.batch);
+    let at = format!("refs/karo/batch/{}", owed.batch);
     let mut kept = f.fixed_end(&owed.commit, &at);
     kept.stdout = format!("hand-in: the fix-up {words}\n{}", kept.stdout);
     Ok(kept)

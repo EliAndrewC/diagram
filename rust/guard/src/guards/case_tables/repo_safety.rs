@@ -29,7 +29,7 @@ pub(super) fn cases() -> Vec<Case> {
         ),
         (
             "an ordinary push",
-            cmd("git -C /diagram/.worktrees/coordinator push origin HEAD:main"),
+            cmd("git -C /karo/.worktrees/coordinator push origin HEAD:main"),
             "ok",
         ),
         (
@@ -41,23 +41,23 @@ pub(super) fn cases() -> Vec<Case> {
         // Asserts UNLANDED_WORK_BACKED_UP.guards_pass_it.
         (
             "the backup push",
-            cmd("git -C /diagram/.worktrees/b1 push origin HEAD:refs/heads/backup/x"),
+            cmd("git -C /karo/.worktrees/b1 push origin HEAD:refs/heads/backup/x"),
             "ok",
         ),
         (
             "the backup delete",
-            cmd("git -C /diagram/.worktrees/b1 push origin --delete backup/x"),
+            cmd("git -C /karo/.worktrees/b1 push origin --delete backup/x"),
             "ok",
         ),
         (
             "the backup delete, refspec form",
-            cmd("git -C /diagram/.worktrees/b1 push origin :refs/heads/backup/x"),
+            cmd("git -C /karo/.worktrees/b1 push origin :refs/heads/backup/x"),
             "ok",
         ),
         // a force push from a tree of the develop branch layout, `<checkout>/.worktrees/<role>`
         (
             "a force push, the new layout",
-            cmd("git -C /diagram/.worktrees/coordinator push --force origin develop"),
+            cmd("git -C /karo/.worktrees/coordinator push --force origin develop"),
             "blocked",
         ),
         // a mention, not an invocation: a message ABOUT the rule
@@ -75,7 +75,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("a rebase", cmd("git rebase origin/main"), "blocked"),
         (
             "a pull with --rebase",
-            cmd("git -C /diagram/.worktrees/b1 pull --rebase origin develop"),
+            cmd("git -C /karo/.worktrees/b1 pull --rebase origin develop"),
             "blocked",
         ),
         (
@@ -121,12 +121,12 @@ pub(super) fn cases() -> Vec<Case> {
         ),
         (
             "this repository, by the mount's name for it",
-            cmd("git -C /host-l7r-repo/diagram commit -m x"),
+            cmd("git -C /host-l7r-repo/karo commit -m x"),
             "blocked",
         ),
         (
             "a commit here after a look there",
-            cmd("cd /host-l7r-repo && git log -3; cd /diagram/.worktrees/b1 && git commit -m x"),
+            cmd("cd /host-l7r-repo && git log -3; cd /karo/.worktrees/b1 && git commit -m x"),
             "ok",
         ),
         // read-only git there is allowed

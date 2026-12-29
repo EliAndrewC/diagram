@@ -1,6 +1,6 @@
 // A rebuilt phase accepted (`make budget-accept`): its audit, its run, its sizes and every budget check, on a scratch table.
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 use serde_json::json;
 
 use super::{args, edit, put, run, table, tree};

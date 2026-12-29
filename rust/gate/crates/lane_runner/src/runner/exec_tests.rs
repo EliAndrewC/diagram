@@ -17,7 +17,7 @@ pub(crate) fn in_a_child(test: &str, exec: impl FnOnce() -> std::io::Error) -> O
         std::fs::write(note, format!("{:?}", exec().kind())).unwrap();
         return None;
     }
-    let dir = l7r_os::tempdir::TempDir::new("lane-exec-child");
+    let dir = karo_os::tempdir::TempDir::new("lane-exec-child");
     let note = dir.join("kind");
     let ran = Command::new(std::env::current_exe().unwrap())
         .args(["--exact", test, "--test-threads=1"])
@@ -34,7 +34,7 @@ pub(crate) fn in_a_child(test: &str, exec: impl FnOnce() -> std::io::Error) -> O
 #[test]
 fn an_exec_in_the_test_process_itself_is_refused() {
     let asked =
-        std::panic::catch_unwind(|| super::exec_words(&["/nowhere/l7r-gate.sh".to_owned()], 9));
+        std::panic::catch_unwind(|| super::exec_words(&["/nowhere/karo-gate.sh".to_owned()], 9));
     let why = asked.unwrap_err();
     let why = why.downcast_ref::<&str>().copied().unwrap_or_default();
     assert!(why.contains("486 T18"), "{why}");
@@ -47,7 +47,7 @@ fn the_runner_s_real_exec_of_a_launcher_that_is_gone_returns_its_error() {
     let test =
         "runner::exec_tests::the_runner_s_real_exec_of_a_launcher_that_is_gone_returns_its_error";
     let kind = in_a_child(test, || {
-        super::exec_live(std::path::Path::new("/nowhere/l7r-gate.sh"), common, 9)
+        super::exec_live(std::path::Path::new("/nowhere/karo-gate.sh"), common, 9)
     });
     assert!(kind.as_deref().is_none_or(|k| k == "NotFound"), "{kind:?}");
 }

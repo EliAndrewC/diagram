@@ -1,6 +1,6 @@
 // The generated lists of a hand-in are written by the code its work carries. The hand-in runs on the coordinator's built tool, so a work
 // that changes the lists' writer would have them written by the code it replaces. The tree's own launcher writes them then, by the build
-// there is (`L7R_GATE_AS_BUILT`): the tree's own where it was built from the work's writer, else the one the launcher takes. A hand-in
+// there is (`KARO_GATE_AS_BUILT`): the tree's own where it was built from the work's writer, else the one the launcher takes. A hand-in
 // builds nothing (the GM, 2026-12-23: "we *never* recompile or retest our tooling unless there's a strong reason. And certainly not at
 // builder hand-in"). Of a list written by an older build, promotion's fresh process-idents refuses the `names` alone, so the hand-in says
 // what wrote it.
@@ -13,15 +13,15 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_comments::comment_form::strip;
-use l7r_gate_process_checks::checks::process_idents::WRITER;
+use karo_gate_comments::comment_form::strip;
+use karo_gate_process_checks::checks::process_idents::WRITER;
 use serde_json::Value;
 
 use super::super::unfinished::git;
 use super::super::Land;
 
 // The program that writes them, as the launcher builds it in a builder's tree, under the tree's build cache.
-const PROGRAM: &str = "cheap/l7r-gate-checks";
+const PROGRAM: &str = "cheap/karo-gate-checks";
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
@@ -42,7 +42,7 @@ pub fn writer(tree: &Path, base: &str, work: &[String], cache: Option<&Path>) ->
             "1",
         ),
     };
-    own.export("L7R_GATE_AS_BUILT", build);
+    own.export("KARO_GATE_AS_BUILT", build);
     own.warn(&format!("hand-in: the work changes what its refs.json lists are written by ({source}), so they are written by {by}"));
     Some(own)
 }
@@ -108,7 +108,7 @@ fn comments_alone(tree: &Path, path: &str, old: &str) -> bool {
 mod tests {
     use std::path::Path;
 
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
 
     use super::super::super::Land;
     use super::super::changed::against;
@@ -144,7 +144,7 @@ mod tests {
             let own = writer(&tree, "HEAD", None).expect("the tree's own program");
             // it is run as it stands, never built
             let (_, said) = own.run(&["env"], &[]).unwrap();
-            assert!(said.lines().any(|l| l == "L7R_GATE_AS_BUILT=1"), "{said}");
+            assert!(said.lines().any(|l| l == "KARO_GATE_AS_BUILT=1"), "{said}");
             std::fs::remove_file(tree.join(held)).unwrap();
         }
     }
@@ -212,16 +212,16 @@ mod tests {
         let cache = dir.path().join("cache");
         let program = cache.join(super::PROGRAM);
         let build = |commit: &str, dirty: &str| {
-            put(&cache, "cheap/l7r-gate-checks", "");
+            put(&cache, "cheap/karo-gate-checks", "");
             let id = format!("{{\"commit\": \"{commit}\", \"dirty\": {{{dirty}}}}}");
-            put(&cache, "cheap/l7r-gate-checks.build.json", &id);
+            put(&cache, "cheap/karo-gate-checks.build.json", &id);
         };
         let asked = || {
             let own = writer(&tree, &old, Some(&cache)).unwrap();
             let (_, said) = own.run(&["env"], &[]).unwrap();
             let line = said
                 .lines()
-                .find_map(|l| l.strip_prefix("L7R_GATE_AS_BUILT="));
+                .find_map(|l| l.strip_prefix("KARO_GATE_AS_BUILT="));
             line.unwrap().to_owned()
         };
         assert_eq!(asked(), "1");

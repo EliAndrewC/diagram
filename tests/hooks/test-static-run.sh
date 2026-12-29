@@ -5,7 +5,7 @@
 # Run: tests/hooks/test-static-run.sh   (exit 0 = all green)
 #
 # Each case runs `make static` in a fixture git tree holding this tree's Makefile and static-run.sh, a stub gate launcher
-# (scripts/gates/l7r-gate.sh) that records its calls and fails the steps the case names, and a stub of l7r-guard.sh.
+# (scripts/gates/karo-gate.sh) that records its calls and fails the steps the case names, and a stub of karo-guard.sh.
 set -uo pipefail
 unset LINT_OWN  # `make land`'s gate exports it to every suite; a case that wants it sets it itself
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,7 +24,7 @@ fixture() {
   [ -e "$SRC/scripts/gates/static-run.sh" ] && cp "$SRC/scripts/gates/static-run.sh" "$d/scripts/gates/"
   git -C "$d" init -q
   # the stub gate: STUB_RED holds the words of each red step's call, one a line; STUB_WAIT_<k> makes a step wait for another's start
-  cat > "$d/scripts/gates/l7r-gate.sh" <<'EOF'
+  cat > "$d/scripts/gates/karo-gate.sh" <<'EOF'
 #!/usr/bin/env bash
 d=$(dirname "$0"); [ "$1" = log ] && { echo "$*" >> "$d/usage"; exit 0; }
 [ "$1" = measure ] && { echo "$*" >> "$d/phases"; exit 0; }
@@ -52,8 +52,8 @@ while IFS= read -r w; do
 done <<< "${STUB_RED:-}"
 echo "ran $*"
 EOF
-  printf '#!/usr/bin/env bash\necho "guard $*" >> "$(dirname "$0")/../gates/calls"\n' > "$d/scripts/hooks/l7r-guard.sh"
-  chmod +x "$d/scripts/gates/"*.sh "$d/scripts/hooks/l7r-guard.sh"
+  printf '#!/usr/bin/env bash\necho "guard $*" >> "$(dirname "$0")/../gates/calls"\n' > "$d/scripts/hooks/karo-guard.sh"
+  chmod +x "$d/scripts/gates/"*.sh "$d/scripts/hooks/karo-guard.sh"
 }
 
 echo "== 1. lint and coverage both red: both reported, every step after them run =="
@@ -104,10 +104,10 @@ P="$T/e/scripts/gates/phases"
 n=$(grep -c 'event-log phase' "$P" 2>/dev/null || echo 0)
 [ "$n" = 21 ] && ok "one Phase line a step" || no "one Phase line a step" "($n)"
 line=$(grep ':rust lint:' "$P" 2>/dev/null)
-grep -Eq -- "--root $T/e --src static .*static:[0-9.]+:[0-9.]+:1:rust lint:l7r-static-failed/[^ ]+-5-p[0-9]+\.log$" <<< "$line" \
+grep -Eq -- "--root $T/e --src static .*static:[0-9.]+:[0-9.]+:1:rust lint:karo-static-failed/[^ ]+-5-p[0-9]+\.log$" <<< "$line" \
   && ok "the red line: step, span, code, name, kept log" || no "the red line: step, span, code, name, kept log" "$line"
 grep -q -- '--finding rust-checks: rust lint FAILED on rust/stub' <<< "$line" && ok "the red line's first finding" || no "the red line's first finding" "$line"
-kept=$(sed -n 's/.*:rust lint:\(l7r-static-failed\/[^ ]*\)$/\1/p' <<< "$line")
+kept=$(sed -n 's/.*:rust lint:\(karo-static-failed\/[^ ]*\)$/\1/p' <<< "$line")
 [ -n "$kept" ] && grep -q 'rust lint FAILED on rust/stub' "$T/e/.git/$kept" 2>/dev/null \
   && ok "the kept log holds the step's output, in the common git directory" || no "the kept log holds the step's output" "$kept"
 green=$(grep ':rust dead:' "$P" 2>/dev/null)

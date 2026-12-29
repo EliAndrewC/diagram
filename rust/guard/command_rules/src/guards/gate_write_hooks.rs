@@ -5,7 +5,7 @@
 //
 // A write is held by the tree it lands in, wherever the session stands: an Edit or a Write by its file's tree, a
 // commit, an add, a record-writing make or a shell write by where the walk places it. A change the gate does not see
-// passes, asked of the gate's own `l7r-gate preflight --tree-check`, so that the guard and the gate cannot differ on
+// passes, asked of the gate's own `karo-gate preflight --tree-check`, so that the guard and the gate cannot differ on
 // what counts; a record-writing make alone is held without being asked about. The escape is `GATE_WRITE_OK` with a
 // reason.
 
@@ -16,15 +16,15 @@ use std::time::Duration;
 use fancy_regex::Regex;
 
 use crate::guards::make_only_hooks::interp;
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_gate_within};
-use l7r_tree_walk::tree::program::{bound_literals, writes_computed};
-use l7r_tree_walk::tree::realpath;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_guard_run_state::guards::finished_run_hooks::runs::Procs;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_gate_within};
+use karo_tree_walk::tree::program::{bound_literals, writes_computed};
+use karo_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
     name: "gate-write-hooks",
@@ -38,14 +38,14 @@ const FILE_TOOLS: [&str; 3] = ["Edit", "Write", "NotebookEdit"];
 // `git commit` or `git add`: the subcommand, past git's own options. The word alone would also take `git notes add`,
 // `git worktree add`, `git remote add` and a Python `moved.add(`, which write no index and no HEAD.
 static GIT_WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(&format!(
+    karo_text::regex::build(&format!(
         r"(?:\A|(?<=[;&|]))[^;&|]*?\bgit(?:\s+(?:(?:{})\s+\S+|-\S+))*\s+(commit|add)\b",
-        l7r_text::spelled::GIT_VALUED.join("|")
+        karo_text::spelled::GIT_VALUED.join("|")
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static OWN_DEF: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bdef\s+([A-Za-z_]\w*)\s*\(").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"\bdef\s+([A-Za-z_]\w*)\s*\(").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 // The program with every string literal handed to a function of its own blanked to `$`. Such a function may put the
@@ -70,7 +70,7 @@ fn own_args(body: &str) -> String {
     if names.is_empty() {
         return body.to_owned();
     }
-    let call = l7r_text::regex::build(&format!(r"(?<![\w.])(?:{})\s*\(", names.join("|")))
+    let call = karo_text::regex::build(&format!(r"(?<![\w.])(?:{})\s*\(", names.join("|")))
         .unwrap_or_else(|e| unreachable!("{e}"));
     let mut out = body.as_bytes().to_vec();
     for m in call.find_iter(&text).map_while(Result::ok) {
@@ -151,14 +151,14 @@ const MAKE_WRITE_ON_FLAG: [(&str, &str); 1] = [("feature-report", "WRITE")];
 // Whether a segment running `target` gives its flag a value not empty, on make's command line or as a `VAR=` word
 // before it. It is read by segment, so that a flag in another one (`| grep WRITE=1`) does not count.
 fn flagged(here: &str, cmd: &str, target: &str, flag: &str) -> bool {
-    l7r_tree_walk::tree::walk_judged(cmd, Some(here), "", &home())
+    karo_tree_walk::tree::walk_judged(cmd, Some(here), "", &home())
         .targets
         .iter()
-        .filter(|t| l7r_base::make::targets(&t.head).contains(target))
+        .filter(|t| karo_base::make::targets(&t.head).contains(target))
         .any(|t| {
             // The head is read because the segment is cut at 120 characters, the segment because the head drops the
             // `VAR=` words.
-            let head = l7r_text::shape::shlex(&t.head).unwrap_or_default();
+            let head = karo_text::shape::shlex(&t.head).unwrap_or_default();
             let lead = t.segment.split_whitespace().map(str::to_owned);
             head.into_iter().chain(lead).any(|w| {
                 w.strip_prefix(flag)
@@ -206,7 +206,7 @@ fn gated(c: &Ctx) -> Vec<PathBuf> {
         if !holds_done(&line) {
             continue;
         }
-        let goals = l7r_base::make::running_goals(line.as_bytes());
+        let goals = karo_base::make::running_goals(line.as_bytes());
         if !goals.is_some_and(|g| g.iter().any(|t| t == "done")) {
             continue;
         }
@@ -325,7 +325,7 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
         let rel = relative_in(&c.top, file)
             .filter(|r| !r.is_empty() && r != ".git" && !r.starts_with(".git/"))?;
         let invisible = after_edit(event, file).is_some_and(|text| {
-            let dir = l7r_os::tempdir::TempDir::new("gate-write");
+            let dir = karo_os::tempdir::TempDir::new("gate-write");
             let scratch = dir.join("after-edit");
             let wrote = std::fs::write(&scratch, text).is_ok();
             let said = wrote
@@ -381,7 +381,7 @@ fn shell_refusal(here: &str, cmd: &str, c: &Gate) -> Option<String> {
     {
         return Some("a git commit or add of a change the gate sees (it moves HEAD, or what the gate compares against it)".to_owned());
     }
-    if let Some(found) = l7r_base::make::invoked(cmd)
+    if let Some(found) = karo_base::make::invoked(cmd)
         .into_iter()
         .find(|t| {
             MAKE_WRITE.contains(&t.as_str())
@@ -402,9 +402,9 @@ fn shell_refusal(here: &str, cmd: &str, c: &Gate) -> Option<String> {
 // walk cuts at 120 characters: a `make` behind a longer prefix would be lost, and refused as a shell write.
 fn head_of(head: &str) -> (&str, &str) {
     let all: Vec<&str> = head.split_whitespace().collect();
-    let at = l7r_text::spelled::command_at(&all);
+    let at = karo_text::spelled::command_at(&all);
     let mut words = all.into_iter().skip(at);
-    let head = l7r_text::spelled::name_of(words.next().unwrap_or(""));
+    let head = karo_text::spelled::name_of(words.next().unwrap_or(""));
     if head != "git" {
         return (head, "");
     }
@@ -414,7 +414,7 @@ fn head_of(head: &str) -> (&str, &str) {
         if std::mem::take(&mut skip) {
             continue;
         }
-        if l7r_text::spelled::GIT_VALUED.contains(&w) {
+        if karo_text::spelled::GIT_VALUED.contains(&w) {
             skip = true;
         } else if !w.starts_with('-') {
             sub = w;
@@ -426,7 +426,7 @@ fn head_of(head: &str) -> (&str, &str) {
 
 // Whether the walk places a command of this kind anywhere in the command.
 fn placed(here: &str, cmd: &str, kind: &dyn Fn(&str, &str) -> bool) -> bool {
-    l7r_tree_walk::tree::walk_judged(cmd, Some(here), "", &home())
+    karo_tree_walk::tree::walk_judged(cmd, Some(here), "", &home())
         .targets
         .iter()
         .any(|t| {
@@ -456,7 +456,7 @@ fn home() -> String {
 // commit` would be refused wherever any session's gate ran.
 fn stands_here(here: &str, cmd: &str, c: &Gate, kind: &dyn Fn(&str, &str) -> bool) -> bool {
     let top = realpath(&c.top);
-    let walk = l7r_tree_walk::tree::walk_judged(cmd, Some(here), "", &home());
+    let walk = karo_tree_walk::tree::walk_judged(cmd, Some(here), "", &home());
     let mut placed = walk
         .targets
         .iter()
@@ -508,7 +508,7 @@ fn shell_write(here: &str, cmd: &str, c: &Gate) -> Option<String> {
         (!unseen_here).then(|| rel.to_owned())
     };
     // A program run from a script file is read too, as one on stdin is.
-    let walk = l7r_tree_walk::tree::walk_scripts(cmd, Some(here), "", &home());
+    let walk = karo_tree_walk::tree::walk_scripts(cmd, Some(here), "", &home());
     walk.targets.iter().find_map(|t| {
         let (head, sub) = head_of(&t.head);
         // Git's `commit` and `add` were judged before this, by the tree check's own word.
@@ -565,7 +565,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         session,
         &Ctx {
             procs: Procs {
-                root: l7r_text::env::opt(l7r_os::session::PROC_ENV)
+                root: karo_text::env::opt(karo_os::session::PROC_ENV)
                     .map_or_else(|| PathBuf::from("/proc"), PathBuf::from),
                 mine: std::process::id(),
             },

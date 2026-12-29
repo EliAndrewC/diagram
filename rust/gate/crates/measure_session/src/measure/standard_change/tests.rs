@@ -1,6 +1,6 @@
 // The steps of a run: which one each second goes to, that they add up to the whole, and which tasks are read.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 use serde_json::{json, Value};
 
 use super::{cli, middle, shown, span, step_of, steps, STEPS, TASK};
@@ -35,7 +35,7 @@ fn records() -> Vec<Value> {
 // Catches a second counted twice or to the wrong step, and time past the commit on staging counted in.
 #[test]
 fn every_second_of_a_run_goes_to_one_step() {
-    let from = l7r_os::iso::parse("2026-12-28T03:00:00Z").unwrap();
+    let from = karo_os::iso::parse("2026-12-28T03:00:00Z").unwrap();
     let got = steps(&records(), (from, from + 50.0));
     assert_eq!(got, [5.0, 4.0, 10.0, 2.0, 1.0, 20.0, 0.0, 8.0, 0.0]);
     // a transcript that ends early leaves the rest to the hand-in, so the steps still add up
@@ -93,7 +93,7 @@ fn the_standard_change_still_fits_the_code_it_names() {
 // Catches a trial left out of the report, one begun before the window counted, and one not finished passed over unsaid.
 #[test]
 fn the_report_reads_the_trials_and_the_tasks_named() {
-    let d = l7r_os::tempdir::TempDir::new("standard-change");
+    let d = karo_os::tempdir::TempDir::new("standard-change");
     git(&d, &["init", "-q", "-b", "staging"]);
     let home = d.join("specs/closed/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
@@ -113,13 +113,13 @@ fn the_report_reads_the_trials_and_the_tasks_named() {
     let line = |event: &str, second: u32| {
         json!({"event": event, "tree": "/t/b2", "detail": "standalone S1", "utc": format!("2026-12-28T03:00:{second:02}Z")}).to_string()
     };
-    let common = l7r_text::layout::common_dir(&d).unwrap();
+    let common = karo_text::layout::common_dir(&d).unwrap();
     std::fs::write(
         common.join("builder-pool.log"),
         [line("take", 0), line("done", 50)].join("\n"),
     )
     .unwrap();
-    let at = d.join("projects/-diagram--worktrees-b2");
+    let at = d.join("projects/-karo--worktrees-b2");
     std::fs::create_dir_all(&at).unwrap();
     let text: Vec<String> = records().iter().map(Value::to_string).collect();
     std::fs::write(at.join("a.jsonl"), text.join("\n")).unwrap();

@@ -15,7 +15,7 @@ A guard's escape states its reason, and every use is recorded
   state file.
 - `prompt_excepted`: an agent's prompt is the one exception to `used_not_mentioned`. A token anywhere in it counts as used, and still
   owes its reason.
-- `record_read_at_close`: every diagram feature, at its close, reads the bypasses logged while it ran (`make audit`) and says in its own
+- `record_read_at_close`: every karo feature, at its close, reads the bypasses logged while it ran (`make audit`) and says in its own
   files whether each was justified. Justified: the reference map is itself being worked on, a tree known to be red is being bisected,
   or the check fires only on another map. Not justified: wanting to see everything, or impatience. No check asks for it.
 

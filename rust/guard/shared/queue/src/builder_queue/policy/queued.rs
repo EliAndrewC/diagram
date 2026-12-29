@@ -30,7 +30,7 @@
 // pool-idle Stop's kept ranking ([`super::kept`]), so a refresh while no input moves ranks nothing.
 //
 // KEPT CHEAP (the status line is refreshed every 10 s): with a run list, no ranking, but the files of the listed features and of
-// those that handed in work (a wait may name any), preloaded in one git call, and the logs the [`l7r_lane::lane_wake::Reading`]
+// those that handed in work (a wait may name any), preloaded in one git call, and the logs the [`karo_lane::lane_wake::Reading`]
 // parses.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -41,9 +41,9 @@ use super::super::{facts, lined, Entry, Facts, Reads};
 use super::on_main::{self, Left};
 use super::{blocked, boxes, dir_of, run};
 use crate::builder_queue::readings;
-use l7r_lane::pool_hold;
-use l7r_lane_facts::builder_brief;
-use l7r_text::builder_pool::Tree;
+use karo_lane::pool_hold;
+use karo_lane_facts::builder_brief;
+use karo_text::builder_pool::Tree;
 
 // One feature as the count reads it.
 struct Feature {
@@ -78,7 +78,7 @@ struct Walk<'a> {
 // The run list's tasks queued for a builder (the module's doc), in its order, or the designated work's, over the clone `clone` and its
 // logs' reading `logs`; where neither stands, the ranking's ready tasks ([`ready`]).
 #[must_use]
-pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> {
+pub fn queued(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Vec<String> {
     let common = logs.common();
     let _memo = super::super::memo::Scope::begin();
     let members = |s: super::designated::Set| s.members.into_iter().map(|m| m.name).collect();
@@ -107,7 +107,7 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of);
     let mut walk = Walk {
         clone,
-        trees: l7r_text::builder_pool::read(common),
+        trees: karo_text::builder_pool::read(common),
         listed: tasks.iter().cloned().collect(),
         holds: holds(clone, common),
         owed: owed.iter().map(on_main::Owed::name).collect(),
@@ -125,7 +125,7 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
 
 // The tasks the ranking of the clone `clone` over `logs` offers a free builder now, in its order, as `<key> <task>`: each task of
 // each entry, no lane repair (the module's doc, WITH NEITHER STANDING).
-fn ready(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> {
+fn ready(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Vec<String> {
     of(&super::kept::ranked(clone, logs))
 }
 
@@ -271,7 +271,7 @@ impl Walk<'_> {
         open.into_iter()
             .flatten()
             .filter(|(_, l)| {
-                l7r_check_rounds::checks::arbiter::cited(l)
+                karo_check_rounds::checks::arbiter::cited(l)
                     .iter()
                     .any(|c| c == trigger)
             })
@@ -320,7 +320,7 @@ impl Walk<'_> {
 fn named(key: &str, word: &str) -> String {
     match word.split_once('.') {
         Some((f, t)) => format!("{} {t}", f.trim_start_matches('F')),
-        None => format!("{} {word}", l7r_text::names::own(key, word).0),
+        None => format!("{} {word}", karo_text::names::own(key, word).0),
     }
 }
 

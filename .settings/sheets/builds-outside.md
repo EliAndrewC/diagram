@@ -40,7 +40,7 @@ below, read by hand.
      move. Half a gigabyte or so was the trial's own.
    - Since S2854 the tools are compiled on the external drive too, whichever trees this setting names; only `none` brings them back. The 3.8 GB
      counted a program once for each of its links, so it was too high.
-   - The shared compiler cache, `~/.cache/l7r-sccache` (21 GB), is on the laptop outside the image and no setting moves it. Outside, it would take its writes off
+   - The shared compiler cache, `~/.cache/karo-sccache` (21 GB), is on the laptop outside the image and no setting moves it. Outside, it would take its writes off
      the laptop, but every tree's build, promotion's too, would hang on a drive that can be unplugged. Left where it is.
 4. **How much room has each drive?** `df -h ~/.cache/l7r-cargo-target /ext/builds ~/.cache`. A builder's folder is 1.5 to 6.6 GB. Under 100 GB
    free outside (GUESS), move no more there; under 50 on the image (GUESS), move more out.
@@ -49,7 +49,7 @@ below, read by hand.
    fast the one written less takes more.
    - 2026-12-29, over 23 days: 1.59 TB a day on the laptop, 0.80 of it by the image. The external drive: 0.16 TB in its first 15 hours.
 6. **What stops if the external drive is unplugged?** Read from `rust/guard/shared/lane_facts/src/builds_outside.rs`; not tried with a real unplugging.
-   - **At the next hand-out** of a tree: its marker `.l7r-drive-present` is missing, or a small file does not read back, so the tree
+   - **At the next hand-out** of a tree: its marker `.karo-drive-present` is missing, or a small file does not read back, so the tree
      gets an empty folder on the laptop at once. The builder works on, at the price of one full rebuild. Back again, the drive takes the
      tree at a later hand-out, with another rebuild.
    - **The shared tools** go on: their programs are on the laptop, and a build of them that loses the drive begins again there (`tool_targets_outside`).

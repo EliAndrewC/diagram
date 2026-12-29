@@ -1,7 +1,7 @@
 // One launched builder to a tree. The runner launches a builder into a pool tree by two paths: a batch's fix-up or the
 // correctness tier's repair (`super::builder::send_as`), and the run list's sweep (`super::run`, its resume too). Each runs `make
 // builder-brief`, which hands back the tree a task already holds, so two paths that brief the same repair would put two builders
-// to work in one tree. Each launch therefore takes the pool's turn (`l7r_gate_task_tree::builder_tree::lock`) and, holding it,
+// to work in one tree. Each launch therefore takes the pool's turn (`karo_gate_task_tree::builder_tree::lock`) and, holding it,
 // reads the launches recorded in [`FILE`]. Where one into the same tree still lives ([`agent::lives`]: its pid, its marker in its
 // environment) the launch is refused, saying which; else the builder is started and recorded before the turn is given back, so
 // the second of two launches always reads the first.
@@ -13,13 +13,13 @@
 use std::io::Write as _;
 use std::path::Path;
 
-use l7r_lane_facts::launched;
+use karo_lane_facts::launched;
 use serde_json::json;
 
 use super::Sent;
 
 // The runner's record of the builders it launched into pool trees, one JSON line a launch, in the agents' directory. Its reader,
-// `l7r_lane_facts::launched`, also serves `make builder-brief` and the builder dispatch guard.
+// `karo_lane_facts::launched`, also serves `make builder-brief` and the builder dispatch guard.
 pub const FILE: &str = launched::FILE;
 
 // GUESS knob: the tenths of a second a launch waits for the pool's turn before it says it waits (it waits on, `turn::lock`).
@@ -50,14 +50,14 @@ pub fn start(
     cmd: &[String],
     (prompt, account): (&str, &super::account::Chosen),
 ) -> Result<Sent, Unstarted> {
-    let _turn = l7r_gate_task_tree::builder_tree::lock(common, TRIES);
+    let _turn = karo_gate_task_tree::builder_tree::lock(common, TRIES);
     let file = launched::path(common);
     if let Some((w, at)) = working(&file, &super::proc(), tree) {
         return Err(Unstarted::Worked(w, at));
     }
     let sent = super::start_fed(common, tree, marker, cmd, (prompt, account))
         .map_err(Unstarted::Failed)?;
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let mut line = json!({"utc": now, "tree": tree.to_string_lossy(), "pid": sent.pid, "marker": marker, "agent_log": sent.log.to_string_lossy()});
     if account.keyed() {
         line["account"] = json!(account.name);

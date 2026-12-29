@@ -1,5 +1,5 @@
-// Why a build of the tools was not spared by a kept one, for each build of row D (a paperwork command's, of `l7r-gate`) or row E
-// (`l7r-rust`) that `classify.rs` found to have an edit only in a crate it builds on. The tools keep the builds they make of
+// Why a build of the tools was not spared by a kept one, for each build of row D (a paperwork command's, of `karo-gate`) or row E
+// (`karo-rust`) that `classify.rs` found to have an edit only in a crate it builds on. The tools keep the builds they make of
 // `develop` and `staging`, and `tools_beside` in `scripts/hooks/lib/tool-source.sh` lets a tree run a kept one instead of compiling
 // its own.
 //
@@ -26,7 +26,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 
 use super::classify::{own, Row};
 use crate::measure::fixup_builders::edits::deps;
@@ -37,7 +37,7 @@ pub const LATER: &str = "HEAD's kept build began after the build began";
 pub const STOOD: &str = "a kept build of HEAD stood (unexplained)";
 pub const PRUNED: &str = "HEAD's kept build pruned before the build began";
 
-// How many kept builds `tools_prune` leaves standing, the default of its `L7R_TOOLS_KEEP`.
+// How many kept builds `tools_prune` leaves standing, the default of its `KARO_TOOLS_KEEP`.
 // PROCESS: NONE (read from the launcher, which decides it)
 const KEEP: usize = 8;
 

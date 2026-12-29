@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, held_repo as repo, put, scratch};
+use karo_gate_core::ci::fixtures::{git, held_repo as repo, put, scratch};
 use serde_json::json;
 
 use super::super::shared::iso_of;
@@ -37,7 +37,7 @@ fn builder(projects: &Path, name: &str, brief: &str, start: f64, minutes: f64) {
     ];
     put(
         projects,
-        &format!("-diagram-b1/s/subagents/{name}.jsonl"),
+        &format!("-karo-b1/s/subagents/{name}.jsonl"),
         &(lines.join("\n") + "\n"),
     );
 }
@@ -96,10 +96,10 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
         json!({"utc": h(4.0), "event": "reviewed", "batch": "b1", "changes": [c1, c2, old]}).to_string(),
     ];
     let common = root.join(".git");
-    put(&common, "l7r-lane/lane.jsonl", &(lane.join("\n") + "\n"));
+    put(&common, "karo-lane/lane.jsonl", &(lane.join("\n") + "\n"));
     put(
         &common,
-        "l7r-lane/findings.jsonl",
+        "karo-lane/findings.jsonl",
         &(findings.join("\n") + "\n"),
     );
     let projects = scratch("pre-review-projects");
@@ -227,7 +227,7 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(until - 6.0 * 3600.0);
     let file = std::fs::File::options()
         .write(true)
-        .open(p.join("-diagram-b1/s/subagents/old2.jsonl"))
+        .open(p.join("-karo-b1/s/subagents/old2.jsonl"))
         .unwrap();
     file.set_modified(old).unwrap();
     let none = ask(&["--start", &h(5.0)]).stdout;
@@ -254,7 +254,7 @@ fn a_bad_ask_is_the_usage_and_a_clone_with_no_lane_log_is_said() {
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("no lane log at"), "{}", none.stderr);
     // an empty log: every figure says n=0
-    put(d, "l7r-lane/lane.jsonl", "");
+    put(d, "karo-lane/lane.jsonl", "");
     let empty = cli(
         &words(&["--common", &d.display().to_string(), "--until", "now"]),
         d,
@@ -300,12 +300,12 @@ fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
     ];
     put(
         projects,
-        "-diagram-b1/s/subagents/agent-one.jsonl",
+        "-karo-b1/s/subagents/agent-one.jsonl",
         &(lines.join("\n") + "\n"),
     );
     put(
         projects,
-        "-diagram-b1/s/subagents/agent-none.jsonl",
+        "-karo-b1/s/subagents/agent-none.jsonl",
         &(json!({"type": "assistant", "timestamp": iso_of(1_000.0)}).to_string() + "\n"),
     );
     let first = super::builders::first_briefs(projects);
@@ -342,7 +342,7 @@ fn a_workflow_builder_is_read_past_the_harness_frame() {
     ];
     put(
         projects,
-        "-diagram-b1/s/subagents/workflows/wf_r/agent-w.jsonl",
+        "-karo-b1/s/subagents/workflows/wf_r/agent-w.jsonl",
         &(lines.join("\n") + "\n"),
     );
     let read = super::builders::read(projects, 0.0, f64::MAX);
@@ -366,7 +366,7 @@ fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     let root = dir.path();
     let until = (super::super::tool_yield::now() / 60.0).floor() * 60.0 + 3600.0;
     let h = |hours: f64| iso_of(until - hours * 3600.0);
-    l7r_gate_core::ci::fixtures::task_files(
+    karo_gate_core::ci::fixtures::task_files(
         &root.join("specs/open/features/477-x"),
         "- [ ] T1 [kind: structural/tooling] one\n- [ ] T5 filed\n- [ ] T6 filed\n",
     );
@@ -393,10 +393,10 @@ fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
         json!({"utc": h(1.0), "event": "deferred", "id": "f1", "task": "477 T9"}).to_string(),
     ];
     let common = root.join(".git");
-    put(&common, "l7r-lane/lane.jsonl", &(landed + "\n"));
+    put(&common, "karo-lane/lane.jsonl", &(landed + "\n"));
     put(
         &common,
-        "l7r-lane/findings.jsonl",
+        "karo-lane/findings.jsonl",
         &(findings.join("\n") + "\n"),
     );
     let projects = scratch("pre-review-kinds-projects");

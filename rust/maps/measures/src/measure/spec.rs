@@ -10,12 +10,12 @@ mod inventory;
 
 use std::path::Path;
 
-use l7r_gate_measure_where::measure::spec_figures::{command, feature_file, record, Ran};
+use karo_gate_measure_where::measure::spec_figures::{command, feature_file, record, Ran};
 
 use super::reply;
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure spec, the map project's: 238 inventory-shares [--record] | 242 inventory-census [--record | --per-page] | 261 board-well|brook-turn|row-spread [--rev <sha>] <map>... | 261 fixtures-and-board\n";
+const USAGE: &str = "usage: karo-gate measure spec, the map project's: 238 inventory-shares [--record] | 242 inventory-census [--record | --per-page] | 261 board-well|brook-turn|row-spread [--rev <sha>] <map>... | 261 fixtures-and-board\n";
 
 // `round(x, n)`: the exact binary value rounded half to even at `n` places, as Python's `round` and Rust's fixed formatting both do.
 fn py_round(x: f64, n: usize) -> f64 {

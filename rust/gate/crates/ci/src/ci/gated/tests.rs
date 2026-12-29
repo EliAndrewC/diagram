@@ -20,7 +20,7 @@ fn the_route_is_direct_with_no_engine_code_and_gated_with_it() {
 }
 
 // A repository whose delta changes engine code.
-fn engine_delta(tag: &str) -> l7r_os::tempdir::TempDir {
+fn engine_delta(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = held_repo(tag);
     commit(&dir, "pool/m.json", "x = 1\n");
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -30,7 +30,7 @@ fn engine_delta(tag: &str) -> l7r_os::tempdir::TempDir {
 
 #[test]
 fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
     let dir = engine_delta("gated");
     let none = ask(&dir, &["gated-check"]);
@@ -48,7 +48,7 @@ fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() 
 // ran over the time a test may take.
 #[test]
 fn a_green_local_quick_is_no_green_local_done() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
     let dir = engine_delta("gated-quick");
     state::write(&dir, "green-local", "quick").unwrap();
@@ -60,7 +60,7 @@ fn a_green_local_quick_is_no_green_local_done() {
 // code moving after it.
 #[test]
 fn a_green_local_done_pushes_until_the_code_changes() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
     // Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
     let dir = engine_delta("gated-done");
@@ -95,7 +95,7 @@ fn a_merge_conflict_refuses_before_the_conditions_and_the_usage_says_what_exists
 #[test]
 fn an_unreadable_repository_is_an_error_and_the_live_door_refuses_outside_make() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     let dir = super::super::fixtures::scratch("norepo");
     assert_eq!(ask(&dir, &["status", "--route"]).code, 2);
     assert_eq!(ask(&dir, &["status"]).code, 2);
@@ -118,7 +118,7 @@ fn every_condition_holding_is_a_push() {
 // A process table with one make in it, run in `cwd`, or none.
 struct Under(Option<String>);
 
-impl l7r_gate_core::via_make::Procs for Under {
+impl karo_gate_core::via_make::Procs for Under {
     fn ancestry(&self) -> Vec<u32> {
         self.0.iter().map(|_| 1).collect()
     }
@@ -211,7 +211,7 @@ fn an_attempts_green_lets_no_other_push_by() {
 // Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 #[test]
 fn an_expedite_that_excused_a_condition_is_recorded_with_its_reason() {
-    let log = l7r_os::tempdir::TempDir::new("gated-expedite");
+    let log = karo_os::tempdir::TempDir::new("gated-expedite");
     let why = Some("the staging chain");
     record_expedite("  ok  green-since-edit: green\n", why, log.path());
     record_expedite("  ok  green-since-edit: EXPEDITED - x\n", None, log.path());

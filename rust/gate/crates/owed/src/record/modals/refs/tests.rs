@@ -3,7 +3,7 @@
 use super::{references, resolved, tagged_now};
 use crate::record::modals::{fingerprints, modals_now, owed};
 use crate::record::testkit::{held, DRAWING, WELL};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 use l7r_gate_registry::items::Pages;
 
 const WRITTEN: &str = "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n";

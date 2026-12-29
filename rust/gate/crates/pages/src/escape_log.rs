@@ -1,18 +1,18 @@
 // An escape taken outside a hook, read and recorded the way the guards record theirs. The page-session runner asks [`escape`] in process
-// for its write cap (`WRITE_CAP_OK`), and `l7r-gate record reserve` for its key cap (`KEY_CAP_OK`).
+// for its write cap (`WRITE_CAP_OK`), and `karo-gate record reserve` for its key cap (`KEY_CAP_OK`).
 //
 // WHY. Those two caps are enforced by a tool and not by a hook, yet every escape owes a reason of at least two words and eight characters
-// and is counted by `make audit`. So the reason is held to the floor every hook uses (`l7r_base::escape::enough`), and the entry is
+// and is counted by `make audit`. So the reason is held to the floor every hook uses (`karo_base::escape::enough`), and the entry is
 // written in the guard log's own format, JSON with every non-ASCII character escaped, one file per entry, linked into place, never over
-// another entry, by the log's one writer (`l7r_os::log::place`).
+// another entry, by the log's one writer (`karo_os::log::place`).
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::escape::enough;
-use l7r_os::log::civil;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::dumps;
+use karo_base::escape::enough;
+use karo_os::log::civil;
+use karo_text::py_text::strip;
+use karo_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 // What the process reads of its environment for one escape, handed in so a test runs without touching the process's own.
@@ -105,17 +105,17 @@ fn log_at(
         .duration_since(SystemTime::UNIX_EPOCH)
         .unwrap_or_default();
     let (year, month, day, hour, min, sec) = civil(since.as_secs());
-    let sid = ["L7R_PAGE_SESSION", "CLAUDE_SESSION_ID"]
+    let sid = ["KARO_PAGE_SESSION", "CLAUDE_SESSION_ID"]
         .iter()
         .find_map(|k| (env.var)(k).filter(|v| !v.is_empty()))
         .unwrap_or_else(|| "unknown".to_owned());
     let entry = json!({
         "utc": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"), "guard": guard, "event": event, "rule": rule,
-        "session": sid, "session_name": l7r_records::features::py_name(&env.cwd), "cwd": env.cwd.to_string_lossy(), "tool": "",
+        "session": sid, "session_name": karo_records::features::py_name(&env.cwd), "cwd": env.cwd.to_string_lossy(), "tool": "",
         "transcript": "", "detail": detail.chars().take(200).collect::<String>(), "command": env.command,
         "context": context.cloned().unwrap_or(Value::Null),
     });
-    let _ = l7r_os::log::place(&log_dir(env), &dumps(&entry, Some(2), true), now);
+    let _ = karo_os::log::place(&log_dir(env), &dumps(&entry, Some(2), true), now);
 }
 
 #[cfg(test)]

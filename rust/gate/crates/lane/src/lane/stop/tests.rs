@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use crate::asks::tests::repo;
-use l7r_gate_lane_base::check_lock;
+use karo_gate_lane_base::check_lock;
 use serde_json::json;
 
 use super::{last_stop, outcome};
@@ -190,7 +190,7 @@ fn now_with_no_runner_named_stops_neither_and_says_what_each_would_lose() {
         &json!({"tier": "check", "id": "check-3369", "snapshot": "a", "changes": ["c"]}),
     )
     .unwrap();
-    let at = l7r_os::iso::epoch("2026-12-20T10:00:30Z");
+    let at = karo_os::iso::epoch("2026-12-20T10:00:30Z");
     let asked = super::now(&common, None, 5.0, at);
     assert_eq!((asked.code, asked.stdout.as_str()), (2, ""));
     assert_eq!(

@@ -20,7 +20,7 @@ use super::{
 use crate::escape_log;
 
 const STUB: &str = r#"#!/bin/sh
-echo "$L7R_PAGE_SESSION|${L7R_KEY_CAP:-}|${L7R_FEATURE_DIRECTORY:-}|$L7R_DISPATCHER|${TMUX:-}|$1 $2" >> "$STUB/calls"
+echo "$KARO_PAGE_SESSION|${L7R_KEY_CAP:-}|${KARO_FEATURE_DIRECTORY:-}|$KARO_DISPATCHER|${TMUX:-}|$1 $2" >> "$STUB/calls"
 if [ -f "$STUB/fail-with" ]; then cat "$STUB/fail-with" >&2; exit 1; fi
 case "$*" in *continue.md*) if [ -f "$STUB/fail-once" ]; then rm "$STUB/fail-once"; echo 'limit reached' >&2; exit 1; fi;; esac
 if [ -f "$STUB/continue" ]; then mv "$STUB/continue" "$L7R_CONTINUE"; fi
@@ -31,7 +31,7 @@ echo '{"subtype": "success"}'
 const GATE: &str = "#!/bin/sh\necho \"$PWD $*\" >> \"$STUB/gate-calls\"\ncase $1 in record) echo 'ruled: stub';; *) echo 'file-staged: stub filed';; esac\n";
 
 struct World {
-    _d: l7r_os::tempdir::TempDir,
+    _d: karo_os::tempdir::TempDir,
     root: String,
     // The main checkout's git common directory, where the sessions' logs and the event log are made.
     common: PathBuf,
@@ -40,12 +40,12 @@ struct World {
 }
 
 fn world(tag: &str) -> World {
-    let d = l7r_gate_core::ci::fixtures::scratch(tag);
+    let d = karo_gate_core::ci::fixtures::scratch(tag);
     let root = tree(&d);
     let common = Path::new(checkout(&root)).join(".git");
     let stub = std::fs::canonicalize(&*d).unwrap().join("stub");
     executable(&stub.join("bin/claude"), STUB);
-    executable(&stub.join("bin/l7r-gate"), GATE);
+    executable(&stub.join("bin/karo-gate"), GATE);
     let home = std::fs::canonicalize(&*d)
         .unwrap()
         .join("home")
@@ -155,7 +155,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &to_its_end,
     };
     let log = w.common.join("page-sessions/run-x.log");
@@ -183,7 +183,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     assert_eq!(index.lines().count(), 3);
     assert!(index.lines().next().unwrap().ends_with(&format!(" {a}")));
     // each session run to its end is one Phase line, its kind its step, its id its name
-    let events = std::fs::read_dir(w.common.join("l7r-events")).unwrap();
+    let events = std::fs::read_dir(w.common.join("karo-events")).unwrap();
     let mut phases: Vec<(String, String, i64)> = Vec::new();
     let mut blocks: Vec<Option<String>> = Vec::new();
     for f in events.flatten() {
@@ -247,7 +247,7 @@ fn a_then_step_s_first_brief_takes_the_waiter_the_start_gave() {
             home: w.home.clone(),
             proc: w.stub.join("proc"),
             times: quick(),
-            gate: w.stub.join("bin/l7r-gate"),
+            gate: w.stub.join("bin/karo-gate"),
             session: &to_its_end,
         };
         let _ = std::fs::remove_file(&log);
@@ -305,7 +305,7 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &session,
     };
     let log = Path::new(&w.root).join("run.log");
@@ -354,7 +354,7 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &session,
     };
     let log = Path::new(&w.root).join("run.log");
@@ -398,7 +398,7 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
         clippy::cast_possible_truncation,
         reason = "now, in whole seconds"
     )]
-    let (_, mo, day, _, _, _) = l7r_os::log::civil(super::super::watch::now() as u64 + 3 * 86_400);
+    let (_, mo, day, _, _, _) = karo_os::log::civil(super::super::watch::now() as u64 + 3 * 86_400);
     let month = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ][mo as usize - 1];
@@ -414,7 +414,7 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &to_its_end,
     };
     let log = Path::new(&w.root).join("run.log");
@@ -467,7 +467,7 @@ fn a_raise_ends_the_queue_without_all_done() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &to_its_end,
     };
     let run = run_with(&stub_path(&w));
@@ -525,7 +525,7 @@ fn a_raise_ends_the_queue_without_all_done() {
 
 #[test]
 fn the_dispatcher_and_each_session_s_environment() {
-    let d = l7r_gate_core::ci::fixtures::scratch("work-dispatcher");
+    let d = karo_gate_core::ci::fixtures::scratch("work-dispatcher");
     let root = tree(&d);
     // the pages tree is `<checkout>/.worktrees/<role>`, and the claim map stays the checkout's `.tooling/session-claims`, where the
     // guard's `Session::clone_dir` reads it
@@ -554,7 +554,7 @@ fn the_dispatcher_and_each_session_s_environment() {
         env,
         BTreeMap::from([
             ("A".to_owned(), "1".to_owned()),
-            ("L7R_DISPATCHER".to_owned(), "disp".to_owned())
+            ("KARO_DISPATCHER".to_owned(), "disp".to_owned())
         ])
     );
     let s = session_env(
@@ -568,12 +568,12 @@ fn the_dispatcher_and_each_session_s_environment() {
         s.get("L7R_CONTINUE").map(String::as_str),
         Some("/l/continue.md")
     );
-    assert!(!s.contains_key("L7R_KEY_CAP") && !s.contains_key("L7R_FEATURE_DIRECTORY"));
+    assert!(!s.contains_key("L7R_KEY_CAP") && !s.contains_key("KARO_FEATURE_DIRECTORY"));
 }
 
 #[test]
 fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
-    let d = l7r_gate_core::ci::fixtures::scratch("work-ledger");
+    let d = karo_gate_core::ci::fixtures::scratch("work-ledger");
     let root = tree(&d);
     let esc = escape_log::Env {
         var: &unset_var,
@@ -583,7 +583,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     let c = ctx(&root, &esc);
     let run = Run {
         ctx: &c,
-        environ: vec![("L7R_CACHE_OFF".to_owned(), "1".to_owned())],
+        environ: vec![("KARO_CACHE_OFF".to_owned(), "1".to_owned())],
         home: root.clone(),
         proc: PathBuf::from("/proc"),
         times: quick(),
@@ -597,7 +597,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     assert!(!Path::new(&root)
         .join(".tooling/logs/review-ledger")
         .exists());
-    put(&Path::new(&root).join("scripts/gates/l7r-gate.sh"), "");
+    put(&Path::new(&root).join("scripts/gates/karo-gate.sh"), "");
     for brief in [
         format!("{root}/specs/open/features/1-x/b.md"),
         "specs/open/features/2-y/b.md".to_owned(),
@@ -607,7 +607,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     }
     // a root with its gate but no repository above it has no passes' log, so no row is written
     let bare = std::fs::canonicalize(&*d).unwrap().join("bare");
-    put(&bare.join("scripts/gates/l7r-gate.sh"), "");
+    put(&bare.join("scripts/gates/karo-gate.sh"), "");
     let bare = bare.to_string_lossy().into_owned();
     let c = ctx(&bare, &esc);
     let run = Run { ctx: &c, ..run };
@@ -620,7 +620,7 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
 // Catches a tree filed and still counted as unfiled, for the ledger's rows written into it after its session's last commit.
 #[test]
 fn the_ledger_s_rows_are_committed_and_nothing_else_is() {
-    let d = l7r_gate_core::ci::fixtures::scratch("work-rows");
+    let d = karo_gate_core::ci::fixtures::scratch("work-rows");
     let root = std::fs::canonicalize(&*d).unwrap();
     let git = |args: &[&str]| {
         let out = Command::new("git").arg("-C").arg(&root).args(args).output();
@@ -689,7 +689,7 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &to_its_end,
     };
     let log = Path::new(&w.root).join("run.log");
@@ -728,10 +728,13 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     let asked = w.stub.join("asked");
     executable(
         &asked,
-        "#!/bin/sh\necho \"$1 tools=$L7R_GATE_TOOLS fresh=${L7R_GATE_FRESH:-none}\"\n[ $1 = record ] || { printf '%0300d' 0; exit 1; }\n",
+        "#!/bin/sh\necho \"$1 tools=$KARO_GATE_TOOLS fresh=${KARO_GATE_FRESH:-none}\"\n[ $1 = record ] || { printf '%0300d' 0; exit 1; }\n",
     );
     let mut environ = run.environ.clone();
-    environ.push(("L7R_GATE_FRESH".to_owned(), "/t/good.1/l7r-gate".to_owned()));
+    environ.push((
+        "KARO_GATE_FRESH".to_owned(),
+        "/t/good.1/karo-gate".to_owned(),
+    ));
     let run = Run {
         gate: asked,
         environ,
@@ -749,17 +752,17 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
         )
     );
     let run = Run {
-        gate: PathBuf::from("/no/such/l7r-gate"),
+        gate: PathBuf::from("/no/such/karo-gate"),
         ..run
     };
     std::fs::remove_file(&log).unwrap();
     work(&run, Vec::new(), &at).unwrap();
     let text = std::fs::read_to_string(&log).unwrap();
-    let unrun = text.starts_with("ruled: not run - /no/such/l7r-gate: ")
-        && text.contains("\nfiled: not run - /no/such/l7r-gate: ");
+    let unrun = text.starts_with("ruled: not run - /no/such/karo-gate: ")
+        && text.contains("\nfiled: not run - /no/such/karo-gate: ");
     assert!(unrun, "{text}");
     let last = text.lines().last().unwrap_or_default();
-    let named = last.starts_with("ALL DONE - NOT FILED: filed: not run - /no/such/l7r-gate: ");
+    let named = last.starts_with("ALL DONE - NOT FILED: filed: not run - /no/such/karo-gate: ");
     assert!(named, "{text}");
 }
 
@@ -813,11 +816,11 @@ fn the_queue_s_end_names_the_sources_it_holds_no_copy_of() {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end.
 #[test]
 fn the_queue_s_end_runs_its_tree_s_launcher_for_any_gate_program() {
-    let launcher = Path::new("/r/pages9/scripts/gates/l7r-gate.sh");
+    let launcher = Path::new("/r/pages9/scripts/gates/karo-gate.sh");
     for exe in [
-        "/h/l7r-tools/good.0a1b/l7r-gate",
-        "/t/tool/l7r-gate-rest",
-        "/t/tool/l7r-gate (deleted)",
+        "/h/l7r-tools/good.0a1b/karo-gate",
+        "/t/tool/karo-gate-rest",
+        "/t/tool/karo-gate (deleted)",
     ] {
         let got = end_gate(Path::new(exe), "/r/pages9");
         assert_eq!(got, launcher, "{exe}");
@@ -836,7 +839,7 @@ fn the_queue_s_end_runs_its_tree_s_launcher_for_any_gate_program() {
 #[test]
 fn the_queue_is_marked_running_from_its_start_to_its_end() {
     let w = world("work-running");
-    let mark = l7r_text::layout::own_git_dir(Path::new(&w.root)).join("page-queue.running");
+    let mark = karo_text::layout::own_git_dir(Path::new(&w.root)).join("page-queue.running");
     let seen = |what: &str| {
         format!(
             "cat \"{}\" >> \"$STUB/{what}\" 2>/dev/null || echo none >> \"$STUB/{what}\"\n",
@@ -851,7 +854,7 @@ fn the_queue_is_marked_running_from_its_start_to_its_end() {
         ),
     );
     executable(
-        &w.stub.join("bin/l7r-gate"),
+        &w.stub.join("bin/karo-gate"),
         &format!(
             "#!/bin/sh\n{}echo \"$L7R_PAGE_QUEUE_END\" > \"$STUB/end\"\n",
             seen("at-end")
@@ -874,7 +877,7 @@ fn the_queue_is_marked_running_from_its_start_to_its_end() {
         home: w.home.clone(),
         proc: w.stub.join("proc"),
         times: quick(),
-        gate: w.stub.join("bin/l7r-gate"),
+        gate: w.stub.join("bin/karo-gate"),
         session: &to_its_end,
     };
     let at = Path::new(&w.root)
@@ -920,7 +923,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         }
         put(&w.stub.join("continue"), "<!-- page-load: kind=check -->");
         let queue = queue_of(&c, &[a, b]);
-        let home = l7r_text::layout::Layout::from_common(&w.common).switch_home();
+        let home = karo_text::layout::Layout::from_common(&w.common).switch_home();
         let utc = if later {
             "2999-01-01T00:00:00Z"
         } else {
@@ -929,7 +932,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         let thrown =
             serde_json::json!({"research": {"state": "deferred", "why": "tokens", "utc": utc}});
         // thrown while the first session runs, or before the queue's start
-        let throw = || l7r_os::testkit::knobs::write(&home, &thrown.to_string());
+        let throw = || karo_os::testkit::knobs::write(&home, &thrown.to_string());
         if !later {
             throw();
         }
@@ -948,7 +951,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
             home: w.home.clone(),
             proc: w.stub.join("proc"),
             times: quick(),
-            gate: w.stub.join("bin/l7r-gate"),
+            gate: w.stub.join("bin/karo-gate"),
             session: &session,
         };
         let log = Path::new(&w.root).join("run.log");
@@ -991,7 +994,8 @@ fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
         let log = Path::new(&w.root).join("run.log");
         let at = log.to_string_lossy().into_owned();
         let ask = || {
-            l7r_maps_shared::page_queue::ask_stop(Path::new(&w.root), &at, "by x: a tenth").unwrap()
+            karo_maps_shared::page_queue::ask_stop(Path::new(&w.root), &at, "by x: a tenth")
+                .unwrap()
         };
         if sessions == 0 {
             ask();
@@ -1013,7 +1017,7 @@ fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
             home: w.home.clone(),
             proc: w.stub.join("proc"),
             times,
-            gate: w.stub.join("bin/l7r-gate"),
+            gate: w.stub.join("bin/karo-gate"),
             session: &session,
         };
         std::thread::scope(|s| {
@@ -1043,12 +1047,12 @@ fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
 // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
 fn the_queue_s_end_runs_the_running_build_s_launcher_where_the_tree_has_none() {
-    let d = l7r_gate_core::ci::fixtures::scratch("work-kept");
-    put(&d.join("tree/scripts/gates/l7r-gate.sh"), "");
-    l7r_os::testkit::tools_elsewhere(&d.join("tree"), &d.join("kept"));
+    let d = karo_gate_core::ci::fixtures::scratch("work-kept");
+    put(&d.join("tree/scripts/gates/karo-gate.sh"), "");
+    karo_os::testkit::tools_elsewhere(&d.join("tree"), &d.join("kept"));
     let got = end_gate(
-        Path::new("/t/tool/l7r-gate-rest"),
+        Path::new("/t/tool/karo-gate-rest"),
         &d.join("tree").to_string_lossy(),
     );
-    assert_eq!(got, d.join("kept/scripts/gates/l7r-gate.sh"));
+    assert_eq!(got, d.join("kept/scripts/gates/karo-gate.sh"));
 }

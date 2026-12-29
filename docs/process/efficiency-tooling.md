@@ -14,7 +14,7 @@ execution - so the number of sequential turns is the cost, not the speed of any 
 <!-- PROCESS: TARGET_TIME_RATCHETED.short_for_many -->
 **And several sessions at once** (GM 2026-09-07), `F503/rulings-2026-09-07.md`, "Several sessions at once rely on make done finishing fast (2026-09-07)". Gate memory,
 gate time and cross-session interference are first-class goals when proposing work, argued with measurements, not
-impressions (`l7r-gate lock` is the host-wide gate lock).
+impressions (`karo-gate lock` is the host-wide gate lock).
 
 ## Parts
 

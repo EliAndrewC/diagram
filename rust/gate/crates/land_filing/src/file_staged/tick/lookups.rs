@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_task_add::task_add::lookups::Letting;
-use l7r_gate_task_tick::tick::leaving::{Leaving, Lookups};
+use karo_gate_task_add::task_add::lookups::Letting;
+use karo_gate_task_tick::tick::leaving::{Leaving, Lookups};
 
 use super::must;
 

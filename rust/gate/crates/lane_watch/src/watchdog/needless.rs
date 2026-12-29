@@ -13,7 +13,7 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::{filing, Finding};
@@ -63,8 +63,8 @@ fn builds(events: &Path, since: f64) -> Vec<(f64, String)> {
             let v: Value = serde_json::from_str(line).unwrap_or_default();
             let text = |key: &str| v[key].as_str().unwrap_or_default();
             let (Some(from), Some(to)) = (
-                l7r_os::iso::parse(text("t0")),
-                l7r_os::iso::parse(text("t1")),
+                karo_os::iso::parse(text("t0")),
+                karo_os::iso::parse(text("t1")),
             ) else {
                 continue;
             };

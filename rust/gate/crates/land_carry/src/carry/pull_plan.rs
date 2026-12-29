@@ -1,4 +1,4 @@
-// A feature's plan.md, or a rolled-over part of it, merged by section in a `git merge`: `l7r-gate land --merge-plan %O %A %B %P`, the
+// A feature's plan.md, or a rolled-over part of it, merged by section in a `git merge`: `karo-gate land --merge-plan %O %A %B %P`, the
 // merge driver `.gitattributes` names `plan`. `make git-settings` sets it in the git config every tree shares, so a merge a person runs
 // has it as well as the pulls. The rule is the carry's own ([`super::sections`]).
 //
@@ -15,18 +15,18 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::unfinished::lines;
 use super::{crossed, git, sections};
 
 // The driver's usage, as `scripts/container/setup-dev-env.sh` sets it.
-pub const USAGE: &str = "usage: l7r-gate land --merge-plan <base> <ours> <theirs> <path>   (git's plan driver: merge.plan.driver, set by make git-settings)";
+pub const USAGE: &str = "usage: karo-gate land --merge-plan <base> <ours> <theirs> <path>   (git's plan driver: merge.plan.driver, set by make git-settings)";
 
 // How git names a commit it merges, in the environment of its drivers.
 const HEAD: &str = "GITHEAD_";
 
-// `l7r-gate land --merge-plan %O %A %B %P` run in the work tree `root`, `env` the names in its environment: the merge written to `%A`,
+// `karo-gate land --merge-plan %O %A %B %P` run in the work tree `root`, `env` the names in its environment: the merge written to `%A`,
 // exit 0; exit 1, `%A` untouched, where the file is left to git's merge; exit 2 for a wrong call.
 // PROCESS: PLAN_MERGED_BY_SECTION.sections_kept_whole
 pub fn driver(args: &[String], root: &Path, env: &mut dyn Iterator<Item = String>) -> Reply {

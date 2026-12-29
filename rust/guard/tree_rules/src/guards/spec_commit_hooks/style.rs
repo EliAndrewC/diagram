@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_hooks::guards::house_style_hooks::british_outside_quotes;
-use l7r_os::tool::ask_git_private;
+use karo_base::diff::{rows, Row};
+use karo_hooks::guards::house_style_hooks::british_outside_quotes;
+use karo_os::tool::ask_git_private;
 
 use super::{pathspecs, short_flag, Commit};
 
@@ -19,7 +19,7 @@ pub(crate) type Hit = (String, usize, String, String);
 
 // The GM's own writing, never corrected: a feature's `request.md` and a split request's parts.
 fn verbatim(path: &str) -> bool {
-    let Some((_, file)) = l7r_records::features::spec_dir::feature_of(path) else {
+    let Some((_, file)) = karo_records::features::spec_dir::feature_of(path) else {
         return false;
     };
     match file.split_once('/') {

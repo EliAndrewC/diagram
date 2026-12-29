@@ -1,6 +1,6 @@
 // The entries that a task's answers do not name, on the scratch tree of the tests above.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::tests::world;
 use super::{left_out, Left};
@@ -11,7 +11,7 @@ use super::{left_out, Left};
 #[test]
 fn only_the_entries_no_answer_names_are_listed() {
     let dir = world("rule-history-left-out");
-    l7r_gate_core::ci::fixtures::git(&dir, &["init", "-q"]);
+    karo_gate_core::ci::fixtures::git(&dir, &["init", "-q"]);
     let rule = ("WOKEN", "only_to_act");
     let left = |task: &str, said: &str| left_out(&dir, rule, &["src".to_owned()], (task, said));
     let all = left("S2", "");

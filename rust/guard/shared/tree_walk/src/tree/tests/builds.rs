@@ -8,13 +8,13 @@ use std::process::Command;
 use super::{input, judge, walk_judged};
 
 // The variable naming the command a child run walks.
-const CHILD: &str = "L7R_TREE_BUILDS_OF";
+const CHILD: &str = "KARO_TREE_BUILDS_OF";
 
 // Each command and how many patterns it builds, read by the judged walk and then judged as main-tree judges it: none for a
 // command with no `=`, quote, redirection, heredoc or Python, and the one redirection pattern for `>`.
 const BUILDS: &[(&str, usize)] = &[
     ("ls -la docs", 0),
-    ("cd /diagram/.worktrees/mine && git status --short", 0),
+    ("cd /karo/.worktrees/mine && git status --short", 0),
     (
         "sed -n 1,20p rust/guard/shared/tree_walk/src/tree.rs | head -5",
         0,
@@ -28,9 +28,9 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
     if let Some(cmd) = std::env::var_os(CHILD) {
         let cmd = cmd.to_string_lossy();
         let _ = walk_judged(&cmd, Some("/w"), "", "/home/u");
-        let mine = Some("/diagram/.worktrees/mine");
-        let _ = judge(&input(&cmd, "/w"), "/diagram", mine, "/home/u");
-        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
+        let mine = Some("/karo/.worktrees/mine");
+        let _ = judge(&input(&cmd, "/w"), "/karo", mine, "/home/u");
+        let built = karo_text::regex::BUILT.lock().unwrap().clone();
         println!("T97 built {}", serde_json::to_string(&built).unwrap());
         return;
     }
@@ -60,7 +60,7 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
 // among them), U+180E (`White_Space` before Unicode 6.3), U+200B and U+FEFF, alone and inside a word, and on the empty body.
 #[test]
 fn a_plain_quote_body_is_read_as_its_pattern_read_it() {
-    let pattern = l7r_text::regex::build(r"^[^\s;|&()<>`\n]*$").unwrap();
+    let pattern = karo_text::regex::build(r"^[^\s;|&()<>`\n]*$").unwrap();
     let chars = (0..=0x3100_u32)
         .chain([0x180E, 0x200B, 0xFEFF])
         .filter_map(char::from_u32);

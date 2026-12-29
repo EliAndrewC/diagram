@@ -4,7 +4,7 @@
 use serde_json::{json, Value};
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use crate::testkit::git;
 
@@ -28,7 +28,7 @@ fn a_fix_up_s_head_start_is_its_folded_fix_ups_parked_commits() {
             "lane-1",
             "r9",
             Some("aaa"),
-            &["refs/l7r/done/468-T01"],
+            &["refs/karo/done/468-T01"],
         ),
         // carried already at the fold: none to take
         line("r2", "lane-2", "r9", Some("bbb"), &[]),
@@ -42,7 +42,7 @@ fn a_fix_up_s_head_start_is_its_folded_fix_ups_parked_commits() {
             "lane-5",
             "r8",
             Some("ccc"),
-            &["refs/l7r/done/468-T05"],
+            &["refs/karo/done/468-T05"],
         ),
         json!({"event": "fixup", "repair": "r9", "batch": "lane-9", "into": "r9", "commit": "ddd", "parked": ["x"]}),
     ];

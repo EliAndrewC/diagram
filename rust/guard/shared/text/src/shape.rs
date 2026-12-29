@@ -1,7 +1,7 @@
 // The shell's shape: a heredoc body and a quoted string are a command's payload, never a command, so both are blanked before a
 // guard matches a command's words.
 //
-// Each pattern is searched only in a text holding the literal every match of it holds (`l7r_text::regex::Lazy`): `<<` for the three
+// Each pattern is searched only in a text holding the literal every match of it holds (`karo_text::regex::Lazy`): `<<` for the three
 // heredoc patterns, a backtick for a span, a `c` and a blank ending the text for an interpreter's `-c`. A hook event is a process
 // of its own, so a pattern searched in every text would be built at every Bash call, whatever the command held. A quoted string is
 // read by a scan, [`quoted_spans`], and no pattern.

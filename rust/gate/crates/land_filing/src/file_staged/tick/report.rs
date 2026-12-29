@@ -1,15 +1,15 @@
 // The report a hand tick writes. Where the task ticked is its feature's last, the report is written before the tick, whose closing check asks
-// for it (`l7r_gate_task_add::closing_report`), and taken away again where the tick is refused.
+// for it (`karo_gate_task_add::closing_report`), and taken away again where the tick is refused.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_add::closing_report;
-use l7r_gate_task_add::task_add::lookups::Letting;
-use l7r_gate_task_tick::tick::{self, leaving::Lookups};
-use l7r_records::features::task_view::open_tasks;
-use l7r_records::features::tasks::{id_key, line_id};
+use karo_gate_core::Reply;
+use karo_gate_task_add::closing_report;
+use karo_gate_task_add::task_add::lookups::Letting;
+use karo_gate_task_tick::tick::{self, leaving::Lookups};
+use karo_records::features::task_view::open_tasks;
+use karo_records::features::tasks::{id_key, line_id};
 
 use super::said;
 

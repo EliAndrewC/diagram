@@ -50,4 +50,4 @@ that reading.
   and stops the dearer runs while that map is red. Each justified case is one where that cheaper run cannot answer the question: the
   reference map is expected to fail while it is being worked on, a bisection needs the whole suite's verdict on a tree known to be
   red, and a check that fires only on another map never fires on the reference map (the Makefile's comment at commit 7b448f78a6).
-  The rule covers diagram features, and no source says why it stops there.
+  The rule covers karo features, and no source says why it stops there.

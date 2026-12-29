@@ -3,12 +3,12 @@
 use super::needs;
 
 fn git(dir: &std::path::Path, args: &[&str]) {
-    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_gate_core::checks::scratch(tag);
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_gate_core::checks::scratch(tag);
     git(&dir, &["init", "-q", "-b", "main"]);
     dir
 }
@@ -30,7 +30,7 @@ fn based(dir: &std::path::Path) {
 
 #[test]
 fn a_rust_only_change_starts_none_of_the_python_checks() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("needs");
     put(&dir, "rust/a.rs", "fn f() {}\n");
     commit(&dir);
@@ -164,8 +164,8 @@ fn at_a_hand_in_a_row_is_started_by_the_work_on_the_base_it_names() {
     based(&dir);
     put(&dir, "pyproject.toml", "");
     commit(&dir);
-    let base = l7r_gate_core::record::repo::git(&dir, &["rev-parse", "HEAD"]);
-    let at = |f: &dyn Fn() -> i32| l7r_gate_core::delta_base::with(base.trim(), f);
+    let base = karo_gate_core::record::repo::git(&dir, &["rev-parse", "HEAD"]);
+    let at = |f: &dyn Fn() -> i32| karo_gate_core::delta_base::with(base.trim(), f);
     assert_eq!(needs("function-cap", &dir), 0);
     assert_eq!(at(&|| needs("function-cap", &dir)), 1);
     // ...and the work's own file, uncommitted on the base, starts it
@@ -208,13 +208,13 @@ fn the_delta_holds_the_changed_and_the_untracked_and_git_z_is_none_outside_a_rep
     got.sort();
     assert_eq!(got, ["a.md", "new.md"]);
     // and once each from the tree read whole, whether or not its new file is staged
-    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&dir, args);
+    let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&dir, args);
     git(&["add", "-A"]);
     let read = format!("{} {}", git(&["write-tree"]), dir.display());
     git(&["reset", "-q"]);
-    let by_read = l7r_base::untracked::given(&read, || super::delta_files(&dir));
+    let by_read = karo_base::untracked::given(&read, || super::delta_files(&dir));
     assert_eq!(by_read, got);
-    let nowhere = l7r_gate_core::checks::scratch("tree-not-a-repo");
+    let nowhere = karo_gate_core::checks::scratch("tree-not-a-repo");
     assert_eq!(super::git_z(&nowhere, &["status", "-z"]), None);
 }
 
@@ -232,7 +232,7 @@ fn frontmatter_reads_both_keys_and_refuses_a_file_without_any() {
 // Where no landing base is named and git finds none, the delta is read from HEAD.
 #[test]
 fn a_tree_with_no_base_reads_its_delta_from_head() {
-    let _none = l7r_os::testkit::git::elsewhere();
-    let d = l7r_os::tempdir::TempDir::new("delta-base-none");
+    let _none = karo_os::testkit::git::elsewhere();
+    let d = karo_os::tempdir::TempDir::new("delta-base-none");
     assert_eq!(super::delta_base(&d), "HEAD");
 }

@@ -15,7 +15,7 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 
-use l7r_records::features::{lookup, rulings};
+use karo_records::features::{lookup, rulings};
 use serde_json::Value;
 
 use super::Land;
@@ -60,7 +60,7 @@ impl Land {
         }
         let (rc, tip) = self.run(&["git", "rev-parse", "-q", "--verify", STAGING], &[])?;
         let stop = if rc == 0 {
-            let scratch = self.git_dir()?.join("l7r-carry-filed");
+            let scratch = self.git_dir()?.join("karo-carry-filed");
             let filed = self.filed_records(&scratch, tip.trim(), &rows, message);
             let at = scratch.to_string_lossy().into_owned();
             let _ = self.run(&["git", "worktree", "remove", "--force", &at], &[]);
@@ -135,13 +135,13 @@ impl Land {
             let home = lookup::holder_of(rel).unwrap_or_default();
             let d = scratch.join(&home);
             // the standalone tasks' home stands whether or not its folder does: git keeps no empty one
-            if l7r_records::features::lookup::is_home_dir(&d) {
+            if karo_records::features::lookup::is_home_dir(&d) {
                 std::fs::create_dir_all(&d).map_err(|e| e.to_string())?;
             }
             // a carried finding needs the tasks its box goes among; a drift's row stands in a feature that has none yet
             let (held, want) = if rel.ends_with(CARRIED) {
                 (
-                    l7r_records::features::spec_dir::has_tasks(&d),
+                    karo_records::features::spec_dir::has_tasks(&d),
                     Path::new(rel).with_file_name("tasks.md"),
                 )
             } else {
@@ -168,7 +168,7 @@ impl Land {
                 }
                 self.carried(&d, &keys, ruling)
             } else {
-                rulings::append(&d, row, &l7r_text::pyjson::dumps(row, None, false)).map(drop)
+                rulings::append(&d, row, &karo_text::pyjson::dumps(row, None, false)).map(drop)
             };
             if let Err(why) = wrote {
                 return Ok(Some(format!("{rel}: {why}")));

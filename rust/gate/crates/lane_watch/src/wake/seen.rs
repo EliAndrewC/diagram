@@ -1,12 +1,12 @@
-// The lane's log as the wait reads it, followed as it grows (`l7r_lane::lane_log::follow`). The wait polls every few seconds for as long as
+// The lane's log as the wait reads it, followed as it grows (`karo_lane::lane_log::follow`). The wait polls every few seconds for as long as
 // its session lives, and the log holds weeks of lines: parsed whole at each poll it was over 90 MB of rows, made and freed every 5 seconds.
 // Here a poll parses only the lines added since the last one, and only the lines some question of the wait's can still turn on are kept
 // ([`needed`]).
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_log::{follow::Mark, tail::exact};
-use l7r_lane::lane_wake::heartbeat;
+use karo_lane::lane_log::{follow::Mark, tail::exact};
+use karo_lane::lane_wake::heartbeat;
 use serde_json::Value;
 
 use super::{promotion, DEAD, GAVE_UP, HOLD, MOVES};
@@ -96,7 +96,7 @@ fn needed(rows: Vec<Value>) -> Vec<Value> {
     // whether the lane moves is read from the time of its newest move
     let moved = |l: &Value| {
         let of = l["tier"] != TIER && l["event"].as_str().is_some_and(|e| MOVES.contains(&e));
-        of.then(|| l7r_os::iso::parse(l["utc"].as_str()?))?
+        of.then(|| karo_os::iso::parse(l["utc"].as_str()?))?
     };
     let newest = rows
         .iter()

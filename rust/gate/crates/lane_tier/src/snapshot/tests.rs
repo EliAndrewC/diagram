@@ -6,7 +6,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::ci::fixtures::{commit, git};
 use serde_json::Value;
 
 use super::{step, tree, Seen, Tier, RED};
@@ -18,8 +18,8 @@ const MAIN: &str = "refs/remotes/origin/main";
 
 struct World {
     // the described repository; none on real `git`, whose directory is the next field
-    told: Option<l7r_gate_task_tree::told::Told>,
-    _dir: Option<l7r_os::tempdir::TempDir>,
+    told: Option<karo_gate_task_tree::told::Told>,
+    _dir: Option<karo_os::tempdir::TempDir>,
     root: PathBuf,
     common: PathBuf,
 }
@@ -28,7 +28,7 @@ impl World {
     // The world on a repository described, no `git` started (`task_tree`'s `told`, which a test there holds to `git`).
     fn new(tag: &str) -> Self {
         let (dir, root) = Self::place(tag);
-        let told = l7r_gate_task_tree::told::empty(dir, &root);
+        let told = karo_gate_task_tree::told::empty(dir, &root);
         Self::made(Some(told), None, root)
     }
 
@@ -41,7 +41,7 @@ impl World {
     // [`World::new`] with real locks, for a test that holds one: a described lock is always free.
     fn locked(tag: &str) -> Self {
         let (dir, root) = Self::place(tag);
-        let told = l7r_gate_task_tree::told::empty(dir, &root);
+        let told = karo_gate_task_tree::told::empty(dir, &root);
         told.real_locks();
         Self::made(Some(told), None, root)
     }
@@ -52,16 +52,16 @@ impl World {
     }
 
     // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
-    fn place(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
-        let dir = l7r_os::tempdir::TempDir::new(tag);
+    fn place(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
+        let dir = karo_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         (dir, root)
     }
 
     fn made(
-        told: Option<l7r_gate_task_tree::told::Told>,
-        dir: Option<l7r_os::tempdir::TempDir>,
+        told: Option<karo_gate_task_tree::told::Told>,
+        dir: Option<karo_os::tempdir::TempDir>,
         root: PathBuf,
     ) -> Self {
         git(&root, &["init", "-q", "-b", "main"]);
@@ -71,7 +71,7 @@ impl World {
         for r in [STAGING, DEVELOP, MAIN] {
             git(&root, &["update-ref", r, "HEAD"]);
         }
-        l7r_gate_core::ci::layout_world::coordinator_tree(&root);
+        karo_gate_core::ci::layout_world::coordinator_tree(&root);
         let common = root.join(".git");
         Self {
             told,
@@ -83,7 +83,7 @@ impl World {
 
     // The pool's `check` tree, the tier's: `<checkout>/.worktrees/check`.
     fn check_tree(&self) -> PathBuf {
-        l7r_text::layout::Layout::from_common(&self.common).role_tree("check")
+        karo_text::layout::Layout::from_common(&self.common).role_tree("check")
     }
 
     // A hand-in's stand-in: a commit on `staging`'s tip, `staging` moved to it.
@@ -96,7 +96,7 @@ impl World {
             );
         }
         git(&side, &["checkout", "-q", "--detach", STAGING]);
-        l7r_gate_core::ci::fixtures::put(&side, file, "x\n");
+        karo_gate_core::ci::fixtures::put(&side, file, "x\n");
         git(&side, &["add", file]);
         // a subject of its own: a commit of main's with the same second and subject would read as its copy
         let subject = format!("a hand-in of {file}");
@@ -154,7 +154,7 @@ fn refreshes(w: &World) -> usize {
 // time (S2421), so it is asked only for its own words of a commit the tree cannot be brought to.
 fn brought(common: &Path, commit: &str) -> Result<PathBuf, String> {
     let root = common.parent().unwrap();
-    let at = root.join(l7r_text::layout::WORKTREES).join("check");
+    let at = root.join(karo_text::layout::WORKTREES).join("check");
     let asked = |dir: &Path, words: &[&str]| crate::git::git(dir, words).is_some();
     let stands = |wanted: &&str| {
         if at.is_dir() {
@@ -251,7 +251,7 @@ fn the_production_tree_is_the_pool_s_check_tree() {
     assert_eq!(made, w.check_tree());
     assert!(made.join(".git").is_file(), "{}", made.display());
     assert_eq!(
-        l7r_text::layout::common_dir(&made),
+        karo_text::layout::common_dir(&made),
         Some(w.common.canonicalize().unwrap())
     );
     // asked again of a commit, what a run left in it gone; and [`brought`] as the pool itself does it, a commit it does not know
@@ -330,7 +330,7 @@ fn a_green_snapshot_moves_develop_and_owes_no_line() {
     assert!(calls.iter().all(|(t, _)| t == &check_tree));
     assert_eq!(git(&check_tree, &["rev-parse", "HEAD"]), s);
     let attempt = own[1]["attempt"].as_str().unwrap();
-    assert!(attempt.ends_with("l7r-lane/attempts/check-1.log"));
+    assert!(attempt.ends_with("karo-lane/attempts/check-1.log"));
     assert_eq!(
         std::fs::read_to_string(attempt).unwrap(),
         "ran rust-test\nran hooks-test\n"
@@ -438,7 +438,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     // a pool that refuses the production tree - its coordinator's tree named but never made: its words the error
     let nowhere = w.root.with_file_name("nowhere");
     std::fs::create_dir_all(nowhere.join(".git")).unwrap();
-    l7r_gate_core::ci::layout_world::coordinator_of(&nowhere);
+    karo_gate_core::ci::layout_world::coordinator_of(&nowhere);
     assert!(tree(&nowhere.join(".git"), "").is_err());
 }
 
@@ -466,8 +466,8 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.outside_by_setting.
 #[test]
 fn a_check_the_drive_went_away_under_is_made_again_on_the_laptop() {
-    let w = l7r_os::testkit::knobs::outside("check-make-drive", "check");
-    l7r_text::env::set("L7R_BUILDER_CACHE", &w.caches);
+    let w = karo_os::testkit::knobs::outside("check-make-drive", "check");
+    karo_text::env::set("KARO_BUILDER_CACHE", &w.caches);
     let marker = w.marker.display();
     let recipe = format!(
         "check-tier:\n\t@:\nown:\n\t@echo own; exit 3\ndies:\n\t@if [ -e {marker} ]; then rm {marker}; echo dead; exit 3; fi; echo fine\n"
@@ -498,7 +498,7 @@ fn a_check_the_drive_went_away_under_is_made_again_on_the_laptop() {
 #[test]
 fn a_build_nothing_waits_for_takes_no_critical_place() {
     let w = World::new("check-make-apart");
-    let recipe = "check-tier:\n\t@:\nok:\n\t@echo place=$$L7R_BUILD_CRITICAL\n";
+    let recipe = "check-tier:\n\t@:\nok:\n\t@echo place=$$KARO_BUILD_CRITICAL\n";
     std::fs::write(w.root.join("Makefile"), recipe).unwrap();
     let (kept, apart) = (w.root.join("kept.log"), w.root.join("apart.log"));
     assert_eq!(super::make(&w.root, "ok", &kept), 0);
@@ -557,8 +557,8 @@ impl ByFile {
         }
         if let Some((krate, common)) = &self.phase {
             let at =
-                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-            let dir = common.join("l7r-events");
+                karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+            let dir = common.join("karo-events");
             std::fs::create_dir_all(&dir).unwrap();
             let line = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
                 "clone": tree.to_string_lossy(), "crates": [krate]});
@@ -620,7 +620,7 @@ fn unasked(w: &World) {
 
 // Whether `rev` holds `file`.
 fn holds(w: &World, rev: &str, file: &str) -> bool {
-    l7r_gate_core::spawn::output(
+    karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&w.root)
@@ -853,7 +853,7 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     // promotion waits for it, so its builder builds on the critical slot
     let id = repairs[0]["repair"].as_str().unwrap();
     let all = lines(&w.common);
-    assert!(l7r_lane::lane_log::promotion::red_holds(
+    assert!(karo_lane::lane_log::promotion::red_holds(
         all.iter().rev(),
         id
     ));

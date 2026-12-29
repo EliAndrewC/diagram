@@ -1,13 +1,13 @@
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM: an open box of an open feature that an open GM question names
 // (`asks_the_gm`) and whose own `(waits: ...)` clause names tasks that have all landed, any day it gives after them
 // over, so that question is the one thing left holding it ([`super::waits`] says so and nothing else). The session's Stop names
-// each one to the GM (`l7r_guard_questions`' `escalation_hooks::gm_ready`), since nothing else would tell him that his part has come; `make gm-answered` or the question's
+// each one to the GM (`karo_guard_questions`' `escalation_hooks::gm_ready`), since nothing else would tell him that his part has come; `make gm-answered` or the question's
 // hold cleared takes it off this list. A box with no wait clause is not listed: it was the GM's from the turn its question was
 // kept, and the kept-question rule names it that turn.
 
 use std::path::Path;
 
-use l7r_records::gm_questions::Question;
+use karo_records::gm_questions::Question;
 
 use super::{closed_by_status, landing, open_boxes, waits, Lands, GM_ANSWER};
 
@@ -30,8 +30,8 @@ pub struct Ready {
 // A tasks.md, a GM-review log or an event log a wait reads that cannot be read.
 // PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named
 pub fn ready_for_gm(root: &Path) -> Result<Vec<Ready>, String> {
-    let mut dirs = l7r_records::features::spec_dir::all(root);
-    let open = l7r_records::gm_questions::open(root);
+    let mut dirs = karo_records::features::spec_dir::all(root);
+    let open = karo_records::gm_questions::open(root);
     if open.is_empty() {
         return Ok(Vec::new());
     }
@@ -55,9 +55,9 @@ fn of_feature(
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let number = l7r_text::names::key_of(&name);
-    let boxes = open_boxes(&l7r_records::features::tasks::open_text(dir)?);
-    let moves = l7r_records::features::moved::moves(root);
+    let number = karo_text::names::key_of(&name);
+    let boxes = open_boxes(&karo_records::features::tasks::open_text(dir)?);
+    let moves = karo_records::features::moved::moves(root);
     let index = super::Boxes::of(&boxes);
     let mut out = Vec::new();
     for (id, title) in &boxes {

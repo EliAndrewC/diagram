@@ -1,25 +1,25 @@
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 // A root carrying an empty environment, so that a test never reads the session's exports.
-fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
-    l7r_text::env::Rooted::with(root.to_path_buf(), &[])
+fn own(root: &std::path::Path) -> karo_text::env::Rooted {
+    karo_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
 use serde_json::{json, Value};
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::{
     batch_plan, cli_in, fix_hold, load_ruling, open_fixes, py_repr, record_batch, record_ruling,
     spec_body_sha, spec_owes, spec_ruled, spec_verdict, unit_ruled, Stop,
 };
 
-fn clone_at(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
-    let d = l7r_os::tempdir::TempDir::new(&format!("gate-arbiter-{name}"));
+fn clone_at(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
+    let d = karo_os::tempdir::TempDir::new(&format!("gate-arbiter-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
@@ -40,7 +40,7 @@ fn owe(root: &Path, map: &Value) {
 }
 
 fn rows(root: &Path) -> Vec<Value> {
-    l7r_records::features::rulings::text(&root.join("specs/open/features/999-x"))
+    karo_records::features::rulings::text(&root.join("specs/open/features/999-x"))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -90,7 +90,7 @@ fn a_ruling_is_recorded_once_and_lifts_its_trigger() {
         row,
         json!({"trigger": "ask:foo", "kind": "ask", "unit": "", "asked": "why asked", "ruling": "continue", "why": "w", "what": "", "utc": "2026-01-01T00:00:00Z"})
     );
-    assert_eq!(l7r_records::features::rulings::text(&root.join("specs/open/features/999-x")), "{\"trigger\": \"ask:foo\", \"kind\": \"ask\", \"unit\": \"\", \"asked\": \"why asked\", \"ruling\": \"continue\", \"why\": \"w\", \"what\": \"\", \"utc\": \"2026-01-01T00:00:00Z\"}\n");
+    assert_eq!(karo_records::features::rulings::text(&root.join("specs/open/features/999-x")), "{\"trigger\": \"ask:foo\", \"kind\": \"ask\", \"unit\": \"\", \"asked\": \"why asked\", \"ruling\": \"continue\", \"why\": \"w\", \"what\": \"\", \"utc\": \"2026-01-01T00:00:00Z\"}\n");
     refused(
         record_ruling(&own(&root), "ask:foo", &w, "round-arbiter", when, false),
         "already ruled",
@@ -425,7 +425,7 @@ fn open_fixes_are_listed_until_settled() {
 fn a_ruling_is_read_in_the_house_style_straight_quotes_too() {
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
     let brit = format!("behavio{}", "ur");
-    let dir = l7r_os::tempdir::TempDir::new("gate-arbiter-style");
+    let dir = karo_os::tempdir::TempDir::new("gate-arbiter-style");
     let file = std::fs::canonicalize(&dir).unwrap().join("ruling.json");
     let body = json!({"ruling": "accept", "why": [format!("the \"{brit}\" kept \u{2013} \u{201c}{brit}\u{201d}, `{brit}`")], brit.clone(): 1});
     std::fs::write(&file, body.to_string()).unwrap();
@@ -457,9 +457,9 @@ fn python_tools(root: &Path) {
 }
 
 // The question last asked of the GM in the repository at `root`.
-pub fn asked(root: &Path) -> l7r_records::gm_questions::Question {
-    let common = l7r_text::layout::common_dir(root).unwrap();
-    l7r_records::gm_questions::read(&common).pop().unwrap()
+pub fn asked(root: &Path) -> karo_records::gm_questions::Question {
+    let common = karo_text::layout::common_dir(root).unwrap();
+    karo_records::gm_questions::read(&common).pop().unwrap()
 }
 
 fn run(root: &Path, args: &[&str]) -> crate::Reply {
@@ -535,7 +535,7 @@ fn the_rulings_tools_are_asked_by_path() {
         (q.about.as_str(), q.asked.as_str()),
         ("999", "2026-01-01T00:00:00Z")
     );
-    assert_eq!(q.level, l7r_records::gm_questions::Level::Normal);
+    assert_eq!(q.level, karo_records::gm_questions::Level::Normal);
     // a ruling written without its content key may be recorded again to carry it
     let before = rows(&root).len();
     let unit = "settlement-review|settlement-review--m";
@@ -555,7 +555,7 @@ fn the_rulings_tools_are_asked_by_path() {
     std::fs::write(&list, "prereq = \"false\"\n").unwrap();
     refused(rule(), "the project's `prereq` (`false`, in ");
     let told = "#!/bin/sh\n[ \"$1 $2 $4 $5\" = 'content-key --clone --map settlement-review--m' ] && echo 0123456789abcdef\n";
-    l7r_gate_core::write_executable(&root.join("key.sh"), told);
+    karo_gate_core::write_executable(&root.join("key.sh"), told);
     std::fs::write(&list, "prereq = \"./key.sh\"\n").unwrap();
     let rekeyed =
         record_ruling(&own(&root), &trigger, &accept, "round-arbiter", None, false).unwrap();
@@ -754,8 +754,8 @@ fn a_failed_answer_leaves_no_ruling_and_it_can_be_ruled_again() {
         "gm-review said: a question for the GM is a sentence he can answer - four words or more",
     );
     // the list cannot be written: the question is refused, the fix's record kept
-    std::fs::remove_file(root.join(".git/l7r-gm-questions.jsonl")).unwrap();
-    std::fs::create_dir(root.join(".git/l7r-gm-questions.jsonl")).unwrap();
+    std::fs::remove_file(root.join(".git/karo-gm-questions.jsonl")).unwrap();
+    std::fs::create_dir(root.join(".git/karo-gm-questions.jsonl")).unwrap();
     std::fs::write(
         root.join("specs/open/features/999-x/arbiter.jsonl"),
         format!(
@@ -870,7 +870,7 @@ mod verbs;
 // Asserts SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt.
 #[test]
 fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
-    let d = l7r_os::tempdir::TempDir::new("gate-arbiter-spec-owes");
+    let d = karo_os::tempdir::TempDir::new("gate-arbiter-spec-owes");
     let d = d.path();
     let ask = |extra: &[&str]| {
         let mut args = vec!["spec-owes".to_owned(), d.to_string_lossy().into_owned()];
@@ -917,7 +917,7 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
 // Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
 #[test]
 fn a_spec_that_cannot_be_read_owes_its_verdict() {
-    let d = l7r_os::tempdir::TempDir::new("gate-arbiter-spec-unread");
+    let d = karo_os::tempdir::TempDir::new("gate-arbiter-spec-unread");
     let d = d.path();
     let ask = || {
         let args = ["spec-owes".to_owned(), d.to_string_lossy().into_owned()];

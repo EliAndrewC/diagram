@@ -8,7 +8,7 @@ use super::*;
 use crate::record::bundle::tests::{args, held as scratch, state};
 use crate::record::testkit::edit_everything;
 use crate::Reply;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 fn bundle(root: &Path, extra: &[&str]) -> Reply {
     let r = root.to_string_lossy().into_owned();
@@ -18,7 +18,7 @@ fn bundle(root: &Path, extra: &[&str]) -> Reply {
 }
 
 // The scratch record a source bundle is built on: `key-a`'s write-up and a citation note, committed as `origin/main`.
-fn key_record(tag: &str) -> l7r_os::tempdir::TempDir {
+fn key_record(tag: &str) -> karo_os::tempdir::TempDir {
     let root = scratch(tag);
     put(
         &root,
@@ -26,13 +26,13 @@ fn key_record(tag: &str) -> l7r_os::tempdir::TempDir {
         "<p>Write-up A (https://e.org/a).</p>\n",
     );
     put(&root, "research/questions/citations/0001-key.notes.html", "<li data-note=\"key-a-2\">\u{300c}a quoted passage of twenty letters\u{300d} - and \u{300c}short\u{300d} (translated; original: \u{300c}an original long enough to keep\u{300d}) \u{300c}https://example.org/a/long/link\u{300d} <!-- \u{300c}a session note of some length\u{300d} --></li><li data-note=\"key-ab\">x</li>");
-    let base = l7r_gate_core::ci::fixtures::commit_all(&root, "a pointer");
-    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    let base = karo_gate_core::ci::fixtures::commit_all(&root, "a pointer");
+    karo_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     root
 }
 
 // ...with every kind of edit since, `key-b`'s write-up, and a source-reader's earlier round returned and another running.
-fn key_record_edited(tag: &str) -> l7r_os::tempdir::TempDir {
+fn key_record_edited(tag: &str) -> karo_os::tempdir::TempDir {
     let root = key_record(tag);
     edit_everything(&root);
     put(
@@ -399,7 +399,7 @@ fn what_changed_since_a_source_readers_last_round() {
         &root,
         &json!({"dispatches": {"a": {"check": "source-reader", "subjects": ["q:0094"], "t": now, "state": "returned"}}}),
     );
-    let unit = |slug: &str| l7r_maps_record::units::Unit {
+    let unit = |slug: &str| karo_maps_record::units::Unit {
         slug: slug.to_owned(),
         occasion: String::new(),
         fingerprint: String::new(),

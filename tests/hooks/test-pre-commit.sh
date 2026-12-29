@@ -115,14 +115,14 @@ echo "case 10: an account with no installed toolchain uses the PATH's rustfmt"
 setup
 mkdir -p "$T/bin"; printf '#!/bin/sh\ncat >/dev/null\necho "// the one on the PATH, $*"\n' > "$T/bin/rustfmt"; chmod +x "$T/bin/rustfmt"
 printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs
-PATH=$T/bin:$BARE L7R_RUSTFMT_HOME=$T/nohome commit ten
+PATH=$T/bin:$BARE KARO_RUSTFMT_HOME=$T/nohome commit ten
 ok "the commit went through" '[ "$RC" = 0 ]'
 ok "HEAD holds what that rustfmt wrote" '[ "$(at_head k/src/main.rs)" = "// the one on the PATH, --edition 2021" ]'
 
 echo "case 11: with a rustfmt neither installed nor on the PATH the commit goes on unformatted, and says so"
 # PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
 setup
-printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs; PATH=$BARE L7R_RUSTFMT_HOME=$T/nohome commit eleven
+printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"; g -C "$R" add k/src/main.rs; PATH=$BARE KARO_RUSTFMT_HOME=$T/nohome commit eleven
 ok "the commit went through" '[ "$RC" = 0 ]'
 ok "HEAD holds it as staged" '[ "$(at_head k/src/main.rs)" = "$UNFORMATTED" ]'
 ok "it names both places it looked" \
@@ -148,7 +148,7 @@ fake_rustfmt() {
   F=$T/fake/.cargo/bin; rm -rf "$T/fake"; mkdir -p "$F"; echo "rustfmt 1" > "$F/version"; : > "$F/given"
   printf '#!/bin/sh\nd=${0%%/*}\n[ "$1" != --version ] || { echo "$PWD" >> "$d/asked"; cat "$d/version"; exit; }\ncat > "$d/in.$$"; head -1 "$d/in.$$" >> "$d/given"; echo "// formatted"; cat "$d/in.$$"\n' > "$F/rustfmt"
   chmod +x "$F/rustfmt"
-  KEPT=$R/.git/l7r-cache/formatted-texts; mkdir -p "$R/.git/l7r-cache"
+  KEPT=$R/.git/karo-cache/formatted-texts; mkdir -p "$R/.git/karo-cache"
 }
 keep() { { cat "$F/version"; printf '\0%s\0%s\0' "$3" "$2"; cat "$1"; } | sha256sum | cut -c1-32 >> "$KEPT"; }
 given() { sort "$F/given" | tr '\n' ' '; }
@@ -156,19 +156,19 @@ given() { sort "$F/given" | tr '\n' ' '; }
 echo "case 13: a text the gate has kept as formatted is given to no rustfmt, under any name and in a linked worktree; a new one is"
 setup; fake_rustfmt
 printf '// known\n' > "$R/k/src/a.rs"; cp "$R/k/src/a.rs" "$R/k/src/b.rs"; printf '// new\n' > "$R/k/src/new.rs"
-keep "$R/k/src/a.rs" 2021 ''; g -C "$R" add -A; L7R_RUSTFMT_HOME=$T/fake commit thirteen
+keep "$R/k/src/a.rs" 2021 ''; g -C "$R" add -A; KARO_RUSTFMT_HOME=$T/fake commit thirteen
 ok "the commit went through" '[ "$RC" = 0 ]'
 ok "the new text alone was given to rustfmt" '[ "$(given)" = "// new " ]'
 ok "the known ones are committed as staged" '[ "$(at_head k/src/a.rs)$(at_head k/src/b.rs)" = "// known// known" ]'
 ok "the new one alone is named" 'grep -Fx "pre-commit: formatted and staged again: k/src/new.rs" "$T/err" >/dev/null'
 ok "the version was asked once" '[ "$(wc -l < "$F/asked")" = 1 ]'
 g -C "$R" worktree add -q "$T/w" 2>/dev/null
-printf '// known\n' > "$T/w/k/src/c.rs"; g -C "$T/w" add -A; : > "$F/given"; L7R_RUSTFMT_HOME=$T/fake commit thirteen-w "$T/w"
+printf '// known\n' > "$T/w/k/src/c.rs"; g -C "$T/w" add -A; : > "$F/given"; KARO_RUSTFMT_HOME=$T/fake commit thirteen-w "$T/w"
 ok "nor in the worktree" '[ "$RC" = 0 ] && [ -z "$(given)" ]'
 
 echo "case 14: the edition, the configuration, the version or the text not the kept one's, the text is formatted"
 # formats: whether the staged `// known` is given to rustfmt in a commit made now
-formats() { : > "$F/given"; g -C "$R" reset -q --soft base; g -C "$R" add -A; L7R_RUSTFMT_HOME=$T/fake commit fourteen; [ -n "$(given)" ]; }
+formats() { : > "$F/given"; g -C "$R" reset -q --soft base; g -C "$R" add -A; KARO_RUSTFMT_HOME=$T/fake commit fourteen; [ -n "$(given)" ]; }
 fresh() { setup; g -C "$R" tag base; fake_rustfmt; printf '// known\n' > "$R/k/src/a.rs"; keep "$R/k/src/a.rs" 2021 ''; }
 fresh; ok "as kept: not formatted" '! formats'
 fresh; printf '[package]\nedition = "2018"\n' > "$R/k/Cargo.toml"; ok "another edition" 'formats'
@@ -184,7 +184,7 @@ fresh; rm "$KEPT"; ok "nothing kept" 'formats'
 
 echo "case 15: what is known is the staged text, not the working file's"
 fresh; printf '// staged\n' > "$R/k/src/a.rs"; g -C "$R" add -A; printf '// known\n' > "$R/k/src/a.rs"
-L7R_RUSTFMT_HOME=$T/fake commit fifteen
+KARO_RUSTFMT_HOME=$T/fake commit fifteen
 ok "the staged text was given to rustfmt" 'grep -Fx "// staged" "$F/given" >/dev/null'
 
 echo "case 16: an edition that is no literal is said and left; a link named .rs is left"

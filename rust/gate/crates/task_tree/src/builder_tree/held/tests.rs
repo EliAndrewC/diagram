@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::{git, held_repo, put};
+use karo_gate_core::ci::fixtures::{git, held_repo, put};
 
 use super::read_rows;
 
@@ -27,7 +27,7 @@ fn the_rows_of_a_tree_read_once_name_what_its_status_names() {
     let status = git(&root, &["status", "--porcelain", "-z", "-uall"]);
     git(&root, &["add", "-A"]);
     let read = format!("{} {}", git(&root, &["write-tree"]), root.display());
-    let rows = l7r_base::untracked::given(&read, || read_rows(&root)).unwrap();
+    let rows = karo_base::untracked::given(&read, || read_rows(&root)).unwrap();
     // the fixture trims what git prints, the first row's leading space with it
     assert_eq!(named(&rows), named(&format!(" {}", status.trim_start())));
 }

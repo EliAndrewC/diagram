@@ -1,4 +1,4 @@
-// A PLAN REVIEW'S VERDICTS, KEPT OUTSIDE GIT: one record a feature (and one for the standalone tasks), `l7r-plan-reviews/<feature>.json` of
+// A PLAN REVIEW'S VERDICTS, KEPT OUTSIDE GIT: one record a feature (and one for the standalone tasks), `karo-plan-reviews/<feature>.json` of
 // the git common directory, which every tree of the repository reads and writes, so that recording a verdict changes no tracked file. WHY:
 // the record was a checked-in file that many tasks share, and 148 of the 183 hand-in conflicts of 2026-12-24T12Z to 12-25T16Z named one.
 //
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 // The record's directory in the git common directory.
-pub const DIR: &str = "l7r-plan-reviews";
+pub const DIR: &str = "karo-plan-reviews";
 // The record's name where there is no repository, beside the plan.
 pub const FILE: &str = "plan-review.json";
 // The replaced entries, by map and key, each a list.
@@ -64,7 +64,7 @@ const WAIT: f64 = 30.0;
 #[must_use]
 pub fn path(dir: &Path) -> PathBuf {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    l7r_text::layout::common_dir(dir).map_or_else(
+    karo_text::layout::common_dir(dir).map_or_else(
         || dir.join(FILE),
         |common| common.join(DIR).join(format!("{name}.json")),
     )
@@ -114,11 +114,11 @@ pub fn store(dir: &Path, was: &Value, now: &Value) -> Result<(), String> {
     if to == dir.join(FILE) {
         return std::fs::write(&to, printed(now)).map_err(|e| said(e.to_string()));
     }
-    let lock = l7r_os::tool::flock_within(&to.with_extension("lock"), WAIT)
+    let lock = karo_os::tool::flock_within(&to.with_extension("lock"), WAIT)
         .map_err(|e| said(e.to_string()))?
         .ok_or_else(|| said(format!("its lock was held for {WAIT} s")))?;
     let written = written(dir, &to, was, now).map_err(said);
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
     written
 }
 

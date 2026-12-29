@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::Env;
 use crate::told::{layout_world, staged, Told};
@@ -16,7 +16,7 @@ const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 
 // `make builder-brief T=T01 F=9001 KIND=fix [REPAIR=r1]` in `root` under `e`.
-fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
+fn brief(root: &Path, repair: &str, e: &Env) -> karo_gate_core::Reply {
     crate::builder_brief::run(
         &words(&["T01", "9001", "fix", "", "", "", "", "", repair]),
         root,
@@ -32,7 +32,7 @@ fn plain_first(tag: &str) -> (Told, PathBuf, PathBuf, [String; 2]) {
 }
 
 // [`plain_first`] in the fixture given, described or real, its brief under `env` of its directory.
-fn plain_in<D: std::ops::Deref<Target = l7r_os::tempdir::TempDir>>(
+fn plain_in<D: std::ops::Deref<Target = karo_os::tempdir::TempDir>>(
     (dir, root): (D, PathBuf),
     env: fn(&Path) -> Env,
 ) -> (D, PathBuf, PathBuf, [String; 2]) {
@@ -49,7 +49,7 @@ fn plain_in<D: std::ops::Deref<Target = l7r_os::tempdir::TempDir>>(
     let r = brief(&root, "", &env(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
     // the repair is filed after the plain brief, since a brief naming no REPAIR= of a task an open repair names is refused
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(&root).join("karo-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{c1}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
     let tree = pool_of(&root)
@@ -92,7 +92,7 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
         .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(c1.as_str()));
     assert!(holds, "{log}");
     // its start recorded as the repair's, not as one started at `develop`
-    let started = l7r_text::builder_pool::started(&common_of(&root), &held).unwrap();
+    let started = karo_text::builder_pool::started(&common_of(&root), &held).unwrap();
     assert_eq!(started.start, "origin");
     // asked again, the repair's own hold: handed back as it stands
     let again = brief(&root, "r1", &staged(&dir));
@@ -150,9 +150,9 @@ fn the_builder_at_work_in_an_ejected_task_s_tree_takes_up_its_repair_there() {
         ..staged(&dir)
     };
     let common = common_of(&root);
-    put(&common, "l7r-lane/agents/launched.jsonl", &format!("{{\"utc\": \"2026-12-26T07:07:35Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/a.log\"}}\n", tree.display()));
+    put(&common, "karo-lane/agents/launched.jsonl", &format!("{{\"utc\": \"2026-12-26T07:07:35Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/a.log\"}}\n", tree.display()));
     put(&e.proc, "4242/stat", "4242 (claude) S 1 1\n");
-    put(&e.proc, "4242/environ", "L7R_LANE_AGENT=run-9001-T01\0");
+    put(&e.proc, "4242/environ", "KARO_LANE_AGENT=run-9001-T01\0");
     // the runner's own brief beside that builder: this process is not under it
     let runner = brief(&root, "r1", &e);
     assert_eq!(runner.code, 2, "{}", runner.stdout);
@@ -162,7 +162,7 @@ fn the_builder_at_work_in_an_ejected_task_s_tree_takes_up_its_repair_there() {
         runner.stderr
     );
     let me = std::process::id();
-    let stat = format!("{me} (l7r-gate) S 4242 1\n");
+    let stat = format!("{me} (karo-gate) S 4242 1\n");
     put(&e.proc, &format!("{me}/stat"), &stat);
     let r = brief(&root, "r1", &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -200,9 +200,9 @@ fn a_repair_s_brief_goes_on_in_the_tree_its_task_s_ended_run_list_builder_left()
             "builder-pool.log",
             &pool.replace(",\"hand\":true", ""),
         );
-        let was = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap();
+        let was = std::fs::read_to_string(common.join("karo-lane/lane.jsonl")).unwrap();
         let at = tree.display();
-        put(&common, "l7r-lane/lane.jsonl", &format!("{was}{{\"utc\": \"2026-11-26T12:00:02Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\", \"builder\": \"{at}\"}}\n{{\"utc\": \"2026-11-26T13:00:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\"}}\n"));
+        put(&common, "karo-lane/lane.jsonl", &format!("{was}{{\"utc\": \"2026-11-26T12:00:02Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\", \"builder\": \"{at}\"}}\n{{\"utc\": \"2026-11-26T13:00:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\"}}\n"));
         let r = brief(&root, "r1", &e);
         assert_eq!(r.code, 0, "{}", r.stderr);
         assert!(r

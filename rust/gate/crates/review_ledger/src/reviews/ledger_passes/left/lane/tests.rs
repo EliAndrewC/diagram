@@ -2,7 +2,7 @@
 // task). A hand landing, a push not the lane's, the variable set outside the lane's tree and a batch no longer open each still
 // refuse on the session's pass.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
@@ -22,7 +22,7 @@ fn lane_world(
     lane_tree: Option<&str>,
     closing: Option<&str>,
 ) -> (
-    l7r_os::tempdir::Held<std::path::PathBuf>,
+    karo_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 ) {
     let log = [
@@ -59,7 +59,7 @@ fn lane_world(
     if let Some(event) = closing {
         lines += &(json!({"event": event, "batch": "449-1"}).to_string() + "\n");
     }
-    put(&env.cwd, ".git/l7r-lane/lane.jsonl", &lines);
+    put(&env.cwd, ".git/karo-lane/lane.jsonl", &lines);
     env.lane = Lane {
         batch: "449-1".to_owned(),
         feature: "449-x".to_owned(),
@@ -135,9 +135,9 @@ fn the_lane_reads_the_process_and_says_nothing_where_nothing_was_left() {
     assert_eq!(
         (mine.batch, mine.feature, mine.ticks),
         (
-            var("L7R_LANE_BATCH"),
+            var("KARO_LANE_BATCH"),
             var("SPECIFY_FEATURE"),
-            var("L7R_LAND_TICKS")
+            var("KARO_LAND_TICKS")
         )
     );
     assert_eq!(note("449-1", 0), "");

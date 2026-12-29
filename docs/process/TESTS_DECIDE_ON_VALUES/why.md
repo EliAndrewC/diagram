@@ -5,7 +5,7 @@ decisions they checked take microseconds once what `git` said is a value.
   - It covers the Rust tooling under `rust/`. The guards' shell suites run the built guard, since what they try is the program as it is
     called.
   - The files of a test's repository may be real files on disk: the code reads them as it always does, and a read starts nothing.
-  - The git in memory answers where the tooling starts its programs (`l7r_base`'s `spawn` and `tool`), so the code under test need not
+  - The git in memory answers where the tooling starts its programs (`karo_base`'s `spawn` and `tool`), so the code under test need not
     change. A program started past those two is not answered, and its test runs the real one.
 - `unknown_git_stops_test`: a new question answered as an older one would pass a test that should fail.
   - A whole subcommand it does not know, started through `spawn`, goes to the real git instead of stopping the test: the answer is
@@ -18,7 +18,7 @@ decisions they checked take microseconds once what `git` said is a value.
   - Promotion files and does not refuse: two changes that add a test each are green alone and past the cap together, and a module past it
     breaks nothing. On 2026-12-28 it held 45 changes back with every test green.
   - Where the code falls short: the modules named in `git_starts_standing.txt`. The fault is filed.
-  - The check sees a `git` started through `l7r_os`, by the name of the test that started it. One started another way it does not see: a
+  - The check sees a `git` started through `karo_os`, by the name of the test that started it. One started another way it does not see: a
     test's own `Command`, a script, a `make`, or a thread that the test made. Nor does it count in the coverage run.
   - A builder's run of the tests that a change reaches runs the rest of a module too where they could take it past the cap, for the count alone.
     Two changes that each add a test to one module are each within it, and the second is refused only in promotion.

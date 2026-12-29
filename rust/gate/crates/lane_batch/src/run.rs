@@ -12,7 +12,7 @@
 //    the gate and the push are the landing's own. A set of several features' changes is still one landing, one gate and one push:
 //    `F="<f1> <f2>"` and `T="<f1>:<task> <f2>:<task>"` ([`tokens`]). The landing's Phase lines are filed under the first feature's
 //    spec, where the attribution reads them. A first-pass row names a task as `T=` wrote it, so two features' tasks of one id are
-//    told apart. The output is the attempt's own file, `l7r-lane/attempts/<batch>-<n>.log`, and is never overwritten, since `n`
+//    told apart. The output is the attempt's own file, `karo-lane/attempts/<batch>-<n>.log`, and is never overwritten, since `n`
 //    goes on from the batch's `run` lines. One `run` line is written, and one `push` line where it pushed: exit 0, or any other
 //    with every change on `origin/main` once fetched, since the landing's exit 3 (pushed, other sessions' edits merged) reaches the
 //    runner as make's 2.
@@ -20,7 +20,7 @@
 //    ref. Then the `landed` line is written and, but for a hold said once already, one `owed` line. `make lane-wait` wakes the
 //    session on that line only where it asks something of it; a plain landing is told with the next line that does.
 //
-// `make` gets in its environment the feature's spec (`SPECIFY_FEATURE` and its `_DIRECTORY`), `L7R_LANE_BATCH`, `L7R_LAND_ALONE=1`,
+// `make` gets in its environment the feature's spec (`SPECIFY_FEATURE` and its `_DIRECTORY`), `KARO_LANE_BATCH`, `KARO_LAND_ALONE=1`,
 // by which the checks know a landing's build, and `SYNC_BACKUP=off`, since the clone's commits are backed up when its session
 // stops. What the runner's own caller set for its `make` (`T`, `F`, `MSG`, `MAKEFLAGS` and the like) is taken off it, and only the
 // crates changed since main are linted (`rust/gate/crates/lane_base/src/ask.rs`).
@@ -29,7 +29,7 @@
 //
 // - Red. Its output and the gate's Phase lines of its span are read by [`crate::attribute`]; the `run` line names the red units and
 //   an `attribute` line the candidates. Each change the record places is ejected: a repair entry of its own (`why` `red`) goes to
-//   `l7r-lane/repairs.jsonl` ([`crate::repairs`]) before its `eject` line, with one `owed` line an entry. The rest run again as the
+//   `karo-lane/repairs.jsonl` ([`crate::repairs`]) before its `eject` line, with one `owed` line an entry. The rest run again as the
 //   next attempt, on the tree brought to `origin/main` anew. A batch that ejects everything ends with a `landed` line that lands
 //   nothing. An ejected change keeps its done ref, since its repair's hand-in supersedes it.
 // - Red only in what one pass fixes. Nothing is ejected: the batch waits, open, for its fix-up builder's one commit, which is its
@@ -65,9 +65,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_task_base::held::held_by;
-use l7r_text::layout::log_path_in;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_task_base::held::held_by;
+use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use crate::ask::{in_tree, outcome, ATTEMPTS};
@@ -82,8 +82,8 @@ pub use bring::{bring, outrun};
 pub struct Lane<'a> {
     pub common: &'a Path,
     pub now: &'a dyn Fn() -> f64,
-    // The environment that the gate's event log is found by (`L7R_EVENTS_DIR`), as the landing's own `make` inherits it, and that
-    // the runner's build id is read from (`L7R_GATE_BUILD`): the process's in the runner (`work_cli`'s `env`), and a test's own, so
+    // The environment that the gate's event log is found by (`KARO_EVENTS_DIR`), as the landing's own `make` inherits it, and that
+    // the runner's build id is read from (`KARO_GATE_BUILD`): the process's in the runner (`work_cli`'s `env`), and a test's own, so
     // that no session's export reaches a test.
     pub env: &'a dyn Fn(&str) -> Option<String>,
     // Set by a step or a resume that found the tree's tool no longer this runner's build ([`outrun`]). The runner's loop reads it
@@ -92,17 +92,17 @@ pub struct Lane<'a> {
 }
 
 impl Lane<'_> {
-    // The coordinator's tree, as the layout resolver names it (`l7r_text::layout`): where `specs/`, its rulings and its
+    // The coordinator's tree, as the layout resolver names it (`karo_text::layout`): where `specs/`, its rulings and its
     // `origin/main` are read. It is never the common directory's parent, which is the main checkout.
     #[must_use]
     pub fn coordinator_tree(&self) -> PathBuf {
-        l7r_text::layout::Layout::from_common(self.common).coordinator()
+        karo_text::layout::Layout::from_common(self.common).coordinator()
     }
 
     pub fn append(&self, event: &str, fields: &Value) -> Result<(), String> {
         log::append(
             self.common,
-            &l7r_gate_core::record::repo::utc_now(),
+            &karo_gate_core::record::repo::utc_now(),
             event,
             fields,
         )
@@ -112,7 +112,7 @@ impl Lane<'_> {
 // `git -C dir args`: its exit, stdout and stderr.
 #[must_use]
 pub fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).map_or(
+    karo_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).map_or(
         (None, String::new(), String::new()),
         |o| {
             (
@@ -124,11 +124,11 @@ pub fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String, String) {
     )
 }
 
-// The hand-in refs' full names and commits: the done refs and the task branches ([`l7r_lane::task_refs::read`]). None where the
+// The hand-in refs' full names and commits: the done refs and the task branches ([`karo_lane::task_refs::read`]). None where the
 // read failed.
 #[must_use]
 pub fn done_refs(common: &Path) -> Vec<(String, String)> {
-    let mut refs: Vec<(String, String)> = l7r_lane::task_refs::read(common)
+    let mut refs: Vec<(String, String)> = karo_lane::task_refs::read(common)
         .unwrap_or_default()
         .into_iter()
         .map(|r| (r.refname, r.commit))
@@ -151,7 +151,7 @@ pub fn short(sha: &str) -> String {
 
 // The feature's spec directory's name in `tree`, as a repair entry names its feature.
 pub fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
-    l7r_gate_task_base::place::spec_dir(tree, feature)
+    karo_gate_task_base::place::spec_dir(tree, feature)
         .and_then(|d| Some(d.file_name()?.to_string_lossy().into_owned()))
         .ok_or_else(|| {
             format!(
@@ -170,7 +170,7 @@ pub fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
     let wanted: Vec<String> = shas.iter().map(|s| (*s).to_owned()).collect();
     let held = held_by(tree, "refs/remotes/origin/main", &wanted);
-    l7r_lane::lane_log::less_ejected(held, log).len() == wanted.len()
+    karo_lane::lane_log::less_ejected(held, log).len() == wanted.len()
 }
 
 // The carry's own line for a refusal before it picked anything (`rust/gate/crates/land_carry/src/carry.rs`), as where the lane's

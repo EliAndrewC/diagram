@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 const SOURCES: &str = "-sources.md";
 
 // The handoff files `brief` names, as paths in `dir`, in the brief's order, each once: every word holding
-// `/l7r-handoffs/` whose file name ends `.md`, less the punctuation around it, but the
+// `/karo-handoffs/` whose file name ends `.md`, less the punctuation around it, but the
 // source notes.
 // PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
@@ -25,7 +25,7 @@ pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
         let w = word
             .trim_matches(|c: char| "`\"'()<>[]{},;:".contains(c))
             .trim_end_matches(['.', ',', ';', ':', ')', '`']);
-        let Some((_, name)) = w.rsplit_once("/l7r-handoffs/") else {
+        let Some((_, name)) = w.rsplit_once("/karo-handoffs/") else {
             continue;
         };
         // A placeholder (`<task>-<agent_id>.md`, `$T.md`) is no plain name and so no file, and a `.md` alone has no
@@ -53,9 +53,9 @@ mod tests {
     #[test]
     fn a_briefs_handoff_names_are_read_in_order_once() {
         // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
-        let brief = "END at a handoff, `/c/.git/l7r-handoffs/T1-T2-build.md`, by 200k.\n\
-            stop at /c/.git/l7r-handoffs/done-pending-T1.md. Read (/x/l7r-handoffs/T1-T2-build.md) first;\n\
-            not /c/.git/l7r-handoffs/sub/x.md, /c/.git/l7r-handoffs/.md, /c/.git/l7r-handoffs/x.txt or /c/notes.md";
+        let brief = "END at a handoff, `/c/.git/karo-handoffs/T1-T2-build.md`, by 200k.\n\
+            stop at /c/.git/karo-handoffs/done-pending-T1.md. Read (/x/karo-handoffs/T1-T2-build.md) first;\n\
+            not /c/.git/karo-handoffs/sub/x.md, /c/.git/karo-handoffs/.md, /c/.git/karo-handoffs/x.txt or /c/notes.md";
         let d = Path::new("/h");
         assert_eq!(
             named(brief, d),
@@ -72,9 +72,9 @@ mod tests {
     #[test]
     fn a_file_named_to_be_read_is_no_handoff() {
         // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
-        let brief = "RULE: read /c/.git/l7r-task-rules/standalone-S1907.md before any edit.\n\
-            SHAPE: a fix round of a conversion: read its source notes, /c/.git/l7r-handoffs/522-T5-sources.md, before any source;\n\
-            stop with a handoff at /c/.git/l7r-handoffs/522-T5-build.md";
+        let brief = "RULE: read /c/.git/karo-task-rules/standalone-S1907.md before any edit.\n\
+            SHAPE: a fix round of a conversion: read its source notes, /c/.git/karo-handoffs/522-T5-sources.md, before any source;\n\
+            stop with a handoff at /c/.git/karo-handoffs/522-T5-build.md";
         assert_eq!(
             named(brief, Path::new("/h")),
             [PathBuf::from("/h/522-T5-build.md")]
@@ -86,8 +86,8 @@ mod tests {
     #[test]
     fn a_placeholder_name_is_no_file() {
         // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
-        let brief = "the one exit is a Write of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`, or $D/l7r-handoffs/$T.md;\n\
-            stop with a handoff at /c/.git/l7r-handoffs/done-pending-T417.md";
+        let brief = "the one exit is a Write of `<git common dir>/karo-handoffs/<task>-<agent_id>.md`, or $D/karo-handoffs/$T.md;\n\
+            stop with a handoff at /c/.git/karo-handoffs/done-pending-T417.md";
         assert_eq!(
             named(brief, Path::new("/h")),
             [PathBuf::from("/h/done-pending-T417.md")]

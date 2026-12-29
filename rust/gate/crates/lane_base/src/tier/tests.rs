@@ -4,7 +4,7 @@ use super::*;
 
 #[test]
 fn the_tier_s_lines_are_written_under_its_name_and_left_out_of_the_lane_s() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-tier-lines");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-tier-lines");
     let common = dir.path();
     log::append(common, "2026-11-28T03:00:00Z", "start", &json!({"pid": 1})).unwrap();
     line(common, "stop", &json!({"pid": 2})).unwrap();

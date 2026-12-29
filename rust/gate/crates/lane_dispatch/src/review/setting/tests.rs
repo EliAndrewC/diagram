@@ -3,8 +3,8 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::repo;
 
 use super::LIST;
 use crate::dispatch::stand::{self, Stand};
@@ -12,7 +12,7 @@ use crate::dispatch::stand::{self, Stand};
 const MSG: &str = "chore: tiers research-trees=1 - a loop";
 const SAID: &str = "tiers research-trees=1 - a loop";
 
-const RECORD: &str = l7r_text::settings_file::SWITCHES;
+const RECORD: &str = karo_text::settings_file::SWITCHES;
 
 // A repository whose committed record holds 9, then written 1, beside another writer's uncommitted change; a stand-in gate binary
 // exiting `code`.
@@ -152,7 +152,7 @@ fn a_place_that_a_set_made_general_goes_with_it_and_no_other_edit_of_the_list_do
 #[test]
 fn a_file_named_is_committed_in_the_records_place_and_nothing_new_is_no_failure() {
     let (dir, _) = world("setting-named", 0);
-    let kept = l7r_text::logs_dir::SETTING_TRIALS;
+    let kept = karo_text::logs_dir::SETTING_TRIALS;
     assert_eq!(super::cli(&dir, Some(MSG), &[kept]).stdout, "");
     put(&dir, kept, "{}\n");
     assert_eq!(super::cli(&dir, Some(MSG), &[kept]).code, 0);

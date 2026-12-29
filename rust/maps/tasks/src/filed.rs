@@ -1,12 +1,12 @@
 // WHAT RESEARCH A TASK'S OWN WORK DOES, as its filing says it (`make task-add RESEARCH=`) and its `research:` field holds it, by which one
-// switch holds every task that searches (`l7r_lane::pool_hold::category`); and the boxes a `physical` task is filed with. It is told
+// switch holds every task that searches (`karo_lane::pool_hold::category`); and the boxes a `physical` task is filed with. It is told
 // `{"words", "asked"}`, the words given and whether a filing that gives none is refused, and answers `{"field", "boxes"}`.
 //
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing
 
 use std::io::Read;
 
-use l7r_records::features::open_work::SOURCES;
+use karo_records::features::open_work::SOURCES;
 use serde_json::json;
 
 use crate::{input, raised, reply, word, Reply};

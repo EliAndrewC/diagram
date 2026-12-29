@@ -1,8 +1,8 @@
 # `rust/maps/measures/` - the map project's own measurements
 
-The program `l7r-maps-measures`. `l7r-gate measure <name>` starts a report by its line in `.settings/project/measures.toml`; a new one gets its
+The program `karo-maps-measures`. `karo-gate measure <name>` starts a report by its line in `.settings/project/measures.toml`; a new one gets its
 name in `REPORTS` and `cli` of `src/lib.rs`, and that line. The recipes of `scripts/make/budgets.mk` run `work-budget-bundle` and
-`budget-change` by `l7r-gate.sh project rust/maps/measures`. Paths are under `src/measure/`.
+`budget-change` by `karo-gate.sh project rust/maps/measures`. Paths are under `src/measure/`.
 
 | file | look here when |
 |---|---|

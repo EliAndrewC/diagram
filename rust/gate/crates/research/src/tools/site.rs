@@ -1,4 +1,4 @@
-// `l7r-gate record site [--check]` (`make record`) and `record site-stale --root <tree>` (render-sync's stamped build).
+// `karo-gate record site [--check]` (`make record`) and `record site-stale --root <tree>` (render-sync's stamped build).
 //
 // `make record` writes the site under `research/site/`; `--check` builds it whole in memory and writes nothing, exiting 1 when the
 // record does not build cleanly, naming each refusal. [`super::memo`] keeps that check's last pass, for the Makefile's `CHECK=1` and the
@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse, parse_with, Spec};
+use karo_gate_core::record::args::{parse, parse_with, Spec};
 
 use super::{said, usage, Run};
 use crate::record::site::{self as site, write};

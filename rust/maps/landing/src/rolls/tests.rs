@@ -1,7 +1,7 @@
 // The money backfill rolled over as a filing asks for it.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_project::Names;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_project::Names;
 
 use super::{FEATURE, FILE};
 use crate::fixture::built;

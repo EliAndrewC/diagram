@@ -1,15 +1,15 @@
-// `l7r-gate measure event-log phase`: how a shell script or a `make` recipe writes `Phase` lines to the event log, so that the time of
+// `karo-gate measure event-log phase`: how a shell script or a `make` recipe writes `Phase` lines to the event log, so that the time of
 // its steps is seen by `make where-time` and `make task-time`. The caller times its steps and can hand many spans over in one call: each
 // call starts a process, and a separate call for each suite of a `hooks-test` run took seconds on a loaded host. Each span is written
 // through `phase_row` and `append_row_with`, the one writer of such lines.
 //
 // ```text
-// l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
+// karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
 //     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
 // - `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`).
-// - `--make` defaults to the outermost make above this process (`l7r_base::make::outermost_goal`), as the landing's lines read theirs.
+// - `--make` defaults to the outermost make above this process (`karo_base::make::outermost_goal`), as the landing's lines read theirs.
 // - `--task` files the lines under that task. Without it the writer names the task the builder pool says holds the tree, else the last
 //   one started there, which need not be the caller's; `closing-checks.sh` passes its caller's `T=`.
 // - `--nested` marks each line `"nested": true`: a step whose span lies inside another recorded step, such as a launcher's tool build
@@ -24,28 +24,28 @@
 //   compile. It reads the `compiler-artifact` lines with `"fresh": false` of cargo's `--message-format=json-render-diagnostics` output,
 //   in order, once each (a build script named `<its package's directory>/build`). There is no key where the file cannot be read, and `[]`
 //   where nothing compiled. The same file gives `units`, each crate compiled with its seconds, features, content and cargo's reason, as a
-//   test build's line has them (`l7r_gate_rustc_base::why`): the launchers put cargo's log lines after its messages (S1750). No key
+//   test build's line has them (`karo_gate_rustc_base::why`): the launchers put cargo's log lines after its messages (S1750). No key
 //   where there is none.
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
 //   by which `make tool-builds` classes such builds.
 // - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order (`scripts/gates/last-run.sh`).
 // - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build
-//   stood in (`l7r_gate_rustc_base::line`).
+//   stood in (`karo_gate_rustc_base::line`).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
-use l7r_gate_rustc_base::line::Line;
-use l7r_text::env::Reader;
+use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use karo_gate_rustc_base::line::Line;
+use karo_text::env::Reader;
 use serde_json::Value;
 
 use super::super::reply;
 use crate::Reply;
 
 // What a call that cannot be read is answered with.
-pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: karo-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -128,7 +128,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     };
     build.extend(kept_why.map(|w| ("kept_why".to_owned(), Value::from(w))));
     let make = make.unwrap_or_else(|| {
-        l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
+        karo_base::make::outermost_goal(Path::new("/proc"), std::process::id()).unwrap_or_default()
     });
     let root = Path::new(&root);
     let last = spans.len().saturating_sub(1);
@@ -185,7 +185,7 @@ fn build_fields(cargo_json: Option<&str>, lent: Option<&str>) -> Option<Vec<(Str
     if let Some(text) = cargo_json.and_then(|p| std::fs::read_to_string(p).ok()) {
         out.push(("rebuilt".to_owned(), Value::from(rebuilt(&text))));
         out.extend(drive(&text).map(|d| ("drive".to_owned(), Value::from(d))));
-        let units = l7r_gate_rustc_base::why::of_file(&text);
+        let units = karo_gate_rustc_base::why::of_file(&text);
         if !units.is_empty() {
             out.push(("units".to_owned(), Value::Array(units)));
         }
@@ -205,7 +205,7 @@ fn drive(text: &str) -> Option<String> {
     let read = |l: &str| serde_json::from_str::<Value>(l).ok();
     let mut all = text.lines().filter_map(read);
     let first = all.find_map(|v| Some(v["filenames"].get(0)?.as_str()?.to_owned()))?;
-    Some(l7r_lane_facts::builds_outside::drive(Path::new(&first)))
+    Some(karo_lane_facts::builds_outside::drive(Path::new(&first)))
 }
 
 // The targets cargo compiled, in order, once each: every `compiler-artifact` line with `"fresh": false`. A build script (kind

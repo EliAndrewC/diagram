@@ -2,7 +2,7 @@ The build caches are kept in folders of the main checkout on the host, so a rebu
 
 - `caches_on_host_mount`: two folders of the main checkout, both ignored by git, are mounted into the container by the `container-mounts`
   line of the root `CLAUDE.md`: `.cargo-cache` at `~/.cache/l7r-cargo-target`, every tree's cargo builds but those of
-  `outside_by_setting`, and `.tools-cache` at `~/.cache/l7r-tools`, the built `l7r-gate`, `l7r-rust` and `l7r-guard`. Nothing else
+  `outside_by_setting`, and `.tools-cache` at `~/.cache/l7r-tools`, the built `karo-gate`, `karo-rust` and `karo-guard`. Nothing else
   under `~/.cache` is kept.
 - `outside_by_setting`: the trees that the setting `builds-outside` names - builders', and `check`, `check-develop` and `land` - have a link where their folder in
   `~/.cache/l7r-cargo-target` would stand, to one of the same name on the external drive (`builds-outside-at`). As a tree is handed to a

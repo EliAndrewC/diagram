@@ -6,8 +6,8 @@
 use std::io::Read;
 use std::path::Path;
 
-use l7r_maps_shared::switches::research;
-use l7r_os::change_kind;
+use karo_maps_shared::switches::research;
+use karo_os::change_kind;
 
 use crate::{reply, start, Reply};
 

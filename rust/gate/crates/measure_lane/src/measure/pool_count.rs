@@ -19,10 +19,10 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::cohort::truthy;
-use l7r_gate_core::record::args::{parse, Spec};
-use l7r_text::builder_pool::is_light;
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::cohort::truthy;
+use karo_gate_core::record::args::{parse, Spec};
+use karo_text::builder_pool::is_light;
 use serde_json::Value;
 
 use super::{median, reply};
@@ -36,7 +36,7 @@ const LEAD_SECS: f64 = 86_400.0;
 const NO_COUNT: u64 = 99;
 
 const USAGE: &str =
-    "usage: l7r-gate measure pool-count --log <builder-pool.log> [--since ISO] [--until ISO]\n";
+    "usage: karo-gate measure pool-count --log <builder-pool.log> [--since ISO] [--until ISO]\n";
 
 // The classes of the trees the count does not bound.
 const LIGHT: &str = "light";
@@ -244,7 +244,7 @@ fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, whole and after 1970"
     )]
-    let (year, month, day, hour, min, sec) = l7r_os::log::civil(t as u64);
+    let (year, month, day, hour, min, sec) = karo_os::log::civil(t as u64);
     format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z")
 }
 
@@ -377,12 +377,12 @@ fn report(text: &str, window: (f64, f64)) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure pool-count: error: {why}\n"),
+        format!("{USAGE}karo-gate measure pool-count: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure pool-count --log <path> [--since ISO] [--until ISO]`, `now` the window's end when `--until` is not given.
+// `karo-gate measure pool-count --log <path> [--since ISO] [--until ISO]`, `now` the window's end when `--until` is not given.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let p = match parse(

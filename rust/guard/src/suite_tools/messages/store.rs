@@ -13,19 +13,19 @@
 // rerun every suite in a fresh tree, or keep a stale rendering where another tree stamped this tree's new key.
 //
 // ```text
-// l7r-guard messages store <dir>                                   the store of the tree holding <dir>
-// l7r-guard messages gather <rendered dir> <tree store> <list>     after a run's suites: fill and prune the tree's store
+// karo-guard messages store <dir>                                   the store of the tree holding <dir>
+// karo-guard messages gather <rendered dir> <tree store> <list>     after a run's suites: fill and prune the tree's store
 // ```
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_hooks::protocol::Reply;
+use karo_hooks::protocol::Reply;
 
 // The store of the tree holding `dir`: `hooks-test/messages` under the tree's OWN git directory; none outside a repository.
 #[must_use]
 pub fn store(dir: &Path) -> Option<PathBuf> {
-    let own = l7r_check_rounds::checks::git_stdout(dir, &["rev-parse", "--absolute-git-dir"]);
+    let own = karo_check_rounds::checks::git_stdout(dir, &["rev-parse", "--absolute-git-dir"]);
     (!own.is_empty()).then(|| Path::new(&own).join("hooks-test/messages"))
 }
 
@@ -33,7 +33,7 @@ pub fn store(dir: &Path) -> Option<PathBuf> {
 // tree's green suites at their keys; none outside a repository.
 #[must_use]
 pub fn rendered(dir: &Path) -> Option<PathBuf> {
-    let common = l7r_check_rounds::checks::git_stdout(
+    let common = karo_check_rounds::checks::git_stdout(
         dir,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     );

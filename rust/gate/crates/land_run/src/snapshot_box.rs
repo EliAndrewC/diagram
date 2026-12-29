@@ -1,4 +1,4 @@
-// A task's line read from the batch's snapshot. Under `L7R_LANE_BATCH`, where the landing tree's tasks.md does not hold a task's
+// A task's line read from the batch's snapshot. Under `KARO_LANE_BATCH`, where the landing tree's tasks.md does not hold a task's
 // box open but the snapshot the batch's `batch` line names (`snapshot`) does, the task's first-pass checks - its phase checklist,
 // its open claims and the files its words name - are read against the snapshot's line. No tick is asked of it: a box ticks inside
 // the hand-in that carries its work, and a lane batch asks no tick check.
@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::{archive::plan_parts::PLAN, tasks::OPEN};
+use karo_records::features::{archive::plan_parts::PLAN, tasks::OPEN};
 
 use super::carry_done::batch_line;
 use super::unfinished::git;
@@ -34,7 +34,7 @@ fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
         let (rc, text) = git(root, &["show", &format!("{snap}:{dir}{r}")]).ok()?;
         (rc == 0).then_some(text)
     };
-    let text = l7r_records::features::task_view::open_tasks_at(&shown, root, snap, dir);
+    let text = karo_records::features::task_view::open_tasks_at(&shown, root, snap, dir);
     // a feature's `## Occasions` stands in its plan: the line of a task the snapshot alone holds is there with it
     let occasions = shown(PLAN).map_or_else(String::new, |plan| super::named::occasions(&plan));
     boxed(&text, task).then(|| format!("{text}{occasions}"))
@@ -48,6 +48,6 @@ impl super::Land {
             return None;
         }
         let rel = format!("{}/tasks.md", super::rel_of(&self.root, d));
-        open_in(&self.root, &self.root.var("L7R_LANE_BATCH"), &rel, task)
+        open_in(&self.root, &self.root.var("KARO_LANE_BATCH"), &rel, task)
     }
 }

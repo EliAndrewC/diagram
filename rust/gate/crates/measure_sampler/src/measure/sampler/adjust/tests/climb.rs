@@ -8,7 +8,7 @@ use super::super::{
     STEP_GAP_S,
 };
 use super::{busy, calm, hist};
-use l7r_lane::builder_auto;
+use karo_lane::builder_auto;
 
 const GIB: u64 = 1 << 30;
 const NOW: u64 = 10_000;
@@ -124,12 +124,12 @@ fn a_step_down_waits_for_no_gap_after_a_step_up_and_for_one_after_a_step_down() 
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_sampler_climbs_by_the_recorded_knob_and_steps_down_at_the_next_sample() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-climb");
+    let dir = karo_os::tempdir::TempDir::new("adjust-climb");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
-    let home = l7r_lane_facts::knobs::clone_of(&common);
+    let home = karo_lane_facts::knobs::clone_of(&common);
     let knob = json!({"step-up-builders": {"state": "4", "why": "w", "who": "E", "utc": "2026-12-23T13:00:00Z"}});
-    l7r_os::testkit::knobs::write(&home, &knob.to_string());
+    karo_os::testkit::knobs::write(&home, &knob.to_string());
     let at0: u64 = 1_797_600_000;
     std::fs::write(
         builder_auto::path(&common),

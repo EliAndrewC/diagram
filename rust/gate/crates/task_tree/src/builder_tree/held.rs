@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::blobs;
+use karo_gate_core::blobs;
 
 // A `git status` that names every new file, `ask` running it with the flag for untracked files it is given and `text` its output, with `-z`
 // or in lines. Git's cache of the untracked files serves the plain question alone, and `-uall` opens every directory of the tree, a second
@@ -20,11 +20,11 @@ pub fn every_path<T>(ask: impl Fn(&str) -> T, text: impl Fn(&T) -> &[u8]) -> T {
     }
 }
 
-// `git status`'s rows of `tree`, `-z`, from a reading of it that was handed on (`l7r_base::untracked`), which no file of the disk is looked
+// `git status`'s rows of `tree`, `-z`, from a reading of it that was handed on (`karo_base::untracked`), which no file of the disk is looked
 // at for; none where none was. A file new since HEAD is `??`, whether or not it is staged.
 #[must_use]
 pub fn read_rows(tree: &Path) -> Option<String> {
-    let read = l7r_base::untracked::read_tree(tree)?;
+    let read = karo_base::untracked::read_tree(tree)?;
     let diff = ["diff", "-z", "--name-status", "--no-renames", "HEAD", &read];
     let said = crate::git_out(tree, &diff).ok()?;
     let said = String::from_utf8_lossy(&said.stdout).into_owned();
@@ -68,7 +68,7 @@ pub(super) fn differing(
 }
 
 // [`held`]'s answer from its `git status` and its test of the paths it names, `differing`. A status that did not start (its tries spent,
-// `l7r_os::spawn`) is one line saying so in place of the paths. Read as an empty status, it would let a handout check the tree out
+// `karo_os::spawn`) is one line saying so in place of the paths. Read as an empty status, it would let a handout check the tree out
 // over a parked task's work, and a release move it.
 pub(super) fn held_of(
     status: std::io::Result<std::process::Output>,

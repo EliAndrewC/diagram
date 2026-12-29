@@ -1,21 +1,21 @@
-// THE ROOM SLOTS: wide build slots past `L7R_BUILD_SLOTS`, taken while every counted one is held. No memory reading gates them,
+// THE ROOM SLOTS: wide build slots past `KARO_BUILD_SLOTS`, taken while every counted one is held. No memory reading gates them,
 // since a reading says nothing of the next five minutes of a compile: the token pool bounds the rustc at once, whatever the slots
 // (`pool.rs`), and a room slot adds a cargo call.
 //
 // HOW MANY follows the policy (`policy.rs`). At its default there are fourteen, so sixteen wide places, past every first token the
 // pool gives - no build waits for a place, only for its token. At `places` there are two, so four wide places: a replay showed that
 // a fourth place that takes any build cuts the wait for a slot by two thirds, far more than taking the shortest build first would.
-// `docs/process/audits/build-slot/part-4.md` has what would send it back; `L7R_BUILD_SLOTS_ROOM` sets the number, `0` none.
+// `docs/process/audits/build-slot/part-4.md` has what would send it back; `KARO_BUILD_SLOTS_ROOM` sets the number, `0` none.
 //
 // WHAT TAKES THEM: every take of a wide slot through `first_free` - a call's `around`, the small lane's overflow, a critical
 // build's wait - and the shell's tool builds (`build-slot.sh`);
-// never `take_every` (a workspace coverage build under `L7R_COVER_EVERY_SLOT=1` holds the counted slots, and the room slots stay
+// never `take_every` (a workspace coverage build under `KARO_COVER_EVERY_SLOT=1` holds the counted slots, and the room slots stay
 // further builds'). A hold's start mark says `room`, or `room-2` past the first (`mark.rs`), so that the takes can be counted.
 
 // How many room slots stand past the count; `0` is none.
-pub(in crate::rustc) const EXTRA: &str = "L7R_BUILD_SLOTS_ROOM";
+pub(in crate::rustc) const EXTRA: &str = "KARO_BUILD_SLOTS_ROOM";
 // PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
-// THE ROOM'S WIDTH at `places` (GUESS, a knob: `L7R_BUILD_SLOTS_ROOM`; `build-slot.sh` holds the same default): two, the third and fourth
+// THE ROOM'S WIDTH at `places` (GUESS, a knob: `KARO_BUILD_SLOTS_ROOM`; `build-slot.sh` holds the same default): two, the third and fourth
 // wide places.
 pub(in crate::rustc) const EXTRA_DEFAULT: usize = 2;
 // PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
@@ -39,7 +39,7 @@ pub(in crate::rustc) struct Room {
 }
 
 impl Room {
-    // The room as the run's environment has it: `L7R_BUILD_SLOTS_ROOM` slots (the policy's default under `dir` where unset or no
+    // The room as the run's environment has it: `KARO_BUILD_SLOTS_ROOM` slots (the policy's default under `dir` where unset or no
     // number); none at `0`.
     pub(in crate::rustc) fn of(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> Option<Self> {
         let extra = env(EXTRA)

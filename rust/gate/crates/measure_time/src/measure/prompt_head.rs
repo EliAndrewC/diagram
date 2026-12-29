@@ -1,9 +1,9 @@
-// `l7r-gate measure prompt-head <transcript.jsonl> ...`, `make prompt-head TRANSCRIPT=`: what each transcript was asked to do, one line a
+// `karo-gate measure prompt-head <transcript.jsonl> ...`, `make prompt-head TRANSCRIPT=`: what each transcript was asked to do, one line a
 // transcript. The line holds its path and the first two lines of its task that are not empty, separated by tabs and cut as the pass log
 // cuts a subject.
 //
 // A close-out finds the agents it dispatched by the `CLOSE-OUT <feature> <task> <ident>` these lines show. The workflow harness opens a
-// prompt with a frame of its own, or relays the user's request first, so the task is read past both (`l7r_base::harness`). Two lines are
+// prompt with a frame of its own, or relays the user's request first, so the task is read past both (`karo_base::harness`). Two lines are
 // shown because an agent standing in for a defined type is first told to read that type's file.
 
 use std::fmt::Write as _;
@@ -20,15 +20,15 @@ pub fn cli(args: &[String]) -> Reply {
     if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
         return reply(
             String::new(),
-            "usage: l7r-gate measure prompt-head <transcript.jsonl> ...\n".to_owned(),
+            "usage: karo-gate measure prompt-head <transcript.jsonl> ...\n".to_owned(),
             2,
         );
     }
     let mut out = String::new();
     for a in args {
-        let task = l7r_base::harness::first_task(said(Path::new(a)));
+        let task = karo_base::harness::first_task(said(Path::new(a)));
         let mut lines = task.lines().map(str::trim).filter(|l| !l.is_empty());
-        let mut head = || l7r_check_rounds::checks::passes::subject(lines.next().unwrap_or(""));
+        let mut head = || karo_check_rounds::checks::passes::subject(lines.next().unwrap_or(""));
         let (first, second) = (head(), head());
         let _ = writeln!(out, "{a}\t{first}\t{second}");
     }

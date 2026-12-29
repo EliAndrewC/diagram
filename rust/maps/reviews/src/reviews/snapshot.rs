@@ -1,5 +1,5 @@
 // The reviewer's snapshot: a changed map's files from the clone and from main, copied where the gate's cache never evicts them, and each
-// owed unit's dispatch prompt - `l7r-gate reviews snapshot`.
+// owed unit's dispatch prompt - `karo-gate reviews snapshot`.
 //
 // The gate's roll cache evicts a pool map's standing `.png` and `.html` when it regenerates the map, so a settlement-review dispatched
 // beside a gate would lose its renders in the middle of its work. `make verify` takes the snapshot wherever it finds a review owed, so
@@ -25,9 +25,9 @@
 
 use std::path::{Path, PathBuf};
 
+use karo_text::layout::{self, Layout};
+use karo_text::py_text::repr;
 use l7r_gate_pool::{walk, Walk};
-use l7r_text::layout::{self, Layout};
-use l7r_text::py_text::repr;
 
 use super::owed::{owed, Unit};
 use super::reply;
@@ -423,9 +423,9 @@ fn parse(args: &[String]) -> Result<Asked, String> {
 }
 
 // The usage `--help` prints.
-const HELP: &str = "usage: l7r-gate reviews snapshot --root CLONE [--mirror MAIN] [--key ENGINE_KEY] [--state CLONE --commit SHA] [--stale-renders] UNIT...\n";
+const HELP: &str = "usage: karo-gate reviews snapshot --root CLONE [--mirror MAIN] [--key ENGINE_KEY] [--state CLONE --commit SHA] [--stale-renders] UNIT...\n";
 
-// `l7r-gate reviews snapshot ...`.
+// `karo-gate reviews snapshot ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_by(args, &|root| owed(root, true).1)
@@ -439,7 +439,7 @@ fn cli_by(args: &[String], owed: &dyn Fn(&Path) -> Vec<Unit>) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("l7r-gate reviews snapshot: {why}\n"),
+                format!("karo-gate reviews snapshot: {why}\n"),
                 2,
             )
         }
@@ -494,7 +494,7 @@ fn cli_by(args: &[String], owed: &dyn Fn(&Path) -> Vec<Unit>) -> Reply {
         Ok(out) => reply(out, String::new(), 0),
         Err(why) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate reviews snapshot\n{why}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate reviews snapshot\n{why}\n"),
             1,
         ),
     }

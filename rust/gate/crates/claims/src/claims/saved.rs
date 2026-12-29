@@ -3,8 +3,8 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_gate_process_claims::saved::keep_unread;
-use l7r_gate_process_claims::verbs::Out;
+use karo_gate_process_claims::saved::keep_unread;
+use karo_gate_process_claims::verbs::Out;
 
 use super::index::{live_rows, moved, save_index, Cur, Index, INDEX};
 use super::units::PROCEDURES;

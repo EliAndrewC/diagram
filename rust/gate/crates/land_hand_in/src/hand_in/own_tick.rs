@@ -1,6 +1,6 @@
 // The hand-in carries its tick, so a task's state is written once, by its hand-in, in the commit that holds its work. After the
 // apply verifies and the first pass is clear, and before the commit, the tree is ticked in process by the tick `make tick` ticks
-// with (`l7r_gate_task_tick::tick::tick`), for each task the hand-in completes:
+// with (`karo_gate_task_tick::tick::tick`), for each task the hand-in completes:
 // - its own tasks that its message completes (`Completes:`/`Leaves open:`, `completes::ticked`);
 // - each task it builds inside it (`on_main::inside`): the `Built here:` lines, which `make builder-done ALSO=` writes, and the
 //   hand-in itself for a task its plan section names (`section_built.rs`).
@@ -30,12 +30,12 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_add::lookups;
-use l7r_gate_task_tick::tick;
-use l7r_queue::builder_queue::policy::{completes, on_main};
-use l7r_records::features::{lookup, shelf, task_file, task_view};
-use l7r_text::names::own;
+use karo_gate_core::Reply;
+use karo_gate_task_add::task_add::lookups;
+use karo_gate_task_tick::tick;
+use karo_queue::builder_queue::policy::{completes, on_main};
+use karo_records::features::{lookup, shelf, task_file, task_view};
+use karo_text::names::own;
 
 use super::super::closing_report;
 use super::{by_reading, must, rerun, said, staged, stepped, Hand};
@@ -61,7 +61,7 @@ pub(super) fn in_commit(
     staged: &[String],
     began: SystemTime,
 ) -> Result<Result<String, Reply>, String> {
-    let began_index = l7r_os::cpu::began();
+    let began_index = karo_os::cpu::began();
     // the index as the work staged it, to which a refused tick's own staged writes (an archive part it added) are put back
     let index = must(&hand.tree, &["write-tree"])?;
     hand.f.part("index", began_index);
@@ -138,8 +138,8 @@ fn unresearched(hand: &Hand, staged: &[String]) -> String {
     }
     let from = format!("{} {}", hand.f.feature(), hand.f.tasks().join(", "));
     let work = serde_json::json!({"from": from, "files": staged}).to_string();
-    let listed = (l7r_project::listed::LANDING, "follow-ups");
-    match l7r_os::listed::told(&hand.tree, listed, &work) {
+    let listed = (karo_project::listed::LANDING, "follow-ups");
+    match karo_os::listed::told(&hand.tree, listed, &work) {
         Ok(said) => {
             let said = said.unwrap_or_default();
             said.lines().map(|s| format!("hand-in: {s}\n")).collect()
@@ -168,10 +168,10 @@ pub(super) fn closed(f: &super::Found, message: &str) -> Vec<(String, String)> {
     tasks_of(f.feature(), f.tasks(), message)
 }
 
-// The tasks `done` taken off the priority under `common` ([`l7r_lane::pool_hold::first::landed`]); a line where it cannot be written,
+// The tasks `done` taken off the priority under `common` ([`karo_lane::pool_hold::first::landed`]); a line where it cannot be written,
 // which costs a place among the first and no hand-in.
 pub(super) fn off_the_list(common: &Path, done: &[(String, String)]) -> String {
-    l7r_lane::pool_hold::first::landed(common, done, &l7r_gate_core::record::repo::utc_now())
+    karo_lane::pool_hold::first::landed(common, done, &karo_gate_core::record::repo::utc_now())
         .err()
         .map_or_else(String::new, |why| {
             format!("hand-in: its tasks still stand on the priority's list, which could not be written: {why}\n")
@@ -185,7 +185,7 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
     let mut out: Vec<(String, String)> = Vec::new();
     let mut add = |f: &str, t: &str| {
         let pair = (f.to_owned(), t.to_owned());
-        if l7r_text::py_text::is_task(t) && !out.contains(&pair) {
+        if karo_text::py_text::is_task(t) && !out.contains(&pair) {
             out.push(pair);
         }
     };
@@ -205,7 +205,7 @@ pub(super) fn tasks_of(feature: &str, tasks: &[String], message: &str) -> Vec<(S
 // What waits for its host's tick: each task `message` builds inside a hand-in of `tasks` that completes none of them, as `(feature,
 // task)`. Such a hand-in is a procedure task's, whose `Leaves open:` keeps its box for its close-out. The tick of what it built
 // asks that close-out, which runs after the hand-in, so a tick here would be refused; `make tick` of the host ticks them after it
-// (`l7r_gate_task_tick::tick`'s `carried`, from the `done` line's `also`).
+// (`karo_gate_task_tick::tick`'s `carried`, from the `done` line's `also`).
 pub(super) fn waiting(feature: &str, tasks: &[String], message: &str) -> Vec<(String, String)> {
     if !waits(tasks, &completes::ticked(feature, tasks, message)) {
         return Vec::new();
@@ -233,7 +233,7 @@ fn waits(tasks: &[String], done: &[String]) -> bool {
     done.is_empty()
         && tasks
             .iter()
-            .any(|t| l7r_text::py_text::is_task(own("", t).1))
+            .any(|t| karo_text::py_text::is_task(own("", t).1))
 }
 
 // Each of `pairs` still open in `tree` ticked there, feature by feature, the tick's own lines returned; `Err` the first refusal,
@@ -251,13 +251,13 @@ pub fn ticked(
     write: closing_report::Writer,
     mark: Mark,
 ) -> Result<String, String> {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let root = tick::repo_root(tree);
     mark("root", began);
     let at = tree.to_string_lossy().into_owned();
     // the tick's tools are the tree's own; the rest of the builder's environment (a PLAN_REVIEW_OK it was given) reaches it
     let env = move |k: &str| {
-        if k == "L7R_GATE_TREE" {
+        if k == "KARO_GATE_TREE" {
             Some(at.clone())
         } else {
             std::env::var(k).ok()
@@ -279,9 +279,9 @@ pub fn ticked(
         let Some(dir) = tick::spec_dir(&root, feature) else {
             // several directories of the number hold its box and the tick cannot tell which, so it is refused as the tick refuses
             // it, open or closed
-            let several = l7r_gate_core::spec_dir::all(&root)
+            let several = karo_gate_core::spec_dir::all(&root)
                 .iter()
-                .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&format!("{feature}-")))
+                .filter(|d| karo_gate_core::spec_dir::name(d).starts_with(&format!("{feature}-")))
                 .count();
             if several > 1 {
                 return Err(format!("no single feature {feature} under {} - {several} match, so {}' box cannot be told; one feature number names one directory", root.display(), own.join(", ")));
@@ -297,10 +297,10 @@ pub fn ticked(
         out += &reopened(&dir, feature, &own)?;
         // the report first, where these ticks close the feature, so that the closing check reads it and the commit's `git add -A`
         // takes it
-        let text = l7r_records::features::tasks::all_text(&dir)?;
+        let text = karo_records::features::tasks::all_text(&dir)?;
         let open: Vec<String> = own
             .iter()
-            .filter(|t| !l7r_records::features::tasks::archived(&text, t))
+            .filter(|t| !karo_records::features::tasks::archived(&text, t))
             .cloned()
             .collect();
         // the feature's own open tasks that only look something up go before the report, whose writer reads what is left open
@@ -310,7 +310,7 @@ pub fn ticked(
             format!("{feature}'s last open tasks only look something up, and could not be made standalone:\n{e}")
         })?;
         out += &went.unwrap_or_default();
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         let report = closing_report::written(tree, feature, &open, write);
         mark("report", began);
         let wrote = report.as_ref().is_ok_and(|wrote| *wrote);
@@ -321,8 +321,8 @@ pub fn ticked(
             ));
         }
         for task in &own {
-            let text = l7r_records::features::tasks::all_text(&dir)?;
-            if l7r_records::features::tasks::archived(&text, task) {
+            let text = karo_records::features::tasks::all_text(&dir)?;
+            if karo_records::features::tasks::archived(&text, task) {
                 continue;
             }
             let mut ask = tick::Ask::with_env(&root, &dir, task, NOTE, &env);
@@ -330,7 +330,7 @@ pub fn ticked(
             // a wording-only section judged by the tree's own changes, not every hand-in on `staging` since its start
             ask.changed = Some(changed.to_vec());
             ask.repair = repair.map(str::to_owned);
-            let began = l7r_os::cpu::began();
+            let began = karo_os::cpu::began();
             // a tick reads what the tree changes before it writes
             let read = read.filter(|_| out.is_empty() && !wrote);
             let said = by_reading(tree, read, || tick::tick(&ask, false, true));

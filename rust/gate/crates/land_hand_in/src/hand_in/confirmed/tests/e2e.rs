@@ -40,7 +40,7 @@ fn checked(tree: &Path, goal: &str, code: u8) {
     let rules = tree.join("../rules.mk");
     std::fs::write(&rules, format!("{goal}:\n\t@exit {code}\n")).unwrap();
     let mut c = Command::new("bash");
-    c.arg(l7r_os::kept_build::script(tree, KEEPER))
+    c.arg(karo_os::kept_build::script(tree, KEEPER))
         .arg(goal)
         .current_dir(tree);
     // whoever runs the test hands down names that make, git and the script read
@@ -61,7 +61,7 @@ fn a_red_the_live_script_kept_is_read_while_nothing_moved() {
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     let kept = t01.join("../kept");
     put(&kept, KEEPER, &std::fs::read_to_string(live).unwrap());
-    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     put(&t01, "docs/a.md", "ours\n");
     let red = || super::super::red(&t01);
     assert_eq!(red(), None);

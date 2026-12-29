@@ -17,8 +17,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::repairs::Repair;
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::repairs::Repair;
 use serde_json::json;
 
 use super::{append, git, handed, MAIN, ON_MAIN, ON_STAGING, STAGING};
@@ -48,7 +48,7 @@ fn triggers(message: &str) -> Vec<String> {
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.ruled_work_done
 // The newest commit of `origin/main`, else of `staging`, since `filed` that names `r` and cites a closing ruling.
 pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
-    let coordinator = l7r_text::layout::Layout::from_common(common).coordinator();
+    let coordinator = karo_text::layout::Layout::from_common(common).coordinator();
     let roots = roots(common, &coordinator);
     let since = format!("--since={filed}");
     for (base, on) in [(MAIN, ON_MAIN), (STAGING, ON_STAGING)] {
@@ -80,7 +80,7 @@ pub(super) fn find(common: &Path, r: &Repair, filed: &str) -> Option<Cited> {
 // The repair `r` answered moot on `reason` at `now` by the commit and the ruling in `c`, its moot line written: the verb's reply.
 pub(super) fn moot(common: &Path, r: &Repair, c: &Cited, reason: &str, now: &str) -> Reply {
     let tasks = handed(common, r);
-    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": r.id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [], "cited_by": c.sha, "on": c.on, "ruling": c.trigger, "handed": tasks});
+    let line = json!({"utc": now, "event": karo_lane::lane_log::MOOT, "repair_of": r.id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [], "cited_by": c.sha, "on": c.on, "ruling": c.trigger, "handed": tasks});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return super::refuse(e, 1),

@@ -42,7 +42,7 @@ fn the_tree_keeps_the_other_rows_after_the_committed_text() {
 fn a_ledger_in_no_repository_or_with_no_head_is_refused() {
     let d = dir("own-commit-refused");
     let ledger = d.join(".tooling/logs/review-ledger.md");
-    let _in_memory = l7r_os::testkit::git::elsewhere();
+    let _in_memory = karo_os::testkit::git::elsewhere();
     std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
     std::fs::write(&ledger, "h\n").unwrap();
     let outside = commit(&ledger, &rows(&["r"]), "m").unwrap_err();
@@ -86,7 +86,7 @@ fn a_try_at_a_head_that_moved_commits_nothing() {
         opening: String::new(),
         top: d.to_path_buf(),
         rel: "ledger.md".to_owned(),
-        index: d.join(".git/l7r-test.index"),
+        index: d.join(".git/karo-test.index"),
     };
     let tried = attempt(&at, &old, &rows(&["r"]), "m");
     assert_eq!(tried, Ok(None));
@@ -107,7 +107,7 @@ fn month_files_committed(d: &Path) {
     let (old, new) = (folder.join("2026-11.md"), folder.join("2026-12-2.md"));
     std::fs::write(&old, "h\n").unwrap();
     commit_all(d, "one");
-    let opening = l7r_records::ledger::folder::head("2026-12", 2);
+    let opening = karo_records::ledger::folder::head("2026-12", 2);
     std::fs::write(&old, "h\nother\nmine\n").unwrap();
     std::fs::write(&new, format!("{opening}late\n")).unwrap();
     let written = vec![

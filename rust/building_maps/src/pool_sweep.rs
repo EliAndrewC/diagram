@@ -122,7 +122,7 @@ fn fixture_tier(fixture: &str) -> String {
 // Whether the tier of the red fixture `fixture` owes `ch`, and whether `ch` FIRES on it.
 fn fires(tree: &Path, ch: &Check, fixture: &str) -> (bool, Result<bool, Error>) {
     let svg = tree.join("tests/fixtures").join(fixture);
-    let text = l7r_gate_core::record::read_text(&svg).unwrap();
+    let text = karo_gate_core::record::read_text(&svg).unwrap();
     let tier = fixture_tier(fixture);
     let owed = checks_for(Some(&tier), tree)
         .unwrap()
@@ -272,7 +272,7 @@ fn the_round_trips_corridor_is_drawn_as_one_passage() {
         .unwrap()
         .text;
     let all = |re: &str| -> Vec<String> {
-        l7r_text::regex::build(re)
+        karo_text::regex::build(re)
             .unwrap()
             .captures_iter(svg)
             .map_while(Result::ok)
@@ -321,7 +321,7 @@ fn the_pages_and_the_country_shrine_are_drawn_end_to_end() {
     let writer = crate::page::held::outcomes(&sheets);
     let held = (writer.pages, writer.cases > 200, writer.refusals > 0);
     assert_eq!(held, (sheets.len(), true, true));
-    let dir = l7r_os::tempdir::TempDir::new("building-maps-end-to-end");
+    let dir = karo_os::tempdir::TempDir::new("building-maps-end-to-end");
     let shrine = dir.path().join("hoshigaoka-shrine.svg");
     let tracked = tree.join("pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.svg");
     std::fs::copy(&tracked, &shrine).unwrap();

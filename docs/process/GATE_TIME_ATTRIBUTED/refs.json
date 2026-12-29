@@ -192,7 +192,7 @@
     "scripts/gates/last-run.sh",
     "scripts/hooks/lib/build-slot.sh",
     "scripts/make/measure.mk",
-    "tests/hooks/test-l7r-gate.5.sh"
+    "tests/hooks/test-karo-gate.5.sh"
   ],
   "names": [
     {
@@ -837,7 +837,7 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/2026-12-23/builders-table/results.md",
@@ -1266,7 +1266,7 @@
       "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     }
   ]

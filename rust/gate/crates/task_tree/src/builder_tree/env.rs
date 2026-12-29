@@ -3,10 +3,10 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::program::{answering, LAND, MEASURE};
-use l7r_lane_facts::knobs;
-use l7r_text::builder_pool;
-use l7r_text::layout::{Layout, Shape};
+use karo_gate_core::program::{answering, LAND, MEASURE};
+use karo_lane_facts::knobs;
+use karo_text::builder_pool;
+use karo_text::layout::{Layout, Shape};
 
 #[expect(
     clippy::struct_excessive_bools,
@@ -22,7 +22,7 @@ pub struct Env {
     // one, lowered to the count the sampler stepped to), written on each line of the pool's log so a report reads the count its window
     // ran at, not the knob at report time.
     pub builders: usize,
-    // The light builders at once (`l7r_lane::tiers::lights_at`): 0 hands out no light tree.
+    // The light builders at once (`karo_lane::tiers::lights_at`): 0 hands out no light tree.
     pub lights: usize,
     // The time, as the registry writes it.
     pub now: String,
@@ -33,9 +33,9 @@ pub struct Env {
     pub discard: String,
     // `REASON`: why a tree is dropped.
     pub reason: String,
-    // The program and arguments that start the clone's memory sampler where none runs; empty for none (`L7R_SAMPLER=0`).
+    // The program and arguments that start the clone's memory sampler where none runs; empty for none (`KARO_SAMPLER=0`).
     pub sampler: Vec<String>,
-    // `L7R_LANE_TREE`: the lane's tree, a path or a name (`lane_path`); empty for the layout's own.
+    // `KARO_LANE_TREE`: the lane's tree, a path or a name (`lane_path`); empty for the layout's own.
     pub lane_tree: String,
     // The program and arguments that apply a done commit onto a handed-out tree uncommitted - the gate binary's `land --carry
     // --no-commit`, given `""` and the sha, run in the tree; empty where the binary is not known.
@@ -51,7 +51,7 @@ pub struct Env {
     pub limit: Vec<String>,
     // Why the clone's knobs hand no tree out ([`knobs`]), a line; empty where they hand one out.
     pub knobs: String,
-    // The shared tools' directory (`L7R_TOOLS_DIR`, else `~/.cache/l7r-tools`; `scripts/hooks/lib/tool-source.sh`): a freed tree is
+    // The shared tools' directory (`KARO_TOOLS_DIR`, else `~/.cache/l7r-tools`; `scripts/hooks/lib/tool-source.sh`): a freed tree is
     // parked at its good build's commit where the tools are on for this clone (`park.rs`).
     pub tools: PathBuf,
     // `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick.
@@ -60,11 +60,11 @@ pub struct Env {
     // (`builder_brief/built.rs`).
     pub built: String,
     // `WAITS`: the tasks `make builder-brief` says its tasks wait on, read where the tree starts
-    // ([`l7r_queue::builder_queue::staging_start::staging_start_waiting`]): beside its line, no other place says it. Taken as written: the rule reads each task id in it.
+    // ([`karo_queue::builder_queue::staging_start::staging_start_waiting`]): beside its line, no other place says it. Taken as written: the rule reads each task id in it.
     pub waits: String,
     // `REPAIR_HAND_OK`: the ground on which `make builder-brief` briefs by hand a repair the lane's runner owns.
     pub repair_hand: String,
-    // The brief runs under the lane's runner (its marker `L7R_LANE_AGENT` set): the runner's own dispatch.
+    // The brief runs under the lane's runner (its marker `KARO_LANE_AGENT` set): the runner's own dispatch.
     pub lane_agent: bool,
     // The brief is a close-out's fix round (`builder_brief/close_out.rs`), set by the brief alone once it is checked: its handout passes
     // the builder count as the runner's does.
@@ -108,23 +108,23 @@ impl Env {
         };
         Self {
             cache: PathBuf::from(or(
-                "L7R_BUILDER_CACHE",
+                "KARO_BUILDER_CACHE",
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
             // the clone's recorded count (make builders-set) plus its spare trees
             cap: builder_pool::cap(
-                l7r_lane::tiers::builders_at(cwd),
-                l7r_lane::tiers::tree_spare_at(cwd),
+                karo_lane::tiers::builders_at(cwd),
+                karo_lane::tiers::tree_spare_at(cwd),
             ),
-            builders: l7r_queue::builder_queue::builders(Some(cwd)),
-            lights: l7r_lane::tiers::lights_at(cwd),
+            builders: karo_queue::builder_queue::builders(Some(cwd)),
+            lights: karo_lane::tiers::lights_at(cwd),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,
             discard: var("DISCARD"),
             reason: var("REASON"),
             // GUESS: a cold guard build took 19 s with every core busy; thirty minutes is past any load seen
-            sampler: sampler_words(std::env::current_exe().ok(), &var("L7R_SAMPLER")),
-            lane_tree: var("L7R_LANE_TREE"),
+            sampler: sampler_words(std::env::current_exe().ok(), &var("KARO_SAMPLER")),
+            lane_tree: var("KARO_LANE_TREE"),
             apply: apply_words(std::env::current_exe().ok()),
             land: land_words(std::env::current_exe().ok()),
             beside: beside_words(std::env::current_exe().ok()),
@@ -138,7 +138,7 @@ impl Env {
             waits: var("WAITS"),
             // ESCAPE RECORDED ELSEWHERE: REPAIR_HAND_OK
             repair_hand: var("REPAIR_HAND_OK"),
-            lane_agent: l7r_lane_facts::agent::started_by(Some(&var(l7r_lane_facts::agent::ENV))),
+            lane_agent: karo_lane_facts::agent::started_by(Some(&var(karo_lane_facts::agent::ENV))),
             session: var("CLAUDE_CODE_SESSION_ID"),
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
             // ESCAPE RECORDED ELSEWHERE: HOLDER_OK
@@ -149,7 +149,7 @@ impl Env {
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),
             tools: PathBuf::from(or(
-                "L7R_TOOLS_DIR",
+                "KARO_TOOLS_DIR",
                 &format!("{}/.cache/l7r-tools", var("HOME")),
             )),
         }
@@ -169,12 +169,12 @@ pub(super) fn knobs(common: &str) -> String {
 // Whether the repository `dir` is in files onto `staging`: one that has the branch, or one of the layout, whose missing `staging` a
 // handout then refuses (`settled.rs`) instead of reading the clone's own files unsaid.
 pub fn staged(dir: &std::path::Path) -> bool {
-    l7r_os::work_base::tiered(dir)
+    karo_os::work_base::tiered(dir)
         || Layout::of(dir).is_some_and(|layout| layout.shape() == Shape::Layout)
 }
 
 // The words that ask for the clone's sampler: `measure sampler start` of the program that answers it for the gate binary `exe`
-// (`l7r_gate_core::program`); none where the knob (`L7R_SAMPLER`) is `0` or the binary is not known. Apart from [`Env::live`] so each
+// (`karo_gate_core::program`); none where the knob (`KARO_SAMPLER`) is `0` or the binary is not known. Apart from [`Env::live`] so each
 // case is a test's, whatever the environment a run of the tests has.
 pub(super) fn sampler_words(exe: Option<PathBuf>, knob: &str) -> Vec<String> {
     let Some(exe) = exe.filter(|_| knob != "0") else {

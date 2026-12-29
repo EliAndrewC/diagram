@@ -7,12 +7,12 @@
 use std::path::Path;
 
 use super::Ranking;
-use l7r_lane::lane_wake::Reading;
-use l7r_lane::pool_hold;
+use karo_lane::lane_wake::Reading;
+use karo_lane::pool_hold;
 
 // The kept count under the git common directory: `<seconds since the epoch> <count> <the time of the run list or of the
 // designated work, or ->`.
-pub const FILE: &str = "l7r-cache/queued-count";
+pub const FILE: &str = "karo-cache/queued-count";
 
 // How old a kept count the status line still shows, in seconds. A GUESS, a knob: the count feeds one number of the line, and
 // a refresh each ten seconds would else rank six times a minute.
@@ -41,15 +41,15 @@ pub(super) fn read(common: &Path, now: f64) -> Option<usize> {
 pub(super) fn write(common: &Path, count: usize, now: f64) {
     let file = common.join(FILE);
     let row = format!("{} {count} {}\n", now.floor(), list(common));
-    let _ = std::fs::create_dir_all(common.join(l7r_base::kept_file::CACHE))
-        .and_then(|()| l7r_os::file_swap::put(&file, row.as_bytes()));
+    let _ = std::fs::create_dir_all(common.join(karo_base::kept_file::CACHE))
+        .and_then(|()| karo_os::file_swap::put(&file, row.as_bytes()));
 }
 
 // The ranking `r` just made: its count kept under `common` where no run list or designated work stands, since either
 // counts by its own rule.
 pub fn ranked(common: &Path, r: &Ranking) {
     if pool_hold::run::read(common).is_none() {
-        write(common, super::queued::of(r).len(), l7r_os::iso::now());
+        write(common, super::queued::of(r).len(), karo_os::iso::now());
     }
 }
 
@@ -58,10 +58,10 @@ pub fn ranked(common: &Path, r: &Ranking) {
 #[must_use]
 pub fn queued(clone: &Path, logs: &Reading) -> usize {
     let common = logs.common();
-    if let Some(n) = read(common, l7r_os::iso::now()) {
+    if let Some(n) = read(common, karo_os::iso::now()) {
         return n;
     }
     let n = super::queued::queued(clone, logs).len();
-    write(common, n, l7r_os::iso::now());
+    write(common, n, karo_os::iso::now());
     n
 }

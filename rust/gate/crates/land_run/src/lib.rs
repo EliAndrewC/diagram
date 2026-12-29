@@ -1,4 +1,4 @@
-// `l7r-gate land <feature> "<T1 [T2 ...]>"` (`make land F=<feature> T="<T1 [T2 ...]>" NOTE="<what was verified>"`, and `make
+// `karo-gate land <feature> "<T1 [T2 ...]>"` (`make land F=<feature> T="<T1 [T2 ...]>" NOTE="<what was verified>"`, and `make
 // land-batch`, the same command) lands one task or several, of one feature or of several (`make land F="461 462" T="461:T01
 // 462:T01"`, [`groups`]), with one gate and one push. It ticks no task's box: a box ticks inside the hand-in that carries its
 // work ([`ticks`]).
@@ -48,7 +48,7 @@ pub use cheap::{gate_row, push_row, push_rows, Pass};
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -57,17 +57,17 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::{
+use karo_gate_core::Reply;
+use karo_gate_land_base::{
     branches, common_dir, io, name_of, run_target, scratch_tree, unfinished, MARK,
 };
-use l7r_gate_land_carry::carry;
-use l7r_gate_land_filing::file_staged;
+use karo_gate_land_carry::carry;
+use karo_gate_land_filing::file_staged;
 
 // The variable that ends a landing after its first pass ([`Land`]'s `first_pass_only`), which the lane sets.
-pub const FIRST_PASS: &str = "L7R_LAND_FIRST_PASS";
+pub const FIRST_PASS: &str = "KARO_LAND_FIRST_PASS";
 // How the landing's stop on the claims round opens, in both its wordings (`claims_wait.rs`, `claims_stop_line`): the lane reads a
 // stop that opens so as the fault of no change in its batch.
 pub const CLAIMS_STOPPED: &str = "land: the gates are green, but the claims round ";
@@ -89,7 +89,7 @@ impl Clock for RealClock {
         std::time::Instant::now()
     }
     fn sleep(&self, d: Duration) {
-        l7r_os::arena::settle();
+        karo_os::arena::settle();
         std::thread::sleep(d);
     }
 }
@@ -104,7 +104,7 @@ const USAGE: &str =
 pub struct Land {
     // The repository root, and the environment its guards read: a test's own, never the exports of the session that runs it.
     pub root: Rooted,
-    // The gate tree's `scripts/` (`L7R_GATE_TREE`, which `l7r-gate.sh` sets; the root's where unset).
+    // The gate tree's `scripts/` (`KARO_GATE_TREE`, which `karo-gate.sh` sets; the root's where unset).
     pub scripts: PathBuf,
     pub make: String,
     // What the landing has exported since it started, handed to every command it runs after.
@@ -128,7 +128,7 @@ pub struct Land {
     pub boxes: bool,
     // `ARBITER_OK` set: the red-gate tripwire's hold not asked.
     arbiter_ok: bool,
-    // `L7R_LAND_FIRST_PASS` set: the landing ends after its first pass - clean, exit 0 with nothing gated or pushed; refused, its
+    // `KARO_LAND_FIRST_PASS` set: the landing ends after its first pass - clean, exit 0 with nothing gated or pushed; refused, its
     // rows as ever. The lane asks for this before the gate of a batch whose tier review is red, and when it asks a refused set
     // again on `develop`. `make done` alone asks none of the first pass's questions, so without it a red batch's refusals would
     // first show after its one fix-up was spent.
@@ -154,13 +154,13 @@ pub struct Land {
     // The spec directories of the groups the first pass ruled ready to land beside another started task ([`ready`]): the push is
     // told each.
     pub ready: RefCell<Vec<PathBuf>>,
-    // The group the push names (`SPECIFY_FEATURE`, `L7R_LAND_TICKS`, and by plain ids in `L7R_LAND_READY`; [`groups`]): the first
+    // The group the push names (`SPECIFY_FEATURE`, `KARO_LAND_TICKS`, and by plain ids in `KARO_LAND_READY`; [`groups`]): the first
     // one ruled ready, else the first.
     primary: std::cell::Cell<usize>,
     // The hand-in base while the first pass runs in its hand-in mode ([`Pass::HandIn`]): the delta is the working tree against
     // it, and the records the pass writes are left uncommitted in the tree. `None` outside that pass.
     pub hand_in: RefCell<Option<String>>,
-    // The message the hand-in's commit will carry, told to the gates as `l7r_gate_core::pending_message::VAR`, so an `Occasion:`
+    // The message the hand-in's commit will carry, told to the gates as `karo_gate_core::pending_message::VAR`, so an `Occasion:`
     // line in `MSG` answers the review gate before the commit exists. Empty outside a hand-in's first pass.
     pub pending_message: RefCell<String>,
     // The variables no command it runs inherits ([`Land::own_tools`]); empty but there.
@@ -170,11 +170,11 @@ pub struct Land {
 // The launcher's variables that send a call to another tree's tool build, never its own: the shared build named fresh, develop's
 // tools asked by a runner, the binary there is run stale, and none built.
 pub const TOOL_PINS: [&str; 5] = [
-    "L7R_GATE_FRESH",
-    "L7R_GATE_PRINT_FRESH",
-    "L7R_GATE_TOOLS",
-    "L7R_GATE_STALE_OK",
-    "L7R_GATE_NO_BUILD",
+    "KARO_GATE_FRESH",
+    "KARO_GATE_PRINT_FRESH",
+    "KARO_GATE_TOOLS",
+    "KARO_GATE_STALE_OK",
+    "KARO_GATE_NO_BUILD",
 ];
 
 impl Land {
@@ -197,7 +197,7 @@ impl Land {
             claims_poll: Duration::from_secs_f64(CLAIMS_POLL_S),
             clock: std::rc::Rc::new(RealClock),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
-            slots: l7r_lane::compiler_places::dir(Path::new(&root.var("HOME"))),
+            slots: karo_lane::compiler_places::dir(Path::new(&root.var("HOME"))),
             meminfo: PathBuf::from("/proc/meminfo"),
             cpus: memory::cpus_online(Path::new("/sys/devices/system/cpu/online")),
             boxes: set(root, "LAND_BOXES"),
@@ -234,7 +234,7 @@ impl Land {
 
     // The landing of `tree` judged by `tree`'s own `scripts/` and its own tool build, with none of [`TOOL_PINS`] inherited by
     // what it runs. The first pass over a batch's fix-up runs so: its process is started with the coordinator's tools
-    // (`L7R_GATE_TREE`, `L7R_GATE_STALE_OK`), whose push table can hold a check the batch does not carry and would refuse the
+    // (`KARO_GATE_TREE`, `KARO_GATE_STALE_OK`), whose push table can hold a check the batch does not carry and would refuse the
     // batch by it.
     #[must_use]
     pub fn own_tools(tree: &Path) -> Self {
@@ -268,26 +268,26 @@ impl Land {
 
     // A tool of the gate tree's `scripts/`, else of the running build's.
     fn script(&self, rel: &str) -> String {
-        l7r_os::kept_build::script(self.gate_tree(), &format!("scripts/{rel}"))
+        karo_os::kept_build::script(self.gate_tree(), &format!("scripts/{rel}"))
             .to_string_lossy()
             .into_owned()
     }
 
-    // `scripts/gates/l7r-gate.sh`.
+    // `scripts/gates/karo-gate.sh`.
     pub fn gate(&self) -> String {
-        self.script("gates/l7r-gate.sh")
+        self.script("gates/karo-gate.sh")
     }
 
     // A command from the clone, with what the landing has exported. The landing's freed memory is given back first, since it
     // waits on each command, some of them for minutes.
     pub fn command(&self, cmd: &[&str]) -> Command {
-        l7r_os::arena::settle();
+        karo_os::arena::settle();
         let mut c = Command::new(cmd[0]);
         c.args(&cmd[1..]).current_dir(&self.root);
         for k in self.unset {
             c.env_remove(k);
         }
-        l7r_os::kept_build::serve(&mut c, self.gate_tree());
+        karo_os::kept_build::serve(&mut c, self.gate_tree());
         for (k, v) in self.exported.borrow().iter() {
             c.env(k, v);
         }
@@ -304,11 +304,11 @@ impl Land {
     pub fn run(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<(i32, String), String> {
         let mut c = self.command(cmd);
         c.envs(env.iter().copied());
-        l7r_os::spawn::unquoted(&mut c);
+        karo_os::spawn::unquoted(&mut c);
         // git reads nothing here from the caller's stdin, which a command of another program may
-        let out = match (cmd[0], l7r_os::spawn::answered(&c, "")) {
+        let out = match (cmd[0], karo_os::spawn::answered(&c, "")) {
             (_, Some(given)) => Ok(given),
-            ("git", None) => l7r_os::spawn::output(&mut c),
+            ("git", None) => karo_os::spawn::output(&mut c),
             _ => c.stdin(Stdio::inherit()).output(),
         };
         let out = out.map_err(|e| spawn_error(cmd[0], &e))?;
@@ -349,7 +349,7 @@ impl Land {
         let out = self
             .run(&["git", "diff", "--no-renames", "--name-only", &range], &[])?
             .1;
-        Ok(l7r_text::py_text::split(&out)
+        Ok(karo_text::py_text::split(&out)
             .into_iter()
             .map(str::to_owned)
             .collect())
@@ -361,7 +361,7 @@ impl Land {
         Ok(!engine.is_empty())
     }
 
-    // The port switch's state (`l7r-gate cohort port`): `rust-only` where no landing cohort is owed.
+    // The port switch's state (`karo-gate cohort port`): `rust-only` where no landing cohort is owed.
     fn port(&self) -> Result<String, String> {
         Ok(strip(&self.run(&[&self.gate(), "cohort", "port"], &[])?.1).to_owned())
     }
@@ -407,7 +407,7 @@ impl Land {
         // done commit too, so its change lands with the rest. Where every task is ticked, as a hand-in ticks its own box, the
         // landing goes on with none
         // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
-        let var = self.root.var("L7R_LANE_BATCH");
+        let var = self.root.var("KARO_LANE_BATCH");
         let batch = strip(&var);
         // a box is read in its batch's snapshot too, since the candidate may be built on another
         // base
@@ -516,7 +516,7 @@ impl Land {
     // `PLAN_REVIEW_OK`), but as the gate tree their tools run from, this landing's own (`scripts`' parent).
     fn tick_env(&self) -> impl Fn(&str) -> Option<String> + '_ {
         move |k: &str| {
-            if k == "L7R_GATE_TREE" {
+            if k == "KARO_GATE_TREE" {
                 return Some(self.gate_tree().to_string_lossy().into_owned());
             }
             self.root.opt(k)
@@ -536,7 +536,7 @@ impl Land {
         }
     }
 
-    // Does the delta against the merge base with origin/main only add counter blocks (`l7r-gate cohort counter-only`)?
+    // Does the delta against the merge base with origin/main only add counter blocks (`karo-gate cohort counter-only`)?
     fn counter_only(&self) -> Result<bool, String> {
         Ok(self.run(&[&self.gate(), "cohort", "counter-only"], &[])?.0 == 0)
     }
@@ -588,9 +588,9 @@ impl Land {
     }
 }
 
-// `cmd` run with its output passed through: how it ended, or how the answer given in its place did ([`l7r_os::spawn::answering`]).
+// `cmd` run with its output passed through: how it ended, or how the answer given in its place did ([`karo_os::spawn::answering`]).
 fn status_of(cmd: &mut Command) -> std::io::Result<std::process::ExitStatus> {
-    match l7r_os::spawn::answered(cmd, "") {
+    match karo_os::spawn::answered(cmd, "") {
         Some(given) => Ok(given.status),
         None => cmd.status(),
     }
@@ -604,7 +604,7 @@ fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
     if rc == 0 && !out.is_empty() {
         return Ok(PathBuf::from(out));
     }
-    l7r_text::layout::common_dir(root)
+    karo_text::layout::common_dir(root)
         .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
 }
 
@@ -661,7 +661,7 @@ fn py_read(path: &Path) -> Result<String, String> {
 
 // The run recorded in the usage log of the working directory's repository.
 fn record(cwd: &Path, code: i32) {
-    l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
+    karo_base::usage::record(cwd, USAGE_LOG_TOOL, "check", karo_base::usage::exited(code));
 }
 
 fn reply(code: i32) -> Reply {
@@ -676,15 +676,15 @@ fn reply(code: i32) -> Reply {
 fn raised(why: &str) -> Reply {
     Reply {
         stdout: String::new(),
-        stderr: format!("Traceback (most recent call last):\n  l7r-gate land\n{why}\n"),
+        stderr: format!("Traceback (most recent call last):\n  karo-gate land\n{why}\n"),
         code: 1,
     }
 }
 
-// The gate tree's scripts (`L7R_GATE_TREE`, which `l7r-gate.sh` sets, else the root), or the tools' where it holds none.
+// The gate tree's scripts (`KARO_GATE_TREE`, which `karo-gate.sh` sets, else the root), or the tools' where it holds none.
 fn scripts_of(root: &Path) -> PathBuf {
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or(root.to_path_buf(), PathBuf::from);
-    l7r_gate_core::program::scripts_for(&tree, std::env::current_exe().ok().as_deref())
+    let tree = std::env::var_os("KARO_GATE_TREE").map_or(root.to_path_buf(), PathBuf::from);
+    karo_gate_core::program::scripts_for(&tree, std::env::current_exe().ok().as_deref())
 }
 
 fn print_line(line: &str) {
@@ -703,7 +703,7 @@ pub fn finish(done: Result<i32, String>, cwd: &Path) -> Reply {
     }
 }
 
-// `l7r-gate land <feature> "<T1 [T2 ...]>"` (the note from `$LAND_NOTE`) and `l7r-gate land --stop`. The landing prints as it
+// `karo-gate land <feature> "<T1 [T2 ...]>"` (the note from `$LAND_NOTE`) and `karo-gate land --stop`. The landing prints as it
 // goes, so the reply carries only its exit code, or its error. `cwd` is the process's working directory, where the run is
 // recorded.
 #[must_use]
@@ -716,7 +716,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
     let done = if args == ["--stop"] {
         stop::stop(
-            &l7r_gate_task_base::place::repo_root(cwd),
+            &karo_gate_task_base::place::repo_root(cwd),
             Path::new("/proc"),
             &mut print_line,
             hold,
@@ -737,7 +737,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
 // `T=`'s task ids, split on commas and whitespace: the one reading every use of the list takes, so `T="T1,T2"` is two tasks
 // everywhere.
 fn task_ids(t: &str) -> Vec<String> {
-    l7r_text::py_text::split(&t.replace(',', " "))
+    karo_text::py_text::split(&t.replace(',', " "))
         .into_iter()
         .map(str::to_owned)
         .collect()
@@ -770,9 +770,9 @@ pub fn main_held(
 ) -> Result<i32, String> {
     let tasks = args.get(1).map_or_else(Vec::new, |t| task_ids(t));
     // An empty `T=` is a lane batch whose every hand-in completes no task: its work lands and nothing is ticked. It is taken only
-    // under `L7R_LANE_BATCH` in the lane's tree (the route below); anywhere else it is the usage refusal
+    // under `KARO_LANE_BATCH` in the lane's tree (the route below); anywhere else it is the usage refusal
     // PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone
-    let tickless = tasks.is_empty() && !strip(&base.var("L7R_LANE_BATCH")).is_empty();
+    let tickless = tasks.is_empty() && !strip(&base.var("KARO_LANE_BATCH")).is_empty();
     if args.len() != 2 || (tasks.is_empty() && !tickless) {
         eprintln!("{USAGE}");
         return Ok(2);
@@ -780,8 +780,8 @@ pub fn main_held(
     // from here on a stopped landing stops the runs it started
     catch_term();
     // from here every exit is a landing's, refused or not, and writes an `end` line
-    let began = l7r_event_log::guards::event_log_hooks::began();
-    let root = base.at(l7r_gate_task_base::place::repo_root(cwd));
+    let began = karo_event_log::guards::event_log_hooks::began();
+    let root = base.at(karo_gate_task_base::place::repo_root(cwd));
     let refused = |code: i32| {
         let make = run_target(Path::new("/proc"), std::process::id());
         // filed in the first feature `F=` names, since it may name several
@@ -803,8 +803,8 @@ pub fn main_held(
     };
     let mut found = Vec::new();
     for (feature, own) in parsed {
-        let Some(d) = l7r_gate_task_base::place::spec_dir(&root, &feature)
-            .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        let Some(d) = karo_gate_task_base::place::spec_dir(&root, &feature)
+            .filter(|d| karo_records::features::spec_dir::has_tasks(d))
         else {
             eprintln!(
                 "land: no single feature {feature} with a task under {}",

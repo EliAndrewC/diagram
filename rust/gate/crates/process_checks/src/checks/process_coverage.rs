@@ -1,4 +1,4 @@
-// `l7r-gate check process-coverage [ROOT]`: the process reviewer notes and the list of them kept whole.
+// `karo-gate check process-coverage [ROOT]`: the process reviewer notes and the list of them kept whole.
 //
 // Everything the GM's notes for the process reviewer ask for is to be answered, so nothing in them may be lost on the way. Each item of the
 // notes - each quoted GM passage, and each headed section holding none - therefore carries a written id and one row of
@@ -6,14 +6,14 @@
 // note stands is no part of either: that is a mark, kept in the shared store of `make note-mark`, which this check does not read.
 //
 // What is read: the notes (`notes.rs`: blocks closed, ids placed); the ledger (`ledger.rs`: the rows and their fields); and the ledger at
-// the base - `L7R_DELTA_BASE` at a hand-in, else the merge base of HEAD with `develop`; with none there, no ratchet. It runs in `make
+// the base - `KARO_DELTA_BASE` at a hand-in, else the merge base of HEAD with `develop`; with none there, no ratchet. It runs in `make
 // quick`, in the push's table and in `make file-staged` where a filing changes the notes or the ledger (the `land_filing` crate's
 // `file_staged/coverage.rs`, which hands [`judge`] the filed commit's files and `staging`'s ledger as the base). A run is recorded by
 // `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::spec_dir::found;
+use karo_gate_core::spec_dir::found;
 
 use super::{git_text, Outcome};
 
@@ -117,7 +117,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
 
 // The ledger at the base: the hand-in's named base, else the merge base of HEAD with `develop`; none where there is none.
 fn base_ledger(root: &Path) -> Option<String> {
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     let spec = format!("{}:{LEDGER}", base.trim());
     if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
         return None;
@@ -129,7 +129,7 @@ fn base_ledger(root: &Path) -> Option<String> {
 #[must_use]
 pub fn cli(args: &[String]) -> Outcome {
     if args.len() > 1 || args.first().is_some_and(|a| a.starts_with("--")) {
-        return Outcome::usage("usage: l7r-gate check process-coverage [ROOT]\n");
+        return Outcome::usage("usage: karo-gate check process-coverage [ROOT]\n");
     }
     let root = PathBuf::from(args.first().map_or(".", String::as_str));
     let read = |p: &str| std::fs::read_to_string(root.join(found(&root, p))).ok();

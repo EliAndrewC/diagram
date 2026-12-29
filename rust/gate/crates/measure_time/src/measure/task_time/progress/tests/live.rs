@@ -4,7 +4,7 @@
 use super::*;
 
 // Builder `xxxxxxxx1` of T1 with a background `make builder-checks` launched at 20:28; `extra` lines after it.
-fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_os::tempdir::TempDir {
+fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> karo_os::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let mut lines = vec![
         agent(
@@ -31,7 +31,7 @@ fn shells(tag: &str, extra: &[Value], queued: Option<&str>) -> l7r_os::tempdir::
         ),
     ];
     lines.extend_from_slice(extra);
-    put(&d, "root/.git/l7r-events/451-x.jsonl", &lines);
+    put(&d, "root/.git/karo-events/451-x.jsonl", &lines);
     crate::layout_world::coordinator_of(&d.join("root"));
     if let Some(t) = queued {
         let note = json!({"type": "attachment", "agentId": "xxxxxxxx1", "timestamp": at(t), "attachment": {"type": "queued_command",

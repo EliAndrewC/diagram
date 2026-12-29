@@ -24,15 +24,15 @@
 // further one (`super::restart`), and the end wakes no one while it reads. A brief that starts no builder puts the report back
 // and says why in the end's waking line, and the session briefs the task by hand.
 //
-// Which handoffs are named is a decision that no measurement backs: every `.md` of `l7r-handoffs/` written since the task's last
+// Which handoffs are named is a decision that no measurement backs: every `.md` of `karo-handoffs/` written since the task's last
 // dispatch and named for one of its ids (`T16-<agent id>.md`, as the context cap's exit names one, or `477-T16-build.md`, as a
 // build half does), and the one its builder left under its session's id alone, found by its last words or by that id
 // (`last_words`).
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_task_base::run_held;
-use l7r_queue::handout::idle::{outside::left_aside, turned_back};
+use karo_gate_task_base::run_held;
+use karo_queue::handout::idle::{outside::left_aside, turned_back};
 use serde_json::{json, Value};
 
 use super::{dispatched, launch, one_path, restart, started, RESUMES};
@@ -104,7 +104,7 @@ pub fn again(
     (lines, d): (&[Value], &Value),
     text: Option<&str>,
 ) -> Again {
-    let since = d["utc"].as_str().and_then(l7r_os::iso::parse);
+    let since = d["utc"].as_str().and_then(karo_os::iso::parse);
     let refused =
         text.is_some_and(|t| turned_back::left_to_session(common, t, since.unwrap_or(0.0)));
     if refused || !holds(common, d) {
@@ -121,7 +121,7 @@ pub fn again(
     }
     let (Some(_), Some(run), Some(program)) = (
         d["cmd"].as_str(),
-        l7r_lane::pool_hold::run::dispatching(common),
+        karo_lane::pool_hold::run::dispatching(common),
         crate::dispatch::program(env, crate::gate::exe().is_none()),
     ) else {
         return Again::No;
@@ -190,7 +190,7 @@ pub(super) fn brief(
     let open = last_words::open([&final_message(d), &wrote], !handoffs.is_empty());
     let mut line = resume_line(d, kept.as_deref(), &handoffs, (n, on));
     let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
-    let pool = l7r_text::builder_pool::read(common);
+    let pool = karo_text::builder_pool::read(common);
     let taken = pool.iter().find(|t| t.tree == tree);
     line.push_str(&taken.map_or_else(String::new, |t| last_check::line(tree, &t.since, open)));
     // on the account its first start was given, where it was given one
@@ -229,11 +229,11 @@ pub(super) fn hold_names(name: &str) -> Vec<String> {
 
 // The session's hold of the task of dispatch `d`: its words, and how it is lifted; none where none stands.
 fn hold(common: &Path, d: &Value) -> Option<String> {
-    let held = l7r_lane::pool_hold::read_at_work(common);
+    let held = karo_lane::pool_hold::read_at_work(common);
     let names = hold_names(d["task"].as_str().unwrap_or_default());
     let h = names
         .iter()
-        .find_map(|n| l7r_lane::pool_hold::holding(&held, n))?;
+        .find_map(|n| karo_lane::pool_hold::holding(&held, n))?;
     if let Some(c) = &h.covers {
         // a brief by hand lifts no category
         return Some(format!(
@@ -288,7 +288,7 @@ pub(super) fn holds(common: &Path, d: &Value) -> bool {
         words.next().unwrap_or_default(),
     );
     let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
-    l7r_text::builder_pool::read(common).iter().any(|t| {
+    karo_text::builder_pool::read(common).iter().any(|t| {
         t.tree == tree
             && t.feature == feature
             && ids.split(',').all(|i| t.tasks.iter().any(|x| x == i))
@@ -323,7 +323,7 @@ fn final_message(d: &Value) -> String {
 }
 
 // The handoffs left by the builders of `tries`, one task's dispatches oldest first, sorted. They are each `.md` of
-// `l7r-handoffs/` written since the first was sent and named `<id>-...` or `<feature>-<id>-...` for one of the task's ids, or for
+// `karo-handoffs/` written since the first was sent and named `<id>-...` or `<feature>-<id>-...` for one of the task's ids, or for
 // the session that last worked in its tree; and the one each builder's final message names last.
 pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
     let common = at.common;
@@ -340,12 +340,12 @@ pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
         words.next().unwrap_or_default(),
         words.next().unwrap_or_default(),
     );
-    let since = l7r_os::iso::parse(&since).unwrap_or(0.0);
+    let since = karo_os::iso::parse(&since).unwrap_or(0.0);
     let ours = |f: &str| {
         ids.split(',')
             .any(|i| f.starts_with(&format!("{i}-")) || f.starts_with(&format!("{feature}-{i}-")))
     };
-    let dir = std::fs::read_dir(common.join("l7r-handoffs"));
+    let dir = std::fs::read_dir(common.join("karo-handoffs"));
     let mut found: Vec<PathBuf> = dir
         .into_iter()
         .flatten()

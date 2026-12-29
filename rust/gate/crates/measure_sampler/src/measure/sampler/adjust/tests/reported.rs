@@ -6,13 +6,13 @@ use serde_json::json;
 
 use super::super::{Adjuster, MEM_UP_S};
 use super::{append, pool_with, wait_line};
-use l7r_lane::builder_auto;
+use karo_lane::builder_auto;
 
 // Would catch either reading put back among those that decide, or left out of what a step records.
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn high_host_io_and_slot_waits_step_nothing_down_hold_no_step_up_and_stand_in_its_figures() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-reported");
+    let dir = karo_os::tempdir::TempDir::new("adjust-reported");
     let common = dir.join("git");
     pool_with(&common, &["c-t1"]);
     // 2026-11-26T12:00:00Z
@@ -25,7 +25,7 @@ fn high_host_io_and_slot_waits_step_nothing_down_hold_no_step_up_and_stand_in_it
     assert_eq!(a.after(&common, &mut row(0.1), t, 5, 10), None);
     // one tree waiting on a build slot throughout
     append(
-        &common.join("l7r-events/461-landing-lane.jsonl"),
+        &common.join("karo-events/461-landing-lane.jsonl"),
         &wait_line(
             "c-t1",
             "2026-11-26T12:00:00Z",

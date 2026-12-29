@@ -67,7 +67,7 @@ fn each_transcript_gives_its_task_head_past_the_harness_frame() {
             (r.code, r.stderr.as_str()),
             (
                 2,
-                "usage: l7r-gate measure prompt-head <transcript.jsonl> ...\n"
+                "usage: karo-gate measure prompt-head <transcript.jsonl> ...\n"
             )
         );
     }

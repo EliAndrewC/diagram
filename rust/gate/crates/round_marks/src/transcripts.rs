@@ -31,7 +31,7 @@ fn index(base: &Path) -> HashMap<String, PathBuf> {
         .flat_map(|sub| std::iter::once(sub.clone()).chain(listed(&sub.join("workflows"))))
         .flat_map(|dir| listed(&dir))
         .collect();
-    l7r_gate_core::record::bundle::sort_paths(&mut found);
+    karo_gate_core::record::bundle::sort_paths(&mut found);
     let mut out = HashMap::new();
     for path in found {
         let name = path.file_name().unwrap_or_default().to_string_lossy();

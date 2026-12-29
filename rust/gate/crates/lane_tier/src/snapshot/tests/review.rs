@@ -7,8 +7,8 @@ use super::*;
 
 // The clone's record at `review-tier` `staged-to-develop`.
 pub(super) fn staged_to_develop(w: &World) {
-    let home = l7r_lane_facts::knobs::clone_of(&w.common);
-    l7r_os::testkit::knobs::write(&home, r#"{"review-tier": {"state": "staged-to-develop"}}"#);
+    let home = karo_lane_facts::knobs::clone_of(&w.common);
+    karo_os::testkit::knobs::write(&home, r#"{"review-tier": {"state": "staged-to-develop"}}"#);
 }
 
 fn green() -> Make {
@@ -42,7 +42,7 @@ fn at_staged_to_develop_a_green_snapshot_holds_develop_until_its_review_is_recor
 pub(super) fn record(w: &World, id: &str, text: &str) -> String {
     let reply = w.common.join(format!("{id}.reply"));
     std::fs::write(&reply, text).unwrap();
-    let tree = l7r_lane_facts::knobs::clone_of(&w.common);
+    let tree = karo_lane_facts::knobs::clone_of(&w.common);
     let args = ["record", id, reply.to_str().unwrap()];
     let r = crate::review::cli(&args, &w.common, &tree, "2026-12-13T10:00:00Z");
     assert_eq!(r.code, 0, "{} {}", r.stdout, r.stderr);
@@ -141,7 +141,7 @@ fn a_finding_no_ejection_takes_out_files_one_repair_and_the_snapshot_is_not_run_
         ),
     )
     .unwrap();
-    let tree = l7r_lane_facts::knobs::clone_of(&w.common);
+    let tree = karo_lane_facts::knobs::clone_of(&w.common);
     let args = [
         "record",
         "check-1",

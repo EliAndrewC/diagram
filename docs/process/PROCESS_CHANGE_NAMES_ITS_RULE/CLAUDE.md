@@ -9,7 +9,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   marker in a task's line is.
 - `confirmed_at_the_start`: where the rule a task names was reworded, taken off its card or put on it since the filing, or a rule was
   added near it (one of the same decision, or one cited in the files the task names), the builder's
-  brief points to a file, in a folder that holds no handoff (`l7r-task-rules/`), that gives the rule as its card has it and as it stood. The
+  brief points to a file, in a folder that holds no handoff (`karo-task-rules/`), that gives the rule as its card has it and as it stood. The
   builder then writes `rule-confirmed: <commit> <why it fits>` in the task's file, the commit being the one the file gives, and first names
   another in `rule` where that fits now, before anything is built. A task briefed again is compared with that commit, not its filing. A moved
   task's filing is its first, under the name it had then. Otherwise there is no file and no line in the brief: a new history
@@ -79,7 +79,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   named anew is judged, unless a finding asked for another.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`.
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
-  `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, `DO=bundle-sum` the one
+  `karo-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, `DO=bundle-sum` the one
   that judges its speed-up's sum, and each verdict is kept beside the answers.
 - `hand_fix_judged_at_first_look`: once the fix has been on `develop` for its first look, about an hour, the watchdog starts one `rule-check`, on
   Sonnet, on the process rule of every such fix that is drawn (`one_in_five_judged`) and still unjudged, whatever its answers say. The sums of the landed speed-ups among them go to

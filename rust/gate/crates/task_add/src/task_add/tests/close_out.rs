@@ -2,14 +2,14 @@
 // of it lifts the hold, so that the lane's runner never briefs it first.
 
 use super::*;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md, the findings set aside";
 
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
-    use l7r_lane::pool_hold;
+    use karo_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-close-out");
     task_files(
         &root.join("specs/open/features/9001-x"),
@@ -31,10 +31,10 @@ fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     // it ends by itself a day on, where its close-out never briefs it.
     let day = pool_hold::read(&common)[0].until.unwrap();
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-    let left = day as f64 - l7r_os::iso::now();
+    let left = day as f64 - karo_os::iso::now();
     assert!((86_000.0..=86_400.0).contains(&left), "{left}");
     // the brief's take of a tree lifts it
-    let lifted = l7r_gate_task_tree::go::go(&common, &[id.to_owned()], "9001-x");
+    let lifted = karo_gate_task_tree::go::go(&common, &[id.to_owned()], "9001-x");
     assert!(lifted.contains("lifted"), "{lifted}");
     assert!(pool_hold::read(&common).is_empty());
 

@@ -1,17 +1,17 @@
-// A HOLD THAT ENDS BY ITSELF: `make pool-hold TASKS= ON=`, written here to the pool's hold file and to nothing git tracks (`l7r_lane::pool_hold::on` holds the forms).
+// A HOLD THAT ENDS BY ITSELF: `make pool-hold TASKS= ON=`, written here to the pool's hold file and to nothing git tracks (`karo_lane::pool_hold::on` holds the forms).
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::pool_hold;
-use l7r_queue::builder_queue::hold_on;
+use karo_gate_core::Reply;
+use karo_lane::pool_hold;
+use karo_queue::builder_queue::hold_on;
 
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
 
 // `make pool-hold` with `ON=`: the tasks, the conditions and the reason as given.
 pub(super) fn cli(cwd: &Path, (tasks, on, reason): (&str, &str, &str), utc: &str) -> Reply {
-    if !l7r_base::escape::enough(reason.trim()) {
+    if !karo_base::escape::enough(reason.trim()) {
         return refused(
             "pool-hold: a hold states why - REASON=\"<why it waits, two words or more>\"\n"
                 .to_owned(),

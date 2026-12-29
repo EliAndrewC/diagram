@@ -7,8 +7,8 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_text::builder_pool::Tree;
-use l7r_text::layout::Layout;
+use karo_text::builder_pool::Tree;
+use karo_text::layout::Layout;
 
 use super::stopped::{briefs_of, empty, Stopped};
 use super::PROC;
@@ -29,7 +29,7 @@ pub fn trees(common: &Path, proc: &Path) -> Vec<PathBuf> {
 
 // The set over the coordinator's clone of `common`; none where nothing is designated.
 fn designated_over(common: &Path) -> Option<Set> {
-    l7r_lane::pool_hold::designated::read(common)?;
+    karo_lane::pool_hold::designated::read(common)?;
     designated::standing(&Layout::from_common(common).coordinator())
 }
 
@@ -82,10 +82,10 @@ pub fn left_aside(common: &Path, (feature, tasks): (&str, &[String]), repair: bo
 // of a repair.
 #[must_use]
 pub fn of_repair(common: &Path, root: &Path) -> bool {
-    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
+    let pool = karo_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     let same =
         |t: &Path| t == root || std::fs::canonicalize(t).ok() == std::fs::canonicalize(root).ok();
-    l7r_text::builder_pool::read(common)
+    karo_text::builder_pool::read(common)
         .iter()
         .filter(|t| !t.free() && same(&t.tree))
         .any(|t| {

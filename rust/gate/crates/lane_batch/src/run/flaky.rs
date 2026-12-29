@@ -159,11 +159,11 @@ fn alone_on(
     // the feature the landing's own `make` was given (`land`): the first of the set
     let features = features(todo);
     let spec = spec_of(tree, id, features.first().map_or("", String::as_str))?;
-    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(tree, &spec);
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
+        ("KARO_LANE_BATCH", id),
     ];
     let green = crate::ask::settled(|| (calls.make)(&env), (file, err)) == 0;
     let at = rerun.to_string_lossy().into_owned();

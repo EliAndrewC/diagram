@@ -8,11 +8,11 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Started, Tree};
-use l7r_text::layout::Layout;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Started, Tree};
+use karo_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::super::doors::Doors;
@@ -138,7 +138,7 @@ impl World {
 
     // The lane's open repair r1 of `tasks`, ejecting `sha`.
     pub fn repair(&self, tasks: &[&str], sha: &str) {
-        let lane = self.common.join("l7r-lane");
+        let lane = self.common.join("karo-lane");
         let entry = json!({"utc": "2026-12-13T11:14:34Z", "repair": "r1", "feature": "9001-x", "tasks": tasks, "kind": "fix", "ejected": [sha], "batch": "check-1", "why": "red", "units": ["rust/x test"], "attempt": "/c/a.log"});
         let eject = json!({"utc": "2026-12-13T11:14:34Z", "event": "eject", "batch": "check-1", "change": sha, "repair": "r1", "why": "red"});
         put(&lane, "repairs.jsonl", &format!("{entry}\n"));
@@ -274,7 +274,7 @@ fn reply(out: &str, code: i32) -> Reply {
 
 // A ref's done commit under each name the ref stands for, as `dones` reads it.
 fn done_of((refname, sha, subject): &(String, String, String)) -> Vec<Done> {
-    l7r_lane_facts::ref_names::names(refname)
+    karo_lane_facts::ref_names::names(refname)
         .into_iter()
         .map(|name| Done {
             name,

@@ -3,12 +3,12 @@
 // no task whose prompt names it with its feature; a prompt naming the task bare, which one feature has; and a prompt naming only a
 // scratch file whose text names it with its feature.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -110,7 +110,7 @@ fn world(d: &Path) {
 
 #[test]
 fn the_lines_t25_left_are_placed_by_their_source() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-prompt");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-prompt");
     world(&d);
     let ev = d.join("events");
     put(

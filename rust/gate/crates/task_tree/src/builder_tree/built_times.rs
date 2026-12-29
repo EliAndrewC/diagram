@@ -21,8 +21,8 @@ use std::fs::{metadata, read_to_string, remove_file, rename, write, File};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
-use l7r_text::given_times;
+use karo_os::os_lock::{asked, LOCK_NB, LOCK_SH};
+use karo_text::given_times;
 
 use super::{git, tree_git_dir};
 
@@ -35,7 +35,7 @@ const MADE: [&str; 6] = [
     "build",
     "examples",
     "doc",
-    "l7r-alone",
+    "karo-alone",
 ];
 // How far below the cache a build directory stands at the most: `cover-joined/target/debug`.
 // PROCESS: NONE
@@ -81,7 +81,7 @@ impl Cache {
 
 // A file of the cache written with nothing built: a lock, a turn, a log or a launcher's look at the clock.
 fn idle(name: &str) -> bool {
-    name == ".l7r-turn"
+    name == ".karo-turn"
         || name.starts_with(".store-look")
         || [".lock", ".log", ".looked"]
             .iter()

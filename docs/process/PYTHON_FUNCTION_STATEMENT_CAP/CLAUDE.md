@@ -4,7 +4,7 @@ RETIRED 2026-11-10: the check that held these rules was deleted with the project
 `FUNCTION_SPLIT_BY_STEPS.hundred_line_cap`.
 The rules as decided:
 
-- `statements_capped`: a function past 100 statements, as ruff counts them (`PLR0915`), fails the gate and every push, in `l7r/`,
+- `statements_capped`: a function past 100 statements, as ruff counts them (`PLR0915`), fails the gate and every push, in `karo/`,
   `tests/`, `scripts/`, `pool/` and `tests/hooks/`. The refusal prints both ways out: split it into parts at module or class level (a
   nested function counts in its parent), or, where the body must stay one, `# noqa: PLR0915 <why the body must remain one>` on its
   `def` line, three words or more.

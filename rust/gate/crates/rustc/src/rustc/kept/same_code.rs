@@ -1,5 +1,5 @@
 // A CHANGE OF COMMENTS COMPILES NOTHING IN A BUILDER'S TREE. Cargo judges a crate by its files' times, so a comment written in a file
-// of `l7r_base` compiles that crate and every crate built on it, to the same programs. So a run of the tests that begins in a builder's
+// of `karo_base` compiles that crate and every crate built on it, to the same programs. So a run of the tests that begins in a builder's
 // tree first gives each Rust file whose code is what the last run found (`code::compiled`: comments and white space left out) the time
 // it had then, and cargo finds the crate as it was.
 //
@@ -41,8 +41,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
-use l7r_text::{builder_pool, given_times, layout};
+use karo_os::os_lock::{asked, LOCK_NB, LOCK_SH};
+use karo_text::{builder_pool, given_times, layout};
 
 use super::super::{phase, World};
 use super::blob_ids;
@@ -55,7 +55,7 @@ pub(in crate::rustc) const RECORD: &str = "compiled-code";
 // What the record writes for a thing it does not say.
 const UNSAID: &str = "-";
 // Directories of a build directory that hold no mark of when a unit was begun: not walked.
-const MADE: [&str; 5] = ["deps", "incremental", "build", "examples", "l7r-alone"];
+const MADE: [&str; 5] = ["deps", "incremental", "build", "examples", "karo-alone"];
 // How far below the build directory a profile stands at the most: `cover-joined/target/debug`.
 // PROCESS: NONE
 const DEEP: usize = 3;
@@ -244,7 +244,7 @@ impl Record {
 fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
     let mut git = Command::new("git");
     git.arg("-C").arg(root).args(["cat-file", "--batch"]);
-    let done = l7r_os::spawn::fed(&mut git, ids.join("\n") + "\n");
+    let done = karo_os::spawn::fed(&mut git, ids.join("\n") + "\n");
     let out = done.map(|o| o.stdout).unwrap_or_default();
     let mut rest = out.as_slice();
     let mut next = || {
@@ -275,7 +275,7 @@ fn held<'a>(root: &Path, ids: impl Iterator<Item = &'a String>) -> BTreeSet<Stri
     }
     let mut git = Command::new("git");
     git.arg("-C").arg(root).args(["cat-file", "--batch-check"]);
-    let done = l7r_os::spawn::fed(&mut git, asked);
+    let done = karo_os::spawn::fed(&mut git, asked);
     let out = done.map(|o| o.stdout).unwrap_or_default();
     // `<id> blob <bytes>`, or `<id> missing`
     let known = |line: &str| Some(line.split_once(" blob ")?.0.to_owned());

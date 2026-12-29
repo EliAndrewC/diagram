@@ -81,8 +81,8 @@ fn a_finding_ruled_no_defect_is_settled_not_a_defect_naming_its_ruling() {
     assert!(still, "{quoted}");
 }
 
-fn feature(tag: &str) -> (l7r_os::tempdir::TempDir, String) {
-    let dir = l7r_gate_core::checks::scratch(tag);
+fn feature(tag: &str) -> (karo_os::tempdir::TempDir, String) {
+    let dir = karo_gate_core::checks::scratch(tag);
     let body: Vec<String> = rows().iter().map(ToString::to_string).collect();
     std::fs::write(dir.join("found.jsonl"), body.join("\n") + "\n\n").unwrap();
     let name = dir.display().to_string();
@@ -171,7 +171,7 @@ fn found_refuses_what_it_cannot_do() {
     assert!(got.code == 2 && got.stderr.starts_with("found: refused - one of"));
     std::fs::write(dir.join("found.jsonl"), "{\n").unwrap();
     assert_eq!(cli(&words(&["list", "--feature", &name])).code, 1);
-    let none_dir = l7r_gate_core::checks::scratch("rec-none");
+    let none_dir = karo_gate_core::checks::scratch("rec-none");
     let none = none_dir.join("x").display().to_string();
     assert!(cli(&words(&["list", "--feature", &none]))
         .stdout
@@ -189,7 +189,7 @@ fn found_refuses_what_it_cannot_do() {
         .code,
         2
     );
-    let locked = l7r_gate_core::checks::scratch("rec-locked");
+    let locked = karo_gate_core::checks::scratch("rec-locked");
     std::fs::create_dir(locked.join("found.jsonl")).unwrap();
     assert!(cli(&words(&[
         "list",

@@ -23,7 +23,7 @@ fn batch(l: &Lane, lines: &[(&str, Value)]) -> Batch {
 
 // A fix-up of repair `r` whose brief was put off: its early line, its every `owed` line deferred.
 fn early(r: &str) -> Vec<(&'static str, Value)> {
-    let asked = json!({"batch": "lane-9", "n": 1, "repair": r, "early": true, "attempt": AT, "ref": "refs/l7r/batch/lane-9", FOLDED: "; folded"});
+    let asked = json!({"batch": "lane-9", "n": 1, "repair": r, "early": true, "attempt": AT, "ref": "refs/karo/batch/lane-9", FOLDED: "; folded"});
     let owed =
         json!({"batch": "lane-9", "repair": r, "line": "x", "moved": true, "deferred": true});
     vec![("fixup", asked), ("owed", owed)]
@@ -45,7 +45,7 @@ fn a_fix_up_every_line_of_which_is_deferred_is_briefed_once_its_gate_has_ended_a
     assert!(owed.get("deferred").is_none());
     let said = owed["line"].as_str().unwrap();
     assert!(said.starts_with("lane: batch lane-9's fix-up (repair r1), its gate ended (lib lint) with no builder briefed"), "{said}");
-    assert!(said.contains(&format!("refs/l7r/batch/lane-9 the batch's next attempt: {AT} - brief it: make builder-brief T=T01")), "{said}");
+    assert!(said.contains(&format!("refs/karo/batch/lane-9 the batch's next attempt: {AT} - brief it: make builder-brief T=T01")), "{said}");
     assert!(said.ends_with("; folded"), "{said}");
     assert_eq!(of(&d.common, "move").len(), 1);
     // briefed: a later poll starts no second builder
@@ -55,7 +55,7 @@ fn a_fix_up_every_line_of_which_is_deferred_is_briefed_once_its_gate_has_ended_a
 // At the knob's `session` the early line woke the session already; a fix-up the attempt's end asked was briefed there.
 #[test]
 fn at_the_knob_s_session_or_for_a_fix_up_not_owed_early_the_poll_briefs_nothing() {
-    let t = l7r_os::tempdir::TempDir::new("lane-unbriefed-session");
+    let t = karo_os::tempdir::TempDir::new("lane-unbriefed-session");
     let l = super::super::tests::lane(t.path());
     let end = ("beside", json!({"batch": "lane-9", "attempt": AT}));
     let lines = [early("r1"), vec![end.clone()]].concat();

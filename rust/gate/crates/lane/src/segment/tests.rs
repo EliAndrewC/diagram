@@ -1,10 +1,10 @@
-// `l7r-gate lane segment` on a clone told of (`asks/tests.rs`): an empty clone, a clone with builders, hand-ins and an open batch, each state of
+// `karo-gate lane segment` on a clone told of (`asks/tests.rs`): an empty clone, a clone with builders, hand-ins and an open batch, each state of
 // a promotion and of a batch, and a standing hold.
 
 use std::path::Path;
 
 use crate::asks::tests::{checkout, commit, dated, merge, point, repo, tip};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use crate::lane::tests::ask;
@@ -34,7 +34,7 @@ pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
         &format!("{feature_task}: a hand-in after {}", &n[..8]),
     );
     point(root, &format!("refs/heads/task/{feature}-{task}"), &c);
-    let log = root.join(".git").join(l7r_text::names::POOL_LOG);
+    let log = root.join(".git").join(karo_text::names::POOL_LOG);
     let before = std::fs::read_to_string(&log).unwrap_or_default();
     let line = json!({"utc": "2026-12-05T16:00:00Z", "event": "done", "detail": feature_task, "commit": c, "handed_in": true});
     std::fs::write(&log, format!("{before}{line}\n")).unwrap();
@@ -43,7 +43,7 @@ pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
 
 fn lines(dir: &Path, lines: &[serde_json::Value]) {
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    put(dir, ".git/l7r-lane/lane.jsonl", &text);
+    put(dir, ".git/karo-lane/lane.jsonl", &text);
 }
 
 // `utc`'s 12-hour H:MM, as the value told in `date`'s place gives it.
@@ -89,17 +89,17 @@ fn an_empty_clone_reads_both_queues_empty() {
 // The coordinator's watchdog being down while the lane runs ends the line, and is gone from it once one runs.
 #[test]
 fn a_watchdog_down_while_the_lane_runs_is_shown() {
-    use l7r_lane::lane_wake::{watchdog, CHECK_LOCK, WATCHDOG_LOCK};
+    use karo_lane::lane_wake::{watchdog, CHECK_LOCK, WATCHDOG_LOCK};
     let dir = repo("lane-segment-watchdog");
     let common = dir.path().join(".git");
     // no cap of the account's: one set since the stop below lifts it
-    l7r_text::env::set("USAGE_CAP_DIR", dir.path());
-    put(dir.path(), ".git/l7r-lane/lane.jsonl", "");
+    karo_text::env::set("USAGE_CAP_DIR", dir.path());
+    put(dir.path(), ".git/karo-lane/lane.jsonl", "");
     let wake = json!({"t": 1_797_963_900.0, "event": "wake"});
     watchdog::record(&common, &wake).unwrap();
     let hold = |name: &str| {
-        let lock = l7r_text::names::lane_dir(&common).join(name);
-        l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap()
+        let lock = karo_text::names::lane_dir(&common).join(name);
+        karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap()
     };
     let _runner = hold(CHECK_LOCK);
     let since = local("2026-12-22T18:25:00Z");
@@ -127,7 +127,7 @@ fn a_day_of_too_many_turns_is_said() {
     let with = |commands: u64| {
         let day = json!({"turns": {"command": commands, "gm": 50}, "tokens": 9});
         let state = json!({"days": {today.as_str(): day}});
-        put(dir.path(), ".git/l7r-lane/turns.json", &state.to_string());
+        put(dir.path(), ".git/karo-lane/turns.json", &state.to_string());
         segment(dir.path())
     };
     assert!(!with(250).contains("turns"));
@@ -142,7 +142,7 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     let root = dir.path();
     queued::staged(root);
     // an old done ref on main, landed: counted nowhere
-    point(root, "refs/l7r/done/461-T5", "HEAD");
+    point(root, "refs/karo/done/461-T5", "HEAD");
     let a = hand_in(root, "463 T9");
     let b = hand_in(root, "463 T10");
     point(root, "refs/heads/develop", &b);
@@ -169,10 +169,10 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
         ],
     );
     // a torn line of either stage is skipped
-    let text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap();
+    let text = std::fs::read_to_string(root.join(".git/karo-lane/lane.jsonl")).unwrap();
     put(
         root,
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &format!("{text}{{\"tier\":\"check\",\n{{\"batch\":\"lane-\n"),
     );
     // no batch id, the state in parentheses, the gate running beside the owed review; validation's queue is T10 on `develop`
@@ -586,7 +586,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
     // `fixed` or `voided` line, and another batch's reply does not count
     put(
         root,
-        ".git/l7r-lane/findings.jsonl",
+        ".git/karo-lane/findings.jsonl",
         &format!(
             "{}\n{}\n",
             json!({"event": "reviewed", "batch": "lane-7", "verdict": "FINDINGS"}),
@@ -597,7 +597,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
     assert!(segment(root).ends_with(" (gate)\n"));
     put(
         root,
-        ".git/l7r-lane/findings.jsonl",
+        ".git/karo-lane/findings.jsonl",
         &format!(
             "{}\n",
             json!({"event": "reviewed", "batch": "lane-70", "verdict": "CLEAR"})
@@ -619,7 +619,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
     assert!(segment(root).ends_with(" · validation queue empty\n"));
     put(
         root,
-        ".git/l7r-lane/hold.json",
+        ".git/karo-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
     assert!(segment(root).ends_with(&format!(" · {}\n", held_off())));
@@ -638,7 +638,7 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
     assert!(segment(root).ends_with(" · validation: 1 queued\n"));
     put(
         root,
-        ".git/l7r-lane/hold.json",
+        ".git/karo-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
     assert!(segment(root).ends_with(&format!(" · {}, 1 queued\n", held_off())));
@@ -650,7 +650,7 @@ fn pool_log(dir: &Path, lines: &[serde_json::Value]) {
     put(dir, ".git/builder-pool.log", &text);
 }
 
-// A line of the tier review's replies (`l7r-lane/findings.jsonl`), not of the lane's log: marked by [`REPLY`].
+// A line of the tier review's replies (`karo-lane/findings.jsonl`), not of the lane's log: marked by [`REPLY`].
 fn reply(mut v: serde_json::Value) -> serde_json::Value {
     v[REPLY] = json!(true);
     v
@@ -761,7 +761,7 @@ fn lane_214_reads_its_review_ended_at_its_reply_and_each_gate_run_after_the_firs
             l.as_object_mut().unwrap().remove(REPLY);
             found.push_str(&l.to_string());
             found.push('\n');
-            put(root, ".git/l7r-lane/findings.jsonl", &found);
+            put(root, ".git/karo-lane/findings.jsonl", &found);
         } else {
             lane.push(line.clone());
         }

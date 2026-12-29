@@ -25,7 +25,7 @@
 // guard that shared the file would each write over the other's, and a poll would parse megabytes to be told that nothing changed.
 //
 // WHAT A RUNNER KEEPS LAPSES [`HELD_SECS`] after its ranking was made, whatever the print says. A `git` read that fails reads as an empty
-// answer (`l7r_records::features::tasks::blobs`), which no print tells from a true one: kept till an input moved, it left trees idle.
+// answer (`karo_records::features::tasks::blobs`), which no print tells from a true one: kept till an input moved, it left trees idle.
 // The lapse bounds as well any input the print misses. It costs a ranking a minute at most, and only while a tree or a light place stands
 // free: with none, the runner's walk ends before it ranks, and its notices ask for no ranking.
 
@@ -37,10 +37,10 @@ use serde::{Deserialize, Serialize};
 
 use super::Ranking;
 use crate::builder_queue::Verdict;
-use l7r_lane_facts::runner;
+use karo_lane_facts::runner;
 
 // The kept ranking under the git common directory: its print's line, then the ranking's.
-pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
+pub const FILE: &str = "karo-cache/pool-idle-ranking.json";
 
 // How recently a printed file may have been written for the print to be kept, in seconds: a write in the same timestamp tick as
 // the print (the kernel's coarse clock, a few milliseconds) could leave a file's times and size as printed, so a print whose
@@ -63,17 +63,17 @@ pub const COMMON: &[&str] = &[
     "builder-pool.log",
     "pool-clone-refused.json",
     "pool-hold.json",
-    l7r_lane::pool_hold::category::FILE,
-    l7r_lane::pool_hold::designated::FILE,
+    karo_lane::pool_hold::category::FILE,
+    karo_lane::pool_hold::designated::FILE,
     super::forms::FILE,
     "pool-priority.json", // a priority set or ended ranks afresh
     "sched-pass.json",
     "set-downs.jsonl",
     "task-starts.jsonl",
-    "l7r-lane/lane.jsonl",
-    "l7r-lane/repairs.jsonl",
-    "l7r-lane/hold.json",
-    "l7r-lane/findings.jsonl",
+    "karo-lane/lane.jsonl",
+    "karo-lane/repairs.jsonl",
+    "karo-lane/hold.json",
+    "karo-lane/findings.jsonl",
     "logs/refs/remotes/origin/main",
     "worktrees", // a paperwork tree made or dropped (`closing`)
 ];
@@ -108,14 +108,17 @@ thread_local! {
 pub fn land_lines(common: &Path, log: &Path) -> String {
     let text = landed(common, log);
     LANDS.with_borrow_mut(|l| {
-        l.push((log.to_path_buf(), l7r_base::kept_file::fnv(text.as_bytes())));
+        l.push((
+            log.to_path_buf(),
+            karo_base::kept_file::fnv(text.as_bytes()),
+        ));
     });
     text
 }
 
 // [`land_lines`]' read.
 fn landed(common: &Path, log: &Path) -> String {
-    l7r_base::kept_file::text_kept(log, common, &[r#""src":"land""#])
+    karo_base::kept_file::text_kept(log, common, &[r#""src":"land""#])
 }
 
 // Said by a reader of a hold that lapses at `t` (epoch seconds) by the clock alone (`super::early`): the ranking under way is
@@ -190,7 +193,7 @@ fn crates(p: &Path, dir: bool) -> bool {
 
 // Every ref with its value and the tree it is checked out in; none where git gives no answer.
 fn refs(common: &Path) -> Option<String> {
-    let out = l7r_os::spawn::output(
+    let out = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
@@ -206,9 +209,9 @@ fn refs(common: &Path) -> Option<String> {
 
 // GUARD_EDIT_OK: feature 511 T23 - the correctness tier's supervisor added, its runner starting the builders
 // Whether the lane's runner, the correctness tier's and the supervisor of each hold their locks: a runner its supervisor restarts is
-// read as one living (`l7r_lane::lane_wake::dispatcher_lives`).
+// read as one living (`karo_lane::lane_wake::dispatcher_lives`).
 fn locks(common: &Path) -> [bool; 4] {
-    use l7r_lane::lane_wake as w;
+    use karo_lane::lane_wake as w;
     let all = [
         runner::RUNNER_LOCK,
         w::CHECK_LOCK,
@@ -264,7 +267,7 @@ pub struct Print {
     refs: Option<String>,
     locks: [bool; 4],
     lapsed: Vec<String>,
-    // The repairs whose brief is under way (`l7r_lane::lane_wake::briefing`): the runner's own until it ends, and no log says so.
+    // The repairs whose brief is under way (`karo_lane::lane_wake::briefing`): the runner's own until it ends, and no log says so.
     #[serde(default)]
     briefings: Vec<String>,
     // When a hold the ranking read lapses by the clock alone ([`lapses_at`]: a task held off as too early), epoch seconds.
@@ -282,7 +285,7 @@ impl Print {
     pub fn take(clone: &Path, common: &Path, now: u64) -> Self {
         let mut paths = Vec::new();
         // each folder features stand in, the lookup's list, so a feature's files are walked as deep, open or closed
-        for home in l7r_records::features::spec_dir::folders() {
+        for home in karo_records::features::spec_dir::folders() {
             walk(&clone.join(home), 3, &|_, _| true, &mut paths);
         }
         walk(&clone.join("rust"), usize::MAX, &crates, &mut paths);
@@ -290,7 +293,7 @@ impl Print {
             walk(&clone.join(d), 1, &|_, _| true, &mut paths);
         }
         paths.extend(
-            l7r_text::makefile::files(clone)
+            karo_text::makefile::files(clone)
                 .iter()
                 .map(|f| clone.join(f)),
         );
@@ -302,7 +305,7 @@ impl Print {
             refs: refs(common),
             locks: locks(common),
             lapsed: lapsed(common, now),
-            briefings: l7r_lane::lane_wake::briefing::under_way(common),
+            briefings: karo_lane::lane_wake::briefing::under_way(common),
             lapses: None,
             lands: Vec::new(),
             paths: paths
@@ -324,11 +327,11 @@ impl Print {
             && self.lapsed == lapsed(common, now)
             && self.lapses.is_none_or(|t| now < t)
             && self.locks == locks(common)
-            && self.briefings == l7r_lane::lane_wake::briefing::under_way(common)
+            && self.briefings == karo_lane::lane_wake::briefing::under_way(common)
             && self
                 .lands
                 .iter()
-                .all(|(log, h)| l7r_base::kept_file::fnv(landed(common, log).as_bytes()) == *h)
+                .all(|(log, h)| karo_base::kept_file::fnv(landed(common, log).as_bytes()) == *h)
             && self.refs.is_some()
             && self.refs == refs(common)
     }
@@ -365,7 +368,7 @@ fn write(file: &Path, print: &Print, ranking: &Ranking) {
     let _ = text.map_err(std::io::Error::from).and_then(|t| {
         file.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| l7r_os::file_swap::put(file, t.as_bytes()))
+            .and_then(|()| karo_os::file_swap::put(file, t.as_bytes()))
     });
 }
 
@@ -373,7 +376,7 @@ fn write(file: &Path, print: &Print, ranking: &Ranking) {
 // every input still reads as its print does, else ranked afresh and kept with the print taken before it. Under a runner's sweep, the one
 // that sweep made ([`super::sweep`]).
 #[must_use]
-pub fn ranked(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
+pub fn ranked(clone: &Path, logs: &karo_lane::lane_wake::Reading) -> Ranking {
     super::sweep::ranked(clone, logs, || {
         ranked_by(clone, || {
             let r = super::ranked_in(clone, "", logs);
@@ -385,7 +388,11 @@ pub fn ranked(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
 
 // [`ranked`], its fresh ranking `rank`'s.
 pub fn ranked_by(clone: &Path, rank: impl FnOnce() -> Ranking) -> Ranking {
-    ranked_by_as(clone, WALKING.get() || l7r_lane::lane_log::tail::on(), rank)
+    ranked_by_as(
+        clone,
+        WALKING.get() || karo_lane::lane_log::tail::on(),
+        rank,
+    )
 }
 
 // [`ranked_by`], the ranking kept in this thread's memory where `held` (a lane's runner, which keeps its logs so too) and else at
@@ -396,7 +403,7 @@ pub fn ranked_by_as(clone: &Path, held: bool, rank: impl FnOnce() -> Ranking) ->
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_os::iso::now() as u64;
+    let now = karo_os::iso::now() as u64;
     ranked_at(clone, held, now, rank)
 }
 
@@ -462,7 +469,7 @@ pub fn verdict(
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_os::iso::now() as u64;
+    let now = karo_os::iso::now() as u64;
     let kept = HELD.with_borrow(|h| {
         let h = h.as_ref()?;
         let (_, v) = h.walked.as_ref().filter(|(g, _)| g == ground)?;

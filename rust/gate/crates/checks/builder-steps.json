@@ -232,7 +232,7 @@
       "step": "builder-checks: check feature-sets",
       "does": "where the work changes a Cargo.toml under rust/, reads every manifest there as it is and as it was at the base, and refuses a library the change gives a second feature set; anywhere else, two git questions and no program",
       "catches": "a feature named in one crate's manifest that has a library, and every crate above it, compiled a second time in each test run after it",
-      "seen": "3 of the 123 commits that changed a manifest on develop from 2026-12-18 to 2026-12-25 split a library (5ff39574e0, 053eceb51a, ed1be910c2, all in the last two days, since more crates share the guard's libraries); the rule asked of each commit against its parent. All three reached develop and stood 19.4, 16.8 and 5.2 hours. Second builds of the last: 83 minutes in 11 runs; of the day and a half before: 190 minutes in 60 runs, most from the second (S1628's count, the build rows of l7r-events)",
+      "seen": "3 of the 123 commits that changed a manifest on develop from 2026-12-18 to 2026-12-25 split a library (5ff39574e0, 053eceb51a, ed1be910c2, all in the last two days, since more crates share the guard's libraries); the rule asked of each commit against its parent. All three reached develop and stood 19.4, 16.8 and 5.2 hours. Second builds of the last: 83 minutes in 11 runs; of the day and a half before: 190 minutes in 60 runs, most from the second (S1628's count, the build rows of karo-events)",
       "minutes_day": 3.2,
       "gb_min_day": 1.2,
       "runs_day": 322,

@@ -17,10 +17,10 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::{
+use karo_event_log::guards::event_log_hooks::{
     append_row, append_row_for, append_row_with, phase_row,
 };
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use serde_json::{json, Map, Value};
 
 use super::super::run_target;
@@ -44,7 +44,7 @@ const GENERATED: [&str; 3] = [
 // The registries every task adds an entry to that are named by their whole path; [`class`] reads the others by name or by folder.
 const REGISTRY: &[&str] = &[
     "Makefile",
-    l7r_text::logs_dir::GUARD_MESSAGES,
+    karo_text::logs_dir::GUARD_MESSAGES,
     "rust/gate/src/lib.rs",
     "rust/gate/src/main.rs",
     "rust/guard/src/lib.rs",
@@ -63,7 +63,7 @@ const REGISTRY: &[&str] = &[
 
 // Whether `path` lists the project's own guards, which its names place: its module list or its roster, as the tools' in [`REGISTRY`].
 fn lists_own_guards(path: &str) -> bool {
-    let own = l7r_project::here().folder("guards");
+    let own = karo_project::here().folder("guards");
     own.and_then(|own| path.strip_prefix(own))
         .is_some_and(|rest| matches!(rest, "/src/guards.rs" | "/src/lib.rs"))
 }
@@ -78,9 +78,9 @@ pub fn class(path: &str) -> &'static str {
         "spec"
     } else if GENERATED.contains(&path) {
         "generated"
-    } else if ext == "jsonl" || l7r_records::ledger::folder::is_ledger(path) {
+    } else if ext == "jsonl" || karo_records::ledger::folder::is_ledger(path) {
         "record-log"
-    } else if l7r_text::makefile::piece(path)
+    } else if karo_text::makefile::piece(path)
         || REGISTRY.contains(&path)
         || lists_own_guards(path)
         || path
@@ -118,7 +118,7 @@ pub(in super::super) fn by_class(paths: &[String]) -> Map<String, Value> {
         .collect()
 }
 
-// The feature and task a done or hand-in ref at `sha` names (`refs/l7r/done/<n>-<task>`, or a task branch's first task), where one does.
+// The feature and task a done or hand-in ref at `sha` names (`refs/karo/done/<n>-<task>`, or a task branch's first task), where one does.
 // Read before the pick, since a carry's verified end deletes the done ref ([`super::spent`]).
 pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, String> {
     let refs = git(
@@ -128,7 +128,7 @@ pub(super) fn owner(root: &Path, sha: &str) -> Result<Option<(String, String)>, 
             "--format=%(refname:lstrip=3)",
             "--points-at",
             sha,
-            "refs/l7r/hand-in/",
+            "refs/karo/hand-in/",
         ],
     )?;
     // a done ref's or a task branch's name first, then a hand-in's

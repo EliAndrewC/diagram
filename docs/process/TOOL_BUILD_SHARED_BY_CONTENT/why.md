@@ -25,7 +25,7 @@ Each tree compiled its own tools, so the machine spent its compiler on programs 
   work, so those keep the `tool` profile.
 - **`unchanged_tool_not_built`**: the GM, 2026-12-23: "Unless we are modifying the code for a tool itself, we do not rebuild the tool in a
   builder." A changed library is tried by its own tests, and at promotion. The launchers decide, since a setting exported in a script shows
-  in no command. A suite told to judge the tree's own code, `L7R_SUITE_BUILD=own`, and `bench` are held to it too: with the tool unchanged they
+  in no command. A suite told to judge the tree's own code, `KARO_SUITE_BUILD=own`, and `bench` are held to it too: with the tool unchanged they
   would try only a library, and a suite so run stamps nothing, so promotion judges it.
 - **`hung_build_cut`**: the clock runs only while cargo does, on its compiler token, so a build that waits for a kept build, a slot or a
   token is not taken for a hung one. Looks are counted because a machine that stood still for a while did not look: by the clock, that

@@ -7,9 +7,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
+use karo_text::py_text::repr;
 use l7r_gate_research::Error;
-use l7r_text::py_text::repr;
 
 use super::{render, table, to_json};
 use crate::py::{os_error, uncaught};
@@ -184,7 +184,8 @@ pub fn main(args: &[String]) -> Reply {
 
 // The table, the marks and the JSON, `out` holding what was printed before a failure.
 fn run(plan: &str, json: &str, out: &mut String) -> Result<(), Error> {
-    let text = l7r_gate_core::record::read_text(Path::new(plan)).map_err(|e| os_error(&e, plan))?;
+    let text =
+        karo_gate_core::record::read_text(Path::new(plan)).map_err(|e| os_error(&e, plan))?;
     let data = table(&text)?;
     let name = plan.rsplit('/').next().unwrap_or(plan);
     *out += &render(name, &data);

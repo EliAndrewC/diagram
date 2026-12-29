@@ -2,7 +2,7 @@
 // session's escalation-check (a pass naming no task). A hand landing in the clone, the push from that tree, and a tree the registry
 // does not hold for that task each still refuse on the session's pass.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
@@ -18,7 +18,7 @@ const SESSION: &str =
 const SAID: &str = "ledger-owed: the hand-in of 449-x T1: 1 pass(es) tied to none of its tasks left to the session's own filing (make file-staged), which refuses them once a day old (461 T124)\n";
 
 type World = (
-    l7r_os::tempdir::Held<std::path::PathBuf>,
+    karo_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 );
 

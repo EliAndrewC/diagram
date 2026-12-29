@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{answer, cli, USAGE};
 use crate::sides::DIR;
@@ -200,10 +200,10 @@ fn the_count_names_each_of_its_steps() {
     let root = tree("[]");
     let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let to = std::sync::Arc::clone(&told);
-    let write = move |e: &l7r_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
+    let write = move |e: &karo_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
     let first = ("first", std::time::SystemTime::now());
     let go = || said(&[], root.path(), &[]);
-    l7r_os::steps::walk(first, std::sync::Arc::new(write), go, |_| 0);
+    karo_os::steps::walk(first, std::sync::Arc::new(write), go, |_| 0);
     let own = [
         "first",
         "split-count:lists",

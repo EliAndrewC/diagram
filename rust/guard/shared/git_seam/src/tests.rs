@@ -1,4 +1,4 @@
-// Each question handed to the git this program was given, and what is said where it was given none. How it answers is `l7r_held_git`'s own
+// Each question handed to the git this program was given, and what is said where it was given none. How it answers is `karo_held_git`'s own
 // tests' to hold.
 
 use std::cell::RefCell;
@@ -58,7 +58,7 @@ fn a_question_reaches_the_git_the_program_was_given() {
     assert!(given(at, &["status"], "").is_none());
     let told = std::panic::catch_unwind(|| run("/r", &["init"])).unwrap_err();
     let told = told.downcast_ref::<String>().unwrap();
-    assert!(told.contains("name l7r_held_git in the crate's [dev-dependencies]"));
+    assert!(told.contains("name karo_held_git in the crate's [dev-dependencies]"));
 
     hold(&STAND_IN);
     assert!(answer(&git, at, &["status"]).unwrap().ok());
@@ -90,7 +90,7 @@ fn a_question_reaches_the_git_the_program_was_given() {
 // Catches a linked tree whose files do not point at each other, as git's do.
 #[test]
 fn a_linked_tree_made_from_files_names_its_repository_and_is_named_back() {
-    let dir = l7r_os::tempdir::TempDir::new("git-seam-worktree");
+    let dir = karo_os::tempdir::TempDir::new("git-seam-worktree");
     let (common, tree) = (dir.path().join(".git"), dir.path().join("w"));
     worktree(&common, &tree, "w");
     let own = common.join("worktrees/w");

@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_text::shape::strip_quotes;
+use karo_text::shape::strip_quotes;
 
 use super::{re, CALL};
 

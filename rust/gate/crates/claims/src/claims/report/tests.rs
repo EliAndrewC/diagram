@@ -16,7 +16,7 @@ use crate::claims::grammar::parse_claim;
 use crate::claims::index::{research_fp, Cur, Row};
 use crate::claims::tests::fixture;
 use crate::claims::units::{Pair, Unit};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 mod e2e;
 
@@ -136,15 +136,15 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
             stderr: b"fatal: no\n".to_vec(),
         })
     };
-    let before = l7r_os::spawn::answering(Some(Rc::new(refused)));
+    let before = karo_os::spawn::answering(Some(Rc::new(refused)));
     let err = base_tree(&root, "HEAD", &into).unwrap_err();
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!(
         err,
         "RuntimeError: claims: the base tree could not be read at HEAD: fatal: no"
     );
     let none = crate::checks::scratch("claims-report-none");
-    l7r_gate_core::ci::fixtures::held(&none, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&none, &["-b", "main"]);
     base_tree(&none, "HEAD", &none).unwrap();
 }
 
@@ -194,12 +194,12 @@ fn at_a_hand_in_the_form_problems_are_the_work_s() {
             .collect()
     };
     assert_eq!(files(delta_form_problems(&root, &pairs)), ["a.rs"]);
-    let at = l7r_gate_core::delta_base::with(base.trim(), || delta_form_problems(&root, &pairs));
+    let at = karo_gate_core::delta_base::with(base.trim(), || delta_form_problems(&root, &pairs));
     assert_eq!(files(at), ["b.rs", "n.rs"]);
 }
 
 // The rows and the index `classify` is asked about: (root, rows, index).
-fn classify_rows() -> (l7r_os::tempdir::TempDir, Cur, Map<String, Value>) {
+fn classify_rows() -> (karo_os::tempdir::TempDir, Cur, Map<String, Value>) {
     let root = fixture("claims-report-classify");
     let q = root.join("research/questions");
     let (same_page, moved_page) = (

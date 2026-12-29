@@ -13,7 +13,7 @@ Part 1 of [process-idents.md](../process-idents.md), which lists every part; spl
 <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->
 - A new note for the process reviewer is written in `docs/process/reviewer-notes.md` alone; any other file that needs it points at
   it there, never copies it.
-- `l7r-gate check process-idents`, in `make quick` and the push, holds the citations and the checklists' tags.
+- `karo-gate check process-idents`, in `make quick` and the push, holds the citations and the checklists' tags.
 
 ## The ident names the decision, not its outcome
 
@@ -107,7 +107,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 ```json
 {
   "label": "MEASURED",
-  "values": [{"name": "L7R_BUILDERS", "value": 5, "date": "2026-12-01", "measurement": 1, "at": "Makefile:L7R_BUILDERS"}],
+  "values": [{"name": "KARO_BUILDERS", "value": 5, "date": "2026-12-01", "measurement": 1, "at": "Makefile:KARO_BUILDERS"}],
   "triggers": [{"kind": "landings", "count": 50, "since": "2026-12-01"}],
   "enforcement": [{"kind": "tool", "what": "make builder-tree refuses a tree past the count"}],
   "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}],
@@ -200,7 +200,7 @@ A filled copy (a run's record, plan D20) keeps each item's lines and adds, AFTER
 The form's `evidence:` line ABOVE the verdict is what a MET needs; only an `evidence:` after the verdict answers it, so an item left
 with the requirement alone is no MET.
 
-`make self-assessment-check FILE=<the filled copy>` (`l7r-gate check process-self-assessment`) checks a reply's completeness, never
+`make self-assessment-check FILE=<the filled copy>` (`karo-gate check process-self-assessment`) checks a reply's completeness, never
 its judgment (FR-022): it fails an item with no verdict, with two, or with any word outside the four ("considered" is no verdict),
 a MET with no evidence after it, a NOT MET with no short and an N/A with no why; it passes a complete reply whatever its verdicts,
 NEEDS-MEASUREMENT included. The lines under the open question are not read.

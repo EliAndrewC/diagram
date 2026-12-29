@@ -12,8 +12,8 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane_facts::agent;
+use karo_gate_core::Reply;
+use karo_lane_facts::agent;
 use serde_json::{json, Value};
 
 use super::{launch, several, CGROUP, DISPATCHED};
@@ -49,7 +49,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Re
     if agent::started_by(env(agent::ENV).as_deref()) {
         return wrong("the coordinating session alone starts builders by name");
     }
-    let names: Vec<String> = match l7r_lane::pool_hold::run::parse(&var("TASKS")) {
+    let names: Vec<String> = match karo_lane::pool_hold::run::parse(&var("TASKS")) {
         Ok(named) => named.into_iter().map(|(n, _)| n).collect(),
         Err(why) => return wrong(&why),
     };
@@ -59,12 +59,12 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Re
         return wrong(&format!("KIND={kind} is no kind of builder"));
     }
     let reason = var("REASON");
-    if !l7r_base::escape::enough(&reason) {
+    if !karo_base::escape::enough(&reason) {
         return wrong(
             "REASON= says in two words or more why these tasks start before the policy's pick",
         );
     }
-    if l7r_lane::pool_hold::run::dispatching(common).is_none() {
+    if karo_lane::pool_hold::run::dispatching(common).is_none() {
         return wrong("no runner would follow these builders to their end: make tiers SET=run-dispatch=runner first");
     }
     let one = Some(var("ACCOUNT")).filter(|a| !a.is_empty());

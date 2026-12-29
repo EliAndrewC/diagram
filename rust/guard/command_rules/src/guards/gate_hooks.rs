@@ -4,12 +4,12 @@
 
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::combine;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::combine;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::fire;
+use karo_os::session::Session;
 
 pub const GUARD: Guard = Guard {
     name: "gate-hooks",

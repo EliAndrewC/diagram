@@ -22,9 +22,9 @@
 
 use std::path::Path;
 
-use l7r_base::soft_cap::{self, SoftCap};
-use l7r_lane::lane_wake::INFO;
-use l7r_lane::pool_hold::{self, Pause};
+use karo_base::soft_cap::{self, SoftCap};
+use karo_lane::lane_wake::INFO;
+use karo_lane::pool_hold::{self, Pause};
 use serde_json::{json, Value};
 
 use super::WHY;
@@ -33,7 +33,7 @@ use crate::{log, moves};
 // The move the runner's pause at the soft cap logs, once a week for a run list, account and cap.
 pub const PAUSED: &str = "soft-cap-pause";
 
-pub use l7r_base::soft_cap::newest;
+pub use karo_base::soft_cap::newest;
 
 // The seconds of the week a 7-day figure covers.
 // PROCESS: NONE
@@ -51,7 +51,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     let Some(dir) = soft_cap::cap_dir(env) else {
         return Vec::new();
     };
-    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(now).unwrap_or(0.0);
     if pool_hold::paused_at(common, Some(&dir), clock).is_some() {
         return Vec::new();
     }
@@ -61,7 +61,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     let cap = soft_cap::cap_in_force(&dir, &r.account);
     let week = r.resets.unwrap_or(clock) - WEEK_S;
     let lapsed = |l: &Value| {
-        let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
+        let at = l["utc"].as_str().and_then(karo_os::iso::parse);
         at.is_some_and(|t| t < week)
     };
     let told = log::read(common).iter().any(|l| {
@@ -75,7 +75,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     if r.usage < cap || told || keyed(common, env) {
         return Vec::new();
     }
-    let reason = l7r_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);
+    let reason = karo_gate_task_brief::pool_hold::soft_cap_reason(&r, cap);
     let z = Pause {
         reason: reason.clone(),
         utc: now.to_owned(),

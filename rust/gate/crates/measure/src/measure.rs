@@ -1,9 +1,9 @@
-// `l7r-gate measure <name>`: what things cost, and the other figures read from the logs, the transcripts and git. [`cli`] is the
+// `karo-gate measure <name>`: what things cost, and the other figures read from the logs, the transcripts and git. [`cli`] is the
 // dispatch; the reports are the modules below and those of the crates re-exported here.
 
 use std::path::Path;
 
-use l7r_project::listed::MEASURES;
+use karo_project::listed::MEASURES;
 
 pub mod audit;
 pub mod bug_origins;
@@ -18,29 +18,29 @@ pub mod tier_findings;
 
 // The reports of the lane and the pool, and those of the sessions and their reviews, are crates of their own, named here so that
 // every report is `measure::<name>`.
-pub use l7r_gate_measure_lane::measure::{
+pub use karo_gate_measure_lane::measure::{
     census, check_changes, cover_builds, crate_split, fixup_builders, fixup_reruns, holders,
     pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
 };
-pub use l7r_gate_measure_session::measure::{
+pub use karo_gate_measure_session::measure::{
     builder_context, builder_turns, event_log, fix_yield, guard_log, handover, hook_output,
     pre_review, reads, review_yield, standard_change, stepback_bundle, tool_yield, turn_time,
     wave_report,
 };
 // The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
 // hand-in that and `measure_usage`.
-use l7r_gate_core::measure::time_kind;
-pub use l7r_gate_measure_sampler::measure::sampler;
-pub use l7r_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
-pub use l7r_gate_measure_usage::measure::usage_log;
-pub use l7r_gate_measure_where::measure::{
+use karo_gate_core::measure::time_kind;
+pub use karo_gate_measure_sampler::measure::sampler;
+pub use karo_gate_measure_time::measure::{figures, prompt_head, spent, task_time};
+pub use karo_gate_measure_usage::measure::usage_log;
+pub use karo_gate_measure_where::measure::{
     events, feature_report, filing_labels, lean, regressions, spec_figures, task_phases, where_time,
 };
-pub use l7r_gate_tree::measure::*;
-pub use l7r_gate_trials::measure::*;
-pub use l7r_gate_trials::record::agent_census;
+pub use karo_gate_tree::measure::*;
+pub use karo_gate_trials::measure::*;
+pub use karo_gate_trials::record::agent_census;
 
-// `l7r-gate measure ...`.
+// `karo-gate measure ...`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     time_kind::headed(args, false, report(args, root))
 }
@@ -69,7 +69,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
         // what each type of subagent has cost, any project's, so asked here and not of `record`; its place on the machine taken before a transcript is read
         Some("agent-census") => {
-            let _place = l7r_gate_places::held_here("measure", args);
+            let _place = karo_gate_places::held_here("measure", args);
             agent_census::cli(rest, &home())
         }
         Some("push-check-times") => push_check_times::cli(rest, root, root),
@@ -77,7 +77,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // the review passes are costed from the process's own directory and `$HOME`
         Some("feature-report") => feature_report::cli(
             rest,
-            &l7r_gate_review_ledger::reviews::ledger_passes::Env::of_process(),
+            &karo_gate_review_ledger::reviews::ledger_passes::Env::of_process(),
         ),
         Some("filing-labels") => filing_labels::cli(rest),
         Some("task-time") => {
@@ -106,7 +106,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
             &stepback_bundle::Env {
                 home: home(),
                 now: tool_yield::now(),
-                base: l7r_text::env::Rooted::process("."),
+                base: karo_text::env::Rooted::process("."),
             },
         ),
         Some("fix-yield") => fix_yield::cli(rest, &home()),
@@ -117,7 +117,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // a transcript's task prompt, read past the frame a workflow puts around it
         Some("prompt-head") => prompt_head::cli(rest),
         // the usage log's lines for the tasks that have none, from the transcripts that still stand
-        Some("usage-fill") => usage_log::after::cli(rest, &l7r_text::env::var, now_secs()),
+        Some("usage-fill") => usage_log::after::cli(rest, &karo_text::env::var, now_secs()),
         // what the tasks done on develop took and what used the week, from that log
         Some("task-time-turns-and-tokens") => usage_log::report::cli(rest, now_secs()),
         // the points of the week's usage risen an hour, from that log
@@ -188,13 +188,13 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-const USAGE: &str = "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
+const USAGE: &str = "usage: karo-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | agent-census | push-check-times | model-trial | feature-report | task-time | task-time-turns-and-tokens | week-usage | token-spend | throttle-spend | busy-spend | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-context | builder-turns | standard-change | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | builders-table | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n";
 
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 // The report `name` of the project's own list, started with the words `rest`; `usage` where the project lists none of that name either, and
 // a failure where it gave no answer.
 fn projects(name: &str, rest: &[String], root: &Path, usage: &str) -> crate::Reply {
-    match l7r_os::listed::named(root, (MEASURES, name), rest) {
+    match karo_os::listed::named(root, (MEASURES, name), rest) {
         Ok(Some(said)) => reply(said.out, said.err, said.code),
         Ok(None) => reply(String::new(), usage.to_owned(), 2),
         Err(why) => reply(String::new(), format!("measure {name}: {why}\n"), 1),
@@ -214,7 +214,7 @@ fn a_week_ago() -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, m, d, ..) = l7r_os::log::civil(now.saturating_sub(7 * 86_400));
+    let (y, m, d, ..) = karo_os::log::civil(now.saturating_sub(7 * 86_400));
     format!("{y:04}-{m:02}-{d:02}")
 }
 
@@ -228,7 +228,7 @@ mod tests {
     fn each_subcommand_says_which_of_its_minutes_block_or_states_none() {
         use super::time_kind::{NO_TIME, REPORTS};
         let usage = cli(&[], &crate::checks::scratch("measure-kinds")).stderr;
-        let listed = usage.trim().trim_start_matches("usage: l7r-gate measure ");
+        let listed = usage.trim().trim_start_matches("usage: karo-gate measure ");
         let timed = |c: &str| REPORTS.iter().any(|(n, _)| n.split(' ').next() == Some(c));
         for c in listed.split(" | ") {
             // these two are in both: the report of each states time, its other words none
@@ -325,7 +325,7 @@ mod tests {
     fn docs_audit_is_a_door_of_its_own() {
         let dir = crate::checks::scratch("measure-docs-audit-door");
         let git = |args: &[&str]| {
-            let done = l7r_os::spawn::output(
+            let done = karo_os::spawn::output(
                 std::process::Command::new("git")
                     .arg("-C")
                     .arg(&*dir)
@@ -338,7 +338,7 @@ mod tests {
             );
             assert!(ok, "{said}");
         };
-        l7r_gate_core::ci::fixtures::held(&dir, &[]);
+        karo_gate_core::ci::fixtures::held(&dir, &[]);
         std::fs::create_dir_all(dir.join("docs")).unwrap();
         std::fs::write(dir.join("docs/a.md"), "x\n").unwrap();
         git(&["add", "-A"]);
@@ -364,7 +364,7 @@ mod tests {
         assert_eq!(bad.code, 2);
         assert!(bad.stderr.contains("measure agent-census"), "{bad:?}");
         let list = ["measure agent-census".to_owned()];
-        assert!(l7r_gate_places::heavy(&list, "measure", &words("x")).is_some());
+        assert!(karo_gate_places::heavy(&list, "measure", &words("x")).is_some());
     }
 
     #[test]
@@ -392,7 +392,8 @@ mod tests {
         let said = cli(&["tree-idle".to_owned()], root);
         assert_eq!(said.code, 2);
         assert!(
-            said.stderr.starts_with("usage: l7r-gate measure tree-idle"),
+            said.stderr
+                .starts_with("usage: karo-gate measure tree-idle"),
             "{}",
             said.stderr
         );

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{cli, options, Network, Opener, Options, Reply};
 use crate::testkit::{in_a_thread, model_dir, stand, CONFIG, MAP};
@@ -118,7 +118,7 @@ fn options_find_the_model_in_the_cache_and_the_pinned_runtime() {
     assert!(o.threads >= 1);
     assert!(o
         .runtime
-        .starts_with(Path::new("/h/.cache/l7r-onnxruntime")));
+        .starts_with(Path::new("/h/.cache/karo-onnxruntime")));
     let o = options(&words(&["--model-dir", "d", "--runtime", "r.so"]), &var).unwrap();
     assert_eq!(
         (o.model_dir.to_str(), o.runtime.to_str()),

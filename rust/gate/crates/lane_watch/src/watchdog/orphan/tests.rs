@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::Tree;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 use super::{by_hand, named, on_hold, orphaned, said, standing, unread};
@@ -23,7 +23,7 @@ fn held(tree: &str, since: &str) -> Tree {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_hold_past_the_ceiling_with_no_live_builder_is_said_once() {
-    let at = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let at = |s: &str| karo_os::iso::parse(s).unwrap();
     let b4 = held("/w/b4", "2026-12-13T13:57:00Z");
     let free = Tree {
         tasks: Vec::new(),
@@ -67,17 +67,17 @@ fn a_process_whose_cwd_is_in_the_tree_is_a_live_builder() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_running_brief_naming_the_tree_is_a_live_builder() {
-    let b1 = Path::new("/diagram/.worktrees/b1");
+    let b1 = Path::new("/karo/.worktrees/b1");
     let brief = |s: &str| vec![s.to_owned()];
     assert!(named(
-        &brief("BUILDER-BRIEF 477 T5 KIND=fix TREE=/diagram/.worktrees/b1\nBlocks: none"),
+        &brief("BUILDER-BRIEF 477 T5 KIND=fix TREE=/karo/.worktrees/b1\nBlocks: none"),
         b1
     ));
-    assert!(named(&brief("in /diagram/.worktrees/b1"), b1));
-    assert!(named(&brief("cd /diagram/.worktrees/b1 && make"), b1));
-    assert!(!named(&brief("TREE=/diagram/.worktrees/b10"), b1));
-    assert!(!named(&brief("TREE=/diagram/.worktrees/b1-x"), b1));
-    assert!(!named(&brief("TREE=/diagram/.worktrees/b2"), b1));
+    assert!(named(&brief("in /karo/.worktrees/b1"), b1));
+    assert!(named(&brief("cd /karo/.worktrees/b1 && make"), b1));
+    assert!(!named(&brief("TREE=/karo/.worktrees/b10"), b1));
+    assert!(!named(&brief("TREE=/karo/.worktrees/b1-x"), b1));
+    assert!(!named(&brief("TREE=/karo/.worktrees/b2"), b1));
     assert!(!named(&[], b1));
 }
 
@@ -106,9 +106,9 @@ fn the_holds_said_are_read_from_the_wake_lines() {
 fn a_hold_s_report_state_line_is_read_where_written_since_the_hold() {
     let t = TempDir::new("orphan-state");
     let common = t.path();
-    std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
+    std::fs::create_dir_all(common.join("karo-reports")).unwrap();
     std::fs::write(
-        common.join("l7r-reports/501-T01.md"),
+        common.join("karo-reports/501-T01.md"),
         "# 501 T01\n\n  STATE: 501 T01; NOT met: conflict: specs/501/plan-review.json\nmore\n",
     )
     .unwrap();
@@ -130,7 +130,7 @@ fn a_hold_s_report_state_line_is_read_where_written_since_the_hold() {
     assert_eq!(state(&hold("501", "2999-01-01T00:00:00Z")), None);
     assert_eq!(state(&hold("501", "not a time")), None);
     assert_eq!(state(&hold("502", "2026-12-21T15:31:09Z")), None);
-    std::fs::write(common.join("l7r-reports/501-T01.md"), "no state\n").unwrap();
+    std::fs::write(common.join("karo-reports/501-T01.md"), "no state\n").unwrap();
     assert_eq!(state(&hold("501", "2026-12-21T15:31:09Z")), None);
 }
 
@@ -139,8 +139,8 @@ fn a_hold_s_report_state_line_is_read_where_written_since_the_hold() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
-    let hold = |names: &[&str]| -> Vec<l7r_lane::pool_hold::Held> {
-        let one = |n: &&str| l7r_lane::pool_hold::Held {
+    let hold = |names: &[&str]| -> Vec<karo_lane::pool_hold::Held> {
+        let one = |n: &&str| karo_lane::pool_hold::Held {
             name: (*n).to_owned(),
             reason: "until T39 lands".to_owned(),
             utc: "2026-12-13T14:00:00Z".to_owned(),
@@ -174,7 +174,7 @@ fn a_tree_waits_where_all_it_is_held_for_is_on_hold() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_tree_held_off_until_what_it_names_waits_too() {
-    let off = |name: &str, named: bool| l7r_queue::builder_queue::policy::early::Early {
+    let off = |name: &str, named: bool| karo_queue::builder_queue::policy::early::Early {
         name: name.to_owned(),
         why: "held off until 477 T439 lands".to_owned(),
         named,
@@ -202,8 +202,8 @@ fn a_tree_held_off_until_what_it_names_waits_too() {
 fn a_question_for_the_session_stands_until_the_tree_is_briefed_again() {
     let t = TempDir::new("orphan-asked");
     let common = t.path();
-    let file = common.join("l7r-reports/477-T440.md");
-    std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
+    let file = common.join("karo-reports/477-T440.md");
+    std::fs::create_dir_all(common.join("karo-reports")).unwrap();
     let b4 = held("/w/b4", "2026-12-13T13:57:00Z");
     assert_eq!(super::asked(common, &[], &b4), None);
     std::fs::write(
@@ -228,7 +228,7 @@ fn a_question_for_the_session_stands_until_the_tree_is_briefed_again() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn an_end_the_runner_has_yet_to_read_is_told_by_its_builder_s_last_sign() {
-    let secs = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let secs = |s: &str| karo_os::iso::parse(s).unwrap();
     let out = "/agents/run-477-T531.log";
     let mv = |utc: &str, name: &str| json!({"utc": utc, "event": "move", "move": name, "task": "477 T531", "agent_log": out, "builder": "/w/b1"});
     // sent just before the hold's `since`
@@ -264,7 +264,7 @@ fn an_end_the_runner_has_yet_to_read_is_told_by_its_builder_s_last_sign() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_hand_briefed_builder_s_tree_is_given_its_moment_after_a_brief_and_after_an_end() {
-    let secs = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let secs = |s: &str| karo_os::iso::parse(s).unwrap();
     let held = held("/w/b1", "2026-12-28T00:02:29Z");
     let brief = |utc: &str, hand: bool| json!({"utc": utc, "event": "brief", "tree": "/w/b1", "hand": hand});
     let ended = json!({"utc": "2026-12-28T00:17:09Z", "event": "builder-ended", "tree": "/w/b1",

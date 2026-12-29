@@ -18,8 +18,8 @@ use std::io::{BufRead as _, Write as _};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use l7r_lane_facts::builder_brief::parse;
-use l7r_text::builder_pool::Tree;
+use karo_lane_facts::builder_brief::parse;
+use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 // The event, in the pool's log, of a builder's end.
@@ -34,23 +34,23 @@ pub const MOVED_S: f64 = 30.0;
 // pool's log under `common`, where its prompt holds a brief's marker and that marker's tree is still held since before it started.
 // Nothing for any other agent, a tree handed on meanwhile, or a write that fails (the hook never refuses for it).
 pub fn record(common: &Path, transcript: &Path, now: u64) {
-    let Some(marker) = parse(&l7r_lane_facts::context::brief(transcript)) else {
+    let Some(marker) = parse(&karo_lane_facts::context::brief(transcript)) else {
         return;
     };
     let line = json!({
-        "utc": l7r_os::iso::utc(now),
+        "utc": karo_os::iso::utc(now),
         "event": EVENT,
         "tree": marker.tree,
         "detail": format!("{} {}", marker.feature, marker.task),
         "started": started(transcript),
         "transcript": transcript,
     });
-    let trees = l7r_text::builder_pool::read(common);
+    let trees = karo_text::builder_pool::read(common);
     if trees.iter().any(|t| of_hold(&line, t).is_some()) {
         let _ = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
-            .open(common.join(l7r_text::names::POOL_LOG))
+            .open(common.join(karo_text::names::POOL_LOG))
             .and_then(|mut f| f.write_all(format!("{line}\n").as_bytes()));
     }
 }
@@ -74,10 +74,10 @@ const ROWS: usize = 16;
 
 // When the builder of the end `line` started, where it worked the hold `t`: the hold's tree, and a start at or after its `since`.
 fn of_hold(line: &Value, t: &Tree) -> Option<f64> {
-    let since = l7r_os::iso::parse(&t.since).filter(|_| !t.free())?;
+    let since = karo_os::iso::parse(&t.since).filter(|_| !t.free())?;
     let ours = line["event"] == EVENT && line["tree"] == t.tree.display().to_string();
     let started = line["started"].as_str().filter(|_| ours)?;
-    l7r_os::iso::parse(started).filter(|s| *s >= since)
+    karo_os::iso::parse(started).filter(|s| *s >= since)
 }
 
 // The time (as written) of the last recorded end of the hold `t` by `pool`, the pool's lines on its tree, where it stands (the module's doc).
@@ -85,7 +85,7 @@ fn of_hold(line: &Value, t: &Tree) -> Option<f64> {
 pub fn ended<'a>(pool: &[&'a Value], t: &Tree) -> Option<String> {
     let of = |l: &&'a Value| Some((*l, of_hold(l, t)?));
     let (end, started): (&Value, f64) = pool.iter().rev().find_map(of)?;
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
+    let at = |l: &Value| l["utc"].as_str().and_then(karo_os::iso::parse);
     let briefed = pool
         .iter()
         .any(|l| l["event"] == "brief" && at(l).is_some_and(|b| b >= started));

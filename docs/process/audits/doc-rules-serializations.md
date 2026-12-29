@@ -16,7 +16,7 @@ covers: rule: make quick and make done never share a command, and no review laun
 covers: rule: nothing is written to the tree while a gate runs (docs/process/approach-checklist.md, rust/guard/CLAUDE.md)
 covers: rule: landings go one at a time, through the lane's tree, the push to main under a lock (docs/process/worktrees.md, docs/process/guards/CLAUDE.md, docs/process/process-decisions.md)
 covers: rule: a feature number comes only from make claim under one host-wide lock (docs/process/worktrees.md, CLAUDE.md, docs/process/guards/CLAUDE.md)
-covers: rule: only render-sync runs in /diagram, no other generator, test or write (docs/process/worktrees.md, CLAUDE.md)
+covers: rule: only render-sync runs in /karo, no other generator, test or write (docs/process/worktrees.md, CLAUDE.md)
 covers: rule: no engine edit in the tree a running map review reads; draft outside it until it returns (map-data/CLAUDE.md)
 covers: rule: decide first, then check - no review check before the task's decisions carry a verdict (CLAUDE.md, docs/process/feature-work.md, docs/process/guards/CLAUDE.md)
 covers: rule: a wave of four or more checks of one type goes as one check-wave Workflow (CLAUDE.md, docs/process/reviews.md, docs/process/feature-work.md, docs/process/guards/CLAUDE.md)

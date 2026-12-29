@@ -222,7 +222,7 @@ fn a_gate_is_green_refused_or_red() {
         Judged::Floor(&floor)
     );
     // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
-    let gone = format!("build folder: x: {}", l7r_lane_facts::builds_outside::WENT);
+    let gone = format!("build folder: x: {}", karo_lane_facts::builds_outside::WENT);
     assert_eq!(judged(2, &gone, &[], &[]), Judged::Drive(&gone));
 }
 

@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::spec_dir;
-use l7r_records::features::{task_file, task_view};
+use karo_gate_core::spec_dir;
+use karo_records::features::{task_file, task_view};
 
 use super::super::unfinished::git;
 

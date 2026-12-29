@@ -22,14 +22,14 @@ pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
     if owed.is_empty() {
         return Ok(owed);
     }
-    let dir = l7r_records::ledger::folder::DIR;
+    let dir = karo_records::ledger::folder::DIR;
     let names = git(
         repo,
         &["ls-tree", "--name-only", STAGING, &format!("{dir}/")],
     );
     let text: String = names
         .lines()
-        .filter(|f| l7r_records::ledger::folder::is_ledger(f))
+        .filter(|f| karo_records::ledger::folder::is_ledger(f))
         .map(|f| git(repo, &["show", &format!("{STAGING}:{f}")]))
         .collect::<Vec<_>>()
         .join("\n");
@@ -41,7 +41,7 @@ pub fn still_owed(owed: Vec<Pass>, repo: &Path) -> Result<Vec<Pass>, String> {
 
 // `git -C <repo> <args>`'s stdout, "" where it fails.
 fn git(repo: &Path, args: &[&str]) -> String {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args))
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

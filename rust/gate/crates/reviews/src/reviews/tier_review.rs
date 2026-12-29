@@ -1,6 +1,6 @@
-// THE TIER REVIEW'S FINDINGS LOG. At the tier `review-tier` names (`l7r_lane_facts::knobs::ReviewTier`) ONE plan-review dispatch reads the
+// THE TIER REVIEW'S FINDINGS LOG. At the tier `review-tier` names (`karo_lane_facts::knobs::ReviewTier`) ONE plan-review dispatch reads the
 // `Decisions:` lists and the code of every change the tier lands (the lane's `review` writes its bundle), and its reply is recorded here,
-// in `l7r-lane/findings.jsonl` of the git common directory, one JSON line a transition:
+// in `karo-lane/findings.jsonl` of the git common directory, one JSON line a transition:
 //
 // - `reviewed` - `batch`, `changes` (the done commits read), `findings` (the ids it filed), `verdict` (`CLEAR` or `FINDINGS`);
 // - `finding` - `id` (`f<n>`, one past the file's highest), `batch`, `commit`, `feature`, `tasks`, `class` ([`Class`]), `dependent` (a
@@ -176,7 +176,7 @@ impl State {
 // The log under the git common directory `common`.
 #[must_use]
 pub fn path(common: &Path) -> PathBuf {
-    common.join(l7r_text::names::LANE_DIR).join(FILE)
+    common.join(karo_text::names::LANE_DIR).join(FILE)
 }
 
 // Every line of the log; a line that does not parse is passed over, and the mark of a carry whose record ended before it did is left off,
@@ -578,7 +578,7 @@ pub fn check_text(
     // a small behavior fix is the fix-up's to make, so the check judges it as a change, not as work beyond the finding
     out.push_str("The fix-up may make a small behavior fix a finding names (an error path's give-back, a regex edge case, a missed read), with its test, in the batch's own files: judge it as the batch's review judges a change. A finding its `Decisions:` list says one pass cannot fix is `OPEN`, the reason it gives in your text - the task filed for it carries that text.\n\n");
     let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong and the fix>` (the class one of {}). `stops: yes` ONLY for a wrong outcome on main - a guard letting through what it should hold, a crash or hang, a wrong answer, a red test - which ends the batch; `stops: no` for the rest (an over-refusal with a named escape, a stale box or record nit, a scope point, prose), filed as a task while the batch lands (the round arbiter's ask:lane-24-fixup). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`, then ONE line `{STOPS} yes` or `{STOPS} no` - yes exactly where some line above says `stops: yes` - which every reply carries.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
-    out.push_str(l7r_gate_core::change_kind::DOMAIN_ASKED);
+    out.push_str(karo_gate_core::change_kind::DOMAIN_ASKED);
     out.push_str("## The open findings\n\n");
     for (id, on, text) in open {
         let _ = writeln!(out, "- {id} (on {}): {text}", &on[..on.len().min(10)]);
@@ -730,7 +730,7 @@ pub fn state(log: &[Value], batch: &str) -> State {
 // nothing and goes on to land.
 #[must_use]
 pub fn standing(common: &Path, batch: &str) -> State {
-    let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(common));
+    let lane = karo_lane::lane_log::lines_of(&karo_lane::lane_log::write::path(common));
     let mut out = ejected_from(&lane, batch);
     out.extend(held_from(&lane, batch));
     state_less(&read(common), batch, &out)
@@ -940,7 +940,7 @@ pub fn counts(log: &[Value]) -> (BTreeMap<Class, Count>, usize) {
 pub fn figures(log: &[Value]) -> String {
     let (by, reviewed) = counts(log);
     let mut out = format!(
-        "tier review findings, by class, over {reviewed} batch review(s) (l7r-lane/{FILE}):\n"
+        "tier review findings, by class, over {reviewed} batch review(s) (karo-lane/{FILE}):\n"
     );
     let _ = writeln!(
         out,

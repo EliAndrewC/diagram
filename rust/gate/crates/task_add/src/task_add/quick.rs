@@ -15,8 +15,8 @@ use std::process::{Command, Output};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::delta_base;
-use l7r_os::spawn;
+use karo_gate_core::delta_base;
+use karo_os::spawn;
 
 use crate::re;
 
@@ -42,7 +42,7 @@ static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"(?::[0-9]+)+|\blines? [
 static CONTINUED: LazyLock<Regex> = LazyLock::new(|| re(r"[ \t]*\\\n[ \t]*"));
 
 // The gate launcher's prefix of a check line, which a failure's name shortens.
-const LAUNCHER: &str = "\"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\" ";
+const LAUNCHER: &str = "\"$(git rev-parse --show-toplevel)/scripts/gates/karo-gate.sh\" ";
 
 // One failure: the check's line as [`shown`] gives it, and one line it printed, or its exit.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -141,7 +141,7 @@ pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
 }
 
 fn shown(line: &str) -> String {
-    line.replace(LAUNCHER, "l7r-gate ")
+    line.replace(LAUNCHER, "karo-gate ")
 }
 
 // The run without what was filed, after `with`, the run with it. It asks only the lines red in `with`, since a check that was green with

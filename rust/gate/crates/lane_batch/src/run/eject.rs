@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_lane::repair_type::{INTEGRATE, ON_TOP};
+use karo_lane::repair_type::{INTEGRATE, ON_TOP};
 use serde_json::{json, Value};
 
 use super::{all_hand_ins, short, spec_of, stopped, HandIn, Lane, Redden, ATTEMPTS};
@@ -33,7 +33,7 @@ pub fn integrate(
 }
 
 // The `why` of a carried batch's repair of a red that names no unit (`Fin::Whole` in `red.rs`).
-pub const WHY_UNNAMED: &str = l7r_queue::builder_queue::repairs::staged::WHY_UNNAMED;
+pub const WHY_UNNAMED: &str = karo_queue::builder_queue::repairs::staged::WHY_UNNAMED;
 
 // A red that names no unit: cargo could not load the workspace, or a preflight failed. No change is named, and a halving cannot
 // find a fault that no change holds alone, so the set is never halved. The changes of `todo` are filed as one repair entry of kind
@@ -79,7 +79,7 @@ fn whole(
             units: units.to_vec(),
             attempt: attempt.to_owned(),
         };
-        let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+        let r = repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
         for h in own {
             l.append(
                 "eject",
@@ -105,8 +105,8 @@ pub fn file_ruled(l: &Lane) -> Result<bool, String> {
     let mut filed = false;
     let lane = log::read(l.common);
     for h in crate::tripwire::awaiting(&lane) {
-        let dir = l7r_gate_core::spec_dir::dir(&l.coordinator_tree(), &h.spec);
-        let rulings = l7r_check_rounds::checks::arbiter::rulings_of(&dir);
+        let dir = karo_gate_core::spec_dir::dir(&l.coordinator_tree(), &h.spec);
+        let rulings = karo_check_rounds::checks::arbiter::rulings_of(&dir);
         let Some(ruling) = rulings.get(&h.trigger) else {
             continue;
         };
@@ -121,7 +121,7 @@ pub fn file_ruled(l: &Lane) -> Result<bool, String> {
             units: units.clone(),
             attempt: h.trigger.clone(),
         };
-        let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+        let r = repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
         for c in &h.changes {
             l.append(
                 "eject",
@@ -249,7 +249,7 @@ fn filed(
             units: units.clone(),
             attempt: red.attempt.clone(),
         };
-        let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+        let r = repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
         for h in hs {
             l.append(
                 "eject",
@@ -325,7 +325,7 @@ pub fn conflicted(
         units: units.clone(),
         attempt: attempt.clone(),
     };
-    let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let r = repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
     l.append(
         "eject",
         &json!({"batch": id, "change": h.commit, "repair": r, "why": why}),

@@ -1,6 +1,6 @@
 // The bundle of a scratch clone's hour: its events, transcripts and guard log, and the command line.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 use std::process::Command;
 
@@ -210,7 +210,7 @@ fn the_time_names_each_command_and_fails_where_a_call_took_no_time() {
 
 fn git(dir: &Path, args: &[&str]) {
     assert!(
-        l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args))
+        karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args))
             .unwrap()
             .status
             .success()
@@ -221,15 +221,15 @@ fn git(dir: &Path, args: &[&str]) {
 fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
     let root = r.join("clone");
     std::fs::create_dir_all(&root).unwrap();
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     put(
         &root,
-        ".git/l7r-events/9-x.jsonl",
+        ".git/karo-events/9-x.jsonl",
         &jsonl(&[json!({"t": at(1), "sid": "s1", "ev": "SubagentStart", "aid": "a"})]),
     );
     put(
         &root,
-        ".git/l7r-events/other.jsonl",
+        ".git/karo-events/other.jsonl",
         &jsonl(&[
             json!({"t": at(2), "sid": "s1"}),
             json!({"t": at(3), "sid": "gone-session"}),
@@ -255,7 +255,7 @@ fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
         Env {
             home,
             now: t(3600),
-            base: l7r_text::env::Rooted::with(".", &[]),
+            base: karo_text::env::Rooted::with(".", &[]),
         },
     )
 }
@@ -355,7 +355,7 @@ fn a_bundle_fails_where_the_python_raised_and_cuts_its_words() {
         &env
     )
     .is_err());
-    put(&root, ".git/l7r-events/9-x.jsonl", "{\"t\": \"bad\"}\n");
+    put(&root, ".git/karo-events/9-x.jsonl", "{\"t\": \"bad\"}\n");
     assert!(build(
         "hour:9-x@1",
         &root,
@@ -452,7 +452,7 @@ fn the_command_line() {
     let got = ask(&[&unique, "--root", plain.to_str().unwrap()]);
     assert_eq!(got.code, 0);
     std::fs::remove_dir_all(
-        l7r_gate_core::record::bundle::default_root()
+        karo_gate_core::record::bundle::default_root()
             .join(format!("step-back-t120-{}-1", std::process::id())),
     )
     .unwrap();
@@ -466,18 +466,18 @@ fn the_clone_s_sessions_are_counted_as_read() {
     let g: &Path = &dir;
     put(
         g,
-        "l7r-events/a.jsonl",
+        "karo-events/a.jsonl",
         &jsonl(&[json!({"t": at(4), "sid": "s2"})]),
     );
     put(
         g,
-        "l7r-events/b.jsonl",
+        "karo-events/b.jsonl",
         &jsonl(&[
             json!({"t": at(5), "sid": "s1"}),
             json!({"t": at(6), "sid": "s1"}),
         ]),
     );
-    std::fs::create_dir_all(g.join("l7r-events/c.jsonl")).unwrap();
+    std::fs::create_dir_all(g.join("karo-events/c.jsonl")).unwrap();
     assert_eq!(
         clone_sessions(Some(g), &[], t(0), t(60)).unwrap(),
         ["s1", "s2"]
@@ -486,7 +486,7 @@ fn the_clone_s_sessions_are_counted_as_read() {
     assert_eq!(clone_sessions(None, &own, t(0), t(60)).unwrap(), ["s9"]);
     put(
         g,
-        "l7r-events/d.jsonl",
+        "karo-events/d.jsonl",
         &jsonl(&[json!({"t": "x", "sid": "s"})]),
     );
     assert!(clone_sessions(Some(g), &[], t(0), t(60)).is_err());

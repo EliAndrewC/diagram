@@ -13,16 +13,16 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::plan_text::task_sections;
-use l7r_records::features::py_path;
-use l7r_text::pyjson::dumps;
+use karo_os::plan_text::task_sections;
+use karo_records::features::py_path;
+use karo_text::pyjson::dumps;
 use serde_json::json;
 
 use super::{perf_first, task_block, Holds};
 use crate::re;
 use crate::tick::Raise;
 use crate::{common_text, now_secs, read_strict, utc_text};
-use l7r_records::features::task_view::own_text;
+use karo_records::features::task_view::own_text;
 
 // The tasks `T=` names: split at commas and spaces, each once, in their order.
 pub fn members(words: &str) -> Vec<String> {
@@ -46,17 +46,17 @@ pub fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBu
     };
     // the task's own mark, in the tree that started it, so no start moves another task's or another worktree's; the tree it stands in and
     // its path there, open or closed
-    let (top, home) = l7r_records::features::lookup::place_of(d);
+    let (top, home) = karo_records::features::lookup::place_of(d);
     let utc = utc_text(now_secs());
-    l7r_records::features::marks::write(common, &top, value, &utc)?;
+    karo_records::features::marks::write(common, &top, value, &utc)?;
     // the feature is named where `active_task` reads it, because a mark naming another feature than `.tooling/feature.json` is ignored, and
     // the task's work would be charged to the feature still named there
     let pointer = json!({"feature_directory": home});
-    l7r_os::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
+    karo_os::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
         .map_err(|e| format!("{}'s feature.json: {e}", top.display()))?;
     // when each started, for the report's per-task split, the bundle's first task last; each row names its tree, so that a reader asking
     // for this tree's task in force reads only its own
-    let starts = common.join(l7r_records::features::marks::STARTS);
+    let starts = common.join(karo_records::features::marks::STARTS);
     let mut rows = String::new();
     let tree = top.to_string_lossy();
     for t in tasks.iter().skip(1).chain(tasks.first()) {
@@ -88,7 +88,7 @@ pub fn start(
     // a parked stage is named by its task's `phase:` line, so its task is a phase task, refused below with the rest
     let (hold_ok, perf_later) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
-    let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
+    let Some(d) = karo_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Some(format!("task-start: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
@@ -102,8 +102,8 @@ pub fn start(
     };
     // the whole plan, a rolled-over part's sections too
     read("plan.md")?;
-    let plan = l7r_records::features::archive::plan_parts::full(&d);
-    let text = l7r_records::features::tasks::open_text(&d)?;
+    let plan = karo_records::features::archive::plan_parts::full(&d);
+    let text = karo_records::features::tasks::open_text(&d)?;
     let sections = task_sections(&plan);
     let name = d
         .file_name()

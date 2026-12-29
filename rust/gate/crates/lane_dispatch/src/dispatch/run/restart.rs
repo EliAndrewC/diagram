@@ -23,7 +23,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::task_view;
+use karo_records::features::task_view;
 use serde_json::{json, Value};
 
 use super::{resume, said, DISPATCHED, ENDED, RESUMES, WHY};
@@ -38,17 +38,17 @@ pub mod over;
 pub const AGENT: &str = "restart-review";
 // The move a review started logs. Its name, the three below and the verdicts come from the queue crate, which reads them too when
 // it looks for trees held idle.
-pub const ASKED: &str = l7r_queue::handout::idle::REVIEW;
+pub const ASKED: &str = karo_queue::handout::idle::REVIEW;
 // The move its verdict logs, once a stop.
-pub const VERDICT: &str = l7r_queue::handout::idle::VERDICT;
+pub const VERDICT: &str = karo_queue::handout::idle::VERDICT;
 // The move the session's override of a verdict logs.
-pub const OVERRIDE: &str = l7r_queue::handout::idle::OVERRIDE;
+pub const OVERRIDE: &str = karo_queue::handout::idle::OVERRIDE;
 // The move a CONTINUE or an override logs once carried out, or found impossible.
-pub const BRIEFED: &str = l7r_queue::handout::idle::BRIEFED;
+pub const BRIEFED: &str = karo_queue::handout::idle::BRIEFED;
 // The verdicts a reviewer gives, and `NONE`, which is written where it gave none.
-pub const CONTINUE: &str = l7r_queue::handout::idle::CONTINUE;
-pub const SPLIT: &str = l7r_queue::handout::idle::SPLIT;
-pub const STOP: &str = l7r_queue::handout::idle::STOP;
+pub const CONTINUE: &str = karo_queue::handout::idle::CONTINUE;
+pub const SPLIT: &str = karo_queue::handout::idle::SPLIT;
+pub const STOP: &str = karo_queue::handout::idle::STOP;
 pub const NONE: &str = "NONE";
 // The bundles' directory, in the lane's.
 pub const DIR: &str = "restarts";
@@ -94,7 +94,7 @@ pub(in crate::dispatch) fn feature_ids(name: &str) -> (&str, &str) {
 #[must_use]
 pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
     let handed = |l: &Value| is(l, ENDED) && l["task"] == d["task"] && l["owes"] == false;
-    let stands_in = d["run"] == l7r_lane::pool_hold::run::STAND_IN;
+    let stands_in = d["run"] == karo_lane::pool_hold::run::STAND_IN;
     let from = lines.iter().rposition(|l| stands_in && handed(l));
     let lines = &lines[from.map_or(0, |i| i + 1)..];
     let under = |run: &Value| -> Vec<&'a Value> {
@@ -124,7 +124,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
     let n = resume::attempted(lines, d);
     let mark =
         super::marker(d["task"].as_str().unwrap_or_default()).replacen("run-", "restart-", 1);
-    let coordinator = l7r_text::layout::Layout::from_common(at.common).coordinator();
+    let coordinator = karo_text::layout::Layout::from_common(at.common).coordinator();
     let started = bundle(at, lines, (&tries, n), &mark).and_then(|file| {
         let prompt = format!(
             "Read {} and reply as your instructions say.",
@@ -238,7 +238,7 @@ fn bundle(
     let before = if before.is_empty() { "none\n" } else { &before };
     let git = |args: &[&str]| {
         let mut c = std::process::Command::new("git");
-        let o = l7r_gate_core::spawn::output(c.arg("-C").arg(&tree).args(args));
+        let o = karo_gate_core::spawn::output(c.arg("-C").arg(&tree).args(args));
         o.map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default()
     };
@@ -262,13 +262,13 @@ pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     let opening = format!("{feature}-");
     let mut texts = String::new();
     // open or closed, the standalone tasks' home among them
-    let home = l7r_gate_core::spec_dir::dir(tree, l7r_text::names::STANDALONE);
-    let specs = l7r_gate_core::spec_dir::all(tree).into_iter();
+    let home = karo_gate_core::spec_dir::dir(tree, karo_text::names::STANDALONE);
+    let specs = karo_gate_core::spec_dir::all(tree).into_iter();
     for spec in specs.chain([home]) {
-        let ours = l7r_gate_core::spec_dir::name(&spec).starts_with(&opening);
+        let ours = karo_gate_core::spec_dir::name(&spec).starts_with(&opening);
         if ours {
             let list = std::fs::read_to_string(spec.join("tasks.md")).unwrap_or_default();
-            texts.push_str(&l7r_records::features::tasks::listed_in(&list));
+            texts.push_str(&karo_records::features::tasks::listed_in(&list));
             texts.push('\n');
             // each task's file, as the line it stands for
             let own = task_view::of_dir(&spec);
@@ -277,7 +277,7 @@ pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     }
     let mut out: Vec<String> = ids
         .split(',')
-        .filter_map(|i| l7r_queue::builder_queue::staging_start::task_line(&texts, i))
+        .filter_map(|i| karo_queue::builder_queue::staging_start::task_line(&texts, i))
         .collect();
     if let Some(r) = super::repair_of(name) {
         let entries = log::lines_of(&common.join(log::DIR).join("repairs.jsonl"));
@@ -392,7 +392,7 @@ pub(super) fn bounded(
     let sweep = reap::Sweep {
         common: at.common,
         now: at.now,
-        clock: l7r_os::iso::parse(at.now).unwrap_or(0.0),
+        clock: karo_os::iso::parse(at.now).unwrap_or(0.0),
         proc,
         grace,
         reaped: &reaped,
@@ -487,7 +487,7 @@ fn grants(at: At<'_>) -> Vec<Value> {
             Ok(n) => {
                 let line = format!("lane: {name} briefed again in its tree on {by} (resume {n})");
                 owed["line"] = json!(line);
-                owed[l7r_lane::lane_wake::INFO] = json!(true);
+                owed[karo_lane::lane_wake::INFO] = json!(true);
             }
             Err(why) => {
                 let again = hand(g);
@@ -512,7 +512,7 @@ fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usiz
         .iter()
         .find(|l| is(l, DISPATCHED) && l["agent_log"] == g["of"])
         .ok_or("the lane's log holds no dispatch of it")?;
-    let run = l7r_lane::pool_hold::run::dispatching(at.common).ok_or("no run list stands")?;
+    let run = karo_lane::pool_hold::run::dispatching(at.common).ok_or("no run list stands")?;
     let over = is(g, OVERRIDE);
     if !over && d["run"] != run.utc.as_str() {
         let why = if run.stands_in() {

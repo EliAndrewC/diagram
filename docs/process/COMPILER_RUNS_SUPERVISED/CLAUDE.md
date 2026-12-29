@@ -1,6 +1,6 @@
 A crate's test run ends at its program's exit or a ceiling, fails on what it leaves, recorded if slow, bounded if loaded
 
-**Run by** `l7r-gate rust` (`make rust-test`, `make builder-checks`, the batch gate), in `rust/gate/crates/rustc/src/rustc/`;
+**Run by** `karo-gate rust` (`make rust-test`, `make builder-checks`, the batch gate), in `rust/gate/crates/rustc/src/rustc/`;
 `make under-load` by `under_load.rs`.
 
 - `pipes_drained`: once a run's program exits, its pipe readers get `DRAIN` (250 ms) to reach the end; a pipe then held by

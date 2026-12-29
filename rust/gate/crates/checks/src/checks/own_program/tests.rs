@@ -13,14 +13,14 @@ fn owned(args: &[&str]) -> Vec<String> {
 fn a_check_the_project_lists_is_its_program_s_to_answer() {
     let dir = repo("cli-listed");
     let ask = |name: &str| cli(&owned(&[name, "-c", "echo said; exit 3"]), &dir);
-    let list = l7r_project::listed::file("checks");
+    let list = karo_project::listed::file("checks");
     put(
         &dir,
         &list,
         "weigh = \"sh\"\ntell = \"echo told\"\ngone = \"no-such-program\"\nlater = \"./later.sh\"\n",
     );
     let later = "#!/bin/sh\necho 'not built' >&2; exit 75\n";
-    l7r_gate_core::write_executable(&dir.join("later.sh"), later);
+    karo_gate_core::write_executable(&dir.join("later.sh"), later);
     let weighed = ask("weigh");
     assert_eq!((weighed.stdout.as_str(), weighed.code), ("said\n", 3));
     let told = ask("tell");

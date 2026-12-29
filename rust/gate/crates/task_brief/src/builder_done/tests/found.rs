@@ -34,7 +34,7 @@ fn a_found_tree_says_its_command_and_its_commit_s_message() {
         listed.command(),
         "make builder-done T=T01 F=9001 MSG='the subject\n\nDecisions:\n- one: its why'"
     );
-    for (stale, set) in [(false, ""), (true, " L7R_GATE_STALE_OK=1")] {
+    for (stale, set) in [(false, ""), (true, " KARO_GATE_STALE_OK=1")] {
         assert_eq!(
             listed.script_command(Path::new("/g.sh"), stale),
             format!(

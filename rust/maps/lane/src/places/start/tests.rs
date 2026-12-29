@@ -2,13 +2,13 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::{json, Value};
 
 use super::super::tests::{commit, Site};
 use super::{log, sweep, ENDED, LEFT, REFUSED, STARTED};
-use l7r_lane::lane_wake::INFO;
-use l7r_text::builder_pool::COORDINATOR;
+use karo_lane::lane_wake::INFO;
+use karo_text::builder_pool::COORDINATOR;
 
 const AT: &str = "2026-12-24T20:00:00Z";
 const LATER: &str = "2026-12-24T20:20:00Z";
@@ -43,7 +43,7 @@ impl Runner {
             "#!/bin/sh\necho \"$2 key=$ANTHROPIC_API_KEY\" >> {}\necho 'no tree was taken' >&2\nexit {rc}\n",
             self.ran_at().display()
         );
-        l7r_gate_core::write_executable(&self.shell, &text);
+        karo_gate_core::write_executable(&self.shell, &text);
     }
 
     fn ran_at(&self) -> PathBuf {
@@ -62,7 +62,7 @@ impl Runner {
     fn report(&self, tree: &str, text: &str) {
         put(
             &self.site.common(),
-            &format!("l7r-reports/research-{tree}.md"),
+            &format!("karo-reports/research-{tree}.md"),
             text,
         );
     }
@@ -82,7 +82,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
     let made = r.sweep(AT);
     assert_eq!(moves(&made), [STARTED]);
     assert_eq!(made[0]["tree"], pages.to_string_lossy().as_ref());
-    let brief = l7r_text::names::lane_dir(&common).join("research/pages.md");
+    let brief = karo_text::names::lane_dir(&common).join("research/pages.md");
     assert_eq!(
         r.ran(),
         format!(
@@ -102,7 +102,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
         (vec![STARTED], &json!("507 T05"))
     );
     assert!(r.ran().ends_with("TREE=pages2 TASKS='507 T05' key=\n"));
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     assert!(std::fs::read_to_string(lane.join("research/pages2.md"))
         .unwrap()
         .ends_with("\n\nBlocks: none\n\nYOUR WORK: item 2, the task 507 T05, in pages2\n"));
@@ -117,10 +117,10 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
 fn a_start_s_brief_names_the_task_that_waits_on_its_work() {
     let r = Runner::new("research-waited", 0);
     let common = r.site.common();
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     let said = |tree: &str| {
         let brief = std::fs::read_to_string(lane.join(format!("research/{tree}.md"))).unwrap();
-        l7r_event_log::waiter::waiter(&brief)
+        karo_event_log::waiter::waiter(&brief)
     };
     // the work left in a tree is that of the tasks claimed for it
     let pages = r.site.made("pages");
@@ -147,7 +147,7 @@ fn a_start_s_brief_names_the_task_that_waits_on_its_work() {
     let list = ["T01 the page", "T02 the reply, after T01"];
     for at in ["open/features/509-y", "closed/features/510-z"] {
         let home = format!("specs/{at}");
-        l7r_gate_core::ci::fixtures::tasks(&r.site.main, &home, &list);
+        karo_gate_core::ci::fixtures::tasks(&r.site.main, &home, &list);
         super::super::tests::waits_on(&r.site.main, &home, "T02", "T01");
     }
     git(&r.site.main, &["add", "-A"]);

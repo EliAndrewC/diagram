@@ -73,7 +73,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
   - **Not filed:** the model's share. It is the coverage work, rooted in the GM's ruling that a builder's first tier runs no
     coverage.
 - `2026-12-05/470-t134-rebuilds` (deleted) - 470 T134's rebuild durations over the day, measured by fix-up r264 (lane-220)
-  for review finding f279 from the lane's log (`jq` and `awk` over `l7r-lane/lane.jsonl`, 2026-12-06 00:15Z).
+  for review finding f279 from the lane's log (`jq` and `awk` over `karo-lane/lane.jsonl`, 2026-12-06 00:15Z).
   - **Before 470 T134's lines:** a rebuild shows only as the gap from a runner's previous line to its tool-moved `stop`, which
     is an upper bound. The correctness tier had 152 such stops, median 30 s, total 135 min, longest 374 s; check-1249's was 278 s.
   - **After:** 470 T134's own `rebuilt` lines, from 23:33Z: 12 pairs, 5 of which moved the tool (2.2, 60.3, 0.0, 0.0 and 5.5 s).
@@ -113,7 +113,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
 ### 2026-12-07
 
 - `F477/measurements/2026-12-07/477-t102-md-reads/` - 477 T102: the `.md` files read most over 2026-11-30 to 2026-12-07 15:00Z
-  (the GM's token-budget ask), read from 2,792 `-diagram*` transcripts. A read is a Read, a Grep, a Bash print, `make
+  (the GM's token-budget ask), read from 2,792 `-karo*` transcripts. A read is a Read, a Grep, a Bash print, `make
   plan-section`, or a folder `CLAUDE.md` attached as a `nested_memory`. In all, `.md` reads came to 35.43M entry tokens.
   - **The cost is the folder indexes:** folder `CLAUDE.md` files took 17.88M of the 35.43M.
     - `rust/gate/CLAUDE.md` alone took 14.24M (40%). It is 115,765 bytes, up from 62,264 on 2026-11-28, and was attached whole
@@ -148,12 +148,12 @@ Round two (the 12 of owed #142/#143; 470 T59 outside it, "either way") met all f
 own slot take - into slot wait and compile, from the land tree's `cover-build` and `slot-wait` Phase lines (the record:
 `F472/measurements/2026-12-03/472-t25-cover-family-builds/results.md`, its `family_builds.py` and `out.txt`). Since 470 T76, over
 10 five-family steps: compile 286.7 s a step at the median, slot wait 31.5 s, 10.7% of the two summed (27.5% under T48's
-every-slot hold, 9.3% before it). The five families are one workspace and compile only workspace code each step, `l7r_shared`
+every-slot hold, 9.3% before it). The five families are one workspace and compile only workspace code each step, `karo_shared`
 in every one of the five directories. **Filed** as 472 T37: one cargo call for browser, embed, gate and mode_a (guard apart, for
-`l7r_shared`'s `test-env` feature), about 75-85 s a step (GUESS on contention), 20-23 min of lane wall a day. **Declined:**
+`karo_shared`'s `test-env` feature), about 75-85 s a step (GUESS on contention), 20-23 min of lane wall a day. **Declined:**
 sharing the check tier's artifacts (instrumented workspace code is all a step compiles, and no outside crate is rebuilt: about
 nothing to win); the families side by side in two wide slots (134 s a step at best, uncontended, but it holds a second wide slot,
-two holders peaked at 7.82 GiB, and still compiles `l7r_shared` five times). **Reopens** the side-by-side if 472 T37's joined
+two holders peaked at 7.82 GiB, and still compiles `karo_shared` five times). **Reopens** the side-by-side if 472 T37's joined
 build fails its falsifier, or if the slot wait's share passes 25% over 10 five-family steps.
 
 ## The held follow-ups: the fixes, the defects, the trial and the measurements released (the GM, 2026-12-03, 468#1)

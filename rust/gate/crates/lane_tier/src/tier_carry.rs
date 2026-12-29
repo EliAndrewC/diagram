@@ -9,8 +9,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::branches::{self, short, DEVELOP, STAGING};
+use karo_gate_core::Reply;
+use karo_gate_land_base::branches::{self, short, DEVELOP, STAGING};
 use serde_json::json;
 
 use crate::ruling::{names_batch, refuse, roots, ruling, trigger_of};
@@ -25,7 +25,7 @@ const USAGE: &str = "lane: make tier-carry C=<commit> REASON=\"<why, two words o
 pub fn carry(common: &Path, cwd: &Path, change: Option<&str>, reason: Option<&str>) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if change.is_empty() || !l7r_base::escape::enough(reason) {
+    if change.is_empty() || !karo_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(trigger) = trigger_of(reason) else {

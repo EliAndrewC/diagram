@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_text::shape::shlex;
-use l7r_text::spelled::name_of;
+use karo_text::shape::shlex;
+use karo_text::spelled::name_of;
 
 use super::{operands, Target};
 

@@ -6,16 +6,19 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{greedy_command, judge, last_gate, parse_utc, standing, tree_of, Seams};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 // A tree with a `.git`, its streak file and seams; the clock at 1,000,000 s.
-fn tree(tag: &str) -> (l7r_os::tempdir::TempDir, Seams) {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
+fn tree(tag: &str) -> (karo_os::tempdir::TempDir, Seams) {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-measure-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
-    l7r_os::testkit::write_executable(&d.join("scripts/gates/l7r-gate.sh"), "#!/bin/sh\necho 70\n");
+    karo_os::testkit::write_executable(
+        &d.join("scripts/gates/karo-gate.sh"),
+        "#!/bin/sh\necho 70\n",
+    );
     let seams = Seams {
         streak: d.join("s.measures"),
         budget: 1,
@@ -65,7 +68,7 @@ fn a_run_another_guard_refused_is_not_counted_and_its_reminder_is_said_again() {
 
 // A run record of `target`, begun at `start`, made in the tree at `d`.
 fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, result: &str) {
-    let month = l7r_records::records::log_dir(d, "run-log").join("2026-11");
+    let month = karo_records::records::log_dir(d, "run-log").join("2026-11");
     std::fs::create_dir_all(&month).unwrap();
     let tree = std::fs::canonicalize(d).unwrap();
     let r =
@@ -80,7 +83,7 @@ fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, resu
 #[test]
 fn each_branch_is_logged_under_its_rule() {
     let (root, s) = tree("rules");
-    let rows = l7r_os::testkit::logged(|| {
+    let rows = karo_os::testkit::logged(|| {
         run(&bash("make done FULL=1", &root), &s);
         run(&bash("make done FULL=1", &root), &s);
         let start = "1970-01-12T13:00:00Z";
@@ -121,8 +124,8 @@ fn the_second_expensive_measurement_is_refused_once() {
 #[test]
 fn the_reminder_carries_no_median_when_the_tool_answers_none() {
     let (root, s) = tree("nocost");
-    l7r_os::testkit::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+    karo_os::testkit::write_executable(
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\nexit 1\n",
     );
     assert!(
@@ -140,7 +143,7 @@ fn an_engine_edit_and_a_commit_reset_the_streak_and_a_test_edit_does_not() {
     };
     std::fs::write(&s.streak, "1").unwrap();
     assert!(
-        run(&edit("/r/tests/l7r/test_x.py"), &s).is_empty()
+        run(&edit("/r/tests/karo/test_x.py"), &s).is_empty()
             && std::fs::read_to_string(&s.streak).unwrap() == "1"
     );
     for test in [
@@ -221,7 +224,7 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
         "green",
     );
     std::fs::write(
-        l7r_records::records::log_dir(&root, "run-log").join("2026-11/bad.json"),
+        karo_records::records::log_dir(&root, "run-log").join("2026-11/bad.json"),
         "not json",
     )
     .unwrap();
@@ -232,7 +235,7 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
     assert!(run(&bash("make -n done", &root), &s).is_empty());
 }
 
-// The gate is a `make done` the command runs (`l7r_base::make::invoked`), not the words: a comment naming it and `make
+// The gate is a `make done` the command runs (`karo_base::make::invoked`), not the words: a comment naming it and `make
 // done-precheck` are none, and `make --no-print-directory done` is one.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls.
 #[test]
@@ -254,7 +257,7 @@ fn the_gate_is_a_make_done_the_command_runs() {
     for not_a_gate in [
         "git checkout -- pool/x  # DISCARD_OK: regenerations from the green make done",
         "make done-precheck >/dev/null 2>&1",
-        "make -C /diagram -n done",
+        "make -C /karo -n done",
         "make -sn done",
     ] {
         assert!(first(not_a_gate).is_empty(), "{not_a_gate}");
@@ -343,7 +346,7 @@ fn in_the_develop_branch_layout_the_coordinators_gate_reads_the_common_store_and
         &json!(60),
         "green",
     );
-    assert!(l7r_records::records::log_dir(&root, "run-log")
+    assert!(karo_records::records::log_dir(&root, "run-log")
         .join("2026-11/g.json")
         .is_file());
     std::fs::write(common.join("gate-preflight-red"), "").unwrap();
@@ -428,8 +431,8 @@ fn the_command_reads_as_the_shells_sed_and_the_tree_as_git_does() {
 #[test]
 fn the_median_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let (root, s) = tree("bash");
-    std::fs::remove_file(root.join("scripts/gates/l7r-gate.sh")).unwrap();
-    std::fs::write(root.join("scripts/gates/l7r-gate.sh"), "echo 71\n").unwrap();
+    std::fs::remove_file(root.join("scripts/gates/karo-gate.sh")).unwrap();
+    std::fs::write(root.join("scripts/gates/karo-gate.sh"), "echo 71\n").unwrap();
     assert!(
         matches!(&run(&bash("make done FULL=1", &root), &s)[..], [Answer::Notice(n)] if n.contains("median of 71 s"))
     );
@@ -460,7 +463,7 @@ fn the_streak_counts_the_full_gates_a_command_runs_however_they_are_spelled() {
 }
 
 // Two trees of one repository, each with its own git directory and one store between them: the first gated green 45 minutes ago.
-fn two_trees(tag: &str) -> (l7r_os::tempdir::TempDir, Seams, PathBuf, PathBuf) {
+fn two_trees(tag: &str) -> (karo_os::tempdir::TempDir, Seams, PathBuf, PathBuf) {
     let (d, s) = tree(tag);
     let root = std::fs::canonicalize(d.path()).unwrap();
     let made = ["a", "b"].map(|name| {
@@ -548,7 +551,7 @@ fn a_reused_verdict_neither_lifts_the_hold_nor_makes_one_and_a_record_naming_no_
             "already-verified",
         );
     }
-    let month = l7r_records::records::log_dir(&a, "run-log").join("2026-11");
+    let month = karo_records::records::log_dir(&a, "run-log").join("2026-11");
     let old =
         json!({"target": "done", "utc": "1970-01-12T13:41:00Z", "seconds": 1, "result": "green"});
     std::fs::write(month.join("old.json"), old.to_string()).unwrap();

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::plain_in;
 use crate::builder_done::Words;
@@ -16,7 +16,7 @@ use crate::world::{common_of, layout_world, pool_of, staged, words};
 #[test]
 fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
     use crate::builder_tree::stopped_merge::{mark, of, release, stands, Owed};
-    const AT: &str = "refs/l7r/batch/lane-1";
+    const AT: &str = "refs/karo/batch/lane-1";
     let (dir, root) = layout_world("pool-rehand-merge");
     let (dir, root, tree, [c1, s1]) = plain_in((Box::new(dir), root), staged);
     git(&root, &["update-ref", AT, &c1]);

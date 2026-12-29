@@ -6,7 +6,7 @@ use std::os::unix::process::ExitStatusExt as _;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
-use l7r_os::signal::SIGTERM;
+use karo_os::signal::SIGTERM;
 
 use super::scratch;
 use super::shared::{Place, SERVED};

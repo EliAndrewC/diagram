@@ -1,9 +1,9 @@
-// `l7r-gate task-unstart`: this tree's mark of a task removed and an `unstart` row logged, which every reader of the start log takes with
+// `karo-gate task-unstart`: this tree's mark of a task removed and an `unstart` row logged, which every reader of the start log takes with
 // its start as no start; another tree's mark, no mark and a bundle's member refused.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_records::features::marks;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_records::features::marks;
 
 use super::cli;
 use crate::task_start::cli_with as start;
@@ -19,7 +19,7 @@ fn words(a: &[&str]) -> Vec<String> {
 fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     let dir = held_repo("unstart");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
         cli(&words(&["9001"]), &root).stderr,
         "usage: make task-unstart F=<feature> T=<task>\n"
@@ -42,11 +42,12 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     );
     // started a second time in this tree: one mark, two rows - and the open task holds this tree's landings
     assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
-    // the landing's ticks are handed in as none: `holding` reads a `make land`'s `L7R_LAND_TICKS` from the process, so an exported one
+    // the landing's ticks are handed in as none: `holding` reads a `make land`'s `KARO_LAND_TICKS` from the process, so an exported one
     // would fail this test
     let holds_it = || {
-        let all = l7r_records::features::holding_with(&root.join("specs/open/features/9001-x"), "")
-            .unwrap();
+        let all =
+            karo_records::features::holding_with(&root.join("specs/open/features/9001-x"), "")
+                .unwrap();
         all.iter().any(|h| h.starts_with("T01 "))
     };
     assert!(holds_it());
@@ -95,7 +96,7 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
 fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     let dir = held_repo("unstart-other");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
     // a tree that still stands, since a mark of a tree gone is any tree's to remove
     let (other_top, _) = other_tree(&dir, &root);
@@ -199,7 +200,7 @@ fn other_tree(dir: &std::path::Path, root: &std::path::Path) -> (std::path::Path
 fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let dir = held_repo("unstart-two-trees");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
     let (other, theirs) = other_tree(&dir, &root);
     let ours = std::fs::canonicalize(&root)
@@ -217,8 +218,9 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let first = vec![theirs.clone()];
     assert_eq!(holders(&common, "T01"), (first.clone(), first));
     let holds = |tree: &std::path::Path| {
-        let all = l7r_records::features::holding_with(&tree.join("specs/open/features/9001-x"), "")
-            .unwrap();
+        let all =
+            karo_records::features::holding_with(&tree.join("specs/open/features/9001-x"), "")
+                .unwrap();
         all.iter()
             .any(|h| h.starts_with("T01 ") && h.contains("<- the active task"))
     };
@@ -234,17 +236,17 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
 fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
     let dir = held_repo("unstart-pool");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
     let (other, theirs) = other_tree(&dir, &root);
     let pool = |tasks: &[&str]| {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: other.clone(),
             feature: "9001".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: "2026-11-26T00:00:00Z".to_owned(),
         };
-        l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+        karo_text::builder_pool::write(&common, &[tree]).unwrap();
     };
     pool(&["T01"]);
     assert_eq!(start(&words(&["9001", "T01"]), &other, &env).code, 0);
@@ -265,7 +267,7 @@ fn a_released_pool_tree_s_start_outlives_the_clone_s_undo_until_the_landing() {
 fn a_mark_of_a_tree_gone_is_unstarted_from_any_tree() {
     let dir = held_repo("unstart-gone");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let common = root.join(".git");
     let (other, _) = other_tree(&dir, &root);
     assert_eq!(start(&words(&["9001", "T01"]), &other, &env).code, 0);

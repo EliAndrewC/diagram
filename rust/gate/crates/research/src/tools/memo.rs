@@ -1,14 +1,14 @@
-// `l7r-gate record check record|glossary` and `l7r-gate record check <name> --inputs <tree> ... [--code <file> ...] --
+// `karo-gate record check record|glossary` and `karo-gate record check <name> --inputs <tree> ... [--code <file> ...] --
 // <command ...>`: run a check, or replay its last PASS while nothing it reads has changed, since the record's build takes seconds. A pass
 // is kept by the content of every file under the input trees (tracked by the index's blob id, changed or untracked by its bytes, the
 // ignored left out), the code that checks, and the command; a FAILING run is never kept. Each run is one usage-log row, `memo_check` its
-// tool, `passed` or `refused` - none for a run that ended in an error. `L7R_CACHE_OFF` set to anything but `0` or nothing runs the check
+// tool, `passed` or `refused` - none for a run that ended in an error. `KARO_CACHE_OFF` set to anything but `0` or nothing runs the check
 // and keeps nothing.
 //
 // The two presets are the Makefile's `CHECK=1` and the push's rows; each runs its check in this process (the record's build, the
 // glossary's check). The general form runs its command as a child process.
 //
-// The kept file is `<git common dir>/l7r-cache/memo-<name>.json`, `{"key": ..., "out": ..., "err": ...}`. The code's part of the key is
+// The kept file is `<git common dir>/karo-cache/memo-<name>.json`, `{"key": ..., "out": ..., "err": ...}`. The code's part of the key is
 // this program's path, inode, size and time, and the bytes of the `--code` files and of the project modules they import. The record's
 // check keys today's UTC date too: its refusals read the date - a row's upload is pending for seven days - so a pass kept on one day
 // could be replayed past a row's window, letting through a record the check now refuses.
@@ -24,10 +24,10 @@ use serde_json::{json, Value};
 use super::{said, Run};
 use crate::{re, Error};
 
-// The usage log's name for every run, which `rust/gate/crates/checks/tool-registry.json` lists: the row `l7r-gate log usage` would write, written in
+// The usage log's name for every run, which `rust/gate/crates/checks/tool-registry.json` lists: the row `karo-gate log usage` would write, written in
 // process. `check tool-signals` reads the name here.
 pub const USAGE_LOG_TOOL: &str = "memo_check";
-pub const USAGE: &str = "usage: l7r-gate record check record|glossary, or <name> --inputs <tree> ... [--code <file> ...] -- <command ...>\n";
+pub const USAGE: &str = "usage: karo-gate record check record|glossary, or <name> --inputs <tree> ... [--code <file> ...] -- <command ...>\n";
 // The input trees both presets read.
 const PRESET_INPUTS: [&str; 2] = ["research", "map-data/interactive/assets"];
 
@@ -74,7 +74,7 @@ pub fn parse(args: &[String]) -> Option<Call> {
 }
 
 fn git_z(root: &Path, args: &[String]) -> Vec<String> {
-    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
+    let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     out.ok()
         .filter(|o| o.status.success())
         .map(|o| {
@@ -90,7 +90,7 @@ fn git_z(root: &Path, args: &[String]) -> Vec<String> {
 fn hash_file(path: &Path) -> String {
     std::fs::read(path).map_or_else(
         |_| "gone".to_owned(),
-        |d| l7r_gate_core::codeid::git_blob_id(&d),
+        |d| karo_gate_core::codeid::git_blob_id(&d),
     )
 }
 
@@ -115,7 +115,7 @@ pub fn content_ids(root: &Path, prefixes: &[String]) -> BTreeMap<String, String>
     }
     let mut moved = git_z(root, &with(&["diff", "--name-only", "-z"]));
     let under: Vec<&str> = prefixes.iter().map(String::as_str).collect();
-    moved.extend(l7r_base::untracked::under(root, &under));
+    moved.extend(karo_base::untracked::under(root, &under));
     for path in moved {
         let id = hash_file(&root.join(&path));
         ids.insert(path, id);
@@ -204,17 +204,17 @@ pub fn code_key(repo: &Path, program: &str, code: &[PathBuf]) -> String {
     let mut text = program.to_owned();
     for f in files {
         text.push('\x1f');
-        text.push_str(&l7r_base::sha256::hex(
+        text.push_str(&karo_base::sha256::hex(
             &std::fs::read(&f).unwrap_or_default(),
         ));
     }
     text
 }
 
-// Whether `L7R_CACHE_OFF` is set to anything but empty or `0`.
+// Whether `KARO_CACHE_OFF` is set to anything but empty or `0`.
 #[must_use]
 pub fn off() -> bool {
-    off_of(std::env::var("L7R_CACHE_OFF").ok().as_deref())
+    off_of(std::env::var("KARO_CACHE_OFF").ok().as_deref())
 }
 
 // [`off`] for the variable's value `value`, none where it is unset.
@@ -248,12 +248,12 @@ impl Memo {
         let path = if off {
             None
         } else {
-            l7r_base::usage::common(root)
-                .map(|d| d.join("l7r-cache").join(format!("memo-{name}.json")))
+            karo_base::usage::common(root)
+                .map(|d| d.join("karo-cache").join(format!("memo-{name}.json")))
         };
         Self {
             path,
-            key: l7r_base::sha256::hex(parts.join("\x1f").as_bytes()),
+            key: karo_base::sha256::hex(parts.join("\x1f").as_bytes()),
         }
     }
 
@@ -275,7 +275,7 @@ impl Memo {
     // Keep a pass, written whole. A file that cannot be written is ignored: the check has passed all the same, and is only run again.
     pub fn keep(&self, out: &str, err: &str) {
         let Some(path) = &self.path else { return };
-        let row = l7r_text::pyjson::dumps(
+        let row = karo_text::pyjson::dumps(
             &json!({"key": self.key, "out": out, "err": err}),
             None,
             true,
@@ -391,11 +391,11 @@ pub fn cli(args: &[String], root: &Path, program: &str, today: &str) -> Run {
         }
     };
     if let Ok(r) = &ran {
-        l7r_base::usage::record(
+        karo_base::usage::record(
             root,
             USAGE_LOG_TOOL,
             "check",
-            l7r_base::usage::exited(r.code),
+            karo_base::usage::exited(r.code),
         );
     }
     ran

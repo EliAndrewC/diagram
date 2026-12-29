@@ -13,10 +13,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_base::escape;
-use l7r_check_rounds::checks::rounds::{self, home_rulings, unit_rulings};
-use l7r_check_rounds::checks::store::UNHEARD_S;
-use l7r_check_rounds::checks::{arbiter, clone_root, handle, load, locked, map_mut, save, text};
+use karo_base::escape;
+use karo_check_rounds::checks::rounds::{self, home_rulings, unit_rulings};
+use karo_check_rounds::checks::store::UNHEARD_S;
+use karo_check_rounds::checks::{arbiter, clone_root, handle, load, locked, map_mut, save, text};
 
 // A footnote flagged in this many rounds in a row, changed between them, is held at its next, as the round cap holds a page at its third
 // round.
@@ -29,7 +29,7 @@ const STORE: &str = "quote-flags.json";
 const OLD_LISTS: &str = "check-rounds";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FLAG: LazyLock<Regex> = LazyLock::new(|| {
@@ -316,7 +316,7 @@ fn owed_by(
     if !tripped && !holds(&due(state, unit, carried)) {
         return BTreeSet::new();
     }
-    let rulings = unit_rulings(checks, root, unit, &l7r_text::env::opt);
+    let rulings = unit_rulings(checks, root, unit, &karo_text::env::opt);
     clear_ruled(state, unit, &rulings);
     let held = due(state, unit, carried);
     if !holds(&held) {

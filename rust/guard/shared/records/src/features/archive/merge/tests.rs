@@ -8,12 +8,12 @@ use serde_json::{json, Value};
 
 use super::{feature_of, merged, rename, resolve, run, seq, spawn_failed, RULE};
 use crate::features::archive::{fold, INDEX, NOTE};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const D: &str = "specs/open/features/461-x";
 
 fn sh(root: &Path, args: &[&str]) -> (bool, String) {
-    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&root.to_string_lossy(), args);
     (said.ok(), said.out.trim().to_owned())
 }
 
@@ -124,7 +124,7 @@ fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     let t = TempDir::new("archive-merge-bad");
     let (root, unmerged) = stopped(&t);
     let index = format!("{D}/{INDEX}");
-    l7r_os::testkit::git::stage(&root, &index, [Some("{}"), Some("not json"), Some("{}")]);
+    karo_os::testkit::git::stage(&root, &index, [Some("{}"), Some("not json"), Some("{}")]);
     let why = resolve(&root, &unmerged, "MERGE_HEAD").unwrap_err();
     assert!(why.starts_with(&format!("{D}/{INDEX} (stage 2 is not JSON")));
     assert_eq!(
@@ -665,7 +665,7 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     // the same stop with its stopped side's stage gone too: no side to check out, the part left unmerged and unnamed
     git(&root, &["merge", "--abort"]);
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
-    l7r_os::testkit::git::stage(&root, &at, [Some("A\n"), None, None]);
+    karo_os::testkit::git::stage(&root, &at, [Some("A\n"), None, None]);
     let staged = |root: &Path| git(root, &["ls-files", "-u", "--", &at]);
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
     assert_eq!(resolve(&root, &unmerged, "MERGE_HEAD"), Ok(Vec::new()));
@@ -815,9 +815,9 @@ fn moved_apart(root: &Path, old: &str, mine: &str, kept: &str) -> Vec<String> {
     assert!(!sh(root, &["merge", "-q", "--no-edit", "theirs"]).0);
     let at = |part: &str| format!("{D}/archive/{part}");
     let text = "<<<<<<<< HEAD\n# 461-x - tasks-done.md, part 4 (\n========\n# 461-x - tasks-done.md, part 5 (\n>>>>>>>> theirs\n";
-    l7r_os::testkit::git::stage(root, &at(old), [Some("the base's\n"), None, None]);
-    l7r_os::testkit::git::stage(root, &at(mine), [None, Some(text), None]);
-    l7r_os::testkit::git::stage(root, &at(kept), [None, None, Some(text)]);
+    karo_os::testkit::git::stage(root, &at(old), [Some("the base's\n"), None, None]);
+    karo_os::testkit::git::stage(root, &at(mine), [None, Some(text), None]);
+    karo_os::testkit::git::stage(root, &at(kept), [None, None, Some(text)]);
     let unmerged = git(root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
     for part in [old, mine, kept] {
@@ -903,7 +903,7 @@ fn a_staged_part_its_commit_lacks_is_taken_from_the_stage_unless_it_holds_marker
     let t = TempDir::new("archive-merge-staged-part");
     let (root, _) = stopped(&t);
     let at = format!("{D}/archive/tasks-done/009-T9-T9.md");
-    let staged = |text: &str| l7r_os::testkit::git::stage(&root, &at, [None, Some(text), None]);
+    let staged = |text: &str| karo_os::testkit::git::stage(&root, &at, [None, Some(text), None]);
     staged("its own\n");
     assert_eq!(super::side_taken(&root, super::OURS, &at), Ok(true));
     assert_eq!(git(&root, &["show", &format!(":{at}")]), "its own");

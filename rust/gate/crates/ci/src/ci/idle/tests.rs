@@ -40,7 +40,7 @@ fn idle_needs_the_marker_an_ancestor_and_the_timer_s_command_line() {
     let dir = scratch("idle");
     let mut t = Pretend::default();
     t.0.insert(5, (Some(4), ""));
-    t.0.insert(4, (Some(1), "l7r-guard --idle-tests timer x"));
+    t.0.insert(4, (Some(1), "karo-guard --idle-tests timer x"));
     assert!(!idle_context(&dir, 5, &t));
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::write(dir.join(".git/idle-tests.running"), "4\n").unwrap();
@@ -59,7 +59,7 @@ fn idle_needs_the_marker_an_ancestor_and_the_timer_s_command_line() {
 #[test]
 fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
     let dir = scratch("idle-layout");
-    let checkout = std::fs::canonicalize(&dir).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(&dir).unwrap().join("karo");
     // a worktree as git writes it: its `.git` a file that names its own directory under the common one
     let b1 = checkout.join(".worktrees/b1");
     let own = checkout.join(".git/worktrees/b1");
@@ -82,7 +82,7 @@ fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
     .unwrap();
     let mut t = Pretend::default();
     t.0.insert(5, (Some(4), ""));
-    t.0.insert(4, (Some(1), "l7r-guard --idle-tests timer x"));
+    t.0.insert(4, (Some(1), "karo-guard --idle-tests timer x"));
     assert!(!idle_context(&b1, 5, &t));
     std::fs::write(checkout.join(".git/idle-tests.running"), "4\n").unwrap();
     for tree in [&checkout, &b1] {
@@ -93,7 +93,7 @@ fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
 // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
 #[test]
 fn the_mark_is_refused_outside_make_and_answered_under_it() {
-    use l7r_gate_core::via_make::Procs;
+    use karo_gate_core::via_make::Procs;
     struct Tree(&'static str, String);
     impl Procs for Tree {
         fn ancestry(&self) -> Vec<u32> {

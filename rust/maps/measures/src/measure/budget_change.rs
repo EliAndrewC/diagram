@@ -21,14 +21,14 @@
 // agent judges the excess (its LEEWAY verdict), and a raise reaches at most `RAISE_CAP` times the first figure. Neither loosens the
 // caps on growth: a constant factor is affordable, while a stage that grows faster than its map becomes a problem in any language.
 
-use l7r_gate_core::spec_dir::resolve;
+use karo_gate_core::spec_dir::resolve;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::py_float;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_text::py_text::strip;
+use karo_text::pyjson::py_float;
 
 use super::work_budget_bundle::{
     dumps_py, glob, loads, nonfinite, pool_sheets, py_re, read, sizes, R, RUNS,
@@ -71,7 +71,7 @@ const ITEM_FLAGS: [&str; 4] = [
 ];
 
 fn load(root: &Path) -> R<Map<String, Value>> {
-    let path = l7r_text::settings_dir::at(root, TABLE);
+    let path = karo_text::settings_dir::at(root, TABLE);
     match loads(&read(&path)?).map_err(|e| format!("{}: {e}", path.display()))? {
         Value::Object(m) => Ok(m),
         _ => Err(format!("TypeError: {TABLE} is no mapping")),
@@ -79,7 +79,7 @@ fn load(root: &Path) -> R<Map<String, Value>> {
 }
 
 fn save(root: &Path, table: &Map<String, Value>) -> R<()> {
-    let path = l7r_text::settings_dir::at(root, TABLE);
+    let path = karo_text::settings_dir::at(root, TABLE);
     super::work_budget_bundle::io(
         &path,
         std::fs::write(
@@ -94,7 +94,7 @@ fn log(root: &Path, row: Value) -> R<()> {
     let mut line = Map::new();
     line.insert(
         "date".to_owned(),
-        Value::String(l7r_gate_core::record::bundle::today()),
+        Value::String(karo_gate_core::record::bundle::today()),
     );
     if let Value::Object(m) = row {
         line.extend(m);
@@ -118,18 +118,18 @@ fn verdict_of(path: &Path) -> R<String> {
         }
         Err(_) => return Ok(String::new()),
     };
-    let text = l7r_gate_core::record::repo::universal(&text);
-    let first = l7r_records::features::splitlines(&text)
+    let text = karo_gate_core::record::repo::universal(&text);
+    let first = karo_records::features::splitlines(&text)
         .into_iter()
         .map(strip)
         .find(|l| !l.is_empty());
     Ok(first.map_or_else(String::new, |l| {
-        let word = l7r_text::py_text::split(l)[0];
+        let word = karo_text::py_text::split(l)[0];
         word.trim_matches(['*', ':', '`']).to_uppercase()
     }))
 }
 
-use l7r_text::py_text::py_float_text;
+use karo_text::py_text::py_float_text;
 
 // An integer as Python's `int()` reads it: whitespace around it, a sign, `_` between digits.
 fn py_int_text(text: &str) -> Option<i64> {
@@ -238,7 +238,7 @@ struct Args {
     root: PathBuf,
     cmd: String,
     pos: Vec<String>,
-    parsed: l7r_gate_core::record::args::Parsed,
+    parsed: karo_gate_core::record::args::Parsed,
 }
 
 fn usage(why: &str) -> crate::Reply {
@@ -439,7 +439,7 @@ fn run(a: &Args) -> Result<R<(String, String)>, crate::Reply> {
     })
 }
 
-// `l7r-maps-measures budget-change [--root R] set|change|program|accept|sheets ...`.
+// `karo-maps-measures budget-change [--root R] set|change|program|accept|sheets ...`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let a = match read_args(args, root) {

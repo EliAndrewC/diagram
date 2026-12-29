@@ -7,13 +7,13 @@
 // never a first match taken: two features share the number 196, and a half-moved feature stands in two places.
 //
 // The calls: [`feature`], [`features`], [`file`], [`task`], [`read`] (a path's own words, no disk read), [`pathspecs`], [`home`].
-// The shell asks `l7r-gate find`. [`word`] lists the forms a reference takes.
+// The shell asks `karo-gate find`. [`word`] lists the forms a reference takes.
 // PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup
 
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-pub use l7r_text::py_text::is_standalone;
+pub use karo_text::py_text::is_standalone;
 
 use super::{py_name, py_parent};
 
@@ -36,7 +36,7 @@ const STANDALONE: &str = "standalone-tasks";
 // standalone tasks answers as one named `standalone-tasks`, whose key is this word where another feature's is its number, and whose
 // tasks are `S<n>`. No listing of the features holds it, since it has no spec and is never closed.
 // PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task
-const HOME: &str = l7r_text::names::STANDALONE;
+const HOME: &str = karo_text::names::STANDALONE;
 
 // Where a question is asked: a working tree by its root, or a revision of the repository a directory stands in.
 #[derive(Debug, Clone, Copy)]
@@ -279,7 +279,7 @@ pub fn file(at: At, reference: &str, name: &str) -> Result<String, Missed<String
 }
 
 // The path from the root of whatever `reference` names: a task's file (the one its line stands in, where it is a line), a feature's
-// directory, or the file inside a feature that a path names. What `l7r-gate find` prints.
+// directory, or the file inside a feature that a path names. What `karo-gate find` prints.
 //
 // # Errors
 // [`task`]'s or [`file`]'s.
@@ -352,7 +352,7 @@ pub fn dir_named(root: &Path, name: &str) -> Option<PathBuf> {
     moved.into_iter().find(|d| d.is_dir())
 }
 
-// The feature directory a kept path names (`.tooling/feature.json`'s, an exported `L7R_FEATURE_DIRECTORY`): itself where it stands,
+// The feature directory a kept path names (`.tooling/feature.json`'s, an exported `KARO_FEATURE_DIRECTORY`): itself where it stands,
 // else where its feature stands now; as written where neither does.
 #[must_use]
 pub fn dir_at(root: &Path, kept: &str) -> PathBuf {
@@ -366,7 +366,7 @@ pub fn dir_at(root: &Path, kept: &str) -> PathBuf {
     }
 }
 
-// The path from `root` of the feature directory `kept`, `.tooling/feature.json`'s words, as the push reads it (`l7r-gate find`): where its
+// The path from `root` of the feature directory `kept`, `.tooling/feature.json`'s words, as the push reads it (`karo-gate find`): where its
 // feature stands now, else as written, its trailing slashes dropped.
 // PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup
 #[must_use]

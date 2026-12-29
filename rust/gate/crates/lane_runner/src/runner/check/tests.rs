@@ -4,10 +4,10 @@
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git};
-use l7r_gate_core::Reply;
-use l7r_gate_task_tree::told::Told;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::Reply;
+use karo_gate_task_tree::told::Told;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
@@ -51,7 +51,7 @@ impl Drop for World {
 fn world(tag: &str, branches: bool) -> World {
     let dir = TempDir::new(tag);
     let root = dir.join("clone");
-    let told = l7r_gate_task_tree::told::empty(dir, &root);
+    let told = karo_gate_task_tree::told::empty(dir, &root);
     // The locks are what these tests read.
     told.real_locks();
     made(Ok(told), root, branches)
@@ -88,10 +88,10 @@ fn work_on(w: &World, env: &dyn Fn(&str) -> Option<String>, at: &dyn Fn(f64)) ->
 // A stand-in for the launcher run as the tier's runner, whose fifth argument is the common directory ([`argv`]). It takes the
 // tier's lock and holds it, reading no stop request.
 fn fake_launcher(dir: &Path) -> PathBuf {
-    let exe = dir.join("l7r-gate-fake.sh");
-    l7r_gate_core::write_executable(
+    let exe = dir.join("karo-gate-fake.sh");
+    karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\nexec 9<>\"$5/karo-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/karo-lane/check.lock\"\nexec sleep 30\n",
     );
     exe
 }
@@ -99,12 +99,12 @@ fn fake_launcher(dir: &Path) -> PathBuf {
 #[test]
 fn the_tier_s_runner_has_its_own_lock_stop_request_and_command_line() {
     let w = world("check-runner-paths", false);
-    assert!(lock_path(&w.common).ends_with("l7r-lane/check.lock"));
-    assert!(stop_path(&w.common).ends_with("l7r-lane/check-stop-request"));
-    let words = argv(Path::new("/x/l7r-gate"), &w.common);
+    assert!(lock_path(&w.common).ends_with("karo-lane/check.lock"));
+    assert!(stop_path(&w.common).ends_with("karo-lane/check-stop-request"));
+    let words = argv(Path::new("/x/karo-gate"), &w.common);
     assert_eq!(
         words[..5],
-        ["/x/l7r-gate", "lane", "--work", "--tier", "check"]
+        ["/x/karo-gate", "lane", "--work", "--tier", "check"]
     );
     assert_eq!(words[5], w.common.to_string_lossy());
 }
@@ -201,7 +201,7 @@ fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     let w = world("check-runner-stop-window", true);
     let lock = lock_path(&w.common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let runner = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let runner = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     std::fs::create_dir_all(stop_path(&w.common)).unwrap();
     let said = std::thread::scope(|s| {
         s.spawn(|| {
@@ -223,7 +223,7 @@ fn a_stop_past_the_wait_says_the_lock_is_held_and_not_that_there_is_no_runner() 
     let w = world("check-runner-stop-unnamed", true);
     let lock = lock_path(&w.common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let runner = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let runner = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     for now in [true, false] {
         let said = stop_within(&w.common, now, 0.0, 0.0);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -232,7 +232,7 @@ fn a_stop_past_the_wait_says_the_lock_is_held_and_not_that_there_is_no_runner() 
     assert!(!stop_path(&w.common).exists());
     assert!(crate::log::read(&w.common).to_vec().is_empty());
     // Let go by name: a child another test forks holds a copy of the lock until it execs.
-    l7r_os::tool::flock_released(&runner);
+    karo_os::tool::flock_released(&runner);
     let gone = stop_within(&w.common, true, 0.0, 0.0);
     assert_eq!(gone.stdout, "lane: no correctness tier's runner\n");
 }
@@ -305,8 +305,8 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
     );
     // The pool made the tier's tree under the tier's reserved name.
     assert!(w.root.with_file_name("clone-check").is_dir());
-    let pool = l7r_text::builder_pool::read_all(&w.common);
-    assert!(pool.iter().any(l7r_text::builder_pool::Tree::check));
+    let pool = karo_text::builder_pool::read_all(&w.common);
+    assert!(pool.iter().any(karo_text::builder_pool::Tree::check));
     assert!(!super::super::held_at(&lock_path(&w.common)));
     // A knob that is no number, and a directory that does not exist.
     let bad = |k: &str| (k == "LANE_POLL_S").then(|| "soon".to_owned());
@@ -330,14 +330,14 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
 fn the_detached_runner_adopts_the_lock_handed_down() {
     use std::os::fd::IntoRawFd as _;
     let w = world("check-runner-adopt", true);
-    let fd = l7r_os::tool::flock_within(&lock_path(&w.common), 1.0)
+    let fd = karo_os::tool::flock_within(&lock_path(&w.common), 1.0)
         .unwrap()
         .unwrap()
         .into_raw_fd()
         .to_string();
     let env = |k: &str| match k {
         "LANE_IDLE_S" => Some("0".to_owned()),
-        "L7R_LANE_LOCK_FD" => Some(fd.clone()),
+        "KARO_LANE_LOCK_FD" => Some(fd.clone()),
         _ => None,
     };
     let said = work_cli(&w.common, &env);
@@ -405,10 +405,10 @@ fn the_lane_s_wake_reads_none_of_the_tier_s_lines() {
 
 // A stand-in runner that ignores TERM (`trap '' TERM`, which its `exec` keeps) and holds the tier's lock.
 fn deaf_launcher(dir: &Path) -> PathBuf {
-    let exe = dir.join("l7r-gate-deaf.sh");
-    l7r_gate_core::write_executable(
+    let exe = dir.join("karo-gate-deaf.sh");
+    karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\ntrap '' TERM\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\ntrap '' TERM\nexec 9<>\"$5/karo-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/karo-lane/check.lock\"\nexec sleep 30\n",
     );
     exe
 }
@@ -421,7 +421,7 @@ fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_sai
     assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
     let pid = holder(&w.common).unwrap();
     // The lane's log is a directory, so the `stop` line cannot be written.
-    let log = w.common.join("l7r-lane/lane.jsonl");
+    let log = w.common.join("karo-lane/lane.jsonl");
     let _ = std::fs::remove_file(&log);
     std::fs::create_dir_all(&log).unwrap();
     let now = stop(&w.common, true, 0.02);
@@ -471,8 +471,8 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
 // be there to wake the session if the builder ends with nothing handed in.
 #[test]
 fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
-    use l7r_lane::{lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID};
-    use l7r_lane_facts::agent::ENV;
+    use karo_lane::{lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID};
+    use karo_lane_facts::agent::ENV;
     let w = world("check-runner-builder", true);
     let builder = std::process::Command::new("sleep")
         .arg("60")
@@ -484,8 +484,8 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
         std::time::Duration::from_secs(10),
         std::time::Duration::from_millis(5),
     );
-    assert!(l7r_base::poll::until(ten, step, || {
-        l7r_lane_facts::agent::lives(Path::new("/proc"), u64::from(builder.id()), "check-7-r1")
+    assert!(karo_base::poll::until(ten, step, || {
+        karo_lane_facts::agent::lives(Path::new("/proc"), u64::from(builder.id()), "check-7-r1")
     }));
     let owed = json!({"tier": TIER, "id": "check-7", "repair": "r1", "line": "lane: red", MOVED: true, PID: builder.id(), LOG: "out.log", crate::dispatch::builder::FIELD: "/pool/t5"});
     crate::log::append(&w.common, "2026-12-03T10:00:00Z", "owed", &owed).unwrap();
@@ -538,9 +538,9 @@ fn the_builders_steps_are_asked_after_the_knob_s_checks() {
     let (_, checks) = knobs(&w.common).unwrap();
     assert!(checks.len() > 1, "{checks:?}");
     assert_eq!(checks.last().unwrap(), STEPS);
-    let home = l7r_text::layout::Layout::from_common(&w.common).switch_home();
+    let home = karo_text::layout::Layout::from_common(&w.common).switch_home();
     let set = r#"{"check-tier-checks": {"state": "builder-steps rust-test"}}"#;
-    l7r_os::testkit::knobs::write(&home, set);
+    karo_os::testkit::knobs::write(&home, set);
     assert_eq!(knobs(&w.common).unwrap().1, [STEPS, "rust-test"]);
 }
 
@@ -549,7 +549,7 @@ fn the_builders_steps_are_asked_after_the_knob_s_checks() {
 fn the_second_tree_s_build_is_started_beside_the_runner_and_an_error_is_said() {
     let dir = TempDir::new("check-second-built");
     super::second_built(&dir, &|_| None);
-    std::fs::create_dir_all(dir.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(dir.join("karo-lane")).unwrap();
     crate::tier::line(&dir, "probe", &json!({"crate": "rust/a"})).unwrap();
     let home = dir.join("home").display().to_string();
     super::second_built(&dir, &|n| (n == "HOME").then(|| home.clone()));

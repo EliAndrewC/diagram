@@ -12,7 +12,7 @@ use super::super::events::read_text;
 use super::Ran;
 
 static HOOKS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"([\w-]+-hooks)\.sh").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"([\w-]+-hooks)\.sh").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 fn load(path: &Path) -> Result<Value, String> {
@@ -23,7 +23,7 @@ fn is(v: &Value, key: &str, want: &str) -> bool {
     v.get(key).and_then(Value::as_str) == Some(want)
 }
 
-// `l7r-gate measure spec 374 open-rows` (the figures `batch3-open-rows` and `batch4-open-rows`): the rows of the
+// `karo-gate measure spec 374 open-rows` (the figures `batch3-open-rows` and `batch4-open-rows`): the rows of the
 // `328-match-the-research` ranking that no wave (a batch of fixes) took and that are not deferred, and how many of them are of tier
 // E3 with the verdict DRIFTED, printed as `<n> open, <m> E3 DRIFTED`.
 pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
@@ -37,7 +37,7 @@ pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
     };
     let open: Vec<&Value> = rows
         .iter()
-        .filter(|x| l7r_text::pyjson::falsy(x.get("wave")) && !is(x, "scope", "deferred"))
+        .filter(|x| karo_text::pyjson::falsy(x.get("wave")) && !is(x, "scope", "deferred"))
         .collect();
     let drifted = open
         .iter()
@@ -47,7 +47,7 @@ pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-// `l7r-gate measure spec 449 registered-guards` (the figure `registered-guards`): the distinct `<name>-hooks.sh` guard files the
+// `karo-gate measure spec 449 registered-guards` (the figure `registered-guards`): the distinct `<name>-hooks.sh` guard files the
 // hook commands of `.claude/settings.json` name, over every event.
 pub(super) fn registered_guards(root: &Path, out: &mut String) -> Ran {
     let settings = load(&root.join(".claude/settings.json"))?;

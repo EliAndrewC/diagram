@@ -7,8 +7,8 @@
 # meanwhile. The checks and the push are replaced through the script's own seams (a push is `git push`, as sync-with-main's).
 set -uo pipefail
 # the suite's own runs start clean: the lane's make land (once 451 T88's land-alone's) exports SYNC_BACKUP=off and
-# L7R_LAND_ALONE=1, which every scratch run here would otherwise inherit (cases 10-11 then saw no backup)
-unset SYNC_BACKUP L7R_LAND_ALONE
+# KARO_LAND_ALONE=1, which every scratch run here would otherwise inherit (cases 10-11 then saw no backup)
+unset SYNC_BACKUP KARO_LAND_ALONE
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LAND="$HERE/../../scripts/land-tooling.sh"
 PASS=0; FAIL=0
@@ -29,14 +29,14 @@ setup() {
   rm -rf "$T/o.git" "$T/n" "$T/seed"
   git init -q --bare "$T/o.git"; git -C "$T/o.git" symbolic-ref HEAD refs/heads/main
   git init -q -b main "$T/seed"
-  mkdir -p "$T/seed/scripts" "$T/seed/l7r"
-  printf 'one\ntwo\n' > "$T/seed/scripts/a.sh"; printf 'x\n' > "$T/seed/scripts/b.sh"; printf 'e = 1\n' > "$T/seed/l7r/e.py"
+  mkdir -p "$T/seed/scripts" "$T/seed/karo"
+  printf 'one\ntwo\n' > "$T/seed/scripts/a.sh"; printf 'x\n' > "$T/seed/scripts/b.sh"; printf 'e = 1\n' > "$T/seed/karo/e.py"
   git -C "$T/seed" add -A; git -C "$T/seed" commit -qm base; git -C "$T/seed" push -q "$T/o.git" main
   git clone -q "$T/o.git" "$T/n"; N=$(cd "$T/n" && pwd -P); G="$N/.git"; printf '.worktrees/\n' >> "$G/info/exclude"
   C="$N/.worktrees/coordinator"; git -C "$N" worktree add -q --detach "$C" origin/main
   git -C "$N" worktree add -q --detach "$N/.worktrees/b1" origin/main
   printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$C" > "$G/builder-pool.json"
-  printf 'e = 2\n' > "$C/l7r/e.py"; git -C "$C" commit -qam "engine work"
+  printf 'e = 2\n' > "$C/karo/e.py"; git -C "$C" commit -qam "engine work"
   printf 'one\nTWO\n' > "$C/scripts/a.sh"; git -C "$C" commit -qam "a guard fix"
   printf 'other\n' > "$T/seed/other.txt"; git -C "$T/seed" add -A; git -C "$T/seed" commit -qm "another session"; git -C "$T/seed" push -q "$T/o.git" main
 }
@@ -47,9 +47,9 @@ echo "1. it asks for the files, naming the compliant command, and refuses what i
 setup
 land; rc=$?
 ok "no FILES: exit 2" '[ "$rc" -eq 2 ]'
-ok "no FILES: the command lists the tooling changed, not the engine" 'grep -q "FILES=\"scripts/a.sh\"" "$T/out" && ! grep -q "l7r/e.py\"" "$T/out"'
-land scripts/a.sh l7r/e.py; rc=$?
-ok "an engine path is refused, named" '[ "$rc" -ne 0 ] && grep -q "l7r/e.py is not tooling" "$T/out" && [ "$(on_main l7r/e.py)" = "e = 1" ]'
+ok "no FILES: the command lists the tooling changed, not the engine" 'grep -q "FILES=\"scripts/a.sh\"" "$T/out" && ! grep -q "karo/e.py\"" "$T/out"'
+land scripts/a.sh karo/e.py; rc=$?
+ok "an engine path is refused, named" '[ "$rc" -ne 0 ] && grep -q "karo/e.py is not tooling" "$T/out" && [ "$(on_main karo/e.py)" = "e = 1" ]'
 printf 'dirty\n' >> "$C/scripts/a.sh"; land scripts/a.sh; rc=$?
 ok "uncommitted changes in FILES are refused" '[ "$rc" -ne 0 ] && grep -q "uncommitted" "$T/out"'
 git -C "$C" checkout -q -- scripts/a.sh
@@ -66,7 +66,7 @@ land; ok "an ident's file is offered as tooling, an audit entry is not" 'grep -q
 printf 'target/\n' > "$C/.gitignore"; mkdir -p "$C/rust"; printf 'out/\n' > "$C/rust/.gitignore"; git -C "$C" add -A; git -C "$C" commit -qm "an ignore line"
 land; ok "an ignore file is offered as tooling (468 T07)" 'grep "FILES=\".* \.gitignore .*rust/\.gitignore\|FILES=\".*\.gitignore.*rust/\.gitignore" "$T/out" >/dev/null'
 land .gitignore rust/.gitignore; rc=$?
-ok "an ignore file lands alone (468 T07)" '[ "$rc" -eq 0 ] && [ "$(on_main .gitignore)" = "target/" ] && [ "$(on_main rust/.gitignore)" = "out/" ] && [ "$(on_main l7r/e.py)" = "e = 1" ]'
+ok "an ignore file lands alone (468 T07)" '[ "$rc" -eq 0 ] && [ "$(on_main .gitignore)" = "target/" ] && [ "$(on_main rust/.gitignore)" = "out/" ] && [ "$(on_main karo/e.py)" = "e = 1" ]'
 setup  # section 2 counts the tree's commits from a fresh setup
 
 echo "1b. a Makefile lands only with the tree's make-targets page current, and the page lands beside it (385 T46)"
@@ -117,14 +117,14 @@ echo "2. the tooling lands alone, on top of main, and the tree merges main clean
 land scripts/a.sh; rc=$?
 ok "landed" '[ "$rc" -eq 0 ] && grep -q "landed scripts/a.sh" "$T/out"'
 ok "main carries the guard fix" '[ "$(on_main scripts/a.sh | tail -1)" = "TWO" ]'
-ok "main carries none of the engine work" '[ "$(on_main l7r/e.py)" = "e = 1" ]'
+ok "main carries none of the engine work" '[ "$(on_main karo/e.py)" = "e = 1" ]'
 ok "main keeps the other session's work" '[ "$(on_main other.txt)" = "other" ]'
 ok "the worktree is gone" '[ ! -e "$N/.worktrees/tooling" ] && ! git -C "$N" worktree list | grep "/.worktrees/tooling" >/dev/null'
 ok "each step is timed in the log (383 amendment 2, FR-017)" 'for s in prepare worktree patch guard-suites tooling-tests checks push; do grep -q "^land-tooling: step $s [0-9.]* s$" "$G/land-tooling.log" || exit 1; done'
 ok "...and the landing's steps are one JSON line" 'tail -1 "$G/land-tooling-steps.jsonl" | jq -e ".outcome == \"push-exit-0\" and (.steps | keys) == [\"checks\", \"guard-suites\", \"lint\", \"patch\", \"prepare\", \"push\", \"tooling-tests\", \"worktree\"]" >/dev/null'
 ok "the tree keeps its own commits and has merged main back (the GM 2026-10-30)" 'git -C "$C" merge-base --is-ancestor "a guard fix" HEAD 2>/dev/null || grep -qx "a guard fix" <<< "$(git -C "$C" log --format=%s)"; git -C "$C" merge-base --is-ancestor origin/main HEAD && grep -q "merged main back into the clone" "$T/out"'
 git -C "$C" pull -q --no-rebase --no-edit origin main >"$T/out" 2>&1; rc=$?
-ok "the tree's next merge of main is clean" '[ "$rc" -eq 0 ] && [ "$(cat "$C/l7r/e.py")" = "e = 2" ]'
+ok "the tree's next merge of main is clean" '[ "$rc" -eq 0 ] && [ "$(cat "$C/karo/e.py")" = "e = 2" ]'
 
 echo "2a. a file landed, edited again and landed again lands without a hand merge (the GM 2026-10-30; was feature 385 T122's refusal)"
 setup
@@ -174,19 +174,19 @@ ok "...the merge it tried is aborted, the tree as it was (385 T24)" '! git -C "$
 ok "and its worktree is gone" '[ ! -e "$N/.worktrees/tooling" ]'
 # THE SUITES RUN DEVELOP'S KEPT GUARD, none compiled (the GM, 2026-12-24): main's launcher, whatever its age, finds it in its target, newer
 # than every source; with none kept the landing is refused and nothing compiles
-setup; K="$T/home/.cache/l7r-tools/good"; mkdir -p "$C/scripts/hooks" "$K"; printf '#!/bin/sh\ntouch "%s/compiled"\n' "$T" > "$C/scripts/hooks/l7r-guard.sh"; chmod +x "$C/scripts/hooks/l7r-guard.sh"
+setup; K="$T/home/.cache/l7r-tools/good"; mkdir -p "$C/scripts/hooks" "$K"; printf '#!/bin/sh\ntouch "%s/compiled"\n' "$T" > "$C/scripts/hooks/karo-guard.sh"; chmod +x "$C/scripts/hooks/karo-guard.sh"
 git -C "$C" add -A; git -C "$C" commit -qm "a launcher"
-kept_land() { ( cd "$C" && env -u LAND_TOOLING_CHECKS -u L7R_TOOLS_DIR HOME="$T/home" L7R_GUARD_TARGET="$T/gt" LAND_TOOLING_GUARDS="cat $T/gt/l7r-guard.good > $T/ran; echo \$L7R_GATE_FRESH >> $T/ran" "$LAND" scripts/hooks/l7r-guard.sh ) >"$T/out" 2>&1; }
+kept_land() { ( cd "$C" && env -u LAND_TOOLING_CHECKS -u KARO_TOOLS_DIR HOME="$T/home" KARO_GUARD_TARGET="$T/gt" LAND_TOOLING_GUARDS="cat $T/gt/karo-guard.good > $T/ran; echo \$KARO_GATE_FRESH >> $T/ran" "$LAND" scripts/hooks/karo-guard.sh ) >"$T/out" 2>&1; }
 kept_land; rc=$?
-ok "no guard kept: refused, nothing landed" '[ "$rc" -ne 0 ] && grep -q "kept guard is not at $K/l7r-guard" "$T/out" && ! on_main scripts/hooks/l7r-guard.sh'
-echo "the kept guard" | tee "$K/l7r-guard" > "$K/l7r-gate"; chmod +x "$K"/l7r-*; touch -d '-2 days' "$K/l7r-guard"; kept_land; rc=$?
+ok "no guard kept: refused, nothing landed" '[ "$rc" -ne 0 ] && grep -q "kept guard is not at $K/karo-guard" "$T/out" && ! on_main scripts/hooks/karo-guard.sh'
+echo "the kept guard" | tee "$K/karo-guard" > "$K/karo-gate"; chmod +x "$K"/karo-*; touch -d '-2 days' "$K/karo-guard"; kept_land; rc=$?
 ok "a guard kept: the suites' own copy of it, landed" '[ "$rc" -eq 0 ] && [ "$(cat "$T/ran")" = "the kept guard
-$(cd "$K" && pwd -P)/l7r-gate" ]'
-ok "it is newer than the sources, the kept one's time left alone, and no launcher was asked to build" '[ -n "$(find "$T/gt/l7r-guard.good" -mmin -60)" ] && [ -z "$(find "$K/l7r-guard" -mmin -60)" ] && [ ! -e "$T/compiled" ]'
-setup; mkdir -p "$C/scripts/hooks/lib" "$T/own"; printf '#!/bin/sh\n' > "$C/scripts/hooks/l7r-guard.sh"; echo "main's own" | tee "$T/own/l7r-guard" > "$T/own/l7r-gate"; chmod +x "$T"/own/* "$C/scripts/hooks/l7r-guard.sh"
-printf '[ "$1 $3 $4" = "kept-at l7r-guard HEAD" ] && echo "%s/own/l7r-guard"\n' "$T" > "$C/scripts/hooks/lib/tool-source.sh"
+$(cd "$K" && pwd -P)/karo-gate" ]'
+ok "it is newer than the sources, the kept one's time left alone, and no launcher was asked to build" '[ -n "$(find "$T/gt/karo-guard.good" -mmin -60)" ] && [ -z "$(find "$K/karo-guard" -mmin -60)" ] && [ ! -e "$T/compiled" ]'
+setup; mkdir -p "$C/scripts/hooks/lib" "$T/own"; printf '#!/bin/sh\n' > "$C/scripts/hooks/karo-guard.sh"; echo "main's own" | tee "$T/own/karo-guard" > "$T/own/karo-gate"; chmod +x "$T"/own/* "$C/scripts/hooks/karo-guard.sh"
+printf '[ "$1 $3 $4" = "kept-at karo-guard HEAD" ] && echo "%s/own/karo-guard"\n' "$T" > "$C/scripts/hooks/lib/tool-source.sh"
 git -C "$C" add -A; git -C "$C" commit -qm "a launcher"; kept_land; rc=$?
-ok "a kept guard of the landed tree's own sources: that one, before develop's newest" '[ "$rc" -eq 0 ] && [ "$(head -n 1 "$T/ran")" = "main'"'"'s own" ] && grep -qx ".*/own/l7r-gate" "$T/ran"'
+ok "a kept guard of the landed tree's own sources: that one, before develop's newest" '[ "$rc" -eq 0 ] && [ "$(head -n 1 "$T/ran")" = "main'"'"'s own" ] && grep -qx ".*/own/karo-gate" "$T/ran"'
 setup
 LAND_TOOLING_CHECKS=false land scripts/a.sh; rc=$?
 ok "a failed check lands nothing" '[ "$rc" -ne 0 ] && grep -q "checks failed" "$T/out" && [ "$(on_main scripts/a.sh | tail -1)" = "two" ]'
@@ -207,7 +207,7 @@ printf '1\n2\n3\n' > "$T/seed/scripts/c.sh"; git -C "$T/seed" add -A; git -C "$T
 git -C "$C" pull -q --no-rebase --no-edit origin main
 printf '1\n2\nTHREE\n' > "$C/scripts/c.sh"; git -C "$C" commit -qam "c here, line 3"
 printf 'ONE\n2\n3\n' > "$T/seed/scripts/c.sh"; git -C "$T/seed" commit -qam "c there, line 1"; git -C "$T/seed" push -q "$T/o.git" main
-mkdir -p "$C/scripts/gates"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$HERE/../../scripts/gates/l7r-gate.sh" > "$C/scripts/gates/l7r-gate.sh"; chmod +x "$C/scripts/gates/l7r-gate.sh"; git -C "$C" add scripts/gates; git -C "$C" commit -qm "the lock"
+mkdir -p "$C/scripts/gates"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$HERE/../../scripts/gates/karo-gate.sh" > "$C/scripts/gates/karo-gate.sh"; chmod +x "$C/scripts/gates/karo-gate.sh"; git -C "$C" add scripts/gates; git -C "$C" commit -qm "the lock"
 (exec -a make bash -c 'sleep 120; :' done) & GL=$!
 # its argv waited for, to a deadline, never slept on (451 T115): before its exec the process is a copy of this suite, which the gate
 # lock's test reads as no gate, and a fixed 0.3 s went red on a slowed exec. WAIT_TRIES of 0.1 s (30 s) is a GUESS only a red run
@@ -224,7 +224,7 @@ ok "a stale patch under a running gate is refused, nothing merged (385 T30)" '[ 
 echo "3b. a landed test is run, and one needing the tree's unlanded engine work is refused"
 setup
 mkdir -p "$C/tests"
-printf 'import pathlib, sys\nsys.exit(0 if pathlib.Path("l7r/e.py").read_text() == "e = 2\\n" else 1)\n' > "$C/tests/test_e.py"
+printf 'import pathlib, sys\nsys.exit(0 if pathlib.Path("karo/e.py").read_text() == "e = 2\\n" else 1)\n' > "$C/tests/test_e.py"
 git -C "$C" add tests; git -C "$C" commit -qm "the engine work's test"
 LAND_TOOLING_TEST="python3 " land tests/test_e.py; rc=$?
 ok "a test failing without the held engine work is refused" '[ "$rc" -ne 0 ] && grep -q "checks failed" "$T/out" && [ -z "$(on_main tests/test_e.py)" ]'
@@ -278,7 +278,7 @@ ok "taken back, the tooling lands" '[ "$rc" -eq 0 ] && [ "$(on_main scripts/a.sh
 echo "5. the paths are the resolver's (feature 463 T071): the log in the common directory, the role tree .worktrees/tooling; only the coordinator's tree lands"
 setup
 land scripts/a.sh; rc=$?
-ok "the coordinator's tree lands its tooling" '[ "$rc" -eq 0 ] && grep -q "landed scripts/a.sh" "$T/out" && [ "$(on_main scripts/a.sh | tail -1)" = "TWO" ] && [ "$(on_main l7r/e.py)" = "e = 1" ]'
+ok "the coordinator's tree lands its tooling" '[ "$rc" -eq 0 ] && grep -q "landed scripts/a.sh" "$T/out" && [ "$(on_main scripts/a.sh | tail -1)" = "TWO" ] && [ "$(on_main karo/e.py)" = "e = 1" ]'
 ok "the log and the steps are the common directory's" 'grep -q "^land-tooling: step push " "$G/land-tooling.log" && tail -1 "$G/land-tooling-steps.jsonl" | grep "push-exit-0" >/dev/null'
 ok "its worktree was the role tree .worktrees/tooling, and is gone" '[ ! -e "$N/.worktrees/tooling" ] && ! git -C "$N" worktree list | grep "/.worktrees/tooling" >/dev/null && ! ls -d "$N/.worktrees/coordinator-tooling" 2>/dev/null'
 ( cd "$N" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?

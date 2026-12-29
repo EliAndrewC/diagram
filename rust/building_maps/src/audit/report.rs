@@ -10,10 +10,10 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
+use karo_text::py_text::strip;
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::Error;
-use l7r_text::py_text::strip;
 
 use super::checks::{
     aligned_gaps, fire_water_adrift, gap_tag, main_gate_passage_ft, tubs_in_buildings,
@@ -317,7 +317,7 @@ fn tier_of(path: &str, tree: &Path) -> Result<Option<String>, Error> {
 
 // One sheet's block of the command's output.
 fn sheet(path: &str, tree: &Path, out: &mut String) -> Result<(), Error> {
-    let text = l7r_gate_core::record::read_text(Path::new(path))
+    let text = karo_gate_core::record::read_text(Path::new(path))
         .map_err(|e| crate::py::os_error(&e, path))?;
     let plan = parse_svg(&text)?;
     let tier = tier_of(path, tree)?;

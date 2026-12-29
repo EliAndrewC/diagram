@@ -7,7 +7,7 @@ use crate::asks::tests::{point, repo, tip};
 use serde_json::json;
 
 use super::{hand_in, lines, segment};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 const CHANGE: &str = "cd9d5727f486198c3b6c70fb60aacc3d06a271b0";
 const ON: &str = "e01cbedf49b24e2e94a6a67d40b582e4fd27c0bb";
@@ -111,6 +111,6 @@ fn a_wait_that_ended_is_named_no_more() {
 
 #[test]
 fn a_directory_in_no_repository_prints_nothing() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-segment-nowhere");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-segment-nowhere");
     assert_eq!(segment(dir.path()), "");
 }

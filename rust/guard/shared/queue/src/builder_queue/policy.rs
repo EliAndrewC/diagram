@@ -42,7 +42,7 @@
 // after blocking, before the names of `make prioritize` too, since the GM works by that line.
 //
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
-// [`l7r_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one
+// [`karo_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`karo_lane_facts::builder_brief::measurement`] reads as one
 // ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
 // place is fixed, so the line must stand first among the class lines.
 //
@@ -74,8 +74,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::Unlisted;
-use l7r_text::builder_pool::Tree;
-use l7r_text::settings_file::{entries, POLICY};
+use karo_text::builder_pool::Tree;
+use karo_text::settings_file::{entries, POLICY};
 
 // work already handed in, passed over and named owed its tick or its promotion
 pub mod on_main;
@@ -120,7 +120,7 @@ pub mod run;
 pub mod sweep;
 pub mod unpromoted;
 // the class tags' reading, the lane crate's
-pub use l7r_lane::class_tags::{
+pub use karo_lane::class_tags::{
     blocking, bugfix, detection, measurement, status_line, BLOCKING_TAG, BUGFIX_TAG, DETECTION_TAG,
 };
 
@@ -225,7 +225,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
             *classed = true;
             p.classes.extend(class);
         }
-        [key, ..] if l7r_text::names::is_key(key) => {
+        [key, ..] if karo_text::names::is_key(key) => {
             return Err(format!(
                 "a feature's form is not kept in git: make feature-rank F={key} FORM=<first|all|floor <n>|share> WORDS=\"<the GM's words, dated>\", and drop the line"
             ))
@@ -583,7 +583,7 @@ pub struct Ground<'a> {
     // The open process bugfixes of every active feature, `<key> <task>` ([`crate::builder_queue::readings::open_bugfix`]), the
     // blocking, detection and measurement boxes among them: a class ranks across every feature.
     pub bugfixes: BTreeSet<String>,
-    // The Makefile's targets, by which an unlisted task's kind is read ([`l7r_lane_facts::builder_brief::mechanism`]).
+    // The Makefile's targets, by which an unlisted task's kind is read ([`karo_lane_facts::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
     // The tasks handed in, `<key> <task>`, their box open ([`on_main`]): owed their tick, their hand-in on origin/main or develop, or
     // their promotion, on staging alone.
@@ -700,7 +700,7 @@ pub const TICK_NOTE: &str =
     "<the owed ticks it names, each made first by its make tick line make builder-next lists>";
 
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
-// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE ([`l7r_lane_facts::builder_brief::tick_only`]): `make tick` of each of its `tasks` in feature
+// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE ([`karo_lane_facts::builder_brief::tick_only`]): `make tick` of each of its `tasks` in feature
 // `key`, never a `make builder-brief` - a pool tree may not tick, and the lane's runner takes only a brief (`run::runners`, the lane
 // crate's `dispatch::run::listed`), so the session's offer names it, as does the brief's own refusal of one.
 #[must_use]
@@ -722,11 +722,11 @@ fn unlisted_work(
     let line = format!("- [ ] {id} {title}");
     // a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead of a mechanism: the measurement is
     // split off and comes first
-    let measures = l7r_lane_facts::builder_brief::measurement(&line);
+    let measures = karo_lane_facts::builder_brief::measurement(&line);
     let kind = match measures {
         Some(n) => format!("measurement MEASURES={n}"),
         // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
-        None if l7r_lane_facts::builder_brief::mechanism(&line, &g.known).is_some() => {
+        None if karo_lane_facts::builder_brief::mechanism(&line, &g.known).is_some() => {
             "build-half".to_owned()
         }
         None => "fix".to_owned(),
@@ -736,7 +736,7 @@ fn unlisted_work(
         tasks: vec![id.clone()],
         source: Source::Unlisted(k),
         // the brief that hands it out; a tick-only task's is the session's make tick, never a brief
-        command: if l7r_lane_facts::builder_brief::tick_only(&line) {
+        command: if karo_lane_facts::builder_brief::tick_only(&line) {
             tick_command(key, std::slice::from_ref(id))
         } else {
             format!("make builder-brief T={id} F={key} KIND={kind}")

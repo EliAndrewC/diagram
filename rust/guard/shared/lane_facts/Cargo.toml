@@ -1,17 +1,17 @@
 # What the crates below the lane read of it (519 T36): a builder's brief and context, the lane's own sessions and its runner's lock, the
-# form of a waiting condition, a hand-in ref's names and the knobs' reading. Out of `l7r_lane`, by the items those crates name.
+# form of a waiting condition, a hand-in ref's names and the knobs' reading. Out of `karo_lane`, by the items those crates name.
 # WHY: a commit to the lane's log, wakes or holds recompiled nine crates that read none of them
-# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t36-lane-facts/results.md). Not `l7r_paths`: that one has far fewer crates above it, and an
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t36-lane-facts/results.md). Not `karo_paths`: that one has far fewer crates above it, and an
 # edit of a path file would recompile this one's too. A dependent names the crate it uses, with no crate re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_lane_facts"
+name = "karo_lane_facts"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # The list of the knobs and their places, read from the tree at run time; the tests that hold them (`rustc`'s `kept/readers.rs`).
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".settings/knobs.json", ".settings/CLAUDE.md", ".settings/sheets/", ".settings/split/elsewhere.json"]
 readers = [
     "knobs::tests::the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own",
@@ -20,21 +20,21 @@ readers = [
 ]
 
 [lib]
-name = "l7r_lane_facts"
+name = "karo_lane_facts"
 
 [dependencies]
-l7r_text = { path = "../text" }
+karo_text = { path = "../text" }
 # the project's own names (F532.T10)
-l7r_project = { path = "../project" }
-l7r_os = { path = "../os" }
-l7r_base = { path = "../base" }
+karo_project = { path = "../project" }
+karo_os = { path = "../os" }
+karo_base = { path = "../base" }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../os", features = ["testkit"] }
+karo_os = { path = "../os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

@@ -24,7 +24,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::state::field;
+use karo_base::state::field;
 
 // The most lines either side of a small doc edit may hold: room for a three-line note on its anchor line, four lines in all, and
 // a sentence rewrapped. A GUESS knob, moved by the falsifier in the decision's `why.md`.
@@ -47,7 +47,7 @@ const PAIRS: [(char, char); 4] = [
 
 // Why the clone's `.md` file `rel` is no doc a small edit may change, by its path and head; None where it may be.
 fn held(rel: &str, clone: &Path) -> Option<&'static str> {
-    let today = l7r_records::features::spec_dir::as_today(rel);
+    let today = karo_records::features::spec_dir::as_today(rel);
     let parts: Vec<&str> = today.split('/').collect();
     let name = parts.last().copied().unwrap_or_default();
     let generated = rel.starts_with("docs/generated/")

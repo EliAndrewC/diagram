@@ -1,7 +1,7 @@
 // A REPAIR'S BLOCK FITTED TO THE CAP: what of it grows with the lane's entry - its reading or its reds, which hold reasons and paths as
 // filed, and its list of tasks - and what is printed in its place where it grows long. The block's fixed lines are the caller's.
 
-use l7r_queue::builder_queue::repairs::Repair;
+use karo_queue::builder_queue::repairs::Repair;
 
 use super::repair_lines::grown;
 
@@ -50,7 +50,7 @@ pub(super) fn tasks(task: &str, fixing: Option<&Repair>) -> Tasks {
 // [`CAP`], and followed by the command that prints the entry whole. A part too short for a cut to save anything stays.
 pub(super) fn fitted(out: String, r: &Repair) -> String {
     let whole = format!(
-        " ... (cut; whole: `grep '\"{}\"' <git common dir>/l7r-lane/repairs.jsonl`)",
+        " ... (cut; whole: `grep '\"{}\"' <git common dir>/karo-lane/repairs.jsonl`)",
         r.id
     );
     grown(r).iter().fold(out, |out, part| {

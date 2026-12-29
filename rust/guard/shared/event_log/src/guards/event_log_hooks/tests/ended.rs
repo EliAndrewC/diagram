@@ -1,6 +1,6 @@
 // A builder that ends without its own `make builder-done`, stopped at its context cap or killed, leaves its reversal rows, and no
 // sweep of its own ever comes. So any builder's hand-in sweeps the rows whose author shows no life: neither the row nor the
-// author's transcript written for [`l7r_check_rounds::checks::arbiter::ENDED_S`].
+// author's transcript written for [`karo_check_rounds::checks::arbiter::ENDED_S`].
 
 use std::fs::File;
 use std::path::Path;
@@ -11,9 +11,9 @@ use serde_json::json;
 use super::super::append;
 use super::clone;
 use super::reversal::rounds_on;
-use l7r_check_rounds::checks::arbiter::{owed, ENDED_S};
-use l7r_check_rounds::checks::{common_dir, with_owed};
-use l7r_os::iso::now;
+use karo_check_rounds::checks::arbiter::{owed, ENDED_S};
+use karo_check_rounds::checks::{common_dir, with_owed};
+use karo_os::iso::now;
 
 // With no `HOME` to look in, the hand-in of `b2` sweeps its own row alone. With one, the hand-in of `b5` sweeps its own, the old
 // row of `b1`, whose transcript is gone, and that of `b3`, whose transcript is old. The row of `b4`, whose transcript was written
@@ -113,7 +113,7 @@ fn no_projects_root_sweeps_nothing_and_a_row_with_no_time_is_old() {
         "cascade@1": {"kind": "cascade", "by": "b1"},
     });
     std::fs::write(
-        common.join(l7r_check_rounds::checks::OWED),
+        common.join(karo_check_rounds::checks::OWED),
         rows.to_string(),
     )
     .unwrap();
@@ -122,12 +122,13 @@ fn no_projects_root_sweeps_nothing_and_a_row_with_no_time_is_old() {
         k.sort();
         k
     };
-    l7r_check_rounds::checks::arbiter::sweep_ended(&common, &d.join("no/projects"), now()).unwrap();
+    karo_check_rounds::checks::arbiter::sweep_ended(&common, &d.join("no/projects"), now())
+        .unwrap();
     assert_eq!(left().len(), 3);
     std::fs::create_dir_all(d.join("projects")).unwrap();
-    l7r_check_rounds::checks::arbiter::sweep_ended(&common, &d.join("projects"), now()).unwrap();
+    karo_check_rounds::checks::arbiter::sweep_ended(&common, &d.join("projects"), now()).unwrap();
     assert_eq!(left(), ["cascade@1", "reversal:/g"]);
-    assert!(l7r_check_rounds::checks::arbiter::sweep_ended(
+    assert!(karo_check_rounds::checks::arbiter::sweep_ended(
         Path::new("/proc/nonexistent/x"),
         &d.join("projects"),
         now()

@@ -3,8 +3,8 @@
 
 use std::cell::RefCell;
 
-use l7r_lane_facts::watch_filing::waiting;
-use l7r_os::tempdir::TempDir;
+use karo_lane_facts::watch_filing::waiting;
+use karo_os::tempdir::TempDir;
 
 use super::super::kept::{read, write};
 use super::super::take::guarded;
@@ -93,7 +93,7 @@ impl Clone {
     // The answers of the fix `commit`, kept at `T0`, with `verdict`.
     pub(super) fn fix(&self, commit: &str, verdict: &Value) {
         let row = json!({"commit": commit, "subject": "a fix", "kept": "2026-12-01T00:00:00Z", "rule": "changes SOME_RULE.one", "verdict": verdict});
-        let dir = self.common().join("l7r-hand-fixes");
+        let dir = self.common().join("karo-hand-fixes");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join(format!("{commit}.json")), row.to_string()).unwrap();
     }
@@ -125,8 +125,9 @@ fn the_day_s_question_files_only_what_its_command_shows() {
         .step(3.1)
         .unwrap()
         .contains("2 change(s) to be asked about"));
-    let page = std::fs::read_to_string(l7r_text::names::lane_dir(&c.common()).join("looks-day.md"))
-        .unwrap();
+    let page =
+        std::fs::read_to_string(karo_text::names::lane_dir(&c.common()).join("looks-day.md"))
+            .unwrap();
     for part in [
         "### T1, `SOME_RULE.one`, look 1",
         "MODE 4 on process-rule RULES=SOME_RULE.one",
@@ -162,7 +163,7 @@ fn the_day_s_question_files_only_what_its_command_shows() {
     c.step(4.2).unwrap();
     assert_eq!(c.filed().len(), n);
     let kept =
-        std::fs::read_to_string(l7r_text::names::lane_dir(&c.common()).join(ANSWERS)).unwrap();
+        std::fs::read_to_string(karo_text::names::lane_dir(&c.common()).join(ANSWERS)).unwrap();
     assert_eq!(
         rows(&kept)
             .map(|r| words(&r, "stands").to_owned())
@@ -330,7 +331,7 @@ fn the_page_names_the_task_and_the_newest_look() {
 #[test]
 fn an_asking_that_fails_leaves_the_looks_taken_and_is_no_good_end() {
     let c = Clone::new("asking-beside");
-    let lane = l7r_text::names::lane_dir(&c.common());
+    let lane = karo_text::names::lane_dir(&c.common());
     // no file can take the page's place
     std::fs::create_dir_all(lane.join("looks-day.md")).unwrap();
     let done = c.pass(3.0, &guarded);

@@ -1,11 +1,11 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // The pool's builders started by the lane's runner. Where the clone's `run-dispatch` knob is `runner`
-// (`l7r_lane::tiers::run_dispatches`), the runner itself hands a freed tree the next task, as it starts its fix-up builders
+// (`karo_lane::tiers::run_dispatches`), the runner itself hands a freed tree the next task, as it starts its fix-up builders
 // ([`super::builder`]). Otherwise every builder's end, even one that owes nothing, would wake the coordinating session just to hand
 // its tree the next task, and each wake re-reads the whole session.
 //
 // WHICH TASKS: the run list's where one stands (`make pool-run`). With none, every pick of the policy's
-// ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
+// ranking, under a stand-in for a list (`karo_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
 // pages tree by the project's own program ([`crate::project_work`]). "The run list" below is either.
 //
 // WHICH RUNNER: promotion's ([`with_beside_as`]).
@@ -17,7 +17,7 @@
 //
 // - The pick is `make builder-next`'s as a free tree would be offered it ([`pick`]). It is the walk the pool-idle Stop and the
 //   watchdog ask (`crate::offer::free_verdict`), so the memory line, the count and the overlaps refuse a task there first.
-// - Its `make builder-brief` is run as an ordinary brief, with no `L7R_LANE_AGENT`, so it is held to the same tree, memory and
+// - Its `make builder-brief` is run as an ordinary brief, with no `KARO_LANE_AGENT`, so it is held to the same tree, memory and
 //   count checks as the session's ([`super::builder::brief_as`]).
 // - A headless builder is started in the tree the block names, on the block and the task ([`prompt`]), its marker
 //   `run-<feature>-<task>` ([`marker`]). One `run-dispatch` `move` line records it.
@@ -36,7 +36,7 @@
 // The session may still run `make builder-brief` by hand: that takes the tree first, and the runner's pick passes the task over
 // as in flight. While this runner lives the session is not offered the runner's picks: `make builder-next`, the pool-idle Stop,
 // `make lane-wait`'s offer and the watchdog pass over each listed task it would brief
-// (`l7r_queue::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
+// (`karo_queue::builder_queue::policy::run::runners`), where [`pick`] walks as the runner (`free_verdict`, `runner_walk_in`).
 //
 // A refused task is held back ([`held_back`]), the walk going on to the next listed one, for [`RETRY_S`], or until `staging` or
 // the coordinator's `HEAD` moves ([`heads`]), which may have cleared the cause. Without the hold one refused brief would stay the
@@ -59,13 +59,13 @@
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use l7r_lane::lane_wake::heartbeat::SHOWN;
-use l7r_lane::lane_wake::silent::repair_of;
-use l7r_lane::lane_wake::INFO;
-use l7r_lane::pool_hold::run::Run;
-use l7r_lane_facts::agent;
-use l7r_queue::builder_queue::{policy, Idle, Verdict};
-use l7r_queue::handout::idle::stopped::{Stopped, PUT_OFF};
+use karo_lane::lane_wake::heartbeat::SHOWN;
+use karo_lane::lane_wake::silent::repair_of;
+use karo_lane::lane_wake::INFO;
+use karo_lane::pool_hold::run::Run;
+use karo_lane_facts::agent;
+use karo_queue::builder_queue::{policy, Idle, Verdict};
+use karo_queue::handout::idle::stopped::{Stopped, PUT_OFF};
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
@@ -74,11 +74,11 @@ use super::{effort, model, outputs};
 use crate::{log, moves};
 
 // The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives.
-pub const DISPATCHED: &str = l7r_gate_task_base::run_held::DISPATCHED;
+pub const DISPATCHED: &str = karo_gate_task_base::run_held::DISPATCHED;
 // The move a run-list builder's end logs, once.
-pub const ENDED: &str = l7r_gate_task_base::run_held::ENDED;
+pub const ENDED: &str = karo_gate_task_base::run_held::ENDED;
 // The move a refused brief or a failed start logs: that task is held back for a while under that run list ([`held_back`]).
-pub const REFUSED: &str = l7r_queue::builder_queue::policy::run::RUNNER_REFUSED;
+pub const REFUSED: &str = karo_queue::builder_queue::policy::run::RUNNER_REFUSED;
 // The move the run list's landing logs, once a branch.
 pub const LANDED: &str = "run-landed";
 // The move recording a run list's names as a sweep saw them.
@@ -98,21 +98,21 @@ pub const RETRY_S: f64 = 60.0;
 // stopped there with the work uncommitted, unreviewed; past it each restart is a reviewer's to decide ([`restart`]). The two
 // stopped tasks it was set from each needed one fresh builder.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
-pub const RESUMES: usize = l7r_queue::handout::idle::stopped::RESUMES;
+pub const RESUMES: usize = karo_queue::handout::idle::stopped::RESUMES;
 
 // The run list's next task as `make builder-next` would hand it a free tree now: its name and its `make builder-brief` command,
 // where the run list stands and the pick is one of its tasks; none otherwise. A task `back` names ([`held_back`]) is passed over.
 // `keyed`, for builders on an API key with budget left, walks past a soft cap's pause (`crate::offer::runner_pause`).
 #[must_use]
 pub fn pick(common: &Path, back: &[String], keyed: bool) -> Option<(String, String)> {
-    pick_as(common, back, keyed, l7r_lane::lane_log::tail::on())
+    pick_as(common, back, keyed, karo_lane::lane_log::tail::on())
 }
 
 // [`pick`], its walk kept where `kept`: the runner, which keeps its logs in memory, keeps its walk so too, and a poll that finds nothing
 // changed walks nothing.
 fn pick_as(common: &Path, back: &[String], keyed: bool, kept: bool) -> Option<(String, String)> {
-    let run = l7r_lane::pool_hold::run::dispatching(common)?;
-    let held = |p: &l7r_queue::handout::Pick| holds(back, p);
+    let run = karo_lane::pool_hold::run::dispatching(common)?;
+    let held = |p: &karo_queue::handout::Pick| holds(back, p);
     let walk = || crate::offer::free_verdict(common, &held, keyed);
     let verdict = if kept {
         let tree = crate::git::pool_tree(common);
@@ -133,19 +133,19 @@ pub(crate) fn pick_kept(common: &Path, back: &[String]) -> Option<String> {
 // is paused for the runner, the builder count, which a living sampler lowers and raises, which trees stand on disk, and what the
 // processes alive say, the trees held idle and the stopped builders to brief again. All else it reads is a file or a ref of the print.
 fn ground(common: &Path, back: &[String], keyed: bool) -> String {
-    let trees = l7r_text::builder_pool::read(common);
+    let trees = karo_text::builder_pool::read(common);
     let there: Vec<bool> = trees.iter().map(|t| t.tree.is_dir()).collect();
-    let idle = l7r_queue::handout::idle::held_idle_in(common, &super::proc(), &trees);
+    let idle = karo_queue::handout::idle::held_idle_in(common, &super::proc(), &trees);
     let due: Vec<String> = stopped::due(common).iter().map(Stopped::name).collect();
     let paused = crate::offer::runner_pause(common, keyed);
-    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     format!("{back:?} {paused:?} {keyed} {builders} {there:?} {idle:?} {due:?}")
 }
 
 // Whether the names `back` ([`held_back`]) hold back the pick `p`: a task by its `<feature> <task>`, a lane repair by its own
 // name `<feature> <tasks> (repair <id>)`. The two never hold back each other: a repair of a task is not that task.
 #[must_use]
-pub fn holds(back: &[String], p: &l7r_queue::handout::Pick) -> bool {
+pub fn holds(back: &[String], p: &karo_queue::handout::Pick) -> bool {
     if p.repair {
         let name = format!("{} {} (repair ", p.key, p.tasks.join(","));
         return back.iter().any(|b| b.starts_with(&name));
@@ -160,7 +160,7 @@ pub fn holds(back: &[String], p: &l7r_queue::handout::Pick) -> bool {
 #[must_use]
 pub fn heads(common: &Path) -> String {
     let tree = crate::git::pool_tree(common);
-    let out = l7r_gate_core::spawn::output(
+    let out = karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&tree)
@@ -179,7 +179,7 @@ pub fn heads(common: &Path) -> String {
 // old at `now` (epoch seconds) and names the same `heads` as now; the rest are briefed again. A refusal no time clears
 // ([`refused::STANDS`]) is held back until the heads move, whatever its age, since only an edit of the task's lines clears it.
 //
-// UNDER THE STAND-IN FOR A LIST (`l7r_lane::pool_hold::run::STAND_IN`) a task refused more than [`FREE_TRIES`] times since its last
+// UNDER THE STAND-IN FOR A LIST (`karo_lane::pool_hold::run::STAND_IN`) a task refused more than [`FREE_TRIES`] times since its last
 // builder started waits twice as long after each refusal, up to [`BACK_MAX_S`], whatever the heads do. A list names a few tasks, all
 // wanted now; the ranking holds hundreds, `staging` moves every few minutes, and the tasks no brief takes would be asked again
 // at each move before the walk came to one that can start.
@@ -200,10 +200,10 @@ pub fn held_back(lines: &[Value], run: &str, now: f64, retry_s: f64, heads: &str
             last[i].2 = 0;
         }
     }
-    let slow = run == l7r_lane::pool_hold::run::STAND_IN;
+    let slow = run == karo_lane::pool_hold::run::STAND_IN;
     last.into_iter()
         .filter(|(_, l, n)| {
-            let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
+            let at = l["utc"].as_str().and_then(karo_os::iso::parse);
             let age = now - at.unwrap_or(0.0);
             let same = l["heads"] == heads;
             if slow && *n > FREE_TRIES {
@@ -237,7 +237,7 @@ pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
 
 // The pick of `idle` where `run` lists it by name: the first task's brief. A lane repair the
 // walk names is taken too, listed or not, since the ranking keeps every one owed ahead of the list. It goes by its name, as `477
-// T455 (repair r492)` (`l7r_queue::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped. The
+// T455 (repair r492)` (`karo_queue::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped. The
 // session's offers pass a repair over as the runner's while the runner lives, so one not taken here would have no one to start
 // it.
 #[must_use]
@@ -254,7 +254,7 @@ pub fn listed(idle: &Idle, run: &Run) -> Option<(String, String)> {
     (ours && cmd.starts_with("make builder-brief ")).then_some((name, cmd))
 }
 
-// The marker a run-list builder carries (`L7R_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's by its
+// The marker a run-list builder carries (`KARO_LANE_AGENT`), from its task's name: `477 T416` -> `run-477-T416`, a repair's by its
 // repair alone, `477 T455 (repair r492)` -> `run-477-r492`. The marker names the builder's output file, and a repair of many
 // tasks that named them all would pass the file system's 255 bytes for a name, so its builder could not start.
 #[must_use]
@@ -280,11 +280,11 @@ pub fn prompt(block: &str, name: &str) -> String {
     )
 }
 
-// The report file the block's REPORT line names (`<git common dir>/l7r-reports/<file>.md`), under `common`.
+// The report file the block's REPORT line names (`<git common dir>/karo-reports/<file>.md`), under `common`.
 #[must_use]
 pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
     let line = block.lines().find(|l| l.starts_with("REPORT"))?;
-    let at = line.find("l7r-reports/")? + "l7r-reports/".len();
+    let at = line.find("karo-reports/")? + "karo-reports/".len();
     let file = line[at..].split_whitespace().next()?;
     let file = file.trim_end_matches(|c: char| !c.is_alphanumeric());
     let file = if Path::new(file)
@@ -295,7 +295,7 @@ pub fn report_of(common: &Path, block: &str) -> Option<PathBuf> {
     } else {
         format!("{file}.md")
     };
-    Some(common.join("l7r-reports").join(file))
+    Some(common.join("karo-reports").join(file))
 }
 
 // The `owed` line of the module, waking (`info` false) or not, and its `move` line, at `now`; the lines written.
@@ -321,7 +321,7 @@ pub fn next(
     now: &str,
     pick: Option<(String, String)>,
 ) -> Vec<Value> {
-    let (Some((name, cmd)), Some(run)) = (pick, l7r_lane::pool_hold::run::dispatching(common))
+    let (Some((name, cmd)), Some(run)) = (pick, karo_lane::pool_hold::run::dispatching(common))
     else {
         return Vec::new();
     };
@@ -333,7 +333,7 @@ pub fn next(
     let turn = repair_of(&name).map(|r| (r, one_path::turn(common, r, 0.0)));
     if let Some((r, held)) = &turn {
         if held.is_none()
-            || l7r_queue::builder_queue::repairs::runner_owned(common)
+            || karo_queue::builder_queue::repairs::runner_owned(common)
                 .iter()
                 .any(|o| o == r)
         {
@@ -350,7 +350,7 @@ pub fn next(
             mv["released"] = json!(t.to_string_lossy());
         }
         // a launch's end (its tree released or kept) is said every time, a brief's refusal once, past the bound
-        let stands = u.step == launch::BRIEF && l7r_lane_facts::builder_brief::stands(&why);
+        let stands = u.step == launch::BRIEF && karo_lane_facts::builder_brief::stands(&why);
         if stands {
             mv[refused::STANDS] = json!(true);
         }
@@ -378,7 +378,7 @@ pub fn next(
     };
     // the task's briefing lock is held from before its brief to after its dispatch line, so that a hand brief of it between the
     // two is refused (`run_held::enter`); it is let go when this returns
-    let briefing = launch::briefing(common, env, &name, l7r_gate_task_base::run_held::BRIEFS);
+    let briefing = launch::briefing(common, env, &name, karo_gate_task_base::run_held::BRIEFS);
     // and while a hand brief of it, or another command, has that lock, none is started
     if briefing.missed() {
         return unstarted(launch::Unlaunched::brief(resume::MISSED.to_owned()));
@@ -572,7 +572,7 @@ fn ended_until(
         let empty = repair_of(name).filter(|r| {
             entries
                 .get_or_insert_with(|| {
-                    l7r_queue::builder_queue::repairs::open(common)
+                    karo_queue::builder_queue::repairs::open(common)
                         .into_iter()
                         .map(|e| e.id)
                         .collect()
@@ -671,7 +671,7 @@ pub const STALE: &str = "its report predates its start, another builder's of the
 fn started_at(d: &Value) -> f64 {
     d["utc"]
         .as_str()
-        .and_then(l7r_os::iso::parse)
+        .and_then(karo_os::iso::parse)
         .unwrap_or(0.0)
 }
 
@@ -696,7 +696,7 @@ pub const ENDED_BY_RUNNER: &str = "its process outlived its report and the runne
 // PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 #[must_use]
 pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_os::iso::parse(now) else {
+    let Some(clock) = karo_os::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -759,7 +759,7 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
 // The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
 // `builder_done/withdrawn.rs`).
 fn withdrawals(common: &Path) -> Vec<Value> {
-    let mut lines = l7r_lane::lane_log::kept::pool_lines(common, &["\"withdrawn\""]);
+    let mut lines = karo_lane::lane_log::kept::pool_lines(common, &["\"withdrawn\""]);
     lines.retain(|l| l["event"] == "withdrawn");
     lines
 }
@@ -770,7 +770,7 @@ fn withdrawn_at(pool: &[Value], d: &Value) -> Option<f64> {
     let start = started_at(d);
     pool.iter()
         .filter(|l| l["tree"] == d[FIELD])
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(karo_os::iso::parse))
         .filter(|t| *t >= start)
         .reduce(f64::max)
 }
@@ -812,7 +812,7 @@ pub fn ends_until(
     let stood = crate::locks::knob(env, finished::KNOB, finished::FINAL_S);
     let stood = stood.unwrap_or(finished::FINAL_S);
     let at = || restart::At { common, env, now };
-    let run = || l7r_lane::tiers::run_dispatches(common);
+    let run = || karo_lane::tiers::run_dispatches(common);
     let steps: [&dyn Fn() -> Vec<Value>; 12] = [
         &|| finished::reap(common, now, proc, &home, stood),
         &|| moves::ended(common, env, now, proc),
@@ -872,7 +872,7 @@ pub fn handouts(common: &Path, env: Env<'_>, now: &str) -> Vec<Value> {
 // beside the builders swept. Ahead of the picks these two held every free builder's place for 21 s a pass, research switched off (S2641, 2026-12-28).
 #[must_use]
 pub fn tells(common: &Path, env: Env<'_>, now: &str, stopping: &dyn Fn() -> bool) -> Vec<Value> {
-    if !l7r_lane::tiers::run_dispatches(common) {
+    if !karo_lane::tiers::run_dispatches(common) {
         return Vec::new();
     }
     let mut made = landed(common, now);
@@ -892,7 +892,7 @@ pub fn handouts_until(
     let _ = tools_red::look(common, env, now);
     landing::designation_kept(common, env, now);
     let mut made = super::builder::tier::unheld(common, env);
-    if !l7r_lane::tiers::run_dispatches(common) {
+    if !karo_lane::tiers::run_dispatches(common) {
         return made;
     }
     // the picks and the notices after them read one ranking: each notice that made its own held the next pass back by seconds
@@ -901,16 +901,16 @@ pub fn handouts_until(
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
-    if let Some(why) = l7r_lane::lane_hold::winding(common) {
+    if let Some(why) = karo_lane::lane_hold::winding(common) {
         made.extend(empty::said(common, now, &why, keyed));
         return made;
     }
     made.extend(room_said(common, env, now));
-    let (began, swept) = (l7r_os::iso::parse(now).unwrap_or(0.0), Instant::now());
+    let (began, swept) = (karo_os::iso::parse(now).unwrap_or(0.0), Instant::now());
     // the places whose trees are made as they are first taken too, the light builders' and those a raised count gives
-    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
-    let most =
-        l7r_text::builder_pool::read(common).len().max(builders) + l7r_lane::tiers::lights(common);
+    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let most = karo_text::builder_pool::read(common).len().max(builders)
+        + karo_lane::tiers::lights(common);
     let filled = several::fill(
         common,
         env,
@@ -938,10 +938,10 @@ pub fn handouts_until(
     made.extend(dry::said(
         common,
         now,
-        l7r_lane::tiers::lights(common),
+        karo_lane::tiers::lights(common),
         keyed,
     ));
-    let lights = l7r_lane::tiers::lights(common);
+    let lights = karo_lane::tiers::lights(common);
     made.extend(short::said(common, now, (lights, keyed), !made.is_empty()));
     // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
     made.extend(sized::said(common, now, !made.is_empty()));
@@ -953,8 +953,8 @@ pub fn handouts_until(
 // The cgroup [`room`] reads in place of the container's own, named by a test alone.
 pub const CGROUP: &str = "LANE_RUN_CGROUP";
 
-// Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
-// `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
+// Whether the container has room in memory for one more builder (`karo_gate_memory::mem_limit::start_room`), by the figures the clone of
+// `common` records (`karo_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
 #[must_use]
 pub fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
@@ -966,9 +966,9 @@ fn room_for(common: &Path, env: &dyn Fn(&str) -> Option<String>, builders: usize
     let own = || crate::gate::exe().map(|_| "/sys/fs/cgroup".to_owned());
     let cgroup = env(CGROUP).or_else(own);
     cgroup.is_none_or(|c| {
-        let (mib, stall_pct) = l7r_lane::tiers::start_room(common);
+        let (mib, stall_pct) = karo_lane::tiers::start_room(common);
         let asks = mib.saturating_mul(builders as u64);
-        l7r_gate_memory::mem_limit::start_room(Path::new(&c), (asks, stall_pct))
+        karo_gate_memory::mem_limit::start_room(Path::new(&c), (asks, stall_pct))
     })
 }
 

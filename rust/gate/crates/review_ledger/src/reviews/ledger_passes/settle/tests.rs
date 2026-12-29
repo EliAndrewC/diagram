@@ -36,8 +36,8 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
     let root = projects(&env);
     let t = root.join("p/s/subagents/agent-a1.jsonl");
     let meta = std::fs::metadata(&t).unwrap();
-    let stat = json!([meta.len(), l7r_records::ledger::cost::py_mtime(&meta)]);
-    let kept_file = env.cwd.join(".git/l7r-cache/ledger-settled.json");
+    let stat = json!([meta.len(), karo_records::ledger::cost::py_mtime(&meta)]);
+    let kept_file = env.cwd.join(".git/karo-cache/ledger-settled.json");
     let ps = passes(&[
         pass("quote-check", "a1", "s", &json!({})),
         pass("glyph-check", "a1", "s", &json!({})),
@@ -53,7 +53,7 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
     });
     put(
         &env.cwd,
-        ".git/l7r-cache/ledger-settled.json",
+        ".git/karo-cache/ledger-settled.json",
         &kept.to_string(),
     );
     let got = settled(&ps, &root, Some(&kept_file)).unwrap();
@@ -73,7 +73,7 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
     let bad = |entry: Value| {
         put(
             &env.cwd,
-            ".git/l7r-cache/ledger-settled.json",
+            ".git/karo-cache/ledger-settled.json",
             &json!({"a1#0#quote-check#5 s": entry}).to_string(),
         );
         settled(&ps[..1], &root, Some(&kept_file))
@@ -87,7 +87,7 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
         bad(json!({"cells": {"wall": "here"}})).unwrap()[0]["wall"],
         json!("12 s")
     );
-    put(&env.cwd, ".git/l7r-cache/ledger-settled.json", "[1]");
+    put(&env.cwd, ".git/karo-cache/ledger-settled.json", "[1]");
     assert_eq!(
         settled(&ps[..1], &root, Some(&kept_file)).unwrap()[0]["wall"],
         json!("12 s")
@@ -262,7 +262,7 @@ fn a_pass_whose_transcript_was_not_found_is_not_looked_up_again() {
     // transcript to find it again, so the miss is kept, under its root
     let (_d, env) = world("settle-absent", &[]);
     let root = projects(&env);
-    let kept_file = env.cwd.join(".git/l7r-cache/ledger-settled.json");
+    let kept_file = env.cwd.join(".git/karo-cache/ledger-settled.json");
     let ps = passes(&[pass("quote-check", "gone", "s", &json!({}))]);
     let first = settled(&ps, &root, Some(&kept_file)).unwrap();
     assert!(!first[0].contains_key("logged"));

@@ -4,8 +4,8 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::{git, plan_files, put, scratch};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, plan_files, put, scratch};
+use karo_os::tempdir::TempDir;
 
 pub use crate::testkit::*;
 
@@ -164,7 +164,7 @@ fn a_claims_round_owed_runs_beside_the_gate_and_its_wait_can_stop_the_landing() 
 fn a_red_long_run_stops_before_the_push() {
     let fx = fx("land-red");
     fx.answer(
-        &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),
+        &format!("{} stamp --check origin/main", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
@@ -180,14 +180,14 @@ fn a_red_long_run_stops_before_the_push() {
 fn the_gate_is_told_the_landing_it_runs_for() {
     let fx = fx("land-gate-told");
     fx.answer(
-        &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),
+        &format!("{} stamp --check origin/main", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
     let seen = fx.root.join(".git/t84-told");
     let told = seen.clone();
     fx.does("make --no-print-directory done", move |cmd| {
-        let landing = given(cmd, "L7R_GATE_FEATURE") + "|" + &given(cmd, "L7R_GATE_TASKS");
+        let landing = given(cmd, "KARO_GATE_FEATURE") + "|" + &given(cmd, "KARO_GATE_TASKS");
         std::fs::write(&told, landing).unwrap();
         String::new()
     });
@@ -209,7 +209,7 @@ fn the_gate_is_told_the_landing_it_runs_for() {
 fn the_landing_gate_lints_only_its_own_crates() {
     let fx = fx("land-gate-lint-own");
     fx.answer(
-        &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),
+        &format!("{} stamp --check origin/main", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
@@ -278,12 +278,12 @@ fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     let fx = fx("land-engine");
     fx.in_delta("map-data/a.py", "x = 1\n");
     fx.answer(
-        &format!("{} cohort rust-owed", tool("gates/l7r-gate.sh")),
+        &format!("{} cohort rust-owed", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
     fx.answer(
-        &format!("{} cohort counter-only", tool("gates/l7r-gate.sh")),
+        &format!("{} cohort counter-only", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
@@ -322,12 +322,12 @@ pub(super) fn fx_engine_with_budget(tag: &str, run: &str) -> Fx {
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "budget"]);
     fx.answer(
-        &format!("{} cohort rust-owed", tool("gates/l7r-gate.sh")),
+        &format!("{} cohort rust-owed", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
     fx.answer(
-        &format!("{} cohort port", tool("gates/l7r-gate.sh")),
+        &format!("{} cohort port", tool("gates/karo-gate.sh")),
         "out",
         "rust-only\n",
     );
@@ -344,14 +344,14 @@ fn the_fresh_block_follows_only_an_engine_landing_that_adds_more_than_counters()
         .unwrap()
         .contains("counter-only"));
     fx.answer(
-        &format!("{} cohort port", tool("gates/l7r-gate.sh")),
+        &format!("{} cohort port", tool("gates/karo-gate.sh")),
         "out",
         "rust-only\n",
     );
     assert_eq!(fx.land.fresh_block_after(true, false), Ok(String::new()));
     assert!(fx.land.counter_only().unwrap());
     fx.answer(
-        &format!("{} cohort counter-only", tool("gates/l7r-gate.sh")),
+        &format!("{} cohort counter-only", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
@@ -369,7 +369,7 @@ fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::name_of(Path::new("/")), "");
     assert!(super::decode(&[0xff]).is_err());
     assert!(super::spawn_error("p", &std::io::Error::other("x")).contains("'p'"));
-    let blank = l7r_text::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);
+    let blank = karo_text::env::Rooted::with(".", &[("LAND_BOXES", "  ")]);
     assert!(!super::set(&blank, "LAND_BOXES"));
     let dir = scratch("land-read");
     put(&dir, "a.txt", "a\r\nb\rc");
@@ -391,7 +391,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -402,7 +402,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -413,7 +413,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             "  ",
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -424,7 +424,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_text::env::Rooted::with(".", &[])
+            &karo_text::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -437,7 +437,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
         NOTE,
         &scripts,
         &nothing,
-        &l7r_text::env::Rooted::with(".", &[])
+        &karo_text::env::Rooted::with(".", &[])
     )
     .is_err());
 }
@@ -470,7 +470,7 @@ pub(super) fn nothing() {}
 fn a_landing_with_nothing_captured_prints_its_lines() {
     let fx = fx("land-print");
     let mut land = Land::new_in(
-        &l7r_text::env::Rooted::with(fx.root.clone(), &[]),
+        &karo_text::env::Rooted::with(fx.root.clone(), &[]),
         &fx.dir.join("tree/scripts"),
     );
     land.said = None;
@@ -532,22 +532,22 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let refused = pass(&fx);
     has(&refused, "plan decisions have no current CLEAR review");
     // read before this test names the census itself: the fixture's own build set it, or the check wrote the live log
-    let logged = l7r_os::log::dir();
+    let logged = karo_os::log::dir();
     let census = quiet_census();
     assert_eq!(logged, census);
     let why = "a test's own escape, 451 T94 pin";
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
     let passed = pass(&fx);
     assert!(!passed.contains("no current CLEAR review"), "{passed}");
     let escaped = census_holding(why);
     assert_eq!(escaped, 1);
     let named = [("LAND_BOXES", "1"), ("ARBITER_OK", "a test's own")];
     let own = Land::new_in(
-        &l7r_text::env::Rooted::with(fx.root.clone(), &named),
+        &karo_text::env::Rooted::with(fx.root.clone(), &named),
         Path::new("/s"),
     );
     let none = Land::new_in(
-        &l7r_text::env::Rooted::with(fx.root.clone(), &[]),
+        &karo_text::env::Rooted::with(fx.root.clone(), &[]),
         Path::new("/s"),
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);
@@ -557,11 +557,11 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
 // Catches a landing on the tree's own tools that still passes on the hand-in's tool pins: each pin is taken out of what it runs.
 #[test]
 fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
-    let t = l7r_os::tempdir::TempDir::new("land-own-tools");
+    let t = karo_os::tempdir::TempDir::new("land-own-tools");
     let land = crate::Land::own_tools(t.path());
     assert_eq!(
         std::path::PathBuf::from(land.gate()),
-        t.path().join("scripts/gates/l7r-gate.sh")
+        t.path().join("scripts/gates/karo-gate.sh")
     );
     let c = land.command(&["true"]);
     let removed: Vec<_> = c
@@ -580,7 +580,7 @@ fn a_landing_on_its_own_tools_inherits_no_tool_pin() {
 #[test]
 fn a_landing_waits_with_freed_memory_given_back() {
     let fx = fx("land-freed");
-    assert!(l7r_gate_core::given_back(|script| {
+    assert!(karo_gate_core::given_back(|script| {
         fx.land.run(&["sh", "-c", script], &[]).unwrap().1
     }));
 }

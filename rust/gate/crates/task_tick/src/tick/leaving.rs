@@ -9,7 +9,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::tasks::{id_key, line_id};
+use karo_records::features::tasks::{id_key, line_id};
 
 use super::{Ask, Raise};
 

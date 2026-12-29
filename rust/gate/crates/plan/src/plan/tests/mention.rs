@@ -4,7 +4,7 @@
 
 use super::super::tick_gate;
 use super::{current, feature_at, repo, run, write_json, PLAN_TASKS};
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]

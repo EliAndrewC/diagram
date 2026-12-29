@@ -53,10 +53,10 @@ fn git_is_asked_once_what_changed() {
     commit(&root);
     based(&root);
     put(&root, CODE, "fn q() { }\n");
-    let _ = l7r_base::untracked::scans();
+    let _ = karo_base::untracked::scans();
     ASKED.with(|a| a.borrow_mut().clear());
     assert_eq!(run(&root, &["--delta"]).code, 0);
-    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(karo_base::untracked::scans(), 1);
     assert_eq!(ASKED.with(|a| a.borrow().clone()), ["diff"]);
 }
 
@@ -84,7 +84,7 @@ fn a_tree_handed_on_tells_the_same_change_as_the_disk() {
     git(&dir, &["add", "-A"]);
     let read = format!("{} {}", git(&dir, &["write-tree"]).trim(), dir.display());
     git(&dir, &["reset", "-q"]);
-    assert_eq!(l7r_base::untracked::given(&read, change), by_disk);
+    assert_eq!(karo_base::untracked::given(&read, change), by_disk);
 }
 
 // Catches every ticked line of the tree read for an entry added to a history, which can turn none red; and one missed that a change does:

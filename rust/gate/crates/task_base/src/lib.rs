@@ -16,9 +16,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_gate_core::Reply;
-use l7r_records::features::lookup;
-use l7r_text::py_text::strip;
+use karo_gate_core::Reply;
+use karo_records::features::lookup;
+use karo_text::py_text::strip;
 
 // The text of a file, every line end made `\n`. Strictly UTF-8: a byte that is not is an error, never a replacement character.
 pub fn read_strict(path: &Path) -> Result<String, String> {
@@ -52,10 +52,10 @@ pub fn with_git<R>(program: impl Into<std::ffi::OsString>, f: impl FnOnce() -> R
     out
 }
 
-// `git <args>` in `root`, started again where the start failed for a passing reason (`l7r_gate_core::spawn`): its output, or why it did
+// `git <args>` in `root`, started again where the start failed for a passing reason (`karo_gate_core::spawn`): its output, or why it did
 // not start - an error, never an empty answer.
 pub fn git_out(root: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
-    l7r_gate_core::spawn::output(git_command().arg("-C").arg(root).args(args))
+    karo_gate_core::spawn::output(git_command().arg("-C").arg(root).args(args))
 }
 
 // `git <args>` in `root` ([`git_out`]): its exit code (`None` when git could not start, its tries spent) and its stdout as text.
@@ -82,7 +82,7 @@ pub fn write_file(path: &Path, data: &[u8]) -> Result<(), String> {
 pub fn rev_parse(root: &Path, args: &[&str]) -> Result<String, String> {
     let asked = format!("git rev-parse {} in {}", args.join(" "), root.display());
     let o = unstarted(
-        l7r_gate_core::spawn::output(
+        karo_gate_core::spawn::output(
             crate::git_command()
                 .env("LC_ALL", "C")
                 .arg("-C")
@@ -157,7 +157,7 @@ pub fn now_secs() -> u64 {
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 #[must_use]
 pub fn utc_text(secs: u64) -> String {
-    let (y, m, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, m, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -176,7 +176,7 @@ pub fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
     reply(
         stdout,
-        format!("{stderr}Traceback (most recent call last):\n  l7r-gate {tool}\n{why}\n"),
+        format!("{stderr}Traceback (most recent call last):\n  karo-gate {tool}\n{why}\n"),
         1,
     )
 }
@@ -186,7 +186,7 @@ pub fn raised(tool: &str, stdout: String, stderr: &str, why: &str) -> Reply {
 // feature has, would never end.
 #[must_use]
 pub fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The directory of the one feature that `key` names in the tree at `root`, open or closed; an error where it stands nowhere
@@ -210,9 +210,9 @@ pub fn feature_path_at(root: &Path, rev: &str, key: &str) -> Option<String> {
         .map(|f| f.path)
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

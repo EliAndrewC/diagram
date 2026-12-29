@@ -2,7 +2,7 @@
 # test-layout-world.sh - the guards' cases run with the trees of a scratch world of the develop branch layout as their cwd (feature 463
 # T113, step 5 unit E1b; plan E1's job 2). `layout-world.sh` builds the world - a bare origin, the main checkout, its trees
 # `.worktrees/{coordinator,b1,check,land}` (each `.git` a file), the registry naming the coordinator's - and each case stands in one
-# of those trees, through the guard's own link (`tests/hooks/<guard>.sh` -> `guard-shim.sh` -> `l7r-guard --only <guard>`), as a
+# of those trees, through the guard's own link (`tests/hooks/<guard>.sh` -> `guard-shim.sh` -> `karo-guard --only <guard>`), as a
 # session's hook does: the process's cwd and the payload's `cwd` both the tree.
 #
 # The guards are step 2's units whose answer turns on where a tree stands: main-tree (H1, T011: the mirror is the main checkout, never

@@ -1,6 +1,6 @@
 // The clone's tree moved to a filing's commit, its uncommitted edits kept, or stopped where a file moved under the filing.
 
-use l7r_gate_core::blobs;
+use karo_gate_core::blobs;
 
 use super::*;
 

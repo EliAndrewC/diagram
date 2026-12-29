@@ -4,7 +4,7 @@
 
 use super::*;
 
-const PROBE: &str = "rust-test CRATE=crate_b L7R_RUST_FRESH=1";
+const PROBE: &str = "rust-test CRATE=crate_b KARO_RUST_FRESH=1";
 
 // A world whose base holds `files` (`crate_b`'s own among them), every branch there.
 fn world(tag: &str, files: &[&str]) -> World {
@@ -20,8 +20,8 @@ fn world(tag: &str, files: &[&str]) -> World {
 
 // The red Phase line of `step` over `crates`, written now for a run in `tree`: the event log's one line.
 fn red_line(w: &World, (step, crates): (&str, &[&str]), tree: &Path) {
-    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-    let dir = w.common.join("l7r-events");
+    let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let dir = w.common.join("karo-events");
     std::fs::create_dir_all(&dir).unwrap();
     let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
         "clone": tree.to_string_lossy(), "crates": crates});
@@ -132,7 +132,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     // each probe is timed as a check is (the clock here stands still)
     assert!(probes.iter().all(|p| p["minutes"] == 0.0), "{probes:?}");
     // the queue offers it, held under main, briefed with its crate
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1, "{open:?}");
     assert_eq!(
         (open[0].id.as_str(), open[0].why.as_str()),
@@ -162,10 +162,10 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
 
 // `repair`'s hand-in of `commit`: the pool log's `done` line.
 fn answered(w: &World, repair: &str, commit: &str) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     let line = serde_json::json!({"event": "done", "tree": "/x/b2", "detail": format!("main {repair}"), "commit": commit,
-        "repair_of": repair, "base": "staged", "utc": l7r_gate_core::record::repo::utc_now()});
+        "repair_of": repair, "base": "staged", "utc": karo_gate_core::record::repo::utc_now()});
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }
 
@@ -255,7 +255,7 @@ fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
         answered(&out, "r1", &sha);
         let fields =
             serde_json::json!({"batch": "check-2", "change": sha, "repair": "r9", "why": "red"});
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         crate::log::append(&out.common, &now, "eject", &fields).unwrap();
     };
     assert!(stepped_while(&out, "test", &["crate_b"], &ejected));
@@ -405,7 +405,7 @@ fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
         i32::from(
             target
                 .split_whitespace()
-                .any(|word| word == "L7R_RUST_FRESH=1"),
+                .any(|word| word == "KARO_RUST_FRESH=1"),
         ) * 2
     };
     let checks = vec!["rust-test".to_owned()];

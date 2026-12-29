@@ -63,12 +63,12 @@ pub fn inline(items: &[String], rest: &str) -> String {
     }
 }
 
-// The file [`kept`] writes `items` to: `<git dir>/l7r-lists/<key>.txt`, the key the first 16 hex digits of the items' SHA-256 (so
+// The file [`kept`] writes `items` to: `<git dir>/karo-lists/<key>.txt`, the key the first 16 hex digits of the items' SHA-256 (so
 // two sessions writing one list write one file).
 fn kept_path(git_dir: &Path, items: &[String]) -> std::path::PathBuf {
     let text = items.join("\n") + "\n";
     git_dir
-        .join("l7r-lists")
+        .join("karo-lists")
         .join(format!("{}.txt", &sha256::hex(text.as_bytes())[..16]))
 }
 
@@ -76,8 +76,8 @@ fn kept_path(git_dir: &Path, items: &[String]) -> std::path::PathBuf {
 #[must_use]
 pub fn kept(git_dir: &Path, items: &[String]) -> String {
     let path = kept_path(git_dir, items);
-    let wrote = std::fs::create_dir_all(git_dir.join("l7r-lists"))
-        .and_then(|()| l7r_os::file_swap::put(&path, (items.join("\n") + "\n").as_bytes()));
+    let wrote = std::fs::create_dir_all(git_dir.join("karo-lists"))
+        .and_then(|()| karo_os::file_swap::put(&path, (items.join("\n") + "\n").as_bytes()));
     if wrote.is_ok() {
         format!("cat {}", path.display())
     } else {

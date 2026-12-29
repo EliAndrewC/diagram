@@ -12,7 +12,7 @@ publish = false
 # What the tests read of the tree at run time (feature 449 T93): the real-tree test walks both pool trees and the building types
 # declaration, whose tiers tell a hand sheet; the engines' test walks the manifests they build on, by the launcher's own walk (S2822). A change
 # there runs them again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["pool/", "map-data/buildings/types.json", "scripts/hooks/lib/tool-command.sh", "rust/building_maps/Cargo.toml",
   "rust/phases/Cargo.toml", "rust/gate/crates/registry/Cargo.toml", "rust/gate/crates/research/Cargo.toml", "rust/maps/record/Cargo.toml"]
 
@@ -26,20 +26,20 @@ counters = []
 
 [dependencies]
 serde_json = { workspace = true }
-# the generation cache's digests (`l7r_base::sha256`) and its lock (`l7r_os::tool::flock_within`), feature 449 T221: the guard's shared
+# the generation cache's digests (`karo_base::sha256`) and its lock (`karo_os::tool::flock_within`), feature 449 T221: the guard's shared
 # crate is the base every gate crate and the building-map engine already build on (451 T58), so naming it pulls nothing new into either
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 
 # the tests' fake engines and gate scripts written by `write_executable` (451 T160: one written in process failed "Text file busy" under
 # load); `core` builds on nothing of the pool, and a dev-dependency reaches no consumer's build
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 
-# the counting run's program (`l7r-gate.sh rust hamlet --crate rust/gate/crates/pool` with `HAMLET_BIN=l7r-pool`), and the walk,
-# index and map as commands; the gate reaches the same commands in process as `l7r-gate pool ...`
+# the counting run's program (`karo-gate.sh rust hamlet --crate rust/gate/crates/pool` with `HAMLET_BIN=l7r-pool`), and the walk,
+# index and map as commands; the gate reaches the same commands in process as `karo-gate pool ...`
 [[bin]]
 name = "l7r-pool"
 path = "src/main.rs"

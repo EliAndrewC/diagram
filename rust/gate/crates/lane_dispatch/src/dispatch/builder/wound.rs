@@ -1,4 +1,4 @@
-// A fix-up owed under a wind-down, briefed after the release. Under a wind-down (`l7r_lane::lane_hold::winding`)
+// A fix-up owed under a wind-down, briefed after the release. Under a wind-down (`karo_lane::lane_hold::winding`)
 // `super::owe_with` starts no fix-up builder: it writes the `owed` line unmoved, with the brief that would have started one
 // ([`WOUND`]) and the line as it stood ([`LINE`]). Once no wind-down stands, the runner's sweep after every step
 // (`crate::moves::sweep`) briefs each such fix-up whose batch is still open and whose repair no later `owed` line answers,
@@ -21,7 +21,7 @@ pub const LINE: &str = "wound_line";
 // through `super::owe_with`, once no wind-down stands. Returns the `owed` lines written.
 #[must_use]
 pub fn rewind(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value> {
-    if l7r_lane::lane_hold::winding(common).is_some() {
+    if karo_lane::lane_hold::winding(common).is_some() {
         return Vec::new();
     }
     let lines = log::read(common);

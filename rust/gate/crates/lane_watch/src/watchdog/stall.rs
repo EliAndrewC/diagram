@@ -17,7 +17,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_log::HandIn;
+use karo_lane::lane_log::HandIn;
 use serde_json::{json, Value};
 
 use super::Finding;
@@ -121,7 +121,7 @@ pub fn tier_red(tier: &[Value]) -> Option<Red> {
         }
         red = l["utc"]
             .as_str()
-            .and_then(l7r_os::iso::parse)
+            .and_then(karo_os::iso::parse)
             .map(|since| Red {
                 since,
                 id: l["id"].as_str().unwrap_or("?").to_owned(),
@@ -220,7 +220,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
     let oldest = lane
         .waiting
         .iter()
-        .filter_map(|h| Some((l7r_os::iso::parse(&h.at)?, h)))
+        .filter_map(|h| Some((karo_os::iso::parse(&h.at)?, h)))
         .min_by(|a, b| a.0.total_cmp(&b.0));
     if let Some((at, h)) = oldest {
         let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -269,8 +269,8 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
 // The lane's records under `common` at `now`, with `queued_s` the bound at which the heartbeat's stall is read.
 #[must_use]
 pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
-    use l7r_lane::lane_wake::heartbeat;
-    let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    use karo_lane::lane_wake::heartbeat;
+    let r = karo_lane::lane_wake::Reading::new(common.to_path_buf());
     // the tier's lines from its last move of `develop` on, which settles any red before it ([`tier_red`])
     let mut tier = Vec::new();
     crate::log::each(&crate::log::path(common), &["\"check\""], &mut |l| {
@@ -287,7 +287,7 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         .collect();
     let unmoved = heartbeat::stall_in(&r, now, queued_s).map(|s| (s.line(), s.quiet.since));
     let placed = if tier_red(&tier).is_some() {
-        placed::placings(&l7r_text::layout::Layout::from_common(common).coordinator())
+        placed::placings(&karo_text::layout::Layout::from_common(common).coordinator())
     } else {
         Vec::new()
     };
@@ -296,10 +296,10 @@ pub fn read(common: &Path, now: f64, queued_s: f64) -> Lane {
         waiting,
         // with validation off an open batch is parked and hides no queue; the heartbeat's line names the switch
         // PROCESS: VALIDATION_STOPS_APART.no_stall_said
-        batch_open: !l7r_lane::validation::off(common)
-            && r.batches().iter().any(l7r_lane::lane_log::Batch::open),
+        batch_open: !karo_lane::validation::off(common)
+            && r.batches().iter().any(karo_lane::lane_log::Batch::open),
         unmoved,
-        repairs: l7r_queue::builder_queue::repairs::open_read(&r)
+        repairs: karo_queue::builder_queue::repairs::open_read(&r)
             .iter()
             .map(|x| x.id.clone())
             .collect(),

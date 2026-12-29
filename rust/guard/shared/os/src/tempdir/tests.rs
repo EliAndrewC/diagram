@@ -14,7 +14,7 @@ fn a_new_directory_is_named_by_its_tag_and_this_process() {
         .unwrap()
         .to_string_lossy()
         .into_owned();
-    assert!(name.starts_with(&format!("l7r-tempdir-name-p{}-", std::process::id())));
+    assert!(name.starts_with(&format!("karo-tempdir-name-p{}-", std::process::id())));
     assert!(dir.is_dir());
     assert_eq!(AsRef::<Path>::as_ref(&dir), dir.path());
     assert!(format!("{dir:?}").contains("tempdir-name"));
@@ -49,24 +49,24 @@ fn a_gone_process_s_directories_go_with_the_next_process_of_any_tag() {
             .set_modified(hours_ago)
             .unwrap();
     };
-    std::fs::create_dir_all(parent.join("l7r-t-p99999993-0")).unwrap(); // gone, but changed within the hours: kept
-    make("l7r-t-p99999991-0"); // gone: removed
-    make("l7r-t-p77-3"); // live: kept
-    make("l7r-u-p99999991-0"); // another tag, gone: removed
-    make("l7r-gate-ci-stop-handler-p99999991-71"); // a tag with hyphens, gone: removed
-    make("l7r-a-p5-p99999991-2"); // a tag that ends as a pid would, gone: removed
-    make("l7r-a-p5-p77-2"); // the same tag, live: kept
-    make("l7r-t-99999991-0"); // no `p` before the pid, a form `TempDir` never writes: kept
-    make("l7r-gate-check-p5-99999991-0"); // that form under a tag ending `-p5`: kept
-    make("l7r-gate-check-99999991-0-name"); // that form with its name: kept
-    make("l7r-hooks-suite-x-hooks.sh-p99999991.AbCdEf"); // a hook suite's directory, its runner's to remove: kept
-    make("l7r-p99999991-0"); // no tag: kept
-    make("l7r-test-scratch"); // what a test process shares: kept
+    std::fs::create_dir_all(parent.join("karo-t-p99999993-0")).unwrap(); // gone, but changed within the hours: kept
+    make("karo-t-p99999991-0"); // gone: removed
+    make("karo-t-p77-3"); // live: kept
+    make("karo-u-p99999991-0"); // another tag, gone: removed
+    make("karo-gate-ci-stop-handler-p99999991-71"); // a tag with hyphens, gone: removed
+    make("karo-a-p5-p99999991-2"); // a tag that ends as a pid would, gone: removed
+    make("karo-a-p5-p77-2"); // the same tag, live: kept
+    make("karo-t-99999991-0"); // no `p` before the pid, a form `TempDir` never writes: kept
+    make("karo-gate-check-p5-99999991-0"); // that form under a tag ending `-p5`: kept
+    make("karo-gate-check-99999991-0-name"); // that form with its name: kept
+    make("karo-hooks-suite-x-hooks.sh-p99999991.AbCdEf"); // a hook suite's directory, its runner's to remove: kept
+    make("karo-p99999991-0"); // no tag: kept
+    make("karo-test-scratch"); // what a test process shares: kept
     make("other-t-p99999991-0"); // not the helper's: kept
-    make("l7r-t-px-0"); // not a pid: kept
-    make("l7r-t-p99999991-x"); // not a sequence: kept
-    make("l7r-t-p99999991"); // no sequence: kept
-    std::fs::write(parent.join("l7r-t-p99999992-0"), "a file").unwrap(); // kept
+    make("karo-t-px-0"); // not a pid: kept
+    make("karo-t-p99999991-x"); // not a sequence: kept
+    make("karo-t-p99999991"); // no sequence: kept
+    std::fs::write(parent.join("karo-t-p99999992-0"), "a file").unwrap(); // kept
     let three_hours_ago = SystemTime::now() - Duration::from_secs(3 * 3600);
     sweep_dead(&parent, &proc, three_hours_ago);
     let mut left: Vec<String> = std::fs::read_dir(&*parent)
@@ -78,19 +78,19 @@ fn a_gone_process_s_directories_go_with_the_next_process_of_any_tag() {
     assert_eq!(
         left,
         [
-            "l7r-a-p5-p77-2",
-            "l7r-gate-check-99999991-0-name",
-            "l7r-gate-check-p5-99999991-0",
-            "l7r-hooks-suite-x-hooks.sh-p99999991.AbCdEf",
-            "l7r-p99999991-0",
-            "l7r-t-99999991-0",
-            "l7r-t-p77-3",
-            "l7r-t-p99999991",
-            "l7r-t-p99999991-x",
-            "l7r-t-p99999992-0",
-            "l7r-t-p99999993-0",
-            "l7r-t-px-0",
-            "l7r-test-scratch",
+            "karo-a-p5-p77-2",
+            "karo-gate-check-99999991-0-name",
+            "karo-gate-check-p5-99999991-0",
+            "karo-hooks-suite-x-hooks.sh-p99999991.AbCdEf",
+            "karo-p99999991-0",
+            "karo-t-99999991-0",
+            "karo-t-p77-3",
+            "karo-t-p99999991",
+            "karo-t-p99999991-x",
+            "karo-t-p99999992-0",
+            "karo-t-p99999993-0",
+            "karo-t-px-0",
+            "karo-test-scratch",
             "other-t-p99999991-0"
         ]
     );
@@ -99,7 +99,7 @@ fn a_gone_process_s_directories_go_with_the_next_process_of_any_tag() {
 
 // The step a signaled test process runs before its exit: the signal's number beside its note.
 fn note_the_signal(signum: i32) {
-    if let Some(note) = std::env::var_os("L7R_TEMPDIR_SIGNALED") {
+    if let Some(note) = std::env::var_os("KARO_TEMPDIR_SIGNALED") {
         let _ = std::fs::write(
             format!("{}.before", Path::new(&note).display()),
             signum.to_string(),
@@ -111,14 +111,14 @@ fn note_the_signal(signum: i32) {
 // number): this test runs itself as that process, which makes one and waits to be stopped.
 #[test]
 fn an_int_or_a_term_removes_the_process_s_directories() {
-    if let Some(note) = std::env::var_os("L7R_TEMPDIR_SIGNALED") {
+    if let Some(note) = std::env::var_os("KARO_TEMPDIR_SIGNALED") {
         super::before_exit(note_the_signal);
         let dir = TempDir::new("tempdir-signaled");
         let kept = TempDir::new("tempdir-signaled-kept").keep();
         std::fs::write(note, format!("{}\n{}", dir.display(), kept.display())).unwrap();
         // it waits for its signal only while its parent lives: a parent killed or panicked before it sent one would otherwise leave it
         // looping for good; its return drops `dir`
-        let parent = std::env::var("L7R_TEMPDIR_PARENT")
+        let parent = std::env::var("KARO_TEMPDIR_PARENT")
             .ok()
             .and_then(|p| p.parse().ok());
         while parent == Some(std::os::unix::process::parent_id()) {
@@ -144,8 +144,8 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
                     "--exact",
                     "tempdir::tests::an_int_or_a_term_removes_the_process_s_directories",
                 ])
-                .env("L7R_TEMPDIR_SIGNALED", &note)
-                .env("L7R_TEMPDIR_PARENT", std::process::id().to_string())
+                .env("KARO_TEMPDIR_SIGNALED", &note)
+                .env("KARO_TEMPDIR_PARENT", std::process::id().to_string())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
@@ -231,11 +231,11 @@ fn a_waiting_child_ends_with_its_parent() {
     let mut shell = Reaped(Command::new("sh")
         .args([
             "-c",
-            "L7R_TEMPDIR_PARENT=$$ \"$0\" --exact tempdir::tests::an_int_or_a_term_removes_the_process_s_directories \
+            "KARO_TEMPDIR_PARENT=$$ \"$0\" --exact tempdir::tests::an_int_or_a_term_removes_the_process_s_directories \
              >/dev/null 2>&1 & echo $!; read _",
         ])
         .arg(std::env::current_exe().unwrap())
-        .env("L7R_TEMPDIR_SIGNALED", &note)
+        .env("KARO_TEMPDIR_SIGNALED", &note)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -343,26 +343,26 @@ fn a_directory_beside_the_binary_is_emptied_for_each_process() {
     // under the temp directory, which `make rust-test` makes the run's own and removes whole when the run ends, and named for this
     // process alone
     let own = format!(
-        "l7r-test-scratch/l7r-tempdir-beside-p{}-0",
+        "karo-test-scratch/karo-tempdir-beside-p{}-0",
         std::process::id()
     );
     assert_eq!(again, std::env::temp_dir().join(own));
     std::fs::remove_dir_all(&again).unwrap();
 }
 
-// The helper's own subdirectory: a process's directories go under `<temp dir>/l7r-tmp`, and its sweep lists that alone, so a dead
+// The helper's own subdirectory: a process's directories go under `<temp dir>/karo-tmp`, and its sweep lists that alone, so a dead
 // process's leftover there goes and one at the temp directory's top level is never read. The sweep runs once a process, so a child
 // process shows it.
 #[test]
 fn its_directories_and_its_sweep_stay_in_one_subdirectory() {
-    if let Some(note) = std::env::var_os("L7R_TEMPDIR_SUBDIR") {
+    if let Some(note) = std::env::var_os("KARO_TEMPDIR_SUBDIR") {
         let made = TempDir::new("tempdir-subdir").keep();
         std::fs::write(note, made.display().to_string()).unwrap();
         return;
     }
     let fixture = TempDir::new("tempdir-subdir-fixture");
     let hours_ago = SystemTime::now() - Duration::from_secs(4 * 3600);
-    for gone in ["l7r-t-p99999991-0", "l7r-tmp/l7r-t-p99999991-0"] {
+    for gone in ["karo-t-p99999991-0", "karo-tmp/karo-t-p99999991-0"] {
         std::fs::create_dir_all(fixture.join(gone)).unwrap();
         File::open(fixture.join(gone))
             .unwrap()
@@ -376,18 +376,18 @@ fn its_directories_and_its_sweep_stay_in_one_subdirectory() {
             "tempdir::tests::its_directories_and_its_sweep_stay_in_one_subdirectory",
         ])
         .env("TMPDIR", &*fixture)
-        .env("L7R_TEMPDIR_SUBDIR", &note)
+        .env("KARO_TEMPDIR_SUBDIR", &note)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .status()
         .unwrap();
     assert!(ran.success());
     let made = PathBuf::from(std::fs::read_to_string(&note).unwrap());
-    assert_eq!(made.parent(), Some(fixture.join("l7r-tmp").as_path()));
+    assert_eq!(made.parent(), Some(fixture.join("karo-tmp").as_path()));
     assert!(made.is_dir());
     // the top level is not listed: its leftover waits for the scratch sweep's own rule for `/tmp`, not this one
-    assert!(fixture.join("l7r-t-p99999991-0").is_dir());
-    assert!(!fixture.join("l7r-tmp/l7r-t-p99999991-0").exists());
+    assert!(fixture.join("karo-t-p99999991-0").is_dir());
+    assert!(!fixture.join("karo-tmp/karo-t-p99999991-0").exists());
 }
 
 // The two guards' own kills: a process still running when its guard goes is killed.

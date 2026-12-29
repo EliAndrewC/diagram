@@ -1,6 +1,6 @@
 // What an attempt's row says it ran at, and what such a run held.
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::ci::fixtures::{commit, git};
 use serde_json::json;
 
 use super::*;
@@ -60,9 +60,9 @@ fn a_run_holds_what_was_applied_on_it_and_not_what_was_taken_out() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_mend_answers_a_run_only_where_git_says_the_run_lacks_it() {
-    let dir = l7r_os::tempdir::TempDir::new("ran-mended");
+    let dir = karo_os::tempdir::TempDir::new("ran-mended");
     let root = dir.path().to_path_buf();
-    let _dir = l7r_gate_task_tree::told::empty(dir, &root);
+    let _dir = karo_gate_task_tree::told::empty(dir, &root);
     let at = |file: &str, text: &str| {
         commit(&root, file, text);
         git(&root, &["rev-parse", "HEAD"])

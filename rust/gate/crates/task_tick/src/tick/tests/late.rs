@@ -1,8 +1,8 @@
 // A tick keeps a late note open as a box of its own: one marked late at its filing, and one its task's last hand-in's commit does not hold,
 // filed after it.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::ci::fixtures::{put, task_files};
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::{put, task_files};
 
 use super::super::cli_with;
 use super::words;
@@ -19,7 +19,7 @@ fn read(root: &std::path::Path, name: &str) -> String {
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
-    use l7r_gate_plan::plan::folded::{FOLDED, LATE};
+    use karo_gate_plan::plan::folded::{FOLDED, LATE};
     let dir = held_repo("late");
     let root = root_of(&dir);
     let tasks = crate::tests::TASKS.replace(
@@ -29,7 +29,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
     task_files(&root.join("specs/open/features/9001-x"), &tasks);
     let env = crate::tests::env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let done = cli_with(&words(&["9001", "T02", "built"]), &root, &env);
     assert_eq!(done.code, 0, "{}", done.stderr);
@@ -55,7 +55,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
-    use l7r_gate_plan::plan::folded::FOLDED;
+    use karo_gate_plan::plan::folded::FOLDED;
     let dir = held_repo("late-after-hand-in");
     let root = root_of(&dir);
     let held = crate::tests::TASKS.replace(
@@ -67,7 +67,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     git(&root, &["commit", "-qm", "9001 T02: built"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01,T02\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
-    let pool = root.join(".git").join(l7r_text::names::POOL_LOG);
+    let pool = root.join(".git").join(karo_text::names::POOL_LOG);
     std::fs::write(&pool, done).unwrap();
     let after = held.replace(
         &format!("{FOLDED}a lint\n"),
@@ -76,7 +76,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     task_files(&root.join("specs/open/features/9001-x"), &after);
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let ticked = cli_with(&words(&["9001", "T02", "built"]), &root, &env);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);

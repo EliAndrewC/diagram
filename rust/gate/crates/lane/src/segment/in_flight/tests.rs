@@ -1,7 +1,7 @@
 // What each runner would lose to `make lane-stop NOW=1`, over logs of the forms the runners write.
 
 use crate::asks::tests::repo;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{promotion, validation};
@@ -10,8 +10,8 @@ use super::{promotion, validation};
 fn said(name: &str, lines: &[Value], read: fn(&std::path::Path, f64) -> String) -> String {
     let dir = repo(name);
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    put(dir.path(), ".git/l7r-lane/lane.jsonl", &text);
-    let now = l7r_os::iso::epoch("2026-12-20T11:00:59Z");
+    put(dir.path(), ".git/karo-lane/lane.jsonl", &text);
+    let now = karo_os::iso::epoch("2026-12-20T11:00:59Z");
     read(&dir.path().join(".git"), now)
 }
 
@@ -95,17 +95,17 @@ fn a_batch_parked_by_the_validation_switch_loses_nothing() {
     let dir = repo("in-flight-parked");
     put(
         dir.path(),
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &format!("{}\n", batch()),
     );
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "a test of it",
         who: "test",
         utc: "2026-12-20T10:00:00Z",
     };
     let common = dir.path().join(".git");
-    let home = l7r_lane_facts::knobs::clone_of(&common);
-    l7r_lane::tiers::set(&home, l7r_lane::tiers::VALIDATION, "off", by).unwrap();
+    let home = karo_lane_facts::knobs::clone_of(&common);
+    karo_lane::tiers::set(&home, karo_lane::tiers::VALIDATION, "off", by).unwrap();
     assert_eq!(
         validation(&common, 0.0),
         "batch lane-1 parked (validation is off), nothing to lose"

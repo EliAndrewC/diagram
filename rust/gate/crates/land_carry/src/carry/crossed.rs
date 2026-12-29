@@ -21,7 +21,7 @@ pub(super) const APPENDED: &str = "the checks brief its session appended to";
 // Is `path` a page session's checks brief, `specs/open/features/<feature>/briefs/<name>-checks.md`?
 fn is_checks_brief(path: &str) -> bool {
     // in either layout of the spec directories
-    l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| {
+    karo_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| {
         file.strip_prefix("briefs/")
             .is_some_and(|n| !n.contains('/') && n.ends_with("-checks.md"))
     })

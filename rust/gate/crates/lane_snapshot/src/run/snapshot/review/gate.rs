@@ -5,7 +5,7 @@
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::run::attempt::{stop_of, Stop};
 use crate::run::{fixup, Redden};
-use l7r_gate_reviews::reviews::tier_review::State;
+use karo_gate_reviews::reviews::tier_review::State;
 use serde_json::Value;
 
 use super::step::commit_of;

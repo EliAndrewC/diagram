@@ -5,8 +5,8 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_task_tree::told::{repo, Told};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_task_tree::told::{repo, Told};
 use serde_json::json;
 
 use super::{hand_in, run};
@@ -38,7 +38,7 @@ impl World {
                 out
             },
         );
-        put(&root.join(".git"), l7r_text::names::POOL_LOG, &pool);
+        put(&root.join(".git"), karo_text::names::POOL_LOG, &pool);
         for id in ["lane-1", "lane-2", "lane-3", "lane-4"] {
             crate::log::append(
                 &root.join(".git"),
@@ -78,7 +78,7 @@ impl World {
         (said, code, asked.into_inner())
     }
 
-    fn state(&self, id: &str) -> l7r_gate_core::Reply {
+    fn state(&self, id: &str) -> karo_gate_core::Reply {
         run(&["state", id], &self.common(), self.root())
     }
 }

@@ -59,7 +59,7 @@ fn a_refused_step_s_minutes_are_the_tasks_that_its_row_names() {
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn a_task_weighs_the_most_that_any_text_of_it_tells() {
-    let at = l7r_os::iso::epoch("2026-12-28T12:00:00Z");
+    let at = karo_os::iso::epoch("2026-12-28T12:00:00Z");
     let mut k = Known::default();
     assert_eq!(k.at(at), Weight::Untold);
     assert_eq!(k.said(k.at(at)), "worth untold");
@@ -90,7 +90,7 @@ fn a_task_weighs_the_most_that_any_text_of_it_tells() {
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
 fn work_that_goes_first_and_bugs_of_untold_harm_are_known_by_their_marks() {
-    let at = l7r_os::iso::epoch("2026-12-28T12:00:00Z");
+    let at = karo_os::iso::epoch("2026-12-28T12:00:00Z");
     for (line, weight, untold, measures) in [
         (
             "[detection] a stall nobody saw",

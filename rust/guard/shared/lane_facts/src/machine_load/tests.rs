@@ -1,4 +1,4 @@
-use l7r_os::iso;
+use karo_os::iso;
 
 use super::{compared, moved, over, times, words, Load};
 
@@ -13,8 +13,8 @@ fn load(cpu: f64) -> Load {
 // Would catch a sample outside the spans counted, a line without the reading taken for a quiet machine, and another file read.
 #[test]
 fn a_span_s_load_is_the_mean_of_its_own_samples() {
-    let d = l7r_os::testkit::dir("machine-load");
-    let dir = d.join("l7r-events/samples");
+    let d = karo_os::testkit::dir("machine-load");
+    let dir = d.join("karo-events/samples");
     std::fs::create_dir_all(dir.join("mem-samples.9.jsonl")).unwrap();
     let line = |at: &str, cpu: f64| {
         format!("{{\"utc\":\"2026-12-28T{at}Z\",\"load1\":9,\"own\":{{\"io_full\":[0,4.0,0],\"cpu_some\":[90,{cpu},0],\"mem_full\":[0,1.0,0]}},\"held\":[]}}\n")
@@ -71,8 +71,8 @@ fn a_busier_machine_is_told_from_a_slower_step() {
 // Would catch a line with no speed counted as a processor standing still, and a speed told without saying that few samples hold it.
 #[test]
 fn a_span_s_mean_speed_is_said_beside_its_load() {
-    let d = l7r_os::testkit::dir("machine-load-speed");
-    let dir = d.join("l7r-events/samples");
+    let d = karo_os::testkit::dir("machine-load-speed");
+    let dir = d.join("karo-events/samples");
     std::fs::create_dir_all(&dir).unwrap();
     let own = "\"own\":{\"cpu_some\":[0,10.0,0]}";
     let text = format!("{{\"utc\":\"2026-12-28T02:00:00Z\",{own}}}\n{{\"utc\":\"2026-12-28T03:00:00Z\",\"cpu_ghz\":0.7,{own}}}\n{{\"utc\":\"2026-12-28T03:00:10Z\",{own},\"cpu_ghz\":2.0}}\n");

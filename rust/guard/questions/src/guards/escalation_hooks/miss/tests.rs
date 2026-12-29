@@ -4,21 +4,21 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
 
-use l7r_hooks::protocol::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit;
+use karo_hooks::protocol::Reply;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit;
 use serde_json::{json, Value};
 
 use super::{cli, corrected, day, file, heard, rows, write_rows, AGAIN, DAY, KEPT_CHARS};
 use crate::guards::escalation_hooks::owed::now;
-use l7r_base::state::field;
-use l7r_lane::owed_due::stamp;
+use karo_base::state::field;
+use karo_lane::owed_due::stamp;
 
 const WRONG: &str = "Why was it filed as docs?";
 
 // A clone with one list of two questions and one standalone task.
 fn world() -> TempDir {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = TempDir::new("guard-miss");
     let put = |rel: &str, text: &str| {
         let path = d.join(rel);
@@ -367,7 +367,7 @@ fn the_day_leaves_one_page_said_once() {
     assert!(page.ends_with(&left), "{page}");
     assert!(!page.contains("Old.") && !page.contains("did not finish"));
     let line = day::page_said(&common).unwrap();
-    assert!(line.contains("l7r-question-misses/") && line.contains(".md\n"));
+    assert!(line.contains("karo-question-misses/") && line.contains(".md\n"));
     assert_eq!(day::page_said(&common), None);
 }
 
@@ -406,7 +406,7 @@ fn a_filing_that_fails_leaves_the_rows_open() {
     std::fs::create_dir(file(&d).with_extension("jsonl.tmp")).unwrap();
     assert!(close("2026-01-01T00:00:00Z").contains("the record could not be written"));
     std::fs::remove_dir(file(&d).with_extension("jsonl.tmp")).unwrap();
-    std::fs::remove_dir_all(d.join(".git/l7r-question-misses")).unwrap();
-    std::fs::write(d.join(".git/l7r-question-misses"), "").unwrap();
+    std::fs::remove_dir_all(d.join(".git/karo-question-misses")).unwrap();
+    std::fs::write(d.join(".git/karo-question-misses"), "").unwrap();
     assert!(close("2026-01-01T00:00:00Z").contains(".md could not be written"));
 }

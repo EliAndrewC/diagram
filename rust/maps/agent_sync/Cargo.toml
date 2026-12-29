@@ -2,27 +2,27 @@
 # from `reviews`, since the promotion's copies are written by it too, through `../landing` (F532.T96): it brings none of what a review owes.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines
 [package]
-name = "l7r_maps_agent_sync"
+name = "karo_maps_agent_sync"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the real-tree test (feature 449 T136) holds the agent files to their
 # sources. A change there runs it again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".claude/agents/", "map-data/interactive/modals.md", "map-data/interactive/modals/", "docs/instructions/agents/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../../gate/crates/core" }
-l7r_gate_reviews = { path = "../../gate/crates/reviews" }
-l7r_text = { path = "../../guard/shared/text" }
+karo_gate_core = { path = "../../gate/crates/core" }
+karo_gate_reviews = { path = "../../gate/crates/reviews" }
+karo_text = { path = "../../guard/shared/text" }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
-l7r_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_gate_review_worlds = { path = "../../gate/crates/review_worlds" }
+karo_os = { path = "../../guard/shared/os" }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [lints]
 workspace = true

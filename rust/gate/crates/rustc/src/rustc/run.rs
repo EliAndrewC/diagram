@@ -7,8 +7,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_rustc_base::why;
-use l7r_os::tempdir::TempDir;
+use karo_gate_rustc_base::why;
+use karo_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
 use super::{
@@ -27,7 +27,7 @@ pub(super) fn run(program: &str, args: &[String], env: &BTreeMap<String, String>
 }
 
 // `run`, from `dir` when one is given: cargo reads `.cargo/config.toml` (which names the linker) from its working directory up, so
-// every cargo call runs from the tree's root, whatever directory started `l7r-gate rust`.
+// every cargo call runs from the tree's root, whatever directory started `karo-gate rust`.
 pub(super) fn run_in(
     dir: Option<&Path>,
     program: &str,
@@ -66,13 +66,13 @@ pub(super) fn run_seen(
     if let Some(dir) = dir {
         command.current_dir(dir);
     }
-    // `L7R_GATE_TREE`, taken out below, names this run's tree, and a crate's own tests would read it as theirs. The run ends at the
+    // `KARO_GATE_TREE`, taken out below, names this run's tree, and a crate's own tests would read it as theirs. The run ends at the
     // program's exit, not at its pipes' end, which a process it left behind can hold open (`drain.rs`).
     // Cargo can run for minutes, so this process's freed memory is given back to the system before the wait.
-    l7r_os::arena::settle();
+    karo_os::arena::settle();
     command.args(words).envs(env);
     let started = command
-        .env_remove("L7R_GATE_TREE")
+        .env_remove("KARO_GATE_TREE")
         .env_remove(tmpfs::WRAP)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -307,9 +307,9 @@ pub(super) fn cargo_current(world: &World, args: &[&str], manifest: &Path, after
 // its run, so a closure in it is one function a caller, and coverage would count each caller whose run left nothing as a line no test
 // reaches.
 fn leaked(n: &String) -> bool {
-    let subdir = l7r_os::tempdir::SUBDIR;
+    let subdir = karo_os::tempdir::SUBDIR;
     match n.split_once('/') {
-        None => n != l7r_os::tempdir::SHARED && n != subdir,
+        None => n != karo_os::tempdir::SHARED && n != subdir,
         Some((first, _)) => first == subdir,
     }
 }
@@ -354,7 +354,7 @@ pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path
         let _ = writeln!(
             done.stderr,
             "rust-checks: the tests left {} entr{} in their TMPDIR, which they must remove: {}\n  fix: hold the directory in an \
-             `l7r_os::tempdir::TempDir` (`TempDir::new(tag)`, or `checks::scratch(tag)`) for as long as the test uses it, so \
+             `karo_os::tempdir::TempDir` (`TempDir::new(tag)`, or `checks::scratch(tag)`) for as long as the test uses it, so \
              its Drop removes it on a return, a `?` or a panic",
             left.len(),
             if left.len() == 1 { "y" } else { "ies" },

@@ -10,7 +10,7 @@ use serde_json::json;
 use super::Found;
 use crate::builder_tree;
 use crate::reply;
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 impl Found {
     // The withdrawal committed as `sha` (`said` what moved, e.g. `, refs/heads/staging moved to it`) logged, the tree released,
@@ -25,7 +25,7 @@ impl Found {
         // how many starts ended is not reported: the withdrawal's reply is one line, and a start left holds nothing once the tasks are
         // withdrawn
         let _ended =
-            l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+            karo_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = one_line(&self.feature, &self.tasks, sha, said, tree);
         reply(out, freed.stderr, freed.code)
     }
@@ -43,7 +43,7 @@ impl Found {
         builder_tree::log_line(p, &line);
         let freed = (self.doors.release)(p, (&self.tasks, &self.feature), &env);
         let _ended =
-            l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+            karo_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = format!(
             "builder-done: repair {repair} answered moot as already built ({}); {} freed - {owed}\n",
             said.trim(),
@@ -64,7 +64,7 @@ impl Found {
         builder_tree::log_line(p, &line);
         let freed = (self.doors.release)(p, (&self.tasks, &self.feature), &env);
         let _ended =
-            l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+            karo_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = format!(
             "builder-done: {} {} ticked on {at} already, nothing committed; {} freed - nothing owed\n",
             self.feature,

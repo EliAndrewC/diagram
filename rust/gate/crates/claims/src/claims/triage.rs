@@ -8,10 +8,10 @@ use std::sync::LazyLock;
 
 use crate::record::triage::change;
 use fancy_regex::Regex;
-use l7r_text::pyjson::{dumps, sorted};
+use karo_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
-pub use l7r_gate_process_claims::triage::{
+pub use karo_gate_process_claims::triage::{
     read_reply, record_triage, refused, stamp_build, FIX_FORM,
 };
 
@@ -74,7 +74,7 @@ pub fn checked_at(
             return sha.clone();
         }
     }
-    l7r_gate_core::delta_base::against(root).to_owned()
+    karo_gate_core::delta_base::against(root).to_owned()
 }
 
 // The hunks of `git diff base -- path` whose new lines overlap [lo, hi].
@@ -208,13 +208,13 @@ fn gather_code(
     }
     let entry = g.codes.get_mut(&uid).unwrap_or_else(|| unreachable!());
     entry.1.push(key.to_owned());
-    let line = l7r_text::py_text::strip(&row.claim.line);
+    let line = karo_text::py_text::strip(&row.claim.line);
     let added = entry
         .0
         .iter()
         .flat_map(|h| h.split('\n'))
         .filter_map(|x| x.strip_prefix('+'))
-        .map(l7r_text::py_text::strip);
+        .map(karo_text::py_text::strip);
     let mut hit = false;
     for x in added {
         if !line.is_empty() && x.contains(line) {
@@ -703,7 +703,7 @@ pub fn vet(
     let keys: Vec<&str> = units.keys().map(String::as_str).collect();
     said.push_str(
         &crate::record::owed::answers::file_outside_home(
-            &l7r_text::env::Rooted::process(root),
+            &karo_text::env::Rooted::process(root),
             "impl-drift",
             reply,
             &keys.join(", "),

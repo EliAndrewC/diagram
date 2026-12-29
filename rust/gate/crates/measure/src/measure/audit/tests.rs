@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
 
 use super::{cli, guard_dir, pad, percent, Counter};
 
@@ -26,24 +26,24 @@ fn the_gate_runs_and_the_bypasses_print_as_the_recipe_printed_them() {
     );
     put(
         &dir,
-        ".git/l7r-records/run-log/2026-11/b.json",
+        ".git/karo-records/run-log/2026-11/b.json",
         r#"{"utc": "2026-11-02", "scope": "done", "seconds": 12, "result": "green", "commit": "abc", "mode": "full", "selected": 40}"#,
     );
     put(
         &dir,
-        ".git/l7r-records/run-log/a.json",
+        ".git/karo-records/run-log/a.json",
         r#"{"utc": "2026-11-01", "scope": "quick", "seconds": 1.5, "result": "red", "commit": "def"}"#,
     );
-    put(&dir, ".git/l7r-records/run-log/.hidden.json", "not json");
-    put(&dir, ".git/l7r-records/run-log/notes.txt", "x");
+    put(&dir, ".git/karo-records/run-log/.hidden.json", "not json");
+    put(&dir, ".git/karo-records/run-log/notes.txt", "x");
     put(
         &dir,
-        ".git/l7r-records/bypass-log/2026-11/r.json",
+        ".git/karo-records/bypass-log/2026-11/r.json",
         r#"{"utc": "2026-11-03", "guard": "claims-gate", "why": "a reason"}"#,
     );
     put(
         &dir,
-        ".git/l7r-records/bypass-log/2026-11/s.json",
+        ".git/karo-records/bypass-log/2026-11/s.json",
         r#"{"utc": "2026-11-04", "outcome": "", "what": "", "reason": ""}"#,
     );
     let said = run(&["runs"], &dir, &none);
@@ -63,7 +63,7 @@ fn the_gate_runs_and_the_bypasses_print_as_the_recipe_printed_them() {
 fn a_record_the_recipe_raised_on_fails_the_section() {
     let dir = scratch("audit-runs-bad");
     let none = dir.join("none");
-    put(&dir, ".git/l7r-records/run-log/a.json", "{");
+    put(&dir, ".git/karo-records/run-log/a.json", "{");
     assert_eq!(run(&["runs"], &dir, &none).code, 1);
     for (body, why) in [
         (
@@ -81,25 +81,25 @@ fn a_record_the_recipe_raised_on_fails_the_section() {
         (r"[1]", "AttributeError"),
         (r#"{"utc": 5}"#, "KeyError: 'scope'"),
     ] {
-        put(&dir, ".git/l7r-records/run-log/a.json", body);
+        put(&dir, ".git/karo-records/run-log/a.json", body);
         let said = run(&["runs"], &dir, &none);
         assert_eq!(said.code, 1);
         assert!(said.stderr.contains(why), "{why}");
     }
     put(
         &dir,
-        ".git/l7r-records/run-log/a.json",
+        ".git/karo-records/run-log/a.json",
         r#"{"utc": "1", "scope": "s", "seconds": true, "result": "r", "commit": "c"}"#,
     );
     put(
         &dir,
-        ".git/l7r-records/bypass-log/b.json",
+        ".git/karo-records/bypass-log/b.json",
         r#"{"utc": "1", "why": 5}"#,
     );
     let said = run(&["runs"], &dir, &none);
     assert!(said.stdout.contains("     1s"));
     assert!(said.stderr.contains("'int' object is not subscriptable"));
-    std::fs::write(dir.join(".git/l7r-records/bypass-log/b.json"), [0xff]).unwrap();
+    std::fs::write(dir.join(".git/karo-records/bypass-log/b.json"), [0xff]).unwrap();
     assert_eq!(run(&["runs"], &dir, &none).code, 1);
 }
 
@@ -107,7 +107,7 @@ fn a_record_the_recipe_raised_on_fails_the_section() {
 // Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn the_guard_firings_are_counted_by_guard_and_rule() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("audit-guards");
+    let dir = karo_gate_core::ci::fixtures::no_repo("audit-guards");
     let log = dir.join("guard-log");
     let empty = run(&["guards"], &dir, &log);
     assert_eq!(
@@ -265,7 +265,7 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
         let held = held.map_or_else(String::new, |h| format!(r#", "held": {h}"#)) + task;
         put(
             &dir,
-            &format!(".git/l7r-records/bypass-log/2026-11/{name}.json"),
+            &format!(".git/karo-records/bypass-log/2026-11/{name}.json"),
             &format!(
                 r#"{{"utc": "2026-11-26T0{name}", "target": "{target}", "why": "unstarted tasks' template stubs"{held}}}"#
             ),
@@ -275,7 +275,7 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
     record("0", "plan-gate decide-defer", None);
     put(
         &dir,
-        ".git/l7r-records/bypass-log/2026-11/00.json",
+        ".git/karo-records/bypass-log/2026-11/00.json",
         r#"{"utc": "2026-11-26T00", "target": 7, "why": "x"}"#,
     );
     assert!(!run(&["runs"], &dir, &none).stdout.contains("held"));
@@ -330,7 +330,7 @@ fn the_tick_escapes_are_listed_most_first_and_none_without_a_tick() {
     let record = |name: &str, target: &str, task: &str| {
         put(
             &dir,
-            &format!(".git/l7r-records/bypass-log/2026-11/{name}.json"),
+            &format!(".git/karo-records/bypass-log/2026-11/{name}.json"),
             &format!(
                 r#"{{"utc": "2026-11-26T0{name}", "target": "{target}", "why": "x", "held": []{task}}}"#
             ),
@@ -447,7 +447,7 @@ const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
         "task-add",
         "blocked",
         "quick-red",
-        r#""451-real T37: l7r-gate check spec-lint --delta .: failed (exit 1)""#,
+        r#""451-real T37: karo-gate check spec-lint --delta .: failed (exit 1)""#,
     ),
     (
         "s1",
@@ -463,7 +463,7 @@ const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
 // Asserts GUARD_FIRINGS_LOGGED.fixtures_left_out.
 #[test]
 fn the_test_fixtures_rows_are_left_out_and_counted() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("audit-fixtures");
+    let dir = karo_gate_core::ci::fixtures::no_repo("audit-fixtures");
     let log = dir.join("guard-log");
     for (name, guard, event, rule, detail) in FIXTURE_ROWS {
         let text = format!(
@@ -551,12 +551,12 @@ fn closing_events(dir: &Path) {
     ];
     put(
         dir,
-        ".git/l7r-events/451-x.jsonl",
+        ".git/karo-events/451-x.jsonl",
         &(events.join("\n") + "\n"),
     );
     put(
         dir,
-        ".git/l7r-events/451-x.jsonl.pre-t168",
+        ".git/karo-events/451-x.jsonl.pre-t168",
         &phase(
             "test",
             "cohort",
@@ -567,7 +567,7 @@ fn closing_events(dir: &Path) {
     // another feature's log of the one repository
     put(
         dir,
-        ".git/l7r-events/452-y.jsonl",
+        ".git/karo-events/452-y.jsonl",
         &phase(
             "test",
             "cohort",
@@ -578,9 +578,9 @@ fn closing_events(dir: &Path) {
 }
 
 // A repository whose event logs hold cohort test runs, and a guard log of `closing-owes` rows.
-fn closing_world() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn closing_world() -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let dir = scratch("audit-closing");
-    l7r_gate_core::ci::fixtures::held(&dir, &[]);
+    karo_gate_core::ci::fixtures::held(&dir, &[]);
     let log = dir.join("guard-log");
     let row = |name: &str, utc: &str, event: &str, rule: &str| {
         put(
@@ -687,9 +687,9 @@ fn the_told_rows_give_a_rate_beside_unknown_once_there_are_enough() {
 #[test]
 fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     let dir = scratch("audit-claims-layout");
-    let main = dir.join("diagram");
+    let main = dir.join("karo");
     std::fs::create_dir_all(&main).unwrap();
-    l7r_gate_core::ci::fixtures::held(&main, &[]);
+    karo_gate_core::ci::fixtures::held(&main, &[]);
     git(
         &main,
         &[
@@ -706,16 +706,16 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
     );
     git(&main, &["worktree", "add", "-q", ".worktrees/coordinator"]);
     let tree = main.join(".worktrees/coordinator");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
     assert_eq!(
-        l7r_text::layout::Layout::of(&tree).unwrap().shape(),
-        l7r_text::layout::Shape::Layout
+        karo_text::layout::Layout::of(&tree).unwrap().shape(),
+        karo_text::layout::Shape::Layout
     );
     let none = dir.join("none");
     assert!(run(&["claims"], &tree, &none)
@@ -764,11 +764,11 @@ fn in_the_new_layout_the_feature_numbers_are_main_s_checkout_s() {
 #[test]
 fn the_runs_are_read_from_the_working_directory_s_repository_alone() {
     let dir = scratch("audit-runs-root-alone");
-    l7r_gate_core::ci::fixtures::held(&dir, &[]);
+    karo_gate_core::ci::fixtures::held(&dir, &[]);
     let phase = |t0: &str| format!(r#"{{"ev":"Phase","step":"test","t0":"{t0}","t1":"{t0}"}}"#);
     put(
         &dir,
-        ".git/l7r-events/451-x.jsonl",
+        ".git/karo-events/451-x.jsonl",
         &phase("2026-11-20T10:00:00.000Z"),
     );
     crate::layout_world::stray_clone(&dir, "451-x.jsonl", &phase("2026-11-01T10:00:00.000Z"));
@@ -800,7 +800,7 @@ fn pack(log: &Path, day: &str, entries: &[(&str, &str)]) {
 // Asserts GUARD_FIRINGS_LOGGED.census_rates.
 #[test]
 fn the_archived_days_firings_are_counted_too() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("audit-archive");
+    let dir = karo_gate_core::ci::fixtures::no_repo("audit-archive");
     let log = dir.join("guard-log");
     let today =
         r#"{"utc": "2026-11-02T10:00:00Z", "guard": "g", "event": "blocked", "detail": ""}"#;

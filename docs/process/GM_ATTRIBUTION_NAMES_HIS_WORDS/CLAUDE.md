@@ -1,6 +1,6 @@
 The GM's words are kept in one place, and a rule said to be the GM's names the file that holds them
 
-**Refused** by `l7r-gate check gm-attributions`, in `make quick` and at the push:
+**Refused** by `karo-gate check gm-attributions`, in `make quick` and at the push:
 
 - `record_named`: a research page's comment, a CANON claim in the map code or a line of the two building procedure documents
   (`map-data/buildings/drawing.md`, `map-data/buildings/programs/magistracies.md`, and their parts) that calls something the GM's
@@ -10,7 +10,7 @@ The GM's words are kept in one place, and a rule said to be the GM's names the f
   still passes.
 - `second_hand_refused`: a task list, an audit or a commit message that quotes him is no such record.
 
-**Refused** by `l7r-gate check process-coverage`, in `make quick` and at the push:
+**Refused** by `karo-gate check process-coverage`, in `make quick` and at the push:
 
 - `note_pointer_followed`: in the process reviewer's notes a pointer line of one fixed form stands in place of the GM's words, and the
   notes' two readers, that check and `make coverage-bundle`, read it as those words. One that finds no words is refused, and so is a line

@@ -73,8 +73,8 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
             + "\n",
     )
     .unwrap();
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     append(&tr, r#"{"toolUseResult": {"agentId": "a676"}}"#);
     builder(&tr, "a676", "bx5");
     meta(&tr, "a676", "385 T02: size edits never change a claim");
@@ -102,8 +102,8 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
     assert!(text.contains("SendMessage to a7"), "{text}");
     assert!(!text.contains("a676"), "{text}");
     assert!(text.starts_with("STALLED: 1 builder(s)"), "{text}");
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
 // An agent with live work, or one whose transcript moved within the bound, is never named; nor one the Stop lists itself, one that
@@ -210,8 +210,8 @@ fn only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled() {
 fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-listed", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     let input = |tasks: Option<serde_json::Value>| {
         let mut i = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-listed"});
         if let Some(t) = tasks {
@@ -231,15 +231,15 @@ fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
     append(&tr, &notice("a2", WAITING));
     age(&tr, "a2", STALL_SECS + 60);
     // the bound is the knob's
-    l7r_text::env::set("L7R_STALL_SECS", "100000");
+    karo_text::env::set("KARO_STALL_SECS", "100000");
     assert_eq!(
         idle_check(&input(Some(other.clone()))),
         None,
         "within a wider bound"
     );
-    l7r_text::env::set("L7R_STALL_SECS", "600");
+    karo_text::env::set("KARO_STALL_SECS", "600");
     let text = idle_check(&input(Some(other))).expect("named beside a live run");
-    l7r_text::env::unset("L7R_STALL_SECS");
+    karo_text::env::unset("KARO_STALL_SECS");
     assert!(text.contains("SendMessage to a2"), "{text}");
     assert!(
         !text.contains("make set-down"),
@@ -249,8 +249,8 @@ fn a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none() {
         idle_check(&input(None)).filter(|t| t.contains("SendMessage")),
         None
     );
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
 // A stand-in process table: the writers each look sees, in turn (the last repeated), and the waiters on a dead producer. Its
@@ -370,8 +370,8 @@ fn waiting_builder(tr: &Path, ago: u64) {
 fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-reread", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     waiting_builder(&tr, 2_500);
     let input = |tasks: serde_json::Value| {
         json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-reread",
@@ -409,12 +409,12 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
     let text = idle_check_with(&input(watch), &table(&[&[]], &[]))
         .expect("named once its watch has ended");
     assert!(text.contains("SendMessage to a676"), "{text}");
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
-// While it waits (`L7R_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
-// `L7R_IDLE_RECHECK_SECS` while a builder's own run still goes. So a watch that ends after the first look, or a builder that goes
+// While it waits (`KARO_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
+// `KARO_IDLE_RECHECK_SECS` while a builder's own run still goes. So a watch that ends after the first look, or a builder that goes
 // quiet as the session's last Stop is written, is named with no Stop after. A turn of the session's own during the wait silences
 // it, and past the budget it ends and says nothing. The seconds are those of a stand-in clock ([`Table`]): each wait is
 // read as asked, and none is waited.
@@ -425,10 +425,10 @@ fn the_idle_check_looks_again_until_its_budget() {
         waits.iter().map(|s| Duration::from_secs(*s)).collect()
     };
     let (_dir, c, tr) = world("stall-wait", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
-    l7r_text::env::set("L7R_IDLE_RECHECK_SECS", "1");
-    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "10");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("KARO_IDLE_RECHECK_SECS", "1");
+    karo_text::env::set("KARO_IDLE_WAIT_SECS", "10");
     waiting_builder(&tr, 2_500);
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-wait",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}]});
@@ -439,22 +439,22 @@ fn the_idle_check_looks_again_until_its_budget() {
     assert_eq!(*ends.waits.borrow(), secs(&[1, 1]), "a recheck apart");
     // the budget is spent with the watch still going: a look each recheck while the next still ends within the budget, so at 0,
     // 1, 2 and 3 s of 3. Then the check ends and wakes nobody, since the builder is at work
-    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "3");
+    karo_text::env::set("KARO_IDLE_WAIT_SECS", "3");
     let goes_on = table(&[&[("bx5", 40)]], &[]);
     assert_eq!(idle_check_with(&input, &goes_on), None, "no wake");
     assert_eq!(goes_on.seen.get(), 4, "a look each second of its three");
     assert_eq!(*goes_on.waits.borrow(), secs(&[1, 1, 1]));
     // a budget shorter than one recheck: one look, no wait
-    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "0");
+    karo_text::env::set("KARO_IDLE_WAIT_SECS", "0");
     let short = table(&[&[("bx5", 40)]], &[]);
     assert_eq!(idle_check_with(&input, &short), None);
     assert_eq!((short.seen.get(), short.waits.borrow().len()), (1, 0));
     // a builder that crosses the bound during the wait: looked at again a second past its crossing, and named. The bound is the
     // shipped 600 s, far past any time this test takes on the machine's clock, by which a transcript's silence is read
     let (_dir2, c2, tr2) = world("stall-cross", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c2);
-    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "1000");
-    l7r_text::env::set("L7R_STALL_SECS", "600");
+    karo_text::env::set("SET_DOWN_ROOT", &c2);
+    karo_text::env::set("KARO_IDLE_WAIT_SECS", "1000");
+    karo_text::env::set("KARO_STALL_SECS", "600");
     waiting_builder(&tr2, 0);
     let quiet = json!({"transcript_path": tr2.to_string_lossy(), "cwd": c2.to_string_lossy(), "session_id": "s-cross",
                        "background_tasks": []});
@@ -471,8 +471,8 @@ fn the_idle_check_looks_again_until_its_budget() {
     assert!(waits[0] > bound && waits[0] <= past, "{waits:?}");
     // the session's own turn during that wait: silent
     let (_dir3, c3, tr3) = world("stall-turn", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c3);
-    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "1000");
+    karo_text::env::set("SET_DOWN_ROOT", &c3);
+    karo_text::env::set("KARO_IDLE_WAIT_SECS", "1000");
     waiting_builder(&tr3, 0);
     let turned = json!({"transcript_path": tr3.to_string_lossy(), "cwd": c3.to_string_lossy(), "session_id": "s-turn",
                         "background_tasks": []});
@@ -490,13 +490,13 @@ fn the_idle_check_looks_again_until_its_budget() {
     assert_eq!(said, None, "a turn while it waits");
     assert_eq!(turns.waits.borrow().len(), 1);
     for k in [
-        "L7R_STALL_SECS",
-        "L7R_IDLE_WAIT_SECS",
-        "L7R_IDLE_RECHECK_SECS",
-        "L7R_IDLE_CHECK_SECS",
+        "KARO_STALL_SECS",
+        "KARO_IDLE_WAIT_SECS",
+        "KARO_IDLE_RECHECK_SECS",
+        "KARO_IDLE_CHECK_SECS",
         "SET_DOWN_ROOT",
     ] {
-        l7r_text::env::unset(k);
+        karo_text::env::unset(k);
     }
 }
 
@@ -508,11 +508,11 @@ fn one_check_outlasts_hours_of_a_builder_s_work() {
     // Asserts AGENT_STALL_REPORTED.looks_outlast_a_watch.
     let hour = Duration::from_secs(3_600);
     let (_dir, c, tr) = world("stall-hours", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
-    l7r_text::env::set("L7R_IDLE_RECHECK_SECS", "3600");
-    l7r_text::env::set("L7R_STALL_SECS", "600");
-    l7r_text::env::unset("L7R_IDLE_WAIT_SECS");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("KARO_IDLE_RECHECK_SECS", "3600");
+    karo_text::env::set("KARO_STALL_SECS", "600");
+    karo_text::env::unset("KARO_IDLE_WAIT_SECS");
     waiting_builder(&tr, 2_500);
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-hours",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}]});
@@ -526,9 +526,9 @@ fn one_check_outlasts_hours_of_a_builder_s_work() {
     assert_eq!(ends.waited(), hour * 5);
     // no run of its own, and its transcript moving for three hours
     let (_dir2, c2, tr2) = world("stall-writes", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c2);
+    karo_text::env::set("SET_DOWN_ROOT", &c2);
     // `world` sets the short wait of the other tests
-    l7r_text::env::unset("L7R_IDLE_WAIT_SECS");
+    karo_text::env::unset("KARO_IDLE_WAIT_SECS");
     waiting_builder(&tr2, 0);
     let writing = json!({"transcript_path": tr2.to_string_lossy(), "cwd": c2.to_string_lossy(), "session_id": "s-writes",
                          "background_tasks": []});
@@ -542,12 +542,12 @@ fn one_check_outlasts_hours_of_a_builder_s_work() {
     let waited = quiet_at_last.waited();
     assert!(waited > hour * 3 && waited < hour * 4, "{waited:?}");
     for k in [
-        "L7R_STALL_SECS",
-        "L7R_IDLE_RECHECK_SECS",
-        "L7R_IDLE_CHECK_SECS",
+        "KARO_STALL_SECS",
+        "KARO_IDLE_RECHECK_SECS",
+        "KARO_IDLE_CHECK_SECS",
         "SET_DOWN_ROOT",
     ] {
-        l7r_text::env::unset(k);
+        karo_text::env::unset(k);
     }
 }
 
@@ -558,8 +558,8 @@ fn one_check_outlasts_hours_of_a_builder_s_work() {
 fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-waiter", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     waiting_builder(&tr, 2_500);
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-waiter",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}, {"id": "a9", "type": "subagent"}]});
@@ -587,8 +587,8 @@ fn a_listed_waiter_on_a_dead_producer_is_named_and_is_no_live_work() {
         None,
         "said once; the sub-agent still listed"
     );
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
 // A builder past the context cap is resumed only by a fresh dispatch from its handoff, so its line says that and gives no
@@ -598,8 +598,8 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
     // Asserts BUILDER_CONTEXT_CAP.idle_shared.
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stall-capped", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     append(&tr, r#"{"toolUseResult": {"agentId": "a51"}}"#);
     builder(&tr, "a51", "bx1");
     own(
@@ -607,7 +607,7 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
         "a51",
         &format!(
             r#"{{"isSidechain":true,"agentId":"a51","type":"assistant","message":{{"role":"assistant","content":[{{"type":"text","text":"Handoff written."}}],"usage":{{"input_tokens":{}}}}}}}"#,
-            l7r_lane_facts::context::CAP_TOKENS
+            karo_lane_facts::context::CAP_TOKENS
         ),
     );
     meta(&tr, "a51", "385 T02: at the cap");
@@ -621,8 +621,8 @@ fn a_builder_past_the_context_cap_is_named_for_a_fresh_dispatch() {
         "{text}"
     );
     assert!(!text.contains("Wake it"), "{text}");
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
 // Both waits fit in the timeout of the Idle hook entry, with a minute for the reads: the harness kills a hook that runs past it.
@@ -640,7 +640,7 @@ fn the_hook_timeout_holds_both_waits() {
         .find(|h| {
             h["command"]
                 .as_str()
-                .is_some_and(|c| c.ends_with("l7r-hook Idle"))
+                .is_some_and(|c| c.ends_with("karo-hook Idle"))
         })
         .and_then(|h| h["timeout"].as_u64())
         .expect("the Idle entry's timeout");
@@ -657,8 +657,8 @@ fn the_hook_timeout_holds_both_waits() {
 #[test]
 fn the_status_probe_says_each_builder_working_or_stalled() {
     let (dir, c, tr) = world("stall-status", "no");
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
-    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    karo_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
     let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-status",
                        "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}, {"id": "bw", "type": "shell"}]});
     let none = table(&[&[]], &[]);
@@ -697,13 +697,13 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         busy.contains("- a676 \"385 T02: size edits never change a claim\": working, its own run"),
         "{busy}"
     );
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("SET_DOWN_ROOT");
     // no clone: the session's mirror and sessions directory are the test's own, never this host's registry of trees or
     // `~/.claude/sessions`, by which a session whose `cwd` is `/` would resolve to the coordinator's tree
     let bare = dir.join("bare");
     std::fs::create_dir_all(&bare).unwrap();
-    l7r_text::env::set("CLONE_MAIN", &bare);
-    l7r_text::env::set("CLONE_SESSIONS_DIR", &bare);
+    karo_text::env::set("CLONE_MAIN", &bare);
+    karo_text::env::set("CLONE_SESSIONS_DIR", &bare);
     let nowhere =
         json!({"transcript_path": tr.to_string_lossy(), "cwd": "/", "session_id": "s-status"});
     assert!(
@@ -722,13 +722,13 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
         super::super::idle::Blind.running(WATCH).is_empty(),
         "nor a running command"
     );
-    l7r_text::env::unset("CLONE_MAIN");
-    l7r_text::env::unset("CLONE_SESSIONS_DIR");
+    karo_text::env::unset("CLONE_MAIN");
+    karo_text::env::unset("CLONE_SESSIONS_DIR");
     std::fs::remove_dir_all(c.join("specs")).unwrap();
-    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    karo_text::env::set("SET_DOWN_ROOT", &c);
     assert!(status(&input, &none).ends_with("No builder of an open task reads as running."));
-    l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-    l7r_text::env::unset("SET_DOWN_ROOT");
+    karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+    karo_text::env::unset("SET_DOWN_ROOT");
 }
 
 // The ids `stalled` names in the clone `c` for the session's transcript `tr`, nothing listed.
@@ -757,12 +757,12 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     assert_eq!(named_in(&tr, &c), ["a676"], "started, nothing holds it");
     // its line waits on an open task's landing
     let tasks = c.join("specs/open/features/385-x");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &tasks,
         "- [x] T01 done\n- [ ] T02 (waits: T03 lands) the next thing\n- [ ] T03 later\n",
     );
     assert!(named_in(&tr, &c).is_empty(), "T51's shape: it waits on T03");
-    l7r_os::testkit::tasks::put(&tasks, super::TASKS);
+    karo_os::testkit::tasks::put(&tasks, super::TASKS);
     // its feature set down after the task's start (T02 started 2026-10-18T23:00:00Z)
     let downs = common(&c).join("set-downs.jsonl");
     std::fs::write(
@@ -806,7 +806,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     std::fs::remove_file(c.join("specs/open/features/385-x/arbiter.jsonl")).unwrap();
     assert_eq!(named_in(&tr, &c), ["a676"]);
     // landed since its last start: not in progress; started again after: in progress
-    let log = common(&c).join("l7r-events/385-x.jsonl");
+    let log = common(&c).join("karo-events/385-x.jsonl");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     std::fs::write(
         &log,

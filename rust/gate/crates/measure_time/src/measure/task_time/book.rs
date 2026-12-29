@@ -16,7 +16,7 @@
 // the builder's own time in the same way. A wait with nothing in flight is booked as that.
 //
 // Which task a piece of time blocks is the task whose next step waited on it. A clue given with the work names it: a `Blocks: <feature>
-// T<n>`, `Blocks: T<n>` or `Blocks: none` line in a dispatch or a page's brief, or `L7R_BLOCKS=<feature>:T<n>` on a command. Without a
+// T<n>`, `Blocks: T<n>` or `Blocks: none` line in a dispatch or a page's brief, or `KARO_BLOCKS=<feature>:T<n>` on a command. Without a
 // clue there are defaults, each a GUESS, since the figure need not be exact:
 // - A main session's own turns and waits block the task its lines carry.
 // - A builder's time blocks the builder's own task, else its waiter's.

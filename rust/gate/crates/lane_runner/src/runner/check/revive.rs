@@ -8,7 +8,7 @@
 // failed `exec`'s ([`errored`]), is started again after [`ERROR_WAIT_S`].
 //
 // A start also waits until the memory in use is under a line set below the containers' memory cap (`Use::handout_line` in
-// `l7r_gate_memory::memuse`), since what killed the runner may have been a lack of memory. That line keeps the tier's own peak in reserve
+// `karo_gate_memory::memuse`), since what killed the runner may have been a lack of memory. That line keeps the tier's own peak in reserve
 // while the tier is not running, so there is room for the restart.
 //
 // Each outcome is a `restart` line of the tier's in the lane's log, naming the dead pid, the new one, the reading and the line.
@@ -17,8 +17,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_memory::memuse;
+use karo_gate_core::Reply;
+use karo_gate_memory::memuse;
 use serde_json::{json, Value};
 
 // The event of the line this module writes.
@@ -172,7 +172,7 @@ pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
 
 // The clone's samples file, which `memuse::reading` reads first.
 fn samples(common: &Path) -> PathBuf {
-    common.join("l7r-events/samples/mem-samples.jsonl")
+    common.join("karo-events/samples/mem-samples.jsonl")
 }
 
 // The lane runner's `step`, with a [`look`] before each call.

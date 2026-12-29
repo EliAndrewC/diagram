@@ -507,7 +507,7 @@ fn display_name(mask: &str, from: usize) -> Option<(&str, usize)> {
 }
 
 // Whether the literal quoted at `from` is an element of a list, tuple or set bound to a name that is only run as a subprocess's
-// argv or, with `tests`, only tested (`only_run`): `old = ['<clone>/scripts/hooks/l7r-guard.sh', '--only', ...]`, then
+// argv or, with `tests`, only tested (`only_run`): `old = ['<clone>/scripts/hooks/karo-guard.sh', '--only', ...]`, then
 // `subprocess.run(old, ...)`. One that is run by a program that writes the file the literal names (`argv`) is none.
 // The mask is made only where an `=` and an open bracket stand before the literal on its line.
 fn display_run(body: &str, masked: &OnceCell<String>, from: usize, tests: bool) -> bool {

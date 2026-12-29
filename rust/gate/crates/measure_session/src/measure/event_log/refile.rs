@@ -1,4 +1,4 @@
-// `l7r-gate measure event-log refile` (`make events-refile`): moves each line of the event log that stands under the wrong feature to the
+// `karo-gate measure event-log refile` (`make events-refile`): moves each line of the event log that stands under the wrong feature to the
 // log of the feature whose task it carries, so that `make where-time` and `make task-time` book its time rightly.
 //
 // WHY a line stands wrong. The hook that writes the log (`event_log_hooks`, "the writer" below) files a line by its own words where it
@@ -44,7 +44,7 @@
 // is appended to (`O_APPEND`, as the hooks write), since its readers sort by `t` or read a log as a set. The source is rewritten through
 // a temporary file, any line a live hook appended meanwhile carried over before the rename.
 
-use l7r_text::env::Reader;
+use karo_text::env::Reader;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -53,17 +53,17 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-use l7r_event_log::guards::event_log_hooks::{self as writer, brief_feature, Start};
-use l7r_text::names::STANDALONE;
+use karo_event_log::guards::event_log_hooks::{self as writer, brief_feature, Start};
+use karo_text::names::STANDALONE;
 
-use l7r_records::features::spec_dir;
+use karo_records::features::spec_dir;
 
 use super::reply;
 use crate::measure::events::ts;
 use crate::measure::shared::held::{self, Hold};
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--by-builder] [--dry-run]\n";
+const USAGE: &str = "usage: karo-gate measure event-log refile --root <tree> [--dir <events dir>] [--from <events dir>] [--projects <dir>] [--retask <session id>]... [--by-builder] [--dry-run]\n";
 // The commands whose `T=` a line carries as its own (`event_log_hooks::tool_fields`).
 const CARRYING: [&str; 4] = ["tick", "task-start", "decide", "land"];
 // A task start's own lines come before its row (the `PreToolUse`) or within its call, so a start this soon after the line still counts.
@@ -79,7 +79,7 @@ const WRITER_SINCE: &str = "2026-11-21T08:32:51Z";
 const STAGING: &str = "refs/heads/staging";
 
 fn re(p: &str) -> Regex {
-    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
+    karo_text::regex::build(p).unwrap_or_else(|e| unreachable!("a fixed pattern: {e}"))
 }
 
 // What the run is given.
@@ -119,7 +119,7 @@ fn given(args: &[String], env: &Reader) -> Option<Given> {
     }
     let root = root?;
     let dir = dir.unwrap_or_else(|| {
-        l7r_text::layout::log_path_in(&root, "x", env)
+        karo_text::layout::log_path_in(&root, "x", env)
             .parent()
             .map_or_else(PathBuf::new, Path::to_path_buf)
     });
@@ -166,9 +166,9 @@ struct Facts {
 impl Facts {
     fn new(root: &Path, projects: &Path) -> Self {
         // every feature's name, open or closed
-        let specs = l7r_records::features::feature_dirs(&root.join("specs"))
+        let specs = karo_records::features::feature_dirs(&root.join("specs"))
             .iter()
-            .map(|d| l7r_records::features::py_name(d))
+            .map(|d| karo_records::features::py_name(d))
             .collect();
         Self {
             root: root.to_path_buf(),
@@ -211,11 +211,11 @@ impl Facts {
     fn has(&mut self, feature: &str, task: &str) -> bool {
         let task = held::plain(task, feature);
         if !self.ids.contains_key(feature) {
-            let d = l7r_records::features::spec_dir::dir(&self.root, feature);
-            let mut all = l7r_records::features::tasks::all_text(&d).unwrap_or_default();
+            let d = karo_records::features::spec_dir::dir(&self.root, feature);
+            let mut all = karo_records::features::tasks::all_text(&d).unwrap_or_default();
             let number = feature.split('-').next().unwrap_or(feature);
             all.push('\n');
-            all.push_str(&l7r_records::features::tasks::all_text_at(
+            all.push_str(&karo_records::features::tasks::all_text_at(
                 &self.root, STAGING, number,
             ));
             let ids = all
@@ -607,7 +607,7 @@ fn write_back(path: &Path, mut kept: Vec<u8>, mut read: usize) -> Result<(), Str
 // The command: every log in the directory re-filed (or, `--dry-run`, only counted), the counts printed.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    cli_in(args, &l7r_text::env::opt)
+    cli_in(args, &karo_text::env::opt)
 }
 
 // [`cli`] reading the environment `env`: a test passes its own, never a session's exports.

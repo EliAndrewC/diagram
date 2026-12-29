@@ -6,10 +6,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_lane::lane_log::write::{file, Entry};
-use l7r_lane::lane_wake::take_unread;
-use l7r_lane::tiers::{set, By, LANE_DISPATCH};
-use l7r_os::tempdir::TempDir;
+use karo_lane::lane_log::write::{file, Entry};
+use karo_lane::lane_wake::take_unread;
+use karo_lane::tiers::{set, By, LANE_DISPATCH};
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{brief_of, marker, owe, prompt, stranded, wake, BRIEF};
@@ -94,7 +94,7 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     let stub = t.path().join("claude");
     stand::script(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"started $KARO_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = env_of(program.clone(), sh.clone());
@@ -196,7 +196,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     assert!(wake(&common, "2026-12-03T11:01:00Z", proc).is_empty());
     // a second builder whose hand-in answered the entry wakes none
     let _ = owe(&common, &env, &fields).unwrap().unwrap();
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let done =
         json!({"event": "done", "repair_of": "r1", "commit": "def", "utc": "2026-12-03T11:02:00Z"});
     std::fs::write(&pool, format!("{done}\n")).unwrap();
@@ -230,7 +230,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert_ne!(again.sent.pid, built.sent.pid);
     assert_eq!(again.tree, tree);
     // the builder briefed before the join stopped (its pid the one this test's owe spawned)
-    assert!(!l7r_lane_facts::agent::lives(
+    assert!(!karo_lane_facts::agent::lives(
         proc,
         u64::from(built.sent.pid),
         "check-7-r1"
@@ -305,7 +305,7 @@ fn a_restart_waits_for_the_stopped_builder_to_end() {
     let t = TempDir::new("t201-ended");
     let at = t.path().join("proc").join("4242");
     std::fs::create_dir_all(&at).unwrap();
-    std::fs::write(at.join("environ"), "L7R_LANE_AGENT=m\0HOME=/h").unwrap();
+    std::fs::write(at.join("environ"), "KARO_LANE_AGENT=m\0HOME=/h").unwrap();
     std::fs::write(at.join("stat"), "4242 (claude) S 1 4242 0").unwrap();
     let live = json!({"pid": 4242, super::AGENT: "m"});
     let stat = at.join("stat");
@@ -342,7 +342,7 @@ pub(super) fn pool(common: &Path, lines: &[serde_json::Value]) {
     let text = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), text).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), text).unwrap();
 }
 
 // Its hand-in of 468 T5, answering repair r1.
@@ -359,7 +359,7 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
     let alive =
-        || l7r_lane_facts::agent::lives(&crate::dispatch::proc(), u64::from(pid), "check-7-r1");
+        || karo_lane_facts::agent::lives(&crate::dispatch::proc(), u64::from(pid), "check-7-r1");
     assert!(alive());
     pool(&common, &[handed_in()]);
     let made = crate::moves::sweep(&common, "2099-01-01T00:00:00Z");
@@ -428,10 +428,10 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     assert!(super::reap(&common, late, proc, 0.0).is_empty());
     pool(&common, &[handed_in()]);
     // its output written at its start, within the grace
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     assert!(super::reap(&common, &now, proc, 600.0).is_empty());
     let made = super::reap(&common, late, proc, 600.0);
-    let ended = !l7r_lane_facts::agent::lives(proc, u64::from(pid), "check-7-r1");
+    let ended = !karo_lane_facts::agent::lives(proc, u64::from(pid), "check-7-r1");
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -449,7 +449,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
 #[test]
 fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     let (_t, common) = repo("t09-handed-in");
-    let open = l7r_queue::builder_queue::repairs::open(&common);
+    let open = karo_queue::builder_queue::repairs::open(&common);
     let line = |brief: &str| json!({"repair": "r1", BRIEF: brief});
     let briefed = line("make builder-brief T=T5 F=468 KIND=fix REPAIR=r1");
     // no repair named; a task its brief names open; a brief naming no task while its entry is open
@@ -466,10 +466,10 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
             json!({"utc": "2026-12-03T11:05:00Z", "event": "done", "repair_of": "r2"}),
         ],
     );
-    let at = l7r_os::iso::parse("2026-12-03T11:00:00Z");
+    let at = karo_os::iso::parse("2026-12-03T11:00:00Z");
     assert_eq!(super::handed_in(&common, &briefed, &[]), at);
     // only a joined task left open: its own are in
-    let joined = l7r_queue::builder_queue::repairs::Repair {
+    let joined = karo_queue::builder_queue::repairs::Repair {
         id: "r1".to_owned(),
         tasks: vec!["T6".to_owned()],
         ..Default::default()
@@ -491,14 +491,14 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     assert!(std::fs::metadata(&err).is_ok_and(|m| m.len() > 0));
     assert_eq!(std::fs::metadata(&built.sent.log).unwrap().len(), 0);
     assert!(super::reap(&common, "2099-01-01T00:00:00Z", proc, 0.0).is_empty());
-    assert!(l7r_lane_facts::agent::lives(
+    assert!(karo_lane_facts::agent::lives(
         proc,
         u64::from(pid),
         "check-7-r1"
     ));
     std::fs::write(&built.sent.log, "nothing handed in\n").unwrap();
     let made = super::reap(&common, "2099-01-01T00:00:00Z", proc, 600.0);
-    let ended = !l7r_lane_facts::agent::lives(proc, u64::from(pid), "check-7-r1");
+    let ended = !karo_lane_facts::agent::lives(proc, u64::from(pid), "check-7-r1");
     crate::dispatch::builder::stop(&[pid]);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(ended);
@@ -527,7 +527,7 @@ pub(super) fn living(dir: &Path) -> String {
 fn run_list_pick(common: &Path) -> (String, String) {
     let names = [("468 T5".to_owned(), None)];
     let at = "2026-12-18T08:54:32Z";
-    l7r_lane::pool_hold::run::set(common, &names, ("the run", at), (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(common, &names, ("the run", at), (false, 2, 10)).unwrap();
     let cmd = brief_of(common, "r1").unwrap();
     ("468 T5 (repair r1)".to_owned(), cmd)
 }
@@ -585,7 +585,7 @@ fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
     assert_eq!(owed, Ok(None));
     assert!(!asked.exists());
     let last = log::read(&common).to_vec().pop().unwrap();
-    assert_eq!(last[l7r_lane::lane_wake::INFO], true, "{last}");
+    assert_eq!(last[karo_lane::lane_wake::INFO], true, "{last}");
     let line = last["line"].as_str().unwrap();
     let want =
         format!("lane: check-3124 red - the run list's builder run-468-r1 (pid {pid}, output ");
@@ -598,7 +598,10 @@ fn a_line_with_no_marker_is_read_by_its_own_snapshot_s() {
     let t = TempDir::new("t201-old-line");
     let at = t.path().join("4242");
     std::fs::create_dir_all(&at).unwrap();
-    let env = format!("L7R_LANE_AGENT={}\0HOME=/h", super::marker("check-7", "r1"));
+    let env = format!(
+        "KARO_LANE_AGENT={}\0HOME=/h",
+        super::marker("check-7", "r1")
+    );
     std::fs::write(at.join("environ"), env).unwrap();
     std::fs::write(at.join("stat"), "4242 (claude) S 1 4242 0").unwrap();
     let line = |id: &str| json!({"id": id, "repair": "r1", "pid": 4242});
@@ -617,7 +620,7 @@ fn a_refused_account_briefs_the_tier_s_repair_nothing() {
     let sh = shell(t.path(), &asked, &tree);
     let env = env_of("/no/such/claude".to_owned(), sh);
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    set(t.path(), l7r_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
+    set(t.path(), karo_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
     let fields = json!({"id": "check-7", "snapshot": "s", "why": "red", "repair": "r1", "line": "lane: check-7 red"});
     assert_eq!(owe(&common, &env, &fields), Ok(None));
     assert!(!asked.exists());
@@ -683,7 +686,7 @@ fn a_repair_with_no_room_waits_as_the_runner_s_and_is_briefed_once_there_is() {
     assert_eq!(waits.len(), 1);
     assert_eq!(waits[0]["line"], "lane: check-7 red - no builder started: the container has no room in memory for one more (start-room-mib, start-stall-pct of make tiers); the runner briefs it once there is, ahead of any new pick");
     assert!(take_unread(&s.common).is_empty());
-    let owned = l7r_queue::builder_queue::repairs::runner_owned(&s.common);
+    let owned = karo_queue::builder_queue::repairs::runner_owned(&s.common);
     assert_eq!(owned, ["r1"]);
     assert!(stranded(&s.common, &crate::dispatch::proc()).is_empty());
     s.t.real_locks();
@@ -725,15 +728,15 @@ fn a_waiting_repair_follows_the_wind_down_the_knob_and_its_entry() {
     let s = Short::new("t20-knob");
     let _ = s.owe("lane: check-7 red");
     in_use(&s.cg, 1000);
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-12-23T12:00:00Z".to_owned(),
         reason: "winding".to_owned(),
         who: "test".to_owned(),
         wind_down: true,
     };
-    l7r_lane::lane_hold::write(&s.common, &hold).unwrap();
+    karo_lane::lane_hold::write(&s.common, &hold).unwrap();
     assert!(unheld(&s.common, &s.env()).is_empty());
-    l7r_lane::lane_hold::remove(&s.common).unwrap();
+    karo_lane::lane_hold::remove(&s.common).unwrap();
     in_use(&s.cg, 9000);
     set(s.t.path(), LANE_DISPATCH, "session", BY).unwrap();
     assert_eq!(unheld(&s.common, &s.env()).len(), 1);
@@ -762,7 +765,7 @@ fn a_repair_filed_with_a_thread_beside_is_left_to_it_and_briefed_on_all_its_word
     let waits = held(&s.common);
     assert_eq!(waits.len(), 1);
     assert_eq!(waits[0]["line"], "lane: check-7 red again; the earlier line: lane: check-7 red - the runner starts its builder beside promotion's step");
-    let owned = l7r_queue::builder_queue::repairs::runner_owned(&s.common);
+    let owned = karo_queue::builder_queue::repairs::runner_owned(&s.common);
     assert_eq!(owned, ["r1"]);
     let made = unheld(&s.common, &s.env());
     drop(beside);

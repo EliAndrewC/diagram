@@ -83,7 +83,7 @@ pub(super) fn skipped_empty(root: &Path) -> Result<bool, String> {
     Ok(empty && git(root, &["cherry-pick", "--skip"])?.0 == 0)
 }
 
-// Deletes the refs `make builder-done` kept `sha` under (`refs/l7r/done/<feature>-<task>`, or its handout's task branch), and returns
+// Deletes the refs `make builder-done` kept `sha` under (`refs/karo/done/<feature>-<task>`, or its handout's task branch), and returns
 // the words that say so; empty where it is under none. Such a ref says that the commit waits on its carry, and this is the carry's
 // verified end. `make builder-trees` and `make builder-tree` otherwise know a carried commit by its author's time and subject in HEAD,
 // which an empty pick never leaves there: the task would be refused its next tree though its work is in HEAD.
@@ -94,14 +94,14 @@ pub(super) fn skipped_empty(root: &Path) -> Result<bool, String> {
 // because after an empty pick it does not.
 //
 // A fix-up whose batch the lane has ended waits on no carry into the coordinator's tree: a carry of it from any tree parks its refs at
-// `refs/l7r/fixup-ended/<batch>` ([`super::super::folded::park`]).
+// `refs/karo/fixup-ended/<batch>` ([`super::super::folded::park`]).
 pub(super) fn spent(root: &Path, sha: &str) -> Result<String, String> {
     let mut refs: Vec<String> = kept_at(root, sha)?.into_iter().map(|r| r.refname).collect();
     refs.dedup();
     if refs.is_empty() {
         return Ok(String::new());
     }
-    let clone = l7r_text::layout::Layout::of(root).map(|l| l.carry_tree());
+    let clone = karo_text::layout::Layout::of(root).map(|l| l.carry_tree());
     // no carry into the coordinator's tree will come for a fix-up whose batch has ended, so this one closes it
     let common = git(
         root,
@@ -127,7 +127,7 @@ pub(super) fn spent(root: &Path, sha: &str) -> Result<String, String> {
     }
     for name in &refs {
         // deleted only where it still stands at this commit, and never while a tree stands on it or holds its tasks
-        l7r_lane::task_refs::delete(root, name, sha)?;
+        karo_lane::task_refs::delete(root, name, sha)?;
     }
     Ok(format!(
         "; no longer waiting on its carry: {}",

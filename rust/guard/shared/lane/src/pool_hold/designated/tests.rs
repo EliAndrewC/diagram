@@ -4,7 +4,7 @@ use super::super::{hold_filed, pause, paused, run, set};
 use super::{
     change, filed, read, recorded, said_of_goal, turned, Designated, Goal, FILE, SHOWSTOPPER,
 };
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const UTC: &str = "2026-12-27T15:00:00Z";
 
@@ -133,8 +133,8 @@ fn a_change_is_worked_out_with_no_lock_and_keeps_what_was_written_meanwhile() {
                 if n < writes {
                     // refused at once where the plan is made under the lock
                     let lock = c.join(format!("{FILE}.lock"));
-                    let free = l7r_os::tool::flock_within(&lock, 0.0).unwrap();
-                    l7r_os::tool::flock_released(&free.unwrap());
+                    let free = karo_os::tool::flock_within(&lock, 0.0).unwrap();
+                    karo_os::tool::flock_released(&free.unwrap());
                     let name = format!("standalone S{writes}{n}");
                     assert!(filed(c, &name, &[], Some(SHOWSTOPPER)).unwrap());
                 }
@@ -170,7 +170,7 @@ fn what_was_said_of_a_goal_already_asks_no_lock() {
     .unwrap();
     assert_eq!(said(&["530 T1", "530 T2"]), Some(2));
     let lock = c.join(format!("{FILE}.lock"));
-    let held = l7r_os::tool::flock_within(&lock, 0.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 0.0).unwrap().unwrap();
     assert_eq!(said(&["530 T2"]), Some(2));
-    l7r_os::tool::flock_released(&held);
+    karo_os::tool::flock_released(&held);
 }

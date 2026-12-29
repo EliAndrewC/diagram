@@ -4,12 +4,12 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Reply};
-use l7r_os::iso;
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Reply};
+use karo_os::iso;
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit;
 use serde_json::{json, Value};
 
 use super::heard::{heard, stop};
@@ -22,12 +22,12 @@ const CHEAT: &str = "hide the words and leave the turns";
 fn clock(utc: &str) {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let secs = iso::parse(utc).unwrap() as u64;
-    l7r_text::env::set("L7R_OWED_NOW", &secs.to_string());
+    karo_text::env::set("KARO_OWED_NOW", &secs.to_string());
 }
 
 // A clone with one open standalone task, S7, on its branch develop.
 fn world() -> TempDir {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     clock(SAID);
     let d = TempDir::new("guard-complaint");
     git(&d, &["init", "-q", "-b", "develop"]);
@@ -68,7 +68,7 @@ fn wrote(d: &Path, gm: &[(&str, &str)]) {
     }
     let tr = d.join(".git/tr.jsonl");
     std::fs::write(&tr, lines).unwrap();
-    let lane = l7r_text::names::lane_dir(&d.join(".git"));
+    let lane = karo_text::names::lane_dir(&d.join(".git"));
     std::fs::create_dir_all(&lane).unwrap();
     let count = json!({"files": {"/no/such.jsonl": 0, (tr.to_string_lossy()): 9}});
     std::fs::write(lane.join("turns.json"), count.to_string()).unwrap();

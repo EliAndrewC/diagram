@@ -8,14 +8,14 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_check_rounds::checks::passes;
-use l7r_gate_core::Reply;
-use l7r_gate_wait_reply::wait_reply::{await_new_reply, STEP};
-use l7r_lane_facts::agent::lives;
-use l7r_os::signal::{send, Target, SIGTERM};
-use l7r_os::tool::{ask as asked, ask_command};
-use l7r_os::uuid::uuid4;
-use l7r_records::ledger::cost::session_transcript;
+use karo_check_rounds::checks::passes;
+use karo_gate_core::Reply;
+use karo_gate_wait_reply::wait_reply::{await_new_reply, STEP};
+use karo_lane_facts::agent::lives;
+use karo_os::signal::{send, Target, SIGTERM};
+use karo_os::tool::{ask as asked, ask_command};
+use karo_os::uuid::uuid4;
+use karo_records::ledger::cost::session_transcript;
 use serde_json::{json, Value};
 
 use super::sweep::marker;
@@ -147,7 +147,7 @@ impl Real<'_> {
             .map_err(|e| format!("{}: {e}", kept.display()))?;
         let at = session_transcript(id, &self.projects()).unwrap_or_default();
         let returned = json!({"agent_type": s.agent, "agent_id": id, "agent_transcript_path": at});
-        let now = l7r_os::iso::parse(&l7r_gate_core::record::repo::utc_now()).unwrap_or(0.0);
+        let now = karo_os::iso::parse(&karo_gate_core::record::repo::utc_now()).unwrap_or(0.0);
         passes::log_pass(self.common, "returned", &returned, now);
         Ok(())
     }
@@ -174,9 +174,9 @@ impl Hands for Real<'_> {
         let tool = json!({"subagent_type": REVIEWER, "prompt": prompt});
         // no session id: the guard then reads the tree of `cwd`, and not the coordinator's
         let call = json!({"hook_event_name": "PreToolUse", "tool_name": "Agent", "tool_input": tool, "cwd": self.tree, "transcript_path": self.dir.join("session.jsonl")});
-        let at = l7r_os::kept_build::script(self.tree, "scripts/hooks/l7r-guard.sh");
-        let mut guard = l7r_os::tool::command(&at.to_string_lossy());
-        l7r_os::kept_build::serve(&mut guard, self.tree);
+        let at = karo_os::kept_build::script(self.tree, "scripts/hooks/karo-guard.sh");
+        let mut guard = karo_os::tool::command(&at.to_string_lossy());
+        karo_os::kept_build::serve(&mut guard, self.tree);
         let args = ["--only", "review-round-hooks", "PreToolUse"];
         let said = ask_command(guard, self.tree, &args, &call.to_string())
             .map_err(|e| format!("{}: {e}", at.display()))?;
@@ -228,11 +228,11 @@ pub fn cli(common: &Path, env: &(dyn Fn(&str) -> Option<String> + Sync), feature
     let Some(ask) = laid.map(|v| ask::of(&v)) else {
         return stopped("no ask of this feature stands (make spec-cycle)".to_owned());
     };
-    let home = l7r_text::layout::Layout::from_common(common).coordinator();
+    let home = karo_text::layout::Layout::from_common(common).coordinator();
     let named = format!("FOR={}", marker(feature));
     let tree = home.with_file_name(format!(
         "{}{}",
-        l7r_text::names::PAPERWORK_PREFIX,
+        karo_text::names::PAPERWORK_PREFIX,
         marker(feature)
     ));
     if !tree.is_dir() {
@@ -242,9 +242,9 @@ pub fn cli(common: &Path, env: &(dyn Fn(&str) -> Option<String> + Sync), feature
         }
     }
     let opening = format!("{feature}-");
-    let spec = l7r_gate_core::spec_dir::all(&tree)
+    let spec = karo_gate_core::spec_dir::all(&tree)
         .into_iter()
-        .find(|d| l7r_gate_core::spec_dir::name(d).starts_with(&opening));
+        .find(|d| karo_gate_core::spec_dir::name(d).starts_with(&opening));
     let Some(dir) = spec.as_deref().and_then(|d| d.strip_prefix(&tree).ok()) else {
         return stopped(format!(
             "no feature directory of {feature} in {}",
@@ -254,7 +254,7 @@ pub fn cli(common: &Path, env: &(dyn Fn(&str) -> Option<String> + Sync), feature
     let Some(program) = dispatch::program(env, crate::gate::exe().is_none()) else {
         return stopped("no program to start an agent with".to_owned());
     };
-    let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "");
+    let stamp = karo_gate_core::record::repo::utc_now().replace(':', "");
     let hands = Real {
         common,
         env,

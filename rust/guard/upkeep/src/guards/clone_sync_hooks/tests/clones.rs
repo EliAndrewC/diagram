@@ -9,7 +9,7 @@ use serde_json::json;
 use super::layout::developed;
 use super::unwind::{as_it_was, conflicting};
 use super::{git, refused, told, World};
-use l7r_hooks::protocol::Event;
+use karo_hooks::protocol::Event;
 
 #[test]
 fn an_edit_into_no_clone_or_a_clones_root_is_let_through() {
@@ -103,8 +103,8 @@ fn an_unnamed_session_is_told_once() {
     assert!(w.prompt("s", "").contains("does not resolve"));
     assert!(w.prompt("s", "").is_empty());
     assert!(w
-        .prompt("g", &w.titled("diagram"))
-        .contains("resolves to the FORBIDDEN '.clones/diagram'"));
+        .prompt("g", &w.titled("karo"))
+        .contains("resolves to the FORBIDDEN '.clones/karo'"));
     assert!(w.prompt("n", &w.titled("mine")).is_empty());
     w.claim("gone", &w.main.join(".clones/ghost"));
     assert!(w.prompt("gone", "").is_empty());
@@ -137,7 +137,7 @@ fn a_pool_tree_of_a_clone_is_no_sessions_tree() {
 #[test]
 fn a_claim_written_before_the_map_moved_is_found_and_carried_over() {
     let w = World::clones("carried");
-    let old = w.main.join(l7r_text::session_claims::OLD_DIR);
+    let old = w.main.join(karo_text::session_claims::OLD_DIR);
     std::fs::create_dir_all(&old).unwrap();
     std::fs::write(old.join("told.name-notice"), "").unwrap();
     assert!(w.prompt("told", "").is_empty());
@@ -147,7 +147,7 @@ fn a_claim_written_before_the_map_moved_is_found_and_carried_over() {
     assert!(w
         .edit("t", &w.titled("mine"), &w.clone.join("a.txt"))
         .is_empty());
-    let new = std::fs::read_to_string(l7r_text::session_claims::dir(&w.main).join("t")).unwrap();
+    let new = std::fs::read_to_string(karo_text::session_claims::dir(&w.main).join("t")).unwrap();
     assert_eq!(new, w.clone.to_string_lossy());
 }
 

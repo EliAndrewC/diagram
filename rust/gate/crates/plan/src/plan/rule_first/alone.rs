@@ -29,8 +29,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_lane_facts::knobs;
-use l7r_records::features::review_record::{
+use karo_lane_facts::knobs;
+use karo_records::features::review_record::{
     self, ALONE, ARBITER, MOVED_FROM, RULES, RULE_CHECK, RULE_ROUNDS, SECONDS,
 };
 use serde_json::{json, Value};
@@ -129,7 +129,7 @@ pub fn owed(
 ) -> Option<String> {
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| super::judged(l))?;
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     if !knobs::review_tier_at(&root).at_builder() {
         return None;
     }
@@ -453,7 +453,7 @@ pub(in crate::plan) fn record(
     if text_of(review, "answers_sha256") != Some(&sha) {
         return Err(Stop::Refused(format!("answers_sha256 does not match {task}'s rule and answers - they changed while they were judged, or this is not the tree they were judged in")));
     }
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     let (was, mut out) = starting_record(spec_dir);
     // a later round searches nothing again: the search of the one before stands
     let mut review = review.clone();

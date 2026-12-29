@@ -5,14 +5,14 @@
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use super::segment;
 use crate::asks::tests::{repo, Told};
 use crate::lane::tests::ask;
 use crate::segment::kept;
 
-const NO_EXE: &str = "/no/such/l7r-gate";
+const NO_EXE: &str = "/no/such/karo-gate";
 
 // The kept line's file under the fixture's clone.
 fn kept_file(root: &Path) -> std::path::PathBuf {
@@ -21,7 +21,7 @@ fn kept_file(root: &Path) -> std::path::PathBuf {
 
 // The line kept as `text`, `age` old.
 fn keep(root: &Path, text: &str, age: Duration) {
-    put(root, ".git/l7r-lane/segment.txt", text);
+    put(root, ".git/karo-lane/segment.txt", text);
     std::fs::File::options()
         .write(true)
         .open(kept_file(root))
@@ -33,10 +33,10 @@ fn keep(root: &Path, text: &str, age: Duration) {
 // A stand-in for this binary: its refresh writes `line` as the kept line, adds a line to `ran`, one a run, and lays `refreshed` last. A wait
 // is for `refreshed`, never `ran`: the shell makes `ran` before it writes the line there, so a reader can find it empty.
 fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
-    let exe = dir.join("l7r-gate");
+    let exe = dir.join("karo-gate");
     let kept = kept_file(root);
     std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &exe,
         &format!(
             "#!/bin/sh\n[ \"$*\" = 'lane segment --refresh' ] || exit 9\nprintf '{line}\\n' > '{0}'\necho ran >> '{1}/ran'\ntouch '{1}/refreshed'\n",
@@ -51,8 +51,8 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
 fn slow(dir: &Path) -> std::path::PathBuf {
     let exe = dir.join("slow");
     let d = dir.display();
-    let stands = l7r_base::poll::stands(dir);
-    l7r_gate_core::write_executable(
+    let stands = karo_base::poll::stands(dir);
+    karo_gate_core::write_executable(
         &exe,
         &format!("#!/bin/sh\nwhile [ ! -e '{d}/stop' ] && {stands}; do sleep 0.05; done\ntouch '{d}/gone'\n"),
     );
@@ -67,7 +67,7 @@ fn ended(dir: &Path) {
 
 // Whether `mark` stands within 20 s. It asks by `poll::until`, so that every line is covered whatever the timing.
 fn appears(mark: &Path) -> bool {
-    l7r_base::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
+    karo_base::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
         mark.exists()
     })
 }
@@ -176,8 +176,8 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
         format!("{line}\n")
     );
     std::fs::remove_file(kept_file(root)).unwrap();
-    let lock = root.join(".git/l7r-lane").join(kept::LOCK);
-    let _held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = root.join(".git/karo-lane").join(kept::LOCK);
+    let _held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(
         kept::made(&root.join(".git"), root, &Told(root)),
         kept::Made::Locked
@@ -230,7 +230,7 @@ fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
         ("kill -9 $$", "killed by signal 9"),
     ] {
         let exe = bin.path().join(format!("ends-{}", end.len()));
-        l7r_gate_core::write_executable(&exe, &format!("#!/bin/sh\n{end}\n"));
+        karo_gate_core::write_executable(&exe, &format!("#!/bin/sh\n{end}\n"));
         assert_eq!(
             kept::shown(
                 &kept_file(root),
@@ -297,12 +297,12 @@ fn the_refresh_says_by_its_exit_why_it_kept_no_line() {
     let dir = repo("lane-segment-kept-refresh-exit");
     let root = dir.path();
     let common = root.join(".git");
-    let lock = common.join("l7r-lane").join(kept::LOCK);
+    let lock = common.join("karo-lane").join(kept::LOCK);
     // the kept line's place a directory: the rename fails, its draft removed
     std::fs::create_dir_all(kept_file(root).join("in-the-way")).unwrap();
     assert_eq!(ask(&["segment", "--refresh"], root).code, 4);
-    let left = std::fs::read_dir(common.join("l7r-lane")).unwrap().count();
+    let left = std::fs::read_dir(common.join("karo-lane")).unwrap().count();
     assert_eq!(left, 2, "the lock and the kept line's place alone");
-    let _held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let _held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(ask(&["segment", "--refresh"], root).code, 3);
 }

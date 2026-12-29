@@ -22,8 +22,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session abov
 # PROCESS: GUARD_MESSAGE_TERSE.review_owed
 # this suite reads the log and not the words: a guard's wordings are reviewed as its own suite renders them (GUARD_MESSAGE_TERSE.review_owed),
 # so what these payloads render goes to a corpus of this run's own and never to the store `make guard-messages` judges
-CORPUS=${L7R_MESSAGE_CORPUS:-}; export L7R_MESSAGE_CORPUS="$T/messages"
-unset CLONE_MAIN L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY COORDINATOR_ROOT
+CORPUS=${KARO_MESSAGE_CORPUS:-}; export KARO_MESSAGE_CORPUS="$T/messages"
+unset CLONE_MAIN KARO_EVENTS_DIR KARO_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY COORDINATOR_ROOT
 export HOME="$T/home" CLONE_SESSIONS_DIR="$T/sessions" GUARD_LOG_DIR="$T/log"
 mkdir -p "$HOME" "$CLONE_SESSIONS_DIR"
 
@@ -82,11 +82,11 @@ fires shell-check-hooks blocked commit-dash-m pretool "$(bash_in "git commit -m 
 fires shell-check-hooks rewrote commit-dash-m-heredoc pretool "$(bash_in 'git commit -m "one" -m "two"')"
 fires shell-check-hooks blocked coauthor-address pretool "$(bash_in "git commit -m 'x' --trailer 'Co-authored-by: Someone <other@example.com>'")"
 fires shell-check-hooks escaped shell-check-ok pretool "$(bash_in 'echo "a `span`"  # SHELL_CHECK_OK: quoting a transcript verbatim')"
-fires house-style-hooks warned bash-payload pretool "$(bash_in "sed -i 's/centre/center/g' docs/a.md" '{"cwd": "/diagram"}')"
-fires house-style-hooks rewrote corrected-command pretool "$(bash_in "echo 'the centre of it' >> docs/a.md" '{"cwd": "/diagram"}')"
+fires house-style-hooks warned bash-payload pretool "$(bash_in "sed -i 's/centre/center/g' docs/a.md" '{"cwd": "/karo"}')"
+fires house-style-hooks rewrote corrected-command pretool "$(bash_in "echo 'the centre of it' >> docs/a.md" '{"cwd": "/karo"}')"
 fires gate-hooks escaped gate-ok pretool "$(bash_in 'make done # GATE_OK: the subset run answers another question')"
 fires budget-change-hooks blocked no-words pretool "$(bash_in 'make budget-change PHASE=web TO=40')"
-fires builder-pool-hooks blocked BUILDER_TREE_OK-no-reason pretool "$(bash_in 'git worktree remove /diagram/.worktrees/b1 # BUILDER_TREE_OK')"
+fires builder-pool-hooks blocked BUILDER_TREE_OK-no-reason pretool "$(bash_in 'git worktree remove /karo/.worktrees/b1 # BUILDER_TREE_OK')"
 
 echo "2. a file's path or an edit's text"
 fires readme-hooks blocked readme-is-the-gm-s pretool "$(edit_in "$R/README.md" hello Write)" CLONE_MAIN="$R"
@@ -96,7 +96,7 @@ fires guard-file-hooks escaped guard-edit-ok pretool "$(edit_in /r/scripts/hooks
 fires guard-file-hooks blocked GUARD_EDIT_OK-no-reason pretool "$(edit_in /r/scripts/hooks/gate-hooks.sh 'GUARD_EDIT_OK: why')"
 fires download-copy-hooks blocked the-gm-s-copy pretool "$(edit_in /host-l7r-repo/academic-sources/TO-DOWNLOAD.md x Write)"
 fires gm-tree-hooks blocked write-in-gm-tree pretool "$(edit_in /host-l7r-repo/gm-assistant/setting/economics.md x)"
-fires claims-file-hooks blocked hand-edit-of-claims-sheet pretool "$(edit_in /diagram/.worktrees/RESEARCH-CLAIMS.md x)"
+fires claims-file-hooks blocked hand-edit-of-claims-sheet pretool "$(edit_in /karo/.worktrees/RESEARCH-CLAIMS.md x)"
 
 echo "3. an agent's dispatch"
 fires escalation-hooks armed review-dispatched pretool "$(agent_in settlement-review 'DELTA review of Inashiro')"
@@ -110,7 +110,7 @@ fires agent-model-hooks blocked no-model pretool "$(agent_in general-purpose 're
 fires agent-model-hooks permitted model-named pretool "$(call Agent '{"subagent_type": "general-purpose", "model": "sonnet", "prompt": "read three pages"}')"
 fires agent-model-hooks permitted fork-inherits pretool "$(agent_in fork 'carry on')"
 fires check-bundle-hooks blocked repo-path pretool "$(agent_in record-format 'check research/questions/0010-x.html')"
-fires check-bundle-hooks permitted bundle-named pretool "$(agent_in record-format 'read /tmp/l7r-check/ways-010/MANIFEST.md')"
+fires check-bundle-hooks permitted bundle-named pretool "$(agent_in record-format 'read /tmp/karo-check/ways-010/MANIFEST.md')"
 fires check-bundle-hooks escaped check-bundle-ok pretool "$(agent_in record-format 'read research/questions/0010-x.html CHECK_BUNDLE_OK="the term file itself is under review"')"
 # a block two prompts share, each after words of its own
 SHARED=$(for n in $(seq 40); do echo "Rule $n: judge the pop-up's form against the guideline of that number, and quote the words it breaks."; done)
@@ -139,8 +139,8 @@ fires ledger-hooks escaped ledger-lint-ok pretool "$(bash_in 'git commit -qm x #
 URL=https://example.org/minka; uid=$(printf %s "$URL" | sha256sum | cut -c1-12); p=${uid:0:2}/$uid/20261002T120000Z
 mkdir -p "$R/research/archive/${uid:0:2}" "$T/store/$p"; echo text > "$T/store/$p/text.txt"
 jq -nc --arg u "$URL" --arg p "$p" '{url: $u, path: $p, captured: "2026-10-02T12:00:00+00:00"}' > "$R/research/archive/${uid:0:2}/$uid.json"
-fires archive-first-hooks blocked archived-page pretool "$(call WebFetch "$(jq -nc --arg u "$URL" '{url: $u, prompt: "read"}')")" L7R_ARCHIVE_FIRST_STATE="$T/fetched" L7R_ARCHIVE_STORE="$T/store"
-fires blocked-fetch-hooks blocked blocked-domain pretool "$(call WebFetch '{"url": "https://grokipedia.com/page/x", "prompt": "read"}')" L7R_ATTEMPTS_ROOT="$T/attempts" L7R_SOURCES_HOME="$T/home"
+fires archive-first-hooks blocked archived-page pretool "$(call WebFetch "$(jq -nc --arg u "$URL" '{url: $u, prompt: "read"}')")" KARO_ARCHIVE_FIRST_STATE="$T/fetched" KARO_ARCHIVE_STORE="$T/store"
+fires blocked-fetch-hooks blocked blocked-domain pretool "$(call WebFetch '{"url": "https://grokipedia.com/page/x", "prompt": "read"}')" KARO_ATTEMPTS_ROOT="$T/attempts" KARO_SOURCES_HOME="$T/home"
 mkdir -p "$R/.settings" && printf '[research]\nstate = "deferred"\nwhy = "a fixture"\nwho = "E"\nutc = "2026-11-25T00:00:00Z"\n' > "$R/.settings/switches.toml"
 fires research-switch-hooks blocked research-deferred pretool "$(agent_in research-pass 'search for byres')" CLONE_MAIN="$R"
 Q="$R/research/questions"; mkdir -p "$Q" "$R/research/site/q"; printf 'the deck lands past the bank\n' | tee "$Q/0010-x.html" > "$R/research/site/q/x.html"
@@ -181,7 +181,7 @@ echo "$BRIEF" > "$S/subagents/agent-a1.jsonl"
 echo '{"agentType": "builder", "description": "451 T84: the stop", "spawnDepth": 1}' > "$S/subagents/agent-a1.meta.json"
 echo '{"feature": "'$F'", "task": "T84", "utc": "2026-11-20T10:00:00Z"}' > "$N/.git/task-starts.jsonl"
 # the gate as the builder's stop asks it, and the stand-in `make` of a tree whose slow checks are answered from their last run
-mkdir -p "$C/scripts/gates" "$B/scripts/gates/last-run"; printf 'echo "451-x T84: its plan section carries no current CLEAR verdict"\nexit 1\n' | tee "$C/scripts/gates/l7r-gate.sh" > "$B/scripts/gates/l7r-gate.sh"
+mkdir -p "$C/scripts/gates" "$B/scripts/gates/last-run"; printf 'echo "451-x T84: its plan section carries no current CLEAR verdict"\nexit 1\n' | tee "$C/scripts/gates/karo-gate.sh" > "$B/scripts/gates/karo-gate.sh"
 cp "$HERE/../../scripts/gates/last-run/make" "$B/scripts/gates/last-run/"
 AT=$C
 fires main-tree-hooks blocked named-main pretool "$(bash_in "git -C $N commit -am x")" CLONE_MAIN="$N"
@@ -206,10 +206,10 @@ fires foreground-hooks rewrote slow-target pretool "$(bash_in 'make wait-for CON
 fires builder-brief-hooks blocked no-marker pretool "$(agent_in builder "Build feature 451 task T84 in the pool worktree $B (work ONLY there).")"
 fires builder-confine-hooks blocked outside-tree pretool "$(edit_in "$C/rust/x.rs" x Write "$A1")"
 # the warning the memory sampler leaves for the tree of a builder past its cap, printed at the end of that builder's call
-mkdir -p "$N/.git/l7r-events/samples/over-memory"
+mkdir -p "$N/.git/karo-events/samples/over-memory"
 # its command line the one the guard's own suite uses, so that the notice is a wording already reviewed
 ARGS="python3 $(printf '/tmp/470-t06-%.0s' $(seq 19)) ..."
-jq -nc --arg a "$ARGS" '{utc: "2026-12-22T21:01:06Z", gib: "3.52", cap: "3", pid: "2064924", args: $a, args_gib: "3.37"}' > "$N/.git/l7r-events/samples/over-memory/451-T84.json"
+jq -nc --arg a "$ARGS" '{utc: "2026-12-22T21:01:06Z", gib: "3.52", cap: "3", pid: "2064924", args: $a, args_gib: "3.37"}' > "$N/.git/karo-events/samples/over-memory/451-T84.json"
 fires builder-memory-hooks reminded tree-past-cap posttool "$(bash_in true "$(jq -c '. + {hook_event_name: "PostToolUse"}' <<< "$A1")")"
 fires new-file-hooks blocked unreserved pretool "$(edit_in "$C/map-data/interactive/assets/glossary/00000/0200-hitoyado.json" '{}' Write)"
 g -C "$C" add -A; g -C "$C" commit -qm specs; mkdir -p "$C/specs/open/features/470-other"; echo changed | tee "$C/specs/open/features/470-other/spec.md" >> "$C/specs/open/features/$F/spec.md"; g -C "$C" add -A
@@ -224,24 +224,24 @@ fires agent-stall-hooks reminded stalled-agent prompt "$TR"
 rm "$S/subagents"/agent-r1.*
 { jq -nc '{type: "user", timestamp: "2026-12-02T11:22:33.000Z", message: {role: "user", content: "go"}}'
   jq -nc '{type: "attachment", timestamp: "2026-12-02T11:23:33.000Z", attachment: {type: "queued_command", origin: {kind: "human"}, prompt: "leaving"}}'; } > "$S.jsonl"
-fires wake-calls-hooks reminded gm-mid-turn PreToolUse "$(bash_in true "$TR")" COORDINATOR_ROOT="$C" L7R_EVENTS_DIR="$T/events"
+fires wake-calls-hooks reminded gm-mid-turn PreToolUse "$(bash_in true "$TR")" COORDINATOR_ROOT="$C" KARO_EVENTS_DIR="$T/events"
 : > "$S.jsonl"
 fires wakeup-hooks blocked outside-loop pretool "$(call ScheduleWakeup '{"delaySeconds": 1500, "reason": "r", "prompt": "Continue feature 262."}' "$TR")"
 { echo "$BRIEF"; echo '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":349998,"cache_creation_input_tokens":0}}}'; } > "$S/subagents/agent-a1.jsonl"
 fires context-cap-hooks blocked past-cap pretool "$(bash_in 'make quick' "$A1")"
 echo "$BRIEF" > "$S/subagents/agent-a1.jsonl"
-mkdir -p "$N/.git/l7r-events" "$C/.tooling"; echo '{"feature_directory": "specs/open/features/'$F'"}' > "$C/.tooling/feature.json"
-for n in 1 2; do for e in PreToolUse PostToolUse; do echo '{"t": "2026-11-20T10:0'$n':00.000Z", "ev": "'$e'", "tool": "Bash", "id": "s'$n'", "make": "static", "task": "T84"}'; done; done > "$N/.git/l7r-events/$F.jsonl"
+mkdir -p "$N/.git/karo-events" "$C/.tooling"; echo '{"feature_directory": "specs/open/features/'$F'"}' > "$C/.tooling/feature.json"
+for n in 1 2; do for e in PreToolUse PostToolUse; do echo '{"t": "2026-11-20T10:0'$n':00.000Z", "ev": "'$e'", "tool": "Bash", "id": "s'$n'", "make": "static", "task": "T84"}'; done; done > "$N/.git/karo-events/$F.jsonl"
 fires static-runs-hooks blocked third-static pretool "$(call Bash '{"command": "make static", "run_in_background": true}')"
 fires last-run-hooks blocked LAST_RUN_OK-no-reason pretool "$(bash_in 'make rust-test CRATE=a # LAST_RUN_OK' "$A1")"
 
 echo "6. a turn's end, a prompt, and the processes they start or find"
 stop_in() { jq -nc --arg c "$AT" --argjson t "$TR" --argjson x "${1:-{\}}" '{hook_event_name: "Stop", session_id: "t", cwd: $c, last_assistant_message: "The builders are running."} + $t + $x'; }
 fires set-down-hooks blocked not-set-down stop "$(stop_in '{"background_tasks": []}')" SET_DOWN_ROOT="$C" USAGE_CAP_DIR="$T/cap"
-mkdir -p "$N/.git/l7r-lane"; echo '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}' > "$N/.git/l7r-lane/lane.jsonl"
+mkdir -p "$N/.git/karo-lane"; echo '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}' > "$N/.git/karo-lane/lane.jsonl"
 fires pool-idle-hooks blocked lane-unwatched stop "$(stop_in)" POOL_IDLE_ROOT="$C" POOL_IDLE_PROC="$T/no-proc"
-rm "$N/.git/l7r-lane/lane.jsonl"
-RUN="$N/.git/l7r-records/run-log/1.json"; mkdir -p "${RUN%/*}"
+rm "$N/.git/karo-lane/lane.jsonl"
+RUN="$N/.git/karo-records/run-log/1.json"; mkdir -p "${RUN%/*}"
 jq -nc --arg u "$(date -u -d '4 hours ago' +%Y-%m-%dT%H:%M:%SZ)" '{utc: $u, target: "done", scope: "reference", seconds: 212, result: "failed", commit: "abc1234"}' > "$RUN"
 printf '%s' "$RUN" > "$(git -C "$C" rev-parse --absolute-git-dir)/last-run-record"
 fires finished-run-hooks reminded finished-not-running prompt "$(stop_in)"
@@ -250,7 +250,7 @@ echo '{"id": "t", "name": "another"}' > "$CLONE_SESSIONS_DIR/t.json"
 fires clone-sync-hooks blocked name-routing pretool "$(edit_in "$T/old/.clones/worker/a.txt" x)" CLONE_MAIN="$T/old"
 AT=$R
 printf 'done:\n\t@sleep 600\n' > "$R/Makefile"; (cd "$R" && exec make done) >/dev/null 2>&1 & MADE=$!
-for _ in $(seq 300); do (cd "$R" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make done) && break; sleep 0.1; done
+for _ in $(seq 300); do (cd "$R" && "$HERE/../../scripts/gates/karo-gate.sh" own-make done) && break; sleep 0.1; done
 fires gate-write-hooks blocked write-during-gate pretool "$(edit_in "$R/a.txt" b)"
 pkill -P "$MADE"; kill "$MADE" 2>/dev/null
 mkdir -p "$T/stall-sessions"

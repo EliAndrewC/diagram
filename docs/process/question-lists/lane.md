@@ -26,7 +26,7 @@ naming what you saw, and go on. **DEEPER WHEN** says what sends you further, and
 | 9 | What does it add to the time a change takes to land? | yes | yes | no | yes |
 | 10 | What will show whether it works, and when do we look? | yes | yes | no | yes |
 
-The lane's log is `lane.jsonl`, and its list of repairs `repairs.jsonl`, both in `l7r-lane/` under the repository's shared git directory.
+The lane's log is `lane.jsonl`, and its list of repairs `repairs.jsonl`, both in `karo-lane/` under the repository's shared git directory.
 The lane's own tests, which run its real steps on a small made-up repository, are in `rust/gate/crates/lane_flow/src/flow/tests/`; the
 `CLAUDE.md` one folder up says which file tests which step.
 

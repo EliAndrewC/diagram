@@ -20,7 +20,7 @@ pub const MARKER: &str = "BUILDER-BRIEF";
 // The kinds of builder a brief is made for.
 pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", FIXUP];
 // The kind of the one builder that mends a red batch. It is briefed only for the lane's `fixup` repair entry (`make builder-brief ...
-// KIND=fixup REPAIR=r<n>`). Its tree is handed out at the batch as carried (`refs/l7r/batch/<id>`), and its hand-in is one commit moved
+// KIND=fixup REPAIR=r<n>`). Its tree is handed out at the batch as carried (`refs/karo/batch/<id>`), and its hand-in is one commit moved
 // onto that ref.
 pub const FIXUP: &str = "fixup";
 // The most jobs one brief holds (`docs/instructions/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
@@ -176,7 +176,7 @@ pub fn targets(makefile: &str) -> BTreeSet<String> {
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 #[must_use]
 pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
-    if matches!(l7r_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == "docs") {
+    if matches!(karo_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == "docs") {
         return None;
     }
     let lower = line.to_lowercase();
@@ -225,7 +225,7 @@ pub fn measurement(line: &str) -> Option<usize> {
     let (tags, rest) = past_tags(line)?;
     let tagged = tags.iter().any(|t| {
         t.eq_ignore_ascii_case("[measure]")
-            || t.eq_ignore_ascii_case(l7r_text::names::MEASUREMENT_TAG)
+            || t.eq_ignore_ascii_case(karo_text::names::MEASUREMENT_TAG)
     });
     let word = |w: &str| {
         w.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-')
@@ -233,7 +233,7 @@ pub fn measurement(line: &str) -> Option<usize> {
     };
     let opening = rest.split_whitespace().next().map(word).unwrap_or_default();
     let lower = line.to_lowercase();
-    let first = l7r_os::change_kind::of(line).is_none()
+    let first = karo_os::change_kind::of(line).is_none()
         && (lower.contains("first measure") || lower.contains("measure first"));
     if !(tagged || first || ["measure", "re-measure", "trace"].contains(&opening.as_str())) {
         return None;
@@ -380,7 +380,7 @@ mod tests {
     // Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
     #[test]
     fn the_builder_agent_is_no_defined_check() {
-        let dir = std::env::temp_dir().join(format!("l7r-470-t103-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("karo-470-t103-{}", std::process::id()));
         std::fs::create_dir_all(dir.join(".claude/agents")).unwrap();
         for name in ["builder", "spec-fidelity"] {
             std::fs::write(dir.join(format!(".claude/agents/{name}.md")), "---\n").unwrap();

@@ -1,14 +1,14 @@
-// Tests of `l7r-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's file, review
+// Tests of `karo-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's file, review
 // record, run-list place and map line go under its new reference.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_os::plan_text::task_sections;
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::archive::request;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_os::plan_text::task_sections;
+use karo_os::tempdir::TempDir;
+use karo_records::features::archive::plan_parts;
+use karo_records::features::archive::request;
 use serde_json::{json, Value};
 
 use crate::held::unborn;
@@ -177,7 +177,7 @@ fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
     put(&d.join("tasks/F9001.T03.md"), &file("F9001.T03", &kept));
     let m = moved(&[("T2", "9002", "T01")]);
     let n = super::records::copied(&d, std::slice::from_ref(&to), &m).unwrap();
-    let copies = l7r_records::features::rulings::text(&to);
+    let copies = karo_records::features::rulings::text(&to);
     assert_eq!(n, 1, "{copies}");
     assert!(copies.contains("T03-with-"), "{copies}");
     assert!(!copies.contains("T02-own"), "{copies}");
@@ -266,14 +266,14 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     put(&own, &format!("{}\n{SECTION}", read(&own)));
     put(&d.join("plan.md"), "# Plan\n");
     let plan = plan_parts::full(&d);
-    let sha = l7r_base::sha256::hex(task_sections(&plan)["T02"].as_bytes());
-    let body = &l7r_os::plan_text::blocks(&plan)[1].1;
-    let block = json!({"sha256": l7r_base::sha256::hex(body.as_bytes()), "verdict": "CLEAR"});
+    let sha = karo_base::sha256::hex(task_sections(&plan)["T02"].as_bytes());
+    let body = &karo_os::plan_text::blocks(&plan)[1].1;
+    let block = json!({"sha256": karo_base::sha256::hex(body.as_bytes()), "verdict": "CLEAR"});
     let blocks = json!({"# Plan": {"sha256": "x"}, "## T02 (why: after T01)": block});
     let tasks = json!({"T02": {"section_sha256": sha, "verdict": "CLEAR", "decisions": [{"id": "T02-D1"}]}});
     let review = json!({"feature": "9001-x", "tasks": tasks, "blocks": blocks});
     put(
-        &l7r_records::features::review_record::path(&d),
+        &karo_records::features::review_record::path(&d),
         &review.to_string(),
     );
     task_files(
@@ -343,19 +343,19 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let want = "## T04 (why: after 9001 T01)\n\nThe approach, naming 9001 T01 and 9003 T01.\n";
     assert_eq!(sec, want);
     let rec: Value =
-        serde_json::from_str(&l7r_records::features::review_record::text(&to).unwrap()).unwrap();
+        serde_json::from_str(&karo_records::features::review_record::text(&to).unwrap()).unwrap();
     assert_eq!(
         rec["tasks"]["T04"]["section_sha256"],
-        l7r_base::sha256::hex(sec.as_bytes())
+        karo_base::sha256::hex(sec.as_bytes())
     );
     assert_eq!(rec["tasks"]["T04"]["decisions"][0]["id"], "T04-D1");
     let block = &rec["blocks"]["## T04 (why: after 9001 T01)"];
-    let body = &l7r_os::plan_text::blocks(&plan)
+    let body = &karo_os::plan_text::blocks(&plan)
         .into_iter()
         .find(|b| b.0.starts_with("## T04"))
         .unwrap()
         .1;
-    assert_eq!(block["sha256"], l7r_base::sha256::hex(body.as_bytes()));
+    assert_eq!(block["sha256"], karo_base::sha256::hex(body.as_bytes()));
     assert_eq!(block["moved_from"]["task"], "9001 T02");
     // the request whole: the index and every part it names
     assert_eq!(read(&further.join("request.md")), REQUEST_INDEX);
@@ -366,7 +366,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     assert!(read(&d.join("tasks/closed/F9001.T02.md"))
         .contains("withdrawn: 2026-12-17: moved to 9002 T04\n"));
     assert_eq!(
-        l7r_records::features::tasks::open_text(&d).unwrap(),
+        karo_records::features::tasks::open_text(&d).unwrap(),
         "# Tasks\n\n- [ ] GM review\n"
     );
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
@@ -473,9 +473,9 @@ fn the_command_reads_its_successors_from_the_spec() {
         &root.join("specs/closed/features/9001-x"),
         "# Tasks\n\n- [ ] T90 more\n- [ ] T91 more\n",
     );
-    assert!(cli(&["9001", "9006"]).stderr.contains("l7r-gate.sh"));
+    assert!(cli(&["9001", "9006"]).stderr.contains("karo-gate.sh"));
     // another filing of the feature holding its lock refuses the move
-    let wait = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
+    let wait = crate::tests::env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]);
     dir.held_lock(0, usize::MAX, || {});
     let refused = super::cli_with(&words(&["9001", "9006"]), &root, &wait);
     assert!(refused.stderr.contains("still holds"), "{}", refused.stderr);
@@ -537,7 +537,7 @@ fn a_full_successor_receives_none() {
     );
     assert!(first && last, "{out}");
     assert_eq!(
-        l7r_records::features::tasks::open_text(&to).unwrap(),
+        karo_records::features::tasks::open_text(&to).unwrap(),
         "# Tasks\n\n- [ ] GM review\n- [ ] T02 [touches: none] b\n"
     );
     let further = root.join("specs/open/features/9100-y-5");

@@ -16,9 +16,9 @@
 # transcript and log directory; `<log>/result.json` is written when that session ends, and the next begins.
 #
 # The sessions commit in the pages tree and do NOT push; the queue's end files those commits onto staging and syncs the tree to its tip
-# (`l7r-gate land --file-own`, 477 T88), its line in the run log before ALL DONE, whose own line says NOT FILED and why where they were not. Do not edit that tree while they run.
+# (`karo-gate land --file-own`, 477 T88), its line in the run log before ALL DONE, whose own line says NOT FILED and why where they were not. Do not edit that tree while they run.
 #
-# DETACHED BY THE RUNNER (`l7r-gate page-session`, the Rust port of page_session_runner.py since feature 449 T137),
+# DETACHED BY THE RUNNER (`karo-gate page-session`, the Rust port of page_session_runner.py since feature 449 T137),
 # in a session of its own and holding none of the caller's descriptors, not `setsid nohup ... &`: the shell form
 # hands the child every descriptor the caller holds open, and a caller reading this script through a pipe then
 # waits for the CHILD to end - measured on the first run (feature 250 T18), which held its `make` for the whole
@@ -35,7 +35,7 @@ ROOT=$(git rev-parse --show-toplevel)
 #
 # THE TASKS THE SESSIONS WORK ON are claimed for the tree by the same take (rust/guard/shared/lane/src/tasks_taken.rs), which refuses a start
 # that does not say and one naming a task that another live tree has.
-GATE="$ROOT/scripts/gates/l7r-gate.sh"
+GATE="$ROOT/scripts/gates/karo-gate.sh"
 BRIEFS=${1:-}; NAME=${2:-}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}; TREE=${6:-}; TASKS=${7:-}
 [ -n "$BRIEFS" ] || { echo "page-session: BRIEF=<file> (or several, space-separated, run one after another) is required" >&2; exit 2; }
 for b in $BRIEFS; do f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac; [ -f "$f" ] || { echo "page-session: no brief or step at $f" >&2; exit 2; }; done

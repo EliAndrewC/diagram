@@ -35,7 +35,7 @@ fn built() -> Vec<String> {
 fn every_program_the_workspace_builds_is_refused() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     let names = built();
-    for known in ["l7r-gate", "l7r-gate-land", "l7r-guard"] {
+    for known in ["karo-gate", "karo-gate-land", "karo-guard"] {
         assert!(names.iter().any(|n| n == known), "{known}: {names:?}");
     }
     for name in names {
@@ -54,12 +54,12 @@ fn every_program_the_workspace_builds_is_refused() {
 fn an_area_program_named_and_not_run_is_let_through() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.mention_passes.
     for cmd in [
-        "stat ~/.cache/x/tool/l7r-gate-land",
-        "pgrep -a l7r-gate-lane",
+        "stat ~/.cache/x/tool/karo-gate-land",
+        "pgrep -a karo-gate-lane",
         "b=~/.cache/x/tool/l7r-pool; stat $b",
-        "/x/l7r-gate-land.sh a",
-        "/x/l7r-gate-land-notes/run a",
-        "scripts/gates/l7r-gate.sh pool counts x",
+        "/x/karo-gate-land.sh a",
+        "/x/karo-gate-land-notes/run a",
+        "scripts/gates/karo-gate.sh pool counts x",
     ] {
         assert_eq!(v(cmd), "ok", "{cmd}");
     }

@@ -6,15 +6,15 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_reviews::reviews::closing::follow_ups::{filed, left, REFS};
-use l7r_text::py_text::SPACE_CLASS;
+use karo_gate_reviews::reviews::closing::follow_ups::{filed, left, REFS};
+use karo_text::py_text::SPACE_CLASS;
 // one home with the closing check, which files a standalone task itself
-pub(super) use l7r_gate_reviews::reviews::closing::follow_ups::{next_standalone, reserve};
-use l7r_records::features::lookup::{self, At};
+pub(super) use karo_gate_reviews::reviews::closing::follow_ups::{next_standalone, reserve};
+use karo_records::features::lookup::{self, At};
 #[cfg(test)]
-pub(super) use l7r_records::features::tasks::RESERVED;
-use l7r_records::features::tasks::{reserved, reserved_path};
-use l7r_records::features::{archive, moved};
+pub(super) use karo_records::features::tasks::RESERVED;
+use karo_records::features::tasks::{reserved, reserved_path};
+use karo_records::features::{archive, moved};
 
 use crate::re;
 use crate::read_strict;
@@ -118,7 +118,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
                 (code == Some(0)).then(|| String::from_utf8_lossy(&out).into_owned())
             }
         };
-        at(l7r_records::features::tasks::OPEN).unwrap_or_default()
+        at(karo_records::features::tasks::OPEN).unwrap_or_default()
     };
     for r in std::iter::once(None).chain(REFS.map(Some)) {
         text += &index(r);
@@ -163,7 +163,7 @@ pub(super) fn free(root: &Path, id: &str) -> Result<(), String> {
 // The files whose ids are taken: the feature's tasks and its plan's sections, open and finished.
 const FILES: [&str; 4] = [
     "tasks.md",
-    l7r_records::features::tasks::DONE,
+    karo_records::features::tasks::DONE,
     "plan.md",
     "plan-done.md",
 ];

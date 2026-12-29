@@ -1,10 +1,10 @@
-// THE TASKS FINISHED since the last look, by the log of finished tasks (`l7r-events/usage/usage.jsonl`, the hand-in's), which holds each one's
+// THE TASKS FINISHED since the last look, by the log of finished tasks (`karo-events/usage/usage.jsonl`, the hand-in's), which holds each one's
 // turns by what they were for; and what each changed, by the commit that closed its file and those whose subject names it.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_text::names::STANDALONE;
+use karo_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::git;
@@ -35,7 +35,7 @@ const PAPER: [&str; 3] = ["filing", "review", "hand-in"];
 const AFTER_RED: &str = "after a refusal or a red";
 
 fn log(common: &Path) -> std::path::PathBuf {
-    common.join("l7r-events/usage/usage.jsonl")
+    common.join("karo-events/usage/usage.jsonl")
 }
 
 // Whether the log can be read at all: without it a look finds no task, as in a quiet night.

@@ -5,8 +5,8 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_hold::{write, Hold};
+use karo_gate_core::Reply;
+use karo_lane::lane_hold::{write, Hold};
 use serde_json::json;
 
 use super::stand_in::repo;
@@ -26,7 +26,7 @@ fn under_a_hold_a_start_is_refused_a_hand_in_queued_and_a_spawned_runner_leaves(
     let dir = repo("lane-held-start");
     let common = dir.path().join(".git");
     write(&common, &hold()).unwrap();
-    let exe = Path::new("/no/such/l7r-gate");
+    let exe = Path::new("/no/such/karo-gate");
     let refused = start(&common, exe, "setsid", 0.0);
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
     assert!(refused
@@ -54,12 +54,12 @@ fn under_a_hold_a_start_is_refused_a_hand_in_queued_and_a_spawned_runner_leaves(
 fn a_hold_placed_during_the_build_gets_no_runner() {
     let dir = repo("lane-held-built");
     let common = dir.path().join(".git");
-    let exe = dir.path().join("l7r-gate.sh");
+    let exe = dir.path().join("karo-gate.sh");
     let script = format!(
-        "#!/bin/sh\nmkdir -p '{0}/l7r-lane'\necho '{{\"reason\": \"meanwhile\"}}' > '{0}/l7r-lane/hold.json'\n",
+        "#!/bin/sh\nmkdir -p '{0}/karo-lane'\necho '{{\"reason\": \"meanwhile\"}}' > '{0}/karo-lane/hold.json'\n",
         common.display()
     );
-    l7r_gate_core::write_executable(&exe, &script);
+    karo_gate_core::write_executable(&exe, &script);
     let refused = start(&common, &exe, "setsid", 0.0);
     assert_eq!(refused.code, 1);
     assert!(refused.stderr.contains("meanwhile"), "{}", refused.stderr);
@@ -114,7 +114,7 @@ fn the_logs_are_kept_parsed_in_the_gate_s_own_process_alone() {
     let enable = || kept.set(kept.get() + 1);
     keep_logs(None, enable);
     assert_eq!(kept.get(), 0);
-    keep_logs(Some(Path::new("/b/l7r-gate")), enable);
+    keep_logs(Some(Path::new("/b/karo-gate")), enable);
     assert_eq!(kept.get(), 1);
 }
 
@@ -131,12 +131,12 @@ fn a_step_parked_for_the_wind_down_and_a_batch_taken_up_again_end_the_loop_as_th
         let batch = json!({"batch": "lane-5", "changes": ["aaaaaaa1"]});
         log::append(&common, "t", "batch", &batch).unwrap();
         let set = |to: &str| {
-            let by = l7r_lane::tiers::By {
+            let by = karo_lane::tiers::By {
                 why: "the parked batch's test",
                 who: "test",
                 utc: "2026-12-21T12:00:00Z",
             };
-            l7r_lane::tiers::set(dir.path(), l7r_lane::tiers::VALIDATION, to, by).unwrap();
+            karo_lane::tiers::set(dir.path(), karo_lane::tiers::VALIDATION, to, by).unwrap();
         };
         set("off");
         let (steps, resumes) = (Cell::new(0), Cell::new(0));

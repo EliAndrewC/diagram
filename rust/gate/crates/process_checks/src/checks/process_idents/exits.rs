@@ -28,13 +28,13 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::diff::{Reader, Row};
+use karo_base::diff::{Reader, Row};
 
 use super::cite::{self, Citation};
 use super::settings::Setting;
 use super::{capture, changed_since, history, review, rules, settings, streamed, DIR};
 use crate::checks::delta_base;
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_core::record::repo::cat_blobs;
 
 // A Rust line that refuses: a refusal built or returned, a guard's block, a check's problem, an exit's code.
 static REFUSES: LazyLock<Regex> = LazyLock::new(|| {
@@ -56,7 +56,7 @@ const SHELL: &str = "its exit";
 const UNCHANGED: &str = "Rule unchanged:";
 
 fn build(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // How many of the delta's files are read of git at once, which bounds the texts held.
@@ -81,7 +81,7 @@ type Lines = BTreeMap<String, Vec<usize>>;
 // The lines the delta adds and, numbered in the base's files, those it removes, by file, a line only moved in neither.
 fn moved_apart(root: &Path, base: &str, files: &[String]) -> (Lines, Lines) {
     let mut diff = Diff::of(root, base, files);
-    let untracked = l7r_base::untracked::under(root, &[]);
+    let untracked = karo_base::untracked::under(root, &[]);
     let shown: HashSet<usize> = diff.added.iter().map(|l| l.file).collect();
     let shown: HashSet<String> = shown.into_iter().map(|f| diff.files[f].clone()).collect();
     for file in files.iter().filter(|f| tooling(f) && !shown.contains(*f)) {
@@ -356,7 +356,7 @@ impl Source<'_> {
 
     // The Rust functions' changed exits, `new` the lines the delta adds.
     fn functions(&self, text: &str, new: &[usize], out: &mut Vec<Exit>) {
-        for (name, kind, first, last, ..) in l7r_gate_process_claims::items::rust_items(text) {
+        for (name, kind, first, last, ..) in karo_gate_process_claims::items::rust_items(text) {
             if kind != "function" && kind != "method" {
                 continue;
             }
@@ -574,7 +574,7 @@ fn unchanged(message: &str, ident: &str) -> bool {
             names
                 .split(',')
                 .any(|n| n.trim().trim_matches('`') == ident)
-                && l7r_base::escape::enough(why)
+                && karo_base::escape::enough(why)
         })
 }
 
@@ -625,10 +625,10 @@ pub fn owed(
         format!("{feature} {}", tasks.join(", "))
     };
     // it writes nothing, so all its asks for the untracked files can share one scan
-    let (exits, files) = l7r_base::untracked::held(|| {
+    let (exits, files) = karo_base::untracked::held(|| {
         let (mut exits, files) = work(root);
         if let Some(tip) = merged {
-            let (there, _) = l7r_gate_core::delta_base::with(tip, || work(root));
+            let (there, _) = karo_gate_core::delta_base::with(tip, || work(root));
             exits.retain(|e| there.iter().any(|t| t.item == e.item));
         }
         (exits, files)

@@ -1,5 +1,5 @@
 use super::{id, now, pinned, Reading};
-use l7r_text::names::STAGING;
+use karo_text::names::STAGING;
 use std::cell::RefCell;
 use std::os::unix::process::ExitStatusExt;
 use std::path::Path;

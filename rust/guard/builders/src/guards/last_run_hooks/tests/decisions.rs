@@ -2,7 +2,7 @@
 // decisions with the readings - the code, the locks, the pauses, git - given as shell functions of the test's own. What git and the
 // kernel really say is `e2e`'s.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // What `body` prints in an empty directory, the script sourced ahead of it. Its environment is a PATH alone, so no knob of the check
 // these tests run in is one of theirs.
@@ -132,7 +132,7 @@ fn crates_in_another_order_or_named_twice_are_the_same_ask() {
     );
 }
 
-// A builder the runner starts carries the launcher's own names for its binary, set anew at each `l7r-gate.sh` call, and `make
+// A builder the runner starts carries the launcher's own names for its binary, set anew at each `karo-gate.sh` call, and `make
 // rust-test` exports its fresh-run knob empty: neither is another check. The escape the plan review's asks read is.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
@@ -141,12 +141,12 @@ fn the_launcher_s_own_variables_are_no_knob_of_a_check() {
     check(
         "knobs",
         r#"
-        export L7R_GATE_BUILD=x L7R_GATE_FRESH=/b L7R_GATE_STARTED=/b L7R_GATE_TREE=t L7R_GATE_KEPT=k L7R_RUST_FRESH='' OTHER=1
+        export KARO_GATE_BUILD=x KARO_GATE_FRESH=/b KARO_GATE_STARTED=/b KARO_GATE_TREE=t KARO_GATE_KEPT=k KARO_RUST_FRESH='' OTHER=1
         knobs
-        export L7R_GATE_OWN_BUILD=1 L7R_RUST_FRESH=1 L7R_TESTS_X=1 BUILDER_COVER=1 DEFER_FORM_OK=why ONLY=x CRATE=a RUST_OWN=r
+        export KARO_GATE_OWN_BUILD=1 KARO_RUST_FRESH=1 KARO_TESTS_X=1 BUILDER_COVER=1 DEFER_FORM_OK=why ONLY=x CRATE=a RUST_OWN=r
         echo $(knobs)
         "#,
-        &["BUILDER_COVER CRATE DEFER_FORM_OK L7R_GATE_OWN_BUILD L7R_RUST_FRESH L7R_TESTS_X ONLY RUST_OWN"],
+        &["BUILDER_COVER CRATE DEFER_FORM_OK KARO_GATE_OWN_BUILD KARO_RUST_FRESH KARO_TESTS_X ONLY RUST_OWN"],
     );
 }
 
@@ -178,10 +178,10 @@ fn a_hand_in_s_words_hold_what_was_exported_for_it_and_no_knob_of_a_check() {
         "hand-words",
         r#"
         hand=1
-        export MSG=$'a\n\nDecisions: none' BUILDER_LINT=1 L7R_GATE_STARTED=1
+        export MSG=$'a\n\nDecisions: none' BUILDER_LINT=1 KARO_GATE_STARTED=1
         PWD=/t
         asked_as builder-done T=T06
-        printf 'T=T06\nL7R_GATE_STARTED=1\nCRATE=a\n' | hand_words
+        printf 'T=T06\nKARO_GATE_STARTED=1\nCRATE=a\n' | hand_words
         "#,
         &[
             "/t",
@@ -207,7 +207,7 @@ fn a_hand_in_is_found_by_its_own_words_and_one_in_other_words_while_it_lives() {
         asked='T=T06' live=''
         mkdir -p live/check live/old live/new live/other
         own_hand_in live
-        printf 'T=T06\nL7R_GATE_STARTED=1\n' > live/old/hand
+        printf 'T=T06\nKARO_GATE_STARTED=1\n' > live/old/hand
         echo T=T06 > live/new/hand
         echo T=T07 > live/other/hand
         touch -d 2026-01-01 live/old/hand
@@ -522,10 +522,10 @@ fn a_run_s_own_steps_are_logged_with_their_processor_time() {
         top=$PWD at=. goals='rust-test decide' beside=$PWD/kept
         logged 1,2 a; echo "no gate: $?"
         mkdir -p scripts/gates
-        gate() { printf '#!/bin/sh\necho "$*"\n%s\n' "$1" > scripts/gates/l7r-gate.sh; chmod +x scripts/gates/l7r-gate.sh; }
+        gate() { printf '#!/bin/sh\necho "$*"\n%s\n' "$1" > scripts/gates/karo-gate.sh; chmod +x scripts/gates/karo-gate.sh; }
         gate 'exit 0'; logged 62514,7 a b | sed "s,$top,TOP,"
         gate 'case "$*" in *--cpu*) exit 2; esac'; logged 62514,7 a b | sed "s,$top,TOP,"
-        gate 'echo "told $L7R_PROJECT_TREE"'; mv scripts/gates kept; (logged 1,2 a) | sed "s,$top,TOP,"
+        gate 'echo "told $KARO_PROJECT_TREE"'; mv scripts/gates kept; (logged 1,2 a) | sed "s,$top,TOP,"
         "#,
         &[
             "62514",

@@ -4,9 +4,9 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::process::Command;
 
-use l7r_event_log::guards::event_log_hooks::read::universal;
-use l7r_os::spawn::Started;
-use l7r_records::features::task_diff;
+use karo_event_log::guards::event_log_hooks::read::universal;
+use karo_os::spawn::Started;
+use karo_records::features::task_diff;
 
 use super::Raised;
 
@@ -28,7 +28,7 @@ pub fn box_log(root: &Path, args: &[&str]) -> Result<Vec<(f64, String)>, Raised>
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(root).args(["log", &format]).args(args);
     let failed = |e: std::io::Error| format!("FileNotFoundError: git: {e}");
-    let started = l7r_os::spawn::started(&mut cmd).map_err(failed)?;
+    let started = karo_os::spawn::started(&mut cmd).map_err(failed)?;
     let mut out: Vec<(f64, String)> = Vec::new();
     let done = match started {
         Started::Given(o) => {

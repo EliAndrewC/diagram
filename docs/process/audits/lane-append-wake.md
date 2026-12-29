@@ -10,7 +10,7 @@ threshold: two such attempts in ten (GUESS; it reopens the knob)
 cost: up to the hold's seconds, 90, before the session hears of the first red held, so before a builder already at work is told of it; the repair entry itself is amended at once, so a builder briefed meanwhile reads it whole
 last-audited: never
 cadence-days: 30
-covers: L7R_APPEND_WAKE_S
+covers: KARO_APPEND_WAKE_S
 covers: WAKE_KNOB
 covers: WAKE_S
 covers: LANE_APPEND_SETTLE_S

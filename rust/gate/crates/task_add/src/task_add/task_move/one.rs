@@ -17,11 +17,11 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::archive::stage_paths;
-use l7r_records::features::lookup::is_home_dir;
-use l7r_records::features::tasks::id_key;
-use l7r_records::features::{feature_dirs, moved, task_file, task_view};
-use l7r_text::names::{key_for, STANDALONE};
+use karo_records::features::archive::stage_paths;
+use karo_records::features::lookup::is_home_dir;
+use karo_records::features::tasks::id_key;
+use karo_records::features::{feature_dirs, moved, task_file, task_view};
+use karo_text::names::{key_for, STANDALONE};
 
 use super::records::FILES;
 use super::rewrite::{once, said, waited, Moved};
@@ -75,14 +75,14 @@ pub(super) fn cli(args: &[String], root: &Path, env: Env) -> Reply {
             Err(no) => return no,
         }
     }
-    let common = l7r_text::layout::common_dir(root);
+    let common = karo_text::layout::common_dir(root);
     if let Err(no) = may_move(root, (&d, &to), task, common.as_deref()) {
         return no;
     }
     let key = id_key(task);
     let every = gather::gather(&d, "").open.into_iter();
     let stay: BTreeSet<String> = every.map(|b| id_key(&b.id)).filter(|k| *k != key).collect();
-    let repairs = l7r_queue::builder_queue::repairs::open;
+    let repairs = karo_queue::builder_queue::repairs::open;
     let s = Settings {
         fill: usize::MAX,
         cap: usize::MAX,

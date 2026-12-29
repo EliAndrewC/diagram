@@ -3,7 +3,7 @@
 // pinned the work by hand.
 //
 // So the work is committed whole through a scratch index (`read-tree HEAD`, `add -A`, `write-tree`, `commit-tree` on the tree's
-// HEAD) and kept at `refs/l7r/keep/<holder>-parked` (`-2`, `-3` ... where that is taken), its holder read from the pool log's
+// HEAD) and kept at `refs/karo/keep/<holder>-parked` (`-2`, `-3` ... where that is taken), its holder read from the pool log's
 // last `release` of the tree, and a `pin` line is written; the handout then takes the tree over it. It is not `git stash create`,
 // which can refuse a newly added file. Where the pin does not end with the ref written, the handout is refused, saying why.
 
@@ -12,7 +12,7 @@ use std::path::Path;
 use super::{git, note, some, text, tree_git_dir, Env, Pool, LOG};
 
 // Where every pin is kept.
-const KEEP: &str = "refs/l7r/keep/";
+const KEEP: &str = "refs/karo/keep/";
 
 // `tree`'s uncommitted work, `lost` the paths that hold it, kept under a keep ref: the line saying so, or why it was not.
 pub(super) fn pin(p: &Pool, tree: &Path, lost: &[String], env: &Env) -> Result<String, String> {
@@ -35,7 +35,7 @@ pub(super) fn pin(p: &Pool, tree: &Path, lost: &[String], env: &Env) -> Result<S
 }
 
 // `tree` as it stands, its uncommitted and untracked files too, committed on `parent` with `message` and kept at
-// `refs/l7r/keep/<label>` (`-2`, `-3` ... where that is taken), the tree's own index untouched: the ref and the commit.
+// `refs/karo/keep/<label>` (`-2`, `-3` ... where that is taken), the tree's own index untouched: the ref and the commit.
 pub(super) fn keep_work(
     tree: &Path,
     label: &str,
@@ -53,7 +53,7 @@ pub(super) fn keep_work(
         })
         .find(|r| git(tree, &["rev-parse", "-q", "--verify", r]).0 != Some(0))
         .unwrap_or(base);
-    let index = tree_git_dir(tree)?.join("l7r-pin.index");
+    let index = tree_git_dir(tree)?.join("karo-pin.index");
     let run = |args: &[&str]| scratch(tree, &index, args);
     let commit = run(&["read-tree", "HEAD"])
         .and_then(|_| run(&["add", "-A"]))
@@ -67,7 +67,7 @@ pub(super) fn keep_work(
 
 // `git <args>` in `tree` on the scratch index `index`: its stdout, or what failed.
 fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
-    let asked = l7r_gate_core::spawn::output(
+    let asked = karo_gate_core::spawn::output(
         crate::git_command()
             .arg("-C")
             .arg(tree)

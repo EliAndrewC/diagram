@@ -29,7 +29,7 @@ fn a_row_whose_reader_is_at_work_stops_no_promotion() {
     let mut moved = |name: &str, verdict: Option<&str>| {
         let row = json!({"step": step, "key": key, "verdict": verdict});
         log += &(json!({"event": "move", "move": name, "rows": [row]}).to_string() + "\n");
-        w.put(".git/l7r-lane/lane.jsonl", &log);
+        w.put(".git/karo-lane/lane.jsonl", &log);
         w.ask(&[])
     };
     let way = "and its reader's verdict comes to staging";

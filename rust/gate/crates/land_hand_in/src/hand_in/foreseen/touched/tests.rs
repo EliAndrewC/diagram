@@ -5,8 +5,8 @@ use std::fs::File;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
 
 use super::{below, records, Held};
 

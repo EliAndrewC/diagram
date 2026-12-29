@@ -5,7 +5,7 @@ use std::time::SystemTime;
 
 use super::audit;
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, size: usize) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -14,13 +14,13 @@ fn put(path: &Path, size: usize) {
 
 #[test]
 fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_total() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new("guard-disk-audit");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("home/.cache/l7r-cargo-target");
     c.cache_home = base.join("home/.cache");
-    c.clones = base.join("diagram/.clones");
-    c.mirror = base.join("diagram");
+    c.clones = base.join("karo/.clones");
+    c.mirror = base.join("karo");
     c.root = base.join("tmp/claude-4242");
     c.tmp = base.join("tmp");
     c.projects = base.join("home/.claude/projects");
@@ -36,17 +36,17 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
     c.space = Some((10_000_000_000, 1_000_000_000));
     for (p, n) in [
         ("home/.cache/l7r-cargo-target/work/debug/x", 40_000),
-        ("home/.cache/l7r-cargo-target/diagram/debug/x", 8_000),
+        ("home/.cache/l7r-cargo-target/karo/debug/x", 8_000),
         ("home/.cache/l7r-cargo-target/clone/debug/x", 8_000),
         ("home/.cache/l7r-cargo-target/gone/debug/x", 8_000),
         ("home/.cache/pip/x", 8_000),
-        ("diagram/.clones/work/f", 8_000),
-        ("diagram/.git/x", 8_000),
-        ("tmp/claude-4242/-diagram/sess-1/x", 8_000),
+        ("karo/.clones/work/f", 8_000),
+        ("karo/.git/x", 8_000),
+        ("tmp/claude-4242/-karo/sess-1/x", 8_000),
         ("tmp/claude-4242/loose.txt", 100),
-        ("tmp/l7r-check/x", 8_000),
+        ("tmp/karo-check/x", 8_000),
         ("tmp/t245/x", 8_000),
-        ("home/.claude/projects/-diagram/s.jsonl", 8_000),
+        ("home/.claude/projects/-karo/s.jsonl", 8_000),
         ("home/.claude/guard-log/a.json", 100),
     ] {
         put(&base.join(p), n);
@@ -54,12 +54,9 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
     // a registered worktree of the clone outside the clones directory, building into its basename
     let wt = base.join("tmp/t9/wt");
     std::fs::create_dir_all(&wt).unwrap();
-    put(
-        &base.join("diagram/.clones/work/.git/worktrees/wt/gitdir"),
-        0,
-    );
+    put(&base.join("karo/.clones/work/.git/worktrees/wt/gitdir"), 0);
     std::fs::write(
-        base.join("diagram/.clones/work/.git/worktrees/wt/gitdir"),
+        base.join("karo/.clones/work/.git/worktrees/wt/gitdir"),
         format!("{}/.git\n", wt.display()),
     )
     .unwrap();
@@ -72,7 +69,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         "OVER by ",
         "the build cache ",
         "/work  (the tree ",
-        "/diagram  (the mirror's: the guard's kept binary",
+        "/karo  (the mirror's: the guard's kept binary",
         "/clone  (the hooks suites' fixture clones",
         "/gone  (no tree of that name on disk",
         "Claude Code's scratch ",
@@ -80,8 +77,8 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         "(loose;",
         "this project's session transcripts ",
         "the guard log ",
-        "/l7r-*",
-        "l7r-check  (a suite or a tool",
+        "/karo-*",
+        "karo-check  (a suite or a tool",
         "t245  (a builder's scratch",
         "the session clones ",
         "outside the clones",
@@ -91,7 +88,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         "last written 0.0 h ago",
         "disk: 9.0 GB used of 10.0 GB, 1.0 GB free (10%; the eviction starts below 20%",
         "unaccounted ",
-        "now: disk under 20% free (L7R_DISK_FREE_PCT): the eviction ",
+        "now: disk under 20% free (KARO_DISK_FREE_PCT): the eviction ",
     ] {
         assert!(out.contains(want), "{want:?} in\n{out}");
     }
@@ -103,7 +100,7 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
     assert!(c.cargo.join("work/debug").exists());
     c.space = None;
     // the worktree's build directory, alone in the cache, named by its tree
-    for t in ["work", "diagram", "clone", "gone"] {
+    for t in ["work", "karo", "clone", "gone"] {
         std::fs::remove_dir_all(c.cargo.join(t)).unwrap();
     }
     let alone = audit(&c, SystemTime::now()).stdout;
@@ -116,13 +113,13 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
 
 #[test]
 fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project_s_transcripts() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new("guard-disk-audit-leftovers");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("home/.cache/l7r-cargo-target");
     c.cache_home = base.join("home/.cache");
-    c.mirror = base.join("diagram");
-    c.clones = base.join("diagram/.clones");
+    c.mirror = base.join("karo");
+    c.clones = base.join("karo/.clones");
     c.root = base.join("tmp/claude-4242");
     c.tmp = base.join("tmp");
     c.projects = base.join("home/.claude/projects");
@@ -133,22 +130,19 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     c.space = Some((10_000_000_000, 9_000_000_000));
     let slug = super::slug_of(&c.mirror);
     for (p, n) in [
-        ("diagram/.clones/work/.git/t204/a", 8_000),
+        ("karo/.clones/work/.git/t204/a", 8_000),
+        ("karo/.clones/work/.git/karo-handoffs/T432-scratch/x", 8_000),
+        ("karo/.clones/work/.git/karo-handoffs/T432-a1.md", 100),
         (
-            "diagram/.clones/work/.git/l7r-handoffs/T432-scratch/x",
-            8_000,
-        ),
-        ("diagram/.clones/work/.git/l7r-handoffs/T432-a1.md", 100),
-        (
-            "diagram/.clones/work/.git/review-snapshot/glyph-check--a/tree.json",
+            "karo/.clones/work/.git/review-snapshot/glyph-check--a/tree.json",
             100,
         ),
         (
-            "diagram/.clones/work/.git/review-snapshot/building-review--b/dispatch.md",
+            "karo/.clones/work/.git/review-snapshot/building-review--b/dispatch.md",
             100,
         ),
-        ("diagram/.clones/work/.gencache/rust/reads.tsv", 100),
-        ("diagram/.clones/work/.gencache/rolls/x", 8_000),
+        ("karo/.clones/work/.gencache/rust/reads.tsv", 100),
+        ("karo/.clones/work/.gencache/rolls/x", 8_000),
         ("home/.claude/projects/-other-project/s.jsonl", 8_000),
     ] {
         put(&base.join(p), n);
@@ -163,14 +157,14 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     // a name that only begins like the mirror's slug is another project's
     put(&c.projects.join(format!("{slug}x")).join("s.jsonl"), 8_000);
     // the review tree's snapshot of sheet `s` (no copy, so its key is the empty sheet's), its verdict carried by it
-    let work = base.join("diagram/.clones/work/.git");
+    let work = base.join("karo/.clones/work/.git");
     std::fs::write(
         work.join("review-snapshot/glyph-check--a/tree.json"),
         r#"{"on": "s"}"#,
     )
     .unwrap();
     std::fs::create_dir_all(work.join("review-verdicts")).unwrap();
-    let key = l7r_base::sha256::sheet_key("s", b"", b"");
+    let key = karo_base::sha256::sheet_key("s", b"", b"");
     std::fs::write(
         work.join("review-verdicts/glyph-check--a.json"),
         format!(r#"{{"verdict": "PASS", "content_key": "{key}"}}"#),
@@ -189,14 +183,14 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
         "this project's session transcripts ",
         "(2 entries)",
         "host-side, not counted: podman's image storage",
-        "now: disk at or above 20% free (L7R_DISK_FREE_PCT): the eviction found nothing",
+        "now: disk at or above 20% free (KARO_DISK_FREE_PCT): the eviction found nothing",
     ] {
         assert!(out.contains(want), "{want:?} in\n{out}");
     }
     let other = out.contains("-other-project") || out.contains(&format!("{slug}x  ("));
     assert!(!other, "{out}");
-    let clone_slug = super::slug_of(std::path::Path::new("/diagram/.clones/x"));
-    assert_eq!(clone_slug, "-diagram--clones-x");
+    let clone_slug = super::slug_of(std::path::Path::new("/karo/.clones/x"));
+    assert_eq!(clone_slug, "-karo--clones-x");
     let tasks = [
         super::task("t122-land.log", 't'),
         super::task("tmp.x", 't'),
@@ -211,13 +205,13 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
 #[test]
 fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_apart_from_the_mirror(
 ) {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new("guard-disk-audit-layout");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("home/.cache/l7r-cargo-target");
     c.cache_home = base.join("home/.cache");
-    c.mirror = base.join("diagram");
-    c.clones = base.join("diagram/.clones");
+    c.mirror = base.join("karo");
+    c.clones = base.join("karo/.clones");
     c.root = base.join("tmp/claude-4242");
     c.tmp = base.join("tmp");
     c.projects = base.join("home/.claude/projects");
@@ -228,19 +222,19 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     c.space = Some((10_000_000_000, 9_000_000_000));
     let own = c.mirror.join(".worktrees");
     for (p, n) in [
-        ("diagram/.worktrees/b1/f", 8_000),
-        ("diagram/.worktrees/coordinator/f", 8_000),
-        ("diagram/.git/x", 8_000),
+        ("karo/.worktrees/b1/f", 8_000),
+        ("karo/.worktrees/coordinator/f", 8_000),
+        ("karo/.git/x", 8_000),
         ("home/.cache/l7r-cargo-target/b1/debug/x", 8_000),
     ] {
         put(&base.join(p), n);
     }
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &c.mirror.join(".git"),
-        &[l7r_text::builder_pool::Tree {
+        &[karo_text::builder_pool::Tree {
             tree: own.join("coordinator"),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -271,8 +265,8 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
 fn the_lane_head_start_s_build_directory_is_named_its_own() {
     let base = TempDir::new("guard-disk-audit-land-head");
     let mut c = Config::from_env(&|_| None, 4242);
-    c.clones = base.join("diagram/.clones");
-    c.mirror = base.join("diagram");
+    c.clones = base.join("karo/.clones");
+    c.mirror = base.join("karo");
     assert_eq!(
         super::owner(&c, "land-head"),
         "the lane's head start beside a review (468 T243)"

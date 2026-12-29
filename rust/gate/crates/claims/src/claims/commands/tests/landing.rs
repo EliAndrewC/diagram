@@ -1,7 +1,7 @@
 // A landing alone and the answers a mixed build gave: each read at its answer before, triaged again by the landing's build, and
 // owed impl-drift only where the index's history holds no answer before.
 
-use l7r_gate_core::build::with;
+use karo_gate_core::build::with;
 use serde_json::Value;
 
 use super::{changed, index, recorded, reply};
@@ -14,7 +14,7 @@ const HEIGHT: &str = "map-data/buildings/drawing.md::Walls#wall height";
 
 // [`changed`] with every claim its change owes cleared by a build holding another builder's file: the tool's clear of the walls'
 // claim and a `NONE` reply for the four sent on.
-fn mixed_clears(tag: &str) -> l7r_os::tempdir::TempDir {
+fn mixed_clears(tag: &str) -> karo_os::tempdir::TempDir {
     let root = changed(tag);
     let to = root.join("t").to_string_lossy().into_owned();
     let r = reply(&root, "NONE\n");
@@ -47,7 +47,7 @@ fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
     for want in [
         format!("section triage   {WALLS}\n"),
         format!("section triage   {HEIGHT}\n"),
-        "claims-owed: 5 of the owed claims were last answered by an l7r-gate built with other builders' uncommitted code (rust/gate/x.rs), not this landing's".to_owned(),
+        "claims-owed: 5 of the owed claims were last answered by a karo-gate built with other builders' uncommitted code (rust/gate/x.rs), not this landing's".to_owned(),
         "claims-owed: 5 claim(s) owe only a TRIAGE".to_owned(),
     ] {
         assert!(got.contains(&want), "{want}\n----\n{got}");
@@ -59,14 +59,14 @@ fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
     assert!(got.stdout.contains(&format!(
         "claims-gate: REFUSED owed (section triage): {HEIGHT}\n"
     )));
-    assert!(got.stdout.contains("claims-gate: 5 of the owed claims were last answered by an l7r-gate built with other builders' uncommitted code (rust/gate/x.rs), not this landing's: that answer is withdrawn and each is owed what this build finds since its answer before it - `L7R_LAND_ALONE=1 make claims-triage` clears again"), "{}", got.stdout);
+    assert!(got.stdout.contains("claims-gate: 5 of the owed claims were last answered by a karo-gate built with other builders' uncommitted code (rust/gate/x.rs), not this landing's: that answer is withdrawn and each is owed what this build finds since its answer before it - `KARO_LAND_ALONE=1 make claims-triage` clears again"), "{}", got.stdout);
     assert_eq!(text(&root), before);
     // the mixed answers committed: the walk passes the commit that holds them and reads the one before
     commit_as_origin(&root, "the mixed answers");
     let to = root.join("t2").to_string_lossy().into_owned();
     let got = with(None, true, || claims(&root, &["triage", "--out", &to])).stdout;
     for want in [
-        "claims-triage: 5 claim(s) were last answered by an l7r-gate built with other builders' uncommitted code",
+        "claims-triage: 5 claim(s) were last answered by a karo-gate built with other builders' uncommitted code",
         "claims-triage: 1 claim(s) cleared by the tool",
         "claims-triage: 4 claim(s); dispatch the `claims-triage` agent",
     ] {
@@ -100,7 +100,7 @@ fn a_mixed_build_s_clears_are_triaged_again_by_the_landing_s_build() {
 fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
     // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = mixed_clears("claims-landing-put-back");
-    l7r_gate_core::ci::fixtures::git(
+    karo_gate_core::ci::fixtures::git(
         &root,
         &[
             "checkout",

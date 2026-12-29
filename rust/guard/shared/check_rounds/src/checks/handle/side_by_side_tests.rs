@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::handle;
-use l7r_os::testkit::memory_clone_at as clone_at;
+use karo_os::testkit::memory_clone_at as clone_at;
 
 fn page(n: &str) -> String {
     format!("research/questions/{n}-x.html")

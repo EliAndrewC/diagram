@@ -30,20 +30,20 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_lane_facts::knobs;
-use l7r_os::change_kind;
-use l7r_records::features::lookup::At;
-use l7r_records::features::open_work::{self, OpenWork};
-use l7r_records::features::work_type;
-use l7r_text::builder_pool;
-use l7r_text::names::STAGING;
+use karo_lane_facts::knobs;
+use karo_os::change_kind;
+use karo_records::features::lookup::At;
+use karo_records::features::open_work::{self, OpenWork};
+use karo_records::features::work_type;
+use karo_text::builder_pool;
+use karo_text::names::STAGING;
 
 use super::Held;
 
 // The categories recorded, in the git common directory.
 pub const FILE: &str = "pool-categories.json";
 // The open tasks' marks as last read, under it, beside `staging`'s commit. PROCESS: NONE - a cache's path, no process decision behind it.
-const KEPT: &str = "l7r-cache/open-work.json";
+const KEPT: &str = "karo-cache/open-work.json";
 // The two categories a switch holds.
 pub const RESEARCH: &str = "research";
 pub const MAP: &str = "map";
@@ -233,7 +233,7 @@ pub fn clear(common: &Path, names: &[String]) -> Result<Vec<String>, String> {
 pub fn open_tasks(common: &Path) -> Vec<OpenWork> {
     let clone = knobs::clone_of(common);
     // asked once for all the readers of the holds in one ranking
-    let Some(commit) = l7r_os::ref_tips::id(&clone, STAGING) else {
+    let Some(commit) = karo_os::ref_tips::id(&clone, STAGING) else {
         return open_work::open_work(At::Tree(&clone)).unwrap_or_default();
     };
     let file = common.join(KEPT);
@@ -330,7 +330,7 @@ pub fn lines(common: &Path, held: &[Held]) -> String {
             c.lifts
         );
         let of = |t: &&builder_pool::Tree| {
-            let key = l7r_text::names::key_of(&t.feature);
+            let key = karo_text::names::key_of(&t.feature);
             let own = |id: &String| c.tasks.contains(&format!("{key} {id}"));
             t.tasks.iter().any(own)
         };

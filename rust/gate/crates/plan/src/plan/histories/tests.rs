@@ -1,7 +1,7 @@
 // The cards and histories of a tree, and those a bundle holds laid over them.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 use super::{ident_of, laid_over, of};
 

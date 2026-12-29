@@ -3,11 +3,11 @@
 use serde_json::json;
 
 use super::Transcripts;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 #[test]
 fn the_file_a_dispatch_names_is_opened_and_nothing_is_listed() {
-    let root = l7r_gate_core::checks::scratch("transcripts-named");
+    let root = karo_gate_core::checks::scratch("transcripts-named");
     put(&root, "h/p/s/subagents/agent-a1.jsonl", "listed");
     put(&root, "elsewhere/agent-a1.jsonl", "named");
     let at = Transcripts::new(&root.join("h"));
@@ -25,7 +25,7 @@ fn the_file_a_dispatch_names_is_opened_and_nothing_is_listed() {
 
 #[test]
 fn the_sessions_are_listed_once_for_every_dispatch_that_names_no_file() {
-    let root = l7r_gate_core::checks::scratch("transcripts-once");
+    let root = karo_gate_core::checks::scratch("transcripts-once");
     put(&root, "h/p/s/subagents/agent-a1.jsonl", "");
     put(&root, "h/p/s/subagents/agent-a1.meta.json", "");
     put(&root, "h/p/s/subagents/workflows/wf_1/agent-w1.jsonl", "");

@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{Tree, COORDINATOR};
-use l7r_text::layout::{Layout, Shape};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{Tree, COORDINATOR};
+use karo_text::layout::{Layout, Shape};
 
 use super::{clear, live, mark, now, resolved, MAX_AGE_S};
 
@@ -31,7 +31,7 @@ fn layout(tag: &str) -> (TempDir, PathBuf, [PathBuf; 2]) {
         tasks: vec![COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(Layout::of(&trees[0]).unwrap().shape(), Shape::Layout);
     (world, checkout, trees)
 }

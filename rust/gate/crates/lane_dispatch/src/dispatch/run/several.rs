@@ -53,7 +53,7 @@ impl Under {
         let got = got.unwrap_or_else(|p| std::panic::resume_unwind(p));
         let said = |l: &Value| l["said"].as_str().unwrap_or_default().to_owned();
         let ends = got.last().is_none_or(|l| {
-            l["move"] != DISPATCHED && !l7r_lane_facts::builder_brief::of_its_task(&said(l))
+            l["move"] != DISPATCHED && !karo_lane_facts::builder_brief::of_its_task(&said(l))
         });
         if ends && self.refused.is_none() {
             let why = got.last().map(said).unwrap_or_default();
@@ -79,20 +79,20 @@ impl Under {
 
 // Whether a tree of the pool is held for the pick `name` ([`is_for`]).
 fn holds(common: &Path, name: &str) -> bool {
-    l7r_text::builder_pool::read(common)
+    karo_text::builder_pool::read(common)
         .iter()
         .any(|t| is_for(t, name))
 }
 
 // Whether `t` is held for the pick `name`: `<feature> <tasks>`, a lane repair's with ` (repair r<n>)` after it.
-pub(super) fn is_for(t: &l7r_text::builder_pool::Tree, name: &str) -> bool {
+pub(super) fn is_for(t: &karo_text::builder_pool::Tree, name: &str) -> bool {
     t.holder() == name.split(" (").next().unwrap_or(name)
 }
 
 // Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`, and those under way) while
 // it dispatches and there is room in memory for it beside those under way, at most `most` times (the pool's trees). A refusal, or no
 // pick, begins no more until the next sweep; those under way are waited for. A refusal of the task alone
-// (`l7r_lane_facts::builder_brief::of_its_task`) takes one of the `most` and ends nothing: the next pick may start.
+// (`karo_lane_facts::builder_brief::of_its_task`) takes one of the `most` and ends nothing: the next pick may start.
 #[must_use]
 pub fn dispatch_all(
     common: &Path,
@@ -114,18 +114,18 @@ pub fn fill(
     most: usize,
 ) -> Filled {
     let mut why = USED_UP;
-    let Some(run) = l7r_lane::pool_hold::run::dispatching(common) else {
+    let Some(run) = karo_lane::pool_hold::run::dispatching(common) else {
         let (made, why) = (Vec::new(), NO_PICK.to_owned());
         return Filled { made, why };
     };
-    let at = l7r_os::iso::parse(now).unwrap_or(0.0);
+    let at = karo_os::iso::parse(now).unwrap_or(0.0);
     let mut under = Under {
         names: Vec::new(),
         made: Vec::new(),
         refused: None,
     };
     // every place is filled from the one ranking the first pick makes, the pass's own where it stands ([`super::handouts_until`])
-    let _one = l7r_queue::builder_queue::policy::sweep::Sweep::begin();
+    let _one = karo_queue::builder_queue::policy::sweep::Sweep::begin();
     std::thread::scope(|s| {
         let (ended, ends) = channel::<End>();
         for _ in 0..most {

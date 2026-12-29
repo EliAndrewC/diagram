@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::py_lines;
-use l7r_records::features::lookup::is_home;
-use l7r_records::features::review_record;
-use l7r_text::logs_dir;
+use karo_gate_core::record::py_lines;
+use karo_records::features::lookup::is_home;
+use karo_records::features::review_record;
+use karo_text::logs_dir;
 use serde_json::{Map, Value};
 
 use super::super::events::{git, head, iso_utc, py_int, re, read_text, s, ts, Raised, Tally};
@@ -132,7 +132,7 @@ fn runs(
 ) -> Result<Vec<(String, Value)>, Raised> {
     let mut files = Vec::new();
     json_files(
-        &l7r_records::records::log_dir(root, l7r_records::records::RUN),
+        &karo_records::records::log_dir(root, karo_records::records::RUN),
         &mut files,
     );
     let mut out = Vec::new();
@@ -170,7 +170,7 @@ pub fn gate_sequence(
         .into_iter()
         .filter(|(_, r)| r.as_str() != Some("already-verified"))
         .map(|(utc, r)| {
-            let red = l7r_gate_core::record::bundle::py_str(&r).starts_with("failed");
+            let red = karo_gate_core::record::bundle::py_str(&r).starts_with("failed");
             (utc, if red { "red" } else { "green" }.to_owned())
         })
         .collect();
@@ -211,7 +211,7 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
             .find_map(|p| p.captures(line).ok().flatten());
         if let Some(c) = hit {
             out.add(
-                &c[1].trim_matches(l7r_text::py_text::is_space).to_owned(),
+                &c[1].trim_matches(karo_text::py_text::is_space).to_owned(),
                 1.0,
             );
         }
@@ -280,9 +280,9 @@ fn blocked_at(root: &Path, sha: &str, files: &[String]) -> Result<bool, Raised> 
 pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
     super::super::events::text_if_file(&d.join("tasks.md"))?;
     // the open tasks, with the parts of a `tasks.md` that was split
-    let text = l7r_records::features::tasks::joined(
-        &l7r_records::features::task_view::open_tasks(d),
-        &l7r_records::features::tasks::done_text(d)?,
+    let text = karo_records::features::tasks::joined(
+        &karo_records::features::task_view::open_tasks(d),
+        &karo_records::features::tasks::done_text(d)?,
     );
     Ok((
         DONE.find_iter(&text).map_while(Result::ok).count(),
@@ -300,7 +300,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     )?;
-    let common = l7r_text::py_text::strip(&common);
+    let common = karo_text::py_text::strip(&common);
     let mut out: Vec<(String, f64)> = Vec::new();
     if common.is_empty() {
         return Ok(out);
@@ -308,7 +308,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
     let path = Path::new(common).join("task-starts.jsonl");
     // a start that `make task-unstart` took back is no start
     let text =
-        l7r_records::features::marks::live_starts(&super::super::events::text_if_file(&path)?);
+        karo_records::features::marks::live_starts(&super::super::events::text_if_file(&path)?);
     for raw in py_lines(&text) {
         let Ok(row) = serde_json::from_str::<Value>(raw) else {
             continue;
@@ -319,7 +319,7 @@ pub fn task_starts(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised
         let row = super::super::events::Event::from(row);
         if row.is("feature", name) && super::super::events::on(&row, "task") {
             let task = s(&row, "task");
-            let t = ts(&l7r_gate_core::record::bundle::py_str(
+            let t = ts(&karo_gate_core::record::bundle::py_str(
                 &super::super::events::need(&row, "utc")?,
             ))?;
             if !out.iter().any(|(k, _)| *k == task) {
@@ -348,7 +348,7 @@ pub fn task_ticks(root: &Path, name: &str) -> Result<Vec<(String, f64)>, Raised>
             .chain(paths.iter().map(String::as_str))
             .collect::<Vec<_>>(),
     )?;
-    let text = l7r_records::features::task_diff::as_lines(&text);
+    let text = karo_records::features::task_diff::as_lines(&text);
     let mut out: Vec<(String, f64)> = Vec::new();
     let mut when = 0.0;
     for line in py_lines(&text) {

@@ -81,7 +81,7 @@ pub(super) fn plan(
 // The cargo lock of the profile a variant's path is in (`<profile>/<store>/<entry>`), None where a build holds it.
 pub(super) fn locked(c: &Config, path: &Path) -> Option<std::fs::File> {
     let profile = path.ancestors().nth(2)?;
-    l7r_os::tool::flock_within(&profile.join(".cargo-lock"), c.cargo_wait).ok()?
+    karo_os::tool::flock_within(&profile.join(".cargo-lock"), c.cargo_wait).ok()?
 }
 
 // How many of a kind the profile keeps.

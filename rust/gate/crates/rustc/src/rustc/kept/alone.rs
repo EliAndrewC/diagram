@@ -8,7 +8,7 @@
 // 1. THE KEY: the content id of every file a build compiles of the crates this one builds from by path (`compiled`: their manifests and
 //    Rust files, not their tests or notes; and the files those compile in), the workspace's manifests, lockfile and
 //    `.cargo/config.toml`, the compiler, the build's words (its features) and the `RUSTFLAGS` it inherits - NOT what its tests read at
-//    run time. It is kept in the target directory the build writes (`<target>/l7r-alone/`), so a new or wiped one holds none and a
+//    run time. It is kept in the target directory the build writes (`<target>/karo-alone/`), so a new or wiped one holds none and a
 //    cold build is never told small.
 // 2. THE TIMES: every one of those files is older than the key's file, whose time is the START of the build that kept it (it is
 //    written beside itself before the build and moved into place when the build passes; a rename keeps the time). Content alone
@@ -26,7 +26,7 @@
 //
 // A DEPENDENCY ANOTHER CRATE'S BUILD COMPILED. The crate's own key says only what ITS last build found, so by it alone every crate built
 // on an edited one would wait for a wide slot, though the first of their builds compiled the edited one for them all. So a passing
-// build also keeps a key for each crate it builds from (`l7r-alone/units/`: that crate's files and its own dependencies', by the same
+// build also keeps a key for each crate it builds from (`karo-alone/units/`: that crate's files and its own dependencies', by the same
 // two tests), and a crate is told alone where each dependency's key stands, whichever build kept it. Its own library's key is kept too:
 // a test build compiles it for the doctests, a check as one of its targets.
 //
@@ -55,7 +55,7 @@
 // Each telling writes a `Phase` line, `slot-tell`: its span is the telling's cost (some milliseconds: one `stat` a dependency's
 // file), its code 0 where the build was told alone, 1 where not and 2 where it has nothing to compile. A line of code 1 says why in
 // `wide`: each key that did not stand, a crate or a manifest's line, and how ([`Record::fault`]), three and a count. With no lane
-// (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots) nothing is told and no key is kept.
+// (`KARO_BUILD_SLOTS_SMALL=0`, no wide slots) nothing is told and no key is kept.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
@@ -63,14 +63,14 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::super::{cargo, cargo_current, cargo_small, phase, shown, Ran, World};
 use super::{built_from, rel_dir, relative, said, Kept, WORKSPACE};
 use serde_json::{json, Map};
 
 // The keys' directory, under the target directory a build writes.
-pub(in crate::rustc) const DIR: &str = "l7r-alone";
+pub(in crate::rustc) const DIR: &str = "karo-alone";
 // The keys of dependencies and manifests' lines, under the keys' directory.
 const UNITS: &str = "units";
 // A telling's `Phase` step.
@@ -363,7 +363,7 @@ impl Told {
         if world.small.count == 0 {
             return Self::wide();
         }
-        let began = l7r_event_log::guards::event_log_hooks::began();
+        let began = karo_event_log::guards::event_log_hooks::began();
         let target = world
             .target_override
             .as_ref()

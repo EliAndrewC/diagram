@@ -1,6 +1,6 @@
 // A `develop` ahead of main by commits of its own that need a review or a gate, landed with no hand-in: the snapshot holds no
 // change, but its span holds an integrate repair's commit ([`super::review_only`]) or engine code
-// (`l7r_gate_tree::delta::is_engine`). It does not wait for the next hand-in's batch to carry them, since none may come.
+// (`karo_gate_tree::delta::is_engine`). It does not wait for the next hand-in's batch to carry them, since none may come.
 //
 // 1. Form. The `batch` line carries `"mode": "snapshot"`, `snapshot` D, `changes` empty, [`ALONE`] true, `engine` the engine paths
 //    that `git diff origin/main D` names, and `review_only` the commits the tier review reads: the integrate repairs' and each
@@ -20,7 +20,7 @@
 //    `integrate` repair (`why` `main`, `review`, `red` or `push`; `units` what was found) and ends the batch, nothing landed. Its
 //    `owed` line is [`super::filings::HELD`]'s for D, so the tip is held and said again each time [`super::HOLD_WAIT_S`] has
 //    passed, until the repair reaches `develop` ([`unfixed`]). A red review's `attempt` is the log of the tier review's findings,
-//    where its units are read. The builders' queue gives the repair out (`l7r_queue::builder_queue::repairs`: its `alone`, or
+//    where its units are read. The builders' queue gives the repair out (`karo_queue::builder_queue::repairs`: its `alone`, or
 //    `staged` for `main`), and its hand-in is one commit on `staging`, which the correctness tier carries onto `develop`.
 //
 // The gate and the repair are filed under the feature of the first integrate repair's `done` line (its `detail`'s first word), else
@@ -29,10 +29,10 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_land_base::branches::short;
-use l7r_gate_reviews::reviews::tier_review;
-use l7r_text::layout::log_path_in;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_land_base::branches::short;
+use karo_gate_reviews::reviews::tier_review;
+use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::super::attempt::stopped_by;
@@ -52,7 +52,7 @@ use step::{After, Ask, Ran};
 // then form a new batch over the same unfixed code, with another review, another gate and a second repair for the one red. It
 // holds:
 //
-// - while its repair is open as the queue reads it (`l7r_queue::builder_queue::repairs::open`: unanswered, and the snapshot not on
+// - while its repair is open as the queue reads it (`karo_queue::builder_queue::repairs::open`: unanswered, and the snapshot not on
 //   `origin/main`);
 // - while the repair is answered by a hand-in whose commit `d` does not hold yet, since the correctness tier has still to promote
 //   it;
@@ -68,7 +68,7 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
         .rev()
         .find(|e| e["batch"] == id.as_str())
         .and_then(|e| e["repair"].as_str().map(str::to_owned));
-    let queue = l7r_queue::builder_queue::repairs::open(l.common);
+    let queue = karo_queue::builder_queue::repairs::open(l.common);
     let pool = log::pool(l.common);
     let held = |c: &str| super::holds(&coordinator, d, c);
     step::unfixed(&step::Last {
@@ -203,11 +203,11 @@ fn gate(l: &Lane, s: &super::red::Snap, n: usize) -> Result<Ran, String> {
     let spec = feature(l, tree, id);
     let began = (l.now)();
     let (attempt, file, err) = attempt_file(l, id, n)?;
-    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(tree, &spec);
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
+        ("KARO_LANE_BATCH", id),
     ];
     let t0 = now_stamp(SystemTime::now());
     let done = in_tree(tree, &["--no-print-directory", "done"], &env);
@@ -301,7 +301,7 @@ fn pushed(
         short(s.d)
     );
     // marked as information: it asks nothing of the session, so it need not wake it
-    let info = l7r_lane::lane_wake::INFO;
+    let info = karo_lane::lane_wake::INFO;
     l.append("owed", &json!({"batch": id, "line": line, info: true}))?;
     Ok(true)
 }
@@ -340,14 +340,14 @@ fn repair(
     let entry = crate::repairs::Entry {
         feature: feature(l, tree, id),
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: id.to_owned(),
         why: why.to_owned(),
         units: units.to_vec(),
         attempt: attempt.to_owned(),
     };
-    let r = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let r = crate::repairs::file(l.common, &karo_gate_core::record::repo::utc_now(), &entry)?;
     Ok(format!(
         "lane: batch {id} (develop's own commits, no hand-in) ended {why} ({said}) - filed as integrate repair {r}, nothing landed: main stays where it is until develop moves"
     ))

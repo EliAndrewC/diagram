@@ -12,7 +12,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::review_record::{self, RULES};
+use karo_records::features::review_record::{self, RULES};
 use serde_json::{json, Map, Value};
 
 use super::super::super::history::History;

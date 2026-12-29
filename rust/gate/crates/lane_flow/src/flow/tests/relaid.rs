@@ -4,9 +4,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_records::features::lookup::{self, At};
-use l7r_records::features::task_turned;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_records::features::lookup::{self, At};
+use karo_records::features::task_turned;
 
 use super::{handed, World, SPEC, STAGING, WORK};
 
@@ -141,14 +141,14 @@ fn a_tree_cut_before_the_move_lands_each_thing_in_its_file() {
     );
     assert_eq!(at(&w, "docs/a.md"), "a\nsee F498/note.md");
     // a command asks the lookup, which knows the file; output stays as it was captured
-    let find = "$(scripts/gates/l7r-gate.sh find F498/note.md)";
+    let find = "$(scripts/gates/karo-gate.sh find F498/note.md)";
     let doc = format!("```sh\nwc {find}\n```\n```\n$ cat {find}\nspecs/498-a/note.md\n```");
     assert_eq!(at(&w, "docs/b.md"), doc);
     let found = lookup::path(At::Rev(&w.root, &tip), "F498/note.md");
     assert_eq!(found.unwrap(), format!("{HOME}/note.md"));
     // a pattern in code reaches a closed feature as an open one
     let code = at(&w, "rust/b.rs");
-    let pattern = l7r_text::regex::build(code.split('"').nth(1).unwrap()).unwrap();
+    let pattern = karo_text::regex::build(code.split('"').nth(1).unwrap()).unwrap();
     for folder in ["open", "closed"] {
         let path = format!("specs/{folder}/features/312-b");
         assert!(pattern.is_match(&path).unwrap(), "{code}");

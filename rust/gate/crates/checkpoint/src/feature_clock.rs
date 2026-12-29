@@ -2,7 +2,7 @@
 // `<git dir>/feature-clock.json`, `{<feature>: {"reopened", ...}}`, where the checkpoint keeps its state too. What a check due by the hour
 // asks: the hourly checkpoint here, and the project's own checks.
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use std::path::Path;
 
 use serde_json::{json, Map, Value};
@@ -27,7 +27,8 @@ const CLOSED: [&str; 2] = ["closed", "done - GM review pending"];
 // PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
 #[must_use]
 pub fn active_feature(root: &Rooted, state: &dyn Fn(&Path) -> String) -> String {
-    let Some(d) = l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader()) else {
+    let Some(d) = karo_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader())
+    else {
         return String::new();
     };
     // a state that cannot be read is "", which is not closed
@@ -51,14 +52,14 @@ pub fn is_event(line: &Value) -> bool {
     !ASIDE.contains(&line.get("ev").and_then(Value::as_str).unwrap_or(""))
 }
 
-// When the feature began in this clone: the first event of `<git dir>/l7r-events/<feature>.jsonl`, or None. Lines of the kinds in
+// When the feature began in this clone: the first event of `<git dir>/karo-events/<feature>.jsonl`, or None. Lines of the kinds in
 // `ASIDE` are passed over; the first other line decides it, and one that cannot be parsed (a blank one, or one not UTF-8) means None.
 // The log can be tens of megabytes and every Agent call asks this, so it is read only as far as that line.
 #[must_use]
 pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
     use std::io::BufRead;
     let path = gitdir(root)?
-        .join("l7r-events")
+        .join("karo-events")
         .join(format!("{feature}.jsonl"));
     let mut log = std::io::BufReader::new(std::fs::File::open(path).ok()?);
     let mut line = Vec::new();
@@ -76,7 +77,7 @@ pub fn first_event(root: &Path, feature: &str) -> Option<f64> {
 // it closed. The answer is kept in the clock under the directory's newest commit, since the walk that finds it is slow.
 // PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
 pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
-    let dir = l7r_gate_core::spec_dir::rel(root, feature);
+    let dir = karo_gate_core::spec_dir::rel(root, feature);
     let newest = git(root, &["log", "-1", "--format=%H", "--", &dir]).unwrap_or_default();
     if newest.is_empty() {
         return None;
@@ -92,7 +93,7 @@ pub fn last_reopening(root: &Path, feature: &str, since: f64) -> Option<f64> {
     let log = git(root, &["log", &walk, "--format=%H %ct", "--", &dir]).unwrap_or_default();
     let top = root.to_string_lossy();
     let at = reopening(&log, since, |h| {
-        l7r_hooks::guards::feature_approval_hooks::at_rev(&top, h, feature).map_or("", |r| r.state)
+        karo_hooks::guards::feature_approval_hooks::at_rev(&top, h, feature).map_or("", |r| r.state)
     });
     if let Some(g) = g {
         let mut clock = read_object(Some(&g.join(CLOCK)));

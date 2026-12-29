@@ -1,14 +1,14 @@
 // The report of time, turns and tokens, over a log and a repository of its own.
 
-use l7r_os::iso::utc;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::utc;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::tests::{put, NOW};
 use super::super::FILE;
 use super::*;
 use crate::measure::shared::samples;
-use l7r_gate_core::ci::fixtures::{git_at as git, put as put_in};
+use karo_gate_core::ci::fixtures::{git_at as git, put as put_in};
 
 fn rows(each: &[Value]) -> Vec<Row> {
     each.iter()
@@ -430,7 +430,7 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
         git(&root, &utc(at), &["add", "-A"]);
         git(&root, &utc(at), &["commit", "-q", "-m", "x"]);
     };
-    l7r_gate_core::ci::fixtures::held(&root, &["-b", "develop"]);
+    karo_gate_core::ci::fixtures::held(&root, &["-b", "develop"]);
     commit(
         NOW - 90_000,
         "- [ ] T1 [kind: local/tooling] one\n- [ ] T2 two\n- [ ] T3 three\n",

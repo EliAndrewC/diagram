@@ -2,15 +2,15 @@
 // room: at the containers' own limit a process is killed, anyone's, and its owner learns of it only then. Nothing is stopped here, since
 // most trees past the cap are compiling, which is their work.
 //
-// A crossing is one sample past the cap after one at or under it. It writes the tree's warning (`l7r_lane_facts::tree_memory`), which the
+// A crossing is one sample past the cap after one at or under it. It writes the tree's warning (`karo_lane_facts::tree_memory`), which the
 // builder's next Bash call prints and removes, and a line of `sampler.log`. While the warning stands unread it follows the tree's
 // peak. Once read it is not written again until the tree has been back under the cap. A warning whose tree no longer has that holder is
 // removed, so no later builder reads it.
 
 use std::collections::BTreeMap;
 
-use l7r_lane_facts::{knobs, tree_memory};
-use l7r_text::builder_pool;
+use karo_lane_facts::{knobs, tree_memory};
+use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::{args_of, pss, utc, Env};

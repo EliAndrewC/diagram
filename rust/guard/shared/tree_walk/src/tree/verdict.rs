@@ -67,7 +67,7 @@ impl Verdict {
 }
 
 // Whether a target writes in main: a `python3 -c` program that only reads (how "read") is no write, nor is one that stands in the mirror's
-// git directory and writes only the project's records there (`cd /diagram/.git && python3 ..` on its own report).
+// git directory and writes only the project's records there (`cd /karo/.git && python3 ..` on its own report).
 // PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside
 fn lands_in_main(t: &Target, main: &str) -> bool {
     let records = || {

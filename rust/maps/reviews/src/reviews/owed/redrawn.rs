@@ -31,8 +31,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::codeid::rust_tokens;
-use l7r_gate_core::difflib::matching_blocks;
+use karo_gate_core::codeid::rust_tokens;
+use karo_gate_core::difflib::matching_blocks;
 use l7r_gate_pool::{Kind, LEGACY};
 
 use super::{found, git, marks, re, Folder, Legends, Tree, Unit, NOT_ELEMENTS};
@@ -686,7 +686,7 @@ pub(super) fn delta_paths(root: &Path, base: &str) -> BTreeSet<String> {
     diff.lines()
         .filter(|p| !p.is_empty())
         .map(str::to_owned)
-        .chain(l7r_base::untracked::under(root, &[]))
+        .chain(karo_base::untracked::under(root, &[]))
         .collect()
 }
 
@@ -705,7 +705,7 @@ fn sides_of(
     paths: &[&str],
     holds: &dyn Fn(&str) -> bool,
 ) -> (Files, Files) {
-    let now: Files = l7r_base::untracked::with_tracked(root, paths)
+    let now: Files = karo_base::untracked::with_tracked(root, paths)
         .unwrap_or_default()
         .into_iter()
         .filter(|p| holds(p))

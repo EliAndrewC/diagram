@@ -3,7 +3,7 @@
 // correct work teaches a session to escape every check:
 //
 // - a GUARD MODULE: a file `rust/guard/src/guards/<name>_hooks.rs` or `_gate.rs`, or the same in the guard's other crates
-//   (`l7r_paths::guard_files::module_dirs`), that git lists as added against the base. A rename (`git diff -M`) is no addition, and a
+//   (`karo_paths::guard_files::module_dirs`), that git lists as added against the base. A rename (`git diff -M`) is no addition, and a
 //   submodule of a guard (`<name>_hooks/x.rs`) belongs to its guard;
 // - a NUMERIC CONSTANT: a module-level `const NAME: <integer, float or Duration type> =` in the tooling (`CONST_SCOPE`) whose name reads as
 //   a threshold's or a knob's (`THRESHOLD_WORDS`, but not a unit's words alone) and is declared nowhere in that scope at the base. Only a
@@ -20,7 +20,7 @@
 //   of them together, so a call moved from a recipe into the push's script adds nothing.
 //
 // Three known misses: a landing phase named through a constant or a variable; a script named through a variable that no plain loop binds
-// (`$1`, a command's output); and what `l7r-gate land` runs, whose gates `STEPS` reads. One known false fire: a script that a landing
+// (`$1`, a command's output); and what `karo-gate land` runs, whose gates `STEPS` reads. One known false fire: a script that a landing
 // script only mentions (a message's `run scripts/x.sh`) reads as called.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -134,7 +134,7 @@ pub(super) enum Head<'a> {
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -144,7 +144,7 @@ fn git(root: &Path, args: &[&str]) -> String {
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.guard_module
 // Is `path` a guard module, as the module doc says?
 pub(super) fn is_guard_module(path: &str) -> bool {
-    let dirs = l7r_paths::guard_files::module_dirs();
+    let dirs = karo_paths::guard_files::module_dirs();
     let Some(file) = dirs.iter().find_map(|dir| path.strip_prefix(dir.as_str())) else {
         return false;
     };
@@ -167,7 +167,7 @@ pub(super) fn is_agent(path: &str) -> bool {
 
 // The constants' scope in the tree at `root`: [`CONST_SCOPE`], and the folders whose packages are the project's own tools.
 fn scope(root: &Path) -> Vec<String> {
-    let names = l7r_project::Names::at(root);
+    let names = karo_project::Names::at(root);
     let own = names.list("tools").into_iter().map(|f| format!("{f}/"));
     let own: Vec<String> = own.collect();
     CONST_SCOPE
@@ -333,7 +333,7 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
         .map(str::to_owned)
         .collect();
     if let Head::Tree = head {
-        added.extend(l7r_base::untracked::under(
+        added.extend(karo_base::untracked::under(
             root,
             &["rust/guard", ".claude/agents"],
         ));
@@ -353,7 +353,7 @@ fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
             let tree = ["ls-tree", "-r", "--name-only", rev, "--"];
             git(root, &[&tree, &scope[..]].concat())
         }
-        None => l7r_base::untracked::with_tracked(root, &scope)
+        None => karo_base::untracked::with_tracked(root, &scope)
             .unwrap_or_default()
             .join("\n"),
     };
@@ -405,7 +405,7 @@ fn file_at(root: &Path, rev: Option<&str>, path: &str) -> String {
 
 // The Makefile at `rev` (None: the working tree), its pieces with it.
 fn makefile_at(root: &Path, rev: Option<&str>) -> String {
-    l7r_text::makefile::text_by(|path| Ok::<_, std::convert::Infallible>(file_at(root, rev, path)))
+    karo_text::makefile::text_by(|path| Ok::<_, std::convert::Infallible>(file_at(root, rev, path)))
         .unwrap_or_default()
 }
 

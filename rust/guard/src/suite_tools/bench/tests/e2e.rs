@@ -5,12 +5,12 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{answer, base, strings, stub};
-use l7r_os::log::quiet;
+use karo_os::log::quiet;
 
 fn exe(path: &Path, body: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     // written by `install`, never this process: a fake it wrote itself can be "Text file busy" when run
-    l7r_os::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
+    karo_os::testkit::write_executable(path, &format!("#!/bin/bash\n{body}\n"));
 }
 
 #[test]
@@ -24,12 +24,12 @@ fn a_baseline_is_the_kept_guard_of_the_ref_and_none_kept_says_which_is() {
     )
     .unwrap();
     // the kept guard refuses one command and corrects the rest; it is asked for by its guard and event
-    let kept = dir.join("kept/l7r-guard");
+    let kept = dir.join("kept/karo-guard");
     exe(&kept, "[ \"$*\" = '--only x-hooks PreToolUse' ] || { echo 'no such guard' >&2; exit 1; }; read -r line; case $line in *two*) exit 2;; esac; echo '{\"updatedInput\": 1}'");
     exe(
         &dir.join("scripts/hooks/lib/tool-source.sh"),
         &format!(
-            "[ \"$1 $2 $3\" = 'kept-at {} l7r-guard' ] || exit 9; [ \"$4\" = held ] || {{ echo 'no kept l7r-guard; the nearest kept is abc' >&2; exit 1; }}; echo '{}'",
+            "[ \"$1 $2 $3\" = 'kept-at {} karo-guard' ] || exit 9; [ \"$4\" = held ] || {{ echo 'no kept karo-guard; the nearest kept is abc' >&2; exit 1; }}; echo '{}'",
             dir.display(),
             kept.display()
         ),
@@ -46,7 +46,7 @@ fn a_baseline_is_the_kept_guard_of_the_ref_and_none_kept_says_which_is() {
     assert_eq!(none.code, 1);
     assert_eq!(
         none.stderr,
-        "hookbench: no kept l7r-guard; the nearest kept is abc\n"
+        "hookbench: no kept karo-guard; the nearest kept is abc\n"
     );
     assert_eq!(
         ask(&["gone", "--against", "held"]).stderr,

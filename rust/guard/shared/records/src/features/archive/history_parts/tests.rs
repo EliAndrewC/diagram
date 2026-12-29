@@ -61,7 +61,7 @@ fn only_a_decision_s_own_history_is_one() {
 // Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
 fn a_part_takes_the_next_number_and_a_history_gone_is_passed_over() {
-    let root = std::env::temp_dir().join(format!("l7r-history-parts-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-history-parts-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&root);
     let d = root.join("docs/process/A_B");
     std::fs::create_dir_all(d.join("history")).unwrap();

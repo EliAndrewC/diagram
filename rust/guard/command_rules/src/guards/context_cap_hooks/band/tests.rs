@@ -7,7 +7,7 @@ use serde_json::Value;
 use super::{At, Band, MAKE};
 
 // The handoff the cap's exit allows in these tests: outside /tmp, so a redirect to it passes as the handoff alone.
-const HANDOFF: &str = "/c/.git/l7r-handoffs/T1-build.md";
+const HANDOFF: &str = "/c/.git/karo-handoffs/T1-build.md";
 
 // Whether `p` is the handoff the cap's exit allows.
 fn is_handoff(p: &str) -> bool {
@@ -33,8 +33,8 @@ fn a_redirect_lands_only_under_tmp_or_in_the_handoff() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for cmd in [
         "make decide F=451 T=T1 > /tmp/t1-decide.log 2>&1",
-        "make builder-checks >/dev/null 2>&1; tail -3 /tmp/claude-1000/-diagram/s/scratchpad/t1.log",
-        "grep -n x /t/a.rs > /tmp/claude-1000/-diagram/s/scratchpad/t1-hits.txt",
+        "make builder-checks >/dev/null 2>&1; tail -3 /tmp/claude-1000/-karo/s/scratchpad/t1.log",
+        "grep -n x /t/a.rs > /tmp/claude-1000/-karo/s/scratchpad/t1-hits.txt",
         "make plan-delta F=451 2>/dev/null | tail -5",
         &format!("grep -c x /t/a.rs >> {HANDOFF}"),
         // a quoted `>` is no redirect
@@ -59,10 +59,10 @@ fn a_redirect_lands_only_under_tmp_or_in_the_handoff() {
         ),
         ("grep '' a > b.rs", "/t/b.rs"),
         ("cd /t && make decide > rust/x.rs", "/t/rust/x.rs"),
-        ("head -1 a >> /tmp/../diagram/x.rs", "/diagram/x.rs"),
+        ("head -1 a >> /tmp/../karo/x.rs", "/karo/x.rs"),
         (
-            "grep -c x a > /c/.git/l7r-handoffs/T2-other.md",
-            "/c/.git/l7r-handoffs/T2-other.md",
+            "grep -c x a > /c/.git/karo-handoffs/T2-other.md",
+            "/c/.git/karo-handoffs/T2-other.md",
         ),
         // a name no one assigns is empty, as bash reads it
         ("grep x a > $NOWHERE/b.rs", "/b.rs"),
@@ -131,7 +131,7 @@ fn each_stop_point_step_is_let_through() {
         "git status --short",
         "git -C /t diff --stat",
         "git --no-pager -c core.pager=cat diff",
-        "cd /t && L7R_BLOCKS=none make plan-delta F=451 > /tmp/t1-delta.log 2>&1; tail -5 /tmp/t1-delta.log",
+        "cd /t && KARO_BLOCKS=none make plan-delta F=451 > /tmp/t1-delta.log 2>&1; tail -5 /tmp/t1-delta.log",
         "make builder-checks CRATE=\"rust/guard\" 2>&1 | grep -E 'FAILED|result' | head -20",
         "make task-add F=451 TITLE=\"the band; found by T1, see `make decide`\"",
         "make decide F=451 T=T1 # then the review",
@@ -289,8 +289,8 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
 #[test]
 fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    use l7r_records::features::archive::plan_parts::{END, MARK};
-    let dir = l7r_os::tempdir::TempDir::new("t82-band-plan");
+    use karo_records::features::archive::plan_parts::{END, MARK};
+    let dir = karo_os::tempdir::TempDir::new("t82-band-plan");
     let tree = dir.path();
     let plan = tree.join("specs/open/features/497-x/plan.md");
     let part = tree.join("specs/open/features/497-x/plan/26-t81-to-t83.md");
@@ -362,7 +362,7 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
 #[test]
 fn an_edit_of_a_task_s_own_file_passes_past_its_header_and_notes_alone() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    let dir = l7r_os::tempdir::TempDir::new("s104-band-own-file");
+    let dir = karo_os::tempdir::TempDir::new("s104-band-own-file");
     let tree = dir.path();
     let write = |at: &str, text: &str| {
         let p = tree.join("specs").join(at);

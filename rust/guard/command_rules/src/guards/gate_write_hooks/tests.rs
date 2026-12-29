@@ -1,4 +1,4 @@
-// The guard on a stand-in `/proc`, with `git` and the gate answering in memory (`l7r_os::testkit`): the gate's tree check says "unseen"
+// The guard on a stand-in `/proc`, with `git` and the gate answering in memory (`karo_os::testkit`): the gate's tree check says "unseen"
 // while the file `unseen` stands in the tree. The suite (`tests/hooks/test-gate-write-hooks.sh`) drives the binary.
 
 use std::path::{Path, PathBuf};
@@ -6,16 +6,16 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, judge, top_of, Ctx};
-use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::{git, launcher, says, unlaunched};
-use l7r_os::tool::UNBUILT;
+use karo_guard_run_state::guards::finished_run_hooks::runs::Procs;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::{git, launcher, says, unlaunched};
+use karo_os::tool::UNBUILT;
 
 struct World {
     top: PathBuf,
     proc: PathBuf,
-    _root: l7r_os::tempdir::TempDir,
+    _root: karo_os::tempdir::TempDir,
 }
 
 // A repository held in memory at `at`.
@@ -31,14 +31,14 @@ fn unseen_by_mark(tree: &Path) {
     });
 }
 
-const GATE: &str = "scripts/gates/l7r-gate.sh";
+const GATE: &str = "scripts/gates/karo-gate.sh";
 
 fn world(tag: &str) -> World {
-    l7r_os::log::quiet();
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
+    karo_os::log::quiet();
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-gate-write-{tag}"));
     let top = root.join("tree");
     std::fs::create_dir_all(top.join("scripts/gates")).unwrap();
-    std::fs::create_dir_all(top.join("l7r/x")).unwrap();
+    std::fs::create_dir_all(top.join("karo/x")).unwrap();
     std::fs::create_dir_all(root.join("proc")).unwrap();
     let t = top.canonicalize().unwrap();
     init(&t);
@@ -138,7 +138,7 @@ fn the_goal_is_a_word_of_its_own() {
 fn nothing_is_refused_with_no_gate_running_here() {
     let w = world("idle");
     assert_eq!(top_of(Path::new("/proc/self")), Path::new("/proc/self"));
-    assert_eq!(top_of(&w.top.join("l7r/x")), w.top);
+    assert_eq!(top_of(&w.top.join("karo/x")), w.top);
     assert!(w.bash("git commit -qm x").is_empty());
     w.make(50, "make", "done", Path::new("/elsewhere"));
     w.make(51, "/usr/bin/python3", "make done", &w.top);
@@ -263,7 +263,7 @@ fn a_commit_in_another_tree_is_not_held() {
         "git commit -qm x".to_owned(),
         "git -C . add -A".to_owned(),
         format!("cd {there} && git -C {top} commit -qm x"),
-        format!("cd {there}; cd {top}/l7r && git add -A"),
+        format!("cd {there}; cd {top}/karo && git add -A"),
         format!("git -C {there} add -A; git commit -qm x"),
         // A place the walk cannot read is held.
         "cd \"$T307_SOMEWHERE\" && git commit -qm x".to_owned(),
@@ -276,16 +276,16 @@ fn a_commit_in_another_tree_is_not_held() {
         let held = refused(&w.bash(&cmd), "while this tree's `make done` runs");
         assert!(held, "{cmd}");
     }
-    let handoff = format!("{top}/.git/l7r-handoffs/T254-a.md");
+    let handoff = format!("{top}/.git/karo-handoffs/T254-a.md");
     assert!(w
         .run("Write", &json!({"file_path": handoff, "content": "x"}))
         .is_empty());
     assert!(refused(
         &w.run(
             "Write",
-            &json!({"file_path": w.file("l7r/x/a.py"), "content": "x"})
+            &json!({"file_path": w.file("karo/x/a.py"), "content": "x"})
         ),
-        "an Write of l7r/x/a.py"
+        "an Write of karo/x/a.py"
     ));
 }
 
@@ -298,7 +298,12 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("into-gated");
     w.make(60, "/usr/bin/make", "done", &w.top);
     // two of the tree's makes, one tree gated
-    w.make(61, "make", "--no-print-directory\0done", &w.top.join("l7r"));
+    w.make(
+        61,
+        "make",
+        "--no-print-directory\0done",
+        &w.top.join("karo"),
+    );
     let pool = w.top.parent().unwrap().join("pool-b1");
     std::fs::create_dir_all(&pool).unwrap();
     let (top, there) = (w.top.display().to_string(), pool.display().to_string());
@@ -308,7 +313,7 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
         format!("git -C {top} commit -qm x"),
         format!("git -C {top} add -A"),
         format!("git -C {top} --config-env a.b=HOME add -A"),
-        format!("cd {top}/l7r && git commit -qm x"),
+        format!("cd {top}/karo && git commit -qm x"),
         format!("make -C {top} tick F=1 T=T1 NOTE=x"),
         format!("cd {top} && make record-checked X=1"),
     ] {
@@ -326,10 +331,10 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
         assert_eq!(from_pool(&cmd), Vec::new(), "{cmd}");
     }
     // A Write into the gated tree from the pool tree is held as a commit is.
-    let write = json!({"file_path": w.file("l7r/x/a.py"), "content": "x"});
+    let write = json!({"file_path": w.file("karo/x/a.py"), "content": "x"});
     let held = refused(
         &w.run_from(&pool, "Write", &write),
-        "an Write of l7r/x/a.py",
+        "an Write of karo/x/a.py",
     );
     assert!(held);
     // From the gated tree, a commit sent into the pool tree passes.
@@ -343,7 +348,7 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
 fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("write-into-gated");
     w.make(60, "/usr/bin/make", "done", &w.top);
-    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    std::fs::write(w.top.join("karo/x/a.py"), "a\n").unwrap();
     let pool = w.top.parent().unwrap().join("pool-t430");
     std::fs::create_dir_all(&pool).unwrap();
     let (top, there) = (w.top.display().to_string(), pool.display().to_string());
@@ -351,20 +356,20 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     std::fs::write(pool.join("b.py"), "a\n").unwrap();
     let from_pool = |tool: &str, input: &Value| w.run_from(&pool, tool, input);
     let sh = |cmd: &str| json!({"command": cmd});
-    let edit = json!({"file_path": w.file("l7r/x/a.py"), "old_string": "a", "new_string": "b"});
-    assert!(refused(&from_pool("Edit", &edit), "an Edit of l7r/x/a.py"));
+    let edit = json!({"file_path": w.file("karo/x/a.py"), "old_string": "a", "new_string": "b"});
+    assert!(refused(&from_pool("Edit", &edit), "an Edit of karo/x/a.py"));
     let nb = json!({"notebook_path": w.file("n.ipynb")});
     let held = refused(
         &from_pool("NotebookEdit", &nb),
         "an NotebookEdit of n.ipynb",
     );
     assert!(held);
-    let a = "l7r/x/a.py";
+    let a = "karo/x/a.py";
     for (cmd, rel) in [
         (format!("echo x > {top}/{a}"), a),
-        (format!("cp /tmp/x {top}/l7r/x/new.py"), "l7r/x/new.py"),
+        (format!("cp /tmp/x {top}/karo/x/new.py"), "karo/x/new.py"),
         (format!("cd {top} && sed -i s/a/b/ {a}"), a),
-        (format!("cd {top}/l7r && rm x/a.py"), a),
+        (format!("cd {top}/karo && rm x/a.py"), a),
         (format!("git -C {top} apply /tmp/p.patch"), "."),
         (
             format!("python3 -c \"open('{top}/{a}','w').write('x')\""),
@@ -378,15 +383,15 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     // the pool tree's own writes, a handoff under the gated tree's `.git`, and a place the walk cannot read pass
     let own = json!({"file_path": pool.join("b.py"), "old_string": "a", "new_string": "b"});
     assert_eq!(from_pool("Edit", &own), Vec::new());
-    let notes = format!("{top}/.git/l7r-handoffs/T430-a.md");
+    let notes = format!("{top}/.git/karo-handoffs/T430-a.md");
     let handoff = json!({"file_path": notes, "content": "x"});
     assert_eq!(from_pool("Write", &handoff), Vec::new());
     for cmd in [
         "echo x > b.py".to_owned(),
         format!("cd {there} && cp /tmp/x b.py"),
-        format!("cp {top}/l7r/x/a.py b.py"),
-        "echo x > \"$T430_SOMEWHERE/l7r/x/a.py\"".to_owned(),
-        "cd \"$T430_SOMEWHERE\" && cp /tmp/x l7r/x/a.py".to_owned(),
+        format!("cp {top}/karo/x/a.py b.py"),
+        "echo x > \"$T430_SOMEWHERE/karo/x/a.py\"".to_owned(),
+        "cd \"$T430_SOMEWHERE\" && cp /tmp/x karo/x/a.py".to_owned(),
         format!("echo x > {top}/.git/t430-scratch"),
     ] {
         assert_eq!(from_pool("Bash", &sh(&cmd)), Vec::new(), "{cmd}");
@@ -460,16 +465,16 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
 fn what_the_gate_does_not_see_passes() {
     let w = world("unseen");
     w.make(60, "gmake", "--no-print-directory\0done", &w.top);
-    std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
-    let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
-    assert!(refused(&w.run("Edit", &edit), "an Edit of l7r/x/m.py"));
+    std::fs::write(w.top.join("karo/x/m.py"), "a a\n").unwrap();
+    let edit = json!({"file_path": w.file("karo/x/m.py"), "old_string": "a", "new_string": "b"});
+    assert!(refused(&w.run("Edit", &edit), "an Edit of karo/x/m.py"));
     assert!(refused(
         &w.bash("git commit -qm x"),
         "a change the gate sees"
     ));
     std::fs::write(w.top.join("unseen"), "").unwrap();
     assert!(w.run("Edit", &edit).is_empty());
-    let all = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b", "replace_all": true});
+    let all = json!({"file_path": w.file("karo/x/m.py"), "old_string": "a", "new_string": "b", "replace_all": true});
     assert!(w.run("Edit", &all).is_empty());
     assert!(w
         .run(
@@ -501,9 +506,9 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     unlaunched(&launcher);
     std::fs::write(&launcher, format!("[ -f {}/unseen ]\n", w.top.display())).unwrap();
     w.make(60, "gmake", "--no-print-directory\0done", &w.top);
-    std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
+    std::fs::write(w.top.join("karo/x/m.py"), "a a\n").unwrap();
     std::fs::write(w.top.join("unseen"), "").unwrap();
-    let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
+    let edit = json!({"file_path": w.file("karo/x/m.py"), "old_string": "a", "new_string": "b"});
     assert!(w.run("Edit", &edit).is_empty());
 }
 
@@ -515,8 +520,8 @@ fn a_gate_not_built_skips_the_tree_check() {
     let w = world("unbuilt");
     launcher(&w.top.join(GATE), |_| says(UNBUILT, ""));
     w.make(60, "gmake", "--no-print-directory\0done", &w.top);
-    std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
-    let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
+    std::fs::write(w.top.join("karo/x/m.py"), "a a\n").unwrap();
+    let edit = json!({"file_path": w.file("karo/x/m.py"), "old_string": "a", "new_string": "b"});
     assert!(w.run("Edit", &edit).is_empty());
     launcher(&w.top.join(GATE), |_| says(1, ""));
     assert!(refused(
@@ -563,7 +568,7 @@ fn a_write_after_many_triggers_is_seen_in_linear_time() {
     let found = within(move || {
         (
             super::GIT_WRITE.is_match(&git).ok(),
-            l7r_base::make::invoked(&make)
+            karo_base::make::invoked(&make)
                 .into_iter()
                 .find(|t| super::MAKE_WRITE.contains(&t.as_str())),
         )
@@ -731,7 +736,7 @@ fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
         "S=/tmp/x && cat >> ${S}/f.md <<'EOF'\ngit commit\nEOF\nmake decide F=1",
         "J=/tmp/j; B=$J/briefs; cat > $B/n.md <<'EOF'\ngit add\nEOF",
         "d=\"/tmp/d\"\ncat > $d/n.txt <<'EOF'\ngit add\nEOF",
-        "R=/tmp/l7r-check/x/REPLY.md; cat > $R <<'EOF'\ngit add\nEOF\nmake claims-checked BUNDLE=/tmp/l7r-check/x 2>&1 | tail -1",
+        "R=/tmp/karo-check/x/REPLY.md; cat > $R <<'EOF'\ngit add\nEOF\nmake claims-checked BUNDLE=/tmp/karo-check/x 2>&1 | tail -1",
         // `cut` and `rm` are quiet beside it: neither runs a file it is handed.
         "S=/tmp/s; cat > $S/d.sh <<'EOF'\ngit add\nEOF\ntail -1 $S/st.log | cut -c1-120",
         "S=/tmp/s; rm -rf $S/x; cat > $S/f.txt <<'EOF'\ngit add\nEOF\ncat $S/f.txt | wc -l",
@@ -788,8 +793,8 @@ mod shell;
 #[test]
 fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
     let w = world("layout");
-    let base = w.top.parent().unwrap().join("diagram");
-    let (main, coordinator, land) = l7r_os::testkit::layout_trees(&base);
+    let base = w.top.parent().unwrap().join("karo");
+    let (main, coordinator, land) = karo_os::testkit::layout_trees(&base);
     for t in [&main, &coordinator, &land] {
         unseen_by_mark(t);
     }
@@ -841,7 +846,7 @@ fn variables_that_double_are_put_in_within_bounds() {
 fn a_command_a_python_program_runs_is_held_as_the_shell_s_is() {
     let w = world("program-command");
     w.make(61, "/usr/bin/make", "done", &w.top);
-    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    std::fs::write(w.top.join("karo/x/a.py"), "a\n").unwrap();
     let py = |body: &str| {
         w.bash(&format!(
             "python3 - <<'PY'\nimport os, subprocess\n{body}\nPY"
@@ -849,16 +854,16 @@ fn a_command_a_python_program_runs_is_held_as_the_shell_s_is() {
     };
     for (body, words) in [
         (
-            "os.system('sed -i s/a/b/ l7r/x/a.py')",
-            "a shell write of l7r/x/a.py",
+            "os.system('sed -i s/a/b/ karo/x/a.py')",
+            "a shell write of karo/x/a.py",
         ),
         (
-            "subprocess.run(['rm', '-r', 'l7r'])",
-            "a shell write of l7r",
+            "subprocess.run(['rm', '-r', 'karo'])",
+            "a shell write of karo",
         ),
         (
-            "os.chdir('l7r')\nfor f in ['x']:\n    subprocess.run(['rm', '-r', f])",
-            "a shell write of l7r/x",
+            "os.chdir('karo')\nfor f in ['x']:\n    subprocess.run(['rm', '-r', f])",
+            "a shell write of karo/x",
         ),
         (
             "subprocess.run(['git', 'commit', '-am', 'x'])",
@@ -870,8 +875,8 @@ fn a_command_a_python_program_runs_is_held_as_the_shell_s_is() {
         assert!(refused(&got, words), "{body}: {got:?}");
     }
     for body in [
-        "os.system('cat l7r/x/a.py')",
-        "subprocess.run(['cp', 'l7r/x/a.py', '/tmp/x'])",
+        "os.system('cat karo/x/a.py')",
+        "subprocess.run(['cp', 'karo/x/a.py', '/tmp/x'])",
         "os.system('git log')",
     ] {
         assert_eq!(py(body), Vec::new(), "{body}");

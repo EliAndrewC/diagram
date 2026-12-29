@@ -16,7 +16,7 @@ fn a_measurement_that_is_none_of_these_is_left_to_the_project() {
 
 #[test]
 fn a_raise_is_exit_one_with_its_words() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("spec-raise");
+    let dir = karo_gate_core::ci::fixtures::no_repo("spec-raise");
     let r = cli(&words(&["374", "open-rows"]), &dir, &dir).unwrap();
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
     assert!(r.stderr.starts_with("measure spec 374 open-rows: "));

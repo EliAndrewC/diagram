@@ -2,16 +2,16 @@
 //
 // `builder-brief-hooks`: a builder is dispatched with the block that `make builder-brief` prints. That command
 // (`rust/gate/crates/task_brief/src/builder_brief.rs`) sizes the brief, takes the pool tree and prints the standing block, whose first
-// line is the marker (`l7r_lane_facts::builder_brief`). Sizing rules that a session has only to remember get broken, and an oversized brief
+// line is the marker (`karo_lane_facts::builder_brief`). Sizing rules that a session has only to remember get broken, and an oversized brief
 // runs its builder out of context, so this guard asks that the marker be there and true.
 //
 // A builder's dispatch is an `Agent` call of a type in `BUILDERS` whose prompt does one of these:
-// - It names a pool tree: a path that a registry holds (`l7r_text::builder_pool`), never a name of the right shape.
+// - It names a pool tree: a path that a registry holds (`karo_text::builder_pool`), never a name of the right shape.
 // - It carries a marker line.
-// - It holds a line opening `STOP POINT` (`l7r_lane_facts::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
+// - It holds a line opening `STOP POINT` (`karo_lane_facts::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
 //   tree names no pool tree, and that line gives it away.
 // A dispatch of any other type is never judged as a builder's. Nor is the claims round's, whose prompt opens `Run the claims round`
-// (`l7r_lane_facts::builder_brief::claims_round`): it names the builder's tree in order to read it.
+// (`karo_lane_facts::builder_brief::claims_round`): it names the builder's tree in order to read it.
 //
 // Refused, each with the command or the step that puts it right:
 // - No `BUILDER-BRIEF` line of its own. A sentence that mentions the marker is no marker.
@@ -57,17 +57,17 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use l7r_base::escape::{enough, given};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::knobs;
-use l7r_lane_facts::knobs::Reuse;
-use l7r_lane_facts::{builder_brief, builder_brief::Marker, builder_brief::KINDS};
-use l7r_lane_facts::{launched, launched::Launch};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::builder_pool::{self, Tree};
-use l7r_text::layout;
+use karo_base::escape::{enough, given};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_lane_facts::knobs;
+use karo_lane_facts::knobs::Reuse;
+use karo_lane_facts::{builder_brief, builder_brief::Marker, builder_brief::KINDS};
+use karo_lane_facts::{launched, launched::Launch};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::builder_pool::{self, Tree};
+use karo_text::layout;
 
 pub const GUARD: Guard = Guard {
     name: "builder-brief-hooks",
@@ -83,7 +83,7 @@ const BUILDERS: [&str; 4] = ["", "general-purpose", "claude", builder_brief::AGE
 const TOKEN: &str = "BUILDER_BRIEF_OK";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The escape on a line of its own, its reason captured.
@@ -333,7 +333,7 @@ fn judge(m: Marker, text: &str, pool: &[Tree]) -> Said {
     if !KINDS.contains(&m.kind.as_str()) {
         return Said::Kind(m);
     }
-    let most = l7r_lane_facts::knobs::jobs_max_at(&m.tree);
+    let most = karo_lane_facts::knobs::jobs_max_at(&m.tree);
     if m.jobs > most {
         return Said::Jobs(m, most);
     }

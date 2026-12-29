@@ -37,7 +37,7 @@ fn keyed(
     git(&side, &["commit", "-qm", &format!("{detail}: a hand-in")]);
     let sha = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &sha]);
-    let mut line = serde_json::json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
+    let mut line = serde_json::json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "done", "tree": "t",
         "detail": detail, "commit": sha, "base": "staged"});
     match repair_of {
         Some(r) => line["repair_of"] = serde_json::json!(r),
@@ -46,7 +46,7 @@ fn keyed(
     if !built_on.is_empty() {
         line["built_on"] = serde_json::json!(built_on);
     }
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&line.to_string());
     text.push('\n');
@@ -159,7 +159,7 @@ fn a_dependent_whose_base_held_the_revert_or_whose_repair_was_mooted_does_not_wa
     assert!(step_once(&w));
     assert_eq!(w.tip(DEVELOP), e);
     // T58's repair answered moot (make repair-moot): T62 no longer waits, and runs - red here, so ejected
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap();
     text.push_str("{\"event\":\"moot\",\"repair_of\":\"r1\",\"moot\":\"withdrawn by hand\"}\n");
     std::fs::write(&log, text).unwrap();
@@ -178,7 +178,7 @@ fn a_dependency_held_for_the_arbiter_is_answered_by_a_moot_of_its_change() {
     let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
     assert!(step_once(&w));
     // the tripwire's hold: the eject line names no repair, the trigger it waits on instead
-    let lane = w.common.join("l7r-lane/lane.jsonl");
+    let lane = w.common.join("karo-lane/lane.jsonl");
     let text = std::fs::read_to_string(&lane).unwrap().replace(
         "\"repair\":\"r1\"",
         "\"repair\":null,\"arbiter\":\"ask:lane-77-T58\"",
@@ -228,7 +228,7 @@ fn a_repair_handed_in_red_and_ejected_answers_nothing_and_the_dependent_waits_on
 
 // `lines` appended to the lane's log.
 fn logged(w: &World, lines: &[Value]) {
-    let log = w.common.join("l7r-lane/lane.jsonl");
+    let log = w.common.join("karo-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     for l in lines {
         text.push_str(&format!("{l}\n"));
@@ -360,7 +360,7 @@ fn an_ejected_repair_answered_moot_answers_the_wait() {
         } else {
             moot["repair_of"] = serde_json::json!("r2");
         }
-        let log = w.common.join(l7r_text::names::POOL_LOG);
+        let log = w.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap();
         std::fs::write(&log, format!("{text}{moot}\n")).unwrap();
         assert!(step_once(&w), "by change: {by_change}");
@@ -668,7 +668,7 @@ fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
         ("declared", "docs/process/approach-checklist.md"),
     ] {
         let w = world(&format!("waits-documents-{tag}"));
-        let manifest = "[package]\nname = \"r\"\n\n[package.metadata.l7r]\nreads = [\".\", \"docs/process/approach-checklist.md\"]\n";
+        let manifest = "[package]\nname = \"r\"\n\n[package.metadata.karo]\nreads = [\".\", \"docs/process/approach-checklist.md\"]\n";
         hand(&w, "T57", &[("rust/r/Cargo.toml", manifest)], &[]);
         let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
         step_once(&w);
@@ -684,7 +684,7 @@ fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
 // The pool's log with the `built_on` lists of the hand-ins `apart` in the lists' own file and out of their lines, as a writer of the
 // second form (`lane_log::built`) leaves it.
 pub(super) fn lists_apart(w: &World, apart: &[&String]) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let (mut lines, mut lists) = (String::new(), String::new());
     for l in std::fs::read_to_string(&log).unwrap().lines() {
         let mut line: serde_json::Value = serde_json::from_str(l).unwrap();
@@ -695,7 +695,7 @@ pub(super) fn lists_apart(w: &World, apart: &[&String]) {
         lines += &format!("{line}\n");
     }
     std::fs::write(&log, lines).unwrap();
-    std::fs::write(w.common.join(l7r_text::names::POOL_BUILT), lists).unwrap();
+    std::fs::write(w.common.join(karo_text::names::POOL_BUILT), lists).unwrap();
 }
 
 // The same dependents of an ejected change wait whether each one's list stands in its `done` line, in the lists' own file, or one in each:

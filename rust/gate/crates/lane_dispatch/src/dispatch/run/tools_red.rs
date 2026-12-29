@@ -20,11 +20,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land_base::branches::short;
-use l7r_lane::lane_log::{ejected, write, MOOT};
-use l7r_lane::lane_wake::INFO;
-use l7r_lane::repair_type::TOOLS_BATCH;
-use l7r_queue::builder_queue::repairs::{self, INTEGRATE};
+use karo_gate_land_base::branches::short;
+use karo_lane::lane_log::{ejected, write, MOOT};
+use karo_lane::lane_wake::INFO;
+use karo_lane::repair_type::TOOLS_BATCH;
+use karo_queue::builder_queue::repairs::{self, INTEGRATE};
 use serde_json::{json, Value};
 
 use crate::tier::{self, DEVELOP_RED};
@@ -206,7 +206,7 @@ fn failed(common: &Path, now: &str, tip: &str, good: &str, f: &Failed) -> Result
 
 // `develop`'s `tip` builds: the repair `id`, where it is still open, answered moot and said. False while a builder holds it.
 fn closed(common: &Path, now: &str, tip: &str, id: &str) -> Result<bool, String> {
-    let held = l7r_text::builder_pool::read(common);
+    let held = karo_text::builder_pool::read(common);
     if held.iter().any(|t| t.tasks.iter().any(|k| k == id)) {
         return Ok(false);
     }
@@ -228,7 +228,7 @@ fn closed(common: &Path, now: &str, tip: &str, id: &str) -> Result<bool, String>
 // A line, an entry or a file that could not be written.
 pub fn look(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Result<(), String> {
     let home = || PathBuf::from(env("HOME").unwrap_or_default()).join(".cache/l7r-tools");
-    let tools = env("L7R_TOOLS_DIR").map_or_else(home, PathBuf::from);
+    let tools = env("KARO_TOOLS_DIR").map_or_else(home, PathBuf::from);
     let (stamp, built) = (tools.join("failed"), tools.join("good/commit"));
     let dir = common.join(log::DIR);
     let file = dir.join(SEEN);
@@ -248,13 +248,13 @@ pub fn look(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> R
     if same && !due {
         return Ok(());
     }
-    let clone = l7r_text::layout::Layout::from_common(common).switch_home();
+    let clone = karo_text::layout::Layout::from_common(common).switch_home();
     if first(&tools.join("on")) != clone.to_string_lossy() {
         return Ok(());
     }
     if same {
         let _ = std::fs::remove_file(&stamp);
-        l7r_gate_land_base::tools_look::check(common);
+        karo_gate_land_base::tools_look::check(common);
         return Ok(());
     }
     let good = first(&built);

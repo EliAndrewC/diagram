@@ -47,8 +47,8 @@ stat -f -c %T "$TMPDIR" > "$out/fs"
 touch "$TMPDIR/ro" && chmod 444 "$TMPDIR/ro"
 (echo x > "$TMPDIR/ro") 2>/dev/null && echo wrote > "$out/ro" || echo refused > "$out/ro"
 rm -f "$TMPDIR/ro"
-mkdir -p "$TMPDIR/l7r-tmp/l7r-left" "$TMPDIR/l7r-test-scratch/x"
-touch "$TMPDIR/l7r-leak"
+mkdir -p "$TMPDIR/karo-tmp/karo-left" "$TMPDIR/karo-test-scratch/x"
+touch "$TMPDIR/karo-leak"
 exit 3
 "#;
 
@@ -80,7 +80,7 @@ fn a_run_on_the_tmpfs_is_its_own_uid_a_read_only_file_holds_and_the_leak_pin_see
         .file_name()
         .unwrap()
         .to_string_lossy()
-        .starts_with("l7r-rust-tests-x-"));
+        .starts_with("karo-rust-tests-x-"));
     assert!(!tmpfs::listing(&at).exists());
     let read = |f: &str| std::fs::read_to_string(work.join(f)).unwrap();
     let read = |f: &str| read(f).trim().to_owned();
@@ -92,7 +92,7 @@ fn a_run_on_the_tmpfs_is_its_own_uid_a_read_only_file_holds_and_the_leak_pin_see
     // the program's own exit kept through the wrap and past the leak pin's red
     assert_eq!(done.code, 3);
     let said = &done.stderr;
-    let line = "the tests left 2 entries in their TMPDIR, which they must remove: l7r-leak, l7r-tmp/l7r-left";
+    let line = "the tests left 2 entries in their TMPDIR, which they must remove: karo-leak, karo-tmp/karo-left";
     assert!(said.contains(line), "{said}");
     assert!(!at.exists());
 }
@@ -109,12 +109,12 @@ fn a_clean_run_on_the_tmpfs_is_green_and_its_exit_is_the_program_s() {
     let done = leak_checked(&t, &manifest, |tests| {
         let mut env = BTreeMap::new();
         tests_tmp(&mut env, tests);
-        let script = "mkdir \"$TMPDIR/l7r-tmp\"; echo \"$TMPDIR\"; exit 0".to_owned();
+        let script = "mkdir \"$TMPDIR/karo-tmp\"; echo \"$TMPDIR\"; exit 0".to_owned();
         run_in(None, "sh", &["-c".to_owned(), script], &env)
     });
     assert_eq!(done.code, 0, "{}", done.stderr);
     let used = done.stdout.trim();
-    assert!(used.contains("/l7r-rust-tests-y-"), "{used}");
+    assert!(used.contains("/karo-rust-tests-y-"), "{used}");
 }
 
 // A crate's `cargo test` through the checks, the tmpfs on: the fake cargo itself runs in the namespace, on the tmpfs.
@@ -123,7 +123,7 @@ fn a_crate_s_test_run_goes_on_the_tmpfs_and_a_leak_there_fails_it() {
     let (root, a, _) = two_crates();
     let world = world_with(
         &root,
-        "stat -f -c %T \"$TMPDIR\" > \"$(dirname \"$0\")/fs\"; touch \"$TMPDIR/l7r-cargo-leak\"\nexit 0",
+        "stat -f -c %T \"$TMPDIR\" > \"$(dirname \"$0\")/fs\"; touch \"$TMPDIR/karo-cargo-leak\"\nexit 0",
     )
     .map(|w| World { tmpfs: real(), ..w });
     let done = check(&world, "test", &a, false);
@@ -132,7 +132,7 @@ fn a_crate_s_test_run_goes_on_the_tmpfs_and_a_leak_there_fails_it() {
     assert_eq!(done.code, 1);
     let (said, line) = (
         &done.stderr,
-        "left 1 entry in their TMPDIR, which they must remove: l7r-cargo-leak",
+        "left 1 entry in their TMPDIR, which they must remove: karo-cargo-leak",
     );
     assert!(said.contains(line), "{said}");
 }

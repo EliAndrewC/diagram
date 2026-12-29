@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 // A comment, a string or a character is one token, so that nothing is read inside it; then a word, `::`, and
 // the marks that this reading asks for: there are over ten million others.
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r###"(?s)//[^\n]*|/\*.*?\*/|\bb?r"[^"]*"|\bb?r#".*?"#|\bb?r##".*?"##|"(?:\\.|[^"\\])*"|'(?:\\[^\n]+?|[^'\\\n])'|\w+|::|[{}(\[;,*=<>]"###,
     )
     .expect("a fixed pattern")

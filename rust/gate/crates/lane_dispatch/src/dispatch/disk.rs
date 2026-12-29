@@ -11,7 +11,7 @@
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 
 use crate::locks::knob;
 
@@ -21,12 +21,12 @@ pub const CHECK_S: f64 = 60.0;
 // GUESS knob: the seconds between two sweeps; 0 starts none.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub const EVERY_S: f64 = 3600.0;
-pub const EVERY_KNOB: &str = "L7R_SWEEP_EVERY_S";
+pub const EVERY_KNOB: &str = "KARO_SWEEP_EVERY_S";
 // GUESS knob: below this many gigabytes free a sweep is started at once. The disk fell by 14 GB in 40 minutes on 2026-12-24, so this
 // leaves over an hour before the floor at which a gate refuses to start (15 GB).
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub const LOW_GB: f64 = 40.0;
-pub const LOW_KNOB: &str = "L7R_SWEEP_LOW_GB";
+pub const LOW_KNOB: &str = "KARO_SWEEP_LOW_GB";
 // GUESS: the least seconds between two starts, however short the disk.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub const AGAIN_S: f64 = 600.0;
@@ -52,14 +52,14 @@ fn free(dir: &Path) -> Option<f64> {
     text.lines().last()?.trim().parse().ok()
 }
 
-// The guard that sweeps: the shared tools' running build (`l7r_os::kept_build`), else the one beside the runner's own `exe`.
+// The guard that sweeps: the shared tools' running build (`karo_os::kept_build`), else the one beside the runner's own `exe`.
 fn guard(exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
     let set = |k: &str| env(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    let tools = set("L7R_TOOLS_DIR").or_else(|| Some(set("HOME")?.join(".cache/l7r-tools")));
+    let tools = set("KARO_TOOLS_DIR").or_else(|| Some(set("HOME")?.join(".cache/l7r-tools")));
     tools
-        .map(|t| l7r_os::kept_build::link(&t).join("l7r-guard"))
+        .map(|t| karo_os::kept_build::link(&t).join("karo-guard"))
         .into_iter()
-        .chain([exe.with_file_name("l7r-guard")])
+        .chain([exe.with_file_name("karo-guard")])
         .find(|p| p.is_file())
 }
 

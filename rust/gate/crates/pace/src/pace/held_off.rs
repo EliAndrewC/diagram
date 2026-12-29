@@ -11,9 +11,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_os::iso::parse;
-use l7r_records::features::task_view::FOLDED;
-use l7r_text::names::{is_key, lane_dir, LANE_LOG, POOL_LOG};
+use karo_os::iso::parse;
+use karo_records::features::task_view::FOLDED;
+use karo_text::names::{is_key, lane_dir, LANE_LOG, POOL_LOG};
 use serde_json::Value;
 
 use super::finished::{self, branch, closings, Closings, Done};

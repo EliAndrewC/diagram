@@ -64,7 +64,7 @@ fn row(v: &Value) -> Ratchet {
 // The row for `target`, if the table holds one.
 pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
     let data: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_text::settings_dir::at(root, TABLE)).ok()?,
+        &std::fs::read_to_string(karo_text::settings_dir::at(root, TABLE)).ok()?,
     )
     .ok()?;
     data.get(target).map(row)
@@ -251,7 +251,7 @@ fn workers_of(setting: Option<String>) -> usize {
     setting.and_then(|w| w.parse().ok()).unwrap_or(6)
 }
 
-// `l7r-gate measure ratchet <target> <seconds> [median] [scope] [runs] | <target> <seconds> --built <dir> <epoch> | --calibrate [workers]`.
+// `karo-gate measure ratchet <target> <seconds> [median] [scope] [runs] | <target> <seconds> --built <dir> <epoch> | --calibrate [workers]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let workers = workers_of(std::env::var("XDIST_WORKERS").ok());

@@ -1,19 +1,19 @@
-// `l7r-gate measure pre-review` (`make pre-review-figures`): the five figures by which the builder pre-review trial is judged
+// `karo-gate measure pre-review` (`make pre-review-figures`): the five figures by which the builder pre-review trial is judged
 // (`docs/process/BUILDER_PRE_REVIEW/`): (1) follow-up tasks filed a landed change, (2) tier-review findings a landed change, (3) changes
 // reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task. They are read over the `--hours` before `--until`
 // and over the last `--last` changes landed before it.
 //
 // THE METHOD AND THE UNITS are the baseline's, so that a check-in's figures can be set beside it: `record.md` and `results.txt` in
 // `docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`.
-// - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/l7r-lane/lane.jsonl`) before `--until`; its feature and
+// - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/karo-lane/lane.jsonl`) before `--until`; its feature and
 //   tasks are its subject's opening `<feature> T<n>[,T<m>]`, else the last `(<feature> T<n>...` in it.
 // - (1) counts, for each change, the boxes its builder filed (the `+- [ ] T<n>` lines its `specs/open/features/*/tasks.md` diff adds) and its carried
-//   findings (a `finding` of `l7r-lane/findings.jsonl` naming the change with a `deferred` line). It is also given by kind (`kinds.rs`):
+//   findings (a `finding` of `karo-lane/findings.jsonl` naming the change with a `deferred` line). It is also given by kind (`kinds.rs`):
 //   each change under the kind tag its tasks carry, beside the kind's expected rate.
 // - (2) counts the `finding` lines that name the change.
 // - (3) is the changes over the window's hours, and over the last changes' span from the first landing to the last (N-1 over it), each
 //   cut to 2 places as the baseline's `bc` cut it.
-// - (4) and (5): a BUILDER is a transcript under a `-diagram*` project of `--projects` whose first user prompt carries a `BUILDER-BRIEF
+// - (4) and (5): a BUILDER is a transcript under a `-karo*` project of `--projects` whose first user prompt carries a `BUILDER-BRIEF
 //   <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it. Its wall minutes are its last
 //   timestamp less its first, to the second, cut to a tenth; its tokens are `measure spent`'s fold. A TASK's figure sums its builders by
 //   the brief's `<feature> <tasks>`; a `fixup` builder is a batch's and is left out of the task rows.
@@ -31,11 +31,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
-use l7r_gate_core::scatter;
-use l7r_records::features::task_diff;
-use l7r_text::names::STANDALONE;
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
+use karo_gate_core::scatter;
+use karo_records::features::task_diff;
+use karo_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::events::re;
@@ -66,7 +66,7 @@ static CLOSES: LazyLock<Regex> =
     LazyLock::new(|| re(r"\(((?:[0-9]{3} T|standalone S)[0-9]+[a-z]?(?:[,-][ST]?[0-9]+[a-z]?)*)"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[ \] [ST][0-9]+"));
 
-const USAGE: &str = "usage: l7r-gate measure pre-review --common <git common dir> [--until <ISO UTC>|now] [--hours 168] [--last 60] [--start <ISO UTC>] [--out <dir>]\n";
+const USAGE: &str = "usage: karo-gate measure pre-review --common <git common dir> [--until <ISO UTC>|now] [--hours 168] [--last 60] [--start <ISO UTC>] [--out <dir>]\n";
 
 // A landed change, read.
 #[derive(Clone)]
@@ -93,7 +93,7 @@ struct Ask {
     start: Option<f64>,
 }
 
-// `l7r-gate measure pre-review ...`: `root` the tree git reads each change in, `projects` the transcripts' directory.
+// `karo-gate measure pre-review ...`: `root` the tree git reads each change in, `projects` the transcripts' directory.
 #[must_use]
 pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
     let specs = [
@@ -128,12 +128,12 @@ pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     let common = PathBuf::from(p.text("--common", ""));
-    let Ok(lane) = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")) else {
+    let Ok(lane) = std::fs::read_to_string(common.join("karo-lane/lane.jsonl")) else {
         return reply(
             String::new(),
             format!(
                 "measure pre-review: no lane log at {}\n",
-                common.join("l7r-lane/lane.jsonl").display()
+                common.join("karo-lane/lane.jsonl").display()
             ),
             1,
         );
@@ -145,8 +145,9 @@ pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
         last: last.unwrap_or(LAST),
         start,
     };
-    let findings =
-        jsonl(&std::fs::read_to_string(common.join("l7r-lane/findings.jsonl")).unwrap_or_default());
+    let findings = jsonl(
+        &std::fs::read_to_string(common.join("karo-lane/findings.jsonl")).unwrap_or_default(),
+    );
     let builders = builders::read(projects, ask.from.min(start.unwrap_or(f64::MAX)), ask.until);
     let out = p.has("--out").then(|| PathBuf::from(p.text("--out", "")));
     // a task's first brief is read from every transcript, however old, where a sample is asked: from the window's alone, a task begun
@@ -208,7 +209,7 @@ fn in_sample(named: Option<&str>, first: &BTreeMap<String, f64>, start: Option<f
 
 // The change `sha`'s subject's feature and tasks, and the boxes its `tasks.md` diff adds.
 fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
-    let shown = l7r_os::spawn::output(
+    let shown = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)

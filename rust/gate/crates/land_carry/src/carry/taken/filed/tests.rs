@@ -4,8 +4,8 @@
 use std::path::Path;
 
 use crate::held::repo;
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::TASKS;
 
 use super::{held, open_plan_at};
 

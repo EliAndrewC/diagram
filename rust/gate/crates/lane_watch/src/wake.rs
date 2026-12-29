@@ -1,9 +1,9 @@
-// `l7r-gate lane wait`, behind `make lane-wait`: the coordinating session's wake-up. The session runs it in the background and ends
+// `karo-gate lane wait`, behind `make lane-wait`: the coordinating session's wake-up. The session runs it in the background and ends
 // its turn; the command exits once the lane owes the session something, and that exit wakes the session.
 //
 // It blocks until the lane's log holds an `owed` line past the read mark - a repair to hand out, an arbiter to ask - then prints
 // those lines, moves the mark and exits 0. It has no time limit of its own, because a wake with nothing to do costs the session a
-// turn. The mark is `l7r_lane::lane_wake`'s, which the prompt hook (`clone-sync-hooks`) reads too, so a wait killed early loses
+// turn. The mark is `karo_lane::lane_wake`'s, which the prompt hook (`clone-sync-hooks`) reads too, so a wait killed early loses
 // nothing and a line the prompt showed is not shown again.
 //
 // Some faults leave no `owed` line, because what would write one is dead, hung or held, or writes only lines that owe nothing. The
@@ -20,29 +20,29 @@
 //   first two is said. But the Stop rule and the prompt speak only when the session takes a turn, so a forgotten hold would leave
 //   the work waiting with nothing to wake anyone.
 // - A repair no builder holds ([`promotion`]). Promotion idle is the watchdog's to say (`crate::watchdog::idle`).
-// - The heartbeat (`l7r_lane::lane_wake::heartbeat`), asked last: the lane's work has waited too long to reach `develop`, whatever
+// - The heartbeat (`karo_lane::lane_wake::heartbeat`), asked last: the lane's work has waited too long to reach `develop`, whatever
 //   the cause. It is said again each time the limit passes, for as long as the stall lasts.
 //
 // A batch that is parked, by the `validation` switch or by the runner on an error, is silent on purpose and is no stall.
 //
 // Three things change what ends the wait:
 //
-// - An `owed` line marked `info` (`l7r_lane::lane_wake::INFO`), such as a landed batch, asks nothing of the session and ends no
+// - An `owed` line marked `info` (`karo_lane::lane_wake::INFO`), such as a landed batch, asks nothing of the session and ends no
 //   wait. It goes in no wake at all: it stands in the lane's log.
 // - Some wakes come from outside the lane's log ([`outside`]): an owed item come due, a pick newly offered, the lane drained.
 // - While the runner works through a run list on its own, most lines are held back until one needs the session ([`quiet`]).
 //
-// The command line must stay exactly `<dir>/l7r-gate lane wait`, its settings read from the environment, because the stall watchdog
+// The command line must stay exactly `<dir>/karo-gate lane wait`, its settings read from the environment, because the stall watchdog
 // recognizes a running wait by it (`waits_on_lane` in `rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs`).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_hold::Hold;
-use l7r_lane::lane_wake::{heartbeat, INFO};
-use l7r_lane::owed_due;
+use karo_gate_core::Reply;
+use karo_lane::lane_hold::Hold;
+use karo_lane::lane_wake::{heartbeat, INFO};
+use karo_lane::owed_due;
 use serde_json::json;
 
 use crate::lines::{STOPPED, UNPARKED};
@@ -65,7 +65,7 @@ pub mod step;
 pub const WAIT_POLL_S: f64 = 5.0;
 // GUESS knob (`LANE_STALL_S`): how long a live runner's open batch may write no line before the wait says it stalled. 45 minutes is
 // 1.6 times the slowest honest attempt measured, 28.5 minutes. A hung test is ended sooner by the checks' own ceiling
-// (`L7R_RUST_CEILING_MS`, 15 minutes), so this one is for what that ceiling does not end: a build, a claims round, a push.
+// (`KARO_RUST_CEILING_MS`, 15 minutes), so this one is for what that ceiling does not end: a build, a claims round, a push.
 pub const STALL_S: f64 = 45.0 * 60.0;
 // GUESS knob (`LANE_FIXUP_STALL_S`): how long an open batch may await its fix-up builder's commit before the wait says so, once.
 // Such a batch is waiting, not stalled, so neither [`STALL_S`] nor a dead runner's line covers it. It needs a limit because the
@@ -95,7 +95,7 @@ pub struct Wait<'a> {
     pub fixup_stall_s: f64,
     // `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the session.
     pub hold_s: f64,
-    // `l7r_lane::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S`: how long the lane's work may wait to reach
+    // `karo_lane::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S`: how long the lane's work may wait to reach
     // `develop` before the wait says so, and says it again.
     pub heartbeat_s: f64,
     // [`SETTLE_S`], or its knob `LANE_APPEND_SETTLE_S`.
@@ -115,7 +115,7 @@ pub struct Wait<'a> {
     // Gives the `origin/main` tip the lane is idle over, none where it is not idle ([`drained::idle`]); none in a test that does not
     // ask it.
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
-    // The briefs of the session's agents at work, whose owed items are left to them (`l7r_lane::owed_due::due_idle`).
+    // The briefs of the session's agents at work, whose owed items are left to them (`karo_lane::owed_due::due_idle`).
     pub briefs: &'a dyn Fn() -> Vec<String>,
     // The repairs no builder holds ([`promotion`]); none in a test that does not ask it.
     pub promotion: Option<promotion::Watch<'a>>,
@@ -158,7 +158,7 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
 // the same way, so it counts from that move.
 #[must_use]
 pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
-    let at = |l: &serde_json::Value| l7r_os::iso::parse(l["utc"].as_str()?);
+    let at = |l: &serde_json::Value| karo_os::iso::parse(l["utc"].as_str()?);
     let open = log::batches(lane).pop().filter(Batch::open)?;
     // a batch awaiting its fix-up is waiting, not silent, and has a bound of its own ([`awaiting`])
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
@@ -182,7 +182,7 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
 pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64, String)> {
     let open = log::batches(lane).pop()?;
     let asked = open.lines.iter().rposition(|l| l["event"] == "fixup")?;
-    let from = l7r_os::iso::parse(open.lines[asked]["utc"].as_str()?)?;
+    let from = karo_os::iso::parse(open.lines[asked]["utc"].as_str()?)?;
     let told = open.lines[asked..].iter().any(|l| l["why"] == STALLED);
     let repair = open.lines[asked]["repair"].as_str().unwrap_or_default();
     (open.state == log::BatchState::Fixing && now - from >= bound && !told)
@@ -369,7 +369,7 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
         .map(|l| {
             l["appended"]
                 .is_array()
-                .then(|| l7r_os::iso::parse(l["utc"].as_str()?))
+                .then(|| karo_os::iso::parse(l["utc"].as_str()?))
                 .flatten()
         })
         .collect::<Option<Vec<f64>>>()
@@ -380,8 +380,8 @@ fn settling(common: &Path, now: f64, settle: f64) -> bool {
 // The `owed` lines of `common` past the read mark that ask something of the session, the mark not moved; none where the lane has no
 // log.
 fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
-    let d = l7r_text::names::lane_dir(common);
-    let Some((unread, _)) = l7r_lane::lane_wake::past_mark(&d) else {
+    let d = karo_text::names::lane_dir(common);
+    let Some((unread, _)) = karo_lane::lane_wake::past_mark(&d) else {
         return Vec::new();
     };
     let lines: Vec<serde_json::Value> = String::from_utf8_lossy(&unread)
@@ -402,7 +402,7 @@ fn unread_owed(common: &Path) -> Vec<serde_json::Value> {
             l["event"] == "owed"
                 && l[heartbeat::SHOWN] != true
                 && l[INFO] != true
-                && l[l7r_lane::lane_wake::agent::MOVED] != true
+                && l[karo_lane::lane_wake::agent::MOVED] != true
         })
         .cloned()
         .collect()
@@ -435,7 +435,7 @@ const MOVES: [&str; 14] = [
 fn moving(lane: &[serde_json::Value], now: f64, bound: f64) -> bool {
     lane.iter()
         .filter(|l| l["event"].as_str().is_some_and(|e| MOVES.contains(&e)))
-        .filter_map(|l| l7r_os::iso::parse(l["utc"].as_str()?))
+        .filter_map(|l| karo_os::iso::parse(l["utc"].as_str()?))
         .any(|t| now - t < bound)
 }
 
@@ -459,7 +459,7 @@ pub fn due_line(id: usize, item: &str) -> String {
 // The wakes that come from outside the lane's log. Without them the session can sleep for hours while work it could start stands
 // ready, since the log says nothing of any of them. They are printed as the wait's own lines and never written to the log:
 //
-// - An open item of the owed list come due since the wait started that no running work takes on (`l7r_lane::owed_due`). One already due at
+// - An open item of the owed list come due since the wait started that no running work takes on (`karo_lane::owed_due`). One already due at
 //   the start is left out: the session has seen it, and the Stop rule names it. `owed` holds those items and each one said since, in their
 //   words, so that a step after this one says an item again only where it was given new words or a new time.
 // - A pick that `make builder-next` newly offers with no builder in flight, once it has stood a while ([`offer`]).
@@ -526,7 +526,7 @@ pub fn gave_up(full: &[serde_json::Value]) -> Option<serde_json::Value> {
 fn owe(common: &Path, fields: &serde_json::Value) -> Result<(), String> {
     log::append(
         common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         "owed",
         fields,
     )
@@ -545,7 +545,7 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
     let Some(mut fields) = w.heartbeat.map_or_else(own, |asked| asked()) else {
         return Ok(false);
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     // a lane whose log still moves is working, and promotion under a hold of its own rests by choice: the line is kept but wakes no one
     if moving(all, (w.now)(), w.stall_s) || stopped(w.common) {
         fields[INFO] = json!(true);
@@ -559,10 +559,10 @@ fn beat(w: &Wait, all: &[serde_json::Value], full: &[serde_json::Value]) -> Resu
 // one. A pause of the pool is no such hold, since it stops handouts and not the lane.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(crate) fn stopped(common: &Path) -> bool {
-    l7r_lane::deliberate::held(common, l7r_lane::deliberate::Tier::Promotion)
+    karo_lane::deliberate::held(common, karo_lane::deliberate::Tier::Promotion)
 }
 
-// `l7r-gate lane wait`: [`wait`] over the live clone, its lines printed and exit 0. A knob that is no number is refused with exit 2,
+// `karo-gate lane wait`: [`wait`] over the live clone, its lines printed and exit 0. A knob that is no number is refused with exit 2,
 // and a line it could not write is exit 1.
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
@@ -615,14 +615,14 @@ pub fn live<R>(
     f: &mut dyn FnMut(&Wait) -> R,
 ) -> Result<R, String> {
     // a log is parsed on several threads, and each new thread's own arena would keep what its part took
-    l7r_os::arena::cap();
+    karo_os::arena::cap();
     let knobs = locks::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
         Ok((
             poll,
             locks::knob(env, "LANE_DEAD_GRACE_S", DEAD_GRACE_S)?,
             locks::knob(env, "LANE_STALL_S", STALL_S)?,
             locks::knob(env, "LANE_FIXUP_STALL_S", FIXUP_STALL_S)?,
-            locks::knob(env, "LANE_HOLD_STALE_S", l7r_lane::lane_hold::STALE_S)?,
+            locks::knob(env, "LANE_HOLD_STALE_S", karo_lane::lane_hold::STALE_S)?,
             locks::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
             locks::knob(env, "LANE_APPEND_SETTLE_S", SETTLE_S)?,
             locks::knob(env, "LANE_OFFER_GRACE_S", offer::GRACE_S)?,

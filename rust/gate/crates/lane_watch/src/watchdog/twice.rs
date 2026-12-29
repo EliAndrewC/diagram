@@ -59,8 +59,8 @@ impl Build {
             run: v["run"].as_u64()?,
             make: text("make").unwrap_or_default(),
             step,
-            from: l7r_os::iso::parse(v["t0"].as_str()?)?,
-            to: l7r_os::iso::parse(v["t1"].as_str()?)?,
+            from: karo_os::iso::parse(v["t0"].as_str()?)?,
+            to: karo_os::iso::parse(v["t1"].as_str()?)?,
             green: v["code"] == 0,
             crates: crates
                 .filter_map(|c| c.as_str().map(str::to_owned))

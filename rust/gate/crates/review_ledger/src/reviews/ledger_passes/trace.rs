@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::PATTERN;
-use l7r_text::py_text::py_lines;
-use l7r_text::py_text::strip;
+use karo_records::features::lookup::PATTERN;
+use karo_text::py_text::py_lines;
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 use super::settle::Transcripts;
@@ -20,7 +20,7 @@ use super::{py_path, text, Env, Pass};
 use crate::record::bundle::py_str;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static FEATURE_DIR: LazyLock<Regex> = LazyLock::new(|| re(&[PATTERN, r"(\d{3})-"].concat()));
@@ -30,7 +30,7 @@ static SECTION: LazyLock<Regex> = LazyLock::new(|| re(r"SECTION=(\d{4})"));
 // The clone's own bundles, whose prompts name no feature (`make claims-bundle`, `make claims-triage`, `make work-budget-bundle`): a
 // pass on one is the active feature's, or no feature's write would ever answer it.
 static OWN_BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"l7r-check/(?:claims-(?:owed|triage)|work-budget-(?:budget|audit|table)-)")
+    re(r"karo-check/(?:claims-(?:owed|triage)|work-budget-(?:budget|audit|table)-)")
 });
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"/key-([\w-]+?)(?:-whole)?/"));
 
@@ -90,9 +90,9 @@ fn entries(dir: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<PathBuf> {
 )]
 pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<String>, String> {
     let mut out = BTreeSet::new();
-    // `L7R_CLAIMS_SHEET` against the cwd, else the layout's sheet, the one `make research-claim` writes
+    // `KARO_CLAIMS_SHEET` against the cwd, else the layout's sheet, the one `make research-claim` writes
     let sheet = env.claims_sheet.as_deref().map_or_else(
-        || l7r_text::layout::shared_sheet(&env.cwd),
+        || karo_text::layout::shared_sheet(&env.cwd),
         |named| Some(env.cwd.join(py_path(named))),
     );
     if let Some(sheet) = sheet.filter(|s| s.is_file()) {
@@ -106,9 +106,9 @@ pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<S
     }
     let prefix = format!("{num}-");
     // a feature's directory stands under `specs/` itself or under `specs/open/features/<open|closed>/features/`
-    let mut dirs = l7r_gate_core::spec_dir::all(repo);
-    dirs.retain(|d| l7r_gate_core::spec_dir::name(d).starts_with(&prefix));
-    dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
+    let mut dirs = karo_gate_core::spec_dir::all(repo);
+    dirs.retain(|d| karo_gate_core::spec_dir::name(d).starts_with(&prefix));
+    dirs.sort_by_key(|d| karo_gate_core::spec_dir::name(d));
     for d in dirs {
         let mut files = vec![d.join("implementation-check.md")];
         files.extend(entries(&d.join("briefs"), &|n| n.ends_with(".md")));
@@ -161,10 +161,10 @@ fn unit_prompt(p: &Pass, index: &mut Transcripts) -> Result<String, String> {
 }
 
 // The task a transcript opens with: its first user message that is no relay of the user's request, the harness's frame taken off
-// (`l7r_base::harness`); "" where there is none.
+// (`karo_base::harness`); "" where there is none.
 pub(super) fn prompt_in(transcript: Option<&Path>) -> Result<String, String> {
     let said = said_in(transcript)?;
-    Ok(l7r_base::harness::first_task(said))
+    Ok(karo_base::harness::first_task(said))
 }
 
 // The texts of a transcript's user messages among its first five lines, in order, up to and with the first that is no relay.
@@ -177,14 +177,14 @@ fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
             continue;
         }
         let content = match rec.get("message") {
-            Some(m) if !l7r_text::pyjson::falsy(Some(m)) => {
+            Some(m) if !karo_text::pyjson::falsy(Some(m)) => {
                 m.as_object().ok_or_else(|| no_get(m))?.get("content")
             }
             _ => None,
         };
         match content {
             None => {}
-            c if l7r_text::pyjson::falsy(c) => {}
+            c if karo_text::pyjson::falsy(c) => {}
             Some(Value::String(s)) => out.push(s.clone()),
             Some(Value::Array(items)) => {
                 let mut said = Vec::new();
@@ -200,7 +200,7 @@ fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
             Some(Value::Object(_)) => out.push(String::new()),
             Some(other) => return Err(format!("TypeError: {other} is not iterable")),
         }
-        if out.last().is_some_and(|m| !l7r_base::harness::relayed(m)) {
+        if out.last().is_some_and(|m| !karo_base::harness::relayed(m)) {
             break;
         }
     }
@@ -209,7 +209,7 @@ fn said_in(transcript: Option<&Path>) -> Result<Vec<String>, String> {
 
 // The number of this tree's active feature, by its feature pointer, or "".
 fn active_feature(repo: &Path) -> Result<String, String> {
-    let Some(rec) = std::fs::read_to_string(l7r_os::tooling_home::pointer(repo))
+    let Some(rec) = std::fs::read_to_string(karo_os::tooling_home::pointer(repo))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
     else {
@@ -242,7 +242,7 @@ pub(super) fn belongs(
     index: &mut Transcripts,
 ) -> Result<bool, String> {
     let mut subject = text(p, "subject").to_owned();
-    if l7r_base::harness::framed(&subject) {
+    if karo_base::harness::framed(&subject) {
         let prompt = unit_prompt(p, index)?;
         if !prompt.is_empty() {
             subject = prompt;
@@ -281,7 +281,7 @@ pub(super) fn belongs(
 
 // The owed passes, each one logged under the harness's frame line given its real subject. Some logged passes hold that frame as their
 // subject, which no `SUBJECT=` of a write takes, so the subject is read again from the agent's transcript by the pass log's own reading
-// (`l7r_check_rounds::checks::passes::logged_as`); one whose transcript is gone keeps the frame. A pass is answered by its check and
+// (`karo_check_rounds::checks::passes::logged_as`); one whose transcript is gone keeps the frame. A pass is answered by its check and
 // cost cells, never by its subject, so no answered pass is owed again.
 //
 // # Errors
@@ -290,10 +290,10 @@ pub(super) fn belongs(
 pub(super) fn told(owed: Vec<Pass>, index: &mut Transcripts) -> Result<Vec<Pass>, String> {
     owed.into_iter()
         .map(|mut p| {
-            if l7r_base::harness::framed(text(&p, "subject")) {
+            if karo_base::harness::framed(text(&p, "subject")) {
                 let prompt = unit_prompt(&p, index)?;
                 let (_, head) =
-                    l7r_check_rounds::checks::passes::logged_as(text(&p, "check"), &prompt);
+                    karo_check_rounds::checks::passes::logged_as(text(&p, "check"), &prompt);
                 if !head.is_empty() {
                     p.insert("subject".to_owned(), Value::String(head));
                 }

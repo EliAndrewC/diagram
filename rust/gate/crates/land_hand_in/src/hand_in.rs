@@ -1,8 +1,8 @@
-// `l7r-gate land --hand-in <tasks> <feature>`: a builder's end, which puts its work on the base where work lands and not on the one
+// `karo-gate land --hand-in <tasks> <feature>`: a builder's end, which puts its work on the base where work lands and not on the one
 // its tree was handed out at. So a conflict with work landed since, and whatever the first pass asks, is answered by the builder in
 // its own tree; left to the landing, each would cost the coordinating session a turn.
 //
-// In the builder's pool tree, as `make builder-done` finds it (`l7r_gate_task_brief::builder_done::found`), `MSG` and `GUARD` from
+// In the builder's pool tree, as `make builder-done` finds it (`karo_gate_task_brief::builder_done::found`), `MSG` and `GUARD` from
 // the environment:
 //
 // 1. The refusals of a tree not ready are asked (`Found::unready`: an unfinished operation, an unmerged path, a conflict's markers,
@@ -11,8 +11,8 @@
 //    holds (`confirmed.rs`). The hand-in confirms that green and tests, builds and checks nothing itself.
 // 2. The base is found: `staging`'s tip ([`staged`]), before the scratch commit is made, so a refusal here leaves none to undo.
 // 3. The scratch commit is the one the run began by keeping the work in (`hand_in/kept_work.rs`), or, where commits were folded back
-//    or a path still stood unmerged, one made of the tree on its HEAD. It is kept at `refs/l7r/hand-in/<feature>-<task>`, one ref a task, and
-//    the base's sha is written to `<the tree's git dir>/l7r-hand-in/<feature>-<first task>.base`.
+//    or a path still stood unmerged, one made of the tree on its HEAD. It is kept at `refs/karo/hand-in/<feature>-<task>`, one ref a task, and
+//    the base's sha is written to `<the tree's git dir>/karo-hand-in/<feature>-<first task>.base`.
 // 4. The tree is detached at the base and the scratch commit applied by the carry's rules, uncommitted (`carry::apply`). Its
 //    outcomes:
 //    - Verified: the list of files a rule resolved is written beside the base file (`.resolved`, one `path (rule)` line each), and
@@ -58,12 +58,12 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found, Words};
-use l7r_gate_task_tree::builder_tree::built_times;
-use l7r_lane::lane_log::ref_name;
-use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::{self, Found, Words};
+use karo_gate_task_tree::builder_tree::built_times;
+use karo_lane::lane_log::ref_name;
+use karo_queue::builder_queue::repairs;
+use karo_text::builder_pool;
 
 use super::carry::apply::{apply_onto, ended, verified, Applied};
 use super::carry::{relaid, resolve_all, Form};
@@ -77,7 +77,7 @@ fn scratch_ref(feature: &str, task: &str) -> String {
 }
 
 // The directory of the tree's own git directory holding a standing hand-in's base and its rules' resolved list.
-const FILES: &str = "l7r-hand-in";
+const FILES: &str = "karo-hand-in";
 
 // What the first pass is asked over: the tree as applied, the base it stands detached at, the feature and every task of the
 // hand-in, and the note its tick check is asked with. The note is the commit's subject, since a hand-in takes no `NOTE=` and the
@@ -97,7 +97,7 @@ pub struct Asked<'a> {
 // What asks the first pass, a test's own in its place: each reason the applied tree is refused, with its fixing command.
 pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 
-// `l7r-gate land --hand-in <tasks> <feature>`: its variables from the environment. `hold` is the lane's door, through which an already-built repair is answered moot.
+// `karo-gate land --hand-in <tasks> <feature>`: its variables from the environment. `hold` is the lane's door, through which an already-built repair is answered moot.
 pub fn cli(args: &[String], cwd: &Path, hold: &dyn super::HandHold) -> Reply {
     cli_held(
         args,
@@ -166,8 +166,8 @@ pub(super) fn cli_with(
     run_named(args, cwd, (&msg, &guard), named, &first)
 }
 
-// The tree of the hand-in's tools, which `l7r-gate.sh` sets; read through `var`, so a test's hand-in runs its own.
-const GATE_TREE: &str = "L7R_GATE_TREE";
+// The tree of the hand-in's tools, which `karo-gate.sh` sets; read through `var`, so a test's hand-in runs its own.
+const GATE_TREE: &str = "KARO_GATE_TREE";
 
 // The first pass as the process asks it, the fix it was given, its tools' tree and its `HOME` kept beside it.
 pub(super) fn asking(
@@ -198,7 +198,7 @@ pub(super) fn fix_of(var: &dyn Fn(&str) -> String) -> Option<Fix> {
 }
 
 // Each trigger of `fix` done on the hand-in's first task, through the arbiter's own `fix done ... LANDING=` path
-// (`l7r_gate_arbiter::arbiter::pend_at_hand_in`): its done row written into the tree's log, its files the hand-in's delta against
+// (`karo_gate_arbiter::arbiter::pend_at_hand_in`): its done row written into the tree's log, its files the hand-in's delta against
 // the base - all of it staged by now.
 fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
     let diff = ["diff", "--cached", "--name-only", asked.base, "--"];
@@ -206,7 +206,7 @@ fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
     let at = (asked.feature, asked.tasks[0].as_str());
     fix.triggers.split_whitespace().try_for_each(|trigger| {
         let said = (fix.note.as_str(), fix.test.as_str());
-        l7r_gate_arbiter::arbiter::pend_at_hand_in(&land.root, trigger, said, at, &files)
+        karo_gate_arbiter::arbiter::pend_at_hand_in(&land.root, trigger, said, at, &files)
     })
 }
 
@@ -250,8 +250,8 @@ fn land_for(asked: &Asked, (tools, home): (&str, &str)) -> Land {
 // What is asked of the applied tree before its commit, each reason with its fixing command. A pass that cannot be asked - no spec
 // directory for the feature in the tree, or an error - is a reason too, never a clear.
 pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
-    let found = l7r_gate_task_base::place::spec_dir(asked.tree, asked.feature)
-        .filter(|d| l7r_records::features::spec_dir::has_tasks(d));
+    let found = karo_gate_task_base::place::spec_dir(asked.tree, asked.feature)
+        .filter(|d| karo_records::features::spec_dir::has_tasks(d));
     let Some(d) = found else {
         return vec![format!("no single feature {} with a task in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };
@@ -274,8 +274,8 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // tasks and its plan section.
     // A section that claims a change of wording alone is asked by that tick too, over the tree's changed paths.
     // nothing asked here writes in the tree, so git lists what changed once for them all
-    l7r_base::untracked::held(|| {
-        l7r_os::held::held(|| {
+    karo_base::untracked::held(|| {
+        karo_os::held::held(|| {
             own_held(asked, &d);
             reasons_of(asked)
         })
@@ -285,10 +285,10 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
 // Where every task handed in is a standalone one, `d` their home: the first pass's readers, which each ask for every task there, are
 // given these and those they name, as `make builder-checks` asks the same of them (`process_idents/foretold.rs`).
 fn own_held(asked: &Asked, d: &Path) {
-    if asked.feature == l7r_text::names::STANDALONE {
+    if asked.feature == karo_text::names::STANDALONE {
         let ids: Vec<&str> = asked.tasks.iter().map(String::as_str).collect();
         if ids.iter().all(|id| id.starts_with('S')) {
-            l7r_records::features::task_view::hold_named(d, &ids);
+            karo_records::features::task_view::hold_named(d, &ids);
         }
     }
 }
@@ -330,7 +330,7 @@ fn said(stderr: String, code: i32) -> Reply {
 
 // The git common directory of the tree holding `cwd`, read from the files so that no git process is started.
 fn common_of(cwd: &Path) -> Result<PathBuf, String> {
-    l7r_text::layout::common_dir(cwd).ok_or_else(|| {
+    karo_text::layout::common_dir(cwd).ok_or_else(|| {
         format!(
             "{} is in no git repository: the hand-in's base cannot be read",
             cwd.display()
@@ -340,14 +340,14 @@ fn common_of(cwd: &Path) -> Result<PathBuf, String> {
 
 // The feature a hand-in's Phase lines are filed under: its spec directory's name where the tree holds one, else its key as given.
 fn log_feature(tree: &Path, feature: &str) -> String {
-    l7r_gate_task_base::place::spec_dir(tree, feature)
+    karo_gate_task_base::place::spec_dir(tree, feature)
         .map_or_else(|| feature.to_owned(), |d| super::name_of(&d))
 }
 
 // One step of a hand-in, written as its Phase line at its end (the steps and why: `phase.rs`, [`super::phase::HAND_IN`]). The parts
 // the step timed of itself (`Found::part`) go first, each its own `<step>:<part>` line.
 fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
-    let root = l7r_text::env::Rooted::process(f.tree());
+    let root = karo_text::env::Rooted::process(f.tree());
     let feature = log_feature(f.tree(), f.feature());
     for part in f.parts() {
         let name = format!("{step}:{}", part.name);
@@ -364,7 +364,7 @@ fn lined<T>(
     step: &str,
     go: impl FnOnce() -> Result<Result<T, Reply>, String>,
 ) -> Result<Result<T, Reply>, String> {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let done = go();
     let code = done
         .as_ref()
@@ -386,8 +386,8 @@ pub fn lane_started(args: &[String], cwd: &Path, began: SystemTime, started: boo
 
 // The line of a step past the hand-in's `end`: `step` of the hand-in of `tasks` of `feature`, as its arguments name them, `began` its start.
 fn after_end((tasks, feature): (&str, &str), cwd: &Path, step: &str, began: SystemTime) {
-    let tasks = l7r_gate_task_tree::builder_tree::task_list(tasks);
-    let root = l7r_text::env::Rooted::process(cwd);
+    let tasks = karo_gate_task_tree::builder_tree::task_list(tasks);
+    let root = karo_text::env::Rooted::process(cwd);
     let feature = log_feature(cwd, feature);
     super::phase::hand_in_line(&root, (&feature, &tasks), step, began, 0);
 }
@@ -523,7 +523,7 @@ pub(super) fn run_named(
     named: Named,
     first: FirstPass,
 ) -> Reply {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let words = Words {
         msg,
         guard,
@@ -542,7 +542,7 @@ pub(super) fn run_named(
     closing::named(&mut f);
     stepped(&f, "found", began, 0);
     // a make task-add still writing in the tree is waited for, and none begins to until this run ends, so none is taken half checked
-    let filings = match l7r_gate_task_add::task_add::in_flight::hold(f.tree()) {
+    let filings = match karo_gate_task_add::task_add::in_flight::hold(f.tree()) {
         Ok(held) => held,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
@@ -601,7 +601,7 @@ fn handed(
     first: FirstPass,
     (named, kept): (Named, Option<&str>),
 ) -> Result<Reply, String> {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let tree = f.tree().to_path_buf();
     let key = ref_name(f.feature(), &f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);
@@ -672,7 +672,7 @@ fn unready(f: &Found, (tree, kept): (&Path, Option<&str>)) -> Result<Option<Stri
 // before it reads; none read leaves each look as it was.
 fn by_reading<T>(tree: &Path, read: Option<&str>, f: impl FnOnce() -> T) -> T {
     match read {
-        Some(read) => l7r_base::untracked::given(&format!("{read} {}", tree.display()), f),
+        Some(read) => karo_base::untracked::given(&format!("{read} {}", tree.display()), f),
         None => f(),
     }
 }
@@ -682,7 +682,7 @@ fn by_reading<T>(tree: &Path, read: Option<&str>, f: impl FnOnce() -> T) -> T {
 // run began by keeping the work in, none where that is not all of it.
 fn scratched(hand: &mut Hand, first: FirstPass, work: Option<&str>) -> Result<Reply, String> {
     let f = hand.f;
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;
@@ -771,7 +771,7 @@ fn scratch_commit(tree: &Path, message: &str) -> Result<String, String> {
 
 // The scratch refs and the base file written, and the scratch commit, where the tree stands, applied onto the base.
 fn placed(hand: &Hand) -> Result<Applied, String> {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     confirmed::applied(hand);
     for task in hand.f.tasks() {
         let name = scratch_ref(hand.f.feature(), task);
@@ -780,7 +780,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     io(std::fs::write(hand.file("held"), &hand.held))?;
     io(std::fs::write(hand.file("base"), &hand.base))?;
     hand.f.part("detach", began);
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let applied = apply_onto(&hand.tree, &hand.sha, &hand.base, false);
     hand.times_back();
     hand.f.part("pick", began);
@@ -837,7 +837,7 @@ fn resume(
     first: FirstPass,
     work: Option<&str>,
 ) -> Result<Reply, String> {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     // read before the rules resolve what they can: what they write is no edit of the builder's
     // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
     let untested = if hand.named.bring {
@@ -897,7 +897,7 @@ fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply,
 
 // ... said; a verified one on to the commit.
 fn ended_at(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let (tree, base) = (
         hand.tree.display().to_string(),
         Hand::short(&hand.base).to_owned(),
@@ -942,7 +942,7 @@ mod committed;
 use committed::committed;
 mod confirmed;
 // the one reading of what a message completes, which `make builder-next`'s owed tick uses too, so that the two never disagree
-pub use l7r_queue::builder_queue::policy::completes::ticked as completed;
+pub use karo_queue::builder_queue::policy::completes::ticked as completed;
 mod copied;
 mod fixup;
 mod formatted;

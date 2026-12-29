@@ -4,9 +4,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::builder_brief::{tick_only, TICKED};
-use l7r_queue::builder_queue::policy::tick_command;
-use l7r_records::features::tasks;
+use karo_lane_facts::builder_brief::{tick_only, TICKED};
+use karo_queue::builder_queue::policy::tick_command;
+use karo_records::features::tasks;
 
 use super::{command, feature_dir, task_line, Ask, DEVELOP, STAGING};
 
@@ -49,7 +49,7 @@ pub(super) fn tick_task(a: &Ask, key: &str, lines: &[(&String, String)]) -> Opti
 // PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
 // The refusal of a task whose wait has not landed: the first task of `lines` (its feature's, not another's) whose line's `(waits: ...)`
 // clause names a task whose box `all` (the feature's tasks) holds open, the bundle's own tasks aside, said with what it waits on; none
-// where every wait has landed. The clause is read by `l7r_records::features::waits::landing`, as the ranking reads it. It is asked
+// where every wait has landed. The clause is read by `karo_records::features::waits::landing`, as the ranking reads it. It is asked
 // whatever `SCHED_OK` passes: that sets aside the scheduling policy's pick, never a wait.
 pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String> {
     let open: Vec<&str> = all
@@ -60,7 +60,7 @@ pub(super) fn unlanded(all: &str, lines: &[(&String, String)]) -> Option<String>
     lines.iter().find_map(|(t, line)| {
         let rest = line.trim_start().strip_prefix("- [ ] ")?;
         let title = rest.strip_prefix(t.as_str())?.trim_start();
-        let (_, named) = l7r_records::features::waits::landing(title)?;
+        let (_, named) = karo_records::features::waits::landing(title)?;
         let on: Vec<&str> = open
             .iter()
             .copied()
@@ -81,7 +81,7 @@ pub(super) fn untimely(lines: &[(&String, String)]) -> Option<String> {
     lines.iter().find_map(|(t, line)| {
         let rest = line.trim_start().strip_prefix("- [ ] ")?;
         let title = rest.strip_prefix(t.as_str())?.trim_start();
-        let at = l7r_queue::builder_queue::readings::until_waits(title)?;
+        let at = karo_queue::builder_queue::readings::until_waits(title)?;
         Some(format!("builder-brief: refused - {t} waits until {at}, which its line's (waits: ...) names (501 T51). Brief it from then; a wait that no longer holds is reworded out of its line first\n"))
     })
 }
@@ -113,7 +113,7 @@ pub(super) fn own_line(
 
 // The file of the tree `tree` that holds `task` of the feature directory `d`, `home` its path there: the task's own, else its list.
 fn held_in(tree: &Path, d: &Path, home: &str, task: &str) -> String {
-    match l7r_records::features::task_view::file_of(d, task) {
+    match karo_records::features::task_view::file_of(d, task) {
         Some((at, _)) => at.strip_prefix(tree).unwrap_or(&at).display().to_string(),
         None => format!("{home}/tasks.md"),
     }
@@ -143,10 +143,10 @@ pub(super) fn unlined(
             "It is not committed there: commit it first. "
         };
         let at = held_in(&tree, &tree.join(&home), &home, task);
-        return format!("builder-brief: refused - {task} is in {}'s {at} but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display());
+        return format!("builder-brief: refused - {task} is in {}'s {at} but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display());
     }
     // the standalone tasks' home has no list
-    let list = if l7r_records::features::lookup::is_home(name) {
+    let list = if karo_records::features::lookup::is_home(name) {
         home
     } else {
         format!("{home}/tasks.md")
@@ -171,13 +171,13 @@ pub(super) fn unpromoted(
     if ids.is_empty() {
         return String::new();
     }
-    let home = l7r_gate_task_base::feature_path_at(clone, STAGING, name)
+    let home = karo_gate_task_base::feature_path_at(clone, STAGING, name)
         .unwrap_or_else(|| super::home_in(clone, name));
     // each task by the file that holds it: its own, else the list
-    let own = l7r_records::features::task_view::of_named(clone, STAGING, name);
+    let own = karo_records::features::task_view::of_named(clone, STAGING, name);
     let mut at: Vec<String> = Vec::new();
     for id in &ids {
-        let file = l7r_records::features::task_view::holding(&own, id)
+        let file = karo_records::features::task_view::holding(&own, id)
             .map_or_else(|| format!("{home}/tasks.md"), |f| f.path.clone());
         let shown = format!("`git show {STAGING}:{file}`");
         if !at.contains(&shown) {
@@ -204,10 +204,10 @@ pub(super) fn unpromoted_wait(
         return None;
     }
     lines.iter().find_map(|(t, _)| {
-        let (f, id) = l7r_text::names::own(key, t.as_str());
+        let (f, id) = karo_text::names::own(key, t.as_str());
         let on = tasks::all_text_at(clone, DEVELOP, f);
         task_line(&on, id).is_none().then(|| {
-            let wait = l7r_queue::builder_queue::policy::unpromoted::wait(clone, f, id);
+            let wait = karo_queue::builder_queue::policy::unpromoted::wait(clone, f, id);
             format!("builder-brief: refused - {t}: {wait}. A tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
         })
     })
@@ -223,8 +223,8 @@ pub(super) fn lines_to_start<'a>(
     lines: &[(&'a String, String)],
 ) -> Vec<(&'a String, String)> {
     let stands = |t: &str| {
-        let (f, id) = l7r_text::names::own(key, t);
-        l7r_text::builder_pool::holding(common, f, id)
+        let (f, id) = karo_text::names::own(key, t);
+        karo_text::builder_pool::holding(common, f, id)
             .is_some_and(|tree| task_line(&tasks::all_text_at(&tree, "HEAD", f), id).is_some())
     };
     lines.iter().filter(|(t, _)| !stands(t)).cloned().collect()

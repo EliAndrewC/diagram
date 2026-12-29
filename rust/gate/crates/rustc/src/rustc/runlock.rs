@@ -2,7 +2,7 @@
 // directories and the test binaries the checks run directly, none of which cargo's own build lock covers. Side by side they corrupt
 // each other's coverage profiles, and a check then fails on a collision, not on the code.
 //
-// So every `l7r-gate rust <cmd>` joins a record in each directory it writes (`rust-checks-run.json`, edited under the short `flock` of
+// So every `karo-gate rust <cmd>` joins a record in each directory it writes (`rust-checks-run.json`, edited under the short `flock` of
 // `rust-checks-run.lock`) for its whole length. The record names one RUN: the outermost `make` above the process, so that the checks
 // one `make done` runs side by side share it, and a run nested in a run's tests joins its own; with no `make` above, the process is its
 // own run. A member is a process, by its pid and start time (a reused pid is another process), and is gone when the process is: a
@@ -12,7 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_gate_rustc_base::RUN_REFUSED;
+use karo_gate_rustc_base::RUN_REFUSED;
 use serde_json::{json, Value};
 
 use super::World;
@@ -20,7 +20,7 @@ use super::World;
 pub(super) const RECORD: &str = "rust-checks-run.json";
 pub(super) const MUTEX: &str = "rust-checks-run.lock";
 
-// THE CEILING (GUESS, a knob: `L7R_RUST_LOCK_CEILING` seconds, unmeasured): meant to outlast any one check of another builder's,
+// THE CEILING (GUESS, a knob: `KARO_RUST_LOCK_CEILING` seconds, unmeasured): meant to outlast any one check of another builder's,
 // a cold `rust cover` over every crate the longest, yet to refuse a holder that hangs within the hour; retuned from the wait lines.
 // PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded
 const CEILING_S: u64 = 1800;
@@ -71,7 +71,7 @@ impl Clock for Wall {
     }
 
     fn sleep(&self, d: Duration) {
-        l7r_os::arena::settle();
+        karo_os::arena::settle();
         std::thread::sleep(d);
     }
 }
@@ -151,7 +151,7 @@ pub(super) fn ceiling_of(knob: Option<&str>) -> Duration {
 }
 
 impl Taker {
-    // This process, under the live `/proc`, its ceiling from `L7R_RUST_LOCK_CEILING` where that is set.
+    // This process, under the live `/proc`, its ceiling from `KARO_RUST_LOCK_CEILING` where that is set.
     pub(super) fn here() -> Self {
         let proc_root = PathBuf::from("/proc");
         let (run, run_what) = run_of(&proc_root, u64::from(std::process::id()));
@@ -159,7 +159,7 @@ impl Taker {
             pid: u64::from(std::process::id()),
             start: started(&proc_root, u64::from(std::process::id())).unwrap_or(0),
         };
-        let ceiling = ceiling_of(std::env::var("L7R_RUST_LOCK_CEILING").ok().as_deref());
+        let ceiling = ceiling_of(std::env::var("KARO_RUST_LOCK_CEILING").ok().as_deref());
         Self {
             proc_root,
             run,
@@ -218,7 +218,7 @@ fn write(dir: &Path, members: &[Value]) {
 
 // The record's `flock`, held while it is read and written.
 pub(super) fn mutex(dir: &Path, secs: f64) -> Result<std::fs::File, String> {
-    match l7r_os::tool::flock_within(&dir.join(MUTEX), secs) {
+    match karo_os::tool::flock_within(&dir.join(MUTEX), secs) {
         Ok(Some(file)) => Ok(file),
         Ok(None) => Err(format!(
             "rust-checks: the lock record's own lock {} was held past {secs} s - a process stopped while it held it; it frees when that process ends\n",
@@ -265,7 +265,7 @@ fn holder(m: &Value) -> String {
         clippy::cast_sign_loss,
         reason = "a whole second since the epoch"
     )]
-    let (_, _, _, h, mi, s) = l7r_os::log::civil(m["t"].as_f64().unwrap_or(0.0) as u64);
+    let (_, _, _, h, mi, s) = karo_os::log::civil(m["t"].as_f64().unwrap_or(0.0) as u64);
     format!(
         "pid {} (`rust {}`), of the run `{}` (pid {}), since {h:02}:{mi:02}:{s:02} UTC",
         m["pid"],
@@ -357,7 +357,7 @@ pub(super) fn take<'a>(
             // PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded
             if at.saturating_sub(began) >= taker.ceiling {
                 return Err(format!(
-                    "{RUN_REFUSED}{} is still held after {waited} s by {}. Two runs in one target directory corrupt each other's coverage profiles (feature 451 T23). Wait for that run to end, or stop it (`kill {}`); the ceiling is L7R_RUST_LOCK_CEILING seconds ({}).\n",
+                    "{RUN_REFUSED}{} is still held after {waited} s by {}. Two runs in one target directory corrupt each other's coverage profiles (feature 451 T23). Wait for that run to end, or stop it (`kill {}`); the ceiling is KARO_RUST_LOCK_CEILING seconds ({}).\n",
                     dir.display(),
                     holder(&other),
                     other["run"]["pid"],

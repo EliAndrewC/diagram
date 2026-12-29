@@ -1,9 +1,9 @@
 // WHAT THE LANE READS OF THE RUST CHECKS: the crates' manifests and sources as the checks read them, and the mark of a build on the
-// critical path. The checks themselves are the crate above, `l7r_gate_rustc`, which reads these too. Here too is what a compile's line
+// critical path. The checks themselves are the crate above, `karo_gate_rustc`, which reads these too. Here too is what a compile's line
 // says of the crates it compiled (`why.rs`), and a wait's line of the line it stood in (`line.rs`), read by the checks and by the writer of
 // the tool builds' lines.
 //
-// WHY ITS OWN CRATE: the lane's crates need only a few names of the checks. Built on all of `l7r_gate_rustc` for them, they would be
+// WHY ITS OWN CRATE: the lane's crates need only a few names of the checks. Built on all of `karo_gate_rustc` for them, they would be
 // rebuilt at each edit of the checks. So only what those names call is here; what the checks alone read stays above, where an edit
 // rebuilds nothing of the lane.
 
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::checks::has_ext;
+use karo_gate_core::checks::has_ext;
 
 mod blank;
 pub mod built;
@@ -24,13 +24,13 @@ pub mod why;
 pub use blank::{blanked, uncommented};
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Set (to anything not blank) on a run whose builds are on the critical path: the correctness tier's checks and the lane gate's makes
 // (`lane_base::ask::in_tree`). No other run is started with it; the launchers and `rustc`'s `slot/critical.rs` treat the tree of a repair
 // promotion waits for as if it were set. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument.
-pub const BUILD_CRITICAL: &str = "L7R_BUILD_CRITICAL";
+pub const BUILD_CRITICAL: &str = "KARO_BUILD_CRITICAL";
 
 // What opens the refusal of a check that another live run holds the tree of (`rustc`'s `runlock.rs`).
 pub const RUN_REFUSED: &str = "rust-checks: REFUSED - ";
@@ -46,7 +46,7 @@ pub fn refused_by(output: &str) -> Option<u32> {
 
 // The compiler-token pool's size, a shell's word (`rustc`'s `slot/pool.rs` reads it). The runner's start drops it with
 // them; a check's cargo keeps it, for `lane_watch`'s token split reads each cargo's beside its `make`'s.
-pub const BUILD_TOKENS: &str = "L7R_BUILD_TOKENS";
+pub const BUILD_TOKENS: &str = "KARO_BUILD_TOKENS";
 
 // What makes a binary a test target of its own: a test (`#[test]`, `#[tokio::test]`), code under `cfg(test)`, or a module file it
 // declares (`mod x;`), whose tests the coverage run (`--lib`) never builds.
@@ -133,7 +133,7 @@ pub fn rust_text(dir: &Path) -> String {
         .join("\n")
 }
 
-// The paths a crate's tests read of the tree at run time (`[package.metadata.l7r] reads = ["scripts/", ...]`, `"."` the whole tree,
+// The paths a crate's tests read of the tree at run time (`[package.metadata.karo] reads = ["scripts/", ...]`, `"."` the whole tree,
 // the other crates' files too, but the append-only records): a change to one runs its tests again, and a change to a file that is
 // neither declared nor part of the crate's build does not.
 #[must_use]
@@ -143,11 +143,11 @@ pub fn declared_reads(manifest: &Path) -> Vec<String> {
 
 // The patterns a manifest's list is read by, each compiled once: a run asks every crate's lists several times over.
 static METADATA: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?ms)^\[package\.metadata\.l7r\]\n(.*?)(?:^\[|\z)"));
+    LazyLock::new(|| re(r"(?ms)^\[package\.metadata\.karo\]\n(.*?)(?:^\[|\z)"));
 static LIST: LazyLock<Regex> = LazyLock::new(|| re(r"(?ms)^(\w+)\s*=\s*\[(.*?)\]"));
 static QUOTED: LazyLock<Regex> = LazyLock::new(|| re(r#""([^"]*)""#));
 
-// A list of the manifest's `[package.metadata.l7r]`: `reads`, or `readers` (`rustc`'s `kept/readers.rs`).
+// A list of the manifest's `[package.metadata.karo]`: `reads`, or `readers` (`rustc`'s `kept/readers.rs`).
 #[must_use]
 pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
@@ -169,10 +169,10 @@ pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
 }
 
 // Does `path` lie under a declared read (`"."` the whole tree)? A file under `specs/` lies under none (`specs.rs`). A read
-// names a settings file by either of its folder's names ([`l7r_text::settings_dir`]).
+// names a settings file by either of its folder's names ([`karo_text::settings_dir`]).
 #[must_use]
 pub fn under(path: &str, read: &str) -> bool {
-    let named = l7r_text::settings_dir::named;
+    let named = karo_text::settings_dir::named;
     !specs::holds(path) && (read == "." || named(path).starts_with(&*named(read)))
 }
 

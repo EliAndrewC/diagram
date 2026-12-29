@@ -60,8 +60,8 @@ fn phase(
 // 20:25, its claims phase ended 20:25:50 and its cheap phase 20:26; T4 carried from b2 at 20:05 (before T2 took the tree) and never
 // landed; a `spec-fidelity` cut off at 20:02.
 #[expect(clippy::too_many_lines, reason = "one moment's whole world, listed")]
-fn world() -> l7r_os::tempdir::TempDir {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress");
+fn world() -> karo_os::tempdir::TempDir {
+    let d = karo_gate_core::ci::fixtures::no_repo("task-progress");
     let lines = vec![
         json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T1"}),
         agent("SubagentStart", "02:00", "cutoff000", "spec-fidelity", "T7"),
@@ -158,7 +158,7 @@ fn world() -> l7r_os::tempdir::TempDir {
         phase("land", "gate", ("26:00", "31:00"), "root", "land", "T3"),
         call("PreToolUse", "31:00", "Read", "late", "aaaaaaaa1", "T1"),
     ];
-    put(&d, "root/.git/l7r-events/451-x.jsonl", &lines);
+    put(&d, "root/.git/karo-events/451-x.jsonl", &lines);
     let take = |t: &str, tree: &str, detail: &str| json!({"utc": at(t), "event": "take", "tree": format!("/c/{tree}"), "detail": detail});
     put(
         &d,
@@ -222,7 +222,7 @@ fn a_builder_mid_compile_shows_its_open_run_its_last_phase_and_its_categories() 
 fn a_compound_command_is_named_by_every_target_it_runs() {
     // the line's `make` field holds the first target alone, so read by it the whole call would show as `make docs`
     let d = world();
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let text = std::fs::read_to_string(&log).unwrap();
     let mut out = String::new();
     for line in text.lines() {
@@ -302,7 +302,7 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
     let d = crate::checks::scratch("task-progress-resumed");
     put(
         &d,
-        "root/.git/l7r-events/451-x.jsonl",
+        "root/.git/karo-events/451-x.jsonl",
         &[
             agent(
                 "SubagentStart",
@@ -413,8 +413,8 @@ fn the_command_line() {
 // held by T2, its builder `dddddddd2` in an open Read with a `make builder-checks` of its own in the background; tree c4 free, a
 // phase of it naming T6; a builder `eeeeeeee3` of T6 no tree is held for, in a foreground `make builder-checks` whose build phase
 // its own checkout wrote; and the session's foreground `make land` of T3 open, its end line already written.
-fn gaps() -> l7r_os::tempdir::TempDir {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress-gaps");
+fn gaps() -> karo_os::tempdir::TempDir {
+    let d = karo_gate_core::ci::fixtures::no_repo("task-progress-gaps");
     let make = |v: Value, target: &str| with(v, &json!({"make": target}));
     let builder =
         |aid: &str, t: &str, task: &str| agent("SubagentStart", t, aid, "general-purpose", task);
@@ -472,7 +472,7 @@ fn gaps() -> l7r_os::tempdir::TempDir {
         ),
         call("PreToolUse", "29:00", "Read", "openread", "dddddddd2", "T2"),
     ];
-    put(&d, "root/.git/l7r-events/451-x.jsonl", &lines);
+    put(&d, "root/.git/karo-events/451-x.jsonl", &lines);
     put(
         &d,
         "root/.git/builder-pool.log",
@@ -556,7 +556,7 @@ fn a_foreground_landing_whose_end_line_is_written_is_named_by_its_run() {
 
 #[test]
 fn nothing_running_and_a_stop_that_names_no_list() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress-none");
+    let d = karo_gate_core::ci::fixtures::no_repo("task-progress-none");
     std::fs::create_dir_all(d.join("root/.git")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));
     let v = seen(&d);
@@ -572,14 +572,14 @@ fn nothing_running_and_a_stop_that_names_no_list() {
         "T1",
     );
     let stop = json!({"t": at("25:30"), "sid": "s", "ev": "Stop", "task": "T1"});
-    put(&d, "root/.git/l7r-events/451-x.jsonl", &[start, stop]);
+    put(&d, "root/.git/karo-events/451-x.jsonl", &[start, stop]);
     let v = seen(&d);
     assert!(v.blocks[0].agents[0].running);
 }
 
 #[test]
 fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress-held");
+    let d = karo_gate_core::ci::fixtures::no_repo("task-progress-held");
     std::fs::create_dir_all(d.join("root/.git")).unwrap();
     // h1 held longer than BACK_H hours; f1 free for longer still, and no free tree moves the read-back
     let pool = json!({"trees": [

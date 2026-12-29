@@ -9,9 +9,9 @@
 
 use std::path::Path;
 
-use l7r_os::tool::{ask, Said};
-use l7r_tree_walk::tree::written::git_operands;
-use l7r_tree_walk::tree::{reach, walk_judged, GitRun, Reach};
+use karo_os::tool::{ask, Said};
+use karo_tree_walk::tree::written::git_operands;
+use karo_tree_walk::tree::{reach, walk_judged, GitRun, Reach};
 
 use super::under::{first_held, holding};
 use super::{blocks, named, text_of};

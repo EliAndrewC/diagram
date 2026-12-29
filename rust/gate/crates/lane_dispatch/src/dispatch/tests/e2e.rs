@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
 
-use l7r_base::poll::until;
-use l7r_lane_facts::agent;
-use l7r_lane_facts::agent::lives;
-use l7r_os::tempdir::TempDir;
+use karo_base::poll::until;
+use karo_lane_facts::agent;
+use karo_lane_facts::agent::lives;
+use karo_os::tempdir::TempDir;
 
 use crate::dispatch::builder::{descendants, stop};
 use crate::dispatch::{account, alone, builder, prompt_of, start_in, stderr_of};
@@ -65,7 +65,7 @@ fn an_agent_that_ends_at_once_is_not_waited_on() {
 fn an_agent_s_long_prompt_reaches_it_whole_and_its_stderr_is_kept_beside_its_output() {
     let (t, common) = clone("lane-dispatch-streams");
     let stand_in = t.path().join("claude");
-    l7r_gate_core::write_executable(&stand_in, "#!/bin/sh\necho started >&2\nexec wc -c\n");
+    karo_gate_core::write_executable(&stand_in, "#!/bin/sh\necho started >&2\nexec wc -c\n");
     let prompt = "x".repeat(300_000);
     let cmd = builder::command(&stand_in.to_string_lossy());
     assert!(cmd.iter().all(|a| a.len() < 1_000), "{cmd:?}");
@@ -83,8 +83,8 @@ fn an_agent_s_long_prompt_reaches_it_whole_and_its_stderr_is_kept_beside_its_out
 #[test]
 fn an_agent_is_not_handed_the_runner_s_launcher_s_tree() {
     let (t, common) = clone("lane-dispatch-tree");
-    std::env::set_var(l7r_gate_core::build::TREE, "/the/runner's");
-    let sh = ["sh", "-c", "echo \"tree ${L7R_GATE_TREE-none}\""].map(str::to_owned);
+    std::env::set_var(karo_gate_core::build::TREE, "/the/runner's");
+    let sh = ["sh", "-c", "echo \"tree ${KARO_GATE_TREE-none}\""].map(str::to_owned);
     let s = start_in(&common, t.path(), "lane-1", &sh).unwrap();
     assert!(within(
         || std::fs::read_to_string(&s.log).is_ok_and(|o| o == "tree none\n")

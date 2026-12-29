@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::place::Place;
 use super::{Kind, Reader, HELD};

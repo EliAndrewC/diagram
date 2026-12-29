@@ -21,7 +21,7 @@ fn digests(feature_dir: &Path) -> BTreeMap<PathBuf, String> {
 }
 
 fn digest_of(path: &Path) -> String {
-    l7r_os::sha1::hex(&std::fs::read(path).unwrap_or_default())
+    karo_os::sha1::hex(&std::fs::read(path).unwrap_or_default())
 }
 
 // Writes the record in `state`, where the snapshot is. The old one goes first, so that a failed write leaves none and not a
@@ -30,7 +30,7 @@ pub(super) fn keep(feature_dir: &Path, state: &Path) {
     let path = state.join(RECORD);
     let _ = std::fs::remove_file(&path);
     let text = serde_json::to_vec(&digests(feature_dir)).unwrap_or_default();
-    let _ = l7r_os::file_swap::put(&path, &text);
+    let _ = karo_os::file_swap::put(&path, &text);
 }
 
 // Each file left out of the snapshot in `state` that is not as it was then, with what became of it. One that was held then and is

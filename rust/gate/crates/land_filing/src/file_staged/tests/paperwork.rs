@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
@@ -27,7 +27,7 @@ pub(super) fn tree(w: &World, name: &str, mark: bool) -> PathBuf {
         ],
     );
     if mark {
-        l7r_gate_task_base::paperwork_tree::mark(&at, "spec-cycle-481", "2026-12-17T00:00:00Z")
+        karo_gate_task_base::paperwork_tree::mark(&at, "spec-cycle-481", "2026-12-17T00:00:00Z")
             .unwrap();
     }
     at

@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::lane_log::{lines_of, mooted};
-use l7r_queue::builder_queue::repairs::open;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::lane_log::{lines_of, mooted};
+use karo_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 use super::{moot, RECHECK, SURVIVES};
@@ -41,7 +41,7 @@ fn lines(entries: &[Value]) -> String {
 fn world(tag: &str, restored: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-x", &["T01 a task"]);
+    karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-x", &["T01 a task"]);
     git(dir.path(), &["add", "-A"]);
     git(dir.path(), &["commit", "-qm", "c"]);
     put(dir.path(), "specs/open/features/464-x/plan.md", "### T01\n");
@@ -59,9 +59,9 @@ fn world(tag: &str, restored: bool) -> World {
     let done = json!({"utc": "2026-11-29T20:00:00Z", "event": "done", "handed_in": true, "detail": "464 T01", "commit": change, "tree": "/t"});
     put(dir.path(), ".git/builder-pool.log", &lines(&[done]));
     let eject = json!({"utc": "2026-11-29T23:37:45Z", "event": "eject", "batch": "lane-25", "change": change, "repair": "r51", "why": "red"});
-    put(dir.path(), ".git/l7r-lane/lane.jsonl", &lines(&[eject]));
+    put(dir.path(), ".git/karo-lane/lane.jsonl", &lines(&[eject]));
     let entry = json!({"utc": "2026-11-29T23:37:45Z", "repair": "r51", "feature": "464-x", "tasks": ["T01"], "kind": "fix", "ejected": [change], "batch": "lane-25", "why": "red", "units": [], "attempt": "/a.log"});
-    put(dir.path(), ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    put(dir.path(), ".git/karo-lane/repairs.jsonl", &lines(&[entry]));
     World {
         dir,
         common,
@@ -71,17 +71,17 @@ fn world(tag: &str, restored: bool) -> World {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
     fn add_entry(&self, e: &Value) {
-        let file = self.common.join("l7r-lane/repairs.jsonl");
+        let file = self.common.join("karo-lane/repairs.jsonl");
         let text = std::fs::read_to_string(&file).unwrap() + &e.to_string() + "\n";
         std::fs::write(file, text).unwrap();
     }
 
     fn add_lane(&self, l: &Value) {
-        let file = self.common.join("l7r-lane/lane.jsonl");
+        let file = self.common.join("karo-lane/lane.jsonl");
         let text = std::fs::read_to_string(&file).unwrap() + &l.to_string() + "\n";
         std::fs::write(file, text).unwrap();
     }
@@ -219,7 +219,7 @@ fn a_change_main_holds_no_patch_of_is_refused_and_a_copy_is_found_by_patch_id() 
 #[test]
 fn a_change_of_the_record_alone_needs_its_patch_only() {
     let w = world("moot-record", true);
-    l7r_gate_core::ci::fixtures::tasks(w.dir.path(), "specs/open/features/464-x", &["T03 more"]);
+    karo_gate_core::ci::fixtures::tasks(w.dir.path(), "specs/open/features/464-x", &["T03 more"]);
     git(w.dir.path(), &["add", "-A"]);
     git(w.dir.path(), &["commit", "-qm", "c"]);
     let rec = head(w.dir.path());
@@ -252,7 +252,7 @@ fn an_entry_naming_no_change_is_refused() {
 #[test]
 fn two_changes_of_one_task_name_it_once() {
     let w = world("moot-two", true);
-    l7r_gate_core::ci::fixtures::tasks(w.dir.path(), "specs/open/features/464-x", &["T05 more"]);
+    karo_gate_core::ci::fixtures::tasks(w.dir.path(), "specs/open/features/464-x", &["T05 more"]);
     git(w.dir.path(), &["add", "-A"]);
     git(w.dir.path(), &["commit", "-qm", "c"]);
     let rec = head(w.dir.path());
@@ -628,7 +628,7 @@ fn a_reverted_change_put_back_reworded_is_still_refused() {
 fn an_unwritable_log_writes_nothing_and_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-unwritable", true);
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot(&w.common, Some("r51"), Some(REASON), NOW);
     assert_eq!(r.code, 1);
@@ -724,7 +724,7 @@ fn a_change_restored_on_staging_alone_is_moot_there() {
 }
 
 // A fix-up handed in after the lane ended its batch is moot on the ending alone: a moot line, and its done refs parked at
-// `refs/l7r/fixup-ended/<batch>`. One whose batch still runs is refused.
+// `refs/karo/fixup-ended/<batch>`. One whose batch still runs is refused.
 // Asserts REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch.
 #[test]
 fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
@@ -739,17 +739,17 @@ fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
         "a batch's fix-up whose batch has not ended",
     );
     let fix = head(root);
-    for r in ["refs/l7r/done/463-T115", "refs/l7r/done/468-T55"] {
+    for r in ["refs/karo/done/463-T115", "refs/karo/done/468-T55"] {
         git(root, &["update-ref", r, &fix]);
     }
-    let pool = std::fs::read_to_string(w.common.join(l7r_text::names::POOL_LOG)).unwrap();
+    let pool = std::fs::read_to_string(w.common.join(karo_text::names::POOL_LOG)).unwrap();
     let answer = json!({"event": "done", "commit": fix, "repair_of": "r124", "detail": "463 463:T115,468:T55"});
     put(root, ".git/builder-pool.log", &format!("{pool}{answer}\n"));
     w.add_lane(&json!({"event": "landed", "batch": "lane-78", "ended": {"why": "superseded"}}));
     let r = moot(&w.common, Some("r124"), Some(REASON), NOW);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        r.stdout.contains("r124 answered moot (its batch lane-78 has ended): refs/l7r/done/463-T115, refs/l7r/done/468-T55 parked at refs/l7r/fixup-ended/lane-78"),
+        r.stdout.contains("r124 answered moot (its batch lane-78 has ended): refs/karo/done/463-T115, refs/karo/done/468-T55 parked at refs/karo/fixup-ended/lane-78"),
         "{}",
         r.stdout
     );
@@ -760,9 +760,9 @@ fn a_fix_up_whose_batch_ended_is_answered_moot_and_its_done_refs_parked() {
     assert_eq!(line["batch"], "lane-78");
     assert_eq!(line["changes"], json!([fix]));
     assert_eq!(mooted(&pool, "r124"), Some(REASON));
-    assert_eq!(git(root, &["for-each-ref", "refs/l7r/done/"]), "");
+    assert_eq!(git(root, &["for-each-ref", "refs/karo/done/"]), "");
     assert_eq!(
-        git(root, &["rev-parse", "refs/l7r/fixup-ended/lane-78"]),
+        git(root, &["rev-parse", "refs/karo/fixup-ended/lane-78"]),
         fix
     );
     // answered once: a second is refused
@@ -778,7 +778,7 @@ fn an_ended_fix_up_never_handed_in_parks_nothing_and_an_unwritable_log_refuses()
     w.add_entry(&json!({"repair": "r130", "kind": "fixup", "tasks": ["T01"], "batch": "lane-90", "why": "fixup"}));
     w.add_lane(&json!({"event": "fixup", "batch": "lane-90", "repair": "r130"}));
     w.add_lane(&json!({"event": "stop", "batch": "lane-90"}));
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot(&w.common, Some("r130"), Some(REASON), NOW);
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
@@ -855,7 +855,7 @@ fn a_moot_by_change_answers_an_ejected_change_once() {
 #[test]
 fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
     let w = world("moot-cli-change", false);
-    let lane = w.common.join("l7r-lane/lane.jsonl");
+    let lane = w.common.join("karo-lane/lane.jsonl");
     let held = std::fs::read_to_string(&lane)
         .unwrap()
         .replace("\"repair\":\"r51\"", "\"repair\":null");
@@ -878,7 +878,7 @@ fn the_verb_routes_c_to_a_moot_by_change_of_a_held_change() {
 fn a_moot_by_change_with_an_unwritable_log_refuses() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-change-unwritable", false);
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = super::moot_change(&w.common, Some(&w.change), Some(REASON), NOW);
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
@@ -899,7 +899,7 @@ fn the_verb_closes_an_arbiter_s_repair_by_the_hand_in_named_in_by() {
     let by = head(w.dir.path());
     git(w.dir.path(), &["update-ref", "refs/heads/staging", &by]);
     let done = json!({"utc": "2026-11-30T00:30:00Z", "event": "done", "handed_in": true, "detail": "477 T165", "commit": by, "tree": "/t"});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     std::fs::write(
         &log,
         std::fs::read_to_string(&log).unwrap() + &done.to_string() + "\n",

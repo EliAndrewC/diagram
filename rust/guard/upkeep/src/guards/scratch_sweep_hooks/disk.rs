@@ -4,13 +4,13 @@
 // The modes of `--scratch-sweep` here:
 // - `floor`: `make done` and `make land` refuse first when the cache's disk has less free than the floor,
 //   naming the free space, the largest build directories, what `make cache-clean` would free and the scratch worktrees to remove.
-// - `cache` / `cache-dry`: `make cache-clean`, the cache's share of the sweep alone, idle past `L7R_CACHE_IDLE_HOURS` (not three
+// - `cache` / `cache-dry`: `make cache-clean`, the cache's share of the sweep alone, idle past `KARO_CACHE_IDLE_HOURS` (not three
 //   days). While any cargo, rustc or clippy process runs it takes only what no build elsewhere can be reading.
-// - `evict` / `evict-dry`: the low-disk trigger's eviction (`disk/low.rs`), which a prompt starts below `L7R_DISK_FREE_PCT` free.
+// - `evict` / `evict-dry`: the low-disk trigger's eviction (`disk/low.rs`), which a prompt starts below `KARO_DISK_FREE_PCT` free.
 // - `audit`: `make disk-audit` (`disk/audit.rs`).
 // - `landed <feature> <task-starts.jsonl> <task>...`: `make land`'s last step once it lands. It removes the landed tasks' own
 //   `/tmp/t<N>` and `/tmp/<F>-t<N>` scratch (`sweep/tmp.rs`); their directories in the git directory holding `task-starts.jsonl`,
-//   `t<N>...` and `l7r-handoffs/T<N>-...` (`sweep/leftovers.rs`); their `t<N>...` scratch worlds in the landing session's scratchpad,
+//   `t<N>...` and `karo-handoffs/T<N>-...` (`sweep/leftovers.rs`); their `t<N>...` scratch worlds in the landing session's scratchpad,
 //   unless another feature started that number within the day or holds a task of it open; and every clean scratch worktree idle past
 //   the scratch threshold (`sweep/trees.rs`).
 // - `trees`: the scratch worktrees (a registered worktree of a clone or the mirror outside the clones directory and, in the
@@ -23,36 +23,36 @@ use std::path::Path;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_text::names::STANDALONE;
+use karo_text::names::STANDALONE;
 use serde_json::json;
 
 use super::sweep::{self, Item};
 use super::{dead_builds, locked_by, record, report, total, Config};
-use l7r_hooks::protocol::Reply;
+use karo_hooks::protocol::Reply;
 
-// The floor (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. A landing's warm
+// The floor (GUESS, a knob: `KARO_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. A landing's warm
 // gate was measured to write 4.6 GB, so fifteen is three of them side by side. A cold coverage build of every crate writes about twice
 // the floor, which the floor does not promise; the refusal's listing says what to clear for one.
 // PROCESS: GATE_ASKS_FREE_DISK.asked_first
 pub(super) const FLOOR_GB: f64 = 15.0;
 // How long a loose file, a shell of cargo's markers (within the budget) or, past the budget or with the disk short, a tree's profile
-// sits idle before it goes (GUESS, a knob: `L7R_CACHE_IDLE_HOURS`): half a day, far past any one builder's closing run (about ten
+// sits idle before it goes (GUESS, a knob: `KARO_CACHE_IDLE_HOURS`): half a day, far past any one builder's closing run (about ten
 // minutes at its longest). A build directory proven dead waits for none of it.
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) const IDLE_HOURS: f64 = 12.0;
-// The cache's size budget (GUESS, a knob: `L7R_CACHE_BUDGET_GB`): a working set measured near 80 GB - the landing tree's full set of
+// The cache's size budget (GUESS, a knob: `KARO_CACHE_BUDGET_GB`): a working set measured near 80 GB - the landing tree's full set of
 // test, coverage and tool builds, the same set for the builders' trees, and the mirror's - and 20 over it for a cold build in flight.
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) const BUDGET_GB: f64 = 100.0;
 // How long before its profile's last build a crate's incremental directory goes unwritten before the prune takes it (GUESS, a knob:
-// `L7R_CACHE_STALE_HOURS`, `sweep/prune.rs`): two days, past any edit a builder comes back to.
+// `KARO_CACHE_STALE_HOURS`, `sweep/prune.rs`): two days, past any edit a builder comes back to.
 // PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age
 pub(super) const STALE_HOURS: f64 = 48.0;
 // How long a `/tmp` scratch entry or a task output sits idle before the sweep takes it (GUESS, a knob: `SCRATCH_SWEEP_TMP_HOURS`,
 // `SCRATCH_SWEEP_OUTPUT_HOURS`): a day, so that a builder back at a trial's scratch after a night still finds it.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) const TMP_HOURS: f64 = 24.0;
-// The low-disk trigger (GUESS, a knob: `L7R_DISK_FREE_PCT`): below this share of the disk free, the next prompt starts the cache's
+// The low-disk trigger (GUESS, a knob: `KARO_DISK_FREE_PCT`): below this share of the disk free, the next prompt starts the cache's
 // eviction. Twenty percent of a 461 GB disk is 92 GB, room for two cold full coverage builds (31 GB each) above the floor.
 // PROCESS: DISK_SWEPT_BY_AGE.low_disk
 pub(super) const FREE_PCT: f64 = 20.0;
@@ -122,7 +122,7 @@ pub(super) fn floor(c: &Config, free: Option<u64>, now: SystemTime) -> Reply {
 fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
     let mut out = vec![
         format!(
-            "REFUSED: {} free on the build cache's disk, below the {} floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158) - a gate run \
+            "REFUSED: {} free on the build cache's disk, below the {} floor (KARO_DISK_FLOOR_GB, a GUESS knob; 451 T158) - a gate run \
              writes gigabytes, and on 2026-11-22 a full disk failed every builder's coverage run.",
             gb(free),
             gb(c.floor)
@@ -219,7 +219,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr:
-                "usage: l7r-guard --scratch-sweep landed <feature> <task-starts.jsonl> <task>...\n"
+                "usage: karo-guard --scratch-sweep landed <feature> <task-starts.jsonl> <task>...\n"
                     .to_owned(),
             code: 2,
         };
@@ -248,7 +248,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
         .filter(|t| t.starts_with(letter))
         .map(str::to_owned)
         .collect();
-    l7r_records::features::marks::remove(git, feature, &ids);
+    karo_records::features::marks::remove(git, feature, &ids);
     let removed: Vec<Item> = gone
         .into_iter()
         .chain(sweep::landed_leftovers(c, git, &ours))
@@ -334,7 +334,7 @@ pub(super) fn trees(c: &Config, now: SystemTime) -> Vec<String> {
         .filter(|w| sweep::scratch(c, own.as_deref(), w))
         // a filing's standing tree (511 T29) is kept for the next filing, no task's to remove; the day's sweep takes one left idle.
         // Its name opens with `STANDING` of `rust/gate/crates/land_base/src/scratch_tree.rs`
-        .filter(|w| !name(&w.tree).is_some_and(|n| n.starts_with("l7r-filing-")))
+        .filter(|w| !name(&w.tree).is_some_and(|n| n.starts_with("karo-filing-")))
         .map(|w| {
             let shared = all
                 .iter()

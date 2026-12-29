@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_base::make::detached::detached_targets;
-use l7r_base::state::field;
-use l7r_event_log::guards::event_log_hooks::own_git_dir;
+use karo_base::make::detached::detached_targets;
+use karo_base::state::field;
+use karo_event_log::guards::event_log_hooks::own_git_dir;
 
 use super::{human, runs, Ctx, Said};
 
@@ -63,7 +63,7 @@ pub(super) fn launched(input: &Value) -> Option<Launch> {
         return None;
     }
     let mut targets: Vec<String> = Vec::new();
-    let all = task.map(|_| l7r_base::make::invoked(command(input)));
+    let all = task.map(|_| karo_base::make::invoked(command(input)));
     for t in all.unwrap_or_else(|| detached.clone()) {
         if !targets.contains(&t) {
             targets.push(t);

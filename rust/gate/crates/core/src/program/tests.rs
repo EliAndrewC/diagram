@@ -9,7 +9,7 @@ fn a_program_reads_its_process_and_a_test_does_not() {
         (
             real(),
             env("PATH").is_some(),
-            crate::record::bundle::default_root() == Path::new("/tmp/l7r-check"),
+            crate::record::bundle::default_root() == Path::new("/tmp/karo-check"),
         )
     };
     assert_eq!(seen(), (false, false, false));
@@ -25,40 +25,40 @@ fn another_area_s_verb_goes_through_the_launcher() {
             .display()
             .to_string()
     };
-    let launcher = "/t/scripts/gates/l7r-gate.sh";
+    let launcher = "/t/scripts/gates/karo-gate.sh";
     for (exe, area, want) in [
-        ("/x/l7r-gate", LAND, "/x/l7r-gate"),
-        ("/x/l7r-gate", MEASURE, "/x/l7r-gate"),
-        ("/x/l7r-gate-land", LAND, "/x/l7r-gate-land"),
-        ("/x/l7r-gate-land", MEASURE, launcher),
-        ("/x/l7r-gate-task", LAND, launcher),
-        ("/x/l7r-gate-task", MEASURE, launcher),
-        ("/x/l7r-gate-lane", LAND, launcher),
-        ("/x/l7r-gate-rest", LAND, launcher),
+        ("/x/karo-gate", LAND, "/x/karo-gate"),
+        ("/x/karo-gate", MEASURE, "/x/karo-gate"),
+        ("/x/karo-gate-land", LAND, "/x/karo-gate-land"),
+        ("/x/karo-gate-land", MEASURE, launcher),
+        ("/x/karo-gate-task", LAND, launcher),
+        ("/x/karo-gate-task", MEASURE, launcher),
+        ("/x/karo-gate-lane", LAND, launcher),
+        ("/x/karo-gate-rest", LAND, launcher),
         // a build replaced under a running process: its path no longer runs
-        ("/x/l7r-gate (deleted)", LAND, launcher),
-        ("/x/l7r-gate-land (deleted)", LAND, launcher),
+        ("/x/karo-gate (deleted)", LAND, launcher),
+        ("/x/karo-gate-land (deleted)", LAND, launcher),
         // a stand-in and a test's harness are themselves
         ("/x/gate", LAND, "/x/gate"),
-        ("/x/l7r_gate_core-0a1b", LAND, "/x/l7r_gate_core-0a1b"),
+        ("/x/karo_gate_core-0a1b", LAND, "/x/karo_gate_core-0a1b"),
         ("", LAND, ""),
     ] {
         assert_eq!(of(exe, area), want, "{exe} asked for {area}");
     }
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    let d = l7r_os::tempdir::TempDir::new("program-kept");
+    let d = karo_os::tempdir::TempDir::new("program-kept");
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
-    std::fs::write(d.join("scripts/gates/l7r-gate.sh"), "").unwrap();
-    l7r_os::testkit::tools_elsewhere(d.path(), &d.join("kept"));
-    let served = answering_in(Path::new("/x/l7r-gate-task"), LAND, d.path());
-    assert_eq!(served, d.join("kept/scripts/gates/l7r-gate.sh"));
+    std::fs::write(d.join("scripts/gates/karo-gate.sh"), "").unwrap();
+    karo_os::testkit::tools_elsewhere(d.path(), &d.join("kept"));
+    let served = answering_in(Path::new("/x/karo-gate-task"), LAND, d.path());
+    assert_eq!(served, d.join("kept/scripts/gates/karo-gate.sh"));
 }
 
 #[test]
 fn the_live_form_takes_the_launcher_of_the_tree_it_was_started_from() {
-    let got = answering(Path::new("/x/l7r-gate-task"), LAND);
-    assert!(got.is_absolute() && got.ends_with("scripts/gates/l7r-gate.sh"));
-    assert!(is_gate(Path::new("/x/l7r-gate-task (deleted)")));
+    let got = answering(Path::new("/x/karo-gate-task"), LAND);
+    assert!(got.is_absolute() && got.ends_with("scripts/gates/karo-gate.sh"));
+    assert!(is_gate(Path::new("/x/karo-gate-task (deleted)")));
     assert!(!is_gate(Path::new("/x/other")));
 }
 
@@ -67,9 +67,9 @@ fn the_live_form_takes_the_launcher_of_the_tree_it_was_started_from() {
 // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
 #[test]
 fn a_tree_with_no_gates_takes_the_scripts_kept_beside_the_program() {
-    let dir = std::env::temp_dir().join(format!("l7r-scripts-for-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("karo-scripts-for-{}", std::process::id()));
     let (tree, build) = (dir.join("project"), dir.join("build"));
-    let exe = build.join("l7r-gate");
+    let exe = build.join("karo-gate");
     std::fs::create_dir_all(tree.join("scripts/make")).unwrap();
     assert_eq!(scripts_for(&tree, Some(&exe)), tree.join("scripts"));
     std::fs::create_dir_all(build.join("scripts/gates")).unwrap();

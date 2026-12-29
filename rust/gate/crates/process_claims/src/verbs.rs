@@ -1,4 +1,4 @@
-// The command line both kinds of claim are asked by, `l7r-gate claims [--root DIR] <command> [...]`, and what a command prints. A
+// The command line both kinds of claim are asked by, `karo-gate claims [--root DIR] <command> [...]`, and what a command prints. A
 // command's flags and its body are its own crate's ([`Verbs`]).
 
 use std::fmt::Write as _;
@@ -25,14 +25,14 @@ impl Out {
     }
 }
 
-// A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/l7r-check`; a test's own, never the real
+// A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/karo-check`; a test's own, never the real
 // one), the tree's path in it with `-` for `/`. Each tree has its own because a verb removes its directory whole before it
 // writes: with one for every tree, one session's `make claims-triage` could delete the reply another was about to record.
 pub fn default_out(root: &Path, name: &str) -> PathBuf {
     let tree = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_owned());
     let tree = tree.to_string_lossy();
     let tree = tree.trim_matches('/').replace('/', "-");
-    l7r_gate_core::record::bundle::default_root().join(format!("{name}-{tree}"))
+    karo_gate_core::record::bundle::default_root().join(format!("{name}-{tree}"))
 }
 
 // `text` as a plain path: repeated and trailing slashes and `.` parts dropped, `.` where nothing is left; exactly two leading
@@ -101,9 +101,9 @@ fn split_top(args: &[String]) -> Result<Top<'_>, String> {
 }
 
 // `--delta-base=<commit>`: the base a hand-in reads its delta from, given to a call in `make land`'s own process. Such a call
-// does not see `L7R_DELTA_BASE`, which the hand-in hands its child processes alone; without the flag it would read the merge base
+// does not see `KARO_DELTA_BASE`, which the hand-in hands its child processes alone; without the flag it would read the merge base
 // with `develop` and judge every staged batch. Given, it stands in for the variable for the one call
-// ([`l7r_gate_core::delta_base::with`]); given empty, as a landing gives it, the call reads no base even where the variable is
+// ([`karo_gate_core::delta_base::with`]); given empty, as a landing gives it, the call reads no base even where the variable is
 // exported. Only the `=` form is read, so that an empty value is a value.
 const DELTA_BASE: &str = "--delta-base=";
 
@@ -114,7 +114,7 @@ type Top<'a> = (String, Option<String>, &'a str, &'a [String]);
 fn toplevel(root: &str) -> PathBuf {
     let top = crate::record::repo::git(Path::new(root), &["rev-parse", "--show-toplevel"]);
     let top = if top.is_empty() { root.to_owned() } else { top };
-    PathBuf::from(l7r_text::py_text::strip(&top))
+    PathBuf::from(karo_text::py_text::strip(&top))
 }
 
 // One kind of claim's commands.
@@ -129,23 +129,23 @@ pub struct Verbs<'a> {
     pub body: &'a dyn Fn(&str, &Parsed, &Path, &mut Out) -> Result<i32, Fail>,
 }
 
-// `l7r-gate claims [--root DIR] <command> [...]`, answered by `verbs`.
+// `karo-gate claims [--root DIR] <command> [...]`, answered by `verbs`.
 #[must_use]
 pub fn answer(args: &[String], verbs: &Verbs) -> Reply {
     let (root, base, cmd, rest) = match split_top(args) {
         Ok(t) => t,
-        Err(why) => return usage("l7r-gate claims", &why),
+        Err(why) => return usage("karo-gate claims", &why),
     };
     (verbs.start)(cmd);
     let Some((specs, required)) = (verbs.specs)(cmd) else {
         return usage(
-            "l7r-gate claims",
+            "karo-gate claims",
             &format!("argument cmd: invalid choice: '{cmd}'"),
         );
     };
     let parsed = match parse(rest, &specs) {
         Ok(p) => p,
-        Err(why) => return usage(&format!("l7r-gate claims {cmd}"), &why),
+        Err(why) => return usage(&format!("karo-gate claims {cmd}"), &why),
     };
     let missing: Vec<&str> = required
         .iter()
@@ -154,7 +154,7 @@ pub fn answer(args: &[String], verbs: &Verbs) -> Reply {
         .collect();
     if !missing.is_empty() {
         return usage(
-            &format!("l7r-gate claims {cmd}"),
+            &format!("karo-gate claims {cmd}"),
             &format!(
                 "the following arguments are required: {}",
                 missing.join(", ")
@@ -162,7 +162,7 @@ pub fn answer(args: &[String], verbs: &Verbs) -> Reply {
         );
     }
     if let Some(why) = (verbs.refused)(&parsed) {
-        return usage(&format!("l7r-gate claims {cmd}"), &why);
+        return usage(&format!("karo-gate claims {cmd}"), &why);
     }
     if let Err(said) = given_root(&root) {
         return said;
@@ -171,7 +171,7 @@ pub fn answer(args: &[String], verbs: &Verbs) -> Reply {
     let mut out = Out::default();
     let ran = |out: &mut Out| (verbs.body)(cmd, &parsed, &root, out);
     let ran = match base {
-        Some(base) => l7r_gate_core::delta_base::with(&base, || ran(&mut out)),
+        Some(base) => karo_gate_core::delta_base::with(&base, || ran(&mut out)),
         None => ran(&mut out),
     };
     let code = match ran {
@@ -179,7 +179,7 @@ pub fn answer(args: &[String], verbs: &Verbs) -> Reply {
         Err(why) => {
             let _ = write!(
                 out.err,
-                "Traceback (most recent call last):\n  l7r-gate claims {cmd}\n{why}\n"
+                "Traceback (most recent call last):\n  karo-gate claims {cmd}\n{why}\n"
             );
             1
         }

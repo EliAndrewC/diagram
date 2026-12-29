@@ -29,9 +29,9 @@ const HELD: &str = "held for";
 #[must_use]
 pub fn read(clone: &Path) -> Vec<Held> {
     let mut out = Vec::new();
-    if l7r_os::work_base::tiered(clone) {
-        let staging = l7r_text::names::STAGING;
-        let o = l7r_os::spawn::output(
+    if karo_os::work_base::tiered(clone) {
+        let staging = karo_text::names::STAGING;
+        let o = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(clone)
@@ -88,7 +88,7 @@ pub fn held(text: &str, file: &str) -> Vec<Held> {
                 continue;
             }
             // a whole id, `F477.T31`, names its feature for the bare ids after it too
-            let whole = l7r_records::features::lookup::task_file(word);
+            let whole = karo_records::features::lookup::task_file(word);
             feature = whole.map(|(f, _)| f).or(feature);
             let id = whole.map_or(word, |(_, id)| id);
             if let (Some(f), true) = (feature, super::is_task(id)) {

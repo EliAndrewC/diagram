@@ -4,7 +4,7 @@
 // It exists because a change can be put back by hand after the lane ejected it and filed its repair. `make tick` then refuses the
 // change's tasks until the repair's hand-in lands, and no hand-in has anything left to bring.
 //
-// WHAT IT WRITES: one `moot` line of the pool's log (`l7r_lane::lane_log::MOOT`), with the entry (`repair_of`), the reason (`moot`), the
+// WHAT IT WRITES: one `moot` line of the pool's log (`karo_lane::lane_log::MOOT`), with the entry (`repair_of`), the reason (`moot`), the
 // changes and the evidence each was found by. The queue's reader (`builder_queue::repairs::open`) takes it as an answer to a repair of
 // any kind, so `make builder-next`, `make queue` and `make lane` stop offering it, and the tick and the queue no longer hold its tasks
 // as ejected (`lane_log::mooted`). It is not a `done` line, because every reader of a hand-in's end reads those (`make task-time`'s
@@ -12,7 +12,7 @@
 //
 // WHEN A CHANGE IS ON MAIN: both of these hold for each change of the entry (those its `eject` lines name).
 // 1. ITS PATCH is there: the change, or a commit of the same `git patch-id --stable`, is on `origin/main`.
-// 2. ITS CODE STILL STANDS: of the lines it adds outside the record (`l7r_gate_land_carry::eject_revert::of_record`; a revert keeps the
+// 2. ITS CODE STILL STANDS: of the lines it adds outside the record (`karo_gate_land_carry::eject_revert::of_record`; a revert keeps the
 //    record, so only code is reverted), at least [`SURVIVES`] stand in `origin/main`'s copy of their file. The patch alone proves
 //    nothing: under the staged setting an ejected change and its revert are both in main's ancestry, so every ejected change passes
 //    the first test, restored or not. Applying the change again to see whether it is there conflicts with the later work built over
@@ -61,19 +61,19 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::ended_fixup;
-use l7r_gate_land_carry::eject_revert::of_record;
-use l7r_gate_land_carry::folded;
-use l7r_queue::builder_queue::repairs::{self, staged, Repair};
+use karo_base::diff::{rows, Row};
+use karo_gate_core::Reply;
+use karo_gate_land_base::ended_fixup;
+use karo_gate_land_carry::eject_revert::of_record;
+use karo_gate_land_carry::folded;
+use karo_queue::builder_queue::repairs::{self, staged, Repair};
 use serde_json::{json, Value};
 
 // Where the repository last fetched main.
 // NAMES MAIN: reads main beside staging or develop
 const MAIN: &str = "refs/remotes/origin/main";
 // Where the staged setting's hand-ins land: a change put back there is on its way to main.
-const STAGING: &str = l7r_gate_land_base::branches::STAGING;
+const STAGING: &str = karo_gate_land_base::branches::STAGING;
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
 // NAMES MAIN: reads main beside staging or develop
 const ON_MAIN: &str = "origin/main";
@@ -99,7 +99,7 @@ fn refuse(stderr: String, code: i32) -> Reply {
 fn git_in(dir: &Path, args: &[&str], input: Option<&str>) -> Option<String> {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(dir).args(args);
-    let out = l7r_gate_core::spawn::fed(&mut cmd, input.unwrap_or_default().to_owned()).ok()?;
+    let out = karo_gate_core::spawn::fed(&mut cmd, input.unwrap_or_default().to_owned()).ok()?;
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
@@ -404,9 +404,9 @@ fn main_evidence(
     found: &mut Vec<Value>,
     missing: &mut Vec<String>,
 ) {
-    let lane = l7r_lane::lane_log::tail::rows(
-        &dir.join(l7r_text::names::LANE_DIR)
-            .join(l7r_text::names::LANE_LOG),
+    let lane = karo_lane::lane_log::tail::rows(
+        &dir.join(karo_text::names::LANE_DIR)
+            .join(karo_text::names::LANE_LOG),
     );
     if lane
         .iter()
@@ -449,9 +449,9 @@ fn main_evidence(
 // The evidence that a `why` `develop` entry `r`, filed at `filed`, is answered: a green full correctness run after the filing, of a
 // snapshot holding the red one its batch names (the lane's `run` line of that id). Else what is missing.
 fn develop_evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Value, String> {
-    let lane = l7r_lane::lane_log::tail::rows(
-        &dir.join(l7r_text::names::LANE_DIR)
-            .join(l7r_text::names::LANE_LOG),
+    let lane = karo_lane::lane_log::tail::rows(
+        &dir.join(karo_text::names::LANE_DIR)
+            .join(karo_text::names::LANE_LOG),
     );
     let Some(red) = lane
         .iter()
@@ -564,7 +564,7 @@ fn where_found(found: &[Value]) -> String {
 
 // One line appended to the pool's log under `common`: the error's words where it cannot be written.
 pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, String> {
-    let file = common.join(l7r_text::names::POOL_LOG);
+    let file = common.join(karo_text::names::POOL_LOG);
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -577,12 +577,12 @@ pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, 
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.fixup_ends_with_batch
 // A FIX-UP WHOSE BATCH ENDED is moot on the ending alone, since the lane owes it nothing more. The moot line names the batch. Each done
 // ref or task branch still at a commit the fix-up was handed in as is deleted and that commit parked at
-// `refs/l7r/fixup-ended/<batch>` (`folded::park`), so it is kept for a carry by hand. A repair already answered or never handed in parks
+// `refs/karo/fixup-ended/<batch>` (`folded::park`), so it is kept for a carry by hand. A repair already answered or never handed in parks
 // nothing.
 fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &str) -> Reply {
     let id = entry["repair"].as_str().unwrap_or_default();
     let pool = crate::log::pool(common);
-    if l7r_lane::lane_log::mooted(&pool, id).is_some() {
+    if karo_lane::lane_log::mooted(&pool, id).is_some() {
         return refuse(
             format!("repair-moot: {id} is not open (answered moot already) - nothing to close\n"),
             1,
@@ -599,7 +599,7 @@ fn fixup_ended(common: &Path, entry: &Value, batch: &str, reason: &str, now: &st
         .iter()
         .flat_map(|c| folded::park(common, c, batch))
         .collect();
-    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": tasks.join(","), "batch": batch, "changes": commits, "parked": parked});
+    let line = json!({"utc": now, "event": karo_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": tasks.join(","), "batch": batch, "changes": commits, "parked": parked});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),
@@ -652,7 +652,7 @@ pub struct Closed {
 #[must_use]
 pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     // Where the refs cannot be read, none counts as standing: nothing is closed, and the next poll asks again.
-    let standing = l7r_lane::task_refs::commits(common).unwrap_or_default();
+    let standing = karo_lane::task_refs::commits(common).unwrap_or_default();
     if standing.is_empty() {
         return Vec::new();
     }
@@ -663,7 +663,7 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
         let commits = ended_fixup::commits(common, &id);
         if entry["kind"] != repairs::FIXUP
             || !commits.iter().any(|c| standing.contains(c))
-            || l7r_lane::lane_log::mooted(&pool, &id).is_some()
+            || karo_lane::lane_log::mooted(&pool, &id).is_some()
         {
             continue;
         }
@@ -692,14 +692,14 @@ pub fn routine(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
 
 // The carry of the fix-up `sha` that the lane's end made itself, on `staging`, else on `origin/main`. Its patch-id may differ from the
 // fix-up's, where `staging` changed the lines around it, so the test by patch can miss it; the mark the carry wrote in its subject does
-// not (`l7r_gate_task_base::carried`). The evidence says `by` `lane-end`. A copy reverted since still counts: the ejection that reverted
+// not (`karo_gate_task_base::carried`). The evidence says `by` `lane-end`. A copy reverted since still counts: the ejection that reverted
 // it filed its own repair.
 fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
     let one = [sha.to_owned()];
     [(STAGING, ON_STAGING), (MAIN, ON_MAIN)]
         .into_iter()
         .find_map(|(rev, name)| {
-            let copy = l7r_gate_task_base::carried::copies(dir, rev, &one)
+            let copy = karo_gate_task_base::carried::copies(dir, rev, &one)
                 .into_values()
                 .next()?;
             Some(json!({"change": sha, "copy": copy, "on": name, "by": "lane-end"}))
@@ -712,7 +712,7 @@ fn by_lane_end(dir: &Path, sha: &str) -> Option<Value> {
 pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let id = id.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if id.is_empty() || !l7r_base::escape::enough(reason) {
+    if id.is_empty() || !karo_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(entry) = crate::repairs::read(common)
@@ -759,7 +759,7 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
         }
     };
     let tasks = handed(common, &r);
-    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": found, "handed": tasks});
+    let line = json!({"utc": now, "event": karo_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": found, "handed": tasks});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),
@@ -789,10 +789,10 @@ const USAGE_C: &str = "repair-moot: make repair-moot C=<the ejected change's sha
 #[must_use]
 pub fn change_mooted(pool: &[Value], x: &str) -> bool {
     pool.iter().any(|l| {
-        l["event"] == l7r_lane::lane_log::MOOT
+        l["event"] == karo_lane::lane_log::MOOT
             && l[CHANGE_OF]
                 .as_str()
-                .is_some_and(|c| l7r_lane::lane_log::names(x, c))
+                .is_some_and(|c| karo_lane::lane_log::names(x, c))
             && l["moot"].as_str().is_some_and(|m| !m.trim().is_empty())
     })
 }
@@ -811,7 +811,7 @@ pub fn change_mooted(pool: &[Value], x: &str) -> bool {
 pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if change.is_empty() || !l7r_base::escape::enough(reason) {
+    if change.is_empty() || !karo_base::escape::enough(reason) {
         return refuse(USAGE_C.to_owned(), 2);
     }
     let spec = format!("{change}^{{commit}}");
@@ -822,12 +822,12 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
         );
     };
     let full = full.trim().to_owned();
-    let lane_lines = l7r_lane::lane_log::tail::rows(
+    let lane_lines = karo_lane::lane_log::tail::rows(
         &common
-            .join(l7r_text::names::LANE_DIR)
-            .join(l7r_text::names::LANE_LOG),
+            .join(karo_text::names::LANE_DIR)
+            .join(karo_text::names::LANE_LOG),
     );
-    if !l7r_lane::lane_log::ejected(&full, &lane_lines) {
+    if !karo_lane::lane_log::ejected(&full, &lane_lines) {
         return refuse(
             format!(
                 "repair-moot: {} is not ejected by the lane - nothing waits on it\n",
@@ -853,12 +853,12 @@ pub fn moot_change(common: &Path, change: Option<&str>, reason: Option<&str>, no
             l["event"] == "eject"
                 && l["change"]
                     .as_str()
-                    .is_some_and(|c| l7r_lane::lane_log::names(&full, c))
+                    .is_some_and(|c| karo_lane::lane_log::names(&full, c))
         })
         .and_then(|l| l["repair"].as_str())
         .unwrap_or_default()
         .to_owned();
-    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, CHANGE_OF: full, "moot": reason, "repair": repair});
+    let line = json!({"utc": now, "event": karo_lane::lane_log::MOOT, CHANGE_OF: full, "moot": reason, "repair": repair});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),
@@ -890,7 +890,7 @@ pub mod ruled;
 #[must_use]
 pub fn cli(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let (id, reason) = (env("R"), env("REASON"));
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     // `C=<change>` with no `R=`: the correctness tier's wait on an ejected change, answered by the change itself.
     if let Some(change) = env("C").filter(|_| id.as_deref().is_none_or(str::is_empty)) {
         return moot_change(c, Some(&change), reason.as_deref(), &now);

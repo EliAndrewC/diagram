@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::tiers::{set, LANE_DISPATCH};
-use l7r_lane_facts::agent::lives;
+use karo_lane::tiers::{set, LANE_DISPATCH};
+use karo_lane_facts::agent::lives;
 
 use super::{moves_named, repo, run_list, BY};
 use crate::dispatch::builder::{owe, send, CLAIMED};
@@ -143,7 +143,7 @@ fn the_fix_up_s_launch_into_a_tree_the_run_list_s_builder_works_is_refused() {
     let last = log::read(&common).to_vec().pop().unwrap();
     let unclaimed = last.get(CLAIMED).is_none() && last.get("moved").is_none();
     assert!(unclaimed, "{last}");
-    assert_eq!(last[l7r_lane::lane_wake::INFO], true);
+    assert_eq!(last[karo_lane::lane_wake::INFO], true);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

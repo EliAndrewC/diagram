@@ -1,29 +1,29 @@
 # The look at finished tasks (S1927): what each took beyond what its change needed, so that what makes builders slower is seen within hours. A
 # crate of its own: nothing but the measurements' program builds on it.
 [package]
-name = "l7r_gate_pace"
+name = "karo_gate_pace"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".settings/", "rust/guard/shared/queue/src/builder_queue/policy/early.rs"]
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_gate_split = { path = "../split" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_text = { path = "../../../guard/shared/text" }
+karo_gate_core = { path = "../core" }
+karo_gate_split = { path = "../split" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_text = { path = "../../../guard/shared/text" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_os = { path = "../../../guard/shared/os", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_os = { path = "../../../guard/shared/os", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

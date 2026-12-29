@@ -6,7 +6,7 @@ use crate::asks::tests::repo;
 use serde_json::json;
 
 use super::{lines, local, reply, segment, REPLY};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 // The batch's lines in the order written, each with the reading after it, `None` where none is asked.
 fn lane_211() -> Vec<(serde_json::Value, Option<&'static str>)> {
@@ -113,7 +113,7 @@ fn lane_211_reads_each_landing_that_took_the_gate_beside_it_as_no_gate_run() {
             l.as_object_mut().unwrap().remove(REPLY);
             found.push_str(&l.to_string());
             found.push('\n');
-            put(root, ".git/l7r-lane/findings.jsonl", &found);
+            put(root, ".git/karo-lane/findings.jsonl", &found);
         } else {
             lane.push(line.clone());
         }
@@ -222,7 +222,7 @@ fn a_finding_on_a_change_another_batch_ejected_owes_no_fix_up_beside_an_unread_g
         json!({"utc": "2026-12-05T18:31:21Z", "event": "reviewed", "batch": "lane-9", "changes": [c], "findings": ["f1"], "verdict": "FINDINGS"}),
     ];
     let text: String = found.iter().map(|l| l.to_string() + "\n").collect();
-    put(root, ".git/l7r-lane/findings.jsonl", &text);
+    put(root, ".git/karo-lane/findings.jsonl", &text);
     let since = local("2026-12-05T18:28:59Z");
     assert_eq!(
         segment(root),
@@ -272,7 +272,7 @@ fn an_edge_only_reply_carried_to_a_task_owes_no_fix_up_beside_an_unread_gate() {
                 lane.push(line);
             }
         }
-        put(root, ".git/l7r-lane/findings.jsonl", &found);
+        put(root, ".git/karo-lane/findings.jsonl", &found);
         lines(root, &lane);
         let since = local("2026-12-05T18:28:59Z");
         assert_eq!(

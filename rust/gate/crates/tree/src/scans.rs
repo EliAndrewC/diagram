@@ -17,19 +17,19 @@ pub type Scan = (&'static str, fn(&Path) -> Vec<String>);
 // It is no pattern.
 #[must_use]
 pub fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap()
+    karo_text::regex::build(pattern).unwrap()
 }
 
 // A file's text with `\r\n` and `\r` read as `\n`, or "" where it cannot be read: a missing file fails the check that asked for its words.
 #[must_use]
 pub fn read(path: &Path) -> String {
-    l7r_records::features::read_text(path).unwrap_or_default()
+    karo_records::features::read_text(path).unwrap_or_default()
 }
 
 // The Makefile of the tree at `root` with its pieces, "" where one cannot be read.
 #[must_use]
 pub fn makefile(root: &Path) -> String {
-    l7r_text::makefile::text(root).unwrap_or_default()
+    karo_text::makefile::text(root).unwrap_or_default()
 }
 
 // Every directory under `dir`, itself first. A symlinked directory is not entered.

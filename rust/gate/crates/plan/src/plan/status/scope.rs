@@ -30,13 +30,13 @@ pub(in super::super) struct Scope {
 // other tree, and in one held for a repair or a fix-up, whose own ids do not say which tasks its hand-in asks.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn held_here(root: &Path, number: &str) -> Option<BTreeSet<String>> {
-    let common = l7r_text::layout::common_dir(root)?;
-    let tree = l7r_text::builder_pool::read(&common)
+    let common = karo_text::layout::common_dir(root)?;
+    let tree = karo_text::builder_pool::read(&common)
         .into_iter()
         .find(|t| t.tree == root && !t.free())?;
     let mut here = BTreeSet::new();
     for held in &tree.tasks {
-        let (feature, task) = l7r_text::names::own(&tree.feature, held);
+        let (feature, task) = karo_text::names::own(&tree.feature, held);
         if leading_task(task) != Some(task) {
             return None;
         }
@@ -58,7 +58,7 @@ pub(in super::super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
     let (mut all, mut withdrawn) = (BTreeSet::new(), BTreeSet::new());
     for (task, line) in boxes {
         // ...and a box ticked built inside another task's section: its own section was never decided either
-        if l7r_records::features::withdrawn_box(line)
+        if karo_records::features::withdrawn_box(line)
             || super::super::inside::built_inside_box(line).is_some()
         {
             withdrawn.insert(task.clone());

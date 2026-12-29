@@ -1,4 +1,4 @@
-// `l7r-gate record uncited <command>`, which `make uncited DO=...` and `make cite-uncited` run. Its command line is read as Python's
+// `karo-gate record uncited <command>`, which `make uncited DO=...` and `make cite-uncited` run. Its command line is read as Python's
 // `argparse` would read it. A refusal is one line in this program's own words, with `argparse`'s exit 2 and nothing on stdout.
 //
 // - `set [--write FILE]`, `rule`, `fetch [--limit N] [--workers N]`, `bundle OUT [--limit N] [--start N]`, `apply DIR ...`,
@@ -10,10 +10,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use karo_gate_core::record::args::{parse_with, Parsed, Spec};
+use karo_maps_record::consulted;
+use karo_text::pyjson::dumps;
 use l7r_gate_archive::ops::{head, py_int};
-use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
-use l7r_maps_record::consulted;
-use l7r_text::pyjson::dumps;
 
 use crate::bundles::{apply, bundle, draft_bundles, score, Contracts};
 use crate::dupes::dedupe;
@@ -46,7 +46,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 fn usage(said: &str) -> Reply {
     reply(
         String::new(),
-        format!("l7r-gate record uncited: error: {said}\n"),
+        format!("karo-gate record uncited: error: {said}\n"),
         2,
     )
 }
@@ -108,7 +108,7 @@ fn int(p: &Parsed, name: &str, default: i64) -> i64 {
     py_int(p.text(name, "")).unwrap_or(default)
 }
 
-// Runs `l7r-gate record uncited <args>` for the repository `cwd` is in, with the real browser, each line printed as it is said, and
+// Runs `karo-gate record uncited <args>` for the repository `cwd` is in, with the real browser, each line printed as it is said, and
 // the reservation that `record` hands in.
 #[cfg(not(test))]
 #[must_use]
@@ -117,7 +117,7 @@ pub fn cli(args: &[String], cwd: &Path, reserve: &Reserve) -> Reply {
         start: &|root: &Path| l7r_gate_archive::cli::start_browser(root),
         say: &l7r_gate_archive::cli::print_now,
         reserve,
-        tree: l7r_gate_core::record::repo::tree_of(&consulted::repo_root(Some(cwd))),
+        tree: karo_gate_core::record::repo::tree_of(&consulted::repo_root(Some(cwd))),
     };
     cli_with(args, cwd, &reach)
 }
@@ -167,7 +167,7 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     }
 }
 
-// `dest` as a path from `root`. It is not under `root` where `L7R_ATTEMPTS_ROOT` has moved the record's base elsewhere.
+// `dest` as a path from `root`. It is not under `root` where `KARO_ATTEMPTS_ROOT` has moved the record's base elsewhere.
 //
 // # Errors
 // `dest` is not under `root`.
@@ -284,7 +284,7 @@ fn run(
             let mut seen = std::collections::HashSet::new();
             for u in pool {
                 if seen.insert(u.clone())
-                    && !done.contains(&l7r_maps_record::consulted::norm(&u))
+                    && !done.contains(&karo_maps_record::consulted::norm(&u))
                     && imported(&home, &u)?.is_some()
                     && wellformed(&u)
                 {

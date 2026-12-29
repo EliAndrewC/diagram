@@ -1,4 +1,4 @@
-use l7r_lane_facts::watch_filing::waiting as left;
+use karo_lane_facts::watch_filing::waiting as left;
 
 use super::super::super::take::{counted as count_line, take};
 use super::super::super::tests::{records, trigger, world};
@@ -25,7 +25,7 @@ fn looked(tag: &str, all: &[Value], hours: f64) -> Clone {
 }
 
 fn read_page(c: &Clone) -> String {
-    let lane = l7r_text::names::lane_dir(&c.common());
+    let lane = karo_text::names::lane_dir(&c.common());
     std::fs::read_to_string(lane.join("looks-read.md")).unwrap()
 }
 
@@ -224,7 +224,7 @@ fn a_time_left_to_a_person_is_read_with_its_load() {
     t["figures"]["works"]["clock"] = json!(true);
     let mut c = Clone::new("by-hand-load");
     c.dir = world("by-hand-load", &[t]);
-    let at = c.common().join("l7r-events/samples");
+    let at = c.common().join("karo-events/samples");
     std::fs::create_dir_all(&at).unwrap();
     let line = |(utc, cpu): (&str, u32)| {
         format!("{{\"utc\":\"{utc}\",\"own\":{{\"cpu_some\":[0,{cpu},0]}}}}\n")

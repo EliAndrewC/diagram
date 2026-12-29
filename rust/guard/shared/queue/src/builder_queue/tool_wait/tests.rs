@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::testkit::git;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -15,9 +15,9 @@ fn world(lines: &str, made: &[(&str, &str)]) -> (TempDir, PathBuf) {
     let dir = TempDir::new("tool-wait");
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
-    l7r_text::env::set("L7R_TOOLS_DIR", dir.join("tools"));
+    karo_text::env::set("KARO_TOOLS_DIR", dir.join("tools"));
     git(&clone, &["init", "-q"]);
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-lane"), lines);
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/461-lane"), lines);
     super::super::light::record(&clone.join(".git"), 2);
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "the record"]);
@@ -126,8 +126,8 @@ fn a_light_task_naming_a_target_only_staging_holds_waits_wherever_its_tree_start
 // Catches the build looked for in the wrong place: under the home where no folder is named.
 #[test]
 fn the_build_s_file_stands_under_the_tools_folder_else_the_home_s() {
-    l7r_text::env::set("HOME", "/h");
+    karo_text::env::set("HOME", "/h");
     assert_eq!(build_file(), Path::new("/h/.cache/l7r-tools/good/commit"));
-    l7r_text::env::set("L7R_TOOLS_DIR", "/t");
+    karo_text::env::set("KARO_TOOLS_DIR", "/t");
     assert_eq!(build_file(), Path::new("/t/good/commit"));
 }

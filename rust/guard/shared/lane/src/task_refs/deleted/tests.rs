@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // A git that did not start is said with its command and the repository, never read as a run.
 #[test]

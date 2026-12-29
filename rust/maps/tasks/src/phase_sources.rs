@@ -18,12 +18,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::py_text::{split, SPACE_CLASS};
-use l7r_text::pyjson::dumps;
+use karo_text::py_text::{split, SPACE_CLASS};
+use karo_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::re;
-use l7r_project::listed::MEASURES;
+use karo_project::listed::MEASURES;
 
 use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 
@@ -111,7 +111,7 @@ fn sources(root: &Path, phase: &str, extra: &[String]) -> Result<Vec<String>, St
     // `stage_sources` leaves out the Rust source of the stage's own function, because that is the very code the task writes and it must
     // stay readable; a Rust module defining a function the stage's counters name is still listed. Its paths are relative to the root, as
     // the globs' are made below, so a file named by both is listed once.
-    let asked = l7r_os::listed::named(root, (MEASURES, STAGES), &[phase.to_owned()])?;
+    let asked = karo_os::listed::named(root, (MEASURES, STAGES), &[phase.to_owned()])?;
     let mut files: Vec<String> = match asked {
         Some(said) if said.ok() => said.out.lines().map(str::to_owned).collect(),
         Some(said) => return Err(said.err.trim_end().into()),
@@ -187,7 +187,7 @@ fn allow(
             "phase-read: no phase task is started - nothing is held\n".to_owned(),
         ));
     }
-    if !l7r_base::escape::enough(why.trim()) {
+    if !karo_base::escape::enough(why.trim()) {
         return Ok((2, String::new(), "phase-read: WHY=\"<two words and eight characters or more>\" is required - the reason is what the log keeps\n".to_owned()));
     }
     let mut state: Value =
@@ -209,7 +209,7 @@ fn allow(
     };
     if !holds(state.get("files"), &rel)? {
         let phase = state.get("phase").ok_or("KeyError: 'phase'")?;
-        let phase = l7r_text::pyjson::py_str(phase);
+        let phase = karo_text::pyjson::py_str(phase);
         return Ok((
             2,
             String::new(),
@@ -263,7 +263,7 @@ fn resolved(path: &Path) -> PathBuf {
     done
 }
 
-// `l7r-gate phase-read allow <file> <why>` from `cwd`. The run is recorded in its repository, `passed`, or `refused` on any other exit; one
+// `karo-gate phase-read allow <file> <why>` from `cwd`. The run is recorded in its repository, `passed`, or `refused` on any other exit; one
 // that raised an error is not recorded.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
@@ -280,7 +280,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     };
     match done {
         Ok((code, out, err)) => {
-            l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
+            karo_base::usage::record(cwd, USAGE_LOG_TOOL, "check", karo_base::usage::exited(code));
             reply(out, err, code)
         }
         Err(why) => raised("phase-read", String::new(), "", &why),

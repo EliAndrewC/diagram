@@ -27,7 +27,7 @@ Where the bundle holds no older text for a changed message, the session appends 
 Your dispatch names a bundle file outside the repository. It holds, for each message: its key, its guard, its kind (`refuse`, a
 tool call refused; `block`, a turn's end refused; `notice`, context added to a call or a prompt), its length against its budget,
 the text as rendered, and - where the message changed - the text it replaced. Read the bundle once. Do not open a file under
-`/diagram`: reading one attaches the main session's instructions, meant for it. If your dispatch names no bundle, say so on the
+`/karo`: reading one attaches the main session's instructions, meant for it. If your dispatch names no bundle, say so on the
 first line and stop.
 
 ## What you judge

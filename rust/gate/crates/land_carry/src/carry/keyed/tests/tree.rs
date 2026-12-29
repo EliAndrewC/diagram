@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::super::{ident_json, refs_ident, words, PAGE};
 use super::super::{is_keyed, merged};
@@ -104,7 +104,7 @@ const BY_HAND: &[&str] = &[
     "scripts/container/onnxruntime.pin",
     "scripts/container/sccache.pin",
     "scripts/gates/last-run/make",
-    "scripts/hooks/l7r-hook",
+    "scripts/hooks/karo-hook",
     "scripts/statusline-segment",
     // lists and tables read by the code beside them
     "rust/gate/crates/archive/src/mimetypes.tsv",

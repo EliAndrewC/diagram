@@ -11,9 +11,9 @@
 use std::path::Path;
 
 use super::tiers::git_sub;
-use l7r_text::layout::{self, Layout, Shape};
-use l7r_text::spelled;
-use l7r_tree_walk::tree;
+use karo_text::layout::{self, Layout, Shape};
+use karo_text::spelled;
+use karo_tree_walk::tree;
 
 // The escape.
 // ESCAPE RECORDED ELSEWHERE: MAIN_PUSH_OK
@@ -86,7 +86,7 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
 }
 
 // Whether the repository at `repo` is a tree of a clone in the develop branch layout. Its git common directory comes from the layout
-// resolver, so a builder's or the coordinator's tree under `/diagram/.worktrees/` (its `.git` a file) is judged by its registry,
+// resolver, so a builder's or the coordinator's tree under `/karo/.worktrees/` (its `.git` a file) is judged by its registry,
 // and no git is started. A place that is no directory is no such tree.
 fn staged(repo: &str) -> bool {
     let at = Path::new(repo);

@@ -15,9 +15,9 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::stage_paths;
-use l7r_records::features::lookup::{is_home_dir, place_of};
-use l7r_records::features::{gm_box_open, gm_rows, shelf, state, task_view};
+use karo_records::features::archive::stage_paths;
+use karo_records::features::lookup::{is_home_dir, place_of};
+use karo_records::features::{gm_box_open, gm_rows, shelf, state, task_view};
 
 use crate::task_withdraw::last_boxes;
 use crate::tick;
@@ -30,12 +30,12 @@ pub type Writer<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
 // # Errors
 // The report's refusal, as it said it.
 pub fn write(tree: &Path, feature: &str, home: &str) -> Result<(), String> {
-    use l7r_gate_measure_where::measure::feature_report;
+    use karo_gate_measure_where::measure::feature_report;
     let args: Vec<String> = [feature, "--write", "--root", &tree.to_string_lossy()]
         .iter()
         .map(|a| (*a).to_owned())
         .collect();
-    let env = l7r_gate_review_ledger::reviews::ledger_passes::Env::in_tree(tree, home);
+    let env = karo_gate_review_ledger::reviews::ledger_passes::Env::in_tree(tree, home);
     let r = feature_report::cli(&args, &env);
     (r.code == 0).then_some(()).ok_or(r.stderr)
 }
@@ -92,7 +92,7 @@ pub fn finish(root: &Path, dir: &Path, write: Writer) -> Result<String, String> 
     if is_home_dir(dir) || task_open(dir) {
         return Ok(String::new());
     }
-    let name = l7r_gate_core::spec_dir::name(dir);
+    let name = karo_gate_core::spec_dir::name(dir);
     let number = crate::task_add::task_move::number(dir);
     // with none of its tasks done, whether the feature is over is not for a tool to say
     if state(dir)? == "filed" {

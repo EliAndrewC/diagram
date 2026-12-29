@@ -8,11 +8,11 @@ use serde_json::{json, Value};
 
 use super::super::judge;
 use super::{compliant, scratch, PERMIT_FILE};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
-const PAD: &str = "/tmp/claude-1000/-diagram/c6fd72d1/scratchpad";
+const PAD: &str = "/tmp/claude-1000/-karo/c6fd72d1/scratchpad";
 
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-coordinator-scratch-{tag}"));
@@ -25,7 +25,7 @@ fn world(tag: &str) -> (TempDir, PathBuf) {
 }
 
 fn ask(tool: &str, input: &Value, clone: &Path, agent: &str, at: f64) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let mut row = json!({"tool_name": tool, "tool_input": input, "cwd": clone});
     if !agent.is_empty() {
         row["agent_id"] = json!(agent);
@@ -94,14 +94,14 @@ fn the_compliant_read_by_offset_and_limit() {
 fn what_a_scratchpad_file_is() {
     assert!(scratch(&format!("{PAD}/x.md")));
     assert!(scratch(&format!("{PAD}/briefs/470-T1.txt")));
-    let other = "/tmp/claude-1000/-diagram/other-session/scratchpad/old.md";
+    let other = "/tmp/claude-1000/-karo/other-session/scratchpad/old.md";
     assert!(scratch(other));
     assert!(!scratch(PAD), "the directory itself");
-    let output = "/tmp/claude-1000/-diagram/c6fd72d1/tasks/b1.output";
+    let output = "/tmp/claude-1000/-karo/c6fd72d1/tasks/b1.output";
     assert!(!scratch(output));
     assert!(!scratch("/home/agent/scratchpad/x.md"));
     assert!(!scratch(
-        "/diagram/specs/open/features/470-builder-throughput/tasks.md"
+        "/karo/specs/open/features/470-builder-throughput/tasks.md"
     ));
 }
 
@@ -116,7 +116,7 @@ fn what_passes() {
     let tasks = clone.join("specs/470/tasks.md");
     let clones = read(&clone, &tasks.to_string_lossy(), "", 1000.0);
     assert!(clones.is_empty());
-    let output = "/tmp/claude-1000/-diagram/s/tasks/b.output";
+    let output = "/tmp/claude-1000/-karo/s/tasks/b.output";
     assert!(read(&clone, output, "", 1000.0).is_empty());
     // no pool, no coordinator
     std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();

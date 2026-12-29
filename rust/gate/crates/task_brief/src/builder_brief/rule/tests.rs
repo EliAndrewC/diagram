@@ -1,10 +1,10 @@
 // The file on a task's process rule that its brief names: what it holds of the rule, of what has changed since the filing, and what it asks.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git as run_git, held, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git as run_git, held, put};
+use karo_os::tempdir::TempDir;
 
 use super::line;
 
@@ -57,12 +57,12 @@ fn head(root: &Path) -> String {
 // What the brief of T01 names, read; "" where it names nothing.
 fn told(dir: &Path, root: &Path) -> String {
     let d = root.join("specs/open/features/9001-x");
-    let lines: Vec<(String, String)> = l7r_records::features::task_view::of_dir(&d)
+    let lines: Vec<(String, String)> = karo_records::features::task_view::of_dir(&d)
         .iter()
-        .map(|f| ("T01".to_owned(), l7r_records::features::task_view::line(f)))
+        .map(|f| ("T01".to_owned(), karo_records::features::task_view::line(f)))
         .collect();
     let said = line((root, dir), ("9001", &["T01".to_owned()]), &lines);
-    let file = dir.join("l7r-task-rules/9001-T01.md");
+    let file = dir.join("karo-task-rules/9001-T01.md");
     if said.is_empty() {
         assert!(!file.exists());
         return said;
@@ -254,14 +254,16 @@ fn a_brief_again_leaves_every_handoff_as_it_stands() {
     landed(&root);
     let left = ["9001-T01-rule.md", "9001-T01.md", "T01-a1.md"];
     for name in left {
-        put(&dir, &format!("l7r-handoffs/{name}"), "what is left\n");
+        put(&dir, &format!("karo-handoffs/{name}"), "what is left\n");
     }
     assert!(told(&dir, &root).contains("serves `A.one`"));
     assert!(told(&dir, &root).contains("serves `A.one`"));
     for name in left {
-        let kept = std::fs::read_to_string(dir.join("l7r-handoffs").join(name)).unwrap();
+        let kept = std::fs::read_to_string(dir.join("karo-handoffs").join(name)).unwrap();
         assert_eq!(kept, "what is left\n", "{name}");
     }
-    let files = std::fs::read_dir(dir.join("l7r-handoffs")).unwrap().count();
+    let files = std::fs::read_dir(dir.join("karo-handoffs"))
+        .unwrap()
+        .count();
     assert_eq!(files, left.len());
 }

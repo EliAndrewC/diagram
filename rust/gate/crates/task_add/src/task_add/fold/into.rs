@@ -22,12 +22,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_plan::plan::folded::{in_file, FOLDED, LATE};
-use l7r_records::features::task_view;
-use l7r_records::features::tasks::line_id;
-use l7r_text::builder_pool;
-use l7r_text::layout::common_dir;
-use l7r_text::py_text::{is_standalone, strip};
+use karo_gate_plan::plan::folded::{in_file, FOLDED, LATE};
+use karo_records::features::task_view;
+use karo_records::features::tasks::line_id;
+use karo_text::builder_pool;
+use karo_text::layout::common_dir;
+use karo_text::py_text::{is_standalone, strip};
 
 use super::super::checked::{checked, Put};
 use super::super::wrote::{Moved, Wrote};
@@ -82,7 +82,7 @@ fn flying(root: &Path, d: &Path, into: &str) -> Option<String> {
         return Some(format!("{tree} held {into}"));
     }
     let own = format!("{key}-{into}");
-    let handed = l7r_lane::task_refs::read(root)
+    let handed = karo_lane::task_refs::read(root)
         .ok()?
         .into_iter()
         .find(|r| r.name == own)?;
@@ -156,7 +156,7 @@ impl Note<'_> {
         let named = if is_standalone(into) {
             format!("{into}'s folded note")
         } else {
-            format!("{} {into}'s folded note", l7r_text::names::key_of(&name))
+            format!("{} {into}'s folded note", karo_text::names::key_of(&name))
         };
         let paths = [rel.to_string_lossy().into_owned()];
         Ok(released::commit(root, &r, (&named, &paths), said, env))
@@ -190,7 +190,7 @@ impl Put for Note<'_> {
 
     fn again(&self) -> String {
         let name = self.d.file_name().unwrap_or_default();
-        let key = l7r_text::names::key_of(&name.to_string_lossy());
+        let key = karo_text::names::key_of(&name.to_string_lossy());
         format!("F={key} FOLD_INTO={}", self.into)
     }
 }

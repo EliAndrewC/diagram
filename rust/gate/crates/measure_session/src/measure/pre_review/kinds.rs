@@ -1,5 +1,5 @@
 // Figure (1) of `measure pre-review` by the kind of change, since a change to a rule that many parts rely on is expected to leave more
-// work behind than a local fix. A landed change's kind is the tag (`l7r_gate_core::change_kind`, `[kind: <kind>/<domain>]`) on the
+// work behind than a local fix. A landed change's kind is the tag (`karo_gate_core::change_kind`, `[kind: <kind>/<domain>]`) on the
 // first of its tasks that carries one, read from the tree: each task's own file, and the finished lines in the feature's `tasks.md`,
 // `tasks-done.md` and the archive's `tasks-done/` parts. A change that names no task, or none with a well-formed tag, is `untagged`.
 //
@@ -10,8 +10,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::change_kind::{lines, of, Tag, DOMAINS, KINDS};
-use l7r_records::features::tasks::id_key;
+use karo_gate_core::change_kind::{lines, of, Tag, DOMAINS, KINDS};
+use karo_records::features::tasks::id_key;
 
 use super::{task_keys, Change};
 

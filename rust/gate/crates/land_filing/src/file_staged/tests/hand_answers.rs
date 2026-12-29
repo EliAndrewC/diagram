@@ -1,6 +1,6 @@
 // A fix made by hand stops the coordinator's filing until its answers are kept, whichever way it is filed.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
@@ -33,7 +33,7 @@ fn a_hand_fix_is_filed_only_with_its_answers_and_they_follow_it() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let filed = w.rev(STAGING);
     assert_ne!(filed, head);
-    let kept = |id: &str| w.root.join(format!(".git/l7r-hand-fixes/{id}.json"));
+    let kept = |id: &str| w.root.join(format!(".git/karo-hand-fixes/{id}.json"));
     assert!(kept(&filed).is_file() && !kept(&head).exists());
 }
 

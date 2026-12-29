@@ -103,7 +103,7 @@ fn looked(line: &Value) -> Option<Answer> {
         ),
         answer: word.to_owned(),
         taken: text(line, "set").to_owned(),
-        source: l7r_text::logs_dir::SETTING_TRIALS.to_owned(),
+        source: karo_text::logs_dir::SETTING_TRIALS.to_owned(),
         decides: "the value that stands; CANNOT TELL keeps the higher of a limit".to_owned(),
         setting: text(line, "setting").to_owned(),
         tried: tried.into_iter().flatten().collect(),

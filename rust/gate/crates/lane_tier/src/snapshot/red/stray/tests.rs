@@ -6,12 +6,12 @@ use super::{holds, strayed, Ran};
 use crate::attribute::cases;
 use crate::snapshot::red::Snap;
 
-const SUITE_1: &str = "HOOK TESTS FAILED: l7r-gate.sh.1\n  FAIL  case 1\n";
-const SUITE_12: &str = "HOOK TESTS FAILED: l7r-gate.sh.1\n  FAIL  case 12\n";
+const SUITE_1: &str = "HOOK TESTS FAILED: karo-gate.sh.1\n  FAIL  case 1\n";
+const SUITE_12: &str = "HOOK TESTS FAILED: karo-gate.sh.1\n  FAIL  case 12\n";
 
 fn units() -> Vec<String> {
     vec![
-        "hooks l7r-gate.sh".to_owned(),
+        "hooks karo-gate.sh".to_owned(),
         "rust/gate/crates/x test".to_owned(),
     ]
 }
@@ -21,7 +21,7 @@ fn units() -> Vec<String> {
 fn a_prefix_strays_only_in_a_red_hook_suite_with_none_of_the_snapshot_s_cases() {
     let (first, other) = (cases(SUITE_1), cases(SUITE_12));
     let s = strayed(&units(), &first, &other, 3).unwrap();
-    assert_eq!((s.k, s.suite.as_str()), (3, "hooks l7r-gate.sh"));
+    assert_eq!((s.k, s.suite.as_str()), (3, "hooks karo-gate.sh"));
     assert_eq!((s.first[0].name(), s.here[0].name()), ("case 1", "case 12"));
     // the snapshot's own case among the prefix's, a prefix with no case, a suite not among the red units, a Rust test's file
     let both = cases(&format!("{SUITE_1}  FAIL  case 12\n"));
@@ -38,7 +38,7 @@ fn a_prefix_strays_only_in_a_red_hook_suite_with_none_of_the_snapshot_s_cases() 
 
 // A snapshot whose attempt holds `output`, `held` against the run again `ran`.
 fn held(output: &str, ran: &[Ran]) -> Option<String> {
-    let dir = l7r_os::tempdir::TempDir::new("stray-holds");
+    let dir = karo_os::tempdir::TempDir::new("stray-holds");
     let attempt = dir.join("check-1.log");
     std::fs::write(&attempt, output).unwrap();
     let (red, chain) = (vec!["hooks-test".to_owned()], Vec::new());
@@ -91,7 +91,7 @@ fn a_run_again_holds_on_a_case_twice_or_a_red_beyond_its_suites() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
 fn a_run_again_asks_the_checks_its_snapshot_was_ended_before() {
-    let dir = l7r_os::tempdir::TempDir::new("stray-unrun");
+    let dir = karo_os::tempdir::TempDir::new("stray-unrun");
     let attempt = dir.join("check-1-again.log");
     let (red, unrun) = (
         vec!["hooks-test".to_owned()],

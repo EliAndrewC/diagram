@@ -1,7 +1,7 @@
 // `measure fixup-reruns` over a fixture lane log and its attempt logs, each figure worked by hand below.
 
 use super::{cli, is_ancestor, report};
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use std::path::Path;
 use std::process::Command;
 
@@ -155,7 +155,7 @@ lane-4  repair r12  fixed dddd
 
 // `git -C dir <args>` with a fixed author, its stdout.
 fn git(dir: &Path, args: &[&str]) -> String {
-    let out = l7r_os::spawn::output(
+    let out = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -177,7 +177,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
 #[test]
 fn ancestry_is_asked_of_git() {
     let dir = crate::checks::scratch("fixup-reruns-git");
-    l7r_gate_core::ci::fixtures::held(&dir, &[]);
+    karo_gate_core::ci::fixtures::held(&dir, &[]);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "one"]);
     let one = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "two"]);
@@ -190,7 +190,7 @@ fn ancestry_is_asked_of_git() {
 
 #[test]
 fn the_door() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("fixup-reruns-door");
+    let dir = karo_gate_core::ci::fixtures::no_repo("fixup-reruns-door");
     let ask = |words: &[&str], now: f64| {
         cli(
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),

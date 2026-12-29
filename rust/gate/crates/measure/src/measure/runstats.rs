@@ -22,10 +22,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 
 use super::reply;
-use l7r_gate_measure_where::measure::shared::processor::{cpu_temp_c, throttle_ms};
+use karo_gate_measure_where::measure::shared::processor::{cpu_temp_c, throttle_ms};
 
 const START: &str = "gate-stats-start.json";
 const FAILURES: &str = "gate-failures";
@@ -381,12 +381,12 @@ fn phase_line(dir: &Path, root: &Path, name: &str, seconds: f64, h: &Host) {
         .unwrap_or_default()
         .lines()
         .any(|l| l.ends_with(&format!(" phase:{name}")));
-    let make = l7r_base::make::outermost_goal(&h.proc, std::process::id()).unwrap_or_default();
+    let make = karo_base::make::outermost_goal(&h.proc, std::process::id()).unwrap_or_default();
     let row = phase_row("gate", name, (began, now), i32::from(failed), &make, root);
     let _ = append_row_with(root, None, row, &h.env);
 }
 
-// `l7r-gate measure runstats ...`.
+// `karo-gate measure runstats ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> crate::Reply {
     run(
@@ -394,7 +394,7 @@ pub fn cli(args: &[String]) -> crate::Reply {
         &Host {
             proc: PathBuf::from("/proc"),
             sys: PathBuf::from("/sys"),
-            env: l7r_text::env::opt,
+            env: karo_text::env::opt,
         },
     )
 }

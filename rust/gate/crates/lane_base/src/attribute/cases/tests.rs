@@ -2,7 +2,7 @@
 
 use super::cases;
 
-const OUTPUT: &str = "\u{1b}[1mHOOK TESTS FAILED: l7r-gate.sh.4 (whole log kept: /x)\u{1b}[0m\n  ok    one\n  FAIL  it waits, critical-0 never taken\n        wanted [a]\nHOOK TESTS FAILED: other-hooks.sh\nFAIL: it waits, critical-0 never taken\nFAIL: it waits, critical-0 never taken\nthread 'a::b' panicked at gate/crates/task/src/a.rs:19:5:\n";
+const OUTPUT: &str = "\u{1b}[1mHOOK TESTS FAILED: karo-gate.sh.4 (whole log kept: /x)\u{1b}[0m\n  ok    one\n  FAIL  it waits, critical-0 never taken\n        wanted [a]\nHOOK TESTS FAILED: other-hooks.sh\nFAIL: it waits, critical-0 never taken\nFAIL: it waits, critical-0 never taken\nthread 'a::b' panicked at gate/crates/task/src/a.rs:19:5:\n";
 
 #[test]
 fn each_failing_case_is_read_once_under_its_suite_or_its_test_s_file() {
@@ -11,7 +11,7 @@ fn each_failing_case_is_read_once_under_its_suite_or_its_test_s_file() {
     assert_eq!(read[0].name(), "it waits, critical-0 never taken");
     assert_eq!(read[2].name(), "thread 'a::b");
     let under = |unit: &str| read.iter().map(|c| c.is_of(unit)).collect::<Vec<_>>();
-    assert_eq!(under("hooks l7r-gate.sh"), [true, false, false]);
+    assert_eq!(under("hooks karo-gate.sh"), [true, false, false]);
     assert_eq!(under("hooks other-hooks.sh"), [false, true, false]);
     assert_eq!(
         under("rust/gate/crates/task/src/a.rs test"),
@@ -54,7 +54,7 @@ fn a_red_check_s_finding_at_a_file_and_line_is_a_case_of_its_unit() {
 fn each_red_suite_is_read_once_as_its_unit() {
     assert_eq!(
         super::suites(OUTPUT),
-        ["hooks l7r-gate.sh", "hooks other-hooks.sh"]
+        ["hooks karo-gate.sh", "hooks other-hooks.sh"]
     );
     let twice = "HOOK TESTS FAILED: test-sync-with-main.sh\nHOOK TESTS FAILED: sync-with-main.sh.2 (whole log kept: /y)\n";
     assert_eq!(super::suites(twice), ["hooks sync-with-main.sh"]);

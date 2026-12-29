@@ -13,7 +13,7 @@ resolver = "2"
 # PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 # ONE FEATURE SET FOR EVERY OUTSIDE CRATE (feature 449 T92): a gate crate names an outside dependency only as `{ workspace = true }`, so
 # testing one crate never rebuilds an OUTSIDE crate another built with other features. A crate of the gate names another by its `path`,
-# which the Rust checks read to know what a crate depends on (`l7r-gate rust`, `rustc.rs`).
+# which the Rust checks read to know what a crate depends on (`karo-gate rust`, `rustc.rs`).
 # ONE FEATURE SET FOR EVERY WORKSPACE CRATE TOO, IN A TEST BUILD (feature 451 T325): this table never covered a path crate's own
 # features, and `testkit` - on where a dev-dependency named it, off elsewhere - had a library compiled again for each combination
 # (after a touch of `core`, 75 rustc runs for the 58 targets of the 28 gate manifests' test builds, measured 2026-11-26,
@@ -32,7 +32,7 @@ memchr = "=2.8.3"
 unicode-normalization = "=0.1.24"
 # FLOATS READ AS PYTHON READS THEM (feature 449 T139, `ask:449-phase3-remainder`): serde_json's default float parse is best effort, and
 # it read 509 of 6,000 floats one place off where Python's `json.loads` reads the nearest double (observed 2026-11-13, method: the long
-# floats of `pool/hamlets/kashikawa/kashikawa.json` and 3,000 random ones through `l7r-gate json-field`, against Python's `repr`); every
+# floats of `pool/hamlets/kashikawa/kashikawa.json` and 3,000 random ones through `karo-gate json-field`, against Python's `repr`); every
 # port compared against its Python reads JSON, so `float_roundtrip` is on for all of them. The guard names the same set.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # AN XML PARSER FOR WHAT PYTHON READ WITH `xml.etree` (feature 449 T174): `make size-table`'s Python read the plan with `ET.fromstring`, which
@@ -122,9 +122,9 @@ case_sensitive_file_extension_comparisons = "allow"
 # for the map crates, the GM: "There's no way anything should be running for that long": unoptimized, the hamlet stages' own tests
 # took about 17.6 minutes, most of it the row seating's geometry), the lane, land and task crates' clean test build took 792 s;
 # at 0, every dependency kept at 2, 159 s (their unit time -85%), their suites no slower (serial 1.02, 1.02, 1.09) and a warm
-# signature edit of `l7r_shared` no faster (477 T661,
+# signature edit of `karo_shared` no faster (477 T661,
 # `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/results.md`). Its
-# cost: the tests that are their own code's compute, `l7r_shared`'s and `l7r_guard`'s, about 2-3x (477 T655,
+# cost: the tests that are their own code's compute, `karo_shared`'s and `karo_guard`'s, about 2-3x (477 T655,
 # `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
 [profile.dev]
 opt-level = 0
@@ -132,9 +132,9 @@ opt-level = 0
 # LINE TABLES ONLY (feature 449 T96, measured 2026-11-11, scratchpad/t96/bench.py, each edit and its revert): full debug info made a
 # gate crate's test binary 136 MB and its link 1.2-15 s under GNU ld; line tables keep a panic's file and line and the coverage
 # report (llvm-cov reads its own mapping, not DWARF: claims' and core's reports the same line for line), and halved the target.
-# `[profile.test]` inherits this; `release` and `tool` (the hamlet engine, l7r-gate, l7r-guard) do not.
+# `[profile.test]` inherits this; `release` and `tool` (the hamlet engine, karo-gate, karo-guard) do not.
 # NO DEBUG INFO AT ALL (451 T246, measured 2026-11-25 on a `git archive` of HEAD, fresh targets, two runs each under a loaded machine,
-# scratchpad/trial/t246-build.sh): `debug = 0` made l7r_guard's test target 399 MB against line tables' 693 MB, its cold build 54/84 s
+# scratchpad/trial/t246-build.sh): `debug = 0` made karo_guard's test target 399 MB against line tables' 693 MB, its cold build 54/84 s
 # against 69/50 s, a one-file rebuild 2.5/5.1 s against 10.1/2.6 s and its test run 5.5/8.1 s against 12.9/5.9 s - within the noise -
 # and l7r_gate_pool's coverage build 271 MB against 447 MB (27 s against 33 s) with its llvm-cov report the same file for file. A
 # panic's file and line come from its `Location`, not DWARF: the same failing test printed the same `tests.rs:230:5` under both. Lost:
@@ -158,8 +158,8 @@ opt-level = 2
 # The guard's crates are at 0 as well (S1594, S1906): do not raise one for a time bar, which `stop_budget.rs` asks of the shipped guard.
 
 # PROCESS: RUST_BUILD_SETTINGS.tools_incremental
-# THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `l7r-gate`, `l7r-rust`
-# and `l7r-guard` build this profile (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`), into `<target>/tool/`. Cargo's release
+# THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `karo-gate`, `karo-rust`
+# and `karo-guard` build this profile (`scripts/gates/karo-gate.sh`, `scripts/hooks/karo-guard.sh`), into `<target>/tool/`. Cargo's release
 # default has incremental off, so a one-line edit of a gate crate rebuilt the whole binary: 38-45 s after core, 8-9 s after claims; with
 # incremental on, 1.6-2.6 s for core, tree, plan, claims or owed, the tools' output byte for byte the same and their run times within noise
 # (observed 2026-11-11, method: scratchpad/t95/bench.py, each edit and its revert). Do NOT add `codegen-units` (incremental already

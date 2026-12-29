@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_project::listed::LANDING;
+use karo_project::listed::LANDING;
 use serde_json::{json, Value};
 
 use crate::must;
@@ -45,7 +45,7 @@ pub(super) struct Commit<'a> {
 // The project's program gave no answer that reads. The hand-in goes on: the gate's own refusal still stands behind it.
 pub(super) fn owed(c: &Commit<'_>) -> Result<Vec<Owed>, String> {
     let files = must(c.tree, &["diff", "--name-only", c.base, c.sha]).unwrap_or_default();
-    let said = l7r_os::listed::told(c.tree, (LANDING, "claims-owed"), &files)?;
+    let said = karo_os::listed::told(c.tree, (LANDING, "claims-owed"), &files)?;
     let Some(said) = said else {
         return Ok(Vec::new());
     };
@@ -79,9 +79,9 @@ pub(super) fn notice(
     let wrote = common
         .ok_or_else(|| format!("{} is in no git repository", c.tree.display()))
         .and_then(|common| {
-            l7r_lane::lane_log::write::append(
+            karo_lane::lane_log::write::append(
                 common,
-                &l7r_gate_core::record::repo::utc_now(),
+                &karo_gate_core::record::repo::utc_now(),
                 "owed",
                 &json!({"handed_in": c.sha, "feature": c.feature, "tasks": c.tasks, "claims": keys, "line": line}),
             )

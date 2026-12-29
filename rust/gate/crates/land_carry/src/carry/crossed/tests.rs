@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{by_real_bases, checks_brief, conflicted, is_checks_brief, Bases, APPENDED};
 use crate::held::{asked, repo};
@@ -154,7 +154,7 @@ fn a_virtual_base_holding_its_bases_conflict_is_told_by_its_marker() {
 // tasks.md rule, which would take the marker lines for its own and file them.
 #[test]
 fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
-    use l7r_gate_land_base::testkit::TASKS;
+    use karo_gate_land_base::testkit::TASKS;
     const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
     let (dir, root) = repo("crossed-virtual");
     let at = |extra: &str| TASKS.replace("- [ ] T9 nine\n", &format!("- [ ] T9 nine\n{extra}"));
@@ -190,7 +190,7 @@ fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
 // A criss-cross whose real bases hold the file alike resolves it by its rule once for all of them, taken as they agree.
 #[test]
 fn a_criss_cross_whose_real_bases_agree_is_taken_by_its_rule() {
-    use l7r_gate_land_base::testkit::TASKS;
+    use karo_gate_land_base::testkit::TASKS;
     const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
     let (dir, root) = repo("crossed-agreed");
     let r = git(&root, &["rev-parse", "HEAD"]);

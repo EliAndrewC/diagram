@@ -1,6 +1,6 @@
 // A slow hook is a finding where its slow runs are a real share of its runs, or take long together, and lie outside every stall; and once.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::{stamp, Finding};
@@ -32,7 +32,7 @@ fn calls(d: &TempDir, n: usize, at: f64, (event, tool): (&str, &str)) {
 
 // The memory sampler's samples: when, the host's disk pressure and the container's memory pressure.
 fn samples(d: &TempDir, all: &[(f64, f64, f64)]) {
-    let file = d.join(l7r_gate_memory::memuse::SAMPLES);
+    let file = d.join(karo_gate_memory::memuse::SAMPLES);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let one = |(at, disk, memory): &(f64, f64, f64)| {
         let host = json!({"io_full": [disk, 1.0, 1.0]});
@@ -47,7 +47,7 @@ fn samples(d: &TempDir, all: &[(f64, f64, f64)]) {
 
 // The finding at `now` over the `rows` and the transcript's `lines`.
 fn check(d: &TempDir, rows: &str, lines: &[Value], now: f64) -> Option<Finding> {
-    std::fs::create_dir_all(d.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(d.join("karo-lane")).unwrap();
     std::fs::write(d.join("stop-timing.tsv"), rows).unwrap();
     let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
     std::fs::write(d.join("t.jsonl"), text).unwrap();
@@ -74,7 +74,7 @@ fn ask(d: &TempDir, rows: &str, lines: &[Value], now: f64) -> String {
 
 // The stalls recorded in `d`.
 fn stalls(d: &TempDir) -> Vec<Value> {
-    let text = std::fs::read_to_string(d.join("l7r-lane/stalls.jsonl")).unwrap_or_default();
+    let text = std::fs::read_to_string(d.join("karo-lane/stalls.jsonl")).unwrap_or_default();
     let read = |l: &str| serde_json::from_str(l).unwrap();
     text.lines().map(read).collect()
 }
@@ -236,7 +236,7 @@ fn a_stall_written_twice_is_counted_once() {
     samples(&d, &[(T, 50.0, 0.0), (T + 25.0, 50.0, 0.0)]);
     let mut rows = row(T, "Stop", "a-hooks", 6.0);
     assert_eq!(ask(&d, &rows, &[], T + 20.0), "");
-    std::fs::remove_file(d.join("l7r-lane/slow-hooks.json")).unwrap();
+    std::fs::remove_file(d.join("karo-lane/slow-hooks.json")).unwrap();
     assert_eq!(ask(&d, &rows, &[], T + 21.0), "");
     rows += &row(T + 24.0, "Stop", "b-hooks", 6.0);
     assert_eq!(ask(&d, &rows, &[], T + 40.0), "");
@@ -344,7 +344,7 @@ fn many_causes_are_one_finding_the_slowest_first() {
 #[test]
 fn the_transcript_gives_the_other_hooks_and_what_ours_takes_outside_its_guards() {
     let d = TempDir::new("watchdog-hooks-told");
-    let ours = "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook";
+    let ours = "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook";
     let one = |at: f64, event: &str, command: &str, ms: u64| json!({"timestamp": stamp(at), "sessionId": "dee7e504-e8dc", "attachment": {"type": "hook_success", "hookEvent": event, "command": command, "durationMs": ms}});
     let prompt = format!("{ours} UserPromptSubmit");
     let rows = row(T, "UserPromptSubmit", "(all)", 2.0);

@@ -15,8 +15,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::plan_text::task_sections;
-use l7r_records::features::task_view;
+use karo_os::plan_text::task_sections;
+use karo_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
@@ -181,7 +181,7 @@ fn fault(said: &str) -> Option<&'static str> {
         return None;
     }
     match said.to_lowercase().split_once(UNSETTLED) {
-        Some((_, missing)) if l7r_base::escape::enough(missing) => None,
+        Some((_, missing)) if karo_base::escape::enough(missing) => None,
         Some(_) => Some("`not settled` without what is missing"),
         None => Some("names nothing that can be looked up"),
     }

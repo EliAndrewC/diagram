@@ -3,12 +3,12 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::take_main::TAKE_TRIES;
 use super::{carried, filed, must, promote, spec_only, under_staging, Track, Unmoved};
-use l7r_gate_land_base::testkit::{held, TASKS};
+use karo_gate_land_base::testkit::{held, TASKS};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 const T10: &str = "specs/open/features/451-x/tasks/F451.T10.md";
@@ -23,15 +23,15 @@ fn task(id: &str) -> String {
 }
 
 // A repository, `staging` and `develop` at its HEAD, the tree detached.
-pub(super) fn tiers(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+pub(super) fn tiers(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     tiers_in(held::repo(tag))
 }
 
 // The same in the repository `made`.
 fn tiers_in(
-    (dir, root): (l7r_os::tempdir::TempDir, std::path::PathBuf),
-) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
-    l7r_os::testkit::knobs::write(&root, "{}\n");
+    (dir, root): (karo_os::tempdir::TempDir, std::path::PathBuf),
+) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
+    karo_os::testkit::knobs::write(&root, "{}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the switch"]);
     git(&root, &["checkout", "-q", "--detach"]);
@@ -61,7 +61,7 @@ fn line(id: &str) -> String {
 }
 
 fn holds(root: &Path, a: &str, b: &str) -> bool {
-    l7r_gate_core::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
+    karo_gate_core::spawn::output(std::process::Command::new("git").arg("-C").arg(root).args([
         "merge-base",
         "--is-ancestor",
         a,
@@ -137,11 +137,11 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
 // Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
 fn a_new_files_mode_goes_onto_develop_with_it() {
-    let (_d, root) = tiers_in(l7r_gate_land_base::testkit::repo("fast-track-mode"));
+    let (_d, root) = tiers_in(karo_gate_land_base::testkit::repo("fast-track-mode"));
     let start = git(&root, &["rev-parse", DEVELOP]);
     let tip = on(&root, &start, &[("rust/x.rs", "fn x() {}\n")]);
     put(&root, "specs/open/features/453-z/spec.md", NEW_SPEC);
-    l7r_gate_core::write_executable(&root.join("specs/open/features/453-z/run.sh"), "echo\n");
+    karo_gate_core::write_executable(&root.join("specs/open/features/453-z/run.sh"), "echo\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a feature"]);
     let to = git(&root, &["rev-parse", "HEAD"]);
@@ -227,7 +227,7 @@ fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says
         &[(six, six_text), (nine, &ahead), (TASKS_MD, &list)],
     );
     let done =
-        l7r_records::features::task_file::with_field(&ahead, "verify", "DONE. built").unwrap();
+        karo_records::features::task_file::with_field(&ahead, "verify", "DONE. built").unwrap();
     let retitled = ahead.replace("title: handed in", "title: filed again");
     let ledger = ".tooling/logs/review-ledger/2026-12.md";
     let carries = |p: &str| format!("it carries {p}, and only files under specs/");
@@ -337,7 +337,7 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
         &format!("develop holds {S7} already"),
     );
     // a task finished as it is filed
-    let done = l7r_records::features::task_file::with_field(ten, "verify", "DONE. built").unwrap();
+    let done = karo_records::features::task_file::with_field(ten, "verify", "DONE. built").unwrap();
     waits(&d, &[(T10, &done)], "it finishes F451.T10");
     // an id develop has on a finished line
     let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");

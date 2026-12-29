@@ -1,8 +1,8 @@
 // What a tool call builds of the guards' patterns: the bench of a call's own cost. A hook event is a process of its own, so a pattern is
 // built anew in each one that reaches it, and until S2299 that was five sixths of what the guards did before an ordinary command: one
-// pattern with a `\b` in it was over a hundred engines (`l7r_text::regex`'s header). Counted and not timed, so a loaded machine changes
+// pattern with a `\b` in it was over a hundred engines (`karo_text::regex`'s header). Counted and not timed, so a loaded machine changes
 // nothing: each call here is decided by every guard in a process of its own, this test run again as that process, and what it built is
-// read from `regex::BUILT`. The remedy for a red: `l7r_text::regex::Lazy`, the pattern built only for a text that could hold a match.
+// read from `regex::BUILT`. The remedy for a red: `karo_text::regex::Lazy`, the pattern built only for a text that could hold a match.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
 
 use std::process::Command;
@@ -10,11 +10,11 @@ use std::process::Command;
 use serde_json::{json, Value};
 
 // The variable naming the hook input a child run decides.
-const CHILD: &str = "L7R_CALL_COST_OF";
+const CHILD: &str = "KARO_CALL_COST_OF";
 
 // The patterns that the guards build for `event` of the call `tool` with `input`, in an empty clone where nothing runs.
 fn built(event: &str, tool: &str, input: &Value) -> Vec<String> {
-    let dir = l7r_os::tempdir::TempDir::new("guard-call-cost");
+    let dir = karo_os::tempdir::TempDir::new("guard-call-cost");
     for d in ["c/.git", "log", "proc"] {
         std::fs::create_dir_all(dir.join(d)).unwrap();
     }
@@ -32,11 +32,11 @@ fn built(event: &str, tool: &str, input: &Value) -> Vec<String> {
         .env(CHILD, payload.to_string())
         .env("HOME", &log)
         .env("GUARD_LOG_DIR", &log)
-        .env("L7R_EVENTS_DIR", &log)
+        .env("KARO_EVENTS_DIR", &log)
         .env("MEASURE_STATE_DIR", &log)
-        .env("L7R_SELF_CHECK", "1")
-        .env(l7r_os::session::PROC_ENV, dir.join("proc"))
-        .env_remove(l7r_lane_facts::agent::ENV)
+        .env("KARO_SELF_CHECK", "1")
+        .env(karo_os::session::PROC_ENV, dir.join("proc"))
+        .env_remove(karo_lane_facts::agent::ENV)
         .output()
         .unwrap();
     let said = String::from_utf8_lossy(&out.stdout);
@@ -52,7 +52,7 @@ fn an_ordinary_call_builds_no_pattern() {
         let input: Value = serde_json::from_str(&payload.to_string_lossy()).unwrap();
         let event = input["hook_event_name"].as_str().unwrap().to_owned();
         let _ = super::cli(&[event], &input.to_string(), &super::guards());
-        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
+        let built = karo_text::regex::BUILT.lock().unwrap().clone();
         println!("S2299 built {}", serde_json::to_string(&built).unwrap());
         return;
     }

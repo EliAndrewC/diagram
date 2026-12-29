@@ -26,9 +26,9 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_os::log::civil;
-use l7r_os::tool::{ask_within, Said};
-use l7r_text::names::is_gate;
+use karo_os::log::civil;
+use karo_os::tool::{ask_within, Said};
+use karo_text::names::is_gate;
 
 pub(crate) mod lane_watch;
 pub(crate) mod leaked;
@@ -38,7 +38,7 @@ pub(crate) mod leaked;
 const RETRY_SLACK: f64 = 300.0;
 
 static RETRY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
+    karo_text::regex::build(r"^failed (\S+) .* - waiting (\d+) min")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -95,7 +95,7 @@ impl Paths {
             projects: under("STALL_PROJECTS_DIR", ".claude/projects"),
             state: under("STALL_STATE_DIR", ".claude/stall-watchdog"),
             clones: set("STALL_CLONES_MAP").map(PathBuf::from),
-            mirror: or("STALL_MIRROR", "/diagram"),
+            mirror: or("STALL_MIRROR", "/karo"),
             proc: or("STALL_PROC", "/proc"),
             tmux: set("STALL_TMUX")
                 .unwrap_or_else(|| "tmux".to_owned())
@@ -115,7 +115,7 @@ impl Paths {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(leaked::LEAK_AGE),
             lane_gate: set("STALL_LANE_GATE").map(PathBuf::from),
-            caps: l7r_base::soft_cap::cap_dir(env),
+            caps: karo_base::soft_cap::cap_dir(env),
             dry: set("STALL_DRYRUN").is_some(),
         }
     }
@@ -264,7 +264,7 @@ fn real(p: &Path) -> PathBuf {
 pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
     let sid = text(entry, "sessionId");
     let claim = p.clones.as_ref().map_or_else(
-        || l7r_text::session_claims::file(&p.mirror, &sid),
+        || karo_text::session_claims::file(&p.mirror, &sid),
         |d| d.join(&sid),
     );
     let claimed = std::fs::read_to_string(claim).unwrap_or_default();
@@ -293,8 +293,8 @@ pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     }
     let head = git(clone, &["rev-parse", "HEAD"]).out;
     let mirror = p.mirror.to_string_lossy();
-    let branch = match l7r_os::work_base::handed_in(&p.mirror) {
-        l7r_os::work_base::MAIN => "main",
+    let branch = match karo_os::work_base::handed_in(&p.mirror) {
+        karo_os::work_base::MAIN => "main",
         tiers => tiers,
     };
     if !head.is_empty() && !git(&mirror, &["merge-base", "--is-ancestor", &head, branch]).ok() {
@@ -357,7 +357,7 @@ pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool
         })
 }
 
-// Is `argv` the page-session runner's detached queue writing the run log `log`? Exactly its own command line, `<dir>/l7r-gate
+// Is `argv` the page-session runner's detached queue writing the run log `log`? Exactly its own command line, `<dir>/karo-gate
 // page-session --work <root> <name> <extra> <queue> <log>`, never a process that merely names the log.
 pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
     // `/proc/<pid>/cmdline` ends each argument with a NUL, so its split ends with an empty one
@@ -366,8 +366,8 @@ pub(crate) fn runs_queue(argv: &[String], log: &str) -> bool {
         if is_gate(exe) && verb == "page-session" && work == "--work" && at == log)
 }
 
-// Is `argv` a runner of the lane of the git common directory `common`, either tier's? Exactly its own command line, `<dir>/l7r-gate
-// lane --work <common>` (the gate's `lane_base` crate, `locks::argv`) or `<dir>/l7r-gate lane --work --tier check <common>` (its
+// Is `argv` a runner of the lane of the git common directory `common`, either tier's? Exactly its own command line, `<dir>/karo-gate
+// lane --work <common>` (the gate's `lane_base` crate, `locks::argv`) or `<dir>/karo-gate lane --work --tier check <common>` (its
 // `check_lock::argv`), never a process that merely names the directory.
 pub(crate) fn runs_lane(argv: &[String], common: &Path) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
@@ -377,19 +377,19 @@ pub(crate) fn runs_lane(argv: &[String], common: &Path) -> bool {
             && real(Path::new(at)) == real(common))
 }
 
-// Is `argv` the landing lane's wake-up, exactly `<dir>/l7r-gate lane wait`?
+// Is `argv` the landing lane's wake-up, exactly `<dir>/karo-gate lane wait`?
 #[must_use]
 pub fn waits_on_lane(argv: &[String]) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, wait] if is_gate(exe) && verb == "lane" && wait == "wait")
 }
 
-// The coordinator's waits on its lane, long and silent by design: each one's make target, and the word `l7r-gate lane` runs it by. The
+// The coordinator's waits on its lane, long and silent by design: each one's make target, and the word `karo-gate lane` runs it by. The
 // stall's exemption ([`lane_works`]) and the long-make check ([`long_run`]) both read this list, so a new wait is named here once
 // (S1177: named apart, `make watchdog` was in the one and not in the other).
 const LANE_WAITS: [(&str, &str); 2] = [("lane-wait", "wait"), ("watchdog", "watchdog")];
 
-// Is `argv` one of the [`LANE_WAITS`] as the gate runs it, exactly `<dir>/l7r-gate lane <word>`?
+// Is `argv` one of the [`LANE_WAITS`] as the gate runs it, exactly `<dir>/karo-gate lane <word>`?
 fn waits_by_design(argv: &[String]) -> bool {
     let argv = argv.strip_suffix(&[String::new()]).unwrap_or(argv);
     matches!(argv, [exe, verb, word]
@@ -403,8 +403,8 @@ fn wait_make(argv: &[String]) -> bool {
 }
 
 // Is `argv` (a make's, its trailing NUL's empty word kept or not) `make lane-wait` - its one target `lane-wait`, past its flags and
-// `VAR=` words, a valued flag's value too? It stands for the wait from its start, while `l7r-gate.sh` may still be building the
-// binary that runs `l7r-gate lane wait`, which can take minutes.
+// `VAR=` words, a valued flag's value too? It stands for the wait from its start, while `karo-gate.sh` may still be building the
+// binary that runs `karo-gate lane wait`, which can take minutes.
 #[must_use]
 pub fn lane_wait_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
@@ -423,7 +423,7 @@ pub fn watchdog_make(argv: &[String]) -> bool {
 }
 
 // Is `argv` the conditional waiter - a make whose one target is `wait-for`? It runs until its condition holds, up to its ceiling
-// (`L7R_WAIT_FOR_CEILING_S`), by design, as `make lane-wait` does, so a long one is no stall to tell.
+// (`KARO_WAIT_FOR_CEILING_S`), by design, as `make lane-wait` does, so a long one is no stall to tell.
 pub(crate) fn waiter_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
         return false;
@@ -462,7 +462,7 @@ pub fn make_targets(rest: &[String]) -> Vec<&str> {
 
 // Does the session whose process is `session` wait on `clone`'s landing lane by design? The coordinator ends its turn on a
 // `make watchdog`, its one wake-up, or on a `make lane-wait`, so its silence is not a stall. Both hold: a runner of the clone's lane
-// lives (its exact argv, [`runs_lane`]); and a `l7r-gate lane watchdog` or `lane wait` THIS session started (a descendant of its
+// lives (its exact argv, [`runs_lane`]); and a `karo-gate lane watchdog` or `lane wait` THIS session started (a descendant of its
 // registry pid, [`descends`]) runs with its working directory in the clone. Another session of the clone, whose process the wait does
 // not descend from, is judged as any other, and the stand-in [`lane_watch`] starts is no session's.
 // The exemption ends with the wait or the runner.
@@ -473,7 +473,7 @@ pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     };
     // the clone's git common directory, the layout resolver's word: `<clone>/.git` in a plain clone; in the develop branch layout the
     // coordinator's tree is a worktree whose `.git` is a file, and the lane works on the main checkout's `.git`
-    let common = l7r_text::layout::common_dir(Path::new(clone))
+    let common = karo_text::layout::common_dir(Path::new(clone))
         .unwrap_or_else(|| Path::new(clone).join(".git"));
     cmdlines(p).iter().any(|argv| runs_lane(argv, &common))
         && listed(&p.proc).iter().any(|d| {
@@ -516,7 +516,7 @@ fn dispatcher_of(p: &Paths, pid: Option<&Value>) -> String {
     bytes
         .split(|c| *c == 0)
         .find_map(|e| {
-            e.strip_prefix(b"L7R_DISPATCHER=")
+            e.strip_prefix(b"KARO_DISPATCHER=")
                 .map(|v| String::from_utf8_lossy(v).into_owned())
         })
         .unwrap_or_default()

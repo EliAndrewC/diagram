@@ -4,7 +4,7 @@ A criterion here is an entry of kind `reviewer` in the `enforcement` of a decisi
 out and that the author cannot make of their own work. A `reviewer` entry of `self_assessment` is the assessor's, and is not held here.
 
 - `criterion_kept_with_decision`: the entry's `what` is the heading of a `## ` section in the decision's own `criteria.md`, and its `agent`
-  is the agent that applies it. `l7r-gate check process-idents`, in `make quick` and at the push, refuses an entry with no `agent` and
+  is the agent that applies it. `karo-gate check process-idents`, in `make quick` and at the push, refuses an entry with no `agent` and
   one whose criterion the file lacks. Instead: name the agent, or write the section under that heading.
 - `no_agent_for_one_criterion`: the agent is one that exists. The same check refuses a name with no file `.claude/agents/<agent>.md`.
   Instead: name the shared agent whose work the criterion belongs to. A new agent is made only where the verdicts, the reading or

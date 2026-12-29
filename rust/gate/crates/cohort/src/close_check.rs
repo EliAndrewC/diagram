@@ -1,4 +1,4 @@
-// `l7r-gate close-check`: the closing check's command line. The reasons are `reviews::closing`'s, which `gm_review` asks in
+// `karo-gate close-check`: the closing check's command line. The reasons are `reviews::closing`'s, which `gm_review` asks in
 // process; the command is in this crate because the push here runs its `--push` row.
 //
 // ```text
@@ -16,9 +16,9 @@
 use std::fmt::Write as _;
 use std::path::{Component, Path, PathBuf};
 
-use l7r_gate_reviews::reviews::closing::{carries, reasons, Closing, ImplCheck};
-use l7r_records::features::{py_path, state};
-use l7r_text::pyjson::dumps;
+use karo_gate_reviews::reviews::closing::{carries, reasons, Closing, ImplCheck};
+use karo_records::features::{py_path, state};
+use karo_text::pyjson::dumps;
 use serde_json::Value;
 
 use crate::Reply;
@@ -110,13 +110,13 @@ pub fn closing_owed(
         .collect())
 }
 
-// The range `--push` asks: the one named; else at a hand-in the base it names (`l7r_gate_core::delta_base`), whose diff is the
+// The range `--push` asks: the one named; else at a hand-in the base it names (`karo_gate_core::delta_base`), whose diff is the
 // working tree's, since the work applied on that base is not committed yet; else the branch work is compared with, to HEAD.
 fn push_range(args: &[String], root: &Path) -> String {
     args.get(1)
         .cloned()
-        .or_else(|| l7r_gate_core::delta_base::named(root))
-        .unwrap_or_else(|| l7r_gate_core::delta_base::range(root))
+        .or_else(|| karo_gate_core::delta_base::named(root))
+        .unwrap_or_else(|| karo_gate_core::delta_base::range(root))
 }
 
 // What the command prints and its exit, or the error it ended in.
@@ -134,7 +134,7 @@ fn main(args: &[String], impl_check: ImplCheck, cwd: &Path) -> Result<Reply, Str
         Some(one) if args.len() == 1 => {
             let d = resolve(one, cwd);
             // its spec root, open or closed
-            let specs = l7r_gate_core::spec_dir::tree_of(&d).1;
+            let specs = karo_gate_core::spec_dir::tree_of(&d).1;
             reasons(impl_check, &specs, &[d])?
         }
         _ => return Ok(reply(String::new(), USAGE.to_owned(), 2)),
@@ -159,12 +159,12 @@ fn raised(why: &str) -> Reply {
     };
     reply(
         String::new(),
-        format!("{said}Traceback (most recent call last):\n  l7r-gate close-check\n{last}\n"),
+        format!("{said}Traceback (most recent call last):\n  karo-gate close-check\n{last}\n"),
         1,
     )
 }
 
-// `l7r-gate close-check ...` in `cwd`, with the implementation check `impl_check`.
+// `karo-gate close-check ...` in `cwd`, with the implementation check `impl_check`.
 #[must_use]
 pub fn cli_in(args: &[String], impl_check: ImplCheck, cwd: &Path) -> Reply {
     if args.len() == 3 && args[0] == "--reasons-json" {
@@ -199,13 +199,13 @@ pub fn cli_in(args: &[String], impl_check: ImplCheck, cwd: &Path) -> Reply {
 // What the check raised.
 pub fn owed(d: &Path, impl_check: ImplCheck) -> Result<Vec<String>, String> {
     // its spec root, open or closed
-    let specs = l7r_gate_core::spec_dir::tree_of(d).1;
+    let specs = karo_gate_core::spec_dir::tree_of(d).1;
     Ok(reasons(impl_check, &specs, &[d.to_path_buf()])?
         .each
         .concat())
 }
 
-// `l7r-gate close-check ...` in the working directory.
+// `karo-gate close-check ...` in the working directory.
 // The binary hands in `impl_check`, the implementation check, because it lives in the `claims` crate, which this one does not build
 // on.
 #[must_use]

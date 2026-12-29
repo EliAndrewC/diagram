@@ -51,13 +51,13 @@ fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
         (t, own)
     };
     let trees = [tree("coordinator"), tree("b1")];
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: trees[0].0.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     trees
 }
 
@@ -221,8 +221,8 @@ fn in_the_new_layout_each_tree_keeps_its_own_record() {
     let [(coordinator, coordinators), (builder, builders)] = checkout(&root);
     let common = root.join(".git");
     assert_eq!(
-        l7r_text::layout::Layout::of(&builder).map(|l| l.shape()),
-        Some(l7r_text::layout::Shape::Layout)
+        karo_text::layout::Layout::of(&builder).map(|l| l.shape()),
+        Some(karo_text::layout::Shape::Layout)
     );
     assert_eq!(
         state_file(&coordinator),
@@ -276,14 +276,14 @@ fn the_command_line() {
     assert_eq!(code, 1);
 }
 
-// The launcher runs `scripts/gates/l7r-gate.sh` with the words, from the root, its output and its exit kept.
+// The launcher runs `scripts/gates/karo-gate.sh` with the words, from the root, its output and its exit kept.
 #[test]
 fn the_launcher_runs_the_gate_script() {
     let root = fixture("maps-launcher");
     // written by `install`, never by this process: a script it wrote itself can fail with "Text file busy" when run
-    let script = root.join("scripts/gates/l7r-gate.sh");
+    let script = root.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &script,
         "#!/bin/sh\necho \"said $*\"; echo err >&2; [ \"$1\" = ok ]\n",
     );
@@ -296,7 +296,7 @@ fn the_launcher_runs_the_gate_script() {
     );
     assert!(!l.run(&["no".to_owned()]).0);
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    karo_os::testkit::tools_elsewhere(&root, &root.join("kept"));
     assert!(l.run(&["ok".to_owned()]).0, "the running build's");
 }
 
@@ -333,7 +333,7 @@ fn the_real_table_names_live_maps_and_covers_every_tier() {
 // the common one, which a builder's tree shares.
 #[test]
 fn in_the_new_layout_the_move_in_puts_the_record_where_the_coordinator_reads_it() {
-    use l7r_text::layout::{tree_records, Layout};
+    use karo_text::layout::{tree_records, Layout};
     let dir = fixture("maps-layout");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let common = root.join("diagram/.git");

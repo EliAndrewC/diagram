@@ -5,7 +5,7 @@
 use super::super::answers::{read_answer, store};
 use super::run;
 use crate::record::testkit::{edit_everything, held, PAGE};
-use l7r_gate_core::ci::fixtures::{commit_all, put};
+use karo_gate_core::ci::fixtures::{commit_all, put};
 
 const FEATURE: &str = "487-money";
 // A ruling's time past every fixture commit: the last commit at or before it is HEAD.
@@ -16,7 +16,7 @@ const FUTURE: &str = "2099-01-01T00:00:00Z";
 fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
     let (mut own, mut noted) = (String::new(), String::new());
     for (trigger, kind, ruling, asked, t) in rows {
-        let unit = l7r_check_rounds::checks::arbiter::unit_of(trigger);
+        let unit = karo_check_rounds::checks::arbiter::unit_of(trigger);
         let row = serde_json::json!({"trigger": trigger, "kind": kind, "unit": unit, "ruling": ruling, "asked": asked, "utc": FUTURE});
         own.push_str(&row.to_string());
         own.push('\n');
@@ -136,7 +136,7 @@ fn a_queue_s_accepts_answer_the_units_their_rounds_read_and_no_other() {
     assert!(out
         .stdout
         .contains("ruled: ask:487-cap answered quote-check:0094#k"));
-    let logged = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"));
+    let logged = std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"));
     assert!(logged.unwrap().next().is_some());
 }
 
@@ -220,7 +220,7 @@ fn a_ruling_s_commit_is_worked_out_once_and_its_texts_are_not_kept() {
     assert_eq!(ask(&mut delta, FUTURE), units);
     assert_eq!(delta.blobs_asked(), asked, "worked out once");
     assert_eq!(ask(&mut delta, "1980-01-01T00:00:00Z"), None);
-    let head = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    let head = karo_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     delta.texts(head.trim(), &[PAGE.to_owned()]);
     assert!(delta.blobs_asked() > asked, "its texts were let go of");
 }
@@ -231,7 +231,7 @@ fn a_ruling_s_commit_is_worked_out_once_and_its_texts_are_not_kept() {
 fn a_rev_with_no_merge_base_fingerprints_its_units_against_an_empty_record() {
     let root = held("owed-ruled-no-base");
     let git = |args: &[&str]| {
-        l7r_gate_core::record::repo::git(&root, args)
+        karo_gate_core::record::repo::git(&root, args)
             .trim()
             .to_owned()
     };

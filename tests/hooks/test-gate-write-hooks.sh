@@ -14,7 +14,7 @@ R=$(mktemp -d); OTHER=$(mktemp -d)
 # THE FAKE GATE'S OWN SLEEP: a bare `pkill -f "sleep 30"` killed every such sleep on the machine - another copy of this suite's
 # fake gate (a second session, a builder beside it) among them, three cases then read "let through" (449 T242's run, 2026-11-20);
 # each run sleeps a length of its own, and kills only that.
-# NO TIMER ON THE FAKE GATE (467 T56): it slept 30 s, and the first `own-make done` below builds `l7r-gate` when rust/guard or
+# NO TIMER ON THE FAKE GATE (467 T56): it slept 30 s, and the first `own-make done` below builds `karo-gate` when rust/guard or
 # rust/gate is newer than it - a build that ran past the sleep twice on 2026-12-02 (467 T25, a first run after a guard edit: passed
 # 34, failed 13, every refusal case of section 2 read "let through"; a warm rerun green). The gate now stands until its section's
 # pkill, or the trap below, ends it; 600 s is only a ceiling for a run killed past its trap (the detached build's own ceiling)
@@ -33,7 +33,7 @@ run() {  # run <dir> <json payload>: the hook's exit code, from that directory
 # that `make done` standing in the tree, whatever flags the fixture gives it (S1218).
 WAIT_TRIES=300
 gate_stands() {
-  for _ in $(seq "$WAIT_TRIES"); do ( cd "$1" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make done ) && return 0; sleep 0.1; done
+  for _ in $(seq "$WAIT_TRIES"); do ( cd "$1" && "$HERE/../../scripts/gates/karo-gate.sh" own-make done ) && return 0; sleep 0.1; done
   bad "the fake gate in $1 never started, so the cases after this one read no gate"
 }
 EDIT=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.txt","old_string":"a","new_string":"b"}}' "$R")
@@ -76,7 +76,7 @@ check "an Edit outside this tree: let through" 0 "$(run "$R" "$(printf '{"tool_n
 check "a commit after a cd into another tree: let through (451 T307)" 0 "$(run "$R" "$(printf '{"tool_name":"Bash","tool_input":{"command":"cd %s && git add -u; git commit -qm x"}}' "$OTHER")")"
 check "git -C another tree add: let through (451 T307)" 0 "$(run "$R" "$(printf '{"tool_name":"Bash","tool_input":{"command":"git -C %s add -A"}}' "$OTHER")")"
 check "a commit aimed back at the gated tree from another: refused (451 T307)" 2 "$(run "$R" "$(printf '{"tool_name":"Bash","tool_input":{"command":"cd %s && git -C %s commit -qm x"}}' "$OTHER" "$R")")"
-check "a Write under the tree's .git (a handoff): let through (451 T307)" 0 "$(run "$R" "$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/.git/l7r-handoffs/T1-a.md","content":"x"}}' "$R")")"
+check "a Write under the tree's .git (a handoff): let through (451 T307)" 0 "$(run "$R" "$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/.git/karo-handoffs/T1-a.md","content":"x"}}' "$R")")"
 # 451 T406: the same commit sent INTO the gated tree from a session standing in another is held; that tree's own commit is not
 check "git -C the gated tree commit, from another tree: refused (451 T406)" 2 "$(run "$OTHER" "$(printf '{"tool_name":"Bash","tool_input":{"command":"git -C %s commit -qm x"}}' "$R")")"
 check "make -C the gated tree tick, from another tree: refused (451 T406, T409)" 2 "$(run "$OTHER" "$(printf '{"tool_name":"Bash","tool_input":{"command":"make -C %s tick F=1 T=T1 NOTE=x"}}' "$R")")"
@@ -95,13 +95,13 @@ S=$(mktemp -d); git -C "$S" init -q
 mkdir -p "$S/scripts/gates" "$S/map-data" "$S/rust/x" "$S/.settings" "$S/.tooling/logs" "$S/docs/generated"
 # (`preflight.py` and `usage_log.py` were copied here too, and are gone: the preflight is the gate's since 449 T071, the usage log's
 # writer since 449 T129; the gate's wrapper below answers for both)
-printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$S/scripts/gates/l7r-gate.sh"; chmod +x "$S/scripts/gates/l7r-gate.sh"
+printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh" > "$S/scripts/gates/karo-gate.sh"; chmod +x "$S/scripts/gates/karo-gate.sh"
 printf 'def f(x):\n    """Research: a claim - NONE"""\n    return x\n' > "$S/map-data/m.py"
 printf '// Research: a claim - NONE\nfn f(x: i32) -> i32 {\n    x + 1\n}\n' > "$S/rust/x/m.rs"
 printf '{}\n' > "$S/docs/generated/claims-index.json"
 printf 'done:\n\t@sleep %s\n' "$NAP" > "$S/Makefile"
 git -C "$S" add -A; git -C "$S" -c user.email=t@t -c user.name=t commit -qm base
-"$S/scripts/gates/l7r-gate.sh" preflight --root "$S" --tree-snap "$S/.git/gate-tree.json"
+"$S/scripts/gates/karo-gate.sh" preflight --root "$S" --tree-snap "$S/.git/gate-tree.json"
 ( cd "$S" && setsid nohup make done </dev/null >/dev/null 2>&1 & )
 gate_stands "$S"
 DOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
@@ -119,10 +119,10 @@ HEREDOC_COMMIT='{"tool_name":"Bash","tool_input":{"command":"cat >> rust/x/m.rs 
 check "a heredoc append, then its commit on the next line: refused (451 T530)" 2 "$(run "$S" "$HEREDOC_COMMIT")"
 check "...naming the append" yes "$(grep -q 'a shell write of rust/x/m.rs' "$R/err" && echo yes || echo no)"
 git -C "$S" -c user.email=t@t -c user.name=t commit -qam claims
-check "...and the gate's tree check reads the run as unmoved" 0 "$("$S/scripts/gates/l7r-gate.sh" preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
+check "...and the gate's tree check reads the run as unmoved" 0 "$("$S/scripts/gates/karo-gate.sh" preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
 sed -i 's/x + 1/x + 2/' "$S/rust/x/m.rs"
 check "a commit holding code: refused" 2 "$(run "$S" "$COMMIT")"
-check "...and the tree check names it" 1 "$("$S/scripts/gates/l7r-gate.sh" preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
+check "...and the tree check names it" 1 "$("$S/scripts/gates/karo-gate.sh" preflight --root "$S" --tree-check "$S/.git/gate-tree.json" >/dev/null; echo $?)"
 # 451 T531: with the tree moved, a commit only in the text `cat` writes to a file outside the tree is no commit; the same text piped
 # into a shell runs, and is held as one
 NOTE='{"tool_name":"Bash","tool_input":{"command":"cat > /tmp/t531-suite-note.md <<'"'"'EOF'"'"'\ngit add -A && git commit -qm x\nEOF"}}'

@@ -6,6 +6,6 @@ pub mod prompt_head;
 pub mod spent;
 pub mod task_time;
 
-use l7r_gate_core::measure::reply;
-use l7r_gate_measure_where::measure::{events, regressions, shared, where_time};
-use l7r_gate_trials::measure::model_trial;
+use karo_gate_core::measure::reply;
+use karo_gate_measure_where::measure::{events, regressions, shared, where_time};
+use karo_gate_trials::measure::model_trial;

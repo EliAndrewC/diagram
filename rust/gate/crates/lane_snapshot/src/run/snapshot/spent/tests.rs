@@ -8,9 +8,9 @@ use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 // A repository with no commit, held in memory, and its git common directory: the queue's reading of a repair asks git for the tips.
-fn described(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
-    let told = l7r_gate_task_tree::told::dir(tag);
-    l7r_gate_core::ci::fixtures::git(&told, &["init", "-q", "-b", "main"]);
+fn described(tag: &str) -> (karo_gate_task_tree::told::Told, PathBuf) {
+    let told = karo_gate_task_tree::told::dir(tag);
+    karo_gate_core::ci::fixtures::git(&told, &["init", "-q", "-b", "main"]);
     let common = told.join(".git");
     (told, common)
 }
@@ -33,7 +33,7 @@ fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_
     let at = common.as_path();
     let spent = [json!({"event": EVENT, "batch": "lane-1", "repair": "r2"})];
     let done = json!({"utc": "u", "event": "done", "repair_of": "r2", "commit": "mend"});
-    let log = at.join(l7r_text::names::POOL_LOG);
+    let log = at.join(karo_text::names::POOL_LOG);
     std::fs::write(log, format!("{done}\n")).unwrap();
     assert!(waits_by(at, (&spent, EVENT), &|_| false));
     assert!(!waits_by(at, (&spent, EVENT), &|c| c == "mend"));
@@ -51,10 +51,10 @@ fn the_end_of_a_red_that_names_no_unit_holds_the_next_snapshot_while_its_repair_
     let entry = crate::repairs::Entry {
         feature: "499".to_owned(),
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: "whole-lane-1".to_owned(),
-        why: l7r_queue::builder_queue::repairs::staged::WHY_DEVELOP.to_owned(),
+        why: karo_queue::builder_queue::repairs::staged::WHY_DEVELOP.to_owned(),
         units: Vec::new(),
         attempt: "/a/lane-1-3.log".to_owned(),
     };
@@ -75,7 +75,7 @@ fn the_end_of_a_red_that_names_no_unit_holds_the_next_snapshot_while_its_repair_
 // The finding `f2` of batch lane-1 on its fix-up's own commit, on the findings log under `common`.
 fn finding(common: &Path) {
     let line = json!({"event": "finding", "batch": ID, "id": "f2", "commit": "f1x", "class": "scope", "text": "its own case"});
-    let at = l7r_gate_reviews::reviews::tier_review::path(common);
+    let at = karo_gate_reviews::reviews::tier_review::path(common);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     // another batch's finding of the same name, and a line of another event
     let mut theirs = line.clone();
@@ -92,10 +92,10 @@ fn finding(common: &Path) {
 // holds the next snapshot, and mooted with no done line it holds nothing.
 #[test]
 fn a_spent_end_whose_carry_stopped_names_the_carry_s_repair_and_a_mooted_repair_holds_nothing() {
-    use l7r_lane::tiers::{set, By, LANE_DISPATCH};
-    let _told = l7r_gate_task_tree::told::dir("lane-spent-kept-git");
+    use karo_lane::tiers::{set, By, LANE_DISPATCH};
+    let _told = karo_gate_task_tree::told::dir("lane-spent-kept-git");
     let b = bare("lane-spent-kept");
-    l7r_gate_core::ci::fixtures::git(&b.clone, &["init", "-q", "-b", "main"]);
+    karo_gate_core::ci::fixtures::git(&b.clone, &["init", "-q", "-b", "main"]);
     let by = By {
         why: "the trial of 468 T157",
         who: "test",
@@ -106,7 +106,7 @@ fn a_spent_end_whose_carry_stopped_names_the_carry_s_repair_and_a_mooted_repair_
     let carry = crate::repairs::Entry {
         feature: "461-x".to_owned(),
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: vec!["f1x".to_owned()],
         batch: "ended-lane-1".to_owned(),
         why: "ended".to_owned(),
@@ -115,7 +115,7 @@ fn a_spent_end_whose_carry_stopped_names_the_carry_s_repair_and_a_mooted_repair_
     };
     let apart = crate::repairs::file(&b.common, "2026-12-05T00:00:00Z", &carry).unwrap();
     let l = b.lane();
-    let kept = "refs/l7r/fixup-ended/lane-1";
+    let kept = "refs/karo/fixup-ended/lane-1";
     let found = [("f2".to_owned(), Class::of("scope").unwrap())];
     let desc = read(&l, (ID, "d1"), &found, (kept.to_owned(), "f1x"));
     let owed = std::cell::RefCell::new(Vec::new());
@@ -150,7 +150,7 @@ fn a_spent_end_whose_carry_stopped_names_the_carry_s_repair_and_a_mooted_repair_
     let holds = || waits_by(&b.common, (&lane, EVENT), &|_| false);
     assert!(holds());
     let moot = json!({"utc": "u", "event": "moot", "repair_of": repair});
-    let log = b.common.join(l7r_text::names::POOL_LOG);
+    let log = b.common.join(karo_text::names::POOL_LOG);
     std::fs::write(log, format!("{moot}\n")).unwrap();
     assert!(!holds());
 }
@@ -166,7 +166,7 @@ fn a_spent_end_with_no_stopped_carry_files_its_findings_alone() {
         &l,
         (ID, "d1"),
         &found,
-        ("refs/l7r/fixup-ended/lane-1".to_owned(), ""),
+        ("refs/karo/fixup-ended/lane-1".to_owned(), ""),
     );
     assert_eq!((&desc.kept, &desc.apart), (&None, &None));
     let owe = |_: &Value| unreachable!("the session starts it");

@@ -435,7 +435,7 @@
   }
 
   // For the browser test: the same entry points the pointer uses.
-  window.l7rMap = {
+  window.karoMap = {
     mode: mode,
     firstMode: function () { return firstMode; },
     rasterReady: function () { return rasterReady; },

@@ -1,38 +1,38 @@
-# The map project's guards on Claude Code's tool calls, a program of its own that `l7r-guard` starts by `.settings/project/guards.toml`
-# (F532.T63). It builds on what the guards share, and on one crate of the gate: the list of engine paths (`l7r_gate_tree::delta`).
+# The map project's guards on Claude Code's tool calls, a program of its own that `karo-guard` starts by `.settings/project/guards.toml`
+# (F532.T63). It builds on what the guards share, and on one crate of the gate: the list of engine paths (`karo_gate_tree::delta`).
 [package]
-name = "l7r_maps_guards"
+name = "karo_maps_guards"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_base = { path = "../../guard/shared/base" }
-l7r_check_rounds = { path = "../../guard/shared/check_rounds" }
-l7r_event_log = { path = "../../guard/shared/event_log" }
-l7r_gate_tree = { path = "../../gate/crates/tree" }
-l7r_hooks = { path = "../../guard/shared/hooks" }
-l7r_lane_facts = { path = "../../guard/shared/lane_facts" }
-l7r_maps_record = { path = "../record" }
-l7r_maps_shared = { path = "../shared" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_records = { path = "../../guard/shared/records" }
-l7r_text = { path = "../../guard/shared/text" }
-l7r_tree_walk = { path = "../../guard/shared/tree_walk" }
+karo_base = { path = "../../guard/shared/base" }
+karo_check_rounds = { path = "../../guard/shared/check_rounds" }
+karo_event_log = { path = "../../guard/shared/event_log" }
+karo_gate_tree = { path = "../../gate/crates/tree" }
+karo_hooks = { path = "../../guard/shared/hooks" }
+karo_lane_facts = { path = "../../guard/shared/lane_facts" }
+karo_maps_record = { path = "../record" }
+karo_maps_shared = { path = "../shared" }
+karo_os = { path = "../../guard/shared/os" }
+karo_records = { path = "../../guard/shared/records" }
+karo_text = { path = "../../guard/shared/text" }
+karo_tree_walk = { path = "../../guard/shared/tree_walk" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
-l7r_os = { path = "../../guard/shared/os", features = ["testkit"] }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_os = { path = "../../guard/shared/os", features = ["testkit"] }
 # the project's names, which hold the libraries these guards judge by
-l7r_project = { path = "../../guard/shared/project" }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_project = { path = "../../guard/shared/project" }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-guards"
+name = "karo-maps-guards"
 path = "src/main.rs"
 
 [lints]

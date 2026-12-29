@@ -5,7 +5,7 @@
 // helper (`.claude/agents/question-miss.md`; `misses.rs` of the gate's dispatch), which answers every open row by `make question-miss`.
 // What closes the day, the rows left too long and the page the session reads, is `miss/day.rs`.
 //
-// The record is `l7r-question-misses.jsonl` in the clone's common git directory, one row a miss: `utc`, `words` (the GM's), `work`, `state`
+// The record is `karo-question-misses.jsonl` in the clone's common git directory, one row a miss: `utc`, `words` (the GM's), `work`, `state`
 // (`open`, `named`, `task`, `joined` or `none`), and its answer, `list` and `q`, `why`, `task`, `to` (the row whose cause a joined one
 // has) and `answered`, when. A row's id is its place, from 1. `sent` is the task a question's misses were given to: the second one since the
 // last such task files it (`make task-add`), with nobody asked.
@@ -18,14 +18,14 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::enough;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Reply;
-use l7r_lane::owed_due::stamp;
-use l7r_os::tool;
-use l7r_records::features::{spec_dir, task_view};
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_base::escape::enough;
+use karo_base::state::field;
+use karo_hooks::protocol::Reply;
+use karo_lane::owed_due::stamp;
+use karo_os::tool;
+use karo_records::features::{spec_dir, task_view};
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 use serde_json::{json, Value};
 
 use super::lapse::{Reader, FAILED, LARGE};
@@ -53,7 +53,7 @@ const DAY: u64 = 86_400;
 const LISTS: &str = "docs/process/question-lists";
 
 fn file(clone: &Path) -> PathBuf {
-    dir(clone).join("l7r-question-misses.jsonl")
+    dir(clone).join("karo-question-misses.jsonl")
 }
 
 pub(super) fn tail(text: &str, most: usize) -> String {

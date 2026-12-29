@@ -83,7 +83,7 @@ fn a_hand_in_whose_ref_was_refused_stands_and_says_so() {
 #[test]
 fn a_fix_up_kept_for_a_carry_is_undone_where_its_ref_was_refused() {
     let w = world("done-unkept-carry", "T01");
-    let done = "refs/l7r/done/9001-T01";
+    let done = "refs/karo/done/9001-T01";
     refuses(&w, done);
     let f = w.found("T01", "9001 T01: kept").ok().unwrap();
     let refused = f.kept_for_carry(SHA).err().unwrap();

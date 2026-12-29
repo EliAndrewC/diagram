@@ -47,9 +47,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{short, STAGING};
-use l7r_gate_land_filing::fast_track::spec_only;
-use l7r_queue::builder_queue::repairs;
+use karo_gate_land_base::branches::{short, STAGING};
+use karo_gate_land_filing::fast_track::spec_only;
+use karo_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::fixed::Fixed;
@@ -173,7 +173,7 @@ fn closed(t: &Tier, asked: &Asked, runs: &Runs, repair: &str) -> Result<Option<S
     let Some((_, green)) = passes(t, asked, (runs, &Vec::new()), For::Repair(repair))? else {
         return Ok(None);
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let closed = crate::moot::moot(t.common, Some(repair), Some(&green), &now);
     Ok((closed.code == 0)
         .then(|| format!("{green}: repair {repair} answered moot, no builder started")))

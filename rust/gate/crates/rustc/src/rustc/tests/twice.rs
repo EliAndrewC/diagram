@@ -7,7 +7,7 @@ use serde_json::json;
 use super::joined::shape;
 use super::*;
 
-const BASE: &str = "path+file:///w/shared/base#l7r_base@0.1.0";
+const BASE: &str = "path+file:///w/shared/base#karo_base@0.1.0";
 const LANE: &str = "path+file:///w/shared/lane#0.1.0";
 
 // A build's word for the package `id` built with `features`.
@@ -37,7 +37,7 @@ fn said(cmd: &str, joined: &str, own: &str) -> Vec<String> {
     let lines = lines.lock().unwrap();
     lines
         .iter()
-        .filter(|l| l.contains("l7r_base"))
+        .filter(|l| l.contains("karo_base"))
         .cloned()
         .collect()
 }
@@ -54,7 +54,7 @@ fn a_library_a_crate_s_own_build_compiles_again_is_named_with_the_features_that_
         // the guard, alone in its family, had no joined build before it
         assert_eq!(lines.len(), 2, "{lines:#?}");
         assert!(lines[0].starts_with("BUILT TWICE: rust/gate/crates/land's own build compiled "));
-        assert!(lines[0].contains("again after the joined build: l7r_base (`test-env` in the joined build alone, `more` in its own alone), and what is built on it."));
+        assert!(lines[0].contains("again after the joined build: karo_base (`test-env` in the joined build alone, `more` in its own alone), and what is built on it."));
     }
 }
 

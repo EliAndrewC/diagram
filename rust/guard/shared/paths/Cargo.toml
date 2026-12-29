@@ -1,35 +1,35 @@
-# Which paths are whose: the files the coordinating session keeps by hand and those it is behind on (out of `l7r_lane`), and which files
-# are the guards' own (out of `l7r_base`), one small crate by 519 T28.
+# Which paths are whose: the files the coordinating session keeps by hand and those it is behind on (out of `karo_lane`), and which files
+# are the guards' own (out of `karo_base`), one small crate by 519 T28.
 # WHY: a commit to one of the three recompiled every crate above the lane or the base, 62 and 77 of them, where 27 stand above this one
 # (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md). A dependent names the crate it uses, with no crate
 # re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_paths"
+name = "karo_paths"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "l7r_paths"
+name = "karo_paths"
 
 [dependencies]
-l7r_text = { path = "../text" }
+karo_text = { path = "../text" }
 # the project's own names (F532.T10)
-l7r_project = { path = "../project" }
-l7r_base = { path = "../base" }
+karo_project = { path = "../project" }
+karo_base = { path = "../base" }
 # the spec directory's layout and the review ledger's parts, which the kept list matches
-l7r_records = { path = "../records" }
+karo_records = { path = "../records" }
 # `git_stdout`, which `behind` asks git by
-l7r_check_rounds = { path = "../check_rounds" }
+karo_check_rounds = { path = "../check_rounds" }
 # the guard files' patterns
 fancy-regex = "0.14"
 
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../os", features = ["testkit"] }
-l7r_tree_walk = { path = "../tree_walk" }
+karo_os = { path = "../os", features = ["testkit"] }
+karo_tree_walk = { path = "../tree_walk" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

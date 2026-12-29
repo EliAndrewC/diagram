@@ -15,7 +15,7 @@ pub const CAP_GIB_UNREAD: usize = 3;
 // Where the warnings stand, in the clone whose git common directory is `common`.
 #[must_use]
 pub fn dir(common: &Path) -> PathBuf {
-    common.join("l7r-events/samples/over-memory")
+    common.join("karo-events/samples/over-memory")
 }
 
 // PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone
@@ -45,7 +45,7 @@ mod tests {
     fn a_warning_is_named_by_its_tree_s_holder() {
         assert_eq!(
             file(Path::new("/c/.git"), "500 T97,501:T91"),
-            Path::new("/c/.git/l7r-events/samples/over-memory/500-T97-501-T91.json")
+            Path::new("/c/.git/karo-events/samples/over-memory/500-T97-501-T91.json")
         );
     }
 

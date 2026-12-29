@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::{land_or_hand_in, HeldLanding, LaneSteps};
 
@@ -19,7 +19,7 @@ impl LaneSteps for Asked {
     fn held(&self, args: &[String], cwd: &Path, land: &HeldLanding<'_>) -> Reply {
         self.said.borrow_mut().push("held".to_owned());
         self.ends.map_or_else(
-            || land(args, cwd, &l7r_gate_land_run::NoHold),
+            || land(args, cwd, &karo_gate_land_run::NoHold),
             |code| Reply {
                 stdout: String::new(),
                 stderr: String::new(),
@@ -48,7 +48,7 @@ impl LaneSteps for Asked {
 // Catches a lane step skipped or asked out of order, or the landing run outside the lane's hold.
 #[test]
 fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
-    let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door");
+    let (_dir, root) = karo_gate_land_base::testkit::held::repo("land-lane-door");
     let args = ["--carry".to_owned()];
     let lane = Asked {
         said: RefCell::new(Vec::new()),
@@ -60,7 +60,7 @@ fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
         (r.code, r.stderr.as_str()),
         (plain.code, plain.stderr.as_str())
     );
-    assert!(r.stderr.contains("usage: l7r-gate land --carry"));
+    assert!(r.stderr.contains("usage: karo-gate land --carry"));
     assert_eq!(r.stdout, format!("{}lane\ncheck\n", plain.stdout));
     assert_eq!(*lane.said.borrow(), ["held", "lane true", "check true"]);
 }
@@ -69,7 +69,7 @@ fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
 // is refused by its usage, and the lane's steps run on that refusal.
 #[test]
 fn a_hand_in_asks_its_onto_staging_variable_before_the_lane_s_steps() {
-    let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door-hand-in");
+    let (_dir, root) = karo_gate_land_base::testkit::held::repo("land-lane-door-hand-in");
     let args = ["--hand-in".to_owned()];
     let lane = Asked {
         said: RefCell::new(Vec::new()),
@@ -88,14 +88,14 @@ fn a_hand_in_asks_its_onto_staging_variable_before_the_lane_s_steps() {
 #[test]
 fn the_runner_s_start_is_timed_wherever_the_hand_in_started_it() {
     for (code, timed) in [(0, true), (4, true), (1, false)] {
-        let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door-start");
+        let (_dir, root) = karo_gate_land_base::testkit::held::repo("land-lane-door-start");
         let args = ["--hand-in", "T01", "9001"].map(str::to_owned);
         let lane = Asked {
             said: RefCell::new(Vec::new()),
             ends: Some(code),
         };
         assert_eq!(land_or_hand_in(&args, &root, &lane).code, code);
-        let logs = std::fs::read_dir(root.join(".git/l7r-events"));
+        let logs = std::fs::read_dir(root.join(".git/karo-events"));
         let started = logs
             .into_iter()
             .flatten()

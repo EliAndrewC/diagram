@@ -4,16 +4,16 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::lane_log::{lines_of, mooted};
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::lane_log::{lines_of, mooted};
 use serde_json::{json, Value};
 
 use super::sweep;
 use crate::dispatch::stand;
 
 const NOW: &str = "2026-12-02T12:00:00Z";
-const REFS: [&str; 2] = ["refs/l7r/done/463-T115", "refs/l7r/done/468-T55"];
+const REFS: [&str; 2] = ["refs/karo/done/463-T115", "refs/karo/done/468-T55"];
 
 struct World {
     dir: Told,
@@ -51,7 +51,7 @@ fn world(tag: &str, carried: bool, ended: bool) -> World {
     let done = json!({"utc": "2026-12-02T04:27:08Z", "event": "done", "commit": fix, "repair_of": "r124", "detail": "463 463:T115,468:T55"});
     put(root, ".git/builder-pool.log", &lines(&[done]));
     let entry = json!({"utc": "2026-12-02T04:00:00Z", "repair": "r124", "kind": "fixup", "feature": "463-x", "tasks": ["463:T115", "468:T55"], "batch": "lane-78", "why": "fixup"});
-    put(root, ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    put(root, ".git/karo-lane/repairs.jsonl", &lines(&[entry]));
     let mut lane = vec![
         json!({"utc": "2026-12-02T03:50:00Z", "event": "batch", "batch": "lane-78", "changes": []}),
         json!({"utc": "2026-12-02T04:00:00Z", "event": "fixup", "batch": "lane-78", "repair": "r124"}),
@@ -59,7 +59,7 @@ fn world(tag: &str, carried: bool, ended: bool) -> World {
     if ended {
         lane.push(json!({"utc": "2026-12-02T04:17:07Z", "event": "landed", "batch": "lane-78", "ended": {"why": "superseded"}}));
     }
-    put(root, ".git/l7r-lane/lane.jsonl", &lines(&lane));
+    put(root, ".git/karo-lane/lane.jsonl", &lines(&lane));
     World { dir, common, fix }
 }
 
@@ -69,11 +69,11 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
     fn lane(&self) -> Vec<Value> {
-        lines_of(&self.common.join("l7r-lane/lane.jsonl"))
+        lines_of(&self.common.join("karo-lane/lane.jsonl"))
     }
 
     // No move made: nothing written to either log, the done refs standing.
@@ -98,9 +98,9 @@ fn an_ended_batch_s_carried_fix_up_is_closed_moot_by_the_runner_and_logged() {
     let pool = w.pool();
     assert_eq!(pool.last().unwrap()["event"], "moot");
     assert!(mooted(&pool, "r124").is_some_and(|why| why.contains("468 T77")));
-    assert_eq!(git(w.root(), &["for-each-ref", "refs/l7r/done/"]), "");
+    assert_eq!(git(w.root(), &["for-each-ref", "refs/karo/done/"]), "");
     assert_eq!(
-        git(w.root(), &["rev-parse", "refs/l7r/fixup-ended/lane-78"]),
+        git(w.root(), &["rev-parse", "refs/karo/fixup-ended/lane-78"]),
         w.fix
     );
     let moved = w.lane().last().unwrap().clone();
@@ -150,7 +150,7 @@ fn a_fix_up_with_no_done_ref_standing_is_history() {
 fn an_entry_of_another_kind_is_left() {
     let w = world("move-kind", true, true);
     let entry = json!({"utc": "2026-12-02T04:00:00Z", "repair": "r124", "kind": "integrate", "feature": "463-x", "tasks": ["463:T115", "468:T55"], "batch": "lane-78", "why": "integrate"});
-    put(w.root(), ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    put(w.root(), ".git/karo-lane/repairs.jsonl", &lines(&[entry]));
     w.untouched();
 }
 
@@ -195,9 +195,9 @@ fn a_runner_agent_alive_long_after_its_reply_is_recorded_is_reaped_and_logged() 
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-224", "changes": ["a"]}),
         json!({"utc": "2026-12-06T04:09:00Z", "event": "owed", "batch": "lane-224", "line": "lane: batch lane-224 waits - its tier review is owed", "review": "/r/lane-224.md", "moved": true, "pid": pid, "agent_log": "/no/such/lane-224.log"}),
     ];
-    put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
+    put(t.path(), ".git/karo-lane/lane.jsonl", &lines(&lane));
     let reply = json!({"utc": "2026-12-06T04:30:00Z", "event": "reviewed", "batch": "lane-224"});
-    put(t.path(), ".git/l7r-lane/findings.jsonl", &lines(&[reply]));
+    put(t.path(), ".git/karo-lane/findings.jsonl", &lines(&[reply]));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
     assert!(!stand::lives(pid, "lane-224"), "{made:?}");
     let reap = made.iter().find(|l| l["move"] == "reap").unwrap();
@@ -216,7 +216,7 @@ fn a_runner_agent_alive_long_after_its_batch_ended_is_reaped() {
         json!({"utc": "2026-12-06T04:09:00Z", "event": "owed", "batch": "lane-225", "line": "lane: batch lane-225 waits - its tier review is owed", "review": "/r/lane-225.md", "moved": true, "pid": pid, "agent_log": "/no/such/lane-225.log"}),
         json!({"utc": "2026-12-06T05:00:00Z", "event": "landed", "batch": "lane-225", "landed": ["a"]}),
     ];
-    put(t.path(), ".git/l7r-lane/lane.jsonl", &lines(&lane));
+    put(t.path(), ".git/karo-lane/lane.jsonl", &lines(&lane));
     let made = sweep(&common, "2026-12-06T14:55:00Z");
     assert!(!stand::lives(pid, "lane-225"), "{made:?}");
     let reaped = made.iter().any(|l| l["move"] == "reap" && l["pid"] == pid);
@@ -252,7 +252,7 @@ fn an_ended_batch_s_fix_up_carried_by_the_lane_s_end_is_closed_though_its_copy_s
     let made = sweep(&w.common, NOW);
     assert_eq!(made.len(), 1, "{made:?}");
     assert!(mooted(&w.pool(), "r124").is_some_and(|why| why.contains("468 T77")));
-    assert_eq!(git(root, &["for-each-ref", "refs/l7r/done/"]), "");
+    assert_eq!(git(root, &["for-each-ref", "refs/karo/done/"]), "");
     let carried = &made[0]["carried"][0];
     assert_eq!(carried["change"], w.fix.as_str());
     assert_eq!(carried["copy"], copy.as_str());

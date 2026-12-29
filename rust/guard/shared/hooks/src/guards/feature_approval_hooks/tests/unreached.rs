@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::super::{at_rev, is_new, judge_staging, standing, why};
 use super::{based, commit, git, line, refused, repo, run_push, spec, OPEN, OVERFLOW, QUOTE};
-use l7r_os::tool::ask;
+use karo_os::tool::ask;
 
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 // Catches a spec that the other side of a merge holds asked for an approval again, and a first spec beside a feature's other files read
@@ -53,7 +53,7 @@ fn a_merges_other_side_is_not_new_and_a_first_spec_is() {
 #[test]
 fn an_issue_of_another_author_and_a_bad_quote_beside_an_overflow_line() {
     let std = "you should treat features that I have asked to be filed as automatic approval";
-    let req = "# Request: EliAndrewC/diagram#7\n\nthe body, by someone else\n";
+    let req = "# Request: EliAndrewC/karo#7\n\nthe body, by someone else\n";
     assert!(!standing(&line(std), req));
     let (_dir, at, _) = repo("overflow-quoted");
     spec(&at, "390-new", &format!("{OVERFLOW}{}", line("ok go")));
@@ -75,7 +75,7 @@ fn a_blank_review_row_waits_for_nothing_and_an_old_quote_approves_no_reopening()
     spec(&at, "300-closed", &quoted("Filed"));
     spec(&at, "307-tasks", "**Status**: In progress\n");
     let feature = std::path::Path::new(&at).join("specs/open/features/307-tasks");
-    l7r_os::testkit::tasks::put(&feature, "- [x] T01 a\n");
+    karo_os::testkit::tasks::put(&feature, "- [x] T01 a\n");
     std::fs::write(feature.join("gm-review.jsonl"), "\n  \n").unwrap();
     commit(&at, "reopened on the old words");
     assert!(refused(

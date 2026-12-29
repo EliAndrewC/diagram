@@ -2,8 +2,8 @@
 // `BUILT_OK` briefs it anyway. The two forms: the key of a guard message whose review .tooling/logs/guard-messages.tsv records PASS,
 // and the repair that built the task.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, pool_of, run, words, world};
 
@@ -20,7 +20,7 @@ fn filed(tag: &str) -> (crate::told::Told, std::path::PathBuf, String) {
     );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the filings"]);
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let built = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(
@@ -55,7 +55,7 @@ fn the_2026_12_08_case_a_task_whose_line_names_its_standing_evidence_is_refused_
     drop(dir);
 }
 
-fn builder_pool_free(t: &l7r_text::builder_pool::Tree) -> bool {
+fn builder_pool_free(t: &karo_text::builder_pool::Tree) -> bool {
     t.free()
 }
 
@@ -155,7 +155,7 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
         let t = t.to_owned();
         refusal(&root, &common, "9001", &[(&t, line.to_owned())], true, "")
     };
-    let t314 = "- [ ] T314 the lane runner formed no batch (a measure-reader read l7r-lane/lane.jsonl); the one open item was the take-main repair r430";
+    let t314 = "- [ ] T314 the lane runner formed no batch (a measure-reader read karo-lane/lane.jsonl); the one open item was the take-main repair r430";
     let t306 = "- [ ] T306 finding f427 (redo, left open by the fix-up c08b459c9a; carried) - the check: it changes `owed.rs` to answer repair r429";
     assert_eq!((refused("T314", t314), refused("T306", t306)), (None, None));
     // a repair whose commit touches a file the line names is evidence still, by its path's tail or whole; a URL is no file, so a
@@ -295,9 +295,9 @@ fn a_walk_reads_the_repairs_answers_once_through_the_logs_kept_index() {
             .map(|(t, _)| t.to_owned())
     };
     let some = Some("T07a".to_owned());
-    let walk = l7r_queue::builder_queue::memo::Scope::begin();
+    let walk = karo_queue::builder_queue::memo::Scope::begin();
     assert_eq!([found(0), found(1)], [some.clone(), None]);
-    let index = std::fs::read_dir(common.join("l7r-cache")).unwrap();
+    let index = std::fs::read_dir(common.join("karo-cache")).unwrap();
     let names = index.map(|e| e.unwrap().file_name().into_string().unwrap());
     let kept = names.filter(|n| n.starts_with("kept-builder-pool.log-"));
     assert_eq!(kept.count(), 1);

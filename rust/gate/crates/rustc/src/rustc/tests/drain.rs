@@ -75,7 +75,7 @@ fn a_pipe_another_process_holds_is_cut_and_its_holder_named() {
     let seen = out.seen();
     let read_in = || seen.lock().unwrap().len() == 5;
     let five = std::time::Duration::from_secs(5);
-    assert!(l7r_base::poll::until(five, five / 5000, read_in));
+    assert!(karo_base::poll::until(five, five / 5000, read_in));
     let (stdout, stderr) = read(&out, &err, &|_| vec!["pid 7 (sleep 30)".to_owned()]);
     assert_eq!(stdout, "said\n");
     assert!(

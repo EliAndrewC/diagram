@@ -19,7 +19,7 @@ use crate::rustc::kept::alone::{DIR, STEP};
 use crate::rustc::run::Ran;
 use crate::rustc::slot::{around_small, take, Slots, COUNT, MARK, SMALL, USE};
 use crate::rustc::{Kept, Told};
-use l7r_os::tempdir::{Held, TempDir};
+use karo_os::tempdir::{Held, TempDir};
 
 const ARGS: [&str; 2] = ["test", "--no-run"];
 pub(super) const A_BUILDS_FROM_B: &str = "[package]\n[dependencies]\nb = { path = \"../b\" }\n";
@@ -188,7 +188,7 @@ fn a_build_is_told_alone_only_while_its_key_stands_and_no_input_is_newer() {
     let featured = ["test", "--no-run", "--all-features"];
     assert!(!Told::of(&world, "test", &a, &kept(&world, &a), &featured).alone());
     let flagged = world.map(|w| World {
-        root: l7r_text::env::Rooted::with(root.to_path_buf(), &[("RUSTFLAGS", "-g")]),
+        root: karo_text::env::Rooted::with(root.to_path_buf(), &[("RUSTFLAGS", "-g")]),
         ..w
     });
     assert!(!alone(&flagged, &a));
@@ -359,7 +359,7 @@ fn the_lane_is_a_knob_and_there_is_none_without_wide_slots() {
     let home = Path::new("/home/x");
     let plain = Slots::small(&|_| None, home);
     assert_eq!((plain.count, plain.stem, plain.knob), (2, "small", SMALL));
-    assert_eq!(plain.dir, home.join(".cache/l7r-build-slots"));
+    assert_eq!(plain.dir, home.join(".cache/karo-build-slots"));
     let set = |k: &str| (k == SMALL).then(|| "3".to_owned());
     assert_eq!(Slots::small(&set, home).count, 3);
     let words = |k: &str| (k == SMALL).then(|| "many".to_owned());
@@ -385,7 +385,7 @@ fn the_lane_is_a_knob_and_there_is_none_without_wide_slots() {
     assert!(take(&slow, "me\n", &mut |l| said.push(l.to_owned()))
         .hold
         .is_none());
-    assert_eq!(said[0], "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] first\n");
+    assert_eq!(said[0], "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (KARO_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] first\n");
 }
 
 // Asserts COMPILER_PLACES_SHARED.short_builds_apart.

@@ -14,7 +14,7 @@
 # It is deliberately coarse, like review-gate.sh: it checks that the review was RECORDED and current,
 # never that it was good. The judgment is `spec-fidelity`'s, in its PLAN REVIEW mode.
 #
-# ESCAPE: PLAN_REVIEW_OK with a reason, recorded to the guard log and the bypass records (<common .git>/l7r-records) with what the gate held.
+# ESCAPE: PLAN_REVIEW_OK with a reason, recorded to the guard log and the bypass records (<common .git>/karo-records) with what the gate held.
 #
 # THE GATE IS ASKED BEFORE THE ESCAPE IS READ (feature 451 T262). The escape was honored first, so a standing reason carried from
 # push to push was recorded where the gate owed nothing: 7 of 12 escape records replayed at their commits (451 T261's builder,
@@ -34,23 +34,23 @@ PG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 . "$PG_HERE/../hooks/lib/guardlog.sh"
 
-OWED="$("$PG_HERE/l7r-gate.sh" plan push "$RANGE")"
+OWED="$("$PG_HERE/karo-gate.sh" plan push "$RANGE")"
 if [ -z "$OWED" ]; then
   [ -n "${PLAN_REVIEW_OK:-}" ] && printf 'plan-gate: the plan gate owes nothing - drop PLAN_REVIEW_OK\n'
   exit 0
 fi
 
 if [ -n "${PLAN_REVIEW_OK:-}" ]; then
-  if ! "$PG_HERE/l7r-gate.sh" escape reason-ok <<<"$PLAN_REVIEW_OK" >/dev/null; then
+  if ! "$PG_HERE/karo-gate.sh" escape reason-ok <<<"$PLAN_REVIEW_OK" >/dev/null; then
     guard_log plan-gate blocked "$PLAN_REVIEW_OK" PLAN_REVIEW_OK-no-reason
     printf 'plan-gate: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.\n' >&2
     printf 'It ships with the push and is what a later audit reads: say why these plans need no review.\n' >&2
     exit 1
   fi
   guard_log plan-gate escaped "$PLAN_REVIEW_OK" plan-review-ok
-  "$PG_HERE/l7r-gate.sh" plan door bypass-record "$ROOT" push "$PLAN_REVIEW_OK" "$RANGE" >/dev/null || true
+  "$PG_HERE/karo-gate.sh" plan door bypass-record "$ROOT" push "$PLAN_REVIEW_OK" "$RANGE" >/dev/null || true
   printf 'plan-gate: BYPASSED - %s\n' "$PLAN_REVIEW_OK"
-  printf '  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n'
+  printf '  recorded in the bypass records (<common .git>/karo-records) - `make audit` lists it\n'
   exit 0
 fi
 

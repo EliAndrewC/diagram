@@ -22,7 +22,7 @@ fn entries(dir: &Path) -> Vec<Value> {
 // Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 #[test]
 fn an_escape_is_taken_refused_or_not_set_and_logged() {
-    let d = l7r_gate_core::ci::fixtures::scratch("escape-log");
+    let d = karo_gate_core::ci::fixtures::scratch("escape-log");
     let logs = d.join("log");
     let vars: HashMap<&str, String> = [
         ("GUARD_LOG_DIR", logs.to_string_lossy().into_owned()),
@@ -73,12 +73,12 @@ fn an_escape_is_taken_refused_or_not_set_and_logged() {
 
 #[test]
 fn the_log_falls_back_to_home_and_never_fails() {
-    let d = l7r_gate_core::ci::fixtures::scratch("escape-home");
+    let d = karo_gate_core::ci::fixtures::scratch("escape-home");
     let home = d.to_string_lossy().into_owned();
     let vars: HashMap<&str, String> = [
         ("GUARD_LOG_DIR", String::new()),
         ("HOME", home.clone()),
-        ("L7R_PAGE_SESSION", "page-1".to_owned()),
+        ("KARO_PAGE_SESSION", "page-1".to_owned()),
         ("CLAUDE_SESSION_ID", "s-1".to_owned()),
     ]
     .into_iter()

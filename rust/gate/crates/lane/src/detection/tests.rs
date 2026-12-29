@@ -1,9 +1,9 @@
 // `make lane`'s line of the open detection tasks: a box `staging` shows ticked left out, one it does not hold yet listed, each with its
 // age; nothing with none.
 
-use l7r_gate_core::ci::fixtures::{git, held};
-use l7r_lane::pool_hold::detection::detected;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, held};
+use karo_lane::pool_hold::detection::detected;
+use karo_os::tempdir::TempDir;
 
 use super::{age, status_line};
 
@@ -14,12 +14,12 @@ fn the_open_detection_tasks_are_listed_with_their_age() {
     std::fs::create_dir_all(repo.join("specs/open/features/477-x")).unwrap();
     held(&repo, &["-b", "staging"]);
     let common = repo.join(".git");
-    let now = l7r_os::iso::parse("2026-12-16T18:52:00Z").unwrap();
+    let now = karo_os::iso::parse("2026-12-16T18:52:00Z").unwrap();
     assert_eq!(status_line(&common, &repo, now), "");
     let spec = "specs/open/features/477-x";
     let open = "T606 [detection] the lane-wait misses a stall";
-    l7r_gate_core::ci::fixtures::tasks(&repo, spec, &[open]);
-    l7r_gate_core::ci::fixtures::tasks_done(&repo, spec, &["T611 [detection] ticked"]);
+    karo_gate_core::ci::fixtures::tasks(&repo, spec, &[open]);
+    karo_gate_core::ci::fixtures::tasks_done(&repo, spec, &["T611 [detection] ticked"]);
     git(&repo, &["add", "-A"]);
     git(&repo, &["commit", "-q", "-m", "x"]);
     detected(&common, "477 T606", "2026-12-16T15:40:00Z", None).unwrap();

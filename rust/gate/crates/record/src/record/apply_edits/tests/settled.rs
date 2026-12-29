@@ -6,19 +6,19 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::record::testkit::{PAGE, WELL};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::record::testkit::{PAGE, WELL};
 
 use super::super::round::{between, Round};
 use super::{assemblable, blocks, edit, page, run};
 use crate::record::owed::{self, answers};
 
 // A record with every kind of owed edit, an assembled registry, and every modal-accuracy unit answered where it stands.
-fn answered(tag: &str) -> l7r_os::tempdir::TempDir {
-    let root = l7r_gate_core::record::testkit::held(tag);
-    l7r_gate_core::record::testkit::edit_everything(&root);
+fn answered(tag: &str) -> karo_os::tempdir::TempDir {
+    let root = karo_gate_core::record::testkit::held(tag);
+    karo_gate_core::record::testkit::edit_everything(&root);
     assemblable(&root);
-    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&karo_text::env::Rooted::with(&*root, &[]));
     for (slug, fp) in owed::fingerprints(&root, &["modal-accuracy".to_owned()]).unwrap() {
         answers::write_answer(&store, &slug, &fp, "0 findings", None).unwrap();
     }
@@ -75,7 +75,7 @@ fn state_with(root: &Path, reply: &str) {
 
 #[test]
 fn an_edit_putting_back_what_an_earlier_round_replaced_is_refused_unless_it_states_the_fact() {
-    let root = l7r_gate_core::record::testkit::held("apply-edits-reversal");
+    let root = karo_gate_core::record::testkit::held("apply-edits-reversal");
     let was = "More here.";
     let now = "More words here.";
     std::fs::write(root.join(PAGE), page(&root).replace(was, now)).unwrap();
@@ -120,7 +120,7 @@ fn an_edit_putting_back_what_an_earlier_round_replaced_is_refused_unless_it_stat
 
 #[test]
 fn an_edit_that_puts_back_nothing_and_a_tree_with_no_check_state_are_let_through() {
-    let root = l7r_gate_core::record::testkit::held("apply-edits-no-state");
+    let root = karo_gate_core::record::testkit::held("apply-edits-no-state");
     let fresh = run(
         &root,
         &format!(
@@ -150,12 +150,12 @@ fn an_edit_that_puts_back_nothing_and_a_tree_with_no_check_state_are_let_through
 }
 
 // `answered`'s record with its record-format unit answered too, where it stands.
-fn format_answered(tag: &str) -> l7r_os::tempdir::TempDir {
+fn format_answered(tag: &str) -> karo_os::tempdir::TempDir {
     let root = answered(tag);
-    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&karo_text::env::Rooted::with(&*root, &[]));
     let rec = owed::read_at(&root, None, Some(&std::collections::HashSet::new())).unwrap();
     let unit = "record-format:0094";
-    let fp = l7r_maps_record::units::fingerprint(&rec, unit);
+    let fp = karo_maps_record::units::fingerprint(&rec, unit);
     answers::write_answer(&store, unit, &fp, "0 findings", None).unwrap();
     root
 }
@@ -228,7 +228,7 @@ fn state_noting(root: &Path, reply: &str, edited: Option<&[&str]>) {
 // over because the dispatch's own list names another file - and a round of the file, or one with no list, still refuses.
 #[test]
 fn only_the_rounds_of_the_report_s_own_files_are_read_and_those_still_refuse() {
-    let root = l7r_gate_core::record::testkit::held("apply-edits-bearing");
+    let root = karo_gate_core::record::testkit::held("apply-edits-bearing");
     let (was, now) = ("More here.", "More words here.");
     std::fs::write(root.join(PAGE), page(&root).replace(was, now)).unwrap();
     let round = format!("record-format: 0094 - 1\n{}", edit(PAGE, was, Some(now)));
@@ -255,7 +255,7 @@ fn only_the_rounds_of_the_report_s_own_files_are_read_and_those_still_refuse() {
 #[test]
 fn a_reading_that_fails_between_the_passes_leaves_another_check_s_unit_owed() {
     let root = format_answered("apply-edits-mixed-unread");
-    let root = l7r_text::env::Rooted::with(&*root, &[]);
+    let root = karo_text::env::Rooted::with(&*root, &[]);
     let report = format!(
         "modal-depiction: well - 2 findings\n{}{}",
         links(WELL, "Drawn round.", "Drawn as a ring."),

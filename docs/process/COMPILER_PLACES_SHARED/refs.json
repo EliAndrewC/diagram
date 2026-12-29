@@ -399,10 +399,10 @@
     "scripts/hooks/lib/build-slot-pool.sh",
     "scripts/hooks/lib/build-slot.sh",
     "scripts/make/measure.mk",
-    "tests/hooks/test-l7r-gate.12.sh",
-    "tests/hooks/test-l7r-gate.18.sh",
-    "tests/hooks/test-l7r-gate.4.sh",
-    "tests/hooks/test-l7r-gate.5.sh"
+    "tests/hooks/test-karo-gate.12.sh",
+    "tests/hooks/test-karo-gate.18.sh",
+    "tests/hooks/test-karo-gate.4.sh",
+    "tests/hooks/test-karo-gate.5.sh"
   ],
   "names": [
     {
@@ -735,7 +735,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/big-run.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/big-run.sh",
@@ -883,7 +883,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-run.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/lint-run.sh",
@@ -1019,7 +1019,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md",
@@ -1435,7 +1435,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/cold-run.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/cold-run.sh",
@@ -1463,7 +1463,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md",
@@ -1691,7 +1691,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md",
@@ -4380,47 +4380,47 @@
       "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.12.sh",
+      "file": "tests/hooks/test-karo-gate.12.sh",
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.18.sh",
+      "file": "tests/hooks/test-karo-gate.18.sh",
       "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.18.sh",
+      "file": "tests/hooks/test-karo-gate.18.sh",
       "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.4.sh",
+      "file": "tests/hooks/test-karo-gate.4.sh",
       "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.awaited_is_critical"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.coordinator_waits_ahead"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.critical_first"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.one_pool"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "COMPILER_PLACES_SHARED.slots_hold_nothing_back"
     }
   ]

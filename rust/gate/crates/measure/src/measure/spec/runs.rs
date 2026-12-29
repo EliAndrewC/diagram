@@ -8,10 +8,10 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::bundle::today;
-use l7r_gate_core::record::repo::git_out;
-use l7r_text::py_text::{repr, split};
-use l7r_text::pyjson::dumps;
+use karo_gate_core::record::bundle::today;
+use karo_gate_core::record::repo::git_out;
+use karo_text::py_text::{repr, split};
+use karo_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use super::super::events::{re, read_text, Raised};
@@ -46,7 +46,7 @@ fn diffstat(root: &Path, a: &str, b: &str, paths: &[&str]) -> (u64, u64) {
     (count(&INSERTIONS, &out), count(&DELETIONS, &out))
 }
 
-// `l7r-gate measure spec 239 change-size <from-ref> <to-ref> [--record]`: how large a change was, from git rather than from memory,
+// `karo-gate measure spec 239 change-size <from-ref> <to-ref> [--record]`: how large a change was, from git rather than from memory,
 // since a remembered size can be several times too small.
 pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran {
     let (Some(a), Some(b)) = (args.first(), args.get(1)) else {
@@ -85,15 +85,15 @@ pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran
     Ok(0)
 }
 
-// `l7r-gate measure spec 430 full-reasons` (the figure `full-plan-reasons`): the `make done` runs of one day, 2026-10-26, whose
+// `karo-gate measure spec 430 full-reasons` (the figure `full-plan-reasons`): the `make done` runs of one day, 2026-10-26, whose
 // record gives one of two reasons for a full plan (a non-module file under `tests/` changed, or an engine file that is not Python),
-// counted by reason and file, read from the working directory's run records (`l7r_records::records`, its `run-log/`).
+// counted by reason and file, read from the working directory's run records (`karo_records::records`, its `run-log/`).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's `glob(\"20261026*.json\")` is case-sensitive"
 )]
 pub(super) fn full_reasons(cwd: &Path, out: &mut String) -> Ran {
-    let dir = l7r_records::records::log_dir(cwd, l7r_records::records::RUN).join("2026-10");
+    let dir = karo_records::records::log_dir(cwd, karo_records::records::RUN).join("2026-10");
     let mut names: Vec<String> = std::fs::read_dir(&dir)
         .into_iter()
         .flatten()
@@ -263,7 +263,7 @@ fn batch_check(root: &Path, input: &str) -> std::io::Result<String> {
     ask.arg("-C")
         .arg(root)
         .args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
-    let done = l7r_os::spawn::fed(&mut ask, input.to_owned())?;
+    let done = karo_os::spawn::fed(&mut ask, input.to_owned())?;
     Ok(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
@@ -286,7 +286,7 @@ fn blobs(root: &Path, revs: &[String]) -> Vec<String> {
         .collect()
 }
 
-// `l7r-gate measure spec 432 triage-price` (the figure `triage-price`): what it would have cost to clear a claim without judging it
+// `karo-gate measure spec 432 triage-price` (the figure `triage-price`): what it would have cost to clear a claim without judging it
 // when only a page it cites had changed. Over every commit that changed `docs/generated/claims-index.json` from 2026-10-04 to
 // 2026-10-26, set against its first parent, it counts the claims re-judged after such a change: how many got a new finding and how
 // many kept their verdict, with those whose `rests` changed too counted apart.

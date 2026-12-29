@@ -12,7 +12,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane::lane_log::lines_with;
+use karo_lane::lane_log::lines_with;
 use serde_json::{json, Value};
 
 use super::{list, worth, LIST};
@@ -50,7 +50,7 @@ impl Reading {
 // The moves of `common`'s lane log that readers left.
 #[must_use]
 pub fn moves(common: &Path) -> Vec<Value> {
-    let log = l7r_text::names::lane_dir(common).join("lane.jsonl");
+    let log = karo_text::names::lane_dir(common).join("lane.jsonl");
     lines_with(&log, &[ASKED, JUDGED])
 }
 
@@ -86,7 +86,7 @@ pub fn reading(moves: &[Value], step: &str, key: &str) -> Reading {
 
 // The list at `rev` of `repo`'s repository.
 fn at(repo: &Path, rev: &str) -> Option<Vec<Value>> {
-    list::parsed(&l7r_gate_core::record::repo::git_show(repo, rev, LIST)?)
+    list::parsed(&karo_gate_core::record::repo::git_show(repo, rev, LIST)?)
 }
 
 // Each row of `rev` that asks more of builders than `develop` does with no verdict on its answers, its step and its key; none for a row whose own
@@ -94,7 +94,7 @@ fn at(repo: &Path, rev: &str) -> Option<Vec<Value>> {
 // cannot be read, which promotion says.
 #[must_use]
 pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
-    let git = |args: &[&str]| l7r_gate_core::record::repo::git_out(repo, args);
+    let git = |args: &[&str]| karo_gate_core::record::repo::git_out(repo, args);
     // the runner asks this at each poll, and mostly nothing moved
     let blobs = git(&[
         "rev-parse",
@@ -109,7 +109,7 @@ pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
     let (Some(rows), Some(before)) = (at(repo, rev), at(repo, base.trim())) else {
         return Vec::new();
     };
-    let read = |f: &str| l7r_gate_core::record::repo::git_show(repo, rev, f);
+    let read = |f: &str| karo_gate_core::record::repo::git_show(repo, rev, f);
     unread_of(&rows, &before, &read)
 }
 

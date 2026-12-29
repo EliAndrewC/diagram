@@ -58,7 +58,7 @@ by model in `make task-time`.
 <!-- item: RN-017 -->
 The GM's words: `F461/request.md`, "The GM, 2026-11-27 (afternoon): the number of builders - measure it and settle on something for now", from "Yeah, what did our measurements show about the number".
 
-What the session measured (2026-11-27, `make sampler-report` over 02:00Z to 15:00Z): `L7R_BUILDERS` is still 3 (a GUESS knob),
+What the session measured (2026-11-27, `make sampler-report` over 02:00Z to 15:00Z): `KARO_BUILDERS` is still 3 (a GUESS knob),
 but four trees were held about 420 of the 780 minutes and three about 220; memory peaked at 59% of 10 GiB with four held (31% with
 three) and no OOM kill; median load 14.3 against 12.5 on 22 cores; CPU stall about 1.04 s a sample with four against 0.69 with
 three. Whether four landed more work is not measurable from that night: integration was the bottleneck. Filed as feature 461's

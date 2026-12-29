@@ -18,7 +18,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::Error;
 use serde_json::json;
 
@@ -37,7 +37,7 @@ pub const SUFFIX: &str = ".compound.json";
 // # Errors
 // The spec or the declaration unreadable or refused.
 pub fn load(tree: &Path, spec: &str) -> Result<(Program, Vec<(String, Band)>), Error> {
-    let src = l7r_gate_core::record::read_text(Path::new(spec))
+    let src = karo_gate_core::record::read_text(Path::new(spec))
         .map_err(|e| crate::py::os_error(&e, spec))?;
     crate::reads::note(&std::path::absolute(spec).unwrap_or_default());
     crate::reads::note(&tree.join(crate::types::DECLARATION));

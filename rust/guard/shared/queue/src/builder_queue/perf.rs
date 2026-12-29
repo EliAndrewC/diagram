@@ -4,7 +4,7 @@
 use fancy_regex::Regex;
 
 fn build(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The lines of `plan` that [`performance`] reads, the checklist headings: a caller that asks it of many tasks gives it these, or each asks a
@@ -25,7 +25,7 @@ pub fn headings(plan: &str) -> String {
 pub fn performance(id: &str, title: &str, plan: &str) -> bool {
     // the heading as text first: a pattern built and run over the whole plan for every box costs the Stop hook a tenth of a second
     let heading = format!("### {id} Performance checklist");
-    l7r_records::features::waits::perf_tagged(title)
+    karo_records::features::waits::perf_tagged(title)
         || (plan.contains(&heading)
             && build(&format!(r"(?m)^{}\b", fancy_regex::escape(&heading)))
                 .is_match(plan)

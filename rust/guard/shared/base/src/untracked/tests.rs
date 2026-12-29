@@ -6,7 +6,7 @@ use super::{
     files, git_z, given, held, lines, listed, moved, read_tree, scans, since, taken, under,
     with_tracked,
 };
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(root: &Path, names: &[&str]) {
     for name in names {
@@ -27,7 +27,7 @@ fn tree(name: &str) -> TempDir {
 // [`tree`], its repository held in memory.
 fn held_tree(name: &str) -> TempDir {
     let root = TempDir::new(name);
-    l7r_os::testkit::git::run(&root.path().to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&root.path().to_string_lossy(), &["init", "-q"]);
     filled(root)
 }
 
@@ -111,7 +111,7 @@ fn a_caller_takes_the_paths_it_needs() {
 #[test]
 fn no_repository_is_no_answer() {
     let bare = TempDir::new("untracked-none");
-    let _none = l7r_os::testkit::git::elsewhere();
+    let _none = karo_os::testkit::git::elsewhere();
     assert_eq!(files(bare.path()), None);
     assert!(under(bare.path(), &[]).is_empty() && lines(bare.path()).is_empty());
     assert_eq!(with_tracked(bare.path(), &[]), None);

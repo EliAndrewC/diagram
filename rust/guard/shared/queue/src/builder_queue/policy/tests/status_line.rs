@@ -57,13 +57,13 @@ fn a_status_line_bug_ranks_right_after_the_showstoppers() {
 // Asserts BUILDER_SCHEDULING_POLICY.status_line_bug_next.
 #[test]
 fn on_a_run_list_it_stands_before_the_names_put_first() {
-    let mut run = l7r_lane::pool_hold::run::Run {
+    let mut run = karo_lane::pool_hold::run::Run {
         tasks: ["462 T9", "477 T5", "470 T3", "464 T2"]
             .map(str::to_owned)
             .to_vec(),
         ..Default::default()
     };
-    let ordered = |run: &l7r_lane::pool_hold::run::Run| {
+    let ordered = |run: &karo_lane::pool_hold::run::Run| {
         let mut r = rank(&Policy::default(), some(), &[], "");
         order(&mut r, run);
         names(&r)[1..5].to_vec()

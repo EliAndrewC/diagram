@@ -1,6 +1,6 @@
 // The GM-review queue's commands on scratch features: every verb, refusal and fault, and the writing of the queue.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -171,7 +171,7 @@ fn a_finished_feature_with_no_box_waits_by_its_row_and_its_review_asks_the_closi
     task_files(&at, "- [x] T01 a\n");
     let row = [json!({"kind": "known-drift"})];
     put(&d, "specs/open/features/506-y/gm-review.jsonl", &jl(&row));
-    let state = || l7r_records::features::state(&at).unwrap();
+    let state = || karo_records::features::state(&at).unwrap();
     assert_eq!(state(), "done - GM review pending");
     let got = run(&d, &["reviewed", "506"]);
     let owes = got.stderr.contains("506-y has no report.md");

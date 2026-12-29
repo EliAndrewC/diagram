@@ -13,7 +13,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use serde_json::Value;
 
 use crate::log;
@@ -69,7 +69,7 @@ pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) ->
     let mut said: Vec<String> = Vec::new();
     for w in BOTH {
         let lock = w.runner_lock(common);
-        let was = l7r_lane_facts::runner::holder_at(&lock);
+        let was = karo_lane_facts::runner::holder_at(&lock);
         if one.is_some_and(|o| o != w) {
             if let Some(pid) = was {
                 said.push(format!("{} left running (pid {pid})", w.said()));

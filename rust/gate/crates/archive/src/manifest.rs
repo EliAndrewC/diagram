@@ -9,8 +9,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use karo_text::pyjson::{dumps, py_str, sorted, truthy};
 use l7r_gate_research::record::archive::{self as rec, Cited};
-use l7r_text::pyjson::{dumps, py_str, sorted, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::capture::{merged, split_large, Capture, Held, PART, SERVED_KEPT};
@@ -105,14 +105,14 @@ pub fn load_row(path: &Path) -> Result<Value> {
             format!("'utf-8' codec can't decode: {e}"),
         )
     })?;
-    l7r_text::pyjson::loads(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
+    karo_text::pyjson::loads(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
 // The URL's row; none where it is missing, or is no JSON object.
 #[must_use]
 pub fn read_row(root: &Path, url: &str) -> Option<Map<String, Value>> {
     let text = std::fs::read_to_string(row_path(root, url)).ok()?;
-    match l7r_text::pyjson::loads(&text).ok()? {
+    match karo_text::pyjson::loads(&text).ok()? {
         Value::Object(m) => Some(m),
         _ => None,
     }
@@ -183,10 +183,10 @@ pub fn gm_copies(root: &Path) -> Result<Vec<(String, Vec<String>)>> {
     Ok(out)
 }
 
-// The folder of the GM's downloads: `L7R_GM_SOURCES`, else `/host-l7r-repo/academic-sources`.
+// The folder of the GM's downloads: `KARO_GM_SOURCES`, else `/host-l7r-repo/academic-sources`.
 #[must_use]
 pub fn gm_dir() -> PathBuf {
-    std::env::var_os("L7R_GM_SOURCES").map_or_else(
+    std::env::var_os("KARO_GM_SOURCES").map_or_else(
         || PathBuf::from("/host-l7r-repo/academic-sources"),
         PathBuf::from,
     )
@@ -246,7 +246,7 @@ pub fn stamp() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
 }
 
@@ -256,14 +256,14 @@ pub fn now_iso() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 
-// The folder that holds the working copy, its lock and the page cache; `L7R_SOURCES_HOME` moves them all.
+// The folder that holds the working copy, its lock and the page cache; `KARO_SOURCES_HOME` moves them all.
 #[must_use]
 pub fn home_of(root: &Path) -> PathBuf {
-    l7r_maps_record::consulted::home(root)
+    karo_maps_record::consulted::home(root)
 }
 
 fn strings(v: &[String]) -> Value {

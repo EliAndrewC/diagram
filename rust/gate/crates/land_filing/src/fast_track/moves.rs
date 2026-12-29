@@ -20,8 +20,8 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::size_row::BASELINE;
-use l7r_records::features::lookup::{self, At, Feature, Folder, Unit, Which};
+use karo_records::features::archive::size_row::BASELINE;
+use karo_records::features::lookup::{self, At, Feature, Folder, Unit, Which};
 
 use super::super::unfinished::lines;
 use super::{commit, must, refs::regenerated, short, spec_files, spec_only};
@@ -88,7 +88,7 @@ pub(super) fn ready(
     if !there.iter().any(|f| homes.contains(&f.path)) {
         return Ok(Err(m.waits("develop holds it in neither")));
     }
-    let rows = l7r_text::settings_dir::either(BASELINE, |p| spec_files::file(tree, d, p).ok())
+    let rows = karo_text::settings_dir::either(BASELINE, |p| spec_files::file(tree, d, p).ok())
         .map_or(String::new(), |(_, text)| text);
     if rows.contains(&format!("\"{}/", m.from)) {
         return Ok(Err(m.waits(&format!("{BASELINE} names a file of it there"))));

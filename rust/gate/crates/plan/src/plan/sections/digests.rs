@@ -15,14 +15,14 @@
 // PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 //
 // The stamp is not the binary's build id, because the index lives in the common git directory, which the clone and every pool tree
-// share, and each tree's `l7r-gate` binary differs from the next: every rebuild and every switch between trees would drop the
+// share, and each tree's `karo-gate` binary differs from the next: every rebuild and every switch between trees would drop the
 // others' index and spend seconds on writing it again. Stamped by this code, only an edit of it does.
 
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::sha256;
-use l7r_os::plan_text::{blocks, task_sections};
+use karo_base::sha256;
+use karo_os::plan_text::{blocks, task_sections};
 
 // The files a digest is computed from, compiled in, by their paths from the tree's root.
 pub(crate) const SOURCES: [(&str, &str); 5] = [
@@ -67,7 +67,7 @@ pub(crate) fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> Strin
 // The line `make plan-archive` leaves where finished sections were: left out of every block's digest, so that archiving a section
 // owes its neighbor no review.
 static ARCHIVE_LINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?m)^<!-- plan-archive: [^\n]*? -->\n?")
+    karo_text::regex::build(r"(?m)^<!-- plan-archive: [^\n]*? -->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

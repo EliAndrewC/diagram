@@ -12,7 +12,7 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use serde_json::json;
 
 use super::base::door;
@@ -20,7 +20,7 @@ use super::start::STAGING;
 use super::{git, reply, settled, text, Env, Pool};
 
 // The filing's lock, in the git common directory.
-pub const LOCK: &str = "l7r-file-head.lock";
+pub const LOCK: &str = "karo-file-head.lock";
 // The `why` of its lines on the lane's log.
 pub(super) const WHY: &str = "file-head";
 // The verb of `builder-tree` that files it.
@@ -45,7 +45,7 @@ pub(super) fn beside(p: &Pool, env: &Env) -> String {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    match l7r_os::spawn::spawn(&mut filing) {
+    match karo_os::spawn::spawn(&mut filing) {
         Ok(_) => "builder-tree: the clone's HEAD is being filed onto staging, beside this handout\n".to_owned(),
         Err(e) => format!("builder-tree: the clone's HEAD is not filed onto staging ({program}: {e}) - the handout stands; file it: make file-staged in {}\n", p.clone.display()),
     }
@@ -54,7 +54,7 @@ pub(super) fn beside(p: &Pool, env: &Env) -> String {
 // `builder-tree file-head`: the clone's HEAD filed onto `staging`, where `staging` lacks it, no other filing of it runs and each commit it
 // carries is one a handout may file (`settled.rs`'s `filing`). Exit 1 where the filing stopped.
 pub(super) fn file_head(p: &Pool, env: &Env) -> Reply {
-    let lock = match l7r_os::tool::flock_within(&p.common.join(LOCK), 0.0) {
+    let lock = match karo_os::tool::flock_within(&p.common.join(LOCK), 0.0) {
         Ok(Some(held)) => held,
         Ok(None) => {
             let busy = "builder-tree: another filing of the clone's HEAD is under way\n";
@@ -67,7 +67,7 @@ pub(super) fn file_head(p: &Pool, env: &Env) -> Reply {
         }
     };
     let made = filed(p, env);
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
     made
 }
 
@@ -107,13 +107,13 @@ fn filed(p: &Pool, env: &Env) -> Reply {
 // `line` on the lane's log, once for each `head`: a wake, or none where `quiet`. A log that cannot be written changes nothing: the same is
 // said at the next handout.
 fn said(common: &Path, env: &Env, head: &str, line: &str, quiet: bool) {
-    let log = l7r_lane::lane_log::write::path(common);
-    let known = l7r_lane::lane_log::lines_with(&log, &[head])
+    let log = karo_lane::lane_log::write::path(common);
+    let known = karo_lane::lane_log::lines_with(&log, &[head])
         .iter()
         .any(|l| l["why"] == WHY && l["head"] == head && l["info"] == quiet);
     if !known {
         let fields = json!({"why": WHY, "head": head, "line": line.trim_end(), "info": quiet});
-        let _ = l7r_lane::lane_log::write::append(common, &env.now, "owed", &fields);
+        let _ = karo_lane::lane_log::write::append(common, &env.now, "owed", &fields);
     }
 }
 

@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{cli, missing_each, py_int, shown};
 use crate::claims::tests::{fixture, record_all};
-use l7r_gate_core::ci::fixtures::{commit_all, put};
+use karo_gate_core::ci::fixtures::{commit_all, put};
 
 const SPEC: &str = "# x\n\n**Affects**: hamlet, Research Record\n";
 

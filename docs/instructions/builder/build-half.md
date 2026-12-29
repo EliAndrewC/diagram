@@ -7,7 +7,7 @@ first (`KIND=build-half`, you) measures, builds and tests and writes a handoff; 
 section, takes the review and reports.
 
 `build-half` - builds and tests a new mechanism and ends at a handoff file
-(`<git common dir>/l7r-handoffs/<feature>-<task>-build.md`, the directory `scripts/gates/l7r-gate.sh layout common` prints, 463
+(`<git common dir>/karo-handoffs/<feature>-<task>-build.md`, the directory `scripts/gates/karo-gate.sh layout common` prints, 463
 T069; keyed by feature since 477 T171) by about 200k. It stops at the FIRST TIER's checks
 (`common.md`).
 

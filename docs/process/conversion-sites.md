@@ -28,9 +28,9 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   and count it in the run's figures. A file of a kind `procedure/close/scope.rs`'s `opener` does not read is refused at the
   close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
 <!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
-- Pitfall: a site in a GUARD FILE (`l7r_paths::guard_files::named`: the `src/` of every crate under `rust/guard/`
-  but its tests, and each crate's `Cargo.toml`; any `Makefile` and `scripts/make/*.mk`; a `-hooks.sh` under `scripts/`; `l7r-guard.sh`, `l7r-kept.sh` and
-  `l7r-hook` in `scripts/hooks/`; `.claude/settings.json`; `tests/rolls.py`; `.settings/switches.toml` and
+- Pitfall: a site in a GUARD FILE (`karo_paths::guard_files::named`: the `src/` of every crate under `rust/guard/`
+  but its tests, and each crate's `Cargo.toml`; any `Makefile` and `scripts/make/*.mk`; a `-hooks.sh` under `scripts/`; `karo-guard.sh`, `karo-kept.sh` and
+  `karo-hook` in `scripts/hooks/`; `.claude/settings.json`; `tests/rolls.py`; `.settings/switches.toml` and
   `rust/gate/crates/trials/work-budget.json`) is refused a plain write. From a shell, end the command with a trailing comment,
   `<command>  # GUARD_EDIT_OK: PROCESS: <IDENT> citation comment lines only` (a marker inside the text written does
   not count); with the Edit tool, run `make guard-edit FILE=<the file> WHY="<the same reason>"` first (the root `Makefile` and

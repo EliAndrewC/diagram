@@ -1,10 +1,10 @@
-// `l7r-gate registry dump | silent`: a tree read whole, each part that cannot be read named as an error.
+// `karo-gate registry dump | silent`: a tree read whole, each part that cannot be read named as an error.
 
 use serde_json::Value;
 
 use super::cli;
-use l7r_gate_core::checks::scratch;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::checks::scratch;
+use karo_gate_core::ci::fixtures::put;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()

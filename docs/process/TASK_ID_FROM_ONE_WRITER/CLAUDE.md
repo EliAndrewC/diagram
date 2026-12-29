@@ -17,4 +17,4 @@ themselves. A feature's own number is `make claim`'s.
 - `standing_id_refused`: a task about to be written as a file of its own is refused where its id already stands in the tree, on
   `develop` or on `staging`. Instead: file again.
 
-No rule has an escape. `L7R_TASK_ADD_LOCK_WAIT` sets the seconds of the wait: longer where the filings ahead are known to be still at work.
+No rule has an escape. `KARO_TASK_ADD_LOCK_WAIT` sets the seconds of the wait: longer where the filings ahead are known to be still at work.

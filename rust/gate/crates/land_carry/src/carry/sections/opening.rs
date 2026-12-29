@@ -1,5 +1,5 @@
 // A split plan's opening that both sides changed, merged by its rolled lines. The parts list a roll-over writes (`- `plan/<nn>-...` `,
-// `l7r_records::features::archive::plan_parts`) and the archive markers a tick writes (`<!-- plan-archive: ... -->`) are each a set: a line
+// `karo_records::features::archive::plan_parts`) and the archive markers a tick writes (`<!-- plan-archive: ... -->`) are each a set: a line
 // either side added is kept, and a line either side removed, the other leaving it, is dropped. Every other line of the opening is judged
 // whole, as [`super::chosen`] judges it: one side's change, or both the same.
 //

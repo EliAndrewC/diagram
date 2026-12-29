@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge_lane, lane_refusal, Lane, GUARD};
-use l7r_hooks::protocol::{run, Event};
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::git::{dated, run as git_run};
+use karo_hooks::protocol::{run, Event};
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::git::{dated, run as git_run};
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -22,7 +22,7 @@ const OPEN_SPEC: &str = "**Status**: Open\n\n## Review history\n\n- round 1: FAI
 fn world(tag: &str, spec: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-{tag}"));
     let clone = dir.join("c");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 rust/guard\n",
     );
@@ -49,7 +49,7 @@ fn lane_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     std::fs::create_dir_all(&clone).unwrap();
     git_run(&clone.to_string_lossy(), &["init", "-q"]);
     put(
-        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &clone.join(".git/karo-lane/lane.jsonl"),
         &format!("{batch}\n"),
     );
     let proc = dir.join("proc");
@@ -68,7 +68,7 @@ fn process(proc: &Path, pid: &str, argv: &str, cwd: &Path) {
 }
 
 // The coordinator's stop while the lane holds an open batch and no `make lane-wait` of its clone runs is held with the one
-// command. The wait running in the clone (its `make`, or `l7r-gate lane wait` itself) quiets it; one elsewhere, or a process that
+// command. The wait running in the clone (its `make`, or `karo-gate lane wait` itself) quiets it; one elsewhere, or a process that
 // is no wait, does not.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
@@ -89,7 +89,7 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
     process(
         &proc,
         "11",
-        "/x/l7r-gate\0lane\0wait\0",
+        "/x/karo-gate\0lane\0wait\0",
         Path::new("/elsewhere"),
     );
     std::fs::create_dir_all(proc.join("self")).unwrap();
@@ -102,7 +102,7 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
         "make\0-C\0/c\0lane-wait\0",
         "make\0-C\0/c\0-s\0lane-wait\0",
         "make\0-s\0--directory\0/c\0lane-wait\0",
-        "/x/l7r-gate\0lane\0wait\0",
+        "/x/karo-gate\0lane\0wait\0",
     ] {
         process(&proc, "12", argv, &clone.join("sub"));
         assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
@@ -132,7 +132,7 @@ fn a_subagent_no_clone_a_quiet_lane_and_the_lane_s_escape_pass() {
         .starts_with("pool-idle: LANE_WAIT_OK with no reason. Start a line with: LANE_WAIT_OK: <"));
     // the batch landed: nothing held, the escape not asked
     put(
-        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &clone.join(".git/karo-lane/lane.jsonl"),
         "{\"event\": \"batch\", \"batch\": \"461-1\"}\n{\"event\": \"landed\", \"batch\": \"461-1\"}\n",
     );
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
@@ -143,19 +143,19 @@ fn a_subagent_no_clone_a_quiet_lane_and_the_lane_s_escape_pass() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let (_dir, clone) = world("both", OPEN_SPEC);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     std::fs::create_dir_all(&clone).unwrap();
     git_run(&clone.to_string_lossy(), &["init", "-q"]);
     put(
-        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &clone.join(".git/karo-lane/lane.jsonl"),
         &format!("{batch}\n"),
     );
     let proc = clone.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
     let ask = |message: &str| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -167,8 +167,8 @@ fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     assert!(!lane.contains("builder-brief") && lane.contains("watchdog"));
     assert!(ask("LANE_WAIT_OK:").contains("LANE_WAIT_OK with no reason"));
     assert_eq!(ask("LANE_WAIT_OK: the GM asked to stop"), "");
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
 }
 
 // The time of the hold in these tests, 2026-11-28T19:00:00Z in seconds since the epoch.
@@ -188,18 +188,18 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
     git(&["commit", "-q", "--allow-empty", "-m", "one"]);
     let sha = git(&["rev-parse", "HEAD"]);
     if waiting {
-        git(&["update-ref", "refs/l7r/done/461-T12", &sha]);
+        git(&["update-ref", "refs/karo/done/461-T12", &sha]);
         let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
         put(&clone.join(".git/builder-pool.log"), &format!("{done}\n"));
     }
     let hold = json!({"utc": "2026-11-28T19:00:00Z", "reason": "the hand landing of T101", "who": "the tree c"});
-    put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
+    put(&clone.join(".git/karo-lane/hold.json"), &hold.to_string());
     (dir, clone)
 }
 
 // A reading that outlives the closure that makes it, as the `Standing` read from it borrows it.
-fn leaked(common: std::path::PathBuf) -> &'static l7r_lane::lane_wake::Reading {
-    Box::leak(Box::new(l7r_lane::lane_wake::Reading::new(common)))
+fn leaked(common: std::path::PathBuf) -> &'static karo_lane::lane_wake::Reading {
+    Box::leak(Box::new(karo_lane::lane_wake::Reading::new(common)))
 }
 
 // The coordinator's Stop reads a standing hold - its age, holder, reason and the hand-ins that wait under it - while a subagent,
@@ -234,7 +234,7 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
         super::deliberate::remind(&clone, &common, Some(&clone), &s, Some(600.0)),
         None
     );
-    std::fs::remove_file(clone.join(".git/l7r-lane/hold.json")).unwrap();
+    std::fs::remove_file(clone.join(".git/karo-lane/hold.json")).unwrap();
     assert!(read(&stop("done"), Some(&clone), HELD_AT + 7200.0).is_none());
 }
 
@@ -245,11 +245,11 @@ fn a_hold_of_the_gm_s_is_said_at_a_passing_stop_of_the_coordinator_s_alone() {
     let (_dir, clone) = hold_world("gms", true);
     let common = clone.join(".git");
     let hold = json!({"utc": "2026-02-01T00:00:00Z", "reason": "the GM's wind-down", "who": "the coordinator"});
-    put(&common.join("l7r-lane/hold.json"), &hold.to_string());
+    put(&common.join("karo-lane/hold.json"), &hold.to_string());
     let trees =
         json!({"trees": [{"tree": clone, "feature": "", "tasks": ["coordinator"], "since": ""}]});
     put(&common.join("builder-pool.json"), &trees.to_string());
-    let r = l7r_lane::lane_wake::Reading::new(common.clone());
+    let r = karo_lane::lane_wake::Reading::new(common.clone());
     let s = super::deliberate::read(&stop("done"), Some(&clone), Some(&r), HELD_AT).unwrap();
     let at = |here: &Path| super::deliberate::passing(&clone, &common, Some(here), &s);
     assert_eq!(at(&clone.join("elsewhere")), None);
@@ -264,14 +264,14 @@ fn a_hold_of_the_gm_s_is_said_at_a_passing_stop_of_the_coordinator_s_alone() {
 // Asserts LANE_HOLD_RELEASED.stale_bound.
 #[test]
 fn a_stale_hold_holds_the_stop_once_with_its_reminder_and_the_lane_rule_not_at_all() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let (_dir, clone) = hold_world("run", true);
     let hold = json!({"utc": "2026-01-01T00:00:00Z", "reason": "the hand landing of T101", "who": "the tree c"});
-    put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
+    put(&clone.join(".git/karo-lane/hold.json"), &hold.to_string());
     let proc = clone.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
     let ask = |message: &str| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -291,21 +291,21 @@ fn a_stale_hold_holds_the_stop_once_with_its_reminder_and_the_lane_rule_not_at_a
     let line = passed.contains("pool-idle: a deliberate stop: the lane is HELD (");
     assert!(line, "{passed}");
     // a new hold, young by the reminder's knob: reminded afresh once hand-ins wait past the stale bound
-    l7r_text::env::set("DELIBERATE_STOP_REMIND_S", "4e9");
+    karo_text::env::set("DELIBERATE_STOP_REMIND_S", "4e9");
     let hold = json!({"utc": "2026-02-01T00:00:00Z", "reason": "the GM's wind-down", "who": "the coordinator"});
-    put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
-    l7r_text::env::set("LANE_HOLD_STALE_S", "4e9");
+    put(&clone.join(".git/karo-lane/hold.json"), &hold.to_string());
+    karo_text::env::set("LANE_HOLD_STALE_S", "4e9");
     assert!(!ask("done").contains("\"decision\""));
     // a knob that is no number is the default's: stale
-    l7r_text::env::set("LANE_HOLD_STALE_S", "soon");
+    karo_text::env::set("LANE_HOLD_STALE_S", "soon");
     assert!(ask("done").contains("the GM's wind-down"));
-    l7r_text::env::unset("LANE_HOLD_STALE_S");
-    l7r_text::env::unset("DELIBERATE_STOP_REMIND_S");
+    karo_text::env::unset("LANE_HOLD_STALE_S");
+    karo_text::env::unset("DELIBERATE_STOP_REMIND_S");
     // released: the waiting hand-in with no wait running holds the Stop again
-    std::fs::remove_file(clone.join(".git/l7r-lane/hold.json")).unwrap();
+    std::fs::remove_file(clone.join(".git/karo-lane/hold.json")).unwrap();
     assert!(ask("done").contains("watchdog"));
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
 }
 
 // A lane whose open batch 464-1 awaits its tier review (its `owed` line naming `bundle`), a `make lane-wait` of the clone running.
@@ -314,10 +314,10 @@ fn owed_world(tag: &str, bundle: &str) -> (TempDir, PathBuf, PathBuf) {
     let batch = json!({"event": "batch", "batch": "464-1", "changes": ["abcdef1"]});
     let owed = json!({"event": "owed", "batch": "464-1", "line": format!("lane: batch 464-1 waits - its tier review is owed: dispatch ONE `spec-fidelity` agent, its prompt `MODE 4, batched: read {bundle} and reply as it says`"), "review": bundle});
     put(
-        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &clone.join(".git/karo-lane/lane.jsonl"),
         &format!("{batch}\n{owed}\n"),
     );
-    process(&proc, "12", "/x/l7r-gate\0lane\0wait\0", &clone);
+    process(&proc, "12", "/x/karo-gate\0lane\0wait\0", &clone);
     (dir, clone, proc)
 }
 
@@ -334,7 +334,7 @@ fn stop_in(message: &str, transcript: &Path) -> Value {
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or_the_soft_cap() {
-    let bundle = "/c/.git/l7r-lane/reviews/464-1.md";
+    let bundle = "/c/.git/karo-lane/reviews/464-1.md";
     let (dir, clone, proc) = owed_world("owed", bundle);
     let transcript = dir.join("t.jsonl");
     put(
@@ -344,15 +344,15 @@ fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or
     let said = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
     assert!(matches!(&said, Lane::Owed(line) if line.contains(bundle)));
     // The whole hook blocks the stop on it.
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
     let mut event = Event {
         name: "Stop".to_owned(),
         input: stop_in("Waiting.", &transcript),
     };
     let out = run(&mut event, &[GUARD]).stdout;
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
     assert!(
         out.contains("\"decision\":\"block\"") && out.contains("a tier review dispatch is owed")
     );
@@ -392,15 +392,15 @@ fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
-    let bundle = "/c/.git/l7r-lane/reviews/464-1-check.md";
+    let bundle = "/c/.git/karo-lane/reviews/464-1-check.md";
     let (_dir, clone, proc) = owed_world("check", bundle);
-    let findings = clone.join(".git/l7r-lane/findings.jsonl");
+    let findings = clone.join(".git/karo-lane/findings.jsonl");
     put(
         &findings,
         "{\"event\": \"reviewed\", \"batch\": \"464-1\"}\n",
     );
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let lane = clone.join(".git/karo-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let check = json!({"event": "owed", "batch": "464-1", "line": "its fix-up c0ffee is owed its check", "review": bundle, "fixup": "c0ffee"});
     text.push_str(&check.to_string());
@@ -425,9 +425,9 @@ fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
-    let bundle = "/c/.git/l7r-lane/reviews/464-1-fixup.md";
+    let bundle = "/c/.git/karo-lane/reviews/464-1-fixup.md";
     let (dir, clone, proc) = owed_world("logged", bundle);
-    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let lane = clone.join(".git/karo-lane/lane.jsonl");
     let text = std::fs::read_to_string(&lane).unwrap().replace(
         "\"event\":\"owed\"",
         "\"utc\":\"2026-11-30T02:06:53Z\",\"event\":\"owed\"",
@@ -435,7 +435,7 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
     put(&lane, &text);
     let transcript = dir.join("t.jsonl");
     put(&transcript, "");
-    let events = l7r_text::layout::log_path(&clone, "464-x");
+    let events = karo_text::layout::log_path(&clone, "464-x");
     let row = |t: &str, ev: &str, b: &str| {
         json!({"t": t, "sid": "other", "ev": ev, "tool": "Agent", "agent": "spec-fidelity", "bundle": b, "by": "a84"}).to_string()
     };
@@ -444,7 +444,7 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
         row(
             "2026-11-30T02:07:00.000Z",
             "PostToolUse",
-            "/c/.git/l7r-lane/reviews/464-2.md",
+            "/c/.git/karo-lane/reviews/464-2.md",
         ),
         row("2026-11-30T01:00:00.000Z", "PostToolUse", bundle),
     ];
@@ -456,7 +456,7 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
     let made = row(
         "2026-11-30T02:07:01.000Z",
         "PostToolUse",
-        ".git/l7r-lane/reviews/464-1-fixup.md",
+        ".git/karo-lane/reviews/464-1-fixup.md",
     );
     put(&events, &format!("{}\n{made}\n", held.join("\n")));
     assert_eq!(
@@ -469,7 +469,7 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
 // commit ahead of main. Its `staging` is one commit ahead of `develop`, made then: a promotion not taken. The lane's log is
 // empty, and `/proc` has no process.
 fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
-    let date = date.and_then(|d| u64::try_from(l7r_os::iso::moment(d)?.0 / 1_000_000).ok());
+    let date = date.and_then(|d| u64::try_from(karo_os::iso::moment(d)?.0 / 1_000_000).ok());
     let dir = TempDir::new(&format!("guard-pool-idle-stall-{tag}"));
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
@@ -528,7 +528,7 @@ fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs
         Lane::Escaped("the GM asked to stop for tonight".to_owned())
     );
     // a lane-wait of the clone running passes it: the wait wakes the session each ceiling
-    process(&proc, "12", "/x/l7r-gate\0lane\0wait\0", &clone);
+    process(&proc, "12", "/x/karo-gate\0lane\0wait\0", &clone);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
     // And so does a `LANE_WAIT_OK` of any reason while it runs: the stop is never told to start the wait that already runs.
     assert_eq!(
@@ -556,24 +556,24 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     let common = clone.join(".git");
     let said = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(said, Lane::Stalled { .. }), "{said:?}");
-    let log = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
+    let log = karo_lane::lane_log::lines_of(&karo_lane::lane_log::write::path(&common));
     let beats: Vec<&Value> = log.iter().filter(|l| l["why"] == "heartbeat").collect();
     assert_eq!(beats.len(), 1, "{log:?}");
     assert_eq!(beats[0]["event"], "owed");
     assert_eq!(beats[0]["shown"], true);
-    let s = l7r_lane::lane_wake::heartbeat::stall(
+    let s = karo_lane::lane_wake::heartbeat::stall(
         &common,
-        l7r_os::iso::now(),
-        l7r_lane::lane_wake::heartbeat::bound(),
+        karo_os::iso::now(),
+        karo_lane::lane_wake::heartbeat::bound(),
     )
     .unwrap();
     assert!(s.quiet.said(&log), "{log:?}");
     // never taken: the prompt hook and the wait show nothing the block already showed
-    assert!(l7r_lane::lane_wake::take_unread(&common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread(&common).is_empty());
     // held again with no wait running, the ceiling not written twice
     let again = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
-    let log = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
+    let log = karo_lane::lane_log::lines_of(&karo_lane::lane_log::write::path(&common));
     assert_eq!(log.iter().filter(|l| l["why"] == "heartbeat").count(), 1);
 }
 
@@ -581,17 +581,17 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_guard_blocks_a_stop_over_a_stall() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let (_dir, clone, proc) = stalled_world("run", Some("2026-11-30T12:26:00Z"));
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
     let mut event = Event {
         name: "Stop".to_owned(),
         input: stop("done"),
     };
     let out = run(&mut event, &[GUARD]).stdout;
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
     let held = out.contains("\"decision\":\"block\"") && out.contains("has waited");
     assert!(held, "{out}");
 }
@@ -602,15 +602,18 @@ fn the_guard_blocks_a_stop_over_a_stall() {
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directory() {
-    let checkout = l7r_os::testkit::new_layout("guard-pool-idle-layout", true);
+    let checkout = karo_os::testkit::new_layout("guard-pool-idle-layout", true);
     let tree = checkout.join(".worktrees/coordinator");
     let batch = json!({"event": "batch", "batch": "463-1", "changes": ["abcdef1"]});
     put(
-        &checkout.join(".git/l7r-lane/lane.jsonl"),
+        &checkout.join(".git/karo-lane/lane.jsonl"),
         &format!("{batch}\n"),
     );
     let hold = json!({"utc": "2026-11-28T19:00:00Z", "reason": "the hand landing of T21", "who": "the tree c"});
-    put(&checkout.join(".git/l7r-lane/hold.json"), &hold.to_string());
+    put(
+        &checkout.join(".git/karo-lane/hold.json"),
+        &hold.to_string(),
+    );
     let proc = checkout.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
     assert!(matches!(
@@ -632,15 +635,15 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
 // Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_never_held() {
-    let bundle = "/c/.git/l7r-lane/reviews/468-1.md";
+    let bundle = "/c/.git/karo-lane/reviews/468-1.md";
     let (dir, clone, proc) = owed_world("runner-agent", bundle);
     let transcript = dir.join("t.jsonl");
     put(
         &transcript,
         "{\"type\": \"user\", \"message\": {\"content\": \"go\"}}\n",
     );
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
     let stop = |event_input: Value| {
         let mut event = Event {
             name: "Stop".to_owned(),
@@ -649,20 +652,20 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
         run(&mut event, &[GUARD]).stdout
     };
     assert!(stop(stop_in("Waiting.", &transcript)).contains("\"decision\":\"block\""));
-    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    karo_text::env::set(karo_lane_facts::agent::ENV, "468-1");
     let out = stop(stop_in("Waiting.", &transcript));
-    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
+    karo_text::env::unset(karo_lane_facts::agent::ENV);
     // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     let child = stop(stop_in("Waiting.", &transcript));
     drop(builder);
     // The main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` as a child's do though its own process does not, is judged
     // as the coordinator.
-    let main = l7r_lane_facts::agent::testkit::hook(false);
+    let main = karo_lane_facts::agent::testkit::hook(false);
     let own = stop(stop_in("Waiting.", &transcript));
     drop(main);
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
     assert!(!child.contains("\"decision\":\"block\""), "{child}");
     assert!(own.contains("\"decision\":\"block\""), "{own}");
@@ -675,12 +678,12 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
 // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
 #[test]
 fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let (dir, clone) = world("handover", "");
     let transcript = dir.join("t.jsonl");
     let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": 250_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}});
     put(&transcript, &format!("{row}\n"));
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
     let ask = |name: &str, input: Value| {
         let mut event = Event {
             name: name.to_owned(),
@@ -691,17 +694,17 @@ fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": transcript, "last_assistant_message": "done"});
     let common = clone.join(".git");
     let unpaused = ask("Stop", stop.clone());
-    let seen = l7r_lane::handover::seen(&common);
-    l7r_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    let seen = karo_lane::handover::seen(&common);
+    karo_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     let paused = ask("Stop", stop);
     // A handover written just now, which a `/clear` could be handed.
     let file = dir.join("20261204T100000Z.md");
     put(&file, "# handover");
     let line = json!({"session": "s1", "tokens": 250_000, "file": file});
-    l7r_lane::handover::logged(&common, &line).unwrap();
+    karo_lane::handover::logged(&common, &line).unwrap();
     let start = json!({"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"});
     let started = ask("SessionStart", start);
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_ROOT");
     assert_eq!(unpaused, "");
     assert_eq!(paused, "");
     assert_eq!(

@@ -14,7 +14,7 @@ fn main_holds(common: &std::path::Path, files: &[(&str, &str)]) {
     let _ = std::fs::remove_dir_all(checkout.join("specs"));
     for (path, text) in files {
         if path.contains("/features/") {
-            l7r_os::testkit::tasks::put(&checkout.join(path), text);
+            karo_os::testkit::tasks::put(&checkout.join(path), text);
         } else {
             put(&checkout.join(path), text);
         }

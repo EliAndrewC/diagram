@@ -224,21 +224,21 @@ fn landings() -> Vec<Value> {
     all
 }
 
-fn world(name: &str) -> (l7r_os::tempdir::TempDir, String) {
+fn world(name: &str) -> (karo_os::tempdir::TempDir, String) {
     world_with(name, &[])
 }
 
 // The world, with `more` lines beside the fixture's.
-fn world_with(name: &str, more: &[Value]) -> (l7r_os::tempdir::TempDir, String) {
-    let d = l7r_gate_core::ci::fixtures::no_repo(name);
+fn world_with(name: &str, more: &[Value]) -> (karo_os::tempdir::TempDir, String) {
+    let d = karo_gate_core::ci::fixtures::no_repo(name);
     let git = d.join("root/.git");
-    std::fs::create_dir_all(git.join("l7r-events")).unwrap();
+    std::fs::create_dir_all(git.join("karo-events")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));
     let text = lines().iter().chain(more).fold(String::new(), |mut t, v| {
         let _ = writeln!(t, "{v}");
         t
     });
-    std::fs::write(git.join("l7r-events/451-x.jsonl"), text).unwrap();
+    std::fs::write(git.join("karo-events/451-x.jsonl"), text).unwrap();
     // the pool's log: the tree was T1's when the carry began; a later holder, a release and a line that is no record change nothing
     std::fs::write(
         git.join("builder-pool.log"),
@@ -374,7 +374,7 @@ fn a_gate_waited_on_beside_a_builder_s_wait_loop_is_the_gate_s_blocking() {
         &json!({"make": "builder-trees", "named": 1}),
     ));
     let (d, root) = world_with("task-time-tier-loop", &more);
-    let mut text = std::fs::read_to_string(d.join("root/.git/l7r-events/451-x.jsonl")).unwrap();
+    let mut text = std::fs::read_to_string(d.join("root/.git/karo-events/451-x.jsonl")).unwrap();
     // the session's stop during the first gate lists the loop before the landing, as the real log did
     let listed = r#""inflight":[{"id":"xl1","type":"shell"},{"id":"xs","type":"shell"}]"#;
     assert!(text.contains(listed), "{text}");
@@ -382,7 +382,7 @@ fn a_gate_waited_on_beside_a_builder_s_wait_loop_is_the_gate_s_blocking() {
         listed,
         r#""inflight":[{"id":"xw9","type":"shell"},{"id":"xl1","type":"shell"},{"id":"xs","type":"shell"}]"#,
     );
-    std::fs::write(d.join("root/.git/l7r-events/451-x.jsonl"), text).unwrap();
+    std::fs::write(d.join("root/.git/karo-events/451-x.jsonl"), text).unwrap();
     let out = report(&d, &root, &at("00:00")).stdout;
     let tier =
         &out[out.find("## The second tier").unwrap()..out.find("## The biggest blocking").unwrap()];
@@ -441,7 +441,7 @@ fn the_session_s_own_runs_are_no_task_s_and_the_pool_s_targets_are_named() {
 #[test]
 fn since_last_reads_the_last_report_s_end_and_writes_this_one_s() {
     let (d, root) = world("task-time-asked");
-    let marker = d.join("root/.git/l7r-events/task-time-asked.log");
+    let marker = d.join("root/.git/karo-events/task-time-asked.log");
     // a plain window writes nothing
     assert_eq!(report(&d, &root, &at("00:00")).code, 0);
     assert!(!marker.exists());
@@ -499,7 +499,7 @@ fn since_last_reads_the_last_report_s_end_and_writes_this_one_s() {
 #[test]
 fn a_carry_is_the_task_s_that_held_the_tree_when_it_began() {
     use super::super::where_time::columns::{Run, Runs, Split};
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-time-carry-holder");
+    let d = karo_gate_core::ci::fixtures::no_repo("task-time-carry-holder");
     let git = d.join("root/.git");
     std::fs::create_dir_all(&git).unwrap();
     std::fs::write(
@@ -574,8 +574,8 @@ fn a_carry_is_the_task_whose_done_row_it_names() {
     let commands: std::collections::HashMap<Word, Word> = [
         ("from", "make carry FROM=/x/pool-t1"),
         ("sha", "make carry COMMIT=CCCC2222"),
-        ("ref", "make carry COMMIT=refs/l7r/done/451-T7"),
-        ("alone", "make carry COMMIT=refs/l7r/done/standalone-S2"),
+        ("ref", "make carry COMMIT=refs/karo/done/451-T7"),
+        ("alone", "make carry COMMIT=refs/karo/done/standalone-S2"),
         ("branch", "make carry COMMIT=task/451-T3+T4"),
         ("cross", "make carry COMMIT=refs/heads/task/451-T6+464-T82"),
         ("late", "make carry FROM=/x/pool-t3/"),
@@ -663,9 +663,9 @@ fn the_lane_s_batch_runs_are_booked_on_the_landings_side() {
         &json!({"make": "done", "clone": "/x/land"}),
     )];
     let (d, root) = world_with("task-time-lane", &more);
-    std::fs::create_dir_all(d.join("root/.git/l7r-lane")).unwrap();
+    std::fs::create_dir_all(d.join("root/.git/karo-lane")).unwrap();
     std::fs::write(
-        d.join("root/.git/l7r-lane/lane.jsonl"),
+        d.join("root/.git/karo-lane/lane.jsonl"),
         format!(
             "{}\n",
             json!({"utc": at("05:29"), "event": "run", "batch": "lane-7", "n": 1, "minutes": 0.1})

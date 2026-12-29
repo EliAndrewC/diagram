@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
 
 use super::super::super::tests::has;
 use super::super::waived::{into_msg, names_file};
@@ -36,7 +36,7 @@ fn dropped_world(
     tag: &str,
     rows: &str,
 ) -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     std::path::PathBuf,
     std::path::PathBuf,
 ) {

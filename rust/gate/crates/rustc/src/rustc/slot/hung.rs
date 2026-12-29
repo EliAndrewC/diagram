@@ -1,4 +1,4 @@
-// THE CEILING ONLY PAST A HUNG HOLDER. A ceiling that let every call run without a slot once it had waited `L7R_BUILD_SLOT_CEILING`
+// THE CEILING ONLY PAST A HUNG HOLDER. A ceiling that let every call run without a slot once it had waited `KARO_BUILD_SLOT_CEILING`
 // would open exactly when the slots were full, each such call adding a cargo call past their count (and, with no token pool, its
 // whole compile). So past the ceiling a call keeps waiting while any slot it waits on is held by a LIVE compile of another process:
 // the holder's signature names its pid (`(pid <n>`, as `slot.rs`'s `around_of` and `build-slot.sh`'s write it), and

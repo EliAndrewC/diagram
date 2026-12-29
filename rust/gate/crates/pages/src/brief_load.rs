@@ -1,5 +1,5 @@
 // How many research questions a page-session brief ASSIGNS: the one count the write cap rests on. The runner asks it in process, and
-// `l7r-gate brief-load <record dir> <brief> ...` prints it.
+// `karo-gate brief-load <record dir> <brief> ...` prints it.
 //
 // WHY A CAP. Every turn re-reads the context so far, so a session's cost grows roughly with the square of its length, and a write
 // session's length grows with the questions it is given. So a WRITE session takes at most four ([`CAP`]). The runner counts every brief
@@ -30,7 +30,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::{py_suffix_stem, raised, read_strict, reply};
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 // Questions a write session takes at most.
 pub const CAP: usize = 4;
@@ -38,7 +38,7 @@ pub const CAP: usize = 4;
 pub const KINDS: [&str; 4] = ["check", "assertions", "split", "handover"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A pattern that must match from the start or to the end says so itself, by `^` and `\z`, the regex crate's word for the end of the text.
@@ -118,13 +118,13 @@ fn assignment_lists(text: &str) -> (String, String) {
         .ok()
         .flatten()
         .map_or_else(String::new, |c| c[1].to_owned());
-    let lines = l7r_records::features::splitlines(text);
+    let lines = karo_records::features::splitlines(text);
     let mut blocks = Vec::new();
     for (i, line) in lines.iter().enumerate() {
         if BLOCK_HEAD.is_match(line).unwrap_or(false) {
             let mut block = vec![*line];
             for nxt in &lines[i + 1..] {
-                if l7r_text::py_text::strip(nxt).is_empty()
+                if karo_text::py_text::strip(nxt).is_empty()
                     || BLOCK_END.is_match(nxt).unwrap_or(false)
                 {
                     break;
@@ -193,7 +193,7 @@ pub fn count(text: &str, record: &Path) -> Result<(usize, Vec<String>), String> 
                 }
                 new.extend(ids);
             } else {
-                let word = l7r_text::py_text::split(rest)
+                let word = karo_text::py_text::split(rest)
                     .first()
                     .map(|w| (*w).to_owned())
                     .ok_or_else(|| "IndexError: list index out of range".to_owned())?;
@@ -296,22 +296,22 @@ fn parts_tip(detail: &[String]) -> String {
     )
 }
 
-// `l7r-gate brief-load <record dir> <brief> ...`: `<kind or write> <count> <brief>: <what was counted>` for each, and why it is refused
+// `karo-gate brief-load <record dir> <brief> ...`: `<kind or write> <count> <brief>: <what was counted>` for each, and why it is refused
 // beneath one the runner would refuse; exit 1 when one is. A brief that cannot be read strictly as UTF-8 ends the command with an error.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     if args.len() < 2 {
         return reply(
             String::new(),
-            "usage: l7r-gate brief-load <record dir> <brief> ...\n".to_owned(),
+            "usage: karo-gate brief-load <record dir> <brief> ...\n".to_owned(),
             2,
         );
     }
-    let record = l7r_records::features::py_path(&args[0]);
+    let record = karo_records::features::py_path(&args[0]);
     let mut out = String::new();
     let mut bad = false;
     for b in &args[1..] {
-        let brief = l7r_records::features::py_path(b);
+        let brief = karo_records::features::py_path(b);
         let said = read_strict(&brief).and_then(|text| {
             let (kind, n, detail) = load(&text, &record)?;
             Ok((kind, n, detail, refusal(&brief, &text, &record)?))
@@ -321,7 +321,7 @@ pub fn cli(args: &[String]) -> Reply {
             Err(why) => return raised("brief-load", out, &why),
         };
         bad |= !why.is_empty();
-        let name = l7r_records::features::py_name(&brief);
+        let name = karo_records::features::py_name(&brief);
         let counted = if detail.is_empty() {
             "-".to_owned()
         } else {

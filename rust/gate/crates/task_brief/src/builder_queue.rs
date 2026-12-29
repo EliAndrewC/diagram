@@ -1,5 +1,5 @@
-// `l7r-gate queue` and `builder-next`: the scheduling policy asked for its next task, so that no session has to remember by itself to
-// keep tasks in flight. The ranking is `l7r_queue::builder_queue`'s, which the Stop guard reads too
+// `karo-gate queue` and `builder-next`: the scheduling policy asked for its next task, so that no session has to remember by itself to
+// keep tasks in flight. The ranking is `karo_queue::builder_queue`'s, which the Stop guard reads too
 // (`rust/guard/builders/src/guards/pool_idle_hooks.rs`); this module is the two commands over it and `make builder-done`'s first line.
 //
 // - `make builder-next [F=<feature>]` prints the policy's pick, `F=` its preferred feature, ranked over every lane repair and open task of
@@ -13,10 +13,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::{self as queue, policy};
-use l7r_queue::handout;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::{self as queue, policy};
+use karo_queue::handout;
+use karo_text::builder_pool;
 
 use crate::builder_tree::{self, feature_key, refused, Pool};
 use crate::reply;
@@ -27,12 +27,12 @@ pub use in_flight::in_flight;
 // `staging` holds, named under the clone though the clone lacks it. Read from
 // the clone alone, a feature filed onto `staging` would be refused as having no directory until main held it.
 fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
-    let here = l7r_gate_task_base::feature_at(&p.clone, key);
-    if here.is_ok() || !l7r_os::work_base::tiered(&p.common) {
+    let here = karo_gate_task_base::feature_at(&p.clone, key);
+    if here.is_ok() || !karo_os::work_base::tiered(&p.common) {
         return here.map_err(|why| format!("{why} ({})", p.clone.display()));
     }
-    let at = l7r_records::features::lookup::At::Rev(&p.clone, crate::builder_brief::STAGING);
-    match l7r_records::features::lookup::feature(at, key) {
+    let at = karo_records::features::lookup::At::Rev(&p.clone, crate::builder_brief::STAGING);
+    match karo_records::features::lookup::feature(at, key) {
         Ok(f) => Ok(p.clone.join(f.path)),
         Err(staged) => Err(format!(
             "{}; {staged} ({})",
@@ -56,7 +56,7 @@ fn listing(r: &policy::Ranking) -> String {
 // command that puts it first; empty where there is none.
 // PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked
 fn called_out(p: &Pool, r: &policy::Ranking) -> String {
-    let behind = queue::called_out::behind(&p.clone, r, l7r_os::iso::now());
+    let behind = queue::called_out::behind(&p.clone, r, karo_os::iso::now());
     if behind.is_empty() {
         return String::new();
     }
@@ -79,7 +79,7 @@ struct Said {
     more: String,
     pick: Option<Pick>,
     rest: String,
-    // Every take refused for the clone's own commits (`l7r_lane::clone_refused`), said in place of any pick.
+    // Every take refused for the clone's own commits (`karo_lane::clone_refused`), said in place of any pick.
     refused: Option<String>,
     // The run list's tasks passed over above the pick, by place, each with why.
     over: Vec<(usize, policy::Passed)>,
@@ -134,9 +134,9 @@ fn task_pick(p: &Pool, w: &policy::Ranked) -> Pick {
     let at = dir_of(p, &w.work.key).ok().map_or_else(String::new, |d| {
         // the task's own file, or the list its line stands in; a standalone task has no list
         let task = w.work.tasks.first().map_or("", String::as_str);
-        let own = l7r_records::features::task_view::file_of(&d, task).map(|(at, _)| at);
+        let own = karo_records::features::task_view::file_of(&d, task).map(|(at, _)| at);
         let tasks = own.unwrap_or_else(|| {
-            let alone = l7r_records::features::lookup::is_home_dir(&d);
+            let alone = karo_records::features::lookup::is_home_dir(&d);
             d.join(if alone {
                 format!("{task}.md")
             } else {
@@ -157,8 +157,8 @@ fn task_pick(p: &Pool, w: &policy::Ranked) -> Pick {
     }
 }
 
-// The ranking walked as the pool-idle Stop walks it (`l7r_queue::builder_queue::served`): each pick is asked of the handout's own
-// refusal (`l7r_queue::handout::refusal`) over the pool of `p` and `builders`, and the first it serves is the pick; where it refuses
+// The ranking walked as the pool-idle Stop walks it (`karo_queue::builder_queue::served`): each pick is asked of the handout's own
+// refusal (`karo_queue::handout::refusal`) over the pool of `p` and `builders`, and the first it serves is the pick; where it refuses
 // every one, the ranking's first. Named unasked, the ranking's first could be one the handout refuses while a lower pick it would serve
 // goes unnamed.
 fn walked<'a>(
@@ -321,28 +321,28 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
 // `make builder-next` offers it.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     // the whole open tasks, here and on `staging`
-    let mut open = l7r_records::features::tasks::open_text(dir).unwrap_or_default();
-    let mut done = l7r_records::features::tasks::done_text(dir).unwrap_or_default();
-    if l7r_os::work_base::tiered(&p.common) {
+    let mut open = karo_records::features::tasks::open_text(dir).unwrap_or_default();
+    let mut done = karo_records::features::tasks::done_text(dir).unwrap_or_default();
+    if karo_os::work_base::tiered(&p.common) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec =
-            l7r_gate_task_base::feature_path_at(&p.clone, crate::builder_brief::STAGING, &name)
-                .unwrap_or_else(|| l7r_records::features::lookup::place_of(dir).1);
+            karo_gate_task_base::feature_path_at(&p.clone, crate::builder_brief::STAGING, &name)
+                .unwrap_or_else(|| karo_records::features::lookup::place_of(dir).1);
         let show = |rel: &str| {
             let at = format!("{}:{spec}/{rel}", crate::builder_brief::STAGING);
             let shown = crate::git_out(&p.clone, &["show", &at]).ok()?;
             Some(String::from_utf8_lossy(&shown.stdout).into_owned())
         };
-        let staged = l7r_records::features::task_view::open_tasks_at(
+        let staged = karo_records::features::task_view::open_tasks_at(
             &show,
             &p.clone,
             crate::builder_brief::STAGING,
             &spec,
         );
-        open = l7r_records::features::tasks::joined(&open, &staged);
-        done = l7r_records::features::tasks::joined(
+        open = karo_records::features::tasks::joined(&open, &staged);
+        done = karo_records::features::tasks::joined(
             &done,
-            &l7r_records::features::tasks::done_text_at(
+            &karo_records::features::tasks::done_text_at(
                 &p.clone,
                 crate::builder_brief::STAGING,
                 &name,
@@ -367,15 +367,15 @@ fn no_pick(passed: &[policy::Passed]) -> String {
 // What `make builder-next` says first of all: each task whose builder stopped in the tree it still holds, with its brief again, by the
 // git common directory `common` and the processes of `proc`; nothing while the pool is paused.
 fn stopped_first(common: &Path, proc: &Path) -> String {
-    if l7r_lane::pool_hold::paused(common).is_some() {
+    if karo_lane::pool_hold::paused(common).is_some() {
         return String::new();
     }
     let now = std::time::SystemTime::now();
-    let all = l7r_queue::handout::idle::stopped::stopped(common, proc, now);
+    let all = karo_queue::handout::idle::stopped::stopped(common, proc, now);
     all.iter().map(|s| s.said("builder-next")).collect()
 }
 
-// `l7r-gate queue|builder-next <args>` from `cwd`.
+// `karo-gate queue|builder-next <args>` from `cwd`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     run(verb, args, cwd, queue::builders(Some(cwd)))
@@ -442,18 +442,18 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
         out += &line;
         // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
         // each SCHED_OK set-aside kept over an hour is said, whatever the pick, so that no task sits aside unnamed
-        let sched = l7r_queue::sched_pass::read(&p.common);
+        let sched = karo_queue::sched_pass::read(&p.common);
         let at = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         // only a pass the ranking still sets its pick aside by (its pick's state unchanged, as `held_over` and the repairs' offer read
         // it): one whose pick has changed stays in sched-pass.json until its lapse, and would be said set aside beside the offered pick
-        let stands = |s: &l7r_queue::sched_pass::Pass| {
+        let stands = |s: &karo_queue::sched_pass::Pass| {
             let said = s.said();
             r.passed.iter().any(|q| q.why == said)
                 || r.offered.passed.iter().any(|(_, why)| *why == said)
         };
-        for s in l7r_queue::sched_pass::stale(&sched, at)
+        for s in karo_queue::sched_pass::stale(&sched, at)
             .into_iter()
             .filter(|s| stands(s))
         {
@@ -471,7 +471,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_secs());
         if let Some(held) = (builders < recorded)
-            .then(|| l7r_lane::builder_auto::holding(&p.common, Path::new("/proc"), recorded, now))
+            .then(|| karo_lane::builder_auto::holding(&p.common, Path::new("/proc"), recorded, now))
             .flatten()
         {
             let _ = write!(out, "builder-next: {held}");

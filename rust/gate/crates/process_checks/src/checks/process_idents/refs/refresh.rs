@@ -26,7 +26,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_comments::test_files;
+use karo_gate_comments::test_files;
 use serde_json::Value;
 
 use super::super::{cite, place, DIR};
@@ -319,7 +319,7 @@ fn placing(root: &Path, placed: &[String]) -> BTreeSet<String> {
         return paths;
     }
     let new: BTreeSet<&String> = placed.iter().collect();
-    let mut rest = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
+    let mut rest = karo_base::untracked::with_tracked(root, &[]).unwrap_or_default();
     rest.retain(|f| !new.contains(f));
     let standing = Paths::of(&rest);
     paths.retain(|p| !standing.holds(p));

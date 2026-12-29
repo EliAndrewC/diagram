@@ -1,10 +1,10 @@
 // A filing whose title or `FILES=` names a path that an open task of its feature names, by its box line, is told of
 // that task and the way to fold it there, and is never refused.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::tests::env_of;
 use super::super::tests::{landed, quick_repo, words};
@@ -55,7 +55,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     // `FILES=` alone, which the third task's header names
     let said = file(
         "a script's exit",
-        &[("TASK_FILES", "scripts/gates/l7r-gate.sh Makefile")],
+        &[("TASK_FILES", "scripts/gates/karo-gate.sh Makefile")],
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(

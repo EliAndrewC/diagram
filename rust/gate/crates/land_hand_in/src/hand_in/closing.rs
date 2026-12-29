@@ -4,13 +4,13 @@
 // close-out's own hand-in names the conversion as built here, so one commit ticks both. Both are read from the task lines, so
 // neither rests on a builder's words.
 
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tick::tick;
-use l7r_queue::builder_queue::light::CONVERSION;
-use l7r_queue::builder_queue::policy::{completes, on_main};
-use l7r_records::features::tasks::open_text;
-use l7r_records::procedure::{self, close_out};
-use l7r_text::names::own;
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tick::tick;
+use karo_queue::builder_queue::light::CONVERSION;
+use karo_queue::builder_queue::policy::{completes, on_main};
+use karo_records::features::tasks::open_text;
+use karo_records::procedure::{self, close_out};
+use karo_text::names::own;
 
 use super::Hand;
 
@@ -52,9 +52,9 @@ pub(super) fn left(hand: &Hand, message: String) -> Result<(String, String), Str
         let text = open_text(&dir).unwrap_or_default();
         let line = line_of(&text, id).unwrap_or_default();
         let converts = procedure::of(line) == Some(Ok(CONVERSION.to_owned()));
-        let ident = l7r_gate_plan_procedure::procedure::ident_of(line).filter(|_| converts);
+        let ident = karo_gate_plan_procedure::procedure::ident_of(line).filter(|_| converts);
         let Some(ident) = ident else { continue };
-        if l7r_gate_plan::plan::procedure_gate_in(&dir, &hand.tree, None, id).0 {
+        if karo_gate_plan::plan::procedure_gate_in(&dir, &hand.tree, None, id).0 {
             continue;
         }
         #[expect(
@@ -62,12 +62,12 @@ pub(super) fn left(hand: &Hand, message: String) -> Result<(String, String), Str
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
-        let ((home, own), filed) = l7r_gate_task_add::task_add::close_out::filed(
+        let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
+        let ((home, own), filed) = karo_gate_task_add::task_add::close_out::filed(
             (&hand.tree, &dir),
             (feature, id, &ident),
             &utc,
-            &l7r_text::env::opt,
+            &karo_text::env::opt,
         )?;
         said.push_str(&filed);
         let other = Some(home.as_str()).filter(|k| *k != hand.f.feature());

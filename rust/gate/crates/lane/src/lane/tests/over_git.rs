@@ -1,6 +1,6 @@
 // `make lane` and `make lane-start` over repositories held in memory, whose commits and refs the command asks `git` itself for.
 
-use l7r_gate_core::ci::fixtures::{git, held_repo as repo, put};
+use karo_gate_core::ci::fixtures::{git, held_repo as repo, put};
 use serde_json::json;
 
 use super::{ask_git, no_env, words};
@@ -30,7 +30,7 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
     for (task, c) in [("T01", &waiting), ("T02", &batched), ("T03", &landed)] {
         git(
             root,
-            &["update-ref", &format!("refs/l7r/done/461-{task}"), c],
+            &["update-ref", &format!("refs/karo/done/461-{task}"), c],
         );
     }
     let pool: String = [("T01", &waiting), ("T02", &batched), ("T03", &landed)]
@@ -41,7 +41,7 @@ fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repa
                 + "\n"
         })
         .collect();
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), pool).unwrap();
     // the runner files the entry before its `eject` line (`repairs.rs`), and the status lists it once that line names it
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),
@@ -98,19 +98,19 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
         git(dir.path(), &["update-ref", r, "HEAD"]);
     }
     // a stand-in for the runner of either tier: the last word the common directory, `--tier` naming the tier's lock
-    let exe = dir.path().join("fake-l7r-gate");
-    l7r_gate_core::write_executable(
+    let exe = dir.path().join("fake-karo-gate");
+    karo_gate_core::write_executable(
         &exe,
         "#!/bin/sh\nfor c; do :; done\nl=lane.lock; [ \"$3\" = --tier ] && l=check.lock\n\
-         exec 9<>\"$c/l7r-lane/$l\"\nflock -w 1 9 || exit 0\necho $$ > \"$c/l7r-lane/$l\"\nexec sleep 30\n",
+         exec 9<>\"$c/karo-lane/$l\"\nflock -w 1 9 || exit 0\necho $$ > \"$c/karo-lane/$l\"\nexec sleep 30\n",
     );
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-11-29T05:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
         who: "the tree c".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     // with the lane's runner alone asked for, the hold refuses it and the correctness tier's is not started in its place; asked
     // for alone, the correctness tier's starts
     let one = |tier: &str| {
@@ -124,14 +124,14 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
     let refused = one("lane");
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
     assert!(refused.stderr.contains("the hand landing of T101"));
-    assert!(l7r_gate_lane_base::check_lock::holder(&common).is_none());
+    assert!(karo_gate_lane_base::check_lock::holder(&common).is_none());
     let alone = one("check");
-    let pid = l7r_gate_lane_base::check_lock::holder(&common).unwrap();
+    let pid = karo_gate_lane_base::check_lock::holder(&common).unwrap();
     let _ = crate::runner::check::stop(&common, true, 5.0);
     let started = format!("lane: the correctness tier's runner started (pid {pid})\n");
     assert_eq!((alone.code, alone.stdout), (0, started));
     let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
-    let tier = l7r_gate_lane_base::check_lock::holder(&common);
+    let tier = karo_gate_lane_base::check_lock::holder(&common);
     let _ = crate::runner::check::stop(&common, true, 5.0);
     let (code, out) = (said.code, said.stdout.as_str());
     assert_eq!((code, said.stderr.as_str()), (0, ""), "{out}");

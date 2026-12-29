@@ -242,7 +242,7 @@ fn moves_stashes(sub: &str, args: &[String]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::{applied, git_writes, DiffRun};
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // Each write comes with where it runs and the paths it names, a discard, a read and a redirect left out, and each earlier
     // command that moved the stashes is told.

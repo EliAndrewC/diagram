@@ -5,7 +5,7 @@ use super::{call_args, expansions, imports, literal, outside_literals, reads};
 // The second heredoc of the command `window_307_runs_as_typed` walks, verbatim: a read that lists tracked files through `git
 // ls-files`.
 const WINDOW_307: &str = r#"import subprocess, pathlib, collections
-root = "/diagram/.clones/diagram-kuwabata"
+root = "/karo/.clones/karo-kuwabata"
 SUF = {".md",".html",".py",".sh",".txt",".toml",".json",".js",".css",".yml",".yaml"}
 out = subprocess.run(["git","-C",root,"ls-files"],capture_output=True,text=True).stdout.split()
 ex = [f for f in out if pathlib.Path(f).suffix not in SUF]
@@ -19,7 +19,7 @@ print([f for f in ex if pathlib.Path(f).suffix==""][:12])
 const T58_0551: &str = r#"import json,glob,subprocess,re,collections
 from datetime import datetime
 seen=set(); wide=[]
-for f in glob.glob('.git/l7r-events/*.jsonl'):
+for f in glob.glob('.git/karo-events/*.jsonl'):
     for line in open(f,errors='replace'):
         if '"cover-build"' not in line: continue
         e=json.loads(line)
@@ -32,7 +32,7 @@ prev=None; tally=collections.Counter(); secs=collections.Counter()
 for w in wide:
     d=round((datetime.fromisoformat(w['t1'].replace('Z','+00:00'))-datetime.fromisoformat(w['t0'].replace('Z','+00:00'))).total_seconds())
     if prev is None: prev=w; continue
-    out=subprocess.run(['git','-C','/diagram/.clones/diagram-backlog','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
+    out=subprocess.run(['git','-C','/karo/.clones/karo-backlog','log','--format=@','--name-only',f'--since={prev["t0"]}',f'--until={w["t0"]}','--','rust/'],capture_output=True,text=True).stdout
     files=set(l for l in out.split('\n') if l.startswith('rust/'))
     gl=[f for f in files if f.startswith('rust/guard/') and not istest(f) and (f.startswith('rust/guard/src/shared') or f.startswith(gm))]
     gh=[f for f in files if f.startswith('rust/guard/src/') and not istest(f) and f not in gl]
@@ -175,7 +175,7 @@ fn a_program_that_can_write_is_a_write() {
     assert!(reads("print(\\$X)", '"', None));
     assert!(reads("print($X)", '\'', None));
     assert!(!reads("import json", '"', None)); // an import where the directory is unknown
-    let d = l7r_os::tempdir::TempDir::new("guard-py-c");
+    let d = karo_os::tempdir::TempDir::new("guard-py-c");
     std::fs::create_dir_all(d.join("engine")).unwrap();
     std::fs::write(d.join("mod.py"), "").unwrap();
     let at = d.to_string_lossy().into_owned();
@@ -373,7 +373,7 @@ fn window_307_runs_as_typed() {
     let cmd = v["commands"][307]
         .as_str()
         .unwrap()
-        .replace("/diagram", "/nonexistent-t44");
+        .replace("/karo", "/nonexistent-t44");
     assert!(cmd.contains("\"git\",\"-C\",root,\"ls-files\""));
     let w = crate::tree::walk_judged(&cmd, Some("/nonexistent-t44"), "/nonexistent-t44", "/h");
     assert!(w.targets.is_empty(), "window#307 judged a write"); // every segment a read: no target at all
@@ -525,7 +525,7 @@ fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
 // is no blank.
 #[test]
 fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
-    let d = l7r_os::tempdir::TempDir::new("guard-t18");
+    let d = karo_os::tempdir::TempDir::new("guard-t18");
     let main = d.path().to_string_lossy().into_owned();
     let (q, blank) = (format!("{main}/q"), format!("{main}/b"));
     for (dir, names) in [

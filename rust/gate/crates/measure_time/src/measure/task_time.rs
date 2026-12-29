@@ -20,9 +20,9 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::args::{given_root, parse_with, Spec};
-use l7r_lane_facts::machine_load;
-use l7r_text::layout::common_git_dir;
+use karo_gate_core::record::args::{given_root, parse_with, Spec};
+use karo_lane_facts::machine_load;
+use karo_text::layout::common_git_dir;
 use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
@@ -64,7 +64,7 @@ pub fn all_logs(root: &Path) -> Vec<(String, PathBuf)> {
     let mut seen: Vec<PathBuf> = Vec::new();
     let mut out = Vec::new();
     for (_, common) in repos(root) {
-        let dir = common.join("l7r-events");
+        let dir = common.join("karo-events");
         for n in names(&dir).into_iter().filter(|n| {
             Path::new(n)
                 .extension()
@@ -88,7 +88,7 @@ pub fn starts(root: &Path) -> BTreeMap<Key, f64> {
     for (_, common) in repos(root) {
         let p = common.join("task-starts.jsonl");
         // A start that `make task-unstart` took back is no start.
-        let text = l7r_records::features::marks::live_starts(
+        let text = karo_records::features::marks::live_starts(
             &std::fs::read_to_string(&p).unwrap_or_default(),
         );
         for v in text
@@ -854,7 +854,7 @@ fn extra(
     }
 }
 
-// `l7r-gate measure task-time`; `now` is the time that `--since <N>h` counts back from. `--since last` starts where the last report made
+// `karo-gate measure task-time`; `now` is the time that `--since <N>h` counts back from. `--since last` starts where the last report made
 // with it ended, and moves that marker ([`asked`]).
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
@@ -867,7 +867,7 @@ pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     ];
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
-        Err(why) => return reply(String::new(), format!("usage: l7r-gate measure task-time [--since 24h|last|ISO] [--until ISO] [--feature F] [--back 48h]\n{why}\n"), 2),
+        Err(why) => return reply(String::new(), format!("usage: karo-gate measure task-time [--since 24h|last|ISO] [--until ISO] [--feature F] [--back 48h]\n{why}\n"), 2),
     };
     // GUESS, a knob: how far before the window the logs are read for the landed tasks' own time. Two days cover the start of most tasks,
     // and each hour read costs about 1.3 seconds.

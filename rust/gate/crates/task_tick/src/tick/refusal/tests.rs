@@ -1,8 +1,8 @@
 // Every reason the tick refuses: the plan gate unescaped, a spec waiting on an open feature, an open tooling fix, several together, and a
 // "landed" note over work not on main.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{field, files_of, landed_refusal, refusal, state, truthy, waits, Ask};
@@ -164,7 +164,7 @@ fn a_landed_note_over_work_off_main_refuses() {
     put(&root, "scripts/c.py", "z = 1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a hand-in"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", "HEAD"]);
     assert!(landed("landed").starts_with("the NOTE says landed, but scripts/c.py is committed"));
     git(&root, &["checkout", "-q", "-b", "side", "origin/main"]);
     git(&root, &["cherry-pick", "main"]);
@@ -185,13 +185,13 @@ fn a_ref_from_before_a_task_became_standalone_keeps_its_unlanded_file_in_sight()
     git(&root, &["commit", "-qm", "a hand-in"]);
     let landed = || landed_refusal(&root, "standalone-tasks", "S12", "landed").unwrap();
     assert_eq!(landed(), "");
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", "HEAD"]);
     assert!(landed().starts_with("the NOTE says landed, but scripts/a.py is committed"));
 }
 
 // The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start. Each
 // `landed` reading fetches `origin`, so the readings are split among several tests to keep each one fast.
-fn worked(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn worked(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     put(&root, "scripts/a.py", "x = 2\n");
@@ -343,9 +343,9 @@ fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_ki
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
     put(&root, ".git/builder-pool.log", &done);
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r3\", \"why\": \"red\"}}\n"));
-    put(&root, ".git/l7r-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"repair\": \"r3\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"a.log\"}}\n"));
-    assert!(l7r_queue::builder_queue::repairs::open(&common)
+    put(&root, ".git/karo-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{sha}\", \"repair\": \"r3\", \"why\": \"red\"}}\n"));
+    put(&root, ".git/karo-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-16T16:10:24Z\", \"repair\": \"r3\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [\"{sha}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"a.log\"}}\n"));
+    assert!(karo_queue::builder_queue::repairs::open(&common)
         .iter()
         .any(|r| r.id == "r3"));
     let d = root.join("specs/open/features/9001-x");

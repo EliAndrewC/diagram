@@ -4,19 +4,19 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
 
 use super::{World, DEVELOP, SPEC, STAGING};
 
-// `make tick F=900 T=<task> NOTE=...` run in `tree` (`l7r-gate land --tick`), its note given on the line.
+// `make tick F=900 T=<task> NOTE=...` run in `tree` (`karo-gate land --tick`), its note given on the line.
 pub(super) fn tick(tree: &Path, task: &str) -> Reply {
     let words = [
         "900".to_owned(),
         task.to_owned(),
         "the flow's tick".to_owned(),
     ];
-    l7r_gate_land_filing::file_staged::tick::tick_with(&words, tree, &|_| None)
+    karo_gate_land_filing::file_staged::tick::tick_with(&words, tree, &|_| None)
 }
 
 #[test]
@@ -49,7 +49,7 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in_and_ticks_nothing() {
     assert!(said.stderr.contains("make builder-done"), "{}", said.stderr);
     assert!(w
         .tree
-        .join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01"))
+        .join(karo_gate_core::ci::fixtures::task_file(SPEC, "T01"))
         .is_file());
     assert_eq!(w.tip(STAGING), was);
 }

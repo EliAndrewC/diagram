@@ -17,8 +17,8 @@ use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse, Spec};
-use l7r_gate_measure_where::measure::shared::since_of;
+use karo_gate_core::record::args::{parse, Spec};
+use karo_gate_measure_where::measure::shared::since_of;
 use serde_json::Value;
 
 use super::events::{git, ts};
@@ -32,7 +32,7 @@ mod compiled;
 use compiled::{Crates, Did};
 
 const USAGE: &str =
-    "usage: l7r-gate measure builders-table [--root <tree>] [--since 24h|<N>h|ISO] [--until ISO]\n";
+    "usage: karo-gate measure builders-table [--root <tree>] [--since 24h|<N>h|ISO] [--until ISO]\n";
 const UNREAD: &str = "-";
 
 // A tree's hold by a task, its end none while it lasts, and how it went by the pool's log.
@@ -127,9 +127,9 @@ fn sizes(root: &Path, shas: &[&str]) -> Option<((u64, u64), Vec<String>)> {
 
 // The report over `lo` to `hi`, `now` the end of a hold that lasts.
 fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String> {
-    let common = l7r_text::layout::common_dir(root)
+    let common = karo_text::layout::common_dir(root)
         .ok_or_else(|| format!("{} is in no repository", root.display()))?;
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let log = std::fs::read_to_string(&pool).map_err(|e| format!("{}: {e}", pool.display()))?;
     let mut all = holds(&log);
     let inside = |h: &&Hold| h.from < hi && h.to.unwrap_or(now) >= lo;
@@ -145,7 +145,7 @@ fn report(root: &Path, (lo, hi): (f64, f64), now: f64) -> Result<String, String>
         .iter()
         .map(|h| (h.tree.as_str(), h.from, h.to.unwrap_or(now)))
         .collect();
-    let mut lines = compiled::read(&common.join("l7r-events"), &spans);
+    let mut lines = compiled::read(&common.join("karo-events"), &spans);
     let crates = Crates::of(root);
     let used = totals::of(&common);
     let rows: Vec<Row> = order
@@ -238,13 +238,13 @@ fn render(rows: &[Row]) -> String {
 
 const NOTES: &str = "- A request is one `make builder-checks` or `make rust-test` that compiled something; a later call that only followed it is not another. Its runs are the compiler's, a run that found nothing to compile left out.\n- Crates are our own, outside ones in neither count, each once a run. Expected are those of them that the task's change calls for: a crate its commit changed, or one built on such a crate, at its first build in the hold and again after each change. The rest were rebuilt for another reason: a new base, a lost build, other features.\n- `-` is what could not be read: a task with no done commit yet, or a day before the compile lines named their crates.\n";
 
-// `l7r-gate measure builders-table ...`.
+// `karo-gate measure builders-table ...`.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let p = match parse(args, &["--root", "--since", "--until"].map(Spec::value)) {
         Ok(p) => p,
         Err(why) => {
-            let said = format!("{USAGE}l7r-gate measure builders-table: error: {why}\n");
+            let said = format!("{USAGE}karo-gate measure builders-table: error: {why}\n");
             return reply(String::new(), said, 2);
         }
     };

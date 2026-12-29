@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_os::iso::parse;
-use l7r_queue::handout::idle::turned_back::left_to_session;
-use l7r_text::builder_pool::Tree;
-use l7r_text::names::STANDALONE;
+use karo_os::iso::parse;
+use karo_queue::handout::idle::turned_back::left_to_session;
+use karo_text::builder_pool::Tree;
+use karo_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::active::name;

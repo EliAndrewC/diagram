@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::agent_tier::TABLE;
 use super::super::{documents_alone, promote, Track, Unmoved};

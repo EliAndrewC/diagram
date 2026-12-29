@@ -127,12 +127,12 @@ fn the_run_file_sorts_its_keys() {
     assert_eq!(got["rows"][0]["stages"]["field"]["ops"]["cells"], 7);
 }
 
-fn world(tag: &str, body: &str) -> l7r_os::tempdir::TempDir {
+fn world(tag: &str, body: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::create_dir_all(root.join(".tooling/logs/work-budget")).unwrap();
     std::fs::create_dir_all(root.join("rust/gate/crates/trials")).unwrap();
-    crate::write_executable(&root.join("scripts/gates/l7r-gate.sh"), body);
+    crate::write_executable(&root.join("scripts/gates/karo-gate.sh"), body);
     std::fs::write(
         root.join("rust/gate/crates/trials/work-budget.json"),
         json!({"stages": budgets()}).to_string(),
@@ -142,7 +142,7 @@ fn world(tag: &str, body: &str) -> l7r_os::tempdir::TempDir {
 }
 
 fn git_init(root: &std::path::Path) {
-    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+    let said = karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
     assert!(said.ok(), "{}", said.err);
 }
 
@@ -156,7 +156,7 @@ fn a_run_prints_the_table_and_writes_nothing_unasked() {
     let root = world("wb-print", &driver());
     // the counting runs are the running build's where the tree has no launcher
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    karo_os::testkit::tools_elsewhere(&root, &root.join("kept"));
     let got = cli(&[], &root);
     assert_eq!(got.code, 0, "{}", got.stderr);
     assert!(got.stdout.contains("| field | 150 |"));
@@ -229,7 +229,7 @@ fn a_failed_driver_is_reported() {
         got.stderr,
         "work-budget: the driver's budget run `--budget` failed:\nout\nerr\n\n"
     );
-    std::fs::remove_file(root.join("scripts/gates/l7r-gate.sh")).unwrap();
+    std::fs::remove_file(root.join("scripts/gates/karo-gate.sh")).unwrap();
     assert!(cli(&[], &root)
         .stderr
         .starts_with("work-budget: the driver's budget run failed:"));

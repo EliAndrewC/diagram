@@ -5,9 +5,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_lane::repair_type::Repair;
-use l7r_lane_facts::launched::Launch;
-use l7r_text::builder_pool::Tree;
+use karo_lane::repair_type::Repair;
+use karo_lane_facts::launched::Launch;
+use karo_text::builder_pool::Tree;
 
 use super::{at_work, by_run_list, last_end, logs, Lines};
 
@@ -22,11 +22,11 @@ pub fn left_by_run_list(common: &Path, proc: &Path, t: &Tree) -> bool {
     let lines = Lines::of(&lane, &pool);
     let on = lines.on(&t.tree.display().to_string()).1;
     let last = on.iter().rev().find(|l| l["event"] == "brief");
-    let record = l7r_lane_facts::launched::path(common);
+    let record = karo_lane_facts::launched::path(common);
     last.is_some_and(|l| l["repair"].as_str().is_none_or(str::is_empty))
         && by_run_list(&lines, t)
         && last_end(&lines, t).is_some()
-        && l7r_lane_facts::launched::working(&record, proc, &t.tree).is_none()
+        && karo_lane_facts::launched::working(&record, proc, &t.tree).is_none()
         && !at_work::dirs(proc).iter().any(|d| d.starts_with(&t.tree))
 }
 
@@ -50,15 +50,15 @@ pub fn can_take_up(common: &Path, proc: &Path, r: &Repair) -> Option<(Tree, Laun
     let last = last_brief(&pool, &t)?;
     let plain = last["repair"].as_str().is_none_or(str::is_empty);
     let theirs = plain && by_run_list(&Lines::of(&lane, &pool), &t);
-    let record = l7r_lane_facts::launched::path(common);
-    let at_work = l7r_lane_facts::launched::working(&record, proc, &t.tree);
+    let record = karo_lane_facts::launched::path(common);
+    let at_work = karo_lane_facts::launched::working(&record, proc, &t.tree);
     at_work.filter(|_| theirs).map(|l| (t, l))
 }
 
 // The pool tree held for one of repair `r`'s tasks.
 fn held_for(common: &Path, r: &Repair) -> Option<Tree> {
     let ours = |t: &Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
-    let pool = l7r_text::builder_pool::read(common);
+    let pool = karo_text::builder_pool::read(common);
     pool.into_iter().find(|t| !t.free() && ours(t))
 }
 

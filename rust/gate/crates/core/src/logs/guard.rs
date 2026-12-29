@@ -1,13 +1,13 @@
-// The shell's door to the guard log: `l7r-gate log guard <guard> <event> <detail> <sid> [rule] [context]`, the hook input on
+// The shell's door to the guard log: `karo-gate log guard <guard> <event> <detail> <sid> [rule] [context]`, the hook input on
 // stdin, is what `scripts/hooks/lib/guardlog.sh`'s `guard_log` runs - over the guard's one writer
-// (`l7r_os::log::write_entry`) and its one resolver of the session (`l7r_os::session`), since the shell cannot reach the
+// (`karo_os::log::write_entry`) and its one resolver of the session (`karo_os::session`), since the shell cannot reach the
 // guard's functions but by a command.
 //
-// WHY THE GATE'S BINARY, NOT THE GUARD'S: every caller but `scripts/hooks/l7r-guard.sh` is a gate, `sync-with-main.sh` or
-// `make`'s `LOGESCAPE`, which has just run `l7r-gate.sh escape reason-ok`, so the binary is there and current; and the suites'
-// fixture trees stand `l7r-gate.sh` in as a link to the real one, where a guard binary is found by its tree's own build
-// directory under `HOME`, which a suite moves. `l7r-guard.sh` calls it at hook time, where develop's guard crashed or no guard
-// binary has been built, so `guard_log` sets `L7R_GATE_STALE_OK` and `L7R_GATE_NO_BUILD`, and a hook never waits on a build.
+// WHY THE GATE'S BINARY, NOT THE GUARD'S: every caller but `scripts/hooks/karo-guard.sh` is a gate, `sync-with-main.sh` or
+// `make`'s `LOGESCAPE`, which has just run `karo-gate.sh escape reason-ok`, so the binary is there and current; and the suites'
+// fixture trees stand `karo-gate.sh` in as a link to the real one, where a guard binary is found by its tree's own build
+// directory under `HOME`, which a suite moves. `karo-guard.sh` calls it at hook time, where develop's guard crashed or no guard
+// binary has been built, so `guard_log` sets `KARO_GATE_STALE_OK` and `KARO_GATE_NO_BUILD`, and a hook never waits on a build.
 
 use std::ffi::OsString;
 use std::io::Read;
@@ -15,14 +15,14 @@ use std::os::unix::ffi::OsStrExt as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_os::log::{surrogate_escaped, write_entry, Entry, NO_RULE};
-use l7r_os::session::Session;
-use l7r_text::pyjson::{loads, plain};
+use karo_os::log::{surrogate_escaped, write_entry, Entry, NO_RULE};
+use karo_os::session::Session;
+use karo_text::pyjson::{loads, plain};
 use serde_json::{json, Value};
 
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate log guard <guard> <event> <detail> <sid> [rule] [context] (the hook input on stdin)\n";
+const USAGE: &str = "usage: karo-gate log guard <guard> <event> <detail> <sid> [rule] [context] (the hook input on stdin)\n";
 
 // PROCESS: GUARD_FIRINGS_LOGGED.act_logged
 // One entry into `dir`: exit 0 when it is written, 1 when it is not, 2 for a usage error. Each argument is read from its bytes

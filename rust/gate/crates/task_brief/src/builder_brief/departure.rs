@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::light::Lights;
-use l7r_queue::builder_queue::{memo, policy};
-use l7r_queue::sched_escape;
-use l7r_text::builder_pool;
+use karo_queue::builder_queue::light::Lights;
+use karo_queue::builder_queue::{memo, policy};
+use karo_queue::sched_escape;
+use karo_text::builder_pool;
 
 use super::offered;
 use crate::builder_tree::Env;
@@ -25,7 +25,7 @@ fn waits_line(pick: &policy::Work) -> Option<String> {
 
 // THE DEPARTURE REFUSAL: `tasks` of the feature keyed `key`, in the clone at `clone` whose git common directory is `common`,
 // against the policy's pick: the pick's name where it departs and its ground (`SCHED_OK`) passes it, none where it is no departure,
-// and the refusal where it departs on no ground (`l7r_queue::sched_escape`): one that names this start and the pick, and that no
+// and the refusal where it departs on no ground (`karo_queue::sched_escape`): one that names this start and the pick, and that no
 // earlier brief passed on. It is asked of a brief by hand alone (`own` is the runner's). The refusal
 // ends on `make prioritize`, the one way to put a task first.
 //

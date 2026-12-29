@@ -17,7 +17,7 @@ fn stopped(
     let (root, d, _) = world(&dir);
     let features = root.join("specs/open/features");
     let to = features.join("9002-y-2");
-    let held = || [&d, &to].map(|f| l7r_records::features::tasks::open_text(f).unwrap());
+    let held = || [&d, &to].map(|f| karo_records::features::tasks::open_text(f).unwrap());
     let was = held();
     let asked = std::cell::Cell::new(0);
     let claim = |slug: &str| claim(&features, asked.replace(asked.get() + 1), slug);

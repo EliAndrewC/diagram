@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::super::super::super::Lane;
@@ -16,7 +16,7 @@ use super::super::*;
 // A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
 // with `r1` (made at `y`) and `r2` (made at `z`) each its deletion, the stand-in of an ejection's revert.
 struct World {
-    _dir: l7r_os::tempdir::TempDir,
+    _dir: karo_os::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
     base: String,
@@ -38,13 +38,13 @@ fn gone(root: &Path, from: &str) -> String {
 }
 
 fn world(tag: &str) -> World {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+    let dir = karo_os::tempdir::TempDir::new(tag);
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/461-x", &["T01 one"]);
+    karo_gate_core::ci::fixtures::tasks(&root, "specs/open/features/461-x", &["T01 one"]);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "c"]);
     let base = at(&root, "Makefile", "done:\n\t@true\n");
@@ -182,7 +182,7 @@ fn a_tip_is_brought_onto_main_by_the_archive_s_rule_main_s_copies_and_the_taking
 // A prefix brought onto main where main's tick and the prefix's each numbered an archive part alike, so that the merge stops on the
 // archive's index and note alone, is finished by the archive's rule, the prefix's part renumbered after main's.
 fn by_the_archive_s_rule() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-red-archive");
+    let dir = karo_os::tempdir::TempDir::new("lane-red-archive");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -195,7 +195,7 @@ fn by_the_archive_s_rule() {
             "tasks-done.md",
             &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
         );
-        l7r_records::features::archive::fold(&d, true).unwrap();
+        karo_records::features::archive::fold(&d, true).unwrap();
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", &format!("{t} ticked")]);
         git(&root, &["rev-parse", "HEAD"])
@@ -218,7 +218,7 @@ fn by_the_archive_s_rule() {
 // A candidate whose main holds a copy of a change the tip holds and has built on since is brought onto main, the tip's own side
 // kept. Git's one merge would stop in the line both sides changed, and the batch would be filed as unmerged.
 fn by_main_s_copies() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-red-copies");
+    let dir = karo_os::tempdir::TempDir::new("lane-red-copies");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -235,7 +235,7 @@ fn by_main_s_copies() {
     let change = commit("code.rs", "two\n", "T2: landed");
     let tip = commit("code.rs", "three\n", "T3: built on it");
     git(&root, &["checkout", "-q", "--detach", &base]);
-    assert!(l7r_gate_land_carry::pick_copy(&root, &change)
+    assert!(karo_gate_land_carry::pick_copy(&root, &change)
         .unwrap()
         .is_some());
     let main = git(&root, &["rev-parse", "HEAD"]);
@@ -254,7 +254,7 @@ fn by_main_s_copies() {
 // A main that added an entry to an ident's list of untested tests where the tip took its neighbors out is brought on by the
 // taking's rules; a file no rule settles still stops, the tree left clean on the tip.
 fn by_the_taking_s_rules() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-red-rules");
+    let dir = karo_os::tempdir::TempDir::new("lane-red-rules");
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -314,7 +314,7 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     let mut sought = crate::run::bare::redden(&[], &[]);
     sought.attempt = w.common.join("whole.log").to_string_lossy().into_owned();
     // no session's environment reaches the test
-    assert_eq!((l.env)("L7R_EVENTS_DIR"), None);
+    assert_eq!((l.env)("KARO_EVENTS_DIR"), None);
     // the line y wrote is taken out by r1 after it: git's blame names r1 the commit that mends y
     let point = |sha: &String| Point {
         sha: sha.clone(),

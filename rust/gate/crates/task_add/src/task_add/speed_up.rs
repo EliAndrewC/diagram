@@ -17,9 +17,9 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::escape::enough;
-use l7r_gate_plan::plan::questions::{SPEED, TOKEN};
-use l7r_records::features::work_type::PAGE;
+use karo_base::escape::enough;
+use karo_gate_plan::plan::questions::{SPEED, TOKEN};
+use karo_records::features::work_type::PAGE;
 
 use super::{one_line, record};
 use crate::re;

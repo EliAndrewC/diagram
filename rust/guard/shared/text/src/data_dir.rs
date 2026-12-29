@@ -11,7 +11,7 @@ use std::sync::Mutex;
 // The folder, from the tree's top; none for a project that names none.
 #[must_use]
 pub fn dir() -> Option<&'static str> {
-    l7r_project::here().folder("data")
+    karo_project::here().folder("data")
 }
 
 // The path of `rest` in the folder; with `""`, the folder's own, a `/` at its end. In a project with no such folder it opens with `/`, so no
@@ -29,7 +29,7 @@ pub fn path(rest: &'static str) -> &'static str {
 type Dirs = (&'static str, &'static str);
 
 fn dirs() -> Option<Dirs> {
-    Some((dir()?, l7r_project::here().folder("data-before")?))
+    Some((dir()?, karo_project::here().folder("data-before")?))
 }
 
 // What follows `dir` in `path`: nothing, or a `/` and the rest. None where `path` is not the folder and not under it.

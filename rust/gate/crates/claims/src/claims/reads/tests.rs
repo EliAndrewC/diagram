@@ -4,7 +4,7 @@
 use super::{core, values};
 use crate::claims::context::Tables;
 use crate::claims::units::{all_rust_units, rust_core, Unit};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 const LIB: &str = "use crate::far::FAR;
 // Research: the gap - NONE: plumbing
@@ -128,7 +128,7 @@ fn recorded(root: &std::path::Path, reads: bool) -> serde_json::Value {
     serde_json::Value::Object(out)
 }
 
-fn no_python(tag: &str) -> l7r_os::tempdir::TempDir {
+fn no_python(tag: &str) -> karo_os::tempdir::TempDir {
     crate::claims::tests::fixture(tag)
 }
 

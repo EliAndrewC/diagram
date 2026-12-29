@@ -5,17 +5,17 @@ use serde_json::{json, Value};
 use super::{batch_refusal, blocked_text, close, escape_for, escaped, escaped_by, handle};
 use crate::checks::project::tests::{lists, page_holds};
 use crate::checks::{load, save};
-use l7r_os::testkit::memory_clone_at as clone_at;
+use karo_os::testkit::memory_clone_at as clone_at;
 
 const MANIFEST: &str = "unit: quote-check:0105.drawing#bath abc\n";
 
 pub(super) fn setup(
     tag: &str,
 ) -> (
-    l7r_os::tempdir::Held<std::path::PathBuf>,
+    karo_os::tempdir::Held<std::path::PathBuf>,
     std::path::PathBuf,
 ) {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let root = clone_at(tag);
     let manifest = root.join("MANIFEST.md");
     std::fs::write(&manifest, MANIFEST).unwrap();
@@ -103,7 +103,7 @@ fn a_check_round_goes_through_every_mode() {
     assert_eq!(
         handle(
             "dispatch",
-            &json!({"cwd": "/nonexistent-l7r", "tool_name": "Agent"}),
+            &json!({"cwd": "/nonexistent-karo", "tool_name": "Agent"}),
             Some(1.0)
         ),
         ""
@@ -535,7 +535,7 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
     let (_, out, _) = close(&root, "s", "the session stopped it", 1000.0, "");
     assert!(out.contains("; 1 still running and not silent: wait for them"));
     let (code, ..) = close(
-        Path::new("/nonexistent-l7r"),
+        Path::new("/nonexistent-karo"),
         "s",
         "nothing here to close",
         1.0,
@@ -550,10 +550,10 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
 fn a_close_is_logged_with_its_reason() {
     let (root, _) = setup("close-logged");
     let log = root.join("guard-log");
-    l7r_text::env::set("GUARD_LOG_DIR", log.as_os_str());
+    karo_text::env::set("GUARD_LOG_DIR", log.as_os_str());
     let refused = close(&root, "s", "x", 1.0, "").0;
     let _ = close(&root, "s", "its agent went silent", 1.0, "");
-    l7r_text::env::unset("GUARD_LOG_DIR");
+    karo_text::env::unset("GUARD_LOG_DIR");
     assert_eq!(refused, 2);
     let entries: Vec<_> = std::fs::read_dir(&log).unwrap().flatten().collect();
     assert_eq!(entries.len(), 1);
@@ -648,7 +648,7 @@ fn a_record_round_follows_its_unit_across_features() {
 }
 
 fn git(at: &Path, args: &[&str]) {
-    let said = l7r_os::tool::ask(at, "git", args, "");
+    let said = karo_os::tool::ask(at, "git", args, "");
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
@@ -692,7 +692,7 @@ fn we_land(root: &Path, file: &str, body: &str) {
 }
 
 // A clone whose 0097 page is on `origin/main`.
-fn with_page(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn with_page(tag: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let (root, _) = setup(tag);
     let page = "<p>Rowhouses ran about 80 to 300 ft long.</p>";
     we_land(&root, "research/questions/0097-staff-rowhouses.html", page);
@@ -835,7 +835,7 @@ fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owe
 mod e2e {
     use std::path::Path;
 
-    use l7r_os::tool::ask;
+    use karo_os::tool::ask;
 
     const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
@@ -858,7 +858,7 @@ mod e2e {
 
     #[test]
     fn a_push_and_a_fetch_are_told_as_the_tests_in_memory_tell_them() {
-        let held = l7r_os::testkit::dir("reflog");
+        let held = karo_os::testkit::dir("reflog");
         let [up, ours, theirs] = ["up", "ours", "theirs"].map(|d| held.path().join(d));
         for at in [&up, &ours, &theirs] {
             std::fs::create_dir_all(at).unwrap();
@@ -895,9 +895,9 @@ mod e2e {
 fn a_call_with_no_cwd_is_where_the_program_runs_and_nowhere_in_a_test() {
     let call = json!({"tool_name": "Bash"});
     let here = std::env::current_dir().unwrap();
-    assert_eq!(super::cwd_of(&call), "/nonexistent-l7r-test-cwd");
+    assert_eq!(super::cwd_of(&call), "/nonexistent-karo-test-cwd");
     assert_eq!(
-        l7r_text::env::as_program(|| super::cwd_of(&call)),
+        karo_text::env::as_program(|| super::cwd_of(&call)),
         here.to_string_lossy()
     );
 }

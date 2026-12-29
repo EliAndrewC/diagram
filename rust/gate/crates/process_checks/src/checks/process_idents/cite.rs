@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_gate_process_claims::process::each::each;
+use karo_gate_process_claims::process::each::each;
 
-pub(super) use l7r_gate_process_claims::process::cite::{of, read, under, Citation};
+pub(super) use karo_gate_process_claims::process::cite::{of, read, under, Citation};
 
 // The citations of `files` alone, in their order; none of a file that is read for none ([`under`]), or cannot be read.
 // PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first

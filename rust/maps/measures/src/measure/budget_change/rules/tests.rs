@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 use serde_json::json;
 
 use super::super::tests::{put, run, table, tree};

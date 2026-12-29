@@ -1,6 +1,6 @@
 A sync of a tree waits a bounded time for the main checkout's lock and for GitHub; its render runs behind it.
 
-The sync is `scripts/sync-with-main.sh`; the lock is `/diagram/.worktrees/.sync.lock`, which a push and a render also take. No
+The sync is `scripts/sync-with-main.sh`; the lock is `/karo/.worktrees/.sync.lock`, which a push and a render also take. No
 rule has an escape token.
 
 - `checkout_follows_develop`: where the repository has a `develop` the main checkout stands at `develop`'s commit, detached. Each promotion, each push
@@ -17,8 +17,8 @@ rule has an escape token.
 - `diverged_checkout_stops`: a refresh that finds a commit in the main checkout that `origin/main` lacks
   (under the staged tiers, that neither `develop` nor `origin/main` holds) stops, naming the commit or
   the `git log` that lists it; a `sync-in` then merges nothing into the tree. The session that made the commit copies it into its own
-  tree and commits it there, checks `git -C /diagram status --porcelain` for untracked files, then runs
-  `git -C /diagram reset --hard origin/main` (staged: `git -C /diagram checkout --detach develop`); no other session resets it.
+  tree and commits it there, checks `git -C /karo status --porcelain` for untracked files, then runs
+  `git -C /karo reset --hard origin/main` (staged: `git -C /karo checkout --detach develop`); no other session resets it.
 - `render_detached`: a `sync-in` or a push starts the render in one background runner and returns. To wait for
   one, run `scripts/sync-with-main.sh render-sync`.
 - `push_refreshes_checkout`: every push the tools make to main then fast-forwards the main checkout and starts its render; under

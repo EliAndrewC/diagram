@@ -13,7 +13,7 @@
 # the three shapes the take gave up on, 2026-11-21; 451 T202: a piece the tree changed only in its blank lines is no change of its
 # own). Only a piece both changed otherwise conflicts, every conflict named at once, and a conflict moves nothing.
 # The pulls' rules hold here too (464 T135): commits conflicting only in features' archive/index.json and INDEX.md (two ticks' parts
-# numbered alike) are merged in a scratch sparse worktree and finished by `l7r-gate land --merge-archive` (464 T133), and an uncommitted
+# numbered alike) are merged in a scratch sparse worktree and finished by `karo-gate land --merge-archive` (464 T133), and an uncommitted
 # tasks.md whose line merge conflicts goes to the `tasks` driver sync-in names (461 T240) before the piece merge.
 #
 # `--owed <tip>` prints each such file, one a line (nothing: a plain pull serves). Exit 0 taken (or owed read); 1 nothing moved, or
@@ -25,8 +25,8 @@ ROOT=$(git rev-parse --show-toplevel) || exit 2
 # THE GATE'S LAUNCHER: the tree's own, else, in a project that holds none of our scripts, the one beside this script, the running build's,
 # told the tree it answers for (S2861)
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
-export TAKE_GATE=$ROOT/scripts/gates/l7r-gate.sh
-[ -f "$TAKE_GATE" ] || { TAKE_GATE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/l7r-gate.sh; export L7R_PROJECT_TREE=$ROOT; }
+export TAKE_GATE=$ROOT/scripts/gates/karo-gate.sh
+[ -f "$TAKE_GATE" ] || { TAKE_GATE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/karo-gate.sh; export KARO_PROJECT_TREE=$ROOT; }
 if [ "${1:-}" = "--owed" ]; then MODE=owed; shift; else MODE=take; fi
 TIP=${1:?usage: take-tip.sh [--owed] <tip>}
 
@@ -212,15 +212,15 @@ def merge_pieces(name, base, ours, theirs):
 
 def in_features(root, paths):
     # {a path: (its feature's directory, the file in it)} for each of `paths` in a feature, asked of the one lookup in either layout (498
-    # T05): `l7r-gate find --paths` reads the words alone, so a path no checkout holds is answered; the tree's own gate, run as it stands
+    # T05): `karo-gate find --paths` reads the words alone, so a path no checkout holds is answered; the tree's own gate, run as it stands
     asked = [p for p in paths if p.startswith('specs/')]
     if not asked:
         return {}
     gate = os.environ['TAKE_GATE']
     r = subprocess.run(['bash', gate, 'find', '--paths'], cwd=root, input=''.join(p + '\n' for p in asked).encode(),
-                       capture_output=True, env=dict(os.environ, L7R_GATE_STALE_OK='1'))
+                       capture_output=True, env=dict(os.environ, KARO_GATE_STALE_OK='1'))
     if r.returncode:
-        sys.exit(r.stderr.decode(errors='replace') + 'take-tip: nothing moved: l7r-gate find --paths failed (above), so which files are a feature\'s is unknown')
+        sys.exit(r.stderr.decode(errors='replace') + 'take-tip: nothing moved: karo-gate find --paths failed (above), so which files are a feature\'s is unknown')
     rows = (line.split('\t') for line in r.stdout.decode().splitlines())
     return {f'{d}/{f}': (d, f) for _, d, f in rows}
 
@@ -228,7 +228,7 @@ def archive_merge(root, old, tip, msg, conflicted):
     # THE ARCHIVE'S MERGE RULE (464 T133, here by 464 T135): where the commits conflict only in features' archives and flat done
     # files (ARCHIVE) - two ticks' parts numbered alike (2026-11-30, merge 2901fef6cb), two ticks at a done file's end (465 T13) - the merge is made in a scratch worktree of the
     # repository, sparse to those features (the merge's drivers passed on as the take's environment holds them), and finished there by
-    # `l7r-gate land --merge-archive`, the rule sync-in's pull runs after a stop: main's parts kept, the tree's renumbered after
+    # `karo-gate land --merge-archive`, the rule sync-in's pull runs after a stop: main's parts kept, the tree's renumbered after
     # them, both indexes in one. The merge's sha, or None where any other path conflicts, the tree has no gate, or the rule refuses.
     # A scratch worktree, not a merge driver: the rule renames a part (git mv), which a driver cannot; the tree itself is never
     # touched, so a refusal moves nothing.
@@ -238,7 +238,7 @@ def archive_merge(root, old, tip, msg, conflicted):
     feats = in_features(root, conflicted)
     if not all(p in feats and ARCHIVE.match(feats[p][1]) for p in conflicted):
         return None
-    # the common directory is the layout resolver's (463 T072, plan D2): `l7r-gate layout common`, asked in the tree
+    # the common directory is the layout resolver's (463 T072, plan D2): `karo-gate layout common`, asked in the tree
     r = subprocess.run(['bash', gate, 'layout', 'common'], cwd=root, capture_output=True)
     common = r.stdout.decode().strip()
     if r.returncode or not common:
@@ -250,7 +250,7 @@ def archive_merge(root, old, tip, msg, conflicted):
     env, n = dict(os.environ), int(os.environ.get('GIT_CONFIG_COUNT', '0') or 0)
     for i, (k, v) in enumerate((('core.sparseCheckout', 'true'), ('core.sparseCheckoutCone', 'true')), n):
         env[f'GIT_CONFIG_KEY_{i}'], env[f'GIT_CONFIG_VALUE_{i}'] = k, v
-    env['GIT_CONFIG_COUNT'], env['L7R_GATE_STALE_OK'] = str(n + 2), '1'
+    env['GIT_CONFIG_COUNT'], env['KARO_GATE_STALE_OK'] = str(n + 2), '1'
     try:
         git(root, 'worktree', 'add', '-q', '--no-checkout', '--detach', at, old)
         info = os.path.join(git(at, 'rev-parse', '--absolute-git-dir').stdout.decode().strip(), 'info')

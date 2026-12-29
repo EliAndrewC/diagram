@@ -6,8 +6,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_lane::lane_wake::Reading as Logs;
-use l7r_records::features::tasks::TextsAt;
+use karo_lane::lane_wake::Reading as Logs;
+use karo_records::features::tasks::TextsAt;
 
 use crate::git::git;
 
@@ -75,7 +75,7 @@ impl Asks for Programs<'_> {
     }
 
     fn held(&self, rev: &str, commits: &[String]) -> (BTreeSet<String>, BTreeMap<String, String>) {
-        l7r_gate_task_base::held::held_and_subjects(self.0, rev, commits)
+        karo_gate_task_base::held::held_and_subjects(self.0, rev, commits)
     }
 
     // NAMES MAIN: says where main itself stands
@@ -99,7 +99,7 @@ impl Asks for Programs<'_> {
     }
 
     fn queued(&self, common: &Path, logs: &Logs) -> usize {
-        l7r_queue::builder_queue::policy::count::queued(&crate::git::pool_tree(common), logs)
+        karo_queue::builder_queue::policy::count::queued(&crate::git::pool_tree(common), logs)
     }
 
     fn check(&self, common: &Path, tip: &dyn Fn(&str) -> Option<String>) -> String {
@@ -107,13 +107,13 @@ impl Asks for Programs<'_> {
     }
 
     fn main_report(&self, common: &Path, now: f64) -> Option<String> {
-        l7r_lane::lane_wake::heartbeat::main_report(common, now)
+        karo_lane::lane_wake::heartbeat::main_report(common, now)
     }
 }
 
 // What `date`, as the command `c` starts it, prints of `utc` in `format`.
 fn dated(c: &mut Command, utc: &str, format: &str) -> Option<String> {
-    let done = l7r_os::spawn::output(c.args(["-d", utc, format])).ok()?;
+    let done = karo_os::spawn::output(c.args(["-d", utc, format])).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
 }

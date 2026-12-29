@@ -16,7 +16,7 @@ ever be substantive"*; research/editing-the-record.md, "A question has a size").
 single argument, where every split strands a finding from what it needs: the GM allowed *"an audit-based process that
 permits us to go past the size limit when an adversarial subagent check confirms that there don't seem to be a lot of
 good ways to do edits that would allow us to maintain the current amount of useful information ... so that we record a
-new limit for this specific entry."* You are that check. Your verdict is what `l7r-gate check question-size` reads before
+new limit for this specific entry."* You are that check. Your verdict is what `karo-gate check question-size` reads before
 it accepts a page's own limit.
 
 ## Your input

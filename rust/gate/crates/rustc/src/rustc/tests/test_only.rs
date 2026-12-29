@@ -122,7 +122,7 @@ fn a_declared_read_of_a_dependency_s_test_file_still_moves_the_key() {
     let (root, g, mid, low) = with_tests();
     std::fs::write(
         &g,
-        "[package]\nname = \"g\"\n[dependencies]\nmid = { path = \"crates/mid\" }\n[package.metadata.l7r]\nreads = [\"rust/g/crates/mid/\"]\n",
+        "[package]\nname = \"g\"\n[dependencies]\nmid = { path = \"crates/mid\" }\n[package.metadata.karo]\nreads = [\"rust/g/crates/mid/\"]\n",
     )
     .unwrap();
     let all = [g.clone(), mid, low];

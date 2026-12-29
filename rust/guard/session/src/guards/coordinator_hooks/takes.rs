@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_tree_walk::tree::written::{discards, written};
+use karo_tree_walk::tree::written::{discards, written};
 
 // The integration branches whose tip the coordinator's tree takes by the tools' routes.
 const TIPS: [&str; 2] = ["staging", "develop"];
@@ -35,7 +35,7 @@ pub(super) fn tip(ops: &[&str]) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.conflict_repairs`
 fn unmerged(clone: &Path) -> Vec<String> {
     let at = clone.to_string_lossy();
-    let said = l7r_os::tool::ask(clone, "git", &["-C", &at, "ls-files", "-u", "-z"], "");
+    let said = karo_os::tool::ask(clone, "git", &["-C", &at, "ls-files", "-u", "-z"], "");
     said.out
         .split('\0')
         .filter_map(|e| e.split_once('\t'))

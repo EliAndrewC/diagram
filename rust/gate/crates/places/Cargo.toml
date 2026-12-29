@@ -1,20 +1,20 @@
 # The machine's places that the heavy commands take turns on (F532.T97, out of `l7r_gate_record`): the arbiter's bundle and the push checks
 # hold them too, and are any project's.
 [package]
-name = "l7r_gate_places"
+name = "karo_gate_places"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_project = { path = "../../../guard/shared/project" }
+karo_gate_core = { path = "../core" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_project = { path = "../../../guard/shared/project" }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

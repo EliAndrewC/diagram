@@ -6,12 +6,12 @@
 //    nothing that main lacks. Nothing is done either where D does not hold main, main having moved since `staging` took it: the
 //    correctness tier takes main into `staging` and moves `develop` onto the merge, and the next step reads that tip.
 // 2. A span with an integrate repair's commit ([`super::review_only`]), which owes the tier review, or with an engine path
-//    (`l7r_gate_tree::delta::is_engine`, the push's own rule), which owes a gate, is landed as a batch of its own
+//    (`karo_gate_tree::delta::is_engine`, the push's own rule), which owes a gate, is landed as a batch of its own
 //    ([`super::alone`]). A tip whose batch ended red stands held. The step then answers true, which keeps the runner from going
 //    idle, and an `owed` line [`HELD`] for D is written again each time [`HOLD_WAIT_S`] has passed since the last, so that the hold
 //    is neither silent nor said at each poll.
 // 3. D is not fast-forwarded where no `moved` line of the correctness tier names it as a tip the tier ran green ([`ran`]). A filing
-//    that only adds a task or a feature goes onto `develop` at once with no tier run (`l7r_gate_land_filing::fast_track`), so no check has
+//    that only adds a task or a feature goes onto `develop` at once with no tier run (`karo_gate_land_filing::fast_track`), so no check has
 //    read it. Nothing is written: that filing's merge put `staging` ahead of `develop`, so the tier's next snapshot holds D. The
 //    step answers true until the tier has moved `develop` to a tip of its own.
 // 4. Else a filings batch: a `batch` line (`mode` `snapshot`, `changes` empty, [`super::FILINGS`] the number of commits), main
@@ -22,7 +22,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
+use karo_gate_land_base::branches::short;
 use serde_json::{json, Value};
 
 use super::{git, holds, rev_list, review_only, Lane, FILINGS, HOLD_WAIT_S, MODE};
@@ -67,7 +67,7 @@ fn engine(dir: &Path, d: &str) -> Vec<String> {
     )
     .1
     .lines()
-    .filter(|p| l7r_gate_tree::delta::is_engine(p))
+    .filter(|p| karo_gate_tree::delta::is_engine(p))
     .map(str::to_owned)
     .collect()
 }
@@ -237,7 +237,7 @@ fn ended(
         short(d)
     );
     // marked as information: it asks nothing of the session, so it need not wake it
-    let info = l7r_lane::lane_wake::INFO;
+    let info = karo_lane::lane_wake::INFO;
     l.append("owed", &json!({"batch": id, "line": owed, info: true}))
 }
 

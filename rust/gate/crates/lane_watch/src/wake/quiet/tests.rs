@@ -5,9 +5,9 @@ use std::cell::Cell;
 use std::path::Path;
 
 use crate::real::described;
-use l7r_gate_task_tree::told;
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH, VALIDATION};
+use karo_gate_task_tree::told;
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_lane::tiers::{set, By, RUN_DISPATCH, VALIDATION};
 use serde_json::{json, Value};
 
 use super::super::tests::{tick, HOLD_S};
@@ -260,7 +260,7 @@ fn the_wait_is_quiet_at_run_dispatch_runner_with_a_run_list_or_none() {
     // no list: the runner works the ranking
     assert!(on(&common));
     let names = vec![("477 T446".to_owned(), None)];
-    l7r_lane::pool_hold::run::set(
+    karo_lane::pool_hold::run::set(
         &common,
         &names,
         ("the GM's run", "2026-12-13T00:00:00Z"),
@@ -290,7 +290,7 @@ fn the_lane_is_alive_while_a_run_list_builder_is_in_flight() {
     let pid = proc.join("4242");
     std::fs::create_dir_all(&pid).unwrap();
     std::fs::write(pid.join("stat"), "4242 (claude) S 1").unwrap();
-    std::fs::write(pid.join("environ"), "L7R_LANE_AGENT=run-477-T446\0").unwrap();
+    std::fs::write(pid.join("environ"), "KARO_LANE_AGENT=run-477-T446\0").unwrap();
     let mv = json!({"move": "run-dispatch", "task": "477 T446", "pid": 4242, "agent_log": "/a/1.log", "marker": "run-477-T446"});
     log::append(&common, "2026-12-13T00:00:00Z", crate::moves::MOVE, &mv).unwrap();
     assert!(alive(&common, &|| builds(&common, &proc)));
@@ -309,7 +309,7 @@ fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
         let d = proc.join(pid.to_string());
         std::fs::create_dir_all(&d).unwrap();
         std::fs::write(d.join("stat"), format!("{pid} (claude) S 1")).unwrap();
-        std::fs::write(d.join("environ"), format!("L7R_LANE_AGENT={marker}\0")).unwrap();
+        std::fs::write(d.join("environ"), format!("KARO_LANE_AGENT={marker}\0")).unwrap();
     };
     let at = |event: &str, fields: Value| {
         log::append(&common, "2026-12-13T10:00:00Z", event, &fields).unwrap();
@@ -318,7 +318,7 @@ fn a_repair_builder_the_runner_started_is_the_lane_at_work_while_it_lives() {
     at("batch", json!({"batch": "lane-9", "changes": ["a"]}));
     at(
         "fixup",
-        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": "b", "ref": "refs/l7r/batch/lane-9"}),
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": "b", "ref": "refs/karo/batch/lane-9"}),
     );
     at(
         "owed",
@@ -426,12 +426,12 @@ fn owed_claims_wake_only_while_validation_is_on() {
     turn("on");
     assert!(!unvalidated(&common));
     // by a hold of the lane, while no runner is left finishing its batch
-    let hold = l7r_lane::lane_hold::path(&common);
+    let hold = karo_lane::lane_hold::path(&common);
     std::fs::create_dir_all(hold.parent().unwrap()).unwrap();
     let held = json!({"utc": "2026-12-22T19:24:04Z", "reason": "the GM", "who": "t"});
     std::fs::write(&hold, held.to_string()).unwrap();
     assert!(unvalidated(&common));
-    let runner = l7r_os::tool::flock_within(&crate::locks::lock_path(&common), 5.0);
+    let runner = karo_os::tool::flock_within(&crate::locks::lock_path(&common), 5.0);
     assert!(!unvalidated(&common));
-    l7r_os::tool::flock_released(&runner.unwrap().unwrap());
+    karo_os::tool::flock_released(&runner.unwrap().unwrap());
 }

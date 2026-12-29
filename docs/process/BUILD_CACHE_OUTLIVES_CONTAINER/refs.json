@@ -118,7 +118,7 @@
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/hooks/lib/tool-refresh.sh",
-    "tests/hooks/test-l7r-gate.23.sh"
+    "tests/hooks/test-karo-gate.23.sh"
   ],
   "names": [
     {
@@ -364,7 +364,7 @@
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.23.sh",
+      "file": "tests/hooks/test-karo-gate.23.sh",
       "rule": "BUILD_CACHE_OUTLIVES_CONTAINER.tool_targets_outside"
     }
   ]

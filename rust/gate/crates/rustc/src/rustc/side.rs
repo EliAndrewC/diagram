@@ -219,12 +219,12 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
     // a red of a program that may be old is no failure yet: its tests are not run again, nor is its output kept
     let again = again::asked(world) && !job.standing;
     let dir = manifest.parent().unwrap_or(Path::new("."));
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = super::phase::opened(world, "test", &[manifest], began);
     // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
-    let told = l7r_os::tempdir::TempDir::new("rust-git-starts");
+    let told = karo_os::tempdir::TempDir::new("rust-git-starts");
     let git = told.path().join("git");
     let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
         let env = cargo_s(world, manifest, &git);

@@ -1,5 +1,5 @@
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command
-// `l7r-gate land --carry <tree> [<commit>]` (`make carry FROM=<tree> [COMMIT=<sha>]`): a builder worktree's commit reaches the current
+// `karo-gate land --carry <tree> [<commit>]` (`make carry FROM=<tree> [COMMIT=<sha>]`): a builder worktree's commit reaches the current
 // tree by one command that carries it and verifies it. A `git cherry-pick` run by hand can be left unfinished on a conflict and landed
 // over ([`super::unfinished`]), and side-by-side tasks conflict in the same few files, each time settled the same way.
 //
@@ -7,7 +7,7 @@
 // clone's; and it is picked uncommitted first, then committed with its own message and authorship, so that a task line the base already
 // holds is dropped before the commit ([`taken`]). With no tree and a commit named (`make carry COMMIT=<sha>`) the commit is looked for
 // where the carry runs: a linked worktree's commit is among the clone's own objects, and one `make builder-done` kept under
-// `refs/l7r/done/` stays there after its tree is handed out again.
+// `refs/karo/done/` stays there after its tree is handed out again.
 //
 // A conflict is resolved here only where the result is the one a person would write. `make carry` asks fewer of these rules than the
 // hand-in, the filing and the taking of main do: only those a decision settles, listed in [`decided`]. In a feature's spec files:
@@ -29,7 +29,7 @@
 // And in other files:
 //
 // - `docs/generated/make-targets.html`, generated from the Makefile, is never merged: once every other conflict is resolved it is
-//   regenerated (`make docs`' own code, `l7r_gate_cohort::make_docs::write`) and staged. Where that fails, the carry stops with the
+//   regenerated (`make docs`' own code, `karo_gate_cohort::make_docs::write`) and staged. Where that fails, the carry stops with the
 //   other files resolved and staged and says what to run.
 // - a hunk with base lines, both sides having changed the passage, stops in prose as in code, but for a Makefile's list of names ([`added`]).
 // - a hunk with no base lines, both sides having added whole lines at one place ([`added`]): two Makefile target blocks or two
@@ -73,8 +73,8 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_gate_core::{blobs, Reply};
-use l7r_records::features::marks;
+use karo_gate_core::{blobs, Reply};
+use karo_records::features::marks;
 
 use super::unfinished::{git, git_dir, index_paths, lines, refusals};
 
@@ -126,7 +126,7 @@ use both_sides::{blocks, both, head, keep_both, listed, merge_file, Kind, CHANGE
 use standing::{change_held, holds_change, skipped_empty, spent, standing, text_at};
 
 const USAGE: &str =
-    "usage: l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted; --stacked lays it over the staged paths an earlier no-commit apply left)";
+    "usage: karo-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted; --stacked lays it over the staged paths an earlier no-commit apply left)";
 // The arguments that continue a stopped pick with no editor opened.
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
@@ -208,7 +208,7 @@ pub(super) fn ident_json(path: &str) -> Option<&str> {
 }
 // The ident whose file `name` `path` is, `docs/process/<IDENT>/<name>`, where it is one.
 fn ident_file<'a>(path: &'a str, name: &str) -> Option<&'a str> {
-    use l7r_gate_process_checks::checks::process_idents::DIR;
+    use karo_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
         .strip_prefix('/')?
         .strip_suffix(name)?
@@ -216,9 +216,12 @@ fn ident_file<'a>(path: &'a str, name: &str) -> Option<&'a str> {
         .filter(|ident| !ident.contains('/'))
 }
 // The refs a hand-in keeps the full sha `sha` under in `root`, done refs and task branches, one entry for each name a ref stands for
-// ([`l7r_lane::task_refs::read`]).
-pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs::TaskRef>, String> {
-    Ok(l7r_lane::task_refs::read(root)?
+// ([`karo_lane::task_refs::read`]).
+pub(super) fn kept_at(
+    root: &Path,
+    sha: &str,
+) -> Result<Vec<karo_lane::task_refs::TaskRef>, String> {
+    Ok(karo_lane::task_refs::read(root)?
         .into_iter()
         .filter(|r| r.commit == sha)
         .collect())
@@ -247,7 +250,7 @@ impl Unmerged {
     fn read(root: &Path, paths: &[&String]) -> Result<Self, String> {
         let stages = |p: &&String| [1, 2, 3].map(|n| format!(":{n}:{p}"));
         let names: Vec<String> = paths.iter().flat_map(stages).collect();
-        let texts = l7r_gate_plan::plan::blobs(root, &names);
+        let texts = karo_gate_plan::plan::blobs(root, &names);
         let sides = paths.iter().zip(texts.chunks_exact(3));
         let lacks = sides
             .clone()
@@ -341,7 +344,7 @@ fn ruled(
     }
     if union {
         let by_row = Some(path)
-            .filter(|p| l7r_records::ledger::folder::is_ledger(p))
+            .filter(|p| karo_records::ledger::folder::is_ledger(p))
             .and_then(|_| ledger::merged(&sides[0], &sides[1], &sides[2]).ok());
         return Ok(match by_row {
             Some(text) => (text, ledger::BY_ROW),
@@ -395,7 +398,8 @@ fn ruled(
             added::held_only(&merge_file(root, &files)?).map(|(text, _)| text)
         };
         let sides = [&*sides[0], &*sides[1], &*sides[2]];
-        let text = l7r_gate_process_checks::checks::process_idents::merge_ident_json(sides, &rest)?;
+        let text =
+            karo_gate_process_checks::checks::process_idents::merge_ident_json(sides, &rest)?;
         return Ok((text, "its lists by entry"));
     }
     // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
@@ -711,7 +715,7 @@ fn end(
     Ok(0)
 }
 
-// `l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]`, run in `root`.
+// `karo-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]`, run in `root`.
 pub fn cli(args: &[String], root: &Path) -> Reply {
     let mut said = Said {
         out: String::new(),

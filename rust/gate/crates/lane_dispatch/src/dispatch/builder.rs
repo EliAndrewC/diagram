@@ -5,9 +5,9 @@
 // - The lane's lint head start is made first (`fixup/head.rs`).
 // - The command the `owed` line names (`make builder-brief ... KIND=fixup [CRATE=] REPAIR=r<n>`) is run in the coordinator's
 //   tree. It takes a pool tree from the registry and prints the block, whose first line is the marker
-//   ([`l7r_lane_facts::builder_brief::parse`]).
+//   ([`karo_lane_facts::builder_brief::parse`]).
 // - A headless `claude -p` is started in that tree on the block and the task ([`prompt`]). Its environment marker
-//   `L7R_LANE_AGENT` (the batch's id) lets the hooks meant for the coordinator pass it, and [`agent::lives`] reads its end by it.
+//   `KARO_LANE_AGENT` (the batch's id) lets the hooks meant for the coordinator pass it, and [`agent::lives`] reads its end by it.
 // - Its `owed` line is written moved, the tree beside it ([`FIELD`]), which wakes no one.
 //
 // The coordinator is woken only where the builder ends with nothing handed in ([`wake`], on the runner's thread of the ends): the
@@ -24,7 +24,7 @@
 // whole or briefs the builder.
 //
 // After the start: the guards that know a subagent by `agent_id` (the context cap, its band and handoff, the claims split, the
-// confinement) know the headless builder by `L7R_LANE_AGENT` and the marker in its first prompt (`l7r_lane_facts::context::headless`).
+// confinement) know the headless builder by `KARO_LANE_AGENT` and the marker in its first prompt (`karo_lane_facts::context::headless`).
 // Reds appended to its repair ride its own line ([`ride`]) and wake no session, since a session cannot message it. A builder at
 // work is never stopped for them: its hand-in names them (`hand_in/fixup/later.rs` in the land crate). A lint red the head start
 // fixes whole starts no builder at all; the head start's commit is the fix-up.
@@ -39,8 +39,8 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
-use l7r_lane_facts::agent;
+use karo_lane::lane_wake::agent::{LOG, MOVED, PID};
+use karo_lane_facts::agent;
 use serde_json::{json, Map, Value};
 
 use super::alone::Unstarted;
@@ -56,7 +56,7 @@ pub const DEFERRED: &str = "deferred";
 // The `owed` line's field naming the pool tree the runner's brief claimed where its builder then failed to start.
 pub const CLAIMED: &str = "claimed";
 // The environment variable naming the shell the brief's command runs under, `sh` where unset: a test's stand-in.
-pub const SHELL: &str = "L7R_LANE_SHELL";
+pub const SHELL: &str = "KARO_LANE_SHELL";
 
 // A builder the runner started: its agent and the pool tree it works in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -82,7 +82,7 @@ impl Built {
 }
 
 // The command the runner starts a builder by: `program` (`claude`) headless on the builder's defined agent
-// (`l7r_lane_facts::builder_brief::AGENT`, whose file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md), its
+// (`karo_lane_facts::builder_brief::AGENT`, whose file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md), its
 // permissions those every lane session runs under. [`send_as`] adds [`flags`], which keep the user CLAUDE.md out.
 // The prompt is no argument but the program's input (`super::alone::start`).
 // PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out
@@ -92,7 +92,7 @@ pub fn command(program: &str) -> Vec<String> {
         program,
         "-p",
         "--agent",
-        l7r_lane_facts::builder_brief::AGENT,
+        karo_lane_facts::builder_brief::AGENT,
         "--permission-mode",
         "bypassPermissions",
     ]
@@ -192,9 +192,9 @@ fn mend_folding(
     line: &str,
 ) -> (
     Vec<String>,
-    Vec<l7r_gate_reviews::reviews::tier_review::fold::Folded>,
+    Vec<karo_gate_reviews::reviews::tier_review::fold::Folded>,
 ) {
-    use l7r_gate_reviews::reviews::tier_review::{self, fold, State};
+    use karo_gate_reviews::reviews::tier_review::{self, fold, State};
     let mut out = vec![line.to_owned()];
     let log = tier_review::read(common);
     if let State::Red(open) = tier_review::standing(common, batch) {
@@ -256,7 +256,7 @@ pub fn brief_as(
     let mut c = Command::new(shell);
     c.arg("-c")
         .arg(brief)
-        .current_dir(l7r_text::layout::Layout::from_common(common).coordinator())
+        .current_dir(karo_text::layout::Layout::from_common(common).coordinator())
         .stdin(Stdio::null())
         .process_group(0);
     match marker {
@@ -266,8 +266,8 @@ pub fn brief_as(
     crate::ask::no_caller_words(&mut c);
     // the brief runs the tools as last built and waits on no build of them: a free tree would stand empty behind one, and the builder
     // itself, started apart, does not inherit this
-    c.env("L7R_GATE_STALE_OK", "1");
-    let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
+    c.env("KARO_GATE_STALE_OK", "1");
+    let out = karo_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     let block = String::from_utf8_lossy(&out.stdout).into_owned();
     let said = || {
         let err = String::from_utf8_lossy(&out.stderr).into_owned();
@@ -279,7 +279,7 @@ pub fn brief_as(
             .unwrap_or("no output")
             .to_owned()
     };
-    match l7r_lane_facts::builder_brief::parse(&block) {
+    match karo_lane_facts::builder_brief::parse(&block) {
         Some(m) if out.status.success() => Ok((block, m.tree)),
         _ => Err(said()),
     }
@@ -320,7 +320,7 @@ pub fn send_as(
     on: Option<(&str, &'static str)>,
     prompt: impl FnOnce(&str) -> String,
 ) -> Result<Built, Option<(PathBuf, Unstarted)>> {
-    if !l7r_lane::tiers::runner_dispatches(common) {
+    if !karo_lane::tiers::runner_dispatches(common) {
         return Err(None);
     }
     let program = super::program(env, crate::gate::exe().is_none()).ok_or(None)?;
@@ -401,11 +401,11 @@ pub fn owe_with(
     let line = fields["line"].as_str().unwrap_or_default().to_owned();
     // a wind-down starts no fix-up builder: its line is written unmoved, saying so, and kept with its brief so the runner's sweep
     // briefs it once the hold is lifted (`wound.rs`)
-    if let Some(why) = l7r_lane::lane_hold::winding(common) {
+    if let Some(why) = karo_lane::lane_hold::winding(common) {
         fields["line"] = json!(format!("{line} - no builder started: {why}; the runner briefs it once make lane-release lifts the hold"));
         fields[wound::WOUND] = json!(brief_cmd);
         fields[wound::LINE] = json!(line);
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
         return Ok(None);
     }
@@ -414,7 +414,7 @@ pub fn owe_with(
     let turn = one_path::turn(common, repair, one_path::WAIT_S);
     if let Some(d) = one_path::at_work(common, &super::proc(), repair) {
         one_path::yielded(&mut fields, &d);
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
         return Ok(None);
     }
@@ -423,15 +423,15 @@ pub fn owe_with(
     let lives = started(&log::read(common), batch, repair)
         .is_some_and(|l| agent::lives(&super::proc(), l[PID].as_u64().unwrap_or(0), batch));
     if lives && ride(common, (batch, repair), &mut fields) {
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &fields)?;
         return Ok(None);
     }
     // an account that refuses the start (every key spent, a key account missing its key) is said on the line, unmoved
-    if l7r_lane::tiers::runner_dispatches(common) {
+    if karo_lane::tiers::runner_dispatches(common) {
         if let Err(why) = super::account::at_dispatch(common, env) {
             fields["line"] = json!(format!("{line} - no builder started: {why}"));
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             log::append(common, &now, "owed", &fields)?;
             return Ok(None);
         }
@@ -455,13 +455,13 @@ pub fn owe_with(
         _ => {}
     }
     let built = sent.ok();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &fields)?;
     if let Some(b) = &built {
         let mv = json!({"move": DISPATCH, "batch": batch, "repair": repair, super::silent::BRIEF: brief_cmd, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
         log::append(common, &now, moves::MOVE, &mv)?;
         // the folds its list named are marked as handed to this batch, so no later fix-up is handed them again
-        l7r_gate_reviews::reviews::tier_review::fold::hand(common, &now, batch, &folds)?;
+        karo_gate_reviews::reviews::tier_review::fold::hand(common, &now, batch, &folds)?;
     }
     Ok(built)
 }
@@ -471,7 +471,7 @@ pub fn owe_with(
 // [`DEFERRED`], so no session is woken.
 #[must_use]
 pub fn deferred(common: &Path, (batch, repair): (&str, &str)) -> bool {
-    l7r_lane::tiers::runner_dispatches(common) && !ended_for(&log::read(common), batch, repair)
+    karo_lane::tiers::runner_dispatches(common) && !ended_for(&log::read(common), batch, repair)
 }
 
 // Whether `lines` (the lane's log) hold an `owed` line of batch `batch`'s repair `repair` not [`DEFERRED`]: the gate's end has
@@ -536,7 +536,7 @@ pub fn appended(common: &Path, proc: &Path, (batch, repair): (&str, &str)) -> Ap
     let Some(last) = started(&lines, batch, repair) else {
         return Appended::Unowned;
     };
-    if !l7r_lane::tiers::runner_dispatches(common) || !nothing_arrived(common, &lines, batch) {
+    if !karo_lane::tiers::runner_dispatches(common) || !nothing_arrived(common, &lines, batch) {
         return Appended::Rides;
     }
     let pid = last[PID].as_u64().and_then(|p| u32::try_from(p).ok());
@@ -594,7 +594,7 @@ pub fn making(proc: &Path, below: &[u32]) -> Option<String> {
     Some(words.join(" "))
 }
 
-// The word of a hand-in's command line (`make builder-done`, `l7r-gate builder-done`): a builder with a process under it running
+// The word of a hand-in's command line (`make builder-done`, `karo-gate builder-done`): a builder with a process under it running
 // one is not stopped. The builder's own command line is never read for it, since a prompt in it would name the word too.
 pub const HAND_IN: &str = "builder-done";
 
@@ -634,7 +634,7 @@ pub fn descendants_outside(proc: &Path, pid: u32, apart: &dyn Fn(u32) -> bool) -
 
 // Sends TERM to `pids`, the first's process group with them (the runner starts each agent leading a group of its own). It is sent
 // by `kill(2)` itself: a `kill` program cannot start where the container stands at its process limit, and the builder would run
-// on, with nothing said, beside the one restarted in its tree. `l7r_os::signal` holds each target to a pid above 1, since a 1
+// on, with nothing said, beside the one restarted in its tree. `karo_os::signal` holds each target to a pid above 1, since a 1
 // as a group would reach every process and a 0 the runner's own group.
 pub fn stop(pids: &[u32]) {
     signal(&stop_targets(pids), SIGTERM);
@@ -649,7 +649,7 @@ fn stop_targets(pids: &[u32]) -> Vec<Target> {
         .collect()
 }
 
-// Sends `sig` to each of `targets` by `kill(2)` through `l7r_os::signal`, never by a `kill` program (see [`stop`]) and never to
+// Sends `sig` to each of `targets` by `kill(2)` through `karo_os::signal`, never by a `kill` program (see [`stop`]) and never to
 // pid 0, 1 or one past `i32`, which is refused and said once. The lane's other stops (`runner.rs`'s group, `stream.rs`'s gate)
 // send through it too. A target already gone (ESRCH) is ignored, since it is what the signal was for.
 pub fn signal(targets: &[Target], sig: i32) {
@@ -657,10 +657,10 @@ pub fn signal(targets: &[Target], sig: i32) {
     if super::stand::signalled(targets, sig) {
         return;
     }
-    l7r_os::signal::send_all(targets, sig);
+    karo_os::signal::send_all(targets, sig);
 }
 
-pub use l7r_os::signal::{Target, SIGKILL, SIGTERM};
+pub use karo_os::signal::{Target, SIGKILL, SIGTERM};
 
 // Reds that ride the line of the runner's builder ([`Appended::Rides`], [`Appended::AtWork`]): `fields`, the appended reds'
 // `owed` line, are given the builder fields of the repair's last owed line (moved, its pid, output and tree), so no session is
@@ -698,7 +698,7 @@ fn nothing_arrived(common: &Path, lines: &[Value], id: &str) -> bool {
     ask.arg("-C")
         .arg(common)
         .args(["rev-parse", "--verify", "-q", name]);
-    let out = l7r_gate_core::spawn::output(&mut ask);
+    let out = karo_gate_core::spawn::output(&mut ask);
     let tip = out
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default();
@@ -738,7 +738,7 @@ fn started_fixups(common: &Path) -> Vec<(log::Batch, Value)> {
                 .iter()
                 .rev()
                 // a line that owes nothing (`INFO`, such as the fix-up ceiling's of a builder at work) is passed over
-                .find(|x| x["event"] == "owed" && x[l7r_lane::lane_wake::INFO] != true)
+                .find(|x| x["event"] == "owed" && x[karo_lane::lane_wake::INFO] != true)
                 .filter(|x| x[MOVED] == true && x[FIELD].is_string())
                 .cloned()?;
             Some((b, line))

@@ -14,10 +14,10 @@
 // (`CLOSE_OUT=`), which its close-out alone briefs and which so takes no place. A note under another box (`FOLD_INTO=`) is asked, and the
 // place is that box's.
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_gate_task_brief::pool_hold::run::prioritize;
-use l7r_queue::builder_queue::called_out;
-use l7r_text::py_text::strip;
+use karo_gate_core::record::repo::utc_now;
+use karo_gate_task_brief::pool_hold::run::prioritize;
+use karo_queue::builder_queue::called_out;
+use karo_text::py_text::strip;
 
 use crate::tick::Env;
 use crate::{reply, Reply};
@@ -86,7 +86,7 @@ pub(super) fn asked(title: &str, env: Env, need: bool) -> Result<Place, Reply> {
         ("first", "") => Ok(Place::First),
         ("last", "") => Err(refusal("PRIORITY=last gives its reason, that the word is said of something else than this task: PRIORITY=\"last: <reason>\"; else PRIORITY=first")),
         ("last", why) => Ok(Place::Last(why.to_owned())),
-        ("no", "") => not_no(title, l7r_os::iso::now())
+        ("no", "") => not_no(title, karo_os::iso::now())
             .map_or(Ok(Place::No), |why| Err(refusal(&why))),
         _ => Err(refusal("say whether the GM's words call this a priority: PRIORITY=first (the head of make prioritize's list), PRIORITY=\"last: <reason>\" (its end: the word is said of something else) or PRIORITY=no (they do not)")),
     }
@@ -114,7 +114,7 @@ pub(super) fn put(
         Place::Unasked => return said,
     };
     let dir = d.file_name().unwrap_or_default().to_string_lossy();
-    let number = l7r_text::names::key_of(&dir);
+    let number = karo_text::names::key_of(&dir);
     let put = prioritize::filed(root, (&number, tid, title), last, &utc_now());
     if put.code == 0 {
         said.stdout

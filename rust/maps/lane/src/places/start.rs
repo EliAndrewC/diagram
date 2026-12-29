@@ -4,7 +4,7 @@
 // reply on an issue, then the rest: one start a sweep, so the next look sees the last one's tree.
 //
 // - The start is `make page-session` in the coordinator's tree, on the general brief ([`super::BRIEF`]) with a last line that names the
-//   work, `YOUR WORK: ...`, its `Blocks:` line naming the open task that waits on that work ([`waited`]). The start claims the task it names (`l7r_lane::tasks_taken`), as a start by hand does, so that no other session
+//   work, `YOUR WORK: ...`, its `Blocks:` line naming the open task that waits on that work ([`waited`]). The start claims the task it names (`karo_lane::tasks_taken`), as a start by hand does, so that no other session
 //   takes it too.
 // - It runs on the logged-in account alone: an API key in the runner's environment is taken off (the GM, 2026-12-22: "we should never run
 //   research tasks on API keys").
@@ -19,12 +19,12 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_lane_base::{ask, git, log};
-use l7r_gate_lane_dispatch::dispatch::account::{HEADERS_VAR, KEY_VAR};
-use l7r_gate_lane_dispatch::moves;
-use l7r_lane::lane_wake::INFO;
-use l7r_maps_shared::page_queue::occupied;
-use l7r_text::layout::Layout;
+use karo_gate_lane_base::{ask, git, log};
+use karo_gate_lane_dispatch::dispatch::account::{HEADERS_VAR, KEY_VAR};
+use karo_gate_lane_dispatch::moves;
+use karo_lane::lane_wake::INFO;
+use karo_maps_shared::page_queue::occupied;
+use karo_text::layout::Layout;
 use serde_json::{json, Value};
 
 use super::{look, name, waited, Work, BRIEF};
@@ -56,7 +56,7 @@ pub fn sweep(common: &Path, shell: Option<&str>, now: &str, proc: &Path) -> Vec<
 
 // Whether a start was refused within [`RETRY_S`] of `now`.
 fn refused_lately(lines: &[Value], now: &str) -> bool {
-    let time = |t: &str| l7r_os::iso::parse(t).unwrap_or(0.0);
+    let time = |t: &str| karo_os::iso::parse(t).unwrap_or(0.0);
     of(lines, REFUSED)
         .next_back()
         .and_then(|l| l["utc"].as_str())
@@ -98,7 +98,7 @@ fn start(common: &Path, shell: &str, now: &str, proc: &Path) -> Vec<Value> {
         if of(&lines, LEFT).any(|l| same(&l)) {
             continue;
         }
-        let line = format!("lane: research on {key} was given to {TRIES} sessions and still stands open - read /diagram/.git/l7r-reports/ and finish it, or hold the task (make pool-hold)");
+        let line = format!("lane: research on {key} was given to {TRIES} sessions and still stands open - read /diagram/.git/karo-reports/ and finish it, or hold the task (make pool-hold)");
         made.extend(write(
             common,
             now,
@@ -173,7 +173,7 @@ fn started(
 // The brief written for `work` in `tree`.
 fn brief(common: &Path, work: &Work, tree: &Path) -> Result<PathBuf, String> {
     let said = |e: std::io::Error| e.to_string();
-    let lane = l7r_text::names::lane_dir(common);
+    let lane = karo_text::names::lane_dir(common);
     let general = Layout::from_common(common).coordinator().join(BRIEF);
     let text = std::fs::read_to_string(&general)
         .map_err(|e| format!("no brief at {}: {e}", general.display()))?;
@@ -226,18 +226,18 @@ fn run(
         .arg(hand)
         .current_dir(layout.coordinator())
         .stdin(Stdio::null())
-        .env_remove(l7r_lane_facts::agent::ENV)
+        .env_remove(karo_lane_facts::agent::ENV)
         .process_group(0);
     ask::no_caller_words(&mut c);
     c.env_remove(KEY_VAR)
         .env_remove(HEADERS_VAR)
         // what this program was itself started with, as a hook's query is, is not the session's
-        .env_remove("L7R_GATE_HOOK")
-        .env_remove("L7R_GATE_NO_BUILD")
+        .env_remove("KARO_GATE_HOOK")
+        .env_remove("KARO_GATE_NO_BUILD")
         .env_remove("GIT_OPTIONAL_LOCKS")
         // the start runs the tools as last built and waits on no build of them
-        .env("L7R_GATE_STALE_OK", "1");
-    let out = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
+        .env("KARO_GATE_STALE_OK", "1");
+    let out = karo_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
     if out.status.success() {
         return Ok(());
     }
@@ -259,9 +259,9 @@ fn ended(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
         if occupied(&tree, proc) {
             continue;
         }
-        let file = format!("l7r-reports/research-{}.md", name(&tree));
+        let file = format!("karo-reports/research-{}.md", name(&tree));
         let report = common.join(file);
-        let began = s["utc"].as_str().and_then(l7r_os::iso::parse);
+        let began = s["utc"].as_str().and_then(karo_os::iso::parse);
         let (info, said) = owes(&report, began.unwrap_or(0.0));
         let work = s["work"].as_str().unwrap_or_default();
         let line = format!("lane: the research session on {work} ended: {said}");

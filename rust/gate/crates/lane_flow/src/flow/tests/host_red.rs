@@ -9,12 +9,12 @@
 
 use std::cell::RefCell;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::{json, Value};
 
 use super::bisect::{env, handed, lines, world_of};
 use crate::run::Lane;
-use l7r_gate_lane_snapshot::run::step;
+use karo_gate_lane_snapshot::run::step;
 
 // The file whose change makes the gate run the crate's test.
 const TOUCHED: &str = "notes/touched.txt";
@@ -29,7 +29,7 @@ const MAKEFILE: &str = concat!(
     "done:\n",
     "\t@true\n",
     "rust-test:\n",
-    "\t@if [ \"$(CRATE) $(L7R_RUST_FRESH)\" = 'rust/gate/host 1' ]; then $(RED); fi\n",
+    "\t@if [ \"$(CRATE) $(KARO_RUST_FRESH)\" = 'rust/gate/host 1' ]; then $(RED); fi\n",
 );
 
 // The runner's one step over a snapshot holding `before`, each a change of its own, and then the change that wrote `touched`:

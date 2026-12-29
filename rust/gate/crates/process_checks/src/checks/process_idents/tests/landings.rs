@@ -147,7 +147,7 @@ fn landings_are_counted_from_main_s_ticked_boxes() {
     assert_eq!(after.owed, vec!["SOME_RULE: 3 task(s) landed on origin/main since 2000-01-01, its trigger 3 - measure it again".to_owned()]);
     // a run judging one change, its base named, reads no landings
     let asked = || judge(&root, "2026-12-07", None).owed;
-    let one = l7r_gate_core::delta_base::with("HEAD", asked);
+    let one = karo_gate_core::delta_base::with("HEAD", asked);
     assert!(one.is_empty(), "{one:?}");
 }
 

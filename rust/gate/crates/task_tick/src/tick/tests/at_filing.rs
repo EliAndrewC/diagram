@@ -1,9 +1,9 @@
 // A tick whose commit `land --tick` files onto `staging` writes the box alone; the archive move is the filing's.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::{cli_with, tick, ARCHIVED_AT_FILING};
 use crate::ask::ask;
@@ -49,7 +49,7 @@ fn the_tick_that_closes_a_feature_moves_it_to_the_closed_ones() {
         shelved(&root);
         before(&root);
         let at = root.to_string_lossy().into_owned();
-        let mut env = vec![("PLAN_REVIEW_OK", REASON), ("L7R_GATE_TREE", at.as_str())];
+        let mut env = vec![("PLAN_REVIEW_OK", REASON), ("KARO_GATE_TREE", at.as_str())];
         env.extend_from_slice(more);
         let words = ["9001", "T02", "n"].map(str::to_owned);
         let said = cli_with(&words, &root, &env_of(&env));

@@ -1,8 +1,8 @@
 // A `(waits:` clause no tool can read is refused at its filing: filed, it would be read as no wait, and the task would start with
 // what it waits on still open.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

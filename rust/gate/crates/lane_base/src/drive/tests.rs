@@ -1,16 +1,16 @@
-// A runner's `make` over a build folder on a drive that a folder plays (`l7r_os::testkit::knobs::outside`).
+// A runner's `make` over a build folder on a drive that a folder plays (`karo_os::testkit::knobs::outside`).
 
 use std::fs::File;
 use std::process::Command;
 
-use l7r_os::testkit::knobs::{outside, Outside};
+use karo_os::testkit::knobs::{outside, Outside};
 
 use super::{away, begun, once_more, refusal};
 use crate::ask::{ended, settled};
 
 fn world(name: &str) -> Outside {
     let w = outside(name, "land");
-    l7r_text::env::set("L7R_BUILDER_CACHE", &w.caches);
+    karo_text::env::set("KARO_BUILDER_CACHE", &w.caches);
     w
 }
 
@@ -46,8 +46,8 @@ fn a_runners_folder_is_placed_as_its_run_begins() {
     let (folder, said) = begun(&w.tree);
     assert!(folder.is_none() && said.contains("is not there"), "{said}");
     assert!(!away(&w.tree) && !w.cache.is_symlink());
-    l7r_text::env::set("L7R_BUILDER_CACHE", "");
-    l7r_text::env::set("HOME", w.caches.join("home"));
+    karo_text::env::set("KARO_BUILDER_CACHE", "");
+    karo_text::env::set("HOME", w.caches.join("home"));
     assert!(!away(&w.tree));
 }
 

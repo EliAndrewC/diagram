@@ -1,8 +1,8 @@
 // The coordinator's own files a filing takes though git tracks none of them yet: a list of tracked changes never names a new file, and
 // the page filed beside it links it.
 
-use l7r_gate_core::spec_dir;
-use l7r_paths::coordinator;
+use karo_gate_core::spec_dir;
+use karo_paths::coordinator;
 
 use super::archive;
 
@@ -23,5 +23,5 @@ pub(super) fn report_path(rel: &str) -> bool {
 // which a tracked page links. Left behind, it leaves that page's link dead on `staging` (r711). A new file under `specs/` is not taken:
 // it may be the draft of a feature an agent is still writing.
 pub(super) fn new_kept(rel: &str) -> bool {
-    (rel.starts_with("docs/") || l7r_text::settings_dir::holds(rel)) && coordinator::kept_path(rel)
+    (rel.starts_with("docs/") || karo_text::settings_dir::holds(rel)) && coordinator::kept_path(rel)
 }

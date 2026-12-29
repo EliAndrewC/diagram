@@ -1,6 +1,6 @@
 // The category table: which kind of work each make target's minutes are booked to.
 
-// Each make target, and each `l7r-gate.sh rust <cmd>`, which `l7r_base::make::invoked` reads as `rust-<cmd>`, with the bucket that
+// Each make target, and each `karo-gate.sh rust <cmd>`, which `karo_base::make::invoked` reads as `rust-<cmd>`, with the bucket that
 // its minutes go to. The writer sets a Bash call's `cat` by this table, and the readers book a line by its `make` field through
 // [`bucket_of`], so moving a target to another row books past logs anew as well. A target in no row is `other`, and `make
 // task-time` lists those by name. Compiling has no row: it is part of a test run, told by that run's `Phase` lines and booked by

@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 use serde_json::{json, Value};
 
 use super::{idle, sweep, Idle};
@@ -12,14 +12,14 @@ use crate::dispatch::run::CGROUP;
 const AT: &str = "2026-12-24T20:00:00Z";
 
 struct Site {
-    dir: l7r_os::tempdir::TempDir,
+    dir: karo_os::tempdir::TempDir,
 }
 
 impl Site {
     // A clone whose list has `sweep` and `idle`, each the script `body` after it wrote down its input.
     fn new(tag: &str, body: &str) -> Self {
         let dir = scratch(tag);
-        std::fs::create_dir_all(dir.join(".git/l7r-lane")).unwrap();
+        std::fs::create_dir_all(dir.join(".git/karo-lane")).unwrap();
         let s = Self { dir };
         put(
             &s.dir,
@@ -75,13 +75,13 @@ fn the_sweep_is_given_a_shell_only_where_a_start_may_be_made() {
     assert_eq!(shell(&|_| None, false), Value::Null);
     assert_eq!(shell(&named, true), Value::Null);
     assert_eq!(shell(&short, false), Value::Null);
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: AT.to_owned(),
         reason: "the GM's stop".to_owned(),
         who: "test".to_owned(),
         wind_down: true,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     assert_eq!(shell(&named, false), Value::Null);
 }
 

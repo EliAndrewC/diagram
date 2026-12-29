@@ -1,4 +1,4 @@
-// An agent's reply, awaited in the dispatcher's own turn: `l7r-gate reviews wait-reply <form> <output-file> <reply-file>`, run as
+// An agent's reply, awaited in the dispatcher's own turn: `karo-gate reviews wait-reply <form> <output-file> <reply-file>`, run as
 // `make wait-reply FORM= OUTPUT= REPLY=`. An agent that dispatched another (`spec-cycle` its `spec-amend` and `spec-fidelity` rounds, a
 // builder its plan review) waits with it.
 //
@@ -17,8 +17,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::{reply, tier_review};
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::{reply, tier_review};
 
 // A call's longest wait: under the 180 s at which a subagent's foreground call is moved to the background. How far under is a guess.
 // PROCESS: GUESS
@@ -336,7 +336,7 @@ pub fn await_new_reply(
     }
 }
 
-// `l7r-gate reviews wait-reply <form> <output-file> <reply-file> [<prior-reply-file>]`, the last for an agent resumed by `SendMessage`:
+// `karo-gate reviews wait-reply <form> <output-file> <reply-file> [<prior-reply-file>]`, the last for an agent resumed by `SendMessage`:
 // exit 0 saved, 3 owed (run it again), 1 a file that cannot be read or written, 2 usage.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -344,7 +344,7 @@ pub fn cli(args: &[String]) -> Reply {
         reply(
             String::new(),
             format!(
-                "usage: l7r-gate reviews wait-reply {} <output-file> <reply-file> [<prior-reply-file>] (make wait-reply FORM= OUTPUT= REPLY= [PRIOR=])\n",
+                "usage: karo-gate reviews wait-reply {} <output-file> <reply-file> [<prior-reply-file>] (make wait-reply FORM= OUTPUT= REPLY= [PRIOR=])\n",
                 Form::NAMES
             ),
             2,

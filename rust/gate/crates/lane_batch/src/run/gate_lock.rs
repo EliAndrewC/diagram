@@ -67,7 +67,7 @@ pub fn wait_within(
             format!("lane: batch {id}: make done was refused by the lane's tree's gate lock at attempt {n} and {e}, so whether a live gate holds it is not known - no change's red, nothing ejected, the runner stopped, the batch open; make lane-start resumes it ({line}): {at}"),
         ),
     };
-    let holder = || l7r_gate_tree::lock::holder(&dir, Path::new("/proc"));
+    let holder = || karo_gate_tree::lock::holder(&dir, Path::new("/proc"));
     held(l, id, (n, line, at), (&holder, GATE_LOCK_POLL_S))
 }
 

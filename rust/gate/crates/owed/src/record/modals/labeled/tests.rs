@@ -5,7 +5,7 @@ use super::{fingerprint, of_modal, LABELS};
 use crate::record::modals::{fingerprints, modals_now, owed};
 use crate::record::testkit::{held, DRAWING, WELL};
 use crate::record::triage::triage_only;
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn page(blocks: &str) -> String {
     format!("<h2>How drawn</h2>\n<p>Drawn as a line.<sup class=\"fn\" data-note=\"d\"></sup></p>\n{blocks}")

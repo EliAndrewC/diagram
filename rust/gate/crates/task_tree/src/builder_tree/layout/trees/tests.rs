@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::tests::{files, has, ready};
 use super::super::ROLES;
@@ -14,13 +14,13 @@ use crate::builder_tree::run;
 use crate::told::world;
 use crate::world::{env, words};
 
-fn layout(root: &Path, dir: &Path, verb: &str, step: &str) -> l7r_gate_core::Reply {
+fn layout(root: &Path, dir: &Path, verb: &str, step: &str) -> karo_gate_core::Reply {
     run(&words(&["layout", verb, step]), root, &env(dir))
 }
 
 // The `layout` lines of the lane's log under `root`'s common directory.
 fn layout_lines(root: &Path) -> Vec<serde_json::Value> {
-    let text = std::fs::read_to_string(root.join(".git/l7r-lane/lane.jsonl")).unwrap_or_default();
+    let text = std::fs::read_to_string(root.join(".git/karo-lane/lane.jsonl")).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
         .filter(|v| v["event"] == "layout")
@@ -266,7 +266,7 @@ fn a_step_not_built_is_refused_by_the_move_and_the_restore() {
     assert_eq!(odd.code, 2);
     has(
         &odd.stderr,
-        &["usage: l7r-gate builder-tree layout check|move|restore"],
+        &["usage: karo-gate builder-tree layout check|move|restore"],
     );
 }
 
@@ -317,7 +317,7 @@ fn a_move_whose_registry_and_log_cannot_be_written_says_so_and_fails() {
     let common = root.join(".git");
     // a directory where the registry's temporary file goes, and the lane's directory a file: neither written, as root too
     std::fs::create_dir_all(common.join(format!("{}.tmp", builder_pool::FILE))).unwrap();
-    std::fs::write(common.join("l7r-lane"), "not a directory\n").unwrap();
+    std::fs::write(common.join("karo-lane"), "not a directory\n").unwrap();
     let r = layout(&root, &dir, "move", "trees");
     assert_eq!(r.code, 1, "{}{}", r.stdout, r.stderr);
     has(

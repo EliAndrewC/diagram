@@ -16,7 +16,9 @@ fn an_attempts_green_is_reused_by_no_other_run() {
     let own = ["write", GREEN, "done", "--this-attempt"];
     let unnamed = at(None, &own);
     assert_eq!(unnamed.code, 1);
-    assert!(unnamed.stderr.contains("L7R_LANE_ATTEMPT names no attempt"));
+    assert!(unnamed
+        .stderr
+        .contains("KARO_LANE_ATTEMPT names no attempt"));
     assert!(read(&dir).unwrap().is_none());
 
     let two = Some("lane-1-2");

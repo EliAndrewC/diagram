@@ -88,7 +88,7 @@ jq -nc --arg cwd "$FIX" '{session_id: "t-record-edit", cwd: $cwd, tool_name: "Ba
 [ "$(rc)" = 0 ] && [ ! -s "$T/out" ] && [ "$(jq -c .plan_holds "$FIX/.git/plan-holds.json")" = '{}' ] \
   && ok "the stale hold is gone and the call passes" || no "the stale hold is gone and the call passes" "rc=$(rc) $(cat "$FIX/.git/plan-holds.json")"
 
-# (An older case 4 drove `l7r-gate record fragments`, the verb the Python callers reached through `scripts/record_door.py`; the verb left with
+# (An older case 4 drove `karo-gate record fragments`, the verb the Python callers reached through `scripts/record_door.py`; the verb left with
 # its last caller, `entry_owed.py`, in feature 449 T149, and the listing is the owed crate's `fragments_for`, held by its own tests.)
 
 echo

@@ -17,8 +17,8 @@ fn stepped(w: &World, culprit: &str) -> bool {
         if red {
             text.push_str("---- t::one stdout ----\n\nthread 't::one' panicked at crate_b/src/t.rs:9:5:\nleft: [\"rust/other/x.rs\"]\n\ntest result: FAILED. 0 passed; 1 failed\n");
             let at =
-                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-            let dir = w.common.join("l7r-events");
+                karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+            let dir = w.common.join("karo-events");
             std::fs::create_dir_all(&dir).unwrap();
             let phase = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
                 "clone": tree.to_string_lossy(), "crates": ["rust/crate_b"]});

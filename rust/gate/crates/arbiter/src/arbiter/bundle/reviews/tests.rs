@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::*;
 use crate::record::bundle::tests::held as scratch;
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 // A fixture transcript's modified time, set. The spec rounds sort on it, and the kernel stamps writes made one after another from one
 // coarse clock tick, so a time left to the clock would tie or not by the machine's load.
@@ -22,7 +22,7 @@ fn plans_specs_reviews_and_the_feature() {
     let root = scratch("arbiter-plans");
     let d = root.join("specs/open/features/500-f");
     assert!(plan_rounds(&d, None).0[0].contains("(none recorded)"));
-    l7r_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["T1"], "verdict": "CHANGES", "reviewed": "d1", "decisions": [{"id": "D1", "class": "narrowing", "summary": "s", "why": "w"}, {"class": "within"}, "x"]}, {"blocks": ["T2"]}, {"blocks": ["T1", "T2"], "decisions": []}]}).to_string());
+    karo_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["T1"], "verdict": "CHANGES", "reviewed": "d1", "decisions": [{"id": "D1", "class": "narrowing", "summary": "s", "why": "w"}, {"class": "within"}, "x"]}, {"blocks": ["T2"]}, {"blocks": ["T1", "T2"], "decisions": []}]}).to_string());
     let (lines, plan) = plan_rounds(&d, None);
     assert!(
         lines[0].contains("### Round 1: CHANGES (d1)\n\n- D1 - narrowing: s w")

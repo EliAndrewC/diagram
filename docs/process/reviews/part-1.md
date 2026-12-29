@@ -10,7 +10,7 @@ Part 1 of [reviews.md](../reviews.md), which lists every part.
 <!-- PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded -->
 A review check is owed only on the occasion its answer can change - never because an engine change moved a manifest. The GM, `F294/request.md`, "2026-10-01 - the scope, after the session's review of the process", and of the glyph
 review, as something run only when a new element is added to the map and not at other times (`F294/request.md`, "2026-10-01 - on the draft spec's open questions") - *"a
-category of thing"*. `l7r-gate reviews owed` (`rust/maps/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
+category of thing"*. `karo-gate reviews owed` (`rust/maps/reviews/src/reviews/owed.rs`, feature 449 T89) is the one answer, asked by `make verify`, the pair guard and `review-gate.sh`:
 
 | check | owed when | looks at |
 |---|---|---|
@@ -57,7 +57,7 @@ needs and when its answer changes, and what a placer or a test now holds instead
 <!-- PROCESS: REVIEW_ON_GREEN_GATE.green_first -->
 **The shape, enforced** (the pair guard): one owed UNIT per agent (`<check>:<subject>`), each dispatched from the prompt file
 `make verify T=<task(s)>` writes (`.git/review-snapshot/<unit>/dispatch.md`, with its `UNIT:` line); dispatched once the gate is GREEN for the
-content - the REVIEW TREE's gate (feature 451 T164): the gate and the snapshot build in the review tree `/diagram/.worktrees/review`, set to a temporary
+content - the REVIEW TREE's gate (feature 451 T164): the gate and the snapshot build in the review tree `/karo/.worktrees/review`, set to a temporary
 commit of the bundle's own files on HEAD (`scripts/gates/review-tree.sh`), and each unit's gate, verdict key and content key are its
 snapshot's (`tree.json`, `reviews/prereq/tree.rs`), so another builder's edit to the tree `make verify` ran in neither blocks nor voids it (a review beside a running gate is refused - a gate going red mid-review cost ~36 NOT-REVIEWABLE runs, research R0); at
 most two rounds per unit per feature (one review and one fix-verification; a third waits for the round arbiter's ruling - feature 375, the GM's-words waiver retired by feature 379);
@@ -82,7 +82,7 @@ not red) carries the verdict to the sheet as edited, for `make verify`, the chec
 <!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->
 <!-- PROCESS: GLYPH_CHECK_HOURLY.early_refused -->
 **A glyph check runs on the feature's hour** (feature 375 amendment 9, the GM 2026-10-12, `F375/request.md`, "Amendment 9 (2026-10-12, the same later session)"). Its units are found as above but are DUE only when an hour of the feature's time has passed
-- from the feature's first event in its event log (`l7r-events/` under `/diagram/.git`, which every tree shares) or its most recent reopening, whichever is later (375 amendment 10: the
+- from the feature's first event in its event log (`karo-events/` under `/karo/.git`, which every tree shares) or its most recent reopening, whichever is later (375 amendment 10: the
 GM did not want a reopened feature's first check due at once), and from each batch it opens - and then every owed glyph unit is due together and
 stays due until dispatched (one per agent; 4 or more go as one `check-wave` workflow, which wakes the session once - 383 amendment 7;
 `agent_prefix_hooks.rs` refuses a 4th hand launch within ten seconds); fix their findings together, and what a fix re-owes waits for the

@@ -2,13 +2,13 @@
 // data-orig="<key>#<n>"></span>` where an original stood; the original lives in the question's `.originals.html`, and the assembly puts it
 // back, wrapped, so that a page's reader meets the whole note. A UNIT is `original: 「...」` with any originals joined to it in one run;
 // brackets nest, so a unit closes at depth zero. The placeholder's pattern and the reader of the stored originals are
-// `l7r_maps_record::units`'.
+// `karo_maps_record::units`'.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_maps_record::units::{stored_table, ORIG_STORED, ORIG_TOKEN};
+use karo_maps_record::units::{stored_table, ORIG_STORED, ORIG_TOKEN};
 
 use crate::{caps, re, Error, Result, SPACE_CLASS};
 
@@ -64,7 +64,7 @@ pub fn units(text: &str) -> Vec<(usize, usize)> {
 
 // `int()` of a stored reference's number.
 fn number(text: &str) -> Result<i64> {
-    let t = l7r_text::py_text::strip(text);
+    let t = karo_text::py_text::strip(text);
     let digits: Option<String> = t
         .chars()
         .enumerate()
@@ -79,7 +79,7 @@ fn number(text: &str) -> Result<i64> {
             "ValueError",
             format!(
                 "invalid literal for int() with base 10: {}",
-                l7r_text::py_text::repr(text)
+                karo_text::py_text::repr(text)
             ),
         )
     })

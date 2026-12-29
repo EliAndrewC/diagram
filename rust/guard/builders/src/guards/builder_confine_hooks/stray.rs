@@ -1,6 +1,6 @@
 // PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
 //
-// A builder's STRAY git writes. `l7r_tree_walk::tree::written` names the files a command writes and leaves out a directory, so by it alone
+// A builder's STRAY git writes. `karo_tree_walk::tree::written` names the files a command writes and leaves out a directory, so by it alone
 // a git write that changes a repository where it runs (`add`, `commit`, `reset`, `init`, every subcommand the walk reads as a write)
 // names nothing, and a line after a `cd` that failed is read where the `cd` would have gone. When a `cd` to a scratch directory fails,
 // the next line's `git add -A; git commit` commits in the session's clone, and from there a filing can carry those commits to `staging`
@@ -12,9 +12,9 @@
 
 use std::path::Path;
 
-use l7r_text::spelled::program_of;
-use l7r_tree_walk::tree::walk_judged;
-use l7r_tree_walk::tree::written::git_args;
+use karo_text::spelled::program_of;
+use karo_tree_walk::tree::walk_judged;
+use karo_tree_walk::tree::written::git_args;
 
 // What `cmd`, run where `dir` stands, writes beyond the files `written` names, in two lists, each entry once.
 //

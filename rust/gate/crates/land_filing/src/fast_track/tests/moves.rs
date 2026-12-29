@@ -7,8 +7,8 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::{held, TASKS};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::{held, TASKS};
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::handed_in;
@@ -27,7 +27,7 @@ fn closed(name: &str) -> String {
 
 // A repository, both branches at one commit: 451 with one open task, and 460 and 461, closed by their Status in the
 // filing of a test.
-fn laid(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn laid(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = held::repo(tag);
     for name in ["460-a", "461-b"] {
         put(
@@ -79,15 +79,15 @@ fn stands(root: &Path, name: &str, [from, into]: [&str; 2]) {
 // [`filed`], and how many times it laid the filing on `develop` to judge it.
 fn filed_in(root: &Path, tip: &str, to: &str) -> (Track, usize) {
     let lays = Rc::new(Cell::new(0));
-    let before = l7r_os::spawn::answering(None);
+    let before = karo_os::spawn::answering(None);
     let (count, held) = (Rc::clone(&lays), before.clone());
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd, input| {
+    karo_os::spawn::answering(Some(Rc::new(move |cmd, input| {
         let laid = |a: &OsStr| a.to_string_lossy().contains(" laid onto develop ");
         count.set(count.get() + usize::from(cmd.get_args().any(laid)));
         held.as_ref().and_then(|h| h(cmd, input))
     })));
     let said = filed(root, tip, to).unwrap();
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     (said, lays.get())
 }
 

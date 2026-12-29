@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::*;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 #[test]
 fn a_subject_has_its_own_files_and_a_test_no_transcript() {
@@ -35,7 +35,7 @@ fn a_subject_has_its_own_files_and_a_test_no_transcript() {
 // as its Entry: names pages (`modals::followed`).
 #[test]
 fn a_subject_s_files_follow_its_pages_pointers() {
-    let root = l7r_gate_core::checks::scratch("subject-follow");
+    let root = karo_gate_core::checks::scratch("subject-follow");
     put(
         &root,
         "research/questions/0059-intake.html",

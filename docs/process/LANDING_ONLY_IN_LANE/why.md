@@ -22,7 +22,7 @@ also takes the hand-ins in order and lands them in batches, so a landing beside 
   is written where the tree is judged, after the arguments, `NOTE=` and the feature's directory are read, so a mistake in those leaves
   none. Why those refusals go unlogged is unexplained.
 - **`tickless_in_lane_alone`: only a batch has a reason to complete nothing.** A batch whose hand-ins all leave their tasks open has work
-  to land and no task to name. Outside a batch (`L7R_LANE_BATCH` unset) an empty `T=` is refused with the command's usage: name the
-  tasks. With `L7R_LANE_BATCH` set and in another tree, it meets `lane_tree_only`, and with `LAND_HERE_OK` beside it the usage
+  to land and no task to name. Outside a batch (`KARO_LANE_BATCH` unset) an empty `T=` is refused with the command's usage: name the
+  tasks. With `KARO_LANE_BATCH` set and in another tree, it meets `lane_tree_only`, and with `LAND_HERE_OK` beside it the usage
   refusal again; start the lane instead (`make lane-start`). Why the escape stops short of it, the source says only that such a landing
   is the lane's alone. That last refusal is still logged as an escape, since the log line is written before the empty `T=` is read.

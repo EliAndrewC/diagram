@@ -1,4 +1,4 @@
-// A runner's `make` over a build folder that may stand on the external drive (`l7r_lane_facts::builds_outside`): the drive looked for
+// A runner's `make` over a build folder that may stand on the external drive (`karo_lane_facts::builds_outside`): the drive looked for
 // before each, and a red one asked whether the drive went away under it. What follows is the caller's:
 //
 // - promotion's checks (`snapshot::make`) and a plain rerun ([`crate::ask::settled`]) are made again at once, on the laptop's drive;
@@ -8,8 +8,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::builds_outside::{self, Share};
-use l7r_text::builder_pool;
+use karo_lane_facts::builds_outside::{self, Share};
+use karo_text::builder_pool;
 
 // The build folder of a runner's tree under one run, on the external drive as the run began.
 #[derive(Debug, PartialEq, Eq)]
@@ -18,11 +18,11 @@ pub struct Folder {
     was: PathBuf,
 }
 
-// The build caches' root: `L7R_BUILDER_CACHE`, else the home's.
+// The build caches' root: `KARO_BUILDER_CACHE`, else the home's.
 fn caches() -> Option<PathBuf> {
-    let set = |name: &str| l7r_text::env::opt(name).filter(|v| !v.is_empty());
+    let set = |name: &str| karo_text::env::opt(name).filter(|v| !v.is_empty());
     let home = || Some(Path::new(&set("HOME")?).join(".cache/l7r-cargo-target"));
-    set("L7R_BUILDER_CACHE").map(PathBuf::from).or_else(home)
+    set("KARO_BUILDER_CACHE").map(PathBuf::from).or_else(home)
 }
 
 // The build folder of `tree` put where the settings say as a run in it begins, and what was done, empty where nothing was. No folder where
@@ -30,7 +30,7 @@ fn caches() -> Option<PathBuf> {
 #[must_use]
 pub fn begun(tree: &Path) -> (Option<Folder>, String) {
     let found = || {
-        let common = l7r_text::layout::common_dir(tree)?;
+        let common = karo_text::layout::common_dir(tree)?;
         let name = tree.file_name()?.to_string_lossy().into_owned();
         let ours = builds_outside::RUNNERS.contains(&&*name)
             && builder_pool::read_all(&common)

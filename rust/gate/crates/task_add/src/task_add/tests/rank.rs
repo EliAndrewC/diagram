@@ -3,8 +3,8 @@
 // KIND=local/ - is asked whether it is [blocking], [perf] or neither (BLOCKING=0). One that says none is refused,
 // nothing written.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -18,7 +18,7 @@ type Env<'a> = &'a [(&'a str, &'a str)];
 fn world(
     name: &str,
 ) -> (
-    l7r_gate_task_tree::told::Told,
+    karo_gate_task_tree::told::Told,
     impl Fn(&[&str], &str, Env<'_>) -> crate::Reply,
     impl Fn() -> String,
 ) {

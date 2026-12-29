@@ -5,8 +5,8 @@ use serde_json::{json, Map, Value};
 use super::{
     check, entry_conditions, holds, knobs, label, shown, shown_entry, split, strip_entry, Cond,
 };
-use l7r_gate_core::checks::scratch;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::checks::scratch;
+use karo_gate_core::ci::fixtures::put;
 
 fn meta(v: &Value) -> Map<String, Value> {
     v.as_object().unwrap().clone()

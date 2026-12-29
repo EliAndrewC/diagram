@@ -1,6 +1,6 @@
 use super::*;
 use crate::builder_pool::{Tree, COORDINATOR};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // A worktree at `tree` of the repository whose common directory is `common`: its `.git` file names `common/worktrees/<id>` (in
 // `gitdir` form, as git writes it), whose `commondir` is `../..`.
@@ -27,13 +27,13 @@ fn name_coordinator(common: &Path, tree: &Path) {
 fn today_s_clone_answers_as_the_derivations_do_today() {
     let dir = TempDir::new("layout-clone");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let mirror = root.join("diagram");
+    let mirror = root.join("karo");
     std::fs::create_dir_all(mirror.join(".git")).unwrap();
-    let clone = mirror.join(".clones/diagram-backlog");
+    let clone = mirror.join(".clones/karo-backlog");
     let common = clone.join(".git");
     std::fs::create_dir_all(common.join("refs")).unwrap();
-    let b1 = mirror.join(".clones/diagram-backlog-b1");
-    worktree(&common, &b1, "diagram-backlog-b1");
+    let b1 = mirror.join(".clones/karo-backlog-b1");
+    worktree(&common, &b1, "karo-backlog-b1");
     std::fs::create_dir_all(b1.join("rust/guard")).unwrap();
 
     // from the clone itself, from a tree beside it, from a file deep in one: the same answers
@@ -53,17 +53,17 @@ fn today_s_clone_answers_as_the_derivations_do_today() {
         assert_eq!(l.carry_tree(), clone);
         assert_eq!(
             l.role_tree("land"),
-            mirror.join(".clones/diagram-backlog-land")
+            mirror.join(".clones/karo-backlog-land")
         );
-        assert_eq!(l.role_tree("b2"), mirror.join(".clones/diagram-backlog-b2"));
+        assert_eq!(l.role_tree("b2"), mirror.join(".clones/karo-backlog-b2"));
         assert_eq!(
             l.role_tree("check"),
-            mirror.join(".clones/diagram-backlog-check")
+            mirror.join(".clones/karo-backlog-check")
         );
     }
     // a registry of builders and the lane's tree, but no coordinator: still the clone's shape
     let lane = Tree {
-        tree: mirror.join(".clones/diagram-backlog-land"),
+        tree: mirror.join(".clones/karo-backlog-land"),
         feature: String::new(),
         tasks: vec![crate::builder_pool::LANE.to_owned()],
         since: String::new(),
@@ -83,7 +83,7 @@ fn today_s_clone_answers_as_the_derivations_do_today() {
 fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordinator() {
     let dir = TempDir::new("layout-new");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let checkout = root.join("diagram");
+    let checkout = root.join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let coord = checkout.join(".worktrees/coordinator");
@@ -97,7 +97,7 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
         (before.shape(), before.coordinator()),
         (Shape::Clone, checkout.clone())
     );
-    assert_eq!(before.role_tree("land"), root.join("diagram-land"));
+    assert_eq!(before.role_tree("land"), root.join("karo-land"));
 
     name_coordinator(&common, &coord);
     for at in [checkout.clone(), coord.clone(), b1.clone()] {
@@ -121,7 +121,7 @@ fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordina
 fn the_new_trees_written_free_leave_today_s_shape_until_the_cutover_holds_the_coordinator_s() {
     let dir = TempDir::new("layout-free");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let checkout = root.join("diagram");
+    let checkout = root.join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let roles = [
@@ -160,7 +160,7 @@ fn the_new_trees_written_free_leave_today_s_shape_until_the_cutover_holds_the_co
             Shape::Clone,
             checkout.clone(),
             checkout.clone(),
-            root.join("diagram-land"),
+            root.join("karo-land"),
         );
         assert_eq!(got, want, "{at:?}");
     }
@@ -220,7 +220,7 @@ fn the_common_directory_is_read_from_the_files_alone() {
 fn a_tree_s_own_git_directory_is_never_the_common_one() {
     let dir = TempDir::new("layout-own");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let checkout = root.join("diagram");
+    let checkout = root.join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(common.join("refs")).unwrap();
     assert_eq!(own_git_dir(&checkout), common);
@@ -259,17 +259,17 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     let dir = TempDir::new("layout-records");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     // the clone's shape: the clone's `.git` is both its own git directory and the common one
-    let clone = root.join("mirror/.clones/diagram-backlog");
+    let clone = root.join("mirror/.clones/karo-backlog");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let today = Layout::of(&clone).unwrap();
     for name in tree_records() {
         assert_eq!(today.home_of(name), own_git_dir(&clone), "{name}");
     }
-    assert_eq!(today.home_of("l7r-lane"), clone.join(".git"));
+    assert_eq!(today.home_of("karo-lane"), clone.join(".git"));
 
     // the worktree layout: the coordinator's records go to its own git directory, where its readers look; the rest to the common
     // one
-    let checkout = root.join("diagram");
+    let checkout = root.join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let coord = checkout.join(".worktrees/coordinator");
@@ -285,7 +285,7 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
         assert_eq!(home, common.join("worktrees/coordinator"));
         assert_ne!(home, builder_s, "{name}");
     }
-    for shared in ["l7r-lane", "builder-pool.json", "task-starts.jsonl"] {
+    for shared in ["karo-lane", "builder-pool.json", "task-starts.jsonl"] {
         assert_eq!(l.home_of(shared), common, "{shared}");
     }
     // the move-in asks before the registry names the coordinator, and gets the same answers as once it does
@@ -294,7 +294,7 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
     assert_eq!(moving.shape(), Shape::Layout);
     for name in tree_records()
         .into_iter()
-        .chain(["l7r-lane", "task-starts.jsonl"])
+        .chain(["karo-lane", "task-starts.jsonl"])
     {
         assert_eq!(moving.home_of(name), l.home_of(name), "{name}");
     }
@@ -305,17 +305,17 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
 // the project the process works in.
 #[test]
 fn the_shared_sheet_stands_where_the_trees_stand_in_either_shape() {
-    l7r_project::testkit::shop();
-    let name = l7r_project::here().file("shared-sheet").unwrap();
+    karo_project::testkit::shop();
+    let name = karo_project::here().file("shared-sheet").unwrap();
     let dir = TempDir::new("layout-sheet");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     // the clone's shape: a clone and a tree beside it both read the mirror's `.clones/` sheet
-    let mirror = root.join("diagram");
-    let clone = mirror.join(".clones/diagram-backlog");
+    let mirror = root.join("karo");
+    let clone = mirror.join(".clones/karo-backlog");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    let b1 = mirror.join(".clones/diagram-backlog-b1");
-    worktree(&common, &b1, "diagram-backlog-b1");
+    let b1 = mirror.join(".clones/karo-backlog-b1");
+    worktree(&common, &b1, "karo-backlog-b1");
     for at in [&clone, &b1] {
         assert_eq!(Layout::of(at).unwrap().trees_dir(), mirror.join(".clones"));
         let (got, want) = (shared_sheet(at), mirror.join(".clones").join(name));
@@ -396,15 +396,15 @@ fn a_git_directory_is_settled_by_the_files_only_where_it_holds_a_head() {
     }
 }
 
-// A feature's event log: under `L7R_EVENTS_DIR` where it names one, else the clone's common directory; `_unassigned` for no feature.
+// A feature's event log: under `KARO_EVENTS_DIR` where it names one, else the clone's common directory; `_unassigned` for no feature.
 #[test]
 fn a_feature_s_event_log_is_under_the_events_directory_or_the_common_one() {
     let dir = TempDir::new("layout-log-path");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     std::fs::create_dir_all(root.join(".git")).unwrap();
-    let events = root.join(".git/l7r-events");
+    let events = root.join(".git/karo-events");
     assert_eq!(log_path(&root, "500-f"), events.join("500-f.jsonl"));
-    crate::env::set("L7R_EVENTS_DIR", "/e");
+    crate::env::set("KARO_EVENTS_DIR", "/e");
     assert_eq!(log_path(&root, "500-f"), Path::new("/e/500-f.jsonl"));
     let empty = |_: &str| Some(String::new());
     let unassigned = log_path_in(&root, "", &empty);
@@ -416,7 +416,7 @@ fn a_feature_s_event_log_is_under_the_events_directory_or_the_common_one() {
 fn the_project_is_the_one_around_a_scratch_repository() {
     let t = TempDir::new("layout-project");
     let root = t.path().canonicalize().unwrap();
-    let checkout = root.join("diagram");
+    let checkout = root.join("karo");
     let common = checkout.join(".git");
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");

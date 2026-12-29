@@ -21,11 +21,11 @@ use crate::tier::lines;
 // How many of its last runs a check's median is taken over.
 const LAST: usize = 20;
 
-// The words that a command which compiles, or runs crates' tests, holds one of: cargo itself, and the `l7r-gate` commands that start it.
+// The words that a command which compiles, or runs crates' tests, holds one of: cargo itself, and the `karo-gate` commands that start it.
 const COMPILING: [&str; 4] = ["cargo", "rust", "building-maps", "hamlet"];
 
 // The tool's launcher. Its text names cargo, but the tier's tree compiles no tool: it runs `develop`'s kept ones.
-const LAUNCHER: &str = "l7r-gate.sh";
+const LAUNCHER: &str = "karo-gate.sh";
 
 // A run's checks in their order.
 pub(super) struct Order {
@@ -72,7 +72,7 @@ fn median(own: &[Value], target: &str) -> f64 {
 
 // Whether the check `target` can compile, or run crates' tests, in `tree`.
 fn compiles(tree: &Path, target: &str) -> bool {
-    let printed = l7r_gate_core::spawn::output(command(tree, target).arg("-n"));
+    let printed = karo_gate_core::spawn::output(command(tree, target).arg("-n"));
     let Some(out) = printed.ok().filter(|o| o.status.success()) else {
         return true;
     };

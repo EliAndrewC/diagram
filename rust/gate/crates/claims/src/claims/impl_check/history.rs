@@ -60,7 +60,7 @@ fn walked(root: &Path, range: &str) -> Option<Vec<(String, String)>> {
 // What `git -C root args...` printed, or none where it failed.
 fn asked(root: &Path, args: &[&str]) -> Option<String> {
     let mut git = std::process::Command::new("git");
-    let done = l7r_os::spawn::output(git.arg("-C").arg(root).args(args)).ok()?;
+    let done = karo_os::spawn::output(git.arg("-C").arg(root).args(args)).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).into_owned();
     done.status.success().then_some(said)
 }

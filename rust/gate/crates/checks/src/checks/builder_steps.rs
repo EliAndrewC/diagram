@@ -31,16 +31,16 @@ mod should;
 mod worth;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
-const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD|told | --judge STEP adopt|refuse BY]\n";
+const USAGE: &str = "usage: karo-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD|told | --judge STEP adopt|refuse BY]\n";
 // The list, under the root.
 const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 // What opens the line of a fault that is filed and stops nobody; its JSON record follows, `step` and `what`.
 const FILED: &str = "check-builder-steps: TO FILE ";
 
-// `l7r-gate check builder-steps ...`.
+// `karo-gate check builder-steps ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let answer = match words.as_slice() {
         [root] => checked(Path::new(root)),
         [root, "--daily"] => return daily(Path::new(root), &now),
@@ -76,7 +76,7 @@ pub(super) fn told(root: &Path, since: &str, changed: &[(String, Option<String>)
 // The rows that the change since `since` has ask more than they did, and that a reader refused or their own figures do.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
 fn refused_told(root: &Path, since: &str) -> String {
-    let before = l7r_gate_core::record::repo::git_show(root, since, LIST);
+    let before = karo_gate_core::record::repo::git_show(root, since, LIST);
     let Some(before) = before.and_then(|t| list::parsed(&t)) else {
         return String::new();
     };
@@ -99,7 +99,7 @@ fn pages_told(root: &Path, since: &str, changed: &[(String, Option<String>)]) ->
         let old = from.as_ref().unwrap_or(page);
         // a document moved in from where no builder read it is new to them, whole
         let stood =
-            ran::is_read(old).then(|| l7r_gate_core::record::repo::git_show(root, since, old));
+            ran::is_read(old).then(|| karo_gate_core::record::repo::git_show(root, since, old));
         let was = stood.flatten().unwrap_or_default();
         list::told_of(&rows, page, &ran::page(&was), &ran::page(&now))
     });

@@ -1,10 +1,10 @@
 // The landing cohort, the seeds' standing and the seed report, on real repositories. Some tests here are parts of one story, kept
 // apart because each test must end within a tenth of a second and every git question takes part of it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::known::{baselines, newly_failing, seeds_named, standing};
@@ -59,7 +59,7 @@ fn rec(root: &Path, utc: &str, commit: &str, first: i64, bad: &[i64], fresh: i64
     let r = json!({"utc": utc, "commit": commit, "first_seed": first, "households": null, "seeds": all});
     put(
         root,
-        &format!(".git/l7r-records/cohort-log/2026{utc}-t.json"),
+        &format!(".git/karo-records/cohort-log/2026{utc}-t.json"),
         &r.to_string(),
     );
     r
@@ -196,13 +196,13 @@ fn the_rust_stage_gate_holds_every_engine_landing_and_the_port_switch_reads_it_a
     assert!(rust_refusal(&r)
         .unwrap()
         .starts_with("no Rust stage gate record"));
-    put(&root, ".git/l7r-records/rust-gate/failing.json", "[]\n");
+    put(&root, ".git/karo-records/rust-gate/failing.json", "[]\n");
     put(
         &root,
-        ".git/l7r-records/rust-gate/1.json",
+        ".git/karo-records/rust-gate/1.json",
         &json!({"engine": "K0", "failing": 0}).to_string(),
     );
-    put(&root, ".git/l7r-records/rust-gate/2.json", "not json");
+    put(&root, ".git/karo-records/rust-gate/2.json", "not json");
     assert!(rust_refusal(&r)
         .unwrap()
         .starts_with("no Rust stage gate record"));
@@ -217,16 +217,16 @@ fn a_failing_rust_stage_record_refuses_the_landing_and_is_read_as_a_rate() {
     let r = Repo::new(&root);
     commit(&root, "rust/phases/src/w.rs", "fn f() {}\n");
     let key = r.engine_key(None);
-    put(&root, ".git/l7r-records/rust-gate/failing.json", "[]\n");
+    put(&root, ".git/karo-records/rust-gate/failing.json", "[]\n");
     put(
         &root,
-        ".git/l7r-records/rust-gate/1.json",
+        ".git/karo-records/rust-gate/1.json",
         &json!({"engine": "K0", "failing": 0}).to_string(),
     );
-    put(&root, ".git/l7r-records/rust-gate/2.json", "not json");
+    put(&root, ".git/karo-records/rust-gate/2.json", "not json");
     put(
         &root,
-        ".git/l7r-records/rust-gate/3.json",
+        ".git/karo-records/rust-gate/3.json",
         &json!({"engine": r.engine_key(None), "failing": 2}).to_string(),
     );
     let key_now = r.engine_key(None);
@@ -251,26 +251,26 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
     let r = Repo::new(&root);
     commit(&root, "rust/phases/src/w.rs", "fn f() {}\n");
     let key = r.engine_key(None);
-    put(&root, ".git/l7r-records/rust-gate/failing.json", "[]\n");
+    put(&root, ".git/karo-records/rust-gate/failing.json", "[]\n");
     put(
         &root,
-        ".git/l7r-records/rust-gate/1.json",
+        ".git/karo-records/rust-gate/1.json",
         &json!({"engine": "K0", "failing": 0}).to_string(),
     );
-    put(&root, ".git/l7r-records/rust-gate/2.json", "not json");
+    put(&root, ".git/karo-records/rust-gate/2.json", "not json");
     put(
         &root,
-        ".git/l7r-records/rust-gate/3.json",
+        ".git/karo-records/rust-gate/3.json",
         &json!({"engine": key, "failing": 2}).to_string(),
     );
     assert!(rust_refusal(&r).unwrap().contains("2 failing seed(s)"));
-    l7r_os::testkit::knobs::write(&root, &json!({"port": {"state": "rust-only"}}).to_string());
+    karo_os::testkit::knobs::write(&root, &json!({"port": {"state": "rust-only"}}).to_string());
     let (refusals, notes) = check(&r);
     assert!(refusals.is_empty() && notes.iter().any(|n| n.contains("not a refusal")));
     assert_eq!(cli(&["rust-owed".to_owned()], &root).code, 1);
     put(
         &root,
-        ".git/l7r-records/rust-gate/4.json",
+        ".git/karo-records/rust-gate/4.json",
         &json!({"engine": key, "failing": 0}).to_string(),
     );
     assert_eq!(rust_refusal(&r), None);
@@ -280,17 +280,17 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
 fn a_malformed_port_entry_closes_to_the_committed_state() {
     let (root, ..) = work("port", Some("integrated"));
     assert_eq!(port_mode(&root), "integrated");
-    l7r_os::testkit::knobs::write(&root, "not json");
+    karo_os::testkit::knobs::write(&root, "not json");
     assert_eq!(port_mode(&root), "integrated");
-    l7r_os::testkit::knobs::write(&root, "[]");
+    karo_os::testkit::knobs::write(&root, "[]");
     assert_eq!(port_mode(&root), "integrated");
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {}}");
     assert_eq!(port_mode(&root), "rust-only");
-    l7r_os::testkit::knobs::write(&root, "{\"port\": {\"state\": \"maybe\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"port\": {\"state\": \"maybe\"}}");
     assert_eq!(port_mode(&root), "integrated");
     let bare = bare("portbare");
     assert_eq!(port_mode(&bare), "rust-only");
-    l7r_os::testkit::knobs::write(&bare, "not json");
+    karo_os::testkit::knobs::write(&bare, "not json");
     assert_eq!(port_mode(&bare), "rust-only");
 }
 
@@ -391,8 +391,8 @@ fn a_failing_seed_an_open_row_lists_is_named_and_a_closed_row_is_not() {
         &format!("{audit}/waves.json"),
         "{\"closed#row\": \"150\"}",
     );
-    put(&root, ".git/l7r-records/cohort-log/20261013T125506Z-x.json", &json!({"seeds": [{"seed": 10, "verdict": "fail"}, {"seed": 3, "verdict": "fail"}, {"seed": 7, "verdict": "pass"}]}).to_string());
-    put(&root, ".git/l7r-records/cohort-log/features.json", "{}");
+    put(&root, ".git/karo-records/cohort-log/20261013T125506Z-x.json", &json!({"seeds": [{"seed": 10, "verdict": "fail"}, {"seed": 3, "verdict": "fail"}, {"seed": 7, "verdict": "pass"}]}).to_string());
+    put(&root, ".git/karo-records/cohort-log/features.json", "{}");
     let got = say(&root, &["known", "--root", &root.display().to_string()]);
     assert!(got.stdout.contains("cohort: seed 10 is named by an open found row - settle#re-deal (E4); go to that row before probing"));
     assert!(got
@@ -467,7 +467,7 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
     assert_eq!(flag(&root).stdout, "");
     put(
         &root,
-        ".git/l7r-records/cohort-log/20261018T0000Z-x.json",
+        ".git/karo-records/cohort-log/20261018T0000Z-x.json",
         &json!({"utc": "u", "seeds": []}).to_string(),
     );
     assert_eq!(flag(&root).stdout, "");
@@ -476,14 +476,14 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
         .stdout
         .contains("rolled over an uncommitted engine diff"));
     let back: Value = serde_json::from_str(
-        &std::fs::read_to_string(root.join(".git/l7r-records/cohort-log/20261018T0000Z-x.json"))
+        &std::fs::read_to_string(root.join(".git/karo-records/cohort-log/20261018T0000Z-x.json"))
             .unwrap(),
     )
     .unwrap();
     assert_eq!(back["engine_diff"].as_str().unwrap().len(), 16);
     put(
         &root,
-        ".git/l7r-records/cohort-log/20261019T0000Z-y.json",
+        ".git/karo-records/cohort-log/20261019T0000Z-y.json",
         "not json",
     );
     assert_eq!(flag(&root).stdout, "");
@@ -525,7 +525,7 @@ fn the_room_table_renders_and_a_fit_failure_is_named() {
 #[test]
 fn the_seed_report_names_each_failure_the_span_and_the_rate() {
     let root = bare("seeds");
-    let log = ".git/l7r-records/cohort-log";
+    let log = ".git/karo-records/cohort-log";
     put(&root, &format!("{log}/features.json"), "{\"c1\": \"386\"}");
     put(&root, &format!("{log}/1.json"), &json!({"commit": "c1", "first_seed": 1, "seeds": [{"seed": 3, "failures": ["refused:Web[2]"]}, {"seed": 901, "failures": ["pinned_only"]}]}).to_string());
     put(&root, &format!("{log}/2.json"), &json!({"commit": "c2", "feature": "400", "first_seed": 1, "seeds": [{"seed": 5, "failures": ["refused:Web"]}, {"seed": 20000, "fresh": true, "failures": ["x"]}, {"seed": 20001, "fresh": true, "verdict": "pass"}]}).to_string());
@@ -646,7 +646,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
     git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
     let owed = |root: &Path| say(root, &["known"]).stdout;
     assert_eq!(owed(&root), "");
-    let log = ".git/l7r-records/cohort-log";
+    let log = ".git/karo-records/cohort-log";
     put(
         &root,
         &format!("{log}/20261017T1000Z-a.json"),

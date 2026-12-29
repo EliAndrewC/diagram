@@ -1,11 +1,11 @@
-// `l7r-gate builder-tree layout check [<step>]` (`make layout-check [STEP=]`): the check of the migration from the session clone to the
+// `karo-gate builder-tree layout check [<step>]` (`make layout-check [STEP=]`): the check of the migration from the session clone to the
 // develop branch layout, which writes nothing. For a step it prints every precondition with its state and, where it does not stand, its
 // fix; every action `make layout-move STEP=<step>` would take; and four places as they stand, whose contents the migration must not lose:
 // the lane's log, the pool's trees, the build caches keyed by a tree's name, and the hand-ins in flight. Exit 0 where every precondition
 // stands, 1 where one does not, 2 for a word it does not take.
 //
 // The step here is `trees`: the trees of [`ROLES`] made at `.worktrees/<role>` off the main checkout the resolver names
-// (`l7r_text::layout`), detached at the checkout's `origin/main`. Its preconditions: `origin/main` names a commit there; and, read from
+// (`karo_text::layout`), detached at the checkout's `origin/main`. Its preconditions: `origin/main` names a commit there; and, read from
 // it, `.worktrees/` is ignored, the cache sweep's rule that keeps the trees the checkout's registry names has landed, which its task's
 // ticked box says, and the migration's record, `migration.md`, states each tree's expected cold builds and disk, in a form this check
 // fixes and its fix states ([`stated`]). Last, nothing but the layout's own trees stands at those paths, so the move makes each at a
@@ -16,9 +16,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool;
-use l7r_text::layout::WORKTREES;
+use karo_gate_core::Reply;
+use karo_text::builder_pool;
+use karo_text::layout::WORKTREES;
 
 use super::{refused, Env, Pool};
 use crate::{git_out, reply};
@@ -44,7 +44,7 @@ pub(crate) const ROLES: &[&str] = &[
 const MAIN: &str = "origin/main";
 // The task whose tick says the cache sweep keeps the trees the checkout's registry names.
 const H3: &str = "T013";
-const USAGE: &str = "builder-tree: usage: l7r-gate builder-tree layout check|move|restore [trees|cutover|park] (make layout-check, layout-move, layout-restore [STEP=<step>]) - STEP is trees, cutover or park (463 D6)\n";
+const USAGE: &str = "builder-tree: usage: karo-gate builder-tree layout check|move|restore [trees|cutover|park] (make layout-check, layout-move, layout-restore [STEP=<step>]) - STEP is trees, cutover or park (463 D6)\n";
 
 // The migration's steps this command knows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -133,7 +133,7 @@ impl World {
 
     // The feature's directory at `origin/main`, from the root; its path among the open where it stands nowhere.
     fn feature_dir(&self) -> String {
-        l7r_records::features::spec_dir::rel_at(&self.checkout, MAIN, FEATURE)
+        karo_records::features::spec_dir::rel_at(&self.checkout, MAIN, FEATURE)
     }
 
     // A file's text at `origin/main` of the checkout; None where it is not there.
@@ -349,7 +349,7 @@ fn trees_actions(w: &World) -> Vec<String> {
 }
 
 fn lane_dir(w: &World) -> PathBuf {
-    w.common.join(l7r_text::names::LANE_DIR)
+    w.common.join(karo_text::names::LANE_DIR)
 }
 
 // The four places the migration must not lose, as they stand, one text each.
@@ -406,7 +406,7 @@ fn summed(name: &str, path: &Path) -> String {
         return format!("{name} 0 rows");
     }
     let rows = body.split(|b| *b == b'\n').count() - 1;
-    let sum = l7r_base::sha256::hex(&body);
+    let sum = karo_base::sha256::hex(&body);
     format!("{name} {rows} rows sha256 {}", &sum[..16])
 }
 
@@ -510,17 +510,17 @@ fn caches(w: &World) -> String {
     )
 }
 
-// Place 4: the refs under `refs/l7r` counted by kind, and the three branches' tips.
+// Place 4: the refs under `refs/karo` counted by kind, and the three branches' tips.
 fn hand_ins(w: &World) -> String {
     let refs = git_in(
         &w.common,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r"],
+        &["for-each-ref", "--format=%(refname)", "refs/karo"],
     )
     .unwrap_or_default();
     let mut kinds: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
     for r in refs.lines() {
         let kind = r
-            .trim_start_matches("refs/l7r/")
+            .trim_start_matches("refs/karo/")
             .split('/')
             .next()
             .unwrap_or_default();
@@ -539,7 +539,7 @@ fn hand_ins(w: &World) -> String {
         })
         .collect();
     format!(
-        "4 the hand-ins in flight: refs/l7r {}; {}",
+        "4 the hand-ins in flight: refs/karo {}; {}",
         if counted.is_empty() {
             "none".to_owned()
         } else {

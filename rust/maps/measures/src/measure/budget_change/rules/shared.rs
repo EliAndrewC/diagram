@@ -2,10 +2,10 @@
 // a change's words and re-pointing; an accept's audit and its hold of one counted figure to its budget. `rules.rs` asks each at a
 // hamlet stage's sizes, `sheets.rs` on a pool-sheet stage's sheets.
 
-use l7r_gate_core::spec_dir::resolve;
+use karo_gate_core::spec_dir::resolve;
 use std::path::Path;
 
-use l7r_text::pyjson::py_str;
+use karo_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::super::{fixed, verdict_of, LEEWAY, MISSED, R, RAISE_CAP, SOUND};

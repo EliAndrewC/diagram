@@ -1,7 +1,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::Edits;
 
@@ -30,9 +30,9 @@ fn a_tree_is_edited_by_one_write_of_the_index_however_many_directories_move() {
     let now = git(&root, &["rev-parse", "HEAD"]);
 
     let asked = Rc::new(RefCell::new(Vec::new()));
-    let before = l7r_os::spawn::answering(None);
+    let before = karo_os::spawn::answering(None);
     let (seen, held) = (Rc::clone(&asked), before.clone());
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd, input| {
+    karo_os::spawn::answering(Some(Rc::new(move |cmd, input| {
         // `git -C <tree> <what> ...`
         let what = cmd.get_args().nth(2).unwrap_or_default();
         seen.borrow_mut().push(what.to_string_lossy().into_owned());
@@ -49,7 +49,7 @@ fn a_tree_is_edited_by_one_write_of_the_index_however_many_directories_move() {
         .unwrap();
     edits.out("keep.md");
     let made = edits.made(&root, &was).unwrap();
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
 
     assert_eq!(put_in, ["new/a/1.md", "new/b/1.md"]);
     let listed = git(&root, &["ls-tree", "-r", "--name-only", &made]);

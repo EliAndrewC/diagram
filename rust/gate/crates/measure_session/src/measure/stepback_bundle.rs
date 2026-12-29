@@ -3,21 +3,21 @@
 // A look from outside at another session's hour finds loops, guards that misfire and slow steps which the working session cannot see
 // from inside. The reading is mechanical, so this module does it; the judging is the round arbiter's, on what this writes.
 //
-// It writes, under `/tmp/l7r-check/step-back-<feature>-<n>/`: `time.md` (where the hour went), `dispatches.md`, `refusals.md`,
+// It writes, under `/tmp/karo-check/step-back-<feature>-<n>/`: `time.md` (where the hour went), `dispatches.md`, `refusals.md`,
 // `task.md`, `words.md` (`stepback_bundle/words.rs`), `fix-yield.md` (`fix_yield.rs`) and `MANIFEST.md`, in that order, so an error
 // part-way leaves the files before it. The checkpoint's window and the repository's git directory come from the reviews crate.
 //
-// `l7r-gate measure step-back <trigger> [--root <clone>] [--transcript <jsonl>] [--since <ISO>] [--until <ISO>] [--out <dir>]`.
+// `karo-gate measure step-back <trigger> [--root <clone>] [--transcript <jsonl>] [--since <ISO>] [--until <ISO>] [--out <dir>]`.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_checkpoint::checkpoint;
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_reviews::reviews::{git as review_git, gitdir, py_path};
-use l7r_os::log::civil;
-use l7r_records::features::splitlines;
+use karo_gate_checkpoint::checkpoint;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_gate_reviews::reviews::{git as review_git, gitdir, py_path};
+use karo_os::log::civil;
+use karo_records::features::splitlines;
 use serde_json::{Map, Value};
 
 use super::events::{cmp_f, fixed, head, hhmm, or_text, py_str, ts, Raised, Tally};
@@ -36,7 +36,7 @@ pub struct Env {
     pub home: PathBuf,
     pub now: f64,
     // The environment the tree is read with, so that a test gives its own and no session's exports reach it; its path is not used.
-    pub base: l7r_text::env::Rooted,
+    pub base: karo_text::env::Rooted,
 }
 
 // A JSONL file's objects, its bytes that are not UTF-8 replaced; none where the path is no file.
@@ -389,7 +389,7 @@ fn time_md(records: &[Row], read: usize, since: f64, until: f64) -> Result<Strin
         let (long, cmd) = tools
             .longest
             .get(&k)
-            .ok_or_else(|| format!("KeyError: {}", l7r_text::py_text::repr(&k)))?;
+            .ok_or_else(|| format!("KeyError: {}", karo_text::py_text::repr(&k)))?;
         let count = tools.count.get(&k).copied().unwrap_or(0);
         rows.push(format!(
             "- {:5.1} min waited, {:.1} summed, x{count:<3} {k} (longest {} s: `{cmd}`)",
@@ -435,9 +435,9 @@ fn clone_sessions(
 ) -> Result<Vec<String>, Raised> {
     // every feature's log is read, not this feature's alone, so that no session of the clone in the window is left out
     match g {
-        Some(g) if g.join("l7r-events").is_dir() => {
+        Some(g) if g.join("karo-events").is_dir() => {
             let mut logs =
-                l7r_gate_core::measure::tool_inventory::ending(&g.join("l7r-events"), ".jsonl");
+                karo_gate_core::measure::tool_inventory::ending(&g.join("karo-events"), ".jsonl");
             logs.sort();
             let mut sids: Tally<String> = Tally::default();
             for p in logs {
@@ -457,7 +457,7 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
         super::events::read_text(&tasks)?;
     }
     // read whole, the tasks that are files of their own too
-    let text = l7r_records::features::task_view::open_tasks(dir);
+    let text = karo_records::features::task_view::open_tasks(dir);
     Ok(splitlines(&text)
         .into_iter()
         .filter(|l| l.starts_with("- [ ]"))
@@ -531,7 +531,7 @@ pub fn build(
     let feature = feature.rsplit_once('@').map_or(feature, |(f, _)| f);
     let g = gitdir(root);
     let events = match &g {
-        Some(g) => lines(&g.join("l7r-events").join(format!("{feature}.jsonl")))?,
+        Some(g) => lines(&g.join("karo-events").join(format!("{feature}.jsonl")))?,
         None => Vec::new(),
     };
     let sids = clone_sessions(g.as_deref(), &events, since, until)?;
@@ -558,7 +558,7 @@ pub fn build(
         ),
     )?;
     // where the feature's directory stands, open or closed
-    let home = l7r_records::features::spec_dir::dir(root, feature);
+    let home = karo_records::features::spec_dir::dir(root, feature);
     let open = open_tasks(&home)?;
     write(
         &out.join("task.md"),
@@ -601,7 +601,7 @@ fn replay_time(text: &str) -> Result<f64, Raised> {
     }
 }
 
-// `l7r-gate measure step-back <trigger> [--root R] [--transcript T] [--since S] [--until U] [--out O]`.
+// `karo-gate measure step-back <trigger> [--root R] [--transcript T] [--since S] [--until U] [--out O]`.
 #[must_use]
 pub fn cli(args: &[String], env: &Env) -> Reply {
     let specs = ["--root", "--transcript", "--since", "--until", "--out"].map(Spec::value);
@@ -629,7 +629,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         ),
         Err(why) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate measure step-back\n{why}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate measure step-back\n{why}\n"),
             1,
         ),
     }
@@ -645,7 +645,7 @@ fn checkpoint_since(state: &Map<String, Value>, now: f64) -> f64 {
 
 fn run(
     trigger: &str,
-    p: &l7r_gate_core::record::args::Parsed,
+    p: &karo_gate_core::record::args::Parsed,
     env: &Env,
 ) -> Result<PathBuf, Raised> {
     let given = p.text("--root", ".");
@@ -665,9 +665,9 @@ fn run(
         .map_or("", |(_, n)| n)
         .replace('@', "-");
     let out = match p.text("--out", "") {
-        // the bundles' root is core's: `/tmp/l7r-check`, and in a test build the run's own directory, so that a test of the default
+        // the bundles' root is core's: `/tmp/karo-check`, and in a test build the run's own directory, so that a test of the default
         // neither writes into the real root nor removes it
-        "" => l7r_gate_core::record::bundle::default_root().join(format!("step-back-{name}")),
+        "" => karo_gate_core::record::bundle::default_root().join(format!("step-back-{name}")),
         o => py_path(o),
     };
     let transcript = match p.text("--transcript", "") {
@@ -687,7 +687,7 @@ fn run(
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate measure step-back [--root ROOT] [--transcript TRANSCRIPT] [--since SINCE] [--until UNTIL] [--out OUT] trigger\nl7r-gate measure step-back: error: {why}\n"),
+        format!("usage: karo-gate measure step-back [--root ROOT] [--transcript TRANSCRIPT] [--since SINCE] [--until UNTIL] [--out OUT] trigger\nkaro-gate measure step-back: error: {why}\n"),
         2,
     )
 }

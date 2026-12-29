@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::{file, file_committed, onto};
@@ -13,13 +13,13 @@ use super::{World, UNSET};
 
 // The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
 fn lock_of(tree: &Path) -> PathBuf {
-    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-clone-commit.lock")
+    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("karo-clone-commit.lock")
 }
 
 // Whether another writer could take the tree's commit lock within `wait` seconds. A lock let go reads held a moment longer, while a
 // child another test's thread forked holds its file, so the ask after a filing waits; the ask inside one does not.
 fn free(tree: &Path, wait: f64) -> bool {
-    l7r_os::tool::flock_within(&lock_of(tree), wait)
+    karo_os::tool::flock_within(&lock_of(tree), wait)
         .unwrap()
         .is_some()
 }

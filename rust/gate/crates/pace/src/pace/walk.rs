@@ -17,8 +17,8 @@ use std::fs::File;
 use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
 use std::path::Path;
 
-use l7r_lane_facts::call_time::{builders_calls, no_step, span, text, Runs, MAKES};
-use l7r_os::iso::parse;
+use karo_lane_facts::call_time::{builders_calls, no_step, span, text, Runs, MAKES};
+use karo_os::iso::parse;
 use serde_json::{json, Value};
 
 use super::answers::is_id;

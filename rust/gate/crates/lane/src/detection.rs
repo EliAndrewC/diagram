@@ -1,6 +1,6 @@
 // THE OPEN DETECTION TASKS: a detection task is a gap found by hand that a tool should have caught, and it is to be worked at once. So
 // `make lane` lists on one line, with its age, each task filed with `make task-add DETECTION=1` (its name and filing time in
-// `l7r_lane::pool_hold::detection::FILE`) whose box `staging` does not show ticked. A box `staging` does not hold yet (a builder's filing
+// `karo_lane::pool_hold::detection::FILE`) whose box `staging` does not show ticked. A box `staging` does not hold yet (a builder's filing
 // before its hand-in, or any box in a repository with no `staging`) is listed as open.
 
 use std::fmt::Write as _;
@@ -10,8 +10,8 @@ use std::path::Path;
 // (epoch seconds); empty with none.
 #[must_use]
 pub fn status_line(common: &Path, cwd: &Path, now: f64) -> String {
-    let filed = l7r_lane::pool_hold::detection::filed(common);
-    let mut texts = l7r_records::features::tasks::TextsAt::new(cwd, "refs/heads/staging");
+    let filed = karo_lane::pool_hold::detection::filed(common);
+    let mut texts = karo_records::features::tasks::TextsAt::new(cwd, "refs/heads/staging");
     let keys: Vec<&str> = filed
         .keys()
         .filter_map(|n| n.split_once(' ').map(|(k, _)| k))
@@ -46,7 +46,7 @@ pub fn status_line(common: &Path, cwd: &Path, now: f64) -> String {
 
 // The age of a filing at `utc` at `now`: `<h> h <m> min`, `<m> min` under an hour, `age unread` where its time does not parse.
 fn age(utc: &str, now: f64) -> String {
-    let Some(at) = l7r_os::iso::parse(utc) else {
+    let Some(at) = karo_os::iso::parse(utc) else {
         return "age unread".to_owned();
     };
     #[expect(

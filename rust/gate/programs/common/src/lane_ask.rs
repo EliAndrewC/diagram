@@ -1,6 +1,6 @@
 // A LANE STEP ASKED THROUGH THE LAUNCHER: the task and land programs are built without the lane's crates, which are most of the gate's
 // lines, so that an edit of the lane does not rebuild them. Where a verb owes the lane a step (`LaneSteps` in each crate's
-// `lane_door.rs`) the program runs `l7r-gate lane-step <step> <reply file>` through the tree's launcher, the step's input as one JSON
+// `lane_door.rs`) the program runs `karo-gate lane-step <step> <reply file>` through the tree's launcher, the step's input as one JSON
 // object on its stdin and its reply written as one to the file; its stdout and stderr are the caller's, so what the lane says while it
 // works is seen as it is said. The lane's program (`rust/gate/programs/lane/src/lane_steps.rs`) answers each step.
 
@@ -8,15 +8,15 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use serde_json::{json, Value};
 
-// The launcher the step runs through, the one that serves (`l7r_os::kept_build`) the tree the program was started from (`L7R_GATE_TREE`, which the launcher sets on every
+// The launcher the step runs through, the one that serves (`karo_os::kept_build`) the tree the program was started from (`KARO_GATE_TREE`, which the launcher sets on every
 // exec), else the repository here.
 #[must_use]
 pub fn launcher() -> PathBuf {
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(l7r_gate_tree::top, PathBuf::from);
-    l7r_os::kept_build::launcher(&tree)
+    let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(karo_gate_tree::top, PathBuf::from);
+    karo_os::kept_build::launcher(&tree)
 }
 
 // The lane's step `step` asked with `input` from `cwd` through `launcher` (the tree's: [`launcher`]): the step's reply.
@@ -25,7 +25,7 @@ pub fn launcher() -> PathBuf {
 //
 // The line that says the step could not be asked, or answered no reply.
 pub fn ask(launcher: &Path, step: &str, input: &Value, cwd: &Path) -> Result<Reply, String> {
-    let dir = l7r_os::tempdir::TempDir::new("gate-lane-step");
+    let dir = karo_os::tempdir::TempDir::new("gate-lane-step");
     let file = dir.join("reply.json");
     let mut cmd = Command::new("bash");
     cmd.arg(launcher)
@@ -35,9 +35,9 @@ pub fn ask(launcher: &Path, step: &str, input: &Value, cwd: &Path) -> Result<Rep
         .stdin(Stdio::piped());
     let text = input.to_string();
     // a test answers the step here in place of a started launcher
-    let status = match l7r_os::spawn::answered(&cmd, &text) {
+    let status = match karo_os::spawn::answered(&cmd, &text) {
         Some(told) => Ok(told.status),
-        None => l7r_os::spawn::spawn(&mut cmd).and_then(|mut child| {
+        None => karo_os::spawn::spawn(&mut cmd).and_then(|mut child| {
             if let Some(mut stdin) = child.stdin.take() {
                 // a step that ends before reading its input is answered by its reply all the same
                 let _ = stdin.write_all(text.as_bytes());
@@ -65,7 +65,7 @@ pub fn ask(launcher: &Path, step: &str, input: &Value, cwd: &Path) -> Result<Rep
 
 // The line saying why a step went unanswered.
 fn said(why: &str) -> String {
-    format!("l7r-gate: {why} (499 T38)\n")
+    format!("karo-gate: {why} (499 T38)\n")
 }
 
 // A step that went unanswered (`why`, [`ask`]'s error) as the verb's refusal.

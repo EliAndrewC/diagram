@@ -77,7 +77,7 @@ fn a_phase_or_a_bgend_line_is_no_run_of_its_target() {
 #[test]
 fn a_layout_tree_reads_the_main_checkout_s_git_dir() {
     let d = crate::checks::scratch("ty-layout");
-    let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
+    let main = std::fs::canonicalize(d.path()).unwrap().join("karo");
     let common = main.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let tree = |at: &Path, id: &str| {

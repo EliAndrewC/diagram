@@ -1,6 +1,6 @@
 // The builders at work now, for the line's head. Of the pool's trees that a task holds (the lane's, the correctness tier's, the
 // coordinator's and the tools' trees are no builders' trees), it counts those that a live builder works in
-// (`l7r_queue::handout::idle::at_work`): a `claude` process in the tree or, for a builder inside a session's own process, a
+// (`karo_queue::handout::idle::at_work`): a `claude` process in the tree or, for a builder inside a session's own process, a
 // recent line of the event log that carries the tree, with no end of that builder recorded since. A recent line that only names
 // the tree, or some other process in it, does not count: a tree whose builder has stopped would then read as busy and hide that
 // it stands empty.
@@ -12,7 +12,7 @@
 // beside it ([`Active::empty_why`]). A tree whose builder ended with a question for the session (`orphan::asked`) is never empty, since the
 // session holds it: once the question has stood unanswered for [`ASKING_S`] it is named as waiting for an answer
 // ([`Active::asking`]), and until then the line leaves it out ([`Active::asked`]). Once the session has answered in a handoff
-// (`l7r_queue::handout::idle::answered`) nothing is owed any more: it waits to be taken up again. Left out of both is a tree whose brief is under way, and, unless its builder's end is
+// (`karo_queue::handout::idle::answered`) nothing is owed any more: it waits to be taken up again. Left out of both is a tree whose brief is under way, and, unless its builder's end is
 // recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being started.
 //
 // The builders that the lane's runners started for a repair are outside the builder count (`repairs::runner_held_for`), so they
@@ -24,13 +24,13 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_lane::lane_wake::{briefing, Reading};
-use l7r_queue::builder_queue::policy::early;
-use l7r_queue::builder_queue::repairs::{self, Repair};
-use l7r_queue::handout::idle::answered::answered;
-use l7r_queue::handout::idle::own_work::{self, Work};
-use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
-use l7r_text::builder_pool::Tree;
+use karo_lane::lane_wake::{briefing, Reading};
+use karo_queue::builder_queue::policy::early;
+use karo_queue::builder_queue::repairs::{self, Repair};
+use karo_queue::handout::idle::answered::answered;
+use karo_queue::handout::idle::own_work::{self, Work};
+use karo_queue::handout::idle::{at_work, held_idle_in, stopped};
+use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
 use super::why;
@@ -99,7 +99,7 @@ pub(super) fn count(
     named: &BTreeSet<String>,
 ) -> Active {
     let common = logs.common();
-    let mut held: Vec<Tree> = l7r_text::builder_pool::read(common)
+    let mut held: Vec<Tree> = karo_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free())
         .collect();
@@ -109,7 +109,7 @@ pub(super) fn count(
     }
     let ends: Vec<(PathBuf, Option<f64>)> = held_idle_in(common, proc, &held)
         .into_iter()
-        .map(|(t, at)| (t.tree.clone(), l7r_os::iso::parse(&at)))
+        .map(|(t, at)| (t.tree.clone(), karo_os::iso::parse(&at)))
         .collect();
     let ended: Vec<PathBuf> = ends.iter().map(|(t, _)| t.clone()).collect();
     let working: Vec<Tree> = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended)
@@ -128,18 +128,18 @@ pub(super) fn count(
         false
     });
     let briefs = briefs(common);
-    let on_hold = l7r_lane::pool_hold::read_at_work(common);
+    let on_hold = karo_lane::pool_hold::read_at_work(common);
     let idle =
         empty(&briefs, now, &ended, &held).filter(|t| !t.tasks.iter().any(|x| readied.contains(x)));
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
-    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let clone = karo_lane_facts::knobs::clone_of(common);
     let off = early::standing(common, &clone, secs);
     // PROCESS: STATUS_SEGMENT_KEPT.answered_waits
     let (waiting, empty): (Vec<&Tree>, Vec<&Tree>) =
         idle.partition(|t| orphan::on_hold(&on_hold, &off, &briefs, t));
     out.waiting = waiting.into_iter().map(name).collect();
-    let bound = asking_s(l7r_text::env::opt(ASKING_KNOB));
+    let bound = asking_s(karo_text::env::opt(ASKING_KNOB));
     // PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty
     for t in empty {
         let end = ends.iter().find(|(e, _)| *e == t.tree);
@@ -180,8 +180,8 @@ pub(super) fn name(t: &Tree) -> String {
 
 // The brief lines of the pool's log under `common`.
 fn briefs(common: &Path) -> Vec<Value> {
-    let log = common.join(l7r_text::names::POOL_LOG);
-    l7r_lane::lane_log::kept::lines_kept(&log, common, &["\"brief\""])
+    let log = common.join(karo_text::names::POOL_LOG);
+    karo_lane::lane_log::kept::lines_kept(&log, common, &["\"brief\""])
 }
 
 // The trees of `idle`, held with no builder at work, that stand empty at `now` by the pool's log's `briefs`: one whose
@@ -194,7 +194,7 @@ fn empty<'a>(
 ) -> impl Iterator<Item = &'a Tree> {
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let since = secs.unwrap_or_default().as_secs_f64() - stopped::GRACE_S;
-    let recent = move |utc: &str| l7r_os::iso::parse(utc).is_some_and(|at| at > since);
+    let recent = move |utc: &str| karo_os::iso::parse(utc).is_some_and(|at| at > since);
     idle.iter().filter(move |t| {
         let tree = t.tree.display().to_string();
         let mut own = briefs.iter().rev().filter(|l| l["tree"] == tree.as_str());

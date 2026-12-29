@@ -1,8 +1,8 @@
 // The filing is the one writer of a feature's roll-overs and of a tick's archive moves - on the commit `staging` takes, never in the clone
 // - so a `plan/<n>-` or `tasks/<n>-` part is never made on two sides.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_records::features::archive::MD_BOUND;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_records::features::archive::MD_BOUND;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

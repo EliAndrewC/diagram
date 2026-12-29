@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use crate::{cli, Ctx};
@@ -85,7 +85,7 @@ impl Fx {
                 // the status is read as a path, not by a program; `outputs` puts the `cmd` form back for the tests that need it
                 "extras": [{"name": "status", "path": "{WORLD}/status"}, {"name": "kept log", "path": "{WORLD}/server.log"}],
                 "env": {"ROOTDIR": "{ROOT}", "DROPPED": null},
-                "env_drop_prefixes": ["L7R_TEST_NEVER_"],
+                "env_drop_prefixes": ["KARO_TEST_NEVER_"],
                 "max_text_bytes": 1000,
                 "inputs": ["in1.txt"]
             },
@@ -109,7 +109,7 @@ impl Fx {
         p
     }
 
-    fn run(&self, v: &Value, flags: &[&str]) -> (l7r_gate_core::Reply, Value) {
+    fn run(&self, v: &Value, flags: &[&str]) -> (karo_gate_core::Reply, Value) {
         let file = self.cases_file(v);
         let mut args = vec![file.display().to_string()];
         args.extend(flags.iter().map(|f| (*f).to_owned()));
@@ -495,7 +495,7 @@ fn a_side_that_fails_to_run_is_reported_and_kept_nowhere() {
 fn a_side_that_outruns_its_timeout_is_stopped_and_named() {
     let fx = Fx::new();
     std::fs::create_dir_all(fx.root().join("quick")).unwrap();
-    l7r_gate_core::write_executable(&fx.root().join("quick/sleep"), "#!/bin/sh\n");
+    karo_gate_core::write_executable(&fx.root().join("quick/sleep"), "#!/bin/sh\n");
     let env = [("PATH".to_owned(), "/usr/bin:/bin".to_owned())];
     let slowest = (0..5)
         .map(|_| {
@@ -581,7 +581,7 @@ fn a_git_revision_fingerprints_a_side() {
     let fx = Fx::new();
     let repo = fx.root().join("repo");
     let git = |args: &[&str]| {
-        let said = l7r_os::testkit::git::run(&repo.to_string_lossy(), args);
+        let said = karo_os::testkit::git::run(&repo.to_string_lossy(), args);
         assert!(said.ok(), "{args:?}: {}", said.err);
     };
     std::fs::create_dir_all(&repo).unwrap();
@@ -872,11 +872,11 @@ fn a_bare_world_compares_everything_under_it() {
     assert_eq!(kept["result"]["files"]["out/a2/f"].as_str(), Some("two\n"));
     // a separator that can match nothing is passed over
     assert_eq!(
-        crate::norm::sorted("b\na", &l7r_text::regex::build("\n*").unwrap()),
+        crate::norm::sorted("b\na", &karo_text::regex::build("\n*").unwrap()),
         "a\nb"
     );
     assert_eq!(
-        crate::norm::sorted("ba", &l7r_text::regex::build("x").unwrap()),
+        crate::norm::sorted("ba", &karo_text::regex::build("x").unwrap()),
         "ba"
     );
 }

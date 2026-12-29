@@ -8,7 +8,7 @@
 //
 // A tool build is told short by the same rule, written again in shell (`_build_slot_said`, `scripts/hooks/lib/build-slot.sh`): change both.
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 const MANIFEST: &str = "rust/Cargo.toml";
 const CONFIG: &str = ".cargo/config.toml";

@@ -5,7 +5,7 @@ use super::{
     modals_at, modals_now, owed, parse_tags, Modal, RevReader,
 };
 use crate::record::testkit::{before_the_move, held, move_map_data, record, DRAWING, PAGE, WELL};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()

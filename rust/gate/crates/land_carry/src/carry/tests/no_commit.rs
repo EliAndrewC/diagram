@@ -65,7 +65,7 @@ fn a_commit_the_clone_holds_is_applied_by_its_sha_alone_and_its_done_ref_kept() 
     let (_dir, root, builder) = trees("apply-sha");
     commit(&builder, "T05: code", &[("rust/held.rs", "fn held() {}\n")]);
     let sha = head(&builder);
-    let kept = "refs/l7r/done/451-T05";
+    let kept = "refs/karo/done/451-T05";
     git(&root, &["update-ref", kept, &sha]);
     let base = head(&root);
     let said = cli(
@@ -458,7 +458,7 @@ fn a_stacked_apply_lays_a_second_commit_over_the_first_s_staged_paths() {
     assert_eq!(alone.code, 2);
     has(
         &alone.stderr,
-        "usage: l7r-gate land --carry [--no-commit [--stacked]]",
+        "usage: karo-gate land --carry [--no-commit [--stacked]]",
     );
 }
 
@@ -529,7 +529,7 @@ fn boxed(text: &str, id: &str) -> usize {
 fn re_applied(
     tag: &str,
     [parent, commit_text, base]: [&str; 3],
-) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
+) -> (karo_os::tempdir::TempDir, std::path::PathBuf, String) {
     let (dir, root, builder) = trees(tag);
     commit(&root, "the parent", &[(R70_TASKS, parent)]);
     git(&builder, &["merge", "-q", "--ff-only", "main"]);
@@ -629,7 +629,7 @@ const R105_T641: &str = "T641 [bugfix] flaky lane test runner::tests::a_staged_h
 
 // The clone stands at the parent's tasks.md, a builder commits the filing of T641 over it, and the clone moves on to T641 ticked and
 // archived. Returns the sha of the builder's commit.
-fn r105(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
+fn r105(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf, String) {
     let (dir, root, builder) = trees(tag);
     let parent = "# Tasks\n\n- [ ] T647 git starts still unretried\n      research: rendering\n";
     commit(
@@ -700,8 +700,8 @@ fn a_re_applied_change_revives_no_box_the_base_archived() {
 fn withdrawn(
     tag: &str,
     withdrawn_here: bool,
-) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
-    use l7r_gate_plan::plan::template::stubs;
+) -> (karo_os::tempdir::TempDir, std::path::PathBuf, String) {
+    use karo_gate_plan::plan::template::stubs;
     let (dir, root, builder) = trees(tag);
     let plan_md = R70_TASKS.replace("tasks.md", "plan.md");
     let (parent, plan) = (boxes(&["66"], &[]), "# Plan\n\n".to_owned());

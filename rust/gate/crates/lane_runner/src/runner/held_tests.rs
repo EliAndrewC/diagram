@@ -57,8 +57,8 @@ fn held_until_landed(common: &Path, held: &[(&str, Value)], state: &BatchState) 
 
 #[test]
 fn a_batch_awaiting_its_tier_review_keeps_the_runner_until_it_closes() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-held-review");
-    let owed = json!({"batch": "lane-5", "line": "waits", l7r_lane::lane_log::REVIEW_FIELD: "/r/lane-5.md"});
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-held-review");
+    let owed = json!({"batch": "lane-5", "line": "waits", karo_lane::lane_log::REVIEW_FIELD: "/r/lane-5.md"});
     let (stopped, steps) = held_until_landed(dir.path(), &[("owed", owed)], &BatchState::Reviewing);
     // The clock was held to the tick before the one that landed the batch (t = 1050), and ran 30 s from there: the stop is at 1070,
     // not 1030.
@@ -68,7 +68,7 @@ fn a_batch_awaiting_its_tier_review_keeps_the_runner_until_it_closes() {
 
 #[test]
 fn a_batch_awaiting_its_fix_up_keeps_the_runner_until_it_closes() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-held-fixup");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-held-fixup");
     let asked = json!({"batch": "lane-5", "n": 1, "repair": "r1", "units": ["u lint"]});
     let (stopped, steps) = held_until_landed(dir.path(), &[("fixup", asked)], &BatchState::Fixing);
     assert!((stopped - 1070.0).abs() < 1e-9, "stopped at {stopped}");

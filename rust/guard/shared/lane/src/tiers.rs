@@ -1,9 +1,9 @@
 // The tiers' knobs past the few a guard below this crate reads: each one's name and reading, the set, and the list `make tiers`
-// shows. The reading itself, of any knob, is [`l7r_lane_facts::knobs`]: the coordinator's tree's record, never a tree's own checkout
+// shows. The reading itself, of any knob, is [`karo_lane_facts::knobs`]: the coordinator's tree's record, never a tree's own checkout
 // and never the environment.
 //
 // A new knob is a row of `.settings/knobs.json`, and its name stands where it is read, as the text handed to
-// [`l7r_lane_facts::knobs::value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
+// [`karo_lane_facts::knobs::value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
 //
 // Knobs have audit entries under
 // `docs/process/audits/`.
@@ -12,9 +12,9 @@ use std::path::Path;
 
 use serde_json::{json, Map, Value};
 
-use l7r_lane_facts::knobs::list;
-use l7r_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knob, Knobs};
-use l7r_text::settings_file::{self, SWITCHES};
+use karo_lane_facts::knobs::list;
+use karo_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knob, Knobs};
+use karo_text::settings_file::{self, SWITCHES};
 
 // The correctness tier's checks.
 pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
@@ -149,7 +149,7 @@ pub fn research_trees(common: &Path) -> usize {
     count(common, RESEARCH_TREES, 3)
 }
 
-// The memory a builder's start asks in the clone of `common` (`l7r_gate_memory::mem_limit::start_room`): the MiB free under the
+// The memory a builder's start asks in the clone of `common` (`karo_gate_memory::mem_limit::start_room`): the MiB free under the
 // container's limit, and the percent of the last minute stalled past which none starts. Where the record does not read, they are
 // [`START_ROOM_MIB_UNREAD`] and [`START_STALL_PCT_UNREAD`].
 #[must_use]
@@ -226,13 +226,13 @@ pub fn builders_at(at: &Path) -> Option<usize> {
 // PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
 #[must_use]
 pub fn lights(common: &Path) -> usize {
-    count(common, BUILDERS_LIGHT, l7r_text::builder_pool::LIGHT)
+    count(common, BUILDERS_LIGHT, karo_text::builder_pool::LIGHT)
 }
 
 // [`lights`] in the clone holding `at`, any tree of it; the default where `at` is in no git tree.
 #[must_use]
 pub fn lights_at(at: &Path) -> usize {
-    common_of(at).map_or(l7r_text::builder_pool::LIGHT, |common| lights(&common))
+    common_of(at).map_or(karo_text::builder_pool::LIGHT, |common| lights(&common))
 }
 
 // The pool's spare trees ([`TREE_SPARE`]) recorded in the clone holding `at`, read as [`builders_at`] reads its count: None where

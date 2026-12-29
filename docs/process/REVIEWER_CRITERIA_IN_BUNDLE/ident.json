@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs, in l7r-gate check process-idents, for an entry's agent and criterion"
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/criteria.rs, in karo-gate check process-idents, for an entry's agent and criterion"
     },
     {
       "kind": "tool",

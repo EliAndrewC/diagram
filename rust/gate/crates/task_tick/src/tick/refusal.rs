@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::plan_text::task_sections;
-use l7r_text::py_text::{split, strip};
-use l7r_text::pyjson::py_str;
+use karo_os::plan_text::task_sections;
+use karo_text::py_text::{split, strip};
+use karo_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::{spec_dir, Raise};
@@ -22,7 +22,7 @@ static LANDED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\blanded\b"));
 // What lands beside every run and moves on its own, in append-only rows, so it is never compared with main: the review ledger's month
 // files.
 fn rider(f: &str) -> bool {
-    l7r_records::ledger::folder::is_ledger(f)
+    karo_records::ledger::folder::is_ledger(f)
 }
 
 // One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once where the
@@ -38,12 +38,12 @@ pub struct Ask<'a> {
     pub landing: Vec<String>,
     // The landing's tasks of every feature, each named with its feature; empty outside a landing of several, where `landing` is all of it.
     // A fix pending on another feature's task for this feature's ruling, carried by the landing, holds none of `landing` either.
-    pub batch: Vec<l7r_gate_reviews::reviews::closing::landing::Ticked>,
+    pub batch: Vec<karo_gate_reviews::reviews::closing::landing::Ticked>,
     // What the process's environment says, kept for the event log's line of a task built inside another.
     pub env: Env<'a>,
     // The part of the plan's judgment that is the same for every task, kept across the tasks of one first pass ([`super::checks`]). None
     // for a tick, which writes what the judgment reads.
-    pub shared: Option<&'a l7r_gate_plan::plan::Shared>,
+    pub shared: Option<&'a karo_gate_plan::plan::Shared>,
     // What the project says of the task's boxes, where a first pass has asked it already. None asks it.
     pub boxes: Option<&'a crate::project::Boxes>,
     // Whether the task's plan section is owed at this ask ([`Section`]): always at a tick and a landing.
@@ -111,11 +111,11 @@ impl<'a> Ask<'a> {
 }
 
 // What the process's environment says of a name.
-pub use l7r_gate_task_base::place::Env;
+pub use karo_gate_task_base::place::Env;
 
 // The feature directory's state, by `make open-features`'s one rule.
 pub(crate) fn state(d: &Path) -> Result<String, String> {
-    l7r_records::features::state(d).map_err(|why| format!("open-features: {}: {why}", d.display()))
+    karo_records::features::state(d).map_err(|why| format!("open-features: {}: {why}", d.display()))
 }
 
 // PROCESS: LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks
@@ -155,7 +155,7 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
 }
 
 // Why `task` of the feature at `d` may not be ticked, or "": the lane ejected its newest hand-in (the pool's log, `builder-pool.log` of
-// `root`'s git common directory, read against the lane's by `l7r_lane::lane_log::ejected_task`). Under the staged setting the revert keeps
+// `root`'s git common directory, read against the lane's by `karo_lane::lane_log::ejected_task`). Under the staged setting the revert keeps
 // the change's record, so its plan section and box reach `develop` and main while its code does not. A later hand-in of the task, its
 // repair's, answers it.
 //
@@ -178,31 +178,31 @@ pub(crate) fn ejected_refusal(
             return format!("{task}'s hand-in cannot be read against the lane's log, so whether the lane ejected it is unknown - run this again: {why}")
         }
     };
-    let pool = l7r_lane::lane_log::kept::hand_in_lines(&common);
-    let lane = l7r_lane::lane_log::kept::fate_lines(&common);
+    let pool = karo_lane::lane_log::kept::hand_in_lines(&common);
+    let lane = karo_lane::lane_log::kept::fate_lines(&common);
     if pool.is_empty() || lane.is_empty() {
         return String::new();
     }
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let key = l7r_text::names::key_of(&name);
-    let all = l7r_lane::lane_log::hand_ins(&pool);
-    let Some((h, repair)) = l7r_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
+    let key = karo_text::names::key_of(&name);
+    let all = karo_lane::lane_log::hand_ins(&pool);
+    let Some((h, repair)) = karo_lane::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();
     };
     // a repair answered as moot by `make repair-moot`, its change already landed, owes no hand-in
-    if l7r_lane::lane_log::mooted(&pool, &repair).is_some() {
+    if karo_lane::lane_log::mooted(&pool, &repair).is_some() {
         return String::new();
     }
     // the hand-in is the repair's own, its tree briefed for it
     if !repair.is_empty() && repair_of_hand_in == Some(repair.as_str()) {
         return String::new();
     }
-    // a repair whose done commit is on `develop` (`l7r_os::work_base`) is answered. An integrate repair can be answered only so, since it hands nothing in to
+    // a repair whose done commit is on `develop` (`karo_os::work_base`) is answered. An integrate repair can be answered only so, since it hands nothing in to
     // the lane
-    let develop = l7r_os::work_base::of(root);
+    let develop = karo_os::work_base::of(root);
     let landed =
         |c: &str| crate::git(root, &["merge-base", "--is-ancestor", c, develop]).0 == Some(0);
-    if l7r_lane::lane_log::answered_on_main(&pool, &repair, landed) {
+    if karo_lane::lane_log::answered_on_main(&pool, &repair, landed) {
         return String::new();
     }
     let short = h.commit.get(..10).unwrap_or(&h.commit);
@@ -212,11 +212,11 @@ pub(crate) fn ejected_refusal(
             "{said} its repair's hand-in landing: make builder-next names the repair to hand out"
         );
     }
-    let kind = l7r_queue::builder_queue::repairs::open(&common)
+    let kind = karo_queue::builder_queue::repairs::open(&common)
         .into_iter()
         .find(|r| r.id == repair)
         .map_or_else(|| "fix".to_owned(), |r| r.kind);
-    format!("{said} its repair {repair}'s hand-in landing, a hand-in from a tree whose last brief names REPAIR={repair}: brief the tree holding {key} {task} for it (make builder-brief T={task} F={key} KIND={kind} REPAIR={repair}; where no tree holds it, make builder-next hands one out), carry in the work a stopped hand-in kept at refs/l7r/hand-in/{key}-{task}, then make builder-done T={task} F={key} MSG=... from that tree")
+    format!("{said} its repair {repair}'s hand-in landing, a hand-in from a tree whose last brief names REPAIR={repair}: brief the tree holding {key} {task} for it (make builder-brief T={task} F={key} KIND={kind} REPAIR={repair}; where no tree holds it, make builder-next hands one out), carry in the work a stopped hand-in kept at refs/karo/hand-in/{key}-{task}, then make builder-done T={task} F={key} MSG=... from that tree")
 }
 
 // A JSON value's truth, as Python's `bool()` reads it.
@@ -283,7 +283,7 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
             ))
         }
     };
-    if common.is_empty() || !l7r_os::work_base::tiered(Path::new(&common)) {
+    if common.is_empty() || !karo_os::work_base::tiered(Path::new(&common)) {
         return None;
     }
     let (_, branch) = git(root, &["symbolic-ref", "-q", "--short", "HEAD"]);
@@ -296,25 +296,25 @@ pub(crate) fn on_main(root: &Path) -> Option<String> {
     ))
 }
 
-// Does `f` differ from what has landed: from the branch landed work stands on (`l7r_os::work_base`) and from main, where `make
+// Does `f` differ from what has landed: from the branch landed work stands on (`karo_os::work_base`) and from main, where `make
 // land-tooling` puts it (`git diff --quiet` exits nonzero)?
 fn unlanded(root: &Path, f: &str) -> bool {
-    [l7r_os::work_base::of(root), l7r_os::work_base::MAIN]
+    [karo_os::work_base::of(root), karo_os::work_base::MAIN]
         .iter()
         .all(|branch| git(root, &["diff", "--quiet", branch, "--", f]).0 != Some(0))
 }
 
 // The files of this task's own commits that HEAD holds and the branch landed work stands on does not, one a line. A commit is the task's own where it is
-// the one the task's done ref (`refs/l7r/done/<key>-<task>`) or a task branch naming it points at, or names the feature's key and the task
+// the one the task's done ref (`refs/karo/done/<key>-<task>`) or a task branch naming it points at, or names the feature's key and the task
 // in its subject; one whose patch that branch already has is left out (`--cherry-pick`).
 //
 // The whole of the range would not do: under the staged tiers the coordinator's clone stands at `staging`'s tip, ahead of `develop` by
 // other tasks' hand-ins, and a tick would be refused over their files.
 fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
-    let key = l7r_gate_task_base::place::feature_key(feature);
+    let key = karo_gate_task_base::place::feature_key(feature);
     // its done ref's commit and that of each task branch naming it; refs that cannot be read give none
     let name = format!("{key}-{task}");
-    let done: Vec<String> = l7r_lane::task_refs::read(root)
+    let done: Vec<String> = karo_lane::task_refs::read(root)
         .unwrap_or_default()
         .into_iter()
         .filter(|r| r.name == name)
@@ -334,7 +334,7 @@ fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
             "--cherry-pick",
             "--right-only",
             "--format=%H %s",
-            &format!("{}...HEAD", l7r_os::work_base::of(root)),
+            &format!("{}...HEAD", karo_os::work_base::of(root)),
         ],
     );
     let mut files = String::new();
@@ -359,7 +359,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     let log = (!gd.is_empty()).then(|| PathBuf::from(&gd).join("land-tooling.jsonl"));
     let mut every: Vec<Value> = Vec::new();
     if let Some(log) = log.filter(|l| l.is_file()) {
-        for line in l7r_records::features::splitlines(&read_strict(&log)?) {
+        for line in karo_records::features::splitlines(&read_strict(&log)?) {
             if let Ok(v) = serde_json::from_str::<Value>(line) {
                 every.push(v);
             }
@@ -386,13 +386,13 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
                     && !f.starts_with("dev/")
                     && !f.starts_with("docs/process/")
                     && !f.starts_with("docs/records/")
-                    && !l7r_text::logs_dir::holds(f)
+                    && !karo_text::logs_dir::holds(f)
                     && unlanded(root, f)
             })
             .collect();
         off.sort_unstable();
         off.dedup();
-        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on {} - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick", l7r_os::work_base::word(l7r_os::work_base::of(root)))));
+        return Ok(off.first().map_or(String::new(), |f| format!("the NOTE says landed, but {f} is committed here and not on {} - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick", karo_os::work_base::word(karo_os::work_base::of(root)))));
     };
     let mut last = &every[at];
     // a later run of the same files lands them, whichever task was active when it ran
@@ -421,7 +421,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
         ));
     }
     Ok(off.first().map_or(String::new(), |f| {
-        format!("the NOTE says landed, but {f} differs from {} - land it (make land-tooling FILES=...), then tick", l7r_os::work_base::word(l7r_os::work_base::of(root)))
+        format!("the NOTE says landed, but {f} differs from {} - land it (make land-tooling FILES=...), then tick", karo_os::work_base::word(karo_os::work_base::of(root)))
     }))
 }
 
@@ -429,7 +429,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
 // the host's section has no current CLEAR verdict, or the host is neither in this landing nor ticked.
 fn inside_refusal(
     ask: &Ask,
-    host: &l7r_gate_plan::plan::Host,
+    host: &karo_gate_plan::plan::Host,
     tasks: &str,
     plan: &str,
 ) -> Raise<String> {
@@ -437,21 +437,21 @@ fn inside_refusal(
     let name = ask.dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     let mut whys = Vec::new();
-    if !l7r_gate_plan::plan::filed::unworked(ask.dir, plan, task) {
+    if !karo_gate_plan::plan::filed::unworked(ask.dir, plan, task) {
         whys.push(format!("its own plan section has been filled in, and a section somebody filled is a decision its host's review never read - decide it on its own and drop the `Built here: {task}` line from {h}'s section, or put back its template or the text it was filed with"));
     }
     // past the builder's review tier no section owes a verdict, since the tier's batched review reads the host's work; the tier is the one
     // the host's brief carried. A procedure host never has a verdict: its close-out row, asked in its place by [`refusal`], stands for it
     if !host.clear
-        && !l7r_gate_plan::plan::replaces_plan_review(ask.dir, h)
+        && !karo_gate_plan::plan::replaces_plan_review(ask.dir, h)
         && super::briefed::tier(ask.root, ask.dir, h).at_builder()
     {
         whys.push(format!("{h}'s section carries no current CLEAR verdict - make decide F={number} T={h}, then its plan review"));
     }
     let line = super::text::task_line("[xX]", h);
     let ticked = tasks.lines().any(|l| line.is_match(l).unwrap_or(false))
-        || l7r_records::features::tasks::archived(
-            &l7r_records::features::tasks::done_text(ask.dir)?,
+        || karo_records::features::tasks::archived(
+            &karo_records::features::tasks::done_text(ask.dir)?,
             h,
         );
     if !ticked && !ask.landing.iter().any(|t| t == h) {
@@ -488,28 +488,28 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // a task built inside another's section is judged by its host's: the plan gate is asked of the host, and the host's Approach, not a
     // block of its own, must answer for it; [`inside_refusal`] is asked beside the rest
     // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
-    let host = l7r_gate_plan::plan::built_inside(dir, task);
+    let host = karo_gate_plan::plan::built_inside(dir, task);
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
     // the plan gate's ask of the task, and its Approach block's, are put off where its section is owed later. They are not asked either at
     // a review tier past the builder's, where no task owes a section and the tier's batched review stands in their place
-    // (`l7r_gate_plan::plan::tier_review_owed`). The tier is the one the task's brief carried, not the one in force now
+    // (`karo_gate_plan::plan::tier_review_owed`). The tier is the one the task's brief carried, not the one in force now
     // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
     let later =
         ask.section == Section::Closing || !super::briefed::tier(root, dir, gated).at_builder();
     // a task whose procedure replaces the plan review is held on its close-out record at every tier, asked here in place of the plan gate
     // and its Approach block, but not at a hand-in, which comes before the close-out. A task built inside such a task's section is held on
     // its host's close-out row, which stands for the CLEAR verdict a procedure task never has
-    let closing = if l7r_gate_plan::plan::replaces_plan_review(dir, task) {
+    let closing = if karo_gate_plan::plan::replaces_plan_review(dir, task) {
         Some(task)
     } else {
-        Some(gated).filter(|h| *h != task && l7r_gate_plan::plan::replaces_plan_review(dir, h))
+        Some(gated).filter(|h| *h != task && karo_gate_plan::plan::replaces_plan_review(dir, h))
     };
     let procedure = closing.is_some();
     // PLAN_REVIEW_OK opens it as it opens any row the gate holds, and is recorded
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = if procedure {
         if ask.section == Section::Owed {
-            l7r_gate_plan::plan::procedure_gate_in(
+            karo_gate_plan::plan::procedure_gate_in(
                 dir,
                 root,
                 ask.escaped.as_deref(),
@@ -521,15 +521,15 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     } else if later {
         (true, String::new())
     } else {
-        l7r_gate_plan::plan::tick_gate_in(dir, root, ask.escaped.as_deref(), gated, ask.shared)
+        karo_gate_plan::plan::tick_gate_in(dir, root, ask.escaped.as_deref(), gated, ask.shared)
     };
     let plan = dir.join("plan.md");
     // the whole plan, its rolled-over parts too: a section in a part is the task's section, and so is the text of a task's own file
-    let plan_text = if l7r_records::features::spec_dir::has_plan(dir) {
+    let plan_text = if karo_records::features::spec_dir::has_plan(dir) {
         if plan.is_file() {
             read_strict(&plan)?;
         }
-        l7r_records::features::archive::plan_parts::full(dir)
+        karo_records::features::archive::plan_parts::full(dir)
     } else {
         String::new()
     };
@@ -540,7 +540,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     let small = !procedure && ask.changed.is_some() && {
         let own = || sections.get(task).map_or("", String::as_str);
         let planned = host.as_ref().map_or_else(own, |h| h.section.as_str());
-        l7r_gate_plan::plan::small_change(root, planned)
+        karo_gate_plan::plan::small_change(root, planned)
     };
     let section = sections.remove(task);
     let mut whys: Vec<String> = (!permitted)
@@ -548,7 +548,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         .into_iter()
         .collect();
     // the whole open tasks, and the standalone ones, which have no list
-    let text = if l7r_records::features::spec_dir::has_tasks(dir) {
+    let text = if karo_records::features::spec_dir::has_tasks(dir) {
         crate::open_tasks::whole(dir)?
     } else {
         String::new()
@@ -566,11 +566,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         // an open tooling fix holds the tick, but not one landing with this landing's tasks, nor one being worked that this task has no
         // part in; then the hourly checkpoint
         {
-            use l7r_gate_reviews::reviews::closing::landing;
+            use karo_gate_reviews::reviews::closing::landing;
             let all = [landing::of(dir, &ask.landing), ask.batch.clone()].concat();
             landing::fix_hold_landing(dir, root, &all, &[task.to_owned()])
         },
-        l7r_gate_checkpoint::checkpoint::hold(root, None),
+        karo_gate_checkpoint::checkpoint::hold(root, None),
         // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
         // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
         // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
@@ -581,7 +581,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         } else {
             let inside = host.as_ref().map(|h| h.task.as_str());
             let part_a = !(later || procedure || small);
-            l7r_gate_plan::plan::approach_refusal(dir, root, task, inside, part_a)
+            karo_gate_plan::plan::approach_refusal(dir, root, task, inside, part_a)
                 .unwrap_or_default()
         },
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
@@ -591,11 +591,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         if ask.section == Section::Closing && !procedure {
             String::new()
         } else {
-            use l7r_gate_plan::plan::questions::{aims_refusal, refusal};
+            use karo_gate_plan::plan::questions::{aims_refusal, refusal};
             let inside = host.as_ref().map(|h| h.task.as_str());
             let of = if small { aims_refusal } else { refusal };
             let why = of(dir, task, inside, true).unwrap_or_default();
-            l7r_gate_plan::plan::speed_aims::note_stop(root, dir, task, inside, &why);
+            karo_gate_plan::plan::speed_aims::note_stop(root, dir, task, inside, &why);
             why
         },
         match &host {

@@ -10,7 +10,7 @@ use super::book::tier::{CHECK_TIER, TIER};
 use super::book::{is_tier, Batch, Cell, Key, Ledger, Pick};
 use super::cross::{self, Cross};
 use super::{is_gm, landing_side, m, pct, sums, tables, total, Sides};
-use l7r_gate_core::scatter;
+use karo_gate_core::scatter;
 
 // The window's categories over the cells `pick` takes, largest first.
 pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(String, Cell)> {

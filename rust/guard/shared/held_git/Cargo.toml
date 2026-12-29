@@ -1,31 +1,31 @@
 # Git in memory for the tests of the guards and of the gate (491 T37): a repository whose commits, refs and index are values, held to the
 # real git's answers by its own tests. Named by test programs alone: a
-# library asks it through `l7r_git_seam`, so an edit here compiles no library again (S2363).
+# library asks it through `karo_git_seam`, so an edit here compiles no library again (S2363).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines
 [package]
-name = "l7r_held_git"
+name = "karo_held_git"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "l7r_held_git"
+name = "karo_held_git"
 
 [dependencies]
 # the patterns of `grep -E` and of a log's `--grep`, the engine the tools read theirs by
 fancy-regex = { workspace = true }
 # where it gives its answers
-l7r_git_seam = { path = "../git_seam" }
+karo_git_seam = { path = "../git_seam" }
 
 # the tests alone: the scratch directory, and the real git its answers are held to
 [dev-dependencies]
 # `default` on, as the crates built beside this one have it, so one build serves both (S1652)
 memchr = "2"
-l7r_text = { path = "../text" }
-l7r_os = { path = "../os", features = ["testkit"] }
+karo_text = { path = "../text" }
+karo_os = { path = "../os", features = ["testkit"] }
 
-# `l7r_os`'s SHA-1, one file compiled into both
-[package.metadata.l7r]
+# `karo_os`'s SHA-1, one file compiled into both
+[package.metadata.karo]
 reads = ["rust/guard/shared/os/src/sha1.rs"]
 
 [lints.clippy]

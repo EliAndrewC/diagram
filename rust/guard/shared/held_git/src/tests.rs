@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::{Held, TempDir};
+use karo_os::tempdir::{Held, TempDir};
 
 use super::{answer, dated, given, mirrored, output, run, sharing, stage};
 

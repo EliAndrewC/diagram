@@ -3,11 +3,11 @@
 // because the gate's crates may not depend on the guard's binary, and a second copy there would drift from this one.
 
 use fancy_regex::Regex;
-use l7r_project::Kept;
-use l7r_text::regex::Lazy;
+use karo_project::Kept;
+use karo_text::regex::Lazy;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Every edit and read asks these of its path, so each is built only for a path that could match.
@@ -20,12 +20,12 @@ static HELD_SUITE: Lazy = Lazy::new(
     || re(r"/tests/hooks/test-.*-hooks\.sh$"),
 );
 // The guards' own sources: every file under the `src/` of a crate of `rust/guard/`, data files included, but the test files; each
-// crate's manifest; the two dispatcher scripts; and `l7r-hook`, the launcher that every hook entry of the settings calls.
+// crate's manifest; the two dispatcher scripts; and `karo-hook`, the launcher that every hook entry of the settings calls.
 static GUARD_SOURCE: Lazy = Lazy::new(
-    |f| f.contains("/rust/guard/") || f.contains("/scripts/hooks/l7r-"),
+    |f| f.contains("/rust/guard/") || f.contains("/scripts/hooks/karo-"),
     || {
         re(
-            r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-kept\.sh|l7r-hook))$",
+            r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:karo-guard\.sh|karo-kept\.sh|karo-hook))$",
         )
     },
 );
@@ -36,8 +36,8 @@ static GUARD_TEST: Lazy = Lazy::new(
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs`, nor a file under a `tests/`
-// directory, unless its path holds a space after `/tests/`), such a crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`,
-// `scripts/hooks/l7r-kept.sh`, `scripts/hooks/l7r-hook`.
+// directory, unless its path holds a space after `/tests/`), such a crate's `Cargo.toml`, `scripts/hooks/karo-guard.sh`,
+// `scripts/hooks/karo-kept.sh`, `scripts/hooks/karo-hook`.
 #[must_use]
 pub fn source(file: &str) -> bool {
     (GUARD_SOURCE.is_match(file) || projects_own(file)) && !GUARD_TEST.is_match(file)
@@ -46,13 +46,13 @@ pub fn source(file: &str) -> bool {
 // The folder of the project's own guards, which its names give.
 #[must_use]
 pub fn own_folder() -> Option<&'static str> {
-    l7r_project::here().folder("guards")
+    karo_project::here().folder("guards")
 }
 
 // The folders whose sources are held as guards: the project's own guards, and the libraries they judge by, which its names list. A rule
 // that a guard refuses by could else be loosened there with no reason stated.
 pub fn own_folders() -> impl Iterator<Item = &'static str> {
-    let libraries = l7r_project::here().list("guard-libraries");
+    let libraries = karo_project::here().list("guard-libraries");
     own_folder().into_iter().chain(libraries)
 }
 
@@ -68,13 +68,16 @@ fn projects_own(file: &str) -> bool {
 // Whether `file` is the project's table of time budgets, by any path it has had.
 #[must_use]
 pub fn budgets(file: &str) -> bool {
-    budgets_name().is_some_and(|name| l7r_text::settings_dir::is_file(file, name))
+    budgets_name().is_some_and(|name| karo_text::settings_dir::is_file(file, name))
 }
 
 // The file name of that table; none for a project that names no table.
 #[must_use]
 pub fn budgets_name() -> Option<&'static str> {
-    l7r_project::here().file("budget-table")?.rsplit('/').next()
+    karo_project::here()
+        .file("budget-table")?
+        .rsplit('/')
+        .next()
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
@@ -82,7 +85,7 @@ pub fn budgets_name() -> Option<&'static str> {
 // within a tree is asked with a leading `/` (`/Makefile`).
 #[must_use]
 pub fn named(file: &str) -> bool {
-    let guarded = l7r_text::makefile::top_of(file).is_some()
+    let guarded = karo_text::makefile::top_of(file).is_some()
         || HOOK_SCRIPT.is_match(file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")
@@ -90,7 +93,7 @@ pub fn named(file: &str) -> bool {
         || file.ends_with("/.settings/project/guards.toml")
         || ["switches.toml", "work-budget.json"]
             .iter()
-            .any(|name| l7r_text::settings_dir::is_file(file, name))
+            .any(|name| karo_text::settings_dir::is_file(file, name))
         || budgets(file);
     (guarded && !HELD_SUITE.is_match(file)) || source(file)
 }
@@ -104,14 +107,14 @@ const PLACES: &[&str] = &[
     "scripts",
     ".claude/settings.json",
     "tests/rolls.py",
-    l7r_text::settings_dir::NEW,
+    karo_text::settings_dir::NEW,
 ];
 
 // [`PLACES`], and last the project's own guards, their libraries and its table of time budgets, which its settings name.
 #[must_use]
 pub fn places() -> &'static [&'static str] {
     static ALL: Kept<Vec<&str>> = Kept::new(|| {
-        let budgets = l7r_project::here().file("budget-table");
+        let budgets = karo_project::here().file("budget-table");
         let own = own_folders().chain(budgets);
         PLACES.iter().copied().chain(own).collect()
     });

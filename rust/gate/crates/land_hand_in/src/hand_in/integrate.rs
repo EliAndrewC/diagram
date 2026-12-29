@@ -33,10 +33,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, staged::WHY_ON_TOP, Repair};
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_queue::builder_queue::repairs::{self, staged::MAIN_KEY, staged::WHY_ON_TOP, Repair};
+use karo_text::builder_pool;
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::{apply_onto, Applied};
@@ -48,7 +48,7 @@ use super::{
 };
 
 // The file of the tree's own git directory the commit's message is written to.
-const MESSAGE: &str = "l7r-integrate-message";
+const MESSAGE: &str = "karo-integrate-message";
 
 // The operations a handout (`land --keep`) or a carry below leaves in progress, by marker, quit before the commit (step 2).
 const OPS: [(&str, &str); 3] = [
@@ -175,12 +175,12 @@ pub(super) fn swapped(
     let at = tree.display();
     let mut on = (head, 0);
     loop {
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         let sha = made(tree, r, &on.0, message);
         stepped(f, "commit", began, i32::from(sha.is_err()));
         let sha = sha?;
         between();
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         let swap = branches::advance(tree, STAGING, &sha, &on.0);
         stepped(f, "swap", began, i32::from(swap != Ok(Swap::Moved)));
         let lost = match swap {
@@ -191,7 +191,7 @@ pub(super) fn swapped(
                 return Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", short(&on.0), scratch(f)), 1));
             }
             Ok(Swap::Moved) => {
-                let began = l7r_os::cpu::began();
+                let began = karo_os::cpu::began();
                 let reply = kept(f, r, &sha, on.1);
                 stepped(f, "keep", began, reply.as_ref().map_or(1, |k| k.code));
                 break reply;
@@ -211,7 +211,7 @@ pub(super) fn swapped(
     }
 }
 
-// Whether `head` is the tree's own base as its handout made it: the commit its base ref (`refs/l7r/base/<feature>-<tasks>`) names,
+// Whether `head` is the tree's own base as its handout made it: the commit its base ref (`refs/karo/base/<feature>-<tasks>`) names,
 // or the registry's recorded `base`.
 fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
     let named = builder_pool::base_ref(f.feature(), f.tasks());
@@ -273,7 +273,7 @@ fn onto(
 ) -> Result<Option<Reply>, String> {
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let carry = carried(tree, merge, sha, tip);
     stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
     match carry? {

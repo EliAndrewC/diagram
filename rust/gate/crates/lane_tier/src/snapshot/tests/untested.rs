@@ -6,7 +6,7 @@ use serde_json::json;
 use super::*;
 use crate::snapshot::untested::{command, since, words, UNTESTED};
 
-const LEFT_TEST: &str = "l7r-gate.sh: not run in promotion: 'rust test --own develop' - develop's kept l7r-rust, 0123456789, has no \"--own\"; left to validation\n";
+const LEFT_TEST: &str = "karo-gate.sh: not run in promotion: 'rust test --own develop' - develop's kept karo-rust, 0123456789, has no \"--own\"; left to validation\n";
 
 // One step whose checks are `rust-changed` and `hooks-test`: `run` answers each target in the tree with its exit and what it prints.
 // The `rust-changed` targets asked, in order.
@@ -160,7 +160,7 @@ fn a_green_prefix_moved_with_its_tests_left_owes_its_line() {
 fn only_the_rust_tests_left_are_named_and_only_rust_changed_is_asked_from_a_commit() {
     assert_eq!(command(LEFT_TEST), Some("rust test --own develop"));
     let other =
-        "l7r-gate.sh: not run in promotion: 'rust lint --own develop' - develop's kept l7r-rust\n";
+        "karo-gate.sh: not run in promotion: 'rust lint --own develop' - develop's kept karo-rust\n";
     assert_eq!(command(other), None);
     assert_eq!(
         command(&format!("{other}{LEFT_TEST}")),

@@ -3,11 +3,11 @@
 # override, and does NOT fire on a mention of the commands it guards.
 # (GUARD_EDIT_OK: the companion of a NEW guard, feature 151, GM 2026-08-29)
 set -u
-unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY  # a builder exports its own feature, which would stand over the fixture's (7 cases red, S1176)
+unset KARO_EVENTS_DIR KARO_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY  # a builder exports its own feature, which would stand over the fixture's (7 cases red, S1176)
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
-# feature 449 T006: the guard is Rust now - the link `pair-hooks.sh` beside this suite runs `l7r-guard --only pair-hooks` through
+# feature 449 T006: the guard is Rust now - the link `pair-hooks.sh` beside this suite runs `karo-guard --only pair-hooks` through
 # the wrapper (tests/hooks/guard-shim.sh), and every case below replays against it unchanged
 HOOK="$(cd "$(dirname "$0")" && pwd)/pair-hooks.sh"
 # GUARD_EDIT_OK: feature 164 - this guard RECORDS its firings now (feature 162's log), so the suite
@@ -42,22 +42,22 @@ DIR="$TMP/proj/sid-1/subagents"
 # decide it live beside the guard, so the fixture carries them and a moved manifest. `moved`/`unmoved`
 # switch the world between cases; every case below section 1 runs in the world it names.
 MAPDIR_F="$SKILL/pool/hamlets/testmap"
-# GUARD_EDIT_OK: feature 240 - a settlement-review dispatch now asks `review_prereq` first (`l7r-gate reviews prereq`, 449 T89), so the fixture
+# GUARD_EDIT_OK: feature 240 - a settlement-review dispatch now asks `review_prereq` first (`karo-gate reviews prereq`, 449 T89), so the fixture
 # carries it, spec-lint (whose figure pattern it imports), a stub gate stamp (green while `.git/stub-gate-green`
 # exists) and a generation cache (`cached`, below), and a moved map is a WHOLE map.
 # GUARD_EDIT_OK: feature 240 - spec-lint imports `_spec_figures` since feature 239 (the figure pattern's one home)
-"$(dirname "$HOOK")/../../scripts/gates/l7r-gate.sh" check spec-lint --figure-pattern > "$CLONE/figure-pattern"   # the one definition of a figure, the Rust spec lint's
-REAL_GATE="$(cd "$(dirname "$HOOK")/../.." && pwd)/scripts/gates/l7r-gate.sh"
+"$(dirname "$HOOK")/../../scripts/gates/karo-gate.sh" check spec-lint --figure-pattern > "$CLONE/figure-pattern"   # the one definition of a figure, the Rust spec lint's
+REAL_GATE="$(cd "$(dirname "$HOOK")/../.." && pwd)/scripts/gates/karo-gate.sh"
 # GUARD_EDIT_OK: 451 T170's landing - THE SUITE'S OWN PROBES RUN THE GUARD THE HOOK RUNS. `reviews prereq gate-state` asks the
-# clone's copied `scripts/hooks/l7r-guard.sh`, which finds its binary under L7R_GUARD_TARGET or else under the tree's own name
+# clone's copied `scripts/hooks/karo-guard.sh`, which finds its binary under KARO_GUARD_TARGET or else under the tree's own name
 # (`l7r-cargo-target/clone`), where none is ever built: the fixture has no rust/ to build from. The hook's calls got the real
 # target from guard-shim.sh; the suite's did not, so its poll read red every time (`live` failed open) and waited out its whole
 # bound (the case below says what that cost; measured 2026-11-23).
-REAL_TREE=${REAL_GATE%/scripts/gates/l7r-gate.sh}
-export L7R_GUARD_TARGET="${L7R_GUARD_TARGET:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-cargo-target/${REAL_TREE##*/}}"
-printf '#!/usr/bin/env bash\n[ "$1" = check ] && exec cat "%s/figure-pattern"\n[ "$1" = reviews ] && exec "%s" "$@"   # feature 449 T89: the reviews are the real gate binary (the checks door left with T132)\n[ "$*" = "delta key worktree" ] && { echo %s; exit 0; }\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\n[ -f "$(git rev-parse --path-format=absolute --git-common-dir)/stub-gate-green" ]\n' "$CLONE" "$REAL_GATE" "$KEY" "$CLONE" >"$CLONE/scripts/gates/l7r-gate.sh"; chmod +x "$CLONE/scripts/gates/l7r-gate.sh"
+REAL_TREE=${REAL_GATE%/scripts/gates/karo-gate.sh}
+export KARO_GUARD_TARGET="${KARO_GUARD_TARGET:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-cargo-target/${REAL_TREE##*/}}"
+printf '#!/usr/bin/env bash\n[ "$1" = check ] && exec cat "%s/figure-pattern"\n[ "$1" = reviews ] && exec "%s" "$@"   # feature 449 T89: the reviews are the real gate binary (the checks door left with T132)\n[ "$*" = "delta key worktree" ] && { echo %s; exit 0; }\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\n[ -f "$(git rev-parse --path-format=absolute --git-common-dir)/stub-gate-green" ]\n' "$CLONE" "$REAL_GATE" "$KEY" "$CLONE" >"$CLONE/scripts/gates/karo-gate.sh"; chmod +x "$CLONE/scripts/gates/karo-gate.sh"
 # GUARD_EDIT_OK: feature 449 T221 - THE GENERATION CACHE IS RUST, asked in process by the review gate: the fixture's stub launcher names a
-# stand-in hamlet engine (`l7r-gate.sh hamlet`), and `cached` writes a real cache entry for each map - its engine id the stand-in's whole
+# stand-in hamlet engine (`karo-gate.sh hamlet`), and `cached` writes a real cache entry for each map - its engine id the stand-in's whole
 # hash (no build-id note), its spec's stat and digest - so a map is current until its spec changes (the `<gen>.stale` stub before T221)
 printf 'stand-in hamlet engine\n' > "$CLONE/stand-in-hamlet"
 cached() { python3 - "$SKILL" <<'PY'
@@ -128,7 +128,7 @@ case_01() {  # 9 s measured alone 2026-10-12
 reset_prereq
 # GUARD_EDIT_OK: feature 383 FR-003, SC-004 (the GM 2026-10-12: "why are we comparing our stuff to main when we're not ready
 # to land there?") - THE GATE RUNS AS TYPED, with a review owed (this fixture's moved map) or not: no rewrite into `make
-# verify`, no permit naming owed units, and NO review lookup at all - the trace of the hook's run never reaches `l7r-gate reviews owed` (449 T89; was review_owed.py).
+# verify`, no permit naming owed units, and NO review lookup at all - the trace of the hook's run never reaches `karo-gate reviews owed` (449 T89; was review_owed.py).
 # A review comes due at the checkpoint (`make tick`'s hold) or at the landing (review-gate.sh).
 check "the gate runs as typed with a review owed" '[ "$(rc_pretool "$GATE")" -eq 0 ]'
 check "...is not rewritten into make verify" '! grep -q "updatedInput" <<< "$(run_pretool "$GATE")"'
@@ -209,7 +209,7 @@ case_05() {  # 1 s measured alone 2026-10-12
 rm -f "$G/pairing-state.json" "$O/verification-state.json" "$G/stub-gate-green"
 OVER=$(stdin_for Bash '{"command":"PAIR_OK=\"docs only, no map ink\" make done"}')
 check "the gate with PAIR_OK runs" '[ "$(rc_pretool "$OVER")" -eq 0 ]'
-check "...and logs no bypass: there was nothing to escape" '! grep -rql "docs only, no map ink" "$G/l7r-records/bypass-log" 2>/dev/null'
+check "...and logs no bypass: there was nothing to escape" '! grep -rql "docs only, no map ink" "$G/karo-records/bypass-log" 2>/dev/null'
 }
 
 case_06() {  # 3 s of its chain, measured as one 2026-10-12
@@ -279,18 +279,18 @@ refused_for "a review escaped with PAIR_OK and REVIEW_PREREQ_OK on a red paired 
 check "...under its own rule" 'grep -rq "review-gate-red" "$GUARD_LOG_ROOT"'
 NO_WHY=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK review the map"}')
 RED_OK=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK=\"the gate runs beside this\" GATE_RED_OK=\"a fixture read with no verdict wanted\" review the map"}')
-check "...and GATE_RED_OK with a reason lets it run" '[ "$(rc_pretool "$RED_OK")" -eq 0 ] && grep -rql "a fixture read with no verdict wanted" "$G/l7r-records/bypass-log"'
+check "...and GATE_RED_OK with a reason lets it run" '[ "$(rc_pretool "$RED_OK")" -eq 0 ] && grep -rql "a fixture read with no verdict wanted" "$G/karo-records/bypass-log"'
 rm -f "$G/pairing-state.json"
 # GUARD_EDIT_OK: 451 T170's landing - the wait lasts while the held run lives and ends when it reads running, and the case first
 # checks that it did, so a probe that cannot see the run fails here by name, not as a refused review. Before the suite exported
-# L7R_GUARD_TARGET (above) this poll never read running: its 50 tries were a dead wait that grew with load (10 s alone, 16 s under hooks-test's
+# KARO_GUARD_TARGET (above) this poll never read running: its 50 tries were a dead wait that grew with load (10 s alone, 16 s under hooks-test's
 # read recorder, 23 s under it beside a full hooks-test, measured 2026-11-23) against a 30 s hold, and where it outlasted the hold the hook's
 # own probe read red (102/103 in the gate's full runs since 2026-11-22; 103/103 alone).
 printf 'verify:\n\tsleep 120\n' > "$TMP/hold.mk"
 ( cd "$CLONE" && exec make -s -f"$TMP/hold.mk" verify ) >/dev/null 2>&1 & HOLD=$!
 while kill -0 "$HOLD" 2>/dev/null && [ "$(cd "$CLONE" && "$REAL_GATE" reviews prereq gate-state --clone "$CLONE")" != running ]; do sleep 0.1; done
 check "...the held verify reads running before the escaped review is judged" '[ "$(cd "$CLONE" && "$REAL_GATE" reviews prereq gate-state --clone "$CLONE")" = running ]'
-check "a review escaped with a reason runs, the reason in its bypass record, and a bare PAIR_OK is refused" 'grep -q "PAIR_OK needs a REASON" <<< "$(run_pretool "$NO_WHY")" && [ "$(rc_pretool "$ESCREV")" -eq 0 ] && grep -rql "PAIR_OK: the gate is running beside this" "$G/l7r-records/bypass-log"'
+check "a review escaped with a reason runs, the reason in its bypass record, and a bare PAIR_OK is refused" 'grep -q "PAIR_OK needs a REASON" <<< "$(run_pretool "$NO_WHY")" && [ "$(rc_pretool "$ESCREV")" -eq 0 ] && grep -rql "PAIR_OK: the gate is running beside this" "$G/karo-records/bypass-log"'
 # GUARD_EDIT_OK: feature 240 FR-002 - the dispatch records WHICH content it reviews, and the review counts
 # at its VERDICT. What 231 fixed stays fixed: once that review writes its verdict, the stop branch is quiet.
 check "...and records the content it reviews" 'grep -q "review_dispatch_key" "$G/pairing-state.json"'
@@ -375,7 +375,7 @@ BARE=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"REVIEW_PR
 refused_for "REVIEW_PREREQ_OK with no real reason is refused" "$BARE" "needs a REASON"
 ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"REVIEW_PREREQ_OK=\"a negative fixture left bad on purpose\" the caption clears by 14 ft"}')
 check "REVIEW_PREREQ_OK with a reason runs the review" '[ "$(rc_pretool "$ESC")" -eq 0 ]'
-check "...and logs its reason for the audit" 'grep -rql "a negative fixture left bad on purpose" "$G/l7r-records/bypass-log"'
+check "...and logs its reason for the audit" 'grep -rql "a negative fixture left bad on purpose" "$G/karo-records/bypass-log"'
 check "...and the escape is recorded under its own rule" 'grep -rq "review-prereq-ok" "$GUARD_LOG_ROOT"'
 
 # FR-002: a dispatch is permitted on a green gate (whether a verdict closes the unit is asked at the push, by review-gate.sh,
@@ -554,11 +554,11 @@ printf '{"meta":{"name":"glyphmap"},"ink_classes":{"farmhouse":2,"kiln":1}}' > "
 # GUARD_EDIT_OK: feature 449 T230 - a live hamlet's elements are its Rust drawing's ink census (`.driver.json`), read where the cache
 # serves that drawing as current: the kiln is drawn by the driver and the entry written; the base's census is the tracked manifest
 printf '{"ink_classes":{"farmhouse":2,"kiln":1}}' > "$gm/glyphmap.driver.json"; cached
-mkdir -p "$CLONE/specs/open/features/999-g" "$CLONE/.tooling" "$G/l7r-events"
+mkdir -p "$CLONE/specs/open/features/999-g" "$CLONE/.tooling" "$G/karo-events"
 printf '# 999\n\n**Status**: In progress\n' > "$CLONE/specs/open/features/999-g/spec.md"
 printf '# Tasks\n\n## Occasions\n\n- none: fixture\n\n## Work\n\n- [ ] T01 x\n' > "$CLONE/specs/open/features/999-g/tasks.md" && task_files "$CLONE/specs/open/features/999-g"
 printf '{"feature_directory": "specs/open/features/999-g"}' > "$CLONE/.tooling/feature.json"
-started() { jq -nc '{"t": (now - ($ARGS.positional[0]|tonumber) | todate), "ev": ""}' --args -- "$1" > "$G/l7r-events/999-g.jsonl"; }
+started() { jq -nc '{"t": (now - ($ARGS.positional[0]|tonumber) | todate), "ev": ""}' --args -- "$1" > "$G/karo-events/999-g.jsonl"; }
 started 600; green
 early=$(stdin_for Agent '{"subagent_type":"glyph-check","prompt":"UNIT: glyph-check--kiln--glyphmap\nDECIDE_OK=\"a fixture feature with no plan\"\njudge it"}')
 out="$(run_pretool "$early")"
@@ -573,7 +573,7 @@ rm -f "$G/glyph-clock.json" "$G/pairing-state.json"; started 600; green
 "$REAL_GATE" reviews owed --root "$CLONE" --landing-mark on >/dev/null 2>&1
 out="$(run_pretool "$early")"
 check "...and once a push was refused for it (the landing mark) it passes without the escape" '! seen out -q "not yet due"'
-rm -rf "$gm" "$CLONE/specs/open/features/999-g" "$CLONE/.tooling/feature.json" "$G/l7r-events/999-g.jsonl" "$G/glyph-clock.json" "$G/glyph-landing-999-g"
+rm -rf "$gm" "$CLONE/specs/open/features/999-g" "$CLONE/.tooling/feature.json" "$G/karo-events/999-g.jsonl" "$G/glyph-clock.json" "$G/glyph-landing-999-g"
 ( cd "$CLONE" && git rm -rq --cached pool/hamlets/glyphmap >/dev/null 2>&1; git -c user.email=t@t -c user.name=t commit -qm unglyph >/dev/null 2>&1; git update-ref refs/remotes/origin/main HEAD )
 reset_prereq
 }
@@ -636,23 +636,23 @@ fi
 # `make step-back` opens the hour; the round arbiter's own dispatch passes
 # Asserts SESSION_STEPS_BACK_HOURLY.opened_past_hour.
 reset_prereq
-mkdir -p "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/l7r-events"
+mkdir -p "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/karo-events"
 printf '# F\n\n**Status**: In progress\n' > "$CLONE/specs/open/features/998-hour/spec.md"
 printf '# Tasks\n\n- [ ] T01 a task\n' > "$CLONE/specs/open/features/998-hour/tasks.md" && task_files "$CLONE/specs/open/features/998-hour"
 printf '{"feature_directory": "specs/open/features/998-hour"}' > "$CLONE/.tooling/feature.json"
-printf '{"t": "2020-01-01T00:00:00Z", "ev": "", "sid": "s1"}\n' > "$G/l7r-events/998-hour.jsonl"
+printf '{"t": "2020-01-01T00:00:00Z", "ev": "", "sid": "s1"}\n' > "$G/karo-events/998-hour.jsonl"
 out=$(run_pretool "$(stdin_for Agent '{"subagent_type":"glyph-check","description":"g","prompt":"x"}')")
 check "past the hour, a dispatch is refused until the step-back opens" '[[ "$out" == *"make step-back"* ]]'
 out=$(run_pretool "$(stdin_for Bash '{"command":"make done"}')")
 check "past the hour, a gate is refused until the step-back opens" '[[ "$out" == *"make step-back"* ]]'
 out=$(run_pretool "$(stdin_for Agent '{"subagent_type":"round-arbiter","description":"r","prompt":"x"}')")
 check "the round arbiter's own dispatch passes" '[[ "$out" != *"make step-back"* ]]'
-rm -rf "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/l7r-events"
+rm -rf "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/karo-events"
 
 # --- T22. a refused dispatch is sent again or recorded dropped before the turn ends (feature 385 T22, plan D44) ------------
 # GUARD_EDIT_OK: feature 385 T22 - the incident's shape: a decide-first refusal of an impl-drift, never re-sent
 # Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
-TR="$TMP/proj/sid-t22.jsonl"; BUN=/tmp/l7r-check/claims-owed/MANIFEST.md
+TR="$TMP/proj/sid-t22.jsonl"; BUN=/tmp/karo-check/claims-owed/MANIFEST.md
 human() { printf '{"type":"user","timestamp":"%s","origin":{"kind":"human"},"message":{"role":"user","content":"go"}}\n' "$1"; }
 call() { printf '{"type":"assistant","timestamp":"%s","message":{"role":"assistant","content":[{"type":"tool_use","id":"%s","name":"Agent","input":{"subagent_type":"impl-drift","description":"d","prompt":"Judge %s"}}]}}\n' "$1" "$2" "$BUN"; }
 refused() { printf '{"type":"user","timestamp":"%s","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"%s","is_error":true,"content":"PreToolUse:Agent hook error: [check-bundle-hooks.sh]: \\nBLOCKED: impl-drift on %s: decide first"}]}}\n' "$1" "$2" "$BUN"; }

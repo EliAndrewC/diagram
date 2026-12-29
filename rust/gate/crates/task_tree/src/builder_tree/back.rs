@@ -1,6 +1,6 @@
 // A light task turned back to the Rust builders with its work. A light tree compiles nothing, so its hand-in takes documents,
 // comments and deletions said to be safe alone (the land crate's `hand_in/light.rs`). One that holds more is turned back here ([`turned_back`]): the tree's work whole
-// - edits, new files, commits since its start - is kept as one commit at `refs/l7r/keep/<feature>-<tasks>-light`, a [`BACK`] line of the
+// - edits, new files, commits since its start - is kept as one commit at `refs/karo/keep/<feature>-<tasks>-light`, a [`BACK`] line of the
 // pool's log names the tasks, that commit and the done commits its handout had applied, and the tree is freed. The commit is no done
 // ref: the queue reads a done commit as built and would never offer the task again. From that line on the tasks are a Rust builder's
 // whatever their tags say (`light::Lights`).
@@ -12,7 +12,7 @@
 // next tree's rest names it again, or the hand-in would supersede its ref with the change lost.
 //
 // A TASK THAT WAITS ON ANOTHER ([`waiting`], `make builder-done WAITS=`): its builder's work is kept the same way, at
-// `refs/l7r/keep/<feature>-<tasks>-waits`, by a [`WAIT_BACK`] line, and its next handout starts with it. That line is not the light
+// `refs/karo/keep/<feature>-<tasks>-waits`, by a [`WAIT_BACK`] line, and its next handout starts with it. That line is not the light
 // trees': a light task that waits is still a light builder's.
 //
 // A LIGHT BUILDER WITH NOTHING TO HAND IN names the runner's step in its report, and the runner gives its task the same way ([`given`]).
@@ -21,11 +21,11 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::light::BACK;
-use l7r_queue::builder_queue::staging_start::STAGING;
-use l7r_text::builder_pool::{self, Tree};
-use l7r_text::layout::Layout;
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::light::BACK;
+use karo_queue::builder_queue::staging_start::STAGING;
+use karo_text::builder_pool::{self, Tree};
+use karo_text::layout::Layout;
 
 use super::{git, keep, log_in, pin, pool, release, some, Env, Pool, LOG};
 use crate::dones::{apply_one, builds_on, built_on, name_now, rest};
@@ -187,7 +187,7 @@ pub(super) fn kept(
 fn named(common: &Path, (feature, tasks): (&str, &[String]), line: &Value) {
     let mut features: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {
-        let (key, task) = l7r_text::names::own(feature, t);
+        let (key, task) = karo_text::names::own(feature, t);
         match features.iter_mut().find(|(k, _)| k == key) {
             Some((_, ts)) => ts.push(task.to_owned()),
             None => features.push((key.to_owned(), vec![task.to_owned()])),

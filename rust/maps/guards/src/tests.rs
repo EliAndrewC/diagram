@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 
 use super::{all, answer, judge, NAME};
-use l7r_hooks::protocol::{Answer, Event, Guard, OnPass};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event, Guard, OnPass};
+use karo_os::session::Session;
 
 fn asked(words: &[&str], input: &[u8]) -> (i32, String, String) {
     let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
@@ -32,7 +32,7 @@ fn words_and_input_it_does_not_know_are_no_verdict() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
 #[test]
 fn a_call_is_refused_and_every_guard_s_events_are_listed() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let input = |event: &str| {
         json!({"hook_event_name": event, "tool_name": "Bash",
             "tool_input": {"command": "make budget-change PHASE=web"}})
@@ -67,7 +67,7 @@ fn keeps(e: &Event, _: &Session) -> Vec<Answer> {
 
 fn drop_it(_: &Value) {}
 
-// Catches a dispatch counted by this program though a guard of `l7r-guard` refuses it afterwards, and words lost beside what is kept.
+// Catches a dispatch counted by this program though a guard of `karo-guard` refuses it afterwards, and words lost beside what is kept.
 // Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
 #[test]
 fn what_is_written_once_the_call_has_passed_is_handed_back() {
@@ -96,14 +96,14 @@ fn what_is_written_once_the_call_has_passed_is_handed_back() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
 #[test]
 fn what_was_kept_is_written_when_it_comes_back() {
-    let root = l7r_os::testkit::memory_clone_at("maps-guards-passed");
+    let root = karo_os::testkit::memory_clone_at("maps-guards-passed");
     let bundle = root.join("MANIFEST.md");
     std::fs::write(&bundle, "unit: quote-check:0105#bath new\n").unwrap();
     let with = json!({"tool_use_id": "t1", "cwd": root, "tool_name": "Agent",
         "tool_input": {"subagent_type": "quote-check", "prompt": format!("Read {}", bundle.display())}});
     let input = json!({"hook_event_name": "OnPass", "with": [with]}).to_string();
     assert_eq!(asked(&["judge"], input.as_bytes()).0, 0);
-    let kept = l7r_check_rounds::checks::load(&root.join(".git/quote-flags.json"));
+    let kept = karo_check_rounds::checks::load(&root.join(".git/quote-flags.json"));
     assert_eq!(kept["sent"]["t1"]["notes"], json!({"0105#bath": "new"}));
 }
 
@@ -111,7 +111,7 @@ fn what_was_kept_is_written_when_it_comes_back() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said.
 #[test]
 fn a_suite_s_call_asks_its_one_guard_in_the_folder_it_was_made_in() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let ask = |guard: &str| {
         let input = json!({"hook_event_name": "PreToolUse", "tool_name": "Bash", "only_guard": guard,
             "called_in": "/made/here", "tool_input": {"command": "make budget-change PHASE=web"}});
@@ -141,13 +141,13 @@ fn a_dropped_dispatch_is_the_program_s_own_command() {
     assert!(said.contains("dropped drop --root"), "{said}");
 }
 
-// Each message that grows with a list, at many items, is within its budget (`suite_tools/messages.rs` of `l7r-guard` holds them to it) and
+// Each message that grows with a list, at many items, is within its budget (`suite_tools/messages.rs` of `karo-guard` holds them to it) and
 // shows few of them, but for the pop-ups' batch refusal, whose list is its fix command's argument. The lists they keep in a file go under
 // the git directory that every worktree shares.
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn the_longest_messages_are_handed_over_with_their_lists_kept_in_the_common_directory() {
-    let d = l7r_os::tempdir::TempDir::new("maps-guards-worst");
+    let d = karo_os::tempdir::TempDir::new("maps-guards-worst");
     let (common, tree) = (d.join("m/.git"), d.join("m/.worktrees/a"));
     std::fs::create_dir_all(common.join("worktrees/a")).unwrap();
     std::fs::write(common.join("worktrees/a/commondir"), "../..\n").unwrap();
@@ -168,7 +168,7 @@ fn the_longest_messages_are_handed_over_with_their_lists_kept_in_the_common_dire
     ];
     assert_eq!(guards, of);
     let text = |i: usize| all[i]["text"].as_str().unwrap();
-    let lists = common.canonicalize().unwrap().join("l7r-lists");
+    let lists = common.canonicalize().unwrap().join("karo-lists");
     assert!((0..3).all(|i| text(i).contains(" more: `")));
     assert!((1..3).all(|i| text(i).contains(&*lists.to_string_lossy())));
     let batch = text(3);
@@ -189,7 +189,7 @@ fn the_libraries_these_guards_judge_by_are_held_as_guard_files() {
         .filter(|path| !path.starts_with(".."));
     let built_on: Vec<String> = built_on.map(|path| format!("rust/maps/{path}")).collect();
     assert!(built_on.contains(&"rust/maps/shared".to_owned()));
-    let held = l7r_project::here().list("guard-libraries");
+    let held = karo_project::here().list("guard-libraries");
     for library in built_on {
         assert!(held.contains(&library.as_str()), "{library}");
     }

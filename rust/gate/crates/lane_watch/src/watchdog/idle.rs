@@ -12,7 +12,7 @@
 //   for and whose it is, its tools asked for, no runner alive, how often it was started again, a repair nobody works.
 // - It is said once past [`IDLE_S`] and again each [`AGAIN_S`] that the freeze lasts.
 // - What is held on purpose ([`purpose`]) is named as that, once, and called no freeze: promotion held by a lane hold
-//   (`l7r_lane::deliberate::held`, the one rule of what a hold holds), or a change that waits on a repair in work. An open task that a known
+//   (`karo_lane::deliberate::held`, the one rule of what a hold holds), or a change that waits on a repair in work. An open task that a known
 //   red is filed for ([`filed`]) is such a repair, in work while a builder's tree holds it.
 //
 // This is the one alarm for it. `make lane-wait` has none of its own, and its heartbeat stands back once this has been said
@@ -100,7 +100,7 @@ pub struct Seen<'a> {
 
 // A line's `utc` as epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l7r_os::iso::parse(l["utc"].as_str()?)
+    karo_os::iso::parse(l["utc"].as_str()?)
 }
 
 // The tier's lines of `lines` from its last snapshot on, that snapshot first; all of them where it took none.
@@ -343,7 +343,7 @@ pub fn said_since(common: &Path, full: &[Value]) -> bool {
         .rev()
         .find(|l| l["event"] == "snapshot" && l["tier"] == TIER)
         .and_then(at);
-    l7r_lane::lane_wake::watchdog::newest(common, &idle)
+    karo_lane::lane_wake::watchdog::newest(common, &idle)
         .and_then(|l| l["t"].as_f64())
         .is_some_and(|t| t > snapshot.unwrap_or(0.0))
 }

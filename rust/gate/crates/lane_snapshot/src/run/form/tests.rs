@@ -5,7 +5,7 @@ use super::super::bare::{bare, hand_in, sha, Bare, ID};
 use super::super::{kept, step as run_step};
 use super::*;
 use crate::log::HandInState;
-use l7r_lane_facts::knobs;
+use karo_lane_facts::knobs;
 use serde_json::Value;
 
 // The batch picked of `lane`, every hand-in of the pool on the lane, `on_main` landed: each commit's first letter, and the wait's.
@@ -142,8 +142,8 @@ fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_o
 #[test]
 fn a_hand_in_that_names_its_base_waits_on_the_unanswered_change_the_base_holds() {
     let b = bare("lane-form-base-at");
-    let _told = l7r_gate_task_tree::told::dir("lane-form-base-git");
-    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&b.common, args);
+    let _told = karo_gate_task_tree::told::dir("lane-form-base-git");
+    let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&b.common, args);
     git(&["init", "-q", "--bare", "."]);
     let empty = git(&["hash-object", "-t", "tree", "-w", "/dev/null"]);
     let before = git(&["commit-tree", &empty, "-m", "before"]);
@@ -158,7 +158,7 @@ fn a_hand_in_that_names_its_base_waits_on_the_unanswered_change_the_base_holds()
     b.append("landed", &end);
     let named = |commit: &str, task: &str, base: &str| {
         let line = json!({"utc": "u", "event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": commit, "base_at": base});
-        let at = b.common.join(l7r_text::names::POOL_LOG);
+        let at = b.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&at).unwrap();
         std::fs::write(at, format!("{text}{line}\n")).unwrap();
     };
@@ -232,7 +232,7 @@ fn a_lock_that_cannot_be_read_stops_the_step_before_it_writes_a_line() {
 // Asserts VALIDATION_STOPS_APART.landing_tier_stopped.
 #[test]
 fn validation_off_forms_no_batch_and_writes_no_line() {
-    use l7r_lane::tiers;
+    use karo_lane::tiers;
     let b = bare("lane-form-validation");
     left_waiting(&b);
     let by = || tiers::By {
@@ -258,7 +258,7 @@ fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_goes_on_to_develop(
     ejected(&b, "a");
     b.handed_in(&on_it, &[&out.commit]);
     let l = b.lane();
-    let refs = || vec![("refs/l7r/done/461-T02".to_owned(), on_it.commit.clone())];
+    let refs = || vec![("refs/karo/done/461-T02".to_owned(), on_it.commit.clone())];
     // the step as `run::step` asks it: formed by the refs read, its decline said after
     let step = || {
         let mut asked = Asked {

@@ -6,7 +6,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::PATTERN;
+use karo_records::features::lookup::PATTERN;
 
 use super::super::sections::re;
 
@@ -41,14 +41,14 @@ pub(super) fn other_requests(
             }
         }
     }
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     numbers
         .into_iter()
         .map(|n| {
             let dir = dir_of(&root, &n);
             let file = dir.filter(|d| d.join("request.md").is_file()).map(|d| {
-                let home = l7r_records::features::lookup::place_of(&d).1;
-                let whole = l7r_records::features::archive::request::full_with(&d, super::read);
+                let home = karo_records::features::lookup::place_of(&d).1;
+                let whole = karo_records::features::archive::request::full_with(&d, super::read);
                 (
                     format!("request-{n}.md"),
                     format!("# Feature {n}'s request ({home}/request.md), cited by the blocks or a reviewed task's line: the GM's words verbatim, the whole request\n\n{whole}"),
@@ -61,10 +61,10 @@ pub(super) fn other_requests(
 
 // Feature `n`'s directory in the tree at `root`, in either specs layout, the first by name where two share a number.
 fn dir_of(root: &Path, n: &str) -> Option<std::path::PathBuf> {
-    l7r_records::features::feature_dirs(&root.join("specs"))
+    karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|d| {
-            l7r_records::features::lookup::same_number(
+            karo_records::features::lookup::same_number(
                 &d.file_name().unwrap_or_default().to_string_lossy(),
                 n,
             )

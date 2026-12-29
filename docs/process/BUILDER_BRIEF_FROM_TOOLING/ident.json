@@ -18,14 +18,14 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "S1983", "rule": "one_builder_a_tree", "figures": {"works": {"by_hand": "the session: run-refused moves of the week in .git/l7r-lane/lane.jsonl whose said holds `by a hand brief at` though a handoff naming that tree in its opening, or named for that builder's session, stood in l7r-handoffs since the brief; S1947's on 2026-12-26 the last known, above 0 is a miss", "no_command": "no make target joins the lane's refusals or the pool's briefs with the handoffs and transcripts of the builder before them"}, "unbroken": {"by_hand": "the session: holds of the week in .git/builder-pool.log whose brief marked `hand` is followed by one with no mark while the first builder's transcript was still written to; above 0 is a miss", "no_command": "no make target joins the lane's refusals or the pool's briefs with the handoffs and transcripts of the builder before them", "ongoing": true}, "used": {"by_hand": "the session: holds of the week in .git/builder-pool.log whose brief marked `hand` is followed by one with no mark, the first builder having left a handoff; S1947's on 2026-12-26 the one known, none is a miss only where a hand-briefed builder ended at its cap", "no_command": "no make target joins the lane's refusals or the pool's briefs with the handoffs and transcripts of the builder before them"}}},
+    {"kind": "looks", "task": "S1983", "rule": "one_builder_a_tree", "figures": {"works": {"by_hand": "the session: run-refused moves of the week in .git/karo-lane/lane.jsonl whose said holds `by a hand brief at` though a handoff naming that tree in its opening, or named for that builder's session, stood in karo-handoffs since the brief; S1947's on 2026-12-26 the last known, above 0 is a miss", "no_command": "no make target joins the lane's refusals or the pool's briefs with the handoffs and transcripts of the builder before them"}, "unbroken": {"by_hand": "the session: holds of the week in .git/builder-pool.log whose brief marked `hand` is followed by one with no mark while the first builder's transcript was still written to; above 0 is a miss", "no_command": "no make target joins the lane's refusals or the pool's briefs with the handoffs and transcripts of the builder before them", "ongoing": true}, "used": {"by_hand": "the session: holds of the week in .git/builder-pool.log whose brief marked `hand` is followed by one with no mark, the first builder having left a handoff; S1947's on 2026-12-26 the one known, none is a miss only where a hand-briefed builder ended at its cap", "no_command": "no make target joins the lane's refusals or the pool's briefs with the handoffs and transcripts of the builder before them"}}},
     {
       "kind": "looks",
       "task": "S1884",
       "rule": "notes_named",
       "figures": {
         "works": {
-          "by_hand": "the session: briefs of the week of a task with a -notes.md in l7r-handoffs older than the brief, whose block does not name it; above 0 is a miss"
+          "by_hand": "the session: briefs of the week of a task with a -notes.md in karo-handoffs older than the brief, whose block does not name it; above 0 is a miss"
         },
         "unbroken": {
           "by_hand": "the session: reports of the week saying the notes their brief named were out of date and misled them; above 0 is a miss"

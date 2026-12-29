@@ -35,7 +35,7 @@ fn where_no_tree_holds_the_task_the_handout_is_named_and_other_asks_add_nothing(
     let w = world("done-repair-unheld", "T02");
     w.repair(&["T01"], OLD);
     let none = by_id(&w, "r1");
-    let handout = "r1 is 9001 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1), carry in the work a stopped hand-in kept at refs/l7r/hand-in/9001-T01, then make builder-done T=T01 F=9001 from it";
+    let handout = "r1 is 9001 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1), carry in the work a stopped hand-in kept at refs/karo/hand-in/9001-T01, then make builder-done T=T01 F=9001 from it";
     assert!(none.contains(handout), "{none}");
     // several tasks, and an id no open repair has: the refusal alone
     for tasks in ["r1,r2", "r9"] {
@@ -52,6 +52,6 @@ fn a_repair_of_another_feature_s_task_names_the_scratch_ref_under_that_feature()
     w.repair(&["9002:T07"], OLD);
     let said = by_id(&w, "r1");
     let kept =
-        "kept at refs/l7r/hand-in/9002-T07, then make builder-done T=9002:T07 F=9001 from it";
+        "kept at refs/karo/hand-in/9002-T07, then make builder-done T=9002:T07 F=9001 from it";
     assert!(said.contains(kept), "{said}");
 }

@@ -9,9 +9,9 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::repairs::Repair;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_queue::builder_queue::repairs::Repair;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 use serde_json::Value;
 
 // The plan steps' words for the `main` repair `r` at review-tier `builder`: its plan section, `make decide` and plan review, in the
@@ -23,7 +23,7 @@ pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     };
     let dir = super::feature_dir(clone, &key).map_or_else(
         || format!("feature {key}"),
-        |d| l7r_records::features::lookup::place_of(&d).1,
+        |d| karo_records::features::lookup::place_of(&d).1,
     );
     format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in {dir}'s open plan, `make decide F={key} T={task}`, the plan review it dispatches (no `make plan-delta`)")
 }
@@ -58,8 +58,8 @@ fn traced(r: &Repair, clone: &Path, common: &Path) -> Option<(String, String)> {
 
 // The `review_only` commits of the batch `batch`'s line in the lane's log; none where it has none.
 fn reviewed(common: &Path, batch: &str) -> Vec<String> {
-    let dir = common.join(l7r_text::names::LANE_DIR);
-    l7r_lane::lane_log::lines_of(&dir.join(l7r_text::names::LANE_LOG))
+    let dir = common.join(karo_text::names::LANE_DIR);
+    karo_lane::lane_log::lines_of(&dir.join(karo_text::names::LANE_LOG))
         .iter()
         .filter(|l| l["event"] == "batch" && l["batch"] == batch)
         .flat_map(|l| l["review_only"].as_array().cloned().unwrap_or_default())
@@ -81,7 +81,7 @@ fn of_subject(subject: &str) -> Option<(String, String)> {
         .collect();
     let digits = task.strip_prefix(['T', 'S'])?;
     let next = rest[task.len()..].chars().next();
-    let is_key = l7r_text::names::is_key(key);
+    let is_key = karo_text::names::is_key(key);
     let is_task = digits.starts_with(|c: char| c.is_ascii_digit());
     (is_key && is_task && matches!(next, Some(':' | ','))).then(|| (key.to_owned(), task))
 }

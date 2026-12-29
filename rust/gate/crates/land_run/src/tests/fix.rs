@@ -3,7 +3,7 @@
 // no row and no commit of its own: the fix is done where the task's hand-in carries its tick, and that commit reaches main with its
 // work.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{fx, land, tasks, Fx, NOTE};

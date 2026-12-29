@@ -77,9 +77,9 @@ rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'
 # --- 461 T21 (D9): the lane holds an open batch and no make lane-wait of this clone runs: blocked with the command; the wait's
 # make in the coordinator's tree, the lane's escape with its reason, and the batch landed pass
-P="$W/proc"; mkdir -p "$P/self" "$CM/l7r-lane"
+P="$W/proc"; mkdir -p "$P/self" "$CM/karo-lane"
 export POOL_IDLE_PROC="$P"
-printf '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}\n' > "$CM/l7r-lane/lane.jsonl"
+printf '{"event": "batch", "batch": "461-1", "changes": ["abcdef1"]}\n' > "$CM/karo-lane/lane.jsonl"
 expect_block 'an open batch with no wait' "batch 461-1 is open on the lane, and no watchdog of this clone runs"
 expect_block 'with the command to start' "make -C $C watchdog"
 expect_block 'the bare lane escape' 'LANE_WAIT_OK with no reason' 'LANE_WAIT_OK: later'
@@ -109,7 +109,7 @@ rm -r "$P/12"
 pre "make -C $C -s lane-wait"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the first lane-wait is refused, got rc=$RC: $OUT"; }
 # 477 T548: the clone's watchdog running (its lock held), a lane-wait beside it is refused - the watchdog steps the same wait
-exec 9>"$CM/l7r-lane/watchdog.lock"; flock -n 9
+exec 9>"$CM/karo-lane/watchdog.lock"; flock -n 9
 pre "make -C $C -s lane-wait"
 [ "$RC" -eq 2 ] && grep -qF 'the watchdog of this clone runs and steps the lane' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a lane-wait beside a running watchdog is not refused, got rc=$RC: $OUT"; }
 # 494 T44: a hand start of the clone's make watchdog while its lock is held is refused before it launches; its stop passes
@@ -125,9 +125,9 @@ agent() {  # agent <prompt> -> sets RC and OUT
   OUT=$(jq -nc --arg p "$1" --arg d "$W" '{hook_event_name: "PreToolUse", tool_name: "Agent", cwd: $d, tool_input: {subagent_type: "tier-cycle", prompt: $p}}' | "$HOOK" pretool 2>&1)
   RC=$?
 }
-TC="MODE review: TREE=$C BATCH=461-1 BUNDLE=$CM/l7r-lane/reviews/461-1.md"
-printf '{"event": "owed", "batch": "461-1", "review": "%s", "moved": true, "pid": 13, "agent_log": "%s"}\n' "$CM/l7r-lane/reviews/461-1.md" "$CM/l7r-lane/agents/461-1.log" >> "$CM/l7r-lane/lane.jsonl"
-mkdir -p "$P/13"; printf '13 (claude) S 1 2 3' > "$P/13/stat"; printf 'L7R_LANE_AGENT=461-1\0' > "$P/13/environ"
+TC="MODE review: TREE=$C BATCH=461-1 BUNDLE=$CM/karo-lane/reviews/461-1.md"
+printf '{"event": "owed", "batch": "461-1", "review": "%s", "moved": true, "pid": 13, "agent_log": "%s"}\n' "$CM/karo-lane/reviews/461-1.md" "$CM/karo-lane/agents/461-1.log" >> "$CM/karo-lane/lane.jsonl"
+mkdir -p "$P/13"; printf '13 (claude) S 1 2 3' > "$P/13/stat"; printf 'KARO_LANE_AGENT=461-1\0' > "$P/13/environ"
 agent "$TC"
 [ "$RC" -eq 2 ] && grep -qF "batch 461-1's tier review is already dispatched: the lane's runner started its tier-cycle (pid 13" <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a tier-cycle beside the runner's running one is not refused, got rc=$RC: $OUT"; }
 agent "$TC"$'\nTIER_CYCLE_OK: x'
@@ -135,11 +135,11 @@ agent "$TC"$'\nTIER_CYCLE_OK: x'
 rm -r "$P/13"
 agent "$TC"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a tier-cycle after the runner's ended with no reply is refused, got rc=$RC: $OUT"; }
-printf '{"event": "reviewed", "batch": "461-1"}\n' > "$CM/l7r-lane/findings.jsonl"
+printf '{"event": "reviewed", "batch": "461-1"}\n' > "$CM/karo-lane/findings.jsonl"
 agent "$TC"
 [ "$RC" -eq 2 ] && grep -qF "batch 461-1's tier review reply is already recorded" <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a tier-cycle over a recorded reply is not refused, got rc=$RC: $OUT"; }
-rm "$CM/l7r-lane/findings.jsonl"
-printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/l7r-lane/lane.jsonl"
+rm "$CM/karo-lane/findings.jsonl"
+printf '{"event": "landed", "batch": "461-1"}\n' >> "$CM/karo-lane/lane.jsonl"
 expect_allow 'the batch landed'
 # --- 477 T295: a session's spec-cycle (or spec-amend) on a feature whose spec-cycle still runs is refused, naming it (483 on
 # 2026-12-09: a SendMessage resumed its spec-cycle, and the session dispatched a second beside it)
@@ -169,11 +169,11 @@ printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot rev
 cycle spec-cycle "$SC"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
 # a cycle that `make spec-cycle` asked for stands on 485: the session's own is refused beside it, and passes once the ask is gone
-mkdir -p "$CM/l7r-spec-cycle/asks"; echo '{}' > "$CM/l7r-spec-cycle/asks/485.json"
+mkdir -p "$CM/karo-spec-cycle/asks"; echo '{}' > "$CM/karo-spec-cycle/asks/485.json"
 beside() { OUT=$(jq -nc --arg t "$W/s/sess.jsonl" --arg c "$CM/.." '{hook_event_name: "PreToolUse", tool_name: "Agent", transcript_path: $t, cwd: $c, tool_input: {subagent_type: "spec-cycle", prompt: "TREE=/t FEATURE=485 WHAT=x"}}' | "$HOOK" pretool 2>&1); RC=$?; }
 beside
 [ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 485 already has a cycle by `make spec-cycle` standing' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle beside the program's on 485 is not refused, got rc=$RC: $OUT"; }
-rm -r "$CM/l7r-spec-cycle"; beside
+rm -r "$CM/karo-spec-cycle"; beside
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after the program's cycle is refused, got rc=$RC: $OUT"; }
 # --- 477 T332: a SendMessage resuming a finished drafter of a feature is refused while another drafter of that feature runs
 # Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
@@ -205,7 +205,7 @@ expect_said() {  # <what the case is> <words the line holds> [message]
   run "${3:-The builders are running.}"
   if [ "$RC" -eq 0 ] && ! grep -qF -- '"decision"' <<< "$OUT" && grep -qF -- "$2" <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected a pass saying '$2' ($1), got rc=$RC: $OUT"; fi
 }
-hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$CM/l7r-lane/hold.json"; }
+hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$CM/karo-lane/hold.json"; }
 # the hold is placed now in every case, so each rendered message reads the same ("0 min") whenever the suite runs; a stale hold is
 # the bound set to 0 (the knob), a young one the default bound
 hold "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
@@ -215,18 +215,18 @@ LANE_HOLD_STALE_S=0 expect_said 'a hold past the stale bound that nothing waits 
 # a hand-in queued under the hold: its commit on the pool's log and under its done ref
 git -C "$C" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one
 sha=$(git -C "$C" rev-parse HEAD)
-git -C "$C" update-ref refs/l7r/done/461-T12 "$sha"
+git -C "$C" update-ref refs/karo/done/461-T12 "$sha"
 printf '{"event": "done", "handed_in": true, "detail": "461 T12", "commit": "%s", "utc": "2026-11-28T19:05:00Z"}\n' "$sha" > "$CM/builder-pool.log"
 expect_said 'a young hold with a hand-in waiting holds no stop' '1 hand-in(s) waiting under it'
 LANE_HOLD_STALE_S=0 expect_block 'hand-ins waiting under a hold past the stale bound: reminded' "pool-idle: a deliberate stop has stood past its reminder bound: the lane is HELD (0 min, by the tree c: the hand landing of T101), 1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release. Said once: if it is over, release it; if not, end the turn again"
 LANE_HOLD_STALE_S=0 expect_said '...once' 'a deliberate stop: the lane is HELD'
 grep -rqs '"rule": *"lane-held-remind"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the hold's reminder is not in the guard log"; }
-rm -f "$CM/l7r-lane/deliberate-reminded.json"
+rm -f "$CM/karo-lane/deliberate-reminded.json"
 DELIBERATE_STOP_REMIND_S=0 expect_block 'a hold past the reminder bound: reminded' 'a deliberate stop has stood past its reminder bound'
 # released: the hand-in waiting with no wait running holds the Stop again, the lane rule's own block
-rm "$CM/l7r-lane/hold.json" "$CM/l7r-lane/deliberate-reminded.json"
+rm "$CM/karo-lane/hold.json" "$CM/karo-lane/deliberate-reminded.json"
 expect_block 'released: the waiting hand-in holds the stop' 'waiting on the lane, and no watchdog'
-rm "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
+rm "$CM/builder-pool.log"; git -C "$C" update-ref -d refs/karo/done/461-T12
 expect_allow 'released: nothing said'
 # --- the handover note (470 T59; its restart half retired by 477 T269): past 200k the coordinator's Stop is held by no handover
 # rule, paused or not, and is still noted for make coordinator-handover; a SessionStart after /clear is handed nothing
@@ -239,23 +239,23 @@ printf '{"tasks": [], "paused": {"reason": "the GM stopped the run", "utc": "t"}
 run 'Done.' "$HO"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a paused Stop past 200k is held, got rc=$RC: $OUT"; }
 rm -f "$CM/pool-hold.json"
-[ -s "$CM/l7r-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
+[ -s "$CM/karo-handover/session.json" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the Stop did not note the session"; }
 printf '# handover\n' > "$W/h1.md"
-printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" > "$CM/l7r-handover/log.jsonl"
+printf '%s\n' "{\"session\": \"s1\", \"tokens\": 250000, \"file\": \"$W/h1.md\"}" > "$CM/karo-handover/log.jsonl"
 OUT=$(printf '{"hook_event_name": "SessionStart", "session_id": "s2", "source": "clear"}' | "$HOOK" SessionStart 2>&1); RC=$?
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a start after /clear is handed a handover, got rc=$RC: $OUT"; }
 # --- 477 T385: an open owed item with nothing to wake the session holds the Stop naming the wait; the wait running, the escape and
 # every item done pass
-printf '{"note": "land T384", "when": "T384 reaches develop", "state": "open"}\n' > "$CM/l7r-owed.jsonl"
+printf '{"note": "land T384", "when": "T384 reaches develop", "state": "open"}\n' > "$CM/karo-owed.jsonl"
 rm -rf "$P/12"; mkdir -p "$P/12"; printf 'make\0lane-wait\0' > "$P/12/cmdline"; ln -s "$C" "$P/12/cwd"
 expect_allow 'an open owed item with the wait running'
 rm -rf "$P/12"
 expect_block 'an open owed item with nothing to wake the session' 'pool-idle: the owed list holds open item(s) #1 (make owed names them), and nothing will wake this session'
 expect_block '...with the watchdog to start' "make -C $C watchdog"
 expect_allow 'the owed rule escaped' $'Stopping.\nLANE_WAIT_OK: the GM asked to stop'
-printf '{"note": "land T384", "when": "T384 reaches develop", "state": "done"}\n' > "$CM/l7r-owed.jsonl"
+printf '{"note": "land T384", "when": "T384 reaches develop", "state": "done"}\n' > "$CM/karo-owed.jsonl"
 expect_allow 'every owed item done'
-rm "$CM/l7r-owed.jsonl"
+rm "$CM/karo-owed.jsonl"
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

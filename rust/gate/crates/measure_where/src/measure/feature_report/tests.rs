@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-pub use l7r_gate_core::ci::fixtures::{git_at as git, put};
-use l7r_gate_review_ledger::reviews::ledger_passes::Env;
-use l7r_os::tempdir::TempDir;
+pub use karo_gate_core::ci::fixtures::{git_at as git, put};
+use karo_gate_review_ledger::reviews::ledger_passes::Env;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{cli, report, Ask, Stop};
@@ -30,7 +30,7 @@ fn at(hms: &str) -> String {
 )]
 pub fn tree(tag: &str) -> TempDir {
     let d = crate::checks::scratch(tag);
-    l7r_gate_core::ci::fixtures::held(&d, &[]);
+    karo_gate_core::ci::fixtures::held(&d, &[]);
     // the registry names this checkout as the coordinator's tree
     crate::layout_world::coordinator_of(&d);
     let s = "specs/open/features/901-s";
@@ -46,7 +46,7 @@ pub fn tree(tag: &str) -> TempDir {
         &format!("{s}/plan-review.json"),
         "{\"verdict\": \"BLOCKED\"}",
     );
-    put(&d, "l7r/x.py", "a\n");
+    put(&d, "karo/x.py", "a\n");
     put(&d, "docs/generated/claims-index.json", "{}\n");
     let s1 = commit(&d, "Feature 901: the spec", "2026-11-01T08:05:00+00:00");
     put(
@@ -55,7 +55,7 @@ pub fn tree(tag: &str) -> TempDir {
         "{\"verdict\": \"PASS\"}",
     );
     put(&d, &format!("{s}/tasks.md"), "- [x] T01\n- [ ] T02\n");
-    put(&d, "l7r/x.py", "a\nb\nc\n");
+    put(&d, "karo/x.py", "a\nb\nc\n");
     let s2 = commit(&d, "901 T01: ticked", "2026-11-01T11:00:15-04:00");
     commit(&d, "Feature 9010 is not ours", "2026-11-01T11:51:00+00:00");
     for (i, (sha, utc, result)) in [
@@ -69,7 +69,7 @@ pub fn tree(tag: &str) -> TempDir {
     {
         put(
             &d,
-            &format!(".git/l7r-records/run-log/m/{i}.json"),
+            &format!(".git/karo-records/run-log/m/{i}.json"),
             &json!({"target": "done", "commit": &sha[..9], "utc": utc, "result": result})
                 .to_string(),
         );
@@ -96,7 +96,7 @@ pub fn tree(tag: &str) -> TempDir {
             json!({"t": at("08:04:00"), "sid": "s", "ev": "PostToolUse", "tool": "Bash", "id": "b1", "cat": "other tool", "make": "map"}),
         ),
         ev(
-            json!({"t": at("08:05:00"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "q1", "cat": "record check", "agent": "quote-check", "manifest": "/tmp/l7r-check/0105-quote-check/MANIFEST.md"}),
+            json!({"t": at("08:05:00"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "q1", "cat": "record check", "agent": "quote-check", "manifest": "/tmp/karo-check/0105-quote-check/MANIFEST.md"}),
         ),
         ev(
             json!({"t": at("08:05:01"), "sid": "s", "ev": "PostToolUse", "tool": "Agent", "id": "q1", "aid": "qa1"}),
@@ -109,19 +109,19 @@ pub fn tree(tag: &str) -> TempDir {
             json!({"t": at("08:15:00"), "sid": "s", "ev": "SubagentStop", "aid": "qa1", "agent": "quote-check", "verdict": "clean"}),
         ),
         ev(
-            json!({"t": at("08:16:00"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "q2", "cat": "record check", "agent": "quote-check", "manifest": "/tmp/l7r-check/0105-quote-check/MANIFEST.md"}),
+            json!({"t": at("08:16:00"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "q2", "cat": "record check", "agent": "quote-check", "manifest": "/tmp/karo-check/0105-quote-check/MANIFEST.md"}),
         ),
         ev(
             json!({"t": at("08:16:01"), "sid": "s", "ev": "SubagentStop", "aid": "sf", "agent": "spec-fidelity", "verdict": "BLOCKED"}),
         ),
         ev(
-            json!({"t": at("08:16:02"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "g1", "cat": "review check", "agent": "glyph-check", "manifest": "/tmp/l7r-check/mill/MANIFEST.md"}),
+            json!({"t": at("08:16:02"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "g1", "cat": "review check", "agent": "glyph-check", "manifest": "/tmp/karo-check/mill/MANIFEST.md"}),
         ),
         ev(json!({"t": at("10:00:00"), "sid": "s", "ev": "UserPromptSubmit", "gm": true})),
     ];
     put(
         &d,
-        ".git/l7r-events/901-s.jsonl",
+        ".git/karo-events/901-s.jsonl",
         &(events.join("\n") + "\n"),
     );
     put(
@@ -148,7 +148,7 @@ pub fn env(dir: &Path) -> Env {
         home: dir.join("home").display().to_string(),
         cache_off: true,
         claims_sheet: None,
-        lane: l7r_gate_review_ledger::reviews::ledger_passes::Lane::default(),
+        lane: karo_gate_review_ledger::reviews::ledger_passes::Lane::default(),
     }
 }
 
@@ -212,7 +212,7 @@ fn a_feature_with_nothing_logged_still_reports() {
     }
     assert!(!text.contains("## Each task"));
     // a start but no events and no tick: the task's span is empty, so no phases and no skeleton rows
-    std::fs::write(d.join(".git/l7r-events/901-s.jsonl"), "").unwrap();
+    std::fs::write(d.join(".git/karo-events/901-s.jsonl"), "").unwrap();
     std::fs::write(
         d.join(".git/task-starts.jsonl"),
         json!({"feature": "901-s", "task": "T03", "utc": at("12:00:00")}).to_string(),
@@ -314,9 +314,9 @@ fn the_command_line_prints_writes_and_refuses() {
 // [`tree`] with T01's plan reviewed twice on one MANIFEST, at 08:20:05 and 08:27:00, a build's `Phase` line and a refused landing.
 fn rounds_tree(tag: &str) -> TempDir {
     let d = tree(tag);
-    let log = d.join(".git/l7r-events/901-s.jsonl");
+    let log = d.join(".git/karo-events/901-s.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
-    let plan = "/tmp/l7r-plan-delta/plan-901-s-T01/MANIFEST.md";
+    let plan = "/tmp/karo-plan-delta/plan-901-s-T01/MANIFEST.md";
     for line in [
         json!({"t": at("08:03:30"), "sid": "s", "ev": "Phase", "src": "rust", "step": "build", "make": "map", "crates": ["rust/guard"], "t0": at("08:03:01"), "t1": at("08:03:30"), "code": 0}),
         json!({"t": at("08:20:00"), "sid": "s", "ev": "UserPromptSubmit", "gm": true}),
@@ -430,16 +430,16 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     );
     let wt = d.join(".worktrees/coordinator");
     // the registry names the worktree as the coordinator's tree
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: wt.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&d.join(".git"), &[entry]).unwrap();
     assert_eq!(
-        l7r_text::layout::Layout::of(&wt).unwrap().shape(),
-        l7r_text::layout::Shape::Layout
+        karo_text::layout::Layout::of(&wt).unwrap().shape(),
+        karo_text::layout::Shape::Layout
     );
     let e = env(&wt);
     let (text, dir) = report(&ask(&wt, "901", &e)).ok().unwrap();

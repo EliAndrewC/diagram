@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
+use karo_base::number_ranges;
 use serde_json::{json, Map, Value};
 
 use super::downloads::parse::{entries, parse, strip, words, Entry, Marks, RECORDED};
@@ -34,10 +34,10 @@ use crate::Reply;
 const ACCESS: &str = "research/source-access.json";
 const REGISTRY: &str = "research/sources/010-works-cited";
 const MANIFEST: &str = "research/archive";
-const USAGE: &str = "usage: l7r-gate record access-tags report [--key K] [--json] | set <key|download:ID> <state> <date> <reason>\n";
+const USAGE: &str = "usage: karo-gate record access-tags report [--key K] [--json] | set <key|download:ID> <state> <date> <reason>\n";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static KEY_HEAD: LazyLock<Regex> = LazyLock::new(|| compiled(r#"<h3 id="([^"]+)""#));
@@ -573,7 +573,7 @@ fn valid_flags(args: &[String]) -> bool {
     true
 }
 
-// `l7r-gate record access-tags ...`.
+// `karo-gate record access-tags ...`.
 pub fn cli(args: &[String], root: &Path) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     let done = match (args.first().map(String::as_str), rest) {

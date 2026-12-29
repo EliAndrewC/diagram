@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_os::iso;
+use karo_os::iso;
 use serde_json::Value;
 
 use super::model_trial::{records_of, text_of};
@@ -19,7 +19,7 @@ use super::reads::{every_transcript, git};
 use crate::Reply;
 
 // The standard change's task, its text and the field that makes it a trial: what `RUNS=` files.
-// No `.md`: a tool build is not keyed by one, so an edit of the text would leave the tool there running (test-l7r-gate.13.sh).
+// No `.md`: a tool build is not keyed by one, so an edit of the text would leave the tool there running (test-karo-gate.13.sh).
 pub const TASK: &str = include_str!("standard_change/task.txt");
 const FIELD: &str = "^trial: standard-change$";
 const STEPS: [&str; 9] = [
@@ -197,7 +197,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
     };
     let (Some(since), Some(common)) = (
         iso::parse(since).or(since.is_empty().then_some(0.0)),
-        l7r_text::layout::common_dir(Path::new(root)),
+        karo_text::layout::common_dir(Path::new(root)),
     ) else {
         return super::reply(String::new(), USAGE.to_owned(), 2);
     };

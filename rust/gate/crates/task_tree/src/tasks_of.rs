@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_queue::builder_queue::repairs::staged::MAIN_KEY;
-use l7r_records::features::tasks;
+use karo_queue::builder_queue::repairs::staged::MAIN_KEY;
+use karo_records::features::tasks;
 
 // `staging`'s ref.
 pub const STAGING: &str = "refs/heads/staging";
@@ -24,7 +24,7 @@ pub fn task_line(all: &str, task: &str) -> Option<String> {
 // The directory of the one feature `key` names in `clone`, open or closed; none where it stands nowhere or twice.
 #[must_use]
 pub fn feature_dir(clone: &Path, key: &str) -> Option<PathBuf> {
-    l7r_gate_task_base::feature_at(clone, key).ok()
+    karo_gate_task_base::feature_at(clone, key).ok()
 }
 
 // The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`): where `staged`, as `staging` holds them, else
@@ -38,7 +38,7 @@ pub fn spec_of(
     if main {
         return Ok((MAIN_KEY.to_owned(), String::new()));
     }
-    let dir = match l7r_gate_task_base::feature_at(clone, key) {
+    let dir = match karo_gate_task_base::feature_at(clone, key) {
         Ok(dir) => dir,
         Err(why) => {
             return Err(format!(

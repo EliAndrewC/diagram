@@ -1,10 +1,10 @@
 // A conversion's hand-in files its own close-out task, a light builder's, and leaves the conversion open to it; that task's hand-in
 // ticks both in its one commit.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_records::features::tasks;
-use l7r_records::procedure::close_out;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_records::features::tasks;
+use karo_records::procedure::close_out;
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::super::tests::has;
 use super::super::run;
@@ -45,7 +45,7 @@ fn closes_out(tag: &str, home: &str) {
     // in place of the fixture's own
     std::fs::remove_dir_all(fx.root.join(own).join("tasks")).unwrap();
     let line = "T1 [procedure: process-decision-conversion] `X_Y` converted";
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, own, &[line, "T9 another"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, own, &[line, "T9 another"]);
     let spec = "# X\n\n**Status**: Open\n**Successors**: 450\n";
     put(&fx.root, "specs/open/features/449-x/spec.md", spec);
     let mut next = vec!["T1 its own".to_owned()];
@@ -53,7 +53,7 @@ fn closes_out(tag: &str, home: &str) {
         next.push(format!("T2 {}", close_out::title("449", "T1", "X_Y")));
     }
     let next: Vec<&str> = next.iter().map(String::as_str).collect();
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &next);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &next);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the conversion filed"]);
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
@@ -98,7 +98,7 @@ fn closes_out(tag: &str, home: &str) {
 
     // its own builder, in a tree at staging's tip, the conversion's record written
     git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
-    let common = l7r_text::layout::common_dir(&tree).unwrap();
+    let common = karo_text::layout::common_dir(&tree).unwrap();
     let held = Tree {
         tree: tree.clone(),
         feature: home.to_owned(),
@@ -110,7 +110,7 @@ fn closes_out(tag: &str, home: &str) {
     for d in ["449-x", "450-y"] {
         let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
         let text = format!("{{\"tasks\": {{\"T1\": {row}, \"{own}\": {row}}}}}\n");
-        l7r_records::features::testkit::review(&tree.join("specs/open/features").join(d), &text);
+        karo_records::features::testkit::review(&tree.join("specs/open/features").join(d), &text);
     }
     let closed = hand_in(
         (home, &own),

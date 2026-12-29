@@ -2,12 +2,12 @@
 // told so at the end of its next Bash call, while it can still change course. At the containers' own limit a process is killed,
 // anyone's, and the kill is the first its owner hears of it.
 //
-// The memory sampler finds the crossing and writes the warning (`l7r_lane_facts::tree_memory`). This guard only prints it, once, and
+// The memory sampler finds the crossing and writes the warning (`karo_lane_facts::tree_memory`). This guard only prints it, once, and
 // removes it, so it reads one small file a call. It refuses nothing, and speaks to the tree's own builder alone. A foreground call
 // that runs away is told of as it ends, since nothing reaches a builder in the middle of its call.
 //
 // It carries the lane's word the same way ([`repair`]): a repair filed for the builder's own task while it works
-// (`l7r_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused.
+// (`karo_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused.
 
 mod repair;
 
@@ -16,13 +16,13 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::guards::builder_confine_hooks::tree_of;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::tree_memory;
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_text::{builder_pool, layout};
-use l7r_tree_walk::tree::realpath;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_lane_facts::tree_memory;
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_text::{builder_pool, layout};
+use karo_tree_walk::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {

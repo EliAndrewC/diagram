@@ -43,7 +43,7 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
 - Everything runs through `make`; the hooks refuse or rewrite anything else. The ladder in the skill:
   `make quick` while iterating (the fast tree checks), `make done`
   once at the end (the whole gate: lint, the static checks, the hook suites, 100% coverage of every Rust crate; it rolls no map while the `port` switch is `rust-only`), `make done FULL=1` (prompts; adds the perf bookends). What each costs is asked of
-  the record (`make audit`, `l7r-gate measure gatecost <target>`), never written here.
+  the record (`make audit`, `karo-gate measure gatecost <target>`), never written here.
 <!-- PROCESS: NO_POLLING.busy_waits -->
 - `make done` reports every failure together: fix them all, re-run once. Background the final gate
   and act on its notification; never poll.
@@ -70,9 +70,9 @@ The machinery in one picture, with the GM's rulings and the measurements: `docs/
 - An overlap check against the features already on the map builds an index once
   (`settlement/_geom/indexes.py`) and asks it per candidate; a plan that adds one says how it is
   indexed.
-- Edit with `Edit`, not heredoc'd Python; a mechanical sweep uses `scripts/gates/l7r-gate.sh patch <file>`.
+- Edit with `Edit`, not heredoc'd Python; a mechanical sweep uses `scripts/gates/karo-gate.sh patch <file>`.
 <!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->
-- A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10, `F376/request.md`, "The GM's request (verbatim, 2026-10-10, session "Diagram research")"),
+- A potentially large file is edited through tooling, never opened and edited by hand (feature 376, GM 2026-10-10, `F376/request.md`, "The GM's request (verbatim, 2026-10-10, session "Karo research")"),
   as `make tick` edits `tasks.md`: the research claims sheet through `make research-claim` / `research-claims`. A new
   process that needs one gets its make target with it.
   Foreground-regenerate only the motivating map. Read derived data from the recorded manifest, not by

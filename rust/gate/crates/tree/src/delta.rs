@@ -7,7 +7,7 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_base::sha256;
+use karo_base::sha256;
 use serde_json::json;
 
 use crate::codeid::{self, stated, Cache};
@@ -30,9 +30,9 @@ use crate::codeid::{self, stated, Cache};
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //
 // `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) static ENGINE_DIRS: l7r_project::Kept<[Engine; 4]> = l7r_project::Kept::new(|| {
+pub(crate) static ENGINE_DIRS: karo_project::Kept<[Engine; 4]> = karo_project::Kept::new(|| {
     [
-        (l7r_text::data_dir::path(""), &["/buildings/types.json"]),
+        (karo_text::data_dir::path(""), &["/buildings/types.json"]),
         ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
         // before `pool/`: the first prefix that fits decides
         ("pool/legacy/", &[".json"]),
@@ -62,7 +62,7 @@ pub fn is_engine(path: &str) -> bool {
 
 fn git(root: &Path, args: &[&str]) -> Result<String, String> {
     let done = stated(
-        l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
+        karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
         "cannot start git",
     )?;
     if done.status.success() {
@@ -79,7 +79,7 @@ fn git(root: &Path, args: &[&str]) -> Result<String, String> {
 // What `git <args>` prints, fed `input`.
 fn git_fed(root: &Path, args: &[&str], input: String) -> Result<Vec<u8>, String> {
     let mut cmd = Command::new("git");
-    let fed = l7r_os::spawn::fed(cmd.arg("-C").arg(root).args(args), input);
+    let fed = karo_os::spawn::fed(cmd.arg("-C").arg(root).args(args), input);
     let done = stated(fed, "cannot start git")?;
     if done.status.success() {
         Ok(done.stdout)
@@ -164,7 +164,7 @@ impl Delta {
         }
         if self.engine.is_empty() {
             return format!(
-                "{} file(s) changed, none of them diagram engine code - docs, specs or config only",
+                "{} file(s) changed, none of them karo engine code - docs, specs or config only",
                 self.files.len()
             );
         }
@@ -390,14 +390,14 @@ fn engine_paths(paths: &mut dyn Read) -> Result<String, String> {
     Ok(out)
 }
 
-// `l7r-gate delta compute [base] | key [tree|worktree] | engine-paths` (the paths on stdin; the engine ones back).
+// `karo-gate delta compute [base] | key [tree|worktree] | engine-paths` (the paths on stdin; the engine ones back).
 pub fn cli(args: &[String], root: &Path, stdin: &mut dyn Read) -> crate::Reply {
     let second = args.get(1).map(String::as_str);
     let answer =
         match args.first().map(String::as_str) {
             Some("compute") => compute(
                 root,
-                second.unwrap_or_else(|| l7r_gate_core::delta_base::against(root)),
+                second.unwrap_or_else(|| karo_gate_core::delta_base::against(root)),
             ),
             Some("key") if second == Some("worktree") => {
                 engine_key_worktree(root).map(|k| format!("{k}\n"))
@@ -407,7 +407,7 @@ pub fn cli(args: &[String], root: &Path, stdin: &mut dyn Read) -> crate::Reply {
             _ => return crate::Reply {
                 stdout: String::new(),
                 stderr:
-                    "usage: l7r-gate delta compute [base] | key [tree|worktree] | engine-paths\n"
+                    "usage: karo-gate delta compute [base] | key [tree|worktree] | engine-paths\n"
                         .to_owned(),
                 code: 2,
             },
@@ -420,7 +420,7 @@ pub fn cli(args: &[String], root: &Path, stdin: &mut dyn Read) -> crate::Reply {
         },
         Err(why) => crate::Reply {
             stdout: String::new(),
-            stderr: format!("l7r-gate delta: {why}\n"),
+            stderr: format!("karo-gate delta: {why}\n"),
             code: 1,
         },
     }

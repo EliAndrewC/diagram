@@ -2,7 +2,7 @@
 // MANIFEST naming each copy's origin. They are copies because an agent that reads a file under `research/` is handed every `CLAUDE.md`
 // above it, tens of thousands of tokens written for the main session.
 //
-// `l7r-gate record check-bundle Q | --key KEY | --keys "K K" | --for intro-check --qs "Q Q" [...]`.
+// `karo-gate record check-bundle Q | --key KEY | --keys "K K" | --for intro-check --qs "Q Q" [...]`.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -10,11 +10,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
-use l7r_maps_record::pages::read_page;
-use l7r_os::html_text::unescape;
-use l7r_text::py_text::collapse;
-use l7r_text::pyjson;
+use karo_base::number_ranges;
+use karo_maps_record::pages::read_page;
+use karo_os::html_text::unescape;
+use karo_text::py_text::collapse;
+use karo_text::pyjson;
 use serde_json::Value;
 
 use super::owed::{self as bo};
@@ -27,7 +27,7 @@ use crate::record::leaves::fragments_for;
 use crate::record::owed::merge_base;
 use crate::record::repo::{cat_blobs, fail, read_text, universal, Fail};
 use crate::Reply;
-use l7r_maps_record::units::{read_notes, Unit};
+use karo_maps_record::units::{read_notes, Unit};
 
 const REGISTRY: &str = "research/sources/010-works-cited";
 // The uncited sources' write-ups, bundled for `source-applicability` as a cited work's are.
@@ -95,7 +95,7 @@ pub fn url_of(entry_html: &str) -> String {
         return String::new();
     };
     // the archive trims a pointer by the same function, so both name a page alike
-    l7r_base::cited_url::trimmed(&unescape(found.as_str())).to_owned()
+    karo_base::cited_url::trimmed(&unescape(found.as_str())).to_owned()
 }
 
 // The one registry file of a key, a cited source's or an uncited one's: its number and the key, nothing between.
@@ -345,7 +345,7 @@ fn changed_section(root: &Path, fragments: &[String]) -> Result<String, Fail> {
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn with_earlier(root: &Path, out: &Path, text: &str) -> Result<String, Fail> {
-    earlier::headed_in(&l7r_text::env::Rooted::process(root), out, text)
+    earlier::headed_in(&karo_text::env::Rooted::process(root), out, text)
 }
 
 // A helper's output and exit, each run in this process: `translation-owed` and the four of `record::helpers`.
@@ -771,13 +771,13 @@ fn main(run: &mut Run, root: &Path, p: &Parsed) -> Result<i32, Fail> {
         p.text("--not-owed-ok", ""),
     );
     if q.is_empty() {
-        run.err.push_str("usage: l7r-gate record check-bundle\ncheck-bundle: error: Q (a question's number), or --key\n");
+        run.err.push_str("usage: karo-gate record check-bundle\ncheck-bundle: error: Q (a question's number), or --key\n");
         return Ok(2);
     }
     let mut wanted: HashSet<String> = p
         .text("--notes", "")
         .split(',')
-        .map(|k| k.trim_matches(l7r_text::py_text::is_space).to_owned())
+        .map(|k| k.trim_matches(karo_text::py_text::is_space).to_owned())
         .filter(|k| !k.is_empty())
         .collect();
     if p.on("--print-notes") {

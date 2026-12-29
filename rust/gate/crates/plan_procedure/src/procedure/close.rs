@@ -17,10 +17,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-use l7r_records::procedure::close_out;
+use karo_records::procedure::close_out;
 
-use l7r_gate_plan::plan::{self, PROCEDURE_ROW as AS};
-use l7r_records::features::review_record;
+use karo_gate_plan::plan::{self, PROCEDURE_ROW as AS};
+use karo_records::features::review_record;
 
 // A round arbiter's rulings on an ask (`.claude/agents/round-arbiter.md`'s reply; the `arbiter` crate's `RULINGS`). On the format
 // trigger each of them binds as the process-format verdict (`old_text_to_arbiter` in `docs/process/process-format.md`).
@@ -29,10 +29,10 @@ use l7r_records::features::review_record;
 const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 
 // The process-format runs' directory under the git common directory, `<UTC>/<IDENT>.md` a bundle.
-const RUNS: &str = "l7r-process-format";
+const RUNS: &str = "karo-process-format";
 
 // Where the close-out cycle saves each run's reply (`.claude/workflows/close-out.js`).
-const CLOSE_OUT: &str = "l7r-close-out";
+const CLOSE_OUT: &str = "karo-close-out";
 
 // The evidence `make procedure-close` is given, each a path.
 pub(super) struct Evidence<'a> {
@@ -69,7 +69,7 @@ pub fn ident_of(line: &str) -> Option<String> {
 // - the agent's reply on a newest run that no other follows ([`last_run`]), where every finding is on new ground ([`new_ground`]):
 //   such findings are fixed with no further run (`new_ground_fixed` in `docs/process/process-format.md`).
 fn format_refusal(root: &Path, projects: &Path, ident: &str, text: &str) -> Option<String> {
-    let common = &l7r_check_rounds::checks::common_dir(root);
+    let common = &karo_check_rounds::checks::common_dir(root);
     if let Some(reply) = serde_json::from_str::<Value>(text)
         .ok()
         .filter(|v| RULINGS.iter().any(|r| v["ruling"] == *r))
@@ -139,7 +139,7 @@ impl Runs {
         // on a bundle has its files written after it. A run whose name is no time bounds nothing.
         let unjudged = all.iter().filter(|r| !judged.contains(r));
         let oldest = unjudged
-            .map(|r| l7r_os::iso::parse(r).unwrap_or(f64::MIN))
+            .map(|r| karo_os::iso::parse(r).unwrap_or(f64::MIN))
             .reduce(f64::min);
         if let Some(oldest) = oldest {
             let prompts = prompts(projects, oldest);
@@ -205,7 +205,7 @@ fn prompts(projects: &Path, since: f64) -> Vec<String> {
             meta["agentType"] == "process-format"
         })
         .map(|p| {
-            l7r_lane_facts::builder_brief::live::prompt(
+            karo_lane_facts::builder_brief::live::prompt(
                 &p.with_extension("").with_extension("jsonl"),
             )
         })
@@ -318,15 +318,15 @@ pub fn new_ground_run(
 }
 
 // Whether the round arbiter's `reply` is recorded on `ident`'s format trigger: some feature's rulings under `root`
-// (`l7r_check_rounds::checks::arbiter::rulings_at`) hold a row with its ruling and its `why`, on an ask whose id says `format` and
+// (`karo_check_rounds::checks::arbiter::rulings_at`) hold a row with its ruling and its `why`, on an ask whose id says `format` and
 // which names the ident as a whole word, in its id or in its `asked`. `make arbiter-ask SUBJECT=<IDENT>-format` writes the ident
 // into the id; other asks name it in `asked` alone.
 fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
     let text = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().trim().to_owned();
     // every feature's, open or closed
-    let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
+    let dirs = karo_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
-        .flat_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d))
+        .flat_map(|d| karo_check_rounds::checks::arbiter::rulings_at(root, d))
         .any(|(trigger, row)| {
             let on = trigger
                 .strip_prefix("ask:")
@@ -390,7 +390,7 @@ fn first_seen<'a>(
 // What joins two passages quoted on one `WORDS:` line: the first's closing quote, a comma or semicolon or `and`, the second's
 // opening one.
 static JOINED: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    l7r_text::regex::build(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
+    karo_text::regex::build(r#""\s*(?:[,;]\s*(?:and\s+)?|and\s+)""#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -563,7 +563,7 @@ fn names_task(text: &str, number: &str, task: &str) -> bool {
 }
 
 // The waiver that `trigger` rules for task `<number> <task>`, read from the rulings of the feature directory `dir`
-// (`l7r_check_rounds::checks::arbiter::rulings_at`). Only a ruling of `accept` whose `asked`, `why` or `what` names the task
+// (`karo_check_rounds::checks::arbiter::rulings_at`). Only a ruling of `accept` whose `asked`, `why` or `what` names the task
 // ([`names_task`]) is one; anything else gives the refusal.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 fn waiver(
@@ -573,7 +573,7 @@ fn waiver(
     number: &str,
     task: &str,
 ) -> Result<Waiver, String> {
-    let rulings = l7r_check_rounds::checks::arbiter::rulings_at(root, dir);
+    let rulings = karo_check_rounds::checks::arbiter::rulings_at(root, dir);
     let Some(row) = rulings.get(trigger) else {
         return Err(format!("RULED={trigger} names no ruling in {} - give the trigger of the round arbiter's accept of this close-out", dir.display()));
     };
@@ -588,12 +588,15 @@ fn waiver(
     {
         return Err(format!("RULED={trigger} names no {number} {task} in its asked, why or what ({task}, {number} {task} or F={number} T={task}) - the waiver is the ruled task's alone"));
     }
-    let layout = l7r_text::layout::Layout::of(root);
+    let layout = karo_text::layout::Layout::of(root);
     let main = layout.as_ref().map_or_else(
         || root.to_path_buf(),
-        l7r_text::layout::Layout::main_checkout,
+        karo_text::layout::Layout::main_checkout,
     );
-    let trees = layout.map_or_else(|| root.join(l7r_text::layout::WORKTREES), |l| l.trees_dir());
+    let trees = layout.map_or_else(
+        || root.join(karo_text::layout::WORKTREES),
+        |l| l.trees_dir(),
+    );
     Ok(Waiver {
         trigger: trigger.to_owned(),
         what: text("what"),
@@ -622,9 +625,9 @@ pub(super) fn recorded(mut review: Value, task: &str, evidence: &Evidence, utc: 
 // `task`'s line in feature directory `dir`, open or archived: a row lost from the record has to be written again after the tick has
 // archived the line.
 fn line_of(dir: &Path, task: &str) -> String {
-    let tasks = l7r_records::features::tasks::joined(
-        &l7r_records::features::tasks::open_text(dir).unwrap_or_default(),
-        &l7r_records::features::tasks::done_text(dir).unwrap_or_default(),
+    let tasks = karo_records::features::tasks::joined(
+        &karo_records::features::tasks::open_text(dir).unwrap_or_default(),
+        &karo_records::features::tasks::done_text(dir).unwrap_or_default(),
     );
     tasks
         .lines()
@@ -658,7 +661,7 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
     };
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let number = feature.split('-').next().unwrap_or_default();
-    let waivers: Vec<Waiver> = l7r_check_rounds::checks::arbiter::rulings_at(root, dir)
+    let waivers: Vec<Waiver> = karo_check_rounds::checks::arbiter::rulings_at(root, dir)
         .keys()
         .filter_map(|trigger| waiver(root, dir, trigger, number, task).ok())
         .collect();
@@ -668,7 +671,7 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
         waivers.iter().any(|w| w.names(p))
             || closes.is_some()
                 && (CLOSE_OUT_WRITES.iter().any(|d| p.starts_with(d))
-                    || l7r_text::logs_dir::holds(p))
+                    || karo_text::logs_dir::holds(p))
     };
     // the conversion may stand in another feature, of which this one is then the successor
     let of = closes
@@ -701,13 +704,13 @@ fn own_row(root: &Path, own: Option<&(String, String)>, row: Value) -> Result<()
     kept(&dir, &was, &review)
 }
 
-// `l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
+// `karo-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]`: (code, what to print).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     let (feature, task, format, triage, ruled) = match words {
         [f, t, fo, tr] => (f, t, fo, tr, None),
         [f, t, fo, tr, r] => (f, t, fo, tr, Some(r.as_str())),
-        _ => return (2, "usage: l7r-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]\n".to_owned()),
+        _ => return (2, "usage: karo-gate plan procedure-close <feature> <task> <format> <triage> [<ruled trigger>]\n".to_owned()),
     };
     let Some(dir) = plan::resolve_feature(feature, root) else {
         return (2, format!("procedure-close: no single feature {feature}\n"));

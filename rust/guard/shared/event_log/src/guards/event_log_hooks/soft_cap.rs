@@ -23,9 +23,9 @@ use serde_json::{Map, Value};
 
 use super::{now_stamp, write_line};
 // the cap's files are read as the pool's own pause at the cap reads them
-use l7r_base::soft_cap::cap_dir;
-use l7r_base::soft_cap::object;
-use l7r_base::soft_cap::safe;
+use karo_base::soft_cap::cap_dir;
+use karo_base::soft_cap::object;
+use karo_base::soft_cap::safe;
 
 // The lines' `src`.
 pub const SRC: &str = "soft-cap";
@@ -111,5 +111,5 @@ pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) 
     for r in rows {
         let _ = write_line(log, r);
     }
-    let _ = l7r_os::file_swap::put(&seen_path, Value::Object(seen).to_string().as_bytes());
+    let _ = karo_os::file_swap::put(&seen_path, Value::Object(seen).to_string().as_bytes());
 }

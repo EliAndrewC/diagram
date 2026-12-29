@@ -18,9 +18,9 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::guards::last_run_hooks::SLOW;
-use l7r_base::make::invoked;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Answer;
+use karo_base::make::invoked;
+use karo_base::state::field;
+use karo_hooks::protocol::Answer;
 
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed
 // The longest a message's waits may last, in seconds: a minute under the cache's five.
@@ -61,7 +61,7 @@ fn message_began(own: &Path, id: &str) -> Option<f64> {
         }
         let row: Value = serde_json::from_str(&line).unwrap_or_default();
         let message = row.pointer("/message/id").and_then(Value::as_str);
-        let at = l7r_os::iso::parse(field(&row, "timestamp"));
+        let at = karo_os::iso::parse(field(&row, "timestamp"));
         let content = row.pointer("/message/content").and_then(Value::as_array);
         let (Some(message), Some(at), Some(content)) = (message, at, content) else {
             continue;

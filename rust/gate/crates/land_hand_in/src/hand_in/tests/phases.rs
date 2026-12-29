@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::Value;
 
 use super::super::lane_started;
@@ -14,7 +14,7 @@ use super::{at_hand_in, commit, handed_at_head, landed, nothing_done, pool, push
 
 // Every Phase line in the clone's event logs, in the order written.
 fn lines(root: &Path) -> Vec<Value> {
-    let mut logs: Vec<_> = std::fs::read_dir(root.join(".git/l7r-events"))
+    let mut logs: Vec<_> = std::fs::read_dir(root.join(".git/karo-events"))
         .into_iter()
         .flatten()
         .flatten()
@@ -200,7 +200,7 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
     );
     // a scratch ref this tree did not leave: the resume's refusal, its line code 2
     let (_dir, root, tree) = pool("hand-in-phases-resume-refused");
-    git(&tree, &["update-ref", "refs/l7r/hand-in/9001-T01", "HEAD"]);
+    git(&tree, &["update-ref", "refs/karo/hand-in/9001-T01", "HEAD"]);
     nothing_done(
         &root,
         &handed_at_head(&tree, &clear),
@@ -229,7 +229,7 @@ fn a_landing_s_own_first_pass_writes_no_hand_in_line() {
         &d,
         &["T1".to_owned()],
         "449 T1: the work",
-        &l7r_gate_land_run::Pass::Landing,
+        &karo_gate_land_run::Pass::Landing,
         None,
     );
     let all = lines(&fx.root);

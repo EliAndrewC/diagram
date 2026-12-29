@@ -7,12 +7,12 @@
 // A note goes after the box's own lines (its `research:` line, a physical task's boxes, earlier notes) and before a `verify:` line: `make
 // tick` keeps only box lines after its `verify:` line, so a note below one would be cut at the tick.
 
-use l7r_records::features::task_file::split;
-use l7r_records::features::task_view::{notes_of, with_notes};
-use l7r_records::features::tasks::{id_key, line_id};
+use karo_records::features::task_file::split;
+use karo_records::features::task_view::{notes_of, with_notes};
+use karo_records::features::tasks::{id_key, line_id};
 
 // What opens a folded finding's line under a box, and in the text of a task that is a file of its own.
-pub use l7r_records::features::task_view::FOLDED;
+pub use karo_records::features::task_view::FOLDED;
 
 // Does `line` continue the list line over it?
 fn under(line: &str) -> bool {

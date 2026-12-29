@@ -5,20 +5,20 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{decide, judge, mirror};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
-// The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
+// The develop branch layout (`testkit::new_layout`): the checkout `karo` - the mirror - holding the common directory, its trees
 // `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
 // to. Answers the checkout and the coordinator's tree.
 fn tree(
     tag: &str,
 ) -> (
-    l7r_os::tempdir::Held<std::path::PathBuf>,
+    karo_os::tempdir::Held<std::path::PathBuf>,
     std::path::PathBuf,
 ) {
-    l7r_os::log::quiet();
-    let d = l7r_os::testkit::new_layout(&format!("guard-mt-{tag}"), true);
+    karo_os::log::quiet();
+    let d = karo_os::testkit::new_layout(&format!("guard-mt-{tag}"), true);
     let coordinator = d.join(".worktrees/coordinator");
     (d, coordinator)
 }
@@ -118,7 +118,7 @@ fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_
     ] {
         assert!(run(read, &m, &m, "").is_empty(), "{read}");
     }
-    std::fs::create_dir_all(m.join("l7r")).unwrap();
+    std::fs::create_dir_all(m.join("karo")).unwrap();
     let refused = |c: &str| matches!(&run(c, &m, &m, "")[..], [Answer::Refuse(w)] if w.contains("cannot be resolved"));
     for write in [
         "python3 -c \"open('o.txt','w').write('x')\"",
@@ -129,7 +129,7 @@ fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_
         "python3 -c \"print('$(rm f)')\"",
         "python3 -c 'print(1)' > out.txt",
         "python3 -c 'print(1)' | tee out.txt",
-        "python3 -c 'import l7r'",
+        "python3 -c 'import karo'",
         "python3 -c 'from . import x'",
         // a `cd` to a place the walk cannot read; `cd $UNSET` is no such case, since the name is empty and it goes home, as in bash
         "cd $(somewhere) && python3 -c 'import json'",
@@ -144,7 +144,7 @@ fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_
 }
 
 // The rows of `tests/hooks/fixtures/python-stdin-rows.json`: each one's corpus and number, its command and where it was typed,
-// `@MIRROR@` made `main`'s path as the replays make `/diagram`.
+// `@MIRROR@` made `main`'s path as the replays make `/karo`.
 fn corpus_rows(main: &Path) -> Vec<(String, String, Option<String>)> {
     let kept = include_str!("../../../../../../tests/hooks/fixtures/python-stdin-rows.json");
     let v: serde_json::Value = serde_json::from_str(kept).unwrap();
@@ -180,7 +180,7 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     let ms = m.to_string_lossy().into_owned();
     assert_eq!(writes.len(), 2);
     for (from, cmd, _) in writes {
-        let w = l7r_tree_walk::tree::walk_judged(cmd, Some(ms.as_str()), &ms, "/h");
+        let w = karo_tree_walk::tree::walk_judged(cmd, Some(ms.as_str()), &ms, "/h");
         let by: Vec<&str> = w
             .targets
             .iter()
@@ -223,13 +223,13 @@ fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
     assert!(refused, "{got:?}");
 }
 
-// The close-out's runner writes its replies under the common directory's `l7r-close-out/`, so a write or a `cd` there is neither refused
+// The close-out's runner writes its replies under the common directory's `karo-close-out/`, so a write or a `cd` there is neither refused
 // as naming the mirror nor moved to the session's tree. Git's own files there are the mirror's still.
 // Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
 #[test]
 fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
     let (m, _c) = tree("records");
-    let out = m.join(".git/l7r-close-out");
+    let out = m.join(".git/karo-close-out");
     let o = out.display();
     let write = format!(
         "mkdir -p {o} && cat > {o}/485-T136-drift1.md <<'TEXT'\nprocess-drift: 36 claims\nTEXT"
@@ -255,7 +255,7 @@ fn a_program_in_the_common_directory_is_judged_by_what_it_writes() {
     let (m, _c) = tree("records-by-program");
     let (git, d) = (m.join(".git"), m.display());
     let on = |body: &str| format!("python3 -I - <<'E'\n{body}\nE");
-    let report = on("p='l7r-reports/5-T56.md'; s=open(p).read()\nassert 'a b' in s\nopen(p,'w').write(s.replace('a b','c'))\np='l7r-handoffs/5-T56.md'\nopen(p,'a').write(\"- `git x`\\n\")");
+    let report = on("p='karo-reports/5-T56.md'; s=open(p).read()\nassert 'a b' in s\nopen(p,'w').write(s.replace('a b','c'))\np='karo-handoffs/5-T56.md'\nopen(p,'a').write(\"- `git x`\\n\")");
     assert!(run(&format!("cd {d}/.git && {report}"), &m, &m, "sid").is_empty());
     assert!(run(&report, &git, &m, "sid").is_empty());
     let refused = |cmd: &str, at: &Path| {
@@ -264,8 +264,8 @@ fn a_program_in_the_common_directory_is_judged_by_what_it_writes() {
     };
     for body in [
         "open('HEAD','w').write('x')",
-        "open('l7r-a/b','w'); open(q,'w')",
-        "import os; os.remove('l7r-a/b')",
+        "open('karo-a/b','w'); open(q,'w')",
+        "import os; os.remove('karo-a/b')",
     ] {
         refused(&format!("cd {d}/.git; {}", on(body)), &m);
         refused(&on(body), &git);
@@ -284,7 +284,7 @@ fn a_trees_logs_in_its_git_directory_are_no_part_of_the_mirror() {
     for passes in [
         format!("make record > {g}/out.txt 2>&1"),
         format!("L={g}/496-t18-kept && mkdir -p $L && echo x > $L/all3.log"),
-        format!("rm {g}/l7r-rest"),
+        format!("rm {g}/karo-rest"),
         format!("rm -rf {g}/compiled-code"),
     ] {
         let got = run(&passes, &c, &m, "sid");
@@ -355,7 +355,7 @@ fn a_file_tool_naming_a_tree_a_record_or_a_scratch_file_passes() {
     for file in [
         c.join("f"),
         m.join(".worktrees/b1/f"),
-        m.join(".git/l7r-reports/526-T04.md"),
+        m.join(".git/karo-reports/526-T04.md"),
         m.join(".git/page-sessions/s/continue.md"),
         "/tmp/f".into(),
         "".into(),
@@ -378,7 +378,7 @@ fn a_file_tool_naming_a_tree_a_record_or_a_scratch_file_passes() {
 #[test]
 fn a_scratch_repository_s_writes_are_its_own_and_the_mirror_is_held_from_it() {
     let (m, c) = tree("scratch");
-    let outside = l7r_os::testkit::dir("guard-mt-outside");
+    let outside = karo_os::testkit::dir("guard-mt-outside");
     let bare = outside.join("bare");
     std::fs::create_dir_all(&bare).unwrap();
     let inside = m.join(".worktrees/b1/494-t96-x");
@@ -386,7 +386,7 @@ fn a_scratch_repository_s_writes_are_its_own_and_the_mirror_is_held_from_it() {
     for d in [&inside, &apart] {
         std::fs::create_dir_all(d.join(".git")).unwrap();
     }
-    l7r_text::env::set("L7R_GUARD_TREE", m.as_os_str());
+    karo_text::env::set("KARO_GUARD_TREE", m.as_os_str());
     for at in [&inside, &apart, &bare] {
         // the session as the hook has it, no seam naming the mirror
         let said = |cmd: &str| {
@@ -407,5 +407,5 @@ fn a_scratch_repository_s_writes_are_its_own_and_the_mirror_is_held_from_it() {
         let moved = matches!(&got[..], [Answer::Rewrite(v), ..] if v["command"].as_str().is_some_and(|t| t.contains(&*c.to_string_lossy())));
         assert!(moved, "{at:?}: {got:?}");
     }
-    l7r_text::env::unset("L7R_GUARD_TREE");
+    karo_text::env::unset("KARO_GUARD_TREE");
 }

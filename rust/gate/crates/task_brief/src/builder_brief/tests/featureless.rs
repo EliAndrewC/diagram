@@ -2,21 +2,21 @@
 // ejected change being a `main` repair's hand-in, and then no `T=` and `F=` brief it - the usage line requires an `F=`, and any
 // feature given is not the entry's.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, pool_of, run, words, world};
 
 // Such an entry, its eject line and its change's done line, as the lane and the pool log them.
 const R329: &str = r#"{"utc":"2026-12-07T14:05:26Z","repair":"r329","feature":"","tasks":[],"kind":"integrate","ejected":["5b145f35a14ddbf4bf7ee90d95a6830fdc89565c"],"batch":"lane-267","why":"with","units":["rust/gate/crates/rustc/src/rustc/kept/stood.rs (added or deleted by one side)"],"attempt":"reverted with c95a7d6971 (repair r328) and carried back onto refs/heads/staging 4875283ab0, it stops - it rests on that change's lines"}"#;
 const EJECT: &str = r#"{"utc":"2026-12-07T14:05:26Z","event":"eject","batch":"lane-267","change":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair":"r329","why":"with","with":"r328"}"#;
-const DONE: &str = r#"{"utc":"2026-12-07T14:02:11Z","event":"done","tree":"/diagram/.worktrees/b4","detail":"main r326","commit":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair_of":"r326","base":"staged"}"#;
+const DONE: &str = r#"{"utc":"2026-12-07T14:02:11Z","event":"done","tree":"/karo/.worktrees/b4","detail":"main r326","commit":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair_of":"r326","base":"staged"}"#;
 
 #[test]
 fn a_feature_less_repair_is_briefed_by_repair_alone() {
     let (dir, root) = world("brief-featureless");
     let common = common_of(&root);
-    put(&common, "l7r-lane/repairs.jsonl", &format!("{R329}\n"));
-    put(&common, "l7r-lane/lane.jsonl", &format!("{EJECT}\n"));
+    put(&common, "karo-lane/repairs.jsonl", &format!("{R329}\n"));
+    put(&common, "karo-lane/lane.jsonl", &format!("{EJECT}\n"));
     put(&common, "builder-pool.log", &format!("{DONE}\n"));
     let e = env(&dir);
     // outside any repository there is no lane to read the entry from
@@ -61,7 +61,7 @@ fn a_repair_joined_by_a_lane_repair_s_hand_in_is_briefed_by_repair_alone() {
     let common = common_of(&root);
     put(
         &common,
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         concat!(
             r#"{"utc":"2026-12-20T23:39:55Z","repair":"r1","feature":"9001-x","tasks":["T01"],"kind":"fix","ejected":["c1"],"batch":"check-1","why":"red","units":["rust-changed"],"attempt":"/a.log"}"#,
             "\n",
@@ -71,7 +71,7 @@ fn a_repair_joined_by_a_lane_repair_s_hand_in_is_briefed_by_repair_alone() {
     );
     put(
         &common,
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         concat!(
             r#"{"utc":"2026-12-20T23:39:55Z","event":"eject","batch":"check-1","change":"c1","repair":"r1","why":"red"}"#,
             "\n",

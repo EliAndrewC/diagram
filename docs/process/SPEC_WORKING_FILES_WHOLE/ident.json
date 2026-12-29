@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check spec-lint refuses each form of damage (rust/gate/crates/checks/src/checks/spec_lint.rs and its modules)"
+      "what": "karo-gate check spec-lint refuses each form of damage (rust/gate/crates/checks/src/checks/spec_lint.rs and its modules)"
     },
     {
       "kind": "tool",

@@ -1,15 +1,15 @@
-// `l7r-gate land`'s verbs that are not a landing: what stands unfinished in a tree, which the push's scripts ask, a builder's commit
+// `karo-gate land`'s verbs that are not a landing: what stands unfinished in a tree, which the push's scripts ask, a builder's commit
 // carried into this one, the hand-in, git's merge drivers, the making of the two branches, the filings onto `staging`, the tick's
 // among them, the taking of main, and the handout of an integrate repair. None is recorded as a landing.
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::{branches, unfinished};
-use l7r_gate_land_carry::{carry, keep, pull_archive, take_main};
-use l7r_gate_land_filing::{file_staged, step_judged};
-use l7r_gate_land_hand_in::hand_in;
-use l7r_gate_land_run::HandHold;
+use karo_gate_core::Reply;
+use karo_gate_land_base::{branches, unfinished};
+use karo_gate_land_carry::{carry, keep, pull_archive, take_main};
+use karo_gate_land_filing::{file_staged, step_judged};
+use karo_gate_land_hand_in::hand_in;
+use karo_gate_land_run::HandHold;
 
 // The reply of the verb `args` names, or `None` where `args` names none of these and so a landing (or `--stop`).
 pub fn dispatch(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Option<Reply> {
@@ -27,7 +27,7 @@ pub fn is_verb(args: &[String]) -> bool {
 type Arm = fn(&[String], &Path, &dyn HandHold) -> Reply;
 
 fn root(cwd: &Path) -> std::path::PathBuf {
-    l7r_gate_task_base::place::repo_root(cwd)
+    karo_gate_task_base::place::repo_root(cwd)
 }
 
 // The arm of the verb `args` names; `None` for a landing.
@@ -73,7 +73,7 @@ fn arm(args: &[String]) -> Option<Arm> {
         // the clone's HEAD filed onto `staging` beside a handout, from a scratch tree of its own
         Some("--file-beside") if n == 2 => |a, cwd, _| file_staged::file_beside(&root(cwd), &a[1]),
         Some("--take-main") if n == 1 => {
-            |_, cwd, _| take_main::cli(&root(cwd), &l7r_gate_core::record::repo::utc_now())
+            |_, cwd, _| take_main::cli(&root(cwd), &karo_gate_core::record::repo::utc_now())
         }
         // the handout of a staged integrate repair: main merged, or a change reverted, uncommitted, its conflict kept
         Some("--keep") if n == 3 => |a, cwd, _| keep::cli(&root(cwd), &a[1], &a[2]),

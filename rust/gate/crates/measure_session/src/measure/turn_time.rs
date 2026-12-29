@@ -1,4 +1,4 @@
-// How long the model takes per turn, against the context it reads (`l7r-gate measure turn-time`): a timing beside the task time
+// How long the model takes per turn, against the context it reads (`karo-gate measure turn-time`): a timing beside the task time
 // breakdown of `make task-time`.
 //
 // A TURN is an assistant reply that follows a tool result: its time is from the tool result to the reply. Each turn's context is the
@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_records::features::splitlines;
-use l7r_text::pyjson::dumps;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_records::features::splitlines;
+use karo_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use super::events::{cmp_f, py_int, read_text, truthy, ts, Raised};
@@ -242,7 +242,7 @@ pub fn summary(points: &[Turn]) -> Value {
     })
 }
 
-// `l7r-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]`.
+// `karo-gate measure turn-time <transcript> [--record <measurements.json> --key <key>]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let specs = [Spec::value("--record"), Spec::value("--key")];
@@ -260,7 +260,7 @@ pub fn cli(args: &[String]) -> Reply {
         Ok(Err(refusal)) => reply(String::new(), refusal, 2),
         Err(why) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate measure turn-time\n{why}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate measure turn-time\n{why}\n"),
             1,
         ),
     }
@@ -269,7 +269,7 @@ pub fn cli(args: &[String]) -> Reply {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate measure turn-time [--record RECORD] [--key KEY] transcript\nl7r-gate measure turn-time: error: {why}\n"),
+        format!("usage: karo-gate measure turn-time [--record RECORD] [--key KEY] transcript\nkaro-gate measure turn-time: error: {why}\n"),
         2,
     )
 }

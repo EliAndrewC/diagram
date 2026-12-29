@@ -3,7 +3,7 @@
 use super::super::tests::{based, commit, git, put, repo};
 use super::{british, british_in, cli, exempt_path, findings};
 
-fn base(tag: &str) -> l7r_os::tempdir::TempDir {
+fn base(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "base.md", "the pre-existing colour stays here\n");
     commit(&dir);
@@ -182,7 +182,7 @@ fn the_word_table_is_the_guard_s_own_and_the_self_test_passes() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
     assert!(british().contains(&"colour") && british().contains(&"centre"));
     // held, so that the self-test's own repository is made in memory
-    let _held = l7r_os::testkit::git::elsewhere();
+    let _held = karo_os::testkit::git::elsewhere();
     assert!(cli(&["--selftest".to_owned()])
         .stdout
         .contains("selftest ok"));
@@ -213,7 +213,7 @@ fn a_named_base_leaves_out_what_was_committed_below_it() {
     put(&dir, "handed-in.md", "a fresh centre here\n");
     commit(&dir);
     assert_eq!(findings(&dir).len(), 1);
-    let at = || l7r_gate_core::delta_base::with("HEAD", || findings(&dir));
+    let at = || karo_gate_core::delta_base::with("HEAD", || findings(&dir));
     assert_eq!(at(), Vec::<String>::new());
     put(&dir, "mine.md", "a new behaviour here\n");
     let mine = "mine.md:1: 'behaviour' - CLAUDE.md: American spellings, project-wide";

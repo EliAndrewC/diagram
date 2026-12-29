@@ -31,7 +31,7 @@ pub fn large_scratch(common: &Path, feature: &str, task: &str) -> String {
 }
 
 // The folder the large scratch of every builder stands in: the external drive's while it is there, else one on the repository's own disk.
-// `scripts/gates/l7r-gate.sh` names the same one as it refuses a copy or a target folder in `/tmp`.
+// `scripts/gates/karo-gate.sh` names the same one as it refuses a copy or a target folder in `/tmp`.
 // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
 #[must_use]
 pub fn large_scratch_home(common: &Path) -> PathBuf {
@@ -47,7 +47,7 @@ pub fn large_scratch_homes(common: &Path) -> Vec<PathBuf> {
 }
 
 fn kept(common: &Path) -> PathBuf {
-    common.join("l7r-tmp-kept/builders")
+    common.join("karo-tmp-kept/builders")
 }
 
 // How the path of a build folder of its own opens: a tree is built in `~/.cache/l7r-cargo-target/<the tree's name>`, so a copy made in
@@ -80,7 +80,7 @@ mod tests {
     #[test]
     fn a_task_s_large_scratch_has_the_same_name_in_the_folder_the_sweep_empties() {
         let at = |f, t| large_scratch(Path::new("/d/.git"), f, t);
-        let kept = "/d/.git/l7r-tmp-kept/builders";
+        let kept = "/d/.git/karo-tmp-kept/builders";
         assert_eq!(
             at("standalone", "S1582"),
             format!("{kept}/standalone-s1582-")
@@ -93,7 +93,7 @@ mod tests {
     // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
     #[test]
     fn a_task_s_large_scratch_is_on_the_external_drive_while_its_marker_is_there() {
-        let d = l7r_os::tempdir::TempDir::new("scratch-drive");
+        let d = karo_os::tempdir::TempDir::new("scratch-drive");
         let (common, drive) = (d.path().join("c/.git"), d.path().join("ext"));
         for made in [&common, &drive, &d.path().join("c/.settings")] {
             std::fs::create_dir_all(made).unwrap();
@@ -103,7 +103,7 @@ mod tests {
             AT: row("folder", &drive.to_string_lossy()), "builds-outside": row("trees", "")
         });
         std::fs::write(d.path().join("c/.settings/knobs.json"), list.to_string()).unwrap();
-        let kept = common.join("l7r-tmp-kept/builders");
+        let kept = common.join("karo-tmp-kept/builders");
         let own = |home: &Path| format!("{}/532-t92-", home.display());
         assert_eq!(large_scratch(&common, "532", "T92"), own(&kept));
         assert_eq!(large_scratch_homes(&common), [kept.clone()]);

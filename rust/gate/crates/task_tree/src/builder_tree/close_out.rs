@@ -1,4 +1,4 @@
-// A close-out holds its pool tree from its take to its record: `l7r-gate builder-tree close-out <feature> <task>` (`make procedure-hold`,
+// A close-out holds its pool tree from its take to its record: `karo-gate builder-tree close-out <feature> <task>` (`make procedure-hold`,
 // which `make procedure-take` asks before its take) records a hold of the pool tree it runs in, in [`FILE`] under the registry's turn;
 // `close-out-free <feature> <task>` (`make procedure-free`, the close-out workflow's last step, after its filing) drops it. Each writes
 // a line of the pool's log. `close-out-free ... since=<UTC>` is a refused take's: it drops the hold only where it was made at that time
@@ -17,8 +17,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::{lock, note, reply, Env, Pool};
@@ -97,7 +97,7 @@ pub fn holding(common: &Path, tree: &Path) -> Option<Hold> {
     holds(common).into_iter().find(|h| resolved(&h.tree) == at)
 }
 
-// `l7r-gate builder-tree close-out <feature> <task>`: the pool tree the command runs in (`p.top`) held for `task`'s close-out.
+// `karo-gate builder-tree close-out <feature> <task>`: the pool tree the command runs in (`p.top`) held for `task`'s close-out.
 // PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
 pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
     let _turn = lock(&p.common, env.lock_tries);
@@ -110,7 +110,7 @@ pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
         return reply(said, String::new(), 0);
     };
     // the tree is held by the task whose work is this close-out: that hold is enough, and its hand-in drops it
-    let own = l7r_queue::builder_queue::policy::closing::own_task(&p.top, feature, task);
+    let own = karo_queue::builder_queue::policy::closing::own_task(&p.top, feature, task);
     if own.is_some_and(|(home, own)| t.feature == home && t.tasks.contains(&own)) {
         let said = format!(
             "builder-tree: {} is held for {feature} {task}'s close-out task already\n",
@@ -146,7 +146,7 @@ pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
     reply(said, String::new(), 0)
 }
 
-// `l7r-gate builder-tree close-out-free <feature> <task>`: `task`'s close-out hold dropped, wherever it stands; with `since`,
+// `karo-gate builder-tree close-out-free <feature> <task>`: `task`'s close-out hold dropped, wherever it stands; with `since`,
 // only one made then or later.
 pub(super) fn free(p: &Pool, feature: &str, task: &str, since: Option<&str>, env: &Env) -> Reply {
     let _turn = lock(&p.common, env.lock_tries);

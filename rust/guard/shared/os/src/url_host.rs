@@ -15,7 +15,7 @@
 
 use unicode_normalization::UnicodeNormalization as _;
 
-use l7r_text::py_text;
+use karo_text::py_text;
 
 // Python's `str.lower`, which `char::to_lowercase` matches on every code point, then `strip(chars)`.
 fn lower_strip(text: &str, chars: &[char]) -> String {

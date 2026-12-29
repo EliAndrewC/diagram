@@ -1,8 +1,8 @@
 // THE TIER REVIEW OF A BATCH: at the tier `review-tier` names, one plan-review dispatch reads the `Decisions:` lists and the code of
 // every change the tier lands, beside lint, coverage and the other standards checks. This module is the command the batch calls
-// (`l7r-gate lane review`, `make tier-review`); its findings log, the classes and the figures are the reviews crate's `tier_review`.
+// (`karo-gate lane review`, `make tier-review`); its findings log, the classes and the figures are the reviews crate's `tier_review`.
 //
-// - `bundle <batch> [<commit>...]` writes `l7r-lane/reviews/<batch>.md`: the rubric and the reply's form, then a section a change (its
+// - `bundle <batch> [<commit>...]` writes `karo-lane/reviews/<batch>.md`: the rubric and the reply's form, then a section a change (its
 //   feature and tasks by the pool log's `done` line, its subject, its Decisions list and its diff against its first parent, cut at
 //   [`DIFF_CAP`]); and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). Where no commit is
 //   named they are the batch's `changes` (the lane's log), then its `review_only` commits (an integrate repair's commit, shown with
@@ -17,7 +17,7 @@
 //   there and then, as the fix-up check's `stops: no` findings are (`carry.rs`): filed as a task tied to its commit under its change's
 //   feature and deferred to that task, or, where trivial, folded into the next fix-up's list. So it holds nothing, and the batch's
 //   fix-up is not asked to mend it as a red. A filing that fails leaves the finding red for the fix-up, its `make task-add` named.
-// - `fixed <batch> <commit>` writes the FIX-UP CHECK's bundle, `l7r-lane/reviews/<batch>-fixup.md` (the open findings, then the
+// - `fixed <batch> <commit>` writes the FIX-UP CHECK's bundle, `karo-lane/reviews/<batch>-fixup.md` (the open findings, then the
 //   fix-up's commit as a change is shown), and prints its one dispatch, exit 3 (owed). `fixed <batch> <commit> <reply>` records that
 //   reply (`tier_review::fixed`): the findings it answered, those it left open (still red) and any it filed on the fix-up's own
 //   commit. The commit's arrival alone writes no `fixed` line.
@@ -26,7 +26,7 @@
 //   standalone task ([`HOME`]), as is any finding whose feature takes no task (`carry::filed_into`). An open finding the check leaves `OPEN ... | stops: no` (a stale task
 //   line, a scope point) is carried the same way, filed under its own change's feature. A finding a task line already carries (its
 //   deferral, or an open line of the tree or of `staging` naming the batch and the finding) is named, never filed again
-//   (`l7r_gate_task_add::task_add::carried`). What the carry wrote is committed alone on the tree's HEAD ([`own`]), for the
+//   (`karo_gate_task_add::task_add::carried`). What the carry wrote is committed alone on the tree's HEAD ([`own`]), for the
 //   `tier-cycle`'s `make file-staged COMMITTED=1` to file onto `staging`, so no filing is left to the session's hand.
 // - `reply <output-file> <reply-file>` waits, at most [`wait_reply::WAIT`] a call, for the reviewer's final reply in its transcript
 //   and saves it whole: the `tier-cycle` agent's wait in its own turn, exit 3 while it is owed. It is the general `make wait-reply
@@ -43,12 +43,12 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::Reply;
-use l7r_gate_process_checks::checks::process_idents::criteria;
-use l7r_gate_reviews::reviews::tier_review::{
+use karo_gate_core::Reply;
+use karo_gate_process_checks::checks::process_idents::criteria;
+use karo_gate_reviews::reviews::tier_review::{
     self, Change, Class, Earlier, State, FINDING, VERDICT,
 };
-use l7r_gate_wait_reply::wait_reply::{self, Form};
+use karo_gate_wait_reply::wait_reply::{self, Form};
 
 use crate::git::git;
 use crate::lines::{self, REVIEW_ONLY};
@@ -72,9 +72,9 @@ pub const AGENT: &str = "spec-fidelity";
 // each of those steps (`.claude/agents/tier-cycle.md`).
 pub const CYCLE: &str = "tier-cycle";
 // Where a carried finding is filed that no one open feature takes: the standalone tasks, which are never closed or full.
-pub const HOME: &str = l7r_text::names::STANDALONE;
+pub const HOME: &str = karo_text::names::STANDALONE;
 
-const USAGE: &str = "usage: l7r-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> [<reply-file>] | reply <output-file> <reply-file> (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=], DO=reply OUTPUT= REPLY=)\n";
+const USAGE: &str = "usage: karo-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> [<reply-file>] | reply <output-file> <reply-file> (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=], DO=reply OUTPUT= REPLY=)\n";
 
 // A change as the bundle shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -143,7 +143,7 @@ fn commits(common: &Path, batch: &str, named: &[String]) -> Result<Vec<String>, 
         l["event"] == "owed"
             && l["tier"] == crate::tier::TIER
             && l["batch"] == batch
-            && l[l7r_lane::lane_log::REVIEW_FIELD].is_string()
+            && l[karo_lane::lane_log::REVIEW_FIELD].is_string()
     });
     if let Some(l) = asked {
         let listed = l["changes"].as_array().into_iter().flatten();
@@ -231,7 +231,7 @@ pub fn text(batch: &str, shown: &[Shown], criteria: &str) -> String {
     }
     out.push_str("Classify every finding, one line each, exactly so:\n\n");
     let _ = writeln!(out, "    {FINDING}<commit, 7 or more hex> | <class> | dependent: yes|no | occurred: yes|no | <what is wrong and the fix>\n");
-    out.push_str(l7r_gate_core::change_kind::DOMAIN_ASKED);
+    out.push_str(karo_gate_core::change_kind::DOMAIN_ASKED);
     out.push_str("The class, one of:\n");
     for c in Class::ALL {
         let _ = writeln!(out, "- `{}`: {}", c.word(), c.means());
@@ -369,7 +369,7 @@ pub fn bundle_path(common: &Path, batch: &str) -> PathBuf {
     common.join(log::DIR).join(DIR).join(format!("{batch}.md"))
 }
 
-// `l7r-gate lane review <args>`, its verbs in the file's opening comment, in the clone `common`, the commits read in `tree`.
+// `karo-gate lane review <args>`, its verbs in the file's opening comment, in the clone `common`, the commits read in `tree`.
 #[must_use]
 pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
     let rest = |n: usize| {
@@ -516,7 +516,7 @@ fn patch_ids(tree: &Path, names: &BTreeSet<String>) -> BTreeMap<String, String> 
 fn piped(tree: &Path, args: &[&str], input: &str) -> Option<String> {
     let mut git = Command::new("git");
     git.arg("-C").arg(tree).args(args);
-    let done = l7r_gate_core::spawn::fed(&mut git, input.to_owned()).ok()?;
+    let done = karo_gate_core::spawn::fed(&mut git, input.to_owned()).ok()?;
     done.status
         .success()
         .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
@@ -529,8 +529,8 @@ fn shown_ids(tree: &Path, args: &[&str]) -> Option<String> {
         c.arg("-C").arg(tree).args(args);
         c
     };
-    let shown = l7r_gate_core::spawn::output(&mut git(args)).ok()?.stdout;
-    let ids = l7r_gate_core::spawn::fed_bytes(&mut git(&["patch-id", "--stable"]), shown).ok()?;
+    let shown = karo_gate_core::spawn::output(&mut git(args)).ok()?.stdout;
+    let ids = karo_gate_core::spawn::fed_bytes(&mut git(&["patch-id", "--stable"]), shown).ok()?;
     Some(String::from_utf8_lossy(&ids.stdout).into_owned())
 }
 
@@ -552,7 +552,7 @@ fn bundle(
 // registry entry that is the common directory's parent; in the develop branch layout it is the registry's entry, never the main
 // checkout holding `common`. The prompts name it `TREE=`.
 fn tree_of(common: &Path) -> PathBuf {
-    l7r_text::layout::Layout::from_common(common).coordinator()
+    karo_text::layout::Layout::from_common(common).coordinator()
 }
 
 // The batch review's ONE dispatch, as the command and the snapshot batch's ask both say it: the [`CYCLE`] agent on the bundle `file`.

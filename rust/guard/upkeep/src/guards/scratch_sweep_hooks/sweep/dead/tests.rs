@@ -6,41 +6,41 @@ use std::time::SystemTime;
 
 use super::{due, held, moved, plan, remove, split, stable_id, Lock, RETRY, WHY};
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // The removed crate still in the lock, every crate depending as it did.
 const OLD: &str = r#"
 [[package]]
-name = "l7r_gone"
+name = "karo_gone"
 
 [[package]]
-name = "l7r_a"
+name = "karo_a"
 dependencies = [
- "l7r_gone",
+ "karo_gone",
  "serde 1.0.1",
 ]
 
 [[package]]
-name = "l7r_b"
+name = "karo_b"
 dependencies = [
- "l7r_a",
+ "karo_a",
 ]
 
 [[package]]
 name = "serde"
 "#;
-// The removed crate gone, `l7r_a` no longer depending on it.
+// The removed crate gone, `karo_a` no longer depending on it.
 const NEW: &str = r#"
 [[package]]
-name = "l7r_a"
+name = "karo_a"
 dependencies = [
  "serde 1.0.1",
 ]
 
 [[package]]
-name = "l7r_b"
+name = "karo_b"
 dependencies = [
- "l7r_a",
+ "karo_a",
 ]
 
 [[package]]
@@ -108,57 +108,57 @@ const STEM_NEW: &str = "aaaaaaaaaaaaaaaaaaaaaaaa2";
 fn builds(p: &Path) {
     unit(p, "serde", SERDE, 9, &[]);
     library(p, "serde", SERDE, 900);
-    unit(p, "l7r_gone", GONE, 1, &[("serde", 9)]);
-    library(p, "l7r_gone", GONE, 101);
-    let old = [("l7r_gone", 1), ("serde", 9), ("build_script_build", 77)];
-    unit(p, "l7r_a", A_OLD, 2, &old);
-    library(p, "l7r_a", A_OLD, 102);
-    unit(p, "l7r_b", B_OLD, 3, &[("l7r_a", 2), ("l7r_b", 88)]);
-    let binary = format!("deps/l7r_b-{B_OLD}");
+    unit(p, "karo_gone", GONE, 1, &[("serde", 9)]);
+    library(p, "karo_gone", GONE, 101);
+    let old = [("karo_gone", 1), ("serde", 9), ("build_script_build", 77)];
+    unit(p, "karo_a", A_OLD, 2, &old);
+    library(p, "karo_a", A_OLD, 102);
+    unit(p, "karo_b", B_OLD, 3, &[("karo_a", 2), ("karo_b", 88)]);
+    let binary = format!("deps/karo_b-{B_OLD}");
     put(&p.join(binary), format!("ELF {STEM_OLD}.o symbols"));
-    put(&p.join(format!("build/l7r_b-{B_OLD}/out/x")), "x");
-    unit(p, "l7r_a", A_NEW, 12, &[("serde", 9)]);
-    library(p, "l7r_a", A_NEW, 112);
-    unit(p, "l7r_b", B_NEW, 13, &[("l7r_a", 12)]);
-    let binary = format!("deps/l7r_b-{B_NEW}");
+    put(&p.join(format!("build/karo_b-{B_OLD}/out/x")), "x");
+    unit(p, "karo_a", A_NEW, 12, &[("serde", 9)]);
+    library(p, "karo_a", A_NEW, 112);
+    unit(p, "karo_b", B_NEW, 13, &[("karo_a", 12)]);
+    let binary = format!("deps/karo_b-{B_NEW}");
     put(&p.join(binary), format!("ELF {STEM_NEW}.o symbols"));
-    incremental(p, "l7r_gone", 101, "c1");
-    incremental(p, "l7r_a", 102, "c2");
-    incremental(p, "l7r_b", 103, STEM_OLD);
-    incremental(p, "l7r_a", 112, "c3");
-    incremental(p, "l7r_b", 113, STEM_NEW);
-    incremental(p, "l7r_a", 999, "c4");
+    incremental(p, "karo_gone", 101, "c1");
+    incremental(p, "karo_a", 102, "c2");
+    incremental(p, "karo_b", 103, STEM_OLD);
+    incremental(p, "karo_a", 112, "c3");
+    incremental(p, "karo_b", 113, STEM_NEW);
+    incremental(p, "karo_a", 999, "c4");
 }
 
 // The dead of [`builds`] under [`NEW`].
 fn dead_of(p: &Path) -> Vec<PathBuf> {
     vec![
-        p.join(format!(".fingerprint/l7r_gone-{GONE}")),
-        p.join(format!(".fingerprint/l7r_a-{A_OLD}")),
-        p.join(format!(".fingerprint/l7r_b-{B_OLD}")),
-        p.join(format!("deps/libl7r_gone-{GONE}.rmeta")),
-        p.join(format!("deps/libl7r_a-{A_OLD}.rmeta")),
-        p.join(format!("deps/l7r_a-{A_OLD}.d")),
-        p.join(format!("deps/l7r_b-{B_OLD}")),
-        p.join(format!("build/l7r_b-{B_OLD}")),
-        p.join(format!("incremental/l7r_gone-{}", digits(101))),
-        p.join(format!("incremental/l7r_a-{}", digits(102))),
-        p.join(format!("incremental/l7r_b-{}", digits(103))),
+        p.join(format!(".fingerprint/karo_gone-{GONE}")),
+        p.join(format!(".fingerprint/karo_a-{A_OLD}")),
+        p.join(format!(".fingerprint/karo_b-{B_OLD}")),
+        p.join(format!("deps/libkaro_gone-{GONE}.rmeta")),
+        p.join(format!("deps/libkaro_a-{A_OLD}.rmeta")),
+        p.join(format!("deps/karo_a-{A_OLD}.d")),
+        p.join(format!("deps/karo_b-{B_OLD}")),
+        p.join(format!("build/karo_b-{B_OLD}")),
+        p.join(format!("incremental/karo_gone-{}", digits(101))),
+        p.join(format!("incremental/karo_a-{}", digits(102))),
+        p.join(format!("incremental/karo_b-{}", digits(103))),
     ]
 }
 
 // What every tree keeps: the live rebuilds, the outside crate, and an incremental directory tied to no unit.
 fn live_of(p: &Path) -> Vec<PathBuf> {
     vec![
-        p.join(format!(".fingerprint/l7r_a-{A_NEW}")),
-        p.join(format!(".fingerprint/l7r_b-{B_NEW}")),
+        p.join(format!(".fingerprint/karo_a-{A_NEW}")),
+        p.join(format!(".fingerprint/karo_b-{B_NEW}")),
         p.join(format!(".fingerprint/serde-{SERDE}")),
-        p.join(format!("deps/libl7r_a-{A_NEW}.rmeta")),
-        p.join(format!("deps/l7r_b-{B_NEW}")),
+        p.join(format!("deps/libkaro_a-{A_NEW}.rmeta")),
+        p.join(format!("deps/karo_b-{B_NEW}")),
         p.join(format!("deps/libserde-{SERDE}.rmeta")),
-        p.join(format!("incremental/l7r_a-{}", digits(112))),
-        p.join(format!("incremental/l7r_b-{}", digits(113))),
-        p.join(format!("incremental/l7r_a-{}", digits(999))),
+        p.join(format!("incremental/karo_a-{}", digits(112))),
+        p.join(format!("incremental/karo_b-{}", digits(113))),
+        p.join(format!("incremental/karo_a-{}", digits(999))),
     ]
 }
 
@@ -180,13 +180,13 @@ fn tree(c: &Config, name: &str, lock: &str) -> PathBuf {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new("guard-sweep-dead");
     let mut c = Config::from_env(&|_| None, 4242);
     for (at, d) in [
         (&mut c.cargo, "cargo"),
         (&mut c.clones, "clones"),
-        (&mut c.mirror, "diagram"),
+        (&mut c.mirror, "karo"),
         (&mut c.state, "state"),
         (&mut c.proc, "proc"),
         (&mut c.root, "root"),
@@ -204,7 +204,7 @@ fn world() -> (TempDir, Config) {
     (base, c)
 }
 
-fn run(c: &mut Config, mode: &str) -> l7r_hooks::protocol::Reply {
+fn run(c: &mut Config, mode: &str) -> karo_hooks::protocol::Reply {
     with(&[mode.to_owned()], c, SystemTime::now())
 }
 
@@ -239,7 +239,7 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     assert!(due(&c, now));
     assert!(!due(&c, now + RETRY / 2), "started within the ten minutes");
     // cargo holds the profile's lock
-    let cargo = l7r_os::tool::flock_within(&p.join(".cargo-lock"), 60.0);
+    let cargo = karo_os::tool::flock_within(&p.join(".cargo-lock"), 60.0);
     let cargo = cargo.unwrap().unwrap();
     c.cargo_wait = 0.02;
     let held = run(&mut c, "dead");
@@ -269,13 +269,13 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     assert!(again.stdout.contains("0 entries"), "{}", again.stdout);
     put(&at, NEW);
     // another sweep holds the lock
-    let other = l7r_os::tool::flock_within(&c.state.join("lock"), 60.0);
+    let other = karo_os::tool::flock_within(&c.state.join("lock"), 60.0);
     let _other = other.unwrap().unwrap();
     c.lock_wait = 0.0;
     assert_eq!(run(&mut c, "dead").code, 1);
 }
 
-// The manifests of the tree `name`: `l7r_a` asks for `deps`, `l7r_b` for `l7r_a`.
+// The manifests of the tree `name`: `karo_a` asks for `deps`, `karo_b` for `karo_a`.
 fn manifests(c: &Config, name: &str, deps: &str) -> PathBuf {
     let rust = c.mirror.join(".worktrees").join(name).join("rust");
     put(
@@ -285,11 +285,11 @@ fn manifests(c: &Config, name: &str, deps: &str) -> PathBuf {
     let a = rust.join("a/Cargo.toml");
     put(
         &a,
-        format!("[package]\nname = \"l7r_a\"\n[dependencies]\n{deps}"),
+        format!("[package]\nname = \"karo_a\"\n[dependencies]\n{deps}"),
     );
     put(
         &rust.join("b/Cargo.toml"),
-        "[package]\nname = \"l7r_b\"\n[dependencies]\nl7r_a = { path = \"../a\" }\n",
+        "[package]\nname = \"karo_b\"\n[dependencies]\nkaro_a = { path = \"../a\" }\n",
     );
     a
 }
@@ -301,15 +301,15 @@ fn manifests(c: &Config, name: &str, deps: &str) -> PathBuf {
 fn a_build_without_a_dependency_its_crate_gained_goes_with_those_built_on_it() {
     let (_base, mut c) = world();
     let p = tree(&c, "b1", OLD);
-    let asked = "l7r_gone = { path = \"../gone\" }\nserde = \"1\"\nmaybe = { version = \"1\", optional = true }\nmd-5 = \"1\"\n";
+    let asked = "karo_gone = { path = \"../gone\" }\nserde = \"1\"\nmaybe = { version = \"1\", optional = true }\nmd-5 = \"1\"\n";
     manifests(&c, "b1", asked);
     let (script, writing) = ("00000000000000d1", "00000000000000d2");
-    let script = p.join(format!(".fingerprint/l7r_a-{script}"));
+    let script = p.join(format!(".fingerprint/karo_a-{script}"));
     put(&script.join("build-script-build.json"), "{\"deps\": []}");
-    let writing = p.join(format!(".fingerprint/l7r_a-{writing}"));
+    let writing = p.join(format!(".fingerprint/karo_a-{writing}"));
     put(&writing.join("invoked.timestamp"), "");
     let _ = run(&mut c, "dead");
-    // `l7r_a` built without `l7r_gone`, and `l7r_b` on it: the later builds of the fixture here
+    // `karo_a` built without `karo_gone`, and `karo_b` on it: the later builds of the fixture here
     let mut want = vec![true; 9];
     for at in [0, 1, 3, 4, 6, 7] {
         want[at] = false;
@@ -329,11 +329,11 @@ fn a_manifest_written_makes_the_tree_due_and_stops_a_sweep_under_way() {
     let _ = run(&mut c, "dead");
     assert!(!moved(&c), "swept whole");
     // a tree that has not moved since is passed over by a prompt's sweep, and read by one that wants space
-    let old = p.join(format!(".fingerprint/l7r_gone-{GONE}"));
+    let old = p.join(format!(".fingerprint/karo_gone-{GONE}"));
     let read = plan(&p, &super::lock_of(&c, "b1").unwrap());
     assert!(read.is_empty(), "nothing dead yet");
-    unit(&p, "l7r_left", "00000000000000e1", 40, &[]);
-    let left = p.join(".fingerprint/l7r_left-00000000000000e1");
+    unit(&p, "karo_left", "00000000000000e1", 40, &[]);
+    let left = p.join(".fingerprint/karo_left-00000000000000e1");
     let _ = run(&mut c, "dead");
     assert!(left.exists() && old.exists());
     let _ = run(&mut c, "cache");
@@ -343,7 +343,7 @@ fn a_manifest_written_makes_the_tree_due_and_stops_a_sweep_under_way() {
         let at = now + std::time::Duration::from_secs(secs);
         file.unwrap().set_modified(at).unwrap();
     };
-    manifests(&c, "b1", "l7r_gone = \"1\"\nserde = \"1\"\n");
+    manifests(&c, "b1", "karo_gone = \"1\"\nserde = \"1\"\n");
     write(5);
     assert!(moved(&c));
     let lock = super::lock_of(&c, "b1").unwrap();
@@ -360,7 +360,7 @@ fn a_path_that_cannot_be_removed_leaves_the_tree_due() {
     use std::os::unix::fs::PermissionsExt;
     let (_base, mut c) = world();
     let p = tree(&c, "b1", NEW);
-    let stuck = p.join(format!(".fingerprint/l7r_gone-{GONE}"));
+    let stuck = p.join(format!(".fingerprint/karo_gone-{GONE}"));
     let mode = |m: u32| std::fs::set_permissions(&stuck, PermissionsExt::from_mode(m)).unwrap();
     mode(0o555);
     let _ = run(&mut c, "dead");
@@ -398,17 +398,17 @@ fn an_incremental_directory_a_live_unit_owns_too_or_may_own_is_kept() {
     let (_base, mut c) = world();
     let p = tree(&c, "b1", NEW);
     // the live library names the dead one's directory too
-    let live = p.join(format!("deps/libl7r_a-{A_NEW}.rmeta"));
+    let live = p.join(format!("deps/libkaro_a-{A_NEW}.rmeta"));
     let mut bytes = std::fs::read(&live).unwrap();
     bytes.extend(102u64.to_le_bytes());
     put(&live, bytes);
     // the live binary cannot be read
-    let binary = p.join(format!("deps/l7r_b-{B_NEW}"));
+    let binary = p.join(format!("deps/karo_b-{B_NEW}"));
     std::fs::set_permissions(&binary, PermissionsExt::from_mode(0o000)).unwrap();
     // names of other forms are passed over
     put(&p.join(".fingerprint/plain/x.json"), "{}");
     put(&p.join("deps/plain"), "x");
-    std::fs::create_dir_all(p.join("incremental/l7r_a-short")).unwrap();
+    std::fs::create_dir_all(p.join("incremental/karo_a-short")).unwrap();
     std::fs::create_dir_all(p.join("incremental/plain")).unwrap();
     let _ = run(&mut c, "dead");
     let mut want = vec![false; 11];
@@ -441,12 +441,12 @@ fn a_prompt_starts_it_and_the_floor_and_the_eviction_take_it_first() {
     let p = tree(&c, "b1", NEW);
     let marker = base.join("spawned");
     let exe = base.join("sweeper");
-    l7r_os::testkit::write_executable(
+    karo_os::testkit::write_executable(
         &exe,
         &format!("#!/bin/sh\necho \"$@\" >> {}\n", marker.display()),
     );
     c.exe = exe;
-    let e = l7r_hooks::protocol::Event {
+    let e = karo_hooks::protocol::Event {
         name: "UserPromptSubmit".to_owned(),
         input: serde_json::json!({"session_id": "sid"}),
     };

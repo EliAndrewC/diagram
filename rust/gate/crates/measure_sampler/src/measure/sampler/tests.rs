@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use crate::measure::usage_log::{self, Homes};
@@ -170,7 +170,7 @@ fn the_loop_samples_until_its_hours_are_up_and_removes_its_pid_file() {
     env.max_s = 30;
     let mut naps = Vec::new();
     let why = looped(&env, &mut |s| naps.push(s));
-    assert_eq!(why, "its hours are up (L7R_SAMPLE_MAX_H)");
+    assert_eq!(why, "its hours are up (KARO_SAMPLE_MAX_H)");
     // the clock reads :00 at the start, then :10 and :20 (a sample and a nap each), then :30, thirty seconds on: the end
     let rows = lines(&env.samples());
     assert_eq!((rows.len(), naps), (2, vec![10, 10]));
@@ -186,7 +186,7 @@ fn the_loop_samples_until_its_hours_are_up_and_removes_its_pid_file() {
     );
     assert_eq!(
         log[1],
-        "2026-11-26T12:00:40Z pid 77 ended: its hours are up (L7R_SAMPLE_MAX_H)"
+        "2026-11-26T12:00:40Z pid 77 ended: its hours are up (KARO_SAMPLE_MAX_H)"
     );
 }
 
@@ -360,7 +360,7 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_common_directory() {
     assert!(named
         .stderr
         .contains(&format!("{} holds 1 lines", env.samples().display())));
-    let repo = l7r_gate_core::ci::fixtures::held_repo("sampler-door");
+    let repo = karo_gate_core::ci::fixtures::held_repo("sampler-door");
     let root = repo.to_path_buf();
     let found = cli(&words(&["status"]), &root);
     assert_eq!(found.code, 0);
@@ -430,7 +430,7 @@ fn the_report_s_rows_are_the_counts_held_and_its_arithmetic_holds() {
     put(&env.samples(), &text);
     let out = report(&env, &["--since", "2026-11-26T12:00:00Z"]);
     let got: Vec<&str> = out.lines().collect();
-    assert_eq!(got[0], format!("sampler-report: {} - 24 samples, 2026-11-26T12:00:00Z to 2026-11-26T12:07:10Z (7.2 minutes); memory.max 10.00 GiB, 22 cores, margin 7.00 GiB (the limit less 3, a GUESS; L7R_MEM_MARGIN_GIB sets one)", env.samples().display()));
+    assert_eq!(got[0], format!("sampler-report: {} - 24 samples, 2026-11-26T12:00:00Z to 2026-11-26T12:07:10Z (7.2 minutes); memory.max 10.00 GiB, 22 cores, margin 7.00 GiB (the limit less 3, a GUESS; KARO_MEM_MARGIN_GIB sets one)", env.samples().display()));
     // held 2: median of 1.0..2.9 is the mean of 1.9 and 2.0; the 95th of twenty is the 19th, 2.8; nineteen rises of 0.5 s
     assert_eq!(got[3], "     2 |    2 |      20 | 0.05 | 1.95 / 2.70 / 2.80 / 2.90 | 29% | 0 | 0 | 9.5 / 4.8 | 19.0 | 10.5 / 19.0 / 20.0 | 0.9x | 19 | 1 | 0, 0.00 | 0.00 | -");
     // held 3: the pair across the gap is in no row, so three rises of 1 s; 4.0 and 5.0 are the middle two of four
@@ -492,12 +492,12 @@ fn the_margin_is_each_sample_s_own_limit_less_three() {
 #[test]
 fn the_margin_set_is_the_command_s_own_then_the_record_s_and_none_at_0() {
     let state = serde_json::json!({"mem-margin-gib": {"state": "6.5"}});
-    let (t, common) = l7r_os::testkit::knobs::recorded("sampler-margin", &state);
+    let (t, common) = karo_os::testkit::knobs::recorded("sampler-margin", &state);
     let row = r#"{"mem-margin-gib": {"takes": "number", "default": "0"}}"#;
-    l7r_os::testkit::knobs::listed(&t, row);
+    karo_os::testkit::knobs::listed(&t, row);
     assert_eq!(super::margin_gib("", &common), Some(6.5));
     assert_eq!(super::margin_gib("5.5", &common), Some(5.5));
-    l7r_os::testkit::knobs::write(t.path(), "{}");
+    karo_os::testkit::knobs::write(t.path(), "{}");
     assert_eq!(super::margin_gib("", &common), None);
 }
 
@@ -570,7 +570,7 @@ fn a_counter_that_fell_is_a_gap_and_its_pair_is_booked_to_no_row() {
 // A world whose sampler runs `bin`: this process's `proc/self/exe` is the same file (a hard link, as the kernel's link is).
 fn built(tag: &str) -> (TempDir, Env, PathBuf) {
     let (dir, mut env) = world(tag);
-    let bin = dir.join("bin/l7r-gate");
+    let bin = dir.join("bin/karo-gate");
     put(&bin, "the old build");
     std::fs::hard_link(&bin, env.proc.join("self/exe")).unwrap();
     env.exe = Some(bin.clone());
@@ -590,7 +590,7 @@ fn a_rebuilt_binary_is_run_again_from_its_first_start_and_a_run_that_fails_sampl
             put(&bin, "the new build");
         }
     });
-    assert_eq!(why, "its hours are up (L7R_SAMPLE_MAX_H)");
+    assert_eq!(why, "its hours are up (KARO_SAMPLE_MAX_H)");
     assert_eq!(lines(&env.samples()).len(), 3);
     let argv = format!(
         "{} measure sampler run --common {} --first 1795694400",
@@ -615,7 +615,7 @@ fn a_run_again_says_so_and_counts_its_hours_from_the_first_start() {
     let pid = env.common.join(PID);
     let mut held = Vec::new();
     let why = looped(&env, &mut |_| held.push(super::read(&pid)));
-    assert_eq!(why, "its hours are up (L7R_SAMPLE_MAX_H)");
+    assert_eq!(why, "its hours are up (KARO_SAMPLE_MAX_H)");
     // thirty seconds left of its hour: two samples, its pid file its own throughout
     assert_eq!(
         (lines(&env.samples()).len(), held),
@@ -652,7 +652,7 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
     ender.join().unwrap();
     assert_eq!(
         r.stderr,
-        "sampler: ended - its hours are up (L7R_SAMPLE_MAX_H)\n"
+        "sampler: ended - its hours are up (KARO_SAMPLE_MAX_H)\n"
     );
     let log = super::read(&env.common.join(DIR).join("sampler.log"));
     assert!(log.contains("runs its rebuilt binary, a sample every"));
@@ -668,7 +668,7 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
 // whose `commondir` is `../..`. It is no git repository: the files alone say where everything is.
 fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("sampler-layout-{tag}"));
-    let checkout = dir.join("diagram");
+    let checkout = dir.join("karo");
     let common = checkout.join(".git");
     for role in ["b1", builder_pool::COORDINATOR] {
         let gitdir = common.join("worktrees").join(role);
@@ -705,8 +705,8 @@ fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
 fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
     let record = |home: &Path, count: &str| {
-        let body = json!({l7r_lane::tiers::BUILDER_COUNT: {"state": count}}).to_string();
-        l7r_os::testkit::knobs::write(home, &body);
+        let body = json!({karo_lane::tiers::BUILDER_COUNT: {"state": count}}).to_string();
+        karo_os::testkit::knobs::write(home, &body);
     };
     record(
         &checkout.join(".worktrees").join(builder_pool::COORDINATOR),
@@ -732,7 +732,7 @@ mod stale;
 // signal is sent whatever the answer.
 #[test]
 fn a_sampler_s_term_targets_no_pid_but_its_own() {
-    use l7r_os::signal::{arg, Target};
+    use karo_os::signal::{arg, Target};
     for refused in [0, 1, u32::MAX, 1 << 31] {
         assert_eq!(arg(super::term_target(refused)), None, "{refused}");
     }
@@ -801,7 +801,7 @@ const ACCOUNT: &str = "10d9fc9e-c80f-4835-a8a4-d792e885fba0";
 // The usage log's homes under `dir`, logged in to [`ACCOUNT`].
 fn homes(dir: &Path) -> Homes {
     let who = json!({"uuid": ACCOUNT, "name": "Eli C", "email": "eli.c@example.org"});
-    let known = json!({ l7r_base::sha256::hex(b"r"): who });
+    let known = json!({ karo_base::sha256::hex(b"r"): who });
     let login = json!({"claudeAiOauth": {"accessToken": "a", "refreshToken": "r"}});
     let at = |rel: &str| dir.join(".claude").join(rel);
     put(&at("usage-cap/tokens.json"), &known.to_string());
@@ -868,10 +868,10 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
     use usage_log::after::EVERY_S;
     let (dir, mut env) = world("usage-after");
     env.usage = homes(&dir);
-    let path = dir.join(".claude/projects/-diagram/s1.jsonl");
+    let path = dir.join(".claude/projects/-karo/s1.jsonl");
     let wrote = |n: u64| {
         let row = |t: u64, kind: &str, message: Value| {
-            json!({"type": kind, "timestamp": l7r_os::iso::utc(t), "message": message}).to_string()
+            json!({"type": kind, "timestamp": karo_os::iso::utc(t), "message": message}).to_string()
         };
         let usage = json!({"input_tokens": 1, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0, "output_tokens": 1});
         let turn = |i: u64| {
@@ -891,9 +891,9 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
     wrote(1);
     let common = env.common.clone();
     // the hand-in as the pool's log says it, whose line the sampler writes too
-    let done = json!({"utc": l7r_os::iso::utc(NOW), "event": "done", "detail": "494 T1"});
+    let done = json!({"utc": karo_os::iso::utc(NOW), "event": "done", "detail": "494 T1"});
     put(
-        &common.join(l7r_text::names::POOL_LOG),
+        &common.join(karo_text::names::POOL_LOG),
         &format!("{done}\n"),
     );
     let pid = env.common.join(PID);
@@ -919,7 +919,7 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
 // What a sample freed is given back before the wait.
 #[test]
 fn a_nap_gives_back_what_the_sample_freed() {
-    assert!(l7r_gate_core::given_back(|_| {
+    assert!(karo_gate_core::given_back(|_| {
         super::nap(0);
         std::fs::read_to_string("/proc/self/status").unwrap()
     }));

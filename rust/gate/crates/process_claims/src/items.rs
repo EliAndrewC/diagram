@@ -3,9 +3,9 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::sha256;
-use l7r_gate_comments::comment_form;
-use l7r_text::py_text::{collapse, strip};
+use karo_base::sha256;
+use karo_gate_comments::comment_form;
+use karo_text::py_text::{collapse, strip};
 
 use crate::re;
 

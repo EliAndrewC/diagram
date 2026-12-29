@@ -7,8 +7,8 @@
 
 use std::collections::BTreeSet;
 
-use l7r_lane::lane_log::{self, HandIn};
-use l7r_text::names::branch_of;
+use karo_lane::lane_log::{self, HandIn};
+use karo_text::names::branch_of;
 
 use super::{git, held_by, name_now};
 use crate::builder_tree::Pool;

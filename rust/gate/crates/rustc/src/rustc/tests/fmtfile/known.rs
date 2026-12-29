@@ -55,7 +55,7 @@ macro_rules! tree {
         commit(&$root, "base");
         let $world = world_with(&$root, "exit 0");
         versioned(&$world, "rustfmt 1\n");
-        let common = l7r_gate_core::codeid::common_git_dir(&$root).unwrap();
+        let common = karo_gate_core::codeid::common_git_dir(&$root).unwrap();
         let $kept: PathBuf = common.join(FILE);
         let _ = std::fs::remove_file(&$kept);
     };
@@ -122,7 +122,7 @@ fn a_configuration_outside_the_tree_counts() {
     let home = root.join("home");
     std::fs::create_dir_all(home.join(".config/rustfmt")).unwrap();
     let vars = [("HOME", home.to_str().unwrap())];
-    world.root = l7r_text::env::Rooted::with(root.to_path_buf(), &vars);
+    world.root = karo_text::env::Rooted::with(root.to_path_buf(), &vars);
     write(&root, "rust/a/src/t.rs", TIDY);
     let formats = || {
         assert_eq!(format(&world).code, 0);

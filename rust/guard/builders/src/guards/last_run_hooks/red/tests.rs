@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::{handed, of, printed, MOST};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // `text` kept as the output of a red `make decide`, and what is handed of it to a call that printed `had`.
 fn given(text: &str, had: &str) -> Option<String> {

@@ -1,11 +1,11 @@
 // `make task-add` - a task of one file, a feature's or a standalone one: what the file holds, that nothing else tracked
 // changes, ids no two filings share, and each way it is refused with nothing left behind.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_records::features::task_file;
+use karo_gate_core::ci::fixtures::put;
+use karo_records::features::task_file;
 
 use super::super::own_file::{form, Form};
 use super::super::wrote::Wrote;
@@ -35,7 +35,7 @@ fn over_specs(at: &Path) -> (i32, String) {
 }
 
 // [`quick_repo`] with feature 9001's list, landed.
-pub(super) fn world(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
+pub(super) fn world(tag: &str) -> (karo_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = quick_repo(tag);
     one_check("specs", over_specs);
     put(
@@ -163,8 +163,8 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     // its headings open with the bare id, so its section is the whole of it, not the title alone (T34)
     assert!(!task.text.contains("### F9001"), "{}", task.text);
     let plan =
-        l7r_records::features::archive::plan_parts::full(&root.join("specs/open/features/9001-x"));
-    let section = l7r_os::plan_text::task_sections(&plan)["T10"].clone();
+        karo_records::features::archive::plan_parts::full(&root.join("specs/open/features/9001-x"));
+    let section = karo_os::plan_text::task_sections(&plan)["T10"].clone();
     for part in [
         "(<why:",
         "Approach (checklist part A)",
@@ -381,7 +381,7 @@ fn a_filing_gets_its_waits_the_hint_and_the_hold() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 [touches: rust/a/b.rs] mend it\n",
     );
-    let common = l7r_text::layout::common_dir(&root).unwrap();
+    let common = karo_text::layout::common_dir(&root).unwrap();
     let env = [
         KIND,
         ("TASK_WAITS", "S4"),
@@ -402,7 +402,7 @@ fn a_filing_gets_its_waits_the_hint_and_the_hold() {
     ] {
         assert!(said.stdout.contains(told), "{told}: {}", said.stdout);
     }
-    let held = std::fs::read_to_string(common.join(l7r_lane::pool_hold::FILE)).unwrap();
+    let held = std::fs::read_to_string(common.join(karo_lane::pool_hold::FILE)).unwrap();
     assert!(held.contains("9001 T10"), "{held}");
 }
 
@@ -419,7 +419,7 @@ pub(super) fn put_lists(root: &Path) {
         .ancestors()
         .nth(4)
         .unwrap();
-    for list in l7r_gate_plan::plan::questions::every(tree) {
+    for list in karo_gate_plan::plan::questions::every(tree) {
         let rel = list.page().to_owned();
         put(
             root,
@@ -427,7 +427,7 @@ pub(super) fn put_lists(root: &Path) {
             &std::fs::read_to_string(tree.join(&rel)).unwrap(),
         );
     }
-    let own = l7r_gate_plan::plan::questions::LISTS.iter();
+    let own = karo_gate_plan::plan::questions::LISTS.iter();
     for list in own.filter(|l| ["Map", "Research"].contains(&l.of)) {
         put(root, list.page(), SMALL_LIST);
     }
@@ -451,7 +451,7 @@ fn a_filing_gives_its_type() {
     put_lists(&root);
     landed(&root);
     let before = changed(&root);
-    let all = l7r_records::features::work_type::all();
+    let all = karo_records::features::work_type::all();
     use super::super::subject::BESIDE;
     let ask = format!("a task's file says what its work is on (498 FR-002): give TYPE=, {all}");
     for args in [&[][..], &["9002"]] {
@@ -605,7 +605,7 @@ fn a_filing_names_each_of_its_steps() {
     let (_dir, root) = world("own-file-steps");
     let told = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let to = std::sync::Arc::clone(&told);
-    let write = move |e: &l7r_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
+    let write = move |e: &karo_os::steps::Ended| to.lock().unwrap().push(e.step.clone());
     let first = ("first", std::time::SystemTime::now());
     let go = || {
         file(
@@ -616,7 +616,7 @@ fn a_filing_names_each_of_its_steps() {
         )
         .0
     };
-    let said = l7r_os::steps::walk(first, std::sync::Arc::new(write), go, |r| r.code);
+    let said = karo_os::steps::walk(first, std::sync::Arc::new(write), go, |r| r.code);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let own = [
         "asks", "lists", "rule", "lock", "id", "checks", "commit", "holds",

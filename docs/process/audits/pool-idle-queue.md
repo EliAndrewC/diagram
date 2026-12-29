@@ -12,7 +12,7 @@ last-audited: 2026-11-27
 cadence-days: 7
 covers: rust/guard/builders/src/guards/pool_idle_hooks.rs
 covers: rust/guard/shared/queue/src/builder_queue.rs
-covers: L7R_BUILDERS
+covers: KARO_BUILDERS
 covers: rule of docs/instructions/builder-brief.md: the queue is a file (queue.txt) and make builder-next names the next READY entry, its make builder-brief command pasted whole
 ---
 

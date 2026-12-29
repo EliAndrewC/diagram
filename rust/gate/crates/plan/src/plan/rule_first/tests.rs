@@ -1,9 +1,9 @@
 // What is hidden from a reviewer until it has searched, and what its verdict must show of the search.
 
-use l7r_gate_core::ci::fixtures::whole_plan;
+use karo_gate_core::ci::fixtures::whole_plan;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::record::{record, record_blocks, record_task, Stop};
@@ -31,7 +31,7 @@ pub(in crate::plan) fn world() -> (TempDir, PathBuf) {
     ] {
         put(&dir, at, text);
     }
-    l7r_gate_core::ci::fixtures::task_files(&dir, &tasks);
+    karo_gate_core::ci::fixtures::task_files(&dir, &tasks);
     for (at, text) in [
         (
             "A/CLAUDE.md",
@@ -198,14 +198,14 @@ fn a_plan_review_owes_no_search_and_one_it_holds_is_kept() {
     assert!(bare
         .iter()
         .all(|r| r.as_ref().unwrap()["process_rule"].is_null()));
-    let to = l7r_records::features::review_record::path(&dir);
+    let to = karo_records::features::review_record::path(&dir);
     std::fs::remove_file(to).unwrap();
     assert_eq!(
         record(&dir, &with(whole), who, None).unwrap()["process_rule"],
         row()
     );
     record_blocks(&dir, &with(of_blocks.clone()), who, None).unwrap();
-    let kept = l7r_records::features::review_record::value(&dir).unwrap();
+    let kept = karo_records::features::review_record::value(&dir).unwrap();
     assert_eq!(kept["block_reviews"][0]["process_rule"], row());
     assert_eq!(
         record_task(&dir, "T01", &with(of_task), who, None).unwrap()["process_rule"],
@@ -258,7 +258,7 @@ fn the_bundle_shows_the_change_first_and_the_answers_last() {
     assert!(!last.contains("when last judged") && !last.contains("The wake goes"));
     let manifest = read("MANIFEST.md");
     let copy = bundle.join("histories");
-    let commit = l7r_gate_core::plan::git_line(&root, &["rev-parse", "--short=12", "HEAD"]);
+    let commit = karo_gate_core::plan::git_line(&root, &["rev-parse", "--short=12", "HEAD"]);
     for held in [
         "THE PROCESS RULE COMES FIRST, for T01.",
         "FILES=\"src/a.rs src/b\"",

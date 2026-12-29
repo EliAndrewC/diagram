@@ -6,8 +6,8 @@ use std::process::{Child, Command};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::splitlines;
-use l7r_text::py_text::strip;
+use karo_records::features::splitlines;
+use karo_text::py_text::strip;
 
 use super::{stop, Land};
 
@@ -20,7 +20,7 @@ static GATE_MACHINERY: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(rust/gate/crates/land(_[a-z_]+)?/.*|scripts/gates/.*|Makefile)$"));
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The delta's paths that decide how a landing and its gate run.
@@ -93,13 +93,13 @@ impl Land {
         }
         // The cohort runs beside the gate because they share no work. None is owed while the port switch stands at rust-only
         let mut cohort = None;
-        let mut began = l7r_event_log::guards::event_log_hooks::began();
+        let mut began = karo_event_log::guards::event_log_hooks::began();
         if targets.iter().any(|t| t == "done")
             && self.engine_delta()?
             && self.port()? != "rust-only"
             && self.run(&[&self.gate(), "cohort", "check"], &[])?.0 != 0
         {
-            began = l7r_event_log::guards::event_log_hooks::began();
+            began = karo_event_log::guards::event_log_hooks::began();
             cohort = Some(self.start_cohort()?);
         }
         let ran = self.gates_and_cohort(&targets, &mut cohort);
@@ -164,14 +164,14 @@ impl Land {
         // by these tasks, not by whichever feature the clone's `.tooling/feature.json` names (`tree`'s `state::GATE_FEATURE` and
         // `GATE_TASKS`)
         let mut cmd = self.command(&[&self.make, "--no-print-directory", target]);
-        cmd.env("L7R_GATE_FEATURE", self.landing_feature.borrow().as_str())
-            .env("L7R_GATE_TASKS", self.landing_tasks.borrow().join(" "))
+        cmd.env("KARO_GATE_FEATURE", self.landing_feature.borrow().as_str())
+            .env("KARO_GATE_TASKS", self.landing_tasks.borrow().join(" "))
             // `make static` lints only the crates whose own files changed since main. Linting a crate also lints the workspace
             // crates it builds on, so one error in a changed crate would be reported again by every crate that depends on it. The
             // cost: a lint that a dependency's change raises in a dependent's unchanged code goes unlinted here
             .env("LINT_OWN", super::branches::MAIN)
             .process_group(0);
-        if let Some(given) = l7r_os::spawn::answered(&cmd, "") {
+        if let Some(given) = karo_os::spawn::answered(&cmd, "") {
             return Ok(super::code_of(given.status));
         }
         let mut child = cmd
@@ -295,7 +295,10 @@ pub(super) fn end_group(pgid: u32, tries: u32) {
         }
         std::thread::sleep(GROUP_PAUSE);
     }
-    l7r_os::signal::send(l7r_os::signal::Target::Group(pgid), l7r_os::signal::SIGKILL);
+    karo_os::signal::send(
+        karo_os::signal::Target::Group(pgid),
+        karo_os::signal::SIGKILL,
+    );
 }
 
 #[cfg(test)]

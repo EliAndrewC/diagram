@@ -339,12 +339,12 @@ impl LandArgs {
     // `make land` in `tree` for batch `id`, its environment that of `run.rs`'s opening comment and `more`.
     #[must_use]
     pub fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
-        let spec_dir = l7r_gate_core::spec_dir::rel(tree, &self.spec);
+        let spec_dir = karo_gate_core::spec_dir::rel(tree, &self.spec);
         let mut env = vec![
             ("SPECIFY_FEATURE", self.spec.as_str()),
             ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-            ("L7R_LANE_BATCH", id),
-            ("L7R_LAND_ALONE", "1"),
+            ("KARO_LANE_BATCH", id),
+            ("KARO_LAND_ALONE", "1"),
             // PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees
             ("SYNC_BACKUP", "off"),
         ];
@@ -390,7 +390,7 @@ pub fn read_refusal(
     if let Some(line) = output
         .lines()
         .map(str::trim)
-        .find(|x| x.starts_with(l7r_gate_land_run::CLAIMS_STOPPED))
+        .find(|x| x.starts_with(karo_gate_land_run::CLAIMS_STOPPED))
     {
         return again::claims_stopped(l, id, n, line, &at);
     }
@@ -467,7 +467,7 @@ fn stop<T>(l: &Lane, id: &str, line: String, info: bool) -> Result<T, String> {
     let line = said(l, line);
     let mut owed = json!({"batch": id, crate::lines::STOPPED: true, "line": line});
     if info {
-        owed[l7r_lane::lane_wake::INFO] = json!(true);
+        owed[karo_lane::lane_wake::INFO] = json!(true);
     }
     l.append("owed", &owed)?;
     Err(line)
@@ -483,7 +483,7 @@ pub const PARKED_OPEN: &str = "the batch parked, the runner on and builders stil
 // A stop's `line` as the runner of `l` says it: [`OPEN`] replaced by [`PARKED_OPEN`] where it parks the batch, else as written.
 #[must_use]
 pub fn said(l: &Lane, line: String) -> String {
-    if l7r_lane::tiers::run_dispatches(l.common) {
+    if karo_lane::tiers::run_dispatches(l.common) {
         line.replace(OPEN, PARKED_OPEN)
     } else {
         line

@@ -11,17 +11,17 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_plan::plan::histories::note;
-use l7r_text::names::key_for;
+use karo_gate_plan::plan::histories::note;
+use karo_text::names::key_for;
 
 use super::{capture, review};
 
 // The process reviewer's notes, in parts.
 // Where the lane keeps each brief it started a builder with, under the git common directory: `run-<feature>-T<n>-<time>.log.prompt`.
-const BRIEFS: &str = "l7r-lane/agents";
+const BRIEFS: &str = "karo-lane/agents";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A feature's number, where what follows it is something a feature holds: `243 D1`, `375 plan amendment 1`, `379's amendment 2`,
@@ -94,7 +94,7 @@ fn of_feature(
 fn headed(root: &Path, files: Vec<String>, query: &str) -> Option<(String, String)> {
     files.into_iter().find_map(|file| {
         let text = std::fs::read_to_string(root.join(&file)).ok()?;
-        let found = l7r_gate_plan::plan::headings_in(&text, query);
+        let found = karo_gate_plan::plan::headings_in(&text, query);
         (!found.is_empty()).then(|| (file, found.concat()))
     })
 }
@@ -154,13 +154,13 @@ impl Kind {
             }),
             Self::Amendment(n) => of_feature(dirs, feature, |dir| {
                 let query = format!("Amendment {n}");
-                l7r_gate_plan::plan::heading(&root.join(dir), &query)
+                karo_gate_plan::plan::heading(&root.join(dir), &query)
                     .map(|found| in_plan(dir, found))
                     .or_else(|| headed(root, with_parts(root, dir, "spec"), &query))
             }),
             Self::Decision(id) => capture::decision(root, dirs, feature, id),
             Self::Section(task) => of_feature(dirs, feature, |dir| {
-                l7r_gate_plan::plan::task_section(&root.join(dir), task)
+                karo_gate_plan::plan::task_section(&root.join(dir), task)
                     .map(|found| in_plan(dir, found))
             }),
             Self::Brief(task) => brief(root, feature, task),

@@ -10,7 +10,7 @@
 use std::io::Read;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_registry::about::FeatureClass;
 use l7r_gate_research::Error;
 use serde_json::json;
@@ -150,7 +150,7 @@ mod tests {
         let _log = crate::reads::taker();
         // a tree of its own, and one kind for a registry: reading the whole registry's modal files would take the test past the tenth of a
         // second it may last
-        let dir = l7r_os::tempdir::TempDir::new("sheet-page-cli");
+        let dir = karo_os::tempdir::TempDir::new("sheet-page-cli");
         let tree = dir.path();
         let assets = tree.join(crate::page::ASSETS);
         std::fs::create_dir_all(&assets).unwrap();

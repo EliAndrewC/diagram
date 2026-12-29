@@ -3,7 +3,7 @@
 // section and every block outside a task's section would be refused though each landing task's own section is CLEAR. The tick is scoped the
 // same way.
 
-use l7r_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::super::status::{judge_held, push_scope};
@@ -14,7 +14,7 @@ const T05: &str = "- the bath 10 x 8 ft (GUESS)";
 
 // A feature reviewed CLEAR whole - its preamble holding D1, a summary, the ticked T04, the open T05 and T06 - whose T05 section reads
 // `t05`; then its preamble, summary and T06 edited past a typo with nobody's review since, and that committed as the push's base.
-fn base_of(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf, String) {
+fn base_of(t05: &str) -> (karo_os::tempdir::TempDir, PathBuf, String) {
     let root = repo();
     let plan = format!("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Summary\n\n- the baths of one house\n\n## T04 the drain\n\n- one drain a tub\n\n## T05 the bath\n\n{t05}\n\n## T06 the wells\n\n- a well by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "375-x");
@@ -146,11 +146,11 @@ fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
 fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     let (_root, dir, _) = base_of(T05);
     let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
-    let open = l7r_records::features::task_view::open_tasks(&dir);
+    let open = karo_records::features::task_view::open_tasks(&dir);
     let (tasks, plan, review) = (
         open,
         whole_plan(&dir),
-        l7r_records::features::review_record::text(&dir).unwrap(),
+        karo_records::features::review_record::text(&dir).unwrap(),
     );
     let held = |was: Option<(&str, &str)>| {
         let scope = push_scope(&tasks, &plan, "", was, "375");
@@ -177,7 +177,7 @@ fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
         let text = whole_plan(&dir);
         let cut = "\n## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
         plan_files(&dir, text.replace(cut, ""));
-        std::fs::write(root.join(l7r_records::features::moved::MAP), map).unwrap();
+        std::fs::write(root.join(karo_records::features::moved::MAP), map).unwrap();
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the move"]);
         push_owed(&root, &format!("{base}...HEAD"), "HEAD")

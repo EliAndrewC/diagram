@@ -7,7 +7,7 @@
 // `ruling`); then one `owed` line. So every reader of the lane's log reads the batch as ended. `state_of` maps `landed` to `Landed`, and
 // the batch is no longer `open()`, so the runner resumes nothing. Each hand-in it held is in no open batch, neither landed nor ejected, and
 // so reads `waiting` again. Its fix-up's repair entry, open only while the batch awaits its fix-up, closes. The candidate's ref
-// `refs/l7r/batch/<id>` is deleted, as the runner's end deletes it; the done refs are kept, since the hand-ins wait. Develop's next
+// `refs/karo/batch/<id>` is deleted, as the runner's end deletes it; the done refs are kept, since the hand-ins wait. Develop's next
 // snapshot then forms a new batch (`snapshot::step`) with whatever fix has reached develop by then.
 //
 // It is refused, with nothing written:
@@ -21,17 +21,17 @@
 // - where the log has no such batch, or it is not open (exit 1).
 //
 // ITS FIX-UP IS NOT LOST WITH THE REF (`crate::fixup_carry`). One that arrived is carried onto `staging`;
-// one that is not to be carried is kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line. One whose carry onto `staging` stopped
+// one that is not to be carried is kept at `refs/karo/fixup-ended/<id>` and named in the `owed` line. One whose carry onto `staging` stopped
 // is filed as an integrate repair, and that filing answers its own entry moot and parks its done refs, so that no second entry is left for
 // the same commit.
 //
 // ITS FIX-UP'S TREE IS FREED ([`fixup_tree`]): the pool tree held for its fix-up's builder is released, its uncommitted work kept at
-// `refs/l7r/fixup-ended/<id>` first.
+// `refs/karo/fixup-ended/<id>` first.
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_os::tool::{flock, flock_within};
+use karo_gate_core::Reply;
+use karo_os::tool::{flock, flock_within};
 use serde_json::json;
 
 use crate::batch_ref::REF as BATCH_REF;
@@ -46,7 +46,7 @@ const USAGE: &str = "lane: make lane-end BATCH=<id> REASON=\"<why, two words or 
 pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>) -> Reply {
     let id = batch.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if id.is_empty() || !l7r_base::escape::enough(reason) {
+    if id.is_empty() || !karo_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(trigger) = trigger_of(reason) else {
@@ -112,7 +112,7 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
     let (mut line, ejected, minutes, runs) = crate::lines::landed_line(&b.lines, &b.id, &[], runs);
     line["ended"] = json!({"by": "make lane-end", "reason": reason, "ruling": trigger});
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     log::append(common, &utc, "landed", &line)?;
     // its fix-up, read at the ref before it goes: carried onto `staging`, or kept and named
     let mut fix = crate::fixup_carry::carried(common, &b.lines, &b.id, trigger);

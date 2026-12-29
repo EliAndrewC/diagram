@@ -11,7 +11,7 @@
 # rebuilt. (3) The correct work the old guard refused: the corpus, replayed, with ZERO refusals.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# feature 449 T010: the guard is Rust - the link `main-tree-hooks.sh` beside this suite runs `l7r-guard --only main-tree-hooks`
+# feature 449 T010: the guard is Rust - the link `main-tree-hooks.sh` beside this suite runs `karo-guard --only main-tree-hooks`
 HOOK="$HERE/main-tree-hooks.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d)
@@ -22,9 +22,9 @@ export HOME="$T/home"; mkdir -p "$HOME"
 
 # A fake mirror in the new shape (476 T62): the main checkout, the coordinator's tree under its .worktrees/, the pool's registry
 # naming it - so the guard's own derivation (the layout resolver's main checkout, 463 T011) is exercised rather than stubbed, and
-# every session's tree is the registry's coordinator, which the session's resolver (`l7r_os::session`, D3) reads first. A session
+# every session's tree is the registry's coordinator, which the session's resolver (`karo_os::session`, D3) reads first. A session
 # with no id is the one whose tree cannot be resolved.
-MAIN=$T/diagram
+MAIN=$T/karo
 git init -q "$MAIN"; git -C "$MAIN" config user.email t@t; git -C "$MAIN" config user.name t
 echo a > "$MAIN/f"; mkdir -p "$MAIN/specs"; git -C "$MAIN" add f; git -C "$MAIN" commit -qm a
 printf '.worktrees/\n' >> "$MAIN/.git/info/exclude"
@@ -175,9 +175,9 @@ run "$MAIN" "S=/tmp; ( cd \$S && cat > m.py <<'PY'
 import x
 PY
 )";                                                  check "standing in main, subshell through a variable into /tmp with a heredoc -> allowed" 0 "$RC"
-run "$MAIN" "SP=/tmp/claude-1000/-diagram/abc/scratchpad; cat > \$SP/phases.py <<'PY'
+run "$MAIN" "SP=/tmp/claude-1000/-karo/abc/scratchpad; cat > \$SP/phases.py <<'PY'
 import boto3
-PY";                                                 check "the commonest corpus shape (a scratchpad path that CONTAINS '-diagram') -> allowed" 0 "$RC"
+PY";                                                 check "the commonest corpus shape (a scratchpad path that CONTAINS '-karo') -> allowed" 0 "$RC"
 run "$MAIN" "cp $MAIN/f /tmp/";                      check "copying FROM the mirror is a read -> allowed" 0 "$RC"
 run "$MAIN" "mkdir -p /tmp/x/y && touch /tmp/x/y/z"; check "mkdir and touch under /tmp -> allowed" 0 "$RC"
 run "$MAIN" "$(printf "python3 - <<'PY'\nprint(1)\nPY")"
@@ -202,13 +202,13 @@ check "standing in the mirror, escaped WITH a reason -> allowed" 0 "$RC"; untouc
 echo "--- 5. THE CORPUS: every command the old guard refused, replayed with its recorded cwd ---"
 # --- section 5
 # Asserts SESSION_WRITES_IN_OWN_TREE.corpus_replayed.
-# /diagram in the recorded cwd and commands becomes the fake mirror; session "t" resolves to the
+# /karo in the recorded cwd and commands becomes the fake mirror; session "t" resolves to the
 # coordinator's tree (the registry's). The expected split is stated in the fixture and asserted exactly - a change in the
 # judge that moves a single command between allow and rewrite fails here and says which.
 # the rows side by side (feature 383 amendment 4, plan D28): each is one call of the hook on its own payload, sharing nothing but the fixture it only reads, and a wrong one is still reported in row order
 RD="$T/replay"; mkdir -p "$RD"; FX="$HERE/fixtures/main-tree-refusals-2026-09.json"
-# /diagram as a path ROOT only: `map-data/x.py` and the recorded commands' old skill path are relative paths that merely CONTAIN it
-jq -c --arg main "$MAIN" --arg t "$T" 'def swap: gsub("(?<![\\w./-])/diagram(?=/|[\\s\"\\x27;&|):]|$)"; $main);
+# /karo as a path ROOT only: `map-data/x.py` and the recorded commands' old skill path are relative paths that merely CONTAIN it
+jq -c --arg main "$MAIN" --arg t "$T" 'def swap: gsub("(?<![\\w./-])/karo(?=/|[\\s\"\\x27;&|):]|$)"; $main);
   .rows[] | {want: .verdict, ts: .ts, cwd: (.cwd | swap), cmd: (.command | swap)} | . + {payload: ({"session_id": "t", "cwd": .cwd, "tool_name": "Bash", "transcript_path": ($t + "/none.jsonl"), "tool_input": {"command": .cmd}} | tojson)}' "$FX" > "$RD/rows"
 jq -r .cwd "$RD/rows" | sort -u | while IFS= read -r d; do mkdir -p "$d"; done  # the recorded cwd must EXIST: the resolver derives the mirror from it through git
 judge_row() { local row out rc v; row=$(sed -n "$1p" "$RD/rows"); out=$(cd "$MAIN" && jq -r .payload <<<"$row" | "$HOOK" pretool 2>/dev/null); rc=$?

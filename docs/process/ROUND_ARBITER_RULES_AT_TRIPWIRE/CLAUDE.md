@@ -1,7 +1,7 @@
 Past a check's round cap or at a tripwire, the round arbiter's one ruling binds before the next check or gate
 
 **Run by** the check hooks, the review guards, `make done`, `make land`, `make tick`, the lane's runner, the builders' queue, `make
-self-assessment-dispute` and `l7r-gate arbiter`.
+self-assessment-dispute` and `karo-gate arbiter`.
 
 **Tripwires**: each writes a trigger and refuses what it holds, naming `make arbiter-bundle`, until its ruling is recorded by `make
 arbiter-ruled`.

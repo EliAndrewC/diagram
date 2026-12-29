@@ -1,5 +1,5 @@
 // WHICH TASKS A LIGHT BUILDER TAKES, one whose tree compiles nothing: a task whose line says its change compiles nothing - the kind
-// tag `docs` (`l7r_os::change_kind`), the process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) or a
+// tag `docs` (`karo_os::change_kind`), the process-decision conversion's `[procedure: ...]` tag (`karo_records::procedure`) or a
 // measurement ([`line`]) - and nothing else read from the prose, so a line with none of them is a Rust builder's. A bundle is light
 // where every one of its tasks is.
 //
@@ -15,9 +15,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_records::procedure::close_out::NAME as CLOSE_OUT;
-use l7r_text::builder_pool::{Tree, LIGHT_NAME};
-use l7r_text::layout::Layout;
+use karo_records::procedure::close_out::NAME as CLOSE_OUT;
+use karo_text::builder_pool::{Tree, LIGHT_NAME};
+use karo_text::layout::Layout;
 
 use super::staging_start::{task_lines, STAGING};
 
@@ -31,25 +31,25 @@ const DOCS: &str = "docs";
 pub const RESEARCH: &str = "docs/map";
 
 // Whether a task's `line` says its change compiles nothing: its kind tag `docs`, the conversion's procedure tag, or a measurement
-// (read as the policy's class reads one and briefed KIND=measurement, `l7r_lane_facts::builder_brief::measurement`), whatever its kind tag,
+// (read as the policy's class reads one and briefed KIND=measurement, `karo_lane_facts::builder_brief::measurement`), whatever its kind tag,
 // which names the kind of its follow-up's change: a measurement runs develop's tools on records, and one that needs a build hands
 // back and is turned back ([`BACK`]).
 #[must_use]
 pub fn line(line: &str) -> bool {
-    let docs = matches!(l7r_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
-    docs || l7r_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
-        || l7r_lane_facts::builder_brief::measurement(line).is_some()
+    let docs = matches!(karo_os::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
+    docs || karo_records::procedure::of(line) == Some(Ok(CONVERSION.to_owned()))
+        || karo_lane_facts::builder_brief::measurement(line).is_some()
 }
 
 // The light builders' count recorded in a test's clone, beside whatever its record holds.
 #[cfg(test)]
 pub(crate) fn record(common: &Path, count: usize) {
-    let clone = l7r_lane_facts::knobs::clone_of(common);
-    let read = std::fs::read_to_string(clone.join(l7r_text::settings_file::SWITCHES));
+    let clone = karo_lane_facts::knobs::clone_of(common);
+    let read = std::fs::read_to_string(clone.join(karo_text::settings_file::SWITCHES));
     let entry = serde_json::json!({ "state": count.to_string() });
-    let name = l7r_lane::tiers::BUILDERS_LIGHT;
-    let all = l7r_text::settings_file::with(&read.unwrap_or_default(), name, entry.as_object());
-    l7r_os::testkit::knobs::write(&clone, &all.unwrap());
+    let name = karo_lane::tiers::BUILDERS_LIGHT;
+    let all = karo_text::settings_file::with(&read.unwrap_or_default(), name, entry.as_object());
+    karo_os::testkit::knobs::write(&clone, &all.unwrap());
 }
 
 // The tasks read, each feature's text once: a walk asks of many picks.
@@ -58,7 +58,7 @@ pub struct Lights {
     common: PathBuf,
     texts: RefCell<BTreeMap<String, HashMap<String, String>>>,
     back: OnceCell<Vec<Value>>,
-    // The light builders at once (`l7r_lane::tiers::lights`): at 0 no task is light.
+    // The light builders at once (`karo_lane::tiers::lights`): at 0 no task is light.
     pub count: usize,
 }
 
@@ -66,7 +66,7 @@ impl Lights {
     // The reader of the coordinator's tree `clone`, its pool's log under `common`.
     #[must_use]
     pub fn new(clone: &Path, common: &Path) -> Self {
-        Self::at(clone, common, l7r_lane::tiers::lights(common))
+        Self::at(clone, common, karo_lane::tiers::lights(common))
     }
 
     // [`Lights::new`] at a light count of `count`, as a caller carries it.
@@ -88,7 +88,7 @@ impl Lights {
             && !tasks.is_empty()
             && tasks.iter().all(|t| {
                 // a repair spanning features names another's task `<feature>:<task>`
-                let (key, t) = l7r_text::names::own(key, t);
+                let (key, t) = karo_text::names::own(key, t);
                 self.tagged(key, t) && !self.back(key, t)
             })
     }
@@ -104,9 +104,9 @@ impl Lights {
     #[must_use]
     pub fn converts(&self, key: &str, tasks: &[String]) -> bool {
         tasks.iter().any(|t| {
-            let (key, t) = l7r_text::names::own(key, t);
+            let (key, t) = karo_text::names::own(key, t);
             self.line_of(key, t)
-                .and_then(|l| l7r_records::procedure::of(&l))
+                .and_then(|l| karo_records::procedure::of(&l))
                 .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))
         })
     }
@@ -114,10 +114,10 @@ impl Lights {
     // Whether every one of `tasks` of feature `key` is research, its kind tag [`RESEARCH`], read at any light count.
     #[must_use]
     pub fn research(&self, key: &str, tasks: &[String]) -> bool {
-        let tagged = |l: String| matches!(l7r_os::change_kind::of(&l), Some(Ok(t)) if t.written() == RESEARCH);
+        let tagged = |l: String| matches!(karo_os::change_kind::of(&l), Some(Ok(t)) if t.written() == RESEARCH);
         !tasks.is_empty()
             && tasks.iter().all(|t| {
-                let (key, t) = l7r_text::names::own(key, t);
+                let (key, t) = karo_text::names::own(key, t);
                 self.line_of(key, t).is_some_and(tagged)
             })
     }
@@ -126,7 +126,7 @@ impl Lights {
     // Whether every one of `tasks` of feature `key` only ticks others, read at any light count: the session's `make tick`, no builder's.
     #[must_use]
     pub fn ticks(&self, key: &str, tasks: &[String]) -> bool {
-        let tick = |l: String| l7r_lane_facts::builder_brief::tick_only(&l);
+        let tick = |l: String| karo_lane_facts::builder_brief::tick_only(&l);
         tasks.iter().all(|t| self.line_of(key, t).is_some_and(tick))
     }
 
@@ -146,10 +146,10 @@ impl Lights {
     // Whether `task` of feature `key`, or the task it was before a move, was turned back.
     fn back(&self, key: &str, task: &str) -> bool {
         let lines = self.back.get_or_init(|| {
-            l7r_lane::lane_log::kept::pool_lines(&self.common, &["\"light-back\""])
+            karo_lane::lane_log::kept::pool_lines(&self.common, &["\"light-back\""])
         });
         // either may be named as it was before a move
-        let now = |f: &str, t: &str| l7r_records::features::moved::resolve(&self.clone, f, t);
+        let now = |f: &str, t: &str| karo_records::features::moved::resolve(&self.clone, f, t);
         let ours = now(key, task);
         lines.iter().filter(|l| l["event"] == BACK).any(|l| {
             let feature = l["feature"].as_str().unwrap_or_default();
@@ -162,13 +162,13 @@ impl Lights {
 // The tasks of feature `key` as `staging` holds them, where a filing lands first, else as the coordinator's tree `clone` does.
 #[must_use]
 pub fn text(clone: &Path, key: &str) -> String {
-    let staged = l7r_records::features::tasks::all_text_at(clone, STAGING, key);
+    let staged = karo_records::features::tasks::all_text_at(clone, STAGING, key);
     if !staged.is_empty() {
         return staged;
     }
-    l7r_records::features::spec_dir::matching(clone, key)
+    karo_records::features::spec_dir::matching(clone, key)
         .first()
-        .and_then(|d| l7r_records::features::tasks::all_text(d).ok())
+        .and_then(|d| karo_records::features::tasks::all_text(d).ok())
         .unwrap_or_default()
 }
 

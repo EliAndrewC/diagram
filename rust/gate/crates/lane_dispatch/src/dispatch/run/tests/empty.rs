@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::take_unread_split;
+use karo_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
 use super::super::{ended, outlived, DISPATCHED, ENDED};
@@ -18,7 +18,7 @@ const NAME: &str = "486 T12 (repair r526)";
 
 // r526's open entry under `common`.
 fn open_entry(common: &Path) {
-    let dir = common.join("l7r-lane");
+    let dir = common.join("karo-lane");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("repairs.jsonl"),
@@ -57,7 +57,7 @@ fn dispatched(
 #[test]
 fn a_report_written_before_its_builder_started_is_none_of_its_own() {
     let (t, common) = repo("t543-stale");
-    let report = common.join("l7r-reports/486-T12.md");
+    let report = common.join("karo-reports/486-T12.md");
     quiet_report(&report);
     // started after the report was written (a later clock than any test's now)
     let start = "2099-01-01T00:00:00Z";
@@ -81,7 +81,7 @@ fn a_report_written_before_its_builder_started_is_none_of_its_own() {
     assert!(made.is_empty(), "{made:?}");
     let pid = u64::from(c);
     stand::end(c);
-    assert!(!l7r_lane_facts::agent::lives(
+    assert!(!karo_lane_facts::agent::lives(
         &crate::dispatch::proc(),
         pid,
         "run-486-r526"
@@ -104,7 +104,7 @@ fn a_repair_s_second_end_with_its_entry_still_open_wakes_the_session_naming_it()
     let (t, common) = repo("t543-empty");
     let proc = t.path().join("proc");
     open_entry(&common);
-    let report = common.join("l7r-reports/486-T12-r526.md");
+    let report = common.join("karo-reports/486-T12-r526.md");
     let end = |n: u32, at: &str| {
         quiet_report(&report);
         dispatched(
@@ -143,7 +143,7 @@ fn a_repair_s_second_end_with_its_entry_still_open_wakes_the_session_naming_it()
 fn a_repair_closed_by_its_hand_in_ends_as_any_quiet_end() {
     let (t, common) = repo("t543-closed");
     let proc = t.path().join("proc");
-    let report = common.join("l7r-reports/486-T12-r526.md");
+    let report = common.join("karo-reports/486-T12-r526.md");
     quiet_report(&report);
     dispatched(
         &common,
@@ -170,7 +170,7 @@ fn a_repair_closed_by_its_hand_in_ends_as_any_quiet_end() {
 fn a_repair_given_back_by_its_light_builder_is_no_empty_end() {
     let (t, common) = repo("s1785-repair");
     open_entry(&common);
-    let report = common.join("l7r-reports/486-T12-r526.md");
+    let report = common.join("karo-reports/486-T12-r526.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     let step = "RUNNER: a Rust builder takes it";
     let tick = "RUNNER: make tick F=486 T=T12 NOTE=\"a\"";
@@ -204,6 +204,6 @@ fn a_repair_given_back_by_its_light_builder_is_no_empty_end() {
     let line = made[0]["line"].as_str().unwrap();
     assert!(line.contains(tick) && !line.contains("could not"), "{line}");
     assert_eq!(made[1]["empty"], "r526");
-    let pool = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap();
+    let pool = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap();
     assert!(pool.contains("[\"T12\"]"), "{pool}");
 }

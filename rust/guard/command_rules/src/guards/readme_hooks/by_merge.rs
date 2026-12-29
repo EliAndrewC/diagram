@@ -9,11 +9,11 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_hooks::after_script::said;
-use l7r_hooks::brought::{files, stash};
-use l7r_os::tool::{ask, ask_within};
-use l7r_tree_walk::tree::written::{git_operands, git_writes};
-use l7r_tree_walk::tree::{normpath, GitRun};
+use karo_hooks::after_script::said;
+use karo_hooks::brought::{files, stash};
+use karo_os::tool::{ask, ask_within};
+use karo_tree_walk::tree::written::{git_operands, git_writes};
+use karo_tree_walk::tree::{normpath, GitRun};
 
 use super::named;
 

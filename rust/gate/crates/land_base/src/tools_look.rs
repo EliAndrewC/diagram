@@ -15,9 +15,9 @@ const SCRIPT: &str = "scripts/hooks/lib/tool-source.sh";
 // project's own programs are owed. "The clone" is the layout resolver's switch home, the tree whose
 // `.settings/switches.toml` `tools_check` reads, never the main checkout.
 pub fn check(common: &Path) {
-    let clone = &l7r_text::layout::Layout::from_common(common).switch_home();
+    let clone = &karo_text::layout::Layout::from_common(common).switch_home();
     let _ = Command::new("bash")
-        .arg(l7r_os::kept_build::script(clone, SCRIPT))
+        .arg(karo_os::kept_build::script(clone, SCRIPT))
         .arg("check")
         .arg(clone)
         .stdin(Stdio::null())

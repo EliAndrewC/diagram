@@ -12,7 +12,7 @@ use super::{last_line, none, Builders};
 fn shell_notice(tool_use: &str, summary: &str) -> String {
     format!(
         "<task-notification>\n<task-id>bx2d0japp</task-id>\n<tool-use-id>{tool_use}</tool-use-id>\n\
-         <output-file>/tmp/claude-1000/-diagram/c6fd72d1/tasks/bx2d0japp.output</output-file>\n<status>completed</status>\n\
+         <output-file>/tmp/claude-1000/-karo/c6fd72d1/tasks/bx2d0japp.output</output-file>\n<status>completed</status>\n\
          <summary>{summary}</summary>\n</task-notification>"
     )
 }
@@ -36,7 +36,7 @@ impl Builders {
     fn log(&self, feature: &str) -> PathBuf {
         std::fs::canonicalize(&*self.d)
             .unwrap()
-            .join(".git/l7r-events")
+            .join(".git/karo-events")
             .join(format!("{feature}.jsonl"))
     }
 }
@@ -236,7 +236,7 @@ fn a_stop_names_the_runs_in_flight() {
 }
 
 // `append_row`, by which a gate tool writes a line in its own process: filed by the task it carries as a hook's line is, stamped
-// now and given the session's id from `CLAUDE_CODE_SESSION_ID` where it has neither, and under `L7R_EVENTS_DIR` where that is set.
+// now and given the session's id from `CLAUDE_CODE_SESSION_ID` where it has neither, and under `KARO_EVENTS_DIR` where that is set.
 // A row that names no event writes nothing.
 // Asserts HOOK_EVENTS_LOGGED.other_lines_kept.
 #[test]
@@ -289,7 +289,7 @@ fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     assert!(append_row_in(&b.d, None, blank, "T", &env).is_none());
     assert!(append_row_in(&b.d, None, serde_json::Map::new(), "T", &env).is_none());
     let to = b.d.join("events");
-    let elsewhere = |k: &str| (k == "L7R_EVENTS_DIR").then(|| to.to_string_lossy().into_owned());
+    let elsewhere = |k: &str| (k == "KARO_EVENTS_DIR").then(|| to.to_string_lossy().into_owned());
     assert_eq!(
         append_row_in(&b.d, None, phase(Some("T03")), "T", &elsewhere).unwrap(),
         to.join("451-a.jsonl")

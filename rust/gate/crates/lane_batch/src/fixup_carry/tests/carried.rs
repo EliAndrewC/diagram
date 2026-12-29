@@ -8,12 +8,12 @@ use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
+use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
 
 use super::super::{Ended, STAGING};
 
 // A repository with `staging` at its first commit and the fix-up one commit past it.
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, Ended) {
+fn world(tag: &str) -> (karo_os::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     commit(dir.path(), "rust/a.rs", "a\n");
     git(dir.path(), &["update-ref", STAGING, "HEAD"]);
@@ -46,7 +46,7 @@ fn ten(edits: &[(usize, &str)]) -> String {
 // kept for that change's repair. One that mends only those files is kept and owes no carry.
 #[test]
 fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
-    let kept = "refs/l7r/fixup-ended/lane-13";
+    let kept = "refs/karo/fixup-ended/lane-13";
     let (dir, fix) = world("lane-end-staged");
     let p: &Path = dir.path();
     let common = p.join(".git");
@@ -102,12 +102,12 @@ fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
         "{said}"
     );
     assert_eq!(
-        git(p, &["rev-parse", "refs/l7r/fixup-ended/lane-14"]),
+        git(p, &["rev-parse", "refs/karo/fixup-ended/lane-14"]),
         two.commit
     );
 }
 
-// Asks git because the failure is git's own: a ref standing at `refs/l7r/fixup-ended` lets it write none below that name.
+// Asks git because the failure is git's own: a ref standing at `refs/karo/fixup-ended` lets it write none below that name.
 //
 // A commit that could not be kept is said, with git's reason and the command that keeps it, since the batch's ref is deleted next and
 // the `owed` line would else name a ref that is not there.
@@ -115,15 +115,15 @@ fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
 fn a_fix_up_that_could_not_be_kept_is_said_with_the_command_that_keeps_it() {
     let (dir, fix) = world("lane-end-unkept");
     let p: &Path = dir.path();
-    git(p, &["update-ref", "refs/l7r/fixup-ended", STAGING]);
+    git(p, &["update-ref", "refs/karo/fixup-ended", STAGING]);
     let dropped = [
         serde_json::json!({"event": "fixup", "batch": "lane-14", "repair": "r35", "n": 1}),
         serde_json::json!({"event": "fixed", "batch": "lane-14", "commit": fix.commit, "code": 2}),
     ];
     let said = super::super::at_end(&p.join(".git"), &dropped, "lane-14");
-    let lost = "; BUT refs/l7r/fixup-ended/lane-14 was NOT written (";
+    let lost = "; BUT refs/karo/fixup-ended/lane-14 was NOT written (";
     let by_hand = format!(
-        "): keep the commit before git prunes it, git update-ref refs/l7r/fixup-ended/lane-14 {}",
+        "): keep the commit before git prunes it, git update-ref refs/karo/fixup-ended/lane-14 {}",
         fix.commit
     );
     assert!(said.contains(lost), "{said}");
@@ -137,7 +137,7 @@ fn a_fix_up_that_could_not_be_kept_is_said_with_the_command_that_keeps_it() {
 // ruling owes no carry.
 #[test]
 fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_carried() {
-    let kept = "refs/l7r/fixup-ended/lane-13";
+    let kept = "refs/karo/fixup-ended/lane-13";
     let (dir, fix) = world("lane-end-outside");
     let p: &Path = dir.path();
     let common = p.join(".git");
@@ -152,7 +152,7 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     let said = super::super::keeping(p, |at| {
         super::super::taken(&common, at, &fix, ("lane-13", &lines), road, || false)
     });
-    let words = "is kept at refs/l7r/fixup-ended/lane-13, not carried: there is no staging";
+    let words = "is kept at refs/karo/fixup-ended/lane-13, not carried: there is no staging";
     assert!(said.contains(words), "{said}");
     assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
 
@@ -246,7 +246,7 @@ const RUN: [(&str, &str); 5] = [
 fn compiling(code: i32) -> Rc<RefCell<Vec<String>>> {
     let asked = Rc::new(RefCell::new(Vec::new()));
     let kept = Rc::clone(&asked);
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, _: &str| {
+    karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, _: &str| {
         if cmd.get_program() != "make" {
             return None;
         }
@@ -254,7 +254,7 @@ fn compiling(code: i32) -> Rc<RefCell<Vec<String>>> {
         for (rel, text) in RUN {
             assert_eq!(std::fs::read_to_string(tree.join(rel)).unwrap(), text);
         }
-        let booked = cmd.get_envs().find(|(k, _)| *k == "L7R_COMPILES_ROOT");
+        let booked = cmd.get_envs().find(|(k, _)| *k == "KARO_COMPILES_ROOT");
         let words = cmd.get_args().chain(booked.unwrap().1);
         kept.borrow_mut()
             .extend(words.map(|w| w.to_string_lossy().into_owned()));
@@ -270,12 +270,12 @@ fn compiling(code: i32) -> Rc<RefCell<Vec<String>>> {
 // A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
 // it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
 // carried tree holds the files that `make rust-compiles` runs: the repository and the fix-up.
-fn crate_carry(tag: &str, conflict: bool) -> (l7r_os::tempdir::TempDir, Ended) {
+fn crate_carry(tag: &str, conflict: bool) -> (karo_os::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
-    l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
+    karo_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
     for (rel, text) in RUN {
-        l7r_gate_core::ci::fixtures::put(p, rel, text);
+        karo_gate_core::ci::fixtures::put(p, rel, text);
     }
     commit(p, "rust/c/src/lib.rs", &ten(&[]));
     let base = git(p, &["rev-parse", "HEAD"]);
@@ -369,7 +369,7 @@ fn tasks_world(
     ours: &str,
     theirs: &str,
     code: bool,
-) -> (l7r_os::tempdir::TempDir, Ended) {
+) -> (karo_os::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     put(p, "rust/b.rs", "b\n");

@@ -4,12 +4,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::repo;
 
 use crate::dispatch::stand::{self, Stand};
-use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
+use karo_gate_core::Reply;
+use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
 
@@ -34,7 +34,7 @@ fn world(tag: &str, code: i32) -> (Stand, Wrote, PathBuf) {
         "specs/open/features/461-x/tasks.md",
         "- [ ] GM review\n",
     );
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &["T01 a"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &["T01 a"]);
     put(&dir, "specs/open/features/461-x/plan.md", "## T01 a\n");
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the feature"]);
@@ -266,7 +266,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
         "specs/open/features/461-x/tasks.md",
         "- [ ] GM review\n",
     );
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &["T01 a"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &["T01 a"]);
     put(
         &dir,
         "specs/open/features/461-x/plan.md",
@@ -306,7 +306,7 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
 #[test]
 fn a_paperwork_tree_s_filing_names_its_tree() {
     let (dir, wrote, gate) = world("at-once-paperwork", 0);
-    l7r_gate_task_base::paperwork_tree::mark(&dir, "close-out-490-T02", "t").unwrap();
+    karo_gate_task_base::paperwork_tree::mark(&dir, "close-out-490-T02", "t").unwrap();
     let said = super::filed(&dir, (kept(), wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(

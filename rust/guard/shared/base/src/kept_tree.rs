@@ -1,6 +1,6 @@
 // Where a guard reads the repository's own files: the launchers of `scripts/`, the Makefile, the list of blocked hosts.
 //
-// `L7R_GUARD_TREE` names the main checkout for every hook's call. That is right for what is the repository's (git's common
+// `KARO_GUARD_TREE` names the main checkout for every hook's call. That is right for what is the repository's (git's common
 // directory, the session's mirror) and wrong for code: `main` can stand still for days while validation is off. So the build of
 // `develop` that a hook's guard comes from keeps those files beside its programs (`tools_shell`, `scripts/hooks/lib/tool-refresh.sh`),
 // with [`MARK`] naming the main checkout they serve, and a guard running from such a build reads them there. Any other guard, and
@@ -16,7 +16,7 @@ pub const MARK: &str = "main-checkout";
 #[must_use]
 pub fn files(tree: impl Into<PathBuf>) -> PathBuf {
     let tree = tree.into();
-    let project = std::env::var_os("L7R_PROJECT_TREE").map(PathBuf::from);
+    let project = std::env::var_os("KARO_PROJECT_TREE").map(PathBuf::from);
     std::env::current_exe()
         .ok()
         .and_then(|exe| kept(&exe, &tree, project.as_deref()))
@@ -25,8 +25,8 @@ pub fn files(tree: impl Into<PathBuf>) -> PathBuf {
 
 // The kept build that `exe` stands in, where its scripts serve `tree`. It is named by the link that runs, `running` or `good`, never by its
 // own directory `good.<commit>`: a guard writes these paths into commands and loops that outlive the build, which is removed once
-// enough newer ones are kept. `project` is the main checkout of another project whose hooks started that build (`L7R_PROJECT_TREE`, set by
-// `scripts/hooks/l7r-hook`): it holds no scripts of its own, so the build serves it too.
+// enough newer ones are kept. `project` is the main checkout of another project whose hooks started that build (`KARO_PROJECT_TREE`, set by
+// `scripts/hooks/karo-hook`): it holds no scripts of its own, so the build serves it too.
 fn kept(exe: &Path, tree: &Path, project: Option<&Path>) -> Option<PathBuf> {
     let dir = exe.parent()?;
     let told = project.is_some_and(|p| p == tree);
@@ -36,7 +36,7 @@ fn kept(exe: &Path, tree: &Path, project: Option<&Path>) -> Option<PathBuf> {
     if !serves(dir) {
         return None;
     }
-    let link = l7r_os::kept_build::link(dir.parent()?);
+    let link = karo_os::kept_build::link(dir.parent()?);
     let built = dir
         .file_name()
         .is_some_and(|n| n.to_string_lossy().starts_with("good."));
@@ -56,9 +56,9 @@ mod tests {
     // Asserts HOOK_AND_GUARD_BRANCH.shell_from_develop.
     #[test]
     fn a_kept_build_s_files_are_read_for_its_own_main_checkout_alone_and_named_by_the_link() {
-        let d = l7r_os::tempdir::TempDir::new("kept-tree");
+        let d = karo_os::tempdir::TempDir::new("kept-tree");
         let (main, build) = (Path::new("/repo"), d.path().join("good.0123"));
-        let exe = build.join("l7r-guard");
+        let exe = build.join("karo-guard");
         std::fs::create_dir_all(&build).unwrap();
         let kept = |e: &Path, t: &Path| super::kept(e, t, None);
         assert_eq!(kept(&exe, main), None, "no scripts kept in the build");
@@ -76,7 +76,7 @@ mod tests {
         let new = d.path().join("new.develop");
         std::fs::create_dir_all(&new).unwrap();
         std::fs::write(new.join(MARK), "/repo\n").unwrap();
-        assert_eq!(kept(&new.join("l7r-guard"), main), Some(new));
+        assert_eq!(kept(&new.join("karo-guard"), main), Some(new));
         assert_eq!(kept(Path::new("/"), main), None);
         // this test's own program stands in no kept build
         assert_eq!(files("/repo"), main);

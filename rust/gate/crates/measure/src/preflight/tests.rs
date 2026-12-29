@@ -6,7 +6,7 @@ use std::path::Path;
 use super::{parse, run, seen_moves, stray_probes, tree, tree_moved, unseen, Asked, Tools};
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -19,13 +19,13 @@ fn git(dir: &Path, args: &[&str]) -> String {
 
 const A: &str = "map-data/a.py";
 
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("map-data")).unwrap();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(root.join(A), "x = 1\ny = 2\n").unwrap();
     std::fs::write(root.join("notes.md"), "n\n").unwrap();
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     git(&root, &["add", "-A"]);
@@ -36,9 +36,9 @@ fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
 // A stand-in for `make` (exit 0, or 3 for the target named in `fail`).
 fn tools(root: &Path, fail: &str) -> Tools {
     let make = root.join("fake-make");
-    crate::write_executable(&make, &format!("#!/bin/sh\necho \"$@ most=$L7R_RECORD_PLACES_MOST\" >> {}/make-ran\n[ \"$2\" = \"{fail}\" ] && {{ echo make-out; echo make-err >&2; exit 3; }}\nexit 0\n", root.display()));
+    crate::write_executable(&make, &format!("#!/bin/sh\necho \"$@ most=$KARO_RECORD_PLACES_MOST\" >> {}/make-ran\n[ \"$2\" = \"{fail}\" ] && {{ echo make-out; echo make-err >&2; exit 3; }}\nexit 0\n", root.display()));
     crate::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\nexit 0\n",
     );
     Tools {
@@ -199,7 +199,7 @@ fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     std::fs::remove_file(root.join("notes.md")).unwrap();
     assert_eq!(tree(&root)["notes.md"], "?", "a path that cannot be hashed");
     // the seeds are the gate's own write under their folder's new name too
-    l7r_gate_core::ci::fixtures::settings_moved(&root);
+    karo_gate_core::ci::fixtures::settings_moved(&root);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "moved"]);
     std::fs::write(root.join("rust/phases/known-seeds.txt"), "3\n").unwrap();
@@ -481,7 +481,7 @@ fn an_unresolved_pointer_or_no_make_stops_the_phase() {
     let root = repo("pf-fail-pointers");
     let t = tools(&root, "");
     crate::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\n[ \"$3\" = --selftest ] || exit 1\n",
     );
     let (code, out) = go(&Asked { ..asked(&root) }, &t);
@@ -499,7 +499,7 @@ fn an_unresolved_pointer_or_no_make_stops_the_phase() {
 fn the_pointer_check_proves_itself_before_it_is_believed() {
     let root = repo("pf-pointers-selftest");
     let t = tools(&root, "");
-    let gate = root.join("scripts/gates/l7r-gate.sh");
+    let gate = root.join("scripts/gates/karo-gate.sh");
     let log = root.join("gate-ran");
     let logs = format!("#!/bin/sh\necho \"$@\" >> {}\n", log.display());
     crate::write_executable(&gate, &logs);
@@ -521,14 +521,14 @@ fn the_pointer_check_proves_itself_before_it_is_believed() {
         "check research-pointers --selftest\n"
     );
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
+    karo_os::testkit::tools_elsewhere(&root, &root.join(".git/kept"));
     assert!(go(&asked(&root), &t).1.contains("why-broken"));
 }
 
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_tree_outside_a_repository_says_nothing_and_an_unreadable_head_is_named() {
-    let bare = l7r_gate_core::ci::fixtures::no_repo("pf-norepo");
+    let bare = karo_gate_core::ci::fixtures::no_repo("pf-norepo");
     assert_eq!(tree(&bare)["HEAD"], "");
     let root = repo("pf-headname");
     let t = tools(&root, "");
@@ -562,7 +562,7 @@ fn a_long_failure_shows_its_tail() {
 // Asserts GATE_PREFLIGHT_FIRST.cheap_first.
 #[test]
 fn a_root_that_is_not_there_stops_the_phase() {
-    let root = l7r_gate_core::ci::fixtures::no_repo("pf-noroot");
+    let root = karo_gate_core::ci::fixtures::no_repo("pf-noroot");
     let t = tools(
         &{
             std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
@@ -628,7 +628,7 @@ fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/open/features/461-x/plan.md";
     const FETCHED: &str = "research/source-attempts.jsonl";
     const RECORD: &str = "docs/process/NO_POLLING/measurements/2026-11-27/x/results.md";
-    // an engine file the stamp's `diagram` key covers; `A`, a `.py` file, is not covered
+    // an engine file the stamp's `karo` key covers; `A`, a `.py` file, is not covered
     const ENGINE: &str = "rust/phases/src/a.rs";
     let clone = repo("pf-lane-clone");
     for (path, text) in [
@@ -655,7 +655,7 @@ fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     // (an empty directory git does not carry, where the stand-in launcher goes)
     std::fs::create_dir_all(lane.join("scripts/gates")).unwrap();
     let t = tools(&lane, "");
-    let key = || crate::stamp::area_key_named(&lane, "diagram").unwrap();
+    let key = || crate::stamp::area_key_named(&lane, "karo").unwrap();
     let writes = |root: &Path| {
         let append = |path: &str, more: &str| {
             let was = std::fs::read_to_string(root.join(path)).unwrap();

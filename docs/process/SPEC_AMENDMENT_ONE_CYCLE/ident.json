@@ -9,12 +9,12 @@
       "rule": "one_agent_runs_loop",
       "figures": {
         "works": {
-          "by_hand": "the session: of the spec-cycle-ended moves of /diagram/.git/l7r-lane/lane.jsonl, those whose said holds FAITHFUL; under half of them is a miss; 0 of 0 on 2026-12-28",
+          "by_hand": "the session: of the spec-cycle-ended moves of /karo/.git/karo-lane/lane.jsonl, those whose said holds FAITHFUL; under half of them is a miss; 0 of 0 on 2026-12-28",
           "no_command": "whether a stop was the program's fault or the amendment's own is read from its line by a person"
         },
         "unbroken": {
           "by_hand": "the session: spec-cycle-ended moves whose said holds 'no line of report' or 'NOT written'; 0 on 2026-12-28, above 0 is a miss",
-          "no_command": "the line's words are read by a person beside the replies kept in /diagram/.git/l7r-spec-cycle"
+          "no_command": "the line's words are read by a person beside the replies kept in /karo/.git/karo-spec-cycle"
         },
         "used": {
           "by_hand": "the session: spec-cycle-started moves of the same log beside the runs of the agent spec-cycle since S2616 landed; no start while the agent ran is a miss; 0 on 2026-12-28",
@@ -29,15 +29,15 @@
       "past_cases": "caught 8 of 8, stopped 0 of 46",
       "figures": {
         "works": {
-          "by_hand": "the session: of the spec-cycle-ended moves of /diagram/.git/l7r-lane/lane.jsonl, those whose said holds 'plan-delta refused: plan-delta: refused, no bundle written'; above 1 in 20 is a miss; 0 of 0 on 2026-12-28",
+          "by_hand": "the session: of the spec-cycle-ended moves of /karo/.git/karo-lane/lane.jsonl, those whose said holds 'plan-delta refused: plan-delta: refused, no bundle written'; above 1 in 20 is a miss; 0 of 0 on 2026-12-28",
           "no_command": "whether the refusal was one of wording is read from its line by a person"
         },
         "unbroken": {
-          "by_hand": "the session: for each reply spec-amend saved under the name plan-lint in /diagram/.git/l7r-spec-cycle, the commit it names read with git show; one that changes a decision, a requirement or a figure's value is a miss; 0 of 0 on 2026-12-28",
+          "by_hand": "the session: for each reply spec-amend saved under the name plan-lint in /karo/.git/karo-spec-cycle, the commit it names read with git show; one that changes a decision, a requirement or a figure's value is a miss; 0 of 0 on 2026-12-28",
           "no_command": "whether a changed line is wording or meaning is a reading"
         },
         "used": {
-          "by_hand": "the session: spec-amend's saved replies in /diagram/.git/l7r-spec-cycle whose CHECKS line names plan-delta; none at the first look with a spec-cycle-ended move since S1694 landed is a miss; 0 on 2026-12-28",
+          "by_hand": "the session: spec-amend's saved replies in /karo/.git/karo-spec-cycle whose CHECKS line names plan-delta; none at the first look with a spec-cycle-ended move since S1694 landed is a miss; 0 on 2026-12-28",
           "no_command": "no command reads the replies kept there"
         }
       }

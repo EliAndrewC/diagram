@@ -1,5 +1,5 @@
 // WHAT THE COORDINATOR'S WATCHDOG FOUND THAT ONLY HAS TO BE FILED IS FILED HERE, so that no wake asks the session for it: a slow hook, or a
-// tool built though its task had not changed it. Each waits in the lane's directory (`l7r_lane_facts::watch_filing`) until the next batch's run,
+// tool built though its task had not changed it. Each waits in the lane's directory (`karo_lane_facts::watch_filing`) until the next batch's run,
 // and is then put as a note into the open task that holds it, or filed as a standalone task by the program behind `make task-add`. The open
 // task is the one whose header this wrote, or for a hook an open speed task whose title names its slow step, as one filed by hand does. A
 // filing that fails is said once a day and tried again beside the first batch an hour on; the others go on. One that a task has since been
@@ -7,10 +7,10 @@
 // settles it, with a `watch-settled` line in the lane's log. An older closed task settles nothing: the finding is a new one.
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 
-use l7r_gate_land_base::branches::STAGING;
-use l7r_lane_facts::watch_filing::{self, Filing as Found};
-use l7r_records::features::lookup::{home, Kind};
-use l7r_text::layout::Layout;
+use karo_gate_land_base::branches::STAGING;
+use karo_lane_facts::watch_filing::{self, Filing as Found};
+use karo_records::features::lookup::{home, Kind};
+use karo_text::layout::Layout;
 
 use serde_json::json;
 use std::path::Path;

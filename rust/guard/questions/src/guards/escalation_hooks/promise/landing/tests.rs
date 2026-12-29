@@ -7,19 +7,19 @@ use serde_json::json;
 
 use super::super::{owed, stop};
 use super::{waited, waits, Task};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 // Two lines that put a step off until a landing, one by a pronoun for the task and one by its id.
 const FILED: &str = "The workflow fix is filed as 490 T54, and the runner is briefing it to a builder itself. Once it lands, I'll resume the close-out at the triage step; the earlier steps' results are cached.";
 const WAITING: &str = "I'm still waiting on 490 T54, the close-out workflow fix, before resuming trial 1's close-out.";
 
 // A clone with no git behind its `.git`: a landing is read from the lane's `landed` lines alone.
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-landing-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-landing-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
-    l7r_text::env::set("L7R_OWED_NOW", "1000000");
+    karo_text::env::set("KARO_OWED_NOW", "1000000");
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }
@@ -28,13 +28,13 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
 fn hand_in(d: &Path, id: &str, commit: &str, landed: bool) {
     let common = d.join(".git");
     let done = json!({"event": "done", "handed_in": true, "detail": format!("490 {id}"), "commit": commit, "utc": "2026-12-18T13:38:47Z"});
-    let log = common.join(l7r_text::names::POOL_LOG);
+    let log = common.join(karo_text::names::POOL_LOG);
     std::fs::write(log, format!("{done}\n")).unwrap();
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let on = if landed { vec![commit] } else { vec![] };
     let line = json!({"event": "landed", "batch": "lane-584", "landed": on, "ejected": []});
-    let log = lane.join(l7r_text::names::LANE_LOG);
+    let log = lane.join(karo_text::names::LANE_LOG);
     std::fs::write(log, format!("{line}\n")).unwrap();
 }
 
@@ -52,7 +52,7 @@ fn said(d: &Path, last: &str) -> String {
     text.clone()
 }
 
-fn run(d: &Path, words: &[&str]) -> l7r_hooks::protocol::Reply {
+fn run(d: &Path, words: &[&str]) -> karo_hooks::protocol::Reply {
     let mut args = vec![words[0].to_owned(), d.to_string_lossy().into_owned()];
     args.extend(words[1..].iter().map(|w| (*w).to_owned()));
     owed::cli_held(&args, &|| ()).unwrap()
@@ -196,7 +196,7 @@ fn a_running_wait_for_reads_the_landing() {
     argv(
         "3",
         &[
-            "l7r-guard",
+            "karo-guard",
             "--escalation",
             "wait-for",
             "/c",

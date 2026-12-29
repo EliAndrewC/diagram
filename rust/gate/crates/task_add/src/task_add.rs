@@ -21,15 +21,15 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_plan::plan::template::{section_for, RED_EXIT};
+use karo_gate_plan::plan::template::{section_for, RED_EXIT};
 // `LANE_FEATURE`, below, is the feature named to someone who files under `F=main`, a lane repair's holder; the round arbiter uses the
 // same constant
-use l7r_base::escape::enough;
-use l7r_check_rounds::checks::arbiter::LANE_FEATURE;
-use l7r_os::log::Entry;
-use l7r_records::features::lookup;
-use l7r_text::layout::common_dir;
-use l7r_text::py_text::strip;
+use karo_base::escape::enough;
+use karo_check_rounds::checks::arbiter::LANE_FEATURE;
+use karo_os::log::Entry;
+use karo_records::features::lookup;
+use karo_text::layout::common_dir;
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 use crate::tick::{repo_root, spec_dir, Env};
@@ -48,10 +48,10 @@ const USAGE: &str = "usage: make task-add F=<feature> KIND=<kind>/<domain> TITLE
 // asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 fn lacks_red_exit(section: &str) -> bool {
-    l7r_gate_plan::plan::red_exit_unrouted(&section.replace("{T}", "T0"))
+    karo_gate_plan::plan::red_exit_unrouted(&section.replace("{T}", "T0"))
 }
 
-// `l7r-gate task-add ...` from `cwd`, the title handed in as the environment's `TASK_TITLE`.
+// `karo-gate task-add ...` from `cwd`, the title handed in as the environment's `TASK_TITLE`.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path, title: &str) -> Reply {
     cli_kind_with(words, cwd, title, &process_env)
@@ -96,7 +96,7 @@ fn process_env(k: &str) -> Option<String> {
 // One guard-log entry (`make guard-log GUARD=task-add`) of a refusal or an escape taken. A log that cannot be written stops no filing.
 fn record(event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
-    let _ = l7r_os::log::write(&Entry {
+    let _ = karo_os::log::write(&Entry {
         guard: "task-add",
         event,
         detail: &detail,
@@ -114,7 +114,7 @@ fn record(event: &str, detail: &str, rule: &str) {
 // written. A `BENEFIT=` on any other task is written too.
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
-    use l7r_queue::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
+    use karo_queue::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
     let refuse = |why: String| {
         Err(reply(
             String::new(),
@@ -134,7 +134,7 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
             Err(why) => refuse(format!("BENEFIT={why}")),
         };
     }
-    let perf = performance || l7r_queue::builder_queue::perf::performance("", title, "");
+    let perf = performance || karo_queue::builder_queue::perf::performance("", title, "");
     if !perf {
         return Ok(title.to_owned());
     }
@@ -173,7 +173,7 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
 // (`TASK_REGRESSES`), written `[regresses: <ref>]` after its leading tags. A value naming neither, or one given beside a title that
 // carries its own tag, is refused and nothing is written.
 fn regresses(title: &str, env: Env) -> Result<String, Reply> {
-    use l7r_gate_core::regresses::{parse, tagged, OPEN};
+    use karo_gate_core::regresses::{parse, tagged, OPEN};
     let given = env("TASK_REGRESSES")
         .map(|w| strip(&w).to_owned())
         .unwrap_or_default();
@@ -200,14 +200,17 @@ fn regresses(title: &str, env: Env) -> Result<String, Reply> {
 
 // `title` with the class marks the scheduling policy ranks by, `[blocking]` before `[bugfix]`; a mark it already bears is not doubled.
 fn tag(title: &str, fix: bool, block: bool) -> String {
-    let tagged = format!("{} {title}", l7r_queue::builder_queue::policy::BUGFIX_TAG);
-    let title = if fix && !title.is_empty() && !l7r_queue::builder_queue::policy::bugfix(title) {
+    let tagged = format!("{} {title}", karo_queue::builder_queue::policy::BUGFIX_TAG);
+    let title = if fix && !title.is_empty() && !karo_queue::builder_queue::policy::bugfix(title) {
         tagged.as_str()
     } else {
         title
     };
-    let blocked = format!("{} {title}", l7r_queue::builder_queue::policy::BLOCKING_TAG);
-    if block && !title.is_empty() && !l7r_queue::builder_queue::policy::blocking(title) {
+    let blocked = format!(
+        "{} {title}",
+        karo_queue::builder_queue::policy::BLOCKING_TAG
+    );
+    if block && !title.is_empty() && !karo_queue::builder_queue::policy::blocking(title) {
         blocked
     } else {
         title.to_owned()
@@ -216,7 +219,7 @@ fn tag(title: &str, fix: bool, block: bool) -> String {
 
 // `title` with the `[detection]` mark first, for a gap in the tools that was found by hand.
 fn detected(title: &str, detect: bool) -> String {
-    use l7r_queue::builder_queue::policy::{detection, DETECTION_TAG};
+    use karo_queue::builder_queue::policy::{detection, DETECTION_TAG};
     if detect && !title.is_empty() && !detection(title) {
         format!("{DETECTION_TAG} {title}")
     } else {
@@ -311,7 +314,7 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     let (title, raised) = severity::written(title, asks);
     let m = asks.or(regresses(&title, env), &[], || title.clone());
     // a title that carries a kind tag, malformed, is mended there
-    let own = l7r_os::change_kind::carried(&m);
+    let own = karo_os::change_kind::carried(&m);
     let fields: &[&str] = if own { &[] } else { &["KIND"] };
     let kinded = kind::written(&m, env, need_kind);
     let known = kinded.is_ok();
@@ -361,12 +364,12 @@ fn listed(
 // The directory of `feature`, where a filing under it goes; refused where there is no such feature.
 fn placed(root: &Path, feature: &str) -> Result<std::path::PathBuf, Reply> {
     // the builder of a repair to `main` is briefed `F=main`, which is no feature: one who files under it is told where to
-    if feature == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
+    if feature == karo_queue::builder_queue::repairs::staged::MAIN_KEY {
         return Err(reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2));
     }
     // a feature with a plan takes its first task, and one with none is filed alone: nothing is built under it yet
     let d = spec_dir(root, feature).filter(|d| {
-        use l7r_records::features::spec_dir::{has_plan, has_tasks};
+        use karo_records::features::spec_dir::{has_plan, has_tasks};
         has_plan(d) || has_tasks(d)
     });
     d.ok_or_else(|| {
@@ -492,21 +495,21 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
         return said;
     };
     let name = d.file_name().unwrap_or_default().to_string_lossy();
-    let number = l7r_text::names::key_of(&name);
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let number = karo_text::names::key_of(&name);
+    let utc = karo_gate_core::record::repo::utc_now();
     // a run list taking its tasks' follow-ups takes this one by its parents
     let parents = parents(&common, root, env);
     // a run list records the task's own kind, to count its follow-ups by, and takes a session's own filing by its domain
-    let lines = l7r_gate_core::change_kind::lines(root, &number);
-    let line = lines.get(&l7r_records::features::tasks::id_key(tid));
+    let lines = karo_gate_core::change_kind::lines(root, &number);
+    let line = lines.get(&karo_records::features::tasks::id_key(tid));
     let tag = line
-        .and_then(|line| l7r_gate_core::change_kind::of(line))
+        .and_then(|line| karo_gate_core::change_kind::of(line))
         .and_then(Result::ok);
     let kind = tag.map(|t| t.kind.word);
     // no hold on filings holds a [detection] box, which joins a run list after its prioritized head
     let detection = line.is_some_and(|l| {
         l.split_once(tid)
-            .is_some_and(|(_, t)| l7r_queue::builder_queue::policy::detection(t.trim_start()))
+            .is_some_and(|(_, t)| karo_queue::builder_queue::policy::detection(t.trim_start()))
     });
     // under designated work, what puts it in is marked and whether it is in is said
     let words = line
@@ -520,14 +523,14 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     }
     // a close-out's fix round is held for the close-out's own brief and never joins the run list
     let held = match close_out::held(&common, (&number, tid), &utc, env) {
-        Ok(None) if detection => l7r_lane::pool_hold::detection::detected(
+        Ok(None) if detection => karo_lane::pool_hold::detection::detected(
             &common,
             &format!("{number} {tid}"),
             &utc,
             kind,
         )
         .map(Some),
-        Ok(None) => l7r_lane::pool_hold::hold_filed_as(
+        Ok(None) => karo_lane::pool_hold::hold_filed_as(
             &common,
             &format!("{number} {tid}"),
             &utc,
@@ -545,7 +548,7 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     said
 }
 
-// How long a filing waits for another's lock, in seconds (GUESS, a knob: `L7R_TASK_ADD_LOCK_WAIT`). A filing holds it for up to two runs
+// How long a filing waits for another's lock, in seconds (GUESS, a knob: `KARO_TASK_ADD_LOCK_WAIT`). A filing holds it for up to two runs
 // of quick's checks, the slowest measured near 15 seconds, and for its own filing onto `staging` where it makes one, which was not
 // measured. The wait is meant to outlast these and still refuse a holder that hangs.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time
@@ -560,12 +563,12 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
     let path = common_dir(root)
         .unwrap_or(root.join(".git"))
         .join(format!("task-add-{name}.lock"));
-    let wait = env("L7R_TASK_ADD_LOCK_WAIT")
+    let wait = env("KARO_TASK_ADD_LOCK_WAIT")
         .and_then(|w| strip(&w).parse::<f64>().ok())
         .unwrap_or(LOCK_WAIT_S);
-    match l7r_os::tool::flock_within(&path, wait) {
+    match karo_os::tool::flock_within(&path, wait) {
         Ok(Some(held)) => Ok(held),
-        Ok(None) => Err(reply(String::new(), format!("task-add: refused, nothing written - another make task-add of {name} still holds {} after {wait} s: two filings at once threw both away (feature 451 T84). Wait for it to end and file again; its process: fuser -v {}; the wait is L7R_TASK_ADD_LOCK_WAIT seconds.\n", path.display(), path.display()), 2)),
+        Ok(None) => Err(reply(String::new(), format!("task-add: refused, nothing written - another make task-add of {name} still holds {} after {wait} s: two filings at once threw both away (feature 451 T84). Wait for it to end and file again; its process: fuser -v {}; the wait is KARO_TASK_ADD_LOCK_WAIT seconds.\n", path.display(), path.display()), 2)),
         Err(e) => Err(raised("task-add", String::new(), "", &format!("{}: {e}", path.display()))),
     }
 }
@@ -573,7 +576,7 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
 // Whether a filing writes no section: it has no SECTION= file and nothing to add after one (`extra`, PERF=1's questions or the
 // filing checklist), and past review-tier `builder` a builder writes no plan section, so a template would never be filled.
 fn stubless(d: &Path, section: &str, extra: bool) -> bool {
-    section.is_empty() && !extra && !l7r_lane_facts::knobs::review_tier_at(d).at_builder()
+    section.is_empty() && !extra && !karo_lane_facts::knobs::review_tier_at(d).at_builder()
 }
 
 // What the section of a filing titled `title` opens with: the SECTION= file's text, or its kind's template where none is given.

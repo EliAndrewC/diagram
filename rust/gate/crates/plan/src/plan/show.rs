@@ -1,4 +1,4 @@
-// `l7r-gate plan section <feature> <task[,task]> [--cited] [--lists]` (`make plan-section`): exactly a task's plan sections - every heading
+// `karo-gate plan section <feature> <task[,task]> [--cited] [--lists]` (`make plan-section`): exactly a task's plan sections - every heading
 // of its own, a bundle heading naming it included - from plan.md, or from plan-done.md for an archived task, and with `--cited` the
 // sections those name by id, one level. It exists because a builder who reads their section by grep and sed over the whole plan
 // takes in far more text than the section holds, and pays for it again as cached input on every later turn. A plan decision's id
@@ -13,7 +13,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::measurements::{self, PLACES};
+use karo_text::measurements::{self, PLACES};
 
 use super::sections::{blocks, leading_tasks, re, strip_archive, task_sections};
 
@@ -32,10 +32,10 @@ struct Plans<'a> {
 fn text_for(dir: &Path, name: &str, task: &str) -> String {
     if name == "plan.md" {
         // the whole open plan, its rolled-over parts too
-        return l7r_records::features::archive::plan_parts::full(dir);
+        return karo_records::features::archive::plan_parts::full(dir);
     }
-    let archived = l7r_records::features::archive::task_text(
-        &l7r_records::features::archive::files(dir),
+    let archived = karo_records::features::archive::task_text(
+        &karo_records::features::archive::files(dir),
         name,
         task,
     );
@@ -44,13 +44,13 @@ fn text_for(dir: &Path, name: &str, task: &str) -> String {
 
 // The whole archived plan of `dir`, `name`, with the text of each finished task that is a file of its own.
 fn archived(dir: &Path, name: &str) -> String {
-    use l7r_records::features::archive;
+    use karo_records::features::archive;
     with_closed(dir, archive::text(&archive::files(dir), name))
 }
 
 // `archived` with the text of each finished task of `dir` that is a file of its own.
 fn with_closed(dir: &Path, archived: String) -> String {
-    use l7r_records::features::task_view;
+    use karo_records::features::task_view;
     task_view::with_sections(archived, &super::once::files(dir), false)
 }
 
@@ -60,7 +60,7 @@ impl Plans<'_> {
     fn find(&mut self, task: &str) -> Option<(&'static str, String)> {
         for (i, (name, slot)) in FILES.iter().zip(self.parsed.iter_mut()).enumerate() {
             let fresh;
-            let split = self.dir.join(l7r_records::features::archive::DIR).is_dir();
+            let split = self.dir.join(karo_records::features::archive::DIR).is_dir();
             let sections = if i == 0 || !split {
                 slot.get_or_insert_with(|| task_sections(&text_for(self.dir, name, task)))
             } else {
@@ -167,7 +167,7 @@ pub fn headings_in(text: &str, query: &str) -> Vec<String> {
 pub fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
-            l7r_records::features::archive::plan_parts::full(dir)
+            karo_records::features::archive::plan_parts::full(dir)
         } else {
             archived(dir, name)
         };
@@ -183,7 +183,7 @@ pub fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
 pub fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
-            l7r_records::features::archive::plan_parts::full(dir)
+            karo_records::features::archive::plan_parts::full(dir)
         } else {
             archived(dir, name)
         };
@@ -240,7 +240,7 @@ pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
 // usage.
 pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
     let Some(dir) =
-        super::resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
+        super::resolve(&words[1], root).filter(|d| karo_records::features::spec_dir::has_plan(d))
     else {
         return super::fail(
             format!("section: no single feature {} with a plan.md\n", words[1]),
@@ -260,7 +260,7 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
             // sections it follows
             let named = ids(&words[2]);
             let named: Vec<&str> = named.iter().map(String::as_str).collect();
-            l7r_records::features::task_view::hold_own(&dir, &named);
+            karo_records::features::task_view::hold_own(&dir, &named);
             show(&dir, &words[2], false, lists)
         }))
     }
@@ -329,7 +329,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
     let mut out = String::new();
     // tasks.md's lines and the tasks that are files
     let open = super::once::tasks(dir);
-    let root = l7r_records::features::lookup::place_of(dir).0;
+    let root = karo_records::features::lookup::place_of(dir).0;
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {
         by_heading_section(dir, query, feature, &mut out, &mut printed, &mut found);
@@ -441,10 +441,10 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
 // the Read that lets the Edit tool fill it, its lines numbered as Read numbers them. Its question lists are left to [`show`]. A builder told only that a stub stands there would look for it in the
 // plan, which the builder's guard refuses.
 fn stub_lines(dir: &Path, task: &str) -> String {
-    let home = l7r_records::features::lookup::place_of(dir).1;
+    let home = karo_records::features::lookup::place_of(dir).1;
     let mut out = String::new();
-    let own = l7r_records::features::task_view::file_of(dir, task).filter(|(_, open)| *open);
-    let files = l7r_records::features::archive::plan_parts::files(dir);
+    let own = karo_records::features::task_view::file_of(dir, task).filter(|(_, open)| *open);
+    let files = karo_records::features::archive::plan_parts::files(dir);
     for file in own.map_or(files, |(file, _)| vec![file]) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let name = file.strip_prefix(dir).unwrap_or(&file).display();

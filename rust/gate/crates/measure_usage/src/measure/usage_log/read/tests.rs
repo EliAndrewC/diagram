@@ -2,7 +2,7 @@
 
 use super::super::tests::{brief_at, put, result, row, said as prompt, tasks, turn_at, NOW};
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn names(found: &[&(PathBuf, Head)]) -> Vec<String> {
     let stem = |p: &Path| p.file_stem().unwrap().to_string_lossy().into_owned();
@@ -12,11 +12,7 @@ fn names(found: &[&(PathBuf, Head)]) -> Vec<String> {
 #[test]
 fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
     let dir = TempDir::new("usage-read-head");
-    let flow = |n: &str| {
-        dir.join(format!(
-            "-diagram/co/subagents/workflows/w1/agent-{n}.jsonl"
-        ))
-    };
+    let flow = |n: &str| dir.join(format!("-karo/co/subagents/workflows/w1/agent-{n}.jsonl"));
     // the harness relays the user's request first, the agent's own task after it
     let step = "\n  CLOSE-OUT 494-lane T86 IDENT: run the checks\n  more";
     put(
@@ -44,8 +40,8 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
     assert_eq!(own[0].1, want);
     let mended = Some(("494".to_owned(), "T86".to_owned()));
     assert_eq!(index.fix_round_of(&flow("b")), mended);
-    assert_eq!(index.fix_round_of(&dir.join("-diagram/co.jsonl")), None);
-    let other = dir.join("-diagram/co/subagents/workflows/w2/agent-z.jsonl");
+    assert_eq!(index.fix_round_of(&dir.join("-karo/co.jsonl")), None);
+    let other = dir.join("-karo/co/subagents/workflows/w2/agent-z.jsonl");
     assert_eq!(index.fix_round_of(&other), None);
     assert_eq!(
         index.briefed(),
@@ -53,15 +49,12 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
     );
     // one task's transcripts last written since a time: a builder's workflow is read whole, an agent done before it among them
     let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(NOW - 9000);
-    for path in [flow("a"), dir.join("-diagram/old.jsonl")] {
+    for path in [flow("a"), dir.join("-karo/old.jsonl")] {
         put(&path, &std::fs::read_to_string(&path).unwrap_or_default());
         let file = std::fs::File::options().append(true).open(&path).unwrap();
         file.set_modified(old).unwrap();
     }
-    put(
-        &dir.join("-diagram/new.jsonl"),
-        &brief_at(NOW, "494", "T91"),
-    );
+    put(&dir.join("-karo/new.jsonl"), &brief_at(NOW, "494", "T91"));
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
     let since = (NOW - 5000) as f64;
     for n in ["b", "c", "d", "e", "f"] {
@@ -77,8 +70,8 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
         .iter()
         .all(|(p, _)| !p.ends_with("old.jsonl")));
     assert!(with_flows.all.is_sorted_by(|a, b| a.0 < b.0));
-    std::fs::remove_file(dir.join("-diagram/old.jsonl")).unwrap();
-    std::fs::remove_file(dir.join("-diagram/new.jsonl")).unwrap();
+    std::fs::remove_file(dir.join("-karo/old.jsonl")).unwrap();
+    std::fs::remove_file(dir.join("-karo/new.jsonl")).unwrap();
     // none written since, and the oldest
     assert!(Index::new(&dir, f64::MAX)
         .of("494", &tasks(&["T86"]))
@@ -91,7 +84,7 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
 #[test]
 fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
     let dir = TempDir::new("usage-read-rows");
-    let path = dir.join("-diagram/co/subagents/agent-a.jsonl");
+    let path = dir.join("-karo/co/subagents/agent-a.jsonl");
     let done = json!({"command": "make builder-done T=T1 F=494 MSG=x"});
     let text = [
         brief_at(NOW, "494", "T1"),
@@ -179,7 +172,7 @@ fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
 #[test]
 fn a_call_that_waits_on_is_no_red_and_a_failure_is() {
     let dir = TempDir::new("usage-waits");
-    let path = dir.join("-diagram/w.jsonl");
+    let path = dir.join("-karo/w.jsonl");
     let told = [
         ("Exit code 124\nfmt ok\nlast-run: this call was stopped, its check goes on - the same command again follows it", false),
         ("Exit code 1\nlast-run: this call was stopped, the hand-in goes on - the same command again follows it", false),
@@ -246,7 +239,7 @@ fn a_hand_in_that_finished_is_known_by_its_own_line() {
 fn a_hand_in_moved_to_the_background_is_found_where_its_end_is_told() {
     let dir = TempDir::new("usage-read-background");
     let index = |rows: &[String]| {
-        put(&dir.join("-diagram/s1.jsonl"), &rows.join("\n"));
+        put(&dir.join("-karo/s1.jsonl"), &rows.join("\n"));
         let index = Index::new(&dir, 0.0);
         let one = read(index.of("494", &tasks(&["T1"]))[0]);
         one.calls.iter().map(|c| c.handed_in).collect::<Vec<_>>()
@@ -301,9 +294,9 @@ fn a_session_resumed_into_a_new_transcript_counts_the_rows_it_copied_once() {
         turn_at((NOW + 1, "m1"), (1, 0, 0, 1), &[]),
     ]
     .join("\n");
-    put(&dir.join("-diagram/s2.jsonl"), &first);
+    put(&dir.join("-karo/s2.jsonl"), &first);
     let more = turn_at((NOW + 9, "m2"), (1, 0, 0, 1), &[]);
-    put(&dir.join("-diagram/s1.jsonl"), &format!("{first}\n{more}"));
+    put(&dir.join("-karo/s1.jsonl"), &format!("{first}\n{more}"));
     let index = Index::new(&dir, 0.0);
     let got = agents(&index.of("494", &tasks(&["T1"])));
     let turns: Vec<usize> = got.iter().map(|a| a.turns.len()).collect();

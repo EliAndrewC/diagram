@@ -9,8 +9,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::task_view;
+use karo_records::features::archive::plan_parts;
+use karo_records::features::task_view;
 
 use super::sections::{heading, in_lines, re};
 
@@ -544,11 +544,11 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
         return Vec::new();
     }
     let tasks = super::once::text(&spec_dir.join("tasks.md"));
-    let headed: std::collections::BTreeSet<&str> = l7r_os::plan_text::HEAD
+    let headed: std::collections::BTreeSet<&str> = karo_os::plan_text::HEAD
         .captures_iter(&joined)
         .map_while(Result::ok)
         .filter_map(|c| c.get(2))
-        .flat_map(|t| l7r_os::plan_text::leading_tasks(t.as_str()))
+        .flat_map(|t| karo_os::plan_text::leading_tasks(t.as_str()))
         .collect();
     // a task whose procedure replaces the plan review writes no Approach block
     let replaced = super::procedure::replacing_in(spec_dir).tasks;
@@ -719,7 +719,7 @@ fn block_task(body: &str) -> String {
         .unwrap_or("")
         .trim_start_matches('#')
         .trim();
-    l7r_os::plan_text::leading_task(title)
+    karo_os::plan_text::leading_task(title)
         .unwrap_or("")
         .to_owned()
 }
@@ -837,13 +837,13 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
 // file where the section is one's (`tasks/F498.T06.md:<line>`) - never the line it has in the whole plan read with these inlined.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
-    let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
+    let read = |rel: &str| karo_base::held::read(&spec_dir.join(rel));
     let whole = plan_parts::SERIES.full_with(&read);
     let files = super::once::files(spec_dir);
     let base = task_view::apart(&whole, &files);
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     let in_file = task_view::place_in(&base, &files, at, |rel| {
-        l7r_base::held::read(&root.join(rel)).unwrap_or_default()
+        karo_base::held::read(&root.join(rel)).unwrap_or_default()
     });
     let in_plan = task_view::place_apart(&whole, &files, at);
     match in_file.or_else(|| plan_parts::place_with(&read, in_plan)) {
@@ -907,7 +907,7 @@ pub(super) fn plan_refusal(
     excused: &dyn Fn(&str) -> bool,
     decides: &dyn Fn(&str) -> bool,
 ) -> String {
-    let small = super::small::tasks(&l7r_records::features::lookup::place_of(spec_dir).0, plan);
+    let small = super::small::tasks(&karo_records::features::lookup::place_of(spec_dir).0, plan);
     let sections = super::sections::task_sections(plan);
     let mut found = Vec::new();
     for (body, offset) in bodies {

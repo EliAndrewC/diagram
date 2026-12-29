@@ -7,12 +7,12 @@
 
 use std::path::Path;
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 use crate::builder_tree::{git, text};
 
-pub(in crate::builder_tree) const REF: &str = "refs/worktree/l7r-carrying";
+pub(in crate::builder_tree) const REF: &str = "refs/worktree/karo-carrying";
 
 // How a hold stood before its carry: the changes its tree built on, and the task branch it stood on.
 #[derive(Default, Debug, PartialEq)]
@@ -34,9 +34,9 @@ fn commit_of(tree: &Path, msg: &str) -> Option<String> {
     let index = text(&git(tree, &["write-tree"]).1);
     let who = [
         "-c",
-        "user.name=l7r-gate",
+        "user.name=karo-gate",
         "-c",
-        "user.email=l7r-gate@localhost",
+        "user.email=karo-gate@localhost",
     ];
     let ask = ["commit-tree", &index, "-p", "HEAD", "-m", msg];
     let made = git(tree, &[&who[..], &ask[..]].concat());

@@ -430,7 +430,7 @@ fn a_source_file_is_looked_up_in_the_registry() {
 // Asserts RESEARCH_POINTER_NAMES_FRAGMENT.pointer_resolves.
 #[test]
 fn a_copy_s_directory_is_asked_against_the_names_it_is_given() {
-    let dir = l7r_gate_core::checks::scratch("spec-rows");
+    let dir = karo_gate_core::checks::scratch("spec-rows");
     let feature = "specs/open/features/1-x";
     let source = "research/sources/010-works-cited/00000/0010-a.html";
     let good = format!("see research/questions/0412-a.html\nand {source}\n");

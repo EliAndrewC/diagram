@@ -16,7 +16,7 @@ check() { if eval "$2"; then ok; else bad "$1"; fi; }
 # timer's own log, so the next red says which it was - a timer still waiting, or one gone with no record (the torn read of its
 # state file, fixed in the guard by the same task, left exactly that and nothing to tell it by).
 gd() { echo "${1%/.worktrees/*}/.git"; }  # <tree>: its world's git common directory, where the hook keeps its arming
-lbl() { local w=${1%/diagram/*}; echo "${w##*/}"; }  # <tree>: its world's name (wa, wb, wc), every session's tree being `coordinator`
+lbl() { local w=${1%/karo/*}; echo "${w##*/}"; }  # <tree>: its world's name (wa, wb, wc), every session's tree being `coordinator`
 timer_state() {
   local c p
   for c in "$@"; do
@@ -33,11 +33,11 @@ trap 'rm -rf "$TMP"' EXIT
 # repositories. Each session is named for its tree, `coordinator`, and keeps its arming in its world's common directory (`gd`).
 source "$(dirname "${BASH_SOURCE[0]}")/layout-world.sh"
 for w in a b c; do mkdir -p "$TMP/w$w" && layout_world "$TMP/w$w" >/dev/null 2>&1 || { echo "FAIL: no layout world built in $TMP/w$w"; exit 1; }; done
-CA="$TMP/wa/diagram/.worktrees/coordinator"; CB="$TMP/wb/diagram/.worktrees/coordinator"; CC="$TMP/wc/diagram/.worktrees/coordinator"
-MAIN="$TMP/wa/diagram"; B1A="$TMP/wa/diagram/.worktrees/b1"
+CA="$TMP/wa/karo/.worktrees/coordinator"; CB="$TMP/wb/karo/.worktrees/coordinator"; CC="$TMP/wc/karo/.worktrees/coordinator"
+MAIN="$TMP/wa/karo"; B1A="$TMP/wa/karo/.worktrees/b1"
 GA=$(gd "$CA")
 # THE IDLE RUNS' RECORDS are each world's run records store, never its tree (484 T12)
-LA="$GA/l7r-records/idle-log"; LB="$(gd "$CB")/l7r-records/idle-log"; LC="$(gd "$CC")/l7r-records/idle-log"
+LA="$GA/karo-records/idle-log"; LB="$(gd "$CB")/karo-records/idle-log"; LC="$(gd "$CC")/karo-records/idle-log"
 HOMEDIR="$TMP/home"; SESS="$TMP/sessions"; mkdir -p "$HOMEDIR" "$SESS"
 # a live "session": the sessions json is named by a live pid (this shell's)
 printf '{"sessionId":"sid-a"}' > "$SESS/$$.json"
@@ -238,7 +238,7 @@ export IDLE_CLOCK="$CLOCK"; wait_consumed "$CA"
 # the old check asked 1 of a race), and a guard that takes no lock leaves the wait unmet and the three runs overlapping. The
 # waits are upper bounds only a red run pays (90 s, a GUESS, the bound cases 4b and 7 hold for a loaded host).
 export IDLE_WAIT_S=0.2 IDLE_DEFER_S=0.2; : > "$RUNLOG"
-for c in "$CA" "$CB" "$CC"; do rm -f "$(gd "$c")"/l7r-records/idle-log/*.json; done
+for c in "$CA" "$CB" "$CC"; do rm -f "$(gd "$c")"/karo-records/idle-log/*.json; done
 GATE6="$TMP/run.gate"; RUN6="$TMP/run6.sh"; touch "$GATE6"
 printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; while [ -f %s ]; do sleep 0.02; done; sleep 0.3; echo "end $(date +%%s.%%N) $PWD" >> %s; echo FAKE-OK\n' "$RUNLOG" "$GATE6" "$RUNLOG" > "$RUN6"; chmod +x "$RUN6"
 export IDLE_RUN="$RUN6"

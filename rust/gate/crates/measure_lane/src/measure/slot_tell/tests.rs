@@ -483,7 +483,7 @@ fn the_replay_tells_each_build_both_ways() {
 // The real git: a scratch repository with a pool tree `b1`, its reflog and its event log.
 fn scratch_repo(dir: &Path) -> String {
     let git = |args: &[&str]| {
-        let done = l7r_os::spawn::output(
+        let done = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)
@@ -493,7 +493,7 @@ fn scratch_repo(dir: &Path) -> String {
         .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    l7r_gate_core::ci::fixtures::held(&dir, &["-b", "develop"]);
+    karo_gate_core::ci::fixtures::held(&dir, &["-b", "develop"]);
     std::fs::create_dir_all(dir.join(format!("{B}/src"))).unwrap();
     std::fs::create_dir_all(dir.join(format!("{A}/src"))).unwrap();
     std::fs::write(dir.join(format!("{B}/Cargo.toml")), B_TEXT).unwrap();
@@ -510,7 +510,7 @@ fn scratch_repo(dir: &Path) -> String {
         format!("0 {head} N <e> 50 +0000\tclone\n"),
     )
     .unwrap();
-    std::fs::create_dir_all(dir.join(".git/l7r-events")).unwrap();
+    std::fs::create_dir_all(dir.join(".git/karo-events")).unwrap();
     head
 }
 
@@ -548,8 +548,8 @@ fn the_door_reads_the_logs_and_says_how_to_use_it() {
             r#"{{"ev":"Phase","step":"build","t0":"1970-01-01T00:01:50Z","t1":"1970-01-01T00:02:00Z","clone":"/d/.worktrees/b1","code":0,"compiled":1,"crates":["{B}"]}}"#
         ),
     ];
-    std::fs::write(common.join("l7r-events/499-x.jsonl"), lines.join("\n")).unwrap();
-    std::fs::write(common.join("l7r-events/notes.txt"), "x").unwrap();
+    std::fs::write(common.join("karo-events/499-x.jsonl"), lines.join("\n")).unwrap();
+    std::fs::write(common.join("karo-events/notes.txt"), "x").unwrap();
     let ask = |words: &[&str]| {
         cli(
             &words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>(),
@@ -596,13 +596,13 @@ fn the_door_reads_the_logs_and_says_how_to_use_it() {
     ] {
         let r = ask(&bad);
         assert_eq!(r.code, 2, "{bad:?}");
-        holds(&r.stderr, "usage: l7r-gate measure slot-tell");
+        holds(&r.stderr, "usage: karo-gate measure slot-tell");
     }
 }
 
 // A line cut short is passed over, its neighbors read.
 #[test]
 fn a_line_that_is_no_json_is_passed_over() {
-    let cut = "{\"ev\": \"Phase\", \"clone\": \"/diagram/.worktrees/b1".to_owned();
+    let cut = "{\"ev\": \"Phase\", \"clone\": \"/karo/.worktrees/b1".to_owned();
     assert!(read(&[cut], (0.0, 1.0)).is_empty());
 }

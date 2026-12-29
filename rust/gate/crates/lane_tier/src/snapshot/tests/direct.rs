@@ -59,7 +59,7 @@ pub(super) fn handed_in(w: &World, task: &str, tasks: &str, extra: &str) -> Stri
 pub(super) fn file_tasks(side: &Path, spec: &str, tasks: &str) {
     let home = format!("specs/open/features/{spec}");
     let tasks: Vec<&str> = tasks.lines().collect();
-    l7r_gate_core::ci::fixtures::tasks(side, &home, &tasks);
+    karo_gate_core::ci::fixtures::tasks(side, &home, &tasks);
 }
 
 // [`handed_in`] of the feature whose spec directory is `spec` (`<feature>-<slug>`).
@@ -82,7 +82,7 @@ pub(super) fn handed_in_to(w: &World, spec: &str, task: &str, tasks: &str, extra
     git(&w.root, &["update-ref", STAGING, &sha]);
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": format!("{feature} {task}"),
         "commit": sha, "handed_in": true});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let all = format!(
         "{}{line}\n",
         std::fs::read_to_string(&log).unwrap_or_default()
@@ -208,7 +208,7 @@ pub(super) fn reaches_main_alone(w: World) {
     assert_eq!(l["left"], serde_json::json!(["78 T02"]));
     assert!(l["ticked"].is_null(), "{l}");
     // the change left is the batch's: main does not hold it by the carried rule, and its box stays open
-    let held = l7r_gate_task_base::held::held_by(&w.root, MAIN, &[ahead, s]);
+    let held = karo_gate_task_base::held::held_by(&w.root, MAIN, &[ahead, s]);
     assert_eq!(held.len(), 1, "{held:?}");
 }
 
@@ -405,7 +405,7 @@ fn a_bisections_green_prefix_over_a_blocking_hand_in_fast_forwards_main_to_it() 
 // Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
 #[test]
 fn the_production_push_and_mirror_say_their_failures() {
-    let dir = l7r_os::tempdir::TempDir::new("direct-prod");
+    let dir = karo_os::tempdir::TempDir::new("direct-prod");
     let tree = dir.join("t");
     std::fs::create_dir_all(&tree).unwrap();
     git(&tree, &["init", "-q", "-b", "main"]);
@@ -416,14 +416,14 @@ fn the_production_push_and_mirror_say_their_failures() {
     assert!(direct::mirror(&tree).is_err());
     let script = tree.join("scripts/sync-with-main.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&script, "#!/bin/sh\n[ \"$1\" = mirror ] || exit 9\necho 'sync-with-main: mirror cannot fast-forward' >&2\nexit 1\n");
+    karo_gate_core::write_executable(&script, "#!/bin/sh\n[ \"$1\" = mirror ] || exit 9\necho 'sync-with-main: mirror cannot fast-forward' >&2\nexit 1\n");
     assert_eq!(
         direct::mirror(&tree),
         Err("sync-with-main: mirror cannot fast-forward".to_owned())
     );
-    l7r_gate_core::write_executable(&script, "#!/bin/sh\n[ \"$1\" = mirror ]\n");
+    karo_gate_core::write_executable(&script, "#!/bin/sh\n[ \"$1\" = mirror ]\n");
     assert_eq!(direct::mirror(&tree), Ok(()));
-    l7r_gate_core::write_executable(&script, "#!/bin/sh\nexit 3\n");
+    karo_gate_core::write_executable(&script, "#!/bin/sh\nexit 3\n");
     assert_eq!(
         direct::mirror(&tree),
         Err("the mirror refresh failed".to_owned())
@@ -434,14 +434,14 @@ fn the_production_push_and_mirror_say_their_failures() {
     std::fs::create_dir_all(&kept).unwrap();
     std::fs::rename(tree.join("scripts"), kept.join("scripts")).unwrap();
     let script = kept.join("scripts/sync-with-main.sh");
-    l7r_gate_core::write_executable(&script, "#!/bin/sh\necho \"kept ${PWD##*/}\" >&2\nexit 1\n");
-    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    karo_gate_core::write_executable(&script, "#!/bin/sh\necho \"kept ${PWD##*/}\" >&2\nexit 1\n");
+    karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     assert_eq!(direct::mirror(&tree), Err("kept t".to_owned()));
 }
 
 // A done ref for `task` at `sha`.
 fn done_ref(w: &World, task: &str, sha: &str) {
-    let name = format!("{}77-{task}", l7r_gate_task_base::held::REFS);
+    let name = format!("{}77-{task}", karo_gate_task_base::held::REFS);
     git(&w.root, &["update-ref", &name, sha]);
 }
 
@@ -451,7 +451,7 @@ fn done_refs_left(w: &World) -> String {
         &[
             "for-each-ref",
             "--format=%(refname)",
-            l7r_gate_task_base::held::REFS,
+            karo_gate_task_base::held::REFS,
         ],
     )
 }

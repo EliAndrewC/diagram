@@ -8,13 +8,13 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::escape::enough;
-use l7r_check_rounds::checks;
-use l7r_gate_core::build;
-use l7r_os::html_text::unescape;
-use l7r_text::env::Rooted;
-use l7r_text::layout;
-use l7r_text::pyjson;
+use karo_base::escape::enough;
+use karo_check_rounds::checks;
+use karo_gate_core::build;
+use karo_os::html_text::unescape;
+use karo_text::env::Rooted;
+use karo_text::layout;
+use karo_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use super::{listing, units_in, zfill4, FAMILIES};
@@ -24,7 +24,7 @@ use crate::record::modals;
 use crate::record::re;
 use crate::record::repo::{self, fail, git, read_universal, utc_now, Fail};
 use crate::Reply;
-use l7r_maps_record::units::{
+use karo_maps_record::units::{
     self as ru, pairs_of, question, Unit, HREF, NOTE, ORIG_STORED, ORIG_TOKEN, PASSAGE,
 };
 
@@ -297,7 +297,7 @@ fn keep_link(
 pub fn reply_checks(reply: &str) -> Vec<String> {
     let first = reply
         .lines()
-        .map(l7r_text::py_text::strip)
+        .map(karo_text::py_text::strip)
         .find(|l| !l.is_empty())
         .unwrap_or("");
     let found = REPLY_FIRST
@@ -327,7 +327,7 @@ pub fn answered(store_dir: &Path, slug: &str, fp: &str, reading: &str) -> bool {
 fn runs_of(text: &str) -> Vec<String> {
     let squeeze = |t: &str| {
         t.chars()
-            .filter(|c| !l7r_text::py_text::is_space(*c))
+            .filter(|c| !karo_text::py_text::is_space(*c))
             .collect::<String>()
     };
     let found: Vec<String> = RUN
@@ -500,7 +500,7 @@ impl<'a> Judged<'a> {
         });
         (!paths.is_empty()).then(|| {
             format!(
-                "answered by an l7r-gate built with other builders' uncommitted code ({}), not this landing's: re-judge it here (451 T197)",
+                "answered by a karo-gate built with other builders' uncommitted code ({}), not this landing's: re-judge it here (451 T197)",
                 paths.join(", ")
             )
         })
@@ -589,14 +589,14 @@ fn token_hex() -> String {
     })
 }
 
-// Keeps a stated reason with the run records (`l7r_records::records`), where `make audit` reads every escape.
+// Keeps a stated reason with the run records (`karo_records::records`), where `make audit` reads every escape.
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn bypass_log(root: &Path, target: &str, why: &str) -> Result<(), Fail> {
     let now = utc_now();
-    let bl = l7r_records::records::log_dir(root, l7r_records::records::BYPASS).join(&now[..7]);
+    let bl = karo_records::records::log_dir(root, karo_records::records::BYPASS).join(&now[..7]);
     std::fs::create_dir_all(&bl).map_err(fail)?;
     let head = git(root, &["rev-parse", "--short", "HEAD"]);
     let rec = json!({"utc": now, "target": target, "commit": head.trim(), "why": why});

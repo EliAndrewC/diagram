@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git_at, held};
+use karo_gate_core::ci::fixtures::{git_at, held};
 use serde_json::json;
 
 use super::super::tool_yield::tests::{put, repo};

@@ -32,7 +32,7 @@ const DAMAGES: &str = "looks-damage.jsonl";
 // a stall is said again.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 pub fn step(common: &Path, log: &[Value], now: f64, again: f64, start: &dyn Fn()) -> Vec<Finding> {
-    let dir = l7r_text::names::lane_dir(common);
+    let dir = karo_text::names::lane_dir(common);
     let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
     let time = |text: &str, key: &str| {
         let v = serde_json::from_str::<Value>(text).unwrap_or(Value::Null);
@@ -85,7 +85,7 @@ pub fn live(
 ) -> Vec<Finding> {
     let agent = |agent: &str, prompt: &str| desk::live(common, env, agent, prompt);
     asked::step(common, &crate::real::proc(), now, &agent);
-    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(common).coordinator();
     let start = || {
         // `setsid -f` ends at once and leaves the run on its own; a run that cannot start has no good end, which is said
         let _ = std::process::Command::new("setsid")

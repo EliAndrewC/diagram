@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_os::iso::parse;
+use karo_os::iso::parse;
 use serde_json::Value;
 
 // PROCESS: BUILDER_STEP_WEIGHED.should_stated

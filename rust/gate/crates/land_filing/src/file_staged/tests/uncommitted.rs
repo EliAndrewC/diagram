@@ -1,6 +1,6 @@
 // The session's uncommitted lines under a filing taken by ref.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::{at_tip, list, with_line, World, PLAN_MD, TASKS_MD, UNSET};

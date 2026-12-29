@@ -35,15 +35,15 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_os::plan_text::{leading_tasks, HEAD};
+use karo_os::plan_text::{leading_tasks, HEAD};
 
-use l7r_base::state::field;
-use l7r_lane_facts::knobs::review_tier_at;
-use l7r_records::features::archive::plan_parts::{self, is_part};
-use l7r_text::braces::spread;
-use l7r_text::shape::shlex;
-use l7r_text::spelled::{command_at, name_of};
-use l7r_tree_walk::tree::{commands, glob_is, shown};
+use karo_base::state::field;
+use karo_lane_facts::knobs::review_tier_at;
+use karo_records::features::archive::plan_parts::{self, is_part};
+use karo_text::braces::spread;
+use karo_text::shape::shlex;
+use karo_text::spelled::{command_at, name_of};
+use karo_tree_walk::tree::{commands, glob_is, shown};
 
 // The escape's token, in a Bash command or opening a line of the brief.
 // ESCAPE RECORDED ELSEWHERE: PLAN_READ_OK
@@ -66,7 +66,7 @@ pub(crate) fn is_plan(path: &str) -> bool {
 // (`grep -rn x .`) is no read.
 fn reached(dir: &str) -> Option<String> {
     let dir = dir.trim_end_matches('/');
-    let today = l7r_records::features::spec_dir::as_today(dir);
+    let today = karo_records::features::spec_dir::as_today(dir);
     let parts: Vec<&str> = today.split('/').collect();
     let last = parts.last().copied().unwrap_or_default();
     // `names` the last parts, a feature's directory before them and `specs` before that
@@ -245,7 +245,7 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
     if conflicted(&std::fs::read_to_string(file).unwrap_or_default()) {
         return false;
     }
-    let Some(dir) = l7r_records::features::spec_dir::matching(home, feature)
+    let Some(dir) = karo_records::features::spec_dir::matching(home, feature)
         .into_iter()
         .next()
     else {
@@ -253,7 +253,7 @@ pub(crate) fn served(path: &str, home: &Path, feature: &str, tasks: &[&str]) -> 
     };
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     // a part `specs`, then one naming the feature's directory or a glob that matches it, then a file under it
-    let today = l7r_records::features::spec_dir::as_today(path);
+    let today = karo_records::features::spec_dir::as_today(path);
     let parts: Vec<&str> = today
         .split('/')
         .filter(|p| !matches!(*p, "" | "."))

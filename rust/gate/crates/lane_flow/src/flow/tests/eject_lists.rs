@@ -1,8 +1,8 @@
 // THE DECISIONS' LISTS AFTER AN EJECTION, in the lane's tree: the ejection is the land crate's (`eject_revert::eject`).
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
-use l7r_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
+use karo_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
 
 use super::{World, STAGING, WORK};
 
@@ -26,7 +26,7 @@ fn an_ejected_hand_in_s_ledger_file_stays_in_the_list_of_the_decision_it_names()
     put(&lane, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
     put(&lane, "docs/process/FLOW_RULE/why.md", "Why.\n");
     commit("900 T02: the decision");
-    let ledger = format!("{}/2027-01.md", l7r_records::ledger::folder::DIR);
+    let ledger = format!("{}/2027-01.md", karo_records::ledger::folder::DIR);
     put(&lane, WORK, "one\n");
     put(&lane, &ledger, "| FLOW_RULE |\n");
     let change = commit("900 T01: the work and its row");

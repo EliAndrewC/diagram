@@ -4,12 +4,12 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_check_rounds::checks::planhold::reviewer;
-use l7r_check_rounds::checks::store::holds_path;
-use l7r_check_rounds::checks::{load, state_path};
-use l7r_hooks::guards::house_style_hooks::americanize_json;
-use l7r_os::iso::now;
-use l7r_records::features::review_record::{self, PLAN_REVIEW};
+use karo_check_rounds::checks::planhold::reviewer;
+use karo_check_rounds::checks::store::holds_path;
+use karo_check_rounds::checks::{load, state_path};
+use karo_hooks::guards::house_style_hooks::americanize_json;
+use karo_os::iso::now;
+use karo_records::features::review_record::{self, PLAN_REVIEW};
 use serde_json::{json, Map, Value};
 
 use super::approach::{checklist, owe};
@@ -156,7 +156,7 @@ pub(super) fn store(spec_dir: &Path, was: &Value, out: &Value) -> Result<(), Sto
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round
 fn signed(spec_dir: &Path, mut row: Value, judged: &Map<String, Value>) -> Value {
     let keys: Vec<&str> = judged.keys().map(String::as_str).collect();
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     let holds = state_path(&root.to_string_lossy()).map(|p| load(&holds_path(&p)));
     let by = holds.and_then(|h| reviewer(&h, &root, &feature_name(spec_dir), &keys, now()));
     if let Some(by) = by {
@@ -215,7 +215,7 @@ fn task_judged(
         .unwrap_or_default()
         .trim_start_matches('#')
         .trim();
-    let shared: Vec<&str> = l7r_os::plan_text::leading_tasks(title)
+    let shared: Vec<&str> = karo_os::plan_text::leading_tasks(title)
         .into_iter()
         .filter(|t| *t != task && sections.get(*t) == Some(&section))
         .collect();
@@ -306,7 +306,7 @@ fn found<'h>(
         return Ok(None);
     }
     let boxes = super::once::text(&spec_dir.join("tasks.md"));
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     rule_first::findings(&root, "HEAD", review, &rule_first::tasks(&boxes, headings))
 }
 
@@ -341,7 +341,7 @@ pub(super) fn record(
     let all = blocks(&text);
     let mut headings: Vec<&str> = all.iter().map(|(k, ..)| k.as_str()).collect();
     headings.retain(|k| {
-        let of = l7r_os::plan_text::leading_tasks(k.trim_start_matches('#').trim());
+        let of = karo_os::plan_text::leading_tasks(k.trim_start_matches('#').trim());
         of.iter().all(|t| !unwritten.contains(*t))
     });
     let found = found(spec_dir, review, headings.into_iter())?;
@@ -588,7 +588,7 @@ fn judged_blocks(
     keep(&plan, &pairs);
     rule_first::rounds::keep(&mut out, spec_dir, review, (declared, &day));
     store(spec_dir, &was, &out)?;
-    let root = &l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = &karo_records::features::lookup::place_of(spec_dir).0;
     let owed: Vec<String> = if checklist(root, None).is_some() {
         redecided
             .iter()
@@ -708,7 +708,7 @@ static ANY_CASE_ID: std::sync::LazyLock<fancy_regex::Regex> =
 // The offsets of `task`'s section in `plan`, as `task_sections` joins it: each heading whose title opens with the id, to where its
 // section ends; or, with none, the first heading that names it.
 fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
-    let heads = l7r_os::plan_text::headed_spans(plan);
+    let heads = karo_os::plan_text::headed_spans(plan);
     let own: Vec<(usize, usize)> = heads
         .iter()
         .filter(|(_, title, _)| leading_task(title.trim()) == Some(task))
@@ -733,7 +733,7 @@ fn section_spans(plan: &str, task: &str) -> Vec<(usize, usize)> {
 // Is `task` one of the feature's own tasks: a box line of its open or finished tasks?
 #[must_use]
 pub fn feature_task(spec_dir: &Path, task: &str) -> bool {
-    let all = l7r_records::features::tasks::all_text(spec_dir).unwrap_or_default();
+    let all = karo_records::features::tasks::all_text(spec_dir).unwrap_or_default();
     all.lines().any(|l| {
         TASK_BOX
             .captures(l)
@@ -751,7 +751,7 @@ static TASK_BOX: std::sync::LazyLock<fancy_regex::Regex> =
 // that have no section yet, which the plan-stage review judged. A task of another feature has no section here either, and reading
 // it so would clear this plan's blocks on a question that was not about them.
 fn accept_scope(spec_dir: &Path, trigger: &str, text: &str) -> Option<(Vec<String>, bool)> {
-    let done = l7r_records::features::archive::plan_done(spec_dir);
+    let done = karo_records::features::archive::plan_done(spec_dir);
     let named = named_tasks(trigger);
     let sections = task_sections(text);
     let tasks: Vec<String> = named
@@ -851,7 +851,7 @@ pub(super) fn arbiter_accept(
 
 // Does the feature record an accept on `trigger`, a plan review's?
 fn accept_stands(spec_dir: &Path, trigger: &str) -> Result<(), Stop> {
-    let lines = l7r_records::features::rulings::text(spec_dir);
+    let lines = karo_records::features::rulings::text(spec_dir);
     let rows: Vec<Value> = lines
         .lines()
         .filter(|l| !l.trim().is_empty())

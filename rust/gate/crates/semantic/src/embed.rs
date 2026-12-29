@@ -1,4 +1,4 @@
-// The embedder as the gate reaches it: `l7r-embed serve` (`rust/embed/`) run as a program through `scripts/gates/l7r-gate.sh embed`, so
+// The embedder as the gate reaches it: `l7r-embed serve` (`rust/embed/`) run as a program through `scripts/gates/karo-gate.sh embed`, so
 // that the gate never compiles ONNX Runtime's bindings. One process serves a build or a search. It is started at the first texts there are
 // to embed, so an update with nothing new, or a search by terms alone, starts none.
 //
@@ -29,7 +29,7 @@ struct Running {
     from: BufReader<ChildStdout>,
 }
 
-// `l7r-gate.sh embed serve --cache <cache>`, started on first use.
+// `karo-gate.sh embed serve --cache <cache>`, started on first use.
 pub struct Program {
     launcher: PathBuf,
     cache: PathBuf,
@@ -143,7 +143,7 @@ impl Embed for Program {
         // reads the ended output and says that it stopped
         let _ = writeln!(to, "{line}").and_then(|()| to.flush());
         // the model can take seconds, so this process's freed memory is given back before the wait
-        l7r_os::arena::settle();
+        karo_os::arena::settle();
         let got = answer(&mut running.from)?;
         if got.len() != texts.len() {
             return Err(Error(format!(

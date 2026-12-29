@@ -1,6 +1,6 @@
 // `make feature-rank`: a feature ranked, listed and let go, with no file of the tree changed.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::cli_with;
 use crate::told::layout_world;
@@ -47,7 +47,7 @@ fn a_feature_is_ranked_listed_and_let_go_and_git_sees_nothing() {
             .count()
             == 1
     );
-    let dir = l7r_records::features::spec_dir::matching(&root, "9001").remove(0);
+    let dir = karo_records::features::spec_dir::matching(&root, "9001").remove(0);
     let request = dir.join("request.md");
     let old = std::fs::read(&request).ok();
     std::fs::write(&request, "> be our\n> primary focus now\n").unwrap();
@@ -75,7 +75,7 @@ fn a_feature_is_ranked_listed_and_let_go_and_git_sees_nothing() {
         assert!(no.code == 2 && no.stderr.contains(why), "{}", no.stderr);
     }
     assert_eq!(status(&root), before);
-    let out = l7r_gate_core::ci::fixtures::no_repo("feature-rank-out");
+    let out = karo_gate_core::ci::fixtures::no_repo("feature-rank-out");
     assert_eq!(cli_with(&out, &|_: &str| String::new()).code, 2);
     assert_eq!(super::cli(&out).code, 2);
 }

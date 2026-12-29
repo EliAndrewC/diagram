@@ -7,10 +7,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::Reply;
-use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::Reply;
+use karo_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
+use karo_text::builder_pool;
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, FEATURE, STAGING};
@@ -42,7 +42,7 @@ fn ejected_for(w: &World, (why, unit): (&str, &str)) -> String {
     let out = eject(&lane, "2026-12-16T16:10:24Z", &e).unwrap();
     assert!(matches!(out, Ejected::Reverted { .. }), "{out:?}");
     assert!(!w.ticked_at(STAGING, "T01"));
-    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    let entries = karo_lane::lane_log::write::repairs(&w.common);
     entries[0]["repair"].as_str().unwrap().to_owned()
 }
 
@@ -71,20 +71,20 @@ pub(super) fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&
     }
     let take =
         json!({"utc": "2026-12-16T16:28:30Z", "event": "take", "tree": tree, "detail": detail});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{take}\n{brief}\n")).unwrap();
 }
 
 // `make builder-done T=<task> F=<feature>` from the pool tree, T01's work written again.
 pub(super) fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
-    l7r_gate_core::ci::fixtures::put(&w.tree, super::WORK, "the flow's work\n");
+    karo_gate_core::ci::fixtures::put(&w.tree, super::WORK, "the flow's work\n");
     let args = [task.to_owned(), feature.to_owned()];
     let var = |name: &str| match name {
         "MSG" => super::MSG.to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
+    karo_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 // The file whose lack turns the crate `notes` red.
@@ -94,7 +94,7 @@ pub(super) const MENDED: &str = "notes/mended.txt";
 fn onto_staging(w: &World, file: &str) {
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::put(&lane, file, "later\n");
+    karo_gate_core::ci::fixtures::put(&lane, file, "later\n");
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", &format!("900: {file}")]);
     let tip = git(&lane, &["rev-parse", "HEAD"]);
@@ -107,12 +107,12 @@ pub(super) fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
         return 0;
     }
     if target == "rust-test" {
-        let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
         let line = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
             "clone": tree.to_string_lossy(), "crates": ["notes"]});
-        l7r_gate_core::ci::fixtures::put(
+        karo_gate_core::ci::fixtures::put(
             &w.common,
-            "l7r-events/_unassigned.jsonl",
+            "karo-events/_unassigned.jsonl",
             &format!("{line}\n"),
         );
     }
@@ -122,7 +122,7 @@ pub(super) fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
 // The pool tree held as `main <repair>` at `staging`'s tip, its work [`MENDED`], handed in.
 fn repair_handed_in(w: &World, repair: &str) {
     held_as(w, ("main", repair), Some(repair));
-    l7r_gate_core::ci::fixtures::put(&w.tree, MENDED, "mended\n");
+    karo_gate_core::ci::fixtures::put(&w.tree, MENDED, "mended\n");
     handed(&hand_in_as(w, repair, "main"));
 }
 
@@ -137,7 +137,7 @@ fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next
     assert!(w.promote());
     onto_staging(&w, "notes/one.txt");
     assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));
-    let repairs = || l7r_lane::lane_log::write::repairs(&w.common);
+    let repairs = || karo_lane::lane_log::write::repairs(&w.common);
     assert_eq!(repairs().len(), 1, "{:?}", repairs());
     assert_eq!(repairs()[0]["why"], "develop");
     onto_staging(&w, "notes/two.txt");
@@ -204,22 +204,22 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
     refused_unbriefed(&w, &repair);
     git(&w.root, &["update-ref", done, &kept]);
     let home = w.root.parent().unwrap();
-    let env = l7r_gate_task_tree::builder_tree::Env {
+    let env = karo_gate_task_tree::builder_tree::Env {
         lane_agent: true,
-        ..l7r_gate_task_tree::world::staged(home)
+        ..karo_gate_task_tree::world::staged(home)
     };
-    let put = l7r_gate_core::ci::fixtures::put;
+    let put = karo_gate_core::ci::fixtures::put;
     // the tier reads the kernel's own processes, so its builder is a real one that sleeps
     let mut at_work = std::process::Command::new("sleep")
         .arg("60")
-        .env("L7R_LANE_AGENT", "run-900-T01")
+        .env("KARO_LANE_AGENT", "run-900-T01")
         .spawn()
         .unwrap();
     let pid = at_work.id();
     let line = json!({"utc": "2026-12-26T07:07:35Z", "tree": w.tree, "pid": pid, "marker": "run-900-T01", "agent_log": "/l/a.log"});
     put(
         &w.common,
-        "l7r-lane/agents/launched.jsonl",
+        "karo-lane/agents/launched.jsonl",
         &format!("{line}\n"),
     );
     told_of(&w, &repair);
@@ -233,19 +233,19 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
     put(
         &env.proc,
         &format!("{pid}/environ"),
-        "L7R_LANE_AGENT=run-900-T01\0",
+        "KARO_LANE_AGENT=run-900-T01\0",
     );
     let me = std::process::id();
     put(
         &env.proc,
         &format!("{me}/stat"),
-        &format!("{me} (l7r-gate) S {pid} 1\n"),
+        &format!("{me} (karo-gate) S {pid} 1\n"),
     );
     let ask = ["T01", FEATURE, "fix", "", "", "", "", "", &repair].map(str::to_owned);
-    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    let briefed = karo_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
     assert_eq!(briefed.code, 0, "{}", briefed.stderr);
-    let stands = l7r_gate_lane_watch::watchdog::idle::live::repair(&w.common, &repair);
-    assert_eq!(stands, l7r_gate_lane_watch::watchdog::idle::Repair::Worked);
+    let stands = karo_gate_lane_watch::watchdog::idle::live::repair(&w.common, &repair);
+    assert_eq!(stands, karo_gate_lane_watch::watchdog::idle::Repair::Worked);
     handed(&hand_in_as(&w, "T01", FEATURE));
     assert!(w.ticked_at(STAGING, "T01"));
 }
@@ -253,21 +253,21 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
 // The tier owes `repair` while the run list's builder works on T01 in the tree: that builder is left the word with the brief to run, no
 // session is woken, and the watchdog reads the repair as waiting for it.
 fn told_of(w: &World, repair: &str) {
-    use l7r_gate_lane_dispatch::dispatch::builder::tier::owe;
+    use karo_gate_lane_dispatch::dispatch::builder::tier::owe;
     let sent = json!({"utc": "2026-12-26T07:07:35Z", "event": "move", "move": "run-dispatch", "task": "900 T01", "agent_log": "/l/a.log", "builder": w.tree});
-    let log = l7r_text::names::lane_dir(&w.common).join(l7r_text::names::LANE_LOG);
+    let log = karo_text::names::lane_dir(&w.common).join(karo_text::names::LANE_LOG);
     let was = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{was}{sent}\n")).unwrap();
     let fields = json!({"id": "check-1", "why": "check-red", "repair": repair, "line": "red"});
     assert_eq!(owe(&w.common, &|_| None, &fields), Ok(None));
-    let owed = l7r_lane::lane_log::lines_of(&log).pop().unwrap();
-    assert_eq!(owed[l7r_lane::lane_wake::INFO], true, "{owed}");
-    let note = std::fs::read_to_string(l7r_lane_facts::repair_note::file(&w.common, "900 T01"));
+    let owed = karo_lane::lane_log::lines_of(&log).pop().unwrap();
+    assert_eq!(owed[karo_lane::lane_wake::INFO], true, "{owed}");
+    let note = std::fs::read_to_string(karo_lane_facts::repair_note::file(&w.common, "900 T01"));
     let note: serde_json::Value = serde_json::from_str(&note.unwrap()).unwrap();
     assert_eq!(note["marker"], "run-900-T01");
     let brief = note["brief"].as_str().unwrap();
     assert!(brief.ends_with(&format!("REPAIR={repair}")), "{brief}");
-    let stands = l7r_gate_lane_watch::watchdog::idle::live::repair(&w.common, repair);
+    let stands = karo_gate_lane_watch::watchdog::idle::live::repair(&w.common, repair);
     let said = format!("{stands:?}");
     assert!(
         said.contains("Unworked(\"it waits for the builder of 900 T01 in "),
@@ -296,13 +296,13 @@ fn an_ejected_task_s_repair_takes_up_the_tree_its_ended_builder_left_and_hands_i
     let base = w.tip(STAGING);
     let start = "staging".to_owned();
     builder_pool::set_started(&w.common, &w.tree, &builder_pool::Started { start, base }).unwrap();
-    let put = l7r_gate_core::ci::fixtures::put;
+    let put = karo_gate_core::ci::fixtures::put;
     put(&w.tree, "notes/left.txt", "left\n");
     let ready = || {
-        let offer = l7r_queue::builder_queue::repairs::offer(&w.common, &trees);
+        let offer = karo_queue::builder_queue::repairs::offer(&w.common, &trees);
         offer.ready.iter().any(|r| r.id == repair)
     };
-    let log = "l7r-lane/lane.jsonl";
+    let log = "karo-lane/lane.jsonl";
     let more = |line: serde_json::Value| {
         let was = std::fs::read_to_string(w.common.join(log)).unwrap();
         put(&w.common, log, &format!("{was}{line}\n"));
@@ -315,9 +315,9 @@ fn an_ejected_task_s_repair_takes_up_the_tree_its_ended_builder_left_and_hands_i
         json!({"utc": "2026-12-16T17:00:00Z", "event": "move", "move": "run-ended", "agent_log": "/l/a.log"}),
     );
     assert!(ready());
-    let env = l7r_gate_task_tree::world::staged(w.root.parent().unwrap());
+    let env = karo_gate_task_tree::world::staged(w.root.parent().unwrap());
     let ask = ["T01", FEATURE, "fix", "", "", "", "", "", &repair].map(str::to_owned);
-    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    let briefed = karo_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
     assert_eq!(briefed.code, 0, "{}", briefed.stderr);
     handed(&hand_in_as(&w, "T01", FEATURE));
     assert!(w.ticked_at(STAGING, "T01"));
@@ -336,7 +336,7 @@ fn refused_by_id(w: &World, repair: &str, words: &str) {
 
 // The repair's id, where no tree holds its task, names the handout.
 fn refused_with_no_tree(w: &World, repair: &str) {
-    let handout = format!("{repair} is 900 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), carry in the work a stopped hand-in kept at refs/l7r/hand-in/900-T01, then make builder-done T=T01 F=900 from it");
+    let handout = format!("{repair} is 900 T01's repair and no tree holds it: make builder-next hands one out (make builder-brief T=T01 F=900 KIND=fix REPAIR={repair}), carry in the work a stopped hand-in kept at refs/karo/hand-in/900-T01, then make builder-done T=T01 F=900 from it");
     refused_by_id(w, repair, &handout);
 }
 
@@ -349,7 +349,7 @@ fn refused_unbriefed(w: &World, repair: &str) {
     assert!(said.stderr.contains(&brief), "{}", said.stderr);
     assert!(
         said.stderr
-            .contains("refs/l7r/hand-in/900-T01, then make builder-done T=T01 F=900"),
+            .contains("refs/karo/hand-in/900-T01, then make builder-done T=T01 F=900"),
         "{}",
         said.stderr
     );
@@ -372,10 +372,10 @@ fn develop_s_own_red_is_found_by_a_fresh_probe_and_no_hand_in_is_blamed() {
     onto_staging(&w, "notes/one.txt");
     let staged = w.tip(STAGING);
     assert!(w.promote_by(&|tree, target| {
-        let kept = target.contains("CRATE=") && !target.contains("L7R_RUST_FRESH=1");
+        let kept = target.contains("CRATE=") && !target.contains("KARO_RUST_FRESH=1");
         i32::from(!kept) * notes_red(&w, tree, target)
     }));
-    let repairs = l7r_lane::lane_log::write::repairs(&w.common);
+    let repairs = karo_lane::lane_log::write::repairs(&w.common);
     assert_eq!(repairs.len(), 1, "{repairs:?}");
     assert_eq!(repairs[0]["why"], "develop");
     assert_eq!(w.tip(STAGING), staged, "nothing ejected");
@@ -397,15 +397,15 @@ fn a_repair_whose_red_staging_already_mended_is_closed_with_no_builder() {
         }
         code
     }));
-    let repairs = l7r_lane::lane_log::write::repairs(&w.common);
+    let repairs = karo_lane::lane_log::write::repairs(&w.common);
     assert_eq!(repairs.len(), 1, "{repairs:?}");
     assert_eq!(repairs[0]["why"], "develop");
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
 }
 
 // `line` appended to the pool's log.
 fn pool_line(w: &World, line: &serde_json::Value) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }
@@ -431,7 +431,7 @@ fn red(change: &str, batch: &str) -> Ejection {
 fn a_dependent_is_promoted_past_a_repair_ejected_once_develop_holds_it() {
     let w = World::new("flow-repair-stands");
     let r = ejected(&w);
-    let change = l7r_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
+    let change = karo_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
     held_as_task(&w, Some(&r));
     handed(&hand_in_as(&w, "T01", FEATURE));
     let repair = w.tip(STAGING);
@@ -454,7 +454,7 @@ fn a_dependent_is_promoted_past_a_repair_ejected_once_develop_holds_it() {
 fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() {
     let w = World::new("flow-repair-of-repair");
     let r = ejected(&w);
-    let change = l7r_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
+    let change = karo_lane::lane_log::write::repairs(&w.common)[0]["ejected"][0].clone();
     let answers = |file: &str, repair: &str| {
         onto_staging(&w, file);
         let done = json!({"utc": "2026-12-24T16:40:00Z", "event": "done", "base": "staged",
@@ -466,7 +466,7 @@ fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() 
     git(&w.lane(), &["checkout", "-q", "--detach", &first]);
     let out = eject(&w.lane(), "2026-12-24T16:43:49Z", &red(&first, "check-2")).unwrap();
     assert!(matches!(out, Ejected::Reverted { .. }), "{out:?}");
-    let entries = l7r_lane::lane_log::write::repairs(&w.common);
+    let entries = karo_lane::lane_log::write::repairs(&w.common);
     let next = entries.last().unwrap()["repair"].as_str().unwrap();
     assert_ne!(next, r);
     onto_staging(&w, "notes/dependent.txt");
@@ -486,7 +486,7 @@ fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() 
 // its ruling files is in, and then all of it is.
 #[test]
 fn a_held_change_whose_revert_cannot_be_made_is_promoted_with_its_ruling_s_repair() {
-    use l7r_gate_core::ci::fixtures::put;
+    use karo_gate_core::ci::fixtures::put;
 
     let w = World::new("flow-repair-held-stands");
     let lane = w.lane();
@@ -508,24 +508,24 @@ fn a_held_change_whose_revert_cannot_be_made_is_promoted_with_its_ruling_s_repai
     };
     let out = eject(&lane, "2026-12-24T16:43:49Z", &e).unwrap();
     assert!(matches!(out, Ejected::Held { .. }), "{out:?}");
-    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    assert!(karo_lane::lane_log::write::repairs(&w.common).is_empty());
     onto_staging(&w, "notes/behind.txt");
     w.promote();
     assert_eq!(w.tip(DEVELOP), before);
     // the ruling recorded, its repair filed by the lane's step as one on top, and handed in
     let stop = json!({"batch": "check-2", "why": "arbiter", "trigger": "ask:lane-900-T01", "spec": "900-flow", "tasks": ["T01"], "held": [change]});
-    l7r_lane::lane_log::write::append(&w.common, "2026-12-24T16:44:00Z", "stop", &stop).unwrap();
+    karo_lane::lane_log::write::append(&w.common, "2026-12-24T16:44:00Z", "stop", &stop).unwrap();
     let ruling = json!({"trigger": "ask:lane-900-T01", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "fix it"});
     let rulings = format!("{}/arbiter.jsonl", super::SPEC);
     put(&w.coordinator, &rulings, &format!("{ruling}\n"));
-    let l = l7r_gate_lane_batch::run::Lane {
+    let l = karo_gate_lane_batch::run::Lane {
         common: &w.common,
         now: &|| 0.0,
         env: &|_| None,
         moved: &std::cell::RefCell::default(),
     };
-    assert_eq!(l7r_gate_lane_batch::run::file_ruled(&l), Ok(true));
-    let entry = l7r_lane::lane_log::write::repairs(&w.common).remove(0);
+    assert_eq!(karo_gate_lane_batch::run::file_ruled(&l), Ok(true));
+    let entry = karo_lane::lane_log::write::repairs(&w.common).remove(0);
     assert_eq!(
         (&entry["kind"], &entry["why"]),
         (&json!("integrate"), &json!("arbiter"))
@@ -550,10 +550,10 @@ fn a_repair_answered_by_a_ruling_s_commit_on_staging_closes_and_leaves_its_task_
     let repair = ejected_for(&w, ("arbiter", asked));
     let ruling = json!({"trigger": "ask:900-land", "kind": "ask", "unit": "", "asked": "apply it?", "ruling": "continue", "why": "It is built.", "what": "Apply it."});
     let rulings = format!("{}/arbiter.jsonl", super::SPEC);
-    l7r_gate_core::ci::fixtures::put(&w.coordinator, &rulings, &format!("{ruling}\n"));
+    karo_gate_core::ci::fixtures::put(&w.coordinator, &rulings, &format!("{ruling}\n"));
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::put(&lane, super::WORK, "the flow's work, registered\n");
+    karo_gate_core::ci::fixtures::put(&lane, super::WORK, "the flow's work, registered\n");
     git(&lane, &["add", "-A"]);
     let subject = format!("900: the change re-landed ({repair}), by the ruling ask:900-land");
     git(&lane, &["commit", "-qm", &subject]);
@@ -573,11 +573,11 @@ fn a_repair_answered_by_a_ruling_s_commit_on_staging_closes_and_leaves_its_task_
         say: &|_| {},
         placed: None.into(),
     };
-    let said = l7r_gate_land::hand_in_held(&args, &w.tree, &var, &hand);
+    let said = karo_gate_land::hand_in_held(&args, &w.tree, &var, &hand);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(said.stdout.contains("cited by"), "{}", said.stdout);
     assert_eq!(w.tip(STAGING), built, "{}", said.stdout);
     assert!(!w.ticked_at(STAGING, "T01"));
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
     assert_eq!(builder_pool::holding(&w.common, "main", &repair), None);
 }

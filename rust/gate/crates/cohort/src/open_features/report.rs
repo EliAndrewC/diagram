@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_project::listed::LANDING;
-use l7r_records::features::moved::{parse, MAP};
-use l7r_records::features::{features, vocabulary, Feature, STAGES, STATES};
+use karo_project::listed::LANDING;
+use karo_records::features::moved::{parse, MAP};
+use karo_records::features::{features, vocabulary, Feature, STAGES, STATES};
 
 // One feature's line: name, title, its ticks while open, its tags and `extra`.
 fn line(f: &Feature, extra: &str) -> String {
@@ -171,12 +171,12 @@ pub fn report(
 // Puts the work budget's standing, which the project's listed program says, in place under the row of the feature that builds the engine's stages.
 fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     let Some(at) = out.iter().position(|l| {
-        l.trim_start_matches(l7r_text::py_text::is_space)
+        l.trim_start_matches(karo_text::py_text::is_space)
             .starts_with("444-")
     }) else {
         return Ok(());
     };
-    let view = l7r_os::listed::told(root, (LANDING, "work-budget-view"), "")?.unwrap_or_default();
+    let view = karo_os::listed::told(root, (LANDING, "work-budget-view"), "")?.unwrap_or_default();
     let view: Vec<String> = view.lines().map(|l| format!("      {l}")).collect();
     out.splice(at + 1..=at, view);
     Ok(())

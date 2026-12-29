@@ -79,9 +79,9 @@ fn counted(main: &Main<'_>, name: &str, since: &str) -> (usize, String) {
     }
 }
 
-// The tasks landed on `develop` (`l7r_os::work_base`) since `base`: in its range, exact to the landing whatever the day.
+// The tasks landed on `develop` (`karo_os::work_base`) since `base`: in its range, exact to the landing whatever the day.
 fn landed_after(root: &Path, base: &str) -> usize {
-    let range = format!("{base}..{}", l7r_os::work_base::of(root));
+    let range = format!("{base}..{}", karo_os::work_base::of(root));
     landed(&log(root, &args(&range, None)), None)
 }
 
@@ -113,7 +113,7 @@ fn landed_since(main: &Main<'_>, since: &str) -> usize {
             since.to_owned(),
             log(
                 main.root,
-                &args(l7r_os::work_base::of(main.root), Some(since)),
+                &args(karo_os::work_base::of(main.root), Some(since)),
             ),
         ));
     }
@@ -135,7 +135,7 @@ fn figure(name: &str, t: &Value, read: Figure<'_>, owed: &mut Vec<String>) {
     let target = words(t, "target");
     let pattern = words(t, "figure");
     let found = read(target).and_then(|out| {
-        let re = l7r_text::regex::build(pattern).ok()?;
+        let re = karo_text::regex::build(pattern).ok()?;
         let caps = re.captures(&out).ok().flatten()?;
         caps.get(1)?.as_str().trim().parse::<f64>().ok()
     });
@@ -177,7 +177,7 @@ pub(super) fn due(
             // A landings trigger is read only where no base is named, as in `make process-owed` and `make quick`. A run with a named
             // base (a filing, a hand-in, `make builder-checks`) judges one change: what the landings owe is no part of it and is not
             // printed, and that `git log -p` costs seconds of processor time.
-            "landings" if l7r_gate_core::delta_base::named(main.root).is_none() => {
+            "landings" if karo_gate_core::delta_base::named(main.root).is_none() => {
                 let since = words(t, "since");
                 // a count of 0 or less is refused by `ident.rs`, and never due here
                 let Some(count) =
@@ -193,7 +193,7 @@ pub(super) fn due(
                 if n as f64 >= count {
                     owed.push(format!(
                         "{name}: {n} task(s) landed on {} since {from}, its trigger {} - measure it again",
-                        l7r_os::work_base::word(l7r_os::work_base::of(main.root)),
+                        karo_os::work_base::word(karo_os::work_base::of(main.root)),
                         t.get("count").map_or(String::new(), Value::to_string)
                     ));
                 }

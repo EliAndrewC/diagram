@@ -5,8 +5,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::hit;
-use l7r_hooks::protocol::Event;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::Event;
+use karo_os::tempdir::TempDir;
 
 fn git(dir: &Path, args: &[&str]) -> String {
     let mut git = std::process::Command::new("git");
@@ -16,7 +16,7 @@ fn git(dir: &Path, args: &[&str]) -> String {
         .current_dir(dir)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE");
-    let done = l7r_os::spawn::output(&mut git).unwrap();
+    let done = karo_os::spawn::output(&mut git).unwrap();
     assert!(done.status.success(), "{args:?}: {done:?}");
     String::from_utf8_lossy(&done.stdout).into_owned()
 }

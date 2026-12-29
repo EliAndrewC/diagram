@@ -10,7 +10,7 @@
 //
 // It shares with the carry the refusal of unfinished work first ([`refusals`]) and all the conflict rules ([`super::resolve_all`]). It
 // has no `--continue` and no `--skip`, and deletes no done ref ([`super::spent`]): nothing is carried into a commit here, a
-// hand-in's scratch commit is under `refs/l7r/hand-in/`, and a done ref over an earlier half of the work is superseded by the hand-in
+// hand-in's scratch commit is under `refs/karo/hand-in/`, and a done ref over an earlier half of the work is superseded by the hand-in
 // that builds on it.
 //
 // A conflict no rule resolves is left in the tree and named, with every other path unmerged too but for a feature's archive, whose own
@@ -206,7 +206,7 @@ struct Lay {
 impl Lay {
     fn of(root: &Path, sha: &str, onto: &str) -> Result<Self, String> {
         Ok(Self {
-            began: l7r_event_log::guards::event_log_hooks::began(),
+            began: karo_event_log::guards::event_log_hooks::began(),
             base: git(root, &["rev-parse", onto])?.1.trim().to_owned(),
             owner: super::overlap::owner(root, sha)?,
             sha: super::relaid::onto(root, sha, onto)?,
@@ -284,7 +284,7 @@ pub fn ended(end: Result<usize, Vec<String>>, resolved: Vec<String>) -> Applied 
     }
 }
 
-// `l7r-gate land --carry --no-commit [--stacked] <tree> [<commit>]`: `commit` of `from` applied onto `root` and said; its exit.
+// `karo-gate land --carry --no-commit [--stacked] <tree> [<commit>]`: `commit` of `from` applied onto `root` and said; its exit.
 pub fn cli(
     root: &Path,
     from: &Path,
@@ -351,12 +351,12 @@ pub(in super::super) fn resolve_kept(
     let mut more = true;
     while more {
         let reads_aside = |p: &String| {
-            (p == super::PAGE && aside.iter().any(|a| l7r_text::makefile::holds(a)))
+            (p == super::PAGE && aside.iter().any(|a| karo_text::makefile::holds(a)))
                 || (p == super::claims_rows::BLOCKS
                     && aside.iter().any(|a| a == super::claims_rows::INDEX))
                 // an ident's refs.json reads its own directory
                 || super::refs_ident(p).is_some_and(|name| {
-                    let own = format!("{}/{name}/", l7r_gate_process_checks::checks::process_idents::DIR);
+                    let own = format!("{}/{name}/", karo_gate_process_checks::checks::process_idents::DIR);
                     aside.iter().any(|a| a.starts_with(&own))
                 })
         };

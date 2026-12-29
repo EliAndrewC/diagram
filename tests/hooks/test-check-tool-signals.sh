@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tests for `l7r-gate check tool-signals` - no tool lands recording none of its runs (feature 406 T05, FR-004, D164).
+# Tests for `karo-gate check tool-signals` - no tool lands recording none of its runs (feature 406 T05, FR-004, D164).
 # Run: tests/hooks/test-check-tool-signals.sh   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 406 - a NEW check's companion suite.
 #
@@ -7,7 +7,7 @@
 # runs it on this repository, which must be clean. CHECK_TOOL_SIGNALS lets a proof of firing run the suite against a mutated copy.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CHECK="$HERE/../../scripts/gates/l7r-gate.sh"
+CHECK="$HERE/../../scripts/gates/karo-gate.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }

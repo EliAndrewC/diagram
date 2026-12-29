@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_os::iso::utc;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::utc;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::tests::{brief_at, every, put, row, said, NOW};
@@ -52,53 +52,48 @@ fn each_finished_hour_has_one_line_of_its_tokens_by_source_and_model() {
         json!({"type": "assistant", "message": {"id": "no time", "usage": {}}}).to_string(),
         "{\"usage\"".to_owned(),
     ];
-    put(&at("-diagram/co.jsonl"), &co.join("\n"));
+    put(&at("-karo/co.jsonl"), &co.join("\n"));
     // the session resumed into a new transcript, which opens with the rows of the one before
-    put(&at("-diagram/co2.jsonl"), &co[..2].join("\n"));
+    put(&at("-karo/co2.jsonl"), &co[..2].join("\n"));
     let one = |path: &str, head: Option<String>, id: &str, entry: &str| {
         let rows: Vec<String> = head.into_iter().chain([message(t, id, 1, entry)]).collect();
         put(&at(path), &rows.join("\n"));
     };
     let close = || Some(said(t, "CLOSE-OUT 494 T86 IDENT checks"));
     one(
-        "-diagram--worktrees-b2/b.jsonl",
+        "-karo--worktrees-b2/b.jsonl",
         Some(brief_at(t, "494", "T1")),
         "b",
         "sdk-cli",
     );
     one(
-        "-diagram--worktrees-b2/b/subagents/agent-r.jsonl",
+        "-karo--worktrees-b2/b/subagents/agent-r.jsonl",
         None,
         "r",
         "sdk-cli",
     );
-    one(
-        "-diagram--worktrees-coordinator/w.jsonl",
-        None,
-        "w",
-        "sdk-cli",
-    );
-    one("-diagram--worktrees-b2-x/t.jsonl", None, "t", "cli");
-    one("-diagram/co/subagents/agent-k.jsonl", close(), "k", "cli");
-    one("-diagram/co/subagents/agent-k2.jsonl", None, "k2", "cli");
+    one("-karo--worktrees-coordinator/w.jsonl", None, "w", "sdk-cli");
+    one("-karo--worktrees-b2-x/t.jsonl", None, "t", "cli");
+    one("-karo/co/subagents/agent-k.jsonl", close(), "k", "cli");
+    one("-karo/co/subagents/agent-k2.jsonl", None, "k2", "cli");
     let parent = |p: &str, of: &str| put(&at(p), &json!({"parentAgentId": of}).to_string());
-    parent("-diagram/co/subagents/agent-k2.meta.json", "k");
+    parent("-karo/co/subagents/agent-k2.meta.json", "k");
     one(
-        "-diagram/co/subagents/agent-d.jsonl",
+        "-karo/co/subagents/agent-d.jsonl",
         Some(brief_at(t, "494", "T2")),
         "d",
         "cli",
     );
-    one("-diagram/co/subagents/agent-d2.jsonl", None, "d2", "cli");
-    parent("-diagram/co/subagents/agent-d2.meta.json", "d");
+    one("-karo/co/subagents/agent-d2.jsonl", None, "d2", "cli");
+    parent("-karo/co/subagents/agent-d2.meta.json", "d");
     one(
-        "-diagram/co/subagents/workflows/w1/agent-k3.jsonl",
+        "-karo/co/subagents/workflows/w1/agent-k3.jsonl",
         close(),
         "k3",
         "cli",
     );
     one(
-        "-diagram/co/subagents/workflows/w1/agent-k4.jsonl",
+        "-karo/co/subagents/workflows/w1/agent-k4.jsonl",
         None,
         "k4",
         "cli",
@@ -143,7 +138,7 @@ fn the_hours_before_the_first_sweep_are_filled_in_from_the_oldest_transcript_on(
     let common = dir.join("git");
     // `text` as the transcript `name`, last written `at`
     let wrote = |name: &str, text: &str, at: u64| {
-        let path = dir.join("projects/-diagram").join(name);
+        let path = dir.join("projects/-karo").join(name);
         put(&path, text);
         let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(at);
         let file = std::fs::File::options().write(true).open(&path).unwrap();
@@ -203,7 +198,7 @@ fn an_advisors_call_and_a_scratch_directorys_session_are_in_the_hour() {
     };
     let at = |p: &str| dir.join("projects").join(p);
     // streamed as two rows
-    put(&at("-diagram/co.jsonl"), &[said("a"), said("a")].join("\n"));
+    put(&at("-karo/co.jsonl"), &[said("a"), said("a")].join("\n"));
     put(
         &at("-tmp-standalone-trial/t.jsonl"),
         &message(NOW + 60, "t", 5, "cli"),
@@ -251,7 +246,7 @@ fn a_short_read_with_no_transcript_is_in_its_hour() {
     // the log filled in again: the transcripts alone say from when an hour is whole
     put(&common.join(FILE), "");
     let last_written = |name: &str, text: &str, at: u64| {
-        let path = dir.join("projects/-diagram").join(name);
+        let path = dir.join("projects/-karo").join(name);
         put(&path, text);
         let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs(at);
         let file = std::fs::File::options().write(true).open(&path).unwrap();

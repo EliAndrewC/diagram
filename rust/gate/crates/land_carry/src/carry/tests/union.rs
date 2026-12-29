@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::foresee::stops;
@@ -134,7 +134,7 @@ fn rows_written_at_the_old_path_are_carried_to_the_new_one() {
         ("carry-ledger-grown", OURS, RESOLVED),
     ] {
         let (_dir, root, builder) = moved_world(tag, ours);
-        let old = l7r_text::logs_dir::before(LEDGER).unwrap();
+        let old = karo_text::logs_dir::before(LEDGER).unwrap();
         assert_eq!(
             stops(&root, &sha_of(&builder), &sha_of(&root)).unwrap(),
             [""; 0]
@@ -157,7 +157,7 @@ fn rows_written_at_the_old_path_are_carried_to_the_new_one() {
 #[test]
 fn a_moved_month_file_the_row_rule_does_not_take_is_left_to_a_hand() {
     let (_dir, root, builder) = moved_world("carry-ledger-prose", OURS);
-    let old = l7r_text::logs_dir::before(LEDGER).unwrap();
+    let old = karo_text::logs_dir::before(LEDGER).unwrap();
     commit(
         &builder,
         "T101: prose",
@@ -181,7 +181,7 @@ fn sha_of(root: &Path) -> String {
 
 // A builder's commit of `THEIRS` at the ledger's old path, and a clone that has moved the ledger since and holds it as `ours`.
 fn moved_world(tag: &str, ours: &str) -> (TempDir, PathBuf, PathBuf) {
-    let old = l7r_text::logs_dir::before(LEDGER).unwrap();
+    let old = karo_text::logs_dir::before(LEDGER).unwrap();
     let (dir, root) = repo(tag);
     let attributes = "docs/records/review-ledger/*.md merge=union\n";
     let first = [(".gitattributes", attributes), (old.as_str(), BASE)];

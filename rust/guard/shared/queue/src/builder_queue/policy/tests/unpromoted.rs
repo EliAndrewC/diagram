@@ -15,7 +15,7 @@ fn tiers(clone: &Path, filings: &[(&str, &str)]) {
     git(clone, &["commit", "-q", "-m", "the record"]);
     git(clone, &["update-ref", "refs/heads/develop", "HEAD"]);
     for (subject, line) in filings {
-        l7r_os::testkit::tasks::add(&clone.join(FEATURE), line);
+        karo_os::testkit::tasks::add(&clone.join(FEATURE), line);
         git(clone, &["add", "-A"]);
         git(clone, &["commit", "-q", "-m", subject]);
     }
@@ -217,7 +217,7 @@ fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_f
         Some(format!("its line names `make file-pages`, on staging, not yet on develop, where its tree would start - put there by {put_by} (file-staged: the clone's Makefile); it waits for the correctness tier to promote staging (477 T155)"))
     );
     let named = format!("- [ ] T93 make file-pages again ({put_by})");
-    l7r_os::testkit::tasks::add(&clone.join(FEATURE), &named);
+    karo_os::testkit::tasks::add(&clone.join(FEATURE), &named);
     git(&clone, &["add", FEATURE]);
     git(
         &clone,
@@ -262,7 +262,7 @@ fn a_prioritized_task_develop_lacks_is_offered_and_one_not_on_the_list_still_wai
     ];
     tiers(&clone, &filings);
     let common = super::super::super::common_of(&clone);
-    l7r_lane::pool_hold::run::write_priority(&common, &["461 T90".to_owned()], "u").unwrap();
+    karo_lane::pool_hold::run::write_priority(&common, &["461 T90".to_owned()], "u").unwrap();
     let r = ranked(&clone, "");
     let offered = names(&r.work);
     assert_eq!(offered.first().map(String::as_str), Some("461 T90"));
@@ -276,7 +276,7 @@ fn a_prioritized_task_develop_lacks_is_offered_and_one_not_on_the_list_still_wai
 #[test]
 fn a_light_task_waiting_on_a_command_only_staging_holds_is_passed_over() {
     let (dir, clone) = world("unpromoted-light", &format!("461 all{WORDS}\n"));
-    l7r_text::env::set("L7R_TOOLS_DIR", dir.join("tools"));
+    karo_text::env::set("KARO_TOOLS_DIR", dir.join("tools"));
     answered(&clone);
     tiers(
         &clone,
@@ -310,7 +310,7 @@ fn a_light_task_waiting_on_a_command_only_staging_holds_is_passed_over() {
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn the_targets_of_a_branch_are_those_of_its_pieces_and_a_missing_piece_leaves_none() {
-    let clone = l7r_os::testkit::memory_clone_at("unpromoted-pieces");
+    let clone = karo_os::testkit::memory_clone_at("unpromoted-pieces");
     put(
         &clone.join("Makefile"),
         "include $(MAKE_PARTS)a.mk\ninclude $(MAKE_PARTS)b.mk\n",

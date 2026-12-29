@@ -3,9 +3,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::own_build::{refusal, spare, typed};
@@ -58,19 +58,19 @@ fn builder(tmp: &TempDir) -> PathBuf {
 #[test]
 fn a_setting_is_found_where_the_shell_would_give_it() {
     for (cmd, want) in [
-        ("L7R_GATE_OWN_BUILD=1 make decide", Some(("GATE", "/t"))),
+        ("KARO_GATE_OWN_BUILD=1 make decide", Some(("GATE", "/t"))),
         (
-            "cd /b/b7; export A=1 L7R_GUARD_OWN_BUILD=1; make x",
+            "cd /b/b7; export A=1 KARO_GUARD_OWN_BUILD=1; make x",
             Some(("GUARD", "/b/b7")),
         ),
         (
-            "cd sub && timeout 170 env A=1 L7R_GUARD_OWN_BUILD=1 make guard-messages SUITE=a",
+            "cd sub && timeout 170 env A=1 KARO_GUARD_OWN_BUILD=1 make guard-messages SUITE=a",
             Some(("GUARD", "/t/sub")),
         ),
-        ("export L7R_GATE_OWN_BUILD=\nmake x", None),
-        ("grep -rn L7R_GATE_OWN_BUILD=1 scripts", None),
-        ("echo 'L7R_GATE_OWN_BUILD=1 make x'", None),
-        ("cat > /tmp/x <<'E'\nL7R_GATE_OWN_BUILD=1 make x\nE", None),
+        ("export KARO_GATE_OWN_BUILD=\nmake x", None),
+        ("grep -rn KARO_GATE_OWN_BUILD=1 scripts", None),
+        ("echo 'KARO_GATE_OWN_BUILD=1 make x'", None),
+        ("cat > /tmp/x <<'E'\nKARO_GATE_OWN_BUILD=1 make x\nE", None),
         ("make x", None),
     ] {
         let want = want.map(|(w, d)| (w.to_owned(), d.to_owned()));
@@ -120,7 +120,7 @@ fn the_needless_build_is_refused_and_a_reason_passes_it() {
         };
         judge(&event, &Session::from_input(&event.input), &ctx)
     };
-    let set = "L7R_GUARD_OWN_BUILD=1 make guard-messages SUITE=a-hooks";
+    let set = "KARO_GUARD_OWN_BUILD=1 make guard-messages SUITE=a-hooks";
     assert_eq!(ask(set), [Answer::Refuse(refusal("GUARD"))]);
     assert_eq!(ask("make guard-messages SUITE=a-hooks"), []);
     let why = "OWN_BUILD_OK=\"the kept guard misreads this file\"";

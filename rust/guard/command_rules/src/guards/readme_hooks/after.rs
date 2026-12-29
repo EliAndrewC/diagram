@@ -1,15 +1,15 @@
 // The READMEs of the project that a script, or a write whose files the command does not name, left changed
-// (`l7r_hooks::after_script`), a patch's or an archive's among them, since one that another program makes is not read beforehand. The name and the place are judged as `readme_hooks` judges a command's words.
+// (`karo_hooks::after_script`), a patch's or an archive's among them, since one that another program makes is not read beforehand. The name and the place are judged as `readme_hooks` judges a command's words.
 
 use std::path::{Path, PathBuf};
 
 use super::{in_tree, named};
-use l7r_base::listed::capped;
-use l7r_base::state::field;
-use l7r_hooks::after_script::{trees, unread, Look};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::listed::capped;
+use karo_base::state::field;
+use karo_hooks::after_script::{trees, unread, Look};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log;
+use karo_os::session::Session;
 
 // Git is asked about the whole tree: a pathspec that finds a README in any case takes it three times as long.
 const LOOK: Look = Look {

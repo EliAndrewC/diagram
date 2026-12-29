@@ -10,7 +10,7 @@
 //     `docs/` or `specs/`, any line: a record, a generated page or a saved measurement that no
 //     crate compiles in. Told by its place and never by its name, or a tree of documents would read as code for each record its own
 //     checks write that no list yet names. A setting under `.settings/` is code, since the tools are configured by it;
-//   - a script a saved measurement ran, wherever that measurement stands (`l7r_text::measurements`), any line;
+//   - a script a saved measurement ran, wherever that measurement stands (`karo_text::measurements`), any line;
 //   - the citation baseline, where the change only takes rows out, as `check process-idents --prune` does.
 //
 //   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red
@@ -29,13 +29,13 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_comments::comment_form::deletes;
-use l7r_gate_comments::comment_form::only::more_than;
+use karo_gate_comments::comment_form::deletes;
+use karo_gate_comments::comment_form::only::more_than;
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing
 // Why nothing is built or tested for the tree at `root`, whose `files` changed since the revision `base`; none where a check is owed.
 pub(super) fn alone(root: &Path, base: &str, files: &BTreeSet<String>) -> Option<String> {
-    let from = l7r_gate_core::plan::git_line(root, &["merge-base", base, "HEAD"]);
+    let from = karo_gate_core::plan::git_line(root, &["merge-base", base, "HEAD"]);
     let code = more_than(root, &from, files.iter().map(String::as_str));
     if code.is_empty() {
         let n = files.len();
@@ -47,7 +47,7 @@ pub(super) fn alone(root: &Path, base: &str, files: &BTreeSet<String>) -> Option
 // Why no crate's tests are asked of the `code` changed in the light tree at `root`: it only deletes, writes the research record or
 // moves its data with the bytes unchanged. None in a Rust builder's tree, or where its hand-in would be turned back.
 fn deleted(root: &Path, from: &str, code: &[String]) -> Option<String> {
-    if !l7r_text::builder_pool::is_light(root) {
+    if !karo_text::builder_pool::is_light(root) {
         return None;
     }
     let read = deletes::read(root, from, code).ok()?;

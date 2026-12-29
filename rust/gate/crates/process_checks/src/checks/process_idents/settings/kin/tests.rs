@@ -31,7 +31,7 @@ fn both(root: &Path, files: &[&str]) -> (Vec<String>, Vec<String>) {
 }
 
 // A tree of `files` whose baseline holds `lines`, committed.
-fn tree(tag: &str, files: &[(&str, String)], lines: &[String]) -> l7r_os::tempdir::TempDir {
+fn tree(tag: &str, files: &[(&str, String)], lines: &[String]) -> karo_os::tempdir::TempDir {
     let root = repo(tag);
     for (file, text) in files {
         put(&root, file, text);

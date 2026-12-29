@@ -52,13 +52,13 @@ fn a_lane_tree_git_cannot_name_is_not_brought_and_a_pool_with_none_has_no_gate()
     let b = bare("lane-bring-no-git");
     let l = b.lane();
     assert_eq!(gate_left(&l, ID, 0.0), Ok(()));
-    let tree = l7r_text::builder_pool::Tree {
+    let tree = karo_text::builder_pool::Tree {
         tree: b.tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
+        tasks: vec![karo_text::builder_pool::LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    l7r_text::builder_pool::write(&b.common, &[tree]).unwrap();
+    karo_text::builder_pool::write(&b.common, &[tree]).unwrap();
     let err = gate_left(&l, ID, 0.0).unwrap_err();
     assert!(err.starts_with("lane: batch lane-1: git -C "), "{err}");
     assert!(err.contains("could not name its git dir"), "{err}");
@@ -96,7 +96,7 @@ fn a_reset_builds_the_tree_s_launcher_where_it_stands_and_a_failed_build_stops_n
 fn the_compare_is_asked_with_the_runner_s_id_and_a_moved_tool_is_kept_for_the_loop() {
     let b = bare("lane-bring-moved");
     let cell = std::cell::RefCell::new(None);
-    let id = |k: &str| (k == l7r_gate_core::build::ENV).then(|| "own".to_owned());
+    let id = |k: &str| (k == karo_gate_core::build::ENV).then(|| "own".to_owned());
     let l = Lane {
         common: &b.common,
         now: &|| 1000.0,
@@ -104,7 +104,7 @@ fn the_compare_is_asked_with_the_runner_s_id_and_a_moved_tool_is_kept_for_the_lo
         moved: &cell,
     };
     let to = crate::built::Moved {
-        launcher: b.tree.join("l7r-gate.sh"),
+        launcher: b.tree.join("karo-gate.sh"),
         why: "moved".to_owned(),
     };
     let moves = |own: Option<&str>| {

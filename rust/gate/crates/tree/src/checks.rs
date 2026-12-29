@@ -5,11 +5,11 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_project::listed;
-use l7r_records::features::splitlines;
-use l7r_text::py_text::strip;
+use karo_project::listed;
+use karo_records::features::splitlines;
+use karo_text::py_text::strip;
 
-pub use l7r_gate_core::checks::*;
+pub use karo_gate_core::checks::*;
 
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 // The most bytes a tracked document may have (`check md-size`); the decision quiz splits its parts to stay within it. The bar was set
@@ -66,7 +66,7 @@ impl Outcome {
 // `git <args>`'s NUL-separated output, or None where git cannot answer (not a repository).
 #[must_use]
 pub fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())?;
     Some(
@@ -81,7 +81,7 @@ pub fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
 // The commit [`delta_files`] reads the delta from.
 #[must_use]
 pub fn delta_base(root: &Path) -> String {
-    Some(l7r_gate_core::delta_base::of(root))
+    Some(karo_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned())
 }
@@ -91,13 +91,13 @@ pub fn delta_base(root: &Path) -> String {
 #[must_use]
 pub fn delta_files(root: &Path) -> Vec<String> {
     let base = delta_base(root);
-    let since = l7r_base::untracked::since(root, &base);
+    let since = karo_base::untracked::since(root, &base);
     let sides: Vec<&str> = since.iter().map(String::as_str).collect();
     let diff = [&["diff", "-z", "--name-only"], &sides[..]].concat();
     let mut files = git_z(root, &diff).unwrap_or_default();
     // a diff against a tree read whole names the new files itself
     if sides.len() == 1 {
-        files.extend(l7r_base::untracked::under(root, &[]));
+        files.extend(karo_base::untracked::under(root, &[]));
     }
     files
 }
@@ -106,7 +106,7 @@ pub fn delta_files(root: &Path) -> Vec<String> {
 // none (the documents checks' agent tiers and the decision quiz's agent types read it).
 #[must_use]
 pub fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
-    let caps = l7r_text::regex::build(r"(?s)\A---\n(.*?)\n---")
+    let caps = karo_text::regex::build(r"(?s)\A---\n(.*?)\n---")
         .ok()?
         .captures(text)
         .ok()??;
@@ -128,13 +128,13 @@ fn reads(check: &str, path: &str) -> bool {
     let own = |name: &str| path == format!("scripts/gates/check-{name}.py");
     match check {
         "duplicate-defs" => {
-            own(check) || (python && under(&[l7r_text::data_dir::path(""), "tests/", "pool/"]))
+            own(check) || (python && under(&[karo_text::data_dir::path(""), "tests/", "pool/"]))
         }
         "function-cap" => {
             own(check)
                 || path == "pyproject.toml"
                 || (python
-                    && under(&[l7r_text::data_dir::path(""), "tests/", "scripts/", "pool/"])
+                    && under(&[karo_text::data_dir::path(""), "tests/", "scripts/", "pool/"])
                     && !under(&["pool/legacy/"]))
         }
         "partial-citations" => {
@@ -155,7 +155,7 @@ fn reads(check: &str, path: &str) -> bool {
         // a class's `Entry:` is parsed from its modal text, the registry's kinds from the Rust table and the sibling table
         "entry-headings" => under(&[
             "research/questions/",
-            l7r_text::data_dir::path("interactive/assets/"),
+            karo_text::data_dir::path("interactive/assets/"),
             "rust/gate/crates/registry/",
         ]),
         _ => true,
@@ -176,16 +176,16 @@ fn its_program(check: &str, root: &Path) -> Result<Option<String>, String> {
 }
 
 // Does this change hold a file `check` reads? Exit 0 to run it, and when there is no base to compare with. At a hand-in the base is
-// the one it names (`l7r_gate_core::delta_base`), so that only the work applied on it starts a check, not every batch staged before.
+// the one it names (`karo_gate_core::delta_base`), so that only the work applied on it starts a check, not every batch staged before.
 #[must_use]
 pub fn needs(check: &str, root: &Path) -> i32 {
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     if base.trim().is_empty() {
         return 0; // no base to compare with: cannot tell, so it runs
     }
     // a file moved to where the check reads nothing still starts it, by its old path
     let mut names = git_text(root, &["diff", "--no-renames", "--name-only", base.trim()]);
-    names += &l7r_base::untracked::lines(root);
+    names += &karo_base::untracked::lines(root);
     let Ok(own) = its_program(check, root) else {
         return 0; // the project's list cannot be read: cannot tell, so it runs, and says so
     };

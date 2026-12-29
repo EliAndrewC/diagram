@@ -1,6 +1,6 @@
 // The small changes, and those of documents alone, that came to `develop` since the last pass, kept to be judged with the fixes made by hand (`hand.rs`).
 
-use l7r_gate_plan::plan::hand_fix::unanswered::small::keep_landed;
+use karo_gate_plan::plan::hand_fix::unanswered::small::keep_landed;
 use serde_json::json;
 
 use super::super::take::World;
@@ -15,7 +15,7 @@ const SEEN: &str = "looks-small.json";
 pub fn note(w: &World) -> Result<(), String> {
     let seen = kept::read(w.common, SEEN);
     let old = words(&seen, "tip");
-    let tip = &*w.git(&["rev-parse", l7r_os::work_base::of(w.tree)]);
+    let tip = &*w.git(&["rev-parse", karo_os::work_base::of(w.tree)]);
     if tip.trim() == old {
         return Ok(());
     }

@@ -7,8 +7,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_base::sha256;
-use l7r_os::log::{write as log_write, Entry};
+use karo_base::sha256;
+use karo_os::log::{write as log_write, Entry};
 use serde_json::{json, Value};
 
 use crate::plan::{git_line, pretty};
@@ -20,11 +20,11 @@ const USAGE_LOG_TOOL: &str = "push_gates";
 // What each gate judges: the paths its own code reads, pinned by this file's tests.
 #[must_use]
 pub fn judges(gate: &str) -> Option<(Vec<&'static str>, &'static str)> {
-    let project = |key| l7r_project::here().file(key);
+    let project = |key| karo_project::here().file(key);
     let (paths, what) = match gate {
         "claims" => (
             vec![
-                Some(l7r_text::data_dir::path("")),
+                Some(karo_text::data_dir::path("")),
                 // the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the
                 // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
                 Some("rust/"),
@@ -42,12 +42,12 @@ pub fn judges(gate: &str) -> Option<(Vec<&'static str>, &'static str)> {
         "entry" => (
             vec![
                 Some("research/"),
-                Some(l7r_text::data_dir::path("interactive/")),
+                Some(karo_text::data_dir::path("interactive/")),
             ],
             "research record or pop-up",
         ),
         "cohort" => (
-            vec![Some(l7r_text::data_dir::path("")), Some("pool/")],
+            vec![Some(karo_text::data_dir::path("")), Some("pool/")],
             "engine code",
         ),
         _ => return None,
@@ -60,10 +60,10 @@ fn split(text: &str) -> impl Iterator<Item = String> + '_ {
 }
 
 // (the merge base, every path the delta holds, a moved file's old one too, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
-// the base is the one it names (`l7r_gate_core::delta_base`), so that the work applied on it is judged and not every batch staged
+// the base is the one it names (`karo_gate_core::delta_base`), so that the work applied on it is judged and not every batch staged
 // below it.
 fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     if base.is_empty() {
         return None;
     }
@@ -72,7 +72,7 @@ fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
         &["diff", "--no-renames", "--name-only", "HEAD"],
     ))
     .collect();
-    dirty.extend(l7r_base::untracked::under(root, &[]));
+    dirty.extend(karo_base::untracked::under(root, &[]));
     let mut paths: Vec<String> = split(&git_line(
         root,
         &["diff", "--no-renames", "--name-only", &base, "HEAD"],
@@ -90,8 +90,8 @@ pub fn judged(prefixes: &[&str], paths: &[String]) -> Vec<String> {
     paths
         .iter()
         .filter(|p| {
-            let p = l7r_text::settings_dir::named(p);
-            let p = l7r_text::logs_dir::today(&p);
+            let p = karo_text::settings_dir::named(p);
+            let p = karo_text::logs_dir::today(&p);
             prefixes.iter().any(|x| {
                 if x.ends_with('/') {
                     p.starts_with(x)
@@ -153,7 +153,7 @@ fn record_pass(root: &Path, gate: &str, prefixes: &[&str]) {
     }
 }
 
-// `l7r-gate push-gate skip|pass <gate>`.
+// `karo-gate push-gate skip|pass <gate>`.
 pub fn gate_cli(args: &[String], root: &Path) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let usage = || {
@@ -204,7 +204,7 @@ pub fn gate_cli(args: &[String], root: &Path) -> Reply {
 // What runs a row.
 #[derive(Clone, Copy)]
 enum Tool {
-    // `l7r-gate <args>`.
+    // `karo-gate <args>`.
     Gate,
     // A check asked in process, given the clone. The row's arguments are its command form, which the push's timing runs.
     InProcess(fn(&Path) -> Reply),
@@ -272,7 +272,7 @@ const CHECKS: &[Row] = &[
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),
 ];
 
-const STAMPS: &str = "l7r-cache/selftests.json";
+const STAMPS: &str = "karo-cache/selftests.json";
 
 // A version of `scripts/`, which a kept self-test is kept against: its files as the index holds them, and any change not yet
 // staged.
@@ -324,8 +324,8 @@ fn holds(root: &Path, needs: &str) -> bool {
 }
 
 // What a row asked in process holds while it runs, by its command form: one of the machine's places where that command is one of the
-// record's heavy ones (`l7r_gate_places::held_in_push`, which the caller hands in, since this crate is not built on that one).
-pub type Hold = fn(&[&str]) -> Option<l7r_os::tool::Held>;
+// record's heavy ones (`karo_gate_places::held_in_push`, which the caller hands in, since this crate is not built on that one).
+pub type Hold = fn(&[&str]) -> Option<karo_os::tool::Held>;
 
 // Where the tools are, for this run.
 struct Tools {
@@ -344,7 +344,7 @@ fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
         .iter()
         .map(|a| a.replace("{root}", &root_text))
         .collect();
-    let mut command = l7r_os::kept_build::start(&tools.tree);
+    let mut command = karo_os::kept_build::start(&tools.tree);
     command.args(&args).current_dir(root);
     command
 }
@@ -360,7 +360,7 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
         hold: |_| None,
         binary: None,
     };
-    let mut whole = l7r_os::kept_build::start(tree);
+    let mut whole = karo_os::kept_build::start(tree);
     whole.arg("push-checks").arg(root).current_dir(root);
     let mut rows = vec![("push checks (one process)".to_owned(), Some(whole))];
     rows.extend(CHECKS.iter().map(|row| {
@@ -570,7 +570,7 @@ fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {
     }
 }
 
-// `l7r-gate push-checks <root> [--skip <name> ...] [--every] [--list]`.
+// `karo-gate push-checks <root> [--skip <name> ...] [--every] [--list]`.
 pub fn checks_cli(args: &[String], tree: &Path, off: bool, hold: Hold) -> Reply {
     let usage = |text: String| Reply {
         stdout: String::new(),

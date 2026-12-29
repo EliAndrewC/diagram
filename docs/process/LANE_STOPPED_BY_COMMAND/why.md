@@ -21,7 +21,7 @@ a runner that leads no group, such as one run by hand from a shell, whose group 
 one still leaves the gate running. It refuses nothing and so has no escape.
 
 `kill_refused`: the refusal stands beside `term_ends_group` for the `kill -9` and for the missing `stop` line.
-- It covers both runners, by whichever of the gate's programs runs them (`l7r-gate`, `l7r-gate-lane`), and a group's `-<pgid>`.
+- It covers both runners, by whichever of the gate's programs runs them (`karo-gate`, `karo-gate-lane`), and a group's `-<pgid>`.
 - Both refusals, this one and `gate_pattern`, read the commands of the `Bash` tool alone; no source explains that boundary. They do
   not ask who runs the command, so a subagent's kill is judged as the session's own is; no source gives a reason for that. A kill
   inside a script the command runs passes unseen, since a hook reads only the command that started it. One in a quoted string or a
@@ -37,7 +37,7 @@ one still leaves the gate running. It refuses nothing and so has no escape.
 - `killall -g` ends the whole group of each process it names, so one naming any process of a runner's group is refused.
 - An option that narrows by user, age or state is not judged: a kill it would have kept off a runner is still refused, and takes the
   escape.
-- A runner's supervisor (`l7r-gate lane --supervise`) is not covered; no source explains that boundary.
+- A runner's supervisor (`karo-gate lane --supervise`) is not covered; no source explains that boundary.
 
 `gate_pattern`: a short pattern meant for a job of the session's own can match a word in a gate recipe's text, as `fee` matches
 `feed`, and end its shell; the gate then goes red with its failures unread.

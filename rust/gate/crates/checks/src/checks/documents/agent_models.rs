@@ -20,7 +20,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git_show;
+use karo_gate_core::record::repo::git_show;
 
 use super::{files_in, re, read, rel};
 use crate::checks::frontmatter;
@@ -196,7 +196,7 @@ fn unexplained(old: &Rows, rows: &Rows) -> Vec<String> {
 
 // The rows where the work in `root` began, none where there is no such commit or it held no such file.
 fn before(root: &Path) -> Rows {
-    let base = l7r_os::work_base::merge_base(root);
+    let base = karo_os::work_base::merge_base(root);
     let text = git_show(root, &base, FILE).filter(|_| !base.is_empty());
     text.and_then(|t| rows::parsed(&t).ok()).unwrap_or_default()
 }
@@ -277,8 +277,8 @@ mod tests {
     // Would catch an agent moved to a cheaper or dearer model by an edit of the file that gives no reason for it.
     #[test]
     fn a_move_with_the_old_reason_is_refused_and_one_with_its_own_is_not() {
-        let fx = l7r_gate_core::ci::fixtures::scratch("agent-moves");
-        let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&fx, args);
+        let fx = karo_gate_core::ci::fixtures::scratch("agent-moves");
+        let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&fx, args);
         let put = |model: &str, why: &str| {
             let rows: Rows = [("a".to_owned(), row(model, "high", why))].into();
             crate::checks::tests::put(&fx, FILE, &rows::written(&rows));

@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::{CHECK_LOCK, SUPERVISE_CHECK_LOCK};
-use l7r_lane_facts::runner::lock_held;
+use karo_lane_facts::runner::lock_held;
 
 // Whether promotion's runner starts them: the `run-dispatch` knob is `runner`.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`

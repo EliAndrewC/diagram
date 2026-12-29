@@ -162,7 +162,7 @@ const LOCK_WAIT: f64 = 600.0;
 fn writers_lock(out_dir: &Path, wait: f64) -> Result<std::fs::File> {
     let copy = out_dir.ancestors().nth(2).unwrap_or(out_dir);
     let at = copy.with_file_name("semantic-index.lock");
-    l7r_os::tool::flock_within(&at, wait)
+    karo_os::tool::flock_within(&at, wait)
         .map_err(|e| Error(format!("{}: {e}", at.display())))?
         .ok_or_else(|| Error(format!("{} is held by another build", at.display())))
 }

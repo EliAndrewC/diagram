@@ -1,4 +1,4 @@
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use super::same_program;
 

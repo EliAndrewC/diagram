@@ -46,7 +46,7 @@ pub const GIB: f64 = 1_073_741_824.0;
 // PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted
 pub const RESERVE_BYTES: u64 = 970_000_000;
 // The clone's samples file, under the git common directory.
-pub const SAMPLES: &str = "l7r-events/samples/mem-samples.jsonl";
+pub const SAMPLES: &str = "karo-events/samples/mem-samples.jsonl";
 // Memory in use against a cap, in bytes, and whose it is: `shared` (the containers' slice, sampled) or `own` (this container).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Use {
@@ -244,7 +244,7 @@ pub fn reading(samples: &Path, cgroup: &Path, now: u64) -> Option<Use> {
 #[cfg(test)]
 mod tests {
     use super::{fresh_row, gib, of_row, own, reading, reserve, Use, RESERVE_BYTES};
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     fn put(path: &std::path::Path, text: &str) {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -357,12 +357,12 @@ mod tests {
         assert_eq!(reserve(&proc, &common), 2 * RESERVE_BYTES);
         // the lane's runner, its session holding a gate's 500,000 kB beside its own 1,000 kB; another clone's tier runner and a
         // stray process with no stat are not this clone's
-        process(&proc, 10, &["/x/l7r-gate", "lane", "--work", &c], 10, 1000);
+        process(&proc, 10, &["/x/karo-gate", "lane", "--work", &c], 10, 1000);
         process(&proc, 11, &["make", "land"], 10, 500_000);
         process(
             &proc,
             20,
-            &["/x/l7r-gate", "lane", "--work", "--tier", "check", &o],
+            &["/x/karo-gate", "lane", "--work", "--tier", "check", &o],
             20,
             9,
         );
@@ -372,7 +372,7 @@ mod tests {
         process(
             &proc,
             21,
-            &["/x/l7r-gate", "lane", "--work", "--tier", "check", &c],
+            &["/x/karo-gate", "lane", "--work", "--tier", "check", &c],
             21,
             2_000_000,
         );

@@ -2,7 +2,7 @@
 // resolved list. Without the record, a first pass that refused would leave them written, and the resume's end (`verified`) would read a
 // `refs.json` that the work changed, now back at the base's text, as the work's change lost.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::{none as clear, Asked};
 use super::{commit, handed_at_head, handed_out, landed, nothing_done, pool};
@@ -22,7 +22,7 @@ fn a_refs_json_the_hand_in_regenerated_to_the_base_s_text_is_held_on_its_resume(
             ("docs/named.md", "under FLOW_RULE\n"),
         ],
     );
-    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&root, &["FLOW_RULE"])
+    karo_gate_process_checks::checks::process_idents::regenerate_refs(&root, &["FLOW_RULE"])
         .unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "its refs"]);

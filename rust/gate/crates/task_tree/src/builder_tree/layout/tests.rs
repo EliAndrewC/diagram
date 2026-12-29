@@ -6,8 +6,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_text::builder_pool::{self, Tree};
 
 use super::ROLES;
 use crate::builder_tree::run;
@@ -59,7 +59,7 @@ pub(super) fn has(out: &str, wants: &[&str]) {
     }
 }
 
-fn check(root: &Path, dir: &Path, step: &str) -> l7r_gate_core::Reply {
+fn check(root: &Path, dir: &Path, step: &str) -> karo_gate_core::Reply {
     run(&words(&["layout", "check", step]), root, &env(dir))
 }
 
@@ -139,7 +139,7 @@ fn a_stranger_at_a_tree_s_path_holds_the_step_and_a_made_tree_is_left() {
 #[test]
 fn the_four_places_are_shown_as_they_stand() {
     let (dir, root) = world("layout-check-places");
-    let lane = root.join(".git/l7r-lane");
+    let lane = root.join(".git/karo-lane");
     put(&lane, "lane.jsonl", "{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
     put(&lane, "repairs.jsonl", "");
     put(&lane, "read-mark", "1234\n");
@@ -151,9 +151,9 @@ fn the_four_places_are_shown_as_they_stand() {
     put(&lane.join("attempts"), "lane-2.beside-1.log", "");
     std::fs::create_dir_all(lane.join("attempts/not-a-file")).unwrap();
     put(&lane, "other.jsonl", "{}\n");
-    let sum = l7r_base::sha256::hex(b"{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
-    let mark = l7r_base::sha256::hex(b"1234\n");
-    let attempt = l7r_base::sha256::hex(b"red\ngreen\n");
+    let sum = karo_base::sha256::hex(b"{\"a\":1}\n{\"b\":2}\n{\"c\":3}\n");
+    let mark = karo_base::sha256::hex(b"1234\n");
+    let attempt = karo_base::sha256::hex(b"red\ngreen\n");
     let held = dir.join("repo-b1");
     let path = held.to_string_lossy();
     git(&root, &["worktree", "add", "-q", "--detach", &path, "HEAD"]);
@@ -170,9 +170,9 @@ fn the_four_places_are_shown_as_they_stand() {
     builder_pool::write(&root.join(".git"), &entries).unwrap();
     let tip = git(&root, &["rev-parse", "HEAD"]);
     let refs = [
-        "refs/l7r/done/9001-T01",
-        "refs/l7r/done/9001-T02",
-        "refs/l7r/base/9001-T01",
+        "refs/karo/done/9001-T01",
+        "refs/karo/done/9001-T02",
+        "refs/karo/base/9001-T01",
         "refs/heads/develop",
     ];
     for r in refs {
@@ -190,7 +190,7 @@ fn the_four_places_are_shown_as_they_stand() {
     let gone_said = format!("{}: 9001 T02, GONE from disk", gone.display());
     let warm = format!("{}: present", e.cache.join("repo-b1").display());
     let cold = format!("{}: none", e.cache.join("repo-b2").display());
-    let refs = format!("4 the hand-ins in flight: refs/l7r base 1, done 2; staging none, develop {short}, main {short}");
+    let refs = format!("4 the hand-ins in flight: refs/karo base 1, done 2; staging none, develop {short}, main {short}");
     has(&r.stdout, &[&log, &stands, &gone_said, &warm, &cold, &refs]);
     assert!(!r.stdout.contains("other.jsonl"), "{}", r.stdout);
 }
@@ -216,7 +216,10 @@ fn a_step_with_nothing_to_act_on_and_a_bad_word_are_refused() {
     has(&moved.stderr, &["STEP is trees, cutover or park"]);
     let verb = run(&words(&["layout", "sideways", "trees"]), &root, &env(&dir));
     assert_eq!(verb.code, 2);
-    has(&verb.stderr, &["usage: l7r-gate builder-tree layout check"]);
+    has(
+        &verb.stderr,
+        &["usage: karo-gate builder-tree layout check"],
+    );
 }
 
 #[test]
@@ -296,11 +299,11 @@ fn from_a_session_clone_the_mirror_is_the_checkout_and_the_clone_s_registry_is_o
     let clone = root.join(".clones").join("sess");
     let at = clone.to_string_lossy();
     git(&root, &["clone", "-q", &root.to_string_lossy(), &at]);
-    put(&clone.join(".git/l7r-lane"), "lane.jsonl", "{\"a\":1}\n");
+    put(&clone.join(".git/karo-lane"), "lane.jsonl", "{\"a\":1}\n");
     let before = files(&dir);
     let r = check(&clone, &dir, "trees");
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
-    let lane_dir = clone.join(".git/l7r-lane");
+    let lane_dir = clone.join(".git/karo-lane");
     let (mirror, lane) = (root.display(), lane_dir.display());
     let main = git(&root, &["rev-parse", "--short=10", "origin/main"]);
     let coordinator = root.join(".worktrees").join("coordinator");

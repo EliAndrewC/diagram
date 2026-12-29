@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for scripts/container/setup-dev-env.sh's git-config section (feature 475 T02, from 463 T83): the main checkout's repo-local
-# settings and the committer identity, the main checkout read from `l7r-gate.sh layout main-checkout` with a fallback to the script's
+# settings and the committer identity, the main checkout read from `karo-gate.sh layout main-checkout` with a fallback to the script's
 # own tree (463 T069), in the develop branch layout (476 T54, step 11: the old shape's world, a separate clone beside the main one,
 # removed with its cases).
 # Case 8 holds keep-commands.sh beside it, which the setup hands to dpkg (S1531).
@@ -9,7 +9,7 @@
 # The seam is `setup-dev-env.sh --git-config`: that section alone - no apt, no sudo, no download, no ~/.bashrc - and no container
 # check, since it installs nothing. NOTHING HERE TOUCHES THE REAL CONTAINER'S CONFIG: HOME, XDG_CONFIG_HOME and the global git config
 # are a scratch home's, the system config is off, and the script runs from a copy in a scratch main checkout $M and its coordinator's
-# tree $M/.worktrees/coordinator, whose scripts/gates/l7r-gate.sh is a stub answering the layout question as each case says. sudo,
+# tree $M/.worktrees/coordinator, whose scripts/gates/karo-gate.sh is a stub answering the layout question as each case says. sudo,
 # apt-get, curl and rustup on PATH are stubs that log a call and fail, so a run that ever left the section fails a case instead of
 # installing anything.
 set -uo pipefail
@@ -31,7 +31,7 @@ export PATH="$T/bin:$PATH"
 g() { git -c user.name="Tip Author" -c user.email=tip@example.invalid -c init.defaultBranch=main "$@"; }
 
 # a fresh scratch home and layout per case: $M the main checkout holding the script's copy and the resolver stub, $C its coordinator's
-# tree (a linked worktree, as every tree under /diagram/.worktrees/ is). The stub's answer is $T/answer (its output) and $T/rc (its
+# tree (a linked worktree, as every tree under /karo/.worktrees/ is). The stub's answer is $T/answer (its output) and $T/rc (its
 # exit), its call logged.
 setup() {
   rm -rf "$T/home" "$T/m" "$T/forbidden" "$T/asked" "$T/answer" "$T/rc"
@@ -40,13 +40,13 @@ setup() {
   g init -q "$M"
   mkdir -p "$M/scripts/container" "$M/scripts/gates"
   cp "$SETUP" "$M/scripts/container/setup-dev-env.sh"
-  cat > "$M/scripts/gates/l7r-gate.sh" <<EOF
+  cat > "$M/scripts/gates/karo-gate.sh" <<EOF
 #!/bin/sh
-echo "\$* TOOLS=\${L7R_GATE_TOOLS:-} STALE_OK=\${L7R_GATE_STALE_OK:-} NO_BUILD=\${L7R_GATE_NO_BUILD:-} pwd=\$(pwd -P)" >> "$T/asked"
+echo "\$* TOOLS=\${KARO_GATE_TOOLS:-} STALE_OK=\${KARO_GATE_STALE_OK:-} NO_BUILD=\${KARO_GATE_NO_BUILD:-} pwd=\$(pwd -P)" >> "$T/asked"
 [ -f "$T/answer" ] && cat "$T/answer"
 exit \$(cat "$T/rc" 2>/dev/null || echo 1)
 EOF
-  chmod +x "$M/scripts/gates/l7r-gate.sh"
+  chmod +x "$M/scripts/gates/karo-gate.sh"
   printf '.worktrees/\n' > "$M/.git/info/exclude"
   g -C "$M" add -A && g -C "$M" commit -qm base
   g -C "$M" worktree add -q --detach "$C"
@@ -103,7 +103,7 @@ ok "the main checkout's receive.denyCurrentBranch is updateInstead" '[ "$(cfg "$
 ok "the main checkout's identity is the shared one" '[ "$(cfg "$M" user.email)" = shared@example.invalid ]'
 ok "nothing went to a per-worktree config" '[ ! -e "$M/.git/worktrees/coordinator/config.worktree" ]'
 
-echo "case 4: no resolver answer, run from the main checkout itself (the SessionStart hook's /diagram)"
+echo "case 4: no resolver answer, run from the main checkout itself (the SessionStart hook's /karo)"
 setup; answer "" 1; shared_identity; run "$M"
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "the main checkout's receive.denyCurrentBranch is updateInstead" '[ "$(cfg "$M" receive.denyCurrentBranch)" = updateInstead ]'

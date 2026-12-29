@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_project::listed::{read, COMMANDS};
+use karo_project::listed::{read, COMMANDS};
 
 // One review the project owes: its name, and whether a verdict that still stands answers it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,7 +16,7 @@ pub struct Review {
 pub struct Readings<'a> {
     // every review the project owes, in the order it dispatches them, or why that cannot be told ([`owed`])
     pub reviews: Box<dyn Fn() -> Result<Vec<Review>, String> + 'a>,
-    // a feature directory's state, "" where it cannot be read ([`l7r_records::features::state`])
+    // a feature directory's state, "" where it cannot be read ([`karo_records::features::state`])
     pub state: Box<dyn Fn(&Path) -> String + 'a>,
     // when the feature named was last reopened, its first event at the time given ([`super::feature_clock::last_reopening`])
     pub reopened: Box<dyn Fn(&str, f64) -> Option<f64> + 'a>,
@@ -30,7 +30,7 @@ impl<'a> Readings<'a> {
     pub fn of(root: &'a Path) -> Self {
         Self {
             reviews: Box::new(|| owed(root)),
-            state: Box::new(|dir| l7r_records::features::state(dir).unwrap_or_default()),
+            state: Box::new(|dir| karo_records::features::state(dir).unwrap_or_default()),
             reopened: Box::new(|feature, since| {
                 super::feature_clock::last_reopening(root, feature, since)
             }),
@@ -49,7 +49,7 @@ fn owed(root: &Path) -> Result<Vec<Review>, String> {
     let Some(listed) = listed.iter().find(|l| l.name == "reviews-owed") else {
         return Ok(Vec::new());
     };
-    let said = l7r_os::listed::start(root, listed, "")?;
+    let said = karo_os::listed::start(root, listed, "")?;
     if !said.ok() {
         return Err(listed.failed(said.err.trim()));
     }

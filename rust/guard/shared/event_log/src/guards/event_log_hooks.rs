@@ -4,7 +4,7 @@
 // not remembered (`make feature-report` and `make where-time` read it). It never refuses and never prints: a hook that adds a line
 // to every tool call must not be able to stop one. `read.rs` is the reading half.
 //
-// A line is one JSON object, written to `<git common dir>/l7r-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature) of
+// A line is one JSON object, written to `<git common dir>/karo-events/<feature dir>.jsonl` (`_unassigned.jsonl` with no feature) of
 // the session's clone, or of the tree the call ran in where the session has none ([`tree_of`]). A clone's git directory outlives
 // its sessions, and `make feature-report` reads every clone's log for the feature. `filed.rs` says which feature's log a line goes
 // to, and its task. The fields:
@@ -35,15 +35,15 @@ use std::sync::{LazyLock, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 use serde_json::{Map, Value};
 
-use l7r_base::make;
-use l7r_check_rounds::checks::{self, arbiter::REVIEW_CHECKS};
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::civil;
-use l7r_os::session::Session;
-use l7r_os::sha1;
+use karo_base::make;
+use karo_check_rounds::checks::{self, arbiter::REVIEW_CHECKS};
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::civil;
+use karo_os::session::Session;
+use karo_os::sha1;
 
 // PROCESS: HOOK_EVENTS_LOGGED.event_a_line
 pub const GUARD: Guard = Guard {
@@ -77,7 +77,7 @@ const RECORD_CHECKS: &[&str] = &[
 const EDIT_TOOLS: [&str; 4] = ["Edit", "Write", "NotebookEdit", "MultiEdit"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
 macro_rules! pattern {
@@ -86,7 +86,7 @@ macro_rules! pattern {
     };
 }
 
-// A pattern asked of every command, built only for a text that `could` hold a match (`l7r_text::regex::Lazy`).
+// A pattern asked of every command, built only for a text that `could` hold a match (`karo_text::regex::Lazy`).
 macro_rules! gated {
     ($name:ident, $could:expr, $p:expr) => {
         static $name: Lazy = Lazy::new($could, || re($p));
@@ -180,8 +180,8 @@ fn numbers(text: &str) -> Vec<String> {
 #[must_use]
 pub fn verdict_of(text: &str) -> String {
     // a reply that says it gives no verdict quotes the words it does not give, so it is asked first
-    if l7r_records::features::no_verdict::gives_no_verdict(text) {
-        return l7r_records::features::no_verdict::NO_VERDICT.to_owned();
+    if karo_records::features::no_verdict::gives_no_verdict(text) {
+        return karo_records::features::no_verdict::NO_VERDICT.to_owned();
     }
     // a check that counts its findings is read by its counts, before any verdict word its reply quotes
     if let Some(any) = summary::has_findings(text) {
@@ -219,16 +219,16 @@ pub fn verdict_of(text: &str) -> String {
     let lead = head(text, 600);
     if let Some(v) = first_group(&VERDICT, lead) {
         // however its NOT is marked up (`**NOT** FAITHFUL`), a refusal is logged in one form
-        return if l7r_records::features::refusal::says_not_faithful(&v) {
+        return if karo_records::features::refusal::says_not_faithful(&v) {
             "NOT FAITHFUL".to_owned()
         } else {
             v
         };
     }
     // whitespace and line ends are Python's here, which are not quite Rust's
-    let first = l7r_text::py_text::py_lines(l7r_text::py_text::strip(text))
+    let first = karo_text::py_text::py_lines(karo_text::py_text::strip(text))
         .into_iter()
-        .find(|l| !l7r_text::py_text::strip(l).is_empty())
+        .find(|l| !karo_text::py_text::strip(l).is_empty())
         .unwrap_or("");
     if found(&FINDING_COUNT, first) {
         return "findings".to_owned();
@@ -267,7 +267,7 @@ pub fn verdict_of(text: &str) -> String {
 // or `flock F` is seen.
 #[must_use]
 pub fn make_target(command: &str) -> String {
-    l7r_base::make::invoked(command)
+    karo_base::make::invoked(command)
         .into_iter()
         .next()
         .unwrap_or_default()
@@ -478,17 +478,17 @@ pub fn own_git_dir(root: &Path) -> PathBuf {
 
 // The active feature's directory name, or "": the environment's, else the one in the tree's feature.json.
 fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
-    let own = env("L7R_FEATURE_DIRECTORY").unwrap_or_default();
+    let own = env("KARO_FEATURE_DIRECTORY").unwrap_or_default();
     let own = own.trim().trim_end_matches('/');
     if let Some(name) = Path::new(own).file_name().filter(|_| !own.is_empty()) {
         return name.to_string_lossy().into_owned();
     }
     let named = env("SPECIFY_FEATURE").unwrap_or_default();
     let named = named.trim().trim_matches('/');
-    if !named.is_empty() && l7r_records::features::spec_dir::dir(root, named).is_dir() {
+    if !named.is_empty() && karo_records::features::spec_dir::dir(root, named).is_dir() {
         return named.to_owned();
     }
-    std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
+    std::fs::read_to_string(karo_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
         .map(|d| text_of(d.get("feature_directory")))
@@ -637,7 +637,7 @@ pub fn append(
             let _ = checks::arbiter::sweep_ended(
                 &common,
                 &Path::new(&home).join(".claude/projects"),
-                l7r_os::iso::now(),
+                karo_os::iso::now(),
             );
         }
     }
@@ -732,7 +732,7 @@ fn write_line(path: &Path, row: Map<String, Value>) -> Option<PathBuf> {
 // PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept
 #[must_use]
 pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
-    append_row_with(root, None, row, &l7r_text::env::opt)
+    append_row_with(root, None, row, &karo_text::env::opt)
 }
 
 // [`append_row`] for a tool that knows the line's feature, such as a landing by its `F=`. `feature` is a directory of `specs/` or
@@ -741,11 +741,11 @@ pub fn append_row(root: &Path, row: Map<String, Value>) -> Option<PathBuf> {
 // A word that names no one feature changes nothing.
 #[must_use]
 pub fn append_row_for(root: &Path, feature: &str, row: Map<String, Value>) -> Option<PathBuf> {
-    append_row_with(root, Some(feature), row, &l7r_text::env::opt)
+    append_row_with(root, Some(feature), row, &karo_text::env::opt)
 }
 
 // [`append_row`] (`feature` None) or [`append_row_for`] with its environment given, so that a test's line never reaches the
-// `L7R_EVENTS_DIR` that a session exports.
+// `KARO_EVENTS_DIR` that a session exports.
 #[must_use]
 pub fn append_row_with(
     root: &Path,
@@ -803,7 +803,7 @@ pub(crate) fn append_row_in(
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Option<PathBuf> {
     // a process that a signal is ending says what it was stopped in, and no other of its threads a word after it (`steps`)
-    if text_of(row.get("ev")).is_empty() || l7r_os::steps::silenced() {
+    if text_of(row.get("ev")).is_empty() || karo_os::steps::silenced() {
         return None;
     }
     row.entry("t").or_insert_with(|| Value::from(t));
@@ -824,9 +824,9 @@ pub(crate) fn append_row_in(
 
 // The payload's line appended now, from the process's directory and environment; nothing for a payload that is no object.
 pub fn record(payload: &Value) {
-    // the environment is read through `l7r_text::env`, here and in the writers above, so that a test reads its own and a session's
-    // exported `L7R_EVENTS_DIR` never takes a test's lines into the real log
-    record_in(payload, &l7r_text::env::opt);
+    // the environment is read through `karo_text::env`, here and in the writers above, so that a test reads its own and a session's
+    // exported `KARO_EVENTS_DIR` never takes a test's lines into the real log
+    record_in(payload, &karo_text::env::opt);
 }
 
 // [`record`] with its environment given.

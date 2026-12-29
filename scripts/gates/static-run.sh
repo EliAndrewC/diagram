@@ -24,8 +24,8 @@
 # having them report in parallel?"): the printed output above reaches no reader while the run goes on where make done keeps it
 # (at rust-only its statics run beside the tests into static.log, shown after them), so the lane read a coverage red's files only
 # when the whole gate ended. Each step, as it ends and from its own subshell, writes one `Phase` line to the feature's event log
-# (`l7r-gate measure event-log phase`, the one writer): step `static`, its label as `name`, its span and exit code, and for a red its
-# whole output kept in the common git directory as `log` (`l7r-static-failed/<utc>-<step index>-p<pid>.log`, the hook suites' form,
+# (`karo-gate measure event-log phase`, the one writer): step `static`, its label as `name`, its span and exit code, and for a red its
+# whole output kept in the common git directory as `log` (`karo-static-failed/<utc>-<step index>-p<pid>.log`, the hook suites' form,
 # 451 T414) and its first STATIC_FINDINGS non-blank lines (a GUESS knob, 3) as `findings`. The lane's stream (468 T18,
 # `rust/gate/crates/lane_batch/src/run/stream.rs`) reads each red step's kept log as part of the attempt's output, each step its
 # own unit, so a cover red owes its fix-up within seconds while the tests still run. STATIC_FAILED_KEEP (a GUESS knob, 50) bounds
@@ -38,8 +38,8 @@
 set -uo pipefail
 ROOT=${STATIC_ROOT:-$(git rev-parse --show-toplevel 2>/dev/null)}
 [ -n "$ROOT" ] || { echo "static-run.sh: not in a git tree - run it as make static from the clone or a pool tree" >&2; exit 2; }
-G=${STATIC_GATE:-$ROOT/scripts/gates/l7r-gate.sh}
-GUARD=${STATIC_GUARD:-$ROOT/scripts/hooks/l7r-guard.sh}
+G=${STATIC_GATE:-$ROOT/scripts/gates/karo-gate.sh}
+GUARD=${STATIC_GUARD:-$ROOT/scripts/hooks/karo-guard.sh}
 # each run is recorded in the usage log as the check `static-run`, passed or refused
 record() { "$G" log usage --tool static-run --kind check --outcome "$1" >/dev/null 2>&1 || true; }
 
@@ -81,16 +81,16 @@ step "check coverage-marks"           "$G" check coverage-marks --root "$ROOT"
 # the rules that only a read of the whole tree can ask, once unit tests of the crates that hold them (491 T30)
 step "check tree-scans"               "$G" check tree-scans --root "$ROOT"
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
-step "guard deps --check"             env L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 "$GUARD" deps --check
+step "guard deps --check"             env KARO_GUARD_RUN=$$ KARO_GUARD_BUILD_SECS=600 "$GUARD" deps --check
 step "make-docs --check"              "$G" make-docs . --check
 
 COMMON=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
 KEEP=${STATIC_FAILED_KEEP:-50}; case $KEEP in '' | *[!0-9]*) KEEP=50 ;; esac
 FINDINGS=${STATIC_FINDINGS:-3}; case $FINDINGS in '' | *[!0-9]*) FINDINGS=3 ;; esac
 # the kept logs bounded once a run, before any step keeps its own
-if [ -n "$COMMON" ] && [ -d "$COMMON/l7r-static-failed" ]; then
-  ls "$COMMON/l7r-static-failed" | grep -E '^[0-9]{8}T[0-9.]+Z-.+\.log$' | sort | head -n "-$KEEP" \
-    | while IFS= read -r f; do rm -f "$COMMON/l7r-static-failed/$f"; done
+if [ -n "$COMMON" ] && [ -d "$COMMON/karo-static-failed" ]; then
+  ls "$COMMON/karo-static-failed" | grep -E '^[0-9]{8}T[0-9.]+Z-.+\.log$' | sort | head -n "-$KEEP" \
+    | while IFS= read -r f; do rm -f "$COMMON/karo-static-failed/$f"; done
 fi
 # step <i>'s Phase line (the header's EACH STEP'S OWN LINE): <rc> <t0> <t1> its outcome and span, its log $W/<i>.log
 said() {
@@ -99,8 +99,8 @@ said() {
   if [ "$rc" != 0 ]; then
     if [ -n "$COMMON" ]; then
       f=$(date -u +%Y%m%dT%H%M%S.%NZ)-$i-p$$.log
-      mkdir -p "$COMMON/l7r-static-failed" && cp "$W/$i.log" "$COMMON/l7r-static-failed/.$f.part" \
-        && mv -f "$COMMON/l7r-static-failed/.$f.part" "$COMMON/l7r-static-failed/$f" && kept=l7r-static-failed/$f
+      mkdir -p "$COMMON/karo-static-failed" && cp "$W/$i.log" "$COMMON/karo-static-failed/.$f.part" \
+        && mv -f "$COMMON/karo-static-failed/.$f.part" "$COMMON/karo-static-failed/$f" && kept=karo-static-failed/$f
     fi
     while IFS= read -r f; do args+=(--finding "$f"); done < <(sed -e 's/\x1b\[[0-9;]*m//g' "$W/$i.log" | grep -v '^[[:space:]]*$' | head -n "$FINDINGS" | cut -c1-300)
   fi

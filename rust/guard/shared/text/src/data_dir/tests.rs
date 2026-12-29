@@ -34,7 +34,7 @@ fn a_file_is_named_as_it_is_today() {
 // Catches a caller's answer that does not follow the project's own settings.
 #[test]
 fn the_folder_is_the_one_the_project_names() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (now, before) = dirs().unwrap();
     assert_eq!(dir(), Some(now));
     assert_eq!(path("a.md"), format!("{now}/a.md"));

@@ -3,7 +3,7 @@
 use std::os::unix::fs::MetadataExt as _;
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::scratch;
+use karo_gate_core::ci::fixtures::scratch;
 
 use super::{held_by, holder, path, status_line, take, wait, LOCK};
 
@@ -36,7 +36,7 @@ fn a_wait_lasts_while_another_holds_it_and_takes_it_when_let_go() {
         let on = format!(":{inode} ");
         locks.lines().any(|l| l.contains("->") && l.contains(&on))
     };
-    assert!(l7r_base::poll::until(
+    assert!(karo_base::poll::until(
         Duration::from_secs(20),
         Duration::from_millis(2),
         waits

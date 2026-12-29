@@ -3,7 +3,7 @@
 // (`tasks-done/153-T246-T246.md`, `tasks-done/153-T339-T346.md`), but `archive/index.json` and `archive/INDEX.md` conflict, and
 // without a rule for them the promotion would stop.
 //
-// The rule is the one by which `make land --merge-archive` resolves a stopped merge (`l7r_records`'s `archive::merge`), here on a tree
+// The rule is the one by which `make land --merge-archive` resolves a stopped merge (`karo_records`'s `archive::merge`), here on a tree
 // in place of a working tree. The commit taken in (stage 3) keeps its parts' names. Where both sides added parts to a record, each part
 // `staging` (stage 2) added is renumbered after every part either side holds, its header line with it. The index is the two merged, and
 // the note is written again from the merged index and the merged tree's parts, also where the note alone conflicts.
@@ -22,7 +22,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_records::features::archive::{merge, note_with, DIR, INDEX, NOTE};
+use karo_records::features::archive::{merge, note_with, DIR, INDEX, NOTE};
 use serde_json::Value;
 
 use super::super::super::unfinished::git;

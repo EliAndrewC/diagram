@@ -8,11 +8,11 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::sha256;
-use l7r_maps_record::pages::read_page;
+use karo_base::sha256;
+use karo_maps_record::pages::read_page;
 use serde_json::{Map, Value};
 
-pub use l7r_gate_process_claims::rows::{
+pub use karo_gate_process_claims::rows::{
     append, field, is, load_map, save_index, save_store, truthy, write, Index, Store,
 };
 
@@ -106,7 +106,7 @@ pub fn findings_of(page_text: &str) -> String {
 }
 
 // [`findings_of`] of a page already parsed, so that a caller which also needs its blocks parses it once.
-fn findings_of_page(page: &l7r_maps_record::pages::Page) -> String {
+fn findings_of_page(page: &karo_maps_record::pages::Page) -> String {
     let mut parts: Vec<&str> = vec![&page.heading];
     parts.extend(
         page.blocks
@@ -367,7 +367,7 @@ pub fn source_span(root: &Path, unit: &Unit) -> Result<Option<(usize, String)>, 
         && end < lines.len()
         && lstripped(&lines[end]).starts_with(['"', '\''])
     {
-        while end < lines.len() && !l7r_text::py_text::strip(&lines[end]).is_empty() {
+        while end < lines.len() && !karo_text::py_text::strip(&lines[end]).is_empty() {
             end += 1;
         }
     }
@@ -418,7 +418,7 @@ pub fn relabeled_only(was: &Value, row: &Row, root: &Path) -> Result<bool, Fail>
 // the first ` - `; empty where there is none.
 fn account_of(line: &str) -> &str {
     let (_, _, rest) = super::grammar::partition(line, " - ");
-    l7r_text::py_text::strip(super::grammar::partition(rest, ": ").2)
+    karo_text::py_text::strip(super::grammar::partition(rest, ": ").2)
 }
 
 // Does `was` hold a claim, and one that is not `text`?
@@ -574,7 +574,7 @@ pub fn owed(
 // code from, every answer stands. The index that a landing reads already has each such row at its last clean answer
 // ([`super::landing::read`]), so a row still found mixed here has none in the history searched, and is owed in full.
 pub(super) struct Landing<'a> {
-    own: l7r_gate_core::build::Own<'a>,
+    own: karo_gate_core::build::Own<'a>,
 }
 
 impl<'a> Landing<'a> {
@@ -584,16 +584,16 @@ impl<'a> Landing<'a> {
 
     // The landing at `root`, or `None` where this run is not a landing's.
     pub(super) fn at(root: &'a Path) -> Option<Self> {
-        l7r_gate_core::build::landing().then(|| Self {
-            own: l7r_gate_core::build::Own::at(root),
+        karo_gate_core::build::landing().then(|| Self {
+            own: karo_gate_core::build::Own::at(root),
         })
     }
 
     // The uncommitted files, among those a claims answer can run, that the build which answered `was` held and that no commit of the
-    // landing, or since that build, holds ([`l7r_gate_core::build::Own`]); none for a clean or unrecorded build.
+    // landing, or since that build, holds ([`karo_gate_core::build::Own`]); none for a clean or unrecorded build.
     pub(super) fn paths(&mut self, was: &Value) -> Vec<String> {
         let own = &mut self.own;
-        l7r_gate_core::build::mixed(
+        karo_gate_core::build::mixed(
             was.get("build"),
             l7r_gate_owed::answer_code::CLAIMS,
             &mut |c, p, b| own.holds(c, p, b),
@@ -604,7 +604,7 @@ impl<'a> Landing<'a> {
         let paths = self.paths(was);
         (!paths.is_empty()).then(|| {
             format!(
-                "triaged by an l7r-gate built with other builders' uncommitted code ({}), not this landing's, and the index's history holds no earlier answer of it by a clean build to triage again from: re-judge it here (451 T197, T223)",
+                "triaged by a karo-gate built with other builders' uncommitted code ({}), not this landing's, and the index's history holds no earlier answer of it by a clean build to triage again from: re-judge it here (451 T197, T223)",
                 paths.join(", ")
             )
         })

@@ -8,12 +8,12 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::repo::{git_out, git_show};
+use karo_gate_core::record::repo::{git_out, git_show};
 
 // The guard a file belongs to, by which its suite under `tests/hooks/` is named: the first name under `src/guards/` in any crate of
 // `rust/guard/` or in the package of the project's own guards, so that a guard moved to another crate keeps its suite.
 fn guard(file: &str) -> Option<&str> {
-    let own = || file.strip_prefix(l7r_project::here().folder("guards")?);
+    let own = || file.strip_prefix(karo_project::here().folder("guards")?);
     let within = file.strip_prefix("rust/guard/").or_else(own)?;
     let (_, module) = within.split_once("src/guards/")?;
     let name = module.split('/').next()?;
@@ -133,8 +133,8 @@ mod tests {
     // Each place a test file stands, each once; a file with no tests of its own and a missing place bring nothing.
     #[test]
     fn a_code_file_s_test_files_are_found_in_each_place_once() {
-        l7r_project::testkit::shop();
-        let dir = std::env::temp_dir().join(format!("l7r-core-test-files-{}", std::process::id()));
+        karo_project::testkit::shop();
+        let dir = std::env::temp_dir().join(format!("karo-core-test-files-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for (rel, text) in [
             ("rust/a/cites.rs", "#[test]\nfn t() {}\n"),
@@ -165,7 +165,7 @@ mod tests {
             std::fs::write(p, text).unwrap();
         }
         // a guard of the project's own, by its path alone: its suite is one of the tools' harness
-        let own = l7r_project::here().folder("guards").unwrap();
+        let own = karo_project::here().folder("guards").unwrap();
         let guard = format!("{own}/src/guards/own_hooks/part.rs");
         assert_eq!(of(&dir, &[guard]), ["tests/hooks/test-own-hooks.sh"]);
         let code: Vec<String> = [

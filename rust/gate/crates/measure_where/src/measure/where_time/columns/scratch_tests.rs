@@ -31,7 +31,7 @@ fn a_scratch_slot_wait_is_booked_to_no_category_and_counted() {
     ];
     let phase = |step: &str, t0: &str, t1: &str, more: &Value| {
         let mut v = json!({"ev": "Phase", "src": "rust", "sid": "s", "step": step, "make": "rust-test", "task": "T9",
-            "t0": at(t0), "t1": at(t1), "clone": "/c/diagram-backlog-t269"});
+            "t0": at(t0), "t1": at(t1), "clone": "/c/karo-backlog-t269"});
         for (k, x) in more.as_object().unwrap() {
             v[k] = x.clone();
         }
@@ -54,7 +54,7 @@ fn a_scratch_slot_wait_is_booked_to_no_category_and_counted() {
             "slot-wait",
             "01:50:10",
             "01:50:40",
-            &json!({"clone": "/c/diagram-backlog-t270"}),
+            &json!({"clone": "/c/karo-backlog-t270"}),
         ),
         // the same minute in another tree is real
         phase("slot-wait", "01:51:00", "01:51:05", &none),
@@ -100,13 +100,13 @@ fn a_scratch_line_is_told_by_its_mark_or_the_record_s_known_holds() {
     assert!(!scratch_wait(&line(
         json!({"src": "rust", "step": "slot-small", "scratch": true})
     )));
-    assert!(scratch_wait(&wait("01:48:50", "/c/diagram-backlog-t270")));
-    assert!(scratch_wait(&wait("02:01:30", "/c/diagram-backlog-t270")));
-    assert!(!scratch_wait(&wait("01:48:49", "/c/diagram-backlog-t270")));
-    assert!(!scratch_wait(&wait("02:01:31", "/c/diagram-backlog-t270")));
-    assert!(!scratch_wait(&wait("01:50:00", "/c/diagram-backlog-t271")));
+    assert!(scratch_wait(&wait("01:48:50", "/c/karo-backlog-t270")));
+    assert!(scratch_wait(&wait("02:01:30", "/c/karo-backlog-t270")));
+    assert!(!scratch_wait(&wait("01:48:49", "/c/karo-backlog-t270")));
+    assert!(!scratch_wait(&wait("02:01:31", "/c/karo-backlog-t270")));
+    assert!(!scratch_wait(&wait("01:50:00", "/c/karo-backlog-t271")));
     assert!(!scratch_wait(&line(
-        json!({"src": "rust", "step": "slot-wait", "t0": 7, "clone": "/c/diagram-backlog-t270"})
+        json!({"src": "rust", "step": "slot-wait", "t0": 7, "clone": "/c/karo-backlog-t270"})
     )));
     // what is no slot-wait is never one
     assert!(!scratch_wait(&line(

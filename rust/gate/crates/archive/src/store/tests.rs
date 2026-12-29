@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::{b64, first_chars, git_env, py_g, py_list, remote, token_from, Archive};
 use crate::testkit::{git, World};
-use l7r_gate_core::record::repo::mirror_of;
+use karo_gate_core::record::repo::mirror_of;
 
 #[test]
 fn the_pat_goes_as_a_header_and_the_token_is_the_gates() {
@@ -28,7 +28,7 @@ fn the_pat_goes_as_a_header_and_the_token_is_the_gates() {
     let gate = w.dir.path().join("gate.sh");
     // not written by this process: a script it wrote itself can fail to run with "Text file busy", while a child that another test's thread
     // forked still holds it open
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &gate,
         "#!/bin/sh\necho \"  secret-$1 in $(basename \"$PWD\")  \"\n",
     );
@@ -129,8 +129,8 @@ fn ensure_clones_once_a_push_that_fails_says_why_and_the_lock_waits() {
 
 #[test]
 fn a_remote_that_is_not_there_is_not_cloned() {
-    let w = l7r_os::tempdir::TempDir::new("archive-store-nowhere");
-    let _none = l7r_os::testkit::git::elsewhere();
+    let w = karo_os::tempdir::TempDir::new("archive-store-nowhere");
+    let _none = karo_os::testkit::git::elsewhere();
     let mut store = Archive::new(w.path(), None);
     store.remote = w.path().join("nowhere.git").to_string_lossy().into_owned();
     let err = store.ensure().unwrap_err();
@@ -192,7 +192,7 @@ fn a_git_that_will_not_run_or_fails_silently() {
     assert_eq!(store.ensure().unwrap_err().kind, "OSError");
     let quiet = w.dir.path().join("quiet-git");
     // not written by this process, for the reason given at the gate's script above
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &quiet,
         "#!/bin/sh\nfor a in \"$@\"; do [ \"$a\" = push ] && exit 3; done\nexit 0\n",
     );
@@ -270,11 +270,11 @@ fn a_write_the_disk_refuses_is_an_os_error() {
 // The main checkout is found from a tree under its `.worktrees/`, whose `.git` is a file, and from the main checkout itself.
 #[test]
 fn the_mirror_is_the_main_checkout() {
-    let held = l7r_os::tempdir::TempDir::new("archive-mirror-of");
+    let held = karo_os::tempdir::TempDir::new("archive-mirror-of");
     let top = std::fs::canonicalize(held.path()).unwrap();
     let m = top.join("m");
     std::fs::create_dir_all(&m).unwrap();
-    l7r_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q"]);
     git(
         &m,
         &[

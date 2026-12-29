@@ -1,6 +1,6 @@
 // A red that an open task or a recorded ruling names is placed.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{by, names, placings};
 
@@ -10,8 +10,8 @@ fn tree(t: &TempDir) -> std::path::PathBuf {
     let spec = "specs/open/features/9501-lane-followups";
     let d = t.path().join(spec);
     let open = "T01 promotion's hooks-changed reds check-3479 do not reproduce";
-    l7r_gate_core::ci::fixtures::tasks(t.path(), spec, &[open]);
-    l7r_gate_core::ci::fixtures::tasks_done(t.path(), spec, &["T02 check-3470's red placed"]);
+    karo_gate_core::ci::fixtures::tasks(t.path(), spec, &[open]);
+    karo_gate_core::ci::fixtures::tasks_done(t.path(), spec, &["T02 check-3470's red placed"]);
     let ruled = r#"{"trigger": "ask:check-3479-frozen", "kind": "ask", "ruling": "process-fault"}"#;
     let unruled = r#"{"trigger": "ask:check-3477-red", "kind": "ask", "ruling": " "}"#;
     std::fs::write(d.join("arbiter.jsonl"), format!("{ruled}\n{unruled}\n")).unwrap();
@@ -22,7 +22,7 @@ fn tree(t: &TempDir) -> std::path::PathBuf {
 #[test]
 fn a_snapshot_is_named_whole_never_inside_a_longer_id() {
     assert!(names("ask:check-3479-frozen", "check-3479"));
-    assert!(names("reds check-3479 (l7r-gate.sh case 1)", "check-3479"));
+    assert!(names("reds check-3479 (karo-gate.sh case 1)", "check-3479"));
     assert!(names("check-3479", "check-3479"));
     assert!(!names("check-34790's red", "check-3479"));
     assert!(!names("xcheck-3479", "check-3479"));

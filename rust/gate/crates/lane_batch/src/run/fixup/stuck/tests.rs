@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::*;
 use crate::log::BatchState;
@@ -15,7 +15,7 @@ fn no_env(_: &str) -> Option<String> {
 
 // Far past any ceiling of the lines below.
 fn late() -> f64 {
-    l7r_os::iso::parse("2026-11-29T00:00:00Z").unwrap()
+    karo_os::iso::parse("2026-11-29T00:00:00Z").unwrap()
 }
 
 fn lane_at(common: &Path) -> Lane<'_> {
@@ -74,7 +74,7 @@ fn the_unbuilt_line_waits_on_a_fixup_line_that_reads_and_names_the_default_ref_a
     assert_eq!(said.len(), 1, "{said:?}");
     assert_eq!(said[0]["why"], UNBUILT);
     let line = said[0]["line"].as_str().unwrap();
-    assert!(line.contains("with no commit on refs/l7r/batch/lane-9, never briefed"));
+    assert!(line.contains("with no commit on refs/karo/batch/lane-9, never briefed"));
     assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
 }
 
@@ -103,7 +103,7 @@ fn dispatched() -> Batch {
 fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and_wakes_no_one() {
     let t = no_repo("lane-stuck-alive");
     let proc = t.path().join("proc");
-    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4242, 1, "KARO_LANE_AGENT=lane-9", "claude -p x");
     fake(&proc, 4250, 4242, "", "/bin/bash -c y");
     fake(&proc, 4251, 4250, "", "make lint-fix CRATE=lane");
     fake(&proc, 4252, 4251, "", "/usr/bin/make -C rust lint");
@@ -113,9 +113,9 @@ fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and
     let said = owed(t.path());
     assert_eq!(said.len(), 1, "{said:?}");
     assert_eq!(said[0]["why"], AT_WORK);
-    assert_eq!(said[0][l7r_lane::lane_wake::INFO], true);
+    assert_eq!(said[0][karo_lane::lane_wake::INFO], true);
     let line = said[0]["line"].as_str().unwrap();
-    assert_eq!(line, "lane: batch lane-9's fix-up r9 is owed 1440 minutes with no commit on refs/l7r/batch/lane-9, but its builder is alive: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, running make lint-fix CRATE=lane - nothing owed; its end with nothing handed in wakes the session, and this is said again each 45-minute ceiling while it works");
+    assert_eq!(line, "lane: batch lane-9's fix-up r9 is owed 1440 minutes with no commit on refs/karo/batch/lane-9, but its builder is alive: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, running make lint-fix CRATE=lane - nothing owed; its end with nothing handed in wakes the session, and this is said again each 45-minute ceiling while it works");
     // said once a ceiling, as the unbuilt line is
     let mut b = b;
     b.lines.extend(said);
@@ -129,7 +129,7 @@ fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and
 fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
     let t = no_repo("lane-stuck-alive-idle");
     let proc = t.path().join("proc");
-    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4242, 1, "KARO_LANE_AGENT=lane-9", "claude -p x");
     fake(&proc, 4250, 4242, "", "git status");
     let l = lane_at(t.path());
     assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
@@ -146,12 +146,12 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
     let t = no_repo("lane-stuck-gone");
     let proc = t.path().join("proc");
     let l = lane_at(t.path());
-    for env in [None, Some("L7R_LANE_AGENT=lane-8")] {
+    for env in [None, Some("KARO_LANE_AGENT=lane-8")] {
         if let Some(e) = env {
             fake(&proc, 4242, 1, e, "claude -p x");
         }
         let _ = std::fs::remove_file(
-            l7r_text::names::lane_dir(t.path()).join(l7r_text::names::LANE_LOG),
+            karo_text::names::lane_dir(t.path()).join(karo_text::names::LANE_LOG),
         );
         assert_eq!(reowe_in(&l, &dispatched(), &proc), Ok(()));
         let said = owed(t.path());
@@ -159,7 +159,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
         assert_eq!(said[0]["why"], UNBUILT);
         let line = said[0]["line"].as_str().unwrap();
         let asked =
-            line.contains("none on refs/l7r/batch/lane-9 yet - is its builder briefed and alive?");
+            line.contains("none on refs/karo/batch/lane-9 yet - is its builder briefed and alive?");
         assert!(asked, "{line}");
         assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
     }
@@ -172,7 +172,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
 fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
     let t = no_repo("lane-stuck-stop-wait");
     let proc = t.path().join("proc");
-    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4242, 1, "KARO_LANE_AGENT=lane-9", "claude -p x");
     fake(
         &proc,
         4250,
@@ -193,7 +193,7 @@ fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
     let said = owed(t.path());
     assert_eq!(said.len(), 1, "{said:?}");
     assert_eq!(said[0]["why"], UNBUILT);
-    assert!(said[0].get(l7r_lane::lane_wake::INFO).is_none());
+    assert!(said[0].get(karo_lane::lane_wake::INFO).is_none());
     let line = said[0]["line"].as_str().unwrap();
     let idle = line.contains("its builder is alive but idle: pid 4242, dispatched by the runner at 2026-11-28T00:01:00Z, at work 1439:00, its only process its Stop hook's wait (memwatch-hook.sh wait) - its turn ended with nothing handed in;");
     assert!(idle, "{line}");
@@ -206,7 +206,7 @@ fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
 fn a_stop_wait_beside_a_make_is_still_at_work() {
     let t = no_repo("lane-stuck-stop-wait-make");
     let proc = t.path().join("proc");
-    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4242, 1, "KARO_LANE_AGENT=lane-9", "claude -p x");
     fake(&proc, 4250, 4242, "", "bash /h/memwatch-hook.sh wait");
     fake(&proc, 4260, 4242, "", "make builder-checks CRATE=lane");
     let l = lane_at(t.path());
@@ -218,7 +218,7 @@ fn a_stop_wait_beside_a_make_is_still_at_work() {
 // A pool `brief` line of repair r9 at `utc`, its tree `tree`, written to the pool's log under `common`.
 fn briefed(common: &Path, tree: &Path, utc: &str) -> Value {
     let line = json!({"utc": utc, "event": "brief", "tree": tree.to_string_lossy(), "detail": "461 T01,T02", "repair": "r9"});
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     std::fs::write(pool, format!("{line}\n")).unwrap();
     line
 }
@@ -233,13 +233,13 @@ fn the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held() {
     let brief = briefed(t.path(), &tree, "2026-11-28T00:00:02Z");
     let at = tree.display();
     assert_eq!(kept(&l, Some(&brief)), format!("{at} is no longer held for 461 T01,T02 (its builder handed in or released it) - nothing to free"));
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "461".to_owned(),
         tasks: vec!["T01".to_owned(), "T02".to_owned()],
         since: "2026-11-28T00:00:02Z".to_owned(),
     };
-    l7r_text::builder_pool::write(t.path(), &[held]).unwrap();
+    karo_text::builder_pool::write(t.path(), &[held]).unwrap();
     assert_eq!(kept(&l, Some(&brief)), format!("{at} stays held for 461 T01,T02 - its builder may still be at work there: tell it to hand in what it has now (make builder-done), since the next fix-up the lane asks takes its reds and that commit as a head start, never a carry (468 T58); free it by name once that builder has stopped: make builder-tree-release T=T01,T02 F=461"));
 }
 
@@ -255,8 +255,8 @@ fn a_batch_holding_a_change_main_lacks_is_not_superseded() {
 // of a commit still ahead of it there is not.
 #[test]
 fn a_batch_whose_every_change_main_holds_in_the_coordinator_s_tree_is_superseded() {
-    let (_told, clone) = l7r_gate_task_tree::told::layout_world("lane-stuck-held");
-    let common = l7r_text::layout::common_dir(&clone).unwrap();
+    let (_told, clone) = karo_gate_task_tree::told::layout_world("lane-stuck-held");
+    let common = karo_text::layout::common_dir(&clone).unwrap();
     let l = lane_at(&common);
     let at = |rev: &str| {
         let sha = crate::run::git(&clone, &["rev-parse", rev]).1;
@@ -311,11 +311,11 @@ fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_ove
 fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_restarts_its_clock() {
     let t = no_repo("lane-stuck-ceiling");
     let asked = "2026-11-28T00:00:00Z";
-    let t0 = l7r_os::iso::parse(asked).unwrap();
+    let t0 = karo_os::iso::parse(asked).unwrap();
     let mut b = batch(
         &["c1"],
         vec![
-            json!({"event": KIND, "batch": "lane-9", "utc": asked, "repair": "r9", "ref": "refs/l7r/batch/lane-9"}),
+            json!({"event": KIND, "batch": "lane-9", "utc": asked, "repair": "r9", "ref": "refs/karo/batch/lane-9"}),
             json!({"event": "owed", "batch": "lane-9", "line": "x - brief it: make builder-brief T=T01 F=461 KIND=fixup"}),
         ],
     );
@@ -337,7 +337,7 @@ fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_res
         [0, 1, 0, 1]
     );
     let first = owed(t.path())[0]["line"].as_str().unwrap().to_owned();
-    assert!(first.starts_with("lane: batch lane-9's fix-up r9 is owed 46 minutes with no commit on refs/l7r/batch/lane-9, never briefed - past the 45-minute ceiling no fix-up builder is read as alive:"), "{first}");
+    assert!(first.starts_with("lane: batch lane-9's fix-up r9 is owed 46 minutes with no commit on refs/karo/batch/lane-9, never briefed - past the 45-minute ceiling no fix-up builder is read as alive:"), "{first}");
     let want = "brief a fresh one: make builder-brief T=T01 F=461 KIND=fixup";
     assert!(first.contains(want), "{first}");
     // briefed two hours in: read as alive for the ceiling, then said again
@@ -362,18 +362,18 @@ fn a_repair_s_brief_is_its_own_newest_and_a_tree_held_for_another_is_not_its_own
         .iter()
         .map(|x| format!("{x}\n"))
         .collect();
-    std::fs::write(t.path().join(l7r_text::names::POOL_LOG), lines.concat()).unwrap();
+    std::fs::write(t.path().join(karo_text::names::POOL_LOG), lines.concat()).unwrap();
     assert_eq!(brief_of(t.path(), "r9"), Some(own.clone()));
     assert_eq!(brief_of(t.path(), "r7"), None);
     // the same tree held for another feature, and another tree held for the same tasks
-    let held = |tree: &Path, feature: &str| l7r_text::builder_pool::Tree {
+    let held = |tree: &Path, feature: &str| karo_text::builder_pool::Tree {
         tree: tree.to_path_buf(),
         feature: feature.to_owned(),
         tasks: vec!["T01".to_owned(), "T02".to_owned()],
         since: "2026-11-28T00:00:02Z".to_owned(),
     };
     let trees = [held(&tree, "462"), held(&t.path().join("b9"), "461")];
-    l7r_text::builder_pool::write(t.path(), &trees).unwrap();
+    karo_text::builder_pool::write(t.path(), &trees).unwrap();
     let said = kept(&lane_at(t.path()), Some(&own));
     let gone = " is no longer held for 461 T01,T02 ";
     assert!(said.contains(gone), "{said}");
@@ -385,7 +385,7 @@ fn a_repair_s_brief_is_its_own_newest_and_a_tree_held_for_another_is_not_its_own
 fn a_move_that_dispatches_nothing_does_not_hide_the_builder_at_work() {
     let t = no_repo("lane-stuck-moves");
     let proc = t.path().join("proc");
-    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    fake(&proc, 4242, 1, "KARO_LANE_AGENT=lane-9", "claude -p x");
     let mut b = dispatched();
     b.lines.extend([
         json!({"event": "move", "move": "release", "repair": "r9", "pid": 1}),

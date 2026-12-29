@@ -19,9 +19,9 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_land_filing::fast_track::spec_only;
-use l7r_gate_lane_base::attribute::{cases, Case};
-use l7r_gate_rustc_base::built::rests_on;
+use karo_gate_land_filing::fast_track::spec_only;
+use karo_gate_lane_base::attribute::{cases, Case};
+use karo_gate_rustc_base::built::rests_on;
 
 use super::bisect::{Checked, Ran};
 use super::{git, Snap};

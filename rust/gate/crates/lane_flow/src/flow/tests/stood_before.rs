@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use l7r_gate_lane_snapshot::run::step;
+use karo_gate_lane_snapshot::run::step;
 use serde_json::{json, Value};
 
 use super::bisect::{env, handed, lines, world_of};

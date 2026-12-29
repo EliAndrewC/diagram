@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::*;
@@ -185,7 +185,7 @@ fn what_a_reservation_refuses() {
         let _ = reserve(&ask("glossary", "p", &root, &none));
     }
     std::fs::write(mirror.join(".tooling/prefixes.jsonl"), "").unwrap();
-    let held = l7r_os::tool::flock_within(&mirror.join(".tooling/prefixes.lock"), 1.0)
+    let held = karo_os::tool::flock_within(&mirror.join(".tooling/prefixes.lock"), 1.0)
         .unwrap()
         .unwrap();
     let mut a = ask("glossary", "late", &root, &none);
@@ -223,7 +223,7 @@ fn a_write_sessions_key_cap() {
         reserve(&ask("registry", "capped", &root, &var))
     };
     let why = refusal(run(&[
-        ("L7R_PAGE_SESSION", "s1"),
+        ("KARO_PAGE_SESSION", "s1"),
         ("L7R_KEY_CAP", "3"),
         ("L7R_CONTINUE", "/x/b.md"),
     ]));
@@ -232,17 +232,17 @@ fn a_write_sessions_key_cap() {
             && why.contains("to /x/b.md as a brief")
     );
     assert!(
-        refusal(run(&[("L7R_PAGE_SESSION", "s1"), ("L7R_KEY_CAP", "3")]))
+        refusal(run(&[("KARO_PAGE_SESSION", "s1"), ("L7R_KEY_CAP", "3")]))
             .contains("to $L7R_CONTINUE as")
     );
     assert!(refusal(run(&[
-        ("L7R_PAGE_SESSION", "s1"),
+        ("KARO_PAGE_SESSION", "s1"),
         ("L7R_KEY_CAP", "3"),
         ("KEY_CAP_OK", "x")
     ]))
     .starts_with("KEY_CAP_OK needs a REASON"));
     let escaped = run(&[
-        ("L7R_PAGE_SESSION", "s1"),
+        ("KARO_PAGE_SESSION", "s1"),
         ("L7R_KEY_CAP", "3"),
         ("KEY_CAP_OK", "a deliberate larger load"),
     ])
@@ -250,7 +250,7 @@ fn a_write_sessions_key_cap() {
     assert!(escaped.ends_with("0040-capped.html"));
     assert_eq!(std::fs::read_dir(d.join("logs")).unwrap().count(), 2);
     std::fs::remove_file(escaped).unwrap();
-    assert!(run(&[("L7R_PAGE_SESSION", "s1"), ("L7R_KEY_CAP", "x")])
+    assert!(run(&[("KARO_PAGE_SESSION", "s1"), ("L7R_KEY_CAP", "x")])
         .unwrap()
         .ends_with("0050-capped.html"));
 }
@@ -389,7 +389,7 @@ fn the_command_line() {
     };
     let store = mirror.join(".tooling/source-archive");
     std::fs::create_dir_all(&store).unwrap();
-    l7r_gate_core::ci::fixtures::held(&store, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&store, &["-b", "main"]);
     std::fs::write(root.join("research/sources/_front.html"), "<main>\n").unwrap();
     std::fs::write(root.join("research/sources/_tail.html"), "</main>\n").unwrap();
     let dead = |_: &Path| -> l7r_gate_archive::Result<Box<dyn l7r_gate_archive::fetch::Client>> {
@@ -452,7 +452,7 @@ fn the_ledgers_odd_rows_and_a_tree_that_cannot_be_written() {
     assert!(reserve(&ask("glossary", "fresh", &root, &none))
         .unwrap()
         .ends_with("0010-fresh.json"));
-    let cap = env(&[("L7R_PAGE_SESSION", "s9"), ("L7R_KEY_CAP", "9")]);
+    let cap = env(&[("KARO_PAGE_SESSION", "s9"), ("L7R_KEY_CAP", "9")]);
     let var = move |k: &str| cap.get(k).cloned().unwrap_or_default();
     assert!(reserve(&ask("registry", "under-cap", &root, &var)).is_ok());
     std::fs::write(mirror.join(".tooling/prefixes.jsonl"), [0xff]).unwrap();

@@ -1,7 +1,7 @@
 // The host's one working copy of the archive repository: its lock, its git, and the writing of captures and copies. The `semantic` crate
 // commits its index here too, through [`Archive::git`] and under the same lock.
 //
-// Every tree on the host shares the one copy, `source-archive/` in the tooling home of the main checkout (`l7r_os::tooling_home`), so
+// Every tree on the host shares the one copy, `source-archive/` in the tooling home of the main checkout (`karo_os::tooling_home`), so
 // that no tree needs a clone of its own. It is written and pushed under the lock `source-archive.lock` beside it, and pushed straight to
 // GitHub. The access token reaches git as `GIT_CONFIG_*` environment entries, so that it never stands on a command line, in a file or
 // in a log.
@@ -46,8 +46,8 @@ pub fn git_env(token: &str) -> Vec<(String, String)> {
 #[must_use]
 pub fn token(root: &Path) -> String {
     token_from(
-        &l7r_os::kept_build::launcher(&l7r_gate_core::record::repo::tree_of(root)),
-        &l7r_gate_core::record::repo::mirror_of(root),
+        &karo_os::kept_build::launcher(&karo_gate_core::record::repo::tree_of(root)),
+        &karo_gate_core::record::repo::mirror_of(root),
     )
 }
 
@@ -60,7 +60,7 @@ pub fn token_from(gate: &Path, mirror: &Path) -> String {
         .output()
         .map_or_else(
             |_| String::new(),
-            |o| l7r_text::py_text::strip(&String::from_utf8_lossy(&o.stdout)).to_owned(),
+            |o| karo_text::py_text::strip(&String::from_utf8_lossy(&o.stdout)).to_owned(),
         )
 }
 
@@ -106,7 +106,7 @@ impl Archive {
     // The lock file cannot be made, or the lock is not had in time.
     pub fn locked(&self, timeout: f64) -> Result<std::fs::File> {
         let at = self.home.join(LOCK);
-        match l7r_os::tool::flock_within(&at, timeout) {
+        match karo_os::tool::flock_within(&at, timeout) {
             Ok(Some(f)) => Ok(f),
             Ok(None) => Err(Error::new(
                 "TimeoutError",
@@ -136,7 +136,7 @@ impl Archive {
         let dir = self.dir.to_string_lossy().into_owned();
         let mut all = vec!["-C", dir.as_str()];
         all.extend_from_slice(args);
-        let out = l7r_os::spawn::output(&mut self.command(&all))
+        let out = karo_os::spawn::output(&mut self.command(&all))
             .map_err(|e| os_error(&e, Path::new("git")))?;
         if check && !out.status.success() {
             return Err(Error::new(
@@ -168,14 +168,15 @@ impl Archive {
         std::fs::create_dir_all(up).map_err(|e| os_error(&e, up))?;
         let dir = self.dir.to_string_lossy().into_owned();
         let mut clone = self.command(&["clone", "-q", &self.remote, &dir]);
-        let done = l7r_os::spawn::output(&mut clone).map_err(|e| os_error(&e, Path::new("git")))?;
+        let done =
+            karo_os::spawn::output(&mut clone).map_err(|e| os_error(&e, Path::new("git")))?;
         if !done.status.success() {
             let said = String::from_utf8_lossy(&done.stderr);
             return Err(Error::new(
                 "RuntimeError",
                 format!(
                     "could not clone the archive: {}",
-                    first_chars(l7r_text::py_text::strip(&said), 300)
+                    first_chars(karo_text::py_text::strip(&said), 300)
                 ),
             ));
         }
@@ -196,7 +197,7 @@ impl Archive {
     pub fn unpushed(&self) -> u64 {
         std::fs::read_to_string(self.home.join(UNPUSHED))
             .ok()
-            .and_then(|t| l7r_text::py_text::strip(&t).parse().ok())
+            .and_then(|t| karo_text::py_text::strip(&t).parse().ok())
             .unwrap_or(0)
     }
 
@@ -289,7 +290,7 @@ impl Archive {
         let done = self.git(&["-c", &buffer, "push", "-q", "origin", "HEAD:main"], false)?;
         if !done.status.success() {
             let said = String::from_utf8_lossy(&done.stderr);
-            let said = first_chars(l7r_text::py_text::strip(&said), 300);
+            let said = first_chars(karo_text::py_text::strip(&said), 300);
             return Ok(if said.is_empty() {
                 format!("git push exited {}", done.status.code().unwrap_or(-1))
             } else {
@@ -352,7 +353,7 @@ pub fn first_chars(text: &str, n: usize) -> String {
 
 // A timeout as the message prints it, with no `.0` after a whole number.
 fn py_g(x: f64) -> String {
-    l7r_text::pyjson::py_float(x)
+    karo_text::pyjson::py_float(x)
         .trim_end_matches(".0")
         .to_owned()
 }
@@ -361,7 +362,7 @@ fn py_g(x: f64) -> String {
 fn py_list(items: &[&str]) -> String {
     let inner: Vec<String> = items
         .iter()
-        .map(|s| l7r_text::pyjson::value_repr(&serde_json::json!(s)))
+        .map(|s| karo_text::pyjson::value_repr(&serde_json::json!(s)))
         .collect();
     format!("[{}]", inner.join(", "))
 }

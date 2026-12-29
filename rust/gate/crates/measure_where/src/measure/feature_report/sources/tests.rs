@@ -47,22 +47,22 @@ fn the_commits_their_lines_and_their_gates_are_read() {
     assert_eq!(g.items().len(), 3);
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 1);
     // what the run log's reader skips, and what it gives an error on
-    put(&d, ".git/l7r-records/run-log/bad.json", "not json");
-    std::fs::write(d.join(".git/l7r-records/run-log/latin.json"), b"\xff").unwrap();
-    std::fs::create_dir_all(d.join(".git/l7r-records/run-log/dir.json")).unwrap();
+    put(&d, ".git/karo-records/run-log/bad.json", "not json");
+    std::fs::write(d.join(".git/karo-records/run-log/latin.json"), b"\xff").unwrap();
+    std::fs::create_dir_all(d.join(".git/karo-records/run-log/dir.json")).unwrap();
     put(
         &d,
-        ".git/l7r-records/run-log/n.json",
+        ".git/karo-records/run-log/n.json",
         &json!({"target": "done", "commit": null, "utc": "2026-11-01T08:00:00Z", "result": null})
             .to_string(),
     );
     std::os::unix::fs::symlink(
-        d.join(".git/l7r-records/run-log/m"),
-        d.join(".git/l7r-records/run-log/linked"),
+        d.join(".git/karo-records/run-log/m"),
+        d.join(".git/karo-records/run-log/linked"),
     )
     .unwrap();
     assert_eq!(gates(&d, &set, "", "").unwrap().items().len(), 3);
-    put(&d, ".git/l7r-records/run-log/list.json", "[1]");
+    put(&d, ".git/karo-records/run-log/list.json", "[1]");
     assert!(gates(&d, &set, "", "")
         .unwrap_err()
         .starts_with("AttributeError"));
@@ -150,7 +150,7 @@ fn the_spec_tasks_and_starts_are_read() {
     );
     // once the archive is split its parts count too, and a tick that wrote a new part is found there
     let s = d.join("specs/open/features/901-s");
-    l7r_records::features::archive::fold(&s, true).unwrap();
+    karo_records::features::archive::fold(&s, true).unwrap();
     git(&d, "2026-11-01T14:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T14:00:00Z", &["commit", "-qm", "901 split"]);
     assert_eq!(tasks_done(&s).unwrap(), (3, 4));
@@ -161,7 +161,7 @@ fn the_spec_tasks_and_starts_are_read() {
     );
     std::fs::remove_file(d.join(own("T04"))).unwrap();
     put(&d, "specs/open/features/901-s/tasks-done.md", "- [x] T04\n");
-    l7r_records::features::archive::fold(&s, false).unwrap();
+    karo_records::features::archive::fold(&s, false).unwrap();
     git(&d, "2026-11-01T15:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T15:00:00Z", &["commit", "-qm", "901 T04"]);
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 4);
@@ -255,7 +255,7 @@ fn blocked_reviews_are_counted_from_the_record_outside_git() {
     let set = HashSet::new();
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 0);
     let rows = json!({"block_reviews": [{"verdict": "BLOCKED"}, {"verdict": "CLEAR"}, {"verdict": "BLOCKED"}]});
-    put(&d, ".git/l7r-plan-reviews/901-s.json", &rows.to_string());
+    put(&d, ".git/karo-plan-reviews/901-s.json", &rows.to_string());
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 2);
     // and the rounds of closed tasks cut out of the record into its archived parts
     let part = "specs/open/features/901-s/archive/plan-review/001-T1-T2.json";

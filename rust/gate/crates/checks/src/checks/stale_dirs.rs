@@ -5,7 +5,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::WORKTREES;
+use karo_text::layout::WORKTREES;
 
 use super::Outcome;
 
@@ -41,7 +41,7 @@ fn scan(dir: &Path, found: &mut Vec<PathBuf>) {
 // Those of the importable trees, the project's data folder and `tests/`.
 fn stale_dirs(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
-    for tree in l7r_text::data_dir::dir().into_iter().chain(["tests"]) {
+    for tree in karo_text::data_dir::dir().into_iter().chain(["tests"]) {
         scan(&root.join(tree), &mut found);
     }
     found
@@ -79,7 +79,7 @@ fn report(left: &[PathBuf], root: &Path) -> String {
     for p in left {
         let _ = writeln!(out, "    rm -rf {}", relative(p, root));
     }
-    out += "\n(l7r-gate check stale-dirs: these hold more than bytecode, so they are left for a person)\n\n";
+    out += "\n(karo-gate check stale-dirs: these hold more than bytecode, so they are left for a person)\n\n";
     out
 }
 
@@ -113,12 +113,12 @@ fn selftest() -> Outcome {
     let put = |rel: &str| {
         let _ = std::fs::write(root.join(rel), "x");
     };
-    mk(l7r_text::data_dir::path("gone/__pycache__"));
-    put(l7r_text::data_dir::path(
+    mk(karo_text::data_dir::path("gone/__pycache__"));
+    put(karo_text::data_dir::path(
         "gone/__pycache__/mod.cpython-314.pyc",
     ));
-    mk(l7r_text::data_dir::path("alive/__pycache__"));
-    put(l7r_text::data_dir::path("alive/mod.py"));
+    mk(karo_text::data_dir::path("alive/__pycache__"));
+    put(karo_text::data_dir::path("alive/mod.py"));
     mk("tests/data");
     put("tests/data/fixture.json");
     mk("pool/leftover/__pycache__");
@@ -128,13 +128,13 @@ fn selftest() -> Outcome {
         .collect();
     let _ = std::fs::remove_dir_all(&root);
     Outcome::selftest(
-        got == [l7r_text::data_dir::path("gone")],
+        got == [karo_text::data_dir::path("gone")],
         "check-stale-dirs: selftest ok (stale fires; a real package, a data dir and a non-importable tree all pass)\n",
         format!("check-stale-dirs: SELFTEST FAILED - expected exactly the stale dir, got {got:?}\n"),
     )
 }
 
-// `l7r-gate check stale-dirs [ROOT] | --selftest`.
+// `karo-gate check stale-dirs [ROOT] | --selftest`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
@@ -145,7 +145,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
 // The check as a scan of the tree (`tree_scans.rs`): one that holds nothing but bytecode is removed, any other is a problem.
 pub(super) fn over(root: &Path) -> Vec<String> {
     let said = check(root);
-    l7r_gate_tree::scans::told(Ok::<_, String>((said.code, said.stdout)))
+    karo_gate_tree::scans::told(Ok::<_, String>((said.code, said.stdout)))
 }
 
 #[cfg(test)]

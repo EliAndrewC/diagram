@@ -84,7 +84,7 @@ pub fn lane(
         // the row waits for the push: the line says what the fetch brought
         let outcome = row
             .get("held")
-            .map_or_else(String::new, l7r_text::pyjson::py_str);
+            .map_or_else(String::new, karo_text::pyjson::py_str);
         (how.say)(&format!("{outcome:26} {url}"));
         out.push(row);
         if store.unpushed() >= PUSH_EVERY {

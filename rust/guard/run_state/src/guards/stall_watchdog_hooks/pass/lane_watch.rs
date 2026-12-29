@@ -1,6 +1,6 @@
 // THE LANE'S WATCHDOG WATCHED FROM OUTSIDE EVERY SESSION. `make watchdog` tells the coordinating session that the lane is stuck, and only
 // that session starts it: while it is down nobody hears of a stuck lane, and nothing says that it is down. This loop outlives every
-// session, so each pass asks whether the watchdog runs (`l7r_lane::lane_wake::watchdog::down`). Down over ten minutes while a runner of
+// session, so each pass asks whether the watchdog runs (`karo_lane::lane_wake::watchdog::down`). Down over ten minutes while a runner of
 // the lane lives, it is
 // - STARTED, a stand-in that watches till a session's own takes over, at every pass that finds it down - never over a `make
 //   watchdog-stop` that stands, whose line names the stop and its time;
@@ -13,22 +13,22 @@ use std::process::{Command, Stdio};
 use serde_json::json;
 
 use super::{whole, Paths};
-use l7r_lane::{lane_wake::watchdog, lane_wake::WATCHDOG_LOCK};
-use l7r_lane_facts::runner::lock_held;
-use l7r_text::layout::{common_dir, Layout};
+use karo_lane::{lane_wake::watchdog, lane_wake::WATCHDOG_LOCK};
+use karo_lane_facts::runner::lock_held;
+use karo_text::layout::{common_dir, Layout};
 
 // The variables of the session whose prompt started this loop, taken off the stand-in: it is no session's.
 const SESSIONS: [&str; 3] = [
     "CLAUDE_CODE_SESSION_ID",
     "CLAUDE_CODE_CHILD_SESSION",
-    l7r_lane_facts::agent::ENV,
+    karo_lane_facts::agent::ENV,
 ];
 
 // The stand-in started in the coordinator's tree, detached; whether it could be.
 // PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 fn start(p: &Paths, common: &Path) -> bool {
     let tree = Layout::from_common(common).coordinator();
-    let own = l7r_os::kept_build::launcher(&tree);
+    let own = karo_os::kept_build::launcher(&tree);
     let gate = p.lane_gate.as_deref().unwrap_or(&own);
     let mut c = Command::new("setsid");
     c.arg("-f")
@@ -37,13 +37,13 @@ fn start(p: &Paths, common: &Path) -> bool {
         .current_dir(&tree)
         // develop's shared tools, with no build: a start that stood in line for a compile of the tree's own tools would leave the
         // watchdog down for as long as the line lasts
-        .env("L7R_GATE_TOOLS", "1")
-        .env("L7R_GATE_STALE_OK", "1")
+        .env("KARO_GATE_TOOLS", "1")
+        .env("KARO_GATE_STALE_OK", "1")
         .env(watchdog::UNATTENDED_VAR, "1")
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    l7r_os::kept_build::serve(&mut c, &tree);
+    karo_os::kept_build::serve(&mut c, &tree);
     for v in SESSIONS {
         c.env_remove(v);
     }
@@ -53,7 +53,7 @@ fn start(p: &Paths, common: &Path) -> bool {
 // What is said of a watchdog down `d` at `now`, and the stand-in started where no stop stands; a dry pass starts none.
 fn act(p: &Paths, common: &Path, now: f64, d: &watchdog::Down) -> String {
     let minutes = whole(now - d.since) / 60;
-    let utc = |t: f64| l7r_os::iso::utc(whole(t));
+    let utc = |t: f64| karo_os::iso::utc(whole(t));
     if let Some((why, at)) = &d.stop {
         return format!(
             "the lane's watchdog has been down {minutes} minutes while the lane runs: make watchdog-stop stopped it at {} ({why}) - \
@@ -79,7 +79,7 @@ fn act(p: &Paths, common: &Path, now: f64, d: &watchdog::Down) -> String {
 // PROCESS: `STALLED_SESSION_MARKED.lane_watchdog_watched`
 pub(super) fn line(p: &Paths, now: f64) -> Option<String> {
     let common = common_dir(&p.mirror)?;
-    if !l7r_text::names::lane_dir(&common).is_dir() {
+    if !karo_text::names::lane_dir(&common).is_dir() {
         return None;
     }
     let (up, said) = watchdog::seen(&common);
@@ -98,9 +98,9 @@ pub(super) fn line(p: &Paths, now: f64) -> Option<String> {
         return None;
     }
     let owed = json!({"line": format!("lane: {line}")});
-    let at = l7r_os::iso::utc(whole(now));
+    let at = karo_os::iso::utc(whole(now));
     // said only once it is on the log: a line that could not be written is tried again at the next pass
-    if l7r_lane::lane_log::write::append(&common, &at, "owed", &owed).is_ok() {
+    if karo_lane::lane_log::write::append(&common, &at, "owed", &owed).is_ok() {
         watchdog::see(&common, up, Some(now));
     }
     Some(format!("{at} {line}"))

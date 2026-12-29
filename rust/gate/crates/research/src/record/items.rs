@@ -18,8 +18,8 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_maps_record::pages::words;
-use l7r_os::html_text::unescape;
+use karo_maps_record::pages::words;
+use karo_os::html_text::unescape;
 
 use crate::re;
 

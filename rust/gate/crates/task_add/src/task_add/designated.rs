@@ -1,14 +1,14 @@
-// A FILING UNDER THE DESIGNATED WORK (`make designate`, `l7r_lane::pool_hold::designated`): what puts the task in is written down as it is
+// A FILING UNDER THE DESIGNATED WORK (`make designate`, `karo_lane::pool_hold::designated`): what puts the task in is written down as it is
 // filed, and whether it is in is said. A filing the policy ranks `[blocking]` is a new showstopper; a bug of the status line
 // is in by itself too; one from the tree of a lane repair or a batch's fix-up is come of a repair; any other is in where a
 // task it came of is in, or its own feature is. What it came of are the tasks its tree holds, and those that `OF="530 T09"` names: a follow-up's parent, or the member it is needed for.
 
 use std::path::Path;
 
-use l7r_lane::class_tags::status_line;
-use l7r_lane::pool_hold::designated::{filed, read, OF_REPAIR, SHOWSTOPPER, STATUS_LINE};
-use l7r_queue::builder_queue::policy::{designated, ranks_blocking};
-use l7r_queue::handout::idle::outside::of_repair;
+use karo_lane::class_tags::status_line;
+use karo_lane::pool_hold::designated::{filed, read, OF_REPAIR, SHOWSTOPPER, STATUS_LINE};
+use karo_queue::builder_queue::policy::{designated, ranks_blocking};
+use karo_queue::handout::idle::outside::of_repair;
 
 use super::{reply, Env, Reply};
 
@@ -44,7 +44,7 @@ pub(crate) fn marked(
     parents: &[String],
 ) -> Result<String, String> {
     // PROCESS: WORK_PRICED_BEFORE_START.spend_beside_share
-    l7r_lane::pool_hold::came_of::record(common, name, parents)?;
+    karo_lane::pool_hold::came_of::record(common, name, parents)?;
     if read(common).is_none() {
         return Ok(String::new());
     }

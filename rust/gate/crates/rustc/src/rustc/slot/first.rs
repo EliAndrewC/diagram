@@ -1,22 +1,22 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait
 // A PRIORITIZED TASK'S BUILD GOES FIRST: a long build of a pool tree held by one of the first names of the priority
-// (`l7r_lane::pool_hold::first`) takes its first token ahead of every other long build, as a builder's gate build does (`pool.rs`). It
+// (`karo_lane::pool_hold::first`) takes its first token ahead of every other long build, as a builder's gate build does (`pool.rs`). It
 // takes none kept for promotion and gives way to a critical build and a short one as any long build does, and past its first token it
 // grows as any build does.
 //
-// Each run reads it for itself at its start, from the pool's registry, so it ends with the tree's hold. The shell's tool builds ask the same rule through `l7r-rust first` ([`STEP`]; `build-slot.sh`'s
+// Each run reads it for itself at its start, from the pool's registry, so it ends with the tree's hold. The shell's tool builds ask the same rule through `karo-rust first` ([`STEP`]; `build-slot.sh`'s
 // `build_slot_critical_of`).
 //
-// Its back-out is the gate build's own: `echo off > ~/.cache/l7r-build-slots/gate-first`, or `L7R_BUILD_GATE_FIRST=off` on one run.
+// Its back-out is the gate build's own: `echo off > ~/.cache/karo-build-slots/gate-first`, or `KARO_BUILD_GATE_FIRST=off` on one run.
 
 use std::path::Path;
 
 use crate::Reply;
 
-// `l7r-rust first`: exit 0 where the tree is held by a task that goes first, 1 where not.
+// `karo-rust first`: exit 0 where the tree is held by a task that goes first, 1 where not.
 pub(in crate::rustc) const STEP: &str = "first";
 // The back-out's knob, and its file beside the slots; `build-slot.sh` names the same.
-pub(in crate::rustc) const KNOB: &str = "L7R_BUILD_GATE_FIRST";
+pub(in crate::rustc) const KNOB: &str = "KARO_BUILD_GATE_FIRST";
 pub(in crate::rustc) const FILE: &str = "gate-first";
 
 pub(in crate::rustc) fn answer(tree: &Path) -> Reply {
@@ -28,8 +28,8 @@ pub(in crate::rustc) fn answer(tree: &Path) -> Reply {
 }
 
 fn held(tree: &Path) -> bool {
-    l7r_text::layout::common_dir(tree)
-        .is_some_and(|common| l7r_lane::pool_hold::first::held(&common, tree))
+    karo_text::layout::common_dir(tree)
+        .is_some_and(|common| karo_lane::pool_hold::first::held(&common, tree))
 }
 
 // Whether a run in `tree` goes first, its tokens under `dir` and its environment read through `env`.

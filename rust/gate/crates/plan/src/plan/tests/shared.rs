@@ -4,7 +4,7 @@
 use super::super::status::judged;
 use super::super::{tick_gate, tick_gate_in, Shared};
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 
 // Three asks through one [`Shared`] judge the plan once and answer as three asks alone; a [`Shared`] made after the plan changed judges it
 // again.

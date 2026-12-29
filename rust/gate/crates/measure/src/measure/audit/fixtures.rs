@@ -68,7 +68,7 @@ fn feature_like(name: &str) -> bool {
 fn named(guard: &str, detail: &str) -> Option<String> {
     let name = match guard {
         // its directory's path, in either layout of `specs/`
-        "plan-gate" => l7r_records::features::lookup::read(detail)
+        "plan-gate" => karo_records::features::lookup::read(detail)
             .filter(|r| r.file.is_empty() && !detail.contains(' '))
             .map(|r| r.unit.name())
             .or_else(|| detail.split_once(": ").map(|(head, _)| head))?,
@@ -166,7 +166,7 @@ impl LeftOut {
             return false;
         };
         let root = specs.parent().unwrap_or(specs);
-        if !specs.is_dir() || l7r_records::features::lookup::dir_named(root, &slug).is_some() {
+        if !specs.is_dir() || karo_records::features::lookup::dir_named(root, &slug).is_some() {
             return false;
         }
         tally(

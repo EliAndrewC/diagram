@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_gate_cohort::make_docs;
+use karo_gate_cohort::make_docs;
 
 // The line the hand-in's reply carries where the page was regenerated.
 pub const SAID: &str =
@@ -17,7 +17,7 @@ pub const SAID: &str =
 // is left to the checks that read the page.
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in
 pub(super) fn regenerated(tree: &Path, staged: &[String]) -> &'static str {
-    if !staged.iter().any(|p| l7r_text::makefile::holds(p)) || make_docs::check(tree).code == 0 {
+    if !staged.iter().any(|p| karo_text::makefile::holds(p)) || make_docs::check(tree).code == 0 {
         return "";
     }
     if make_docs::write(tree).code == 0 {

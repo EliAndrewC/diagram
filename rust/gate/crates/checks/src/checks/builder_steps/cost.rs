@@ -7,10 +7,10 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::call_time::{builders_calls, no_step, span, step, text, Runs, MAKES};
-use l7r_lane_facts::machine_load;
-use l7r_os::iso::{parse, utc};
-use l7r_text::names::LANE_DIR;
+use karo_lane_facts::call_time::{builders_calls, no_step, span, step, text, Runs, MAKES};
+use karo_lane_facts::machine_load;
+use karo_os::iso::{parse, utc};
+use karo_text::names::LANE_DIR;
 use serde_json::{json, Value};
 
 use super::list::{commands, memory_stated, minutes, name, runs, waited, words};
@@ -70,7 +70,7 @@ impl Took {
 //
 // A root in no git repository.
 pub(super) fn common(root: &Path) -> Result<PathBuf, String> {
-    l7r_gate_core::codeid::common_git_dir(root)
+    karo_gate_core::codeid::common_git_dir(root)
         .ok_or_else(|| format!("{} is in no git repository\n", root.display()))
 }
 
@@ -115,7 +115,7 @@ fn at(stamp: &str) -> f64 {
 // The bytes each task's tree held, by the second sampled.
 fn memory(common: &Path, day: &str) -> BTreeMap<i64, Value> {
     let samples = lines(
-        &common.join("l7r-events/samples"),
+        &common.join("karo-events/samples"),
         day,
         &|f| f.starts_with("mem-samples"),
         &|t| t.contains(day),
@@ -176,7 +176,7 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
             && t.contains("\"make\":\"")
     };
     let read = lines(
-        &common.join("l7r-events"),
+        &common.join("karo-events"),
         day,
         &|f| f.ends_with(".jsonl"),
         &keeps,
@@ -531,7 +531,7 @@ pub(super) fn tell(root: &Path, rows: &[Value], now: &str) -> Result<String, Str
     // read only where something is told: two days' samples take a second
     let line = line.map(|l| format!("{l}. {}", busy(&common, before)));
     if let Some(line) = &line {
-        l7r_lane::lane_log::write::append(
+        karo_lane::lane_log::write::append(
             &common,
             now,
             "owed",

@@ -48,7 +48,7 @@ written; the length is held by a check that reads the text the guard suites rend
   with no reason given (history.md's entry on them). The rule covers what reaches a session unasked - a hook's message, and a
   gate command's report a hook quotes, as ledger-owed's and the stale-term list are; a command a session runs by hand (`make
   stale-terms`, `make attempts`, `make ledger-owed`) is the rest the cap names, so it prints every item. The rest is named by a
-  command that prints it; where no command lists it, every item is written to `<git common dir>/l7r-lists/<key>.txt`, keyed by
+  command that prints it; where no command lists it, every item is written to `<git common dir>/karo-lists/<key>.txt`, keyed by
   the items' SHA-256 so two sessions writing one list write one file, and the message names its `cat`; where that file cannot be
   written, every item is said, since a `cat` of no file would lose the rest. An item is never cut, since it may end in its own
   fix command. A cap that would not shorten the list says every item, since it would only hide them. The pop-ups' batch refusal

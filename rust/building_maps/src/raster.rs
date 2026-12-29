@@ -16,9 +16,9 @@
 use std::sync::{Condvar, LazyLock, Mutex};
 
 use fancy_regex::Regex;
+use karo_os::html_text::unescape;
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::Error;
-use l7r_os::html_text::unescape;
 
 use crate::py::{fmt_g, max, min};
 
@@ -304,7 +304,7 @@ pub fn tile_count(vb: Viewbox, r: f64) -> Result<i64, Error> {
             "ValueError",
             format!(
                 "expected a nonnegative input, got {}",
-                l7r_text::pyjson::py_float(area)
+                karo_text::pyjson::py_float(area)
             ),
         ));
     }
@@ -533,7 +533,7 @@ impl Host {
             render::png(&doc, args)?
         };
         if let Some(log) = &self.log {
-            let hex = l7r_base::sha256::hex;
+            let hex = karo_base::sha256::hex;
             let row = (hex(doc.as_bytes()), args.to_vec(), hex(&png));
             log.lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)

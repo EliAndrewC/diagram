@@ -2,7 +2,7 @@
 // landing's tick checks would guard a tick no landing makes, and one open round-arbiter fix would hold every hand-in of its
 // feature.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::*;
 
@@ -23,7 +23,7 @@ fn open_fix(fx: &Fx) {
 fn a_lane_batch_lands_past_an_open_fix() {
     let mut fx = fx("untick-lane-fix");
     open_fix(&fx);
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_LANE_BATCH", "449-1")]);
     assert_eq!(land(&fx), Ok(0), "{:?}", fx.said());
     let (out, err) = fx.said();
     assert!(!err.contains("tooling fix is open"), "{err}");
@@ -52,9 +52,9 @@ fn a_hand_landing_still_asks_the_tick_s_checks() {
 fn a_lane_batch_s_first_pass_asks_no_tick_check() {
     let mut fx = fx("untick-first-pass");
     let d = fx.root.join("specs/open/features/449-x");
-    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/449-x", &["T3 three"]);
+    karo_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/449-x", &["T3 three"]);
     open_fix(&fx);
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_LANE_BATCH", "449-1")]);
     let stops = fx
         .land
         .cheap_refusals(

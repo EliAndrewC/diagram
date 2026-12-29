@@ -1,7 +1,7 @@
 // The settings that differ between the coordinator's tree's record and `staging`'s: made here, made there, and the cases said by nothing.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::repo;
 
 use super::{said, STAGING, SWITCHES};
 
@@ -17,7 +17,7 @@ fn record(pairs: &[(&str, &str)]) -> String {
 fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it() {
     let dir = repo("tiers-off-staging");
     let common = dir.path().join(".git");
-    let tree = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let tree = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let commit = |text: &str| {
         put(&tree, RECORD, text);
         git(&tree, &["add", "-A"]);

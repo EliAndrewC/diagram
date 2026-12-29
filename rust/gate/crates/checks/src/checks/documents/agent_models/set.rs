@@ -14,9 +14,9 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git_show;
-use l7r_gate_core::Reply;
-use l7r_lane_facts::knobs::{clone_of, common_of, value};
+use karo_gate_core::record::repo::git_show;
+use karo_gate_core::Reply;
+use karo_lane_facts::knobs::{clone_of, common_of, value};
 
 use super::rows::{self, Row, Rows, FILE, LIVE, NO, SESSION, TRIAL};
 use super::BUILDER;
@@ -38,7 +38,7 @@ struct Ask<'a> {
     place: &'a str,
 }
 
-// `l7r-gate check agent-models [show <agent> | set <agent> <model> <effort> <why> <tried> <where>]`, on the day `today`.
+// `karo-gate check agent-models [show <agent> | set <agent> <model> <effort> <why> <tried> <where>]`, on the day `today`.
 pub(in crate::checks) fn cli(words: &[String], root: &Path, today: &str) -> Reply {
     let words: Vec<&str> = words.iter().map(|w| w.trim()).collect();
     let said = match words.as_slice() {

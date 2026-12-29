@@ -1,13 +1,13 @@
 // THE COMMIT A BUILDER'S DELTA IS READ FROM: the tree's own start where the pool's registry records one ([`own_start`]),
 // else develop's merge base with HEAD. A tree can be taken on staging's tip past develop, and read from develop's merge base other
-// tasks' staged work would count as its own. `l7r-gate rust base` prints the commit for `make builder-checks`, which hands it as
-// `L7R_DELTA_BASE` to its checks that read a delta, and `test --reaching` reads it here ([`base_of`]).
+// tasks' staged work would count as its own. `karo-gate rust base` prints the commit for `make builder-checks`, which hands it as
+// `KARO_DELTA_BASE` to its checks that read a delta, and `test --reaching` reads it here ([`base_of`]).
 
 use std::path::Path;
 
-use l7r_gate_comments::comment_form::only::work_base;
+use karo_gate_comments::comment_form::only::work_base;
 
-// The step's name: `l7r-gate rust base`.
+// The step's name: `karo-gate rust base`.
 pub(super) const STEP: &str = "base";
 
 // The commit a held pool tree's work is read from, none for a tree the pool's registry records no start for (the coordinator's, or one
@@ -15,7 +15,7 @@ pub(super) const STEP: &str = "base";
 // merge base, it would count the staged work of other tasks as its own. While a hand-in of the tree stands stopped, the commit is its
 // HEAD, where that hand-in put it (`only::work_base`, shared with the hand-in).
 pub(super) fn own_start(root: &Path) -> Option<String> {
-    let common = l7r_gate_core::codeid::common_git_dir(root)?;
+    let common = karo_gate_core::codeid::common_git_dir(root)?;
     work_base(&common, root)
 }
 
@@ -42,7 +42,7 @@ pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
     if !args.is_empty() {
         return crate::Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-gate rust base - prints the commit the tree's delta is read from: its own start in the builder pool, else develop's merge base with HEAD (490 T43)\n".to_owned(),
+            stderr: "usage: karo-gate rust base - prints the commit the tree's delta is read from: its own start in the builder pool, else develop's merge base with HEAD (490 T43)\n".to_owned(),
             code: 2,
         };
     }

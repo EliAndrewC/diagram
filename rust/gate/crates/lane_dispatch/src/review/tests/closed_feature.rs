@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
-use l7r_gate_reviews::reviews::tier_review::{self, Change};
+use karo_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_reviews::reviews::tier_review::{self, Change};
 
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.closed_to_standalone.
 #[test]

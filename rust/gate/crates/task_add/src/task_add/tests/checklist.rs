@@ -1,8 +1,8 @@
 // `make task-add` asks the filing checklist's first three questions of a measurement task and of a `docs` one as it is filed: such
 // a task lands no code, and the checklist takes the place of a plan review.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::own_file::{file, refused, KIND};
 use super::questions::{laid, text};
@@ -134,7 +134,7 @@ fn a_measurement_is_asked_its_list_and_no_filing_checklist() {
     assert!(filed.contains("### S1 Questions: Measurement, quick count"));
     // nothing is answered yet: the whole section is the stub
     let section = filed.split_once("\n---\n").unwrap().1;
-    let left = l7r_gate_plan::plan::template::without_stub(section, "S1").unwrap();
+    let left = karo_gate_plan::plan::template::without_stub(section, "S1").unwrap();
     assert_eq!(left.map(|l| l.trim().to_owned()), Some(String::new()));
     // a rule's text lands no code and has no such list
     let rule = [docs, ("TASK_TYPE", "Rule text"), ("TASK_SORT", "changed")];

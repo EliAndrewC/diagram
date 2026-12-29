@@ -10,8 +10,8 @@ fn put(root: &Path, file: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-deps-{tag}"));
+fn tree(tag: &str) -> karo_os::tempdir::TempDir {
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-deps-{tag}"));
     for (file, text) in [
         (
             "scripts/hooks/a-hooks.sh",
@@ -46,7 +46,7 @@ fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
         ("tests/hooks/fixtures/deep.sh", "echo\n"),
         (
             "tests/hooks/rusty-hooks.sh",
-            "exec l7r-guard --only rusty\n",
+            "exec karo-guard --only rusty\n",
         ),
         ("scripts/hooks/lib/commented-hooks.sh", "# only comments\n"),
         ("tests/hooks/dup-hooks.sh", "echo link\n"),
@@ -165,7 +165,7 @@ fn a_name_kept_twice_is_one_entry_with_its_last_path() {
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_suite_that_drives_the_rust_guard_is_keyed_by_its_sources() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree("rust");
     let t = Tree::at(&root);
     let inputs = t.rust_inputs("rusty-hooks.sh");
@@ -180,8 +180,8 @@ fn a_suite_that_drives_the_rust_guard_is_keyed_by_its_sources() {
     assert_ne!(after, before);
     // the project's own guards, a program that the guard starts, and each library they judge by
     let mut last = after;
-    assert!(l7r_paths::guard_files::own_folders().count() > 1);
-    for own in l7r_paths::guard_files::own_folders() {
+    assert!(karo_paths::guard_files::own_folders().count() > 1);
+    for own in karo_paths::guard_files::own_folders() {
         put(&root, &format!("{own}/src/a.rs"), "fn b() {}\n");
         let moved = Tree::at(&root).key_for("rusty-hooks.sh");
         assert_ne!(moved, last, "{own}");
@@ -327,13 +327,13 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
     // .py and .txt files, so the registry and the extensionless hook launcher must be held besides
     let root = tree("held-all");
     put(&root, "rust/gate/crates/checks/tool-registry.json", "{}\n");
-    put(&root, "scripts/hooks/l7r-hook", "#!/bin/sh\n");
+    put(&root, "scripts/hooks/karo-hook", "#!/bin/sh\n");
     put(&root, "scripts/hooks/lib/__pycache__/x.pyc", "stale\n");
     let t = Tree::at(&root);
     let held = t.deps_for("sync-with-main.sh");
     assert!(
         names(&held, "rust/gate/crates/checks/tool-registry.json")
-            && names(&held, "scripts/hooks/l7r-hook")
+            && names(&held, "scripts/hooks/karo-hook")
     );
     assert!(!held.iter().any(|d| d.contains("__pycache__")));
     assert!(!names(
@@ -354,7 +354,7 @@ fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
 #[test]
 fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_fails() {
     let check = |root: &Path| answer(&Tree::at(root), &strings(&["--check"]));
-    let bare = l7r_os::tempdir::TempDir::new("guard-deps-check-bare");
+    let bare = karo_os::tempdir::TempDir::new("guard-deps-check-bare");
     let said = check(&bare);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     for part in [
@@ -362,8 +362,8 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
         "sync-with-main.sh: it is held to 2 files",
         "claims-gate.sh: its dependencies do not hold guardlog.sh",
         "claims-gate.sh: it is held to 2 of the 0 files indexed",
-        "test-l7r-gate.6.sh: it is held to",
-        "l7r-guard.sh: its suite drives the guard and is keyed by none",
+        "test-karo-gate.6.sh: it is held to",
+        "karo-guard.sh: its suite drives the guard and is keyed by none",
         "the most widely shared helper: 0 of the 0 suites reach it",
         "guardlog.sh: 0 of the 0 suites reach it",
     ] {
@@ -374,7 +374,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
         put(&root, &format!("scripts/pages/p{n}.sh"), "echo\n");
     }
     for (file, text) in [
-        ("scripts/gates/l7r-gate.sh", "echo\n"),
+        ("scripts/gates/karo-gate.sh", "echo\n"),
         ("rust/gate/crates/checks/tool-registry.json", "{}\n"),
         (".tooling/affects.json", "{}\n"),
         (
@@ -384,7 +384,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
         ("scripts/gates/claims-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
         ("scripts/hooks/record-edit-hooks.sh", ". lib/guardlog.sh\n"),
         ("tests/hooks/test-record-edit-hooks.sh", "echo\n"),
-        ("scripts/hooks/l7r-guard.sh", "exec l7r-guard \"$@\"\n"),
+        ("scripts/hooks/karo-guard.sh", "exec karo-guard \"$@\"\n"),
     ] {
         put(&root, file, text);
     }

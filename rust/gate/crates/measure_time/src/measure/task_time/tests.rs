@@ -28,8 +28,8 @@ pub(super) fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-pub(super) fn world() -> (l7r_os::tempdir::TempDir, String) {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-time");
+pub(super) fn world() -> (karo_os::tempdir::TempDir, String) {
+    let d = karo_gate_core::ci::fixtures::no_repo("task-time");
     let (stream, mut aside, _) = day();
     let end = |t: &str, tasks: &[&str], landed: bool| {
         ev(
@@ -45,11 +45,11 @@ pub(super) fn world() -> (l7r_os::tempdir::TempDir, String) {
     ));
     let mut all = stream;
     all.extend(aside);
-    put(&d, "root/.git/l7r-events/451-x.jsonl", &all);
+    put(&d, "root/.git/karo-events/451-x.jsonl", &all);
     // another session under another feature, in the one store, its landing of a task numbered like this feature's
     put(
         &d,
-        "root/.git/l7r-events/449-z.jsonl",
+        "root/.git/karo-events/449-z.jsonl",
         &[
             ev(
                 &json!({"t": "2026-11-25T10:01:00Z", "sid": "s2", "ev": "UserPromptSubmit", "task": "T1"}),
@@ -350,7 +350,7 @@ fn waited_on_work_blocking_no_task_is_named_apart() {
 fn the_window_hand_ins_are_tabled_by_step() {
     let (d, root) = world();
     let projects = d.join("home");
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let hand = |step: &str, t0: &str, t1: &str| {
         json!({"t": t1, "ev": "Phase", "src": "hand-in", "step": step, "t0": t0, "t1": t1, "code": 0, "make": "builder-done",
             "task": "T1", "feature": "451-x", "sid": "s"})
@@ -392,7 +392,7 @@ fn the_window_hand_ins_are_tabled_by_step() {
 fn the_window_lint_reds_are_tabled_by_lint() {
     let (d, root) = world();
     let projects = d.join("home");
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let lint = |t1: &str, code: i32| {
         json!({"t": t1, "ev": "Phase", "src": "rust", "step": "lint", "t0": t1, "t1": t1, "code": code, "make": "rust-lint",
             "clone": "/c/a", "crates": ["rust/x"], "lints": {"similar_names": 2}})
@@ -433,7 +433,7 @@ fn the_window_lint_reds_are_tabled_by_lint() {
 fn the_coordinators_wakes_are_counted_by_kind() {
     let (d, root) = world();
     let projects = d.join("home");
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let wake = |t: &str, kind: &str, turns: u64, calls: u64| {
         json!({"t": t, "ev": "Phase", "src": "coordinator-wake", "step": kind, "t0": t, "turns": turns, "calls": calls,
             "sid": "s", "clone": "/c/a"})
@@ -473,7 +473,7 @@ fn the_coordinators_wakes_are_counted_by_kind() {
 fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     let (d, root) = world();
     let projects = d.join("home");
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let wait = |t0: &str, t1: &str| {
         json!({"t": t1, "ev": "Phase", "src": "rust", "step": "slot-wait", "t0": t0, "t1": t1, "make": "static", "sid": "s",
             "scratch": true})
@@ -515,8 +515,8 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
 // main checkout's git directory's - read once, from the resolver's common directory, however many trees reach it.
 #[test]
 fn a_layout_tree_reads_the_checkout_s_logs_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-time-layout");
-    let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
+    let d = karo_gate_core::ci::fixtures::no_repo("task-time-layout");
+    let main = std::fs::canonicalize(d.path()).unwrap().join("karo");
     let common = main.join(".git");
     let tree = |at: &Path, id: &str| {
         let gd = common.join("worktrees").join(id);
@@ -531,7 +531,7 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
     tree(&main.join(".worktrees/b1"), "b1");
     put(
         &main,
-        ".git/l7r-events/463-x.jsonl",
+        ".git/karo-events/463-x.jsonl",
         &[ev(
             &json!({"t": "2026-12-01T10:00:00Z", "sid": "s", "ev": "Stop"}),
         )],
@@ -554,7 +554,7 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
         let logs = all_logs(&root);
         assert_eq!(
             logs,
-            vec![("463-x".to_owned(), common.join("l7r-events/463-x.jsonl"))]
+            vec![("463-x".to_owned(), common.join("karo-events/463-x.jsonl"))]
         );
         assert_eq!(bases(&root), vec![root.clone()]);
         let first = starts(&root);
@@ -573,7 +573,7 @@ fn a_layout_tree_reads_the_checkout_s_logs_once() {
 fn a_link_heal_is_counted_by_task_with_its_seconds() {
     let (d, root) = world();
     let projects = d.join("home");
-    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let log = d.join("root/.git/karo-events/451-x.jsonl");
     let heal = json!({"t": "2026-11-25T10:01:00Z", "ev": "Phase", "src": "rust", "step": "link-heal",
         "t0": "2026-11-25T10:00:50Z", "t1": "2026-11-25T10:01:00Z", "make": "static", "sid": "s", "task": "T1",
         "clone": "/c/pool-a", "crates": ["rust/guard"]});

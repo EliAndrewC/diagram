@@ -1,11 +1,11 @@
 // The round arbiter's accept on one task's plan round is that task's verdict and no other's: it clears no block outside the task's
-// section, and it does write the task's own verdict, the one the tick, the push and `l7r-gate plan decided` read.
+// section, and it does write the task's own verdict, the one the tick, the push and `karo-gate plan decided` read.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::Held;
+use karo_os::tempdir::Held;
 
 use serde_json::{json, Value};
 
@@ -146,7 +146,7 @@ fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
     let got = arbiter_accept(&dir, trigger, None).unwrap();
     assert!(got.blocks.is_empty() && got.tasks.is_empty() && !got.whole);
     assert!(
-        !l7r_records::features::review_record::path(&dir).exists()
+        !karo_records::features::review_record::path(&dir).exists()
             || read(&dir).get("tasks").is_none()
     );
     // a task of this feature with no section anywhere is judged by the plan-stage review, as `plan decided` reads it: the whole
@@ -189,7 +189,7 @@ fn a_task_this_feature_does_not_hold_clears_nothing() {
             got.blocks.is_empty() && got.tasks.is_empty() && !got.whole,
             "{trigger}: {got:?}"
         );
-        assert!(!l7r_records::features::review_record::path(&dir).exists());
+        assert!(!karo_records::features::review_record::path(&dir).exists());
     }
     // ...and a task archived in tasks-done.md is still this feature's
     std::fs::write(

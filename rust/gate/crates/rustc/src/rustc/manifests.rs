@@ -1,5 +1,5 @@
 // What the checks alone read of a crate's manifest: its features and its family. What the lane reads too - the crates under `rust/`,
-// their sources, the reads they declare - is in `l7r_gate_rustc_base`, so that the lane need not build on this crate.
+// their sources, the reads they declare - is in `karo_gate_rustc_base`, so that the lane need not build on this crate.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;

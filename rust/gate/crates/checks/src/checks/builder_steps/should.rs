@@ -30,7 +30,7 @@ fn open(root: &Path, id: &str) -> bool {
     let word = !id.is_empty() && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.');
     let file = format!(":(glob)specs/open/**/{id}.md");
     let listed = |f: &str| {
-        let said = l7r_gate_core::record::repo::git_out(root, &["ls-files", "--", f]);
+        let said = karo_gate_core::record::repo::git_out(root, &["ls-files", "--", f]);
         said.lines().any(|l| !l.contains("/closed/"))
     };
     word && listed(&file)

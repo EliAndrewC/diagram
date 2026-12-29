@@ -10,9 +10,9 @@ use crate::guards::escalation_hooks::judge;
 use crate::guards::escalation_hooks::owed::{arbiter, note, remind};
 
 // A clone whose list holds an item with no date, one due and one in hand, and which owes a ruling.
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-reads-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-reads-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let row = |note: &str, when: &str| json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": when, "state": "open", "reminded": 0});
     let rows = [
@@ -21,10 +21,10 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
         row("in hand", "1970-01-01T00:00"),
     ];
     let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
-    std::fs::write(d.join(".git/l7r-owed.jsonl"), text).unwrap();
+    std::fs::write(d.join(".git/karo-owed.jsonl"), text).unwrap();
     let owed = json!({"ask:x": {"kind": "ask", "t": 1.0}});
     std::fs::write(d.join(".git/arbiter-owed.json"), owed.to_string()).unwrap();
-    l7r_text::env::set("L7R_OWED_NOW", "1000000");
+    karo_text::env::set("KARO_OWED_NOW", "1000000");
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }
@@ -73,7 +73,7 @@ fn a_prompt_takes_what_was_kept_and_reads_the_small_files_itself() {
     };
     assert!(note(&d, &held, false).unwrap().contains("#1 words"));
     std::fs::write(d.join(".git/arbiter-owed.json"), "{}").unwrap();
-    std::fs::write(d.join(".git/l7r-owed.jsonl"), "").unwrap();
+    std::fs::write(d.join(".git/karo-owed.jsonl"), "").unwrap();
     assert_eq!(
         (note(&d, &held, false), arbiter(&d, &held, None)),
         (None, None)
@@ -88,10 +88,10 @@ fn readings_that_never_come_are_made_in_the_prompt() {
     start_by(&d, "", Path::new("true"));
     assert_eq!(latest(&d, ""), Reads::default());
     // asked again, the first asking still stands
-    l7r_text::env::set("L7R_OWED_NOW", (1_000_000 + LOST_S - 1).to_string());
+    karo_text::env::set("KARO_OWED_NOW", (1_000_000 + LOST_S - 1).to_string());
     start(&d, "");
     assert_eq!(latest(&d, ""), Reads::default());
-    l7r_text::env::set("L7R_OWED_NOW", (1_000_000 + LOST_S).to_string());
+    karo_text::env::set("KARO_OWED_NOW", (1_000_000 + LOST_S).to_string());
     assert_eq!(latest(&d, "").rule, ["ask:x"]);
     assert!(!file(&d, ".asked").exists());
 }
@@ -99,17 +99,17 @@ fn readings_that_never_come_are_made_in_the_prompt() {
 // Asserts STOP_HOOKS_TIME_BUDGET.prompt_reads_after.
 #[test]
 fn one_reading_is_made_at_a_time_and_a_test_may_have_it_in_the_prompt() {
-    use l7r_os::os_lock::{asked, LOCK_EX};
+    use karo_os::os_lock::{asked, LOCK_EX};
     let d = world("one");
     let lock = std::fs::File::create(file(&d, ".lock")).unwrap();
     assert!(asked(&lock, LOCK_EX).unwrap());
     make(&d, "");
     assert!(!file(&d, "").exists());
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
     make(&d, "");
     assert!(file(&d, "").exists());
     std::fs::remove_file(file(&d, "")).unwrap();
-    l7r_text::env::set(HOW, "now");
+    karo_text::env::set(HOW, "now");
     start(&d, "");
     assert!(!file(&d, ".asked").exists());
     assert_eq!(latest(&d, "").rule, ["ask:x"]);
@@ -120,7 +120,7 @@ fn one_reading_is_made_at_a_time_and_a_test_may_have_it_in_the_prompt() {
 // Asserts STOP_HOOKS_TIME_BUDGET.stop_reads_kept.
 #[test]
 fn the_stop_goes_by_the_kept_reading_of_a_condition_and_reads_a_date_itself() {
-    use l7r_os::testkit::git::run;
+    use karo_os::testkit::git::run;
     let d = world("stop");
     let at = d.to_string_lossy().into_owned();
     for args in [
@@ -141,7 +141,7 @@ fn the_stop_goes_by_the_kept_reading_of_a_condition_and_reads_a_date_itself() {
         row("dated", "1970-01-01T00:00"),
     ];
     let text: String = rows.iter().map(|r| format!("{r}\n")).collect();
-    std::fs::write(d.join(".git/l7r-owed.jsonl"), text).unwrap();
+    std::fs::write(d.join(".git/karo-owed.jsonl"), text).unwrap();
     let late = remind(&d, 1_000_000, "", &latest(&d, ""));
     assert_eq!(late.len(), 1);
     assert!(late[0].starts_with("#2 dated"), "{late:?}");
@@ -155,14 +155,14 @@ fn the_stop_goes_by_the_kept_reading_of_a_condition_and_reads_a_date_itself() {
 // Asserts STOP_HOOKS_TIME_BUDGET.guard_seconds_kept.
 #[test]
 fn each_rule_of_the_stop_is_timed_by_its_name() {
-    use l7r_hooks::protocol::{timing::parts, Event};
+    use karo_hooks::protocol::{timing::parts, Event};
     let d = world("timed");
     let e = Event {
         name: "Stop".to_owned(),
         input: json!({"session_id": "t", "transcript_path": "", "last_assistant_message": "Done."}),
     };
     parts();
-    judge(&e, &l7r_os::session::Session::from_input(&e.input), &d);
+    judge(&e, &karo_os::session::Session::from_input(&e.input), &d);
     let timed: Vec<&str> = parts().into_iter().map(|(name, _)| name).collect();
     for rule in [
         "owed", "standing", "defer", "estimate", "underway", "landing", "unfiled",

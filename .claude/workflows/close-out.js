@@ -17,7 +17,7 @@ export const meta = {
 // the records' commit, the filing. The first format run and the first claims pass read the same text at once, and what only reads
 // or files goes beside a reader; a fix, a naming and a filing stay one after another. Every prompt's first line is `CLOSE-OUT <feature> <task> <ident> <step>`: the ledger's SUBJECT= takes the passes by
 // it, and the figures find the run's transcripts by it - each read past the harness's own frame line above it (495 T51:
-// `l7r_base::harness`, the pass log's subject and `make prompt-head`).
+// `karo_base::harness`, the pass log's subject and `make prompt-head`).
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
   if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun?, filed?, drift_ruled?, drift_continued?, ruled?}: ${k} missing`)
@@ -28,7 +28,7 @@ const { tree: TREE, feature: F, task: T, ident: ID } = A
 // tree. Nothing is committed, ticked or filed there (make tick and make file-staged refuse a pool tree, 500 T21): each step stages its
 // work, and the builder's `make builder-done T=<as>` carries it all in one commit that ticks both tasks. A pool tree with no `as`, or
 // an `as` in any other tree, is refused before anything runs: trials 13 and 14 (2026-12-21) each stopped at step 5 in a light tree.
-// Read by the tree's directory name as the pool names it (`l7r_text::builder_pool`), a script reaching no registry.
+// Read by the tree's directory name as the pool names it (`karo_text::builder_pool`), a script reaching no registry.
 const POOL_TREE = /(?:^|[/-])(?:b|light)\d+\/*$/
 const AS = A.as || ''
 if (AS && !/^((\d+:)?T|S)\d+$/.test(AS)) throw new Error(`close-out: as ${AS} refused, nothing run - it is the close-out task's own id, T<n> or a standalone S<n>, or <feature>:T<n> in a successor`)
@@ -297,9 +297,9 @@ const writing = (file, text) => `Write this text to ${file}, verbatim:\n<<<TEXT\
 // 0. the task taken into the tree, and the reply directory
 phase('Format')
 const takeCmd = `Run: cd ${TREE} && make procedure-take F=${F} T=${T} - its last line in line; its exit code alone says ok (0 is ok, whatever its words; 500 T20).\n`
-const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/l7r-gate.sh layout common - its path in path.`, 'Format')
+const take = await run('take', `${takeCmd}Run: cd ${TREE} && scripts/gates/karo-gate.sh layout common - its path in path.`, 'Format')
 if (failed(take)) return stopped(0, said(take))
-const OUT = `${take.path}/l7r-close-out`
+const OUT = `${take.path}/karo-close-out`
 const verdictFile = n => `${OUT}/${F}-${T}-format${n}.md`
 const fixes = []
 
@@ -364,7 +364,7 @@ const filedAlready = () => (filedCode.length ? ` Faults of the code already file
 const builderRound = async (step, verdict, what, title = what) => {
   // a close-out task's round is worked in its own tree, its work the task's own (500 T62)
   if (AS) {
-    const b = await agent(`BUILDER-BRIEF ${ownF} ${ownT} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round in the close-out task's held tree\nWork in ${TREE} as the ${step} of ${F} ${T}'s close-out: fix ${what} of ${verdict}, read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.${filedAlready()} End with one line: \`staged\`, or what stopped you.`, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
+    const b = await agent(`BUILDER-BRIEF ${ownF} ${ownT} KIND=fix JOBS=1 TREE=${TREE}\nBUILDER_BRIEF_OK: close-out fix round in the close-out task's held tree\nWork in ${TREE} as the ${step} of ${F} ${T}'s close-out: fix ${what} of ${verdict}, read the source notes (${take.path}/karo-handoffs/${F}-${T}-sources.md) first and append the round to them, stage your edits, commit nothing and run no make builder-done.${filedAlready()} End with one line: \`staged\`, or what stopped you.`, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
     if (!b || !/\bstaged\b/i.test(b)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
     fixes.push(`${ownF} ${ownT} ${step}`)
     return {}
@@ -386,7 +386,7 @@ const builderRound = async (step, verdict, what, title = what) => {
   const fix = filed.line
   fixes.push(`${home} ${fix}`)
   const tree = (filed.prompt.match(/^BUILDER-BRIEF .*\bTREE=(\S+)/m) || [])[1] || ''
-  const block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/l7r-handoffs/${F}-${T}-sources.md) first.${filedAlready()}\n${insideOf(home)}`
+  const block = `${filed.prompt}\nThe verdict to fix, verbatim: ${verdict} - ${what}; read the source notes (${take.path}/karo-handoffs/${F}-${T}-sources.md) first.${filedAlready()}\n${insideOf(home)}`
   const b = await agent(block, { agentType: 'builder', label: `builder ${step}`, phase: 'Format' })
   const owed = b && /^PLAN REVIEW OWED$/m.test(b)
   if (!b || (!/handed in/i.test(b) && !owed)) return { stop: `${step}'s builder: ${b ? b.split('\n')[0] : 'no reply'}` }
@@ -615,7 +615,7 @@ const openTasks = (pass, claims) => {
   const faulted = claims.map(c => c.key.split('::')[0]).filter(f => /^[\w.-]+(\/[\w.-]+)+$/.test(f))
   const given = [...new Set([...FILED.map(refOf), ...faulted])].map(r => `"${r}"`).join(' ')
   // a report names a task of its own feature by the id alone, so one of another feature's is given that feature
-  const filedIn = (feature, task) => `grep -oiE "\\bfiled(:| as) (([0-9]+ |F[0-9]+\\.)?T[0-9]+[a-z]?|S[0-9]+[a-z]?)\\b" ${take.path}/l7r-reports/${feature}-${task}.md 2>/dev/null | sed -E "s/^[^ ]*( as)? //${feature === F ? '' : `; s/^T/${feature} T/`}"`
+  const filedIn = (feature, task) => `grep -oiE "\\bfiled(:| as) (([0-9]+ |F[0-9]+\\.)?T[0-9]+[a-z]?|S[0-9]+[a-z]?)\\b" ${take.path}/karo-reports/${feature}-${task}.md 2>/dev/null | sed -E "s/^[^ ]*( as)? //${feature === F ? '' : `; s/^T/${feature} T/`}"`
   const rounds = AS ? [] : fixes.map(fix => fix.split(' '))
   const reported = [[F, T], ...rounds].map(([feature, task]) => filedIn(feature, task)).join('; ')
   const named = `{ ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; ${FILED_HERE}; } | paste -sd,`
@@ -698,9 +698,9 @@ const fileCode = async (pass, code) => {
 // over. Trial 15 (500 T33, 2026-12-21) stopped at its naming on an uncited setting of another crate that `staging` held red, which
 // verdict-apply had passed over twice. Between the rounds `--of` reads what an edit of a few lines can move; the whole tree is judged
 // once, by the same rule, at the filing (`--of-whole`).
-const idents = mode => `scripts/gates/l7r-gate.sh check process-idents ${mode} ${ID} .`
-const based = checks => `( export L7R_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; ${checks} )`
-const CHECKED = `make process-refs IDENT=${ID} && ${based(`${idents('--of')} && scripts/gates/l7r-gate.sh check house-style-delta . && scripts/gates/l7r-gate.sh check md-size`)}`
+const idents = mode => `scripts/gates/karo-gate.sh check process-idents ${mode} ${ID} .`
+const based = checks => `( export KARO_DELTA_BASE="$(git merge-base HEAD refs/heads/staging)"; ${checks} )`
+const CHECKED = `make process-refs IDENT=${ID} && ${based(`${idents('--of')} && scripts/gates/karo-gate.sh check house-style-delta . && scripts/gates/karo-gate.sh check md-size`)}`
 // the claims whose fix is the text: verdict-apply's, then the fix-reader's, then a builder's for what is left
 const driftText = async (pass, dfile, text) => {
   const left = text.filter(c => c.verdict === 'MISLABELED').map(c => `${c.key} (MISLABELED: its citation comment)`)
@@ -1128,7 +1128,7 @@ let figures = 'none (not a conversion)'
 // step of a close-out (a median of 5.0 min, 2026-12-23), beside a record's 2.3. The records' step stages their files, so no two agents
 // write the tree's git index at once. In a tree of its own the record ticks, commits and files, so there they follow it. A record
 // that needed a rerun leaves the figures written beside its first try behind, so they are brought up to date after it.
-const writeFigures = (step, stale = '') => run(step, `${stale}Write docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: the working minutes make spent prints below, and apart from them the elapsed minutes from ${A.brief_at} to now, waits included; the builder's, each fix round's and the close-out dispatches' tokens by agent type (cd ${TREE} && make spent TASK="${F} ${T}" - its tables as printed: it finds every transcript itself, so search ~/.claude/projects for none; where it prints a usage line, the kept build is older than TASK=: build nothing and search nothing, and write in the tables' place "tokens and working minutes not taken: make spent TASK=\"${F} ${T}\" gives them once promoted"); the stages that fell back: ${fallbackLine()}; the sites found and left uncited from ${take.path}/l7r-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " /dev/null $(find specs -type d -name "${F}-*")), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<that date>/citation-trials/\`) - <make spent's working minutes, or the word no where it printed none> working min (<the minutes from brief to now> elapsed), <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. ${AS ? 'The record is being written beside you: stage nothing, and leave every other file as it is.' : `Then: git -C ${TREE} add -- <the figures file> ${TRIAL} && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}.`} Return the figures file's path in path.`, 'Record')
+const writeFigures = (step, stale = '') => run(step, `${stale}Write docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<today's UTC date>/citation-trials/${ID}.md in ${TREE} as docs/process/procedures/process-decision-conversion.md's figures step says: the working minutes make spent prints below, and apart from them the elapsed minutes from ${A.brief_at} to now, waits included; the builder's, each fix round's and the close-out dispatches' tokens by agent type (cd ${TREE} && make spent TASK="${F} ${T}" - its tables as printed: it finds every transcript itself, so search ~/.claude/projects for none; where it prints a usage line, the kept build is older than TASK=: build nothing and search nothing, and write in the tables' place "tokens and working minutes not taken: make spent TASK=\"${F} ${T}\" gives them once promoted"); the stages that fell back: ${fallbackLine()}; the sites found and left uncited from ${take.path}/karo-handoffs/${F}-${T}-sources.md; the verdicts' findings per run (${OUT}/${F}-${T}-format*.md); the main-session turns: 1 (this workflow). The trial's number is the one the task's own line gives after "conversion trial" (cd ${TREE} && grep -rhE "^- \\[.\\] ${T} " /dev/null $(find specs -type d -name "${F}-*")), never one counted from another figures file; where the line gives none, write "Conversion" for "Trial <n>". Then write ${TREE}/${TRIAL}, this one paragraph the whole file (where the file stands already, correct it in place), and leave docs/process/audits/citation-trials.md as it is: Trial <n> (${F} ${T}, ${ID}; figures: \`docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<that date>/citation-trials/\`) - <make spent's working minutes, or the word no where it printed none> working min (<the minutes from brief to now> elapsed), <turns> turns and <tokens> tokens, builder and close-out together; not yet judged by the session. Write the path whole, never "the same folder", and wrap its lines at 130 characters. ${AS ? 'The record is being written beside you: stage nothing, and leave every other file as it is.' : `Then: git -C ${TREE} add -- <the figures file> ${TRIAL} && git -C ${TREE} commit -m "${F} ${T}: the run's figures" -- <the figures file> ${TRIAL}.`} Return the figures file's path in path.`, 'Record')
 const beside = CONVERSION && AS
 const [got, wrote] = beside
   ? await parallel([() => runAll(recording, 'Record'), () => writeFigures('figures')])

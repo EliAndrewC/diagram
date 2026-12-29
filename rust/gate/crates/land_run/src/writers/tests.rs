@@ -2,7 +2,7 @@
 // builder's linked worktree bears on nothing. Each asserts the clone's end state - its status, its index, its files and its commits
 // - not the landing's words alone.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, listed, tool, Fx, NOTE, TASKS};
 
@@ -27,7 +27,7 @@ fn left(fx: &Fx) -> (String, String, String, String) {
 
 // The gate's stamp check (pass 2, after the first pass) does `act`: a writer arriving there.
 fn writer_during_the_gate(fx: &Fx, act: impl Fn() + 'static) {
-    let line = format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh"));
+    let line = format!("{} stamp --check origin/main", tool("gates/karo-gate.sh"));
     fx.acts(&line, act);
 }
 
@@ -76,7 +76,7 @@ fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
     let fx = fx("writers-first");
     put(&fx.root, "a.rs", "x");
     let root = fx.root.display().to_string();
-    let handoffs = fx.root.join(".git/l7r-handoffs");
+    let handoffs = fx.root.join(".git/karo-handoffs");
     // T2 is open and its handoff names the clone: named
     put(
         &handoffs,
@@ -159,7 +159,7 @@ fn a_builders_worktree_bears_on_nothing() {
     );
     put(&wt, "new.rs", "x");
     put(
-        &fx.root.join(".git/l7r-handoffs"),
+        &fx.root.join(".git/karo-handoffs"),
         "T2-a1.md",
         &format!("work in {}\n", wt.display()),
     );

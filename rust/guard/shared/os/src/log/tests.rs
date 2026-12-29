@@ -103,7 +103,7 @@ fn an_entry_with_no_rule_fails_a_test_and_says_so_in_a_program() {
         "g blocked: no rule"
     );
     assert_eq!(std::fs::read_dir(&*d).unwrap().count(), 0);
-    let kept = l7r_text::env::as_program(write).unwrap();
+    let kept = karo_text::env::as_program(write).unwrap();
     let row: Value = serde_json::from_str(&std::fs::read_to_string(kept).unwrap()).unwrap();
     assert_eq!(row["rule"], super::NO_RULE);
 }
@@ -172,7 +172,7 @@ fn a_byte_utf8_cannot_take_is_written_as_pythons_surrogate() {
     let mid = surrogate_escaped(b"\xff-\xc3\xa9");
     assert_eq!(mid.chars().count(), 3);
     assert!(mid.ends_with("-\u{e9}"));
-    let text = l7r_text::pyjson::dumps(&json!(cut), None, true);
+    let text = karo_text::pyjson::dumps(&json!(cut), None, true);
     assert_eq!(python_surrogates(&text), "\"a\\udce2\\udc82\"");
     // an escaped backslash before the same letters, a stand-in below 0x80 and a plain escape are left as they are
     assert_eq!(
@@ -186,7 +186,7 @@ fn a_byte_utf8_cannot_take_is_written_as_pythons_surrogate() {
 // Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]
 fn a_child_run_of_the_tests_keeps_its_parents_log() {
-    const CHILD: &str = "L7R_LOG_QUIET_CHILD";
+    const CHILD: &str = "KARO_LOG_QUIET_CHILD";
     super::quiet();
     if std::env::var_os(CHILD).is_some() {
         return;
@@ -211,10 +211,10 @@ fn a_child_run_of_the_tests_keeps_its_parents_log() {
 // Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]
 fn a_programs_log_is_never_moved() {
-    const CHILD: &str = "L7R_LOG_PROGRAM_CHILD";
+    const CHILD: &str = "KARO_LOG_PROGRAM_CHILD";
     const SESSIONS: &str = "/nonexistent/a-sessions-log";
     if std::env::var_os(CHILD).is_some() {
-        l7r_text::env::as_program(super::quiet);
+        karo_text::env::as_program(super::quiet);
         assert_eq!(std::env::var("GUARD_LOG_DIR").as_deref(), Ok(SESSIONS));
         super::quiet();
         assert_ne!(std::env::var("GUARD_LOG_DIR").as_deref(), Ok(SESSIONS));
@@ -236,7 +236,7 @@ fn a_programs_log_is_never_moved() {
 // Asserts GUARD_FIRINGS_LOGGED.suites_log_apart.
 #[test]
 fn a_test_that_asks_for_no_log_writes_to_none_of_a_sessions() {
-    const CHILD: &str = "L7R_LOG_UNASKED_CHILD";
+    const CHILD: &str = "KARO_LOG_UNASKED_CHILD";
     if std::env::var_os(CHILD).is_some() {
         let input = json!({});
         let e = Entry {
@@ -281,9 +281,9 @@ fn a_test_that_asks_for_no_log_writes_to_none_of_a_sessions() {
 fn a_test_names_its_own_log() {
     super::quiet();
     let own = crate::tempdir::TempDir::new("own-log");
-    l7r_text::env::set("GUARD_LOG_DIR", &*own);
+    karo_text::env::set("GUARD_LOG_DIR", &*own);
     assert_eq!(super::dir(), own.to_path_buf());
-    l7r_text::env::unset("GUARD_LOG_DIR");
+    karo_text::env::unset("GUARD_LOG_DIR");
     assert_ne!(super::dir(), own.to_path_buf());
 }
 
@@ -295,20 +295,20 @@ fn a_child_keeps_only_a_test_processs_log() {
     // this process's own number in the accepted form: another copy of this binary under one TMPDIR never meets these fixtures
     let n = 1_000_000_000 + std::process::id();
     let shared = std::env::temp_dir().join(crate::tempdir::SHARED);
-    let parents = shared.join(format!("l7r-guard-tests-log-p{n}-0"));
+    let parents = shared.join(format!("karo-guard-tests-log-p{n}-0"));
     std::fs::create_dir_all(&parents).unwrap();
     assert!(a_test_log(&parents), "another process's");
     let _ = std::fs::remove_dir_all(&parents);
     assert!(!a_test_log(&parents), "gone");
     let held = crate::tempdir::TempDir::new("log-forms");
-    let outside = held.join("l7r-guard-tests-log-p1-0");
+    let outside = held.join("karo-guard-tests-log-p1-0");
     std::fs::create_dir_all(&outside).unwrap();
     assert!(!a_test_log(&outside), "not under the shared directory");
     for name in [
         format!("guard-tests-log-{n}"),
-        format!("l7r-guard-tests-log-px{n}-0"),
-        format!("l7r-guard-tests-log-p{n}-1"),
-        format!("l7r-other-p{n}-0"),
+        format!("karo-guard-tests-log-px{n}-0"),
+        format!("karo-guard-tests-log-p{n}-1"),
+        format!("karo-other-p{n}-0"),
     ] {
         let d = shared.join(&name);
         std::fs::create_dir_all(&d).unwrap();
@@ -346,7 +346,7 @@ fn two_entries_placed_in_one_microsecond_are_both_kept() {
 #[test]
 fn a_fired_guard_is_one_record_in_the_log() {
     let d = crate::tempdir::TempDir::new("guard-log-fire");
-    l7r_text::env::set("GUARD_LOG_DIR", d.path());
+    karo_text::env::set("GUARD_LOG_DIR", d.path());
     let input = json!({"session_id": "sid", "tool_name": "Bash"});
     let session = crate::session::Session::from_input(&input);
     fire("make-only", "blocked", "why", "a-rule", &input, &session);

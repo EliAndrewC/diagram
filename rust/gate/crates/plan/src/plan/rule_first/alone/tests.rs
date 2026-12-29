@@ -1,16 +1,16 @@
 // The process rule of work that no plan review reads: when it is owed, how it is asked, and what settles it.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::super::record::Stop;
 use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
 use super::{later, mended, owed, prompt, shapes_process, standing, Read};
-use l7r_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
+use karo_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
 
 // The first read's verdict recorded.
 fn record(dir: &Path, task: &str, v: &Value, who: &str) -> Result<Value, Stop> {
@@ -51,7 +51,7 @@ fn is_owed(dir: &Path, section: &str, changed: &[&str]) -> Option<String> {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
 #[test]
 fn only_a_process_change_that_no_review_reads_owes_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (_root, dir) = small();
     let said = is_owed(&dir, SMALL, &[]).unwrap();
     assert!(said.contains("is not judged yet") && said.contains("make decide F=999 T=T01"),);
@@ -96,7 +96,7 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
         ("docs/process/coverage.jsonl", false),
         ("docs/records/perf-log.md", false),
         ("research/farms/a.md", false),
-        (l7r_project::here().file("attempts-log").unwrap(), false),
+        (karo_project::here().file("attempts-log").unwrap(), false),
         ("research/STYLE.md", true),
         ("docs/process/audits/CLAUDE.md", false),
         ("docs/process/A/measurements/CLAUDE.md", false),
@@ -353,7 +353,7 @@ fn the_arbiter_s_accept_is_the_verdict_the_hand_in_reads() {
             .contains("the process rule of T01 recorded CLEAR"));
         assert_eq!(!got.tasks.is_empty(), plan_too);
         assert_eq!(is_owed(&dir, SMALL, &[]), None);
-        let kept = l7r_records::features::review_record::value(&dir).unwrap();
+        let kept = karo_records::features::review_record::value(&dir).unwrap();
         let now = &kept["process_rules"]["T01"];
         assert_eq!(now["declared"], "round-arbiter");
         assert_eq!(now["accepted_over"]["verdict"], "BLOCKED");
@@ -459,7 +459,7 @@ fn a_task_with_a_plan_review_owes_its_rule_a_verdict_of_its_own() {
 fn one_change_in_five_is_judged_and_the_others_owe_their_answers() {
     let lot = |dir: &Path, n: &str| {
         let set = json!({"review-tier": {"state": "builder"}, "rule-judged-one-in": {"state": n}});
-        l7r_os::testkit::knobs::write(&dir.join("../../../.."), &set.to_string());
+        karo_os::testkit::knobs::write(&dir.join("../../../.."), &set.to_string());
     };
     let owes = |task: &str, n: &str| {
         let (_tmp, dir, section) = reviewed(task);

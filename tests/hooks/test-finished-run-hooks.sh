@@ -16,7 +16,7 @@ export GUARD_LOG_DIR="$T/guard-log"
 # the develop branch layout's world (476 T66): the checkout N holds the common directory CM, where the run records are; the
 # coordinator's tree COORD stands under its .worktrees/, the registry naming it so, and its own git directory holds its mark
 N=$T/co; CM=$N/.git; COORD=$N/.worktrees/coordinator
-LOG=$CM/l7r-records/run-log
+LOG=$CM/karo-records/run-log
 git init -q "$N" && git -C "$N" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base
 printf '.worktrees/\n' >> "$CM/info/exclude"
 tree() { git -C "$N" worktree add -q --detach "$1"; }  # tree <path>: a linked worktree of N, its .git a file
@@ -28,7 +28,7 @@ mkdir -p "$LOG"
 rec() { # rec <name> <utc> <target> <result> <seconds>
   printf '{"utc":"%s","target":"%s","scope":"reference","seconds":%s,"result":"%s","commit":"abc1234"}' \
     "$2" "$3" "$5" "$4" > "$LOG/$1.json"
-  # GUARD_EDIT_OK: 462 T598 - the gate names its run in the tree's git dir (`l7r-gate log run`), and the hook reads only that
+  # GUARD_EDIT_OK: 462 T598 - the gate names its run in the tree's git dir (`karo-gate log run`), and the hook reads only that
   printf '%s' "$LOG/$1.json" > "$(gitdir "$COORD")/last-run-record"
 }
 say() { printf '{"session_id":"t","cwd":"%s"}' "$COORD" | "$HOOK" "$1" 2>&1; }
@@ -258,7 +258,7 @@ pkill -f "$NEVER" 2>/dev/null; endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV"
 rm -f "$LVG/live-run.told"
 
 # GUARD_EDIT_OK: 2026-09-26 - A RUN BELONGS TO ITS NEAREST WORKING TREE. Ownership was `cwd.startswith(clone)`, so a
-# session whose cwd was the mirror (/diagram) saw every run in every clone under /diagram/.clones/ as its own and was
+# session whose cwd was the mirror (/karo) saw every run in every clone under /karo/.clones/ as its own and was
 # refused over other sessions' gates; and `x` owned the runs of a sibling `x2`. Real processes again.
 # (476 T66: the develop branch layout's nesting - every tree under the main checkout's .worktrees/ - in place of a clone under
 # a clone's .clones/)
@@ -385,13 +385,13 @@ echo "10. a harness named by its version tracks its run; a still-running builder
 # `2.1.325`, argv0 `claude bg-spare`, measured 2026-11-21), so `comm == claude` read every run it held as detached; and a run a
 # builder started is the builder's to wait on while it runs, its starter read from the event log's launch line for its task.
 rm -f "$LVG/live-run.told"
-mkdir -p "$T/v" "$T/ev" "$T/tmp/-diagram/s/tasks"; cp "$(command -v bash)" "$T/v/2.1.325"
-TO="$T/tmp/-diagram/s/tasks/bt85.output"
+mkdir -p "$T/v" "$T/ev" "$T/tmp/-karo/s/tasks"; cp "$(command -v bash)" "$T/v/2.1.325"
+TO="$T/tmp/-karo/s/tasks/bt85.output"
 ( exec -a "claude bg-spare" "$T/v/2.1.325" -c "bash -c 'cd $LV && make done; :' > $TO 2>&1; :" </dev/null >/dev/null 2>&1 & )
 settle 'o=$("$HOOK" live "$LV") && seen o -q done'
 check "a harness named by its version: the judge sees its run as tracked" yes "$(has "$("$HOOK" judge "$LV")" ' done tracked ')"
 TR="$T/session.jsonl"; : > "$TR"
-vstop() { printf '{"session_id":"t","cwd":"%s","transcript_path":"%s"}' "$LV" "$TR" | L7R_EVENTS_DIR="$T/ev" "$HOOK" stop 2>"$T/fr.err"; }
+vstop() { printf '{"session_id":"t","cwd":"%s","transcript_path":"%s"}' "$LV" "$TR" | KARO_EVENTS_DIR="$T/ev" "$HOOK" stop 2>"$T/fr.err"; }
 vstop >/dev/null; check "...and a stop lets it through" 0 "$?"
 printf '{"t":"T","sid":"t","ev":"PostToolUse","tool":"Bash","id":"u","by":"abuild","ms":4,"bg":"bt85"}\n' > "$T/ev/451-x.jsonl"
 printf '{"toolUseResult": {"agentId": "abuild"}}\n' > "$TR"

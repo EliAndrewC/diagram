@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_checks::checks::builder_steps::readers::{key_of, ASKED, JUDGED, PATH, TRIES};
-use l7r_lane::tiers::{set, RUN_DISPATCH};
+use karo_gate_checks::checks::builder_steps::readers::{key_of, ASKED, JUDGED, PATH, TRIES};
+use karo_lane::tiers::{set, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::restart::At;
@@ -84,7 +84,7 @@ impl World {
 
     // How many tasks wait to be filed.
     fn filings(&self) -> usize {
-        let dir = l7r_text::names::lane_dir(&self.common).join("to-file");
+        let dir = karo_text::names::lane_dir(&self.common).join("to-file");
         std::fs::read_dir(dir).map_or(0, Iterator::count)
     }
 }
@@ -138,7 +138,7 @@ fn a_step_refused_after_develop_took_it_is_filed_as_a_task_once() {
     assert_eq!((made.len(), &made[0]["move"]), (1, &json!(SETTLED)));
     assert_eq!(w.filings(), 1);
     // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
-    let filed = l7r_lane_facts::watch_filing::waiting(&w.common);
+    let filed = karo_lane_facts::watch_filing::waiting(&w.common);
     assert!(filed[0].saves_tokens);
     assert!(w.at("2026-12-28T13:07:00Z").is_empty());
 }

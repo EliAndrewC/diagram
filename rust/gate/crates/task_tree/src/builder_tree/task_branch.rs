@@ -32,7 +32,7 @@ pub fn made(
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = at
         .and_then(|r| of_fixup(common, r))
-        .unwrap_or_else(|| l7r_text::names::branch_of(feature, &names));
+        .unwrap_or_else(|| karo_text::names::branch_of(feature, &names));
     let at = tree.display();
     let full = format!("refs/heads/{branch}");
     let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
@@ -52,7 +52,7 @@ pub fn made(
 // `task/<batch>` from the id the ref names. None where `at` is no batch's ref.
 fn of_fixup(common: &Path, at: &str) -> Option<String> {
     let batch = at.strip_prefix(super::start::BATCH)?;
-    let id = l7r_queue::builder_queue::repairs::open(common)
+    let id = karo_queue::builder_queue::repairs::open(common)
         .into_iter()
         .find(|r| r.at == at)
         .map_or_else(|| batch.replace('/', "-"), |r| r.id);
@@ -70,7 +70,7 @@ pub(super) fn detached(tree: &Path) -> Option<String> {
     let on = head
         .trim()
         .strip_prefix("ref: ")
-        .filter(|r| r.starts_with(l7r_lane_facts::ref_names::TASK_BRANCHES))?
+        .filter(|r| r.starts_with(karo_lane_facts::ref_names::TASK_BRANCHES))?
         .to_owned();
     // HEAD alone is moved, off the branch and onto the commit it stands at: a checkout would look at every file to change none
     let at = text(&git(tree, &["rev-parse", "HEAD"]).1);
@@ -91,11 +91,15 @@ pub(super) fn dropped(
     (tasks, feature): (&[String], &str),
     stood: Option<String>,
 ) {
-    let Some(at) = l7r_text::builder_pool::started(common, tree) else {
+    let Some(at) = karo_text::builder_pool::started(common, tree) else {
         return;
     };
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
-    let full = stood
-        .unwrap_or_else(|| format!("refs/heads/{}", l7r_text::names::branch_of(feature, &names)));
+    let full = stood.unwrap_or_else(|| {
+        format!(
+            "refs/heads/{}",
+            karo_text::names::branch_of(feature, &names)
+        )
+    });
     git(clone, &["update-ref", "-d", &full, &at.base]);
 }

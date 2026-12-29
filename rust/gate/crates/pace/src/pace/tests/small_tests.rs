@@ -44,22 +44,22 @@ fn each_crate_a_small_change_compiles_is_in_one_part() {
     let w = changed("pace-small", 10);
     // it changed no code and built nothing, so it is in no mean
     w.finished("standalone", "S2", "2026-12-26T07:50:00Z", 9);
-    let mut served = lib("l7r_text", 64.0);
+    let mut served = lib("karo_text", 64.0);
     served["served"] = json!(true);
     let units = json!([
-        tests("l7r_low", 1.0),
-        lib("l7r_low", 2.0),
-        lib("l7r_top", 4.0),
-        lib("l7r_guard", 8.0),
+        tests("karo_low", 1.0),
+        lib("karo_low", 2.0),
+        lib("karo_top", 4.0),
+        lib("karo_guard", 8.0),
         lib("serde", 16.0),
         served
     ]);
     // the tests of `top` stand on `low`, so its library was needed
     builds(&w, 1, &["rust/gate/low", "rust/gate/top"], &units);
     let alone = json!([
-        tests("l7r_low", 0.0),
-        tests("l7r_low", 1.0),
-        lib("l7r_low", 32.0)
+        tests("karo_low", 0.0),
+        tests("karo_low", 1.0),
+        lib("karo_low", 32.0)
     ]);
     builds(&w, 2, &["rust/gate/low"], &alone);
     let look = w.look(T0);
@@ -75,7 +75,7 @@ fn each_crate_a_small_change_compiles_is_in_one_part() {
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn a_library_that_is_linked_or_asked_for_is_not_unused() {
-    let both = json!([tests("l7r_low", 1.0), lib("l7r_low", 2.0)]);
+    let both = json!([tests("karo_low", 1.0), lib("karo_low", 2.0)]);
     for (n, file) in ["src/main.rs", "src/bin/x.rs", "tests/x.rs"]
         .iter()
         .enumerate()
@@ -91,13 +91,13 @@ fn a_library_that_is_linked_or_asked_for_is_not_unused() {
     w.file("rust/gate/low/src/tests/x.rs", "\n");
     w.commit("a test");
     let asked = ["rust/gate/low"];
-    builds(&w, 1, &asked, &json!([lib("l7r_low", 2.0)]));
+    builds(&w, 1, &asked, &json!([lib("karo_low", 2.0)]));
     // a library not asked for is there for what was
     builds(
         &w,
         2,
         &asked,
-        &json!([tests("l7r_low", 1.0), lib("l7r_top", 4.0)]),
+        &json!([tests("karo_low", 1.0), lib("karo_top", 4.0)]),
     );
     builds(&w, 3, &asked, &both);
     let look = w.look(T0);
@@ -109,7 +109,7 @@ fn a_library_that_is_linked_or_asked_for_is_not_unused() {
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn a_larger_change_has_no_such_part_and_the_page_tells_the_small_one_s() {
-    let units = json!([tests("l7r_low", 30.0), lib("l7r_text", 5.0)]);
+    let units = json!([tests("karo_low", 30.0), lib("karo_text", 5.0)]);
     let w = changed("pace-not-small", 11);
     builds(&w, 1, &["rust/gate/low"], &units);
     assert!(parts(&w.look(T0)).iter().all(Value::is_null));

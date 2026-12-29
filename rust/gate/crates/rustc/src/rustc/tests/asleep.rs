@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_event_log::guards::event_log_hooks::{began, phase_row};
+use karo_event_log::guards::event_log_hooks::{began, phase_row};
 
 // Catches a step the machine slept through whose line or output says nothing of it, so that it reads as a build that hung; and an awake
 // step told as slept.

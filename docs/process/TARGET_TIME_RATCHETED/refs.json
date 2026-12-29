@@ -1115,7 +1115,7 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-26T23-55-00Z/commands.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",

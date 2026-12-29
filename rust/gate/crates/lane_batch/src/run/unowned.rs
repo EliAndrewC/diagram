@@ -22,7 +22,7 @@
 // - The push's `closing` row names a feature by its directory's name alone, so the files it names are each such feature's
 //   `specs/open/features/<feature>/`. What the closing owes is paid on `develop`, which moves the snapshot. An arbiter's open fix, the one reason
 //   that names no feature, is a row that names no file.
-// - The record gate's listing names the question pages that differ from `develop` beside `l7r_gate_core::record::AT_DEVELOP`.
+// - The record gate's listing names the question pages that differ from `develop` beside `karo_gate_core::record::AT_DEVELOP`.
 //   Where that row is the only one and `develop` answers every unit it owes, no step is left to the session, and the `owed` line says
 //   so. Where a unit is unanswered anywhere, or there is another row, the batch ends with the session's line, which says how many of
 //   the units `develop` answered.
@@ -45,9 +45,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answered_elsewhere_named
-use l7r_gate_core::record::AT_DEVELOP;
-use l7r_gate_core::spec_dir;
-use l7r_records::features::lookup::Unit;
+use karo_gate_core::record::AT_DEVELOP;
+use karo_gate_core::spec_dir;
+use karo_records::features::lookup::Unit;
 use serde_json::{json, Value};
 
 use super::{fixup, git, short, Attempt, Lane};

@@ -5,15 +5,15 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::diff::{rows, Row};
-use l7r_gate_core::record::bundle::{pyre, write};
-use l7r_gate_core::record::py_lines;
-use l7r_gate_core::record::repo::{git, Fail};
+use karo_base::diff::{rows, Row};
+use karo_gate_core::record::bundle::{pyre, write};
+use karo_gate_core::record::py_lines;
+use karo_gate_core::record::repo::{git, Fail};
+use karo_gate_round_marks::since_arg;
+use karo_maps_record::units::Unit;
+use karo_text::py_text::strip;
+use karo_text::pyjson::falsy;
 use l7r_gate_owed::record::owed::unanswered;
-use l7r_gate_round_marks::since_arg;
-use l7r_maps_record::units::Unit;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::falsy;
 use serde_json::Value;
 
 use crate::{text, texts};

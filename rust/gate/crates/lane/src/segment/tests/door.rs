@@ -1,7 +1,7 @@
 // One reading of the line through the command's own door, which hands it the programs themselves and not a test's values: `git` answered
 // from memory where it would start, `date` started. `asks/tests/e2e.rs` holds the same programs to the real git.
 
-use l7r_gate_core::ci::fixtures::{git, held_repo as repo};
+use karo_gate_core::ci::fixtures::{git, held_repo as repo};
 use serde_json::json;
 
 use super::{lines, pool_log, queued, AT, BATCH_AT};
@@ -26,7 +26,7 @@ fn a_real_clone_s_open_snapshot_and_batch_read_as_the_line_shows_them() {
         }),
     );
     for (t, c) in [("T9", &develop), ("T10", &staged)] {
-        git(root, &["update-ref", &format!("refs/l7r/done/463-{t}"), c]);
+        git(root, &["update-ref", &format!("refs/karo/done/463-{t}"), c]);
     }
     lines(
         root,

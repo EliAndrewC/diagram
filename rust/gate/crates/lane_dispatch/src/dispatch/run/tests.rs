@@ -5,10 +5,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::owes as wakes;
-use l7r_lane::pool_hold::run::Run;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
+use karo_lane::lane_wake::owes as wakes;
+use karo_lane::pool_hold::run::Run;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_queue::builder_queue::{Idle, Unlisted, Verdict};
 use serde_json::{json, Value};
 
 use super::empty::PLACES;
@@ -31,17 +31,17 @@ pub(super) const BY: By = By {
 // The run list of `names` set under `common` at `utc`.
 pub(super) fn run_list(common: &Path, names: &[&str], utc: &str) {
     let names: Vec<(String, Option<u64>)> = names.iter().map(|n| ((*n).to_owned(), None)).collect();
-    l7r_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
 // The work designated by `names`, set at `utc`.
 pub(super) fn designate(common: &Path, names: &[&str], utc: &str) {
-    let d = l7r_lane::pool_hold::designated::Designated {
+    let d = karo_lane::pool_hold::designated::Designated {
         names: names.iter().map(|n| (*n).to_owned()).collect(),
         utc: utc.to_owned(),
         ..Default::default()
     };
-    l7r_lane::pool_hold::designated::change(common, |was| *was = Some(d)).unwrap();
+    karo_lane::pool_hold::designated::change(common, |was| *was = Some(d)).unwrap();
 }
 
 // The moves of `common`'s lane log named `m`.
@@ -68,7 +68,7 @@ fn idle(tasks: &str, command: &str, unlisted: &[(&str, &str)]) -> Idle {
             })
             .collect(),
         next: Vec::new(),
-        pick: l7r_queue::handout::Pick::default(),
+        pick: karo_queue::handout::Pick::default(),
         passed: Vec::new(),
         owed: Vec::new(),
     }
@@ -130,21 +130,21 @@ fn the_marker_prompt_and_report_are_read_from_the_task_and_its_block() {
     );
     assert!(p.starts_with("BUILDER-BRIEF 477 T416 KIND=fix\nSTOP POINT x\nTHE TASK: 477 T416, the run list's next task"));
     let common = Path::new("/g/.git");
-    let block = "BUILDER-BRIEF 477 T416\nREPORT to <git common dir>/l7r-reports/477-T416.md as x says; final message its headline.\n";
+    let block = "BUILDER-BRIEF 477 T416\nREPORT to <git common dir>/karo-reports/477-T416.md as x says; final message its headline.\n";
     assert_eq!(
         report_of(common, block),
-        Some(PathBuf::from("/g/.git/l7r-reports/477-T416.md"))
+        Some(PathBuf::from("/g/.git/karo-reports/477-T416.md"))
     );
     assert_eq!(
         report_of(
             common,
-            "REPORT to <git common dir>/l7r-reports/477-T416, then stop\n"
+            "REPORT to <git common dir>/karo-reports/477-T416, then stop\n"
         ),
-        Some(PathBuf::from("/g/.git/l7r-reports/477-T416.md"))
+        Some(PathBuf::from("/g/.git/karo-reports/477-T416.md"))
     );
     assert_eq!(report_of(common, "BUILDER-BRIEF x\n"), None);
     assert_eq!(report_of(common, "REPORT to the session\n"), None);
-    assert_eq!(report_of(common, "REPORT to l7r-reports/\n"), None);
+    assert_eq!(report_of(common, "REPORT to karo-reports/\n"), None);
 }
 
 #[test]
@@ -180,13 +180,13 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     let stub = t.path().join("stub");
     stand::script(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 5\n",
+        "#!/bin/sh\necho \"started $KARO_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 5\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     // the brief refuses where the runner's marker reaches it: the run list's brief is an ordinary one
     let brief = format!(
-        "[ -z \"$L7R_LANE_AGENT\" ] || exit 2; printf 'BUILDER-BRIEF 477 T416 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/l7r-reports/477-T416.md as x says\\n'",
+        "[ -z \"$KARO_LANE_AGENT\" ] || exit 2; printf 'BUILDER-BRIEF 477 T416 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/karo-reports/477-T416.md as x says\\n'",
         tree.display()
     );
     let pick = || Some(("477 T416".to_owned(), brief.clone()));
@@ -208,7 +208,7 @@ fn the_run_list_s_pick_is_briefed_without_the_runner_s_marker_and_its_builder_st
     assert_eq!(
         d["report"],
         common
-            .join("l7r-reports/477-T416.md")
+            .join("karo-reports/477-T416.md")
             .to_string_lossy()
             .as_ref()
     );
@@ -241,7 +241,7 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
     stand::script(&stub, "#!/bin/sh\ncat >/dev/null\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
-    let lock = l7r_gate_task_base::run_held::briefing_path(&common, "485", "T126");
+    let lock = karo_gate_task_base::run_held::briefing_path(&common, "485", "T126");
     // the brief fails where it can take the lock itself, so it ran under the runner's
     let brief = format!(
         "flock -n {} true && exit 3; printf 'BUILDER-BRIEF 485 T126 KIND=fix JOBS=1 TREE={}\\n'",
@@ -262,14 +262,14 @@ fn the_run_list_s_brief_runs_under_the_task_s_briefing_lock_let_go_after_its_dis
         format!("{} the lane's runner's brief of it", std::process::id())
     );
     // let go; waited for, since it reads held a moment longer while a child another test's thread forked holds its file
-    assert!(l7r_os::tool::flock_within(&lock, 10.0).unwrap().is_some());
+    assert!(karo_os::tool::flock_within(&lock, 10.0).unwrap().is_some());
 }
 
 // A brief whose task's lock another command still holds past the wait (a hand brief running) is not run.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_pick_whose_briefing_lock_a_hand_brief_holds_is_not_briefed() {
-    use l7r_gate_task_base::run_held::{briefing_within, BRIEFED};
+    use karo_gate_task_base::run_held::{briefing_within, BRIEFED};
     let (t, common) = repo("t72-hand-brief");
     t.real_locks();
     run_list(&common, &["495 T55"], "2026-12-20T08:00:00Z");
@@ -339,7 +339,7 @@ fn a_refused_brief_writes_its_move_alone_and_a_failed_start_is_said() {
 fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and_once() {
     let (t, common) = repo("t416-ended");
     let proc = t.path().join("proc");
-    let reports = common.join("l7r-reports");
+    let reports = common.join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let dispatched = |task: &str, file: &str, report: &Path| {
         let mv = json!({"move": DISPATCHED, "task": task, "run": "u", "pid": 4242, "agent_log": file, FIELD: "/pool/b3", "marker": "run-x", "report": report.to_string_lossy()});
@@ -378,7 +378,7 @@ fn a_builder_s_end_wakes_the_session_only_where_its_report_owes_it_something_and
         .unwrap()
         .contains("477 T1 handed in, nothing owed, noted: T9 is half built (its report"));
     // the three that owe wake; the quiet one is read as info, waking nothing
-    let split = l7r_lane::lane_wake::take_unread_split(&common);
+    let split = karo_lane::lane_wake::take_unread_split(&common);
     assert_eq!(split.iter().filter(|(_, info)| *info).count(), 1);
     let woke: Vec<String> = split
         .into_iter()
@@ -413,15 +413,15 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     assert!(landed(&common, now).is_empty());
     let spec = t.path().join("specs/open/features/477-lane");
     std::fs::create_dir_all(spec.join("archive")).unwrap();
-    l7r_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/477-lane", &["T417 b"]);
-    l7r_gate_core::ci::fixtures::tasks_done(
+    karo_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/477-lane", &["T417 b"]);
+    karo_gate_core::ci::fixtures::tasks_done(
         t.path(),
         "specs/open/features/477-lane",
         &["T416 a", "T418 c"],
     );
     let withdrawn = spec.join("tasks/closed/F477.T418.md");
     let why = "2026-12-12: a duplicate";
-    l7r_records::features::task_view::set_field(&withdrawn, "withdrawn", why).unwrap();
+    karo_records::features::task_view::set_field(&withdrawn, "withdrawn", why).unwrap();
     std::fs::write(spec.join("archive/tasks-done.md"), "- [x] T1 c\n").unwrap();
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-q", "-m", "tasks"]);
@@ -504,8 +504,8 @@ fn a_finished_task_with_a_file_of_its_own_counts_as_ticked() {
 fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     let (t, common) = repo("t468-replaced");
     let now = "2026-12-13T12:00:00Z";
-    l7r_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/477-lane", &["T450 a"]);
-    l7r_gate_core::ci::fixtures::tasks_done(t.path(), "specs/open/features/477-lane", &["T451 b"]);
+    karo_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/477-lane", &["T450 a"]);
+    karo_gate_core::ci::fixtures::tasks_done(t.path(), "specs/open/features/477-lane", &["T451 b"]);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-q", "-m", "tasks"]);
     git(t.path(), &["branch", "develop"]);
@@ -517,7 +517,7 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     assert_eq!(landed(&common, now).len(), 2);
     assert!(stand::unread(&common)[0].contains("the run list set u2 is ticked whole on develop"));
     // T450 settles: the replaced list's landing is said, once, on develop
-    l7r_gate_core::ci::fixtures::tick(t.path(), "specs/open/features/477-lane", &["T450"]);
+    karo_gate_core::ci::fixtures::tick(t.path(), "specs/open/features/477-lane", &["T450"]);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-q", "-m", "tick"]);
     git(t.path(), &["branch", "-f", "develop"]);
@@ -555,7 +555,7 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     run_list(&common, &["477 T1"], "u");
     let pool =
         json!({"trees": [{"tree": t.path().join("b1"), "feature": "", "tasks": [], "since": ""}]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
     let swept = || -> Vec<Value> {
         let made = sweep(&common, &env, "2026-12-12T21:00:00Z", &proc);
         made.iter().map(|l| l["move"].clone()).collect()
@@ -564,13 +564,13 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     assert_eq!(swept(), [PLACES]);
     assert!(swept().is_empty());
     // a wind-down briefs no listed task: the sweep reads the ends and stops before the pick
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-12-17T16:14:00Z".to_owned(),
         reason: "the GM's cutover".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: true,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     assert_eq!(swept(), [PLACES]);
 }
 
@@ -632,7 +632,7 @@ fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
     let out = t.path().join("3.log");
     std::fs::write(&out, "{\"type\": \"result\"}\n").unwrap();
     std::fs::write(crate::dispatch::stderr_of(&out), "").unwrap();
-    let report = common.join("l7r-reports/477-T3.md");
+    let report = common.join("karo-reports/477-T3.md");
     let mv = json!({"move": DISPATCHED, "task": "477 T3", "run": "u", "pid": c, "agent_log": out.to_string_lossy(), FIELD: "/pool/b1", "marker": "run-477-T3", "report": report.to_string_lossy()});
     log::append(&common, "2026-12-13T12:00:00Z", moves::MOVE, &mv).unwrap();
     let late = "2030-01-01T00:00:00Z";
@@ -649,7 +649,7 @@ fn a_run_builder_whose_output_holds_its_final_message_is_ended_as_run_out() {
 #[test]
 fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     let (t, common) = repo("t509-outlived");
-    let reports = common.join("l7r-reports");
+    let reports = common.join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let proc = &t.proc();
     let a = lingering("run-477-T1");
@@ -676,9 +676,9 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
     .unwrap();
     // its task handed in from its tree, since a report alone may be a draft
     let done = json!({"utc": "2026-12-13T12:30:00Z", "event": "done", "tree": "/pool/b1", "detail": "477 T1"});
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{done}\n")).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), format!("{done}\n")).unwrap();
     // its report just written: within the grace, left
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     assert!(super::outlived(&common, &now, proc, crate::dispatch::reap::REAP_S).is_empty());
     assert!(super::outlived(&common, "later", proc, 0.0).is_empty());
     let late = "2030-01-01T00:00:00Z";
@@ -710,13 +710,13 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
 #[test]
 fn the_designated_work_is_said_done_once_for_each_time_it_is_set_and_ends_at_the_reset() {
     use super::landing::designation_kept;
-    use l7r_lane::pool_hold::designated::{change, read, recorded, Designated};
+    use karo_lane::pool_hold::designated::{change, read, recorded, Designated};
     let (t, common) = repo("t531-designated-done");
-    let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    let now = karo_os::iso::utc(karo_os::iso::now() as u64);
     let dir = "specs/open/features/477-lane";
     let tree = crate::git::pool_tree(&common);
-    l7r_gate_core::ci::fixtures::tasks(&tree, dir, &["T416 a"]);
-    l7r_gate_core::ci::fixtures::tasks_done(&tree, dir, &["T417 b"]);
+    karo_gate_core::ci::fixtures::tasks(&tree, dir, &["T416 a"]);
+    karo_gate_core::ci::fixtures::tasks_done(&tree, dir, &["T417 b"]);
     let designate = |name: &str, changed: &str| {
         let d = Designated {
             names: vec![name.to_owned()],

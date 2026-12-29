@@ -17,13 +17,13 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_os::log::civil;
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_os::log::civil;
+use karo_os::session::Session;
 
-use l7r_base::state::field;
-use l7r_os::signal::{send, Target, SIGKILL, SIGTERM};
-use l7r_os::tool::{ask, flock};
+use karo_base::state::field;
+use karo_os::signal::{send, Target, SIGKILL, SIGTERM};
+use karo_os::tool::{ask, flock};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -40,10 +40,10 @@ pub const GUARD: Guard = Guard {
 pub const DEF_ARM: bool = false;
 
 static FAILED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^\s*FAIL\S*\s+(\S+)").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"^\s*FAIL\S*\s+(\S+)").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static TRIPWIRE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"tripwire seed\s+(\d+): (?!ok|expected)(.+)")
+    karo_text::regex::build(r"tripwire seed\s+(\d+): (?!ok|expected)(.+)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -132,7 +132,7 @@ impl Config {
             })
             .collect();
         let pwd = std::env::current_dir().unwrap_or_default();
-        let own = std::env::var("L7R_GUARD_TREE").map_or_else(|_| pwd.clone(), PathBuf::from);
+        let own = std::env::var("KARO_GUARD_TREE").map_or_else(|_| pwd.clone(), PathBuf::from);
         Self::from_vars(&vars, &own, &pwd.to_string_lossy())
     }
 
@@ -219,9 +219,9 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     if !Path::new(cwd).is_dir() {
         return None;
     }
-    let layout = l7r_text::layout::Layout::of(Path::new(cwd))?;
+    let layout = karo_text::layout::Layout::of(Path::new(cwd))?;
     let top = match layout.shape() {
-        l7r_text::layout::Shape::Layout => {
+        karo_text::layout::Shape::Layout => {
             let own = Path::new(cwd)
                 .ancestors()
                 .find(|d| d.join(".git").exists())?;
@@ -230,7 +230,7 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
             }
             layout.coordinator()
         }
-        l7r_text::layout::Shape::Clone => {
+        karo_text::layout::Shape::Clone => {
             let top = layout.common().parent()?.to_path_buf();
             if !top.to_string_lossy().contains("/.clones/") {
                 return None;
@@ -245,7 +245,7 @@ fn locate(cwd: &str) -> Option<(PathBuf, String)> {
 // A file of the idle run's state in the clone's git common directory, never joined onto the tree: the `.git` of the develop branch
 // layout's coordinator tree is a file.
 fn state_file(clone: &Path, name: &str) -> PathBuf {
-    l7r_text::layout::common_dir(clone)
+    karo_text::layout::common_dir(clone)
         .unwrap_or_else(|| clone.join(".git"))
         .join(name)
 }
@@ -285,13 +285,13 @@ pub(crate) fn judge(event: &Event, c: &Config, pwd: &str) -> Vec<Answer> {
         .collect()
 }
 
-// A state file or a record, put in one step ([`l7r_os::file_swap`]), so a reader sees
+// A state file or a record, put in one step ([`karo_os::file_swap`]), so a reader sees
 // the old document or the new and never an empty or cut one. Do not write either in place: the arming rewrites its state file, to add
 // the timer's pid, while the timer it has just started reads it, and a timer that reads it cut short takes the arming for gone and
 // exits with no record and no word.
 fn write_json(path: &Path, v: &Value) {
     let text = serde_json::to_string_pretty(v).unwrap_or_default();
-    let _ = l7r_os::file_swap::put(path, text.as_bytes());
+    let _ = karo_os::file_swap::put(path, text.as_bytes());
 }
 
 // PROCESS: IDLE_SESSION_RUNS_TESTS.stop_arms
@@ -333,7 +333,7 @@ fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
 
 // The idle runs' records: the run records' store under the clone's git common directory, so a record is never a change in a tree.
 fn log_dir(clone: &Path) -> PathBuf {
-    l7r_records::records::log_dir(clone, l7r_records::records::IDLE)
+    karo_records::records::log_dir(clone, karo_records::records::IDLE)
 }
 
 // The newest record of this session by its time written; of two written at once, the first by name.
@@ -376,7 +376,7 @@ fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
     if std::fs::read_to_string(&seen).is_ok_and(|s| s.trim_end_matches('\n') == named) {
         return None;
     }
-    let _ = l7r_os::file_swap::put(&seen, format!("{named}\n").as_bytes());
+    let _ = karo_os::file_swap::put(&seen, format!("{named}\n").as_bytes());
     verdict(&latest)
 }
 
@@ -770,7 +770,7 @@ pub fn cli(args: &[String]) -> Reply {
         _ => Reply {
             stdout: String::new(),
             stderr:
-                "usage: l7r-guard --idle-tests stagger <session> | timer <clone> <session> [sid]"
+                "usage: karo-guard --idle-tests stagger <session> | timer <clone> <session> [sid]"
                     .to_owned(),
             code: 1,
         },
@@ -787,7 +787,7 @@ fn timer_pid(pid: &str) -> u32 {
 }
 
 // What an abort signals: the group the timer leads, which the run is in, then the timer itself - each held to a pid above 1 by
-// `l7r_os::signal`.
+// `karo_os::signal`.
 fn abort_targets(pid: &str) -> [Target; 2] {
     let p = timer_pid(pid);
     [Target::Group(p), Target::Process(p)]

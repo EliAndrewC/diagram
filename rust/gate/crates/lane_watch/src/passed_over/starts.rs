@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_text::names::is_key;
+use karo_text::names::is_key;
 use serde_json::Value;
 
 use super::past::name;
@@ -69,7 +69,7 @@ impl Starts {
             if freed {
                 continue;
             }
-            let (at, tasks) = (l7r_os::iso::epoch(word("utc")), named(word("detail")));
+            let (at, tasks) = (karo_os::iso::epoch(word("utc")), named(word("detail")));
             let held = trees.values().flatten().cloned().collect();
             let new: Vec<String> = tasks
                 .iter()
@@ -99,7 +99,7 @@ pub fn moves(map: &str) -> BTreeMap<String, String> {
     let word = |w: &str| {
         let (key, id) = w
             .split_once(' ')
-            .unwrap_or((l7r_text::names::STANDALONE, w));
+            .unwrap_or((karo_text::names::STANDALONE, w));
         name(key, id)
     };
     let one: BTreeMap<String, String> = map

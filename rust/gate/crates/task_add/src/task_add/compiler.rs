@@ -1,5 +1,5 @@
 // WHAT OF A TASK NEEDS A COMPILER, asked as it is filed. A task whose line says it compiles nothing goes to a light tree
-// (`l7r_queue::builder_queue::light`), and every other takes a compiling builder's place, so a task needing no compiler that was typed
+// (`karo_queue::builder_queue::light`), and every other takes a compiling builder's place, so a task needing no compiler that was typed
 // `KIND=local/tooling` held a place for nothing.
 //
 // Two answers are asked of a filing its line does not already give to a light tree. `LANDS_CODE=` says what of it needs a compiler, or
@@ -19,11 +19,11 @@
 
 use std::path::Path;
 
-use l7r_base::escape::enough;
-use l7r_gate_comments::comment_form::only::{comments_only, of_record};
-use l7r_gate_core::change_kind::{of, OPEN};
-use l7r_lane_facts::knobs::docs_apart_at;
-use l7r_queue::builder_queue::light;
+use karo_base::escape::enough;
+use karo_gate_comments::comment_form::only::{comments_only, of_record};
+use karo_gate_core::change_kind::{of, OPEN};
+use karo_lane_facts::knobs::docs_apart_at;
+use karo_queue::builder_queue::light;
 
 use super::{one_line, record, strip};
 use crate::tick::Env;
@@ -47,7 +47,7 @@ fn light_file(path: &str) -> bool {
     let homes = ["docs/", "specs/", "research/"];
     let folder = Path::new(path).extension().is_none()
         && homes.iter().any(|d| path.starts_with(d))
-        && !l7r_text::settings_dir::holds(path);
+        && !karo_text::settings_dir::holds(path);
     folder || of_record(path) || comments_only(path, "one", "other")
 }
 

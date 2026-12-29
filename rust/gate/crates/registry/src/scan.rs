@@ -1,4 +1,4 @@
-// The registry's two questions of the real tree, asked by `l7r-gate check tree-scans`: whether each kind has its modal file and no file is
+// The registry's two questions of the real tree, asked by `karo-gate check tree-scans`: whether each kind has its modal file and no file is
 // an orphan, and whether the record's item tags and the pop-ups agree. Each problem names its fix.
 
 use std::path::{Path, PathBuf};

@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::super::{hand_in_refusal, refusal};
@@ -13,7 +13,7 @@ const SECTION: &str =
     "## T01 x\n\n- **Approach**: a word.\n\n**Small change.** One bound is mended.\n";
 
 // A repository whose setting is `most` code lines.
-fn limited(tag: &str, most: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn limited(tag: &str, most: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     limit(&root, most);
@@ -24,7 +24,7 @@ fn limited(tag: &str, most: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 
 fn limit(root: &Path, most: &str) {
     let row = json!({"small-change-lines": {"state": most}});
-    l7r_os::testkit::knobs::write(root, &row.to_string());
+    karo_os::testkit::knobs::write(root, &row.to_string());
 }
 
 fn handed_in(root: &Path) -> String {
@@ -78,7 +78,7 @@ fn a_blocked_verdict_is_not_passed_by_the_line() {
     let d = root.join("specs/open/features/9001-x");
     let ruled = |verdict: &str| {
         let row = json!({"blocks": {"## T01 x": {"verdict": verdict, "sha256": "0"}}});
-        l7r_records::features::testkit::review(&d, &row.to_string());
+        karo_records::features::testkit::review(&d, &row.to_string());
         handed_in(&root)
     };
     let said = ruled("BLOCKED");

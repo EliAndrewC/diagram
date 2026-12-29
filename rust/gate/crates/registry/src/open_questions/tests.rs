@@ -1,8 +1,8 @@
 // The open-questions report over a scratch record.
 
 use super::{citations, cli, draws, run, visible};
-use l7r_gate_core::checks::scratch;
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::checks::scratch;
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 const Q: &str = "research/questions";
 
@@ -10,7 +10,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-fn record() -> l7r_os::tempdir::TempDir {
+fn record() -> karo_os::tempdir::TempDir {
     let root = scratch("registry-open");
     git(&root, &["init", "-q"]);
     git(&root, &["config", "user.email", "t@t"]);

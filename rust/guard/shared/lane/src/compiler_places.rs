@@ -7,11 +7,11 @@
 // WHY A FILE BESIDE THE TOKENS, NOT THE RECORD READ BY EACH BUILD: the tokens are the account's, shared by every tree, and a tool kept
 // from another tree knows its tokens' directory and no repository. The shell would have to find the coordinator's tree in the registry
 // and read its JSON in every hook that builds; and a suite, whose tokens stand in a directory of its own, would read the live count.
-// `L7R_BUILD_TOKENS` in a run's own environment stands over the file, and [`TOKENS`] under it; so do the others' own variables and defaults.
+// `KARO_BUILD_TOKENS` in a run's own environment stands over the file, and [`TOKENS`] under it; so do the others' own variables and defaults.
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::knobs;
+use karo_lane_facts::knobs;
 
 // One count laid for the builds: the knob of the record, which is the file's name too, its default where no count is set, and the
 // fewest it takes.
@@ -59,7 +59,7 @@ pub const ALL: [Laid; 4] = [PLACES, WIDE, CRITICAL, SHORT];
 // Where the tokens stand under the account's `home`.
 #[must_use]
 pub fn dir(home: &Path) -> PathBuf {
-    home.join(".cache/l7r-build-slots")
+    home.join(".cache/karo-build-slots")
 }
 
 // The count set for the compiler tokens under `slots` ([`Laid::read`]).
@@ -155,9 +155,9 @@ impl Laid {
 #[cfg(test)]
 mod tests {
     use super::{dir, read, Laid, ALL, CRITICAL, PLACES, SHORT, WIDE};
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
-    // Only one or two digits are a count, a leading zero none; the shell's suite holds the same words (`test-l7r-gate.18.sh`).
+    // Only one or two digits are a count, a leading zero none; the shell's suite holds the same words (`test-karo-gate.18.sh`).
     // Asserts COMPILER_PLACES_SHARED.one_pool.
     #[test]
     fn a_count_is_one_or_two_digits_and_anything_else_is_none() {
@@ -204,7 +204,7 @@ mod tests {
         );
     }
     // Each count is laid in a file of its knob's name, 0 taken only where it may be none. The shell's suite holds the same words
-    // (`test-l7r-gate.18.sh`).
+    // (`test-karo-gate.18.sh`).
     // Asserts COMPILER_PLACES_SHARED.one_pool.
     #[test]
     fn every_laid_count_has_a_file_of_its_own_and_a_share_may_be_none() {

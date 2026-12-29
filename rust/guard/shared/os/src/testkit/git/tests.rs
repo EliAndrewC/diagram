@@ -1,4 +1,4 @@
-// The guards' askers over a repository in memory. What that repository answers is its own crate's tests' (`l7r_held_git`).
+// The guards' askers over a repository in memory. What that repository answers is its own crate's tests' (`karo_held_git`).
 
 use std::path::Path;
 

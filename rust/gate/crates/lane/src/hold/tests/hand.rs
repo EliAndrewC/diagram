@@ -5,9 +5,9 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_run::HandHold as _;
-use l7r_lane::lane_hold::{self, Hold};
+use karo_gate_core::Reply;
+use karo_gate_land_run::HandHold as _;
+use karo_lane::lane_hold::{self, Hold};
 
 use super::super::{standing, Hand};
 use super::{placed, waiting};

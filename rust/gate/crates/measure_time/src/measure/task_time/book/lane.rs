@@ -2,7 +2,7 @@
 // own tree meets no session's tool call, and the `Phase` lines it writes there would be tied to no run and leave each batch's
 // row empty.
 //
-// They are booked from the lane log instead (`l7r-lane/lane.jsonl` in the clone's git directory). Each `run` line gives a span
+// They are booked from the lane log instead (`karo-lane/lane.jsonl` in the clone's git directory). Each `run` line gives a span
 // - its `utc` the end, its `minutes` back from it - and the lane tree's `Phase` lines that start inside it are that run's. They
 // are tagged ([`tag`]) before the runs are tied, so that no session's run takes them too. The union of their spans (the lines
 // nest and run side by side) is booked as minutes of one category, [`LANE_GATE`], and never as blocking: no session runs the
@@ -72,7 +72,7 @@ fn events_of(text: impl BufRead, event: &'static str) -> impl Iterator<Item = Va
 
 // The lane log under the git directory `git`; none where it cannot be opened.
 fn log_in(git: &Path) -> Option<BufReader<File>> {
-    File::open(git.join("l7r-lane/lane.jsonl"))
+    File::open(git.join("karo-lane/lane.jsonl"))
         .ok()
         .map(BufReader::new)
 }
@@ -101,13 +101,13 @@ pub fn read(text: impl BufRead, tree: &str) -> Vec<LaneRun> {
 pub fn of(bases: &[PathBuf]) -> Vec<LaneRun> {
     let mut out = Vec::new();
     for base in bases {
-        let git = l7r_text::layout::common_git_dir(base);
+        let git = karo_text::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
         let Some(text) = log_in(&git) else {
             continue;
         };
         // the tree by the layout's own word: a name spelled out here would match no line once the layout moves the tree
-        let tree = l7r_text::layout::Layout::from_common(&git).role_tree("land");
+        let tree = karo_text::layout::Layout::from_common(&git).role_tree("land");
         out.extend(read(text, &dir_name(&tree.display().to_string())));
     }
     out
@@ -294,7 +294,7 @@ pub fn moves_of(bases: &[PathBuf]) -> Vec<(f64, String)> {
     let mut seen = Vec::new();
     let mut out = Vec::new();
     for base in bases {
-        let git = l7r_text::layout::common_git_dir(base);
+        let git = karo_text::layout::common_git_dir(base);
         let git = std::fs::canonicalize(&git).unwrap_or(git);
         if seen.contains(&git) {
             continue;

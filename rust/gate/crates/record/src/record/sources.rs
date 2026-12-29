@@ -1,10 +1,10 @@
 // The commands of the sources-consulted ledger and of the attempts log:
 //
-// - `l7r-gate record sources outcome | lookup | mark-filled | import` (`make source-outcome`, `make sources-consulted`, the fill
+// - `karo-gate record sources outcome | lookup | mark-filled | import` (`make source-outcome`, `make sources-consulted`, the fill
 //   pass of `make record`, `make sources-import`);
-// - `l7r-gate record attempts show | add | seed | seen` (`make attempts`).
+// - `karo-gate record attempts show | add | seed | seen` (`make attempts`).
 //
-// The ledger and the log themselves are `l7r_maps_record::consulted` and `l7r_maps_record::attempts`, and the page cache is the
+// The ledger and the log themselves are `karo_maps_record::consulted` and `karo_maps_record::attempts`, and the page cache is the
 // `research` crate's `pages`. A page read that is then cited is archived at once.
 
 use std::collections::{BTreeMap, HashSet};
@@ -13,14 +13,14 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
+use karo_base::number_ranges;
+use karo_maps_record::attempts::{self, Ask, More};
+use karo_maps_record::blocked::Fault;
+use karo_maps_record::consulted::{self, norm};
+use karo_os::html_text::unescape;
+use karo_text::py_text::repr;
+use karo_text::pyjson::{dumps, loads, py_str, truthy};
 use l7r_gate_research::pages::{cached, put, Stored};
-use l7r_maps_record::attempts::{self, Ask, More};
-use l7r_maps_record::blocked::Fault;
-use l7r_maps_record::consulted::{self, norm};
-use l7r_os::html_text::unescape;
-use l7r_text::py_text::repr;
-use l7r_text::pyjson::{dumps, loads, py_str, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::record::args::{parse_with, Spec};
@@ -34,7 +34,7 @@ pub const SEED: &str = "reread-2026-09-29";
 const PER_URL_UNDER: &str = "logs/reread-2026-09-29/per_url.json";
 // Its path where no layout stands above the root.
 const PER_URL: &str = "/diagram/.worktrees/.tools/logs/reread-2026-09-29/per_url.json";
-const SCRATCH: &str = "/tmp/l7r-check";
+const SCRATCH: &str = "/tmp/karo-check";
 
 static ENTRY: LazyLock<Regex> =
     LazyLock::new(|| l7r_gate_research::pyre::py(r"^\d+-([\s\S]+)\.html\z"));
@@ -185,7 +185,7 @@ pub fn mark_filled(root: &Path, home: &Path) -> Result<Vec<Value>, Fault> {
 }
 
 // The browser and the working copy a cited read is archived with: the archive's own. A test must never start that browser, since
-// under `l7r-gate.sh` the launcher is the real tree's, so a test meets one that will not start.
+// under `karo-gate.sh` the launcher is the real tree's, so a test meets one that will not start.
 #[cfg(not(test))]
 fn reads_browser(
     root: &Path,
@@ -261,7 +261,7 @@ fn outcome(args: &[String], root: &Path, home: &Path) -> Reply {
         );
     }
     let (question, sought) = (p.text("--question", ""), p.text("--sought", ""));
-    let said = l7r_text::py_text::strip(said);
+    let said = karo_text::py_text::strip(said);
     let run = || -> Result<(String, String), (String, Fault)> {
         let ctx = consulted::context(root).map_err(early)?;
         let questions: Vec<String> = if question.is_empty() {
@@ -392,7 +392,7 @@ fn seed(per_url: &Path, root: &Path, home: &Path) -> Result<usize, Fault> {
         for ((feature, session), evs) in groups {
             let mut whys: Vec<String> = Vec::new();
             for e in evs.iter().filter(|e| e.get("why").is_some_and(truthy)) {
-                let w: String = l7r_text::py_text::collapse(&py_str(&e["why"]))
+                let w: String = karo_text::py_text::collapse(&py_str(&e["why"]))
                     .chars()
                     .take(200)
                     .collect();
@@ -496,7 +496,7 @@ fn import_saves(
         let text = String::from_utf8_lossy(&std::fs::read(&manifest).unwrap_or_default())
             .replace("\r\n", "\n");
         let dir = manifest.parent().unwrap_or(scratch).to_path_buf();
-        for row in l7r_text::py_text::py_lines(&text).into_iter().skip(1) {
+        for row in karo_text::py_text::py_lines(&text).into_iter().skip(1) {
             let mut cells = row.splitn(3, " | ");
             let (pointer, file, state) = (
                 cells.next().unwrap_or(""),
@@ -551,7 +551,7 @@ fn import_saves(
             clippy::cast_sign_loss,
             reason = "a file's modified time in whole seconds"
         )]
-        let (y, mo, d, h, mi, s) = l7r_os::log::civil(*newest as u64);
+        let (y, mo, d, h, mi, s) = karo_os::log::civil(*newest as u64);
         let fetched = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00");
         let origin = format!("import:{}", dir.display());
         let how = Stored {
@@ -579,11 +579,11 @@ fn import_saves(
 // The log `import` reads by default: in the `.worktrees/.tools/` of `root`'s main checkout, or [`PER_URL`] where no `.git` stands
 // above `root`.
 fn per_url_of(root: &Path) -> PathBuf {
-    l7r_text::layout::Layout::of(root).map_or_else(
+    karo_text::layout::Layout::of(root).map_or_else(
         || PathBuf::from(PER_URL),
         |l| {
             l.main_checkout()
-                .join(l7r_text::layout::WORKTREES)
+                .join(karo_text::layout::WORKTREES)
                 .join(".tools")
                 .join(PER_URL_UNDER)
         },
@@ -628,7 +628,7 @@ fn import(args: &[String], root: &Path, home: &Path) -> Reply {
     reply(out, String::new(), 0)
 }
 
-// `l7r-gate record sources <outcome|lookup|mark-filled|import>`.
+// `karo-gate record sources <outcome|lookup|mark-filled|import>`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let root = consulted::repo_root(Some(cwd));
@@ -658,7 +658,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     }
 }
 
-// `l7r-gate record attempts <show|add|seed|seen>`.
+// `karo-gate record attempts <show|add|seed|seen>`.
 #[must_use]
 #[expect(
     clippy::too_many_lines,

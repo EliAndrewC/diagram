@@ -13,8 +13,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{git, lock, note, refused, reply, save, text, Env, Pool};
 
@@ -43,14 +43,14 @@ pub(super) const DEVELOP: Which = Which {
 };
 
 // Why a tree of the correctness tier's may not be dropped yet, None when it may: its runner lives (it holds [`RUNNER_LOCK`]), or its
-// supervisor is restarting it (`l7r_lane::lane_wake::check_restarting`).
+// supervisor is restarting it (`karo_lane::lane_wake::check_restarting`).
 pub(super) fn busy(common: &Path) -> Option<String> {
-    let f = std::fs::File::open(common.join("l7r-lane").join(RUNNER_LOCK)).ok()?;
-    let free = l7r_os::tool::flock(&f, "-n");
+    let f = std::fs::File::open(common.join("karo-lane").join(RUNNER_LOCK)).ok()?;
+    let free = karo_os::tool::flock(&f, "-n");
     if free {
-        let _ = l7r_os::tool::flock(&f, "-u");
+        let _ = karo_os::tool::flock(&f, "-u");
         // a supervisor that holds its own lock restarts the runner within its grace, so the tree is still the runner's
-        return l7r_lane::lane_wake::check_restarting(common).then(|| {
+        return karo_lane::lane_wake::check_restarting(common).then(|| {
             "the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=check".to_owned()
         });
     }

@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::lines;
-use l7r_gate_core::scatter;
+use karo_gate_core::scatter;
 
 // The days read.
 // PROCESS: GUESS

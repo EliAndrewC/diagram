@@ -44,7 +44,7 @@ pub fn of(common: &Path) -> HashMap<String, (i64, i64)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // Catches a task's later line added to an earlier hand-in's, its later work left out, and a line with no figures read as 0.
     // Asserts TASK_USAGE_LOGGED.later_work_its_own_line.

@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_lane::owed_due;
+use karo_lane::owed_due;
 use serde_json::json;
 
 use super::super::{idle, record, stall, stamp, Finding};

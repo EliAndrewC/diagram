@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::apply::{apply, verified, Applied};
@@ -234,7 +234,7 @@ fn dropped() -> Result<usize, Vec<String>> {
 #[test]
 fn a_file_the_work_moved_and_the_base_deleted_is_held() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
-    let text = module("l7r_lane", "rust/shared/queue");
+    let text = module("karo_lane", "rust/shared/queue");
     let (_dir, root, sha) = moved_away("held-moved-deleted", &text, true);
     assert_eq!(verified(&root, &sha, &[]), Ok(Ok(2)));
 }
@@ -243,7 +243,7 @@ fn a_file_the_work_moved_and_the_base_deleted_is_held() {
 #[test]
 fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
-    let text = module("l7r_lane", "rust/shared/queue").replace("(line)\n", "(line) || true\n");
+    let text = module("karo_lane", "rust/shared/queue").replace("(line)\n", "(line) || true\n");
     let (_dir, root, sha) = moved_away("held-moved-changed", &text, true);
     assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));
 }
@@ -251,7 +251,7 @@ fn a_moved_file_the_work_also_changed_is_not_held_by_the_base_s_deletion() {
 // Where the base still holds the moved file at its old path there is no deletion to keep, so the file is not held.
 #[test]
 fn a_moved_file_the_base_still_holds_dropped_from_the_tree_is_not_held() {
-    let text = module("l7r_lane", "rust/shared/queue");
+    let text = module("karo_lane", "rust/shared/queue");
     let (_dir, root, sha) = moved_away("held-moved-standing", &text, false);
     assert_eq!(verified(&root, &sha, &[]), Ok(dropped()));
 }
@@ -279,12 +279,12 @@ fn asked_for(tag: &str, files: usize, form: Form, ruled: bool) -> usize {
     // every start is counted and none answered here
     let started = Rc::new(Cell::new(0));
     let count = Rc::clone(&started);
-    let before = l7r_os::spawn::answering(Some(Rc::new(move |_, _| {
+    let before = karo_os::spawn::answering(Some(Rc::new(move |_, _| {
         count.set(count.get() + 1);
         None
     })));
     let said = missing(&root, &sha, "HEAD", &kept, form);
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!(said, Ok((files + 1, lost)));
     started.get()
 }

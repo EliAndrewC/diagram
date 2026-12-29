@@ -1,4 +1,4 @@
-// The runner's tool build: the launcher run to build the `l7r-gate` of the lane's tree ([`build`]), a failed build's words kept
+// The runner's tool build: the launcher run to build the `karo-gate` of the lane's tree ([`build`]), a failed build's words kept
 // ([`keep`]), the commit that a build's id names ([`built_from`]), the runner's build compared with its tree's ([`tool_moved`], and with
 // no wait for a build [`tool_moved_ahead`]), the
 // id of a build that is the running program taken as the runner's own ([`own_id`]), and what `make lane` says of it ([`built_line`]).
@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use l7r_gate_lane_base::program::{same_program, RUNNING};
+use karo_gate_lane_base::program::{same_program, RUNNING};
 
 use crate::left::same;
 use crate::locks::{holder, LAUNCHER};
@@ -20,20 +20,20 @@ pub const BUILD_LOG: &str = "tool-build.log";
 // Set on the runner's spawn, on its `exec` and on its build's query ([`build`]), so that the launcher of the lane's tree runs
 // develop's tools (`scripts/hooks/lib/tool-source.sh`). A query waits for that build and names it, except promotion's ([`AHEAD`]). The runner takes the variable out of its own
 // environment at once (`work_cli`, `check::work_cli`), because the batch's `make`s judge the batch by its tree's own build.
-pub const TOOLS: &str = "L7R_GATE_TOOLS";
+pub const TOOLS: &str = "KARO_GATE_TOOLS";
 
 // Set beside [`TOOLS`] on promotion's query ([`build_ahead`]): the launcher starts the refresh of develop's tools, or finds it running,
 // and names the kept build that stands at once, with a second line, [`OWED`], while develop's own is still to come. With no kept build to
 // name it waits. The GM, 2026-12-24: "there's no reason to have promotion wait on the tooling builds"; it had stood 21.8 minutes in the
 // 24 hours before, 20.6 of them with a hand-in waiting on staging.
-pub const AHEAD: &str = "L7R_GATE_TOOLS_AHEAD";
+pub const AHEAD: &str = "KARO_GATE_TOOLS_AHEAD";
 
 // The second line of an answer to [`AHEAD`] whose build is not develop's tip's: that one is still owed, and is asked for again.
 const OWED: &str = "owed";
 
-// Runs the launcher `exe` as `L7R_GATE_PRINT_FRESH=1 <exe>` and waits for it: it builds its tree's `l7r-gate` where stale and
+// Runs the launcher `exe` as `KARO_GATE_PRINT_FRESH=1 <exe>` and waits for it: it builds its tree's `karo-gate` where stale and
 // prints the binary's path or, where the runners take develop's tools ([`TOOLS`]), waits for that build and prints its path. A
-// start that fails for a passing reason, such as a full process table, is made again (`l7r_os::spawn`): read as a failed build,
+// start that fails for a passing reason, such as a full process table, is made again (`karo_os::spawn`): read as a failed build,
 // it would stop the lane's runner, and leave the correctness tier's on its old build until the commit it follows moved again.
 pub fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     asked(exe, false)
@@ -46,21 +46,21 @@ fn build_ahead(exe: &Path) -> std::io::Result<std::process::Output> {
 
 fn asked(exe: &Path, ahead: bool) -> std::io::Result<std::process::Output> {
     let mut c = std::process::Command::new(exe);
-    c.env("L7R_GATE_PRINT_FRESH", "1")
-        .env_remove("L7R_GATE_STALE_OK")
-        .env_remove("L7R_GATE_NO_BUILD");
+    c.env("KARO_GATE_PRINT_FRESH", "1")
+        .env_remove("KARO_GATE_STALE_OK")
+        .env_remove("KARO_GATE_NO_BUILD");
     ask::no_caller_words(&mut c);
     // the tools' build, not the tree's; set after the strip
     c.env(TOOLS, "1");
     if ahead {
         c.env(AHEAD, "1");
     }
-    l7r_os::spawn::output(&mut c)
+    karo_os::spawn::output(&mut c)
 }
 
 // The build before the spawn. Where `exe` is the launcher ([`LAUNCHER`], as the runner's `runner_exe` chose it), it is run first,
 // in the foreground, so that the launcher then spawned finds its binary fresh and `exec`s at once. It runs in the spawn's
-// environment ([`ask::STRIPPED`] removed), without `L7R_GATE_STALE_OK` and `L7R_GATE_NO_BUILD`, each of which would make it build
+// environment ([`ask::STRIPPED`] removed), without `KARO_GATE_STALE_OK` and `KARO_GATE_NO_BUILD`, each of which would make it build
 // nothing.
 //
 // Left to the spawned launcher, the build would outlast the start. Every reset of the lane's tree that moves its sources makes the
@@ -95,7 +95,7 @@ fn prebuilt(exe: &Path, build: Build) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "lane: the runner's program could not be built (exit {}), so no runner started - fix what it says and run make lane-start again (`L7R_GATE_PRINT_FRESH=1 {}` builds it alone):\n{}",
+        "lane: the runner's program could not be built (exit {}), so no runner started - fix what it says and run make lane-start again (`KARO_GATE_PRINT_FRESH=1 {}` builds it alone):\n{}",
         out.status.code().unwrap_or(-1),
         exe.display(),
         String::from_utf8_lossy(&out.stderr)
@@ -111,7 +111,7 @@ pub fn keep(common: &Path, words: &str) -> PathBuf {
     log
 }
 
-// The commit a build's id names (`<binary>.build.json`, the launcher's `L7R_GATE_BUILD`): empty where it names none.
+// The commit a build's id names (`<binary>.build.json`, the launcher's `KARO_GATE_BUILD`): empty where it names none.
 #[must_use]
 pub fn built_from(stamp: &str) -> String {
     serde_json::from_str::<serde_json::Value>(stamp)
@@ -146,7 +146,7 @@ pub fn own_id(handed: &str) -> String {
 
 // The runner's build against its tree's. `tree`'s launcher is run to build the tree's tool where stale, and waited for. The id it
 // wrote beside the binary (`<binary>.build.json`: the commit and the uncommitted sources it was built from) is compared with `own`,
-// the id the launcher handed this runner (`L7R_GATE_BUILD`), or the one it took since ([`own_id`]). `Some` where they differ and the
+// the id the launcher handed this runner (`KARO_GATE_BUILD`), or the one it took since ([`own_id`]). `Some` where they differ and the
 // program does too ([`same_program`], the file this process runs against the tree's). Where the program is the same, the runner takes
 // the new id as its own and goes on. Without this, a runner whose tree was reset under
 // it would go on serving batches by the rules of its old build until someone restarted it.
@@ -169,7 +169,7 @@ fn compared(
     own: Option<&str>,
     build: Build,
 ) -> Result<(Option<Moved>, bool), String> {
-    let launcher = l7r_os::kept_build::launcher(tree);
+    let launcher = karo_os::kept_build::launcher(tree);
     let own = own.map(str::trim).filter(|o| !o.is_empty());
     let (Some(own), true) = (own, launcher.is_file()) else {
         return Ok((None, false));
@@ -267,7 +267,7 @@ pub fn tool_moved_ahead(
 
 // Whether the launcher is asked at all: an id was handed down, and the tree has a launcher.
 fn asks(tree: &Path, own: Option<&str>) -> bool {
-    own.is_some_and(|o| !o.trim().is_empty()) && l7r_os::kept_build::launcher(tree).is_file()
+    own.is_some_and(|o| !o.trim().is_empty()) && karo_os::kept_build::launcher(tree).is_file()
 }
 
 // The `rebuilt` line of an ask begun at `t0` that ended as `moved`.
@@ -298,7 +298,7 @@ fn line(common: &Path, tier: Option<&str>, event: &str, extra: &serde_json::Valu
     for (k, x) in extra.as_object().into_iter().flatten() {
         v[k] = x.clone();
     }
-    let _ = log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v);
+    let _ = log::append(common, &karo_gate_core::record::repo::utc_now(), event, &v);
 }
 
 // The tree whose launcher starts a runner and is asked for the runner's tool: the coordinator's, since the tools come from
@@ -309,7 +309,7 @@ fn line(common: &Path, tier: Option<&str>, event: &str, extra: &serde_json::Valu
 // reaches no runner there, because the launcher then runs `develop`'s build ([`TOOLS`]).
 #[must_use]
 pub fn launcher_tree(common: &Path) -> PathBuf {
-    l7r_text::layout::Layout::from_common(common).coordinator()
+    karo_text::layout::Layout::from_common(common).coordinator()
 }
 
 // The ref that the runners' tools follow, as a name and a rev.

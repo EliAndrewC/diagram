@@ -73,12 +73,12 @@ pub(super) fn crates_red(
 ) -> i32 {
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
     text.push_str(&format!("ran {target}\n"));
-    let events = w.common.join("l7r-events");
+    let events = w.common.join("karo-events");
     std::fs::create_dir_all(&events).unwrap();
     let log = events.join("_unassigned.jsonl");
     let mut phases = std::fs::read_to_string(&log).unwrap_or_default();
     for (krate, step, said) in red {
-        let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
         let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
             "clone": tree.to_string_lossy(), "crates": [krate]});
         phases.push_str(&format!("{line}\n"));
@@ -155,7 +155,7 @@ fn the_part_develop_does_not_show_is_searched_for_and_no_snapshot_is_run_over_th
     );
     let prefixes = prefix_runs(&w, "check-1");
     assert!(!prefixes.is_empty());
-    let own = "rust-test CRATE=rust/crate_a L7R_RUST_FRESH=1";
+    let own = "rust-test CRATE=rust/crate_a KARO_RUST_FRESH=1";
     let runs = of(&w, "run");
     let asked = runs.iter().filter(|l| !l["prefix"].is_null());
     assert!(asked
@@ -210,10 +210,10 @@ fn a_part_s_repair_is_asked_by_its_crate_s_tests_and_stays_open_while_they_are_r
         (&asked["code"], &asked["checks"][0]["target"]),
         (
             &2.into(),
-            &"rust-test CRATE=rust/crate_a L7R_RUST_FRESH=1".into()
+            &"rust-test CRATE=rust/crate_a KARO_RUST_FRESH=1".into()
         )
     );
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert!(open.iter().any(|r| r.id == repair), "{open:?}");
 }
 
@@ -334,10 +334,10 @@ fn a_part_whose_suite_strays_is_said_to_be_left() {
     let make = |tree: &Path, target: &str, attempt: &Path| {
         if target == "rust-test" {
             let at =
-                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+                karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
             let line = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
                 "clone": tree.to_string_lossy(), "crates": ["rust/crate_b"]});
-            let dir = w.common.join("l7r-events");
+            let dir = w.common.join("karo-events");
             std::fs::create_dir_all(&dir).unwrap();
             std::fs::write(dir.join("_unassigned.jsonl"), format!("{line}\n")).unwrap();
         }
@@ -349,7 +349,7 @@ fn a_part_whose_suite_strays_is_said_to_be_left() {
             };
             let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
             text.push_str(&format!(
-                "HOOK TESTS FAILED: l7r-gate.sh.1 (whole log kept: /x)\n  FAIL  {case}\n"
+                "HOOK TESTS FAILED: karo-gate.sh.1 (whole log kept: /x)\n  FAIL  {case}\n"
             ));
             std::fs::write(attempt, text).unwrap();
         }
@@ -362,7 +362,7 @@ fn a_part_whose_suite_strays_is_said_to_be_left() {
     let said = of(&w, "owed").pop().unwrap();
     let line = said["line"].as_str().unwrap();
     assert!(
-        line.contains("is red in hooks l7r-gate.sh too, which develop does not show"),
+        line.contains("is red in hooks karo-gate.sh too, which develop does not show"),
         "{line}"
     );
 }
@@ -379,7 +379,7 @@ fn a_mend_beside_the_repair_s_builder_lets_the_snapshots_go_on() {
     removed(&w, BROKEN);
     assert!(stepped(&w, &reds, &|_| {}));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert!(open.iter().any(|r| r.id == "r1"), "{open:?}");
 }
 

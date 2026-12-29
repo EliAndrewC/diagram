@@ -1,10 +1,10 @@
-// The process claims end to end on a scratch repository, each verb through `l7r-gate claims ... --kind process`: a new citation owed; a
+// The process claims end to end on a scratch repository, each verb through `karo-gate claims ... --kind process`: a new citation owed; a
 // changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the rest cleared; a judging bundle holding the
 // ident's files and no question file; a `NEEDS-RESEARCH` reply refused; another index unchanged by a process round.
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use crate::scratch::{git, git_held, put};
 
@@ -23,8 +23,8 @@ fn has(text: &str, part: &str) {
 }
 
 // A repository, its commits, refs and index held in memory and its files on disk, with what `more` writes in one commit.
-pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_os::tempdir::TempDir {
-    let root = l7r_gate_core::checks::scratch(tag);
+pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> karo_os::tempdir::TempDir {
+    let root = karo_gate_core::checks::scratch(tag);
     git_held(&root);
     more(&root);
     git(&root, &["add", "-A"]);
@@ -32,14 +32,14 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_os::tempdir::TempDir
     root
 }
 
-// `l7r-gate claims --root <root> args...`.
+// `karo-gate claims --root <root> args...`.
 pub fn claims(root: &Path, args: &[&str]) -> Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
     all.extend(args.iter().map(|a| (*a).to_owned()));
     super::cli(&all)
 }
 
-fn world(tag: &str) -> l7r_os::tempdir::TempDir {
+fn world(tag: &str) -> karo_os::tempdir::TempDir {
     fixture_with(tag, &|root: &Path| {
         put(root, "rust/gate/src/rule.rs", &rule_rs());
         put(root, "docs/process/SLOW_RULE/decision.md", DECISION);
@@ -433,9 +433,9 @@ fn a_method_cites_from_itself_not_its_impl_and_a_placeholder_cites_nothing() {
 // Catches the citations of a project's own tools read by nobody once those stand in a folder of their own.
 #[test]
 fn the_project_s_own_tools_cite_as_the_tooling_does() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = world("process-tools");
-    let tools = l7r_project::here().list("tools");
+    let tools = karo_project::here().list("tools");
     let rel = format!("{}/stock/src/a.rs", tools[0]);
     put(&root, &rel, &format!("// {P} SLOW_RULE\nfn a() {{}}\n"));
     let read = super::cite::read(&root);

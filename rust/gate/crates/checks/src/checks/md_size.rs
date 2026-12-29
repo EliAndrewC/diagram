@@ -25,11 +25,11 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 // (`rust/guard/shared/records/src/features/archive.rs`).
 use super::MD_SIZE_CAP as CAP;
 // One row `{"file","bytes"}` per .md that was over the bar when the check began.
-use l7r_records::features::archive::history_parts;
-pub(super) use l7r_records::features::archive::size_row::BASELINE;
-use l7r_records::features::lookup::{features, read, At, Feature, Which};
-use l7r_records::features::spec_dir::placed;
-use l7r_records::features::stood::Stood;
+use karo_records::features::archive::history_parts;
+pub(super) use karo_records::features::archive::size_row::BASELINE;
+use karo_records::features::lookup::{features, read, At, Feature, Which};
+use karo_records::features::spec_dir::placed;
+use karo_records::features::stood::Stood;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 // PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub(super) const ROLLING: &str = "rust/gate/crates/checks/md-rolling.jsonl";
@@ -44,7 +44,7 @@ pub(super) const ROLLING: &str = "rust/gate/crates/checks/md-rolling.jsonl";
 // once too.
 // PROCESS: MARKDOWN_SIZE_CAPPED.merge_passes_once
 const MERGED: usize = 2 * CAP;
-const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>] [--filing]\n";
+const USAGE: &str = "usage: karo-gate check md-size [--report | --all] [--base <rev>] [--filing]\n";
 
 fn with_commas(n: usize) -> String {
     let digits = n.to_string();
@@ -116,7 +116,7 @@ fn baseline(homes: &[Feature], text: &str, bad: &mut String) -> BTreeMap<String,
 // Each .md the change adds or edits since `base`, with the path a move took it from: a feature's file by where
 // its feature stood ([`Stood`]), which a move too large for git to pair needs, any other as git pairs it.
 fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
-    let since = l7r_base::untracked::since(root, base);
+    let since = karo_base::untracked::since(root, base);
     let mut args = vec!["diff", "--name-status", "-M", "-z"];
     args.extend(since.iter().map(String::as_str));
     args.extend(["--", "*.md"]);
@@ -132,7 +132,7 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
             out.push((first, None));
         }
     }
-    let new = l7r_base::untracked::under(root, &["*.md"]);
+    let new = karo_base::untracked::under(root, &["*.md"]);
     // a diff against a tree read whole names a new file itself
     let told: BTreeSet<String> = out.iter().map(|(n, _)| n.clone()).collect();
     let untold = new.into_iter().filter(|n| !told.contains(n));
@@ -173,7 +173,7 @@ fn split(file: &str, other: &str) -> String {
         return format!("roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/{ident}/history/<nn>.md, the next number from 01 - every reader of the history reads those parts before history.md");
     }
     // a feature's request, wherever the feature's directory stands
-    let feature = l7r_records::features::lookup::read(file)
+    let feature = karo_records::features::lookup::read(file)
         .filter(|r| r.file == "request.md")
         .map(|r| r.unit.name());
     match feature {
@@ -187,7 +187,7 @@ fn split(file: &str, other: &str) -> String {
 fn by_hand(file: &str) -> String {
     let short = |feature: &str| feature.split('-').next().unwrap_or(feature).to_owned();
     // a section can be appended to a part as well as to plan.md, and then the part is what passes the bar
-    let read = l7r_records::features::lookup::read(file);
+    let read = karo_records::features::lookup::read(file);
     let part = read.filter(|r| {
         r.file
             .strip_prefix("plan/")
@@ -206,8 +206,8 @@ fn by_hand(file: &str) -> String {
 // PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
 fn open_file(file: &str) -> bool {
     // wherever the feature's directory stands
-    l7r_records::features::lookup::read(file).is_some_and(|r| {
-        matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_)) && r.file == "plan.md"
+    karo_records::features::lookup::read(file).is_some_and(|r| {
+        matches!(r.unit, karo_records::features::lookup::Unit::Feature(_)) && r.file == "plan.md"
     })
 }
 
@@ -274,7 +274,7 @@ fn raised(
     moved: &BTreeMap<&str, &str>,
 ) -> String {
     let text = Some(base).filter(|b| !b.is_empty());
-    let text = text.and_then(|b| l7r_gate_core::record::repo::git_show(root, b, BASELINE));
+    let text = text.and_then(|b| karo_gate_core::record::repo::git_show(root, b, BASELINE));
     let Some(text) = text else {
         return String::new();
     };
@@ -313,7 +313,7 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-// `l7r-gate check md-size [--report | --all] [--base <rev>] [--filing]`: the .md a change touched since `--base` (by default the hand-in's base
+// `karo-gate check md-size [--report | --all] [--base <rev>] [--filing]`: the .md a change touched since `--base` (by default the hand-in's base
 // where one is named, else the merge base with `origin/main`), each held to its rule (`make quick`); or with `--all` every tracked .md,
 // touched or not (`make static`).
 // `--filing` leaves out the review ledger's parts: a filing asks before its one writer rolls them over, and a tree that merged `staging`
@@ -356,16 +356,16 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         }
         at += 2;
     }
-    let base = base.unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
+    let base = base.unwrap_or_else(|| karo_gate_core::delta_base::of(root));
     let mut err = String::new();
     let homes = features(At::Tree(root), Which::All).unwrap_or_default();
     let listed = baseline(
         &homes,
-        &std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default(),
+        &std::fs::read_to_string(karo_text::settings_dir::at(root, BASELINE)).unwrap_or_default(),
         &mut err,
     );
     let mut rolling = rows(
-        &std::fs::read_to_string(l7r_text::settings_dir::at(root, ROLLING)).unwrap_or_default(),
+        &std::fs::read_to_string(karo_text::settings_dir::at(root, ROLLING)).unwrap_or_default(),
         ROLLING,
         &mut err,
         rolling_row,
@@ -396,7 +396,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     }
     let since = if base.is_empty() { "HEAD" } else { &base };
     let changed = touched(root, since);
-    let left = |file: &str| filing && l7r_records::ledger::folder::is_ledger(file);
+    let left = |file: &str| filing && karo_records::ledger::folder::is_ledger(file);
     for (file, from) in changed.iter().filter(|(file, _)| !left(file)) {
         let bytes = size(root, file);
         // asked for a file past the bar alone, the one kind it decides: a change can touch thousands

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, held_repo};
+use karo_gate_core::ci::fixtures::{git, held_repo};
 use serde_json::json;
 
 use crate::lane::cli;
@@ -24,14 +24,14 @@ fn calls(note: &Path) -> Vec<(String, Vec<String>)> {
 fn noting(top: &Path) -> std::path::PathBuf {
     git(top, &["init", "-q"]);
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, top);
-    let (gate, note) = (top.join("scripts/gates/l7r-gate.sh"), top.join("asked"));
+    karo_text::makefile::copy(&tree, top);
+    let (gate, note) = (top.join("scripts/gates/karo-gate.sh"), top.join("asked"));
     std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
     let text = format!(
         "#!/bin/sh\nprintf '%s\\n' \"$MSG\" \"$@\" >> '{0}'; printf '\\0\\n' >> '{0}'\n[ \"$1\" != layout ] || git rev-parse --show-toplevel\n",
         note.display()
     );
-    l7r_gate_core::write_executable(&gate, &text);
+    karo_gate_core::write_executable(&gate, &text);
     note
 }
 
@@ -41,7 +41,7 @@ fn noting(top: &Path) -> std::path::PathBuf {
 // and the gate, one of the two files left uncommitted, and a subject that `make file-staged` stops on.
 #[test]
 fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
-    let scratch = l7r_os::tempdir::TempDir::new("lane-agent-model-make");
+    let scratch = karo_os::tempdir::TempDir::new("lane-agent-model-make");
     let top = scratch.path();
     let note = noting(top);
     let make = |args: &[&str]| {
@@ -86,9 +86,9 @@ fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
     let dir = held_repo("lane-agent-model");
     let root = dir.path();
     git(root, &["config", "user.name", "Tester"]);
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(root);
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(root);
     for file in [".settings/agent-models.json", ".claude/agents/a.md"] {
-        l7r_gate_core::ci::fixtures::put(&coordinator, file, "set\n");
+        karo_gate_core::ci::fixtures::put(&coordinator, file, "set\n");
     }
     let (msg, words) = &asked[3];
     let env = |name: &str| (name == "MSG").then(|| msg.clone());
@@ -107,7 +107,7 @@ fn make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file() {
 #[test]
 fn make_builders_set_s_recipe_hands_the_words_that_commit_the_count_and_write_the_lane_s_knob_line()
 {
-    let scratch = l7r_os::tempdir::TempDir::new("lane-builders-set-make");
+    let scratch = karo_os::tempdir::TempDir::new("lane-builders-set-make");
     let top = scratch.path();
     let note = noting(top);
     let make = |args: &[&str]| {
@@ -136,7 +136,7 @@ fn make_builders_set_s_recipe_hands_the_words_that_commit_the_count_and_write_th
     let dir = held_repo("lane-builders-set");
     let root = dir.path();
     git(root, &["config", "user.name", "Tester"]);
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(root);
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(root);
     let run = |(msg, words): &(String, Vec<String>)| {
         let env = |name: &str| (name == "MSG").then(|| msg.clone());
         let said = cli(&words[1..], &coordinator, Path::new("/no/such"), &env);
@@ -161,7 +161,7 @@ fn make_builders_set_s_recipe_hands_the_words_that_commit_the_count_and_write_th
     let at = tree.to_string_lossy();
     git(root, &["worktree", "add", "-q", "--detach", &at]);
     for at in [tree.as_path(), root, coordinator.as_path()] {
-        let (got, at) = (l7r_lane::tiers::builders_at(at), at.display());
+        let (got, at) = (karo_lane::tiers::builders_at(at), at.display());
         assert_eq!(got, Some(5), "{at}");
     }
 }

@@ -1,9 +1,9 @@
-// Whether a gate run is the idle timer's: `l7r-gate switches idle`. The gate answers it itself, and no program of a project's, since every
+// Whether a gate run is the idle timer's: `karo-gate switches idle`. The gate answers it itself, and no program of a project's, since every
 // project's gate asks it: with no answer, `make done` run by hand would be recorded as the timer's, which grants no push.
 
 use std::path::Path;
 
-use l7r_text::layout;
+use karo_text::layout;
 
 use crate::Reply;
 
@@ -66,11 +66,11 @@ pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
 }
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
-// `l7r-gate switches idle`: 1 under the idle timer, else 0; refused outside this project's make.
-pub fn guarded(root: &Path, procs: &dyn l7r_gate_core::via_make::Procs) -> Reply {
+// `karo-gate switches idle`: 1 under the idle timer, else 0; refused outside this project's make.
+pub fn guarded(root: &Path, procs: &dyn karo_gate_core::via_make::Procs) -> Reply {
     let tree = crate::codeid::gate_tree(root);
     let refused =
-        l7r_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches");
+        karo_gate_core::via_make::refusal(procs, &tree, "l7r.diagram.switches", "switches");
     let under = u8::from(idle_context(root, std::process::id(), &LiveTable));
     match refused {
         Some(stderr) => Reply {

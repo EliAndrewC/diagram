@@ -1,7 +1,7 @@
 // `make plan-delta` reads each file once a call - plan.md, the review record, tasks.md, request.md, spec.md, and every archived record,
 // flat or in parts.
 
-use l7r_gate_core::ci::fixtures::plan_files;
+use karo_gate_core::ci::fixtures::plan_files;
 use std::path::Path;
 
 use serde_json::json;
@@ -25,7 +25,7 @@ const TICKED: &str = "# Tasks done\n\n- [x] T01 the gate\n";
 fn changed(root: &Path) -> std::path::PathBuf {
     let review = json!({"blocks": {"### T04 (the shed)": {"sha256": "0", "verdict": "CLEAR", "text": "### T04 (the shed)\n"}}, "tasks": {}});
     let dir = feature_at(root, Some(PLAN), Some(&review), "375-x");
-    l7r_gate_core::ci::fixtures::task_files(&dir, BOXES);
+    karo_gate_core::ci::fixtures::task_files(&dir, BOXES);
     std::fs::write(dir.join("spec.md"), "# spec\n\n**FR-001** a bath.\n").unwrap();
     std::fs::write(dir.join("plan-done.md"), DONE).unwrap();
     std::fs::write(dir.join("tasks-done.md"), TICKED).unwrap();
@@ -58,7 +58,7 @@ fn plan_delta_reads_each_file_once_flat_and_split() {
     let root = repo();
     let dir = changed(&root);
     read_once(&root);
-    l7r_records::features::archive::fold(&dir, true).unwrap();
+    karo_records::features::archive::fold(&dir, true).unwrap();
     assert!(dir.join("archive").is_dir());
     read_once(&root);
 }
@@ -110,7 +110,7 @@ fn decide_reads_each_file_once_flat_and_split() {
     let root = repo();
     let dir = changed(&root);
     decided_once(&root);
-    l7r_records::features::archive::fold(&dir, true).unwrap();
+    karo_records::features::archive::fold(&dir, true).unwrap();
     assert!(dir.join("archive").is_dir());
     decided_once(&root);
 }

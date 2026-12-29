@@ -1,8 +1,8 @@
 // The wake for an urgent question, by the list and the watchdog's log.
 
-use l7r_os::iso::epoch;
-use l7r_os::tempdir::TempDir;
-use l7r_records::gm_questions::{self as list, Level, New};
+use karo_os::iso::epoch;
+use karo_os::tempdir::TempDir;
+use karo_records::gm_questions::{self as list, Level, New};
 use serde_json::json;
 
 use super::{Finding, KIND};
@@ -63,7 +63,7 @@ fn an_urgent_question_an_hour_unsaid_wakes_the_session_once_an_hour_while_he_is_
     assert!(found(common, &none, &[wake], at(122.0)).is_some());
     // he has been away for as long as a return takes; the knob says how long that is
     assert_eq!(found(common, &none, &[], at(181.0)), None);
-    let longer = |k: &str| (k == "L7R_GM_BACK_S").then(|| "36000".to_owned());
+    let longer = |k: &str| (k == "KARO_GM_BACK_S").then(|| "36000".to_owned());
     assert!(found(common, &longer, &[], at(181.0)).is_some());
     list::close(common, &urgent, "answered", &[], ASKED).unwrap();
     assert_eq!(found(common, &none, &[], at(61.0)), None);

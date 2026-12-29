@@ -80,7 +80,7 @@ fn a_repair_mended_on_staging_since_the_snapshot_is_answered_moot_with_no_builde
     assert_eq!(ran[0]["staging"], w.tip(STAGING).as_str());
     assert_eq!(
         ran[0]["checks"][0]["target"],
-        "rust-test CRATE=crate_b L7R_RUST_FRESH=1"
+        "rust-test CRATE=crate_b KARO_RUST_FRESH=1"
     );
     let moot = moots(&w);
     assert_eq!(moot.len(), 1, "{moot:?}");
@@ -94,7 +94,7 @@ fn a_repair_mended_on_staging_since_the_snapshot_is_answered_moot_with_no_builde
             .ends_with("answered moot, no builder started"),
         "{owed}"
     );
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
     // the change is still on `staging`
     assert!(holds(&w, STAGING, "crate_b/m.rs"));
 }
@@ -109,7 +109,7 @@ fn a_repair_still_red_on_the_tip_is_owed_as_ever() {
     assert_eq!(ran[0]["code"], 2);
     assert!(moots(&w).is_empty());
     assert!(of(&w, "owed").pop().unwrap()["info"].is_null());
-    assert_eq!(l7r_queue::builder_queue::repairs::open(&w.common).len(), 1);
+    assert_eq!(karo_queue::builder_queue::repairs::open(&w.common).len(), 1);
 }
 
 // A change its revert took out passes on `staging` because it is gone: nothing is run, and its repair stands.
@@ -122,7 +122,7 @@ fn a_change_its_revert_took_out_is_never_asked() {
     assert_eq!(of(&w, "eject")[0]["why"], "red");
     assert!(of(&w, "recheck").is_empty());
     assert!(moots(&w).is_empty());
-    assert_eq!(l7r_queue::builder_queue::repairs::open(&w.common).len(), 1);
+    assert_eq!(karo_queue::builder_queue::repairs::open(&w.common).len(), 1);
 }
 
 // r724 (2026-12-26): the mend is filed by hand after the repair, and names nothing. The next step sees it, answers the repair and

@@ -8,7 +8,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::iso;
+use karo_os::iso;
 
 use super::policy::{run, Ranking, Source};
 
@@ -21,7 +21,7 @@ pub const FRESH_DAYS: f64 = 7.0;
 const DAY_S: f64 = 86_400.0;
 
 fn built(form: &str) -> Regex {
-    l7r_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // His words as a title quotes them, with their date, up to a closing quote mark that no letter follows (an apostrophe closes nothing). What

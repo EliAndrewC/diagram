@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::write_executable;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::write_executable;
 
 // `make ledger-owed <vars>` in `root` (the real Makefile, a recording gate stub): its exit and the gate's `reviews` calls.
 fn ledger_owed(root: &Path, vars: &[&str]) -> (Option<i32>, Vec<String>) {
@@ -39,14 +39,14 @@ mod e2e {
     #[test]
     fn make_ledger_owed_hands_the_gate_the_ledger_folder_and_write_as_separate_words() {
         // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
-        let dir = l7r_os::tempdir::TempDir::new("ledger-owed-recipe");
+        let dir = karo_os::tempdir::TempDir::new("ledger-owed-recipe");
         let root = dir.path();
         git(root, &["init", "-q", "."]);
         let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-        l7r_text::makefile::copy(&tree, root);
+        karo_text::makefile::copy(&tree, root);
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         write_executable(
-            &root.join("scripts/gates/l7r-gate.sh"),
+            &root.join("scripts/gates/karo-gate.sh"),
             &format!(
                 "#!/bin/sh\nprintf '[%s]' \"$@\" >> '{}'\necho >> '{}'\nexit 0\n",
                 root.join("seen").display(),

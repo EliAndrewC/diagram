@@ -3,7 +3,7 @@
 
 use super::super::super::own_writes::{state, state_but, STATE};
 use super::super::{dispatch, fmtfile::e2e::scripted_rustfmt, two_crates, world_with};
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 // The real `last-run.sh --state`, over a real repository, leaves out the paths it is told to and no other.
 // Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
@@ -49,7 +49,7 @@ fn the_builder_s_format_is_followed() {
     let mut world = world_with(&root, "exit 0");
     scripted_rustfmt(&world);
     let file = world.path_dir.join("state");
-    world.root = l7r_text::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
+    world.root = karo_text::env::Rooted::with(&*root, &[(STATE, file.to_str().unwrap())]);
     let run = |said: &str| {
         std::fs::write(&file, said).unwrap();
         let words = ["format", "--changed", "--crate", "rust/a"].map(str::to_owned);

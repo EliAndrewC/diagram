@@ -727,7 +727,7 @@ fn bare_corners(
 fn the_pool_sheets_count_within_twice_their_budget() {
     let tree = tree();
     let budget: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_text::settings_dir::at(
+        &std::fs::read_to_string(karo_text::settings_dir::at(
             tree,
             "rust/gate/crates/trials/work-budget.json",
         ))

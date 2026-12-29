@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_core::{write_executable, Reply};
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::{write_executable, Reply};
 
 use super::super::run;
 use super::trailer;
@@ -13,10 +13,10 @@ use crate::world::{common_of, env, layout_world, pool_of, words};
 
 // The fixture's coordinator's tree, `*.profraw` ignored as the project ignores it, its environment, and the tree `tasks` took (under
 // `.worktrees/` beside it).
-fn held(tag: &str, tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf, Env, PathBuf) {
+fn held(tag: &str, tasks: &str) -> (karo_os::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -34,7 +34,7 @@ fn refs(root: &Path) -> String {
         &[
             "for-each-ref",
             "--format=%(refname)",
-            "refs/l7r/done",
+            "refs/karo/done",
             "refs/heads/task",
         ],
     )
@@ -44,7 +44,7 @@ fn list(root: &Path, e: &Env) -> String {
     builder_tree::run(&words(&["list"]), root, e).stdout
 }
 
-// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`), its words for the `Env`: it writes the tree
+// A stand-in for the no-commit carry's door (`karo-gate land --carry --no-commit "" <sha>`), its words for the `Env`: it writes the tree
 // it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
 fn applier(dir: &Path, body: &str) -> Vec<String> {
     let at = dir.join("apply.sh");
@@ -61,7 +61,7 @@ fn applier(dir: &Path, body: &str) -> Vec<String> {
 fn on(tree: &Path) -> String {
     let mut cmd = std::process::Command::new("git");
     cmd.arg("-C").arg(tree).args(["symbolic-ref", "-q", "HEAD"]);
-    let out = l7r_gate_core::spawn::output(&mut cmd).unwrap();
+    let out = karo_gate_core::spawn::output(&mut cmd).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
@@ -212,8 +212,8 @@ fn a_release_detaches_its_tree_and_drops_a_task_branch_still_at_its_start() {
 
 // The lane's files for one ejected change of T01: its repair entry and its `eject` line.
 fn ejected(root: &Path, sha: &str) {
-    let lane = common_of(root).join("l7r-lane");
-    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/9001-1-1.log\"}}\n"));
+    let lane = common_of(root).join("karo-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/karo-lane/attempts/9001-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }
 
@@ -239,7 +239,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     put(&b1, "scripts/a.py", "a = 1\n");
     let said = done(&b1, &e, "T02", "9001 T02: two", "");
     assert_eq!(said.code, 0);
-    let first = format!("  1. make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1   (9001 T01 (repair r1), the lane ejected {} from batch 9001-1 (red); the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log - a FRESH builder, never one kept past its report: the scheduling policy's pick - an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 9001 (share))\n", &sha[..10]);
+    let first = format!("  1. make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1   (9001 T01 (repair r1), the lane ejected {} from batch 9001-1 (red); the gate's output /c/.git/karo-lane/attempts/9001-1-1.log - a FRESH builder, never one kept past its report: the scheduling policy's pick - an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 9001 (share))\n", &sha[..10]);
     assert!(said.stdout.contains(&first), "{}", said.stdout);
     let brief = |a: &[&str]| crate::builder_brief::run(&words(a), &root, &e, "");
     // a repair no open entry has, or briefed as another task's, is refused before any tree is taken
@@ -275,7 +275,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     // the repair's brief: the gate's output and the change named, the ejected commit applied in the tree uncommitted
     let r = brief(&["T01", "9001", "fix", "", "", "rust/x", "", "", "r1"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let line = format!("REPAIR r1 (batch 9001-1, red): the lane ejected {}, applied in your tree uncommitted - fix it on top. Read first: the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log\n", &sha[..10]);
+    let line = format!("REPAIR r1 (batch 9001-1, red): the lane ejected {}, applied in your tree uncommitted - fix it on top. Read first: the gate's output /c/.git/karo-lane/attempts/9001-1-1.log\n", &sha[..10]);
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(
         r.stderr
@@ -285,12 +285,12 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     );
     // a repair's shape is its REPAIR line's, so no SHAPE line
     assert!(!r.stdout.contains("SHAPE:"), "{}", r.stdout);
-    // still under the prefix guard's 2,000 characters with the repair's line (the fixture's checkout read as `/diagram`)
+    // still under the prefix guard's 2,000 characters with the repair's line (the fixture's checkout read as `/karo`)
     let n = r
         .stdout
         .replace(
             &*common_of(&root).parent().unwrap().to_string_lossy(),
-            "/diagram",
+            "/karo",
         )
         .chars()
         .count();
@@ -312,7 +312,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
         .unwrap();
     assert!(last.contains("\"repair_of\":\"r1\""), "{last}");
     assert_ne!(git(&root, &["rev-parse", "refs/heads/task/9001-T01"]), sha);
-    assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
     assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
 }
 
@@ -332,7 +332,7 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
     let first = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     // the clone moved under it: the build half no longer applies clean
     commit(&root, "scripts/n.py", "n = 3\n");
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(plain.code, 2, "{}", plain.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
@@ -350,7 +350,7 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
     assert_ne!(second, first);
     // a measurement's handout: the keep read past its share's word
     commit(&root, "scripts/n.py", "n = 5\n");
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let kept = builder_tree::run(
         &words(&["take", "T01", "9001", "measurement", "conflict-kept"]),
         &root,

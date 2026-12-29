@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::tiers::{set, By, LANE_DISPATCH};
-use l7r_os::tempdir::TempDir;
+use karo_lane::tiers::{set, By, LANE_DISPATCH};
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
@@ -87,7 +87,7 @@ fn the_brief_gives_its_block_and_tree_and_none_where_refused_or_unmarked() {
     assert_eq!(brief(&common, &gone, &block_of(&tree), "lane-9"), None);
     // the brief runs with the runner's marker, so make builder-brief reads it as the runner's own
     let marked = format!(
-        "[ \"$L7R_LANE_AGENT\" = lane-9 ] || exit 2; {}",
+        "[ \"$KARO_LANE_AGENT\" = lane-9 ] || exit 2; {}",
         block_of(&tree)
     );
     assert_eq!(brief(&common, &none, &marked, "lane-9").unwrap().1, tree);
@@ -102,7 +102,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     let stub = t.path().join("stub");
     stand::script(
         &stub,
-        "#!/bin/sh\necho \"started $L7R_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
+        "#!/bin/sh\necho \"started $KARO_LANE_AGENT in $PWD: $(cat)\"\nexec sleep 30\n",
     );
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
@@ -151,7 +151,7 @@ fn nothing_is_briefed_at_the_knob_s_default_and_the_builder_starts_in_its_tree_a
     // so that no live builder works the tree
     let proc = &crate::dispatch::proc();
     let pid = u64::from(built.sent.pid);
-    assert!(!l7r_lane_facts::agent::lives(proc, pid, "lane-9"));
+    assert!(!karo_lane_facts::agent::lives(proc, pid, "lane-9"));
     let gone = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let failed = owe(&common, &gone, ("lane-9", "r9"), &cmd, "lane: r9").unwrap();
     assert_eq!(failed, None);
@@ -225,7 +225,7 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     at(
         "2026-12-03T10:01:00Z",
         "fixup",
-        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/karo/batch/lane-9"}),
     );
     assert!(stranded(&common, &proc).is_empty());
     at(
@@ -246,9 +246,9 @@ fn a_builder_that_ended_with_nothing_handed_in_is_written_again_unmoved_once() {
     assert_eq!(found[0]["repair"], "r7");
     // a commit at the ref: the builder handed in, nothing to wake
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "fix"]);
-    git(t.path(), &["update-ref", "refs/l7r/batch/lane-9", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/karo/batch/lane-9", "HEAD"]);
     assert!(stranded(&common, &proc).is_empty());
-    git(t.path(), &["update-ref", "refs/l7r/batch/lane-9", &base]);
+    git(t.path(), &["update-ref", "refs/karo/batch/lane-9", &base]);
     let made = wake(&common, "2026-12-03T10:30:00Z", &proc);
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["move"], "woke");
@@ -289,7 +289,7 @@ fn an_appended_red_rides_the_started_builder_s_line_and_wakes_at_its_end() {
     at(
         "2026-12-03T10:01:00Z",
         "fixup",
-        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+        json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/karo/batch/lane-9"}),
     );
     at(
         "2026-12-03T10:02:00Z",
@@ -333,7 +333,7 @@ fn the_list_to_mend_is_the_line_then_each_open_review_finding_with_its_text() {
     let (_t, common, _) = repo("t91-mend");
     let line = "lane: batch lane-9 red - brief it: make builder-brief ...";
     assert_eq!(mend(&common, "lane-9", line), [line]);
-    let file = l7r_gate_reviews::reviews::tier_review::path(&common);
+    let file = karo_gate_reviews::reviews::tier_review::path(&common);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let c = "c".repeat(40);
     let rows = [
@@ -392,7 +392,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
     // the builder ended (no such process): restarted, nothing to stop
     assert_eq!(appended(&common, &proc, key), Appended::Restart);
     // alive, a shell and its make under it, another batch's process beside
-    let marker = "L7R_LANE_AGENT=lane-9 HOME=/h";
+    let marker = "KARO_LANE_AGENT=lane-9 HOME=/h";
     // a command line that carries the prompt, whose block names the hand-in, is never read as a hand-in under way
     let asked = prompt(
         "STOP POINT (fix-up)\nHAND IN last: `make builder-done T=r7 F=468`",
@@ -406,7 +406,7 @@ fn an_appended_red_restarts_an_ended_builder_leaves_one_at_work_and_never_cuts_i
         &proc,
         6000,
         1,
-        "L7R_LANE_AGENT=lane-9",
+        "KARO_LANE_AGENT=lane-9",
         "claude -p --agent tier-cycle",
     );
     std::fs::create_dir_all(proc.join("self")).unwrap();
@@ -444,7 +444,7 @@ fn the_processes_under_a_builder_are_read_by_their_parents() {
 // of that same fix-up still names it.
 #[test]
 fn a_folded_finding_is_in_the_next_fix_up_s_list_and_handed_to_that_batch_alone() {
-    use l7r_gate_reviews::reviews::tier_review::{self, fold, Change};
+    use karo_gate_reviews::reviews::tier_review::{self, fold, Change};
     let (t, common, _) = repo("t152-folded");
     let changes = [Change {
         commit: "48c4a2da2d".to_owned(),
@@ -541,7 +541,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     stand::end(built.sent.pid);
     // r7's stub gone before r8 is sent into the same tree, else the launch is refused as a second builder there
     let pid = u64::from(built.sent.pid);
-    assert!(!l7r_lane_facts::agent::lives(
+    assert!(!karo_lane_facts::agent::lives(
         &crate::dispatch::proc(),
         pid,
         "lane-9"
@@ -608,7 +608,7 @@ fn a_builder_is_denied_every_agent_but_those_builders_start() {
         .iter()
         .filter(|a| !ours.join(format!("{a}.md")).is_file())
         .collect();
-    let elsewhere = l7r_project::testkit::elsewhere("agents");
+    let elsewhere = karo_project::testkit::elsewhere("agents");
     let gone: Vec<_> = gone
         .into_iter()
         .filter(|a| !elsewhere.iter().any(|e| e == **a))
@@ -637,7 +637,7 @@ fn a_stop_never_targets_init_every_process_or_its_own_group() {
     let sent = |pids: &[u32]| -> Vec<i32> {
         super::stop_targets(pids)
             .into_iter()
-            .filter_map(l7r_os::signal::arg)
+            .filter_map(karo_os::signal::arg)
             .collect()
     };
     assert_eq!(sent(&[1, 4242]), [4242]);
@@ -684,13 +684,13 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
         &json!({"batch": "lane-9", "changes": ["fffffff6"]}),
     )
     .unwrap();
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-12-17T16:14:00Z".to_owned(),
         reason: "the GM's cutover".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: true,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     assert_eq!(
         owe(&common, &env, ("lane-9", "r7"), &cmd, "lane: r7"),
         Ok(None)
@@ -707,7 +707,7 @@ fn under_a_wind_down_no_fix_up_builder_is_briefed_and_the_release_s_sweep_briefs
     // under the wind-down the sweep briefs nothing
     assert!(super::wound::rewind(&common, &env).is_empty());
     // the release: briefed on its line as it stood, its builder started, and once only
-    l7r_lane::lane_hold::remove(&common).unwrap();
+    karo_lane::lane_hold::remove(&common).unwrap();
     let made = super::wound::rewind(&common, &env);
     assert_eq!(made.len(), 1);
     assert_eq!(
@@ -731,14 +731,14 @@ fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
         ("batch", json!({"batch": "lane-9", "changes": ["a"]})),
         (
             "fixup",
-            json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+            json!({"batch": "lane-9", "n": 1, "repair": "r7", "base": base, "ref": "refs/karo/batch/lane-9"}),
         ),
         ("owed", owed),
     ] {
         log::append(&common, "2026-12-03T10:00:00Z", event, &fields).unwrap();
     }
     assert!(!super::running(&common, &proc));
-    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p");
+    fake(&proc, 4242, 1, "KARO_LANE_AGENT=lane-9", "claude -p");
     assert!(super::running(&common, &proc));
 }
 
@@ -747,13 +747,13 @@ fn a_started_fix_up_s_builder_runs_while_its_process_lives() {
 fn a_refused_account_briefs_nothing_and_starts_none() {
     let (t, common, _) = repo("t26-send-account");
     set(t.path(), LANE_DISPATCH, "runner", BY).unwrap();
-    set(t.path(), l7r_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
+    set(t.path(), karo_lane::tiers::BUILDER_ACCOUNT, "eli", BY).unwrap();
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
     let marker = t.path().join("briefed");
     let cmd = format!("touch {}; {}", marker.display(), block_of(&tree));
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
-    assert!(l7r_lane::tiers::runner_dispatches(&common));
+    assert!(karo_lane::tiers::runner_dispatches(&common));
     let refused = crate::dispatch::account::at_dispatch(&common, &env).unwrap_err();
     assert!(refused.contains("builder-account is eli"), "{refused}");
     assert_eq!(send(&common, &env, ("lane-9", "r7"), &cmd, &[]), Err(None));

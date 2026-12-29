@@ -6,17 +6,17 @@
 // an update to what a stall is takes effect without restarting the loop; every action is a line in the state directory's log.
 //
 // `prompt` is the guard, `run` and `once` are [`cli`], the pass is [`pass`]. The loop's lock is held by its open file, and no child
-// inherits it. A self-check (`L7R_SELF_CHECK`) starts no loop, and `STALL_PASSES` ends one in a test.
+// inherits it. A self-check (`KARO_SELF_CHECK`) starts no loop, and `STALL_PASSES` ends one in a test.
 
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::flock;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::flock;
 
 pub mod pass;
 
@@ -52,22 +52,22 @@ impl Config {
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(300.0),
             passes: set("STALL_PASSES").and_then(|v| v.parse().ok()),
-            tree: set("L7R_GUARD_TREE")
-                .map_or_else(|| PathBuf::from("/diagram"), l7r_base::kept_tree::files),
+            tree: set("KARO_GUARD_TREE")
+                .map_or_else(|| PathBuf::from("/karo"), karo_base::kept_tree::files),
             exe: std::env::current_exe().unwrap_or_default(),
             bash: "bash",
-            off: set("L7R_SELF_CHECK").is_some(),
+            off: set("KARO_SELF_CHECK").is_some(),
         }
     }
 
-    // The configuration from the environment, through `l7r_text::env`, so that a test sets its own alone.
+    // The configuration from the environment, through `karo_text::env`, so that a test sets its own alone.
     fn read() -> Self {
-        Self::from_env(&l7r_text::env::opt)
+        Self::from_env(&karo_text::env::opt)
     }
 
     fn wrapper(&self) -> String {
         self.tree
-            .join("scripts/hooks/l7r-guard.sh")
+            .join("scripts/hooks/karo-guard.sh")
             .to_string_lossy()
             .into_owned()
     }
@@ -158,7 +158,7 @@ pub(crate) fn with(args: &[String], c: &Config) -> Reply {
             code: run(c),
         },
         Some("once") => {
-            let lines = pass::run_pass(&pass::Paths::from_env(&l7r_text::env::opt), pass::now());
+            let lines = pass::run_pass(&pass::Paths::from_env(&karo_text::env::opt), pass::now());
             Reply {
                 code: 0,
                 stdout: lines.join("\n") + if lines.is_empty() { "" } else { "\n" },
@@ -167,7 +167,7 @@ pub(crate) fn with(args: &[String], c: &Config) -> Reply {
         }
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --stall-watchdog run | once\n".to_owned(),
+            stderr: "usage: karo-guard --stall-watchdog run | once\n".to_owned(),
             code: 2,
         },
     }

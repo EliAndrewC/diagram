@@ -10,7 +10,7 @@ use std::time::{Duration, SystemTime};
 use super::{idle_scratch, landed, outputs, scratch_name};
 use crate::guards::scratch_sweep_hooks::sweep::fixture::pipe;
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const HOUR: u64 = 3600;
 
@@ -26,7 +26,7 @@ fn world() -> (TempDir, Config) {
     let mut c = Config::from_env(&|_| None, 4242);
     c.tmp = base.join("tmp");
     c.clones = base.join("clones");
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     std::fs::create_dir_all(&c.tmp).unwrap();
     c.uid = std::fs::metadata(&c.tmp).unwrap().uid();
     (base, c)
@@ -55,7 +55,7 @@ fn a_builder_s_scratch_and_a_mktemp_go_once_idle_a_day_but_one_holding_a_worktre
     put(&t.join("t02-base.log"), 30);
     put(&t.join("tmp.Ab12/x"), 30);
     put(&t.join("t43/fresh"), 1);
-    put(&t.join("l7r-guard-x/old"), 30);
+    put(&t.join("karo-guard-x/old"), 30);
     put(&t.join("tea/old"), 30);
     // a registered worktree of the clone inside a scratch dir: kept, its owner's to remove
     put(&t.join("t33/wt/f"), 30);
@@ -100,15 +100,15 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
         "fb-mr5/x",
         "rh/CLAUDE.md",
         "guardlog-fixtures.Ab/x",
-        "l7r-gate-check-plan-123-4/x",
+        "karo-gate-check-plan-123-4/x",
         "plan-verdict-7.json",
         "pymp-x/y",
         "claude-4242/-proj/s/x",
-        "l7r-check/b/bundle.md",
-        "l7r-pass/x",
-        "l7r-dl/x",
-        "l7r-archive-first/s.txt",
-        "l7r-guard-default/s.m",
+        "karo-check/b/bundle.md",
+        "karo-pass/x",
+        "karo-dl/x",
+        "karo-archive-first/s.txt",
+        "karo-guard-default/s.m",
         "claude-measure/s.measures",
         "claude-batching/s",
     ] {
@@ -153,7 +153,7 @@ fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root
         [
             "fb-mr5",
             "guardlog-fixtures.Ab",
-            "l7r-gate-check-plan-123-4",
+            "karo-gate-check-plan-123-4",
             "plan-verdict-7.json",
             "probe309",
             "pymp-x",
@@ -280,7 +280,7 @@ fn a_landed_task_s_scratch_naming_its_feature_goes_whatever_another_feature_star
 fn a_landed_task_s_large_scratch_goes_with_the_rest() {
     let (_base, c) = world();
     let git = c.mirror.join(".git");
-    let kept = git.join("l7r-tmp-kept/builders");
+    let kept = git.join("karo-tmp-kept/builders");
     for n in [
         "532-t92-target/x",
         "532-t92-copy/x",

@@ -9,27 +9,27 @@ use super::{
     asking_gm, clone_of, host_pane, human, in_retry_wait, input_empty, judge, lane_works,
     live_sessions, now, resume_command, run_pass, unfinished, whole, Paths, BUILDER_MAKES,
 };
-use l7r_os::testkit::{git::run, held_clone, program, says};
+use karo_os::testkit::{git::run, held_clone, program, says};
 
 fn git(dir: &Path, args: &[&str]) {
     assert!(run(&dir.to_string_lossy(), args).ok(), "{args:?}");
 }
 
 struct World {
-    root: l7r_os::tempdir::TempDir,
+    root: karo_os::tempdir::TempDir,
     clone: PathBuf,
     p: Paths,
 }
 
 // A mirror on main, a clone of it, an empty registry and projects, and a fake tmux.
 fn world(tag: &str) -> World {
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-pass-{tag}"));
     let (mirror, clone) = (root.join("mirror"), root.join("clone"));
     for d in [
         &mirror,
         &root.join("sessions"),
         &root.join("projects/p"),
-        &mirror.join(l7r_text::session_claims::DIR),
+        &mirror.join(karo_text::session_claims::DIR),
         &root.join("tree/scripts/hooks"),
     ] {
         std::fs::create_dir_all(d).unwrap();
@@ -75,7 +75,7 @@ impl World {
         }
         std::fs::write(self.p.sessions.join(format!("{sid}.json")), e.to_string()).unwrap();
         std::fs::write(
-            self.p.mirror.join(l7r_text::session_claims::DIR).join(sid),
+            self.p.mirror.join(karo_text::session_claims::DIR).join(sid),
             self.clone.to_string_lossy().as_bytes(),
         )
         .unwrap();
@@ -208,13 +208,13 @@ fn the_clone_is_the_claim_else_the_cwds_and_never_the_mirror() {
     let m = json!({"sessionId": "none", "cwd": w.p.mirror.to_string_lossy()});
     assert_eq!(clone_of(&w.p, &m), "");
     std::fs::write(
-        w.p.mirror.join(l7r_text::session_claims::DIR).join("c"),
+        w.p.mirror.join(karo_text::session_claims::DIR).join("c"),
         "/claimed\n",
     )
     .unwrap();
     assert_eq!(clone_of(&w.p, &json!({"sessionId": "c"})), "/claimed");
     // a claim written before the map moved (503 T53), then a map the setting names
-    let old = w.p.mirror.join(l7r_text::session_claims::OLD_DIR);
+    let old = w.p.mirror.join(karo_text::session_claims::OLD_DIR);
     std::fs::create_dir_all(&old).unwrap();
     std::fs::write(old.join("o"), "/before").unwrap();
     assert_eq!(clone_of(&w.p, &json!({"sessionId": "o"})), "/before");
@@ -293,7 +293,7 @@ fn a_retry_wait_exempts_only_a_live_current_queue() {
             log.display()
         ),
         format!(
-            "bash\0-c\0sleep 600\0l7r-gate\0page-session\0--work\0r\0n\0[]\0[]\0{}\0",
+            "bash\0-c\0sleep 600\0karo-gate\0page-session\0--work\0r\0n\0[]\0[]\0{}\0",
             log.display()
         ),
     ] {
@@ -301,11 +301,11 @@ fn a_retry_wait_exempts_only_a_live_current_queue() {
         assert!(!in_retry_wait(&w.p, &c, "s", t));
     }
     let argv = format!(
-        "/home/u/.cache/l7r-cargo-target/x/tool/l7r-gate\0page-session\0--work\0/r\0n\0[]\0[]\0{}\0",
+        "/home/u/.cache/l7r-cargo-target/x/tool/karo-gate\0page-session\0--work\0/r\0n\0[]\0[]\0{}\0",
         log.display()
     );
     // the runner started by the area's own program too, as a tree with edited tools runs it (501 T45)
-    for argv in [argv.replace("tool/l7r-gate", "tool/l7r-gate-rest"), argv] {
+    for argv in [argv.replace("tool/karo-gate", "tool/karo-gate-rest"), argv] {
         std::fs::write(at.join("cmdline"), argv).unwrap();
         assert!(in_retry_wait(&w.p, &c, "s", t));
     }
@@ -326,7 +326,7 @@ fn a_stall_lands_on_its_own_pane_else_its_hosts() {
     let parker = json!({"sessionId": "park", "tmux": "@1.%8", "parkedJobId": "job"});
     let at = w.root.join("proc/77");
     std::fs::create_dir_all(&at).unwrap();
-    std::fs::write(at.join("environ"), "A=1\0L7R_DISPATCHER=disp\0").unwrap();
+    std::fs::write(at.join("environ"), "A=1\0KARO_DISPATCHER=disp\0").unwrap();
     w.p.proc = w.root.join("proc");
     let headless = json!({"sessionId": "h", "pid": 77});
     let regs = [host, parker.clone()];
@@ -337,7 +337,7 @@ fn a_stall_lands_on_its_own_pane_else_its_hosts() {
     let bg = json!({"sessionId": "b", "jobId": "job", "pid": "78"});
     assert_eq!(host_pane(&w.p, &bg, &regs, &c), ("%8".to_owned(), false));
     std::fs::write(
-        w.p.mirror.join(l7r_text::session_claims::DIR).join("near"),
+        w.p.mirror.join(karo_text::session_claims::DIR).join("near"),
         &c,
     )
     .unwrap();
@@ -372,7 +372,7 @@ fn what_is_not_a_stall() {
     std::fs::write(w.root.join("projects/p/s.jsonl"), format!("{ask_rec}\n")).unwrap();
     assert!(judge(&w.p, &e, now() + 7200.0).is_none());
     std::fs::write(w.root.join("projects/p/s.jsonl"), "{}\n").unwrap();
-    std::fs::remove_file(w.p.mirror.join(l7r_text::session_claims::DIR).join("s")).unwrap();
+    std::fs::remove_file(w.p.mirror.join(karo_text::session_claims::DIR).join("s")).unwrap();
     assert!(judge(&w.p, &json!({"sessionId": "s", "cwd": "/"}), now() + 7200.0).is_none());
     std::fs::create_dir_all(w.root.join("projects/p/q/subagents")).unwrap();
     std::fs::write(w.root.join("projects/p/q/subagents/agent-1.jsonl"), "").unwrap();
@@ -624,7 +624,7 @@ fn a_long_make_with_no_pane_is_logged_and_a_dry_run_only_says_so() {
         std::fs::read_to_string(w.p.state.join("s.long-run")).unwrap(),
         "7"
     );
-    std::fs::remove_file(w.p.mirror.join(l7r_text::session_claims::DIR).join("s")).unwrap();
+    std::fs::remove_file(w.p.mirror.join(karo_text::session_claims::DIR).join("s")).unwrap();
     std::fs::remove_file(w.p.state.join("s.long-run")).unwrap();
     assert!(run_pass(&w.p, now()).is_empty());
 }
@@ -652,44 +652,44 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     let shell = w.p.proc.join("4345");
     std::fs::create_dir_all(&waits).unwrap();
     std::fs::create_dir_all(&shell).unwrap();
-    std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
-    std::fs::write(waits.join("stat"), "4344 (l7r-gate (x)) S 4345 1 1\n").unwrap();
+    std::fs::write(waits.join("cmdline"), "/x/karo-gate\0lane\0wait\0").unwrap();
+    std::fs::write(waits.join("stat"), "4344 (karo-gate (x)) S 4345 1 1\n").unwrap();
     std::fs::write(shell.join("stat"), format!("4345 (bash) S {me} 1 1\n")).unwrap();
     std::os::unix::fs::symlink(w.clone.join("sub"), waits.join("cwd")).unwrap();
     // the runner of another clone, a process that only names the directory, and a runner with words after its own exempt nothing
     for loose in [
-        "/x/l7r-gate\0lane\0--work\0/elsewhere/.git\0".to_owned(),
-        format!("bash\0-c\0l7r-gate lane --work\0{}\0", common.display()),
-        format!("/x/l7r-gate\0lane\0status\0{}\0", common.display()),
-        format!("/x/l7r-gate\0lane\0--work\0{}\0more\0", common.display()),
+        "/x/karo-gate\0lane\0--work\0/elsewhere/.git\0".to_owned(),
+        format!("bash\0-c\0karo-gate lane --work\0{}\0", common.display()),
+        format!("/x/karo-gate\0lane\0status\0{}\0", common.display()),
+        format!("/x/karo-gate\0lane\0--work\0{}\0more\0", common.display()),
     ] {
         std::fs::write(at.join("cmdline"), loose).unwrap();
         assert!(!lane_works(&w.p, &c, Some(me)));
         assert!(judge(&w.p, &e, t).is_some());
     }
     let argv = format!(
-        "/home/u/.cache/l7r-cargo-target/x/tool/l7r-gate\0lane\0--work\0{}\0",
+        "/home/u/.cache/l7r-cargo-target/x/tool/karo-gate\0lane\0--work\0{}\0",
         common.display()
     );
     // the runner and the wait by the lane's own program too (501 T45)
-    let area = argv.replace("tool/l7r-gate", "tool/l7r-gate-lane");
+    let area = argv.replace("tool/karo-gate", "tool/karo-gate-lane");
     std::fs::write(at.join("cmdline"), area).unwrap();
-    std::fs::write(waits.join("cmdline"), "/x/l7r-gate-lane\0lane\0wait\0").unwrap();
+    std::fs::write(waits.join("cmdline"), "/x/karo-gate-lane\0lane\0wait\0").unwrap();
     assert!(lane_works(&w.p, &c, Some(me)));
-    std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
+    std::fs::write(waits.join("cmdline"), "/x/karo-gate\0lane\0wait\0").unwrap();
     std::fs::write(at.join("cmdline"), &argv).unwrap();
     assert!(lane_works(&w.p, &c, Some(me)));
     assert!(judge(&w.p, &e, t).is_none());
     // the session's `make watchdog`, its one wake-up now, by either program; and the check tier's runner, alone alive
     let check = format!(
-        "/x/l7r-gate\0lane\0--work\0--tier\0check\0{}\0",
+        "/x/karo-gate\0lane\0--work\0--tier\0check\0{}\0",
         common.display()
     );
     for (watch, runner) in [
-        ("/x/l7r-gate\0lane\0watchdog\0", &argv),
-        ("/x/l7r-gate-lane\0lane\0watchdog\0", &argv),
-        ("/x/l7r-gate\0lane\0watchdog\0", &check),
-        ("/x/l7r-gate\0lane\0wait\0", &check),
+        ("/x/karo-gate\0lane\0watchdog\0", &argv),
+        ("/x/karo-gate-lane\0lane\0watchdog\0", &argv),
+        ("/x/karo-gate\0lane\0watchdog\0", &check),
+        ("/x/karo-gate\0lane\0wait\0", &check),
     ] {
         std::fs::write(waits.join("cmdline"), watch).unwrap();
         std::fs::write(at.join("cmdline"), runner).unwrap();
@@ -698,7 +698,7 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
         assert!(judge(&w.p, &other, t).is_some());
     }
     // the check tier's runner of another clone
-    let away = "/x/l7r-gate\0lane\0--work\0--tier\0check\0/elsewhere/.git\0";
+    let away = "/x/karo-gate\0lane\0--work\0--tier\0check\0/elsewhere/.git\0";
     std::fs::write(at.join("cmdline"), away).unwrap();
     assert!(!lane_works(&w.p, &c, Some(me)));
     std::fs::write(at.join("cmdline"), &argv).unwrap();
@@ -717,11 +717,11 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
     std::fs::write(shell.join("stat"), format!("4345 (bash) S {me} 1 1\n")).unwrap();
     // a wait elsewhere, or with other words, exempts nothing; nor the runner alone
     for (wait, cwd) in [
-        ("/x/l7r-gate\0lane\0wait\0", Path::new("/elsewhere")),
-        ("/x/l7r-gate\0lane\0wait\0more\0", w.clone.as_path()),
-        ("/x/l7r-gate\0lane\0status\0", w.clone.as_path()),
-        ("/x/l7r-gate\0lane\0watchdog\0", Path::new("/elsewhere")),
-        ("/x/l7r-gate\0lane\0watchdog\0stop\0", w.clone.as_path()),
+        ("/x/karo-gate\0lane\0wait\0", Path::new("/elsewhere")),
+        ("/x/karo-gate\0lane\0wait\0more\0", w.clone.as_path()),
+        ("/x/karo-gate\0lane\0status\0", w.clone.as_path()),
+        ("/x/karo-gate\0lane\0watchdog\0", Path::new("/elsewhere")),
+        ("/x/karo-gate\0lane\0watchdog\0stop\0", w.clone.as_path()),
     ] {
         std::fs::write(waits.join("cmdline"), wait).unwrap();
         std::fs::remove_file(waits.join("cwd")).unwrap();
@@ -750,12 +750,12 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     std::fs::create_dir_all(&runner).unwrap();
     std::fs::create_dir_all(&waits).unwrap();
     let argv = format!(
-        "/x/l7r-gate\0lane\0--work\0{}\0",
+        "/x/karo-gate\0lane\0--work\0{}\0",
         clone.join(".git").display()
     );
     std::fs::write(runner.join("cmdline"), argv).unwrap();
-    std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
-    std::fs::write(waits.join("stat"), format!("4344 (l7r-gate) S {me} 1 1\n")).unwrap();
+    std::fs::write(waits.join("cmdline"), "/x/karo-gate\0lane\0wait\0").unwrap();
+    std::fs::write(waits.join("stat"), format!("4344 (karo-gate) S {me} 1 1\n")).unwrap();
     std::os::unix::fs::symlink(&clone, waits.join("cwd")).unwrap();
     assert!(run_pass(&w.p, now()).is_empty());
     // another long make beside it is told, the wait passed over though it is the older
@@ -860,9 +860,9 @@ fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_di
     let (runner, waits) = (w.p.proc.join("4343"), w.p.proc.join("4344"));
     std::fs::create_dir_all(&runner).unwrap();
     std::fs::create_dir_all(&waits).unwrap();
-    let work = |common: &Path| format!("/x/l7r-gate\0lane\0--work\0{}\0", common.display());
-    std::fs::write(waits.join("cmdline"), "/x/l7r-gate\0lane\0wait\0").unwrap();
-    std::fs::write(waits.join("stat"), format!("4344 (l7r-gate) S {me} 1 1\n")).unwrap();
+    let work = |common: &Path| format!("/x/karo-gate\0lane\0--work\0{}\0", common.display());
+    std::fs::write(waits.join("cmdline"), "/x/karo-gate\0lane\0wait\0").unwrap();
+    std::fs::write(waits.join("stat"), format!("4344 (karo-gate) S {me} 1 1\n")).unwrap();
     std::os::unix::fs::symlink(&tree, waits.join("cwd")).unwrap();
     let t = tree.to_string_lossy().into_owned();
     std::fs::write(runner.join("cmdline"), work(&w.p.mirror.join(".git"))).unwrap();
@@ -882,7 +882,11 @@ fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
     let sdk = json!({"sessionId": "b", "entrypoint": "sdk-cli", "tmux": "0:@0.%0"});
     assert_eq!(host_pane(&w.p, &sdk, &[], &c), (String::new(), false));
     // nor is its inherited pane a host's for another session of its tree
-    std::fs::write(w.p.mirror.join(l7r_text::session_claims::DIR).join("b"), &c).unwrap();
+    std::fs::write(
+        w.p.mirror.join(karo_text::session_claims::DIR).join("b"),
+        &c,
+    )
+    .unwrap();
     let near = json!({"sessionId": "b", "kind": "interactive", "entrypoint": "sdk-cli", "tmux": "0:@0.%0"});
     let lone = json!({"sessionId": "l"});
     assert_eq!(host_pane(&w.p, &lone, &[near], &c), (String::new(), false));

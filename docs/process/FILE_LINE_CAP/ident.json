@@ -32,7 +32,7 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "S1265", "rule": "filing_asked", "figures": {"works": {"by_hand": "the session: promotion checks (l7r-lane/attempts/*.log) red on check-file-scale for a file whose last change on staging came by a filing, not a hand-in; 1 known before the change (check-3729, 2026-12-23), above 0 is a miss"}, "unbroken": {"by_hand": "the session: filings stopped with 'leaves a source file past the 1,000-line bar' that name a file the filing did not change; 0 by the test beside scale.rs, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: filings onto staging since the landing that change a source file outside specs/, each one asked the bar; below 1 at the third look is a miss: the check serves no filing"}}},
+    {"kind": "looks", "task": "S1265", "rule": "filing_asked", "figures": {"works": {"by_hand": "the session: promotion checks (karo-lane/attempts/*.log) red on check-file-scale for a file whose last change on staging came by a filing, not a hand-in; 1 known before the change (check-3729, 2026-12-23), above 0 is a miss"}, "unbroken": {"by_hand": "the session: filings stopped with 'leaves a source file past the 1,000-line bar' that name a file the filing did not change; 0 by the test beside scale.rs, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: filings onto staging since the landing that change a source file outside specs/, each one asked the bar; below 1 at the third look is a miss: the check serves no filing"}}},
     {
       "kind": "event",
       "case": "more than 3 files taking FILE_SIZE_OK at once, as make audit lists them (a GUESS; 1 on 2026-12-24)"

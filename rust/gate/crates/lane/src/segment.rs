@@ -1,4 +1,4 @@
-// `l7r-gate lane segment`: one short line that says what runs now, for the status line. Builders and the lane run as processes of
+// `karo-gate lane segment`: one short line that says what runs now, for the status line. Builders and the lane run as processes of
 // their own, so a session cannot see them otherwise. `scripts/statusline-segment` prints it, and the user-level `usage_cap.py`
 // runs that script every 15 s in each tree. For example:
 //
@@ -8,11 +8,11 @@
 // order are a template's, `.settings/status-line.jinja` ([`format`]). The forms quoted here are those of the built-in
 // template.
 //
-// - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`l7r_queue::builder_queue::builders`: the
+// - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`karo_queue::builder_queue::builders`: the
 //   recorded count, `make builders-set`, lowered to the living sampler's stepped one; no environment variable is over it), Y how
 //   many work now ([`active`]). The light builders, which compile nothing, follow as `6 + 2doc / 6 builders`, and those the count
 //   does not bound (of a lane repair, a batch's fix-up or a correctness-tier repair) as one sum, `6 + 1fix / 6 builders`. Then
-//   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;
+//   come the held trees with no builder in them, by what still runs there (`karo_queue::handout::idle::own_work`), `(handing in: b1;
 //   filing: b2; waiting: b9; no builder: S7 in b3 (its builder died); waiting for an answer: light3)`, `waiting` those whose every task `make pool-hold` holds and the
 //   last those whose builder's question to the session stands unanswered, and the tasks that wait for a
 //   builder, `, 17 queued`, or `, 17 designated queued` while `make designate` stands.
@@ -30,7 +30,7 @@
 // - `rebuilding tools since H:MM`, in the parentheses of the stage whose runner builds its tools ([`rebuild`], [`tree_hold`]),
 //   and never beside a stuck promotion. Validation says it too while anyone holds the lane's tree with no batch open.
 // - `watchdog down since H:MM`, once the coordinator's watchdog has been down for over ten minutes with a runner of the lane
-//   alive (`l7r_lane::lane_wake::watchdog::down`), because nothing would then report a stuck run. After a `make watchdog-stop` it
+//   alive (`karo_lane::lane_wake::watchdog::down`), because nothing would then report a stuck run. After a `make watchdog-stop` it
 //   reads `watchdog stopped on purpose since H:MM`.
 //
 // A state is followed by its run where that is not the first, `(gate run #2)`, so that a later run never reads as the first
@@ -58,10 +58,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::tier_review;
-use l7r_lane::repair_type::ON_TOP;
-use l7r_queue::builder_queue;
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::tier_review;
+use karo_lane::repair_type::ON_TOP;
+use karo_queue::builder_queue;
 use serde_json::Value;
 
 use crate::asks::{Asks, Programs};
@@ -72,7 +72,7 @@ use format::{Fields, Value as Field};
 // What joins the line's parts in the built-in format.
 pub const SEP: &str = " · ";
 
-// `l7r-gate lane segment` from `cwd`: the line, or nothing where `cwd` is in no repository git answers for.
+// `karo-gate lane segment` from `cwd`: the line, or nothing where `cwd` is in no repository git answers for.
 #[must_use]
 pub(crate) fn cli(cwd: &Path, asks: &dyn Asks) -> Reply {
     let stdout = match asks.clone_dir() {
@@ -150,9 +150,9 @@ fn times(asks: &dyn Asks, f: &mut Fields, names: [&'static str; 2], utc: Option<
     // [`tree_hold`] gives its time as `@<seconds>`
     let at = utc
         .strip_prefix('@')
-        .map_or_else(|| l7r_os::iso::parse(utc), |s| s.parse().ok());
+        .map_or_else(|| karo_os::iso::parse(utc), |s| s.parse().ok());
     if let Some(at) = at {
-        f.set(names[1], minutes(at, l7r_os::iso::now()));
+        f.set(names[1], minutes(at, karo_os::iso::now()));
     }
 }
 
@@ -172,11 +172,11 @@ pub(crate) fn line(common: &Path, cwd: &Path, asks: &dyn Asks) -> String {
     let mut fields = fields(common, cwd, asks);
     // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.empty_while_scheduled
     // with the scheduler off, held trees stand empty by design. Only the line drops them: the watchdog's reading ([`shown`]) keeps them
-    if !l7r_lane::tiers::run_dispatches(common) {
+    if !karo_lane::tiers::run_dispatches(common) {
         fields.set("empty", Vec::<String>::new());
         fields.set("empty_why", Vec::<String>::new());
     }
-    let (line, note) = format::line(&l7r_lane_facts::knobs::clone_of(common), common, &fields);
+    let (line, note) = format::line(&karo_lane_facts::knobs::clone_of(common), common, &fields);
     match note {
         Some(n) => format!("{line}{SEP}{n}"),
         None => line,
@@ -216,9 +216,9 @@ fn shown_of(f: &Fields) -> crate::watchdog::line::Shown {
 // The line's fields under `common`, read from `cwd` with what `asks` says of its refs ([`format::NAMES`]).
 fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     // one reading of the logs for the queues and the head; what its parse freed is given back before the text is read beside it
-    let logs = l7r_lane::lane_wake::Reading::slim(common.to_path_buf());
+    let logs = karo_lane::lane_wake::Reading::slim(common.to_path_buf());
     let stages = crate::lane::stage_queues(asks, &logs);
-    l7r_os::arena::settle();
+    karo_os::arena::settle();
     let text = recent::text(&log::path(common), recent::LOG_END);
     let lines: Vec<&str> = text.lines().rev().collect();
     let replies = std::fs::read_to_string(tier_review::path(common)).unwrap_or_default();
@@ -227,7 +227,7 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
     let mut f = Fields::default();
     promotion(&lines, (common, asks), &stages.promotion, &mut said, &mut f);
     // switched off, an open batch is parked and not validating, and the queue does not wait for the lane's runner
-    if l7r_lane::validation::off(common) {
+    if karo_lane::validation::off(common) {
         f.set("validation_off", true);
         f.count(
             "validation_queued",
@@ -254,8 +254,8 @@ fn fields(common: &Path, cwd: &Path, asks: &dyn Asks) -> Fields {
             f.set("main_waits_state", r.state);
         }
     }
-    let caps = l7r_base::soft_cap::cap_dir(&l7r_text::env::opt);
-    let down = l7r_lane::lane_wake::watchdog::down(common, hold::now(), caps.as_deref());
+    let caps = karo_base::soft_cap::cap_dir(&karo_text::env::opt);
+    let down = karo_lane::lane_wake::watchdog::down(common, hold::now(), caps.as_deref());
     if let Some(d) = down {
         let (name, t) = d.stop.map_or(("watchdog_down", d.since), |(_, at)| {
             ("watchdog_stopped", at)
@@ -284,7 +284,7 @@ fn hand_ins(changes: &Value, queue: &[String]) -> (usize, usize) {
         .unwrap_or_default();
     let promoting = queue
         .iter()
-        .filter(|h| named.iter().any(|c| l7r_lane::lane_log::names(h, c)))
+        .filter(|h| named.iter().any(|c| karo_lane::lane_log::names(h, c)))
         .count();
     (promoting, queue.len() - promoting)
 }
@@ -320,7 +320,7 @@ fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
 // The head of the line over the logs' reading `logs`, how many builders are allowed read from `cwd`. The queued tasks are read in the
 // coordinator's tree, as the handout reads them. The builders that the phrases in `said` name are not counted again.
 fn head(
-    (logs, asks): (&l7r_lane::lane_wake::Reading, &dyn Asks),
+    (logs, asks): (&karo_lane::lane_wake::Reading, &dyn Asks),
     cwd: &Path,
     said: &Said,
     f: &mut Fields,
@@ -333,7 +333,7 @@ fn head(
     );
     let queued = asks.queued(logs.common(), logs);
     slots(f, &active, builder_queue::builders(Some(cwd)), queued);
-    let designated = l7r_lane::pool_hold::designated::read(logs.common());
+    let designated = karo_lane::pool_hold::designated::read(logs.common());
     f.set("designated", designated.is_some());
     f.set("on_hold", on_hold(logs.common()));
 }
@@ -341,7 +341,7 @@ fn head(
 // PROCESS: BUILDER_SCHEDULING_POLICY.category_held
 // Each category of tasks on hold with how many wait: `97 research`.
 fn on_hold(common: &Path) -> Vec<String> {
-    let all = l7r_lane::pool_hold::category::waiting(common);
+    let all = karo_lane::pool_hold::category::waiting(common);
     all.into_iter().map(|(c, n)| format!("{n} {c}")).collect()
 }
 
@@ -757,7 +757,7 @@ fn validating(
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),
             "taken" if x["why"] == "fixup" => r.fixup = false,
             "taken" => (r.review, r.check, r.gate, r.end) = (false, false, !r.recheck, None),
-            "owed" if x[l7r_lane::lane_log::REVIEW_FIELD].is_string() => {
+            "owed" if x[karo_lane::lane_log::REVIEW_FIELD].is_string() => {
                 let open = !replied(x, replies);
                 if x["fixup"].is_string() {
                     r.check = open;
@@ -845,7 +845,7 @@ fn reply_red(id: &str, fates: &[Value], replies: &[Value]) -> bool {
         .iter()
         .filter(|x| x["event"] == "finding" && x["batch"] == id)
         .filter_map(|x| x["commit"].as_str())
-        .filter(|c| l7r_lane::lane_log::ejected(c, fates))
+        .filter(|c| karo_lane::lane_log::ejected(c, fates))
         .map(str::to_owned)
         .collect();
     matches!(

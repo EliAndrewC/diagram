@@ -3,21 +3,21 @@
 // carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide` holds to
 // an open box whose section nobody has worked on ([`lint`](super::lint)'s `BuiltHere`) and which the host's plan review therefore reads and rules on.
 // A landing of both (or of the task alone, its host already ticked) then ticks it with ` built inside T<host>` appended to its box, its
-// stub removed - the tick's own work, `l7r_gate_task_tick::tick`, which asks [`built_inside`] here.
+// stub removed - the tick's own work, `karo_gate_task_tick::tick`, which asks [`built_inside`] here.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use super::filed::unworked;
 use super::history::History;
 use super::sections::{re, task_sections};
 use super::status::{section_clear, section_current};
 
-// Each `Built here:` line of a section ([`l7r_os::plan_text::built_here`], the form's one reading).
-pub(super) use l7r_os::plan_text::built_here as named;
+// Each `Built here:` line of a section ([`karo_os::plan_text::built_here`], the form's one reading).
+pub(super) use karo_os::plan_text::built_here as named;
 
 // Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span to
 // its line's end, the task it names, the words from it to there). Written so, the line leaves the named task's tick no host
@@ -55,7 +55,7 @@ pub fn box_suffix(host: &str) -> String {
 }
 
 // The task a box was BUILT INSIDE, or None: ticked, its line ending [`box_suffix`] - THE ONE RULE OF THE FORM, which the tick writes
-// and the plan gate's scope reads as it reads a withdrawal (`l7r_records::features::withdrawn_box`): nothing was decided in the task's own
+// and the plan gate's scope reads as it reads a withdrawal (`karo_records::features::withdrawn_box`): nothing was decided in the task's own
 // section. Anchored at the line's end, so a title that only says the words (`a task built inside T391 ...`) is none.
 #[must_use]
 pub fn built_inside_box(line: &str) -> Option<&str> {
@@ -134,7 +134,7 @@ pub fn builds(dir: &Path, host: &str) -> Vec<String> {
 #[must_use]
 pub fn standalone_builds(home: &Path, hosts: &[&str]) -> bool {
     super::once::held(|| {
-        l7r_records::features::task_view::hold_named(home, hosts);
+        karo_records::features::task_view::hold_named(home, hosts);
         let sections = super::once::sections(home);
         let mut own = hosts.iter().filter_map(|h| sections.get(*h));
         own.any(|s| !named(s).is_empty())
@@ -179,8 +179,8 @@ fn hosted_in(
     let splits = super::status::splits_of(&text, history);
     // an archived host's verdict may stand in the review's parts, read for that host alone
     let review = if archived {
-        l7r_records::features::archive::review(
-            &l7r_records::features::archive::files(dir),
+        karo_records::features::archive::review(
+            &karo_records::features::archive::files(dir),
             super::status::reviewed(dir),
             &host,
         )
@@ -208,7 +208,7 @@ fn hosted_in(
 }
 
 // THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=`: the first task of the last `done` line of the pool's log
-// (`l7r_text::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
+// (`karo_text::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
 // `<feature>:T<n>` - its own task of that feature. ALSO writes its `Built here:` line in the commit alone, so a host's section may hold
 // none, and the task's tick would then be refused for its unfilled stub.
 fn carried_by(dir: &Path, task: &str) -> Option<String> {
@@ -244,17 +244,17 @@ fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
         return Vec::new();
     };
     let number = name.split('-').next().unwrap_or_default();
-    let Some(common) = l7r_text::layout::common_dir(dir) else {
+    let Some(common) = karo_text::layout::common_dir(dir) else {
         return Vec::new();
     };
-    let lines = l7r_lane::lane_log::kept::pool_lines(&common, &["\"also\""]);
+    let lines = karo_lane::lane_log::kept::pool_lines(&common, &["\"also\""]);
     lines
         .iter()
         .filter(|l| l["event"] == "done")
         .filter_map(|l| {
             let (feature, tasks) = l["detail"].as_str()?.split_once(' ')?;
             let own = |t: &str| {
-                let (f, t) = l7r_text::names::own(feature, t);
+                let (f, t) = karo_text::names::own(feature, t);
                 (f == number).then(|| t.to_owned())
             };
             let also = l["also"]
@@ -270,7 +270,7 @@ fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
 // The builder's tree that holds `task` of `spec_dir`'s feature, or None: none holds it, or the one that does holds one of `members`
 // too, so the section's own builder has both.
 fn held_elsewhere(spec_dir: &Path, task: &str, members: &[String]) -> Option<PathBuf> {
-    let common = l7r_text::layout::common_dir(spec_dir)?;
+    let common = karo_text::layout::common_dir(spec_dir)?;
     let feature = spec_dir.file_name()?.to_str()?;
     let holder = |t: &str| builder_pool::holding(&common, feature, t);
     holder(task).filter(|tree| !members.iter().any(|m| holder(m).as_ref() == Some(tree)))

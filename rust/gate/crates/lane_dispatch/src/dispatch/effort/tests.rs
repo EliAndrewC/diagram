@@ -49,7 +49,7 @@ fn a_start_passes_the_effort_and_its_dispatch_line_keeps_it() {
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
     let list = ["499 T27", "499 T29"].map(|n| (n.to_owned(), None));
     let set_at = ("the GM's run", "2026-12-28T17:00:00Z");
-    l7r_lane::pool_hold::run::set(&common, &list, set_at, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&common, &list, set_at, (false, 2, 10)).unwrap();
     let start = |id: &str| {
         let tree = t.path().join(id);
         std::fs::create_dir_all(&tree).unwrap();

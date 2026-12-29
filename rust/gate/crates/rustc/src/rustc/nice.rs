@@ -2,11 +2,11 @@
 // builders they took about three times as long. The token pool bounds how many compilers run at once, not whose get the cores: without
 // this file a builder's test runs, its cargo and its rustc stand level with promotion's under the scheduler.
 //
-// So a run of `l7r-rust` in a BUILDER'S TREE - one the builders' pool holds for a task (`l7r_text::builder_pool::read`, which leaves
+// So a run of `karo-rust` in a BUILDER'S TREE - one the builders' pool holds for a task (`karo_text::builder_pool::read`, which leaves
 // out the lane's, the correctness tier's, the coordinator's and the tools' trees) - lowers its CPU priority at its start, and
 // everything it starts inherits it: its cargo, every rustc on its tokens, its test binaries. The shell's tool builds of a
-// builder's tree ask the same of the launcher through `l7r-rust nice <pid>` ([`STEP`], `build-slot.sh`'s `build_slot_critical_of`). A
-// run on the critical path in a builder's tree keeps its priority: one marked `L7R_BUILD_CRITICAL`, or one of a repair that promotion
+// builder's tree ask the same of the launcher through `karo-rust nice <pid>` ([`STEP`], `build-slot.sh`'s `build_slot_critical_of`). A
+// run on the critical path in a builder's tree keeps its priority: one marked `KARO_BUILD_CRITICAL`, or one of a repair that promotion
 // waits for (`slot/critical.rs`'s `reader`).
 //
 // THE LEVER is the process's niceness (`setpriority(2)`), set to the knob's where it stands below it. Without privilege a niceness only
@@ -20,13 +20,13 @@
 
 use std::path::Path;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 use super::slot::critical;
 use crate::Reply;
 
 // The niceness a builder's run takes; `0` lowers nothing.
-pub(in crate::rustc) const KNOB: &str = "L7R_BUILDER_NICE";
+pub(in crate::rustc) const KNOB: &str = "KARO_BUILDER_NICE";
 // PROCESS: COMPILER_PLACES_SHARED.builders_yield_cpu
 // THE NICENESS (a knob, on trial): fifteen gives promotion 9.3 times a builder's share of a core, measured, where ten gave 3. It goes back
 // to ten where the builders' builds slow by more than promotion's speed up at like load (the audit page's threshold).
@@ -34,7 +34,7 @@ pub(in crate::rustc) const DEFAULT: i32 = 15;
 // The most a niceness can be (`setpriority(2)`).
 // PROCESS: NONE
 const MOST: i32 = 19;
-// `l7r-rust nice <pid> [<command>]`: the launcher of a builder's tool build lowered as a run of `<command>` would be.
+// `karo-rust nice <pid> [<command>]`: the launcher of a builder's tool build lowered as a run of `<command>` would be.
 pub(in crate::rustc) const STEP: &str = "nice";
 
 // The niceness a run in `root` takes: the knob's in a builder's tree off the critical path, none anywhere else or at `0`.
@@ -51,8 +51,8 @@ pub(in crate::rustc) fn of(root: &Rooted) -> Option<i32> {
 fn builders(tree: &Path) -> bool {
     let same = |p: &Path| std::fs::canonicalize(p).ok();
     let here = same(tree);
-    l7r_text::layout::common_dir(tree).is_some_and(|common| {
-        l7r_text::builder_pool::read(&common)
+    karo_text::layout::common_dir(tree).is_some_and(|common| {
+        karo_text::builder_pool::read(&common)
             .iter()
             .any(|t| !t.free() && here.is_some() && same(&t.tree) == here)
     })
@@ -87,7 +87,7 @@ pub(in crate::rustc) fn at_start(root: &Rooted, pid: u32, say: &dyn Fn(&str)) {
     }
 }
 
-// `l7r-rust nice <pid>` in `root`: the process lowered, exit 0; 2 where no pid is given.
+// `karo-rust nice <pid>` in `root`: the process lowered, exit 0; 2 where no pid is given.
 pub(in crate::rustc) fn answer(root: &Rooted, args: &[String]) -> Reply {
     let Some(pid) = args
         .first()
@@ -96,7 +96,7 @@ pub(in crate::rustc) fn answer(root: &Rooted, args: &[String]) -> Reply {
     else {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-rust nice <pid>\n".to_owned(),
+            stderr: "usage: karo-rust nice <pid>\n".to_owned(),
             code: 2,
         };
     };

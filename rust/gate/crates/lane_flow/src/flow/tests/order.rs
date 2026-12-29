@@ -5,7 +5,7 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
@@ -93,7 +93,11 @@ fn a_prefix_that_fails_a_check_of_seconds_is_asked_the_red_crate_alone() {
     let lacking = ran.iter().filter(|(t, lacks)| *lacks && t != "quick");
     let mut asked: Vec<&str> = lacking.map(|(t, _)| t.as_str()).collect();
     asked.dedup();
-    assert_eq!(asked, ["rust-test CRATE=other L7R_RUST_FRESH=1"], "{ran:?}");
+    assert_eq!(
+        asked,
+        ["rust-test CRATE=other KARO_RUST_FRESH=1"],
+        "{ran:?}"
+    );
     let log = crate::log::read(&w.common).to_vec();
     let ejected: Vec<_> = log.iter().filter(|l| l["event"] == "eject").collect();
     assert_eq!(ejected.len(), 1, "{ejected:?}");

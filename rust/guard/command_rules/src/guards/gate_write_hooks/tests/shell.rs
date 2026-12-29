@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::{file_named, own_args};
 use super::{refused, world};
-use l7r_os::testkit::git;
+use karo_os::testkit::git;
 
 // A shell write into the tree is refused while its gate runs, as an Edit and a commit are, asked of the same tree
 // check: a `git apply` or a `cp` would put unfinished code under the gate. A write outside the tree, into `.git` or to
@@ -18,7 +18,7 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     let w = world("shell");
     w.make(60, "/usr/bin/make", "--no-print-directory\0done", &w.top);
     std::fs::write(w.top.join(".gitignore"), "build/\n").unwrap();
-    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    std::fs::write(w.top.join("karo/x/a.py"), "a\n").unwrap();
     let run_git = |args: &[&str]| {
         assert!(git::run(&w.top.to_string_lossy(), args).ok(), "{args:?}");
     };
@@ -28,40 +28,40 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     for (cmd, rel) in [
         ("git apply /tmp/p.patch".to_owned(), "."),
         (format!("git -C {top} apply /tmp/p.patch"), "."),
-        ("cp /tmp/x l7r/x/a.py".to_owned(), "l7r/x/a.py"),
-        ("cp /tmp/x l7r/x/new.py".to_owned(), "l7r/x/new.py"),
-        ("mv l7r/x/a.py /tmp/a.py".to_owned(), "l7r/x/a.py"),
-        ("echo x | tee l7r/x/a.py".to_owned(), "l7r/x/a.py"),
+        ("cp /tmp/x karo/x/a.py".to_owned(), "karo/x/a.py"),
+        ("cp /tmp/x karo/x/new.py".to_owned(), "karo/x/new.py"),
+        ("mv karo/x/a.py /tmp/a.py".to_owned(), "karo/x/a.py"),
+        ("echo x | tee karo/x/a.py".to_owned(), "karo/x/a.py"),
         (
-            "echo x | tee -a /tmp/log l7r/x/a.py".to_owned(),
-            "l7r/x/a.py",
+            "echo x | tee -a /tmp/log karo/x/a.py".to_owned(),
+            "karo/x/a.py",
         ),
-        ("echo x > l7r/x/a.py".to_owned(), "l7r/x/a.py"),
+        ("echo x > karo/x/a.py".to_owned(), "karo/x/a.py"),
         (
-            "cd l7r && cat >> x/a.py <<'EOF'\nx\nEOF".to_owned(),
-            "l7r/x/a.py",
+            "cd karo && cat >> x/a.py <<'EOF'\nx\nEOF".to_owned(),
+            "karo/x/a.py",
         ),
-        ("sed -i s/a/b/ l7r/x/a.py".to_owned(), "l7r/x/a.py"),
+        ("sed -i s/a/b/ karo/x/a.py".to_owned(), "karo/x/a.py"),
         // A write behind more than 120 characters of prefixes is still refused, though the walk cuts its segment there.
         (
-            format!("A={} cp /tmp/x l7r/x/a.py", "a".repeat(130)),
-            "l7r/x/a.py",
+            format!("A={} cp /tmp/x karo/x/a.py", "a".repeat(130)),
+            "karo/x/a.py",
         ),
         (format!("A={} git apply /tmp/p.patch", "a".repeat(130)), "."),
         // A loop's body writes as its command does.
         (
-            "for f in l7r/x/a.py; do sed -i s/a/b/ $f; done".to_owned(),
-            "l7r/x/a.py",
+            "for f in karo/x/a.py; do sed -i s/a/b/ $f; done".to_owned(),
+            "karo/x/a.py",
         ),
-        (format!("cp /tmp/x {top}/l7r/x/a.py"), "l7r/x/a.py"),
+        (format!("cp /tmp/x {top}/karo/x/a.py"), "karo/x/a.py"),
         // a Python program that writes, judged by the files it names
         (
-            "python3 - <<'EOF'\nopen('l7r/x/a.py', 'w').write('x')\nEOF".to_owned(),
-            "l7r/x/a.py",
+            "python3 - <<'EOF'\nopen('karo/x/a.py', 'w').write('x')\nEOF".to_owned(),
+            "karo/x/a.py",
         ),
         (
-            "cd l7r && python3 -c \"open('x/a.py','w').write('x')\"".to_owned(),
-            "l7r/x/a.py",
+            "cd karo && python3 -c \"open('x/a.py','w').write('x')\"".to_owned(),
+            "karo/x/a.py",
         ),
     ] {
         let got = w.bash(&cmd);
@@ -70,12 +70,12 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     }
     for cmd in [
         "echo x | tee /tmp/t33-gate-a".to_owned(),
-        "cp l7r/x/a.py /tmp/b".to_owned(),
-        "python3 -c \"print(open('l7r/x/a.py').read())\"".to_owned(),
+        "cp karo/x/a.py /tmp/b".to_owned(),
+        "python3 -c \"print(open('karo/x/a.py').read())\"".to_owned(),
         "make verify-wait".to_owned(),
         // A make or a touch led by a keyword or `timeout N` is still the make or the touch, not a shell write of `.`.
         "for F in a.md; do make append FILE=$F LINE=b; done".to_owned(),
-        "if true; then touch l7r/x/a.py; fi".to_owned(),
+        "if true; then touch karo/x/a.py; fi".to_owned(),
         "timeout 60 make append LINE=x".to_owned(),
         // Behind `flock <lock>` and `time -f FMT`, still the make.
         "flock /tmp/heavy.lock make append LINE=x".to_owned(),
@@ -88,11 +88,11 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
         "git log --oneline | head -3".to_owned(),
         "git push".to_owned(),
         "git diff --output=/tmp/d.patch".to_owned(),
-        "ls l7r > /dev/null 2>&1".to_owned(),
+        "ls karo > /dev/null 2>&1".to_owned(),
         "echo x > build/out.log".to_owned(),
         "echo x > .git/t33-scratch".to_owned(),
-        format!("cd /tmp && cp {top}/l7r/x/a.py b.py"),
-        "python3 - <<'EOF'\ns = open('l7r/x/a.py').read()\nopen('/tmp/t33-gate-b', 'w').write(s)\nEOF".to_owned(),
+        format!("cd /tmp && cp {top}/karo/x/a.py b.py"),
+        "python3 - <<'EOF'\ns = open('karo/x/a.py').read()\nopen('/tmp/t33-gate-b', 'w').write(s)\nEOF".to_owned(),
         "python3 - <<'EOF'\nopen('build/x.log', 'w').write('x')\nEOF".to_owned(),
     ] {
         assert!(w.bash(&cmd).is_empty(), "{cmd}");
@@ -100,7 +100,7 @@ fn a_running_gate_refuses_a_shell_write_into_the_tree() {
     let elsewhere = w.run_at("Bash", &json!({"command": "cp a.py b.py"}), "/tmp");
     assert!(elsewhere.is_empty());
     std::fs::write(w.top.join("unseen"), "").unwrap();
-    assert!(w.bash("cp /tmp/x l7r/x/a.py").is_empty());
+    assert!(w.bash("cp /tmp/x karo/x/a.py").is_empty());
 }
 
 // Shapes that write outside the tree and hold a word that would name a file in it: a mode read as a file, the text
@@ -117,7 +117,7 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
         "chmod +x /tmp/t33-gate-x.sh".to_owned(),
         "chmod 755 /tmp/t33-gate-x.sh".to_owned(),
         // The placeholder's base is a variable naming another tree.
-        py("C = '/tmp/c'\nopen(f\"{C}/l7r/x/a.py\", 'w').write('x')"),
+        py("C = '/tmp/c'\nopen(f\"{C}/karo/x/a.py\", 'w').write('x')"),
         py("import glob\nfor f in glob.glob(f\"{SK}/pool/*/*.json\"):\n    open(f, 'w').write('x')"),
         // The text between two literals.
         py("a = s.split(\",\")[0].split(\".\")\nopen('/tmp/t33-o', 'w').write(a)"),
@@ -142,11 +142,11 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
         // A regex's or a string method's text.
         py("import re\nn = len(re.findall(r\"summary.only\", s))\nopen('/tmp/t33-o', 'w').write(str(n))"),
         py("for f in fs:\n    if f.endswith(\".html\"):\n        open('/tmp/t33-o', 'a').write(f)"),
-        py("t = s.replace('l7r/x/a.py', 'l7r/x/b.py')\nopen('/tmp/t33-o', 'w').write(t)"),
+        py("t = s.replace('karo/x/a.py', 'karo/x/b.py')\nopen('/tmp/t33-o', 'w').write(t)"),
         // A literal compared.
         py("for f in fs:\n    if f == \"SOURCES.html\" or f != 'a.py':\n        open('/tmp/t33-o', 'a').write(f)"),
         // A module loaded from a file is read; the program writes its stdout elsewhere.
-        "python3 - > /tmp/t33-ctx.txt <<'EOF'\nimport importlib.util\ns = importlib.util.spec_from_file_location('m', 'l7r/x/a.py')\nprint(s)\nEOF"
+        "python3 - > /tmp/t33-ctx.txt <<'EOF'\nimport importlib.util\ns = importlib.util.spec_from_file_location('m', 'karo/x/a.py')\nprint(s)\nEOF"
             .to_owned(),
         // The commit-or-add rule reads git's subcommand, not the word `add` anywhere in the segment.
         "git notes add -m x".to_owned(),
@@ -174,17 +174,17 @@ fn a_running_gate_lets_through_what_writes_outside_the_tree() {
     // one outside the call of a function the program defines, and one after a `def` or a call named only in a string or
     // a comment, as in a heredoc that patches Python source.
     for cmd in [
-        py("s = open('/tmp/a').read()\ni = s.index(\"def f(\")\nopen('l7r/x/b.py', 'w').write(s)"),
-        py("def f(p):\n    pass\n# f(\nopen('l7r/x/b.py', 'w').write('x')"),
-        py("import pathlib\n(pathlib.Path('l7r') / 'x.py').write_text('x')"),
-        py("open('l7r/x/b.py', 'w').write('x')"),
-        py("import shutil\nshutil.copy('/tmp/a', 'l7r/x/b.py')"),
-        py("def edit(p):\n    pass\nedit('/tmp/a')\nopen('l7r/x/b.py', 'w').write('x')"),
-        py("def edit(p):\n    pass\nx.edit('l7r/x/b.py')\nopen(x, 'w')"),
-        "chmod +x l7r/x/a.py".to_owned(),
+        py("s = open('/tmp/a').read()\ni = s.index(\"def f(\")\nopen('karo/x/b.py', 'w').write(s)"),
+        py("def f(p):\n    pass\n# f(\nopen('karo/x/b.py', 'w').write('x')"),
+        py("import pathlib\n(pathlib.Path('karo') / 'x.py').write_text('x')"),
+        py("open('karo/x/b.py', 'w').write('x')"),
+        py("import shutil\nshutil.copy('/tmp/a', 'karo/x/b.py')"),
+        py("def edit(p):\n    pass\nedit('/tmp/a')\nopen('karo/x/b.py', 'w').write('x')"),
+        py("def edit(p):\n    pass\nx.edit('karo/x/b.py')\nopen(x, 'w')"),
+        "chmod +x karo/x/a.py".to_owned(),
     ] {
         let got = w.bash(&cmd);
-        assert!(refused(&got, "a shell write of l7r"), "{cmd}: {got:?}");
+        assert!(refused(&got, "a shell write of karo"), "{cmd}: {got:?}");
     }
 }
 
@@ -200,10 +200,10 @@ fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
     let mut wrong = Vec::new();
     let py = |body: &str| format!("python3 - <<'EOF'\n{body}\nEOF");
     for (cmd, file) in [
-        (py("def edit(p):\n    open(p, 'w').write('x')\nedit('l7r/x/b.py')"), "l7r/x/b.py"),
-        (py("import pathlib\ndef edit(f, s):\n    pathlib.Path(f).write_text(s)\nedit('l7r/x/c.py', '/tmp/a')"), "l7r/x/c.py"),
-        (py("import pathlib\ndef edit(path, old):\n    n = pathlib.Path(path)\n    n.write_text(old)\nedit(old='x', path='l7r/x/d.py')"), "l7r/x/d.py"),
-        (py("import pathlib\nR = pathlib.Path('l7r')\ndef put(path, s):\n    p = R / path\n    p.write_text(s)\nput('x/a.py', 'x')"), "l7r/x/a.py"),
+        (py("def edit(p):\n    open(p, 'w').write('x')\nedit('karo/x/b.py')"), "karo/x/b.py"),
+        (py("import pathlib\ndef edit(f, s):\n    pathlib.Path(f).write_text(s)\nedit('karo/x/c.py', '/tmp/a')"), "karo/x/c.py"),
+        (py("import pathlib\ndef edit(path, old):\n    n = pathlib.Path(path)\n    n.write_text(old)\nedit(old='x', path='karo/x/d.py')"), "karo/x/d.py"),
+        (py("import pathlib\nR = pathlib.Path('karo')\ndef put(path, s):\n    p = R / path\n    p.write_text(s)\nput('x/a.py', 'x')"), "karo/x/a.py"),
     ] {
         let got = w.bash(&cmd);
         if !refused(&got, &format!("a shell write of {file}")) {
@@ -211,10 +211,10 @@ fn a_running_gate_refuses_a_write_through_the_programs_own_function() {
         }
     }
     for cmd in [
-        py("def show(p):\n    print(open(p).read())\nshow('l7r/x/a.py')"),
-        py("def edit(p, new):\n    open(p, 'w').write(new)\nedit('/tmp/t49-o', 'l7r/x/a.py')"),
-        py("def edit(p):\n    p = '/tmp/t49/' + p\n    open(p, 'w').write('x')\nedit('l7r/x/b.py')"),
-        py("def edit(p):\n    p = p.strip()\n    open(p, 'w').write('x')\nedit('l7r/x/b.py')"),
+        py("def show(p):\n    print(open(p).read())\nshow('karo/x/a.py')"),
+        py("def edit(p, new):\n    open(p, 'w').write(new)\nedit('/tmp/t49-o', 'karo/x/a.py')"),
+        py("def edit(p):\n    p = '/tmp/t49/' + p\n    open(p, 'w').write('x')\nedit('karo/x/b.py')"),
+        py("def edit(p):\n    p = p.strip()\n    open(p, 'w').write('x')\nedit('karo/x/b.py')"),
     ] {
         let got = w.bash(&cmd);
         if !got.is_empty() {
@@ -238,7 +238,7 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
     let fx = w.file("tests/hooks/fixtures");
     for cmd in [
         py("import pathlib\nroot = pathlib.Path('.')\nhook = (root / \"scripts\" / \"house-style-hooks.sh\").read_text()\nopen('/tmp/t118-o', 'w').write(hook)"),
-        py("import subprocess\nold = ['scripts/gates/l7r-gate.sh', '--only', 'x']\nnew = ['scripts/hooks/l7r-guard.sh']\na = subprocess.run(old, input=d)\nv = [subprocess.run(g) for g in (old, new)]\nopen('/tmp/t118-o', 'w').write(a)"),
+        py("import subprocess\nold = ['scripts/gates/karo-gate.sh', '--only', 'x']\nnew = ['scripts/hooks/karo-guard.sh']\na = subprocess.run(old, input=d)\nv = [subprocess.run(g) for g in (old, new)]\nopen('/tmp/t118-o', 'w').write(a)"),
         py("if 'plan.md' in cmd and 'static.log' not in t and s.endswith(('.log', '.out')): pass\nAB = {\"e.g\", \"i.e\"}\nif w in {\"e.g\", \"i.e\"}: pass\nopen('/tmp/t118-o', 'w')"),
         py(&format!("import json\nFX = '{fx}'\nd = json.load(open(f\"{{FX}}/a.json\"))\nopen('/tmp/t118-o', 'w').write(d)")),
         py("import os\nd = 'tests/hooks/fixtures'\nn = len(os.listdir(d))\nopen('/tmp/t118-o', 'w').write(str(n))"),
@@ -250,22 +250,22 @@ fn a_running_gate_lets_through_a_read_a_run_a_test_and_a_directory() {
     }
     for (cmd, file) in [
         (
-            py("import pathlib\nroot = pathlib.Path('.')\n(root / 'l7r' / 'x.py').write_text('x')"),
-            "l7r/x.py",
+            py("import pathlib\nroot = pathlib.Path('.')\n(root / 'karo' / 'x.py').write_text('x')"),
+            "karo/x.py",
         ),
-        (py("open('l7r/x/new.py', 'w').write('x')"), "l7r/x/new.py"),
+        (py("open('karo/x/new.py', 'w').write('x')"), "karo/x/new.py"),
         (
-            py("for f in ['l7r/x/a.md', 'l7r/x/b.md']:\n    open(f, 'w')"),
-            "l7r/x/a.md",
+            py("for f in ['karo/x/a.md', 'karo/x/b.md']:\n    open(f, 'w')"),
+            "karo/x/a.md",
         ),
         // A directory beside a write the program computes, which can land under it.
         (
-            py("import pathlib\nR = pathlib.Path('l7r')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('x/a.py')"),
-            "l7r/x/a.py",
+            py("import pathlib\nR = pathlib.Path('karo')\ndef put(path):\n    p = R / path\n    p.write_text('x')\nput('x/a.py')"),
+            "karo/x/a.py",
         ),
         (
-            py("import pathlib\nfor p in pathlib.Path('l7r').rglob('*.py'):\n    p.write_text('x')"),
-            "l7r ",
+            py("import pathlib\nfor p in pathlib.Path('karo').rglob('*.py'):\n    p.write_text('x')"),
+            "karo ",
         ),
     ] {
         let got = w.bash(&cmd);
@@ -285,8 +285,8 @@ fn the_file_test_takes_a_file_not_a_directory() {
     std::fs::create_dir_all(w.top.join("tests/hooks.d")).unwrap();
     let cases = [
         ("Makefile", true),
-        ("l7r/x/new.py", true),
-        ("l7r/x", false),
+        ("karo/x/new.py", true),
+        ("karo/x", false),
         ("tests/hooks.d", false),
         ("tests", false),
         ("utf8", false),
@@ -295,7 +295,7 @@ fn the_file_test_takes_a_file_not_a_directory() {
         let got = file_named(&w.file(rel), &|| false);
         assert_eq!(got, want, "{rel}");
     }
-    let computed = [("l7r/x", true), ("tests/hooks.d", true), ("utf8", false)];
+    let computed = [("karo/x", true), ("tests/hooks.d", true), ("utf8", false)];
     for (rel, want) in computed {
         let got = file_named(&w.file(rel), &|| true);
         assert_eq!(got, want, "{rel}");
@@ -346,7 +346,7 @@ fn a_head_is_read_past_its_wrappers_and_their_options() {
 #[test]
 fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
     let w = world("t02-script");
-    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    std::fs::write(w.top.join("karo/x/a.py"), "a\n").unwrap();
     w.make(61, "make", "done", &w.top);
     let scratch = w.top.parent().unwrap().join("t02-scratch");
     std::fs::create_dir_all(&scratch).unwrap();
@@ -358,7 +358,7 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
     let written = |name: &str, body: &str| {
         format!("cat > {s}/{name} <<'EOF'\n{body}\nEOF\npython3 -u {s}/{name} --flag")
     };
-    let edit = "p = 'l7r/x/a.py'\nt = open(p).read()\nopen(p, 'w').write(t)";
+    let edit = "p = 'karo/x/a.py'\nt = open(p).read()\nopen(p, 'w').write(t)";
     for cmd in [
         on_disk("edit.py", edit),
         written("fresh.py", edit),
@@ -375,15 +375,15 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
     ] {
         let got = w.bash(&cmd);
         assert!(
-            refused(&got, "a shell write of l7r/x/a.py"),
+            refused(&got, "a shell write of karo/x/a.py"),
             "{cmd}: {got:?}"
         );
     }
     for cmd in [
-        on_disk("read.py", "print(open('l7r/x/a.py').read())"),
+        on_disk("read.py", "print(open('karo/x/a.py').read())"),
         on_disk(
             "out.py",
-            "t = open('l7r/x/a.py').read()\nopen('/tmp/t02-o', 'w').write(t)",
+            "t = open('karo/x/a.py').read()\nopen('/tmp/t02-o', 'w').write(t)",
         ),
         written(
             "join.py",
@@ -406,14 +406,14 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
 #[test]
 fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
     let w = world("t36-quoted");
-    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    std::fs::write(w.top.join("karo/x/a.py"), "a\n").unwrap();
     w.make(62, "make", "done", &w.top);
     let py = |body: &str| format!("python3 - <<'EOF'\n{body}\nEOF");
     let mut wrong: Vec<String> = [
-        py("open('/tmp/t36-gw', 'w').write(\"see open('l7r/x/a.py','w')\")"),
-        py("m = \"p='l7r/x/a.py'\"\nopen('/tmp/t36-gw', 'w').write(m)"),
-        py("open('/tmp/t36-gw', 'w').write('x')  # not open('l7r/x/a.py','w')"),
-        "python3 -c \"open('/tmp/t36-gw','w').write('x = open(\\\"l7r/x/a.py\\\", \\\"w\\\")')\""
+        py("open('/tmp/t36-gw', 'w').write(\"see open('karo/x/a.py','w')\")"),
+        py("m = \"p='karo/x/a.py'\"\nopen('/tmp/t36-gw', 'w').write(m)"),
+        py("open('/tmp/t36-gw', 'w').write('x')  # not open('karo/x/a.py','w')"),
+        "python3 -c \"open('/tmp/t36-gw','w').write('x = open(\\\"karo/x/a.py\\\", \\\"w\\\")')\""
             .to_owned(),
     ]
     .into_iter()
@@ -422,9 +422,9 @@ fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
         (!got.is_empty()).then(|| format!("{cmd}: {got:?}"))
     })
     .collect();
-    let written = py("open('l7r/x/a.py', 'w').write(\"see 'README.md'\")  # a note");
+    let written = py("open('karo/x/a.py', 'w').write(\"see 'README.md'\")  # a note");
     let got = w.bash(&written);
-    if !refused(&got, "a shell write of l7r/x/a.py") {
+    if !refused(&got, "a shell write of karo/x/a.py") {
         wrong.push(format!("{written}: {got:?}"));
     }
     assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
@@ -467,7 +467,7 @@ fn a_running_gate_lets_through_t79s_three_names() {
             "tests/hooks/fixtures",
         ),
         (
-            py(&format!("{head}shutil.copytree('/tmp/t79/s', 'scripts')\nshutil.copy(out, 'l7r/x/a.py')")),
+            py(&format!("{head}shutil.copytree('/tmp/t79/s', 'scripts')\nshutil.copy(out, 'karo/x/a.py')")),
             "scripts",
         ),
         (
@@ -475,8 +475,8 @@ fn a_running_gate_lets_through_t79s_three_names() {
             "run.py",
         ),
         (
-            py(&format!("{head}put = lambda p: open(p, 'w').write('x')\nput('l7r/x/a.py')")),
-            "l7r/x/a.py",
+            py(&format!("{head}put = lambda p: open(p, 'w').write('x')\nput('karo/x/a.py')")),
+            "karo/x/a.py",
         ),
     ] {
         let got = w.bash(&cmd);
@@ -520,7 +520,7 @@ fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
         // A read through a join, and a word tested in a path.
         "import pathlib\nroot = pathlib.Path('.')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\nfor path in ['a']:\n    if \"gm-request.md\" in path:\n        pass\nopen('/tmp/t45-o', 'w').write(hook)".to_owned(),
         // An argv list run, a dotted word tested, a directory listed.
-        "import subprocess\nold = ['scripts/gates/l7r-gate.sh', '--only', 'x']\nnew = ['scripts/hooks/l7r-guard.sh']\na = subprocess.run(old, input=d)\nv = [subprocess.run(g) for g in (old, new)]\nopen('/tmp/t45-o', 'w').write(a)".to_owned(),
+        "import subprocess\nold = ['scripts/gates/karo-gate.sh', '--only', 'x']\nnew = ['scripts/hooks/karo-guard.sh']\na = subprocess.run(old, input=d)\nv = [subprocess.run(g) for g in (old, new)]\nopen('/tmp/t45-o', 'w').write(a)".to_owned(),
         "if 'plan.md' in cmd and 'static.log' not in t and s.endswith(('.log', '.out')): pass\nAB = {\"e.g\", \"i.e\"}\nopen('/tmp/t45-o', 'w')".to_owned(),
         "import os\nd = 'tests/hooks/fixtures'\nn = len(os.listdir(d))\nopen('/tmp/t45-o', 'w').write(str(n))".to_owned(),
         format!("import json\nFX = '{fx}'\nd = json.load(open(f\"{{FX}}/a.json\"))\nopen('/tmp/t45-o', 'w').write(d)"),
@@ -541,7 +541,7 @@ fn a_running_gate_reads_t17s_and_t118s_shapes_from_a_script_file() {
         ("import pathlib\nroot = pathlib.Path('.')\n(root / 'scripts' / 'house-style-hooks.sh').write_text('x')".to_owned(), "scripts/house-style-hooks.sh"),
         (format!("{head}shutil.copytree('/tmp/t79/s', 'scripts')"), "scripts"),
         (format!("{head}FX = 'tests/hooks/fixtures'\nopen(f\"{{FX}}/x.json\", 'w').write('x')\nopen(out, 'w')"), "tests/hooks/fixtures"),
-        (format!("{head}put = lambda p: open(p, 'w').write('x')\nput('l7r/x/a.py')"), "l7r/x/a.py"),
+        (format!("{head}put = lambda p: open(p, 'w').write('x')\nput('karo/x/a.py')"), "karo/x/a.py"),
     ];
     for (n, (body, file)) in writes.iter().enumerate() {
         for cmd in runs(n + through.len(), body) {

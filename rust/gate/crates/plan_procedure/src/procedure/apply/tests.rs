@@ -98,7 +98,7 @@ fn procedure_apply_refuses_an_ident_not_in_the_new_layout_and_a_bad_call() {
     let said = run(&root, &["procedure-apply", "no_polling", &v]);
     assert!(says(&said, 2, &["is no ident"]), "{}", said.stdout);
     let said = run(&root, &["procedure-apply", "NO_POLLING"]);
-    let usage = "usage: l7r-gate plan procedure-apply";
+    let usage = "usage: karo-gate plan procedure-apply";
     assert!(says(&said, 2, &[usage]), "{}", said.stdout);
 }
 

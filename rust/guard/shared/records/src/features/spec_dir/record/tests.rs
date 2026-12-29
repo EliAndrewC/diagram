@@ -1,10 +1,10 @@
 use std::path::Path;
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn git(root: &Path, args: &[&str]) {
-    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}");
 }
 

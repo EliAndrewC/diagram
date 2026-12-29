@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for scripts/gates/verify_wait.sh in the develop branch layout (feature 463 T074, step 4 unit S6, plan D2; built in that layout
-# alone by 476 T59, step 11 unit R-S6): it derives where it reads through `l7r-gate.sh layout <name>` (unit S0, T076) -
+# alone by 476 T59, step 11 unit R-S6): it derives where it reads through `karo-gate.sh layout <name>` (unit S0, T076) -
 # `<checkout>/.git` the common directory, every tree `<checkout>/.worktrees/<role>`, the registry naming the coordinator's tree.
 # The gate's log link `verify-gate.log` read in the git common directory, never a worktree's `.git`, which is a file.
 # Run: tests/hooks/test-verify-wait-layout.sh   (exit 0 = all green)

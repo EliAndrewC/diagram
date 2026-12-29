@@ -2,7 +2,7 @@
 // (2026-12-24 and 25) each was called done and none was: nobody had looked at the screen, and the figure they were judged by, words, fell
 // while the turns that drew a line did not.
 //
-// The record is `l7r-complaints.jsonl` in the clone's common git directory, one row a complaint, its id its place from 1. A row's `state` says
+// The record is `karo-complaints.jsonl` in the clone's common git directory, one row a complaint, its id its place from 1. A row's `state` says
 // whose turn it is, and only a figure or a fresh reader moves it on:
 //
 // - `open`: its number is to be chosen (`make complaint-number`), by the agent `complaint-count`;
@@ -23,10 +23,10 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::enough;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Reply;
-use l7r_lane::owed_due::stamp;
+use karo_base::escape::enough;
+use karo_base::state::field;
+use karo_hooks::protocol::Reply;
+use karo_lane::owed_due::stamp;
 use serde_json::{json, Value};
 
 use super::miss;
@@ -41,7 +41,7 @@ const RULE: &str = "complaint-open";
 const UNWRITTEN: &str = "the record of the GM's complaints could not be written";
 
 fn file(clone: &Path) -> PathBuf {
-    dir(clone).join("l7r-complaints.jsonl")
+    dir(clone).join("karo-complaints.jsonl")
 }
 
 fn is(row: &Value, state: &str) -> bool {
@@ -91,7 +91,7 @@ fn change(clone: &Path, id: usize, by: impl FnOnce(&mut Value)) -> Result<(), St
 }
 
 fn unsaid(common: &Path) -> PathBuf {
-    common.join("l7r-complaints-unsaid")
+    common.join("karo-complaints-unsaid")
 }
 
 // Keeps `line` for the session until the GM next writes.
@@ -215,7 +215,7 @@ fn raise(clone: &Path, same: Option<usize>, new: &Value) -> Result<usize, String
 fn opened(clone: &Path, given: &Given) -> Result<String, String> {
     let at = match given.get("AT") {
         "" => None,
-        at if l7r_os::iso::parse(at).is_some() => Some(at),
+        at if karo_os::iso::parse(at).is_some() => Some(at),
         at => return Err(format!("AT=\"{at}\" is no time, as 2026-12-26T04:22:00Z")),
     };
     let words = given.words("WORDS")?;

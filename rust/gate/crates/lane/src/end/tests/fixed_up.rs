@@ -1,7 +1,7 @@
 // `make lane-end` over a repository held in memory: what the end does with the batch's fix-up is moves of refs, a commit carried onto
 // `staging`, and a worktree's uncommitted work kept as a commit, which the git in memory makes and reads as the real one does.
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
+use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
 use serde_json::{json, Value};
 
 use super::{written, Shape, REASON, REF};
@@ -16,9 +16,9 @@ fn lane13_git(tag: &str, fixing: bool) -> Shape {
     commit(p, "rust/b.rs", "b\n");
     let b = git(p, &["rev-parse", "HEAD"]);
     git(p, &["update-ref", REF, &b]);
-    git(p, &["update-ref", "refs/l7r/done/464-T01", &a]);
-    git(p, &["update-ref", "refs/l7r/done/464-T02", &b]);
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(p);
+    git(p, &["update-ref", "refs/karo/done/464-T01", &a]);
+    git(p, &["update-ref", "refs/karo/done/464-T02", &b]);
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(p);
     written((dir, coordinator), [a, b], fixing)
 }
 
@@ -81,11 +81,11 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
     let b = log::batches(&lane).pop().unwrap();
     assert_eq!(b.state, BatchState::Landed);
     assert!(!b.open());
-    // l7r_lane::lane_log::state_of
+    // karo_lane::lane_log::state_of
     assert_eq!(log::state_of(&b.lines), BatchState::Landed);
     assert_eq!(s.states(), vec![HandInState::Waiting, HandInState::Waiting]);
     assert!(!has_ref(&s, REF), "the candidate's ref is deleted");
-    assert!(has_ref(&s, "refs/l7r/done/464-T01") && has_ref(&s, "refs/l7r/done/464-T02"));
+    assert!(has_ref(&s, "refs/karo/done/464-T01") && has_ref(&s, "refs/karo/done/464-T02"));
     // a second end finds it ended and writes nothing
     let again = s.end(Some("lane-13"), Some(REASON));
     assert_eq!(again.code, 1);
@@ -96,7 +96,7 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
     assert_eq!(s.lane().len(), before + 2);
 }
 
-const KEPT: &str = "refs/l7r/fixup-ended/lane-13";
+const KEPT: &str = "refs/karo/fixup-ended/lane-13";
 
 // The same batch with its fix-up r34 ARRIVED (one commit on the batch as carried, at the ref) and `staging` one hand-in past the batch's
 // snapshot; `clash` makes that hand-in add the fix-up's own file, so the carry stops.
@@ -183,9 +183,9 @@ fn a_fix_up_that_is_not_to_be_carried_is_kept_and_named() {
 fn a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answered_moot() {
     let (s, tip, fix) = arrived("lane-end-fixup-filed", true);
     let p = s.dir.path();
-    let done_ref = "refs/l7r/done/464-T09";
+    let done_ref = "refs/karo/done/464-T09";
     git(p, &["update-ref", done_ref, &fix]);
-    let pool = s.common.join(l7r_text::names::POOL_LOG);
+    let pool = s.common.join(karo_text::names::POOL_LOG);
     let done = json!({"event": "done", "handed_in": true, "detail": "464 T09", "commit": fix, "repair_of": "r34", "base": "staged", "utc": "2026-11-29T09:40:00Z"});
     let text = std::fs::read_to_string(&pool).unwrap() + &done.to_string() + "\n";
     std::fs::write(&pool, text).unwrap();
@@ -209,14 +209,14 @@ fn a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answ
         (&e["feature"], &e["tasks"], &e["ejected"]),
         (&json!(""), &json!([]), &json!([fix]))
     );
-    let carry = "refs/l7r/fixup-carry/lane-13";
+    let carry = "refs/karo/fixup-carry/lane-13";
     assert_eq!(e["attempt"], carry);
     assert_eq!(git(p, &["rev-parse", carry]), fix);
     let unit = e["units"][0].as_str().unwrap_or_default();
     assert!(unit.ends_with("stops in conflict on rust/fix.rs"), "{e}");
     let moot: Vec<Value> = log::lines_of(&pool)
         .into_iter()
-        .filter(|l| l["event"] == l7r_lane::lane_log::MOOT)
+        .filter(|l| l["event"] == karo_lane::lane_log::MOOT)
         .collect();
     assert_eq!(moot.len(), 1, "{moot:?}");
     assert_eq!(
@@ -242,12 +242,12 @@ fn a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answ
 }
 
 // The pool tree held for the batch's fix-up (under every task of its repair entry) is freed by the end, its uncommitted work kept at
-// `refs/l7r/fixup-ended/<id>` first; and the fix-up's entry, open while the batch awaited it, is closed.
+// `refs/karo/fixup-ended/<id>` first; and the fix-up's entry, open while the batch awaited it, is closed.
 #[test]
 fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
     let s = lane13_git("lane-end-fixup-tree", true);
     let open = || -> Vec<String> {
-        let open = l7r_queue::builder_queue::repairs::open(&s.common);
+        let open = karo_queue::builder_queue::repairs::open(&s.common);
         open.into_iter().map(|r| r.id).collect()
     };
     assert_eq!(open(), ["r34"]);
@@ -265,14 +265,14 @@ fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
         ],
     );
     std::fs::write(b1.join("rust/fix.rs"), "half done\n").unwrap();
-    let mut trees = l7r_text::builder_pool::read_all(&s.common);
-    trees.push(l7r_text::builder_pool::Tree {
+    let mut trees = karo_text::builder_pool::read_all(&s.common);
+    trees.push(karo_text::builder_pool::Tree {
         tree: b1.clone(),
         feature: "464".to_owned(),
         tasks: vec!["T01".to_owned(), "T02".to_owned()],
         since: "2026-11-29T09:12:30Z".to_owned(),
     });
-    l7r_text::builder_pool::write(&s.common, &trees).unwrap();
+    karo_text::builder_pool::write(&s.common, &trees).unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));
     assert_eq!(said.code, 0, "{said:?}");
     assert!(open().is_empty());
@@ -281,9 +281,9 @@ fn the_end_frees_its_fix_up_s_tree_its_uncommitted_work_kept() {
         (landed["runs"].clone(), landed["minutes"].clone()),
         (json!(1), json!(13.1))
     );
-    let now = l7r_text::builder_pool::read(&s.common);
+    let now = karo_text::builder_pool::read(&s.common);
     assert!(now.iter().find(|x| x.tree == b1).unwrap().tasks.is_empty());
-    let kept = "refs/l7r/fixup-ended/lane-13";
+    let kept = "refs/karo/fixup-ended/lane-13";
     assert_eq!(
         git(p, &["show", &format!("{kept}:rust/fix.rs")]),
         "half done"

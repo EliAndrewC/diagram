@@ -15,14 +15,14 @@ use super::rounds::{self, Dispatch, PAGE_CHECKS};
 use super::store::page_lists::take_lists;
 use super::store::{self, holds_path, readings::take_readings, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
-use l7r_base::escape;
-use l7r_os::iso::now;
-use l7r_text::pyjson::falsy;
+use karo_base::escape;
+use karo_os::iso::now;
+use karo_text::pyjson::falsy;
 
 fn parent_of(p: &Path) -> &Path {
     p.parent().map_or(Path::new("."), |d| d)
 }
-use l7r_os::log;
+use karo_os::log;
 
 mod part;
 use part::Row;
@@ -42,7 +42,7 @@ const RULED_END: &str = "one ruling per trigger, binding";
 const USAGE_LOG_TOOL: &str = "planhold-restore";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static MANIFEST_PATH: LazyLock<Regex> = LazyLock::new(|| re(r#"(/[^\s`"'<>)]*MANIFEST\.md)"#));
@@ -101,15 +101,15 @@ fn cleared(token: &str, reason: &str) -> bool {
 }
 
 // The directory a call with no `cwd` ran in (Claude Code sends one with every hook; a test's call may not): the process's working
-// directory. In a test (`l7r_text::env::real`), the test thread's own `PWD`, or no tree where the test names none: by the process's
+// directory. In a test (`karo_text::env::real`), the test thread's own `PWD`, or no tree where the test names none: by the process's
 // directory, a test's call with no `cwd` would reach a live clone's check state and could write a held plan section back.
 fn here() -> String {
-    if l7r_text::env::real() {
+    if karo_text::env::real() {
         return std::env::current_dir()
             .map(|d| d.to_string_lossy().into_owned())
             .unwrap_or_default();
     }
-    l7r_text::env::opt("PWD").unwrap_or_else(|| "/nonexistent-l7r-test-cwd".to_owned())
+    karo_text::env::opt("PWD").unwrap_or_else(|| "/nonexistent-karo-test-cwd".to_owned())
 }
 
 // The tree a call's work is in, which the plan hold snapshots, judges and writes back. A Bash call's is where its command lands as the walk
@@ -122,8 +122,8 @@ pub(crate) fn call_root(payload: &Value) -> Option<std::path::PathBuf> {
     let command = text(&input, "command");
     if text(payload, "tool_name") == "Bash" && (command.contains("cd ") || command.contains("-C "))
     {
-        let home = l7r_text::env::var("HOME");
-        let walk = l7r_tree_walk::tree::walk_judged(command, Some(&cwd), "", &home);
+        let home = karo_text::env::var("HOME");
+        let walk = karo_tree_walk::tree::walk_judged(command, Some(&cwd), "", &home);
         let landed = walk
             .targets
             .iter()
@@ -206,7 +206,7 @@ fn after_call(payload: &Value, path: &Path) -> String {
     }
     drop(held);
     if let Some(r) = root.filter(|_| !msg.is_empty()) {
-        l7r_base::usage::append(&common_dir(&r), USAGE_LOG_TOOL, "step", "changed");
+        karo_base::usage::append(&common_dir(&r), USAGE_LOG_TOOL, "step", "changed");
     }
     msg
 }
@@ -234,7 +234,7 @@ fn str_values(ti: &Value) -> String {
     ti.as_object()
         .into_iter()
         .flatten()
-        .map(|(_, v)| l7r_text::pyjson::py_text(v))
+        .map(|(_, v)| karo_text::pyjson::py_text(v))
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -440,7 +440,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     if ["plan-review", "spec-fidelity", "rule-check"].contains(&check.as_str()) {
         let tid = text(payload, "tool_use_id");
         let id = if tid.is_empty() {
-            l7r_text::pyjson::py_float(t)
+            karo_text::pyjson::py_float(t)
         } else {
             tid.to_owned()
         };
@@ -461,7 +461,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     }
     let tid_given = text(payload, "tool_use_id");
     let tid = if tid_given.is_empty() {
-        l7r_text::pyjson::py_float(t)
+        karo_text::pyjson::py_float(t)
     } else {
         tid_given.to_owned()
     };
@@ -686,7 +686,7 @@ fn batch_refusal(root: Option<&Path>, check: &str, body: &str, t: f64) -> Option
 }
 
 // The batch refusal's words over its pop-ups: one agent on them all. Its list is its fix command's argument, so it is never capped
-// (`l7r_base::listed`); `rust/guard/src/suite_tools/messages/worst.rs` judges it at its worst case instead. `, batched` ends it, since
+// (`karo_base::listed`); `rust/guard/src/suite_tools/messages/worst.rs` judges it at its worst case instead. `, batched` ends it, since
 // [`escape_for`] reads its escape, `BATCH_OK`, from that.
 #[must_use]
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
@@ -730,7 +730,11 @@ fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
         if let Some(r) = root
             .as_deref()
             // the gate, read by the one make detector, as `record_edit_gate`'s prefilter reads it
-            .filter(|_| l7r_base::make::invoked(command).iter().any(|t| t == "done"))
+            .filter(|_| {
+                karo_base::make::invoked(command)
+                    .iter()
+                    .any(|t| t == "done")
+            })
         {
             // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
             let blocking = arbiter::blocking(r, "", true);

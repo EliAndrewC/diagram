@@ -51,7 +51,7 @@ pub fn count(hours: &mut Hours, events: &Path, (from, to): (f64, f64)) {
                 continue;
             }
             let v: Value = serde_json::from_str(line).unwrap_or_default();
-            let at = v["t"].as_str().and_then(l7r_os::iso::parse);
+            let at = v["t"].as_str().and_then(karo_os::iso::parse);
             let (Some(at), Some(event)) = (at, v["ev"].as_str()) else {
                 continue;
             };

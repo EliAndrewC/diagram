@@ -18,7 +18,7 @@ N=$T/n; C=$N/.worktrees/coordinator
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
 mkdir -p "$C/map-data/ci" "$C/docs" "$C/tests" "$C/pool/hamlets/sawada"
-mkdir -p "$C/scripts/gates"; : > "$C/scripts/gates/l7r-gate.sh"
+mkdir -p "$C/scripts/gates"; : > "$C/scripts/gates/karo-gate.sh"
 SESSION=$T/proj/sess; SUB=$SESSION/subagents; mkdir -p "$SUB"
 
 agent() { # agent <id> <type> <last record json> [finished]
@@ -105,18 +105,18 @@ touch "$SESSION/stall-ack/a5"
 # A RUST GATE, COHORT OR WORK-BUDGET ROLL IN THE TREE FREEZES THE ENGINE TOO (feature 444, 2026-11-05: a crate edit mid-gate rebuilt
 # the engine under the rolls still to come); a roll in another tree does not. The roll is a launcher of the same name, known as the guard
 # knows a real one: by the program and its words (526 T18)
-mkdir -p "$T/fake"; printf 'sleep 30; :\n' > "$T/fake/l7r-gate.sh"
+mkdir -p "$T/fake"; printf 'sleep 30; :\n' > "$T/fake/karo-gate.sh"
 printf 'fn f() -> i32 {\n    return 1;\n}\n' > "$ENG"
 # a roll is waited for until /proc names it, never a fixed sleep: under a full hook run's load the subshell had not yet exec'd as the
 # roll after 0.5 s, the guard saw no roll and three cases failed (feature 449, 2026-11-12, the suites run longest first); 5 s bound
 rolling() { for _ in $(seq 50); do grep -q "$2" <<< "$(tr '\0' ' ' < "/proc/$1/cmdline" 2>/dev/null)" && return 0; sleep 0.1; done; return 1; }
-(cd "$C" && exec bash "$T/fake/l7r-gate.sh" hamlet --seeds pool.txt 200) & ROLL=$!
+(cd "$C" && exec bash "$T/fake/karo-gate.sh" hamlet --seeds pool.txt 200) & ROLL=$!
 rolling "$ROLL" "hamlet --seeds"
 edit2 "$ENG" "return 1" "return 2";           check "a Rust gate rolling in the tree refuses an engine edit" 2 "$RC"
 says "the refusal names the roll" "Rust gate rolling"
 says "the refusal says why" "rebuilt under the rolls still to come"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
-(cd "$T" && exec bash "$T/fake/l7r-gate.sh" hamlet --cohort 1 48) & ROLL=$!
+(cd "$T" && exec bash "$T/fake/karo-gate.sh" hamlet --cohort 1 48) & ROLL=$!
 rolling "$ROLL" "hamlet --cohort"
 edit2 "$ENG" "return 1" "return 2";           check "a roll in another tree does not freeze this tree" 0 "$RC"
 kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
@@ -129,7 +129,7 @@ kill "$ROLL" 2>/dev/null; wait "$ROLL" 2>/dev/null
 # tree holds every tree, and a roll in the coordinator's tree still freezes it
 RT=$N/.worktrees/review
 g -C "$N" worktree add -q --detach "$RT"
-mkdir -p "$RT/rust/phases/src" "$RT/scripts/gates"; : > "$RT/scripts/gates/l7r-gate.sh"
+mkdir -p "$RT/rust/phases/src" "$RT/scripts/gates"; : > "$RT/scripts/gates/karo-gate.sh"
 printf 'fn f() -> i32 {\n    return 1;\n}\n' > "$RT/rust/phases/src/lanes.rs"
 agent_tree() { # agent_tree <id> <type> <last record json> <review tree>
   printf '{"agentType":"%s"}' "$2" > "$SUB/agent-$1.meta.json"
@@ -146,7 +146,7 @@ edit2 "$ENG" "return 1" "return 2";           check "a review with no review tre
 says "the refusal names the review with no tree" "a7 glyph-check live"
 lacks "...and not the review reading its own tree" "a6 glyph-check"
 touch "$SESSION/stall-ack/a7"
-(cd "$C" && exec bash "$T/fake/l7r-gate.sh" hamlet --seeds pool.txt 200) & ROLL=$!
+(cd "$C" && exec bash "$T/fake/karo-gate.sh" hamlet --seeds pool.txt 200) & ROLL=$!
 rolling "$ROLL" "hamlet --seeds"
 edit2 "$ENG" "return 1" "return 2";           check "a roll in the coordinator's tree still freezes it under a tree-reading review" 2 "$RC"
 says "the refusal names the roll" "Rust gate rolling"

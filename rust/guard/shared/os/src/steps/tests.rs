@@ -51,7 +51,7 @@ fn a_walk_names_every_second_of_itself() {
 // that process. Would catch a stopped check that leaves no line of its compile, and another thread's word of the same step let through.
 #[test]
 fn a_stopped_process_writes_the_step_it_stood_in() {
-    if let Some(at) = std::env::var_os("L7R_STEPS_CUT") {
+    if let Some(at) = std::env::var_os("KARO_STEPS_CUT") {
         let file = std::path::PathBuf::from(at);
         let to = file.with_extension("part");
         let write: Write = Arc::new(move |e: &Ended| {
@@ -73,7 +73,7 @@ fn a_stopped_process_writes_the_step_it_stood_in() {
             "--exact",
             "steps::tests::a_stopped_process_writes_the_step_it_stood_in",
         ])
-        .env("L7R_STEPS_CUT", &file)
+        .env("KARO_STEPS_CUT", &file)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()

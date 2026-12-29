@@ -1,4 +1,4 @@
-// A message that types a run time is refused by `messages check`, read by the one pattern of `l7r_base::typed_cost`.
+// A message that types a run time is refused by `messages check`, read by the one pattern of `karo_base::typed_cost`.
 
 use super::Message;
 
@@ -6,14 +6,14 @@ use super::Message;
 // wording. None where it states none.
 // PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration
 pub(super) fn typed(key: &str, m: &Message) -> Option<String> {
-    let said = l7r_base::typed_cost::stated(&m.text);
+    let said = karo_base::typed_cost::stated(&m.text);
     (!said.is_empty()).then(|| {
         format!(
             "GUARD MESSAGE TYPES A RUN TIME: {} {}, key {key}: \"{}\"\n  fix: {}\n",
             m.guard,
             m.kind,
             said.join("\", \""),
-            l7r_base::typed_cost::FIX
+            karo_base::typed_cost::FIX
         )
     })
 }
@@ -21,12 +21,12 @@ pub(super) fn typed(key: &str, m: &Message) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::super::tests::{put, run};
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // Asserts GUARD_FIRINGS_LOGGED.no_typed_duration.
     #[test]
     fn a_message_that_types_a_run_time_fails_whatever_its_verdict() {
-        let _none = l7r_os::testkit::git::elsewhere();
+        let _none = karo_os::testkit::git::elsewhere();
         let d = TempDir::new("messages-typed");
         let (c, rec) = (d.join("c"), d.join("guard-messages.tsv"));
         let (cs, rs) = (

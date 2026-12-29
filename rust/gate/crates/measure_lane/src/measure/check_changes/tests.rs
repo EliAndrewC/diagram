@@ -2,7 +2,7 @@
 // the no-hand-in split, the bisection and the bands, each figure worked by hand below.
 
 use super::{ceil_log2, changes, cli, commits, report, Commit};
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use std::collections::HashMap;
 
 // The window is 09:00 to 12:30.
@@ -170,7 +170,7 @@ fn an_empty_window_says_none_and_a_wide_band_is_open() {
 fn the_commits_are_read_from_the_repository() {
     let dir = crate::checks::scratch("measure-check-changes");
     let git = |args: &[&str]| {
-        let done = l7r_os::spawn::output(
+        let done = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&*dir)
@@ -180,7 +180,7 @@ fn the_commits_are_read_from_the_repository() {
         .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    l7r_gate_core::ci::fixtures::held(&dir, &[]);
+    karo_gate_core::ci::fixtures::held(&dir, &[]);
     git(&["commit", "-q", "--allow-empty", "-m", "first"]);
     git(&["checkout", "-q", "-b", "side"]);
     git(&["commit", "-q", "--allow-empty", "-m", "on the side"]);
@@ -198,7 +198,7 @@ fn the_commits_are_read_from_the_repository() {
 
 #[test]
 fn the_door_reads_its_logs_and_says_how_to_use_it() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("measure-check-changes-door");
+    let dir = karo_gate_core::ci::fixtures::no_repo("measure-check-changes-door");
     let (lane, pool) = (dir.join("lane.jsonl"), dir.join("pool.log"));
     std::fs::write(&lane, LANE).unwrap();
     std::fs::write(&pool, POOL).unwrap();

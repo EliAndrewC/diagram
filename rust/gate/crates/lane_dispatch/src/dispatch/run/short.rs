@@ -13,9 +13,9 @@
 
 use std::path::Path;
 
-use l7r_lane::pool_hold::designated;
-use l7r_queue::builder_queue::policy::goal::{open_to, serving, Serving};
-use l7r_queue::builder_queue::{builders, policy};
+use karo_lane::pool_hold::designated;
+use karo_queue::builder_queue::policy::goal::{open_to, serving, Serving};
+use karo_queue::builder_queue::{builders, policy};
 use serde_json::{json, Value};
 
 use super::{dry, said_once, WHY};

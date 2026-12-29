@@ -15,7 +15,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_base::make::{invoked, DEFAULT_GOAL};
+use karo_base::make::{invoked, DEFAULT_GOAL};
 use serde_json::{json, Map, Value};
 
 use super::super::super::shared::cats::{is_wait, phase_cat, BOOKED_ELSEWHERE, FIRST_TIER};

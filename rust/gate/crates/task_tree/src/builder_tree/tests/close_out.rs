@@ -2,10 +2,10 @@
 // there. Catches a close-out's tree handed out, parked by a release or a landing of the task holding it, dropped by the shed, held
 // twice, or held where nothing is handed out.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::{run, Env};
@@ -178,7 +178,7 @@ fn the_shed_keeps_a_close_out_s_tree_past_the_count() {
 fn a_tree_held_for_the_close_out_task_itself_takes_no_second_hold() {
     let (dir, root) = layout_world("pool-close-out-own");
     let e = env(&dir);
-    let own = l7r_records::procedure::close_out::title("9001", "T97", "X_Y");
+    let own = karo_records::procedure::close_out::title("9001", "T97", "X_Y");
     let tasks = format!("- [ ] T01 one\n- [ ] T97 a conversion\n- [ ] T98 {own}\n");
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(run(&words(&["take", "T98", "9001-x"]), &root, &e).code, 0);
@@ -221,7 +221,7 @@ fn a_refused_take_s_free_drops_the_hold_it_made_and_no_earlier_one() {
 // Asserts BUILDER_TREES_FROM_POOL.close_out_holds_tree.
 #[test]
 fn make_procedure_take_s_recipe_frees_after_a_refused_take_alone() {
-    let scratch = l7r_os::tempdir::TempDir::new("pool-procedure-take-make");
+    let scratch = karo_os::tempdir::TempDir::new("pool-procedure-take-make");
     let top = scratch.path();
     let inited = std::process::Command::new("git")
         .args(["init", "-q"])
@@ -229,11 +229,11 @@ fn make_procedure_take_s_recipe_frees_after_a_refused_take_alone() {
         .status();
     assert!(inited.unwrap().success());
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, top);
-    let gate = top.join("scripts/gates/l7r-gate.sh");
+    karo_text::makefile::copy(&tree, top);
+    let gate = top.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
     let script = "#!/bin/sh\n[ \"$1\" != log ] || exit 0\necho \"$*\" >> asked\necho \"said $2\"\ncase \"$2\" in close-out) exit \"$HOLD\";; procedure-take) exit \"$TAKE\";; esac\n";
-    l7r_gate_core::write_executable(&gate, script);
+    karo_gate_core::write_executable(&gate, script);
     let make = |hold: &str, take: &str| {
         let _ = std::fs::remove_file(top.join("asked"));
         let mut make = std::process::Command::new("make");

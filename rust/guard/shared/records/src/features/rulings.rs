@@ -17,7 +17,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_text::py_text::is_feature_task;
+use karo_text::py_text::is_feature_task;
 use serde_json::Value;
 
 use super::archive::MD_BOUND;
@@ -169,7 +169,7 @@ fn home_of(d: &Path) -> (PathBuf, Feature) {
 #[must_use]
 pub fn homes(root: &Path) -> Vec<PathBuf> {
     let mut out = super::feature_dirs(&root.join(lookup::SPECS));
-    out.extend(lookup::dir_named(root, l7r_text::names::STANDALONE).filter(|d| d.is_dir()));
+    out.extend(lookup::dir_named(root, karo_text::names::STANDALONE).filter(|d| d.is_dir()));
     out
 }
 
@@ -303,8 +303,8 @@ pub fn append(d: &Path, row: &Value, line: &str) -> Result<PathBuf, String> {
     let to = place(d, row);
     let said = |why: String| format!("{}: {why}", to.display());
     let io = |e: std::io::Error| said(e.to_string());
-    let lock = match l7r_text::layout::common_dir(d) {
-        Some(common) => l7r_os::tool::flock_within(&common.join("l7r-rulings.lock"), WAIT)
+    let lock = match karo_text::layout::common_dir(d) {
+        Some(common) => karo_os::tool::flock_within(&common.join("karo-rulings.lock"), WAIT)
             .map_err(io)?
             .map(Some)
             .ok_or_else(|| said(format!("the rulings' lock was held for {WAIT} s")))?,
@@ -312,7 +312,7 @@ pub fn append(d: &Path, row: &Value, line: &str) -> Result<PathBuf, String> {
     };
     let done = written(d, &to, line).map_err(io);
     if let Some(lock) = &lock {
-        l7r_os::tool::flock_released(lock);
+        karo_os::tool::flock_released(lock);
     }
     done
 }

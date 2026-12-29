@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
 
 // Between the task started and the picks passed, and between those and the reason.
 const PAST: &str = " past ";
@@ -48,7 +48,7 @@ pub fn check(said: &str, started: &str, pick: Option<&str>) -> bool {
 // The time of the earlier brief that passed on the text `said`, as the pool's log under `common` tells it; none where it is unused.
 #[must_use]
 pub fn used(common: &Path, said: &str) -> Option<String> {
-    let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).ok()?;
+    let log = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).ok()?;
     log.lines()
         .filter(|l| l.contains("\"sched_ok\""))
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
@@ -62,7 +62,7 @@ pub fn used(common: &Path, said: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // Asserts BUILDER_SCHEDULING_POLICY.departure_refused.
     #[test]
@@ -102,7 +102,7 @@ mod tests {
         let dir = TempDir::new("sched-escape");
         let said = "511 T40 past 511 T04: T04 waits on the GM";
         assert_eq!(used(dir.path(), said), None);
-        let log = |text: &str| std::fs::write(dir.join(l7r_text::names::POOL_LOG), text).unwrap();
+        let log = |text: &str| std::fs::write(dir.join(karo_text::names::POOL_LOG), text).unwrap();
         log(&format!(
             "torn \"sched_ok\"\n{{\"event\":\"take\",\"sched_ok\":\"{said}\"}}\n{{\"event\":\"brief\",\"sched_ok\":\"other\"}}\n"
         ));

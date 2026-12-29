@@ -2,7 +2,7 @@
 // gives it for the tasks filed and landed in its window, `make feature-report` for all of a feature's tasks.
 //
 // A rate like this is easily made to look good, so what it counts is strict and what it cannot place is shown:
-// - A REGRESSION is a line with the tag that `make task-add REGRESSES=` writes (`l7r_gate_core::regresses`), where the commit or task it
+// - A REGRESSION is a line with the tag that `make task-add REGRESSES=` writes (`karo_gate_core::regresses`), where the commit or task it
 //   names landed inside the window. A tag is needed because a title alone does not tell a regression from other work. Only these lines
 //   are the rate's numerator.
 // - A tag can be left off, so the untagged `[bugfix]` lines that name a commit of the window are counted beside the tagged ones. One that
@@ -17,11 +17,11 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::regresses::{self, Target};
-use l7r_lane::class_tags::{bugfix, severity};
-use l7r_records::features::lookup::{dir_named, is_home};
-use l7r_records::features::task_diff;
-use l7r_text::names::key_for;
+use karo_gate_core::regresses::{self, Target};
+use karo_lane::class_tags::{bugfix, severity};
+use karo_records::features::lookup::{dir_named, is_home};
+use karo_records::features::task_diff;
+use karo_text::names::key_for;
 
 use super::events::{box_log, git, Raised};
 
@@ -237,7 +237,7 @@ fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
         return dir_named(root, n);
     }
     let head = format!("{n}-");
-    l7r_records::features::feature_dirs(&root.join("specs"))
+    karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|p| {
             p.file_name()
@@ -249,8 +249,8 @@ fn feature_dir(root: &Path, n: &str) -> Option<PathBuf> {
 // Whether task `id` of the feature in `d` is ticked.
 fn ticked_in(d: &Path, id: &str) -> bool {
     // tasks.md's lines, the tasks that are files, and the archived ones.
-    let text = l7r_records::features::task_view::open_tasks(d)
-        + &l7r_records::features::tasks::done_text(d).unwrap_or_default();
+    let text = karo_records::features::task_view::open_tasks(d)
+        + &karo_records::features::tasks::done_text(d).unwrap_or_default();
     let head = format!("- [x] {id} ");
     text.lines().any(|l| l.trim_start().starts_with(&head))
 }
@@ -273,7 +273,7 @@ fn boxed(body: &str, done: bool) -> Option<(&str, &str)> {
         .strip_prefix("- [ ] ")
         .or_else(|| body.strip_prefix("- [x] ").filter(|_| done))?;
     let (id, title) = rest.split_once(' ').unwrap_or((rest, ""));
-    l7r_text::py_text::is_task(id).then_some((id, title))
+    karo_text::py_text::is_task(id).then_some((id, title))
 }
 
 // Adds to `out` the task lines that one commit's diff filed. An open box that the same commit also took out was amended or moved, not
@@ -317,7 +317,7 @@ pub fn filed_in(root: &Path, (lo, hi): (f64, f64), only: &str) -> Result<Vec<Fil
     );
     // a feature's list, and its tasks that are files of their own, whose diffs are read as their lines'
     let specs = ["tasks.md", task_diff::FILES[0], task_diff::FILES[1]]
-        .map(l7r_records::features::lookup::pathspecs);
+        .map(karo_records::features::lookup::pathspecs);
     let log = box_log(
         root,
         &[
@@ -385,8 +385,8 @@ pub fn feature(root: &Path, d: &Path, done: usize) -> Result<String, Raised> {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
     super::events::text_if_file(&d.join("tasks.md"))?;
     // tasks.md's lines, the tasks that are files, and the archived ones.
-    let text = l7r_records::features::task_view::open_tasks(d)
-        + &l7r_records::features::tasks::done_text(d)?;
+    let text = karo_records::features::task_view::open_tasks(d)
+        + &karo_records::features::tasks::done_text(d)?;
     let filed: Vec<Filed> = text
         .lines()
         .filter_map(|l| boxed(l, true))

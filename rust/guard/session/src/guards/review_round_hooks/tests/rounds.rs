@@ -64,9 +64,9 @@ fn a_tasks_plan_rounds_count_through_its_own_clear() {
     let dir = d.join("specs/open/features/301-x");
     let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
     let rows = |clear: &[&str]| json!({"block_reviews": [r("BLOCKED", &["### T14 D"]), r("CLEAR", clear), r("BLOCKED", &["### T14 A"]), r("BLOCKED", &["### T03 D"]), r("BLOCKED", &["## T14 D"]), r("CLEAR", &["### T140 D"])]});
-    l7r_records::features::testkit::review(&dir, rows(&["### T14 D"]).to_string());
+    karo_records::features::testkit::review(&dir, rows(&["### T14 D"]).to_string());
     assert_eq!(plan_rounds(&dir, "T14"), 4);
-    l7r_records::features::testkit::review(&dir, rows(&["### T14 D", "### T03 D"]).to_string());
+    karo_records::features::testkit::review(&dir, rows(&["### T14 D", "### T03 D"]).to_string());
     assert_eq!(plan_rounds(&dir, "T14"), 3);
     assert_eq!(plan_rounds(&d.join("none"), "T14"), 0);
 }
@@ -77,17 +77,17 @@ fn a_tasks_plan_rounds_count_through_its_own_clear() {
 fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero() {
     let d = world("plan-stub");
     let dir = d.join("specs/open/features/301-x");
-    let stub = format!("### T48 {}", l7r_os::plan_text::STUB_TITLE);
+    let stub = format!("### T48 {}", karo_os::plan_text::STUB_TITLE);
     let both = |v: &str| json!({"verdict": v, "blocks": ["### T05 D", stub, "### T48 Approach (checklist part A)"]});
     let stub_era = [both("BLOCKED"), both("BLOCKED"), both("BLOCKED")];
     let reviews = json!({"block_reviews": stub_era});
-    l7r_records::features::testkit::review(&dir, reviews.to_string());
+    karo_records::features::testkit::review(&dir, reviews.to_string());
     assert_eq!((plan_rounds(&dir, "T48"), plan_rounds(&dir, "T05")), (0, 3));
     // the section written (its heading no longer the template's) and reviewed once since
     let written = json!({"verdict": "BLOCKED", "blocks": ["### T48 (the handout)", "### T48 Approach (checklist part A)"]});
     let reviews =
         json!({"block_reviews": [both("BLOCKED"), both("BLOCKED"), both("BLOCKED"), written]});
-    l7r_records::features::testkit::review(&dir, reviews.to_string());
+    karo_records::features::testkit::review(&dir, reviews.to_string());
     assert_eq!(plan_rounds(&dir, "T48"), 1);
 }
 
@@ -98,13 +98,13 @@ fn a_plan_round_count_reads_the_block_reviews_alone() {
     let d = world("plan-slim");
     let dir = d.join("specs/open/features/301-x");
     let text = r####"{"feature": "301-x", "block_reviews": [{"verdict": "BLOCKED", "blocks": ["### T14 D"], "decisions": [{"n": 1e400}]}, {"reviewed": 1e400, "verdict": "BLOCKED", "blocks": ["### T14 A"]}], "tasks": {"T14": 1e400}}"####;
-    l7r_records::features::testkit::review(&dir, text);
+    karo_records::features::testkit::review(&dir, text);
     assert_eq!(plan_rounds(&dir, "T14"), 2);
 }
 
 // The count over the whole file parsed: the reference that every shape below is held to.
 fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
-    let doc = std::fs::read_to_string(l7r_records::features::review_record::path(feature_dir))
+    let doc = std::fs::read_to_string(karo_records::features::review_record::path(feature_dir))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok());
     super::super::rounds_in(doc.as_ref(), task, None)
@@ -116,7 +116,7 @@ fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
 fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     let d = world("plan-shapes");
     let dir = d.join("specs/open/features/301-x");
-    let stub = format!("### T48 {}", l7r_os::plan_text::STUB_TITLE);
+    let stub = format!("### T48 {}", karo_os::plan_text::STUB_TITLE);
     let good = json!({"feature": "301-x", "blocks": {"### T14 D": "x"}, "block_reviews": [
         {"verdict": "CLEAR", "blocks": ["### T14 D"], "decisions": [{"id": "a"}]},
         {"verdict": "BLOCKED", "blocks": ["### T14 D", "### T48 D"], "tasks": ["T14"], "declared": {"a": [1, 2.5, null, true]}},
@@ -141,7 +141,7 @@ fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
         r####"{"block_reviews": [{"verdict": "BLOCKED", "blocks": ["### T14 D"]}], "tasks": "####.to_owned(),
     ];
     for text in &shapes {
-        l7r_records::features::testkit::review(&dir, text);
+        karo_records::features::testkit::review(&dir, text);
         for task in ["T14", "T140", "T48", "T05"] {
             let (slim, whole) = (plan_rounds(&dir, task), plan_rounds_whole(&dir, task));
             assert_eq!(slim, whole, "{task} on {text}");
@@ -156,7 +156,7 @@ fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
     let dir = d.join("specs/open/features/301-x");
     let r = |v: &str, b: &str| json!({"verdict": v, "blocks": [b]});
     let reviews = json!({"block_reviews": [r("BLOCKED", "### T05, T06, T07 (bundle)"), r("BLOCKED", "### T05, T06, T07 Approach (checklist part A)"), r("BLOCKED", "### T06 D")]});
-    l7r_records::features::testkit::review(&dir, reviews.to_string());
+    karo_records::features::testkit::review(&dir, reviews.to_string());
     let lead = plan_rounds(&dir, "T05");
     assert_eq!(lead, 2);
     let member = plan_rounds(&dir, "T07");
@@ -173,11 +173,11 @@ fn a_plan_blocked_twice_goes_to_the_arbiter_and_one_cleared_between_at_its_fifth
     let active = format!("[\"{}\", \"T14\"]", dir.display());
     let c = ctx(&d, NO_STALE, &active);
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r]}).to_string());
+    karo_records::features::testkit::review(&dir, json!({"block_reviews": [r]}).to_string());
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
     // a second block in a row is the last (S2633), while a round that was CLEAR ends the run, whoever gave it
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r]}).to_string());
+    karo_records::features::testkit::review(&dir, json!({"block_reviews": [r, r]}).to_string());
     assert!(refused(
         &spec(plan, &d, &c),
         "BLOCKED: round 3 of T14's plan review. Nothing"
@@ -189,11 +189,11 @@ fn a_plan_blocked_twice_goes_to_the_arbiter_and_one_cleared_between_at_its_fifth
         json!([r, settled, clear, settled, r, settled]),
     ] {
         let doc = json!({ "block_reviews": rows });
-        l7r_records::features::testkit::review(&dir, doc.to_string());
+        karo_records::features::testkit::review(&dir, doc.to_string());
         assert_eq!(spec(plan, &d, &c).rule, "other-mode", "{rows}");
     }
     let four = json!({"block_reviews": [r, r, r, r]});
-    l7r_records::features::testkit::review(&dir, four.to_string());
+    karo_records::features::testkit::review(&dir, four.to_string());
     let o = spec(plan, &d, &c);
     assert_eq!(o.rule, "plan-round-cap");
     assert!(
@@ -246,7 +246,7 @@ fn a_section_dispatch_counts_the_section_it_names() {
     let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
     let r = json!({"verdict": "BLOCKED", "blocks": ["## T14 the toe"], "tasks": ["T14"]});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &dir,
         json!({"block_reviews": [r, r, r, r]}).to_string(),
     );
@@ -261,7 +261,7 @@ fn a_section_dispatch_counts_the_section_it_names() {
     assert_eq!(spec(&elsewhere, &d, &c).rule, "other-mode");
     // A block review names its feature and, in its bundle's directory, the tasks whose blocks it holds.
     let delta = |tasks: &str| {
-        format!("MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan (feature 375 FR-043), on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md and the files beside it")
+        format!("MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan (feature 375 FR-043), on their bundle: read /tmp/karo-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md and the files beside it")
     };
     let o = spec(&delta("T03-T14"), &d, &c);
     assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@5"));
@@ -282,7 +282,7 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     let rep = "### T295 repair r437 (batch lane-372: the audit register)";
     let write = |rows: &[Value]| {
         let doc = json!({ "block_reviews": rows });
-        l7r_records::features::testkit::review(&dir, doc.to_string());
+        karo_records::features::testkit::review(&dir, doc.to_string());
     };
     let settled = [
         r("BLOCKED", &own),
@@ -291,7 +291,7 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
         r("CLEAR", &own),
     ];
     write(&settled);
-    let delta = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
+    let delta = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/karo-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
     let c = plain(&d);
     // The task's own section, no repair open: its four rounds hold the fifth.
     let o = spec(delta, &d, &c);
@@ -336,8 +336,8 @@ fn a_repair_s_cap_is_lifted_by_its_own_ruling_alone() {
     std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nx\n")).unwrap();
     let r = json!({"verdict": "BLOCKED", "blocks": [rep]});
     let doc = json!({ "block_reviews": [r, r, r, r] }).to_string();
-    l7r_records::features::testkit::review(&dir, doc);
-    let delta = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
+    karo_records::features::testkit::review(&dir, doc);
+    let delta = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/karo-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
     let on = |unit: &str| format!("round:spec-fidelity|plan:301-x#{unit}@5:continue");
     ruled(&d, &[&on("T295"), &on("T295-r437")]);
     let o = spec(delta, &d, &c);
@@ -357,16 +357,16 @@ fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     let reads = || super::super::READS.with(std::cell::Cell::get);
     let r = |b: &str| json!({"verdict": "BLOCKED", "blocks": [b]});
     let reviews = json!({"block_reviews": [r("### T03 D"), r("### T14 D"), r("### T14 A"), r("### T14 D"), r("### T14 A")]});
-    l7r_records::features::testkit::review(&dir, reviews.to_string());
+    karo_records::features::testkit::review(&dir, reviews.to_string());
     let delta = |tasks: &str| {
-        format!("MODE 4: PLAN REVIEW of 4 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md")
+        format!("MODE 4: PLAN REVIEW of 4 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/karo-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md")
     };
     let c = plain(&d);
     let before = reads();
     let o = spec(&delta("T01-T02-T03-T14"), &d, &c);
     assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@5"));
     assert_eq!(reads() - before, 1);
-    std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
+    std::fs::remove_file(karo_records::features::review_record::path(&dir)).unwrap();
     let before = reads();
     assert_eq!(spec(&delta("T01-T02-T03-T14"), &d, &c).rule, "other-mode");
     assert_eq!(reads() - before, 1);
@@ -388,7 +388,7 @@ fn t87_s_five_rounds_count_through_their_clears() {
     let dir = d.join("specs/open/features/301-x");
     let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
-    let stub = format!("### T87 {}", l7r_os::plan_text::STUB_TITLE);
+    let stub = format!("### T87 {}", karo_os::plan_text::STUB_TITLE);
     let accept = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T79"], "blocks": ["### T79 D", stub, "### T87 Approach (checklist part A)"]});
     let own = |v: &str| json!({"verdict": v, "blocks": ["## Decisions", "### T87 (make-only refused a guard file's name)", "### T87 Approach (checklist part A)"]});
     let rounds = [own("CLEAR"), own("BLOCKED"), own("CLEAR"), own("CLEAR")];
@@ -396,7 +396,7 @@ fn t87_s_five_rounds_count_through_their_clears() {
     for (n, want) in [(1, "other-mode"), (3, "other-mode"), (4, "plan-round-cap")] {
         let mut rows = vec![accept.clone()];
         rows.extend(rounds[..n].iter().cloned());
-        l7r_records::features::testkit::review(&dir, json!({"block_reviews": rows}).to_string());
+        karo_records::features::testkit::review(&dir, json!({"block_reviews": rows}).to_string());
         let o = spec(named, &d, &c);
         assert_eq!(o.rule, want, "round {}", n + 1);
         assert!(n < 4 || refused(&o, &format!("round:spec-fidelity|plan:301-x#T87@{}", n + 1)));
@@ -406,7 +406,7 @@ fn t87_s_five_rounds_count_through_their_clears() {
     let after = json!({"verdict": "CLEAR", "declared": "round-arbiter", "tasks": ["T87"], "blocks": ["### T87 (make-only refused a guard file's name)"]});
     let wide = |v: &str| json!({"verdict": v, "blocks": ["### T14 D", "### T87 (make-only refused a guard file's name)"]});
     let rows = json!({"block_reviews": [accept, own("CLEAR"), own("BLOCKED"), after, own("CLEAR"), wide("BLOCKED"), wide("CLEAR"), wide("BLOCKED")]});
-    l7r_records::features::testkit::review(&dir, rows.to_string());
+    karo_records::features::testkit::review(&dir, rows.to_string());
     assert_eq!((plan_rounds(&dir, "T87"), plan_rounds(&dir, "T14")), (1, 1));
 }
 
@@ -481,7 +481,7 @@ fn a_rule_judged_alone_is_held_at_the_cap_by_its_own_rounds() {
     let plan = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let keep = |plans: &[&Value], rules: &[Value]| {
         let doc = json!({"block_reviews": plans, "rule_rounds": rules, "tasks": {}});
-        l7r_records::features::testkit::review(&dir, doc.to_string());
+        karo_records::features::testkit::review(&dir, doc.to_string());
     };
     let asked = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14";
     let alone = format!("{asked} (its process rule alone, 529 FR-010), on its bundle");
@@ -525,7 +525,7 @@ fn a_section_put_back_to_a_judged_text_goes_to_the_arbiter_before_the_cap() {
         let row = |t: &&str| json!({"verdict": "CLEAR", "blocks": ["### T14 D"], "text_sha256": t});
         let rows: Vec<Value> = texts.iter().map(row).collect();
         let doc = json!({ "block_reviews": rows });
-        l7r_records::features::testkit::review(&dir, doc.to_string());
+        karo_records::features::testkit::review(&dir, doc.to_string());
         spec(named, &d, &c)
     };
     for on in [

@@ -14,9 +14,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_text::py_text::repr;
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::Error;
-use l7r_text::py_text::repr;
 
 use crate::py::float;
 
@@ -105,7 +105,7 @@ pub fn read_notes(svg_path: &str) -> Result<Option<String>, Error> {
     if !Path::new(&notes).is_file() {
         return Ok(None);
     }
-    l7r_gate_core::record::read_text(Path::new(&notes))
+    karo_gate_core::record::read_text(Path::new(&notes))
         .map(Some)
         .map_err(|e| crate::py::os_error(&e, &notes))
 }
@@ -156,7 +156,7 @@ mod tests {
 
     #[test]
     fn a_sheet_s_notes_are_read_beside_it() {
-        let dir = l7r_os::tempdir::TempDir::new("building-maps-onmap");
+        let dir = karo_os::tempdir::TempDir::new("building-maps-onmap");
         let svg = dir.path().join("s.svg").to_string_lossy().into_owned();
         assert_eq!(read_on_map(&svg).unwrap(), None);
         std::fs::write(

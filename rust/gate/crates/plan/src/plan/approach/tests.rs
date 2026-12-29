@@ -2,7 +2,7 @@
 
 #![expect(clippy::format_collect, reason = "fixture text")]
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -21,15 +21,15 @@ const TASKS: &str =
 
 // The develop branch layout's main checkout, its registry naming the coordinator's tree `.worktrees/coordinator` (made by the case that
 // needs it), with feature 999-x: its plan, tasks and the approach checklist.
-fn feature() -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn feature() -> (karo_os::tempdir::TempDir, PathBuf) {
     let root = repo();
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: root.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
+    karo_text::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
     let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
@@ -360,7 +360,7 @@ fn a_trigger_charges_every_task_in_flight_not_only_the_last_started() {
     );
     let tick: i64 = git(&root, &["log", "-1", "--format=%ct"]).parse().unwrap();
     let stamp = |s: i64| {
-        let (y, mo, d, h, mi, sec) = l7r_os::log::civil(u64::try_from(tick + s).unwrap());
+        let (y, mo, d, h, mi, sec) = karo_os::log::civil(u64::try_from(tick + s).unwrap());
         format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{sec:02}Z")
     };
     let rows: String = [("T03", -60), ("T01", 60), ("T02", 120)]
@@ -667,7 +667,7 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     );
 }
 
-// `l7r-gate plan approach withdraw <feature> <task> <trigger>`, its reason `APPROACH_WHY` from the environment the command reads.
+// `karo-gate plan approach withdraw <feature> <task> <trigger>`, its reason `APPROACH_WHY` from the environment the command reads.
 fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
     let owned: Vec<String> = ["approach", "withdraw"]
         .iter()

@@ -137,7 +137,7 @@ fn a_path_s_stages_are_read_from_ls_files() {
 // rest is the fix-up's.
 #[test]
 fn a_carry_takes_head_s_side_of_a_conflict_and_leaves_a_path_as_it_was() {
-    let told = l7r_gate_task_tree::told::dir("lane-hunks-carry");
+    let told = karo_gate_task_tree::told::dir("lane-hunks-carry");
     let d = &told.join("tree");
     std::fs::create_dir_all(d).unwrap();
     let run = |args: &[&str]| {

@@ -1,6 +1,6 @@
 // What a hand-in builds: nothing of its own work.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, STAGING};
 
@@ -14,7 +14,7 @@ fn a_hand_in_whose_code_meets_staging_s_change_compiles_nothing() {
     put(&w.tree, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
     put(&w.tree, "rust/c/src/lib.rs", "pub fn old() {}\n");
     put(&w.tree, check, "");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &w.tree.join(check),
         &format!("#!/bin/sh\necho ran >> '{}'\nexit 1\n", ran.display()),
     );

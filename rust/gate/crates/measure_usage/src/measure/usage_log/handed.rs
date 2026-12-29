@@ -29,7 +29,7 @@ impl Looks {
     // A line for each hand-in the pool's log says ended since the last look, at its own time. The first look leaves those that have one.
     // PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
     pub fn look(&mut self, common: &Path, homes: &Homes, now: u64) {
-        let pool = common.join(l7r_text::names::POOL_LOG);
+        let pool = common.join(karo_text::names::POOL_LOG);
         let Some((text, end)) = added(&pool, self.read) else {
             return;
         };

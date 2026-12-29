@@ -4,7 +4,7 @@
 // record. The `FR-` numbers of the refusals name the four in that order. The reviewer's own two calls are here too: the paired gate's
 // state, and the verdict record, the review's last act.
 //
-// `l7r-gate reviews prereq <command> --clone DIR [...]`, the commands those of [`COMMANDS`]. Whether the generation cache serves a map as
+// `karo-gate reviews prereq <command> --clone DIR [...]`, the commands those of [`COMMANDS`]. Whether the generation cache serves a map as
 // it stands is `l7r_gate_pool::is_current`'s answer, asked in process and read-only.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -24,10 +24,10 @@ use crate::cohort::truthy;
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::bundle::{head, py_repr, py_str};
 use crate::Reply;
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
+use karo_os::kept_build::script;
+use karo_text::layout::common_git_dir;
 use l7r_gate_pool::{walk, Walk, LIVE};
-use l7r_os::kept_build::script;
-use l7r_text::layout::common_git_dir;
 
 const VERDICTS: [&str; 3] = ["PASS", "NEEDS-WORK", "NOT-REVIEWABLE"];
 const ARTIFACTS: [&str; 4] = [".json", ".svg", ".png", ".html"];
@@ -35,7 +35,7 @@ const GATE_TARGETS: [&str; 4] = ["done", "verify", "maps", "test-full"];
 const NR: &str = "NOT-REVIEWABLE";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)\b"));
@@ -131,7 +131,7 @@ fn accepted_ids(clone: &Path, name: &str, key: &str) -> BTreeSet<String> {
 // Every entry of every feature's `measurements.json`, each carrying its own key.
 fn measurement_records(clone: &Path) -> Vec<Value> {
     // a feature's directory may stand directly under `specs/` or under its `open/` or `closed/`
-    let mut files: Vec<PathBuf> = l7r_gate_core::spec_dir::all(clone)
+    let mut files: Vec<PathBuf> = karo_gate_core::spec_dir::all(clone)
         .into_iter()
         .map(|d| d.join("measurements.json"))
         .filter(|p| p.exists())
@@ -294,7 +294,7 @@ fn number(text: &str) -> Option<f64> {
 //
 // The lint could not be run or failed, or its pattern does not compile.
 pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
-    let done = l7r_os::kept_build::start(tree)
+    let done = karo_os::kept_build::start(tree)
         .args(["check", "spec-lint", "--figure-pattern"])
         .output()
         .map_err(|e| e.to_string())?;
@@ -304,7 +304,7 @@ pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
     let pattern = String::from_utf8_lossy(&done.stdout)
         .trim()
         .replace(r"\w", r"\w\p{N}");
-    l7r_text::regex::build(&pattern).map_err(|e| e.to_string())
+    karo_text::regex::build(&pattern).map_err(|e| e.to_string())
 }
 
 // Each measured figure in the dispatch that no record backs: one that carries no one-shot label and does not match the value of a record
@@ -453,7 +453,7 @@ fn check(
             problems.push(format!(
                 "FR-005 {n}: no review unit of that name is owed now - a generated compound the generation cache does not serve has no \
                  legend, so its glyph-check and size-audit units drop out until it is drawn: `make verify` redraws the maps and re-takes \
-                 the snapshots; `scripts/gates/l7r-gate.sh reviews owed --root <clone> --units` lists the units owed and their slugs"
+                 the snapshots; `scripts/gates/karo-gate.sh reviews owed --root <clone> --units` lists the units owed and their slugs"
             ));
             continue;
         }
@@ -574,18 +574,18 @@ fn unit_gate_state(clone: &Path, unit: &str, by: &Readings) -> &'static str {
 // `running` nor `red`, and no verdict is written beside it ([`PROBE_FIX`] says what to do).
 pub const PROBE_FAILED: &str = "probe-failed";
 
-// What a reader of [`PROBE_FAILED`] does about it. The probe fails most often because `l7r-guard.sh`, finding no guard binary, ends 1
-// with nothing on stdout, its note on stderr: in a tree never built, or in a fixture that copies `scripts/` without `L7R_GUARD_TARGET`.
+// What a reader of [`PROBE_FAILED`] does about it. The probe fails most often because `karo-guard.sh`, finding no guard binary, ends 1
+// with nothing on stdout, its note on stderr: in a tree never built, or in a fixture that copies `scripts/` without `KARO_GUARD_TARGET`.
 pub const PROBE_FIX: &str = "the paired gate is unknown, not red: the finished-run probe (`scripts/hooks/finished-run-hooks.sh live \
 <clone>`) failed to run, usually because no guard binary is built for this tree. Build it - \
-`L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 scripts/hooks/l7r-guard.sh </dev/null` in the tree - or, in a fixture that copies \
-scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask again (474 T02)\n";
+`KARO_GUARD_BUILD_SECS=600 KARO_GUARD_PRINT_FRESH=1 scripts/hooks/karo-guard.sh </dev/null` in the tree - or, in a fixture that copies \
+scripts/, export KARO_GUARD_TARGET as the real tree's target directory; then ask again (474 T02)\n";
 
 // PROCESS: REVIEW_ON_GREEN_GATE.state_named
 // `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe of
 // live runs failed to run) or `red`.
 pub(super) fn gate_state(clone: &Path) -> &'static str {
-    let fresh = l7r_os::kept_build::start(clone)
+    let fresh = karo_os::kept_build::start(clone)
         .args(["stamp", "--fresh", "diagram"])
         .current_dir(clone)
         .output()
@@ -647,9 +647,9 @@ fn folder_key(folder: &Path, sheet: &str) -> String {
 }
 
 // [`content_key`] of a sheet whose drawing and notes are these bytes (an absent file's are none), wherever they were read from: the
-// folder, or a version in git history (`scoped/recover.rs`). The formula is `l7r_base`'s, which the scratch sweep reads too.
+// folder, or a version in git history (`scoped/recover.rs`). The formula is `karo_base`'s, which the scratch sweep reads too.
 fn files_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
-    l7r_base::sha256::sheet_key(sheet, svg, notes)
+    karo_base::sha256::sheet_key(sheet, svg, notes)
 }
 
 // A unit's content key, its sheet looked up (`content-key`): what the review gate and the round arbiter ask.
@@ -766,7 +766,7 @@ const COMMANDS: &[&str] = &[
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("l7r-gate reviews prereq: {why}\n"),
+        format!("karo-gate reviews prereq: {why}\n"),
         2,
     )
 }
@@ -777,7 +777,7 @@ fn read_prompt(file: &str) -> Result<String, Reply> {
         .map_err(|e| {
             reply(
                 String::new(),
-                format!("l7r-gate reviews prereq: {file}: {e}\n"),
+                format!("karo-gate reviews prereq: {file}: {e}\n"),
                 1,
             )
         })
@@ -843,7 +843,7 @@ fn run(command: &str, p: &Parsed, clone: &Path, by: &Readings) -> Reply {
         "gate-state" => {
             let state = unit_gate_state(clone, &map, by);
             let fix = if state == PROBE_FAILED {
-                format!("l7r-gate reviews prereq gate-state: {PROBE_FIX}")
+                format!("karo-gate reviews prereq gate-state: {PROBE_FIX}")
             } else {
                 String::new()
             };

@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
 use std::path::Path;
 
-use l7r_lane_facts::knobs;
-use l7r_os::iso;
+use karo_lane_facts::knobs;
+use karo_os::iso;
 use serde_json::Value;
 
 use crate::measure::how_sure::known::Period;
@@ -18,10 +18,10 @@ use crate::measure::how_sure::sums::num;
 pub type Figures = BTreeMap<String, f64>;
 
 pub const COMPILE_MIN: &str = "compile-min";
-// The sampler's folder under the git common directory, by the name that `l7r_lane_facts::machine_load` reads it by.
-const SAMPLES: &str = "l7r-events/samples";
+// The sampler's folder under the git common directory, by the name that `karo_lane_facts::machine_load` reads it by.
+const SAMPLES: &str = "karo-events/samples";
 // The log of finished tasks, by the name that the `pace` crate reads it by.
-const FINISHED: &str = "l7r-events/usage/usage.jsonl";
+const FINISHED: &str = "karo-events/usage/usage.jsonl";
 // The samples under which a span tells nothing: ten minutes of them. GUESS.
 // PROCESS: GUESS
 const FEWEST: usize = 60;

@@ -25,7 +25,7 @@ PASS=0; FAIL=0
 # GUARD_EDIT_OK: feature 399 - sections 1-7 run against this clone's own Makefile, so a live `make guard-edit` permit the
 # session holds (an hour) let the edit through and failed the suite on correct work (2026-10-19). Its clock is set past
 # any live permit; section 8, which tests permits, sets its own clock on each call.
-export L7R_PERMIT_NOW=$(( $(date +%s) + 7200 ))
+export KARO_PERMIT_NOW=$(( $(date +%s) + 7200 ))
 
 ev() { jq -nc '{"session_id":"g","tool_name":$ARGS.positional[2],"tool_input":{"file_path":$ARGS.positional[0],"new_string":$ARGS.positional[1]}}' --args -- "$1" "$2" "${3:-Edit}"; }
 run() { ev "$1" "${2:-x}" "${3:-Edit}" | "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"; echo $?; }
@@ -50,11 +50,11 @@ check blocked "$ROOT/.settings/switches.toml" "x" "Write"
 check blocked "$ROOT/rust/gate/crates/trials/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
 check blocked "$ROOT/rust/gate/crates/trials/work-budget.json" "x" "Write"
 # a tree that is no builder's, since a builder's own sources are asked their reason at its hand-in alone (S2220)
-HELD=/diagram/.worktrees/coordinator
+HELD=/karo/.worktrees/coordinator
 # Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
-check ok "/diagram/.worktrees/b6/rust/guard/src/main.rs"
+check ok "/karo/.worktrees/b6/rust/guard/src/main.rs"
 check ok "/w/.worktrees/b6/scripts/make/a.mk"
-check blocked "/diagram/.worktrees/b6/scripts/hooks/l7r-guard.sh"
+check blocked "/karo/.worktrees/b6/scripts/hooks/karo-guard.sh"
 # feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)
 check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs"
 check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs" "x" "Write"
@@ -63,10 +63,10 @@ check blocked "$HELD/rust/guard/src/main.rs"
 check blocked "$HELD/rust/guard/Cargo.toml"
 check blocked "$HELD/rust/guard/src/agent_model_rule.txt"  # the data files a guard reads are guard sources too
 check blocked "$HELD/rust/guard/src/guards/house_style_words.tsv"
-check blocked "$ROOT/scripts/hooks/l7r-guard.sh"
-check blocked "$ROOT/scripts/hooks/l7r-guard.sh" "x" "Write"
-check blocked "$ROOT/scripts/hooks/l7r-hook"  # feature 451 T169: the hook entries' launcher, which chooses the dispatcher
-check blocked "$ROOT/scripts/hooks/l7r-hook" "x" "Write"
+check blocked "$ROOT/scripts/hooks/karo-guard.sh"
+check blocked "$ROOT/scripts/hooks/karo-guard.sh" "x" "Write"
+check blocked "$ROOT/scripts/hooks/karo-hook"  # feature 451 T169: the hook entries' launcher, which chooses the dispatcher
+check blocked "$ROOT/scripts/hooks/karo-hook" "x" "Write"
 
 echo
 echo "2. IT STAYS QUIET on everything else (FR-016)"
@@ -180,20 +180,20 @@ FIX=$(mktemp -d); git -C "$FIX" init -q; mkdir -p "$FIX/scripts/hooks"; : >"$FIX
 export CLONE_MAIN="$FIX"
 ev2() { jq -nc '{"session_id":"g","tool_name":"Edit","tool_input":{"file_path":$ARGS.positional[0],"old_string":$ARGS.positional[1],"new_string":$ARGS.positional[2]}}' --args -- "$1" "$2" "$3"; }
 case8() { # label, expected, file, old_string, new_string [, clock]
-  local rc; rc=$(ev2 "$3" "$4" "$5" | L7R_PERMIT_NOW="${6:-}" "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"; echo $?)
+  local rc; rc=$(ev2 "$3" "$4" "$5" | KARO_PERMIT_NOW="${6:-}" "$HOOK" pretool >/dev/null 2>"$HOOK_ERR"; echo $?)
   if { [ "$2" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$2" = blocked ] && [ "$rc" -ne 0 ]; }; then echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $2, rc=$rc)"; sed 's/^/          /' "$HOOK_ERR" | head -3; FAIL=$((FAIL+1)); fi; }
 T0=1000000000
 mkdir -p "$FIX/rust/guard/src/guards"; : >"$FIX/rust/guard/src/guards/a_hooks.rs"
 case8 "T229: no permit, a guard source is refused" blocked "$FIX/rust/guard/src/guards/a_hooks.rs" "a" "b" "$T0"
-L7R_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/rust/guard/src/guards/a_hooks.rs" "T229 test of a guard source" >/dev/null 2>&1 \
+KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/rust/guard/src/guards/a_hooks.rs" "T229 test of a guard source" >/dev/null 2>&1 \
   && { echo "  ok      make guard-edit grants a guard source"; PASS=$((PASS+1)); } || { echo "  FAIL    make guard-edit refused a guard source"; FAIL=$((FAIL+1)); }
 case8 "T229: a live permit: the guard source edit is accepted" ok "$FIX/rust/guard/src/guards/a_hooks.rs" "a" "b" "$((T0 + 60))"
 case8 "no permit: the root Makefile is refused" blocked "$FIX/Makefile" "a" "b" "$T0"
 grep -q 'make guard-edit FILE=' "$HOOK_ERR" && { echo "  ok      the refusal names make guard-edit"; PASS=$((PASS+1)); } || { echo "  FAIL    the refusal does not name make guard-edit"; FAIL=$((FAIL+1)); }
-L7R_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/Makefile" "x" >/dev/null 2>&1 && { echo "  FAIL    a one-word reason was granted"; FAIL=$((FAIL+1)); } || { echo "  ok      a short reason is not granted"; PASS=$((PASS+1)); }
+KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/Makefile" "x" >/dev/null 2>&1 && { echo "  FAIL    a one-word reason was granted"; FAIL=$((FAIL+1)); } || { echo "  ok      a short reason is not granted"; PASS=$((PASS+1)); }
 "$HOOK" permit grant "$FIX/README.md" "documenting the fixture" >/dev/null 2>&1 && { echo "  FAIL    a non-guard file was granted"; FAIL=$((FAIL+1)); } || { echo "  ok      a non-guard file is not granted"; PASS=$((PASS+1)); }
-L7R_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/Makefile" "adding a target for a new operation" >/dev/null
+KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/Makefile" "adding a target for a new operation" >/dev/null
 rm -rf "$GUARD_LOG_ROOT"/*
 case8 "a live permit: the same edit is accepted" ok "$FIX/Makefile" "a" "b" "$((T0 + 60))"
 [ -n "$(grep -rl guard-permit "$GUARD_LOG_ROOT" 2>/dev/null | xargs -r grep -l "adding a target for a new operation")" ] \
@@ -206,7 +206,7 @@ grep -q 'take none' "$HOOK_ERR" && { echo "  ok      that refusal says why and n
 mkdir -p "$FIX/scripts/make"; : >"$FIX/scripts/make/x.mk"
 case8 "no permit: a piece of the Makefile is refused" blocked "$FIX/scripts/make/x.mk" "a" "b" "$T0"
 # a grant is asked of develop's guard, which may not know the rule this tree changes: the tree's own is asked by name
-L7R_GUARD_OWN_BUILD=1 L7R_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/scripts/make/x.mk" "adding a target to a piece" >/dev/null 2>&1
+KARO_GUARD_OWN_BUILD=1 KARO_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/scripts/make/x.mk" "adding a target to a piece" >/dev/null 2>&1
 case8 "a live permit: the piece's edit is accepted" ok "$FIX/scripts/make/x.mk" "a" "b" "$((T0 + 60))"
 case8 "a marker added to a piece is refused, permit or not" blocked "$FIX/scripts/make/x.mk" "a" "# GUARD_EDIT_OK: a reason given in the file" "$((T0 + 60))"
 case8 "an edit keeping a marker it replaces is not refused for it" ok "$FIX/Makefile" "# GUARD_EDIT_OK: old reason here" "# GUARD_EDIT_OK: old reason here, reworded" "$((T0 + 60))"

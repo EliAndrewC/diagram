@@ -31,8 +31,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_base::make::DEFAULT_GOAL;
-use l7r_event_log::guards::event_log_hooks::bucket_of;
+use karo_base::make::DEFAULT_GOAL;
+use karo_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::Value;
 
 use super::super::events::{
@@ -75,7 +75,7 @@ pub fn cat_bucket(cat: &str) -> &'static str {
     }
 }
 
-// A line's make target, a make with no goal (`l7r_base::make::invoked`'s `.DEFAULT_GOAL`) read as the Makefile's default goal.
+// A line's make target, a make with no goal (`karo_base::make::invoked`'s `.DEFAULT_GOAL`) read as the Makefile's default goal.
 #[must_use]
 pub fn target<'a>(make: &'a str, goal: &'a str) -> &'a str {
     if make == DEFAULT_GOAL && !goal.is_empty() {
@@ -371,7 +371,7 @@ pub const SLOT_WAIT: &str = "waiting on a build slot";
 // The scratch holds whose lines carry no `scratch` mark, and so read like real waits: (the tree's name, the first and last start,
 // UTC). The one known is a measurement's own scripted hold, whose four waits are the only `slot-wait` lines of that tree and span.
 const KNOWN_SCRATCH: [(&str, &str, &str); 1] = [(
-    "diagram-backlog-t270",
+    "karo-backlog-t270",
     "2026-11-27T01:48:50Z",
     "2026-11-27T02:01:30Z",
 )];
@@ -875,7 +875,7 @@ pub fn scratch_note(spans: &[(f64, f64)], from: f64) -> String {
     };
     format!(
         "; waits on a scratch slot directory (451 T426): {}{what} ({} min), booked to no category - a measurement's own scripted holds \
-         (`L7R_BUILD_SLOT_DIR` away from the default), their seconds their run's own, never `{SLOT_WAIT}`",
+         (`KARO_BUILD_SLOT_DIR` away from the default), their seconds their run's own, never `{SLOT_WAIT}`",
         inside.len(),
         fixed(secs / 60.0, 1)
     )

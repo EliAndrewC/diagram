@@ -25,7 +25,7 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
 - **`shed_past_count`: a free tree past the pool's cap goes by the tool.** The cap is the builder count plus the knob `tree-spare` (default
   3, the GM's figure of 2026-12-21: two repairs and one fix-up beside every builder). Past it a cache serves no builder, and it fills the
   disk every gate needs: on 2026-12-19 a landing batch stopped at the disk floor, 14.0 GB free, while three free trees, two of them past the
-  count, held 55 GB of cache. The floor (`L7R_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm gate runs side by side, one measured at 4.56 GB
+  count, held 55 GB of cache. The floor (`KARO_DISK_FLOOR_GB`) is 15 GB, a GUESS: three warm gate runs side by side, one measured at 4.56 GB
   of new files on 2026-11-22. So each time a tree comes free, and before a runner of the lane or the correctness tier stops at that floor,
   the pool drops every builder's tree past its cap, never a tool's reserved one, a light tree, which holds no build cache, or one a
   close-out holds (the count set by `make builders-set`, its basis `MEASURED_MAX_BUILDERS`'s; trees taken in the registry's order) that is
@@ -63,7 +63,7 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   and brace lists read as the shell reads them; what an `mv` moves into a directory takes nothing from it. Inside a cache
   the line is what cargo would have to build again: a directory, or a glob of every file of one, leaves the next builder
   as cold as the cache's own removal, while a single file or a glob of some passes, since a stale record is healed by
-  removing it (`rm -f <cache>/tool/l7r-gate.build.json`). Anything inside a pool tree passes: a builder removes files of its own tree
+  removing it (`rm -f <cache>/tool/karo-gate.build.json`). Anything inside a pool tree passes: a builder removes files of its own tree
   as its work. Another program that empties a cache (`find <cache> -delete`) passes too, an accepted limit: none was run
   in the sessions' transcripts to 2026-12-20 (searched for `-delete`, `cargo clean`, `rmtree` and an `rm` run by `find`). A `git worktree
   remove` or `move` naming the tree by the last part of its path (`b1`) is refused wherever it is run, since git takes a
@@ -81,18 +81,18 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   one: that same refusal retires the old tree by `make builder-tree-drop`, which, not the escape, is the way to give a pool
   tree's disk back. The two-word, eight-character floor of its reason is `GUARD_ESCAPE_STATES_REASON`'s.
 - **`built_times_kept`: cargo judges a crate by its files' times, not their content.** The checkouts between one builder and the next
-  write files over and back, and one such file of `l7r_base`, which most crates are built on, compiled 22 crates where the change compiled
+  write files over and back, and one such file of `karo_base`, which most crates are built on, compiled 22 crates where the change compiled
   one. An old time is honest only while nothing was built from the other content, so whatever the tree's build cache does not show to
   be idle - a unit, a program, a file of no known kind, a cargo at work - ends the note: a wrong guess costs a compile, never a program that
   is not the source's. The launchers' stamps (`.tools-*`, `.suite.*`) written meanwhile are removed for the same cause, each a compare made
   again. A build sent to a target directory outside the tree's cache is not seen, an accepted limit.
 - **`comments_compile_nothing`: a comment is no change to a program.** The GM, 2026-12-25: "in the builders, I don't want comment changes to
-  recompile crates." One in `l7r_base` compiled 23. The checks' own run keeps the record, so it knows each build it made; one it did
+  recompile crates." One in `karo_base` compiled 23. The checks' own run keeps the record, so it knows each build it made; one it did
   not make shows as a cargo unit begun since, and then no old time is given. Two kinds of reader need the text as it is and get it: a macro,
   through doc comments, `line!()` or `include_str!`, and a check that maps lines, the coverage run and the lint. A panic's line number may be
   off until the next real compile, an accepted limit that a red run states. Promotion and validation compile as before, as the GM allowed.
 - **`same_bytes_keep_time`: promotion's tree goes from one batch to `origin/main` and on to the next.** Git writes each file that differs on the
-  way, so one that comes back as it was built has a new time, and one of `l7r_text` compiles some 70 crates. Over 6.7 hours to 2026-12-26 05:23Z
+  way, so one that comes back as it was built has a new time, and one of `karo_text` compiles some 70 crates. Over 6.7 hours to 2026-12-26 05:23Z
   that was 9.3 of promotion's 191 build minutes. The same bytes make the same program and hold the same lines, so the GM's allowance for those
   trees stands: a comment changed there still compiles. The launchers' stamps written since the last run are removed first, in a builder's
   tree too: one would vouch for a kept program over a file given its older time.

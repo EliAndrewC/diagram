@@ -1,4 +1,4 @@
-// A sampler on code its tools' build has moved past. The shared tools' build lives at `good.<commit>/l7r-gate` beside a `good` link
+// A sampler on code its tools' build has moved past. The shared tools' build lives at `good.<commit>/karo-gate` beside a `good` link
 // that each build moves, and a sampler's own path (`current_exe`, the kernel's link resolved) names the versioned file, which no
 // build writes again: a sampler watching that would run its old code to the end. The loop follows the `good` link, and a start
 // finding a sampler whose program is deleted replaces it.
@@ -8,9 +8,9 @@ use std::path::Path;
 use super::super::{stable, verb, PID};
 use super::{lines, looped, put, real, words, world};
 
-// The tools' directory under `dir`: `good.<sha>/l7r-gate` built and `good` linked to it.
+// The tools' directory under `dir`: `good.<sha>/karo-gate` built and `good` linked to it.
 fn build(tools: &Path, sha: &str) -> std::path::PathBuf {
-    let bin = tools.join(format!("good.{sha}/l7r-gate"));
+    let bin = tools.join(format!("good.{sha}/karo-gate"));
     put(&bin, &format!("the build of {sha}"));
     let link = tools.join("good");
     let _ = std::fs::remove_file(&link);
@@ -36,15 +36,15 @@ fn a_sampler_on_a_versioned_tools_build_runs_the_next_build_the_good_link_names(
     });
     let argv = format!(
         "{} measure sampler run --common {} --first 1795694400",
-        tools.join("good/l7r-gate").display(),
+        tools.join("good/karo-gate").display(),
         env.common.display()
     );
     assert_eq!(lines(&env.common.join("exec-argv")), [argv]);
     // the path the loop watches: the link's where the program sits under it, else the program's own
-    assert_eq!(stable(&old), tools.join("good/l7r-gate"));
-    let elsewhere = dir.join("bin/l7r-gate");
+    assert_eq!(stable(&old), tools.join("good/karo-gate"));
+    let elsewhere = dir.join("bin/karo-gate");
     assert_eq!(stable(&elsewhere), elsewhere);
-    let unlinked = dir.join("lone/good.ccc/l7r-gate");
+    let unlinked = dir.join("lone/good.ccc/karo-gate");
     assert_eq!(stable(&unlinked), unlinked);
 }
 

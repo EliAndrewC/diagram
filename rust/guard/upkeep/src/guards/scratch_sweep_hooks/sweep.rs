@@ -193,7 +193,7 @@ pub(crate) fn landed_scratchpad(
     items(leftovers::scratchpad(c, feature, &ours, landed), &live)
 }
 
-// The cache's size budget: past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (`evict.rs`) and then
+// The cache's size budget: past `KARO_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (`evict.rs`) and then
 // every crate's variants past its newest few (`variants.rs`) until the cache is back within it, or `short` more bytes are free (the
 // low-disk trigger's shortfall), whichever asks more - never one in a build directory in use. What a dry run `listed` and left on
 // the disk is counted as gone.

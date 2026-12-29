@@ -1,4 +1,4 @@
-// `l7r-gate check decision-quiz <IDENT> <ROOT>`, behind `make decision-quiz IDENT=`: the decision quiz of one ident, each run of
+// `karo-gate check decision-quiz <IDENT> <ROOT>`, behind `make decision-quiz IDENT=`: the decision quiz of one ident, each run of
 // the command taking it as far as it goes before an agent's work is wanted.
 //
 // The quiz tests whether a process decision's directory conveys enough about the decision and its rules for a later session not to
@@ -29,7 +29,7 @@
 // entry lists it, since a quiz tests a record and informs no decision that an entry weighs. The questions, answers and grades are
 // stored in parts within the md-size bar and read back whole (`parts.rs`).
 //
-// Every bundle is written outside the tree, under the git common directory (`l7r-decision-quiz/<IDENT>/<role>/`), so that no
+// Every bundle is written outside the tree, under the git common directory (`karo-decision-quiz/<IDENT>/<role>/`), so that no
 // reader's files sit beside the answer key and no copy of the directory is committed. A new-layout ident's `refs.json` is written
 // again after each change to its directory, as `make process-refs` writes it, since the quiz's files are the ident's own files.
 
@@ -37,7 +37,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_os::spawn;
+use karo_os::spawn;
 use serde_json::{json, Value};
 
 use super::process_coverage::ledger::ident_form;
@@ -499,10 +499,10 @@ fn default_out(root: &Path, ident: &str) -> Result<PathBuf, String> {
     )
     .ok_or_else(|| format!("{} is in no git repository", root.display()))?;
     // PROCESS: NONE - where a quiz's bundles are written
-    Ok(PathBuf::from(common).join("l7r-decision-quiz").join(ident))
+    Ok(PathBuf::from(common).join("karo-decision-quiz").join(ident))
 }
 
-const USAGE: &str = "usage: l7r-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--writer <agent id>] [--out <dir>] [--transcripts <dir>]\n";
+const USAGE: &str = "usage: karo-gate check decision-quiz <IDENT> <ROOT> [--readers \"reader [no-history] [full-source]\"] [--agents \"<role>=<agent id> ...\"] [--writer <agent id>] [--out <dir>] [--transcripts <dir>]\n";
 
 // `check decision-quiz <IDENT> <ROOT> ...`.
 #[must_use]
@@ -533,7 +533,7 @@ pub fn cli(args: &[String]) -> Outcome {
     let transcripts = transcripts.unwrap_or_else(|| {
         PathBuf::from(std::env::var("HOME").unwrap_or_default()).join(".claude/projects")
     });
-    let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "-");
+    let stamp = karo_gate_core::record::repo::utc_now().replace(':', "-");
     let s = Step {
         root,
         ident,

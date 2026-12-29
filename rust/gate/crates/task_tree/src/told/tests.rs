@@ -1,11 +1,11 @@
 // The described repository held to what `git` says: every question it answers asked of a real repository taken through the same
 // steps, the answers compared; and what it has no answer for refused aloud.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::layout_world;
 
@@ -14,9 +14,9 @@ fn ask(dir: &Path, args: &[&str], input: &str) -> (Option<i32>, String) {
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(dir).args(args);
     let o = if input.is_empty() {
-        l7r_os::spawn::output(&mut cmd)
+        karo_os::spawn::output(&mut cmd)
     } else {
-        l7r_os::spawn::fed(&mut cmd, input.to_owned())
+        karo_os::spawn::fed(&mut cmd, input.to_owned())
     };
     let o = o.unwrap();
     (
@@ -29,7 +29,7 @@ fn ask(dir: &Path, args: &[&str], input: &str) -> (Option<i32>, String) {
 // times by a word: what is left is the answer's form and which objects are the same.
 fn plain(text: &str, root: &Path, seen: &mut Vec<String>) -> String {
     let text = text.replace(&*root.to_string_lossy(), "ROOT");
-    let hex = l7r_text::regex::build(r"\b[0-9a-f]{40}\b").unwrap();
+    let hex = karo_text::regex::build(r"\b[0-9a-f]{40}\b").unwrap();
     let named = hex.replace_all(&text, |c: &fancy_regex::Captures<'_>| {
         let id = c[0].to_owned();
         if id.bytes().all(|b| b == b'0') {
@@ -41,7 +41,7 @@ fn plain(text: &str, root: &Path, seen: &mut Vec<String>) -> String {
         });
         format!("<{n}>")
     });
-    let time = l7r_text::regex::build(r"\b\d{10}\b").unwrap();
+    let time = karo_text::regex::build(r"\b\d{10}\b").unwrap();
     time.replace_all(&named, "TIME").into_owned()
 }
 
@@ -71,8 +71,8 @@ rev-parse --verify --quiet refs/heads/develop
 rev-parse --verify -q refs/heads/staging^{commit}
 rev-parse -q --verify refs/heads/nowhere
 symbolic-ref -q HEAD
-for-each-ref --format=%(refname)%09%(objectname)%09%(worktreepath) refs/l7r/done/ refs/heads/task/
-for-each-ref --format=%(refname)%09%(objectname)%09%(worktreepath)%09%(authordate:unix)%09%(subject) refs/l7r/done/ refs/heads/task/
+for-each-ref --format=%(refname)%09%(objectname)%09%(worktreepath) refs/karo/done/ refs/heads/task/
+for-each-ref --format=%(refname)%09%(objectname)%09%(worktreepath)%09%(authordate:unix)%09%(subject) refs/karo/done/ refs/heads/task/
 rev-list --ignore-missing --not refs/remotes/origin/main --not @
 rev-list --ignore-missing --not @ --not refs/remotes/origin/main
 rev-list --no-walk --ignore-missing @ 0123456789abcdef0123456789abcdef01234561
@@ -187,7 +187,7 @@ fn filed(a: &mut Asked, root: &Path) {
     a.all(
         root,
         "update-ref refs/heads/staging HEAD
-        update-ref refs/l7r/done/9002-T01 HEAD
+        update-ref refs/karo/done/9002-T01 HEAD
         reset -q --hard HEAD^{commit}
         checkout -q --detach
         checkout -q main",
@@ -554,9 +554,9 @@ fn laid(a: &mut Asked, dir: &Path, [last, other, side]: [&str; 3]) {
 }
 
 // The standing scratch tree of a filing, in the git directory: made by the forced add, brought from a conflict, a staged file, an edit and
-// an untracked file to another commit, and made again once its directory is gone (`l7r_gate_land_base`'s `scratch_tree`).
+// an untracked file to another commit, and made again once its directory is gone (`karo_gate_land_base`'s `scratch_tree`).
 fn stood(a: &mut Asked, root: &Path, common: &Path) {
-    let at = common.join("l7r-filing-0");
+    let at = common.join("karo-filing-0");
     let add = format!(
         "worktree add -q -f -f --detach {} refs/heads/staging",
         at.display()
@@ -887,7 +887,7 @@ mod e2e {
         let real = {
             let (dir, root) = crate::world::layout_world("told-real");
             // the fixture's guard wrapper is the one file the described clone leaves out
-            super::git(&root, &["rm", "-q", "scripts/hooks/l7r-guard.sh"]);
+            super::git(&root, &["rm", "-q", "scripts/hooks/karo-guard.sh"]);
             super::git(
                 &root,
                 &[
@@ -917,7 +917,7 @@ mod e2e {
     // Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
     #[test]
     fn a_make_where_no_makefile_stands_is_told_as_make_says_it() {
-        let dir = l7r_os::tempdir::TempDir::new("told-make");
+        let dir = karo_os::tempdir::TempDir::new("told-make");
         let make = |at: &std::path::Path, words: &[&str]| {
             let mut cmd = std::process::Command::new("make");
             // a make inside another opens its words with its level
@@ -927,7 +927,7 @@ mod e2e {
         };
         let words = ["--no-print-directory", "check-tier", "lint", "A=b", "-n"];
         let told = super::super::unmade(&make(dir.path(), &words)).unwrap();
-        let real = l7r_os::spawn::output(&mut make(dir.path(), &words)).unwrap();
+        let real = karo_os::spawn::output(&mut make(dir.path(), &words)).unwrap();
         assert_eq!(told, real);
         // no goal, no such directory, an option that names a file: the real one's to answer
         assert!(super::super::unmade(&make(dir.path(), &["-n"])).is_none());
@@ -945,7 +945,7 @@ mod e2e {
 fn a_program_the_described_world_does_not_know_stops_the_test() {
     let _told = super::dir("told-programs");
     let ran = |program: &str, words: &[&str]| {
-        let out = l7r_os::spawn::output(Command::new(program).args(words)).unwrap();
+        let out = karo_os::spawn::output(Command::new(program).args(words)).unwrap();
         (out.status.code(), out.stdout)
     };
     let no = std::panic::catch_unwind(|| ran("cat", &["f"])).unwrap_err();
@@ -979,9 +979,9 @@ fn an_undescribed_question_is_refused_and_git_is_started_again_after() {
     let words = "no answer for: git [\"bisect\", \"start\"]";
     assert!(why.contains(words), "{why}");
     // its locks: free here, a held one read as held once real `flock`s are asked again
-    let at = l7r_os::tempdir::TempDir::new("told-lock");
+    let at = karo_os::tempdir::TempDir::new("told-lock");
     let lock = at.path().join("t.lock");
-    let ask = || l7r_os::tool::flock_within(&lock, 0.0).unwrap();
+    let ask = || karo_os::tool::flock_within(&lock, 0.0).unwrap();
     let held = ask();
     assert!(held.is_some() && ask().is_some());
     drop(held);
@@ -989,6 +989,6 @@ fn an_undescribed_question_is_refused_and_git_is_started_again_after() {
     let held = ask();
     assert!(held.is_some() && ask().is_none());
     drop(told);
-    let version = l7r_os::spawn::output(Command::new("git").arg("--version")).unwrap();
+    let version = karo_os::spawn::output(Command::new("git").arg("--version")).unwrap();
     assert!(version.stdout.starts_with(b"git version"));
 }

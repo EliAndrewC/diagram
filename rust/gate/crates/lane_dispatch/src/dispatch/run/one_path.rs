@@ -18,7 +18,7 @@
 // tree a builder works (`crate::dispatch::alone`). These waits are decisions that no measurement backs.
 //
 // The filing path marks its turn as its brief begins ([`Turn::briefs`]), so that the tree the brief is making ready stands
-// outside the builder count (`l7r_lane::lane_wake::briefing`). The run list's turn is never marked: its brief is an ordinary one,
+// outside the builder count (`karo_lane::lane_wake::briefing`). The run list's turn is never marked: its brief is an ordinary one,
 // which a mark would refuse as the runner's (`one_builder` in `rust/gate/crates/task_brief/src/builder_brief/repair_of.rs`), and
 // its tree is outside the count from its `run-dispatch` move on (`silent::repairs_sent`). The mark is cleared as the turn is let
 // go, and as a turn is taken after a holder that was killed.
@@ -27,8 +27,8 @@ use std::fs::File;
 use std::io::Write as _;
 use std::path::Path;
 
-pub use l7r_lane::lane_wake::briefing::path;
-use l7r_lane::lane_wake::{briefing, INFO};
+pub use karo_lane::lane_wake::briefing::path;
+use karo_lane::lane_wake::{briefing, INFO};
 use serde_json::{json, Value};
 
 use crate::dispatch::builder::FIELD;
@@ -60,7 +60,7 @@ impl Drop for Turn {
         // would keep the lock
         if let Some(f) = &self.0 {
             let _ = f.set_len(0);
-            let _ = l7r_os::tool::flock(f, "-u");
+            let _ = karo_os::tool::flock(f, "-u");
         }
     }
 }
@@ -68,7 +68,7 @@ impl Drop for Turn {
 // Repair `repair`'s turn, waited for `wait` seconds; none where another path still holds it then.
 #[must_use]
 pub fn turn(common: &Path, repair: &str, wait: f64) -> Option<Turn> {
-    match l7r_os::tool::flock_within(&path(common, repair), wait) {
+    match karo_os::tool::flock_within(&path(common, repair), wait) {
         Ok(None) => None,
         got => {
             let lock = got.ok().flatten();

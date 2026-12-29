@@ -1,9 +1,9 @@
-// The lane's log and its computed states. The log is `l7r-lane/lane.jsonl` of the git common directory, one JSON line a
+// The lane's log and its computed states. The log is `karo-lane/lane.jsonl` of the git common directory, one JSON line a
 // transition, shared by every tree of the clone. The states of a hand-in and of a batch are computed from it, the pool log's
 // `done` lines, the done refs and `origin/main`, and are never typed into a file: a state file rewritten in place is lost or
 // stale after a crash, where a log can be replayed, so a runner that dies is restarted with nothing to repair.
 //
-// The states are read in `l7r_lane::lane_log` and re-exported here. The Stop rule (`l7r_lane::lane_wake::holds`) reads the same
+// The states are read in `karo_lane::lane_log` and re-exported here. The Stop rule (`karo_lane::lane_wake::holds`) reads the same
 // functions and can reach no gate crate, so they stand where both can, and a change to a state moves both. That module holds the
 // states' rules and labels. The log's writer stands there too, because the land crate's taking of main also writes the log and
 // cannot build on this crate.
@@ -12,17 +12,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-pub use l7r_lane::lane_log::{
+pub use karo_lane::lane_log::{
     batches, hand_ins, lines_of, names, on_lane, state, state_of, states, superseded, Batch,
     BatchState, HandIn, HandInState, Mentions, World,
 };
 use serde_json::Value;
 
 // The lane's directory, in the git common directory. The name is the one the prompt hook and `make lane-wait` read the log by.
-pub const DIR: &str = l7r_text::names::LANE_DIR;
+pub const DIR: &str = karo_text::names::LANE_DIR;
 // The log's file, in [`DIR`].
-pub const FILE: &str = l7r_text::names::LANE_LOG;
-pub use l7r_lane::lane_log::write::{append, path, EVENTS};
+pub const FILE: &str = karo_text::names::LANE_LOG;
+pub use karo_lane::lane_log::write::{append, path, EVENTS};
 
 // [`append`], and the line it wrote: never read back as the log's last, which another thread or program may have written since.
 #[must_use]
@@ -36,23 +36,23 @@ pub fn written(common: &Path, now: &str, event: &str, fields: &Value) -> Option<
 }
 
 // The lane's log under `common`, read, and seen as a slice of its lines. In the runner, which reads it at every poll, its rows
-// are kept and shared, not parsed again (`l7r_lane::lane_log::tail`).
+// are kept and shared, not parsed again (`karo_lane::lane_log::tail`).
 #[must_use]
-pub fn read(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
-    l7r_lane::lane_log::tail::rows(&path(common))
+pub fn read(common: &Path) -> std::sync::Arc<karo_lane::lane_log::tail::Rows> {
+    karo_lane::lane_log::tail::rows(&path(common))
 }
 
 // The pool's log under `common`, read as [`read`] reads the lane's.
 #[must_use]
-pub fn pool(common: &Path) -> std::sync::Arc<l7r_lane::lane_log::tail::Rows> {
-    l7r_lane::lane_log::tail::rows(&common.join(l7r_text::names::POOL_LOG))
+pub fn pool(common: &Path) -> std::sync::Arc<karo_lane::lane_log::tail::Rows> {
+    karo_lane::lane_log::tail::rows(&common.join(karo_text::names::POOL_LOG))
 }
 
 // Each object of the log `file` whose line holds one of `tokens`, in order, handed to `each`. The file is read a step at a time and no other
 // line parsed, so a reader holds only what it keeps: a check of a long-lived process, asked once a minute, that parses a whole log for a
 // few of its lines makes and frees over 90 MB each time.
 pub fn each(file: &Path, tokens: &[&str], each: &mut dyn FnMut(Value)) {
-    use l7r_lane::lane_log::{follow::Mark, tail::exact};
+    use karo_lane::lane_log::{follow::Mark, tail::exact};
     let mut take = |line: &str| {
         let held = tokens.iter().any(|t| line.contains(t));
         let v = held.then(|| serde_json::from_str::<Value>(line).ok());
@@ -77,7 +77,7 @@ pub fn holding(file: &Path, tokens: &[&str]) -> Vec<Value> {
 #[must_use]
 pub fn pool_holding(common: &Path, tokens: &[&str]) -> Vec<Value> {
     let mut out = Vec::new();
-    let file = common.join(l7r_text::names::POOL_LOG);
+    let file = common.join(karo_text::names::POOL_LOG);
     each(&file, tokens, &mut |mut v| {
         if let Some(o) = v.as_object_mut() {
             o.shift_remove("built_on");
@@ -104,8 +104,8 @@ pub fn pool_lean(common: &Path) -> Vec<Value> {
 #[must_use]
 pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let held = l7r_gate_task_base::held::held_by(dir, rev, &commits);
-    let mut texts = l7r_records::features::tasks::TextsAt::new(dir, rev);
+    let held = karo_gate_task_base::held::held_by(dir, rev, &commits);
+    let mut texts = karo_records::features::tasks::TextsAt::new(dir, rev);
     landed_given(&held, &mut texts, hand_ins, log)
 }
 
@@ -114,7 +114,7 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> B
 // features of the hand-ins not held are read together, in one round of git calls.
 pub fn landed_given(
     held: &BTreeSet<String>,
-    texts: &mut l7r_records::features::tasks::TextsAt,
+    texts: &mut karo_records::features::tasks::TextsAt,
     hand_ins: &[HandIn],
     log: &[Value],
 ) -> BTreeSet<String> {
@@ -135,12 +135,12 @@ pub fn landed_given(
         // each task in its own feature's tasks.md: a repair spanning features names another's as `<feature>:<task>`
         let all = owned
             .iter()
-            .all(|(f, t)| l7r_records::features::tasks::archived(texts.get(f), t));
+            .all(|(f, t)| karo_records::features::tasks::archived(texts.get(f), t));
         if all {
             out.insert(h.commit.clone());
         }
     }
-    l7r_lane::lane_log::less_ejected(out, log)
+    karo_lane::lane_log::less_ejected(out, log)
 }
 
 // The ejected hand-ins of a list whose repair has landed, each with that repair's id: the last `eject` line of the hand-in names
@@ -263,7 +263,7 @@ pub fn flaky_said(lines: &[Value]) -> String {
 // that `make lane` names the same repairs `make builder-next` offers.
 #[must_use]
 pub fn repairs_open(common: &Path) -> Vec<String> {
-    l7r_queue::builder_queue::repairs::open(common)
+    karo_queue::builder_queue::repairs::open(common)
         .into_iter()
         .map(|r| r.id)
         .collect()

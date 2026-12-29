@@ -2,7 +2,7 @@
 // row - and what each kind of builder still owes when it hands in.
 
 use super::*;
-use l7r_gate_core::ci::fixtures::plan_files;
+use karo_gate_core::ci::fixtures::plan_files;
 
 // A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the
 // landing re-rooted at that tree, as [`super::super::first_pass`] roots it.
@@ -112,16 +112,16 @@ fn the_first_pass_lists_the_tree_once() {
         message: "449 T1: the work",
         kind: "",
     };
-    let _ = l7r_base::untracked::scans();
+    let _ = karo_base::untracked::scans();
     let _ = pass(&fx.land, &asked);
-    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(karo_base::untracked::scans(), 1);
 }
 
 // The fixture's hand-in with T1's plan section the unfilled stub (`make task-add`'s), the approach checklist beside it and the
 // tree's builder briefed as `kind` on the pool's log (none where empty), as `make builder-brief` logs it.
 fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = at_hand_in(tag);
-    let stub = l7r_gate_plan::plan::template::stubs("T1")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T1")[1].clone();
     plan_files(
         &tree.join("specs/open/features/449-x"),
         &format!("# Plan\n\n{stub}"),
@@ -140,7 +140,7 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
 // The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` and `utc` as `make builder-brief`
 // writes them, which the hand-in's tier reads.
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
-    let tier = l7r_lane_facts::knobs::review_tier_at(&fx.root).word();
+    let tier = karo_lane_facts::knobs::review_tier_at(&fx.root).word();
     let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }
@@ -166,7 +166,7 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
 // A tree of `kind` holding the feature's last open box.
 fn last(kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = briefed_as(&format!("hand-in-{kind}-last"), kind);
-    l7r_gate_core::ci::fixtures::tick(&tree, "specs/open/features/449-x", &["T2"]);
+    karo_gate_core::ci::fixtures::tick(&tree, "specs/open/features/449-x", &["T2"]);
     (fx, tree)
 }
 
@@ -182,7 +182,7 @@ fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come
             &tree.join("specs/open/features/449-x"),
             &["T1".to_owned()],
             "449 T1: the work",
-            &l7r_gate_land_run::Pass::Landing,
+            &karo_gate_land_run::Pass::Landing,
             None,
         )
         .unwrap()
@@ -263,7 +263,7 @@ fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
             &d,
             &["T1".to_owned()],
             "449 T1: the work",
-            &l7r_gate_land_run::Pass::Landing,
+            &karo_gate_land_run::Pass::Landing,
             None,
         )
         .unwrap()
@@ -333,7 +333,7 @@ fn a_hand_in_with_or_without_a_list_is_accepted_at_develop_to_main() {
 // The work of a fix briefed at develop-to-main handed in under `msg` and landed with its message whole.
 fn accepted_past_builder(tag: &str, msg: &str) {
     let (fx, tree) = briefed_as(&format!("hand-in-tier-main-{tag}"), "fix");
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &fx.root,
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );

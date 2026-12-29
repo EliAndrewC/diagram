@@ -172,7 +172,7 @@ fn a_second_report_reads_only_what_was_added() {
     let (grown, n, m) = ask();
     assert_eq!((n, m, grown.calls["a"]), (0, more.len() as u64, 2));
     // rows under another code's stamp are read afresh; a file that is no transcript keeps none
-    let kept = d.join("p/s/l7r-kept-rows").join(&*STAMP).join("agent-a");
+    let kept = d.join("p/s/karo-kept-rows").join(&*STAMP).join("agent-a");
     let text = std::fs::read_to_string(&kept).unwrap();
     std::fs::write(&kept, text.replacen(STAMP.as_str(), "other", 1)).unwrap();
     let (fresh, _, m) = ask();
@@ -192,7 +192,7 @@ fn a_second_report_reads_only_what_was_added() {
 fn the_rows_of_the_last_two_stamps_are_kept_apart() {
     let d = crate::checks::scratch("where-kept-stamps");
     let (path, session) = (d.join("s.jsonl"), d.join("s"));
-    let all = session.join("l7r-kept-rows");
+    let all = session.join("karo-kept-rows");
     std::fs::create_dir_all(&all).unwrap();
     std::fs::write(all.join("s"), "before").unwrap();
     std::fs::write(&path, every_kind() + "\n").unwrap();

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-gm-tree-hooks.sh - prove gm-tree-hooks.sh refuses a write into gm-assistant's main working tree (the
-# 2026-10-20 diagram#10 shape) and leaves its clones, the rest of /host-l7r-repo and every read alone (feature 429).
-# The diagram's trees are the new shape's, under /diagram/.worktrees/ (476 T64); gm-assistant's .clones/ cases stay, the route its
+# 2026-10-20 karo#10 shape) and leaves its clones, the rest of /host-l7r-repo and every read alone (feature 429).
+# The karo's trees are the new shape's, under /karo/.worktrees/ (476 T64); gm-assistant's .clones/ cases stay, the route its
 # refusal names.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,7 +23,7 @@ check() { if [ "$2" = "$3" ]; then printf 'ok    %s (rc=%s)\n' "$1" "$3"; PASS=$
           else printf 'FAIL  %s (expected rc=%s, got rc=%s)\n      out: %s\n' "$1" "$2" "$3" "$OUT"; FAIL=$((FAIL+1)); fi; }
 says() { case "$OUT" in *"$2"*) printf 'ok    %s\n' "$1"; PASS=$((PASS+1));; *) printf 'FAIL  %s - text lacks: %s\n      out: %s\n' "$1" "$2" "$OUT"; FAIL=$((FAIL+1));; esac; }
 
-# --- The diagram#10 shape: an Edit of a setting note in gm-assistant's main tree.
+# --- The karo#10 shape: an Edit of a setting note in gm-assistant's main tree.
 # Asserts GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write.
 # Asserts GM_ASSISTANT_TREE_UNWRITTEN.two_routes.
 # Asserts GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass.
@@ -34,7 +34,7 @@ file_call Write "$G/docs/l7r-style.md";                check "Write in the main 
 file_call NotebookEdit "$G/x.ipynb";                   check "NotebookEdit in the main tree is refused" 2 "$RC"
 file_call Edit "$G/.clones/money/setting/economics.md"; check "Edit in a gm-assistant clone passes" 0 "$RC"
 file_call Edit "/host-l7r-repo/academic-sources/TO-DOWNLOAD.md"; check "Edit elsewhere under /host-l7r-repo passes" 0 "$RC"
-file_call Edit "/diagram/.worktrees/x/docs/a.md";       check "Edit in a diagram tree passes" 0 "$RC"
+file_call Edit "/karo/.worktrees/x/docs/a.md";       check "Edit in a karo tree passes" 0 "$RC"
 file_call Edit "$G/.worktrees/coordinator/setting/a.md"; check "Edit in a gm-assistant tree under .worktrees/ passes" 0 "$RC"
 
 # --- Bash: the write forms, by invocation.

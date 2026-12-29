@@ -11,21 +11,21 @@ set -uo pipefail
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.silence_refused
 LIMIT=10  # PROCESS: GUESS - the seconds the answer is waited for
 here=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
-gate="$here/l7r-gate.sh"
+gate="$here/karo-gate.sh"
 # THE COPY KEPT WITH DEVELOP'S TOOLS BUILD ANSWERS, where it serves this tree's repository: it starts its program at once. The tree's own
 # launcher first finds which build fits the tree's sources, some 15 processes that took 7 to 10 s of LIMIT on a busy machine (S8). Read by
 # the shell alone, no process started; a tree with no such copy asks its own launcher.
-kept="${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running" at='' main=''
+kept="${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running" at='' main=''
 [ -e "$kept/commit" ] || kept="${kept%/*}/good"
 [ ! -f "$here/../../.git" ] || read -r _ at < "$here/../../.git"
 [ ! -r "$kept/main-checkout" ] || read -r main < "$kept/main-checkout"
 ask=$gate
-[ -z "$main" ] || [ "${at%/worktrees/*}" != "$main/.git" ] || [ ! -x "$kept/l7r-gate" ] || [ ! -x "$kept/scripts/gates/l7r-gate.sh" ] ||
-  ask="$kept/scripts/gates/l7r-gate.sh"
+[ -z "$main" ] || [ "${at%/worktrees/*}" != "$main/.git" ] || [ ! -x "$kept/karo-gate" ] || [ ! -x "$kept/scripts/gates/karo-gate.sh" ] ||
+  ask="$kept/scripts/gates/karo-gate.sh"
 
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
 if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
-  if ! printf '%s' "$STAGING_CONFLICT_OK" | L7R_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
+  if ! printf '%s' "$STAGING_CONFLICT_OK" | KARO_GATE_AS_BUILT=1 "$gate" escape reason-ok > /dev/null; then
     echo "meets-staging: STAGING_CONFLICT_OK needs a reason of two words or more" >&2
     exit 3
   fi
@@ -40,10 +40,10 @@ memory=/dev/shm
 ROOM=16384  # PROCESS: GUESS - the KiB to be free there: an ask holds at most some 11,700, the largest feature a conflict's rules read
 free=$(df --output=avail -k "$memory" 2> /dev/null | tail -n 1)
 if [ "${free:-0}" -lt "$ROOM" ]; then
-  find "$memory" -maxdepth 1 -name 'l7r-meets.*' -mmin +5 -exec rm -rf {} + 2> /dev/null
+  find "$memory" -maxdepth 1 -name 'karo-meets.*' -mmin +5 -exec rm -rf {} + 2> /dev/null
   memory=${TMPDIR:-/tmp}
 fi
-scratch=$(mktemp -d "$memory/l7r-meets.XXXXXX") || scratch=''
+scratch=$(mktemp -d "$memory/karo-meets.XXXXXX") || scratch=''
 # nor is the tree's own index written, which a git diff refreshes unasked: 3.8 MB on the disk
 export GIT_OPTIONAL_LOCKS=0  # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
 steps=/dev/null
@@ -57,9 +57,9 @@ if [ -n "$scratch" ]; then
   fi
 fi
 began=${EPOCHREALTIME/,/.}
-said=$(L7R_STEP_SPANS='' L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
+said=$(KARO_STEP_SPANS='' KARO_MEETS_STEPS="$steps" KARO_GATE_AS_BUILT=1 KARO_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
 rc=$?
-[ -z "${L7R_STEP_SPANS:-}" ] || printf 'meets-staging:%s:%s:%s\n' "$began" "${EPOCHREALTIME/,/.}" "$rc" >> "$L7R_STEP_SPANS"
+[ -z "${KARO_STEP_SPANS:-}" ] || printf 'meets-staging:%s:%s:%s\n' "$began" "${EPOCHREALTIME/,/.}" "$rc" >> "$KARO_STEP_SPANS"
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
   124)

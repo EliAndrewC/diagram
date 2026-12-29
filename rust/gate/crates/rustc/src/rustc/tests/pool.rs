@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use l7r_base::poll::until;
+use karo_base::poll::until;
 
 use super::alone::{fixture, since};
 use super::phases::phases;
@@ -122,11 +122,11 @@ pub(super) fn one_byte(r: &mut File) -> Option<u8> {
 fn a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs() {
     let (root, _) = fixture();
     let home = scratch("pool-lone");
-    let dir = home.join(".cache/l7r-build-slots");
+    let dir = home.join(".cache/karo-build-slots");
     // a scratch slot directory holds the slot alone: the token is the machine's, or a second pool would run beside it
     let away = home.join("away");
     let at = away.display().to_string();
-    let env_of = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| at.clone());
+    let env_of = |k: &str| (k == "KARO_BUILD_SLOT_DIR").then(|| at.clone());
     let world = world_with(&root, "exit 0").map(|w| World {
         slots: Slots::of(&env_of, &home),
         ..w

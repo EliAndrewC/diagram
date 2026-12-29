@@ -761,7 +761,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/ALL-TABLES.txt",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/ALL-TABLES.txt",
@@ -929,7 +929,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setA.txt",
@@ -1193,7 +1193,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/briefs/setB.txt",
@@ -1429,7 +1429,7 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/m2.txt",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/m3c.py",

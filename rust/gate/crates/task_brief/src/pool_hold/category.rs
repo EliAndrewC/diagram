@@ -1,13 +1,13 @@
 // A WHOLE CATEGORY HELD: `make pool-hold CATEGORY="type:Lane /map F417" REASON="<why>" [RUNNING=goes-on]`, lifted by `CLEAR=1 CATEGORY=`
-// (`l7r_lane::pool_hold::category` holds what a category is and which tasks it takes); and `make open-tasks`, the open tasks counted with
+// (`karo_lane::pool_hold::category` holds what a category is and which tasks it takes); and `make open-tasks`, the open tasks counted with
 // what waits by category.
 //
 // PROCESS: BUILDER_SCHEDULING_POLICY.category_held
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::pool_hold::category::{self, Category};
+use karo_gate_core::Reply;
+use karo_lane::pool_hold::category::{self, Category};
 
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
@@ -51,7 +51,7 @@ fn done(
         });
     }
     let reason = var("REASON");
-    if !l7r_base::escape::enough(reason.trim()) {
+    if !karo_base::escape::enough(reason.trim()) {
         return Err("a hold states why - REASON=\"<why it waits, two words or more>\"".to_owned());
     }
     let running = var("RUNNING");
@@ -72,7 +72,7 @@ fn done(
     Ok(category::lines(&p.common, &held))
 }
 
-// `l7r-gate open-tasks` (`make open-tasks`).
+// `karo-gate open-tasks` (`make open-tasks`).
 #[must_use]
 pub fn open(cwd: &Path) -> Reply {
     let p = match pool(cwd) {

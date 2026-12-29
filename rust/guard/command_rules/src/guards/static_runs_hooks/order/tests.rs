@@ -370,7 +370,7 @@ fn a_plan_or_document_edit_is_not_code_and_no_edit_says_nothing() {
     for p in [
         "/c/specs/open/features/451-x/plan.md",
         "/c/docs/guards.md",
-        "/c/.git/l7r-handoffs/T55-a1.md",
+        "/c/.git/karo-handoffs/T55-a1.md",
         "/tmp/x.rs",
         "/other/rust/x.rs",
     ] {
@@ -450,7 +450,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         "make rust-test CRATE=rust/guard",
         // refused before S1876 (the guard log, 2026-12-25 and 2026-12-26): one suite, and dry runs
         "cd /c; timeout 170 make hooks-test SUITE=guard-log 2>&1 | tail -15",
-        "timeout 170 make hooks-test SUITE=l7r-gate.17 2>&1 | tail -15 | cut -c1-300",
+        "timeout 170 make hooks-test SUITE=karo-gate.17 2>&1 | tail -15 | cut -c1-300",
         "make hooks-test SUITE=\"parts.3\"; make hooks-test SUITE=guard-log",
         "SUITE=parts.3 make hooks-test",
         "make -n static 2>/dev/null | grep -o \"check tree-scans\" | head -1",

@@ -1,12 +1,12 @@
 // PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted
 // PROCESS: COORDINATOR_HANDOVER_NOTE.handover_by_hand
 //
-// THE HANDOVER NOTE: every coordinator Stop notes the session's id, transcript and context (`l7r_lane::handover::note`), because only
+// THE HANDOVER NOTE: every coordinator Stop notes the session's id, transcript and context (`karo_lane::handover::note`), because only
 // a hook's payload names the transcript, and `make coordinator-handover`, which reads the GM's messages from it, is a `make` run with
 // none. It holds no Stop and says nothing. The command is run by hand, and its file is a record that outlives a compaction's summary.
 //
 // IT DOES NOT NOTE in any session that is not the coordinator: a subagent (its payload's `agent_id`), a page session (a top-level
-// `claude -p` of the clone carrying `L7R_PAGE_SESSION`), a session whose clone has no builder's pool tree (no feature's coordinator),
+// `claude -p` of the clone carrying `KARO_PAGE_SESSION`), a session whose clone has no builder's pool tree (no feature's coordinator),
 // and where the pool names the coordinator's tree, a session standing in any other tree ([`coordinates`]) - a page session's Stop
 // noted would overwrite the coordinator's `session.json`, and its handover be written from the wrong transcript. Nor outside a clone,
 // or on a transcript whose context cannot be read.
@@ -15,11 +15,11 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_lane::handover::{self, Seen};
+use karo_base::state::field;
+use karo_lane::handover::{self, Seen};
 
 // A page session's environment marker (`make page-session`'s runner sets it): a top-level session that is no coordinator.
-const PAGE_SESSION: &str = "L7R_PAGE_SESSION";
+const PAGE_SESSION: &str = "KARO_PAGE_SESSION";
 
 // Note the Stop of the session whose clone's git common directory is `common`, at `now` (seconds since the epoch), where it is the
 // coordinator and its context reads.
@@ -29,7 +29,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
         return;
     };
     let transcript = field(input, "transcript_path");
-    let Some(tokens) = l7r_lane_facts::context::context(Path::new(transcript)) else {
+    let Some(tokens) = karo_lane_facts::context::context(Path::new(transcript)) else {
         return;
     };
     handover::note(
@@ -38,7 +38,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
             session: field(input, "session_id").to_owned(),
             transcript: transcript.to_owned(),
             tokens,
-            utc: l7r_os::iso::utc(now),
+            utc: karo_os::iso::utc(now),
         },
     );
 }
@@ -49,7 +49,7 @@ pub(crate) fn note_stop(input: &Value, common: Option<&Path>, here: Option<&Path
 // check tree is no coordinator. Where the pool names none, any session of the clone is.
 // PROCESS: COORDINATOR_HANDOVER_NOTE.stop_noted
 fn coordinates(common: &Path, here: Option<&Path>) -> bool {
-    let pool = l7r_text::builder_pool::read_all(common);
+    let pool = karo_text::builder_pool::read_all(common);
     let real = |p: &Path| p.canonicalize().unwrap_or_else(|_| p.to_path_buf());
     pool.iter().any(|t| !t.coordinator())
         && pool
@@ -66,7 +66,7 @@ fn coordinator<'a>(
     here: Option<&Path>,
 ) -> Option<&'a Path> {
     if !field(input, "agent_id").is_empty()
-        || l7r_text::env::opt(PAGE_SESSION).is_some_and(|s| !s.is_empty())
+        || karo_text::env::opt(PAGE_SESSION).is_some_and(|s| !s.is_empty())
     {
         return None;
     }
@@ -80,8 +80,8 @@ mod tests {
     use serde_json::{json, Value};
 
     use super::note_stop;
-    use l7r_lane::handover;
-    use l7r_os::tempdir::TempDir;
+    use karo_lane::handover;
+    use karo_os::tempdir::TempDir;
 
     // A transcript whose last call read `tokens`.
     fn transcript(dir: &Path, tokens: u64) -> String {
@@ -128,7 +128,7 @@ mod tests {
         );
     }
 
-    // A page session (its `L7R_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator - neither overwrites
+    // A page session (its `KARO_PAGE_SESSION`) and a session of a clone with no builder's tree are no coordinator - neither overwrites
     // the coordinator's noted session.
     // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]
@@ -136,16 +136,16 @@ mod tests {
         let t = TempDir::new("guard-handover-not-coordinator");
         let common = pooled(t.path());
         let path = transcript(t.path(), 250_000);
-        l7r_text::env::set("L7R_PAGE_SESSION", "page-1");
+        karo_text::env::set("KARO_PAGE_SESSION", "page-1");
         note_stop(&stop(&path), Some(&common), None, 0);
-        l7r_text::env::unset("L7R_PAGE_SESSION");
+        karo_text::env::unset("KARO_PAGE_SESSION");
         assert!(handover::seen(&common).is_none());
         // a clone whose git directory holds no pool, and one whose pool holds only the coordinator's own tree
         let bare = t.path().join("bare/.git");
         std::fs::create_dir_all(&bare).unwrap();
         note_stop(&stop(&path), Some(&bare), None, 0);
         assert!(handover::seen(&bare).is_none());
-        let pool = json!({"trees": [{"tree": "/c", "feature": "", "tasks": [l7r_text::builder_pool::COORDINATOR], "since": ""}]});
+        let pool = json!({"trees": [{"tree": "/c", "feature": "", "tasks": [karo_text::builder_pool::COORDINATOR], "since": ""}]});
         std::fs::write(bare.join("builder-pool.json"), pool.to_string()).unwrap();
         note_stop(&stop(&path), Some(&bare), None, 0);
         assert!(handover::seen(&bare).is_none());
@@ -170,8 +170,8 @@ mod tests {
         let (b1, land) = (t.path().join("b1"), t.path().join("land"));
         let pool = json!({"trees": [
             {"tree": b1, "feature": "", "tasks": [], "since": ""},
-            {"tree": land, "feature": "", "tasks": [l7r_text::builder_pool::LANE], "since": ""},
-            {"tree": coordinator, "feature": "", "tasks": [l7r_text::builder_pool::COORDINATOR], "since": ""},
+            {"tree": land, "feature": "", "tasks": [karo_text::builder_pool::LANE], "since": ""},
+            {"tree": coordinator, "feature": "", "tasks": [karo_text::builder_pool::COORDINATOR], "since": ""},
         ]});
         std::fs::write(common.join("builder-pool.json"), pool.to_string()).unwrap();
         let path = transcript(t.path(), 250_000);

@@ -30,7 +30,7 @@ fn ended(pid: &str) -> bool {
 #[test]
 fn a_term_to_the_runner_alone_ends_its_group() {
     use std::os::unix::process::CommandExt as _;
-    if let Some(note) = std::env::var_os("L7R_LANE_TERM_NOTE") {
+    if let Some(note) = std::env::var_os("KARO_LANE_TERM_NOTE") {
         super::super::term::catch();
         #[expect(
             clippy::zombie_processes,
@@ -42,14 +42,14 @@ fn a_term_to_the_runner_alone_ends_its_group() {
             std::thread::sleep(Duration::from_secs(1));
         }
     }
-    let dir = l7r_os::tempdir::TempDir::new("lane-term");
+    let dir = karo_os::tempdir::TempDir::new("lane-term");
     let note = dir.join("note");
     let mut runner = Command::new(std::env::current_exe().unwrap())
         .args([
             "--exact",
             "runner::term::tests::a_term_to_the_runner_alone_ends_its_group",
         ])
-        .env("L7R_LANE_TERM_NOTE", &note)
+        .env("KARO_LANE_TERM_NOTE", &note)
         .process_group(0)
         .stdout(Stdio::null())
         .stderr(Stdio::null())

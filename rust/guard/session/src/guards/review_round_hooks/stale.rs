@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use l7r_base::escape::{enough, reason};
-use l7r_hooks::protocol::Answer;
-use l7r_os::tool::{ask_gate_of, Said};
+use karo_base::escape::{enough, reason};
+use karo_hooks::protocol::Answer;
+use karo_os::tool::{ask_gate_of, Said};
 
 use super::{first_chars, no_reason, refused, stale_refusal, Ctx, Outcome, STALE_TOKEN};
 

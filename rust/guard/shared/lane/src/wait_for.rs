@@ -20,10 +20,10 @@ use std::rc::Rc;
 use serde_json::Value;
 
 use crate::lane_log::{kept, HandIn};
-use l7r_base::state::field;
-use l7r_lane_facts::wait_cond::{parse, Cond};
-use l7r_records::features::lookup;
-use l7r_text::py_text::is_standalone;
+use karo_base::state::field;
+use karo_lane_facts::wait_cond::{parse, Cond};
+use karo_records::features::lookup;
+use karo_text::py_text::is_standalone;
 
 // The branch a task's line is filed onto.
 pub const DEVELOP: &str = "develop";
@@ -33,13 +33,13 @@ pub const MAIN: &str = "origin/main";
 
 // PROCESS: `NO_POLLING`
 //
-// GUESS knob (`L7R_WAIT_FOR_POLL_S` overrides): seconds between two readings of a condition. This is a background process the
+// GUESS knob (`KARO_WAIT_FOR_POLL_S` overrides): seconds between two readings of a condition. This is a background process the
 // harness tracks, not a hook: 15 s keeps a wake within a quarter minute of its event at a few git processes a reading.
 pub const POLL_S: u64 = 15;
 
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 //
-// GUESS knob (`L7R_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so. It equals the
+// GUESS knob (`KARO_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so. It equals the
 // no-poll guard's ceiling on a file wait (`WAIT_CEILING_S`, 90 minutes), so a condition that never comes (a mistyped task) wakes
 // the session once a ceiling rather than never.
 pub const CEILING_S: u64 = 5400;
@@ -51,7 +51,7 @@ fn git(common: &Path, args: &[&str]) -> (Option<i32>, String, String) {
 
 // [`git`] by the program `program`, so a test can name one that cannot start.
 fn run(program: &str, common: &Path, args: &[&str]) -> (Option<i32>, String, String) {
-    let ran = l7r_os::spawn::output(
+    let ran = karo_os::spawn::output(
         Command::new(program)
             .arg("--git-dir")
             .arg(common)
@@ -106,7 +106,7 @@ pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
 fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
     let ids = tasks.join("|");
     let pattern = format!(r"^- \[[ xX]\] ({ids})( |$)");
-    let specs = l7r_records::features::spec_dir::pathspecs_of(feature);
+    let specs = karo_records::features::spec_dir::pathspecs_of(feature);
     let mut args = vec!["grep", "-h", "-o", "-E", &pattern, DEVELOP, "--"];
     args.extend(specs.iter().map(String::as_str));
     let (code, out, err) = git(common, &args);
@@ -179,7 +179,7 @@ fn once<T>(held: &mut Vec<Kept<T>>, file: &Path, read: &dyn Fn() -> Vec<T>) -> R
 
 // The lane log's lines a `landed` condition reads: its `landed` and `eject` lines.
 fn lane_lines(common: &Path) -> Rc<Vec<Value>> {
-    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     LANE.with_borrow_mut(|held| once(held, &log, &|| kept::fate_lines(common)))
 }
 
@@ -195,7 +195,7 @@ fn landed_lines(common: &Path) -> Vec<Value> {
 // Each task's hand-in held by [`MAIN`] (ancestry) or listed by a `landed` line; a task with several hand-ins (a repair's) holds
 // where any one does. An ejected hand-in (`lane_log::ejected`) has not landed, though main's ancestry keeps it beside its revert.
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let hand_ins = POOL
         .with_borrow_mut(|held| once(held, &pool, &|| kept::done_lines(common).hand_ins(false)));
     let listed: Vec<String> = landed_lines(common)
@@ -257,13 +257,13 @@ pub fn row_holds(common: &Path, row: &Value) -> Option<String> {
 #[must_use]
 pub fn knobs() -> (u64, u64) {
     let read = |name: &str, or: u64| {
-        l7r_text::env::opt(name)
+        karo_text::env::opt(name)
             .and_then(|v| v.parse().ok())
             .unwrap_or(or)
     };
     (
-        read("L7R_WAIT_FOR_POLL_S", POLL_S),
-        read("L7R_WAIT_FOR_CEILING_S", CEILING_S),
+        read("KARO_WAIT_FOR_POLL_S", POLL_S),
+        read("KARO_WAIT_FOR_CEILING_S", CEILING_S),
     )
 }
 

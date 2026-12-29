@@ -3,9 +3,9 @@
 // T01`), or a line that `lands before` it; one with no open box is said. A list set again later keeps the
 // task at the head and says one it drops; with no run standing it is the policy's priority, and `CLEAR=1` ends it.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::pool_hold;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane::pool_hold;
 
 use super::super::prioritize::{asked, run as put_first};
 use super::super::{run, Words};
@@ -34,7 +34,7 @@ fn words(tasks: &str) -> Words {
     }
 }
 
-fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply {
+fn prioritize(root: &std::path::Path, t: &str, f: &str) -> karo_gate_core::Reply {
     put_first(root, (t, f, false), "u")
 }
 
@@ -238,7 +238,7 @@ fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_word
 // No repository, a follow-up knob that is no number, and a priority or run list that cannot be written: each refused, said.
 #[test]
 fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
-    let none = l7r_os::tempdir::TempDir::new("prioritize-none");
+    let none = karo_os::tempdir::TempDir::new("prioritize-none");
     let got = put_first(&none, ("T01", "9001", false), "u");
     assert!(
         got.code != 0 && got.stderr.starts_with("prioritize: "),
@@ -274,7 +274,7 @@ fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
         got.stderr
     );
     std::fs::remove_dir_all(&scratch).unwrap();
-    l7r_os::testkit::knobs::write(&root, "{\"run-follow-cap\": {\"state\": \"many\"}}\n");
+    karo_os::testkit::knobs::write(&root, "{\"run-follow-cap\": {\"state\": \"many\"}}\n");
     let got = prioritize(&root, "T02", "9001");
     assert!(
         got.code == 2 && got.stderr.contains("run-follow-cap takes a whole number"),
@@ -428,7 +428,7 @@ fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
     assert_eq!(ask("T99", "9001", true, "").code, 1);
     assert!(file.is_file());
     // and no clone, no mark
-    let nowhere = l7r_os::tempdir::TempDir::new("prioritize-named-nowhere");
+    let nowhere = karo_os::tempdir::TempDir::new("prioritize-named-nowhere");
     assert_ne!(
         asked(nowhere.path(), ("T02", "9001", false), "w", "u").code,
         0

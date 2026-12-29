@@ -58,19 +58,19 @@ The audit of 2026-12-23: REAL. figures.rs:217, :283; NOT WORTH DOING: needs a fa
 
 ## 9. 511 T54
 
-The task as filed: T54 [kind: local/tooling] The re-file's bare-id rule keeps its own copy of the transcript prompt reader: prompt() in rust/gate/crates/measure_session/src/measure/event_log/refile/by_bare.rs does what the public l7r_event_log::agents::prompt_text (rust/guard/shared/event_log/src/agents.rs) does, and the crate already depends on l7r_event_log; call the shared one and delete the copy (found by 505 T24)
+The task as filed: T54 [kind: local/tooling] The re-file's bare-id rule keeps its own copy of the transcript prompt reader: prompt() in rust/gate/crates/measure_session/src/measure/event_log/refile/by_bare.rs does what the public karo_event_log::agents::prompt_text (rust/guard/shared/event_log/src/agents.rs) does, and the crate already depends on karo_event_log; call the shared one and delete the copy (found by 505 T24)
 
 The audit of 2026-12-23: REAL. by_bare.rs:116; NOT WORTH DOING: 12 lines copied in a tool last run 12-03.
 
 ## 10. 511 T57
 
-The task as filed: T57 [kind: local/tooling] l7r-gate plan's usage line leaves out request-split, a verb it takes: rust/gate/crates/plan/src/plan.rs, USAGE (line 653) against answer's arm (line 730); found by 505 T28's reader; the comment over USAGE then may say again that it lists the verbs answer takes
+The task as filed: T57 [kind: local/tooling] karo-gate plan's usage line leaves out request-split, a verb it takes: rust/gate/crates/plan/src/plan.rs, USAGE (line 653) against answer's arm (line 730); found by 505 T28's reader; the comment over USAGE then may say again that it lists the verbs answer takes
 
 The audit of 2026-12-23: REAL. plan.rs:652 against :730; NOT WORTH DOING as a task: one word.
 
 ## 11. 511 T59
 
-The task as filed: T59 [bugfix] [kind: local/tooling] three wrong figures in the reports of rust/gate/crates/measure_lane, read in the code by 505 T23's reader and not seen happen: (1) measure/fixup_reruns.rs prices the kept suites of a red attempt whose hooks-test itself failed at 0 shards with nothing said, since the Makefile's hooks-test target exits at 'hooks-test FAILED' before it prints 'hooks-test: ran'; (2) measure/census/report.rs (lanes) takes any l7r-* process whose arguments contain 'lane' for a lane one, where census.rs's look asks for the first argument to be 'lane'; (3) measure/crate_split/replay.rs (manifest) keeps a dependency written 'x.workspace = true' under the key 'x.workspace', so the crates built on x are not counted - no manifest is written so today
+The task as filed: T59 [bugfix] [kind: local/tooling] three wrong figures in the reports of rust/gate/crates/measure_lane, read in the code by 505 T23's reader and not seen happen: (1) measure/fixup_reruns.rs prices the kept suites of a red attempt whose hooks-test itself failed at 0 shards with nothing said, since the Makefile's hooks-test target exits at 'hooks-test FAILED' before it prints 'hooks-test: ran'; (2) measure/census/report.rs (lanes) takes any karo-* process whose arguments contain 'lane' for a lane one, where census.rs's look asks for the first argument to be 'lane'; (3) measure/crate_split/replay.rs (manifest) keeps a dependency written 'x.workspace = true' under the key 'x.workspace', so the crates built on x are not counted - no manifest is written so today
 
 The audit of 2026-12-23: REAL for (2) report.rs:194 and (3) replay.rs:48; (1) not traced; NOT WORTH DOING: fixup-reruns last ran 12-06, crate-split-replay once; (3) says no manifest is written so.
 

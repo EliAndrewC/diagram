@@ -49,8 +49,8 @@ history, and nothing here is Python.
 | [`map-data/interactive/page-drawing.md`](interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
 
 Deferred engineering is filed as features; `make open-features` lists the open ones. The append-only run
-records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
-(`/diagram/.git/l7r-records/`, which every tree shares), outside the tree (462 T595); what they are is in the header of `rust/guard/shared/records/src/records.rs`.
+records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/karo-records/`
+(`/diagram/.git/karo-records/`, which every tree shares), outside the tree (462 T595); what they are is in the header of `rust/guard/shared/records/src/records.rs`.
 
 ## Drawing a map
 

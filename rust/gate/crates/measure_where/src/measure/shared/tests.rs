@@ -1,11 +1,11 @@
 // The names shared with the reports above: a time as text, a tick read from a task list's history, the `SINCE=last` marker, the samples'
 // files, and the category a run, an agent or a turn is booked to.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git_at, put};
+use karo_gate_core::ci::fixtures::{git_at, put};
 
 use super::super::events::ts;
 use super::super::where_time::columns::{Run, Split};
@@ -30,20 +30,20 @@ fn a_task_of_another_feature_and_a_tree_are_named_by_their_parts() {
     assert_eq!(split_own("T48"), None);
     assert_eq!(split_own("a:T48"), None);
     assert_eq!(split_own("standalone:S2"), Some(("standalone", "S2")));
-    assert_eq!(dir_name("/diagram/.worktrees/b1/"), "b1");
+    assert_eq!(dir_name("/karo/.worktrees/b1/"), "b1");
     assert!(repos(Path::new("/nowhere/at/all")).is_empty());
 }
 
 #[test]
 fn the_marker_is_read_by_its_greatest_end() {
     let d = crate::checks::scratch("shared-asked");
-    let marker = d.join("l7r-events/task-time-asked.log");
+    let marker = d.join("karo-events/task-time-asked.log");
     assert_eq!(asked::last(&marker), None);
     asked::mark(&marker, "2026-11-25T12:00:00Z", "x").unwrap();
     asked::mark(&marker, "2026-11-25T11:00:00Z", "y").unwrap();
     assert_eq!(asked::last(&marker).unwrap(), "2026-11-25T12:00:00Z");
-    l7r_gate_core::ci::fixtures::held(&d, &[]);
-    assert!(asked::marker(&d).ends_with(".git/l7r-events/task-time-asked.log"));
+    karo_gate_core::ci::fixtures::held(&d, &[]);
+    assert!(asked::marker(&d).ends_with(".git/karo-events/task-time-asked.log"));
 }
 
 #[test]
@@ -70,7 +70,7 @@ fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
         git_at(&d, at, &["add", "-A"]);
         git_at(&d, at, &["commit", "-q", "-m", "x"]);
     };
-    l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
     let first = "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n";
     commit("2026-11-25T10:00:00Z", first, "- [x] T0 zero\n");
     git_at(&d, "2026-11-25T10:00:00Z", &["branch", "develop"]);

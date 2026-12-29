@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::state::field;
+use karo_base::state::field;
 
 // Does a set-down row of `downs` name `feature` at or after `since` (the active test's set-down)?
 pub(super) fn down_since(downs: &[Value], feature: &str, since: &str) -> bool {

@@ -4,11 +4,11 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::cli;
 use crate::held::{asked, repo};
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
@@ -98,7 +98,7 @@ fn a_main_conflict_is_merged_uncommitted_and_left_with_its_merge_in_progress() {
     assert_eq!(odd.code, 2);
     assert!(odd
         .stderr
-        .starts_with("usage: l7r-gate land --keep merge|revert|resolve <sha>"));
+        .starts_with("usage: karo-gate land --keep merge|revert|resolve <sha>"));
 }
 
 #[test]
@@ -171,7 +171,7 @@ fn a_main_conflict_the_takings_rules_resolve_is_left_staged_and_named_and_no_tre
     assert_eq!(unmerged(&root), "");
     assert_eq!(git(&root, &["rev-parse", "MERGE_HEAD"]), main);
     // outside any repository the keep is refused, in git's words
-    let nowhere = l7r_os::tempdir::TempDir::new("keep-nowhere");
+    let nowhere = karo_os::tempdir::TempDir::new("keep-nowhere");
     let r = cli(nowhere.path(), "merge", &main);
     let refused =
         r.stderr.starts_with("keep: refused - ") && r.stderr.contains(" is no git tree: ");

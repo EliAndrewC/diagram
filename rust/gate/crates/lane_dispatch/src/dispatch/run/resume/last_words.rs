@@ -9,10 +9,10 @@ use std::path::{Path, PathBuf};
 // The handoff under `common` that the words `said` name last, whatever path they give for its folder; none where they name none
 // on file.
 pub(super) fn named(common: &Path, said: &str) -> Option<PathBuf> {
-    let dir = common.join("l7r-handoffs");
+    let dir = common.join("karo-handoffs");
     said.split_whitespace()
         .rev()
-        .filter_map(|w| w.rsplit_once("l7r-handoffs/")?.1.split_once(".md"))
+        .filter_map(|w| w.rsplit_once("karo-handoffs/")?.1.split_once(".md"))
         .map(|(stem, _)| dir.join(format!("{stem}.md")))
         .find(|p| p.is_file())
 }

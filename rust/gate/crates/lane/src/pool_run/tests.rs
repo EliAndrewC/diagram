@@ -1,9 +1,9 @@
 use std::path::Path;
 
 use crate::asks::tests::{repo, Told};
-use l7r_lane::pool_hold::run::set as set_list;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-use l7r_os::tempdir::TempDir;
+use karo_lane::pool_hold::run::set as set_list;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_os::tempdir::TempDir;
 
 const BY: By = By {
     why: "the trial of 477 T416",
@@ -25,12 +25,12 @@ fn run_list(common: &Path, names: &[&str], utc: &str) {
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     let t = repo("t420-pool-run");
     let common = t.path().join(".git");
-    let exe = t.path().join("fake-l7r-gate");
-    l7r_gate_core::write_executable(
+    let exe = t.path().join("fake-karo-gate");
+    karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n",
     );
-    let ok = || l7r_gate_core::Reply {
+    let ok = || karo_gate_core::Reply {
         stdout: "pool-run: the run list is set\n".to_owned(),
         stderr: String::new(),
         code: 0,
@@ -42,10 +42,10 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     // another verb, or a refused pool-run, starts nothing
     assert_eq!(ask("pool-pause", ok()), ok());
-    let refused = || l7r_gate_core::Reply { code: 2, ..ok() };
+    let refused = || karo_gate_core::Reply { code: 2, ..ok() };
     assert_eq!(ask("pool-run", refused()), refused());
     // no run list standing (CLEAR=1): nothing to take
-    l7r_lane::pool_hold::run::clear(&common).unwrap();
+    karo_lane::pool_hold::run::clear(&common).unwrap();
     assert_eq!(ask("pool-run", ok()), ok());
     assert!(crate::locks::holder(&common).is_none());
     // the list set: the runner started, its line after the verb's
@@ -64,7 +64,7 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     assert!(runs, "{again}");
     assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
     // designated work starts one too, but none beside a pause, which it leaves standing
-    use l7r_lane::pool_hold::{designated, pause, resume};
+    use karo_lane::pool_hold::{designated, pause, resume};
     let d = designated::Designated::default();
     designated::change(&common, |was| *was = Some(d)).unwrap();
     pause(&common, "the soft cap", "t").unwrap();

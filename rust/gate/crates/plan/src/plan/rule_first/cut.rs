@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::plan::git_line;
+use karo_gate_core::plan::git_line;
 
 use super::super::histories::{self, ident_of};
 use super::super::rule::HOME;

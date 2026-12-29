@@ -4,10 +4,10 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::lane_log::{lines_of, mooted};
-use l7r_queue::builder_queue::repairs::open;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::lane_log::{lines_of, mooted};
+use karo_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 const REASON: &str = "carried in substance by 477 T520/T521's repair()";
@@ -43,14 +43,14 @@ fn world(tag: &str, rows: &[Value]) -> World {
     put(dir.path(), ".git/builder-pool.log", "");
     put(
         dir.path(),
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &line(
             &json!({"utc": "2026-12-14T18:32:40Z", "event": "eject", "of_batch": "ended-lane-472", "change": change, "repair": "r521", "why": "ended"}),
         ),
     );
-    let entry = json!({"utc": "2026-12-14T18:32:40Z", "repair": "r521", "feature": "", "tasks": [], "kind": "integrate", "ejected": [change], "batch": "ended-lane-472", "why": "ended", "units": ["its carry onto staging stops in conflict"], "attempt": "refs/l7r/fixup-carry/lane-472"});
-    put(dir.path(), ".git/l7r-lane/repairs.jsonl", &line(&entry));
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let entry = json!({"utc": "2026-12-14T18:32:40Z", "repair": "r521", "feature": "", "tasks": [], "kind": "integrate", "ejected": [change], "batch": "ended-lane-472", "why": "ended", "units": ["its carry onto staging stops in conflict"], "attempt": "refs/karo/fixup-carry/lane-472"});
+    put(dir.path(), ".git/karo-lane/repairs.jsonl", &line(&entry));
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let text: String = rows.iter().map(line).collect();
     put(
         &coordinator,
@@ -71,10 +71,10 @@ fn row(trigger: &str, ruling: &str, what: &str) -> Value {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
-    fn cli(&self, vars: &[(&str, &str)]) -> l7r_gate_core::Reply {
+    fn cli(&self, vars: &[(&str, &str)]) -> karo_gate_core::Reply {
         let env = |k: &str| vars.iter().find(|v| v.0 == k).map(|v| v.1.to_owned());
         crate::moot::cli(&self.common, self.dir.path(), &env)
     }
@@ -213,7 +213,7 @@ fn its_handed_tasks_are_named_and_an_unwritable_log_refuses() {
         .contains("make tick now takes its tasks: 477 T520");
     assert!(ticks, "{said:?}");
     let v = world("moot-ruled-unwritable", &[row(TRIGGER, "continue", WHAT)]);
-    let log = v.common.join(l7r_text::names::POOL_LOG);
+    let log = v.common.join(karo_text::names::POOL_LOG);
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir(&log).unwrap();
     let refused = v.cli(&[("R", "r521"), ("REASON", REASON), ("RULING", TRIGGER)]);

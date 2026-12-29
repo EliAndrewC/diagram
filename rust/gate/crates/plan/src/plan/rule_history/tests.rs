@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::cli;
 
@@ -73,7 +73,7 @@ fn the_entries_that_name_the_rule_or_share_a_source_stand_first_and_the_decision
 fn an_entry_that_names_a_rule_the_files_cite_is_near() {
     let dir = world("rule-history-files");
     let root: &Path = &dir;
-    l7r_gate_core::ci::fixtures::git(root, &["init", "-q"]);
+    karo_gate_core::ci::fixtures::git(root, &["init", "-q"]);
     let said = asked(&["WOKEN.other", &root.display().to_string(), "src"]);
     let (_, near) = said.split_once("\nNEAR").unwrap();
     assert!(near

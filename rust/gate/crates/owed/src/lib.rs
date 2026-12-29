@@ -3,7 +3,7 @@
 
 // This crate's own record modules, under one path with the shared record helpers of the core.
 pub mod record {
-    pub use l7r_gate_core::record::*;
+    pub use karo_gate_core::record::*;
     pub mod delta;
     pub mod history;
     pub mod leaves;
@@ -15,11 +15,11 @@ pub mod record {
 
 pub mod answer_code;
 
-use l7r_gate_core::{checks, checks_door, logs, Reply};
+use karo_gate_core::{checks, checks_door, logs, Reply};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod item_relabel;

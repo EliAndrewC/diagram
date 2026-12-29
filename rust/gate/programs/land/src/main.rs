@@ -1,8 +1,8 @@
-// `l7r-gate-land`: the gate's landing verbs. `lib.rs`'s `dispatch` decides, and `l7r_gate_program::main` prints its reply.
+// `karo-gate-land`: the gate's landing verbs. `lib.rs`'s `dispatch` decides, and `karo_gate_program::main` prints its reply.
 
 fn main() {
-    l7r_gate_program::main(
-        l7r_gate_program_land::NAME,
-        &l7r_gate_program_land::dispatch,
+    karo_gate_program::main(
+        karo_gate_program_land::NAME,
+        &karo_gate_program_land::dispatch,
     );
 }

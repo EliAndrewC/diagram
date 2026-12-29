@@ -12,8 +12,8 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::names::lane_dir;
+use karo_lane_facts::watch_filing::Filing;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::super::builder::SHELL;
@@ -34,7 +34,7 @@ const LATE_S: f64 = 3.0 * EVERY_S;
 // The lane log's event of a promotion (`lane_tier`'s `snapshot::promoted::EVENT`, a crate this one does not stand on).
 const PROMOTED: &str = "promoted";
 // The look, let go at once: its words go to a file of their own, since a pipe held open would hold the runner.
-const LOOK: &str = "setsid -f nice -n 10 make -s pace KEEP=1 > \"$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/pace.out\" 2>&1 < /dev/null";
+const LOOK: &str = "setsid -f nice -n 10 make -s pace KEEP=1 > \"$(git rev-parse --path-format=absolute --git-common-dir)/karo-lane/pace.out\" 2>&1 < /dev/null";
 
 // The reader started last, where its look is not closed yet.
 fn unclosed(lines: &[Value]) -> Option<&Value> {
@@ -62,8 +62,8 @@ fn late(since: &str) -> Filing {
     Filing {
         key: format!("pace-late-{since}"),
         mark: "the look at finished tasks gives no row".to_owned(),
-        title: format!("make pace, the four-hourly look that shows what slows builders, has written no row since {since}: find why (l7r-lane/pace.out) and mend it"),
-        note: format!("no row in l7r-lane/pace.jsonl since {since}"),
+        title: format!("make pace, the four-hourly look that shows what slows builders, has written no row since {since}: find why (karo-lane/pace.out) and mend it"),
+        note: format!("no row in karo-lane/pace.jsonl since {since}"),
         asks: "It is done when `make pace-report` shows a new look.".to_owned(),
         ..Filing::default()
     }
@@ -116,12 +116,12 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
             .collect();
     }
     let rows = log::lines_of(&lane_dir(at.common).join("pace.jsonl"));
-    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
     let started = lines.iter().rfind(|l| is(l, LOOKED));
     let due = started.is_none_or(|l| clock - super::started_at(l) >= EVERY_S);
     if let Some(utc) = unread(&rows, &lines) {
         let program = crate::dispatch::program(at.env, crate::gate::exe().is_none()).filter(|_| {
-            l7r_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env)
+            karo_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env)
         });
         let failed = match program.map(|p| start(at, &p, &utc)) {
             Some(Ok(mv)) => return vec![mv],
@@ -152,7 +152,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 
 // Starts the reader of the look `utc` by `program` in the coordinator's tree, whose filings then go the way the session's do; the move written.
 fn start(at: At<'_>, program: &str, utc: &str) -> Result<Value, String> {
-    let tree = l7r_text::layout::Layout::from_common(at.common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let page = lane_dir(at.common).join(format!("pace-{}.md", utc.replace(':', "")));
     let prompt = format!(
         "Judge the look at finished tasks in {} as your instructions say.",

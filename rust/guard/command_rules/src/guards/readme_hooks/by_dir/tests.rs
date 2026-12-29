@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::super::hit;
-use l7r_hooks::protocol::Event;
+use karo_hooks::protocol::Event;
 
 // A repository of the tree with a tracked README in `docs`, an untracked one in `new`, an ignored one in `out`,
 // and a `plain` directory with none.
@@ -27,7 +27,7 @@ fn held(root: &std::path::Path) -> String {
         &["add", ".gitignore", "docs", "plain"],
         &["commit", "-qm", "one"],
     ] {
-        l7r_os::testkit::git::run(&at, args);
+        karo_os::testkit::git::run(&at, args);
     }
     at
 }
@@ -38,7 +38,7 @@ fn held(root: &std::path::Path) -> String {
 // Asserts README_WRITTEN_BY_GM.destination_judged.
 #[test]
 fn a_readme_reached_through_a_directory_is_a_hit() {
-    let d = l7r_os::testkit::dir("readme-by-dir");
+    let d = karo_os::testkit::dir("readme-by-dir");
     let main = d.path().to_string_lossy().into_owned();
     let top = held(d.path());
     std::os::unix::fs::symlink(format!("{top}/docs"), format!("{top}/link")).unwrap_or_default();
@@ -111,7 +111,7 @@ fn a_readme_reached_through_a_directory_is_a_hit() {
         "rm -rf out",
         "rm -rf ../wt",
         "rm -rf gone",
-        "rm -rf /tmp/l7r-none",
+        "rm -rf /tmp/karo-none",
         "mv plain old",
         "mv old docs",
         "git rm -r plain",

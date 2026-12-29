@@ -3,7 +3,7 @@
 // THE WATCHDOG'S GUARD: a second, small waiter whose one question is whether the coordinator's watchdog runs. Everything that is down
 // is seen through the watchdog, so its own absence is seen by nothing: on 2026-12-24 a `make watchdog-stop` made to take up new code
 // left it off until the GM asked. The guard sleeps, looks once every [`POLL_S`] at the watchdog's lock, and past [`DOWN_S`] with none
-// it ends with one line, which wakes its session as the watchdog's own exit does (`l7r-guard --watchdog-guard`, an `asyncRewake`
+// it ends with one line, which wakes its session as the watchdog's own exit does (`karo-guard --watchdog-guard`, an `asyncRewake`
 // entry at a session's start and each Stop).
 //
 // - Down is down whatever the reason: died, never started, or stopped on purpose. A stop is quiet for the time it names
@@ -30,10 +30,10 @@ use serde_json::{json, Value};
 
 use super::{newest, seen, tail, unattended, UNATTENDED};
 use crate::lane_wake::{heartbeat, WATCHDOG_LOCK};
-use l7r_lane_facts::runner::lock_held;
-use l7r_os::iso;
-use l7r_os::tool::{flock_within, Held};
-use l7r_text::names::lane_dir;
+use karo_lane_facts::runner::lock_held;
+use karo_os::iso;
+use karo_os::tool::{flock_within, Held};
+use karo_text::names::lane_dir;
 
 // The guard's lock, in the lane's directory: one guard a clone.
 pub const LOCK: &str = "watchdog-guard.lock";
@@ -45,24 +45,24 @@ pub const LOG: &str = "watchdog-guard.jsonl";
 // The seconds between two looks, each one try of the watchdog's lock.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
 pub const POLL_S: f64 = 60.0;
-pub const POLL_KNOB: &str = "L7R_WATCHDOG_GUARD_POLL_S";
+pub const POLL_KNOB: &str = "KARO_WATCHDOG_GUARD_POLL_S";
 // How long the watchdog may be gone before it is said.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
 pub const DOWN_S: f64 = 180.0;
-pub const DOWN_KNOB: &str = "L7R_WATCHDOG_GUARD_S";
+pub const DOWN_KNOB: &str = "KARO_WATCHDOG_GUARD_S";
 // How long until it is said again.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
 pub const AGAIN_S: f64 = 600.0;
-pub const AGAIN_KNOB: &str = "L7R_WATCHDOG_GUARD_AGAIN_S";
+pub const AGAIN_KNOB: &str = "KARO_WATCHDOG_GUARD_AGAIN_S";
 // The age from which a guard gives way to a Stop's: a quarter of its entry's `timeout`, so a turn's end in any of the 17 hours left
 // replaces it.
 // PROCESS: GUESS
 pub const HAND_S: f64 = 6.0 * 3600.0;
-pub const HAND_KNOB: &str = "L7R_WATCHDOG_GUARD_HAND_S";
+pub const HAND_KNOB: &str = "KARO_WATCHDOG_GUARD_HAND_S";
 // The age at which it wakes its session to be replaced: an hour short of that `timeout`.
 // PROCESS: GUESS
 pub const LAST_S: f64 = 23.0 * 3600.0;
-pub const LAST_KNOB: &str = "L7R_WATCHDOG_GUARD_LAST_S";
+pub const LAST_KNOB: &str = "KARO_WATCHDOG_GUARD_LAST_S";
 // PROCESS: NONE - What one that takes the lock over waits past the running guard's own look, in seconds: its waking and ending.
 const HANDOVER_S: f64 = 5.0;
 // The field of a `stop` line that holds the GM's words, where it was made on them.

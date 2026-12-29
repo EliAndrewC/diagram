@@ -6,11 +6,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_os::html_text::unescape;
-use l7r_text::py_text;
+use karo_os::html_text::unescape;
+use karo_text::py_text;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The page is read by hand, for speed: the patterns `(?s)<!--.*?-->`, `<sup class="fn" data-note="([^"]+)"></sup>`, `(?i)<br[\s]*/?>`,
@@ -341,7 +341,7 @@ pub fn subject_blocks(root: &Path, subject: &str) -> Vec<String> {
         return out;
     }
     let file = root
-        .join(l7r_text::data_dir::path("interactive/assets/modals"))
+        .join(karo_text::data_dir::path("interactive/assets/modals"))
         .join(format!("{}.md", subject.get(6..).unwrap_or("")));
     std::fs::read_to_string(file).map_or_else(
         |_| Vec::new(),
@@ -357,7 +357,7 @@ pub fn subject_blocks(root: &Path, subject: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{read_page, subject_blocks, words};
-    use l7r_os::testkit::dir;
+    use karo_os::testkit::dir;
 
     #[test]
     fn a_page_reads_its_heading_marks_and_intro() {
@@ -423,11 +423,11 @@ mod tests {
 
         use fancy_regex::{Captures, Regex};
 
-        use l7r_os::html_text::unescape;
-        use l7r_text::py_text::{self, SPACE_CLASS};
+        use karo_os::html_text::unescape;
+        use karo_text::py_text::{self, SPACE_CLASS};
 
         fn re(p: &str) -> Regex {
-            l7r_text::regex::build(p).unwrap()
+            karo_text::regex::build(p).unwrap()
         }
         static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
         static MARK: LazyLock<Regex> =

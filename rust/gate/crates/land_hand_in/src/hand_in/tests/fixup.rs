@@ -4,10 +4,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::{write_executable, Reply};
-use l7r_os::tempdir::TempDir;
-use l7r_queue::builder_queue::repairs;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::{write_executable, Reply};
+use karo_os::tempdir::TempDir;
+use karo_queue::builder_queue::repairs;
 
 use super::phases::{named, steps};
 use super::{
@@ -17,7 +17,7 @@ use super::{
 
 mod e2e;
 
-pub(super) const AT: &str = "refs/l7r/batch/9001-1";
+pub(super) const AT: &str = "refs/karo/batch/9001-1";
 
 // [`pool`]'s world with batch 9001-1 awaiting its fix-up (repair r1), kept at [`AT`], the tree handed out there and briefed as
 // `fixup` for it; the batch's base beside them.
@@ -33,12 +33,12 @@ pub(super) fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     git(&tree, &["checkout", "-q", "--detach", &base]);
     put(
         &root,
-        ".git/l7r-lane/repairs.jsonl",
+        ".git/karo-lane/repairs.jsonl",
         "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [\"rust/x lint\"], \"attempt\": \"/a.log\"}\n",
     );
     put(
         &root,
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"aaa\"]}}\n"),
     );
     // the batch's own hand-in, and the fix-up's brief
@@ -251,7 +251,7 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
     fx.answer(&entry, "out", "an entry drifted\n");
     let push = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
-        tool("gates/l7r-gate.sh"),
+        tool("gates/karo-gate.sh"),
         tree.display()
     );
     fx.answer(&push, "rc", "1");
@@ -279,7 +279,7 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
 }
 
 // The first pass of the lane's own fix-up runs before its commit exists, so the review gate is told the message the commit will carry
-// (`l7r_gate_core::pending_message::VAR`): an `Occasion:` line in `MSG` answers drawing or placement code the fix-up moved.
+// (`karo_gate_core::pending_message::VAR`): an `Occasion:` line in `MSG` answers drawing or placement code the fix-up moved.
 #[test]
 fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
     let (fx, tree) = at_hand_in("fixup-pending-message");
@@ -299,7 +299,7 @@ fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
     let line = format!("{} {base}", tool("gates/review-gate.sh"));
     let keep = format!(
         "printf '%s' \"${}\" > '{}'",
-        l7r_gate_core::pending_message::VAR,
+        karo_gate_core::pending_message::VAR,
         told.display()
     );
     fx.answer(&line, "sh", &keep);
@@ -315,9 +315,13 @@ fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
 fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_tree() {
     let (_dir, root, tree, base) = awaiting("fixup-superseded");
     let ended = "{\"event\": \"landed\", \"batch\": \"9001-1\", \"landed\": [], \"ended\": {\"by\": \"the lane's runner\", \"why\": \"superseded\", \"on_main\": [\"aaa\"]}}\n";
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let lane = root.join(".git/karo-lane/lane.jsonl");
     let text = std::fs::read_to_string(&lane).unwrap();
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{text}{ended}"));
+    put(
+        &root,
+        ".git/karo-lane/lane.jsonl",
+        &format!("{text}{ended}"),
+    );
     git(&root, &["update-ref", "-d", AT]);
     put(&tree, REACH, "fn reach() {}\n");
     let asked = std::cell::Cell::new(0);
@@ -365,7 +369,7 @@ fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_
 }
 
 // A superseded batch's fix-up that the lane has folded into a later batch's fix-up is kept off the done refs a carry spends: it is
-// parked at `refs/l7r/fixup-ended/` under its batch and named as the later builder's head start, so that no hand carry of it meets
+// parked at `refs/karo/fixup-ended/` under its batch and named as the later builder's head start, so that no hand carry of it meets
 // that builder's fix of the same reds.
 #[test]
 fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carry() {
@@ -379,7 +383,7 @@ fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carr
     put(&tree, REACH, "fn reach() {}\n");
     let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let kept = "refs/l7r/fixup-ended/9001-1";
+    let kept = "refs/karo/fixup-ended/9001-1";
     let sha = git(&root, &["rev-parse", kept]);
     assert_eq!(git(&root, &["rev-parse", &format!("{kept}^")]), base);
     assert!(!holds(&root, CARRIED) && !held(&root));
@@ -394,23 +398,23 @@ fn owed_early(tag: &str, appended: &[&str]) -> (TempDir, PathBuf, PathBuf, Strin
     let wake = serde_json::json!({"event": "owed", "batch": "9001-1", "repair": "r1", "appended": appended}).to_string();
     put(
         &root,
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         // the attempt's own runner: this process, holding the lane's lock
         &format!("{{\"event\": \"start\", \"pid\": {}}}\n{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{AT}\", \"carried\": [\"aaa\"], \"early\": true, \"attempt\": \"/a.log\"}}\n{wake}\n", std::process::id()),
     );
-    let lock = std::fs::File::create(root.join(".git/l7r-lane/lane.lock")).unwrap();
+    let lock = std::fs::File::create(root.join(".git/karo-lane/lane.lock")).unwrap();
     std::fs::write(
-        root.join(".git/l7r-lane/lane.lock"),
+        root.join(".git/karo-lane/lane.lock"),
         std::process::id().to_string(),
     )
     .unwrap();
-    assert!(l7r_os::tool::flock(&lock, "-x"));
+    assert!(karo_os::tool::flock(&lock, "-x"));
     (dir, root, tree, base, lock)
 }
 
 // The lane's line `line` appended to the world of `root`.
 fn lane_line(root: &Path, line: &str) {
-    let file = root.join(".git/l7r-lane/lane.jsonl");
+    let file = root.join(".git/karo-lane/lane.jsonl");
     let text = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, format!("{text}{line}\n")).unwrap();
 }
@@ -443,14 +447,14 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
     let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
 }
 
 #[test]
 fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
     // a runner gone mid-gate appends nothing more: no wait for a gate no line will end
     let (_dir, root, tree, base, lock) = owed_early("fixup-early-dead", &[]);
-    l7r_os::tool::flock_released(&lock);
+    karo_os::tool::flock_released(&lock);
     put(&tree, REACH, "fn reach() {}\n");
     let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));

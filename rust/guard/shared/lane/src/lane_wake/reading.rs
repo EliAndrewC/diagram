@@ -2,7 +2,7 @@
 // and the hand-ins waiting on the lane, each read at its first use and kept for the rest of it. The pool-idle Stop's rules ask the
 // owed dispatch ([`super::owed`]), the heartbeat's stall ([`super::heartbeat`]), what the lane holds ([`super::holds`]) and the
 // standing hold ([`crate::lane_hold::standing_in`]) one after another, and a ranking asks the count of the runners' trees
-// ([`l7r_queue::builder_queue::repairs::runner_held_in`]) beside its own reads; each parsing the logs for itself was most of what
+// ([`karo_queue::builder_queue::repairs::runner_held_in`]) beside its own reads; each parsing the logs for itself was most of what
 // the asking cost, so what a field here keeps is made once. A long-lived process makes a new reading each time, so nothing it keeps
 // grows stale.
 
@@ -18,7 +18,7 @@ use super::POOL_LOG;
 use crate::lane_log::kept::{lines_slim, rows_kept};
 use crate::lane_log::DoneLines;
 use crate::repair_type::Repair;
-use l7r_text::names::{lane_dir, LANE_LOG};
+use karo_text::names::{lane_dir, LANE_LOG};
 
 use crate::lane_log::tail::Rows;
 use crate::lane_log::{lines_of, Batch, HandIn};
@@ -121,7 +121,7 @@ impl Reading {
     }
 
     // The lane's log and the pool's, parsed at the first ask, shared with the ranking's reads
-    // ([`l7r_queue::builder_queue::Reads`]).
+    // ([`karo_queue::builder_queue::Reads`]).
     #[must_use]
     pub fn logs(&self) -> (Arc<Rows>, Arc<Rows>) {
         let _ = (self.lane(), self.pool());
@@ -138,7 +138,7 @@ impl Reading {
     }
 
     // The repairs the lane's runner owns, each with why, made by `read` at the first ask
-    // ([`l7r_queue::builder_queue::repairs::runner_owned_read`]).
+    // ([`karo_queue::builder_queue::repairs::runner_owned_read`]).
     pub fn runner_owned(
         &self,
         read: impl FnOnce() -> Vec<(String, &'static str)>,
@@ -154,7 +154,7 @@ impl Reading {
     }
 
     // The pool's hand-ins ([`crate::lane_log::hand_ins`]), read at the first ask, for the waiting hand-ins and the ranking's reads
-    // ([`l7r_queue::builder_queue::Reads`]) alike.
+    // ([`karo_queue::builder_queue::Reads`]) alike.
     #[must_use]
     pub fn hand_ins(&self) -> &[HandIn] {
         self.hand_ins
@@ -194,7 +194,7 @@ impl Reading {
     }
 
     // The open repairs the lane's runners own that a tree of a feature of `keys` could hold, made by `open` at the first ask
-    // ([`l7r_queue::builder_queue::repairs::runner_held_in`]) and lent while a later ask's features are among the first's; made
+    // ([`karo_queue::builder_queue::repairs::runner_held_in`]) and lent while a later ask's features are among the first's; made
     // again, unkept, for one asking another, since `open` reads only the entries those features could hold.
     pub fn runners(
         &self,

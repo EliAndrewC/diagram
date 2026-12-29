@@ -1,7 +1,7 @@
 // `make builder-next`'s count over the pool's trees: the light builders, and those of the repairs and fix-ups (the lane's runners' and
 // those briefed by hand), are said apart.
 
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use crate::builder_tree::run;
 use crate::told::layout_world;
@@ -22,7 +22,7 @@ fn a_repair_the_run_list_started_holds_no_place_of_the_count() {
     assert_eq!(repair.code, 0, "{}", repair.stderr);
     let common = common_of(&root);
     append(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T05 (repair r1)\",\"agent_log\":\"/a/r1.log\",\"builder\":\"{}\"}}", repair.stdout.trim()),
     );
     // make builder-next's line

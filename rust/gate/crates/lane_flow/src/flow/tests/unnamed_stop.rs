@@ -8,9 +8,9 @@ use super::{ask, World};
 #[test]
 fn a_stop_of_a_promotion_runner_with_no_pid_yet_says_its_lock_is_held() {
     let w = World::new("flow-promotion-unnamed");
-    let lock = l7r_gate_lane_base::check_lock::lock_path(&w.common);
+    let lock = karo_gate_lane_base::check_lock::lock_path(&w.common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let runner = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let runner = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let said = ask(&["stop", "--now", "--tier", "check"], &w.root).stdout;
     drop(runner);
     assert!(

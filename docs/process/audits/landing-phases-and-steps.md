@@ -25,9 +25,9 @@ covers: landing refusal land/cheap.rs #3
 covers: landing refusal land/cheap.rs #4
 covers: landing refusal land/cheap.rs #5
 covers: landing refusal land/cheap.rs #6
-covers: landing script scripts/gates/l7r-gate.sh
+covers: landing script scripts/gates/karo-gate.sh
 covers: landing script scripts/git-askpass-token.sh
-covers: landing script scripts/hooks/l7r-guard.sh
+covers: landing script scripts/hooks/karo-guard.sh
 covers: landing script scripts/hooks/lib/guardlog.sh
 covers: landing script scripts/land-tooling.sh
 covers: landing script scripts/sync-with-main.sh
@@ -41,7 +41,7 @@ covers: landing script scripts/take-tip.sh
 covers: landing script scripts/hooks/lib/tool-source.sh
 covers: landing script scripts/hooks/lib/tool-refresh.sh
 covers: landing script scripts/hooks/lib/tool-command.sh
-covers: landing script scripts/hooks/l7r-kept.sh
+covers: landing script scripts/hooks/karo-kept.sh
 covers: landing script scripts/hooks/lib/build-slot.sh
 covers: landing script scripts/hooks/lib/tool-store.sh
 covers: landing gate claims-gate.sh

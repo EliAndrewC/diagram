@@ -1,11 +1,11 @@
 // `make quiet-job`: its words, its detached start, and the job's own process. What its end says and whom it wakes is in the shared
-// `l7r_lane::quiet_job`.
+// `karo_lane::quiet_job`.
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_lane::lane_wake::{owes, take_unread_split};
-use l7r_lane::quiet_job::{dir, output, FLAG};
+use karo_gate_core::ci::fixtures::put;
+use karo_lane::lane_wake::{owes, take_unread_split};
+use karo_lane::quiet_job::{dir, output, FLAG};
 
 use super::{start, work};
 use crate::asks::tests::repo;
@@ -61,7 +61,7 @@ fn a_job_is_started_apart_with_its_record_written_first() {
         "{}",
         r.stdout
     );
-    assert!(l7r_base::poll::until(
+    assert!(karo_base::poll::until(
         std::time::Duration::from_secs(30),
         std::time::Duration::from_millis(20),
         || noted.exists()
@@ -128,7 +128,7 @@ fn the_job_runs_its_script_keeps_its_output_and_wakes_the_session_only_where_it_
 }
 
 // A filing that failed wakes the session though its script says so in words and exits 0, as the session's own scripts do; one that a later
-// try mends does not. A script the hook sent ([`l7r_lane::quiet_job::FILING`]) also wakes it where it stopped
+// try mends does not. A script the hook sent ([`karo_lane::quiet_job::FILING`]) also wakes it where it stopped
 // before any filing, its exit code lost in a pipe, and where it did more than file: a program may have written that into it unseen. The makes run a Makefile of the fixture's, as few as tell these apart, for each starts
 // half a dozen programs: `file-staged` fails until its second try, and always where the stand-in or the notes reach it.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
@@ -137,7 +137,7 @@ fn a_filing_that_failed_in_a_script_that_went_on_wakes_the_session() {
     let d = repo("quiet-job-unfiled");
     let common = d.path().join(".git");
     std::fs::create_dir_all(dir(&common)).unwrap();
-    let made = "file-staged:\n\t@case \"$$L7R_QUIET_NOTES$$PATH\" in *l7r-lane/jobs*) exit 1 ;; esac; test -e tried || { : > tried; exit 1; }\ntick other:\n\t@exit 1\ntask-add:\n\t@:\n";
+    let made = "file-staged:\n\t@case \"$$KARO_QUIET_NOTES$$PATH\" in *karo-lane/jobs*) exit 1 ;; esac; test -e tried || { : > tried; exit 1; }\ntick other:\n\t@exit 1\ntask-add:\n\t@:\n";
     put(d.path(), "Makefile", made);
     let run = |id: &str, name: &str, body: &str| {
         let _ = std::fs::remove_file(d.path().join("tried"));

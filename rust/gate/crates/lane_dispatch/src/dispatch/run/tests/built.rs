@@ -4,8 +4,8 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_lane::lane_wake::owes;
+use karo_gate_core::ci::fixtures::put;
+use karo_lane::lane_wake::owes;
 
 use super::super::built::{said, BUILT};
 use super::{designate, git, moves_named, repo, run_list, Stand};
@@ -19,8 +19,8 @@ fn world(tag: &str) -> (Stand, PathBuf) {
     let one = format!("T1 a refusal renders unreviewed: red on key {KEY}; bundle it");
     let three = format!("T3 the same key {KEY}");
     let spec = "specs/open/features/451-x";
-    l7r_gate_core::ci::fixtures::tasks(t.path(), spec, &[&one, "T2 more"]);
-    l7r_gate_core::ci::fixtures::tasks_done(t.path(), spec, &[&three]);
+    karo_gate_core::ci::fixtures::tasks(t.path(), spec, &[&one, "T2 more"]);
+    karo_gate_core::ci::fixtures::tasks_done(t.path(), spec, &[&three]);
     put(
         t.path(),
         ".tooling/logs/guard-messages.tsv",
@@ -48,7 +48,7 @@ fn a_listed_task_passed_over_as_built_is_said_once_a_list_and_wakes() {
         "{line}"
     );
     assert!(
-        made[0].get(l7r_lane::lane_wake::INFO).is_none(),
+        made[0].get(karo_lane::lane_wake::INFO).is_none(),
         "{:?}",
         made[0]
     );
@@ -72,13 +72,13 @@ fn a_designated_task_passed_over_as_built_is_said_once_a_designation_and_wakes()
     let tree = |held: &str| {
         let at = t.path().join("b1");
         std::fs::create_dir_all(&at).unwrap();
-        let b1 = l7r_text::builder_pool::Tree {
+        let b1 = karo_text::builder_pool::Tree {
             tree: at,
             feature: if held.is_empty() { "" } else { "451" }.to_owned(),
             tasks: held.split_whitespace().map(str::to_owned).collect(),
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[b1]).unwrap();
+        karo_text::builder_pool::write(&common, &[b1]).unwrap();
     };
     tree("");
     designate(&common, &["451 T2"], "d0");

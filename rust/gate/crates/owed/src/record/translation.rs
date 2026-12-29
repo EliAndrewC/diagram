@@ -5,9 +5,9 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_os::sha1;
-use l7r_text::py_text::split;
-use l7r_text::pyjson;
+use karo_os::sha1;
+use karo_text::py_text::split;
+use karo_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use super::args::{given_root, parse, Spec};
@@ -16,7 +16,7 @@ use super::digest;
 use super::leaves::fragments_for;
 use super::repo::{read_universal, Fail};
 use crate::Reply;
-use l7r_maps_record::units::{notes_in, restored, stem_of, stored_table, Record};
+use karo_maps_record::units::{notes_in, restored, stem_of, stored_table, Record};
 
 mod answered;
 
@@ -408,7 +408,7 @@ pub fn cli(args: &[String]) -> Reply {
         Ok(p) => p,
         Err(complaint) => {
             return usage(&format!(
-                "usage: l7r-gate record translation-owed: {complaint}"
+                "usage: karo-gate record translation-owed: {complaint}"
             ))
         }
     };

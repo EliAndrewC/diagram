@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::{put, refusal, world};
 
-const OUT: &str = "/tmp/claude-1000/-diagram/s/tasks/abc123.output";
+const OUT: &str = "/tmp/claude-1000/-karo/s/tasks/abc123.output";
 
 // The builder's transcript: its brief, then its spec-fidelity plan review launched, and its notification where `woke`.
 fn launched(w: &super::World, woke: bool) {

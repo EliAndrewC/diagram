@@ -1,4 +1,4 @@
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use serde_json::{json, Value};
 
 use super::super::super::history::History;
@@ -6,7 +6,7 @@ use super::super::super::sections::{block_digest, blocks, digest, task_sections}
 use super::super::super::tests::{feature_at, git, repo};
 use super::super::delta_keys;
 use super::*;
-use l7r_records::features::review_record;
+use karo_records::features::review_record;
 
 const PLAN: &str = "# p\n\n## Shared\n\nthe well\n\n## D3 - a rule\n\nz\n\n## D4 - another\n\ny\n\n### T05 the bath\n\n- a tub\n";
 

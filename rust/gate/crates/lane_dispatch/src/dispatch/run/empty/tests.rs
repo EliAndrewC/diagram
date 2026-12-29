@@ -1,8 +1,8 @@
 // Would catch a sweep that leaves a builder's place empty and says nothing, one that writes the same line at every poll, and a reason
 // that is not the one that ended the sweep.
 
-use l7r_lane::tiers::{set, BUILDER_COUNT, RUN_DISPATCH, START_ROOM_MIB};
-use l7r_text::builder_pool::{self, Tree};
+use karo_lane::tiers::{set, BUILDER_COUNT, RUN_DISPATCH, START_ROOM_MIB};
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::several::{fill, NO_MEMORY, NO_PICK, USED_UP};
 use super::super::tests::{moves_named, run_list, BY};
@@ -60,7 +60,7 @@ fn places_left_empty_are_said_once_with_their_reason_and_once_when_filled() {
         line(NO_PICK).unwrap().1,
         "no tree is free and the pool may make none"
     );
-    l7r_lane::pool_hold::pause(&common, "the GM", NOW).unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM", NOW).unwrap();
     assert_eq!(line(NO_PICK).unwrap().1, "the pool is paused");
     pool(&common, 3, 3);
     assert_eq!(line(NO_PICK), Some((0, String::new())));
@@ -124,13 +124,13 @@ fn a_sweep_says_the_places_it_left_and_a_wind_down_says_its_own_reason() {
             .to_owned()
     };
     assert!(last().starts_with("no task can start"), "{}", last());
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: NOW.to_owned(),
         reason: "winding".to_owned(),
         who: "test".to_owned(),
         wind_down: true,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     let _ = handouts(&common, &|_| None, NOW);
     assert!(last().starts_with("the lane is wound down"), "{}", last());
 }

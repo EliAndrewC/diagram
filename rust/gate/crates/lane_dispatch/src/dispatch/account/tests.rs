@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_lane::tiers::{set, By, BUILDER_ACCOUNT, LANE_DISPATCH};
-use l7r_os::tempdir::TempDir;
+use karo_lane::tiers::{set, By, BUILDER_ACCOUNT, LANE_DISPATCH};
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use crate::dispatch::stand;
@@ -20,7 +20,7 @@ const BY: By = By {
 };
 
 // The secrets of a test: both keys, their workspaces and budgets, a margin.
-const KEYS: &str = "# keys\nL7R_KEY_JULIE='sk-julie-secret'\nL7R_KEY_ELI=\"sk-eli-secret\"\nL7R_WORKSPACE_JULIE=wrkspc_j\nL7R_WORKSPACE_ELI=wrkspc_e\nL7R_BUDGET_JULIE=100\nL7R_BUDGET_ELI=200\nL7R_MARGIN=10\nL7R_SPENT_BEFORE_ELI=5\n";
+const KEYS: &str = "# keys\nKARO_KEY_JULIE='sk-julie-secret'\nKARO_KEY_ELI=\"sk-eli-secret\"\nKARO_WORKSPACE_JULIE=wrkspc_j\nKARO_WORKSPACE_ELI=wrkspc_e\nKARO_BUDGET_JULIE=100\nKARO_BUDGET_ELI=200\nKARO_MARGIN=10\nKARO_SPENT_BEFORE_ELI=5\n";
 
 // A clone at a scratch directory, its common directory made and its builders on `account`, the secrets `keys` where given.
 fn clone(tag: &str, account: &str, keys: Option<&str>) -> (TempDir, PathBuf) {
@@ -74,7 +74,7 @@ fn a_key_account_is_given_its_key_and_workspace_never_shown() {
     // at a dispatch with no transcripts named, nothing is spent: the same key
     assert_eq!(super::at_dispatch(&common, &home(&common)).unwrap(), c);
     // a knob that takes no words names no other account
-    assert!(super::words_of(l7r_lane_facts::knobs::Takes::Seconds).is_empty());
+    assert!(super::words_of(karo_lane_facts::knobs::Takes::Seconds).is_empty());
     assert_eq!(c.vars(), ["ANTHROPIC_API_KEY", "ANTHROPIC_CUSTOM_HEADERS"]);
     let shown = format!("{c:?}");
     assert!(!shown.contains("sk-"), "{shown}");
@@ -143,7 +143,7 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
         }
     })
     .unwrap_err();
-    assert_eq!(err, format!("builder-account is julie but no API key has budget left - julie's key has spent $90.00 of $100.00 this month (margin $10.00); eli's key has spent $190.00 of $200.00 this month (margin $10.00) - no builder started; raise L7R_BUDGET_<ACCOUNT> in {}, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
+    assert_eq!(err, format!("builder-account is julie but no API key has budget left - julie's key has spent $90.00 of $100.00 this month (margin $10.00); eli's key has spent $190.00 of $200.00 this month (margin $10.00) - no builder started; raise KARO_BUDGET_<ACCOUNT> in {}, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
     assert!(!err.contains("sk-"));
 }
 
@@ -151,19 +151,19 @@ fn a_key_past_its_budget_less_the_margin_is_passed_over_for_the_next() {
 // Asserts BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over.
 #[test]
 fn the_account_named_missing_a_variable_refuses_the_start_naming_it() {
-    let keys = "L7R_KEY_JULIE=sk-julie-secret\nL7R_BUDGET_JULIE=100\n";
+    let keys = "KARO_KEY_JULIE=sk-julie-secret\nKARO_BUDGET_JULIE=100\n";
     let (_t, common) = clone("account-missing", "julie", Some(keys));
     let err = choose(&common, &home(&common), &none).unwrap_err();
-    assert_eq!(err, format!("builder-account is julie but {} has no L7R_WORKSPACE_JULIE - no builder started; add L7R_WORKSPACE_JULIE= to it, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
+    assert_eq!(err, format!("builder-account is julie but {} has no KARO_WORKSPACE_JULIE - no builder started; add KARO_WORKSPACE_JULIE= to it, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account", path(&home(&common)).unwrap().display()));
     // every one it lacks named, an empty value lacking too
-    let (_t, common) = clone("account-missing-all", "eli", Some("L7R_KEY_ELI=\n"));
+    let (_t, common) = clone("account-missing-all", "eli", Some("KARO_KEY_ELI=\n"));
     let err = choose(&common, &home(&common), &none).unwrap_err();
-    assert!(err.contains("has no L7R_KEY_ELI, L7R_WORKSPACE_ELI, L7R_BUDGET_ELI - no builder started; add L7R_KEY_ELI= L7R_WORKSPACE_ELI= L7R_BUDGET_ELI= to it"), "{err}");
+    assert!(err.contains("has no KARO_KEY_ELI, KARO_WORKSPACE_ELI, KARO_BUDGET_ELI - no builder started; add KARO_KEY_ELI= KARO_WORKSPACE_ELI= KARO_BUDGET_ELI= to it"), "{err}");
     // the next account missing one is passed over, said
-    let keys = "L7R_KEY_JULIE=k\nL7R_WORKSPACE_JULIE=w\nL7R_BUDGET_JULIE=10\n";
+    let keys = "KARO_KEY_JULIE=k\nKARO_WORKSPACE_JULIE=w\nKARO_BUDGET_JULIE=10\n";
     let (_t, common) = clone("account-next-missing", "julie", Some(keys));
     let err = choose(&common, &home(&common), &|_| 1.0).unwrap_err();
-    assert!(err.contains("julie's key has spent $1.00 of $10.00 this month (margin $30.00); eli's key has no L7R_KEY_ELI, L7R_WORKSPACE_ELI, L7R_BUDGET_ELI - no builder started"), "{err}");
+    assert!(err.contains("julie's key has spent $1.00 of $10.00 this month (margin $30.00); eli's key has no KARO_KEY_ELI, KARO_WORKSPACE_ELI, KARO_BUDGET_ELI - no builder started"), "{err}");
 }
 
 // Asserts BUILDER_ACCOUNT_BY_KNOB.refused_not_login.
@@ -177,7 +177,7 @@ fn a_key_account_with_no_secrets_file_refuses_the_start() {
         file.display()
     );
     assert!(err.starts_with(&opens), "{err}");
-    assert!(err.ends_with("- no builder started; write it (mode 600) with L7R_KEY_ELI=, L7R_WORKSPACE_ELI= and L7R_BUDGET_ELI=, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account"), "{err}");
+    assert!(err.ends_with("- no builder started; write it (mode 600) with KARO_KEY_ELI=, KARO_WORKSPACE_ELI= and KARO_BUDGET_ELI=, or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account"), "{err}");
 }
 
 // Catches a key account's builder started on the login, or on keys of another place, where the runner's `HOME` holds no secrets file.
@@ -191,7 +191,7 @@ fn the_keys_are_read_under_home_alone() {
         Some(t.path().join(".config/l7r/builder-keys.env"))
     );
     // the place they were first looked for in is not read
-    let old = common.join("l7r-secrets");
+    let old = common.join("karo-secrets");
     std::fs::create_dir_all(&old).unwrap();
     std::fs::write(old.join("builder-keys.env"), KEYS).unwrap();
     assert!(choose(&common, &home(&common), &none).is_err());
@@ -246,7 +246,7 @@ fn a_launch_on_a_key_records_its_account() {
         ("P", &Chosen::inherit()),
     )
     .ok();
-    let text = std::fs::read_to_string(l7r_lane_facts::launched::path(&common)).unwrap();
+    let text = std::fs::read_to_string(karo_lane_facts::launched::path(&common)).unwrap();
     let lines: Vec<serde_json::Value> = text
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
@@ -286,7 +286,7 @@ fn a_fix_up_on_a_spent_account_is_left_to_the_session_saying_why() {
 fn a_key_s_spend_is_its_launches_transcripts_this_month() {
     let (t, common) = clone("account-spend", "julie", Some(KEYS));
     let projects = t.path().join("projects");
-    let dir = projects.join("-diagram--worktrees-b1");
+    let dir = projects.join("-karo--worktrees-b1");
     std::fs::create_dir_all(dir.join("s1/subagents")).unwrap();
     let turn = |id: &str, at: &str, model: &str| {
         json!({"type": "assistant", "timestamp": at, "message": {"id": id, "model": model, "usage": {"input_tokens": 1_000_000, "output_tokens": 0}}}).to_string()
@@ -317,10 +317,10 @@ fn a_key_s_spend_is_its_launches_transcripts_this_month() {
     )
     .unwrap();
     std::fs::write(dir.join("notes.txt"), "x").unwrap();
-    let launched = l7r_lane_facts::launched::path(&common);
+    let launched = karo_lane_facts::launched::path(&common);
     std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
     let line = |utc: &str, account: &str| {
-        json!({"utc": utc, "tree": "/diagram/.worktrees/b1", "account": account}).to_string()
+        json!({"utc": utc, "tree": "/karo/.worktrees/b1", "account": account}).to_string()
     };
     let lines = [
         line("2026-12-20T10:00:00Z", "julie"),
@@ -371,14 +371,14 @@ fn a_transcript_is_priced_by_model_each_message_once() {
         "{broken".to_owned(),
     ]
     .join("\n");
-    let month = l7r_gate_core::record::repo::utc_now()[..7].to_owned();
+    let month = karo_gate_core::record::repo::utc_now()[..7].to_owned();
     let at = format!("{month}-01T00:00:00Z");
     let spent = |text: &str| {
         let dir = t.path().join(".claude/projects/-t");
         std::fs::create_dir_all(&dir).unwrap();
         let first = json!({"type": "user", "timestamp": at}).to_string();
         std::fs::write(dir.join("s.jsonl"), format!("{first}\n{text}")).unwrap();
-        let launched = l7r_lane_facts::launched::path(&common);
+        let launched = karo_lane_facts::launched::path(&common);
         std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
         let of = |account: &str| json!({"utc": at, "tree": "/t", "account": account}).to_string();
         std::fs::write(&launched, [of("julie"), of("eli")].join("\n")).unwrap();

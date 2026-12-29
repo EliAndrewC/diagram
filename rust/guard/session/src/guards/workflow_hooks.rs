@@ -23,18 +23,18 @@ use serde_json::{json, Value};
 
 use crate::guards::agent_model_hooks::{decided, inheriting, session_type, INHERITS, READING};
 use crate::guards::builder_brief_hooks::{self, Said};
-use l7r_base::escape::sound_reason;
-use l7r_base::sha256;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_lane_facts::builder_brief;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_text::builder_pool;
-use l7r_text::layout;
-use l7r_text::regex::Lazy;
-use l7r_tree_walk::tree::realpath;
+use karo_base::escape::sound_reason;
+use karo_base::sha256;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_lane_facts::builder_brief;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_text::builder_pool;
+use karo_text::layout;
+use karo_text::regex::Lazy;
+use karo_tree_walk::tree::realpath;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -96,7 +96,7 @@ const CLOSE_OUT_TYPES: &[&str] = &[
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused
@@ -553,7 +553,7 @@ fn launches(args: &Value, kind: &str) -> Result<Vec<Launch>, String> {
 // A refused run launches nothing, so the dispatches that the check tracking recorded for its units are dropped.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.units_guarded
 fn drop_run(event: &Event, prefix: &str, _ctx: &Ctx) {
-    l7r_check_rounds::checks::rounds::drop_run(field(&event.input, "cwd"), prefix);
+    karo_check_rounds::checks::rounds::drop_run(field(&event.input, "cwd"), prefix);
 }
 
 // Why a `check-wave` run is refused, or "": the form of its args, then each unit through the Agent hooks.
@@ -593,7 +593,7 @@ fn wave_verdict(event: &Event, ctx: &Ctx) -> String {
         Path::new(cwd)
     };
     // The commands are the settings of `ctx.root`, so they run with that tree as the project directory, as the harness runs a
-    // tree's own. Each is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>`: with another tree there, one without the
+    // tree's own. Each is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/karo-hook <event>`: with another tree there, one without the
     // launcher, a replay would run nothing (exit 127) and its unit would go through unguarded.
     let project = format!("CLAUDE_PROJECT_DIR={}", ctx.root.display());
     for launch in all {
@@ -611,7 +611,7 @@ fn wave_verdict(event: &Event, ctx: &Ctx) -> String {
             let said = ask(
                 dir,
                 "env",
-                &["L7R_WAVE_UNIT=1", &project, "bash", "-c", cmd],
+                &["KARO_WAVE_UNIT=1", &project, "bash", "-c", cmd],
                 &unit,
             );
             if said.code == 2 {

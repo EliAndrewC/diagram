@@ -1,11 +1,11 @@
-// `make project-add NAME=`: a project added to this running container and to the list in the tree it is run in (`l7r_project::projects`).
+// `make project-add NAME=`: a project added to this running container and to the list in the tree it is run in (`karo_project::projects`).
 
 use std::path::Path;
 
-use l7r_gate_core::{measure::reply, Reply};
-use l7r_project::projects;
+use karo_gate_core::{measure::reply, Reply};
+use karo_project::projects;
 
-// `l7r-gate project-add <name> [<path>] [<folder>]` in the tree at `cwd`, the link made by `link`. One not given, or
+// `karo-gate project-add <name> [<path>] [<folder>]` in the tree at `cwd`, the link made by `link`. One not given, or
 // given empty, is the listed project's, or for a new one `/<name>` and `<name>`.
 pub(crate) fn cli(args: &[String], cwd: &Path, link: &[&str]) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);

@@ -1,7 +1,7 @@
 // What changes comments and documents alone: each file's change by its kind, and the paths of a tree's delta that are more.
 
 use super::{comments_only, filed, more_than, recorded, same_code};
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use karo_gate_core::ci::fixtures::{commit, git, put, repo};
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
@@ -222,7 +222,7 @@ fn the_paths_that_are_more_than_comments_are_named_in_order() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn research_data_is_an_entry_of_a_folder_of_many() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     for path in [
         "research/sources/010-works-cited/10000/1.html",
         "research/archive/00/a.json",

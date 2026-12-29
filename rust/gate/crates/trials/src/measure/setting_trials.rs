@@ -10,9 +10,9 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
-use l7r_text::layout::common_git_dir;
-use l7r_text::names::lane_dir;
+use karo_gate_core::record::args::{parse_with, Parsed, Spec};
+use karo_text::layout::common_git_dir;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::reply;
@@ -60,20 +60,20 @@ impl Place {
         c.arg("-c")
             .arg(line)
             .current_dir(&self.tree)
-            .env("L7R_TRIALS", lane_dir(&self.common).join("trials"))
+            .env("KARO_TRIALS", lane_dir(&self.common).join("trials"))
             .stdin(Stdio::null());
         c
     }
 
     // Whether `line` ended well.
     fn run(&self, line: &str) -> bool {
-        l7r_gate_core::spawn::output(&mut self.command(line)).is_ok_and(|o| o.status.success())
+        karo_gate_core::spawn::output(&mut self.command(line)).is_ok_and(|o| o.status.success())
     }
 
     // What a sheet's command printed, and whether it ended well. No command is let grow past [`MOST`]: it runs unasked, beside builders.
     fn output(&self, line: &str) -> (String, bool) {
         let bounded = format!("{MOST}; timeout 600 {line} 2>&1");
-        l7r_gate_core::spawn::output(&mut self.command(&bounded)).map_or_else(
+        karo_gate_core::spawn::output(&mut self.command(&bounded)).map_or_else(
             |e| (format!("{e}\n"), false),
             |o| {
                 let said = String::from_utf8_lossy(&o.stdout).into_owned();
@@ -287,7 +287,7 @@ fn figures_before(place: &Place, p: &Parsed) -> Result<String, String> {
     Ok(format!("{}: the figures of before are kept\n", said(set)))
 }
 
-// `l7r-gate measure trials [began|figures|look|answer] [--set S] [--at UTC] [--change S] [--is W] [--why W] [--first K]`, at `now`.
+// `karo-gate measure trials [began|figures|look|answer] [--set S] [--at UTC] [--change S] [--is W] [--why W] [--first K]`, at `now`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
     let specs = [

@@ -69,7 +69,7 @@
 //     the repair applied, as in 2b. The repair is charged where it did not apply there, as in 2b, or where the prefix ending at
 //     the change is red with the repair alone applied.
 //
-// 3. The ejection is `l7r_gate_land_carry::eject_revert::eject` on `staging` in the tier's tree: a revert commit, the fix repair
+// 3. The ejection is `karo_gate_land_carry::eject_revert::eject` on `staging` in the tier's tree: a revert commit, the fix repair
 //    filed before its `eject` line (a pin, by `crate::tripwire`'s count by task; the line's `batch` is the snapshot's id), and
 //    one `owed` line for each ejection.
 //
@@ -127,9 +127,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_land_base::branches::{short, STAGING};
-use l7r_gate_land_carry::eject_revert::{eject, resting, stop_list, Ejected, Ejection};
-use l7r_lane::lane_log::{ejected, write};
+use karo_gate_land_base::branches::{short, STAGING};
+use karo_gate_land_carry::eject_revert::{eject, resting, stop_list, Ejected, Ejection};
+use karo_lane::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
 use red_lines::events;
@@ -278,7 +278,7 @@ fn named(
     if h.is_some() {
         return format!("{feature} {}", tasks.join(" "));
     }
-    l7r_lane::lane_log::hand_ins_and_fix_ups(&crate::log::pool(common))
+    karo_lane::lane_log::hand_ins_and_fix_ups(&crate::log::pool(common))
         .into_iter()
         .rev()
         .find(|d| log::names(&d.commit, sha))
@@ -983,11 +983,11 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
     }
     let repair = write::file(
         t.common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: snap.id.to_owned(),
             why: DEVELOP_RED.to_owned(),
@@ -1009,14 +1009,14 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
 
 // A merge that took main found red (step 3): one `integrate` entry `why` `main` and its owed line.
 fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let repair = write::file(
         t.common,
         &now,
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: format!("main-{merge}"),
             why: "main".to_owned(),
@@ -1078,7 +1078,7 @@ pub(super) fn one(
     let tasks = h.map_or(Vec::new(), |h| h.tasks.clone());
     let tree = (t.tree)("")?;
     let feature = h
-        .and_then(|h| l7r_gate_task_base::place::spec_dir(&tree, &h.feature))
+        .and_then(|h| karo_gate_task_base::place::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
     // the tripwire by task: a task this ejection pins a second time is held for the round arbiter, not filed again
@@ -1113,7 +1113,7 @@ pub(super) fn one(
         repair: joined.clone(),
         ..e
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let whose = format!(
         "{} ({})",
         named(t.common, h, &feature, &tasks, sha),
@@ -1204,7 +1204,7 @@ pub(super) fn one(
 // PROCESS: EJECTED_COMMITS_ONE_REPAIR.later_joins
 // PROCESS: EJECTED_COMMITS_ONE_REPAIR.open_whether_running
 fn joinable(common: &Path) -> Option<String> {
-    l7r_queue::builder_queue::repairs::open(common)
+    karo_queue::builder_queue::repairs::open(common)
         .into_iter()
         .rev()
         .find(|r| r.kind == "fix" && r.why == "red" && r.batch.starts_with("check-"))

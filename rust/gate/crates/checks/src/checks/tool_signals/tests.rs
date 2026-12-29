@@ -11,7 +11,7 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn clean() -> l7r_os::tempdir::TempDir {
+fn clean() -> karo_os::tempdir::TempDir {
     let r = scratch("signals");
     put(&r, ".claude/settings.json", "{\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"command\":\"scripts/hooks/foo-hooks.sh pretool\"}]}]}}\n");
     // the targets stand in a file the Makefile includes (S1813)
@@ -159,18 +159,18 @@ fn an_inventory_it_cannot_read_fails_the_check_as_the_python_import_failed_it() 
 // Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
-    // a check records by `l7r-gate log usage`, in whatever language calls it
+    // a check records by `karo-gate log usage`, in whatever language calls it
     let r = clean();
     put(
         &r,
         "scripts/gates/gatey.py",
-        "# `l7r-gate log usage`\nsubprocess.run([gate, \"log\", \"usage\", \"--tool\", \"gatey\", \"--kind\", \"check\"])\n",
+        "# `karo-gate log usage`\nsubprocess.run([gate, \"log\", \"usage\", \"--tool\", \"gatey\", \"--kind\", \"check\"])\n",
     );
     assert_eq!(ask(&r).code, 0);
     put(
         &r,
         "scripts/tools/s.sh",
-        "\"$G/l7r-gate.sh\" log usage --tool shelly --kind step --outcome changed\n",
+        "\"$G/karo-gate.sh\" log usage --tool shelly --kind step --outcome changed\n",
     );
     assert!(ask(&r).stderr.contains("records `shelly`"));
     // a Rust test module's fixtures record nothing
@@ -185,7 +185,7 @@ fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
     put(
         &r,
         "rust/gate/src/x/tests/located.rs",
-        "const SAID: &str = \"`l7r-gate.sh log usage --tool quoted`\";\n",
+        "const SAID: &str = \"`karo-gate.sh log usage --tool quoted`\";\n",
     );
     assert_eq!(ask(&r).code, 0);
 }
@@ -200,7 +200,7 @@ fn another_programs_tool_flag_is_no_usage_log_call() {
         &r,
         "Makefile",
         "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nquick:\n\t@true\ntick:\n\t@$(MAKE) sub\nsub:\n\t@true\n\
-         idle:\n\t@\"$G/l7r-gate.sh\" log usage --tool gatey --kind target --outcome passed\n\
+         idle:\n\t@\"$G/karo-gate.sh\" log usage --tool gatey --kind target --outcome passed\n\
          callgrind: ## a gate tool under valgrind --tool=callgrind\n\t@true\n",
     );
     let got = ask(&r);

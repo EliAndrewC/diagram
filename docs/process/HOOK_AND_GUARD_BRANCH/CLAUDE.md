@@ -1,6 +1,6 @@
 The guards and gate tools every call runs, and the scripts that start them, are the one copy built from `develop`
 
-- `guard_from_develop`: `develop`'s refresh compiles `l7r-guard`, `l7r-gate` and `l7r-rust`, and after them, where their own sources
+- `guard_from_develop`: `develop`'s refresh compiles `karo-guard`, `karo-gate` and `karo-rust`, and after them, where their own sources
   moved, the search program and the browser program (`l7r-embed`, `l7r-browser`); every tree, hook, runner and target runs
   that kept copy. A builder's tree builds its own only to try its change of the tool's own code. Promotion's check tree builds none: a
   command the kept copy does not know is not run there, is no red, and is counted on the check's `left` as left to validation.
@@ -9,7 +9,7 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 - `shell_from_develop`: the scripts a hook runs, and the files its guard reads, are the copy kept with that build once it has parsed
   and passed a call of every event. Where the copy is missing or breaks, the main checkout's
   answers (`develop`'s last promotion, under the staged tiers), then the tree's own. The launcher alone,
-  `scripts/hooks/l7r-hook`, is the session's own tree's.
+  `scripts/hooks/karo-hook`, is the session's own tree's.
 - `crash_falls_back`: where `develop`'s guard ends with any exit but 0, a pass, and 2, a block, the newest kept `develop` build with another guard
   answers the same input. Where none is kept, or it gives no answer either, the main checkout's copy does, by any kept guard, else the last
   one the tree has. None is compiled for it.
@@ -28,6 +28,6 @@ The guards and gate tools every call runs, and the scripts that start them, are 
 
 **Not caught**: a `develop` guard that blocks wrongly, or one that hangs. Instead: revert the change on `develop`.
 
-**Escape**: `L7R_GATE_OWN_BUILD=1` or, for the guard, `L7R_GUARD_OWN_BUILD=1` opens `guard_from_develop` where the kept copy is older than
+**Escape**: `KARO_GATE_OWN_BUILD=1` or, for the guard, `KARO_GUARD_OWN_BUILD=1` opens `guard_from_develop` where the kept copy is older than
 the code or data it must read: the tree builds and runs its own, said and logged. In a builder's tree, only where its task changed that tool. A light, paperwork or check tree has no such way. Where no
 kept copy stands, the call is refused with the build log's path: mend the build on `develop`. The other rules refuse nothing.

@@ -18,8 +18,8 @@ use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_lane_facts::builder_brief::large_scratch_homes;
-use l7r_text::names::STANDALONE;
+use karo_lane_facts::builder_brief::large_scratch_homes;
+use karo_text::names::STANDALONE;
 
 use super::leftovers::feature_named;
 use super::{children, idle, worktrees, Config};
@@ -47,19 +47,19 @@ fn scratch_name(name: &str) -> Option<Option<u64>> {
     digits.parse().ok().map(Some)
 }
 
-// The top-level `/tmp` entries a later step reads, never swept whole: the gate's bundles and verdicts (`l7r-check`), the research-pass
-// agent's scratch and downloads (`l7r-pass` and `l7r-dl`, `.claude/agents/research-pass.md`), and the guards' state across a session's
-// turns (`l7r-archive-first`, `l7r-guard-default`, `claude-measure`, `claude-batching`), which a quiet session would otherwise lose to
+// The top-level `/tmp` entries a later step reads, never swept whole: the gate's bundles and verdicts (`karo-check`), the research-pass
+// agent's scratch and downloads (`karo-pass` and `karo-dl`, `.claude/agents/research-pass.md`), and the guards' state across a session's
+// turns (`karo-archive-first`, `karo-guard-default`, `claude-measure`, `claude-batching`), which a quiet session would otherwise lose to
 // the age rule and be asked again; and what the hourly sweep has set aside of the first two and not yet copied whole (`homed.rs`).
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 const READ_LATER: [&str; 9] = [
-    "l7r-check",
-    "l7r-check-moving",
-    "l7r-pass",
-    "l7r-pass-moving",
-    "l7r-dl",
-    "l7r-archive-first",
-    "l7r-guard-default",
+    "karo-check",
+    "karo-check-moving",
+    "karo-pass",
+    "karo-pass-moving",
+    "karo-dl",
+    "karo-archive-first",
+    "karo-guard-default",
     "claude-measure",
     "claude-batching",
 ];
@@ -158,7 +158,7 @@ pub(super) fn landed(
     now: SystemTime,
 ) -> (Vec<(PathBuf, &'static str)>, Vec<u64>) {
     // a start and its `make task-unstart` read as no start
-    let text = l7r_records::features::marks::live_starts(
+    let text = karo_records::features::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
     );
     let since = now
@@ -177,8 +177,8 @@ pub(super) fn landed(
                 let other = v["feature"]
                     .as_str()
                     .is_some_and(|f| f != feature && !f.starts_with(&format!("{feature}-")));
-                let recent =
-                    l7r_os::iso::parse(v["utc"].as_str().unwrap_or("")).is_some_and(|t| t >= since);
+                let recent = karo_os::iso::parse(v["utc"].as_str().unwrap_or(""))
+                    .is_some_and(|t| t >= since);
                 other && recent && task.strip_prefix('T').and_then(|d| d.parse().ok()) == Some(*n)
             })
         })

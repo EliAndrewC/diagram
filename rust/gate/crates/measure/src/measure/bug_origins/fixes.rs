@@ -2,17 +2,17 @@
 // there, and the commits that belong to none ([`lone`]), as a mend made by hand does.
 //
 // A task is finished by the commit that ticks its box, or moves its file to `closed/`, which is read as its line's
-// (`l7r_records::features::task_diff`). A finished line only moved, as when a feature closes, is no tick, and nor is a withdrawal.
+// (`karo_records::features::task_diff`). A finished line only moved, as when a feature closes, is no tick, and nor is a withdrawal.
 //
 // The day is that of the lane's `promoted` line whose `develop` first holds the tick. A commit's own date can be hours before.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
-use l7r_gate_core::checks::git_text;
-use l7r_lane::class_tags::bugfix;
-use l7r_records::features::task_diff::{as_lines, list_of, STANDALONE_FILES};
-use l7r_text::py_text::{is_feature_task, is_standalone, is_task};
+use karo_gate_core::checks::git_text;
+use karo_lane::class_tags::bugfix;
+use karo_records::features::task_diff::{as_lines, list_of, STANDALONE_FILES};
+use karo_text::py_text::{is_feature_task, is_standalone, is_task};
 use serde_json::Value;
 
 // The marker of a commit's line in the log read here.

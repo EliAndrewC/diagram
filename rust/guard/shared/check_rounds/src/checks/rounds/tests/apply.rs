@@ -3,10 +3,10 @@
 use serde_json::json;
 
 use super::super::apply_refusal;
-use l7r_os::testkit::dir;
+use karo_os::testkit::dir;
 
 // A mention of `make apply-edits FROM=` - in a heredoc, a task title, a substitution - is no call, and the reply it names is not judged
-// against an open round. The call is the one `l7r_base::make::invoked` reads, the reply the one that call names.
+// against an open round. The call is the one `karo_base::make::invoked` reads, the reply the one that call names.
 // Asserts CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
 #[test]
 fn a_mentioned_apply_edits_is_no_call() {

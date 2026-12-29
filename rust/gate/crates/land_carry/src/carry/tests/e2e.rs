@@ -1,8 +1,8 @@
 // The carry on the real git: where a commit is fetched from another clone, where a hook of the clone's acts, and where an apply's stops
 // are foreseen, since for that git writes a merged tree that a scratch index then reads (`foresee`). The repository in memory does none.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::repo;
 
 use super::super::apply::{apply, apply_onto, resolve_kept, Applied};
 use super::super::foresee::{beside, rows_of, stopped_index, stops};
@@ -117,7 +117,7 @@ fn a_merge_drivers_words_are_no_stage_and_a_refused_stage_is_in_gits_words() {
     has(&met[0], "rust/lib.rs (");
     let ran = std::fs::read_to_string(&at).unwrap();
     has(&ran, ".merge_file_");
-    has(&ran, "/l7r-l7r-foresee-p");
+    has(&ran, "/karo-karo-foresee-p");
     let refused = stopped_index(&root, &onto, "no stage\n", &[]).unwrap_err();
     has(
         &refused,
@@ -176,7 +176,7 @@ fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
     commit(&builder, "b", &[(TASKS_MD, &with_line("T269"))]);
     commit(&root, "c", &[(TASKS_MD, &with_line("T270"))]);
     std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &root.join(".git/hooks/pre-commit"),
         "#!/bin/sh\necho the hook says no >&2\nexit 1\n",
     );

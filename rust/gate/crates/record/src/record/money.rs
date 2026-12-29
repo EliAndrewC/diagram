@@ -14,8 +14,8 @@ use serde_json::Value;
 
 use super::reply;
 use crate::Reply;
-use l7r_maps_record::backfill_parts;
-use l7r_os::html_text::unescape;
+use karo_maps_record::backfill_parts;
+use karo_os::html_text::unescape;
 
 const QUESTIONS: &str = "research/questions";
 const TABLE: &str = "research/assets/money-conversions.json";
@@ -47,7 +47,7 @@ const CENTS: (&str, &str) = ("cents", "dollar");
 const NUMBER: &str = r"\d[\d,]*(?:\.\d+)?(?:\s*-\s*\d[\d,]*(?:\.\d+)?)?";
 const DOLLAR: &str = r"\d[\d,]*(?:\.\d+)?(?:\s*-\s*\$?\d[\d,]*(?:\.\d+)?)?";
 fn compiled(p: &str) -> Regex {
-    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static MACRON: LazyLock<Regex> = LazyLock::new(|| compiled(r"\b(?:ryō|shū)(?![\w])"));
@@ -345,7 +345,10 @@ pub fn amounts(root: &Path) -> Result<Vec<Amount>, String> {
 
 // Each amount named as passed over, by its line in backfill.md or in one of the parts that file is split into.
 fn passed_over(root: &Path) -> BTreeSet<(String, String)> {
-    let text = backfill_parts::full(&l7r_gate_core::spec_dir::dir(root, backfill_parts::FEATURE));
+    let text = backfill_parts::full(&karo_gate_core::spec_dir::dir(
+        root,
+        backfill_parts::FEATURE,
+    ));
     super::py_lines(&text)
         .iter()
         .filter_map(|l| ROW.captures(l).ok().flatten())

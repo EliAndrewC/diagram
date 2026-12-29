@@ -1,7 +1,7 @@
 // A draft held back over several filings (S1093): what was filed beside it is not laid again, though a filing between found nothing new
 // and `staging` has since taken the filed file in other words.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file_from;

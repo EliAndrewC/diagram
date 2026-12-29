@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_base::testkit::quiet_census;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_base::testkit::quiet_census;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

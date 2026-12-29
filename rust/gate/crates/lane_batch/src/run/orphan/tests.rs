@@ -1,7 +1,7 @@
 // An attempt its runner left, adopted from the log and the attempt's file alone: no repository and no gate. How the tree is found
 // and its lock read is tested end to end in `rust/gate/crates/lane_snapshot/src/run/tests/e2e/stream.rs`.
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::super::fixup::tests::{entry, lane, of};
 use super::*;
@@ -35,7 +35,7 @@ fn left(l: &Lane, name: &str, text: &str) -> (Batch, Value) {
         &json!({"batch": "lane-9", "changes": ["1111111111aa"]}),
     )
     .unwrap();
-    let early = json!({"batch": "lane-9", "n": 1, "repair": r, "base": "b0", "ref": "refs/l7r/batch/lane-9", "units": ["lib lint"],
+    let early = json!({"batch": "lane-9", "n": 1, "repair": r, "base": "b0", "ref": "refs/karo/batch/lane-9", "units": ["lib lint"],
         "carried": ["1111111111aa"], "early": true, "attempt": at, "t0": "2026-12-16T14:16:00.000Z"});
     l.append(fixup::KIND, &early).unwrap();
     let lines = log::read(l.common).to_vec();
@@ -119,7 +119,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
     let start = |pid: u32| json!({"event": "start", "pid": pid});
     let early = |attempt: &str| json!({"event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "early": true, "attempt": attempt});
     let batch = json!({"event": "batch", "batch": "lane-1", "changes": []});
-    let own = "/x/l7r-lane/attempts/lane-1-1.log";
+    let own = "/x/karo-lane/attempts/lane-1-1.log";
     // a dead runner's early line: an orphan, and none once the attempt's `run` line or the repair's ended line follows
     let lines = [start(1), batch.clone(), early(own)];
     assert_eq!(
@@ -127,7 +127,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
         Some((1, false))
     );
     // a gate beside the review, an orphan till its `beside` line
-    let beside = "/x/l7r-lane/attempts/lane-1.beside-1.fixup-abc.log";
+    let beside = "/x/karo-lane/attempts/lane-1.beside-1.fixup-abc.log";
     let lines = [start(1), batch.clone(), early(beside)];
     assert_eq!(
         orphan(&lines, &b(&lines), me).map(|x| (x.1, x.2)),
@@ -151,7 +151,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
     let lines = [
         start(1),
         batch.clone(),
-        early("/x/l7r-lane/attempts/lane-1-2.log"),
+        early("/x/karo-lane/attempts/lane-1-2.log"),
     ];
     assert!(orphan(&lines, &b(&lines), me).is_none());
     let late = json!({"event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "attempt": own});

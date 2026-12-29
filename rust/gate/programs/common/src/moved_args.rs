@@ -2,12 +2,12 @@
 // `task-withdraw`, `task-tag`, `builder-brief`, `builder-tree take`, the hand-in (`land --hand-in`, `make builder-done`), and `plan
 // section`, `plan decide` and `plan record-task` - may name a task moved out of a closing feature (`make task-move`) by its old
 // reference, and is run on the task it moved to, resolved once here where the binary reads its arguments, before any command looks a
-// directory up (`l7r_records::features::moved::resolve_args`). WHY: no live work reads a closed feature's directory, but a session or a
+// directory up (`karo_records::features::moved::resolve_args`). WHY: no live work reads a closed feature's directory, but a session or a
 // brief written before the move still names the task by its old feature and number. The command's reply says what it read.
 
 use std::path::Path;
 
-use l7r_records::features::moved;
+use karo_records::features::moved;
 
 // Where each command takes its feature and its tasks among its words (the verb first): `(feature, tasks)`.
 fn places(args: &[String]) -> Option<(usize, usize)> {

@@ -108,7 +108,7 @@ they replaced, or a defect reaching main that a builder's closing checks would h
 ### Clones for sessions, pooled worktrees for builders (decided 2026-11-26; superseded by 463's layout, history)
 
 **Superseded.** The GM's variant (b) of 2026-11-28 (feature 463, `F461/request.md`, "The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches"), cut over 2026-12-02 (463 T140): the session and its builders
-all work in worktrees of `/diagram`, at `/diagram/.worktrees/<role>` ([`worktrees.md`](../../process/worktrees.md), "The layout"); the session
+all work in worktrees of `/karo`, at `/karo/.worktrees/<role>` ([`worktrees.md`](../../process/worktrees.md), "The layout"); the session
 clone is parked (463 step 12). The record below is kept as it was decided, history.
 
 **Question.** Worktrees against clones as the working copies (the talk's item 8).
@@ -116,7 +116,7 @@ clone is parked (463 step 12). The record below is kept as it was decided, histo
 **Decided** - a session works in its own clone and its builders in worktrees of it, handed out from the standing pool (451
 T285). The GM, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "Clones for sessions, pooled worktrees for builders (2026-11-26)".
 
-**Reasoning and measurement.** 2026-11-25: a fresh `git clone` of /diagram took 3.0 s and 615 MB, a worktree 2.2 s and 288
+**Reasoning and measurement.** 2026-11-25: a fresh `git clone` of /karo took 3.0 s and 615 MB, a worktree 2.2 s and 288
 MB with its history shared; a cold Rust build cache is 13-14 GB either way, which dwarfs both, so what matters is whether a
 copy's cache is warm, not which kind of copy it is. Converting sessions to worktrees would be a large change to tooling keyed
 on the clone (the session-clone guards, the sync script) for 300 MB and under a second. 2026-11-26: a warm pool tree's first

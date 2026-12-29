@@ -8,12 +8,12 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{leak, re, Ctx};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_base::wait::LOOP_KW;
-use l7r_hooks::protocol::Answer;
-use l7r_os::log::fire;
-use l7r_text::shape::{shell_quoted_spans, strip_heredocs, strip_quotes};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_base::wait::LOOP_KW;
+use karo_hooks::protocol::Answer;
+use karo_os::log::fire;
+use karo_text::shape::{shell_quoted_spans, strip_heredocs, strip_quotes};
 
 // A `sleep` after a separator or any blank, and its words, redirections left out: numbers (`8m`, `60.5`, `1m 30s`) or a variable (`$N`,
 // `${N}`, `"$N"`) worked out where the command sets it; any other word - a variable set nowhere in the command, an arithmetic, a

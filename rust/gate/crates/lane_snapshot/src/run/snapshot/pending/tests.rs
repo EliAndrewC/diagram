@@ -1,6 +1,6 @@
 // The ticks a fix pending elsewhere holds, read from a candidate's spec files alone.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::*;
@@ -27,9 +27,9 @@ fn candidate((open, done): Tasks, on: &str) -> TempDir {
         "specs/open/features/461-x/arbiter.jsonl",
         &format!("{ruling}\n{row}\n"),
     );
-    l7r_gate_core::ci::fixtures::tasks(t, "specs/open/features/461-x", open);
-    l7r_gate_core::ci::fixtures::tasks_done(t, "specs/open/features/461-x", done);
-    l7r_gate_core::ci::fixtures::tasks(t, "specs/open/features/462-y", &["T01 one", "T02 two"]);
+    karo_gate_core::ci::fixtures::tasks(t, "specs/open/features/461-x", open);
+    karo_gate_core::ci::fixtures::tasks_done(t, "specs/open/features/461-x", done);
+    karo_gate_core::ci::fixtures::tasks(t, "specs/open/features/462-y", &["T01 one", "T02 two"]);
     dir
 }
 
@@ -119,7 +119,7 @@ fn a_change_of_two_features_ticked_in_the_one_a_fix_holds_is_not_held() {
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_whose_task_a_builder_holds_holds_the_ruling_s_task_alone() {
-    use l7r_text::builder_pool::{write, Tree};
+    use karo_text::builder_pool::{write, Tree};
     let dir = candidate(OPEN, "462 T01");
     let asked = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix", "asked": "461 T02 stands still"});
     let row = json!({"fix_of": "ask:x", "status": "pending", "task": "462 T01"});

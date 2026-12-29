@@ -71,14 +71,14 @@ fn after(
 ) -> (Reply, Vec<String>, usize) {
     let wrote = world.target.join("wrote").display().to_string();
     let read = std::fs::read_to_string(world.target.join("read")).unwrap_or_default();
-    let vars = [("L7R_CHECKS_WROTE", wrote.as_str()), (TREE, read.as_str())];
+    let vars = [("KARO_CHECKS_WROTE", wrote.as_str()), (TREE, read.as_str())];
     let here = || World {
         cargo: world.cargo.clone(),
         path_dir: world.path_dir.clone(),
         make: "builder-checks".to_owned(),
         target: world.target.clone(),
         no_reuse: world.no_reuse,
-        root: l7r_text::env::Rooted::with(root, &vars),
+        root: karo_text::env::Rooted::with(root, &vars),
         ..part_of(root)(Vec::new())
     };
     let before = calls(world).len();
@@ -131,7 +131,7 @@ fn a_module_past_its_number_is_refused_in_the_run_of_the_tests_a_change_reaches(
     let run = |(from, to): (&str, &str), beside: usize, on_git: usize| {
         let lib = world.target.join("a-lib");
         // the program's worker then asks git of the change: this thread's repository is its too
-        let repository = l7r_os::testkit::git::sharing();
+        let repository = karo_os::testkit::git::sharing();
         fakes::binary(&lib, &format!("{beside} {on_git}"), move |c| {
             repository();
             if c.opens("--list") {
@@ -363,7 +363,7 @@ fn a_changed_dependency_reaches_the_named_crate_s_tests() {
 #[test]
 fn a_declared_reader_always_runs_and_a_moved_read_with_no_reader_named_runs_the_crate() {
     let (root, world) = shape();
-    let reads = "[package]\nname = \"a\"\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n";
+    let reads = "[package]\nname = \"a\"\n[package.metadata.karo]\nreads = [\"scripts/\"]\n";
     write(
         &root,
         "rust/a/Cargo.toml",
@@ -607,9 +607,9 @@ fn a_pick_looks_at_the_tree_once() {
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     let answer = world.target.join("answer");
     std::fs::write(&answer, "red\n").unwrap();
-    l7r_base::untracked::scans();
+    karo_base::untracked::scans();
     let (said, _, _) = after(&root, &world, "rust/a", Some(&answer));
-    assert_eq!((said.code, l7r_base::untracked::scans()), (1, 1));
+    assert_eq!((said.code, karo_base::untracked::scans()), (1, 1));
 }
 
 // The binaries run where `a` is edited a second time between the run's first pick and the `go again` of the checks beside it, which name
@@ -668,7 +668,7 @@ fn a_file_only_the_tests_of_a_crate_built_from_read_leaves_the_pick() {
         let (root, world) = shape();
         let at = root.join(format!("rust/{c}/Cargo.toml"));
         let text = std::fs::read_to_string(&at).unwrap();
-        std::fs::write(&at, text + "[package.metadata.l7r]\nreads = [\"docs/\"]\n").unwrap();
+        std::fs::write(&at, text + "[package.metadata.karo]\nreads = [\"docs/\"]\n").unwrap();
         fakes::commit(&root, "reads");
         again_in((root, world), Some("docs/x.json\n"), "rust/b")
     };

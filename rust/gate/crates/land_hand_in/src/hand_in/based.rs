@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
 
 use super::{lined, staged};
 

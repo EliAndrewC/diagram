@@ -1,14 +1,14 @@
 // A task closed by `make task-withdraw` owes no plan review. Its box is ticked `Withdrawn YYYY-MM-DD: <why>` and its unfilled stub removed
 // from plan.md; a stub a review had recorded is then a `(removed)` block of a ticked task with no CLEAR verdict, though nobody decided
 // anything in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing
-// ([`l7r_records::features::withdrawn_box`], the one rule of the form; `template::stub_block`, the one stub test), while a live block that
+// ([`karo_records::features::withdrawn_box`], the one rule of the form; `template::stub_block`, the one stub test), while a live block that
 // names it and has no other owner is still answered for - and so is a removed block that was filled in. The task's own tick and the push
 // answer for them; a later tick, which cites none of these, is asked none.
 
 use super::super::template::stubs;
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 
 // The recorded stub of a withdrawn task, removed, is owed by no later tick - in tasks.md or archived in tasks-done.md - while a task ticked
 // any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.

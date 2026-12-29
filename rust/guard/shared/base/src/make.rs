@@ -7,8 +7,8 @@ use std::sync::{LazyLock, OnceLock};
 
 use fancy_regex::{Captures, Regex};
 
-use l7r_text::regex::Lazy;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
+use karo_text::regex::Lazy;
+use karo_text::shape::{strip_heredocs, strip_quotes};
 
 use crate::escape::used;
 
@@ -55,22 +55,22 @@ pub const POS: &str = concat!(
 pub const DIRS: &str = r"(?:(?:[^\s=;&|()]|\$\([^\s()]*\))*/)?";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
-// A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form `l7r-gate.sh rust
+// A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form `karo-gate.sh rust
 // <cmd>`, which `make rust-<cmd>` runs. make by its path or behind a `\` is make (`/usr/bin/make static`, `\make static`), where
 // `/tmp/mymake` is another program. The character that ends make is matched too, so a scan goes on from the end of the first group:
 // that character can open the next command.
 static CALL: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"{POS}(?:(\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?:[\s;&|)`]|$)|{DIRS}l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
+        r"{POS}(?:(\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?:[\s;&|)`]|$)|{DIRS}karo-gate\.sh\s+rust\s+([a-z][\w-]*))"
     ))
 });
-// The gate's path quoted whole (`"$root/scripts/gates/l7r-gate.sh" rust test`), unquoted before the quotes are blanked.
+// The gate's path quoted whole (`"$root/scripts/gates/karo-gate.sh" rust test`), unquoted before the quotes are blanked.
 static GATE_QUOTED: Lazy = Lazy::new(
-    |t| t.contains("/l7r-gate.sh\""),
-    || re(r#""[^"\n]*/l7r-gate\.sh""#),
+    |t| t.contains("/karo-gate.sh\""),
+    || re(r#""[^"\n]*/karo-gate\.sh""#),
 );
 static GOAL: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z][\w-]*$"));
 static SEP: LazyLock<Regex> = LazyLock::new(|| re(r"\s*(?:&&|\|\||;|\n)\s*"));
@@ -153,7 +153,7 @@ fn is_assignment(word: &str) -> bool {
 }
 
 // Every make target `cmd` runs, in command order: heredocs and quoted strings blanked (but the string after `-c`, which an
-// interpreter runs), a call counted only at a command position ([`POS`]), every goal of each call, and `l7r-gate.sh rust <cmd>`
+// interpreter runs), a call counted only at a command position ([`POS`]), every goal of each call, and `karo-gate.sh rust <cmd>`
 // read as `rust-<cmd>`. A mention is never one (`rust/guard/guide/04-writing-a-guard.md`).
 #[must_use]
 pub fn invoked(cmd: &str) -> Vec<String> {
@@ -170,10 +170,10 @@ pub fn invoked_for_real(cmd: &str) -> Vec<String> {
 fn read(cmd: &str, real: bool) -> Vec<String> {
     // no `make`, no pattern: a hook call is a process of its own, so each pattern compiles anew on every call, which took over a
     // third of a plain `ls`'s hook time; a target needs `make`, `$(MAKE)` or the gate spelled in the command
-    if !cmd.contains("make") && !cmd.contains("MAKE") && !cmd.contains("l7r-gate") {
+    if !cmd.contains("make") && !cmd.contains("MAKE") && !cmd.contains("karo-gate") {
         return Vec::new();
     }
-    let unquoted = GATE_QUOTED.replace_all(cmd, "l7r-gate.sh");
+    let unquoted = GATE_QUOTED.replace_all(cmd, "karo-gate.sh");
     let clean = strip_quotes(&strip_heredocs(&unquoted));
     let mut out = Vec::new();
     let mut at = 0;

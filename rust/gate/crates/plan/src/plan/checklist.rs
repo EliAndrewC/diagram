@@ -22,8 +22,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_comments::comment_form::only::{comments_only, terms};
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_comments::comment_form::only::{comments_only, terms};
+use karo_gate_core::record::repo::cat_blobs;
 
 use super::questions::measured;
 use super::sections::{re, wording_only};
@@ -100,7 +100,7 @@ fn unanswered(body: &str) -> Vec<String> {
         .filter(|n| {
             let said = answer(body, *n);
             said.starts_with('<')
-                || !l7r_base::escape::enough(said)
+                || !karo_base::escape::enough(said)
                 || (*n == ITEMS.len() - 1 && !LEFT.is_match(said).unwrap_or(false))
         })
         .map(|n| format!("item {} ({})", n + 1, ITEMS[n].0.trim_end_matches('.')))
@@ -115,7 +115,7 @@ pub fn answered(section: &str) -> bool {
 
 // Is `path` the project's log of its attempts at a source (`attempts-log` of `.settings/project/names.toml`)? A project may have none.
 pub(super) fn attempts_log(path: &str) -> bool {
-    l7r_project::here().file("attempts-log") == Some(path)
+    karo_project::here().file("attempts-log") == Some(path)
 }
 
 // Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review? The attempts log never does:
@@ -219,7 +219,7 @@ fn prompt(n: usize) -> String {
 // Each answer missing or too short to be one, as the words that give it.
 pub fn as_filed(answers: &[String; 3]) -> Result<String, String> {
     let missing: Vec<String> = (0..GIVEN.len())
-        .filter(|n| answers[*n].starts_with('<') || !l7r_base::escape::enough(&answers[*n]))
+        .filter(|n| answers[*n].starts_with('<') || !karo_base::escape::enough(&answers[*n]))
         .map(|n| format!("{}=\"<{}>\"", GIVEN[n], ITEMS[n].1))
         .collect();
     if !missing.is_empty() {
@@ -277,16 +277,16 @@ pub(super) fn without_filed(plan: &str, task: &str) -> String {
 // The paths the tree `root` changes against its HEAD, tracked and untracked: a builder's whole work, which it never commits.
 pub(in crate::plan) fn changed(root: &Path) -> Vec<String> {
     let mut paths = super::small::tracked(root);
-    paths.extend(l7r_base::untracked::under(root, &[]));
+    paths.extend(karo_base::untracked::under(root, &[]));
     paths
 }
 
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.
 pub(in crate::plan) fn builders(root: &Path) -> bool {
-    let Some(common) = l7r_text::layout::common_dir(root) else {
+    let Some(common) = karo_text::layout::common_dir(root) else {
         return false;
     };
-    l7r_text::builder_pool::read(&common)
+    karo_text::builder_pool::read(&common)
         .iter()
         .any(|t| t.tree == root)
 }

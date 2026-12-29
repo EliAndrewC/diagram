@@ -1,5 +1,5 @@
 // `make lane-end` on a batch `lane-13` that no resume can finish: a snapshot batch of two staged hand-ins, red three times, its fix-up
-// spent, stopped open on a first-pass row naming no change of it, its candidate kept at `refs/l7r/batch/lane-13`, and the round arbiter's
+// spent, stopped open on a first-pass row naming no change of it, its candidate kept at `refs/karo/batch/lane-13`, and the round arbiter's
 // ruling recorded uncommitted in the coordinator's tree (`.worktrees/coordinator`, named in the registry). Ended: one `landed` line,
 // nothing landed, nothing ejected, its reason and ruling; one `owed` line; the ref deleted, the done refs kept; every reader of the lane's
 // log reading the batch ended and its hand-ins waiting; the fix-up's repair entry closed. Each refusal writes nothing.
@@ -7,15 +7,15 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::end;
 use crate::asks::tests::repo;
 use crate::log::{self, HandInState, World};
 
-const REF: &str = "refs/l7r/batch/lane-13";
+const REF: &str = "refs/karo/batch/lane-13";
 const REASON: &str = "the round arbiter ruled ask:lane-13-t25: end it and eject nothing";
 
 struct Shape {
@@ -29,7 +29,7 @@ struct Shape {
 // The batch of the module's doc on a directory with an empty `.git`, for all that is read and written with no `git`.
 fn lane13(tag: &str) -> Shape {
     let dir = repo(tag);
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_of(dir.path());
     let [a, b] = ["a", "b"].map(|c| c.repeat(40));
     written((dir, coordinator), [a, b], false)
 }
@@ -44,7 +44,7 @@ fn written(
     let common = dir.path().join(".git");
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": format!("464 {task}"), "commit": sha, "base": "staged", "utc": "2026-11-29T08:00:00Z"});
     std::fs::write(
-        common.join(l7r_text::names::POOL_LOG),
+        common.join(karo_text::names::POOL_LOG),
         format!("{}\n{}\n", done(&a, "T01"), done(&b, "T02")),
     )
     .unwrap();
@@ -63,11 +63,11 @@ fn written(
     let text: String = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    put(dir.path(), ".git/l7r-lane/lane.jsonl", &text);
+    put(dir.path(), ".git/karo-lane/lane.jsonl", &text);
     let entry = json!({"utc": "2026-11-29T09:12:11Z", "repair": "r34", "feature": "464-x", "tasks": ["T01", "T02"], "kind": "fixup", "ejected": [], "batch": "lane-13", "why": "fixup", "units": ["rust/gate lint"], "attempt": ""});
     put(
         dir.path(),
-        ".git/l7r-lane/repairs.jsonl",
+        ".git/karo-lane/repairs.jsonl",
         &format!("{entry}\n"),
     );
     let ruled = json!({"trigger": "ask:lane-13-t25", "kind": "ask", "asked": "Batch lane-13 stopped at attempt 3", "ruling": "continue", "what": "Route (b). End batch lane-13 and eject nothing."});
@@ -91,13 +91,13 @@ impl Shape {
         log::read(&self.common).to_vec()
     }
 
-    fn end(&self, batch: Option<&str>, reason: Option<&str>) -> l7r_gate_core::Reply {
+    fn end(&self, batch: Option<&str>, reason: Option<&str>) -> karo_gate_core::Reply {
         end(&self.common, self.dir.path(), batch, reason)
     }
 
     // Each hand-in's state as `make lane` computes it, `origin/main` holding neither.
     fn states(&self) -> Vec<HandInState> {
-        let pool = log::lines_of(&self.common.join(l7r_text::names::POOL_LOG));
+        let pool = log::lines_of(&self.common.join(karo_text::names::POOL_LOG));
         let all = log::hand_ins(&pool);
         let lane = self.lane();
         let refs: BTreeSet<String> = [self.a.clone(), self.b.clone()].into();
@@ -178,7 +178,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
 fn a_live_runner_refuses_the_end_naming_make_lane_stop() {
     let s = lane13("lane-end-live");
     // the lock held by this process's own open of it: end's open is another, refused it at once
-    let lock = l7r_os::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
+    let lock = karo_os::tool::flock_within(&crate::locks::lock_path(&s.common), 1.0)
         .unwrap()
         .unwrap();
     let said = s.end(Some("lane-13"), Some(REASON));
@@ -250,7 +250,7 @@ fn a_batch_with_an_earlier_ejection_ended_keeps_it_ejected() {
     let s = lane13("lane-end-ejected");
     let eject = json!({"utc": "2026-11-29T09:44:00Z", "event": "eject", "batch": "lane-13", "change": s.a, "why": "refusal"});
     let text = std::fs::read_to_string(log::path(&s.common)).unwrap() + &eject.to_string() + "\n";
-    put(s.dir.path(), ".git/l7r-lane/lane.jsonl", &text);
+    put(s.dir.path(), ".git/karo-lane/lane.jsonl", &text);
     let said = s.end(Some("lane-13"), Some(REASON));
     assert_eq!(said.code, 0, "{said:?}");
     let lane = s.lane();

@@ -5,21 +5,21 @@
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_that_starts_the_builders_is_promotion_s() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-dispatcher");
+    let dir = karo_os::tempdir::TempDir::new("lane-dispatcher");
     let common = dir.join("c/.git");
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     let locks = [
-        l7r_lane_facts::runner::RUNNER_LOCK,
+        karo_lane_facts::runner::RUNNER_LOCK,
         crate::lane_wake::SUPERVISE_LOCK,
         crate::lane_wake::CHECK_LOCK,
         crate::lane_wake::SUPERVISE_CHECK_LOCK,
     ];
     let asked = locks.map(|name| {
-        let held = l7r_os::tool::flock_within(&lane.join(name), 1.0).unwrap();
+        let held = karo_os::tool::flock_within(&lane.join(name), 1.0).unwrap();
         let held = held.unwrap();
         let lives = super::dispatcher_lives(&common);
-        assert!(l7r_os::tool::flock(&held, "-u"));
+        assert!(karo_os::tool::flock(&held, "-u"));
         lives
     });
     assert_eq!(asked, [false, false, true, true]);

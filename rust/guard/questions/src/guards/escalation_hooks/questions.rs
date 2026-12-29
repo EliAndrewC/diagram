@@ -1,4 +1,4 @@
-// THE GM'S QUESTIONS AT HIS PROMPT AND AT THE STOP (`l7r_records::gm_questions`, the one list). A question said to him once was forgotten when
+// THE GM'S QUESTIONS AT HIS PROMPT AND AT THE STOP (`karo_records::gm_questions`, the one list). A question said to him once was forgotten when
 // he missed it, and one he had answered stood open because nothing tied his message to it. So:
 //
 // - At his message the prompt hook hands the session the questions its answer must carry: the whole open list where he is back after hours
@@ -9,12 +9,12 @@
 
 use std::path::Path;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::iso::{epoch, now, utc};
-use l7r_os::session::Session;
-use l7r_records::gm_questions::{self as list, Level, Question, Status, Turn};
-use l7r_text::regex::Lazy;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::iso::{epoch, now, utc};
+use karo_os::session::Session;
+use karo_records::gm_questions::{self as list, Level, Question, Status, Turn};
+use karo_text::regex::Lazy;
 
 use super::{get, gm_last_at, message_key, promise, re, read_state, refuse_stop, write_fields};
 
@@ -39,7 +39,7 @@ static RETURN: Lazy = Lazy::new(
 );
 
 fn knob(name: &str, default: f64) -> f64 {
-    l7r_text::env::opt(name)
+    karo_text::env::opt(name)
         .and_then(|v| v.parse().ok())
         .unwrap_or(default)
 }
@@ -67,8 +67,8 @@ fn turn(clone: &Path, since: f64, now: f64) -> Turn {
         back: !get(&state, BACK).is_empty(),
         since,
         now,
-        back_s: knob("L7R_GM_BACK_S", list::BACK_S),
-        urgent_s: knob("L7R_GM_URGENT_S", list::URGENT_S),
+        back_s: knob("KARO_GM_BACK_S", list::BACK_S),
+        urgent_s: knob("KARO_GM_URGENT_S", list::URGENT_S),
     }
 }
 
@@ -132,7 +132,7 @@ pub(super) fn note(
         }
         return None;
     }
-    let common = l7r_text::layout::common_dir(clone)?;
+    let common = karo_text::layout::common_dir(clone)?;
     // a list that cannot be written is read as it stands; the commands that write it say why
     let _ = list::sync(clone);
     let open = list::open(clone);
@@ -177,7 +177,7 @@ pub(super) fn note(
 // PROCESS: GM_REVIEW_AFTER_LANDING.said_until_answered
 // PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes
 pub(super) fn stop(event: &Event, session: &Session, clone: &Path, at: f64) -> Vec<Answer> {
-    let Some(common) = l7r_text::layout::common_dir(clone) else {
+    let Some(common) = karo_text::layout::common_dir(clone) else {
         return Vec::new();
     };
     let _ = list::sync(clone);

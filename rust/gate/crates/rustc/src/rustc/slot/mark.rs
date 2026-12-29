@@ -37,7 +37,7 @@ use std::os::unix::io::AsRawFd as _;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
+use karo_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::json;
 
 use super::super::{shown, World};

@@ -11,7 +11,7 @@
 // its report rather than living through compactions as the session does.
 //
 // The escape: `SCRATCH_READ_OK="<reason>" true` in any Bash command opens a permit of the guard's `PERMIT_SECONDS` for the Read
-// tool (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`l7r-scratch-read-permit.json`); bare it is
+// tool (an image, which only Read shows), kept apart from `COORDINATOR_EDIT_OK`'s (`karo-scratch-read-permit.json`); bare it is
 // refused. Both are recorded as `coordinator` in the guard log, the reason as `passed`: it only opens the permit, and each Read
 // the permit passes is the escape recorded (`scratch-permit`).
 
@@ -20,12 +20,12 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{common_of, PERMIT_SECONDS};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::Answer;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::Answer;
 
 pub(super) const TOKEN: &str = "SCRATCH_READ_OK";
-pub(super) const PERMIT_FILE: &str = "l7r-scratch-read-permit.json";
+pub(super) const PERMIT_FILE: &str = "karo-scratch-read-permit.json";
 
 // Whether `path` is a file under a Claude scratchpad: `/tmp/claude-<uid>/<project>/<session>/scratchpad/<file>`, by whole components.
 pub(super) fn scratch(path: &str) -> bool {
@@ -100,7 +100,7 @@ pub(super) fn escape(
     match escape_or_refuse(cmd, TOKEN) {
         Escape::Escaped(why) => {
             let store = common_of(clone).join(PERMIT_FILE);
-            let _ = l7r_os::file_swap::put(
+            let _ = karo_os::file_swap::put(
                 &store,
                 format!("{}\n", json!({"at": at, "reason": why})).as_bytes(),
             );

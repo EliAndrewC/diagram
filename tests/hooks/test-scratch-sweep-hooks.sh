@@ -6,12 +6,12 @@
 # Run: tests/hooks/test-scratch-sweep-hooks.sh   (exit 0 = all green). It was test-disk-floor.sh, on no roster, until 496 T31.
 #
 # The cache is a fixture (SCRATCH_SWEEP_CARGO, SCRATCH_SWEEP_CLONES), so the refusal's walk reads it and not the real one; the floor is
-# set past any disk (L7R_DISK_FLOOR_GB) to refuse, and to 0 to pass.
+# set past any disk (KARO_DISK_FLOOR_GB) to refuse, and to 0 to pass.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 ROOT="$(cd "$HERE/../.." && pwd)"
-GUARD="$ROOT/scripts/hooks/l7r-guard.sh"
+GUARD="$ROOT/scripts/hooks/karo-guard.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
@@ -28,23 +28,23 @@ dead() { # the dead tree's build directory: its dep-info names a tree that is go
 dead
 # a stand-in process table (SCRATCH_SWEEP_PROC): no build runs in it unless a case plants one, whatever runs on the machine
 mkdir -p "$T/proc/1"; echo bash > "$T/proc/1/comm"
-export SCRATCH_SWEEP_PROC="$T/proc" SCRATCH_SWEEP_CARGO="$T/cargo" SCRATCH_SWEEP_CLONES="$T/clones" SCRATCH_SWEEP_MIRROR="$T/diagram" SCRATCH_SWEEP_STATE="$T/state"
+export SCRATCH_SWEEP_PROC="$T/proc" SCRATCH_SWEEP_CARGO="$T/cargo" SCRATCH_SWEEP_CLONES="$T/clones" SCRATCH_SWEEP_MIRROR="$T/karo" SCRATCH_SWEEP_STATE="$T/state"
 # THE OUTER MAKE'S STATE LEFT BEHIND (496 T31): under `make done DISK_OK=...` its hooks-test hands DISK_OK to the makes below through
 # MAKEFLAGS, the floor is skipped, and case 2 would run the whole gate again inside itself
 unset DISK_OK MAKEFLAGS MFLAGS MAKEOVERRIDES MAKELEVEL
 # THIS TREE'S GUARD, BUILT BEFORE THE CASES (496 T31): with a build limit set the launcher answers from this tree, never develop's copy
 # (477 T361), and waits for the build - at its own 45 s limit a run queued behind other trees' builds went on with the old binary
-export L7R_GUARD_BUILD_SECS=600
+export KARO_GUARD_BUILD_SECS=600
 
 echo "1. below the floor the guard refuses, naming the space, the targets and the command"
 # Asserts GATE_ASKS_FREE_DISK.asked_first.
 # Asserts GATE_ASKS_FREE_DISK.refusal_says_what_to_clear.
-out=$(L7R_DISK_FLOOR_GB=1000000000 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
+out=$(KARO_DISK_FLOOR_GB=1000000000 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
 [ "$rc" = 1 ] && ok "refused (exit 1)" || no "refused" "exit $rc: $out"
 for want in "REFUSED: " "below the 1000000000.0 GB floor" "live-clone  (a live tree's" "gone-trial  (no live tree's" "make cache-clean frees" 'DISK_OK="<reason: 2+ words, 8+ characters>"'; do
   case $out in *"$want"*) ok "names: $want" ;; *) no "names: $want" "$out" ;; esac
 done
-out=$(L7R_DISK_FLOOR_GB=0 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
+out=$(KARO_DISK_FLOOR_GB=0 "$GUARD" --scratch-sweep floor </dev/null 2>&1); rc=$?
 [ "$rc" = 0 ] && [ -z "$out" ] && ok "above the floor: silent, exit 0" || no "above the floor" "exit $rc: $out"
 
 echo "2. make done and make land stop at the floor before anything else runs"
@@ -54,7 +54,7 @@ for target in "done" "land F=451 T=T0"; do
   awk -v t="${target%% *}:" '$1 == t { r = 1; next } !/^\t/ { r = 0 } r && /^\t\$\(DISK_FLOOR\)$/ { f = 1 } END { exit !f }' <(makefile_text "$ROOT") \
     || { no "make $target refused at the floor" "its recipe has no \$(DISK_FLOOR) line"; continue; }
   # shellcheck disable=SC2086 # the target and its arguments, word-split on purpose
-  out=$(L7R_DISK_FLOOR_GB=1000000000 make -C "$ROOT" --no-print-directory $target </dev/null 2>&1); rc=$?
+  out=$(KARO_DISK_FLOOR_GB=1000000000 make -C "$ROOT" --no-print-directory $target </dev/null 2>&1); rc=$?
   case $out in
     *"REFUSED: "*"below the 1000000000.0 GB floor"*) [ "$rc" != 0 ] && ok "make $target refused at the floor" || no "make $target" "exit 0" ;;
     *) no "make $target refused at the floor" "exit $rc: $(printf '%s' "$out" | head -5)" ;;

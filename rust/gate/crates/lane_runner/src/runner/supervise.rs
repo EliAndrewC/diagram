@@ -1,11 +1,11 @@
-// A dead runner is started again by its supervisor: one parent process for each of the two runners, `l7r-gate lane --supervise
+// A dead runner is started again by its supervisor: one parent process for each of the two runners, `karo-gate lane --supervise
 // <lane|check> <launcher> <common>`, which [`super::start`] and [`super::check::start`] spawn through `setsid` in place of the
 // runner. The supervisor spawns the runner's own words as its child and waits on it. The words are unchanged so that the stall
 // watchdog still knows the runner by them, and the child has a process group of its own so that `NOW=1`, which kills the runner's
 // group, does not kill the supervisor with it.
 //
 // The supervisor never takes the runner's lock, which tells whether the runner lives. It holds one of its own,
-// `l7r-lane/supervise-<lane|check>.lock` ([`lock_path`]). `make lane-wait` writes no line about a dead runner while that lock is
+// `karo-lane/supervise-<lane|check>.lock` ([`lock_path`]). `make lane-wait` writes no line about a dead runner while that lock is
 // held, so a restart and a death never both wake the session. A supervisor that finds the lock taken as it starts, by an older one
 // waiting out its grace, runs its child all the same and waits for the lock when the child ends. The older one sees another runner
 // hold the runner's lock and ends.
@@ -38,9 +38,9 @@ use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane_facts::runner::holder_at;
-use l7r_os::tool::flock_within;
+use karo_gate_core::Reply;
+use karo_lane_facts::runner::holder_at;
+use karo_os::tool::flock_within;
 use serde_json::{json, Value};
 
 use super::{reply, Clock, HELD, START_WAIT_S};
@@ -83,7 +83,7 @@ pub struct Limits {
 // A grace that is no number.
 // PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped
 pub fn limits(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Limits, String> {
-    use l7r_lane::tiers::{seconds, whole, RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
+    use karo_lane::tiers::{seconds, whole, RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
     let grace = super::knob(env, "LANE_DEAD_GRACE_S", crate::locks::DEAD_GRACE_S)?;
     #[expect(
         clippy::cast_precision_loss,
@@ -153,7 +153,7 @@ pub fn recent(own: &[Value], which: Which, now: f64, window_s: f64) -> Vec<&Valu
         .filter(|l| {
             l["utc"]
                 .as_str()
-                .and_then(l7r_os::iso::parse)
+                .and_then(karo_os::iso::parse)
                 .is_some_and(|t| now - t < window_s)
         })
         .collect()
@@ -168,7 +168,7 @@ pub fn lane_work(common: &Path) -> Option<String> {
     if let Some(b) = log::batches(&lane).pop().filter(log::Batch::open) {
         // A batch stopped because it had run red too often or for too long, or because its next attempt would only repeat a refused
         // one, is the session's to answer: a restarted runner would stop on it at once.
-        return l7r_gate_lane_batch::run::stopped_before(&lane, &b.id)
+        return karo_gate_lane_batch::run::stopped_before(&lane, &b.id)
             .is_none()
             .then(|| format!("batch {} open", b.id));
     }
@@ -176,7 +176,7 @@ pub fn lane_work(common: &Path) -> Option<String> {
     if !waiting.is_empty() {
         return Some(format!("{} hand-in(s) waiting", waiting.len()));
     }
-    let out = l7r_gate_core::spawn::output(
+    let out = karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
@@ -202,7 +202,7 @@ pub fn check_work(common: &Path) -> Option<String> {
     if changes > 0 {
         return Some(format!("{changes} change(s) on staging not promoted"));
     }
-    let starts = l7r_lane::lane_wake::promotion_dispatches(common);
+    let starts = karo_lane::lane_wake::promotion_dispatches(common);
     starts.then(|| "the pool's builders are its to start".to_owned())
 }
 
@@ -295,7 +295,7 @@ fn spawn_and_wait(words: &[String]) -> Result<u32, String> {
     Ok(pid)
 }
 
-// `l7r-gate lane --supervise <which> <launcher> <common>`: the supervisor itself. Exit 0 where it ended; 1 where its first child
+// `karo-gate lane --supervise <which> <launcher> <common>`: the supervisor itself. Exit 0 where it ended; 1 where its first child
 // could not be spawned or a line not written; 2 where a knob is no number.
 #[must_use]
 pub fn supervise_cli(

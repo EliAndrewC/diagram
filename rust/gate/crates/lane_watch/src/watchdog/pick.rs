@@ -67,7 +67,7 @@ struct Seen {
 // or written starts every pick again, so that one is said late and never early.
 #[must_use]
 pub fn offered(common: &Path, picks: &[String], now: f64, bound: f64) -> BTreeMap<String, f64> {
-    let file = l7r_text::names::lane_dir(common).join(FILE);
+    let file = karo_text::names::lane_dir(common).join(FILE);
     let text = std::fs::read_to_string(&file).unwrap_or_default();
     let mut seen: BTreeMap<String, Seen> = serde_json::from_str(&text).unwrap_or_default();
     seen.retain(|_, s| (0.0..bound).contains(&(now - s.last)));

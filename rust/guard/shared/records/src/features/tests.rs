@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::*;
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool::ask;
+use karo_os::tempdir::TempDir;
+use karo_os::tool::ask;
 
 // Where the vocabulary stands in a tree.
 const VOCAB_AT: &str = ".tooling/affects.json";
@@ -21,7 +21,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 fn repo(tag: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(&format!("guard-features-{tag}"));
     let at = d.canonicalize().unwrap();
-    assert!(l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
+    assert!(karo_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
     (d, at)
 }
 
@@ -160,7 +160,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
             "every task ticked; no GM row to review".to_owned(),
         )
     };
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &d,
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431) [lands-open]\n",
     );
@@ -170,12 +170,12 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     put(&d, "gm-review.jsonl", "{\"row\": 1, \"reviewed\": 1}\n\n");
     assert_eq!(pending(&d), want());
     // the ticked tasks archived, the GM's box left in tasks.md
-    l7r_os::testkit::tasks::put(&d, "- [ ] GM review (make gm-reviewed F=431)\n");
+    karo_os::testkit::tasks::put(&d, "- [ ] GM review (make gm-reviewed F=431)\n");
     put(&d, "tasks-done.md", "# done\n\n- [x] T01 a\n");
     assert_eq!(pending(&d), want());
     // the box twice is no more to do than the box once
     let twice = "- [ ] GM review (make gm-reviewed F=431)\n- [ ] GM review\n";
-    l7r_os::testkit::tasks::put(&d, twice);
+    karo_os::testkit::tasks::put(&d, twice);
     assert_eq!(pending(&d), want());
     assert_eq!(
         gm_boxes_ticked(twice),
@@ -200,13 +200,13 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     std::fs::remove_file(d.join("gm-review.jsonl")).unwrap();
     assert_eq!(pending(&d).1, "every task ticked");
     // a task beside the GM's box is still work
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &d,
         "- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=431)\n",
     );
     assert_eq!(state(&d).unwrap(), "in progress");
     // one open box that is not the GM's, no row: in progress
-    l7r_os::testkit::tasks::put(&d, "- [ ] T02 b\n");
+    karo_os::testkit::tasks::put(&d, "- [ ] T02 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     assert!(gm_box_open("- [ ] GM review\n"));
     assert!(!gm_box_open(
@@ -224,7 +224,7 @@ fn a_feature_with_no_task_but_the_gms_box_stays_filed() {
     put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
     for mark in [" ", "x", "X"] {
         let text = format!("# Tasks\n\n- [{mark}] GM review (make gm-reviewed F=432)\n");
-        l7r_os::testkit::tasks::put(&d, &text);
+        karo_os::testkit::tasks::put(&d, &text);
         assert!(gm_box_alone(&text) && gm_box_alone(&text.repeat(2)));
         assert_eq!(state(&d).unwrap(), "filed");
     }
@@ -257,7 +257,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         (f.state, f.why)
     };
     let said = |state: &str, why: &str| (state.to_owned(), why.to_owned());
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &d,
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385) [lands-open]\n",
     );
@@ -277,7 +277,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         read(&d),
         said(
             "in progress",
-            "owes 1 implementation-check entry (l7r-gate close-check specs/open/features/385-x)"
+            "owes 1 implementation-check entry (karo-gate close-check specs/open/features/385-x)"
         )
     );
     assert_eq!(state(&d).unwrap(), "in progress");
@@ -288,13 +288,13 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         read(&d),
         said(
             "in progress",
-            "owes 3 implementation-check entries, 1 other close-check reason (l7r-gate close-check specs/open/features/385-x)"
+            "owes 3 implementation-check entries, 1 other close-check reason (karo-gate close-check specs/open/features/385-x)"
         )
     );
     put(&d, "close-owed", "385-x has no report.md\n");
     assert_eq!(
         read(&d).1,
-        "owes 1 other close-check reason (l7r-gate close-check specs/open/features/385-x)"
+        "owes 1 other close-check reason (karo-gate close-check specs/open/features/385-x)"
     );
     // a check that raises closes nothing
     put(&d, "close-owed", "raise");
@@ -302,13 +302,13 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         read(&d),
         said(
             "in progress",
-            "its close check raised: impl_check.missing raised (l7r-gate close-check specs/open/features/385-x)"
+            "its close check raised: impl_check.missing raised (karo-gate close-check specs/open/features/385-x)"
         )
     );
     // every task ticked, or an unreviewed row: the check is not this rule's to ask
-    l7r_os::testkit::tasks::put(&d, "- [x] T01 a\n- [x] GM review\n");
+    karo_os::testkit::tasks::put(&d, "- [x] T01 a\n- [x] GM review\n");
     assert_eq!(read(&d), said("closed", "every task ticked"));
-    l7r_os::testkit::tasks::put(&d, "- [x] T01 a\n- [ ] GM review\n");
+    karo_os::testkit::tasks::put(&d, "- [x] T01 a\n- [ ] GM review\n");
     put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
     assert_eq!(read(&d).0, "done - GM review pending");
 }
@@ -319,18 +319,18 @@ fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     let d = at.join("specs/open/features/9-x");
     std::fs::create_dir_all(&d).unwrap();
     assert_eq!(state(&d).unwrap(), "filed");
-    l7r_os::testkit::tasks::put(&d, "- [ ] T9001 a\n  - [x] nested\n");
+    karo_os::testkit::tasks::put(&d, "- [ ] T9001 a\n  - [x] nested\n");
     assert_eq!(state(&d).unwrap(), "planned");
-    l7r_os::testkit::tasks::put(&d, "- [X] T9001 a\n- [ ] T9002 b\n- [ ] T9003 c\n");
+    karo_os::testkit::tasks::put(&d, "- [X] T9001 a\n- [ ] T9002 b\n- [ ] T9003 c\n");
     assert_eq!(state(&d).unwrap(), "in progress");
-    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n");
+    karo_os::testkit::tasks::put(&d, "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
-    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n- [ ] T9002 b\n");
+    karo_os::testkit::tasks::put(&d, "- [x] T9001 a\n- [ ] T9002 b\n");
     assert_eq!(state(&d).unwrap(), "in progress");
     put(&d, "gm-review.jsonl", "{\"reviewed\": 1}\n\n{\"row\": 1}\n");
     // a row waits for the GM, but the one open box is a work task: only with his box as the one open is his review what is left
     assert_eq!(state(&d).unwrap(), "in progress");
-    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n- [ ] GM review\n");
+    karo_os::testkit::tasks::put(&d, "- [x] T9001 a\n- [ ] GM review\n");
     let f = feature(&d, &vocab()).unwrap();
     assert_eq!(
         (f.state.as_str(), f.why.as_str()),
@@ -417,7 +417,7 @@ fn the_active_task_is_the_marks_when_it_names_this_feature() {
 
 // `git <args>` in `at`, its stdout; the test fails where git does.
 fn git(at: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out
 }
@@ -428,10 +428,10 @@ fn edited(at: &Path, tree: &Path, feature: &str, task: &str, rel: &str) {
         .trim()
         .parse()
         .unwrap();
-    let (y, m, d, h, mi, sec) = l7r_os::log::civil(secs);
+    let (y, m, d, h, mi, sec) = karo_os::log::civil(secs);
     let line = json!({"ev": "PostToolUse", "cat": "edit", "task": task,
         "t": format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{sec:02}.500Z"), "path": tree.join(rel).to_string_lossy()});
-    let log = at.join(format!(".git/l7r-events/{feature}.jsonl"));
+    let log = at.join(format!(".git/karo-events/{feature}.jsonl"));
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     text.push_str(&serde_json::to_string(&line).unwrap());
@@ -475,19 +475,19 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     let (_d, at) = repo("holding-told");
     let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
-    l7r_os::testkit::tasks::put(&d, "- [ ] T7701 the open one\n");
+    karo_os::testkit::tasks::put(&d, "- [ ] T7701 the open one\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     mark(&at, &at, "007-x", "T7701", "2026-11-25T10:00:00Z");
-    l7r_text::env::set("SPECIFY_FEATURE", "008-y");
-    l7r_text::env::set("L7R_LAND_READY", "T9 008-y:T7703 0070-x:T7703");
+    karo_text::env::set("SPECIFY_FEATURE", "008-y");
+    karo_text::env::set("KARO_LAND_READY", "T9 008-y:T7703 0070-x:T7703");
     assert_eq!(holding(&d).unwrap().len(), 1);
-    l7r_text::env::set("L7R_LAND_READY", "T9 007-x:T7703");
+    karo_text::env::set("KARO_LAND_READY", "T9 007-x:T7703");
     assert!(holding(&d).unwrap().is_empty());
     assert!(holding_with(&d, "").unwrap().is_empty());
-    l7r_text::env::unset("L7R_LAND_READY");
-    l7r_text::env::unset("SPECIFY_FEATURE");
+    karo_text::env::unset("KARO_LAND_READY");
+    karo_text::env::unset("SPECIFY_FEATURE");
 }
 
 // This tree's STARTED task holds its push whatever the delta carries, another worktree's holds it only where the push carries a
@@ -499,16 +499,16 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
     assert!(holding(&d).unwrap().is_empty());
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &d,
         "- [ ] T7701 the open one\n- [ ] T7707 the other tree's\n",
     );
     // finished tasks, one with a research box of its own file left open: a task is open or finished whole
-    l7r_os::testkit::tasks::add(
+    karo_os::testkit::tasks::add(
         &d,
         "- [x] T7702 finished\n- [x] T7703 finished\n- [x] T7704 finished\n",
     );
-    let closed = l7r_os::testkit::tasks::path(&d, "T7702", false);
+    let closed = karo_os::testkit::tasks::path(&d, "T7702", false);
     let text = std::fs::read_to_string(&closed).unwrap();
     std::fs::write(&closed, format!("{text}\n      - [ ] research pass\n")).unwrap();
     git(&at, &["add", "-A"]);
@@ -526,26 +526,26 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     // ...and with its edit of a file the delta carries, held the same way
     edited(&at, &at, "007-x", "T7701", "a.rs");
     assert_eq!(holding(&d).unwrap(), own);
-    l7r_text::env::set("L7R_LAND_TICKS", "T7700 T7701");
-    l7r_text::env::set("SPECIFY_FEATURE", "007-x");
+    karo_text::env::set("KARO_LAND_TICKS", "T7700 T7701");
+    karo_text::env::set("SPECIFY_FEATURE", "007-x");
     assert!(holding(&d).unwrap().is_empty());
-    l7r_text::env::unset("SPECIFY_FEATURE");
-    l7r_text::env::unset("L7R_LAND_TICKS");
+    karo_text::env::unset("SPECIFY_FEATURE");
+    karo_text::env::unset("KARO_LAND_TICKS");
     // a landing of another task is held by it, unless the landing ruled every task it ticks ready beside it
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
-    l7r_text::env::set("L7R_LAND_READY", "T7703");
+    karo_text::env::set("KARO_LAND_READY", "T7703");
     // the ruling exempts the LANDED feature's hold alone (`SPECIFY_FEATURE`, which make land exports beside it): another feature's
     // ready landing, or one naming no feature, is held by this one's started task
-    l7r_text::env::set("SPECIFY_FEATURE", "008-y");
+    karo_text::env::set("SPECIFY_FEATURE", "008-y");
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
-    l7r_text::env::unset("SPECIFY_FEATURE");
+    karo_text::env::unset("SPECIFY_FEATURE");
     assert_eq!(holding_with(&d, "T7703").unwrap().len(), 1);
-    l7r_text::env::set("SPECIFY_FEATURE", "007-x");
+    karo_text::env::set("SPECIFY_FEATURE", "007-x");
     assert!(holding_with(&d, "T7703").unwrap().is_empty());
     assert_eq!(holding_with(&d, "T7703 T7704").unwrap().len(), 1);
     assert_eq!(holding_with(&d, "").unwrap().len(), 1);
-    l7r_text::env::unset("L7R_LAND_READY");
-    l7r_text::env::unset("SPECIFY_FEATURE");
+    karo_text::env::unset("KARO_LAND_READY");
+    karo_text::env::unset("SPECIFY_FEATURE");
     // a finished task holds nothing, an open box in its file or none, nor does one with no file
     for task in ["T7702", "T7703", "T7799"] {
         marks::remove(&at.join(".git"), "007-x", &["T7701".to_owned()]);
@@ -601,13 +601,13 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert_eq!(holding(&d).unwrap().len(), 1);
     std::fs::remove_file(bare).unwrap();
     let e = at.join("specs/open/features/000-y");
-    l7r_os::testkit::tasks::put(&e, "- [ ] T7705 x\n");
+    karo_os::testkit::tasks::put(&e, "- [ ] T7705 x\n");
     mark(&at, &at, "000-y", "T7705", "2026-11-25T13:00:00Z");
     edited(&at, &at, "000-y", "T7705", "b.rs");
     assert!(holding(&e).unwrap()[0].ends_with("F=0 T=T7705"));
 }
 
-// A landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside `L7R_LAND_TICKS`), so feature
+// A landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside `KARO_LAND_TICKS`), so feature
 // 008's landing of T7708 leaves feature 007's started T7708 holding; a push naming no feature exempts none.
 #[test]
 fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
@@ -617,25 +617,25 @@ fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
         at.join("specs/open/features/007-x"),
         at.join("specs/open/features/008-y"),
     );
-    l7r_os::testkit::tasks::put(&seven, "- [ ] T7708 seven's\n");
-    l7r_os::testkit::tasks::put(&eight, "- [ ] T7708 eight's\n");
+    karo_os::testkit::tasks::put(&seven, "- [ ] T7708 seven's\n");
+    karo_os::testkit::tasks::put(&eight, "- [ ] T7708 eight's\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     mark(&at, &at, "007-x", "T7708", "2026-11-27T10:00:00Z");
     mark(&at, &at, "008-y", "T7708", "2026-11-27T10:00:01Z");
-    l7r_text::env::set("L7R_LAND_TICKS", "T7708");
-    l7r_text::env::set("SPECIFY_FEATURE", "008-y");
+    karo_text::env::set("KARO_LAND_TICKS", "T7708");
+    karo_text::env::set("SPECIFY_FEATURE", "008-y");
     let held = (
         holding(&seven).unwrap().len(),
         holding(&eight).unwrap().len(),
     );
-    l7r_text::env::unset("SPECIFY_FEATURE");
+    karo_text::env::unset("SPECIFY_FEATURE");
     let unnamed = (
         holding(&seven).unwrap().len(),
         holding(&eight).unwrap().len(),
     );
-    l7r_text::env::unset("L7R_LAND_TICKS");
+    karo_text::env::unset("KARO_LAND_TICKS");
     assert_eq!((held, unnamed), ((1, 0), (1, 1)));
     // in process: the ticks handed in are the named feature's, and `holding_with` the directory's own
     assert_eq!(holding_for(&seven, "T7708", "008-y").unwrap().len(), 1);
@@ -669,9 +669,9 @@ fn a_started_standalone_task_holds_as_a_features_does() {
     assert_eq!(holding(&d).unwrap().len(), 1);
     put(&d, "S2.md", &own("S2"));
     assert!(holding_with(&d, "S2").unwrap().is_empty());
-    l7r_text::env::set("L7R_LAND_READY", "standalone-tasks:S3");
+    karo_text::env::set("KARO_LAND_READY", "standalone-tasks:S3");
     assert!(holding(&d).unwrap().is_empty());
-    l7r_text::env::unset("L7R_LAND_READY");
+    karo_text::env::unset("KARO_LAND_READY");
     // S3, started in another tree
     let other = at.join("other");
     let there = other.to_string_lossy().into_owned();
@@ -696,7 +696,7 @@ fn every_feature_directory_is_read_in_name_order() {
     let (_d, at) = repo("features");
     assert!(features(&at.join("specs")).unwrap().is_empty());
     put(&at, "specs/open/features/2-b/spec.md", "# B\n");
-    l7r_os::testkit::tasks::put(&at.join("specs/open/features/1-a"), "- [ ] T1 x\n");
+    karo_os::testkit::tasks::put(&at.join("specs/open/features/1-a"), "- [ ] T1 x\n");
     put(&at, "specs/README", "a file\n");
     let names: Vec<String> = features(&at.join("specs"))
         .unwrap()
@@ -719,7 +719,7 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
     // `state` reads the vocabulary first and fails on a broken one
     let (_d, at) = repo("state-vocab");
     let d = at.join("specs/open/features/9-x");
-    l7r_os::testkit::tasks::put(&d, "- [x] T9001 a\n");
+    karo_os::testkit::tasks::put(&d, "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
     put(&at, VOCAB_AT, "not json");
     assert!(state(&d).unwrap_err().contains("JSONDecodeError"));
@@ -731,13 +731,13 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
 #[test]
 fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     let outside = TempDir::new("guard-features-no-repo");
-    l7r_os::testkit::tasks::put(&outside.join("specs/open/features/7-x"), "- [ ] T1 x\n");
+    karo_os::testkit::tasks::put(&outside.join("specs/open/features/7-x"), "- [ ] T1 x\n");
     assert!(holding(&outside.join("specs/open/features/7-x"))
         .unwrap()
         .is_empty());
     let (_d, at) = repo("hold-no-delta");
     let d = at.join("specs/open/features/7-x");
-    l7r_os::testkit::tasks::put(&at.join("specs/open/features/7-x"), "- [ ] T1 x\n");
+    karo_os::testkit::tasks::put(&at.join("specs/open/features/7-x"), "- [ ] T1 x\n");
     let other = at.join("other");
     // a worktree that still stands: a mark of a tree gone would hold nothing before the delta is asked
     let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
@@ -833,7 +833,7 @@ fn another_tree_s_edit_holds_past_develop_and_not_on_it() {
     let (_d, at) = repo("holding-landing");
     let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
-    l7r_os::testkit::tasks::put(&d, "- [ ] T7709 another tree's\n");
+    karo_os::testkit::tasks::put(&d, "- [ ] T7709 another tree's\n");
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);

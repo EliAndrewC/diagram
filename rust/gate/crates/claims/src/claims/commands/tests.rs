@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{backfill_sections, path_text};
 use crate::claims::tests::{claims, commit_as_origin, fixture, fixture_with, record_all};
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 fn index(root: &Path) -> Value {
     serde_json::from_str(
@@ -378,7 +378,7 @@ fn a_re_check_is_refused_on_a_page_or_a_context_it_cannot_name() {
 
 // The backfills' tree: the fixture, every claim recorded. Each test of it builds its own, to keep each under the tenth of a
 // second a test may take.
-fn backfilled(tag: &str) -> l7r_os::tempdir::TempDir {
+fn backfilled(tag: &str) -> karo_os::tempdir::TempDir {
     let root = fixture(tag);
     record_all(&root);
     root
@@ -490,7 +490,7 @@ fn the_triage_clears_what_a_page_move_alone_owes_and_bundles_the_rest() {
 
 // The triage's tree: every claim recorded on `origin/main`. Each test of it builds its own, to keep each under the tenth of a
 // second a test may take.
-fn recorded(tag: &str) -> l7r_os::tempdir::TempDir {
+fn recorded(tag: &str) -> karo_os::tempdir::TempDir {
     let root = fixture(tag);
     record_all(&root);
     commit_as_origin(&root, "recorded");
@@ -499,7 +499,7 @@ fn recorded(tag: &str) -> l7r_os::tempdir::TempDir {
 
 // [`recorded`] with three Rust claims' code and a procedure section changed: a list item rewritten in words the `wall height`
 // claim repeats, and the walls' own sentence in words no claim does, so that the tool clears the `walls` claim.
-fn changed(tag: &str) -> l7r_os::tempdir::TempDir {
+fn changed(tag: &str) -> karo_os::tempdir::TempDir {
     let root = recorded(tag);
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
     std::fs::write(
@@ -640,7 +640,7 @@ fn a_triage_reply_the_parser_cannot_read_is_refused_and_clears_nothing() {
 #[test]
 fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
     // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
-    use l7r_gate_core::build::with;
+    use karo_gate_core::build::with;
     let root = changed("claims-cmd-triaged-build");
     let to = triaged(&root);
     let key = "map-data/buildings/drawing.md::Walls#wall height";
@@ -669,7 +669,7 @@ fn a_triage_clear_by_a_mixed_build_is_owed_again_in_a_landing_alone() {
 #[test]
 fn a_triage_clear_by_a_build_of_landed_code_names_no_build() {
     // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
-    use l7r_gate_core::build::with;
+    use karo_gate_core::build::with;
     let root = changed("claims-cmd-triaged-clean");
     let key = "map-data/buildings/drawing.md::Walls#wall height";
     let to = triaged(&root);
@@ -690,7 +690,7 @@ fn a_triage_clear_by_a_build_of_landed_code_names_no_build() {
 // landing's own answer.
 #[test]
 fn a_triage_clear_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
-    use l7r_gate_core::build::with;
+    use karo_gate_core::build::with;
     let root = changed("claims-cmd-triaged-own");
     let to = triaged(&root);
     let key = "map-data/buildings/drawing.md::Walls#wall height";
@@ -827,8 +827,8 @@ mod noted;
 #[test]
 fn a_triage_s_records_are_read_as_documents() {
     use crate::claims::{index, triage::kept};
-    use l7r_gate_comments::comment_form::only::comments_only;
-    use l7r_gate_process_claims::process;
+    use karo_gate_comments::comment_form::only::comments_only;
+    use karo_gate_process_claims::process;
     for path in [
         index::INDEX,
         index::STORE,

@@ -126,7 +126,7 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
     ] {
         assert_eq!(hows(cmd), want, "{cmd}");
     }
-    std::fs::create_dir_all(format!("{m}/l7r")).unwrap();
+    std::fs::create_dir_all(format!("{m}/karo")).unwrap();
     std::fs::create_dir_all(format!("{m}/sub")).unwrap();
     for (f, body) in [
         ("w.py", "open('o', 'w')\n"),
@@ -136,7 +136,7 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
         std::fs::write(format!("{m}/{f}"), body).unwrap();
     }
     for (cmd, want) in [
-        ("python3 - <<'PY'\nimport l7r\nPY", &["shell"][..]),
+        ("python3 - <<'PY'\nimport karo\nPY", &["shell"][..]),
         ("cat w.py | python3", &["shell"]),
         ("cat r.py | python3 -", &[]),
         ("cat -- r.py | python3", &[]),

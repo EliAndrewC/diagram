@@ -19,7 +19,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "the Stop's background idle check, l7r-guard --idle-check (rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs)"
+      "what": "the Stop's background idle check, karo-guard --idle-check (rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs)"
     }
   ],
   "self_assessment": [

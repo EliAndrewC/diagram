@@ -40,11 +40,11 @@ fn landing(t0: f64, t1: f64) -> Batch {
 #[test]
 fn the_builder_places_are_the_recorded_count_else_the_pool_s() {
     assert_eq!(cap_of(None), CAP);
-    assert_eq!(CAP, l7r_lane::builder_auto::BUILDERS);
+    assert_eq!(CAP, karo_lane::builder_auto::BUILDERS);
     // the clone's recorded count (`make builders-set`)
-    let t = l7r_os::tempdir::TempDir::new("cross-cap-recorded");
+    let t = karo_os::tempdir::TempDir::new("cross-cap-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
-    l7r_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "5"}}"#);
+    karo_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "5"}}"#);
     assert_eq!(cap_of(Some(t.path())), 5);
 }
 

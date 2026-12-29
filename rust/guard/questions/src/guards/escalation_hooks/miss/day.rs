@@ -5,9 +5,9 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::Reply;
-use l7r_lane::owed_due::stamp;
+use karo_base::state::field;
+use karo_hooks::protocol::Reply;
+use karo_lane::owed_due::stamp;
 use serde_json::{json, Value};
 
 use super::super::owed::{dir, no, now, ok, record, rows, write_rows};
@@ -19,7 +19,7 @@ const LEFT_DAYS: u64 = 2;
 
 // The pages' folder, and in it the name of the page the session was not told of yet.
 fn pages(common: &Path) -> PathBuf {
-    common.join("l7r-question-misses")
+    common.join("karo-question-misses")
 }
 
 const UNSAID: &str = "unsaid";
@@ -91,7 +91,7 @@ fn page(all: &[Value], since: &str, notes: &[String]) -> String {
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
 pub(super) fn close(clone: &Path, since: &str, failed: &str) -> Reply {
     let refused = |why: &str| no(&format!("make question-day: {why}"));
-    if l7r_os::iso::parse(since).is_none() {
+    if karo_os::iso::parse(since).is_none() {
         return refused(&format!(
             "SINCE=\"{since}\" is no time, as 2026-12-26T02:00:00Z"
         ));
@@ -112,7 +112,7 @@ pub(super) fn close(clone: &Path, since: &str, failed: &str) -> Reply {
     }
     let common = dir(clone);
     let at = pages(&common).join(format!("{}.md", stamp(now()).replace(':', "")));
-    let put = |path: &Path, text: &str| l7r_os::file_swap::put(path, text.as_bytes()).is_ok();
+    let put = |path: &Path, text: &str| karo_os::file_swap::put(path, text.as_bytes()).is_ok();
     let made = std::fs::create_dir_all(pages(&common)).is_ok();
     let shown = at.display().to_string();
     if !(made && put(&at, &page(&all, since, &notes)) && put(&pages(&common).join(UNSAID), &shown))

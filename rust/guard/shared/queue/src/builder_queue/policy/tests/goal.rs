@@ -5,7 +5,7 @@ use super::*;
 use crate::builder_queue::policy::designated::standing;
 use crate::builder_queue::policy::goal::{open_to, serving, words};
 use crate::builder_queue::policy::on_main::{At, Owed};
-use l7r_lane::pool_hold::designated::Goal;
+use karo_lane::pool_hold::designated::Goal;
 
 fn own(clone: &Path, name: &str, header: &str) {
     let id = name.trim_end_matches(".md");

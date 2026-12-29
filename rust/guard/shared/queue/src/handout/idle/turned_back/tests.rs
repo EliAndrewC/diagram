@@ -1,14 +1,14 @@
 // Which STATE lines leave a stopped builder's task to the session. The lines are builders' own, cut short.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::*;
 
 // S1475's line of 2026-12-26: an edit was refused, and no hand-in was tried.
-const EDIT: &str = "STATE: S1475 - a Stop under a lane hold no longer parses the lane's log; NOT met: rust/guard/builders' own tests do not compile (five sites), the edit refused past the context cap; tree /diagram/.worktrees/b2, its work uncommitted; nothing staged or committed";
+const EDIT: &str = "STATE: S1475 - a Stop under a lane hold no longer parses the lane's log; NOT met: rust/guard/builders' own tests do not compile (five sites), the edit refused past the context cap; tree /karo/.worktrees/b2, its work uncommitted; nothing staged or committed";
 
 // 503 T80's report of the same day: its hand-in refused, and then its context cap.
-const CAPPED: &str = "STATE: 503 T80, the map guidance moved with the programs that name it; STOP POINT NOT met: the plan review is BLOCKED on four passages with no new home, and the builder is past its context cap; tree /diagram/.worktrees/b6, the work uncommitted in it; refused: the hand-in's first pass, a plan review owed\nFOR THE SESSION: RUNNER: a fresh builder resumes in /diagram/.worktrees/b6 from /c/.git/l7r-handoffs/503-T80-rule.md: four passages, the hand-in";
+const CAPPED: &str = "STATE: 503 T80, the map guidance moved with the programs that name it; STOP POINT NOT met: the plan review is BLOCKED on four passages with no new home, and the builder is past its context cap; tree /karo/.worktrees/b6, the work uncommitted in it; refused: the hand-in's first pass, a plan review owed\nFOR THE SESSION: RUNNER: a fresh builder resumes in /karo/.worktrees/b6 from /c/.git/karo-handoffs/503-T80-rule.md: four passages, the hand-in";
 
 fn says(text: &str) -> bool {
     left_to_session(Path::new("/nowhere"), text, 0.0)
@@ -54,7 +54,7 @@ fn a_refused_hand_in_leaves_its_task_to_the_session() {
 #[test]
 fn a_builder_stopped_at_its_cap_with_a_handoff_goes_on_whatever_was_refused() {
     let dir = TempDir::new("turned-back-cap");
-    let handoffs = dir.path().join("l7r-handoffs");
+    let handoffs = dir.path().join("karo-handoffs");
     std::fs::create_dir_all(&handoffs).unwrap();
     // named, but not on file
     assert!(left_to_session(dir.path(), CAPPED, 0.0));

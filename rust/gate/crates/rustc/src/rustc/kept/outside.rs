@@ -11,7 +11,7 @@
 // leaves every unit of a test build fresh and the test binary the same byte for byte, and the lock's time moved leaves clippy's units
 // fresh too.
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::super::changed::{items, member_line};
 

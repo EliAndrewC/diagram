@@ -2,16 +2,16 @@
 // The flow test's world: a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding feature 900's spec.md,
 // tasks.md and plan.md, the coordinator's tree named in the registry, and one pool tree held by
 // 900 T01, handed out at `staging`'s tip as a handout leaves it. What runs is real: the hand-in is `land --hand-in` itself
-// (`l7r_gate_land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step (`crate::snapshot::step`), the
-// landing in the lane's tree the lane's `make land` (`l7r_gate_land::land_with` with its variables), main merged back the tier's next step,
+// (`karo_gate_land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step (`crate::snapshot::step`), the
+// landing in the lane's tree the lane's `make land` (`karo_gate_land::land_with` with its variables), main merged back the tier's next step,
 // and the ejection `eject_revert::eject`. The stand-ins are the gate's tools, the checks and gates, which pass, and the push script.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 
 use crate::snapshot::{self, Tier};
 
@@ -123,7 +123,7 @@ mod withdrawn_unbuilt;
 // `make lane <args>` as asked from `cwd`, through the command's own door, with no knobs and no binary to start.
 fn ask(args: &[&str], cwd: &Path) -> Reply {
     let words: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
-    crate::lane::cli(&words, cwd, Path::new("/no/such/l7r-gate"), &|_| None)
+    crate::lane::cli(&words, cwd, Path::new("/no/such/karo-gate"), &|_| None)
 }
 
 const STAGING: &str = "refs/heads/staging";
@@ -151,7 +151,7 @@ const SPEC_MD: &str =
 const PLAN: &str = "# Plan - feature 900, the flow test's feature\n\n**Price**: 9 points, told 2026-12-01T00:00Z\n";
 
 // The gate's tools, a stand-in in the world.
-const TOOL: &str = "scripts/gates/l7r-gate.sh";
+const TOOL: &str = "scripts/gates/karo-gate.sh";
 
 // The file T01's builder writes: its work, outside the engine's paths, so the landing asks no work-budget review of it.
 const WORK: &str = "notes/flow.txt";
@@ -172,13 +172,13 @@ pub(super) struct World {
 
 // T02's title changed to `title` in the tree `tree`.
 fn retitled(tree: &Path, title: &str) {
-    let path = tree.join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T02"));
-    l7r_records::features::task_view::set_field(&path, "title", title).unwrap();
+    let path = tree.join(karo_gate_core::ci::fixtures::task_file(SPEC, "T02"));
+    karo_records::features::task_view::set_field(&path, "title", title).unwrap();
 }
 
 // What a feature's close check owes, as the gate's programs hand it to the state rule at their start (`close_owed`).
 fn close_owed(dir: &Path) -> Result<Vec<String>, String> {
-    l7r_gate_cohort::close_check::owed(dir, l7r_gate_task_base::project::close_owed)
+    karo_gate_cohort::close_check::owed(dir, karo_gate_task_base::project::close_owed)
 }
 
 // The project's program `name` of its list `kind`, on `staging` and in `w`'s tree: a shell script beside the clone.
@@ -196,12 +196,12 @@ fn listed(w: &World, (kind, name): (&str, &str), script: &str) {
 
 impl World {
     pub fn new(tag: &str) -> Self {
-        l7r_records::features::ask_close_check(close_owed);
+        karo_records::features::ask_close_check(close_owed);
         let dir = TempDir::new(tag);
         start::write_to(dir.path());
         let root = dir.join("clone");
         let common = root.join(".git");
-        let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(&root);
+        let coordinator = karo_gate_core::ci::layout_world::coordinator_of(&root);
         let tree = dir.join("t01");
         Self {
             _dir: dir,
@@ -228,7 +228,7 @@ impl World {
             let row = serde_json::json!({ "commit": id });
             put(
                 &self.common,
-                &format!("l7r-hand-fixes/{id}.json"),
+                &format!("karo-hand-fixes/{id}.json"),
                 &row.to_string(),
             );
         }
@@ -236,25 +236,25 @@ impl World {
 
     // Review-tier `builder`: a task's tick asks its plan review.
     pub fn review_by_builder(&self) {
-        let by = l7r_lane::tiers::By {
+        let by = karo_lane::tiers::By {
             why: "the flow test asks the plan review",
             who: "t",
             utc: "2026-12-14T00:00:00Z",
         };
-        let clone = l7r_lane_facts::knobs::clone_of(&self.common);
-        let set = |knob, to| l7r_lane::tiers::set(&clone, knob, to, by).unwrap();
-        set(l7r_lane_facts::knobs::REVIEW_TIER, "builder");
+        let clone = karo_lane_facts::knobs::clone_of(&self.common);
+        let set = |knob, to| karo_lane::tiers::set(&clone, knob, to, by).unwrap();
+        set(karo_lane_facts::knobs::REVIEW_TIER, "builder");
         // the lot takes every task, whatever a flow numbers its own
-        set(l7r_lane_facts::knobs::RULE_JUDGED_ONE_IN, "1");
+        set(karo_lane_facts::knobs::RULE_JUDGED_ONE_IN, "1");
     }
 
     // The verdict of `rule-check` on `task`, whose section in the feature at `spec` holds no answer and whose file names no rule.
     pub fn rule_judged(&self, spec: &str, task: &str) {
-        use l7r_records::features::review_record::{store, value, RULES, RULE_CHECK};
+        use karo_records::features::review_record::{store, value, RULES, RULE_CHECK};
         let dir = self.tree.join(spec);
         let was = value(&dir).unwrap_or_default();
         let mut now = was.clone();
-        now[RULES][task] = serde_json::json!({"answers_sha256": l7r_base::sha256::hex(b"\n"), "declared": RULE_CHECK, "verdict": "CLEAR", "reviewed": "2026-12-28"});
+        now[RULES][task] = serde_json::json!({"answers_sha256": karo_base::sha256::hex(b"\n"), "declared": RULE_CHECK, "verdict": "CLEAR", "reviewed": "2026-12-28"});
         store(&dir, &was, &now).unwrap();
     }
 
@@ -266,7 +266,7 @@ impl World {
             "MSG" => MSG.to_owned(),
             _ => String::new(),
         };
-        l7r_gate_land::hand_in_with(&args, &self.tree, &var)
+        karo_gate_land::hand_in_with(&args, &self.tree, &var)
     }
 
     // One step of the correctness tier, its checks passing and its wait none: the promotion of `staging` onto `develop`.
@@ -343,20 +343,20 @@ impl World {
 
     // Feature 900's tasks, open and archived, as `rev` holds them.
     pub fn tasks_at(&self, rev: &str) -> String {
-        l7r_records::features::tasks::all_text_at(&self.root, rev, FEATURE)
+        karo_records::features::tasks::all_text_at(&self.root, rev, FEATURE)
     }
 
     // Whether `rev` holds `task` finished, no open file of it left.
     pub fn ticked_at(&self, rev: &str, task: &str) -> bool {
-        let at = l7r_records::features::spec_dir::rel_at(&self.root, rev, FEATURE);
-        let open = l7r_gate_core::ci::fixtures::task_file(&at, task);
+        let at = karo_records::features::spec_dir::rel_at(&self.root, rev, FEATURE);
+        let open = karo_gate_core::ci::fixtures::task_file(&at, task);
         let still = !git(&self.root, &["ls-tree", "--name-only", rev, &open]).is_empty();
-        !still && l7r_records::features::tasks::archived(&self.tasks_at(rev), task)
+        !still && karo_records::features::tasks::archived(&self.tasks_at(rev), task)
     }
 
     // What the hand-ins ended, by the rows of the pool's log that the sampler reads (`usage_log/handed.rs`).
     pub fn ended(&self) -> Vec<String> {
-        let log = std::fs::read_to_string(self.common.join(l7r_text::names::POOL_LOG));
+        let log = std::fs::read_to_string(self.common.join(karo_text::names::POOL_LOG));
         let log = log.unwrap_or_default();
         let rows = log.lines().map(|l| serde_json::from_str(l).unwrap());
         rows.filter(|r: &serde_json::Value| {
@@ -377,7 +377,7 @@ impl World {
 
     // The review ledger's month files as `rev` holds them, one after another.
     pub fn ledger_at(&self, rev: &str) -> String {
-        let dir = l7r_records::ledger::folder::DIR;
+        let dir = karo_records::ledger::folder::DIR;
         let names = git(
             &self.root,
             &["ls-tree", "--name-only", rev, &format!("{dir}/")],
@@ -399,7 +399,8 @@ impl World {
         let record = serde_json::json!({"feature": "900-flow",
             "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-13"}}});
         let dir = self.tree.join(SPEC);
-        l7r_records::features::review_record::store(&dir, &serde_json::json!({}), &record).unwrap();
+        karo_records::features::review_record::store(&dir, &serde_json::json!({}), &record)
+            .unwrap();
     }
 
     // The coordinator's filing onto `staging` (a stand-in for `make file-staged`'s by-ref filing): one commit on `staging`'s tip changing
@@ -422,16 +423,16 @@ impl World {
         git(&self.root, &["worktree", "remove", "--force", &at]);
     }
 
-    // Each task id `rev` holds on more than one line of feature 900's tasks, open or archived (`l7r_records::features::tasks::taken`, which
+    // Each task id `rev` holds on more than one line of feature 900's tasks, open or archived (`karo_records::features::tasks::taken`, which
     // the spec lint and the correctness tier's taken-ids check read too).
     pub fn taken_at(&self, rev: &str) -> Vec<String> {
-        l7r_records::features::tasks::taken(&self.tasks_at(rev))
+        karo_records::features::tasks::taken(&self.tasks_at(rev))
     }
 
     // The lane's tree, `.worktrees/land` beside the coordinator's, named the lane's in the registry: made at `origin/main` the first
     // time it is asked, as `make builder-tree-adopt` leaves it.
     pub fn lane(&self) -> PathBuf {
-        let lane = self.root.join(l7r_text::layout::WORKTREES).join("land");
+        let lane = self.root.join(karo_text::layout::WORKTREES).join("land");
         if !lane.exists() {
             let at = lane.to_string_lossy().into_owned();
             git(
@@ -452,7 +453,7 @@ impl World {
 
     // The lane's snapshot batch lands `develop`'s tip, as the lane's `lane_snapshot/src/run/snapshot.rs` does it: the candidate the lane's
     // tree brought to `origin/main` with `develop` merged in (a fast-forward, `develop` holding main), the real landing run there as the
-    // lane's `make land` runs it under `L7R_LANE_BATCH` - its gates stand-ins that pass - and its push, `sync-with-main.sh done`, run by
+    // lane's `make land` runs it under `KARO_LANE_BATCH` - its gates stand-ins that pass - and its push, `sync-with-main.sh done`, run by
     // [`World::push`] where the landing asked for it.
     pub fn land(&self) -> Reply {
         self.land_as(FEATURE, "T01", SPEC)
@@ -470,13 +471,13 @@ impl World {
         let vars = [
             ("SPECIFY_FEATURE", slug),
             ("SPECIFY_FEATURE_DIRECTORY", spec),
-            ("L7R_LANE_BATCH", "lane-1"),
-            ("L7R_LAND_ALONE", "1"),
+            ("KARO_LANE_BATCH", "lane-1"),
+            ("KARO_LAND_ALONE", "1"),
             ("SYNC_BACKUP", "off"),
             ("HOME", &home),
         ];
         let note = format!("{feature} {task}: the flow's work - landed by the lane, batch lane-1");
-        let said = l7r_gate_land::land_with(&args, &lane, &note, &vars, &self.tools());
+        let said = karo_gate_land::land_with(&args, &lane, &note, &vars, &self.tools());
         let asked = std::fs::read_to_string(self.pushes()).unwrap_or_default();
         if asked.lines().any(|l| l == "done") {
             Self::push(&lane, &home);
@@ -490,8 +491,8 @@ impl World {
     // the landing asks the ledger - over the tree it pushes: a row the hand-in should have carried and did not fails the world. It then
     // finds the tree clean and pushes HEAD to main.
     fn push(lane: &Path, home: &str) {
-        use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
-        let ledger = lane.join(l7r_records::ledger::folder::DIR);
+        use karo_gate_review_ledger::reviews::ledger_passes::{cli, Env};
+        let ledger = lane.join(karo_records::ledger::folder::DIR);
         let ledger = ledger.to_string_lossy().into_owned();
         let args = ["--ledger".to_owned(), ledger, "--refuse".to_owned()];
         let checked = cli(&args, &Env::in_tree(lane, home));
@@ -512,20 +513,20 @@ impl World {
         let scripts = self.root.parent().unwrap().join("tools/scripts");
         std::fs::create_dir_all(scripts.join("gates")).unwrap();
         for &gate in GATES {
-            l7r_gate_core::write_executable(
+            karo_gate_core::write_executable(
                 &scripts.join("gates").join(gate),
                 "#!/bin/sh\nexit 0\n",
             );
         }
         let push = format!("#!/bin/sh\necho \"$1\" >> '{}'\n", self.pushes().display());
-        l7r_gate_core::write_executable(&scripts.join("sync-with-main.sh"), &push);
+        karo_gate_core::write_executable(&scripts.join("sync-with-main.sh"), &push);
         scripts
     }
 }
 
 // The gates the landing runs from its tools' `scripts/gates/`.
 const GATES: &[&str] = &[
-    "l7r-gate.sh",
+    "karo-gate.sh",
     "entry-gate.sh",
     "claims-gate.sh",
     "review-gate.sh",

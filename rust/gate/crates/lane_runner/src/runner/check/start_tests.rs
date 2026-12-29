@@ -1,5 +1,5 @@
 // The correctness tier's start and the lock of the lane's tree. The tier is spawned through that tree's launcher, which builds a
-// stale `l7r-gate` before it `exec`s. So the start builds that tool itself under the tree's lock where the lock is free, and where
+// stale `karo-gate` before it `exec`s. So the start builds that tool itself under the tree's lock where the lock is free, and where
 // another holds the tree it spawns the launcher told to build nothing. The programs the start asks are answered in the test and the
 // tier's runner is this process (`runner::stand_in`); a real one is started and stopped in the module's `tests`.
 
@@ -7,8 +7,8 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
 
 use super::{holder, lock_path, stand, start_by, verified};
 use crate::locks::LAUNCHER;
@@ -93,7 +93,7 @@ fn a_build_that_fails_starts_no_tier_runner_and_its_words_are_kept() {
     let failed = w.start();
     assert_eq!(failed.code, 1);
     assert!(w.up.spawned.is_empty());
-    let kept = w.common.join("l7r-lane").join(crate::built::BUILD_LOG);
+    let kept = w.common.join("karo-lane").join(crate::built::BUILD_LOG);
     let named = format!("lane: the build's words are kept in {}\n", kept.display());
     assert!(failed.stderr.contains("could not be built (exit 101)"));
     assert!(failed.stderr.contains("error[E0425]"));

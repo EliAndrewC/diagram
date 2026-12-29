@@ -23,11 +23,11 @@ fn owed_slugs(root: &Path) -> Vec<String> {
 }
 
 fn port(root: &Path, state: &str) {
-    l7r_os::testkit::knobs::write(root, &format!("{{\"port\": {{\"state\": \"{state}\"}}}}"));
+    karo_os::testkit::knobs::write(root, &format!("{{\"port\": {{\"state\": \"{state}\"}}}}"));
 }
 
 // Main holds `m` drawing a farmhouse at rust-only; the work draws a well too.
-fn gained(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn gained(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let r = repo(name);
     hamlet(&r, "m", &["farmhouse"]);
     port(&r, "rust-only");
@@ -448,7 +448,7 @@ fn the_command_line_refuses_what_it_cannot_read_and_says_why_a_write_failed() {
     ] {
         let said = cli(&bad);
         assert_eq!(said.code, 2, "{bad:?}");
-        let usage = said.stderr.starts_with("usage: l7r-gate reviews deferred");
+        let usage = said.stderr.starts_with("usage: karo-gate reviews deferred");
         assert!(usage, "{bad:?}");
     }
     let said = cli(&args(&[

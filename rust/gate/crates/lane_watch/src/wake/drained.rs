@@ -9,14 +9,14 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_lane::clone_refused::{tip, MAIN};
+use karo_lane::clone_refused::{tip, MAIN};
 
 // The branches `origin/main` must hold for the lane to be drained: the hand-ins' and the correctness tier's.
 const BRANCHES: [&str; 2] = ["refs/heads/staging", "refs/heads/develop"];
 
 // Whether `origin/main` (`main`) holds commit `c` under `common`.
 fn holds(common: &Path, c: &str, main: &str) -> bool {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
         "merge-base",
         "--is-ancestor",
         c,
@@ -31,7 +31,7 @@ fn holds(common: &Path, c: &str, main: &str) -> bool {
 // questions come first, because this is asked at every poll.
 #[must_use]
 pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
-    let held = l7r_text::builder_pool::read(common)
+    let held = karo_text::builder_pool::read(common)
         .iter()
         .any(|t| !t.free());
     // the log is read only past the held trees, since builders are at work through most polls
@@ -52,7 +52,7 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
         .all(|b| tip(common, b).is_none_or(|t| holds(common, &t, &main)));
     let quiet = landed
         && crate::waiting::waiting_on(common).is_empty()
-        && l7r_queue::builder_queue::repairs::open(common).is_empty();
+        && karo_queue::builder_queue::repairs::open(common).is_empty();
     (quiet && pick().is_empty()).then_some(main)
 }
 

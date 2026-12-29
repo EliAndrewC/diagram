@@ -16,7 +16,7 @@ A lane repair with nothing left to build is closed without a builder, and only o
   for: `BY=<commit>`, a hand-in made after the ejection, or a commit on `origin/main` or `staging` since the filing, found by the command,
   whose message names the repair and cites an `ask:<trigger>` the arbiter ruled `continue` or `accept`.
 - `fixup_ends_with_batch`: a batch's fix-up is closed on its batch having ended, or on a ruling (`arbiter_ruled_moot`), and on nothing else.
-  Its commits are kept under `refs/l7r/fixup-ended/<batch>`.
+  Its commits are kept under `refs/karo/fixup-ended/<batch>`.
 - `ended_fixup_tree_freed`: `make lane-end` also frees the tree held for the ended batch's fix-up, its uncommitted work kept first at that
   same ref. The tree stays held, and the reason is said, where its builder is at work, where another tree holds some of the same tasks, or
   where the work cannot be kept.

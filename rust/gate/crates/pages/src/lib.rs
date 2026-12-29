@@ -1,7 +1,7 @@
-// The page sessions' tools, each a verb of `l7r-gate`: `page-session` ([`runner`], which `scripts/pages/page-session.sh` starts, and
+// The page sessions' tools, each a verb of `karo-gate`: `page-session` ([`runner`], which `scripts/pages/page-session.sh` starts, and
 // [`trees`] and [`stop`]), `brief-load` ([`brief_load`], the write cap's count, which the runner asks in process), and `research-claims` ([`research_claims`], behind `make research-claim` and `make
 // research-claims`). [`escape_log`] logs an escape taken outside a hook as a hook's is logged; the runner's write cap and the key cap of
-// `l7r-gate record reserve` ask it in process.
+// `karo-gate record reserve` ask it in process.
 
 pub mod brief_load;
 pub mod escape_log;
@@ -12,9 +12,9 @@ pub mod trees;
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
-// `l7r-gate <verb> ...` for the page sessions' tools, each reading this process's environment, working directory and binary: `page-session`,
+// `karo-gate <verb> ...` for the page sessions' tools, each reading this process's environment, working directory and binary: `page-session`,
 // `brief-load` and `research-claims`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String]) -> Reply {
@@ -30,9 +30,9 @@ pub fn cli(verb: &str, args: &[String]) -> Reply {
         _ => research_claims::cli(
             args,
             &research_claims::Env {
-                sheet: research_claims::sheet(std::env::var("L7R_CLAIMS_SHEET").ok(), &cwd),
+                sheet: research_claims::sheet(std::env::var("KARO_CLAIMS_SHEET").ok(), &cwd),
                 cwd,
-                today: l7r_gate_core::record::bundle::today,
+                today: karo_gate_core::record::bundle::today,
                 hold_wait: research_claims::moving::HOLD_WAIT_S,
             },
         ),
@@ -51,7 +51,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 fn raised(tool: &str, stdout: String, why: &str) -> Reply {
     reply(
         stdout,
-        format!("Traceback (most recent call last):\n  l7r-gate {tool}\n{why}\n"),
+        format!("Traceback (most recent call last):\n  karo-gate {tool}\n{why}\n"),
         1,
     )
 }
@@ -61,18 +61,18 @@ fn read_strict(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes)
         .map_err(|e| format!("UnicodeDecodeError: {}: {e}", path.display()))?;
-    Ok(l7r_gate_core::record::repo::universal(&text))
+    Ok(karo_gate_core::record::repo::universal(&text))
 }
 
 // A file's text, a byte that is no UTF-8 replaced, "" where it cannot be read.
 fn read_lossy(path: &Path) -> String {
-    l7r_records::features::read_text(path).unwrap_or_default()
+    karo_records::features::read_text(path).unwrap_or_default()
 }
 
 // A name's stem and suffix as Python's `pathlib` splits them, but for a name opening with two dots, which no brief has: the suffix from
 // the last dot of the name, unless the name starts with it (a name ending in a dot has the suffix `.`).
 fn py_suffix_stem(path: &Path) -> (String, String) {
-    let name = l7r_records::features::py_name(path);
+    let name = karo_records::features::py_name(path);
     match name.rfind('.') {
         Some(i) if i > 0 => (name[..i].to_owned(), name[i..].to_owned()),
         _ => (name, String::new()),
@@ -206,12 +206,12 @@ fn text(path: &Path) -> String {
 
 // `pathlib.Path(text)` of a path given as text.
 fn py_path(text: &str) -> PathBuf {
-    l7r_records::features::py_path(text)
+    karo_records::features::py_path(text)
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

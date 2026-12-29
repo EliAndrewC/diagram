@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::landed;
 use super::own_file::{file, put_lists, read, world, KIND, STANDALONE};
@@ -11,7 +11,7 @@ fn a_tooling_filing_carries_the_block_on_a_process_change() {
     // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
     let (_dir, root) = world("own-file-change");
     put_lists(&root);
-    let page = l7r_gate_plan::plan::questions::CHANGE.page();
+    let page = karo_gate_plan::plan::questions::CHANGE.page();
     let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(4)

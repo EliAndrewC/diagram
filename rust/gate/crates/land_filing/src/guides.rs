@@ -10,14 +10,14 @@
 //   `guide/<nn>-<topic>-rows.md`, listed in the index (a parts table made where it has none), until it is within the bar;
 // - a part past the bar moves out its largest topic one component deeper, never all its rows, as a new part the same way.
 //
-// A row whose first span is no path (`make plan-split`, `l7r-gate land`) and the crate's own row (its first cell filled) stay where they
+// A row whose first span is no path (`make plan-split`, `karo-gate land`) and the crate's own row (its first cell filled) stay where they
 // are; a file no move brings within the bar is left for md-size to refuse.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::features::archive::MD_BOUND;
+use karo_records::features::archive::MD_BOUND;
 
 // The crates whose row indexes this rolls: `rust/gate/crates/checks/md-rolling.jsonl` has the rows that say so.
 pub const CRATES: &str = "rust/gate/crates/";

@@ -1,7 +1,7 @@
 // A taking's readings on rows, lines and indexes held in memory, and its actors on a bare directory: there every git call fails,
 // and the tests check what is written then.
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo, no_repo};
+use karo_gate_core::ci::fixtures::{commit, git, held_repo, no_repo};
 
 use super::*;
 use crate::lines::MODE;

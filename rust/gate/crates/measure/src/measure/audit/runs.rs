@@ -8,7 +8,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::codeid::common_git_dir;
+use karo_gate_core::codeid::common_git_dir;
 use serde_json::Value;
 
 // From this moment on no test writes the live guard log, so a later row is a real refusal's wherever it stands. Without the bound,
@@ -24,7 +24,7 @@ pub(super) struct Runs {
 
 // The event-log directory of `base`'s repository, where it has one.
 fn events_dir(base: &Path) -> Option<PathBuf> {
-    Some(common_git_dir(base)?.join("l7r-events")).filter(|d| d.is_dir())
+    Some(common_git_dir(base)?.join("karo-events")).filter(|d| d.is_dir())
 }
 
 // A time to the whole second, as a guard row's `utc` is written (`2026-11-22T10:00:00Z`): its first 19 characters.

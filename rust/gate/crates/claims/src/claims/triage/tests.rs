@@ -8,12 +8,12 @@ use serde_json::{json, Map, Value};
 use super::{checked_at, keep_texts, kept_text, record_triage, removed_words, triage_bundle, vet};
 use crate::claims::index::{current, load_map};
 use crate::claims::tests::{commit_as_origin, fixture, record_all, write_recorded};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 // The fixture recorded, then a page, a section and three units changed, and the index and snapshots as a
 // triage reads them: (root, index, store).
 fn changed_everything() -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     Map<String, Value>,
     Map<String, Value>,
 ) {
@@ -269,7 +269,7 @@ fn a_drifted_line_without_its_fix_is_refused_with_the_form() {
 
 // The fixture recorded and committed as origin/main, the index's GAP row resting on no block: (root, index, store).
 fn recorded() -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     Map<String, Value>,
     Map<String, Value>,
 ) {
@@ -799,8 +799,8 @@ fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_not
 fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     use crate::record::digest;
     // no repository: git's answer to that is given in memory
-    let _elsewhere = l7r_os::testkit::git::elsewhere();
-    let dir = l7r_os::tempdir::TempDir::new("claims-section-words");
+    let _elsewhere = karo_os::testkit::git::elsewhere();
+    let dir = karo_os::tempdir::TempDir::new("claims-section-words");
     let root = dir.path();
     std::fs::create_dir_all(root.join(".settings")).unwrap();
     let (a, b, c) = ("A row.", "B row.", "B row, regenerated.");
@@ -876,7 +876,7 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
     );
     // words that only a commit from before the logs moved holds, at the path they then had
     let c = "C row, kept at the old path.";
-    let old = l7r_text::logs_dir::before(super::kept::SECTION_WORDS).unwrap();
+    let old = karo_text::logs_dir::before(super::kept::SECTION_WORDS).unwrap();
     put(&root, &old, &line(c));
     commit_all(&root, "kept before the move");
     std::fs::remove_file(root.join(&old)).unwrap();

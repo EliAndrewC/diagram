@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::lookup::is_home;
-use l7r_text::names::{key_for, key_of, STANDALONE};
+use karo_records::features::lookup::is_home;
+use karo_text::names::{key_for, key_of, STANDALONE};
 use serde_json::{Map, Value};
 
 use super::super::sections::{leading_tasks, re, task_sections};
@@ -80,7 +80,7 @@ fn lookup(dir: &Path, rid: &str) -> Option<String> {
 // then the task's own file, open or closed. An archived section is read from the parts the archive's index names for `task`: the tick moves
 // every ticked task's section, so a cited task is mostly an archived one, and a feature's whole archive can be megabytes.
 fn section_of(dir: &Path, task: &str) -> Option<String> {
-    use l7r_records::features::{archive, task_view};
+    use karo_records::features::{archive, task_view};
     // `task_sections` gives a task with no heading of its own the first heading that mentions it: in plan.md that is another task's
     // section while the task's own stands archived, so a section counts only where its heading leads with the task (as show.rs's)
     let own = |text: &str| {
@@ -143,7 +143,7 @@ fn in_task(dir: &Path, task: &str, rid: &str) -> String {
     }
     // the rulings that close a task's file are no part of its section
     let whole =
-        l7r_records::features::task_view::file_of(dir, task).map_or(section, |(p, _)| read(&p));
+        karo_records::features::task_view::file_of(dir, task).map_or(section, |(p, _)| read(&p));
     let naming: Vec<&str> = whole
         .lines()
         .filter(|l| ids_in(l).iter().any(|i| i == rid))
@@ -168,9 +168,9 @@ fn whose_name(whose: &str) -> String {
 
 // Feature `no`'s one directory in the tree `spec_dir` stands in, in either specs layout, or why there is none.
 fn dir_of(spec_dir: &Path, no: &str) -> Result<PathBuf, String> {
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    let at = l7r_records::features::lookup::At::Tree(&root);
-    match l7r_records::features::lookup::feature(at, no) {
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
+    let at = karo_records::features::lookup::At::Tree(&root);
+    match karo_records::features::lookup::feature(at, no) {
         Ok(f) => Ok(root.join(f.path)),
         Err(why) => Err(why.to_string()),
     }
@@ -464,6 +464,6 @@ mod tests;
 // Where task `task` of feature `no` stands now by the task map of the repository holding `spec_dir`: a plan citing a moved task by its old
 // reference reads the section where it was carried; `None` where it never moved.
 pub(super) fn moved_to(spec_dir: &Path, no: &str, task: &str) -> Option<(String, String)> {
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    l7r_records::features::moved::moved_to(&root, no, task)
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
+    karo_records::features::moved::moved_to(&root, no, task)
 }

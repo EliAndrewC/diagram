@@ -13,7 +13,7 @@
 "38e3d35e2eb81543": "No rule refuses anything, so none has an",
 "3c3aa9d374f2bd1b": "- The line must be the started task's ow",
 "3f64c68424c80c5b": "- **`done_on_develop`: done when the wor",
-"3fe1b5d27020ddf6": "**Owed**, as `l7r-gate reviews owed` ans",
+"3fe1b5d27020ddf6": "**Owed**, as `karo-gate reviews owed` ans",
 "4290927246494a81": "A feature's spec is reviewed by an indep",
 "430d24a1016e7975": "- **`promotion_ticks_nothing` and `landi",
 "4497287cf16f9450": "- `done_on_develop`: a task is done once",

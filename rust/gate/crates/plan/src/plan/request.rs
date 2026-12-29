@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_os::plan_text::leading_tasks;
-use l7r_records::features::{archive, lookup::is_home_dir, task_view};
+use karo_os::plan_text::leading_tasks;
+use karo_records::features::{archive, lookup::is_home_dir, task_view};
 
 // The feature directory's whole request, its parts too where it is split; of the standalone tasks' home, the title and the words before
 // the section of each open task that a heading in `texts` names, and of no other task, so that one's words are never another's.

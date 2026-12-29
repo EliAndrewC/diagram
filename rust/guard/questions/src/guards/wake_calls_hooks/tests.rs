@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, read, Wake, SRC};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 pub(super) fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -85,8 +85,8 @@ pub(super) fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
 
 // The answers as the guard gives them, its kept writes not made: what stands where another guard refuses the call.
 fn asked(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
-    l7r_os::log::quiet();
-    l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    karo_os::log::quiet();
+    karo_text::env::set("KARO_EVENTS_DIR", clone.join("events"));
     let e = Event {
         name: name.to_owned(),
         input: input.clone(),
@@ -95,7 +95,7 @@ fn asked(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
         &e,
         &Session::from_input(&e.input),
         Some(clone),
-        &l7r_text::env::opt,
+        &karo_text::env::opt,
     )
 }
 
@@ -255,9 +255,9 @@ fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
 fn the_hook_reads_its_clone_from_coordinator_root() {
     let (_dir, clone) = world("decide");
     let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
-    l7r_os::log::quiet();
-    l7r_text::env::set("COORDINATOR_ROOT", &clone);
-    l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
+    karo_os::log::quiet();
+    karo_text::env::set("COORDINATOR_ROOT", &clone);
+    karo_text::env::set("KARO_EVENTS_DIR", clone.join("events"));
     let input = json!({"tool_name": "Bash", "tool_use_id": "u2", "transcript_path": path, "session_id": "s1"});
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -290,7 +290,7 @@ fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     assert!(pre(&bare, &path, "u2").is_empty());
 }
 
-// A session that the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator: beside a
+// A session that the lane's runner started (its environment marker, `karo_lane::lane_wake::agent`) is no coordinator: beside a
 // message of the GM's its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
 // Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
@@ -298,13 +298,13 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
     let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
     assert!(!pre(&clone, &path, "u2").is_empty());
-    l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
+    karo_text::env::set(karo_lane_facts::agent::ENV, "468-1");
     let said = pre(&clone, &path, "u2");
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
-    l7r_text::env::unset(l7r_lane_facts::agent::ENV);
+    karo_text::env::unset(karo_lane_facts::agent::ENV);
     // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
-    let builder = l7r_lane_facts::agent::testkit::hook(true);
+    let builder = karo_lane_facts::agent::testkit::hook(true);
     let (child, child_stop) = (pre(&clone, &path, "u2"), ask(&clone, "Stop", &stop));
     drop(builder);
     assert!(said.is_empty(), "{said:?}");
@@ -316,7 +316,7 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     // as the coordinator - in a clone where the message is not yet told.
     let (_other, clone) = world("main-session");
     let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
-    let main = l7r_lane_facts::agent::testkit::hook(false);
+    let main = karo_lane_facts::agent::testkit::hook(false);
     let own = pre(&clone, &path, "u2");
     drop(main);
     assert!(!own.is_empty());

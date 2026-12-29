@@ -204,7 +204,7 @@ fn a_failed_test_s_leftover_holds_nothing_and_one_beside_no_failure_or_left_agai
         fakes::binary(&world.target.join("a-lib"), "leaves", move |c| {
             let again = alone(c);
             if !again || twice {
-                std::fs::write(Path::new(c.var("TMPDIR")).join("l7r-left"), "").unwrap();
+                std::fs::write(Path::new(c.var("TMPDIR")).join("karo-left"), "").unwrap();
             }
             if again {
                 green(1)
@@ -226,7 +226,7 @@ fn a_failed_test_s_leftover_holds_nothing_and_one_beside_no_failure_or_left_agai
         assert_eq!(done.code, code, "{n}: {}", done.stderr);
         if n < 2 {
             let left = record(&said)["left"][0].as_str().unwrap().to_owned();
-            assert!(left.contains("l7r-left"), "{left}");
+            assert!(left.contains("karo-left"), "{left}");
         }
     }
 }

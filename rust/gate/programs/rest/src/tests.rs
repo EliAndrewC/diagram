@@ -34,15 +34,18 @@ fn every_verb_named_has_its_arm_and_no_other() {
         assert!(super::arm(other).is_none(), "{other}");
     }
     assert!(super::dispatch(&[]).is_none());
-    assert_eq!(ask(&["lane"]).stderr, "l7r-gate-rest: no subcommand lane\n");
+    assert_eq!(
+        ask(&["lane"]).stderr,
+        "karo-gate-rest: no subcommand lane\n"
+    );
 }
 
 // The state rule asks the close check that the program hands it: a feature whose only open box is the GM review, and that owes its close
 // check (here, its report), reads in progress.
 #[test]
 fn the_state_rule_asks_the_close_check_the_program_hands_it() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_os::tempdir::TempDir::new("gate-rest-close-owed");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    let root = karo_os::tempdir::TempDir::new("gate-rest-close-owed");
     let d = root.join("specs/open/features/200-a");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# A\n").unwrap();
@@ -57,8 +60,8 @@ fn the_state_rule_asks_the_close_check_the_program_hands_it() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.run_before_round.
 #[test]
 fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let root = l7r_os::tempdir::TempDir::new("gate-linted-plan");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    let root = karo_os::tempdir::TempDir::new("gate-linted-plan");
     std::fs::create_dir_all(root.join("specs/open/features/200-a-feature")).unwrap();
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let asked = std::cell::RefCell::new(Vec::new());
@@ -110,27 +113,27 @@ fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
 // The spec lint and the plan's verb share one reader a call, so a file both read is read once; the hold ends with the call.
 #[test]
 fn the_lint_and_the_plan_share_one_reader_a_call() {
-    let root = l7r_os::tempdir::TempDir::new("gate-linted-held");
+    let root = karo_os::tempdir::TempDir::new("gate-linted-held");
     std::fs::create_dir_all(root.join("specs/open/features/200-a-feature")).unwrap();
     let file = root.join("specs/open/features/200-a-feature/tasks.md");
     std::fs::write(&file, "# Tasks\n").unwrap();
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let lint = |_: &[String], _: &Path| {
-        let _ = l7r_base::held::read(&file);
+        let _ = karo_base::held::read(&file);
         said("", "", 0)
     };
-    let plan = |_: &[String], _: &Path| said(&l7r_base::held::text(&file), "", 0);
-    let _ = l7r_base::held::reads();
+    let plan = |_: &[String], _: &Path| said(&karo_base::held::text(&file), "", 0);
+    let _ = karo_base::held::reads();
     let r = super::linted_plan(&words(&["decide", "200", "T01"]), &root, &plan, &lint);
     assert_eq!((r.code, r.stdout.as_str()), (0, "# Tasks\n"));
-    assert_eq!(l7r_base::held::reads().get(&file), Some(&1));
-    let _ = l7r_base::held::read(&file);
-    assert_eq!(l7r_base::held::reads().get(&file), Some(&1));
+    assert_eq!(karo_base::held::reads().get(&file), Some(&1));
+    let _ = karo_base::held::read(&file);
+    assert_eq!(karo_base::held::reads().get(&file), Some(&1));
 }
 
 #[test]
 fn the_doors_read_stdin_to_its_end() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(ask(&["escape"]).code, 2);
     // the differential runner's usage refusal, reached before any log or file
     assert!(ask(&["diff-run"])
@@ -150,15 +153,15 @@ fn the_doors_read_stdin_to_its_end() {
 // Each authoring tool refuses an empty command line by its exit 2.
 #[test]
 fn the_authoring_tools_are_subcommands() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     for verb in ["claim", "patch"] {
         assert_eq!(ask(&[verb]).code, 2, "{verb}");
     }
     assert_eq!(ask(&["patch", "--selftest"]).code, 0);
-    let dir = l7r_os::tempdir::TempDir::new("gate-cli-docs");
+    let dir = karo_os::tempdir::TempDir::new("gate-cli-docs");
     assert_eq!(ask(&["make-docs", dir.to_str().unwrap()]).code, 2);
     // the tree the wrapper names, or the directory here where there is no repository
-    let named = std::env::var_os("L7R_GATE_TREE").unwrap_or(".".into());
+    let named = std::env::var_os("KARO_GATE_TREE").unwrap_or(".".into());
     assert_eq!(super::gate_tree(), Path::new(&named));
 }
 
@@ -167,10 +170,10 @@ fn the_authoring_tools_are_subcommands() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_verb_of_the_project_s_is_handed_to_its_listed_program_and_none_is_a_failure() {
-    let root = l7r_os::tempdir::TempDir::new("rest-handed");
+    let root = karo_os::tempdir::TempDir::new("rest-handed");
     let asked = |name: &str| super::handed(name, &["two words".to_owned()], &root);
     let none =
-        "l7r-gate pool: the project lists no command `pool` in .settings/project/commands.toml\n";
+        "karo-gate pool: the project lists no command `pool` in .settings/project/commands.toml\n";
     assert_eq!(asked("pool"), said("", none, 2));
     std::fs::create_dir_all(root.join(".settings/project")).unwrap();
     let script = "test \"$1 $2\" = 'index two words' || exit 9\npwd > \"$0.at\"\nexit 3\n";
@@ -188,7 +191,7 @@ fn a_verb_of_the_project_s_is_handed_to_its_listed_program_and_none_is_a_failure
     for name in ["claims", "record"] {
         let failed = asked(name);
         assert_eq!((failed.code, failed.stdout.as_str()), (2, ""));
-        assert!(failed.stderr.starts_with(&format!("l7r-gate {name}: ")));
+        assert!(failed.stderr.starts_with(&format!("karo-gate {name}: ")));
     }
 }
 
@@ -197,10 +200,10 @@ fn a_verb_of_the_project_s_is_handed_to_its_listed_program_and_none_is_a_failure
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn the_switches_are_the_project_s_listed_command_and_none_is_a_failure() {
-    let root = l7r_os::tempdir::TempDir::new("rest-switches");
+    let root = karo_os::tempdir::TempDir::new("rest-switches");
     let words = ["state".to_owned(), "port".to_owned()];
     let asked = || super::switches(&words, &root);
-    let none = "l7r-gate switches: the project lists no command `switches` in .settings/project/commands.toml\n";
+    let none = "karo-gate switches: the project lists no command `switches` in .settings/project/commands.toml\n";
     assert_eq!(asked(), said("", none, 2));
     // the idle mark is the gate's own: a project with no switches has it all the same
     let idle = super::switches(&["idle".to_owned()], &root);
@@ -221,7 +224,7 @@ fn the_switches_are_the_project_s_listed_command_and_none_is_a_failure() {
 
 #[test]
 fn the_stamp_and_the_delta_are_subcommands() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     assert_eq!(ask(&["delta", "nonsense"]).code, 2);
     // outside a repository nothing can be fresh
     assert_eq!(ask(&["stamp", "--fresh"]).code, 1);
@@ -242,8 +245,8 @@ fn the_stamp_and_the_delta_are_subcommands() {
 
 #[test]
 fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    let dir = l7r_os::tempdir::TempDir::new("gate-cli");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
+    let dir = karo_os::tempdir::TempDir::new("gate-cli");
     std::fs::write(dir.join("a.txt"), "x\n").unwrap();
     std::fs::write(dir.join("b.py"), "y = 1\n").unwrap();
     let names = |n: &[&str]| n.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -264,7 +267,7 @@ fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
 // Every other arm reaches its command line, a word it does not know refused there: that of the project's own program, or that there is none.
 #[test]
 fn each_other_arm_reaches_its_command() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     for verb in [
         "cohort",
         "record",

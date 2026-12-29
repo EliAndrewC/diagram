@@ -33,7 +33,7 @@ pub(super) fn asked_target(cmd: &str) -> Option<String> {
         return None;
     }
     let mut moved = false;
-    for seg in segments(&l7r_text::shape::strip_heredocs(cmd)) {
+    for seg in segments(&karo_text::shape::strip_heredocs(cmd)) {
         moved |= runs(&seg, "cd").is_some();
         let Some(at) = runs(&seg, "rm").or_else(|| runs(&seg, "rmdir")) else {
             continue;

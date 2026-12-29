@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use std::time::{Duration, UNIX_EPOCH};
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
 use super::super::events::re;
@@ -57,7 +57,7 @@ impl Builder {
     }
 }
 
-// Every builder under the `-diagram*` projects of `projects` last written at or after `from` and starting before `until`.
+// Every builder under the `-karo*` projects of `projects` last written at or after `from` and starting before `until`.
 pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
     let since = UNIX_EPOCH + Duration::from_secs_f64(from.max(0.0));
     let fresh = |p: &Path| {
@@ -73,7 +73,7 @@ pub fn read(projects: &Path, from: f64, until: f64) -> Vec<Builder> {
 }
 
 // Each task's first brief, `<feature> T<n>` to the earliest start of a builder naming it, over EVERY builder transcript under the
-// `-diagram*` projects of `projects`, however long ago last written: a task whose first builder ended before the window was still
+// `-karo*` projects of `projects`, however long ago last written: a task whose first builder ended before the window was still
 // briefed before it. Each transcript is read only to its first user prompt.
 pub fn first_briefs(projects: &Path) -> BTreeMap<String, f64> {
     let mut first: BTreeMap<String, f64> = BTreeMap::new();
@@ -104,10 +104,10 @@ fn opening(path: &Path) -> Option<(String, String, f64)> {
         }
         if d["type"] == "user" {
             let prompt = text_of(&d["message"]["content"]);
-            if l7r_base::harness::relayed(&prompt) {
+            if karo_base::harness::relayed(&prompt) {
                 continue;
             }
-            let task = l7r_base::harness::task_text(&prompt);
+            let task = karo_base::harness::task_text(&prompt);
             let c = BRIEF.captures(&task).ok().flatten()?;
             return Some((c[1].to_owned(), c[2].to_owned(), epoch_iso(&earliest?)));
         }
@@ -127,9 +127,9 @@ fn one(path: &Path) -> Option<Builder> {
         };
         if brief.is_none()
             && d["type"] == "user"
-            && !l7r_base::harness::relayed(&text_of(&d["message"]["content"]))
+            && !karo_base::harness::relayed(&text_of(&d["message"]["content"]))
         {
-            let prompt = l7r_base::harness::task_text(&text_of(&d["message"]["content"]));
+            let prompt = karo_base::harness::task_text(&text_of(&d["message"]["content"]));
             let c = BRIEF.captures(&prompt).ok().flatten()?;
             brief = Some((c[1].to_owned(), c[2].to_owned(), c[3].to_owned()));
         }

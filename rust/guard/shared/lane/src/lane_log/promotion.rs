@@ -23,8 +23,8 @@
 use std::borrow::Borrow;
 use std::path::Path;
 
-use l7r_os::tool;
-use l7r_text::builder_pool;
+use karo_os::tool;
+use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::{lines_with, mooted, write};

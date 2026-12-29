@@ -82,7 +82,7 @@ fn a_scratch_repository_is_its_own_tree() {
 fn the_mirror_is_the_resolver_s_main_checkout() {
     use super::mirror_of;
     let dir = crate::checks::scratch("repo-mirror");
-    let checkout = dir.join("diagram");
+    let checkout = dir.join("karo");
     std::fs::create_dir_all(&checkout).unwrap();
     fixtures::held(&checkout, &[]);
     fixtures::git(&checkout, &["commit", "-q", "--allow-empty", "-m", "c"]);

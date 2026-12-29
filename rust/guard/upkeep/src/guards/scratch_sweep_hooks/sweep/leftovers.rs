@@ -1,6 +1,6 @@
 // What a clone's own directories keep that nothing else removes:
 //
-// - A task's scratch in the git directory, `.git/t<N>...`, and a handoff's scratch folder, `.git/l7r-handoffs/T<N>-<what>/`: taken by
+// - A task's scratch in the git directory, `.git/t<N>...`, and a handoff's scratch folder, `.git/karo-handoffs/T<N>-<what>/`: taken by
 //   `make land` for the tasks it lands ([`landed`]). Only a directory is taken, never a handoff note (`T<N>-<agent>.md`, which
 //   `rust/gate/crates/land_run/src/writers.rs` and the context-cap guard read) nor a loose file (`t<N>-land.log`, a landing's own log,
 //   written while it runs). A number another feature started within the day is left (`tmp::landed`'s rule).
@@ -13,7 +13,7 @@
 //   NOT-REVIEWABLE, a verdict keyed to another copy - goes by age like any other, since `make verify` takes it again.
 // - A dead store of the generation cache, `<tree>/.gencache/<store>` other than `rust` ([`dead_stores`]): no code reads one, so it is
 //   taken once idle past `SCRATCH_SWEEP_DAYS`. The live cache, `.gencache/rust`, holds its own lock and read table and is never taken.
-// - An event log's copy, `.git/l7r-events/<log>.jsonl.pre-<what>` ([`event_copies`]): made by hand before a rewrite of the log and
+// - An event log's copy, `.git/karo-events/<log>.jsonl.pre-<what>` ([`event_copies`]): made by hand before a rewrite of the log and
 //   opened by no reader, since they read `*.jsonl`, so it is taken once idle past `SCRATCH_SWEEP_DAYS`. The layout cutover's
 //   `.pre-463` files sit in the git directory itself, not here, and are never taken.
 //
@@ -25,8 +25,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::SystemTime;
 
-use l7r_text::layout::Layout;
-use l7r_text::names::STANDALONE;
+use karo_text::layout::Layout;
+use karo_text::names::STANDALONE;
 
 use super::{children, idle, Config};
 
@@ -118,7 +118,7 @@ pub(super) fn snapshots(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'stati
     out
 }
 
-// Every review unit any tree owes, at landing (`l7r-gate reviews owed --root <tree> --units --landing`, the glyph units not yet due
+// Every review unit any tree owes, at landing (`karo-gate reviews owed --root <tree> --units --landing`, the glyph units not yet due
 // among them), asked of the kept gate (`Config::gate`). The mirror is not asked: it is never a workspace, and it would list units no
 // one is working on. None where no gate is kept or a tree's ask fails: what is owed is then unknown, and every carried snapshot is
 // kept.
@@ -183,7 +183,7 @@ pub(crate) fn carries_verdict(git: &Path, snap: &Path) -> bool {
     let read = |ext: &str| {
         std::fs::read(snap.join("clone").join(format!("{on}.{ext}"))).unwrap_or_default()
     };
-    let copy = l7r_base::sha256::sheet_key(on, &read("svg"), &read("notes.md"));
+    let copy = karo_base::sha256::sheet_key(on, &read("svg"), &read("notes.md"));
     let scoped = v.get("scoped").cloned().unwrap_or_default();
     at == copy
         || (scoped.get("clean") == Some(&serde_json::Value::Bool(true))
@@ -196,7 +196,7 @@ pub(crate) fn carries_verdict(git: &Path, snap: &Path) -> bool {
 pub(super) fn event_copies(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     git_dirs(c)
         .iter()
-        .flat_map(|g| children(&g.join("l7r-events")))
+        .flat_map(|g| children(&g.join("karo-events")))
         .filter(|(p, name, _)| name.contains(".jsonl.pre-") && idle(p, cutoff))
         .map(|(p, _, _)| (p, "an event log's hand-made copy, idle"))
         .collect()
@@ -223,7 +223,7 @@ fn number(name: &str, prefix: char) -> Option<u64> {
     digits.parse().ok()
 }
 
-// The landed tasks' own directories in the git directory `git`: `t<N>...` and `l7r-handoffs/T<N>-...`.
+// The landed tasks' own directories in the git directory `git`: `t<N>...` and `karo-handoffs/T<N>-...`.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(git: &Path, numbers: &[u64]) -> Vec<(PathBuf, &'static str)> {
     let ours = |name: &str, prefix| number(name, prefix).is_some_and(|n| numbers.contains(&n));
@@ -238,7 +238,7 @@ pub(super) fn landed(git: &Path, numbers: &[u64]) -> Vec<(PathBuf, &'static str)
         })
         .collect();
     out.extend(
-        children(&git.join("l7r-handoffs"))
+        children(&git.join("karo-handoffs"))
             .into_iter()
             .filter(|(_, name, m)| m.is_dir() && ours(name, 'T'))
             .map(|(p, _, _)| (p, "its task landed: the handoff's scratch folder")),
@@ -314,7 +314,7 @@ fn open_box(line: &str) -> Option<u64> {
 // checkout, which lags and would show an open task as absent.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> Vec<u64> {
-    let text = l7r_records::features::marks::live_starts(
+    let text = karo_records::features::marks::live_starts(
         &std::fs::read_to_string(starts).unwrap_or_default(),
     );
     // the coordinator's tree, resolved from the git directory holding `starts`: the common directory's parent, the clone; in the
@@ -322,9 +322,9 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
     let tree = Layout::from_common(starts.parent().unwrap_or(Path::new(""))).coordinator();
     let id = |f: &str| f.split('-').next().unwrap_or_default().to_owned();
     let ours = |f: &str| id(f) == id(feature);
-    let dirs: Vec<(PathBuf, String)> = l7r_records::features::spec_dir::all(&tree)
+    let dirs: Vec<(PathBuf, String)> = karo_records::features::spec_dir::all(&tree)
         .into_iter()
-        .map(|d| (d.clone(), l7r_records::features::spec_dir::name(&d)))
+        .map(|d| (d.clone(), karo_records::features::spec_dir::name(&d)))
         .collect();
     let open: Vec<u64> = dirs
         .iter()
@@ -332,7 +332,7 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
         .flat_map(|(d, _)| {
             // the open boxes tasks.md's lines and the tasks that are files
             [
-                l7r_records::features::tasks::open_text(d).unwrap_or_default(),
+                karo_records::features::tasks::open_text(d).unwrap_or_default(),
                 std::fs::read_to_string(d.join("tasks-done.md")).unwrap_or_default(),
             ]
         })
@@ -341,7 +341,7 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
     let unreadable = |f: &str| {
         dirs.iter()
             .find(|(_, name)| id(name) == id(f))
-            .is_none_or(|(d, _)| !l7r_records::features::spec_dir::has_tasks(d))
+            .is_none_or(|(d, _)| !karo_records::features::spec_dir::has_tasks(d))
     };
     numbers
         .iter()

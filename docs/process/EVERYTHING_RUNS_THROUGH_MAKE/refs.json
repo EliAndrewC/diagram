@@ -391,7 +391,7 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -447,7 +447,7 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
@@ -499,11 +499,11 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",

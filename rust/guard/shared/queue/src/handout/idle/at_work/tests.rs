@@ -3,10 +3,10 @@
 use std::time::UNIX_EPOCH;
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn epoch(utc: &str) -> SystemTime {
-    UNIX_EPOCH + Duration::from_secs_f64(l7r_os::iso::parse(utc).unwrap())
+    UNIX_EPOCH + Duration::from_secs_f64(karo_os::iso::parse(utc).unwrap())
 }
 
 fn hold(tree: &str) -> Tree {
@@ -56,7 +56,7 @@ fn only_a_claude_process_s_directory_is_read() {
 fn a_tree_is_worked_in_by_its_process_or_a_recent_line_carrying_it() {
     let dir = TempDir::new("at-work-lines");
     let common = dir.path();
-    let events = common.join("l7r-events");
+    let events = common.join("karo-events");
     std::fs::create_dir_all(&events).unwrap();
     let line = |t: &str, tree: &str| format!("{{\"t\":\"{t}\",\"tree\":\"{tree}\"}}\n");
     let text = [

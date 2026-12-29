@@ -27,7 +27,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::record::args::given_root;
+use karo_gate_core::record::args::given_root;
 use l7r_gate_pool::cache::engine::{Binaries, Engine, Launcher};
 use l7r_gate_pool::cache::{self, entry, table::Table};
 use l7r_gate_pool::{Map, Walk, LIVE};
@@ -115,7 +115,7 @@ fn objects(root: &Path, paths: &[String]) -> Vec<String> {
     });
     let mut ask = Command::new("git");
     ask.arg("-C").arg(root).args(["cat-file", "--batch-check"]);
-    let out = l7r_os::spawn::fed(&mut ask, input)
+    let out = karo_os::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     String::from_utf8_lossy(&out)
@@ -245,7 +245,7 @@ fn one(clone: &mut Side, main: &mut Side, rel: &str) -> Answer {
     };
     let (a, b) = (names(&mine), names(&theirs));
     let digest = |root: &Path, name: &str| {
-        std::fs::read(root.join(rel).join(name)).map(|bytes| l7r_base::sha256::hex(&bytes))
+        std::fs::read(root.join(rel).join(name)).map(|bytes| karo_base::sha256::hex(&bytes))
     };
     // A PICTURE SKIPPED ON ONE SIDE (`DIAGRAM_SKIP_RENDER=1`) is no move: only what both drew is compared
     let moved: Vec<String> = a
@@ -308,7 +308,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
-// `l7r-gate measure maps-moved [--root DIR] [--only <map: its folder, a file in it, or its name>]`.
+// `karo-gate measure maps-moved [--root DIR] [--only <map: its folder, a file in it, or its name>]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let only = flag(args, "--only");
     let given = flag(args, "--root");
@@ -316,7 +316,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         return said;
     }
     let root = given.map_or(root, Path::new);
-    let main = l7r_gate_core::record::repo::mirror_of(root);
+    let main = karo_gate_core::record::repo::mirror_of(root);
     let answers = match moved(root, &main, only) {
         Ok(a) => a,
         Err(why) => return reply(String::new(), why + "\n", 2),

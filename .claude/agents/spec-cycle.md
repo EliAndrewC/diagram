@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes` -->
 <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop -->
-The coordinating session (the session working in `/diagram/.worktrees/coordinator`, the builder pool's) dispatches this agent ONCE for each spec or plan
+The coordinating session (the session working in `/karo/.worktrees/coordinator`, the builder pool's) dispatches this agent ONCE for each spec or plan
 amendment, or a new feature's first spec, in place of running the loop itself (feature 464 T84; the GM 2026-11-30: "I'm still
 seeing a LOT of chatter in this session ... and also a lot of stuff about specs and such - I thought that was not a job for the
 main session anymore"). `coordinator_hooks.rs` refuses the session's own write of a spec or plan and names this dispatch. The prompt
@@ -20,7 +20,7 @@ carries:
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->
 - `TREE=<the tree>` (`<TREE>` below): the cycle's own paperwork tree, `make paperwork-tree FOR=spec-cycle-<feature>`'s printed
   path, made off `staging`'s tip so the session never waits on its own tree (477 T656), or the coordinator's tree
-  (`/diagram/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its
+  (`/karo/.worktrees/coordinator`; the key `coordinator_hooks.rs` writes, `CLONE=` until 476 T16); and `FEATURE=<the number>` (its
   directory is the one `specs/open/features/<number>-*` names);
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, with its first plan where asked, in a
   sentence;
@@ -45,7 +45,7 @@ The judgment is the dispatched agents', each on its own tier; what is yours is r
 line and aligning one task line.
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-Everything you read, run and write is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds
+Everything you read, run and write is in the tree the prompt's `TREE=` names, never in `/karo`, the one checkout, which holds
 landed `main` only. Use absolute paths under that tree - a Bash call keeps no working directory - and write every git call as
 `git -C <TREE>`. Send the reads you
 already know you need in ONE message.
@@ -57,8 +57,8 @@ already know you need in ONE message.
   wait for its notice loses the reply: an agent that stops on background work of its own sends an INTERIM notice first, and once
   you have returned, its real reply wakes the coordinating session instead - lane-71's lost reply, an hour with 29 hand-ins behind
   it. So, in the SAME turn as each dispatch, wait with `cd <TREE> && make wait-reply FORM=<spec-amend|spec-fidelity>
-  OUTPUT=<the launch's output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-r<n>-<amend|fidelity>.md`, `<COMMON>` the path
-  `cd <TREE> && scripts/gates/l7r-gate.sh layout common` printed once at your start (the git common directory: a tree whose `.git`
+  OUTPUT=<the launch's output_file> REPLY=<COMMON>/karo-spec-cycle/<FEATURE>-r<n>-<amend|fidelity>.md`, `<COMMON>` the path
+  `cd <TREE> && scripts/gates/karo-gate.sh layout common` printed once at your start (the git common directory: a tree whose `.git`
   is a FILE, as the coordinator's is from 463's step 8, holds no directory under it - lane-72's review f118): it waits up to 160 s a
   call for the agent's FINAL message in its form (`spec-amend`'s `COMMIT:` or `NOT SETTLED:` line; `spec-fidelity`'s line opening
   `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`), saves it WHOLE and exits 0; exit 3 means not yet - run the same command
@@ -136,7 +136,7 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
 3. **Read the verdict word** - the reply's last `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`:
    - `CHANGES REQUIRED`: `SendMessage` the round-1 `spec-amend` (above): `Apply this spec-fidelity verdict, round <n>, on commit
      <sha>, to <WHAT>. REQUEST_AT=<START>. The verdict, verbatim:` then the whole reply as its saved file holds it; wait with `make wait-reply
-     FORM=spec-amend OUTPUT=<its launch's output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-r<n+1>-amend.md PRIOR=<the reply
+     FORM=spec-amend OUTPUT=<its launch's output_file> REPLY=<COMMON>/karo-spec-cycle/<FEATURE>-r<n+1>-amend.md PRIOR=<the reply
      you saved for its last message>`. The FALLBACK's fresh dispatch: `Feature <FEATURE> in <TREE>: apply this spec-fidelity
      verdict, round <n>, on commit <sha>, to <WHAT>. The diff it judged: git -C <TREE> show <sha>. REQUEST_AT=<START>. The verdict, verbatim:` then
      the reply, waited on without `PRIOR=`. Back to step 2 on its new commit, round n+1.
@@ -162,7 +162,7 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
    - A prompt opening `MODE 4: PLAN REVIEW`: dispatch a FRESH `spec-fidelity` with that prompt verbatim, any OPEN ITEMS still
      standing (step 1) appended, and a `NOT RULABLE` line in its reply ending the cycle as in step 3 (the guard passes a
      MODE 4 review unrouted; never resume a round's reviewer), wait with `cd <TREE> && make wait-reply FORM=plan-review
-     OUTPUT=<its output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-plan-review.md`, exit 3 run again. The reviewer records
+     OUTPUT=<its output_file> REPLY=<COMMON>/karo-spec-cycle/<FEATURE>-plan-review.md`, exit 3 run again. The reviewer records
      its verdict itself (`make plan-verdict ... BLOCKS=1 AS=spec-fidelity`). The record stands outside git, so there is
      nothing to commit. On `CLEAR`, run `make plan-delta F=<FEATURE>` again: it must say no block is owed. On
      `BLOCKED`, a guard's refusal (the plan-round cap) or blocks still owed: the cycle ends (step 7) with `plan review <BLOCKED:
@@ -191,7 +191,7 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
    - Commit the task's file, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
      -- specs/open/features/<feature dir>/tasks/F<n>.T<n>.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
-   - In a paperwork tree (its path under `/diagram/.worktrees/paperwork-`), file the cycle's commits before the reply:
+   - In a paperwork tree (its path under `/karo/.worktrees/paperwork-`), file the cycle's commits before the reply:
      `cd <TREE> && make file-staged COMMITTED=1`; a refusal or stop goes in the reply's clause, the tree left for the session (477
      T656: the session drops the tree once you have replied, and `make paperwork-tree-drop` refuses a tree holding work `staging`
      lacks).

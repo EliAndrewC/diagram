@@ -27,10 +27,10 @@ pub mod parts;
 pub const CANON: &str = "research/to-download";
 const STATE: &str = "research/to-download.state.json";
 const HIGH_RISK: &str = "F312/high-risk-sources.md";
-const USAGE: &str = "usage: l7r-gate record downloads import [--gm F] [--high-risk F] | ingest [--keep IDS] [--drop IDS] [--mark ID=STATE ...] | sync | add <draft.md> | check [--base REF] | selftest | tag\n";
+const USAGE: &str = "usage: karo-gate record downloads import [--gm F] [--high-risk F] | ingest [--keep IDS] [--drop IDS] [--mark ID=STATE ...] | sync | add <draft.md> | check [--base REF] | selftest | tag\n";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // `ingest`'s archive step, `record archive inbox <args>` from the clone. `record`'s dispatch hands it in, because the `archive` crate
@@ -50,7 +50,7 @@ fn read(path: &Path) -> Result<String, String> {
 }
 
 fn sha(text: &str) -> String {
-    l7r_base::sha256::hex(text.as_bytes())
+    karo_base::sha256::hex(text.as_bytes())
 }
 
 // The date in the local time zone, which `date(1)` knows.
@@ -151,7 +151,7 @@ fn run_import(ctx: &Ctx, gm: &Path, high_risk: &str) -> Result<Reply, String> {
     }
     let imported = add::import_list(
         &gm_text,
-        &read(&l7r_gate_core::spec_dir::resolve(&ctx.root, high_risk))?,
+        &read(&karo_gate_core::spec_dir::resolve(&ctx.root, high_risk))?,
     );
     parts::write(&ctx.root, &imported)?;
     save_state(
@@ -248,7 +248,7 @@ fn run(args: &[String], ctx: &Ctx) -> Result<Reply, String> {
             &option(
                 &found,
                 "base",
-                l7r_gate_core::delta_base::against(&ctx.root),
+                karo_gate_core::delta_base::against(&ctx.root),
             ),
         )),
         ("ingest", []) => run_ingest(ctx, &found),
@@ -261,10 +261,10 @@ fn cli_at(args: &[String], ctx: &Ctx) -> Reply {
         .unwrap_or_else(|why| reply(String::new(), format!("downloads: REFUSED - {why}\n"), 1))
 }
 
-// `l7r-gate record downloads ...`, with `ingest`'s archive step as `inbox`.
+// `karo-gate record downloads ...`, with `ingest`'s archive step as `inbox`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, inbox: &Inbox<'_>) -> Reply {
-    let gm = std::env::var("L7R_GM_SOURCES")
+    let gm = std::env::var("KARO_GM_SOURCES")
         .unwrap_or_else(|_| "/host-l7r-repo/academic-sources".to_owned());
     cli_at(
         args,

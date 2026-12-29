@@ -23,9 +23,9 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::checks::git_text;
-use l7r_lane_facts::knobs;
-use l7r_os::plan_text::task_sections;
+use karo_gate_core::checks::git_text;
+use karo_lane_facts::knobs;
+use karo_os::plan_text::task_sections;
 
 use super::checklist::{builders, lands_code, says_small_change};
 use super::questions::AIMS_FORM;
@@ -137,7 +137,7 @@ pub fn code_lines(path: &str, text: &str) -> BTreeSet<usize> {
 
 // What git prints for `words`, None where it failed: read as "", a failure would be a change of no lines.
 fn printed(root: &Path, words: &[&str]) -> Option<String> {
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(words));
+    let done = karo_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(words));
     let done = done.ok().filter(|o| o.status.success())?;
     Some(String::from_utf8_lossy(&done.stdout).into_owned())
 }
@@ -163,7 +163,7 @@ type Parts = Vec<(String, String)>;
 
 fn parts(root: &Path) -> Rc<Option<Parts>> {
     super::once::made("tree's diff", root, || {
-        let since = l7r_base::untracked::since(root, "HEAD");
+        let since = karo_base::untracked::since(root, "HEAD");
         let since: Vec<&str> = since.iter().map(String::as_str).collect();
         diff_in(root, &since, &[]).map(|d| by_file(&d))
     })
@@ -213,7 +213,7 @@ fn read_whole(root: &Path) -> Option<Small> {
     let kept = parts.as_ref().as_ref()?.iter();
     let kept = kept.filter(|(path, _)| !path.starts_with("specs/"));
     let mut diff: String = kept.map(|(_, text)| text.as_str()).collect();
-    for path in l7r_base::untracked::under(root, &[]) {
+    for path in karo_base::untracked::under(root, &[]) {
         // a diff against a tree read whole holds the new files itself
         let held = parts.iter().flatten().any(|(p, _)| *p == path);
         if held || path.starts_with("specs/") {
@@ -325,9 +325,9 @@ fn form() -> String {
 
 // The tasks the pool's log holds the tree `root` for whose work is a small change, each by its own section of `plan`.
 pub(super) fn tasks(root: &Path, plan: &str) -> Vec<String> {
-    let common = builders(root).then(|| l7r_text::layout::common_dir(root));
+    let common = builders(root).then(|| karo_text::layout::common_dir(root));
     let trees = common.flatten();
-    let trees = trees.map_or_else(Vec::new, |common| l7r_text::builder_pool::read(&common));
+    let trees = trees.map_or_else(Vec::new, |common| karo_text::builder_pool::read(&common));
     let sections = task_sections(plan);
     trees
         .into_iter()

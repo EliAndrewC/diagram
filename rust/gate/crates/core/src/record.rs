@@ -22,14 +22,14 @@ pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
 // Compiles a pattern the source spells out, which therefore always compiles.
 #[must_use]
 pub fn re(pattern: &str) -> fancy_regex::Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // This thread's repositories in memory handed to the threads it starts, for each of them to call; nothing outside a test build.
 #[must_use]
 pub fn sharing() -> impl Fn() + Send + Sync {
     #[cfg(any(test, feature = "testkit"))]
-    return l7r_os::testkit::git::sharing();
+    return karo_os::testkit::git::sharing();
     #[cfg(not(any(test, feature = "testkit")))]
     || ()
 }
@@ -39,7 +39,7 @@ pub fn sharing() -> impl Fn() + Send + Sync {
 // answers already recorded hold it, so a change of its form would make every check owed again.
 #[must_use]
 pub fn digest(parts: &[&str]) -> String {
-    l7r_base::sha256::hex(parts.join("\x1f").as_bytes())
+    karo_base::sha256::hex(parts.join("\x1f").as_bytes())
         .chars()
         .take(16)
         .collect()

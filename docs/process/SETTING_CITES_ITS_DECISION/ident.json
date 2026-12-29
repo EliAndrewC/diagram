@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs, in l7r-gate check process-idents"
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs, in karo-gate check process-idents"
     }
   ],
   "self_assessment": [

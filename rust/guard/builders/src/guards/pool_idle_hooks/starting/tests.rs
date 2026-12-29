@@ -13,9 +13,9 @@ use super::{starts_watchdog, watched};
 use crate::guards::pool_idle_hooks::autostart::tests::{ran, Held};
 use crate::guards::pool_idle_hooks::autostart::{cli, cli_by, GATE_VAR};
 use crate::guards::pool_idle_hooks::{judge_lane, process, Lane};
-use l7r_lane::lane_wake::WATCHDOG_LOCK;
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::lane_dir;
+use karo_lane::lane_wake::WATCHDOG_LOCK;
+use karo_os::tempdir::TempDir;
+use karo_text::names::lane_dir;
 
 // A test's wait (`poll::until`): its bound and the time between looks.
 const FIVE_S: Duration = Duration::from_secs(5);
@@ -29,38 +29,38 @@ fn argv(words: &[&str]) -> Vec<String> {
 #[test]
 fn each_start_of_the_watchdog_is_read_and_nothing_else() {
     for start in [
-        &["/usr/bin/l7r-guard", "--watchdog-start"][..],
+        &["/usr/bin/karo-guard", "--watchdog-start"][..],
         &[
             "bash",
-            "/diagram/scripts/hooks/l7r-guard.sh",
+            "/karo/scripts/hooks/karo-guard.sh",
             "--watchdog-start",
             "",
         ],
         &[
-            "/home/u/.cache/l7r-cargo-target/tool/l7r-gate",
+            "/home/u/.cache/l7r-cargo-target/tool/karo-gate",
             "lane",
             "watchdog",
         ],
         // The lane's own program.
-        &["/x/tool/l7r-gate-lane", "lane", "watchdog"],
+        &["/x/tool/karo-gate-lane", "lane", "watchdog"],
         &[
             "bash",
-            "/diagram/scripts/gates/l7r-gate.sh",
+            "/karo/scripts/gates/karo-gate.sh",
             "lane",
             "watchdog",
         ],
         &["make", "-s", "watchdog", ""],
         // The Stop entry's launcher, before its exec.
-        &["/bin/sh", "/diagram/scripts/hooks/l7r-hook", "Watchdog"],
+        &["/bin/sh", "/karo/scripts/hooks/karo-hook", "Watchdog"],
     ] {
         assert!(starts_watchdog(&argv(start)), "{start:?}");
     }
     for other in [
-        &["/usr/bin/l7r-guard", "--idle-check"][..],
-        &["bash", "/diagram/scripts/gates/l7r-gate.sh", "lane", "wait"],
+        &["/usr/bin/karo-guard", "--idle-check"][..],
+        &["bash", "/karo/scripts/gates/karo-gate.sh", "lane", "wait"],
         &["/usr/bin/other", "lane", "watchdog"],
         &["make", "watchdog-stop"],
-        &["/bin/sh", "/diagram/scripts/hooks/l7r-hook", "Idle"],
+        &["/bin/sh", "/karo/scripts/hooks/karo-hook", "Idle"],
         &[],
     ] {
         assert!(!starts_watchdog(&argv(other)), "{other:?}");
@@ -90,13 +90,17 @@ fn a_starter_alive_at_the_bound_counts_and_is_waited_for_no_longer() {
 fn world() -> (TempDir, PathBuf) {
     let dir = TempDir::new("guard-watchdog-starting-turn");
     let coord = dir.path().join("c");
-    std::fs::create_dir_all(coord.join(".git/l7r-lane")).unwrap();
+    std::fs::create_dir_all(coord.join(".git/karo-lane")).unwrap();
     let coord = coord.canonicalize().unwrap();
     let pool =
         json!({"trees": [{"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""}]});
     std::fs::write(coord.join(".git/builder-pool.json"), pool.to_string()).unwrap();
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
-    std::fs::write(coord.join(".git/l7r-lane/lane.jsonl"), format!("{batch}\n")).unwrap();
+    std::fs::write(
+        coord.join(".git/karo-lane/lane.jsonl"),
+        format!("{batch}\n"),
+    )
+    .unwrap();
     (dir, coord)
 }
 
@@ -110,7 +114,7 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     let (tmp, coord) = world();
     let woke = tmp.path().join("woke");
     let judged = tmp.path().join("judged");
-    let gate = tmp.path().join("l7r-gate.sh");
+    let gate = tmp.path().join("karo-gate.sh");
     let script = format!(
         "#!/bin/sh\nif [ ! -e {w} ]; then : > {w}; echo 'watchdog: the lane owes a line'; exit 0; fi\ntimeout 60 sh -c 'until [ -e {j} ]; do sleep 0.01; done'\nexit 0\n",
         w = woke.display(),
@@ -118,22 +122,22 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     );
     // Written by a child process, through `write_executable`: a parallel test's fork can hold this process's write descriptor
     // open, and the wake's run would then fail with `Text file busy`, which is answered exit 0 with nothing.
-    l7r_os::testkit::write_executable(&gate, &script);
+    karo_os::testkit::write_executable(&gate, &script);
     let stop = json!({"hook_event_name": "Stop", "session_id": "s1", "cwd": coord, "stop_hook_active": false});
     // the wake: the watchdog's lines reach the session, and it exits
-    l7r_text::env::set(GATE_VAR, &gate);
+    karo_text::env::set(GATE_VAR, &gate);
     let waking = cli(&stop.to_string());
     assert_eq!(waking.code, 2, "{waking:?}");
     // The turn's end: the Stop's restart and the lane rule side by side.
     let (g, s) = (gate.clone(), stop.to_string());
     let restart = std::thread::spawn(move || {
-        l7r_text::env::set(GATE_VAR, &g);
+        karo_text::env::set(GATE_VAR, &g);
         cli(&s)
     });
     let proc = Path::new("/proc");
     // `poll::until`, not a `while` of the test's own, whose body would go unreached whenever the watchdog was already up. A
     // minute, and a gate that lives until the rule has judged: on a loaded machine neither five seconds nor three were enough.
-    let _ = l7r_base::poll::until(FIVE_S * 12, TEN_MS, || {
+    let _ = karo_base::poll::until(FIVE_S * 12, TEN_MS, || {
         process(proc, &coord, &starts_watchdog).is_some()
     });
     let said = judge_lane(
@@ -143,7 +147,7 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     );
     std::fs::write(&judged, "").unwrap();
     let restarted = restart.join().unwrap();
-    l7r_text::env::unset(GATE_VAR);
+    karo_text::env::unset(GATE_VAR);
     assert_eq!(said, Lane::Quiet);
     assert_eq!(restarted.code, 0, "{restarted:?}");
 }
@@ -158,13 +162,13 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     let (tmp, coord) = world();
     let lane = lane_dir(&coord.join(".git"));
     // the running watchdog: its lock held; in the stand-by's first pause it writes its wake line and exits
-    let running = l7r_os::tool::flock_within(&lane.join(WATCHDOG_LOCK), 5.0).unwrap();
+    let running = karo_os::tool::flock_within(&lane.join(WATCHDOG_LOCK), 5.0).unwrap();
     let running = RefCell::new(running);
     let wakes = || {
         let wake = json!({"utc": "2026-12-15T13:46:24Z", "t": 1.0, "event": "wake", "found": []});
         std::fs::write(lane.join("watchdog.jsonl"), format!("{wake}\n")).unwrap();
         // let go by `flock -u`, not by the drop alone: a forked child keeps a copy of the descriptor
-        assert!(l7r_os::tool::flock(&running.take().unwrap(), "-u"));
+        assert!(karo_os::tool::flock(&running.take().unwrap(), "-u"));
     };
     // the restart's gate, alive in `/proc` as the lane rule reads it
     let proc = tmp.path().join("proc");
@@ -173,7 +177,11 @@ fn a_watchdog_that_wakes_during_the_stop_is_restarted_by_its_entry() {
     let gate = |_: &mut Command| {
         let at = proc.join("41");
         std::fs::create_dir_all(&at).unwrap();
-        std::fs::write(at.join("cmdline"), "bash\0/x/l7r-gate.sh\0lane\0watchdog\0").unwrap();
+        std::fs::write(
+            at.join("cmdline"),
+            "bash\0/x/karo-gate.sh\0lane\0watchdog\0",
+        )
+        .unwrap();
         std::os::unix::fs::symlink(&coord, at.join("cwd")).unwrap();
         let last = json!({"hook_event_name": "Stop", "last_assistant_message": "The batch runs."});
         *said.borrow_mut() = Some(judge_lane(&last, Some(&coord), &proc));

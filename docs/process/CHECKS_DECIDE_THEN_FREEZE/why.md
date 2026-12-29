@@ -15,7 +15,7 @@ where a round is wasted: at the dispatch, and at the edit.
 - `DECIDE_OK` is for a check whose task has no decision of its own to review, such as edits applied as a check worded them. Its reason
   needs two words and eight characters, `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape, a ruling, not measured; a
   shorter one is no escape, and the check is judged as if it gave none. Instead of it: `make decide`, then the review it prints.
-- One reader, `l7r_event_log::own`, answers for both guards, so a review check and a record check of one task are judged alike.
+- One reader, `karo_event_log::own`, answers for both guards, so a review check and a record check of one task are judged alike.
 
 ## `page_frozen`
 

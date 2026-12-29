@@ -4,7 +4,7 @@
 // else is asked again for up to [`WAIT_S`] and then said.
 //
 // "The clone" here is the git common directory, the one directory every tree of the clone shares, with the lane's home
-// (`l7r-lane/`) under it. It names no tree: a caller wanting one asks `l7r_text::layout` with it. Git is asked, although
+// (`karo-lane/`) under it. It names no tree: a caller wanting one asks `karo_text::layout` with it. Git is asked, although
 // `layout::common_dir` reads the same answer from the files, because git's own words are what tells no clone from no answer
 // ([`read`]).
 
@@ -12,7 +12,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 // GUESS knob: the seconds git is asked again for the clone before the caller is told it could not answer. A git that fails under
 // load usually answers on the next try, and the wait is paid only where git failed.
@@ -101,7 +101,7 @@ fn read((code, out, err): Said) -> Result<Option<PathBuf>, String> {
 
 // `git -C cwd rev-parse --path-format=absolute --git-common-dir`, its messages in git's own words (`LC_ALL=C`, which [`read`] reads).
 fn ask(cwd: &Path) -> Said {
-    l7r_gate_core::spawn::output(
+    karo_gate_core::spawn::output(
         Command::new("git")
             .env("LC_ALL", "C")
             .arg("-C")

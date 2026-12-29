@@ -64,8 +64,8 @@ expect_allow "git worktree add $D/x  # BUILDER_TREE_OK: a fixture for a suite"
 # Asserts LANE_STOPPED_BY_COMMAND.kill_refused and LANE_STOPPED_BY_COMMAND.gate_pattern.
 P="$W/proc"; export BUILDER_POOL_PROC="$P"
 mkdir -p "$P/100" "$P/200" "$P/300"
-printf '/t/l7r-gate\0lane\0--work\0/c/.git\0' > "$P/100/cmdline"; echo l7r-gate > "$P/100/comm"
-printf '/t/l7r-gate\0lane\0--work\0--tier\0check\0/c/.git\0' > "$P/200/cmdline"; echo l7r-gate > "$P/200/comm"
+printf '/t/karo-gate\0lane\0--work\0/c/.git\0' > "$P/100/cmdline"; echo karo-gate > "$P/100/comm"
+printf '/t/karo-gate\0lane\0--work\0--tier\0check\0/c/.git\0' > "$P/200/cmdline"; echo karo-gate > "$P/200/comm"
 printf 'make\0land\0' > "$P/300/cmdline"; echo make > "$P/300/comm"
 expect_block 'kill 100' 'make lane-stop NOW=1'
 expect_block 'kill -9 200' 'make lane-stop NOW=1'
@@ -73,9 +73,9 @@ expect_block "pkill -f 'lane --work'" 'make lane-stop NOW=1'
 # 523 T92: a kill's options read as its program reads them - the group's `-<pgid>`, a pattern not written last, and a harmless held one
 expect_block 'kill -9 -100' 'make lane-stop NOW=1'
 expect_block "pkill -f 'lane --work' -u root" 'make lane-stop NOW=1'
-expect_block "killall -r 'l7r-gate.*'" 'make lane-stop NOW=1'
+expect_block "killall -r 'karo-gate.*'" 'make lane-stop NOW=1'
 expect_allow 'pkill -P $$'
-expect_allow 'pkill -0 l7r-gate'
+expect_allow 'pkill -0 karo-gate'
 expect_block 'kill 100  # LANE_KILL_OK' 'with no reason'
 expect_allow 'kill 300'
 # 501 T77: a pattern reaching the gate under the runner (400, its text holding `feed`) refused, as another session's ended lane-648's

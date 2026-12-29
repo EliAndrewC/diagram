@@ -45,7 +45,7 @@ fn world(d: &Path) -> std::path::PathBuf {
         &d.join("specs/open/features/449-b/briefs/plain.md"),
         "# nothing\n",
     );
-    let log = d.join(".git/l7r-events/449-b.jsonl");
+    let log = d.join(".git/karo-events/449-b.jsonl");
     put(
         &log,
         concat!(
@@ -61,7 +61,7 @@ fn world(d: &Path) -> std::path::PathBuf {
 }
 
 fn run(d: &Path, extra: &[&str]) -> crate::Reply {
-    let events = d.join(".git/l7r-events");
+    let events = d.join(".git/karo-events");
     let mut a = vec![
         "--root",
         d.to_str().unwrap(),
@@ -69,7 +69,7 @@ fn run(d: &Path, extra: &[&str]) -> crate::Reply {
         events.to_str().unwrap(),
     ];
     a.extend_from_slice(extra);
-    super::super::cli_in(&args(&a), l7r_text::env::Rooted::with(".", &[]).reader())
+    super::super::cli_in(&args(&a), karo_text::env::Rooted::with(".", &[]).reader())
 }
 
 #[test]
@@ -120,7 +120,7 @@ fn an_unlisted_session_or_one_whose_brief_names_no_task_is_left() {
 fn a_missing_log_fails() {
     let d = crate::checks::scratch("measure-retask-fail");
     world(&d);
-    std::fs::remove_file(d.join(".git/l7r-events/449-b.jsonl")).unwrap();
+    std::fs::remove_file(d.join(".git/karo-events/449-b.jsonl")).unwrap();
     let r = run(&d, &["--retask", "aaa"]);
     assert_eq!(r.code, 1);
     assert!(r.stderr.starts_with("retask: "));

@@ -4,8 +4,8 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
 
 use super::super::branches::{advance, Swap, STAGING};
 use super::{
@@ -13,7 +13,7 @@ use super::{
     LOCK_WAIT_S, STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
 };
 use crate::testkit::held;
-use l7r_text::names::LANE_DIR;
+use karo_text::names::LANE_DIR;
 
 // A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it, all held in memory.
 fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -73,7 +73,7 @@ fn origin_has(origin: &Path) -> Option<String> {
 
 fn log_lines(root: &Path) -> Vec<serde_json::Value> {
     let c = common(root).unwrap();
-    l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&c))
+    karo_lane::lane_log::lines_of(&karo_lane::lane_log::write::path(&c))
         .into_iter()
         .filter(|l| l["event"] == "backup-push")
         .collect()
@@ -282,7 +282,7 @@ fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
 }
 
 #[test]
-fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
+fn the_swap_starts_the_child_only_past_the_bound_and_only_as_karo_gate() {
     // Asserts UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing.
     let (dir, root, _origin) = with_origin("backup-swap");
     let started = RefCell::new(Vec::new());
@@ -295,12 +295,12 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
     assert_eq!(*started.borrow(), ["staging"]);
     // the live form from a test binary starts nothing
     after_swap(&root, STAGING);
-    // a stand-in l7r-gate is started detached with the branch
+    // a stand-in karo-gate is started detached with the branch
     let bin = dir.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     let mark = dir.join("started");
-    let exe = bin.join("l7r-gate");
-    l7r_gate_core::write_executable(
+    let exe = bin.join("karo-gate");
+    karo_gate_core::write_executable(
         &exe,
         &format!("#!/bin/sh\necho \"$@ $(pwd -P)\" > {}\n", mark.display()),
     );
@@ -319,7 +319,7 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
     );
     // the lane program's swap starts it too, by the program that answers the verb
     assert!(start_from(
-        &bin.join("l7r-gate-lane"),
+        &bin.join("karo-gate-lane"),
         &exe,
         &scratch,
         "develop"
@@ -462,11 +462,11 @@ fn the_push_s_environment_hands_the_token_to_git_askpass_never_a_prompt() {
     assert_eq!(get("GIT_TERMINAL_PROMPT").as_deref(), Some("0"));
     // a tree with none of our scripts names the running build's
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    let kept = l7r_os::tempdir::TempDir::new("askpass-kept");
+    let kept = karo_os::tempdir::TempDir::new("askpass-kept");
     let script = kept.path().join("scripts/git-askpass-token.sh");
     std::fs::create_dir_all(kept.path().join("scripts")).unwrap();
     std::fs::write(&script, "").unwrap();
-    l7r_text::env::set("L7R_GATE_STARTED", kept.path().join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", kept.path().join("karo-gate"));
     let by_kept = super::push_env(root, "dummy-token");
     let named = |(k, v): &(String, String)| k == "GIT_ASKPASS" && Path::new(v) == script;
     assert!(by_kept.iter().any(named));

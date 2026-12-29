@@ -3,9 +3,9 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane_facts::watch_filing::waiting;
-use l7r_os::iso::epoch;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane_facts::watch_filing::waiting;
+use karo_os::iso::epoch;
 use serde_json::{json, Value};
 
 use super::look::{verdict, Verdict};
@@ -20,7 +20,7 @@ use crate::{write_executable, Reply};
 
 mod settled;
 
-const RECORD: &str = l7r_text::settings_file::SWITCHES;
+const RECORD: &str = karo_text::settings_file::SWITCHES;
 const LIST: &str = ".settings/knobs.json";
 const SET: &str = "2026-12-20T12:00:00Z";
 // The look of a trial set at [`SET`], by the sheet's four hours.
@@ -112,7 +112,7 @@ impl World {
     // `setting` set to `to` at `utc`, its trial opened with `first`, and committed.
     fn set(&self, setting: &str, to: &str, utc: &str, first: &str) -> Reply {
         let entry = json!({"state": to, "why": "to see", "who": "Tester", "utc": utc});
-        let all = l7r_text::settings_file::with(&self.read(RECORD), setting, entry.as_object());
+        let all = karo_text::settings_file::with(&self.read(RECORD), setting, entry.as_object());
         self.put(RECORD, &all.unwrap());
         let said = self.ask(utc, &["began", "--first", first]);
         git(&self.place.tree, &["add", "-A"]);
@@ -191,7 +191,7 @@ fn a_set_opens_its_trial_and_starts_the_figures_of_the_hours_before() {
     let page = std::fs::read_to_string(
         w.place
             .common
-            .join("l7r-lane/trials/builders-2026-12-20T120000Z-before.md"),
+            .join("karo-lane/trials/builders-2026-12-20T120000Z-before.md"),
     )
     .unwrap();
     assert!(page.contains("figures of ulimit -v 1500000; timeout 600 make tasks-landed SINCE=2026-12-20T08:00:00Z UNTIL=2026-12-20T12:00:00Z 2>&1"), "{page}");
@@ -350,7 +350,7 @@ fn the_look_judges_by_kind_names_what_else_moved_and_tells_a_squeeze_nobody_aske
     w.set("plain", "6", "2026-12-20T13:00:00Z", "documentation");
     let step = json!({"utc": "2026-12-20T13:30:00Z", "event": "knob", "knob": "builders-auto", "from": "8", "to": "7"});
     std::fs::write(
-        w.place.common.join("l7r-lane/lane.jsonl"),
+        w.place.common.join("karo-lane/lane.jsonl"),
         format!("{step}\nno line-auto\"\n"),
     )
     .unwrap();
@@ -442,7 +442,7 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
     w.set("builders", "8", SET, "");
     // cut short between the line kept in the repository and the lane's log
     w.put(
-        l7r_text::logs_dir::SETTING_TRIALS,
+        karo_text::logs_dir::SETTING_TRIALS,
         &format!(
             "{}\n",
             json!({"trial": "builders@2026-12-20T12:00:00Z", "setting": "builders"})
@@ -456,7 +456,7 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
 }
 
 // The clone that the memory test's own process looks at.
-const LOOKED_AT: &str = "L7R_TRIALS_LOOKED_AT";
+const LOOKED_AT: &str = "KARO_TRIALS_LOOKED_AT";
 // The bytes each log and the transcript are filled past, over the 25 MB of the pool log's largest day (2026-12-24), and the most memory a
 // look may hold: under each of them, so that none can be held whole, and far under the 500 MB asked for.
 const DAY: usize = 26 << 20;
@@ -498,7 +498,7 @@ fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
         set("8", "2026-12-20T11:52:00Z"),
         set("12", SET)
     );
-    put(common, "l7r-lane/trials.jsonl", &rows);
+    put(common, "karo-lane/trials.jsonl", &rows);
     let pool: String = (0..8 * 24)
         .map(|h| crate::measure::how_sure::stamp(epoch(SET) - 3600.0 * f64::from(h)))
         .map(|utc| format!("{}\n", json!({"utc": utc, "event": "done", "tree": "b1"})))
@@ -512,7 +512,7 @@ fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
         json!({"utc": from, "event": "move", "move": "research-started", "work": "S1", "tree": "/t/pages"}),
         json!({"utc": to, "event": "move", "move": "research-ended", "work": "S1", "started": from}),
     );
-    filled(&common.join("l7r-lane/lane.jsonl"), &session, &other);
+    filled(&common.join("karo-lane/lane.jsonl"), &session, &other);
     let call = json!({"type": "assistant", "timestamp": from, "message": {"id": "m1", "model": "claude-opus-5-5", "usage": {"input_tokens": 100}, "content": words}});
     let home = common.join("home");
     let transcript = home.join(".claude/projects/-t-pages/a.jsonl");

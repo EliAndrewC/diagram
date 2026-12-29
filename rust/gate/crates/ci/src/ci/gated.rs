@@ -7,13 +7,13 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
 
 use super::features::{self, FeatureStatus};
 use crate::delta;
 use crate::stamp;
 use crate::state::{self, State};
-use l7r_gate_core::via_make;
+use karo_gate_core::via_make;
 
 struct Condition {
     name: &'static str,
@@ -87,7 +87,7 @@ fn record_expedite(text: &str, expedite: Option<&str>, log: &Path) {
     let Some(why) = expedite.filter(|_| text.contains(": EXPEDITED - ")) else {
         return;
     };
-    let entry = l7r_os::log::Entry {
+    let entry = karo_os::log::Entry {
         guard: "gated-check",
         event: "escaped",
         detail: why,
@@ -96,7 +96,7 @@ fn record_expedite(text: &str, expedite: Option<&str>, log: &Path) {
         input: &serde_json::Value::Null,
         session_name: "",
     };
-    let _ = l7r_os::log::write_at(log, &entry, std::time::SystemTime::now());
+    let _ = karo_os::log::write_at(log, &entry, std::time::SystemTime::now());
 }
 
 // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
@@ -111,7 +111,7 @@ fn feature_complete(f: &FeatureStatus) -> Condition {
 // What the merge with main would write, or git's reason it conflicts.
 // NAMES MAIN: lands on main
 fn would_be_tree(root: &Path) -> Result<String, String> {
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "merge-tree",
         "--write-tree",
         "origin/main",
@@ -193,7 +193,7 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
 }
 
 fn fetch(root: &Path) {
-    let _ = l7r_os::spawn::output(
+    let _ = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -209,7 +209,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
     }
 }
 
-// `l7r-gate ci status [--route] | gated-check`.
+// `karo-gate ci status [--route] | gated-check`.
 // NAMES MAIN: lands on main
 fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -229,7 +229,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
             fetch(root);
             picture(root, specify).map(|(text, verdict)| {
                 let expedite = std::env::var("EXPEDITE_OK").ok();
-                record_expedite(&text, expedite.as_deref(), &l7r_os::log::dir());
+                record_expedite(&text, expedite.as_deref(), &karo_os::log::dir());
                 reply(
                     format!("{text}verdict: {verdict}\n"),
                     String::new(),
@@ -240,7 +240,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
         _ => {
             return reply(
                 String::new(),
-                "usage: l7r-gate ci status [--route] | gated-check\n".to_owned(),
+                "usage: karo-gate ci status [--route] | gated-check\n".to_owned(),
                 2,
             )
         }
@@ -249,7 +249,7 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
 }
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
-// `l7r-gate ci ...`, refused outside this project's make.
+// `karo-gate ci ...`, refused outside this project's make.
 fn guarded(
     args: &[String],
     root: &Path,

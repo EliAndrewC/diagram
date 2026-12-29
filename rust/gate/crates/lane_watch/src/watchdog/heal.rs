@@ -16,7 +16,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
 use crate::dispatch::builder::FIELD;
@@ -43,7 +43,7 @@ pub(super) fn is(l: &Value, m: &str) -> bool {
 
 // When the lane's line `l` was written, in epoch seconds.
 pub(super) fn at(l: &Value) -> Option<f64> {
-    l["utc"].as_str().and_then(l7r_os::iso::parse)
+    l["utc"].as_str().and_then(karo_os::iso::parse)
 }
 
 // Whether the lane's line `d` sent a run-list builder into `t` for the task it is held by.
@@ -62,7 +62,7 @@ pub(super) fn sent(d: &Value, t: &Tree) -> bool {
 // report's path and whether the end owed the session. The last one where there are several.
 #[must_use]
 pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
-    let since = l7r_os::iso::parse(&t.since)?;
+    let since = karo_os::iso::parse(&t.since)?;
     lines
         .iter()
         .filter(|d| sent(d, t))
@@ -85,7 +85,7 @@ pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
 // and holder at or after its `since`. None for a task's hold or a `since` that does not parse.
 #[must_use]
 pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
-    let since = l7r_os::iso::parse(&t.since)?;
+    let since = karo_os::iso::parse(&t.since)?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     pool.iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
@@ -93,7 +93,7 @@ pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
         .filter(|l| {
             l["utc"]
                 .as_str()
-                .and_then(l7r_os::iso::parse)
+                .and_then(karo_os::iso::parse)
                 .is_some_and(|u| u >= since)
         })
         .filter_map(|l| l["repair"].as_str().map(str::to_owned))
@@ -106,7 +106,7 @@ pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
 pub fn repair_closed(pool: &[Value], t: &Tree) -> bool {
     repair_of(pool, t).is_some_and(|r| {
         pool.iter().any(|l| {
-            (l["event"] == "done" || l["event"] == l7r_lane::lane_log::MOOT)
+            (l["event"] == "done" || l["event"] == karo_lane::lane_log::MOOT)
                 && l["repair_of"] == r.as_str()
         })
     })
@@ -144,15 +144,15 @@ pub fn heal(
 pub fn free_closed(
     common: &Path,
     repair: &str,
-    mut closed: l7r_gate_core::Reply,
+    mut closed: karo_gate_core::Reply,
     clean: &dyn Fn(&Path) -> bool,
-    release: &dyn Fn(&Path, &Tree) -> l7r_gate_core::Reply,
-) -> l7r_gate_core::Reply {
+    release: &dyn Fn(&Path, &Tree) -> karo_gate_core::Reply,
+) -> karo_gate_core::Reply {
     if closed.code != 0 {
         return closed;
     }
     let pool = crate::log::pool(common);
-    for t in l7r_text::builder_pool::read(common) {
+    for t in karo_text::builder_pool::read(common) {
         if t.free() || repair_of(&pool, &t).as_deref() != Some(repair) {
             continue;
         }
@@ -176,7 +176,7 @@ pub fn free_closed(
 // is a fix-up's stopped merge into `staging`, which its release puts back. A tree git cannot read counts as carrying work.
 #[must_use]
 pub fn clean(tree: &Path) -> bool {
-    if l7r_gate_task_tree::builder_tree::stopped_merge::stands(tree) {
+    if karo_gate_task_tree::builder_tree::stopped_merge::stands(tree) {
         return true;
     }
     crate::git::git(tree, &["status", "--porcelain"]).is_some_and(|s| s.trim().is_empty())

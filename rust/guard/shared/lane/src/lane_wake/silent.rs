@@ -88,7 +88,7 @@ impl Silent {
 fn at(l: &Value) -> f64 {
     l["utc"]
         .as_str()
-        .and_then(l7r_os::iso::parse)
+        .and_then(karo_os::iso::parse)
         .unwrap_or(0.0)
 }
 
@@ -213,7 +213,7 @@ pub fn silent(
 ) -> Vec<Silent> {
     builders(lines, batches)
         .into_iter()
-        .filter(|b| l7r_lane_facts::agent::lives(proc, u64::from(b.pid), &b.marker))
+        .filter(|b| karo_lane_facts::agent::lives(proc, u64::from(b.pid), &b.marker))
         .map(|b| {
             let since = transcript_written(home, &b.tree).map_or(b.started, |t| t.max(b.started));
             Silent { builder: b, since }

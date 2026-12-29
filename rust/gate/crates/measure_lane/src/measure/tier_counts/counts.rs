@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use l7r_lane::lane_log::{names, superseded, DoneLines, HandIn, Mentions};
+use karo_lane::lane_log::{names, superseded, DoneLines, HandIn, Mentions};
 use serde_json::Value;
 
 use super::super::events::{fixed, ts};
@@ -188,7 +188,7 @@ impl<'a> Lane<'a> {
     }
 }
 
-// When the hand-in `h` (handed in at `after`) reached main, read from the lane's state (`l7r_lane::lane_log`) as well as a batch's push:
+// When the hand-in `h` (handed in at `after`) reached main, read from the lane's state (`karo_lane::lane_log`) as well as a batch's push:
 // the earliest of the successful push of a batch holding it ([`Lane::pushed`]); a `landed` line listing it, or the first `origin/main`
 // that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log reads it ejected
 // ([`Mentions::ejected`]); and, where a later hand-in of its task supersedes it (`lane_log::superseded`), that later one's landing, whose

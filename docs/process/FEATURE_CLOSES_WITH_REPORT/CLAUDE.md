@@ -2,7 +2,7 @@ No route closes a feature without its report and the measurements other specs ca
 
 - `every_route_asks`: the last `make tick` of a feature, `make gm-reviewed` where the GM's box is its one open box, and the push
   of each touched feature that reads closed (every task ticked, or a status line opening `Done`, `Superseded by` or `Withdrawn`)
-  ask one check, `l7r-gate close-check`, and are refused with its reasons. Pay what each reason names, then run the route again.
+  ask one check, `karo-gate close-check`, and are refused with its reasons. Pay what each reason names, then run the route again.
   Promotion asks the same of each feature its batch turned to closed: `develop` stays where it is, nothing is ejected, and one line
   names the feature, the change that closed it and the reasons. Pay them in the coordinator's tree, then `make file-staged`.
 - `report_stands`: a feature with no `report.md` in its directory may not close. `make feature-report F=<n> WRITE=1` writes it.

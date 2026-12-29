@@ -5,7 +5,7 @@
 //
 // Each cargo call that compiles - a coverage build, a test build, a `cargo test`, clippy, a stage's `cargo run`; never `cargo fmt`,
 // which compiles nothing - holds one slot for its length, machine-wide: the `flock` of a file `slot-<i>` under
-// `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), outside every tree, so a builder's checks and a landing's gate take the same
+// `~/.cache/karo-build-slots/` (`KARO_BUILD_SLOT_DIR`), outside every tree, so a builder's checks and a landing's gate take the same
 // ones. The lock is the open file's: a holder that dies, killed or not, frees its slot with no daemon and nothing to clear by hand.
 // (A slot just let go may read held for a moment more: a child another thread is starting holds a copy of the open file until its
 // exec. A waiter's next look finds it free.)
@@ -17,31 +17,31 @@
 //
 // NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second (but a workspace coverage build that is asked to
 // take every slot, which takes them in one order, so no two callers each hold one the other waits for: `take_every`); the cargo it
-// starts carries `L7R_BUILD_SLOT_HELD`, so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is
+// starts carries `KARO_BUILD_SLOT_HELD`, so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is
 // throughput, not correctness, so a directory that cannot be made, a slot file that cannot be locked and a wait past the ceiling - once
 // no holder is a live compile of another process, `slot/hung.rs` - each let the call run without one, said on stderr.
-// `L7R_BUILD_SLOTS=0` is no slot at all.
+// `KARO_BUILD_SLOTS=0` is no slot at all.
 //
 // THE WAIT IS BOOKED: a call that waited writes a `slot-wait` `Phase` line, one for its slot and one for its first token, which
 // `make task-time` books as `waiting on a build slot` ahead of the compile they precede, and says so on stderr each minute it
-// lasts. The token's names the line it stood in (`l7r_gate_rustc_base::line`). A wait for a slot of a SCRATCH directory -
-// `L7R_BUILD_SLOT_DIR` set away from `~/.cache/l7r-build-slots`, as a measurement script sets it to hold slots on purpose - is marked
+// lasts. The token's names the line it stood in (`karo_gate_rustc_base::line`). A wait for a slot of a SCRATCH directory -
+// `KARO_BUILD_SLOT_DIR` set away from `~/.cache/karo-build-slots`, as a measurement script sets it to hold slots on purpose - is marked
 // `"scratch": true`, on its `slot-small` line too, and booked to no category: it would read as a wait of the machine's. A token's
 // wait is the machine's under any directory (`Slots::of`), so it is never marked.
 //
 // THE SMALL LANE. A test build of one crate after a body edit would wait behind coverage builds for many times its own length: for
 // a place at the policy `places`, for its first compiler token by default, where the lane has tokens of its own (`slot/pool.rs`).
 // One that compiles ONE crate alone, its dependencies fresh, takes 1.42 GiB at the most and two rustc, so a build the tool can tell
-// is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `L7R_BUILD_SLOTS_SMALL` wide (files `small-<i>`
+// is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `KARO_BUILD_SLOTS_SMALL` wide (files `small-<i>`
 // beside the `slot-<i>`). A lane, not a skip: it bounds a wrong telling at one more large build a place, which no slot at all would
 // not. A build the telling cannot vouch for takes a wide slot, and so does every build where the lane is `0`; with no wide slots
-// (`L7R_BUILD_SLOTS=0`, a run under a holder) there is no lane either. A wait in the lane is a `slot-wait` line like any other;
+// (`KARO_BUILD_SLOTS=0`, a run under a holder) there is no lane either. A wait in the lane is a `slot-wait` line like any other;
 // each build that took the lane writes a `slot-small` line, its span the wait for it, which the readers book to no category, so it
 // is there to count.
 //
 // THE LINT IN THE LANE (`lint.rs`): a clippy pass that compiles takes the lane, told alone or not: it links nothing, and even a
 // cold one, which compiles its dependencies too, stayed under the memory the lane is sized for. Two lints take ONE wide slot
-// instead: a family's joined fix (`lint/joined.rs`), and `make static`'s `rust lint --wide` where `L7R_LINT_WIDE` asks a width
+// instead: a family's joined fix (`lint/joined.rs`), and `make static`'s `rust lint --wide` where `KARO_LINT_WIDE` asks a width
 // (`lint/wide.rs`).
 //
 // THE LANE'S OVERFLOW. Nearly all the time that builds waited for the lane, a wide slot stood free, and a build of the lane's class
@@ -51,7 +51,7 @@
 // the lane, 2 a wide slot (`OVERFLOW`), 1 none.
 //
 // THE WORKSPACE COVERAGE BUILD (`cover.rs`) takes ONE wide slot, as any build does: with fewer compilers at once it was measured to
-// weigh no more than the others. `L7R_COVER_EVERY_SLOT=1` has it hold every counted one (`around_every`).
+// weigh no more than the others. `KARO_COVER_EVERY_SLOT=1` has it hold every counted one (`around_every`).
 //
 // The rest is each in its own file:
 //
@@ -66,9 +66,9 @@
 // - `slot/ticket.rs`: the line for a first token, the longest waiter first.
 // - `slot/stay.rs`: the place a run keeps from one build it owes to the next, so that it waits once.
 //
-// A LOWERED MEMORY LIMIT (`l7r_gate_memory::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
+// A LOWERED MEMORY LIMIT (`karo_gate_memory::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
 // is lowered under what two wide builds need the next take finds one, and no room slot; a build in flight keeps its place. The
-// token pool is cut the same way. `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
+// token pool is cut the same way. `KARO_BUILD_SLOTS` set by hand stands whatever the limit.
 // PROCESS: COMPILER_PLACES_SHARED.slots_hold_nothing_back
 
 use std::collections::BTreeMap;
@@ -77,7 +77,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
-use l7r_os::tool::Held as Unlocked;
+use karo_os::tool::Held as Unlocked;
 
 use super::runlock::{Clock, Wall};
 use super::World;
@@ -97,35 +97,35 @@ pub(super) mod stay;
 pub(super) mod ticket;
 
 // How many compiling cargo calls run at once on the machine; `0` is no slot.
-pub(super) const COUNT: &str = "L7R_BUILD_SLOTS";
-// Where the slot files are, when not `~/.cache/l7r-build-slots`.
-pub(super) const DIR: &str = "L7R_BUILD_SLOT_DIR";
+pub(super) const COUNT: &str = "KARO_BUILD_SLOTS";
+// Where the slot files are, when not `~/.cache/karo-build-slots`.
+pub(super) const DIR: &str = "KARO_BUILD_SLOT_DIR";
 // Set on the cargo a slot's holder starts: a gate run under it takes no slot.
-pub(super) const MARK: &str = "L7R_BUILD_SLOT_HELD";
+pub(super) const MARK: &str = "KARO_BUILD_SLOT_HELD";
 // The seconds a call waits before it runs without a slot.
-pub(super) const CEILING: &str = "L7R_BUILD_SLOT_CEILING";
+pub(super) const CEILING: &str = "KARO_BUILD_SLOT_CEILING";
 // The wait's `Phase` step.
 pub(super) const STEP: &str = "slot-wait";
 // How many builds of one crate alone run at once on the machine, beside the wide slots; `0` is no lane (a wide slot instead).
-pub(super) const SMALL: &str = "L7R_BUILD_SLOTS_SMALL";
+pub(super) const SMALL: &str = "KARO_BUILD_SLOTS_SMALL";
 // The `Phase` step of a build that took the small lane: its span is its wait for the lane, its code 1 where it ran without.
 pub(super) const USE: &str = "slot-small";
 
-// THE COUNT (GUESS, the setting `build-wide`, `L7R_BUILD_SLOTS` over it): two, measured where each cargo runs a job for each core: two then fill the cores,
+// THE COUNT (GUESS, the setting `build-wide`, `KARO_BUILD_SLOTS` over it): two, measured where each cargo runs a job for each core: two then fill the cores,
 // and a third adds memory and no throughput. One would also hold memory, but queue every tree behind every other; unmeasured. The
 // token pool bounds the rustc whatever this count, and at the default policy so many room slots stand past it that it holds no
 // build back; it does at `places`. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes
 // beside them. Any wide place past these is a room slot (`slot/room.rs`), never this count's.
-pub(super) const DEFAULT: usize = l7r_gate_memory::mem_limit::WIDE;
+pub(super) const DEFAULT: usize = karo_gate_memory::mem_limit::WIDE;
 // PROCESS: COMPILER_PLACES_SHARED.short_builds_apart
-// THE LANE'S WIDTH (a knob: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two. At one, 18% of the lane's takers
+// THE LANE'S WIDTH (a knob: `KARO_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two. At one, 18% of the lane's takers
 // found it held; a replay of their arrivals saved nine tenths of that wait at two places and little more at three. With two such
 // builds running at once the whole container peaked at 5.91 GiB, far under the memory at which memguard kills. What would move it
 // (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two `slot-small` builds
 // running, to three where takers finding both places held reach the 18% that earned the second
 // (`docs/process/audits/build-slot/part-3.md`).
 pub(super) const SMALL_DEFAULT: usize = 2;
-// THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot, though only where no holder
+// THE CEILING (GUESS, a knob: `KARO_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot, though only where no holder
 // is a live compile of another process (`hung.rs`), so slots full of live compiles are waited out. Fifteen minutes outlasts the
 // longest coverage build measured under three-way load (589 s), and is half the run lock's 1,800 s ceiling, which a slot's waiter
 // holds its target directory under: a hung holder costs a tree a quarter hour, never a refusal.
@@ -149,14 +149,14 @@ pub(super) struct Slots {
     pub(super) stem: &'static str,
     // The knob that counts them, which a waiter's line names.
     pub(super) knob: &'static str,
-    // A SCRATCH directory: `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold slots on
+    // A SCRATCH directory: `KARO_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold slots on
     // purpose. The waits for its slots are the script's, not the machine's: their `slot-wait` and `slot-small` lines say `"scratch": true`
     // (`phase.rs`), and the readers book them to no category.
     pub(super) scratch: bool,
     // The room slots past `count` (`room.rs`); none on the lane, a test's world or a run under a holder.
     pub(super) room: Option<room::Room>,
     // The machine's token pool that each cargo a take of these slots starts joins (`pool.rs`); none on a test's world, a run under
-    // a holder or at `L7R_BUILD_TOKENS=0`.
+    // a holder or at `KARO_BUILD_TOKENS=0`.
     pub(super) pool: Option<pool::Pool>,
     // The cgroup whose live memory limit may lower the count; none on the lane, a test's world or a count set by hand.
     pub(super) cgroup: Option<PathBuf>,
@@ -166,7 +166,7 @@ pub(super) struct Slots {
 pub(super) const CGROUP: &str = "/sys/fs/cgroup";
 
 impl Slots {
-    // No slot: every take is a no-op (`L7R_BUILD_SLOTS=0`, a run under a holder, a test's world).
+    // No slot: every take is a no-op (`KARO_BUILD_SLOTS=0`, a run under a holder, a test's world).
     pub(super) fn off() -> Self {
         Self::at(PathBuf::new(), 0)
     }
@@ -216,8 +216,8 @@ impl Slots {
     // The counted slots a take may use at this look: the count, or fewer under a lowered memory limit.
     fn counted(&self) -> usize {
         self.cgroup.as_ref().map_or(self.count, |cg| {
-            let limit = l7r_gate_memory::mem_limit::live(cg, &self.dir, SystemTime::now());
-            l7r_gate_memory::mem_limit::wide(limit, self.count)
+            let limit = karo_gate_memory::mem_limit::live(cg, &self.dir, SystemTime::now());
+            karo_gate_memory::mem_limit::wide(limit, self.count)
         })
     }
 
@@ -241,8 +241,8 @@ impl Slots {
         self.count + self.room.as_ref().map_or(0, room::Room::open)
     }
 
-    // The small lane as the run's environment has it: `L7R_BUILD_SLOTS_SMALL` files `small-<i>` beside the
-    // wide slots, with their ceiling; none where there are no wide slots (`L7R_BUILD_SLOTS=0`, a run under a holder's mark).
+    // The small lane as the run's environment has it: `KARO_BUILD_SLOTS_SMALL` files `small-<i>` beside the
+    // wide slots, with their ceiling; none where there are no wide slots (`KARO_BUILD_SLOTS=0`, a run under a holder's mark).
     pub(super) fn small(env: &dyn Fn(&str) -> Option<String>, home: &Path) -> Self {
         let wide = Self::of(env, home);
         if wide.count == 0 {
@@ -261,8 +261,8 @@ impl Slots {
         }
     }
 
-    // The run's slots, from its environment: none under a holder's mark, else `L7R_BUILD_SLOTS` of them (the default where it is
-    // unset or no number) under `L7R_BUILD_SLOT_DIR`, or the home's cache. THE TOKENS ARE ALWAYS THE HOME'S: under a scratch
+    // The run's slots, from its environment: none under a holder's mark, else `KARO_BUILD_SLOTS` of them (the default where it is
+    // unset or no number) under `KARO_BUILD_SLOT_DIR`, or the home's cache. THE TOKENS ARE ALWAYS THE HOME'S: under a scratch
     // directory they would be a second pool beside the machine's, and twice the rustc at once (`build-slot.sh`'s `build_slot_cargo`
     // keeps the same rule).
     pub(super) fn of(env: &dyn Fn(&str) -> Option<String>, home: &Path) -> Self {
@@ -270,11 +270,11 @@ impl Slots {
         if set(MARK).is_some() {
             return Self::off();
         }
-        let default = home.join(".cache/l7r-build-slots");
+        let default = home.join(".cache/karo-build-slots");
         let dir = set(DIR).map_or_else(|| default.clone(), PathBuf::from);
         let count = set(COUNT)
             .and_then(|v| v.trim().parse().ok())
-            .or_else(|| l7r_lane::compiler_places::WIDE.read(&dir))
+            .or_else(|| karo_lane::compiler_places::WIDE.read(&dir))
             .unwrap_or(DEFAULT);
         let scratch = dir != default;
         let critical = critical::marked(env);
@@ -340,7 +340,7 @@ pub(super) fn try_lock(file: &File) -> Result<bool, String> {
 // `try_lock` in a mode: `LOCK_EX` a holder's exclusive lock, `LOCK_SH` a look's shared one, which another look passes and only an
 // exclusive holder refuses (`ahead.rs`'s `look`).
 pub(super) fn try_lock_as(file: &File, mode: i32) -> Result<bool, String> {
-    l7r_os::os_lock::asked(file, mode | pool::LOCK_NB).map_err(|e| format!("cannot lock it: {e}"))
+    karo_os::os_lock::asked(file, mode | pool::LOCK_NB).map_err(|e| format!("cannot lock it: {e}"))
 }
 
 fn slot_file(slots: &Slots, i: usize) -> PathBuf {
@@ -636,7 +636,7 @@ fn around_marked(
     world.stay.keep(hold, At { slot, short: false }, env)
 }
 
-// `around` with EVERY counted wide slot (`take_every`): a workspace coverage build's, where `L7R_COVER_EVERY_SLOT` asks it; its
+// `around` with EVERY counted wide slot (`take_every`): a workspace coverage build's, where `KARO_COVER_EVERY_SLOT` asks it; its
 // start mark `every`, naming `step` and `manifests`' crates.
 pub(super) fn around_every<P: AsRef<Path>>(
     world: &World,
@@ -673,7 +673,7 @@ pub(super) const OVERFLOW: i32 = 2;
 // `around`, for a test build of `manifest`'s crate alone (`kept/alone.rs`) or a lint pass of it: a place in the small lane, or
 // where the lane is held a wide slot free at that instant, never a place in the wide queue; with both held it waits for whichever
 // frees first, by the lane's knobs. A `slot-small` line's span is its wait, its code 0 the lane, `OVERFLOW` a wide slot, 1 none. No
-// lane (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots) is `around`.
+// lane (`KARO_BUILD_SLOTS_SMALL=0`, no wide slots) is `around`.
 pub(super) fn around_small(
     world: &World,
     manifest: &Path,
@@ -690,7 +690,7 @@ pub(super) fn around_small(
         return Some(held);
     }
     target_first(world, args, env);
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let wide = (world.slots.count > 0).then_some(&world.slots);
     let (hold, overflowed) = around_of(world, args, env, &mut |who, say| {
         take_or(&world.small, wide, who, say)
@@ -726,7 +726,7 @@ fn around_of(
     env: &mut BTreeMap<String, String>,
     take: &mut Taker<'_>,
 ) -> (Option<Hold>, bool) {
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = super::phase::opened(world, STEP, &[] as &[&Path], began);
     let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
     let what: Vec<&str> = args.iter().take(2).map(String::as_str).collect();
@@ -758,7 +758,7 @@ fn joined(
     env: &mut BTreeMap<String, String>,
     hold: Option<Hold>,
 ) -> Option<Hold> {
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = super::phase::opened(world, STEP, &[] as &[&Path], began);
     let lock = super::target_lock::lock_of(args, env, &world.target);
     let (join, waited) = jobs::bound(env, slots, &lock);

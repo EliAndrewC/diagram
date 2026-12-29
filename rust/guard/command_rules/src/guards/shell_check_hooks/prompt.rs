@@ -41,7 +41,7 @@ pub(super) fn harness_prompt(cmd: &str) -> Option<String> {
     if !(cmd.contains("${") || cmd.contains("$\\\n")) {
         return None;
     }
-    let shell = l7r_text::shape::strip_heredocs(cmd);
+    let shell = karo_text::shape::strip_heredocs(cmd);
     let said = if shell.contains("$\\\n") {
         CONTINUED
     } else if hit(&BRACE, &shell) {

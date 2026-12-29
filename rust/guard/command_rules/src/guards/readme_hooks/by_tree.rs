@@ -10,14 +10,14 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use l7r_hooks::guards::conflict_marker_hooks::{each_command, LEADING};
-use l7r_text::spelled::{command_at, name_of, names};
-use l7r_tree_walk::tree::{glob_is, normpath, operands};
+use karo_hooks::guards::conflict_marker_hooks::{each_command, LEADING};
+use karo_text::spelled::{command_at, name_of, names};
+use karo_tree_walk::tree::{glob_is, normpath, operands};
 
 use super::by_dir::{listed, recursive, Sought, GLOB, KEPT};
 
 // What opens each line of the dry run that names a file, sent (`send`) or deleted (`del.`).
-const SAID: &str = "l7r-readme ";
+const SAID: &str = "karo-readme ";
 // PROCESS: GUESS
 // How long a dry run, a search or the reading of a copy's source may take. Past it the call is judged by what was said so far: every guard of a call runs in one process,
 // under one limit of 600 s (`.claude/settings.json`), so a search that outlasted it would end them all. A GUESS, over ten times the
@@ -97,7 +97,7 @@ fn kept(file: &str) -> bool {
     dir.is_some_and(|dir| {
         let rel = Path::new(file).strip_prefix(dir).unwrap_or(dir);
         let args = ["check-ignore", "-q", "--", &rel.to_string_lossy()];
-        l7r_os::tool::ask(dir, "git", &args, "").code == 1
+        karo_os::tool::ask(dir, "git", &args, "").code == 1
     })
 }
 
@@ -205,7 +205,7 @@ fn synced(args: &[String], here: &str, sought: &Sought) -> Option<String> {
     asked.extend(from);
     asked.push(slashed(to, at.clone()));
     let asked: Vec<&str> = asked.iter().map(String::as_str).collect();
-    let said = l7r_os::tool::ask_within(Path::new(here), "rsync", &asked, SEARCHED);
+    let said = karo_os::tool::ask_within(Path::new(here), "rsync", &asked, SEARCHED);
     said.out
         .lines()
         .filter_map(|l| {
@@ -264,7 +264,7 @@ fn swept(args: &[String], handed: Option<bool>, here: &str, sought: &Sought) -> 
         .chain(&tests)
         .map(String::as_str)
         .collect();
-    let said = l7r_os::tool::ask_within(Path::new(here), "find", &asked, SEARCHED);
+    let said = karo_os::tool::ask_within(Path::new(here), "find", &asked, SEARCHED);
     let gone: HashSet<String> = said
         .out
         .split('\0')

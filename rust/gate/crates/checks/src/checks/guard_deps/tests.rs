@@ -14,103 +14,103 @@ fn put(dir: &std::path::Path, rel: &str, text: &str) {
 fn every_form_of_a_dependency_on_the_guard_is_found() {
     for (text, lines) in [
         (
-            "[dependencies]\nl7r_guard = { path = \"../guard\" }\n",
+            "[dependencies]\nkaro_guard = { path = \"../guard\" }\n",
             vec![2],
         ),
         (
-            "[dev-dependencies]\nl7r-guard = { path = \"../guard\" }\n",
+            "[dev-dependencies]\nkaro-guard = { path = \"../guard\" }\n",
             vec![2],
         ),
         (
-            "[target.'cfg(target_os = \"a.b\")'.dependencies]\nl7r_guard.path = \"../guard\"\n",
+            "[target.'cfg(target_os = \"a.b\")'.dependencies]\nkaro_guard.path = \"../guard\"\n",
             vec![2],
         ),
         (
-            "[build-dependencies.l7r_guard]\npath = \"../guard\"\n",
+            "[build-dependencies.karo_guard]\npath = \"../guard\"\n",
             vec![1],
         ),
         (
-            "[dependencies]\nhooks = { package = \"l7r_guard\", path = \"../guard\" }\n",
+            "[dependencies]\nhooks = { package = \"karo_guard\", path = \"../guard\" }\n",
             vec![2],
         ),
         (
-            "[dependencies.hooks]\npackage = 'l7r_guard'\npath = \"../guard\"\n",
+            "[dependencies.hooks]\npackage = 'karo_guard'\npath = \"../guard\"\n",
             vec![2],
         ),
         (
-            "[workspace.dependencies]\n\"l7r_guard\" = { path = \"guard\" }\n",
+            "[workspace.dependencies]\n\"karo_guard\" = { path = \"guard\" }\n",
             vec![2],
         ),
         (
-            "[dependencies]\nl7r_guard = { path = \"../gu#ard\" } # kept\n",
+            "[dependencies]\nkaro_guard = { path = \"../gu#ard\" } # kept\n",
             vec![2],
         ),
         // a family of the guard's: a hook edit rebuilds a dependent of one as it would a dependent of the whole guard
         (
-            "[dependencies]\nl7r_guard_session = { path = \"../guard/session\" }\n",
+            "[dependencies]\nkaro_guard_session = { path = \"../guard/session\" }\n",
             vec![2],
         ),
         (
-            "[dependencies]\nhooks = { package = \"l7r-guard-run-state\", path = \"../guard/run_state\" }\n",
+            "[dependencies]\nhooks = { package = \"karo-guard-run-state\", path = \"../guard/run_state\" }\n",
             vec![2],
         ),
         (
-            "[dependencies]\nl7r_guard_upkeep = { path = \"../guard/upkeep\" }\n",
+            "[dependencies]\nkaro_guard_upkeep = { path = \"../guard/upkeep\" }\n",
             vec![2],
         ),
         (
-            "[dependencies]\nhooks = { package = \"l7r-guard-command-rules\", path = \"../guard/command_rules\" }\n",
+            "[dependencies]\nhooks = { package = \"karo-guard-command-rules\", path = \"../guard/command_rules\" }\n",
             vec![2],
         ),
         (
-            "[dependencies]\nl7r_guard_builders = { path = \"../guard/builders\" }\n",
+            "[dependencies]\nkaro_guard_builders = { path = \"../guard/builders\" }\n",
             vec![2],
         ),
         (
-            "[dependencies]\nhooks = { package = \"l7r-guard-questions\", path = \"../guard/questions\" }\n",
+            "[dependencies]\nhooks = { package = \"karo-guard-questions\", path = \"../guard/questions\" }\n",
             vec![2],
         ),
         // a dotted key outside its table's header
         (
-            "dependencies.l7r_guard = { path = \"../guard\" }\n",
+            "dependencies.karo_guard = { path = \"../guard\" }\n",
             vec![1],
         ),
         (
-            "dev-dependencies.l7r_guard.path = \"../guard\"\ndev-dependencies.l7r_guard.optional = true\n",
+            "dev-dependencies.karo_guard.path = \"../guard\"\ndev-dependencies.karo_guard.optional = true\n",
             vec![1],
         ),
         (
-            "[workspace]\ndependencies.hooks.package = \"l7r-guard\"\n",
+            "[workspace]\ndependencies.hooks.package = \"karo-guard\"\n",
             vec![2],
         ),
         (
-            "[target.'cfg(unix)']\ndependencies.l7r_guard_session.path = \"../guard/session\"\n",
+            "[target.'cfg(unix)']\ndependencies.karo_guard_session.path = \"../guard/session\"\n",
             vec![2],
         ),
         // an inline table, on one line and over several
         (
-            "dependencies = { serde = \"1\", l7r_guard = { path = \"../guard\" }, h = { package = \"l7r_guard\" } }\n",
+            "dependencies = { serde = \"1\", karo_guard = { path = \"../guard\" }, h = { package = \"karo_guard\" } }\n",
             vec![1],
         ),
         (
-            "build-dependencies = {\n  serde = \"1\", # one\n  hooks = { path = \"../guard\", package = \"l7r_guard\" },\n}\n",
+            "build-dependencies = {\n  serde = \"1\", # one\n  hooks = { path = \"../guard\", package = \"karo_guard\" },\n}\n",
             vec![3],
         ),
         (
-            "target = { 'cfg(unix)' = { dependencies = { l7r_guard = { path = \"../guard\" } } } }\n",
+            "target = { 'cfg(unix)' = { dependencies = { karo_guard = { path = \"../guard\" } } } }\n",
             vec![1],
         ),
         // a quoted `package`, and a dependency's table over several lines
         (
-            "[dependencies]\nhooks = { \"package\" = \"l7r_guard\", path = \"../guard\" }\n",
+            "[dependencies]\nhooks = { \"package\" = \"karo_guard\", path = \"../guard\" }\n",
             vec![2],
         ),
         (
-            "[dependencies.hooks]\npath = \"../guard\"\n'package' = \"l7r_guard\"\n",
+            "[dependencies.hooks]\npath = \"../guard\"\n'package' = \"karo_guard\"\n",
             vec![3],
         ),
         (
-            "[dependencies]\nhooks = { features = [\n  \"a\",\n], package = \"\"\"l7r_guard\"\"\" }\n",
+            "[dependencies]\nhooks = { features = [\n  \"a\",\n], package = \"\"\"karo_guard\"\"\" }\n",
             vec![4],
         ),
     ] {
@@ -122,13 +122,13 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
 #[test]
 fn a_name_a_comment_a_feature_or_another_crate_is_no_dependency() {
     for text in [
-        "[package]\nname = \"l7r_guard\"\n\n[lib]\nname = \"l7r_guard\"\n\n[[bin]]\nname = \"l7r-guard\"\n",
-        "# the guard (`l7r-guard`) depends on it\n[dependencies]\n# l7r_guard = { path = \"../guard\" }\nserde = \"1\" # not l7r_guard\n",
-        "[features]\nl7r_guard = []\n",
-        "[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n\n[dependencies.serde]\nversion = \"1\"\n",
+        "[package]\nname = \"karo_guard\"\n\n[lib]\nname = \"karo_guard\"\n\n[[bin]]\nname = \"karo-guard\"\n",
+        "# the guard (`karo-guard`) depends on it\n[dependencies]\n# karo_guard = { path = \"../guard\" }\nserde = \"1\" # not karo_guard\n",
+        "[features]\nkaro_guard = []\n",
+        "[dependencies]\nkaro_base = { path = \"../guard/shared/base\" }\n\n[dependencies.serde]\nversion = \"1\"\n",
         "[dependencies]\nnote = \"a#b\"\n",
-        "[package]\ndescription = \"\"\"\n[dependencies]\nl7r_guard = 1\n\"\"\"\n",
-        "[features]\nx = [\"l7r_guard\"]\n[package.metadata]\npackage = \"l7r_guard\"\n",
+        "[package]\ndescription = \"\"\"\n[dependencies]\nkaro_guard = 1\n\"\"\"\n",
+        "[features]\nx = [\"karo_guard\"]\n[package.metadata]\npackage = \"karo_guard\"\n",
     ] {
         assert!(guard_lines(text).is_empty(), "{text}");
     }
@@ -188,10 +188,10 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     let empty = super::super::scratch("guard-deps-empty");
     assert!(cli(&[], &empty).stdout.contains("(0 manifests read)"));
     let tree = super::super::scratch("guard-deps-walk");
-    let named = "[dev-dependencies]\nl7r_guard = { path = \".\", features = [\"x\"] }\n";
+    let named = "[dev-dependencies]\nkaro_guard = { path = \".\", features = [\"x\"] }\n";
     put(&tree, "rust/guard/Cargo.toml", named);
     // the guard's own families build on each other, and the guard on them
-    let family = "[dependencies]\nl7r_guard_run_state = { path = \"../run_state\" }\n";
+    let family = "[dependencies]\nkaro_guard_run_state = { path = \"../run_state\" }\n";
     put(&tree, "rust/guard/session/Cargo.toml", family);
     put(&tree, "rust/guard/command_rules/Cargo.toml", family);
     put(&tree, "rust/guard/builders/Cargo.toml", family);
@@ -202,7 +202,7 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
         "rust/building_maps/Cargo.toml",
         "[package]\nname = \"l7r_building_maps\"\n",
     );
-    put(&tree, "rust/building_maps/notes.txt", "l7r_guard = 1\n");
+    put(&tree, "rust/building_maps/notes.txt", "karo_guard = 1\n");
     let passed = cli(&[], &tree);
     assert_eq!(passed.code, 0, "{}", passed.stderr);
     assert!(
@@ -213,14 +213,14 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     put(
         &tree,
         "rust/Cargo.toml",
-        "[workspace.dependencies]\nl7r_guard = { path = \"guard\" }\n",
+        "[workspace.dependencies]\nkaro_guard = { path = \"guard\" }\n",
     );
     let refused = cli(&[], &tree);
     assert!(
         refused.code == 1
             && refused
                 .stderr
-                .contains("rust/Cargo.toml:2: names l7r_guard")
+                .contains("rust/Cargo.toml:2: names karo_guard")
             && refused.stderr.contains("path = \"guard/shared/base\""),
         "{}",
         refused.stderr

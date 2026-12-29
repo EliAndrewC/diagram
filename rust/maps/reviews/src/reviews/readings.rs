@@ -14,7 +14,7 @@ use super::owed::Unit;
 pub struct Readings<'a> {
     // every unit the delta owes, in dispatch order ([`super::owed::all_owed`])
     pub owed: Box<dyn Fn() -> Vec<Unit> + 'a>,
-    // a feature directory's state, "" where it cannot be read ([`l7r_records::features::state`])
+    // a feature directory's state, "" where it cannot be read ([`karo_records::features::state`])
     pub state: Box<dyn Fn(&Path) -> String + 'a>,
     // when the feature named was last reopened, its first event at the time given (`last_reopening` of the feature's clock)
     pub reopened: Box<dyn Fn(&str, f64) -> Option<f64> + 'a>,
@@ -34,9 +34,9 @@ impl<'a> Readings<'a> {
     pub fn of(root: &'a Path) -> Self {
         Self {
             owed: Box::new(|| super::owed::all_owed(root).1),
-            state: Box::new(|dir| l7r_records::features::state(dir).unwrap_or_default()),
+            state: Box::new(|dir| karo_records::features::state(dir).unwrap_or_default()),
             reopened: Box::new(|feature, since| {
-                l7r_gate_checkpoint::feature_clock::last_reopening(root, feature, since)
+                karo_gate_checkpoint::feature_clock::last_reopening(root, feature, since)
             }),
             gate: Box::new(|| super::prereq::gate_state(root)),
             figure: Box::new(|| super::prereq::figure_pattern(&crate::record::repo::tree_of(root))),

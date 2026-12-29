@@ -13,11 +13,11 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::{cited, ruled_tasks};
-use l7r_records::features::moved::resolve;
-use l7r_records::features::rulings::homes;
-use l7r_records::features::spec_dir::matching;
-use l7r_records::features::tasks::{id_key, line_id, open_text};
+use karo_check_rounds::checks::arbiter::{cited, ruled_tasks};
+use karo_records::features::moved::resolve;
+use karo_records::features::rulings::homes;
+use karo_records::features::spec_dir::matching;
+use karo_records::features::tasks::{id_key, line_id, open_text};
 
 use crate::pool_hold::run;
 
@@ -67,9 +67,9 @@ fn now(root: &Path, feature: &str, id: &str) -> Named {
 // The tasks the builders' trees hold and the prioritized ones.
 fn in_hand(root: &Path, common: &Path) -> Vec<Named> {
     let mut out: Vec<Named> = Vec::new();
-    for t in l7r_text::builder_pool::read(common) {
+    for t in karo_text::builder_pool::read(common) {
         for held in &t.tasks {
-            let (f, id) = l7r_text::names::own(&t.feature, held);
+            let (f, id) = karo_text::names::own(&t.feature, held);
             out.push(now(root, f, id));
         }
     }

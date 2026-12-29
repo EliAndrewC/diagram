@@ -1,11 +1,11 @@
 // The finished runs a tree's gate recorded: `make done` names each in the tree's git dir (`last-run-record`, one path a line, oldest
-// first, written by `l7r-gate log run`).
+// first, written by `karo-gate log run`).
 
 use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_event_log::guards::event_log_hooks::own_git_dir;
+use karo_event_log::guards::event_log_hooks::own_git_dir;
 
 use super::{human, Said};
 

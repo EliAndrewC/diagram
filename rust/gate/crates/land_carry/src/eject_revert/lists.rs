@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_process_checks::checks::process_idents::refresh_since;
+use karo_gate_process_checks::checks::process_idents::refresh_since;
 
 use super::must;
 

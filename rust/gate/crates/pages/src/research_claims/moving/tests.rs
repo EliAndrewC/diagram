@@ -15,8 +15,8 @@ fn args(words: &[&str]) -> Vec<String> {
 }
 
 // A scratch directory holding the old sheet `old/s.md` (with `text`) and its lock, and the env that reads it.
-fn world(tag: &str, text: &str) -> (l7r_os::tempdir::TempDir, Env) {
-    let d = l7r_gate_core::ci::fixtures::scratch(tag);
+fn world(tag: &str, text: &str) -> (karo_os::tempdir::TempDir, Env) {
+    let d = karo_gate_core::ci::fixtures::scratch(tag);
     let old = d.join("old");
     std::fs::create_dir_all(&old).unwrap();
     std::fs::write(old.join("s.md"), text).unwrap();
@@ -25,7 +25,7 @@ fn world(tag: &str, text: &str) -> (l7r_os::tempdir::TempDir, Env) {
         cwd: PathBuf::from("/"),
         sheet: old.join("s.md"),
         // never asked by a move; the real clock, so no closure of this file goes unrun
-        today: l7r_gate_core::record::bundle::today,
+        today: karo_gate_core::record::bundle::today,
         // the program's own: a child another test starts holds the lock's open file for a moment
         hold_wait: HOLD_WAIT_S,
     };
@@ -36,7 +36,7 @@ fn writable(p: &Path) -> bool {
     std::fs::metadata(p).unwrap().permissions().mode() & 0o222 != 0
 }
 
-fn run(env: &Env, words: &[&str]) -> l7r_gate_core::Reply {
+fn run(env: &Env, words: &[&str]) -> karo_gate_core::Reply {
     cli(&args(words), env)
 }
 
@@ -94,7 +94,7 @@ fn a_held_lock_is_a_claim_mid_write_and_refuses_with_nothing_copied() {
         .append(true)
         .open(d.join("old/s.md.lock"))
         .unwrap();
-    assert!(l7r_os::tool::flock(&lock, "-x"));
+    assert!(karo_os::tool::flock(&lock, "-x"));
     let to = d.join("new");
     let r = run(&env, &["move", "--to", &to.to_string_lossy()]);
     assert_eq!(r.code, 1, "{}", r.stdout);

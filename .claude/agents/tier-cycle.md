@@ -21,7 +21,7 @@ ledger row, the commit. The line gives the prompt whole; paste it as it is:
   `review_dispatch`);
 - `MODE check: TREE=<tree> BATCH=<id> COMMIT=<the fix-up's full sha> BUNDLE=<file>` - the fix-up's check (`check_dispatch`).
 
-`TREE=` (the prompt `review.rs` writes; `CLONE=` until 463 T182) is the coordinator's worktree under `/diagram/.worktrees/`
+`TREE=` (the prompt `review.rs` writes; `CLONE=` until 463 T182) is the coordinator's worktree under `/karo/.worktrees/`
 (`Layout::coordinator`), and `<TREE>` below means that tree.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
@@ -34,7 +34,7 @@ VERBATIM - never edited, summarized or reformatted, since `make tier-review` par
 What is yours is mechanical - a dispatch, a file, two commands and a line - but a refusal's reading decides whether the reply
 goes back.
 
-Everything you run is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds landed `main`
+Everything you run is in the tree the prompt's `TREE=` names, never in `/karo`, the one checkout, which holds landed `main`
 only. Use absolute paths - a Bash call keeps no working directory - and put the `cd <TREE> &&` in the same command as each
 `make`.
 

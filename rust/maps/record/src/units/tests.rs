@@ -5,8 +5,8 @@ use super::{
     question, quotation_key, read_notes, reading, reading_of, stem_of, Index, Keyed, Record, Unit,
     NOTE, ORIG_STORED,
 };
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::record::testkit;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::record::testkit;
 
 fn files(pairs: &[(&str, &str)]) -> Keyed<String> {
     let mut k = Keyed::default();

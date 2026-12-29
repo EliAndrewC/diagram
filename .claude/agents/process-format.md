@@ -12,7 +12,7 @@ tools: Read
 Feature 483 T14 (spec US7 scenario 5, FR-027, SC-016; plan D13). The GM, 2026-12-11: *"do we have adversarial subagent reviews
 for all of these standards and sensibilities I've been laying out so that when we do our editing pass or create new process
 decisions in the future, something will be checking whether we did things correctly?"* Each standard he set in his reviews of the
-pilot ident is one named rule of `docs/process/process-format.md`. The rules marked `checked` are refused by `l7r-gate check
+pilot ident is one named rule of `docs/process/process-format.md`. The rules marked `checked` are refused by `karo-gate check
 process-idents`; the rules marked `judged` are this agent's.
 
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another -->

@@ -264,7 +264,7 @@
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-pool-hooks.sh",
-    "tests/hooks/test-l7r-gate.21.sh",
+    "tests/hooks/test-karo-gate.21.sh",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -686,7 +686,7 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
-      "name": "tests/hooks/test-l7r-gate.21.sh"
+      "name": "tests/hooks/test-karo-gate.21.sh"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -1834,7 +1834,7 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
-      "name": "tests/hooks/test-l7r-gate.21.sh"
+      "name": "tests/hooks/test-karo-gate.21.sh"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
@@ -2151,7 +2151,7 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.21.sh",
+      "file": "tests/hooks/test-karo-gate.21.sh",
       "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
     {

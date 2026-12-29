@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::{data_dir, settings_dir};
+use karo_text::{data_dir, settings_dir};
 
 use crate::blobs::{at, NAMED};
 
@@ -163,10 +163,10 @@ pub fn read_universal(path: &Path) -> Result<Option<String>, Fail> {
     }
 }
 
-// The tree the gate's files are read from: the one the launcher names in `L7R_GATE_TREE`, else the root.
+// The tree the gate's files are read from: the one the launcher names in `KARO_GATE_TREE`, else the root.
 #[cfg(not(test))]
 pub fn tree_of(root: &Path) -> std::path::PathBuf {
-    std::env::var_os("L7R_GATE_TREE").map_or_else(|| root.to_path_buf(), Into::into)
+    std::env::var_os("KARO_GATE_TREE").map_or_else(|| root.to_path_buf(), Into::into)
 }
 
 // The tests' tree: a scratch record is its own tree, so that a test reads only what its record holds.
@@ -182,7 +182,7 @@ pub fn utc_now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -191,18 +191,18 @@ pub fn utc_now() -> String {
 // download-add` and `make claim` take their locks under it, so that two trees of one checkout meet at one lock.
 #[must_use]
 pub fn mirror_of(root: &Path) -> std::path::PathBuf {
-    l7r_text::layout::Layout::of(root)
+    karo_text::layout::Layout::of(root)
         .map_or_else(|| root.to_owned(), |layout| layout.main_checkout())
 }
 
 // A lock on the file at `path`, held for as long as the file given back stays open, or None when `timeout` seconds passed first: a
-// holder that hangs makes a refusal and not a second hang. It is the guards' own `l7r_os::tool::flock_within`, so that a guard
+// holder that hangs makes a refusal and not a second hang. It is the guards' own `karo_os::tool::flock_within`, so that a guard
 // and the gate writing one file wait on the same lock.
 //
 // # Errors
 // The lock's directory cannot be made, or its file cannot be opened.
 pub fn flock_within(path: &Path, timeout: f64) -> Result<Option<std::fs::File>, Fail> {
-    l7r_os::tool::flock_within(path, timeout).map_err(fail)
+    karo_os::tool::flock_within(path, timeout).map_err(fail)
 }
 
 #[cfg(test)]

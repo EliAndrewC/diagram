@@ -19,8 +19,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_os::tool::{flock, flock_within};
+use karo_gate_core::Reply;
+use karo_os::tool::{flock, flock_within};
 use serde_json::{json, Value};
 
 use crate::lines::{EVENT, MODE};
@@ -52,7 +52,7 @@ fn eject_on(
     let id = batch.map(str::trim).unwrap_or_default();
     let change = change.map(str::trim).unwrap_or_default();
     let reason = reason.map(str::trim).unwrap_or_default();
-    if id.is_empty() || change.is_empty() || !l7r_base::escape::enough(reason) {
+    if id.is_empty() || change.is_empty() || !karo_base::escape::enough(reason) {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(trigger) = trigger_of(reason) else {
@@ -116,15 +116,15 @@ fn asked(
                 "lane: {change} is not a change of batch {id} ({})\n",
                 b.changes
                     .iter()
-                    .map(|c| l7r_gate_land_base::branches::short(c))
+                    .map(|c| karo_gate_land_base::branches::short(c))
                     .collect::<Vec<_>>()
                     .join(", ")
             ),
             1,
         );
     };
-    let short = l7r_gate_land_base::branches::short(&sha);
-    if l7r_lane::lane_log::less_ejected([sha.clone()].into(), &lane).is_empty() {
+    let short = karo_gate_land_base::branches::short(&sha);
+    if karo_lane::lane_log::less_ejected([sha.clone()].into(), &lane).is_empty() {
         return refuse(
             format!("lane: {short} is already ejected from batch {id}\n"),
             1,
@@ -149,7 +149,7 @@ fn asked(
         );
     }
     let units = crate::tripwire::units(row);
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     let entry =
         json!({"batch": id, "change": sha, "reason": reason, "ruling": trigger, "units": units});
     log::append(common, &utc, EVENT, &entry).map_or_else(|e| refuse(format!("{e}\n"), 1), |()| Reply {
@@ -172,7 +172,7 @@ fn asked(
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone
 fn ejects(what: &str, feature: &str, task: &str) -> bool {
     // a standalone task's id names it alone
-    let id = if l7r_text::py_text::is_standalone(task) {
+    let id = if karo_text::py_text::is_standalone(task) {
         task.to_lowercase()
     } else {
         format!("{feature} {task}").to_lowercase()

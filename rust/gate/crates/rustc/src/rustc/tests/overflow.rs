@@ -13,7 +13,7 @@ use super::slot::{quick, quiet, telling};
 use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::{around_small, take, take_or, Slots, SMALL, USE};
-use l7r_os::tempdir::Held;
+use karo_os::tempdir::Held;
 
 // A world of two wide slots and a lane one wide under `dir`, the lane's waits looked at by `lane` (its ceiling `ceiling` s).
 fn world(root: &Path, dir: &Path, lane: Slots, ceiling: u64) -> Held<World> {
@@ -68,7 +68,7 @@ fn a_build_told_alone_that_finds_the_lane_held_takes_a_free_wide_slot_at_once() 
     assert!(wide.iter().any(|w| w.ends_with("cargo test --no-run\n")));
     assert_eq!(signed(&dir, "small-0"), "lane\n");
     assert_eq!(
-        env.get("L7R_BUILD_SLOT_HELD").map(String::as_str),
+        env.get("KARO_BUILD_SLOT_HELD").map(String::as_str),
         Some("1")
     );
 }
@@ -177,8 +177,8 @@ fn a_wait_on_both_names_every_holder_of_each_and_the_lane_s_knob() {
     });
     assert!(taken.hold.is_none() && taken.waited.is_some() && !wide);
     assert_eq!(said, [
-        "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] lane; [check] wide; [check] wide\n",
-        "rust-checks: waited 90 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] lane; [check] wide; [check] wide\n",
+        "rust-checks: waiting on a build slot, 60 s so far - 1 compiling cargo call(s) run at once on this machine (KARO_BUILD_SLOTS_SMALL, feature 451 T284); held by: [check] lane; [check] wide; [check] wide\n",
+        "rust-checks: waited 90 s on a build slot, the ceiling (KARO_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] lane; [check] wide; [check] wide\n",
     ]);
     // a wide set that cannot be asked is no slot of its own, never a run without: the wait goes on to the lane's ceiling
     let file = dir.join("a-file");

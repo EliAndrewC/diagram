@@ -1,38 +1,38 @@
-# One of the five crates `l7r_shared` was split into (494 T40, by 494 T16's module graph): the builders' queue and its policy, the handout
-# and the set-down's readings; the event log's guard moved to `l7r_event_log` (497 T93), the set-down's Stop guard to `l7r_set_down`
+# One of the five crates `karo_shared` was split into (494 T40, by 494 T16's module graph): the builders' queue and its policy, the handout
+# and the set-down's readings; the event log's guard moved to `karo_event_log` (497 T93), the set-down's Stop guard to `karo_set_down`
 # (499 T90), which builds on this crate.
 # WHY FIVE: the one crate's test harness compiled at 1.45 GB, and a commit to it compiled 32 crates on average
 # (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
 # re-exporting them: one that did would be rebuilt by each of the five and rebuild every dependent in turn.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_queue"
+name = "karo_queue"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree (feature 449 T93): the policy file its test compiles in (.settings/builder-policy.toml, 461 T81);
-# 451 T193's hook timeout test moved with the set-down guard to `l7r_set_down` (499 T90).
-[package.metadata.l7r]
+# 451 T193's hook timeout test moved with the set-down guard to `karo_set_down` (499 T90).
+[package.metadata.karo]
 reads = [".settings/builder-policy.toml"]
 
 [lib]
-name = "l7r_queue"
+name = "karo_queue"
 
 [dependencies]
-l7r_text = { path = "../text" }
-l7r_os = { path = "../os" }
-l7r_base = { path = "../base" }
-l7r_records = { path = "../records" }
+karo_text = { path = "../text" }
+karo_os = { path = "../os" }
+karo_base = { path = "../base" }
+karo_records = { path = "../records" }
 # the project's list of what it asks of its tasks: what it has wait (F532.T90)
-l7r_project = { path = "../project" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../check_rounds" }
-l7r_hooks = { path = "../hooks" }
-l7r_lane = { path = "../lane" }
-l7r_lane_facts = { path = "../lane_facts" }
+karo_project = { path = "../project" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../check_rounds" }
+karo_hooks = { path = "../hooks" }
+karo_lane = { path = "../lane" }
+karo_lane_facts = { path = "../lane_facts" }
 # the event log's agent readers: the task ids a hold names (`builder_queue::readings::holds`, 497 T93)
-l7r_event_log = { path = "../event_log" }
+karo_event_log = { path = "../event_log" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking); `derive` for the pool-idle Stop's ranking kept
 # across Stops (477 T335, `builder_queue::policy::kept`), its macro crate already in the lock as `serde`'s own
 serde = { version = "1", features = ["derive"] }
@@ -44,8 +44,8 @@ fancy-regex = "0.14"
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../os", features = ["testkit"] }
-l7r_held_git = { path = "../held_git" }
+karo_os = { path = "../os", features = ["testkit"] }
+karo_held_git = { path = "../held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

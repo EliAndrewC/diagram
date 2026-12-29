@@ -6,7 +6,7 @@
 //
 // WHY KEPT: a line that passed a pick over once alone would have the same unworkable pick named again at the next asking, a turn of the
 // session's each time. WHY ITS OWN FILE: a pass is no hold and must never be said as one, and in `pool-hold.json`
-// (`l7r_lane::pool_hold`) it would read as held until someone lifted it by hand.
+// (`karo_lane::pool_hold`) it would read as held until someone lifted it by hand.
 //
 // A PASS LAPSES AFTER A BOUND ([`LAPSE_SECS`]): the reason its line gives (a tree in use, a job running) can end without the pick's state
 // showing it, and the pick would then be passed over for good. A line naming a held pool tree or its task waits on that tree
@@ -52,7 +52,7 @@ impl Pass {
             |at| {
                 format!(
                     "until the pick changes or {}",
-                    l7r_os::iso::utc(at + LAPSE_SECS)
+                    karo_os::iso::utc(at + LAPSE_SECS)
                 )
             },
         );
@@ -62,14 +62,14 @@ impl Pass {
         )
     }
 
-    // Its `utc` in epoch seconds; none where it does not read (every record writes one, `l7r_os::iso::utc`).
+    // Its `utc` in epoch seconds; none where it does not read (every record writes one, `karo_os::iso::utc`).
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
     fn at(&self) -> Option<u64> {
-        l7r_os::iso::parse(&self.utc).map(|t| t as u64)
+        karo_os::iso::parse(&self.utc).map(|t| t as u64)
     }
 
     // Its age at `now` (epoch seconds); none where its `utc` does not read.
@@ -93,7 +93,7 @@ impl Pass {
     reason = "epoch seconds"
 )]
 fn now() -> u64 {
-    l7r_os::iso::now() as u64
+    karo_os::iso::now() as u64
 }
 
 // The passes kept at `now` [`STALE_SECS`] or longer, not yet lapsed: what `make builder-next` lists, so a set-aside
@@ -206,7 +206,7 @@ pub fn record(
 // `names` ended, every pass where `names` is empty; the names ended, in the record's order. A write that fails ends none.
 #[must_use]
 pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
-    let Ok(_lists) = l7r_lane::pool_hold::lock::taken(common) else {
+    let Ok(_lists) = karo_lane::pool_hold::lock::taken(common) else {
         return Vec::new();
     };
     let (gone, kept): (Vec<Pass>, Vec<Pass>) = read(common)

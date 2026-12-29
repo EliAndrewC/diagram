@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use super::enable;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // The bytes this thread has read by `read`-family calls (`/proc/thread-self/io`'s `rchar`).
 fn rchar() -> u64 {
@@ -108,7 +108,7 @@ fn the_token_readers_keep_the_same_lines() {
     assert_eq!((events(&on), &on), (vec!["run", "run"], &off));
     let kept = crate::lane_log::kept::lines_kept(&file, t.path(), &["\"run\""]);
     assert_eq!(kept, off);
-    assert!(!t.path().join(l7r_base::kept_file::CACHE).exists());
+    assert!(!t.path().join(karo_base::kept_file::CACHE).exists());
 }
 
 // A missing file reads as empty, and what was kept of it goes: the file made again is read from its start.
@@ -220,7 +220,7 @@ fn another_file_is_read_whole() {
     std::fs::write(&file, "{\"event\":\"b\"}\n").unwrap();
     assert_eq!(events(&crate::lane_log::lines_of(&file)), ["b"]);
     assert_eq!(events(&super::rows(&file)), ["b"]);
-    let pool = t.path().join(l7r_text::names::POOL_LOG);
+    let pool = t.path().join(karo_text::names::POOL_LOG);
     std::fs::write(&pool, "{\"event\":\"done\"}\n").unwrap();
     assert_eq!(
         events(&crate::lane_log::lines_with(&pool, &["\"done\""])),
@@ -302,7 +302,7 @@ fn a_short_log_s_rows_are_kept_for_the_text_they_came_from() {
 #[test]
 fn a_hand_in_s_built_on_is_kept_beside_its_row() {
     let t = TempDir::new("tail-built");
-    let file = t.path().join(l7r_text::names::POOL_LOG);
+    let file = t.path().join(karo_text::names::POOL_LOG);
     let done = |c: &str, on: &str| {
         format!(
             "{{\"event\":\"done\",\"commit\":\"{c}\",\"built_on\": [{on}],\"base\":\"staged\"}}\n"

@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r_records gives every reader and writer of the logs its path (rust/guard/shared/records/src/records.rs)"
+      "what": "karo_records gives every reader and writer of the logs its path (rust/guard/shared/records/src/records.rs)"
     },
     {
       "kind": "tool",

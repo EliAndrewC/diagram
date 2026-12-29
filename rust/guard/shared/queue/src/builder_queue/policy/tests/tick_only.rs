@@ -1,5 +1,5 @@
 // A TASK THAT IS A TICK OF OTHER TASKS IS THE SESSION'S, since `make tick` is refused in a pool tree. A tick-only task - a `[tick]`
-// tag, an opening verb `tick`, or `owed ticks` in its line ([`l7r_lane_facts::builder_brief::tick_only`]) - is offered with the session's
+// tag, an opening verb `tick`, or `owed ticks` in its line ([`karo_lane_facts::builder_brief::tick_only`]) - is offered with the session's
 // `make tick`, never a `make builder-brief`, so the lane's runner (which takes a `make builder-brief` alone) leaves it to the
 // session's offer.
 
@@ -17,7 +17,7 @@ fn a_tick_only_task_is_offered_with_the_session_s_make_tick_never_a_brief() {
         &clone.join("specs/open/features/9201-ticks/spec.md"),
         FAITHFUL,
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9201-ticks"), "- [ ] T1 [kind: local/tooling] (waits: none) the owed ticks of hand-ins made before T05, ticked by make tick\n\
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9201-ticks"), "- [ ] T1 [kind: local/tooling] (waits: none) the owed ticks of hand-ins made before T05, ticked by make tick\n\
          - [ ] T2 [tick] 477 T421, its work on origin/main\n\
          - [ ] T3 tick 9201 T9 once its rest closes\n\
          - [ ] T4 plain work that names make tick in passing\n");
@@ -48,7 +48,7 @@ fn a_tick_only_task_is_offered_with_the_session_s_make_tick_never_a_brief() {
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_tick_only_reading_of_a_line() {
-    use l7r_lane_facts::builder_brief::tick_only;
+    use karo_lane_facts::builder_brief::tick_only;
     assert!(tick_only("- [ ] T1 [tick] 477 T421"));
     assert!(tick_only("- [ ] T1 [TICK] 477 T421"));
     assert!(tick_only(

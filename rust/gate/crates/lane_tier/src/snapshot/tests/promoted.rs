@@ -25,7 +25,7 @@ pub(super) fn handed_in_saying(
     }
     git(&side, &["checkout", "-q", "--detach", STAGING]);
     file_tasks(&side, "77-x", open);
-    l7r_gate_core::ci::fixtures::tasks_done(&side, "specs/open/features/77-x", done);
+    karo_gate_core::ci::fixtures::tasks_done(&side, "specs/open/features/77-x", done);
     git(&side, &["add", "-A"]);
     git(&side, &["commit", "-qm", message]);
     let sha = git(&side, &["rev-parse", "HEAD"]);
@@ -38,7 +38,7 @@ pub(super) fn handed_in_saying(
 fn done_line(w: &World, detail: &str, sha: &str) {
     let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": detail,
         "commit": sha, "handed_in": true});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let all = format!(
         "{}{line}\n",
         std::fs::read_to_string(&log).unwrap_or_default()
@@ -48,12 +48,12 @@ fn done_line(w: &World, detail: &str, sha: &str) {
 
 // Feature 77's tasks as `rev` holds them, the finished with them.
 fn boxes_at(w: &World, rev: &str) -> String {
-    l7r_records::features::tasks::all_text_at(&w.root, rev, "77")
+    karo_records::features::tasks::all_text_at(&w.root, rev, "77")
 }
 
 // Whether `rev` holds task `id` ticked.
 fn ticked_at(w: &World, rev: &str, id: &str) -> bool {
-    l7r_records::features::tasks::archived(&boxes_at(w, rev), id)
+    karo_records::features::tasks::archived(&boxes_at(w, rev), id)
 }
 
 // Whether `staging` holds `rev` (the fixture's git fails the test where it does not).
@@ -78,7 +78,7 @@ fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
         "T02 [bugfix] an ordinary fix\nT08 nobody's yet",
         "fix.txt",
     );
-    let name = format!("{}77-T02", l7r_gate_task_base::held::REFS);
+    let name = format!("{}77-T02", karo_gate_task_base::held::REFS);
     git(&w.root, &["update-ref", &name, &s]);
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     let d = w.tip(DEVELOP);

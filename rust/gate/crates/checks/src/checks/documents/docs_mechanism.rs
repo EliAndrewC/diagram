@@ -6,13 +6,13 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::splitlines;
-use l7r_text::py_text::strip;
+use karo_records::features::splitlines;
+use karo_text::py_text::strip;
 
 use super::{files_in, re, read, rel};
 
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
-static OPERATIVE: l7r_project::Kept<[&str; 11]> = l7r_project::Kept::new(|| {
+static OPERATIVE: karo_project::Kept<[&str; 11]> = karo_project::Kept::new(|| {
     [
         "CLAUDE.md",
         "docs/instructions/any-session.md",
@@ -20,7 +20,7 @@ static OPERATIVE: l7r_project::Kept<[&str; 11]> = l7r_project::Kept::new(|| {
         "docs/instructions/any-code.md",
         ".tooling/templates/plan-template.md",
         "docs/process/efficiency-tooling.md",
-        l7r_text::data_dir::path("CLAUDE.md"),
+        karo_text::data_dir::path("CLAUDE.md"),
         "pool/CLAUDE.md",
         "tests/CLAUDE.md",
         "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
@@ -179,7 +179,7 @@ mod tests {
     // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
     #[test]
     fn a_seeded_document_is_caught() {
-        l7r_project::testkit::shop();
+        karo_project::testkit::shop();
         let dir = crate::checks::scratch("docs-mechanism");
         assert_eq!(missing(&dir, &*OPERATIVE).len(), OPERATIVE.len());
         for &p in OPERATIVE.iter() {

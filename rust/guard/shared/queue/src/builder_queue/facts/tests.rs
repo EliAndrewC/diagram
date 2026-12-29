@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::{held_as_told, held_by_each, spec_text, spec_texts, Reads};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn set(ids: &[&str]) -> BTreeSet<String> {
     ids.iter().map(|t| (*t).to_owned()).collect()
@@ -54,7 +54,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert_eq!(holding, set(&[&one, &two[..10]]));
     for c in asked {
         let is = !c.is_empty()
-            && l7r_os::spawn::output(
+            && karo_os::spawn::output(
                 std::process::Command::new("git")
                     .arg("-C")
                     .arg(&clone)
@@ -123,12 +123,12 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
         clone.join("specs/open/features/1-a"),
         clone.join("specs/open/features/2-b"),
     );
-    l7r_os::testkit::tasks::put(&a, "- [ ] T1 one\n");
+    karo_os::testkit::tasks::put(&a, "- [ ] T1 one\n");
     put(&a.join("plan.md"), "### T1\n");
-    l7r_os::testkit::tasks::put(&b, "- [ ] T2 two\n");
+    karo_os::testkit::tasks::put(&b, "- [ ] T2 two\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
-    l7r_os::testkit::tasks::put(&a, "- [ ] T1 one, in the clone\n");
+    karo_os::testkit::tasks::put(&a, "- [ ] T1 one, in the clone\n");
     // no `staging`: the clone's own files, preload reading nothing
     let reads = super::Reads::of(&clone, &clone.join(".git"));
     reads.preload(&[a.clone(), b.clone()]);
@@ -159,7 +159,7 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
         ""
     );
     // read once: staging moved under a ranking still answers its first read; a fresh ranking reads the move
-    l7r_os::testkit::tasks::put(&a, "- [ ] T1 moved\n");
+    karo_os::testkit::tasks::put(&a, "- [ ] T1 moved\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "two"]);
     git(&clone, &["branch", "-f", "staging"]);
@@ -185,16 +185,16 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
         clone.join("specs/open/features/2-b"),
         clone.join("specs/open/features/3-c"),
     );
-    l7r_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
+    karo_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
     put(&a.join("tasks-done.md"), "- [x] T1 one\n");
-    l7r_os::testkit::tasks::put(&b, "- [ ] T9 nine\n");
+    karo_os::testkit::tasks::put(&b, "- [ ] T9 nine\n");
     put(
         &b.join("archive/index.json"),
         "{\"parts\": {\"tasks-done.md\": [\"tasks-done-01.md\"]}}\n",
     );
     put(&b.join("archive/tasks-done-01.md"), "- [x] T7 seven\n");
     put(&b.join("tasks-done.md"), "- [x] T8 eight\n");
-    l7r_os::testkit::tasks::put(&c, "- [ ] T1 none archived\n");
+    karo_os::testkit::tasks::put(&c, "- [ ] T1 none archived\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["branch", "staging"]);
@@ -202,7 +202,7 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let want: Vec<String> = dirs.iter().map(|d| super::done_text(d)).collect();
     assert!(want[1].contains("T7") && want[1].contains("T8"), "{want:?}");
     let reads = super::Reads::of(&clone, &clone.join(".git"));
-    let asked = l7r_os::testkit::git::asked;
+    let asked = karo_os::testkit::git::asked;
     let before = asked();
     reads.preload(&dirs);
     let preloaded = asked();
@@ -230,11 +230,11 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
         clone.join("specs/open/features/2-b"),
     );
     let own = |id: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n\nWhy.\n");
-    l7r_os::testkit::tasks::put(&a, "- [ ] T1 one\n");
+    karo_os::testkit::tasks::put(&a, "- [ ] T1 one\n");
     put(&a.join("plan.md"), "# P\n");
     put(&a.join("tasks/F1.T2.md"), &own("F1.T2"));
     put(&a.join("tasks/closed/F1.T3.md"), &own("F1.T3"));
-    l7r_os::testkit::tasks::put(&b, "- [ ] T1 plain\n");
+    karo_os::testkit::tasks::put(&b, "- [ ] T1 plain\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     for r in ["staging", "develop"] {
@@ -274,7 +274,7 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
 #[test]
 fn a_feature_read_alone_shares_the_commands_reading() {
     use crate::builder_queue::memo;
-    let dir = l7r_os::tempdir::TempDir::new("memo-board");
+    let dir = karo_os::tempdir::TempDir::new("memo-board");
     let common = dir.path();
     let _command = memo::Scope::begin();
     let shared = memo::reading(common).logs();
@@ -293,7 +293,7 @@ fn preload_open_reads_each_feature_s_open_tasks_alone() {
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     let a = clone.join("specs/open/features/1-a");
-    l7r_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
+    karo_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
     put(&a.join("plan.md"), "# Plan\n");
     put(&a.join("tasks-done.md"), "- [x] T1 one\n");
     git(&clone, &["add", "-A"]);

@@ -13,8 +13,8 @@ fn a_close_out_under_way_in_a_paperwork_tree_is_passed_over_till_the_tree_goes()
         .map(|d| d.path())
         .find(|d| crate::builder_queue::key_of(d) == "462")
         .unwrap();
-    let title = l7r_records::procedure::close_out::title("462", "T50", "X");
-    l7r_os::testkit::tasks::add(&tasks, format!("- [ ] T533 {title}\n"));
+    let title = karo_records::procedure::close_out::title("462", "T50", "X");
+    karo_os::testkit::tasks::add(&tasks, format!("- [ ] T533 {title}\n"));
     let offered = || names(&ranked(&clone, "").work).contains(&"462 T533".to_owned());
     assert!(offered());
     let trees = clone.join(".git/worktrees");

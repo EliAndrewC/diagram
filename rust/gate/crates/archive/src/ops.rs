@@ -16,10 +16,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use l7r_base::cited_url::clean;
-use l7r_maps_record::attempts;
-use l7r_maps_record::consulted::{self, norm};
-use l7r_text::pyjson::{dumps, py_str};
+use karo_base::cited_url::clean;
+use karo_maps_record::attempts;
+use karo_maps_record::consulted::{self, norm};
+use karo_text::pyjson::{dumps, py_str};
 use serde_json::{json, Map, Value};
 
 use crate::backfill::{lane, lanes, Lane};
@@ -90,7 +90,7 @@ pub fn field(x: &Value, k: &str) -> Result<String> {
             "TypeError",
             format!(
                 "'{}' object is not subscriptable",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -107,7 +107,7 @@ pub fn get_text(x: &Value, k: &str) -> Result<String> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'get'",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -287,7 +287,7 @@ pub fn decimal(c: char) -> Option<u32> {
 // underscores between them. None where it is no number; one too large for an `i64` becomes the largest there is.
 #[must_use]
 pub fn py_int(text: &str) -> Option<i64> {
-    let t = l7r_text::py_text::strip(text);
+    let t = karo_text::py_text::strip(text);
     let (neg, digits) = match t.strip_prefix('-') {
         Some(d) => (true, d),
         None => (false, t.strip_prefix('+').unwrap_or(t)),
@@ -324,7 +324,7 @@ pub fn resolve_matches(root: &Path, raw: &[String]) -> std::result::Result<Match
         let Some((name, value)) = m.split_once('=') else {
             continue;
         };
-        let Some(eid) = entry_id(l7r_text::py_text::strip(value)) else {
+        let Some(eid) = entry_id(karo_text::py_text::strip(value)) else {
             out.set(
                 name,
                 value
@@ -353,7 +353,7 @@ fn entry_mut<'a>(
             "TypeError",
             format!(
                 "'{}' object does not support item assignment",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -568,7 +568,7 @@ pub fn consulted_urls(root: &Path) -> Result<Vec<String>> {
 // The kept list or an entry that will not read.
 pub fn kept_urls(root: &Path) -> Result<Vec<String>> {
     let mut out = Vec::new();
-    let kept = l7r_gate_core::spec_dir::found(&attempts::base(root), KEPT);
+    let kept = karo_gate_core::spec_dir::found(&attempts::base(root), KEPT);
     for x in attempts::read(root, &kept)? {
         out.push(field(&x, "raw")?);
     }

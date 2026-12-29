@@ -11,12 +11,12 @@
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_check_rounds::checks;
-use l7r_check_rounds::checks::handle;
-use l7r_hooks::protocol::{timing, Answer, Event, Guard, OnPass, REFUSED};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_check_rounds::checks;
+use karo_check_rounds::checks::handle;
+use karo_hooks::protocol::{timing, Answer, Event, Guard, OnPass, REFUSED};
+use karo_os::log;
+use karo_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {

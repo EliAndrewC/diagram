@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, tasks, tick};
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::task_view::set_field;
+use karo_gate_core::ci::fixtures::{git, put, tasks, tick};
+use karo_os::tempdir::TempDir;
+use karo_records::features::task_view::set_field;
 
 use crate::held::bare as repo;
 

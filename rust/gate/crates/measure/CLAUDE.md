@@ -1,4 +1,4 @@
-# `rust/gate/crates/measure/` - `l7r-gate measure <name>`
+# `rust/gate/crates/measure/` - `karo-gate measure <name>`
 
 `measure.rs`'s `cli` is the dispatch of every report, and re-exports the modules of six crates split from it: `measure_where` (a feature's time, the event lines), `measure_time` (tasks' time), `measure_usage` (tokens), `measure_sampler` (memory and load), `measure_session` (sessions, hooks, reviews) and `measure_lane` (the lane, the pool, builds). `trials` holds the trials of the review agents and what subagents cost; `ratchet` is `tree`'s. Look there for a report not in this table. A name that is none of theirs is the project's own report, started by its list (`.settings/project/measures.toml`).
 Paths are under `src/`.
@@ -12,4 +12,4 @@ Paths are under `src/`.
 | `measure/tier_findings.rs` | `make tier-findings` |
 | `measure/docs_audit.rs` | `make docs-audit`: which `docs/` paths anything still names |
 | `measure/spec.rs`, `spec/` | `measure spec <feature> <name>`: the tools' past features' measurements that still run |
-| `preflight.rs` | `l7r-gate preflight`, the gate's first phase |
+| `preflight.rs` | `karo-gate preflight`, the gate's first phase |

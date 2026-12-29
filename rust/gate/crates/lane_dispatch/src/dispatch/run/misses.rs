@@ -33,7 +33,7 @@ const LEFT_S: f64 = 2.0 * DAY_S;
 
 // When each row still open in the record of `common` was opened, in seconds.
 fn open_since(common: &Path) -> Vec<f64> {
-    let rows = log::lines_of(&common.join("l7r-question-misses.jsonl"));
+    let rows = log::lines_of(&common.join("karo-question-misses.jsonl"));
     let open = rows.iter().filter(|r| r["state"] == "open");
     open.map(super::started_at).collect()
 }
@@ -80,13 +80,13 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         return close(at, &text(a, "since"), failed);
     }
     let open = open_since(at.common);
-    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
     let last = lines.iter().rfind(|l| is(l, CLOSED));
     if open.is_empty() || last.is_some_and(|l| clock - super::started_at(l) < DAY_S) {
         return Vec::new();
     }
     let program = crate::dispatch::program(at.env, crate::gate::exe().is_none())
-        .filter(|_| l7r_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env));
+        .filter(|_| karo_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env));
     let failed = match program.map(|p| start(at, &p)) {
         Some(Ok(mv)) => return vec![mv],
         Some(Err(why)) => format!("it did not start: {why}"),
@@ -103,7 +103,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 
 // Starts the helper by `program` in the coordinator's tree, whose filings then go the way the session's do; the move written.
 fn start(at: At<'_>, program: &str) -> Result<Value, String> {
-    let tree = l7r_text::layout::Layout::from_common(at.common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let prompt = "Answer the GM's corrections that stand open, as your instructions say.";
     let cmd = agent_command(at, &tree, (program, AGENT), prompt);
     let sent = crate::dispatch::start_said(at.common, &tree, AGENT, &cmd)?;

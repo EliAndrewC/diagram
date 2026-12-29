@@ -1,6 +1,6 @@
 // `git` asked of a tree, and the tree the pool of builders is read from.
 
-use l7r_gate_core::ci::{fixtures::repo, layout_world::coordinator_of};
+use karo_gate_core::ci::{fixtures::repo, layout_world::coordinator_of};
 
 use super::*;
 

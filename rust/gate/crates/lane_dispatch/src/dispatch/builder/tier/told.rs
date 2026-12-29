@@ -1,13 +1,13 @@
 // A repair filed for a task whose builder is still at work reaches that builder. The run list's builder was briefed on the task before the
 // ejection, so nothing it holds names the repair, and a brief by the runner would be refused for its tree. The word is left as a note
-// (`l7r_lane_facts::repair_note`) that its next Bash call prints. Should it end without taking the repair up, the run list's walk offers the
-// repair with the tree it left (`l7r_queue::handout::idle::left`).
+// (`karo_lane_facts::repair_note`) that its next Bash call prints. Should it end without taking the repair up, the run list's walk offers the
+// repair with the tree it left (`karo_queue::handout::idle::left`).
 
 use std::path::Path;
 
-use l7r_lane_facts::repair_note;
-use l7r_queue::builder_queue::repairs::{self, Repair, FIXUP, INTEGRATE};
-use l7r_queue::handout::idle::left;
+use karo_lane_facts::repair_note;
+use karo_queue::builder_queue::repairs::{self, Repair, FIXUP, INTEGRATE};
+use karo_queue::handout::idle::left;
 use serde_json::json;
 
 // Whether repair `r` can be taken up in its task's tree: not one that merges or reverts, nor a batch's fix-up, which `make builder-brief`
@@ -24,7 +24,7 @@ pub(super) fn tell(common: &Path, proc: &Path, repair: &str) -> Option<String> {
         .into_iter()
         .find(|r| r.id == repair && in_place(r))?;
     let (tree, builder) = left::can_take_up(common, proc, &r)?;
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let note = json!({"utc": now, "marker": builder.marker, "repair": r.id, "brief": r.command()});
     let file = repair_note::file(common, &tree.holder());
     std::fs::create_dir_all(file.parent()?).ok()?;

@@ -68,7 +68,7 @@ fn kept(file: &Path, dir: &Path) -> Option<(String, Pages)> {
 // A page that cannot be read, or is not UTF-8.
 pub(super) fn pages(root: &Path) -> Result<Vec<(String, Vec<String>)>, Fault> {
     let dir = base(root).join(UNCITED);
-    let file = l7r_text::layout::own_git_dir(root).join(KEPT);
+    let file = karo_text::layout::own_git_dir(root).join(KEPT);
     let meta = std::fs::metadata(&dir).ok();
     let stamp = changed(meta.as_ref());
     let (was, mut old) = kept(&file, &dir).unwrap_or_default();
@@ -102,7 +102,7 @@ pub(super) fn pages(root: &Path) -> Result<Vec<(String, Vec<String>)>, Fault> {
         String::new()
     };
     let held = json!({"form": FORM, "dir": dir.to_string_lossy(), "changed": whole, "pages": now});
-    let _ = l7r_os::file_swap::put(&file, held.to_string().as_bytes());
+    let _ = karo_os::file_swap::put(&file, held.to_string().as_bytes());
     Ok(now.into_iter().map(|(n, (_, urls))| (n, urls)).collect())
 }
 

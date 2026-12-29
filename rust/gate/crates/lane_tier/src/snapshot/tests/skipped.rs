@@ -6,7 +6,7 @@ use serde_json::json;
 use super::*;
 use crate::snapshot::skipped::{ask, owe, EVENT};
 use crate::tier::line;
-use l7r_gate_land_filing::fast_track;
+use karo_gate_land_filing::fast_track;
 
 const CHECK: &str = "rust-changed";
 
@@ -198,9 +198,9 @@ fn a_swap_lost_each_time_is_said_and_the_fix_stands() {
         made
     });
     p.built(&p.to, true);
-    l7r_gate_land_base::testkit::held::rival(DEVELOP, [&beside[0], &beside[1]], usize::MAX);
+    karo_gate_land_base::testkit::held::rival(DEVELOP, [&beside[0], &beside[1]], usize::MAX);
     p.asked(2, "broke\n");
-    l7r_os::spawn::answering(None);
+    karo_os::spawn::answering(None);
     assert_eq!(p.states(), ["owed", "stands"]);
     let said = p.last_owed();
     assert!(said["line"].as_str().unwrap().contains("was lost 3 times"));

@@ -17,7 +17,7 @@ fn found(dir: &Path) -> Vec<String> {
     said.lines().map(str::to_owned).collect()
 }
 
-fn started(tag: &str) -> l7r_os::tempdir::TempDir {
+fn started(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "docs/a.md", "old: specs/001-old/spec.md\n");
     commit(&dir);
@@ -41,7 +41,7 @@ fn a_numbered_path_the_change_wrote_is_refused_with_its_number_form() {
     put(
         &dir,
         "specs/closed/features/002-y/plan.md",
-        "specs/open/features/498-x/tasks/F498.T06.md\nspecs/closed/standalone-tasks/S123.md\n/diagram/specs/498-x/plan/03-a.md\n",
+        "specs/open/features/498-x/tasks/F498.T06.md\nspecs/closed/standalone-tasks/S123.md\n/karo/specs/498-x/plan/03-a.md\n",
     );
     commit(&dir);
     assert_eq!(
@@ -316,7 +316,7 @@ fn what_was_written_before_the_check_stood_is_not_asked_for() {
         found(&dir),
         ["docs/c.md:1: `specs/003-after/spec.md` - write F003/spec.md"]
     );
-    let named = l7r_gate_core::delta_base::with("HEAD", || run(&dir));
+    let named = karo_gate_core::delta_base::with("HEAD", || run(&dir));
     assert_eq!(named.code, 0);
 }
 
@@ -336,7 +336,7 @@ fn a_tree_with_no_base_reads_its_uncommitted_work_and_another_flag_is_a_usage() 
 #[test]
 fn the_lookup_reads_each_form_a_refusal_gives() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
-    use l7r_records::features::lookup::{path, At};
+    use karo_records::features::lookup::{path, At};
     let home = "specs/open/features/498-x";
     let dir = started("spec-paths-read-back");
     let asked = [

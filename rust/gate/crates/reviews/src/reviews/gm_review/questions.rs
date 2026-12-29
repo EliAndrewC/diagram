@@ -1,14 +1,14 @@
-// THE COMMANDS ON THE GM'S QUESTIONS (`l7r_records::gm_questions`, the one list): `make gm-question` asks one, `gm-escalated` records
+// THE COMMANDS ON THE GM'S QUESTIONS (`karo_records::gm_questions`, the one list): `make gm-question` asks one, `gm-escalated` records
 // escalation-check's verdict, and `gm-answered`, `gm-seen` and `gm-overtaken` close one. The round arbiter asks its own in process
 // ([`question`]).
 
 use std::path::{Path, PathBuf};
 
-use l7r_hooks::guards::house_style_hooks::americanize_record;
-use l7r_records::features::task_view;
-use l7r_records::gm_questions::{self as list, Level, New, Question, Status};
-use l7r_text::layout::common_dir;
-use l7r_text::py_text::split;
+use karo_hooks::guards::house_style_hooks::americanize_record;
+use karo_records::features::task_view;
+use karo_records::gm_questions::{self as list, Level, New, Question, Status};
+use karo_text::layout::common_dir;
+use karo_text::py_text::split;
 
 use super::{git_out, num, utc_now, Raised, R};
 
@@ -151,15 +151,15 @@ fn plain(text: &str) -> String {
 fn file_of(root: &Path, place: &str) -> Option<PathBuf> {
     let (feature, task) = match place.strip_prefix('F').and_then(|p| p.split_once('.')) {
         Some((f, t)) => (f, t),
-        None => (l7r_text::names::STANDALONE, place),
+        None => (karo_text::names::STANDALONE, place),
     };
-    let own = l7r_gate_core::spec_dir::matching(root, feature)
+    let own = karo_gate_core::spec_dir::matching(root, feature)
         .into_iter()
-        .chain([l7r_gate_core::spec_dir::dir(root, feature)])
+        .chain([karo_gate_core::spec_dir::dir(root, feature)])
         .find_map(|d| {
             let own = task_view::file_of(&d, task).map(|(p, _)| p);
             own.or_else(|| {
-                Some(d.join("tasks.md")).filter(|_| feature != l7r_text::names::STANDALONE)
+                Some(d.join("tasks.md")).filter(|_| feature != karo_text::names::STANDALONE)
             })
         });
     own.or_else(|| Some(root.join(place)))

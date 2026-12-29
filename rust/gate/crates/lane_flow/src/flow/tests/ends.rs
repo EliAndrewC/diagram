@@ -3,10 +3,10 @@
 
 use std::time::Duration;
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::pool_hold;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-use l7r_text::builder_pool;
+use karo_gate_core::record::repo::utc_now;
+use karo_lane::pool_hold;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_text::builder_pool;
 use serde_json::json;
 
 use super::World;
@@ -19,7 +19,7 @@ use crate::{log, moves};
 // Whether `done` holds within `s` seconds, asked every 20 ms. The limits are long because a heavily loaded machine can take more than 5 s
 // here. They cost nothing: a pass ends at once and only a failure waits them out.
 fn within(s: u64, done: impl Fn() -> bool) -> bool {
-    l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
+    karo_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
 }
 
 // The limit in seconds of a wait that a line of the runner's own ends, whether the thing waited for came or not: reached only where the
@@ -42,7 +42,7 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
     // a second pool tree, free: T02's brief is the runner's next handout
     let free = w.root.parent().unwrap().join("t02");
     let at = free.to_string_lossy().into_owned();
-    l7r_gate_core::ci::fixtures::git(
+    karo_gate_core::ci::fixtures::git(
         &w.root,
         &["worktree", "add", "-q", "--detach", &at, super::STAGING],
     );
@@ -62,14 +62,14 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
         began.display(),
         go.display()
     );
-    l7r_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&shell, &script);
     let env = |k: &str| match k {
         PROGRAM => Some("/no/claude".to_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
     // T01's report holds a note alone, which asks nothing of the session; it is dated after the dispatch, `now`
-    let reports = w.common.join("l7r-reports");
+    let reports = w.common.join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let report = reports.join("900-T01.md");
     let said = "STATE: 900 T01; handed in: x\nFOR THE SESSION: NOTE: T09 is half built\n";
@@ -92,7 +92,7 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
     });
     assert!(briefing, "T02 was never briefed");
     assert!(read, "T01's end stood unread behind T02's brief");
-    let told = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let told = karo_lane::lane_wake::take_unread_split(&w.common);
     let of = told.iter().find(|(l, _)| l.contains("900 T01")).unwrap();
     assert!(of.0.contains("noted: T09 is half built") && of.1, "{of:?}");
 }
@@ -103,7 +103,7 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
 #[test]
 fn a_handed_in_builder_s_end_wakes_no_one_whatever_words_its_state_has() {
     let w = World::new("flow-ends-closed");
-    let report = w.common.join("l7r-reports/900-T01.md");
+    let report = w.common.join("karo-reports/900-T01.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", FIELD: w.tree, "marker": "run-900-T01", "report": report});
     log::append(&w.common, &utc_now(), moves::MOVE, &mv).unwrap();
@@ -117,7 +117,7 @@ fn a_handed_in_builder_s_end_wakes_no_one_whatever_words_its_state_has() {
         &utc_now(),
         std::path::Path::new("/no-proc"),
     );
-    let told = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let told = karo_lane::lane_wake::take_unread_split(&w.common);
     let of = told
         .iter()
         .find(|(l, _)| l.contains("run-list builder for 900 T01"))
@@ -152,7 +152,7 @@ fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
     put("batch", json!({"batch": "lane-9", "changes": ["a"]}));
     put(
         "fixup",
-        json!({"batch": "lane-9", "n": 1, "repair": "r644", "base": w.tip(super::STAGING), "ref": "refs/l7r/batch/lane-9"}),
+        json!({"batch": "lane-9", "n": 1, "repair": "r644", "base": w.tip(super::STAGING), "ref": "refs/karo/batch/lane-9"}),
     );
     // both builders gone: pids no process holds
     let gone = 4_294_967_000_u64;
@@ -194,7 +194,7 @@ fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
 #[test]
 fn promotion_goes_on_while_its_repair_s_builder_is_briefed() {
     use crate::dispatch::builder::tier;
-    use l7r_lane::tiers::LANE_DISPATCH;
+    use karo_lane::tiers::LANE_DISPATCH;
     let w = World::new("flow-repair-beside");
     let now = utc_now();
     let by = By {
@@ -222,7 +222,7 @@ fn promotion_goes_on_while_its_repair_s_builder_is_briefed() {
         began.display(),
         go.display()
     );
-    l7r_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&shell, &script);
     let env = |k: &str| match k {
         PROGRAM => Some("/no/claude".to_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),

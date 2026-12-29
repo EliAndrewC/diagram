@@ -157,7 +157,7 @@ g init "$P/sibling" && g -C "$P/sibling" remote add origin https://example.inval
 g clone "file://$LW_MAIN" "$P/fileclone"
 g init "$P/scratch"; mkdir -p "$P/plain"
 # the fixture is git's own: a case passing because a repository failed to appear would pass for nothing
-for f in diagram/.git/config diagram/.worktrees/coordinator/.git diagram/.git/builder-pool.json \
+for f in karo/.git/config karo/.worktrees/coordinator/.git karo/.git/builder-pool.json \
   t58/wt/.git copy/.git copy2/.git gh/.git sibling/.git fileclone/.git scratch/.git; do
   if [ -e "$P/$f" ]; then PASS=$((PASS+1)); else echo "  FAIL    the fixture's $f is missing"; FAIL=$((FAIL+1)); fi
 done
@@ -186,7 +186,7 @@ in_p "a README in a worktree a shell's -c program adds"        blocked "$(bash_a
 in_p "... and the write after the program"                     blocked "$(bash_at "bash -c 'git worktree add /tmp/t58/wt' && echo x > /tmp/t58/wt/README.md" "$LW_COORD")"
 in_p "a README in a worktree whose place is a variable"        blocked "$(bash_at "d=/tmp/t58 && git worktree add \$d/wt && echo x > \$d/wt/README.md" "$LW_COORD")"
 in_p "... the logged cp beside it"                             ok "$(bash_at "d=/tmp/t58 && git worktree add \$d/wt && cp rust/guard/command_rules/src/guards/readme_hooks.rs \$d/readme.keep" "$LW_COORD")"
-in_p "a clone of a variable's source with no directory"        blocked "$(bash_at "S=$LW_MAIN && git clone \$S && echo x > diagram/README.md" /tmp)"
+in_p "a clone of a variable's source with no directory"        blocked "$(bash_at "S=$LW_MAIN && git clone \$S && echo x > karo/README.md" /tmp)"
 # a name read from input, since a name no one assigns is empty, as bash reads it (451 T79)
 in_p "a place the walk cannot resolve fails closed"            blocked "$(bash_at "read NEVER_SET_T67; git worktree add \$NEVER_SET_T67/wt && echo x > /tmp/y/README.md" "$LW_COORD")"
 # a commit message naming the clone step is no clone: T67's own cp after it still passes

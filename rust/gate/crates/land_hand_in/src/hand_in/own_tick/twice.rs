@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::taken_ids;
+use karo_gate_land_base::taken_ids;
 
 use super::super::{must, staging};
 

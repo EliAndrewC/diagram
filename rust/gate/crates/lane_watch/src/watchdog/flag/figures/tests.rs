@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::json;
 
 use super::super::super::twice::tests::{checks, recorded};
@@ -12,17 +12,17 @@ use super::*;
 const NOW: &str = "2026-12-25T20:50:00Z";
 
 fn at(s: &str) -> f64 {
-    l7r_os::iso::parse(s).unwrap()
+    karo_os::iso::parse(s).unwrap()
 }
 
 // A clone `<dir>/.git` with the recorded builds in its event log, made in its own check tree, and the recorded starts in the lane's.
 pub fn clone(dir: &Path) -> (PathBuf, PathBuf) {
     let common = dir.join(".git");
-    let events = common.join("l7r-events");
+    let events = common.join("karo-events");
     std::fs::create_dir_all(&events).unwrap();
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(lane.join(crate::ask::ATTEMPTS)).unwrap();
-    let tree = l7r_text::layout::Layout::from_common(&common).role_tree("check");
+    let tree = karo_text::layout::Layout::from_common(&common).role_tree("check");
     let rows: Vec<String> = recorded()
         .iter()
         .map(|b| {
@@ -61,7 +61,7 @@ fn each_question_has_a_figure() {
     let (common, events) = clone(t.path());
     let at_ = (common.as_path(), events.as_path());
     flag(&common, "check-4027", 1.0);
-    let log = l7r_text::names::lane_dir(&common).join(crate::ask::ATTEMPTS);
+    let log = karo_text::names::lane_dir(&common).join(crate::ask::ATTEMPTS);
     let out = "x: waiting on a compiler token, 90 s so far\nerror: one\nBUILT TWICE: a's own build compiled 2 package(s) again after the \
                joined build: lane (`x` in its own alone), and what is built on it.\n";
     std::fs::write(log.join("check-4027.log"), out).unwrap();
@@ -141,7 +141,7 @@ fn an_answer_is_held_to_the_count_and_read_back() {
     assert!(ask(at_, &miss, at(NOW)).stdout.contains("1 miss(es)"));
     assert_eq!(lines(&common).last().unwrap()["mark"], "miss");
     // a log that cannot be written is an error
-    let log = l7r_text::names::lane_dir(&common).join("watchdog.jsonl");
+    let log = karo_text::names::lane_dir(&common).join("watchdog.jsonl");
     std::fs::remove_file(&log).unwrap();
     std::fs::create_dir(&log).unwrap();
     assert_eq!(ask(at_, &miss, at(NOW)).code, 1);
@@ -172,7 +172,7 @@ fn with_no_flag_the_last_run_of_a_tier_is_shown() {
 // Asserts COORDINATOR_KEPT_AWAKE.slow_run_answered.
 #[test]
 fn a_run_s_change_is_read_between_its_two_commits() {
-    use l7r_gate_core::ci::fixtures::git;
+    use karo_gate_core::ci::fixtures::git;
     let t = told::dir("slow-run-change");
     let repo = t.path();
     git(repo, &["init", "-q"]);

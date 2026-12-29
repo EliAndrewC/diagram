@@ -9,8 +9,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_text::builder_pool;
+use karo_gate_task_brief::builder_done::Found;
+use karo_text::builder_pool;
 
 use super::{git, lines, must};
 
@@ -48,9 +48,9 @@ fn others(f: &Found, tree: &Path) -> Result<Vec<String>, String> {
     let own: Vec<String> = f
         .tasks()
         .iter()
-        .map(|t| l7r_lane::lane_log::ref_name(f.feature(), t))
+        .map(|t| karo_lane::lane_log::ref_name(f.feature(), t))
         .collect();
-    let mut kept: Vec<String> = l7r_lane::task_refs::read(tree)?
+    let mut kept: Vec<String> = karo_lane::task_refs::read(tree)?
         .into_iter()
         .filter(|r| !own.contains(&r.name))
         .map(|r| r.commit)

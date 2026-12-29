@@ -1,4 +1,4 @@
-// The module root's own tests, and the names of the worlds (`l7r_gate_review_worlds`) its modules' tests read by `super::tests`.
+// The module root's own tests, and the names of the worlds (`karo_gate_review_worlds`) its modules' tests read by `super::tests`.
 
 use std::path::PathBuf;
 
@@ -6,7 +6,7 @@ use serde_json::json;
 
 use super::*;
 
-pub(super) use l7r_gate_review_worlds::*;
+pub(super) use karo_gate_review_worlds::*;
 
 #[test]
 fn the_helpers_read_as_python_did() {
@@ -40,7 +40,7 @@ fn the_helpers_read_as_python_did() {
         std::fs::read_to_string(d.join("w.json")).unwrap(),
         "{\n \"k\": [\n  1,\n  2.0\n ]\n}\n"
     );
-    let _in_memory = l7r_os::testkit::git::elsewhere();
+    let _in_memory = karo_os::testkit::git::elsewhere();
     assert!(git(&d, &["rev-parse", "HEAD"]).is_none());
     assert!(gitdir(&d).is_none());
     assert!(top_of(&d).is_none() && top_of(&d.join("o.json")).is_none());

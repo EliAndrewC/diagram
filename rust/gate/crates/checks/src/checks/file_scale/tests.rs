@@ -283,7 +283,7 @@ fn the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names() {
     assert!(
         refused.contains("mine.rs is 1001 lines") && refused.contains("later.rs is 1002 lines")
     );
-    let named = l7r_gate_core::delta_base::with("HEAD~1", || ask(&["--delta", &root]).stderr);
+    let named = karo_gate_core::delta_base::with("HEAD~1", || ask(&["--delta", &root]).stderr);
     assert!(!named.contains("mine.rs") && named.contains("later.rs is 1002 lines"));
     let bare = scratch("delta-bare");
     put(&bare, "big.rs", &lines(MAX_LINES + 1));

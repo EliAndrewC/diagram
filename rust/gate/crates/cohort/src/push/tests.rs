@@ -9,12 +9,12 @@ use super::{
     scripts_version, skip, Row, Tool, Tools, CHECKS,
 };
 use crate::checks::scratch;
-use l7r_base::sha256;
+use karo_base::sha256;
 
 fn git(repo: &Path, args: &[&str]) -> String {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let mut ask = Command::new("git");
-    let done = l7r_os::spawn::output(ask.arg("-C").arg(repo).args(who).args(args)).unwrap();
+    let done = karo_os::spawn::output(ask.arg("-C").arg(repo).args(who).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
@@ -22,9 +22,9 @@ fn git(repo: &Path, args: &[&str]) -> String {
 // A clone at its first commit with `origin/main` there, written by `crate::fixture::built`. The ref is written directly, with no
 // origin to push to: the push reads only the ref, and each git process costs time in a test that must end within a tenth of a
 // second.
-fn repo() -> l7r_os::tempdir::Held<PathBuf> {
+fn repo() -> karo_os::tempdir::Held<PathBuf> {
     // set before a script is started, which inherits it
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let (dir, _) = crate::fixture::built(
         "push",
         &[&[("scripts/g.sh", "gate\n"), ("ledgers/a.py", "x = 1\n")]],
@@ -54,7 +54,7 @@ fn covered(gate: &str, path: &str) -> bool {
 
 #[test]
 fn each_gate_judges_every_path_its_own_constants_name() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     assert!(
         covered("claims", "specs/open/features/430-x/tasks.md")
             && covered("claims", "specs/open/features/430-x/gm-review.jsonl")
@@ -94,7 +94,7 @@ fn each_gate_judges_every_path_its_own_constants_name() {
 
 #[test]
 fn a_records_only_delta_skips_every_gate() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     std::fs::create_dir_all(work.join("dev/run-log")).unwrap();
     std::fs::write(work.join("dev/run-log/r.json"), "{}").unwrap();
@@ -108,7 +108,7 @@ fn a_records_only_delta_skips_every_gate() {
 // Code moved out of what a gate judges is still its to judge, staged on the tree or committed.
 #[test]
 fn code_moved_out_of_a_gate_s_paths_is_judged() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     std::fs::create_dir_all(work.join("dev")).unwrap();
     git(&work, &["mv", "ledgers/a.py", "dev/a.py"]);
@@ -121,7 +121,7 @@ fn code_moved_out_of_a_gate_s_paths_is_judged() {
 // applied on it, still uncommitted, is.
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "another task's staged code"]);
@@ -129,19 +129,19 @@ fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     std::fs::create_dir_all(work.join("dev/run-log")).unwrap();
     std::fs::write(work.join("dev/run-log/r.json"), "{}").unwrap();
     assert_eq!(ask(&work, "claims"), "");
-    let got = l7r_gate_core::delta_base::with(&base, || ask(&work, "claims"));
+    let got = karo_gate_core::delta_base::with(&base, || ask(&work, "claims"));
     assert!(got.contains("nothing to judge"), "{got}");
     // ...and the work's own code, uncommitted on the base, is judged
     std::fs::write(work.join("ledgers/a.py"), "x = 3\n").unwrap();
     assert_eq!(
-        l7r_gate_core::delta_base::with(&base, || ask(&work, "claims")),
+        karo_gate_core::delta_base::with(&base, || ask(&work, "claims")),
         ""
     );
 }
 
 #[test]
 fn a_pass_is_served_only_for_the_same_committed_content() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     assert_eq!(ask(&work, "claims"), "");
@@ -155,7 +155,7 @@ fn a_pass_is_served_only_for_the_same_committed_content() {
 
 #[test]
 fn a_pass_is_not_served_once_the_code_moves() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "code"]);
@@ -169,7 +169,7 @@ fn a_pass_is_not_served_once_the_code_moves() {
 
 #[test]
 fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "code"]);
@@ -184,10 +184,10 @@ fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
 
 #[test]
 fn with_no_merge_base_nothing_is_skipped() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let tmp = scratch("nobase");
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&tmp.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::testkit::git::run(&tmp.to_string_lossy(), &["init", "-q", "-b", "main"]);
     std::fs::write(tmp.join("a.txt"), "a\n").unwrap();
     git(&tmp, &["add", "-A"]);
     git(&tmp, &["commit", "-qm", "only"]);
@@ -198,7 +198,7 @@ fn with_no_merge_base_nothing_is_skipped() {
 
 #[test]
 fn the_gate_verbs_answer_and_say_how_to_use_them() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     let run = |words: &[&str]| {
         gate_cli(
@@ -225,11 +225,11 @@ fn tools(tree: &Path, off: bool) -> Tools {
     }
 }
 
-fn tree() -> l7r_os::tempdir::Held<PathBuf> {
+fn tree() -> karo_os::tempdir::Held<PathBuf> {
     let root = repo();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     crate::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/usr/bin/env bash\necho gate \"$@\" >> gate.log\n[ \"$1\" = says ] && printf '%s\\n' \"$2\" \"\" \"pre-existing: not shown\" \"$3\"\n[ \"$1\" != bad ] && [ \"$1\" != says ]\n",
     );
     std::fs::write(
@@ -277,7 +277,7 @@ fn lines(path: &Path) -> usize {
 // The landing's first pass: every refusing row said, in the table's order, and a self-test past a refusal kept.
 #[test]
 fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let rows = [OK, BAD, CLOSING, KEPT];
     let got = run_every(&tools(&root, false), &rows, &root, &[], true);
@@ -308,7 +308,7 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
 // bare line of its first refusal.
 #[test]
 fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let loud = Row(
         "loud",
@@ -342,7 +342,7 @@ fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
 // row's output would name no path. A row's own lines are its first lines, each cut to its head, and its last (summary) line.
 #[test]
 fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let row = Row(
         "lint",
@@ -371,7 +371,7 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
 // fault would be cut to a count of lines left out.
 #[test]
 fn a_refusing_row_s_problems_come_before_its_owed_notices() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let owed =
         "check-process-idents: owed: SOME_RULE: its date trigger fell due - measure it again";
     let problem =
@@ -404,7 +404,7 @@ const LOUD: &str = "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
 
 #[test]
 fn the_runner_stops_at_the_first_refusal_with_the_shell_s_line() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let got = run_checks(&tools(&root, false), &[OK, BAD, KEPT], &root, &[]);
     assert_eq!(got.code, 1);
@@ -418,7 +418,7 @@ fn the_runner_stops_at_the_first_refusal_with_the_shell_s_line() {
 
 #[test]
 fn a_row_that_needs_what_the_tree_does_not_hold_is_not_run_and_a_skip_is_honored() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     assert_eq!(
         run_checks(
@@ -445,7 +445,7 @@ fn a_row_that_needs_what_the_tree_does_not_hold_is_not_run_and_a_skip_is_honored
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.selftest_first.
 #[test]
 fn a_passed_self_test_is_kept_until_its_code_changes_and_a_failure_never_is() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     assert_eq!(
         run_checks(&tools(&root, false), &[KEPT], &root, &[]).code,
@@ -484,7 +484,7 @@ const GATE_KEPT: Row = Row("gate-kept", Tool::Gate, &["good"], "unused", true, "
 // with the cache off, and every time where the binary's file cannot be read.
 #[test]
 fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let binary = root.join("gate-binary");
     std::fs::write(&binary, "one").unwrap();
@@ -520,13 +520,13 @@ fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_closing_refusal_ends_the_run() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     assert_eq!(
         run_checks(&tools(&root, true), &[CLOSING], &root, &[]).code,
         1
     );
-    let dir = l7r_os::log::dir();
+    let dir = karo_os::log::dir();
     let home = std::env::var("HOME").unwrap_or_default();
     let outside = home.is_empty() || !dir.starts_with(&home);
     assert!(outside, "{}", dir.display());
@@ -539,7 +539,7 @@ fn a_closing_refusal_ends_the_run() {
 
 #[test]
 fn a_tool_that_cannot_start_refuses() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let tool = Tools {
         tree: root.join("no/such/tree"),
@@ -552,7 +552,7 @@ fn a_tool_that_cannot_start_refuses() {
 
 #[test]
 fn the_table_lists_its_rows_and_the_arguments_are_checked() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     assert_eq!(CHECKS.len(), 30);
     let root = tree();
     let run = |words: &[&str]| {
@@ -586,7 +586,7 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
 
 #[test]
 fn a_key_is_the_sha_of_the_gate_the_base_the_scripts_tree_and_the_listing_with_its_newline() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     let head = git(&work, &["rev-parse", "HEAD"]);
     let (head, scripts) = (head.trim(), git(&work, &["rev-parse", "HEAD:scripts"]));
@@ -618,7 +618,7 @@ fn delta_rows_that_run(root: &Path) -> Vec<&'static str> {
 
 #[test]
 fn the_checks_still_in_python_do_not_start_on_a_rust_only_change() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = repo();
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::create_dir_all(root.join("rust")).unwrap();
@@ -638,7 +638,7 @@ fn the_checks_still_in_python_do_not_start_on_a_rust_only_change() {
 
 #[test]
 fn the_push_runs_the_make_page_check_and_the_money_check() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let row = |name: &str| CHECKS.iter().find(|r| r.0 == name).unwrap();
     assert!(
         matches!(row("make-docs").1, Tool::InProcess(_))
@@ -654,10 +654,10 @@ fn the_push_runs_the_make_page_check_and_the_money_check() {
 
 #[test]
 fn every_makefile_line_starting_a_retained_python_check_asks_first() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let text = l7r_text::makefile::text(&root).unwrap();
-    let names = ["partial-citations"].map(|n| format!("l7r-gate.sh\" check {n} "));
+    let text = karo_text::makefile::text(&root).unwrap();
+    let names = ["partial-citations"].map(|n| format!("karo-gate.sh\" check {n} "));
     let lines: Vec<&str> = text
         .lines()
         .filter(|l| l.starts_with('\t') && names.iter().any(|n| l.contains(n.as_str())))
@@ -668,7 +668,7 @@ fn every_makefile_line_starting_a_retained_python_check_asks_first() {
 
 #[test]
 fn the_timing_rows_start_with_the_one_process_run() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let work = repo();
     let rows = super::timing_rows(&work, &work);
     assert_eq!(rows[0].0, "push checks (one process)");
@@ -679,7 +679,7 @@ fn the_timing_rows_start_with_the_one_process_run() {
 // the gate command.
 #[test]
 fn the_make_page_row_runs_in_process() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = tree();
     let docs = std::slice::from_ref(CHECKS.iter().find(|r| r.0 == "make-docs").unwrap());
     std::fs::write(
@@ -699,11 +699,11 @@ fn the_make_page_row_runs_in_process() {
     assert!(timed
         .get_program()
         .to_string_lossy()
-        .ends_with("l7r-gate.sh"));
+        .ends_with("karo-gate.sh"));
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
-    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    karo_os::testkit::tools_elsewhere(&root, &root.join("kept"));
     let served = super::row_command(&tools(&root, true), &docs[0], &root);
-    let kept = root.join("kept/scripts/gates/l7r-gate.sh");
+    let kept = root.join("kept/scripts/gates/karo-gate.sh");
     assert_eq!(served.get_program(), kept.as_os_str());
 }
 
@@ -711,7 +711,7 @@ fn the_make_page_row_runs_in_process() {
 // Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]
 fn the_record_and_glossary_rows_are_the_gate_s_commands() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     for name in ["record", "glossary"] {
         let row = CHECKS.iter().find(|r| r.0 == name).unwrap();
         assert!(matches!(row.1, Tool::Gate) && row.2 == ["record", "check", name]);
@@ -725,14 +725,14 @@ static PLACE: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 // Whether another call could take the test's place now.
 fn place_free() -> bool {
     let at = PLACE.lock().unwrap().clone().unwrap();
-    l7r_os::tool::flock_within(&at, 0.0).unwrap().is_some()
+    karo_os::tool::flock_within(&at, 0.0).unwrap().is_some()
 }
 
 // A row asked in process holds what the caller hands it for its command form, from before its check to its end, and a row run as a
 // command asks for nothing: it takes its own place where it needs one.
 #[test]
 fn a_row_in_process_holds_its_place_while_its_check_runs() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     const HEAVY: Row = Row(
         "heavy",
         Tool::InProcess(|_| super::Reply {
@@ -752,9 +752,9 @@ fn a_row_in_process_holds_its_place_while_its_check_runs() {
         hold: |words| {
             ASKED.lock().unwrap().push(words.join(" "));
             let at = PLACE.lock().unwrap().clone()?;
-            l7r_os::tool::flock_within(&at, 0.0)
+            karo_os::tool::flock_within(&at, 0.0)
                 .unwrap()
-                .map(l7r_os::tool::Held)
+                .map(karo_os::tool::Held)
         },
         ..tools(&root, true)
     };

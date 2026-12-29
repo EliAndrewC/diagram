@@ -15,7 +15,7 @@ fn commit(root: &Path, when: &str, files: &[(&str, &str)]) -> String {
 
 // An old commit, one inside the window, and then the window's filings.
 fn world(root: &Path) -> (String, String) {
-    l7r_gate_core::ci::fixtures::held(root, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(root, &["-b", "main"]);
     let old = commit(
         root,
         "2026-12-01T10:00:00Z",
@@ -117,7 +117,7 @@ fn the_window_classes_each_filing_and_drops_none() {
     // It reads each open task from its own file.
     let home = root.join("specs/open/features/471-x");
     let list = std::fs::read_to_string(home.join("tasks.md")).unwrap();
-    l7r_gate_core::ci::fixtures::task_files(&home, list);
+    karo_gate_core::ci::fixtures::task_files(&home, list);
     let line = feature(root, &home, 4).unwrap();
     assert!(line.contains(": 2 of 4 (0.500, about 1 in 2.0) tagged of 4 tasks ticked; untagged `[bugfix]` lines naming a commit: 2; unclassified: 4 (all three counted: 8 of 4"), "{line}");
     assert!(line.ends_with("; with none said 3"), "{line}");
@@ -127,8 +127,8 @@ fn window_text(root: &Path, w: (f64, f64), landed: &[(String, String)]) -> Strin
     window(root, w, "", landed).unwrap()
 }
 
-fn tempfile_dir() -> l7r_os::tempdir::TempDir {
-    l7r_os::tempdir::TempDir::new("regressions")
+fn tempfile_dir() -> karo_os::tempdir::TempDir {
+    karo_os::tempdir::TempDir::new("regressions")
 }
 
 #[test]

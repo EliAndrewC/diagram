@@ -15,7 +15,7 @@ const TIER: &str = include_str!("fixtures/tier-2026-12-21.jsonl");
 const CHECK_3485: &str = include_str!("fixtures/check-3485.log");
 
 fn at(s: &str) -> f64 {
-    l7r_os::iso::parse(s).unwrap()
+    karo_os::iso::parse(s).unwrap()
 }
 
 // The recorded tier lines up to (not including) the first `event` line of `id`.
@@ -272,7 +272,7 @@ fn taker(pid: u32, comm: &str, tokens: Option<usize>) -> Taker {
     }
 }
 
-// The pool split: the builders' processes at L7R_BUILD_TOKENS=12 and the runners' unset (the pool's default of 8). It is said
+// The pool split: the builders' processes at KARO_BUILD_TOKENS=12 and the runners' unset (the pool's default of 8). It is said
 // once an hour, with each side's count and pids; with one count there is no finding. One that sets the default's own number (the
 // false alarm of 2026-12-24 and 25: one process at 8, the rest unset) agrees with the unset, and splits from them once the default moves.
 // Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
@@ -281,17 +281,17 @@ fn the_token_pool_read_at_two_counts_is_said() {
     let takers = [
         taker(10, "make", Some(12)),
         taker(11, "cargo", Some(12)),
-        taker(12, "l7r-gate", None),
+        taker(12, "karo-gate", None),
     ];
     let by = split(&takers, 8).unwrap();
     assert_eq!(by.len(), 2);
     let now = at("2026-12-21T18:44:00Z");
     let f = token_split((&takers, 8), &[], now, &bounds()).unwrap();
     assert_eq!(f.kind, SPLIT);
-    let (line, want) = (&f.line, "read at 2 counts - 8 (the pool's default): 1 process(es) (l7r-gate 12); L7R_BUILD_TOKENS=12: 2 process(es) (make 10, cargo 11)");
+    let (line, want) = (&f.line, "read at 2 counts - 8 (the pool's default): 1 process(es) (karo-gate 12); KARO_BUILD_TOKENS=12: 2 process(es) (make 10, cargo 11)");
     assert!(line.contains(want), "{line}");
     // a runner's start drops the variable, so the mend is to unset it and never to set the runner's to match
-    assert!(line.contains("start the side that sets L7R_BUILD_TOKENS again with it unset"));
+    assert!(line.contains("start the side that sets KARO_BUILD_TOKENS again with it unset"));
     assert!(token_split((&takers, 8), &woke(&f), now, &bounds()).is_none());
     assert!(split(&takers[..2], 8).is_none());
     let same = [taker(1, "make", Some(8)), taker(2, "cargo", None)];
@@ -469,8 +469,8 @@ fn any_other_cause_denies_a_one_off() {
 // Would catch a slow run told without the load it ran under, the load of other hours told, and a finding that judges no time given one.
 #[test]
 fn a_finding_that_judges_a_time_says_the_load_of_both_its_spans() {
-    let common = l7r_os::testkit::dir("progress-load");
-    let dir = common.join("l7r-events/samples");
+    let common = karo_os::testkit::dir("progress-load");
+    let dir = common.join("karo-events/samples");
     std::fs::create_dir_all(&dir).unwrap();
     let line = |utc: &str, cpu: u32| {
         format!("{{\"utc\":\"{utc}\",\"own\":{{\"cpu_some\":[0,{cpu},0]}}}}\n")

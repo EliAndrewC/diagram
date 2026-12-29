@@ -10,8 +10,8 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_text::builder_pool;
-use l7r_text::layout::PARKED_PENDING;
+use karo_text::builder_pool;
+use karo_text::layout::PARKED_PENDING;
 
 use super::super::Ground;
 use super::{entries, MOVED, PRE};
@@ -55,14 +55,14 @@ const GIT_OWN: &[&str] = &[
 
 // What stays with the clone, by name: the pool's registry, since the checkout has its own, into which the move writes the
 // reserved holders; the cache, whose settled ledger costs alone are a record and are merged into the checkout's by `cutover.rs`'s
-// `settle_in`; the credential; the parked-pending marker the move itself writes; and `l7r-filing`, the marks of filings in
+// `settle_in`; the credential; the parked-pending marker the move itself writes; and `karo-filing`, the marks of filings in
 // flight, each gone when its filing ends, as a lock is.
 const LEFT: &[&str] = &[
     builder_pool::FILE,
-    "l7r-cache",
+    "karo-cache",
     "github-credentials",
     PARKED_PENDING,
-    "l7r-filing",
+    "karo-filing",
 ];
 
 // What stays with the clone, by form: a lock or pid, which its writer makes anew; the move's own renamed copies; and a `.log`,

@@ -3,8 +3,8 @@
 
 use std::time::{Duration, Instant};
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_gate_core::record::repo::utc_now;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
 
 use super::World;
 use crate::dispatch::builder::SHELL;
@@ -25,15 +25,15 @@ fn a_correction_is_answered_by_the_runner_s_helper_and_wakes_nobody() {
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let row = format!("{{\"utc\":\"{now}\",\"state\":\"open\"}}\n");
-    std::fs::write(w.common.join("l7r-question-misses.jsonl"), row).unwrap();
+    std::fs::write(w.common.join("karo-question-misses.jsonl"), row).unwrap();
     let (stub, shell, ran) = (
         w.root.join("stub"),
         w.root.join("shell"),
         w.root.join("ran"),
     );
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'All answered.'\n");
+    karo_gate_core::write_executable(&stub, "#!/bin/sh\necho 'All answered.'\n");
     let script = format!("#!/bin/sh\necho \"$2\" >> '{}'\n", ran.display());
-    l7r_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&shell, &script);
     let env = |k: &str| match k {
         PROGRAM => Some(stub.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
@@ -52,5 +52,5 @@ fn a_correction_is_answered_by_the_runner_s_helper_and_wakes_nobody() {
     let asked = std::fs::read_to_string(&ran).unwrap();
     let day = format!("make question-day SINCE={now} FAILED=''\n");
     assert_eq!(asked.matches(&day).count(), 1);
-    assert!(l7r_lane::lane_wake::take_unread_split(&w.common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread_split(&w.common).is_empty());
 }

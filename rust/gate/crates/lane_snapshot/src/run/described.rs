@@ -1,4 +1,4 @@
-// A lane's world on the git in memory (`l7r_gate_task_tree::told`), for the unit tests of what a batch asks of its candidate: the main
+// A lane's world on the git in memory (`karo_gate_task_tree::told`), for the unit tests of what a batch asks of its candidate: the main
 // checkout with its `origin`, the coordinator's tree, and the lane's tree in the pool's registry, `staging` and `develop` one branch
 // that the changes stand on. No process is started. What `make`, the launcher or a gate would say of the lane's tree is the test's own
 // function, asked with the command each time the code under test would start one.
@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::{self, Told};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::{self, Told};
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::bare::{self, ID};
@@ -50,7 +50,7 @@ pub(in crate::run) fn world(
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     let tasks = ["T01 one", "T02 two", "T03 three", "T04 four"];
-    l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/461-x", &tasks);
+    karo_gate_core::ci::fixtures::tasks(&root, "specs/open/features/461-x", &tasks);
     for (rel, text) in files {
         put(&root, rel, text);
     }
@@ -62,7 +62,7 @@ pub(in crate::run) fn world(
     told::origin(&told, &root);
     let (common, tree) = (
         root.join(".git"),
-        root.join(l7r_text::layout::WORKTREES).join("land"),
+        root.join(karo_text::layout::WORKTREES).join("land"),
     );
     let at = tree.to_string_lossy();
     git(
@@ -76,10 +76,10 @@ pub(in crate::run) fn world(
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
     builder_pool::write(&common, &[lane]).unwrap();
-    l7r_gate_core::ci::layout_world::coordinator_tree(&root);
-    let before = l7r_os::spawn::answering(None).unwrap();
+    karo_gate_core::ci::layout_world::coordinator_tree(&root);
+    let before = karo_os::spawn::answering(None).unwrap();
     let land = tree.clone();
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+    karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
         let own = ["git", "flock"].iter().any(|p| cmd.get_program() == *p);
         if own {
             return before(cmd, input);
@@ -143,7 +143,7 @@ impl World {
         let sha = self.commit("refs/heads/develop", &subject, files);
         self.stands_at(&sha);
         let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
-        let log = self.common.join(l7r_text::names::POOL_LOG);
+        let log = self.common.join(karo_text::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(log, text).unwrap();

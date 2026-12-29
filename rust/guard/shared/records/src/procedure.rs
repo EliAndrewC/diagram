@@ -2,12 +2,12 @@
 // pitfall, a close-out - in place of the default's plan section, `make decide` and plan review.
 //
 // - The tag, `[procedure: <name>]`, stands on a task's line, written by `make task-add PROCEDURE=<name>` after the line's leading tags,
-//   beside `[kind: <change kind>/<domain>]` ([`l7r_os::change_kind`]).
+//   beside `[kind: <change kind>/<domain>]` ([`karo_os::change_kind`]).
 //   A line with no tag runs the default.
 // - The file, `docs/process/procedures/<name>.md`, has the `## ` headings [`PARTS`] in that order, the first holding one `replaces:` line
 //   (`replaces: plan review` or `replaces: nothing`), each part at least one step (a list line; its pitfall is a nested list line under
 //   it, read as part of the step). The close-out of a `replaces: plan review` file names [`RECORDER`], or nothing would stand where the
-//   plan review stood. `make quick` checks every file (`l7r-gate check procedures`, by [`check`]).
+//   plan review stood. `make quick` checks every file (`karo-gate check procedures`, by [`check`]).
 // - A name with no file is accepted where it is one of [`LISTED`], its task running the default ([`find`] answers `None`), and refused
 //   otherwise.
 //
@@ -240,7 +240,7 @@ const PROCESS_RECORDS: &[&str] = &[
 // skipped.
 fn process_records() -> impl Iterator<Item = &'static str> {
     let named = ["section-words", "triage-skips"].into_iter();
-    let project = named.filter_map(|key| l7r_project::here().file(key));
+    let project = named.filter_map(|key| karo_project::here().file(key));
     PROCESS_RECORDS.iter().copied().chain(project)
 }
 
@@ -278,7 +278,7 @@ pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');
-    let today = l7r_text::logs_dir::today(path);
+    let today = karo_text::logs_dir::today(path);
     if process_records().any(|p| p == today) {
         return true;
     }
@@ -296,7 +296,7 @@ pub fn is_conversion_record(feature: &str, path: &str) -> bool {
 // `title` with the tag of procedure `name` written after its leading bracketed tags, as the kind tag is.
 #[must_use]
 pub fn tagged(title: &str, name: &str) -> String {
-    l7r_os::change_kind::placed(title, &format!("{OPEN}{name}]"))
+    karo_os::change_kind::placed(title, &format!("{OPEN}{name}]"))
 }
 
 #[cfg(test)]

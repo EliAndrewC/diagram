@@ -43,7 +43,7 @@ const HOMES: [(&str, &str); 8] = [
 
 // Every list that went to a home, the project's among them: its settings name the homes, and each kept its file's name.
 fn homes() -> impl Iterator<Item = (&'static str, &'static str)> {
-    let project = l7r_project::here().list("settings-moved").into_iter();
+    let project = karo_project::here().list("settings-moved").into_iter();
     let named = |home: &'static str| (home.rsplit('/').next().unwrap_or(home), home);
     HOMES.into_iter().chain(project.map(named))
 }
@@ -168,11 +168,11 @@ mod tests {
     // Asserts DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it.
     #[test]
     fn a_list_is_known_by_its_home_and_by_both_old_names() {
-        l7r_project::testkit::shop();
+        karo_project::testkit::shop();
         assert!(homes().count() > HOMES.len());
         for (name, home) in homes() {
             let (old, new) = (format!("{OLD}/{name}"), format!("{NEW}/{name}"));
-            let dir = l7r_os::tempdir::TempDir::new("settings-list");
+            let dir = karo_os::tempdir::TempDir::new("settings-list");
             let root = dir.path();
             assert_eq!(at(root, &new), root.join(home));
             assert_eq!(tracked(root, &new), home);
@@ -195,7 +195,7 @@ mod tests {
     // Asserts DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind.
     #[test]
     fn a_tree_s_git_name_follows_the_link() {
-        let dir = l7r_os::tempdir::TempDir::new("settings-dir");
+        let dir = karo_os::tempdir::TempDir::new("settings-dir");
         let root = dir.path();
         std::fs::create_dir_all(root.join(OLD)).unwrap();
         std::fs::write(root.join("docs/settings/a"), "x").unwrap();

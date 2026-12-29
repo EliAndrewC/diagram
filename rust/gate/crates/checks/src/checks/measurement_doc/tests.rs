@@ -10,15 +10,15 @@ const MOD: &str = "rust/gate/crates/measure/src/measure";
 const MAKEFILE: &str = "\
 FOO := 1
 measure-a: ## [m] a figure
-\t@\"$$root/scripts/gates/l7r-gate.sh\" measure a
+\t@\"$$root/scripts/gates/karo-gate.sh\" measure a
 measure-b: ## [m] b
-\t@\"$$root/scripts/gates/l7r-gate.sh\" measure b
+\t@\"$$root/scripts/gates/karo-gate.sh\" measure b
 map: ## [m] the map, its time beside it
-\t@\"$$root/scripts/gates/l7r-gate.sh\" measure map-time
+\t@\"$$root/scripts/gates/karo-gate.sh\" measure map-time
 review-census: ## [m] the census
-\t@\"$$r/scripts/gates/l7r-gate.sh\" reviews census --all
+\t@\"$$r/scripts/gates/karo-gate.sh\" reviews census --all
 reviewer-census-old: ## [m] a longer subcommand is not the entry's
-\t@\"$$r/scripts/gates/l7r-gate.sh\" reviews census-old
+\t@\"$$r/scripts/gates/karo-gate.sh\" reviews census-old
 hand-count: ## [m] a count by hand
 \t@echo 3
 tidy: ## [project] acts
@@ -45,7 +45,7 @@ const DOC: &str = "\
 
 const SIX: [Entry; 1] = [Entry::Subcommand("reviews census")];
 
-fn fixture(tag: &str) -> l7r_os::tempdir::TempDir {
+fn fixture(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = crate::checks::scratch(&format!("measurement-doc-{tag}"));
     // the targets stand in a file the Makefile includes (S1813)
     put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");

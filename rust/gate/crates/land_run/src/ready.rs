@@ -1,12 +1,12 @@
-// A ready task lands beside another started one. The hold (`l7r_records::features::holding`) refuses a landing while another task
+// A ready task lands beside another started one. The hold (`karo_records::features::holding`) refuses a landing while another task
 // of the feature is started and open - this tree's own, or another tree's whose edits the delta carries - so that no half-done
 // commits of that task are pushed. With several tasks of a feature under way, the hold alone would refuse finished work.
 //
 // So a landing the hold refuses goes through where each task it lands is ready: started in this clone (`task-starts.jsonl`, the
-// record the event log files by), its plan section carrying a current CLEAR verdict (`l7r-gate plan decided <root> <feature>
+// record the event log files by), its plan section carrying a current CLEAR verdict (`karo-gate plan decided <root> <feature>
 // <task>`), and its files its own - no file of the delta (`origin/main...HEAD`) holds an edit another open task's line names, made
 // after the file last landed and before the delta's last commit of it. The feature's plan.md and tasks.md and the
-// review ledger are not asked about, since every task writes them. A landing ruled ready names its tasks in `L7R_LAND_READY` to the
+// review ledger are not asked about, since every task writes them. A landing ruled ready names its tasks in `KARO_LAND_READY` to the
 // push, where `scripts/sync-with-main.sh` and the CI merge ask the same hold again. The ruling reads the delta and the tasks, never
 // which other task holds, so a task started while the gate runs changes nothing.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
@@ -14,12 +14,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 use super::{head, name_of, rel_of, Group, Land};
 
-use l7r_records::features::touch::{self, last_changes, LANDED_SINCE};
+use karo_records::features::touch::{self, last_changes, LANDED_SINCE};
 
 impl Land {
     // What holds the landing of `tasks`: another started task (`holding`), unless each of them is ready beside it. In a landing of
@@ -50,10 +50,10 @@ impl Land {
         ))
     }
 
-    // The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where a started task holds them now and they are ready
+    // The push's export of the ruling: `KARO_LAND_READY` naming the tasks, where a started task holds them now and they are ready
     // beside it. It is asked again here only where the first pass did not rule, for a task started while the gate ran. Every
     // group's ruling is told: the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, and each other
-    // group by `<its spec directory's name>:<task>`, which `l7r_records::features::holding_for` reads for that feature.
+    // group by `<its spec directory's name>:<task>`, which `karo_records::features::holding_for` reads for that feature.
     pub(super) fn export_ready(&self, groups: &[Group], primary: usize) -> Result<(), String> {
         let mut named: Vec<String> = Vec::new();
         for (i, g) in groups.iter().enumerate() {
@@ -75,7 +75,7 @@ impl Land {
             }));
         }
         if !named.is_empty() {
-            self.export("L7R_LAND_READY", &named.join(" "));
+            self.export("KARO_LAND_READY", &named.join(" "));
         }
         Ok(())
     }
@@ -143,7 +143,7 @@ impl Land {
         if judged.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let open = open_tasks(&l7r_records::features::tasks::open_text(d)?);
+        let open = open_tasks(&karo_records::features::tasks::open_text(d)?);
         let base = strip(
             &self
                 .run(&["git", "merge-base", "origin/main", "HEAD"], &[])?
@@ -180,16 +180,16 @@ impl Land {
                 .1,
         );
         // the edit lines name each tree's own paths - the clone's, a builder's worktree's - so each tree is read
-        let starts: Vec<Value> = l7r_records::features::marks::starts_text(common)
+        let starts: Vec<Value> = karo_records::features::marks::starts_text(common)
             .lines()
             .filter_map(|l| serde_json::from_str(l).ok())
-            .chain(l7r_records::features::marks::all(common))
+            .chain(karo_records::features::marks::all(common))
             .collect();
         let prefixes = touch::prefixes(&self.root, common, &starts);
         let events = self
             .root
-            .opt("L7R_EVENTS_DIR")
-            .map_or_else(|| common.join("l7r-events"), PathBuf::from);
+            .opt("KARO_EVENTS_DIR")
+            .map_or_else(|| common.join("karo-events"), PathBuf::from);
         // each judged file's diff on the delta by its full lines: an edit naming its own lines holds a file only where these carry
         // one of them
         let mut diff = vec!["git"];
@@ -206,11 +206,11 @@ impl Land {
         let mut found = touch::touched(&events, &name, &prefixes, &delta, &wanted);
         // a task moved here from another feature keeps its claims: its edits logged under its old feature's slug and id read as the
         // moved task's, for each feature the map moved a task of this one's from, by its old ids
-        let number = l7r_text::names::key_of(&name);
-        let moves = l7r_records::features::moved::moves(&self.root);
+        let number = karo_text::names::key_of(&name);
+        let moves = karo_records::features::moved::moves(&self.root);
         for (from, logged) in old_logs(&events, &moves, &number) {
             let id_now = |t: &str| {
-                l7r_records::features::moved::follow(&moves, &(from.clone(), t.to_owned()))
+                karo_records::features::moved::follow(&moves, &(from.clone(), t.to_owned()))
                     .filter(|(f, _)| *f == number)
                     .map(|(_, id)| id)
             };
@@ -228,7 +228,7 @@ impl Land {
 // (`<from>-<slug>.jsonl`, though its spec directory may be gone): the old logs a moved task's edits stand in.
 fn old_logs(
     events: &Path,
-    moves: &[l7r_records::features::moved::Move],
+    moves: &[karo_records::features::moved::Move],
     number: &str,
 ) -> Vec<(String, String)> {
     let from: BTreeSet<&String> = moves
@@ -257,7 +257,7 @@ fn old_logs(
 // The tasks `task-starts.jsonl` records started for `feature`.
 fn started_tasks(path: &Path, feature: &str) -> BTreeSet<String> {
     // a start and its `make task-unstart` read as no start
-    l7r_records::features::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default())
+    karo_records::features::marks::live_starts(&std::fs::read_to_string(path).unwrap_or_default())
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|v| v["feature"].as_str() == Some(feature))

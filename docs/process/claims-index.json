@@ -9018,7 +9018,7 @@
   "checked": "2026-12-22",
   "claim": "# PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only",
   "code": "8dd63b6436d5e6e3",
-  "note": "every landing goes through l7r-gate land, which rules the tree",
+  "note": "every landing goes through karo-gate land, which rules the tree",
   "pages": {
    "LANDING_ONLY_IN_LANE": {
     "blocks": [
@@ -9221,7 +9221,7 @@
   "checked": "2026-12-15",
   "claim": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging",
   "code": "4e764e9da3b8e858",
-  "note": "make tick runs `l7r-gate tick`, which commits the tick and files it onto staging, and is refused in a pool tree",
+  "note": "make tick runs `karo-gate tick`, which commits the tick and files it onto staging, and is refused in a pool tree",
   "pages": {
    "TASK_TICK_BRANCH": {
     "blocks": [
@@ -9938,7 +9938,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "docs/guidance/maps/buildings/part-9.md::Checklist for a new diagram#REVIEW_OWED_ON_OCCASION": {
+ "docs/guidance/maps/buildings/part-9.md::Checklist for a new karo#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
   "code": "cf1eb953db2e6327",
@@ -13737,7 +13737,7 @@
   "checked": "2026-12-24",
   "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
   "code": "59b7f4f35e9b61df",
-  "note": "the pitfall's list of guard files (lines 30-32) reads as whole but names only the root Makefile and leaves out scripts/hooks/l7r-guard.sh, scripts/hooks/l7r-hook, switches.json, work-budget.json and the other crates under rust/guard/ (command_rules/src/, where this guard stands); decided: \"any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`, `docs/settings/switches.json`, `docs/settings/work-budget.json`\"; fix: code (the page's list); effect: a converter citing a site in an unlisted guard file makes a plain write and is refused once; reopens: a file in the old list, such as `scripts/hooks/l7r-hook` or a Makefile below the root, is found to take a citation line by a plain write with no refusal",
+  "note": "the pitfall's list of guard files (lines 30-32) reads as whole but names only the root Makefile and leaves out scripts/hooks/karo-guard.sh, scripts/hooks/karo-hook, switches.json, work-budget.json and the other crates under rust/guard/ (command_rules/src/, where this guard stands); decided: \"any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`, `docs/settings/switches.json`, `docs/settings/work-budget.json`\"; fix: code (the page's list); effect: a converter citing a site in an unlisted guard file makes a plain write and is refused once; reopens: a file in the old list, such as `scripts/hooks/karo-hook` or a Makefile below the root, is found to take a citation line by a plain write with no refusal",
   "pages": {
    "GUARD_EDIT_STATES_REASON": {
     "blocks": [
@@ -13906,7 +13906,7 @@
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once -->",
   "code": "bef916ae113c0169",
-  "note": "the measure-hooks row says \"an **engine edit** or a **commit**\" resets the streak, where the rule resets on a `.py` file under `l7r/` and why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the row's words); effect: a reader expects a Rust engine edit to lift the refusal, and it does not",
+  "note": "the measure-hooks row says \"an **engine edit** or a **commit**\" resets the streak, where the rule resets on a `.py` file under `karo/` and why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the row's words); effect: a reader expects a Rust engine edit to lift the refusal, and it does not",
   "pages": {
    "EXPENSIVE_RUN_NOT_REPEATED": {
     "blocks": [
@@ -13939,7 +13939,7 @@
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->",
   "code": "8fb4ba19a6a8c190",
-  "note": "lines 76-78 tell as current a Python floor (`coverage report --fail-under=100` over `source = [\"l7r\"]`, run by make done) and an exempt record that lists engine files, where the decision's floor is make static's `rust cover` per crate and the record is \"empty now, it exempts no Rust\"; line 80 also gives an exception (a closure kept in place for measured performance) the decision does not make; fix: code; effect: a session reading it looks for a floor and exemptions that are not there and is not told of the Rust one",
+  "note": "lines 76-78 tell as current a Python floor (`coverage report --fail-under=100` over `source = [\"karo\"]`, run by make done) and an exempt record that lists engine files, where the decision's floor is make static's `rust cover` per crate and the record is \"empty now, it exempts no Rust\"; line 80 also gives an exception (a closure kept in place for measured performance) the decision does not make; fix: code; effect: a session reading it looks for a floor and exemptions that are not there and is not told of the Rust one",
   "pages": {
    "COVERAGE_FLOOR_FULL": {
     "blocks": [
@@ -18196,7 +18196,7 @@
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: SYNC_IN_LOCK_BOUNDED.lock_wait_bounded -->",
   "code": "2b198f37fca10060",
-  "note": "at most SYNC_LOCK_WAIT (30 s) for the lock, then /diagram is skipped with a NOTE",
+  "note": "at most SYNC_LOCK_WAIT (30 s) for the lock, then /karo is skipped with a NOTE",
   "pages": {
    "SYNC_IN_LOCK_BOUNDED": {
     "blocks": [
@@ -21262,7 +21262,7 @@
   "checked": "2026-12-22",
   "claim": "// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes",
   "code": "b250394e1b33b2a5",
-  "note": "line 138 reads only `.py` files under `l7r`, where every_crate_owes is \"every package under `rust/`\" and why.md says it \"covers Rust alone\"; fix: code; effect: a Rust module whose comment claims it owes no coverage is never caught by this check, though the cover step still asks its lines",
+  "note": "line 138 reads only `.py` files under `karo`, where every_crate_owes is \"every package under `rust/`\" and why.md says it \"covers Rust alone\"; fix: code; effect: a Rust module whose comment claims it owes no coverage is never caught by this check, though the cover step still asks its lines",
   "pages": {
    "COVERAGE_FLOOR_FULL": {
     "blocks": [
@@ -21821,7 +21821,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent",
   "code": "969c1aaebfe1e2c9",
-  "note": "known (523 T28): `Section::Other => false` passes a dependency written as a dotted key outside its table's header (`dependencies.l7r_guard = ...`) or as an inline `dependencies = { ... }`, and RENAMED misses a quoted `\"package\"` key, all three as why.md now states; decided: \"No crate under `rust/` but the guard's own names `l7r_guard`, or one of its seven families\"; fix: code; effect: a wrong write passes, by a manifest that names the guard in one of these forms going green in make static, after which every hook edit rebuilds that crate and all built on it; reopens: a crate under rust/ has to name the guard by a dotted or inline `dependencies` key or a quoted `package` key, and a hook edit is measured to leave that crate uncompiled",
+  "note": "known (523 T28): `Section::Other => false` passes a dependency written as a dotted key outside its table's header (`dependencies.karo_guard = ...`) or as an inline `dependencies = { ... }`, and RENAMED misses a quoted `\"package\"` key, all three as why.md now states; decided: \"No crate under `rust/` but the guard's own names `karo_guard`, or one of its seven families\"; fix: code; effect: a wrong write passes, by a manifest that names the guard in one of these forms going green in make static, after which every hook edit rebuilds that crate and all built on it; reopens: a crate under rust/ has to name the guard by a dotted or inline `dependencies` key or a quoted `package` key, and a hook edit is measured to leave that crate uncompiled",
   "pages": {
    "GUARD_CRATE_NOT_DEPENDED_ON": {
     "blocks": [
@@ -29378,7 +29378,7 @@
   "checked": "2026-12-22",
   "claim": "// PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone",
   "code": "ad85c21b66aae561",
-  "note": "an empty T= is taken only under L7R_LANE_BATCH, else usage",
+  "note": "an empty T= is taken only under KARO_LANE_BATCH, else usage",
   "pages": {
    "LANDING_ONLY_IN_LANE": {
     "blocks": [
@@ -29761,7 +29761,7 @@
   "checked": "2026-12-21",
   "claim": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside",
   "code": "c5701f67096af07c",
-  "note": "a task counts as ready when started, its plan section is CLEAR and its delta files hold no other open task's edit; L7R_LAND_READY is exported for each group",
+  "note": "a task counts as ready when started, its plan section is CLEAR and its delta files hold no other open task's edit; KARO_LAND_READY is exported for each group",
   "pages": {
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
@@ -30095,7 +30095,7 @@
   "checked": "2026-12-21",
   "claim": "// PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks",
   "code": "2db2cdabed9e1a8a",
-  "note": "L7R_LAND_TICKS carries the primary group's tasks, with SPECIFY_FEATURE naming that group's feature",
+  "note": "KARO_LAND_TICKS carries the primary group's tasks, with SPECIFY_FEATURE naming that group's feature",
   "pages": {
    "LANDING_TAKES_FINISHED_WORK": {
     "blocks": [
@@ -44808,7 +44808,74 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "rust/gate/crates/tree/src/stamp.rs::DIAGRAM_EXCLUDED#PUSH_NEEDS_GREEN_GATE": {
+ "rust/gate/crates/tree/src/stamp.rs::GATE_RECIPE#COVERAGE_FLOOR_FULL": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: COVERAGE_FLOOR_FULL.older_standard_refused",
+  "code": "24725fc1b41701d0",
+  "note": "the standard's name, bumped when the demand changes",
+  "pages": {
+   "COVERAGE_FLOOR_FULL": {
+    "blocks": [
+     "698b75b3a94cf197",
+     "ef21ece959edb10c",
+     "a62bc22c2d68a86c",
+     "edfdbd1c4bdd95a3",
+     "33cae111a1b88d27",
+     "2ac2041deb637453",
+     "70368ea80669c2c9",
+     "9aa58126a4f5f6be",
+     "bd46c909ec41da21",
+     "c8ce8e8ed541192a",
+     "32632b78ada7ffc5",
+     "2d36dd3b8a328a54",
+     "d62bc1139a0f6511",
+     "f3adb1e61f68f390",
+     "e803e1da7921dc08",
+     "b68bcf812ce23af6",
+     "af94ac6df33c6d1d",
+     "d1f5f2989075312f",
+     "d530732acb1e9543",
+     "43ea75e4dd1c06cb",
+     "6680ce0b7bfea53d",
+     "f647cb1a55ec74dd",
+     "7ed2448822b16bdd",
+     "b41b9f6b4e73cc8b",
+     "81357559da52cfe2",
+     "02275e7c3905f8cf",
+     "0434c7f285411690",
+     "5cffd0d69acefbc7",
+     "7435f305e1076fa5",
+     "35de820169e95bde",
+     "10258efad2f6ecb0",
+     "90255c2dc942558a",
+     "bfb82de43be7b56b",
+     "9d9cdb6fda9d082d",
+     "184b3e962cd98a9d",
+     "163a2a64e3a5a145",
+     "e4d3fb0bbf51750f",
+     "89fe413519ec8d72",
+     "3fbac03f6a4fac21",
+     "17a68473d0e014bb",
+     "f3960daad3ae3c7d",
+     "b86f38efd993685f",
+     "cebd74ac045fc2d1",
+     "32e77ecd674af590",
+     "df0bdd2ebfd070be",
+     "2bd3caaf9d794eba",
+     "fb55c846a3ebc3d8",
+     "8e42148ba0b1575d",
+     "15b810f2532a72a5",
+     "0c7a8320791a43e4",
+     "d4163fac17d374ba"
+    ],
+    "ident": "c764362889605959"
+   }
+  },
+  "research": "4a0011ab943969c1",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/tree/src/stamp.rs::KARO_EXCLUDED#PUSH_NEEDS_GREEN_GATE": {
   "checked": "2026-12-24",
   "claim": "// PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing",
   "code": "beb4d3784d845b36",
@@ -44889,73 +44956,6 @@
   },
   "research": "85360b1ab496c2dd",
   "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/tree/src/stamp.rs::GATE_RECIPE#COVERAGE_FLOOR_FULL": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: COVERAGE_FLOOR_FULL.older_standard_refused",
-  "code": "24725fc1b41701d0",
-  "note": "the standard's name, bumped when the demand changes",
-  "pages": {
-   "COVERAGE_FLOOR_FULL": {
-    "blocks": [
-     "698b75b3a94cf197",
-     "ef21ece959edb10c",
-     "a62bc22c2d68a86c",
-     "edfdbd1c4bdd95a3",
-     "33cae111a1b88d27",
-     "2ac2041deb637453",
-     "70368ea80669c2c9",
-     "9aa58126a4f5f6be",
-     "bd46c909ec41da21",
-     "c8ce8e8ed541192a",
-     "32632b78ada7ffc5",
-     "2d36dd3b8a328a54",
-     "d62bc1139a0f6511",
-     "f3adb1e61f68f390",
-     "e803e1da7921dc08",
-     "b68bcf812ce23af6",
-     "af94ac6df33c6d1d",
-     "d1f5f2989075312f",
-     "d530732acb1e9543",
-     "43ea75e4dd1c06cb",
-     "6680ce0b7bfea53d",
-     "f647cb1a55ec74dd",
-     "7ed2448822b16bdd",
-     "b41b9f6b4e73cc8b",
-     "81357559da52cfe2",
-     "02275e7c3905f8cf",
-     "0434c7f285411690",
-     "5cffd0d69acefbc7",
-     "7435f305e1076fa5",
-     "35de820169e95bde",
-     "10258efad2f6ecb0",
-     "90255c2dc942558a",
-     "bfb82de43be7b56b",
-     "9d9cdb6fda9d082d",
-     "184b3e962cd98a9d",
-     "163a2a64e3a5a145",
-     "e4d3fb0bbf51750f",
-     "89fe413519ec8d72",
-     "3fbac03f6a4fac21",
-     "17a68473d0e014bb",
-     "f3960daad3ae3c7d",
-     "b86f38efd993685f",
-     "cebd74ac045fc2d1",
-     "32e77ecd674af590",
-     "df0bdd2ebfd070be",
-     "2bd3caaf9d794eba",
-     "fb55c846a3ebc3d8",
-     "8e42148ba0b1575d",
-     "15b810f2532a72a5",
-     "0c7a8320791a43e4",
-     "d4163fac17d374ba"
-    ],
-    "ident": "c764362889605959"
-   }
-  },
-  "research": "4a0011ab943969c1",
-  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/tree/src/stamp.rs::STAMP_KEEP#PUSH_NEEDS_GREEN_GATE": {
@@ -49534,7 +49534,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused",
   "code": "2e5ca7acc798cdc8",
-  "note": "known (524 T88): the source is `at.unwrap_or(\".\")`, so the `--git-dir` that MAKES accepts is ignored, and CLONE_VALUED lacks `--filter` and `--shallow-since`, whose separate value is then taken as the source; decided: \"a README under the new tree's resolved place is the tree's\"; fix: code; effect: a wrong write passes: from /tmp, `git --git-dir=/diagram/.git worktree add wt && echo x > wt/README.md` is let through; reopens: a work tree added through `--git-dir`, or a clone made with `--filter`, is found to hold another project's files, so the READMEs refused under it were never the GM's",
+  "note": "known (524 T88): the source is `at.unwrap_or(\".\")`, so the `--git-dir` that MAKES accepts is ignored, and CLONE_VALUED lacks `--filter` and `--shallow-since`, whose separate value is then taken as the source; decided: \"a README under the new tree's resolved place is the tree's\"; fix: code; effect: a wrong write passes: from /tmp, `git --git-dir=/karo/.git worktree add wt && echo x > wt/README.md` is let through; reopens: a work tree added through `--git-dir`, or a clone made with `--filter`, is found to hold another project's files, so the READMEs refused under it were never the GM's",
   "pages": {
    "README_WRITTEN_BY_GM": {
     "blocks": [
@@ -49798,7 +49798,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused",
   "code": "4cca105c37a28e2d",
-  "note": "the unquoted forms now agree with the text (redirect, `sed -i`, `tee`, second word of `cp` or `mv`), but UNRESOLVED allows no quote mark in the path and this unit's comment says the walk blanks quoted text, so `read D; echo x > \"$D/README.md\"` may pass where CLAUDE.md says a redirect is refused; needed: the `Target.segment` that `l7r_tree_walk::tree` gives for that command, or a test of it in readme_hooks/tests.rs",
+  "note": "the unquoted forms now agree with the text (redirect, `sed -i`, `tee`, second word of `cp` or `mv`), but UNRESOLVED allows no quote mark in the path and this unit's comment says the walk blanks quoted text, so `read D; echo x > \"$D/README.md\"` may pass where CLAUDE.md says a redirect is refused; needed: the `Target.segment` that `karo_tree_walk::tree` gives for that command, or a test of it in readme_hooks/tests.rs",
   "pages": {
    "README_WRITTEN_BY_GM": {
     "blocks": [
@@ -51510,7 +51510,7 @@
   "checked": "2026-12-15",
   "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->",
   "code": "301cc650799456a5",
-  "note": "line 65 \"a list gives its count, its first row and the command that prints the rest\" where CLAUDE.md decided \"shows `SHOWN` items (2 ...; 1 in ledger-owed's and blocked-fetch's notices)\", and the guide leaves out \"whole where the cap saves nothing\" and the fix-command-argument exception; fix: code (the guide text); effect: a guard writer who caps a list by hand instead of calling `l7r_base::listed` shows one item where the rule is two",
+  "note": "line 65 \"a list gives its count, its first row and the command that prints the rest\" where CLAUDE.md decided \"shows `SHOWN` items (2 ...; 1 in ledger-owed's and blocked-fetch's notices)\", and the guide leaves out \"whole where the cap saves nothing\" and the fix-command-argument exception; fix: code (the guide text); effect: a guard writer who caps a list by hand instead of calling `karo_base::listed` shows one item where the rule is two",
   "pages": {
    "GUARD_MESSAGE_TERSE": {
     "blocks": [
@@ -53010,7 +53010,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused",
   "code": "e880a8ef34a61444",
-  "note": "a fault that neither why.md nor the last verdict names, beside those filed as 523 T92 (`-<pgid>` only past `--`, last word only, a held or `-0` pkill refused): `reaches` (lines 143-153) ignores the options that change how a pattern matches, so `killall -r 'l7r-gate.*'` is compared as an exact name and `pkill -fi 'LANE --WORK'` with its case kept, and both pass, though the header says each pattern \"is matched as each would match it\" (why.md's \"`killall` against the exact name\" leaves out `-r` too); decided: \"a `kill`, `pkill` or `killall` reaching a live `l7r-gate lane --work` process is refused\"; fix: code; effect: a wrong write passes, a `killall -r` or a `pkill -i` ends the runner by hand with no stop line; reopens: a `killall -r` or `pkill -i` that matched a runner's name was refused, and the runner it would have ended proved to be one `make lane-stop` could not find",
+  "note": "a fault that neither why.md nor the last verdict names, beside those filed as 523 T92 (`-<pgid>` only past `--`, last word only, a held or `-0` pkill refused): `reaches` (lines 143-153) ignores the options that change how a pattern matches, so `killall -r 'karo-gate.*'` is compared as an exact name and `pkill -fi 'LANE --WORK'` with its case kept, and both pass, though the header says each pattern \"is matched as each would match it\" (why.md's \"`killall` against the exact name\" leaves out `-r` too); decided: \"a `kill`, `pkill` or `killall` reaching a live `karo-gate lane --work` process is refused\"; fix: code; effect: a wrong write passes, a `killall -r` or a `pkill -i` ends the runner by hand with no stop line; reopens: a `killall -r` or `pkill -i` that matched a runner's name was refused, and the runner it would have ended proved to be one `make lane-stop` could not find",
   "pages": {
    "LANE_STOPPED_BY_COMMAND": {
     "blocks": [
@@ -54260,7 +54260,7 @@
   "checked": "2026-12-22",
   "claim": "// PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`",
   "code": "56630987e791cf8f",
-  "note": "STREAK_REFUSAL says \"no engine change and no commit between\" and \"An engine edit or a git commit resets this too\", but only a `.py` edit under `l7r/` resets and why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the message's words); effect: a session that edited the Rust engine is told it changed nothing and is given a reset that does not work",
+  "note": "STREAK_REFUSAL says \"no engine change and no commit between\" and \"An engine edit or a git commit resets this too\", but only a `.py` edit under `karo/` resets and why.md says \"the engine is Rust now, so today only a commit, a refusal or an escape restarts the streak\"; fix: code (the message's words); effect: a session that edited the Rust engine is told it changed nothing and is given a reset that does not work",
   "pages": {
    "EXPENSIVE_RUN_NOT_REPEATED": {
     "blocks": [
@@ -54392,7 +54392,7 @@
   "checked": "2026-12-22",
   "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset",
   "code": "c4712d18b1041f8d",
-  "note": "a `.py` edit under `l7r/` outside tests resets, a test edit does not",
+  "note": "a `.py` edit under `karo/` outside tests resets, a test edit does not",
   "pages": {
    "EXPENSIVE_RUN_NOT_REPEATED": {
     "blocks": [
@@ -55051,7 +55051,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: REVIEW_ON_GREEN_GATE.one_sided_escape",
   "code": "ac2a7ec69f9e0976",
-  "note": "known (526 T16): `prompt.contains(\"PAIR_OK\")` passes a bare or merely mentioned token, and `log_bypass` writes the fixed words \"named in the dispatch\"; decided: \"Escape a dispatch's `PAIR_OK` with a reason, logged to `.git/l7r-records/bypass-log/`\"; fix: code; effect: a wrong write passes, a review dispatch with no reason going out while the gate is not green, its log unable to say why; reopens: PAIR_OK dispatches beside a running gate are refused for want of a reason, and the reasons then logged never change how any one-sided review is judged",
+  "note": "known (526 T16): `prompt.contains(\"PAIR_OK\")` passes a bare or merely mentioned token, and `log_bypass` writes the fixed words \"named in the dispatch\"; decided: \"Escape a dispatch's `PAIR_OK` with a reason, logged to `.git/karo-records/bypass-log/`\"; fix: code; effect: a wrong write passes, a review dispatch with no reason going out while the gate is not green, its log unable to say why; reopens: PAIR_OK dispatches beside a running gate are refused for want of a reason, and the reasons then logged never change how any one-sided review is judged",
   "pages": {
    "REVIEW_ON_GREEN_GATE": {
     "blocks": [
@@ -58097,7 +58097,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused",
   "code": "8551a71b1d54d01e",
-  "note": "decided: \"a `check-wave` unit, `L7R_WAVE_UNIT=1`, is not counted\"; `verdict` skips the test for a unit but still calls `remember` on it, under the session's id with its time, and `waved` counts every row of the type, so units count against later hand launches; fix: code; effect: within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th; reopens: hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does",
+  "note": "decided: \"a `check-wave` unit, `KARO_WAVE_UNIT=1`, is not counted\"; `verdict` skips the test for a unit but still calls `remember` on it, under the session's id with its time, and `waved` counts every row of the type, so units count against later hand launches; fix: code; effect: within ten seconds of a check-wave run of three or more units, or of one refused after three units were recorded, the first hand launch of that type is refused as a 4th; reopens: hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does",
   "pages": {
    "AGENT_WAVE_THROUGH_WORKFLOW": {
     "blocks": [
@@ -66531,7 +66531,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: HOOK_EVENTS_LOGGED.own_task_filed",
   "code": "6b2411fa8c6aa8ba",
-  "note": "why.md's order of sources ends \"then the tree's holder in the builder pool, and only then `feature.json`\", but between the two feature_of asks the session's environment (`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), whose line is not marked `fallback`; and it lists a make command's `F=` before the brief, where the code takes the brief first unless the command carries its own `T=`; the old decision gives no such order and the file's header states both choices; fix: claim - add the environment before `feature.json`, with no `fallback` mark, and say an `F=` with no `T=` of its own yields to the brief (from filed.rs's header and comments); effect: none",
+  "note": "why.md's order of sources ends \"then the tree's holder in the builder pool, and only then `feature.json`\", but between the two feature_of asks the session's environment (`KARO_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), whose line is not marked `fallback`; and it lists a make command's `F=` before the brief, where the code takes the brief first unless the command carries its own `T=`; the old decision gives no such order and the file's header states both choices; fix: claim - add the environment before `feature.json`, with no `fallback` mark, and say an `F=` with no `T=` of its own yields to the brief (from filed.rs's header and comments); effect: none",
   "pages": {
    "HOOK_EVENTS_LOGGED": {
     "blocks": [
@@ -68163,7 +68163,7 @@
   "checked": "2026-12-21",
   "claim": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved",
   "code": "75aaf2e35e9f3a94",
-  "note": "`FILED_FOR_GM` is `(?m)^# Request: ...`, which matches the heading on any line, where why.md takes the standing words only beside a request.md that \"opens `# Request: EliAndrewC/diagram#<n>`\"; fix: code; effect: a wrong write passes: a spec whose request.md only quotes or appends such an issue further down, with the [gm-assistant] mark, is staged on the standing words with no approval of that feature",
+  "note": "`FILED_FOR_GM` is `(?m)^# Request: ...`, which matches the heading on any line, where why.md takes the standing words only beside a request.md that \"opens `# Request: EliAndrewC/karo#<n>`\"; fix: code; effect: a wrong write passes: a spec whose request.md only quotes or appends such an issue further down, with the [gm-assistant] mark, is staged on the standing words with no approval of that feature",
   "pages": {
    "FEATURE_FILED_WITH_GM_APPROVAL": {
     "blocks": [
@@ -73925,7 +73925,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside",
   "code": "f31ffbb47d65ec3c",
-  "note": "the constant exempts `.git/l7r-` alone, where CLAUDE.md's records_outside exempts all \"the project's records in the common git directory\" and why.md calls the refusal of `.git/page-sessions/` and `.git/worktrees/<tree>/` logs \"a fault of the code\"; the old decision and history name no records at all, and the code's comment states its scope as `<mirror>/.git/l7r-<name>/`; fix: claim (CLAUDE.md: say the project's records under `/diagram/.git/l7r-*` are no part of the mirror, from the code's comment; why.md: for \"which the rule covers: a fault of the code\" say the old decision is silent on these other records and no source says why they are left out); effect: the page runner's records and a tree's own logs, written by path, are refused as the mirror's",
+  "note": "the constant exempts `.git/karo-` alone, where CLAUDE.md's records_outside exempts all \"the project's records in the common git directory\" and why.md calls the refusal of `.git/page-sessions/` and `.git/worktrees/<tree>/` logs \"a fault of the code\"; the old decision and history name no records at all, and the code's comment states its scope as `<mirror>/.git/karo-<name>/`; fix: claim (CLAUDE.md: say the project's records under `/karo/.git/karo-*` are no part of the mirror, from the code's comment; why.md: for \"which the rule covers: a fault of the code\" say the old decision is silent on these other records and no source says why they are left out); effect: the page runner's records and a tree's own logs, written by path, are refused as the mirror's",
   "pages": {
    "SESSION_WRITES_IN_OWN_TREE": {
     "blocks": [
@@ -74689,7 +74689,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derived_from_code",
   "code": "51112ee9f185492f",
-  "note": "known (523 T76): decided: \"DERIVED, transitively and from CODE rather than prose\"; `drives_rust` searches the raw `self.text` of the hook and its suite for \"l7r-guard\"/\"l7r-gate\", so a comment counts and a binary driven only through a helper is missed; `Tree::at`'s `helper` filter drops, with no reason stated, files directly in scripts/ or scripts/hooks/ and every `*-gate.sh`, though a suite's code names them; fix: code; effect: a suite that reaches the binary only through a helper, or drives such a script of another guard, keeps its key when that source changes and is skipped as green, and a suite naming the binary only in a comment reruns on every Rust edit; reopens: an edit of the guard's Rust turns red a suite that names l7r-guard or l7r-gate only in a comment, so the comment was the one sign of a real dependency",
+  "note": "known (523 T76): decided: \"DERIVED, transitively and from CODE rather than prose\"; `drives_rust` searches the raw `self.text` of the hook and its suite for \"karo-guard\"/\"karo-gate\", so a comment counts and a binary driven only through a helper is missed; `Tree::at`'s `helper` filter drops, with no reason stated, files directly in scripts/ or scripts/hooks/ and every `*-gate.sh`, though a suite's code names them; fix: code; effect: a suite that reaches the binary only through a helper, or drives such a script of another guard, keeps its key when that source changes and is skipped as green, and a suite naming the binary only in a comment reruns on every Rust edit; reopens: an edit of the guard's Rust turns red a suite that names karo-guard or karo-gate only in a comment, so the comment was the one sign of a real dependency",
   "pages": {
    "HOOK_SUITES_RUN_BY_CHANGE": {
     "blocks": [
@@ -76107,7 +76107,7 @@
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
   "code": "6ab9daf76fe1e2fc",
-  "note": "capped through l7r_base::listed with `git status --short",
+  "note": "capped through karo_base::listed with `git status --short",
   "pages": {
    "GUARD_MESSAGE_TERSE": {
     "blocks": [
@@ -76598,7 +76598,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: SESSION_WRITES_IN_OWN_TREE",
   "code": "2af85c89764dbe72",
-  "note": "`matcher: \"Bash\"` judges Bash commands alone, and the header gives no reason for leaving out Edit and Write, which why.md says no guard holds; decided: \"A session's write lands in its own tree\" and \"one that names the mirror is refused\"; fix: code; effect: a wrong write passes: an Edit or Write call naming a file under /diagram changes the mirror unrefused; reopens: an Edit or Write call that names a mirror file proves to be routine work the mirror itself must have, so that refusing it would stop correct work",
+  "note": "`matcher: \"Bash\"` judges Bash commands alone, and the header gives no reason for leaving out Edit and Write, which why.md says no guard holds; decided: \"A session's write lands in its own tree\" and \"one that names the mirror is refused\"; fix: code; effect: a wrong write passes: an Edit or Write call naming a file under /karo changes the mirror unrefused; reopens: an Edit or Write call that names a mirror file proves to be routine work the mirror itself must have, so that refusing it would stop correct work",
   "pages": {
    "SESSION_WRITES_IN_OWN_TREE": {
     "blocks": [
@@ -76688,7 +76688,7 @@
   "checked": "2026-12-24",
   "claim": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged",
   "code": "43de6bb3020c5a6b",
-  "note": "`here.and_then(mirror)` takes the mirror from the repository the hook stands in, so a scratch repository inside a tree is judged as the mirror (why.md: \"a fault of the code\"); decided: \"the mirror (`/diagram`)\"; fix: code; effect: a wrong write passes: from such a repository `echo x > /diagram/x` is classed elsewhere and allowed, while the scratch repository's own writes are moved or refused; reopens: a repository standing inside a session's tree proves to be a checkout that several sessions integrate in, so that its own writes needed holding as the mirror's",
+  "note": "`here.and_then(mirror)` takes the mirror from the repository the hook stands in, so a scratch repository inside a tree is judged as the mirror (why.md: \"a fault of the code\"); decided: \"the mirror (`/karo`)\"; fix: code; effect: a wrong write passes: from such a repository `echo x > /karo/x` is classed elsewhere and allowed, while the scratch repository's own writes are moved or refused; reopens: a repository standing inside a session's tree proves to be a checkout that several sessions integrate in, so that its own writes needed holding as the mirror's",
   "pages": {
    "SESSION_WRITES_IN_OWN_TREE": {
     "blocks": [
@@ -81977,7 +81977,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/claims-gate.sh::if why=\"$(\"$CG_HERE/l7r-gate.sh\" push-gate skip claims 2>/dev/null)\"; then printf '  %s\\n' \"$why\"; exit 0; fi#RESEARCH_CLAIMS_CHECKED": {
+ "scripts/gates/claims-gate.sh::if why=\"$(\"$CG_HERE/karo-gate.sh\" push-gate skip claims 2>/dev/null)\"; then printf '  %s\\n' \"$why\"; exit 0; fi#RESEARCH_CLAIMS_CHECKED": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused",
   "code": "3ed8e531ef7aa9f2",
@@ -82023,7 +82023,7 @@
   "triaged": "2026-12-25",
   "verdict": "IN-STEP"
  },
- "scripts/gates/claims-gate.sh::if why=\"$(\"$CG_HERE/l7r-gate.sh\" push-gate skip claims 2>/dev/null)\"; then printf '  %s\\n' \"$why\"; exit 0; fi#RESEARCH_CLAIMS_CHECKED@2": {
+ "scripts/gates/claims-gate.sh::if why=\"$(\"$CG_HERE/karo-gate.sh\" push-gate skip claims 2>/dev/null)\"; then printf '  %s\\n' \"$why\"; exit 0; fi#RESEARCH_CLAIMS_CHECKED@2": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides",
   "code": "3ed8e531ef7aa9f2",
@@ -82513,7 +82513,7 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::case \" $fail \" in *\" glyph-check--\"*) \"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --landing-mark on >/dev/null 2>&1 ;; esac#GLYPH_CHECK_HOURLY": {
+ "scripts/gates/review-gate.sh::case \" $fail \" in *\" glyph-check--\"*) \"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --landing-mark on >/dev/null 2>&1 ;; esac#GLYPH_CHECK_HOURLY": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: GLYPH_CHECK_HOURLY.landing_due",
   "code": "d58d366e6ced45f4",
@@ -83005,7 +83005,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#GLYPH_CHECK_HOURLY": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#GLYPH_CHECK_HOURLY": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: GLYPH_CHECK_HOURLY.landing_due",
   "code": "bff2421bcf169f5c",
@@ -83052,7 +83052,7 @@
   "research": "1994beb36282b27b",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded",
   "code": "ac955db54f9dee73",
@@ -83103,7 +83103,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@2": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@2": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded",
   "code": "ac955db54f9dee73",
@@ -83154,7 +83154,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@3": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@3": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.hamlet_waits",
   "code": "ac955db54f9dee73",
@@ -83205,7 +83205,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@4": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@4": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded",
   "code": "ac955db54f9dee73",
@@ -83256,7 +83256,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@5": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#PORT_DEFERRED_REVIEWS_RECORDED@5": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded",
   "code": "ac955db54f9dee73",
@@ -83307,7 +83307,7 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused",
   "code": "e7ab8d60880b8a1b",
@@ -83364,7 +83364,7 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@2": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@2": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable",
   "code": "e7ab8d60880b8a1b",
@@ -83421,7 +83421,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@3": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@3": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first",
   "code": "e7ab8d60880b8a1b",
@@ -83478,7 +83478,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@4": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@4": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable",
   "code": "e7ab8d60880b8a1b",
@@ -83535,7 +83535,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@5": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@5": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.change_detected",
   "code": "e7ab8d60880b8a1b",
@@ -83592,7 +83592,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@6": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@6": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared",
   "code": "e7ab8d60880b8a1b",
@@ -83649,7 +83649,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@7": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@7": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges",
   "code": "e7ab8d60880b8a1b",
@@ -83706,7 +83706,7 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
- "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@8": {
+ "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/karo-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION@8": {
   "checked": "2026-12-19",
   "claim": "# PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict",
   "code": "e7ab8d60880b8a1b",
@@ -84855,7 +84855,7 @@
   "research": "48045f4f63601c9a",
   "verdict": "IN-STEP"
  },
- "scripts/hooks/l7r-hook::d=${0%/*} m=${CLONE_MAIN:-/diagram} t=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=#SESSION_SET_DOWN_CHECKED": {
+ "scripts/hooks/karo-hook::d=${0%/*} m=${CLONE_MAIN:-/karo} t=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools} k=#SESSION_SET_DOWN_CHECKED": {
   "checked": "2026-12-24",
   "claim": "# PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says",
   "code": "6de3c6fb61124304",

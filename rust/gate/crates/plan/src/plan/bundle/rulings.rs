@@ -66,7 +66,7 @@ pub(super) fn cited(bodies: &[&str]) -> Vec<String> {
 
 // Every record of feature directory `d`'s rulings, the lines that are not JSON objects left out.
 fn records(d: &Path) -> Vec<Map<String, Value>> {
-    l7r_records::features::rulings::text(d)
+    karo_records::features::rulings::text(d)
         .lines()
         .filter_map(|l| serde_json::from_str::<Map<String, Value>>(l).ok())
         .collect()
@@ -94,7 +94,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
         return format!("{head}(none - the blocks cite no `ask:` ruling)\n");
     }
     // The tree the feature stands in, in either specs layout.
-    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = karo_records::features::lookup::place_of(spec_dir).0;
     let own = spec_dir.to_path_buf();
     let mut logs: Vec<(PathBuf, Vec<Map<String, Value>>)> = vec![(own.clone(), records(&own))];
     let hits = |logs: &[(PathBuf, Vec<Map<String, Value>>)],
@@ -111,7 +111,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     };
     // The other features' logs, large together, are read only when the feature's own holds no record of a cited key.
     if keys.iter().any(|k| hits(&logs, k).is_none()) {
-        let mut others = l7r_records::features::rulings::homes(&root);
+        let mut others = karo_records::features::rulings::homes(&root);
         others.retain(|d| *d != own);
         logs.extend(others.into_iter().map(|d| (d.clone(), records(&d))));
     }
@@ -120,7 +120,7 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
         let _ = write!(out, "## {key}\n\n");
         match hits(&logs, key) {
             Some((dir, rows)) => {
-                let at = l7r_records::features::rulings::found(&dir, key);
+                let at = karo_records::features::rulings::found(&dir, key);
                 let file = at.map(|(file, _)| file).unwrap_or_default();
                 for row in &rows {
                     out.push_str(&shown(row, &file));

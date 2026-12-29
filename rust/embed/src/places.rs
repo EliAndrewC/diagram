@@ -2,8 +2,8 @@
 // compile holds a token. WHY: a loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages of 1,600 characters, on 4
 // threads, so several at once could take the container over its memory cap.
 //
-// A place is the `flock(2)` of `place-<i>` in one directory the whole machine reads (`L7R_EMBED_PLACES_DIR`, which
-// `scripts/gates/l7r-gate.sh` sets from the account's home, else `$HOME/.cache/l7r-embed-places`), so it is freed when its process ends,
+// A place is the `flock(2)` of `place-<i>` in one directory the whole machine reads (`KARO_EMBED_PLACES_DIR`, which
+// `scripts/gates/karo-gate.sh` sets from the account's home, else `$HOME/.cache/l7r-embed-places`), so it is freed when its process ends,
 // however it ends, with nothing to clear. The searches of trees on one code share that server and so its place; a tree whose embedder
 // differs waits for it. There are as many places as `L7R_EMBED_PLACES` says (1 unset), which the gate's `semantic` crate sets from the knob
 // `embed-places`.
@@ -65,7 +65,7 @@ fn locked(file: &File) -> bool {
 // The places' directory by the environment; None where it names neither one nor a home.
 #[must_use]
 pub fn dir(var: &dyn Fn(&str) -> String) -> Option<PathBuf> {
-    let named = var("L7R_EMBED_PLACES_DIR");
+    let named = var("KARO_EMBED_PLACES_DIR");
     let home = var("HOME");
     if !named.is_empty() {
         Some(PathBuf::from(named))

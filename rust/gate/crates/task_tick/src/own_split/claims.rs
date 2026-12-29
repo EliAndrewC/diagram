@@ -16,7 +16,7 @@ const WINDOW: f64 = 7.0 * 86_400.0;
 
 // A landing's commit subject: `<feature>: T.. T.. ticked (make land)`.
 static LANDED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
+    karo_text::regex::build(r"^(\S+): ((?:T\d+ )+)ticked \(make land\)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -104,7 +104,7 @@ pub(crate) fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
             let Some(at) = d["t"]
                 .as_str()
                 .map(|t| t.replace('Z', "+00:00"))
-                .and_then(|t| l7r_os::iso::parse(&t))
+                .and_then(|t| karo_os::iso::parse(&t))
             else {
                 continue;
             };

@@ -68,7 +68,7 @@ pub(super) fn go_on(
     launcher: &Path,
     lock: std::fs::File,
     exec: crate::runner::Exec,
-) -> l7r_gate_core::Reply {
+) -> karo_gate_core::Reply {
     use std::os::fd::AsRawFd as _;
     let fd = lock.as_raw_fd();
     crate::runner::cloexec(fd, false);
@@ -80,7 +80,7 @@ pub(super) fn go_on(
     let why = serde_json::json!({"pid": pid, "why": format!("error: {said}")});
     let _ = super::append(common, "stop", &why);
     crate::runner::release(lock);
-    l7r_gate_core::Reply {
+    karo_gate_core::Reply {
         stdout: String::new(),
         stderr: said + "\n",
         code: 1,

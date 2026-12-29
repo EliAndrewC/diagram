@@ -3,7 +3,7 @@
 // coordinator's, and the coordinator's tree is moved onto the tip it filed, so its HEAD and `staging` share one merge base and a hand merge
 // between them has no virtual base.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{World, STAGING};
 
@@ -16,7 +16,7 @@ fn a_round(w: &World, rel: &str, title: &str) -> String {
     // the first commit takes the world's switches file too, a setting and no record
     w.answered();
     w.file_tasks(&|tree| super::retitled(tree, title));
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     said.stdout
 }
@@ -58,15 +58,15 @@ fn a_filing_staging_holds_is_skipped(w: &World) {
     const T03: &str = "T03 [kind: local/tooling] the flow's third task";
     const T04: &str = "T04 [kind: local/tooling] the flow's fourth task";
     let spec = "specs/open/features/900-flow";
-    l7r_gate_core::ci::fixtures::tasks(c, spec, &[T03]);
+    karo_gate_core::ci::fixtures::tasks(c, spec, &[T03]);
     git(c, &["add", "-A"]);
     git(
         c,
         &["commit", "-qm", "T03 filed from the coordinator's tree"],
     );
-    w.file_tasks(&|tree| l7r_gate_core::ci::fixtures::tasks(tree, spec, &[T04, T03]));
+    w.file_tasks(&|tree| karo_gate_core::ci::fixtures::tasks(tree, spec, &[T04, T03]));
     let tip = w.tip(STAGING);
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let none = said.stdout.contains("(replayed, 0 commit(s))");
     assert!(none, "{}", said.stdout);
@@ -96,11 +96,11 @@ fn a_filing_whose_tree_merged_staging_itself_files_though_staging_moved_since() 
     git(c, &["checkout", "-q", "--detach", &start]);
     committed(c, "the coordinator's\n", "900: one");
     // the merge conflicts, and the next commit settles it
-    let _ = l7r_gate_land_base::unfinished::git(c, &["merge", "-q", "--no-commit", STAGING]);
+    let _ = karo_gate_land_base::unfinished::git(c, &["merge", "-q", "--no-commit", STAGING]);
     let merge = committed(c, "both\n", "staging merged in");
     w.file_tasks(&|tree| super::retitled(tree, "a task, once"));
     let tip = w.tip(STAGING);
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let filed = w.tip(STAGING);
     let parents = git(&w.root, &["log", "-1", "--format=%P", &filed]);

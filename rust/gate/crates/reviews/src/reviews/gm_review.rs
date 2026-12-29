@@ -1,15 +1,15 @@
 // PROCESS: `GM_REVIEW_AFTER_LANDING`
 //
-// `l7r-gate gm-review`: the GM's review after landing, behind `make gm-review`, `accept`, `gm-reviewed` and the commands on his questions
+// `karo-gate gm-review`: the GM's review after landing, behind `make gm-review`, `accept`, `gm-reviewed` and the commands on his questions
 // (`questions.rs`).
 //
 // Work lands on main without waiting for the GM, so a feature lands with his review still open. This lists what waits on him: his
 // questions, by level, and the rows he may read and overturn (`listing.rs`, `explain`).
 //
 // NO NEW ROW OF `specs/open/features/<f>/gm-review.jsonl` IS WRITTEN: an accepted finding and a known drift stand where a ruling does
-// (`l7r_records::features::rulings`), and each question in the one list outside git (`l7r_records::gm_questions`), an old question row
+// (`karo_records::features::rulings`), and each question in the one list outside git (`karo_records::gm_questions`), an old question row
 // passed over here. The rows that stand are still listed, copied to the successor by a task's move, and marked by his review: a feature
-// with no open task waits for him while one of them does (`l7r_records::features::state`), and no box says so.
+// with no open task waits for him while one of them does (`karo_records::features::state`), and no box says so.
 //
 // A refusal is `gm-review: refused - <why>`, a feature with no directory `gm-review: no specs/open/features/<f>* directory`, and any other failure (a
 // row that is no JSON object, a write that failed) a `Traceback` line; each exits 1.
@@ -26,12 +26,12 @@ use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
 use fancy_regex::Regex;
-use l7r_gate_core::spec_dir;
-use l7r_records::features::{self, rulings};
-use l7r_records::gm_questions::is_question_row;
-use l7r_text::names::{key_of, STANDALONE};
-use l7r_text::py_text::split;
-use l7r_text::pyjson::dumps;
+use karo_gate_core::spec_dir;
+use karo_records::features::{self, rulings};
+use karo_records::gm_questions::is_question_row;
+use karo_text::names::{key_of, STANDALONE};
+use karo_text::py_text::split;
+use karo_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use self::py::{get, has, py_int, py_str, read_text, wrote};
@@ -67,7 +67,7 @@ struct Ctx<'a> {
 // A pattern the code itself writes (a feature's number is all it takes in), never one that fails to compile.
 #[must_use]
 fn re(p: &str) -> Regex {
-    l7r_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
+    karo_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
 // A feature's number, from its directory's name; the standalone tasks' home by their word.
@@ -438,7 +438,7 @@ fn feature(root: &Path, f: &str) -> R<PathBuf> {
 
 // `git <args>`'s whole output in `root`, or None where it failed.
 fn git_out(root: &Path, args: &[&str]) -> Option<String> {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -457,8 +457,8 @@ fn lines(prefix: &str, items: &[String]) -> String {
 
 // The command line: the verbs in [`USAGE`]. The questions still in old rows are taken into the list first.
 fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
-    if l7r_text::layout::common_dir(ctx.root).is_some() {
-        l7r_records::gm_questions::sync(ctx.root).map_err(Raised::Trace)?;
+    if karo_text::layout::common_dir(ctx.root).is_some() {
+        karo_records::gm_questions::sync(ctx.root).map_err(Raised::Trace)?;
     }
     let a: Vec<&str> = args.iter().map(String::as_str).collect();
     let said = |s: String| Ok(reply(s, String::new(), 0));
@@ -503,7 +503,7 @@ fn run(args: &[String], ctx: &Ctx) -> R<Reply> {
     }
 }
 
-// `l7r-gate gm-review <verb> ...` in `ctx`.
+// `karo-gate gm-review <verb> ...` in `ctx`.
 #[must_use]
 fn cli_in(args: &[String], ctx: &Ctx) -> Reply {
     match run(args, ctx) {
@@ -512,13 +512,13 @@ fn cli_in(args: &[String], ctx: &Ctx) -> Reply {
         Err(Raised::Exit(m)) => reply(String::new(), format!("{m}\n"), 1),
         Err(Raised::Trace(m)) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate gm-review\n{m}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate gm-review\n{m}\n"),
             1,
         ),
     }
 }
 
-// `l7r-gate gm-review <verb> ...` in the working directory, with this process's environment. The caller hands in the closing check's
+// `karo-gate gm-review <verb> ...` in the working directory, with this process's environment. The caller hands in the closing check's
 // implementation check, which lives in `claims`, a crate built on this one.
 #[must_use]
 pub fn cli(args: &[String], impl_check: super::closing::ImplCheck) -> Reply {
@@ -527,7 +527,7 @@ pub fn cli(args: &[String], impl_check: super::closing::ImplCheck) -> Reply {
     let ctx = Ctx {
         root: &root,
         impl_check,
-        words: l7r_text::py_text::strip(&words),
+        words: karo_text::py_text::strip(&words),
         columns: &py::columns,
     };
     cli_in(args, &ctx)

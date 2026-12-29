@@ -8,12 +8,12 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::record_edit_gate::mode_for;
-use l7r_base::state::field;
-use l7r_check_rounds::checks::handle;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::ask_gate_of;
+use karo_base::state::field;
+use karo_check_rounds::checks::handle;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::ask_gate_of;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -119,7 +119,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let tree =
-        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
+        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
     judge(event, session, &here, &tree)
 }
 

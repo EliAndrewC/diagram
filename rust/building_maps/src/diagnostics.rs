@@ -3,7 +3,7 @@
 //
 // Research: the reviewer's measures - NONE: measurements for a reviewer, no map decision
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::Error;
 
 pub mod args;

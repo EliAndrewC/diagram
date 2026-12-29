@@ -26,10 +26,10 @@
 // paths select, run again. Both rules are needed, since a lint fix-up under the second alone would run more tests and suites again.
 // A unit red at the red attempt was never marked green, so it runs again.
 //
-// How: the attempt's `make land` is told `L7R_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`,
-// each check with its own scope, `<check>:<scope>`. Every attempt is told `L7R_LANE_ATTEMPT=<batch>-<n>` ([`ATTEMPT`]). The crate
+// How: the attempt's `make land` is told `KARO_KEPT_ACROSS=<the fix-up's short sha> <batch>-<red attempt> <check,check>`,
+// each check with its own scope, `<check>:<scope>`. Every attempt is told `KARO_LANE_ATTEMPT=<batch>-<n>` ([`ATTEMPT`]). The crate
 // checks mark each crate green at the attempt that ran it and stand on that mark where told to, saying `kept across fix-up <sha>`.
-// They keep no new green for it, so that the next landing's gate runs the check again (`l7r-gate`'s `rustc/across.rs`).
+// They keep no new green for it, so that the next landing's gate runs the check again (`karo-gate`'s `rustc/across.rs`).
 
 use std::path::Path;
 

@@ -4,7 +4,7 @@
 // there, while the moved `owed` line is written only once the builder has started; meanwhile this mark alone tells that tree from a
 // task builder's, and without it the status line counts one builder too many. The run list's brief of a repair holds the same turn
 // unmarked: its tree counts until its `run-dispatch` move is written ([`super::silent::repairs_sent`]). A mark whose lock no one
-// holds is a killed runner's and says nothing. It is here, beside [`l7r_lane_facts::launched`], because the count's readers (the queue's
+// holds is a killed runner's and says nothing. It is here, beside [`karo_lane_facts::launched`], because the count's readers (the queue's
 // `repairs::runner_owned`) reach no gate crate.
 //
 // A BRIEF CUT OFF ([`cut_off`]): the runner that made it is gone and its lock with it, but what it wrote in the lock stands: a repair's
@@ -13,7 +13,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tool::flock;
+use karo_os::tool::flock;
 
 // The directory of the briefing locks, in the lane's agents' directory.
 pub const DIR: &str = "briefing";
@@ -26,7 +26,7 @@ const NAMED: (&str, &str) = ("repair-", ".lock");
 
 // The directory of the briefing locks under the git common directory `common`.
 fn dir(common: &Path) -> PathBuf {
-    l7r_lane_facts::launched::path(common).with_file_name(DIR)
+    karo_lane_facts::launched::path(common).with_file_name(DIR)
 }
 
 // The lock file of repair `repair`'s turn under the git common directory `common`.

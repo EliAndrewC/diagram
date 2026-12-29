@@ -7,7 +7,7 @@ const CARD: &str = "docs/process/X_Y/CLAUDE.md";
 
 // Three runs of X_Y, "Came back." in the second's text alone, and the third run's verdict with `extra` saved: the root, the
 // verdict's path and its text.
-fn three_runs(extra: &str) -> (l7r_os::tempdir::TempDir, String, String) {
+fn three_runs(extra: &str) -> (karo_os::tempdir::TempDir, String, String) {
     let root = repo();
     bundle(
         &root,

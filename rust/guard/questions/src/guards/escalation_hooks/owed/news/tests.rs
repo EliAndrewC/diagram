@@ -2,9 +2,9 @@
 
 use std::path::PathBuf;
 
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane::owed_due::news::keep;
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane::owed_due::news::keep;
+use karo_os::session::Session;
 use serde_json::{json, Value};
 
 use super::holds;
@@ -14,15 +14,15 @@ const SPLIT: &str = "The Makefile split you asked for is built and waiting to be
 // What the session wrote on 2026-12-26 at 08:02Z, and the item was gone.
 const LET_GO: &str = "NOT NEEDED: the Makefile split is built, with no token saving shown yet; I'll cover it in the morning report.";
 
-struct World(l7r_os::tempdir::Held<PathBuf>);
+struct World(karo_os::tempdir::Held<PathBuf>);
 
 impl World {
     // A clone whose list holds [`SPLIT`], written at the second 1000.
     fn new(tag: &str) -> Self {
-        l7r_os::log::quiet();
-        l7r_text::env::set("L7R_OWED_NOW", "1000");
-        l7r_text::env::set("L7R_PROMPT_READS", "now");
-        let d = l7r_os::tempdir::TempDir::new(&format!("guard-news-{tag}"));
+        karo_os::log::quiet();
+        karo_text::env::set("KARO_OWED_NOW", "1000");
+        karo_text::env::set("KARO_PROMPT_READS", "now");
+        let d = karo_os::tempdir::TempDir::new(&format!("guard-news-{tag}"));
         std::fs::create_dir_all(d.join(".git")).unwrap();
         let held = d.canonicalize().unwrap();
         let w = Self(d.hold(held));
@@ -54,12 +54,12 @@ impl World {
         owed::list(&self.0)[0]["state"] == "open"
     }
 
-    fn done(&self) -> l7r_hooks::protocol::Reply {
+    fn done(&self) -> karo_hooks::protocol::Reply {
         self.answered("")
     }
 
     // `make owed-done ID=1 NOTE=told`, with `words` as ANSWERED=.
-    fn answered(&self, words: &str) -> l7r_hooks::protocol::Reply {
+    fn answered(&self, words: &str) -> karo_hooks::protocol::Reply {
         let at = self.0.to_string_lossy().into_owned();
         owed::cli(&["owed-done", &at, "1", "told", words].map(str::to_owned)).unwrap()
     }
@@ -69,7 +69,7 @@ impl World {
         let lines: Vec<String> = records.iter().map(ToString::to_string).collect();
         let tr = self.0.join("said.jsonl");
         std::fs::write(&tr, lines.join("\n")).unwrap();
-        let lane = l7r_text::names::lane_dir(&self.0.join(".git"));
+        let lane = karo_text::names::lane_dir(&self.0.join(".git"));
         std::fs::create_dir_all(&lane).unwrap();
         let count = json!({"files": {"/no/such.jsonl": 0, (tr.to_string_lossy()): 9}});
         std::fs::write(lane.join("turns.json"), count.to_string()).unwrap();
@@ -200,7 +200,7 @@ fn short_news_is_held_by_its_own_words() {
 fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     let w = World::new("named");
     let at = w.0.to_string_lossy().into_owned();
-    let list = w.0.join(".git/l7r-owed.jsonl");
+    let list = w.0.join(".git/karo-owed.jsonl");
     let mut text = String::new();
     for n in 0..4 {
         text += &json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": format!("chore {n}"), "when": "1970-01-01T00:00", "state": "open", "reminded": 1000}).to_string();
@@ -220,7 +220,7 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     let owed = owed::cli(&["owed".to_owned(), at]).unwrap();
     assert!(owed.stdout.contains("#5 news for the GM: "));
     assert!(w.turn(&["Good morning."]).is_empty());
-    l7r_text::env::set("L7R_OWED_NOW", "4600");
+    karo_text::env::set("KARO_OWED_NOW", "4600");
     let held = w.turn(&["Good morning."]);
     let Some(Answer::Refuse(why)) = held.first() else {
         panic!("not held")
@@ -235,7 +235,7 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
 fn news_not_yet_due_is_named_at_the_gm_s_own_prompt_alone_and_all_of_it() {
     let w = World::new("waits");
     let common = w.0.join(".git");
-    std::fs::remove_file(common.join(l7r_lane::owed_due::FILE)).unwrap();
+    std::fs::remove_file(common.join(karo_lane::owed_due::FILE)).unwrap();
     let all = [
         "the map is up",
         "builds are slower",

@@ -12,9 +12,9 @@
 
 use serde_json::Value;
 
-use l7r_check_rounds::checks::rounds::STALE;
-use l7r_gate_plan::plan::LINT_REFUSED;
-use l7r_gate_wait_reply::wait_reply::Form;
+use karo_check_rounds::checks::rounds::STALE;
+use karo_gate_plan::plan::LINT_REFUSED;
+use karo_gate_wait_reply::wait_reply::Form;
 
 pub mod ask;
 pub mod hands;

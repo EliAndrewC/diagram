@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::tier_review;
+use karo_gate_reviews::reviews::tier_review;
 use serde_json::Value;
 
 use super::git;

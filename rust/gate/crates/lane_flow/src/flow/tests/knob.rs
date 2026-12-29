@@ -1,7 +1,7 @@
 // A KNOB SET, FILED BY ITS OWN COMMAND, THEN `staging` CHECKED OUT BY HAND in the coordinator's tree. The knob stands: committed there
 // alone and left on no branch, it was dropped by that checkout, and nothing said so (527 T31).
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::{World, STAGING};
 
@@ -19,12 +19,12 @@ fn a_knob_set_in_the_coordinator_s_tree_outlives_the_next_checkout_of_staging() 
     assert_eq!(set.code, 0, "{}", set.stderr);
     // the step's own door a stand-in, then the same filing run for real
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     let msg = "chore: tiers research-trees=1 - a loop";
     let said = crate::review::setting::filed(c, msg, true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     git(c, &["checkout", "-q", "--detach", STAGING]);
-    assert_eq!(l7r_lane::tiers::research_trees(&w.common), 1);
+    assert_eq!(karo_lane::tiers::research_trees(&w.common), 1);
 }

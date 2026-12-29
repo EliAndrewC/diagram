@@ -5,9 +5,9 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::{commit, git, scratch};
-use l7r_gate_task_tree::told::Told;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{commit, git, scratch};
+use karo_gate_task_tree::told::Told;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::outrun;
@@ -19,16 +19,16 @@ mod e2e;
 // A stand-in for the lane tree's launcher. It "builds", failing where `<common>/build-fails` exists, and prints its binary,
 // `<common>/tool`, whose id the test writes beside it in `tool.build.json`. Asked for no wait it says that develop's build is owed while
 // `<common>/owed` exists, and each such ask is a line of `<common>/asked`. Run as a runner that was handed its lock
-// (`L7R_LANE_LOCK_FD`) it writes the descriptor and its words to `<common>/handed-down` and sleeps, keeping the descriptor. It
+// (`KARO_LANE_LOCK_FD`) it writes the descriptor and its words to `<common>/handed-down` and sleeps, keeping the descriptor. It
 // finds the common directory from its tree's `.git` file with shell builtins alone: a `$(git ...)` whose fork fails on a crowded
 // machine would leave the path empty, and the tests would fail for no fault of the code.
 const STAMPED: &str = "#!/bin/sh\n\
     read -r _ g < \"${0%/scripts/gates/*}/.git\"; c=${g%/worktrees/*}\n\
     [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
-    [ -n \"$L7R_GATE_TOOLS_AHEAD\" ] && echo ask >> \"$c/asked\"\n\
-    [ -n \"$L7R_GATE_TOOLS_AHEAD\" ] && [ -e \"$c/owed\" ] && { echo \"$c/tool\"; echo owed; exit 0; }\n\
-    [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
-    [ -n \"$L7R_LANE_LOCK_FD\" ] && { echo \"$L7R_LANE_LOCK_FD $*\" > \"$c/handed-down\"; exec sleep 30; }\n\
+    [ -n \"$KARO_GATE_TOOLS_AHEAD\" ] && echo ask >> \"$c/asked\"\n\
+    [ -n \"$KARO_GATE_TOOLS_AHEAD\" ] && [ -e \"$c/owed\" ] && { echo \"$c/tool\"; echo owed; exit 0; }\n\
+    [ -n \"$KARO_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
+    [ -n \"$KARO_LANE_LOCK_FD\" ] && { echo \"$KARO_LANE_LOCK_FD $*\" > \"$c/handed-down\"; exec sleep 30; }\n\
     exit 0\n";
 
 const OWN: &str = r#"{"commit": "aaaaaaaaaaaa1111", "dirty": {}}"#;
@@ -45,7 +45,7 @@ pub(super) struct World {
 pub(super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let clone = dir.path().join("repo");
-    let told = l7r_gate_task_tree::told::empty(dir, &clone);
+    let told = karo_gate_task_tree::told::empty(dir, &clone);
     // The locks are part of what these tests read.
     told.real_locks();
     made(Ok(told), &clone)
@@ -54,9 +54,9 @@ pub(super) fn world(tag: &str) -> World {
 fn made(repo: Result<Told, TempDir>, clone: &Path) -> World {
     git(clone, &["config", "user.email", "t@t"]);
     git(clone, &["config", "user.name", "t"]);
-    let script = clone.join("scripts/gates/l7r-gate.sh");
+    let script = clone.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&script, STAMPED);
+    karo_gate_core::write_executable(&script, STAMPED);
     commit(clone, "a.txt", "a\n");
     for r in [
         "refs/heads/staging",
@@ -78,9 +78,9 @@ fn made(repo: Result<Told, TempDir>, clone: &Path) -> World {
         ],
     );
     // The described tree writes its files with no executable bit, which git's checkout would keep.
-    l7r_gate_core::write_executable(&land.join("scripts/gates/l7r-gate.sh"), STAMPED);
+    karo_gate_core::write_executable(&land.join("scripts/gates/karo-gate.sh"), STAMPED);
     let common = clone.join(".git");
-    l7r_gate_core::ci::layout_world::name_coordinator(&common, &land);
+    karo_gate_core::ci::layout_world::name_coordinator(&common, &land);
     let head = git(&land, &["rev-parse", "HEAD"]);
     std::fs::write(
         common.join("tool.build.json"),
@@ -247,7 +247,7 @@ fn the_ask_is_made_once_a_tip_and_a_failed_build_leaves_the_runner_on_its_own() 
     assert_eq!(seen, None);
     // Asked: the tool moved.
     let m = outrun(&w.common, &w.land, Some(OWN), &mut seen).unwrap();
-    assert_eq!(m.launcher, w.land.join("scripts/gates/l7r-gate.sh"));
+    assert_eq!(m.launcher, w.land.join("scripts/gates/karo-gate.sh"));
     assert_eq!(seen.as_deref(), Some(head.as_str()));
     // The same tip: not asked again.
     assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_none());
@@ -282,13 +282,13 @@ fn the_ask_follows_develop_not_the_lane_tree() {
 #[test]
 fn under_a_hold_the_check_runner_still_follows_develop() {
     let w = world("check-outrun-held");
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-12-22T19:24:00Z".to_owned(),
         reason: "validation held".to_owned(),
         who: "the tree c".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&w.common, &hold).unwrap();
+    karo_lane::lane_hold::write(&w.common, &hold).unwrap();
     let mut seen = None;
     assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_some());
     assert_eq!(
@@ -305,13 +305,13 @@ fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
 #[test]
 fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_let_go() {
     let w = world("check-exec-fails");
-    let env = |k: &str| (k == "L7R_GATE_BUILD").then(|| OWN.to_owned());
+    let env = |k: &str| (k == "KARO_GATE_BUILD").then(|| OWN.to_owned());
     let done = crate::runner::stand_in::on_clock(&|_| (), |clock| {
         crate::runner::check::work_cli_with(&w.common, &env, refused, clock)
     });
     let said = format!(
         "lane: {}: no such launcher",
-        w.land.join("scripts/gates/l7r-gate.sh").display()
+        w.land.join("scripts/gates/karo-gate.sh").display()
     );
     assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
     let own = lines(&w.common);
@@ -327,7 +327,7 @@ fn the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error() {
     let test = "runner::check::moved::tests::the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error";
     let kind = crate::runner::exec_tests::in_a_child(test, || {
         super::exec_live(
-            Path::new("/nowhere/l7r-gate.sh"),
+            Path::new("/nowhere/karo-gate.sh"),
             Path::new("/nowhere/.git"),
             9,
         )

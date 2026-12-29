@@ -1,6 +1,6 @@
 Every live decision names what makes it due to be measured again, and what is due is listed as owed
 
-Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`; a retired decision's are not read.
+Read by `karo-gate check process-idents` from the `triggers` of each `ident.json`; a retired decision's are not read.
 
 - `trigger_says_when_owed`: a live decision names one trigger or more, or is refused. Each is of one of five kinds:
   - A `date` is due on its day, and until the day in the file is moved.

@@ -5,8 +5,8 @@ use super::super::tests::{
 };
 use super::super::{finished, FILE};
 use super::*;
-use l7r_os::iso::utc;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::utc;
+use karo_os::tempdir::TempDir;
 
 const ONE: (u64, u64, u64, u64) = (1, 0, 0, 1);
 
@@ -22,7 +22,7 @@ fn wrote(path: &Path, rows: &[String], at: u64) {
 fn handed(task: &str, at: u64) -> Vec<String> {
     let id = |n: &str| format!("{task}-{n}");
     let done = json!({"command": format!("make builder-done T={task} F=494 MSG=x")});
-    let report = json!({"file_path": format!("/d/.git/l7r-reports/494-{task}.md")});
+    let report = json!({"file_path": format!("/d/.git/karo-reports/494-{task}.md")});
     vec![
         brief_at(at - 600, "494", task),
         turn_at((at - 500, &id("1")), ONE, &[("c1", "Bash", done)]),
@@ -44,7 +44,7 @@ struct World {
 
 impl World {
     fn new(name: &str) -> Self {
-        let dir = l7r_gate_core::ci::fixtures::no_repo(name);
+        let dir = karo_gate_core::ci::fixtures::no_repo(name);
         let homes = homes(&dir);
         login(&dir, "x", "eli-refresh");
         reading(&dir, 58, NOW + 400_000);
@@ -53,7 +53,7 @@ impl World {
     }
 
     fn transcript(&self, name: &str) -> PathBuf {
-        self.dir.join(".claude/projects/-diagram").join(name)
+        self.dir.join(".claude/projects/-karo").join(name)
     }
 
     fn sweep(&self, now: u64) -> Vec<Value> {
@@ -125,7 +125,7 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     more.push(turn_at((NOW + 4100, "late"), ONE, &[]));
     wrote(&path, &more, NOW + 4100);
     assert_eq!(w.sweep(NOW + 3 * 86_400), Vec::<Value>::new());
-    let held = l7r_os::tool::flock_within(&w.common.join(LOCK), LOCK_S).unwrap();
+    let held = karo_os::tool::flock_within(&w.common.join(LOCK), LOCK_S).unwrap();
     assert!(held.is_some());
     let before = logged(&w.common);
     sweep_within(&w.common, &w.homes, NOW + 5000, 0.0);
@@ -144,7 +144,7 @@ fn one_sweep_writes_the_whole_line_and_the_work_after_it() {
     let w = World::new("usage-whole");
     let brief = json!({"utc": utc(NOW - 600), "event": "brief", "detail": "494 T86"});
     put(
-        &w.common.join(l7r_text::names::POOL_LOG),
+        &w.common.join(karo_text::names::POOL_LOG),
         &brief.to_string(),
     );
     wrote(&w.transcript("s1.jsonl"), &handed("T86", NOW), NOW + 20);
@@ -223,7 +223,7 @@ fn a_repair_names_the_tasks_its_lane_entry_names() {
         entry("r6", json!(["T1"])),
         entry("r7", json!([])),
     ];
-    put(&w.common.join("l7r-lane/repairs.jsonl"), &filed.join("\n"));
+    put(&w.common.join("karo-lane/repairs.jsonl"), &filed.join("\n"));
     for id in ["r5", "r7"] {
         let rows = [
             brief_at(NOW - 60, "main", id),
@@ -335,7 +335,7 @@ fn the_command_says_what_it_filled_in_and_refuses_what_it_cannot() {
         "{}",
         none.stderr
     );
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     let said = ask(&["--root", &at]).stdout;
     assert!(said.starts_with("0 line(s)"), "{said}");
     assert!(said.ends_with("so no line: none\n"), "{said}");
@@ -357,7 +357,7 @@ fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
     let w = World::new("usage-fill-elsewhere");
     std::fs::create_dir_all(&w.common).unwrap();
     let git = |at: u64, args: &[&str]| {
-        let out = l7r_os::spawn::output(
+        let out = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&w.common)
@@ -368,7 +368,7 @@ fn a_task_a_session_handed_in_is_filled_in_at_its_commit() {
         .unwrap();
         assert!(out.status.success(), "{args:?}");
     };
-    l7r_gate_core::ci::fixtures::held(&w.common, &["-b", "staging"]);
+    karo_gate_core::ci::fixtures::held(&w.common, &["-b", "staging"]);
     let commits = [
         (NOW, "494 T60: the work"),
         (NOW, "494 T61,T62: two"),

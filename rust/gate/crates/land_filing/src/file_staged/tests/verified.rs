@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::{World, UNSET};
@@ -135,10 +135,11 @@ fn a_filing_s_scratch_tree_stands_and_its_build_directory_goes() {
     let w = World::new("file-staged-target", UNSET);
     super::with_task(&w.root, "T10");
     let aside = standing(&w.root);
-    let bin = l7r_os::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None).unwrap();
+    let bin =
+        karo_os::tool::gate_binary_in(&aside.join("scripts/gates/karo-gate.sh"), None).unwrap();
     let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
     let left = target.clone();
-    let between = move || put(&left, "tool/l7r-gate", "built");
+    let between = move || put(&left, "tool/karo-gate", "built");
     let said = super::super::file(
         &w.root,
         "451: T10 filed",
@@ -157,7 +158,7 @@ fn a_filing_s_scratch_tree_stands_and_its_build_directory_goes() {
     assert!(!files.contains("docs/left.md"), "{files}");
     let trees = git(&w.root, &["worktree", "list"]);
     assert_eq!(
-        trees.lines().filter(|l| l.contains("l7r-filing-")).count(),
+        trees.lines().filter(|l| l.contains("karo-filing-")).count(),
         1,
         "{trees}"
     );

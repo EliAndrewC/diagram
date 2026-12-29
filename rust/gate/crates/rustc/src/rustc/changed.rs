@@ -6,7 +6,7 @@
 //
 // A crate's own inputs are: a file its directory holds most nearly (the gate's `crates/*` stand inside the binary's); a workspace
 // manifest that every build reads (`WORKSPACE`; the manifest and the lock only by what changed in them for it, `changed/shift.rs`); a
-// path its tests declare they read (`[package.metadata.l7r] reads`, the append-only records left out), which is how a test of the
+// path its tests declare they read (`[package.metadata.karo] reads`, the append-only records left out), which is how a test of the
 // whole tree is picked; and a file its own Rust files compile in (`include_str!`). A file of a crate it builds from is not one: that is
 // a dependent's test. A picked crate's run keeps its green as any whole run does.
 //
@@ -23,7 +23,7 @@
 // each a changed crate's own finding. The cost is that a lint which a dependency's change raises in a dependent's unchanged code (a
 // deprecation, a type that became `Copy`) is not seen while this is on.
 //
-// The correctness tier can lint the same way, `make lint-changed` (`l7r-gate rust lint --own develop`), where the knob `check-tier-checks`
+// The correctness tier can lint the same way, `make lint-changed` (`karo-gate rust lint --own develop`), where the knob `check-tier-checks`
 // names it; the setting leaves it out. Its red would be reported and eject nothing: the develop-to-main batch's one fix-up mends it.
 
 use std::collections::BTreeSet;
@@ -84,11 +84,11 @@ pub(super) fn delta(
 
 // The files that differ from the commit `base` in the tree, the untracked ones among them.
 pub(super) fn files_since(root: &Path, base: &str) -> BTreeSet<String> {
-    let since = l7r_base::untracked::since(root, base);
+    let since = karo_base::untracked::since(root, base);
     let mut args = vec!["diff", "--name-only", "--no-renames", "-z"];
     args.extend(since.iter().map(String::as_str));
     let mut files: BTreeSet<String> = git_z(root, &args).into_iter().collect();
-    files.extend(l7r_base::untracked::under(root, &[]));
+    files.extend(karo_base::untracked::under(root, &[]));
     files
 }
 
@@ -130,7 +130,7 @@ fn comments_alone(root: &Path, rev: &str, files: &BTreeSet<String>) -> BTreeSet<
             .map(String::as_str)
             .filter(|p| p.ends_with(".rs"))
     };
-    let code = l7r_gate_comments::comment_form::only::more_than(root, &base, rust());
+    let code = karo_gate_comments::comment_form::only::more_than(root, &base, rust());
     rust()
         .filter(|p| !code.iter().any(|c| c == p))
         .map(str::to_owned)

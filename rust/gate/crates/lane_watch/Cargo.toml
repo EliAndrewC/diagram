@@ -1,39 +1,39 @@
 # What wakes the session (494 T35): `make lane-wait` and the coordinator's watchdog. No runner crate is built on it.
 [package]
-name = "l7r_gate_lane_watch"
+name = "karo_gate_lane_watch"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_gate_lane_base = { path = "../lane_base" }
-l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
-l7r_gate_memory = { path = "../memory" }
-l7r_gate_process_checks = { path = "../process_checks" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+karo_gate_core = { path = "../core" }
+karo_gate_lane_base = { path = "../lane_base" }
+karo_gate_lane_dispatch = { path = "../lane_dispatch" }
+karo_gate_memory = { path = "../memory" }
+karo_gate_process_checks = { path = "../process_checks" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_queue = { path = "../../../guard/shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
-l7r_set_down = { path = "../../../guard/shared/set_down" }
-l7r_records = { path = "../../../guard/shared/records" }
-# the record checks' rounds and the arbiter's rulings, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_set_down = { path = "../../../guard/shared/set_down" }
+karo_records = { path = "../../../guard/shared/records" }
+# the record checks' rounds and the arbiter's rulings, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
 fancy-regex = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-l7r_gate_task_tree = { path = "../task_tree" }
+karo_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

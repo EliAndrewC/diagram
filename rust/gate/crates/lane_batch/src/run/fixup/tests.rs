@@ -3,8 +3,8 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::no_repo;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::no_repo;
+use karo_os::tempdir::TempDir;
 
 use super::*;
 
@@ -146,7 +146,7 @@ fn an_early_fix_up_whose_ref_cannot_be_kept_owes_nothing() {
 fn an_ended_batch_s_fix_up_that_never_arrived_is_none() {
     let t = no_repo("lane-fixup-ended-none");
     let l = lane(t.path());
-    let asked = json!({"batch": ID, "repair": "r1", "base": "b0", "ref": "refs/l7r/batch/lane-9"});
+    let asked = json!({"batch": ID, "repair": "r1", "base": "b0", "ref": "refs/karo/batch/lane-9"});
     l.append(KIND, &asked).unwrap();
     let lines = log::read(t.path());
     assert!(of_ended(t.path(), &lines, ID).is_none());
@@ -224,16 +224,16 @@ pub(in crate::run) fn dispatching(tag: &str, claude: &str) -> Dispatching {
     let pool = dir.path().join("pool-t1");
     std::fs::create_dir_all(&common).unwrap();
     std::fs::create_dir_all(&pool).unwrap();
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "491 T07's test",
         who: "test",
         utc: "2026-12-03T12:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&common);
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
+    let clone = karo_lane_facts::knobs::clone_of(&common);
+    karo_lane::tiers::set(&clone, karo_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
     let program = |name: &str, script: &str| {
         let at = dir.path().join(name);
-        l7r_gate_core::write_executable(&at, script);
+        karo_gate_core::write_executable(&at, script);
         at.to_string_lossy().into_owned()
     };
     let block = format!(

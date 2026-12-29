@@ -6,18 +6,18 @@ use serde_json::{json, Value};
 
 use super::{add_specs, held, located, refusal, repo_of, taken, Held};
 use crate::guards::spec_commit_hooks::{Commit, GUARD};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tool::ask;
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(karo_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
-fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
+fn repo(tag: &str) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
     for dir in ["specs/open/features/477-a", "specs/open/features/479-b"] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }
@@ -231,7 +231,7 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
     let r = repo("outside");
     let at = r.as_str();
     agent_edits("spec-amend", "Write", at, ".git/x");
-    let out = l7r_os::tempdir::TempDir::new("guard-swept-norepo");
+    let out = karo_os::tempdir::TempDir::new("guard-swept-norepo");
     let got = call(
         json!({"tool_name": "Edit", "tool_input": {"file_path": out.join("f").to_string_lossy()},
         "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
@@ -242,7 +242,7 @@ fn a_write_outside_any_repository_or_into_its_git_directory_records_nothing() {
         json!({"tool_name": "Edit", "tool_input": {"file_path": at}, "agent_type": "spec-amend", "agent_id": "s1", "cwd": at}),
     );
     assert!(got.is_empty());
-    assert!(!Path::new(at).join(".git/l7r-agent-edits.json").exists());
+    assert!(!Path::new(at).join(".git/karo-agent-edits.json").exists());
     // the main session's call that neither adds nor commits is not read
     assert!(main_runs("git status", at).is_empty());
     // a read tool records nothing
@@ -298,7 +298,7 @@ fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call(
     let got = main_runs(&format!("git -C {at} add -A"), at);
     let ok = refused(&got, "  specs/open/features/479-b/spec.md  (spec-amend");
     assert!(ok, "{got:?}");
-    let all = std::fs::read_to_string(Path::new(at).join(".git/l7r-agent-edits.json")).unwrap();
+    let all = std::fs::read_to_string(Path::new(at).join(".git/karo-agent-edits.json")).unwrap();
     let ok = !all.contains("new.md") && !all.contains("tasks.md");
     assert!(ok, "{all}");
 }
@@ -310,13 +310,13 @@ fn a_linked_tree_is_located_by_its_git_file_and_a_damaged_one_nowhere() {
     let at = r.as_str();
     let linked = format!("{at}/linked");
     // its files as `git worktree add` writes them
-    l7r_os::testkit::worktree(&Path::new(at).join(".git"), Path::new(&linked), "linked");
+    karo_os::testkit::worktree(&Path::new(at).join(".git"), Path::new(&linked), "linked");
     std::fs::create_dir_all(Path::new(&linked).join("specs")).unwrap();
     let (top, common) = located(&Path::new(&linked).join("specs")).unwrap();
     assert_eq!(top, Path::new(&linked));
     assert_eq!(common.canonicalize().unwrap(), Path::new(at).join(".git"));
     // a git file naming no gitdir, and one whose gitdir holds no commondir (a submodule's), as git reads them
-    let odd = l7r_os::tempdir::TempDir::new("guard-swept-odd");
+    let odd = karo_os::tempdir::TempDir::new("guard-swept-odd");
     std::fs::write(odd.join(".git"), "nonsense\n").unwrap();
     assert!(located(&odd).is_none());
     std::fs::write(odd.join(".git"), "gitdir: modules/x\n").unwrap();
@@ -342,7 +342,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
     let ok = refused(&got, "  specs/open/features/479-b/spec.md  (spec-cycle");
     assert!(ok, "{got:?}");
     // another call's end and one naming no call settle nothing; its own end lands it, and a second end finds it landed
-    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let store = Path::new(at).join(".git/karo-agent-edits.json");
     for id in ["other", "", "tu1", "tu1"] {
         let mut end = pre.clone();
         end["tool_use_id"] = json!(id);
@@ -373,7 +373,7 @@ fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
         json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
     );
     assert!(got.is_empty(), "{got:?}");
-    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let store = Path::new(at).join(".git/karo-agent-edits.json");
     assert!(main_runs("ls", at).is_empty());
     let text = std::fs::read_to_string(&store).unwrap();
     assert!(text.contains("tasks.md"), "{text}");
@@ -398,7 +398,7 @@ fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_dif
         json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
     );
     assert!(got.is_empty(), "{got:?}");
-    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let store = Path::new(at).join(".git/karo-agent-edits.json");
     let mut all: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
     assert_eq!(all[&file]["landed"], json!(false));
     let t = all[&file]["t"].as_f64().unwrap() - super::GRACE.as_secs_f64() - 1.0;
@@ -417,7 +417,7 @@ fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     super::spend_at("/proc");
     let r = repo("spend-at");
     let at = r.as_str();
-    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let store = Path::new(at).join(".git/karo-agent-edits.json");
     super::spend_at(at);
     assert!(!store.exists());
     let rec = json!({"agent": "spec-cycle", "blob": "not-head"});
@@ -519,7 +519,7 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     let ok = refused(&got, "  specs/open/features/477-a/tasks.md  (spec-cycle");
     assert!(ok, "{got:?}");
     // an end that names a file no record holds, or one outside any repository, another agent's end and an Edit's settle nothing
-    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let store = Path::new(at).join(".git/karo-agent-edits.json");
     let before = std::fs::read_to_string(&store).unwrap();
     let cmds = [
         format!("echo x > {at}/specs/open/features/477-a/other.md"),
@@ -589,7 +589,7 @@ fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add(
 fn a_commit_alone_is_judged_and_a_null_background_id_is_an_end() {
     let r = repo("commit-alone");
     let at = r.as_str();
-    let store = Path::new(at).join(".git/l7r-agent-edits.json");
+    let store = Path::new(at).join(".git/karo-agent-edits.json");
     let entry = json!({"tool_name": "Edit", "tool_input": {"file_path": format!("{at}/.git")},
         "agent_type": "spec-amend", "agent_id": "s1", "cwd": at});
     assert!(call(entry).is_empty() && !store.exists());

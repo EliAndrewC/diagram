@@ -1,10 +1,10 @@
 // The commands on the GM's questions: each, and each of its refusals, on a list of the test's own.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::Held;
-use l7r_records::gm_questions::{self as list, Level, Question, Status};
+use karo_os::tempdir::Held;
+use karo_records::gm_questions::{self as list, Level, Question, Status};
 use serde_json::json;
 
 use super::super::super::tests::{commit, dir, put, real_repo};
@@ -19,7 +19,7 @@ fn world(name: &str) -> Held<PathBuf> {
 }
 
 fn listed(d: &Path) -> Vec<Question> {
-    list::read(&l7r_text::layout::common_dir(d).unwrap())
+    list::read(&karo_text::layout::common_dir(d).unwrap())
 }
 
 fn refused(d: &Path, words: &[&str], why: &str) {
@@ -209,7 +209,7 @@ fn his_word_that_he_has_seen_them_closes_only_those_he_need_only_see() {
         done(&d, &["seen", "all", "seen them"]),
         "gm-seen: none closed\n"
     );
-    let common = l7r_text::layout::common_dir(&d).unwrap();
+    let common = karo_text::layout::common_dir(&d).unwrap();
     list::say(
         &common,
         &["Q1".to_owned(), "Q4".to_owned()],

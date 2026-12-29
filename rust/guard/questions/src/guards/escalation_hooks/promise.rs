@@ -23,23 +23,23 @@
 // the GM's word (`Say go and I'll file ...`). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs
 // (file, tag, add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
 // `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to final messages
-// the session wrote (`l7r-guard --escalation promise-scan` shows what they read in a transcript); the escapes are a line of the final
+// the session wrote (`karo-guard --escalation promise-scan` shows what they read in a transcript); the escapes are a line of the final
 // message that STARTS `PROMISE_OK: <reason>`, two words or more, recorded, and for the owed and the unfiled holds a command,
 // `make stop-pass` (`owed::stop_pass`): a deferral is held only where nothing of the session's carries it ([`carried`]).
 
 use std::path::Path;
 
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 use serde_json::{Map, Value};
 
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
 use super::{said, words, CODE, FENCE, FILTER, ITEM, QUOTED};
-use l7r_base::escape::enough;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::sha1;
+use karo_base::escape::enough;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::sha1;
 
 // The rest of a clause: anything up to a `.`, `!`, `?`, `;` or `:` that ends it (one before a blank or the line's end, so `report.md`
 // ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` names what is added, no trigger.
@@ -384,7 +384,7 @@ fn escape(token: &str, message: &str) -> Option<String> {
         return None;
     }
     let pattern = re(&format!(r"(?m)^[ \t]*{token}[ \t]*[=:][ \t]*(.*)$"));
-    l7r_base::escape::given(&pattern, message)
+    karo_base::escape::given(&pattern, message)
 }
 
 fn listed(hits: &[&Hit]) -> String {
@@ -632,8 +632,8 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     if !field(input, "agent_id").is_empty() {
         return Vec::new();
     }
-    let turn = l7r_hooks::protocol::timing::part("turn", || turn(field(input, "transcript_path")));
-    let (hits, released) = l7r_hooks::protocol::timing::part("detect", || {
+    let turn = karo_hooks::protocol::timing::part("turn", || turn(field(input, "transcript_path")));
+    let (hits, released) = karo_hooks::protocol::timing::part("detect", || {
         promises(&turn, field(input, "last_assistant_message"))
     });
     for h in &released {
@@ -658,7 +658,7 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
     rules
         .iter()
         .filter_map(|(name, rule)| {
-            l7r_hooks::protocol::timing::part(name, || rule(&hits, &turn, event, session, clone))
+            karo_hooks::protocol::timing::part(name, || rule(&hits, &turn, event, session, clone))
         })
         .chain(retired(event, session, clone))
         .map(Answer::Refuse)

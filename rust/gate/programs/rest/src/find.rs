@@ -1,5 +1,5 @@
-// | l7r-gate find --found-by <feature> <task> <named tasks> `l7r-gate find ...`: the lookup for the shell scripts and the Makefile. They build no path to a feature or a task and take none apart;
-// they ask here, and `l7r_records::features::lookup` answers, as it does the guards and the gate's crates.
+// | karo-gate find --found-by <feature> <task> <named tasks> `karo-gate find ...`: the lookup for the shell scripts and the Makefile. They build no path to a feature or a task and take none apart;
+// they ask here, and `karo_records::features::lookup` answers, as it does the guards and the gate's crates.
 //
 // - `find [--root <dir>] [--rev <rev>] <reference> [<file>]` - the path, from the root, of what the reference names (`498`,
 //   `498 T06`, `S123`, an old path), or of `<file>` inside the feature it names. A task that is a line gives the file it stands in.
@@ -20,12 +20,12 @@ use std::fmt::Write as _;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_records::features::lookup::{self, At, Feature, Missed, Which};
-use l7r_records::features::task_file;
-use l7r_records::procedure::found_by;
+use karo_gate_core::Reply;
+use karo_records::features::lookup::{self, At, Feature, Missed, Which};
+use karo_records::features::task_file;
+use karo_records::procedure::found_by;
 
-const USAGE: &str = "usage: l7r-gate find [--root <dir>] [--rev <rev>] <feature or task> [<file in the feature>] | l7r-gate find --paths (changed paths on stdin) | l7r-gate find --holders (the same) | l7r-gate find --tasks [<feature>]\n";
+const USAGE: &str = "usage: karo-gate find [--root <dir>] [--rev <rev>] <feature or task> [<file in the feature>] | karo-gate find --paths (changed paths on stdin) | karo-gate find --holders (the same) | karo-gate find --tasks [<feature>]\n";
 
 // What is asked, the root first.
 struct Asked<'a> {
@@ -83,7 +83,7 @@ pub fn cli(args: &[String], stdin: &mut dyn Read, root: &Path) -> Reply {
         let mut text = Vec::new();
         return match stdin.read_to_end(&mut text) {
             Ok(_) => printed(answer(&String::from_utf8_lossy(&text))),
-            Err(why) => refused(&format!("l7r-gate find: cannot read stdin: {why}\n"), 2),
+            Err(why) => refused(&format!("karo-gate find: cannot read stdin: {why}\n"), 2),
         };
     }
     if let Some(("--tasks", of)) = args.split_first().map(|(a, rest)| (a.as_str(), rest)) {
@@ -99,7 +99,7 @@ pub fn cli(args: &[String], stdin: &mut dyn Read, root: &Path) -> Reply {
         };
         return match found_by::open(root, (number, task), named) {
             Ok(lines) => printed(lines),
-            Err(why) => refused(&format!("l7r-gate find: {why}\n"), 2),
+            Err(why) => refused(&format!("karo-gate find: {why}\n"), 2),
         };
     }
     let Some(asked) = parse(args, root) else {
@@ -127,7 +127,7 @@ fn said<T>(found: Result<String, Missed<T>>) -> Reply {
                 Missed::Many(..) => 3,
                 Missed::NotOne(_) | Missed::Unread(_) => 2,
             };
-            refused(&format!("l7r-gate find: {missed}\n"), code)
+            refused(&format!("karo-gate find: {missed}\n"), code)
         }
     }
 }

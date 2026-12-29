@@ -8,13 +8,13 @@ use crate::tests::root_of;
 // Asserts BUILDER_SCHEDULING_POLICY.status_line_bug_next.
 #[test]
 fn a_status_line_task_tagged_bugfix_under_designated_work_is_in() {
-    use l7r_lane::pool_hold::designated;
+    use karo_lane::pool_hold::designated;
     let dir = repo("task-tag-status-line");
     let root = root_of(&dir);
-    let common = l7r_text::layout::common_dir(&root).unwrap();
+    let common = karo_text::layout::common_dir(&root).unwrap();
     designated::change(&common, |d| *d = Some(designated::Designated::default())).unwrap();
     let d = root.join("specs/open/features/9001-x");
-    let (path, _) = l7r_records::features::task_view::file_of(&d, "T02").unwrap();
+    let (path, _) = karo_records::features::task_view::file_of(&d, "T02").unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
     let text = text.replace("\ntitle: ", "\ntitle: the status line miscounts, ");
     std::fs::write(&path, text).unwrap();
@@ -29,10 +29,10 @@ fn a_status_line_task_tagged_bugfix_under_designated_work_is_in() {
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
 fn a_task_tagged_blocking_under_designated_work_is_in() {
-    use l7r_lane::pool_hold::designated;
+    use karo_lane::pool_hold::designated;
     let dir = repo("task-tag-designated");
     let root = root_of(&dir);
-    let common = l7r_text::layout::common_dir(&root).unwrap();
+    let common = karo_text::layout::common_dir(&root).unwrap();
     designated::change(&common, |d| *d = Some(designated::Designated::default())).unwrap();
     let plain = ask(&root, &["9001", "T02", "bugfix"]);
     assert!(!plain.stdout.contains("designate"), "{}", plain.stdout);

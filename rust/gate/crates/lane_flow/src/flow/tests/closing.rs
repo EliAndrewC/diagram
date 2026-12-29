@@ -1,11 +1,11 @@
 // A process-decision conversion handed in files its own close-out, which the scheduler offers in place of the conversion, for a light tree;
 // run there, its one hand-in ticks both. Without it the conversion, still open by its bare `Leaves open:`, would be offered a second time.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::Verdict;
-use l7r_records::procedure::close_out;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::Verdict;
+use karo_records::procedure::close_out;
+use karo_text::builder_pool::{self, Tree};
 
 use super::standalone::{filed_beside, files, KEY};
 use super::{handed, World, FEATURE, SPEC, STAGING};
@@ -17,7 +17,7 @@ fn hand_in(tree: &std::path::Path, task: &str, msg: &str) -> Reply {
         "MSG" => msg.to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::hand_in_with(&[task.to_owned(), FEATURE.to_owned()], tree, &var)
+    karo_gate_land::hand_in_with(&[task.to_owned(), FEATURE.to_owned()], tree, &var)
 }
 
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
@@ -27,9 +27,9 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
     // T01 a conversion, its procedures on staging, its tree taken there
     let first = "T01 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X_Y`";
     w.file_tasks(&|tree| {
-        std::fs::remove_file(tree.join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01")))
+        std::fs::remove_file(tree.join(karo_gate_core::ci::fixtures::task_file(SPEC, "T01")))
             .unwrap();
-        l7r_gate_core::ci::fixtures::tasks(tree, SPEC, &[first]);
+        karo_gate_core::ci::fixtures::tasks(tree, SPEC, &[first]);
     });
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
     for name in ["process-decision-conversion", "close-out"] {
@@ -46,7 +46,7 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
     put(&w.tree, &format!("{SPEC}/arbiter.jsonl"), "{\"trigger\": \"ask:x-y\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
     let names = [("900 T01".to_owned(), None)];
     let run = ("the run", "2026-12-22T06:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (true, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (true, 2, 10)).unwrap();
 
     // handed in: the close-out filed, the conversion open
     handed(&hand_in(
@@ -60,11 +60,11 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
 
     // offered, and it alone, for a light tree; not while a paperwork tree closes the conversion out
     let picked =
-        || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
+        || match karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
             Some(Verdict::Idle(i)) => Some((i.pick.tasks, i.tree)),
             _ => None,
         };
-    let light = w.root.join(l7r_text::layout::WORKTREES).join("light1");
+    let light = w.root.join(karo_text::layout::WORKTREES).join("light1");
     assert_eq!(picked(), Some((vec![own.clone()], light.clone())));
     let script = w.common.join("worktrees/paperwork-close-out-900-T01");
     std::fs::create_dir_all(&script).unwrap();
@@ -88,7 +88,7 @@ fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_bo
     put(&light, &format!("{SPEC}/arbiter.jsonl"), "{\"trigger\": \"ask:x-y-closed\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
     let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
     let rows = format!("{{\"tasks\": {{\"T01\": {row}, \"{own}\": {row}}}}}\n");
-    l7r_records::features::testkit::review(&light.join(SPEC), &rows);
+    karo_records::features::testkit::review(&light.join(SPEC), &rows);
     handed(&hand_in(
         &light,
         &own,
@@ -143,7 +143,7 @@ fn a_standalone_conversion_is_closed_out_by_a_standalone_task() {
             _ => String::new(),
         };
         let args = [task.to_owned(), KEY.to_owned()];
-        handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
+        handed(&karo_gate_land::hand_in_with(&args, &w.tree, &var));
     };
     ruled("x-y");
     hand(
@@ -170,7 +170,7 @@ fn a_standalone_conversion_is_closed_out_by_a_standalone_task() {
     ruled("x-y-closed");
     let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
     let rows = format!("{{\"tasks\": {{\"S3\": {row}, \"S4\": {row}}}}}\n");
-    l7r_records::features::testkit::review(&w.tree.join("specs/open/standalone-tasks"), &rows);
+    karo_records::features::testkit::review(&w.tree.join("specs/open/standalone-tasks"), &rows);
     hand("S4", "S4: X_Y closed out\n\nDecisions: none");
     let done = w.tip(STAGING);
     assert_eq!(w.tip(&format!("{done}^")), tip);

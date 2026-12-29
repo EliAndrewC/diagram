@@ -4,8 +4,8 @@
 use std::io::{self, Read};
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, held};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, held};
+use karo_os::tempdir::TempDir;
 
 use super::cli;
 
@@ -61,7 +61,7 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
         (&["498 T9"], "no task F498.T9 in this tree", 1),
         (&["S7", "a.md"], "S7 is a standalone task, of no feature", 2),
     ] {
-        let want = (String::new(), format!("l7r-gate find: {why}\n"), code);
+        let want = (String::new(), format!("karo-gate find: {why}\n"), code);
         assert_eq!(find(&d, args, ""), want);
     }
 }
@@ -83,7 +83,7 @@ fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
     let one = find(&d, &["--tasks", "498"], "");
     assert_eq!(one, (own.to_owned(), String::new(), 0));
     let none = find(&d, &["--tasks", "777"], "");
-    assert_eq!(none.1, "l7r-gate find: no feature 777 in this tree\n");
+    assert_eq!(none.1, "karo-gate find: no feature 777 in this tree\n");
     assert_eq!(none.2, 1);
     assert_eq!(find(&d, &["--tasks", "498", "499"], "").2, 2);
 }
@@ -98,7 +98,7 @@ fn the_tasks_a_conversion_found_are_printed() {
     assert_eq!((why.as_str(), code), ("", 0));
     let bad = "498 T06 [touches: none] six\nS7 [malformed] specs/open/standalone-tasks/S7.md is no task's file: ";
     assert!(out.starts_with(bad), "{out}");
-    let none = "l7r-gate find: no feature 777 in this tree\n".to_owned();
+    let none = "karo-gate find: no feature 777 in this tree\n".to_owned();
     assert_eq!(asked("777", ""), (String::new(), none, 2));
 }
 
@@ -120,7 +120,7 @@ fn another_tree_or_a_revision_is_asked_by_its_option() {
     let bad = asked(&["--rev", "none", "498"]);
     assert_eq!(bad.2, 2);
     assert!(
-        bad.1.starts_with("l7r-gate find: git cannot list none: "),
+        bad.1.starts_with("karo-gate find: git cannot list none: "),
         "{}",
         bad.1
     );
@@ -140,7 +140,7 @@ fn a_command_line_in_no_form_prints_the_usage() {
     ] {
         let (out, why, code) = find(&d, args, "");
         assert_eq!((out.as_str(), code), ("", 2), "{args:?}");
-        assert!(why.starts_with("usage: l7r-gate find "), "{why}");
+        assert!(why.starts_with("usage: karo-gate find "), "{why}");
     }
 }
 
@@ -165,7 +165,7 @@ fn a_stdin_that_cannot_be_read_is_said() {
     let r = cli(&["--paths".to_owned()], &mut Broken, Path::new("/"));
     assert_eq!(
         (r.stderr.as_str(), r.code),
-        ("l7r-gate find: cannot read stdin: gone\n", 2)
+        ("karo-gate find: cannot read stdin: gone\n", 2)
     );
 }
 

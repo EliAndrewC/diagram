@@ -10,7 +10,7 @@ use super::{said, world};
 #[test]
 fn a_task_an_open_gm_question_names_is_never_the_next() {
     let (_dir, c, tr) = world("gm-wait", "no");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [ ] T04 on the GM's answer\n- [ ] T05 five\n- [ ] T06 six\n",
     );
@@ -44,8 +44,8 @@ fn a_task_an_open_gm_question_names_is_never_the_next() {
         .contains("(T05 [touches: none] five: make task-start F=385 T=T05)");
     assert!(still);
     // his answer closes it on the list, whatever its old row says
-    let common = l7r_text::layout::common_dir(&c).unwrap();
-    l7r_records::gm_questions::close(&common, "385#0", "answered", &[], "").unwrap();
+    let common = karo_text::layout::common_dir(&c).unwrap();
+    karo_records::gm_questions::close(&common, "385#0", "answered", &[], "").unwrap();
     let text = said(&c, &tr).unwrap();
     let fourth =
         text.contains("(T04 [touches: none] on the GM's answer: make task-start F=385 T=T04)");

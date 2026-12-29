@@ -23,8 +23,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::STAGING;
-use l7r_lane::lane_log::names;
+use karo_gate_land_base::branches::STAGING;
+use karo_lane::lane_log::names;
 use serde_json::Value;
 
 use super::later::Logs;

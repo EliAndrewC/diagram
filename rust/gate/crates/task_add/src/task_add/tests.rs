@@ -1,9 +1,9 @@
-// Tests of `l7r-gate task-add`: the next id, the file it writes, the template and its questions of performance work, and each refusal and
+// Tests of `karo-gate task-add`: the next id, the file it writes, the template and its questions of performance work, and each refusal and
 // raise.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_task_tree::told::Told;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_task_tree::told::Told;
 
 use super::{lacks_red_exit, next_id};
 use crate::held::{described, layout_world, published};
@@ -55,7 +55,7 @@ fn cli_no_priority(
 // `env`, a filing of `title`, with what a test that asks of something else leaves out: no priority, and code to land with no part of it
 // apart, but where the title or its kind is one a builder that compiles nothing takes.
 fn answered<'a>(title: &'a str, env: crate::tick::Env<'a>) -> impl Fn(&str) -> Option<String> + 'a {
-    let light = l7r_queue::builder_queue::light::line(title)
+    let light = karo_queue::builder_queue::light::line(title)
         || env("TASK_KIND").is_some_and(|k| k.starts_with("docs"));
     move |k| {
         let left = match k {
@@ -86,7 +86,7 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
 // questions of [`env_of`]'s own type left out.
 pub(super) fn listed(root: &std::path::Path) -> String {
     let lines =
-        l7r_records::features::task_view::open_tasks(&root.join("specs/open/features/9001-x"));
+        karo_records::features::task_view::open_tasks(&root.join("specs/open/features/9001-x"));
     lines
         .replace("[touches: none] ", "")
         .replace("[questions: Aim, Lane] ", "")
@@ -94,7 +94,7 @@ pub(super) fn listed(root: &std::path::Path) -> String {
 
 // Feature 9001's plan.md in the tree `root` with the text of each open task's own file after it.
 pub(super) fn sections(root: &std::path::Path) -> String {
-    use l7r_records::features::task_view::{of_dir, with_sections};
+    use karo_records::features::task_view::{of_dir, with_sections};
     let d = root.join("specs/open/features/9001-x");
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
     with_sections(plan, &of_dir(&d), true)
@@ -214,7 +214,7 @@ fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {
         "specs/open/features/9001-x/tasks-done.md",
         "- [x] T20 archived\n",
     );
-    l7r_records::features::archive::fold(&d, true).unwrap();
+    karo_records::features::archive::fold(&d, true).unwrap();
     assert!(!d.join("tasks-done.md").exists());
     // the tree's index alone: neither ref holds one, so each show of it fails
     assert_eq!(next_id(&d).unwrap(), "T21");
@@ -322,7 +322,7 @@ fn the_next_id_is_read_past_a_megabyte() {
 // where its page cannot be read.
 #[test]
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
-    use l7r_queue::builder_queue::perf::performance;
+    use karo_queue::builder_queue::perf::performance;
     let (_dir, root) = quick_repo("task-add-perf");
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
@@ -398,7 +398,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
 // already is not tagged twice, and a plain filing is no bugfix.
 #[test]
 fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
-    use l7r_queue::builder_queue::policy::bugfix;
+    use karo_queue::builder_queue::policy::bugfix;
     let (_dir, root) = quick_repo("task-add-bugfix");
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     landed(&root);
@@ -431,7 +431,7 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
 // both tags are written, blocking first; a title that carries the tag already is not tagged twice.
 #[test]
 fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
-    use l7r_queue::builder_queue::policy::{blocking, bugfix};
+    use karo_queue::builder_queue::policy::{blocking, bugfix};
     let (_dir, root) = quick_repo("task-add-blocking");
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     landed(&root);
@@ -491,9 +491,9 @@ type Held = (Option<Vec<u8>>, Option<Vec<u8>>, Vec<(String, String)>);
 
 fn bytes(root: &std::path::Path) -> Held {
     let d = root.join("specs/open/features/9001-x");
-    let own = l7r_records::features::task_view::of_dir(&d);
+    let own = karo_records::features::task_view::of_dir(&d);
     let text = |f| {
-        let at = l7r_records::features::task_view::on_disk(&d, f);
+        let at = karo_records::features::task_view::on_disk(&d, f);
         std::fs::read_to_string(at).unwrap()
     };
     (
@@ -507,7 +507,7 @@ fn bytes(root: &std::path::Path) -> Held {
 // finished task.
 fn archived_first(root: &std::path::Path) -> Held {
     let d = root.join("specs/open/features/9001-x");
-    assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
+    assert_eq!(karo_gate_plan::plan::archive_finished(&d), ["T09"]);
     bytes(root)
 }
 
@@ -562,7 +562,7 @@ fn a_quick_that_cannot_be_listed_files_nothing() {
 fn the_entry_refuses_a_call_with_no_feature() {
     let d = std::env::temp_dir();
     assert_ne!(super::cli(&[], &d, "").code, 0);
-    assert_eq!(super::process_env("L7R_NO_SUCH_VARIABLE_T444"), None);
+    assert_eq!(super::process_env("KARO_NO_SUCH_VARIABLE_T444"), None);
 }
 
 mod asks;
@@ -606,7 +606,7 @@ mod wrote;
 // A hold that cannot be written is said, the filing kept.
 #[test]
 fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
-    use l7r_lane::pool_hold;
+    use karo_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-paused");
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     landed(&root);
@@ -650,7 +650,7 @@ fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
 // A task filed while `make pool-hold FILINGS=on` stands, the pool NOT paused, is held as it is filed too.
 #[test]
 fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
-    use l7r_lane::pool_hold;
+    use karo_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-on-file");
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     landed(&root);

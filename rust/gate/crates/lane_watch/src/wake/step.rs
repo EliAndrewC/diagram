@@ -8,8 +8,8 @@
 
 use std::collections::BTreeSet;
 
-use l7r_lane::lane_wake::{owes, take_unread};
-use l7r_lane::owed_due;
+use karo_lane::lane_wake::{owes, take_unread};
+use karo_lane::owed_due;
 use serde_json::json;
 
 use super::{
@@ -117,7 +117,7 @@ impl Waiter {
             let alive = (w.alive)();
             let held = crate::hold::standing(w.common).filter(|_| !alive);
             let fresh =
-                |h: &l7r_lane::lane_hold::Hold| h.age_s((w.now)()).is_some_and(|s| s < w.hold_s);
+                |h: &karo_lane::lane_hold::Hold| h.age_s((w.now)()).is_some_and(|s| s < w.hold_s);
             let waiting = (!alive && !held.as_ref().is_some_and(fresh)).then(|| (w.waiting)());
             // a batch too long without its fix-up is said whether the runner lives or not. `full` keeps the correctness tier's
             // lines, by which the heartbeat tells whether promotion idle was said
@@ -136,7 +136,7 @@ impl Waiter {
             // the switch `validation` off, and a live runner at `run-dispatch` `runner` that met an error and lives on to
             // dispatch builders. The park's own `owed` line has told that error already.
             // PROCESS: VALIDATION_STOPS_APART.no_stall_said
-            let parked = l7r_lane::validation::off(w.common) || (alive && runner_parked(&all));
+            let parked = karo_lane::validation::off(w.common) || (alive && runner_parked(&all));
             if owed_now::gave_up_or_awaiting(w, full, &all, parked)? {
                 continue;
             }

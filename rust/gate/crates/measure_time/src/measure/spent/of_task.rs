@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_trials::measure::subagent_cache::commas;
+use karo_gate_trials::measure::subagent_cache::commas;
 use serde_json::Value;
 
 use super::super::model_trial::{fold_usage, records_of};
@@ -28,7 +28,7 @@ pub fn tables(projects: &Path, feature: &str, task: &str) -> String {
     let mut stages: BTreeMap<String, (i64, [i64; 5])> = BTreeMap::new();
     let mut worked = Vec::new();
     for path in transcripts(projects) {
-        let text = l7r_base::harness::first_task(said(&path));
+        let text = karo_base::harness::first_task(said(&path));
         let Some(part) = part_of(&text, feature, task) else {
             continue;
         };
@@ -100,7 +100,7 @@ fn part_of(text: &str, feature: &str, task: &str) -> Option<Part> {
         return Some(Part::Builder(""));
     }
     // a fix round's brief opens with a task of its own; the source notes it is told to read are the conversion's
-    let notes = format!("/l7r-handoffs/{feature}-{task}-sources.md) first");
+    let notes = format!("/karo-handoffs/{feature}-{task}-sources.md) first");
     (first.starts_with("BUILDER-BRIEF ") && text.contains(&notes))
         .then_some(Part::Builder(" (fix round)"))
 }
@@ -115,7 +115,7 @@ fn transcripts(projects: &Path) -> Vec<PathBuf> {
     let mut left = entries(projects);
     left.retain(|p| {
         p.file_name()
-            .is_some_and(|n| n.to_string_lossy().starts_with("-diagram"))
+            .is_some_and(|n| n.to_string_lossy().starts_with("-karo"))
     });
     while let Some(path) = left.pop() {
         if path.extension().is_some_and(|e| e == "jsonl") {
@@ -137,7 +137,7 @@ fn type_of(transcript: &Path) -> String {
 // The spans one transcript's agent was at work in, in epoch seconds: from each timed record to the next, but for a silence over
 // `AT_WORK`.
 fn at_work(records: &[Value]) -> Vec<(f64, f64)> {
-    let time = |r: &Value| r["timestamp"].as_str().and_then(l7r_os::iso::parse);
+    let time = |r: &Value| r["timestamp"].as_str().and_then(karo_os::iso::parse);
     let mut times: Vec<f64> = records.iter().filter_map(time).collect();
     times.sort_by(f64::total_cmp);
     let spans = times.windows(2).map(|w| (w[0], w[1]));

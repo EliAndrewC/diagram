@@ -1,7 +1,7 @@
 // The entries that name a file the work touches, on a scratch tree.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 use super::same_files;
 

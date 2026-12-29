@@ -1,7 +1,7 @@
 // The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both. Each test has a feature of its own, since
 // the guard log the escape is read back from is one directory for the whole test process.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::tests::{current, feature_at, repo, run, run_deferred, write_json};
@@ -206,7 +206,7 @@ fn the_escape_of_a_feature_in_the_new_layout_is_recorded_at_the_root() {
     let root = repo();
     at(&root, "483-moved", NO_ORDER);
     let records = || {
-        let months = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"));
+        let months = std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"));
         let files = |m: std::fs::DirEntry| std::fs::read_dir(m.path()).unwrap().count();
         months
             .into_iter()

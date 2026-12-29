@@ -18,7 +18,7 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   `short-places`, 2) for its first, and goes before a long build.
 - `extra_short_place`: one place past the count, a short build's first or a critical one's, where every other is held and memory has
   room.
-- `gate_build_first`: a builder's `l7r-gate` build goes before every build but a critical or a short one.
+- `gate_build_first`: a builder's `karo-gate` build goes before every build but a critical or a short one.
 - `longest_waiter_first`: among builds that may start on the same places, the longest waiter goes first. A waiter reads the settings at
   each look, so a changed count holds for it too, and it keeps its place in line.
 - `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test, and a critical run over its lints too; an
@@ -34,9 +34,9 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   holder with a live directory is never touched.
 - `limit_lowers_places`: a memory limit lowered to 8 GiB leaves 4 places and one wide slot of two (the setting `build-wide`), for builds
   that start afterwards. The session tells the GM and does nothing else.
-- `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`L7R_BUILDER_NICE`, 15, on trial); a critical one keeps its own.
+- `builders_yield_cpu`: a run in a builder's tree lowers its CPU priority (`KARO_BUILDER_NICE`, 15, on trial); a critical one keeps its own.
 - `coordinator_waits_ahead`: a tool build in the coordinator's tree that waits for a counted slot has the next one freed.
 
-**Back-outs**, no escape: a word in a file under `~/.cache/l7r-build-slots/`, each with its case in `why.md`.
+**Back-outs**, no escape: a word in a file under `~/.cache/karo-build-slots/`, each with its case in `why.md`.
 
 Owners: a prioritized task's build, `BUILDER_SCHEDULING_POLICY.first_at_every_wait`'s; the builder count, `MEASURED_MAX_BUILDERS`'s.

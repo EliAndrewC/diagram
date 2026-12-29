@@ -1,7 +1,7 @@
 // The command line: each report reached by its name, and a form that writes the budgets refused outside make.
 
-use l7r_gate_core::ci::fixtures::no_repo;
-use l7r_gate_core::via_make::Procs;
+use karo_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::via_make::Procs;
 
 use super::{cli, refused, run, REPORTS};
 
@@ -38,7 +38,7 @@ fn every_report_named_is_answered_and_no_other() {
     assert_eq!(unknown.code, 2);
     assert!(unknown
         .stderr
-        .starts_with("usage: l7r-maps-measures work-budget | "));
+        .starts_with("usage: karo-maps-measures work-budget | "));
     for name in REPORTS
         .iter()
         .chain(&["work-budget-bundle", "budget-change"])
@@ -53,14 +53,14 @@ fn every_report_named_is_answered_and_no_other() {
 #[test]
 fn the_projects_list_names_each_report_and_starts_this_program() {
     let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let listed = l7r_project::listed::read(&top, l7r_project::listed::MEASURES).unwrap();
+    let listed = karo_project::listed::read(&top, karo_project::listed::MEASURES).unwrap();
     let mut names: Vec<(String, String)> =
         listed.into_iter().map(|l| (l.name, l.command)).collect();
     names.sort();
     let mut want: Vec<(String, String)> = REPORTS
         .iter()
         .map(|r| {
-            let line = format!("scripts/gates/l7r-gate.sh project rust/maps/measures {r}");
+            let line = format!("scripts/gates/karo-gate.sh project rust/maps/measures {r}");
             ((*r).to_owned(), line)
         })
         .collect();
@@ -90,7 +90,7 @@ fn a_stages_modules_are_printed_a_line_each() {
     let dir = no_repo("maps-measures-stages");
     let none = cli(&words(&["stage-sources", "x"]), &dir, &dir);
     assert_eq!((none.code, none.stdout.as_str()), (0, ""));
-    l7r_gate_core::ci::fixtures::put(&dir, ".tooling/logs/work-budget/x.json", "{bad");
+    karo_gate_core::ci::fixtures::put(&dir, ".tooling/logs/work-budget/x.json", "{bad");
     let bad = cli(&words(&["stage-sources", "x"]), &dir, &dir);
     assert_eq!(bad.code, 1);
     assert!(bad.stderr.starts_with("stage-sources: "));
@@ -119,7 +119,7 @@ fn a_maps_folder_is_its_live_one_or_nothing() {
     for folder in ["hamlets/x", "legacy/y"] {
         let name = &folder[folder.len() - 1..];
         let file = format!("pool/{folder}/{name}.spec.json");
-        l7r_gate_core::ci::fixtures::put(&dir, &file, "{}\n");
+        karo_gate_core::ci::fixtures::put(&dir, &file, "{}\n");
     }
     let at = dir.display().to_string();
     let ask = |name: &str| {

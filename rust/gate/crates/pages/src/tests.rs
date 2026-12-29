@@ -25,9 +25,9 @@ fn a_raise_and_the_two_reads() {
     assert_eq!((r.code, r.stdout.as_str()), (1, "out"));
     assert_eq!(
         r.stderr,
-        "Traceback (most recent call last):\n  l7r-gate page-session\nValueError: x\n"
+        "Traceback (most recent call last):\n  karo-gate page-session\nValueError: x\n"
     );
-    let dir = l7r_gate_core::ci::fixtures::scratch("pages-read");
+    let dir = karo_gate_core::ci::fixtures::scratch("pages-read");
     std::fs::write(dir.join("a"), "a\r\nb\rc").unwrap();
     assert_eq!(read_strict(&dir.join("a")).unwrap(), "a\nb\nc");
     std::fs::write(dir.join("b"), [b'x', 0xff]).unwrap();
@@ -80,7 +80,7 @@ fn the_path_texts_read_as_python_reads_them() {
 
 #[test]
 fn realpath_resolves_each_link_as_it_meets_it() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("pages-realpath");
+    let dir = karo_gate_core::ci::fixtures::scratch("pages-realpath");
     let d = std::fs::canonicalize(&*dir).unwrap();
     let d = d.to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{d}/real/sub")).unwrap();
@@ -113,7 +113,7 @@ fn realpath_resolves_each_link_as_it_meets_it() {
 // git writes them). The registry names the coordinator's tree, which is what makes the layout read as this one. Returned: the checkout
 // and the role's tree, canonical.
 pub(crate) fn layout_tree(d: &Path, role: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    use l7r_text::builder_pool::{write, Tree, COORDINATOR};
+    use karo_text::builder_pool::{write, Tree, COORDINATOR};
     let checkout = std::fs::canonicalize(d).unwrap().join("diagram");
     let common = checkout.join(".git");
     for name in [COORDINATOR, role] {

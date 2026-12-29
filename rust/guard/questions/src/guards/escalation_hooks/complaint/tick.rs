@@ -7,11 +7,11 @@
 
 use std::path::Path;
 
-use l7r_base::state::field;
-use l7r_lane::owed_due::stamp;
-use l7r_records::features::{spec_dir, task_view};
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_base::state::field;
+use karo_lane::owed_due::stamp;
+use karo_records::features::{spec_dir, task_view};
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 use serde_json::{json, Value};
 
 use super::super::owed::{now, rows};
@@ -30,7 +30,7 @@ const WEEK: u64 = 604_800;
 
 fn secs(utc: &str) -> u64 {
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let at = l7r_os::iso::parse(utc).unwrap_or(0.0) as u64;
+    let at = karo_os::iso::parse(utc).unwrap_or(0.0) as u64;
     at
 }
 

@@ -9,9 +9,9 @@ use super::git;
 // The refs that keep a task's work apart from its hand-ins: the work of a tree given up or freed, a hand-in's scratch commit, and the work
 // a hand-in started from.
 const SET_ASIDE: [&str; 3] = [
-    "refs/l7r/keep/",
-    "refs/l7r/hand-in/",
-    "refs/l7r/hand-in-work/",
+    "refs/karo/keep/",
+    "refs/karo/hand-in/",
+    "refs/karo/hand-in-work/",
 ];
 
 // Whether `of` holds `commit` under `root`; false where git cannot say.

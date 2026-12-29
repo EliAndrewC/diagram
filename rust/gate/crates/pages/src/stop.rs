@@ -1,4 +1,4 @@
-// `l7r-gate page-session --stop <tree> <reason>` (`make page-session STOP=<tree> REASON="<why>"`): the queue running in a pages tree ended
+// `karo-gate page-session --stop <tree> <reason>` (`make page-session STOP=<tree> REASON="<why>"`): the queue running in a pages tree ended
 // before its work is.
 //
 // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command
@@ -10,10 +10,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_gate_core::Reply;
-use l7r_maps_shared::page_queue;
-use l7r_text::builder_pool::pages_role;
-use l7r_text::layout::Layout;
+use karo_gate_core::Reply;
+use karo_maps_shared::page_queue;
+use karo_text::builder_pool::pages_role;
+use karo_text::layout::Layout;
 
 use crate::reply;
 use crate::runner::watch::{session_pids, terminate};
@@ -93,7 +93,7 @@ fn stop(w: &World, name: &str, why: &str, act: &Act) -> Result<String, String> {
     Ok(format!("page-session: the queue in {name} {how} {log}\npage-session: the lane's runner fills a free place while work waits - to keep it empty, lower make tiers SET=research-trees=<n>\n"))
 }
 
-// `l7r-gate page-session --stop <tree> <reason>`; exit 2 where no queue was stopped.
+// `karo-gate page-session --stop <tree> <reason>`; exit 2 where no queue was stopped.
 #[must_use]
 pub fn cli(w: &World, args: &[String], act: &Act) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", |a| a.trim());

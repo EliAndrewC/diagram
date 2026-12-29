@@ -1,6 +1,6 @@
 // The superseded fix-ups that the next one asked takes: those ended since the last fix-up asked, a folded one left out.
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 use serde_json::{json, Value};
 
 use super::super::tests::{lane, of, strings};
@@ -93,13 +93,13 @@ fn a_fold_s_words_say_the_reds_taken_those_left_and_what_became_of_the_commit() 
         commit: Some(sha),
         parked: true,
     };
-    assert_eq!(one.words("r1", "lane-1"), format!("fix-up r1 of batch lane-1, ended superseded, folded in (0 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its commit c0ffee0123 parked at refs/l7r/fixup-ended/lane-1, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {sha}"));
+    assert_eq!(one.words("r1", "lane-1"), format!("fix-up r1 of batch lane-1, ended superseded, folded in (0 red(s) added; 2 a gate measures left to this batch's gate at develop's tip, which shows again each still red): its commit c0ffee0123 parked at refs/karo/fixup-ended/lane-1, off the done refs a carry spends - no carry; give this fix-up's builder it as a head start: git cherry-pick -n {sha}"));
     one.parked = false;
     one.left = 0;
     one.added = 1;
     assert_eq!(one.words("r1", "lane-1"), "fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added): its commit c0ffee0123 stands on no done ref (carried already)");
     one.commit = None;
-    assert!(one.words("r1", "lane-1").ends_with("its builder, where still at work, stops now - tell it: a hand-in of its work is parked at refs/l7r/fixup-ended/lane-1 for this fix-up, never carried"));
+    assert!(one.words("r1", "lane-1").ends_with("its builder, where still at work, stops now - tell it: a hand-in of its work is parked at refs/karo/fixup-ended/lane-1 for this fix-up, never carried"));
 }
 
 // The superseded fix-up's review finding is amended into the new entry, the reds a gate measures left, and one `folded` line
@@ -131,7 +131,7 @@ fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measur
         l.append(event, &line).unwrap();
     }
     let done = json!({"event": "done", "commit": "c0ffee0123456789", "repair_of": "r1"});
-    let pool = t.path().join(l7r_text::names::POOL_LOG);
+    let pool = t.path().join(karo_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     let said = fold(&l, "r2", "lane-2").unwrap();
     assert!(said.starts_with("; fix-up r1 of batch lane-1, ended superseded, folded in (1 red(s) added; 1 a gate measures left"), "{said}");
@@ -170,7 +170,7 @@ fn a_fix_up_s_answer_is_its_own_last_hand_in_alone() {
         line("done", "r2", "c3"),
         line("moot", "r1", "c4"),
     ];
-    std::fs::write(t.path().join(l7r_text::names::POOL_LOG), lines.concat()).unwrap();
+    std::fs::write(t.path().join(karo_text::names::POOL_LOG), lines.concat()).unwrap();
     assert_eq!(answered(&lane(t.path()), "r1").as_deref(), Some("c2"));
     assert_eq!(answered(&lane(t.path()), "r3"), None);
 }

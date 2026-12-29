@@ -17,7 +17,7 @@
 use std::path::Path;
 
 use crate::tiers;
-use l7r_lane_facts::knobs;
+use karo_lane_facts::knobs;
 
 // Is the landing tier's validation switched off in the clone whose git common directory is `common`: its record reads
 // `validation` `off`. A record that does not read is `on`, the default.
@@ -40,7 +40,7 @@ pub fn said(common: &Path, now: f64) -> Option<String> {
     }
     let e = tiers::entry(&knobs::clone_of(common), tiers::VALIDATION).unwrap_or_default();
     let field = |k: &str, or: &str| e[k].as_str().unwrap_or(or).to_owned();
-    let age = l7r_os::iso::parse(&field("utc", "")).map_or_else(
+    let age = karo_os::iso::parse(&field("utc", "")).map_or_else(
         || "since an unread time".to_owned(),
         |at| format!("{:.0} min", ((now - at).max(0.0) / 60.0).floor()),
     );

@@ -2,8 +2,8 @@
 // nothing reverted and `staging` unmoved. So no snapshot of `staging` reverts what `develop` holds, and the correctness tier is never
 // held red in `reverts-develop`.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_lane::repair_type::WHY_ON_TOP as ON_TOP;
+use karo_gate_core::ci::fixtures::git;
+use karo_lane::repair_type::WHY_ON_TOP as ON_TOP;
 
 use super::super::super::branches::DEVELOP;
 use super::super::{eject, Ejected};

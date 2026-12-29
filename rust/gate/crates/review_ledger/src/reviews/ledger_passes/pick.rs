@@ -38,15 +38,15 @@ impl Pick {
 }
 
 // A prompt's head as the pass log records its subject, so that a whole prompt and its logged cut compare equal. It is the log's own
-// cut (`l7r_check_rounds::checks::passes::subject`) of the first non-empty line, read past the harness's frame where the prompt has
+// cut (`karo_check_rounds::checks::passes::subject`) of the first non-empty line, read past the harness's frame where the prompt has
 // one. For a general-purpose agent told to act as a check (`Read .claude/agents/<type>.md and act as that agent.`), the log takes
 // the line after that opening. This does not skip the opening, so for such an agent the head to give is that next line.
 fn logged(prompt: &str) -> String {
-    let task = l7r_base::harness::task_text(prompt);
+    let task = karo_base::harness::task_text(prompt);
     let first = task
         .lines()
         .map(str::trim)
         .find(|l| !l.is_empty())
         .unwrap_or("");
-    l7r_check_rounds::checks::passes::subject(first)
+    karo_check_rounds::checks::passes::subject(first)
 }

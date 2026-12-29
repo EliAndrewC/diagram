@@ -12,14 +12,14 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call, GitCall, LEADING};
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_within, Said};
-use l7r_text::spelled::{command_at, names};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::guards::conflict_marker_hooks::{each_command, git_call, GitCall, LEADING};
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_within, Said};
+use karo_text::spelled::{command_at, names};
 
 mod desk;
 
@@ -325,7 +325,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     }
     let shown: String = cmd.chars().take(200).collect();
     // before the escape, which is not a helper's to take
-    if l7r_lane_facts::agent::desk::of_desk() {
+    if karo_lane_facts::agent::desk::of_desk() {
         if let Some(what) = desk::deletes(cmd, base) {
             let input = &event.input;
             log::fire("discard", "blocked", &shown, "desk-deletes", input, session);
@@ -394,7 +394,7 @@ pub fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
     let each: Vec<String> = trees
         .iter()
         .map(|(tree, files)| {
-            let listed = l7r_base::listed::capped(
+            let listed = karo_base::listed::capped(
                 &files.iter().map(|p| format!("  {p}")).collect::<Vec<_>>(),
                 "  ",
                 &format!("git -C {tree} status --short"),
@@ -417,7 +417,7 @@ To discard instead: put DISCARD_OK=\"<why: 2+ words, 8+ characters>\" in the com
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn refusal(found: &[String]) -> String {
-    let listed = l7r_base::listed::capped(
+    let listed = karo_base::listed::capped(
         &found.iter().map(|p| format!("  {p}")).collect::<Vec<_>>(),
         "  ",
         "git status --short",

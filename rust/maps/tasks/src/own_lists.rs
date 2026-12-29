@@ -1,11 +1,11 @@
 // What this project tells the tools of itself, as it stands in the tree: its names, its lists of programs, and the pages, agents and records
-// that the tools read here and hold none of. The tools' own tests are of a made-up project (`l7r_project::testkit`).
+// that the tools read here and hold none of. The tools' own tests are of a made-up project (`karo_project::testkit`).
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_plan::plan::questions;
-use l7r_project::listed::{read, CHECKS, COMMANDS, REVIEWS};
-use l7r_project::{Names, FILE};
+use karo_gate_plan::plan::questions;
+use karo_project::listed::{read, CHECKS, COMMANDS, REVIEWS};
+use karo_project::{Names, FILE};
 
 fn top() -> PathBuf {
     let at = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(3);
@@ -16,7 +16,7 @@ fn text(rel: &str) -> String {
     std::fs::read_to_string(top().join(rel)).unwrap()
 }
 
-// Catches the project's file of names gone, broken, or without a name that `l7r_text` asks for: elsewhere the lack of one is silent.
+// Catches the project's file of names gone, broken, or without a name that `karo_text` asks for: elsewhere the lack of one is silent.
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]
 fn the_project_s_own_names_are_read_from_its_tree() {
@@ -51,9 +51,9 @@ fn the_project_s_own_names_are_read_from_its_tree() {
 #[test]
 fn the_agents_census_is_a_heavy_command() {
     let list = Names::read(&text(FILE)).unwrap();
-    let list = list.list_kept(l7r_gate_places::LIST);
+    let list = list.list_kept(karo_gate_places::LIST);
     let words = ["agent-census", "--root", "x"].map(str::to_owned);
-    assert!(l7r_gate_places::heavy(&list, "measure", &words).is_some());
+    assert!(karo_gate_places::heavy(&list, "measure", &words).is_some());
 }
 
 // Catches a program that every caller asks by its name gone from its list, or moved with its line left behind.
@@ -146,7 +146,7 @@ fn every_check_agent_names_the_no_edit_line() {
         "translation-check",
     ] {
         let agent = text(&format!(".claude/agents/{check}.md"));
-        let held = agent.contains(l7r_check_rounds::checks::reply::NO_EDIT);
+        let held = agent.contains(karo_check_rounds::checks::reply::NO_EDIT);
         assert!(held, "{check}");
     }
 }

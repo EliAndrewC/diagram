@@ -5,11 +5,11 @@
 // no restart is made.
 //
 // - Due: `cliVersion` of the session's `~/.claude/jobs/<id>/state.json` differs from `claude --version`. The session is the one
-//   whose last Stop the handover note names (`l7r_lane::handover::seen`), so no other is ever restarted.
+//   whose last Stop the handover note names (`karo_lane::handover::seen`), so no other is ever restarted.
 // - Safe ([`unsafe_now`], [`attached`], [`making`], [`gm_lately`]): its turn is over, nothing is in flight but background shells,
 //   no terminal is attached (a restart closes it), no make run of its own is going and the GM wrote nothing in [`QUIET_S`]. A
 //   state file, transcript or kind of task that does not read is not safe.
-// - One try an update, recorded before it is made (`l7r_lane::respawn`). A failed one says so in an `owed` line that wakes no
+// - One try an update, recorded before it is made (`karo_lane::respawn`). A failed one says so in an `owed` line that wakes no
 //   one.
 //
 // What `claude respawn` keeps, as seen on a throwaway session (`docs/process/COORDINATOR_KEPT_AWAKE/history.md`): the
@@ -20,10 +20,10 @@
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_base::transcript::backward;
-use l7r_lane::{handover, respawn, tiers};
-use l7r_os::tool::{ask_within, Said};
-use l7r_os::transcript::gm_wrote;
+use karo_base::transcript::backward;
+use karo_lane::{handover, respawn, tiers};
+use karo_os::tool::{ask_within, Said};
+use karo_os::transcript::gm_wrote;
 use serde_json::{json, Value};
 
 use crate::log;
@@ -74,7 +74,7 @@ pub fn sweep(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<Valu
         home: Path::new(&home),
         proc: &super::proc(),
         program: &program,
-        now: l7r_os::iso::now(),
+        now: karo_os::iso::now(),
     })
 }
 
@@ -84,7 +84,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
     let seen = handover::seen(ask.common)?;
     let (job, state) = job_of(ask.home, &seen.session)?;
     let from = state["cliVersion"].as_str()?;
-    let at = l7r_text::layout::Layout::from_common(ask.common).switch_home();
+    let at = karo_text::layout::Layout::from_common(ask.common).switch_home();
     let version = asked(&at, ask.program, &["--version"]).out;
     let to = version.split_whitespace().next()?;
     if to == from || respawn::tried(ask.common, &seen.session, to) {
@@ -98,7 +98,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
         return None;
     }
     let tried = json!({
-        "utc": l7r_gate_core::record::repo::utc_now(), "event": respawn::TRY, "session": seen.session, "job": job,
+        "utc": karo_gate_core::record::repo::utc_now(), "event": respawn::TRY, "session": seen.session, "job": job,
         "from": from, "to": to, "running": running(&state),
     });
     // a restart its record does not hold would be made again each look, and its session never told of it
@@ -106,7 +106,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
     let mut args: Vec<&str> = OWN.iter().flat_map(|v| ["-u", v]).collect();
     args.extend([ask.program, "respawn", &job]);
     let said = asked(&at, "env", &args);
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     let words = format!("{} {}", said.out, said.err);
     let done = json!({"utc": utc, "event": respawn::DONE, "session": seen.session, "to": to, "ok": said.ok(), "said": words.trim()});
     let _ = respawn::append(ask.common, &done);
@@ -115,7 +115,7 @@ pub fn look(ask: &Ask) -> Option<Value> {
             "lane: this session's restart from Claude Code {from} to {to} failed and is not tried again: {} - `claude respawn {job}`, from outside the session, makes it by hand",
             words.trim()
         );
-        let fields = json!({"line": line, "why": "respawn", l7r_lane::lane_wake::INFO: true});
+        let fields = json!({"line": line, "why": "respawn", karo_lane::lane_wake::INFO: true});
         let _ = log::append(ask.common, &utc, "owed", &fields);
     }
     Some(tried)
@@ -175,7 +175,7 @@ fn gm_lately(transcript: &Path, now: f64) -> bool {
         let Ok(rec) = serde_json::from_slice::<Value>(raw) else {
             return false;
         };
-        let at = rec["timestamp"].as_str().and_then(l7r_os::iso::parse);
+        let at = rec["timestamp"].as_str().and_then(karo_os::iso::parse);
         let old = at.is_some_and(|t| now - t >= QUIET_S);
         lately = !old && gm_wrote(&rec);
         lately || (old && rec["type"] == "assistant")

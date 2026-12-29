@@ -1,5 +1,5 @@
-// The questions a test's git in memory is asked, as calls to whatever `git` this program was given ([`hold`]): `l7r_held_git`, which gives itself
-// as a test program that names it starts. No library names `l7r_held_git`, so an edit of it compiles no library again.
+// The questions a test's git in memory is asked, as calls to whatever `git` this program was given ([`hold`]): `karo_held_git`, which gives itself
+// as a test program that names it starts. No library names `karo_held_git`, so an edit of it compiles no library again.
 //
 // A program that was given none asks the real git wherever code under test does ([`output`], [`answer`], [`given`]); a fixture's own call
 // stops its test, telling the line that is missing ([`MISSING`]).
@@ -41,8 +41,8 @@ pub struct Git {
 static GIT: OnceLock<&'static Git> = OnceLock::new();
 
 // What a fixture says in a test program that was given no git in memory.
-pub const MISSING: &str = "this test program holds no git in memory: name l7r_held_git in the crate's [dev-dependencies], and \
-                           `#[cfg(test)] use l7r_held_git as _;` in its src/lib.rs";
+pub const MISSING: &str = "this test program holds no git in memory: name karo_held_git in the crate's [dev-dependencies], and \
+                           `#[cfg(test)] use karo_held_git as _;` in its src/lib.rs";
 
 // `git` answers this program from here on; one it holds already stands.
 pub fn hold(git: &'static Git) {

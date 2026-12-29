@@ -23,12 +23,12 @@ fn git(root: &Path, args: &[&str]) {
     assert!(crate::cohort::git(root, args).0, "{args:?}");
 }
 
-fn repo(tag: &str, files: &[(&str, &str)]) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str, files: &[(&str, &str)]) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     for (rel, text) in files {
         put(&root, rel, text);
     }
-    l7r_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&root, &["-b", "main"]);
     git(&root, &["add", "-A"]);
     root
 }

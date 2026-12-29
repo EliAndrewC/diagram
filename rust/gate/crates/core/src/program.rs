@@ -1,4 +1,4 @@
-// The gate program that answers another area's verb. `l7r-gate` is one program an area (`l7r-gate-task`, `l7r-gate-land`, ...), so code
+// The gate program that answers another area's verb. `karo-gate` is one program an area (`karo-gate-task`, `karo-gate-land`, ...), so code
 // that runs its own executable (`std::env::current_exe`) with a verb of another area is answered `no subcommand land`, and what it
 // asked for is not done. So a call that runs the gate names the area whose verb it asks. A program that runs ITSELF again with a verb
 // of its own (the sampler's worker, the page queue, the lane's runner) needs none of this.
@@ -10,7 +10,7 @@ pub const LAND: &str = "land";
 // The area of `measure`.
 pub const MEASURE: &str = "measure";
 
-// A BUILDER'S OWN PROGRAM IS BUILT FROM ITS TREE'S TEST BUILD, `testkit` on (`scripts/gates/l7r-gate.sh`, S134), so that it compiles the
+// A BUILDER'S OWN PROGRAM IS BUILT FROM ITS TREE'S TEST BUILD, `testkit` on (`scripts/gates/karo-gate.sh`, S134), so that it compiles the
 // edited crates and links, and not every crate again for one feature. What a test must not take from the process it runs in - the
 // environment, a session's bundles, the whole registry - a program must, and [`real`] tells the two apart at run time. So no code asks it
 // of the compiler: `check tree-scans` refuses `cfg(not(any(test, feature = "testkit")))` anywhere but here.
@@ -24,7 +24,7 @@ thread_local! {
 
 // Said first by the `main` of every program of the gate: this process is one, and no test. The guard's shared crates are told too.
 pub fn started() {
-    l7r_text::env::started();
+    karo_text::env::started();
     #[cfg(any(test, feature = "testkit"))]
     STARTED.store(true, std::sync::atomic::Ordering::Relaxed);
 }
@@ -57,8 +57,8 @@ pub fn env(name: &str) -> Option<String> {
     real().then(|| std::env::var(name).ok()).flatten()
 }
 
-// The program that answers `area`'s verbs, for this process running as `exe`: `exe` where it is `l7r-gate`, which answers every verb,
-// or `area`'s own program; the launcher of the tree it was started from (`L7R_GATE_TREE`, which the launcher sets on every exec; the
+// The program that answers `area`'s verbs, for this process running as `exe`: `exe` where it is `karo-gate`, which answers every verb,
+// or `area`'s own program; the launcher of the tree it was started from (`KARO_GATE_TREE`, which the launcher sets on every exec; the
 // working directory where unset) where it is another area's, or a gate whose file a newer build replaced. Any other program (a test's
 // harness or stand-in) is itself.
 #[must_use]
@@ -72,23 +72,23 @@ pub fn answering(exe: &Path, area: &str) -> PathBuf {
 #[must_use]
 pub fn answering_in(exe: &Path, area: &str, tree: &Path) -> PathBuf {
     if is_gate(exe) && !answers(exe, area) {
-        return l7r_os::kept_build::launcher(tree);
+        return karo_os::kept_build::launcher(tree);
     }
     exe.to_path_buf()
 }
 
-// Whether `exe` is `l7r-gate` or an area's program of it, its name as the kernel gives it (`l7r-gate-task (deleted)` once a newer build
-// took its place). A test harness's name holds underscores (`l7r_gate_core-<hash>`), so it is none.
+// Whether `exe` is `karo-gate` or an area's program of it, its name as the kernel gives it (`karo-gate-task (deleted)` once a newer build
+// took its place). A test harness's name holds underscores (`karo_gate_core-<hash>`), so it is none.
 #[must_use]
 pub fn is_gate(exe: &Path) -> bool {
     let name = name(exe);
     let name = name.strip_suffix(" (deleted)").unwrap_or(&name);
-    name == "l7r-gate" || name.starts_with("l7r-gate-")
+    name == "karo-gate" || name.starts_with("karo-gate-")
 }
 
 fn answers(exe: &Path, area: &str) -> bool {
     let name = name(exe);
-    name == "l7r-gate" || name.strip_prefix("l7r-gate-") == Some(area)
+    name == "karo-gate" || name.strip_prefix("karo-gate-") == Some(area)
 }
 
 fn name(exe: &Path) -> String {

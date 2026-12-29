@@ -9,7 +9,7 @@
 
 use std::collections::BTreeSet;
 
-use l7r_gate_core::spec_dir;
+use karo_gate_core::spec_dir;
 
 use super::super::unfinished::{lines, merge_tree};
 use super::staged::HAND_IN_TRIES;
@@ -37,7 +37,7 @@ pub(super) fn carried(hand: &mut Hand, sha: &str, tip: &str) -> Option<String> {
     if hand.tries == HAND_IN_TRIES {
         return None;
     }
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let again = made(hand, sha, tip).ok().flatten()?;
     stepped(hand.f, "carry", began, 0);
     hand.tries += 1;

@@ -2,7 +2,7 @@
 
 use super::named::patterns;
 use super::{cut, read, reason, Deletions};
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use karo_gate_core::ci::fixtures::{commit, git, put, repo};
 
 // Catches a reason taken without what goes or why, or found nowhere but on the message's first line.
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
@@ -195,7 +195,7 @@ fn a_file_gone_is_searched_for_and_what_adds_is_named() {
 const CITED: &str = "research/sources/010-works-cited";
 
 // The tree at `root` with 20 works cited, each in its own words, and its commit.
-fn cited(name: &str) -> (l7r_os::tempdir::TempDir, String) {
+fn cited(name: &str) -> (karo_os::tempdir::TempDir, String) {
     let root = repo(name);
     for n in 0..20 {
         put(
@@ -278,7 +278,7 @@ fn a_move_that_changes_a_file_leaves_the_folders_or_is_still_named_stops() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_research_record_written_or_changed_is_a_document() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let root = repo("deletes-record");
     let [page, table] = ["research/questions/0001-a.html", "research/contents.json"];
     put(&root, page, "<p>a</p>\n");
@@ -350,7 +350,7 @@ fn many_files_are_searched_for_by_their_folders() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_search_that_fails_is_an_error() {
-    let dir = l7r_os::tempdir::TempDir::new("deletes-no-git");
+    let dir = karo_os::tempdir::TempDir::new("deletes-no-git");
     let gone = ["old.sh".to_owned()];
     let said = read(&dir.path().join("none"), "HEAD", &gone).unwrap_err();
     assert!(said.starts_with("git grep: "), "{said}");

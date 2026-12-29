@@ -11,7 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 use serde_json::Value;
 
 // The escape: the GM's words resuming a parked stage.
@@ -24,7 +24,7 @@ pub const RESUMED: &str = "parked-resumed.jsonl";
 pub const RULING: &str = "The GM, 2026-11-21 (F449/request.md, \"2026-11-21, stop before the parked hamlet stages (T244)\"): \"When you get to the point where you have ported everything else and then we're ready to go back to homesteads, then don't actually proceed. Why don't you go ahead and stop, and then we can talk more after everything else is done before you get started on that.\"";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task's stage: its box line's title opening `phase: <stage>`, or a line of its block that is `phase: <stage>`.
@@ -36,9 +36,9 @@ static PHASE: LazyLock<Regex> = LazyLock::new(|| {
 static GIT_MV: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r#"^\s*(?:\w+=\S*\s+|{})*{}git["']?\s+(?:(?:{})\s+\S+\s+|--?\S+\s+)*mv\s"#,
-        l7r_text::spelled::wrapper_words(),
-        l7r_text::spelled::before("git"),
-        l7r_text::spelled::GIT_VALUED.join("|")
+        karo_text::spelled::wrapper_words(),
+        karo_text::spelled::before("git"),
+        karo_text::spelled::GIT_VALUED.join("|")
     ))
 });
 static WORDS: Lazy = Lazy::new(
@@ -99,7 +99,7 @@ pub fn record(common: &Path, row: &Value) -> std::io::Result<()> {
         .create(true)
         .append(true)
         .open(common.join(RESUMED))?;
-    file.write_all(format!("{}\n", l7r_text::pyjson::dumps(row, None, true)).as_bytes())
+    file.write_all(format!("{}\n", karo_text::pyjson::dumps(row, None, true)).as_bytes())
 }
 
 // The parked stage a task's text names and that no row has resumed, or None.
@@ -110,11 +110,11 @@ pub fn held_task(root: &Path, common: &Path, text: &str) -> Option<String> {
 }
 
 // The git common directory of the checkout at `root`, or `root/.git` where `root` is no directory or no `.git` stands above it. The
-// layout resolver ([`common_dir`](l7r_text::layout::common_dir)) reads it from the files alone, so the hook spawns no git.
+// layout resolver ([`common_dir`](karo_text::layout::common_dir)) reads it from the files alone, so the hook spawns no git.
 #[must_use]
 pub fn common_of(root: &Path) -> std::path::PathBuf {
     root.is_dir()
-        .then(|| l7r_text::layout::common_dir(root))
+        .then(|| karo_text::layout::common_dir(root))
         .flatten()
         .unwrap_or_else(|| root.join(".git"))
 }
@@ -170,7 +170,7 @@ pub fn write_hits(path: &str, new: &str, old: &str) -> Vec<Hit> {
         .collect()
 }
 
-// What a shell command resumes: each write the tree walk finds ([`l7r_tree_walk::tree::walk_judged`] from `start`) of a parked stage's file under
+// What a shell command resumes: each write the tree walk finds ([`karo_tree_walk::tree::walk_judged`] from `start`) of a parked stage's file under
 // `rust/phases/src/`, of `lib.rs` in a segment naming a parked stage's `mod`, or of the directory itself in a segment naming a parked
 // stage's path (`rust/parked/src/<stage>`, or the bare stage where the segment stands in `rust/parked/src/`). A command naming none of
 // `parked`, `phases` and `lib.rs`, from outside `rust/phases`, is not walked.
@@ -183,7 +183,7 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
     {
         return Vec::new();
     }
-    let walk = l7r_tree_walk::tree::walk_judged(cmd, Some(start), "", home);
+    let walk = karo_tree_walk::tree::walk_judged(cmd, Some(start), "", home);
     let mut hits = Vec::new();
     for target in &walk.targets {
         let Some(at) = target.path.as_deref() else {
@@ -195,7 +195,7 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
         let path = if GIT_MV.is_match(seg).unwrap_or(false) {
             let last = seg.split_whitespace().last().unwrap_or_default();
             let last = last.trim_matches(|c| c == '"' || c == '\'');
-            l7r_tree_walk::tree::normpath(&if last.starts_with('/') {
+            karo_tree_walk::tree::normpath(&if last.starts_with('/') {
                 last.to_owned()
             } else {
                 format!("{at}/{last}")
@@ -246,9 +246,9 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
 // taken, as when a command appends a line naming the escape to a document.
 #[must_use]
 pub fn words(cmd: &str) -> Option<String> {
-    let cmd = l7r_text::shape::strip_heredocs(cmd);
+    let cmd = karo_text::shape::strip_heredocs(cmd);
     // nor is one a quoted argument names, as a task's title may
-    let spans = l7r_text::shape::shell_quoted_spans(&cmd);
+    let spans = karo_text::shape::shell_quoted_spans(&cmd);
     let found = WORDS.captures_iter(&cmd).map_while(Result::ok).find(|c| {
         c.get(0)
             .is_some_and(|m| !spans.iter().any(|&(a, b)| a <= m.start() && m.start() < b))

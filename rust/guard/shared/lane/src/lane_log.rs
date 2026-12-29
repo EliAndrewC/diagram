@@ -1,5 +1,5 @@
 // The states of a hand-in and of a batch, read in one place. They are computed from the pool log's `done` lines, the done refs,
-// `origin/main` and the lane's log (`l7r-lane/lane.jsonl` of the git common directory), and never typed into a file. The lane's crates
+// `origin/main` and the lane's log (`karo-lane/lane.jsonl` of the git common directory), and never typed into a file. The lane's crates
 // (`rust/gate/crates/lane_base/src/log.rs`, which re-exports these) and the Stop rule (`crate::lane_wake::holds`, in the guard, which
 // reaches no gate crate) both read here, so a change to a state moves both; two copies of these rules would drift apart.
 //
@@ -29,14 +29,14 @@
 // A batch's state is read from its lines in order ([`state_of`]); every line of a batch carries `batch`. Two things are no state of it:
 // - A runner killed writes no line, so its batch reads as open and is resumed. `stopped` comes only of a `stop` line that names the batch
 //   and is not marked [`OPEN_FIELD`].
-// - A hand-in's scratch refs (`refs/l7r/hand-in/`) mark one not yet made, which is not on the lane.
+// - A hand-in's scratch refs (`refs/karo/hand-in/`) mark one not yet made, which is not on the lane.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
 use std::path::Path;
 
-use l7r_lane_facts::runner::OPEN_FIELD;
-use l7r_text::names::own;
+use karo_lane_facts::runner::OPEN_FIELD;
+use karo_text::names::own;
 use serde_json::Value;
 
 pub mod built;
@@ -166,7 +166,7 @@ fn parts(text: &str, least: usize, most: usize) -> Vec<&str> {
 
 // `file` counted among those parsed, in a test ([`PARSED`]); a program, which may run for days, keeps no list.
 fn note_parsed(file: &Path) {
-    if !l7r_text::env::real() {
+    if !karo_text::env::real() {
         PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
     }
 }

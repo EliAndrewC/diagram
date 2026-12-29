@@ -12,9 +12,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
-use l7r_gate_land_carry::take_main::base::{merge_onto, Based};
-use l7r_gate_land_carry::take_main::copies;
+use karo_gate_land_base::branches::short;
+use karo_gate_land_carry::take_main::base::{merge_onto, Based};
+use karo_gate_land_carry::take_main::copies;
 
 use super::{clean, head, holds};
 use crate::run::git;
@@ -94,7 +94,7 @@ fn act(tree: &Path, tip: &str, main: &str, d: Do) -> bool {
             let args = ["merge", "-q", "--no-ff", "--no-edit", "-m", &msg, main];
             git(tree, &args).0 == Some(0)
         }
-        Do::Archive => l7r_gate_land_carry::pull_archive::finish(tree).is_ok(),
+        Do::Archive => karo_gate_land_carry::pull_archive::finish(tree).is_ok(),
         Do::Clean => {
             clean(tree);
             true

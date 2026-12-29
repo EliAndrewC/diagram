@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::py_text::{py_float_of, repr};
-use l7r_text::pyjson::py_float;
+use karo_text::py_text::{py_float_of, repr};
+use karo_text::pyjson::py_float;
 use serde_json::Value;
 
 use super::super::events::{py_str, read_text, truthy, Raised};
@@ -222,7 +222,7 @@ fn py_mod(x: f64, m: f64) -> f64 {
     }
 }
 
-// `l7r-gate measure spec 261 board-well <map>...`: the recorded `meta.kosatsuba_well_ft` beside the drawn board's distance to its
+// `karo-gate measure spec 261 board-well <map>...`: the recorded `meta.kosatsuba_well_ft` beside the drawn board's distance to its
 // nearest well.
 pub(super) fn board_well(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     for m in maps {
@@ -246,7 +246,7 @@ pub(super) fn board_well(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-// `l7r-gate measure spec 261 brook-turn <map>...`: the sharpest turn, in degrees, at any vertex of each map's recorded brook.
+// `karo-gate measure spec 261 brook-turn <map>...`: the sharpest turn, in degrees, at any vertex of each map's recorded brook.
 pub(super) fn brook_turn(maps: &[String], cwd: &Path, out: &mut String) -> Ran {
     for m in maps {
         let map = load(cwd, m)?;
@@ -305,7 +305,7 @@ fn across(map: &Value, of: &Value, r: &Value) -> Result<bool, Raised> {
     Ok(false)
 }
 
-// `l7r-gate measure spec 261 fixtures-and-board`: per pool hamlet, homestead plots, fixtures and persimmons across a lane from
+// `karo-gate measure spec 261 fixtures-and-board`: per pool hamlet, homestead plots, fixtures and persimmons across a lane from
 // their house, unseated fixtures, the board's seat. It always measures its five maps, so arguments are taken and ignored.
 pub(super) fn fixtures_and_board(cwd: &Path, out: &mut String) -> Ran {
     let empty = Value::Array(Vec::new());
@@ -366,7 +366,7 @@ fn groups(values: &[Value]) -> Result<String, Raised> {
     Ok(format!("[{}]", shown.join(", ")))
 }
 
-// `l7r-gate measure spec 261 row-spread [--rev <sha>] <map>...`: the farmhouses grouped into rows by y and columns by x, each group of
+// `karo-gate measure spec 261 row-spread [--rev <sha>] <map>...`: the farmhouses grouped into rows by y and columns by x, each group of
 // three or more with its spread in feet (the settlement review's measure of a lattice: ranks of 5 ft or less).
 pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
     let (rev, maps) = match args.first().map(String::as_str) {
@@ -380,7 +380,7 @@ pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
         ),
         _ => (None, args),
     };
-    let top = l7r_os::spawn::output(
+    let top = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(cwd)
@@ -393,7 +393,7 @@ pub(super) fn row_spread(args: &[String], cwd: &Path, out: &mut String) -> Ran {
     for m in maps {
         let map: Value = match rev.filter(|r| !r.is_empty()) {
             Some(r) => {
-                let shown = l7r_os::spawn::output(std::process::Command::new("git").args([
+                let shown = karo_os::spawn::output(std::process::Command::new("git").args([
                     "-C",
                     &root,
                     "show",

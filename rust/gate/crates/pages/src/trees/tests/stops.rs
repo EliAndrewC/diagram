@@ -3,7 +3,7 @@
 
 use std::cell::RefCell;
 
-use l7r_maps_shared::page_queue::{mark, stop_asked};
+use karo_maps_shared::page_queue::{mark, stop_asked};
 
 use super::{put, Site};
 use crate::stop::{cli, Act};
@@ -21,7 +21,7 @@ fn queue(tag: &str) -> (Site, String) {
         &format!("started x a.md\nended x rc=0\nstarted {SID} b.md\n"),
     );
     mark(&s.tree("pages"), 41, &log).unwrap();
-    put(&s.dir, "41/cmdline", &format!("l7r-gate\0{log}\0"));
+    put(&s.dir, "41/cmdline", &format!("karo-gate\0{log}\0"));
     put(
         &s.dir,
         "42/cmdline",

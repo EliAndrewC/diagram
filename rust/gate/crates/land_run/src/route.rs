@@ -3,8 +3,8 @@
 // The one route to land: `make land` runs only in the landing lane's tree - the tree the pool's registry holds under the reserved
 // holder `lane` (`builder_pool::LANE`), matched by its canonical path - so no gate runs in the coordinator's clone and every
 // landing is the lane's. Anywhere else it is refused before anything runs, naming the route: the work handed in by `make
-// builder-done`, the lane started by `make lane-start`. It asks the tree and not a variable because `L7R_LANE_BATCH` and
-// `L7R_LAND_ALONE` are plain exports anyone can set, so letting either through would be an unrecorded escape. The lane's runner
+// builder-done`, the lane started by `make lane-start`. It asks the tree and not a variable because `KARO_LANE_BATCH` and
+// `KARO_LAND_ALONE` are plain exports anyone can set, so letting either through would be an unrecorded escape. The lane's runner
 // (`rust/gate/crates/lane_batch/src/run.rs`) runs in that tree and passes unasked.
 //
 // The escape, `LAND_HERE_OK="<reason>"`, is for the lane's own failure. It is read outside the lane's tree alone, before the
@@ -21,11 +21,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::enough;
-use l7r_os::log::Entry;
-use l7r_text::env::Rooted;
-use l7r_text::layout::Layout;
-use l7r_text::py_text::strip;
+use karo_base::escape::enough;
+use karo_os::log::Entry;
+use karo_text::env::Rooted;
+use karo_text::layout::Layout;
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 // The escape: a landing outside the lane's tree, for the lane's own failure.
@@ -47,8 +47,8 @@ pub trait HandHold {
     // A lane repair answered moot on `reason`, as `make repair-moot R=<repair> REASON=` answers it, for `make builder-done
     // ALREADY_BUILT=` from a repair's tree. It is the lane's verb, which this crate cannot reach (the lane depends on it); refused
     // here.
-    fn moot(&self, repair: &str, _reason: &str) -> l7r_gate_core::Reply {
-        l7r_gate_core::Reply {
+    fn moot(&self, repair: &str, _reason: &str) -> karo_gate_core::Reply {
+        karo_gate_core::Reply {
             stdout: String::new(),
             stderr: format!("repair-moot: no lane answers {repair} here - make repair-moot R={repair} REASON=\"<why>\" in the clone\n"),
             code: 2,
@@ -78,9 +78,9 @@ pub(super) enum Route {
 // The lane's tree as the registry of the clone whose common git directory is `common` names it, if one is adopted.
 // PROCESS: LANDING_ONLY_IN_LANE.tree_from_registry
 fn lane_tree(common: &Path) -> Option<PathBuf> {
-    l7r_text::builder_pool::read_all(common)
+    karo_text::builder_pool::read_all(common)
         .into_iter()
-        .find(l7r_text::builder_pool::Tree::lane)
+        .find(karo_text::builder_pool::Tree::lane)
         .map(|t| t.tree)
 }
 
@@ -96,7 +96,7 @@ fn in_lane(root: &Path, lane: Option<&Path>) -> bool {
 // PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure
 pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
     // the common directory by the layout resolver, from the files: a worktree's `.git` is a file
-    let common = l7r_text::layout::common_dir(root).unwrap_or(root.join(".git"));
+    let common = karo_text::layout::common_dir(root).unwrap_or(root.join(".git"));
     let lane = lane_tree(&common);
     if in_lane(root, lane.as_deref()) {
         return Route::Lane;
@@ -158,8 +158,8 @@ fn record(root: &Rooted, event: &str, detail: &str, rule: &str) {
     let dir = root
         .opt("GUARD_LOG_DIR")
         .filter(|d| !d.is_empty())
-        .map_or_else(l7r_os::log::dir, PathBuf::from);
-    let _ = l7r_os::log::write_at(
+        .map_or_else(karo_os::log::dir, PathBuf::from);
+    let _ = karo_os::log::write_at(
         &dir,
         &Entry {
             guard: GUARD,

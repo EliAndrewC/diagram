@@ -3,13 +3,13 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::testkit::WELL;
+use karo_gate_core::record::testkit::WELL;
 
 use super::{edit, run};
 use crate::record::owed::{self, answers};
 
 // A scratch record whose `check` unit on hamlet/well was answered twice at its text, so a re-run; its store.
-fn rerun_of(tag: &str, check: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn rerun_of(tag: &str, check: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     rerun_on(tag, check, "hamlet/well")
 }
 
@@ -18,11 +18,11 @@ fn rerun_on(
     tag: &str,
     check: &str,
     subject: &str,
-) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
-    let root = l7r_gate_core::record::testkit::held(tag);
-    l7r_gate_core::record::testkit::edit_everything(&root);
+) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
+    let root = karo_gate_core::record::testkit::held(tag);
+    karo_gate_core::record::testkit::edit_everything(&root);
     super::assemblable(&root);
-    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&karo_text::env::Rooted::with(&*root, &[]));
     let slug = format!("{check}:{subject}");
     // the mark is read against the unit's recorded fingerprint, which its next answer moves before any EDIT of it applies
     let fp = owed::fingerprints(&root, &[check.to_owned()])
@@ -111,8 +111,8 @@ fn a_re_run_s_factual_edit_and_a_first_round_s_apply() {
     assert!(!said.stdout.contains("451 T232"), "{}", said.stdout);
     assert!(well(&root).contains("It is a deep one."));
     // the form unit answered once: its round's wording EDIT applies, as before
-    let root = l7r_gate_core::record::testkit::held("apply-edits-rerun-first");
-    l7r_gate_core::record::testkit::edit_everything(&root);
+    let root = karo_gate_core::record::testkit::held("apply-edits-rerun-first");
+    karo_gate_core::record::testkit::edit_everything(&root);
     super::assemblable(&root);
     let said = run(
         &root,
@@ -135,8 +135,8 @@ fn a_hold_that_cannot_keep_its_note_or_log_its_escape_refuses() {
         edit(WELL, "It is deep.", Some("It is a deep one."))
     );
     // the notes' directory and the store's bypass log are files, so neither can be written
-    l7r_gate_core::ci::fixtures::put(&root, "specs/_unfiled", "a file");
-    l7r_gate_core::ci::fixtures::put(&root, ".git/l7r-records/bypass-log", "a file");
+    karo_gate_core::ci::fixtures::put(&root, "specs/_unfiled", "a file");
+    karo_gate_core::ci::fixtures::put(&root, ".git/karo-records/bypass-log", "a file");
     let kept = run(&root, &reply, &[]);
     assert_eq!(kept.code, 2, "{}", kept.stdout);
     let logged = run(&root, &reply, &["--rerun-ok", "the GM asked for it"]);
@@ -153,7 +153,7 @@ fn text(root: &Path, file: &str) -> String {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed() {
-    use l7r_gate_core::record::testkit::{DRAWING, PAGE};
+    use karo_gate_core::record::testkit::{DRAWING, PAGE};
     const OTHER: &str = "research/questions/0095-other.html";
     let (root, _) = rerun_on("apply-edits-rerun-page", "record-format", "0094");
     let reply = format!(
@@ -203,9 +203,9 @@ fn a_re_run_s_wording_edit_on_a_research_page_answered_before_is_held_and_listed
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
 fn a_re_run_s_factual_edit_on_a_research_page_applies() {
-    use l7r_gate_core::record::testkit::PAGE;
+    use karo_gate_core::record::testkit::PAGE;
     let (root, _) = rerun_on("apply-edits-rerun-page-fact", "quote-check", "0094#k");
-    let store = answers::store_in(&l7r_text::env::Rooted::with(&*root, &[]));
+    let store = answers::store_in(&karo_text::env::Rooted::with(&*root, &[]));
     answers::answer_unit(
         &store,
         "quote-check:0094",

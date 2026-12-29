@@ -35,11 +35,11 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::plan::git_line;
-use l7r_gate_core::record::args::{given_root, parse_with, Spec};
-use l7r_lane_facts::context::context;
-use l7r_text::builder_pool::{self, Tree};
-use l7r_text::layout::common_git_dir;
+use karo_gate_core::plan::git_line;
+use karo_gate_core::record::args::{given_root, parse_with, Spec};
+use karo_lane_facts::context::context;
+use karo_text::builder_pool::{self, Tree};
+use karo_text::layout::common_git_dir;
 
 use super::super::events::{is, names, or_s, t_of, ts, Event, Raised};
 use super::super::reply;
@@ -563,7 +563,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
     let span = (lo, now);
     let subs = columns::read_subagents(&sids, projects, span, columns::Each::default());
     let queued = &subs.enqueued;
-    let goal = columns::default_goal(&l7r_text::makefile::text(root).unwrap_or_default());
+    let goal = columns::default_goal(&karo_text::makefile::text(root).unwrap_or_default());
     let read = Read {
         stream: &got.stream,
         aside: &got.aside,
@@ -579,7 +579,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
         .collect();
     let mut view = View {
         span,
-        cap: l7r_lane_facts::knobs::context_cap_at(&common),
+        cap: karo_lane_facts::knobs::context_cap_at(&common),
         ..View::default()
     };
     let runners = paged::runners(&common, span);
@@ -650,7 +650,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
     Ok(view)
 }
 
-// `l7r-gate measure task-progress [--root R] [--back <N>h] [--at <ISO UTC>]`; `now` is the moment described where `--at` names
+// `karo-gate measure task-progress [--root R] [--back <N>h] [--at <ISO UTC>]`; `now` is the moment described where `--at` names
 // none.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
@@ -660,7 +660,7 @@ pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
         Spec::value("--at"),
     ];
     let usage =
-        "usage: l7r-gate measure task-progress [--root <tree>] [--back <N>h] [--at <ISO UTC>]\n";
+        "usage: karo-gate measure task-progress [--root <tree>] [--back <N>h] [--at <ISO UTC>]\n";
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => return reply(String::new(), format!("{usage}{why}\n"), 2),

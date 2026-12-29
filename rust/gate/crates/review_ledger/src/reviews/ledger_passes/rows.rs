@@ -6,12 +6,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::reply::reply_of;
-use l7r_event_log::guards::event_log_hooks::verdict_of;
-use l7r_gate_core::change_kind;
-use l7r_records::features::{no_verdict::NO_VERDICT, review_record, tasks::id_key};
-use l7r_text::py_text::py_lines;
-use l7r_text::py_text::{strip, SPACE_CLASS};
+use karo_check_rounds::checks::reply::reply_of;
+use karo_event_log::guards::event_log_hooks::verdict_of;
+use karo_gate_core::change_kind;
+use karo_records::features::{no_verdict::NO_VERDICT, review_record, tasks::id_key};
+use karo_text::py_text::py_lines;
+use karo_text::py_text::{strip, SPACE_CLASS};
 use serde_json::Value;
 
 use super::settle::Transcripts;
@@ -20,11 +20,11 @@ use crate::record::bundle::head;
 use crate::reviews::census::FILLED;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUNDLE: LazyLock<Regex> =
-    LazyLock::new(|| re(&format!(r"/tmp/l7r-check/([^/{SPACE_CLASS}]+)/")));
+    LazyLock::new(|| re(&format!(r"/tmp/karo-check/([^/{SPACE_CLASS}]+)/")));
 // The opening of a plan review's prompt. Its agent records the verdict itself with `make plan-verdict`.
 pub(super) const PLAN_REVIEW: &str = "MODE 4: PLAN REVIEW";
 // A reply that shows the verdict was recorded: the line the target prints, or the call the agent says it ran, since a reply may
@@ -206,7 +206,7 @@ pub(super) fn filled_row(
     let first = py_lines(&reply)
         .into_iter()
         .find(|ln| {
-            let lead = ln.trim_start_matches(l7r_text::py_text::is_space);
+            let lead = ln.trim_start_matches(karo_text::py_text::is_space);
             !strip(ln).is_empty() && !lead.starts_with('#') && !lead.starts_with("```")
         })
         .map_or("", |ln| ln.trim_matches([' ', '-', '*', '#']));
@@ -215,7 +215,7 @@ pub(super) fn filled_row(
     let first = if first.is_empty() {
         "-".to_owned()
     } else {
-        l7r_hooks::guards::house_style_hooks::americanize(first)
+        karo_hooks::guards::house_style_hooks::americanize(first)
     };
     let subject = text(p, "subject");
     let place_cell = reviewed
@@ -223,7 +223,7 @@ pub(super) fn filled_row(
         .or_else(|| group(&BUNDLE, subject))
         .unwrap_or_else(|| head(if subject.is_empty() { "?" } else { subject }, 80).to_owned());
     // a pass that gave no verdict found nothing either
-    let nothing = l7r_records::ledger::clean(&verdict) || verdict == NO_VERDICT;
+    let nothing = karo_records::ledger::clean(&verdict) || verdict == NO_VERDICT;
     let cells = [
         field(p, "date").unwrap_or("?").to_owned(),
         required(p, "check")?.to_owned(),
@@ -259,7 +259,7 @@ fn get<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
 // The value, or `empty` where it is missing or falsy; borrowed, since a record's whole `tasks` is too large to copy for each pass.
 fn or_empty<'a>(value: Option<&'a Value>, empty: &'a Value) -> &'a Value {
     value
-        .filter(|v| !l7r_text::pyjson::falsy(Some(v)))
+        .filter(|v| !karo_text::pyjson::falsy(Some(v)))
         .unwrap_or(empty)
 }
 
@@ -292,7 +292,7 @@ impl Records {
             }
             None => (feature, None),
         };
-        let path = review_record::path(&l7r_gate_core::spec_dir::dir(repo, &feature));
+        let path = review_record::path(&karo_gate_core::spec_dir::dir(repo, &feature));
         let rec = self.0.entry(path).or_insert_with_key(|path| {
             std::fs::read_to_string(path)
                 .ok()
@@ -319,9 +319,9 @@ fn held(
         let tasks = or_empty(get(rec, "tasks")?, &empty);
         // a closed task's entry may stand in the review's archived parts: read there where the live record has none
         let entry = get(tasks, task)?.cloned().unwrap_or_else(|| {
-            let d = l7r_gate_core::spec_dir::dir(repo, feature);
-            let parts = l7r_records::features::archive::review(
-                &l7r_records::features::archive::files(&d),
+            let d = karo_gate_core::spec_dir::dir(repo, feature);
+            let parts = karo_records::features::archive::review(
+                &karo_records::features::archive::files(&d),
                 review_record::text(&d),
                 task,
             );

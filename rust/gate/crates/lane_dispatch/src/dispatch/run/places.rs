@@ -1,14 +1,14 @@
 // THE BUILDERS' PLACES TAKEN, AS THE RUNNER COUNTS THEM. The handout leaves a tree held idle out of the count
-// (`l7r_queue::handout::idle`), since its builder has ended and may wait hours for an answer. But a stopped builder's task that the
+// (`karo_queue::handout::idle`), since its builder has ended and may wait hours for an answer. But a stopped builder's task that the
 // runner is to brief again ([`super::stopped`]) needs its place: with it left out, a new task would take the place while the stopped one
 // waits for its turn, for room in memory or for the pause to lift, and the count would be one past the recorded one once it went on.
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::Reading;
-use l7r_queue::builder_queue::held_at;
-use l7r_queue::handout::idle::stopped::Stopped;
-use l7r_text::builder_pool::Tree;
+use karo_lane::lane_wake::Reading;
+use karo_queue::builder_queue::held_at;
+use karo_queue::handout::idle::stopped::Stopped;
+use karo_text::builder_pool::Tree;
 
 use super::stopped;
 
@@ -33,7 +33,7 @@ pub fn taken(read: &Reading, trees: &[Tree], builders: usize) -> usize {
 pub(super) fn filled(read: &Reading, trees: &[Tree]) -> usize {
     let mut due = stopped::due(read.common());
     due.retain(|s| !apart(s));
-    l7r_queue::builder_queue::at_work(read, &without(trees, &due)) + due.len()
+    karo_queue::builder_queue::at_work(read, &without(trees, &due)) + due.len()
 }
 
 // Whether the first of the stopped builders `rest` has a place at the recorded count, those of `beside` being started
@@ -42,11 +42,11 @@ pub(super) fn has(common: &Path, rest: &[Stopped], beside: &[Stopped]) -> bool {
     if rest.first().is_none_or(apart) {
         return true;
     }
-    let trees = without(&l7r_text::builder_pool::read(common), rest);
+    let trees = without(&karo_text::builder_pool::read(common), rest);
     // one being started may still read as idle: its place is taken off the count instead
     let trees = without(&trees, beside);
     let started = beside.iter().filter(|s| !apart(s)).count();
-    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     held_at(
         &Reading::new(common.to_path_buf()),
         &trees,

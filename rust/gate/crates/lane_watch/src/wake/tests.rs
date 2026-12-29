@@ -6,8 +6,8 @@ use std::cell::{Cell, RefCell};
 use std::path::Path;
 
 use crate::real::described;
-use l7r_gate_task_tree::told;
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_gate_task_tree::told;
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::{json, Value};
 
 use super::{dead, unserved, wait, wait_cli, Wait, DEAD, FIXUP_STALL_S, SETTLE_S, STALL_S};
@@ -280,7 +280,7 @@ fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took
                 &json!({"pid": 8, "why": "error: lane: batch 461-1: refused"}),
             );
             // the prompt hook shows the owed line first
-            let _ = l7r_lane::lane_wake::take_unread(c);
+            let _ = karo_lane::lane_wake::take_unread(c);
         }
     });
     let got = got.unwrap();
@@ -539,7 +539,7 @@ fn an_open_batch_or_a_make_lane_stop_over_the_hand_in_says_no_unserved_line() {
 }
 
 pub(super) fn git(repo: &Path, args: &[&str]) -> String {
-    let out = l7r_gate_core::spawn::output(
+    let out = karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(repo)
@@ -562,7 +562,7 @@ fn the_command_says_a_real_hand_in_no_runner_serves() {
     let sha = git(t.path(), &["rev-parse", "HEAD"]);
     let common = t.path().join(".git");
     assert!(waiting_on(&common).is_empty());
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &sha]);
+    git(t.path(), &["update-ref", "refs/karo/done/461-T12", &sha]);
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T04:00:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
     assert_eq!(waiting_on(&common).len(), 1);
@@ -614,11 +614,11 @@ fn a_later_hand_in_off_the_lane_still_supersedes_an_earlier_one_on_it() {
     )
     .unwrap();
     // the later one's ref stands: it waits, the earlier superseded
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &two]);
+    git(t.path(), &["update-ref", "refs/karo/done/461-T12", &two]);
     let waits: Vec<String> = waiting_on(&common).into_iter().map(|h| h.commit).collect();
     assert_eq!(waits, [two]);
     // carried by hand, its ref gone: off the lane, and the earlier one still superseded by it
-    git(t.path(), &["update-ref", "-d", "refs/l7r/done/461-T12"]);
+    git(t.path(), &["update-ref", "-d", "refs/karo/done/461-T12"]);
     assert!(waiting_on(&common).is_empty());
 }
 
@@ -687,14 +687,14 @@ fn the_live_wait_s_seams_each_answer() {
     let t = told::dir("lane-wake-live-seams");
     git(t.path(), &["init", "-q", "-b", "main"]);
     let common = t.path().join(".git");
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "489 T73's test",
         who: "test",
         utc: "2026-12-20T12:00:00Z",
     };
-    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let names = l7r_lane::pool_hold::run::parse("489 T73").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    karo_lane::tiers::set(t.path(), karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let names = karo_lane::pool_hold::run::parse("489 T73").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let reads = super::Reads {
         pick: &Vec::new,
         unheld: &Vec::new,
@@ -731,7 +731,7 @@ fn resident_mb() -> usize {
 // It is measured in a process of its own: in this one the other tests' memory counts too, and grew by tens of MB meanwhile (check-3907).
 #[test]
 fn a_sleep_gives_back_what_the_poll_freed() {
-    const ALONE: &str = "L7R_TEST_SLEEP_ALONE";
+    const ALONE: &str = "KARO_TEST_SLEEP_ALONE";
     if std::env::var_os(ALONE).is_none() {
         let name = "wake::tests::a_sleep_gives_back_what_the_poll_freed";
         let out = std::process::Command::new(std::env::current_exe().unwrap())
@@ -762,11 +762,11 @@ fn a_sleep_gives_back_what_the_poll_freed() {
 #[test]
 fn the_owed_lines_are_read_from_the_mark_on() {
     let t = told::dir("lane-wake-from-mark");
-    let d = l7r_text::names::lane_dir(t.path());
+    let d = karo_text::names::lane_dir(t.path());
     assert!(super::unread_owed(t.path()).is_empty());
     std::fs::create_dir_all(&d).unwrap();
     let owed = |n: usize| format!("{}\n", json!({"event": "owed", "line": n}));
-    let log = d.join(l7r_text::names::LANE_LOG);
+    let log = d.join(karo_text::names::LANE_LOG);
     std::fs::write(
         &log,
         format!("{}{}{}", owed(1), owed(2), owed(3).trim_end()),
@@ -777,7 +777,7 @@ fn the_owed_lines_are_read_from_the_mark_on() {
         owed.iter().filter_map(|l| l["line"].as_u64()).collect()
     };
     assert_eq!(said(), [1, 2]);
-    let mark = d.join(l7r_lane::lane_wake::MARK);
+    let mark = d.join(karo_lane::lane_wake::MARK);
     std::fs::write(&mark, owed(1).len().to_string()).unwrap();
     assert_eq!(said(), [2]);
     // a mark past the log's end reads it from its start

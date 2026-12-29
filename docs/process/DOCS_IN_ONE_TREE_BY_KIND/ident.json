@@ -63,7 +63,7 @@
           "by_hand": "the session: git ls-tree -r --name-only origin/develop .settings | grep -vcE '(CLAUDE|sheets/[a-z-]+)\\.md$|\\.toml$|status-line\\.jinja$|/knobs\\.json$|/pace\\.json$', 6 on 2026-12-27 before it landed and 1 after, the trials' log that S2195 moves, above 1 is a miss"
         },
         "unbroken": {
-          "by_hand": "the session: rows of l7r-lane/repairs.jsonl since the landing whose attempt log shows a check that could not read its list, 1 on 2026-12-27 before it landed (r746), above 0 is a miss",
+          "by_hand": "the session: rows of karo-lane/repairs.jsonl since the landing whose attempt log shows a check that could not read its list, 1 on 2026-12-27 before it landed (r746), above 0 is a miss",
           "ongoing": true
         },
         "used": {

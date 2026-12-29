@@ -3,7 +3,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use super::{held, held_in_push, listed, push_var, take, Wait, DIR_VAR, MOST_VAR};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // A project's list, made up.
 fn heavy() -> Vec<String> {
@@ -180,7 +180,7 @@ fn a_landing_s_longest_wait_alone_ends_a_wait() {
 fn a_landing_s_push_checks_end_their_wait_and_a_hand_in_s_do_not() {
     let read = |base: &'static str, most: &'static str, key: &str| {
         let var = |k: &str| match k {
-            "L7R_DELTA_BASE" => base.to_owned(),
+            "KARO_DELTA_BASE" => base.to_owned(),
             MOST_VAR => most.to_owned(),
             _ => "as it is".to_owned(),
         };

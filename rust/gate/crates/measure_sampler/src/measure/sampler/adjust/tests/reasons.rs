@@ -6,7 +6,7 @@ use serde_json::json;
 use super::super::{
     decide, decide_owed, owed_of, Adjuster, Owed, Reason, Seen, MEM_UP_S, PIDS_UP_S, QUIET_S,
 };
-use l7r_lane::builder_auto;
+use karo_lane::builder_auto;
 
 // Another container, busy.
 fn other() -> Vec<(String, f64, f64)> {
@@ -36,7 +36,7 @@ fn a_step_an_older_record_owes_the_host_s_io_or_the_slot_waits_comes_back_once_a
     let at0: u64 = 1_796_217_321;
     let why = "build-slot waits over 3 min a tree-hour for 10 min (4.5 now)";
     for owed in [json!({"slot": 1, "host": 2}), json!(null)] {
-        let dir = l7r_os::tempdir::TempDir::new("adjust-reasons");
+        let dir = karo_os::tempdir::TempDir::new("adjust-reasons");
         let common = dir.join("git");
         std::fs::create_dir_all(&common).unwrap();
         std::fs::write(

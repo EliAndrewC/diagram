@@ -56,7 +56,7 @@ pub fn shards(log: &str) -> Vec<(String, f64)> {
         .collect()
 }
 
-// The suite a shard belongs to: `l7r-gate.sh.3` is `l7r-gate.sh`'s third shard, `entry-gate.sh` a suite run whole.
+// The suite a shard belongs to: `karo-gate.sh.3` is `karo-gate.sh`'s third shard, `entry-gate.sh` a suite run whole.
 #[must_use]
 pub fn suite_of(shard: &str) -> &str {
     match shard.rsplit_once('.') {

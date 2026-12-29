@@ -8,21 +8,21 @@ use serde_json::json;
 use super::super::judge;
 use super::super::tests::{p, refused, world};
 use super::text;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::git;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::git;
 
-use l7r_text::settings_file::SWITCHES;
+use karo_text::settings_file::SWITCHES;
 
 // The project's table of time budgets, as its settings name it.
 fn budgets() -> &'static str {
-    l7r_paths::guard_files::places().last().unwrap()
+    karo_paths::guard_files::places().last().unwrap()
 }
 
 const SOURCE: &str = "rust/guard/shared/held_git/src/state.rs";
 
 // A world whose guard source, Makefile, switches and an ordinary file are committed.
-fn committed(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn committed(tag: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let d = world(tag);
     for f in [SOURCE, SWITCHES, budgets(), "scripts/plain.sh"] {
         std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
@@ -86,16 +86,16 @@ fn call(d: &Path, cmd: &str, writes: &[&str]) -> Vec<Answer> {
 
 // The command of 491 T56, 2026-12-24T13:12:48Z, cut to one of its writes, its tree one that is not there: the shell route passed it, its path built from variables. It reads
 // such a join since S2099, so the path is made here by `%`, which it does not read.
-const RECORDED: &str = "cat > /tmp/491-t56-edit4.py <<'E'\nR='/diagram/.worktrees/b0/rust/'\nH='%sguard/shared/held_git/src/' % R\ndef sub(f,a,b,n=1):\n    s=open(f).read(); assert s.count(a)==n,(f,a,s.count(a)); open(f,'w').write(s.replace(a,b))\nsub(H+'state.rs','old','new')\nE\npython3 /tmp/491-t56-edit4.py";
+const RECORDED: &str = "cat > /tmp/491-t56-edit4.py <<'E'\nR='/karo/.worktrees/b0/rust/'\nH='%sguard/shared/held_git/src/' % R\ndef sub(f,a,b,n=1):\n    s=open(f).read(); assert s.count(a)==n,(f,a,s.count(a)); open(f,'w').write(s.replace(a,b))\nsub(H+'state.rs','old','new')\nE\npython3 /tmp/491-t56-edit4.py";
 
 // Catches a script's write of a guard file that no reading of the command saw, passed with no word.
 #[test]
 fn a_guard_file_a_script_changed_with_no_reason_is_told_after_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-told");
     assert_eq!(
-        crate::guards::make_only_hooks::classify_at(RECORDED, "/diagram"),
+        crate::guards::make_only_hooks::classify_at(RECORDED, "/karo"),
         "ok"
     );
     assert!(refused(&call(&d, RECORDED, &[SOURCE]), &p(&d, SOURCE)));
@@ -121,7 +121,7 @@ fn a_guard_file_a_script_changed_with_no_reason_is_told_after_it() {
 // Catches a reason already given being asked for again, and the Makefile passed on a comment it does not take.
 #[test]
 fn a_reason_in_the_command_or_a_permit_passes_a_script() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
     let d = committed("after-reason");
@@ -136,7 +136,7 @@ fn a_reason_in_the_command_or_a_permit_passes_a_script() {
     assert!(refused(&both, &p(&d, "Makefile")));
     assert!(!refused(&both, &p(&d, SOURCE)));
     let row = json!({"file": p(&d, SOURCE), "reason": "a live one", "at": 900.0});
-    std::fs::write(d.join(".git/l7r-guard-permits.jsonl"), format!("{row}\n")).unwrap();
+    std::fs::write(d.join(".git/karo-guard-permits.jsonl"), format!("{row}\n")).unwrap();
     write(&d, "Makefile", "all:\n", 0);
     assert!(call(&d, "python3 /tmp/e.py", &[SOURCE]).is_empty());
 }
@@ -144,7 +144,7 @@ fn a_reason_in_the_command_or_a_permit_passes_a_script() {
 // Catches a script blamed for what it did not do to a guard file.
 #[test]
 fn a_file_the_script_did_not_change_is_not_told() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-free");
     let run = "python3 /tmp/e.py";
@@ -183,10 +183,10 @@ const SWEEP: &str = "F=$(git grep -l 'docs/settings' -- rust scripts clippy.toml
 // Catches a guard file rewritten by a sweep that names none, passed with no word; and a sweep over other files told of.
 #[test]
 fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-sweep");
-    let route = crate::guards::make_only_hooks::classify_at(SWEEP, "/diagram");
+    let route = crate::guards::make_only_hooks::classify_at(SWEEP, "/karo");
     assert_eq!(route, "ok");
     assert!(call(&d, SWEEP, &["scripts/plain.sh"]).is_empty());
     assert!(refused(&call(&d, SWEEP, &["Makefile"]), &p(&d, "Makefile")));
@@ -198,7 +198,7 @@ fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
 // Catches a guard file that an unpacked archive or a patch put in place passed with no word, though the archive gave it its old date.
 #[test]
 fn a_guard_file_an_archive_or_a_patch_holds_is_told_after_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-archive");
     for cmd in ["tar -xf /x/a.tar", "unzip /x/a.zip", "git apply /x/p"] {
@@ -232,7 +232,7 @@ fn the_message_names_five_files_and_counts_a_long_rest() {
 // message gives its reason, laid to the script.
 #[test]
 fn a_guard_file_deleted_or_committed_by_the_command_is_told() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-gone");
     let run = "python3 /tmp/e.py";
@@ -259,10 +259,10 @@ fn a_guard_file_deleted_or_committed_by_the_command_is_told() {
 // Catches a script's write in a tree that the command moves into, or that its script names, passed since it started in another.
 #[test]
 fn a_tree_the_command_or_its_script_names_is_looked_at() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let (d, other) = (committed("after-here"), committed("after-there"));
-    l7r_text::env::set("CLONE_MAIN", other.parent().unwrap());
+    karo_text::env::set("CLONE_MAIN", other.parent().unwrap());
     let there = other.to_string_lossy();
     let change = |body: &'static str| {
         let other = &other;
@@ -288,7 +288,7 @@ fn a_tree_the_command_or_its_script_names_is_looked_at() {
 // only from the file a script left. A safe form, a command that writes no Makefile and one that only prints such a line pass.
 #[test]
 fn a_shell_write_of_a_recipe_comment_that_would_run_is_refused() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts RECIPE_COMMENT_NEVER_RUNS.shell_write_read.
     let d = committed("after-comment");
     let runs = "\t: \"see `make b`\"";

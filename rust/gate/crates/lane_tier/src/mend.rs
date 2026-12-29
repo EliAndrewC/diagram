@@ -5,16 +5,16 @@
 // know of them. The one that was missed twice on 2026-12-28 is the second: the checks run by the tools as `develop` has them, so a mend of
 // a tool, or of a list built into one, changes nothing for the next batch while it waits on `staging`.
 //
-// With them it writes the mend on the owed list (`l7r_lane::owed_due::mend`). Promotion's runner closes it at the first move of `develop`
+// With them it writes the mend on the owed list (`karo_lane::owed_due::mend`). Promotion's runner closes it at the first move of `develop`
 // that holds it ([`passed`]), or where it was ejected.
 //
 // PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::branches::{self, short, DEVELOP, STAGING};
-use l7r_lane::owed_due::mend::{self, Mend, PAGE};
+use karo_gate_core::Reply;
+use karo_gate_land_base::branches::{self, short, DEVELOP, STAGING};
+use karo_lane::owed_due::mend::{self, Mend, PAGE};
 use serde_json::Value;
 
 use crate::git::git;
@@ -172,7 +172,7 @@ fn asked(cwd: &Path, log: &[Value], commit: &str, batches: &[String]) -> Result<
 fn unanswered(text: &str) -> Vec<String> {
     let given = |n: &String| {
         let mut said = text.lines().filter_map(|l| l.trim().strip_prefix(n));
-        said.any(|a| l7r_base::escape::enough(a.trim()))
+        said.any(|a| karo_base::escape::enough(a.trim()))
     };
     let all = (1..=QUESTIONS.len()).map(|n| format!("{n}."));
     all.filter(|n| !given(n)).collect()
@@ -193,9 +193,9 @@ pub fn passed(common: &Path, tree: &Path, id: &str, to: &str, now: u64) -> Resul
         let on = git(tree, &["merge-base", "--is-ancestor", &commit, to]).is_some();
         let copied = || {
             let one = std::slice::from_ref(&commit);
-            !l7r_gate_task_base::held::held_by(tree, to, one).is_empty()
+            !karo_gate_task_base::held::held_by(tree, to, one).is_empty()
         };
-        let why = if l7r_lane::lane_log::ejected(&commit, &log) {
+        let why = if karo_lane::lane_log::ejected(&commit, &log) {
             "no mend: it was ejected from staging".to_owned()
         } else if on || copied() {
             format!("fixed: {id} passed with it")

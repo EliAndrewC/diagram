@@ -2,7 +2,7 @@
 // time clears the refusal. A builder started for the task begins the count again. Also what tells the watchdog that the runner
 // hands out the list, or is making a brief now.
 
-use l7r_lane::lane_wake::take_unread_split;
+use karo_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
 use super::super::tests::{moves_named, run_list};
@@ -74,7 +74,7 @@ fn a_task_s_refusals_are_counted_from_its_last_builder_under_the_standing_list()
     lines.push(mv("2026-12-19T19:10:00Z", REFUSED, "497 T16", "r", "first"));
     let mut told = mv("2026-12-19T19:20:00Z", REFUSED, "497 T16", "r", "second");
     told[TOLD] = json!(true);
-    let since = l7r_os::iso::parse("2026-12-19T19:10:00Z").unwrap();
+    let since = karo_os::iso::parse("2026-12-19T19:10:00Z").unwrap();
     let want = |said: &str, told: bool| Standing {
         since,
         said: said.to_owned(),
@@ -99,29 +99,29 @@ fn the_runner_hands_out_only_with_its_knob_and_its_process() {
     let (t, common) = repo("t16-hands-out");
     t.real_locks();
     run_list(&common, &["497 T16"], "2026-12-19T19:00:00Z");
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let path = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
-    let held = l7r_os::tool::flock_within(&path, 1.0).unwrap().unwrap();
+    let path = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let held = karo_os::tool::flock_within(&path, 1.0).unwrap().unwrap();
     // the knob at the session's, its default
     assert_eq!(hands_out(&common), None);
-    l7r_lane::tiers::set(
+    karo_lane::tiers::set(
         t.path(),
-        l7r_lane::tiers::RUN_DISPATCH,
+        karo_lane::tiers::RUN_DISPATCH,
         "runner",
         super::super::tests::BY,
     )
     .unwrap();
     assert_eq!(hands_out(&common).unwrap().tasks, ["497 T16"]);
     // the runner stopped
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     assert_eq!(hands_out(&common), None);
     // no list standing: the ranking, under the list's stand-in, and that only while the runner lives
-    l7r_lane::pool_hold::run::clear(&common).unwrap();
+    karo_lane::pool_hold::run::clear(&common).unwrap();
     assert_eq!(hands_out(&common), None);
-    assert!(l7r_os::tool::flock(&held, "-n"));
+    assert!(karo_os::tool::flock(&held, "-n"));
     assert!(hands_out(&common).unwrap().stands_in());
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
@@ -135,7 +135,7 @@ fn a_brief_under_way_is_a_fresh_lock_held() {
     };
     // no brief ever made
     assert!(!briefing(&common, now(), 600.0));
-    let under = l7r_gate_task_base::run_held::briefing(&common, "497 T16", 7);
+    let under = karo_gate_task_base::run_held::briefing(&common, "497 T16", 7);
     assert!(briefing(&common, now(), 600.0));
     // one taken longer ago than the bound hangs
     assert!(!briefing(&common, now() + 601.0, 600.0));
@@ -170,7 +170,7 @@ fn a_refusal_no_time_clears_is_said_at_once_and_passed_over_until_the_heads_move
     // an hour on it is held back still, till the heads move
     let held = |heads: &str| {
         let lines = crate::log::read(&common);
-        let hour = l7r_os::iso::parse("2026-12-20T16:36:43Z").unwrap();
+        let hour = karo_os::iso::parse("2026-12-20T16:36:43Z").unwrap();
         held_back(&lines, run, hour, 60.0, heads)
     };
     assert_eq!(held(&heads(&common)), ["494 T98"]);

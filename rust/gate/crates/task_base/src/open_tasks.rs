@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_records::features::task_view;
-use l7r_records::features::tasks::{joined, listed_in, OPEN};
+use karo_records::features::task_view;
+use karo_records::features::tasks::{joined, listed_in, OPEN};
 
 // The `tasks.md` of feature directory `d` as it stands; "" where it has none, as the standalone tasks' home.
 fn list(d: &Path) -> Result<String, String> {

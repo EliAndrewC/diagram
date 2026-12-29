@@ -1,7 +1,7 @@
 // A landing of two features, one hand-in naming an open task beside two its feature already ticked: the ticked ones are dropped,
 // and the hand-in's change lands rather than being ejected whole.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::{groups, ticked::drop_ticked, Group};
 use super::{fx, has, tasks, Fx, NOTE, PLAN, PLAN_SHA};
@@ -12,13 +12,13 @@ fn lane_43(tag: &str) -> Fx {
     put(&fx.root, "specs/open/features/450-y/plan.md", PLAN);
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    l7r_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
+    karo_gate_core::ci::fixtures::tasks(
         &fx.root,
         "specs/open/features/450-y",
         &["T1 one", "T2 two"],
     );
-    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/450-y", &["T3 three"]);
+    karo_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/450-y", &["T3 three"]);
     put(
         &fx.root,
         "specs/open/features/450-y/tasks-done.md",
@@ -38,7 +38,7 @@ fn of(fx: &Fx, pairs: &[(&str, &[&str])]) -> Vec<Group> {
             (
                 (*f).to_owned(),
                 tasks(t),
-                l7r_gate_task_base::place::spec_dir(&fx.root, f).unwrap(),
+                karo_gate_task_base::place::spec_dir(&fx.root, f).unwrap(),
             )
         })
         .collect();
@@ -101,7 +101,7 @@ fn a_hand_landing_whose_every_task_is_ticked_lands_tickless() {
 #[test]
 fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
     let mut fx = lane_43("ticked-all-lane");
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
     let (kept, notes) = drop_ticked(&one, None);
     assert_eq!(kept.len(), 1);
@@ -128,8 +128,8 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     put(&fx.root, "specs/open/features/450-y/plan.md", PLAN);
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    l7r_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T1 one"]);
+    karo_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T1 one"]);
     put(
         &fx.root,
         "specs/open/features/450-y/archive/index.json",
@@ -148,7 +148,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
         .root
         .join("specs/open/features/450-y/tasks-done.md")
         .exists());
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
     let (kept, notes) = drop_ticked(&one, None);
     assert!(kept[0].tasks.is_empty(), "{kept:?}");
@@ -221,7 +221,7 @@ fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() 
         &[
             "rm",
             "-q",
-            &l7r_gate_core::ci::fixtures::task_file("specs/open/features/449-x", "T1"),
+            &karo_gate_core::ci::fixtures::task_file("specs/open/features/449-x", "T1"),
         ],
     );
     put(
@@ -249,8 +249,8 @@ fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() 
     );
     git(&fx.root, &["commit", "-qam", "449 T1's stub"]);
     let line = serde_json::json!({"event": "batch", "batch": "449-1", "mode": "snapshot", "changes": [], "snapshot": snap});
-    put(&fx.root, ".git/l7r-lane/lane.jsonl", &format!("{line}\n"));
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
+    put(&fx.root, ".git/karo-lane/lane.jsonl", &format!("{line}\n"));
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("KARO_LANE_BATCH", "449-1")]);
     let rc = fx.land.land(
         &fx.root.join("specs/open/features/449-x"),
         &tasks(&["T1"]),

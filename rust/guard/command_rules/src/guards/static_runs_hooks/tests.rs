@@ -9,18 +9,18 @@ use super::{
     answer, crates_of, delta_crates, judge, order, refusal, rows, runs, stamp, Said,
     STATIC_RUNS_A_TASK,
 };
-use l7r_event_log::guards::event_log_hooks;
-use l7r_hooks::protocol::{run, Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::git;
+use karo_event_log::guards::event_log_hooks;
+use karo_hooks::protocol::{run, Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::git;
 
 const F: &str = "451-x";
 
 // A clone with a feature's directory, its `feature.json`, `task-starts.jsonl` holding `starts` and its log holding `lines`.
 fn clone(tag: &str, starts: &[(&str, &str)], lines: &[Value]) -> TempDir {
     let d = TempDir::new(&format!("guard-static-{tag}"));
-    std::fs::create_dir_all(d.join(".git/l7r-events")).unwrap();
+    std::fs::create_dir_all(d.join(".git/karo-events")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features").join(F)).unwrap();
     std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
@@ -44,7 +44,7 @@ fn jsonl(lines: &[Value]) -> String {
 
 fn write_log(d: &Path, lines: &[Value]) {
     std::fs::write(
-        d.join(".git/l7r-events").join(format!("{F}.jsonl")),
+        d.join(".git/karo-events").join(format!("{F}.jsonl")),
         jsonl(lines),
     )
     .unwrap();
@@ -403,14 +403,14 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
 // Asserts STATIC_RUNS_PER_TASK.reached_runs_counted.
 #[test]
 fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = clone(
         "chain",
         &[("T06", "2026-11-20T10:00:00Z")],
         &two_runs()[..2],
     );
     // the event log's line written first, then this guard's answer - each with no environment of the process's, which a session's
-    // exported `L7R_FEATURE_DIRECTORY` or `L7R_EVENTS_DIR` would otherwise turn
+    // exported `KARO_FEATURE_DIRECTORY` or `KARO_EVENTS_DIR` would otherwise turn
     let call = |dir: &Path, cmd: &str, id: &str| {
         let mut e = Event {
             name: "PreToolUse".to_owned(),
@@ -431,7 +431,7 @@ fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
     // one run, and the call's own line, which the event log has just written
     assert!(passed(&call(&d, "make static", "toolu_x")));
     let own =
-        std::fs::read_to_string(d.join(".git/l7r-events").join(format!("{F}.jsonl"))).unwrap();
+        std::fs::read_to_string(d.join(".git/karo-events").join(format!("{F}.jsonl"))).unwrap();
     assert!(own.contains("toolu_x"));
     write_log(&d, &two_runs());
     assert!(
@@ -454,7 +454,7 @@ fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
     assert_eq!(run(&mut e, &[super::GUARD]).code, 0);
     let bash = [
         crate::guards::gate_hooks::GUARD,
-        l7r_guard_run_state::guards::measure_hooks::GUARD,
+        karo_guard_run_state::guards::measure_hooks::GUARD,
         crate::guards::no_poll_hooks::GUARD,
         crate::guards::make_only_hooks::GUARD,
         crate::guards::shell_check_hooks::GUARD,
@@ -605,7 +605,7 @@ fn a_closing_checks_run_is_a_static_run_and_a_call_of_it_is_counted() {
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_recorded() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = clone("order", &[("T06", "2026-11-20T10:00:00Z")], &[]);
     let path = d.join("rust/guard/src/x.rs").to_string_lossy().into_owned();
     write_log(
@@ -648,7 +648,7 @@ fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_re
 // Asserts STATIC_RUNS_PER_TASK.bare_closing_refused.
 #[test]
 fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = clone("bare", &[("T06", "2026-11-20T10:00:00Z")], &[]);
     let at = |cmd: &str| {
         let e = Event {
@@ -694,7 +694,7 @@ fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
 // Asserts STATIC_RUNS_PER_TASK.foreground_closing_refused.
 #[test]
 fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let at = |v: Value| {
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -840,7 +840,7 @@ fn an_unstart_and_a_new_start_restart_no_count() {
 // Asserts STATIC_RUNS_PER_TASK.closing_order_told.
 #[test]
 fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = clone("headless", &[("T06", "2026-11-20T10:00:00Z")], &[]);
     let brief = format!(
         "BUILDER-BRIEF 451 T06 KIND=fixup JOBS=1 TREE={}\nSTOP POINT (fixup)",
@@ -858,7 +858,7 @@ fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
             json!({"t": "2026-11-20T10:01:00.000Z", "ev": "PostToolUse", "tool": "Edit", "id": "e1", "sid": "h1", "path": path}),
         ],
     );
-    let lane = |k: &str| (k == "L7R_LANE_AGENT").then(|| "lane-9".to_owned());
+    let lane = |k: &str| (k == "KARO_LANE_AGENT").then(|| "lane-9".to_owned());
     let at = |mut v: Value, env: &dyn Fn(&str) -> Option<String>| {
         v["session_id"] = json!("h1");
         v["transcript_path"] = json!(d.join("s.jsonl").to_string_lossy());
@@ -886,20 +886,20 @@ fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
 // The delta on the real git, whose work-tree diff writes a stale index back.
 mod e2e {
     use super::delta_crates;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // An entry whose stat data alone is stale: the delta's read leaves the tree's index as it was.
     #[test]
     fn the_delta_s_read_leaves_a_stale_index_as_it_was() {
         let d = TempDir::new("guard-static-index");
         std::fs::write(d.join("docs.md"), "").unwrap();
-        let git = |args: &[&str]| assert!(l7r_os::tool::ask(&d, "git", args, "").ok(), "{args:?}");
+        let git = |args: &[&str]| assert!(karo_os::tool::ask(&d, "git", args, "").ok(), "{args:?}");
         git(&["init", "-q"]);
         git(&["add", "docs.md"]);
         let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
         git(&[&who[..], &["commit", "-qm", "base"]].concat());
         git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
-        l7r_os::tool::stale(&d.join("docs.md"));
+        karo_os::tool::stale(&d.join("docs.md"));
         let index = || std::fs::read(d.join(".git/index")).unwrap();
         let before = index();
         assert_eq!(delta_crates(&d), Vec::<String>::new());
@@ -910,7 +910,7 @@ mod e2e {
 // The places in `lines` of the rows the reader `rows` holds of a log of them.
 fn held(tag: &str, lines: &[Value], rows: &dyn Fn(&Path) -> Vec<Value>) -> Vec<usize> {
     let d = clone(tag, &[], lines);
-    let kept = rows(&d.join(".git/l7r-events").join(format!("{F}.jsonl")));
+    let kept = rows(&d.join(".git/karo-events").join(format!("{F}.jsonl")));
     let at = |row: &Value| lines.iter().position(|l| l == row).unwrap();
     kept.iter().map(at).collect()
 }

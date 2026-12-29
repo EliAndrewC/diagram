@@ -1,7 +1,7 @@
-// `l7r-gate own-split`: a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's, from a world,
+// `karo-gate own-split`: a bundle's own uncommitted files, a file no task's line names, a sectioned file and another task's, from a world,
 // and its command line over a real repository.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{cli, split, World};
 use crate::tests::{held_repo, root_of};
@@ -60,7 +60,7 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
             ),
             ("461-x".to_owned(), mine),
         ],
-        now: l7r_os::iso::parse(NOW).unwrap(),
+        now: karo_os::iso::parse(NOW).unwrap(),
     };
     assert_eq!(
         split(&w, "T1,T3"),
@@ -74,7 +74,7 @@ fn the_command_reads_the_clone_and_prints_its_split() {
     assert_eq!(
         (
             usage.code,
-            usage.stderr.starts_with("usage: l7r-gate own-split")
+            usage.stderr.starts_with("usage: karo-gate own-split")
         ),
         (2, true)
     );

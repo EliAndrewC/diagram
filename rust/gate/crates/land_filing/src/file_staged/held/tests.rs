@@ -1,11 +1,11 @@
 // The held-back reading's own failure paths and a delta that removes a feature directory.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, scratch, settings_moved};
+use karo_gate_core::ci::fixtures::{commit, git, put, scratch, settings_moved};
 
 use crate::held::bare as repo;
 
-use l7r_records::features::archive::size_row::BASELINE;
-use l7r_text::settings_dir::others;
+use karo_records::features::archive::size_row::BASELINE;
+use karo_text::settings_dir::others;
 
 use super::super::super::unfinished::asked;
 use super::{held, stood_at, without, write_at, written_before, Held};
@@ -90,17 +90,17 @@ fn a_feature_directory_the_delta_removes_holds_nothing_back() {
 fn filed_then_handed_in(
     tag: &str,
     hand_in: (&str, &str),
-) -> (l7r_os::tempdir::TempDir, [String; 3]) {
+) -> (karo_os::tempdir::TempDir, [String; 3]) {
     let dir = repo(tag);
     commit(&dir, "rust/a.rs", "fn a() {}\n");
     let tip = git(&dir, &["rev-parse", "HEAD"]);
     put(&dir, "specs/open/features/9-a/draft.md", "# Draft\n");
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/8-b", &["T1 filed"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/8-b", &["T1 filed"]);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "c"]);
     let head = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["checkout", "-q", "--detach", &tip]);
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/8-b", &["T1 filed"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/8-b", &["T1 filed"]);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "c"]);
     let own = git(&dir, &["rev-parse", "HEAD"]);

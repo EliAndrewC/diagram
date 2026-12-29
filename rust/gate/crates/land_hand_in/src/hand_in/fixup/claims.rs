@@ -34,7 +34,7 @@ pub(super) fn claimed(message: &str) -> Vec<String> {
 // The task id `word` opens with (`T36` of `T36's`), where it is one, its letter with it (`T36a`).
 fn task(word: &str) -> Option<&str> {
     let id = word.split(|c: char| !c.is_ascii_alphanumeric()).next()?;
-    l7r_text::py_text::is_task(id).then_some(id)
+    karo_text::py_text::is_task(id).then_some(id)
 }
 
 // The refusal of a fix-up whose `message` claims a task closed, its re-run `again`; none where it claims none.

@@ -1,17 +1,17 @@
-// The saved-page cache, keyed by URL: `page-cache/<h2>/<h>/` in the mirror's tooling home (`l7r_os::tooling_home`), `<h>` the SHA-256 of
+// The saved-page cache, keyed by URL: `page-cache/<h2>/<h>/` in the mirror's tooling home (`karo_os::tooling_home`), `<h>` the SHA-256 of
 // the normalized URL and `<h2>` its first two characters. An entry holds the page's visible text as fetched (`text.txt`), its saved form in
 // parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`.
 //
 // [`CachedPages`] asks the cache first, stores what it fetches, and reads the archive behind a page that cannot be read. The ledger of what
-// was read is `l7r_maps_record::consulted`.
+// was read is `karo_maps_record::consulted`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_maps_record::consulted::{self, norm};
-use l7r_text::py_text::{strip, SPACE_CLASS};
-use l7r_text::pyjson::{dumps, loads, py_str, truthy};
+use karo_maps_record::consulted::{self, norm};
+use karo_text::py_text::{strip, SPACE_CLASS};
+use karo_text::pyjson::{dumps, loads, py_str, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::verbatim::fetch::{Got, Pages};
@@ -48,7 +48,7 @@ pub fn bot_check(text: &str) -> bool {
     text.chars().count() <= BOT_CHECK_MAX && BOT_CHECK.is_match(text).unwrap_or(false)
 }
 
-fn fault(f: l7r_maps_record::blocked::Fault) -> Error {
+fn fault(f: karo_maps_record::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
@@ -122,7 +122,7 @@ pub fn parts(text: &str, size: usize) -> Vec<String> {
 // Where a URL's page is kept.
 #[must_use]
 pub fn entry_dir(home: &Path, url: &str) -> PathBuf {
-    let h = l7r_base::sha256::hex(norm(url).as_bytes());
+    let h = karo_base::sha256::hex(norm(url).as_bytes());
     home.join(CACHE).join(&h[..2]).join(h)
 }
 
@@ -187,7 +187,7 @@ pub fn cached(home: &Path, url: &str, max_age_days: f64, exact: bool) -> Result<
     let stamp = fetched
         .as_str()
         .ok_or_else(|| Error::new("TypeError", "fromisoformat: argument must be str"))?;
-    let (at, zone) = l7r_os::iso::moment(stamp)
+    let (at, zone) = karo_os::iso::moment(stamp)
         .ok_or_else(|| Error::new("ValueError", format!("Invalid isoformat string: '{stamp}'")))?;
     let zone = zone.ok_or_else(|| {
         Error::new(
@@ -313,7 +313,7 @@ pub fn refresh_wanted() -> bool {
 // served one first: a quotation may stand in either.
 #[must_use]
 pub fn archived_text(url: &str, manifest_root: &Path, store: &Path) -> Option<(String, String)> {
-    let uid = l7r_base::cited_url::url_id(url);
+    let uid = karo_base::cited_url::url_id(url);
     let row = std::fs::read(
         manifest_root
             .join("research/archive")
@@ -323,7 +323,7 @@ pub fn archived_text(url: &str, manifest_root: &Path, store: &Path) -> Option<(S
     .ok()?;
     let row = loads(&String::from_utf8(row).ok()?).ok()?;
     let path = row.get("path")?.as_str()?;
-    let texts: Vec<String> = l7r_base::cited_url::held_texts(&store.join(path))
+    let texts: Vec<String> = karo_base::cited_url::held_texts(&store.join(path))
         .iter()
         .filter_map(|at| std::fs::read(at).ok())
         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
@@ -396,11 +396,11 @@ impl CachedPages {
     // The blocked list or the cache unreadable, a store that failed, or a URL `urlsplit` refuses.
     pub fn get(&mut self, url: &str) -> Result<Got> {
         // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
-        let rules = l7r_maps_record::blocked::domains(&self.record_dir).map_err(fault)?;
-        if let Some(rule) = l7r_maps_record::blocked::blocked(url, &rules) {
+        let rules = karo_maps_record::blocked::domains(&self.record_dir).map_err(fault)?;
+        if let Some(rule) = karo_maps_record::blocked::blocked(url, &rules) {
             let mut got = Got::state(
                 "UNFETCHABLE",
-                &l7r_maps_record::blocked::refusal(url, rule, "a fetch"),
+                &karo_maps_record::blocked::refusal(url, rule, "a fetch"),
             );
             got.blocked = true;
             return Ok(got);

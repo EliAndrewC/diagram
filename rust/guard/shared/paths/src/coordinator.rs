@@ -16,7 +16,7 @@ pub const PATHSPECS: &[&str] = &[
     ":(glob)specs/**/tasks/*.md",
     ":(glob)specs/**/request/*.md",
     ":(glob)specs/*/standalone-tasks/S*.md",
-    l7r_text::logs_dir::LEDGER,
+    karo_text::logs_dir::LEDGER,
     ":(glob)docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/*/citation-trials/*.md",
     "docs/process/reviewer-notes",
     "docs/process/reviewer-notes.md",
@@ -32,15 +32,15 @@ pub const PATHSPECS: &[&str] = &[
 #[must_use]
 pub fn kept(parts: &[&str]) -> bool {
     // a feature's file is known by its place in the feature, wherever the feature's directory stands
-    let path = l7r_records::features::spec_dir::as_today(&parts.join("/"));
-    let path = l7r_text::settings_dir::named(&path);
-    let path = l7r_text::logs_dir::today(&path);
+    let path = karo_records::features::spec_dir::as_today(&parts.join("/"));
+    let path = karo_text::settings_dir::named(&path);
+    let path = karo_text::logs_dir::today(&path);
     let parts: Vec<&str> = path.split('/').collect();
     let parts = &parts[..];
     match parts {
         // the review ledger's month files
         [".tooling", "logs", "review-ledger", name] => {
-            l7r_records::ledger::folder::part(name).is_some()
+            karo_records::ledger::folder::part(name).is_some()
         }
         // the reviewer notes' parts
         ["docs", "process", "reviewer-notes", name] => numbered(name, "part-"),
@@ -157,7 +157,7 @@ mod tests {
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn git_finds_every_kind_of_kept_file_by_the_pathspecs() {
-        let t = l7r_os::tempdir::TempDir::new("coordinator-pathspecs");
+        let t = karo_os::tempdir::TempDir::new("coordinator-pathspecs");
         let git = |args: &[&str]| {
             let mut run = std::process::Command::new("git");
             let ran = run.arg("-C").arg(t.path()).args(args).output().unwrap();

@@ -8,7 +8,7 @@
 // No run says so where two changes bring one red, where the cure or a later change needs the red change's code, or where a revert does
 // not apply. Then no change is charged, and the red is filed as the hand-ins' (`hand_ins.rs`'s `untold`).
 
-use l7r_gate_land_carry::eject_revert::alone::alone;
+use karo_gate_land_carry::eject_revert::alone::alone;
 
 use super::{
     apply_revert, attempt_of, cases, ejectable, git, prefix, rooted, within, End, Ran, Run, Snap,

@@ -1,6 +1,6 @@
 // A feature's directory put in the folder of its state, on a scratch repository.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::*;
 
@@ -15,7 +15,7 @@ pub(super) fn put(t: &TempDir, rel: &str, text: &str) {
 }
 
 pub(super) fn git(t: &TempDir, words: &[&str]) -> String {
-    let done = l7r_os::testkit::git::run(&t.path().to_string_lossy(), words);
+    let done = karo_os::testkit::git::run(&t.path().to_string_lossy(), words);
     assert!(done.ok(), "{words:?}");
     done.out
 }
@@ -24,7 +24,7 @@ pub(super) fn git(t: &TempDir, words: &[&str]) -> String {
 pub(super) fn tree(home: &str, mark: &str) -> TempDir {
     let t = TempDir::new("shelf");
     put(&t, &format!("{home}/spec.md"), "# X\n\n**Status**: Open\n");
-    l7r_os::testkit::tasks::put(&t.join(&home), &format!("- [{mark}] T01 a task\n"));
+    karo_os::testkit::tasks::put(&t.join(&home), &format!("- [{mark}] T01 a task\n"));
     git(&t, &["init", "-q", "-b", "main"]);
     git(&t, &["add", "."]);
     git(
@@ -64,7 +64,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
     let covered = || std::fs::read_to_string(t.path().join(COVERAGE)).unwrap();
     let held = || std::fs::read_to_string(t.path().join(baseline)).unwrap();
     assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(Vec::new()));
-    l7r_os::testkit::tasks::put(&t.join(OPEN), "- [x] T01 a task\n");
+    karo_os::testkit::tasks::put(&t.join(OPEN), "- [x] T01 a task\n");
     let said = format!("{NAME} is closed, so moved to specs/closed/features/");
     assert_eq!(settle_uncommitted(t.path()), Ok(vec![said]));
     assert!(!t.path().join(OPEN).exists());
@@ -78,7 +78,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
         assert!(now.contains(&format!("{home}/spec.md")), "{now}");
     }
     let tasks = format!("{CLOSED}/tasks/F498.T02.md");
-    l7r_os::testkit::tasks::put(&t.join(CLOSED), "- [x] T01 a task\n- [ ] T02 another\n");
+    karo_os::testkit::tasks::put(&t.join(CLOSED), "- [x] T01 a task\n- [ ] T02 another\n");
     let said = format!("{NAME} is open, so moved to specs/open/features/");
     assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(vec![said]));
     assert!(t.path().join(OPEN).join("spec.md").is_file());
@@ -88,7 +88,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
     // a line that is no row stays as it is
     let odd = format!("not a row: {OPEN}/plan.md\n");
     put(&t, baseline, &odd);
-    l7r_os::testkit::tasks::put(&t.join(OPEN), "- [x] T01 a task\n");
+    karo_os::testkit::tasks::put(&t.join(OPEN), "- [x] T01 a task\n");
     assert_eq!(settle_uncommitted(t.path()).unwrap().len(), 1);
     assert_eq!(held(), odd);
 }

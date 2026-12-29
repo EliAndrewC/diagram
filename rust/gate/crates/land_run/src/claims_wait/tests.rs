@@ -1,6 +1,6 @@
 // The claims wait: what waiting cannot cure, the carries filed while it waits, the wait's bound.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::tests::{fx, key, tool, Stepped};
 use super::{claims_cure, claims_route, claims_stop_line};

@@ -5,15 +5,15 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, task_text, tasks, tick};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put, task_file, task_text, tasks, tick};
+use karo_os::tempdir::TempDir;
 
 use super::super::branches::STAGING;
 use super::super::take_main::TAKE_TRIES;
 use super::{file, file_from};
 use crate::held::repo;
-use l7r_gate_land_base::testkit::TASKS;
-use l7r_gate_task_base::testkit::quiet_census;
+use karo_gate_land_base::testkit::TASKS;
+use karo_gate_task_base::testkit::quiet_census;
 
 mod own_paths;
 pub(super) use own_paths::SPEC_MD;
@@ -44,14 +44,14 @@ impl World {
 
     // The same on the real git, for a test whose clone runs a hook.
     fn on_git(tag: &str, knob: &str) -> Self {
-        Self::of(l7r_gate_land_base::testkit::repo(tag), knob)
+        Self::of(karo_gate_land_base::testkit::repo(tag), knob)
     }
 
     // The clone in the repository `made`.
     fn of((dir, root): (TempDir, PathBuf), knob: &str) -> Self {
         // a filing runs the audit register's check in this process: its refusals of a fixture stay out of the live guard log
         quiet_census();
-        l7r_os::testkit::knobs::write(&root, &knob);
+        karo_os::testkit::knobs::write(&root, &knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
         put(&root, "specs/open/features/451-x/spec.md", FAITHFUL_SPEC);
         // its open task a file of its own
@@ -81,7 +81,7 @@ impl World {
     }
 
     // `file` of a fix made by hand: stopped, answered, and its commit filed.
-    fn filed_answered(&self, msg: &str, files: &[&str]) -> l7r_gate_core::Reply {
+    fn filed_answered(&self, msg: &str, files: &[&str]) -> karo_gate_core::Reply {
         let files: Vec<String> = files.iter().map(|f| (*f).to_owned()).collect();
         let said = file(&self.root, msg, &files, None);
         assert!(said.stderr.contains("make hand-fix"), "{}", said.stderr);
@@ -94,7 +94,7 @@ impl World {
         let of = |form: &str| git(&self.root, &["log", "-1", form]);
         let (id, authored, subject) = (of("--format=%H"), of("--format=%at"), of("--format=%s"));
         let row = serde_json::json!({"commit": id, "authored": authored, "subject": subject});
-        let at = format!(".git/l7r-hand-fixes/{id}.json");
+        let at = format!(".git/karo-hand-fixes/{id}.json");
         put(&self.root, &at, &row.to_string());
     }
 }
@@ -149,7 +149,7 @@ fn on_each_ground_nothing_is_done() {
         said.stderr
     );
     // a registry naming no coordinator (the clone's shape): no linked tree is the coordinator's, still refused
-    l7r_text::builder_pool::write(&w.root.join(".git"), &[]).unwrap();
+    karo_text::builder_pool::write(&w.root.join(".git"), &[]).unwrap();
     let said = file(&w.tool, "file it", &[], None);
     assert!(
         said.stderr.contains(
@@ -170,13 +170,13 @@ fn on_each_ground_nothing_is_done() {
             &other.to_string_lossy(),
         ],
     );
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: w.tool.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&w.root.join(".git"), &[coordinator]).unwrap();
+    karo_text::builder_pool::write(&w.root.join(".git"), &[coordinator]).unwrap();
     let said = file(&w.tool, "file it", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let said = file(&other, "file it", &[], None);

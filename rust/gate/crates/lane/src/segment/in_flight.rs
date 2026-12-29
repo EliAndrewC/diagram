@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::tier_review;
+use karo_gate_reviews::reviews::tier_review;
 use serde_json::Value;
 
 use super::{last_batch, promoting, promotion_line, promotion_run, Promoting};
@@ -21,7 +21,7 @@ fn newest<T>(common: &Path, read: impl FnOnce(&[&str]) -> T) -> T {
 
 // The whole minutes from `utc` to `now` (seconds since the epoch), none below 0.
 fn minutes(utc: &Value, now: f64) -> String {
-    let from = l7r_os::iso::epoch(utc.as_str().unwrap_or_default());
+    let from = karo_os::iso::epoch(utc.as_str().unwrap_or_default());
     format!("{:.0} min", ((now - from) / 60.0).max(0.0).floor())
 }
 
@@ -30,7 +30,7 @@ fn begins(x: &Value) -> bool {
     match x["event"].as_str().unwrap_or_default() {
         "batch" | "carry" | "again" | "run" | "fixed" | "taken" | "eject" => true,
         "flaky" => x["again"] == true,
-        "stop" => x[l7r_lane_facts::runner::OPEN_FIELD] == true,
+        "stop" => x[karo_lane_facts::runner::OPEN_FIELD] == true,
         _ => false,
     }
 }
@@ -43,7 +43,7 @@ pub(crate) fn validation(common: &Path, now: f64) -> String {
             return "no batch open, nothing to lose".to_owned();
         };
         let id = b.line["batch"].as_str().unwrap_or_default();
-        if l7r_lane::validation::off(common) {
+        if karo_lane::validation::off(common) {
             return format!("batch {id} parked (validation is off), nothing to lose");
         }
         let words = format!("batch {id} ({})", b.state.words());

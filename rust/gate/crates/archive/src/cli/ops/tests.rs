@@ -1,4 +1,4 @@
-// The commands of [`crate::ops`] run through `l7r-gate record archive`: their flags, their refusals and the lines they print.
+// The commands of [`crate::ops`] run through `karo-gate record archive`: their flags, their refusals and the lines they print.
 
 use std::path::Path;
 use std::sync::Mutex;
@@ -159,7 +159,7 @@ fn urls_and_their_refusals() {
         (r.code, r.stderr.as_str()),
         (
             2,
-            "l7r-gate record archive: error: the following arguments are required: urls\n"
+            "karo-gate record archive: error: the following arguments are required: urls\n"
         )
     );
 }

@@ -23,7 +23,7 @@ that work, so that the session need not know of it. Nobody answers you: decide e
 2. Do what it asks, by the make target it names:
    - A task to file: look first for an open one that holds it (`make task-files`), and add a note there. With none, `make task-add`.
    - A filing or a quiet job that failed: read its output, mend what it was given, and make it again.
-   - Something for a builder at work: its handoff notes, `/diagram/.git/l7r-handoffs/<feature>-<task>-notes.md`, or `SendMessage`.
+   - Something for a builder at work: its handoff notes, `/karo/.git/karo-handoffs/<feature>-<task>-notes.md`, or `SendMessage`.
    - A stopped builder's question, or its refused hand-in: write the answer to that same notes file. The status line then stops asking, and five
      minutes later the runner starts a builder there. Where it must wait for something first, set the hold before you write:
      `make pool-hold TASKS="<F> <task>" REASON="<why>" ON="tools:<commit>"` (the shared tools built with it), another `ON=` or `UNTIL=`.

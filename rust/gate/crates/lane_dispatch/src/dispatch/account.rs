@@ -1,5 +1,5 @@
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.account_by_knob`
-// The account a builder runs on. The clone's knob `builder-account` (`l7r_lane::tiers::builder_account`: `inherit`, `julie`,
+// The account a builder runs on. The clone's knob `builder-account` (`karo_lane::tiers::builder_account`: `inherit`, `julie`,
 // `eli`) is read at each builder dispatch, the run list's (`super::run`) and a fix-up's or repair's (`super::builder::send_as`),
 // before its brief takes a tree. At `inherit` the runner's environment passes through, the login with it. At a key account the
 // builder is given `ANTHROPIC_API_KEY` and `ANTHROPIC_CUSTOM_HEADERS: anthropic-workspace-id: <id>` from the secrets file
@@ -21,7 +21,7 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_measure_usage::measure::usage_log::list_prices::{aside, Unlisted};
+use karo_gate_measure_usage::measure::usage_log::list_prices::{aside, Unlisted};
 
 pub mod spend;
 
@@ -35,13 +35,13 @@ pub const HEADERS_VAR: &str = "ANTHROPIC_CUSTOM_HEADERS";
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.key_replaces_login`
 // The login's token, taken out of a key account's builder.
 pub const OAUTH_VAR: &str = "CLAUDE_CODE_OAUTH_TOKEN";
-// The dollars kept back where the file names no `L7R_MARGIN`, for builders still running when a start is decided.
+// The dollars kept back where the file names no `KARO_MARGIN`, for builders still running when a start is decided.
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`
 pub const MARGIN: f64 = 30.0;
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.named_start_own_account`
 // The account of one start, in place of the knob's: set by `make builders-start ACCOUNT=` and by the resume of a builder it
 // started, inside this program alone.
-pub const ONE: &str = "L7R_START_ACCOUNT";
+pub const ONE: &str = "KARO_START_ACCOUNT";
 // The dispatch line's field that keeps it for a resume.
 pub const FIELD: &str = "account";
 
@@ -58,7 +58,7 @@ impl Chosen {
     #[must_use]
     pub fn inherit() -> Self {
         Self {
-            name: l7r_lane::tiers::INHERIT.to_owned(),
+            name: karo_lane::tiers::INHERIT.to_owned(),
             env: Vec::new(),
         }
     }
@@ -124,9 +124,9 @@ struct Key {
     before: f64,
 }
 
-// The variable of `account`'s field `field` (`L7R_<FIELD>_<ACCOUNT>`).
+// The variable of `account`'s field `field` (`KARO_<FIELD>_<ACCOUNT>`).
 fn var(field: &str, account: &str) -> String {
-    format!("L7R_{field}_{}", account.to_uppercase())
+    format!("KARO_{field}_{}", account.to_uppercase())
 }
 
 // `account`'s key, workspace and budget from `vars`, or the variables it lacks.
@@ -163,9 +163,9 @@ fn key_of(vars: &[(String, String)], account: &str) -> Result<Key, Vec<String>> 
 }
 
 // The words a knob takes; none where it takes no words.
-fn words_of(takes: l7r_lane_facts::knobs::Takes) -> Vec<String> {
+fn words_of(takes: karo_lane_facts::knobs::Takes) -> Vec<String> {
     match takes {
-        l7r_lane_facts::knobs::Takes::Words(w) => w,
+        karo_lane_facts::knobs::Takes::Words(w) => w,
         _ => Vec::new(),
     }
 }
@@ -174,15 +174,15 @@ fn words_of(takes: l7r_lane_facts::knobs::Takes) -> Vec<String> {
 // The accounts tried for `named` in the clone of `common`, in order: it, then the knob's other key accounts in their order.
 #[must_use]
 pub fn order(common: &Path, named: &str) -> Vec<String> {
-    let clone = l7r_lane_facts::knobs::clone_of(common);
-    let words = l7r_lane_facts::knobs::knob(&clone, l7r_lane::tiers::BUILDER_ACCOUNT)
+    let clone = karo_lane_facts::knobs::clone_of(common);
+    let words = karo_lane_facts::knobs::knob(&clone, karo_lane::tiers::BUILDER_ACCOUNT)
         .map(|k| words_of(k.takes))
         .unwrap_or_default();
     std::iter::once(named.to_owned())
         .chain(
             words
                 .into_iter()
-                .filter(|w| w != named && w != l7r_lane::tiers::INHERIT),
+                .filter(|w| w != named && w != karo_lane::tiers::INHERIT),
         )
         .collect()
 }
@@ -201,8 +201,8 @@ pub fn choose(
     spent: &dyn Fn(&str) -> f64,
 ) -> Result<Chosen, String> {
     let one = env(ONE).filter(|a| !a.is_empty());
-    let named = one.unwrap_or_else(|| l7r_lane::tiers::builder_account(common));
-    if named == l7r_lane::tiers::INHERIT {
+    let named = one.unwrap_or_else(|| karo_lane::tiers::builder_account(common));
+    if named == karo_lane::tiers::INHERIT {
         return Ok(Chosen::inherit());
     }
     let inherit = "or make tiers SET=builder-account=inherit REASON=\"<why>\" to run builders on the logged-in account";
@@ -210,13 +210,13 @@ pub fn choose(
         format!("builder-account is {named} but its secrets file ~/{FILE} is not looked for, the runner's environment naming no HOME - no builder started; start the runner with HOME set, {inherit}")
     })?;
     let text = std::fs::read_to_string(&file).map_err(|e| {
-        format!("builder-account is {named} but its secrets file {} does not read ({e}) - no builder started; write it (mode 600) with L7R_KEY_{}=, L7R_WORKSPACE_{}= and L7R_BUDGET_{}=, {inherit}", file.display(), named.to_uppercase(), named.to_uppercase(), named.to_uppercase())
+        format!("builder-account is {named} but its secrets file {} does not read ({e}) - no builder started; write it (mode 600) with KARO_KEY_{}=, KARO_WORKSPACE_{}= and KARO_BUDGET_{}=, {inherit}", file.display(), named.to_uppercase(), named.to_uppercase(), named.to_uppercase())
     })?;
     let vars = parse(&text);
     let margin = vars
         .iter()
         .rev()
-        .find(|(k, _)| k == "L7R_MARGIN")
+        .find(|(k, _)| k == "KARO_MARGIN")
         .and_then(|(_, v)| v.parse::<f64>().ok())
         .unwrap_or(MARGIN);
     let mut passed = Vec::new();
@@ -240,7 +240,7 @@ pub fn choose(
             key.budget
         ));
     }
-    Err(format!("builder-account is {named} but no API key has budget left - {} - no builder started; raise L7R_BUDGET_<ACCOUNT> in {}, {inherit}", passed.join("; "), file.display()))
+    Err(format!("builder-account is {named} but no API key has budget left - {} - no builder started; raise KARO_BUDGET_<ACCOUNT> in {}, {inherit}", passed.join("; "), file.display()))
 }
 
 // The chosen key account `account` given `key`.
@@ -265,7 +265,7 @@ fn keyed(account: String, key: Key) -> Chosen {
 // [`choose`]'s, and after its words each model that a key's dollars priced as another.
 pub fn at_dispatch(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Result<Chosen, String> {
     let projects = spend::projects(env);
-    let month = l7r_gate_core::record::repo::utc_now()[..7].to_owned();
+    let month = karo_gate_core::record::repo::utc_now()[..7].to_owned();
     let unlisted = RefCell::new(Unlisted::new());
     let chosen = choose(common, env, &|a| {
         let spent = spend::spent(common, projects.as_deref(), a, &month);

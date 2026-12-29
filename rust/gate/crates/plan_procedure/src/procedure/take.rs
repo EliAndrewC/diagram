@@ -1,4 +1,4 @@
-// `make procedure-take F=<feature> T=<task>` (`l7r-gate plan procedure-take <feature> <task>`) brings the task a close-out closes
+// `make procedure-take F=<feature> T=<task>` (`karo-gate plan procedure-take <feature> <task>`) brings the task a close-out closes
 // into the tree it runs in. The close-out (`.claude/workflows/close-out.js`) runs in the coordinator's tree, which holds
 // `develop`'s work, while a hand-in lands on `staging`. Without the take, the close-out's steps would read the tree as it was
 // before the conversion, and its claims bundle and `refs.json` would come out wrong. So where the tree lacks a commit carrying the
@@ -20,9 +20,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_plan::plan;
-use l7r_records::procedure::close_out;
-use l7r_text::builder_pool;
+use karo_gate_plan::plan;
+use karo_records::procedure::close_out;
+use karo_text::builder_pool;
 
 use super::close::scope;
 
@@ -31,7 +31,7 @@ const STAGING: &str = "refs/heads/staging";
 
 // `git -C root <args>`: whether it succeeded, and its output.
 fn git(root: &Path, args: &[&str]) -> (bool, String) {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).map_or(
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).map_or(
         (false, String::new()),
         |o| {
             (
@@ -49,9 +49,10 @@ fn holds(root: &Path, of: &str, commit: &str) -> bool {
 
 // `scripts/take-tip.sh <tip>`, the tools' where `root` holds none, run in `root`: its words, or its refusal's.
 fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
-    let script = l7r_gate_core::program::scripts_for(root, std::env::current_exe().ok().as_deref())
-        .join("take-tip.sh");
-    let out = l7r_os::spawn::output(Command::new(&script).arg(tip).current_dir(root))
+    let script =
+        karo_gate_core::program::scripts_for(root, std::env::current_exe().ok().as_deref())
+            .join("take-tip.sh");
+    let out = karo_os::spawn::output(Command::new(&script).arg(tip).current_dir(root))
         .map_err(|e| format!("{} did not run: {e}", script.display()))?;
     let said = format!(
         "{}{}",
@@ -101,12 +102,12 @@ fn held_here(root: &Path, name: &str, own: Option<&(String, String)>) -> Result<
     Ok(false)
 }
 
-// `l7r-gate plan procedure-take <feature> <task>`: (code, what to print).
+// `karo-gate plan procedure-take <feature> <task>`: (code, what to print).
 pub(super) fn run(root: &Path, words: &[String]) -> (i32, String) {
     let [feature, task] = words else {
         return (
             2,
-            "usage: l7r-gate plan procedure-take <feature> <task>\n".to_owned(),
+            "usage: karo-gate plan procedure-take <feature> <task>\n".to_owned(),
         );
     };
     let dir = plan::resolve_feature(feature, root);
@@ -130,7 +131,7 @@ pub(super) fn run(root: &Path, words: &[String]) -> (i32, String) {
         Err(e) => return (2, format!("procedure-take: {e}\n")),
     };
     if commits.is_empty() {
-        return (1, format!("procedure-take: refused - no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - run the close-out after make builder-done\n"));
+        return (1, format!("procedure-take: refused - no commit carries {name} (a hand-in ref refs/karo/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - run the close-out after make builder-done\n"));
     }
     let staged = git(root, &["rev-parse", "--verify", "-q", STAGING]).1;
     let (on_staging, off): (Vec<&String>, Vec<&String>) = commits

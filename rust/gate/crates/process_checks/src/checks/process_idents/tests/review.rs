@@ -67,7 +67,7 @@ fn a_bundle_holds_the_standards_and_the_ident_s_files_but_its_runs() {
         .and_then(|l| l.split(" and rule").next())
         .unwrap()
         .to_owned();
-    assert!(path.contains("/.git/l7r-process-format/"), "{path}");
+    assert!(path.contains("/.git/karo-process-format/"), "{path}");
     assert!(
         out.stdout
             .contains("Dispatch each to a fresh agent, never the ident's author"),
@@ -149,7 +149,7 @@ fn an_old_layout_ident_or_a_bad_argument_is_a_usage_error() {
 
 #[test]
 fn a_bundle_outside_a_repository_is_refused() {
-    let dir = l7r_os::tempdir::TempDir::new("pf-no-git");
+    let dir = karo_os::tempdir::TempDir::new("pf-no-git");
     put(&dir, &format!("{DIR}/NEW_RULE/CLAUDE.md"), "the rule\n");
     put(&dir, &format!("{DIR}/NEW_RULE/why.md"), "why\n");
     let out = run(&dir, &["--format-bundle", "--idents", "NEW_RULE"]);
@@ -167,14 +167,15 @@ fn a_bare_idents_flag_and_an_unwritable_bundle_are_refused() {
     let bare = super::super::cli(&["--format-bundle".to_owned(), "--idents".to_owned()]);
     assert_eq!(bare.code, 2, "{}", bare.stdout);
     assert!(
-        bare.stderr.contains("usage: l7r-gate check process-idents"),
+        bare.stderr
+            .contains("usage: karo-gate check process-idents"),
         "{}",
         bare.stderr
     );
     // the bundles' directory blocked by a file
     let root = repo("pf-bundle-blocked");
     new_ident(&root, "NEW_RULE");
-    put(&root, ".git/l7r-process-format", "a file\n");
+    put(&root, ".git/karo-process-format", "a file\n");
     let out = run(&root, &["--format-bundle", "--idents", "NEW_RULE"]);
     assert_eq!(out.code, 1, "{}", out.stdout);
     assert!(out.stderr.contains("cannot be made"), "{}", out.stderr);

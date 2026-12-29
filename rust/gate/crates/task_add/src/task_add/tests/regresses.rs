@@ -1,8 +1,8 @@
 // `make task-add REGRESSES=<commit or task>` writes the regression tag (`[regresses: <ref>]`) after the line's leading tags, the
 // mark by which `make task-time` and `make feature-report` count a regression.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

@@ -77,7 +77,7 @@
           "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by ex.py, g.py and e.py of measurements/2026-12-26/standalone-s2033-cache-misses, their dates moved to the day looked at (as it stands ex.py takes the lines of 2026-12-26 alone), none of 161 on 2026-12-26"
         },
         "unbroken": {
-          "by_hand": "the session: the free space of the disk that holds ~/.cache/l7r-sccache, 20 GB or more",
+          "by_hand": "the session: the free space of the disk that holds ~/.cache/karo-sccache, 20 GB or more",
           "ongoing": true
         },
         "used": {
@@ -98,14 +98,14 @@
       "rule": "unchanged_from_cache",
       "figures": {
         "works": {
-          "by_hand": "the session: the share served of the libraries promotion's second tree asked for, by units.py of measurements/2026-12-27/standalone-s2216-second-tree over the event files and /diagram/.worktrees/check-develop, 0 of 117 on 2026-12-27, to be 80% or more"
+          "by_hand": "the session: the share served of the libraries promotion's second tree asked for, by units.py of measurements/2026-12-27/standalone-s2216-second-tree over the event files and /karo/.worktrees/check-develop, 0 of 117 on 2026-12-27, to be 80% or more"
         },
         "unbroken": {
-          "by_hand": "the session: develop-built rows of l7r-lane/lane.jsonl with crates, one on 2026-12-27, no more than one a day",
+          "by_hand": "the session: develop-built rows of karo-lane/lane.jsonl with crates, one on 2026-12-27, no more than one a day",
           "ongoing": true
         },
         "used": {
-          "by_hand": "the session: the event logs' Phase lines with step shared-build and clone /diagram/.worktrees/check-develop, 0 on 2026-12-27, one or more by the third look"
+          "by_hand": "the session: the event logs' Phase lines with step shared-build and clone /karo/.worktrees/check-develop, 0 on 2026-12-27, one or more by the third look"
         }
       }
     }
@@ -117,11 +117,11 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs and outside_sets.rs, scans of l7r-gate check tree-scans, fail on a library with two feature sets"
+      "what": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs and outside_sets.rs, scans of karo-gate check tree-scans, fail on a library with two feature sets"
     },
     {
       "kind": "tool",
-      "what": "l7r-gate check feature-sets --delta, a step of make builder-checks where a manifest under rust/ changed, refuses a split the change makes"
+      "what": "karo-gate check feature-sets --delta, a step of make builder-checks where a manifest under rust/ changed, refuses a split the change makes"
     }
   ],
   "self_assessment": [

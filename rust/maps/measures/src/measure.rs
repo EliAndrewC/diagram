@@ -1,8 +1,8 @@
 // The map project's reports, each a module; their names here are those of the gate's `measure`, which they were part of until F532.T23.
 
-pub use l7r_gate_core::measure::*;
-pub use l7r_gate_measure_where::measure::events;
-pub use l7r_gate_trials::measure::commas;
+pub use karo_gate_core::measure::*;
+pub use karo_gate_measure_where::measure::events;
+pub use karo_gate_trials::measure::commas;
 
 pub mod budget_change;
 pub mod depiction_replay;

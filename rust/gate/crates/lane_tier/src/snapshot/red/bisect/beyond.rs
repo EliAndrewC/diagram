@@ -11,7 +11,7 @@
 
 use std::time::SystemTime;
 
-use l7r_gate_land_base::branches::{short, STAGING};
+use karo_gate_land_base::branches::{short, STAGING};
 use serde_json::{json, Value};
 
 use super::{

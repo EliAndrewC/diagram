@@ -16,11 +16,11 @@
 
 use std::path::Path;
 
-use l7r_gate_process_checks::checks::process_idents::{
+use karo_gate_process_checks::checks::process_idents::{
     changed_between, changed_since, refresh_changed, refs_shared, Change, WRITTEN,
 };
-use l7r_os::listed::by_name;
-use l7r_project::{listed::LANDING, Names};
+use karo_os::listed::by_name;
+use karo_project::{listed::LANDING, Names};
 
 use super::super::Land;
 use super::{git_dir, must, own_check, staging};
@@ -41,7 +41,7 @@ pub fn written(
     cache: Option<&Path>,
 ) -> Result<Generated, String> {
     // the untracked files read once for every reader below, none of which looks for a list just written
-    l7r_base::untracked::held(|| write(tree, base, at, cache))
+    karo_base::untracked::held(|| write(tree, base, at, cache))
 }
 
 // Git's tree of all `tree` holds once [`written`] has written, `ruled` its second answer. Only the files it may have written are
@@ -151,7 +151,7 @@ fn owed(tree: &Path, base: &str, at: &str, work: &Change) -> Result<Owed, String
         rows: moved
             .0
             .iter()
-            .any(|p| held.contains(&Some(&*l7r_text::settings_dir::named(p)))),
+            .any(|p| held.contains(&Some(&*karo_text::settings_dir::named(p)))),
     })
 }
 
@@ -185,7 +185,7 @@ fn by_own(land: &Land, base: &str, root: &str) -> Result<Vec<String>, String> {
 
 #[cfg(test)]
 mod tests {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
 
     use super::super::tests::landing as fx;
 
@@ -243,9 +243,9 @@ mod tests {
     fn own_gate(root: &std::path::Path, said: &str, code: i32) {
         // written so that no other test's fork holds it open for writing as it runs (`Text file busy`)
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-        l7r_gate_core::write_executable(
-            &root.join("scripts/gates/l7r-gate.sh"),
-            &format!("#!/bin/sh\nlog={}\n[ \"$L7R_GATE_AS_BUILT\" = 1 ] || echo builds >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
+        karo_gate_core::write_executable(
+            &root.join("scripts/gates/karo-gate.sh"),
+            &format!("#!/bin/sh\nlog={}\n[ \"$KARO_GATE_AS_BUILT\" = 1 ] || echo builds >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
         );
     }
 
@@ -399,9 +399,9 @@ mod tests {
             "the summary\n",
         );
         put(&fx.root, "docs/process/FLOW_RULE/why.md", "Why.\n");
-        let _ = l7r_base::untracked::scans();
+        let _ = karo_base::untracked::scans();
         let (said, ..) = super::written(&fx.root, "HEAD", "", None).unwrap();
         assert!(said.contains("FLOW_RULE/refs.json"), "{said}");
-        assert_eq!(l7r_base::untracked::scans(), 1);
+        assert_eq!(karo_base::untracked::scans(), 1);
     }
 }

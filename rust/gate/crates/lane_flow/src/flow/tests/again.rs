@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
@@ -50,7 +50,7 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
         code: 0,
     };
     let kept = crate::review::at_once::filed(c, (reply, wrote), true, gate);
-    let filed = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let filed = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(filed.code, 0, "{}\n{}", filed.stdout, filed.stderr);
     kept
 }
@@ -71,10 +71,10 @@ pub(super) fn another(w: &World, name: &str) -> String {
 fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     let w = World::new("flow-again");
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    l7r_os::testkit::program("timeout", move |c, words| {
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
-        l7r_os::testkit::says(said.code, &said.stdout)
+        karo_os::testkit::says(said.code, &said.stdout)
     });
     let run = |_: &Path, _: &str| (0, SAID.to_owned());
     handed(&w.hand_in());
@@ -114,10 +114,10 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
 fn a_test_mended_on_staging_since_its_run_is_not_filed_again() {
     let w = World::new("flow-again-mended");
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    l7r_os::testkit::program("timeout", move |c, words| {
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
-        l7r_os::testkit::says(said.code, &said.stdout)
+        karo_os::testkit::says(said.code, &said.stdout)
     });
     handed(&w.hand_in());
     assert!(w.promote_saying(&|_, _| (0, SAID.to_owned())));
@@ -160,7 +160,7 @@ fn a_note_is_filed_past_an_index_left_at_an_earlier_note() {
     let w = World::new("flow-index-left");
     let c = &w.coordinator;
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     let section = w.root.parent().unwrap().join("section.md");
     std::fs::write(&section, "---\ntype: Lane\n---\n\nWhy.\n").unwrap();
     let note = |n: &str| {

@@ -11,7 +11,7 @@
 // minute, and each larger tier adds its own.
 //
 // The tier table ([`TIERS`]) has one row a tier, with its pool folders and its named reference map. A row's steps are the launcher's own
-// commands (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine. A map is drawn by `pool map` and judged separately, by
+// commands (`scripts/gates/karo-gate.sh <words>`), so nothing here is an engine. A map is drawn by `pool map` and judged separately, by
 // `building-maps sweep <map>` for a building sheet or `hamlet --check <spec>` for a hamlet, because a draw does not run the tier's checks and
 // a cached map runs nothing at all.
 //
@@ -82,14 +82,14 @@ pub trait Launch {
     fn run(&mut self, args: &[String]) -> (bool, String);
 }
 
-// The launcher, `scripts/gates/l7r-gate.sh <words>` from the root, its stdout and stderr kept in that order.
+// The launcher, `scripts/gates/karo-gate.sh <words>` from the root, its stdout and stderr kept in that order.
 pub struct Launcher {
     pub root: PathBuf,
 }
 
 impl Launch for Launcher {
     fn run(&mut self, args: &[String]) -> (bool, String) {
-        let mut asked = l7r_os::kept_build::start(&self.root);
+        let mut asked = karo_os::kept_build::start(&self.root);
         match asked.args(args).current_dir(&self.root).output() {
             Ok(o) => (
                 o.status.success(),
@@ -124,11 +124,11 @@ pub struct Last {
 }
 
 // Where the record lives: in the tree's own git directory, not in the common one that every worktree shares
-// (`l7r_text::layout::common_dir`), where a builder's run would set the coordinator's scope. The layout resolver lists the record among
-// those that are a tree's own (`l7r_text::layout::tree_records`).
+// (`karo_text::layout::common_dir`), where a builder's run would set the coordinator's scope. The layout resolver lists the record among
+// those that are a tree's own (`karo_text::layout::tree_records`).
 #[must_use]
 pub fn state_file(root: &Path) -> PathBuf {
-    l7r_text::layout::own_git_dir(root).join(NAME)
+    karo_text::layout::own_git_dir(root).join(NAME)
 }
 
 // The last run, or None where there is none or it does not read (both are taken as failed).

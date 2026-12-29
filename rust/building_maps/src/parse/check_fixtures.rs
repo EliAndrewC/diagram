@@ -461,7 +461,7 @@ fn tier_of(path: &Path, tree: &Path) -> Option<String> {
 // The report of the sheet at `path`, as `make pack-audit` writes it under the sheet's tier.
 fn report(path: &Path, tree: &Path) -> Result<String, l7r_gate_research::Error> {
     let shown = path.to_string_lossy();
-    let text = l7r_gate_core::record::read_text(path).unwrap();
+    let text = karo_gate_core::record::read_text(path).unwrap();
     let plan = crate::parse::parse_svg(&text)?;
     let tier = tier_of(path, tree);
     let btype = match &tier {
@@ -499,7 +499,7 @@ type Read = (
 fn every_sheet_is_reported_and_every_check_runs_on_it() {
     use crate::audit::registry::{Context, CHECKS};
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let dir = l7r_os::tempdir::TempDir::new("building-maps-check-fixtures");
+    let dir = karo_os::tempdir::TempDir::new("building-maps-check-fixtures");
     let fixtures = write(dir.path());
     let mut reds: Vec<PathBuf> = std::fs::read_dir(tree.join("tests/fixtures"))
         .unwrap()
@@ -546,7 +546,7 @@ fn every_sheet_is_reported_and_every_check_runs_on_it() {
         .iter()
         .filter_map(|path| {
             let (text, shown) = (
-                l7r_gate_core::record::read_text(path).unwrap(),
+                karo_gate_core::record::read_text(path).unwrap(),
                 path.to_string_lossy(),
             );
             let plan = crate::parse::parse_svg(&text).ok()?;
@@ -698,13 +698,13 @@ const DRAWN_FOR: [(&str, &str, &[&str]); 8] = [
 fn each_fixture_fires_the_checks_it_was_drawn_for() {
     use crate::audit::registry::{Context, CHECKS};
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let dir = l7r_os::tempdir::TempDir::new("building-maps-drawn-for");
+    let dir = karo_os::tempdir::TempDir::new("building-maps-drawn-for");
     let written = write(dir.path());
     let fired =
         |&(fixture, tier, checks): &(&'static str, &'static str, &'static [&'static str])| {
             let path = written.iter().find(|p| p.ends_with(fixture)).unwrap();
             let (text, shown) = (
-                l7r_gate_core::record::read_text(path).unwrap(),
+                karo_gate_core::record::read_text(path).unwrap(),
                 path.to_string_lossy(),
             );
             let plan = crate::parse::parse_svg(&text).unwrap();

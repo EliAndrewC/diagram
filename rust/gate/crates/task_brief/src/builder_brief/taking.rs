@@ -1,7 +1,7 @@
 // THE WORDS THAT TAKE A BRIEF'S TREE ([`take`]): where the tree starts, and what a repair's handout merges, reverts or picks there
 // with its conflict kept.
 
-use l7r_queue::builder_queue::repairs::{self, staged, Repair};
+use karo_queue::builder_queue::repairs::{self, staged, Repair};
 
 use super::{Ask, STAGING};
 use crate::builder_tree;

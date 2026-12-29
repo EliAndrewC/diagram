@@ -2,7 +2,7 @@
 //
 // The window 10:00Z to 11:00Z on 2026-12-01, the session `sess1`.
 // - a111 on b1 (its brief's `TREE=`), 10:10 to 10:30; a555 on b1 again starts 11:30, past the window, and is skipped.
-// - a222 on diagram-backlog-t269 (an older dispatch naming its clone), 09:50 to 10:20, clipped to the window's start.
+// - a222 on karo-backlog-t269 (an older dispatch naming its clone), 09:50 to 10:20, clipped to the window's start.
 // - a444 on b2 (`TREE=`), from 10:05 with no stop logged after its start (one at 10:00, before it): it ends at its last logged
 //   event, a tool call `by` it at 10:40.
 // - a666 on b2, 09:00 to 09:30, ends before the window and is skipped; a333 is no builder (its prompt names no tree).
@@ -24,7 +24,7 @@ use super::cli;
 
 const SESSION: &str = r#"{"message":{"content":[{"type":"tool_use","name":"Agent","id":"u1","input":{"prompt":"BUILDER-BRIEF 472 T1 KIND=fix JOBS=1 TREE=/d/.worktrees/b1\nwork"}}]}}
 {"message":{"content":[{"type":"tool_result","tool_use_id":"u1","content":[{"type":"text","text":"started agentId: a111111111111 (in the background)"}]}]}}
-{"message":{"content":[{"type":"tool_use","name":"Agent","id":"u2","input":{"prompt":"work in /diagram/.clones/diagram-backlog-t269 now"}}]}}
+{"message":{"content":[{"type":"tool_use","name":"Agent","id":"u2","input":{"prompt":"work in /karo/.clones/karo-backlog-t269 now"}}]}}
 {"message":{"content":[{"type":"tool_result","tool_use_id":"u2","content":"agentId: a222222222222"}]}}
 {"message":{"content":[{"type":"tool_use","name":"Agent","id":"u3","input":{"prompt":"read a page"}}]}}
 {"message":{"content":[{"type":"tool_result","tool_use_id":"u3","content":"agentId: a333333333333"}]}}
@@ -71,13 +71,13 @@ const LOG_B: &str = r#"{"t":"2026-12-01T10:05:00.000Z","sid":"sess1","ev":"Subag
 "#;
 
 struct Fixture {
-    dir: l7r_os::tempdir::TempDir,
+    dir: karo_os::tempdir::TempDir,
 }
 
 impl Fixture {
     fn new() -> Self {
-        let dir = l7r_os::tempdir::TempDir::new("tree-idle");
-        let events = dir.path().join("l7r-events");
+        let dir = karo_os::tempdir::TempDir::new("tree-idle");
+        let events = dir.path().join("karo-events");
         std::fs::create_dir_all(events.join("samples")).unwrap();
         std::fs::write(events.join("461-a.jsonl"), LOG_A).unwrap();
         std::fs::write(events.join("472-b.jsonl"), LOG_B).unwrap();
@@ -118,11 +118,11 @@ fn each_tree_is_busy_from_its_builders_start_to_their_stop_and_its_idle_is_class
         "tree-idle 2026-12-01T10:00:00Z to 2026-12-01T11:00:00Z: builders mapped to a tree 5\n\
          b1 busy 20 min of 60\n\
          b2 busy 35 min of 60\n\
-         diagram-backlog-t269 busy 20 min of 60\n\
+         karo-backlog-t269 busy 20 min of 60\n\
          gaps of 3 min or more:\n\
          \x20 10:00 b1 idle 10.0: session in its own turn 10.0\n\
          \x20 10:00 b2 idle 5.0: session in its own turn 5.0\n\
-         \x20 10:20 diagram-backlog-t269 idle 40.0: session in its own turn 31.0, a landing running 4.0, session stopped, its turn ended 5.0\n\
+         \x20 10:20 karo-backlog-t269 idle 40.0: session in its own turn 31.0, a landing running 4.0, session stopped, its turn ended 5.0\n\
          \x20 10:30 b1 idle 30.0: session in its own turn 21.0, a landing running 4.0, session stopped, its turn ended 5.0\n\
          \x20 10:40 b2 idle 20.0: session in its own turn 15.0, session stopped, its turn ended 5.0\n\
          tree-idle minutes by what the session was doing: session in its own turn 82, a landing running 8, session stopped, its turn ended 15; total 105\n\
@@ -163,7 +163,8 @@ fn a_bad_ask_is_refused_with_its_usage() {
         let said = fx.ask(extra);
         assert_eq!(said.code, 2, "{extra:?}");
         assert!(
-            said.stderr.starts_with("usage: l7r-gate measure tree-idle"),
+            said.stderr
+                .starts_with("usage: karo-gate measure tree-idle"),
             "{}",
             said.stderr
         );
@@ -180,7 +181,7 @@ fn a_bad_ask_is_refused_with_its_usage() {
         "--transcript".to_owned(),
         "/nonexistent/x.jsonl".to_owned(),
         "--events".to_owned(),
-        fx.dir.path().join("l7r-events").display().to_string(),
+        fx.dir.path().join("karo-events").display().to_string(),
         "--from".to_owned(),
         "2026-12-01T10:00:00Z".to_owned(),
         "--to".to_owned(),
@@ -192,7 +193,7 @@ fn a_bad_ask_is_refused_with_its_usage() {
         "{}",
         missing.stderr
     );
-    let empty = l7r_os::tempdir::TempDir::new("tree-idle-empty");
+    let empty = karo_os::tempdir::TempDir::new("tree-idle-empty");
     let no_logs = cli(&[
         "--transcript".to_owned(),
         fx.dir.path().join("sess1.jsonl").display().to_string(),

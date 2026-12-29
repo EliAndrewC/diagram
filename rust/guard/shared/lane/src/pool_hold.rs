@@ -13,7 +13,7 @@
 // `TASKS=r224`, and the repairs' offer passes it over (`builder_queue::repairs::set_aside`) - so the memory line's yield and the
 // count hold no room for a repair the session cannot work. A task's name holds no repair of it.
 //
-// A `SCHED_OK` is no hold: a hold is only `make pool-hold`'s. The passes such lines left are kept apart in `l7r_queue::sched_pass`
+// A `SCHED_OK` is no hold: a hold is only `make pool-hold`'s. The passes such lines left are kept apart in `karo_queue::sched_pass`
 // (`sched-pass.json`) and never said as held: here they would hold a task for the GM's go that no one meant to hold. An entry of
 // this file that carries a `"state"` is such a pass, which nothing writes here now: it holds nothing ([`read`]), and the next write
 // drops it.
@@ -42,9 +42,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_base::soft_cap;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_base::soft_cap;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 
 // The hold's file, in the git common directory.
 pub const FILE: &str = "pool-hold.json";
@@ -90,7 +90,7 @@ impl Held {
         self.until.map_or_else(
             || format!("{go}, make pool-hold ({why}; make pool-hold CLEAR=1{named} lifts it)"),
             |t| {
-                let at = l7r_os::iso::utc(t);
+                let at = karo_os::iso::utc(t);
                 format!("held until {at}, make pool-hold ({why}; it lifts itself then, make pool-hold CLEAR=1{named} before)")
             },
         )
@@ -108,7 +108,7 @@ pub fn path(common: &Path) -> PathBuf {
 // them each category on hold ([`category::held`]).
 #[must_use]
 pub fn read(common: &Path) -> Vec<Held> {
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     let filing = on::Filing::of(common);
     let mut held = recorded(common);
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
@@ -151,7 +151,7 @@ pub fn recorded(common: &Path) -> Vec<Held> {
                         utc: t["utc"].as_str().unwrap_or_default().to_owned(),
                         until: t["until"]
                             .as_str()
-                            .and_then(l7r_records::features::waits::time),
+                            .and_then(karo_records::features::waits::time),
                         on: words_of(&t["on"]),
                         covers: None,
                     })
@@ -202,7 +202,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
             return Err(format!("{word} {FORMS}"));
         }
         for w in parts {
-            let key = l7r_text::names::key_of(w);
+            let key = karo_text::names::key_of(w);
             let rest = &w[key.len()..];
             if !key.is_empty() && (rest.is_empty() || rest.starts_with('-')) {
                 out.extend(feature.take().filter(|_| bare));
@@ -280,7 +280,7 @@ fn write_all(
 fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
     let was = run::list(common).unwrap_or_default();
     let now = r.map(|r| r.priority.as_slice()).unwrap_or_default();
-    let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
     run::was::kept(common, "run", (&was.priority, &was.joined), now, &utc)?;
     write_full(
         common,
@@ -319,7 +319,7 @@ fn write_full(
         .map(|h| {
             let mut v = json!({"name": h.name, "reason": h.reason, "utc": h.utc});
             if let Some(t) = h.until {
-                v["until"] = json!(l7r_os::iso::utc(t));
+                v["until"] = json!(karo_os::iso::utc(t));
             }
             if !h.on.is_empty() {
                 v["on"] = json!(h.on);
@@ -453,13 +453,13 @@ pub const FILED: &str = "filed under the pool's pause";
 // has reset, stands no more ([`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
 #[must_use]
 pub fn paused(common: &Path) -> Option<Pause> {
-    paused_in(common, soft_cap::cap_dir(&l7r_text::env::opt).as_deref())
+    paused_in(common, soft_cap::cap_dir(&karo_text::env::opt).as_deref())
 }
 
 // [`paused`] with the cap's directory given (none: only a week's reset lifts a soft cap's pause).
 #[must_use]
 pub fn paused_in(common: &Path, caps: Option<&Path>) -> Option<Pause> {
-    paused_at(common, caps, l7r_os::iso::now())
+    paused_at(common, caps, karo_os::iso::now())
 }
 
 // [`paused_in`] at the time `now` (epoch seconds).
@@ -495,7 +495,7 @@ pub fn lift_raised(common: &Path, caps: Option<&Path>) -> Result<Option<String>,
     let Some(z) = stored(common) else {
         return Ok(None);
     };
-    let Some(why) = lifted(&z, caps, l7r_os::iso::now()) else {
+    let Some(why) = lifted(&z, caps, karo_os::iso::now()) else {
         return Ok(None);
     };
     write_all(common, None, filings(common).as_ref(), &recorded(common))?;

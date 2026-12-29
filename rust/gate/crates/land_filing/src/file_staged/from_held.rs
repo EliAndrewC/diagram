@@ -1,8 +1,8 @@
-// A commit filed from a clean tree, the clone's or its own (`l7r-gate land --file-onto-staging <sha>`).
+// A commit filed from a clean tree, the clone's or its own (`karo-gate land --file-onto-staging <sha>`).
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::common_dir;
@@ -35,10 +35,10 @@ pub fn file_from(tree: &Path, sha: &str) -> Reply {
 }
 
 // [`file_from`] of the clone's HEAD `sha`, from a standing scratch tree at `staging`'s tip: the filing a handout starts beside itself
-// (`builder_tree/filing.rs`), which takes neither the builder's tree nor the clone's (`l7r-gate land --file-beside <sha>`).
+// (`builder_tree/filing.rs`), which takes neither the builder's tree nor the clone's (`karo-gate land --file-beside <sha>`).
 #[must_use]
 pub fn file_beside(clone: &Path, sha: &str) -> Reply {
-    match l7r_gate_land_base::scratch_tree::standing(clone, STAGING) {
+    match karo_gate_land_base::scratch_tree::standing(clone, STAGING) {
         Ok(tree) => file_from(tree.at(), sha),
         Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
     }
@@ -76,7 +76,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             0,
         ));
     }
-    let clone = l7r_text::layout::Layout::from_common(&common).coordinator();
+    let clone = karo_text::layout::Layout::from_common(&common).coordinator();
     // the clone's HEAD beside its last held filing, by ref, as make file-staged files it
     let filing = kept_ref::of_clone(&clone, &head)?;
     // a clone whose own commits a filing replayed: nothing of its own left to file

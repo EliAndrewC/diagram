@@ -30,7 +30,7 @@ which finding it rests on, and a judge reads the two together whenever either si
   can be cured only by that task's round. A claim is the builder's where the work touches its code, its text or its cited
   page, or adds or moves it, even where it was owed before; and with no base named, every owed claim is asked. Refused, run
   the check for the claims named (`make claims-owed` lists them) and hand in again. The hand-in names its base to the gate
-  itself, so another task's claims are left out; a check run by hand is told the base in `L7R_DELTA_BASE`. The hand-in runs
+  itself, so another task's claims are left out; a check run by hand is told the base in `KARO_DELTA_BASE`. The hand-in runs
   the push's own claims gate, so `CLAIMS_OK` in its environment is read there too, on the terms of `push_escape`. Findings
   and claims out of form are not divided so. No hand-in onto `staging` asks the gate, and every hand-in goes there:
   what one does with an owed claim is `CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told`.

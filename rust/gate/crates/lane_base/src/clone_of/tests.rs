@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use super::{for_hand_in, said, within, Said};
 
-fn reply() -> l7r_gate_core::Reply {
-    l7r_gate_core::Reply {
+fn reply() -> karo_gate_core::Reply {
+    karo_gate_core::Reply {
         stdout: "handed in\n".to_owned(),
         stderr: String::new(),
         code: 0,
@@ -94,17 +94,17 @@ fn the_hand_in_is_told_a_git_that_never_answered_and_no_clone_only_where_asked()
 // path in no repository is no clone, and said.
 #[test]
 fn every_tree_s_clone_is_the_shared_common_directory_and_none_outside_one() {
-    let dir = l7r_gate_core::ci::fixtures::held_repo("clone-of-layout");
+    let dir = karo_gate_core::ci::fixtures::held_repo("clone-of-layout");
     let common = dir.path().join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
-    let shared = l7r_text::layout::common_dir(&coordinator).unwrap();
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let shared = karo_text::layout::common_dir(&coordinator).unwrap();
     assert_eq!(shared, common.canonicalize().unwrap());
     let mut done = reply();
     for tree in [coordinator.as_path(), dir.path()] {
         let found = for_hand_in(tree, &mut done, "r", true).unwrap();
         assert_eq!(found.canonicalize().unwrap(), shared, "{}", tree.display());
     }
-    let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-clone-of-norepo");
+    let nowhere = karo_gate_core::ci::fixtures::scratch("lane-clone-of-norepo");
     assert_eq!(
         for_hand_in(&nowhere.path().join("gone"), &mut done, "r", true),
         None

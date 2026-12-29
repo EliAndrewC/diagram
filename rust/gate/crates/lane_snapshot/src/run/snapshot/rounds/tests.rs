@@ -1,6 +1,6 @@
 // The rounds of a snapshot batch's run, on what its calls returned: no git and no `make`.
 
-use l7r_gate_reviews::reviews::tier_review::Class;
+use karo_gate_reviews::reviews::tier_review::Class;
 
 use super::*;
 use crate::run::bare::{hand_ins, redden, sha, strings};

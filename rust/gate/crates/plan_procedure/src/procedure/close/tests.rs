@@ -1,14 +1,14 @@
 // `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing; on clean evidence it
 // writes the task's close-out row, which the tick then reads as its plan review.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
 use super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::{ident_of, new_ground_run, recorded, scope_at_hand_in, Evidence, Runs};
-use l7r_gate_plan::plan::tick_gate;
+use karo_gate_plan::plan::tick_gate;
 
 mod held;
 mod runs;
@@ -26,10 +26,10 @@ fn judged(path: &std::path::Path) {
     std::fs::write(saved, format!("BUNDLE: {}\n", path.display())).unwrap();
 }
 
-// A process-format reply in the agent's form on the bundle `<root>/.git/l7r-process-format/<run>/<ident>.md`, which it writes,
+// A process-format reply in the agent's form on the bundle `<root>/.git/karo-process-format/<run>/<ident>.md`, which it writes,
 // judged.
 fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extra: &str) -> String {
-    let bundle = root.join(".git/l7r-process-format").join(run);
+    let bundle = root.join(".git/karo-process-format").join(run);
     std::fs::create_dir_all(&bundle).unwrap();
     let path = bundle.join(format!("{ident}.md"));
     std::fs::write(&path, "bundle\n").unwrap();
@@ -80,13 +80,13 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T06"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
-    assert!(!l7r_records::features::review_record::path(&dir).exists());
+    git(&root, &["update-ref", "refs/karo/done/375-T06", "HEAD"]);
+    assert!(!karo_records::features::review_record::path(&dir).exists());
     assert!(!tick_gate(&dir, &root, None, "T06").0);
     let said = close(&format, &triage);
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
@@ -96,7 +96,7 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     assert!(!why.contains("runs procedure"), "{why}");
     // a second close-out reads the record it wrote and keeps it; a record it cannot write is said
     assert_eq!(close(&format, &triage).code, 0);
-    let beside = l7r_records::features::review_record::path(&dir).with_extension("tmp");
+    let beside = karo_records::features::review_record::path(&dir).with_extension("tmp");
     std::fs::create_dir(&beside).unwrap();
     let said = close(&format, &triage);
     assert!(
@@ -321,7 +321,7 @@ fn the_ident_and_the_row() {
     assert!(row["blocks"].is_object() && row["tasks"]["T1"]["verdict"] == "CLEAR");
 }
 
-// A bundle at `<root>/.git/l7r-process-format/<run>/<ident>.md` holding each `(file, text)` as `bundle_text` writes it, a heading
+// A bundle at `<root>/.git/karo-process-format/<run>/<ident>.md` holding each `(file, text)` as `bundle_text` writes it, a heading
 // and a fenced block, judged; its path.
 fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]) -> String {
     let path = unjudged(root, run, ident, files);
@@ -331,7 +331,7 @@ fn bundle(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]
 
 // [`bundle`], no verdict naming it and no agent sent on it.
 fn unjudged(root: &std::path::Path, run: &str, ident: &str, files: &[(&str, &str)]) -> String {
-    let dir = root.join(".git/l7r-process-format").join(run);
+    let dir = root.join(".git/karo-process-format").join(run);
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(format!("{ident}.md"));
     let mut md = format!("BUNDLE: {}\n\n## The ident's files\n", path.display());
@@ -628,7 +628,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
         let said = close(ruled);
         let (ok, out) = (said.code == 1 && said.stdout.contains(why), said.stdout);
         assert!(ok, "{ruled}: {out}");
-        assert!(!l7r_records::features::review_record::path(&dir).exists());
+        assert!(!karo_records::features::review_record::path(&dir).exists());
     };
     // unruled, both files refused
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
@@ -667,7 +667,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     let said = close("ask:t06-close");
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     let row = &review["tasks"]["T06"];
@@ -708,7 +708,7 @@ fn the_scope_at_the_hand_in_is_the_close_out_s() {
         ["the work's diff could not be read (git diff no-such-base)"]
     );
     // its close-out may write the records its own steps do, no more
-    let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
+    let own = karo_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     task_files(&dir, format!("{tasks}- [ ] T08 {own}\n"));
     std::fs::create_dir_all(root.join("docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements"))
         .unwrap();
@@ -755,12 +755,12 @@ fn procedure_close_records_with_no_quiz() {
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T06"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T06", "HEAD"]);
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     assert_eq!(said.code, 0, "{}", said.stdout);
     let review: Value = serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap();
     let evidence = &review["tasks"]["T06"]["evidence"];
@@ -779,7 +779,7 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     // its close-out task, open in the successor of a feature at its cap, takes the same record
-    let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
+    let own = karo_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     task_files(&dir, "- [ ] T05 the bath\n");
     let next = root.join("specs/open/features/376-y");
     std::fs::create_dir_all(&next).unwrap();
@@ -805,14 +805,15 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T06"]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T06", "HEAD"]);
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
     assert_eq!(said.code, 0, "{}", said.stdout);
-    let text = std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap();
+    let text = std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap();
     let review: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(review["tasks"]["T06"]["as"], "procedure");
-    let there = std::fs::read_to_string(l7r_records::features::review_record::path(&next)).unwrap();
+    let there =
+        std::fs::read_to_string(karo_records::features::review_record::path(&next)).unwrap();
     let there: Value = serde_json::from_str(&there).unwrap();
     assert_eq!(there["tasks"]["T09"], review["tasks"]["T06"]);
     assert!(said.stdout.contains("with its close-out task 376 T09"));

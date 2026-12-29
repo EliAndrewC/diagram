@@ -2,9 +2,9 @@
 // (`str.splitlines`, `str.isspace`).
 
 use fancy_regex::Regex;
-use l7r_gate_task_base::re;
-use l7r_records::features::splitlines;
-use l7r_text::py_text::{is_space, repr, strip};
+use karo_gate_task_base::re;
+use karo_records::features::splitlines;
+use karo_text::py_text::{is_space, repr, strip};
 
 use crate::project::Boxes;
 

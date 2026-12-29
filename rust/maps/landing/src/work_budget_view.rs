@@ -1,14 +1,14 @@
 // The work budget's standing record as the report of features shows it: the whole roll's line of `docs/generated/work-budget.md`,
 // every stage's status, and the stages whose counted operations at 40 households moved between the two newest runs in
-// the folder of runs that the project's settings name. `l7r-gate land` prints it too.
+// the folder of runs that the project's settings name. `karo-gate land` prints it too.
 
 use std::path::Path;
 
-use l7r_records::features::splitlines;
-use l7r_text::py_text::strip;
+use karo_records::features::splitlines;
+use karo_text::py_text::strip;
 use serde_json::Value;
 
-use l7r_gate_core::cohort::truthy;
+use karo_gate_core::cohort::truthy;
 
 const RECORD: &str = "docs/generated/work-budget.md";
 const ROLL: &str = "| **the whole roll** |";
@@ -105,7 +105,7 @@ fn differ(a: Option<&Value>, b: Option<&Value>) -> bool {
 
 // `<stage> <before> -> <after>` for each stage whose operations at 40 households differ between the two newest runs.
 fn moved(root: &Path) -> Result<Vec<String>, String> {
-    let mut runs: Vec<_> = l7r_project::here()
+    let mut runs: Vec<_> = karo_project::here()
         .file("budget-runs")
         .and_then(|runs| std::fs::read_dir(root.join(runs)).ok())
         .into_iter()

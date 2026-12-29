@@ -1,4 +1,4 @@
-// `l7r-gate arbiter`: the round arbiter's rulings and tripwires, for the shell and the make targets, and the verdict reads that the
+// `karo-gate arbiter`: the round arbiter's rulings and tripwires, for the shell and the make targets, and the verdict reads that the
 // review gate asks. New rulings and fix rows are written by this crate alone, where `rulings` puts them (a task's move copies rows, and an
 // ejection takes them out), and a ruling that lifts a hold takes it out of the owed file under the lock that `trip` takes, so that
 // the guards and this command never race.
@@ -8,14 +8,14 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::sha256;
-use l7r_check_rounds::checks::arbiter as core;
-use l7r_hooks::guards::house_style_hooks::americanize_json;
-use l7r_os::log::civil;
-use l7r_project::listed;
-use l7r_records::features::rulings;
-use l7r_text::env::Rooted;
-use l7r_text::pyjson;
+use karo_base::sha256;
+use karo_check_rounds::checks::arbiter as core;
+use karo_hooks::guards::house_style_hooks::americanize_json;
+use karo_os::log::civil;
+use karo_project::listed;
+use karo_records::features::rulings;
+use karo_text::env::Rooted;
+use karo_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use crate::Reply;
@@ -29,7 +29,7 @@ const REVIEWS: [&str; 2] = ["spec", "plan"];
 const ROUND_ARBITER: &str = "round-arbiter";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // PROCESS: SPEC_VERDICT_READ_ONCE.line_names_review
@@ -134,7 +134,7 @@ pub fn spec_body_sha(d: &Path) -> String {
     let sep = if top.contains("\n## ") { "\n## " } else { "" };
     let first = head.split('\n').next().unwrap_or("");
     let mut judged = format!("{first}{sep}{rest}");
-    for part in l7r_records::features::archive::spec_parts::files(d)
+    for part in karo_records::features::archive::spec_parts::files(d)
         .iter()
         .skip(1)
     {
@@ -180,7 +180,7 @@ pub fn spec_verdict(d: &Path) -> String {
     let body = std::fs::read_to_string(d.join("spec.md")).unwrap_or_default();
     let line_says = body.lines().any(|ln| {
         ln.contains("FAITHFUL")
-            && !l7r_records::features::refusal::says_not_faithful(ln)
+            && !karo_records::features::refusal::says_not_faithful(ln)
             && FAITHFUL_REVIEW.is_match(ln).unwrap_or(false)
     });
     if line_says {
@@ -195,7 +195,7 @@ static STATUS_FILED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Status\*\*
 static STATUS_UNBUILT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*(Withdrawn|Superseded by)\b"));
 
-// Whether feature `d`'s spec owes its fidelity verdict. The review gate asks it (`scripts/gates/review-gate.sh`, `l7r-gate arbiter
+// Whether feature `d`'s spec owes its fidelity verdict. The review gate asks it (`scripts/gates/review-gate.sh`, `karo-gate arbiter
 // spec-owes <dir>`), and so does `make file-staged` before it files a feature's directory, because an unreviewed
 // spec on `staging` stops the lane at the review gate. Every spec owes one until [`spec_verdict`] finds it, except:
 //
@@ -212,9 +212,9 @@ pub fn spec_owes(d: &Path) -> bool {
         Err(e) => return e.kind() != std::io::ErrorKind::NotFound,
     };
     let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
-    let planned = l7r_records::features::spec_dir::has_tasks(&d)
-        && !l7r_records::features::tasks::all_text(d)
-            .is_ok_and(|t| l7r_records::features::gm_box_alone(&t));
+    let planned = karo_records::features::spec_dir::has_tasks(&d)
+        && !karo_records::features::tasks::all_text(d)
+            .is_ok_and(|t| karo_records::features::gm_box_alone(&t));
     if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
         return false;
     }
@@ -262,7 +262,7 @@ fn unit_content_key(root: &Path, unit: &str) -> Result<String, String> {
     };
     let clone = root.to_string_lossy();
     let more = ["content-key", "--clone", &clone, "--map", bare_unit(unit)];
-    let said = l7r_os::listed::asked(root, one, &more, "")?;
+    let said = karo_os::listed::asked(root, one, &more, "")?;
     match said.ok() {
         true => Ok(said.out.trim().to_owned()),
         false => Err(one.failed(&format!("exit {}: {}", said.code, said.err.trim_end()))),
@@ -399,7 +399,7 @@ fn build_row(
     insert_opt(&mut row, "tasks", trig.get("tasks").cloned());
     if let Some(detail) = trig
         .get("detail")
-        .filter(|v| !l7r_text::pyjson::falsy(Some(v)))
+        .filter(|v| !karo_text::pyjson::falsy(Some(v)))
     {
         row.insert("asked".to_owned(), detail.clone());
     }
@@ -537,7 +537,7 @@ fn ruling_at(
         gm_question(&d, &for_gm, trigger, &when)?;
     }
     if hour {
-        l7r_gate_checkpoint::checkpoint::close_checkpoint(root, trigger);
+        karo_gate_checkpoint::checkpoint::close_checkpoint(root, trigger);
     }
     home::pop_ruled(root, &d, trigger).map_err(Stop::Refused)?;
     Ok((value, d))
@@ -746,7 +746,7 @@ fn load_ruling(path: &str) -> Result<Value, Stop> {
     Ok(americanize_json(&parsed))
 }
 
-// `l7r-gate arbiter <verb>`: what `make arbiter-*`, `make done`'s first step and the review gate run.
+// `karo-gate arbiter <verb>`: what `make arbiter-*`, `make done`'s first step and the review gate run.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process(root_dir()))

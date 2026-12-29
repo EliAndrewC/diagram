@@ -26,18 +26,18 @@ setup() {
 # made <tree> <file>: a commit of <file> there, its id in SHA
 made() { echo "$2" > "$1/$2"; g -C "$1" add -- "$2"; g -C "$1" commit -q -m "wrote $2"; SHA=$(git -C "$1" rev-parse HEAD); }
 back() { g -C "${1:-$C}" checkout -q --detach refs/heads/staging 2>"$T/err"; RC=$?; }
-refs() { git -C "$R" for-each-ref --format='%(refname)' refs/l7r/left; }
+refs() { git -C "$R" for-each-ref --format='%(refname)' refs/karo/left; }
 
 echo "case 1: two hand commits left by a quiet checkout are kept and named"
 setup; ok "a new tree's first checkout says nothing" '[ ! -s "$T/err" ]'
 made "$C" one; A=$SHA; made "$C" two; B=$SHA; back
 ok "the checkout went through" '[ "$RC" = 0 ] && [ "$(git -C "$C" rev-parse HEAD)" = "$(git -C "$R" rev-parse refs/heads/staging)" ]'
-ok "both stand on refs" '[ "$(refs | sort)" = "$(printf "refs/l7r/left/%s\n" "$A" "$B" | sort)" ]'
+ok "both stand on refs" '[ "$(refs | sort)" = "$(printf "refs/karo/left/%s\n" "$A" "$B" | sort)" ]'
 ok "both are named" 'grep -qF "$A (wrote one)" "$T/err" && grep -qF "$B (wrote two)" "$T/err" && grep -q "left 2 commit(s)" "$T/err"'
 
 echo "case 2: a tool's kept commit above a hand's does not hide the hand's, as on 2026-12-26 at 10:28"
-setup; made "$C" one; A=$SHA; made "$C" two; at "refs/l7r/unfiled/$SHA" "$SHA"; back
-ok "the hand's alone is kept" '[ "$(refs)" = "refs/l7r/left/$A" ]'
+setup; made "$C" one; A=$SHA; made "$C" two; at "refs/karo/unfiled/$SHA" "$SHA"; back
+ok "the hand's alone is kept" '[ "$(refs)" = "refs/karo/left/$A" ]'
 
 echo "case 3: nothing kept where nothing is lost"
 setup; made "$C" one; at refs/heads/task/x "$SHA"; back
@@ -53,9 +53,9 @@ ok "a checkout of files" '[ -z "$(refs)" ] && [ ! -s "$T/err" ]'
 echo "case 4: which trees"
 setup; tree b1; made "$R/.worktrees/b1" one; back "$R/.worktrees/b1"
 ok "a builder's tree is passed over" '[ -z "$(refs)" ]'
-tree paperwork-x; P=$R/.worktrees/paperwork-x; echo '{}' > "$(git -C "$P" rev-parse --absolute-git-dir)/l7r-paperwork"
+tree paperwork-x; P=$R/.worktrees/paperwork-x; echo '{}' > "$(git -C "$P" rev-parse --absolute-git-dir)/karo-paperwork"
 made "$P" two; back "$P"
-ok "a marked paperwork tree is kept for" '[ "$(refs)" = "refs/l7r/left/$SHA" ]'
+ok "a marked paperwork tree is kept for" '[ "$(refs)" = "refs/karo/left/$SHA" ]'
 setup; made "$C" one; git -C "$R" update-ref -d refs/heads/staging; g -C "$C" checkout -q --detach refs/heads/main 2>"$T/err"; RC=$?
 ok "a repository with no staging keeps nothing" '[ "$RC" = 0 ] && [ -z "$(refs)" ]'
 

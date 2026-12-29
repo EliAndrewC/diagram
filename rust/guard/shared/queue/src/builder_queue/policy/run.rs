@@ -1,5 +1,5 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.run_list`
-// THE RUN LIST IN THE RANKING ([`l7r_lane::pool_hold::run`]): while `make pool-run TASKS=` stands, the ranking offers only the
+// THE RUN LIST IN THE RANKING ([`karo_lane::pool_hold::run`]): while `make pool-run TASKS=` stands, the ranking offers only the
 // tasks it lists, in its order, and every lane repair owed; every other piece of work is passed over, said as off the list
 // ([`confine`]). A listed task is put forward whatever its feature's form or class ([`listed`], read by `unlisted_of`), while
 // every other check still applies - a ruling, a parked stage, a wait, a held tree's paths, a hand-in already made. Its rank is
@@ -14,7 +14,7 @@ use super::super::light::Lights;
 use super::super::staging_start::{task_line, task_lines, STAGING};
 use super::designated::{self, Member, Set};
 use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
-use l7r_lane::pool_hold::run::Run;
+use karo_lane::pool_hold::run::Run;
 
 // The run standing and what is left of it, as a ranking read it.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
@@ -73,7 +73,7 @@ pub const OFF: &str =
 
 // The run standing over the clone `g` reads, if any.
 fn standing(g: &Ground) -> Option<Run> {
-    l7r_lane::pool_hold::run::read(&super::super::common_of(g.clone))
+    karo_lane::pool_hold::run::read(&super::super::common_of(g.clone))
 }
 
 // The tasks the run lists, `<key> <task>` (a repair's id left out), or with no run standing the priority's: put forward by
@@ -186,7 +186,7 @@ impl Listed {
             .unwrap_or_default();
         let dir = own.or_else(|| staged_dir(g.clone, key));
         let tasks = dir.as_deref().map_or_else(String::new, |d| {
-            g.reads.spec(d, l7r_records::features::tasks::OPEN)
+            g.reads.spec(d, karo_records::features::tasks::OPEN)
         });
         Self {
             open,
@@ -250,9 +250,9 @@ pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     let d = feature_dir(clone, key)?;
     let line = boxes_of(&d).get(id).cloned()?;
     let texts = own_texts(&d);
-    let text = texts.get(&l7r_records::features::tasks::id_key(id));
+    let text = texts.get(&karo_records::features::tasks::id_key(id));
     let text = text.map_or("", String::as_str);
-    let text = l7r_records::features::task_view::notes_of(text).1;
+    let text = karo_records::features::task_view::notes_of(text).1;
     Some(format!("{line}\n{}", text.trim_start_matches('\n')))
 }
 
@@ -262,8 +262,8 @@ fn own_texts(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>>
     crate::builder_queue::memo::kept("own task texts", d, || {
         let mut texts = std::collections::HashMap::new();
         for f in crate::builder_queue::facts::task_files(d) {
-            let own = l7r_records::features::task_view::own_id(&f);
-            let key = l7r_records::features::tasks::id_key(own);
+            let own = karo_records::features::task_view::own_id(&f);
+            let key = karo_records::features::tasks::id_key(own);
             texts
                 .entry(key)
                 .or_insert_with(|| f.task.map_or_else(|_| String::new(), |t| t.text));
@@ -281,7 +281,7 @@ pub(in crate::builder_queue) fn line_of(clone: &Path, name: &str) -> Option<Stri
 // standalone task a wait names asked for all of them again, every task's file read each time.
 fn boxes_of(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
     crate::builder_queue::memo::kept("box lines", d, || {
-        let open = crate::builder_queue::facts::spec_text(d, l7r_records::features::tasks::OPEN);
+        let open = crate::builder_queue::facts::spec_text(d, karo_records::features::tasks::OPEN);
         let mut lines = task_lines(&crate::builder_queue::facts::done_text(d));
         lines.extend(task_lines(&open));
         std::rc::Rc::new(lines)
@@ -309,7 +309,7 @@ pub fn feature(clone: &Path, key: &str) -> Option<Vec<(String, String)>> {
 // The directory under `clone` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
 // `staging` holds none.
 pub(super) fn staged_dir(clone: &Path, key: &str) -> Option<std::path::PathBuf> {
-    l7r_records::features::spec_dir::all_at(clone, STAGING)
+    karo_records::features::spec_dir::all_at(clone, STAGING)
         .iter()
         .map(|n| clone.join(n))
         .find(|d| super::super::key_of(d) == key)
@@ -464,8 +464,8 @@ pub const RUNNER_TAKES: &str = "the lane's runner takes it (run-dispatch=runner)
 const TAKEN_SAID: usize = 5;
 
 // THE PICKS THE LANE'S RUNNER TAKES: where the run list `run` stands, or its stand-in where the runner works the ranking with
-// none (`l7r_lane::pool_hold::run::dispatching`), the `run-dispatch` knob is `runner` (`l7r_lane::tiers::run_dispatches`) and
-// the runner that starts the builders lives or is being restarted (`l7r_lane::lane_wake::dispatcher_lives`), each piece of `work`
+// none (`karo_lane::pool_hold::run::dispatching`), the `run-dispatch` knob is `runner` (`karo_lane::tiers::run_dispatches`) and
+// the runner that starts the builders lives or is being restarted (`karo_lane::lane_wake::dispatcher_lives`), each piece of `work`
 // that runner's sweep would brief itself - a task the run takes or a lane repair, whose command is a `make builder-brief`, as the
 // lane crate's `dispatch::run::listed` takes it - is passed over (named by [`runner_name`]). The work kept, and each piece passed
 // over by name.
@@ -483,24 +483,24 @@ const TAKEN_SAID: usize = 5;
 // repairs over for the same reason. Where no runner lives (or the knob is `session`) the session is offered all of the work.
 #[must_use]
 pub fn runners<'a>(
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
     run: Option<&State>,
     work: Vec<&'a Ranked>,
 ) -> (Vec<&'a Ranked>, Vec<String>) {
     let common = read.common();
     // a runner its supervisor restarts takes its picks within the grace
     let serves =
-        l7r_lane::tiers::run_dispatches(common) && l7r_lane::lane_wake::dispatcher_lives(common);
+        karo_lane::tiers::run_dispatches(common) && karo_lane::lane_wake::dispatcher_lives(common);
     let list = run.map(|s| s.run.clone());
-    let run = list.or_else(|| l7r_lane::pool_hold::run::dispatching(common));
+    let run = list.or_else(|| karo_lane::pool_hold::run::dispatching(common));
     let Some(run) = run.filter(|_| serves) else {
         return (work, Vec::new());
     };
-    let clone = l7r_text::layout::Layout::from_common(common).coordinator();
+    let clone = karo_text::layout::Layout::from_common(common).coordinator();
     let lights = Lights::new(&clone, common);
     // its own kept lines: a `run-refused` move holds no token of the reading's `LANE_READ`
-    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
-    let refused = l7r_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
+    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let refused = karo_lane::lane_log::kept::lines_kept(&lane, common, &["\"run-refused\""]);
     let given_back = |name: &str| {
         !run.stands_in()
             && refused.iter().any(|l| {
@@ -566,10 +566,10 @@ pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked
 }
 
 // The priority set with no run standing over the clone `clone` (`make prioritize`,
-// [`l7r_lane::pool_hold::run::standing_priority`]).
+// [`karo_lane::pool_hold::run::standing_priority`]).
 #[must_use]
 pub fn priority_of(clone: &Path) -> Vec<String> {
-    l7r_lane::pool_hold::run::standing_priority(&super::super::common_of(clone))
+    karo_lane::pool_hold::run::standing_priority(&super::super::common_of(clone))
 }
 
 // The rank of the names put first, and of the work that goes before them.

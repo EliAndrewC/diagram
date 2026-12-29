@@ -224,7 +224,7 @@ fn filing(w: &World, done: &Cell<bool>) {
             DEVELOP,
         ],
     );
-    l7r_gate_core::ci::fixtures::tasks(&side, "specs/open/features/468-x", &["T10 filed"]);
+    karo_gate_core::ci::fixtures::tasks(&side, "specs/open/features/468-x", &["T10 filed"]);
     git(&side, &["add", "-A"]);
     git(&side, &["commit", "-qm", "468: T10 filed"]);
     let f = git(&side, &["rev-parse", "HEAD"]);

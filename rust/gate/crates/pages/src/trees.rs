@@ -1,8 +1,8 @@
-// A RESEARCH QUEUE'S OWN TREE, so that several queues can run at once: `l7r-gate page-session --take <brief>...` prints the pages tree a
-// queue runs in, one of the numbered set `pages`, `pages2`, `pages3` and so on (`l7r_text::builder_pool::pages_nth`), and `--idle` the
+// A RESEARCH QUEUE'S OWN TREE, so that several queues can run at once: `karo-gate page-session --take <brief>...` prints the pages tree a
+// queue runs in, one of the numbered set `pages`, `pages2`, `pages3` and so on (`karo_text::builder_pool::pages_nth`), and `--idle` the
 // trees with no queue, which `make file-pages` files.
 //
-// THE HOLD IS THE QUEUE'S OWN MARK (`l7r_maps_shared::page_queue`), no second record: a tree is taken while a live runner's mark names it
+// THE HOLD IS THE QUEUE'S OWN MARK (`karo_maps_shared::page_queue`), no second record: a tree is taken while a live runner's mark names it
 // and given back as the mark goes, so a runner killed outright frees its tree. Between the choice and the mark
 // `scripts/pages/page-session.sh` holds a lock, so two starts at once never choose one tree.
 //
@@ -18,13 +18,13 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_maps_shared::page_queue;
-use l7r_text::builder_pool::{pages_nth, pages_role};
-use l7r_text::layout::Layout;
+use karo_gate_core::Reply;
+use karo_maps_shared::page_queue;
+use karo_text::builder_pool::{pages_nth, pages_role};
+use karo_text::layout::Layout;
 
 use crate::reply;
-use l7r_lane::tasks_taken as taken;
+use karo_lane::tasks_taken as taken;
 
 // What a take reads of the machine: the processes, and the account's home, whose `.claude/projects` holds the transcripts.
 pub struct World<'a> {
@@ -39,7 +39,7 @@ const STAGING: &str = "refs/heads/staging";
 // git in `tree`: its output, or its words where it failed.
 fn git(tree: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = std::process::Command::new("git");
-    let out = l7r_os::spawn::output(cmd.arg("-C").arg(tree).args(args));
+    let out = karo_os::spawn::output(cmd.arg("-C").arg(tree).args(args));
     let out = out.map_err(|e| format!("git: {e}"))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
@@ -126,7 +126,7 @@ fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
         .and_then(|(_, rest)| rest.first());
     let wanted = |t: &Path| named.is_none_or(|n| pages_role(t).as_ref() == Some(n));
     let layout = Layout::of(w.cwd).ok_or("no git tree holds the working directory")?;
-    let count = l7r_lane::tiers::research_trees(layout.common());
+    let count = karo_lane::tiers::research_trees(layout.common());
     let trees = made(&layout);
     let busy = |t: &Path| at_work(t, w.proc);
     let full = || {
@@ -207,7 +207,7 @@ fn live(layout: &Layout, proc: &Path) -> Vec<PathBuf> {
     trees
 }
 
-// The record of the tasks taken, in the lane's directory (`l7r_lane::tasks_taken`).
+// The record of the tasks taken, in the lane's directory (`karo_lane::tasks_taken`).
 pub const TAKEN: &str = "research-taken.txt";
 
 // The tree for `args`, `[--tasks <what>] [--tree <name>] <brief>...`, its tasks claimed for it (`taken`).
@@ -222,7 +222,7 @@ fn claimed(w: &World, args: &[String]) -> Result<(PathBuf, String), String> {
     };
     let work = taken::work(tasks, briefs)?;
     let layout = Layout::of(w.cwd).ok_or("no git tree holds the working directory")?;
-    let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    let now = karo_os::iso::utc(karo_os::iso::now() as u64);
     taken::claim(
         &layout,
         TAKEN,
@@ -234,7 +234,7 @@ fn claimed(w: &World, args: &[String]) -> Result<(PathBuf, String), String> {
     )
 }
 
-// `l7r-gate page-session --take [--tasks <what>] [--tree <name>] <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none
+// `karo-gate page-session --take [--tasks <what>] [--tree <name>] <brief>...`: the tree on stdout, a note of it on stderr; exit 2 where none
 // can be taken, or a task is another live tree's.
 #[must_use]
 pub fn take_cli(w: &World, args: &[String]) -> Reply {
@@ -255,7 +255,7 @@ pub fn take_cli(w: &World, args: &[String]) -> Reply {
     }
 }
 
-// `l7r-gate page-session --idle`: each pages tree with no queue running, a line each on stdout, the others named on stderr; exit 2 where
+// `karo-gate page-session --idle`: each pages tree with no queue running, a line each on stdout, the others named on stderr; exit 2 where
 // there is none.
 #[must_use]
 pub fn idle_cli(w: &World) -> Reply {

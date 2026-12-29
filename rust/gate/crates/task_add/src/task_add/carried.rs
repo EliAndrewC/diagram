@@ -11,11 +11,11 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::escape::enough;
-use l7r_gate_reviews::reviews::tier_review;
-use l7r_records::features::lookup;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_standalone;
+use karo_base::escape::enough;
+use karo_gate_reviews::reviews::tier_review;
+use karo_records::features::lookup;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::is_standalone;
 
 use crate::re;
 use crate::tick::Env;
@@ -121,7 +121,7 @@ fn named(common: &Path, title: &str) -> Option<(String, String)> {
 
 // `make task-add`'s refusal, nothing written, of a `title` naming a finding that a task already carries.
 pub(super) fn refusal(root: &Path, title: &str, env: Env) -> Option<Reply> {
-    let common = l7r_text::layout::common_dir(root)?;
+    let common = karo_text::layout::common_dir(root)?;
     let (batch, finding) = named(&common, title)?;
     let task = line(Some(&common), root, &batch, &finding)?;
     let escape = env("DUPLICATE_OK")

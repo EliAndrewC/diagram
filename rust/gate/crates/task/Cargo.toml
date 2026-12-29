@@ -1,30 +1,30 @@
-# The task gate (feature 449 T131, `ask:449-phase3-remainder` Q2 task A): `l7r-gate tick` (`make tick`, and `make land`'s tick and first
-# pass in process), `l7r-gate task-start` and `l7r-gate phase-read`, ported from `scripts/tick-task.py`, `task_start.py`,
+# The task gate (feature 449 T131, `ask:449-phase3-remainder` Q2 task A): `karo-gate tick` (`make tick`, and `make land`'s tick and first
+# pass in process), `karo-gate task-start` and `karo-gate phase-read`, ported from `scripts/tick-task.py`, `task_start.py`,
 # `gates/plan_hold.py`, `gates/phase_sources.py` and `gates/wording.py`. This crate is the command line alone: the tick is `task_tick`'s
 # since 497 T92, and the filing, the brief and the pool's trees are `task_add`'s, `task_brief`'s and `task_tree`'s.
 [package]
-name = "l7r_gate_task"
+name = "karo_gate_task"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_gate_task_add = { path = "../task_add" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_gate_task_brief = { path = "../task_brief" }
-l7r_gate_task_tick = { path = "../task_tick" }
-l7r_gate_task_tree = { path = "../task_tree" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+karo_gate_core = { path = "../core" }
+karo_gate_task_add = { path = "../task_add" }
+karo_gate_task_base = { path = "../task_base" }
+karo_gate_task_brief = { path = "../task_brief" }
+karo_gate_task_tick = { path = "../task_tick" }
+karo_gate_task_tree = { path = "../task_tree" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_queue = { path = "../../../guard/shared/queue" }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

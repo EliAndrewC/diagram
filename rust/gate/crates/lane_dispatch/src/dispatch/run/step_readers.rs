@@ -3,7 +3,7 @@
 // news of it was a red that held every change behind it (check-4461, 2026-12-28). So the runner looks at each poll and before each promotion, asks
 // one reader of all the rows that nobody has been asked of, and files each verdict by `make builder-step-judged`.
 //
-// The moves of the lane's log are `l7r_gate_checks`'s (`builder_steps/readers.rs`), which promotion reads too; [`SETTLED`] is this file's own.
+// The moves of the lane's log are `karo_gate_checks`'s (`builder_steps/readers.rs`), which promotion reads too; [`SETTLED`] is this file's own.
 //
 // A promotion may take a row whose reader is at work, so a refusal, or a row no reader answered, can come once `develop` holds it, where
 // promotion compares nothing any more. A task is then filed for it ([`settled`]).
@@ -12,11 +12,11 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_checks::checks::builder_steps::readers::{
+use karo_gate_checks::checks::builder_steps::readers::{
     held, moves as told, notes, reading, shown, unread, verdicts, Reading, ASKED, JUDGED, PATH,
 };
-use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::names::lane_dir;
+use karo_lane_facts::watch_filing::Filing;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::super::builder::SHELL;
@@ -84,7 +84,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         return Vec::new();
     }
     let turn = lane_dir(at.common).join("step-readers.lock");
-    let Ok(Some(_turn)) = l7r_os::tool::flock_within(&turn, TURN_S) else {
+    let Ok(Some(_turn)) = karo_os::tool::flock_within(&turn, TURN_S) else {
         return Vec::new();
     };
     let lines = told(at.common);
@@ -140,8 +140,8 @@ fn quoted(step: &str) -> String {
 // One reader started on every row of `staging` that wants one: a row nobody was asked of, and one whose reader gave no verdict [`AGAIN_S`]
 // ago, which `develop` may hold by now.
 fn asked(at: At<'_>, lines: &[Value]) -> Option<Value> {
-    let clock = l7r_os::iso::parse(at.now).unwrap_or(0.0);
-    let since = |ended: &str| clock - l7r_os::iso::parse(ended).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(at.now).unwrap_or(0.0);
+    let since = |ended: &str| clock - karo_os::iso::parse(ended).unwrap_or(0.0);
     let due = |(step, key): &Row| match reading(lines, step, key) {
         Reading::Nobody(tried) => tried == 0,
         Reading::Again(_, ended) => since(&ended) >= AGAIN_S,
@@ -158,7 +158,7 @@ fn asked(at: At<'_>, lines: &[Value]) -> Option<Value> {
     };
     rows.extend(again.filter(unanswered));
     rows.retain(due);
-    if rows.is_empty() || !l7r_lane::tiers::run_dispatches(at.common) {
+    if rows.is_empty() || !karo_lane::tiers::run_dispatches(at.common) {
         return None;
     }
     let program = crate::dispatch::program(at.env, crate::gate::exe().is_none())?;
@@ -168,8 +168,8 @@ fn asked(at: At<'_>, lines: &[Value]) -> Option<Value> {
 // Starts the reader of `rows` by `program` in the coordinator's tree; the move written, none where it did not start: the rows then stay
 // asked of nobody, and promotion says so as before.
 fn start(at: At<'_>, program: &str, rows: &BTreeSet<Row>) -> Option<Value> {
-    let tree = l7r_text::layout::Layout::from_common(at.common).coordinator();
-    let tip = l7r_gate_core::record::repo::git_out(at.common, &["rev-parse", STAGING]);
+    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
+    let tip = karo_gate_core::record::repo::git_out(at.common, &["rev-parse", STAGING]);
     let tip = tip.trim();
     let steps: Vec<String> = rows.iter().map(|(step, _)| format!("- {step}\n")).collect();
     let named: Vec<&str> = rows.iter().map(|(step, _)| &**step).collect();

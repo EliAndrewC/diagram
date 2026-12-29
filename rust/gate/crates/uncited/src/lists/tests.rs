@@ -76,7 +76,7 @@ fn the_writer_appends_under_the_lock_and_refuses_a_blocked_url() {
         write(
             w.root(),
             &[json!({"url": "u"})],
-            l7r_maps_record::attempts::LOG
+            karo_maps_record::attempts::LOG
         )
         .unwrap_err()
         .kind,

@@ -1,9 +1,9 @@
 use serde_json::json;
 
 use super::GUARD;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::session::Session;
-use l7r_os::testkit::memory_clone_at;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::session::Session;
+use karo_os::testkit::memory_clone_at;
 
 fn run(name: &str, input: &serde_json::Value) -> Vec<Answer> {
     (GUARD.decide)(
@@ -58,12 +58,12 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     std::fs::write(&state_file, &planted).unwrap();
     let unnamed = run("PostToolUse", &bare);
     let untouched = std::fs::read_to_string(&state_file).unwrap();
-    l7r_text::env::set("PWD", root.as_os_str());
+    karo_text::env::set("PWD", root.as_os_str());
     let log = root.join("guard-log");
-    l7r_text::env::set("GUARD_LOG_DIR", log.as_os_str());
+    karo_text::env::set("GUARD_LOG_DIR", log.as_os_str());
     let named = run("PostToolUse", &bare);
-    l7r_text::env::unset("GUARD_LOG_DIR");
-    l7r_text::env::unset("PWD");
+    karo_text::env::unset("GUARD_LOG_DIR");
+    karo_text::env::unset("PWD");
     let plan = std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap();
     assert!(unnamed.is_empty() && untouched == planted, "{untouched}");
     let refused = matches!(&named[..], [Answer::Refuse(t)] if t.contains("written back"));
@@ -174,7 +174,7 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
         for (k, v) in extra.as_object().unwrap() {
             input[k] = v.clone();
         }
-        l7r_hooks::protocol::run(
+        karo_hooks::protocol::run(
             &mut Event {
                 name: "PostToolUseFailure".to_owned(),
                 input,
@@ -221,7 +221,7 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     std::fs::write(&plan, "# p\n\n## T01 x\n\nbefore\n").unwrap();
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     std::fs::write(
         &state_file,
         json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": now,
@@ -231,7 +231,7 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     .unwrap();
     let call = |tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "true"}});
     // what record-edit-hooks, a guard of the project's own program, does at a call's start
-    let pre = |tid: &str| l7r_check_rounds::checks::handle::handle("edit", &call(tid), None);
+    let pre = |tid: &str| karo_check_rounds::checks::handle::handle("edit", &call(tid), None);
     assert!(pre("a").is_empty() && run("PostToolUse", &call("a")).is_empty());
     let kept = std::fs::metadata(&state_file).unwrap().ino();
     assert!(pre("b").is_empty());
@@ -243,7 +243,7 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
 }
 
 // A check that the check state counts, whatever the project.
-const CHECK: &str = l7r_check_rounds::checks::arbiter::REVIEW_CHECKS[0];
+const CHECK: &str = karo_check_rounds::checks::arbiter::REVIEW_CHECKS[0];
 
 // An Agent call of `sub` in `root`, its bundle the tree's `MANIFEST.md`.
 fn sent(root: &std::path::Path, sub: &str) -> Event {
@@ -268,14 +268,14 @@ fn a_dispatch_is_counted_here_and_one_refused_before_is_not() {
     let root = memory_clone_at("dispatch");
     std::fs::write(root.join("MANIFEST.md"), "what the check reads\n").unwrap();
     let path = root.join(".git/checks-open.json");
-    let row = || l7r_check_rounds::checks::load(&path)["dispatches"]["t1"].clone();
+    let row = || karo_check_rounds::checks::load(&path)["dispatches"]["t1"].clone();
     let before = Guard {
         name: "before",
         events: &["PreToolUse"],
         matcher: "*",
         decide: refuses,
     };
-    let go = |guards: &[Guard], sub: &str| l7r_hooks::protocol::run(&mut sent(&root, sub), guards);
+    let go = |guards: &[Guard], sub: &str| karo_hooks::protocol::run(&mut sent(&root, sub), guards);
     let refused = go(&[before, GUARD], CHECK);
     assert_eq!((refused.code, refused.stderr.as_str()), (2, "not owed"));
     assert!(row().is_null(), "{}", row());
@@ -296,7 +296,7 @@ fn a_dispatch_is_counted_here_and_one_refused_before_is_not() {
 // Asserts MAP_DECISIONS_MARKED_APART.marked_stay_behind.
 #[test]
 fn a_dispatch_the_check_state_holds_is_refused() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let root = memory_clone_at("dispatch-held");
     std::fs::create_dir_all(root.join("specs/open/features/999-x")).unwrap();
     std::fs::write(

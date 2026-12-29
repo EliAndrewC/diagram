@@ -24,10 +24,10 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_lane::pool_hold::{self, on};
-use l7r_records::features::lookup::{self, At};
-use l7r_records::features::tasks::{reserved, reserved_path};
-use l7r_records::features::{moved, task_file};
+use karo_lane::pool_hold::{self, on};
+use karo_records::features::lookup::{self, At};
+use karo_records::features::tasks::{reserved, reserved_path};
+use karo_records::features::{moved, task_file};
 
 // The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched, and the lane's `staging` and
 // `develop`, which hold ids that builders handed in and the filing tree has not merged yet. Each is read where the clone has it.
@@ -54,7 +54,7 @@ pub const CLAIMS_OWED: &str = "claim(s) citing it are owed their impl-drift chec
 const OR_HELD: &str = "; or leave it to a standalone task: ";
 
 static HOLDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?m)^- Holds: `([^`\n]+)`")
+    karo_text::regex::build(r"(?m)^- Holds: `([^`\n]+)`")
         .unwrap_or_else(|_| unreachable!("the holds pattern compiles"))
 });
 
@@ -174,7 +174,7 @@ pub fn left(root: &Path, number: &str) -> Vec<String> {
 #[must_use]
 pub fn next_standalone(root: &Path, d: &Path) -> String {
     let mut stand = filed(root, None);
-    stand.extend(left(root, l7r_text::names::STANDALONE));
+    stand.extend(left(root, karo_text::names::STANDALONE));
     let top = stand
         .iter()
         .map(|id| id[1..].trim_end_matches(|c: char| c.is_ascii_lowercase()))
@@ -219,9 +219,9 @@ pub fn file(
     let rel = lookup::home(lookup::Kind::Standalone);
     let dir = root.join(&rel);
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
+    let common = karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
     let lock = common.join(format!("task-add-{name}.lock"));
-    let _held = l7r_os::tool::flock_within(&lock, LOCK_WAIT_S)
+    let _held = karo_os::tool::flock_within(&lock, LOCK_WAIT_S)
         .map_err(|e| format!("{}: {e}", lock.display()))?
         .ok_or_else(|| {
             let at = lock.display();
@@ -238,7 +238,7 @@ pub fn file(
         .and_then(|mut f| f.write_all(text.as_bytes()))
         .map_err(|e| format!("{}: {e}", path.display()))?;
     let mut git = Command::new("git");
-    let _ = l7r_os::spawn::output(git.arg("-C").arg(root).args(["add", "--"]).arg(&path));
+    let _ = karo_os::spawn::output(git.arg("-C").arg(root).args(["add", "--"]).arg(&path));
     Ok(id)
 }
 
@@ -293,10 +293,10 @@ fn sessions_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, 
     let title = format!("the claims round that F{number} closed without: the claims citing {n} question(s) it changed are owed their impl-drift check, the session's own work and no builder's");
     let call = format!("Feature {feature} closed with the claims that cite these questions not yet checked against our code. Nothing is left to write: what is owed is the claims round (`make claims-owed`, `make claims-bundle`, impl-drift, `make claims-checked`), which the session dispatches and a builder is refused. It is done when `make impl-check F={number}` names none of these questions as owed. A DRIFTED verdict's fix is a task of its own, and never reopens the feature.");
     let id = file(root, Kind::Documentation, &title, &call, items)?;
-    if let Some(common) = l7r_text::layout::common_dir(root) {
-        let name = format!("{} {id}", l7r_text::names::STANDALONE);
+    if let Some(common) = karo_text::layout::common_dir(root) {
+        let name = format!("{} {id}", karo_text::names::STANDALONE);
         let why = "a claims round, which no builder may run";
-        let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+        let utc = karo_os::iso::utc(karo_os::iso::now() as u64);
         let on = [on::SESSION.to_owned()];
         pool_hold::set_as(&common, std::slice::from_ref(&name), (why, &utc), (None, &on))
             .map_err(|e| format!("{id} is filed and not held from the builders ({e}): make pool-hold TASKS=\"{name}\" ON=session REASON=\"{why}\""))?;

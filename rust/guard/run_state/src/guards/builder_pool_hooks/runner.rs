@@ -3,7 +3,7 @@
 // The lane's runner is stopped by its own command. A TERM to it ends its process group
 // (`rust/gate/crates/lane_runner/src/runner/term.rs`), but nothing catches a `kill -9`, after which the runner's `make land` gate
 // runs on in the lane's tree while the next runner resets it. A `pkill` names no pid to check, and no kill by hand writes the
-// runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `l7r-gate lane --work` process, the lane's runner
+// runner's `stop` line. So a `kill`, `pkill` or `killall` whose target is a live `karo-gate lane --work` process, the lane's runner
 // or the correctness tier's (`--work --tier check`), is refused naming `make lane-stop NOW=1` with the runner's `TIER=`, which ends
 // that runner's whole process group and writes its `stop` line.
 //
@@ -20,14 +20,14 @@
 
 use std::path::Path;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::names::is_gate;
-use l7r_text::shape::shlex;
-use l7r_text::spelled;
-use l7r_tree_walk::tree::{commands, shown};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::names::is_gate;
+use karo_text::shape::shlex;
+use karo_text::spelled;
+use karo_tree_walk::tree::{commands, shown};
 
 use super::whole::search::{unredirected, Asked, Word};
 use super::whole::targets;
@@ -59,7 +59,7 @@ const GATE_PATTERN: &str = "lane-gate-pattern";
 // A live process, a runner or one of its gate: its pid, its command line (spaces for NULs) and its name (`comm`).
 pub(super) type Live = (String, String, String);
 
-// Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/l7r-gate lane --work ...`?
+// Is `argv` (a `/proc/<pid>/cmdline` split at its NULs) a lane runner: `<dir>/karo-gate lane --work ...`?
 pub(crate) fn is_runner(argv: &[&str]) -> bool {
     matches!(argv, [exe, "lane", "--work", ..] if is_gate(exe))
 }
@@ -237,7 +237,7 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
         }
         Escape::None => {}
     }
-    let proc = l7r_text::env::opt("BUILDER_POOL_PROC");
+    let proc = karo_text::env::opt("BUILDER_POOL_PROC");
     // PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused, LANE_STOPPED_BY_COMMAND.gate_pattern
     // PROCESS: GUARD_FIRINGS_LOGGED.rule_named
     let (rule, text) = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;

@@ -5,12 +5,12 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{decide, finding, judge, shared_runs, switches, verdict, Said, SHARED};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
-fn store(tag: &str) -> l7r_os::tempdir::TempDir {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-prefix-{tag}"));
+fn store(tag: &str) -> karo_os::tempdir::TempDir {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-prefix-{tag}"));
     d
 }
 
@@ -248,7 +248,7 @@ fn another_tool_an_unreadable_store_or_no_repository_passes() {
     assert_eq!(verdict(&bash, &d, 1.0, false), Said::Pass);
     let e = event("m", "first");
     at(&d, "m", "first", 1.0);
-    let dir = std::fs::read_dir(d.join("l7r-agent-prompts"))
+    let dir = std::fs::read_dir(d.join("karo-agent-prompts"))
         .unwrap()
         .next()
         .unwrap()
@@ -276,8 +276,8 @@ fn a_prompt_of_blank_tail_shows_no_line() {
 
 #[test]
 fn inside_a_repository_the_decider_is_reached() {
-    let d = l7r_os::tempdir::TempDir::new("guard-decide-pref");
-    assert!(l7r_os::tool::ask(
+    let d = karo_os::tempdir::TempDir::new("guard-decide-pref");
+    assert!(karo_os::tool::ask(
         Path::new("/"),
         "git",
         &["init", "-q", &d.to_string_lossy()],
@@ -294,8 +294,8 @@ fn inside_a_repository_the_decider_is_reached() {
 #[test]
 fn the_switches_are_read_from_the_environment() {
     let set = |k: &str| match k {
-        "L7R_AGENT_NOW" => Some("12.5".to_owned()),
-        "L7R_WAVE_UNIT" => Some("1".to_owned()),
+        "KARO_AGENT_NOW" => Some("12.5".to_owned()),
+        "KARO_WAVE_UNIT" => Some("1".to_owned()),
         _ => Some("d1".to_owned()),
     };
     assert_eq!(switches(&set), (Some(12.5), true, true));

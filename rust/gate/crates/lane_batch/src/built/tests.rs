@@ -3,7 +3,7 @@
 
 use std::os::unix::fs::PermissionsExt as _;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 use serde_json::{json, Value};
 
 use super::*;
@@ -13,7 +13,7 @@ const THEIRS: &str = r#"{"commit": "bbbbbbbbbbbb2222"}"#;
 
 #[test]
 fn a_program_that_is_no_launcher_builds_nothing() {
-    assert_eq!(prebuild(Path::new("/no/such/l7r-gate")), Ok(()));
+    assert_eq!(prebuild(Path::new("/no/such/karo-gate")), Ok(()));
 }
 
 // The launcher is run before the spawn: a build that passes starts the runner, one that fails is refused with its exit and its words.
@@ -21,9 +21,9 @@ fn a_program_that_is_no_launcher_builds_nothing() {
 fn the_launcher_s_build_passes_or_is_refused_with_its_exit_and_words() {
     let dir = scratch("lane-prebuild");
     let launcher = dir.path().join(LAUNCHER);
-    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&launcher, "#!/bin/sh\nexit 0\n");
     assert_eq!(prebuild(&launcher), Ok(()));
-    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\necho 'error[E0425]' >&2\nexit 3\n");
+    karo_gate_core::write_executable(&launcher, "#!/bin/sh\necho 'error[E0425]' >&2\nexit 3\n");
     let why = prebuild(&launcher).unwrap_err();
     assert!(why.contains("could not be built (exit 3)"), "{why}");
     assert!(why.contains("error[E0425]"), "{why}");
@@ -37,7 +37,7 @@ fn a_tool_with_no_id_is_unmoved_a_new_one_moved_and_a_launcher_that_cannot_start
     let common = tree.join(".git");
     let launcher = tree.join("scripts/gates").join(LAUNCHER);
     let script = format!("#!/bin/sh\necho '{}/tool'\n", tree.display());
-    put(tree, "scripts/gates/l7r-gate.sh", "");
+    put(tree, "scripts/gates/karo-gate.sh", "");
     // asked with no id handed down, nothing is built and no line written
     assert_eq!(
         tool_moved_said(&common, tree, None, Some("check")),
@@ -45,7 +45,7 @@ fn a_tool_with_no_id_is_unmoved_a_new_one_moved_and_a_launcher_that_cannot_start
     );
     assert!(log::read(&common).is_empty());
 
-    l7r_gate_core::write_executable(&launcher, &script);
+    karo_gate_core::write_executable(&launcher, &script);
     assert_eq!(tool_moved(&common, tree, Some(OWN)), Ok(None));
     put(tree, "tool.build.json", &format!("{OWN}\n"));
     assert_eq!(tool_moved(&common, tree, Some(OWN)), Ok(None));
@@ -66,7 +66,7 @@ fn a_tool_with_no_id_is_unmoved_a_new_one_moved_and_a_launcher_that_cannot_start
     assert_eq!(lines[1]["moved"], true);
 
     // a build that failed: its exit, its words kept
-    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\necho 'error[E0425]' >&2\nexit 3\n");
+    karo_gate_core::write_executable(&launcher, "#!/bin/sh\necho 'error[E0425]' >&2\nexit 3\n");
     let why = tool_moved(&common, tree, Some(OWN)).unwrap_err();
     assert!(why.contains("did not build (exit 3)"), "{why}");
     let kept = std::fs::read_to_string(common.join(log::DIR).join(BUILD_LOG)).unwrap();
@@ -89,8 +89,8 @@ fn a_build_of_another_commit_whose_program_is_the_running_one_is_taken_as_the_ru
     let own = r#"{"commit": "same-program-1", "dirty": {}}"#;
     let next = r#"{"commit": "same-program-2", "dirty": {}}"#;
     let script = format!("#!/bin/sh\necho '{}/tool'\n", tree.display());
-    put(tree, "scripts/gates/l7r-gate.sh", "");
-    l7r_gate_core::write_executable(&tree.join("scripts/gates").join(LAUNCHER), &script);
+    put(tree, "scripts/gates/karo-gate.sh", "");
+    karo_gate_core::write_executable(&tree.join("scripts/gates").join(LAUNCHER), &script);
     std::os::unix::fs::symlink(std::env::current_exe().unwrap(), tree.join("tool")).unwrap();
     put(tree, "tool.build.json", next);
     assert_eq!(own_id(own), own);
@@ -112,7 +112,7 @@ fn a_build_of_another_commit_whose_program_is_the_running_one_is_taken_as_the_ru
     assert_eq!(own_id(own), next);
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     // a project's runner, whose tree has no launcher, follows the running build
-    l7r_os::testkit::tools_elsewhere(tree, &tree.join("kept"));
+    karo_os::testkit::tools_elsewhere(tree, &tree.join("kept"));
     let moved = asked().unwrap().unwrap();
     assert_eq!(
         moved.launcher,
@@ -129,11 +129,11 @@ fn validation_s_query_still_waits_for_the_refresh_and_promotion_s_goes_on_with_w
     let common = tree.join(".git");
     let launcher = tree.join("scripts/gates").join(LAUNCHER);
     let script = format!(
-        "#!/bin/sh\necho \"${{L7R_GATE_TOOLS_AHEAD:-waits}}\" >> '{0}/asked'\necho '{0}/tool'\n[ -z \"$L7R_GATE_TOOLS_AHEAD\" ] || [ ! -e '{0}/owed' ] || echo owed\n",
+        "#!/bin/sh\necho \"${{KARO_GATE_TOOLS_AHEAD:-waits}}\" >> '{0}/asked'\necho '{0}/tool'\n[ -z \"$KARO_GATE_TOOLS_AHEAD\" ] || [ ! -e '{0}/owed' ] || echo owed\n",
         tree.display()
     );
-    put(tree, "scripts/gates/l7r-gate.sh", "");
-    l7r_gate_core::write_executable(&launcher, &script);
+    put(tree, "scripts/gates/karo-gate.sh", "");
+    karo_gate_core::write_executable(&launcher, &script);
     put(tree, "tool.build.json", OWN);
     put(tree, "owed", "");
     assert_eq!(tool_moved_said(&common, tree, Some(OWN), None), Ok(None));
@@ -169,7 +169,7 @@ fn validation_s_query_still_waits_for_the_refresh_and_promotion_s_goes_on_with_w
         tool_moved_ahead(&common, tree, None, "check"),
         Ok((None, false))
     );
-    l7r_gate_core::write_executable(&launcher, "#!/bin/sh\nexit 3\n");
+    karo_gate_core::write_executable(&launcher, "#!/bin/sh\nexit 3\n");
     assert!(ahead().unwrap_err().contains("did not build (exit 3)"));
     assert_eq!(log::read(&common).last().unwrap()["ok"], false);
     assert_eq!(events().len(), 5);
@@ -185,7 +185,7 @@ fn make_lane_s_line_names_the_live_runner_s_build_where_the_tip_is_another() {
     // no runner
     assert_eq!(line("bbbbbbbbbbbb2222"), "");
     let path = crate::locks::lock_path(common);
-    let lock = l7r_os::tool::flock_within(&path, 5.0).unwrap();
+    let lock = karo_os::tool::flock_within(&path, 5.0).unwrap();
     assert!(lock.is_some());
     std::fs::write(&path, pid.to_string()).unwrap();
     let said = line("bbbbbbbbbbbb2222");
@@ -212,14 +212,14 @@ fn the_runners_launcher_is_the_coordinator_s_tree_s_and_never_the_lane_s() {
     let clone = dir.path().join("repo");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    let held = |role: &str, by: &str| l7r_text::builder_pool::Tree {
+    let held = |role: &str, by: &str| karo_text::builder_pool::Tree {
         tree: clone.join(".worktrees").join(role),
         feature: String::new(),
         tasks: vec![by.to_owned()],
         since: String::new(),
     };
-    let land = held("land", l7r_text::builder_pool::LANE);
-    let home = held("coordinator", l7r_text::builder_pool::COORDINATOR);
-    l7r_text::builder_pool::write(&common, &[land, home.clone()]).unwrap();
+    let land = held("land", karo_text::builder_pool::LANE);
+    let home = held("coordinator", karo_text::builder_pool::COORDINATOR);
+    karo_text::builder_pool::write(&common, &[land, home.clone()]).unwrap();
     assert_eq!(launcher_tree(&common), home.tree);
 }

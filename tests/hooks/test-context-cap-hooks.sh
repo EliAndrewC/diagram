@@ -5,7 +5,7 @@
 # whose task has landed, is refused, the escape in its summary (D10, 451 T13); `make context-ok` lets a builder past the cap (D9).
 # Run: tests/hooks/test-context-cap-hooks.sh   (exit 0 = all green)
 #
-# Every case drives the REAL guard (through the shim, `l7r-guard --only context-cap-hooks PreToolUse`) with the REAL payloads pinned in
+# Every case drives the REAL guard (through the shim, `karo-guard --only context-cap-hooks PreToolUse`) with the REAL payloads pinned in
 # rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json (captured from Claude Code 2.1.325), their cwd and transcript path moved to a
 # fixture tree and session - the tree built in the new shape (476 T64): a scratch checkout's coordinator's tree under its `.worktrees/`,
 # the registry naming it, so the handoffs are the checkout's common directory's and the permit store the tree's own git directory's;
@@ -20,7 +20,7 @@ HOOK="$HERE/context-cap-hooks.sh"
 PINNED="$REPO/rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json"
 PASS=0; FAIL=0
 T=$(mktemp -d); export GUARD_LOG_DIR="$T/guard-log"
-unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE
+unset KARO_EVENTS_DIR KARO_FEATURE_DIRECTORY SPECIFY_FEATURE
 trap 'rm -rf "$T"' EXIT
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
@@ -31,11 +31,11 @@ g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBr
 N="$T/n"; C="$N/.worktrees/coordinator"; S="$T/proj/sess.jsonl"; OWN="$T/proj/sess/subagents/agent-$AID.jsonl"
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
-PERMITS="$(g -C "$C" rev-parse --absolute-git-dir)/l7r-guard-permits.jsonl"
+PERMITS="$(g -C "$C" rev-parse --absolute-git-dir)/karo-guard-permits.jsonl"
 mkdir -p "$C/.claude/agents" "$(dirname "$OWN")"
 printf -- '---\n' > "$C/.claude/agents/review-x.md"
 printf -- '---\n' > "$C/.claude/agents/spec-fidelity.md"  # the plan review, a defined check (477 T341)
-H="$N/.git/l7r-handoffs/$AID.md"
+H="$N/.git/karo-handoffs/$AID.md"
 
 context() {  # context <tokens>: the builder's last model call, after its brief's row where $BRIEF is set (494 T59: its task is its brief's)
   { [ -z "${BRIEF:-}" ] || jq -nc --arg b "$BRIEF" '{type: "user", message: {role: "user", content: $b}}'
@@ -66,13 +66,13 @@ WRITE=$(jq -nc --arg f "$H" '{file_path: $f, content: "done: T12 red; left: the 
 run builder Write "$WRITE"
 [ "$RC" -eq 0 ] && ok "the handoff's Write passes" || no "the handoff's Write refused" "(rc=$RC: $OUT)"
 grep -lq '"handoff"' "$GUARD_LOG_DIR"/* && ok "...recorded" || no "the handoff's pass left no record"
-OUT=$(payload builder Write "$WRITE" | "$REPO/scripts/hooks/l7r-guard.sh" PreToolUse 2>&1); RC=$?
+OUT=$(payload builder Write "$WRITE" | "$REPO/scripts/hooks/karo-guard.sh" PreToolUse 2>&1); RC=$?
 [ "$RC" -eq 0 ] && ok "the handoff's Write passes every guard of the chain" || no "a guard of the chain refused the handoff" "(rc=$RC: $OUT)"
-OUT=$(payload builder Write "$(jq -nc --arg f "$N/.git/l7r-handoffs/T12-$AID.md" '{file_path: $f, content: "done; left"}')" | "$REPO/scripts/hooks/l7r-guard.sh" PreToolUse 2>&1); RC=$?
+OUT=$(payload builder Write "$(jq -nc --arg f "$N/.git/karo-handoffs/T12-$AID.md" '{file_path: $f, content: "done; left"}')" | "$REPO/scripts/hooks/karo-guard.sh" PreToolUse 2>&1); RC=$?
 [ "$RC" -eq 0 ] && ok "...and so does the task-named handoff a real builder is given (T<n>-<agent id>.md)" || no "a guard of the chain refused the task-named handoff" "(rc=$RC: $OUT)"
-OUT=$(payload builder Write "$(jq -nc --arg f "$C/notes.md" '{file_path: $f, content: "x"}')" | "$REPO/scripts/hooks/l7r-guard.sh" PreToolUse 2>&1); RC=$?
+OUT=$(payload builder Write "$(jq -nc --arg f "$C/notes.md" '{file_path: $f, content: "x"}')" | "$REPO/scripts/hooks/karo-guard.sh" PreToolUse 2>&1); RC=$?
 [ "$RC" -eq 2 ] && seen OUT -q 'past the cap' && ok "...while the chain refuses any other Write (the guard is registered)" || no "the chain let another Write through" "(rc=$RC: $OUT)"
-run builder Write "$(jq -nc --arg f "$N/.git/l7r-handoffs/a0000000000000000.md" '{file_path: $f, content: "x"}')"
+run builder Write "$(jq -nc --arg f "$N/.git/karo-handoffs/a0000000000000000.md" '{file_path: $f, content: "x"}')"
 [ "$RC" -eq 2 ] && ok "another agent's handoff is refused" || no "another agent's handoff passed" "(rc=$RC)"
 
 echo "3. a builder under the cap passes"
@@ -132,8 +132,8 @@ run main SendMessage "$(send 'go on')"
 echo "7. D9's permit, end to end: the resume escaped, make context-ok, the builder's next call through"
 # Asserts BUILDER_CONTEXT_CAP.resume_refused.
 meta general-purpose "451 T05: build it"; context 310000
-# the Makefile runs the tree's own scripts/hooks/l7r-guard.sh: the fixture's hands on to this tree's
-mkdir -p "$C/scripts/hooks"; printf '#!/usr/bin/env bash\nexec "%s/scripts/hooks/l7r-guard.sh" "$@"\n' "$REPO" > "$C/scripts/hooks/l7r-guard.sh"; chmod +x "$C/scripts/hooks/l7r-guard.sh"
+# the Makefile runs the tree's own scripts/hooks/karo-guard.sh: the fixture's hands on to this tree's
+mkdir -p "$C/scripts/hooks"; printf '#!/usr/bin/env bash\nexec "%s/scripts/hooks/karo-guard.sh" "$@"\n' "$REPO" > "$C/scripts/hooks/karo-guard.sh"; chmod +x "$C/scripts/hooks/karo-guard.sh"
 run main SendMessage "$(send 'CONTEXT_OK="one pass to write its handoff" go on')"
 [ "$RC" -eq 0 ] && ok "the resume escaped" || no "the escaped resume refused" "(rc=$RC: $OUT)"
 run builder Bash "$(bash_in 'make quick')"
@@ -196,7 +196,7 @@ run builder Bash "$(bash_in 'make quick')"
 
 echo "10. the wrap-up band (451 T417): from the cap to 340000 the stop point's steps pass, recorded; all else refused, saying what is left"
 # Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-HB="$N/.git/l7r-handoffs/T05-build.md"
+HB="$N/.git/karo-handoffs/T05-build.md"
 BRIEFED="$CODE"$'\nEND at a handoff, '"$HB"$', by about 200k.'
 for tokens in 300001 340000; do
   brief "$BRIEFED" "$tokens"
@@ -239,26 +239,26 @@ echo "11. the handoff the brief names (451 T352): its Write passes past the ceil
 brief "$BRIEFED" 350000
 run builder Bash "$(bash_in 'make quick')"
 [ "$RC" -eq 2 ] && seen OUT -qF "$HB" && ok "the refusal names the brief's handoff" || no "the refusal's handoff" "(rc=$RC: $OUT)"
-for f in "$HB" "$N/.git/l7r-handoffs/done-pending-T05.md"; do
+for f in "$HB" "$N/.git/karo-handoffs/done-pending-T05.md"; do
   [ "$f" = "$HB" ] || brief "$BRIEFED"$'\nIf your context passes 200k, stop with a handoff at '"$f." 350000
-  OUT=$(payload builder Write "$(jq -nc --arg f "$f" '{file_path: $f, content: "built; left: the closing half"}')" | "$REPO/scripts/hooks/l7r-guard.sh" PreToolUse 2>&1); RC=$?
+  OUT=$(payload builder Write "$(jq -nc --arg f "$f" '{file_path: $f, content: "built; left: the closing half"}')" | "$REPO/scripts/hooks/karo-guard.sh" PreToolUse 2>&1); RC=$?
   [ "$RC" -eq 0 ] && ok "the Write of $(basename "$f") passes every guard of the chain" || no "the briefed handoff refused" "(rc=$RC: $OUT)"
 done
-run builder Write "$(jq -nc --arg f "$N/.git/l7r-handoffs/T05-other.md" '{file_path: $f, content: "x"}')"
+run builder Write "$(jq -nc --arg f "$N/.git/karo-handoffs/T05-other.md" '{file_path: $f, content: "x"}')"
 [ "$RC" -eq 2 ] && ok "a handoff-directory file the brief does not name stays refused" || no "an unnamed file passed" "(rc=$RC)"
 
 echo "12. a redirect in the band (451 T427) lands only under /tmp, in the handoff or in the report; a source file's is refused; a \`>& FILE\` and a \`cd\`'s redirect judged by place (451 T460)"
 # Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
 brief "$BRIEFED" 300001
 # the fixture lives under /tmp, so a refused target is an absolute path outside it
-for cmd in 'tail -n 0 x > /diagram/.worktrees/t427-x/rust/guard/src/a.rs' "grep '' a >> /diagram/.worktrees/t427-x/b.rs" \
-    'tail -n 0 x >& /diagram/.worktrees/t427-x/rust/a.rs' 'cd /tmp > /diagram/.worktrees/t427-x/c.rs && make decide F=451 T=T05'; do
+for cmd in 'tail -n 0 x > /karo/.worktrees/t427-x/rust/guard/src/a.rs' "grep '' a >> /karo/.worktrees/t427-x/b.rs" \
+    'tail -n 0 x >& /karo/.worktrees/t427-x/rust/a.rs' 'cd /tmp > /karo/.worktrees/t427-x/c.rs && make decide F=451 T=T05'; do
   run builder Bash "$(bash_in "$cmd")"
-  [ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /diagram/.worktrees/t427-x/' && seen OUT -q 'only under /tmp, in the handoff or in the report' \
+  [ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /karo/.worktrees/t427-x/' && seen OUT -q 'only under /tmp, in the handoff or in the report' \
     && ok "$cmd refused, naming where it writes" || no "$cmd" "(rc=$RC: $OUT)"
 done
 for cmd in 'make decide F=451 T=T05 > /tmp/t427-decide.log 2>&1' 'make builder-checks >/dev/null 2>&1' 'make plan-delta F=451 2>&1 | tail -5' \
-    'grep -c x a > /tmp/claude-1000/-diagram/s/scratchpad/t427-hits.txt' 'tail -n 0 x >& /tmp/t460-x.log' \
+    'grep -c x a > /tmp/claude-1000/-karo/s/scratchpad/t427-hits.txt' 'tail -n 0 x >& /tmp/t460-x.log' \
     'cd /tmp > /tmp/t460-cd.log && make decide F=451 T=T05' 'pushd /tmp >> /tmp/t460-pushd.log'; do
   run builder Bash "$(bash_in "$cmd")"
   [ "$RC" -eq 0 ] && ok "$cmd passes" || no "$cmd refused" "(rc=$RC: $OUT)"
@@ -266,7 +266,7 @@ done
 
 echo "13. a code builder past 200000 tokens with no edit of its tree is told so once (S1083); one that has edited is told nothing"
 # Asserts BUILDER_CONTEXT_CAP.unedited_told.
-SAID="$N/.git/l7r-said/$AID.unedited"; NOTE='it has edited nothing in'
+SAID="$N/.git/karo-said/$AID.unedited"; NOTE='it has edited nothing in'
 PART="BUILDER-BRIEF standalone S7 KIND=fix JOBS=1 TREE=$C"$'\nSTOP POINT (fix): the work, then hand in'
 part() {  # part <tokens> <when its session began>: a code builder of the tree $C
   brief "$PART" "$1"; jq -c --arg t "$2" 'if .type == "user" then .timestamp = $t else . end' "$OWN" > "$OWN.new" && mv "$OWN.new" "$OWN"

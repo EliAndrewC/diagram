@@ -1,4 +1,4 @@
-// The command lines of `l7r-gate arbiter`'s verbs `ruled`, `ruled-batch`, `ask`, `fix` and `nit`: each reads its arguments, acts by the
+// The command lines of `karo-gate arbiter`'s verbs `ruled`, `ruled-batch`, `ask`, `fix` and `nit`: each reads its arguments, acts by the
 // parent module's rules and says what it did.
 
 use super::*;
@@ -21,7 +21,7 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
         };
     let t = text(&row, "trigger");
     // the tree it was recorded in, where that is not the one this ran in: a plan round's is the one that holds its task
-    let at = l7r_records::features::lookup::place_of(&d).0;
+    let at = karo_records::features::lookup::place_of(&d).0;
     let tree = if at == root.path() {
         String::new()
     } else {
@@ -61,7 +61,7 @@ fn plan_accept(d: &Path, row: &Value) -> String {
 
 // The file of feature directory `d` that the ruling on `trigger` stands in, from the root.
 fn stands_in(d: &Path, trigger: &str) -> String {
-    let at = l7r_records::features::rulings::found(d, trigger);
+    let at = karo_records::features::rulings::found(d, trigger);
     at.map_or_else(|| home::name_of(d), |(file, _)| file)
 }
 
@@ -169,7 +169,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
 pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     let (subject, why) = (args[0].trim(), args[1].trim());
     let review = args.get(2).map_or("", |r| r.trim());
-    if !ASK_SUBJECT.is_match(subject).unwrap_or(false) || !l7r_base::escape::enough(why) {
+    if !ASK_SUBJECT.is_match(subject).unwrap_or(false) || !karo_base::escape::enough(why) {
         return fail("arbiter-ask: SUBJECT is one short id (letters, digits, . _ -) and WHY the question, two words and eight characters or more\n".to_owned(), 2);
     }
     if !review.is_empty()
@@ -222,7 +222,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     };
     // an ask filed under a closed active feature leaves its open fix there, which holds that feature's folder back from filing
     // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruled_in_named_feature
-    if !by_words && l7r_records::features::closed_by_status(&d).unwrap_or(false) {
+    if !by_words && karo_records::features::closed_by_status(&d).unwrap_or(false) {
         return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .tooling/feature.json at it\n", home::name_of(&d)), 2);
     }
     if home::ruled_in(&d).contains_key(&trigger) {
@@ -239,7 +239,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     let pointed = given.as_ref().map(|g| g.to_string_lossy().into_owned());
     let base = root.reader();
     let reader = |name: &str| match &pointed {
-        Some(g) if name == "L7R_FEATURE_DIRECTORY" => Some(g.clone()),
+        Some(g) if name == "KARO_FEATURE_DIRECTORY" => Some(g.clone()),
         _ => base(name),
     };
     if let Err(why) = core::try_trip_in(
@@ -307,7 +307,7 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
         .filter(|i| fix_home(root, i).is_none())
         .collect();
     if !unknown.is_empty() || ids.is_empty() {
-        let found: Vec<String> = l7r_records::features::rulings::homes(root)
+        let found: Vec<String> = karo_records::features::rulings::homes(root)
             .iter()
             .flat_map(|f| open_fixes(f).into_iter().map(|(t, _)| t))
             .collect();

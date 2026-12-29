@@ -44,7 +44,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   it runs: never from its own tree's copy, nor from an environment variable. A setting's variable on a command
   is ignored where the record is read, and nothing says so. Two exceptions: a build reads
   `compiler-places`, `build-wide`, `critical-places` and `short-places` from the files the set writes beside the compiler tokens, and
-  its own `L7R_BUILD_*` variable stands over each; `L7R_MEM_MARGIN_GIB` on `make sampler-report` stands over `mem-margin-gib`. No tool
+  its own `KARO_BUILD_*` variable stands over each; `KARO_MEM_MARGIN_GIB` on `make sampler-report` stands over `mem-margin-gib`. No tool
   refuses a reader that takes its value elsewhere: that is left to review.
 - `row_not_a_constant`: a new setting is a row of `.settings/knobs.json` (what it takes, its default, what it sets), and its
   reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.

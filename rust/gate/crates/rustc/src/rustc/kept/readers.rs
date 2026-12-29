@@ -1,6 +1,6 @@
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.tree_readers_apart
 // THE TESTS THAT READ THE TREE KEYED APART: a crate's declared reads (`reads`) move its whole test run, every test of it, though
-// perhaps only a few of its tests read them. A crate may name those tests beside its reads (`[package.metadata.l7r] readers =
+// perhaps only a few of its tests read them. A crate may name those tests beside its reads (`[package.metadata.karo] readers =
 // ["<test path>", "<module>::"]`): where its test binaries already passed WHOLE with every input of theirs but the declared reads as it
 // is now - the `whole-binary` key, [`own_key`] - a moved read runs the named readers alone, through libtest's name filters, and their
 // green stands for the crate. What the others read stood still since they passed, so their green stands as it was.
@@ -55,7 +55,7 @@ pub(in super::super) fn opens(line: &str, words: &[&str]) -> bool {
     words.contains(&&line[..end])
 }
 
-// The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
+// The tests a crate names as its readers of the tree (`[package.metadata.karo] readers`), each a libtest name filter: a test's path
 // from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
 pub(in super::super) fn declared_readers(manifest: &Path) -> Vec<String> {
     metadata_list(manifest, "readers")

@@ -1,9 +1,9 @@
 // THE DEPARTURE REFUSAL: a brief below the scheduling policy's pick is refused naming the pick; a bundle is asked member by member;
 // and the refusal says how a pick that waits is quieted.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_text::builder_pool;
 
 use super::{common_of, env, pool_of, run, words, world};
 use crate::builder_tree::Env;
@@ -19,7 +19,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
         &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -32,7 +32,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (.settings/builder-policy.toml, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now: 2+ words, 8+ characters>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
     assert_eq!(no.stderr, said);
     // a departure clears as its pick is taken, so the runner tries it again
-    assert!(!l7r_lane_facts::builder_brief::stands(&no.stderr));
+    assert!(!karo_lane_facts::builder_brief::stands(&no.stderr));
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     // a ground of one word is none
     e.sched = "later".to_owned();
@@ -118,7 +118,7 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
         &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -132,15 +132,15 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     // the command run, the pick is held on the question with its line as it was, and the next is named
     let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05?\"}\n";
     put(&root, "specs/open/features/9002-y/gm-review.jsonl", asked);
-    l7r_records::gm_questions::sync(&root).unwrap();
+    karo_records::gm_questions::sync(&root).unwrap();
     let line =
-        l7r_records::features::tasks::open_text(&root.join("specs/open/features/9002-y")).unwrap();
+        karo_records::features::tasks::open_text(&root.join("specs/open/features/9002-y")).unwrap();
     let hold = ["9002 T05".to_owned()];
     let on = ["GM:9002#0".to_owned()];
     let p = crate::builder_tree::pool(&root).unwrap();
     crate::pool_hold::on::set(&p, &hold, &on, ("the GM's to approve", "u")).unwrap();
     let after =
-        l7r_records::features::tasks::open_text(&root.join("specs/open/features/9002-y")).unwrap();
+        karo_records::features::tasks::open_text(&root.join("specs/open/features/9002-y")).unwrap();
     assert_eq!(after, line);
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T06"), "{no}");
@@ -162,7 +162,7 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
         "specs/open/features/9001-x/spec.md",
         crate::tests::OPEN_SPEC,
     );
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let e = env(&dir);
     let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let no = brief("T01,T03");
@@ -187,14 +187,14 @@ fn a_dated_task_first_in_the_priority_is_the_pick_only_once_its_time_has_come() 
         let (dir, root) = world("brief-departs-dated");
         let tasks = format!("- [ ] T05 [kind: mechanism/tooling] (waits: {time}) counted first\n- [ ] T06 the next of it\n");
         task_files(&root.join("specs/open/features/9002-y"), &tasks);
-        l7r_gate_task_tree::world::filed_on_develop(&root);
+        karo_gate_task_tree::world::filed_on_develop(&root);
         let common = common_of(&root);
         let record = "9002 all note=the GM, 2026-11-28, a test's words\n";
         put(&common, "pool-features.txt", record);
         let first = ["9002 T05".to_owned()];
-        l7r_lane::pool_hold::run::write_priority(&common, &first, "2026-12-24T03:00:00Z").unwrap();
+        karo_lane::pool_hold::run::write_priority(&common, &first, "2026-12-24T03:00:00Z").unwrap();
         // the ranking the runner walks, and the brief of what it picks there
-        let r = l7r_queue::builder_queue::policy::ranked(&root, "");
+        let r = karo_queue::builder_queue::policy::ranked(&root, "");
         let pick = r.work.first().map(|w| w.work.name());
         let named = if waits { "9002 T06" } else { "9002 T05" };
         assert_eq!(pick.as_deref(), Some(named));

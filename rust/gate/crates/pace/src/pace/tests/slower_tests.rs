@@ -7,7 +7,7 @@ use super::{time, World};
 
 // Leaves the log of a promotion written at `utc`, with these lines.
 pub(super) fn attempt(w: &World, name: &str, utc: &str, lines: &[String]) {
-    let path = format!(".git/l7r-lane/attempts/{name}.log");
+    let path = format!(".git/karo-lane/attempts/{name}.log");
     w.file(&path, &(lines.join("\n") + "\n"));
     let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(time(utc));
     let file = w.place.tree.join(path);

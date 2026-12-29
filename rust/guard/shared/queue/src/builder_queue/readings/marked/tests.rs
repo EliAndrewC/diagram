@@ -5,12 +5,12 @@
 // Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
 #[test]
 fn an_open_task_s_heading_is_read_from_its_own_file_with_a_plan_or_none() {
-    l7r_os::log::quiet();
-    let home = l7r_os::tempdir::TempDir::new("queue-marked");
+    karo_os::log::quiet();
+    let home = karo_os::tempdir::TempDir::new("queue-marked");
     let d = home.join("specs/open/features/385-x");
-    l7r_os::testkit::tasks::put(&d, "- [ ] T02 one\n- [ ] T03 two\n");
+    karo_os::testkit::tasks::put(&d, "- [ ] T02 one\n- [ ] T03 two\n");
     assert_eq!(super::headings(&d).unwrap(), "");
-    let own = l7r_os::testkit::tasks::path(&d, "T02", true);
+    let own = karo_os::testkit::tasks::path(&d, "T02", true);
     let text = std::fs::read_to_string(&own).unwrap();
     std::fs::write(&own, text + "\n### T02 Performance checklist (prompts)\n").unwrap();
     let marked = "### T02 Performance checklist (prompts)\n";

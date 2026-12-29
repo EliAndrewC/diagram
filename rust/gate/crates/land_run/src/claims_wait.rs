@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_records::features::splitlines;
-use l7r_text::py_text::strip;
+use karo_records::features::splitlines;
+use karo_text::py_text::strip;
 
 use super::{head, Land};
 
@@ -106,7 +106,7 @@ impl Land {
     ) -> Result<String, String> {
         let ticks = tasks.join(" ");
         let gate = self.script("gates/claims-gate.sh");
-        let env = [("L7R_LAND_TICKS", ticks.as_str())];
+        let env = [("KARO_LAND_TICKS", ticks.as_str())];
         let deadline = self.clock.now() + self.claims_wait;
         let mut said = String::new();
         loop {
@@ -136,7 +136,7 @@ impl Land {
             let why = if rc == 0 {
                 format!("uncommitted changes: {}", splitlines(&dirty)[0])
             } else {
-                format!("claims-gate.sh: {}", l7r_gate_cohort::push::heads(&out))
+                format!("claims-gate.sh: {}", karo_gate_cohort::push::heads(&out))
             };
             if self.clock.now() >= deadline {
                 return Ok(why);

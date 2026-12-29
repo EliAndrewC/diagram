@@ -3,20 +3,20 @@
 // So they are left to the session, and the note line says how many.
 //
 // The rule holds at the landing's first pass and at its push alike, or the refusal would only move past the gate. The push names no
-// landing, so there the batch's feature and tasks are read from `SPECIFY_FEATURE` and `L7R_LAND_TICKS`.
+// landing, so there the batch's feature and tasks are read from `SPECIFY_FEATURE` and `KARO_LAND_TICKS`.
 //
-// A run is the lane's where `L7R_LANE_BATCH` is set, the ledger's repository is the lane's tree (the one the pool's registry holds
-// under `builder_pool::LANE`), and that batch is open in `l7r-lane/lane.jsonl`. The variable alone is not enough, because an export
+// A run is the lane's where `KARO_LANE_BATCH` is set, the ledger's repository is the lane's tree (the one the pool's registry holds
+// under `builder_pool::LANE`), and that batch is open in `karo-lane/lane.jsonl`. The variable alone is not enough, because an export
 // anyone can set would be an escape that leaves no record.
 
 use std::path::Path;
 
-use l7r_check_rounds::checks;
-use l7r_lane::lane_log;
-use l7r_text::builder_pool;
+use karo_check_rounds::checks;
+use karo_lane::lane_log;
+use karo_text::builder_pool;
 
-// What the process says of the lane: the batch it runs (`L7R_LANE_BATCH`), the feature (`SPECIFY_FEATURE`) and the tasks it lands
-// (`L7R_LAND_TICKS`), each "" where unset.
+// What the process says of the lane: the batch it runs (`KARO_LANE_BATCH`), the feature (`SPECIFY_FEATURE`) and the tasks it lands
+// (`KARO_LAND_TICKS`), each "" where unset.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only
 pub struct Lane {
@@ -31,9 +31,9 @@ impl Lane {
     pub fn of_process() -> Self {
         let var = |k: &str| std::env::var(k).unwrap_or_default();
         Self {
-            batch: var("L7R_LANE_BATCH"),
+            batch: var("KARO_LANE_BATCH"),
             feature: var("SPECIFY_FEATURE"),
-            ticks: var("L7R_LAND_TICKS"),
+            ticks: var("KARO_LAND_TICKS"),
         }
     }
 
@@ -50,7 +50,7 @@ impl Lane {
             .iter()
             .any(|t| t.lane() && std::fs::canonicalize(&t.tree).is_ok_and(|p| p == here));
         in_tree
-            && lane_log::batches(&lane_log::lines_of(&common.join("l7r-lane/lane.jsonl")))
+            && lane_log::batches(&lane_log::lines_of(&common.join("karo-lane/lane.jsonl")))
                 .iter()
                 .any(|b| b.id == self.batch && b.open())
     }

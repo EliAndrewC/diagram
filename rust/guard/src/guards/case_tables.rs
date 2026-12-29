@@ -8,8 +8,8 @@ mod shell_check;
 use serde_json::{json, Value};
 
 use crate::cli;
-use l7r_hooks::protocol::Reply;
-use l7r_os::log::quiet;
+use karo_hooks::protocol::Reply;
+use karo_os::log::quiet;
 
 // (label, the hook input, the verdict wanted): `blocked`, `ok`, `rewritten:<text>` or `warned:<word>`.
 pub(super) type Case = (&'static str, String, &'static str);
@@ -27,17 +27,17 @@ pub(super) fn write(path: &str, content: &str) -> String {
 }
 
 // A table's messages reach the budget check only through this: its suite (`tests/hooks/guard-cases.sh`, under `hookrun.sh`) runs this
-// crate's tests, whose environment is the test thread's own (`l7r_text::env`), so the corpus directory that `hookrun.sh` exports to
+// crate's tests, whose environment is the test thread's own (`karo_text::env`), so the corpus directory that `hookrun.sh` exports to
 // the process is named in the thread's too. Without it the tables' messages would be kept nowhere and never judged.
 fn kept(corpus: Option<std::ffi::OsString>) {
     if let Some(dir) = corpus {
-        l7r_text::env::set("L7R_MESSAGE_CORPUS", dir);
+        karo_text::env::set("KARO_MESSAGE_CORPUS", dir);
     }
 }
 
 fn drive(guard: &str, payload: &str) -> Reply {
     quiet();
-    kept(std::env::var_os("L7R_MESSAGE_CORPUS"));
+    kept(std::env::var_os("KARO_MESSAGE_CORPUS"));
     cli(
         &[
             String::from("--only"),
@@ -84,9 +84,9 @@ fn replay(guard: &str, cases: &[Case]) {
 
 #[test]
 fn a_suites_corpus_keeps_what_a_table_renders() {
-    let dir = l7r_os::tempdir::TempDir::new("case-table-corpus");
+    let dir = karo_os::tempdir::TempDir::new("case-table-corpus");
     kept(None);
-    assert_eq!(l7r_text::env::opt("L7R_MESSAGE_CORPUS"), None);
+    assert_eq!(karo_text::env::opt("KARO_MESSAGE_CORPUS"), None);
     kept(Some(dir.join("m").into_os_string()));
     assert_eq!(
         verdict(&drive("repo-safety-hooks", &cmd("git push -f"))),
@@ -126,7 +126,7 @@ fn shell_check_cases() {
 
 #[test]
 fn source_block_cases() {
-    let dir = l7r_os::tempdir::TempDir::new("guard-case-tables");
+    let dir = karo_os::tempdir::TempDir::new("guard-case-tables");
     let doc = dir.join("doc.md");
     let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
     let held = ["The col", "our of the sky was gr", "ey."].concat();
@@ -208,7 +208,7 @@ fn source_block_cases() {
 // writes. Its name opens as the first table's, so the suite's one filter runs both.
 #[test]
 fn source_block_cases_of_the_two_open_routes() {
-    let dir = l7r_os::tempdir::TempDir::new("guard-case-routes");
+    let dir = karo_os::tempdir::TempDir::new("guard-case-routes");
     let (doc, none) = (dir.join("doc.md"), dir.join("none.md"));
     let open = "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->";
     let held = ["The col", "our of the sky was gr", "ey."].concat();
@@ -222,7 +222,7 @@ fn source_block_cases_of_the_two_open_routes() {
     // a repository tracking both, for the git writes that name no file
     for args in [&["init", "-q"][..], &["add", "doc.md", "none.md"]] {
         let mut git = std::process::Command::new("git");
-        let done = l7r_os::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
+        let done = karo_os::spawn::output(git.args(args).current_dir(dir.path())).unwrap();
         assert!(done.status.success());
     }
     let at = dir.path().display();
@@ -414,7 +414,7 @@ fn rule_of(refusal: &str) -> &'static str {
 // One make-only row of the refusal corpus, which holds every such refusal found in two weeks of transcripts, with the verdict expected
 // of it.
 fn make_only_row_holds(row: &Value, makefile: &str) -> bool {
-    use l7r_guard_command_rules::guards::make_only_hooks::{classify_at, wrapped};
+    use karo_guard_command_rules::guards::make_only_hooks::{classify_at, wrapped};
     let (command, want) = (row["command"].as_str().unwrap_or_default(), &row["expect"]);
     let (verdict_wanted, because) = (
         want["verdict"].as_str().unwrap_or_default(),
@@ -454,7 +454,7 @@ fn the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts() {
         .unwrap(),
     )
     .unwrap();
-    let makefile = l7r_text::makefile::text(std::path::Path::new(root)).unwrap();
+    let makefile = karo_text::makefile::text(std::path::Path::new(root)).unwrap();
     let make_only: Vec<&Value> = rows
         .iter()
         .filter(|r| {

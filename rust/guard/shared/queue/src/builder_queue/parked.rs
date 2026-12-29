@@ -9,9 +9,9 @@
 use std::path::Path;
 use std::rc::Rc;
 
-use l7r_os::listed::start_in_hook;
-use l7r_os::log::{self, Entry};
-use l7r_project::listed::{read, TASKS};
+use karo_os::listed::start_in_hook;
+use karo_os::log::{self, Entry};
+use karo_project::listed::{read, TASKS};
 use serde_json::Value;
 
 // How a task left out because of the project opens its reason ([`super::policy::awaits`] reads it back).

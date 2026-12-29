@@ -10,9 +10,9 @@
 
 use std::path::Path;
 
-use l7r_gate_checks::checks::{spec_rows_brought, SPEC_ROWS_NAMES};
-use l7r_os::tempdir::TempDir;
-use l7r_project::Names;
+use karo_gate_checks::checks::{spec_rows_brought, SPEC_ROWS_NAMES};
+use karo_os::tempdir::TempDir;
+use karo_project::Names;
 
 use super::super::must_raw;
 use super::{write_at, written, written_before, Held};
@@ -37,7 +37,7 @@ pub fn held(
     names_of(tree, from, &folders, then)?;
     written(tree, to, &[], &files, now)?;
     names_of(tree, to, &folders, now)?;
-    let gated = l7r_gate_plan::plan::newly_held(tree, from, to);
+    let gated = karo_gate_plan::plan::newly_held(tree, from, to);
     let mut out = Vec::new();
     for dir in dirs {
         let mut why: Vec<String> = gated

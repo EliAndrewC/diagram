@@ -3,12 +3,12 @@
 // agent's own dispatches of agents whose briefs name none; a bare id that several features have, which the dispatch's prompt names with
 // its feature; and a repair's own lines already in its feature's log.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -56,7 +56,7 @@ fn world(d: &Path) {
     task_files(&d.join("specs/open/features/474-f"), "- [ ] T24 x\n");
     task_files(&d.join("specs/open/features/475-g"), "- [ ] T01 x\n");
     put(
-        &d.join(".git/l7r-lane/repairs.jsonl"),
+        &d.join(".git/karo-lane/repairs.jsonl"),
         concat!(
             "{\"repair\":\"r104\",\"feature\":\"\",\"tasks\":[],\"kind\":\"integrate\",\"why\":\"main\"}\n",
             "{\"repair\":\"r9\",\"feature\":\"\",\"tasks\":[],\"kind\":\"fix\",\"why\":\"red\"}\n",
@@ -92,7 +92,7 @@ fn world(d: &Path) {
 
 #[test]
 fn the_lines_t23_left_are_placed_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-left");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-left");
     world(&d);
     let ev = d.join("events");
     put(
@@ -177,7 +177,7 @@ fn the_lines_t23_left_are_placed_once() {
 // there, and one booked to T03, which 474 lacks, stays; with 474's started, the same.
 #[test]
 fn a_dispatchers_bare_number_counts_for_a_worked_feature_or_one_with_the_task() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-left-bare");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-left-bare");
     world(&d);
     let subagents = d.join("projects/p/s/subagents");
     put(

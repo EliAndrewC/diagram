@@ -1,4 +1,4 @@
-// BUILDER REUSE: each landed task's builder brief counted under the value of the `builder-reuse` knob (`l7r_lane::tiers`) it was given -
+// BUILDER REUSE: each landed task's builder brief counted under the value of the `builder-reuse` knob (`karo_lane::tiers`) it was given -
 // fresh, a new builder a task, or warm, the next task's brief sent to a builder that has reported - so that whoever sets the knob can
 // compare the two values over like windows.
 //

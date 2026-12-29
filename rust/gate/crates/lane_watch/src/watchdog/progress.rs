@@ -8,7 +8,7 @@
 //   and the command that clears it.
 // - A branch that takes nothing of the work waiting for it: `develop` while `staging` stands ahead of it ([`stuck`]), by promotion's moves
 //   alone, since each filing moves it too; or `origin/main` while `develop` does ([`MAIN`]), for [`Bounds::unmoved_s`]. The second is not asked while the switch `validation` is off.
-// - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*` but the
+// - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `karo-gate*` but the
 //   memory sampler) would use different counts of the pool ([`split`]), so that those counting more starve the others.
 // - A stage whose usual time has grown over days ([`climb`]), which the median above cannot tell, since it grows with the runs.
 //
@@ -46,7 +46,7 @@ pub const MEDIAN_N: usize = 10;
 // PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const MEDIAN_MIN: usize = 3;
 // The variable of the token count (`TOKENS` in `rust/gate/crates/rustc/src/rustc/slot/pool.rs`).
-pub const TOKENS_VAR: &str = "L7R_BUILD_TOKENS";
+pub const TOKENS_VAR: &str = "KARO_BUILD_TOKENS";
 
 // The findings' kinds in the watchdog's log.
 pub const SLOW: &str = "slow-run";
@@ -94,7 +94,7 @@ pub struct Tier {
     pub end: &'static str,
     pub id: &'static str,
     pub check: bool,
-    // The tree its checks run in, by its role (`l7r_text::layout`), as the build slots' log names it.
+    // The tree its checks run in, by its role (`karo_text::layout`), as the build slots' log names it.
     pub tree: &'static str,
 }
 
@@ -136,7 +136,7 @@ pub fn running(lines: &[Value], tier: &Tier) -> Option<(String, f64)> {
         let ours = run.as_ref().is_some_and(|(r, _)| Some(r.as_str()) == id);
         if l["event"] == tier.start {
             run = id
-                .zip(l["utc"].as_str().and_then(l7r_os::iso::parse))
+                .zip(l["utc"].as_str().and_then(karo_os::iso::parse))
                 .map(|(i, at)| (i.to_owned(), at));
             fixing = false;
         } else if ours && l["event"] == tier.end {
@@ -460,7 +460,7 @@ pub fn unmoved(br: &Branch, log: &[Value], now: f64, b: &Bounds) -> Option<Findi
     })
 }
 
-// A process that takes compiler tokens: its pid, its name and the count its `L7R_BUILD_TOKENS` sets, none where it is unset or no
+// A process that takes compiler tokens: its pid, its name and the count its `KARO_BUILD_TOKENS` sets, none where it is unset or no
 // number, which the pool reads as its default (`slot/pool.rs` of the `rustc` crate).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Taker {
@@ -575,14 +575,14 @@ pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) ->
 #[must_use]
 pub fn with_load(common: &std::path::Path, mut found: Vec<Finding>, now: f64) -> Vec<Finding> {
     for f in &mut found {
-        let since = f.evidence["since"].as_str().and_then(l7r_os::iso::parse);
+        let since = f.evidence["since"].as_str().and_then(karo_os::iso::parse);
         let (before, last) = match (f.kind, since) {
             (SLOW, Some(at)) => ((at - climb::DAY_S, at), (at, now)),
             (climb::CLIMB, _) => climb::spans(now),
             _ => continue,
         };
         f.line += " - ";
-        f.line += &l7r_lane_facts::machine_load::beside(common, before, last);
+        f.line += &karo_lane_facts::machine_load::beside(common, before, last);
     }
     found
 }

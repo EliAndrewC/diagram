@@ -13,7 +13,7 @@ fn a_task_its_builder_found_too_early_is_passed_over_till_its_time() {
     answered(&clone);
     let before = names(&ranked(&clone, "").work);
     assert!(before.contains(&"462 T533".to_owned()), "{before:?}");
-    let log = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = clone.join(".git/karo-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     let mv = |utc: &str, until: &str| {
         format!("{{\"utc\": \"{utc}\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T533\", \"why\": \"too early\", \"until\": \"{until}\"}}\n", crate::builder_queue::policy::early::EARLY)
@@ -34,13 +34,13 @@ fn a_task_its_builder_found_too_early_is_passed_over_till_its_time() {
         Some("its run-list builder stopped before building (too early): held off not before 2999-01-01T00:00:00Z")
     );
     let common = clone.join(".git");
-    let held = crate::builder_queue::policy::early::standing(&common, &clone, l7r_os::iso::now());
+    let held = crate::builder_queue::policy::early::standing(&common, &clone, karo_os::iso::now());
     assert_eq!(held.len(), 1);
     // its time come: offered again
     text.push_str(&mv("2026-12-21T01:00:00Z", "2026-12-21T02:00:00Z"));
     std::fs::write(&log, &text).unwrap();
     assert!(names(&ranked(&clone, "").work).contains(&"462 T533".to_owned()));
-    let held = crate::builder_queue::policy::early::standing(&common, &clone, l7r_os::iso::now());
+    let held = crate::builder_queue::policy::early::standing(&common, &clone, karo_os::iso::now());
     assert!(held.is_empty());
 }
 
@@ -50,7 +50,7 @@ fn a_task_its_builder_found_too_early_is_passed_over_till_its_time() {
 #[test]
 fn a_repair_of_a_task_held_off_is_still_offered() {
     let (_dir, clone) = world("early-repair", "");
-    let log = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = clone.join(".git/karo-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     let _ = writeln!(text, "{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T301\", \"after\": \"462 T9999\"}}", crate::builder_queue::policy::early::EARLY);
     std::fs::write(&log, &text).unwrap();
@@ -71,7 +71,7 @@ fn a_repair_of_a_task_held_off_is_still_offered() {
 #[test]
 fn a_task_waiting_on_a_repair_is_held_off_while_the_repair_is_open() {
     let (_dir, clone) = world("early-r", "");
-    let log = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = clone.join(".git/karo-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     let _ = writeln!(text, "{{\"utc\": \"2026-12-21T00:00:00Z\", \"event\": \"move\", \"move\": \"{}\", \"task\": \"462 T533\", \"why\": \"waits\", \"after\": \"r1\"}}", crate::builder_queue::policy::early::EARLY);
     std::fs::write(&log, &text).unwrap();
@@ -103,13 +103,13 @@ fn a_task_changed_since_its_builder_stopped_is_offered_again() {
     let common = clone.join(".git");
     let hold = |task: &str, was: &str| {
         let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": task, "why": "a light tree", "until": "2999-01-01T00:00:00Z", "reads": was});
-        l7r_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
+        karo_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
     };
-    let held = || standing(&common, &clone, l7r_os::iso::now()).len();
+    let held = || standing(&common, &clone, karo_os::iso::now()).len();
     let offered = || names(&ranked(&clone, "").work).contains(&"462 T533".to_owned());
     hold("462 T533", &reads(&clone, "462 T533").unwrap());
     assert_eq!((held(), offered()), (1, false));
-    let file = l7r_os::testkit::tasks::path(
+    let file = karo_os::testkit::tasks::path(
         &clone.join("specs/open/features/462-efficiency-backlog"),
         "T533",
         true,
@@ -124,7 +124,7 @@ fn a_task_changed_since_its_builder_stopped_is_offered_again() {
     assert_eq!((held(), offered()), (1, false));
     // a note folded into it is no change: whoever filed it mended no reason (S2349, briefed 29 hours early)
     let note = "      folded in: a look's finding\n";
-    let noted = l7r_records::features::task_view::with_notes(&first, note).unwrap();
+    let noted = karo_records::features::task_view::with_notes(&first, note).unwrap();
     assert!(noted.contains(note));
     std::fs::write(&file, noted).unwrap();
     assert_eq!((held(), offered()), (1, false));
@@ -146,7 +146,7 @@ fn a_hold_as_too_early_is_lifted_by_name_or_whole() {
     let common = clone.join(".git");
     let hold = |task: &str| {
         let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": task, "why": "early", "until": "2999-01-01T00:00:00Z"});
-        l7r_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
+        karo_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
     };
     let lift = |names: &[&str]| {
         let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
@@ -161,7 +161,7 @@ fn a_hold_as_too_early_is_lifted_by_name_or_whole() {
     assert!(r.contains(&"462 T533".to_owned()) && !r.contains(&"462 T550".to_owned()));
     hold("462 T533");
     assert_eq!(lift(&[]).len(), 2);
-    assert!(standing(&common, &clone, l7r_os::iso::now()).is_empty());
+    assert!(standing(&common, &clone, karo_os::iso::now()).is_empty());
 }
 
 // A later builder of a held-off task ends the hold, briefed by hand or by the runner. Would catch: S1572, held till 2026-12-27 by its
@@ -176,15 +176,15 @@ fn a_later_brief_of_a_task_ends_its_hold() {
     let common = clone.join(".git");
     let hold = |utc: &str| {
         let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": "462 T533", "why": "early", "until": "2999-01-01T00:00:00Z"});
-        l7r_lane::lane_log::write::append(&common, utc, "move", &mv).unwrap();
+        karo_lane::lane_log::write::append(&common, utc, "move", &mv).unwrap();
     };
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let before = std::fs::read_to_string(&pool).unwrap_or_default();
     let brief = |utc: &str, detail: &str, more: &str| {
         let line = format!("{{\"utc\": \"{utc}\", \"event\": \"brief\", \"tree\": \"/gone\", \"detail\": \"{detail}\", \"kind\": \"fix\"{more}}}\n");
         std::fs::write(&pool, format!("{before}{line}")).unwrap();
     };
-    let held = || standing(&common, &clone, l7r_os::iso::now()).len();
+    let held = || standing(&common, &clone, karo_os::iso::now()).len();
     let offered = || names(&ranked(&clone, "").work).contains(&"462 T533".to_owned());
     hold("2026-12-25T19:45:27Z");
     // the brief of the builder that stopped, another task's, and a repair's of this one
@@ -228,14 +228,14 @@ fn a_hold_on_a_landing_stands_until_develop_holds_it() {
     };
     let hold = |after: &str| {
         let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": "462 T533", "why": "waits", "after": after});
-        l7r_lane::lane_log::write::append(&common, "2026-12-26T15:33:59Z", "move", &mv).unwrap();
+        karo_lane::lane_log::write::append(&common, "2026-12-26T15:33:59Z", "move", &mv).unwrap();
     };
-    let held = || !standing(&common, &clone, l7r_os::iso::now()).is_empty();
+    let held = || !standing(&common, &clone, karo_os::iso::now()).is_empty();
     commit("the tasks filed");
     promote();
     hold("462 T550, 461 T09");
     assert!(held(), "T550 open");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &home,
         "- [ ] T533 disk\n- [ ] T301 disk\n- [x] T550 [perf] faster\n",
     );
@@ -250,7 +250,7 @@ fn a_hold_on_a_landing_stands_until_develop_holds_it() {
     assert!(!held(), "closed with no commit, as a moot one is");
     commit("462 T301: r1 mended");
     let fix = git(&clone, &["rev-parse", "HEAD"]);
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let done = serde_json::json!({"utc": "2026-12-26T15:44:10Z", "event": "done", "tree": "/gone", "detail": "462 T301", "commit": fix.trim(), "repair_of": "r1"});
     std::fs::write(&pool, format!("{done}\n")).unwrap();
     assert!(held(), "r1's commit on staging alone");

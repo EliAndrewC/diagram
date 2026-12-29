@@ -1,7 +1,7 @@
 # What a landing asks of this project, `<name> = "<program and its words>"` (F532.T26); what each does is `rust/maps/landing/`.
-# `cohort` answers `l7r-gate cohort <word>...`, given its words. `engine-files` is given the changed files, a path a line, and prints those
+# `cohort` answers `karo-gate cohort <word>...`, given its words. `engine-files` is given the changed files, a path a line, and prints those
 # that are engine code: a landing that has any asks the cohort, and shows `work-budget-view` once it is pushed.
-# The claims (F532.T79): `claims` is `l7r-gate claims <word>...`, and the exits of it and of `claims-rekey` are their answers; any other
+# The claims (F532.T79): `claims` is `karo-gate claims <word>...`, and the exits of it and of `claims-rekey` are their answers; any other
 # line's exit but 0 is a failure. `claims-in-flight` prints the checks that run, a line each, `claims-judged` the claims they judge; `claims-owed`, `claims-rekey <base>` are given
 # the changed files, a path a line; `open-claims`, `claims-carry` and `follow-ups` read JSON (`rust/maps/landing/src/claims.rs`).
 # A filing (F532.T90): `roll-over` rolls each of `rolling-files` (`names.toml`) it is given past the md-size bar and prints the parts written;
@@ -11,18 +11,18 @@
 # A promotion (F532.T96): `agent-copies` is given `<develop's commit> <staging's>` and prints, as JSON, `files`, the text of each agent file
 # that is stale at the second, by its path, and `changed`, the paths that moved them; the runner commits them.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-agent-copies = "scripts/gates/l7r-gate.sh project rust/maps/landing landing agent-copies"
-cohort = "scripts/gates/l7r-gate.sh project rust/maps/landing landing cohort"
-engine-files = "scripts/gates/l7r-gate.sh project rust/maps/landing landing engine-files"
-work-budget-view = "scripts/gates/l7r-gate.sh project rust/maps/landing landing work-budget-view"
-claims = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims"
-claims-carry = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-carry"
-claims-in-flight = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-in-flight"
-claims-judged = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-judged"
-claims-owed = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-owed"
-claims-rekey = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims-rekey"
-open-claims = "scripts/gates/l7r-gate.sh project rust/maps/landing landing open-claims"
-follow-ups = "scripts/gates/l7r-gate.sh project rust/maps/landing landing follow-ups"
-roll-over = "scripts/gates/l7r-gate.sh project rust/maps/landing landing roll-over"
-roll-over-alone = "scripts/gates/l7r-gate.sh project rust/maps/landing landing roll-over-alone"
-own-tree = "scripts/gates/l7r-gate.sh project rust/maps/landing landing own-tree"
+agent-copies = "scripts/gates/karo-gate.sh project rust/maps/landing landing agent-copies"
+cohort = "scripts/gates/karo-gate.sh project rust/maps/landing landing cohort"
+engine-files = "scripts/gates/karo-gate.sh project rust/maps/landing landing engine-files"
+work-budget-view = "scripts/gates/karo-gate.sh project rust/maps/landing landing work-budget-view"
+claims = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims"
+claims-carry = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-carry"
+claims-in-flight = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-in-flight"
+claims-judged = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-judged"
+claims-owed = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-owed"
+claims-rekey = "scripts/gates/karo-gate.sh project rust/maps/landing landing claims-rekey"
+open-claims = "scripts/gates/karo-gate.sh project rust/maps/landing landing open-claims"
+follow-ups = "scripts/gates/karo-gate.sh project rust/maps/landing landing follow-ups"
+roll-over = "scripts/gates/karo-gate.sh project rust/maps/landing landing roll-over"
+roll-over-alone = "scripts/gates/karo-gate.sh project rust/maps/landing landing roll-over-alone"
+own-tree = "scripts/gates/karo-gate.sh project rust/maps/landing landing own-tree"

@@ -12,21 +12,21 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::program::{answering, LAND};
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::clone_kept;
-use l7r_gate_task_add::task_add::wrote::Wrote;
+use karo_gate_core::program::{answering, LAND};
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::clone_kept;
+use karo_gate_task_add::task_add::wrote::Wrote;
 
 use super::own;
 
-// `l7r-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then in the
+// `karo-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then in the
 // coordinator's tree, where the repository has `staging`, its commit and filing ([`filed`]).
 #[must_use]
 pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let title = std::env::var("TASK_TITLE").unwrap_or_default();
-    let (said, wrote) = l7r_gate_task_add::task_add::cli_kind_wrote(args, cwd, &title);
-    let root = l7r_gate_task_base::place::repo_root(cwd);
-    let staged = l7r_gate_task_add::task_add::coordinator::at_staged(&root);
+    let (said, wrote) = karo_gate_task_add::task_add::cli_kind_wrote(args, cwd, &title);
+    let root = karo_gate_task_base::place::repo_root(cwd);
+    let staged = karo_gate_task_add::task_add::coordinator::at_staged(&root);
     // The lane's program, which answers the task program's `lane-step` here, has no `land`, so the program that has it is asked.
     let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
     filed(&root, (said, wrote), staged, &gate)
@@ -57,7 +57,7 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
             filed.or_else(|| note.map(|(id, _)| format!("a note in {id}")))
         })
         .unwrap_or_else(|| "a task".to_owned());
-    let tree = match l7r_gate_task_base::paperwork_tree::of(root) {
+    let tree = match karo_gate_task_base::paperwork_tree::of(root) {
         Some(_) => "a paperwork tree",
         None => "the coordinator's tree",
     };
@@ -93,7 +93,7 @@ pub(super) fn onto_staging(
         .env_remove("MSG")
         .env_remove("FILES")
         .current_dir(root);
-    let ran = l7r_gate_core::spawn::output(&mut land);
+    let ran = karo_gate_core::spawn::output(&mut land);
     // a filing that stopped on another commit of the tree files this one alone, and drops its ref
     let alone = kept.is_some_and(|k| !clone_kept::stands(root, &k));
     answered(said, ran, alone, (what, root, gate))

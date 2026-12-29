@@ -1,4 +1,4 @@
-// THE BUILD LINES of the event logs (`l7r-events/*.jsonl`), read once a look: what each build compiled and why, each wait for a place at the
+// THE BUILD LINES of the event logs (`karo-events/*.jsonl`), read once a look: what each build compiled and why, each wait for a place at the
 // compiler, each tool built and each test run.
 
 use std::fs::File;
@@ -212,7 +212,7 @@ impl Line {
 // Whether a log stands there to be read.
 #[must_use]
 pub fn readable(common: &Path) -> bool {
-    let dir = std::fs::read_dir(common.join("l7r-events"));
+    let dir = std::fs::read_dir(common.join("karo-events"));
     let mut files = dir.into_iter().flatten().flatten().map(|f| f.path());
     files.any(|f| f.extension().is_some_and(|e| e == "jsonl") && std::fs::File::open(f).is_ok())
 }
@@ -280,7 +280,7 @@ fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::R
         let Some(Ok(mut l)) = read else {
             continue;
         };
-        if let (Some(from), Some(to)) = (l7r_os::iso::parse(&l.t0), l7r_os::iso::parse(&l.t1)) {
+        if let (Some(from), Some(to)) = (karo_os::iso::parse(&l.t0), karo_os::iso::parse(&l.t1)) {
             if since <= from && from < until {
                 (l.log, l.from, l.to) = (log.clone().into_owned(), from, to);
                 out.push(l);
@@ -293,7 +293,7 @@ fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::R
 // The logs of `common` written to since `since`.
 #[must_use]
 pub fn logs(common: &Path, since: f64) -> Vec<PathBuf> {
-    let dir = std::fs::read_dir(common.join("l7r-events"));
+    let dir = std::fs::read_dir(common.join("karo-events"));
     let mut out = Vec::new();
     for file in dir.into_iter().flatten().flatten() {
         let at = file.path();

@@ -10,7 +10,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_queue::builder_queue::repairs::Repair;
+use karo_queue::builder_queue::repairs::Repair;
 
 // How a run's log names a crate whose tests failed or did not compile (the gate's `rustc.rs`).
 const FAILED: &str = "rust-checks: test FAILED on ";
@@ -82,7 +82,7 @@ pub(super) fn line(r: &Repair) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // The attempts' folder holding each log of `logs`, the crates it names red given, and a repair of check-7.
     fn attempts(tag: &str, logs: &[(&str, &[&str])]) -> (TempDir, Repair) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PROCESS: UNLANDED_WORK_BACKED_UP, SYNC_IN_LOCK_BOUNDED, UNRELATED_HISTORY_REFUSED
 # sync-with-main.sh - keep a session clone and main in sync: pull main's tip into the clone
-# (sync-in), push the clone's committed work back (push), and refresh main's diagram renders
+# (sync-in), push the clone's committed work back (push), and refresh main's karo renders
 # (render-sync). Encodes the stop-work procedure from CLAUDE.md as a script. (Renamed from its original name,
 # GM 2026-07-21: name the purpose, not the culture. "Procedure", never "ritual", GM 2026-08-28: a
 # ritual has religious meaning and the setting has real ones; this is a real-world process.)
@@ -16,7 +16,7 @@
 # disagree, the doc wins and this script has a bug.
 #
 # RENDER MODEL (GM 2026-07-22): renders no longer flow clone -> main by copy. render-sync
-# REGENERATES main's diagram renders in place from main's own committed tip (`make render-sync`: the Rust driver, the pool index
+# REGENERATES main's karo renders in place from main's own committed tip (`make render-sync`: the Rust driver, the pool index
 # and the record site, feature 449 T222), so a render in main is a pure function of main's code and can never be a stale copy. The
 # generation cache (.gencache/rust) makes the regen a cheap no-op when nothing a map reads
 # changed. This retired the whole copy machinery: no clone-side pre-render, no rsync, no tip-guard,
@@ -27,8 +27,8 @@
 #   push            stop-work: refuse dirty tree, locked pull+push, overlap advisory (exit 3 =
 #                   the pull merged other sessions' edits into files your commits touched -
 #                   rerun the relevant gate NOW and fix forward)
-#   render-sync     locked, cache-short-circuited regen of main's diagram renders, pool index and record site IN PLACE
-#                   from main's tip (DIAGRAM_ALLOW_MAIN=1 for that one sanctioned regen-in-main)
+#   render-sync     locked, cache-short-circuited regen of main's karo renders, pool index and record site IN PLACE
+#                   from main's tip (KARO_ALLOW_MAIN=1 for that one sanctioned regen-in-main)
 #   done            push, then render-sync (the common full stop-work)
 # NAMES MAIN: lands on main
 set -euo pipefail
@@ -38,27 +38,27 @@ die() { echo "sync-with-main: $*" >&2; exit 1; }
 # THE ROOT IS DERIVED, NOT HARDCODED (feature 131, 2026-08-25): main is found from the tree, wherever it is mounted, with no per-repo
 # edit (GUARD_EDIT_OK: comment only - gm-assistant's split-era copy has since diverged). CLONE_MAIN stays as the test seam.
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
-# THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `l7r-gate layout main-checkout`,
-# asked in the tree, answers `/diagram` for a tree under `/diagram/.worktrees/` (476 T56: the old shape's clone under `.clones/`
+# THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `karo-gate layout main-checkout`,
+# asked in the tree, answers `/karo` for a tree under `/karo/.worktrees/` (476 T56: the old shape's clone under `.clones/`
 # gone, and with it the grandparent this once answered). One gate call a run: about 20-50 ms (2026-12-01).
 # THE TOOLS' SCRIPTS: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838).
 # Exported for the merge drivers below, which git runs in a shell of its own.
 TS=$ROOT/scripts; [ -d "$TS/gates" ] || TS=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-export L7R_SCRIPTS=$TS
+export KARO_SCRIPTS=$TS
 # the running build's launcher is told the tree it answers for (S2861): run by hand or by the lane, none has, or has named another
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
-[ "$TS" = "$ROOT/scripts" ] || export L7R_PROJECT_TREE=$ROOT
-SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
+[ "$TS" = "$ROOT/scripts" ] || export KARO_PROJECT_TREE=$ROOT
+SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/karo-gate.sh"
 # PROCESS: SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate
 # A HOOK'S RUN BUILDS NO GATE (477 T184, T189; GUARD_EDIT_OK: the hook's path builds nothing it waits on, nothing refused is loosened):
 # the edit-time stale-base sync-in passes `--hook` (clone_sync_hooks.rs, `behind`, bounded to 25 s), is logged `hook` and asks every
-# gate query of the binary there is, stale or not, building none (L7R_GATE_STALE_OK, L7R_GATE_NO_BUILD; with no binary the query fails
+# gate query of the binary there is, stale or not, building none (KARO_GATE_STALE_OK, KARO_GATE_NO_BUILD; with no binary the query fails
 # at once). WHY: gate queries rebuilt a stale gate behind a build slot every builder held, past a hook's timeout (2026-12-08). Set per
 # command, never exported into the script: the detached render runner builds as before. A run by hand is logged `hand` and asks as
 # before. THE PROMPT RUNS NONE OF THIS (494 T93): the sync dated from one clone a session, and its every-prompt run is gone.
 HOOK_RUN=""; RUN_BY=hand; for a in "$@"; do [ "$a" != --hook ] || { HOOK_RUN=1; RUN_BY=""; }; done
-built_only() { if [ -n "$HOOK_RUN" ]; then L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$@"; else "$@"; fi; }
-built_only_env() { [ -z "$HOOK_RUN" ] || export L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1; }   # the same, in a subshell's environment
+built_only() { if [ -n "$HOOK_RUN" ]; then KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1 "$@"; else "$@"; fi; }
+built_only_env() { [ -z "$HOOK_RUN" ] || export KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1; }   # the same, in a subshell's environment
 # EACH STEP'S SECONDS ARE WRITTEN AS IT RUNS (477 T184): the hook's timed-out prompts of 2026-12-08 left no record of which step held
 # them, and 477 T180 read them from other logs. `step <name>` ends the step before it (its seconds written) and starts <name> (a
 # `start` line, so a run killed mid-step names the step it was in); the exit writes the end and the whole run's seconds. The log is
@@ -78,7 +78,7 @@ step() {
 steps_end() { step; step_line "end exit=$1 $(secs $((${EPOCHREALTIME//[.,]/} - SYNC_T0)))s"; }
 if [ -n "${CLONE_MAIN:-}" ]; then MAIN=$CLONE_MAIN
 else MAIN=$(cd "$ROOT" && built_only "$SYNC_GATE" layout main-checkout </dev/null) && [ -n "$MAIN" ] \
-  || die "the layout resolver did not answer for $ROOT (scripts/gates/l7r-gate.sh layout main-checkout, above)"; fi
+  || die "the layout resolver did not answer for $ROOT (scripts/gates/karo-gate.sh layout main-checkout, above)"; fi
 # THE LOCK AND THE RENDER RUNNER'S FILES LIE BESIDE THE TREES, under `<main>/.worktrees/` (476 T56: moved from the old shape's
 # `<main>/.clones/`, this script their last reader; the host's files moved once as it landed, while no render-sync ran)
 LOCK=$MAIN/.worktrees/.sync.lock   # keep this NAME: it is the cross-session lock convention in CLAUDE.md - renaming it stops serializing against sessions still on the old name (renamed ONCE, 2026-08-28, from the "ritual" name the GM retired; a clone syncs in every turn, so the window was minutes)
@@ -130,26 +130,26 @@ settings_missing() {
 # main below (sync-in's, take-tip's merge in its place, and the push's locked pull) name union's driver (git asks a driver of that name
 # in its config before its built-in): the ledger by row, every other union file git's union, as the carry, the hand-in and take-main
 # merge it (NO_UNION, 461 T149). Passed on the pulls alone, never set in the clone's config, so no other merge of the clone changes.
-# The stale binary runs (L7R_GATE_STALE_OK, as the plan driver); where it cannot (no binary, or one older than the verb),
+# The stale binary runs (KARO_GATE_STALE_OK, as the plan driver); where it cannot (no binary, or one older than the verb),
 # git's own union writes the file, as before.
-UNION_BY_ROW='L7R_GATE_STALE_OK=1 "$L7R_SCRIPTS"/gates/l7r-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
+UNION_BY_ROW='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
 # A FEATURE'S TASKS.MD BY THE CARRY'S RULES ON THE SAME PULLS (461 T240): `.gitattributes` names every `tasks.md` the `tasks`
 # driver, defined here alone, so a tick's archived boxes and the clone's newly filed ones at the same end merge (2026-11-30's sync-in
 # stopped on 464's tasks.md, main's tick 5918d55993 against the clone's filing fc0eedd15d, its other files left staged); a hunk the
 # rules do not settle, or no binary, falls to git's own merge, a conflict as before. Any other merge names no such driver: text.
-TASKS_BY_BLOCK='L7R_GATE_STALE_OK=1 "$L7R_SCRIPTS"/gates/l7r-gate.sh land --merge-tasks %O %A %B %P || git merge-file %A %O %B'
+TASKS_BY_BLOCK='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-tasks %O %A %B %P || git merge-file %A %O %B'
 # A PULL STOPPED ON A FEATURE'S ARCHIVE ALONE IS FINISHED BY ITS RULE (464 T133): two ticks on two branches number their archive parts
 # alike (main's 461 T240 and the coordinator's T92 both 093, 2026-11-30), so archive/index.json and INDEX.md conflict; a driver sees one
 # file and cannot rename the part, so after a pull that stops, `land --merge-archive` keeps main's parts, renumbers the clone's after
 # them, unions both indexes and commits the merge. A feature's conflicted plan.md it merges by the carry's section rule (477 T145), main
 # standing as the clone: a section main archived (its marker) and the stopped side left open is dropped, the stopped side's new sections
 # kept; where that rule stops it names the stop, and anything else unmerged it says, the conflict staying, as before.
-MERGE_ARCHIVE='L7R_GATE_STALE_OK=1 "$L7R_SCRIPTS"/gates/l7r-gate.sh land --merge-archive'
+MERGE_ARCHIVE='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --merge-archive'
 # A CLOSED TASK'S STALE STUB DROPPED AFTER EACH PULL (468 T74): the tasks driver keeps a withdrawn box withdrawn (468 T72), but plan.md
 # merges as text, so the side that filed the task open brought its unfilled stub back; a driver cannot help (git runs one only where both
 # sides changed the file). `land --pull-stubs <HEAD before the pull>` reads the pull's merge commit against its two parents and commits
 # the stubs it drops on their own; a fast-forward or no merge does nothing, and it never fails the pull.
-PULL_STUBS='L7R_GATE_STALE_OK=1 "$L7R_SCRIPTS"/gates/l7r-gate.sh land --pull-stubs'
+PULL_STUBS='KARO_GATE_STALE_OK=1 "$KARO_SCRIPTS"/gates/karo-gate.sh land --pull-stubs'
 
 # GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The trees' `origin` is the main checkout's
 # GitHub over HTTPS - the container has no SSH key, and the public repository needs no credential
@@ -161,7 +161,7 @@ PULL_STUBS='L7R_GATE_STALE_OK=1 "$L7R_SCRIPTS"/gates/l7r-gate.sh land --pull-stu
 # username. The mirror is now refreshed from $GITHUB_URL by URL (mirror_refresh), straight into
 # refs/remotes/origin/main, which the guards here and in clone-sync-hooks read - its remote's URL
 # is never touched.
-GITHUB_URL=${CLONE_GITHUB:-https://github.com/EliAndrewC/diagram}
+GITHUB_URL=${CLONE_GITHUB:-https://github.com/EliAndrewC/karo}
 # a project that holds none of our scripts has a GitHub main of its own: its origin's, over HTTPS as ours is (S2861)
 if [ -z "${CLONE_GITHUB:-}" ] && [ "$TS" != "$ROOT/scripts" ]; then
   GITHUB_URL=$(git -C "$ROOT" config --get remote.origin.url) || die "$ROOT names no origin, so its GitHub main is unknown"
@@ -172,8 +172,8 @@ fi
 # launch (120-170 ms) every run paid.
 export GIT_ASKPASS="$TS/git-askpass-token.sh" GIT_TERMINAL_PROMPT=0
 push_token() {
-  if [ -z "${GITHUB_TOKEN:-}" ] && [ -x "$TS/gates/l7r-gate.sh" ]; then
-    GITHUB_TOKEN=$(cd "$ROOT" && "$TS/gates/l7r-gate.sh" github-token 2>/dev/null </dev/null || true)
+  if [ -z "${GITHUB_TOKEN:-}" ] && [ -x "$TS/gates/karo-gate.sh" ]; then
+    GITHUB_TOKEN=$(cd "$ROOT" && "$TS/gates/karo-gate.sh" github-token 2>/dev/null </dev/null || true)
     export GITHUB_TOKEN
   fi
 }
@@ -457,7 +457,7 @@ push_cmd() {
   # check): a cherry-pick, merge, revert or rebase in progress, an unmerged path or a staged change is refused here, each line
   # ending in the command that finishes it - before the dirty-tree line below, which names no command, and which a merge standing
   # with nothing left to stage passes.
-  "$TS/gates/l7r-gate.sh" land --unfinished "$ROOT" >&2 || die "unfinished work in the clone (above) - finish it with the command its line gives, then push"
+  "$TS/gates/karo-gate.sh" land --unfinished "$ROOT" >&2 || die "unfinished work in the clone (above) - finish it with the command its line gives, then push"
   [ -z "$(git status --porcelain)" ] || die "uncommitted changes - commit first (the procedure never writes your commit for you)"
   # PROCESS: UNRELATED_HISTORY_REFUSED.unrelated_tree_refused
   git fetch -q origin 2>/dev/null && refuse_unrelated_history
@@ -465,7 +465,7 @@ push_cmd() {
   # builder's plan reviews ride in its hand-in's commit (the land crate's hand_in/rows.rs), the session's are written by
   # `make file-staged` into its filing, so what is pushed is the snapshot alone; every owed pass still refuses at the checks below
   # THE CHEAP QUESTIONS FIRST (feature 405 T34, D6; landing-analysis.md): what holds the landing and the review gate's
-  # occasions answer in under a second, and T12's landing met them only after `l7r-gate push-checks` and the claims gate had run.
+  # occasions answer in under a second, and T12's landing met them only after `karo-gate push-checks` and the claims gate had run.
   # So the fetch, the delta, the holding rule, the review gate and the plan gate come first; nothing else moved.
   # files OUR unpushed commits touch, captured BEFORE the pull so the overlap test is honest.
   # INCOMING files = what the pull moves HEAD across - NOT a diff against post-push origin/main,
@@ -473,7 +473,7 @@ push_cmd() {
   # caught exactly that bug: a no-op pull reported our just-pushed files as overlap).
   # PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main
   # a push lands on main, so every check below reads its delta from main: an empty base says so (rust/gate/crates/core/src/delta_base.rs)
-  export L7R_DELTA_BASE=
+  export KARO_DELTA_BASE=
   local base before ours theirs overlap
   git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"   # the delta and the route are judged against the LATEST main
   base=$(git rev-parse origin/main)
@@ -488,45 +488,45 @@ push_cmd() {
   # with ONE mechanical exception the GM kept: a delta consisting solely of that feature's own
   # specs/open/features/NNN-*/ directory (the spec-number claim for concurrent sessions). Nothing else rides along.
   local active="" pointer="" f
-  # GUARD_EDIT_OK: feature 383 FR-006 - the Python calls from here on stay out of `l7r-gate push-checks`, each for one reason: it runs
+  # GUARD_EDIT_OK: feature 383 FR-006 - the Python calls from here on stay out of `karo-gate push-checks`, each for one reason: it runs
   # after the fetch (the checks above precede it) and its answer is a VALUE the shell's own branches read - the feature
   # pointer, which features are in progress, the performance flag, the remote merge's route -
-  # not a pass or refusal of its own. The escape reads (`l7r-gate escape reason-ok`) run only when an escape is set.
+  # not a pass or refusal of its own. The escape reads (`karo-gate escape reason-ok`) run only when an escape is set.
   # GUARD_EDIT_OK: feature 496 T20 - removing an operation: the pointer's old path, which nothing writes any more
   f="$ROOT/.tooling/feature.json"
-  pointer=$("$TS/gates/l7r-gate.sh" json-field "$f" feature_directory 2>/dev/null </dev/null | sed 's#/*$##' || true); [ "$pointer" = "-" ] && pointer=""
+  pointer=$("$TS/gates/karo-gate.sh" json-field "$f" feature_directory 2>/dev/null </dev/null | sed 's#/*$##' || true); [ "$pointer" = "-" ] && pointer=""
   # GUARD_EDIT_OK: 498 T05 - the features asked of the one lookup, in either layout: a pointer kept from before its feature moved is
   # read where it stands now, and a gate that cannot name the delta's features refuses, as the loop below fails closed
-  [ -z "$pointer" ] || pointer=$("$TS/gates/l7r-gate.sh" find --root "$ROOT" "$pointer" 2>/dev/null </dev/null || printf '%s' "$pointer")
+  [ -z "$pointer" ] || pointer=$("$TS/gates/karo-gate.sh" find --root "$ROOT" "$pointer" 2>/dev/null </dev/null || printf '%s' "$pointer")
   local touched=""
   if grep -q '^specs/' <<< "$ours"; then
     # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
     # GUARD_EDIT_OK: 498 T35 - the standalone tasks' home is asked as a feature's directory is, though it has no tasks.md
-    touched=$("$TS/gates/l7r-gate.sh" find --holders <<< "$ours") || { printf 'sync-with-main: l7r-gate find --holders failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
+    touched=$("$TS/gates/karo-gate.sh" find --holders <<< "$ours") || { printf 'sync-with-main: karo-gate find --holders failed (above), so the features this push changes are unknown\n' >&2; exit 1; }
   fi
   for f in $touched "$pointer"; do
     # feature 330 (FR-002, GUARD_EDIT_OK; plan review round 4): ANY open box still makes a feature in progress - indented,
     # unread or otherwise, as before - unless its spec's status line CLOSES it (Done, Superseded by, Withdrawn: the
-    # words `l7r-gate open-features` states once, Rust since feature 449 T118). The exemption fails closed: an error or no answer
+    # words `karo-gate open-features` states once, Rust since feature 449 T118). The exemption fails closed: an error or no answer
     # counts as not closed.
     # PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
     # PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes
     # GUARD_EDIT_OK: feature 405 T32 (D4; the GM 2026-10-20: "I do not want each landing to owe a lands open line") - only the
-    # task being worked holds a landing: `l7r-gate open-features --holding` names each started task (`make task-start`, a mark per task,
-    # any worktree's - GUARD_EDIT_OK: feature 451 T254) whose edits this delta carries, while it is open and `L7R_LAND_TICKS` (set by
+    # task being worked holds a landing: `karo-gate open-features --holding` names each started task (`make task-start`, a mark per task,
+    # any worktree's - GUARD_EDIT_OK: feature 451 T254) whose edits this delta carries, while it is open and `KARO_LAND_TICKS` (set by
     # `make land`) does not name it; a task nobody has started holds nothing.
-    if [ -n "$f" ] && [ -n "$("$TS/gates/l7r-gate.sh" open-features --holding "$ROOT/$f" 2>/dev/null || echo fail-closed)" ]; then
-      [ "$("$TS/gates/l7r-gate.sh" open-features --closed-by-status "$ROOT/$f" 2>/dev/null)" = yes ] || active="$active $f"
+    if [ -n "$f" ] && [ -n "$("$TS/gates/karo-gate.sh" open-features --holding "$ROOT/$f" 2>/dev/null || echo fail-closed)" ]; then
+      [ "$("$TS/gates/karo-gate.sh" open-features --closed-by-status "$ROOT/$f" 2>/dev/null)" = yes ] || active="$active $f"
     fi
   done
   active=$(printf '%s\n' $active | sort -u | tr '\n' ' ' | sed 's/ *$//')
-  # (the closing check - a touched feature that reads closed carries its report - runs in `l7r-gate push-checks`, above; feature 383)
+  # (the closing check - a touched feature that reads closed carries its report - runs in `karo-gate push-checks`, above; feature 383)
   if [ -n "$active" ]; then
     local outside
     outside=$(printf '%s\n' "$ours" | grep -vE "^(${active// /|})/" || true)
     if [ -n "$outside" ] || [ "$(printf '%s\n' $active | wc -l)" -gt 1 ]; then
       printf '\n\033[1mREFUSED: feature %s has a task IN PROGRESS - its work lands with the task.\033[0m\n' "$active" >&2
-      for f in $active; do "$TS/gates/l7r-gate.sh" open-features --holding "$ROOT/$f" 2>/dev/null | sed "s|^|  $f holds: |" >&2; done  # GUARD_EDIT_OK: feature 375 D18 - name the boxes that hold it
+      for f in $active; do "$TS/gates/karo-gate.sh" open-features --holding "$ROOT/$f" 2>/dev/null | sed "s|^|  $f holds: |" >&2; done  # GUARD_EDIT_OK: feature 375 D18 - name the boxes that hold it
       printf 'Neither route lands a feature in progress, and there is no flag. The one exception is a push of\n' >&2
       printf 'that feature'"'"'s own specs/ directory ALONE (the spec-number claim); this delta also touches:\n' >&2
       printf '%s\n' "$outside" | sed 's/^/  /' >&2
@@ -555,7 +555,7 @@ push_cmd() {
   "$(dirname "$0")/gates/plan-gate.sh" || exit 1
   # GUARD_EDIT_OK: feature 383 FR-006 (the GM 2026-10-12: "Although I agree that the combining all the different checks into
   # one is lower impact, it does still seem worth doing") - THE PUSH'S PYTHON CHECKS RUN IN ONE PROCESS, in the order this
-  # block ran them, each as it runs alone and each refusing with the line it refused with here: scripts/gates/`l7r-gate push-checks`
+  # block ran them, each as it runs alone and each refusing with the line it refused with here: scripts/gates/`karo-gate push-checks`
   # holds the table (duplicate defs, file scale, stale dirs, the function cap, the ledger, entry headings, research pointers,
   # partial citations, the download list, the record and glossary builds, spec-lint, the Affects line, conflict markers, the
   # green-gate stamp), every guard with its self-test first - run once per version of its code (FR-007). Why each runs HERE as
@@ -566,7 +566,7 @@ push_cmd() {
   . "$TS/hooks/lib/guardlog.sh" 2>/dev/null || guard_log() { :; }
   # PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
   if [ -n "${LEDGER_ROWS_OK:-}" ]; then
-    if ! "$TS/gates/l7r-gate.sh" escape reason-ok <<<"$LEDGER_ROWS_OK" >/dev/null; then
+    if ! "$TS/gates/karo-gate.sh" escape reason-ok <<<"$LEDGER_ROWS_OK" >/dev/null; then
       guard_log sync-with-main blocked "$LEDGER_ROWS_OK" LEDGER_ROWS_OK-no-reason
       die "LEDGER_ROWS_OK needs a REASON: two words and eight characters, saying why these passes land without their rows"
     fi
@@ -579,7 +579,7 @@ push_cmd() {
   # GUARD_EDIT_OK: feature 170 - the green-gate guard's escape records its firing and needs a reason (an environment
   # variable's VALUE is its reason, GM 2026-08-30); an escape nobody can audit is indistinguishable from the rule not existing.
   if [ -n "${GATE_STAMP_OK:-}" ]; then
-    if ! "$TS/gates/l7r-gate.sh" escape reason-ok <<<"$GATE_STAMP_OK" >/dev/null; then
+    if ! "$TS/gates/karo-gate.sh" escape reason-ok <<<"$GATE_STAMP_OK" >/dev/null; then
       guard_log sync-with-main blocked "$GATE_STAMP_OK" GATE_STAMP_OK-no-reason
       die "GATE_STAMP_OK needs a REASON, not just a value: two words and eight characters, e.g. GATE_STAMP_OK=\"the gate is green on this content, the stamp predates a docs-only commit\". An escape nobody can audit is indistinguishable from the rule not existing (GM 2026-08-30, feature 170)."
     fi
@@ -593,7 +593,7 @@ push_cmd() {
   # PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
   if [ -n "${CLOSE_OK:-}" ]; then
     # GUARD_EDIT_OK: S1343 - a reason under the floor is refused in words, as the two above; it was ignored without one
-    if ! "$TS/gates/l7r-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null; then
+    if ! "$TS/gates/karo-gate.sh" escape reason-ok <<<"$CLOSE_OK" >/dev/null; then
       guard_log sync-with-main blocked "$CLOSE_OK" CLOSE_OK-no-reason
       die "CLOSE_OK needs a REASON, not just a value: two words and eight characters, saying why this feature closes without what closing owes"
     fi
@@ -601,7 +601,7 @@ push_cmd() {
     skip+=(--skip closing)
   fi
   # PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused
-  "$TS/gates/l7r-gate.sh" push-checks "$ROOT" "${skip[@]}" || exit 1
+  "$TS/gates/karo-gate.sh" push-checks "$ROOT" "${skip[@]}" || exit 1
   # THE SEAMS AND THE ROUTE, DECIDED BEFORE THE GATES (feature 430 T04): the cohort gate is the gated route's, and the gates the
   # route owes run side by side below. The seams and the routes are explained where the route is printed, further down.
   local seams=""; [ -f "$ROOT/Makefile" ] || seams=1
@@ -613,7 +613,7 @@ push_cmd() {
     # AN UNDECIDED ROUTE IS NOT A DIRECT ROUTE. If the dispatcher could not answer, engine code
     # could be sitting in the delta; falling through to the free push would land it ungated.
     case "$route" in DIRECT|GATED) ;; *) die "could not decide the route ('make ci-status ROUTE=1' said '${route:-nothing}') - not pushing. Run it by hand to see why." ;; esac
-  else route=DIRECT; fi   # a tree with no diagram skill (a fixture) has nothing to gate
+  else route=DIRECT; fi   # a tree with no karo skill (a fixture) has nothing to gate
   # the record gate and the claims gate are shell scripts with their own refusals, not Python checks (features 311, 316), and
   # the landing cohort's gate on the gated route (feature 386: a DIRECT delta changes no map). SIDE BY SIDE, EVERY REFUSAL
   # REPORTED (feature 430 T04, D4; the GM 2026-10-26, item 4): one after another they cost their sum - 5.7 s, 2.3 s and 8.8 s
@@ -632,7 +632,7 @@ push_cmd() {
   rm -rf "$gdir"
   [ "${#failed[@]}" = 0 ] || { printf 'sync-with-main: refused by %s - each refusal is above; nothing pushed\n' "${failed[*]}" >&2; exit 1; }
   # THE TEST SEAMS ARE HONORED ONLY IN A FIXTURE (feature 132, docs/process/feature-work/part-2.md - the fidelity
-  # reviewer's aside): a tree with no diagram skill Makefile is the only tree the tests build, and
+  # reviewer's aside): a tree with no karo skill Makefile is the only tree the tests build, and
   # on a real clone `CI_ROUTE=DIRECT` would have skipped the gated route entirely. So the seams
   # (CI_WORK_BUDGET_REVIEW, CI_ROUTE, CI_MERGE) are read only when that Makefile is absent.
   # (The Python call counts' review, `make perf-review` of feature 427 T03, ran here until feature 449 T223: its rule went with the
@@ -647,11 +647,11 @@ push_cmd() {
     || die "make work-budget-review refused (or failed to run) - a held stage's work above grew past its figure, or a counting run failed (its reason above); make the stage do less work, or only the GM's words through make budget-change raise it (feature 443)"
   # PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta
   # TWO ROUTES TO MAIN, CHOSEN BY THE DELTA, NEVER BY THE SESSION (feature 130, FR-002). The delta
-  # is inspected against the LATEST GitHub main (fetched above). DIRECT: no diagram engine code in
+  # is inspected against the LATEST GitHub main (fetched above). DIRECT: no karo engine code in
   # our own commits - a locked pull+push, free. GATED: engine code - it lands only when `make gated-check`'s conditions hold, a green
   # local `make done` of the merged engine content above all (FR-001a; the remote path that also ran here is deleted). There is no
   # override of the gated route. CI_ROUTE / CI_MERGE are the test seams.
-  echo "sync-with-main: route $route (diagram engine code in our delta -> GATED, a green local make done; otherwise DIRECT)"
+  echo "sync-with-main: route $route (karo engine code in our delta -> GATED, a green local make done; otherwise DIRECT)"
   if [ "$route" = GATED ]; then
     if [ -n "$seams" ] && [ -n "${CI_MERGE:-}" ]; then bash -c "$CI_MERGE"; else ( cd "$ROOT" && make --no-print-directory gated-check ); fi \
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
@@ -660,7 +660,7 @@ push_cmd() {
   flock "$LOCK" sh -c 'pre=$(git rev-parse HEAD) && { git -c merge.union.driver="$1" -c merge.tasks.driver="$2" pull --no-rebase origin main || eval "$3"; } && { eval "$4 $pre" || :; } && git push origin HEAD:main' sh "$UNION_BY_ROW" "$TASKS_BY_BLOCK" "$MERGE_ARCHIVE" "$PULL_STUBS"
   # A HOLD THIS PUSH LANDED IS NAMED (461 T174, 468 T168): a builder's pool tree whose work origin/main now holds is named with its
   # release, one line a tree, and left held - its builder may still be running; it never fails the push (nothing held: silent)
-  "$TS/gates/l7r-gate.sh" builder-tree pushed >&2 || :
+  "$TS/gates/karo-gate.sh" builder-tree pushed >&2 || :
   # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
   mirror_refresh
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)
@@ -670,7 +670,7 @@ push_cmd() {
   # directory they are in, and removing the one file there ended whichever feature's landing had set it. The push has landed, so a
   # failure here never fails it
   # PROCESS: GLYPH_CHECK_HOURLY.landing_due
-  "$TS/gates/l7r-gate.sh" reviews owed --root "$ROOT" --landing-mark off >&2 || :
+  "$TS/gates/karo-gate.sh" reviews owed --root "$ROOT" --landing-mark off >&2 || :
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then
     echo "sync-with-main: PUSHED, but the pull auto-merged other sessions' edits into files your commits touched:" >&2
@@ -683,7 +683,7 @@ push_cmd() {
     # GM reported the change had not happened. Regenerating from a tip whose gate has not been
     # re-run would be the wrong cure, so the exit stays - but the tip belongs in the message rather
     # than in a doc nobody re-reads (project rule: tips live in error output).
-    echo "sync-with-main: NOTE - render-sync did NOT run, so main's diagram renders are now STALE." >&2
+    echo "sync-with-main: NOTE - render-sync did NOT run, so main's karo renders are now STALE." >&2
     echo "sync-with-main: once the gate is green again, run:  $TS/sync-with-main.sh render-sync" >&2
     exit 3
   fi
@@ -692,9 +692,9 @@ push_cmd() {
 
 render_sync() {
   # NO MAKEFILE, NO RENDER-SYNC (feature 131): a leftover of the split, when gm-assistant ran this same
-  # script without the diagram skill (GUARD_EDIT_OK: comment only - the two copies have since diverged).
+  # script without the karo skill (GUARD_EDIT_OK: comment only - the two copies have since diverged).
   if [ ! -f "$MAIN/Makefile" ]; then echo "sync-with-main: no Makefile in $MAIN - render-sync skipped"; return 0; fi
-  # REGENERATE main's diagram renders IN PLACE from main's own tip (GM 2026-07-22, replacing the
+  # REGENERATE main's karo renders IN PLACE from main's own tip (GM 2026-07-22, replacing the
   # old build-in-clone-then-rsync-copy machinery). Renders now become a pure function of main's
   # committed code - nothing is copied, so nothing can be copied stale (the fragility that copy
   # approach had: whether a clone had touched a given render was situational, so a stale copy
@@ -707,7 +707,7 @@ render_sync() {
   #
   # Under the procedure LOCK for the whole regen: main is a push-to-checkout target (updateInstead),
   # so another session's push mid-regen would rewrite the engine under us and mix tips across maps.
-  # DIAGRAM_ALLOW_MAIN=1 stands the engine's main-tree guard down for this ONE sanctioned
+  # KARO_ALLOW_MAIN=1 stands the engine's main-tree guard down for this ONE sanctioned
   # regen-in-main (the Makefile's `guard`, render-sync's prerequisite). No tip-guard is needed - regenerating whatever tip main
   # currently holds is correct, and a second runner finds every map cached and skips (the cache makes redundant
   # regens ~free, which is what retires the old TIP-GUARD/last-writer-wins hazard entirely).
@@ -720,7 +720,7 @@ render_sync() {
   # context, so a failed make here once fell through to the dirty check's 0 and the runner's status read ok over a failed render
   # (red first: test-sync-with-main.sh case Z).
   local rc=0
-  (cd "$MAIN" && flock "$LOCK" env DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync) || rc=$?
+  (cd "$MAIN" && flock "$LOCK" env KARO_ALLOW_MAIN=1 make --no-print-directory render-sync) || rc=$?
   # The engines write only gitignored renders (a hamlet's .driver.svg and .driver.json, a sheet's picture and page), so main stays
   # clean. If any tracked pool file is left dirty, something wrote a source - surface it loudly (it would
   # also block the next session's updateInstead push), but do not auto-revert: the GM decides.

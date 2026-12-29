@@ -28,12 +28,12 @@ use std::path::Path;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use l7r_queue::builder_queue::memo;
+use karo_queue::builder_queue::memo;
 
 use crate::git;
 
 // The guard messages' record, relative to the clone's top (`make guard-messages`).
-const MESSAGES: &str = l7r_text::logs_dir::GUARD_MESSAGES;
+const MESSAGES: &str = karo_text::logs_dir::GUARD_MESSAGES;
 // The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
 // NAMES MAIN: reads main beside staging or develop
 const BRANCHES: [(&str, &str); 3] = [
@@ -135,7 +135,7 @@ const EXTENSIONS: [&str; 16] = [
 // PROCESS: GUESS - two wordings seen in task lines; a line saying it otherwise is refused, `BUILT_OK` its escape.
 const LEFT_OPEN: [&str; 2] = ["left open by", "not fixed"];
 
-// The files `line` names: each word whose last segment ends in one of [`EXTENSIONS`] (`owed.rs`, `l7r-lane/lane.jsonl`), its marks
+// The files `line` names: each word whose last segment ends in one of [`EXTENSIONS`] (`owed.rs`, `karo-lane/lane.jsonl`), its marks
 // cut, a URL none.
 fn files(line: &str) -> Vec<&str> {
     line.split_whitespace()
@@ -267,7 +267,7 @@ pub fn refusal(
     ok: &str,
 ) -> Option<Result<String, String>> {
     let (task, why) = found(clone, common, key, lines, staged)?;
-    if l7r_base::escape::enough(ok) {
+    if karo_base::escape::enough(ok) {
         return Some(Ok(format!(
             "builder-brief: {key} {task}: {why}; briefed on BUILT_OK: {ok}\n"
         )));
@@ -295,8 +295,8 @@ pub fn found<'a>(
     // index: parsed whole, its 50 MB were 1.5 s of `make builder-next` (2026-12-25).
     let pool = if repairs {
         memo::kept("repair answers", common, || {
-            let log = common.join(l7r_text::names::POOL_LOG);
-            l7r_lane::lane_log::kept::rows_kept(&log, common, &["\"repair_of\""])
+            let log = common.join(karo_text::names::POOL_LOG);
+            karo_lane::lane_log::kept::rows_kept(&log, common, &["\"repair_of\""])
         })
     } else {
         Arc::default()
@@ -314,7 +314,7 @@ pub fn found<'a>(
     let at = Reads {
         on: &|c| on_branch(clone, c),
         touched: &|c| touched_by(clone, c),
-        tasks_at: &|c| l7r_records::features::tasks::all_text_at(clone, c, key),
+        tasks_at: &|c| karo_records::features::tasks::all_text_at(clone, c, key),
         reviewed: &|k| keys.iter().any(|x| x == k),
     };
     lines

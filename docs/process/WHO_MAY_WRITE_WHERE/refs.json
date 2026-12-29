@@ -134,7 +134,7 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
@@ -239,12 +239,12 @@
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept/tests.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
-    "scripts/gates/l7r-gate.sh",
+    "scripts/gates/karo-gate.sh",
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-builder-pool-hooks.sh",
-    "tests/hooks/test-l7r-gate.22.sh",
+    "tests/hooks/test-karo-gate.22.sh",
     "tests/hooks/test-spec-commit-hooks.sh"
   ],
   "names": [
@@ -258,7 +258,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
@@ -266,7 +266,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -562,7 +562,7 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/count.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/extract.py",
@@ -843,7 +843,7 @@
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
@@ -863,7 +863,7 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.22.sh",
+      "file": "tests/hooks/test-karo-gate.22.sh",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {

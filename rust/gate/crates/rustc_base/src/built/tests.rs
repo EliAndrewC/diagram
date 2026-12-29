@@ -1,4 +1,4 @@
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 
 use super::*;
 
@@ -21,7 +21,7 @@ fn a_crate_rests_on_its_own_files_those_it_is_built_from_its_reads_and_what_it_c
     krate("mid", "[dependencies]\nlow = { path = \"../low\" }\n");
     krate(
         "top",
-        "[dev-dependencies]\nmid = { path = \"../mid\" }\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n",
+        "[dev-dependencies]\nmid = { path = \"../mid\" }\n[package.metadata.karo]\nreads = [\"scripts/\"]\n",
     );
     krate("top/inner", "");
     krate("other", "");

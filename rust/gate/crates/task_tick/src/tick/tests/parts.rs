@@ -1,9 +1,9 @@
 // Plans and open tasks rolled over into parts are read whole by the tick, and each change is made in the part that holds it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::tick;
 use super::words;
@@ -18,7 +18,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let host = "### T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
-    let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T05")[1].clone();
     let mut plan = format!("# plan\n\n## Task sections\n\n{host}{stub}\n");
     for n in 20..=31 {
         let _ = write!(plan, "## T{n} the task\n\n- {}\n\n", "a word ".repeat(285));
@@ -29,15 +29,15 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     );
     // the stub as a plan from before the task was a file holds it
     put(&root, "specs/open/features/9001-x/plan.md", &plan);
-    let sec = l7r_os::plan_text::task_sections(&l7r_gate_core::ci::fixtures::whole_plan(&d))
+    let sec = karo_os::plan_text::task_sections(&karo_gate_core::ci::fixtures::whole_plan(&d))
         .remove("T01")
         .unwrap();
-    let digest = l7r_base::sha256::hex(sec.as_bytes());
+    let digest = karo_base::sha256::hex(sec.as_bytes());
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
-    let parts = l7r_records::features::archive::plan_parts::write(&d).unwrap();
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
+    let parts = karo_records::features::archive::plan_parts::write(&d).unwrap();
     assert!(!std::fs::read_to_string(d.join("plan.md"))
         .unwrap()
         .contains("Built here"));
@@ -187,10 +187,10 @@ fn a_standalone_tick_reads_the_task_files_once_before_it_writes_and_once_after()
         );
     }
     let d = root.join("specs/open/standalone-tasks");
-    let _ = l7r_os::held::makes();
+    let _ = karo_os::held::makes();
     let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let made = l7r_os::held::makes();
+    let made = karo_os::held::makes();
     assert_eq!(made["task files"], 2, "{made:?}");
     // the hold ended with the refusals: a tick after it reads what the first wrote
     let again = tick(&ask(&root, &d, "S7", "n"), false, false);

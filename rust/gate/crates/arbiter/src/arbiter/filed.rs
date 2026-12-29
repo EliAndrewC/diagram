@@ -13,17 +13,17 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_reviews::reviews::{clone_kept, clone_lock};
-use l7r_records::features::lookup::place_of;
-use l7r_records::features::rulings;
-use l7r_text::layout::Layout;
+use karo_gate_reviews::reviews::{clone_kept, clone_lock};
+use karo_records::features::lookup::place_of;
+use karo_records::features::rulings;
+use karo_text::layout::Layout;
 
 // Whether `tree` is the coordinator's tree of its layout, in a repository that has the `staging` a filing goes to.
 fn at_staged(tree: &Path) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).ok();
     Layout::of(tree).is_some_and(|l| {
         canon(&l.coordinator()).is_some_and(|c| canon(tree) == Some(c))
-            && l7r_os::work_base::tiered(tree)
+            && karo_os::work_base::tiered(tree)
     })
 }
 
@@ -32,7 +32,7 @@ fn at_staged(tree: &Path) -> bool {
 pub(super) fn row_filed(d: &Path, trigger: &str) -> (String, i32) {
     // in either layout of `specs/`
     let tree = place_of(d).0;
-    filed_by(d, &tree, trigger, &l7r_os::kept_build::launcher(&tree))
+    filed_by(d, &tree, trigger, &karo_os::kept_build::launcher(&tree))
 }
 
 // [`row_filed`] with the gate's launcher `gate`.
@@ -48,7 +48,7 @@ pub(super) fn filed_by(d: &Path, tree: &Path, trigger: &str, gate: &Path) -> (St
     }
     let kept = clone_kept::keep(tree, "HEAD");
     let mut land = Command::new(gate);
-    let ran = l7r_os::kept_build::serve(&mut land, tree)
+    let ran = karo_os::kept_build::serve(&mut land, tree)
         .args(["land", "--file-staged"])
         .env("COMMITTED", "1")
         .env_remove("MSG")
@@ -89,7 +89,7 @@ fn refused(alone: bool, why: &str, tree: &Path) -> (String, i32) {
 fn changed_places(tree: &Path, home: &str) -> Vec<String> {
     let closed = home.replacen("/open/", "/closed/", 1);
     let args = ["status", "--porcelain", "-uall", "--", home, &closed];
-    let said = l7r_check_rounds::checks::git_stdout(tree, &args);
+    let said = karo_check_rounds::checks::git_stdout(tree, &args);
     let paths = said.lines().filter_map(|l| l.trim_start().split_once(' '));
     let mut rels: Vec<String> = paths.map(|(_, p)| p.trim().to_owned()).collect();
     rels.retain(|p| rulings::is_place(p) && row_alone(tree, p));
@@ -98,7 +98,7 @@ fn changed_places(tree: &Path, home: &str) -> Vec<String> {
 
 // Whether the file `rel` of `tree` differs from HEAD's by rows of rulings alone.
 fn row_alone(tree: &Path, rel: &str) -> bool {
-    let was = l7r_check_rounds::checks::git_stdout(tree, &["show", &format!("HEAD:{rel}")]);
+    let was = karo_check_rounds::checks::git_stdout(tree, &["show", &format!("HEAD:{rel}")]);
     let now = std::fs::read_to_string(tree.join(rel)).unwrap_or_default();
     let bare = |text: &str| rulings::without(rel, text, &|l| l.starts_with('{'));
     bare(&now).trim_end() == bare(&was).trim_end()
@@ -112,13 +112,13 @@ fn committed_alone(tree: &Path, rels: &[String], msg: &str) -> Result<(), String
     let _lock = clone_lock::held(tree, "make arbiter-ruled", clone_lock::WAIT)?;
     let mut status = vec!["status", "--porcelain", "--"];
     status.extend(rels.iter().map(String::as_str));
-    if l7r_check_rounds::checks::git_stdout(tree, &status).is_empty() {
+    if karo_check_rounds::checks::git_stdout(tree, &status).is_empty() {
         return Ok(());
     }
     let commit = ["commit", "-q", "-m", msg, "--only", "--"];
     for args in [&["add", "--"][..], &commit[..]] {
         let mut git = Command::new("git");
-        let ran = l7r_os::spawn::output(git.arg("-C").arg(tree).args(args).args(rels));
+        let ran = karo_os::spawn::output(git.arg("-C").arg(tree).args(args).args(rels));
         let ran = ran.map_err(|e| format!("git could not run: {e}"))?;
         if !ran.status.success() {
             return Err(String::from_utf8_lossy(&ran.stderr).trim().to_owned());

@@ -1,4 +1,4 @@
-// The claims sheet MOVED, the one way that keeps every live claim: `l7r-gate research-claims move --to <dir> [--then <switch>]`, `make
+// The claims sheet MOVED, the one way that keeps every live claim: `karo-gate research-claims move --to <dir> [--then <switch>]`, `make
 // research-claims-move TO=<dir> [THEN="<switch>"]`. WHY: `rust/maps/guards/src/guards/claims_file_hooks.rs` refuses any copy or move
 // of the sheet in a session's Bash, with no escape, and a plain move would lose a claim written while it ran.
 //
@@ -28,7 +28,7 @@ use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::{py_name, py_parent};
+use karo_records::features::{py_name, py_parent};
 
 // How long the move waits for the old sheet's lock before it refuses: a claim's append holds it for milliseconds, and a test process's
 // other threads, forking, hold an inherited copy of a lock's descriptor for as long (a lock taken with no wait at all read as held in 2
@@ -107,7 +107,7 @@ pub fn owners(spec: &str) -> Result<(&str, &str), String> {
 type Held = std::collections::BTreeMap<(String, String), Vec<String>>;
 
 fn held_by(text: &str, reown: &Reown) -> Held {
-    let held = super::live(&l7r_records::features::splitlines(text), reown.top);
+    let held = super::live(&karo_records::features::splitlines(text), reown.top);
     let mut groups = Held::new();
     for (q, rows) in &held {
         for r in rows.iter().filter(|r| r.owner == reown.from) {
@@ -268,7 +268,7 @@ pub fn relocate(
         return Ok(refused(&format!("no sheet at {}", sheet.display())));
     }
     let lock_path = PathBuf::from(format!("{}.lock", sheet.display()));
-    let Some(lock) = l7r_os::tool::flock_within(&lock_path, hold_wait).map_err(io(&lock_path))?
+    let Some(lock) = karo_os::tool::flock_within(&lock_path, hold_wait).map_err(io(&lock_path))?
     else {
         return Ok(refused(&format!(
             "{} is held past {hold_wait} s: a claim is mid-write - rerun once it is free",

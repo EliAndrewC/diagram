@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::via_make::OPERATIONS;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn top() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
@@ -10,7 +10,7 @@ fn top() -> std::path::PathBuf {
 
 // Every make file of the repository, whole.
 fn every() -> Vec<(String, String)> {
-    use l7r_text::makefile;
+    use karo_text::makefile;
     let pieces = &makefile::files(&top())[1..];
     assert!(pieces.len() > 1);
     let named = |p: &String| p.trim_start_matches(makefile::PIECES).to_owned();
@@ -40,7 +40,7 @@ fn each_listed_form_is_run_and_the_table_is_read_as_it_is_compiled() {
     let run: Vec<String> = every().iter().flat_map(|(_, t)| lists.run_by(t)).collect();
     assert!(run.len() > 100, "{}", run.len());
     let gone: Vec<&String> = lists.forms.iter().filter(|f| !run.contains(f)).collect();
-    let elsewhere = l7r_project::testkit::elsewhere("verbs");
+    let elsewhere = karo_project::testkit::elsewhere("verbs");
     let its = |f: &&String| elsewhere.iter().any(|v| f.split(' ').next() == Some(v));
     let gone: Vec<&String> = gone.into_iter().filter(|f| !its(f)).collect();
     assert_eq!(gone, Vec::<&String>::new());
@@ -73,19 +73,19 @@ fn asked(root: &Path, file: &str, text: &str) -> Vec<String> {
 #[test]
 fn a_target_with_no_row_of_its_own_and_a_form_on_no_list_are_named() {
     let root = tree();
-    let right = "one: x\ntwo-more:\n\t@\"$$g\" task list; \"$$gate\" task add\n\t@l7r-gate.sh rust anew; l7r-gate.sh other word\n\t@l7r-gate.sh --root . record check write\nFREE = l7r-gate.sh task gone\nv := 1\nw:=1\nmany of: | x\n\t@l7r-gate.sh land now --flag\n";
+    let right = "one: x\ntwo-more:\n\t@\"$$g\" task list; \"$$gate\" task add\n\t@karo-gate.sh rust anew; karo-gate.sh other word\n\t@karo-gate.sh --root . record check write\nFREE = karo-gate.sh task gone\nv := 1\nw:=1\nmany of: | x\n\t@karo-gate.sh land now --flag\n";
     assert_eq!(asked(&root, "a.mk", right), Vec::<String>::new());
     assert_eq!(asked(&root, "a.mk", "new: x\n"), ["scripts/make/a.mk: the target `new` belongs in the third column of a.mk's own row of scripts/make/CLAUDE.md, and there alone; it is in: no row"]);
     let twice = asked(&root, "b.mk", "both: x\none: x\n");
     assert!(twice[0].ends_with("it is in: b.mk, c.mk"), "{twice:?}");
     assert!(twice[1].ends_with("it is in: a.mk"), "{twice:?}");
     let strays =
-        "\t@l7r-gate.sh task fresh; l7r-gate.sh task fresh x\n\t@l7r-gate.sh record check read\n";
+        "\t@karo-gate.sh task fresh; karo-gate.sh task fresh x\n\t@karo-gate.sh record check read\n";
     let got = asked(&root, "a.mk", strays);
     assert_eq!(got.len(), 2, "{got:?}");
-    let first = "scripts/make/a.mk: a recipe runs `l7r-gate record check read`, which belongs in one list: OPERATIONS of rust/gate/crates/core/src/via_make.rs";
+    let first = "scripts/make/a.mk: a recipe runs `karo-gate record check read`, which belongs in one list: OPERATIONS of rust/gate/crates/core/src/via_make.rs";
     assert!(got[0].starts_with(first), "{got:?}");
-    assert!(got[1].contains("runs `l7r-gate task fresh`"), "{got:?}");
+    assert!(got[1].contains("runs `karo-gate task fresh`"), "{got:?}");
 }
 
 // Catches a list that is gone or is read as empty taken for one that lists nothing amiss.
@@ -150,7 +150,7 @@ fn a_moved_verb_stands_on_one_list_and_a_listed_word_is_a_verb() {
     let gone = with_verbs("\"record\", \"land\", \"find\"", "\"fresh\"");
     let gone = unsided(&gone, &moved).unwrap();
     assert_eq!(gone.len(), 4, "{gone:?}");
-    let to_none = "scripts/gates/l7r-gate.sh: gate_program hands the verb `fresh` to rest, and the program whose VERBS names it is none";
+    let to_none = "scripts/gates/karo-gate.sh: gate_program hands the verb `fresh` to rest, and the program whose VERBS names it is none";
     assert!(gone[0].starts_with(to_none), "{gone:?}");
     assert!(gone[1].starts_with("rust/gate/src/tests/operations.rs: `fresh` is listed"));
     assert!(gone[3].starts_with("rust/gate/crates/core/src/via_make.rs: `task` is listed"));
@@ -163,7 +163,7 @@ fn a_moved_verb_is_handed_by_the_launcher_to_its_own_program() {
     let root = with_verbs(&format!("{VERBS}, \"anew\""), "\"anew\"");
     let moved = words(&["anew", "task"]);
     let none = unsided(&root, &moved).unwrap();
-    assert_eq!(none, ["scripts/gates/l7r-gate.sh: gate_program hands the verb `anew` to no program, and the program whose VERBS names it is rest: put it in that program's arm alone"]);
+    assert_eq!(none, ["scripts/gates/karo-gate.sh: gate_program hands the verb `anew` to no program, and the program whose VERBS names it is rest: put it in that program's arm alone"]);
     let arm = |area: &str| format!("    task) GATE_AREA=rest ;;\n    anew) GATE_AREA={area} ;;\n");
     std::fs::write(root.join(LAUNCHER), arm("lane")).unwrap();
     let other = unsided(&root, &moved).unwrap();

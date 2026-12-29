@@ -1,6 +1,6 @@
 use super::cli;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{Tree, COORDINATOR};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{Tree, COORDINATOR};
 use std::path::{Path, PathBuf};
 
 // A worktree at `tree` of the repository whose common directory is `common`, as git writes one (`gitdir:` naming
@@ -35,18 +35,18 @@ fn word(words: &[&str], here: &Path) -> String {
     path(words, here).display().to_string()
 }
 
-// The clone shape: the clone `<mirror>/.clones/diagram-backlog` holds the common directory, and a builder's tree stands beside it.
+// The clone shape: the clone `<mirror>/.clones/karo-backlog` holds the common directory, and a builder's tree stands beside it.
 #[test]
 fn every_name_in_today_s_clone_shape() {
     let dir = TempDir::new("gate-layout-clone");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let mirror = root.join("diagram");
+    let mirror = root.join("karo");
     std::fs::create_dir_all(mirror.join(".git")).unwrap();
-    let clone = mirror.join(".clones/diagram-backlog");
+    let clone = mirror.join(".clones/karo-backlog");
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    let b1 = mirror.join(".clones/diagram-backlog-b1");
-    worktree(&common, &b1, "diagram-backlog-b1");
+    let b1 = mirror.join(".clones/karo-backlog-b1");
+    worktree(&common, &b1, "karo-backlog-b1");
     std::fs::create_dir_all(b1.join("rust/gate")).unwrap();
     for at in [clone.clone(), b1.clone(), b1.join("rust/gate")] {
         assert_eq!(path(&["common"], &at), common);
@@ -58,20 +58,20 @@ fn every_name_in_today_s_clone_shape() {
         for role in ["land", "check", "b2", "pages"] {
             assert_eq!(
                 path(&["role-tree", role], &at),
-                mirror.join(format!(".clones/diagram-backlog-{role}"))
+                mirror.join(format!(".clones/karo-backlog-{role}"))
             );
         }
         assert_eq!(word(&["shape"], &at), "clone");
     }
 }
 
-// The layout shape: `/diagram/.git` is the common directory and every tree is under `.worktrees/`; the registry's coordinator entry
+// The layout shape: `/karo/.git` is the common directory and every tree is under `.worktrees/`; the registry's coordinator entry
 // decides between the shapes.
 #[test]
 fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present() {
     let dir = TempDir::new("gate-layout-new");
     let root = std::fs::canonicalize(dir.path()).unwrap();
-    let checkout = root.join("diagram");
+    let checkout = root.join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let coord = checkout.join(".worktrees/coordinator");
@@ -81,7 +81,7 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
     // the entry absent: the clone shape's answers, the checkout its own coordinator
     assert_eq!(word(&["shape"], &b1), "clone");
     assert_eq!(path(&["coordinator"], &b1), checkout);
-    assert_eq!(path(&["role-tree", "land"], &b1), root.join("diagram-land"));
+    assert_eq!(path(&["role-tree", "land"], &b1), root.join("karo-land"));
     // the entry present: the layout shape's
     let entry = Tree {
         tree: coord.clone(),
@@ -89,7 +89,7 @@ fn every_name_in_the_new_layout_with_the_coordinator_entry_absent_then_present()
         tasks: vec![COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     for at in [checkout.clone(), coord.clone(), b1.clone()] {
         assert_eq!(path(&["common"], &at), common);
         assert_eq!(path(&["main-checkout"], &at), checkout);
@@ -126,7 +126,7 @@ fn it_refuses_what_it_does_not_know_and_answers_nothing_outside_a_tree() {
     ] {
         let (out, err, code) = ask(words, &repo);
         assert_eq!((code, out.as_str()), (2, ""), "{words:?}");
-        let usage = err.starts_with("usage: l7r-gate layout ");
+        let usage = err.starts_with("usage: karo-gate layout ");
         assert!(usage, "{words:?}: {err}");
     }
     let nowhere = root.join("nowhere");
@@ -144,7 +144,7 @@ fn the_layout_arm_reaches_the_command() {
     let r = crate::cli(&["layout".to_owned()]);
     assert_eq!(r.code, 2);
     assert!(
-        r.stderr.starts_with("usage: l7r-gate layout "),
+        r.stderr.starts_with("usage: karo-gate layout "),
         "{}",
         r.stderr
     );

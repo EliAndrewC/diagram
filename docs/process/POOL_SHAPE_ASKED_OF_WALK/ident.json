@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate pool list names each folder the walk cannot classify"
+      "what": "karo-gate pool list names each folder the walk cannot classify"
     },
     {
       "kind": "checklist",

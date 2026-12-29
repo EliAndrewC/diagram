@@ -127,7 +127,7 @@ fn a_run_under_a_holder_takes_no_slot_and_the_cargo_a_holder_starts_carries_its_
     let (root, a, _) = two_crates();
     // the fake cargo notes the mark it was started with, and whether the one slot is held around it
     // (the call that should find it free may wait for it; the two that should find it held do not)
-    let body = "d=\"$(dirname \"$0\")\"\nWAIT=$(cat \"$d/wait\")\necho \"mark=$L7R_BUILD_SLOT_HELD\" >> \"$d/marks\"\nexec 9>>\"$SLOT\"; flock -w \"$WAIT\" 9 && echo free >> \"$d/marks\"\nexit 0";
+    let body = "d=\"$(dirname \"$0\")\"\nWAIT=$(cat \"$d/wait\")\necho \"mark=$KARO_BUILD_SLOT_HELD\" >> \"$d/marks\"\nexec 9>>\"$SLOT\"; flock -w \"$WAIT\" 9 && echo free >> \"$d/marks\"\nexit 0";
     let slot = dir.join("slot-0");
     let world =
         world_with(&root, &body.replace("$SLOT", &slot.display().to_string())).map(|w| World {
@@ -173,7 +173,7 @@ fn the_knobs_are_read_from_the_run_s_environment() {
     let home = Path::new("/home/x");
     let plain = Slots::of(&|_| None, home);
     assert_eq!(plain.count, 2, "the default");
-    assert_eq!(plain.dir, home.join(".cache/l7r-build-slots"));
+    assert_eq!(plain.dir, home.join(".cache/karo-build-slots"));
     assert_eq!(plain.ceiling, Duration::from_secs(900));
     assert_eq!(plain.notice, Duration::from_secs(60));
     let set = |k: &str| match k {
@@ -226,14 +226,14 @@ fn a_wait_is_said_each_minute_and_past_the_ceiling_the_call_runs_without_a_slot(
     assert!(taken.hold.is_none());
     assert_eq!(taken.waited, Some(Duration::from_secs(150)));
     let waiting = |s: u64| {
-        format!("rust-checks: waiting on a build slot, {s} s so far - 1 compiling cargo call(s) run at once on this machine (L7R_BUILD_SLOTS, feature 451 T284); held by: [check] {who}\n")
+        format!("rust-checks: waiting on a build slot, {s} s so far - 1 compiling cargo call(s) run at once on this machine (KARO_BUILD_SLOTS, feature 451 T284); held by: [check] {who}\n")
     };
     assert_eq!(
         said,
         [
             waiting(60),
             waiting(120),
-            format!("rust-checks: waited 150 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] {who}\n"),
+            format!("rust-checks: waited 150 s on a build slot, the ceiling (KARO_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [check] {who}\n"),
         ]
     );
 }
@@ -338,7 +338,7 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
     assert_eq!(lines[1]["code"], 0);
 }
 
-// A wait on a scratch slot directory - `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold
+// A wait on a scratch slot directory - `KARO_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold
 // slots on purpose - writes its `slot-wait` and `slot-small` lines marked `scratch`, so that the readers leave them out of the waiting.
 // The default directory, named or not, marks none.
 #[test]
@@ -386,7 +386,7 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
         marks(&away),
         ["slot-wait true", "slot-wait true", "slot-small true"]
     );
-    let default = home.join(".cache/l7r-build-slots");
+    let default = home.join(".cache/karo-build-slots");
     assert_eq!(
         marks(&default),
         ["slot-wait null", "slot-wait null", "slot-small null"]
@@ -438,7 +438,7 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     assert_eq!(unbuilt, ["run held"]);
 }
 
-// A take of every slot, which a workspace coverage build makes under `L7R_COVER_EVERY_SLOT`, goes in order: with slot 1 held it takes
+// A take of every slot, which a workspace coverage build makes under `KARO_COVER_EVERY_SLOT`, goes in order: with slot 1 held it takes
 // slot 0 and waits for slot 1 while holding it, so a one-slot call meanwhile finds none free, and two such takers never hold one each.
 // It holds both once the other holder lets go; past the ceiling it runs with what it holds, and says so.
 #[test]

@@ -16,7 +16,7 @@ pub mod rank;
 pub mod search;
 pub mod text;
 
-pub use l7r_gate_core::Reply;
+pub use karo_gate_core::Reply;
 
 // What failed, in words.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,9 +61,9 @@ pub fn head(len: usize, k: i64) -> usize {
     usize::try_from(n).unwrap_or(0)
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 pub(crate) mod testkit;

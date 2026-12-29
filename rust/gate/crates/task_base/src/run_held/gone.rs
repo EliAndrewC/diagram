@@ -1,22 +1,22 @@
 // Whether a held tree's builder is gone, by what offers its task to a fresh one: the brief of a stopped task passes exactly where the
-// runner's sweep offers it (`l7r_queue`'s `handout::idle::stopped`), or the offer would be refused for good.
+// runner's sweep offers it (`karo_queue`'s `handout::idle::stopped`), or the offer would be refused for good.
 
 use std::path::Path;
 use std::time::{Duration, UNIX_EPOCH};
 
-use l7r_queue::handout::idle::stopped;
+use karo_queue::handout::idle::stopped;
 
 // Whether nobody is in the held tree `tree` under `common` and nobody is being started there, at `now` with `proc`.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub(super) fn gone(common: &Path, (proc, now): (&Path, &str), tree: &Path) -> bool {
-    let at = UNIX_EPOCH + Duration::from_secs_f64(l7r_os::iso::parse(now).unwrap_or(0.0).max(0.0));
+    let at = UNIX_EPOCH + Duration::from_secs_f64(karo_os::iso::parse(now).unwrap_or(0.0).max(0.0));
     stopped::left(common, proc, at, tree)
 }
 
 #[cfg(test)]
 mod tests {
-    use l7r_os::tempdir::TempDir;
-    use l7r_text::builder_pool::{self, Tree};
+    use karo_os::tempdir::TempDir;
+    use karo_text::builder_pool::{self, Tree};
     use serde_json::json;
 
     use super::gone;
@@ -40,7 +40,11 @@ mod tests {
         };
         builder_pool::write(&common, &[held]).unwrap();
         let brief = json!({"event": "brief", "tree": tree, "utc": since, "hand": true});
-        std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{brief}\n")).unwrap();
+        std::fs::write(
+            common.join(karo_text::names::POOL_LOG),
+            format!("{brief}\n"),
+        )
+        .unwrap();
         let (starting, later) = ("2026-12-26T15:12:00Z", "2026-12-26T15:35:00Z");
         assert!(!gone(&common, (&proc, starting), &tree));
         assert!(gone(&common, (&proc, later), &tree));

@@ -1,7 +1,7 @@
 // A light tree's block says what the tree cannot do, and stays under the block's cap; a Rust tree's says nothing of it.
 
 use super::{checked, common_of, env, put, real_length, words, world, HINT};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 #[test]
 fn a_light_tree_s_block_says_that_nothing_compiles_there() {
@@ -44,7 +44,7 @@ fn a_brief_holds_what_the_project_tells_its_builder() {
     let told = dir.join("told");
     let script = format!("cat > {}; echo Research switch: deferred.", told.display());
     crate::tests::listed(&root, "briefed", &script);
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let said = checked(&dir, &root, &e, &words).stdout;
     assert!(said.contains("\nResearch switch: deferred.\n"), "{said}");
     let told = std::fs::read_to_string(told).unwrap();
@@ -58,7 +58,7 @@ fn a_brief_holds_what_the_project_tells_its_builder() {
 
 // The make targets `text` names as commands, in backticks.
 fn named(text: &str) -> Vec<String> {
-    let target = l7r_text::regex::build(r"`(?:[^`]* )?make ([a-z][\w-]*)").unwrap();
+    let target = karo_text::regex::build(r"`(?:[^`]* )?make ([a-z][\w-]*)").unwrap();
     let all = target.captures_iter(text).map_while(Result::ok);
     all.map(|c| c[1].to_owned()).collect()
 }
@@ -95,14 +95,14 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
         ("the brief".to_owned(), brief),
         ("light.md".to_owned(), rules.to_owned()),
     ];
-    for name in l7r_records::procedure::check(&top).unwrap() {
-        let read = l7r_records::procedure::find(&top, &name).unwrap().unwrap();
+    for name in karo_records::procedure::check(&top).unwrap() {
+        let read = karo_records::procedure::find(&top, &name).unwrap().unwrap();
         let [_, checklist, _] = read.parts;
         sent.push((name, checklist));
     }
     for (by, text) in &sent {
         for target in named(text) {
-            let refused = l7r_base::light_builds::BUILDS.contains(&target.as_str());
+            let refused = karo_base::light_builds::BUILDS.contains(&target.as_str());
             assert!(
                 !refused,
                 "{by} sends a light tree to `make {target}`, which it refuses"
@@ -138,7 +138,7 @@ fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
     );
     let first = |line: &str| {
         task_files(&root.join("specs/open/features/9002-y"), line);
-        l7r_gate_task_tree::world::filed_on_develop(&root);
+        karo_gate_task_tree::world::filed_on_develop(&root);
     };
     let refused = |e: &crate::builder_tree::Env, t: &str| {
         let r = super::run(&words(&[t, "9001", "fix"]), &root, e, "");

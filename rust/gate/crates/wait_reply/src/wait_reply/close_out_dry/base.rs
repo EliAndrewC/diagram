@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, repo};
+use karo_gate_core::ci::fixtures::{git, repo};
 use serde_json::json;
 
 use super::drift::{drift_run, drifted, CARD, NAMED};
@@ -26,9 +26,9 @@ fn asked(root: &Path, command: &str) -> Vec<String> {
     let ran = Command::new("sh")
         .args([
             "-c",
-            &format!("make() {{ :; }}; {command}; echo \"after ${{L7R_DELTA_BASE-unset}}\""),
+            &format!("make() {{ :; }}; {command}; echo \"after ${{KARO_DELTA_BASE-unset}}\""),
         ])
-        .env_remove("L7R_DELTA_BASE")
+        .env_remove("KARO_DELTA_BASE")
         .current_dir(root)
         .output()
         .unwrap();
@@ -86,8 +86,8 @@ fn a_close_out_s_checks_read_what_staging_lacks() {
     let dir = repo("close-out-base");
     let root: &Path = &dir;
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    let gate = root.join("scripts/gates/l7r-gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\necho \"$2 $L7R_DELTA_BASE\"\n");
+    let gate = root.join("scripts/gates/karo-gate.sh");
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\necho \"$2 $KARO_DELTA_BASE\"\n");
     let commit = || {
         git(root, &["commit", "-q", "--allow-empty", "-m", "more"]);
         git(root, &["rev-parse", "HEAD"])

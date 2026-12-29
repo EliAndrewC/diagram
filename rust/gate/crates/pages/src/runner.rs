@@ -1,7 +1,7 @@
 // The detached runner behind `scripts/pages/page-session.sh`: each brief in a fresh headless session, in order.
 //
 // ```text
-// l7r-gate page-session <root> <name> <projects dir> [claude args ...] -- <brief | then:<script> | resume:<sid>:<brief>> ...
+// karo-gate page-session <root> <name> <projects dir> [claude args ...] -- <brief | then:<script> | resume:<sid>:<brief>> ...
 // ```
 //
 // Prints every known session's id, transcript and log directory at once, then starts ONE detached process (this binary again,
@@ -22,7 +22,7 @@
 // THE WRITE CAP ([`crate::brief_load`] says why). Every new brief is counted before its session starts - the ones listed at launch before
 // anything detaches (a refusal exits 2), the ones a `then:` step prints when it runs (a refusal writes `STOPPED <brief>: <reason>` and
 // ends the queue, never a silent skip). `WRITE_CAP_OK='<reason>'` lets a brief through, logged. A write session (a brief declaring no
-// exempt kind, or `assertions`) is told `L7R_KEY_CAP`, which `make reserve` enforces; every session is told its id (`L7R_PAGE_SESSION`)
+// exempt kind, or `assertions`) is told `L7R_KEY_CAP`, which `make reserve` enforces; every session is told its id (`KARO_PAGE_SESSION`)
 // and where to leave a continuation (`L7R_CONTINUE`), and a brief left there is queued next - before the group's `then:` checks step, so
 // the checks see both sessions' handoff.
 //
@@ -44,14 +44,14 @@ use crate::{
     basename, brief_load, escape_log, py_join, py_path, raised, read_lossy, realpath, reply, text,
     trees,
 };
-use l7r_event_log::waiter::{waiter, SAY_WAITER};
-use l7r_gate_core::Reply;
-use l7r_maps_shared::page_queue;
-use l7r_os::uuid::uuid4;
+use karo_event_log::waiter::{waiter, SAY_WAITER};
+use karo_gate_core::Reply;
+use karo_maps_shared::page_queue;
+use karo_os::uuid::uuid4;
 
 const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
-// New registry keys a write session may reserve (`l7r-gate record reserve` enforces it).
+// New registry keys a write session may reserve (`karo-gate record reserve` enforces it).
 pub const KEY_CAP: u32 = 10;
 const PROMPT_FILES: [&str; 3] = [
     "append-system-prompt.md",
@@ -110,14 +110,14 @@ pub struct Ctx<'a> {
 }
 
 // `name` in the git common directory of the tree at `root` (`/diagram/.git/<name>`), not under `<root>/.git`, which is a FILE in a linked
-// worktree. The event log's booking (`l7r_event_log::agents::page_session_listed`) reads the sessions' index there, and the check passes'
+// worktree. The event log's booking (`karo_event_log::agents::page_session_listed`) reads the sessions' index there, and the check passes'
 // log is kept there.
 //
 // # Errors
 //
 // No repository stands above `root`.
 pub fn git_dir(root: &str, name: &str) -> Result<String, String> {
-    l7r_text::layout::common_dir(Path::new(root))
+    karo_text::layout::common_dir(Path::new(root))
         .map(|common| py_join(&text(&common), name))
         .ok_or_else(|| format!("{root}: no git directory above it"))
 }
@@ -138,12 +138,12 @@ pub fn floor_flags(root: &str, home: Option<&str>) -> Vec<String> {
     let root = root.trim_end_matches('/');
     let mut excludes = vec![format!("{root}/CLAUDE.md")];
     // the main checkout's, where the tree is not it: `/diagram` above a `.worktrees/` tree
-    if let Some(main) = l7r_text::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
+    if let Some(main) = karo_text::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
         if main != Path::new(root) {
             excludes.insert(0, format!("{}/CLAUDE.md", text(&main)));
         }
     }
-    let read = |path: &str| l7r_text::py_text::strip(&read_lossy(Path::new(path))).to_owned();
+    let read = |path: &str| karo_text::py_text::strip(&read_lossy(Path::new(path))).to_owned();
     let user = home
         .filter(|h| !h.is_empty())
         .map(|h| py_join(h, ".claude/CLAUDE.md"))
@@ -151,7 +151,7 @@ pub fn floor_flags(root: &str, home: Option<&str>) -> Vec<String> {
         .filter(|(words, _)| !words.is_empty());
     excludes.extend(user.iter().map(|(_, path)| path.clone()));
     flags.push("--settings".to_owned());
-    flags.push(l7r_text::pyjson::dumps(
+    flags.push(karo_text::pyjson::dumps(
         &json!({"claudeMdExcludes": excludes}),
         None,
         true,
@@ -269,8 +269,8 @@ pub fn new_item(ctx: &Ctx, brief: &str, of: &Admitted) -> Result<Value, Stop> {
 // The feature's directory from the root (`specs/open/features/NNN-slug` or `specs/open/features/NNN-slug`) for a brief under it, else "".
 #[must_use]
 pub fn brief_feature(brief: &str, cwd: &str) -> String {
-    use l7r_gate_core::spec_dir::{read_in, PathRead};
-    use l7r_records::features::lookup::Unit;
+    use karo_gate_core::spec_dir::{read_in, PathRead};
+    use karo_records::features::lookup::Unit;
     let real = realpath(brief, cwd);
     match read_in(&real) {
         Some(PathRead {
@@ -452,7 +452,7 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
     if let Err(e) = std::fs::File::create(&run_log) {
         return raised("page-session", out, &format!("{run_log}: {e}"));
     }
-    let dumps = |v: &Value| l7r_text::pyjson::dumps(v, None, true);
+    let dumps = |v: &Value| karo_text::pyjson::dumps(v, None, true);
     let work = [
         root.clone(),
         name.clone(),
@@ -478,7 +478,7 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
     reply(out, String::new(), 0)
 }
 
-// `l7r-gate page-session ...`: the launch, or with `--work` the detached queue itself (`exe` is this binary, which the launch starts
+// `karo-gate page-session ...`: the launch, or with `--work` the detached queue itself (`exe` is this binary, which the launch starts
 // again).
 #[must_use]
 pub fn cli(

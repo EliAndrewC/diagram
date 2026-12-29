@@ -21,7 +21,7 @@ use super::units::{rel, rglob, walked};
 use crate::record::args::{given_root, parse, Spec};
 use crate::reviews::closing::follow_ups::{self, Item, Kind};
 use crate::Reply;
-use l7r_gate_core::split_doc::head_of;
+use karo_gate_core::split_doc::head_of;
 
 // The work budget, whose stages a `STAGE=` names.
 const BUDGET: &str = "rust/gate/crates/trials/work-budget.json";
@@ -325,7 +325,7 @@ fn render(root: &Path, cur: &index::Cur, scope: &Scope) -> Result<String, String
 
 // The work budget's stages, read from `rust/gate/crates/trials/work-budget.json`; none where it does not read.
 fn stages(root: &Path) -> Vec<String> {
-    std::fs::read_to_string(l7r_text::settings_dir::at(root, BUDGET))
+    std::fs::read_to_string(karo_text::settings_dir::at(root, BUDGET))
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
         .and_then(|v| {
@@ -395,7 +395,7 @@ fn stage_scope(root: &Path, stage: &str, stages: &[String]) -> Scope {
     }
 }
 
-// `l7r-gate research-backlog --root <root> [--stage <stage or path glob>] [--file]`.
+// `karo-gate research-backlog --root <root> [--stage <stage or path glob>] [--file]`.
 #[must_use]
 pub fn backlog_cli(args: &[String]) -> Reply {
     let reply = |stdout: String, stderr: String, code: i32| Reply {
@@ -407,7 +407,7 @@ pub fn backlog_cli(args: &[String]) -> Reply {
     let args: Vec<String> = args.iter().filter(|a| *a != "--file").cloned().collect();
     let p = match parse(&args, &[Spec::value("--root"), Spec::value("--stage")]) {
         Ok(p) => p,
-        Err(why) => return super::usage("l7r-gate research-backlog", &why),
+        Err(why) => return super::usage("karo-gate research-backlog", &why),
     };
     let root = match given_root(p.text("--root", ".")) {
         Ok(root) => root,

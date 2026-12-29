@@ -5,8 +5,8 @@
 // Which commits those are is told in one place for the list and the filing, `rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs`.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_with_no_answers_listed
 
-use l7r_gate_plan::plan::hand_fix::{self, unanswered::unanswered};
-use l7r_lane_facts::watch_filing::Filing;
+use karo_gate_plan::plan::hand_fix::{self, unanswered::unanswered};
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::take::World;
@@ -62,7 +62,7 @@ pub fn list(w: &World) -> Result<String, String> {
     if words(&seen, "day") == today {
         return Ok(String::new());
     }
-    let tip = w.git(&["rev-parse", l7r_os::work_base::of(w.tree)]);
+    let tip = w.git(&["rev-parse", karo_os::work_base::of(w.tree)]);
     let tip = tip.trim();
     let old = words(&seen, "tip");
     let gone = if old.is_empty() {
@@ -73,7 +73,7 @@ pub fn list(w: &World) -> Result<String, String> {
     // a day old since the last listing, so that each is listed once
     let last = seen["t"].as_f64().unwrap_or(0.0);
     let long_ago = |r: &Value| {
-        let aged = l7r_os::iso::parse(words(r, "kept")).map(|t| t + DAY_S);
+        let aged = karo_os::iso::parse(words(r, "kept")).map(|t| t + DAY_S);
         aged.is_some_and(|t| t < w.now && t >= last)
     };
     let lost: Vec<String> = unjudged(w, any_waits)

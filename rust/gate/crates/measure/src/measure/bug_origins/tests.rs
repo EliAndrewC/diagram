@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use karo_gate_core::ci::fixtures::{git, put, repo};
 use serde_json::Value;
 
 use super::blame::{ranges, Line};
@@ -25,7 +25,7 @@ fn commit(root: &Path, subject: &str, files: &[(&str, &str)]) -> String {
 
 fn promote(root: &Path, utc: &str) {
     let sha = git(root, &["rev-parse", "HEAD"]);
-    let log = root.join(".git/l7r-lane/lane.jsonl");
+    let log = root.join(".git/karo-lane/lane.jsonl");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let kept = std::fs::read_to_string(&log).unwrap_or_default();
     let sha = sha.trim();
@@ -55,7 +55,7 @@ fn json_of(root: &Path, rel: &str) -> Value {
 // S5 only adds, S6 changes its own record alone, a commit made by hand belongs to no task, S8 is still open, and one commit
 // changes a setting.
 struct World {
-    dir: l7r_os::tempdir::TempDir,
+    dir: karo_os::tempdir::TempDir,
     wrote: String,
     by_hand: String,
 }
@@ -335,7 +335,7 @@ fn neighboring_lines_are_one_range() {
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
 fn the_bug_reader_s_model_is_its_setting() {
-    let tree = l7r_os::tempdir::TempDir::new("s2655-bugs");
+    let tree = karo_os::tempdir::TempDir::new("s2655-bugs");
     let root = tree.path();
     assert_eq!(super::read::model(root), "haiku");
     std::fs::create_dir_all(root.join(".git")).unwrap();
@@ -350,13 +350,13 @@ fn the_bug_reader_s_model_is_its_setting() {
 // Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
 #[test]
 fn a_read_of_a_fix_keeps_its_tokens() {
-    let tree = l7r_os::tempdir::TempDir::new("s2735-bugs");
+    let tree = karo_os::tempdir::TempDir::new("s2735-bugs");
     std::fs::create_dir_all(tree.join(".git")).unwrap();
-    l7r_os::testkit::program("claude", |_, _| {
-        l7r_os::testkit::says(0, r#"{"result": "r", "modelUsage": {"m": {}}}"#)
+    karo_os::testkit::program("claude", |_, _| {
+        karo_os::testkit::says(0, r#"{"result": "r", "modelUsage": {"m": {}}}"#)
     });
     let said = super::read::small(tree.path(), "haiku", "p");
     assert_eq!(said.as_deref(), Some("r"));
-    let kept = l7r_lane_facts::short_reads::kept(&tree.join(".git"));
+    let kept = karo_lane_facts::short_reads::kept(&tree.join(".git"));
     assert!(kept.len() == 1 && kept[0].1.contains_key("m"));
 }

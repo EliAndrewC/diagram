@@ -20,9 +20,9 @@ use super::run::Ran;
 use super::World;
 
 // The variable naming the file, set by `last-run.sh` alone.
-pub(super) const STATE: &str = "L7R_LAST_RUN_STATE";
+pub(super) const STATE: &str = "KARO_LAST_RUN_STATE";
 // The variable naming the paths, one a line, that `--state` leaves out of the code.
-pub(super) const BESIDE: &str = "L7R_LAST_RUN_BESIDE";
+pub(super) const BESIDE: &str = "KARO_LAST_RUN_BESIDE";
 // What the file says once the code could not be read, `last-run.sh`'s word too.
 const UNREAD: &str = "unread";
 // Where a crate keeps the sources a pass may rewrite; a crate nested beside them is another's.
@@ -43,7 +43,7 @@ pub(super) fn state_but(world: &World, but: &str) -> String {
         .arg("--state")
         .env(BESIDE, beside)
         .current_dir(&*world.root);
-    l7r_os::spawn::output(&mut asked)
+    karo_os::spawn::output(&mut asked)
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }

@@ -21,7 +21,7 @@
 //
 // The modules: [`fetch`] is one fetch, [`capture`] one capture, [`viewer`] that of a page a viewer shows, [`store`] the working
 // copy, [`manifest`] the rows and the archiving of one URL, [`backfill`] many URLs in lanes, [`ops`] the housekeeping and the lookups,
-// [`cli`] `l7r-gate record archive ...`.
+// [`cli`] `karo-gate record archive ...`.
 
 use std::fmt;
 
@@ -35,9 +35,9 @@ pub mod ops;
 pub mod store;
 pub mod viewer;
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 pub(crate) mod testkit;
@@ -74,8 +74,8 @@ impl From<l7r_gate_research::Error> for Error {
     }
 }
 
-impl From<l7r_maps_record::blocked::Fault> for Error {
-    fn from(f: l7r_maps_record::blocked::Fault) -> Self {
+impl From<karo_maps_record::blocked::Fault> for Error {
+    fn from(f: karo_maps_record::blocked::Fault) -> Self {
         Self::new(f.kind, f.message)
     }
 }
@@ -85,12 +85,12 @@ impl From<l7r_maps_record::blocked::Fault> for Error {
 // other searches return an error.
 #[must_use]
 pub(crate) fn re(pattern: &str) -> fancy_regex::Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 pub type Result<T> = std::result::Result<T, Error>;
 
-pub use l7r_gate_core::Reply;
+pub use karo_gate_core::Reply;
 
 #[cfg(test)]
 mod tests;

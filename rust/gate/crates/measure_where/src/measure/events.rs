@@ -9,14 +9,14 @@ use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
-use l7r_event_log::guards::event_log_hooks::read::{from_transcript, read_jsonl, universal};
-use l7r_os::iso;
-use l7r_os::log::civil;
-use l7r_text::py_text::{repr, strip};
+use karo_event_log::guards::event_log_hooks::read::{from_transcript, read_jsonl, universal};
+use karo_os::iso;
+use karo_os::log::civil;
+use karo_text::py_text::{repr, strip};
 use serde_json::{Map, Value};
 
-pub use l7r_gate_core::cohort::truthy;
-pub use l7r_gate_core::record::bundle::{head, py_str};
+pub use karo_gate_core::cohort::truthy;
+pub use karo_gate_core::record::bundle::{head, py_str};
 
 mod box_log;
 mod kept_lines;
@@ -35,7 +35,7 @@ pub const IDLE_CAP_S: f64 = 3600.0;
 // Compiles a pattern written in this source, which therefore cannot fail.
 #[must_use]
 pub fn re(pattern: &str) -> fancy_regex::Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The value of `key`, [`Value::Null`] where it is missing.
@@ -208,7 +208,7 @@ pub fn hhmm(t: f64) -> String {
     format!("{h:02}:{m:02}")
 }
 
-pub use l7r_text::py_text::{py_float_of, py_float_text};
+pub use karo_text::py_text::{py_float_of, py_float_text};
 
 // A text read as a whole number the way Python's `int()` reads it: white space around it and a sign are allowed, and an underscore
 // between two digits.
@@ -307,7 +307,7 @@ pub fn git(root: &Path, args: &[&str]) -> Result<String, Raised> {
 
 // [`git`] with the program named, so that a test can name one that does not exist.
 fn git_with(program: &str, root: &Path, args: &[&str]) -> Result<String, Raised> {
-    let done = l7r_os::spawn::output(Command::new(program).arg("-C").arg(root).args(args))
+    let done = karo_os::spawn::output(Command::new(program).arg("-C").arg(root).args(args))
         .map_err(|e| format!("FileNotFoundError: {program}: {e}"))?;
     text_of(done)
 }
@@ -374,8 +374,8 @@ pub fn homes(root: &Path, name: &str) -> Vec<String> {
     let mut out = ["specs", "specs/open/features", "specs/closed/features"]
         .map(|at| format!("{at}/{name}"))
         .to_vec();
-    let now = l7r_records::features::lookup::dir_named(root, name)
-        .map(|d| l7r_records::features::lookup::place_of(&d).1);
+    let now = karo_records::features::lookup::dir_named(root, name)
+        .map(|d| karo_records::features::lookup::place_of(&d).1);
     out.extend(now.filter(|n| !out.contains(n)));
     out
 }
@@ -384,8 +384,8 @@ pub fn homes(root: &Path, name: &str) -> Vec<String> {
 // of its finished tasks wherever it stood, and the files of its finished tasks; of the standalone tasks, their files in both folders.
 #[must_use]
 pub fn ticked_in(root: &Path, name: &str) -> Vec<String> {
-    if l7r_records::features::lookup::is_home(name) {
-        return l7r_records::features::task_diff::STANDALONE_FILES
+    if karo_records::features::lookup::is_home(name) {
+        return karo_records::features::task_diff::STANDALONE_FILES
             .map(str::to_owned)
             .to_vec();
     }
@@ -407,13 +407,13 @@ pub fn ticked_in(root: &Path, name: &str) -> Vec<String> {
 //
 // `feature` is no whole number.
 pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
-    if l7r_records::features::lookup::is_home(feature) {
-        return Ok(l7r_records::features::lookup::dir_named(root, feature));
+    if karo_records::features::lookup::is_home(feature) {
+        return Ok(karo_records::features::lookup::dir_named(root, feature));
     }
     let prefix = format!("{:03}-", py_int(feature)?);
-    Ok(l7r_records::features::feature_dirs(&root.join("specs"))
+    Ok(karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .find(|d| l7r_records::features::py_name(d).starts_with(&prefix)))
+        .find(|d| karo_records::features::py_name(d).starts_with(&prefix)))
 }
 
 // The event log of the feature directory `name`, where there is one. Every tree of the repository shares the root's git common directory,
@@ -422,7 +422,7 @@ pub fn spec_dir(root: &Path, feature: &str) -> Result<Option<PathBuf>, Raised> {
 #[must_use]
 pub fn event_logs(root: &Path, name: &str) -> Vec<PathBuf> {
     common_of(root)
-        .map(|common| common.join("l7r-events").join(format!("{name}.jsonl")))
+        .map(|common| common.join("karo-events").join(format!("{name}.jsonl")))
         .filter(|p| p.is_file())
         .into_iter()
         .collect()
@@ -435,7 +435,7 @@ fn common_of(base: &Path) -> Option<PathBuf> {
     if !base.join(".git").exists() {
         return None;
     }
-    l7r_text::layout::common_dir(base)
+    karo_text::layout::common_dir(base)
 }
 
 // The two kinds of turn line: a turn opens at its prompt and closes at its `Stop`.
@@ -462,7 +462,7 @@ pub fn lines_of(root: &Path, sids: &[String], kinds: &[&str]) -> Vec<Event> {
     let quoted: Vec<String> = kinds.iter().map(|k| format!("\"{k}\"")).collect();
     let mut out = Vec::new();
     if let Some(common) = common_of(root) {
-        let dir = common.join("l7r-events");
+        let dir = common.join("karo-events");
         for name in names(&dir) {
             let p = dir.join(name);
             let text = std::fs::read_to_string(&p).unwrap_or_default();

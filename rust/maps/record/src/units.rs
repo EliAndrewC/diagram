@@ -7,11 +7,11 @@ use std::sync::LazyLock;
 
 use crate::pages::{read_page, words, Page};
 use fancy_regex::{Captures, Regex};
-use l7r_os::html_text::unescape;
-use l7r_text::py_text::strip;
+use karo_os::html_text::unescape;
+use karo_text::py_text::strip;
 use serde_json::{json, Value};
 
-use l7r_gate_core::record::{digest, re, sharing};
+use karo_gate_core::record::{digest, re, sharing};
 
 // The record's directory, its questions, and every directory of registry write-ups a check can be owed on.
 pub const QUESTIONS: &str = "research/questions";

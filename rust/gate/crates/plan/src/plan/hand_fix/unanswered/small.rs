@@ -8,8 +8,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::plan::git_line;
-use l7r_records::features::task_file;
+use karo_gate_core::plan::git_line;
+use karo_records::features::task_file;
 use serde_json::json;
 
 use super::super::super::checklist::{judged_landed, says_small_change};

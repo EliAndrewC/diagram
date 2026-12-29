@@ -1,7 +1,7 @@
 // One agent's row and file set together, each refusal with nothing written, and the list.
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, scratch};
+use karo_os::tempdir::TempDir;
 
 use super::super::rows::row;
 use super::*;

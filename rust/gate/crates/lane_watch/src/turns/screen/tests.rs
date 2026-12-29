@@ -2,7 +2,7 @@
 
 use std::io::Write as _;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::cli;
@@ -27,7 +27,7 @@ fn queued() -> Value {
 }
 
 pub(in crate::turns) fn quiet() -> Value {
-    let said = l7r_lane_facts::shown::HELD_WORDS;
+    let said = karo_lane_facts::shown::HELD_WORDS;
     json!({"type": "attachment", "attachment": {"hookEvent": "UserPromptSubmit", "content": said}})
 }
 
@@ -42,7 +42,7 @@ pub(in crate::turns) fn call() -> Value {
 // A clone whose counts name a transcript of `records`, and one the harness has deleted.
 pub(in crate::turns) fn world(tag: &str, records: &[Value]) -> TempDir {
     let d = TempDir::new(tag);
-    let lane = l7r_text::names::lane_dir(&d);
+    let lane = karo_text::names::lane_dir(&d);
     std::fs::create_dir_all(&lane).unwrap();
     let mut files = json!({});
     for name in ["s.jsonl", "gone.jsonl"] {

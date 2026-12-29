@@ -34,7 +34,7 @@ fn a_carry_in_conflict_or_unverified_ejects_its_change_and_the_rest_is_carried()
         (&json!(0), &json!(["a.txt"]))
     );
     let kept = |c: &str| {
-        let at = b.common.join("l7r-lane/attempts");
+        let at = b.common.join("karo-lane/attempts");
         let at = at.join(format!("lane-1-carry-{}.log", c.repeat(10)));
         at.to_string_lossy().into_owned()
     };

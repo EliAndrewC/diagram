@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::cli;
 
-fn log(rows: &[Value]) -> l7r_os::tempdir::TempDir {
+fn log(rows: &[Value]) -> karo_os::tempdir::TempDir {
     let dir = crate::checks::scratch("guard-log");
     for (n, r) in rows.iter().enumerate() {
         std::fs::write(dir.join(format!("{n}.json")), r.to_string()).unwrap();
@@ -18,8 +18,8 @@ fn log(rows: &[Value]) -> l7r_os::tempdir::TempDir {
 fn rows() -> Vec<Value> {
     vec![
         json!({"utc": "2026-09-05T10:00:00.1", "guard": "old", "event": "blocked", "detail": "cat > /tmp/x"}),
-        json!({"utc": "2026-09-07T10:00:00", "guard": "main-tree", "event": "blocked", "rule": "named-main", "session_name": "diagram-hooks", "cwd": "/diagram/.clones/diagram-hooks", "command": "git push"}),
-        json!({"utc": "2026-09-07T11:00:00", "guard": "main-tree", "event": "rewrote", "rule": "moved-to-clone", "session_name": "x", "cwd": "/diagram", "tool": "Bash", "command": "ls\n# second line", "context": {"verdict": "rewrite"}}),
+        json!({"utc": "2026-09-07T10:00:00", "guard": "main-tree", "event": "blocked", "rule": "named-main", "session_name": "karo-hooks", "cwd": "/karo/.clones/karo-hooks", "command": "git push"}),
+        json!({"utc": "2026-09-07T11:00:00", "guard": "main-tree", "event": "rewrote", "rule": "moved-to-clone", "session_name": "x", "cwd": "/karo", "tool": "Bash", "command": "ls\n# second line", "context": {"verdict": "rewrite"}}),
         json!({"utc": "2026-09-08T10:00:00", "guard": "batching", "event": "reminded", "session": "0123456789abcdef", "command": "y"}),
     ]
 }
@@ -42,9 +42,9 @@ fn lists_every_firing_with_name_cwd_and_the_first_line() {
     assert_eq!(*lines.last().unwrap(), "4 firing(s)");
     assert!(lines[0].contains("unknown") && lines[0].contains("cat > /tmp/x"));
     assert!(
-        lines[1].contains("diagram-hooks")
+        lines[1].contains("karo-hooks")
             && lines[1].contains("blocked/named-main")
-            && lines[1].contains("/diagram/.clones/diagram-hooks")
+            && lines[1].contains("/karo/.clones/karo-hooks")
     );
     assert!(lines[2].contains("rewrote/moved-to-clone") && !lines[2].contains("# second line"));
     assert!(lines[3].contains("01234567") && !lines[3].contains("0123456789abcdef"));
@@ -111,7 +111,7 @@ fn full_form_prints_the_whole_command_and_the_context() {
     assert!(
         out.contains("# second line")
             && out.contains("\"verdict\":\"rewrite\"")
-            && out.contains("cwd: /diagram")
+            && out.contains("cwd: /karo")
             && out.contains("tool: -")
     );
     let none = cli(&[], Path::new("/nonexistent"));

@@ -12,7 +12,7 @@ use super::drawn;
 // Every Phase line of a map in the fixture's logs, `(step, name, exit code)`.
 fn lines(root: &std::path::Path) -> Vec<(String, String, i64)> {
     let mut out = Vec::new();
-    let dir = std::fs::read_dir(root.join(".git/l7r-events")).unwrap();
+    let dir = std::fs::read_dir(root.join(".git/karo-events")).unwrap();
     for f in dir.flatten() {
         for l in std::fs::read_to_string(f.path()).unwrap().lines() {
             let v: Value = serde_json::from_str(l).unwrap();
@@ -105,5 +105,5 @@ fn the_steps_are_cut_at_each_artifact_and_the_last_runs_to_the_exit() {
 #[test]
 fn the_default_options_read_no_environment() {
     let env = super::super::Options::default().env;
-    assert_eq!(env("L7R_EVENTS_DIR"), None);
+    assert_eq!(env("KARO_EVENTS_DIR"), None);
 }

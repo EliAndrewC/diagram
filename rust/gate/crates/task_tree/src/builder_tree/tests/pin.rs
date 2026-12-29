@@ -1,8 +1,8 @@
 // A free tree's parked work is pinned and the tree then taken: a released tree left holding uncommitted work refuses no handout.
-// The work, a newly added file among it, is committed to `refs/l7r/keep/<holder>-parked` (a second park under one holder
+// The work, a newly added file among it, is committed to `refs/karo/keep/<holder>-parked` (a second park under one holder
 // `-parked-2`) and the tree is taken clean.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;
@@ -20,10 +20,10 @@ fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
     run(&words(&["release", "T01", "9001"]), &root, &e);
     let taken = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(taken.code, 0, "{}", taken.stderr);
-    let kept = git(&root, &["rev-parse", "refs/l7r/keep/9001-T01-parked"]);
+    let kept = git(&root, &["rev-parse", "refs/karo/keep/9001-T01-parked"]);
     assert!(
         taken.stderr.contains(&format!(
-            "builder-tree: {} was free and held by 9001 T01's uncommitted work as released (scripts/new.py, scripts/w.py): kept at refs/l7r/keep/9001-T01-parked ({}), `git checkout refs/l7r/keep/9001-T01-parked -- .` brings it back (470 T28)\n",
+            "builder-tree: {} was free and held by 9001 T01's uncommitted work as released (scripts/new.py, scripts/w.py): kept at refs/karo/keep/9001-T01-parked ({}), `git checkout refs/karo/keep/9001-T01-parked -- .` brings it back (470 T28)\n",
             b1.display(),
             &kept[..10]
         )),
@@ -34,14 +34,14 @@ fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
     assert_eq!(
         git(
             &root,
-            &["show", "refs/l7r/keep/9001-T01-parked:scripts/new.py"]
+            &["show", "refs/karo/keep/9001-T01-parked:scripts/new.py"]
         ),
         "parked"
     );
     assert_eq!(
         git(
             &root,
-            &["show", "refs/l7r/keep/9001-T01-parked:scripts/w.py"]
+            &["show", "refs/karo/keep/9001-T01-parked:scripts/w.py"]
         ),
         "untracked"
     );
@@ -60,19 +60,19 @@ fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
     assert!(
         again
             .stderr
-            .contains("kept at refs/l7r/keep/9001-T01-parked-2 ("),
+            .contains("kept at refs/karo/keep/9001-T01-parked-2 ("),
         "{}",
         again.stderr
     );
     assert_eq!(
         git(
             &root,
-            &["show", "refs/l7r/keep/9001-T01-parked-2:scripts/x.py"]
+            &["show", "refs/karo/keep/9001-T01-parked-2:scripts/x.py"]
         ),
         "again"
     );
     assert_eq!(
-        git(&root, &["rev-parse", "refs/l7r/keep/9001-T01-parked"]),
+        git(&root, &["rev-parse", "refs/karo/keep/9001-T01-parked"]),
         kept
     );
 }
@@ -86,7 +86,7 @@ fn a_pin_that_cannot_write_its_ref_refuses_as_before_saying_why() {
     put(&b1, "scripts/w.py", "untracked\n");
     run(&words(&["release", "T01", "9001"]), &root, &e);
     // a file where the keep refs' directory goes: no ref can be written under it
-    put(&common_of(&root), "refs/l7r/keep", "");
+    put(&common_of(&root), "refs/karo/keep", "");
     let held = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(held.code, 2);
     assert!(

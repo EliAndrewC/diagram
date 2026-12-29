@@ -6,8 +6,8 @@
 // are refused, and so is any sed or awk option and any sed command this reading does not know: a needless refusal costs
 // one command, while a write let through is what the band exists to stop.
 
-use l7r_text::shape::shlex;
-use l7r_text::spelled::{command_at, name_of};
+use karo_text::shape::shlex;
+use karo_text::spelled::{command_at, name_of};
 
 // The programs that read whatever their words; `cd`, `pushd` and `export` open most commands a brief gives, and
 // `[` asks whether the check before a hand-in was green.

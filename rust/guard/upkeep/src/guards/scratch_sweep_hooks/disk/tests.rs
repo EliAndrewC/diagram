@@ -7,8 +7,8 @@ use std::time::{Duration, SystemTime};
 
 use super::{cache, floor, free, hours, trees};
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool::flock;
+use karo_os::tempdir::TempDir;
+use karo_os::tool::flock;
 
 const HOUR: u64 = 3600;
 
@@ -44,12 +44,12 @@ fn put_age(top: &Path, path: &Path, h: u64) {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new("guard-disk");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
     c.clones = base.join("clones");
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     c.state = base.join("state");
     c.lock_wait = 60.0;
     c.proc = base.join("proc");
@@ -185,8 +185,8 @@ fn the_command_line_reaches_each_mode_and_the_knobs_read_from_the_environment() 
     assert!(removed(&c, "t42-scratch"));
     let knobs = Config::from_env(
         &|k| match k {
-            "L7R_DISK_FLOOR_GB" => Some("2.5".to_owned()),
-            "L7R_CACHE_IDLE_HOURS" => Some("0.5".to_owned()),
+            "KARO_DISK_FLOOR_GB" => Some("2.5".to_owned()),
+            "KARO_CACHE_IDLE_HOURS" => Some("0.5".to_owned()),
             "SCRATCH_SWEEP_SNAPSHOT_DAYS" => Some("2".to_owned()),
             _ => None,
         },
@@ -200,7 +200,7 @@ fn the_command_line_reaches_each_mode_and_the_knobs_read_from_the_environment() 
             Duration::from_secs(48 * HOUR)
         )
     );
-    let defaults = Config::from_env(&|k| (k == "L7R_DISK_FLOOR_GB").then(|| "-3".to_owned()), 1);
+    let defaults = Config::from_env(&|k| (k == "KARO_DISK_FLOOR_GB").then(|| "-3".to_owned()), 1);
     assert_eq!(
         (defaults.floor, defaults.cache_age, defaults.snapshot_age),
         (
@@ -322,9 +322,9 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
     for f in [
         "t158/tree/a.rs",
         "t158-land.log",
-        "l7r-handoffs/T158-scratch/run.sh",
-        "l7r-handoffs/T158-a1.md",
-        "l7r-handoffs/T160-scratch/x",
+        "karo-handoffs/T158-scratch/run.sh",
+        "karo-handoffs/T158-a1.md",
+        "karo-handoffs/T160-scratch/x",
     ] {
         put(&base, &base.join(f), 0);
     }
@@ -354,12 +354,12 @@ fn a_landing_removes_its_tasks_own_scratch_and_says_which_number_it_left() {
         .stdout
         .contains("the build directory of the scratch worktree removed with it"));
     assert!(!c.tmp.join("t158").exists() && c.tmp.join("t160").exists());
-    assert!(!base.join("t158").exists() && !base.join("l7r-handoffs/T158-scratch").exists());
+    assert!(!base.join("t158").exists() && !base.join("karo-handoffs/T158-scratch").exists());
     assert!(out.stdout.contains("the handoff's scratch folder"));
     for kept in [
         "t158-land.log",
-        "l7r-handoffs/T158-a1.md",
-        "l7r-handoffs/T160-scratch",
+        "karo-handoffs/T158-a1.md",
+        "karo-handoffs/T160-scratch",
     ] {
         assert!(base.join(kept).exists(), "{kept} kept");
     }
@@ -487,7 +487,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     c.root = base.join("root");
     c.keep = "sess".to_owned();
     // the landing session's scratchpad, under whichever slug holds it
-    let pad = c.root.join("-diagram/sess/scratchpad");
+    let pad = c.root.join("-karo/sess/scratchpad");
     for f in [
         "t158/world/a.rs",
         "t158-sizes.txt",
@@ -511,7 +511,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
         put(&base, &pad.join(f), 0);
     }
     // another session's scratchpad is not the landing's
-    put(&base, &c.root.join("-diagram/other/scratchpad/t158-q"), 0);
+    put(&base, &c.root.join("-karo/other/scratchpad/t158-q"), 0);
     // a live process holds one file
     std::fs::create_dir_all(c.proc.join("1/fd")).unwrap();
     std::os::unix::fs::symlink(pad.join("t158-held.log"), c.proc.join("1/fd/3")).unwrap();
@@ -529,7 +529,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
         ),
     )
     .unwrap();
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &base.join("clone/specs/open/features/417-all-seeds-pass"),
         "- [ ] T163 open\n",
     );
@@ -565,7 +565,7 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     ] {
         assert!(pad.join(kept).exists(), "{kept} kept");
     }
-    assert!(c.root.join("-diagram/other/scratchpad/t158-q").exists());
+    assert!(c.root.join("-karo/other/scratchpad/t158-q").exists());
     // no session to judge, nothing taken
     put(&base, &pad.join("t170/x"), 0);
     c.keep = String::new();
@@ -583,12 +583,12 @@ fn register(repo: &Path, id: &str, tree: &Path) {
 
 // The develop branch layout's switch: the mirror's registry names the coordinator's tree.
 fn coordinator_at(mirror: &Path, tree: &Path) {
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &mirror.join(".git"),
-        &[l7r_text::builder_pool::Tree {
+        &[karo_text::builder_pool::Tree {
             tree: tree.to_path_buf(),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         }],
     )
@@ -634,9 +634,9 @@ fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
     for (id, tree) in [("b1", own.join("b1")), ("m", scratch.clone())] {
         register(&c.mirror, id, &tree);
     }
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &c.mirror.join(".git"),
-        &[l7r_text::builder_pool::Tree {
+        &[karo_text::builder_pool::Tree {
             tree: own.join("b1"),
             feature: String::new(),
             tasks: Vec::new(),
@@ -656,15 +656,15 @@ fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
 #[test]
 fn a_filing_s_standing_tree_is_never_named_as_scratch() {
     let (_base, c) = world();
-    let standing = c.mirror.join(".git/l7r-filing-0-diagram-.git");
-    let left = c.mirror.join(".git/l7r-rows-filed");
+    let standing = c.mirror.join(".git/karo-filing-0-karo-.git");
+    let left = c.mirror.join(".git/karo-rows-filed");
     for (id, tree) in [("standing", &standing), ("left", &left)] {
         register(&c.mirror, id, tree);
     }
     let named = trees(&c, now()).join("\n");
     let want = format!("scratch worktree {} (", left.display());
     assert!(named.contains(&want), "{named}");
-    assert!(!named.contains("l7r-filing-"), "{named}");
+    assert!(!named.contains("karo-filing-"), "{named}");
 }
 
 // Catches an `S` id read as no task at all, and a landed S2 taking the marks or the git directory's scratch of a feature's T2.
@@ -677,7 +677,7 @@ fn a_standalone_task_s_landing_removes_what_names_it_and_no_t2_s() {
     c.uid = std::fs::metadata(&c.tmp).unwrap().uid();
     let starts = base.join("starts.jsonl");
     std::fs::write(&starts, "").unwrap();
-    let marks = base.join(l7r_records::features::marks::DIR);
+    let marks = base.join(karo_records::features::marks::DIR);
     let gone = [
         c.tmp.join("standalone-s2-x.log"),
         marks.join("standalone-tasks/S2.json"),

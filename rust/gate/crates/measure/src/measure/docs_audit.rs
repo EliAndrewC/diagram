@@ -1,4 +1,4 @@
-// `l7r-gate measure docs-audit`, `make docs-audit`: one keep or delete verdict for every `docs/` path, or for every unit of a
+// `karo-gate measure docs-audit`, `make docs-audit`: one keep or delete verdict for every `docs/` path, or for every unit of a
 // folder of many similar files, as a TSV on stdout (`path`, `files`, `verdict`, `evidence`), read from the tree's top.
 //
 // A path is live where a tracked file names it - code, the Makefile, an agent, a reviewed doc - or where the line of an open task
@@ -51,7 +51,7 @@ const HISTORY: &[&str] = &[
 // section 2's.
 const GENERATED: &str = "docs/generated/";
 
-// The audit register's folder. Section 2 takes the files directly in it, which are the register's entries (`l7r-gate check
+// The audit register's folder. Section 2 takes the files directly in it, which are the register's entries (`karo-gate check
 // audit-register` reads its top level alone); a file in a subfolder, an entry's `<stem>/part-N.md`, is section 4's.
 const AUDITS: &str = "docs/process/audits/";
 
@@ -66,13 +66,13 @@ fn name(path: &str) -> &str {
     path.strip_prefix(AUDITS).unwrap_or_else(|| base(path))
 }
 
-// `l7r-gate measure docs-audit`: the audit of the tree at `root`.
+// `karo-gate measure docs-audit`: the audit of the tree at `root`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> Reply {
     if !args.is_empty() {
         return reply(
             String::new(),
-            "usage: l7r-gate measure docs-audit\n".to_owned(),
+            "usage: karo-gate measure docs-audit\n".to_owned(),
             2,
         );
     }
@@ -91,7 +91,7 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
 
 // The tracked files, in git's order, or `None` outside a work tree.
 fn tracked(root: &Path) -> Option<Vec<String>> {
-    let out = l7r_os::spawn::output(
+    let out = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -128,13 +128,13 @@ fn base(path: &str) -> &str {
 // Whether `file` holds a feature's open boxes: its `specs/open/features/<feature>/tasks.md`.
 fn open_tasks_file(file: &str) -> bool {
     // in either layout of `specs/`
-    let read = l7r_records::features::lookup::read(file);
+    let read = karo_records::features::lookup::read(file);
     read.is_some_and(|r| r.file == "tasks.md")
 }
 
 // Whether `file`, a task's own file, is an open task's; none for any other file.
 fn own_file_open(file: &str) -> Option<bool> {
-    use l7r_records::features::lookup::{read, Folder, Unit};
+    use karo_records::features::lookup::{read, Folder, Unit};
     let r = read(file)?;
     match r.unit {
         Unit::Standalone(_) => Some(r.folder == Some(Folder::Open)),
@@ -346,7 +346,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
             f,
             1,
             "keep",
-            &format!("{kind} entry, read by l7r-gate check audit-register and make audits"),
+            &format!("{kind} entry, read by karo-gate check audit-register and make audits"),
         );
     }
     idents_and_rest(root, &docs, &cite, &mut out);
@@ -377,7 +377,7 @@ fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut St
             &dir,
             n,
             "keep",
-            &format!("{kind}, read by l7r-gate check process-idents"),
+            &format!("{kind}, read by karo-gate check process-idents"),
         );
     }
     // 4. the rest. A sibling page's relative link counts as a live citation, because the md-links test refuses a dangling one.

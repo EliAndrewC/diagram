@@ -1,6 +1,6 @@
 // No message that the project's own tooling prints states how long a command takes from memory: such a figure goes out of date and
-// nothing says so. It asks the run log (`l7r-gate measure gatecost <target>`) or gives none. The pattern is `l7r_base::typed_cost`, which
-// `l7r-guard messages check` also asks of the guards' messages as their suites rendered them.
+// nothing says so. It asks the run log (`karo-gate measure gatecost <target>`) or gives none. The pattern is `karo_base::typed_cost`, which
+// `karo-guard messages check` also asks of the guards' messages as their suites rendered them.
 //
 // Three kinds of source are read. Of the Makefile, what it prints: what a recipe hands to `echo`, `printf` or make's own `error`,
 // `warning` and `info`, and the `##` lines `make help` lists. Of each shell script under `scripts/` and each Rust source under `rust/`,
@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_base::typed_cost::{stated, FIX};
+use karo_base::typed_cost::{stated, FIX};
 
 use super::{files_under, makefile, re, read, rel};
 
@@ -93,7 +93,7 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     fn at(name: &str, text: &str) -> Vec<String> {
         let d = TempDir::new("typed-costs");

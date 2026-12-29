@@ -1,34 +1,34 @@
-# What the lane, the builder pool and their builds did over a window (494 T35, split from `l7r_gate_measure`): each module a report.
+# What the lane, the builder pool and their builds did over a window (494 T35, split from `karo_gate_measure`): each module a report.
 [package]
-name = "l7r_gate_measure_lane"
+name = "karo_gate_measure_lane"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: crate-split's slot test sources the build-slot library (499 T52). A change there runs them again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/hooks/lib/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_measure_time = { path = "../measure_time" }
-l7r_gate_measure_where = { path = "../measure_where" }
-l7r_gate_tree = { path = "../tree" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
-l7r_tree_walk = { path = "../../../guard/shared/tree_walk" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_lane = { path = "../../../guard/shared/lane" }
+karo_gate_core = { path = "../core" }
+karo_gate_measure_time = { path = "../measure_time" }
+karo_gate_measure_where = { path = "../measure_where" }
+karo_gate_tree = { path = "../tree" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+# the walk of a command and its parked stages, out of `karo_records` (499 T97)
+karo_tree_walk = { path = "../../../guard/shared/tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_lane = { path = "../../../guard/shared/lane" }
 memchr = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

@@ -1,33 +1,33 @@
-# One of the seven families `l7r_guard` is split into (501 T94, out of `session` by its module graph): the guards on what the session says and owes the GM: its questions, its promises, the owed list, and the coordinator's calls a wake.
-# WHY: `l7r_guard_session` stood at 29.2k lines, every one recompiled by an edit of any guard in it, and its builds cost builders more than
-# any other crate's (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-22/501-t94-session-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
+# One of the seven families `karo_guard` is split into (501 T94, out of `session` by its module graph): the guards on what the session says and owes the GM: its questions, its promises, the owed list, and the coordinator's calls a wake.
+# WHY: `karo_guard_session` stood at 29.2k lines, every one recompiled by an edit of any guard in it, and its builds cost builders more than
+# any other crate's (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-22/501-t94-session-split/results.md). `karo_guard` runs every family's guards in its fixed order.
 # GUARD_EDIT_OK: 501 T94 - a guard family split by its module graph; no guard's check changes
 [package]
-name = "l7r_guard_questions"
+name = "karo_guard_questions"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "l7r_guard_questions"
+name = "karo_guard_questions"
 
 [dependencies]
-l7r_guard_run_state = { path = "../run_state" }
-l7r_text = { path = "../shared/text" }
-l7r_os = { path = "../shared/os" }
-l7r_base = { path = "../shared/base" }
+karo_guard_run_state = { path = "../run_state" }
+karo_text = { path = "../shared/text" }
+karo_os = { path = "../shared/os" }
+karo_base = { path = "../shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
-l7r_paths = { path = "../shared/paths" }
-l7r_records = { path = "../shared/records" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../shared/check_rounds" }
-l7r_hooks = { path = "../shared/hooks" }
-l7r_lane = { path = "../shared/lane" }
-l7r_lane_facts = { path = "../shared/lane_facts" }
-l7r_queue = { path = "../shared/queue" }
+karo_paths = { path = "../shared/paths" }
+karo_records = { path = "../shared/records" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../shared/check_rounds" }
+karo_hooks = { path = "../shared/hooks" }
+karo_lane = { path = "../shared/lane" }
+karo_lane_facts = { path = "../shared/lane_facts" }
+karo_queue = { path = "../shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
-l7r_set_down = { path = "../shared/set_down" }
-l7r_event_log = { path = "../shared/event_log" }
+karo_set_down = { path = "../shared/set_down" }
+karo_event_log = { path = "../shared/event_log" }
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 fancy-regex = "0.14"
@@ -35,9 +35,9 @@ fancy-regex = "0.14"
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../shared/os", features = ["testkit"] }
-l7r_tree_walk = { path = "../shared/tree_walk" }
-l7r_held_git = { path = "../shared/held_git" }
+karo_os = { path = "../shared/os", features = ["testkit"] }
+karo_tree_walk = { path = "../shared/tree_walk" }
+karo_held_git = { path = "../shared/held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

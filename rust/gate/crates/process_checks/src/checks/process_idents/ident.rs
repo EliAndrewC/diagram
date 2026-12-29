@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::{place, Reach, DIR};
 use crate::checks::process_coverage::ledger::ident_form;
-use l7r_gate_process_claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
+use karo_gate_process_claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
 
 // The files an ident's directory must hold in either layout, beside its layout's decision files.
 const REQUIRED: [&str; 2] = ["ident.json", "history.md"];
@@ -157,7 +157,7 @@ pub(super) fn read(
 }
 
 // One ident's own checks, over its `ident.json` `v` in `dir`, `new` where it is of the new layout: read beside the others', so nothing
-// here may ask `l7r_base::untracked`, whose answer the main thread alone holds. With `kept`, the references of one whose own files the
+// here may ask `karo_base::untracked`, whose answer the main thread alone holds. With `kept`, the references of one whose own files the
 // change leaves alone, those files stand as they passed, and what a changed file can move is judged: its lists, the rules named of it,
 // its tests, a value's comment and what it names elsewhere.
 fn judged(
@@ -397,7 +397,7 @@ fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
             ),
             "figure" => (
                 text(t, "target").is_some()
-                    && text(t, "figure").is_some_and(|f| l7r_text::regex::build(f).is_ok())
+                    && text(t, "figure").is_some_and(|f| karo_text::regex::build(f).is_ok())
                     && (t.get("above").and_then(Value::as_f64).is_some() || t.get("below").and_then(Value::as_f64).is_some()),
                 "target: a make target, figure: a pattern whose first group is the number, above or below: the line it crosses",
             ),

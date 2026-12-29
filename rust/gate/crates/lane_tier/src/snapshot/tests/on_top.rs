@@ -26,7 +26,7 @@ fn world(tag: &str) -> World {
 }
 
 fn pool_line(w: &World, line: &Value) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{text}{line}\n")).unwrap();
 }
@@ -55,7 +55,7 @@ fn put(w: &World, subject: &str, files: &[&str]) -> String {
 // `files` handed in as feature 494's `task`, built on `on`, answering the repair `of` where one is named.
 fn hand(w: &World, task: &str, files: &[&str], on: &[&str], of: &str) -> String {
     let sha = put(w, &format!("494 {task}: {}", files.join(" ")), files);
-    let mut line = json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "handed_in": true,
+    let mut line = json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "done", "handed_in": true,
         "detail": format!("494 {task}"), "commit": sha, "built_on": on});
     if !of.is_empty() {
         line["repair_of"] = json!(of);
@@ -140,7 +140,7 @@ fn snapshots(w: &World) -> Vec<String> {
 
 // The tier carried past `change` by hand, as `make tier-carry` writes it: the next snapshot is `staging`'s whole tip.
 fn carried(w: &World, change: &str) {
-    let utc = l7r_gate_core::record::repo::utc_now();
+    let utc = karo_gate_core::record::repo::utc_now();
     let line = json!({"tier": TIER, "change": change});
     crate::log::append(&w.common, &utc, crate::tier::EVENT, &line).unwrap();
 }

@@ -1,11 +1,11 @@
-// The worlds the tests of these modules stand in: the reviews' shared ones (`l7r_gate_review_worlds`), and here a world's maps and sheets,
+// The worlds the tests of these modules stand in: the reviews' shared ones (`karo_gate_review_worlds`), and here a world's maps and sheets,
 // drawn and current as the drawing cache tells it. They are read by `super::tests`.
 
 use std::path::Path;
 
 use serde_json::json;
 
-pub(super) use l7r_gate_review_worlds::*;
+pub(super) use karo_gate_review_worlds::*;
 
 // A map folder: its manifest with these ink classes; in the live pool its spec too, which makes it a hamlet to the pool walk (a legacy
 // folder with its manifest alone is a frozen exhibit). A live hamlet's elements are its Rust drawing's: `drawn` draws one.
@@ -100,7 +100,7 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
     use std::os::unix::fs::MetadataExt as _;
     let dir = root.join("pool").join(tier).join(name);
     // the tree's own git directory, a linked worktree's too, as the stand-in launcher names it
-    let bin = l7r_text::layout::own_git_dir(root).join("engine.bin");
+    let bin = karo_text::layout::own_git_dir(root).join("engine.bin");
     std::fs::write(&bin, "a stand-in engine").unwrap();
     let spec = dir.join(format!("{name}{spec}"));
     let artifact = format!("{name}{artifact}");
@@ -113,7 +113,7 @@ fn entry(root: &Path, tier: &str, name: &str, engine: &str, spec: &str, artifact
             path: spec.display().to_string(),
             stat: stat::stat(&spec),
             hashed: 0,
-            digest: l7r_base::sha256::hex(&std::fs::read(&spec).unwrap()),
+            digest: karo_base::sha256::hex(&std::fs::read(&spec).unwrap()),
         },
         artifacts: vec![entry::Artifact {
             name: artifact,

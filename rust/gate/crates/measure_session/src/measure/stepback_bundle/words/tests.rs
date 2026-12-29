@@ -40,7 +40,7 @@ fn a_command_is_named_by_its_targets_or_its_program() {
     assert_eq!(command_key("   "), "?");
 }
 
-// A command is named by the targets it runs (`l7r_base::make::invoked`), not by a heredoc's or a quoted string's `make x`, nor, for
+// A command is named by the targets it runs (`karo_base::make::invoked`), not by a heredoc's or a quoted string's `make x`, nor, for
 // `make -C dir done`, by `dir`.
 #[test]
 fn a_command_is_named_by_the_targets_it_runs() {

@@ -1,13 +1,13 @@
 // The builder count adjusts itself, so that other work on the host, or a limit that is lowered, does not wait for someone to step
 // the count by hand. After each sample the sampler asks [`decide_rule`] over the samples of its longest window ([`Lines::longest`]). A step is
-// written to the stepped count that the queue reads (`l7r_lane::builder_auto`), to the lane's log as a `knob` line of
+// written to the stepped count that the queue reads (`karo_lane::builder_auto`), to the lane's log as a `knob` line of
 // `builders-auto` with its reason and figures, and to `sampler.log`.
 //
 // Down one, while any of these holds:
 //
 // - Another container is busy: its CPU is over [`OTHER_CPU_CORES`]. Its io wait is only reported, in the step's words, because an
 //   idle container's io wait is the host's, and that is mostly this container's own work.
-// - The container's process slots (the sample's `pids`) are past `l7r_base::pids::DOWN_FRAC` of `pids.max`: at the limit nothing
+// - The container's process slots (the sample's `pids`) are past `karo_base::pids::DOWN_FRAC` of `pids.max`: at the limit nothing
 //   can fork, and the checks fail or hang. Taken at once. Unread or unlimited is never short.
 // - The memory limit is lowered (`limit.rs`), under the `mem_limit::FULL` that every count was measured at. The first step waits
 //   for no gap since the last; a further one is taken after each gap while the memory in use is over the lowered limit's margin.
@@ -46,10 +46,10 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_base::pids::{self, Slots};
-use l7r_gate_memory::mem_limit;
-use l7r_gate_memory::memuse::gib;
-use l7r_lane::builder_auto;
+use karo_base::pids::{self, Slots};
+use karo_gate_memory::mem_limit;
+use karo_gate_memory::memuse::gib;
+use karo_lane::builder_auto;
 
 pub use lines::{Lines, OTHER_CPU_CORES, QUIET_S, STEP_GAP_S};
 
@@ -57,7 +57,7 @@ pub use lines::{Lines, OTHER_CPU_CORES, QUIET_S, STEP_GAP_S};
 // PROCESS: GUESS - a window of the reported figure alone; nothing is decided by it.
 pub const SLOT_RATE_S: u64 = 600;
 
-// The seconds the process slots must stay at or under `l7r_base::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS: a check
+// The seconds the process slots must stay at or under `karo_base::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS: a check
 // run's fan-out lasts minutes, so a lull between two is not read as room.
 pub const PIDS_UP_S: u64 = 600;
 // PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
@@ -91,7 +91,7 @@ impl Seen {
         })
     }
 
-    // Whether the process slots are past `l7r_base::pids::DOWN_FRAC` of their limit (unread: never).
+    // Whether the process slots are past `karo_base::pids::DOWN_FRAC` of their limit (unread: never).
     fn pids_short(&self) -> bool {
         self.slots().is_some_and(|s| s.over(pids::DOWN_FRAC))
     }
@@ -328,7 +328,7 @@ impl Deciding {
     #[must_use]
     pub fn of(common: &Path) -> Self {
         Self {
-            climb: l7r_lane::tiers::step_up_builders(common),
+            climb: karo_lane::tiers::step_up_builders(common),
             lines: Lines::of(common),
         }
     }
@@ -556,7 +556,7 @@ impl Adjuster {
             )]
             let when = row["utc"]
                 .as_str()
-                .and_then(l7r_os::iso::parse)
+                .and_then(karo_os::iso::parse)
                 .map(|t| t as u64);
             if when.is_some_and(|t| t < at) {
                 // whatever its age: a limit changed while no sampler ran is said by the next
@@ -676,7 +676,7 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
         "who": "the sampler (461 T231)", "ceiling": ceiling, "figures": figures});
-    let logged = l7r_lane::lane_log::write::append(common, &utc, "knob", &line)
+    let logged = karo_lane::lane_log::write::append(common, &utc, "knob", &line)
         .err()
         .map_or_else(String::new, |e| format!(" (the lane's log: {e})"));
     format!(

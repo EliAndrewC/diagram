@@ -5,7 +5,7 @@ use std::collections::{BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 
 use super::classify::{self, crate_of, History, Row};
 use super::count::{self, builder_tree, feature_of, Build};
@@ -42,7 +42,7 @@ const B1: &str = "/d/.worktrees/b1";
 const B2: &str = "/d/.worktrees/b2";
 
 // Log 499: b1's decide build (10:00:10-10:01:50, 100 s) after a wait ending 10:00:08 (30 s), and a nearer one ending 10:00:11
-// (4 s) - the nearer taken; b1's l7r-rust build (10:05:00-10:05:20) with no wait in reach (one ending 10:04:00); a l7r-rust build of
+// (4 s) - the nearer taken; b1's karo-rust build (10:05:00-10:05:20) with no wait in reach (one ending 10:04:00); a karo-rust build of
 // b2 under a second (11:00:00-11:00:00.4); a guard build of b2 (no make); the lane's tree's build, a light tree's, a build before
 // the window and a line that is no JSON - none counted. Log 497: the decide build again - counted once.
 fn logs() -> Vec<(String, String)> {
@@ -54,7 +54,7 @@ fn logs() -> Vec<(String, String)> {
             B1,
             "10:00:10",
             "10:01:50",
-            r#","name":"l7r-gate","make":"decide","task":"T7","code":0"#,
+            r#","name":"karo-gate","make":"decide","task":"T7","code":0"#,
         ),
         phase("slot-wait", B1, "10:03:00", "10:04:00", ""),
         phase(
@@ -62,42 +62,42 @@ fn logs() -> Vec<(String, String)> {
             B1,
             "10:05:00",
             "10:05:20",
-            r#","name":"l7r-rust","make":"rust-test","task":"T7""#,
+            r#","name":"karo-rust","make":"rust-test","task":"T7""#,
         ),
         phase(
             "tool-build",
             B2,
             "11:00:00",
             "11:00:00.400",
-            r#","name":"l7r-rust","make":"builder-checks","task":"T8""#,
+            r#","name":"karo-rust","make":"builder-checks","task":"T8""#,
         ),
         phase(
             "tool-build",
             B2,
             "11:10:00",
             "11:11:00",
-            r#","name":"l7r-guard","task":"T8""#,
+            r#","name":"karo-guard","task":"T8""#,
         ),
         phase(
             "tool-build",
             "/d/.worktrees/lane",
             "10:00:00",
             "10:01:00",
-            r#","name":"l7r-gate""#,
+            r#","name":"karo-gate""#,
         ),
         phase(
             "tool-build",
             "/d/.worktrees/light1",
             "10:00:00",
             "10:01:00",
-            r#","name":"l7r-gate""#,
+            r#","name":"karo-gate""#,
         ),
         phase(
             "tool-build",
             B1,
             "08:00:00",
             "08:01:00",
-            r#","name":"l7r-gate""#,
+            r#","name":"karo-gate""#,
         ),
         r#"not json "Phase" tool-build"#.to_owned(),
     ]
@@ -107,7 +107,7 @@ fn logs() -> Vec<(String, String)> {
         B1,
         "10:00:10",
         "10:01:50",
-        r#","name":"l7r-gate","make":"decide","task":"T7","code":0"#,
+        r#","name":"karo-gate","make":"decide","task":"T7","code":0"#,
     );
     vec![("499".to_owned(), a), ("497".to_owned(), b)]
 }
@@ -126,10 +126,10 @@ fn each_builder_tree_build_is_counted_once_with_its_nearest_wait() {
     assert_eq!(
         names,
         [
-            ("b1", "l7r-gate", 4.0),
-            ("b1", "l7r-rust", 0.0),
-            ("b2", "l7r-rust", 0.0),
-            ("b2", "l7r-guard", 0.0)
+            ("b1", "karo-gate", 4.0),
+            ("b1", "karo-rust", 0.0),
+            ("b2", "karo-rust", 0.0),
+            ("b2", "karo-guard", 0.0)
         ]
     );
     assert_eq!(builds[0].feature, "499");
@@ -138,13 +138,13 @@ fn each_builder_tree_build_is_counted_once_with_its_nearest_wait() {
     holds(&table, "all                                           4 builds     180 s building       4 s slot wait");
     holds(
         &table,
-        "binary l7r-rust                               2 builds      20 s building",
+        "binary karo-rust                               2 builds      20 s building",
     );
-    holds(&table, "D candidates: l7r-gate, a paperwork make      1 builds     100 s building       4 s slot wait");
+    holds(&table, "D candidates: karo-gate, a paperwork make      1 builds     100 s building       4 s slot wait");
     holds(&table, "  make decide ");
     holds(
         &table,
-        "E candidates: l7r-rust                        2 builds      20 s building",
+        "E candidates: karo-rust                        2 builds      20 s building",
     );
     holds(&table, "  make builder-checks ");
 }
@@ -158,13 +158,13 @@ fn a_builder_tree_and_a_feature_are_read_from_their_names() {
     assert_eq!(builder_tree("b1"), None);
     assert_eq!(feature_of("499-lane-builder-followups-7.jsonl"), "499");
     let area = Build {
-        name: "l7r-gate-checks".to_owned(),
+        name: "karo-gate-checks".to_owned(),
         make: "process-refs".to_owned(),
         ..Build::default()
     };
     assert!(count::is_d(&area));
     let empty = count::table(&[Build {
-        name: "l7r-rust".to_owned(),
+        name: "karo-rust".to_owned(),
         ..Build::default()
     }]);
     holds(&empty, "  make (none) ");
@@ -226,16 +226,16 @@ fn each_candidate_is_classed_by_its_task_and_its_head() {
         vec!["docs/x.md", "rust/gate/crates/lane/src/tests.rs"],
     );
     let builds = [
-        build("b1", "l7r-rust", "rust-test", "T1", 0.5),
-        build("b2", "l7r-rust", "rust-test", "T1", 10.0),
-        build("b1", "l7r-rust", "rust-test", "T9", 10.0),
-        build("b1", "l7r-rust", "rust-test", "", 10.0),
-        build("b1", "l7r-rust", "rust-test", "T2", 10.0),
-        build("b1", "l7r-gate", "decide", "T3", 10.0),
-        build("b3", "l7r-rust", "", "T1", 10.0),
-        build("b1", "l7r-rust", "rust-test", "T4", 10.0),
-        build("b9", "l7r-gate", "decide", "T1", 10.0),
-        build("b1", "l7r-guard", "", "T1", 10.0),
+        build("b1", "karo-rust", "rust-test", "T1", 0.5),
+        build("b2", "karo-rust", "rust-test", "T1", 10.0),
+        build("b1", "karo-rust", "rust-test", "T9", 10.0),
+        build("b1", "karo-rust", "rust-test", "", 10.0),
+        build("b1", "karo-rust", "rust-test", "T2", 10.0),
+        build("b1", "karo-gate", "decide", "T3", 10.0),
+        build("b3", "karo-rust", "", "T1", 10.0),
+        build("b1", "karo-rust", "rust-test", "T4", 10.0),
+        build("b9", "karo-gate", "decide", "T1", 10.0),
+        build("b1", "karo-guard", "", "T1", 10.0),
     ];
     let rows = classify::classify(&builds, &h);
     let whys: Vec<(char, &str)> = rows.iter().map(|r| (r.kind, r.why)).collect();
@@ -365,8 +365,8 @@ fn a_command_s_own_crates_are_those_the_launcher_names() {
         let named: Vec<&str> = named.trim().trim_matches('"').split(' ').collect();
         assert_eq!(sorted(classify::paper_own(make)), sorted(&named), "{make}");
     }
-    let gate = read("scripts/gates/l7r-gate.sh");
-    let rust = gate.split("PKG=(-p l7r_gate_rustc").nth(1).unwrap();
+    let gate = read("scripts/gates/karo-gate.sh");
+    let rust = gate.split("PKG=(-p karo_gate_rustc").nth(1).unwrap();
     let rust = rust
         .split("SOURCES=(")
         .nth(1)
@@ -387,11 +387,11 @@ fn a_command_s_own_crates_are_those_the_launcher_names() {
 fn a_kept_build_of_an_older_commit_is_counted() {
     let older = " (of an older commit than this tree's abcdef0123, its own crates the same)";
     let text = [
-        ("l7r-rust is", "T66", "10:02"),
+        ("karo-rust is", "T66", "10:02"),
         ("this command runs", "T65", "10:03"),
     ]
     .map(|(what, rule, at)| {
-        let said = format!("l7r-gate: {what} develop's kept build, 0123456789{older}, without this tree's edits of the crates it builds on (489 {rule})");
+        let said = format!("karo-gate: {what} develop's kept build, 0123456789{older}, without this tree's edits of the crates it builds on (489 {rule})");
         serde_json::json!({"timestamp": format!("2026-12-20T{at}:00Z"), "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": said}]}}).to_string()
     })
     .join("\n");
@@ -452,7 +452,11 @@ impl Trees for Entries {
 }
 
 fn row(kind: char, head: Option<&str>, a: f64) -> Row {
-    let name = if kind == 'E' { "l7r-rust" } else { "l7r-gate" };
+    let name = if kind == 'E' {
+        "karo-rust"
+    } else {
+        "karo-gate"
+    };
     let mut b = build("b1", name, "decide", "T1", 50.0);
     b.a = a;
     b.b = a + 50.0;
@@ -561,11 +565,11 @@ fn a_command_s_paths_are_its_crates_what_they_build_on_and_the_workspace() {
     };
     put(
         "rust/gate/crates/rustc",
-        "[dependencies]\nl7r_gate_core = { path = \"../core\" }\n",
+        "[dependencies]\nkaro_gate_core = { path = \"../core\" }\n",
     );
     put(
         "rust/gate/crates/core",
-        "[dependencies]\nl7r_base = { path = \"../../../guard/shared/base\" }\n",
+        "[dependencies]\nkaro_base = { path = \"../../../guard/shared/base\" }\n",
     );
     let e = leftover::paths(&root, &row('E', None, 0.0));
     assert_eq!(
@@ -609,9 +613,9 @@ fn a_standalone_task_s_run_carries_its_task() {
 fn transcript() -> String {
     // the setting is named to a task that changed the tool, and to no other
     let line = |rule: &str| {
-        let own = "; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own";
+        let own = "; KARO_GATE_OWN_BUILD=1 builds and runs the tree's own";
         let own = if rule == "T66" { own } else { "" };
-        format!("l7r-gate: l7r-rust is develop's kept build, 0123456789, without this tree's edits of a, b{own} (489 {rule})")
+        format!("karo-gate: karo-rust is develop's kept build, 0123456789, without this tree's edits of a, b{own} (489 {rule})")
     };
     let t66 = line("T66");
     [
@@ -622,8 +626,8 @@ fn transcript() -> String {
         serde_json::json!({"timestamp": "2026-12-20T10:03:00Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u2", "content": [{"type": "text", "text": line("T65")}]}]}}).to_string(),
         serde_json::json!({"timestamp": "2026-12-20T08:00:00Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": t66}]}}).to_string(),
         serde_json::json!({"timestamp": "2026-12-20T10:04:00Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": 5}]}}).to_string(),
-        serde_json::json!({"timestamp": "2026-12-20T10:04:30Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": "l7r-guard: a kept build, 0123456789, without what this tree or its base changes in the guard (its crates' own tests try the change)"}]}}).to_string(),
-        serde_json::json!({"timestamp": "2026-12-20T10:04:40Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u2", "content": "l7r-gate: l7r-gate is a kept build, 0123456789, without what this tree or its base changes in that program"}]}}).to_string(),
+        serde_json::json!({"timestamp": "2026-12-20T10:04:30Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": "karo-guard: a kept build, 0123456789, without what this tree or its base changes in the guard (its crates' own tests try the change)"}]}}).to_string(),
+        serde_json::json!({"timestamp": "2026-12-20T10:04:40Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "u2", "content": "karo-gate: karo-gate is a kept build, 0123456789, without what this tree or its base changes in that program"}]}}).to_string(),
         r#"{"timestamp":"2026-12-20T10:05:00Z","message":{}}"#.to_owned(),
         "not json".to_owned(),
     ]
@@ -703,7 +707,7 @@ fn a_reflog_gives_head_at_a_time_and_a_subject_its_task() {
 // is dated 2001 (1,000,000,000 s), long before the test runs, so that if git read the reader's `since` as now it would find none.
 fn repo(dir: &Path) -> (String, String) {
     let git = |args: &[&str]| {
-        let done = l7r_os::spawn::output(
+        let done = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(dir)
@@ -715,7 +719,7 @@ fn repo(dir: &Path) -> (String, String) {
         .unwrap();
         String::from_utf8_lossy(&done.stdout).trim().to_owned()
     };
-    l7r_gate_core::ci::fixtures::held(dir, &["-b", "develop"]);
+    karo_gate_core::ci::fixtures::held(dir, &["-b", "develop"]);
     std::fs::create_dir_all(dir.join("rust/gate/crates/lane/src")).unwrap();
     std::fs::write(dir.join("rust/gate/crates/lane/src/a.rs"), "a").unwrap();
     git(&["add", "-A"]);
@@ -733,7 +737,7 @@ fn repo(dir: &Path) -> (String, String) {
         format!("0 {dev} N <e> 100 +0000\tclone\n{dev} {side} N <e> 300 +0000\tmove\n"),
     )
     .unwrap();
-    std::fs::create_dir_all(dir.join(".git/l7r-events")).unwrap();
+    std::fs::create_dir_all(dir.join(".git/karo-events")).unwrap();
     (dev, side)
 }
 
@@ -785,14 +789,14 @@ fn the_report_reads_every_source_and_the_door_says_how_to_use_it() {
     let (dev, _) = repo(&dir);
     let common = dir.join(".git");
     // b1 builds at 200 s, its HEAD then develop's commit (the reflog's first move, at 100 s), which the kept build begun at 1 s holds
-    let line = r#"{"ev":"Phase","step":"tool-build","t0":"1970-01-01T00:03:20Z","t1":"1970-01-01T00:04:20Z","clone":"/d/.worktrees/b1","name":"l7r-rust","make":"rust-test","task":"T7"}"#;
-    std::fs::write(common.join("l7r-events/499-x.jsonl"), line).unwrap();
-    std::fs::write(common.join("l7r-events/notes.txt"), "x").unwrap();
+    let line = r#"{"ev":"Phase","step":"tool-build","t0":"1970-01-01T00:03:20Z","t1":"1970-01-01T00:04:20Z","clone":"/d/.worktrees/b1","name":"karo-rust","make":"rust-test","task":"T7"}"#;
+    std::fs::write(common.join("karo-events/499-x.jsonl"), line).unwrap();
+    std::fs::write(common.join("karo-events/notes.txt"), "x").unwrap();
     let log = format!("l7r-tools: building develop's {dev} from /d (1970-01-01T00:00:01Z) with c\nl7r-tools: develop's {dev} is the tools' build\n");
     std::fs::write(dir.join("build.log"), log).unwrap();
     std::fs::create_dir_all(dir.join("projects")).unwrap();
     let input = Inputs {
-        events: common.join("l7r-events"),
+        events: common.join("karo-events"),
         root: dir.to_path_buf(),
         build_log: dir.join("build.log"),
         projects: dir.join("projects"),
@@ -873,7 +877,7 @@ fn the_report_reads_every_source_and_the_door_says_how_to_use_it() {
     );
     let none = cli(&args(&["--common", "/no/such"]), &dir, &dir, 1.0e9);
     assert_eq!(none.code, 2);
-    holds(&none.stderr, "no l7r-events directory");
+    holds(&none.stderr, "no karo-events directory");
 }
 
 // A row the report writes to the table: its leftover class beside, a head cut to 10 characters, no make said `(none)`.
@@ -903,7 +907,7 @@ fn the_launchers_reason_splits_a_leftover_class() {
         B1,
         "10:00:10",
         "10:01:50",
-        r#","name":"l7r-rust","make":"rust-test","kept_why":"own paths edited""#,
+        r#","name":"karo-rust","make":"rust-test","kept_why":"own paths edited""#,
     );
     let builds = count::read(
         &[("499".to_owned(), said)],
@@ -938,7 +942,7 @@ fn a_build_of_an_unchanged_tool_is_counted_by_day_and_reason() {
             B1,
             t0,
             t1,
-            &format!(r#","name":"l7r-gate","kept_why":"{why}""#),
+            &format!(r#","name":"karo-gate","kept_why":"{why}""#),
         )
     };
     let read =
@@ -964,7 +968,7 @@ fn a_build_of_an_unchanged_tool_is_counted_by_day_and_reason() {
 fn a_build_with_a_reason_is_counted_apart() {
     let said = |t0: &str, t1: &str, task: &str, why: &str| {
         let more = format!(
-            r#","name":"l7r-guard","kept_why":"own build asked (tool unchanged, built for: {why})"{task}"#
+            r#","name":"karo-guard","kept_why":"own build asked (tool unchanged, built for: {why})"{task}"#
         );
         phase("tool-build", B1, t0, t1, &more)
     };
@@ -994,7 +998,7 @@ fn a_build_with_a_reason_is_counted_apart() {
 // A Phase line of another step that names a tool build in its text is neither a build nor a wait.
 #[test]
 fn a_line_of_another_step_is_no_build() {
-    let line = r#"{"ev":"Phase","step":"test-run","name":"after tool-build","clone":"/diagram/.worktrees/b1","t0":"2026-12-20T00:00:00Z","t1":"2026-12-20T00:00:01Z"}"#;
+    let line = r#"{"ev":"Phase","step":"test-run","name":"after tool-build","clone":"/karo/.worktrees/b1","t0":"2026-12-20T00:00:00Z","t1":"2026-12-20T00:00:01Z"}"#;
     let logs = [("499".to_owned(), line.to_owned())];
     assert!(count::read(&logs, (0.0, f64::MAX)).is_empty());
 }

@@ -14,10 +14,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
+use karo_text::pyjson::{loads, py_str, truthy};
+use karo_text::pyjson::{plain, py_float};
 use l7r_gate_research::Error;
-use l7r_text::pyjson::{loads, py_str, truthy};
-use l7r_text::pyjson::{plain, py_float};
 use serde_json::Value;
 
 use crate::py::{iterate, os_error, type_name, uncaught};
@@ -352,7 +352,7 @@ pub fn main(args: &[String]) -> Reply {
 }
 
 fn read(path: &str) -> Result<String, Error> {
-    l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))
+    karo_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))
 }
 
 fn one(path: &str, out: &mut String, touched: &mut usize) -> Result<(), Error> {

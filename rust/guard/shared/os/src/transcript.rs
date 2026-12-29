@@ -13,7 +13,7 @@ use serde_json::Value;
 
 // The harness's words for an answered question, when the result carries no `answers`.
 static ANSWERED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"^\s*(?:Your questions have been answered|User has answered your questions)\b",
     )
     .unwrap()

@@ -1,11 +1,11 @@
 // A tick that leaves its feature only lookups: judged as if they were gone, and moved once the tick is written.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
 
 use super::super::leaving::{Leaving, Lookups};
 use super::super::{cli_letting, tick, Raise};
@@ -113,7 +113,7 @@ fn a_tick_that_leaves_only_lookups_closes_the_feature_and_moves_them() {
 fn a_move_that_fails_after_the_tick_is_said_with_what_finishes_it() {
     let (_dir, root, d) = world("leaving-fails", "", true);
     let at = root.to_string_lossy().into_owned();
-    let env = [("PLAN_REVIEW_OK", REASON), ("L7R_GATE_TREE", at.as_str())];
+    let env = [("PLAN_REVIEW_OK", REASON), ("KARO_GATE_TREE", at.as_str())];
     let words = ["9001", "T02", "n"].map(str::to_owned);
     let lookups = going("T02", true);
     let said = cli_letting(&words, &root, &env_of(&env), Some(&lookups));

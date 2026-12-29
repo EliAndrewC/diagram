@@ -10,7 +10,7 @@ const OLD_HOLD: &str =
 
 fn prompt(ts: &str, text: &str, side: bool) -> String {
     json!({"timestamp": ts, "isSidechain": side, "attachment": {"type": "hook_success", "hookEvent": "UserPromptSubmit",
-           "command": "/x/l7r-hook prompt", "stdout": text}})
+           "command": "/x/karo-hook prompt", "stdout": text}})
     .to_string()
 }
 
@@ -27,7 +27,7 @@ fn transcript() -> String {
         prompt("2026-12-03T05:02:00.000Z", "owed: 3 open, none due - `make owed`", false),
         prompt("2026-12-03T05:03:00.000Z", "nothing owed", false),
         json!({"timestamp": "2026-12-03T05:04:00Z", "attachment": {"type": "hook_success", "hookEvent": "UserPromptSubmit",
-               "command": "/x/l7r-hook prompt", "content": "owed: 12 open, none due - `make owed`"}})
+               "command": "/x/karo-hook prompt", "content": "owed: 12 open, none due - `make owed`"}})
         .to_string(),
         json!({"timestamp": "2026-12-03T05:05:00Z", "attachment": {"type": "hook_success", "hookEvent": "UserPromptSubmit",
                "command": "other", "stdout": OLD_NOTE}})
@@ -35,9 +35,9 @@ fn transcript() -> String {
         json!({"timestamp": "2026-12-03T05:06:00Z", "attachment": {"type": "hook_additional_context", "hookEvent": "UserPromptSubmit",
                "content": ["no note"]}})
         .to_string(),
-        stop("2026-12-03T05:10:00Z", &[&format!("[/x/l7r-hook Stop]: {OLD_HOLD}"), "[/x/other Stop]: x"]),
-        stop("2026-12-03T05:11:00Z", &[&format!("[/x/l7r-hook Stop]: {OLD_HOLD}\nand more besides")]),
-        stop("2026-12-03T05:12:00Z", &["[/x/l7r-hook Stop]: nothing held"]),
+        stop("2026-12-03T05:10:00Z", &[&format!("[/x/karo-hook Stop]: {OLD_HOLD}"), "[/x/other Stop]: x"]),
+        stop("2026-12-03T05:11:00Z", &[&format!("[/x/karo-hook Stop]: {OLD_HOLD}\nand more besides")]),
+        stop("2026-12-03T05:12:00Z", &["[/x/karo-hook Stop]: nothing held"]),
         "{\"timestamp\":\"2026-12-03T05:13:00Z\", not json".to_owned(),
         "no stamp".to_owned(),
         prompt("2026-12-03T07:00:00Z", OLD_NOTE, false),
@@ -55,8 +55,8 @@ fn window() -> (f64, f64) {
 #[test]
 fn the_window_counts_notes_holds_and_their_forms() {
     let (note, hold) = (
-        l7r_text::regex::build(NOTE).unwrap(),
-        l7r_text::regex::build(HOLD).unwrap(),
+        karo_text::regex::build(NOTE).unwrap(),
+        karo_text::regex::build(HOLD).unwrap(),
     );
     let f = tally(transcript().as_bytes(), window(), &note, &hold);
     assert_eq!((f.prompts, f.stop_summaries, f.alone), (5, 3, 1));
@@ -86,7 +86,7 @@ fn a_block_is_read_as_the_session_reads_it() {
     assert_eq!(form("owed: 3 open"), "owed");
     assert_eq!(form("Hold 12 - x"), "Hold NN");
     assert_eq!(form("plain"), "plain");
-    let whole = l7r_text::regex::build("x+").unwrap();
+    let whole = karo_text::regex::build("x+").unwrap();
     assert_eq!(first(&whole, "axxb"), Some("xx"));
     assert_eq!(stamp("{\"timestamp\":\"t1\"}"), Some("t1"));
     assert_eq!(stamp("{}"), None);

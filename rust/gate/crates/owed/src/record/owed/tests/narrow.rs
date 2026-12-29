@@ -3,12 +3,12 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_maps_record::units::owed;
+use karo_maps_record::units::owed;
 
 use crate::record::owed::{merge_base, read_at, read_questions, units, units_asked, units_in};
 use crate::record::testkit::{edit_everything, held, NOTES, PAGE};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
-use l7r_maps_record::units::Unit;
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_maps_record::units::Unit;
 
 fn said(units: Vec<Unit>) -> Vec<(String, String, String, String)> {
     let mut out: Vec<_> = units
@@ -136,7 +136,7 @@ fn one_question_s_units_are_the_whole_listing_s_of_it() {
         let of = |rows: Vec<Unit>| {
             said(
                 rows.into_iter()
-                    .filter(|u| l7r_maps_record::units::question(u.subject()) == q)
+                    .filter(|u| karo_maps_record::units::question(u.subject()) == q)
                     .collect(),
             )
         };

@@ -1,7 +1,7 @@
 // The rows kept of the verdicts on a task's process rule.
 
-use l7r_gate_core::ci::fixtures::{plan_files, whole_plan};
-use l7r_records::features::review_record::{value, RULE_ROUNDS};
+use karo_gate_core::ci::fixtures::{plan_files, whole_plan};
+use karo_records::features::review_record::{value, RULE_ROUNDS};
 use serde_json::{json, Value};
 
 use super::super::super::record::{record, record_blocks, record_task};

@@ -93,7 +93,7 @@ fn a_crate_whose_failures_are_gone_leaves_the_event_lines_too() {
 // Would catch a line read in two halves, one read twice, or the lines of a run made again passed over because the file was cut under it.
 #[test]
 fn a_file_is_read_by_whole_lines_as_it_grows() {
-    let dir = l7r_os::tempdir::TempDir::new("asked-gained");
+    let dir = karo_os::tempdir::TempDir::new("asked-gained");
     let file = dir.join("a.log");
     let mut read = 0;
     assert_eq!(gained(&file, &mut read), "");
@@ -112,7 +112,7 @@ fn a_file_is_read_by_whole_lines_as_it_grows() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
 fn a_crate_not_there_lacks_its_tests_and_a_run_with_no_answer_names_none() {
-    let dir = l7r_os::tempdir::TempDir::new("asked-ask");
+    let dir = karo_os::tempdir::TempDir::new("asked-ask");
     let attempt = dir.join("a.log");
     let names = ["t::x".to_owned()];
     let never = |_: &str| panic!("a crate not there was run");
@@ -127,7 +127,10 @@ fn a_crate_not_there_lacks_its_tests_and_a_run_with_no_answer_names_none() {
     let a = ask(&dir, ("rust/a", &names), &attempt, &run);
     assert!(a.passed.is_empty() && a.lacking.is_empty());
     let target = asked.into_inner().unwrap();
-    assert_eq!(target, "rust-test CRATE=rust/a AGAIN=t::x L7R_RUST_FRESH=1");
+    assert_eq!(
+        target,
+        "rust-test CRATE=rust/a AGAIN=t::x KARO_RUST_FRESH=1"
+    );
 }
 
 // Would catch `develop` taken for red because its tool refused the question.
@@ -139,7 +142,7 @@ fn a_run_that_judged_nothing_is_no_answer() {
         said: said.to_owned(),
         ..Answer::default()
     };
-    assert!(!of(2, "usage: l7r-gate rust\n").judged());
+    assert!(!of(2, "usage: karo-gate rust\n").judged());
     assert!(of(2, "rust-checks: build FAILED on rust/a\n").judged());
     assert!(of(0, "").judged());
     let answered = Answer {
@@ -154,7 +157,7 @@ fn a_run_that_judged_nothing_is_no_answer() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn the_second_tree_is_built_once_and_again_when_it_has_grown_to_twice_that() {
-    let dir = l7r_os::tempdir::TempDir::new("asked-built");
+    let dir = karo_os::tempdir::TempDir::new("asked-built");
     let (common, cache) = (dir.join("common"), dir.join("cache"));
     let checkout = dir.join("tree");
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
@@ -181,7 +184,7 @@ fn the_second_tree_is_built_once_and_again_when_it_has_grown_to_twice_that() {
     }
     built(&common, &second, &cache).unwrap();
     let first = ran.lock().unwrap().clone();
-    let of = |c: &str| format!("rust-test CRATE={c} AGAIN=none::none L7R_RUST_FRESH=1");
+    let of = |c: &str| format!("rust-test CRATE={c} AGAIN=none::none KARO_RUST_FRESH=1");
     assert_eq!(first, [of("rust/a"), of("rust/b")]);
     // what it held is kept, and it is built again only once grown past twice that
     let done = common.join(log::DIR).join("develop-built");

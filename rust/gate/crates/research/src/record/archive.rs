@@ -1,17 +1,17 @@
 // The source archive, as the record's build sees it: a copy of every source the record cites, kept in a private repository ([`REPO`]).
 //
 // WHAT IS CITED is derived, never listed: every URL in a registry entry, its comments included, and every URL in a notes file, its comments
-// excluded. THE MANIFEST is one JSON file per URL, `research/archive/<id[:2]>/<id>.json`. A cited URL's id is `l7r_base::cited_url`'s,
+// excluded. THE MANIFEST is one JSON file per URL, `research/archive/<id[:2]>/<id>.json`. A cited URL's id is `karo_base::cited_url`'s,
 // which the guards read too.
 
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-pub use l7r_base::cited_url::{clean, url_id};
-use l7r_os::html_text::escape;
-use l7r_text::py_text::is_space;
-use l7r_text::pyjson::{py_str, truthy};
+pub use karo_base::cited_url::{clean, url_id};
+use karo_os::html_text::escape;
+use karo_text::py_text::is_space;
+use karo_text::pyjson::{py_str, truthy};
 use serde_json::{Map, Value};
 
 use crate::record::questions::QUESTIONS;
@@ -207,7 +207,7 @@ fn iso_day(text: &str) -> Result<i64> {
             "ValueError",
             format!(
                 "Invalid isoformat string: {}",
-                l7r_text::py_text::repr(text)
+                karo_text::py_text::repr(text)
             ),
         )
     };

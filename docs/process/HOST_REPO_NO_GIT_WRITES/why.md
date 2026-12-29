@@ -7,8 +7,8 @@ appears on their machine as work they did not do.
   line stands there. The guard works out the repository each git command lands in, from `cd`, `-C`, `--git-dir`, `GIT_DIR` and
   the command's variables, and asks git for a pushed remote's address. It passes a place it cannot work out, such as `-C $(...)`. It
   lists the forms that only read, so a git command nobody listed is refused, not let through.
-  - The repositories beside the GM's under the same path are refused with it. `/host-l7r-repo/diagram` is `/diagram` by another name:
-    this repository's own guards know it as `/diagram`, so its git goes by that path.
+  - The repositories beside the GM's under the same path are refused with it. `/host-l7r-repo/karo` is `/karo` by another name:
+    this repository's own guards know it as `/karo`, so its git goes by that path.
 - **`gm_assistant_copy_passes`**: gm-assistant is a repository of its own where sessions do commit, and `two_routes` of
   `docs/process/GM_ASSISTANT_TREE_UNWRITTEN/` sends a session of this repository to commit in a separate copy of it. A copy
   with a `.git` directory of its own is a repository of its own. One made by `git worktree add` is not: `git branch -D`, `git config`

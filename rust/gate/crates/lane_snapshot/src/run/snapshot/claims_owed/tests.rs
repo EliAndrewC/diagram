@@ -2,7 +2,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::*;
 
@@ -147,8 +147,8 @@ fn a_row_names_three_claims_and_counts_the_rest() {
 // The candidate's own reading: a change's files from its commit, and a tree with no engine owing nothing, holds nothing.
 #[test]
 fn a_candidate_with_no_engine_holds_nothing() {
-    use l7r_gate_core::ci::fixtures::{commit, git};
-    let dir = l7r_gate_task_tree::told::dir("lane-claims-owed");
+    use karo_gate_core::ci::fixtures::{commit, git};
+    let dir = karo_gate_task_tree::told::dir("lane-claims-owed");
     let t = &dir.join("tree");
     std::fs::create_dir_all(t).unwrap();
     git(t, &["init", "-q", "-b", "main"]);
@@ -163,8 +163,8 @@ fn a_candidate_with_no_engine_holds_nothing() {
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out.
 #[test]
 fn the_project_s_list_says_what_is_owed_and_what_is_judged() {
-    use l7r_gate_core::ci::fixtures::{commit, git};
-    let dir = l7r_gate_task_tree::told::dir("lane-claims-listed");
+    use karo_gate_core::ci::fixtures::{commit, git};
+    let dir = karo_gate_task_tree::told::dir("lane-claims-listed");
     let t = &dir.join("tree");
     std::fs::create_dir_all(t).unwrap();
     git(t, &["init", "-q", "-b", "main"]);

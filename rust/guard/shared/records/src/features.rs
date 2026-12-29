@@ -8,7 +8,7 @@
 // (each a file of its own, and those a closed feature's `tasks.md` and `tasks-done.md` hold, [`tasks`]) hold at least one task and no
 // open one while no row of its `gm-review.jsonl` waits for the GM, or when the only box still open is the GM's review in an older
 // `tasks.md`, no row waits for that review ([`only_gm_open`]) and the feature's close check passes ([`ask_close_check`]). Otherwise it is open: FILED (no tasks yet), PLANNED (tasks, none ticked), IN PROGRESS (some ticked),
-// or done with rows left for the GM to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
+// or done with rows left for the GM to review. A task is a box at column 0, the form `make tick` writes and `karo-gate plan`
 // counts; an indented box is part of its task. `Implemented` closes nothing, since features say it while they hold open tasks.
 // A form of checkbox this does not read leaves the feature open: a parsing miss shows as open work, never as finished work.
 //
@@ -19,16 +19,16 @@
 // WHAT HOLDS A LANDING. Only the tasks being worked do: a task nobody has started holds nothing, nor does the GM-review box. A
 // started task of the pushing tree (`make task-start`'s mark, [`marks`]) holds the landing, and another tree's only where the
 // push's delta carries its edits ([`touch`]), while the task is open and the landing does not tick it. The landing's ticks
-// (`L7R_LAND_TICKS`) are those of the feature `SPECIFY_FEATURE` names: another feature's task of the same id still holds.
+// (`KARO_LAND_TICKS`) are those of the feature `SPECIFY_FEATURE` names: another feature's task of the same id still holds.
 //
 // Nor does a started task hold a landing that ruled its own tasks ready. With several builders at work the mark names whichever
 // task started last, so a finished task would otherwise be refused for one started after it. `make land` rules on each of its
 // tasks (started, its plan section CLEAR, its delta's files its own: `rust/gate/crates/land_run/src/ready.rs`) and names those
-// it ruled ready in `L7R_LAND_READY`. It is read here because the push and the CI merge ask this hold again. A ruling speaks
+// it ruled ready in `KARO_LAND_READY`. It is read here because the push and the CI merge ask this hold again. A ruling speaks
 // for the features it names alone, so another feature's hold stands.
 //
 // WHY HERE, IN THE GUARD. `feature_approval_hooks` and the builders' queue read the same status line and boxes, and the guard
-// cannot build on the gate's crates; the gate's CI merge (`ci::features`), its reviews and `l7r-gate open-features` build on
+// cannot build on the gate's crates; the gate's CI merge (`ci::features`), its reviews and `karo-gate open-features` build on
 // this one copy.
 //
 // A file is read as Python's `read_text(errors="replace")` reads it (invalid UTF-8 replaced, `\r\n` and `\r` read as `\n`), and
@@ -41,7 +41,7 @@ use std::sync::{LazyLock, OnceLock};
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_text::py_text::{split, strip, SPACE_CLASS};
+use karo_text::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
 pub mod change_block;
@@ -80,7 +80,7 @@ pub const STATES: [&str; 4] = [
 ];
 // When an open feature is owed, in the order the work reaches it.
 pub const STAGES: [&str; 5] = ["now", "village", "town", "provincial city", "capital"];
-// The tag vocabulary, by its name in the tooling home (`l7r_os::tooling_home`).
+// The tag vocabulary, by its name in the tooling home (`karo_os::tooling_home`).
 pub const AFFECTS: &str = "affects.json";
 
 fn re(pattern: &str) -> Regex {
@@ -88,7 +88,7 @@ fn re(pattern: &str) -> Regex {
     let pattern = pattern
         .replace(r"\s", &format!("[{SPACE_CLASS}]"))
         .replace(r"\S", &format!("[^{SPACE_CLASS}]"));
-    l7r_text::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task box at column 0.
@@ -236,7 +236,7 @@ fn line_value(pattern: &Regex, text: &str) -> Option<String> {
 // # Errors
 // The file unreadable or not JSON, or a tag with no `stage`.
 pub fn vocabulary(root: &Path) -> Result<Vocabulary, String> {
-    let path = l7r_os::tooling_home::path(root, AFFECTS);
+    let path = karo_os::tooling_home::path(root, AFFECTS);
     if !path.is_file() {
         return Ok(Vocabulary::default());
     }
@@ -451,7 +451,7 @@ pub fn gm_box_alone(tasks: &str) -> bool {
     boxes.peek().is_some() && boxes.all(|l| gm_box_open(&format!("- [ ] {}", &l["- [ ] ".len()..])))
 }
 
-// What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the
+// What a feature directory owes its close check: `karo-gate close-check`'s reasons for it (none: it may close), or what the
 // check raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above
 // this one, so the gate hands it in once a process ([`ask_close_check`]). In a process that was handed none, such as the
 // guard's, the state rule takes the feature as owing nothing.
@@ -475,7 +475,7 @@ pub fn close_check() -> Option<CloseOwed> {
 // What `d` owes its close check, said as the state's why (`owes 3 implementation-check entries (...)`), or `None` where it passes or
 // no check was handed in. A check that raises closes nothing: its last line is the why.
 fn owes(d: &Path) -> Option<String> {
-    let asked = format!("(l7r-gate close-check {})", lookup::place_of(d).1);
+    let asked = format!("(karo-gate close-check {})", lookup::place_of(d).1);
     let reasons = match CLOSE_OWED.get().map_or(Ok(Vec::new()), |f| f(d)) {
         Ok(r) if r.is_empty() => return None,
         Ok(r) => r,
@@ -644,11 +644,11 @@ fn py_str(v: &Value) -> (String, bool) {
         Value::Bool(b) => ((if *b { "True" } else { "False" }).to_owned(), *b),
         Value::String(s) => (s.clone(), !s.is_empty()),
         Value::Number(n) => {
-            let text = l7r_text::pyjson::dumps(v, None, true);
+            let text = karo_text::pyjson::dumps(v, None, true);
             (text, n.as_f64().is_some_and(|f| f != 0.0))
         }
-        Value::Array(a) => (l7r_text::pyjson::dumps(v, None, true), !a.is_empty()),
-        Value::Object(o) => (l7r_text::pyjson::dumps(v, None, true), !o.is_empty()),
+        Value::Array(a) => (karo_text::pyjson::dumps(v, None, true), !a.is_empty()),
+        Value::Object(o) => (karo_text::pyjson::dumps(v, None, true), !o.is_empty()),
     }
 }
 
@@ -698,20 +698,20 @@ pub fn waits_for_review(l: &str) -> bool {
 }
 
 // The open boxes that hold the landing (this file's opening gives the rule): each started task of this feature that is open and
-// that the landing does not tick. The landing's ticks (`L7R_LAND_TICKS`) count where `SPECIFY_FEATURE` names this feature. This
+// that the landing does not tick. The landing's ticks (`KARO_LAND_TICKS`) count where `SPECIFY_FEATURE` names this feature. This
 // tree's own started task holds whatever the delta carries, another tree's only where the push's delta carries its edits
 // ([`touch`]), and a mark of a tree that no longer stands is no start ([`marks::gone`]). Nothing holds where the landing ruled
-// this feature's tasks ready (`L7R_LAND_READY`), by their plain ids where `SPECIFY_FEATURE` names this feature, else as
+// this feature's tasks ready (`KARO_LAND_READY`), by their plain ids where `SPECIFY_FEATURE` names this feature, else as
 // `<feature>:<task>`.
 //
 // # Errors
 // A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding(d: &Path) -> Result<Vec<String>, String> {
-    // `l7r_text::env`, so that a test reads its own environment and never a landing's export
+    // `karo_text::env`, so that a test reads its own environment and never a landing's export
     holding_for(
         d,
-        &l7r_text::env::var("L7R_LAND_TICKS"),
-        &l7r_text::env::var("SPECIFY_FEATURE"),
+        &karo_text::env::var("KARO_LAND_TICKS"),
+        &karo_text::env::var("SPECIFY_FEATURE"),
     )
 }
 
@@ -745,9 +745,9 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     // the landing ruled every task it ticks ready to land although other tasks are started, so those do not hold it. The
     // plain ids speak for the one feature `make land` names to the push in `SPECIFY_FEATURE`: another feature the delta
     // carries keeps its hold, and a ruling that names no feature exempts none
-    let ready = l7r_text::env::var("L7R_LAND_READY");
+    let ready = karo_text::env::var("KARO_LAND_READY");
     let ready = split(&ready);
-    let named = l7r_text::env::var("SPECIFY_FEATURE") == name;
+    let named = karo_text::env::var("SPECIFY_FEATURE") == name;
     // a landing of several features can name only one in `SPECIFY_FEATURE`, so it names each other feature's tasks as
     // `<feature>:<task>`. Each such group was ruled ready whole and the push ticks its boxes, so one such token lifts this
     // feature's hold
@@ -826,9 +826,9 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     let Some(delta) = touch::delta_of(d, &rel) else {
         return Ok(out);
     };
-    let events = Some(l7r_text::env::var("L7R_EVENTS_DIR"))
+    let events = Some(karo_text::env::var("KARO_EVENTS_DIR"))
         .filter(|e| !e.is_empty())
-        .map_or_else(|| common.join("l7r-events"), PathBuf::from);
+        .map_or_else(|| common.join("karo-events"), PathBuf::from);
     let starts: Vec<Value> = marks::starts_text(&common)
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())

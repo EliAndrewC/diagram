@@ -1,4 +1,4 @@
-// The command line `l7r-gate reviews <verb>`: each verb's arm. It is here and not in the `reviews` crate because it calls the
+// The command line `karo-gate reviews <verb>`: each verb's arm. It is here and not in the `reviews` crate because it calls the
 // `wait_reply`, `checkpoint` and `review_ledger` crates, which are built on that one; and a verb added here rebuilds no crate of the lane.
 //
 // A verb that is none of these is the project's own, by its name in `.settings/project/reviews.toml`: which reviews its work owes, and what
@@ -6,17 +6,17 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_checkpoint::checkpoint;
-use l7r_gate_core::Reply;
-use l7r_gate_review_ledger::reviews::{
+use karo_gate_checkpoint::checkpoint;
+use karo_gate_core::Reply;
+use karo_gate_review_ledger::reviews::{
     calibration, census, coverage, ledger, ledger_passes, note_marks,
 };
-use l7r_gate_reviews::reviews::reply;
-use l7r_gate_wait_reply::wait_reply;
-use l7r_os::listed::asked;
-use l7r_project::listed::{read, REVIEWS};
+use karo_gate_reviews::reviews::reply;
+use karo_gate_wait_reply::wait_reply;
+use karo_os::listed::asked;
+use karo_project::listed::{read, REVIEWS};
 
-// `l7r-gate reviews <verb> ...`, `args` the words after `reviews`.
+// `karo-gate reviews <verb> ...`, `args` the words after `reviews`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or_default();
@@ -59,12 +59,12 @@ fn the_projects(root: &Path, verb: Option<&str>, rest: &[String]) -> Reply {
     }
     let names = all.iter().map(|l| format!("|{}", l.name));
     let names: String = names.collect();
-    refused(&format!("usage: l7r-gate reviews {OWN}{names} ..."))
+    refused(&format!("usage: karo-gate reviews {OWN}{names} ..."))
 }
 
-// The gate's own tree: `L7R_GATE_TREE`, which `l7r-gate.sh` sets; the working directory where unset.
+// The gate's own tree: `KARO_GATE_TREE`, which `karo-gate.sh` sets; the working directory where unset.
 fn gate_tree() -> PathBuf {
-    std::env::var_os("L7R_GATE_TREE").map_or_else(|| PathBuf::from("."), PathBuf::from)
+    std::env::var_os("KARO_GATE_TREE").map_or_else(|| PathBuf::from("."), PathBuf::from)
 }
 
 #[cfg(test)]

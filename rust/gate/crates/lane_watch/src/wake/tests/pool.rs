@@ -4,9 +4,9 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_task_tree::told;
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
-use l7r_lane::owed_due;
+use karo_gate_task_tree::told;
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_lane::owed_due;
 use serde_json::json;
 
 use super::super::step::Waiter;
@@ -208,7 +208,7 @@ fn an_item_an_agent_works_on_wakes_no_wait() {
 // checkout, whose tasks lag the coordinator's filings.
 #[test]
 fn the_wait_reads_the_coordinator_s_tree() {
-    use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+    use karo_text::builder_pool::{self, Tree, COORDINATOR};
     let t = told::dir("lane-wake-pool-tree");
     let common = t.path().join("repo").join(".git");
     std::fs::create_dir_all(&common).unwrap();

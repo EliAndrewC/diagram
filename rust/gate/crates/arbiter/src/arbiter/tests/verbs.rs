@@ -1,4 +1,4 @@
-// The `l7r-gate arbiter` command line end to end, on fixture clones; the fixtures are `super`'s.
+// The `karo-gate arbiter` command line end to end, on fixture clones; the fixtures are `super`'s.
 
 use std::path::Path;
 
@@ -285,7 +285,7 @@ fn a_record_round_s_nit_is_read_in_its_unit_s_home_feature() {
     std::fs::write(home.join("arbiter.jsonl"), format!("{}\n", json!({"trigger": rid, "ruling": "accept", "kind": "round", "unit": "modal-form|modal:sheet/bath", "what": "make OLD into NEW"}))).unwrap();
     let unknown = run(&root, &["nit", rid, "OLD", "NEW"]);
     assert!(unknown.stderr.contains("has no `accept` ruling"));
-    let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy()).unwrap();
+    let state = karo_check_rounds::checks::state_path(&root.to_string_lossy()).unwrap();
     std::fs::create_dir_all(state.parent().unwrap()).unwrap();
     std::fs::write(
         &state,
@@ -338,7 +338,7 @@ fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
 // naming the section.
 #[test]
 fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let root = clone_at("nit-plan");
     python_tools(&root);
     let d = root.join("specs/open/features/483-p");

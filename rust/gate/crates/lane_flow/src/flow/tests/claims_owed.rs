@@ -3,10 +3,10 @@
 // hand-in writes the lane's owed line at once, its builder told; the snapshot's candidate holds the change out before its gate while the
 // claim is owed, and lets it through once the claims round is recorded.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_lane_snapshot::run::claims_held;
-use l7r_gate_lane_watch::wake::quiet::{self, Quiet};
-use l7r_lane::lane_log::HandIn;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_lane_snapshot::run::claims_held;
+use karo_gate_lane_watch::wake::quiet::{self, Quiet};
+use karo_lane::lane_log::HandIn;
 
 use super::{handed, World, FEATURE, STAGING};
 
@@ -40,7 +40,7 @@ fn a_hand_in_owing_a_claims_check_says_so_at_once_and_is_held_before_the_gate_un
     };
     assert!(wakes(false) && !wakes(true));
     // it owes the session an action, so the prompt shows it at once
-    let owed = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let owed = karo_lane::lane_wake::take_unread_split(&w.common);
     let line = owed
         .iter()
         .find(|(l, _)| l.contains("owing a claims check"));

@@ -34,7 +34,7 @@ Then read the card against the old `decision.md`, rule by rule (500 T84; the old
   code, and a task is filed for the code (`make task-add`), which `history.md` names (`why.md` carries no task id, `why_no_ids`). A rule changes only by a ruling or a task that weighed the
   change, and its `history.md` entry names that one; a limit found by reading the code alone is no such ruling, and a boundary
   "no source explains" is where to ask whether it is one of these faults.
-  - Pitfall: 500 T58 wrote the measure guard's reading, an edit of a `.py` file under `l7r/`, as the rule where the decision says
+  - Pitfall: 500 T58 wrote the measure guard's reading, an edit of a `.py` file under `karo/`, as the rule where the decision says
     an engine edit, and no engine file is Python now. Its close-out then filed the messages and the table row that still had the
     decision's words as the faults, and four format runs passed it.
 

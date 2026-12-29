@@ -1,9 +1,9 @@
-// Tests of `l7r-gate task-withdraw`: a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event log;
+// Tests of `karo-gate task-withdraw`: a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event log;
 // every refusal together and nothing written while one stands.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
-use l7r_gate_plan::plan::template::stubs;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_plan::plan::template::stubs;
 
 use super::{cli, cli_with, code_commits, names, naming, without_stub};
 use crate::held::{published, repo};
@@ -35,10 +35,10 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     let dir = repo("withdraw");
     let root = root_of(&dir);
     let events = dir.join("events");
-    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
     let d = root.join("specs/open/features/9001-x");
     let plan = std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap();
-    l7r_os::testkit::tasks::add(&d, "- [ ] T10 a duplicate\n      research: rendering\n- [ ] T11 no defect\n- [ ] T12 no section\n");
+    karo_os::testkit::tasks::add(&d, "- [ ] T10 a duplicate\n      research: rendering\n- [ ] T11 no defect\n- [ ] T12 no section\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the tasks filed"]);
     let with = format!(
@@ -63,10 +63,10 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         assert!(kept && closed.contains(&ended), "{closed}");
     }
     // its line is the form its readers know (the plan gate's scope asks it)
-    let now = l7r_records::features::tasks::done_text(&d).unwrap();
+    let now = karo_records::features::tasks::done_text(&d).unwrap();
     let withdrawn = now
         .lines()
-        .filter(|l| l7r_records::features::withdrawn_box(l));
+        .filter(|l| karo_records::features::withdrawn_box(l));
     assert_eq!(withdrawn.count(), 3);
     let left = std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     assert_eq!(left, format!("{plan}## T99 - the close\n"));
@@ -124,7 +124,7 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
 fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let dir = repo("withdraw-refused");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let usage = cli(&words(&["9001"]), &root, WHY);
     assert_eq!(
         (
@@ -144,7 +144,8 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let t01 = root.join("specs/open/features/9001-x/tasks/F9001.T01.md");
     let filed = std::fs::read_to_string(&t01).unwrap();
     std::fs::write(&t01, format!("{filed}\nwhat was decided\n")).unwrap();
-    let held = || l7r_records::features::tasks::open_text(&root.join("specs/open/features/9001-x"));
+    let held =
+        || karo_records::features::tasks::open_text(&root.join("specs/open/features/9001-x"));
     let before = held().unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
     assert_eq!(said.code, 2);
@@ -164,15 +165,15 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
         &root.join("specs/open/features/9001-x"),
         &stub("T02", false),
     );
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-11-26\"}}}",
     );
     let ruled = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(ruled.stderr.contains("  T02's plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F=9001 T=T02\n"), "{}", ruled.stderr);
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "not json");
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "not json");
     // started in a tree: a mark naming it, a bundle's member among them
-    let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let start_env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
         crate::task_start::cli_with(&words(&["9001", "T01,T02"]), &root, &start_env).code,
         0
@@ -226,7 +227,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, WHY, &env).code, 1);
     dir.held_lock(0, usize::MAX, || {});
-    let at_once = env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
+    let at_once = env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]);
     let locked = cli_with(&words(&["9001", "T02"]), &root, WHY, &at_once);
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
 }
@@ -237,16 +238,16 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
 fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     let dir = repo("withdraw-pooled");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let tree = root.to_string_lossy();
     let pool = |feature: &str, tasks: &[&str]| {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: root.join("pool-b1"),
             feature: feature.to_owned(),
             tasks: words(tasks),
             since: "2026-11-26T22:29:28Z".to_owned(),
         };
-        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        karo_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
     };
     pool("9001", &["T07", "T02"]);
     let held = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
@@ -275,14 +276,14 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
         &root.join("specs/open/features/9001-x"),
         &stub("T02", false),
     );
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: root.clone(),
         feature: "9001".to_owned(),
         tasks: words(&["T02"]),
         since: "2026-12-03T00:00:00Z".to_owned(),
     };
-    l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
-    let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    karo_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let start_env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let started = crate::task_start::cli_with(&words(&["9001", "T02"]), &root, &start_env);
     assert_eq!(started.code, 0, "{}", started.stderr);
     // the hold and the start are the tree's own: withdrawn; a missing task is still refused from its own tree
@@ -312,7 +313,7 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
 fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     let dir = repo("withdraw-built");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let t02 = words(&["T02"]);
     let own = |why: &str| super::withdraw(&root, "9001", &t02, why, &env, Some(&root)).unwrap();
     let refused = |why: &str| own(why).unwrap_err().stderr;
@@ -363,7 +364,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         ("### T02 (why)\n\nfilled\n".to_owned(), "{}", true),
     ] {
         plan_files(&root.join("specs/open/features/9001-x"), &plan);
-        l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), review);
+        karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), review);
         let one = read("9001").remove(0);
         assert_eq!((one.task.as_str(), one.decided), ("T02", decided));
         assert!(one.why.contains(&last[..10]), "{}", one.why);
@@ -371,7 +372,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     let raised = super::built(&root, "9001", &t02, WHY).unwrap_err();
     assert!(raised.contains("Traceback"), "{raised}");
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
     plan_files(&root.join("specs/open/features/9001-x"), "");
     // the stub as a plan from before the task was a file holds it
     put(
@@ -396,12 +397,12 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
 fn a_moved_task_s_commits_under_its_old_ids_are_its_own() {
     let dir = repo("withdraw-moved");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let t02 = words(&["T02"]);
     let map =
         "8001 T622\t8002 T5\t2026-12-17\n8002 T5\t9001 T02\t2026-12-18\nS7\t9001 T01\t2026-12-18\n";
-    assert!(l7r_records::features::moved::parse(map).is_ok());
-    put(&root, l7r_records::features::moved::MAP, map);
+    assert!(karo_records::features::moved::parse(map).is_ok());
+    put(&root, karo_records::features::moved::MAP, map);
     plan_files(
         &root.join("specs/open/features/9001-x"),
         "### T02 (why)\n\nfilled\n",
@@ -522,12 +523,12 @@ fn the_last_open_boxes_are_told_from_the_rest() {
 // task's own file refuses the withdrawal.
 #[test]
 fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_refuses() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let dir = repo("withdraw-parts");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
     let d = root.join("specs/open/features/9001-x");
-    let tasks = l7r_records::features::tasks::open_text(&d).unwrap();
+    let tasks = karo_records::features::tasks::open_text(&d).unwrap();
     task_files(
         &root.join("specs/open/features/9001-x"),
         &format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
@@ -576,7 +577,7 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
     let dir = repo("withdraw-file");
     let root = root_of(&dir);
     let events = dir.join("events");
-    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
     put(
         &root,
         "specs/open/features/9001-x/tasks/F9001.T10.md",
@@ -593,9 +594,9 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
     let d = root.join("specs/open/features/9001-x");
     assert!(!d.join("tasks.md").exists());
     assert!(!d.join("tasks/F9001.T10.md").exists());
-    let done = l7r_records::features::tasks::done_text(&d).unwrap();
+    let done = karo_records::features::tasks::done_text(&d).unwrap();
     let line = done.lines().find(|l| l.contains("T10")).unwrap();
-    assert!(l7r_records::features::withdrawn_box(line), "{line}");
+    assert!(karo_records::features::withdrawn_box(line), "{line}");
 }
 
 // Tasks of 476 filed before the documents moved on 2026-12-08 could not be withdrawn, their own files' unfilled stubs taken for written ones
@@ -606,7 +607,7 @@ fn a_task_s_own_file_is_withdrawn_with_an_old_stub_and_refused_by_its_path_with_
     let dir = repo("withdraw-old-stub");
     let root = root_of(&dir);
     let events = dir.join("events");
-    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
     let old = stubs("T10")
         .into_iter()
         .rfind(|s| s.contains(concat!("under dev/", "measurements/")))
@@ -638,7 +639,7 @@ fn a_standalone_task_is_withdrawn_though_the_last_one_open() {
     let dir = repo("withdraw-standalone");
     let root = root_of(&dir);
     let events = dir.join("events");
-    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
     let own = "---\nid: S2\ntitle: a duplicate\ntype: Lane\n---\n";
     // one whose section is filled in is refused as a feature's is (S2094), and one with its stub alone is not
     let file = "specs/open/standalone-tasks/S2.md";
@@ -666,7 +667,7 @@ fn a_task_that_says_what_its_filing_wrote_is_withdrawn_and_one_written_in_since_
     let dir = repo("withdraw-as-filed");
     let root = root_of(&dir);
     let events = dir.join("events");
-    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let env = env_of(&[("KARO_EVENTS_DIR", &events.to_string_lossy())]);
     let file = "specs/open/standalone-tasks/S3.md";
     let head = "---\nid: S3\ntitle: a figure past its limit\ntype: Lane\n---\n";
     let found = "\n### S3 (found by the watchdog)\n\nRead the page and mend the cause.\n";

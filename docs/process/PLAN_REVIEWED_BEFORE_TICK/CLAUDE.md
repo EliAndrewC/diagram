@@ -35,7 +35,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   work's code lines stay under the setting `small-change-lines` (100; 0 reviews every change). The hand-in counts its tree's diff and the
   tick each of the task's commits by itself; at the setting, or where git gives no diff, both refuse. The line does not pass a BLOCKED verdict;
 - `stub_removal_owes_nothing`: an unfilled `make task-add` stub, or an unfilled line of one, taken out after its CLEAR owes no second review;
-- `one_record_every_tree`: a verdict is written outside git, in `l7r-plan-reviews/` of the git common directory, and each tree
+- `one_record_every_tree`: a verdict is written outside git, in `karo-plan-reviews/` of the git common directory, and each tree
   reads there the verdict on the text its own plan holds;
 - `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does. Its code goes onto
   `staging` at that hand-in, its message leaving the task open;

@@ -1,15 +1,15 @@
-# The set-down's Stop guard, out of `l7r_queue` (499 T90): the guard and its transcript readers - what runs, what stalls, a running
-# agent's brief - over the readings it asks the queue for (`l7r_queue::builder_queue::readings`). WHY ITS OWN CRATE: the queue's
+# The set-down's Stop guard, out of `karo_queue` (499 T90): the guard and its transcript readers - what runs, what stalls, a running
+# agent's brief - over the readings it asks the queue for (`karo_queue::builder_queue::readings`). WHY ITS OWN CRATE: the queue's
 # policy named the guard and the guard the policy, one knot of 29.4k lines (497 T93's `graph-before.txt`); parted, a guard edit rebuilds
 # this crate and what names it, never the queue's 33 dependents. Like the other shared crates, no crate re-exports it.
 [package]
-name = "l7r_set_down"
+name = "karo_set_down"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): 451 T193's hook timeout (.claude/settings.json).
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".claude/settings.json"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
 # run. A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until named here.
@@ -18,21 +18,21 @@ readers = [
 ]
 
 [lib]
-name = "l7r_set_down"
+name = "karo_set_down"
 
 [dependencies]
-l7r_text = { path = "../text" }
-l7r_os = { path = "../os" }
-l7r_base = { path = "../base" }
-l7r_records = { path = "../records" }
+karo_text = { path = "../text" }
+karo_os = { path = "../os" }
+karo_base = { path = "../base" }
+karo_records = { path = "../records" }
 # the project's list of what it asks of its tasks: why every open one waits (F532.T90)
-l7r_project = { path = "../project" }
-l7r_hooks = { path = "../hooks" }
-l7r_lane_facts = { path = "../lane_facts" }
+karo_project = { path = "../project" }
+karo_hooks = { path = "../hooks" }
+karo_lane_facts = { path = "../lane_facts" }
 # the agent readers the guard reads a running builder by (497 T93)
-l7r_event_log = { path = "../event_log" }
+karo_event_log = { path = "../event_log" }
 # the readings the guard asks: the waits, the holds, the active test and the policy's class pick (499 T90)
-l7r_queue = { path = "../queue" }
+karo_queue = { path = "../queue" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
@@ -45,10 +45,10 @@ memchr = "2"
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../os", features = ["testkit"] }
-l7r_check_rounds = { path = "../check_rounds" }
-l7r_lane = { path = "../lane" }
-l7r_held_git = { path = "../held_git" }
+karo_os = { path = "../os", features = ["testkit"] }
+karo_check_rounds = { path = "../check_rounds" }
+karo_lane = { path = "../lane" }
+karo_held_git = { path = "../held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

@@ -9,7 +9,7 @@
 //
 // - Its units are amended into the new entry (`repairs::amend`), so that the one builder mends them all; all but those a gate
 //   measures, below.
-// - A commit it already handed in is parked off the done refs that a carry spends (`l7r_gate_land_carry::folded::park`) and named
+// - A commit it already handed in is parked off the done refs that a carry spends (`karo_gate_land_carry::folded::park`) and named
 //   in the `owed` line as that builder's head start.
 // - One [`folded::EVENT`] line is written, which a later hand-in of the superseded fix-up reads to park its commit the same way
 //   (the hand-in crate's `hand_in/fixup/ended.rs`).
@@ -29,7 +29,7 @@
 
 use serde_json::{json, Value};
 
-use l7r_gate_land_carry::folded;
+use karo_gate_land_carry::folded;
 
 use super::{entry_of, stuck, KIND};
 use crate::log;

@@ -33,11 +33,11 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{DEVELOP, STAGING};
-use l7r_lane::lane_log::built;
-use l7r_lane::lane_log::promotion::WAITS;
-use l7r_lane::lane_log::tail::Rows;
-use l7r_lane::lane_log::{mooted, names};
+use karo_gate_land_base::branches::{DEVELOP, STAGING};
+use karo_lane::lane_log::built;
+use karo_lane::lane_log::promotion::WAITS;
+use karo_lane::lane_log::tail::Rows;
+use karo_lane::lane_log::{mooted, names};
 use serde_json::{json, Value};
 
 use super::later::Logs;
@@ -124,13 +124,13 @@ fn answered(tree: &Path, t: &Logs, x: &str, at: &str) -> bool {
 }
 
 // Whether `path` is a document by where it lies: the specs, the docs but the settings the tools read, the research record, the tools' logs, and a
-// directory's `CLAUDE.md`, never compiled in (`l7r_gate_core::build::runs_in`).
+// directory's `CLAUDE.md`, never compiled in (`karo_gate_core::build::runs_in`).
 fn document(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     let under = |dirs: &[&str]| dirs.iter().any(|d| path.starts_with(d));
     name == "CLAUDE.md"
-        || l7r_text::logs_dir::holds(path)
-        || (under(&["specs/", "docs/", "research/"]) && !l7r_text::settings_dir::holds(path))
+        || karo_text::logs_dir::holds(path)
+        || (under(&["specs/", "docs/", "research/"]) && !karo_text::settings_dir::holds(path))
 }
 
 // Whether the hand-in `change` holds documents alone: each path its own commit changes is one ([`document`]) and no crate of `tree`
@@ -141,7 +141,7 @@ fn documents(tree: &Path, change: &str) -> bool {
     let args = ["diff", "--name-only", "--no-renames", &parent, change];
     crate::git::git(tree, &args).is_some_and(|said| {
         let paths: Vec<&str> = said.lines().collect();
-        paths.iter().all(|p| document(p)) && !l7r_gate_rustc_base::declared(tree, &paths)
+        paths.iter().all(|p| document(p)) && !karo_gate_rustc_base::declared(tree, &paths)
     })
 }
 

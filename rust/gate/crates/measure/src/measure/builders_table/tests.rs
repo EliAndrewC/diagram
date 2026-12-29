@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use karo_gate_core::ci::fixtures::{git, put, repo};
 
 use super::{cli, holds};
 use crate::Reply;
@@ -47,7 +47,7 @@ fn crates(root: &Path) {
         ("mid", "low = { path = \"../low\" }\n"),
         ("far", ""),
     ] {
-        let text = format!("[package]\nname = \"l7r_{name}\"\n[dependencies]\n{deps}");
+        let text = format!("[package]\nname = \"karo_{name}\"\n[dependencies]\n{deps}");
         put(root, &format!("rust/{name}/Cargo.toml"), &text);
         put(root, &format!("rust/{name}/src/lib.rs"), "// one\n");
     }
@@ -87,11 +87,11 @@ fn a_row_holds_a_tasks_time_size_and_compiles() {
         ("10:50:00", "release", "standalone S1", ""),
         ("11:30:00", "take", "standalone S2", ""),
     ]);
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), log).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), log).unwrap();
     let base = [
-        unit("l7r_low", "lib", "a1"),
-        unit("l7r_mid", "lib", "b1"),
-        unit("l7r_far", "lib", "c1"),
+        unit("karo_low", "lib", "a1"),
+        unit("karo_mid", "lib", "b1"),
+        unit("karo_far", "lib", "c1"),
         "{\"crate\":\"serde\",\"kind\":\"lib\"}".to_owned(),
     ];
     let twice = phase("rust", "build", ("02:00", "04:00"), &compiled(7, 4, &base));
@@ -99,14 +99,14 @@ fn a_row_holds_a_tasks_time_size_and_compiles() {
         phase("rust", "slot-wait", ("01:00", "01:58"), ",\"run\":7"),
         twice.clone(),
         // the same request's second run, a test alone built on what stands, then one with nothing to do
-        phase("rust", "build", ("04:00", "05:00"), &compiled(7, 1, &[unit("l7r_low", "test-lib", "a1")])),
+        phase("rust", "build", ("04:00", "05:00"), &compiled(7, 1, &[unit("karo_low", "test-lib", "a1")])),
         phase("rust", "build", ("05:00", "05:01"), &compiled(7, 0, &[])),
         // a second request: `low` changed, so `mid` is called for; `far` and an unchanged `low` built again are not
-        phase("rust", "build", ("10:00", "11:00"), &compiled(8, 2, &[unit("l7r_low", "lib", "a2"), unit("l7r_mid", "lib", "b1")])),
-        phase("rust", "check", ("12:00", "13:00"), &compiled(8, 2, &[unit("l7r_low", "lib", "a2"), unit("l7r_far", "lib", "c1")])),
+        phase("rust", "build", ("10:00", "11:00"), &compiled(8, 2, &[unit("karo_low", "lib", "a2"), unit("karo_mid", "lib", "b1")])),
+        phase("rust", "check", ("12:00", "13:00"), &compiled(8, 2, &[unit("karo_low", "lib", "a2"), unit("karo_far", "lib", "c1")])),
         // a red run names what it built and gives no count
-        phase("rust", "build", ("14:00", "15:00"), ",\"run\":9,\"code\":101,\"units\":[{\"crate\":\"l7r_low\",\"kind\":\"lib\",\"made\":false}]"),
-        phase("rust", "tool-build", ("20:00", "22:00"), ",\"name\":\"l7r-gate\"").replace("builder-checks", "decide"),
+        phase("rust", "build", ("14:00", "15:00"), ",\"run\":9,\"code\":101,\"units\":[{\"crate\":\"karo_low\",\"kind\":\"lib\",\"made\":false}]"),
+        phase("rust", "tool-build", ("20:00", "22:00"), ",\"name\":\"karo-gate\"").replace("builder-checks", "decide"),
         phase("rust", "slot-wait", ("30:00", "35:00"), ",\"scratch\":true"),
         phase("rust", "test", ("36:00", "37:00"), ""),
         phase("hand-in", "end", ("40:00", "41:30"), ""),
@@ -115,7 +115,7 @@ fn a_row_holds_a_tasks_time_size_and_compiles() {
         phase("rust", "build", ("55:00", "56:00"), &compiled(9, 1, &[])),
         "{\"ev\":\"Phase\" cut\n{\"ev\":\"Stop\"}\n".to_owned(),
     ];
-    let events = common.join("l7r-events");
+    let events = common.join("karo-events");
     std::fs::create_dir_all(events.join("usage")).unwrap();
     std::fs::write(events.join("standalone-tasks.jsonl"), lines.concat()).unwrap();
     // the same line filed again, and a file that is no log
@@ -162,13 +162,13 @@ fn a_day_before_the_lines_named_their_run_is_read_by_its_gaps() {
         ("10:00:00", "take", "516 T19", ""),
         ("11:00:00", "done", "516 T19", ""),
     ]);
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), log).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), log).unwrap();
     let lines = [
         phase("rust", "build", ("01:00", "02:00"), ",\"compiled\":3"),
         phase("rust", "build", ("02:15", "03:00"), ",\"compiled\":1"),
         phase("rust", "build", ("04:00", "05:00"), ",\"compiled\":1"),
     ];
-    let events = common.join("l7r-events");
+    let events = common.join("karo-events");
     std::fs::create_dir_all(&events).unwrap();
     std::fs::write(events.join("516-x.jsonl"), lines.concat()).unwrap();
     let said = ask(&root, &[]);
@@ -222,6 +222,6 @@ fn a_window_or_a_place_that_cannot_be_read_is_said() {
         (1, "builders-table: SINCE is not before UNTIL\n")
     );
     assert!(ask(&root, &[]).stderr.contains("builder-pool.log"));
-    let outside = l7r_os::tempdir::TempDir::new("builders-table-outside");
+    let outside = karo_os::tempdir::TempDir::new("builders-table-outside");
     assert!(ask(&outside, &[]).stderr.contains("is in no repository"));
 }

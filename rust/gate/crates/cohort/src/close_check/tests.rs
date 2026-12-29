@@ -1,11 +1,11 @@
-// `l7r-gate close-check` on scratch repositories: every form, the usage log and every error. The implementation check is handed in,
+// `karo-gate close-check` on scratch repositories: every form, the usage log and every error. The implementation check is handed in,
 // so these tests hand in stand-ins; the real one's tests are `claims::impl_check`'s.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_reviews::reviews::closing::ImplCheck;
+use karo_gate_reviews::reviews::closing::ImplCheck;
 
 use super::{cli, cli_in, closing_owed, resolve, USAGE};
 use crate::checks::scratch;
@@ -14,7 +14,7 @@ use crate::Reply;
 fn git(root: &Path, args: &[&str]) {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
     let mut ask = Command::new("git");
-    let done = l7r_os::spawn::output(ask.arg("-C").arg(root).args(who).args(args)).unwrap();
+    let done = karo_os::spawn::output(ask.arg("-C").arg(root).args(who).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
 }
 
@@ -36,11 +36,11 @@ fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
 }
 
 // A repository whose `origin/main` is its first commit.
-fn repo(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn repo(tag: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let tmp = scratch(tag);
     let root = std::fs::canonicalize(&tmp).unwrap();
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     task_files(&root.join("specs/open/features/100-old"), "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
@@ -105,7 +105,7 @@ fn a_feature_s_reasons_one_a_line() {
     );
     assert!(run(&root, &["--reasons-json", "specs/x-b", "specs"])
         .stderr
-        .starts_with("Traceback (most recent call last):\n  l7r-gate close-check\nValueError"));
+        .starts_with("Traceback (most recent call last):\n  karo-gate close-check\nValueError"));
     // the implementation check raising: what it raised comes first, and the command's own trace closes it
     let got = run_with(
         &root,
@@ -113,7 +113,7 @@ fn a_feature_s_reasons_one_a_line() {
         raises,
     );
     assert_eq!(got.code, 1);
-    assert_eq!(got.stderr, "ValueError: the claims are unreadable\nTraceback (most recent call last):\n  l7r-gate close-check\nimpl_check.missing raised\n");
+    assert_eq!(got.stderr, "ValueError: the claims are unreadable\nTraceback (most recent call last):\n  karo-gate close-check\nimpl_check.missing raised\n");
     assert_eq!(
         run_with(&root, &["specs/open/features/201-b"], raises).code,
         1
@@ -177,8 +177,8 @@ fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     task_files(&root.join("specs/open/features/200-a"), "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "another task's staged batch"]);
-    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
-    let at = |w: &[&str]| l7r_gate_core::delta_base::with(base.trim(), || run(&root, w));
+    let base = karo_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    let at = |w: &[&str]| karo_gate_core::delta_base::with(base.trim(), || run(&root, w));
     assert_eq!(run(&root, &["--push"]).code, 1);
     assert_eq!(at(&["--push"]).code, 0);
     task_files(&root.join("specs/open/features/203-d"), "- [x] T1\n");

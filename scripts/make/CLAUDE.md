@@ -8,7 +8,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 - A new target goes into its subject's file and that file's row here, unless a `*` covers it (no other row's `*` may match it);
   `make builder-checks` names one no row holds. A new file is a row here and an `include $(MAKE_PARTS)` line,
   or, for targets that are this project's own (the maps', the record's), an `include $(PROJECT_PARTS)` line of `project.mk`.
-- A recipe starts a script of the tools as `"$(TOOLS_AT)/scripts/gates/l7r-gate.sh"`, never by the tree's own `scripts/`: another project's tree holds
+- A recipe starts a script of the tools as `"$(TOOLS_AT)/scripts/gates/karo-gate.sh"`, never by the tree's own `scripts/`: another project's tree holds
   none (S2834). The project's own files, a script of its own among them, are reached from the tree's top.
 <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
 <!-- PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in -->

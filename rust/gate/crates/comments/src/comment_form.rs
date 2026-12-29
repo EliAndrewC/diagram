@@ -5,7 +5,7 @@
 // one and rewrites it with `plain`. The readers know `//` alone: a `///` or `//!` the check let through reads as a plain
 // comment opening `/` or `!`.
 
-use l7r_gate_core::codeid::{find, raw_open};
+use karo_gate_core::codeid::{find, raw_open};
 
 pub mod deletes;
 pub mod only;

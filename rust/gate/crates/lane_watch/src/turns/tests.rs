@@ -3,11 +3,11 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{busy, cause, cli, count, file, kept, local_day, spoke_line, BAR};
-use l7r_lane_facts::{busy_day, shown};
+use karo_lane_facts::{busy_day, shown};
 
 // The local day five hours behind UTC, with no `date` started.
 fn day(hour: &str) -> Option<String> {
@@ -47,7 +47,7 @@ fn put(at: &Path, records: &[Value]) {
 // A clone's git common directory with the lane's in it, and a transcript's path.
 fn scratch(name: &str) -> (TempDir, PathBuf) {
     let d = TempDir::new(name);
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&d)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&d)).unwrap();
     let transcript = d.join("s.jsonl");
     (d, transcript)
 }

@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use super::super::strip_quotes;
 
 // The variable that makes a child run strip the text.
-const CHILD: &str = "L7R_SHAPE_QUOTE_IN_TIME";
+const CHILD: &str = "KARO_SHAPE_QUOTE_IN_TIME";
 
 // A quote no later quote closes, then forty escapes: 2^40 tries for the backtracking search.
 fn unclosed() -> String {
@@ -57,7 +57,7 @@ fn a_quote_no_later_quote_closes_is_read_in_time() {
 #[test]
 fn the_scan_finds_the_quoted_strings_the_pattern_found() {
     let pattern = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
-    let texts = l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4);
+    let texts = karo_os::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4);
     for text in &texts {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(text)
@@ -76,7 +76,7 @@ fn the_shell_scan_finds_the_spans_the_shells_pattern_found() {
     let pattern =
         crate::regex::build(r#"(?s)\\.|\$('(?:\\.|[^'\\])*')|('[^']*')|("(?:\\.|[^"\\])*")"#)
             .unwrap();
-    let texts = l7r_os::testkit::texts_by(&["\"", "'", "\\", "$", "a", "\n", "é"], 4);
+    let texts = karo_os::testkit::texts_by(&["\"", "'", "\\", "$", "a", "\n", "é"], 4);
     for text in &texts {
         let found: Vec<(usize, usize)> = pattern
             .captures_iter(text)

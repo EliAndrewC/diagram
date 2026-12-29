@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{
     advance, init, init_cli, tip, waited_ms, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS, STAGING,
@@ -20,7 +20,7 @@ fn commit(root: &Path, file: &str, text: &str) -> String {
 
 #[test]
 fn a_program_waits_the_whole_time_for_a_ref_s_lock_and_a_test_a_short_one() {
-    let program = l7r_gate_core::program::as_program(waited_ms);
+    let program = karo_gate_core::program::as_program(waited_ms);
     assert_eq!((waited_ms(), program), (2_000, REF_LOCK_WAIT_MS));
 }
 

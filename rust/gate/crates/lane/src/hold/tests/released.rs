@@ -3,8 +3,8 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, held_repo as repo};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, held_repo as repo};
+use karo_gate_core::Reply;
 use serde_json::json;
 
 use super::super::release;
@@ -12,7 +12,7 @@ use super::{placed, waiting};
 
 // A hand-in of `sha` on the pool's log with its done ref, as `make builder-done` leaves one.
 fn hand_in(root: &Path, sha: &str) {
-    git(root, &["update-ref", "refs/l7r/done/461-T12", sha]);
+    git(root, &["update-ref", "refs/karo/done/461-T12", sha]);
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
     std::fs::write(root.join(".git/builder-pool.log"), format!("{done}\n")).unwrap();
 }
@@ -59,7 +59,7 @@ fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase
         .stdout
         .ends_with("lane: the runner started (pid 7)\n"));
     // an open batch with no hand-in waiting: started too
-    git(root, &["update-ref", "-d", "refs/l7r/done/461-T12"]);
+    git(root, &["update-ref", "-d", "refs/karo/done/461-T12"]);
     std::fs::remove_file(common.join("builder-pool.log")).unwrap();
     waiting(&common);
     placed(&common);

@@ -49,8 +49,8 @@ git add -A && git -C $T commit -qm c")"
 # --- allowed: its tree, /dev/null, its handoff and report, the escape, the main session, an agent with no marker
 expect_allow a1 Write "$(w "$T/rust/x.rs")"
 expect_allow a1 Bash "$(b "cd $T && echo x > notes.txt 2>/dev/null")"
-expect_allow a1 Write "$(w "$C/.git/l7r-handoffs/T06-build.md")"
-expect_allow a1 Write "$(w "$C/.git/l7r-reports/470-T06.md")"
+expect_allow a1 Write "$(w "$C/.git/karo-handoffs/T06-build.md")"
+expect_allow a1 Write "$(w "$C/.git/karo-reports/470-T06.md")"
 # 497 T81: its own task's scratch, the place its brief names, and another task's
 # Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 expect_allow a1 Bash "$(b "cd $T && make x > /tmp/470-t06-run.log 2>&1")"
@@ -172,7 +172,7 @@ cp "$W/s/subagents/agent-a1.jsonl" "$W/s.jsonl"
 lane() {  # lane <command> <timeout>: the call of a runner-started builder, which has a session and no agent
   OUT=$(jq -nc --arg c "$1" --argjson t "$2" --arg cwd "$C" --arg tp "$W/s.jsonl" \
     '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$c,timeout:$t},cwd:$cwd,transcript_path:$tp,session_id:"s2771",tool_use_id:"w1"}' \
-    | L7R_LANE_AGENT=lane-9 "$HOOK" pretool 2>&1)
+    | KARO_LANE_AGENT=lane-9 "$HOOK" pretool 2>&1)
   RC=$?
 }
 lane "cd $T && timeout 170 make builder-checks CRATE=rust/guard" 590000

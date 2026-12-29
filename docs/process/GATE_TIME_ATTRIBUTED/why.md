@@ -44,7 +44,7 @@ no work. Each rule here takes out one such false reading.
 - `blocking_told_apart`: builders, reviews and background runs overlap, so their summed minutes say nothing of what held a task up, and
   a cut in minutes that run beside the work saves no time. A figure nobody measured is said to be so, since a guess at its kind would
   mislead in the same way. Each report's kinds stand in `time_kind.rs` and are printed above its figures. The list covers the reports
-  of `l7r-gate measure`, which share one door, and `make review-cost` and `make test-times`, which have doors of their own. The lane's
+  of `karo-gate measure`, which share one door, and `make review-cost` and `make test-times`, which have doors of their own. The lane's
   lines on what a batch or a snapshot took say themselves that those minutes ran beside the builders. Its other lines and the
   watchdog's are left out: they state how long something has stood, or its bar, an age and no cost. No check reads a
   checklist or an audit entry, and an entry written before the rule states its kinds when it is next audited. What makes a minute blocking is a decision of its own

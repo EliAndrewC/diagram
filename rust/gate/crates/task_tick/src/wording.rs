@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::splitlines;
+use karo_records::features::splitlines;
 use serde_json::Value;
 
 use crate::re;
@@ -46,7 +46,7 @@ pub fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
         return Ok(last);
     }
     // a start and its `make task-unstart` read as no start
-    for line in splitlines(&l7r_records::features::marks::live_starts(&read_strict(
+    for line in splitlines(&karo_records::features::marks::live_starts(&read_strict(
         &log,
     )?)) {
         let Ok(row) = serde_json::from_str::<Value>(line) else {
@@ -77,7 +77,7 @@ fn briefed(root: &Path, feature: &str, task: &str) -> Raise<Value> {
         let detail = line["detail"].as_str().and_then(|d| d.split_once(' '));
         detail.is_some_and(|(f, ts)| f == number && ts.split(',').any(|t| t == task))
     };
-    let last = l7r_lane::lane_log::kept::pool_lines(&common, &["\"brief\""])
+    let last = karo_lane::lane_log::kept::pool_lines(&common, &["\"brief\""])
         .into_iter()
         .rfind(|l| l["event"] == "brief" && names(l));
     Ok(last.map_or_else(|| Value::from(""), |l| l["utc"].clone()))
@@ -102,7 +102,7 @@ fn text_of(out: &[u8]) -> String {
 
 // A measurement saved with a process decision is a record as much as one saved under `specs/`.
 fn wording_free(path: &str) -> bool {
-    FREE.is_match(path).unwrap_or(false) || l7r_text::measurements::unit(path).is_some()
+    FREE.is_match(path).unwrap_or(false) || karo_text::measurements::unit(path).is_some()
 }
 
 // The commits since `since`, the newest first. Merges are skipped, since main's work is not the task's.
@@ -116,7 +116,7 @@ fn since_start(root: &Path, since: &str) -> Vec<String> {
             "HEAD",
         ],
     );
-    l7r_text::py_text::split(&text_of(&revs))
+    karo_text::py_text::split(&text_of(&revs))
         .iter()
         .map(|c| (*c).to_owned())
         .collect()
@@ -129,9 +129,9 @@ fn since_start(root: &Path, since: &str) -> Vec<String> {
 // The commits since the task's start would not do in its place: in a lane batch they hold other tasks' hand-ins too, and the task would be
 // refused for those.
 fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
-    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"done\""]);
+    let pool = karo_lane::lane_log::kept::pool_lines(common, &["\"done\""]);
     let me = (key.to_owned(), task.to_owned());
-    l7r_lane::lane_log::hand_ins(&pool)
+    karo_lane::lane_log::hand_ins(&pool)
         .into_iter()
         .filter(|h| h.owned().contains(&me))
         .map(|h| h.commit)
@@ -219,13 +219,13 @@ enum Says {
 impl Says {
     // What `section` says, or None where it owes a review.
     fn of(section: &str) -> Option<Self> {
-        if l7r_gate_plan::plan::says_small_change(section) {
+        if karo_gate_plan::plan::says_small_change(section) {
             return Some(Self::Small);
         }
-        if l7r_gate_plan::plan::section_wording_only(section) {
+        if karo_gate_plan::plan::section_wording_only(section) {
             return Some(Self::Wording);
         }
-        l7r_gate_plan::plan::checklist_answered(section).then_some(Self::Checklist)
+        karo_gate_plan::plan::checklist_answered(section).then_some(Self::Checklist)
     }
 
     // The first of `paths` it does not let its work change, the change being that from commit `from` to commit `to` or to the work tree.
@@ -239,7 +239,7 @@ impl Says {
         if self == Self::Wording {
             paths.iter().find(|p| !wording_free(p))
         } else {
-            l7r_gate_plan::plan::code_among(root, from, to, paths)
+            karo_gate_plan::plan::code_among(root, from, to, paths)
         }
     }
 
@@ -255,7 +255,7 @@ impl Says {
     // The refusal of `task` for the changed path `f`, ending on the step `then`.
     fn off(self, task: &str, f: &str, then: &str) -> String {
         if self != Self::Wording {
-            return format!("{}, {then}", l7r_gate_plan::plan::beside_code(task, f));
+            return format!("{}, {then}", karo_gate_plan::plan::beside_code(task, f));
         }
         format!("{task}'s section says wording only, but {f} changed in what runs - write its decision (`**D<n> - `) in place of the `{WORDING}` line and `make decide`, {then}")
     }
@@ -280,7 +280,7 @@ fn asked(
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     // its own hand-ins' commits where the pool's log names any, else the commits since its start: a task the session built in its own tree
     // has no `done` line
-    let key = l7r_text::names::key_of(&name);
+    let key = karo_text::names::key_of(&name);
     let mut revs = own_hand_ins(Path::new(&common_text(root)?), &key, task);
     if revs.is_empty() {
         // the task's own start, else its brief's time
@@ -291,7 +291,7 @@ fn asked(
         if falsy(&since) {
             return Ok(format!("{task}'s {}, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}", says.shown()));
         }
-        revs = since_start(root, &l7r_text::pyjson::py_str(&since));
+        revs = since_start(root, &karo_text::pyjson::py_str(&since));
     }
     if says == Says::Small {
         return Ok(small::commits_over(root, task, &revs, then).unwrap_or_default());

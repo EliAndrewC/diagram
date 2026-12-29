@@ -361,7 +361,7 @@ mod tests {
     // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn a_cd_to_a_directory_that_stands_is_sure_until_a_command_may_have_taken_it() {
-        let dir = l7r_os::tempdir::TempDir::new("guard-cd-stands");
+        let dir = karo_os::tempdir::TempDir::new("guard-cd-stands");
         let d = dir.path().canonicalize().unwrap();
         std::fs::create_dir_all(d.join("a/b")).unwrap();
         let d = d.display();
@@ -396,7 +396,7 @@ mod tests {
     // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
     #[test]
     fn a_cd_back_goes_where_the_last_cd_left_from() {
-        let dir = l7r_os::tempdir::TempDir::new("guard-cd-back");
+        let dir = karo_os::tempdir::TempDir::new("guard-cd-back");
         let d = dir.path().canonicalize().unwrap();
         std::fs::create_dir_all(d.join("a")).unwrap();
         std::fs::create_dir_all(d.join("b")).unwrap();

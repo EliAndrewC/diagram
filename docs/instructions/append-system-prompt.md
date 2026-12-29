@@ -1,4 +1,4 @@
-# Standing authorizations for the diagram project
+# Standing authorizations for the karo project
 
 The GM (Eli) has given **standing authorization for this project's review and verification
 subagents**, every one defined in `.claude/agents/`: `building-review`, `claims-triage`,

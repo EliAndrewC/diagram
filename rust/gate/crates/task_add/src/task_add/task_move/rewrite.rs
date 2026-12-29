@@ -16,11 +16,11 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::{same_number, task_file};
-use l7r_records::features::task_file as header;
-use l7r_records::features::task_view::MOVED_FROM;
-use l7r_records::features::tasks::id_key;
-use l7r_text::names::STANDALONE;
+use karo_records::features::lookup::{same_number, task_file};
+use karo_records::features::task_file as header;
+use karo_records::features::task_view::MOVED_FROM;
+use karo_records::features::tasks::id_key;
+use karo_text::names::STANDALONE;
 use serde_json::{json, Value};
 
 use crate::re;
@@ -45,7 +45,7 @@ fn alone(text: &str, moved: &Moved) -> String {
 // Each standalone task `text` names, in a trigger or a file's name too.
 pub(crate) fn alone_in(text: &str) -> Vec<&str> {
     let ids = text.split(|c: char| !c.is_ascii_alphanumeric());
-    ids.filter(|w| l7r_text::py_text::is_standalone(w))
+    ids.filter(|w| karo_text::py_text::is_standalone(w))
         .collect()
 }
 

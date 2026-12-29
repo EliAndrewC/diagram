@@ -17,7 +17,7 @@ even collected by `make quick`:
 | `tests/full/` (feature 135, 2026-08-27) | the pool sweep, the seed sweeps, the determinism tests, the coverage carriers, the real-map cache round trip | `make done FULL=1` and the AWS check only |
 | `tests/tooling/` | tests that RUN the make/ci/pipeline tooling (+ the whole ci package) | the gate and FULL, never quick (GM 2026-09-27); skipped at the gate while unchanged (never in FULL) |
 
-Feature 135 (GM 2026-08-27, `F135/gm-request.md`, "2026-08-27, the session "Diagram tests"") added the third tree and deleted the
+Feature 135 (GM 2026-08-27, `F135/gm-request.md`, "2026-08-27, the session "Karo tests"") added the third tree and deleted the
 Makefile's deselect LIST, which had gone stale within a day of T29 - it still named
 `tests/hamletgen/test_driver.py` after the cohort ratchet moved to `tests/gate/`, so the FULL-only
 "seeds 41-44 ratchet" ran in every unlocked gate. A tree cannot go stale that way. The audit ledger is
@@ -146,7 +146,7 @@ for. A waiter that assumes a process either prints its pattern or is still runni
 - the no-poll guard (`rust/guard/command_rules/src/guards/no_poll_hooks.rs`) ADDS the clause to every permitted file-watching wait that lacks one - `writer-alive.sh <the
   file the loop watches>`, `||`-negated for an `until` loop and ANDed for a `while` one - in the same rewrite that
   backgrounds a foreground wait. The helper asks the kernel's open-file table for a descriptor opened for WRITING (`/proc/<pid>/fdinfo`'s mode, 451 T61:
-  `fuser` counted a `tail -f` reader as a holder), then `l7r-guard --finished-run alive`, which finds a live process whose text writes
+  `fuser` counted a `tail -f` reader as a holder), then `karo-guard --finished-run alive`, which finds a live process whose text writes
   the file, and the file's mtime - never a process pattern: a literal `pgrep -f` pattern matches the searching shell, which is the 2026-07-25 fault above.
 - The same guard stopped REFUSING the correct shape. A liveness clause was not one of the three permitted file forms,
   so a wait that asked both questions was blocked as a busy-wait; so was a wait whose log was named by a bare

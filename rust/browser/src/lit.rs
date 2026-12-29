@@ -19,13 +19,13 @@ pub const HEIGHT: u32 = 1000;
 pub const ZOOM_STEPS: usize = 24;
 
 // `page.wait_for_function(...)`: polled on each animation frame in the page, as Playwright polls.
-const READY: &str = "() => new Promise((r, j) => { const f = () => { try { if (window.l7rMap && window.l7rMap.rasterReady()) r(true); else requestAnimationFrame(f); } catch (e) { j(e); } }; f(); })";
-const MODE: &str = "() => window.l7rMap.mode()";
-const ZOOM: &str = "() => window.l7rMap.zoom()";
+const READY: &str = "() => new Promise((r, j) => { const f = () => { try { if (window.karoMap && window.karoMap.rasterReady()) r(true); else requestAnimationFrame(f); } catch (e) { j(e); } }; f(); })";
+const MODE: &str = "() => window.karoMap.mode()";
+const ZOOM: &str = "() => window.karoMap.zoom()";
 const CTM: &str = "() => { var m = document.getElementById('map').getScreenCTM(); return [m.a, m.b, m.c, m.d, m.e, m.f]; }";
 const VIEWBOX: &str = "() => { var v = document.getElementById('map').getAttribute('viewBox'); return v ? v.trim().split(/[\\s,]+/).map(Number) : null; }";
-const CLEAR: &str = "() => window.l7rMap.highlight(null)";
-const LIGHT: &str = "k => window.l7rMap.highlight(k)";
+const CLEAR: &str = "() => window.karoMap.highlight(null)";
+const LIGHT: &str = "k => window.karoMap.highlight(k)";
 // Two animation frames: the browser telling us that it painted, never a wall-clock wait. After a fixed 300 ms the first shot can still
 // show a map not yet drawn, and the second one that the highlight has not reached.
 const PAINTED: &str =

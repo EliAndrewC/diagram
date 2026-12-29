@@ -17,7 +17,7 @@ fn a_carry_formats_and_writes_rows_for_nothing_already_done() {
         git(&t01, &["checkout", "-q", "--detach", STAGING]);
         put(&t01, "rust/a.rs", &base.replace("fn a() {}", "fn b() {}"));
         let ran = dir.join("ran");
-        l7r_gate_core::write_executable(
+        karo_gate_core::write_executable(
             &root.join(".git/hooks/pre-commit"),
             &format!("#!/bin/sh\necho ran >> {}\n", ran.display()),
         );

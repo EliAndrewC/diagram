@@ -1,36 +1,36 @@
-// The gate's program for every verb that no other area's program takes, `l7r-gate-rest`: the verbs of [`VERBS`], which
-// `scripts/gates/l7r-gate.sh` hands to it. `l7r-gate` answers the same verbs, through [`dispatch`].
+// The gate's program for every verb that no other area's program takes, `karo-gate-rest`: the verbs of [`VERBS`], which
+// `scripts/gates/karo-gate.sh` hands to it. `karo-gate` answers the same verbs, through [`dispatch`].
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-pub use l7r_gate_arbiter::{arbiter, checks_door};
-pub use l7r_gate_author as author;
-pub use l7r_gate_checks::checks;
-pub use l7r_gate_ci::ci;
-pub use l7r_gate_cohort::{close_check, make_docs, open_features, push};
-pub use l7r_gate_core::{codeid, logs, word_origin, Reply};
-pub use l7r_gate_places as places;
-pub use l7r_gate_plan::plan;
-pub use l7r_gate_plan_procedure::procedure;
-pub use l7r_gate_process_claims::process;
-pub use l7r_gate_reviews::reviews;
-pub use l7r_gate_rustc::rustc;
-pub use l7r_gate_spec_files as spec_files;
-use l7r_gate_task_base::project::close_owed;
-pub use l7r_gate_tree::{delta, lock, stamp, state, top};
-use l7r_project::listed::{file, COMMANDS, LANDING};
+pub use karo_gate_arbiter::{arbiter, checks_door};
+pub use karo_gate_author as author;
+pub use karo_gate_checks::checks;
+pub use karo_gate_ci::ci;
+pub use karo_gate_cohort::{close_check, make_docs, open_features, push};
+pub use karo_gate_core::{codeid, logs, word_origin, Reply};
+pub use karo_gate_places as places;
+pub use karo_gate_plan::plan;
+pub use karo_gate_plan_procedure::procedure;
+pub use karo_gate_process_claims::process;
+pub use karo_gate_reviews::reviews;
+pub use karo_gate_rustc::rustc;
+pub use karo_gate_spec_files as spec_files;
+use karo_gate_task_base::project::close_owed;
+pub use karo_gate_tree::{delta, lock, stamp, state, top};
+use karo_project::listed::{file, COMMANDS, LANDING};
 
 pub mod find;
 pub mod layout;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-gate-rest";
+pub const NAME: &str = "karo-gate-rest";
 
 // A verb's arm: the reply to the words after the verb.
 pub type Arm = fn(&[String]) -> Reply;
 
-// The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `rest` arm, word for word (`rust/gate/src/lib.rs`'s test holds the
+// The verbs this program answers: `scripts/gates/karo-gate.sh`'s `rest` arm, word for word (`rust/gate/src/lib.rs`'s test holds the
 // two equal).
 pub const VERBS: &[&str] = &[
     "stamp",
@@ -86,7 +86,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
 // The command line, as the program answers it (a test's door).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    l7r_gate_program::cli(NAME, args, &dispatch)
+    karo_gate_program::cli(NAME, args, &dispatch)
 }
 
 // The arm of `verb`; `None` where the verb is not this program's.
@@ -111,7 +111,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
             push::checks_cli(
                 a,
                 &gate_tree(),
-                cache_off(std::env::var("L7R_CACHE_OFF").ok().as_deref()),
+                cache_off(std::env::var("KARO_CACHE_OFF").ok().as_deref()),
                 places::held_in_push,
             )
         },
@@ -180,7 +180,7 @@ fn arm_tools(verb: &str) -> Option<Arm> {
             author::patch::cli(
                 a,
                 &mut std::io::stdin(),
-                &l7r_os::tempdir::TempDir::new("gate-patch-selftest"),
+                &karo_os::tempdir::TempDir::new("gate-patch-selftest"),
             )
         },
         // the page sessions' tools
@@ -197,18 +197,18 @@ fn arm_tools(verb: &str) -> Option<Arm> {
     })
 }
 
-// `l7r-gate switches ...`: `idle` is the gate's own mark, answered here. Any other word is answered by the program that the project of the tree
+// `karo-gate switches ...`: `idle` is the gate's own mark, answered here. Any other word is answered by the program that the project of the tree
 // at `root` lists as its command `switches`, since the gate holds no switch of a project's. No such line, a list that cannot be read, or a program that gave no answer is a failure, by which a step that asks
 // whether it may be skipped runs.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn switches(args: &[String], root: &Path) -> Reply {
     if args == ["idle"] {
-        return ci::idle::guarded(root, &l7r_gate_core::via_make::Live);
+        return ci::idle::guarded(root, &karo_gate_core::via_make::Live);
     }
     the_projects((COMMANDS, "switches"), args, root)
 }
 
-// `l7r-gate content-ids <path>...`: `<path> <id>` for each file. A `.rs` file's id is of its code without comments, so an edit of its
+// `karo-gate content-ids <path>...`: `<path> <id>` for each file. A `.rs` file's id is of its code without comments, so an edit of its
 // comments keeps it; any other file's is its git blob id (`codeid`).
 fn content_ids(paths: &[String], root: &Path) -> Reply {
     let mut files: Vec<(PathBuf, Vec<u8>)> = Vec::new();
@@ -218,7 +218,7 @@ fn content_ids(paths: &[String], root: &Path) -> Reply {
             Err(why) => {
                 return Reply {
                     stdout: String::new(),
-                    stderr: format!("l7r-gate: cannot read {path}: {why}\n"),
+                    stderr: format!("karo-gate: cannot read {path}: {why}\n"),
                     code: 1,
                 }
             }
@@ -236,19 +236,19 @@ fn content_ids(paths: &[String], root: &Path) -> Reply {
     }
 }
 
-// `l7r-gate diff-run ...`: `--all`'s escape is recorded, under the session, in the guard log that every escape writes to.
+// `karo-gate diff-run ...`: `--all`'s escape is recorded, under the session, in the guard log that every escape writes to.
 fn diff_run(args: &[String]) -> Reply {
-    l7r_gate_diffrun::cli(
+    karo_gate_diffrun::cli(
         args,
-        &l7r_gate_diffrun::Ctx {
-            log_dir: &l7r_os::log::dir(),
+        &karo_gate_diffrun::Ctx {
+            log_dir: &karo_os::log::dir(),
             session: std::env::var("CLAUDE_CODE_SESSION_ID").unwrap_or_default(),
             cwd: std::env::current_dir().unwrap_or_default(),
         },
     )
 }
 
-// `l7r-gate plan <verb>`, where `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) first run the push's
+// `karo-gate plan <verb>`, where `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) first run the push's
 // spec lint over the feature's every changed file: their own lint judges the plan's sections alone, so a fault in another file of the
 // feature (a figure in its research.md) would pass here and be refused at the landing. Both are run and reported together; a red lint turns the verb's success into a refusal, its dispatch
 // prompt withheld. `plan` and `check` are handed in (`procedure::cli`, `checks::cli`), so a test asks them of fakes.
@@ -268,7 +268,7 @@ fn linted_plan(
     let Some(dir) = words.get(1).and_then(|f| plan::resolve_feature(f, root)) else {
         return plan(words);
     };
-    // ONE READER FOR BOTH: the lint and the verb read through `l7r_base::held`, so a file they both read (tasks.md, its finished parts,
+    // ONE READER FOR BOTH: the lint and the verb read through `karo_base::held`, so a file they both read (tasks.md, its finished parts,
     // the archive's index) is read once a call, and git lists the tree's changed files once (S2304); neither writes a file it reads
     let (lint, done) = plan::held_reads(|| {
         let lint = check(
@@ -297,9 +297,9 @@ fn linted_plan(
     }
 }
 
-// The tree the wrapper started this binary from (`L7R_GATE_TREE`), else the repository here.
+// The tree the wrapper started this binary from (`KARO_GATE_TREE`), else the repository here.
 fn gate_tree() -> PathBuf {
-    std::env::var_os("L7R_GATE_TREE").map_or_else(top, PathBuf::from)
+    std::env::var_os("KARO_GATE_TREE").map_or_else(top, PathBuf::from)
 }
 
 // The working directory, where `claim`, `layout`, `make-docs` and what is [`handed`] over start.
@@ -307,20 +307,20 @@ fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
 
-// `L7R_CACHE_OFF` set to anything but empty or `0` turns the content cache off.
+// `KARO_CACHE_OFF` set to anything but empty or `0` turns the content cache off.
 fn cache_off(value: Option<&str>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }
 
-// `l7r-gate <name> <word>...`, handed over to the program that the project of the tools' tree `root` lists as its command `name`: it runs in
+// `karo-gate <name> <word>...`, handed over to the program that the project of the tools' tree `root` lists as its command `name`: it runs in
 // the caller's folder with this process's own input and output, so it is asked of a text of any length and what it says is seen at once.
 // Its exit is the answer; none listed, or one that did not run to its end, is a failure.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn handed(name: &str, args: &[String], root: &Path) -> Reply {
-    let (code, stderr) = match l7r_os::listed::handed((root, &here()), (COMMANDS, name), args) {
+    let (code, stderr) = match karo_os::listed::handed((root, &here()), (COMMANDS, name), args) {
         Ok(Some(code)) => (code, String::new()),
         Ok(None) => (2, unlisted(COMMANDS, name)),
-        Err(why) => (2, format!("l7r-gate {name}: {why}\n")),
+        Err(why) => (2, format!("karo-gate {name}: {why}\n")),
     };
     Reply {
         stdout: String::new(),
@@ -332,10 +332,10 @@ fn handed(name: &str, args: &[String], root: &Path) -> Reply {
 // What is said of a command that the project's list of `kind` has no line for.
 fn unlisted(kind: &str, name: &str) -> String {
     let list = file(kind);
-    format!("l7r-gate {name}: the project lists no command `{name}` in {list}\n")
+    format!("karo-gate {name}: the project lists no command `{name}` in {list}\n")
 }
 
-// `l7r-gate <name> <word>...`, answered by the program that the project of the tree at `root` lists as `name` in its list of `kind`. None
+// `karo-gate <name> <word>...`, answered by the program that the project of the tree at `root` lists as `name` in its list of `kind`. None
 // listed, a list that cannot be read, or a program that gave no answer is a failure: never a cohort that is not owed, nor a step to skip.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn the_projects((kind, name): (&str, &str), args: &[String], root: &Path) -> Reply {
@@ -344,20 +344,20 @@ fn the_projects((kind, name): (&str, &str), args: &[String], root: &Path) -> Rep
         stderr,
         code: 2,
     };
-    match l7r_os::listed::named(root, (kind, name), args) {
+    match karo_os::listed::named(root, (kind, name), args) {
         Ok(Some(said)) => Reply {
             stdout: said.out,
             stderr: said.err,
             code: said.code,
         },
         Ok(None) => refused(unlisted(kind, name)),
-        Err(why) => refused(format!("l7r-gate {name}: {why}\n")),
+        Err(why) => refused(format!("karo-gate {name}: {why}\n")),
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

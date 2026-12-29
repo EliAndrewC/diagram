@@ -28,15 +28,15 @@ pub mod word_origin;
 // A child's start made again where it failed for a passing reason; the landing's and the lane's git calls, this crate's own git
 // readers and the tests' start through it. Why, and how many tries: `rust/guard/shared/os/src/spawn.rs` and
 // `docs/process/audits/spawn-tries.md`.
-pub use l7r_os::spawn;
-// A feature's directory, by the one lookup; it lives in `l7r_records` so that the guard's callers ask it too.
-pub use l7r_records::features::spec_dir;
+pub use karo_os::spawn;
+// A feature's directory, by the one lookup; it lives in `karo_records` so that the guard's callers ask it too.
+pub use karo_records::features::spec_dir;
 
 // Whether this process had given its freed memory back by the time a child it waits on looked: 64 MB allocated and freed below
 // a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this
 // process's own `RssAnon` line read by the child.
 //
-// The figure is the whole process's, and so is what `l7r_os::arena::settle`, which gives the memory back, holds its next trim
+// The figure is the whole process's, and so is what `karo_os::arena::settle`, which gives the memory back, holds its next trim
 // to, so tests running beside this one would move both: the test is run again alone, in a child marked [`ALONE`], and is
 // measured there.
 //
@@ -68,7 +68,7 @@ pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
 // Set in the run [`alone`] makes, so that no copy makes another: libtest names a test's thread after it even on one thread, so the
 // thread's name alone does not tell a copy.
 #[cfg(any(test, feature = "testkit"))]
-const ALONE: &str = "L7R_TEST_ALONE";
+const ALONE: &str = "KARO_TEST_ALONE";
 
 // Whether `test`, a test's full name, passes in a run of this test binary that holds it alone; a name it holds no test of is false.
 //
@@ -132,9 +132,9 @@ pub fn write_executable(path: &std::path::Path, text: &str) {
     std::fs::remove_file(&draft).unwrap();
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod kit_tests;

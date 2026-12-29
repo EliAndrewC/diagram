@@ -1,34 +1,34 @@
-# The gate's program for the landing's verbs (499 T38, the split 499 T31 measured): `l7r-gate-land`, built from the land crates alone;
-# the lane's steps a hand-in owes (499 T37's `LaneSteps`) asked of `l7r-gate` through the tree's launcher, and a landing, which runs
-# under the lane's hold, handed to `l7r-gate` whole, so no lane crate is built here.
+# The gate's program for the landing's verbs (499 T38, the split 499 T31 measured): `karo-gate-land`, built from the land crates alone;
+# the lane's steps a hand-in owes (499 T37's `LaneSteps`) asked of `karo-gate` through the tree's launcher, and a landing, which runs
+# under the lane's hold, handed to `karo-gate` whole, so no lane crate is built here.
 [package]
-name = "l7r_gate_program_land"
+name = "karo_gate_program_land"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_gate_core = { path = "../../crates/core" }
-l7r_gate_land = { path = "../../crates/land" }
-l7r_gate_land_base = { path = "../../crates/land_base" }
-l7r_gate_land_run = { path = "../../crates/land_run" }
-l7r_gate_program = { path = "../common" }
-l7r_lane = { path = "../../../guard/shared/lane" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_gate_core = { path = "../../crates/core" }
+karo_gate_land = { path = "../../crates/land" }
+karo_gate_land_base = { path = "../../crates/land_base" }
+karo_gate_land_run = { path = "../../crates/land_run" }
+karo_gate_program = { path = "../common" }
+karo_lane = { path = "../../../guard/shared/lane" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
+karo_os = { path = "../../../guard/shared/os" }
+karo_gate_core = { path = "../../crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../../crates/task_tree", features = ["testkit"] }
-l7r_gate_land_base = { path = "../../crates/land_base", features = ["testkit"] }
-l7r_gate_land_run = { path = "../../crates/land_run", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../../crates/task_tree", features = ["testkit"] }
+karo_gate_land_base = { path = "../../crates/land_base", features = ["testkit"] }
+karo_gate_land_run = { path = "../../crates/land_run", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-gate-land"
+name = "karo-gate-land"
 path = "src/main.rs"
 
 [lints]

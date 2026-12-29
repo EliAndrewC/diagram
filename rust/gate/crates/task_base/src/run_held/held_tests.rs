@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::{briefing_path, briefing_within, enter, turn, unended, BRIEFS, HOLDS, STOPS};
@@ -31,7 +31,7 @@ fn process(proc: &Path, pid: u64, parent: u64, marker: &str) {
     let at = proc.join(pid.to_string());
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), format!("{pid} (p) S {parent} 0 0")).unwrap();
-    std::fs::write(at.join("environ"), format!("L7R_LANE_AGENT={marker}\0")).unwrap();
+    std::fs::write(at.join("environ"), format!("KARO_LANE_AGENT={marker}\0")).unwrap();
 }
 
 // The file at `path` written with `lines` alone, one JSON line each.
@@ -69,7 +69,7 @@ fn t01() -> Vec<String> {
 #[test]
 fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
     let (_t, common, proc) = world("run-held-dispatch");
-    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
     let dispatch = |task: &str, pid: u64, marker: &str, out: &str| json!({"event": "move", "move": super::DISPATCHED, "task": task, "pid": pid, "marker": marker, "agent_log": out, "builder": "b1", "utc": "2026-12-20T00:00:00Z"});
     logged(
         &lane,
@@ -103,7 +103,7 @@ fn a_hand_brief_is_refused_where_the_launch_record_names_a_living_builder() {
     let tree = t.path().join("b1");
     held(&common, &tree);
     logged(
-        &l7r_lane_facts::launched::path(&common),
+        &karo_lane_facts::launched::path(&common),
         &[json!({"tree": tree, "pid": 4242, "marker": "m1", "utc": "u1", "agent_log": "o1"})],
     );
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
@@ -143,7 +143,7 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     // ...refused where a hand brief handed the task's held tree out last, until a report of its builder is written since
     let tree = t.path().join("b1");
     held(&common, &tree);
-    let pool_log = common.join(l7r_text::names::POOL_LOG);
+    let pool_log = common.join(karo_text::names::POOL_LOG);
     let brief = |hand: bool| json!({"event": "brief", "tree": tree, "utc": "2020-01-01T00:00:00Z", "hand": hand});
     logged(&pool_log, &[brief(false)]);
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
@@ -153,17 +153,17 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
         &why,
         "was handed out for 9001 T01 by a hand brief at 2020-01-01T00:00:00Z",
     );
-    std::fs::create_dir_all(common.join("l7r-handoffs")).unwrap();
-    std::fs::write(common.join("l7r-handoffs/9001-T01-notes.md"), "").unwrap();
-    std::fs::write(common.join("l7r-handoffs/9001-T012.md"), "").unwrap();
+    std::fs::create_dir_all(common.join("karo-handoffs")).unwrap();
+    std::fs::write(common.join("karo-handoffs/9001-T01-notes.md"), "").unwrap();
+    std::fs::write(common.join("karo-handoffs/9001-T012.md"), "").unwrap();
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_err());
     // the context cap's handoff, named by the task and its session alone, ends it as a report does
-    let cap = common.join("l7r-handoffs/T01-cc717185.md");
+    let cap = common.join("karo-handoffs/T01-cc717185.md");
     std::fs::write(&cap, format!("tree {}\n", tree.display())).unwrap();
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
     std::fs::remove_file(&cap).unwrap();
-    std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
-    std::fs::write(common.join("l7r-reports/9001-T01-r1.md"), "").unwrap();
+    std::fs::create_dir_all(common.join("karo-reports")).unwrap();
+    std::fs::write(common.join("karo-reports/9001-T01-r1.md"), "").unwrap();
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
 }
 
@@ -223,7 +223,7 @@ fn a_command_works_here_only_under_the_living_builder_launched_into_the_tree() {
     let (_t, common, proc) = world("run-held-here");
     let (b1, b2) = (Path::new("/w/b1"), Path::new("/w/b2"));
     let launch = |tree: &Path, pid: u32| json!({"utc": "2026-12-26T07:07:35Z", "tree": tree, "pid": pid, "marker": "run-9001-T01", "agent_log": "/l/a.log"});
-    let record = l7r_lane_facts::launched::path(&common);
+    let record = karo_lane_facts::launched::path(&common);
     logged(&record, &[launch(b1, 4242), launch(b2, 4343)]);
     process(&proc, 4242, 1, "run-9001-T01");
     process(&proc, 4343, 1, "run-9001-T01");

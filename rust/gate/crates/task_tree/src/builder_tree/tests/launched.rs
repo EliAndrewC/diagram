@@ -1,7 +1,7 @@
 // A free tree that a launched builder still works in is not handed out. A builder whose task was withdrawn can live on in its freed
 // tree for some minutes, and a second one launched there would be refused for it each time.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use super::{common_of, env, layout_world, pool_of, words};
@@ -16,13 +16,13 @@ fn living(proc: &Path, pid: u32, marker: &str) {
         format!("{pid} (claude) S 1 {pid} {pid} 0 -1\n"),
     )
     .unwrap();
-    let env = format!("HOME=/h\0{}={marker}\0", l7r_lane_facts::agent::ENV);
+    let env = format!("HOME=/h\0{}={marker}\0", karo_lane_facts::agent::ENV);
     std::fs::write(dir.join("environ"), env).unwrap();
 }
 
 // The runner's launch record under `common` naming one launch of `pid` with `marker` into `tree`.
 fn launched(common: &Path, tree: &Path, pid: u32, marker: &str) {
-    let file = l7r_lane_facts::launched::path(common);
+    let file = karo_lane_facts::launched::path(common);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let line = serde_json::json!({"utc": "2026-12-17T03:40:00Z", "tree": tree.to_string_lossy(), "pid": pid, "marker": marker, "agent_log": "/a/out.txt"});
     std::fs::write(file, format!("{line}\n")).unwrap();

@@ -26,7 +26,7 @@ impl World {
     // A run the harness `harness` holds: the shell it ran (pid 60) writing `tasks/<task>.output`, and `make <target>` (pid 100)
     // under it in the clone; the output file.
     pub(super) fn held_run(&self, harness: u32, task: &str, target: &str) -> PathBuf {
-        let tasks = self.root.join("tmp/-diagram/s/tasks");
+        let tasks = self.root.join("tmp/-karo/s/tasks");
         std::fs::create_dir_all(&tasks).unwrap();
         let out = tasks.join(format!("{task}.output"));
         std::fs::write(&out, "").unwrap();
@@ -49,7 +49,7 @@ impl World {
 
     // [`Self::launched`] by session `sid`.
     pub(super) fn launched_in(&self, sid: &str, task: &str, by: Option<&str>) {
-        let dir = self.clone.join(".git/l7r-events");
+        let dir = self.clone.join(".git/karo-events");
         std::fs::create_dir_all(&dir).unwrap();
         let by = by.map_or_else(String::new, |a| format!(r#","by":"{a}""#));
         let line = format!(
@@ -257,7 +257,7 @@ fn another_session_s_run_or_a_builder_s_sub_agent_s_is_left_to_its_starter() {
     assert!(refused(&sub.stop_in(&tr)).starts_with("still: A MAKE RUN THIS SESSION"));
     // a Stop that passes without the block - a waiter on the run's output - and its return is said in full
     std::fs::remove_file(sub.clone.join(".git/live-run.told")).unwrap();
-    let out = sub.root.join("tmp/-diagram/s/tasks/bsub.output");
+    let out = sub.root.join("tmp/-karo/s/tasks/bsub.output");
     let wait = format!("until grep -q X {}; do sleep 3; done", out.display());
     sub.add(200, "bash", 1, Path::new("/"), &["bash", "-c", &wait], None);
     assert!(sub

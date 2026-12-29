@@ -9,7 +9,7 @@
 // the crates whose tests grew slow ([`slower`]) and the refused steps that still run ([`refused`]), which are of no task but of the whole look ([`whole`]).
 // The factory's ties to the project it works on that came onto `develop` since are filed as they are found ([`new_ties`]).
 //
-// A look that the lane's runner started (`make pace KEEP=1`) is a row of `l7r-lane/pace.jsonl`, held to the settings of `develop`; any other call
+// A look that the lane's runner started (`make pace KEEP=1`) is a row of `karo-lane/pace.jsonl`, held to the settings of `develop`; any other call
 // prints its figures and keeps nothing ([`settings`]): a builder's own once cut a look short and set it against its tree's old list of steps.
 // Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
@@ -23,11 +23,11 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::scatter;
-use l7r_gate_core::Reply;
-use l7r_lane_facts::machine_load;
-use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::names::lane_dir;
+use karo_gate_core::scatter;
+use karo_gate_core::Reply;
+use karo_lane_facts::machine_load;
+use karo_lane_facts::watch_filing::Filing;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 pub mod answers;
@@ -78,7 +78,7 @@ pub struct Place {
 
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
 fn utc(t: f64) -> String {
-    l7r_os::iso::utc(t.max(0.0) as u64)
+    karo_os::iso::utc(t.max(0.0) as u64)
 }
 
 // `git` in `dir`, its output.
@@ -86,7 +86,7 @@ fn utc(t: f64) -> String {
 // # Errors
 // Git's own words.
 pub fn git(dir: &Path, words: &[&str]) -> Result<String, String> {
-    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(words));
+    let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(words));
     let out = out.map_err(|e| format!("git: {e}"))?;
     if out.status.success() {
         return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
@@ -237,11 +237,11 @@ fn look(
         ("the session's turns (make screen-turns)", talk.is_null()),
         // a quiet night finishes nothing and builds nothing
         (
-            "the finished tasks (l7r-events/usage/usage.jsonl)",
+            "the finished tasks (karo-events/usage/usage.jsonl)",
             !finished::readable(&place.common) || done.is_empty() && worked,
         ),
         (
-            "the build lines (l7r-events/*.jsonl)",
+            "the build lines (karo-events/*.jsonl)",
             !lines::readable(&place.common) || read.is_empty() && !done.is_empty(),
         ),
         (
@@ -249,7 +249,7 @@ fn look(
             !tasks.is_empty() && tasks.iter().all(|t| t["commit"] == ""),
         ),
         (
-            "promotion's test times (l7r-lane/attempts/check-*.log)",
+            "promotion's test times (karo-lane/attempts/check-*.log)",
             tests.is_null() && promoted["code"].as_u64() > Some(0),
         ),
     ];
@@ -291,7 +291,7 @@ fn lacking(common: &Path, row: &Value, before: &[Value]) -> Result<(), String> {
             mark: format!("the look at finished tasks lacks {input}"),
             title: format!("{run} looks at finished tasks in a row, to {utc}, were without {input}, so what it would show goes unseen: find why and mend it (make pace-report)"),
             note: format!("{run} looks in a row without {input}, to {utc}"),
-            asks: "It is done when the next row of l7r-lane/pace.jsonl does not name it under `lacks`.".to_owned(),
+            asks: "It is done when the next row of karo-lane/pace.jsonl does not name it under `lacks`.".to_owned(),
             ..Filing::default()
         };
         let kept = filing.keep(common);
@@ -313,7 +313,7 @@ fn used() -> Option<f64> {
 // The hours of the look at `now`: since the last of the looks `before`, or [`FIRST_S`].
 fn hours(before: &[Value], now: f64) -> (f64, f64) {
     let last = before.iter().rev().find_map(|r| r["utc"].as_str());
-    let since = last.and_then(l7r_os::iso::parse);
+    let since = last.and_then(karo_os::iso::parse);
     (since.unwrap_or(now - FIRST_S).min(now), now)
 }
 
@@ -352,7 +352,7 @@ fn shown(place: &Place, before: &[Value], hours: (f64, f64)) -> Result<String, S
 // `make pace SINCE= UNTIL=`: a look over hours gone by, printed.
 fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
     let time = |t: &str| {
-        l7r_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
+        karo_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
     };
     shown(place, &[], (time(from)?, time(to)?))
 }
@@ -447,27 +447,27 @@ fn report(place: &Place) -> Result<String, String> {
     Ok(out)
 }
 
-// `l7r-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
+// `karo-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let done = match words[..] {
-        ["keep"] | ["keep", "", ""] => run(place, l7r_os::iso::now()),
+        ["keep"] | ["keep", "", ""] => run(place, karo_os::iso::now()),
         ["look"] | ["look", "", ""] => {
             let before = rows(&place.common);
-            shown(place, &before, hours(&before, l7r_os::iso::now()))
+            shown(place, &before, hours(&before, karo_os::iso::now()))
         }
         ["look", from, to] => past(place, from, to),
         ["report"] | ["report", ""] => report(place),
-        ["report", from] => match l7r_os::iso::parse(from) {
-            Some(since) => stood::since(&place.common, since, l7r_os::iso::now()),
+        ["report", from] => match karo_os::iso::parse(from) {
+            Some(since) => stood::since(&place.common, since, karo_os::iso::now()),
             None => Err(format!("{from:?} is no time, as 2026-12-26T05:00:00Z")),
         },
-        ["starts"] => Ok(starts::report(&place.common, l7r_os::iso::now())),
+        ["starts"] => Ok(starts::report(&place.common, karo_os::iso::now())),
         ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: l7r-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
+            let usage = "usage: karo-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

@@ -1,13 +1,13 @@
-// THE LANE'S REPAIR ENTRIES, OFFERED AS WORK: a change the lane ejects is a line of `l7r-lane/repairs.jsonl` in the git common
+// THE LANE'S REPAIR ENTRIES, OFFERED AS WORK: a change the lane ejects is a line of `karo-lane/repairs.jsonl` in the git common
 // directory (the lane's `repairs.rs` is its one writer), and here it becomes the next dispatch. `make builder-next`, `make queue`,
 // `make builder-done`'s next-dispatch line and the pool-idle Stop guard name an open entry where the scheduling policy ranks it
 // (`policy::ranked`), with the command whose brief a FRESH builder needs: `make builder-brief ... REPAIR=<id>`. That brief names
 // the gate's output (the attempt file) and the change to repair - for an arbiter's repair (`why` `arbiter`), whose `attempt` is its
 // trigger, the ruling's row and the red attempts ([`Repair::read`]). The gate's lane crates build on this one, so nothing of theirs
-// can be called from here: the three files are read by their names, through `l7r_lane`, which stands below both.
+// can be called from here: the three files are read by their names, through `karo_lane`, which stands below both.
 //
 // OPEN, the first that holds decides (each the entry's id `r<n>`):
-// 1. NOT YET EJECTED - no `eject` line of `l7r-lane/lane.jsonl` carries the id: the runner files the entry before its `eject`
+// 1. NOT YET EJECTED - no `eject` line of `karo-lane/lane.jsonl` carries the id: the runner files the entry before its `eject`
 //    lines, and a runner killed between them resumes what the log has not ejected, which may land a change the entry lists. So an
 //    entry is offered only once an `eject` line names it, and ITS CHANGES ARE THOSE LINES' `change`s, never the entry's `ejected`
 //    alone; its tasks are those changes' done lines' tasks (the entry's `tasks` where no done line names one).
@@ -20,7 +20,7 @@
 //    briefed without `REPAIR=`. One made while the batch was still open, before the eject, counts too: it waits for the open batch,
 //    then supersedes the ejected one, and asked against the eject alone the entry would be offered to a fresh builder beside the
 //    work that replaced it.
-// 4. LANDED - every one of its tasks ticked on `develop` (`l7r_os::work_base`): a task landed by another road while its
+// 4. LANDED - every one of its tasks ticked on `develop` (`karo_os::work_base`): a task landed by another road while its
 //    hand-in's batch ran leaves an entry with nothing to repair. Never asked of an arbiter's entry (`why` `arbiter`), whose ruling
 //    may ask a repair of the process, which a tick does not answer; nor of one whose eject found its tasks ticked already
 //    (`ticked`, on the entry or on any of its `eject` lines), since the box ticked at its promotion onto develop and the later
@@ -65,8 +65,8 @@ use crate::handout::idle;
 
 use serde_json::Value;
 
-pub use l7r_lane::repair_type::{Repair, FILE, FIXUP, INTEGRATE, REFUSED};
-use l7r_text::builder_pool::Tree;
+pub use karo_lane::repair_type::{Repair, FILE, FIXUP, INTEGRATE, REFUSED};
+use karo_text::builder_pool::Tree;
 
 // One line of an integrate repair's REST (the task tree crate's `dones/rest.rs` writes them): the change `sha` applied onto the builder's tree
 // uncommitted and stacked, through `make carry-stacked`. Through make, because the make-only guard refuses a builder's Bash call of
@@ -86,7 +86,7 @@ pub struct Offer {
 }
 
 fn lines(file: &Path) -> Vec<Value> {
-    l7r_lane::lane_log::lines_of(file)
+    karo_lane::lane_log::lines_of(file)
 }
 
 fn strings(v: &Value) -> Vec<String> {
@@ -148,20 +148,20 @@ impl<'a> Answers<'a> {
 // `checks::arbiter::rulings_of` reads it, named by its file and line - the feature's directory where none holds it.
 fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
     // the coordinator's tree, where the ruling is recorded
-    let clone = l7r_text::layout::Layout::from_common(common).coordinator();
+    let clone = karo_text::layout::Layout::from_common(common).coordinator();
     // the asked feature's file first (`checks::arbiter::asked_feature`), where the arbiter files the ruling, then the change's own
     // feature's
-    let asked = l7r_check_rounds::checks::arbiter::asked_feature(&clone, &r.attempt);
+    let asked = karo_check_rounds::checks::arbiter::asked_feature(&clone, &r.attempt);
     let named = asked
         .iter()
         .filter_map(|d| d.file_name()?.to_str().map(str::to_owned));
-    let dir = |f: &str| l7r_records::features::spec_dir::dir(&clone, f);
+    let dir = |f: &str| karo_records::features::spec_dir::dir(&clone, f);
     let row_in = |d: PathBuf| {
-        let (file, line) = l7r_records::features::rulings::found(&d, &r.attempt)?;
+        let (file, line) = karo_records::features::rulings::found(&d, &r.attempt)?;
         Some(format!("{file} line {line}"))
     };
     let mut homes = named.chain([feature.to_owned()]).map(|f| dir(&f));
-    let none = || l7r_records::features::spec_dir::rel(&clone, feature);
+    let none = || karo_records::features::spec_dir::rel(&clone, feature);
     r.ruling = homes.find_map(row_in).unwrap_or_else(none);
     r.clone = clone.display().to_string();
     r.attempts = lane
@@ -197,7 +197,7 @@ fn fixup(
         .flatten()
         .map(|l| (*l).clone())
         .collect();
-    if l7r_lane::lane_log::state_of(&own) != l7r_lane::lane_log::BatchState::Fixing {
+    if karo_lane::lane_log::state_of(&own) != karo_lane::lane_log::BatchState::Fixing {
         return None;
     }
     let asking = |l: &&Value| l["event"] == FIXUP && l["repair"] == id;
@@ -211,8 +211,8 @@ fn fixup(
     {
         return None;
     }
-    // `l7r_os::spawn` tries a failed start again
-    let tip = l7r_os::spawn::output(
+    // `karo_os::spawn` tries a failed start again
+    let tip = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
@@ -226,7 +226,7 @@ fn fixup(
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
-        key: l7r_text::names::key_of(feature),
+        key: karo_text::names::key_of(feature),
         tasks: strings(&e["tasks"]),
         kind: FIXUP.to_owned(),
         batch: batch.to_owned(),
@@ -362,7 +362,7 @@ fn by_batch(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Value>> {
 
 // A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
 fn key_of(feature: &str) -> String {
-    l7r_text::names::key_of(feature)
+    karo_text::names::key_of(feature)
 }
 
 // Whether task `t` of the feature `feature` is one of an entry's `tasks` under the entry's `key`: a bare id of the entry's feature,
@@ -391,17 +391,17 @@ fn ejects_by_repair(lane: &[Value]) -> std::collections::BTreeMap<&str, Vec<&Val
 // The open repair entries under the git common directory `common`, every one (the module's OPEN), in the order filed.
 #[must_use]
 pub fn open(common: &Path) -> Vec<Repair> {
-    let _tips = l7r_os::ref_tips::Reading::begin(); // each entry asks the same of the two branches
+    let _tips = karo_os::ref_tips::Reading::begin(); // each entry asks the same of the two branches
     open_with(
         common,
-        &mut l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common)),
+        &mut karo_records::features::tasks::TextsAt::new(common, karo_os::work_base::of(common)),
     )
 }
 
 // [`open`], rule 4 reading `develop`'s tasks from `ticks`, a reader of that rev under the same repository.
 #[must_use]
-pub fn open_with(common: &Path, ticks: &mut l7r_records::features::tasks::TextsAt) -> Vec<Repair> {
-    let dir = common.join(l7r_text::names::LANE_DIR);
+pub fn open_with(common: &Path, ticks: &mut karo_records::features::tasks::TextsAt) -> Vec<Repair> {
+    let dir = common.join(karo_text::names::LANE_DIR);
     let entries = lines(&dir.join(FILE));
     if entries.is_empty() {
         return Vec::new();
@@ -422,7 +422,7 @@ thread_local! {
 // ranking parses neither twice. `entries` is never empty: each caller answers none before it reads a log.
 fn open_in(
     common: &Path,
-    ticks: &mut l7r_records::features::tasks::TextsAt,
+    ticks: &mut karo_records::features::tasks::TextsAt,
     entries: Vec<Value>,
     lane: &[Value],
     pool: &[Value],
@@ -432,7 +432,7 @@ fn open_in(
     // a `moot` line answers its entry as a done line's `repair_of` does, every kind alike (rule 2)
     let dones: Vec<&Value> = pool
         .iter()
-        .filter(|l| l["event"] == "done" || l["event"] == l7r_lane::lane_log::MOOT)
+        .filter(|l| l["event"] == "done" || l["event"] == karo_lane::lane_log::MOOT)
         .collect();
     let answers_of = by_repair(&dones);
     // every commit the entries below ask of a branch, answered in one read a branch
@@ -500,7 +500,7 @@ struct Reading<'a> {
 // An ejected entry `e`, open by the module's rules 1-4, as the queue offers it; none where a rule closes it.
 fn ejected_open(
     at: &Reading,
-    ticks: &mut l7r_records::features::tasks::TextsAt,
+    ticks: &mut karo_records::features::tasks::TextsAt,
     e: &Value,
 ) -> Option<Repair> {
     let id = e["repair"].as_str().unwrap_or_default();
@@ -526,7 +526,7 @@ fn ejected_open(
     let ticked_first = some(e) || ejects.iter().any(|l| some(l));
     if e["why"] != "arbiter"
         && !ticked_first
-        && l7r_records::features::tasks::all_ticked(ticks, &tasks, &key)
+        && karo_records::features::tasks::all_ticked(ticks, &tasks, &key)
     {
         return None;
     }
@@ -581,14 +581,14 @@ fn superseded(
 // held trees.
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
-    let _tips = l7r_os::ref_tips::Reading::begin(); // as [`open`]'s
+    let _tips = karo_os::ref_tips::Reading::begin(); // as [`open`]'s
     offer_in(held, &super::memo::reading(common))
 }
 
 // [`offer`] over the reading `read` a ranking shares ([`super::facts::Reads`]): its logs and its open repairs ([`open_read`]),
 // which the Stop's count of the runners' trees may have built already.
 #[must_use]
-pub(crate) fn offer_in(held: &[Tree], read: &l7r_lane::lane_wake::Reading) -> Offer {
+pub(crate) fn offer_in(held: &[Tree], read: &karo_lane::lane_wake::Reading) -> Offer {
     let mut o = Offer::default();
     let common = read.common();
     let open = open_read(read).to_vec();
@@ -612,7 +612,7 @@ pub(crate) fn offer_in(held: &[Tree], read: &l7r_lane::lane_wake::Reading) -> Of
             Some(w.to_owned())
         } else if let Some(w) = aside.why(&r) {
             Some(w)
-        } else if l7r_lane_facts::builder_brief::KINDS.contains(&r.brief_kind()) {
+        } else if karo_lane_facts::builder_brief::KINDS.contains(&r.brief_kind()) {
             // a `with` entry waits on its revert on `develop`, an unmerged snapshot on an open taking; one whose handout would
             // apply nothing is passed over naming `make repair-moot`
             staged::waits(&known, &r, open_read(read)).or_else(|| staged::empty_apply(common, &r))

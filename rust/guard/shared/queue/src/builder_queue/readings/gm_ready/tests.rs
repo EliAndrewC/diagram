@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::{ready_for_gm, Ready};
-use l7r_base::state::field;
+use karo_base::state::field;
 
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM. The list names it once its landing clause is met, the open
 // question holding it alone; not while its wait is open, not a named task with no clause, not one no question names, not after
@@ -11,8 +11,8 @@ use l7r_base::state::field;
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new("queue-gm-ready");
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("queue-gm-ready");
     let f = d.join("specs/open/features/385-x");
     std::fs::create_dir_all(&f).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/386-none")).unwrap();
@@ -24,9 +24,9 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     let decision = json!({"kind": "decision", "status": "kept", "question": "T43 T46"});
     let log = format!("{decision}\n{question}\n");
     std::fs::write(f.join("gm-review.jsonl"), &log).unwrap();
-    l7r_os::testkit::tasks::put(&f, tasks(" "));
+    karo_os::testkit::tasks::put(&f, tasks(" "));
     assert_eq!(ready_for_gm(&d).unwrap(), Vec::new());
-    l7r_os::testkit::tasks::put(&f, tasks("x"));
+    karo_os::testkit::tasks::put(&f, tasks("x"));
     let want = Ready {
         feature: "385".to_owned(),
         id: "T43".to_owned(),
@@ -40,7 +40,7 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     std::fs::remove_file(&spec).unwrap();
     assert_eq!(ready_for_gm(&d).unwrap().len(), 1);
     let common = d.join(".git");
-    l7r_records::gm_questions::close(&common, "385#1", "answered", &[], "t").unwrap();
+    karo_records::gm_questions::close(&common, "385#1", "answered", &[], "t").unwrap();
     assert_eq!(ready_for_gm(&d).unwrap(), Vec::new());
 }
 
@@ -49,32 +49,32 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
 // Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
 #[test]
 fn a_gm_held_task_waiting_a_day_after_a_landing_is_his_when_the_day_ends() {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new("queue-gm-ready-day");
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("queue-gm-ready-day");
     let f = d.join("specs/open/features/385-x");
     std::fs::create_dir_all(&f).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let question =
         json!({"kind": "question", "status": "kept", "question": "385 T43 is his", "source": "x"});
     std::fs::write(f.join("gm-review.jsonl"), format!("{question}\n")).unwrap();
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &f,
         "- [x] T42 lists\n- [ ] T43 (waits: a full day after T42 lands) his review\n",
     );
-    l7r_text::env::set("L7R_EVENTS_DIR", d.join("events"));
-    let log = l7r_text::layout::log_path(&d, "385-x");
+    karo_text::env::set("KARO_EVENTS_DIR", d.join("events"));
+    let log = karo_text::layout::log_path(&d, "385-x");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let land = json!({"src": "land", "step": "end", "landed": true, "tasks": ["T42"], "t1": "2026-11-21T10:00:00Z"});
     std::fs::write(&log, format!("{land}\n")).unwrap();
     let ready_at = |now: &str| {
-        l7r_text::env::set("L7R_WAITS_NOW", now);
+        karo_text::env::set("KARO_WAITS_NOW", now);
         let ready = ready_for_gm(&d).unwrap();
         ready.into_iter().map(|r| r.id).collect::<Vec<_>>()
     };
     let within = ready_at("2026-11-22T09:59:00Z");
     let over = ready_at("2026-11-22T10:01:00Z");
-    l7r_text::env::unset("L7R_WAITS_NOW");
-    l7r_text::env::unset("L7R_EVENTS_DIR");
+    karo_text::env::unset("KARO_WAITS_NOW");
+    karo_text::env::unset("KARO_EVENTS_DIR");
     assert_eq!(within, Vec::<String>::new());
     assert_eq!(over, ["T43"]);
 }

@@ -8,24 +8,24 @@
 // its verdict ([`typed::typed`]).
 //
 // ```text
-// l7r-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
-// l7r-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
-// l7r-guard messages owed <corpus dir> <record> <bundles dir> <tree>   the same, written to `<bundles dir>/<tree>/<guard|all>/MANIFEST.md`
+// karo-guard messages check <corpus dir> <record>            exit 1 naming each message unreviewed or over its budget, with the fix
+// karo-guard messages owed <corpus dir> <record> <bundle>    the unreviewed messages, one unit each, written for message-check
+// karo-guard messages owed <corpus dir> <record> <bundles dir> <tree>   the same, written to `<bundles dir>/<tree>/<guard|all>/MANIFEST.md`
 //                                         (each tree's and suite's own; `make guard-messages BUNDLE=1`)
 //                                         (check, owed and prune take `--only=<guard>` last: that guard's worst cases alone)
-// l7r-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
+// karo-guard messages verdict <corpus dir> <record> <key> <PASS|FAIL|BREVITY:<failed key>> <by> [<over>]   a review's verdict by its key
 //                                         (BREVITY:<failed key>: a second review failing on brevity alone, <failed key> the failed wording
 //                                         this text replaced - the text stands); a key the store lacks is looked up in the clone's
 //                                         keyed renderings too
-// l7r-guard messages verdict <corpus dir> <record> <key> BASELINE <why>   a wording newly rendered left unreviewed, <why> its measured
+// karo-guard messages verdict <corpus dir> <record> <key> BASELINE <why>   a wording newly rendered left unreviewed, <why> its measured
 //                                         characters a session, too few to repay a review ([`baselined`])
-// l7r-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
-// l7r-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
-// l7r-guard messages prune <corpus dir> <record> [<kept dir>] [--only=<guard>]   the recorded wordings no suite renders now dropped,
+// karo-guard messages baseline <corpus dir> <record> <why>   the first record: every message rendered, BASELINE, unreviewed
+// karo-guard messages rehead <corpus dir> <record>           every stored head written again, its paths masked; no other column moves
+// karo-guard messages prune <corpus dir> <record> [<kept dir>] [--only=<guard>]   the recorded wordings no suite renders now dropped,
 //                                         of a guard the store holds, once it owes nothing (`check` names them); a wording
 //                                         <kept dir> renders is kept, never owed (another suite's rendering, at no key of this
 //                                         tree's content)
-// l7r-guard messages store|gather ...                       the tree's own store of renderings, and its filling: [`store`]
+// karo-guard messages store|gather ...                       the tree's own store of renderings, and its filling: [`store`]
 // ```
 //
 // The corpus directory is the tree's own store, never one that the clone's worktrees share: [`store`].
@@ -38,8 +38,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::sha256;
-use l7r_hooks::protocol::Reply;
+use karo_base::sha256;
+use karo_hooks::protocol::Reply;
 
 // The budgets, in characters, a GUESS: a notice is read on the call it rides, often every call, a refusal or a block once a fix. Each
 // is the longest wording the suites rendered when it was set, rounded up: 838 characters for a notice, 1,777 for a refusal. The 90th
@@ -99,14 +99,14 @@ struct Masks {
 
 impl Masks {
     fn new() -> Self {
-        let b = |p: &str| l7r_text::regex::build(p).expect("a fixed pattern");
+        let b = |p: &str| karo_text::regex::build(p).expect("a fixed pattern");
         Self {
             ansi: b(r"\x1b\[[0-9;]*m"),
             path: b(r"(?<![\w.])(?:~|\.{1,2})?/(?:[\w.@+~-]+/)*[\w.@+~-]+/?"),
             hex: b(r"\b[0-9a-f]{7,}\b"),
             digits: b(r"\d+"),
             space: b(r"\s+"),
-            // a relative path (`research/questions/`, `lNr/diagram/m.py`), which the wording leaves, since a key stands on it; one
+            // a relative path (`research/questions/`, `lNr/karo/m.py`), which the wording leaves, since a key stands on it; one
             // with a lowercase letter, so `N/N` and `PASS/FAIL` stay words
             relative: b(
                 r"(?<![\w.@+~*$/<>-])(?=[\w.@+~*$/-]*[a-z])[\w.@+~*$-]+/(?:[\w.@+~*$-]+/)*[\w.@+~*$-]*",
@@ -252,7 +252,7 @@ fn head(masks: &Masks, text: &str) -> String {
 }
 
 const CUT: &str = "shorten it - keep its fix command and escape in full; a list gives its first few items and `and N more: \
-<the command that prints them all>` (l7r_base::listed)";
+<the command that prints them all>` (karo_base::listed)";
 
 // Whether a review of `m` is a second on its subject: `first`, the key of the wording `m` replaced, is a FAIL of the same guard and
 // kind that nothing renders now and no other second review has named. It gives that FAIL's `by`. A second review that fails on brevity
@@ -510,7 +510,7 @@ pub fn cli(args: &[String]) -> Reply {
     let usage = || {
         reply(
             String::new(),
-            "usage: l7r-guard messages check|owed|verdict|baseline|rehead|prune <corpus dir> <record> ... | store <dir> | gather <rendered dir> <tree store> <list>\n"
+            "usage: karo-guard messages check|owed|verdict|baseline|rehead|prune <corpus dir> <record> ... | store <dir> | gather <rendered dir> <tree store> <list>\n"
                 .to_owned(),
             64,
         )
@@ -702,7 +702,7 @@ fn worst_cases(record: &Path) -> Result<BTreeMap<String, Message>, String> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let top = l7r_check_rounds::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
+    let top = karo_check_rounds::checks::git_stdout(at, &["rev-parse", "--show-toplevel"]);
     if top.is_empty() {
         return Ok(BTreeMap::new());
     }

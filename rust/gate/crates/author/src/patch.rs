@@ -1,4 +1,4 @@
-// `l7r-gate patch <file>`: anchored edits to one file, each edit its own write. On stdin, a JSON list of `[anchor, replacement]`
+// `karo-gate patch <file>`: anchored edits to one file, each edit its own write. On stdin, a JSON list of `[anchor, replacement]`
 // pairs or of `{"anchor": ..., "replacement": ...}` objects; `--selftest` runs its own cases.
 //
 // `Edit` stays the default (docs/process/efficiency-tooling.md). This is for a sweep that must be scripted, the same mechanical
@@ -17,15 +17,15 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::Reply;
-use l7r_text::py_text::{is_space, repr, split, SPACE_CLASS};
-use l7r_text::pyjson::py_str;
+use karo_gate_core::Reply;
+use karo_text::py_text::{is_space, repr, split, SPACE_CLASS};
+use karo_text::pyjson::py_str;
 use serde_json::Value;
 
 use crate::{raised, read_strict, reply};
 
 static INDENT: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r"^[ \t]*").unwrap_or_else(|e| unreachable!("{e}")));
+    LazyLock::new(|| karo_text::regex::build(r"^[ \t]*").unwrap_or_else(|e| unreachable!("{e}")));
 
 // `anchor` as a pattern in which any run of whitespace matches any other run. A line wrap is whitespace, so an anchor copied from
 // rendered prose matches the file's own wrapped copy of it; every other character is escaped, so `(`, `*` or `.` match literally.
@@ -35,7 +35,7 @@ fn anchor_regex(anchor: &str) -> Regex {
         .map(|w| fancy_regex::escape(w).into_owned())
         .collect();
     // every word is escaped, so the pattern always compiles
-    l7r_text::regex::build(&words.join(&format!("[{SPACE_CLASS}]+")))
+    karo_text::regex::build(&words.join(&format!("[{SPACE_CLASS}]+")))
         .unwrap_or_else(|e| unreachable!("{e}"))
 }
 
@@ -230,7 +230,7 @@ fn selftest(dir: &Path) -> Result<(), String> {
     Ok(())
 }
 
-// `l7r-gate patch <file>` with the edits on `stdin`, or `--selftest` in `scratch`.
+// `karo-gate patch <file>` with the edits on `stdin`, or `--selftest` in `scratch`.
 #[must_use]
 pub fn cli(args: &[String], stdin: &mut dyn std::io::Read, scratch: &Path) -> Reply {
     if args.iter().any(|a| a == "--selftest") {
@@ -242,7 +242,7 @@ pub fn cli(args: &[String], stdin: &mut dyn std::io::Read, scratch: &Path) -> Re
     if args.len() != 1 {
         return reply(
             String::new(),
-            "usage: l7r-gate patch <file>   # on stdin, a JSON list of [anchor, replacement] pairs (or of {\"anchor\": ..., \"replacement\": ...} objects)\n".to_owned(),
+            "usage: karo-gate patch <file>   # on stdin, a JSON list of [anchor, replacement] pairs (or of {\"anchor\": ..., \"replacement\": ...} objects)\n".to_owned(),
             2,
         );
     }

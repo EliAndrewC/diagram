@@ -13,9 +13,9 @@
 // - any, where that builder was the run list's and has ended: nobody is left to hand its work in or let it go, and the refusal would hold
 //   the repair until someone freed the tree by hand.
 
-use l7r_gate_core::Reply;
-use l7r_queue::handout::idle;
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_queue::handout::idle;
+use karo_text::builder_pool;
 
 use crate::run_held;
 

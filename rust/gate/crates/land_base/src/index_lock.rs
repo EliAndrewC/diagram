@@ -18,7 +18,7 @@ const TRIES_IN_TESTS: u32 = 3;
 pub fn past_lock(
     run: impl Fn() -> Result<std::process::Output, String>,
 ) -> Result<(i32, String, String), String> {
-    let tries = if l7r_gate_core::program::real() {
+    let tries = if karo_gate_core::program::real() {
         INDEX_LOCK_TRIES
     } else {
         TRIES_IN_TESTS

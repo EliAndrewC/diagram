@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{commands, given, owner, since, still, STILL_S};
@@ -31,7 +31,7 @@ impl World {
     fn new(tag: &str) -> Self {
         let t = TempDir::new(tag);
         let common = t.path().join("m/.git");
-        std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+        std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
         let output = t.path().join("s/tasks/bhung.output");
         std::fs::create_dir_all(output.parent().unwrap()).unwrap();
         std::fs::write(&output, "").unwrap();
@@ -214,7 +214,7 @@ fn the_owner_is_the_agent_named_else_the_session() {
 fn the_command_is_read_out_of_its_wrapper_and_cut() {
     assert_eq!(given("x && eval ls < /dev/null && pwd"), "ls");
     assert_eq!(given("make land"), "make land");
-    let led = "x && eval 'export PATH=\"/l:$PATH\" L7R_LAST_RUN=toolu_1; make land; ls' < /dev/null && pwd";
+    let led = "x && eval 'export PATH=\"/l:$PATH\" KARO_LAST_RUN=toolu_1; make land; ls' < /dev/null && pwd";
     assert_eq!(given(led), "make land; ls");
     let long = given(&"a ".repeat(200));
     assert!(long.ends_with("...") && long.chars().count() == 163);

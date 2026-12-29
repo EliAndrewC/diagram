@@ -13,19 +13,19 @@
 // whether the session is idle or not: a busy session's next prompt reads the same lines and moves the same mark, so a wake held
 // back could be lost.
 //
-// - Each start, wake and stop is one line of `l7r-lane/watchdog.jsonl`. `make watchdog-report` ([`judge`]) reads them for the
+// - Each start, wake and stop is one line of `karo-lane/watchdog.jsonl`. `make watchdog-report` ([`judge`]) reads them for the
 //   share of wakes that the session acted on within [`ACT_S`], so that the knobs can be set from figures.
 // - A session that is rightly idle says why with `make watchdog-stop REASON=`, and the running watchdog ends at its next poll.
-//   After a wake or a death, the `Watchdog` entry of the session's `Stop` (`l7r-guard --watchdog-start`) starts it again.
+//   After a wake or a death, the `Watchdog` entry of the session's `Stop` (`karo-guard --watchdog-start`) starts it again.
 // - A held tree with nothing left in it, whose builder ended with its report written or whose repair is closed, is freed by the
 //   watch itself, which then goes on ([`heal`]).
 // - A finding whose only answer is a filing is left for promotion's runner to file, and the watch goes on ([`filing`]).
 // - A finding that asks nothing of the session is logged alone, and news for the GM that stops no work waits ([`kept`]).
 // - What would wake the session goes to a helper first, and wakes it only with news, what it alone can do, or no answer ([`desk`]).
-// - One runs for a clone: its lock ([`l7r_lane::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle Stop reads the
+// - One runs for a clone: its lock ([`karo_lane::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle Stop reads the
 //   lock as a sign that something will wake the session.
 //
-// While no session's own watchdog runs, the stall watchdog starts a stand-in (`l7r_lane::lane_wake::watchdog`,
+// While no session's own watchdog runs, the stall watchdog starts a stand-in (`karo_lane::lane_wake::watchdog`,
 // [`Watch::unattended`]). It has no session to wake, so it takes no lane line and asks only what stands past its bound
 // ([`find::standing`]). It writes each finding as an `owed` line of the lane's log and watches on, until a session's own watchdog
 // asks for its lock ([`take`]).
@@ -33,9 +33,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_lane_base::program::RUNNING;
-use l7r_lane::lane_wake::watchdog as state;
+use karo_gate_core::Reply;
+use karo_gate_lane_base::program::RUNNING;
+use karo_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
 use crate::dispatch::run::refused;
@@ -119,7 +119,7 @@ pub struct Watch<'a> {
 
 // The clone's event logs' directory: where the coordinator's tree writes them (`event_log_hooks::log_path`).
 fn events_dir(common: &Path) -> std::path::PathBuf {
-    let log = l7r_text::layout::log_path(&crate::git::pool_tree(common), "");
+    let log = karo_text::layout::log_path(&crate::git::pool_tree(common), "");
     log.parent().unwrap_or(common).to_path_buf()
 }
 
@@ -130,7 +130,7 @@ pub fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    l7r_lane::owed_due::stamp(t as u64)
+    karo_lane::owed_due::stamp(t as u64)
 }
 
 // The reason of a stop recorded at or after `since`, where one is.
@@ -158,7 +158,7 @@ fn hand_on(common: &Path, now: f64, found: &[Finding]) -> Result<(), String> {
     )?;
     for f in found {
         let line = format!("lane: {}", f.line);
-        l7r_lane::lane_log::write::append(common, &stamp(now), "owed", &json!({"line": line}))?;
+        karo_lane::lane_log::write::append(common, &stamp(now), "owed", &json!({"line": line}))?;
     }
     Ok(())
 }
@@ -339,7 +339,7 @@ fn lane_stalls(
 ) -> Vec<Finding> {
     let log = lines(common);
     let mut found = stall::stalls(&stall::read(common, at, bounds.queued_s), &log, at, bounds);
-    let attempts = l7r_text::names::lane_dir(common).join(crate::ask::ATTEMPTS);
+    let attempts = karo_text::names::lane_dir(common).join(crate::ask::ATTEMPTS);
     // a knob that is no number is the default
     let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
@@ -379,7 +379,7 @@ fn lane_stalls(
 // The watchdog's log could not be written.
 // PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned
 fn unowned(common: &Path, now: f64, got: Vec<String>) -> Result<Vec<String>, String> {
-    let red = |l: &String| l.contains(l7r_lane::lane_log::promotion::UNNAMED);
+    let red = |l: &String| l.contains(karo_lane::lane_log::promotion::UNNAMED);
     if !got.iter().any(red) || !progress::stuck::given(common) {
         return Ok(got);
     }
@@ -421,7 +421,7 @@ fn whole(
     since: f64,
 ) -> Option<progress::Whole> {
     let builds = twice::live::builds(&events_dir(common), since - twice::live::DAY_S);
-    let tree = l7r_text::layout::Layout::from_common(common).role_tree(tier.tree);
+    let tree = karo_text::layout::Layout::from_common(common).role_tree(tier.tree);
     let runs = twice::runs(&builds);
     let (key, own) = runs
         .iter()
@@ -456,7 +456,7 @@ fn line_faults(
     for l in line::noted(&why).into_iter().chain(changed) {
         // a line that cannot be written is let go: the wait it tells of owes nothing
         let told = json!({"line": l, "info": true});
-        let _ = l7r_lane::lane_log::write::append(common, &stamp(at), "owed", &told);
+        let _ = karo_lane::lane_log::write::append(common, &stamp(at), "owed", &told);
     }
     record.write(common);
     left.into_iter().chain(gone).collect()
@@ -466,14 +466,14 @@ fn line_faults(
 // refusal where another watch holds it. A session's own that finds the stand-in holding it asks for it and waits up to `wait`
 // seconds.
 fn take(common: &Path, unattended: bool, wait: f64) -> Result<std::fs::File, Reply> {
-    let lock = l7r_text::names::lane_dir(common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
+    let lock = karo_text::names::lane_dir(common).join(karo_lane::lane_wake::WATCHDOG_LOCK);
     let failed = |e: String| reply(String::new(), format!("{e}\n"), 1);
-    let mut got = l7r_os::tool::flock_within(&lock, 0.0);
+    let mut got = karo_os::tool::flock_within(&lock, 0.0);
     if matches!(got, Ok(None)) && !unattended && state::unattended(common) {
         let now = real::now();
         let ask = json!({"utc": stamp(now), "t": now, "event": state::ATTEND});
         record(common, &ask).map_err(failed)?;
-        got = l7r_os::tool::flock_within(&lock, wait);
+        got = karo_os::tool::flock_within(&lock, wait);
     }
     match got {
         Ok(Some(f)) => Ok(f),
@@ -561,7 +561,7 @@ impl Knobs {
     }
 }
 
-// `l7r-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
+// `karo-gate lane watchdog` (`make watchdog`): the watch over `common` with the live readers, under its lock - a second refused
 // (exit 2), a knob that is no number refused (exit 2), a line it could not write an error (exit 1); its lines printed, exit 0.
 // The reads that take memory are asked through `ask`, each of a short-lived child ([`apart::child`]).
 #[must_use]
@@ -592,7 +592,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
         due: &|| asked.due(),
         free_pick: &|| asked.findings(apart::PICK).pop(),
         dispatch: &|| asked.dispatch(),
-        open: &|| l7r_lane::owed_due::open_ids(common),
+        open: &|| karo_lane::owed_due::open_ids(common),
         busy: &|| live.busy(),
         orphans: &|| live.orphans(now(), k.orphan_s, proc.as_path()),
         state: &|t| orphan::state(common, t),
@@ -614,7 +614,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
             hooks::found(&places, now(), k.hook_s)
         },
         idle: &|| asked.findings(apart::IDLE).pop(),
-        held: &|tier| l7r_lane::deliberate::held(common, tier),
+        held: &|tier| karo_lane::deliberate::held(common, tier),
         stalls: &|| asked.findings(apart::STALLS),
     };
     let got = watched(env, &k, (&live, &readers, &asked), unattended);
@@ -656,7 +656,7 @@ fn watched(
             now: &now,
             sleep: &|s| {
                 // it lives for days, so what each poll freed goes back, however little
-                l7r_os::arena::trim();
+                karo_os::arena::trim();
                 real::sleep(s);
             },
             find: &|| {
@@ -687,7 +687,7 @@ fn watched(
                 if unattended {
                     return Ok(None);
                 }
-                l7r_lane::quiet_job::fallen(common, proc.as_path(), &stamp(now()))?;
+                karo_lane::quiet_job::fallen(common, proc.as_path(), &stamp(now()))?;
                 waiter.borrow_mut().step(wait)
             },
             heal: &|| {
@@ -712,10 +712,10 @@ fn watched(
 // Frees the held tree `t`, as `make builder-tree-release T=<its tasks> F=<its feature>` does, from `common`'s coordinator tree
 // ([`heal`]).
 #[must_use]
-pub fn release(common: &Path, t: &l7r_text::builder_pool::Tree) -> Reply {
+pub fn release(common: &Path, t: &karo_text::builder_pool::Tree) -> Reply {
     let args = ["release".to_owned(), t.tasks.join(","), t.feature.clone()];
-    let coordinator = l7r_text::layout::Layout::from_common(common).coordinator();
-    l7r_gate_task_tree::builder_tree::cli(&args, &coordinator)
+    let coordinator = karo_text::layout::Layout::from_common(common).coordinator();
+    karo_gate_task_tree::builder_tree::cli(&args, &coordinator)
 }
 
 // A watch's or a report's lines printed, exit 0; its error, exit 1.
@@ -732,7 +732,7 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
     }
 }
 
-// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON= [FOR=<minutes>] [WORDS=<the GM's>]`): records at `now` the session's reason for being idle,
+// `karo-gate lane watchdog stop` (`make watchdog-stop REASON= [FOR=<minutes>] [WORDS=<the GM's>]`): records at `now` the session's reason for being idle,
 // on which a running watchdog ends at its next poll, and till when its guard is quiet about it. A reason of fewer than two words, or
 // minutes that are none or past the most a stop may name, is refused (exit 2). Its last line says what happens next, since a stop
 // made to take up new code was once left standing. The GM's `words` make it stand past its time while the scheduler is off; while it is
@@ -748,7 +748,7 @@ pub fn stop(
 ) -> Reply {
     use state::guard::{AGAIN_S, GM, QUIET_MIN, QUIET_MOST_MIN};
     let why = reason.unwrap_or_default().trim();
-    if !l7r_base::escape::enough(why) {
+    if !karo_base::escape::enough(why) {
         let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\" [FOR=<minutes>]\n";
         return reply(String::new(), said.to_owned(), 2);
     }
@@ -759,7 +759,7 @@ pub fn stop(
         return reply(String::new(), said, 2);
     };
     let words = words.map(str::trim).filter(|w| !w.is_empty());
-    if words.is_some() && l7r_lane::tiers::run_dispatches(common) {
+    if words.is_some() && karo_lane::tiers::run_dispatches(common) {
         let said = "watchdog: WORDS= is for a stop while the GM has the scheduler off, and it is on: give FOR=<minutes> alone\n";
         return reply(String::new(), said.to_owned(), 2);
     }
@@ -786,14 +786,14 @@ pub fn stop(
     }))
 }
 
-// `l7r-gate lane watchdog report` (`make watchdog-report [SINCE=<utc>]`): [`judge::report`] over the log at `now`, the window its knob's; a
+// `karo-gate lane watchdog report` (`make watchdog-report [SINCE=<utc>]`): [`judge::report`] over the log at `now`, the window its knob's; a
 // `SINCE` that is no time is refused (exit 2).
 #[must_use]
 pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
     let from = env("SINCE").filter(|s| !s.trim().is_empty());
     let Some(since) = from
         .as_ref()
-        .map_or(Some(0.0), |s| l7r_os::iso::parse(s.trim()))
+        .map_or(Some(0.0), |s| karo_os::iso::parse(s.trim()))
     else {
         let said = "watchdog: SINCE= is no time: give it as 2026-12-28T12:00:00Z\n";
         return reply(String::new(), said.to_owned(), 2);
@@ -807,13 +807,13 @@ pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64)
     }
 }
 
-// `l7r-gate lane watchdog slow-run` (`make slow-run`): a flagged run's figures, its answer or its mark ([`flag::figures::cli`]).
+// `karo-gate lane watchdog slow-run` (`make slow-run`): a flagged run's figures, its answer or its mark ([`flag::figures::cli`]).
 #[must_use]
 pub fn slow_run_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
     flag::figures::cli(common, &events_dir(common), env, now)
 }
 
-// `l7r-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the coordinating session's turns, a row a day ([`turns::cli`]).
+// `karo-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the coordinating session's turns, a row a day ([`turns::cli`]).
 #[must_use]
 pub fn turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let transcript = own_transcript(env);
@@ -826,7 +826,7 @@ pub fn turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     )
 }
 
-// `l7r-gate lane watchdog screen-turns` (`make screen-turns SINCE= [UNTIL=]`): the turns that drew a line on the GM's screen
+// `karo-gate lane watchdog screen-turns` (`make screen-turns SINCE= [UNTIL=]`): the turns that drew a line on the GM's screen
 // ([`turns::screen`]).
 #[must_use]
 pub fn screen_turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
@@ -834,7 +834,7 @@ pub fn screen_turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now
     turns::screen::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
-// `l7r-gate lane watchdog passed-over` (`make passed-over SINCE= [UNTIL=]`): the tasks started before a weightier one
+// `karo-gate lane watchdog passed-over` (`make passed-over SINCE= [UNTIL=]`): the tasks started before a weightier one
 // ([`crate::passed_over`]).
 #[must_use]
 pub fn passed_over_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
@@ -842,7 +842,7 @@ pub fn passed_over_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now:
     crate::passed_over::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
-// `l7r-gate lane watchdog screen-drawn` (`make screen-drawn SINCE= [UNTIL=]`): everything drawn that the GM did not ask for
+// `karo-gate lane watchdog screen-drawn` (`make screen-drawn SINCE= [UNTIL=]`): everything drawn that the GM did not ask for
 // ([`turns::drawn`]).
 #[must_use]
 pub fn screen_drawn_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {

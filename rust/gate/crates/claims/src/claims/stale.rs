@@ -20,8 +20,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::py_text::{collapse, strip};
-use l7r_text::pyjson::py_float;
+use karo_text::py_text::{collapse, strip};
+use karo_text::pyjson::py_float;
 
 use super::units::{items, walked};
 use crate::record::re;
@@ -45,7 +45,7 @@ pub type Page = (String, String, String);
 // Where a read fails: the error says which and why.
 pub fn stale(root: &Path) -> Result<Vec<String>, Fail> {
     // at a hand-in, the base it names: the old figure is that base's, not the one another staged batch changed below it
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     let base = strip(&base);
     if base.is_empty() {
         return Ok(Vec::new());

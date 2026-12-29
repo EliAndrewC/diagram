@@ -55,7 +55,7 @@ figure is measured and its known limits, by its path (479 T35, plan D30):
    requirement>" VALUE="<the planted value>"` copies the run's `author.md` and `figures.md` into a run of its own, named by a
    date as any run is (the first day before the copied run's that no run holds, which the seed prints), and there sets the
    item's `figure:` (and the same value in its entry's quoted output) to `VALUE`, chosen so the item no longer meets its
-   requirement. Which run is seeded is told by its key, `<git common dir>/l7r-seeds/<IDENT>/<run>.json` (`item`, `figure`,
+   requirement. Which run is seeded is told by its key, `<git common dir>/karo-seeds/<IDENT>/<run>.json` (`item`, `figure`,
    `measured`, `planted`, `expected` `NOT MET`, `from`), outside every tree, bundle and commit: nothing in the run, its path,
    its bundle or the default bundle directory's name tells the assessor a flaw was planted, so tell it nothing either. The seed
    also lists the run in `docs/process/seeded-runs.txt`, committed, by its path's git blob id alone (no path, date or item), so
@@ -77,13 +77,13 @@ The agents (479 T10, plan D18): `process-measurer` (Sonnet at medium, a GUESS) i
 `assessor.md` on those figures alone, never measuring, and rules a dispute's rounds. The audit entry is
 `docs/process/audits/process-self-assessment-agents.md`.
 
-The bundle and the close read the latest run, or `DATE=`; a bundle is written under `l7r-self-assessment/<IDENT>-<date>-<role>/`
+The bundle and the close read the latest run, or `DATE=`; a bundle is written under `karo-self-assessment/<IDENT>-<date>-<role>/`
 of the git common directory, or `OUT=`. Under the open question, each list item or paragraph is one answer; an answer reading
 `none` or `nothing` proposes no item.
 
 ## The checker and what is owed
 
-`l7r-gate check process-idents [ROOT]` runs in `make quick` and in the push's table. It refuses:
+`karo-gate check process-idents [ROOT]` runs in `make quick` and in the push's table. It refuses:
 
 - an incomplete directory or a malformed `ident.json`, as above;
 - a citation naming a word not of an ident's form, other than GUESS and NONE;
@@ -104,7 +104,7 @@ What is OWED is listed and never refused:
 Asked `--of <IDENT>`, as a close-out does between its rounds, or `--of-whole <IDENT>`, as it does once before its filing, it refuses that
 ident's problems and those of a file changed here, and prints any other as passed over (500 T46, `of_ident.rs`).
 
-Handed a base (`L7R_DELTA_BASE`, as a filing's and a hand-in's checks are) or asked `--delta`, where every changed file is under
+Handed a base (`KARO_DELTA_BASE`, as a filing's and a hand-in's checks are) or asked `--delta`, where every changed file is under
 `specs/`, it reads the ticked task lines alone and no other file of the tree, since nothing else it judges is read from there; an
 added or deleted path an ident's files name, or a `self-assessment.md`, still asks the whole check (511 T26, `specs_alone.rs`).
 
@@ -159,7 +159,7 @@ and white space collapsed; 479 T25), not by line. A listed setting passes. The l
 
 - a line the merge base's copy lacks is refused, but where its setting stood uncited in the base's own tree, file, name and initializer
   alike, as read now: the reader catching up (479 T22, a function body's settings; T25, a whole initializer);
-- a line whose setting now cites, or is gone or changed, is refused until `scripts/gates/l7r-gate.sh check process-idents --prune`
+- a line whose setting now cites, or is gone or changed, is refused until `scripts/gates/karo-gate.sh check process-idents --prune`
   drops it;
 - a changed initializer is a new key, so the changed setting owes its marker;
 - a listed setting moved to another file (same name and initializer) or renamed in its file (same initializer) is carried by its

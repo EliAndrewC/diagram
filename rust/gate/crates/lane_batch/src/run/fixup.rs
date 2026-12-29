@@ -6,12 +6,12 @@
 // The wait ([`owed`], asked of every red, after `flaky` has run again the suites of a red in the hook suites alone):
 //
 // - The lane's tree's HEAD, the batch as carried (every change of the set on the base the lane carried them onto), is kept at
-//   `refs/l7r/batch/<id>` ([`REF`]).
+//   `refs/karo/batch/<id>` ([`REF`]).
 // - One entry of `repairs.jsonl` stands for the whole batch: kind and `why` `fixup`, `tasks` every task of the set, `units` the
 //   reds, `attempt` the attempt's file. Its `ejected` is empty, so a resumed batch files it once (`repairs::file`).
 // - One `fixup` line (`n`, `repair`, `base`, `ref`, `units`, `carried`) makes the batch read as awaiting its fix-up
-//   (`l7r_lane::lane_log::BatchState::Fixing`).
-// - One `owed` line holds the command that briefs the builder, in the queue's own wording (`l7r_queue::builder_queue::repairs`).
+//   (`karo_lane::lane_log::BatchState::Fixing`).
+// - One `owed` line holds the command that briefs the builder, in the queue's own wording (`karo_queue::builder_queue::repairs`).
 //   The runner starts the builder itself where the `lane-dispatch` setting is `runner`, else the line wakes the session. None is
 //   written where the lane's own lint fixes are the whole fix-up ([`head`]). The builder's tree is handed out at the ref, and its
 //   hand-in moves the ref onto its one commit (the hand-in crate's `hand_in/fixup.rs`).
@@ -93,7 +93,7 @@ pub use crate::batch_ref::{holds, REF};
 // The fix-up entry's kind and `why`.
 pub const KIND: &str = "fixup";
 // The fix-up entry's key that holds its first-pass rows whole, as the queue's reader takes it.
-const REFUSED: &str = l7r_queue::builder_queue::repairs::REFUSED;
+const REFUSED: &str = karo_queue::builder_queue::repairs::REFUSED;
 // The reds the `owed` line names before "(+k more)", so that the line `make lane-wait` prints stays one line. A GUESS knob, for
 // reading alone.
 const NAMED: usize = 5;
@@ -267,7 +267,7 @@ pub fn ended(l: &Lane, id: &str) {
         let _ = l.append("owed", &json!({"batch": id, "line": words}));
     }
     let _ = git(l.common, &["update-ref", "-d", &format!("{REF}{id}")]);
-    let lint = l7r_queue::builder_queue::repairs::linted::KEPT;
+    let lint = karo_queue::builder_queue::repairs::linted::KEPT;
     let _ = git(l.common, &["update-ref", "-d", &format!("{lint}{id}")]);
 }
 
@@ -347,7 +347,7 @@ impl Fix {
         let before = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
         let arg = format!("COMMIT={commit}");
         let mut carry = in_tree(tree, &["--no-print-directory", "carry", &arg], &[]);
-        let carry = l7r_os::spawn::output(&mut carry);
+        let carry = karo_os::spawn::output(&mut carry);
         let (code, out, err) = outcome(carry);
         let conflict = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
         let came = state::carried(code, &format!("{out}{err}"), &conflict);
@@ -456,13 +456,13 @@ fn ask(
         .into_iter()
         .filter(|(_, v)| !v.is_empty())
         .collect();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let r = repairs::file_with(l.common, &now, &entry, &keys)?;
     // every fix-up ended superseded since the last one asked is folded into this one, before its `fixup` line
     let folded = fold::fold(l, &r, id)?;
     let all = units_of(&entry_of(l, &r));
-    // the brief of its builder, as the queue offers the entry: `l7r_queue`'s reader, so there is one wording for both
-    let brief = l7r_queue::builder_queue::repairs::Repair {
+    // the brief of its builder, as the queue offers the entry: `karo_queue`'s reader, so there is one wording for both
+    let brief = karo_queue::builder_queue::repairs::Repair {
         id: r.clone(),
         key: entry
             .feature
@@ -563,7 +563,7 @@ fn owe_early(
 ) -> Result<(), String> {
     // the builder is started now for what a head start made in a tree of its own leaves ([`early`]'s doc)
     if let Some(lint) = beside {
-        let free = l7r_lane::tiers::runner_dispatches(l.common);
+        let free = karo_lane::tiers::runner_dispatches(l.common);
         // else held (`free` takes none whole), its line deferred below, as `free` says the knob is `runner`
         if let head::Head::Words(words) = head::beside(l, (id, r), (tree, lint), attempt, free)? {
             let line = format!("{line}{words}");
@@ -677,7 +677,7 @@ pub fn wake(
 // The command that briefs repair `r`'s builder, in the queue's own wording, from its entry as `repairs.jsonl` now holds it.
 pub fn brief_of(l: &Lane, r: &str) -> String {
     let entry = entry_of(l, r);
-    l7r_queue::builder_queue::repairs::Repair {
+    karo_queue::builder_queue::repairs::Repair {
         id: r.to_owned(),
         key: entry["feature"]
             .as_str()

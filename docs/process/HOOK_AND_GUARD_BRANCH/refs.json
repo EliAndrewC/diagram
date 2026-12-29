@@ -50,19 +50,19 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -70,43 +70,43 @@
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "citation": "#   PROCESS: HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "citation": "#   PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/hooks/l7r-kept.sh",
+      "file": "scripts/hooks/karo-kept.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -241,11 +241,11 @@
     "rust/maps/reviews/src/reviews/prereq/tests.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/gates/callgrind.sh",
-    "scripts/gates/l7r-gate.sh",
+    "scripts/gates/karo-gate.sh",
     "scripts/gates/last-run.sh",
-    "scripts/hooks/l7r-guard.sh",
-    "scripts/hooks/l7r-hook",
-    "scripts/hooks/l7r-kept.sh",
+    "scripts/hooks/karo-guard.sh",
+    "scripts/hooks/karo-hook",
+    "scripts/hooks/karo-kept.sh",
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-running.sh",
     "scripts/hooks/lib/tool-source.sh",
@@ -254,10 +254,10 @@
     "scripts/sync-with-main.sh",
     "scripts/take-tip.sh",
     "tests/hooks/sync-with-main-cases.sync.sh",
-    "tests/hooks/test-l7r-gate.17.sh",
-    "tests/hooks/test-l7r-gate.19.sh",
-    "tests/hooks/test-l7r-guard.sh",
-    "tests/hooks/test-l7r-hook.sh",
+    "tests/hooks/test-karo-gate.17.sh",
+    "tests/hooks/test-karo-gate.19.sh",
+    "tests/hooks/test-karo-guard.sh",
+    "tests/hooks/test-karo-hook.sh",
     "tests/hooks/test-makefile-layout.sh",
     "tests/hooks/test-one-build.sh",
     "tests/hooks/test-project-tools.sh"
@@ -269,7 +269,7 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/CLAUDE.md",
-      "name": "scripts/hooks/l7r-hook"
+      "name": "scripts/hooks/karo-hook"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
@@ -349,11 +349,11 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
-      "name": "scripts/hooks/l7r-hook"
+      "name": "scripts/hooks/karo-hook"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history/01.md",
@@ -457,7 +457,7 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -465,11 +465,11 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
-      "name": "scripts/hooks/l7r-hook"
+      "name": "scripts/hooks/karo-hook"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
@@ -561,7 +561,7 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
@@ -846,15 +846,15 @@
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -862,43 +862,43 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "rule": "HOOK_AND_GUARD_BRANCH.failed_build_falls_back"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
-      "file": "scripts/hooks/l7r-kept.sh",
+      "file": "scripts/hooks/karo-kept.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -946,27 +946,27 @@
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.19.sh",
+      "file": "tests/hooks/test-karo-gate.19.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {
-      "file": "tests/hooks/test-l7r-guard.sh",
+      "file": "tests/hooks/test-karo-guard.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
-      "file": "tests/hooks/test-l7r-hook.sh",
+      "file": "tests/hooks/test-karo-hook.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.crash_falls_back"
     },
     {
-      "file": "tests/hooks/test-l7r-hook.sh",
+      "file": "tests/hooks/test-karo-hook.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.over_bound_passes"
     },
     {
-      "file": "tests/hooks/test-l7r-hook.sh",
+      "file": "tests/hooks/test-karo-hook.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.running_build_named"
     },
     {

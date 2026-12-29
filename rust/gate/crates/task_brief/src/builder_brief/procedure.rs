@@ -6,14 +6,14 @@
 // THE OPENING CHECK runs before the tree is taken, so before any edit; a refusal names the task and what is wrong with it, with no
 // escape. For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 // directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN: that directory, each file citing `PROCESS: <IDENT>` and those
-// files' tests (`l7r_gate_comments::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`).
+// files' tests (`karo_gate_comments::ident_scope`), beside the conversion's own records (`karo_records::procedure::conversion_records`).
 // A diff reaching past the scope is the close-out's record's to refuse, which builds the same one at the diff's commit
 // (`procedure/close/scope.rs`). A lane repair's brief does not run the check again: it mends the change the first brief checked.
 //
 // The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
 // `agent-prefix-hooks` refuses a repeat of, and a second conversion's brief would repeat the whole file.
 //
-// THE ONE READER: the tag and the file are read by `l7r_records::procedure`, as `make task-add` and `make quick` read them, so a
+// THE ONE READER: the tag and the file are read by `karo_records::procedure`, as `make task-add` and `make quick` read them, so a
 // tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file `make quick` refuses are
 // refused here too. The file is read at the tree's base (`staging`'s where the repository has it), so by [`procedure::parse`] over that text rather
 // than [`procedure::find`], which reads the clone's own.
@@ -21,10 +21,10 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::iso_seconds;
-use l7r_gate_comments::ident_scope;
-use l7r_queue::builder_queue::policy::closing;
-use l7r_records::procedure::{self, close_out};
+use karo_check_rounds::checks::arbiter::iso_seconds;
+use karo_gate_comments::ident_scope;
+use karo_queue::builder_queue::policy::closing;
+use karo_records::procedure::{self, close_out};
 
 use super::STAGING;
 
@@ -157,7 +157,7 @@ pub struct Of<'a> {
     pub(super) key: &'a str,
     pub(super) kind: &'a str,
     pub(super) task: &'a str,
-    // The git common directory, where `l7r-process-format/<run>/` holds the process-format runs.
+    // The git common directory, where `karo-process-format/<run>/` holds the process-format runs.
     pub(super) common: &'a Path,
     // Where Claude Code keeps the sessions' transcripts, which say what bundles a process-format agent was sent on.
     pub(super) projects: &'a Path,
@@ -250,7 +250,7 @@ fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String>
     let (Some((feature, task)), [ident]) = (close_out::closes(line), &ids[..]) else {
         return Err(format!("{own}'s line names no one conversion (`the close-out of <feature> T<n>`, its ident in backticks)"));
     };
-    let text = l7r_queue::builder_queue::light::text(o.clone, &feature);
+    let text = karo_queue::builder_queue::light::text(o.clone, &feature);
     if !text
         .lines()
         .any(|l| l.starts_with(&format!("- [ ] {task} ")))
@@ -272,9 +272,9 @@ fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String>
     }
     // named with its own feature where its conversion's was at its task cap and it stands in the successor
     let other = Some(o.key).filter(|k| *k != feature);
-    let own = l7r_queue::builder_queue::policy::on_main::written(other, own);
+    let own = karo_queue::builder_queue::policy::on_main::written(other, own);
     let name = format!("{feature} {task}");
-    let briefs = l7r_lane::lane_log::kept::pool_lines(o.common, &["\"brief\""]);
+    let briefs = karo_lane::lane_log::kept::pool_lines(o.common, &["\"brief\""]);
     let at = briefs
         .iter()
         .rfind(|l| l["event"] == "brief" && l["detail"] == name.as_str())
@@ -340,7 +340,7 @@ const RULINGS: [&str; 3] = ["continue", "accept", "process-fault"];
 // A verdict passes as `make procedure-close` takes it (`close.rs`): the agent's reply counting `0 finding(s)` for the ident with no
 // rule ruled BROKEN, a third run's whose every finding is new ground, its fix committed ([`new_ground_stands`]), or a round
 // arbiter's ruling on the format trigger, saved as `<IDENT>-verdict.md` beside that ident's bundle in a run directory under
-// `l7r-process-format/`.
+// `karo-process-format/`.
 fn unformatted(o: &Of, line: &str) -> Option<String> {
     // the one ident `conversion` has already held the line to
     let id = *backticked(line).first()?;
@@ -349,7 +349,7 @@ fn unformatted(o: &Of, line: &str) -> Option<String> {
     if !o.first || !at("CLAUDE.md") || !at("why.md") || at("decision.md") {
         return None;
     }
-    let runs = o.common.join("l7r-process-format");
+    let runs = o.common.join("karo-process-format");
     let passed = std::fs::read_dir(&runs)
         .into_iter()
         .flatten()
@@ -364,11 +364,11 @@ fn unformatted(o: &Of, line: &str) -> Option<String> {
 
 // Where the close-out cycle saves each run's reply, `<FEATURE>-<TASK>-format<run>.md` (`.claude/workflows/close-out.js`), not
 // beside the bundle.
-const CLOSE_OUT: &str = "l7r-close-out";
+const CLOSE_OUT: &str = "karo-close-out";
 
 // Whether a file of the close-out's replies ([`CLOSE_OUT`]) is a process-format reply passing for `id`: its count line names the
 // ident with no finding and no rule is ruled BROKEN, or its new-ground findings' fix stands ([`new_ground_stands`]). A round
-// arbiter's ruling saved there names no ident, so it is none here; a ruling counts beside its bundle under `l7r-process-format/`.
+// arbiter's ruling saved there names no ident, so it is none here; a ruling counts beside its bundle under `karo-process-format/`.
 fn closed_out(o: &Of, id: &str) -> bool {
     std::fs::read_dir(o.common.join(CLOSE_OUT))
         .into_iter()
@@ -380,14 +380,14 @@ fn closed_out(o: &Of, id: &str) -> bool {
 }
 
 // Whether `text` is a process-format reply on `id` that the stopping rule ends by `new_ground_fixed` with its fix standing: a third
-// run or later on the ident's newest bundle, every finding new ground (`l7r_gate_plan_procedure::procedure::new_ground_run`, the class `make
+// run or later on the ident's newest bundle, every finding new ground (`karo_gate_plan_procedure::procedure::new_ground_run`, the class `make
 // procedure-close` passes), and each finding's file changed at the tree's base by a commit authored after that bundle was written.
 // That ending has no further run, so no 0-finding reply is ever written for it. The author's time is read, which a cherry-pick or a
 // merge keeps, so an earlier round's fix filed late is none. A commit is held to its file, never to the words found: a fix that
 // adds a missing bullet leaves them standing.
 fn new_ground_stands(o: &Of, text: &str, id: &str) -> bool {
     let Some((run, files)) =
-        l7r_gate_plan_procedure::procedure::new_ground_run(o.common, o.projects, id, text)
+        karo_gate_plan_procedure::procedure::new_ground_run(o.common, o.projects, id, text)
     else {
         return false;
     };
@@ -452,7 +452,7 @@ fn counted(count: usize, word: &str) -> String {
 pub(super) fn fixup_line(clone: &Path, staged: bool, key: &str, tasks: &[String]) -> String {
     let mut runs: Vec<(String, Vec<String>)> = Vec::new();
     for t in tasks {
-        let (f, id) = l7r_text::names::own(key, t.as_str());
+        let (f, id) = karo_text::names::own(key, t.as_str());
         let Ok((_, text)) = super::spec_of(clone, f, false, staged) else {
             continue;
         };

@@ -7,8 +7,8 @@ use serde_json::{json, Value};
 use super::super::judge;
 use super::super::tests::{ask, asked, call, rewritten, world};
 use super::{after_own, bare, file, job, reason, sent, WINDOW};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const KEPT: &str = "WAKE_OK=\"promotion waits on it\" bash /x/mend.sh";
 
@@ -16,7 +16,7 @@ const KEPT: &str = "WAKE_OK=\"promotion waits on it\" bash /x/mend.sh";
 fn helpers(clone: &Path, on: bool) {
     let who = if on { "runner" } else { "session" };
     let record = json!({"run-dispatch": {"state": who}}).to_string();
-    l7r_os::testkit::knobs::write(clone, &record);
+    karo_os::testkit::knobs::write(clone, &record);
 }
 
 // A transcript of `records` in `dir`, by its path.

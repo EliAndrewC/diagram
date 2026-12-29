@@ -1,18 +1,18 @@
 // PROCESS: TASK_IS_ITS_OWN_FILE.severity_said, BUILDER_SCHEDULING_POLICY.status_line_bug_next, BUILDER_SCHEDULING_POLICY.perf_by_benefit
-// A BUG'S TASK SAYS HOW BAD IT IS, in the value of `BUGFIX=` and so with no field more to fill in (the words: `l7r_lane::class_tags::severity`).
+// A BUG'S TASK SAYS HOW BAD IT IS, in the value of `BUGFIX=` and so with no field more to fill in (the words: `karo_lane::class_tags::severity`).
 // What brought the bug in, named there, is written as `REGRESSES=` writes it, by which a bug is counted against its landing. A showstopper
 // is `[blocking]` with nothing else said, and no other bug is asked `BLOCKING=`.
 //
-// A bug of the status line (`l7r_lane::class_tags::status_line`) is filed as critical, whatever lesser word was given, and the filer is told.
+// A bug of the status line (`karo_lane::class_tags::status_line`) is filed as critical, whatever lesser word was given, and the filer is told.
 //
 // Not asked: a filing that is not `make task-add`'s own (`need` false), a note under another task and a close-out's fix round. A word given
 // there is held to the same form.
 
-use l7r_gate_core::regresses;
-use l7r_lane::class_tags::severity::{read, Severity, FIELD, PLACE};
-use l7r_lane::class_tags::status_line;
-use l7r_queue::builder_queue::policy::{blocking, bugfix, BLOCKING_TAG, BUGFIX_TAG};
-use l7r_text::py_text::strip;
+use karo_gate_core::regresses;
+use karo_lane::class_tags::severity::{read, Severity, FIELD, PLACE};
+use karo_lane::class_tags::status_line;
+use karo_queue::builder_queue::policy::{blocking, bugfix, BLOCKING_TAG, BUGFIX_TAG};
+use karo_text::py_text::strip;
 
 use super::asks::Asks;
 use super::own_file::refusal;

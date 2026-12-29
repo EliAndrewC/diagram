@@ -6,21 +6,21 @@ use serde_json::json;
 
 use super::runs::Procs;
 use super::{cli, decide, hold, human, judge, report, with, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 mod tracked;
 
 // A clone with a `.git`, and an empty stand-in process table.
 pub(super) struct World {
-    pub root: l7r_os::tempdir::TempDir,
+    pub root: karo_os::tempdir::TempDir,
     pub clone: PathBuf,
     pub proc: PathBuf,
 }
 
 pub(super) fn world(tag: &str) -> World {
-    l7r_os::log::quiet();
-    let root = l7r_os::tempdir::TempDir::new(&format!("guard-finished-{tag}"));
+    karo_os::log::quiet();
+    let root = karo_os::tempdir::TempDir::new(&format!("guard-finished-{tag}"));
     let clone = root.join("clone");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     std::fs::create_dir_all(root.join("proc")).unwrap();
@@ -90,16 +90,16 @@ impl World {
     }
 
     fn record(&self, name: &str, utc: &str, result: &str) {
-        let log = l7r_records::records::log_dir(&self.clone, "run-log").join("2026-11");
+        let log = karo_records::records::log_dir(&self.clone, "run-log").join("2026-11");
         std::fs::create_dir_all(&log).unwrap();
         std::fs::write(
             log.join(name),
             json!({"utc": utc, "target": "done", "seconds": 47, "result": result}).to_string(),
         )
         .unwrap();
-        // the gate names its run in the tree's git dir (`l7r-gate log run`); `report` reads only that
+        // the gate names its run in the tree's git dir (`karo-gate log run`); `report` reads only that
         std::fs::write(
-            l7r_event_log::guards::event_log_hooks::own_git_dir(&self.clone)
+            karo_event_log::guards::event_log_hooks::own_git_dir(&self.clone)
                 .join("last-run-record"),
             log.join(name).display().to_string(),
         )
@@ -186,7 +186,7 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
     assert!(w.run("UserPromptSubmit").is_empty());
     w.record("a.json", "2001-09-09T01:46:40Z", "failed");
     std::fs::write(
-        l7r_records::records::log_dir(&w.clone, "run-log").join("2026-11/note.txt"),
+        karo_records::records::log_dir(&w.clone, "run-log").join("2026-11/note.txt"),
         "",
     )
     .unwrap();
@@ -454,7 +454,7 @@ fn the_command_line_answers_each_mode() {
 // Asserts WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported.
 #[test]
 fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
-    use l7r_set_down::guards::set_down_hooks::Procs as _;
+    use karo_set_down::guards::set_down_hooks::Procs as _;
     let w = world("idle-procs");
     assert_eq!(w.ctx().writers("s1"), None, "an empty table");
     let tasks = w.root.join("tmp/s1/tasks");
@@ -516,7 +516,7 @@ fn the_idle_check_reads_which_shells_run_and_which_wait_on_the_dead() {
 // A Monitor known by its command line: a live process holding the fragment, never this one, an ancestor or a zombie.
 #[test]
 fn a_running_command_is_found_by_its_command_line() {
-    use l7r_set_down::guards::set_down_hooks::Procs as _;
+    use karo_set_down::guards::set_down_hooks::Procs as _;
     let w = world("idle-running");
     let line = "until grep -q '\"'\"'^ALL DONE'\"'\"' /c/run.log; do sleep 60; done";
     w.add(
@@ -538,10 +538,10 @@ fn a_running_command_is_found_by_its_command_line() {
     std::fs::write(w.proc.join("401/stat"), "401 (bash) Z 1 0 0").unwrap();
     w.add(
         99_999,
-        "l7r-guard",
+        "karo-guard",
         1,
         &w.clone,
-        &["l7r-guard", "/c/run.log; do sleep 60; done"],
+        &["karo-guard", "/c/run.log; do sleep 60; done"],
         None,
     );
     assert_eq!(w.ctx().running("/c/run.log; do sleep 60; done"), vec![400]);
@@ -557,8 +557,8 @@ fn a_running_command_is_found_by_its_command_line() {
 #[test]
 fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     let mut w = world("linked");
-    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&w.root.join("git"));
-    let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
+    let (clone, tree) = karo_os::testkit::held_linked_worktree(&w.root.join("git"));
+    let own = karo_event_log::guards::event_log_hooks::own_git_dir(&tree);
     w.clone = tree.clone();
     w.record("a.json", "2001-09-09T01:46:40Z", "green");
     super::told(&report(&tree, Some("t"), &later(&w)).unwrap().mark);
@@ -569,10 +569,10 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     );
     // one store for the clone and its trees: the clone's newer run, a record of its own, is not the tree's, whose gate named its
     // own last run in the tree's git dir
-    let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
+    let log = karo_records::records::log_dir(&clone, "run-log").join("2026-11");
     assert_eq!(
         log,
-        l7r_records::records::log_dir(&tree, "run-log").join("2026-11")
+        karo_records::records::log_dir(&tree, "run-log").join("2026-11")
     );
     std::fs::write(
         own.join("last-run-record"),
@@ -581,7 +581,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     .unwrap();
     std::fs::write(log.join("b.json"), r#"{"result": "green"}"#).unwrap();
     std::fs::write(
-        l7r_event_log::guards::event_log_hooks::own_git_dir(&clone).join("last-run-record"),
+        karo_event_log::guards::event_log_hooks::own_git_dir(&clone).join("last-run-record"),
         log.join("b.json").display().to_string(),
     )
     .unwrap();
@@ -590,7 +590,7 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     super::told(&other.mark);
     assert_eq!(
         std::fs::read_to_string(
-            l7r_event_log::guards::event_log_hooks::own_git_dir(&clone).join("finished-run.seen")
+            karo_event_log::guards::event_log_hooks::own_git_dir(&clone).join("finished-run.seen")
         )
         .unwrap(),
         "b.json"
@@ -614,8 +614,8 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
 #[test]
 fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     let w = world("unnamed");
-    let (clone, tree) = l7r_os::testkit::held_linked_worktree(&w.root.join("git"));
-    let log = l7r_records::records::log_dir(&clone, "run-log").join("2026-11");
+    let (clone, tree) = karo_os::testkit::held_linked_worktree(&w.root.join("git"));
+    let log = karo_records::records::log_dir(&clone, "run-log").join("2026-11");
     std::fs::create_dir_all(&log).unwrap();
     std::fs::write(
         log.join("other.json"),
@@ -633,9 +633,9 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
 // Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 #[test]
 fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
-    use l7r_text::layout::{Layout, Shape};
+    use karo_text::layout::{Layout, Shape};
     let mut w = world("layout");
-    let (main, coordinator, land) = l7r_os::testkit::layout_trees(&w.root.join("diagram"));
+    let (main, coordinator, land) = karo_os::testkit::layout_trees(&w.root.join("karo"));
     assert_eq!(Layout::of(&coordinator).unwrap().shape(), Shape::Layout);
     assert_eq!(super::common_of(&coordinator), main.join(".git"));
     assert_eq!(super::common_of(&land), main.join(".git"));
@@ -658,7 +658,7 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
     w.add(101, "make", 1, &coordinator, &["make", "done"], Some(&out));
     w.clone = coordinator.clone();
     assert!(refused(&w.run("Stop")).contains("`make done`"));
-    let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&coordinator);
+    let own = karo_event_log::guards::event_log_hooks::own_git_dir(&coordinator);
     assert_eq!(own, main.join(".git/worktrees/coordinator"));
     assert_eq!(
         std::fs::read_to_string(own.join("live-run.told")).unwrap(),
@@ -678,11 +678,11 @@ fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_c
 // start a build that outlives the test run.
 #[test]
 fn the_real_context_reads_its_tree_from_the_test_s_own_environment() {
-    l7r_text::env::set("L7R_GUARD_TREE", "/t145-tree");
+    karo_text::env::set("KARO_GUARD_TREE", "/t145-tree");
     let tree = Ctx::real().tree;
-    l7r_text::env::unset("L7R_GUARD_TREE");
+    karo_text::env::unset("KARO_GUARD_TREE");
     assert_eq!(tree, Path::new("/t145-tree"));
-    assert_eq!(Ctx::real().tree, Path::new("/diagram"));
+    assert_eq!(Ctx::real().tree, Path::new("/karo"));
 }
 
 // A run that will wake the session asks nothing, so a Stop says nothing of it: the line would ride on every other hook's block. The
@@ -720,7 +720,7 @@ fn a_run_that_will_wake_the_session_is_silent_at_stop() {
 fn a_log_last_written_before_the_run_began_is_not_read() {
     let w = world("launch-since");
     w.launched("k1", Some("a1"));
-    let logs = w.clone.join(".git/l7r-events");
+    let logs = w.clone.join(".git/karo-events");
     let log = std::fs::File::options()
         .append(true)
         .open(logs.join("451-x.jsonl"))
@@ -742,14 +742,14 @@ fn a_log_last_written_before_the_run_began_is_not_read() {
 // line of another kind.
 #[test]
 fn a_log_is_read_back_only_to_the_run_s_beginning() {
-    let dir = l7r_os::tempdir::TempDir::new("launch-back");
+    let dir = karo_os::tempdir::TempDir::new("launch-back");
     let born = std::time::SystemTime::now();
     let secs = born
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_secs();
     let row = |ago: u64, ev: &str, more: &str| {
-        let t = l7r_os::iso::utc(secs - ago);
+        let t = karo_os::iso::utc(secs - ago);
         format!("{{\"t\":\"{t}\",\"sid\":\"s\",\"ev\":\"{ev}\"{more}}}\n")
     };
     let launch = row(0, "PostToolUse", ",\"bg\":\"k1\"");
@@ -762,7 +762,10 @@ fn a_log_is_read_back_only_to_the_run_s_beginning() {
     assert!(!found(&row(700, "PostToolUse", "")));
     // a `Phase` line names its stamp after its step's times, and stops the reading only an hour back
     let phase = |ago: u64| {
-        let (t0, t) = (l7r_os::iso::utc(secs - 9000), l7r_os::iso::utc(secs - ago));
+        let (t0, t) = (
+            karo_os::iso::utc(secs - 9000),
+            karo_os::iso::utc(secs - ago),
+        );
         format!("{{\"ev\":\"Phase\",\"t0\":\"{t0}\",\"t\":\"{t}\"}}\n")
     };
     assert!(found(&phase(3500)));
@@ -791,7 +794,7 @@ mod runner;
 // kernel still puts the new program in place, its command line read as empty till then, so the look is asked again, up to 10 s.
 #[test]
 fn the_idle_check_s_table_is_the_real_one() {
-    use l7r_set_down::guards::set_down_hooks::Procs as _;
+    use karo_set_down::guards::set_down_hooks::Procs as _;
     let length = format!("60.{}", std::process::id());
     let mut child = std::process::Command::new("sleep")
         .arg(&length)
@@ -802,7 +805,7 @@ fn the_idle_check_s_table_is_the_real_one() {
         std::time::Duration::from_millis(5),
     );
     let mut found = Vec::new();
-    let _ = l7r_base::poll::until(ten, step, || {
+    let _ = karo_base::poll::until(ten, step, || {
         found = super::idle_procs().running(&length);
         found.contains(&child.id())
     });

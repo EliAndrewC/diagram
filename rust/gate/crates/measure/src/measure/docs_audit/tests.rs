@@ -6,7 +6,7 @@ use std::path::Path;
 use super::{cli, glob};
 
 fn git(dir: &Path, args: &[&str]) {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -32,7 +32,7 @@ const TASKS: &str = "# Tasks\n- [x] T1 closed, naming old.md\n- [ ] T2 open, nam
 fn every_section_reads_its_paths_by_their_live_citations() {
     let dir = crate::checks::scratch("docs-audit");
     let root: &Path = &dir;
-    l7r_gate_core::ci::fixtures::held(root, &[]);
+    karo_gate_core::ci::fixtures::held(root, &[]);
     for (path, text) in [
         ("docs/generated/placement-stages-frozen/p.png", "x"),
         ("docs/generated/placement-stages-frozen/stage.json", "x"),
@@ -79,11 +79,11 @@ fn every_section_reads_its_paths_by_their_live_citations() {
 docs/generated/gen.html\t1\tkeep\tnamed by\x20
 docs/generated/placement-stages-frozen/p.png\t1\tkeep\tloaded by hamlet-placement.html
 docs/generated/placement-stages-frozen/stage.json\t1\tkeep\tnamed by\x20
-docs/process/audits/e.md\t1\tkeep\ttool entry, read by l7r-gate check audit-register and make audits
-docs/process/audits/f.md\t1\tkeep\t entry, read by l7r-gate check audit-register and make audits
-docs/process/audits/g.md\t1\tkeep\thead entry, read by l7r-gate check audit-register and make audits
-docs/process/ABC/\t1\tkeep\tretired ident, read by l7r-gate check process-idents
-docs/process/DEF/\t2\tkeep\tident, read by l7r-gate check process-idents
+docs/process/audits/e.md\t1\tkeep\ttool entry, read by karo-gate check audit-register and make audits
+docs/process/audits/f.md\t1\tkeep\t entry, read by karo-gate check audit-register and make audits
+docs/process/audits/g.md\t1\tkeep\thead entry, read by karo-gate check audit-register and make audits
+docs/process/ABC/\t1\tkeep\tretired ident, read by karo-gate check process-idents
+docs/process/DEF/\t2\tkeep\tident, read by karo-gate check process-idents
 docs/gone.md\t1\tdelete\tnamed by no live file
 docs/guide.md\t1\tkeep\tnamed by specs/open/features/001-x/tasks.md(open)
 docs/linked.md\t1\tkeep\tnamed by cite-link
@@ -99,7 +99,7 @@ docs/upkeep/runs.md\t1\tkeep\tnamed by docs/upkeep/a-notes.md
 
 #[test]
 fn it_takes_no_arguments_and_needs_a_work_tree() {
-    let dir = l7r_gate_core::ci::fixtures::no_repo("docs-audit-door");
+    let dir = karo_gate_core::ci::fixtures::no_repo("docs-audit-door");
     assert_eq!(cli(&["--x".to_owned()], &dir).code, 2);
     let got = cli(&[], &dir.join("none"));
     let said = (got.code, got.stderr.contains("is no git work tree"));
@@ -119,7 +119,7 @@ fn a_case_pattern_reads_its_star_across_slashes() {
 fn a_task_s_own_file_cites_a_page_only_while_it_is_open() {
     let dir = crate::checks::scratch("docs-audit-own");
     let root: &Path = &dir;
-    l7r_gate_core::ci::fixtures::held(root, &[]);
+    karo_gate_core::ci::fixtures::held(root, &[]);
     for (path, text) in [
         ("docs/one.md", "x"),
         ("docs/two.md", "x"),

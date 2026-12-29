@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_task_tree::told;
-use l7r_text::builder_pool::Tree;
+use karo_gate_task_tree::told;
+use karo_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
 use super::{clean, ended_in, free_closed, heal, repair_closed, repair_of, Heal};
@@ -62,7 +62,7 @@ fn run(owes: bool) -> Vec<Value> {
 // Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn the_end_read_is_the_run_builder_s_in_that_tree_since_its_hold() {
-    let at = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let at = |s: &str| karo_os::iso::parse(s).unwrap();
     let lines = run(true);
     assert_eq!(
         ended_in(&lines, &b1()),
@@ -109,7 +109,7 @@ fn the_end_read_is_the_run_builder_s_in_that_tree_since_its_hold() {
 // Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_clean_tree_with_its_report_written_is_freed_a_working_one_left_to_its_end() {
-    let at = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let at = |s: &str| karo_os::iso::parse(s).unwrap();
     let report = |w: f64| move |p: &str| (p == "/r/477-T531.md").then_some(w);
     let after = report(at("2026-12-14T18:59:30Z"));
     let yes = |_: &Path| true;
@@ -144,7 +144,7 @@ fn a_tree_is_clean_where_git_lists_nothing_untracked_files_included() {
             .arg(&tree)
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
             .args(args);
-        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
+        let out = karo_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{args:?}");
     };
     git(&["init", "-q"]);
@@ -208,7 +208,7 @@ fn r521_pool() -> Vec<Value> {
 // Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_repair_s_run_builder_ends_under_its_hold_s_holder() {
-    let at = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let at = |s: &str| karo_os::iso::parse(s).unwrap();
     assert_eq!(
         ended_in(&r521_run(), &b2()),
         Some((
@@ -274,7 +274,7 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
         tasks: Vec::new(),
         ..tree("b5", "", "")
     };
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         common,
         &[
             tree("b2", "main", "r521"),
@@ -293,18 +293,18 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), log).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), log).unwrap();
     let freed = std::cell::RefCell::new(Vec::new());
     let release = |_: &Path, t: &Tree| {
         freed.borrow_mut().push(t.tree.display().to_string());
-        l7r_gate_core::Reply {
+        karo_gate_core::Reply {
             stdout: format!("builder-tree: {} is free\n", t.tree.display()),
             stderr: "said\n".to_owned(),
             code: 0,
         }
     };
     let clean = |p: &Path| p != Path::new("/w/b4");
-    let closed = |code: i32| l7r_gate_core::Reply {
+    let closed = |code: i32| karo_gate_core::Reply {
         stdout: "repair-moot: r521 answered moot\n".to_owned(),
         stderr: String::new(),
         code,
@@ -328,8 +328,8 @@ fn the_close_frees_its_repair_s_clean_tree_and_keeps_one_carrying_work() {
 // Asserts BUILDER_TREES_FROM_POOL.ended_builders_tree_freed.
 #[test]
 fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
-    use l7r_gate_core::ci::fixtures::{commit, git};
-    use l7r_gate_task_tree::builder_tree::stopped_merge::{mark, Owed};
+    use karo_gate_core::ci::fixtures::{commit, git};
+    use karo_gate_task_tree::builder_tree::stopped_merge::{mark, Owed};
     let dir = told::repo("lane-watchdog-heal-merge");
     let p = dir.path();
     commit(p, "a.rs", "one\n");
@@ -340,7 +340,7 @@ fn a_tree_stopped_in_a_fix_up_s_merge_is_clean_and_an_unmarked_merge_is_not() {
     commit(p, "a.rs", "three\n");
     let mut git = std::process::Command::new("git");
     git.arg("-C").arg(p).args(["merge", "-q", &main]);
-    let out = l7r_gate_core::spawn::output(&mut git).unwrap();
+    let out = karo_gate_core::spawn::output(&mut git).unwrap();
     assert!(!out.status.success());
     assert!(!clean(p), "a merge no fix-up's hand-in left is work");
     let owed = Owed {

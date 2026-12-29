@@ -10,14 +10,14 @@
 //    commit goes onto no ref the lane reads, and the carry that brings it anywhere asks that landing's own.
 // 4. It is kept (`Found::kept_for_carry`): the tasks' done refs at it, its `done` line naming the closed entry, the tree released.
 //    But a fix-up the lane folded into a later batch's (`crate::folded`) is then parked off those done refs at
-//    `refs/l7r/fixup-ended/<batch>` and named as that fix-up's head start: that builder owes the same reds, so a carry of this
+//    `refs/karo/fixup-ended/<batch>` and named as that fix-up's head start: that builder owes the same reds, so a carry of this
 //    commit would conflict with its fix of them.
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_queue::builder_queue::repairs;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_queue::builder_queue::repairs;
 use serde_json::Value;
 
 use crate::folded;
@@ -42,12 +42,12 @@ fn lines(file: &Path) -> Vec<Value> {
 // The batch the fix-up entry `id` was filed for under the git common directory `common`, where the lane ended it as superseded
 // (the module's doc, 1).
 pub fn superseded(common: &Path, id: &str) -> Option<String> {
-    let dir = common.join(l7r_text::names::LANE_DIR);
+    let dir = common.join(karo_text::names::LANE_DIR);
     let entry = lines(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    lines(&dir.join(l7r_text::names::LANE_LOG))
+    lines(&dir.join(karo_text::names::LANE_LOG))
         .iter()
         .any(|l| {
             l["event"] == "landed"
@@ -68,7 +68,7 @@ pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
     if let Err(refusal) = ready {
         return Ok(refusal);
     }
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let settled = settle(f);
     stepped(f, "settle", began, i32::from(settled.is_err()));
     let message = settled?;
@@ -85,7 +85,7 @@ pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
         Err(refusal) => return Ok(refusal),
     };
     let base = must(tree, &["rev-parse", "HEAD^"])?;
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let mut kept = match f.kept_for_carry(&sha) {
         Ok(kept) => kept,
         Err(refusal) => return Ok(refusal),

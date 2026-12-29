@@ -2,8 +2,8 @@
 // killed, was briefed again just before the tree's release by hand. A held task is never briefed again in its tree, and a resume
 // and a release of one tree take the same lock.
 
-use l7r_gate_task_base::run_held::{briefing, briefing_path, SETS_ASIDE};
-use l7r_lane::pool_hold;
+use karo_gate_task_base::run_held::{briefing, briefing_path, SETS_ASIDE};
+use karo_lane::pool_hold;
 
 use super::super::git;
 use super::*;
@@ -78,7 +78,7 @@ fn a_held_task_is_not_briefed_again_its_tree_kept_and_its_end_says_so() {
             w[0]
         );
         // its tree its task's still, its report where it was, and the hold standing
-        assert!(!l7r_text::builder_pool::read(&h.common)[0].free());
+        assert!(!karo_text::builder_pool::read(&h.common)[0].free());
         assert!(h.report.is_file());
         assert_eq!(pool_hold::read(&h.common).len(), 1);
     }
@@ -220,7 +220,7 @@ fn a_task_of_a_held_category_is_not_started_again_unless_its_hold_goes_on() {
     for goes_on in [false, true] {
         let h = held_as("s1565-category", STATE, "477 T16", "");
         let root = h.common.parent().unwrap();
-        l7r_gate_core::ci::fixtures::tasks(
+        karo_gate_core::ci::fixtures::tasks(
             root,
             "specs/open/features/477-x",
             &["T16 [kind: local/tooling] the work"],

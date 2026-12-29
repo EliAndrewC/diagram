@@ -4,8 +4,8 @@
 
 use std::cell::RefCell;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_lane_snapshot::run::{resume, step};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_lane_snapshot::run::{resume, step};
 use serde_json::json;
 
 use super::bisect::{commit, env, handed, lines, world_of};
@@ -33,10 +33,10 @@ fn a_batch_refused_on_the_file_its_fix_up_wrote_last_does_not_name_the_fix_up_a_
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &one]);
     }
-    let at = "refs/l7r/batch/lane-1";
+    let at = "refs/karo/batch/lane-1";
     git(&w.root, &["update-ref", at, &fix]);
     // a ref at the name the kept fix-ups stand below: git can write none of them
-    git(&w.root, &["update-ref", "refs/l7r/fixup-ended", &one]);
+    git(&w.root, &["update-ref", "refs/karo/fixup-ended", &one]);
     let open = json!({"batch": "lane-1", "mode": "snapshot", "snapshot": one, "changes": [one]});
     let asked = json!({"batch": "lane-1", "n": 1, "repair": "r1", "base": one, "ref": at, "carried": [one]});
     for (event, fields) in [("batch", &open), ("fixup", &asked)] {
@@ -54,7 +54,7 @@ fn a_batch_refused_on_the_file_its_fix_up_wrote_last_does_not_name_the_fix_up_a_
     assert_eq!(stepped, Ok(true), "{log:#?}");
     let owners = lines(&w, "unowned")[0]["owners"].clone();
     assert_eq!(owners, format!("main's own file: {FILE}"), "{log:#?}");
-    let lost = "BUT refs/l7r/fixup-ended/lane-1 was NOT written (";
+    let lost = "BUT refs/karo/fixup-ended/lane-1 was NOT written (";
     let said = |x: &serde_json::Value| x["line"].as_str().is_some_and(|s| s.contains(lost));
     assert!(lines(&w, "owed").iter().any(said), "{log:#?}");
 }

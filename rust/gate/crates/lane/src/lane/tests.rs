@@ -1,10 +1,10 @@
-// `l7r-gate lane status` on a clone told of (`asks/tests.rs`): an empty lane, a waiting hand-in, an open batch, the
+// `karo-gate lane status` on a clone told of (`asks/tests.rs`): an empty lane, a waiting hand-in, an open batch, the
 // last landed batch and an open repair; outside a repository; and a verb the lane lacks.
 
 use crate::asks::tests::{checkout, commit, openable, point, repo, tip, Told};
 use serde_json::json;
 
-pub(crate) use l7r_gate_lane_batch::run::bare::fake;
+pub(crate) use karo_gate_lane_batch::run::bare::fake;
 
 use super::cli;
 use crate::log;
@@ -19,7 +19,7 @@ pub(crate) fn no_env(_: &str) -> Option<String> {
 
 // The command line from `cwd`, with no knobs and no binary to start: a test binary run as the runner would run the tests again.
 // The tiers' tests ask through it too.
-pub(crate) fn ask(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
+pub(crate) fn ask(args: &[&str], cwd: &std::path::Path) -> karo_gate_core::Reply {
     ask_as(args, cwd, &no_env)
 }
 
@@ -28,14 +28,14 @@ pub(crate) fn ask_as(
     args: &[&str],
     cwd: &std::path::Path,
     env: &dyn Fn(&str) -> Option<String>,
-) -> l7r_gate_core::Reply {
-    let exe = std::path::Path::new("/no/such/l7r-gate");
+) -> karo_gate_core::Reply {
+    let exe = std::path::Path::new("/no/such/karo-gate");
     super::cli_in(&words(args), cwd, exe, env, &Told(cwd))
 }
 
 // [`ask`] of a real repository, through the command's own door.
-pub(crate) fn ask_git(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
-    let exe = std::path::Path::new("/no/such/l7r-gate");
+pub(crate) fn ask_git(args: &[&str], cwd: &std::path::Path) -> karo_gate_core::Reply {
+    let exe = std::path::Path::new("/no/such/karo-gate");
     cli(&words(args), cwd, exe, &no_env)
 }
 
@@ -60,7 +60,7 @@ fn a_verb_the_lane_lacks_is_refused_with_its_usage() {
         assert_eq!(said.code, 2);
         assert!(said
             .stderr
-            .starts_with("usage: l7r-gate lane status|start [--tier lane|check]|stop [--now]"));
+            .starts_with("usage: karo-gate lane status|start [--tier lane|check]|stop [--now]"));
     }
 }
 
@@ -79,7 +79,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     );
     let failed = ask(&["start"], dir.path());
     assert_eq!(failed.code, 1);
-    assert!(failed.stderr.contains("/no/such/l7r-gate lane --work"));
+    assert!(failed.stderr.contains("/no/such/karo-gate lane --work"));
     // both tiers' runners: the correctness tier's has no branches here, so its start says so and starts nothing
     assert!(failed
         .stdout
@@ -121,7 +121,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     )
     .unwrap();
     assert_eq!(ask(&["wait"], dir.path()).stdout, "lane: woken\n");
-    assert!(common.join("l7r-lane/read-mark").is_file());
+    assert!(common.join("karo-lane/read-mark").is_file());
     let env = |k: &str| (k == "LANE_IDLE_S").then(|| "0".to_owned());
     let worked = cli(
         &words(&["--work", &common.to_string_lossy()]),
@@ -132,12 +132,12 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert_eq!(worked.stdout, "lane: the runner stopped (idle)\n");
     // the watchdog's verbs, asked of the clone's common directory: a second watch is refused while one holds its lock (so none
     // runs here), a stop with no REASON= is refused, and the report is read
-    let lock = l7r_text::names::lane_dir(&common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = karo_text::names::lane_dir(&common).join(karo_lane::lane_wake::WATCHDOG_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = ask(&["watchdog"], dir.path());
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
     let bare = ask(&["watchdog", "stop"], dir.path());
     assert_eq!(bare.code, 2);
@@ -172,7 +172,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
         "{}",
         carry.stderr
     );
-    let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-verbs-norepo");
+    let nowhere = karo_gate_core::ci::fixtures::scratch("lane-verbs-norepo");
     let lost = ask(&["stop"], nowhere.path());
     assert_eq!(lost.code, 1);
     assert!(lost.stderr.contains("is in no git repository"));
@@ -180,7 +180,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
 
 #[test]
 fn outside_a_repository_status_is_an_error_naming_the_directory() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-no-repo");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-no-repo");
     let said = ask(&["status"], dir.path());
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("is in no git repository"));
@@ -214,7 +214,7 @@ fn status_names_a_hand_landing_holding_the_lane_s_tree() {
 }
 
 // A repair superseded by a later hand-in of its task is closed: the status lists the repairs that the queue's reader
-// (`l7r_queue::builder_queue::repairs::open`) keeps open. r1's T01 is handed in again after its ejection, r2's T02 only before
+// (`karo_queue::builder_queue::repairs::open`) keeps open. r1's T01 is handed in again after its ejection, r2's T02 only before
 // it, and r3's T03 answers its repair by `repair_of`.
 #[test]
 fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_does() {
@@ -250,7 +250,7 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
         done("2026-11-28T03:00:00Z", "T03", 3, Some("r3")),
     ]
     .concat();
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), pool).unwrap();
     let said = ask(&["status"], dir.path());
     assert_eq!(said.code, 0, "{}", said.stderr);
     let last = said.stdout.lines().last();
@@ -268,7 +268,7 @@ fn status_lists_the_open_and_the_last_landed_batch_s_flaky_suites_with_their_kep
         json!({"event": "landed", "batch": "461-1", "landed": [], "ejected": [], "runs": 1, "minutes": 2.0}),
         json!({"event": "batch", "batch": "461-2", "changes": ["0000000bbb"]}),
         json!({"event": "run", "batch": "461-2", "code": 1}),
-        json!({"event": "flaky", "batch": "461-2", "n": 1, "suites": ["l7r-guard.sh", "x.sh"], "logs": [], "again": true}),
+        json!({"event": "flaky", "batch": "461-2", "n": 1, "suites": ["karo-guard.sh", "x.sh"], "logs": [], "again": true}),
         json!({"event": "batch", "batch": "461-3", "changes": ["0000000ccc"]}),
     ];
     let batches = log::batches(&lines);
@@ -283,7 +283,7 @@ fn status_lists_the_open_and_the_last_landed_batch_s_flaky_suites_with_their_kep
     let said = super::report(&w, &std::collections::BTreeMap::new(), &[], None);
     assert_eq!(
         said,
-        "lane: 0 hand-in(s) on the lane, 0 waiting\nlane: batch 461-2 gating 2, 1 change(s)\n  flaky at attempt 1: l7r-guard.sh, x.sh green alone, the set run again (no kept log)\nlane: batch 461-3 carrying, 1 change(s)\nlane: the last landed batch 461-1: 0 landed, 0 ejected, 1 run(s), 2.0 minutes beside the builders\n  flaky at attempt 1: set-down-hooks.sh green alone (kept: /k/a.log)\nlane: no repair open\n"
+        "lane: 0 hand-in(s) on the lane, 0 waiting\nlane: batch 461-2 gating 2, 1 change(s)\n  flaky at attempt 1: karo-guard.sh, x.sh green alone, the set run again (no kept log)\nlane: batch 461-3 carrying, 1 change(s)\nlane: the last landed batch 461-1: 0 landed, 0 ejected, 1 run(s), 2.0 minutes beside the builders\n  flaky at attempt 1: set-down-hooks.sh green alone (kept: /k/a.log)\nlane: no repair open\n"
     );
 }
 
@@ -297,7 +297,7 @@ fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
     openable(root);
     let common = root.join(".git");
     let base = tip(root, "HEAD");
-    let at = "refs/l7r/batch/461-12";
+    let at = "refs/karo/batch/461-12";
     point(root, at, &base);
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),
@@ -360,25 +360,25 @@ fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
 #[test]
 fn a_landing_asked_through_the_lane_is_the_land_crate_s_and_its_runner_start_is_the_release_s() {
     let dir = repo("lane-land-held");
-    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let exe = std::path::Path::new("/no/such/karo-gate");
     // the land crate's own usage refusal, nothing held
     assert_eq!(
         super::held(
             &words(&["only-one"]),
             dir.path(),
             exe,
-            &l7r_gate_land::cli_held
+            &karo_gate_land::cli_held
         )
         .code,
         2
     );
-    assert!(!dir.path().join(".git/l7r-lane/hold.json").exists());
+    assert!(!dir.path().join(".git/karo-lane/hold.json").exists());
     // the release's start: outside a repository it names the directory, in one it starts the runner as `make lane-release` does
-    let out = l7r_gate_core::ci::fixtures::scratch("lane-land-held-out");
+    let out = karo_gate_core::ci::fixtures::scratch("lane-land-held-out");
     assert_eq!(super::in_lane(None, &out, (exe, 0.0)).code, 1);
     let started = super::in_lane(Some(&dir.path().join(".git")), dir.path(), (exe, 0.0));
     assert!(
-        started.stderr.contains("/no/such/l7r-gate lane --work"),
+        started.stderr.contains("/no/such/karo-gate lane --work"),
         "{}",
         started.stderr
     );
@@ -396,13 +396,13 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
         &json!({"batch": "lane-1", "changes": []}),
     )
     .unwrap();
-    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let exe = std::path::Path::new("/no/such/karo-gate");
     // the landing's stand-in: the hold placed at its start and lifted at its end, as the land crate's own does
-    let land = |_: &[String], _: &std::path::Path, hold: &dyn l7r_gate_land_run::HandHold| {
+    let land = |_: &[String], _: &std::path::Path, hold: &dyn karo_gate_land_run::HandHold| {
         hold.place("the hand landing of 461 T01");
-        let held = common.join("l7r-lane/hold.json").exists();
+        let held = common.join("karo-lane/hold.json").exists();
         hold.lift();
-        l7r_gate_core::Reply {
+        karo_gate_core::Reply {
             stdout: format!("held: {held}\n"),
             stderr: String::new(),
             code: 0,
@@ -416,7 +416,7 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
         &land,
     );
     assert_eq!(said.stdout, "held: true\n");
-    assert!(!common.join("l7r-lane/hold.json").exists());
+    assert!(!common.join("karo-lane/hold.json").exists());
     let lines = log::read(&common).to_vec();
     assert!(lines.iter().any(|x| x["event"] == "release"), "{lines:?}");
 }
@@ -454,11 +454,11 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
         cwd.join(".git")
     );
     // the hand landing: no landing started, nothing held
-    let land = |_: &[String], _: &std::path::Path, _: &dyn l7r_gate_land_run::HandHold| {
+    let land = |_: &[String], _: &std::path::Path, _: &dyn karo_gate_land_run::HandHold| {
         ran.set(true);
         super::reply(String::new(), String::new(), 0)
     };
-    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let exe = std::path::Path::new("/no/such/karo-gate");
     let held = super::held_by(
         &words(&["461", "T01"]),
         cwd,
@@ -474,12 +474,12 @@ fn a_git_that_never_answered_is_an_error_never_no_repository() {
         held.stderr
     );
     assert!(!ran.get());
-    assert!(!cwd.join(".git/l7r-lane/hold.json").exists());
+    assert!(!cwd.join(".git/karo-lane/hold.json").exists());
     // the stand-ins themselves run where they are reached: what the asks above proved unreached
     assert_eq!(
         (
             verb(cwd).code,
-            land(&[], cwd, &l7r_gate_land_run::NoHold).code
+            land(&[], cwd, &karo_gate_land_run::NoHold).code
         ),
         (0, 0)
     );
@@ -512,7 +512,7 @@ fn status_drops_an_ejected_hand_in_whose_repair_landed_on_main() {
     .iter()
     .map(|l| l.to_string() + "\n")
     .collect();
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), pool).unwrap();
     for (event, fields) in [
         ("batch", json!({"batch": "lane-1", "changes": [&one, &two]})),
         (
@@ -551,7 +551,7 @@ fn status_lists_a_hand_in_kept_on_a_task_branch_as_waiting() {
     let sha = commit(root, "461 T01: on its branch");
     let line = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01,T02", "commit": sha, "handed_in": true});
     std::fs::write(
-        root.join(".git").join(l7r_text::names::POOL_LOG),
+        root.join(".git").join(karo_text::names::POOL_LOG),
         format!("{line}\n"),
     )
     .unwrap();

@@ -18,22 +18,22 @@
 // That is accepted: the two share the hook protocol alone, and an answer the guard does not read is said.
 //
 // The project is that of the first of these that lists a guard: the directory the call works in, the one the session was opened in
-// (`CLAUDE_PROJECT_DIR`), and the checkout this guard serves (`L7R_GUARD_TREE`). So a command run in a scratch repository is still judged.
+// (`CLAUDE_PROJECT_DIR`), and the checkout this guard serves (`KARO_GUARD_TREE`). So a command run in a scratch repository is still judged.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
 use crate::protocol::{notice_once, Answer, Event, Guard, OnPass, Reply, ONLY};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::once;
-use l7r_base::state::field;
-use l7r_os::listed::{asked, start_in_hook};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::Said;
-use l7r_project::listed::{self, Listed};
-use l7r_text::layout::common_git_dir;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::once;
+use karo_base::state::field;
+use karo_os::listed::{asked, start_in_hook};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::Said;
+use karo_project::listed::{self, Listed};
+use karo_text::layout::common_git_dir;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -114,7 +114,7 @@ fn from_before(all: &[Listed], event: &str) -> bool {
     matches!(event, "PreToolUse" | "Stop") && all.iter().all(|l| l.name == "SubagentStart")
 }
 
-// `l7r-guard dropped <word>...`, which the recipe of `make dispatch-dropped` asks in a tree from before the guards moved: answered by the
+// `karo-guard dropped <word>...`, which the recipe of `make dispatch-dropped` asks in a tree from before the guards moved: answered by the
 // program that judges for the tree, whose line ends in `judge`. The refusal that names the recipe still holds there, so a call that
 // recorded nothing and exited 0 would leave its session held with no way on. A tree that has the move asks its own list, not this.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
@@ -122,7 +122,7 @@ fn from_before(all: &[Listed], event: &str) -> bool {
 pub fn dropped(args: &[String]) -> Reply {
     // the recipe names its tree, and a tree with no list is judged by the one this guard serves
     let named = args.iter().skip_while(|a| *a != "--root").nth(1).cloned();
-    let served = l7r_text::env::opt("L7R_GUARD_TREE");
+    let served = karo_text::env::opt("KARO_GUARD_TREE");
     let places: Vec<PathBuf> = [named, served]
         .into_iter()
         .flatten()
@@ -341,8 +341,8 @@ fn judge(event: &Event, session: &Session, places: &[PathBuf]) -> Vec<Answer> {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let env = |k: &str| l7r_text::env::opt(k).unwrap_or_default();
-    let served = env("L7R_GUARD_TREE");
+    let env = |k: &str| karo_text::env::opt(k).unwrap_or_default();
+    let served = env("KARO_GUARD_TREE");
     // a suite tries the guards of the checkout it stands in, wherever its call is made
     let places = match event.input.get(ONLY) {
         Some(_) => vec![served],

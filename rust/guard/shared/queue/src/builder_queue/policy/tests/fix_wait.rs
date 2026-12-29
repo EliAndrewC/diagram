@@ -21,7 +21,7 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
         &clone.join("specs/open/features/9102-fixed/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/9102-fixed"),
         "- [ ] T1 plain work\n- [ ] T2 the round arbiter's fix (ask:x-stuck)\n",
     );
@@ -79,11 +79,11 @@ fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {
             &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
         );
     }
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/9102-ruled"),
         "- [ ] T92 ruled on\n- [ ] T94 no part in it\n",
     );
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/9103-fixes"),
         "- [ ] T21 the close-out's rule (ask:t92-row)\n",
     );
@@ -98,14 +98,14 @@ fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {
     assert!(!offered("9102 T92") && !offered("9102 T94"));
     let common = clone.join(".git");
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
-    l7r_text::builder_pool::write(&common, &[tree(&b1, "9103", &["T21"])]).unwrap();
+    karo_text::builder_pool::write(&common, &[tree(&b1, "9103", &["T21"])]).unwrap();
     assert!(!offered("9102 T92"));
     assert!(offered("9102 T94"));
     // prioritized, no builder on it yet: the same
-    l7r_text::builder_pool::write(&common, &[]).unwrap();
+    karo_text::builder_pool::write(&common, &[]).unwrap();
     assert!(!offered("9102 T94"));
     let first = ["9103 T21".to_owned()];
-    l7r_lane::pool_hold::run::write_priority(&common, &first, "now").unwrap();
+    karo_lane::pool_hold::run::write_priority(&common, &first, "now").unwrap();
     assert!(!offered("9102 T92"));
     assert!(offered("9102 T94"));
 }

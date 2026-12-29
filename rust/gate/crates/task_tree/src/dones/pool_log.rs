@@ -15,7 +15,7 @@ use super::{Pool, BUILDS_ON};
 // The tree the pool's log says a done commit was made in; the clone where it names none (every worktree shares its objects, so
 // the carry finds the commit from any of them).
 fn tree_of(p: &Pool, sha: &str) -> PathBuf {
-    l7r_lane::lane_log::kept::pool_lines(&p.common, &["\"done\""])
+    karo_lane::lane_log::kept::pool_lines(&p.common, &["\"done\""])
         .iter()
         .rfind(|e| e["event"] == "done" && e["commit"] == sha && e["tree"].is_string())
         .and_then(|e| e["tree"].as_str().map(PathBuf::from))
@@ -193,7 +193,7 @@ pub fn carry_command(p: &Pool, sha: &str) -> String {
 // was 2,080 commits and 80 KB a hand-in by 2026-12-24, main having stood still for three days.
 #[must_use]
 pub fn base_at(p: &Pool, tree: &Path) -> Option<String> {
-    l7r_text::builder_pool::started(&p.common, tree).map(|at| at.base)
+    karo_text::builder_pool::started(&p.common, tree).map(|at| at.base)
 }
 
 // Whether `tree` is held by `holder` with no builder ever briefed in it: a tree the session took to keep it from a handout. The

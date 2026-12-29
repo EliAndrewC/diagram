@@ -138,7 +138,7 @@ fn render(seeds: &[&Value]) -> String {
     out
 }
 
-// `l7r-gate measure fresh-tally [--log D] [--commit SHA] [--since UTC]`.
+// `karo-gate measure fresh-tally [--log D] [--commit SHA] [--since UTC]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let flag = |name: &str| {
         args.windows(2)
@@ -146,7 +146,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             .map(|w| w[1].as_str())
     };
     let log = flag("--log").map_or_else(
-        || l7r_records::records::log_dir(root, l7r_records::records::COHORT),
+        || karo_records::records::log_dir(root, karo_records::records::COHORT),
         std::path::PathBuf::from,
     );
     let records = load(&log);

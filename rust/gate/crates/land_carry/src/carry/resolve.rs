@@ -91,7 +91,7 @@ fn ruled<'a>(
     sha: &str,
     rules: Rules,
 ) -> Result<Result<Ruled<'a>, String>, String> {
-    let scratch = git_dir(root)?.join("l7r-carry");
+    let scratch = git_dir(root)?.join("karo-carry");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
     let left = match rules {
         Rules::Every => HashMap::new(),
@@ -99,7 +99,7 @@ fn ruled<'a>(
     };
     // a feature's archive index and note first, by the archive's own merge rule: two ticks can number their parts alike
     let ruled: &[String] = if left.is_empty() { unmerged } else { &[] };
-    let archived = match l7r_records::features::archive::merge::resolve(root, ruled, sha) {
+    let archived = match karo_records::features::archive::merge::resolve(root, ruled, sha) {
         // ...and the ledger's month files a tree wrote at the path they left
         Ok(archived) => [archived, super::ledger::followed(root, ruled)?].concat(),
         Err(why) => return Ok(Err(why)),
@@ -167,7 +167,7 @@ fn written(
     done.extend(super::ledger::rolled(root, &paths, None)?);
     // the generated page last, from the Makefile as the pick and the rules above left it
     if unmerged.iter().any(|p| p == PAGE) {
-        let said = l7r_gate_cohort::make_docs::write(root);
+        let said = karo_gate_cohort::make_docs::write(root);
         if said.code != 0 {
             return Err(format!("{PAGE} was not regenerated, the pick's other conflicts resolved and staged - {} - regenerate it (`make docs`), `git add` it and {}", said.stderr.trim(), form.then()));
         }
@@ -182,7 +182,7 @@ fn written(
     names.dedup();
     if !names.is_empty() {
         let mut written =
-            l7r_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
+            karo_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
         written.extend(refs.iter().map(|(path, _)| (*path).clone()));
         written.sort();
         written.dedup();
@@ -198,7 +198,7 @@ fn written(
 
 // Each feature whose plan.md or plan part a rule resolved, its plan read once: where both sides rolled the same sections over from one
 // base into parts of different names, both parts are listed once the opening is merged as sets, and each section would be read twice. One
-// copy of each is kept (`archive::plan_parts::once` of `l7r_records`) and the files staged; returns each file so changed.
+// copy of each is kept (`archive::plan_parts::once` of `karo_records`) and the files staged; returns each file so changed.
 fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     let mut dirs: Vec<String> = merged
         .iter()
@@ -208,7 +208,7 @@ fn kept_once(root: &Path, merged: &[&String]) -> Result<Vec<String>, String> {
     dirs.dedup();
     let mut done = Vec::new();
     for dir in dirs {
-        let changed = l7r_records::features::archive::plan_parts::once(&root.join(&dir))?;
+        let changed = karo_records::features::archive::plan_parts::once(&root.join(&dir))?;
         done.extend(
             changed.iter().map(|f| {
                 format!("{dir}{f} (a section both sides rolled over kept once, 477 T465)")
@@ -249,9 +249,9 @@ pub fn clean_boxes(root: &Path, sha: &str, unmerged: &[String]) -> Result<Vec<St
 
 // Whether `docs/process/<name>/` holds a new-layout ident's decision files, which a `refs.json` is regenerated from.
 pub fn new_layout(root: &Path, name: &str) -> bool {
-    use l7r_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+    use karo_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     let dir = root
-        .join(l7r_gate_process_checks::checks::process_idents::DIR)
+        .join(karo_gate_process_checks::checks::process_idents::DIR)
         .join(name);
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())

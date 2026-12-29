@@ -1,11 +1,11 @@
-// `l7r-gate measure reads --rank`: which `.md` files every transcript of the window read most, how often, by which agent types and at
+// `karo-gate measure reads --rank`: which `.md` files every transcript of the window read most, how often, by which agent types and at
 // what token cost, ranked.
 //
 // STREAMED, because reading each transcript whole took gigabytes of memory: one transcript at a time, line by line, each record parsed
 // and dropped. What is kept of a transcript is a pending call's file names and its events' byte counts, never a result's text; what
 // the run keeps is counts by file, and each line-matched file's lines as 64-bit hashes.
 //
-// WHAT IS READ: every `*.jsonl` transcript under a `-diagram*` project of `--projects`, a session's or a subagent's, with a record
+// WHAT IS READ: every `*.jsonl` transcript under a `-karo*` project of `--projects`, a session's or a subagent's, with a record
 // timestamped in [`--since`, `--until`). A file last written before `--since` is not opened; a record timestamped outside the window is
 // skipped, and one with no timestamp is read.
 //
@@ -16,7 +16,7 @@
 // - a Bash `make plan-section`, counted to `<plan.md via plan-section>`;
 // - a `nested_memory` attachment (a folder's `CLAUDE.md`, attached when a file under it is read), counted at its content's bytes.
 //
-// Paths are made repository-relative by stripping `/diagram/`, `/diagram/.worktrees/<tree>/` and `/diagram/.clones/<clone>/`. For a
+// Paths are made repository-relative by stripping `/karo/`, `/karo/.worktrees/<tree>/` and `/karo/.clones/<clone>/`. For a
 // file that `--root` (else the path itself) holds now, a Bash or Grep result's ENTRY bytes are only its LINE-MATCHED bytes, by
 // `measure reads`' own rule (`super::matched_by`) over that file's lines: a lower bound.
 //
@@ -36,9 +36,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::args::Parsed;
-use l7r_gate_core::record::bundle::thousands;
-use l7r_records::features::lookup::PATTERN;
+use karo_gate_core::record::args::Parsed;
+use karo_gate_core::record::bundle::thousands;
+use karo_records::features::lookup::PATTERN;
 use serde_json::Value;
 
 use super::{every_transcript, matched_by, text_of};
@@ -47,7 +47,7 @@ use crate::measure::reply;
 use crate::Reply;
 
 static TREE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^/diagram/(?:\.worktrees/[^/]+/|\.clones/[^/]+/)?"));
+    LazyLock::new(|| re(r"^/karo/(?:\.worktrees/[^/]+/|\.clones/[^/]+/)?"));
 static MDPATH: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?:(?<=\s)|(?<=^)|(?<=['"=<]))([\w./@+-]*[\w-]\.md)\b"#));
 static READERS: LazyLock<Regex> =
@@ -60,12 +60,12 @@ pub const PLAN_SECTION: &str = "<plan.md via plan-section>";
 // The classes of files reported together: generated bundles, the files every feature has, folders' `CLAUDE.md` and the builders' rules.
 const CLASSES: [(&str, &[&str]); 8] = [
     (
-        "lane tier-review bundles .git/l7r-lane/reviews/*.md",
-        &[r"^\.git/l7r-lane/reviews/"],
+        "lane tier-review bundles .git/karo-lane/reviews/*.md",
+        &[r"^\.git/karo-lane/reviews/"],
     ),
     (
-        "check bundles /tmp/l7r-check/*/MANIFEST.md",
-        &[r"^/tmp/l7r-check/.*MANIFEST\.md$"],
+        "check bundles /tmp/karo-check/*/MANIFEST.md",
+        &[r"^/tmp/karo-check/.*MANIFEST\.md$"],
     ),
     // the tasks that are files are counted with it
     (
@@ -503,7 +503,7 @@ pub fn report(t: &Tally, w: &Window, root: &Path, over: usize, top: usize) -> St
 // `measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR]`, over `projects`.
 pub fn cli(p: &Parsed, projects: &Path, usage: impl Fn(&str) -> Reply) -> Reply {
     let (since, until) = (p.text("--since", ""), p.text("--until", ""));
-    let Some(from) = l7r_os::iso::parse(since).filter(|_| l7r_os::iso::parse(until).is_some())
+    let Some(from) = karo_os::iso::parse(since).filter(|_| karo_os::iso::parse(until).is_some())
     else {
         return usage("--rank takes --since and --until, ISO times");
     };

@@ -4,7 +4,7 @@
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::super::tests::{git, tick, HOLD_S};
@@ -13,7 +13,7 @@ use super::{
     last_sign, tier_alive_of, unheld, unheld_of, Open, Rest, Watch, ASK_S, UNHELD, UNHELD_S,
 };
 use crate::log;
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
 // A line of the lane's log at `utc`.
 fn at(common: &Path, utc: &str, event: &str, fields: &Value) {
@@ -32,7 +32,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     std::fs::create_dir_all(&dir).unwrap();
     let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "kind": "integrate"});
     std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
-    let filed = l7r_os::iso::parse("2026-12-07T14:05:26Z").unwrap();
+    let filed = karo_os::iso::parse("2026-12-07T14:05:26Z").unwrap();
     let clock = Cell::new(filed + UNHELD_S + 5.0);
     let sleeps = Cell::new(0);
     let now = || clock.get();
@@ -204,7 +204,7 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
         {"tree": b9, "feature": "main", "tasks": ["r690"], "since": since},
         {"tree": b1, "feature": "477", "tasks": ["T1"], "since": since},
     ]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
     let briefed = "2026-12-22T00:46:42Z";
     let mut lines = vec![
         json!({"utc": briefed, "event": "brief", "tree": b9, "detail": "main r690", "kind": "fix", "repair": "r690", "runner": true}),
@@ -212,14 +212,14 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
     ];
     let write = |lines: &[Value]| {
         let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
-        std::fs::write(common.join(l7r_text::names::POOL_LOG), text).unwrap();
+        std::fs::write(common.join(karo_text::names::POOL_LOG), text).unwrap();
     };
     write(&lines);
     let why = format!("{} holds it with no builder in it - ", b9.display());
     let died = stands(
         "r690",
         &format!("{why}it died or never started"),
-        l7r_os::iso::parse(briefed),
+        karo_os::iso::parse(briefed),
     );
     assert_eq!(unheld_of(&common)(), [died]);
     let end = "2026-12-22T00:56:00Z";
@@ -228,7 +228,7 @@ fn a_repair_whose_held_tree_has_no_builder_is_open() {
     let ended = stands(
         "r690",
         &format!("{why}it ended {end}"),
-        l7r_os::iso::parse(end),
+        karo_os::iso::parse(end),
     );
     assert_eq!(unheld_of(&common)(), [ended]);
     // the run list's builder of it ended after its runner was killed: no one reads the end, its output's last write is the clock's
@@ -270,7 +270,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     );
     // a builder's tree held for another task, passed over by the held trees' filter, and a free one
     let pool = json!({"trees": [{"tree": "/x/b1", "feature": "477", "tasks": ["T1"], "since": ""}, {"tree": "/x/b2", "feature": "", "tasks": [], "since": ""}]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
     let found = unheld_of(&common)();
     let ids: Vec<&str> = found.iter().map(|o| o.id.as_str()).collect();
     assert_eq!(ids, ["r9"], "{found:?}");
@@ -292,7 +292,7 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
         .map(|r| format!("{}\n", json!({"utc": filed, "repair": r})))
         .collect();
     std::fs::write(dir.join(crate::repairs::FILE), entries).unwrap();
-    l7r_lane::pool_hold::pause(&common, "the GM's wind-down", filed).unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM's wind-down", filed).unwrap();
     let open = Cell::new("r1");
     let unheld = || vec![stands(open.get(), "ready", None)];
     let watch = Watch {
@@ -300,19 +300,19 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
         unheld: &unheld,
     };
     let mut asked = f64::MIN;
-    let now = l7r_os::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
+    let now = karo_os::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
     let mut step = |now: f64| {
         let full = log::read(&common);
         super::step(&common, &watch, &full, now, &mut asked).unwrap()
     };
     assert!(step(now));
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: filed.to_owned(),
         reason: "the GM's wind-down".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     open.set("r2");
     assert!(!step(now + ASK_S - 1.0));
     assert!(step(now + ASK_S));
@@ -322,8 +322,11 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
         .cloned()
         .collect();
     assert_eq!(said.len(), 2, "{said:?}");
-    assert!(said[0].get(l7r_lane::lane_wake::INFO).is_none(), "{said:?}");
-    assert_eq!(said[1][l7r_lane::lane_wake::INFO], true);
+    assert!(
+        said[0].get(karo_lane::lane_wake::INFO).is_none(),
+        "{said:?}"
+    );
+    assert_eq!(said[1][karo_lane::lane_wake::INFO], true);
 }
 
 // Would catch a repair whose line was written under a lane hold, where it wakes no one, counted as said once the hold is released, so that
@@ -339,13 +342,13 @@ fn a_repair_written_under_a_lane_hold_is_owed_once_its_bound_passes_after_the_re
     let filed = "2026-01-01T00:00:00Z";
     let entry = json!({"utc": filed, "repair": "r1"});
     std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: filed.to_owned(),
         reason: "the GM's wind-down".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     let unheld = || vec![stands("r1", "ready", None)];
     let watch = Watch {
         unheld_s: UNHELD_S,
@@ -356,19 +359,19 @@ fn a_repair_written_under_a_lane_hold_is_owed_once_its_bound_passes_after_the_re
         let full = log::read(&common);
         super::step(&common, &watch, &full, now, &mut asked).unwrap()
     };
-    let held = l7r_os::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
+    let held = karo_os::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
     assert!(step(held));
     // written once under the hold, however long it lasts
     let last = held + 4.0 * UNHELD_S;
     assert!(!step(last));
-    assert!(l7r_lane::lane_hold::remove(&common).unwrap());
+    assert!(karo_lane::lane_hold::remove(&common).unwrap());
     assert!(!step(last + UNHELD_S - 1.0));
     assert!(step(last + UNHELD_S + ASK_S));
     assert!(!step(last + 3.0 * UNHELD_S));
     let said: Vec<bool> = log::read(&common)
         .iter()
         .filter(|l| l["why"] == UNHELD)
-        .map(|l| l[l7r_lane::lane_wake::INFO] == true)
+        .map(|l| l[karo_lane::lane_wake::INFO] == true)
         .collect();
     assert_eq!(said, [true, false]);
 }
@@ -381,12 +384,12 @@ fn a_repair_whose_builder_the_thread_beside_never_starts_is_open_past_its_bound(
     let t = told::dir("lane-wake-unstarted");
     git(t.path(), &["init", "-q"]);
     let common = t.path().join(".git");
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the trial of 525 T09",
         who: "test",
         utc: "2026-12-26T12:00:00Z",
     };
-    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(t.path(), karo_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
     let entry = json!({"utc": "2026-12-22T00:46:02Z", "repair": "r690", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-abc", "why": "main", "units": ["rust-changed"]});
     let dir = common.join(log::DIR);
     std::fs::create_dir_all(&dir).unwrap();
@@ -394,7 +397,7 @@ fn a_repair_whose_builder_the_thread_beside_never_starts_is_open_past_its_bound(
     let left =
         json!({"tier": "check", "repair": "r690", "line": "red", "moved": true, "starting": true});
     // left a moment ago: the runner's, its brief under way
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     at(&common, &now, "owed", &left);
     assert!(unheld_of(&common)().is_empty());
     at(&common, "2026-12-22T00:46:04Z", "owed", &left);

@@ -6,7 +6,7 @@
 // `nitpick` of the last PASS or NEEDS-WORK, every other open finding is minor ([`super::stands::MINOR`]) or left by `make review-accept`,
 // and the sheet as that review read it was kept when its verdict was written ([`keep`]) or is found again in git history (`recover.rs`).
 // It writes the change-scoped prompt: the edit's runs of lines, before and after, in pairs as the record checks show a change
-// (`l7r_gate_core::difflib::paired`), and the whole sheet named for context. A building-review dispatched on it judges, adversarially,
+// (`karo_gate_core::difflib::paired`), and the whole sheet named for context. A building-review dispatched on it judges, adversarially,
 // only whether the edit did no more than the named fixes and made nothing wrong; its last act is `make review-verdict ... SCOPE=change`
 // ([`record`]), which writes `scoped` into the verdict record. A clean round - PASS, every finding minor, its gate not red - carries the
 // verdict to the sheet as edited ([`carries`]), so `make verify`'s standing check, the checkpoint and the push's review gate accept it.
@@ -41,7 +41,7 @@ pub fn kept_dir(clone: &Path, unit: &str) -> PathBuf {
 
 // Where a declared change-scoped round's prompt and declaration live: `.git/review-scoped/<unit>/`.
 fn scoped_dir(clone: &Path, unit: &str) -> PathBuf {
-    l7r_text::layout::common_git_dir(clone)
+    karo_text::layout::common_git_dir(clone)
         .join("review-scoped")
         .join(unit)
 }
@@ -210,7 +210,7 @@ fn prompt_text(
             std::fs::read_to_string(folder.join(&f)).unwrap_or_default(),
         );
         let (a, b): (Vec<&str>, Vec<&str>) = (a.lines().collect(), b.lines().collect());
-        for pair in l7r_gate_core::difflib::paired(&f, &a, &b, true) {
+        for pair in karo_gate_core::difflib::paired(&f, &a, &b, true) {
             let _ = writeln!(out, "{pair}");
         }
     }

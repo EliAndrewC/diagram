@@ -1,7 +1,7 @@
 // The wake-up's stalls and holds: a live runner's batch silent past the stall bound, a batch awaiting its fix-up, a parked batch,
 // and a hold over waiting work.
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 
 use super::*;
 
@@ -65,7 +65,7 @@ fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
     let attempts = c.join(log::DIR).join("attempts");
     std::fs::create_dir_all(&attempts).unwrap();
     std::fs::write(attempts.join("461-4-1.log"), "gate\n").unwrap();
-    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = karo_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     let sentinel = |n: usize| {
         if n == 3 {
             owed(c, "lane: sentinel");
@@ -101,7 +101,7 @@ fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
         json!({"utc": "2026-11-28T00:00:00Z", "event": "batch", "batch": "461-6", "changes": ["7072da6aee"]}),
         json!({"utc": "2026-11-28T03:00:00Z", "event": "start", "pid": 9, "why": "resume 461-6"}),
     ];
-    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = karo_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     // the batch's own line is three hours old, the runner started a minute ago: no stall
     assert_eq!(super::super::stalled(&lane, at + 60.0, STALL_S), None);
     // the resume silent past the bound is one, the stall said before its start not this one's
@@ -134,7 +134,7 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
         ),
         ev("2026-11-28T02:50:00Z", "run", json!({"n": 1, "code": 2})),
     ];
-    let at = l7r_os::iso::parse(asked).unwrap();
+    let at = karo_os::iso::parse(asked).unwrap();
     // no fix-up asked: nothing awaited
     assert_eq!(super::super::awaiting(&lane, at + 1e6, FIXUP_STALL_S), None);
     lane.push(ev(asked, "fixup", json!({"n": 1, "repair": "r3"})));
@@ -159,7 +159,7 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
     );
     assert_eq!(
         super::super::awaiting_line(Path::new("/nonexistent"), &b, waited, &repair),
-        "lane: batch lane-3 has awaited its fix-up builder's commit for 200 minutes (repair r3, kind fixup): none on refs/l7r/batch/lane-3 yet - is its builder briefed and alive? Nothing joins the batch, and no later hand-in lands, until that commit arrives"
+        "lane: batch lane-3 has awaited its fix-up builder's commit for 200 minutes (repair r3, kind fixup): none on refs/karo/batch/lane-3 yet - is its builder briefed and alive? Nothing joins the batch, and no later hand-in lands, until that commit arrives"
     );
     // said once
     let mut told = lane.clone();
@@ -216,7 +216,7 @@ fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_
         (got.unwrap(), sleeps),
         (vec!["lane: sentinel".to_owned()], 8)
     );
-    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = karo_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     let got = run_live_at(c, at + FIXUP_STALL_S, &sentinel).unwrap();
     assert_eq!(got.len(), 1);
     assert!(got[0].starts_with(
@@ -237,13 +237,13 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     let c = t.path();
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let waiting = || vec![one.clone()];
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-11-28T03:30:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(c, &hold).unwrap();
+    karo_lane::lane_hold::write(c, &hold).unwrap();
     // hand-ins wait and no runner serves them, far past the grace: quiet, ended only by a line
     let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
@@ -267,7 +267,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     // released at the tenth sleep with no runner started: the death said one grace later, six polls on
     let (got, sleeps) = run_on(c, false, &waiting, &|n| {
         if n == 10 {
-            assert_eq!(l7r_lane::lane_hold::remove(c), Ok(true));
+            assert_eq!(karo_lane::lane_hold::remove(c), Ok(true));
         }
     });
     assert!(got.unwrap()[0].starts_with("lane: the runner is not running and batch 461-1 is open"));
@@ -275,10 +275,10 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     // the same with no batch formed: the hand-ins queued under the hold are said unserved one grace after its release
     let t = told::dir("lane-wake-held-queued");
     let c = t.path();
-    l7r_lane::lane_hold::write(c, &hold).unwrap();
+    karo_lane::lane_hold::write(c, &hold).unwrap();
     let (got, sleeps) = run_on(c, false, &waiting, &|n| {
         if n == 10 {
-            assert_eq!(l7r_lane::lane_hold::remove(c), Ok(true));
+            assert_eq!(karo_lane::lane_hold::remove(c), Ok(true));
         }
     });
     assert!(got.unwrap()[0]
@@ -296,13 +296,13 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let ins = RefCell::new(Vec::new());
     let waiting = || ins.borrow().clone();
-    let old = l7r_lane::lane_hold::Hold {
+    let old = karo_lane::lane_hold::Hold {
         utc: "1970-01-01T00:00:00Z".to_owned(),
         reason: "a landing by hand".to_owned(),
         who: "the coordinator".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(c, &old).unwrap();
+    karo_lane::lane_hold::write(c, &old).unwrap();
     // stale from the tenth sleep, nothing waiting under it: quiet, ended only by a line
     let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
@@ -336,7 +336,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     });
     assert_eq!(got.unwrap(), ["lane: next"]);
     // another hold is said again: no hand-ins asked, its time unreadable and so stale at once, the open batch under it
-    std::fs::write(l7r_lane::lane_hold::path(c), "{").unwrap();
+    std::fs::write(karo_lane::lane_hold::path(c), "{").unwrap();
     let (got, sleeps) = run(c, false, &nothing);
     assert_eq!(
         got.unwrap(),
@@ -345,7 +345,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     assert_eq!(sleeps, 0);
     // both at once, as the function says them; a hold a second short of the bound says nothing
     let lane = log::read(c).to_vec();
-    let young = l7r_lane::lane_hold::Hold {
+    let young = karo_lane::lane_hold::Hold {
         utc: "1970-01-01T00:10:00Z".to_owned(),
         ..old
     };
@@ -367,14 +367,14 @@ fn validation_off_reads_a_parked_batch_as_no_stall() {
     std::fs::create_dir_all(c).unwrap();
     let switch = |to: &str| {
         let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-11-28T03:00:00Z"}});
-        l7r_os::testkit::knobs::write(t.path(), &record.to_string());
+        karo_os::testkit::knobs::write(t.path(), &record.to_string());
     };
     let sentinel = |n: usize| {
         if n == 3 {
             owed(c, "lane: sentinel");
         }
     };
-    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = karo_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
         c,
@@ -439,7 +439,7 @@ fn a_batch_the_live_runner_parked_is_no_stall_and_its_silence_counts_from_its_un
             owed(c, "lane: sentinel");
         }
     };
-    let at = l7r_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let at = karo_os::iso::parse("2026-11-28T03:00:00Z").unwrap();
     line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
     line(
         c,

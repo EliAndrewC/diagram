@@ -143,7 +143,7 @@ fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
         c.fix(&n.repeat(40), &verdict);
         let at = c
             .common()
-            .join(format!("l7r-hand-fixes/{}.json", n.repeat(40)));
+            .join(format!("karo-hand-fixes/{}.json", n.repeat(40)));
         let text = std::fs::read_to_string(&at).unwrap();
         std::fs::write(at, text.replacen('{', "{\"small\": true, ", 1)).unwrap();
     };
@@ -171,7 +171,7 @@ fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
             "harm": if m { "the fault goes on" } else { "" }})));
         let verdict = json!({"verdict": "BLOCKED", "process_rule": [{"rule": "SOME_RULE.two"}], "decisions": ruled});
         c.fix(&n.repeat(40), &verdict);
-        let at = (c.common()).join(format!("l7r-hand-fixes/{}.json", n.repeat(40)));
+        let at = (c.common()).join(format!("karo-hand-fixes/{}.json", n.repeat(40)));
         let text = std::fs::read_to_string(&at).unwrap();
         let with = "{\"small\": true, \"sum\": \"S9: about 1 s\", ";
         std::fs::write(at, text.replacen('{', with, 1)).unwrap();
@@ -198,7 +198,7 @@ fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
 fn a_sum_is_asked_of_an_agent_of_its_own() {
     let c = Clone::held("asking-sum-apart");
     let id = c.head();
-    let at = c.common().join(format!("l7r-hand-fixes/{id}.json"));
+    let at = c.common().join(format!("karo-hand-fixes/{id}.json"));
     let keep = |verdict: &Value, sum_verdict: &Value| {
         c.fix(&id, verdict);
         let mut row: Value = serde_json::from_str(&std::fs::read_to_string(&at).unwrap()).unwrap();

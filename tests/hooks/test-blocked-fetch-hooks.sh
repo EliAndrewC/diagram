@@ -5,7 +5,7 @@
 # GUARD_EDIT_OK: feature 312 FR-002 - a NEW guard's companion suite.
 #
 # Every case drives the REAL hook with a REAL payload against the REAL blocked list (Grokipedia). The attempts log is
-# written under a scratch tree (`L7R_ATTEMPTS_ROOT`), and the tree the payload names is a scratch checkout's coordinator's tree,
+# written under a scratch tree (`KARO_ATTEMPTS_ROOT`), and the tree the payload names is a scratch checkout's coordinator's tree,
 # built in the new shape (476 T64): a worktree under the checkout's `.worktrees/`, the registry in its common directory naming it; the
 # checkout itself is the mirror.
 set -uo pipefail
@@ -14,12 +14,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="${BF_HOOK:-$HERE/blocked-fetch-hooks.sh}"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
-export L7R_ATTEMPTS_ROOT="$T/attempts" L7R_SOURCES_HOME="$T/home"
+export KARO_ATTEMPTS_ROOT="$T/attempts" KARO_SOURCES_HOME="$T/home"
 g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBranch=main -c commit.gpgsign=false "$@"; }
 N="$T/main"; W="$N/.worktrees/coordinator"
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$W"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$W" > "$N/.git/builder-pool.json"
-LOG="$L7R_ATTEMPTS_ROOT/research/source-attempts.jsonl"
+LOG="$KARO_ATTEMPTS_ROOT/research/source-attempts.jsonl"
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }

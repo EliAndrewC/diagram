@@ -13,13 +13,13 @@ fn the_project_s_scans_are_asked_beside_the_tools_own() {
     let own = "tree-scans: all 1 scans clean\n";
     let said = |o: Outcome| (o.code, o.stdout, o.stderr);
     assert_eq!(said(both(&clean, &dir)), (0, own.to_owned(), String::new()));
-    let list = l7r_project::listed::file("checks");
+    let list = karo_project::listed::file("checks");
     let lists = |line: &str| put(&dir, &list, &format!("tree-scans = \"{line}\"\n"));
     lists("echo theirs");
     let green = said(both(&clean, &dir));
     assert_eq!(green, (0, format!("{own}theirs\n"), String::new()));
     assert_eq!(both(&red, &dir).code, 1);
-    l7r_gate_core::write_executable(&dir.join("red.sh"), "#!/bin/sh\necho bad >&2; exit 1\n");
+    karo_gate_core::write_executable(&dir.join("red.sh"), "#!/bin/sh\necho bad >&2; exit 1\n");
     lists("./red.sh");
     let (code, _, err) = said(both(&red, &dir));
     let each = err.starts_with("tree-scans: b: wrong\n") && err.ends_with("bad\n");
@@ -46,7 +46,7 @@ fn no_workspace() -> std::process::Output {
 #[test]
 fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
     let dir = repo("tree-scans-empty");
-    let git = l7r_os::spawn::answering(None);
+    let git = karo_os::spawn::answering(None);
     let fixture = git.clone();
     let given = move |cmd: &std::process::Command, input: &str| {
         if cmd.get_program().to_string_lossy().ends_with("cargo") {
@@ -54,13 +54,13 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
         }
         fixture.as_ref().and_then(|answers| answers(cmd, input))
     };
-    l7r_os::spawn::answering(Some(std::rc::Rc::new(given)));
+    karo_os::spawn::answering(Some(std::rc::Rc::new(given)));
     let green: Vec<&str> = SCANS
         .iter()
         .filter(|(_, scan)| scan(&dir).is_empty())
         .map(|(name, _)| *name)
         .collect();
-    l7r_os::spawn::answering(git);
+    karo_os::spawn::answering(git);
     assert_eq!(
         green,
         [

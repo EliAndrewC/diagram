@@ -6,9 +6,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_lane::lane_log;
-use l7r_text::layout::PARKED_PENDING;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_lane::lane_log;
+use karo_text::layout::PARKED_PENDING;
 use serde_json::json;
 
 use super::super::tests::{files, has};
@@ -16,12 +16,12 @@ use crate::builder_tree::run;
 use crate::told::world;
 use crate::world::{env, words};
 
-fn layout(at: &Path, dir: &Path, verb: &str) -> l7r_gate_core::Reply {
+fn layout(at: &Path, dir: &Path, verb: &str) -> karo_gate_core::Reply {
     run(&words(&["layout", verb, "park"]), at, &env(dir))
 }
 
 // The world after the cutover: the clone `<root>/.clones/sess` and its pool tree `sess-b1` (a commit ahead of the clone), both
-// carried into the mirror under `refs/l7r` and `staging`, the clone marked parked-pending, the cutover's line on the mirror's lane
+// carried into the mirror under `refs/karo` and `staging`, the clone marked parked-pending, the cutover's line on the mirror's lane
 // log. Returns (the clone, its tree).
 fn after_cutover(root: &Path) -> (PathBuf, PathBuf) {
     let clone = root.join(".clones").join("sess");
@@ -44,7 +44,7 @@ fn after_cutover(root: &Path) -> (PathBuf, PathBuf) {
     let tip = git(&b1, &["rev-parse", "HEAD"]);
     git(
         &clone,
-        &["update-ref", "refs/l7r/done/9001-T01", tip.trim()],
+        &["update-ref", "refs/karo/done/9001-T01", tip.trim()],
     );
     git(&clone, &["branch", "-q", "staging"]);
     git(
@@ -53,7 +53,7 @@ fn after_cutover(root: &Path) -> (PathBuf, PathBuf) {
             "fetch",
             "-q",
             &c,
-            "refs/l7r/*:refs/l7r/*",
+            "refs/karo/*:refs/karo/*",
             "staging:staging",
         ],
     );

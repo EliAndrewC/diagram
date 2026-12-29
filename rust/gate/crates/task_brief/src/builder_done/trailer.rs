@@ -1,7 +1,7 @@
 // The co-author trailer names the model the session runs. A builder runs on the session's model, so a constant here would name the
 // wrong one as soon as that model changed.
 //
-// The model is read from the first of these that answers: `L7R_SESSION_MODEL` (an id such as `claude-opus-5-5`, or a name, for a launch
+// The model is read from the first of these that answers: `KARO_SESSION_MODEL` (an id such as `claude-opus-5-5`, or a name, for a launch
 // that says it); then the session's own transcript, `<CLAUDE_CONFIG_DIR, else HOME/.claude>/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl`,
 // its last assistant turn's `message.model` (a builder's dispatch carries the parent session's id, and its model is the session's);
 // else the plain `Claude`, never a model the session may not run. The harness sets no variable that names the model, so the transcript
@@ -12,7 +12,7 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
 // The variable a launch names its model in.
-const MODEL: &str = "L7R_SESSION_MODEL";
+const MODEL: &str = "KARO_SESSION_MODEL";
 // The transcript's tails read for its last assistant turn, the next only where the one before holds none: a long session's file runs to
 // hundreds of MiB, and the turn that runs this command stands near its end.
 // PROCESS: GUESS.

@@ -1,5 +1,5 @@
 // What a task's hand-in built with it, ticked after it. The hand-ins of a task, the host, may have carried others under `make builder-done
-// ALSO=` (`l7r_gate_plan::plan::carried`, the pool log's `done` lines); `make tick` of the host ticks each still open after it, as built
+// ALSO=` (`karo_gate_plan::plan::carried`, the pool log's `done` lines); `make tick` of the host ticks each still open after it, as built
 // inside it. A procedure task's hand-in leaves its own box open for its close-out, and what it built with it waits for that tick (the land
 // crate's `hand_in/own_tick.rs`'s `waiting`). They go after the host because a task built inside another is refused until its host is
 // ticked. Where the host is a procedure task, their tick also asks the host's close-out row, which by then stands.
@@ -20,17 +20,17 @@ pub(super) fn after(ask: &Ask, said: Reply) -> Reply {
         return said;
     }
     let mut out = said;
-    let with = l7r_gate_plan::plan::carried(dir, host).into_iter();
+    let with = karo_gate_plan::plan::carried(dir, host).into_iter();
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    let own = l7r_records::procedure::close_out::open_task(root, number, host);
+    let own = karo_records::procedure::close_out::open_task(root, number, host);
     let closing = own.as_ref().and_then(|(home, own)| {
         let at = super::spec_dir(root, home)?; // the conversion's feature, or a successor's
         Some((at, own.clone(), true))
     });
     for (dir, task, closes) in with.map(|t| (dir.to_owned(), t, false)).chain(closing) {
-        let text = l7r_records::features::tasks::all_text(&dir).unwrap_or_default();
-        if l7r_records::features::tasks::archived(&text, &task) {
+        let text = karo_records::features::tasks::all_text(&dir).unwrap_or_default();
+        if karo_records::features::tasks::archived(&text, &task) {
             continue;
         }
         let why = if closes {

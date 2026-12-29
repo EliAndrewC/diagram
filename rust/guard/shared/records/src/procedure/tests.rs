@@ -11,7 +11,7 @@ use super::{
 // Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     assert_eq!(
         conversion_records("specs/open/features/9001-x"),
         [
@@ -218,7 +218,7 @@ fn a_line_s_tag_is_read_and_written_after_its_leading_tags() {
 // Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn a_name_is_found_by_its_file_or_us3_s_list_and_refused_with_neither() {
-    let d = l7r_os::tempdir::TempDir::new("guard-procedure-find");
+    let d = karo_os::tempdir::TempDir::new("guard-procedure-find");
     let root = d.path();
     // no directory: no file checked, a listed name runs the default, another is refused
     assert_eq!(check(root), Ok(vec![]));

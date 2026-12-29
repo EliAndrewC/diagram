@@ -1,15 +1,15 @@
-# One of the seven families `l7r_guard` is split into (501 T46, out of `run_state` by its module graph): the guards on the call itself: the make-only rule, the waits, the guard files, a command's spelling, a write under a running gate, a builder past its context.
-# WHY: `l7r_guard_run_state` stood at 42.8k lines, every one recompiled by an edit of any guard in it
-# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-21/501-t46-run-state-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
+# One of the seven families `karo_guard` is split into (501 T46, out of `run_state` by its module graph): the guards on the call itself: the make-only rule, the waits, the guard files, a command's spelling, a write under a running gate, a builder past its context.
+# WHY: `karo_guard_run_state` stood at 42.8k lines, every one recompiled by an edit of any guard in it
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-21/501-t46-run-state-split/results.md). `karo_guard` runs every family's guards in its fixed order.
 # GUARD_EDIT_OK: 501 T46 - a guard family split by its module graph; no guard's check changes
 [package]
-name = "l7r_guard_command_rules"
+name = "karo_guard_command_rules"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
-[package.metadata.l7r]
+[package.metadata.karo]
 # `rust/Cargo.lock` moves with every crate added, and so with a new program's: the make-only guard's list is held to them (522 T33).
 reads = ["tests/hooks/", "Makefile", "scripts/make/", "rust/Cargo.lock", "scripts/hooks/"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
@@ -26,27 +26,27 @@ readers = [
 ]
 
 [lib]
-name = "l7r_guard_command_rules"
+name = "karo_guard_command_rules"
 
 [dependencies]
 # the project's names: its own guards and its table of time budgets
-l7r_project = { path = "../shared/project" }
+karo_project = { path = "../shared/project" }
 # whose tree a run is (`finished_run_hooks::runs::Procs`), asked by the gate-write guard
-l7r_guard_run_state = { path = "../run_state" }
-l7r_text = { path = "../shared/text" }
-l7r_os = { path = "../shared/os" }
-l7r_base = { path = "../shared/base" }
+karo_guard_run_state = { path = "../run_state" }
+karo_text = { path = "../shared/text" }
+karo_os = { path = "../shared/os" }
+karo_base = { path = "../shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
-l7r_paths = { path = "../shared/paths" }
-l7r_records = { path = "../shared/records" }
-# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
-l7r_tree_walk = { path = "../shared/tree_walk" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../shared/check_rounds" }
-l7r_hooks = { path = "../shared/hooks" }
-l7r_lane_facts = { path = "../shared/lane_facts" }
-l7r_queue = { path = "../shared/queue" }
-l7r_event_log = { path = "../shared/event_log" }
+karo_paths = { path = "../shared/paths" }
+karo_records = { path = "../shared/records" }
+# the walk of a command and its parked stages, out of `karo_records` (499 T97)
+karo_tree_walk = { path = "../shared/tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../shared/check_rounds" }
+karo_hooks = { path = "../shared/hooks" }
+karo_lane_facts = { path = "../shared/lane_facts" }
+karo_queue = { path = "../shared/queue" }
+karo_event_log = { path = "../shared/event_log" }
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 fancy-regex = "0.14"
@@ -54,9 +54,9 @@ fancy-regex = "0.14"
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../shared/os", features = ["testkit"] }
-l7r_lane = { path = "../shared/lane" }
-l7r_held_git = { path = "../shared/held_git" }
+karo_os = { path = "../shared/os", features = ["testkit"] }
+karo_lane = { path = "../shared/lane" }
+karo_held_git = { path = "../shared/held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

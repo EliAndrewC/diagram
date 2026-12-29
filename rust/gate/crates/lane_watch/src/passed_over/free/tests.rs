@@ -1,10 +1,10 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_lane::pool_hold::category::Covers;
-use l7r_lane::pool_hold::Held;
-use l7r_queue::builder_queue::policy::held::Crates;
-use l7r_queue::builder_queue::Entry;
+use karo_lane::pool_hold::category::Covers;
+use karo_lane::pool_hold::Held;
+use karo_queue::builder_queue::policy::held::Crates;
+use karo_queue::builder_queue::Entry;
 
 use super::{Ground, Kept, Moment};
 
@@ -27,7 +27,7 @@ fn kept(ground: &Ground, line: &str, open: &[&str], urgent: bool) -> Option<Kept
         ..Entry::default()
     };
     let m = Moment {
-        at: l7r_os::iso::epoch("2026-12-28T06:00:00Z"),
+        at: karo_os::iso::epoch("2026-12-28T06:00:00Z"),
         open: &open.iter().copied().collect::<BTreeSet<_>>(),
         held: &held,
     };
@@ -96,7 +96,7 @@ fn a_wait_and_a_held_file_keep_a_task_from_starting() {
 fn only_a_hold_in_the_gm_s_words_or_on_work_they_put_off_excuses_a_task() {
     let theirs = "until the GM asks for it - the GM, 2026-11-26: I do not want to work that feature anytime soon";
     let own = "held until validation is back on (the GM's audit, 2026-12-23)";
-    let at = l7r_os::iso::epoch("2026-12-28T06:00:00Z");
+    let at = karo_os::iso::epoch("2026-12-28T06:00:00Z");
     let put_off = |h: Held| {
         let g = ground(vec![h]);
         (

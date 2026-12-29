@@ -11,7 +11,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 // The lock file's name in the tree's own git directory.
-pub const NAME: &str = "l7r-clone-commit.lock";
+pub const NAME: &str = "karo-clone-commit.lock";
 
 // How long a writer waits on the lock, in seconds: a filing that merges, and that checks what a feature it closes still owes, runs for
 // tens of seconds.
@@ -27,7 +27,7 @@ pub const WAIT: f64 = 300.0;
 pub fn path(tree: &Path) -> Result<PathBuf, String> {
     let top =
         super::top_of(tree).ok_or_else(|| format!("{} is in no repository", tree.display()))?;
-    Ok(l7r_text::layout::own_git_dir(&top).join(NAME))
+    Ok(karo_text::layout::own_git_dir(&top).join(NAME))
 }
 
 // The tree's commit lock, held until dropped.
@@ -39,7 +39,7 @@ impl Drop for Held {
     fn drop(&mut self) {
         // let go by `flock -u` and not by the close alone: a child that another thread forked before its exec holds a copy of the
         // descriptor for a moment, and the lock would stay held through it
-        let _ = l7r_os::tool::flock(&self.0, "-u");
+        let _ = karo_os::tool::flock(&self.0, "-u");
     }
 }
 
@@ -53,7 +53,7 @@ impl Drop for Held {
 pub fn held(tree: &Path, who: &str, wait: f64) -> Result<Held, String> {
     let lock = path(tree)?;
     let taken =
-        l7r_os::tool::flock_within(&lock, wait).map_err(|e| format!("{}: {e}", lock.display()))?;
+        karo_os::tool::flock_within(&lock, wait).map_err(|e| format!("{}: {e}", lock.display()))?;
     let Some(mut file) = taken else {
         let holder = std::fs::read_to_string(&lock).unwrap_or_default();
         return Err(format!(

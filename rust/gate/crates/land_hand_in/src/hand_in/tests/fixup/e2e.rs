@@ -30,7 +30,7 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
     let hook = root.join(".git/hooks/reference-transaction");
     write_executable(
         &hook,
-        "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\nwhile read -r old new name; do case \"$name\" in refs/l7r/batch/*) exit 1 ;; esac; done\nexit 0\n",
+        "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\nwhile read -r old new name; do case \"$name\" in refs/karo/batch/*) exit 1 ;; esac; done\nexit 0\n",
     );
     let said = handed(&tree, &clear);
     let why = format!(
@@ -72,11 +72,15 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
 fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held() {
     on_git();
     let (_dir, root, tree, _base) = awaiting("fixup-superseded-empty");
-    let lane = root.join(".git/l7r-lane/lane.jsonl");
+    let lane = root.join(".git/karo-lane/lane.jsonl");
     let text = std::fs::read_to_string(&lane).unwrap();
     let ended =
         "{\"event\": \"landed\", \"batch\": \"9001-1\", \"ended\": {\"why\": \"superseded\"}}\n";
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{text}{ended}"));
+    put(
+        &root,
+        ".git/karo-lane/lane.jsonl",
+        &format!("{text}{ended}"),
+    );
     git(&root, &["update-ref", "-d", AT]);
     let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));

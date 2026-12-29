@@ -2,7 +2,7 @@
 // the park in place of the batch's finish; a plain hold under the pool's pause is a wind-down too.
 
 use crate::asks::tests::repo;
-use l7r_lane::lane_hold;
+use karo_lane::lane_hold;
 use serde_json::json;
 
 use super::super::{hold, now, status_line};
@@ -64,7 +64,7 @@ fn a_parked_step_or_resume_ends_the_runner_as_the_hold_does() {
     use crate::run::park::PARKED;
     use crate::runner::Run;
 
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-hold-parked");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-hold-parked");
     let common = dir.path();
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     let clock = Cell::new(1000.0);

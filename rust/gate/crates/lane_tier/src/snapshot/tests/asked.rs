@@ -58,8 +58,8 @@ fn by_name(target: &str, attempt: &Path, ends: fn(&str) -> &'static str) -> i32 
 
 // The red `test` Phase line of `rust/c` in `tree`.
 fn phase(w: &World, tree: &Path) {
-    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-    let dir = w.common.join("l7r-events");
+    let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let dir = w.common.join("karo-events");
     std::fs::create_dir_all(&dir).unwrap();
     let l = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
         "clone": tree.to_string_lossy(), "crates": ["rust/c"]});
@@ -182,7 +182,7 @@ fn a_failure_whose_cause_is_gone_charges_nobody_and_the_batch_is_promoted() {
         assert!(of(&w, none).is_empty(), "{none}: {:?}", of(&w, none));
     }
     // each is reported once, as a test that passed at last
-    let file = w.common.join("l7r-lane/attempts/check-1-third.log");
+    let file = w.common.join("karo-lane/attempts/check-1-third.log");
     let text = std::fs::read_to_string(file).unwrap();
     let third = text.lines().find(|l| l.starts_with("rust-checks: AGAIN "));
     assert!(third.unwrap().contains("\"third\":true"), "{text}");
@@ -221,7 +221,7 @@ fn beside_a_failure_of_the_batch_s_own_only_that_one_is_searched_for() {
     assert_eq!(again["passed"], json!(["t::a"]));
     assert_eq!(again["failed"], json!(["t::b"]));
     assert_eq!(of(&w, "cleared")[0]["promotes"], false);
-    let left = w.common.join("l7r-lane/attempts/check-1-left.log");
+    let left = w.common.join("karo-lane/attempts/check-1-left.log");
     let left = std::fs::read_to_string(left).unwrap();
     assert!(left.contains("t::b") && !left.contains("t::a"), "{left}");
     assert!(!of(&w, "attribute").is_empty());
@@ -328,7 +328,7 @@ fn refused(w: &World, second: Option<Second>) -> Vec<String> {
     let make = |tree: &Path, target: &str, attempt: &Path| {
         targets.borrow_mut().push(target.to_owned());
         if target.contains("AGAIN=") {
-            append(attempt, "usage: l7r-gate rust\n");
+            append(attempt, "usage: karo-gate rust\n");
             return 2;
         }
         if !tree.join("rust/c/b.rs").exists() {
@@ -362,7 +362,7 @@ fn refused(w: &World, second: Option<Second>) -> Vec<String> {
     targets.take()
 }
 
-const WHOLE: &str = "rust-test CRATE=rust/c L7R_RUST_FRESH=1";
+const WHOLE: &str = "rust-test CRATE=rust/c KARO_RUST_FRESH=1";
 
 // Would catch a batch charged, or `develop` held red, on the word of a run that refused the question.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
@@ -388,7 +388,7 @@ fn a_question_the_second_tree_refuses_is_no_answer_in_time() {
     let make = |_: &Path, target: &str, attempt: &Path| {
         put.lock().unwrap().push(target.to_owned());
         if target.contains("AGAIN=") {
-            append(attempt, "usage: l7r-gate rust\n");
+            append(attempt, "usage: karo-gate rust\n");
             return 2;
         }
         0

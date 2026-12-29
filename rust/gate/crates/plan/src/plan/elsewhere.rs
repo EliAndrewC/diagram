@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_records::features::review_record::PLAN_REVIEW;
+use karo_records::features::review_record::PLAN_REVIEW;
 
 use super::record::REVIEWER;
 
@@ -18,7 +18,7 @@ pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
         .arg("-C")
         .arg(root)
         .args(["worktree", "list", "--porcelain"]);
-    let listed = l7r_os::spawn::output(&mut asked)
+    let listed = karo_os::spawn::output(&mut asked)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     listed
@@ -39,7 +39,7 @@ pub(super) fn holding(
 ) -> Option<PathBuf> {
     trees.iter().find_map(|t| {
         // The whole plan, its rolled-over parts too.
-        let dir = l7r_records::features::lookup::dir_named(t, feature)?;
+        let dir = karo_records::features::lookup::dir_named(t, feature)?;
         super::once::read(&dir.join("plan.md"))
             .filter(|p| holds(p))
             .map(|_| t.clone())
@@ -50,7 +50,7 @@ pub(super) fn holding(
 // `BLOCKS=1`), or nothing where no other tree holds it.
 pub(super) fn hint(spec_dir: &Path, form: &str, holds: &dyn Fn(&str) -> bool) -> String {
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    let root = &l7r_records::features::lookup::place_of(spec_dir).0;
+    let root = &karo_records::features::lookup::place_of(spec_dir).0;
     let n = feature.split('-').next().unwrap_or("");
     let by = if form.starts_with("TASK=") {
         PLAN_REVIEW

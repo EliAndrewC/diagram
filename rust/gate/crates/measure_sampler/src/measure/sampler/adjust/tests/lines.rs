@@ -4,7 +4,7 @@ use serde_json::{json, Value};
 
 use super::super::{decide_rule, Adjuster, Deciding, Lines, Owed};
 use super::{busy, calm, hist};
-use l7r_os::testkit::knobs::{recorded, write};
+use karo_os::testkit::knobs::{recorded, write};
 
 // Every setting of the rule at a value that is not its default.
 fn set() -> Value {
@@ -29,7 +29,7 @@ fn each_line_is_its_row_s_default_until_it_is_set_and_an_unread_record_is_the_de
     let (t, common) = recorded("adjust-lines", &json!({}));
     list(t.path());
     assert_eq!(Lines::of(&common), Lines::UNSET);
-    let state = |name: &str| l7r_lane_facts::knobs::value(t.path(), name).unwrap();
+    let state = |name: &str| karo_lane_facts::knobs::value(t.path(), name).unwrap();
     let quiet = ["other-quiet-s", "step-gap-s"].map(state);
     assert_eq!(quiet, ["300", "300"]);
     write(t.path(), &set().to_string());

@@ -28,12 +28,12 @@ use super::{iso_of, Key};
 fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     let rest = line.strip_prefix(boxed)?;
     let id = rest.split(' ').next()?;
-    l7r_text::py_text::is_task(id).then_some(id)
+    karo_text::py_text::is_task(id).then_some(id)
 }
 
 // The feature directory of a path inside a feature, in either layout of `specs/`, and whether it is that feature's `tasks.md`; a standalone task's list is their home's.
 fn feature_of(path: &str) -> Option<(String, bool)> {
-    let (feature, file) = l7r_records::features::task_diff::list_of(path)?;
+    let (feature, file) = karo_records::features::task_diff::list_of(path)?;
     Some((feature, file == "tasks.md"))
 }
 

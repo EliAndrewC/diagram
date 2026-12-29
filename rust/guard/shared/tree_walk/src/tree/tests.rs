@@ -11,10 +11,10 @@ mod python;
 use git_subcommands::git_writes;
 
 // A mirror with a tree under its `.worktrees/`, the tree's `.git` a worktree's file naming the mirror's common directory.
-fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, String, String) {
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-tree-{tag}"));
-    let clone = d.join("diagram/.worktrees/mine");
-    let gitdir = d.join("diagram/.git/worktrees/mine");
+fn mirror(tag: &str) -> (karo_os::tempdir::TempDir, String, String) {
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-tree-{tag}"));
+    let clone = d.join("karo/.worktrees/mine");
+    let gitdir = d.join("karo/.git/worktrees/mine");
     std::fs::create_dir_all(&gitdir).unwrap();
     std::fs::create_dir_all(&clone).unwrap();
     std::fs::write(
@@ -22,7 +22,7 @@ fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, String, String) {
         format!("gitdir: {}\n", gitdir.display()),
     )
     .unwrap();
-    let main = d.join("diagram").to_string_lossy().into_owned();
+    let main = d.join("karo").to_string_lossy().into_owned();
     (d, main, clone.to_string_lossy().into_owned())
 }
 
@@ -72,15 +72,15 @@ fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
         ],
         ["clone", "clone", "main", "elsewhere", "unknown"]
     );
-    // the project's records in the common directory (`l7r-close-out`, `l7r-reports`) are no part of the mirror's tree, so a
+    // the project's records in the common directory (`karo-close-out`, `karo-reports`) are no part of the mirror's tree, so a
     // review's reply can be written there; git's own files in it are the mirror's
     assert_eq!(
         [
-            classify(Some("/m/.git/l7r-close-out/r.md"), "/m"),
-            classify(Some("/m/.git/l7r-reports"), "/m"),
+            classify(Some("/m/.git/karo-close-out/r.md"), "/m"),
+            classify(Some("/m/.git/karo-reports"), "/m"),
             classify(Some("/m/.git/HEAD"), "/m"),
             classify(Some("/m/.git"), "/m"),
-            classify(Some("/m/.git/l7r"), "/m"),
+            classify(Some("/m/.git/karo"), "/m"),
             classify(Some("/m/.git/page-sessions/s/continue.md"), "/m"),
             classify(Some("/m/.git/page-sessions-x"), "/m"),
         ],
@@ -533,7 +533,7 @@ fn a_path_is_resolved_whether_or_not_it_exists() {
         realpath(Path::new("./no-such-either")),
         Path::new("no-such-either")
     );
-    let d = l7r_os::tempdir::TempDir::new("guard-tree-realpath");
+    let d = karo_os::tempdir::TempDir::new("guard-tree-realpath");
     let real = std::fs::canonicalize(&d).unwrap();
     assert_eq!(realpath(&d.join("a/../b/./c")), real.join("b/c"));
     assert_eq!(realpath(&real), real);
@@ -589,7 +589,7 @@ mod scripts;
 #[test]
 fn a_place_known_only_by_its_start_under_the_records_is_elsewhere() {
     assert_eq!(
-        super::class_under("/m/.git/l7r-reports/", "/m"),
+        super::class_under("/m/.git/karo-reports/", "/m"),
         Some("elsewhere")
     );
 }
@@ -604,7 +604,7 @@ fn a_trees_git_directory_holds_the_projects_records_beside_gits_own_files() {
         "b1/out.txt",
         "b1/496-t18-kept/all3.log",
         "b1/compiled-code",
-        "b1/l7r-rest",
+        "b1/karo-rest",
         "b1/indexes",
         "b1/prewarm*.log",
     ] {

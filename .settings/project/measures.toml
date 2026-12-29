@@ -1,15 +1,15 @@
-# The reports this project hands over (F532.T23), `<name> = "<program and its words>"`: `l7r-gate measure <name>` starts one, the words after
+# The reports this project hands over (F532.T23), `<name> = "<program and its words>"`: `karo-gate measure <name>` starts one, the words after
 # its name given to it, where the tools have no report of that name. All are `rust/maps/measures/`'s. `spec` is the measurements of this
 # project's past features: a `measure spec` that is none of the tools' own.
 # `map-folder <checkout> <name>` prints the folder of a live map in that checkout, from its top, and nothing where it has none: a model trial
 # that rebuilds what a review read asks it (F532.T98).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
-work-budget = "scripts/gates/l7r-gate.sh project rust/maps/measures work-budget"
-work-budget-review = "scripts/gates/l7r-gate.sh project rust/maps/measures work-budget-review"
-maps-moved = "scripts/gates/l7r-gate.sh project rust/maps/measures maps-moved"
-fresh-tally = "scripts/gates/l7r-gate.sh project rust/maps/measures fresh-tally"
-popup-rounds = "scripts/gates/l7r-gate.sh project rust/maps/measures popup-rounds"
-depiction-replay = "scripts/gates/l7r-gate.sh project rust/maps/measures depiction-replay"
-spec = "scripts/gates/l7r-gate.sh project rust/maps/measures spec"
-stage-sources = "scripts/gates/l7r-gate.sh project rust/maps/measures stage-sources"
-map-folder = "scripts/gates/l7r-gate.sh project rust/maps/measures map-folder"
+work-budget = "scripts/gates/karo-gate.sh project rust/maps/measures work-budget"
+work-budget-review = "scripts/gates/karo-gate.sh project rust/maps/measures work-budget-review"
+maps-moved = "scripts/gates/karo-gate.sh project rust/maps/measures maps-moved"
+fresh-tally = "scripts/gates/karo-gate.sh project rust/maps/measures fresh-tally"
+popup-rounds = "scripts/gates/karo-gate.sh project rust/maps/measures popup-rounds"
+depiction-replay = "scripts/gates/karo-gate.sh project rust/maps/measures depiction-replay"
+spec = "scripts/gates/karo-gate.sh project rust/maps/measures spec"
+stage-sources = "scripts/gates/karo-gate.sh project rust/maps/measures stage-sources"
+map-folder = "scripts/gates/karo-gate.sh project rust/maps/measures map-folder"

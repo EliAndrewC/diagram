@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use karo_gate_core::ci::fixtures::{git, put, repo};
 
 use serde_json::json;
 

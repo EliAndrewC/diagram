@@ -5,9 +5,9 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use super::{decide, judge, local_minute, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_text::shape::{strip_heredocs, strip_quotes};
 
 fn minute() -> u64 {
     13
@@ -19,7 +19,7 @@ pub(super) fn run_with(cmd: &str, background: bool) -> Vec<Answer> {
 
 // `cmd` judged from the main session (`agent` None: no `agent_id` in the payload) or from the subagent `agent`.
 pub(super) fn run_as(cmd: &str, background: bool, agent: Option<&str>) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let mut ti = json!({"command": cmd});
     if background {
         ti["run_in_background"] = Value::Bool(true);
@@ -164,7 +164,7 @@ fn a_file_wait_is_made_safe_rather_than_refused() {
         said3.contains("CEILING") && !said3.contains("PROOF") && !said3.contains("BACKGROUNDED")
     );
     let ceiled =
-        l7r_base::wait::add_ceiling(alive, l7r_base::wait::WAIT_CEILING_S).unwrap_or_default();
+        karo_base::wait::add_ceiling(alive, karo_base::wait::WAIT_CEILING_S).unwrap_or_default();
     assert!(run_with(&ceiled, true).is_empty());
     let (_, said4) = rewritten(&run_with(
         "until grep -q x /tmp/a.log; do sleep 5; done",
@@ -186,7 +186,7 @@ fn a_self_matching_pattern_is_bracketed_or_refused() {
         v2["command"]
             .as_str()
             .unwrap_or_default()
-            .contains("gates/l7r-gate.sh own-make map GEN=a")
+            .contains("gates/karo-gate.sh own-make map GEN=a")
             && said2.contains("scoped to this working tree")
     );
     let (v3, said3) = rewritten(&run("while pgrep -f \"x y\"; do :; done"));
@@ -333,7 +333,7 @@ fn a_detached_make_or_cargo_run_is_refused_unless_a_wait_covers_it() {
         "cd /tmp && make static > log 2>&1 &",
         "make static 2>&1 | tee /tmp/s.log &",
         "make &",
-        "scripts/gates/l7r-gate.sh rust test &",
+        "scripts/gates/karo-gate.sh rust test &",
         "make static & if true; then wait; fi",
         "make static & wait | cat",
         "make static & wait -n",
@@ -510,7 +510,7 @@ fn offered(a: &[Answer]) -> String {
 // A real wait of a main session, backgrounded: the agent's output file checked every 60 s and, when it has not grown, 420 s more before
 // the agent is called idle, escaped with `POLL_OK`.
 const R5: &str = "POLL_OK=\"the resumed T227 agent's report\"; \
-f=/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/tasks/a32196d5562b60215.output; s=$(stat -c %s $f); while true; \
+f=/tmp/claude-1000/-karo/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/tasks/a32196d5562b60215.output; s=$(stat -c %s $f); while true; \
 do sleep 60; n=$(stat -c %s $f); if [ \"$n\" = \"$s\" ]; then sleep 420; m=$(stat -c %s $f); [ \"$m\" = \"$n\" ] && break; s=$m; \
 else s=$n; fi; done; echo \"agent output idle\"";
 
@@ -837,7 +837,7 @@ fn a_thin_slow_poll_ok_is_refused_for_its_reason() {
 // Asserts NO_POLLING.every_session.
 #[test]
 fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
-    const CHILD: &str = "L7R_NO_POLL_SHELL_STRING_IN_TIME";
+    const CHILD: &str = "KARO_NO_POLL_SHELL_STRING_IN_TIME";
     let esc = "\\n".repeat(40);
     let cmds = [
         format!("while :; do sleep 600; done; bash -c 'it {esc}  # POLL_OK: the probe of 451 T113"),
@@ -851,7 +851,7 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
         }
         return;
     }
-    let (passed, said) = l7r_os::testkit::passes_in_time(
+    let (passed, said) = karo_os::testkit::passes_in_time(
         "guards::no_poll_hooks::tests::a_shell_string_nothing_closes_on_its_line_is_judged_in_time",
         CHILD,
         30,
@@ -866,7 +866,7 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
 // Asserts NO_POLLING.every_session.
 #[test]
 fn the_shell_strings_are_the_ones_the_pattern_found() {
-    let pattern = l7r_text::regex::build(
+    let pattern = karo_text::regex::build(
         r#"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+('[^'\n]*'|"(?:\\.|[^"\\\n])*")"#,
     )
     .unwrap();
@@ -882,7 +882,7 @@ fn the_shell_strings_are_the_ones_the_pattern_found() {
         "é",
         ";",
     ];
-    let texts = l7r_os::testkit::texts_by(&pieces, 3);
+    let texts = karo_os::testkit::texts_by(&pieces, 3);
     let started = texts.iter().map(|t| format!("sh -c {t}"));
     for text in texts.iter().cloned().chain(started) {
         let found: Vec<(usize, usize)> = pattern

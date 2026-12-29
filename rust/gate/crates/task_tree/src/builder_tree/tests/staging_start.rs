@@ -3,11 +3,11 @@
 // the commits they repair. A close-out's fix round starts there too, on what its close-out filed. Any other task still starts at
 // `develop`.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git};
-use l7r_text::builder_pool::{self, Started};
+use karo_gate_core::ci::fixtures::{commit, git};
+use karo_text::builder_pool::{self, Started};
 
 use super::develop::at_develop;
 use super::{common_of, layout_world, words};
@@ -16,7 +16,7 @@ use crate::builder_tree::run;
 const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
-const BASE: &str = "refs/l7r/base/9001-T01";
+const BASE: &str = "refs/karo/base/9001-T01";
 
 // `staging` one commit past `origin/main` holding `tasks` as the feature's tasks.md and a file `develop` lacks, `develop` one commit
 // past the start the other way: `(develop, staging)`, the clone's HEAD left at the start.

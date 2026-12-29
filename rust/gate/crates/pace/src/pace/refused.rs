@@ -8,7 +8,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_os::iso::parse;
+use karo_os::iso::parse;
 use serde_json::{json, Value};
 
 pub const NAME: &str = "steps-refused-a-day-on";

@@ -1,5 +1,5 @@
 // The cargo target cache's share of the sweep. Every tree that builds gets its own `~/.cache/l7r-cargo-target/<tree name>/`
-// (`scripts/gates/l7r-gate.sh`), which outlives the tree, and inside it cargo keeps one variant of a crate for each path and flag set
+// (`scripts/gates/karo-gate.sh`), which outlives the tree, and inside it cargo keeps one variant of a crate for each path and flag set
 // it was ever built with. Nothing but this sweep removes either.
 //
 // The rule: a build directory named for no live tree - neither the mirror nor any clone under the clones directory - goes once proven
@@ -18,14 +18,14 @@
 // The live trees: a tree's build directory is named for its basename, so a worktree made outside the clones directory builds into a
 // directory shared by every tree of that name. A name any registered worktree of the mirror or a clone still has is live, and so are a
 // clone's landing trees (`LANDING`), whether or not they are on disk. A build directory a live process holds (its cwd, binary or an
-// open file under it, cargo's build lock among them) or whose run record (`rust-checks-run.json`, `l7r-gate rust`'s run lock) names a
+// open file under it, cargo's build lock among them) or whose run record (`rust-checks-run.json`, `karo-gate rust`'s run lock) names a
 // live member is kept whole, nothing inside it removed.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_lane_facts::builds_outside::SCRATCH;
-use l7r_text::layout;
+use karo_lane_facts::builds_outside::SCRATCH;
+use karo_text::layout;
 
 use super::{children, Config};
 
@@ -34,7 +34,7 @@ pub(super) const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "bu
 // The names a current code path builds into whatever tree last used them. `clone` is the hooks suites' fixture clones, which run the
 // real wrapper. `land-head` is the tree in which the landing lane runs `make lint-fix` on a batch's red crates while the batch's
 // review still runs, its head start (`SIDE` in the lane crate's `lane_batch/src/run/fixup/head.rs`). Its worktree is made anew and
-// removed at each head start, so between them its directory would read as dead, and the next head start would build `l7r-gate` from
+// removed at each head start, so between them its directory would read as dead, and the next head start would build `karo-gate` from
 // nothing, which takes minutes. Kept, the binary there is run, and a build it owes starts warm. The last is no build directory but the
 // external drive's folder of builders' large scratch, which goes entry by entry (`hourly.rs`) and at its tasks' landing.
 pub(crate) const BUILT_INTO: [&str; 3] = ["clone", "land-head", SCRATCH];
@@ -108,7 +108,7 @@ pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static st
     let mut found: Vec<PathBuf> = Vec::new();
     for (entry, name, meta) in children(&c.cargo) {
         if !meta.is_dir() {
-            if name != MARKERS[1] && name != l7r_lane_facts::builds_outside::MARKER {
+            if name != MARKERS[1] && name != karo_lane_facts::builds_outside::MARKER {
                 found.push(entry);
             }
             continue;

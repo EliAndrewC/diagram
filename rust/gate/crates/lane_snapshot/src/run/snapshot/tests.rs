@@ -1,6 +1,6 @@
 // The snapshot batch's hold and its quiet rule on a bare directory's log: no git answers there.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::*;
 use crate::run::bare::{bare, hand_ins, lane, lane_at, of, sha, strings, ID};
@@ -141,7 +141,7 @@ fn before_the_gate_a_pending_fix_holds_first_and_nothing_holds_where_neither_doe
         "specs/open/features/461-x/arbiter.jsonl",
         &format!("{ruling}\n{row}\n"),
     );
-    l7r_gate_core::ci::fixtures::tasks(tree.path(), "specs/open/features/461-x", &["T01 one"]);
+    karo_gate_core::ci::fixtures::tasks(tree.path(), "specs/open/features/461-x", &["T01 one"]);
     let (at, held) = before_gate(&l, "lane-1", tree.path(), &[&h])
         .unwrap()
         .unwrap();
@@ -240,7 +240,7 @@ fn a_red_base_s_open_repair_holds_the_step_and_a_taking_s_is_a_taking() {
     assert_eq!(main_waits(common, D, "feed"), None);
     assert!(taking(common));
     let moot = json!({"utc": "2026-12-09T15:00:00Z", "event": "moot", "repair_of": r});
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{moot}\n")).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), format!("{moot}\n")).unwrap();
     assert!(!taking(common));
 }
 
@@ -307,7 +307,7 @@ fn only_a_hand_in_recorded_at_origin_or_with_no_base_is_the_lane_s_own() {
 #[test]
 fn a_hand_in_s_base_is_its_done_line_s() {
     let t = TempDir::new("lane-snapshot-bases");
-    let pool = t.path().join(l7r_text::names::POOL_LOG);
+    let pool = t.path().join(karo_text::names::POOL_LOG);
     let lines = [
         r#"{"event": "done", "handed_in": true, "commit": "c-T01", "base": "staged"}"#,
         r#"{"event": "done", "handed_in": true, "commit": "c-T02"}"#,
@@ -433,7 +433,7 @@ fn an_integrate_repair_s_commit_in_the_span_is_review_only_and_no_other_is() {
 // A dropped fix-up is voided: its check had answered the finding, which reads red again with the fix gone, the fix-up still spent.
 #[test]
 fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_is_red_again() {
-    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    use karo_gate_reviews::reviews::tier_review::{self, State};
     let b = bare("lane-snapshot-voided");
     let l = b.lane();
     let (change, fixed) = (sha("a"), sha("f"));

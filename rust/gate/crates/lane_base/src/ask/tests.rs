@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use super::*;
 
@@ -23,8 +23,8 @@ fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
     let set = [
         (ATTEMPT, "lane-1-1"),
         ("LINT_OWN", branches::MAIN),
-        (l7r_gate_core::delta_base::VAR, ""),
-        (l7r_gate_rustc_base::BUILD_CRITICAL, "1"),
+        (karo_gate_core::delta_base::VAR, ""),
+        (karo_gate_rustc_base::BUILD_CRITICAL, "1"),
     ];
     for (k, v) in set {
         assert_eq!(env[k].as_deref(), Some(v), "{k}");
@@ -50,7 +50,7 @@ fn a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept() {
         "TIER",
         "A_TARGET_S_NEXT_WORD",
         "MAKEFLAGS",
-        "L7R_MAKE_GOAL",
+        "KARO_MAKE_GOAL",
     ];
     let kept = [
         "PATH",
@@ -58,7 +58,7 @@ fn a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept() {
         "CLAUDE_CONFIG_DIR",
         "GIT_CONFIG_COUNT",
         "LANE_IDLE_S",
-        "L7R_BUILD_SLOT_DIR",
+        "KARO_BUILD_SLOT_DIR",
         "DELIBERATE_STOP_REMIND_S",
         "GUARD_LOG_DIR",
         "HTTPS_PROXY",
@@ -138,11 +138,11 @@ fn a_command_ends_in_its_files_and_its_exit_whether_it_ran_or_was_answered() {
             stderr: b"why\n".to_vec(),
         })
     };
-    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(given)));
+    let was = karo_os::spawn::answering(Some(std::rc::Rc::new(given)));
     let told = run(Command::new("/no/such/program"));
     let read_only = || std::fs::File::open(&at).unwrap();
     let unwritten = ended(Command::new("make"), (read_only(), read_only()));
-    l7r_os::spawn::answering(was);
+    karo_os::spawn::answering(was);
     assert_eq!(told, (2, "told\nwhy\n".to_owned()));
     assert_eq!(unwritten, -1);
 }

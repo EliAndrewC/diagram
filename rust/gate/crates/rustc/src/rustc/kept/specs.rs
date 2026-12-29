@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_rustc_base::specs;
+use karo_gate_rustc_base::specs;
 
 use super::{declared_reads, rel_dir, World};
 use crate::Reply;

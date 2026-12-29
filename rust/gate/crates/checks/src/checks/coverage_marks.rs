@@ -18,14 +18,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_rustc_base::blanked;
+use karo_gate_rustc_base::blanked;
 
 use super::{git_text, named_root, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-coverage-marks";
 
 fn pattern(text: &str) -> Regex {
-    l7r_text::regex::build(text).unwrap()
+    karo_text::regex::build(text).unwrap()
 }
 
 // The attributes of one item together, or a file's or block's own (`#![...]`), their brackets nested two deep at most.
@@ -138,7 +138,7 @@ pub(super) fn scan(text: &str) -> Vec<(usize, String)> {
     out
 }
 
-// `l7r-gate check coverage-marks [--root ROOT]`.
+// `karo-gate check coverage-marks [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = match named_root(args, root) {
         Ok(root) => root,

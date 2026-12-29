@@ -2,7 +2,7 @@
 // the tip before anything else, and the next snapshot is the whole of `staging`, green. Cut at the hand-in it would be red in the same
 // tests again and charge a change that brought nothing (check-3925, 2026-12-25).
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::promotion::{added, onto_staging};
@@ -19,12 +19,12 @@ fn promotion_is_not_cut_short_of_the_mend_of_a_red_develop_was_moved_over_by_han
     let tree = crate::snapshot::tree(&w.common, &red).unwrap();
     let log = crate::log::path(&w.common);
     let attempt = log.with_file_name("check-1.log");
-    put(&w.common, "l7r-lane/check-1.log", "ran rust-test\n");
-    let utc = l7r_gate_core::record::repo::utc_now();
+    put(&w.common, "karo-lane/check-1.log", "ran rust-test\n");
+    let utc = karo_gate_core::record::repo::utc_now();
     let cut = json!({"utc": utc, "event": "snapshot", "tier": "check", "id": "check-1", "snapshot": red, "develop": d, "changes": [red]});
     added(&log, &cut);
     let code = notes_red(&w, &tree, "rust-test");
-    let ran = json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "run", "tier": "check", "id": "check-1", "snapshot": red,
+    let ran = json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "run", "tier": "check", "id": "check-1", "snapshot": red,
         "code": code, "red": ["rust-test"], "attempt": attempt.to_string_lossy()});
     added(&log, &ran);
     git(&w.root, &["update-ref", DEVELOP, &red]);
@@ -32,12 +32,12 @@ fn promotion_is_not_cut_short_of_the_mend_of_a_red_develop_was_moved_over_by_han
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     let spec = "specs/open/features/901-b";
-    l7r_gate_core::ci::fixtures::tasks(&lane, spec, &["T09 a later one"]);
-    l7r_gate_core::ci::fixtures::tasks_done(&lane, spec, &["T01 [blocking] the lane is broken"]);
+    karo_gate_core::ci::fixtures::tasks(&lane, spec, &["T09 a later one"]);
+    karo_gate_core::ci::fixtures::tasks_done(&lane, spec, &["T01 [blocking] the lane is broken"]);
     let blocking = onto_staging(&w, &[], "901 T01: the blocking work");
     let done = json!({"utc": utc, "event": "done", "tree": "t", "detail": "901 T01", "commit": blocking, "handed_in": true,
         "base": "staged"});
-    added(&w.common.join(l7r_text::names::POOL_LOG), &done);
+    added(&w.common.join(karo_text::names::POOL_LOG), &done);
     let mend = onto_staging(&w, &[MENDED], "the red's tests mended");
 
     assert!(w.promote_by(&|tree, target| notes_red(&w, tree, target)));

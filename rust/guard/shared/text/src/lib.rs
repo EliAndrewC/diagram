@@ -1,6 +1,6 @@
 // What the guards' hooks and the gate's crates read at the very bottom: text, JSON, regexes, the environment, the shell's shape, a word's braces, a variable's room, how a
 // command names its program, the names the crates share, the repository's layout, the data folder's two names, where a measurement stands, where the tools' logs stand and the builder pool's registry. It starts no process
-// and builds on none of the other shared crates but `l7r_project`, which tells it the project's own names.
+// and builds on none of the other shared crates but `karo_project`, which tells it the project's own names.
 
 pub mod braces;
 pub mod builder_pool;

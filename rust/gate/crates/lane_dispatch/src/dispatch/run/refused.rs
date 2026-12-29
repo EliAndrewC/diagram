@@ -1,12 +1,12 @@
 // A BRIEF OF THE RUNNER'S REFUSED, AND FOR HOW LONG: the runner tries a refused run-list task again itself within a minute
 // ([`super::held_back`]), so one refusal asks nothing of the session, and each wake makes the session read its whole context
 // again. A refusal is said only once the same task has been refused for longer than [`FREE_S`], both by the lane's line of it and
-// by the watchdog's finding of the free tree it leaves (`l7r_gate_lane_watch`'s `watchdog::pick`). The lane's line comes at once
+// by the watchdog's finding of the free tree it leaves (`karo_gate_lane_watch`'s `watchdog::pick`). The lane's line comes at once
 // for a refusal that waiting does not clear ([`STANDS`]), and for a launch that started no builder ([`super::launch`]).
 
 use std::path::Path;
 
-use l7r_lane::pool_hold::run::Run;
+use karo_lane::pool_hold::run::Run;
 use serde_json::Value;
 
 use super::{DISPATCHED, REFUSED};
@@ -22,7 +22,7 @@ pub const FREE_S: f64 = 600.0;
 pub const FREE_KNOB: &str = "LANE_RUN_FREE_S";
 // The field of a [`REFUSED`] move whose refusal the lane has said, for standing past [`FREE_S`].
 pub const TOLD: &str = "told";
-// The field of a [`REFUSED`] move whose refusal no time clears (`l7r_lane_facts::builder_brief::stands`).
+// The field of a [`REFUSED`] move whose refusal no time clears (`karo_lane_facts::builder_brief::stands`).
 pub const STANDS: &str = "stands";
 
 // A task's refusals since the runner last started a builder for it.
@@ -48,7 +48,7 @@ pub fn standing(lines: &[Value], run: &str, ours: &dyn Fn(&str) -> bool) -> Opti
         if l["move"] == DISPATCHED {
             out = None;
         } else if l["move"] == REFUSED {
-            let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
+            let at = l["utc"].as_str().and_then(karo_os::iso::parse);
             let s = out.get_or_insert_with(|| Standing {
                 since: at.unwrap_or(0.0),
                 said: String::new(),
@@ -80,7 +80,7 @@ pub fn minutes_owed(
     } else {
         crate::locks::knob(env, FREE_KNOB, FREE_S).unwrap_or(FREE_S)
     };
-    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
+    let clock = karo_os::iso::parse(now).unwrap_or(0.0);
     let before = standing(&crate::log::read(common), run, &|n| n == name);
     // a first refusal has stood no time
     let first = Standing {
@@ -103,8 +103,8 @@ pub fn overdue(s: Option<&Standing>, now: f64, bound: f64) -> Option<f64> {
 #[must_use]
 pub fn hands_out(common: &Path) -> Option<Run> {
     let serves =
-        l7r_lane::tiers::run_dispatches(common) && l7r_lane::lane_wake::dispatcher_lives(common);
-    serves.then(|| l7r_lane::pool_hold::run::dispatching(common))?
+        karo_lane::tiers::run_dispatches(common) && karo_lane::lane_wake::dispatcher_lives(common);
+    serves.then(|| karo_lane::pool_hold::run::dispatching(common))?
 }
 
 // Whether a brief of the runner's is under way at `now`: a briefing lock (`builder_brief::run_held`, a task's or a repair's turn)
@@ -113,7 +113,7 @@ pub fn hands_out(common: &Path) -> Option<Run> {
 // hundreds.
 #[must_use]
 pub fn briefing(common: &Path, now: f64, bound: f64) -> bool {
-    let any = l7r_gate_task_base::run_held::briefing_path(common, "", "");
+    let any = karo_gate_task_base::run_held::briefing_path(common, "", "");
     let dir = any.parent().unwrap_or(common);
     std::fs::read_dir(dir)
         .into_iter()
@@ -127,7 +127,7 @@ pub fn briefing(common: &Path, now: f64, bound: f64) -> bool {
                     .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
                 m.len() > 0 && at.is_some_and(|t| now - t.as_secs_f64() < bound)
             });
-            fresh && l7r_lane::lane_wake::briefing::held(&e.path())
+            fresh && karo_lane::lane_wake::briefing::held(&e.path())
         })
 }
 

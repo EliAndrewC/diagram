@@ -1,6 +1,6 @@
 // `make task-add RULE=`: the process rule a filing names, held to the cards, and what is written where it names none.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::rule::asked;
 use super::super::speed_up::CLOSE_OUT;
@@ -91,7 +91,7 @@ fn a_draft_s_own_rule_is_held_to_the_same() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing.
 #[test]
 fn a_program_s_filing_is_unsettled_and_map_work_is_asked_nothing() {
-    let dir = l7r_os::tempdir::TempDir::new("task-rule-who");
+    let dir = karo_os::tempdir::TempDir::new("task-rule-who");
     let said = |line: &str, env: &[(&str, &str)], need: bool| {
         asked(&dir, line, None, (&env_of(env), need)).unwrap()
     };

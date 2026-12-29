@@ -1,7 +1,7 @@
 // The taking of main on the real git: where a hook of the clone's acts, since the repository in memory runs none.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land_base::testkit::{hook, repo};
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_land_base::testkit::{hook, repo};
 
 use super::super::{take_main, Took};
 use super::{with_line, World, NOW, TASKS_MD};

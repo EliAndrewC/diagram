@@ -1,8 +1,8 @@
 // Two trees' rows for one part of the review ledger never stop on the size bar: the filing whose merge takes the part past it rolls its
 // rows over into the next part itself, and the next filing and check on both parts pass.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_records::ledger::folder::{head, CAP, DIR};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_records::ledger::folder::{head, CAP, DIR};
 
 use super::super::super::branches::STAGING;
 use super::super::file;
@@ -11,7 +11,7 @@ use super::own_tree::{commit_on, merged_on, shelf_tree};
 use super::{World, UNSET};
 
 fn at(n: u32) -> String {
-    format!("{DIR}/{}", l7r_records::ledger::folder::name("2026-12", n))
+    format!("{DIR}/{}", karo_records::ledger::folder::name("2026-12", n))
 }
 
 // `n` rows of about 1,000 bytes, each named for `tag`.
@@ -63,7 +63,7 @@ fn world(tag: &str) -> (World, String) {
 fn size_check(w: &World, base: &str) {
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
     let asked = ["md-size", "--base", base].map(str::to_owned);
-    let said = l7r_gate_checks::checks::cli(&asked, &w.root);
+    let said = karo_gate_checks::checks::cli(&asked, &w.root);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
 }
 

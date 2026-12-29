@@ -1,9 +1,9 @@
-// `l7r-gate registry <verb>`: `dump`, this crate's whole reading of a tree as JSON - both registries, the rulings, the knobs, the choices
+// `karo-gate registry <verb>`: `dump`, this crate's whole reading of a tree as JSON - both registries, the rulings, the knobs, the choices
 // table, and for each map given, what its page would show; and `silent`, the list of the declared silences that `make audit` prints.
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::{Error, Result};
 use serde_json::{json, Map, Value};
 
@@ -88,7 +88,7 @@ fn map_view(
 
 // A map's recorded knobs: its manifest's `meta`, or the file's whole object where it has none.
 fn meta_of(path: &Path) -> Result<Map<String, Value>> {
-    let text = l7r_gate_core::record::read_text(path)
+    let text = karo_gate_core::record::read_text(path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
     let value: Value =
         serde_json::from_str(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))?;
@@ -159,14 +159,14 @@ fn root_and_rest(args: &[String]) -> (String, Vec<String>) {
     (root, rest)
 }
 
-// `l7r-gate registry dump [--root DIR] [MANIFEST...]` | `silent [--root DIR]`.
+// `karo-gate registry dump [--root DIR] [MANIFEST...]` | `silent [--root DIR]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let (root, rest) = root_and_rest(args.get(1..).unwrap_or(&[]));
     let tree = l7r_gate_research::resolve(Path::new(&root));
     match args.first().map(String::as_str) {
         Some("dump") => reply(
-            l7r_text::pyjson::dumps(&dump(&tree, &rest), Some(1), false) + "\n",
+            karo_text::pyjson::dumps(&dump(&tree, &rest), Some(1), false) + "\n",
             String::new(),
             0,
         ),
@@ -176,7 +176,7 @@ pub fn cli(args: &[String]) -> Reply {
         },
         _ => reply(
             String::new(),
-            "usage: l7r-gate registry dump [--root DIR] [MANIFEST...] | silent [--root DIR]\n"
+            "usage: karo-gate registry dump [--root DIR] [MANIFEST...] | silent [--root DIR]\n"
                 .to_owned(),
             2,
         ),

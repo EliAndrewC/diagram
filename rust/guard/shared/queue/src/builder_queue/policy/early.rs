@@ -16,7 +16,7 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::path::Path;
 
-use l7r_records::features::tasks::{all_ticked, TextsAt};
+use karo_records::features::tasks::{all_ticked, TextsAt};
 use serde_json::{json, Value};
 
 use super::passed::Passed;
@@ -45,8 +45,8 @@ pub const AND: &str = ", ";
 // send the read elsewhere than the move's, and the task would seem changed.
 #[must_use]
 pub fn reads(clone: &Path, name: &str) -> Option<String> {
-    let home = l7r_lane_facts::knobs::clone_of(&super::super::common_of(clone));
-    said_of(&home, name).map(|t| format!("{:016x}", l7r_base::kept_file::fnv(t.as_bytes())))
+    let home = karo_lane_facts::knobs::clone_of(&super::super::common_of(clone));
+    said_of(&home, name).map(|t| format!("{:016x}", karo_base::kept_file::fnv(t.as_bytes())))
 }
 
 // A task held off ([`standing`]): its name, and why, said as the ranking passes it over.
@@ -116,8 +116,8 @@ impl<'a> Landings<'a> {
         if open.iter().any(|o| o == id) {
             return false;
         }
-        let read = || l7r_lane::lane_log::kept::pool_lines(&common, &["\"repair_of\""]);
-        let answers = l7r_lane::lane_log::answers(self.pool.get_or_init(read));
+        let read = || karo_lane::lane_log::kept::pool_lines(&common, &["\"repair_of\""]);
+        let answers = karo_lane::lane_log::answers(self.pool.get_or_init(read));
         let last = answers.get(id).and_then(|commits| commits.last());
         last.is_none_or(|c| {
             let asked = ["merge-base", "--is-ancestor", c, DEVELOP];
@@ -136,7 +136,7 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f6
     let briefed = |m: &Value, name: &str| {
         let common = super::super::common_of(clone);
         let read = || {
-            last_briefs(&l7r_lane::lane_log::kept::pool_lines(
+            last_briefs(&karo_lane::lane_log::kept::pool_lines(
                 &common,
                 &["\"brief\""],
             ))
@@ -175,7 +175,7 @@ fn briefed_since(m: &Value, last: &HashMap<String, f64>, name: &str) -> bool {
 
 // The time of the log line `l`, in epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l["utc"].as_str().and_then(l7r_os::iso::parse)
+    l["utc"].as_str().and_then(karo_os::iso::parse)
 }
 
 // Whether the task `name` reads differently under `clone` than move `m` kept; not where the move kept nothing or the task cannot be
@@ -195,9 +195,9 @@ fn is_repair(name: &str) -> bool {
 // The tasks held off at `now` under the git common directory `common`, its lane's log read afresh (the module's doc).
 #[must_use]
 pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
-    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let token = format!("\"{EARLY}\"");
-    let lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
+    let lines = karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]);
     standing_in(&lines, clone, now)
         .into_iter()
         .map(|(e, _)| e)
@@ -207,16 +207,17 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
 // Whether the task `name` was held off at or after `since` (epoch seconds) and is no longer, its last move's hold ended.
 #[must_use]
 pub fn waited(common: &Path, name: &str, since: f64) -> bool {
-    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let token = format!("\"{EARLY}\"");
-    let mut lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).to_vec();
+    let mut lines =
+        karo_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).to_vec();
     lines.retain(|l| l["task"] == name);
-    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let clone = karo_lane_facts::knobs::clone_of(common);
     moves(&lines)
         .first()
         .and_then(|m| at(m))
         .is_some_and(|t| t >= since)
-        && standing_in(&lines, &clone, l7r_os::iso::now()).is_empty()
+        && standing_in(&lines, &clone, karo_os::iso::now()).is_empty()
 }
 
 // The holds of `names` lifted at `utc`, every one standing where `names` is empty; the names lifted. Each lift is an [`EARLY`] move of
@@ -225,9 +226,9 @@ pub fn waited(common: &Path, name: &str, since: f64) -> bool {
 pub fn clear(common: &Path, clone: &Path, names: &[String], utc: &str) -> Vec<String> {
     let lift = |name: &String| {
         let mv = json!({"move": EARLY, "task": name, "why": "lifted by make pool-hold CLEAR=1", "until": utc});
-        l7r_lane::lane_log::write::append(common, utc, "move", &mv).is_ok()
+        karo_lane::lane_log::write::append(common, utc, "move", &mv).is_ok()
     };
-    standing(common, clone, l7r_os::iso::now())
+    standing(common, clone, karo_os::iso::now())
         .into_iter()
         .map(|e| e.name)
         .filter(|n| names.is_empty() || names.contains(n))
@@ -245,7 +246,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
     let mut stands = false;
     let mut lapses = None;
     if let Some(u) = until {
-        lapses = l7r_os::iso::parse(u);
+        lapses = karo_os::iso::parse(u);
         stands |= lapses.is_some_and(|t| now < t);
         lifts.push(format!("not before {u}"));
     }
@@ -256,7 +257,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
     }
     let named = !lifts.is_empty();
     if !named {
-        let end = l7r_os::iso::parse(text("utc")?)? + EARLY_S;
+        let end = karo_os::iso::parse(text("utc")?)? + EARLY_S;
         stands = now < end;
         lapses = Some(end);
         #[expect(
@@ -266,7 +267,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
         )]
         lifts.push(format!(
             "not before {} (no time or task named; 499 T73's GUESS bound)",
-            l7r_os::iso::utc(end as u64)
+            karo_os::iso::utc(end as u64)
         ));
     }
     let stopped = if m[BUILT] == true {
@@ -289,7 +290,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
 // Each piece of `out` but a lane repair with a task held off, read from the ranking's one reading of the lane's log, dropped and
 // said in `passed`; the earliest time a hold lapses by the clock is told to the kept ranking (`super::kept::lapses_at`).
 pub(super) fn held_back(out: &mut Vec<super::Work>, g: &super::Ground, passed: &mut Vec<Passed>) {
-    let early = standing_in(g.reads.lane(), g.clone, l7r_os::iso::now());
+    let early = standing_in(g.reads.lane(), g.clone, karo_os::iso::now());
     for (_, t) in &early {
         #[expect(
             clippy::cast_possible_truncation,

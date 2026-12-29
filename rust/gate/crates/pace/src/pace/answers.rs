@@ -2,13 +2,13 @@
 // `<figure>: <answer>`, the answer opening with one of [`KINDS`]; and one for each closed speed task it names, `<its id>: <answer>`. The answers are a row of their own, which the next look's page quotes.
 //
 // A figure with no such line, or a look whose reader never ran or said nothing, is left for promotion's runner to file
-// (`l7r_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it.
+// (`karo_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Map, Value};
 
 use super::{keep, mends, page_of, rows, walk};
@@ -101,7 +101,7 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
 pub fn take(common: &Path, utc: &str, at: &Path) -> Result<String, String> {
     let all = rows(common);
     let look = all.iter().find(|r| r["utc"] == utc);
-    let look = look.ok_or_else(|| format!("no look of {utc} in l7r-lane/pace.jsonl"))?;
+    let look = look.ok_or_else(|| format!("no look of {utc} in karo-lane/pace.jsonl"))?;
     let said = std::fs::read_to_string(at).unwrap_or_default();
     let mut answers = Map::new();
     let mut out = String::new();

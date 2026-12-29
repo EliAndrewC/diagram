@@ -18,11 +18,11 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_land_base::branches::{self, short, DEVELOP};
-use l7r_gate_land_carry::eject_revert::alone::{alone, picked};
-use l7r_gate_land_filing::fast_track::{promote, Unmoved};
-use l7r_gate_rustc_base::built::rests_on;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_land_base::branches::{self, short, DEVELOP};
+use karo_gate_land_carry::eject_revert::alone::{alone, picked};
+use karo_gate_land_filing::fast_track::{promote, Unmoved};
+use karo_gate_rustc_base::built::rests_on;
 use serde_json::{json, Value};
 
 use super::cures::{self, apart, lacking, rooted, rootless, Cure};

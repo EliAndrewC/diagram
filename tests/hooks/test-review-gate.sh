@@ -46,7 +46,7 @@ mkrepo() {
   checkout "$1"; mkdir -p "$POOL"
   echo base > seed.txt
   # GUARD_EDIT_OK: feature 248 - the gate reads the pushed tree's ENGINE KEY (a stub target, never the engine) and
-  # asks `l7r-gate reviews owed` (449 T89), which needs an origin/main to diff against; both are fixture state, like the map itself
+  # asks `karo-gate reviews owed` (449 T89), which needs an origin/main to diff against; both are fixture state, like the map itself
   printf 'engine-key:\n\t@printf k\n' > Makefile
   # GUARD_EDIT_OK: feature 294 - the map carries its ink census, the record the occasions are read from
   # GUARD_EDIT_OK: feature 449 T220 - the spec makes the folder a hamlet to the one pool walk; a manifest alone is no map in the live pool
@@ -66,8 +66,8 @@ mkrepo() {
 # base's census, with no mirror beside the fixture, is its tracked `m.json`
 drawn() {
   mkdir -p scripts/gates; printf 'stand-in hamlet engine\n' > "$G/stand-in-hamlet"
-  printf '#!/bin/sh\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\nexit 1\n' "$(cd "$G" && pwd)" > scripts/gates/l7r-gate.sh
-  chmod +x scripts/gates/l7r-gate.sh; printf 'scripts/\n.gencache/\n*.driver.json\n' >> "$G/info/exclude"
+  printf '#!/bin/sh\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\nexit 1\n' "$(cd "$G" && pwd)" > scripts/gates/karo-gate.sh
+  chmod +x scripts/gates/karo-gate.sh; printf 'scripts/\n.gencache/\n*.driver.json\n' >> "$G/info/exclude"
   printf '%s' "$1" > "$POOL/m.driver.json"
   # GUARD_EDIT_OK: feature 449 T231 - the cache entry is written by a script the fixture keeps, so a stub `map` target (b1) redraws
   # the hamlet as the Rust driver would: its census written and its entry made current again
@@ -164,14 +164,14 @@ mkrepo b1c withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; ec
 check "a current drawing is not redrawn" b1c ok
 has "...the map target never run" b1c '[ ! -f "$G/redrawn" ]'
 # GUARD_EDIT_OK: feature 449 T231 - A FRESH TREE (a new pool tree, a fresh checkout) draws nothing, so every map reads not current;
-# a push whose delta touches no engine path (`l7r-gate delta engine-paths`, the route's one list) changes no drawing, so it redraws none
+# a push whose delta touches no engine path (`karo-gate delta engine-paths`, the route's one list) changes no drawing, so it redraws none
 mkrepo b1t withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
 rm -rf .gencache; echo tooling >> seed.txt; git add -A; git commit -qm tooling
 check "a fresh tree's push that touches no engine path ships" b1t ok
 has "...nothing redrawn" b1t '[ ! -f "$G/redrawn" ]'
 # GUARD_EDIT_OK: 462 T590 - A DELTA NO DRAWING IS DRAWN FROM REDRAWS NOTHING: the route's list counts every `rust/**/*.rs`, so a change
 # to a tooling crate (461 T169's hand-in, rust/gate/crates/lane alone) ran the redraw, which drew every map a stale engine binary left
-# not current (23.6 s); only a path an engine is built from or a map's spec (`l7r-gate pool drawn-from`) asks the drawing
+# not current (23.6 s); only a path an engine is built from or a map's spec (`karo-gate pool drawn-from`) asks the drawing
 mkrepo b1l withmap; printf 'map:\n\t@touch ../../.git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
 rm -rf .gencache; mkdir -p rust/gate/crates/lane/src; echo 'fn f() {}' > rust/gate/crates/lane/src/lane.rs; git add -A; git commit -qm lane
 check "a fresh tree's push that changes a tooling crate alone ships" b1l ok
@@ -284,7 +284,7 @@ check "...with another file changed: its verdict is owed" nl blocked
 has "...named where the spec stands" nl 'grep -qF "specs/open/features/901-new/spec.md" <<<"$(said nl)"'
 # (the gate's script copied beside a stub launcher that fails: a named binary would be passed over for the tree's own)
 mkdir -p "$T/nogate/scripts/gates"; cp "$GATE" "$T/nogate/scripts/gates/"; ln -s "$(cd "$HERE/../../scripts/hooks" && pwd)" "$T/nogate/scripts/hooks"
-printf '#!/bin/sh\nexit 1\n' > "$T/nogate/scripts/gates/l7r-gate.sh"; chmod +x "$T/nogate/scripts/gates/l7r-gate.sh"
+printf '#!/bin/sh\nexit 1\n' > "$T/nogate/scripts/gates/karo-gate.sh"; chmod +x "$T/nogate/scripts/gates/karo-gate.sh"
 has "a gate that cannot name the changed features: refused, saying so" nl \
   'o=$("$T/nogate/scripts/gates/review-gate.sh" main..HEAD 2>&1); rc=$?; [ "$rc" != 0 ] && grep -q "the features this push changes are unknown" <<<"$o"'
 }
@@ -364,20 +364,20 @@ echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findi
 check "a PASS record at ANOTHER key, no notes touch: refused" r1 blocked
 # GUARD_EDIT_OK: feature 374 batch 4, the round arbiter's tooling fix - a verdict stales on ITS sheet, not on the engine's key:
 # a record at another engine key whose content key matches the sheet now ships; the sheet's notes changed, it is refused again
-CK="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
+CK="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/karo-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
 echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"PASS\",\"findings\":[]}" > "$T/r1/.git/$V"
 check "a PASS record at another engine key whose sheet is unchanged ships" r1 ok
 ( cd "$(tree r1)" && echo "a later line" >> "$POOL/m.notes.md" && git add -A && git commit -qm notes )
 check "...and once the sheet's notes change, it is refused" r1 blocked
 # GUARD_EDIT_OK: feature 451 T199 - a clean change-scoped round (`make review-fixed`, a nitpick fixed on the sheet) carries the verdict
 # to the sheet as edited: the gate asks the prereq reader's `answered`, not a compare of its own
-CKN="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
+CKN="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/karo-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
 echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"NEEDS-WORK\",\"findings\":[{\"id\":\"N1\",\"severity\":\"nitpick\"}],\"scoped\":{\"clean\":false,\"from\":\"$CK\",\"to\":\"$CKN\"}}" > "$T/r1/.git/$V"
 check "...a change-scoped round that was not clean carries nothing: refused" r1 blocked
 echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\":\"$CK\",\"verdict\":\"NEEDS-WORK\",\"findings\":[{\"id\":\"N1\",\"severity\":\"nitpick\"}],\"scoped\":{\"clean\":true,\"from\":\"$CK\",\"to\":\"$CKN\"}}" > "$T/r1/.git/$V"
 check "...and a clean change-scoped round of the edit ships it" r1 ok
 # GUARD_EDIT_OK: feature 374 batch 5 - the round arbiter's ACCEPT on a unit stands for its verdict while the sheet reads as ruled
-CK2="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
+CK2="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/karo-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
 ( cd "$(tree r1)" && mkdir -p .tooling specs/open/features/902-a && echo '{"feature_directory":"specs/open/features/902-a"}' > .tooling/feature.json \
   && echo "{\"trigger\":\"round:glyph-check|glyph-check--well--m@3\",\"unit\":\"glyph-check--well--m\",\"ruling\":\"accept\",\"why\":\"fixed\",\"content_key\":\"$CK2\"}" > specs/open/features/902-a/arbiter.jsonl \
   && git add -A && git commit -qm ruled )
@@ -391,7 +391,7 @@ check "...and a stale-key record with the notes touched is refused too (D5: no s
 # GUARD_EDIT_OK: S1819 - the owed units are asked once, whatever their number, and no program is started for each: asked again for each
 # unit, 39 asks took 65 s of a 169 s run. Two units owed, traced, first with no record and then with one each.
 TWO='{"v":2,"ink_classes":{"farmhouse":1,"well":1,"pond":1}}'
-asks() { ( cd "$(tree "$1")" && bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ [^ ]*l7r-gate\.sh ($2)"; }
+asks() { ( cd "$(tree "$1")" && bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ [^ ]*karo-gate\.sh ($2)"; }
 mkrepo r6 withmap; echo "$TWO" > "$POOL/m.json"; drawn "$TWO"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
 has "two units owed with no record: each refused with its own occasion" r6 'S="$(said r6)"; [ "$(grep -c "has no verdict record" <<<"$S")" = 2 ] && [ "$(grep -c "^Its occasion: ..*" <<<"$S")" = 2 ]'
 has "...the list asked once for both" r6 '[ "$(asks r6 "reviews owed .*--landing( |\$)")" = 1 ]'
@@ -404,8 +404,8 @@ has "...the list asked once, nothing asked for a unit alone" r6 '[ "$(asks r6 "r
 mkdir -p "$T/oldtool/scripts/gates"; cp "$GATE" "$T/oldtool/scripts/gates/"
 # (the library copied, not linked: its log writer asks the launcher two folders up, which by a link is the real one, with no build for $T)
 mkdir -p "$T/oldtool/scripts/hooks"; cp -r "$HERE/../../scripts/hooks/lib" "$T/oldtool/scripts/hooks/lib"
-printf '#!/bin/sh\ncase " $* " in *" $(cat ../../.git/fails) "*) echo "unrecognized arguments: $(cat ../../.git/fails)" >&2; exit "$(cat ../../.git/fails-by 2>/dev/null || echo 2)" ;; esac\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/l7r-gate.sh" > "$T/oldtool/scripts/gates/l7r-gate.sh"
-chmod +x "$T/oldtool/scripts/gates/l7r-gate.sh"
+printf '#!/bin/sh\ncase " $* " in *" $(cat ../../.git/fails) "*) echo "unrecognized arguments: $(cat ../../.git/fails)" >&2; exit "$(cat ../../.git/fails-by 2>/dev/null || echo 2)" ;; esac\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/karo-gate.sh" > "$T/oldtool/scripts/gates/karo-gate.sh"
+chmod +x "$T/oldtool/scripts/gates/karo-gate.sh"
 failing() { # repo, the ask that fails: refused, the ask named and its own words shown
   local o rc; o=$(cd "$(tree "$1")" && echo "$2" > "$G/fails" && "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD 2>&1); rc=$?
   [ "$rc" != 0 ] && grep -q "reviews owed .*$2\` failed, so the reviews this push owes are unknown" <<<"$o" && grep -q "unrecognized arguments: $2" <<<"$o"

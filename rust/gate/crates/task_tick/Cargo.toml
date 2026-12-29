@@ -1,41 +1,41 @@
-# The tick, the starts and the wording-only check (497 T92, split from `l7r_gate_task`). It builds on no pool crate. A crate of its own
+# The tick, the starts and the wording-only check (497 T92, split from `karo_gate_task`). It builds on no pool crate. A crate of its own
 # because the tick asks the plan gate (`plan`), the closing check and the reviews' hold (`reviews`) and the work budget's sources
 # (`trials`) in process, and no other crate builds on all three. What a feature owes the project before it closes is asked of
 # the project's own list (F532.T71).
 [package]
-name = "l7r_gate_task_tick"
+name = "karo_gate_task_tick"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_checkpoint = { path = "../checkpoint" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
-l7r_tree_walk = { path = "../../../guard/shared/tree_walk" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_queue = { path = "../../../guard/shared/queue" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_core = { path = "../core" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_reviews = { path = "../reviews" }
+karo_gate_checkpoint = { path = "../checkpoint" }
+karo_gate_task_base = { path = "../task_base" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+# the walk of a command and its parked stages, out of `karo_records` (499 T97)
+karo_tree_walk = { path = "../../../guard/shared/tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_queue = { path = "../../../guard/shared/queue" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 # the made-up project (`testkit::shop`) the tests work for
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_project = { path = "../../../guard/shared/project" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
 
 [lints]
 workspace = true

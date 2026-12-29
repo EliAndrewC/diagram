@@ -1,10 +1,10 @@
 // The main checkout's layout for the lane's test worlds: a world has it once its registry names the coordinator's tree, as the
-// resolver reads it (`l7r_text::layout`, [`Shape::Layout`]); with no such entry it reads as the other shape, a session clone.
+// resolver reads it (`karo_text::layout`, [`Shape::Layout`]); with no such entry it reads as the other shape, a session clone.
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::{self, Tree, COORDINATOR};
-use l7r_text::layout::{Layout, Shape};
+use karo_text::builder_pool::{self, Tree, COORDINATOR};
+use karo_text::layout::{Layout, Shape};
 
 // `tree` named the coordinator's in the registry of the git common directory `common`, every other entry kept; the world then
 // answers [`Shape::Layout`].
@@ -28,7 +28,9 @@ pub fn name_coordinator(common: &Path, tree: &Path) {
     reason = "a test that only makes the world takes no path from it"
 )]
 pub fn coordinator_of(checkout: &Path) -> PathBuf {
-    let tree = checkout.join(l7r_text::layout::WORKTREES).join(COORDINATOR);
+    let tree = checkout
+        .join(karo_text::layout::WORKTREES)
+        .join(COORDINATOR);
     name_coordinator(&checkout.join(".git"), &tree);
     tree
 }
@@ -41,12 +43,14 @@ pub fn coordinator_of(checkout: &Path) -> PathBuf {
     reason = "a test that only makes the world takes no path from it"
 )]
 pub fn coordinator_tree(checkout: &Path) -> PathBuf {
-    let tree = checkout.join(l7r_text::layout::WORKTREES).join(COORDINATOR);
+    let tree = checkout
+        .join(karo_text::layout::WORKTREES)
+        .join(COORDINATOR);
     let info = checkout.join(".git").join("info");
     std::fs::create_dir_all(&info).unwrap();
     let exclude = info.join("exclude");
     let kept = std::fs::read_to_string(&exclude).unwrap_or_default();
-    let line = format!("/{}/", l7r_text::layout::WORKTREES);
+    let line = format!("/{}/", karo_text::layout::WORKTREES);
     if !kept.lines().any(|l| l == line) {
         std::fs::write(&exclude, format!("{kept}{line}\n")).unwrap();
     }
@@ -57,7 +61,7 @@ pub fn coordinator_tree(checkout: &Path) -> PathBuf {
 }
 
 // A session clone's repository at `<dir>/.clones/old` (held in memory, its `.git` a directory of its own), holding the event log
-// `l7r-events/<file>` with `text` and a `task-starts.jsonl`: it shows that no reader takes up a clone left there.
+// `karo-events/<file>` with `text` and a `task-starts.jsonl`: it shows that no reader takes up a clone left there.
 #[expect(
     clippy::must_use_candidate,
     reason = "a test that only makes the world takes no path from it"
@@ -68,8 +72,8 @@ pub fn stray_clone(dir: &Path, file: &str, text: &str) -> PathBuf {
     std::fs::create_dir_all(&old).unwrap();
     super::fixtures::held(&old, &[]);
     let git = old.join(".git");
-    std::fs::create_dir_all(git.join("l7r-events")).unwrap();
-    std::fs::write(git.join("l7r-events").join(file), text).unwrap();
+    std::fs::create_dir_all(git.join("karo-events")).unwrap();
+    std::fs::write(git.join("karo-events").join(file), text).unwrap();
     std::fs::write(
         git.join("task-starts.jsonl"),
         "{\"feature\": \"463-x\", \"task\": \"T56\", \"utc\": \"2026-11-01T09:00:00Z\"}\n",

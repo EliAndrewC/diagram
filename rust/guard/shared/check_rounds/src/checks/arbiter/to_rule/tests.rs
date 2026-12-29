@@ -4,12 +4,12 @@ use serde_json::{json, Value};
 
 use super::to_rule;
 use crate::checks::{common_dir, OWED};
-use l7r_os::testkit::clone_at;
-use l7r_text::names::{LANE_DIR, LANE_LOG};
+use karo_os::testkit::clone_at;
+use karo_text::names::{LANE_DIR, LANE_LOG};
 
 fn git(root: &Path, args: &[&str]) {
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
-    let said = l7r_os::tool::ask(root, "git", &[&who[..], args].concat(), "");
+    let said = karo_os::tool::ask(root, "git", &[&who[..], args].concat(), "");
     assert!(said.ok(), "{}", said.err);
 }
 
@@ -17,7 +17,7 @@ fn git(root: &Path, args: &[&str]) {
 fn branch(root: &Path, branch: &str, tasks: &str) {
     let dir = root.join("specs/open/features/500-next");
     std::fs::create_dir_all(&dir).unwrap();
-    l7r_os::testkit::tasks::put(&dir, tasks);
+    karo_os::testkit::tasks::put(&dir, tasks);
     git(root, &["add", "-A"]);
     git(root, &["-c", "commit.gpgsign=false", "commit", "-qm", "c"]);
     git(root, &["branch", "-f", branch]);
@@ -91,7 +91,7 @@ fn the_lane_s_own_ask_is_not_closed_by_its_task_s_tick() {
     branch(&d, "staging", "- [x] T1 again\n");
     // an ask made by hand has no line in the lane log
     assert_eq!(ruled(&d, &rows).len(), 2);
-    let said = l7r_os::tool::ask(&d, "git", &["rev-parse", "staging"], "");
+    let said = karo_os::tool::ask(&d, "git", &["rev-parse", "staging"], "");
     let log = common_dir(&d).join(LANE_DIR);
     std::fs::create_dir_all(&log).unwrap();
     let line =

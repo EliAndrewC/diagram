@@ -1,11 +1,11 @@
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.main_name_refused
-// `l7r-gate check tree-scans`' `main-refs`: a source of the gate, the guard or the scripts that names main to git and does not say
+// `karo-gate check tree-scans`' `main-refs`: a source of the gate, the guard or the scripts that names main to git and does not say
 // why.
 //
 // Work is based on, compared with and checked against `develop`, or `staging`, where a hand-in goes. Main moves only when a validation
 // lands `develop` on it, so a check that reads its change from main judges everyone's work since the last landing with its own, and one
 // that asks main whether work is done is told no for as long as main stands still. The branch is asked of one helper,
-// `l7r_os::work_base`, or in a gate's check of `l7r_gate_core::delta_base`, which knows a landing.
+// `karo_os::work_base`, or in a gate's check of `karo_gate_core::delta_base`, which knows a landing.
 //
 // Code may name main itself only under a mark that gives its reason, `// NAMES MAIN: <why>`: it validates, it lands on main, it reports on
 // main itself, or it reads main beside the other branches. The mark stands above the statement or the item that names main, or in the
@@ -82,9 +82,9 @@ fn of_crate<'a>(path: &'a str, m: &Mark) -> Option<&'a str> {
 // Each line under `root` that names main to git with no mark over it, and each mark with no reason or over nothing that names main; a root
 // with no source to judge is told too, so that a scan that read nothing is not green.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    let names = l7r_project::Names::at(root);
+    let names = karo_project::Names::at(root);
     let places = [&JUDGED[..], &names.list("tools")].concat();
-    let mut sources = l7r_base::untracked::with_tracked(root, &places).unwrap_or_default();
+    let mut sources = karo_base::untracked::with_tracked(root, &places).unwrap_or_default();
     sources.retain(|p| judged(p));
     // PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
     if sources.is_empty() {
@@ -123,7 +123,7 @@ pub(super) fn scan(root: &Path) -> Vec<String> {
             whole.2 = true;
             continue;
         }
-        bad.push(format!("{path}:{n}: names main - work is compared with develop: ask l7r_os::work_base (`of`, `merge_base`), in a gate's check l7r_gate_core::delta_base (`of`, `range`), in a script scripts/gates/work-range.sh; code that lands on main or reports on it says so in a comment line directly above it, `{MARK}: <why>`"));
+        bad.push(format!("{path}:{n}: names main - work is compared with develop: ask karo_os::work_base (`of`, `merge_base`), in a gate's check karo_gate_core::delta_base (`of`, `range`), in a script scripts/gates/work-range.sh; code that lands on main or reports on it says so in a comment line directly above it, `{MARK}: <why>`"));
     }
     let idle = crates.into_iter().filter(|c| !c.2);
     bad.extend(idle.map(|(dir, at, _)| {

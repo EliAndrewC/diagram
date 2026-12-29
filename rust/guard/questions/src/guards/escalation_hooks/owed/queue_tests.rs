@@ -3,7 +3,7 @@ use std::path::Path;
 use serde_json::{json, Map, Value};
 
 use crate::guards::escalation_hooks::owed::{arbiter, reads::Reads};
-use l7r_os::session::PROC_ENV;
+use karo_os::session::PROC_ENV;
 
 fn put(at: &Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
@@ -22,8 +22,8 @@ fn round(n: u32, feature: &str, queue: &str) -> (String, Value) {
 // none any queue of its feature. An ask, another feature's round and an ended queue's are named.
 #[test]
 fn a_running_page_queue_s_rounds_are_left_to_it() {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new("guard-owed-queues");
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("guard-owed-queues");
     let (git, proc) = (d.join(".git"), d.join("proc"));
     let log = git.join("page-sessions/run-1.log").display().to_string();
     let mark = |tree: &str, pid: u32| {
@@ -37,7 +37,10 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
     mark("pages3", 43);
     put(&proc.join("43/cmdline"), "vim\0");
     let runner = proc.join("41/cmdline");
-    put(&runner, &format!("l7r-gate\0page-session\0--work\0{log}\0"));
+    put(
+        &runner,
+        &format!("karo-gate\0page-session\0--work\0{log}\0"),
+    );
     put(
         Path::new(&log),
         "started s1 s1-write.md\nended s1 rc=0\nstarted s2 continue.md\nstarted s3 gone.md\n",
@@ -46,7 +49,7 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
         &git.join("page-sessions/index.txt"),
         "s1 /d/.worktrees/pages5/specs/open/features/521-money/briefs/s1-write.md\ns2 /d/.git/page-sessions/s1/continue.md\n",
     );
-    l7r_text::env::set(PROC_ENV, proc.display().to_string());
+    karo_text::env::set(PROC_ENV, proc.display().to_string());
     let mut rows: Map<String, Value> = [
         round(1, "521-money", "pages5"),
         round(2, "521-money", ""),

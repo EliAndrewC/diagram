@@ -12,7 +12,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check audit-register (rust/gate/crates/checks/src/checks/audit_register/measured.rs), at the push"
+      "what": "karo-gate check audit-register (rust/gate/crates/checks/src/checks/audit_register/measured.rs), at the push"
     },
     {
       "kind": "tool",

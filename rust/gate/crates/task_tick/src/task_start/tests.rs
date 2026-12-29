@@ -1,8 +1,8 @@
-// `l7r-gate task-start`: the mark, the feature named, the start logged, a held feature refused, a phase task's old code held and any other
+// `karo-gate task-start`: the mark, the feature named, the start logged, a held feature refused, a phase task's old code held and any other
 // task's hold cleared.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{plan_files, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{plan_files, put};
 
 use super::{cli, cli_with, task_block};
 use crate::tests::{env_of, held_repo, root_of};
@@ -15,7 +15,7 @@ fn words(a: &[&str]) -> Vec<String> {
 fn a_task_started_is_marked_named_and_logged() {
     let dir = held_repo("start");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
         cli(&words(&["9001"]), &root).stderr,
         "usage: task_start.py <feature> <task>\n"
@@ -29,7 +29,8 @@ fn a_task_started_is_marked_named_and_logged() {
     assert_eq!(said.stdout, "task-start: 9001-x T01 is the active task - its checks need its decisions ruled first (make decide)\n");
     // the task's own mark, naming its tree
     let mark = std::fs::read_to_string(
-        l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap(),
+        karo_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root)
+            .unwrap(),
     )
     .unwrap();
     let tree = root.to_string_lossy();
@@ -68,10 +69,10 @@ fn a_task_started_is_marked_named_and_logged() {
 fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     let dir = held_repo("start-held");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let on = ["F9003".to_owned()];
     let whole = ["9001".to_owned()];
-    l7r_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
+    karo_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
         .unwrap();
     put(
         &root,
@@ -91,7 +92,7 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     // `.tooling` a file: the mark written, then the raise
     std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     assert_eq!(
-        l7r_lane::pool_hold::clear(&root.join(".git"), &whole),
+        karo_lane::pool_hold::clear(&root.join(".git"), &whole),
         whole
     );
     std::fs::remove_dir_all(root.join(".tooling")).ok();
@@ -114,7 +115,7 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
 fn the_project_is_asked_of_a_start_before_it_and_told_of_it_after() {
     let dir = held_repo("start-asked");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let d = root.join("specs/open/features/9001-x");
     task_files(&d, "- [ ] T01 one\n      phase: x\n- [ ] T02 two\n");
     crate::tests::listed(
@@ -176,7 +177,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     let dir = held_repo("start-perf");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
-    let env = env_of(&[("L7R_GATE_TREE", &tree)]);
+    let env = env_of(&[("KARO_GATE_TREE", &tree)]);
     // a `[perf]` quoted in the prose of T01 marks nothing, T02's tag after its id does
     task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the first, a [perf] tag quoted\n- [ ] T02 [perf] the faster gate\n- [x] T09 done\n");
     let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
@@ -206,7 +207,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     // the performance task itself starts
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, &env).code, 0);
     // the escape: this start and that pick named with a reason, recorded; a reason alone refused, recorded too
-    let short = env_of(&[("L7R_GATE_TREE", &tree), ("PERF_LATER_OK", "later")]);
+    let short = env_of(&[("KARO_GATE_TREE", &tree), ("PERF_LATER_OK", "later")]);
     let said = cli_with(&words(&["9001", "T01"]), &root, &short);
     assert_eq!(said.code, 2);
     assert!(
@@ -220,7 +221,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
         "9001 T01 past 9001 T02: T02 waits on T18 (a start-perf test, {:?})",
         std::time::SystemTime::now()
     );
-    let escaped = env_of(&[("L7R_GATE_TREE", &tree), ("PERF_LATER_OK", &why)]);
+    let escaped = env_of(&[("KARO_GATE_TREE", &tree), ("PERF_LATER_OK", &why)]);
     let said = cli_with(&words(&["9001", "T01"]), &root, &escaped);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(census_with(&why), 1);
@@ -231,7 +232,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
 fn perf_1_s_checklist_and_another_active_feature_count_too() {
     let dir = held_repo("start-perf-other");
     let root = root_of(&dir);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     // the mark that PERF=1 leaves: the checklist heading in the task's plan section
     plan_files(
         &root.join("specs/open/features/9001-x"),
@@ -291,7 +292,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     assert!(named, "{err}");
     let tree = root.to_string_lossy().into_owned();
     let sched = env_of(&[
-        ("L7R_GATE_TREE", &tree),
+        ("KARO_GATE_TREE", &tree),
         (
             "SCHED_OK",
             "9001 T01 past 9001 T02: the log is mended after, a start-perf-other test",
@@ -300,7 +301,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &sched).code, 0);
 }
 
-// `make task-start` asks the scheduling policy's one reader (`l7r_queue::builder_queue::policy::ranked`): a start whose work ranks below
+// `make task-start` asks the scheduling policy's one reader (`karo_queue::builder_queue::policy::ranked`): a start whose work ranks below
 // the policy's class pick is refused naming it, a process bugfix (`[bugfix]`) as much as performance work, and `SCHED_OK` naming
 // both passes it, recorded.
 #[test]
@@ -308,7 +309,7 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let dir = held_repo("start-sched");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
-    let env = env_of(&[("L7R_GATE_TREE", &tree)]);
+    let env = env_of(&[("KARO_GATE_TREE", &tree)]);
     task_files(
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n",
@@ -329,7 +330,7 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
         "9001 T01 past 9001 T02: T02 waits on the GM (a start-sched test, {:?})",
         std::time::SystemTime::now()
     );
-    let escaped = env_of(&[("L7R_GATE_TREE", &tree), ("SCHED_OK", &why)]);
+    let escaped = env_of(&[("KARO_GATE_TREE", &tree), ("SCHED_OK", &why)]);
     let said = cli_with(&words(&["9001", "T01"]), &root, &escaped);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(census_with(&why), 1);
@@ -340,11 +341,11 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
 // start in a tree held for other work, is ranked as any other.
 #[test]
 fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
-    use l7r_text::builder_pool::{write, Tree};
+    use karo_text::builder_pool::{write, Tree};
     let dir = held_repo("start-held");
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
-    let env = env_of(&[("L7R_GATE_TREE", &tree)]);
+    let env = env_of(&[("KARO_GATE_TREE", &tree)]);
     let boxes = "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n- [ ] T03 another\n";
     task_files(&root.join("specs/open/features/9001-x"), boxes);
     let common = root.join(".git");

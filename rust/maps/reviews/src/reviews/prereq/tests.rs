@@ -389,7 +389,7 @@ fn a_probe_that_failed_to_run_is_named_never_red() {
         "{}",
         said.stderr
     );
-    assert!(said.stderr.contains("L7R_GUARD_TARGET"), "{}", said.stderr);
+    assert!(said.stderr.contains("KARO_GUARD_TARGET"), "{}", said.stderr);
     // a green stamp needs no probe: it stands whatever the probe does
     put(&r, ".git/green", "");
     assert_eq!(by_script(&r, &["gate-state"]).stdout, "green\n");
@@ -433,7 +433,7 @@ fn check_in(root: &Path, a: &[&str]) -> Reply {
 }
 
 // A pool map `m` whose folder holds every render but its manifest, and the prompt file `.git/p.md`.
-fn checked(name: &str) -> (l7r_os::tempdir::Held<std::path::PathBuf>, String) {
+fn checked(name: &str) -> (karo_os::tempdir::Held<std::path::PathBuf>, String) {
     let r = bare(name);
     put(&r, ".git/owed", HAMLET);
     map(&r, "pool", "m", &["well"]);
@@ -539,7 +539,7 @@ fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
     // "no live pool map by that name", which would say nothing of a compound whose legend is missing until it is redrawn
     let gone = check(&["--maps", "size-audit--side-gate"]).stdout;
     assert!(gone.contains("size-audit--side-gate: no review unit of that name is owed now"));
-    assert!(gone.contains("l7r-gate.sh reviews owed --root <clone> --units"));
+    assert!(gone.contains("karo-gate.sh reviews owed --root <clone> --units"));
     assert!(!gone.contains("no live pool map"));
 }
 
@@ -650,8 +650,8 @@ fn the_figure_pattern_is_the_spec_lints() {
     assert!(figure_pattern(&none).is_err());
     // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run
     std::fs::create_dir_all(none.join("scripts/gates")).unwrap();
-    l7r_gate_core::write_executable(
-        &none.join("scripts/gates/l7r-gate.sh"),
+    karo_gate_core::write_executable(
+        &none.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\necho '('\n",
     );
     assert!(figure_pattern(&none).is_err());
@@ -692,7 +692,7 @@ fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
 fn a_project_with_no_scripts_is_answered_by_the_running_build() {
     let r = bare("kept");
     tools(&r);
-    l7r_os::testkit::tools_elsewhere(&r, &r.join("kept"));
+    karo_os::testkit::tools_elsewhere(&r, &r.join("kept"));
     assert!(figure_pattern(&r).is_ok());
     assert_eq!(gate_state(&r), "red");
     put(&r, ".git/live", "9 make verify\n");

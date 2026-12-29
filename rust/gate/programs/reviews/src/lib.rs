@@ -1,19 +1,19 @@
-// THE GATE'S PROGRAM FOR REVIEWS: `l7r-gate-reviews`, which answers `l7r-gate reviews <verb>`. It is a program of its own so that an edit
+// THE GATE'S PROGRAM FOR REVIEWS: `karo-gate-reviews`, which answers `karo-gate reviews <verb>`. It is a program of its own so that an edit
 // of most other areas' crates does not rebuild it (`rust/gate/programs/common/src/lib.rs` says how). Its verbs ([`VERBS`]) are
-// `scripts/gates/l7r-gate.sh`'s `reviews` arm of `gate_program`, which hands each here; `l7r-gate` answers them too, through
+// `scripts/gates/karo-gate.sh`'s `reviews` arm of `gate_program`, which hands each here; `karo-gate` answers them too, through
 // [`dispatch`].
 
 pub mod reviews;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-gate-reviews";
+pub const NAME: &str = "karo-gate-reviews";
 
 // A verb's arm: the reply to the words after the verb.
 pub type Arm = fn(&[String]) -> Reply;
 
-// The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `reviews` arm, word for word (`rust/gate/src/lib.rs`'s test holds
+// The verbs this program answers: `scripts/gates/karo-gate.sh`'s `reviews` arm, word for word (`rust/gate/src/lib.rs`'s test holds
 // the two equal).
 pub const VERBS: &[&str] = &["reviews"];
 
@@ -27,7 +27,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
 // The command line, as the program answers it (a test's door).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    l7r_gate_program::cli(NAME, args, &dispatch)
+    karo_gate_program::cli(NAME, args, &dispatch)
 }
 
 // The arm of `verb`; `None` where the verb is not this program's.
@@ -39,9 +39,9 @@ pub fn arm(verb: &str) -> Option<Arm> {
     })
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

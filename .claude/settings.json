@@ -4,7 +4,7 @@
     "frontend-design@claude-plugins-official": true
   },
   "claudeMdExcludes": [
-    "/diagram/.worktrees/*/CLAUDE.md"
+    "/karo/.worktrees/*/CLAUDE.md"
   ],
   "hooks": {
     "SessionStart": [
@@ -12,7 +12,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook setup",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook setup",
             "timeout": 900,
             "statusMessage": "Checking the dev container's dependencies..."
           }
@@ -22,18 +22,18 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook SessionStart",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook SessionStart",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook Watchdog",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook Watchdog",
             "asyncRewake": true,
             "timeout": 86400
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook WatchdogGuard",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook WatchdogGuard",
             "asyncRewake": true,
             "timeout": 86400
           }
@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook UserPromptSubmit",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook UserPromptSubmit",
             "timeout": 60
           }
         ]
@@ -56,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook PreToolUse",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook PreToolUse",
             "timeout": 600
           }
         ]
@@ -67,7 +67,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook SubagentStart",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook SubagentStart",
             "timeout": 60
           }
         ]
@@ -78,7 +78,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook SubagentStop",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook SubagentStop",
             "timeout": 60
           }
         ]
@@ -89,7 +89,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook PostToolUseFailure",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook PostToolUseFailure",
             "timeout": 60
           }
         ]
@@ -100,7 +100,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook PostToolUse",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook PostToolUse",
             "timeout": 60
           }
         ]
@@ -111,24 +111,24 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook Stop",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook Stop",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook Idle",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook Idle",
             "asyncRewake": true,
             "timeout": 86400
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook Watchdog",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook Watchdog",
             "asyncRewake": true,
             "timeout": 86400
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/l7r-hook WatchdogGuard",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/scripts/hooks/karo-hook WatchdogGuard",
             "asyncRewake": true,
             "timeout": 86400
           }

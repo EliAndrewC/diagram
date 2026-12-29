@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use l7r_base::sha256;
-use l7r_os::log::civil;
-use l7r_text::pyjson::dumps;
+use karo_base::sha256;
+use karo_os::log::civil;
+use karo_text::pyjson::dumps;
 use serde_json::{json, Map, Value};
 
 use crate::cohort::git;
@@ -89,9 +89,9 @@ fn head(root: &Path) -> String {
         .to_owned()
 }
 
-// A record under the store's `<log>/<month>/` (`l7r_records::records`), named by its time and this process; its path.
+// A record under the store's `<log>/<month>/` (`karo_records::records`), named by its time and this process; its path.
 fn write_dated(root: &Path, log: &str, now: &Now, record: &Value) -> Result<PathBuf, String> {
-    let dir = l7r_records::records::log_dir(root, log).join(now.month());
+    let dir = karo_records::records::log_dir(root, log).join(now.month());
     std::fs::create_dir_all(&dir).map_err(crate::measure::text_err)?;
     let file = dir.join(format!(
         "{}{:06}-{}.json",
@@ -125,7 +125,7 @@ impl RunEnv {
 // PROCESS: FINISHED_RUN_REPORTED.own_tree_run
 fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> {
     let [target, scope, seconds, result, ..] = args else {
-        return Err("usage: l7r-gate log run <target> <scope> <seconds> <result>".to_owned());
+        return Err("usage: karo-gate log run <target> <scope> <seconds> <result>".to_owned());
     };
     let seconds: i64 = seconds
         .parse()
@@ -158,7 +158,7 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.every_run_recorded
     let file = write_dated(
         root,
-        l7r_records::records::RUN,
+        karo_records::records::RUN,
         &now,
         &Value::Object(record),
     )?;
@@ -187,17 +187,17 @@ fn name_run(list: &Path, record: &str) -> Result<(), String> {
 // `log bypass <target> <outcome> <why>`: a bypass a `make` recipe permitted, refused or saw cancelled.
 fn bypass(args: &[String], root: &Path) -> Result<(), String> {
     let [target, outcome, why] = args else {
-        return Err("usage: l7r-gate log bypass <target> <outcome> <why>".to_owned());
+        return Err("usage: karo-gate log bypass <target> <outcome> <why>".to_owned());
     };
     let now = Now::read();
     let record = json!({"utc": now.utc(), "target": target, "commit": head(root), "outcome": outcome, "why": why});
-    write_dated(root, l7r_records::records::BYPASS, &now, &record).map(|_| ())
+    write_dated(root, karo_records::records::BYPASS, &now, &record).map(|_| ())
 }
 
 // `log gate-bypass <gate> <dir> <why>`: a push gate's escape, which ships with the push and which `make audit` lists.
 fn gate_bypass(args: &[String], root: &Path) -> Result<(), String> {
     let [gate, dir, why] = args else {
-        return Err("usage: l7r-gate log gate-bypass <gate> <dir> <why>".to_owned());
+        return Err("usage: karo-gate log gate-bypass <gate> <dir> <why>".to_owned());
     };
     let now = Now::read();
     let seed = format!(
@@ -220,15 +220,15 @@ fn gate_bypass(args: &[String], root: &Path) -> Result<(), String> {
 // tree's landing; a row naming no tree counts as this one's, and outside a repository every row is read.
 fn land_tooling(args: &[String], root: &Path) -> Result<(), String> {
     let [git_dir, files, outcome] = args else {
-        return Err("usage: l7r-gate log land-tooling <git-dir> <files> <outcome>".to_owned());
+        return Err("usage: karo-gate log land-tooling <git-dir> <files> <outcome>".to_owned());
     };
     let dir = Path::new(git_dir);
-    let top = l7r_records::features::marks::places(root).map(|(_, top)| top);
+    let top = karo_records::features::marks::places(root).map(|(_, top)| top);
     let ours = |row: &Value| match (row["tree"].as_str(), &top) {
-        (Some(tree), Some(top)) => l7r_records::features::marks::same_tree(Path::new(tree), top),
+        (Some(tree), Some(top)) => karo_records::features::marks::same_tree(Path::new(tree), top),
         _ => true,
     };
-    let starts = l7r_records::features::marks::starts_text(dir);
+    let starts = karo_records::features::marks::starts_text(dir);
     let last: Value = starts
         .lines()
         .rev()
@@ -254,7 +254,7 @@ pub fn log_cli(args: &[String], root: &Path) -> Reply {
         Some("gate-bypass") => gate_bypass(rest, root),
         Some("land-tooling") => land_tooling(rest, root),
         _ => Err(
-            "usage: l7r-gate log run | bypass | gate-bypass | land-tooling | usage | goals | guard ..."
+            "usage: karo-gate log run | bypass | gate-bypass | land-tooling | usage | goals | guard ..."
                 .to_owned(),
         ),
     };
@@ -271,7 +271,7 @@ pub fn json_field(args: &[String]) -> Reply {
     let [file, keys @ ..] = args else {
         return reply(
             String::new(),
-            "usage: l7r-gate json-field <file> <key>...\n".to_owned(),
+            "usage: karo-gate json-field <file> <key>...\n".to_owned(),
             2,
         );
     };

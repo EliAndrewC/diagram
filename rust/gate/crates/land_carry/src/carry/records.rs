@@ -6,7 +6,7 @@
 // identical lines can be two events, and nothing in the file says otherwise. A side that changed a record in place, or added one
 // anywhere but the end, stops: that is no append and no prune, and where it belongs is a choice.
 
-use l7r_gate_core::difflib::{opcodes, Tag};
+use karo_gate_core::difflib::{opcodes, Tag};
 
 // What one side did to the base's records: which it removed, and what it appended - or why it is left to a hand.
 fn side<'t>(base: &[&str], lines: &[&'t str]) -> Result<(Vec<bool>, Vec<&'t str>), String> {

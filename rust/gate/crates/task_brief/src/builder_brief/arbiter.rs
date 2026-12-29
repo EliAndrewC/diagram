@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
-use l7r_records::features::rulings;
+use karo_gate_reviews::reviews::closing::{landing, open_fixes_in};
+use karo_records::features::rulings;
 
 // The `ask:` triggers `line` cites: `ask:` and its run of letters, digits, `.`, `_`, `-`, a closing `.` or `-` not its own.
 fn cited(line: &str) -> Vec<String> {
@@ -93,7 +93,7 @@ mod tests {
     // Catches a fix ruled with the standalone tasks left off the brief of the task that builds it.
     #[test]
     fn a_fix_ruled_with_the_standalone_tasks_is_open_to_the_task_that_cites_it() {
-        let root = l7r_os::tempdir::TempDir::new("brief-asks-alone");
+        let root = karo_os::tempdir::TempDir::new("brief-asks-alone");
         let home = root.join("specs/open/standalone-tasks");
         std::fs::create_dir_all(&home).unwrap();
         let row = "{\"trigger\": \"ask:s7-row\", \"fix\": \"open\", \"tooling_fix\": \"x\"}\n";

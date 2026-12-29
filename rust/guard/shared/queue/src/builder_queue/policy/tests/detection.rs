@@ -108,13 +108,13 @@ fn a_run_list_s_blocking_work_stands_before_its_prioritized_names() {
         ];
         rank(&Policy::default(), work, &[], "")
     };
-    let mut run = l7r_lane::pool_hold::run::Run {
+    let mut run = karo_lane::pool_hold::run::Run {
         tasks: ["462 T9", "477 T5", "464 T1", "464 T2"]
             .map(str::to_owned)
             .to_vec(),
         ..Default::default()
     };
-    let ordered = |run: &l7r_lane::pool_hold::run::Run| {
+    let ordered = |run: &karo_lane::pool_hold::run::Run| {
         let mut r = w();
         crate::builder_queue::policy::run::order(&mut r, run);
         names(&r)
@@ -137,7 +137,7 @@ fn a_run_list_s_blocking_work_stands_before_its_prioritized_names() {
 fn the_one_reader_puts_an_unlisted_detection_box_first() {
     let (_dir, clone) = world("detection", "");
     answered(&clone);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/477-lane-builder-followups"),
         "- [ ] T613 [detection] [kind: local/tooling] the pool-idle Stop misses a run list done\n",
     );
@@ -163,7 +163,7 @@ fn a_listed_task_s_closing_half_is_ranked_ahead_of_the_listed_tasks_not_begun() 
         ..work("462", id, Source::Unlisted(0), false, false)
     };
     let first = ["462 T1".to_owned(), "462 T2".to_owned()];
-    let run = l7r_lane::pool_hold::run::Run {
+    let run = karo_lane::pool_hold::run::Run {
         tasks: first.to_vec(),
         ..Default::default()
     };

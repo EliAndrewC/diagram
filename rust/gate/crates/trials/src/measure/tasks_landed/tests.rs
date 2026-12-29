@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::iso::epoch;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::iso::epoch;
 
 use super::{cli, hour_to_hour};
 use crate::checks::scratch;
@@ -54,7 +54,7 @@ fn each_kind_is_counted_by_itself_and_a_session_on_a_pages_tree_is_no_task() {
     };
     // the second ended the work of an earlier session
     let lane = ended("521 T03") + &ended("pages4 at 6663b03949");
-    put(&root, ".git/l7r-lane/lane.jsonl", &lane);
+    put(&root, ".git/karo-lane/lane.jsonl", &lane);
     let said = ask(&root, &["--since", "2h"]).stdout;
     for (figure, row) in [
         (Figure::All, "| 4 | 2.0 |"),
@@ -75,7 +75,7 @@ fn each_kind_is_counted_by_itself_and_a_session_on_a_pages_tree_is_no_task() {
     let done = r#"{"utc":"2026-12-26T05:30:00Z","event":"done","tree":"b1","commit":"","detail":"standalone S1"}"#;
     put(&root, ".git/builder-pool.log", done);
     let spent = r#"{"utc":"2026-12-26T05:30:00Z","feature":"standalone","tasks":["S1"],"parts":[{"model":"claude-opus-5-7","tokens":{"fresh":1000}}]}"#;
-    put(&root, ".git/l7r-events/usage/usage.jsonl", spent);
+    put(&root, ".git/karo-events/usage/usage.jsonl", spent);
     let named = "No price is known for claude-opus-5-7: weighed as claude-opus-5-6.\n";
     let said = ask(&root, &["--since", "2h"]).stdout;
     let held = said.contains("| 1 | 1.0 |") && said.ends_with(named);

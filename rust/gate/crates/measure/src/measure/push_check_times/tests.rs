@@ -71,7 +71,7 @@ fn the_cli_keeps_the_json_it_is_asked_to() {
     let root = crate::checks::scratch("pct-cli");
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     crate::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\nexit 0\n",
     );
     let (there, kept) = (root.display().to_string(), root.join("k.json"));

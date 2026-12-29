@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::scratch;
+use karo_gate_core::ci::fixtures::scratch;
 
 use super::{cli, reindent, selftest, Reply};
 

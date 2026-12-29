@@ -3,9 +3,9 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{notes_of, read_reply, refused, returned, sent, STORE};
-use l7r_check_rounds::checks::{arbiter, load, rounds, save};
-use l7r_os::tempdir::Held;
-use l7r_os::testkit::memory_clone_at as clone_at;
+use karo_check_rounds::checks::{arbiter, load, rounds, save};
+use karo_os::tempdir::Held;
+use karo_os::testkit::memory_clone_at as clone_at;
 
 // [`super::hold`] with the check state's counts, which it only reads, in the one value.
 fn hold(state: &mut Value, root: &Path, manifest: &str, now: f64) -> String {
@@ -233,7 +233,7 @@ struct World {
 
 impl World {
     fn new(name: &str) -> Self {
-        l7r_os::log::quiet();
+        karo_os::log::quiet();
         let root = clone_at(name);
         let manifest = root.join("MANIFEST.md");
         std::fs::write(&manifest, "unit: quote-check:0105#bath newfp\n").unwrap();
@@ -316,7 +316,7 @@ fn a_dispatch_held_by_another_trigger_or_escaped_opens_none() {
     let escaped = format!("{} ARBITER_OK=\"the arbiter ruled it\"", w.prompt);
     assert_eq!(refused(&w.call("q"), &escaped, 1.0), "");
     let other = "reversal:q:0200@3";
-    let now = json!(l7r_os::iso::now());
+    let now = json!(karo_os::iso::now());
     assert!(arbiter::trip(
         &w.root, other, "reversal", "q:0200", "d", &now, ""
     ));

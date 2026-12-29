@@ -84,7 +84,7 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
         .map(|w| w[1].as_str())
 }
 
-// `l7r-gate measure push-check-times [--root <clone>] [--runs N] [--json <out>]`.
+// `karo-gate measure push-check-times [--root <clone>] [--runs N] [--json <out>]`.
 pub fn cli(args: &[String], root: &Path, tree: &Path) -> crate::Reply {
     let Ok(at) = std::fs::canonicalize(flag(args, "--root").map_or(root, Path::new)) else {
         return reply(

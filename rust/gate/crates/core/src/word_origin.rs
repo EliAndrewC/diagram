@@ -1,6 +1,6 @@
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history
 //
-// `l7r-gate word-origin [--message] <word> [<path>...]` (`make word-origin`): the commit that brought a word in, its date and subject.
+// `karo-gate word-origin [--message] <word> [<path>...]` (`make word-origin`): the commit that brought a word in, its date and subject.
 //
 // `git log -S<word>` over the whole tree compares every file of every commit: minutes, and gigabytes read from disk, for each session
 // that asks. This asks HEAD which files hold the word, and the history of those files alone. The word may have stood elsewhere before a
@@ -15,12 +15,12 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use l7r_os::tool::{ask_within, flock_within, Said};
+use karo_os::tool::{ask_within, flock_within, Said};
 
 use crate::Reply;
 
 // The lock's name in the common git directory.
-pub const LOCK: &str = "l7r-word-origin.lock";
+pub const LOCK: &str = "karo-word-origin.lock";
 
 // PROCESS: GUESS - a knob (`docs/process/audits/history-search-bound.md`): the seconds one search may run, all its git calls together.
 const LIMIT_S: u64 = 60;
@@ -49,7 +49,7 @@ impl<'a> Search<'a> {
     }
 
     fn within(root: &'a Path, limit: Duration, wait: f64) -> Result<Self, String> {
-        let common = l7r_text::layout::common_dir(root)
+        let common = karo_text::layout::common_dir(root)
             .ok_or_else(|| format!("{} is in no git repository", root.display()))?;
         let lock = flock_within(&common.join(LOCK), wait)
             .map_err(|e| format!("the lock {LOCK} could not be taken: {e}"))?

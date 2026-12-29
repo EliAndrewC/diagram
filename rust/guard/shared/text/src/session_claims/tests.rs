@@ -1,5 +1,5 @@
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(p: &Path, text: &str) {
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();

@@ -8,9 +8,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_base::cited_url::trimmed;
-use l7r_os::html_text::unescape;
-use l7r_text::py_text::{collapse, strip};
+use karo_base::cited_url::trimmed;
+use karo_os::html_text::unescape;
+use karo_text::py_text::{collapse, strip};
 
 use crate::record::archive::entry_bodies;
 use crate::record::questions::Record;
@@ -158,7 +158,7 @@ pub struct Question {
 }
 
 // The QUESTIONS behind a modal, in the order the entry names them; a path that names no fragment yields nothing, since
-// `l7r-gate check entry-headings` refuses it at the push.
+// `karo-gate check entry-headings` refuses it at the push.
 #[must_use]
 pub fn research_questions(entry: &str, research_dir: &Path) -> Vec<Question> {
     let mut out = Vec::new();

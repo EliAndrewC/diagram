@@ -17,14 +17,14 @@
 # HOW IT ENDS THERE: `tools_watch` asks each second and writes `give-way`; the compiler wrapper `rustc-yield` (`tools_yielding`) starts no
 # further crate once that stands, and cargo ends after the ones under way.
 
-# tools_wait <clone> <lib>: the refresh of develop's tip run in the foreground under the lock, waited for up to L7R_TOOLS_WAIT_SECS. A
-# RUNNER'S QUERY (`L7R_GATE_TOOLS`) takes the lock over (502 T38, the header): it holds `lane-wait` from here to its end, its commit and
+# tools_wait <clone> <lib>: the refresh of develop's tip run in the foreground under the lock, waited for up to KARO_TOOLS_WAIT_SECS. A
+# RUNNER'S QUERY (`KARO_GATE_TOOLS`) takes the lock over (502 T38, the header): it holds `lane-wait` from here to its end, its commit and
 # niceness written there, and its own refresh gives way to no other. The lock is asked a second at a time, for develop's tip as it then
 # stands; a refresh that gave way exits 75, as `flock -E 75` does where the lock is held.
 tools_wait() {
   # PROCESS: GUESS - half an hour at most, the bound the wait had before 502 T38, unmeasured
-  local clone=$1 lib=$2 end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800})) wfd= mine= at lane=()
-  [ -n "${L7R_GATE_TOOLS:-}" ] && lane=(L7R_TOOLS_LANE=1)
+  local clone=$1 lib=$2 end=$((SECONDS + ${KARO_TOOLS_WAIT_SECS:-1800})) wfd= mine= at lane=()
+  [ -n "${KARO_GATE_TOOLS:-}" ] && lane=(KARO_TOOLS_LANE=1)
   while at=$SECONDS; [ "$at" -lt "$end" ]; do
     if [ -n "${lane[*]}" ]; then
       [ -n "$wfd" ] || { exec {wfd}<> "$TOOLS/lane-wait"; } 2>/dev/null || wfd=
@@ -34,7 +34,7 @@ tools_wait() {
     fi
     (
       [ -z "$wfd" ] || exec {wfd}>&-
-      exec env "${lane[@]}" L7R_TOOLS_DIR="$TOOLS" flock -E 75 -w 1 "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT"
+      exec env "${lane[@]}" KARO_TOOLS_DIR="$TOOLS" flock -E 75 -w 1 "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT"
     ) >> "$TOOLS/build.log" 2>&1
     [ $? -eq 75 ] || break
     [ "$SECONDS" -gt "$at" ] || sleep 1  # one that gave way at once is not asked again at once
@@ -60,7 +60,7 @@ tools_alike() {
 # query wants another program, or this one is built at a worse niceness than the query's
 tools_lane_waits() {
   local want= at=
-  [ -z "${L7R_TOOLS_LANE:-}" ] && [ -s "$TOOLS/lane-wait" ] || return 1
+  [ -z "${KARO_TOOLS_LANE:-}" ] && [ -s "$TOOLS/lane-wait" ] || return 1
   flock -n -s -E 75 "$TOOLS/lane-wait" true 2>/dev/null; [ $? -eq 75 ] || return 1
   read -r want at < "$TOOLS/lane-wait"
   [ -n "$at" ] || return 1  # not yet said
@@ -88,7 +88,7 @@ tools_watch() {
   while [ -d "/proc/$1" ]; do
     tools_gives_way && { printf '%s\n' "$TOOLS_GAVE" > "$dir/give-way"; return 0; }
     # PROCESS: GUESS - a second between two looks, unmeasured
-    read -r -t "${L7R_TOOLS_LOOK_SECS:-1}" -u "$pause"
+    read -r -t "${KARO_TOOLS_LOOK_SECS:-1}" -u "$pause"
   done
 }
 
@@ -97,28 +97,28 @@ tools_watch() {
 # the compiler as a feature it lacks
 tools_yielding() {
   local text='#!/usr/bin/env bash
-[ -z "${CARGO_CRATE_NAME:-}" ] || [ ! -e "$L7R_TOOLS_GIVE_WAY" ] || { echo "l7r-tools: $CARGO_CRATE_NAME not begun, the refresh gives way (502 T38)" >&2; exit 1; }
+[ -z "${CARGO_CRATE_NAME:-}" ] || [ ! -e "$KARO_TOOLS_GIVE_WAY" ] || { echo "l7r-tools: $CARGO_CRATE_NAME not begun, the refresh gives way (502 T38)" >&2; exit 1; }
 exec "$@"'
   rm -f "$dir/give-way"
   [ -x "$dir/rustc-yield" ] && [ "$(< "$dir/rustc-yield")" = "$text" ] && return 0
   printf '%s\n' "$text" > "$dir/rustc-yield" && chmod +x "$dir/rustc-yield"
 }
 
-# tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as l7r-gate.sh resolves its
-# own (464 T105): the seam `L7R_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
-# entry's (`L7R_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
+# tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as karo-gate.sh resolves its
+# own (464 T105): the seam `KARO_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
+# entry's (`KARO_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
 # PATH ran PATH's `cargo` and failed ('env: cargo: No such file or directory', exit 127, build.log 2026-11-30T04:27:02Z), so the
 # tools stayed behind develop.
 # THE ACCOUNT'S OWN TOOLS TAKE NO SEAM (526 T40): both seams are dropped where the tools directory named is the account's. A suite's shard
-# with a stand-in home ran the real Makefile, whose first call of l7r-gate.sh finds the account's tools by the passwd entry and started
+# with a stand-in home ran the real Makefile, whose first call of karo-gate.sh finds the account's tools by the passwd entry and started
 # their refresh with the shard's cargo, gone by then (exit 127, build.log 2026-12-24T18:43:23Z): develop's tools stood failed for 10 minutes
 tools_cargo() {
   local _ _u home= at
   while IFS=: read -r _ _ _u _ _ at _; do [ "$_u" = "$UID" ] && { home=$at; break; }; done < /etc/passwd
   [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
-  [ "${L7R_TOOLS_DIR:-}" != "$home/.cache/l7r-tools" ] || unset L7R_TOOLS_HOME L7R_TOOLS_CARGO
-  TOOLS_REAL=${L7R_TOOLS_HOME:-$home}
-  TOOLS_CARGO=${L7R_TOOLS_CARGO:-}
+  [ "${KARO_TOOLS_DIR:-}" != "$home/.cache/l7r-tools" ] || unset KARO_TOOLS_HOME KARO_TOOLS_CARGO
+  TOOLS_REAL=${KARO_TOOLS_HOME:-$home}
+  TOOLS_CARGO=${KARO_TOOLS_CARGO:-}
   [ -n "$TOOLS_CARGO" ] || { [ -x "$TOOLS_REAL/.cargo/bin/cargo" ] && TOOLS_CARGO="$TOOLS_REAL/.cargo/bin/cargo" || TOOLS_CARGO=cargo; }
   return 0
 }
@@ -137,8 +137,8 @@ tools_drive() {
   knobs=$(cat "$TOOLS_LINE/.settings/knobs.json" 2>/dev/null) || return 0
   [[ $knobs =~ \"builds-outside\":[^}]*\"default\":\ *\"([^\"]+)\" ]] && [ "${BASH_REMATCH[1]}" != none ] || return 0
   [[ $knobs =~ \"builds-outside-at\":[^}]*\"default\":\ *\"([^\"]+)\" ]] || return 0
-  at=${BASH_REMATCH[1]} tried=$at/.l7r-drive-tried-$BASHPID
-  [ -f "$at/.l7r-drive-present" ] || return 0
+  at=${BASH_REMATCH[1]} tried=$at/.karo-drive-tried-$BASHPID
+  [ -f "$at/.karo-drive-present" ] || return 0
   if { echo tried > "$tried" && sync "$tried" && [ "$(< "$tried")" = tried ]; } 2>/dev/null; then DRIVE_AT=$at/l7r-tools; fi
   rm -f "$tried" 2>/dev/null
   return 0
@@ -173,12 +173,12 @@ tools_target_lost() {
 }
 
 # tools_kept <sha>: true where <sha>'s kept build stands whole (`clone` is written last)
-tools_kept() { [ -x "$TOOLS/good.$1/l7r-rust" ] && [ -e "$TOOLS/good.$1/clone" ]; }
+tools_kept() { [ -x "$TOOLS/good.$1/karo-rust" ] && [ -e "$TOOLS/good.$1/clone" ]; }
 
 # tools_passes <directory>: the guard and the gate there run; TOOLS_WHY says which does not
 tools_passes() {
-  if ! "$1/l7r-guard" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-guard --self-check"
-  elif ! "$1/l7r-gate" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-gate --version"
+  if ! "$1/karo-guard" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed karo-guard --self-check"
+  elif ! "$1/karo-gate" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed karo-gate --version"
   fi
 }
 
@@ -187,7 +187,7 @@ TOOLS_SHELL=(scripts Makefile research/blocked-domains.json)
 
 # PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop
 # tools_shell <clone> <sha> <directory>: develop's <sha>'s own scripts kept in <directory>, a kept build, for the hooks to run
-# (`scripts/hooks/l7r-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/` whole, the recipes of another
+# (`scripts/hooks/karo-hook`, and the guards by rust/guard/shared/base/src/kept_tree.rs): `scripts/` whole, the recipes of another
 # project starting its scripts from here (S2838), and
 # the two files a guard reads. `main-checkout`, the path of the checkout they serve, is written last and only
 # where they pass (`tools_shell_passes`). Where they do not, the last good build's scripts are kept in their place, and with none of
@@ -196,7 +196,7 @@ tools_shell() {
   local clone=$1 sha=$2 to=$3 main= p paths=()
   TOOLS_SHELL_WHY=
   tools_shell_none "$to"
-  git -C "$clone" cat-file -e "$sha:scripts/hooks/l7r-kept.sh" 2>/dev/null || return 0
+  git -C "$clone" cat-file -e "$sha:scripts/hooks/karo-kept.sh" 2>/dev/null || return 0
   main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
   while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- "${TOOLS_SHELL[@]}" 2>/dev/null)
   if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
@@ -228,14 +228,14 @@ tools_shell_none() { rm -f "${1:?}/main-checkout" "$1/shell-of"; rm -rf "${1:?}/
 
 # tools_shell_passes <directory>: each script there parses, and its dispatcher passes one harmless call of every event the settings
 # hook, by the launcher's own exits (80 a pass). A call's world is a scratch one - its home, logs, events and working directory, a main
-# checkout with nothing in it, no session named - and starts no watchdog (`L7R_SELF_CHECK`), so nothing live is read or written.
+# checkout with nothing in it, no session named - and starts no watchdog (`KARO_SELF_CHECK`), so nothing live is read or written.
 # EVERY GUARD'S STATE THAT DEFAULTS TO /tmp IS NAMED THERE: calls with no session share one file of it, and the batching guard's made the
 # sixth check in a row a block (2026-12-24)
 tools_shell_passes() {
   # PROCESS: GUESS - 30 seconds for a call that takes under 1, unmeasured at load
-  local at=$1 f ev try rc secs=${L7R_TOOLS_SHELL_SECS:-30}
+  local at=$1 f ev try rc secs=${KARO_TOOLS_SHELL_SECS:-30}
   try=$(mktemp -d) || { TOOLS_SHELL_WHY="could not be tried"; return 1; }
-  for f in l7r-hook l7r-kept.sh; do sh -n "$at/scripts/hooks/$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in scripts/hooks/$f"; done
+  for f in karo-hook karo-kept.sh; do sh -n "$at/scripts/hooks/$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in scripts/hooks/$f"; done
   for f in "$at"/scripts/*.sh "$at"/scripts/hooks/*.sh "$at"/scripts/hooks/lib/*.sh "$at"/scripts/container/*.sh "$at"/scripts/gates/*.sh; do
     [ -z "$TOOLS_SHELL_WHY" ] && [ -e "$f" ] || continue
     bash -n "$f" 9>&- || TOOLS_SHELL_WHY="has a syntax error in ${f#"$at"/}"
@@ -246,9 +246,9 @@ tools_shell_passes() {
   for ev in SessionStart UserPromptSubmit PreToolUse PostToolUse PostToolUseFailure SubagentStart SubagentStop Stop; do
     [ -z "$TOOLS_SHELL_WHY" ] || break
     ( cd "$try/main" && printf '{"hook_event_name": "%s", "tool_name": "Bash", "tool_input": {"command": "true"}}' "$ev" \
-      | timeout "$secs" env -i PATH="$PATH" HOME="$try/home" TMPDIR="$try" L7R_TOOLS_DIR="$try/tools" CLONE_MAIN="$try/main" \
-        GUARD_LOG_DIR="$try/log" L7R_EVENTS_DIR="$try/events" MEASURE_STATE_DIR="$try/state" L7R_SELF_CHECK=1 \
-        BATCH_STATE_DIR="$try/state" L7R_ARCHIVE_FIRST_STATE="$try/state" L7R_GUARD_HOOK=1 sh "$at/scripts/hooks/l7r-kept.sh" "$ev" ) > "$try/said" 2>&1 9>&-
+      | timeout "$secs" env -i PATH="$PATH" HOME="$try/home" TMPDIR="$try" KARO_TOOLS_DIR="$try/tools" CLONE_MAIN="$try/main" \
+        GUARD_LOG_DIR="$try/log" KARO_EVENTS_DIR="$try/events" MEASURE_STATE_DIR="$try/state" KARO_SELF_CHECK=1 \
+        BATCH_STATE_DIR="$try/state" KARO_ARCHIVE_FIRST_STATE="$try/state" KARO_GUARD_HOOK=1 sh "$at/scripts/hooks/karo-kept.sh" "$ev" ) > "$try/said" 2>&1 9>&-
     rc=$?
     [ "$rc" -eq 80 ] || { TOOLS_SHELL_WHY="failed a $ev call (exit $rc)"; cat "$try/said"; }
   done
@@ -265,14 +265,14 @@ tools_shell_passes() {
 # 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so develop's joins the token pool as a critical run does
 # AND IN THE CRITICAL SLOT (497 T11), or the refresh waits in line with every builder
 tools_slot() {
-  if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
+  if [ -z "$BUILD_SLOT_REAL${KARO_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
   # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
-  HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{l7r-guard,l7r-gate,l7r-rust}
-  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
+  HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{karo-guard,karo-gate,karo-rust}
+  KARO_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${KARO_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}" "" "$clone" l7r-tools tool-build "" critical
 }
 
 # tools_cargo_build <word>...: cargo's build of the crates <word>... in its caller's `src` and `tgt`, by its `cargo` and with its `yields`, in the
-# gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it. What cargo
+# gate's build environment (karo-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it. What cargo
 # compiled, and why (`cargo_log_apart`, S1750), goes to <tgt>/cargo.json, which `tools_phase` reads; the diagnostics are still rendered to
 # the log (499 T62), when cargo ends
 tools_cargo_build() {
@@ -297,17 +297,17 @@ tools_phase() {
 
 # tools_compile: STORE_MINE built in <tgt>, checked and each kept in the store; false, and TOOLS_WHY says why, where one is not
 tools_compile() {
-  local gate=${L7R_TOOL_PHASE_GATE:-} t0 rc b crates=() owner yields=() watch=
+  local gate=${KARO_TOOL_PHASE_GATE:-} t0 rc b crates=() owner yields=() watch=
   # out of its line for a slot, a token or another's compile, nothing its own to build: it gave way there (502 T38)
   [ "${#STORE_MINE[@]}" -gt 0 ] || { TOOLS_WHY="gave way"; return 1; }
   TOOLS_GAVE=
   for b in "${STORE_MINE[@]}"; do
-    case $b in l7r-guard) crates+=(-p l7r_guard) ;; l7r-gate) crates+=(-p l7r_gate) ;; l7r-rust) crates+=(-p l7r_gate_rustc) ;; esac
+    case $b in karo-guard) crates+=(-p karo_guard) ;; karo-gate) crates+=(-p karo_gate) ;; karo-rust) crates+=(-p karo_gate_rustc) ;; esac
   done
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$tgt/tool/.refresh-began" "$src"
   if tools_yielding; then
-    yields=(RUSTC_WRAPPER="$dir/rustc-yield" L7R_TOOLS_GIVE_WAY="$dir/give-way")
+    yields=(RUSTC_WRAPPER="$dir/rustc-yield" KARO_TOOLS_GIVE_WAY="$dir/give-way")
     tools_watch "$BASHPID" < /dev/null > /dev/null 2>&1 & watch=$!
   fi
   tools_cargo_build "${crates[@]}"
@@ -321,16 +321,16 @@ tools_compile() {
   gate=$(build_slot_writer "$tgt" "$TOOLS")
   # ONE OWNER (470 T74): the refresh is 464 T62's shared build, filed there - by the mirror clone's fallback (its feature.json) its
   # lines sat in 9 features' logs on 2026-12-02 (358: 95, 464: 252, 471: 109, 474: 34, 475: 28, ...), so a one-feature census missed
-  # dc7abca978's and `make task-time F=` booked it to whatever feature started last. `L7R_TOOLS_OWNER` ("<feature> <task>") moves it
-  owner=(${L7R_TOOLS_OWNER:-464 T62})
+  # dc7abca978's and `make task-time F=` booked it to whatever feature started last. `KARO_TOOLS_OWNER` ("<feature> <task>") moves it
+  owner=(${KARO_TOOLS_OWNER:-464 T62})
   tools_phase l7r-tools
   if [ -n "$TOOLS_GAVE" ]; then TOOLS_WHY="gave way"
   elif [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $TOOLS/build.log)"
   else
     for b in "${STORE_MINE[@]}"; do
       if [ ! -x "$tgt/tool/$b" ]; then TOOLS_WHY="built no $b"
-      elif [ "$b" = l7r-guard ] && ! "$tgt/tool/$b" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-guard --self-check"
-      elif [ "$b" = l7r-gate ] && ! "$tgt/tool/$b" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed l7r-gate --version"
+      elif [ "$b" = karo-guard ] && ! "$tgt/tool/$b" --self-check < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed karo-guard --self-check"
+      elif [ "$b" = karo-gate ] && ! "$tgt/tool/$b" --version < /dev/null > /dev/null 9>&-; then TOOLS_WHY="failed karo-gate --version"
       else tool_store_put "$b"; fi
       [ -z "$TOOLS_WHY" ] || break
     done
@@ -379,16 +379,16 @@ tools_build() {
     # compiling elsewhere is waited for, and cargo builds what is left
     STORE_PLAIN=1  # PROCESS: NONE - `tools_compile` clears the compiler flags itself
     STORE_LEAVE=tools_gives_way
-    tool_store_open "$src" "$tgt/tool" l7r-guard l7r-gate l7r-rust
+    tool_store_open "$src" "$tgt/tool" karo-guard karo-gate karo-rust
     until tool_store_turn tools_slot; do
       tools_compile && continue
       [ -z "$TOOLS_GAVE" ] && tools_target_lost "$tgt" || break
-      TOOLS_WHY=; tool_store_open "$src" "$tgt/tool" l7r-guard l7r-gate l7r-rust
+      TOOLS_WHY=; tool_store_open "$src" "$tgt/tool" karo-guard karo-gate karo-rust
     done
   fi
   # from the store, or the target this call built in; checked where they are to be kept
   [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir -p "$new"; } || TOOLS_WHY="could not be kept"
-  for b in l7r-guard l7r-gate l7r-rust; do
+  for b in karo-guard karo-gate karo-rust; do
     [ -z "$TOOLS_WHY" ] || break
     at=$tgt/tool/$b from=$src
     if [ -n "$STORE_ON" ] && tool_store_kept "$b"; then
@@ -400,15 +400,15 @@ tools_build() {
     [ -n "$TOOLS_WHY" ] || tools_listed "$at.d" "$from" > "$new/$b.listed" || rm -f "$new/$b.listed"
   done
   [ -n "$TOOLS_WHY" ] || tools_passes "$new"
-  [ -n "$TOOLS_WHY" ] || ! cat "$new"/{l7r-guard,l7r-gate,l7r-rust}.listed > "$new/compiled.all" 2>/dev/null \
+  [ -n "$TOOLS_WHY" ] || ! cat "$new"/{karo-guard,karo-gate,karo-rust}.listed > "$new/compiled.all" 2>/dev/null \
     || LC_ALL=C sort -u "$new/compiled.all" > "$new/compiled" || rm -f "$new/compiled"
   rm -f "$new"/*.listed "$new/compiled.all"
   [ -z "$TOOLS_WHY" ] || rm -rf "$new"
   [ -z "$TOOLS_WHY" ] || return 1
   tools_shell "$clone" "$sha" "$new"
   # made beside and renamed whole, so no call meets a part of one
-  { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json" \
-    && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json" \
+  { printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/karo-gate.build.json" \
+    && printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/karo-rust.build.json" \
     && printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone"; } || { TOOLS_WHY="could not be kept"; return 1; }
   tools_kept "$sha" || rm -rf "$TOOLS/good.$sha"
   mv -T "$new" "$TOOLS/good.$sha" 2>/dev/null || { rm -rf "$new"; tools_kept "$sha"; } || { TOOLS_WHY="could not be kept"; return 1; }
@@ -425,8 +425,8 @@ tools_adopt() {
   tools_kept "$from" \
     && tools_quiet "$clone" "$TOOLS/good.$from/compiled" "$from" "$sha" "${TOOLS_SOURCES[@]}" || return 1
   rm -rf "$new" && mkdir -p "$new" || return 1
-  for b in l7r-guard l7r-gate l7r-rust; do tools_lay "$TOOLS/good.$from/$b" "$new/$b" || return 1; done
-  for b in l7r-gate l7r-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
+  for b in karo-guard karo-gate karo-rust; do tools_lay "$TOOLS/good.$from/$b" "$new/$b" || return 1; done
+  for b in karo-gate karo-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
   [ ! -e "$TOOLS/good.$from/compiled" ] || cp "$TOOLS/good.$from/compiled" "$new/compiled" || return 1
   tools_shell_linked "$clone" "$from" "$sha" "$new" || tools_shell "$clone" "$sha" "$new"
   printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
@@ -466,22 +466,22 @@ tools_refresh() {
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
 }
 
-# tools_prune <clone> <sha>...: the kept builds past L7R_TOOLS_KEEP removed, never <sha>'s (the one just made, the good one)
+# tools_prune <clone> <sha>...: the kept builds past KARO_TOOLS_KEEP removed, never <sha>'s (the one just made, the good one)
 tools_prune() {
   local clone=$1
   shift
-  # THE KEPT BUILDS (461 T213): the newest L7R_TOOLS_KEEP (a GUESS knob, 8; never under the two above) stay, so a pool tree whose base
+  # THE KEPT BUILDS (461 T213): the newest KARO_TOOLS_KEEP (a GUESS knob, 8; never under the two above) stay, so a pool tree whose base
   # is a few tool changes behind develop still matches one (`tools_same`) - 156 of develop's 346 commits in the day to 2026-11-29 23:20Z
   # moved a tool source, so with two kept a tree fell to its own build at its second; each is 56 MB
   # A BUILD A LIVE TREE NAMES IS KEPT besides them (461 T217): the refresh built 13 develop tips in 72 minutes on 2026-11-29/30 (one
   # per ~5.4 min), so the eight lasted about 43 and a tree's stamp outlived its build (the land tree's named 1d58993e0c, evicted by
   # 00:53Z; its next call a full own build; docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/). Chosen over a bigger knob, which
   # only moves the horizon: a build any worktree of the clone stands at (HEAD) or whose `.tools-same.*` stamp (under
-  # `L7R_TOOLS_TARGETS`, a test seam, else <home>/.cache/l7r-cargo-target, /<the tree's name>/tool/) names is not counted or
+  # `KARO_TOOLS_TARGETS`, a test seam, else <home>/.cache/l7r-cargo-target, /<the tree's name>/tool/) names is not counted or
   # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all. So is a
   # build some process runs: a runner stays on the program it started as while develop's moves leave it the same, for more moves than
   # are kept, and starts others by its own path.
-  local keep=${L7R_TOOLS_KEEP:-8} n=0 pins=" $* " w h f d targets=${L7R_TOOLS_TARGETS:-$HOME/.cache/l7r-cargo-target}
+  local keep=${KARO_TOOLS_KEEP:-8} n=0 pins=" $* " w h f d targets=${KARO_TOOLS_TARGETS:-$HOME/.cache/l7r-cargo-target}
   [ "$keep" -ge 2 ] 2>/dev/null || keep=2
   # the running build and the one before it (tool-running.sh), however old
   # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
@@ -511,7 +511,7 @@ tools_prune() {
 # PROCESS: DISK_SWEPT_BY_AGE.tools_replaced
 # A target may be a link to another disk (2026-12-27): it is handed over resolved, since the sweep removes nothing under a link and says nothing.
 tools_replaced() {
-  "$TOOLS/good/l7r-guard" --scratch-sweep replaced "$(readlink -f "$1")" < /dev/null 2> /dev/null || true
+  "$TOOLS/good/karo-guard" --scratch-sweep replaced "$(readlink -f "$1")" < /dev/null 2> /dev/null || true
 }
 
 # THE SEARCH PROGRAM AND THE BROWSER PROGRAM ARE BUILT ONCE TOO (the GM, 2026-12-24: tools are compiled in one place, for develop):
@@ -523,7 +523,7 @@ tools_replaced() {
 # hamlet) are not here: each tree builds its own.
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
 
-# A PROJECT'S OWN PROGRAMS ARE KEPT HERE TOO (F532.T24): those its lists, `.settings/project/`, start by `l7r-gate.sh project <folder>`. A hook
+# A PROJECT'S OWN PROGRAMS ARE KEPT HERE TOO (F532.T24): those its lists, `.settings/project/`, start by `karo-gate.sh project <folder>`. A hook
 # asks for one through the gate, and with none kept says so and skips its query, as with any tool not built (exit 75).
 
 # ANOTHER PROJECT'S PROGRAMS ARE KEPT IN A PLACE OF ITS OWN (S2833), `projects/<its path, a + for each />/`, laid out as `side/` is. They are built from
@@ -535,11 +535,11 @@ tools_replaced() {
 # tools_project <clone>: true for a project whose tools are another repository's: `on` names that one, and <clone> has no launcher of its own
 tools_project() {
   tools_first "$TOOLS/on"
-  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$1" ] && [ ! -e "$1/scripts/gates/l7r-gate.sh" ]
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$1" ] && [ ! -e "$1/scripts/gates/karo-gate.sh" ]
 }
 
 # tools_project_of <tree>: TOOLS_CLONE, the main checkout of the project <tree> is of, links followed; empty where it is in no repository
-# (`l7r_os::listed` finds the project's place by the same path)
+# (`karo_os::listed` finds the project's place by the same path)
 tools_project_of() {
   tools_common_of "$1"
   TOOLS_CLONE=${TOOLS_COMMON:+$(cd -P "${TOOLS_COMMON%/.git}" 2>/dev/null && pwd)}
@@ -567,21 +567,21 @@ tools_side_on_base() {
 }
 
 # tools_side_names <clone> <sha>: SIDE_NAMES, the programs kept here: the two, and what the project's lists at <sha> name, `rust/<a>/<b>` as
-# `l7r-<a>-<b>`
+# `karo-<a>-<b>`
 tools_side_names() {
   local f
   SIDE_NAMES=(l7r-embed l7r-browser)
-  while read -r _ f; do f=${f#rust/}; SIDE_NAMES+=("l7r-${f//[\/_]/-}"); done < <(git -C "$1" grep -hoE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
+  while read -r _ f; do f=${f#rust/}; SIDE_NAMES+=("karo-${f//[\/_]/-}"); done < <(git -C "$1" grep -hoE 'project rust/[a-z]+/[a-z_]+' "$2" -- .settings/project 2>/dev/null | sort -u)
 }
 
 # tools_side_paths <name>: SIDE_PATHS, the sources of a program kept here, and SIDE_READS, where all that it is built from stands: a
 # project's own is built on the gate's crates, and an edit of those is no work of a builder's on the program; false for any other program
 tools_side_paths() {
-  local rest=${1#l7r-}
+  local rest=${1#karo-}
   SIDE_READS=()
   case $1 in
-    l7r-gate*|l7r-building-maps) return 1 ;;
-    l7r-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
+    karo-gate*|l7r-building-maps) return 1 ;;
+    karo-*-*) SIDE_PATHS=("rust/${rest%%-*}/$(rest=${rest#*-}; echo "${rest//-/_}")"); SIDE_READS=(rust/gate rust/guard "rust/${rest%%-*}") ;;
     l7r-embed) SIDE_PATHS=(rust/embed scripts/container/onnxruntime.pin) ;;
     l7r-browser) SIDE_PATHS=(rust/browser scripts/container/chromium.pin) ;;
     *) return 1 ;;
@@ -628,13 +628,13 @@ tools_side_lib() {
 # call of either. EVERY DESCRIPTOR BUT ITS STDIO IS CLOSED: the refresh's own lock is among them, and would be held to this build's end
 tools_side_start() {
   local f
-  [ -z "${L7R_TOOLS_NO_SIDE:-}" ] || return 0  # a suite's, that counts another build's calls of cargo
+  [ -z "${KARO_TOOLS_NO_SIDE:-}" ] || return 0  # a suite's, that counts another build's calls of cargo
   tools_develop "$1"
   tools_side_any "$1" && mkdir -p "$SIDE_AT" || return 0
   [ -z "$SIDE_OTHER" ] || printf '%s\n' "$1" > "$SIDE_AT/clone"
   tools_side_lib "$1"
   ( for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
-    L7R_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
+    KARO_TOOLS_DIR="$TOOLS" tools_detached setsid nice -n 10 flock -n "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" ) < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
 }
 
 # tools_side_wait <clone> <name> [<sha>]: for a call that finds no kept <name>, or with <sha> one that lacks its command: one build of what
@@ -646,7 +646,7 @@ tools_side_wait() {
   mkdir -p "$SIDE_AT" || return 0
   tools_side_lib "$1"
   # PROCESS: GUESS - half an hour at most, as `tools_wait`; a look every half second
-  L7R_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
+  KARO_TOOLS_DIR="$TOOLS" tools_detached setsid -w flock -w "${KARO_TOOLS_WAIT_SECS:-1800}" "$SIDE_AT/lock" bash "$TOOLS_LIB" side "$1" < /dev/null >> "$SIDE_AT/build.log" 2>&1 &
   pid=$!
   while tools_use "$1" "$2"; { [ -z "$TOOLS_BIN" ] || { [ -n "${3:-}" ] && tools_side_owed "$1" "$2" "$3"; }; } && kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
 }
@@ -654,21 +654,21 @@ tools_side_wait() {
 # tools_side_slot: the slot for <b>'s build, `tool_store_turn`'s <take>, in tools_side_build's names: a common one, never the critical one or
 # the reserved tokens, which are the refresh's
 tools_side_slot() {
-  if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
+  if [ -z "$BUILD_SLOT_REAL${KARO_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
   HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/$b.began" "$src" "" "$tgt/tool/$b"
-  L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $SIDE_SAYS ${sha:0:10}, $b" "" "$clone" "$b" tool-build
+  KARO_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${KARO_TOOL_BUILD_SLOT:-}} HOME=$TOOLS_REAL build_slot_take "l7r-tools (pid $$): cargo build --profile tool of $SIDE_SAYS ${sha:0:10}, $b" "" "$clone" "$b" tool-build
 }
 
 # tools_side_compile: <b> built in <tgt> and kept in the store; false, and TOOLS_WHY says why, where it is not
 tools_side_compile() {
-  local gate=${L7R_TOOL_PHASE_GATE:-} t0 rc yields=() owner
+  local gate=${KARO_TOOL_PHASE_GATE:-} t0 rc yields=() owner
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$tgt/tool/$b.began" "$src"
   tools_cargo_build -p "${b//-/_}" --bin "$b"; rc=$?
   build_slot_ended "$tgt/tool/$b.began" "$rc"
   build_slot_drop
   gate=$(build_slot_writer "$tgt" "$TOOLS")
-  owner=(${L7R_TOOLS_OWNER:-464 T62})  # the refresh's own (470 T74)
+  owner=(${KARO_TOOLS_OWNER:-464 T62})  # the refresh's own (470 T74)
   tools_phase "$b"
   if [ "$rc" -ne 0 ]; then TOOLS_WHY="did not build (cargo exit $rc; $SIDE_AT/build.log)"
   elif ! tools_side_passes "$tgt/tool/$b"; then TOOLS_WHY="does not start"

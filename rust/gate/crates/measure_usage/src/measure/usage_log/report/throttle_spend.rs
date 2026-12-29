@@ -2,7 +2,7 @@
 // line `NUMBER <millions in six builder-hours> WORK <tasks finished in six builder-hours>`.
 //
 // WHY BESIDE `make token-spend` AND `make week-usage`: each of those is a rate by the clock, which idle hours lower with no task made
-// cheaper. Here all that was spent, whoever spent it, is over the hours that code builders were at work ([`l7r_lane_facts::at_work`]), so an
+// cheaper. Here all that was spent, whoever spent it, is over the hours that code builders were at work ([`karo_lane_facts::at_work`]), so an
 // idle hour adds nothing below the line, and what was spent in it raises the figure. No hour is chosen as a busy one: before the GM's
 // second complaint the pool held 3 to 5 builders and they took it for full throttle.
 //
@@ -18,7 +18,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane_facts::at_work::{read, seconds, Read, Stay};
+use karo_lane_facts::at_work::{read, seconds, Read, Stay};
 
 use super::super::super::events::fixed;
 use super::super::super::shared::iso_of;
@@ -162,7 +162,7 @@ fn render(
     (out, None)
 }
 
-// `l7r-gate measure throttle-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
+// `karo-gate measure throttle-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {

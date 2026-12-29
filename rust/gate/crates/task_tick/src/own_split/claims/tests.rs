@@ -22,7 +22,7 @@ const DIRTY: [&str; 11] = [
 ];
 
 fn at(text: &str) -> f64 {
-    l7r_os::iso::parse(text).unwrap()
+    karo_os::iso::parse(text).unwrap()
 }
 
 fn edit(t: &str, path: &str, task: &str, more: &str) -> String {

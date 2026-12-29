@@ -1,27 +1,27 @@
 // A task built inside another's plan section: ticked with its host, and refused where the host does not carry it.
 
 use super::*;
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 
 // A repository whose T05 is built inside T01's section, reviewed CLEAR, its own stub unfilled: it, its root and the plan.
-pub(super) fn absorbed(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
+pub(super) fn absorbed(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf, String) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     let host = "### T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
-    let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T05")[1].clone();
     let plan = format!("{host}{stub}\n## T06 the task\n\n### T06 Approach (checklist part A)\n\n1. **one** answered\n\n");
     plan_files(&root.join("specs/open/features/9001-x"), &plan);
     let tasks = "- [ ] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n";
     task_files(&root.join("specs/open/features/9001-x"), tasks);
     let sec =
-        l7r_os::plan_text::task_sections(&whole_plan(&root.join("specs/open/features/9001-x")))
+        karo_os::plan_text::task_sections(&whole_plan(&root.join("specs/open/features/9001-x")))
             .remove("T01")
             .unwrap();
-    let digest = l7r_base::sha256::hex(sec.as_bytes());
+    let digest = karo_base::sha256::hex(sec.as_bytes());
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
     (dir, root, plan)
 }
 
@@ -29,7 +29,7 @@ pub(super) fn absorbed(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathB
 fn first_of(root: &Path, ids: &[&str]) -> Vec<Checked> {
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let d = root.join("specs/open/features/9001-x");
     checks(root, &d, "n", &words(ids), false, &env, Section::Owed).unwrap()
@@ -80,7 +80,7 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
     assert_eq!(first(&["T05"])[0].refusal, "");
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
     let filled = plan.replace("<the place as it should be>", "the wells drawn");
     plan_files(&root.join("specs/open/features/9001-x"), &filled);
     let both = first(&["T05"]).remove(0).refusal;
@@ -121,13 +121,13 @@ fn a_task_built_inside_a_section_whose_approach_does_not_name_it_is_refused() {
     plan_files(&root.join("specs/open/features/9001-x"), &unnamed);
     // the host's section is reviewed CLEAR as it stands, so its Approach alone refuses
     let sec =
-        l7r_os::plan_text::task_sections(&whole_plan(&root.join("specs/open/features/9001-x")))
+        karo_os::plan_text::task_sections(&whole_plan(&root.join("specs/open/features/9001-x")))
             .remove("T01")
             .unwrap();
-    let digest = l7r_base::sha256::hex(sec.as_bytes());
+    let digest = karo_base::sha256::hex(sec.as_bytes());
     let review =
         serde_json::json!({"tasks": {"T01": {"verdict": "CLEAR", "section_sha256": digest}}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         &review.to_string(),
     );
@@ -152,14 +152,14 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
         &root.join("specs/open/features/9001-x"),
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
-    let sec = l7r_os::plan_text::task_sections(host)
+    let sec = karo_os::plan_text::task_sections(host)
         .remove("T01")
         .unwrap();
-    let digest = l7r_base::sha256::hex(sec.as_bytes());
+    let digest = karo_base::sha256::hex(sec.as_bytes());
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
     let ticked = tick(&ask(&root, &d, "T05", "landed in batch"), false, true);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     assert!(ticked
@@ -171,15 +171,15 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     );
     // a plan.md with the host's section and, from before the task was a file, the task's stub that cannot be written: the tick raises with the write's error. The host's
     // section must be there, or the tick is refused for the host's missing CLEAR and never reaches the write
-    let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T05")[1].clone();
     let plan = format!("{host}{stub}");
     put(&root, "specs/open/features/9001-x/plan.md", &plan);
     let sec =
-        l7r_os::plan_text::task_sections(&whole_plan(&root.join("specs/open/features/9001-x")))
+        karo_os::plan_text::task_sections(&whole_plan(&root.join("specs/open/features/9001-x")))
             .remove("T01")
             .unwrap();
-    let digest = l7r_base::sha256::hex(sec.as_bytes());
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
+    let digest = karo_base::sha256::hex(sec.as_bytes());
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
     );
     let mut ro = std::fs::metadata(d.join("plan.md")).unwrap().permissions();
     ro.set_readonly(true);
@@ -211,7 +211,7 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
 #[test]
 fn a_task_built_inside_a_host_that_owes_no_review_is_not_refused_for_its_verdict() {
     let (_dir, root, plan) = absorbed("built-inside-checklist");
-    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
+    karo_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
     let line = "Built here: T05 - the half it absorbed\n\n";
     let said = |last: &str| {
         let list = format!("{line}### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** {last}\n\n");

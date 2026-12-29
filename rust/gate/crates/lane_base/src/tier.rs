@@ -21,7 +21,7 @@ pub fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     for (k, x) in fields.as_object().into_iter().flatten() {
         v[k] = x.clone();
     }
-    log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v)
+    log::append(common, &karo_gate_core::record::repo::utc_now(), event, &v)
 }
 
 // The tier's own lines of the lane's log.

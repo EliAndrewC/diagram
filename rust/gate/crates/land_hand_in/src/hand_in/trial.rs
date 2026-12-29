@@ -6,13 +6,13 @@
 // The field is read from the base, as the task was filed: a builder that writes it into its own task's file sets nothing aside.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.trial_code_kept_off
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::unfinished::{git, lines};
 use super::{must, rerun, said, Hand};
 
 // Where each trial's whole commit is kept.
-const TRIALS: &str = "refs/l7r/trial/";
+const TRIALS: &str = "refs/karo/trial/";
 // The field of a task's header that says it is a trial, its value the trial's name.
 const FIELD: &str = "trial";
 const HOMES: [&str; 2] = [
@@ -25,7 +25,7 @@ fn marks(hand: &Hand) -> Result<Vec<bool>, String> {
     let marked = |task: &String| {
         let filed = format!("{}:{}/{task}.md", hand.base, HOMES[0]);
         let (rc, text) = git(&hand.tree, &["show", &filed])?;
-        let read = l7r_records::features::task_file::read(&format!("{task}.md"), &text);
+        let read = karo_records::features::task_file::read(&format!("{task}.md"), &text);
         Ok(rc == 0 && read.is_ok_and(|t| t.other(FIELD).is_some()))
     };
     hand.f.tasks().iter().map(marked).collect()

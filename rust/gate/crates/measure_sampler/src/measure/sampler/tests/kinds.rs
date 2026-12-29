@@ -3,7 +3,7 @@
 use std::os::unix::fs::symlink;
 use std::path::Path;
 
-use l7r_text::layout::Layout;
+use karo_text::layout::Layout;
 use serde_json::{json, Map, Value};
 
 use super::{put, world};

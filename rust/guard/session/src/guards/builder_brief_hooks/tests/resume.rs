@@ -5,9 +5,9 @@ use serde_json::{json, Value};
 
 use super::super::{decide, refusal, resumed, Said};
 use super::{layout_world, marker, pool, T271};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane_facts::knobs::Reuse;
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane_facts::knobs::Reuse;
+use karo_os::session::Session;
 
 fn send(message: &str) -> Value {
     json!({"tool_name": "SendMessage", "tool_input": {"to": "a1", "summary": "next task", "message": message}})
@@ -93,8 +93,8 @@ fn the_fresh_refusal_names_the_fresh_dispatch() {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob.
 #[test]
 fn the_guard_reads_the_knob_from_the_session_s_tree() {
-    l7r_os::log::quiet();
-    let dir = l7r_os::tempdir::TempDir::new("builder-brief-resume");
+    karo_os::log::quiet();
+    let dir = karo_os::tempdir::TempDir::new("builder-brief-resume");
     let (main, coordinator, tree) = layout_world(&dir);
     let run = |message: &str| {
         let mut input = send(message);
@@ -123,8 +123,8 @@ fn the_guard_reads_the_knob_from_the_session_s_tree() {
         json!({"builder-reuse": {"state": state, "why": "a test", "who": "t", "utc": ""}})
             .to_string()
     };
-    l7r_os::testkit::knobs::write(&coordinator, &knob("warm"));
+    karo_os::testkit::knobs::write(&coordinator, &knob("warm"));
     assert!(run(&brief).is_empty());
-    l7r_os::testkit::knobs::write(&coordinator, &knob("fresh"));
+    karo_os::testkit::knobs::write(&coordinator, &knob("fresh"));
     assert_eq!(run(&brief).len(), 1);
 }

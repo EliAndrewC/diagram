@@ -1,6 +1,6 @@
 // The event log's command line: a hook payload appended in a scratch clone, a transcript converted, the usage.
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 // Each test reads its own environment, never the session's exports: this `cli` shadows the module's.
 fn cli(args: &[String], stdin: &mut dyn std::io::Read) -> crate::Reply {
@@ -28,7 +28,7 @@ fn a_hook_payload_is_appended_and_never_refused() {
     let r = cli(&args(&["hook"]), &mut payload.as_bytes());
     assert_eq!((r.code, r.stdout.as_str(), r.stderr.as_str()), (0, "", ""));
     // a log, beside it at most the soft cap's record of what it wrote (the session's own cap state, read through `HOME`)
-    let logs = std::fs::read_dir(d.join(".git/l7r-events"))
+    let logs = std::fs::read_dir(d.join(".git/karo-events"))
         .unwrap()
         .filter(|e| {
             e.as_ref()

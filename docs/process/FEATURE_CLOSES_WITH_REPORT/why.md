@@ -31,7 +31,7 @@ GM's wish, and calling it a fault would hide the real ones.
 
 `carried_key_held`: a criterion measured in another feature's work would otherwise be held by nobody once its own feature closes.
 The check looks for the key alone. It does not judge the value under it, and no source explains that limit. A key moves to another
-feature by an amendment because the promise is the declaring spec's. `l7r-gate close-check --carries` lists every carry.
+feature by an amendment because the promise is the declaring spec's. `karo-gate close-check --carries` lists every carry.
 
 `earlier_closed_exempt`: features that had closed before the report existed were never asked for one. The closed folder alone cannot say
 which they are: a feature that finishes now is moved there by its tick or hand-in, before the promotion and the push ask, so an exemption

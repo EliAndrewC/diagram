@@ -19,13 +19,13 @@ use super::reply;
 
 const DEFAULT_BAND: f64 = 0.10;
 static PLACEHOLDER: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"<[A-Za-z][^<>]*>").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"<[A-Za-z][^<>]*>").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static RETIRED_HARNESS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bmake spec-harness\b").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"\bmake spec-harness\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 static DELETED_ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bl7r[./]diagram[./](hamletgen|settlement|sitegen|waterfields|overlap|citybudget)\b|\btests/(hamletgen|settlement|sitegen|waterfields|overlap|citybudget)\b")
+    karo_text::regex::build(r"\bl7r[./]diagram[./](hamletgen|settlement|sitegen|waterfields|overlap|citybudget)\b|\btests/(hamletgen|settlement|sitegen|waterfields|overlap|citybudget)\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -285,7 +285,7 @@ fn rerun(dir: &Path, root: &Path) -> (Vec<String>, Vec<String>, Vec<String>) {
 }
 
 fn every_feature(root: &Path) -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
+    let mut dirs: Vec<PathBuf> = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|p| p.join("measurements.json").is_file())
         .collect();

@@ -7,7 +7,7 @@ use crate::places::Work;
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
 fn under_designated_work_only_its_tasks_and_their_trees_are_offered() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let s = Site::new("research-designated", &[("507-dues", DUES)]);
     assert!(s.tasks().len() > 1, "{:?}", s.tasks());
     let designate = |name: &str| {

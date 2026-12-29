@@ -1,6 +1,6 @@
 // A feature's finished plan sections archived, and its open plan.md rolled over, by one writer: the filing, on the commit `staging` would
 // take, once the clone's commits are laid on its tip. The clone's `make task-add` and `make tick` write into plan.md alone, and the clone's
-// own commit keeps what they wrote, below this one. The archive move is the tick's own step (`l7r_gate_task_tick::tick::archived`) and the
+// own commit keeps what they wrote, below this one. The archive move is the tick's own step (`karo_gate_task_tick::tick::archived`) and the
 // plan's roll-over that of `make plan-split` (`plan_parts::write`), both in a commit of its own in the filing's scratch tree. The hand-in,
 // the other writer onto `staging`, does the same on the tip it applies onto (in `rust/gate/crates/land_hand_in/src/hand_in/`, `plan.rs`
 // rolls over and `own_tick.rs` archives).
@@ -12,9 +12,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use l7r_records::features::archive::{history_parts, plan_parts, MD_BOUND, RECORDS};
-use l7r_records::features::shelf;
-use l7r_records::ledger::folder::is_ledger;
+use karo_records::features::archive::{history_parts, plan_parts, MD_BOUND, RECORDS};
+use karo_records::features::shelf;
+use karo_records::ledger::folder::is_ledger;
 
 use super::super::branches::{DEVELOP, STAGING};
 use super::super::carry;
@@ -59,7 +59,7 @@ impl<'a> Sizes<'a> {
 
 // Whether `path` is a feature's flat archive record.
 fn is_record(path: &str) -> bool {
-    l7r_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| RECORDS.contains(&file))
+    karo_gate_core::spec_dir::feature_of(path).is_some_and(|(_, file)| RECORDS.contains(&file))
 }
 
 // Whether the filing from `tip` to `to` gives the writer something to settle in feature `f`, `changed` being the paths it changes:
@@ -77,7 +77,7 @@ fn owed(aside: &Path, [tip, to]: [&str; 2], f: &str, changed: &str, sizes: &Size
         .filter(|p| rolled::feature_in(&plan_parts::SERIES, p) == Some(f))
         .any(|p| sizes.now(p) > MD_BOUND && sizes.grown(p));
     // where `to` holds the feature, open or closed
-    let home = l7r_gate_core::spec_dir::rel_at(aside, to, f);
+    let home = karo_gate_core::spec_dir::rel_at(aside, to, f);
     let recorded = RECORDS.iter().any(|r| {
         let record = format!("{home}/{r}");
         changed.lines().any(|p| p == record) && sizes.grown(&record)
@@ -106,8 +106,8 @@ fn ticked(aside: &Path, rev: &str, f: &str) -> Option<Vec<String>> {
 
 // The feature whose tasks.md `path` is.
 fn tasks_of(path: &str) -> Option<&str> {
-    l7r_gate_core::spec_dir::feature_of(path)
-        .filter(|(_, file)| *file == l7r_records::features::tasks::OPEN)
+    karo_gate_core::spec_dir::feature_of(path)
+        .filter(|(_, file)| *file == karo_records::features::tasks::OPEN)
         .map(|(feature, _)| feature)
 }
 
@@ -125,8 +125,8 @@ fn features(changed: &str) -> Vec<String> {
 
 // Whether `path` is of a feature that stands in `specs/open/features/` or `specs/closed/features/`.
 fn in_folder(path: &str) -> bool {
-    l7r_gate_core::spec_dir::feature_of(path).is_some()
-        && l7r_gate_core::spec_dir::as_today(path) != path
+    karo_gate_core::spec_dir::feature_of(path).is_some()
+        && karo_gate_core::spec_dir::as_today(path) != path
 }
 
 // `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes and leaves something to settle
@@ -164,11 +164,11 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
     for f in &features {
         // where the feature stands, open or closed
         let (d, home) = (
-            l7r_gate_core::spec_dir::dir(aside, f),
-            l7r_gate_core::spec_dir::rel(aside, f),
+            karo_gate_core::spec_dir::dir(aside, f),
+            karo_gate_core::spec_dir::rel(aside, f),
         );
         let (mut out, mut err) = (String::new(), String::new());
-        l7r_gate_task_tick::tick::archived(&d, "file-staged", true, &mut out, &mut err);
+        karo_gate_task_tick::tick::archived(&d, "file-staged", true, &mut out, &mut err);
         said.extend(
             out.lines()
                 .chain(err.lines())

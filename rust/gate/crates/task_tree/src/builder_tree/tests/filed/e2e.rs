@@ -1,7 +1,7 @@
 // The handouts kept on real `git`: the clone's HEAD is a merge.
 // The repository that the other handouts stand on is described in memory (`told`) and starts no `git`.
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::ci::fixtures::{commit, git};
 
 use super::{handed_filed, handed_unfiled, STAGING};
 use crate::builder_tree::run;
@@ -11,7 +11,7 @@ use crate::world::{common_of, layout_world, pool_of, words};
 // The stand-in for the gate binary's `land` doors on a real clone: `--file-beside <sha>` moves `staging` to that sha.
 fn filing_door(dir: &std::path::Path) -> Vec<String> {
     let script = dir.join("land-doors");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &script,
         &format!("#!/bin/sh\ngit update-ref {STAGING} \"$3\"; echo \"file-staged: filed $3\"\n"),
     );
@@ -37,7 +37,7 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
         said.stderr
     );
     assert!(pool_of(&root).is_empty());
-    let kept = l7r_lane::clone_refused::standing(&common).unwrap();
+    let kept = karo_lane::clone_refused::standing(&common).unwrap();
     assert!(kept.said.contains("make tiers-init"), "{kept:?}");
     // staging at the clone's HEAD, ahead of origin/main: handed out, and the record cleared
     git(&root, &["update-ref", STAGING, "HEAD"]);
@@ -45,7 +45,7 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     handed_filed(&said);
     // the tree made cold ran no guard wrapper of the clone's (`world`): none is built in it
     assert!(!dir.join("repo/.worktrees/b1.guard-built").exists());
-    assert!(!l7r_lane::clone_refused::path(&common).exists());
+    assert!(!karo_lane::clone_refused::path(&common).exists());
 }
 
 // A `sync-in` merges `origin/main` into the clone as a commit `staging` lacks. At a `develop` start such a merge is no refusal, or
@@ -88,7 +88,7 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);
     handed_unfiled(&said);
     assert!(said.stderr.contains("scripts/own.py"), "{}", said.stderr);
-    assert!(!l7r_lane::clone_refused::path(&common_of(&root)).exists());
+    assert!(!karo_lane::clone_refused::path(&common_of(&root)).exists());
     assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
 }
 
@@ -111,14 +111,14 @@ fn the_filing_s_command_files_once_and_one_at_a_time() {
     let before = git(&root, &["rev-parse", STAGING]);
     let ask = || run(&words(&["file-head"]), &root, &e);
     let lock = common_of(&root).join(crate::builder_tree::filing::LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let said = ask();
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert!(said
         .stdout
         .contains("another filing of the clone's HEAD is under way"));
     assert_eq!(git(&root, &["rev-parse", STAGING]), before);
-    l7r_os::tool::flock_released(&held);
+    karo_os::tool::flock_released(&held);
     let said = ask();
     assert!(
         said.stdout.contains(&format!("file-staged: filed {head}")),
@@ -134,7 +134,7 @@ fn the_filing_s_command_files_once_and_one_at_a_time() {
     let said = ask();
     assert_eq!(said.code, 1);
     assert!(
-        said.stderr.contains("l7r-file-head.lock: "),
+        said.stderr.contains("karo-file-head.lock: "),
         "{}",
         said.stderr
     );

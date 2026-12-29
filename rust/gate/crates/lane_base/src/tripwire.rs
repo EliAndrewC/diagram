@@ -3,7 +3,7 @@
 // A red counts against a task only where the lane pins it: an `eject` line of the lane's log whose `why` is in [`PINS`] and whose
 // change is a hand-in of that task. A task is known by its feature and its id, since every feature has a `T01`. Nothing else
 // pins: not a `conflict`, not the ruling's own ejection (`arbiter`), and not a red set of several changes, for which a halving
-// (`l7r_gate_lane_batch::halve`) writes no `eject` line. Nor is a rider ever pinned by a halving, a rider being a change that no
+// (`karo_gate_lane_batch::halve`) writes no `eject` line. Nor is a rider ever pinned by a halving, a rider being a change that no
 // red unit named and that only runs along with the halved set.
 //
 // Pins are counted by batch. A batch ejects a task at most once, and a runner killed between a repair entry and its `eject` lines
@@ -51,7 +51,7 @@ fn tasks_of<'a>(hand_ins: &'a [HandIn], feature: &str, change: &str) -> &'a [Str
 }
 
 // The pins of `task` of `feature` in `lane`, one a batch, in the order written; each attempt read from its `eject` line, else from
-// the repair entry the line names (`repairs`, `l7r-lane/repairs.jsonl`'s lines).
+// the repair entry the line names (`repairs`, `karo-lane/repairs.jsonl`'s lines).
 #[must_use]
 pub fn pins(
     lane: &[Value],

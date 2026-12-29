@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use crate::asks::tests::repo;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::super::pool_log;
@@ -13,7 +13,7 @@ use super::{head, held, owed, validation_off, whole};
 
 // `more` written after the lane's log's lines.
 fn then(root: &Path, more: &[Value]) {
-    let at = ".git/l7r-lane/lane.jsonl";
+    let at = ".git/karo-lane/lane.jsonl";
     let before = std::fs::read_to_string(root.join(at)).unwrap();
     let more: String = more.iter().map(|l| l.to_string() + "\n").collect();
     put(root, at, &format!("{before}{more}"));

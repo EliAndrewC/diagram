@@ -2,7 +2,7 @@
 
 use super::all_units;
 use crate::claims::tests::fixture;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 #[test]
 fn the_units_are_the_rust_then_the_sections_and_a_python_file_is_not_read() {

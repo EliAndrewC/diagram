@@ -1,6 +1,6 @@
 // The program's two verbs as the lane asks them, over the site of the reader's tests.
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use serde_json::{json, Value};
 
 use super::places::tests::Site;
@@ -16,7 +16,7 @@ fn the_project_s_list_names_each_verb() {
     let list = include_str!("../../../../.settings/project/lane.toml");
     for verb in ["sweep", "idle"] {
         let line =
-            format!("{verb} = \"scripts/gates/l7r-gate.sh project rust/maps/lane lane {verb}\"");
+            format!("{verb} = \"scripts/gates/karo-gate.sh project rust/maps/lane lane {verb}\"");
         assert!(list.lines().any(|l| l == line), "{line}");
         assert_eq!(ask(verb, "{}").code, 1);
         assert_eq!(ask(verb, "no JSON").code, 1);

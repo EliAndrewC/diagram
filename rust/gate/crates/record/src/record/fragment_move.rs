@@ -13,7 +13,7 @@
 //
 // It refuses rather than guesses: a source that is not a question's page, a target name that is not `NNNN-<slug>.html` (or
 // `.drawing.html` for a drawing-only question), or a number that is already another question's. A move made by hand is caught by
-// `l7r-gate check research-pointers`.
+// `karo-gate check research-pointers`.
 
 use std::collections::BTreeSet;
 use std::io::ErrorKind;
@@ -41,7 +41,7 @@ const SUFFIXES: [&str; 6] = [
 const USAGE: &str = "usage: make fragment-move FROM=research/questions/NNNN-<slug>.html TO=research/questions/NNNN-<new slug>.html\n";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A question's page. One newline at the end of the name is allowed.

@@ -15,7 +15,7 @@
 // ONE PATH IN EVERY TREE'S LIBRARIES (S1572): the key of a crate holds the bytes of the libraries it is built on, and a library names
 // the files it came from, so two trees' libraries differed. Every compile of such a tree goes through [`WRAPPER`], which has the compiler
 // write `.` for the tree and `./target` for its target directory. EVERY one: a crate built alone, a lint and a tool made from the
-// tests' libraries (`l7r-gate.sh`, `l7r-guard.sh`) too. Until S1947 those three went without it, and 17 to 74% of the libraries six
+// tests' libraries (`karo-gate.sh`, `karo-guard.sh`) too. Until S1947 those three went without it, and 17 to 74% of the libraries six
 // trees had compiled since held their tree's path. A target directory older than that is given up once, as a run begins
 // ([`Shared::began`]): its fingerprints, so that cargo builds all of it again in place, and the short lane's keys, which say it stands.
 //
@@ -47,17 +47,17 @@
 // WHAT THE CACHE MAY HAVE DROPPED (S2045): it names no crate it holds, but it drops the longest unread first, so nothing read later than
 // the oldest entry it still has is gone. `fill.rs` asks it again for each library last asked for before that ([`edge`]).
 //
-// Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
+// Back-out: `echo off > ~/.cache/karo-build-slots/shared-build`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, SystemTime};
 
-use l7r_base::untracked;
-use l7r_gate_rustc_base::why::SERVED;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_base::untracked;
+use karo_gate_rustc_base::why::SERVED;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::kept::{alone, built_from, rel_dir};
@@ -72,8 +72,8 @@ pub(super) const WRAPPER: &str = "one-path.sh";
 // What the wrapper names to the cache as the compiler, beside it in the target directory: it runs the true one. A target directory of
 // 2026-12-25 may hold a file `one-path`, so that is no name for its directory.
 const COMPILER: &str = "cache-compiler/rustc";
-const CACHE: &str = "L7R_COMPILE_CACHE";
-const OWN: &str = "L7R_OWN_CRATES";
+const CACHE: &str = "KARO_COMPILE_CACHE";
+const OWN: &str = "KARO_OWN_CRATES";
 // `tool-cache on` prints the settings of a cargo build the caller makes itself, a line each, its server left running; `tool-cache off
 // <socket>` stops that server and writes the build's counts. The kept program answers, so a launcher does without where it says nothing.
 pub(super) const TOOL: &str = "tool-cache";
@@ -223,12 +223,12 @@ impl Shared {
     // What a run of `tree` has: the cache under `home`, where [`holder`] finds one. `proc` is where the machine's processes are read.
     pub(super) fn of(tree: &Path, slots: &Path, home: &Path, proc: &Path) -> Self {
         let off = std::fs::read_to_string(slots.join(FILE)).is_ok_and(|w| w.trim() == "off");
-        let base = home.join(".cache/l7r-sccache");
+        let base = home.join(".cache/karo-sccache");
         let exe = base.join(version(PIN)).join("sccache");
         if off || !exe.is_file() {
             return Self::default();
         }
-        let common = l7r_text::layout::common_dir(tree);
+        let common = karo_text::layout::common_dir(tree);
         let holder = common.and_then(|common| holder(&common, tree));
         Self {
             cache: holder.map(|t| Cache {
@@ -412,7 +412,7 @@ if [ -n "${CACHE}" ]; then
   done
   made=$out/.fingerprint/$CARGO_PKG_NAME$unit
   if [ -n "$unit" ] && [ -d "$made" ] && echo > "$made/{ASKED}" && echo > "$made/{SERVED}"; then
-    export L7R_SERVED="$made/{SERVED}" L7R_RUSTC="$1"
+    export KARO_SERVED="$made/{SERVED}" KARO_RUSTC="$1"
     shift
     set -- '{compiler}' "$@"
   fi
@@ -435,8 +435,8 @@ for a; do
   esac
   was=$a
 done
-[ -z "$made" ] || rm -f "$L7R_SERVED"
-exec "$L7R_RUSTC" "$@"
+[ -z "$made" ] || rm -f "$KARO_SERVED"
+exec "$KARO_RUSTC" "$@"
 "#;
 
 // The program `text` at `at`, written where it is not there already.

@@ -43,10 +43,10 @@ The GM's words: `F503/rulings-2026-11-28/part-1.md`, "RN-021: His twentieth mess
 
 What "this" was: the session's answer to his question whether 461 had a lot of work left "due to things going dead overnight for so
 many hours". The figures it gave, the reviewer's first data on the lane (observed 2026-11-28, method: the `landed` lines of the
-clone's `.git/l7r-lane/lane.jsonl`, 02:54Z to 14:19Z): 14 batches landed 15 changes and ejected 20. The session first said more builder
+clone's `.git/karo-lane/lane.jsonl`, 02:54Z to 14:19Z): 14 batches landed 15 changes and ejected 20. The session first said more builder
 time went to repairs than to new work; MEASURED, that was wrong: of 2,282 builder minutes since 20:00Z on the 27th, 79 (3%) went to
 tasks after their first ejection, repairs and rebuilds together (method: the pool log's `brief` to `done` spans, `.git/builder-pool.log`,
-against `l7r-lane/repairs.jsonl`'s first ejection of each task). The cost of an ejection is the lane's time and the change's wait, not
+against `karo-lane/repairs.jsonl`'s first ejection of each task). The cost of an ejection is the lane's time and the change's wait, not
 builder time: 7 of the 14 batches landed nothing. Three causes, unweighted: real defects (r12, three lines
 no test reached); carry conflicts with work landed first (r10, r11, a kind `make builder-brief` cannot brief yet); and reds the
 halving inferred without a run of the change alone (r9, its builder told to check first whether anything is broken). Beside them,
@@ -60,12 +60,12 @@ moving - each weighed with how much was going on (his seventh message), none a t
 <!-- item: RN-022 -->
 The GM's words: `F503/rulings-2026-11-28/part-1.md`, "RN-022: His twenty-first message (2026-11-28): A LANDING'S TIME CREPT UP AND NOTHING NOTICED - the reviewer watches it", from "I don't care whether this is on main so".
 
-What the session measured on being asked (observed 2026-11-28, method: the `make=land` Phase lines of the clone's `.git/l7r-events`,
-step `gate`, split by the tree, `diagram-backlog-land` against the rest): gate medians 0.5-1.0 min outside the lane and 1.2-6.3 min
+What the session measured on being asked (observed 2026-11-28, method: the `make=land` Phase lines of the clone's `.git/karo-events`,
+step `gate`, split by the tree, `karo-backlog-land` against the rest): gate medians 0.5-1.0 min outside the lane and 1.2-6.3 min
 in the lane's tree Nov 20-25; 2.0-2.2 min outside it Nov 26-27; 4.2 min outside and 13.2 min in the lane's tree on the 28th (its
 worst 15-27 min, beside a 287 min hang), part of the 28th a cold cache after a container rebuild. In the lane's tree that day the
 gate step was 470 of 520 landing minutes; its coverage runs 317 min over 329 runs (about 20 crates re-covered a gate, because a
-batch touching `l7r_shared` or `core` moves every dependent crate's kept key), its suites 188 and lint 86. CORRECTED the same
+batch touching `karo_shared` or `core` moves every dependent crate's kept key), its suites 188 and lint 86. CORRECTED the same
 evening by 462 T572's measurement: 273.5 of those coverage minutes were ONE run, the hung lane test of that morning (461 T107);
 without it the day's instrumented runs were 48.9 min, and the static step's time is its compiles (lint builds 96.6 min, coverage
 builds 76.6 min; method: the same Phase lines, summed by step). The session had named the wrong cause from a sum one outlier
@@ -85,7 +85,7 @@ The GM's words: `F503/rulings-2026-11-28/part-1.md`, "RN-024: His twenty-second 
 
 What the session can say today (2026-11-28) to his question whether a landing's time is saved in a way that is easy to query: it
 is saved, and it is not yet easy. Every landing writes a `Phase` line a step (`carry`, `cheap`, `gate`, `static`, `cover-run`,
-`push`, and an `end` line with its tasks and whether it landed) to the clone's `.git/l7r-events/*.jsonl`, each with its start, its
+`push`, and an `end` line with its tasks and whether it landed) to the clone's `.git/karo-events/*.jsonl`, each with its start, its
 end, its make target and its tree; `make task-time` and `make where-time` read them, by task. What is missing is the one cheap
 query he describes - every landing over a period, by step, against its own history: the twenty-first message's table was two
 scripts the session wrote on being asked. That query, run on a period, is the reviewer's first tool. The two failures he names,
@@ -99,7 +99,7 @@ change would relieve it.
 <!-- item: RN-025 -->
 The GM's words: `F462/request.md`, "2026-11-28: the 45-second wait of a hook on a guard build it then does not use (462 T573)", from "Okay, so why do we have a 45-second timeout".
 
-What the session found (2026-11-28, `scripts/hooks/l7r-guard.sh`'s own comments): he is missing nothing. The 45 s began as a KILL
+What the session found (2026-11-28, `scripts/hooks/karo-guard.sh`'s own comments): he is missing nothing. The 45 s began as a KILL
 limit on the guard's build, under Claude Code's 60 s hook timeout; 451 T452 then left the build to finish detached, because a build
 cut mid-write broke the next link 16 of 31 times, and the call runs the last good binary - and the number was not looked at again
 when its meaning changed from "cut at" to "stop waiting at". So a call with a good binary waits 45 s for a 67.9 s build (measured

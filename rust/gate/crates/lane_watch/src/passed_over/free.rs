@@ -9,17 +9,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_lane::pool_hold::{category, Held};
-use l7r_queue::builder_queue::policy::held::{named_in, Crates};
-use l7r_queue::builder_queue::{overlap, Entry};
-use l7r_records::features::{lookup, open_work, task_view, waits};
+use karo_lane::pool_hold::{category, Held};
+use karo_queue::builder_queue::policy::held::{named_in, Crates};
+use karo_queue::builder_queue::{overlap, Entry};
+use karo_records::features::{lookup, open_work, task_view, waits};
 
 use super::past::name_of;
 
 // The GM's words given with their day: `the GM, 2026-12-25`, `the GM 2026-11-21: stop before homesteads`. Their name alone is none: the
 // session writes that a thing waits for their word.
 static THEIRS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\b[Tt]he GM,? (?:on )?\d{4}-\d\d-\d\d")
+    karo_text::regex::build(r"\b[Tt]he GM,? (?:on )?\d{4}-\d\d-\d\d")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -125,7 +125,7 @@ impl Ground {
         let mut standing = self
             .holds
             .iter()
-            .filter(|h| covers(h, name) && l7r_os::iso::epoch(&h.utc) <= at)
+            .filter(|h| covers(h, name) && karo_os::iso::epoch(&h.utc) <= at)
             .map(|h| {
                 let kind = [category::RESEARCH, category::MAP].contains(&h.name.as_str());
                 kind || THEIRS.is_match(&h.reason).unwrap_or(false)

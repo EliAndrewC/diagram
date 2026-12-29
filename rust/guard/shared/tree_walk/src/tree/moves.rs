@@ -5,7 +5,7 @@ use super::tool_paths;
 
 // The place of the destination among the paths `tool_paths` finds in an `mv`'s words, the last of them; None for another program.
 pub(super) fn into(toks: &[&str]) -> Option<usize> {
-    if l7r_text::spelled::name_of(toks.first()?) != "mv" {
+    if karo_text::spelled::name_of(toks.first()?) != "mv" {
         return None;
     }
     tool_paths("mv", toks).len().checked_sub(1)

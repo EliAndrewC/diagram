@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::take_unread_split;
-use l7r_lane::tiers::{set, RUN_DISPATCH};
+use karo_lane::lane_wake::take_unread_split;
+use karo_lane::tiers::{set, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::{sweep, DISPATCHED, ENDED, RESUMES};
@@ -54,7 +54,7 @@ fn held_as(tag: &str, state: &str, name: &'static str, first: &str) -> Held {
     let tree = t.path().join("b3");
     std::fs::create_dir_all(&tree).unwrap();
     pool(&common, &tree, &["T16"]);
-    let reports = common.join("l7r-reports");
+    let reports = common.join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let report = reports.join("477-T16.md");
     std::fs::write(
@@ -63,7 +63,7 @@ fn held_as(tag: &str, state: &str, name: &'static str, first: &str) -> Held {
     )
     .unwrap();
     let cmd = format!(
-        "{first}printf 'BUILDER-BRIEF 477 T16 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/l7r-reports/477-T16.md as x says\\n'",
+        "{first}printf 'BUILDER-BRIEF 477 T16 KIND=fix JOBS=1 TREE={}\\nREPORT to <git common dir>/karo-reports/477-T16.md as x says\\n'",
         tree.display()
     );
     let h = Held {
@@ -81,7 +81,7 @@ fn held_as(tag: &str, state: &str, name: &'static str, first: &str) -> Held {
 // The pool's one tree `tree`, held by 477's `tasks` (free where none).
 fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
     let pool = json!({"trees": [{"tree": tree, "feature": if tasks.is_empty() { "" } else { "477" }, "tasks": tasks, "since": RUN}]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
 }
 
 // A dispatch line of `h`'s name under the run, its builder long gone (a pid no fake `/proc` holds).
@@ -134,7 +134,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
         "t522-resume",
         "477 T16; NOT met: plan review BLOCKED (round 2); nothing staged or committed",
     );
-    let handoffs = h.common.join("l7r-handoffs");
+    let handoffs = h.common.join("karo-handoffs");
     std::fs::create_dir_all(&handoffs).unwrap();
     let handoff = handoffs.join("T16-a1b2c3.md");
     // written since its dispatch (its clock set: the test runs at any hour), but one before it and another task's
@@ -159,7 +159,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
     assert_eq!(d[1][FIELD], h.tree.to_string_lossy().as_ref());
     assert_eq!(d[1]["cmd"], h.cmd.as_str());
     // its report moved aside and named on the RESUME line, its handoff named, another task's not
-    let kept = h.common.join("l7r-reports/477-T16-ended-1.md");
+    let kept = h.common.join("karo-reports/477-T16-ended-1.md");
     assert!(kept.is_file() && !h.report.exists());
     let out = PathBuf::from(d[1]["agent_log"].as_str().unwrap());
     assert!(std::fs::read_to_string(&out).is_ok_and(|t| t.contains("THE TASK: 477 T16")));
@@ -208,7 +208,7 @@ fn a_builder_that_stopped_in_its_held_tree_is_briefed_again_there_from_its_repor
 fn an_end_that_left_its_handoff_and_no_report_stands_in_the_log_alone() {
     let h = held("ha-handoff", "unread");
     std::fs::remove_file(&h.report).unwrap();
-    let handoffs = h.common.join("l7r-handoffs");
+    let handoffs = h.common.join("karo-handoffs");
     std::fs::create_dir_all(&handoffs).unwrap();
     let handoff = handoffs.join("T16-a1b2c3.md");
     std::fs::write(&handoff, "what is built\n").unwrap();
@@ -260,10 +260,10 @@ fn a_builder_s_end_still_wakes_where_its_task_is_not_resumed() {
 fn a_builder_stopped_at_its_cap_is_briefed_again_whatever_was_refused_before() {
     for state in [
         "477 T16; NOT met: its tests do not compile, the edit refused past the context cap; nothing staged or committed",
-        "477 T16; STOP POINT NOT met: the plan review is BLOCKED, and the builder is past its context cap; refused: the hand-in's first pass, a plan review owed; handoff /c/.git/l7r-handoffs/477-T16-rule.md",
+        "477 T16; STOP POINT NOT met: the plan review is BLOCKED, and the builder is past its context cap; refused: the hand-in's first pass, a plan review owed; handoff /c/.git/karo-handoffs/477-T16-rule.md",
     ] {
         let h = held("s1916-capped", state);
-        let handoffs = h.common.join("l7r-handoffs");
+        let handoffs = h.common.join("karo-handoffs");
         std::fs::create_dir_all(&handoffs).unwrap();
         // written after the dispatch, whose hour is long past
         std::fs::write(handoffs.join("477-T16-rule.md"), "x").unwrap();
@@ -321,7 +321,7 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
         "t60-resume",
         "477 T16; NOT met: plan review BLOCKED (round 2); nothing staged or committed",
         "477 T16 (repair r9)",
-        "flock -n .git/l7r-lane/agents/briefing/repair-r9.lock true && exit 3; ",
+        "flock -n .git/karo-lane/agents/briefing/repair-r9.lock true && exit 3; ",
     );
     h.t.real_locks();
     let _ = swept(&h);
@@ -337,18 +337,18 @@ fn a_repair_s_builder_is_briefed_again_under_its_turn() {
 #[test]
 fn a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree() {
     let h = held("499-t10-resume", "477 T16; NOT met: its context cap");
-    let z = l7r_lane::pool_hold::Pause {
+    let z = karo_lane::pool_hold::Pause {
         reason: "the weekly soft cap (100%) is reached".to_owned(),
         utc: RUN.to_owned(),
-        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
             account: "499-t10-none".to_owned(),
             usage: 100.0,
             cap: 100.0,
             resets: None,
         }),
     };
-    l7r_lane::pool_hold::pause_as(&h.common, &z).unwrap();
-    assert!(l7r_lane::pool_hold::paused_in(&h.common, None).is_some());
+    karo_lane::pool_hold::pause_as(&h.common, &z).unwrap();
+    assert!(karo_lane::pool_hold::paused_in(&h.common, None).is_some());
     let _ = swept(&h);
     let d = moves_named(&h.common, DISPATCHED);
     assert_eq!(d.len(), 2, "{d:?}");
@@ -390,7 +390,7 @@ fn the_briefs_of_a_hold_before_the_runner_s_count_to_the_restart_review() {
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
 fn a_builder_outside_the_designated_work_that_stops_short_is_not_started_again() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let designate = |h: &Held, name: &str| {
         let d = Designated {
             names: vec![name.to_owned()],
@@ -405,9 +405,9 @@ fn a_builder_outside_the_designated_work_that_stops_short_is_not_started_again()
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1);
     let ends = moves_named(&h.common, ENDED);
     assert_eq!(ends.len(), 1, "{ends:?}");
-    assert_eq!(ends[0][l7r_queue::handout::idle::stopped::PUT_OFF], true);
+    assert_eq!(ends[0][karo_queue::handout::idle::stopped::PUT_OFF], true);
     assert!(woke(&h.common).iter().all(|l| !l.contains("477 T16")));
-    assert_eq!(l7r_text::builder_pool::read(&h.common)[0].tasks, ["T16"]);
+    assert_eq!(karo_text::builder_pool::read(&h.common)[0].tasks, ["T16"]);
 }
 
 // Would catch: a builder under way as its work was taken off left in its tree when it stops at its context cap, as 532 T04's was on
@@ -416,10 +416,10 @@ fn a_builder_outside_the_designated_work_that_stops_short_is_not_started_again()
 #[test]
 fn a_builder_whose_work_was_taken_off_under_it_is_started_again_when_it_stops_short() {
     use crate::dispatch::stand::git;
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let h = held("s2605-finishing", "477 T16; NOT met: its context cap");
     // its line, which the set asks whether it is open
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         h.t.path(),
         "specs/open/features/477-x",
         &["T16 its work", "T99 other work"],
@@ -436,11 +436,11 @@ fn a_builder_whose_work_was_taken_off_under_it_is_started_again_when_it_stops_sh
     // started from the ranking, as a designated task is
     let lane = log::path(&h.common);
     let text = std::fs::read_to_string(&lane).unwrap();
-    let run = l7r_lane::pool_hold::run::read(&h.common).unwrap().utc;
+    let run = karo_lane::pool_hold::run::read(&h.common).unwrap().utc;
     std::fs::write(&lane, text.replace(RUN, &run)).unwrap();
     let _ = swept(&h);
     let ends = moves_named(&h.common, ENDED);
     assert_eq!(ends.len(), 1, "{ends:?}");
-    assert!(ends[0][l7r_queue::handout::idle::stopped::PUT_OFF].is_null());
+    assert!(ends[0][karo_queue::handout::idle::stopped::PUT_OFF].is_null());
     assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2);
 }

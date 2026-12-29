@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_base::poll::until;
-use l7r_os::tempdir::TempDir;
+use karo_base::poll::until;
+use karo_os::tempdir::TempDir;
 
 use super::alone::{fixture, lane_of, put, since, A_BUILDS_FROM_B};
 use super::fakes::{passes, says};
@@ -174,7 +174,7 @@ fn a_build_with_nothing_to_compile_takes_no_slot_while_every_place_is_held() {
 #[test]
 fn a_lane_build_starts_on_a_token_no_long_build_takes() {
     let home = scratch("units-express");
-    let dir = home.join(".cache/l7r-build-slots");
+    let dir = home.join(".cache/karo-build-slots");
     let (wide, small) = (Slots::of(&|_| None, &home), Slots::small(&|_| None, &home));
     let (wide, small) = (wide.pool.unwrap(), small.pool.unwrap());
     // the long builds take every token they may: four, the critical path's two and the lane's two kept back

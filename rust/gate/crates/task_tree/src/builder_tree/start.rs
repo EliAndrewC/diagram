@@ -4,14 +4,14 @@
 //
 // A task that needs what `staging` holds and `develop` lacks starts at `staging`'s tip instead
 // ([`staging_start_waiting`], whose module lists what says so; a `[blocking]` task always does), and so does a close-out's fix
-// round ([`CLOSE_OUT_START`]). The ranking of tasks asks the same rule (`l7r_queue::builder_queue::staging_start`), so that it
+// round ([`CLOSE_OUT_START`]). The ranking of tasks asks the same rule (`karo_queue::builder_queue::staging_start`), so that it
 // passes over a task whose line `develop` lacks only where its tree would start at `develop`.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::Tree;
+use karo_gate_core::Reply;
+use karo_text::builder_pool::Tree;
 
 use super::{git, landed, refused, text, Env, Pool};
 
@@ -32,7 +32,7 @@ pub struct Start {
 }
 
 // The refs a batch's fix-up is handed out at.
-pub(super) const BATCH: &str = "refs/l7r/batch/";
+pub(super) const BATCH: &str = "refs/karo/batch/";
 
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
@@ -40,7 +40,7 @@ pub const STAGING: &str = "refs/heads/staging";
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the rule the ranking asks too, a brief's `WAITS=` read
 // with it.
-pub use l7r_queue::builder_queue::staging_start::staging_start_waiting;
+pub use karo_queue::builder_queue::staging_start::staging_start_waiting;
 
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // Why a close-out's fix round starts at `staging`'s tip: the close-out's own commits, made in its tree, are filed onto `staging`

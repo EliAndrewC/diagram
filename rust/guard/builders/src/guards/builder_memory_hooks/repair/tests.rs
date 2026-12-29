@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::super::tests::ask;
 use crate::guards::builder_confine_hooks::tests::{put, world};
-use l7r_lane_facts::repair_note;
+use karo_lane_facts::repair_note;
 
 // Would catch: the word of a filed repair lost, said twice, or said to a later builder of the same hold.
 // Asserts REPAIR_TREE_AT_ITS_REF.told_at_next_call.
@@ -18,10 +18,10 @@ fn a_repair_filed_for_the_task_is_said_once_to_the_builder_it_was_written_for() 
     put(&file, &note);
     // no marker of its own, then another builder's: the note is stale
     assert!(ask(&w, "a1").is_empty() && !file.exists());
-    l7r_text::env::set("L7R_LANE_AGENT", "run-470-r729");
+    karo_text::env::set("KARO_LANE_AGENT", "run-470-r729");
     put(&file, &note);
     assert!(ask(&w, "a1").is_empty());
-    l7r_text::env::set("L7R_LANE_AGENT", "run-470-T06");
+    karo_text::env::set("KARO_LANE_AGENT", "run-470-T06");
     put(&file, &note);
     let said = ask(&w, "a1");
     assert_eq!(said.len(), 1);

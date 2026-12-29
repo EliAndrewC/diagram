@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_reviews::reviews::tier_review::{self, Change};
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_reviews::reviews::tier_review::{self, Change};
+use karo_gate_task_tree::told::repo;
 
 use super::super::{check_path, criteria_text, write_bundle, write_check, AGENT};
 

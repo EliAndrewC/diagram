@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::review_record;
+use karo_records::features::review_record;
 use serde_json::Value;
 
 use super::super::history::History;

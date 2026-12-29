@@ -1,5 +1,5 @@
-// `l7r-gate lane tiers` (`make tiers`): the knobs of the three branches shown, and one of them set - the one place a knob changes.
-// The record and its reader are `l7r_lane::tiers` (`.settings/switches.toml` of the coordinator's tree, read by every tree and
+// `karo-gate lane tiers` (`make tiers`): the knobs of the three branches shown, and one of them set - the one place a knob changes.
+// The record and its reader are `karo_lane::tiers` (`.settings/switches.toml` of the coordinator's tree, read by every tree and
 // by the guard's Stop rule); this is the command over it, in the lane's crate because a set also writes a `knob` line on the lane's
 // log, so that every count can be cut at the change.
 //
@@ -9,12 +9,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane::compiler_places::{self, Laid};
-use l7r_lane::pool_hold::category;
-use l7r_lane::tiers::{self, By};
-use l7r_lane_facts::knobs;
-use l7r_text::layout::Layout;
+use karo_gate_core::Reply;
+use karo_lane::compiler_places::{self, Laid};
+use karo_lane::pool_hold::category;
+use karo_lane::tiers::{self, By};
+use karo_lane_facts::knobs;
+use karo_text::layout::Layout;
 use serde_json::json;
 
 use crate::git::git;
@@ -127,7 +127,7 @@ pub fn show_here(common: &Path, slots: &Path) -> Reply {
     shown
 }
 
-// [`set`], and at a knob the builds read (`l7r_lane::compiler_places`) the count laid under `slots` too, where every build that starts
+// [`set`], and at a knob the builds read (`karo_lane::compiler_places`) the count laid under `slots` too, where every build that starts
 // afterwards reads it. The record is written first, so a refusal changes no build's count; a file that could not be written
 // after it is exit 1, with the command that writes it.
 #[must_use]

@@ -9,9 +9,9 @@ use std::process::Command;
 use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
-use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB, LOCK_UN};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{write as register, Tree};
+use karo_os::os_lock::{asked, LOCK_EX, LOCK_NB, LOCK_UN};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{write as register, Tree};
 
 use super::runlock::taker;
 use super::{fakes, world_at, World};
@@ -88,7 +88,7 @@ impl Pool {
 
     // How many files the launchers are told were given an old time.
     fn told(&self) -> usize {
-        let list = l7r_text::layout::own_git_dir(&self.root).join(l7r_text::given_times::LIST);
+        let list = karo_text::layout::own_git_dir(&self.root).join(karo_text::given_times::LIST);
         std::fs::read_to_string(list).unwrap().lines().count()
     }
 
@@ -191,10 +191,10 @@ fn git_is_asked_of_the_files_that_moved_alone() {
         std::fs::create_dir_all(left.parent().unwrap()).unwrap();
         std::fs::write(&left, "{}").unwrap();
         pool.go("test", true);
-        let inner = l7r_os::spawn::answering(None).unwrap();
+        let inner = karo_os::spawn::answering(None).unwrap();
         let asked = Rc::new(RefCell::new(Vec::new()));
         let seen = Rc::clone(&asked);
-        l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+        karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
             let word = cmd.get_args().nth(2).unwrap().to_string_lossy();
             seen.borrow_mut()
                 .push((word.into_owned(), input.to_owned()));
@@ -467,7 +467,7 @@ fn a_launchers_stamp_since_the_record_goes_before_an_old_time_is_given() {
             (".tools-same.x", later),
             (".suite.x", later),
             (".tools-any.x", ago(900)),
-            ("l7r-gate", later),
+            ("karo-gate", later),
             ("debug/deps/.tools-same.y", later),
         ];
         for (name, at) in names {

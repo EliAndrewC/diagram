@@ -16,7 +16,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_core::record::repo::cat_blobs;
 use serde_json::{json, Value};
 
 use super::{functions, Fun, BAR};
@@ -86,8 +86,8 @@ pub(in crate::rustc) struct Memory {
 
 // Whose the tree is now: its task and the time of its handout, none for a tree no builder holds.
 pub(super) fn hold_of(root: &Path) -> Option<String> {
-    let common = l7r_gate_core::codeid::common_git_dir(root)?;
-    l7r_text::builder_pool::read(&common)
+    let common = karo_gate_core::codeid::common_git_dir(root)?;
+    karo_text::builder_pool::read(&common)
         .into_iter()
         .find(|t| t.tree == root && !t.tasks.is_empty())
         .map(|t| format!("{} {} {}", t.feature, t.tasks.join(","), t.since))
@@ -119,7 +119,7 @@ impl Memory {
     // What the tree `root`, started at `base`, remembers: its own file's refusals, and the functions past clippy's bar in the files
     // its change touches as they stood at `base`. A tree no builder holds keeps its file by `base`.
     pub(super) fn read(root: &Path, base: &str) -> Self {
-        let git_dir = l7r_gate_core::plan::git_line(root, &["rev-parse", "--absolute-git-dir"]);
+        let git_dir = karo_gate_core::plan::git_line(root, &["rev-parse", "--absolute-git-dir"]);
         let at = Path::new(&git_dir).join(FILE);
         let hold = hold_of(root).unwrap_or_else(|| base.to_owned());
         let mut refused = kept(&at, &hold);

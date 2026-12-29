@@ -3,7 +3,7 @@
 //
 // What it reads:
 //
-// - The event log that every clone's hooks write (`<git common dir>/l7r-events/<feature>.jsonl`), through the guard's one reader;
+// - The event log that every clone's hooks write (`<git common dir>/karo-events/<feature>.jsonl`), through the guard's one reader;
 //   and, where the hooks did not run, a session transcript converted to the same events (`--transcript`).
 // - The run records' `run-log/` for the gates, and the feature's own commits for its diff, its plan reviews and its spec rounds.
 // - The review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`).
@@ -17,7 +17,7 @@
 // `where_time::columns_text` so that the two reports cannot disagree. Each agent's own row is shown by `make where-time` alone.
 //
 // ```text
-// l7r-gate measure feature-report <NNN> [--transcript FILE ...] [--since ISO] [--until ISO] [--write] [--root DIR]
+// karo-gate measure feature-report <NNN> [--transcript FILE ...] [--since ISO] [--until ISO] [--write] [--root DIR]
 // ```
 
 pub mod sources;
@@ -27,10 +27,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use l7r_event_log::guards::event_log_hooks::agent_category;
-use l7r_event_log::guards::event_log_hooks::read::reversals;
-use l7r_gate_core::record::args::{given_root, parse_with, Spec};
-use l7r_gate_review_ledger::reviews::ledger_passes::{passes, Env};
+use karo_event_log::guards::event_log_hooks::agent_category;
+use karo_event_log::guards::event_log_hooks::read::reversals;
+use karo_gate_core::record::args::{given_root, parse_with, Spec};
+use karo_gate_review_ledger::reviews::ledger_passes::{passes, Env};
 
 use super::events::{
     event_logs, fixed, head, hm, load_events, or_s, spec_dir, t_text, Event, Raised, Tally,
@@ -439,7 +439,7 @@ fn tasks(
     }
     // read alone first, so that a plan that is not UTF-8 is an error, then whole with the parts it was split into
     super::events::text_if_file(&d.join("plan.md"))?;
-    let plan_text = l7r_records::features::archive::plan_parts::full(d);
+    let plan_text = karo_records::features::archive::plan_parts::full(d);
     out.extend(
         [
             "",
@@ -500,7 +500,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         return reply(text, String::new(), 0);
     }
     // a report over the size limit for a Markdown file is cut into parts, as `make archive-split` cuts one
-    match l7r_records::features::archive::report::write(&d, &text) {
+    match karo_records::features::archive::report::write(&d, &text) {
         Ok(parts) => reply(
             format!("{text}\n{}", wrote(&under(&root, &d), &parts)),
             String::new(),
@@ -532,7 +532,7 @@ fn usage(why: &str) -> Reply {
     reply(
         String::new(),
         format!(
-            "usage: l7r-gate measure feature-report [--transcript FILE] [--since ISO] [--until ISO] [--write] [--root DIR] feature\nl7r-gate measure feature-report: error: {why}\n"
+            "usage: karo-gate measure feature-report [--transcript FILE] [--since ISO] [--until ISO] [--write] [--root DIR] feature\nkaro-gate measure feature-report: error: {why}\n"
         ),
         2,
     )
@@ -542,7 +542,7 @@ fn usage(why: &str) -> Reply {
 fn raised(printed: String, why: &str) -> Reply {
     reply(
         printed,
-        format!("Traceback (most recent call last):\n  l7r-gate measure feature-report\n{why}\n"),
+        format!("Traceback (most recent call last):\n  karo-gate measure feature-report\n{why}\n"),
         1,
     )
 }

@@ -9,7 +9,7 @@
 use std::path::Path;
 use std::process::{Command, Stdio};
 
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 
 // The hours of the GM's clock a cleanup may start in.
 // GUESS: the builders work at night too, and from 1 to 6 AM the container has 2 GiB more memory.
@@ -26,7 +26,7 @@ pub const STARTED: &str = "git-cleanup.started";
 // Whether a cleanup is due at `now` (seconds since 1970), the last started at `last` (None: never).
 #[must_use]
 pub fn due(now: i64, last: Option<i64>) -> bool {
-    let hour = (now.div_euclid(3600) + l7r_os::iso::gm_utc_offset_hours()).rem_euclid(24);
+    let hour = (now.div_euclid(3600) + karo_os::iso::gm_utc_offset_hours()).rem_euclid(24);
     NIGHT.contains(&hour) && last.is_none_or(|l| now - l >= AGAIN_S)
 }
 

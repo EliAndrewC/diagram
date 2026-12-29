@@ -8,7 +8,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/archive-first-hooks.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
-FIX=$(mktemp -d); export L7R_ARCHIVE_FIRST_STATE="$FIX/state" L7R_ARCHIVE_STORE="$FIX/store"
+FIX=$(mktemp -d); export KARO_ARCHIVE_FIRST_STATE="$FIX/state" KARO_ARCHIVE_STORE="$FIX/store"
 trap 'rm -rf "$LOGROOT" "$FIX"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }

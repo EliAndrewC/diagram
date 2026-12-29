@@ -12,11 +12,11 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use karo_text::logs_dir;
+use karo_text::py_text::{collapse, strip};
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::sources::research_questions;
 use l7r_gate_research::Result;
-use l7r_text::logs_dir;
-use l7r_text::py_text::{collapse, strip};
 
 use crate::headings::named;
 
@@ -157,7 +157,7 @@ fn subject_of(path: &Path) -> String {
 // A file's text, or None where there is no such file or it is not UTF-8.
 fn read(path: &Path) -> Option<String> {
     path.is_file()
-        .then(|| l7r_gate_core::record::read_text(path).ok())
+        .then(|| karo_gate_core::record::read_text(path).ok())
         .flatten()
 }
 
@@ -298,7 +298,7 @@ fn draws(path: &str) -> bool {
 fn citations(sources: &[(String, String)]) -> HashMap<String, Vec<String>> {
     let mut out: HashMap<String, Vec<String>> = HashMap::new();
     for (path, text) in sources {
-        for (n, line) in l7r_gate_core::record::py_lines(text)
+        for (n, line) in karo_gate_core::record::py_lines(text)
             .into_iter()
             .enumerate()
         {
@@ -338,7 +338,7 @@ fn outside_guesses(files: &[(String, String)]) -> Vec<(String, usize, String)> {
         if !guessed(text) {
             continue;
         }
-        for (n, line) in l7r_gate_core::record::py_lines(text)
+        for (n, line) in karo_gate_core::record::py_lines(text)
             .into_iter()
             .enumerate()
         {
@@ -352,7 +352,7 @@ fn outside_guesses(files: &[(String, String)]) -> Vec<(String, usize, String)> {
 
 // The tracked files, as `git ls-files -z` lists them.
 fn tracked(root: &Path) -> Vec<String> {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -544,10 +544,10 @@ pub fn run(root: &Path) -> Result<String> {
     Ok(report(&qs, &routes, &cites, &outside_guesses(&outside)))
 }
 
-// `l7r-gate record open-questions --root <dir>`: the report on stdout.
+// `karo-gate record open-questions --root <dir>`: the report on stdout.
 #[must_use]
-pub fn cli(args: &[String]) -> l7r_gate_core::Reply {
-    let reply = |stdout: String, stderr: String, code: i32| l7r_gate_core::Reply {
+pub fn cli(args: &[String]) -> karo_gate_core::Reply {
+    let reply = |stdout: String, stderr: String, code: i32| karo_gate_core::Reply {
         stdout,
         stderr,
         code,
@@ -557,7 +557,7 @@ pub fn cli(args: &[String]) -> l7r_gate_core::Reply {
         [one] if one.starts_with("--root=") => &one["--root=".len()..],
         _ => return reply(
             String::new(),
-            "usage: l7r-gate record open-questions: the following arguments are required: --root\n"
+            "usage: karo-gate record open-questions: the following arguments are required: --root\n"
                 .to_owned(),
             2,
         ),

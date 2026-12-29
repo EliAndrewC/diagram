@@ -1,7 +1,7 @@
 // The verbs, dispatched.
 
-use l7r_gate_task_base::testkit::{held_repo, root_of};
-use l7r_gate_task_tree::world::into_layout;
+use karo_gate_task_base::testkit::{held_repo, root_of};
+use karo_gate_task_tree::world::into_layout;
 
 #[test]
 fn the_binary_s_three_verbs_are_dispatched() {
@@ -38,8 +38,8 @@ fn a_verb_of_the_project_s_own_is_its_listed_program_s() {
         .stderr
         .contains("lists no such command in .settings/project/tasks.toml"));
     let list = format!("phase-read = \"sh {}/say.sh\"\n", root.display());
-    l7r_gate_core::ci::fixtures::put(&root, ".settings/project/tasks.toml", &list);
-    l7r_gate_core::ci::fixtures::put(&root, "say.sh", "echo \"$@\"; echo why >&2; exit 3\n");
+    karo_gate_core::ci::fixtures::put(&root, ".settings/project/tasks.toml", &list);
+    karo_gate_core::ci::fixtures::put(&root, "say.sh", "echo \"$@\"; echo why >&2; exit 3\n");
     let said = crate::cli("phase-read", &words, &root);
     let got = (said.code, said.stdout.as_str(), said.stderr.as_str());
     assert_eq!(got, (3, "allow a.rs\n", "why\n"));

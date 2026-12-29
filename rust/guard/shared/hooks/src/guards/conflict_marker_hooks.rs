@@ -14,20 +14,20 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Captures;
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 use crate::protocol::{Answer, Event, Guard};
-use l7r_base::escape::{enough, escape_or_refuse, Escape};
-use l7r_base::listed::capped;
-use l7r_base::state::field;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_git_private, Said};
-use l7r_text::room::Room;
-use l7r_text::shape::shlex;
-use l7r_text::spelled::{command_at, names, GIT_VALUED};
-use l7r_tree_walk::tree::written::{acts, Act};
-use l7r_tree_walk::tree::{normpath, printed, steps, Step};
+use karo_base::escape::{enough, escape_or_refuse, Escape};
+use karo_base::listed::capped;
+use karo_base::state::field;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_git_private, Said};
+use karo_text::room::Room;
+use karo_text::shape::shlex;
+use karo_text::spelled::{command_at, names, GIT_VALUED};
+use karo_tree_walk::tree::written::{acts, Act};
+use karo_tree_walk::tree::{normpath, printed, steps, Step};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -47,7 +47,7 @@ pub const HEAD_LINES: usize = 40;
 static VARIABLE: Lazy = Lazy::new(
     |t| t.contains('$'),
     || {
-        l7r_text::regex::build(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
+        karo_text::regex::build(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
             .unwrap_or_else(|e| unreachable!("{e}"))
     },
 );
@@ -441,7 +441,7 @@ fn resolved(told: &Told, cmd: &str, base: &str) -> BTreeSet<PathBuf> {
     if commits {
         return BTreeSet::new();
     }
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     let real = |p: String| std::fs::canonicalize(p).ok();
     let (mut changed, mut early) = (BTreeSet::new(), BTreeSet::new());
     for act in acts(cmd, base, &home) {

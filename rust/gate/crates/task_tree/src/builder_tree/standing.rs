@@ -6,11 +6,11 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_log;
-use l7r_lane_facts::builds_outside;
-use l7r_records::features::marks;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_lane::lane_log;
+use karo_lane_facts::builds_outside;
+use karo_records::features::marks;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{
     builders, check, held, lane_path, lock, note, refused, reserved, save, some, text, Env, Pool,
@@ -18,7 +18,7 @@ use super::{
 };
 use crate::{git, reply};
 
-// The roles of the trees the tools make and own, in the words of `l7r_text::layout::Layout::role_tree`. No builder's task adopts
+// The roles of the trees the tools make and own, in the words of `karo_text::layout::Layout::role_tree`. No builder's task adopts
 // one; the lane's tree, `land`, is adopted as the lane's.
 const TOOLS_ROLES: [&str; 7] = builder_pool::ROLES;
 
@@ -93,7 +93,7 @@ pub(super) fn forget(p: &Pool, env: &Env, tree: &Path, why: &str) -> PathBuf {
 // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
 // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
 pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
-    if !l7r_base::escape::enough(&env.reason) {
+    if !karo_base::escape::enough(&env.reason) {
         return refused("builder-tree-drop: REASON needs two words or more: the tree's build cache goes with it, and the next tree made is cold\n".to_owned());
     }
     let _turn = lock(&p.common, env.lock_tries);
@@ -148,32 +148,32 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
     reply(said, failed, code)
 }
 
-// Why the lane's tree may not go yet, None when it may: the lane's runner lives (it holds `l7r-lane/lane.lock`), its supervisor
-// is restarting it, or a batch of `l7r-lane/lane.jsonl` is open as the lane itself reads it (`l7r_lane::lane_log`). The runner's own
+// Why the lane's tree may not go yet, None when it may: the lane's runner lives (it holds `karo-lane/lane.lock`), its supervisor
+// is restarting it, or a batch of `karo-lane/lane.jsonl` is open as the lane itself reads it (`karo_lane::lane_log`). The runner's own
 // `stop` names no batch, which is then resumed at the next start.
 fn lane_busy(common: &Path) -> Option<String> {
     // the shared probe releases the lock it took with `flock -u`. One that only closed its file could leave the lock held by a
     // copy of the descriptor in a child that another thread had forked, and the next probe would read a runner
-    if l7r_lane_facts::runner::runner_lives(common) {
+    if karo_lane_facts::runner::runner_lives(common) {
         return Some("the lane's runner lives - make lane-stop TIER=lane".to_owned());
     }
     // a supervisor that holds its lock restarts the runner within its grace, and the restarted runner uses this tree
-    if l7r_lane::lane_wake::runner_restarting(common) {
+    if karo_lane::lane_wake::runner_restarting(common) {
         return Some(
             "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=lane".to_owned(),
         );
     }
-    let log = lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    let log = lane_log::lines_of(&common.join("karo-lane/lane.jsonl"));
     let open: Vec<String> = lane_log::batch_states(&log)
         .into_iter()
         .filter(lane_log::Batch::open)
         .map(|b| b.id)
         .collect();
-    (!open.is_empty()).then(|| format!("its batch {} is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop", open.join(", ")))
+    (!open.is_empty()).then(|| format!("its batch {} is open in karo-lane/lane.jsonl - make lane-start runs it to its landing or its stop", open.join(", ")))
 }
 
 // [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
-// `l7r_os::spawn`), the refusal that says so. Read as an empty list, it would have a builder's tree refused as no worktree.
+// `karo_os::spawn`), the refusal that says so. Read as an empty list, it would have a builder's tree refused as no worktree.
 pub(super) fn listed_of(
     read: std::io::Result<std::process::Output>,
     clone: &Path,
@@ -234,7 +234,7 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
         return refused(format!("builder-tree-adopt: {arg} is already in the pool, or the pool is at its cap of {} (make builders-set N= REASON= in the clone raises it)\n", env.cap));
     }
     if lane && !tasks.is_empty() {
-        return refused(format!("builder-tree-adopt: {arg} is the lane's tree, held by lane alone: adopt it with no T= (L7R_LANE_TREE names another)\n"));
+        return refused(format!("builder-tree-adopt: {arg} is the lane's tree, held by lane alone: adopt it with no T= (KARO_LANE_TREE names another)\n"));
     }
     if let Some(t) = trees.iter().find(|t| lane && t.lane()) {
         return refused(format!(

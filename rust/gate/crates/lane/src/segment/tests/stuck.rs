@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use crate::asks::tests::{checkout, commit, point, repo, tip};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::{lines, local, pool, pool_log, segment, AT};
@@ -15,7 +15,7 @@ pub(super) fn repairs(dir: &Path, entries: &[(&str, &str)]) {
         .iter()
         .map(|(r, why)| json!({"repair": r, "kind": "integrate", "why": why}).to_string() + "\n")
         .collect();
-    put(dir, ".git/l7r-lane/repairs.jsonl", &text);
+    put(dir, ".git/karo-lane/repairs.jsonl", &text);
 }
 
 // A line of snapshot `check-5`'s, `event` with `extra`.

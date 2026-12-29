@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::super::tests::{brief, moved, process, restart, tree};
 use super::super::{DISPATCHED, ENDED, REVIEW};
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // Would catch: a tree taken from a builder still at work in it, from the session's own hand brief, or from the repair's own builder; and one
 // kept from the repair because its ended builder's restart is under review.
@@ -28,10 +28,10 @@ fn a_tree_is_left_by_the_run_list_once_its_builder_s_end_is_logged_and_no_other_
     let plain = brief("2026-12-17T11:12:24Z", "/p/b2");
     let left = |lane: &[&Value], pool: &[&Value]| {
         let text = |ls: &[&Value]| ls.iter().map(|l| format!("{l}\n")).collect::<String>();
-        let log = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+        let log = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
         std::fs::create_dir_all(log.parent().unwrap()).unwrap();
         std::fs::write(&log, text(lane)).unwrap();
-        std::fs::write(common.join(l7r_text::names::POOL_LOG), text(pool)).unwrap();
+        std::fs::write(common.join(karo_text::names::POOL_LOG), text(pool)).unwrap();
         left_by_run_list(&common, &proc, &t)
     };
     assert!(left(&[&sent, &end], &[&plain]));
@@ -53,7 +53,7 @@ fn a_tree_is_left_by_the_run_list_once_its_builder_s_end_is_logged_and_no_other_
         assert!(!left(&[&sent, &end], &[&other]), "{field}");
     }
     process(&proc, 41, "run-477-T656");
-    let record = l7r_lane_facts::launched::path(&common);
+    let record = karo_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     std::fs::write(
         &record,
@@ -84,9 +84,12 @@ fn a_repair_waits_behind_a_brief_that_does_not_name_it_and_only_a_living_run_lis
     };
     let hold = |task: &str| {
         let held = json!({"trees": [{"tree": "/p/b2", "feature": "477", "tasks": [task], "since": "2026-12-17T11:12:23Z"}]});
-        put(&common.join(l7r_text::builder_pool::FILE), held.to_string());
+        put(
+            &common.join(karo_text::builder_pool::FILE),
+            held.to_string(),
+        );
     };
-    let log = |l: &Value| put(&common.join(l7r_text::names::POOL_LOG), format!("{l}\n"));
+    let log = |l: &Value| put(&common.join(karo_text::names::POOL_LOG), format!("{l}\n"));
     let sent = moved(
         DISPATCHED,
         "2026-12-17T11:15:32Z",
@@ -94,12 +97,12 @@ fn a_repair_waits_behind_a_brief_that_does_not_name_it_and_only_a_living_run_lis
         "/l/a.log",
         "/p/b2",
     );
-    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
     put(&lane, format!("{sent}\n"));
     process(&proc, 41, "run-477-T656");
     let launched = json!({"tree": "/p/b2", "pid": 41, "marker": "run-477-T656"});
     put(
-        &l7r_lane_facts::launched::path(&common),
+        &karo_lane_facts::launched::path(&common),
         format!("{launched}\n"),
     );
     let plain = brief("2026-12-17T11:12:24Z", "/p/b2");

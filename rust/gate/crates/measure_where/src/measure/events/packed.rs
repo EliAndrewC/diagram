@@ -10,7 +10,7 @@ use std::hash::{BuildHasher as _, RandomState};
 use std::num::NonZeroU32;
 use std::sync::{LazyLock, PoisonError, RwLock};
 
-use l7r_os::log::civil;
+use karo_os::log::civil;
 use serde_json::{Map, Value};
 
 use super::ts;
@@ -654,7 +654,7 @@ mod tests {
         let e = event(
             &json!({"ev": "Phase", "src": "rust", "step": "build", "t0": "2026-12-23T01:58:20.538Z",
             "t1": "2026-12-23T01:58:28.101Z", "t": "2026-12-23T01:58:28.101Z", "code": 0, "make": "builder-checks",
-            "clone": "/diagram/.worktrees/b7", "crates": ["rust/gate/crates/measure_where"], "sid": "6ddc94a3-605e-4bc1-a559-0fba087c7420", "task": "S128", "run": 12}),
+            "clone": "/karo/.worktrees/b7", "crates": ["rust/gate/crates/measure_where"], "sid": "6ddc94a3-605e-4bc1-a559-0fba087c7420", "task": "S128", "run": 12}),
         );
         assert!(e.0.len() <= 80, "{} bytes", e.0.len());
     }

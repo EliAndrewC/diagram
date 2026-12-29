@@ -13,10 +13,10 @@ use super::{
     agent_category, append, bucket_of, category, feature_of, filed_at, line, make_target,
     now_stamp, typed_prompt, verdict_of,
 };
-use l7r_text::layout::common_git_dir;
+use karo_text::layout::common_git_dir;
 
-fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-events-{tag}"));
+fn clone(tag: &str) -> karo_os::tempdir::TempDir {
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-events-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
@@ -140,14 +140,14 @@ fn each_events_line_carries_its_fields() {
     );
     // the mark by which the lane knows that a review was dispatched
     let review = line(
-        &json!({"tool_name": "Agent", "tool_input": {"prompt": "MODE 4, batched: read `/c/.git/l7r-lane/reviews/lane-27.md` and reply"}}),
+        &json!({"tool_name": "Agent", "tool_input": {"prompt": "MODE 4, batched: read `/c/.git/karo-lane/reviews/lane-27.md` and reply"}}),
         t,
     );
-    assert_eq!(review["bundle"], "/c/.git/l7r-lane/reviews/lane-27.md");
+    assert_eq!(review["bundle"], "/c/.git/karo-lane/reviews/lane-27.md");
     // a prompt that names the bundle as `BUNDLE=<file>` gives the path alone, without its key
     for prompt in [
-        "MODE review: CLONE=/c BATCH=lane-28 BUNDLE=/c/.git/l7r-lane/reviews/lane-28.md",
-        "MODE check: CLONE=/c BATCH=lane-28 COMMIT=abc123 BUNDLE=/c/.git/l7r-lane/reviews/lane-28-fixup.md",
+        "MODE review: CLONE=/c BATCH=lane-28 BUNDLE=/c/.git/karo-lane/reviews/lane-28.md",
+        "MODE check: CLONE=/c BATCH=lane-28 COMMIT=abc123 BUNDLE=/c/.git/karo-lane/reviews/lane-28-fixup.md",
     ] {
         let keyed = line(
             &json!({"tool_name": "Agent", "tool_input": {"prompt": prompt}}),
@@ -212,11 +212,11 @@ fn the_line_goes_to_the_features_log_in_the_clones_git_dir() {
         p,
         std::fs::canonicalize(&d)
             .unwrap()
-            .join(".git/l7r-events/999-a.jsonl")
+            .join(".git/karo-events/999-a.jsonl")
     );
     assert!(append(&json!({"cwd": "/"}), "T", Path::new("/"), &none).is_none());
     let to = d.join("events");
-    let env = |k: &str| (k == "L7R_EVENTS_DIR").then(|| to.to_string_lossy().into_owned());
+    let env = |k: &str| (k == "KARO_EVENTS_DIR").then(|| to.to_string_lossy().into_owned());
     assert_eq!(
         append(&json!({"hook_event_name": "Stop"}), "T", &d, &env).unwrap(),
         to.join("999-a.jsonl")
@@ -230,7 +230,7 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
     let d = clone("feature");
     assert_eq!(feature_of(&d, &none), "999-a");
     assert_eq!(
-        feature_of(&d, &|k: &str| (k == "L7R_FEATURE_DIRECTORY")
+        feature_of(&d, &|k: &str| (k == "KARO_FEATURE_DIRECTORY")
             .then(|| "specs/open/features/444-b/".to_owned())),
         "444-b"
     );
@@ -269,11 +269,11 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
         std::fs::canonicalize(d.join(".git/worktrees/wt")).unwrap()
     );
     assert!(super::decide(
-        &l7r_hooks::protocol::Event {
+        &karo_hooks::protocol::Event {
             name: "Stop".into(),
             input: json!({"hook_event_name": "Stop", "cwd": "/"})
         },
-        &l7r_os::session::Session::from_input(&json!({}))
+        &karo_os::session::Session::from_input(&json!({}))
     )
     .is_empty());
 }
@@ -343,11 +343,11 @@ fn the_edges_of_a_value_and_a_path() {
         std::fs::canonicalize(d.join("g")).unwrap().join("nowhere")
     );
     let outcome = super::decide(
-        &l7r_hooks::protocol::Event {
+        &karo_hooks::protocol::Event {
             name: "Stop".into(),
             input: json!({"hook_event_name": "Stop", "cwd": d.to_string_lossy()}),
         },
-        &l7r_os::session::Session::from_input(&json!({})),
+        &karo_os::session::Session::from_input(&json!({})),
     );
     assert!(outcome.is_empty());
 }
@@ -367,15 +367,15 @@ fn a_bash_call_that_runs_no_make_target_names_none() {
 #[test]
 fn a_features_log_is_named_for_it() {
     let root = clone("log-path");
-    assert!(l7r_text::layout::log_path(&root, "500-f").ends_with("500-f.jsonl"));
-    let named = |k: &str| (k == "L7R_EVENTS_DIR").then(|| "/elsewhere".to_owned());
+    assert!(karo_text::layout::log_path(&root, "500-f").ends_with("500-f.jsonl"));
+    let named = |k: &str| (k == "KARO_EVENTS_DIR").then(|| "/elsewhere".to_owned());
     assert_eq!(
-        l7r_text::layout::log_path_in(&root, "", &named),
+        karo_text::layout::log_path_in(&root, "", &named),
         Path::new("/elsewhere/_unassigned.jsonl")
     );
     assert_eq!(
-        l7r_text::layout::log_path_in(&root, "f", &none),
-        root.join(".git/l7r-events/f.jsonl")
+        karo_text::layout::log_path_in(&root, "f", &none),
+        root.join(".git/karo-events/f.jsonl")
     );
 }
 
@@ -393,7 +393,7 @@ fn a_payload_naming_no_event_writes_no_line() {
     ] {
         assert!(append(&payload, "T", &d, &none).is_none(), "{payload}");
     }
-    assert!(!d.join(".git/l7r-events").exists());
+    assert!(!d.join(".git/karo-events").exists());
 }
 
 // One table books a target by its bucket; a target that it does not know is `other`, never dropped.
@@ -436,7 +436,7 @@ fn the_category_table_books_a_target_by_its_bucket() {
         ("timeout 2400 make rust-test CRATE=rust/guard", "tests"),
         ("(make hooks-test > /tmp/h.log 2>&1) &", "tests"),
         (
-            "scripts/gates/l7r-gate.sh rust test --crate rust/guard",
+            "scripts/gates/karo-gate.sh rust test --crate rust/guard",
             "tests",
         ),
         ("make land F=451 T=T05", "land"),
@@ -621,7 +621,7 @@ fn a_line_is_filed_where_append_writes_it_and_every_target_is_named() {
 // Asserts HOOK_EVENTS_LOGGED.session_tree_log.
 #[test]
 fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
-    let m = l7r_os::testkit::new_layout("guard-events-t74", true);
+    let m = karo_os::testkit::new_layout("guard-events-t74", true);
     std::fs::create_dir_all(m.join(".tooling")).unwrap();
     std::fs::write(
         m.join(".tooling/feature.json"),
@@ -640,7 +640,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
         json!({"hook_event_name": "PreToolUse", "session_id": sid, "cwd": cwd.to_string_lossy(),
                "tool_name": "Read", "tool_input": {"file_path": "x"}})
     };
-    let theirs = m.join(".git/l7r-events/451-x.jsonl");
+    let theirs = m.join(".git/karo-events/451-x.jsonl");
     let written = append(&call("s74", &m), "T", Path::new("/"), &none).unwrap();
     assert_eq!(written, theirs);
     let (root, feature, log, _) = filed_at(&call("s74", &m), Path::new("/"), &none).unwrap();
@@ -654,7 +654,7 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
         assert_eq!(got.as_ref(), Some(&theirs), "{cwd:?}");
     }
     // no session: the feature of the tree the call ran in
-    let ours = m.join(".git/l7r-events/999-a.jsonl");
+    let ours = m.join(".git/karo-events/999-a.jsonl");
     assert_eq!(
         append(&call("", &m), "T", Path::new("/"), &none),
         Some(ours)
@@ -683,7 +683,7 @@ fn a_phase_line_is_one_form() {
     );
     let mut row = super::phase_row("hooks", "suite", span, 1, "done", Path::new("/c"));
     // the run is the make this test itself ran under, or none
-    let run = l7r_base::make::outermost(Path::new("/proc"), std::process::id());
+    let run = karo_base::make::outermost(Path::new("/proc"), std::process::id());
     assert_eq!(row.remove("run"), run.map(Value::from));
     let got = Value::Object(row);
     let want = json!({"ev": "Phase", "src": "hooks", "step": "suite", "t0": "1970-01-01T00:00:01.500Z", "t1": "1970-01-01T00:00:04.000Z", "t": "1970-01-01T00:00:04.000Z", "code": 1, "make": "done", "clone": "/c"});
@@ -694,7 +694,7 @@ fn a_phase_line_is_one_form() {
 #[test]
 fn a_dispatch_or_a_command_carries_its_blocks_clue() {
     let t = "T";
-    // a dispatch's `Blocks:` line and a command's `L7R_BLOCKS=` come out in one form; nothing is written where neither is given
+    // a dispatch's `Blocks:` line and a command's `KARO_BLOCKS=` come out in one form; nothing is written where neither is given
     let clue =
         |tool: &str, input: &Value| line(&json!({"tool_name": tool, "tool_input": input}), t);
     for (tool, input, want) in [
@@ -707,12 +707,12 @@ fn a_dispatch_or_a_command_carries_its_blocks_clue() {
         ("Agent", json!({"prompt": "it blocks: nothing"}), None),
         (
             "Bash",
-            json!({"command": "L7R_BLOCKS=451:T5 make rust-test"}),
+            json!({"command": "KARO_BLOCKS=451:T5 make rust-test"}),
             Some("451 T5"),
         ),
         (
             "Bash",
-            json!({"command": "L7R_BLOCKS=\"451 T5\" make quick"}),
+            json!({"command": "KARO_BLOCKS=\"451 T5\" make quick"}),
             Some("451 T5"),
         ),
         ("Bash", json!({"command": "make quick"}), None),
@@ -747,11 +747,11 @@ fn a_trees_starts_pass_over_another_worktrees_and_the_refile_reads_every_one() {
     assert_eq!(tasks(super::filed::every_start(&d)), ["T1", "T2", "T3"]);
 }
 
-// The guards' shared command cases (`l7r_os::testkit`), as the event log reads them: each command's first target.
+// The guards' shared command cases (`karo_os::testkit`), as the event log reads them: each command's first target.
 // Asserts HOOK_EVENTS_LOGGED.line_fields.
 #[test]
 fn t02_every_form_s_first_target_is_the_event_s() {
-    for (cmd, want) in l7r_os::testkit::T02_CASES {
+    for (cmd, want) in karo_os::testkit::T02_CASES {
         let first = want.first().copied().unwrap_or("");
         assert_eq!(super::make_target(cmd), first, "{cmd}");
     }

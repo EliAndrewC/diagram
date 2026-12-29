@@ -41,7 +41,7 @@ fn agent(state: &str) -> Option<&'static str> {
 
 // The complaints not closed, each with its id, its place from 1.
 fn standing(common: &Path) -> Vec<(usize, Value)> {
-    let rows = log::lines_of(&common.join("l7r-complaints.jsonl"));
+    let rows = log::lines_of(&common.join("karo-complaints.jsonl"));
     let shut = |r: &Value| r["state"] == "closed" || r["state"] == "dropped";
     (1..).zip(rows).filter(|(_, r)| !shut(r)).collect()
 }
@@ -58,7 +58,7 @@ fn asked(lines: &[Value]) -> Option<&Value> {
 
 // Whether more than `most` seconds have gone by since the line `l`.
 fn past(at: At<'_>, l: &Value, most: f64) -> bool {
-    l7r_os::iso::parse(at.now).unwrap_or(0.0) - super::started_at(l) >= most
+    karo_os::iso::parse(at.now).unwrap_or(0.0) - super::started_at(l) >= most
 }
 
 // The sweep at `at`: an agent past its bound ended, the hour's tick, and the next step's agent started. The move lines written.
@@ -103,7 +103,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
         return made;
     };
     let program = crate::dispatch::program(at.env, crate::gate::exe().is_none())
-        .filter(|_| l7r_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env));
+        .filter(|_| karo_lane::tiers::run_dispatches(at.common) && super::room(at.common, at.env));
     if let Some(program) = program {
         made.extend(start(at, &program, (id, &row), agent));
     }
@@ -112,7 +112,7 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 
 // Starts `agent` on the row `id` by `program` in the coordinator's tree; the move written, one that says why where it did not start.
 fn start(at: At<'_>, program: &str, (id, row): (usize, &Value), agent: &str) -> Option<Value> {
-    let tree = l7r_text::layout::Layout::from_common(at.common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let state = text(row, "state");
     let prompt = format!("Complaint #{id} is {state}: take its step, as your instructions say.");
     let cmd = agent_command(at, &tree, (program, agent), &prompt);

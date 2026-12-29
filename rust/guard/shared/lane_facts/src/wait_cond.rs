@@ -1,4 +1,4 @@
-// The conditions the coordinator can wait on, as they are written: [`parse`] reads one, and `l7r_lane::wait_for` asks whether it holds.
+// The conditions the coordinator can wait on, as they are written: [`parse`] reads one, and `karo_lane::wait_for` asks whether it holds.
 
 use std::fmt;
 
@@ -44,9 +44,9 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
     let bad = || Err(format!("`{text}` is no condition: {FORMS}"));
     let tasks = |words: &[&str]| -> Option<(String, Vec<String>)> {
         let (feature, ids) = words.split_first()?;
-        let ok = l7r_text::names::is_key(feature)
+        let ok = karo_text::names::is_key(feature)
             && !ids.is_empty()
-            && ids.iter().all(|t| l7r_text::py_text::is_task(t));
+            && ids.iter().all(|t| karo_text::py_text::is_task(t));
         ok.then(|| {
             (
                 (*feature).to_owned(),

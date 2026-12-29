@@ -2,7 +2,7 @@
 // pass) and the push hold it until `make procedure-close` writes its row, and a CLEAR verdict on its section stands for nothing. No
 // judgment owes its own blocks, and no `make plan-delta` bundle holds them; `make decide` names the close-out and passes.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -20,7 +20,7 @@ fn procedure_file(replaces: &str) -> String {
 
 // A repository with procedures `conv` (replaces the plan review) and `keep` (replaces nothing), feature 375's plan reviewed CLEAR
 // block by block and committed, and `tasks` its tasks.md.
-fn reviewed(tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn reviewed(tasks: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let root = repo();
     let procedures = root.join("docs/process/procedures");
     std::fs::create_dir_all(&procedures).unwrap();
@@ -41,7 +41,7 @@ fn reviewed(tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 
 // The close-out row `make procedure-close` writes, put into the record by hand.
 fn close_out(dir: &Path, task: &str) {
-    let path = l7r_records::features::review_record::path(&dir);
+    let path = karo_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["tasks"][task] = json!({"verdict": "CLEAR", "as": AS});
     std::fs::write(&path, review.to_string()).unwrap();
@@ -60,7 +60,7 @@ fn edit_t06(dir: &Path) {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_close_out_task_s_hold_names_its_conversion() {
-    let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
+    let own = karo_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     let (root, dir) = reviewed(&format!("- [ ] T05 the bath\n- [ ] T07 {own}\n"));
     std::fs::write(
         root.join("docs/process/procedures/close-out.md"),
@@ -86,7 +86,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     assert!(!ok && owed, "{why}");
     assert!(why.contains("make procedure-close F=375 T=T06"), "{why}");
     // a CLEAR task verdict of the plan review stands for nothing
-    let path = l7r_records::features::review_record::path(&dir);
+    let path = karo_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["tasks"]["T06"] = json!({"verdict": "CLEAR"});
     std::fs::write(&path, review.to_string()).unwrap();
@@ -100,7 +100,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     assert!(!ok && why.contains("## T06 the wells"), "{why}");
 }
 
-// `l7r-gate plan decided`, which the landing's first pass asks, refuses an unrecorded procedure task with its close-out command and
+// `karo-gate plan decided`, which the landing's first pass asks, refuses an unrecorded procedure task with its close-out command and
 // passes it once recorded, its section never read; `make decide` names the close-out, writes nothing and passes.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
@@ -241,7 +241,7 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     let (root, dir) =
         reviewed("# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 [procedure: conv] the wells\n");
     let tiers = json!({"review-tier": {"state": "develop-to-main"}});
-    l7r_os::testkit::knobs::write(&root, &tiers.to_string());
+    karo_os::testkit::knobs::write(&root, &tiers.to_string());
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the tier"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
@@ -276,12 +276,13 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
     assert!(!ok && why.contains("needs a REASON"), "{why}");
     let (ok, why) = ask(Some("the close-out ran by hand already"));
     assert!(ok && why.contains("T06's close-out BYPASSED"), "{why}");
-    let records: Vec<Value> = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
-        .unwrap()
-        .flatten()
-        .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
-        .map(|e| serde_json::from_str(&std::fs::read_to_string(e.path()).unwrap()).unwrap())
-        .collect();
+    let records: Vec<Value> =
+        std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"))
+            .unwrap()
+            .flatten()
+            .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
+            .map(|e| serde_json::from_str(&std::fs::read_to_string(e.path()).unwrap()).unwrap())
+            .collect();
     assert_eq!(records.len(), 1);
     let held = json!([{"feature": "specs/open/features/375-x", "rule": "procedure-close-owed", "blocks": []}]);
     assert_eq!(
@@ -308,9 +309,9 @@ fn a_standalone_task_s_procedure_is_read_from_its_own_file() {
         let text = format!("---\nid: {id}\ntitle: one\ntype: Lane\n{tag}---\n\nnone\n");
         std::fs::write(home.join(format!("{id}.md")), text).unwrap();
     }
-    let _ = l7r_os::held::makes();
+    let _ = karo_os::held::makes();
     assert_eq!(super::procedure_of(&home, "S1").as_deref(), Some("conv"));
     assert!(super::replaces_review(&home, "S1") && !super::replaces_review(&home, "S2"));
-    assert_eq!(l7r_os::held::makes().get("task files"), None);
+    assert_eq!(karo_os::held::makes().get("task files"), None);
     assert_eq!(super::procedure_of(&home, "S404"), None);
 }

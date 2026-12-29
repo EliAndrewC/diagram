@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_os::signal::{Target, SIGKILL, SIGTERM};
+use karo_os::signal::{Target, SIGKILL, SIGTERM};
 
 use super::{lives, proc, repo, signalled};
 use crate::dispatch::builder::descendants;
@@ -43,9 +43,9 @@ fn the_fixtures_forms_are_read_as_the_real_sh_reads_them() {
             }
             c.env("LC_ALL", "C");
             if !stands {
-                l7r_os::spawn::answering(None);
+                karo_os::spawn::answering(None);
             }
-            let o = l7r_os::spawn::fed_bytes(&mut c, b"in\n".to_vec()).unwrap();
+            let o = karo_os::spawn::fed_bytes(&mut c, b"in\n".to_vec()).unwrap();
             let text = |b: &[u8]| {
                 String::from_utf8_lossy(b).replace(&stand.path().display().to_string(), "<dir>")
             };
@@ -59,7 +59,7 @@ fn the_fixtures_forms_are_read_as_the_real_sh_reads_them() {
 #[should_panic(expected = "the stand's shell does not know rm -r x")]
 fn a_command_the_shell_does_not_know_stops_the_test() {
     let (t, _) = repo("stand-unknown");
-    let _ = l7r_os::spawn::output(
+    let _ = karo_os::spawn::output(
         Command::new("sh")
             .args(["-c", "rm -r x"])
             .current_dir(t.path()),

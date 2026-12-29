@@ -8,10 +8,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::gm_questions::{Level, Question, Status};
-use l7r_text::layout;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::{strip, SPACE_CLASS};
+use karo_records::gm_questions::{Level, Question, Status};
+use karo_text::layout;
+use karo_text::names::STANDALONE;
+use karo_text::py_text::{strip, SPACE_CLASS};
 use serde_json::{Map, Value};
 
 use super::py::{get, has, head, len, py_str, read_text, rstrip, text, truthy, wrap, Raised, R};
@@ -157,9 +157,9 @@ type Group<'a> = ((Value, Value), Vec<&'a (usize, Value)>);
 
 // Every feature directory, wherever its specs stand, in name order, then the standalone tasks' home, which holds their rows.
 fn spec_dirs(root: &Path) -> Vec<PathBuf> {
-    let mut out = l7r_gate_core::spec_dir::all(root);
-    out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
-    out.extend(Some(l7r_gate_core::spec_dir::dir(root, STANDALONE)).filter(|d| d.is_dir()));
+    let mut out = karo_gate_core::spec_dir::all(root);
+    out.sort_by_key(|d| karo_gate_core::spec_dir::name(d));
+    out.extend(Some(karo_gate_core::spec_dir::dir(root, STANDALONE)).filter(|d| d.is_dir()));
     out
 }
 
@@ -182,7 +182,7 @@ pub(super) fn open_rows(root: &Path) -> R<Open> {
 
 // The open questions, urgent first: the kept ones, and those still owed escalation-check.
 fn questions(root: &Path) -> (Vec<Question>, Vec<Question>) {
-    let open = l7r_records::gm_questions::open(root).into_iter();
+    let open = karo_records::gm_questions::open(root).into_iter();
     open.partition(|q| q.status == Status::Kept)
 }
 
@@ -333,7 +333,7 @@ fn detail(d: &Path, o: &[(usize, Value)], width: i128) -> R<Vec<String>> {
 // The ranking rows held behind another row (`Held behind ...`), which wait on other work. With `full`, the whole flag and the fix
 // the row would make. No held row is a decision of the GM's: those come only from the questions escalation-check kept.
 fn held(root: &Path, full: bool) -> R<Vec<String>> {
-    let f = l7r_gate_core::spec_dir::resolve(root, HELD);
+    let f = karo_gate_core::spec_dir::resolve(root, HELD);
     let load = |p: &Path| -> R<Value> {
         if !p.is_file() {
             return Ok(Value::Object(Map::new()));
@@ -691,7 +691,7 @@ fn explain_row(
 // The arbiter's own record of each ruling (the next step, the question as fired), by trigger and time.
 fn detail_of(d: &Path) -> R<Vec<((Value, Value), Value)>> {
     let mut out: Vec<((Value, Value), Value)> = Vec::new();
-    for l in crate::record::py_lines(&l7r_records::features::rulings::text(d)) {
+    for l in crate::record::py_lines(&karo_records::features::rulings::text(d)) {
         let Ok(a) = serde_json::from_str::<Value>(l) else {
             continue;
         };

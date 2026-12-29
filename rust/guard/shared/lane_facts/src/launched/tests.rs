@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{path, working, Launch};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // A stand-in process `pid` under `proc`, running (`S`) or a zombie (`Z`), its environment holding the runner's marker `mark`.
 fn process(proc: &Path, pid: u64, state: &str, mark: &str) {
@@ -22,7 +22,7 @@ fn the_last_live_launch_into_the_tree_is_read_and_a_dead_or_other_one_is_not() {
     let t = TempDir::new("launched-working");
     let common = t.path().join(".git");
     let file = path(&common);
-    assert!(file.ends_with("l7r-lane/agents/launched.jsonl"));
+    assert!(file.ends_with("karo-lane/agents/launched.jsonl"));
     let proc = t.path().join("proc");
     let tree = Path::new("/w/b2");
     // no record at all

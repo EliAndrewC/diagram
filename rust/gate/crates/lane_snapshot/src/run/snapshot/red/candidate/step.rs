@@ -10,7 +10,7 @@
 //
 // The calls are replayed over the outcomes at each ask, so the decider keeps no state of its own.
 
-use l7r_gate_land_base::branches::short;
+use karo_gate_land_base::branches::short;
 
 use crate::run::seam::Action;
 

@@ -2,8 +2,8 @@
 
 use super::{put, read, words};
 use crate::held::repo;
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_task_tree::told::Told;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_task_tree::told::Told;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
@@ -21,7 +21,7 @@ fn world(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     let root = crate::tests::root_of(&dir);
     for home in ["9001-x", "9002-y"] {
-        l7r_gate_core::ci::fixtures::task_files(
+        karo_gate_core::ci::fixtures::task_files(
             &root.join("specs/open/features").join(home),
             "# Tasks\n",
         );
@@ -59,7 +59,7 @@ fn moved(root: &Path, a: &[&str]) -> crate::Reply {
 }
 
 fn common(root: &Path) -> PathBuf {
-    l7r_text::layout::common_dir(root).unwrap()
+    karo_text::layout::common_dir(root).unwrap()
 }
 
 // Catches a task moved whose waits, or the waits on it, are read as met: what it waited on is open where it was, and what waited on it, by
@@ -80,7 +80,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     put(&common(&root).join("pool-named.json"), &marked.to_string());
     let d = root.join("specs/open/features/9001-x");
     let review = json!({"tasks": {"T05": {"verdict": "CLEAR"}, "T06": {"verdict": "CLEAR"}}});
-    l7r_records::features::testkit::review(&d, review.to_string());
+    karo_records::features::testkit::review(&d, review.to_string());
     let done = moved(&root, &["T5", "9001", "standalone"]);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(done.stdout.contains("9001 T05 -> S3\n"), "{}", done.stdout);
@@ -121,7 +121,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     let held = json!({"tasks": [{"name": "standalone S3"}], "run": {"tasks": ["standalone S3:2", "9001 T06"]}});
     assert_eq!(hold, held);
     let left: Value =
-        serde_json::from_str(&l7r_records::features::review_record::text(&d).unwrap()).unwrap();
+        serde_json::from_str(&karo_records::features::review_record::text(&d).unwrap()).unwrap();
     assert_eq!(left["tasks"], json!({"T06": {"verdict": "CLEAR"}}));
     // all of it staged, for the filing
     assert_eq!(git(&root, &["diff", "--name-only"]), "");
@@ -170,14 +170,14 @@ fn a_standalone_task_goes_into_a_feature_and_its_id_is_not_given_again() {
     );
     assert!(read(&home.join("S1.md")).contains("title: one, beside S2\n"));
     assert!(read(&home.join("S1.md")).contains("waits-on: F9001.T05, F9001.T10\n"));
-    assert!(l7r_records::features::rulings::text(&d).contains("9001 T10 is held, S1 not"));
+    assert!(karo_records::features::rulings::text(&d).contains("9001 T10 is held, S1 not"));
     assert!(read(&root.join(super::super::MAP)).contains("S2\t9001 T10\t"));
     assert_eq!(super::super::next_standalone(&root, &home), "S3");
     // from the one feature into the other, and back out of it: an id of each is past the one that left
     assert_eq!(moved(&root, &["T10", "9001", "9002"]).code, 0);
     assert_eq!(super::super::next_id(&d).unwrap(), "T11");
-    let at = l7r_records::features::lookup::At::Tree(&root);
-    let found = l7r_records::features::lookup::task(at, "S2").unwrap();
+    let at = karo_records::features::lookup::At::Tree(&root);
+    let found = karo_records::features::lookup::task(at, "S2").unwrap();
     assert_eq!(found.path, "specs/open/features/9002-y/tasks/F9002.T04.md");
 }
 
@@ -233,7 +233,7 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
         assert_eq!(no.code, 2, "{a:?}");
         assert!(no.stderr.contains(why), "{a:?}: {}", no.stderr);
     }
-    let wait = super::super::super::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
+    let wait = super::super::super::tests::env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]);
     dir.held_lock(0, usize::MAX, || {});
     let a = words(&["--one", "T05", "9001", "9002"]);
     let locked = super::super::cli_with(&a, &root, &wait);
@@ -296,9 +296,9 @@ fn moving_a_feature_s_last_open_task_away_closes_it() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
 #[test]
 fn the_verdicts_on_its_process_rule_go_with_a_moved_task() {
-    use l7r_gate_plan::plan::rule_answers;
-    use l7r_os::plan_text::task_sections;
-    use l7r_records::features::archive::plan_parts;
+    use karo_gate_plan::plan::rule_answers;
+    use karo_os::plan_text::task_sections;
+    use karo_records::features::archive::plan_parts;
     let (_dir, root) = world("one-ruled");
     let d = root.join("specs/open/features/9001-x");
     let asked = "\n### T05 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. T05 serves it, after T06.\n";
@@ -311,11 +311,11 @@ fn the_verdicts_on_its_process_rule_go_with_a_moved_task() {
     let review = json!({
         "process_rules": {"T05": row(&sha), "T06": row("six")},
         "second_reads": {"T05": row("stale")},
-        "second_plan_reads": {"T05": {"section_sha256": l7r_base::sha256::hex(section.as_bytes()), "verdict": "CLEAR"}},
+        "second_plan_reads": {"T05": {"section_sha256": karo_base::sha256::hex(section.as_bytes()), "verdict": "CLEAR"}},
         "rule_rounds": [round("T05", "stale"), round("T06", "six"), round("T05", &sha)],
     });
-    l7r_records::features::testkit::review(&d, review.to_string());
-    let record = |dir: &Path| l7r_records::features::review_record::value(dir).unwrap();
+    karo_records::features::testkit::review(&d, review.to_string());
+    let record = |dir: &Path| karo_records::features::review_record::value(dir).unwrap();
     let holds = |dir: &Path, id: &str, names: Value| {
         let (now, sha) = (record(dir), rule_answers(dir, id).unwrap());
         let first = &now["process_rules"][id];
@@ -329,7 +329,7 @@ fn the_verdicts_on_its_process_rule_go_with_a_moved_task() {
         let kept = first["section"].as_str().unwrap();
         assert_eq!(kept.trim_end(), text.trim_end());
         let plan = &now["second_plan_reads"][id]["section_sha256"];
-        assert_eq!(*plan, l7r_base::sha256::hex(text.as_bytes()));
+        assert_eq!(*plan, karo_base::sha256::hex(text.as_bytes()));
         let rounds = now["rule_rounds"].as_array().unwrap();
         let said: Vec<[&Value; 3]> = rounds
             .iter()

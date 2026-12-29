@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_text::names::STANDALONE;
+use karo_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::capture::{features, ids, task_line, Number};
@@ -28,7 +28,7 @@ pub(super) const LINE_SHOWN: usize = 300;
 
 // Whether a citing file is left out of the scan: the Makefile and a document.
 fn left_out(file: &str) -> bool {
-    l7r_text::makefile::holds(file)
+    karo_text::makefile::holds(file)
         || Path::new(file)
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("md"))

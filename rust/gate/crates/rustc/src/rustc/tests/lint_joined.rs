@@ -276,7 +276,7 @@ fn the_crates_the_held_repair_s_gate_found_red_in_lint_are_fixed_first() {
         "rust/gate/crates/land cover-run",
     ];
     put(
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         json!({"utc": since, "repair": "r662", "kind": "fixup", "batch": "lane-626", "units": units}),
     );
     let done = fix(&world, &[LAND, LANE, "rust/guard"]);

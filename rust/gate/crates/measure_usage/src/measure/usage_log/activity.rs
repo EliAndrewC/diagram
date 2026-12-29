@@ -1,8 +1,8 @@
 // WHAT A TURN WAS FOR: one class a turn, by its tool calls alone. The rules, first match first, are the table in
 // `docs/process/measurement/part-2.md`, "What a turn was for"; a change here changes it.
 
-use l7r_base::make::invoked;
-use l7r_event_log::guards::event_log_hooks::bucket_of;
+use karo_base::make::invoked;
+use karo_event_log::guards::event_log_hooks::bucket_of;
 
 use super::super::shared::cats::FIRST_TIER;
 use super::super::shared::program;
@@ -49,7 +49,7 @@ fn of_call(tool: &str, said: &str) -> &'static str {
         "Bash" => of_command(said),
         "Agent" | "Task" | "Workflow" | "SendMessage" => REVIEW,
         "Edit" | "Write" | "NotebookEdit" | "MultiEdit" => {
-            let filed = ["/l7r-reports/", "/l7r-handoffs/"];
+            let filed = ["/karo-reports/", "/karo-handoffs/"];
             if filed.iter().any(|d| said.contains(d)) {
                 FILING
             } else {
@@ -110,7 +110,7 @@ mod tests {
             ("Bash", "make guard-messages SUITE=x", REVIEW),
             ("Agent", "", REVIEW),
             ("Bash", "make task-add F=4 TITLE=x", FILING),
-            ("Write", "/d/.git/l7r-reports/4-T1.md", FILING),
+            ("Write", "/d/.git/karo-reports/4-T1.md", FILING),
             ("Bash", "timeout 170 make builder-checks CRATE=x", CHECKS),
             ("Bash", "make rust-test CRATE=x", CHECKS),
             ("Bash", "make map N=3", CHECKS),
@@ -119,7 +119,7 @@ mod tests {
             ("Edit", "/t/a.rs", EDITING),
             ("Bash", "cat > a.rs <<'E'\nmake land\nE", EDITING),
             ("Bash", "grep -n 'make land' Makefile", READING),
-            ("Read", "/d/.git/l7r-reports/4-T1.md", READING),
+            ("Read", "/d/.git/karo-reports/4-T1.md", READING),
         ] {
             assert_eq!(class_of(&[(tool, said)], false), want, "{tool} {said}");
         }

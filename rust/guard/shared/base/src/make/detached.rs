@@ -10,8 +10,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{invoked, re, DIRS, POS};
-use l7r_text::regex::Lazy;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
+use karo_text::regex::Lazy;
+use karo_text::shape::{strip_heredocs, strip_quotes};
 
 // A make or cargo run at a command position. `invoked` names only a make run's targets, so it finds nothing in a goal it cannot read
 // (`make $t`) or in a cargo run; cargo counts by its path or behind a `\` too.
@@ -97,7 +97,7 @@ pub fn leaves_running(cmd: &str, holds: fn(&str) -> bool) -> bool {
 // Whether `cmd` could detach a run. Most commands hold no runner or no detaching word and end here, before any pattern compiles.
 fn could(cmd: &str) -> bool {
     let any = |words: &[&str]| words.iter().any(|w| cmd.contains(w));
-    any(&["make", "MAKE", "cargo", "l7r-gate"]) && any(&["&", "nohup", "setsid"])
+    any(&["make", "MAKE", "cargo", "karo-gate"]) && any(&["&", "nohup", "setsid"])
 }
 
 // `cmd` as the walk reads it: heredocs and quoted strings blanked, and each line continuation the blank it is to the shell, and to a

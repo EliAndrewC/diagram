@@ -1,7 +1,7 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 // PROCESS: `LANE_HOLD_RELEASED`
 //
-// A DELIBERATE STOP AT THE COORDINATOR'S STOP (`l7r_lane::deliberate`): a recorded `make lane-hold` standing under the coordinator's
+// A DELIBERATE STOP AT THE COORDINATOR'S STOP (`karo_lane::deliberate`): a recorded `make lane-hold` standing under the coordinator's
 // clone is a stop someone chose, and it stops every runner. While it stands the lane at rest is the hold working and no fault, so
 // the lane rule's stall holds (`Lane::Stalled`, `Lane::Held`) are not asked, and a passing Stop prints the hold's one line. An owed
 // dispatch, or an owed list with nothing to wake the session, still blocks the Stop, since the lane's hold stopped neither.
@@ -15,11 +15,11 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_lane::deliberate;
-use l7r_lane::lane_hold::{self, Standing};
-use l7r_lane::lane_wake::Reading;
-use l7r_text::builder_pool;
+use karo_base::state::field;
+use karo_lane::deliberate;
+use karo_lane::lane_hold::{self, Standing};
+use karo_lane::lane_wake::Reading;
+use karo_text::builder_pool;
 
 // The hold standing under the coordinator's `clone` at `now`, from the Stop's one reading `read`; none for a subagent (its `input`
 // carries an `agent_id`), with no clone, or with no hold.
@@ -57,12 +57,12 @@ pub(super) fn remind(
     stale: Option<f64>,
 ) -> Option<String> {
     coordinators(common, here).then_some(())?;
-    let due = || deliberate::due(s, deliberate::bound(&l7r_text::env::opt), stale);
+    let due = || deliberate::due(s, deliberate::bound(&karo_text::env::opt), stale);
     deliberate::remind_once(common, clone, s, due).map(|r| format!("pool-idle: {r}"))
 }
 
 // The hold's line at a passing Stop of the session standing in `here`: at each, but a hold of the GM's own once a day
-// (`l7r_lane::deliberate::line_due`) and to the coordinator alone, so that no other session uses it up; with it, that saying's record.
+// (`karo_lane::deliberate::line_due`) and to the coordinator alone, so that no other session uses it up; with it, that saying's record.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(super) fn passing(
     clone: &Path,
@@ -73,5 +73,5 @@ pub(super) fn passing(
     if deliberate::gms(common, s) && !coordinators(common, here) {
         return None;
     }
-    deliberate::line_due(common, clone, s, l7r_os::iso::now())
+    deliberate::line_due(common, clone, s, karo_os::iso::now())
 }

@@ -1,6 +1,6 @@
 # `rust/maps/reviews` - which reviews of maps and sheets are owed, and what they said
 
-The map project's program `l7r-maps-reviews`. `l7r-gate reviews <verb>` starts it for the verbs that `.settings/project/reviews.toml` lists,
+The map project's program `karo-maps-reviews`. `karo-gate reviews <verb>` starts it for the verbs that `.settings/project/reviews.toml` lists,
 and is not built on it: [`../../gate/programs/reviews/src/reviews.rs`](../../gate/programs/reviews/src/reviews.rs). Develop's refresh builds it and keeps it.
 The factory's hourly checkpoint is [`checkpoint`](../../gate/crates/checkpoint/CLAUDE.md).
 

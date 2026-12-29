@@ -3,8 +3,8 @@
 
 use std::collections::BTreeSet;
 
-use l7r_lane::lane_log::built::{self, bases::Bases};
-use l7r_lane::lane_log::tail::Rows;
+use karo_lane::lane_log::built::{self, bases::Bases};
+use karo_lane::lane_log::tail::Rows;
 use serde_json::json;
 
 use super::seam::drive;
@@ -65,7 +65,7 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     // waiting hand-in without asking whether main holds it, and no batch will ever take this one.
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
         // not where a tree stands on the ref or holds its tasks at that moment; the next step asks again
-        let _ = l7r_lane::task_refs::delete(l.common, name, sha);
+        let _ = karo_lane::task_refs::delete(l.common, name, sha);
     }
     // waiting hand-ins whose `done` lines name no `staged` base are landed first, as batches of their own; once none is
     // left, the batch is `develop`'s snapshot ([`snapshot`])
@@ -143,7 +143,7 @@ fn pick<'a>(
                 .map(str::to_owned)
                 .collect()
         },
-        &l7r_lane::lane_log::moots(pool),
+        &karo_lane::lane_log::moots(pool),
     ))
 }
 

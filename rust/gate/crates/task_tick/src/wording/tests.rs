@@ -5,7 +5,7 @@ mod e2e;
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, plan_files, put};
+use karo_gate_core::ci::fixtures::{git, plan_files, put};
 use serde_json::json;
 
 use super::{hand_in_refusal, refusal, started};
@@ -27,7 +27,7 @@ fn start(root: &Path, utc: &serde_json::Value) {
 fn commit_at(root: &Path, rel: &str, text: &str) {
     put(root, rel, text);
     git(root, &["add", "-A"]);
-    let done = l7r_gate_core::spawn::output(
+    let done = karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -68,7 +68,7 @@ fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
 
 // A repository whose wording-only task T01 started before the commits the test makes. The cases of the commits since a start are tests of
 // their own, because one test holding them all is slow.
-fn started_before(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn started_before(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
     start(&root, &json!("2029-12-31T00:00:00Z"));
@@ -136,16 +136,16 @@ fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
     // a start's time not text is read as Python's `str` of it, `True`, a date git takes for the time it is asked: the commits of 2030 are
     // after it
     start(&root, &json!(true));
-    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
+    let was = karo_os::spawn::answering(Some(std::rc::Rc::new(|cmd, _| {
         cmd.get_args().find(|a| *a == "--since=True")?;
         let words = cmd.get_args().map(|a| match a.to_str() {
             Some("--since=True") => "--since=2029-12-31T00:00:00Z".as_ref(),
             _ => a,
         });
-        l7r_gate_core::spawn::output(std::process::Command::new("git").args(words)).ok()
+        karo_gate_core::spawn::output(std::process::Command::new("git").args(words)).ok()
     })));
     let said = ask(Some(SECTION));
-    l7r_os::spawn::answering(was);
+    karo_os::spawn::answering(was);
     assert!(said.contains("changed in what runs"), "{said}");
 }
 
@@ -288,7 +288,7 @@ const CHECKLIST: &str = "## T01 x\n\n### T01 Filing checklist (in place of the p
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (_dir, root) = started_before("checklist");
     let d = root.join("specs/open/features/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -299,7 +299,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
         "docs/process/NO_POLLING/measurements/2026-12-18/x/count.py",
         "docs/process/X/history.md",
         // a page read for the work appends to it
-        l7r_project::here().file("attempts-log").unwrap(),
+        karo_project::here().file("attempts-log").unwrap(),
     ];
     assert_eq!(ask(&free), "");
     for code in [

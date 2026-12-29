@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::agent::lives;
+use karo_lane_facts::agent::lives;
 use serde_json::{json, Value};
 
 use super::{ask, text, LINE};
@@ -15,7 +15,7 @@ use crate::{dispatch, log, moves};
 pub const STARTED: &str = "spec-cycle-started";
 pub const ENDED: &str = "spec-cycle-ended";
 // The program a test runs in the cycle's place.
-pub const PROGRAM: &str = "L7R_SPEC_CYCLE";
+pub const PROGRAM: &str = "KARO_SPEC_CYCLE";
 
 // The marker of feature `feature`'s cycle and of the agents it starts.
 #[must_use]
@@ -51,16 +51,16 @@ pub fn sweep(at: At<'_>, proc: &Path) -> Vec<Value> {
 
 // Starts the cycle of the ask `v`; one that cannot start is asked again at the next sweep.
 fn start(at: At<'_>, mut v: Value) -> Option<Value> {
-    let tree = l7r_text::layout::Layout::from_common(at.common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(at.common).coordinator();
     let own = crate::gate::exe().map(|_| {
-        l7r_os::kept_build::launcher(&tree)
+        karo_os::kept_build::launcher(&tree)
             .to_string_lossy()
             .into_owned()
     });
     let program = (at.env)(PROGRAM).or(own)?;
     let feature = text(&v, "feature");
     let cmd = [&program, "lane", "spec-cycle", "run", &feature].map(str::to_owned);
-    let told = l7r_os::kept_build::told(&tree).map(|(k, t)| (k, t.to_string_lossy().into_owned()));
+    let told = karo_os::kept_build::told(&tree).map(|(k, t)| (k, t.to_string_lossy().into_owned()));
     let vars: Vec<(&str, &str)> = told.iter().map(|(k, t)| (*k, t.as_str())).collect();
     let sent = dispatch::start_told(at.common, &tree, &marker(&feature), &cmd, &vars).ok()?;
     v["pid"] = json!(sent.pid);

@@ -2,8 +2,8 @@
 
 use super::super::tests::{homes, logged, login, reading, NOW};
 use super::*;
-use l7r_os::iso::utc;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::utc;
+use karo_os::tempdir::TempDir;
 
 fn row(event: &str, detail: &str, at: u64) -> String {
     json!({"utc": utc(at), "event": event, "tree": "/t/b2", "detail": detail}).to_string()
@@ -12,7 +12,7 @@ fn row(event: &str, detail: &str, at: u64) -> String {
 fn add(common: &Path, text: &str) {
     use std::io::Write as _;
     std::fs::create_dir_all(common).unwrap();
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let mut open = std::fs::OpenOptions::new();
     let mut f = open.create(true).append(true).open(pool).unwrap();
     f.write_all(text.as_bytes()).unwrap();

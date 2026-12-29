@@ -2,7 +2,7 @@
 // builder-done` keeps under a ref; were carrying it a step by hand before `make land`, each task of a batch would cost a round
 // trip, and a forgotten one would land its task without its code.
 //
-// What is carried is each done commit of the landing's tasks that HEAD does not hold (`l7r_gate_task_tree::dones::to_carry`:
+// What is carried is each done commit of the landing's tasks that HEAD does not hold (`karo_gate_task_tree::dones::to_carry`:
 // known by the author's time and subject, which a cherry-pick keeps), once each, oldest first, through `make carry COMMIT=`'s own
 // code ([`super::carry::cli`]: its conflict rules and its verified end, which deletes the done ref where it runs in the clone). A
 // carry that does not end verified stops the landing, naming the commit and the command to run by hand; the carries before it
@@ -14,8 +14,8 @@
 //
 // A lane batch carries only what its batch line named. The lane carries the batch's commits itself before `make land`, but the
 // done refs are read live here, and a later hand-in may have moved a task's ref since the batch formed: carried too, it would
-// land inside a batch that never named it. So under `L7R_LANE_BATCH` a commit is carried only where the batch's `batch` line in
-// `l7r-lane/lane.jsonl` (in the git common directory) names its sha, in full or shortened; the others keep their refs for a later
+// land inside a batch that never named it. So under `KARO_LANE_BATCH` a commit is carried only where the batch's `batch` line in
+// `karo-lane/lane.jsonl` (in the git common directory) names its sha, in full or shortened; the others keep their refs for a later
 // batch, and are said. The line is read here, not through the lane crate, which builds on this one's neighbor `task`. A batch
 // that no line names, or one a `landed` line ended (the variable exported by hand, or no log), is no lane batch, and everything
 // waiting is carried.
@@ -28,9 +28,9 @@ impl Land {
     // Each done commit of `tasks` the landing tree's HEAD lacks, carried oldest first; 0 where all carried (or none waits), else 2
     // with the stop said.
     pub(super) fn carry_done(&self, d: &Path, tasks: &[String]) -> Result<i32, String> {
-        let mut waiting = l7r_gate_task_tree::dones::to_carry(&self.root, &name_of(d), tasks)
+        let mut waiting = karo_gate_task_tree::dones::to_carry(&self.root, &name_of(d), tasks)
             .map_err(|why| format!("land: {why}"))?;
-        let batch = self.root.var("L7R_LANE_BATCH");
+        let batch = self.root.var("KARO_LANE_BATCH");
         if let Some(named) = batch_named(&self.root, &batch) {
             let (kept, left): (Vec<_>, Vec<_>) = waiting.into_iter().partition(|(sha, _)| {
                 named
@@ -81,7 +81,7 @@ impl Land {
     }
 }
 
-// The changes the last `batch` line of `batch` in `l7r-lane/lane.jsonl` names. None where `batch` is empty, where no line names
+// The changes the last `batch` line of `batch` in `karo-lane/lane.jsonl` names. None where `batch` is empty, where no line names
 // it, or where a `landed` line of it follows: a batch that landed is over, and a by-hand run naming it carries everything. A
 // `stop` ends no batch, which the lane resumes. A line that does not parse is skipped, as the lane skips it.
 fn batch_named(root: &Path, batch: &str) -> Option<Vec<String>> {
@@ -97,14 +97,14 @@ fn batch_named(root: &Path, batch: &str) -> Option<Vec<String>> {
     })
 }
 
-// The last `batch` line of `batch` in `l7r-lane/lane.jsonl`, on the terms of [`batch_named`]: it holds the batch's `changes` and,
+// The last `batch` line of `batch` in `karo-lane/lane.jsonl`, on the terms of [`batch_named`]: it holds the batch's `changes` and,
 // for a snapshot batch, its `snapshot` (read by `snapshot_box`).
 pub(super) fn batch_line(root: &Path, batch: &str) -> Option<serde_json::Value> {
     if batch.is_empty() {
         return None;
     }
-    let common = l7r_check_rounds::checks::common_dir(root);
-    let text = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
+    let common = karo_check_rounds::checks::common_dir(root);
+    let text = std::fs::read_to_string(common.join("karo-lane/lane.jsonl")).unwrap_or_default();
     let mut line = None;
     for l in text
         .lines()

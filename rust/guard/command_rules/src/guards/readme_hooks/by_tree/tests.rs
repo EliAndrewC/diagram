@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::super::hit;
-use l7r_hooks::protocol::Event;
+use karo_hooks::protocol::Event;
 
 // A repository of the tree at `<root>/wt`, a README of the GM's in `docs/sub`, one the project ignores in `out`, and beside it `x`, what a
 // call brings: a README below it, one in a checkout of its own, and a link to a directory.
@@ -35,7 +35,7 @@ fn laid(root: &std::path::Path) -> String {
         &["add", ".gitignore", "docs", "plain"],
         &["commit", "-qm", "one"],
     ] {
-        l7r_os::testkit::git::run(&at, args);
+        karo_os::testkit::git::run(&at, args);
     }
     at
 }
@@ -43,7 +43,7 @@ fn laid(root: &std::path::Path) -> String {
 // What each of `cmds`, run in the tree of `laid`, is refused for: the README's path below the tree. `S` in a command is the directory
 // beside it.
 fn asked<'a>(cmds: &[&'a str]) -> Vec<(&'a str, Option<String>)> {
-    let d = l7r_os::testkit::dir("readme-by-tree");
+    let d = karo_os::testkit::dir("readme-by-tree");
     let root = d.path().to_string_lossy().into_owned();
     let top = laid(d.path());
     let ask = |cmd: &&'a str| {
@@ -194,7 +194,7 @@ fn a_readme_a_find_deletes_is_a_hit() {
 // Asserts README_WRITTEN_BY_GM.readme_refused.
 #[test]
 fn a_find_asked_changes_nothing() {
-    let d = l7r_os::testkit::dir("readme-by-tree-asked");
+    let d = karo_os::testkit::dir("readme-by-tree-asked");
     let top = laid(d.path());
     let made = d.path().join("made");
     let made = made.to_string_lossy();

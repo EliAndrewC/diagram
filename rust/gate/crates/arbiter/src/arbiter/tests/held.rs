@@ -2,11 +2,11 @@
 // may hold only the task's unfilled stub and another task's rounds, the arbiter would rule on the stub and never see the section
 // that its builder wrote.
 
-use l7r_gate_core::ci::fixtures::plan_files;
+use karo_gate_core::ci::fixtures::plan_files;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::rulings_of;
-use l7r_text::builder_pool::{self, Tree};
+use karo_check_rounds::checks::arbiter::rulings_of;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::home::{accept, checkout, git_in, owed_at, tasks};
@@ -25,7 +25,7 @@ fn review(verdicts: &[(&str, &str)]) -> String {
 
 // [`checkout`] with builder tree `b1` holding a task, T78: its section and two BLOCKED rounds there, the stub and another task's one
 // CLEAR round in the coordinator's tree, the round owed. `(held, main checkout, coordinator, b1)`.
-fn t78(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
+fn t78(tag: &str) -> (karo_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf) {
     let (held, m, coord) = checkout(tag);
     git_in(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
     let b1 = m.join(".worktrees/b1");
@@ -50,7 +50,7 @@ fn t78(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf)
         std::fs::create_dir_all(&d).unwrap();
         tasks(&d, "- [ ] T70 another\n- [ ] T78 the runner's wake\n");
         plan_files(&d, plan);
-        l7r_records::features::testkit::review(&d, rounds);
+        karo_records::features::testkit::review(&d, rounds);
     }
     hold(&m, &b1, &["T78"]);
     owe(
@@ -117,17 +117,17 @@ fn a_plan_round_is_bundled_from_the_builder_s_tree_that_holds_its_task() {
 fn a_plan_round_s_bundle_counts_what_its_trigger_counted() {
     let (_held, m, coord, b1) = t78("s999-count");
     std::fs::write(m.join(".git/review-rounds.json"), "{}").unwrap();
-    let pointer = l7r_os::tooling_home::pointer(&b1);
+    let pointer = karo_os::tooling_home::pointer(&b1);
     std::fs::create_dir_all(pointer.parent().unwrap()).unwrap();
     std::fs::write(
         &pointer,
         r#"{"feature_directory": "specs/open/features/489-next"}"#,
     )
     .unwrap();
-    let stub = format!("### T78 {}", l7r_os::plan_text::STUB_TITLE);
+    let stub = format!("### T78 {}", karo_os::plan_text::STUB_TITLE);
     let own = "### T78 the runner's wake";
     let rounds = |rows: &[(&str, &str)]| {
-        l7r_records::features::testkit::review(
+        karo_records::features::testkit::review(
             &b1.join("specs/open/features/489-next"),
             review(rows),
         );
@@ -241,7 +241,7 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
     let (_held, m, coord, b1) = t78("t63-short");
     hold(&m, &b1, &[]);
     // no round of T78's in the feature's one record
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &coord.join("specs/open/features/489-next"),
         review(&[("### T70 another", "CLEAR")]),
     );
@@ -259,7 +259,7 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
     // written, with one round of the two
     let d = coord.join("specs/open/features/489-next");
     plan_files(&d, SECTION);
-    l7r_records::features::testkit::review(&d, review(&[("### T78 the runner's wake", "CLEAR")]));
+    karo_records::features::testkit::review(&d, review(&[("### T78 the runner's wake", "CLEAR")]));
     let (r, _) = bundled(&coord, ROUND, &[]);
     assert_eq!(r.code, 2, "{}", r.stdout);
     assert!(
@@ -293,13 +293,13 @@ fn a_repair_s_round_is_bundled_with_the_repair_s_own_rounds() {
     plan_files(&d, format!("# p\n\n{rep}\n\nx\n"));
     let task = "### T78 the runner's wake";
     let settled = [(task, "BLOCKED"), (task, "CLEAR"), (rep, "BLOCKED")];
-    l7r_records::features::testkit::review(&d, review(&settled));
+    karo_records::features::testkit::review(&d, review(&settled));
     let round = "round:spec-fidelity|plan:489-next#T78-r640@3";
     let (r, _) = bundled(&coord, round, &[]);
     let short = "1 of the 2 rounds before round 3 of T78-r640";
     assert!(r.code == 2 && r.stderr.contains(short), "{}", r.stderr);
     let whole = [&settled[..], &[(rep, "BLOCKED")]].concat();
-    l7r_records::features::testkit::review(&d, review(&whole));
+    karo_records::features::testkit::review(&d, review(&whole));
     let (r, manifest) = bundled(&coord, round, &[]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let shown = manifest.contains("### Round 2: BLOCKED") && !manifest.contains("### Round 3:");

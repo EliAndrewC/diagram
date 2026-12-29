@@ -17,12 +17,12 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::invoked;
-use l7r_base::once::hhmm;
-use l7r_base::state::field;
-use l7r_base::transcript::backward;
-use l7r_hooks::protocol::{Answer, OnPass};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::invoked;
+use karo_base::once::hhmm;
+use karo_base::state::field;
+use karo_base::transcript::backward;
+use karo_hooks::protocol::{Answer, OnPass};
 
 // The escape's token, in the command.
 // ESCAPE RECORDED ELSEWHERE: WAKE_OK
@@ -37,7 +37,7 @@ pub(super) const WINDOW: i64 = 30 * 60;
 
 // The file of the last job, seconds past the epoch.
 pub(super) fn file(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join("wake-kept")
+    karo_text::names::lane_dir(common).join("wake-kept")
 }
 
 // The reason `cmd` gives for keeping its wake: none where it has no token, an error where the reason is wanting.
@@ -86,7 +86,7 @@ fn after_own(path: &str) -> bool {
 
 // The file of the last job refused: its command, as [`bare`] gives it.
 fn refused_file(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join("wake-refused")
+    karo_text::names::lane_dir(common).join("wake-refused")
 }
 
 // `cmd` with its token and the token's reason left out, and its spaces made one: what stays the same when a refused job is sent again.
@@ -109,7 +109,7 @@ fn barred(common: &Path, path: &str, now: i64) -> Option<i64> {
     let last = last.trim().parse::<i64>().ok();
     // a time ahead of the clock is none of the last half hour
     let last = last.filter(|t| (0..WINDOW).contains(&(now - t)))?;
-    (l7r_lane::tiers::run_dispatches(common) && after_own(path)).then_some(last)
+    (karo_lane::tiers::run_dispatches(common) && after_own(path)).then_some(last)
 }
 
 // The refusal of the foreground call `cmd` where it is the job last refused, sent again; none for any other.

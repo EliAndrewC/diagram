@@ -1,8 +1,8 @@
 // A coordination file read and written by line - `make lines` and `make append`:
 //
 // ```text
-// l7r-gate coord lines <file> <regex>   the matching lines, numbered, at most MAX, then how many were shown of how many
-// l7r-gate coord append <file>          appends $LINE as one line (the file made if needed); prints only where
+// karo-gate coord lines <file> <regex>   the matching lines, numbered, at most MAX, then how many were shown of how many
+// karo-gate coord append <file>          appends $LINE as one line (the file made if needed); prints only where
 // ```
 //
 // WHY. A group's handoff or a checks report grows long, and every read of one stays in the session's context and is paid
@@ -12,16 +12,16 @@
 // into the recipe, so quotes and `$` in it survive. A relative FILE is taken from the directory `make` ran in, else from the repository
 // root, so the same command works from the root or a subdirectory.
 //
-// A ledger row's lint (`l7r_records::ledger`) and its cost cells (the `reviews` crate) are asked in process. KEY is read by
+// A ledger row's lint (`karo_records::ledger`) and its cost cells (the `reviews` crate) are asked in process. KEY is read by
 // `fancy_regex`, and a pattern it refuses is refused in its own words; [`py_pattern`] mends one spelling, `\Z`.
 
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::reply;
-use l7r_gate_core::Reply;
-use l7r_records::features::{py_name, py_parent, py_path, splitlines};
-use l7r_text::py_text::strip;
+use karo_gate_core::record::reply;
+use karo_gate_core::Reply;
+use karo_records::features::{py_name, py_parent, py_path, splitlines};
+use karo_text::py_text::strip;
 
 mod handoff;
 
@@ -51,7 +51,7 @@ pub fn resolve(name: &str, cwd: &Path) -> PathBuf {
     if here.exists() || py_parent(&here).is_dir() {
         return here;
     }
-    let top = l7r_gate_core::record::repo::git(cwd, &["rev-parse", "--show-toplevel"]);
+    let top = karo_gate_core::record::repo::git(cwd, &["rev-parse", "--show-toplevel"]);
     let top = strip(&top);
     if top.is_empty() {
         here
@@ -84,9 +84,9 @@ fn py_pattern(key: &str) -> String {
 //
 // The file cannot be read (`Err(Ok(why))`), or KEY is no regular expression (`Err(Err(why))`).
 pub fn lines(path: &Path, key: &str) -> Result<Vec<String>, Result<String, String>> {
-    let text = l7r_records::features::read_text(path).map_err(Ok)?;
+    let text = karo_records::features::read_text(path).map_err(Ok)?;
     let all = splitlines(&text);
-    let rx = l7r_text::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
+    let rx = karo_text::regex::build(&py_pattern(key)).map_err(|e| Err(e.to_string()))?;
     let hits: Vec<String> = all
         .iter()
         .enumerate()
@@ -155,7 +155,7 @@ pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
     if !is_ledger(path) {
         return Vec::new();
     }
-    l7r_records::ledger::problems(&format!("{MEASURED_HEADING}\n{line}\n"))
+    karo_records::ledger::problems(&format!("{MEASURED_HEADING}\n{line}\n"))
         .iter()
         .map(|p| p.split_once(": ").map_or(p.as_str(), |(_, r)| r).to_owned())
         .collect()
@@ -164,12 +164,12 @@ pub fn ledger_row_problems(path: &Path, line: &str) -> Vec<String> {
 // A ledger row closed with its cost cells: `line` (its cells up to `acted on`) then `wall | tokens |`.
 #[must_use]
 pub fn with_cost(line: &str, cells: &str) -> String {
-    let head = line.trim_end_matches(l7r_text::py_text::is_space);
+    let head = line.trim_end_matches(karo_text::py_text::is_space);
     let bar = if head.ends_with('|') { "" } else { " |" };
     format!("{head}{bar} {cells} |")
 }
 
-// The cost cells of the latest return of review agent `agent`, as `l7r-gate reviews review-cost --last` gives them, asked in process.
+// The cost cells of the latest return of review agent `agent`, as `karo-gate reviews review-cost --last` gives them, asked in process.
 //
 // WHY: a session that composed the cells through a shell variable (`C=$(make review-cost ...)`, then `LINE="... $C |"`) would have its
 // row judged by the ledger hook before the shell expands it. The hook would refuse the whole command, and everything else in it would go
@@ -180,7 +180,7 @@ pub fn with_cost(line: &str, cells: &str) -> String {
 // The cost's own message, or that there is none.
 pub fn agent_cells(agent: &str, home: &str) -> Result<String, String> {
     let args = ["--agent", agent, "--last"].map(str::to_owned);
-    let out = l7r_gate_review_ledger::reviews::ledger::cost_cli(&args, home);
+    let out = karo_gate_review_ledger::reviews::ledger::cost_cli(&args, home);
     let last = splitlines(strip(&out.stdout))
         .last()
         .map_or_else(String::new, |l| (*l).to_owned());
@@ -195,9 +195,9 @@ pub fn agent_cells(agent: &str, home: &str) -> Result<String, String> {
 }
 
 const USAGE: &str =
-    "usage: l7r-gate coord lines <file> <regex> | l7r-gate coord append <file>  (the line in $LINE)\n";
+    "usage: karo-gate coord lines <file> <regex> | karo-gate coord append <file>  (the line in $LINE)\n";
 
-// `l7r-gate coord lines <file> <regex>` and `coord append <file>`: exit 2 on a refusal (no file, a KEY that is no pattern, no LINE or
+// `karo-gate coord lines <file> <regex>` and `coord append <file>`: exit 2 on a refusal (no file, a KEY that is no pattern, no LINE or
 // more than one, no cost for AGENT, a ledger row the lint refuses), its words opening `make lines:` or `make append:`, the commands a
 // session types.
 #[must_use]
@@ -213,7 +213,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
 fn raised(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("Traceback (most recent call last):\n  l7r-gate coord\n{why}\n"),
+        format!("Traceback (most recent call last):\n  karo-gate coord\n{why}\n"),
         1,
     )
 }
@@ -272,11 +272,11 @@ fn append_cli(file: &str, env: &Env) -> Reply {
             2,
         );
     }
-    // the review ledger's row goes to the last file of its month (`l7r_records::ledger::folder`)
+    // the review ledger's row goes to the last file of its month (`karo_records::ledger::folder`)
     let written = if let Some(root) = ledger_root(&path) {
-        let dir = root.join(l7r_records::ledger::folder::DIR);
-        let today = l7r_os::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out;
-        l7r_records::ledger::folder::append(&dir, &line, &today)
+        let dir = root.join(karo_records::ledger::folder::DIR);
+        let today = karo_os::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out;
+        karo_records::ledger::folder::append(&dir, &line, &today)
             .map_err(|e| format!("{}: {e}", dir.display()))
             .map(|to| (to, String::new()))
     } else {

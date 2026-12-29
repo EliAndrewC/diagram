@@ -11,7 +11,7 @@ impl Site {
 
     // The claims recorded, `<feature> <task> <tree>` a line.
     fn claims(&self) -> Vec<String> {
-        l7r_lane::tasks_taken::read(&self.main.join(".git"), TAKEN)
+        karo_lane::tasks_taken::read(&self.main.join(".git"), TAKEN)
             .lines()
             .map(|l| l.rsplit_once(' ').unwrap().0.to_owned())
             .collect()
@@ -75,7 +75,7 @@ fn a_resumed_session_stands_by_its_tree_s_claims_unless_another_took_them_since(
 #[test]
 fn a_record_that_cannot_be_written_starts_nothing() {
     let s = Site::new("claims-unwritten");
-    let lane = l7r_text::names::lane_dir(&s.main.join(".git"));
+    let lane = karo_text::names::lane_dir(&s.main.join(".git"));
     std::fs::create_dir_all(lane.join(TAKEN)).unwrap();
     let (got, said) = s.starts("521 T03", &[]);
     assert_eq!(got, Err(2));

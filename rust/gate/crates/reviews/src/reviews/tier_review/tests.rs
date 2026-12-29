@@ -1,7 +1,7 @@
 // The tier review's findings log: a batch of three hand-ins, one finding of each of two classes, recorded, red until the fix-up answers
 // it, and counted a class at a time; and the replies refused.
 
-use l7r_gate_core::ci::fixtures::scratch;
+use karo_gate_core::ci::fixtures::scratch;
 
 use super::{
     check, check_text, checked, counts, ejected_from, figures, fixed, open_findings, parse, read,
@@ -547,7 +547,7 @@ fn a_finding_on_a_change_the_batch_ejected_is_answered_by_the_ejection() {
     let eject = |batch: &str, change: &str| {
         let fields =
             serde_json::json!({"batch": batch, "change": change, "repair": "r1", "why": "red"});
-        l7r_lane::lane_log::write::append(common, "u", "eject", &fields).unwrap();
+        karo_lane::lane_log::write::append(common, "u", "eject", &fields).unwrap();
     };
     assert_eq!(standing(common, "464-1"), State::Owed);
     record(common, "t", "464-1", &three(), REPLY).unwrap();
@@ -583,7 +583,7 @@ fn a_finding_on_a_change_the_latest_snapshot_holds_out_is_answered_by_the_hold()
     let snapshot = |batch: &str, held: &[&str]| {
         let fields =
             serde_json::json!({"batch": batch, "snapshot": "ddd444", "held": held, "at": 1.0});
-        l7r_lane::lane_log::write::append(common, "u", "snapshot", &fields).unwrap();
+        karo_lane::lane_log::write::append(common, "u", "snapshot", &fields).unwrap();
     };
     record(common, "t", "464-1", &three(), REPLY).unwrap();
     let log = read(common);
@@ -823,7 +823,7 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
     use super::{carrying, record_carrying};
     let dir = scratch("tier-review-carrying-unlockable");
     let common = dir.path();
-    let lane = common.join(l7r_text::names::LANE_DIR);
+    let lane = common.join(karo_text::names::LANE_DIR);
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(lane.join(carrying::FIELD), "").unwrap();
     let refused = record_carrying(common, "t", "464-1", &three(), REPLY).unwrap_err();

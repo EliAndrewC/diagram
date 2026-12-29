@@ -7,7 +7,7 @@ use super::{
     snapshot, tree_key,
 };
 use crate::checks::handle::blocked_text;
-use l7r_os::testkit::{dir, memory_clone_at as clone_at};
+use karo_os::testkit::{dir, memory_clone_at as clone_at};
 
 const PLAN: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n## T02 other\n\nother text\n";
 
@@ -647,7 +647,7 @@ fn a_place_no_write_back_can_find_is_named() {
     let partial = msg.contains("written back: `## T01 the bath`")
         && msg.contains("NOT written back: `## T01 part B` (gone from the section)");
     assert!(partial, "{msg}");
-    let legacy = Some(json!([l7r_os::plan_text::task_sections(SPLIT)["T01"]]));
+    let legacy = Some(json!([karo_os::plan_text::task_sections(SPLIT)["T01"]]));
     let (plan, msg) = split_after(
         "split-legacy",
         |p| p.replace("the far part", "CHANGED far part"),
@@ -830,7 +830,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
 #[test]
 fn a_held_section_in_a_rolled_over_part_is_held_there() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let root = clone_at("parts");
     let d = root.join("specs/open/features/900-a");
     std::fs::create_dir_all(d.join("plan")).unwrap();
@@ -866,7 +866,7 @@ fn a_held_section_in_a_rolled_over_part_is_held_there() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
-    let root = l7r_os::tempdir::TempDir::new("planhold-moved");
+    let root = karo_os::tempdir::TempDir::new("planhold-moved");
     let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::create_dir_all(plan.parent().unwrap()).unwrap();
     std::fs::write(&plan, PLAN).unwrap();
@@ -888,7 +888,7 @@ fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn one_call_that_changed_two_held_sections_has_both_written_back() {
-    let root = l7r_os::tempdir::TempDir::new("planhold-two");
+    let root = karo_os::tempdir::TempDir::new("planhold-two");
     feature(&root);
     let plan = root.join("specs/open/features/900-a/plan.md");
     let mut state =
@@ -912,7 +912,7 @@ fn one_call_that_changed_two_held_sections_has_both_written_back() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_held_section_gone_does_not_keep_the_next_from_its_write_back() {
-    let root = l7r_os::tempdir::TempDir::new("planhold-gone-two");
+    let root = karo_os::tempdir::TempDir::new("planhold-gone-two");
     feature(&root);
     let plan = root.join("specs/open/features/900-a/plan.md");
     let mut state =

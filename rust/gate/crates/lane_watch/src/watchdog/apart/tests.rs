@@ -6,7 +6,7 @@ use std::os::unix::process::ExitStatusExt as _;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::super::{line, said, stall, Finding};
@@ -19,7 +19,7 @@ use super::{
 fn asked(code: i32, out: &str, err: &str) -> (Result<Value, String>, Vec<String>) {
     let seen = Rc::new(RefCell::new(Vec::new()));
     let (told, out, err) = (Rc::clone(&seen), out.to_owned(), err.to_owned());
-    let was = l7r_os::spawn::answering(Some(Rc::new(move |c: &Command, _: &str| {
+    let was = karo_os::spawn::answering(Some(Rc::new(move |c: &Command, _: &str| {
         let words = std::iter::once(c.get_program()).chain(c.get_args());
         *told.borrow_mut() = words.map(|w| w.to_string_lossy().into_owned()).collect();
         Some(Output {
@@ -29,7 +29,7 @@ fn asked(code: i32, out: &str, err: &str) -> (Result<Value, String>, Vec<String>
         })
     })));
     let got = child(PICK);
-    l7r_os::spawn::answering(was);
+    karo_os::spawn::answering(was);
     let command = seen.borrow().clone();
     (got, command)
 }
@@ -126,7 +126,7 @@ fn a_read_that_goes_on_failing_is_a_finding() {
         (f.kind, &f.evidence),
         (KIND, &json!({"reads": ["idle", "line"]}))
     );
-    let both = "idle (3 times, last signal: 9); line (3 times, last signal: 9) - by hand: scripts/gates/l7r-gate.sh lane watchdog ask idle";
+    let both = "idle (3 times, last signal: 9); line (3 times, last signal: 9) - by hand: scripts/gates/karo-gate.sh lane watchdog ask idle";
     assert!(f.line.contains(both), "{}", f.line);
     // said within the hour, then again; one that answers is no longer among them
     let log = [json!({"event": "wake", "t": 100.0, "found": [{"kind": KIND}]})];
@@ -147,7 +147,7 @@ fn shown(_: &std::path::Path) -> line::Shown {
 fn each_read_is_answered_and_any_other_is_an_error() {
     let t = told::repo("lane-watchdog-apart");
     let common = &t.path().join(".git");
-    let lane = l7r_text::names::lane_dir(common);
+    let lane = karo_text::names::lane_dir(common);
     std::fs::create_dir_all(&lane).unwrap();
     let (utc, sha) = ("2026-12-07T14:05:26Z", "e".repeat(40));
     let filed = json!({"utc": utc, "repair": "r9", "feature": "", "tasks": [], "kind": "integrate", "ejected": [sha], "batch": "lane-1", "why": "conflict"});
@@ -164,7 +164,7 @@ fn each_read_is_answered_and_any_other_is_an_error() {
     let open = answer(common, &none, &shown, UNHELD).unwrap();
     assert_eq!(open[0]["id"], "r9", "{open}");
     let item = json!({"note": "resume it", "when": "2026-12-01", "state": "open"});
-    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{item}\n")).unwrap();
+    std::fs::write(common.join(karo_lane::owed_due::FILE), format!("{item}\n")).unwrap();
     let due = answer(common, &none, &shown, DUE).unwrap();
     assert_eq!(due[0][0], 1, "{due}");
     let printed = cli(common, &none, &shown, IDLE);
@@ -184,7 +184,7 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
     let git = |args: &[&str]| {
         let mut c = Command::new("git");
         c.args(["-c", "user.name=t", "-c", "user.email=t@t"]);
-        let done = l7r_os::spawn::output(c.args(args).current_dir(t.path())).unwrap();
+        let done = karo_os::spawn::output(c.args(args).current_dir(t.path())).unwrap();
         assert!(done.status.success(), "{args:?}: {done:?}");
     };
     git(&["init", "-q"]);
@@ -192,7 +192,7 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
     git(&["update-ref", "refs/heads/develop", "HEAD"]);
     git(&["commit", "-q", "--allow-empty", "-m", "validated"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    let env = |n: &str| (n == l7r_lane::lane_wake::heartbeat::KNOB).then(|| "0.001".to_owned());
+    let env = |n: &str| (n == karo_lane::lane_wake::heartbeat::KNOB).then(|| "0.001".to_owned());
     let due = answer(&t.path().join(".git"), &env, &shown, HEARTBEAT).unwrap();
     let said = due[0].to_string();
     assert!(said.contains("staging 1 commit(s) ahead of develop"));
@@ -204,8 +204,8 @@ fn a_heartbeat_due_is_answered_with_its_fields() {
 fn the_count_of_the_turns_is_kept_by_a_child() {
     let t = told::repo("lane-watchdog-apart-turns");
     let common = &t.path().join(".git");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
-    let counts = l7r_text::names::lane_dir(common).join(crate::turns::FILE);
+    std::fs::create_dir_all(karo_text::names::lane_dir(common)).unwrap();
+    let counts = karo_text::names::lane_dir(common).join(crate::turns::FILE);
     assert_eq!(answer(common, &|_| None, &shown, TURNS), Ok(json!([])));
     assert!(!counts.exists());
     let of = t.path().join(".claude/projects/x");
@@ -233,7 +233,7 @@ fn the_count_of_the_turns_is_kept_by_a_child() {
 fn a_watch_makes_none_of_these_reads_itself() {
     let t = told::repo("lane-watchdog-apart-watch");
     let common = &t.path().join(".git");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(common)).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" | "LANE_DEAD_GRACE_S" => Some("0".to_owned()),
         "HOME" => Some(t.path().display().to_string()),

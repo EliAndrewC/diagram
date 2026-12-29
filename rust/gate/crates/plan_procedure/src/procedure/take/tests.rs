@@ -1,7 +1,7 @@
 // `make procedure-take` brings `staging`'s tip into the close-out's tree where it lacks the task's hand-in, the tree's uncommitted
 // edit kept, and names a commit carrying the task that `staging` lacks.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use super::super::tests::{ended, feature_at, git, repo, run, told};
@@ -139,7 +139,7 @@ fn procedure_take_says_a_tree_it_cannot_read() {
 fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
-    let own = l7r_records::procedure::close_out::title("375", "T06", "SOME_RULE");
+    let own = karo_records::procedure::close_out::title("375", "T06", "SOME_RULE");
     task_files(&dir, format!("- [ ] T06 a conversion\n- [ ] T07 {own}\n"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "base"]);
@@ -149,13 +149,13 @@ fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let other = root.join("b3");
     std::fs::create_dir_all(&other).unwrap();
     let said = |at: &Path, tasks: &[&str]| {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: at.to_path_buf(),
             feature: "375".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: "2026-12-21T06:00:00Z".to_owned(),
         };
-        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        karo_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
         run(&root, &["procedure-take", "375", "T06"])
     };
     for (at, tasks, want) in [

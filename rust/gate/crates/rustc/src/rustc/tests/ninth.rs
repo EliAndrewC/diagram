@@ -5,8 +5,8 @@ use std::fs::File;
 use std::path::Path;
 use std::time::Duration;
 
-use l7r_gate_memory::mem_limit::{write, FILE, USED};
-use l7r_os::tempdir::TempDir;
+use karo_gate_memory::mem_limit::{write, FILE, USED};
+use karo_os::tempdir::TempDir;
 
 use super::borrow::{none, Build};
 use super::pool::comes_to;
@@ -57,7 +57,7 @@ fn eight(dir: &Path) -> Vec<File> {
 
 // Polls `done` up to 5 s, a look each 5 ms.
 fn until(done: impl FnMut() -> bool) -> bool {
-    l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), done)
+    karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), done)
 }
 
 fn first(p: &Pool) -> Option<File> {

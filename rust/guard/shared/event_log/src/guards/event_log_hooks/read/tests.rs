@@ -14,7 +14,7 @@ fn evs(rows: &[Value]) -> Vec<Value> {
 
 #[test]
 fn a_log_reads_as_python_text_mode_reads_it() {
-    let d = l7r_os::tempdir::TempDir::new("guard-events-read");
+    let d = karo_os::tempdir::TempDir::new("guard-events-read");
     let p = d.join("log.jsonl");
     std::fs::write(
         &p,
@@ -156,7 +156,7 @@ fn a_put_back_passage_is_a_reversal() {
 // Asserts HOOK_EVENTS_LOGGED.report_reads_log.
 #[test]
 fn a_reader_is_handed_each_line_and_keeps_only_what_it_takes() {
-    let d = l7r_os::tempdir::TempDir::new("guard-events-pick");
+    let d = karo_os::tempdir::TempDir::new("guard-events-pick");
     let p = d.join("log.jsonl");
     std::fs::write(&p, b"{\"a\":1}\r\n\n {\"b\":2} \r{\"a\":3}").unwrap();
     let mut seen = Vec::new();

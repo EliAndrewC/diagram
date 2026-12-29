@@ -17,7 +17,7 @@ use std::sync::LazyLock;
 
 use crate::Reply;
 use fancy_regex::Regex;
-use l7r_gate_core::measure::time_kind;
+use karo_gate_core::measure::time_kind;
 
 mod across;
 mod again;
@@ -66,10 +66,10 @@ mod unwired;
 mod words;
 use cover::{covered_each, uncovered_each};
 use dead::dead_public;
+use karo_gate_rustc_base::{crates, rust_sources, rust_text, unit_tests_only};
 #[cfg(test)]
 use kept::{content_ids, relative, verdict_key};
 use kept::{kept_reads, undeclared, undeclared_refusal, Kept, Reads, Told, Verdict};
-use l7r_gate_rustc_base::{crates, rust_sources, rust_text, unit_tests_only};
 use manifests::{family, features, features_but, names_itself};
 use once::{Built, Part};
 use run::{
@@ -81,7 +81,7 @@ use words::{fix_for, parse, COMMANDS};
 // The name each run is recorded under for `make tool-yield` (`usage_log`).
 const USAGE_LOG_TOOL: &str = "rust_checks";
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0-9a-f]{16}E"));
@@ -90,7 +90,7 @@ static BUILD_HASH: LazyLock<Regex> = LazyLock::new(|| re(r"Cs[0-9A-Za-z]+_|17h[0
 pub struct World {
     // The tree, and the environment the checks read their variables from: the process's own in a run; in a test the one the test gives,
     // so that nothing a session exports reaches it.
-    root: l7r_text::env::Rooted,
+    root: karo_text::env::Rooted,
     target: PathBuf,
     cargo: String,
     path_dir: PathBuf,
@@ -115,7 +115,7 @@ pub struct World {
     // The small lane beside them, for a test build of one crate alone (`slot.rs`, `kept/alone.rs`).
     small: slot::Slots,
     // The critical slots beside them, for a build on the critical path alone (`slot/critical.rs`): none for a run not marked
-    // `L7R_BUILD_CRITICAL`.
+    // `KARO_BUILD_CRITICAL`.
     critical: slot::Slots,
     // A `test` run's filter words (`--only`, `make rust-test ONLY=`, `only.rs`), handed to each test binary. Such a run is kept as no
     // crate's green and its `test` Phase line is marked. Empty for every other run.
@@ -135,7 +135,7 @@ pub struct World {
     cover_next: bool,
     // What a `test --reaching` run read of the tree to pick its tests (`reaching.rs`), so that it reads it no second time.
     read: Option<Kept>,
-    // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`; `L7R_TESTS_TMPFS=0` turns it off).
+    // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`; `KARO_TESTS_TMPFS=0` turns it off).
     tmpfs: tmpfs::Tmpfs,
     // The compiler cache the trees share (`shared.rs`).
     shared: shared::Shared,
@@ -272,7 +272,7 @@ fn test_built(world: &World, cmd: &str, manifest: &Path, told: &Told) -> Ran {
     // counted (`phase::counted`): its JSON is read and taken out, so a failure still reads as cargo's
     words.extend(own(&[phase::JSON, run::TESTS]));
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = phase::opened(world, "build", &[manifest], began);
     // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)
     let (built, count) = phase::counted(stale::built(world, &args, manifest, told));
@@ -305,7 +305,7 @@ fn stepped(
             return built;
         }
     }
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = phase::step_of(cmd).map(|step| phase::opened(world, step, &[manifest], began));
     if cmd == "lint" {
         let (done, count) = lint::linted(world, manifest, inputs);
@@ -747,8 +747,8 @@ fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
 }
 
 fn world_here(make: String) -> World {
-    let began = l7r_event_log::guards::event_log_hooks::began();
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
+    let began = karo_event_log::guards::event_log_hooks::began();
+    let tree = std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, PathBuf::from);
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let name = tree
         .file_name()
@@ -757,7 +757,7 @@ fn world_here(make: String) -> World {
         .into_owned();
     let cargo_bin = home.join(".cargo/bin/cargo");
     let var = |k: &str| std::env::var(k).unwrap_or_default();
-    let root = l7r_text::env::Rooted::process(tree.clone());
+    let root = karo_text::env::Rooted::process(tree.clone());
     nice::at_start(&root, 0, &nice::to_stderr);
     let [slots, small, critical] = slot::critical::sets(&root, &home);
     let set = std::env::var("CARGO_TARGET_DIR").ok();
@@ -774,7 +774,7 @@ fn world_here(make: String) -> World {
         target_override: set,
         // Set by the make escape `FRESH=1 REASON="..."`, which records why, and by `make done FULL=1`, which has a logged path of its
         // own. A person asks for a fresh run through one of those, so that reuse is not turned off without a word.
-        no_reuse: !var("L7R_RUST_FRESH").is_empty(),
+        no_reuse: !var("KARO_RUST_FRESH").is_empty(),
         hamlet_features: var("HAMLET_FEATURES"),
         hamlet_bin: Some(var("HAMLET_BIN"))
             .filter(|b| !b.is_empty())
@@ -782,7 +782,7 @@ fn world_here(make: String) -> World {
         hamlet_dev: !var("HAMLET_DEV").is_empty(),
         hamlet_args: var("HAMLET_ARGS"),
         hamlet_spec: var("HAMLET_SPEC"),
-        cover_work: std::env::var_os("L7R_RUST_COVER_WORK").map(PathBuf::from),
+        cover_work: std::env::var_os("KARO_RUST_COVER_WORK").map(PathBuf::from),
         make,
         unsaid: phase::UNSAID,
         began,
@@ -844,7 +844,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times [--git] --crate DIR...\n       l7r-gate rust fn-length --base REV | --held | --all\n",
+                "usage: karo-gate rust {{{}}} [--crate DIR]... [--check]\n       karo-gate rust lint --fix --crate DIR...\n       karo-gate rust lint [--crate DIR]... [--own REV] --wide\n       karo-gate rust test --crate DIR... --only \"FILTER ...\"\n       karo-gate rust test [--crate DIR]... --own REV\n       karo-gate rust format --file PATH... [--check]\n       karo-gate rust test-times [--git] --crate DIR...\n       karo-gate rust fn-length --base REV | --held | --all\n",
                 COMMANDS.join(",")
             )),
             code: 2,
@@ -891,11 +891,11 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     }
 }
 
-// `l7r-gate rust <cmd> [--crate DIR]... [--check]`.
+// `karo-gate rust <cmd> [--crate DIR]... [--check]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let cmd = args.first().map_or("", String::as_str);
-    let tree = || std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
+    let tree = || std::env::var_os("KARO_GATE_TREE").map_or_else(crate::top, PathBuf::from);
     // the steps that compile nothing, and a light builder's tree, which compiles nothing (`light.rs`): no lock, no world
     if let Some(said) = light::unbuilt(&tree, cmd, args.get(1..).unwrap_or_default()) {
         return said;

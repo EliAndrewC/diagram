@@ -17,8 +17,8 @@ use std::time::Instant;
 
 use serde_json::Value;
 
-use l7r_gate_core::blobs;
-use l7r_os::tool::ask_git_private;
+use karo_gate_core::blobs;
+use karo_os::tool::ask_git_private;
 
 use crate::cohort::git as git_said;
 use crate::Reply;
@@ -77,7 +77,7 @@ pub fn tree(root: &Path) -> BTreeMap<String, String> {
     let listed = ask_git_private(Path::new("/"), &at, &["diff", "--name-only", "HEAD"]).out;
     let paths: Vec<String> = listed
         .lines()
-        .filter(|p| !p.is_empty() && !GATE_WRITES.contains(&&*l7r_text::settings_dir::named(p)))
+        .filter(|p| !p.is_empty() && !GATE_WRITES.contains(&&*karo_text::settings_dir::named(p)))
         .map(str::to_owned)
         .collect();
     if !paths.is_empty() {
@@ -105,7 +105,7 @@ pub fn tree_moved(
 }
 
 fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -117,7 +117,7 @@ fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
 
 // `FEATURE_RECORDS` as paths in the active feature's folder (`.tooling/feature.json`).
 fn active_records(root: &Path) -> BTreeSet<String> {
-    let parsed: Option<Value> = std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
+    let parsed: Option<Value> = std::fs::read_to_string(karo_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok());
     let dir = parsed
@@ -127,7 +127,7 @@ fn active_records(root: &Path) -> BTreeSet<String> {
     if dir.is_empty() {
         return BTreeSet::new();
     }
-    let dir = l7r_records::features::lookup::pointed(root, dir);
+    let dir = karo_records::features::lookup::pointed(root, dir);
     FEATURE_RECORDS
         .iter()
         .map(|n| format!("{dir}/{n}"))
@@ -139,21 +139,21 @@ type Change = (String, Option<Vec<u8>>, Option<Vec<u8>>);
 
 // Whether `path` is a file of rulings and nothing else. A task's own file, which the spec lint reads, is none.
 fn is_rulings(path: &str) -> bool {
-    path.ends_with(".jsonl") && l7r_records::features::rulings::is_place(path)
+    path.ends_with(".jsonl") && karo_records::features::rulings::is_place(path)
 }
 
 // Whether `path` is one of [`RECORDS`] or a procedure section's kept words, beside its snapshot, which the project's settings name.
 fn is_record(path: &str) -> bool {
-    RECORDS.contains(&path) || l7r_project::here().file("section-words") == Some(path)
+    RECORDS.contains(&path) || karo_project::here().file("section-words") == Some(path)
 }
 
 // Is a change one the gate does not see, on its path and bytes alone?
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
     old == new
-        || is_record(&l7r_text::logs_dir::today(path))
+        || is_record(&karo_text::logs_dir::today(path))
         // the review ledger's month files
-        || l7r_records::ledger::folder::is_ledger(path)
+        || karo_records::ledger::folder::is_ledger(path)
         || active.contains(path)
         // a file of the active feature's rulings, a record as its tasks.md is
         || (is_rulings(path)
@@ -379,7 +379,7 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
     }
     // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.asked_before_main
     let check = |on: &Path| {
-        let mut c = l7r_os::kept_build::start(root);
+        let mut c = karo_os::kept_build::start(root);
         c.args(["check", "research-pointers"])
             .arg(on)
             .current_dir(root);
@@ -390,7 +390,7 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
     let mut pointers = check(root);
     let mut record = make(tools, root, &["record", "CHECK=1"]);
     // the wait for one of the record's places ends (511 T93): a landing's preflight waits with the lane held
-    record.env("L7R_RECORD_PLACES_MOST", RECORD_WAIT_S);
+    record.env("KARO_RECORD_PLACES_MOST", RECORD_WAIT_S);
     for (cmd, what) in [
         (&mut record, "the record does not build"),
         (
@@ -468,7 +468,7 @@ pub fn run(a: &Asked, tools: &Tools, say: &mut dyn std::io::Write) -> i32 {
     code
 }
 
-// `l7r-gate preflight ...`. It writes straight to stdout and not into the `Reply`, so that its lines and `make quick`'s are seen while the
+// `karo-gate preflight ...`. It writes straight to stdout and not into the `Reply`, so that its lines and `make quick`'s are seen while the
 // phase runs.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {

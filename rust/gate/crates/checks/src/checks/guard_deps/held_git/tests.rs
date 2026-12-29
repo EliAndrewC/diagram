@@ -9,34 +9,34 @@ use super::lines;
 fn a_library_s_dependency_is_found_and_a_test_s_is_passed() {
     for (text, want) in [
         (
-            "[dependencies]\nl7r_held_git = { path = \"../held_git\", optional = true }\n",
+            "[dependencies]\nkaro_held_git = { path = \"../held_git\", optional = true }\n",
             vec![2],
         ),
         (
-            "[dependencies.git]\npath = \"../held_git\"\npackage = \"l7r-held-git\"\n",
+            "[dependencies.git]\npath = \"../held_git\"\npackage = \"karo-held-git\"\n",
             vec![3],
         ),
         (
-            "[build-dependencies]\nl7r_held_git.path = \"../held_git\"\n",
+            "[build-dependencies]\nkaro_held_git.path = \"../held_git\"\n",
             vec![2],
         ),
         (
-            "[target.'cfg(unix)'.dependencies]\nl7r_held_git.path = \"../held_git\"\n",
+            "[target.'cfg(unix)'.dependencies]\nkaro_held_git.path = \"../held_git\"\n",
             vec![2],
         ),
         (
-            "[dev-dependencies]\nl7r_held_git = { path = \"../held_git\" }\n",
+            "[dev-dependencies]\nkaro_held_git = { path = \"../held_git\" }\n",
             vec![],
         ),
         (
-            "[target.'cfg(unix)'.dev-dependencies]\nl7r_held_git.path = \"../held_git\"\n",
+            "[target.'cfg(unix)'.dev-dependencies]\nkaro_held_git.path = \"../held_git\"\n",
             vec![],
         ),
         (
-            "[dependencies]\nl7r_git_seam = { path = \"../git_seam\" }\n",
+            "[dependencies]\nkaro_git_seam = { path = \"../git_seam\" }\n",
             vec![],
         ),
-        ("[package]\nname = \"l7r_held_git\"\n", vec![]),
+        ("[package]\nname = \"karo_held_git\"\n", vec![]),
     ] {
         assert_eq!(lines(text), want, "{text}");
     }
@@ -46,25 +46,25 @@ fn a_library_s_dependency_is_found_and_a_test_s_is_passed() {
 // Asserts CRATE_SPLIT_BY_ITS_USERS.answers_named_by_tests.
 #[test]
 fn a_tree_is_refused_by_its_line_and_told_the_seam() {
-    let dir = l7r_os::tempdir::TempDir::new("held-git-deps");
+    let dir = karo_os::tempdir::TempDir::new("held-git-deps");
     let at = dir.path().join("rust/os");
     std::fs::create_dir_all(&at).unwrap();
     let put = |text: &str| std::fs::write(at.join("Cargo.toml"), text).unwrap();
     let ask = || cli(&[], dir.path());
-    put("[dev-dependencies]\nl7r_held_git = { path = \"../held_git\" }\n");
+    put("[dev-dependencies]\nkaro_held_git = { path = \"../held_git\" }\n");
     let said = ask();
     assert_eq!(said.code, 0);
     assert!(said
         .stdout
-        .contains("no library on l7r_held_git (1 manifests read)"));
-    put("[dependencies]\nl7r_held_git = { path = \"../held_git\" }\n");
+        .contains("no library on karo_held_git (1 manifests read)"));
+    put("[dependencies]\nkaro_held_git = { path = \"../held_git\" }\n");
     let said = ask();
     assert_ne!(said.code, 0);
-    let want = "guard-deps: rust/os/Cargo.toml:2: a library names l7r_held_git";
-    assert!(said.stderr.starts_with(want) && said.stderr.contains("name l7r_git_seam here"));
-    put("[dependencies]\nl7r_held_git.path = \"../held_git\"\nl7r_guard.path = \"../guard\"\n");
+    let want = "guard-deps: rust/os/Cargo.toml:2: a library names karo_held_git";
+    assert!(said.stderr.starts_with(want) && said.stderr.contains("name karo_git_seam here"));
+    put("[dependencies]\nkaro_held_git.path = \"../held_git\"\nkaro_guard.path = \"../guard\"\n");
     let said = ask();
     assert!(
-        said.stderr.starts_with(want) && said.stderr.contains("names l7r_guard as a dependency")
+        said.stderr.starts_with(want) && said.stderr.contains("names karo_guard as a dependency")
     );
 }

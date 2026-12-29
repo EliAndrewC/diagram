@@ -10,7 +10,7 @@ the project's own; a headless session, which loads no root `CLAUDE.md`, has it i
 <!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
 - A feature, a task or a file in a feature is written by number, `F498`, `F498.T09`, `F498/spec.md`, a standalone task by its id, `S118`,
   never by its path, in a handoff and a brief too, even where the text you copy has the path: they move between folders, and the landing refuses a
-  new path. `scripts/gates/l7r-gate.sh find F498/spec.md` prints the path to open; a file not made yet goes in the folder `find F498` prints.
+  new path. `scripts/gates/karo-gate.sh find F498/spec.md` prints the path to open; a file not made yet goes in the folder `find F498` prints.
 
 ## Git and the tree
 

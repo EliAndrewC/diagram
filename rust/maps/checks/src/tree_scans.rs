@@ -1,9 +1,9 @@
-// `check tree-scans [ROOT]`: the rules of the maps' and the record's text that only a read of the whole tree can ask. `l7r-gate check
+// `check tree-scans [ROOT]`: the rules of the maps' and the record's text that only a read of the whole tree can ask. `karo-gate check
 // tree-scans`, a step of `make static`, starts it beside the tools' own and answers with both. A new one is a function and a row here.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_tree::scans::{run, told, Scan};
+use karo_gate_tree::scans::{run, told, Scan};
 
 use crate::Outcome;
 

@@ -5,7 +5,7 @@ use super::left_rest::handed_in;
 use super::on_main::{commit, done, git};
 use super::*;
 use crate::builder_queue::policy::queued::queued;
-use l7r_lane::lane_wake::Reading;
+use karo_lane::lane_wake::Reading;
 
 const RULINGS: &str = "specs/open/features/462-efficiency-backlog/arbiter.jsonl";
 
@@ -57,7 +57,7 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
     let tasks = clone.join("specs/open/features/462-efficiency-backlog");
     list(&clone, &["462 T01", "462 T02"], &[]);
     for (time, queued) in [("2999-01-01T00:00Z", 0), ("2026-01-01T00:00Z", 2)] {
-        l7r_os::testkit::tasks::add(&tasks, format!("- [ ] T01 (waits: {time}) first\n"));
+        karo_os::testkit::tasks::add(&tasks, format!("- [ ] T01 (waits: {time}) first\n"));
         assert_eq!(now(&clone).len(), queued, "{time}");
     }
 }
@@ -86,7 +86,7 @@ fn a_task_something_holds_or_no_builder_takes_is_not_queued() {
     );
     let all: Vec<String> = (1..=11).map(|n| format!("462 T{n:02}")).collect();
     let all: Vec<&str> = all.iter().map(String::as_str).collect();
-    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let lane = clone.join(".git/karo-lane/lane.jsonl");
     let open = "{\"event\": \"batch\", \"batch\": \"lane-5\", \"changes\": []}\n";
     put(&lane, open);
     list(
@@ -111,7 +111,7 @@ fn work_handed_in_is_queued_no_more_and_clears_a_wait_with_its_rests() {
             ("T80", "462 T80: lost\n"),
         ],
     );
-    git(&clone, &["update-ref", "refs/l7r/done/462-T60", "HEAD"]);
+    git(&clone, &["update-ref", "refs/karo/done/462-T60", "HEAD"]);
     let all = [
         "462 T06", "462 T27", "462 T28", "462 T60", "462 T61", "462 T70", "461 T82",
     ];
@@ -152,7 +152,7 @@ fn work_handed_in_is_queued_no_more_and_clears_a_wait_with_its_rests() {
 #[test]
 fn a_feature_staging_alone_holds_is_read_there() {
     let (_dir, clone) = handed_in("queued-staged", "- [ ] T01 one\n", &[]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/9002-new"),
         "- [ ] T01 new\n- [ ] T02 after T01\n",
     );
@@ -267,7 +267,7 @@ fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
         &[],
     );
     put(
-        &clone.join(".git/l7r-lane/repairs.jsonl"),
+        &clone.join(".git/karo-lane/repairs.jsonl"),
         "{\"repair\": \"r1\", \"feature\": \"462-efficiency-backlog\", \"tasks\": [\"T05\"], \"kind\": \"fix\", \"batch\": \"462-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"a.log\"}\n",
     );
     let r = ranked(&clone, "");
@@ -280,7 +280,7 @@ fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
         ["461 T82", "462 T01", "462 T03", "462 T04", "462 T05"]
     );
     // 461 T82 the world's [bugfix] task, ranked first. T01 held off as too early: passed over, and T02 still waits on it
-    let log = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = clone.join(".git/karo-lane/lane.jsonl");
     let had = std::fs::read_to_string(&log).unwrap();
     put(
         &log,
@@ -297,7 +297,7 @@ fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
 fn the_queued_count_under_designated_work_is_its_members_that_wait_for_a_builder() {
     use super::designated::{designate, tasks, UTC};
     use crate::builder_queue::policy::{count, kept};
-    use l7r_lane::pool_hold::{self, designated::change};
+    use karo_lane::pool_hold::{self, designated::change};
     let (_dir, clone) = world("designated-queued", "");
     let git = clone.join(".git");
     tasks(&clone, "470-dep", "- [ ] T1 first\n- [ ] T2 after T1\n- [ ] T3 held\n- [ ] T4 after T3\n- [ ] T5 [perf] unrelated\n- [x] T6 done\n");
@@ -306,7 +306,7 @@ fn the_queued_count_under_designated_work_is_its_members_that_wait_for_a_builder
         "480-other",
         "- [ ] T1 a last one\n- [ ] T2 unrelated\n",
     );
-    let read = || l7r_lane::lane_wake::Reading::new(git.clone());
+    let read = || karo_lane::lane_wake::Reading::new(git.clone());
     let all = count::queued(&clone, &read());
     let why = ("the GM's go", UTC);
     pool_hold::set_until(&git, &["470 T3".to_owned()], why, None).unwrap();

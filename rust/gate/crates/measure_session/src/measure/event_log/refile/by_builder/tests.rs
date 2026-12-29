@@ -4,7 +4,7 @@
 // reading names another feature, and a session with no `subagents` directory. A dry run writes nothing, a second run changes nothing, and
 // the plain re-file (no `--by-builder`) re-tasks none.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
@@ -108,12 +108,12 @@ fn run(d: &Path, extra: &[&str]) -> crate::Reply {
     let projects = d.join("projects").display().to_string();
     let mut a = vec!["--root", &root, "--dir", &dir, "--projects", &projects];
     a.extend_from_slice(extra);
-    super::super::cli_in(&args(&a), l7r_text::env::Rooted::with(".", &[]).reader())
+    super::super::cli_in(&args(&a), karo_text::env::Rooted::with(".", &[]).reader())
 }
 
 #[test]
 fn a_builders_lines_on_the_mark_go_to_its_readings_task_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-by-builder");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-by-builder");
     let log = world(&d);
     // the plain re-file re-tasks nothing within a log
     let plain = run(&d, &["--dry-run"]);

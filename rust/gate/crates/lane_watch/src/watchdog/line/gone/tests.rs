@@ -2,10 +2,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::pool_hold::{named, run};
-use l7r_text::names::STAGING;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::pool_hold::{named, run};
+use karo_text::names::STAGING;
 use serde_json::json;
 
 use super::{fate, swept, Fate, EVERY_S, FILE, GONE};
@@ -21,8 +21,8 @@ fn own(id: &str) -> String {
 fn world(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     let root = dir.path();
-    l7r_gate_core::ci::fixtures::tasks(root, "specs/open/features/9001-x", &["T01 a"]);
-    l7r_gate_core::ci::fixtures::tasks_done(root, "specs/open/features/9001-x", &["T02 b"]);
+    karo_gate_core::ci::fixtures::tasks(root, "specs/open/features/9001-x", &["T01 a"]);
+    karo_gate_core::ci::fixtures::tasks_done(root, "specs/open/features/9001-x", &["T02 b"]);
     put(root, "specs/open/features/9001-x/spec.md", "# X\n");
     put(root, &format!("{HOME}/S1.md"), &own("S1"));
     put(root, "specs/closed/standalone-tasks/S2.md", &own("S2"));
@@ -32,7 +32,7 @@ fn world(tag: &str) -> (Told, PathBuf) {
     let tip = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &tip]);
     let common = root.join(".git");
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
     (dir, common)
 }
 
@@ -70,13 +70,13 @@ fn a_name_is_open_moved_closed_or_nowhere_and_a_tree_or_a_ref_that_holds_its_box
     );
     on_ref(
         root,
-        "refs/l7r/hand-in/x",
+        "refs/karo/hand-in/x",
         "specs/open/features/9001-x/tasks/F9001.T05.md",
         &own("F9001.T05"),
     );
     on_ref(
         root,
-        "refs/l7r/keep/y",
+        "refs/karo/keep/y",
         &format!("{HOME}/S3.md"),
         &own("S3"),
     );
@@ -93,7 +93,7 @@ fn a_name_is_open_moved_closed_or_nowhere_and_a_tree_or_a_ref_that_holds_its_box
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn a_repository_that_cannot_be_read_takes_no_name_for_gone() {
-    let nowhere = l7r_os::tempdir::TempDir::new("priority-unread");
+    let nowhere = karo_os::tempdir::TempDir::new("priority-unread");
     assert_eq!(fate(&nowhere.path().join(".git"), "9001 T01"), Fate::Stands);
     assert!(super::on_refs(nowhere.path(), "9001", "T01"));
 }
@@ -124,7 +124,7 @@ fn a_look_keeps_the_list_true_and_a_lost_mark_is_told_before_it_goes() {
         named::set(&common, name, words, UTC).unwrap();
     }
     // a hold gives the ranking a reason to leave a name out, and the name is looked up all the same
-    l7r_lane::pool_hold::set(&common, &["standalone S3".to_owned()], "later", UTC).unwrap();
+    karo_lane::pool_hold::set(&common, &["standalone S3".to_owned()], "later", UTC).unwrap();
     let marks = || -> Vec<String> { named::read(&common).into_iter().map(|m| m.name).collect() };
     let list = || run::standing_priority(&common);
     assert_eq!(sweep(&[], EVERY_S - 1.0).0, Vec::<String>::new());
@@ -175,6 +175,6 @@ fn a_list_that_cannot_be_written_is_told_as_unchanged() {
     assert_eq!(swept(&common, &[], 0.0, UTC).0, Vec::<String>::new());
     assert_eq!(run::standing_priority(&common), ["9001 T03"]);
     // a look's own file that does not parse is read as none made
-    std::fs::write(l7r_text::names::lane_dir(&common).join(FILE), "{").unwrap();
+    std::fs::write(karo_text::names::lane_dir(&common).join(FILE), "{").unwrap();
     assert_eq!(swept(&common, &[], 0.0, UTC).0, Vec::<String>::new());
 }

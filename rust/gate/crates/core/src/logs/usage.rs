@@ -1,18 +1,18 @@
-// The shell's door to the tool-usage log and the escape reason floor: `l7r-gate log usage`, `l7r-gate log goals` and `l7r-gate
-// escape reason-ok`, each over the guard's one implementation (`l7r_base::usage`, `l7r_base::escape`), since the guard crate
+// The shell's door to the tool-usage log and the escape reason floor: `karo-gate log usage`, `karo-gate log goals` and `karo-gate
+// escape reason-ok`, each over the guard's one implementation (`karo_base::usage`, `karo_base::escape`), since the guard crate
 // cannot build on the gate and the shell cannot reach the guard's functions but by a command.
 
 use std::io::Read;
 use std::path::Path;
 
-use l7r_base::escape;
-use l7r_base::usage;
-use l7r_text::py_text;
+use karo_base::escape;
+use karo_base::usage;
+use karo_text::py_text;
 
 use crate::Reply;
 
 const KINDS: [&str; 4] = ["step", "check", "hook", "target"];
-const USAGE: &str = "usage: l7r-gate log usage --tool <name> --kind {step,check,hook,target} --outcome OUTCOME [--root ROOT]";
+const USAGE: &str = "usage: karo-gate log usage --tool <name> --kind {step,check,hook,target} --outcome OUTCOME [--root ROOT]";
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -26,7 +26,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 fn refused(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("l7r-gate log usage: error: {why}\n"),
+        format!("karo-gate log usage: error: {why}\n"),
         2,
     )
 }
@@ -145,13 +145,13 @@ fn surrogate_escaped(raw: &[u8]) -> String {
 }
 
 // PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
-// `l7r-gate escape reason-ok`: exit 0 when stdin, stripped as Python strips, clears the reason floor, else 1; a stdin that
+// `karo-gate escape reason-ok`: exit 0 when stdin, stripped as Python strips, clears the reason floor, else 1; a stdin that
 // cannot be read is 1 too.
 pub fn escape_cli(args: &[String], stdin: &mut dyn Read) -> Reply {
     if args.first().map(String::as_str) != Some("reason-ok") {
         return reply(
             String::new(),
-            "usage: l7r-gate escape reason-ok   (the reason on stdin)\n".to_owned(),
+            "usage: karo-gate escape reason-ok   (the reason on stdin)\n".to_owned(),
             2,
         );
     }
@@ -159,7 +159,7 @@ pub fn escape_cli(args: &[String], stdin: &mut dyn Read) -> Reply {
     if let Err(e) = stdin.read_to_end(&mut raw) {
         return reply(
             String::new(),
-            format!("l7r-gate escape reason-ok: stdin: {e}\n"),
+            format!("karo-gate escape reason-ok: stdin: {e}\n"),
             1,
         );
     }

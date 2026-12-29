@@ -196,16 +196,16 @@ sed -i 's/| `gizmo` | sonnet | high |/| `gizmo` | opus | high |/' "$FIX/specs/op
 # GUARD_EDIT_OK: S1430 - a dropped word alone no longer refuses, so this case tells it and the refusal's own case is a criterion
 # A builder's tree asks develop's kept gate, which may be older than the guard here, so a stand-in gives the search's answers: the number
 # of candidates and of criteria, then the list. The search's own tests hold that it prints them so (stale_terms/tests.rs).
-answers() { mkdir -p "$T/$1/tool"; printf '#!/bin/bash\nprintf "%%s\\n" "%s" "%s"\n' "$2" "$3" | tee "$T/$1/tool/l7r-gate" > "$T/$1/tool/l7r-gate-rest"; chmod +x "$T/$1/tool/"*; }
+answers() { mkdir -p "$T/$1/tool"; printf '#!/bin/bash\nprintf "%%s\\n" "%s" "%s"\n' "$2" "$3" | tee "$T/$1/tool/karo-gate" > "$T/$1/tool/karo-gate-rest"; chmod +x "$T/$1/tool/"*; }
 answers told "1 0" "spec.md:9 gizmo still with sonnet"
 answers held "1 1" "spec.md:11 SC-009 cites FR-009"
-out=$(L7R_GATE_TARGET="$T/told" L7R_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
+out=$(KARO_GATE_TARGET="$T/told" KARO_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
 said=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext')
 [ "$(rc)" -eq 0 ] && [[ $said == *"has 1 line(s) that may still carry an old value"*"make stale-terms F=301 AGAINST="* ]] && ok "the table moved to opus and FR-009 still says Sonnet: the round goes out and is told" || no "a dropped word was not told" "(rc=$(rc) ${said:0:200})"
 logged mode-3-preamble-stale-told && ok "...recorded under a word of its own" || no "the told round was not recorded"
 sed -i 's/runs on Sonnet at high effort/runs on Opus at low effort/' "$FIX/specs/open/features/301-fixture/spec.md"
 before=$(state 301-fixture)
-out=$(L7R_GATE_TARGET="$T/held" L7R_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
+out=$(KARO_GATE_TARGET="$T/held" KARO_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
 [ "$(rc)" -eq 2 ] && [ -z "$out" ] && ok "FR-009 is rewritten and SC-009 still says high effort: the dispatch is REFUSED" || no "a criterion left behind was dispatched to a reviewer" "(rc=$(rc))"
 grep -q 'spec.md:[0-9]' "$T/err" && grep -q 'SC-009' "$T/err" && grep -q 'FR-009' "$T/err" && ok "...naming the line, the criterion and the requirement" || no "the refusal does not name the candidate"
 grep -q 'STALE_TERMS_OK' "$T/err" && grep -q 'then dispatch again' "$T/err" && ok "...and both ways on" || no "the refusal does not say what to do"
@@ -222,11 +222,11 @@ out=$(agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
 # GUARD_EDIT_OK: 526 T57 - a new case for the notice the guard gained (a search that did not run is said)
 echo "11. the search itself fails: the round goes out, and its dispatch says it was not searched"
 # Asserts STALE_TERMS_SEARCHED.searched_before_sent.
-# the real launcher runs the build it finds under L7R_GATE_TARGET, so one that refuses its arguments stands in for the gate
+# the real launcher runs the build it finds under KARO_GATE_TARGET, so one that refuses its arguments stands in for the gate
 mkdir -p "$T/broken/tool"
-printf '#!/bin/bash\necho "stale-terms: usage" >&2\nexit 2\n' | tee "$T/broken/tool/l7r-gate" > "$T/broken/tool/l7r-gate-rest"
+printf '#!/bin/bash\necho "stale-terms: usage" >&2\nexit 2\n' | tee "$T/broken/tool/karo-gate" > "$T/broken/tool/karo-gate-rest"
 chmod +x "$T/broken/tool/"*
-out=$(L7R_GATE_TARGET="$T/broken" L7R_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
+out=$(KARO_GATE_TARGET="$T/broken" KARO_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
 [ "$(rc)" -eq 0 ] && [ "$(printf '%s' "$out" | type_of 2>/dev/null)" = "spec-fidelity-verify" ] && ok "the round is rewritten and routed as ever" || no "a failed search held the round" "(rc=$(rc))"
 said=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext')
 [[ $said == *"NOT searched"*"exit 2: stale-terms: usage"*"make stale-terms F=301 AGAINST="* ]] && ok "...told that it was not searched, why, and the command by hand" || no "the failed search went out unsaid" "(${said:0:200})"
@@ -302,8 +302,8 @@ echo "11. a plan review's round after two that blocked waits for the round arbit
 PC="$T/plan-clone"; mkdir -p "$PC/specs/open/features/385-x" "$PC/.tooling"; git -C "$PC" init -q 2>/dev/null
 printf -- '- [ ] T14 the work\n' > "$PC/specs/open/features/385-x/tasks.md" && task_files "$PC/specs/open/features/385-x"
 printf '{"feature_directory": "specs/open/features/385-x"}' > "$PC/.tooling/feature.json"
-mkdir -p "$PC/.git/l7r-plan-reviews"
-planned() { jq -nc '{"block_reviews": [range($ARGS.positional[0]|tonumber) | {"verdict": "BLOCKED", "blocks": ["### T14 Decisions"]}]}' --args -- "$1" > "$PC/.git/l7r-plan-reviews/385-x.json"; }
+mkdir -p "$PC/.git/karo-plan-reviews"
+planned() { jq -nc '{"block_reviews": [range($ARGS.positional[0]|tonumber) | {"verdict": "BLOCKED", "blocks": ["### T14 Decisions"]}]}' --args -- "$1" > "$PC/.git/karo-plan-reviews/385-x.json"; }
 pagent() { jq -nc '{"session_id":"t-rr-plan","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$PC" | ( cd "$PC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
 planned 1; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 0 ] && ok "round 2 passes" || no "round 2 was held" "(rc=$(rc))"
@@ -316,7 +316,7 @@ out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 0 ] && ok "a continue lifts the cap by one round" || no "the continue did not lift it" "(rc=$(rc))"
 # a section put back to a text already judged goes to the arbiter whatever was ruled on it (S132)
 # Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
-jq -nc '{"block_reviews": [("a", "b", "a") | {"verdict": "CLEAR", "blocks": ["### T14 Decisions"], "text_sha256": .}]}' > "$PC/.git/l7r-plan-reviews/385-x.json"
+jq -nc '{"block_reviews": [("a", "b", "a") | {"verdict": "CLEAR", "blocks": ["### T14 Decisions"], "text_sha256": .}]}' > "$PC/.git/karo-plan-reviews/385-x.json"
 out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 4 of T14's plan review, its text back to one an earlier round judged" "$T/err" && ok "round 4 of a section put back to a judged text is refused" || no "round 4 of a section put back was not held" "(rc=$(rc)) $(head -2 "$T/err")"
 planned 4
@@ -326,7 +326,7 @@ rm "$PC/.tooling/feature.json"; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)"
 # 451 T240: 449 T432's sequence through the REAL recorder - `make decide`'s section review records by TASK=, which wrote no
 # block_reviews row for a BLOCKED verdict, so two BLOCKED rounds counted none and the third dispatch went unheld
 echo "12. a section review's two BLOCKED verdicts, recorded by the plan tool, hold its third dispatch"
-GATE="$HERE/../../scripts/gates/l7r-gate.sh"
+GATE="$HERE/../../scripts/gates/karo-gate.sh"
 SC="$T/section-clone"; mkdir -p "$SC/specs/open/features/386-y" "$SC/specs/open/features/387-z" "$SC/.tooling"; git -C "$SC" init -q 2>/dev/null
 printf '# plan\n\n## T14 the toe\n\n- the wet toe on the fan (GUESS)\n\n## T15 the wells\n\n- a well\n' > "$SC/specs/open/features/386-y/plan.md"
 printf -- '- [ ] T14 the toe\n- [ ] T15 the wells\n' > "$SC/specs/open/features/386-y/tasks.md" && task_files "$SC/specs/open/features/386-y"
@@ -360,7 +360,7 @@ printf '%s\n' '{"trigger": "round:spec-fidelity|plan:386-y#T14@3", "kind": "roun
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "the arbiter's continue releases round 3" || no "the ruling did not release it" "(rc=$(rc)) $(head -2 "$T/err")"
 # the review of a process rule alone is held by its own rounds, under a trigger that the ruling above does not lift (S2017)
 # Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
-RREC="$SC/.git/l7r-plan-reviews/386-y.json"
+RREC="$SC/.git/karo-plan-reviews/386-y.json"
 jq -c '.rule_rounds = [("a", "b") | {"task": "T14", "by": "spec-fidelity", "answers_sha256": ., "blocked": ["Reasons"], "alone": true}]' "$RREC" > "$T/rrec" && cp "$T/rrec" "$RREC"
 sagent "${SECTION/a decision preflight, feature 375 FR-003a/its process rule alone, 529 FR-010}"
 [ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 3 of the review of T14's process rule" "$T/err" && grep -q 'plan:386-y#T14-rule@3' "$T/err" && ok "the third review of a rule alone is refused, under its own trigger" || no "the third review of a rule alone was not held" "(rc=$(rc)) $(head -2 "$T/err")"

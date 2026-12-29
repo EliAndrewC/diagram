@@ -22,10 +22,10 @@ reads (a decision's directory, not research pages) and its verdicts differ (FR-0
 
 ## Read the BUNDLE you are given, and nothing under the repository
 
-Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle KIND=process`, under `/tmp/l7r-check/`). **Read it
+Your dispatch names a bundle's `MANIFEST.md` (made by `make claims-bundle KIND=process`, under `/tmp/karo-check/`). **Read it
 once: it holds every unit's source with its line numbers and its claims (each KEY, its citation line, what it cites, why it is
 owed, its last verdict), and each cited decision's `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout), and
-its `ident.json`, under `idents/<IDENT>/` beside it. Read each cited decision once, and an `old/` directory the MANIFEST names before it.** Do not open a file under `/diagram`: an agent that reads a file there is handed every `CLAUDE.md` above it.
+its `ident.json`, under `idents/<IDENT>/` beside it. Read each cited decision once, and an `old/` directory the MANIFEST names before it.** Do not open a file under `/karo`: an agent that reads a file there is handed every `CLAUDE.md` above it.
 If your dispatch names no bundle, say so on your first line and stop.
 
 ## The citation you are reading

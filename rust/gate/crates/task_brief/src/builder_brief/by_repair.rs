@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::repairs;
+use karo_queue::builder_queue::repairs;
 
 use crate::builder_tree;
 

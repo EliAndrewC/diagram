@@ -4,7 +4,7 @@
 use super::super::bare::{bare, ID};
 use super::*;
 
-const LINE: &str = "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158).";
+const LINE: &str = "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (KARO_DISK_FLOOR_GB, a GUESS knob; 451 T158).";
 
 // Asserts FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red.
 // Asserts GATE_ASKS_FREE_DISK.runner_frees_or_stops.

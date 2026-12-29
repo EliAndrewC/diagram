@@ -20,9 +20,9 @@ use serde_json::json;
 
 use crate::log;
 
-// The `move` lines by which a batch is parked and taken up, and their reading, stand in `l7r_gate_lane_base`, because `make
+// The `move` lines by which a batch is parked and taken up, and their reading, stand in `karo_gate_lane_base`, because `make
 // lane-wait` reads them too.
-pub use l7r_gate_lane_base::lines::{parked_in, PARKED, UNPARKED};
+pub use karo_gate_lane_base::lines::{parked_in, PARKED, UNPARKED};
 // The `why` of the `owed` line [`park`] writes for an error that no `owed` line has said.
 pub const WHY: &str = "parked";
 // The request file that `make lane-start` leaves for a live runner with a parked batch, in the lane's directory.
@@ -41,7 +41,7 @@ pub fn resume_path(common: &Path) -> PathBuf {
 // Whether the runner of `common` parks a failed step and lives on: it does where it starts the run list's builders.
 #[must_use]
 pub fn parks(common: &Path) -> bool {
-    l7r_lane::tiers::run_dispatches(common)
+    karo_lane::tiers::run_dispatches(common)
 }
 
 // Parks the batch on error `e`: the [`PARKED`] line of the runner `pid`, and an `owed` line where none says `e` already. It returns
@@ -51,7 +51,7 @@ pub fn parks(common: &Path) -> bool {
 //
 // A line that could not be written.
 pub fn park(common: &Path, pid: u32, e: &str, heads: String) -> Result<String, String> {
-    let at = l7r_gate_core::record::repo::utc_now();
+    let at = karo_gate_core::record::repo::utc_now();
     let said = log::read(common)
         .iter()
         .any(|l| l["event"] == "owed" && l["line"].as_str() == Some(e));
@@ -94,7 +94,7 @@ pub fn unpark(
     };
     log::append(
         common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         "move",
         &json!({"move": UNPARKED, "pid": pid, "why": why}),
     )?;

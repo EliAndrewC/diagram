@@ -16,7 +16,7 @@ const ID: &str = "877e6b34-2338-441b-b5cf-7ab15374e157";
 // `handed`, and its tree keeping a first-tier green whose code stands.
 fn stopped(h: &Held, said: &str, handed: bool) -> PathBuf {
     std::fs::remove_file(&h.report).unwrap();
-    let dir = h.common.join("l7r-handoffs");
+    let dir = h.common.join("karo-handoffs");
     std::fs::create_dir_all(&dir).unwrap();
     let handoff = dir.join(format!("{ID}.md"));
     if handed {
@@ -49,7 +49,7 @@ fn told(h: &Held) -> String {
 #[test]
 fn the_handoff_its_final_message_ends_with_is_named_and_the_hand_in_is_not() {
     let h = held("t66-named", "unread");
-    let said = "STATE: 477 T16; STOP POINT NOT met: the context cap stopped me with one call site owed\nFOR THE SESSION: see /x/l7r-handoffs/gone.md\nREPORT: `HANDOFF`.\n";
+    let said = "STATE: 477 T16; STOP POINT NOT met: the context cap stopped me with one call site owed\nFOR THE SESSION: see /x/karo-handoffs/gone.md\nREPORT: `HANDOFF`.\n";
     let handoff = stopped(&h, said, true);
     let text = told(&h);
     let want = format!("read its handoff {} first", handoff.display());

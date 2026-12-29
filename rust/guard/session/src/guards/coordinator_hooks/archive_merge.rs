@@ -7,12 +7,12 @@
 
 use std::path::Path;
 
-use l7r_text::layout::own_git_dir;
+use karo_text::layout::own_git_dir;
 
 // The feature directory a clone path `rel` (as `held_edit` names it) is the archive of or lies in: `specs/open/features/<feature>/archive`
 // itself, since a git write naming the directory writes every part under it, or `specs/open/features/<feature>/archive/<...>`.
 fn feature_of(rel: &str) -> Option<&str> {
-    let (dir, file) = l7r_records::features::spec_dir::feature_of(rel)?;
+    let (dir, file) = karo_records::features::spec_dir::feature_of(rel)?;
     (file.split('/').next() == Some("archive")).then_some(dir)
 }
 

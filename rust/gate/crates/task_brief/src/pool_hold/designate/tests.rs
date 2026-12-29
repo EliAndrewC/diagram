@@ -1,9 +1,9 @@
 // `make designate`: the set named, changed, listed and ended; the GM's words lifting a hold, a pause left standing, and a run list never
 // beside it.
 
-use l7r_gate_core::ci::fixtures::{put, task_files};
-use l7r_lane::pool_hold::{self, designated};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{put, task_files};
+use karo_lane::pool_hold::{self, designated};
+use karo_os::tempdir::TempDir;
 
 use super::{run, Words};
 use crate::told::layout_world;
@@ -309,16 +309,16 @@ fn a_task_under_way_finishes_until_it_is_dropped_by_name() {
     let (_dir, root) = world("designate-finishing");
     let common = common_of(&root);
     ask(&root, &work("9001"));
-    let b1 = l7r_text::builder_pool::Tree {
+    let b1 = karo_text::builder_pool::Tree {
         tree: root.join("b1"),
         feature: "9001".to_owned(),
         tasks: vec!["T05".to_owned()],
         since: UTC.to_owned(),
     };
     // beside the coordinator's own entry, by which the clone is found
-    let mut trees = l7r_text::builder_pool::read_all(&common);
+    let mut trees = karo_text::builder_pool::read_all(&common);
     trees.push(b1);
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    karo_text::builder_pool::write(&common, &trees).unwrap();
     let drop = |names: &str| Words {
         drop: names.to_owned(),
         ..Words::default()

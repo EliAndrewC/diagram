@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use super::commits;
 use crate::claims::tests::fixture;
-use l7r_gate_core::ci::fixtures::{commit_all, put};
+use karo_gate_core::ci::fixtures::{commit_all, put};
 
 fn subjects(root: &Path) -> Vec<String> {
     let mut all: Vec<String> = commits(root).iter().map(|(_, s)| s.clone()).collect();
@@ -14,7 +14,7 @@ fn subjects(root: &Path) -> Vec<String> {
 
 fn git(root: &Path, args: &[&str]) {
     let mut git = std::process::Command::new("git");
-    let done = l7r_os::spawn::output(git.arg("-C").arg(root).args(args)).unwrap();
+    let done = karo_os::spawn::output(git.arg("-C").arg(root).args(args)).unwrap();
     assert!(done.status.success(), "{args:?}");
 }
 
@@ -30,9 +30,9 @@ fn a_history_is_walked_once_and_another_commits_told_from_it() {
     commit_all(&root, "500: on one alone");
 
     let asked = Rc::new(RefCell::new(Vec::new()));
-    let before = l7r_os::spawn::answering(None);
+    let before = karo_os::spawn::answering(None);
     let (seen, held) = (Rc::clone(&asked), before.clone());
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd, input| {
+    karo_os::spawn::answering(Some(Rc::new(move |cmd, input| {
         let words: Vec<_> = cmd.get_args().map(|a| a.to_string_lossy()).collect();
         if words[2] == "log" {
             seen.borrow_mut().push(words.last().unwrap().len() > 4);
@@ -45,7 +45,7 @@ fn a_history_is_walked_once_and_another_commits_told_from_it() {
     put(&root, "c.md", "c");
     commit_all(&root, "500: on the other alone");
     let other = subjects(&root);
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
 
     // the whole history once, then the two ranges between the commits
     assert_eq!(*asked.borrow(), [false, true, true]);

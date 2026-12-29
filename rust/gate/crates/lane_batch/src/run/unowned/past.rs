@@ -16,7 +16,7 @@
 // A whole set's red on content no change wrote ([`super::foreign`]) ends in the same way: its [`Stop`] and its [`STALE`] line are
 // marked `red`, and the batch's end says how many changes its green parts landed.
 
-use l7r_gate_land_base::branches::{self, short, DEVELOP};
+use karo_gate_land_base::branches::{self, short, DEVELOP};
 use serde_json::{json, Value};
 
 use super::super::{ended_batch, fixup, git, Lane};

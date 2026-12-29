@@ -1,7 +1,7 @@
 // A piece of work's points of the week, over logs written here.
 
-use l7r_os::iso::utc;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::utc;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::super::tests::{put, NOW};

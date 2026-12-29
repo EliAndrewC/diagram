@@ -1,4 +1,4 @@
-// The Stop's guards together under the one-second budget: the guard as it is shipped, `l7r-guard Stop`, run as the hook runs it, so that
+// The Stop's guards together under the one-second budget: the guard as it is shipped, `karo-guard Stop`, run as the hook runs it, so that
 // each pattern's first build and each read from nothing is paid as a turn end pays it. It decides over a coordinator's world in small: a
 // transcript of some 11 MB whose GM message is at its start (the backward readers walk all of it), a cron pending (wakeup-hooks reads
 // what the transcript gained), and a clone with a kept question, an open batch on its lane and a starter of its watchdog alive.
@@ -17,7 +17,7 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-use l7r_hooks::protocol::timing::STOP_BUDGET_SECS;
+use karo_hooks::protocol::timing::STOP_BUDGET_SECS;
 
 // The CPU seconds, user and system, of the children this process has waited on, and of theirs, from `/proc/self/stat` (clock ticks of 1/100 s).
 fn cpu() -> f64 {
@@ -35,7 +35,7 @@ fn cpu() -> f64 {
 
 // The coordinator's world in small, under `dir`: the clone `c` (its `.git`, a spec's kept question) and the transcript `t.jsonl`.
 fn world(dir: &Path) -> (PathBuf, PathBuf) {
-    std::fs::create_dir_all(dir.join("c/.git/l7r-lane")).unwrap();
+    std::fs::create_dir_all(dir.join("c/.git/karo-lane")).unwrap();
     let clone = dir.join("c").canonicalize().unwrap();
     std::fs::create_dir_all(clone.join("specs/432-x")).unwrap();
     // the coordinator's tree, an open batch on its lane, and a starter of its watchdog alive in `proc` (its lock not yet taken)
@@ -43,7 +43,11 @@ fn world(dir: &Path) -> (PathBuf, PathBuf) {
         json!({"trees": [{"tree": clone, "feature": "", "tasks": ["coordinator"], "since": ""}]});
     std::fs::write(clone.join(".git/builder-pool.json"), pool.to_string()).unwrap();
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
-    std::fs::write(clone.join(".git/l7r-lane/lane.jsonl"), format!("{batch}\n")).unwrap();
+    std::fs::write(
+        clone.join(".git/karo-lane/lane.jsonl"),
+        format!("{batch}\n"),
+    )
+    .unwrap();
     let starter = dir.join("proc/41");
     std::fs::create_dir_all(&starter).unwrap();
     std::fs::write(starter.join("cmdline"), "make\0watchdog\0").unwrap();
@@ -75,8 +79,8 @@ fn world(dir: &Path) -> (PathBuf, PathBuf) {
 fn shipped() -> PathBuf {
     let set = |name: &str| std::env::var_os(name).map(PathBuf::from);
     let tools =
-        || set("L7R_TOOLS_DIR").unwrap_or_else(|| set("HOME").unwrap().join(".cache/l7r-tools"));
-    set("GUARD").unwrap_or_else(|| l7r_os::kept_build::link(&tools()).join("l7r-guard"))
+        || set("KARO_TOOLS_DIR").unwrap_or_else(|| set("HOME").unwrap().join(".cache/l7r-tools"));
+    set("GUARD").unwrap_or_else(|| karo_os::kept_build::link(&tools()).join("karo-guard"))
 }
 
 // One Stop of the guard on `input`, its logs and state kept in `log`: its CPU seconds and its seconds waiting. It must have ended as a
@@ -91,13 +95,13 @@ fn stop(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
         .current_dir(clone)
         .env("HOME", log)
         .env("GUARD_LOG_DIR", log)
-        .env("L7R_EVENTS_DIR", log)
+        .env("KARO_EVENTS_DIR", log)
         .env("MEASURE_STATE_DIR", log)
-        .env("L7R_SELF_CHECK", "1")
+        .env("KARO_SELF_CHECK", "1")
         .env("POOL_IDLE_ROOT", clone)
         .env("POOL_IDLE_PROC", log.with_file_name("proc"))
-        .env_remove(l7r_lane_facts::agent::ENV)
-        .env_remove("L7R_MESSAGE_CORPUS")
+        .env_remove(karo_lane_facts::agent::ENV)
+        .env_remove("KARO_MESSAGE_CORPUS")
         .output()
         .unwrap();
     let (used, wall) = (cpu() - began, at.elapsed().as_secs_f64());
@@ -113,7 +117,7 @@ fn stop(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
 #[test]
 #[ignore = "477 T711: a load-sensitive time bar, kept off the tier's path"]
 fn the_stop_s_guards_together_take_under_the_budget() {
-    let dir = l7r_os::tempdir::TempDir::new("guard-stop-budget");
+    let dir = karo_os::tempdir::TempDir::new("guard-stop-budget");
     let (clone, transcript) = world(dir.path());
     let input = json!({"hook_event_name": "Stop", "session_id": "budget", "transcript_path": transcript, "cwd": clone,
         "stop_hook_active": false, "last_assistant_message": "The batch landed; the lane is quiet.",

@@ -230,7 +230,7 @@ pub fn line(row: &Value) -> Option<String> {
 // # Errors
 // The lane's log cannot be read.
 pub fn since(common: &Path, since: f64, now: f64) -> Result<String, String> {
-    let log = log(common, now).ok_or("l7r-lane/lane.jsonl cannot be read")?;
+    let log = log(common, now).ok_or("karo-lane/lane.jsonl cannot be read")?;
     let said = words(&over(common, &log, (since, now)));
     Ok(format!("since {}: {said}\n", utc(since)))
 }

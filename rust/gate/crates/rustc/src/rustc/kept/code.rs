@@ -12,7 +12,7 @@
 // the other files it names: no `super`, `crate` or other crate's path, no module file, no cfg but the test module's, no compiled-in
 // file outside the set.
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 // The files the views are computed from, compiled in, by their paths from the tree's root.
 const SOURCES: [(&str, &str); 2] = [
@@ -44,7 +44,7 @@ fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> String {
         all.extend(format!("{path} {}\n", text.len()).into_bytes());
         all.extend(text.as_bytes());
     }
-    format!("l7r-rust views {}", sha256::hex(&all))
+    format!("karo-rust views {}", sha256::hex(&all))
 }
 
 // One Rust file's views: its code id, its interface id, the files it compiles in, the module files it loads (`modules`) and

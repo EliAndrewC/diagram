@@ -1,7 +1,7 @@
 // A decision's history, `docs/process/<IDENT>/history.md` and its rolled-over parts `history/<nn>.md`, merged by whole entry over the
 // file and its parts together. An entry is a `## ` heading with the lines under it, and stands alone, so where it stands is no choice.
 //
-// Text alone is not enough once one side has rolled its oldest entries over (`archive/history_parts.rs` of `l7r_records`): the entries it
+// Text alone is not enough once one side has rolled its oldest entries over (`archive/history_parts.rs` of `karo_records`): the entries it
 // moved stand beside those the other side added, which git reads as one passage both changed, and two sides that each rolled over have
 // each written a part of the same number.
 //

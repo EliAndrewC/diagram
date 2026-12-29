@@ -1,6 +1,6 @@
 // WHAT RESEARCH A TASK'S OWN WORK DOES (`TASK_RESEARCH`, `make task-add RESEARCH=`), written as the task's `research:` field. The project
 // whose task it is says which words the field takes, what a filing that gives none is told, and with which boxes the task is filed: the
-// program `filed` of its list (`l7r_gate_task_base::project`) is told `{"words", "asked"}` and answers `{"field", "boxes"}`, or the
+// program `filed` of its list (`karo_gate_task_base::project`) is told `{"words", "asked"}` and answers `{"field", "boxes"}`, or the
 // refusal. A project that lists none has the words kept as they are given, and no field where there are none. A close-out's fix round, a
 // note under another task and a tool's own filing are asked nothing: theirs search nothing.
 //
@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::project::told;
-use l7r_text::py_text::strip;
+use karo_gate_core::Reply;
+use karo_gate_task_base::project::told;
+use karo_text::py_text::strip;
 use serde_json::json;
 
 use super::own_file::refusal;

@@ -1,9 +1,9 @@
 // A finding is carried once: the task that carries it is found by its deferral, or by a task line of the tree or of `staging`,
 // and a second filing is refused.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_reviews::reviews::tier_review::{self, Change};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_reviews::reviews::tier_review::{self, Change};
 
 use super::{has_word, line, named, refusal};
 use crate::held::repo;
@@ -85,7 +85,7 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_task_of_the_tree_o
 // for carried.
 #[test]
 fn a_finding_is_carried_by_a_task_s_own_file_open_or_closed_unless_it_was_withdrawn() {
-    use l7r_gate_core::ci::fixtures::{tasks, tasks_done};
+    use karo_gate_core::ci::fixtures::{tasks, tasks_done};
     const HOME: &str = "specs/open/features/468-x";
     let dir = repo("carried-file");
     let root = root_of(&dir);
@@ -95,7 +95,7 @@ fn a_finding_is_carried_by_a_task_s_own_file_open_or_closed_unless_it_was_withdr
         tasks(root, HOME, &["T1 a (lane-125 review f1)", "T2 lane-126 f2"]);
         tasks_done(root, HOME, &["T3 lane-125: finding f3", "T4 lane-125: f4"]);
         let path = root.join(withdrawn);
-        l7r_records::features::task_view::set_field(&path, "withdrawn", "2026-12-26: x").unwrap();
+        karo_records::features::task_view::set_field(&path, "withdrawn", "2026-12-26: x").unwrap();
         let own = "---\nid: S7\ntitle: lane-125's f7\ntype: Lane\n---\n\nlane-125 f8, in its words alone\n";
         put(root, "specs/open/standalone-tasks/S7.md", own);
     };

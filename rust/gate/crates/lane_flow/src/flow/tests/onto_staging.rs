@@ -2,15 +2,15 @@
 // hand-in, which in most cases compiles none of the work. AND A CHANGE WHOSE CODE THE BASE REVERTED: a change to code the base has since
 // reverted is stopped with the revert named and the answer offered, not refused as dropped with neither.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_text::builder_pool;
 
 use super::{handed, World, FEATURE, MSG, STAGING};
 
 const LIB: &str = "rust/x/src/lib.rs";
 const BRANCH: &str = "task/900-T01";
-const SCRATCH: &str = "refs/l7r/hand-in/900-T01";
+const SCRATCH: &str = "refs/karo/hand-in/900-T01";
 
 // `make builder-done T=T01 F=900 <vars>` as the binary runs it.
 fn done(w: &World, vars: &[(&str, &str)]) -> Reply {
@@ -19,7 +19,7 @@ fn done(w: &World, vars: &[(&str, &str)]) -> Reply {
         let given = vars.iter().find(|(k, _)| *k == name);
         given.map_or_else(String::new, |(_, v)| (*v).to_owned())
     };
-    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
+    karo_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 fn brought(w: &World) -> Reply {
@@ -117,18 +117,18 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
 // The tree brought there stands on its task branch at a commit of `staging` with none of its own. A sweep that reads the hand-in refs while
 // the tree stands detached for a moment, as the hand-in detaches it, takes the branch for a carried hand-in. Deleting it once the tree
 // stands on the branch again would leave the tree's HEAD on no commit and its hand-in dead. So every sweep deletes through
-// `l7r_lane::task_refs::delete`, which asks again at the delete: the branch stands, and the hand-in that follows hands in.
+// `karo_lane::task_refs::delete`, which asks again at the delete: the branch stands, and the hand-in that follows hands in.
 fn a_sweep_leaves_the_branch(w: &World, tip: &str) {
     let full = format!("refs/heads/{BRANCH}");
     assert_eq!(w.tip(&full), tip);
     git(&w.tree, &["checkout", "-q", "--detach"]);
-    let read = l7r_lane::task_refs::read(&w.root).unwrap();
+    let read = karo_lane::task_refs::read(&w.root).unwrap();
     git(&w.tree, &["checkout", "-q", BRANCH]);
     let swept = read.iter().find(|r| r.refname == full).unwrap();
-    assert!(!l7r_lane::task_refs::delete(&w.root, &full, &swept.commit).unwrap());
+    assert!(!karo_lane::task_refs::delete(&w.root, &full, &swept.commit).unwrap());
     // held though detached: kept as well
     git(&w.tree, &["checkout", "-q", "--detach"]);
-    assert!(!l7r_lane::task_refs::delete(&w.root, &full, tip).unwrap());
+    assert!(!karo_lane::task_refs::delete(&w.root, &full, tip).unwrap());
     git(&w.tree, &["checkout", "-q", BRANCH]);
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
 }

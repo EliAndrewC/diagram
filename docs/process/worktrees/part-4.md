@@ -8,9 +8,9 @@ Part 4 of [worktrees.md](../worktrees.md), which lists every part; split by its 
 
 <!-- PROCESS: SESSION_WRITES_IN_OWN_TREE.reads_unheld -->
 - **`git -C <abs-path> ...` for every git call.** No `cd` at all, and - the part that actually matters - the tree is named IN THE COMMAND TEXT, so a mislabeled section header cannot survive a re-read of what you ran.
-- **One tree per command.** If you want `/diagram` and a worktree side by side, that is two `git -C` calls, not one `cd` and a header.
+- **One tree per command.** If you want `/karo` and a worktree side by side, that is two `git -C` calls, not one `cd` and a header.
 
-Note what this is and is not for: actually WRITING in `/diagram` is already caught (the Makefile's `guard`, the main-tree guard (`rust/guard/tree_rules/src/guards/main_tree_hooks.rs`)). This rule prevents the quieter failure those guards cannot see - a read-only diagnostic that confidently reports the wrong tree, which is worse than an error because it looks like an answer.
+Note what this is and is not for: actually WRITING in `/karo` is already caught (the Makefile's `guard`, the main-tree guard (`rust/guard/tree_rules/src/guards/main_tree_hooks.rs`)). This rule prevents the quieter failure those guards cannot see - a read-only diagnostic that confidently reports the wrong tree, which is worse than an error because it looks like an answer.
 
 **A hook was priced and DECLINED (GM 2026-08-17: "I can't think of a better enforcement mechanism either").** A `PreToolUse` hook is this project's usual answer to a recurring mistake, and it does not fit this one. A hook precise enough to catch the motivating case would have to demand `git -C` on EVERY git call - it fired on a command with one legitimate `cd` and no second path, so nothing structural marked it as wrong - and a hook that fires on nearly every correct command trains sessions to pattern-match past it, which degrades the guards that matter. The narrow alternative (fire only when ONE command contains both a `cd` to a path outside the trees AND the trees' directory) is near-zero noise but would have caught neither instance, since neither named two trees. So this rule is deliberately unenforced and rests on habit; the cost is that it will be broken again. **Reopen only with a mechanism that would catch a single-`cd` command whose section header names the other tree** - that is the shape to beat, and neither candidate above does.
 
@@ -49,20 +49,20 @@ detached HEAD at main's tip is not refused.
 **A builder's hand-in stands on its task branch** (463 D5, since 2026-12-05, 463 T159): `make builder-done` commits on
 `task/<feature>-<tasks>`, the hand-in, the correctness tier and the lane read the branch, and the carry deletes it when the work is
 in the history it was carried onto or returned as a repair. A task that `ALSO=` names, which no handout gave a branch, is kept under
-a private ref, `refs/l7r/done/<feature>-<task>`, and so is a superseded batch's fix-up; every reader reads both.
+a private ref, `refs/karo/done/<feature>-<task>`, and so is a superseded batch's fix-up; every reader reads both.
 
-**A batch ended by `make lane-end` keeps its fix-up** (464 T69): one that arrived on `refs/l7r/batch/<id>` is carried onto
+**A batch ended by `make lane-end` keeps its fix-up** (464 T69): one that arrived on `refs/karo/batch/<id>` is carried onto
 `staging` before the ref is deleted - its delta alone (`git merge-tree --merge-base=<fix>^`), committed on the tip and moved by
 the swap, no work tree touched, and the `owed` line names the commit. Where it cannot be (dropped by a run,
-no `staging`, a conflict, lost swaps) the batch still ends, the commit is kept at `refs/l7r/fixup-ended/<id>` and the
+no `staging`, a conflict, lost swaps) the batch still ends, the commit is kept at `refs/karo/fixup-ended/<id>` and the
 `owed` line says why and to carry it onto `staging` by hand, then `make file-staged`; a ref git could not write is said there too,
 with the command that keeps the commit (S1249). No done line is written for the carry, so
 no landing ticks the batch's tasks for it.
 
 **The tools build from develop** (464 T62; the GM 2026-11-29, evening: "I also think that tooling probably should
-come from develop"): a hook's guard, the coordinator's own `l7r-gate` and `l7r-rust`, and the lane's and the correctness tier's
-runners run one build of `develop`'s tip (`scripts/hooks/lib/tool-source.sh`; a build that fails to compile, `l7r-guard
---self-check` or `l7r-gate --version` is kept off and the last good one stays in use); a builder's, check or lane tree's own
+come from develop"): a hook's guard, the coordinator's own `karo-gate` and `karo-rust`, and the lane's and the correctness tier's
+runners run one build of `develop`'s tip (`scripts/hooks/lib/tool-source.sh`; a build that fails to compile, `karo-guard
+--self-check` or `karo-gate --version` is kept off and the last good one stays in use); a builder's, check or lane tree's own
 make, and every test of a tool, still build their own tree, but where its tool sources are a kept build's it runs that build (461
 T213). A tree at `develop`'s tip that edited no tool waits for that build in place of its own (489 T67), and any tree copies a tool another has
 built from the same content (497 T90, `tool-store.sh`). No shared build is made of `staging`'s tip (taken out 2026-12-23,
@@ -81,8 +81,8 @@ before every other pick. A later failing tip joins it; one that builds closes it
 disk or memory, its linker included, opens nothing: it is built again after ten minutes. The rules are the head comment of
 `rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs`.
 
-- **How often it happens**: `grep '"tools-red"' /diagram/.git/l7r-lane/lane.jsonl | grep -vc '"closed"'` counts the failing tips, and
-  `grep -c '"batch":"tools-' /diagram/.git/l7r-lane/repairs.jsonl` the repairs, each line with its `utc`.
+- **How often it happens**: `grep '"tools-red"' /karo/.git/karo-lane/lane.jsonl | grep -vc '"closed"'` counts the failing tips, and
+  `grep -c '"batch":"tools-' /karo/.git/karo-lane/repairs.jsonl` the repairs, each line with its `utc`.
 - **Before it**: no build of `develop` failed among the 1,417 begun from 2026-12-17T18:18Z to 2026-12-24T01:00Z (`so it is kept off` in
   `~/.cache/l7r-tools/build.log`), while builders and promotions still built the tools themselves.
 - **Reopened** by failures often enough to cost throughput: the compile check in the promotion is then weighed again.

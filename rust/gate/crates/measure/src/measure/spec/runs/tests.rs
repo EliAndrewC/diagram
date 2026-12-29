@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{change_size, finding, full_reasons, get, priced, py_eq, triage_price, Batch, Index};
@@ -14,7 +14,7 @@ fn words(w: &[&str]) -> Vec<String> {
 
 // `git args...` in `dir`, author and committer dated `date`.
 fn git_at(dir: &Path, date: &str, args: &[&str]) -> String {
-    let out = l7r_os::spawn::output(
+    let out = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -44,7 +44,7 @@ fn price(root: &Path, out: &mut String) -> super::Ran {
 #[test]
 fn the_change_is_counted_from_git_and_recorded() {
     let root = crate::checks::scratch("spec-change-size");
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     put(&root, "scripts/house-style-hooks.sh", "a\nb\n");
     put(&root, "scripts/other.sh", "1\n2\n");
     put(
@@ -74,7 +74,7 @@ fn the_change_is_counted_from_git_and_recorded() {
     assert_eq!(rec["amendment-guard-lines-added"]["value"], 3);
     assert_eq!(
         rec["amendment-scripts-lines-added"]["command"],
-        "scripts/gates/l7r-gate.sh measure spec 239 change-size one HEAD --record"
+        "scripts/gates/karo-gate.sh measure spec 239 change-size one HEAD --record"
     );
     let mut out = String::new();
     assert_eq!(
@@ -135,7 +135,7 @@ fn the_full_plans_are_counted_by_their_reason() {
     ] {
         put(
             &root,
-            &format!(".git/l7r-records/run-log/2026-10/{name}"),
+            &format!(".git/karo-records/run-log/2026-10/{name}"),
             &run.to_string(),
         );
     }
@@ -148,7 +148,7 @@ fn the_full_plans_are_counted_by_their_reason() {
     for (bad, why) in [("[1]", "AttributeError"), ("{", "JSONDecodeError")] {
         put(
             &root,
-            ".git/l7r-records/run-log/2026-10/20261026z.json",
+            ".git/karo-records/run-log/2026-10/20261026z.json",
             bad,
         );
         assert!(full_reasons(&root, &mut String::new())
@@ -168,7 +168,7 @@ fn row(code: Value, pages: &str, rests: &str, verdict: Value) -> Value {
 #[test]
 fn the_triage_route_is_replayed_over_the_window() {
     let root = crate::checks::scratch("spec-triage");
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     let index = |v: &Value| put(&root, "docs/generated/claims-index.json", &v.to_string());
     let mut out = String::new();
     assert_eq!(price(&root, &mut out), Ok(0));

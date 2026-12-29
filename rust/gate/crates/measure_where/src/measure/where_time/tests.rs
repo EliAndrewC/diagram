@@ -1,6 +1,6 @@
 // The per-task tables over the scratch feature, by start and by tick, and the command line.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
@@ -217,7 +217,7 @@ fn the_command_line_books_by_start_or_by_tick() {
         (2, "where-time: no feature 903\n")
     );
     assert_eq!(cli(&args(&["x", "--root", &root]), &projects).code, 1);
-    let log = d.join(".git/l7r-events/901-s.jsonl");
+    let log = d.join(".git/karo-events/901-s.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     let _ = write!(
         text,
@@ -354,7 +354,7 @@ fn since_keeps_the_task_active_when_it_opens() {
     let root = d.display().to_string();
     put(
         &d,
-        ".git/l7r-events/901-s.jsonl",
+        ".git/karo-events/901-s.jsonl",
         &format!(
             "{}\n{}\n{}\n",
             json!({"t": at("09:00:00"), "sid": "q", "ev": "UserPromptSubmit", "gm": true}),
@@ -394,7 +394,7 @@ fn a_date_only_since_cuts_the_starts_as_it_cuts_the_events() {
     let t = |hms: &str| format!("2026-11-01T{hms}Z");
     put(
         &d,
-        ".git/l7r-events/901-s.jsonl",
+        ".git/karo-events/901-s.jsonl",
         &format!(
             "{}\n{}\n{}\n",
             json!({"t": t("00:30:00"), "sid": "q", "ev": "UserPromptSubmit", "gm": true}),
@@ -463,7 +463,7 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
         (where_time.stdout, report)
     };
     let before = tables();
-    let log = d.join(".git/l7r-events/901-s.jsonl");
+    let log = d.join(".git/karo-events/901-s.jsonl");
     let mut text = std::fs::read_to_string(&log).unwrap();
     for line in [
         // inside the Bash call b1 (08:03:00 to 08:04:00)
@@ -531,7 +531,7 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
 )]
 fn the_columns_book_make_runs_compile_and_until() {
     let d = crate::checks::scratch("measure-where-columns");
-    l7r_gate_core::ci::fixtures::held(&d, &[]);
+    karo_gate_core::ci::fixtures::held(&d, &[]);
     task_files(
         &d.join("specs/open/features/901-s"),
         "- [ ] T05\n- [ ] T06\n",
@@ -623,7 +623,7 @@ fn the_columns_book_make_runs_compile_and_until() {
         json!({"t": at("08:30:00"), "sid": "s", "ev": "UserPromptSubmit", "gm": false}),
     ];
     let log: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    put(&d, ".git/l7r-events/901-s.jsonl", &log);
+    put(&d, ".git/karo-events/901-s.jsonl", &log);
     crate::layout_world::coordinator_of(&d);
     let queued = json!({"type": "queue-operation", "operation": "enqueue", "timestamp": at("08:09:00"), "content": "<task-notification>\n<task-id>b2</task-id>\n<tool-use-id>toolu_m2</tool-use-id>\n<status>completed</status>\n</task-notification>"});
     put(&d, "home/-proj/s.jsonl", &format!("{queued}\n"));
@@ -770,7 +770,7 @@ fn a_start_undone_opens_no_window() {
 #[test]
 fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     let d = crate::checks::scratch("measure-where-pool");
-    l7r_gate_core::ci::fixtures::held(&d, &[]);
+    karo_gate_core::ci::fixtures::held(&d, &[]);
     task_files(
         &d.join("specs/open/features/901-s"),
         "- [ ] T05\n- [ ] T06\n",
@@ -794,7 +794,7 @@ fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
         json!({"t": at("08:04:00"), "sid": "s", "ev": "UserPromptSubmit", "gm": false}),
     ];
     let log: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-    put(&d, ".git/l7r-events/901-s.jsonl", &log);
+    put(&d, ".git/karo-events/901-s.jsonl", &log);
     crate::layout_world::coordinator_of(&d);
     let root = d.display().to_string();
     let r = cli(&args(&["901", "--root", &root]), &d.join("home"));

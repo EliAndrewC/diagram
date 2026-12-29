@@ -5,17 +5,17 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::guards::escalation_hooks::judge;
-use l7r_check_rounds::checks::git_stdout;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+use karo_check_rounds::checks::git_stdout;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_text::builder_pool::{self, Tree, COORDINATOR};
 
 const FEATURE: &str = "specs/open/features/494-x";
-const SWITCHES: &str = l7r_text::settings_file::SWITCHES;
-const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
+const SWITCHES: &str = karo_text::settings_file::SWITCHES;
+const KEPT: &str = "refs/worktree/karo-file-staged-kept";
 
 fn git(dir: &Path, args: &[&str]) {
-    let ran = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let ran = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(ran.ok(), "{args:?}: {}", ran.err);
 }
 
@@ -26,13 +26,13 @@ fn write(d: &Path, rel: &str, text: &str) {
 }
 
 // The checkout's coordinator's tree, detached at `staging`'s tip.
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
-    let main = d.canonicalize().unwrap().join("diagram");
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
+    let main = d.canonicalize().unwrap().join("karo");
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
-    l7r_os::testkit::tasks::put(&main.join(FEATURE), "- [ ] T01 one\n");
+    karo_os::testkit::tasks::put(&main.join(FEATURE), "- [ ] T01 one\n");
     write(&main, SWITCHES, "");
     git(&main, &["add", "-A"]);
     git(&main, &["commit", "-q", "-m", "base"]);
@@ -58,7 +58,7 @@ fn checkout(d: &Path) -> PathBuf {
 }
 
 fn commit(d: &Path, text: &str, subject: &str) {
-    l7r_os::testkit::tasks::put(&d.join(FEATURE), text);
+    karo_os::testkit::tasks::put(&d.join(FEATURE), text);
     git(d, &["add", FEATURE]);
     git(d, &["commit", "-q", "-am", subject]);
 }
@@ -110,7 +110,7 @@ fn the_coordinator_s_unfiled_edits_hold_the_stop() {
     let d = world("edits");
     write(&d, SWITCHES, "x = 1\n");
     assert_eq!(idle(&d), "");
-    l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T01 one, corrected\n");
+    karo_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T01 one, corrected\n");
     let got = idle(&d);
     assert!(got.contains(FEATURE) && !got.contains(SWITCHES), "{got}");
     assert!(got.contains("make file-staged MSG="), "{got}");
@@ -190,23 +190,23 @@ fn a_running_filing_passes() {
     std::fs::create_dir_all(proc.join("7")).unwrap();
     std::fs::write(proc.join("7/cmdline"), "make\0-s\0file-staged").unwrap();
     std::os::unix::fs::symlink(&*d, proc.join("7/cwd")).unwrap();
-    l7r_text::env::set(l7r_os::session::PROC_ENV, proc.display().to_string());
+    karo_text::env::set(karo_os::session::PROC_ENV, proc.display().to_string());
     assert_eq!(idle(&d), "");
     // so is a quiet job at work, whatever it runs just now; its failure wakes the session
-    let quiet = ["l7r-gate", "lane", l7r_lane::quiet_job::FLAG, "j"].join("\0");
+    let quiet = ["karo-gate", "lane", karo_lane::quiet_job::FLAG, "j"].join("\0");
     std::fs::write(proc.join("7/cmdline"), quiet).unwrap();
     assert!(!idle(&d).is_empty());
-    let common = l7r_text::layout::common_dir(&d).unwrap();
-    l7r_lane::quiet_job::write(&common, "j", "file S9", 7).unwrap();
+    let common = karo_text::layout::common_dir(&d).unwrap();
+    karo_lane::quiet_job::write(&common, "j", "file S9", 7).unwrap();
     assert_eq!(idle(&d), "");
     std::fs::remove_dir_all(&proc).unwrap();
     // another process's filing holds the tree's commit lock
     let own = git_stdout(&d, &["rev-parse", "--absolute-git-dir"]);
-    let lock = Path::new(&own).join("l7r-clone-commit.lock");
-    let held = l7r_os::tool::flock_within(&lock, 5.0);
+    let lock = Path::new(&own).join("karo-clone-commit.lock");
+    let held = karo_os::tool::flock_within(&lock, 5.0);
     let held = held.unwrap().unwrap();
     assert_eq!(idle(&d), "");
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     assert!(!idle(&d).is_empty());
 }
 
@@ -293,7 +293,7 @@ fn a_running_agent_passes_its_own_work_alone() {
         &["rm", "-q", "-f", "specs/open/features/494-x/notes.md"],
     );
     // the same for an edit, and the cycle's ledger rows pass
-    l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T02 two, corrected\n");
+    karo_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T02 two, corrected\n");
     write(&d, ".tooling/logs/review-ledger/2026-12.md", "| a row |\n");
     git(&d, &["add", ".tooling"]);
     assert_eq!(stop(&d, "Done.", &mine), "");
@@ -305,7 +305,7 @@ fn a_running_agent_passes_its_own_work_alone() {
     assert!(stop(&d, "Done.", &other).contains(new));
     std::fs::remove_file(d.join(new)).unwrap();
     // the coordinator's own filing beside it is held, whole where one commit mixes the two
-    l7r_os::testkit::tasks::put(&d.join("specs/open/features/495-y"), "- [ ] T01 one\n");
+    karo_os::testkit::tasks::put(&d.join("specs/open/features/495-y"), "- [ ] T01 one\n");
     git(&d, &["add", "specs"]);
     git(&d, &["commit", "-q", "-am", "495 T01: filed"]);
     let got = stop(&d, "Done.", &mine);
@@ -324,7 +324,7 @@ fn a_running_agent_passes_its_own_work_alone() {
 fn on_staging(main: &Path, rel: &str, text: &str, subject: &str) {
     git(main, &["checkout", "-q", "staging"]);
     if rel == FEATURE {
-        l7r_os::testkit::tasks::put(&main.join(rel), text);
+        karo_os::testkit::tasks::put(&main.join(rel), text);
     } else {
         write(main, rel, text);
     }

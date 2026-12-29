@@ -44,7 +44,7 @@ fn still(f: &Fix, own: &[Value]) -> bool {
     let moved = own.iter().rfind(|l| l["event"] == "moved");
     let moved = moved
         .and_then(|l| l["utc"].as_str())
-        .map(l7r_os::iso::epoch);
+        .map(karo_os::iso::epoch);
     waits
         .reduce(f64::min)
         .is_some_and(|w| (f.now)() - w.max(moved.unwrap_or(0.0)) >= STILL_S)

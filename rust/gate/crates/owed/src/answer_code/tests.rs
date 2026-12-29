@@ -1,6 +1,6 @@
 // The two tables: which answers a dirty file mixes, and that the scan asks both.
 
-use l7r_gate_core::build::{mixed, runs_in};
+use karo_gate_core::build::{mixed, runs_in};
 use serde_json::json;
 
 use super::{scan, CLAIMS, CLAIMS_BESIDE, CLAIMS_ROOTS, RECORD, RECORD_BESIDE, RECORD_ROOTS};
@@ -76,7 +76,7 @@ fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
 // nothing. The real tree is asked by `make static` (`check tree-scans`).
 #[test]
 fn the_scan_holds_both_tables_to_the_tree() {
-    let dir = l7r_gate_core::checks::scratch("build-closure-scan");
+    let dir = karo_gate_core::checks::scratch("build-closure-scan");
     let said = scan(dir.path());
     let unreached = |table: &[&str], roots: &[&str], beside: &[&str]| {
         let named = |e: &&&str| !roots.contains(*e) && !beside.contains(*e);

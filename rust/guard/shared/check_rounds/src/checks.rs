@@ -1,6 +1,6 @@
 // The state of the record checks in flight and the round arbiter's triggers: the one implementation that writes `checks-open.json` in the
 // git common directory, the files beside it that hold the rest of that state (`store`), `arbiter-owed.json` and `arbiter-ruled.jsonl`. The
-// guards call it directly; `l7r-gate arbiter` and `l7r-gate checks` serve it to the shell.
+// guards call it directly; `karo-gate arbiter` and `karo-gate checks` serve it to the shell.
 
 pub mod arbiter;
 pub mod handle;
@@ -17,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-use l7r_os::tool::{ask, flock};
+use karo_os::tool::{ask, flock};
 
 // The state file's name in the git common directory.
 pub const STATE: &str = "checks-open.json";
@@ -43,7 +43,7 @@ pub fn state_path(cwd: &str) -> Option<PathBuf> {
     let mut at = resolved(Path::new(start));
     loop {
         let tree = at.ancestors().find(|d| d.join(".git").exists())?;
-        if let Some(common) = l7r_text::layout::common_dir(tree) {
+        if let Some(common) = karo_text::layout::common_dir(tree) {
             return Some(common.join(STATE));
         }
         at = tree.parent()?.to_path_buf();
@@ -56,7 +56,7 @@ pub fn state_path(cwd: &str) -> Option<PathBuf> {
 pub fn common_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
     if g.is_file() {
-        return l7r_text::layout::common_dir(root).unwrap_or(g);
+        return karo_text::layout::common_dir(root).unwrap_or(g);
     }
     g
 }
@@ -128,7 +128,7 @@ pub fn owed_locked(owed: &Path) -> Option<Held> {
     Held::on(&owed.with_file_name(format!("{OWED}.lock")))
 }
 
-// `state` written in one step (`l7r_os::file_swap`), so that a reader that takes no lock never sees half a file, and so that the lock it is
+// `state` written in one step (`karo_os::file_swap`), so that a reader that takes no lock never sees half a file, and so that the lock it is
 // written under is not held while the disk is written. Neither sorted nor indented: the check state is 10 MB, and only programs read it.
 // A machine that stops soon after can leave the file empty, so a file that nothing makes again is not written by this ([`with_owed`]).
 //
@@ -137,7 +137,7 @@ pub fn owed_locked(owed: &Path) -> Option<Held> {
 // The directory or the file cannot be written.
 pub fn save(path: &Path, state: &Value) -> std::io::Result<()> {
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new("/")))?;
-    l7r_os::file_swap::put(path, state.to_string().as_bytes())
+    karo_os::file_swap::put(path, state.to_string().as_bytes())
 }
 
 // The owed triggers' file changed under its lock: `change` gets its contents and answers whether to write them back.

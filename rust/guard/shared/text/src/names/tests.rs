@@ -8,7 +8,7 @@ use super::{branch_of, is_key, key_of, lane_dir, own};
 fn the_lane_s_directory_is_in_the_common_one() {
     assert_eq!(
         lane_dir(Path::new("/c/.git")),
-        Path::new("/c/.git/l7r-lane")
+        Path::new("/c/.git/karo-lane")
     );
 }
 
@@ -23,21 +23,21 @@ fn a_branch_names_each_task_by_its_own_feature_and_no_task_by_the_feature_alone(
 #[test]
 fn the_gate_s_programs_are_known_by_name_and_nothing_else_is() {
     for gate in [
-        "l7r-gate",
-        "/x/tool/l7r-gate",
-        "/x/tool/l7r-gate-rest",
-        "l7r-gate-measur",
+        "karo-gate",
+        "/x/tool/karo-gate",
+        "/x/tool/karo-gate-rest",
+        "karo-gate-measur",
     ] {
         assert!(super::is_gate(gate), "{gate}");
     }
     for other in [
         "",
-        "/x/l7r-gate.sh",
-        "l7r-gate-",
-        "l7r-gate-lane.d",
-        "l7r-gates",
-        "l7r-rust",
-        "/l7r-gate/x",
+        "/x/karo-gate.sh",
+        "karo-gate-",
+        "karo-gate-lane.d",
+        "karo-gates",
+        "karo-rust",
+        "/karo-gate/x",
     ] {
         assert!(!super::is_gate(other), "{other}");
     }

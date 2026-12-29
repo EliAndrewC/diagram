@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::rulings_of;
-use l7r_records::features::{rulings::homes, task_view};
+use karo_check_rounds::checks::arbiter::rulings_of;
+use karo_records::features::{rulings::homes, task_view};
 
 // Whether `text` names snapshot `id` whole: `check-3479` in `ask:check-3479-frozen` or `(check-3479)`, never in `check-34790`.
 #[must_use]

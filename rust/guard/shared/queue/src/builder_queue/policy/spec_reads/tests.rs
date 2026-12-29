@@ -1,6 +1,6 @@
 // The ranking's spec reads: a rolled-over plan or tasks.md read whole, and which directory is a feature's.
 
-use l7r_records::features::archive::plan_parts::{END, MARK};
+use karo_records::features::archive::plan_parts::{END, MARK};
 
 // A plan rolled over into `plan/` parts is read whole, a part's section of an open task aside, which only the task's file says.
 #[test]
@@ -23,9 +23,9 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
 // The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature's directory.
 #[test]
 fn the_task_map_file_beside_the_features_is_no_feature_s_directory() {
-    let dir = l7r_os::tempdir::TempDir::new("spec-reads-task-map");
+    let dir = karo_os::tempdir::TempDir::new("spec-reads-task-map");
     std::fs::create_dir_all(dir.join("specs/open/features/489-x")).unwrap();
-    l7r_os::testkit::tasks::put(&dir.join("specs/open/features/489-x"), "- [ ] T1 open\n");
+    karo_os::testkit::tasks::put(&dir.join("specs/open/features/489-x"), "- [ ] T1 open\n");
     std::fs::write(
         dir.join("specs/task-map.tsv"),
         "477 T1\t489 T1\t2026-12-17\n",

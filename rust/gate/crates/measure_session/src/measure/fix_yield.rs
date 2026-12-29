@@ -16,11 +16,11 @@
 use std::collections::BTreeSet;
 use std::path::{Component, Path, PathBuf};
 
-use l7r_gate_core::measure::tool_inventory::targets;
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_os::log::civil;
-use l7r_records::features::{rulings, splitlines};
-use l7r_text::py_text::split;
+use karo_gate_core::measure::tool_inventory::targets;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_os::log::civil;
+use karo_records::features::{rulings, splitlines};
+use karo_text::py_text::split;
 use serde_json::{json, Map, Value};
 
 use super::events::{field as or_s, git, py_str, re, truthy, Raised};
@@ -457,7 +457,7 @@ pub fn resolve(path: &Path) -> PathBuf {
     out
 }
 
-// `l7r-gate measure fix-yield <feature> [--root ROOT]`.
+// `karo-gate measure fix-yield <feature> [--root ROOT]`.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> Reply {
     let p = match parse_with(args, &[Spec::value("--root")], 1) {
@@ -470,7 +470,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     // in either layout of `specs/`, the standalone tasks' home among them
     let dirs: Vec<PathBuf> = rulings::homes(&root)
         .into_iter()
-        .filter(|d| l7r_records::features::py_name(d).starts_with(feature.as_str()))
+        .filter(|d| karo_records::features::py_name(d).starts_with(feature.as_str()))
         .collect();
     if dirs.len() != 1 {
         return reply(
@@ -488,7 +488,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
         Ok(text) => reply(text, String::new(), 0),
         Err(why) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate measure fix-yield\n{why}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate measure fix-yield\n{why}\n"),
             1,
         ),
     }
@@ -497,7 +497,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate measure fix-yield [--root ROOT] feature\nl7r-gate measure fix-yield: error: {why}\n"),
+        format!("usage: karo-gate measure fix-yield [--root ROOT] feature\nkaro-gate measure fix-yield: error: {why}\n"),
         2,
     )
 }

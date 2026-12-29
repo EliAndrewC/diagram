@@ -9,7 +9,7 @@
 // workspace's absolute path. The gate's `builder-tree` writes the registry (`rust/gate/crates/task_tree/src/builder_tree.rs`);
 // the guards read it (`rust/guard/run_state/src/guards/builder_pool_hooks.rs`).
 //
-// A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`).
+// A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/karo-gate.sh`, `scripts/hooks/karo-guard.sh`).
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -26,16 +26,16 @@ pub const FILE: &str = "builder-pool.json";
 // PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count
 pub const CAP: usize = 4;
 
-// The trees past the builder count, where the clone records no `tree-spare` (`l7r_lane::tiers::TREE_SPARE`): room for two repairs
+// The trees past the builder count, where the clone records no `tree-spare` (`karo_lane::tiers::TREE_SPARE`): room for two repairs
 // and one fix-up while every builder is at work. At a cap of the builder count alone, a repair's or fix-up's tree stands past it,
 // and `rust/gate/crates/task_tree/src/builder_tree/shed.rs` drops it with its build cache at its first release, which costs the
-// next one 14 to 30 minutes of compiling. The three is the GM's figure, unmeasured; the disk floor (`L7R_DISK_FLOOR_GB`) is what
+// next one 14 to 30 minutes of compiling. The three is the GM's figure, unmeasured; the disk floor (`KARO_DISK_FLOOR_GB`) is what
 // guards the space the caches take.
 // PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count
 pub const SPARE: usize = 3;
 
 // The pool's cap: the builder count `recorded` in the clone (`make builders-set`; else [`CAP`]) plus the `spare` trees it records
-// (else [`SPARE`]). The caller reads both records (`l7r_lane::tiers::builders_at`, `tree_spare_at`). No environment variable moves it:
+// (else [`SPARE`]). The caller reads both records (`karo_lane::tiers::builders_at`, `tree_spare_at`). No environment variable moves it:
 // one shell's exported count would stand over the recorded one for every program it starts.
 // PROCESS: MEASURED_MAX_BUILDERS.cap_follows_count
 #[must_use]
@@ -103,7 +103,7 @@ pub fn pages_nth(n: usize) -> String {
 }
 
 // The light trees: a second set of builders' trees beside the Rust ones, named `light<N>`, for tasks that compile nothing. They
-// have no build cache and are counted on their own (`l7r_lane::tiers::lights`), never against the Rust count. A light tree is a builder's:
+// have no build cache and are counted on their own (`karo_lane::tiers::lights`), never against the Rust count. A light tree is a builder's:
 // [`read`] gives it, so its hold is found by its task as any other is, and whatever counts Rust builders leaves it out by
 // [`Tree::light`]. It is known by its directory's name, as [`Tree::role`]'s are, because the registry's entry has no field for
 // it.
@@ -269,7 +269,7 @@ pub struct Started {
     pub base: String,
 }
 
-// The ref a tree's own base is kept at until its release: `refs/l7r/base/<feature>-<tasks>`, the tasks joined by `-`. Another
+// The ref a tree's own base is kept at until its release: `refs/karo/base/<feature>-<tasks>`, the tasks joined by `-`. Another
 // feature's task is written under its own feature, as the task branch names it ([`crate::names::branch_of`]), because git takes
 // no ref name with a `:` in it.
 #[must_use]
@@ -277,7 +277,7 @@ pub fn base_ref(feature: &str, tasks: &[String]) -> String {
     let tasks: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = crate::names::branch_of(feature, &tasks);
     let name = branch.trim_start_matches("task/").replace('+', "-");
-    format!("refs/l7r/base/{name}")
+    format!("refs/karo/base/{name}")
 }
 
 // The registry's entries as written.
@@ -454,7 +454,7 @@ mod tests {
     // missing file.
     #[test]
     fn the_registry_is_parsed_once_for_each_text_it_holds() {
-        let t = l7r_os::tempdir::TempDir::new("pool-kept");
+        let t = karo_os::tempdir::TempDir::new("pool-kept");
         let put = |text: &str| std::fs::write(t.path().join(FILE), text).unwrap();
         let named = || -> Vec<PathBuf> { read_all(t.path()).into_iter().map(|t| t.tree).collect() };
         put(r#"{"trees": [{"tree": "/b1"}]}"#);
@@ -490,7 +490,7 @@ mod tests {
     #[test]
     fn the_registry_round_trips_and_the_checkout_s_pool_is_found() {
         // the checkout holds the common directory, its trees under `.worktrees/`
-        let dir = l7r_os::tempdir::TempDir::new("builder-pool");
+        let dir = karo_os::tempdir::TempDir::new("builder-pool");
         let common = dir.join(".git");
         std::fs::create_dir_all(&common).unwrap();
         let clones = dir.join(".clones");
@@ -567,13 +567,13 @@ mod tests {
         assert_eq!(coordinator.holder(), "coordinator");
         assert_eq!(
             base_ref("461", &["T1".to_owned(), "T2".to_owned()]),
-            "refs/l7r/base/461-T1-T2"
+            "refs/karo/base/461-T1-T2"
         );
         // another feature's task is written under its own feature, a name git takes
         let spanning = base_ref("490", &["T65".to_owned(), "489:T80".to_owned()]);
-        assert_eq!(spanning, "refs/l7r/base/490-T65-489-T80");
+        assert_eq!(spanning, "refs/karo/base/490-T65-489-T80");
         let alone = base_ref("490", &["489:T80".to_owned()]);
-        assert_eq!(alone, "refs/l7r/base/489-T80");
+        assert_eq!(alone, "refs/karo/base/489-T80");
         // a registry that cannot be written says where
         let err = write(&dir.join("gone"), &[]).unwrap_err();
         assert!(err.contains("builder-pool.json"), "{err}");
@@ -584,7 +584,7 @@ mod tests {
 
     #[test]
     fn a_held_tree_s_start_and_crates_last_while_its_hold_does() {
-        let dir = l7r_os::tempdir::TempDir::new("builder-pool-start");
+        let dir = karo_os::tempdir::TempDir::new("builder-pool-start");
         let common = dir.join(".git");
         std::fs::create_dir_all(&common).unwrap();
         let held = Tree {
@@ -652,7 +652,7 @@ mod tests {
     fn a_tree_named_for_a_tools_role_is_no_builder_s_free_or_held() {
         // the registry can name a tool's tree as free, as `make layout-move` does, and the handout and the pool-idle Stop must
         // not then read it as a builder's
-        let dir = l7r_os::tempdir::TempDir::new("builder-pool-role");
+        let dir = karo_os::tempdir::TempDir::new("builder-pool-role");
         let common = dir.join(".git");
         std::fs::create_dir_all(&common).unwrap();
         let free = |name: &str| Tree {
@@ -670,7 +670,7 @@ mod tests {
         assert!(roles.iter().all(|r| r.role() && r.reserved()));
         // the clone's shape names a role's tree `<clone>-<role>`; a name that merely holds a role's word is a builder's
         let old = Tree {
-            tree: dir.join("diagram-backlog-review"),
+            tree: dir.join("karo-backlog-review"),
             ..builder.clone()
         };
         let near = Tree {
@@ -704,7 +704,7 @@ mod tests {
             since: "2026-12-01T00:00:00Z".to_owned(),
         };
         // the main checkout holds the common directory, its trees under `.worktrees/`; `.clones/` keeps only entries with no `.git`
-        let dir = l7r_os::tempdir::TempDir::new("builder-pool-layouts");
+        let dir = karo_os::tempdir::TempDir::new("builder-pool-layouts");
         let main = dir.join("new");
         let common = main.join(".git");
         std::fs::create_dir_all(main.join(".clones/.tools")).unwrap();
@@ -724,7 +724,7 @@ mod tests {
     // The builder's tree that holds a task, by its feature's number or directory name; never a tool's tree or a free one.
     #[test]
     fn a_held_task_names_its_builder_s_tree() {
-        let dir = l7r_os::tempdir::TempDir::new("builder-pool-holding");
+        let dir = karo_os::tempdir::TempDir::new("builder-pool-holding");
         let tree = |name: &str, feature: &str, tasks: &[&str]| Tree {
             tree: PathBuf::from(format!("/m/.worktrees/{name}")),
             feature: feature.to_owned(),

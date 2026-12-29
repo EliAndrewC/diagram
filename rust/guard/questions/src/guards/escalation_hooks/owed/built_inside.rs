@@ -10,9 +10,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_os::plan_text::{built_here, task_sections};
-use l7r_os::tool::ask;
-use l7r_records::features::tasks::{line_id, ticked_ids, TextsAt};
+use karo_os::plan_text::{built_here, task_sections};
+use karo_os::tool::ask;
+use karo_records::features::tasks::{line_id, ticked_ids, TextsAt};
 
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
@@ -32,7 +32,7 @@ fn git(clone: &Path, args: &[&str]) -> String {
 // Each such task as its line, by feature and task.
 pub(super) fn lines(clone: &Path) -> Vec<String> {
     let plans = PLANS
-        .map(l7r_records::features::spec_dir::pathspecs)
+        .map(karo_records::features::spec_dir::pathspecs)
         .concat();
     let mut grep = vec!["grep", "-F", "-l", "-e", "Built here: T"];
     grep.extend(["-e", "Built here**: T", DEVELOP, "--"]);
@@ -42,7 +42,7 @@ pub(super) fn lines(clone: &Path) -> Vec<String> {
     let mut files: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for at in found.lines() {
         let path = at.split_once(':').map_or(at, |(_, path)| path);
-        let (spec, _) = l7r_records::features::spec_dir::feature_of(path).unwrap_or_default();
+        let (spec, _) = karo_records::features::spec_dir::feature_of(path).unwrap_or_default();
         let key = spec.split('-').next().unwrap_or_default();
         files.entry(key).or_default().push(at);
     }

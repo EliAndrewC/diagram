@@ -3,7 +3,7 @@
 // commit's `Occasion:` line - answering the delta.
 
 use super::*;
-use l7r_gate_core::ci::fixtures::{relist, task_files};
+use karo_gate_core::ci::fixtures::{relist, task_files};
 
 // A Rust stage outside the drawing code `redrawn` reads: the seat's gap, a test module beside it, and a compound's layout.
 const SEAT: &str = "// the seat\nconst GAP_FT: f64 = 7.0;\n\npub fn seat(n: usize) -> f64 {\n    n as f64 * GAP_FT\n}\n\n\
@@ -397,7 +397,7 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
         "specs/open/features/449-r/tasks-done.md",
         "- [x] T234 the sluice\n",
     );
-    l7r_records::features::archive::fold(&r.join("specs/open/features/449-r"), true).unwrap();
+    karo_records::features::archive::fold(&r.join("specs/open/features/449-r"), true).unwrap();
     commit(&r, "base");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(

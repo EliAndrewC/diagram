@@ -108,7 +108,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 - `F462/measurements/2026-11-28/t568-hooks-fsync/` - 462 T568: the hook suites' git without fsync. **Adopted** (hookrun.sh appends
   core.fsync=none) though four suites timed off and on showed no gain the sample can show; the record gives no further reason.
 - `F462/measurements/2026-11-28/t573-guard-wait/` - 462 T573: a hook's call beside a good guard binary no longer waits for its build
-  (L7R_GUARD_STALE_SECS, a GUESS knob). **Adopted**.
+  (KARO_GUARD_STALE_SECS, a GUESS knob). **Adopted**.
 - `docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/` - 462 T575: a closing test browser waited for under a
   minute's ceiling (2 of 8 red runs before, 0 of 16 after); four guard tests wait on the sweep's lock. **Adopted**.
 - `F462/measurements/2026-11-28/t579-lint-placement/` - 462 T579: lint's placement and the shared compile. **Declined** for now

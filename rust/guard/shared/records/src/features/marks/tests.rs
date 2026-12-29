@@ -6,19 +6,19 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{all, clear, end_in, of_tree, remove, tasks_of, write, LEGACY};
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool::ask;
+use karo_os::tempdir::TempDir;
+use karo_os::tool::ask;
 
 fn git(at: &Path, args: &[&str]) {
-    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
 }
 
-// The develop branch layout as a real repository under `at`: the checkout `diagram`, the coordinator's tree and a builder's
+// The develop branch layout as a real repository under `at`: the checkout `karo`, the coordinator's tree and a builder's
 // (`.worktrees/coordinator`, `.worktrees/b1`) linked worktrees of it, and the registry naming the coordinator's. Answers the
 // checkout and the two trees.
 fn layout(at: &Path) -> (PathBuf, PathBuf, PathBuf) {
-    let checkout = at.join("diagram");
+    let checkout = at.join("karo");
     std::fs::create_dir_all(&checkout).unwrap();
     git(&checkout, &["init", "-q"]);
     let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
@@ -29,13 +29,13 @@ fn layout(at: &Path) -> (PathBuf, PathBuf, PathBuf) {
         let add = ["worktree", "add", "-q", "--detach", &tree.to_string_lossy()];
         git(&checkout, &add);
     }
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
     (checkout, coord, b1)
 }
 
@@ -115,7 +115,7 @@ fn each_tree_keeps_its_own_mark() {
 #[test]
 fn a_task_started_in_two_trees_keeps_a_mark_in_each() {
     // the develop branch layout, the registry naming the coordinator's tree: it and a builder's start the task
-    let checkout = l7r_os::testkit::new_layout("guard-marks-two", true);
+    let checkout = karo_os::testkit::new_layout("guard-marks-two", true);
     let common = checkout.join(".git");
     let (at, other) = (
         checkout.join(".worktrees/coordinator"),
@@ -245,7 +245,7 @@ fn a_start_and_its_unstart_read_as_no_start() {
 #[test]
 fn a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone() {
     // the develop branch layout, the registry naming the coordinator's tree: a builder's tree hands in beside it
-    let checkout = l7r_os::testkit::new_layout("guard-marks-end", true);
+    let checkout = karo_os::testkit::new_layout("guard-marks-end", true);
     let common = checkout.join(".git");
     let (at, pool) = (
         checkout.join(".worktrees/coordinator"),

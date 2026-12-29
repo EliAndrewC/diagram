@@ -9,8 +9,8 @@
 
 use std::fmt::Write as _;
 
-use l7r_lane_facts::machine_load;
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::machine_load;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::kept::{self, moved, ASKED, ENDED, IDLE, READ};
@@ -82,7 +82,7 @@ pub fn pass(w: &World) -> Result<String, String> {
     if failed >= TRIES || next.is_empty() {
         return Ok(said);
     }
-    let at = l7r_text::names::lane_dir(w.common).join("looks-read.md");
+    let at = karo_text::names::lane_dir(w.common).join("looks-read.md");
     std::fs::write(&at, page(w, &next)).map_err(|e| format!("{}: {e}", at.display()))?;
     let about: Vec<Value> = next
         .iter()
@@ -215,7 +215,7 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
 
 // The figures of `looks` written into their records on `staging`, every other line as it was.
 fn write(w: &World, looks: &[Value]) -> Result<(), String> {
-    let staging = l7r_os::work_base::handed_in(w.tree);
+    let staging = karo_os::work_base::handed_in(w.tree);
     let mut files: Vec<(String, String)> = Vec::new();
     for r in looks {
         let (ident, rule) = words(r, "rule").split_once('.').unwrap_or_default();
@@ -259,7 +259,7 @@ Each change below to how this project works has landed. Before it was built it n
 that no command prints. \"The session\" in a figure's words is you. Measure each as its words say, and judge it by the line they give. Write
 and change nothing.
 
-- The repository is `{}`; its git common directory, `<git common dir>`, is `{}`, with the lane's logs in `l7r-lane/`.
+- The repository is `{}`; its git common directory, `<git common dir>`, is `{}`, with the lane's logs in `karo-lane/`.
 - Count only what happened after the change reached `develop`, at the time given. A time in the figure's words, such as \"over the last 7 days\",
   never reaches back past it: count from the landing or from that time's start, whichever is later. What came before is only what the count is
   compared with: it may stand in `how`, never in `value`. What the words count as it stands, lines of a file say, is counted as it stands now.
@@ -321,7 +321,7 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 // or that an agent could not read it within [`WEEK_S`]; the figures an agent judged; and those that had nothing to count.
 pub fn counted(w: &World) -> String {
     let within =
-        |r: &Value, s: f64| l7r_os::iso::parse(words(r, "utc")).is_some_and(|t| w.now - t <= s);
+        |r: &Value, s: f64| karo_os::iso::parse(words(r, "utc")).is_some_and(|t| w.now - t <= s);
     let late = waiting(w).iter().filter(|r| !within(r, LATE_S)).count();
     let failed = |r: &&Value| {
         within(r, WEEK_S)
@@ -331,7 +331,7 @@ pub fn counted(w: &World) -> String {
             })
     };
     let failed = since(w, "").iter().filter(failed).count();
-    let staging = l7r_os::work_base::handed_in(w.tree);
+    let staging = karo_os::work_base::handed_in(w.tree);
     let files = format!("{DIR}/*/{RECORDS}");
     let all = w.git(&["grep", "-h", "-F", "\"read\":", staging, "--", &files]);
     let standing = |as_one_of: &[&str]| -> usize {

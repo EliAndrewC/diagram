@@ -2,7 +2,7 @@
 
 use super::super::fixtures::{commit, git, held_repo, put, scratch};
 use super::{active_feature, feature_status, FeatureStatus, Reviewed};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 #[test]
 fn no_name_and_a_missing_directory_each_say_what_to_do() {
@@ -141,7 +141,7 @@ fn a_standalone_task_is_asked_its_section_s_review_and_never_a_spec() {
     // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
     let dir = held_repo("standalone-review");
     let tier = r#"{"review-tier": {"state": "builder"}}"#;
-    l7r_os::testkit::knobs::write(&dir, &tier);
+    karo_os::testkit::knobs::write(&dir, &tier);
     let task =
         "---\nid: S2\ntitle: two\ntype: Lane\n---\n\n### S2 (why)\n\n- **Approach**: a door.\n";
     put(&dir, "specs/open/standalone-tasks/S2.md", task);

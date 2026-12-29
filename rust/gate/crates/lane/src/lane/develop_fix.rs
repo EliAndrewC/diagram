@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use crate::develop_fix::{develop_fix, Ask, Fix};
 use crate::runner::{self, check};

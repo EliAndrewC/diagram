@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::builder_queue::{facts, readings, unlisted};
-use l7r_records::features::spec_dir;
+use karo_records::features::spec_dir;
 
 use crate::testkit::git;
 
@@ -24,7 +24,7 @@ fn moved(clone: &Path, name: &str) {
 fn answers(clone: &Path) -> Vec<String> {
     let common = clone.join(".git");
     // each reading made afresh: a kept one is by the directory's tree id, which a move does not change
-    let _ = std::fs::remove_dir_all(common.join("l7r-cache"));
+    let _ = std::fs::remove_dir_all(common.join("karo-cache"));
     let r = ranked(clone, "462");
     let mut out: Vec<String> = r
         .work
@@ -72,7 +72,7 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
         put(&clone.join("specs/open/features").join(f).join(name), text)
     };
     let tasks = |f: &str, list: &str| {
-        l7r_os::testkit::tasks::put(&clone.join("specs/open/features").join(f), list);
+        karo_os::testkit::tasks::put(&clone.join("specs/open/features").join(f), list);
     };
     let done = "**Status**: Done 2026-12-04\n\n## Review history\n\n- round 1: FAITHFUL.\n";
     spec("469-done", "spec.md", done);
@@ -124,7 +124,7 @@ fn a_line_not_on_develop_names_the_commit_that_filed_it_before_its_feature_moved
     committed(&clone, "the features");
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
     let tasks = clone.join("specs/open/features/461-landing-lane");
-    l7r_os::testkit::tasks::add(&tasks, "- [ ] T90 filed\n");
+    karo_os::testkit::tasks::add(&tasks, "- [ ] T90 filed\n");
     committed(&clone, "file-staged: T90");
     let filed = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
     moved(&clone, "461-landing-lane");

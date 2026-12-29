@@ -12,9 +12,9 @@
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
+use karo_text::py_text::repr;
+use karo_text::pyjson::{py_str, truthy, value_repr};
 use l7r_gate_research::Error;
-use l7r_text::py_text::repr;
-use l7r_text::pyjson::{py_str, truthy, value_repr};
 use serde_json::{Map, Value};
 
 use crate::py::{iterate, os_error, type_name};
@@ -176,7 +176,7 @@ fn non_empty_text(v: &Value) -> bool {
 // regex crate's.
 fn compiled(pattern: &str) -> Result<(), Error> {
     let translated = l7r_gate_research::pyre::translate(&format!("(?i){pattern}"));
-    l7r_text::regex::build(&translated)
+    karo_text::regex::build(&translated)
         .map(|_| ())
         .map_err(|e| Error::new("re.PatternError", e.to_string()))
 }
@@ -350,7 +350,7 @@ pub fn parse_types(data: &Value) -> Result<Vec<BuildingType>, Error> {
 // The file unreadable (Python's `OSError`), not JSON (its `JSONDecodeError`, the parser's own words), or refused by [`parse_types`].
 pub fn load_types(tree: &Path) -> Result<Vec<BuildingType>, Error> {
     let path = tree.join(DECLARATION);
-    let text = l7r_gate_core::record::read_text(&path)
+    let text = karo_gate_core::record::read_text(&path)
         .map_err(|e| os_error(&e, &path.to_string_lossy()))?;
     let data: Value = serde_json::from_str(&text)
         .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))?;

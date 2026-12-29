@@ -7,7 +7,7 @@
 // So before its first pass writes anything, the tree is asked three things, each refusal printing the command that finishes it: (a) is
 // a cherry-pick, merge, revert, rebase or mailbox apply in progress, a pick of several commits paused between two of them
 // (`sequencer/todo`) included; its marker stands in the tree's own git directory, and a linked worktree's `.git` is a file, so the
-// directory is `git rev-parse --absolute-git-dir`'s; (b) is any path unmerged; (c) do staged changes stand uncommitted. `l7r-gate land
+// directory is `git rev-parse --absolute-git-dir`'s; (b) is any path unmerged; (c) do staged changes stand uncommitted. `karo-gate land
 // --unfinished <tree>` asks the same for `scripts/sync-with-main.sh`'s push and `scripts/land-tooling.sh`, and `make carry`
 // (`rust/gate/crates/land_carry/src/carry.rs`) starts and ends with it.
 //
@@ -127,7 +127,7 @@ thread_local! {
 pub fn program(sub: &str) -> &'static str {
     #[cfg(any(test, feature = "testkit"))]
     if UNSTARTABLE.with(|u| u.borrow().as_deref() == Some(sub)) {
-        return "/nonexistent/l7r-git";
+        return "/nonexistent/karo-git";
     }
     "git"
 }
@@ -168,7 +168,7 @@ pub fn git_apart(root: &Path, args: &[&str]) -> Result<(i32, String, String), St
     });
     past_lock(|| {
         // a start that failed for a passing reason is made again
-        l7r_gate_core::spawn::output(
+        karo_gate_core::spawn::output(
             Command::new(program(args.first().copied().unwrap_or_default()))
                 .arg("-C")
                 .arg(root)
@@ -225,7 +225,7 @@ pub fn lines(out: &str) -> Vec<String> {
 // The tree's own git directory: a linked worktree's `<common>/worktrees/<name>`, where its operations' markers stand. Read from
 // its `.git` where that settles it, else asked of git.
 pub fn git_dir(root: &Path) -> Result<PathBuf, String> {
-    if let Some(dir) = l7r_text::layout::settled_git_dir(root) {
+    if let Some(dir) = karo_text::layout::settled_git_dir(root) {
         return Ok(dir);
     }
     let (rc, out) = git(root, &["rev-parse", "--absolute-git-dir"])?;
@@ -364,7 +364,7 @@ fn asked_sparing(
 }
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first
-// `l7r-gate land --unfinished [<tree>]`: each refusal on stderr, exit 2; silent, exit 0, where nothing stands unfinished. What
+// `karo-gate land --unfinished [<tree>]`: each refusal on stderr, exit 2; silent, exit 0, where nothing stands unfinished. What
 // `scripts/sync-with-main.sh`'s push and `scripts/land-tooling.sh` ask before anything else.
 #[must_use]
 pub fn cli(root: &Path) -> crate::Reply {

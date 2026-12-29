@@ -4,9 +4,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-// Where a done commit is kept: `refs/l7r/done/<feature>-<task>`. The carry deletes the ref at its verified end
+// Where a done commit is kept: `refs/karo/done/<feature>-<task>`. The carry deletes the ref at its verified end
 // (`rust/gate/crates/land_carry/src/carry/standing.rs`, `spent`).
-pub const REFS: &str = l7r_text::names::DONE_REFS;
+pub const REFS: &str = karo_text::names::DONE_REFS;
 
 // `git -C dir args`: whether it succeeded, what it printed, and what it said on stderr.
 #[expect(
@@ -16,7 +16,7 @@ pub const REFS: &str = l7r_text::names::DONE_REFS;
 pub fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
     // a start that fails for a passing reason is tried again; one that still fails has its error where git's stderr would be, so that a
     // refusal never ends at "git commit failed" with nothing after it
-    let done = l7r_gate_core::spawn::output(crate::git_command().arg("-C").arg(dir).args(args));
+    let done = karo_gate_core::spawn::output(crate::git_command().arg("-C").arg(dir).args(args));
     answered(done)
 }
 

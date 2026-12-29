@@ -7,7 +7,7 @@
 //
 // The box stays unticked, since a tick would say that the check ran. A check that was owed and did not run is not answered so: it is run.
 
-use l7r_base::escape::enough;
+use karo_base::escape::enough;
 
 use crate::switches::DEFERRED_ANSWER;
 

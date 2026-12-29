@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use crate::segment::kept;
 
@@ -14,14 +14,14 @@ fn script() -> std::path::PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/statusline-segment")
 }
 
-// A stand-in good build under `tools/good/l7r-gate`: `--cached` answered by `cached` (its stdout line and exit), the plain verb
+// A stand-in good build under `tools/good/karo-gate`: `--cached` answered by `cached` (its stdout line and exit), the plain verb
 // printing `plain line` and leaving a mark it ran.
 fn good_build(tools: &Path, cached: &str) {
     let good = tools.join("good");
     std::fs::create_dir_all(&good).unwrap();
     let mark = tools.join("plain-ran");
-    l7r_gate_core::write_executable(
-        &good.join("l7r-gate"),
+    karo_gate_core::write_executable(
+        &good.join("karo-gate"),
         &format!(
             "#!/bin/sh\ncase \"$*\" in\n'lane segment --cached') {cached} ;;\n'lane segment') touch '{}'; echo 'plain line' ;;\n*) exit 9 ;;\nesac\n",
             mark.display()
@@ -39,9 +39,9 @@ fn run(tools: &Path) -> (i32, String) {
 fn run_in(tree: &Path, tools: &Path) -> (i32, String) {
     let copy = tree.join("scripts/statusline-segment");
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&copy, &std::fs::read_to_string(script()).unwrap());
+    karo_gate_core::write_executable(&copy, &std::fs::read_to_string(script()).unwrap());
     let done = std::process::Command::new(&copy)
-        .env("L7R_TOOLS_DIR", tools)
+        .env("KARO_TOOLS_DIR", tools)
         .output()
         .unwrap();
     (
@@ -53,7 +53,10 @@ fn run_in(tree: &Path, tools: &Path) -> (i32, String) {
 #[test]
 fn a_build_before_cached_falls_back_to_the_plain_segment() {
     let tools = scratch("statusline-old-build");
-    good_build(&tools, "echo 'usage: l7r-gate lane status|segment'; exit 2");
+    good_build(
+        &tools,
+        "echo 'usage: karo-gate lane status|segment'; exit 2",
+    );
     assert_eq!(run(&tools), (0, "plain line\n".to_owned()));
 }
 
@@ -81,7 +84,7 @@ fn keep(root: &Path, line: &str, age: u64) {
     let at = now.unwrap().as_secs() - age;
     put(
         root,
-        ".git/l7r-lane/segment.txt",
+        ".git/karo-lane/segment.txt",
         &format!("{line}\n{at}\n"),
     );
 }
@@ -90,8 +93,8 @@ fn keep(root: &Path, line: &str, age: u64) {
 fn refreshing_build(tools: &Path) {
     let good = tools.join("good");
     std::fs::create_dir_all(&good).unwrap();
-    l7r_gate_core::write_executable(
-        &good.join("l7r-gate"),
+    karo_gate_core::write_executable(
+        &good.join("karo-gate"),
         &format!(
             "#!/bin/bash\ncase \"$*\" in\n'lane segment --cached') echo asked ;;\n'lane segment --refresh') read -r _ _ _ _ group _ </proc/$$/stat; echo \"$$ $group\" > '{0}/draft'; mv '{0}/draft' '{0}/refreshed' ;;\n*) exit 9 ;;\nesac\n",
             tools.display()
@@ -115,7 +118,7 @@ fn a_kept_line_is_shown_without_asking_the_gate_and_an_older_one_starts_a_refres
     assert!(!refreshed.exists());
     assert_eq!(run(root), shown);
     let twenty = Duration::from_secs(20);
-    assert!(l7r_base::poll::until(
+    assert!(karo_base::poll::until(
         twenty,
         Duration::from_millis(20),
         || refreshed.exists()
@@ -136,7 +139,7 @@ fn a_line_past_stale_or_with_no_time_under_it_is_left_to_the_gate() {
     let asked = (0, "asked\n".to_owned());
     keep(root, "ancient", 600);
     assert_eq!(run(root), asked);
-    put(root, ".git/l7r-lane/segment.txt", "of an older build\n");
+    put(root, ".git/karo-lane/segment.txt", "of an older build\n");
     assert_eq!(run(root), asked);
 }
 

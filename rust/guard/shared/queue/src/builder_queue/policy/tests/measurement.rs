@@ -1,5 +1,5 @@
 // The record's `class measurement` line ranks every measurement - a box tagged `[measurement]` or `[measure]`, a line read as a
-// measurement (`l7r_lane_facts::builder_brief::measurement`) - right after the showstoppers (an
+// measurement (`karo_lane_facts::builder_brief::measurement`) - right after the showstoppers (an
 // owed lane repair, [detection], [blocking]) and a feature `first`, ahead of class perf and class bugfix: what a measurement finds
 // decides which of that work is worth doing.
 
@@ -14,7 +14,7 @@ fn the_one_reader_puts_an_unlisted_measurement_box_first() {
     assert!(parse(&record).is_ok(), "{:?}", parse(&record));
     let (_dir, clone) = world("measurement", &record);
     answered(&clone);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/461-landing-lane"),
         "- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T84 [measurement] the runs a day, by kind\n",
     );

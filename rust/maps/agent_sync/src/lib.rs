@@ -1,4 +1,4 @@
-// `l7r-gate reviews agent-sync [--check]`, behind `make agent-sync` and answered by `l7r-maps-reviews`: the one writer of the generated part of the agent files in
+// `karo-gate reviews agent-sync [--check]`, behind `make agent-sync` and answered by `karo-maps-reviews`: the one writer of the generated part of the agent files in
 // [`SYNC`]: the three modal checks' guidelines, and what the map project's other checks repeat of the factory's rules for agents.
 //
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
@@ -18,12 +18,12 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_gate_core::cohort::git;
-use l7r_gate_core::record::args::{parse, Spec};
-use l7r_gate_core::record::bundle::rstrip;
-use l7r_gate_core::record::repo::universal;
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::reply;
+use karo_gate_core::cohort::git;
+use karo_gate_core::record::args::{parse, Spec};
+use karo_gate_core::record::bundle::rstrip;
+use karo_gate_core::record::repo::universal;
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::reply;
 
 // Each check carries the rules it judges by and no others: with every guide whole, the agent files would be over the size limit for a
 // Markdown file. A particular modal's own rules come in its bundle (`rust/gate/crates/bundle/src/record/bundle/modal.rs`).
@@ -60,7 +60,7 @@ pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes 
 
 // A generated section left inside the agent's own part. The match is the shortest, so two sections are never taken as one.
 static SECTION: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?s)\n<!-- generated: [^>]*-->.*?<!-- /generated: [^>]*-->\n?")
+    karo_text::regex::build(r"(?s)\n<!-- generated: [^>]*-->.*?<!-- /generated: [^>]*-->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -188,7 +188,7 @@ fn stale_at(root: &Path, rev: &str, sync: SyncTable<'_>) -> Option<Vec<(String, 
 // The answer where a file could not be read or written, `why` its path and the error.
 fn raised(why: &str) -> Reply {
     let said =
-        format!("Traceback (most recent call last):\n  l7r-gate reviews agent-sync\n{why}\n");
+        format!("Traceback (most recent call last):\n  karo-gate reviews agent-sync\n{why}\n");
     reply(String::new(), said, 1)
 }
 
@@ -200,7 +200,7 @@ pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("usage: l7r-gate reviews agent-sync [--check]\nl7r-gate reviews agent-sync: error: {why}\n"),
+                format!("usage: karo-gate reviews agent-sync [--check]\nkaro-gate reviews agent-sync: error: {why}\n"),
                 2,
             )
         }
@@ -241,9 +241,9 @@ pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

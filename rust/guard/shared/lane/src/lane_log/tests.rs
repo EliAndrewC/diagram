@@ -172,7 +172,7 @@ fn a_batch_s_later_attempts_are_read_from_their_lines() {
     let mut reviewing = lines[..1].to_vec();
     reviewing.push(ev(
         "owed",
-        json!({"line": "x", REVIEW_FIELD: "l7r-lane/reviews/461-1.md"}),
+        json!({"line": "x", REVIEW_FIELD: "karo-lane/reviews/461-1.md"}),
     ));
     assert_eq!(states(&reviewing), BatchState::Reviewing);
     reviewing.push(ev("owed", json!({"line": "y"})));
@@ -835,7 +835,7 @@ fn a_part_s_panic_on_its_thread_is_raised_again_on_the_caller_s() {
 #[test]
 fn the_lines_holding_a_token_are_kept_whole_in_order() {
     let text = "{\"batch\":\"b\",\"set\":[]}\n{\"event\":\"run\"}\n{\"set\":1,\"set\":2}\n{\"change\":\"x\"";
-    let dir = l7r_os::tempdir::TempDir::new("kept-lines");
+    let dir = karo_os::tempdir::TempDir::new("kept-lines");
     let file = dir.path().join("log.jsonl");
     std::fs::write(&file, text).unwrap();
     assert_eq!(

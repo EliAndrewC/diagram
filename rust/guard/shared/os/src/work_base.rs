@@ -4,15 +4,15 @@
 // when a validation lands `develop` on it, so read from main one task's change is everyone's since the last landing, and work that is
 // done reads as not done.
 //
-// A landing alone is judged against main. A gate's check asks `l7r_gate_core::delta_base`, which knows a landing by the empty base it is
+// A landing alone is judged against main. A gate's check asks `karo_gate_core::delta_base`, which knows a landing by the empty base it is
 // handed and asks here otherwise. The hold of a started task is the exception: at a landing too it asks
-// here (`l7r_records::features::touch::delta_of` says why). Code that must name main itself says why in a comment directly above it, `// NAMES MAIN: <why>`,
+// here (`karo_records::features::touch::delta_of` says why). Code that must name main itself says why in a comment directly above it, `// NAMES MAIN: <why>`,
 // which the gate's scan `rust/gate/crates/checks/src/checks/main_refs.rs` asks for.
 
 use std::path::Path;
 
 use crate::tool::command;
-use l7r_text::names::STAGING;
+use karo_text::names::STAGING;
 
 // What the correctness tier has passed: what every tree starts from.
 pub const DEVELOP: &str = "refs/heads/develop";

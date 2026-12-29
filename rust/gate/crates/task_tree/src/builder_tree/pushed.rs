@@ -1,8 +1,8 @@
-// A held tree whose work has reached `develop`, or main where there is no `develop` (`l7r_os::work_base`). A hand-in (`make builder-done`) releases its own tree, but work that lands by
+// A held tree whose work has reached `develop`, or main where there is no `develop` (`karo_os::work_base`). A hand-in (`make builder-done`) releases its own tree, but work that lands by
 // any other route - carried by the session, say, and sent by `scripts/sync-with-main.sh done` - releases nothing, and trees held
 // so can fill the pool until every handout is refused.
 //
-// `pushed` (`l7r-gate builder-tree pushed`, run by `sync-with-main.sh done` after its push) names each such builder's tree, one
+// `pushed` (`karo-gate builder-tree pushed`, run by `sync-with-main.sh done` after its push) names each such builder's tree, one
 // line a tree, with the release to run once its builder has ended. `make builder-trees` ([`landed_line`]) names it the same way.
 // Neither releases it: a held tree is freed only by its own builder's `make builder-done` or by `make builder-tree-release`,
 // because the pool cannot tell a running builder from one that stopped short. A repair's handout, for one, applies again a change
@@ -16,9 +16,9 @@
 
 use std::fmt::Write as _;
 
-use l7r_gate_core::Reply;
-use l7r_os::work_base;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_os::work_base;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{git, held, text, tree_git_dir, Pool, BASE};
 use crate::reply;
@@ -49,10 +49,10 @@ fn landed_work(p: &Pool, tree: &Tree, target: &str) -> bool {
         .collect();
     (dirty || !commits.is_empty())
         && held(&tree.tree, target).is_empty()
-        && l7r_gate_task_base::held::held_by(&p.clone, target, &commits).len() == commits.len()
+        && karo_gate_task_base::held::held_by(&p.clone, target, &commits).len() == commits.len()
 }
 
-// `l7r-gate builder-tree pushed`: each builder's tree whose work that branch holds, a line each, named with its release and
+// `karo-gate builder-tree pushed`: each builder's tree whose work that branch holds, a line each, named with its release and
 // left held. The exit is always 0, since the push it follows stands.
 pub(super) fn pushed(p: &Pool) -> Reply {
     let Some((branch, target)) = landed_on(p) else {

@@ -13,7 +13,7 @@
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
-use l7r_text::pyjson;
+use karo_text::pyjson;
 use serde_json::{json, Map, Value};
 
 use crate::record::owed::answers;
@@ -161,7 +161,7 @@ pub(super) fn cli(args: &[String]) -> Reply {
     let (Some(source), Some(root)) = (args.first(), args.get(1)) else {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-gate record merge-answers <source-tree> <root>\n".to_owned(),
+            stderr: "usage: karo-gate record merge-answers <source-tree> <root>\n".to_owned(),
             code: 2,
         };
     };

@@ -60,9 +60,9 @@ fn a_lane_logs_run_lines_are_read_their_span_back_from_their_end() {
     // read from a clone's git directory, its tree `<clone>-land`; a base with no lane log reads none
     let d = std::env::temp_dir().join(format!("t100-lane-{}", std::process::id()));
     let clone = d.join("clone");
-    std::fs::create_dir_all(clone.join(".git/l7r-lane")).unwrap();
+    std::fs::create_dir_all(clone.join(".git/karo-lane")).unwrap();
     std::fs::create_dir_all(d.join("other/.git")).unwrap();
-    std::fs::write(clone.join(".git/l7r-lane/lane.jsonl"), &text).unwrap();
+    std::fs::write(clone.join(".git/karo-lane/lane.jsonl"), &text).unwrap();
     let runs = of(&[clone, d.join("other")]);
     std::fs::remove_dir_all(&d).unwrap();
     assert_eq!(runs.len(), 1);
@@ -73,11 +73,11 @@ fn a_lane_logs_run_lines_are_read_their_span_back_from_their_end() {
 #[test]
 fn the_lanes_tree_is_the_layouts_and_its_lines_are_tagged() {
     let d = crate::checks::scratch("t89-lane");
-    let root = d.join("diagram");
-    std::fs::create_dir_all(root.join(".git/l7r-lane")).unwrap();
+    let root = d.join("karo");
+    std::fs::create_dir_all(root.join(".git/karo-lane")).unwrap();
     crate::layout_world::coordinator_of(&root);
     let line = json!({"utc": "2026-11-29T09:10:00Z", "event": "run", "batch": "lane-13", "n": 1, "minutes": 10.0});
-    std::fs::write(root.join(".git/l7r-lane/lane.jsonl"), line.to_string()).unwrap();
+    std::fs::write(root.join(".git/karo-lane/lane.jsonl"), line.to_string()).unwrap();
     let runs = of(&[root]);
     assert_eq!(runs[0].tree, "land");
     let mut aside = [phase("land", "09:01:00", "09:02:00")];
@@ -264,11 +264,11 @@ fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
     moves_line(&mut none, &moves, (t("13:00:00"), t("14:00:00")));
     assert!(none.is_empty());
     // read from each git directory once, a base with no lane log none
-    let dir = l7r_os::tempdir::TempDir::new("t77-moves");
+    let dir = karo_os::tempdir::TempDir::new("t77-moves");
     let git = dir.path().join(".git");
-    std::fs::create_dir_all(git.join("l7r-lane")).unwrap();
-    std::fs::write(git.join("l7r-lane/lane.jsonl"), &text).unwrap();
-    let bare = l7r_os::tempdir::TempDir::new("t77-none");
+    std::fs::create_dir_all(git.join("karo-lane")).unwrap();
+    std::fs::write(git.join("karo-lane/lane.jsonl"), &text).unwrap();
+    let bare = karo_os::tempdir::TempDir::new("t77-none");
     let bases = [
         dir.path().to_path_buf(),
         dir.path().to_path_buf(),

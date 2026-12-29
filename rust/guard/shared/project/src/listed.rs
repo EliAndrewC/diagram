@@ -1,5 +1,5 @@
 // The programs a project hands over to the tools: its commands, checks, guards and reviews, listed by name in `.settings/project/<kind>.toml`,
-// `<name> = "<program and its words>"`. The tools are built on none of them: `l7r_os::listed` starts each, with what it is to judge on its
+// `<name> = "<program and its words>"`. The tools are built on none of them: `karo_os::listed` starts each, with what it is to judge on its
 // input. This reads the list alone, since that crate stands above this one.
 //
 // A tree older than a list is asked as its checkout has it, or that checkout's coordinator, as its names are. A list that is broken, or in
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value};
 
-// The kind of the list that holds the project's reports, which `l7r-gate measure` starts.
+// The kind of the list that holds the project's reports, which `karo-gate measure` starts.
 pub const MEASURES: &str = "measures";
 // The kind of the list that holds the project's commands.
 pub const COMMANDS: &str = "commands";

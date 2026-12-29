@@ -17,7 +17,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_core::record::repo::cat_blobs;
 use serde_json::Value;
 
 use super::super::cite;
@@ -98,7 +98,7 @@ pub(super) fn scan(
     let mut moved: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
     let (lists, doubted) = stored(root, base, names, &moved)?;
     moved.extend(doubted.iter().map(String::as_str));
-    let files = l7r_base::untracked::with_tracked(root, &[])?;
+    let files = karo_base::untracked::with_tracked(root, &[])?;
     let listed: BTreeSet<&str> = files.iter().map(String::as_str).collect();
     let stands = |file: &str| listed.contains(file) && !moved.contains(file);
     let mut kept: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();

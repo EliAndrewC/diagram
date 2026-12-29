@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use crate::guards::scratch_sweep_hooks::{with, Config};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const LOCK: &str =
-    "[[package]]\nname = \"l7r-a\"\ndependencies = [\n \"serde\",\n]\n\n[[package]]\nname = \"serde\"\n";
+    "[[package]]\nname = \"karo-a\"\ndependencies = [\n \"serde\",\n]\n\n[[package]]\nname = \"serde\"\n";
 // One unit's library, far past what its directories hold.
 const LIB: usize = 400_000;
 
@@ -28,11 +28,11 @@ fn age(top: &Path, path: &Path, hours: u64) {
 }
 
 fn world() -> (TempDir, Config) {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let base = TempDir::new("guard-sweep-variants");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     c.clones = c.mirror.join(".clones");
     c.state = base.join("state");
     c.lock_wait = 60.0;
@@ -110,7 +110,7 @@ fn a_unit_unwritten_for_hours_is_kept_within_the_budget() {
 fn past_the_budget_no_live_unit_goes_where_the_dead_ones_suffice() {
     let (_base, mut c) = world();
     let units = serde(&c, &ages(&[13]));
-    let dead = unit(&c, &debug(&c), "l7r-gone", 99, 1);
+    let dead = unit(&c, &debug(&c), "karo-gone", 99, 1);
     put(&c.cargo, &debug(&c).join(".cargo-lock"), 0, 0);
     c.budget = size(&c.cargo) - LIB as u64 / 2;
     for (mode, gone) in [("cache-dry", false), ("cache", true)] {
@@ -149,10 +149,10 @@ fn a_planned_variant_stays_where_a_cargo_has_the_profile_s_lock_or_wrote_it_sinc
     };
     let now = SystemTime::now();
     let lock = debug(&c).join(".cargo-lock");
-    let cargo = l7r_os::tool::flock_within(&lock, 60.0).unwrap().unwrap();
+    let cargo = karo_os::tool::flock_within(&lock, 60.0).unwrap().unwrap();
     c.cargo_wait = 0.02;
     assert!(!take(&c, now), "locked");
-    l7r_os::tool::flock_released(&cargo);
+    karo_os::tool::flock_released(&cargo);
     c.cargo_wait = 60.0;
     assert!(!take(&c, now - Duration::from_secs(15 * 3600)), "written");
     assert!(take(&c, now) && !lib.exists());
@@ -175,7 +175,7 @@ fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
     }
     for n in 1..=18 {
         for profile in [&cover, &debug(&c)] {
-            let dir = profile.join(format!("incremental/l7r_a-{n}"));
+            let dir = profile.join(format!("incremental/karo_a-{n}"));
             put(&c.cargo, &dir.join("s-1/x.o"), n, 16);
             let kept = if *profile == cover { 4 } else { 16 };
             want.extend((n > kept).then_some(dir));
@@ -199,11 +199,11 @@ fn a_coverage_directory_keeps_four_of_each_kind_and_a_debug_profile_sixteen() {
     // a path planned already is not listed again, nor anything under it
     let already = [
         (cover.clone(), ""),
-        (debug(&c).join("incremental/l7r_a-18"), ""),
+        (debug(&c).join("incremental/karo_a-18"), ""),
     ];
     assert_eq!(
         planned(&[], &already),
-        [debug(&c).join("incremental/l7r_a-17")]
+        [debug(&c).join("incremental/karo_a-17")]
     );
     // a build directory a live process holds keeps everything
     assert!(planned(&[debug(&c).join(".cargo-lock")], &[]).is_empty());
@@ -238,7 +238,7 @@ fn a_dry_run_and_the_low_disk_trigger_ask_the_same() {
     c.sessions = base.join("sessions");
     c.tmp = base.join("tmp");
     let units = serde(&c, &ages(&[13, 14]));
-    unit(&c, &debug(&c), "l7r-gone", 99, 1);
+    unit(&c, &debug(&c), "karo-gone", 99, 1);
     put(&c.cargo, &debug(&c).join(".cargo-lock"), 0, 0);
     let oldest = format!("serde-{:016x}", 18);
     let listed = |c: &mut Config, mode: &str| clean(c, mode).matches(&oldest).count();

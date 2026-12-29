@@ -1,8 +1,8 @@
 // A FEATURE WITHDRAWN WITH NO TASK EVER FILED (S1814): 459's closing waited for a report of work never done. The filing takes it on the
 // GM's words, writes no report and holds nothing back.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_filing::file_staged::file_beside;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_filing::file_staged::file_beside;
 
 use super::{World, STAGING};
 

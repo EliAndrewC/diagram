@@ -17,14 +17,14 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::protocol::{Answer, Event, Guard};
-use l7r_base::escape::{drop_search_segments, program_at, runs, searches, SEARCHERS};
-use l7r_base::state::field;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::regex::Lazy;
-use l7r_text::shape::{blank, blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END};
-use l7r_text::spelled::{before, program_of, wrapper_words, GIT_VALUED};
-use l7r_tree_walk::tree::{walk, walk_judged};
+use karo_base::escape::{drop_search_segments, program_at, runs, searches, SEARCHERS};
+use karo_base::state::field;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::regex::Lazy;
+use karo_text::shape::{blank, blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END};
+use karo_text::spelled::{before, program_of, wrapper_words, GIT_VALUED};
+use karo_tree_walk::tree::{walk, walk_judged};
 
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
 pub const GUARD: Guard = Guard {
@@ -39,7 +39,7 @@ const EM: &str = "\u{2014}";
 const EN: &str = "\u{2013}";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 fn found(pattern: &Regex, text: &str) -> bool {
@@ -59,7 +59,7 @@ static PAIRS: LazyLock<Vec<(&'static str, &'static str)>> = LazyLock::new(|| {
         .collect()
 });
 // Each whole word of a text, and each forbidden dash. The table is asked of a word read here, never a pattern a pair: a pattern with a
-// word boundary is built as many engines (`l7r_text::regex`), and the table's own took most of a corrected call (491 T78).
+// word boundary is built as many engines (`karo_text::regex`), and the table's own took most of a corrected call (491 T78).
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(&format!(r"\w+|[{DASHES}]")));
 
 // The table's row for a word, its case ignored: its place in the table and its house form.
@@ -221,7 +221,7 @@ static HEREDOC_TO: Lazy = Lazy::new(
         ))
     },
 );
-// A name is a file, never a directory on the way to one: in `/tmp/t42/run.py8Q/diagram/...` the letters `.py` are part of a
+// A name is a file, never a directory on the way to one: in `/tmp/t42/run.py8Q/karo/...` the letters `.py` are part of a
 // temporary directory's random name, and reading `/tmp/t42/run.py` as the file would judge a write to the project as one outside it.
 // The extension takes the word characters after it (`.jsonl`, `.pyc`), so that a longer extension is still read as a file's.
 // The kinds are the text a session writes in this project. A `.log` or an `.out` is left out: it is a program's own output and, in a
@@ -286,7 +286,7 @@ static PROSE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:md|html|txt)(\s|
 // PROCESS: HOUSE_STYLE_CORRECTED.gm_words_reported
 static GM_REQUEST: LazyLock<Regex> = LazyLock::new(|| {
     re(&[
-        l7r_records::features::spec_dir::PATTERN,
+        karo_records::features::spec_dir::PATTERN,
         r"[^/\s]+/request(?:/[^/\s]+)?\.md",
     ]
     .concat())
@@ -631,7 +631,7 @@ fn re_call_patterns(cmd: &str) -> Vec<Held> {
     };
     while let Ok(Some(m)) = call.find_from_pos(cmd, from) {
         let quote = m.end() - 1;
-        if let Some(&(0, close)) = l7r_text::shape::quoted_spans(&cmd[quote..]).first() {
+        if let Some(&(0, close)) = karo_text::shape::quoted_spans(&cmd[quote..]).first() {
             out.push((m.start(), quote + close + 1, Kind::Mention));
             from = quote + close + 1;
         } else {

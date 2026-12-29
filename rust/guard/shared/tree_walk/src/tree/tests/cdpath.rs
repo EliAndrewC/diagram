@@ -38,7 +38,7 @@ fn a_cd_under_a_cdpath_goes_where_bash_takes_it() {
     let from_dir = dir.to_string_lossy().into_owned();
     assert_eq!(
         first_write(
-            "CDPATH=diagram/.worktrees cd mine && touch Makefile",
+            "CDPATH=karo/.worktrees cd mine && touch Makefile",
             &from_dir,
             &main
         ),
@@ -65,14 +65,14 @@ fn the_environments_cdpath_is_read_as_the_commands_is() {
     let (dir, main, clone) = mirror("cdpath-env");
     let q = dir.join("q").to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{q}/mine")).unwrap();
-    l7r_text::env::set("CDPATH", format!("{main}/.worktrees"));
+    karo_text::env::set("CDPATH", format!("{main}/.worktrees"));
     let got = first_write("cd mine && printf x > Makefile", &q, &main);
-    l7r_text::env::unset("CDPATH");
+    karo_text::env::unset("CDPATH");
     assert_eq!(got, (Some(format!("{clone}/Makefile")), "clone"));
     // the command's own assignment overrides the environment's
-    l7r_text::env::set("CDPATH", format!("{main}/.worktrees"));
+    karo_text::env::set("CDPATH", format!("{main}/.worktrees"));
     let got = first_write(&format!("CDPATH={q} cd mine && touch f"), &q, &main);
-    l7r_text::env::unset("CDPATH");
+    karo_text::env::unset("CDPATH");
     assert_eq!(got, (Some(format!("{q}/mine/f")), "elsewhere"));
 }
 

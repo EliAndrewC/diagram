@@ -12,7 +12,7 @@ use super::{Entry, Facts};
 use crate::builder_queue::readings;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task the line comes after (the set-down hook's `AFTER`).

@@ -1,6 +1,6 @@
 // The work budget's standing: the record's summary, what moved between the two newest runs, and a record that cannot be read.
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 use serde_json::json;
 
 use super::lines;

@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_plan::plan::template::TEMPLATE;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_plan::plan::template::TEMPLATE;
+use karo_os::tempdir::TempDir;
 
 use super::cli;
 use crate::held::repo;

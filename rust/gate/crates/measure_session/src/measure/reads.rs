@@ -1,8 +1,8 @@
-// `l7r-gate measure reads`: the bytes that builders' tool calls return from named files, by day and window. With `--rank`, every
+// `karo-gate measure reads`: the bytes that builders' tool calls return from named files, by day and window. With `--rank`, every
 // transcript's reads of every `.md` file, ranked (`reads/rank.rs`). It is a subcommand because the analysis is asked for again and
 // again, and a scratch script of it would only be copied each time.
 //
-// A builder is a subagent transcript under a `-diagram*` project of `--projects` whose first prompt has a `BUILDER-BRIEF <feature>
+// A builder is a subagent transcript under a `-karo*` project of `--projects` whose first prompt has a `BUILDER-BRIEF <feature>
 // T<n>` line. It is counted where the UTC day of its first timestamp is one of `--day`'s (a comma list) and, with `--before`, where it
 // started before that ISO time. A call counts when a Read's path, a Grep tool's path or glob, or a Bash's command matches a `--name`
 // pattern, or a Bash's command matches `--also` (a command that prints the files' text without naming them, as `make plan-section`
@@ -25,9 +25,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::diff::{rows, Row};
-use l7r_gate_core::record::args::{given_root, parse, Spec};
-use l7r_gate_core::record::bundle::thousands;
+use karo_base::diff::{rows, Row};
+use karo_gate_core::record::args::{given_root, parse, Spec};
+use karo_gate_core::record::bundle::thousands;
 use serde_json::Value;
 
 use super::events::re;
@@ -186,7 +186,7 @@ pub fn matched_by(
 
 // `git -C root <args>`'s output, read lossily; empty where it fails.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    l7r_os::spawn::output(
+    karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(root)
@@ -228,13 +228,13 @@ pub fn known_lines(root: &Path, ask: &Ask, since: &str) -> HashSet<String> {
     out
 }
 
-// Every subagent transcript under the `-diagram*` projects of `projects`, one for each file name, in path order.
+// Every subagent transcript under the `-karo*` projects of `projects`, one for each file name, in path order.
 #[must_use]
 pub fn transcripts(projects: &Path) -> Vec<PathBuf> {
     every_transcript(projects, |p| p.to_string_lossy().contains("/subagents/"))
 }
 
-// Every transcript under the `-diagram*` projects of `projects` that `keep` keeps, one for each file name, in path order.
+// Every transcript under the `-karo*` projects of `projects` that `keep` keeps, one for each file name, in path order.
 pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
     fn walk(dir: &Path, keep: &dyn Fn(&Path) -> bool, out: &mut Vec<PathBuf>) {
         for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -248,7 +248,7 @@ pub fn every_transcript(projects: &Path, keep: impl Fn(&Path) -> bool) -> Vec<Pa
     }
     let mut all = Vec::new();
     for e in std::fs::read_dir(projects).into_iter().flatten().flatten() {
-        if e.file_name().to_string_lossy().starts_with("-diagram") {
+        if e.file_name().to_string_lossy().starts_with("-karo") {
             walk(&e.path(), &keep, &mut all);
         }
     }
@@ -284,7 +284,7 @@ pub fn builder<S: BuildHasher>(
         };
         if b.is_none() {
             if d.get("type").and_then(Value::as_str) != Some("user")
-                || l7r_base::harness::relayed(&text_of(content))
+                || karo_base::harness::relayed(&text_of(content))
             {
                 continue;
             }
@@ -335,9 +335,9 @@ pub fn builder<S: BuildHasher>(
 }
 
 // The builder a first prompt opens, where it is a brief's, in the window and not left out. The brief of a builder that a workflow
-// started (a close-out's fix round) is read from behind the harness's frame (`l7r_base::harness`).
+// started (a close-out's fix round) is read from behind the harness's frame (`karo_base::harness`).
 fn first_prompt(prompt: &str, ts: &str, ask: &Ask) -> Option<Builder> {
-    let task = l7r_base::harness::task_text(prompt);
+    let task = karo_base::harness::task_text(prompt);
     let m = BRIEF.captures(&task).ok().flatten()?;
     let task = format!("{} {}", &m[1], &m[2]);
     let in_day = ask.days.iter().any(|d| ts.starts_with(d.as_str()));
@@ -471,17 +471,17 @@ pub fn report(builders: &[Builder], ask: &Ask, known: usize, top: usize) -> Stri
     out
 }
 
-const USAGE: &str = "usage: l7r-gate measure reads --name REGEX [--name REGEX ...] --day YYYY-MM-DD[,YYYY-MM-DD...] [--also REGEX] [--before ISO] [--skip \"<feature> T<n>\" ...] [--root DIR] [--projects DIR] [--top N]\n   or: l7r-gate measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR] [--projects DIR]\n";
+const USAGE: &str = "usage: karo-gate measure reads --name REGEX [--name REGEX ...] --day YYYY-MM-DD[,YYYY-MM-DD...] [--also REGEX] [--before ISO] [--skip \"<feature> T<n>\" ...] [--root DIR] [--projects DIR] [--top N]\n   or: karo-gate measure reads --rank --since ISO --until ISO [--over BYTES] [--top N] [--root DIR] [--projects DIR]\n";
 
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure reads: error: {why}\n"),
+        format!("{USAGE}karo-gate measure reads: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure reads ...`; `home` holds `.claude/projects` unless `--projects` names another.
+// `karo-gate measure reads ...`; `home` holds `.claude/projects` unless `--projects` names another.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> Reply {
     let specs = [
@@ -512,7 +512,8 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     if p.on("--rank") {
         return rank::cli(&p, &projects, usage);
     }
-    let build = |s: &str| l7r_text::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
+    let build =
+        |s: &str| karo_text::regex::build(s).map_err(|e| format!("not a pattern: {s}: {e}"));
     let names: Result<Vec<Regex>, String> = p.all("--name").into_iter().map(build).collect();
     let also = p
         .has("--also")

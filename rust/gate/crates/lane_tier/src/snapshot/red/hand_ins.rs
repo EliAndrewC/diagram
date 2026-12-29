@@ -23,8 +23,8 @@
 use std::ops::Range;
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
-use l7r_lane::lane_log::write;
+use karo_gate_land_base::branches::short;
+use karo_lane::lane_log::write;
 use serde_json::{json, Value};
 
 use super::{changes, hand_in, Snap, Tier, RED};
@@ -34,7 +34,7 @@ use crate::place::Place;
 use crate::tier::line;
 
 // The `why` of the hand-ins' repair entry (the queue's copy, which this crate builds on).
-pub const WHY: &str = l7r_queue::builder_queue::repairs::staged::WHY_HAND_INS;
+pub const WHY: &str = karo_queue::builder_queue::repairs::staged::WHY_HAND_INS;
 
 // The red merge `merge`, which ends the first red prefix, of length `k` (the module's doc): main's own red filed, unless its
 // repair was handed in, and the hand-ins' red filed or joined.
@@ -219,11 +219,11 @@ fn owe(t: &Tier, snap: &Snap, units: &[String], head: &str, d: &str) -> Result<(
     }
     let repair = write::file(
         t.common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         &write::Entry {
             feature: String::new(),
             tasks: Vec::new(),
-            kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+            kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
             ejected: Vec::new(),
             batch: snap.id.to_owned(),
             why: WHY.to_owned(),

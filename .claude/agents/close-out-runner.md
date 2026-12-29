@@ -25,7 +25,7 @@ sent. Its prompt opens `CLOSE-OUT <FEATURE> <TASK> <IDENT> <step>` and carries `
 The step judges nothing: it runs commands and copies text.
 
 - Run each command your prompt names, in its order, exactly as written: every one opens `cd <TREE> &&`, every git call is
-  `git -C <TREE>`. Never in `/diagram`, the one checkout. A command that fails stops the step: return `ok: false`, its
+  `git -C <TREE>`. Never in `/karo`, the one checkout. A command that fails stops the step: return `ok: false`, its
   first error line, verbatim, in `line`, and every line it printed after that one, verbatim, in `text`, asked or not: a refusal's
   first line is often a heading, its reasons below it (511 T13). Add no command, retry none, and answer no refusal - the script
   decides what follows.

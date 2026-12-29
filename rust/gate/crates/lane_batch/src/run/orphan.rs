@@ -28,8 +28,8 @@
 
 use std::path::Path;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_text::layout::log_path_in;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::fixup::{self, Fix};
@@ -106,7 +106,7 @@ pub fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     else {
         return Ok(false);
     };
-    let held = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")).is_some();
+    let held = karo_gate_tree::lock::holder(&dir, Path::new("/proc")).is_some();
     take(l, b, (&tree, held), (&line, by, beside))
 }
 

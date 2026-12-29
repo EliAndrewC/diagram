@@ -1,7 +1,7 @@
 // The runner's own dispatch of a batch's tier-cycle agent. Where the clone's `lane-dispatch` knob is `runner`
-// (`l7r_lane::tiers::runner_dispatches`), the runner itself starts the agent for a snapshot batch's owed tier review or fix-up
+// (`karo_lane::tiers::runner_dispatches`), the runner itself starts the agent for a snapshot batch's owed tier review or fix-up
 // check (`owed` and `check_owed` in `lane_tier/src/snapshot/review.rs`): a headless `claude -p --agent tier-cycle` in the clone,
-// on the prompt the `owed` line names. The environment marker `L7R_LANE_AGENT` (`l7r_lane::lane_wake::agent`) keeps its hooks
+// on the prompt the `owed` line names. The environment marker `KARO_LANE_AGENT` (`karo_lane::lane_wake::agent`) keeps its hooks
 // from reading it as the coordinator. The `owed` line is then written "moved", which wakes no one: a wake costs the coordinating
 // session several model calls, each re-reading its whole context.
 //
@@ -18,10 +18,10 @@ use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_lane::{
+use karo_lane::{
     lane_wake::agent, lane_wake::agent::LOG, lane_wake::agent::MOVED, lane_wake::agent::PID,
 };
-use l7r_lane_facts::agent::ENV;
+use karo_lane_facts::agent::ENV;
 use serde_json::{json, Map, Value};
 
 use crate::{log, moves};
@@ -41,10 +41,10 @@ pub mod run;
 pub mod silent;
 
 // The environment variable naming the program the runner starts in `claude`'s place: a test's stand-in.
-pub const PROGRAM: &str = "L7R_LANE_CLAUDE";
+pub const PROGRAM: &str = "KARO_LANE_CLAUDE";
 // The environment marker of a test run: where it is set, no dispatch starts `claude` itself ([`program`]).
 // `tests/hooks/hookrun.sh` sets it for every suite.
-pub const TEST: &str = "L7R_TEST";
+pub const TEST: &str = "KARO_TEST";
 // The directory of the agents' output files, in the lane's directory.
 pub const DIR: &str = "agents";
 // The variable that has Claude Code write its prompt cache for 5 minutes, at 1.25 of a token's price, and not for an hour, at 2.
@@ -111,11 +111,11 @@ pub fn send(
     batch: &str,
     prompt: &str,
 ) -> Option<Sent> {
-    if !l7r_lane::tiers::runner_dispatches(common) {
+    if !karo_lane::tiers::runner_dispatches(common) {
         return None;
     }
     let program = program(env, crate::gate::exe().is_none())?;
-    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(common).coordinator();
     let mut cmd = command(&program, prompt);
     cmd.extend(cache_flags(env("HOME").as_deref(), &tree, true));
     start_in(common, &tree, batch, &cmd)
@@ -149,7 +149,7 @@ fn launch_flags(home: Option<&str>, tree: &Path, append: bool, unlisted: &[Strin
     let mut settings = Map::new();
     if let Some(user) = &user {
         let mut excludes = vec![user.clone(), tree.join("CLAUDE.md")];
-        let main = l7r_text::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
+        let main = karo_text::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
         excludes.extend(main.filter(|m| !excludes.contains(m)));
         let excludes: Vec<_> = excludes.iter().map(|p| p.to_string_lossy()).collect();
         settings.insert("claudeMdExcludes".to_owned(), json!(excludes));
@@ -201,10 +201,10 @@ pub fn moved(
 }
 
 // `cmd` started for batch `batch` in the clone of `common`, detached (its own process group, no input), the marker in its
-// environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`l7r_lane_facts::agent::lives`]).
+// environment and its output to a file of [`DIR`]; reaped by a thread of its own, so its end reads as ended ([`karo_lane_facts::agent::lives`]).
 #[must_use]
 pub fn start(common: &Path, batch: &str, cmd: &[String]) -> Option<Sent> {
-    let coordinator = l7r_text::layout::Layout::from_common(common).coordinator();
+    let coordinator = karo_text::layout::Layout::from_common(common).coordinator();
     start_in(common, &coordinator, batch, cmd)
 }
 
@@ -276,7 +276,7 @@ fn start_with(
 ) -> Result<Sent, String> {
     let (program, args) = cmd.split_first().ok_or("no program to start")?;
     let dir = common.join(log::DIR).join(DIR);
-    let stamp = l7r_gate_core::record::repo::utc_now().replace(':', "");
+    let stamp = karo_gate_core::record::repo::utc_now().replace(':', "");
     let file = dir.join(format!("{batch}-{stamp}.log"));
     let unmade =
         |e: std::io::Error| format!("its output file {} could not be made: {e}", file.display());
@@ -310,7 +310,7 @@ fn start_with(
         .envs(vars.iter().copied())
         .env(ENV, batch)
         // the tree of the runner's own launcher, whose scripts are not the agent's to run: its launcher names its own
-        .env_remove(l7r_gate_core::build::TREE)
+        .env_remove(karo_gate_core::build::TREE)
         .stdin(stdin)
         .stdout(out)
         .stderr(err)
@@ -360,7 +360,7 @@ pub fn outputs(out: &str) -> String {
 // The longest [`start_in`] waits for its agent to read as started ([`settle`]), a GUESS knob: far past the measured gap.
 const SETTLE: std::time::Duration = std::time::Duration::from_secs(2);
 
-// Waits, at most [`SETTLE`], until the process `pid` just started for `batch` reads alive in `proc` ([`l7r_lane_facts::agent::lives`]) or ended
+// Waits, at most [`SETTLE`], until the process `pid` just started for `batch` reads alive in `proc` ([`karo_lane_facts::agent::lives`]) or ended
 // (gone, or a zombie). The spawn returns once the kernel has swapped in the new program's memory, before it records where that
 // program's environment lies, so for a moment `environ` reads empty and a live agent would be taken for an ended one and
 // restarted.
@@ -374,7 +374,7 @@ fn settle(proc: &Path, pid: u32, batch: &str) {
             .and_then(|i| stat[i + 1..].split_whitespace().next());
         state.is_none_or(|s| matches!(s, "Z" | "X"))
     };
-    while !l7r_lane_facts::agent::lives(proc, u64::from(pid), batch)
+    while !karo_lane_facts::agent::lives(proc, u64::from(pid), batch)
         && !ended()
         && std::time::Instant::now() < deadline
     {
@@ -392,7 +392,7 @@ pub fn logged(common: &Path, batch: &str, sent: Option<&Sent>, bundle: &str) -> 
     let fields = json!({"move": DISPATCH, "batch": batch, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), "bundle": bundle});
     log::append(
         common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         moves::MOVE,
         &fields,
     )

@@ -16,9 +16,9 @@ use std::cell::OnceCell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
 
-use l7r_queue::builder_queue::policy::held::Crates;
-use l7r_records::features::lookup::{self, At, Feature, Folder, PathRead, Unit, Which};
-use l7r_records::features::numbered::{self, Kind};
+use karo_queue::builder_queue::policy::held::Crates;
+use karo_records::features::lookup::{self, At, Feature, Folder, PathRead, Unit, Which};
+use karo_records::features::numbered::{self, Kind};
 
 use super::super::unfinished::git;
 

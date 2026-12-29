@@ -1,6 +1,6 @@
 // The tree's changed paths by the real git, which quotes a name that is not ASCII; the git in memory does not.
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
 
 // Would catch a tracked file listed by its quoted name, which starts with no folder the readers of the list know.
 #[test]

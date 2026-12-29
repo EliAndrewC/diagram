@@ -12,11 +12,11 @@ const MAKEFILE: &str = "\
 check-tier:
 \t@:
 builder-steps:
-\t@top=\"$$(pwd)\"; \"$$top/scripts/gates/l7r-gate.sh\" check builder-steps \"$$top\"
+\t@top=\"$$(pwd)\"; \"$$top/scripts/gates/karo-gate.sh\" check builder-steps \"$$top\"
 noted:
 \t@\"$$(pwd)/scripts/noted.sh\" --all
 rust-changed:
-\t\"$$(pwd)/scripts/gates/l7r-gate.sh\" rust test --own develop
+\t\"$$(pwd)/scripts/gates/karo-gate.sh\" rust test --own develop
 later:
 \t@sh scripts/later.sh
 lost:
@@ -404,7 +404,7 @@ fn a_prefix_a_quick_check_turned_red_is_asked_the_red_crates_alone() {
     let said = "thread 'a' panicked at crate_a/lib.rs:1:1:\n";
     let (ejected, bad, runs) = red_under_a_quick_red("check-order-4457", "test", said);
     assert_eq!(ejected, bad.as_str());
-    let crate_a = "rust-test CRATE=rust/crate_a L7R_RUST_FRESH=1";
+    let crate_a = "rust-test CRATE=rust/crate_a KARO_RUST_FRESH=1";
     let under: Vec<&Value> = runs.iter().filter(|r| slow_of(r).0).collect();
     assert!(under.len() > 1, "{runs:?}");
     for run in under {

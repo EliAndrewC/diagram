@@ -17,7 +17,7 @@ const SKIP: [&str; 5] = ["specs/", "research/", "dev/", "docs/", "pool/"];
 const PROVEN_FATES: [&str; 4] = ["one for one", "partial", "rewritten", "replaced"];
 
 fn pattern(text: &str) -> Regex {
-    l7r_text::regex::build(text).unwrap()
+    karo_text::regex::build(text).unwrap()
 }
 
 // What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one. Compiled once a process, since compiling
@@ -177,13 +177,13 @@ fn problems(root: &Path) -> Vec<String> {
     {
         out.extend(inventory.as_deref().map(unproven).unwrap_or_default().into_iter().map(|r| format!("a Rust phase is in the tree, and the row `{r}` of {INVENTORY} is not proven - prove it on the phase (its check refuses a copy written to break it), then name it in the \"Proven on the fixture\" table there")));
     }
-    if let Ok(makefile) = l7r_text::makefile::text(root) {
+    if let Ok(makefile) = karo_text::makefile::text(root) {
         out.extend(tool_targets(&makefile).into_iter().filter(|t| !targets.contains(t)).map(|t| format!("make {t}: its recipe runs a Python-only or Rust tool, and no row of {INVENTORY} names it")));
     }
     out
 }
 
-// `l7r-gate check rust-tooling [--root ROOT]`.
+// `karo-gate check rust-tooling [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = match named_root(args, root) {
         Ok(root) => root,

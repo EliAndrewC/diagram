@@ -15,7 +15,7 @@ four days earlier (451 T183)?
 state computed and never typed (`rust/guard/shared/queue/src/builder_queue.rs`); `make queue` lists it, `make builder-next` and
 `make builder-done`'s first step name the next READY entry (the scheduling policy's pick, `.settings/builder-policy.toml`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it) whose crates and files overlap no task holding a tree, with its
 `make builder-brief` command; and the coordinating session's Stop is refused while a pool tree stands free, fewer than
-`L7R_BUILDERS` trees are held and such an entry exists (`rust/guard/builders/src/guards/pool_idle_hooks.rs`), its escape a line of the
+`KARO_BUILDERS` trees are held and such an entry exists (`rust/guard/builders/src/guards/pool_idle_hooks.rs`), its escape a line of the
 final message that starts `POOL_IDLE_OK: <reason>`.
 
 **Measurement** (2026-11-27, read-only over the session's transcript and the 451 event log;
@@ -38,7 +38,7 @@ the tree to stay free it says so in one line, recorded.
 no state and reads nothing of its own: all it judges is one function of the queue module, which the gate's commands read too,
 so where the coordination moves the rule moves with the queue.
 
-**The count.** `L7R_BUILDERS` defaults to 3, the three warm trees the session ran on 2026-11-26 - a GUESS knob, not a ruling
+**The count.** `KARO_BUILDERS` defaults to 3, the three warm trees the session ran on 2026-11-26 - a GUESS knob, not a ruling
 on "Two code builders at once" above, which stands as decided and "to be re-measured" at three and four. The guard keeps
 whatever count is set; it settles none.
 

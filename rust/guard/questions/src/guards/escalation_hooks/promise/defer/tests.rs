@@ -5,12 +5,12 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{deferred, rule};
-use l7r_hooks::protocol::Event;
-use l7r_os::session::Session;
+use karo_hooks::protocol::Event;
+use karo_os::session::Session;
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     for (dir, tasks) in [
         ("specs/open/features/461-landing-lane", "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T90 [blocking] [bugfix] [kind: local/tooling] the lane is down\n- [x] T91 done\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n"),
@@ -18,7 +18,7 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
         ("specs/open/features/462-other", "- [ ] T7 [bugfix] [kind: local/map] a road\n- [ ] T8 [kind: local/tooling] a new tool\n- [ ] T9 [bugfix] of no kind\n"),
     ] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
-        l7r_os::testkit::tasks::put(&d.join(dir), tasks);
+        karo_os::testkit::tasks::put(&d.join(dir), tasks);
     }
     let pool = json!({"trees": [{"tree": d.join(".clones/p1"), "feature": "461-landing-lane", "tasks": ["T95"], "since": "x"}]});
     std::fs::write(d.join(".git/builder-pool.json"), pool.to_string()).unwrap();
@@ -119,7 +119,7 @@ fn the_deferring_phrases() {
 
 // A git call in `d` that must succeed; its stdout, trimmed.
 fn git(d: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&d.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&d.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
@@ -140,13 +140,13 @@ fn done(detail: &str, sha: &str) -> String {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_task_built_and_on_main_or_staging_is_not_deferred() {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new("guard-defer-landed");
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("guard-defer-landed");
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/open/features/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/464-tiers")).unwrap();
-    l7r_os::testkit::tasks::put(&d.join("specs/open/features/461-landing-lane"), "- [ ] T237 [bugfix] [kind: local/tooling] on main\n- [ ] T92 [bugfix] [kind: local/tooling] a done ref on staging\n- [ ] T58 [bugfix] [kind: local/tooling] built, on no branch\n- [ ] T59 [bugfix] [kind: local/tooling] never built\n");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(&d.join("specs/open/features/461-landing-lane"), "- [ ] T237 [bugfix] [kind: local/tooling] on main\n- [ ] T92 [bugfix] [kind: local/tooling] a done ref on staging\n- [ ] T58 [bugfix] [kind: local/tooling] built, on no branch\n- [ ] T59 [bugfix] [kind: local/tooling] never built\n");
+    karo_os::testkit::tasks::put(
         &d.join("specs/open/features/464-tiers"),
         "- [ ] T124 [bugfix] [kind: local/tooling] on staging\n",
     );
@@ -155,7 +155,7 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     let on_staging = commit(&d, "464 T124: the fix");
     let ref_only = commit(&d, "461 T92: the fix");
     git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
-    git(&d, &["update-ref", "refs/l7r/done/461-T92", &ref_only]);
+    git(&d, &["update-ref", "refs/karo/done/461-T92", &ref_only]);
     git(&d, &["checkout", "-q", "--detach", &on_main]);
     let nowhere = commit(&d, "461 T58: the fix");
     std::fs::write(
@@ -187,25 +187,25 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
-    l7r_os::log::quiet();
-    let base = l7r_os::tempdir::TempDir::new("guard-defer-layout");
-    let (checkout, coord) = l7r_os::testkit::held_linked_worktree(&base);
+    karo_os::log::quiet();
+    let base = karo_os::tempdir::TempDir::new("guard-defer-layout");
+    let (checkout, coord) = karo_os::testkit::held_linked_worktree(&base);
     let common = checkout.join(".git");
     std::fs::create_dir_all(coord.join("specs/open/features/461-landing-lane")).unwrap();
-    l7r_os::testkit::tasks::put(&coord.join("specs/open/features/461-landing-lane"), "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n- [ ] T237 [bugfix] [kind: local/tooling] on main\n");
-    let tree = |path: PathBuf, task: &str| l7r_text::builder_pool::Tree {
+    karo_os::testkit::tasks::put(&coord.join("specs/open/features/461-landing-lane"), "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n- [ ] T237 [bugfix] [kind: local/tooling] on main\n");
+    let tree = |path: PathBuf, task: &str| karo_text::builder_pool::Tree {
         tree: path,
         feature: "461-landing-lane".to_owned(),
         tasks: vec![task.to_owned()],
         since: String::new(),
     };
     let held = [
-        tree(coord.clone(), l7r_text::builder_pool::COORDINATOR),
+        tree(coord.clone(), karo_text::builder_pool::COORDINATOR),
         tree(checkout.join(".worktrees/b1"), "T95"),
     ];
-    l7r_text::builder_pool::write(&common, &held).unwrap();
-    let layout = l7r_text::layout::Layout::of(&coord).unwrap();
-    assert_eq!(layout.shape(), l7r_text::layout::Shape::Layout);
+    karo_text::builder_pool::write(&common, &held).unwrap();
+    let layout = karo_text::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), karo_text::layout::Shape::Layout);
     assert_eq!(layout.common(), common.canonicalize().unwrap());
     let on_main = commit(&coord, "461 T237: the fix");
     git(&coord, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -225,13 +225,13 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new("guard-defer-branch");
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("guard-defer-branch");
     git(&d, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(d.join("specs/open/features/461-landing-lane")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/464-tiers")).unwrap();
-    l7r_os::testkit::tasks::put(&d.join("specs/open/features/461-landing-lane"), "- [ ] T92 [bugfix] [kind: local/tooling] on a branch on staging\n- [ ] T93 [bugfix] [kind: local/tooling] beside it\n- [ ] T58 [bugfix] [kind: local/tooling] on a branch off staging\n");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(&d.join("specs/open/features/461-landing-lane"), "- [ ] T92 [bugfix] [kind: local/tooling] on a branch on staging\n- [ ] T93 [bugfix] [kind: local/tooling] beside it\n- [ ] T58 [bugfix] [kind: local/tooling] on a branch off staging\n");
+    karo_os::testkit::tasks::put(
         &d.join("specs/open/features/464-tiers"),
         "- [ ] T124 [bugfix] [kind: local/tooling] beside it\n",
     );
@@ -317,8 +317,8 @@ fn a_standalone_defect_of_the_tools_is_held() {
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
 #[test]
 fn a_standalone_task_built_is_not_deferred() {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new("guard-defer-standalone-built");
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new("guard-defer-standalone-built");
     git(&d, &["init", "-q", "-b", "main"]);
     for id in ["S12", "S13", "S14"] {
         file(&d, &format!("{HOME}/{id}.md"), id, "a fault", TOOLS);
@@ -328,7 +328,7 @@ fn a_standalone_task_built_is_not_deferred() {
     let logged = commit(&d, "standalone S12: the fix");
     let kept = commit(&d, "standalone S13: the fix");
     git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
-    git(&d, &["update-ref", "refs/l7r/done/standalone-S13", &kept]);
+    git(&d, &["update-ref", "refs/karo/done/standalone-S13", &kept]);
     std::fs::write(
         d.join(".git/builder-pool.log"),
         done("standalone S12", &logged),
@@ -350,7 +350,7 @@ fn a_defect_of_any_open_feature_is_held() {
     file(&d, own, "F527.T04", "a fault", TOOLS);
     let closed = d.join("specs/closed/features/470-over");
     std::fs::create_dir_all(&closed).unwrap();
-    l7r_os::testkit::tasks::put(&closed, "- [ ] T4 [bugfix] [kind: local/tooling] left\n");
+    karo_os::testkit::tasks::put(&closed, "- [ ] T4 [bugfix] [kind: local/tooling] left\n");
     for id in ["527 T04", "F527.T04", "527 T4", "T4"] {
         let got = stop(&d, &format!("It waits until {id} lands.")).unwrap();
         let named = got.contains("make task-tag F=527 T=T04") && got.contains(own);

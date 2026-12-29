@@ -10,7 +10,7 @@ use crate::testkit::{git, OPEN_SPEC};
 #[test]
 fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
     let dir = TempDir::new("policy-layout");
-    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("karo");
     std::fs::create_dir_all(&checkout).unwrap();
     git(&checkout, &["init", "-q"]);
     git(&checkout, &["commit", "-q", "--allow-empty", "-m", "one"]);
@@ -18,7 +18,7 @@ fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
     let at = coord.to_string_lossy().into_owned();
     git(&checkout, &["worktree", "add", "-q", "--detach", &at]);
     assert!(coord.join(".git").is_file());
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &coord.join("specs/open/features/451-x"),
         "- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n",
     );
@@ -31,10 +31,10 @@ fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
         .join(".worktrees/b1")
         .to_string_lossy()
         .into_owned();
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &checkout.join(".git"),
         &[
-            tree(&at, "", &[l7r_text::builder_pool::COORDINATOR]),
+            tree(&at, "", &[karo_text::builder_pool::COORDINATOR]),
             tree(&b0, "451", &["T3"]),
             tree(&b1, "", &[]),
         ],

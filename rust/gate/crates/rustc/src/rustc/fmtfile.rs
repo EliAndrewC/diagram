@@ -14,7 +14,7 @@ use std::process::{Command, Stdio};
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_core::record::repo::cat_blobs;
 
 pub(super) mod known;
 use known::Known;
@@ -30,7 +30,7 @@ const FORM: &str = "make format FILE=<path> (one file, or several: FILE=\"a.rs b
 fn usage(why: &str) -> Reply {
     Reply {
         stdout: String::new(),
-        stderr: format!("l7r-gate rust format --file: {why}\nusage: {FORM}\n"),
+        stderr: format!("karo-gate rust format --file: {why}\nusage: {FORM}\n"),
         code: 2,
     }
 }
@@ -201,7 +201,7 @@ fn one(
     }
     let (manifest, edition) = owner(&world.root, &file).map_err(|why| format!("{named}: {why}"))?;
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{named}: {e}"))?;
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let dir = file.parent().unwrap_or(&world.root);
     let counted = assertline::counted(manifest.parent().unwrap_or(&world.root), &file);
     // an assert's message on a line of its own is found here, where it is written: one the pass made, or, given a base, one the tree
@@ -274,7 +274,7 @@ fn at_once<T: Send, R: Send>(jobs: Vec<T>, format: impl Fn(T) -> R + Sync) -> Ve
     done.into_iter().map(|(_, ran)| ran).collect()
 }
 
-// `l7r-gate rust format --file PATH... [--check]`: each file named, alone, and once however often it is named.
+// `karo-gate rust format --file PATH... [--check]`: each file named, alone, and once however often it is named.
 pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     let (files, check) = match parse(args) {
         Ok(parsed) => parsed,
@@ -312,13 +312,13 @@ pub(super) const CHANGED: &str = "--changed";
 // The Rust files of `crates` the tree changed against its HEAD - edited, added or not yet tracked - that still stand.
 fn changed_files(root: &Path, crates: &[String]) -> Vec<String> {
     let crates: Vec<&str> = crates.iter().map(String::as_str).collect();
-    let since = l7r_base::untracked::since(root, "HEAD");
+    let since = karo_base::untracked::since(root, "HEAD");
     let mut args = vec!["diff", "-z", "--name-only"];
     args.extend(since.iter().map(String::as_str));
     args.push("--");
     args.extend(&crates);
     let mut files = super::kept::git_z(root, &args);
-    files.extend(l7r_base::untracked::under(root, &crates));
+    files.extend(karo_base::untracked::under(root, &crates));
     files.retain(|f| crate::checks::has_ext(f, "rs") && root.join(f).is_file());
     files.sort();
     files.dedup();
@@ -332,7 +332,7 @@ fn head_texts(root: &Path, files: &[String]) -> Vec<String> {
     cat_blobs(root, &objects)
 }
 
-// `l7r-gate rust format --changed --crate DIR...`: a builder's checks format before they check, so that no builder pays a red and a
+// `karo-gate rust format --changed --crate DIR...`: a builder's checks format before they check, so that no builder pays a red and a
 // second run for a file only out of format. Each Rust file the tree changed under the crates named (against HEAD, the untracked ones
 // too) goes through the one-file format above, and one line names what was rewritten. It is never the crate whole: another's file
 // keeps its bytes, and the kept results of an unchanged file stand.

@@ -7,7 +7,7 @@ use std::process::Command;
 
 use serde_json::json;
 
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 
 // Each of `texts`, one a branch of `pattern`, still matches through the pattern's word check.
 pub(crate) fn matched(pattern: &Lazy, texts: &[&str]) {
@@ -203,7 +203,7 @@ fn a_letter_that_folds_onto_an_ascii_one_passes_every_word_check() {
 }
 
 // The variable naming the message a child run decides.
-const CHILD: &str = "L7R_QUESTIONS_BUILDS_OF";
+const CHILD: &str = "KARO_QUESTIONS_BUILDS_OF";
 
 // Each final message and the patterns a Stop builds for it, by [`name`]: none for one that holds no trigger word, not even one that
 // says `I` or carries a figure; the ones its words reach for the others.
@@ -236,16 +236,16 @@ fn name(pattern: &str) -> &str {
 
 #[test]
 fn a_stop_builds_only_the_patterns_its_message_could_match() {
-    let d = l7r_os::tempdir::TempDir::new("guard-questions-builds");
+    let d = karo_os::tempdir::TempDir::new("guard-questions-builds");
     if let Some(message) = std::env::var_os(CHILD) {
-        l7r_os::log::quiet();
+        karo_os::log::quiet();
         std::fs::create_dir_all(d.join(".git")).unwrap();
         let input = json!({"session_id": "t", "last_assistant_message": message.to_string_lossy(), "background_tasks": []});
-        let session = l7r_os::session::Session::from_input(&input);
+        let session = karo_os::session::Session::from_input(&input);
         let name = "Stop".to_owned();
-        let event = l7r_hooks::protocol::Event { name, input };
+        let event = karo_hooks::protocol::Event { name, input };
         let _ = super::judge(&event, &session, &d.canonicalize().unwrap());
-        let built = l7r_text::regex::BUILT.lock().unwrap().clone();
+        let built = karo_text::regex::BUILT.lock().unwrap().clone();
         println!("T34 built {}", json!(built));
         return;
     }
@@ -257,7 +257,7 @@ fn a_stop_builds_only_the_patterns_its_message_could_match() {
                 "--nocapture",
             ])
             .env(CHILD, message)
-            .env_remove(l7r_lane_facts::agent::ENV)
+            .env_remove(karo_lane_facts::agent::ENV)
             .output()
             .unwrap();
         let said = String::from_utf8_lossy(&out.stdout);

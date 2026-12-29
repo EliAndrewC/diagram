@@ -1,7 +1,7 @@
 // `make tool-builds [FROM=] [TO=] [TSV=]`: the builder trees' tool builds of a window, and why those that a kept build could have spared
-// were built all the same. The launcher (`scripts/gates/l7r-gate.sh`) keeps the builds it makes of `develop` and `staging`, and a
+// were built all the same. The launcher (`scripts/gates/karo-gate.sh`) keeps the builds it makes of `develop` and `staging`, and a
 // builder's tree whose edits do not touch a command's own crates can run a kept one in place of compiling its own. It can do so for the
-// gate under a paperwork make (`count.rs`'s `PAPER`), whose builds are ROW D here, and for `l7r-rust`, whose builds are ROW E.
+// gate under a paperwork make (`count.rs`'s `PAPER`), whose builds are ROW D here, and for `karo-rust`, whose builds are ROW E.
 //
 // - The builds (`count.rs`): each builder tree's `tool-build` `Phase` line starting in the window and its slot wait, by binary and
 //   make.
@@ -17,8 +17,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 
 use super::reply;
 use crate::Reply;
@@ -32,7 +32,7 @@ pub mod leftover;
 use classify::{History, Row, LEFT};
 use leftover::Trees;
 
-const USAGE: &str = "usage: l7r-gate measure tool-builds --common <git common dir> [--from ISO] [--to ISO] [--projects <dir>] [--build-log <file>] [--tsv <file>]\n";
+const USAGE: &str = "usage: karo-gate measure tool-builds --common <git common dir> [--from ISO] [--to ISO] [--projects <dir>] [--build-log <file>] [--tsv <file>]\n";
 // The window when no `--from` is given: the day before `--to`.
 const DAY: f64 = 86_400.0;
 // The task commits are read from this long before the window: a task's commits may precede its builds.
@@ -152,12 +152,12 @@ pub fn report(
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure tool-builds: error: {why}\n"),
+        format!("{USAGE}karo-gate measure tool-builds: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure tool-builds ...`, `root` the tree whose manifests are read, `home` where the build log and transcripts default
+// `karo-gate measure tool-builds ...`, `root` the tree whose manifests are read, `home` where the build log and transcripts default
 // from, `now` the window's end where no `--to` is given.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
@@ -180,9 +180,9 @@ pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
         return usage("--from and --to take ISO UTC stamps, --from the earlier");
     }
     let common = PathBuf::from(p.text("--common", ""));
-    if !common.join("l7r-events").is_dir() {
+    if !common.join("karo-events").is_dir() {
         return usage(&format!(
-            "--common {}: no l7r-events directory",
+            "--common {}: no karo-events directory",
             common.display()
         ));
     }
@@ -191,7 +191,7 @@ pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
         v => PathBuf::from(v),
     };
     let input = Inputs {
-        events: common.join("l7r-events"),
+        events: common.join("karo-events"),
         root: root.to_path_buf(),
         build_log: or("--build-log", home.join(".cache/l7r-tools/build.log")),
         projects: or("--projects", home.join(".claude/projects")),
@@ -204,7 +204,7 @@ pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
             Ok(()) => reply(out, String::new(), 0),
             Err(e) => reply(
                 out,
-                format!("l7r-gate measure tool-builds: --tsv {path}: {e}\n"),
+                format!("karo-gate measure tool-builds: --tsv {path}: {e}\n"),
                 1,
             ),
         },

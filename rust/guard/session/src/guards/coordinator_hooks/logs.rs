@@ -1,6 +1,6 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
 // Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks`: a Bash script over the event logs
-// (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) computes a figure, which is
+// (`.git/karo-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/karo-lane`) computes a figure, which is
 // a measurement's or a read agent's work and not the coordinator's. A one-line read stays free: one pipeline reading the logs, of
 // at most `ONE_LINE_COMMANDS` commands, with no interpreter in the command and no loop over them. The other commands beside that
 // pipeline do not count, so that a `tail -n 3` of the lane's log among `git log`s, the coordinator's regular look at the lane, is
@@ -11,12 +11,12 @@
 // when the command runs an interpreter and names a log anywhere, its program's text among it (`python3 -c "open('...')"`, a
 // heredoc program).
 
-use l7r_text::spelled::{command_at, name_of};
-use l7r_tree_walk::tree::{commands, fed};
+use karo_text::spelled::{command_at, name_of};
+use karo_tree_walk::tree::{commands, fed};
 
 // The path words that name the logs: the event logs' directory (and its `-dispatches` sibling), the pool's log, the lane's
 // directory.
-const LOGS: [&str; 3] = ["l7r-events", "builder-pool.log", "l7r-lane"];
+const LOGS: [&str; 3] = ["karo-events", "builder-pool.log", "karo-lane"];
 
 // The most commands the one pipeline reading a log runs (`tail -n 50 <log> | grep x`). A GUESS knob: a third command (`| sort |
 // uniq -c`, `| cut -f2`) is a tally, the hand computation the rule sends to a measurement - but a cut of the shown lines' width
@@ -34,7 +34,7 @@ pub(super) fn named(cmd: &str) -> bool {
     LOGS.iter().any(|l| cmd.contains(l))
 }
 
-// Whether a command's word is a path into a log (`.git/builder-pool.log`, `$G/l7r-events/x`): a log's name behind a `/`. A bare
+// Whether a command's word is a path into a log (`.git/builder-pool.log`, `$G/karo-events/x`): a log's name behind a `/`. A bare
 // name is a search's pattern (`grep -rn builder-pool.log rust`), a mention.
 fn a_path(word: &str) -> bool {
     LOGS.iter().any(|l| word.contains(&format!("/{l}")))
@@ -55,7 +55,7 @@ fn interpreter(command: &str) -> bool {
 const LOOPS: [&str; 5] = ["for", "while", "until", "do", "done"];
 
 // Whether one simple command reads a log by a word of its own: a path into one, past its command word, not an assignment's value
-// (`make task-add TITLE="... .git/l7r-lane/x ..."` names it, reads nothing).
+// (`make task-add TITLE="... .git/karo-lane/x ..."` names it, reads nothing).
 fn reads_log(command: &str) -> bool {
     command.split_whitespace().skip(1).any(|w| {
         let assigned = w.split_once('=').is_some_and(|(k, _)| {
@@ -115,7 +115,7 @@ pub(super) fn script(cmd: &str) -> bool {
 // The refusal, naming the two dispatches and the escape in the command.
 pub(super) fn refusal(token: &str) -> String {
     format!(
-        "BLOCKED: a script over the lane's logs (.git/l7r-events, .git/builder-pool.log, .git/l7r-lane) is a \
+        "BLOCKED: a script over the lane's logs (.git/karo-events, .git/builder-pool.log, .git/karo-lane) is a \
          measurement's (COORDINATOR_ONLY_ORCHESTRATES.log_scripts).\n\
          Brief one:  make builder-brief T=<task> F=<feature> KIND=measurement   or   Agent(model: \"sonnet\", \
          run_in_background: true, prompt: \"<the log, what to report>\")\n\

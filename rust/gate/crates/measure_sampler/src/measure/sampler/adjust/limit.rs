@@ -1,4 +1,4 @@
-// The memory limit as the sampler reads it, and its change said (`l7r_gate_memory::mem_limit` says what follows from it): the container's
+// The memory limit as the sampler reads it, and its change said (`karo_gate_memory::mem_limit` says what follows from it): the container's
 // own `memory.max` and the shared slice's, each kept as last read, because a sample whose `host-diag` call failed names no slice,
 // and that is no raised limit. A change writes one `owed` line of the lane's log, so that `make lane-wait` wakes the coordinating
 // session, which tells the GM and does nothing else (`docs/process/container.md`, "The memory limit lowered while work runs"). The change
@@ -6,8 +6,8 @@
 
 use std::path::Path;
 
-use l7r_gate_memory::mem_limit;
-use l7r_gate_memory::memuse::gib;
+use karo_gate_memory::mem_limit;
+use karo_gate_memory::memuse::gib;
 use serde_json::{json, Value};
 
 use super::MEM_UP_S;
@@ -71,8 +71,8 @@ pub fn tell(
     } else {
         format!("builders stay at {to}")
     };
-    let tokens = l7r_lane::compiler_places::recorded(common);
-    let wide = l7r_lane::compiler_places::WIDE.recorded(common);
+    let tokens = karo_lane::compiler_places::recorded(common);
+    let wide = karo_lane::compiler_places::WIDE.recorded(common);
     let of = |limit: u64| {
         (
             mem_limit::wide(Some(limit), wide),
@@ -97,7 +97,7 @@ pub fn tell(
     if day {
         fields["info"] = json!(true);
     }
-    let logged = l7r_lane::lane_log::write::append(common, &utc, "owed", &fields)
+    let logged = karo_lane::lane_log::write::append(common, &utc, "owed", &fields)
         .err()
         .map_or_else(String::new, |e| format!(" (the lane's log: {e})"));
     Some(format!("{utc} {line}{logged}"))

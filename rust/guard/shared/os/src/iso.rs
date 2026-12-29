@@ -303,7 +303,7 @@ pub fn now() -> f64 {
 }
 
 static EPOCH: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2}):(\d{1,2})Z$")
+    karo_text::regex::build(r"^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2}):(\d{1,2})Z$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -339,7 +339,7 @@ pub fn utc(secs: u64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-// CONVENTION knob (`L7R_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`, UTC-5).
+// CONVENTION knob (`KARO_OWED_UTC_OFFSET_HOURS` overrides): the GM's clock against UTC, his standard time (`America/New_York`, UTC-5).
 // A date alone is his date: read as UTC it would come the evening before by his clock. Standard time all year: under daylight time his
 // day turns an hour late, never early.
 // PROCESS: NONE
@@ -348,7 +348,7 @@ const GM_UTC_OFFSET_HOURS: i64 = -5;
 // [`GM_UTC_OFFSET_HOURS`], or its knob.
 #[must_use]
 pub fn gm_utc_offset_hours() -> i64 {
-    let set = l7r_text::env::opt("L7R_OWED_UTC_OFFSET_HOURS");
+    let set = karo_text::env::opt("KARO_OWED_UTC_OFFSET_HOURS");
     set.and_then(|v| v.parse().ok())
         .unwrap_or(GM_UTC_OFFSET_HOURS)
 }

@@ -6,8 +6,8 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::stand_in::{answer, holding, ok, on_clock, Answered, Said, Up};
@@ -64,13 +64,13 @@ fn world(tag: &str, tree: Tree, builds: bool) -> World {
     let dir = TempDir::new(tag);
     let (common, land) = (dir.join("repo/.git"), dir.join("land"));
     std::fs::create_dir_all(&common).unwrap();
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
+        tasks: vec![karo_text::builder_pool::LANE.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[held]).unwrap();
+    karo_text::builder_pool::write(&common, &[held]).unwrap();
     let asked = Rc::new(RefCell::new(Vec::new()));
     let said = Rc::clone(&asked);
     let answered = answer(move |program, words| match program {
@@ -165,12 +165,12 @@ fn a_build_that_fails_or_a_launcher_that_cannot_run_starts_nothing_and_says_why(
     assert!(failed.stderr.contains("could not be built (exit 1)"));
     assert!(failed.stderr.contains(FAILS));
     // The build's words are kept, and the refusal names the file.
-    let kept = w.common.join("l7r-lane").join(crate::built::BUILD_LOG);
+    let kept = w.common.join("karo-lane").join(crate::built::BUILD_LOG);
     let named = format!("lane: the build's words are kept in {}\n", kept.display());
     assert!(failed.stderr.ends_with(&named));
     assert!(std::fs::read_to_string(&kept).unwrap().contains(FAILS));
     assert_eq!(w.asked(), ["built"]);
-    let gone = w.common.join("nowhere/l7r-gate.sh");
+    let gone = w.common.join("nowhere/karo-gate.sh");
     drop(w._answered);
     let missing = super::start(&w.common, &gone, "setsid", 0.0);
     assert_eq!(missing.code, 1);
@@ -309,7 +309,7 @@ fn a_runner_is_compared_with_its_tree_s_tool_by_the_build_s_id_once_the_build_is
     use crate::built::tool_moved;
     let dir = TempDir::new("lane-tool-moved");
     let (common, land) = (dir.join("repo/.git"), dir.join("land"));
-    let launcher = land.join("scripts/gates/l7r-gate.sh");
+    let launcher = land.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(launcher.parent().unwrap()).unwrap();
     // No program: where it is started and not answered, the start is refused.
     std::fs::write(&launcher, "").unwrap();
@@ -337,7 +337,7 @@ fn a_runner_is_compared_with_its_tree_s_tool_by_the_build_s_id_once_the_build_is
     assert_eq!(tool_moved(&common, &land, Some(" ")), Ok(None));
     assert_eq!(tool_moved(&common, &common, Some(OWN)), Ok(None));
     // A build that fails is refused, its words kept in the file the refusal names.
-    let kept = common.join("l7r-lane").join(crate::built::BUILD_LOG);
+    let kept = common.join("karo-lane").join(crate::built::BUILD_LOG);
     let refused = tool_moved(&common, &land, Some(OWN)).unwrap_err();
     assert_eq!(
         refused,
@@ -362,7 +362,7 @@ fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
 fn ended(common: &Path, done: &str) -> Reply {
     let lock = holding(&super::lock_path(common));
     let moved = super::Moved {
-        launcher: PathBuf::from("/land/l7r-gate.sh"),
+        launcher: PathBuf::from("/land/karo-gate.sh"),
         why: "it moved".to_owned(),
     };
     super::ended(common, (lock, 7), Some(moved), Ok(done.to_owned()), refused)
@@ -372,7 +372,7 @@ fn ended(common: &Path, done: &str) -> Reply {
 fn an_exec_that_fails_ends_the_runner_with_a_second_stop_line_saying_so_its_lock_let_go() {
     let dir = TempDir::new("lane-work-moved-exec-fails");
     let done = ended(&dir, "it moved");
-    let said = "lane: /land/l7r-gate.sh: no such launcher";
+    let said = "lane: /land/karo-gate.sh: no such launcher";
     assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
     let last = log::read(&dir).to_vec().pop().unwrap();
     assert_eq!(last["event"], "stop");
@@ -398,12 +398,12 @@ fn a_stop_request_left_while_the_runner_found_its_tool_moved_ends_it_before_the_
 #[test]
 fn a_runner_adopts_the_lock_handed_down_and_takes_its_own_for_any_other_value() {
     use std::os::fd::{AsRawFd as _, IntoRawFd as _};
-    let dir = l7r_gate_core::ci::fixtures::repo("lane-adopt");
+    let dir = karo_gate_core::ci::fixtures::repo("lane-adopt");
     let common = dir.path().join(".git");
     let path = super::lock_path(&common);
     let named = |fd: String| {
         move |k: &str| match k {
-            "L7R_LANE_LOCK_FD" => Some(fd.clone()),
+            "KARO_LANE_LOCK_FD" => Some(fd.clone()),
             _ => Some("0".to_owned()),
         }
     };

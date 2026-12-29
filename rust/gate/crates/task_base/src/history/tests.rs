@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{of, rows};
 use crate::testkit::held_repo;
@@ -26,7 +26,7 @@ fn a_shared_branch_s_history_is_kept_and_grown_by_what_it_gains() {
     let root = dir.join("repo");
     git(&root, &["update-ref", STAGING, "HEAD"]);
     assert_eq!(subjects(&root, STAGING), ["base"]);
-    let file = root.join(".git/l7r-cache/history-refs-heads-staging.tsv");
+    let file = root.join(".git/karo-cache/history-refs-heads-staging.tsv");
     // the kept file answers where nothing moved: a mark written into it is read back
     let kept = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, kept.replace("\tbase", "\tkept")).unwrap();

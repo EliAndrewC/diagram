@@ -1,8 +1,8 @@
 // A round-arbiter fix pending on a task ticked in the tree is done there, and one pending on an open task is done once that task ticks,
 // with nothing written by the tick.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::super::tick;
 use crate::ask::ask;

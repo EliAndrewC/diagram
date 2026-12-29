@@ -1,4 +1,4 @@
-# The research claims' tools (feature 449 T92's split): `l7r-gate claims`, `tunables`, `claims-door`.
+# The research claims' tools (feature 449 T92's split): `karo-gate claims`, `tunables`, `claims-door`.
 [package]
 name = "l7r_gate_claims"
 version = "0.1.0"
@@ -6,33 +6,33 @@ edition = "2021"
 publish = false
 
 # claims::tests counts the crate's own modules
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["rust/gate/crates/claims/src/claims/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_comments = { path = "../comments" }
-l7r_gate_core = { path = "../core" }
+karo_gate_comments = { path = "../comments" }
+karo_gate_core = { path = "../core" }
 l7r_gate_owed = { path = "../owed" }
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_process_claims = { path = "../process_claims" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_process_claims = { path = "../process_claims" }
 l7r_gate_research = { path = "../research" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_tree = { path = "../tree" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_maps_record = { path = "../../../maps/record" }
+karo_gate_reviews = { path = "../reviews" }
+karo_gate_tree = { path = "../tree" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_maps_record = { path = "../../../maps/record" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

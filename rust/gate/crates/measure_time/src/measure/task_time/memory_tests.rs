@@ -13,7 +13,7 @@ use std::path::Path;
 use super::*;
 
 // Where the made world stands, in the run of this binary that reads it: that run's memory is the report's alone.
-const WORLD: &str = "L7R_TEST_TASK_TIME_WORLD";
+const WORLD: &str = "KARO_TEST_TASK_TIME_WORLD";
 
 // The most the reading of the made world may raise what the run held at its highest over [`few`] of it, in MB: 2 as measured 2026-12-28. The
 // program's own memory, 17 MB and more in a build made to count its lines, is in neither. GUESS, a knob: room for a report that holds
@@ -47,7 +47,7 @@ fn few(n: usize, per: usize) -> usize {
 // log and a commit under `specs/`: each, held whole, passes [`MOST_MB`]; a quarter of the days before the window. All `per` times fewer.
 fn made(dir: &Path, per: usize) {
     let root = dir.join("root");
-    let logs = root.join(".git/l7r-events");
+    let logs = root.join(".git/karo-events");
     std::fs::create_dir_all(&logs).unwrap();
     crate::layout_world::coordinator_of(&root);
     let file = |p: &Path| std::io::BufWriter::new(std::fs::File::create(p).unwrap());
@@ -92,8 +92,8 @@ fn made(dir: &Path, per: usize) {
     for i in 0..few(RESULTS, per) {
         writeln!(said, "{{\"message\":{{\"content\":[{{\"type\":\"tool_use\",\"id\":\"b{i}\",\"name\":\"Bash\",\"input\":{{\"command\":\"ls\"}}}},{{\"text\":\"{result}\"}}]}}}}").unwrap();
     }
-    std::fs::create_dir_all(root.join(".git/l7r-lane")).unwrap();
-    let mut lane = file(&root.join(".git/l7r-lane/lane.jsonl"));
+    std::fs::create_dir_all(root.join(".git/karo-lane")).unwrap();
+    let mut lane = file(&root.join(".git/karo-lane/lane.jsonl"));
     for _ in 0..few(RESULTS, per) {
         writeln!(
             lane,
@@ -160,12 +160,12 @@ fn a_large_log_and_a_long_transcript_are_read_in_little_memory() {
         read(dir);
         return;
     }
-    let dir = l7r_os::tempdir::TempDir::new("task-time-memory");
+    let dir = karo_os::tempdir::TempDir::new("task-time-memory");
     made(&dir, 1);
     made(&dir.join("few"), FEW);
     for p in [
-        "root/.git/l7r-events/451-x.jsonl",
-        "root/.git/l7r-lane/lane.jsonl",
+        "root/.git/karo-events/451-x.jsonl",
+        "root/.git/karo-lane/lane.jsonl",
         "home/p/s.jsonl",
     ] {
         let long = std::fs::metadata(dir.join(p)).unwrap().len();

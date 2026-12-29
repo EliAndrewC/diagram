@@ -7,7 +7,7 @@
 //
 // A CARRY's task is not taken from its line, whose mark names whatever the session last started. It is read from the pool's `done` rows,
 // which name the commit and the tree of each hand-in, because a tree is released at `make builder-done` and may be handed to the next
-// task BEFORE its carry. A `COMMIT=` names the done row whose commit it opens, or is itself a done ref `refs/l7r/done/<feature>-<task>`
+// task BEFORE its carry. A `COMMIT=` names the done row whose commit it opens, or is itself a done ref `refs/karo/done/<feature>-<task>`
 // or a task branch `task/<feature>-<T1>[+<T2>...]`, whose name holds the tasks. A `FROM=<tree>` alone names the tree's last done row at
 // or before the run's start.
 //
@@ -117,7 +117,7 @@ fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
 }
 
 // The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried, as a
-// `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `l7r_lane_facts::ref_names::names`; `None` for any
+// `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `karo_lane_facts::ref_names::names`; `None` for any
 // other name.
 fn branch_tasks(commit: &str) -> Option<String> {
     let full = if commit.starts_with("refs/") {
@@ -125,7 +125,7 @@ fn branch_tasks(commit: &str) -> Option<String> {
     } else {
         format!("refs/heads/{commit}")
     };
-    let names = l7r_lane_facts::ref_names::names(&full);
+    let names = karo_lane_facts::ref_names::names(&full);
     let (lead, _) = names.first()?.rsplit_once('-')?;
     let tasks: Vec<String> = names
         .iter()

@@ -15,8 +15,8 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [bugfix] [touches: rust/guard/shared/records/src/tree/walk.rs] the walk\n- [ ] T13 [bugfix] [touches: rust/guard/shared/records/src/tree*] the shell walk\n- [ ] T14 [bugfix] [touches: docs/guards.md] a doc\n- [ ] T15 plain work naming no path\n- [ ] T16 [touches: rust/gate/crates/task/src/builder_tree.rs] the brief's tree\n- [ ] T17 [touches: rust/guard/shared2/src/x.rs] a sibling crate\n");
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T533 [touches: rust/gate/crates/task/src/a.rs] a command\n- [ ] T301 [touches: rust/guard/shared/] the shared crates\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [bugfix] [touches: rust/guard/shared/records/src/tree/walk.rs] the walk\n- [ ] T13 [bugfix] [touches: rust/guard/shared/records/src/tree*] the shell walk\n- [ ] T14 [bugfix] [touches: docs/guards.md] a doc\n- [ ] T15 plain work naming no path\n- [ ] T16 [touches: rust/gate/crates/task/src/builder_tree.rs] the brief's tree\n- [ ] T17 [touches: rust/guard/shared2/src/x.rs] a sibling crate\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T533 [touches: rust/gate/crates/task/src/a.rs] a command\n- [ ] T301 [touches: rust/guard/shared/] the shared crates\n");
     let at = |b: &str| {
         clone
             .join(".worktrees")
@@ -24,7 +24,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
             .to_string_lossy()
             .into_owned()
     };
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &clone.join(".git"),
         &[
             tree(&at("b0"), "461", &["T76"]),
@@ -69,7 +69,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         r.passed
     );
     // T12's tree released: T13 and T301 are offered again
-    l7r_text::builder_pool::write(
+    karo_text::builder_pool::write(
         &clone.join(".git"),
         &[
             tree(&at("b0"), "461", &["T76"]),
@@ -87,7 +87,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
 // Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     assert_eq!(
         named("- [ ] T1 fix (rust/guard/shared/records/src/tree*), `docs/guards.md`; rust/gate/crates/task/tests/a.rs and scripts/x.sh/ and the rest"),
         [
@@ -177,9 +177,9 @@ fn two_tasks_of_one_kind_that_share_no_path_do_not_overlap() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [kind: docs/tooling] [touches: docs/a.md] a guide\n- [ ] T34 [kind: docs/tooling] [touches: docs/b.md] another\n- [ ] T35 [kind: docs/tooling] [touches: docs/a.md] the first again\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [kind: docs/tooling] [touches: docs/a.md] a guide\n- [ ] T34 [kind: docs/tooling] [touches: docs/b.md] another\n- [ ] T35 [kind: docs/tooling] [touches: docs/a.md] the first again\n");
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
-    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    karo_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(all.contains(&"9101 T34".to_owned()), "{all:?}");
     assert!(!all.contains(&"9101 T35".to_owned()), "{all:?}");
@@ -192,14 +192,14 @@ fn crates_world(tag: &str) -> (TempDir, PathBuf) {
     let clone = dir.join("c");
     put(
         &clone.join("rust/guard/shared/Cargo.toml"),
-        "[package]\nname = \"l7r_shared\"\n\n[dependencies]\nname = \"not this\"\n",
+        "[package]\nname = \"karo_shared\"\n\n[dependencies]\nname = \"not this\"\n",
     );
     for f in ["tree.rs", "tree/quoted.rs", "tree/bind.rs", "lib.rs"] {
         put(&clone.join("rust/guard/shared/src").join(f), "");
     }
     put(
         &clone.join("rust/gate/crates/task/Cargo.toml"),
-        "[package]\nname = \"l7r-gate-task\"\n",
+        "[package]\nname = \"karo-gate-task\"\n",
     );
     put(&clone.join("rust/gate/crates/task/src/builder_tree.rs"), "");
     put(&clone.join("rust/gate/crates/task/src/tree.rs"), "");
@@ -220,7 +220,7 @@ fn crates_world(tag: &str) -> (TempDir, PathBuf) {
 // Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn a_line_s_rust_names_are_the_crates_they_name() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (_dir, clone) = crates_world("names");
     let crates = Crates::read(&clone);
     let shared = ["rust/guard/shared"];
@@ -240,7 +240,10 @@ fn a_line_s_rust_names_are_the_crates_they_name() {
     assert_eq!(named_in("- [ ] T9 quoted.rs", &crates), shared);
     // a crate by its package's name, with or without its prefix, or by its directory's
     assert_eq!(
-        named_in("- [ ] T1 crate::gate_task::x and l7r_shared::tree", &crates),
+        named_in(
+            "- [ ] T1 crate::gate_task::x and karo_shared::tree",
+            &crates
+        ),
         both
     );
     assert_eq!(
@@ -268,22 +271,22 @@ fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
     for (at, name, files) in [
         (
             "guard/shared/records",
-            "l7r_records",
+            "karo_records",
             &["tree.rs", "tree/quoted.rs"][..],
         ),
         (
             "guard/shared/lane",
-            "l7r_lane",
+            "karo_lane",
             &["tiers.rs", "lane_log.rs"][..],
         ),
         (
             "guard/shared/set_down",
-            "l7r_set_down",
+            "karo_set_down",
             &["guards/set_down_hooks.rs"][..],
         ),
         (
             "gate/crates/lane",
-            "l7r_gate_lane",
+            "karo_gate_lane",
             &["tree.rs", "tiers.rs"][..],
         ),
     ] {
@@ -299,13 +302,13 @@ fn an_old_line_s_shared_module_is_the_piece_that_holds_it() {
     let crates = Crates::read(&clone);
     for (word, want) in [
         ("shared::tree's", "rust/guard/shared/records"),
-        ("l7r_shared::tree::quoted", "rust/guard/shared/records"),
+        ("karo_shared::tree::quoted", "rust/guard/shared/records"),
         ("crate::shared::tiers", "rust/guard/shared/lane"),
         (
             "shared::guards::set_down_hooks",
             "rust/guard/shared/set_down",
         ),
-        ("l7r_lane::lane_log", "rust/guard/shared/lane"),
+        ("karo_lane::lane_log", "rust/guard/shared/lane"),
         // the gate's crate is the one a line calls `lane`
         ("lane::run", "rust/gate/crates/lane"),
     ] {
@@ -330,7 +333,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T14 [touches: shared::tree] the walk reads the `<` and `>` of a test\n- [ ] T37 [touches: tree/quoted.rs] the nesting quote scan\n- [ ] T15 plain work naming no path\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T14 [touches: shared::tree] the walk reads the `<` and `>` of a test\n- [ ] T37 [touches: tree/quoted.rs] the nesting quote scan\n- [ ] T15 plain work naming no path\n");
     let at = |b: &str| {
         clone
             .join(".worktrees")
@@ -338,7 +341,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
             .to_string_lossy()
             .into_owned()
     };
-    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])])
+    karo_text::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])])
         .unwrap();
     let all = names(&ranked(&clone, "").work);
     // neither task's `touches` names a repository path: only the crate behind their Rust names shows that T37 clashes with T14's tree
@@ -357,19 +360,19 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [bugfix] [touches: rust/guard/shared/records/src/tree/walk.rs] the walk\n- [ ] T14 [touches: docs/guards.md] a doc\n- [ ] T15 plain work naming no path\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T12 [bugfix] [touches: rust/guard/shared/records/src/tree/walk.rs] the walk\n- [ ] T14 [touches: docs/guards.md] a doc\n- [ ] T15 plain work naming no path\n");
     let common = clone.join(".git");
     let b1 = clone.join(".worktrees/b1");
-    l7r_text::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])])
+    karo_text::builder_pool::write(&common, &[tree(&b1.to_string_lossy(), "9101", &["T15"])])
         .unwrap();
     // T15's line names nothing: only its brief's crates show that T12 clashes with its tree
     let crates = ["rust/guard/shared".to_owned()];
-    l7r_text::builder_pool::set_crates(&common, &b1, &crates).unwrap();
+    karo_text::builder_pool::set_crates(&common, &b1, &crates).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(!all.contains(&"9101 T12".to_owned()), "{all:?}");
     assert!(all.contains(&"9101 T14".to_owned()), "{all:?}");
     // with no crates kept, the line is all there is
-    l7r_text::builder_pool::set_crates(&common, &b1, &[]).unwrap();
+    karo_text::builder_pool::set_crates(&common, &b1, &[]).unwrap();
     let all = names(&ranked(&clone, "").work);
     assert!(all.contains(&"9101 T12".to_owned()), "{all:?}");
 }
@@ -394,9 +397,9 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     let cites = "[touches: rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs, rust/gate/crates/checks/src/checks/documents/regex_scans.rs] a scan";
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T24 [touches: rust/gate/crates/checks/src/checks/documents/item_labels.rs] slow tests\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"));
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T24 [touches: rust/gate/crates/checks/src/checks/documents/item_labels.rs] slow tests\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"));
     let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
-    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
+    karo_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
     let r = ranked(&clone, "");
     let all = names(&r.work);
     for kept in ["9101 T49", "9101 T50"] {
@@ -459,9 +462,9 @@ fn offered_beside(folder: &str) -> Vec<String> {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T12 [touches: {folder}/deep/inner/src/a.rs] the work\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 [touches: {folder}/src/main.rs] the leaf\n- [ ] T15 [touches: {folder}/deep/inner/src/b.rs] the same crate\n- [ ] T16 [touches: {folder}] a search\n"));
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), &format!("- [ ] T12 [touches: {folder}/deep/inner/src/a.rs] the work\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 [touches: {folder}/src/main.rs] the leaf\n- [ ] T15 [touches: {folder}/deep/inner/src/b.rs] the same crate\n- [ ] T16 [touches: {folder}] a search\n"));
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
-    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    karo_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
     names(&ranked(&clone, "").work)
 }
 
@@ -495,8 +498,8 @@ fn a_crate_that_holds_others_is_its_own_src_alone() {
     let dir = TempDir::new("held-alone");
     let clone = dir.join("c");
     for (at, name) in [
-        ("rust/guard", "l7r_guard"),
-        ("rust/guard/shared/queue", "l7r_queue"),
+        ("rust/guard", "karo_guard"),
+        ("rust/guard/shared/queue", "karo_queue"),
     ] {
         let toml = format!("[package]\nname = \"{name}\"\n");
         put(&clone.join(at).join("Cargo.toml"), &toml);
@@ -505,7 +508,7 @@ fn a_crate_that_holds_others_is_its_own_src_alone() {
     assert!(named_in("- [ ] T1 rust/guard/shared/ and rust/guard", &crates).is_empty());
     let own = ["rust/guard/src"];
     assert_eq!(named_in("- [ ] T2 rust/guard/tests/a.rs", &crates), own);
-    assert_eq!(named_in("- [ ] T3 l7r_guard::main", &crates), own);
+    assert_eq!(named_in("- [ ] T3 karo_guard::main", &crates), own);
     // a crate that holds none, named bare, is still the crate
     let leaf = ["rust/guard/shared/queue"];
     assert_eq!(named_in("- [ ] T4 rust/guard/shared/queue", &crates), leaf);

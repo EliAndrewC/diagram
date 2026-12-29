@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::plan_parts;
+use karo_records::features::archive::plan_parts;
 
 // The checklist headings of the plan of the feature directory `d`: its `plan.md`, the parts a long one is split into, and its open tasks'
 // own files.

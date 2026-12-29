@@ -4,11 +4,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_queue::builder_queue::repairs;
+use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
@@ -173,9 +173,9 @@ fn a_second_fix_up_of_the_batch_is_merged_too() {
         let had = std::fs::read_to_string(root.join(rel)).unwrap();
         put(&root, rel, &format!("{had}{line}\n"));
     };
-    add(".git/l7r-lane/repairs.jsonl", r#"{"repair": "r2", "feature": "9001-x", "tasks": ["T01"], "kind": "fixup", "ejected": [], "batch": "9001-1", "why": "fixup", "units": ["rust/x lint"], "attempt": "/b.log"}"#.to_owned());
+    add(".git/karo-lane/repairs.jsonl", r#"{"repair": "r2", "feature": "9001-x", "tasks": ["T01"], "kind": "fixup", "ejected": [], "batch": "9001-1", "why": "fixup", "units": ["rust/x lint"], "attempt": "/b.log"}"#.to_owned());
     add(
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         format!(
             r#"{{"event": "fixup", "batch": "9001-1", "n": 2, "repair": "r2", "base": "{first}", "ref": "{AT}", "carried": ["aaa"]}}"#
         ),
@@ -244,7 +244,7 @@ fn a_lost_swap_is_merged_again_and_a_merge_that_cannot_be_made_never_holds_the_h
 fn a_released_tree_s_stopped_merge_is_put_back() {
     let (_dir, root, tree, was, fix) = stopped("fixup-merge-released");
     let args = ["release", "T01", "9001"].map(str::to_owned);
-    let said = l7r_gate_task_tree::builder_tree::cli(&args, &root);
+    let said = karo_gate_task_tree::builder_tree::cli(&args, &root);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
     assert!(!held(&root));

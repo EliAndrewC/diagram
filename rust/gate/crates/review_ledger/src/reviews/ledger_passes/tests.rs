@@ -1,7 +1,7 @@
 // `ledger-owed` end to end over a scratch repository, its pass log, a projects directory of transcripts and a gate tree whose usage
 // log records a write; `world` is shared with the submodules' tests.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -52,7 +52,7 @@ pub(super) fn pass(check: &str, agent: &str, subject: &str, extra: &serde_json::
 
 // The scratch world: `<d>/repo` (a repository with its ledger, the feature's records and the pass log), `<d>/tree` (the gate's tree,
 // a repository), `<d>/home/.claude/projects` (the transcripts).
-pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf>, Env) {
+pub(super) fn world(tag: &str, log: &[String]) -> (karo_os::tempdir::Held<PathBuf>, Env) {
     let d = dir(&format!("ledger-{tag}"));
     let (repo, tree) = (d.join("repo"), d.join("tree"));
     for r in [&repo, &tree] {
@@ -60,7 +60,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
         held(r);
     }
     put(&repo, ".tooling/logs/review-ledger.md", HEAD);
-    l7r_records::features::testkit::review(&repo.join("specs/open/features/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
+    karo_records::features::testkit::review(&repo.join("specs/open/features/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
     put(
         &repo,
         "specs/open/features/449-x/implementation-check.md",
@@ -95,7 +95,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
     put(
         &sub,
         "agent-a1.jsonl",
-        &transcript(&json!("Check /tmp/l7r-check/q1/ please"), "PASS - fine"),
+        &transcript(&json!("Check /tmp/karo-check/q1/ please"), "PASS - fine"),
     );
     put(
         &sub,
@@ -141,7 +141,7 @@ fn the_owed_passes_are_reported_refused_and_kept() {
         pass(
             "quote-check",
             "a1",
-            "Check /tmp/l7r-check/q1/ please",
+            "Check /tmp/karo-check/q1/ please",
             &json!({}),
         ),
         pass("glyph-check", "", "no agent", &json!({"segment": null})),
@@ -153,7 +153,7 @@ fn the_owed_passes_are_reported_refused_and_kept() {
     assert!(got
         .stdout
         .starts_with("ledger-owed: 2 check pass(es) have no row"));
-    assert!(got.stdout.contains("| 2026-11-01 | quote-check | Check /tmp/l7r-check/q1/ please | ? | ? | ? | ? | ? | 12 s | 1k in (0k cached) / 1.6k out |"));
+    assert!(got.stdout.contains("| 2026-11-01 | quote-check | Check /tmp/karo-check/q1/ please | ? | ? | ? | ? | ? | 12 s | 1k in (0k cached) / 1.6k out |"));
     // a commit's notice: one line, the count and the two commands, no row
     let brief = cli(&args(&[&L[..], &["--brief"]].concat()), &env);
     assert_eq!(brief.code, 0);
@@ -170,7 +170,8 @@ fn the_owed_passes_are_reported_refused_and_kept() {
     assert!(
         refusal.contains("`make ledger-owed` lists all 2") && refusal.contains("LEDGER_ROWS_OK")
     );
-    let kept = std::fs::read_to_string(env.cwd.join(".git/l7r-cache/ledger-settled.json")).unwrap();
+    let kept =
+        std::fs::read_to_string(env.cwd.join(".git/karo-cache/ledger-settled.json")).unwrap();
     assert!(kept.contains("\"a1#0#quote-check#5 s\": {\"path\": "));
     let refused = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
@@ -188,7 +189,7 @@ fn a_write_traces_its_passes_to_the_feature_and_records_the_step() {
         pass(
             "quote-check",
             "a1",
-            "Check /tmp/l7r-check/q1/ please",
+            "Check /tmp/karo-check/q1/ please",
             &json!({}),
         ),
         pass(
@@ -424,7 +425,7 @@ fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
     let sub = d.join("home/.claude/projects/p/s/subagents");
     let said = |name: &str, subject: &str, bundle: &str, reply: &str| {
         let prompt = format!(
-            "{subject}, on its bundle: read /tmp/l7r-check/plan-449-long-enough-to-be-cut-short-at-eighty-{bundle}/MANIFEST.md and"
+            "{subject}, on its bundle: read /tmp/karo-check/plan-449-long-enough-to-be-cut-short-at-eighty-{bundle}/MANIFEST.md and"
         );
         put(&sub, name, &transcript(&json!(prompt), reply));
     };
@@ -487,7 +488,7 @@ fn what_the_python_raised_fails_the_run() {
     let got = cli(&args(&L), &env);
     assert_eq!(got.code, 1);
     assert!(got.stderr.starts_with(
-        "Traceback (most recent call last):\n  l7r-gate reviews ledger-owed\nKeyError: 'tokens'"
+        "Traceback (most recent call last):\n  karo-gate reviews ledger-owed\nKeyError: 'tokens'"
     ));
     let (_d, env) = world("nodir", &[pass("quote-check", "a1", "x", &json!({}))]);
     assert_eq!(
@@ -519,7 +520,7 @@ fn the_log_and_the_kept_costs_follow_the_working_directory() {
     let (d, mut env) = world("where", &[pass("quote-check", "a1", "x", &json!({}))]);
     env.cache_off = true;
     assert!(cli(&args(&L), &env).stdout.contains("1 check pass(es)"));
-    assert!(!env.cwd.join(".git/l7r-cache").exists());
+    assert!(!env.cwd.join(".git/karo-cache").exists());
     let other = d.join("plain");
     std::fs::create_dir_all(&other).unwrap();
     put(
@@ -591,7 +592,7 @@ fn a_filtered_write_takes_only_the_passes_it_names() {
         pass(
             "quote-check",
             "o1",
-            "Check /tmp/l7r-check/q1/ please",
+            "Check /tmp/karo-check/q1/ please",
             &json!({}),
         ),
         pass(
@@ -734,7 +735,7 @@ fn a_pass_logged_under_the_harness_frame_is_taken_by_its_task_head() {
 // `git <args>` in `root`, its stdout.
 fn git_out(root: &Path, args: &[&str]) -> String {
     let mut ask = std::process::Command::new("git");
-    let o = l7r_os::spawn::output(ask.args(args).current_dir(root)).unwrap();
+    let o = karo_os::spawn::output(ask.args(args).current_dir(root)).unwrap();
     String::from_utf8_lossy(&o.stdout).into_owned()
 }
 
@@ -850,18 +851,18 @@ fn the_default_ledger_is_the_folder_of_month_files() {
     let log = [pass(
         "quote-check",
         "a1",
-        "Check /tmp/l7r-check/q1/ please",
+        "Check /tmp/karo-check/q1/ please",
         &json!({}),
     )];
     let (_d, env) = world("folder", &log);
     std::fs::remove_file(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
-    let october = l7r_records::ledger::folder::head("2026-10", 1);
+    let october = karo_records::ledger::folder::head("2026-10", 1);
     put(&env.cwd, ".tooling/logs/review-ledger/2026-10.md", &october);
     let got = cli(&args(&["--write", "the folder"]), &env);
     assert_eq!(got.code, 0, "{}", got.stderr);
     let month = env.cwd.join(".tooling/logs/review-ledger/2026-11.md");
     let text = std::fs::read_to_string(&month).unwrap();
-    let opened = text.starts_with(&l7r_records::ledger::folder::head("2026-11", 1));
+    let opened = text.starts_with(&karo_records::ledger::folder::head("2026-11", 1));
     assert!(opened, "{text}");
     assert!(text.contains("| applied or filed as the folder"), "{text}");
     let again = cli(&args(&["--refuse"]), &env);
@@ -941,7 +942,7 @@ fn no_ledger_where_the_run_looks_is_said_and_nothing_is_written() {
                 "{}",
                 got.stderr
             );
-            assert!(l7r_records::ledger::folder::files(&env.cwd.join(old)).is_empty());
+            assert!(karo_records::ledger::folder::files(&env.cwd.join(old)).is_empty());
         }
         std::fs::create_dir_all(env.cwd.join(old)).unwrap();
     }

@@ -21,7 +21,7 @@ use std::time::UNIX_EPOCH;
 use serde_json::Value;
 
 use crate::lane_log::{lines_of, state_of, BatchState, REVIEW_FIELD};
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 
 // The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
 pub const FINDINGS: &str = "findings.jsonl";
@@ -70,7 +70,7 @@ pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
 }
 
 // The batches of the lane's log that await a review or a check, each with its last `owed` line's fix-up and whether a runner took it:
-// kept by the log's growth ([`l7r_base::kept_file::folded`]), so a Stop reads the lines written since the last one alone.
+// kept by the log's growth ([`karo_base::kept_file::folded`]), so a Stop reads the lines written since the last one alone.
 #[derive(Debug, Default, serde::Serialize, serde::Deserialize)]
 struct Awaiting(BTreeMap<String, (Option<String>, bool)>);
 
@@ -105,7 +105,7 @@ fn moves_on(l: &Value) -> bool {
 pub fn may_owe(common: &Path) -> bool {
     let log = crate::lane_log::write::path(common);
     let awaiting: Awaiting =
-        l7r_base::kept_file::folded(&log, common, AWAITING, &["\"batch\""], Awaiting::read);
+        karo_base::kept_file::folded(&log, common, AWAITING, &["\"batch\""], Awaiting::read);
     let mut open = awaiting.0.iter().filter(|(_, (_, taken))| !taken);
     open.any(|(b, (fixup, _))| !replied(common, b, fixup.as_deref()))
 }
@@ -138,9 +138,9 @@ pub fn dispatched(transcript: &Path, bundle: &str, since: &str) -> bool {
 // much to read whole at every Stop.
 pub(crate) fn dispatched_read(transcript: &Path, bundle: &str, since: &str) -> (bool, u64) {
     let mut found = false;
-    let read = l7r_base::transcript::backward::lines(transcript, &mut |raw| {
+    let read = karo_base::transcript::backward::lines(transcript, &mut |raw| {
         let line = String::from_utf8_lossy(raw);
-        if !since.is_empty() && l7r_base::transcript::backward::said_before(&line, since) {
+        if !since.is_empty() && karo_base::transcript::backward::said_before(&line, since) {
             return true;
         }
         found = line.contains(bundle)
@@ -183,7 +183,7 @@ pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
     else {
         return false;
     };
-    let floor = l7r_os::iso::epoch(since);
+    let floor = karo_os::iso::epoch(since);
     let Ok(entries) = std::fs::read_dir(events) else {
         return false;
     };

@@ -117,7 +117,7 @@ fn waits(argv: &[String]) -> bool {
 }
 
 // The command that the harness's shell was given, taken out of its wrapper (`... && eval '<command>' < /dev/null && pwd ...`) and
-// freed of the `export ... L7R_LAST_RUN=<id>; ` that the last-run guard puts ahead of it, on one line and cut to [`SHOWN`]
+// freed of the `export ... KARO_LAST_RUN=<id>; ` that the last-run guard puts ahead of it, on one line and cut to [`SHOWN`]
 // characters.
 fn given(line: &str) -> String {
     let inner = line.split_once("&& eval ").map_or(line, |(_, r)| r);
@@ -127,7 +127,7 @@ fn given(line: &str) -> String {
         .replace("'\"'\"'", "'");
     let inner = inner.trim_matches('\'');
     let inner = inner
-        .split_once(" L7R_LAST_RUN=")
+        .split_once(" KARO_LAST_RUN=")
         .filter(|(head, _)| head.starts_with("export "))
         .and_then(|(_, r)| r.split_once("; "))
         .map_or(inner, |(_, r)| r);
@@ -319,7 +319,7 @@ pub fn still(
     transcript: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Vec<Finding> {
     let found = commands(proc, common.parent().unwrap_or(common));
-    let file = l7r_text::names::lane_dir(common).join(FILE);
+    let file = karo_text::names::lane_dir(common).join(FILE);
     let kept = std::fs::read_to_string(&file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

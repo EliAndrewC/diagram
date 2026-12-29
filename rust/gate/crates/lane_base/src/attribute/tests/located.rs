@@ -75,7 +75,7 @@ fn a_failing_line_s_rooted_path_names_the_change_holding_its_file() {
 }
 
 // A real hooks-test red of a check that is no guard's suite, its finding naming the file it found wrong and citing another.
-const CHECK_3179: &str = "== make check-tier hooks-changed ==\ncheck-tool-signals: scripts/gates/last-run.sh: records none of its runs. Record its exit with `l7r-gate.sh log usage --tool last-run` (a check), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in rust/gate/crates/checks/tool-registry.json\nrust-tooling: every Python-only check has its row in rust/gate/crates/checks/rust-tooling.md\n\n\u{1b}[1mhooks-test FAILED: check-tool-signals\u{1b}[0m\n\nmake: *** [Makefile:367: hooks-test] Error 1\n";
+const CHECK_3179: &str = "== make check-tier hooks-changed ==\ncheck-tool-signals: scripts/gates/last-run.sh: records none of its runs. Record its exit with `karo-gate.sh log usage --tool last-run` (a check), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in rust/gate/crates/checks/tool-registry.json\nrust-tooling: every Python-only check has its row in rust/gate/crates/checks/rust-tooling.md\n\n\u{1b}[1mhooks-test FAILED: check-tool-signals\u{1b}[0m\n\nmake: *** [Makefile:367: hooks-test] Error 1\n";
 
 #[test]
 fn a_shell_check_s_finding_places_the_red_on_the_change_holding_the_file_it_opens_with() {

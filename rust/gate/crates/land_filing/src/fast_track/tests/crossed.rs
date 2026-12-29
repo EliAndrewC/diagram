@@ -29,7 +29,7 @@ fn merge(root: &std::path::Path, a: &str, b: &str, files: &[(&str, &str)]) -> St
     // the two sides conflict: git's answer is the conflict, resolved below
     let _ = super::super::super::unfinished::git(root, &["merge", "-q", "--no-commit", b]);
     for (rel, text) in files {
-        l7r_gate_core::ci::fixtures::put(root, rel, text);
+        karo_gate_core::ci::fixtures::put(root, rel, text);
     }
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "a merge"]);

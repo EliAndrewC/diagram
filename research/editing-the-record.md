@@ -78,7 +78,7 @@ up in `research/sources/040-uncited-works/` exactly as a cited work is (no `Used
 KEY=<k>` moves it to the works cited; the build refuses a footnote citing it where it stands. A footnote citing a source no
 one can wholly read (`paywalled`, `gm-partial`, `never-read`) stands only on a passage `quote-check` confirmed in the
 readable part, recorded in `research/partial-confirmations.jsonl` - the push and `make quick` refuse it otherwise
-(`l7r-gate check partial-citations`).
+(`karo-gate check partial-citations`).
 
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->
 **A check round, as the tooling holds it (feature 375).** A pop-up owed only because a page it names moved is TRIAGED first
@@ -89,7 +89,7 @@ each answer is recorded with `make record-checked ... REPLY=<the reply>`.
 
 ## A question has a size (feature 250 D14, GM 2026-09-26)
 
-A question's PROSE stays under 20,000 bytes (`l7r-gate check question-size`; `make quick` fails on one a
+A question's PROSE stays under 20,000 bytes (`karo-gate check question-size`; `make quick` fails on one a
 change touched; `make question-sizes` lists all). Its HTML comments count, since a check's bundle reads them (474 T06); its notes and originals do not: they are bounded where they
 are read (`make check-bundle ... FOR=quote-check` splits them into bundles of at most 12,000 bytes, one agent each). One
 over it is split along its topics: a finding stays with the decision it drove; each part is its own question with its
@@ -111,7 +111,7 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves -->
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared -->
 - **An anchor is stable**: a renamed heading owes its inbound links - the class entries' `Entry:` tags
-  (`l7r-gate check entry-headings`, `rust/gate/crates/registry/src/headings.rs`, fails the gate on one that resolves to nothing). A section deliberately not
+  (`karo-gate check entry-headings`, `rust/gate/crates/registry/src/headings.rs`, fails the gate on one that resolves to nothing). A section deliberately not
   written is `research/contents.json#<section> (no dedicated entry - recorded as silent)`.
 - A class's explanation names the entries it was written from; that pointer is all that puts a question on a
   modal. The pointer is exactly the questions the modal's statements rest on (`map-data/interactive/modals/references.md` M14), and

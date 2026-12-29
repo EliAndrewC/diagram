@@ -1,6 +1,6 @@
-// `l7r-maps-lane`: what the map project runs beside the lane's builders, a program that `.settings/project/lane.toml` lists -
-// `lib::dispatch` decides; `l7r_gate_program::main` prints its reply.
+// `karo-maps-lane`: what the map project runs beside the lane's builders, a program that `.settings/project/lane.toml` lists -
+// `lib::dispatch` decides; `karo_gate_program::main` prints its reply.
 
 fn main() {
-    l7r_gate_program::main(l7r_maps_lane::NAME, &l7r_maps_lane::dispatch);
+    karo_gate_program::main(karo_maps_lane::NAME, &karo_maps_lane::dispatch);
 }

@@ -4,7 +4,7 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::json;
 
 use super::{
@@ -30,7 +30,7 @@ fn process(proc: &Path, pid: u32, agent: Option<&str>) {
     };
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), format!("{pid} (claude) S 1")).unwrap();
-    let env = format!("{}={agent}\0", l7r_lane_facts::agent::ENV);
+    let env = format!("{}={agent}\0", karo_lane_facts::agent::ENV);
     std::fs::write(at.join("environ"), env).unwrap();
 }
 
@@ -47,7 +47,7 @@ const FIRST: u32 = 3_000_000_000;
 impl World {
     pub(super) fn new(name: &str) -> Self {
         let dir = told::dir(name);
-        std::fs::create_dir_all(l7r_text::names::lane_dir(dir.path())).unwrap();
+        std::fs::create_dir_all(karo_text::names::lane_dir(dir.path())).unwrap();
         Self {
             dir,
             prompts: RefCell::default(),
@@ -135,7 +135,7 @@ fn a_finding_goes_to_a_helper_and_only_what_cannot_wait_wakes_the_session() {
         kept[0]["found"][0]["line"],
         "watchdog: news for the GM: the move is live."
     );
-    assert_eq!(l7r_lane::owed_due::news::untold(w.dir.path()).len(), 2);
+    assert_eq!(karo_lane::owed_due::news::untold(w.dir.path()).len(), 2);
     assert!(super::news("All is well.").is_empty());
 }
 
@@ -302,11 +302,11 @@ fn an_ask_by_hand_and_a_standing_one_are_laid_by_the_command() {
 fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     let w = World::new("desk-live");
     let common = w.dir.path().join(".git");
-    let tree = l7r_text::layout::Layout::from_common(&common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(&common).coordinator();
     std::fs::create_dir_all(&tree).unwrap();
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
     let stub = w.dir.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2 $4 $L7R_DESK_SCRATCH\"\n");
+    karo_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2 $4 $KARO_DESK_SCRATCH\"\n");
     let env = |k: &str| match k {
         crate::dispatch::PROGRAM => Some(stub.to_string_lossy().into_owned()),
         "SCRATCH_SWEEP_TMP" => Some(w.dir.path().to_string_lossy().into_owned()),
@@ -314,12 +314,12 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     };
     let none = live(&common, &|_| None, AGENT, "x");
     assert!(none.is_err_and(|e| e.contains("run-dispatch")));
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the desk's test",
         who: "test",
         utc: "2026-12-26T00:00:00Z",
     };
-    l7r_lane::tiers::set(&tree, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(&tree, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let run = |agent: &str| {
         let sent = live(&common, &env, agent, "look").unwrap();
         let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
@@ -363,7 +363,7 @@ fn news_for_the_gm_is_on_the_owed_list_before_the_session_is_woken() {
         super::put(common, 1.0, super::RUN, &r.to_string()).unwrap();
     };
     let owed =
-        || std::fs::read_to_string(common.join(l7r_lane::owed_due::FILE)).unwrap_or_default();
+        || std::fs::read_to_string(common.join(karo_lane::owed_due::FILE)).unwrap_or_default();
     std::fs::write(
         w.log(0),
         "Done.\nSESSION: stop it\nGM: keep the split?\n- **GM:** the map is up",
@@ -371,14 +371,14 @@ fn news_for_the_gm_is_on_the_owed_list_before_the_session_is_woken() {
     .unwrap();
     run();
     // the list cannot be written: nothing is taken for told, and the record stays for the next step
-    std::fs::create_dir(common.join(l7r_lane::owed_due::FILE)).unwrap();
+    std::fs::create_dir(common.join(karo_lane::owed_due::FILE)).unwrap();
     let d = Desk {
         common,
         proc: common,
         start: &|_, _| Err(String::new()),
     };
     assert!(step(&d, 2.0, Vec::new()).is_err());
-    std::fs::remove_dir(common.join(l7r_lane::owed_due::FILE)).unwrap();
+    std::fs::remove_dir(common.join(karo_lane::owed_due::FILE)).unwrap();
     assert_eq!(w.step(3.0, Vec::new()).len(), 1);
     let first = owed();
     assert_eq!(first.lines().count(), 2, "{first}");
@@ -401,6 +401,6 @@ fn a_standstill_past_its_helper_s_time_wakes_the_session_and_keeps_the_gm_s_news
     };
     assert_eq!(w.step(60.0, vec![stuck]), ["develop stands"]);
     assert!(w.prompts.borrow().is_empty());
-    let news = l7r_lane::owed_due::news::untold(w.dir.path());
+    let news = karo_lane::owed_due::news::untold(w.dir.path());
     assert_eq!((news.len(), &news[0].1["gm"]), (1, &json!("work waits")));
 }

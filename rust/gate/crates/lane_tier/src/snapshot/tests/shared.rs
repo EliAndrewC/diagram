@@ -34,8 +34,8 @@ fn printed(said: &Said) -> String {
 
 // The red Phase line of the crate, written now for a run in `tree`.
 fn red_line(w: &World, step: &str, tree: &Path) {
-    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-    let dir = w.common.join("l7r-events");
+    let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let dir = w.common.join("karo-events");
     std::fs::create_dir_all(&dir).unwrap();
     let line = json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
         "clone": tree.to_string_lossy(), "crates": [CRATE]});
@@ -105,7 +105,7 @@ fn a_batch_red_only_where_develop_is_goes_on_and_so_does_the_next() {
     assert!(of(&w, "eject").is_empty());
     assert!(of(&w, "run").iter().all(|l| l["prefix"].is_null()));
     // the repair stands open, and by the queue's own rule `main` waits for it
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open.len(), 1);
     assert_eq!(open[0].why, "develop");
 }

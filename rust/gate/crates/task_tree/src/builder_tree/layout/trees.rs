@@ -25,8 +25,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::super::{lock, refused, Env, Pool};
@@ -35,7 +35,7 @@ use crate::reply;
 
 // The checkout's git common directory, where its registry is: `<checkout>/.git` for the main checkout.
 pub fn common_of(w: &World) -> PathBuf {
-    l7r_text::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
+    karo_text::layout::common_dir(&w.checkout).unwrap_or(w.checkout.join(".git"))
 }
 
 // The registry's entry for `tree`, compared by path as written or canonical.
@@ -58,10 +58,10 @@ fn ran(dir: &Path, args: &[&str]) -> Result<(), String> {
 
 // The `layout` line on the lane's log; the line saying it could not be written where it could not.
 fn logged(w: &World, env: &Env, fields: &serde_json::Value) -> String {
-    match l7r_lane::lane_log::write::append(&w.common, &env.now, "layout", fields) {
+    match karo_lane::lane_log::write::append(&w.common, &env.now, "layout", fields) {
         Ok(()) => format!(
             "a `layout` line written on the lane's log, {}\n",
-            l7r_lane::lane_log::write::path(&w.common).display()
+            karo_lane::lane_log::write::path(&w.common).display()
         ),
         Err(e) => format!("the `layout` line could NOT be written: {e}\n"),
     }
@@ -285,7 +285,7 @@ fn remove_cache(at: &Path, gone: bool, kept: &[Tree], env: &Env, u: &mut Undone)
     if !gone || shared || cache == env.cache || !cache.is_dir() {
         return;
     }
-    match l7r_lane_facts::builds_outside::removed(&cache) {
+    match karo_lane_facts::builds_outside::removed(&cache) {
         Ok(()) => {
             let _ = writeln!(
                 u.out,

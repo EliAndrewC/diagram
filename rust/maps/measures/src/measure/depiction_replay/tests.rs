@@ -4,11 +4,11 @@ use serde_json::{json, Value};
 
 use super::cli;
 use crate::record::testkit::WELL;
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 fn git(root: &std::path::Path, args: &[&str]) {
-    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
@@ -129,13 +129,13 @@ fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
     assert_eq!(since(&root), json!(0));
     let text = std::fs::read_to_string(root.join(WELL)).unwrap();
     crate::record::testkit::before_the_move(&root);
-    let old = l7r_text::data_dir::other(WELL).unwrap();
+    let old = karo_text::data_dir::other(WELL).unwrap();
     put(
         &root,
         &old,
         &text.replace("Depiction: ", "Depiction: Once. "),
     );
-    l7r_gate_core::ci::fixtures::commit_all(&root, "before");
+    karo_gate_core::ci::fixtures::commit_all(&root, "before");
     crate::record::testkit::move_map_data(&root);
     assert_eq!(since(&root), json!(1));
     put(
@@ -143,6 +143,6 @@ fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
         WELL,
         &text.replace("Depiction: ", "Depiction: Twice. "),
     );
-    l7r_gate_core::ci::fixtures::commit_all(&root, "after");
+    karo_gate_core::ci::fixtures::commit_all(&root, "after");
     assert_eq!(since(&root), json!(2));
 }

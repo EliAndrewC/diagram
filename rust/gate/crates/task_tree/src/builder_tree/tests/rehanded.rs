@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::{grow::cut, Env};
 use crate::told::{self, staged};
@@ -18,11 +18,12 @@ const STAGING: &str = "refs/heads/staging";
 
 // The take `make builder-brief T=T01 F=9001 KIND=fix [REPAIR=r1]` asks in `root` under `e` (`task_brief`'s `builder_brief.rs`'s
 // `take`): a plain brief's keeping its conflict, r1's at `staging`'s tip with the change the lane's log ejected picked.
-fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
+fn brief(root: &Path, repair: &str, e: &Env) -> karo_gate_core::Reply {
     if repair.is_empty() {
         return super::run(&words(&["take", "T01", "9001", "conflict-kept"]), root, e);
     }
-    let log = std::fs::read_to_string(common_of(root).join("l7r-lane").join("lane.jsonl")).unwrap();
+    let log =
+        std::fs::read_to_string(common_of(root).join("karo-lane").join("lane.jsonl")).unwrap();
     let change = serde_json::from_str::<serde_json::Value>(log.lines().next().unwrap()).unwrap();
     let keep = format!("keep=pick:{}", change["change"].as_str().unwrap());
     super::run(
@@ -45,7 +46,7 @@ fn plain_first(root: &Path, e: &Env) -> (PathBuf, [String; 2]) {
     git(root, &["update-ref", STAGING, &s1]);
     git(root, &["reset", "-q", "--hard", &c1]);
     git(root, &["checkout", "-q", &back]);
-    let lane = common_of(root).join("l7r-lane");
+    let lane = common_of(root).join("karo-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{c1}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
     let r = brief(root, "", e);
@@ -90,7 +91,7 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
         .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(c1.as_str()));
     assert!(holds, "{log}");
     // its start recorded as the repair's (no develop start), so its hand-in reads the knob, not develop's rule
-    let started = l7r_text::builder_pool::started(&common_of(&root), &held).unwrap();
+    let started = karo_text::builder_pool::started(&common_of(&root), &held).unwrap();
     assert_eq!(started.start, "origin");
     // asked again, the repair's own hold: handed back as it stands
     let again = brief(&root, "r1", &staged(&dir));
@@ -139,10 +140,10 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
 // This process put under the builder the runner launched into `tree`, pid 4242, alive on the test's `/proc`.
 fn launched_here(root: &Path, e: &Env, tree: &Path) {
     let me = std::process::id();
-    put(&common_of(root), "l7r-lane/agents/launched.jsonl", &format!("{{\"utc\": \"2026-12-26T07:07:35Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/a.log\"}}\n", tree.display()));
+    put(&common_of(root), "karo-lane/agents/launched.jsonl", &format!("{{\"utc\": \"2026-12-26T07:07:35Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/a.log\"}}\n", tree.display()));
     put(&e.proc, "4242/stat", "4242 (claude) S 1 1\n");
-    put(&e.proc, "4242/environ", "L7R_LANE_AGENT=run-9001-T01\0");
-    let stat = format!("{me} (l7r-gate) S 4242 1\n");
+    put(&e.proc, "4242/environ", "KARO_LANE_AGENT=run-9001-T01\0");
+    let stat = format!("{me} (karo-gate) S 4242 1\n");
     put(&e.proc, &format!("{me}/stat"), &stat);
 }
 
@@ -171,7 +172,7 @@ fn a_repair_taken_up_by_the_builder_at_work_there_keeps_its_tree_and_its_work_on
         let n = std::fs::read_to_string(tree.join("scripts/n.py")).unwrap();
         assert_eq!(n, "n = 1\n");
         assert_eq!(tree.join("scripts/new.py").exists(), work);
-        let started = l7r_text::builder_pool::started(&common_of(&root), &tree).unwrap();
+        let started = karo_text::builder_pool::started(&common_of(&root), &tree).unwrap();
         assert_eq!((started.start.as_str(), started.base), ("origin", s1));
         // asked again, the repair's own hold: handed back as it stands
         let again = brief(&root, "r1", &e);
@@ -192,8 +193,8 @@ fn left_here(root: &Path, tree: &Path) {
         put(&common, rel, &format!("{was}{line}\n"));
     };
     more("builder-pool.log", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"brief\", \"tree\": \"{at}\", \"detail\": \"9001 T01\"}}"));
-    more("l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:02Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\", \"builder\": \"{at}\"}}"));
-    more("l7r-lane/lane.jsonl", "{\"utc\": \"2026-11-26T13:00:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\"}");
+    more("karo-lane/lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:02Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\", \"builder\": \"{at}\"}}"));
+    more("karo-lane/lane.jsonl", "{\"utc\": \"2026-11-26T13:00:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\"}");
 }
 
 // Would catch: the repair refused, its task's finished work waiting in the tree of an ended builder until someone frees it by hand (r729,
@@ -287,7 +288,7 @@ mod e2e;
 const CUTS: [&str; 5] = ["kept", "moved", "halfway", "applied", "put back"];
 
 // The take-up of `held`'s tree, its work kept, left as a kill at `at` of [`CUTS`] leaves it, `c1` the ejected change and `s1` the start.
-fn cut_at(root: &Path, held: &l7r_text::builder_pool::Tree, at: &str, (c1, s1): (&str, &str)) {
+fn cut_at(root: &Path, held: &karo_text::builder_pool::Tree, at: &str, (c1, s1): (&str, &str)) {
     let before = cut::Before::default();
     let kept = cut::begun(held, &before, "the work").unwrap();
     assert!(kept.edited);

@@ -1,27 +1,27 @@
 # The review checks' shared tooling (feature 449 T92's split): the tier review, why a feature may not close, the GM-review queue, the
-# commit lock. What a delta owes is `l7r_maps_reviews`, and the ledger `l7r_gate_review_ledger`, both on this one (527 T60).
+# commit lock. What a delta owes is `karo_maps_reviews`, and the ledger `karo_gate_review_ledger`, both on this one (527 T60).
 [package]
-name = "l7r_gate_reviews"
+name = "karo_gate_reviews"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_records = { path = "../../../guard/shared/records" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
+karo_gate_core = { path = "../core" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_records = { path = "../../../guard/shared/records" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
+karo_lane = { path = "../../../guard/shared/lane" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_gate_review_worlds = { path = "../review_worlds" }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_review_worlds = { path = "../review_worlds" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

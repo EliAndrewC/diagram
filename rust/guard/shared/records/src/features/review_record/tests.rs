@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::*;
@@ -33,7 +33,7 @@ fn a_verdict_is_written_in_the_common_directory_and_read_from_every_tree() {
     store(&dir, &json!({}), &now).unwrap();
     assert_eq!(value(&other), Some(now));
     assert!(!dir.join(FILE).exists());
-    assert!(root.join(".git/l7r-plan-reviews/451-x.json").is_file());
+    assert!(root.join(".git/karo-plan-reviews/451-x.json").is_file());
 }
 
 // Catches a checked-in record of before still read, or carried into the first verdict recorded outside git.

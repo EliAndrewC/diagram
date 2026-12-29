@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::Env;
 use crate::told::{doors, layout_world, staged};
@@ -26,8 +26,8 @@ fn ejected_on_staging(root: &Path) -> (String, String) {
     let staging = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &staging]);
     git(root, &["reset", "-q", "--hard", "HEAD~2"]);
-    let lane = common_of(root).join("l7r-lane");
-    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
+    let lane = common_of(root).join("karo-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-30T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     (change, staging)
 }
@@ -99,7 +99,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
     assert!(crate::world::pool_of(&root)
         .iter()
-        .all(l7r_text::builder_pool::Tree::free));
+        .all(karo_text::builder_pool::Tree::free));
 }
 
 // The same entry outside the staged setting is handed out at `develop`'s tip, building on the task's done commits.
@@ -107,7 +107,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (dir, root) = layout_world("pool-repair-clone");
     let (_, staging) = ejected_on_staging(&root);
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let e = Env {
         staged: false,
@@ -159,15 +159,15 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
         .map(|c| format!("\"{c}\""))
         .collect::<Vec<_>>()
         .join(", ");
-    let lane = common_of(root).join("l7r-lane");
-    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [{list}], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}\n"));
+    let lane = common_of(root).join("karo-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [{list}], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"review f1 edge\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}}\n"));
     let ejects = ejected.iter().fold(String::new(), |all, c| all + &format!("{{\"utc\": \"2026-12-02T10:46:44Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"red\", \"revert\": \"{staging}\"}}\n"));
     put(&lane, "lane.jsonl", &ejects);
     (ejected, staging)
 }
 
 // r1's brief asked in `root` under `e`: the reply and the tree T01 holds, if any.
-fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
+fn briefed(root: &Path, e: &Env) -> (karo_gate_core::Reply, Option<PathBuf>) {
     let r = crate::builder_brief::run(
         &words(&["T01", "9001", "fix", "", "", "", "", "", "r1"]),
         root,
@@ -260,7 +260,7 @@ fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let tree = tree.unwrap();
     let rest =
-        std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
+        std::fs::read_to_string(karo_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={}\n", ejected[1]));
     assert!(!tree.join("scripts/m.py").exists());
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();

@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::super::shown;
 use super::stood::{keep_line, kept_lines, line, line_of, now, time_of};
@@ -19,7 +19,7 @@ use super::{kept_path, Kept, Reads, Verdict, World};
 pub(super) const REACHED: &str = "reached";
 
 // The line that says the crate's last green stands, where it does for a change taken from the commit `base`. A fresh run
-// (`L7R_RUST_FRESH`) stands on nothing.
+// (`KARO_RUST_FRESH`) stands on nothing.
 pub(in crate::rustc) fn stands(
     world: &World,
     manifest: &Path,

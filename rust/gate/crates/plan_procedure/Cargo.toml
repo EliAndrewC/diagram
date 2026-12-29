@@ -1,32 +1,32 @@
-# A procedure task's close-out verbs: `l7r-gate plan procedure-close|procedure-take|procedure-sort|procedure-apply`.
+# A procedure task's close-out verbs: `karo-gate plan procedure-close|procedure-take|procedure-sort|procedure-apply`.
 [package]
-name = "l7r_gate_plan_procedure"
+name = "karo_gate_plan_procedure"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: the script `procedure-take` takes staging's tip by.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/take-tip.sh"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_comments = { path = "../comments" }
-l7r_gate_core = { path = "../core" }
-l7r_gate_plan = { path = "../plan" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_records = { path = "../../../guard/shared/records" }
+karo_gate_comments = { path = "../comments" }
+karo_gate_core = { path = "../core" }
+karo_gate_plan = { path = "../plan" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 # the made-up project (`testkit::shop`) the tests work for
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

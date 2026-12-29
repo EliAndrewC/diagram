@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
 
 use super::{cli, refusals};
 use crate::testkit::held::repo;

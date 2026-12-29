@@ -159,21 +159,21 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: 
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the active task open -> refused" 1 $?
 expect_out "holds: T01 [touches: none] open"
 expect_out "make builder-done F=140 T=T01"
-case "$OUT" in *"conflict-markers:"*) no_ "the holding rule ran after l7r-gate push-checks (405 T34: cheap questions first)" ;; *) yes_ ;; esac
+case "$OUT" in *"conflict-markers:"*) no_ "the holding rule ran after karo-gate push-checks (405 T34: cheap questions first)" ;; *) yes_ ;; esac
 # 451 T479: the ticks are the landed feature's alone, the one make land names in SPECIFY_FEATURE beside them: another feature's
 # landing of a task of the same id, or ticks naming no feature, leave this one's started T01 holding
-OUT=$(L7R_LAND_TICKS="T01" SPECIFY_FEATURE="141-z" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: another feature's landing of a task of the same id exempts none of this one's hold (451 T479) -> refused" 1 $?
+OUT=$(KARO_LAND_TICKS="T01" SPECIFY_FEATURE="141-z" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: another feature's landing of a task of the same id exempts none of this one's hold (451 T479) -> refused" 1 $?
 expect_out "holds: T01 [touches: none] open"
-OUT=$(unset SPECIFY_FEATURE; L7R_LAND_TICKS="T01" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticks naming no feature exempt nothing (451 T479) -> refused" 1 $?
-OUT=$(L7R_LAND_TICKS="T01" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land names the task it ticks -> lands" 0 $?
+OUT=$(unset SPECIFY_FEATURE; KARO_LAND_TICKS="T01" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticks naming no feature exempt nothing (451 T479) -> refused" 1 $?
+OUT=$(KARO_LAND_TICKS="T01" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land names the task it ticks -> lands" 0 $?
 # feature 451 T101: a landing of another task than the active one is held, unless make land ruled it ready beside it (started, its
-# plan section CLEAR, its files its own) and said so in L7R_LAND_READY - the push asks the hold again, so it reads that ruling
+# plan section CLEAR, its files its own) and said so in KARO_LAND_READY - the push asks the hold again, so it reads that ruling
 ( cd "$D/main/.worktrees/c" && echo m6b > note.md && echo "another task's report line" >> specs/open/features/140-x/report.md && git add -A && git commit -qm "another task's landing" )
-OUT=$(L7R_LAND_TICKS="T99" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing of another task than the active one -> refused" 1 $?
+OUT=$(KARO_LAND_TICKS="T99" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing of another task than the active one -> refused" 1 $?
 expect_out "holds: T01 [touches: none] open"
 # 451 T432: the ruling exempts the landed feature's hold alone, the one make land names to the push in SPECIFY_FEATURE
-OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="141-z" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing ruled ready for another feature exempts none of this one's hold (451 T432) -> refused" 1 $?
-OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land ruled its task ready beside the active one (451 T101) -> lands" 0 $?
+OUT=$(KARO_LAND_TICKS="T99" KARO_LAND_READY="T99" SPECIFY_FEATURE="141-z" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing ruled ready for another feature exempts none of this one's hold (451 T432) -> refused" 1 $?
+OUT=$(KARO_LAND_TICKS="T99" KARO_LAND_READY="T99" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land ruled its task ready beside the active one (451 T101) -> lands" 0 $?
 ( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [ ] T02 being worked [lands-open]\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x && echo m7 > note.md && git add -A && git commit -qm "a mark on the active task" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a [lands-open] mark is text - the active task still holds" 1 $?
 ( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [x] T02 done\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x \

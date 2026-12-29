@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::archive::spec_parts;
+use karo_records::features::archive::spec_parts;
 use serde_json::Value;
 
 use super::spec_lint::defining_lines;
@@ -40,7 +40,7 @@ const CHECK5_MARKS: [&str; 6] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
@@ -89,7 +89,7 @@ fn paragraphs_in_scope(spec_dir: &Path) -> Vec<(PathBuf, usize, String, &'static
         .collect();
     files.push((spec_dir.join("research.md"), true));
     for (at, (path, whole_file)) in files.into_iter().enumerate() {
-        let Some(text) = l7r_base::held::read(&path) else {
+        let Some(text) = karo_base::held::read(&path) else {
             continue;
         };
         // a part's own headings need not name an operative section, so what defines a requirement in it is read as one
@@ -231,7 +231,7 @@ fn check_entries(spec_dir: &Path, recorded: &Value) -> Vec<String> {
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed
 pub(super) fn check_measured_figures(spec_dir: &Path) -> Vec<String> {
     let path = spec_dir.join("measurements.json");
-    let recorded = match l7r_base::held::read(&path) {
+    let recorded = match karo_base::held::read(&path) {
         None => Value::Object(serde_json::Map::new()),
         Some(text) => match serde_json::from_str(&text) {
             Ok(value) => value,

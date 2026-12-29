@@ -8,9 +8,9 @@ use crate::checks::scratch;
 const TASKS: &str = "# Tasks\n\n- [ ] T123 open one\n- [ ] T124 open two\n- [x] T120 ticked\n- [ ] T22 the close\n- [ ] T32 a\n- [ ] T33 b\n- [ ] T34 c\n";
 const DONE: &str = "# Done\n\n- [x] T110 archived\n";
 
-fn fixture() -> (l7r_os::tempdir::TempDir, std::rc::Rc<Boxes>) {
+fn fixture() -> (karo_os::tempdir::TempDir, std::rc::Rc<Boxes>) {
     let dir = scratch("deferral");
-    l7r_gate_core::ci::fixtures::task_files(&dir, TASKS);
+    karo_gate_core::ci::fixtures::task_files(&dir, TASKS);
     std::fs::write(dir.join("tasks-done.md"), DONE).unwrap();
     let b = boxes(&dir);
     (dir, b)
@@ -178,7 +178,7 @@ fn a_deferral_to_a_task_no_longer_open_is_refused_at_the_decision_alone() {
 #[test]
 fn the_real_t14_blocks_deferrals_pass_and_its_unfixed_item_and_t16s_are_refused() {
     let (_dir, b) = fixture();
-    let t14 = "\n- T14's own, written before its tick (the session wrote them, 2026-11-20): the `docs/guards.md` row, the `STATIC_RUNS_A_TASK` row of its knob\n  table (D14), the `rust/guard/CLAUDE.md` mention.\n- The guard crate's tests read the process's environment: with `L7R_FEATURE_DIRECTORY` exported (a page session exports it), 17 to\n  20 tests of other guards fail, measured 2026-11-20 (`make rust-test CRATE=rust/guard FRESH=1` with it exported).\n  Not fixed here: it is in six other guards' tests, outside T14's files. How every instance was found: the crate's whole test run under\n  the export. Filed as T32; lands before T22 (SC-005 is measured on work that runs these tests).\n- `guard_file_hooks` refused this builder's `sed -i` on a guard file but let a Python heredoc write the same files. Not fixed here: `guard_file_hooks` is outside T14's files. Filed as T33; lands\n  before T22.\n- No make target formats one file. Not fixed here (a Makefile change, outside T14's files). Filed as T34; lands before T22.";
+    let t14 = "\n- T14's own, written before its tick (the session wrote them, 2026-11-20): the `docs/guards.md` row, the `STATIC_RUNS_A_TASK` row of its knob\n  table (D14), the `rust/guard/CLAUDE.md` mention.\n- The guard crate's tests read the process's environment: with `KARO_FEATURE_DIRECTORY` exported (a page session exports it), 17 to\n  20 tests of other guards fail, measured 2026-11-20 (`make rust-test CRATE=rust/guard FRESH=1` with it exported).\n  Not fixed here: it is in six other guards' tests, outside T14's files. How every instance was found: the crate's whole test run under\n  the export. Filed as T32; lands before T22 (SC-005 is measured on work that runs these tests).\n- `guard_file_hooks` refused this builder's `sed -i` on a guard file but let a Python heredoc write the same files. Not fixed here: `guard_file_hooks` is outside T14's files. Filed as T33; lands\n  before T22.\n- No make target formats one file. Not fixed here (a Makefile change, outside T14's files). Filed as T34; lands before T22.";
     let s = sec(t14).replace("T17", "T14");
     let got = words(&unformed(&s, &b));
     assert!(got.len() == 1 && got[0].contains("T14's own"), "{got:?}");
@@ -259,7 +259,7 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
         (&shut, "- [ ] T5 left open, never read\n"),
     ] {
         std::fs::create_dir_all(dir).unwrap();
-        l7r_gate_core::ci::fixtures::task_files(&dir, tasks);
+        karo_gate_core::ci::fixtures::task_files(&dir, tasks);
     }
     std::fs::write(
         shut.join("spec.md"),
@@ -267,7 +267,7 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
     )
     .unwrap();
     std::fs::write(
-        root.join(l7r_records::features::moved::MAP),
+        root.join(karo_records::features::moved::MAP),
         "476 T241\t489 T07\t2026-12-16\n",
     )
     .unwrap();
@@ -345,7 +345,7 @@ fn a_deferral_to_the_closed_folder_or_a_shared_number_is_refused() {
     ] {
         let dir = root.join("specs").join(d);
         std::fs::create_dir_all(&dir).unwrap();
-        l7r_gate_core::ci::fixtures::task_files(&dir, "- [ ] T5 a\n- [ ] T6 b\n");
+        karo_gate_core::ci::fixtures::task_files(&dir, "- [ ] T5 a\n- [ ] T6 b\n");
     }
     let b = boxes(&own);
     for (id, says) in [
@@ -375,7 +375,7 @@ fn a_deferral_to_a_standalone_task_and_from_one_is_read() {
         std::fs::write(p, text).unwrap();
     };
     let own = |id: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n");
-    l7r_gate_core::ci::fixtures::task_files(
+    karo_gate_core::ci::fixtures::task_files(
         &dir.join("specs/open/features/498-x"),
         "- [ ] T1 one\n",
     );
@@ -404,7 +404,7 @@ fn a_deferral_filed_as_a_task_now_standalone_is_read_from_its_file() {
     for d in [&own, &alone] {
         std::fs::create_dir_all(d).unwrap();
     }
-    l7r_gate_core::ci::fixtures::task_files(&own, "- [ ] T750 the close\n");
+    karo_gate_core::ci::fixtures::task_files(&own, "- [ ] T750 the close\n");
     let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), task).unwrap();
     std::fs::write(root.join("specs/task-map.tsv"), "476 T9\tS7\t2026-12-25\n").unwrap();

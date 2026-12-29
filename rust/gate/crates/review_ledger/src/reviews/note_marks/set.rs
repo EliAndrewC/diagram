@@ -1,4 +1,4 @@
-// `l7r-gate reviews note-mark` (`make note-mark`): one mark set, the mark before the last written again (`UNDO=`), or files of marks taken
+// `karo-gate reviews note-mark` (`make note-mark`): one mark set, the mark before the last written again (`UNDO=`), or files of marks taken
 // in (`TAKE=`). Each writes whole lines at the store's end, or nothing.
 
 use std::cell::RefCell;
@@ -52,7 +52,7 @@ fn split(s: &str) -> Vec<&str> {
 // Who sets the mark where no `BY=` says: the task that holds the tree at `root`.
 fn holder(common: &Path, root: &Path) -> Option<String> {
     let here = std::fs::canonicalize(root).ok()?;
-    let trees = l7r_text::builder_pool::read(common);
+    let trees = karo_text::builder_pool::read(common);
     let tree = trees.iter().find(|t| t.tree == here && !t.free())?;
     Some(tree.holder())
 }

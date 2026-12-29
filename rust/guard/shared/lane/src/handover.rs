@@ -3,7 +3,7 @@
 // The coordinator's handover record. `make coordinator-handover`, run by hand, writes the coordinating session's state to a file, a record
 // that outlives a compaction's summary (`docs/process/audits/coordinator-handover.md`).
 //
-// Two files under `<git common dir>/l7r-handover/`, shared by the guard and the gate (the guard reaches no gate crate):
+// Two files under `<git common dir>/karo-handover/`, shared by the guard and the gate (the guard reaches no gate crate):
 // - `session.json`: the coordinating session's id, transcript and context at its last Stop. The Stop guard for an idle pool writes it,
 //   since only a hook's payload names the session's transcript, and the command that writes the handover is a `make` run, which has none.
 // - `log.jsonl`: a line for each handover written (its time, session, context and file), from which the next handover knows where to start
@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 // The record's directory under the git common directory.
-pub const DIR: &str = "l7r-handover";
+pub const DIR: &str = "karo-handover";
 const SESSION: &str = "session.json";
 const LOG: &str = "log.jsonl";
 
@@ -47,7 +47,7 @@ pub fn note(common: &Path, seen: &Seen) {
         "utc": seen.utc,
     });
     let _ = std::fs::create_dir_all(dir(common));
-    let _ = l7r_os::file_swap::put(&dir(common).join(SESSION), body.to_string().as_bytes());
+    let _ = karo_os::file_swap::put(&dir(common).join(SESSION), body.to_string().as_bytes());
 }
 
 // The coordinating session the last Stop wrote; None where none was written or it does not parse.
@@ -99,13 +99,13 @@ mod tests {
     use serde_json::json;
 
     use super::{dir, last_of, log, logged, note, seen, Seen};
-    use l7r_os::iso::utc;
+    use karo_os::iso::utc;
 
     #[test]
     fn a_time_is_written_iso_utc() {
         assert_eq!(utc(1_764_705_600), "2025-12-02T20:00:00Z");
     }
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // Asserts COORDINATOR_HANDOVER_NOTE.stop_noted.
     #[test]

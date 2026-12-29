@@ -7,8 +7,8 @@
 
 use std::path::{Path, PathBuf};
 
+use karo_text::pyjson::{py_str, truthy};
 use l7r_gate_research::{Error, Result};
-use l7r_text::pyjson::{py_str, truthy};
 use serde_json::{json, Map, Value};
 
 use crate::about::{about_feature, parse_explanation, FeatureClass, MODALS};
@@ -19,7 +19,7 @@ pub const TABLE: &str = "map-data/interactive/assets/choices.json";
 
 fn read_table(tree: &Path) -> Result<Value> {
     let path = tree.join(TABLE);
-    let text = l7r_gate_core::record::read_text(&path)
+    let text = karo_gate_core::record::read_text(&path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
     serde_json::from_str(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
@@ -86,7 +86,7 @@ pub fn modal(tree: &Path, entry: &Value, value: &str) -> Result<Option<FeatureCl
     if !path.is_file() {
         return Ok(None);
     }
-    let body = l7r_gate_core::record::read_text(&path)
+    let body = karo_gate_core::record::read_text(&path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
     let name = path
         .file_name()

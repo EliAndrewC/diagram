@@ -1,8 +1,8 @@
 // The decisions' generated `refs.json` lists in an eject's commits: written again beside the record that stays, never taken for a
 // hand-in's own work, and written again with each hand-in carried back.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
 
 use super::super::{eject, Back, Ejected};
 use super::{World, FIRST, NOTES, NOW, STAGING, WITH_C, WITH_L};

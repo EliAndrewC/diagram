@@ -8,7 +8,7 @@ use super::{lists_path, take_lists, PAGE_LISTS};
 use crate::checks::handle::handle;
 use crate::checks::store::save_state;
 use crate::checks::{load, save};
-use l7r_os::tempdir::{Held, TempDir};
+use karo_os::tempdir::{Held, TempDir};
 
 const PAGE: &str = "research/questions/0105-x.html";
 
@@ -96,8 +96,8 @@ struct World {
 
 impl World {
     fn new(name: &str) -> Self {
-        l7r_os::log::quiet();
-        let root = l7r_os::testkit::memory_clone_at(name);
+        karo_os::log::quiet();
+        let root = karo_os::testkit::memory_clone_at(name);
         let manifest = root.join("MANIFEST.md");
         std::fs::write(&manifest, "unit: quote-check:0105.drawing#bath abc\n").unwrap();
         let prompt = format!("Read {}", manifest.display());

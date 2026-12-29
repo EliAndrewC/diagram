@@ -9,7 +9,7 @@
 //   ones are kept. A section one side archived and the other edited is archived, and the edit is written into its part once the
 //   archive's parts are settled (`carry/sections/archived.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
-// - A feature's `tasks-done.md` and `plan-done.md` go by the done files' own rule (`merge/flat.rs` of `l7r_records`), the one the hand-in
+// - A feature's `tasks-done.md` and `plan-done.md` go by the done files' own rule (`merge/flat.rs` of `karo_records`), the one the hand-in
 //   asks: the commit taken in stands as its incoming side, whose sections come first, and the other side's are added after them.
 // - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
 //
@@ -22,7 +22,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::merge::flat;
+use karo_records::features::archive::merge::flat;
 
 use super::super::carry::{keyed, plan_file, sections};
 use super::super::tree_edit::Edits;

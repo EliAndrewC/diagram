@@ -15,7 +15,7 @@ covers: record-places
 covers: RECORD_PLACES
 covers: POLL
 covers: NOTICE
-covers: L7R_RECORD_PLACES_MOST
+covers: KARO_RECORD_PLACES_MOST
 covers: READERS
 covers: RECORD_WAIT_S
 covers: PUSH_MOST

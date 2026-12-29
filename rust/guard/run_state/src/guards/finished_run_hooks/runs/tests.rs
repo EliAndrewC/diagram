@@ -255,10 +255,10 @@ fn the_hooks_own_tree_is_never_a_waiter_and_a_claude_ancestor_ends_the_chain() {
     let cmd = format!("until grep -q X {}; do sleep 1; done", log.display());
     w.add(
         99_999,
-        "l7r-guard",
+        "karo-guard",
         500,
         Path::new("/"),
-        &["l7r-guard"],
+        &["karo-guard"],
         None,
     );
     w.add(500, "bash", 1, Path::new("/"), &["bash", "-c", &cmd], None);
@@ -366,10 +366,10 @@ fn a_quiet_file_is_run_by_the_live_process_that_writes_it() {
     );
     w.add(
         99_999,
-        "l7r-guard",
+        "karo-guard",
         20,
         &w.root,
-        &["l7r-guard", "--finished-run", "alive", &s],
+        &["karo-guard", "--finished-run", "alive", &s],
         None,
     );
     w.add(30, "bash", 31, &w.root, &["bash"], None);
@@ -441,7 +441,7 @@ fn a_quiet_file_is_run_by_the_script_that_writes_it() {
     .unwrap();
     std::fs::write(
         dir.join("make.log"),
-        format!("l7r-gate.sh rust lint > lint.log; echo lint >> {t}\n"),
+        format!("karo-gate.sh rust lint > lint.log; echo lint >> {t}\n"),
     )
     .unwrap();
     w.add(
@@ -457,7 +457,7 @@ fn a_quiet_file_is_run_by_the_script_that_writes_it() {
     assert_eq!(w.procs().runner_of(&tsv), None);
     let sh = dir.join("lintcover.sh");
     let text = format!(
-        "#!/bin/bash\nfor k in lint cover; do\n  l7r-gate.sh rust $k > {d}/$k.log 2>&1\n  printf '%s\\t%s\\n' \"$k\" \"$?\" >> {t}\ndone\necho DONE\n",
+        "#!/bin/bash\nfor k in lint cover; do\n  karo-gate.sh rust $k > {d}/$k.log 2>&1\n  printf '%s\\t%s\\n' \"$k\" \"$?\" >> {t}\ndone\necho DONE\n",
         d = dir.display()
     );
     std::fs::write(&sh, text).unwrap();
@@ -492,8 +492,8 @@ fn a_command_that_opens_with_its_assignment_writes_through_it() {
     };
     let recorded = format!(
         "B={d}; cd {c} && make quick > $B/final-quick.log 2>&1; echo \"quick rc=$? $(date -Is)\" | tee -a $B/phases.log; tail -5 \
-         $B/final-quick.log; scripts/gates/l7r-gate.sh check research-pointers --selftest > $B/final-pointers.log 2>&1 && \
-         scripts/gates/l7r-gate.sh check research-pointers >> $B/final-pointers.log 2>&1; echo \"pointers rc=$? $(date -Is)\" | tee \
+         $B/final-quick.log; scripts/gates/karo-gate.sh check research-pointers --selftest > $B/final-pointers.log 2>&1 && \
+         scripts/gates/karo-gate.sh check research-pointers >> $B/final-pointers.log 2>&1; echo \"pointers rc=$? $(date -Is)\" | tee \
          -a $B/phases.log; tail -3 $B/final-pointers.log",
         c = w.clone.display()
     );

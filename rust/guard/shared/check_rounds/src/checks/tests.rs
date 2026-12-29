@@ -6,9 +6,9 @@ use super::{
     array_mut, clone_root, common_dir, git_stdout, load, locked, map_mut, name_of, save,
     state_path, text, with_owed, OWED, STATE,
 };
-use l7r_os::iso::now;
-use l7r_os::testkit::{dir, memory_clone_at as clone_at};
-use l7r_text::pyjson::falsy;
+use karo_os::iso::now;
+use karo_os::testkit::{dir, memory_clone_at as clone_at};
+use karo_text::pyjson::falsy;
 
 #[test]
 fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
@@ -50,8 +50,8 @@ fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
         Some(d.join(".git").join(STATE))
     );
     assert_eq!(common_dir(&bad), bad.join(".git"));
-    assert_eq!(state_path("/nonexistent-l7r-dir"), None);
-    assert_eq!(clone_root("/nonexistent-l7r-dir"), None);
+    assert_eq!(state_path("/nonexistent-karo-dir"), None);
+    assert_eq!(clone_root("/nonexistent-karo-dir"), None);
     assert!(state_path("").is_some() || state_path("").is_none());
     assert!(clone_root("").is_some() || clone_root("").is_none());
     assert_eq!(common_dir(&d), d.join(".git"));
@@ -60,7 +60,7 @@ fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
 #[test]
 fn the_state_file_and_common_directory_are_found_from_every_tree() {
     // the registry naming the coordinator: every tree, a directory deep in one too, reads the checkout's `.git`
-    let checkout = l7r_os::testkit::new_layout("state-layout-new", true);
+    let checkout = karo_os::testkit::new_layout("state-layout-new", true);
     let common = checkout.join(".git");
     for tree in [".worktrees/coordinator", ".worktrees/b1"] {
         let at = checkout.join(tree);
@@ -154,12 +154,12 @@ fn the_small_helpers_read_as_python_does() {
     array_mut(&mut obj, "a").push(json!(1));
     obj.insert("b".to_owned(), json!("no"));
     assert!(array_mut(&mut obj, "b").is_empty());
-    assert_eq!(git_stdout(Path::new("/nonexistent-l7r"), &["status"]), "");
+    assert_eq!(git_stdout(Path::new("/nonexistent-karo"), &["status"]), "");
     let root = clone_at("gitout");
     assert!(!git_stdout(&root, &["rev-parse", "--git-dir"]).is_empty());
     assert_eq!(name_of(Path::new("/a/b")), "b");
     assert_eq!(name_of(Path::new("/")), "");
-    assert!(super::resolved(Path::new("/no/such/l7r/file")).ends_with("file"));
+    assert!(super::resolved(Path::new("/no/such/karo/file")).ends_with("file"));
     assert_eq!(super::resolved(Path::new("")), Path::new(""));
     let _: Value = json!(null);
 }

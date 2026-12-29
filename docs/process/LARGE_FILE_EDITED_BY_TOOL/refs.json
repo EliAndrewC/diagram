@@ -140,7 +140,7 @@
   "names": [
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/CLAUDE.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",

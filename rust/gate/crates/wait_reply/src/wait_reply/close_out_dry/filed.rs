@@ -68,7 +68,7 @@ fn the_figures_step_is_given_its_tokens_by_one_command() {
 // that writes a file another trial's step writes too: two trials' files, filed from one base, merge.
 #[test]
 fn two_trials_figures_steps_write_no_file_in_common() {
-    let dir = l7r_os::tempdir::TempDir::new("gate-reviews-two-trials");
+    let dir = karo_os::tempdir::TempDir::new("gate-reviews-two-trials");
     let git = |args: &[&str]| {
         let mut call = Command::new("git");
         for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"] {
@@ -122,7 +122,7 @@ fn the_close_out_s_hold_is_dropped_after_its_filing_and_a_refused_free_stops_it(
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
-    let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
+    let own = json!({"tree": "/karo/.worktrees/light1", "as": "T140"});
     let (result, calls) = dry_run(&own, "");
     let sent = calls
         .iter()
@@ -142,11 +142,11 @@ fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
     assert!(sent.contains("make procedure-close F=485 T=T136"), "{sent}");
     let owed = result.contains("owed: make builder-done T=T140 F=485");
     assert!(owed, "{result}");
-    let next = json!({"tree": "/diagram/.worktrees/light1", "as": "486:T3"});
+    let next = json!({"tree": "/karo/.worktrees/light1", "as": "486:T3"});
     let (result, _) = dry_run(&next, "");
     let owed = result.contains("owed: make builder-done T=T3 F=486");
     assert!(owed, "{result}");
-    let alone = json!({"tree": "/diagram/.worktrees/light1", "feature": "standalone", "task": "S136", "as": "S140"});
+    let alone = json!({"tree": "/karo/.worktrees/light1", "feature": "standalone", "task": "S136", "as": "S140"});
     let (result, _) = dry_run(&alone, "");
     let owed = result.contains("owed: make builder-done T=S140 F=standalone");
     assert!(owed, "{result}");
@@ -159,12 +159,12 @@ fn a_close_out_task_s_run_leaves_its_one_commit_to_its_builder() {
 #[test]
 fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
     for (tree, own) in [
-        ("/diagram/.worktrees/light1", ""),
-        ("/diagram/.worktrees/b12/", ""),
-        ("/w/diagram-b3", ""),
-        ("/diagram/.worktrees/lightly", "T140"),
-        ("/diagram/.worktrees/light1", "500 T140"),
-        ("/diagram/.worktrees/light1", "500:S140"),
+        ("/karo/.worktrees/light1", ""),
+        ("/karo/.worktrees/b12/", ""),
+        ("/w/karo-b3", ""),
+        ("/karo/.worktrees/lightly", "T140"),
+        ("/karo/.worktrees/light1", "500 T140"),
+        ("/karo/.worktrees/light1", "500:S140"),
     ] {
         let (result, calls) = dry_run(&json!({"tree": tree, "as": own}), "");
         assert!(calls.is_empty(), "{tree}: {calls:?}");
@@ -173,9 +173,9 @@ fn a_pool_tree_and_a_close_out_task_go_together_or_nothing_runs() {
         assert!(named, "{result}");
     }
     for tree in [
-        "/diagram/.worktrees/paperwork-close-out-485-T136",
-        "/diagram/.worktrees/lightly",
-        "/diagram/.worktrees/blight2x",
+        "/karo/.worktrees/paperwork-close-out-485-T136",
+        "/karo/.worktrees/lightly",
+        "/karo/.worktrees/blight2x",
     ] {
         let (result, _) = dry_run(&json!({"tree": tree}), "");
         ends(&result, "; fallback none");
@@ -190,7 +190,7 @@ mod e2e {
     // is what it tests.
     #[test]
     fn the_records_are_committed_before_the_filing_and_a_second_run_is_clean() {
-        let d = l7r_gate_core::ci::fixtures::scratch("close-out-records");
+        let d = karo_gate_core::ci::fixtures::scratch("close-out-records");
         let at: &Path = &d;
         let sh = |cmd: &str| {
             let mut bash = Command::new("bash");
@@ -220,7 +220,7 @@ mod e2e {
     // it. In a held tree the hand-in makes the one commit, so there each is staged.
     #[test]
     fn each_step_that_writes_the_claims_records_keeps_them() {
-        let d = l7r_gate_core::ci::fixtures::scratch("close-out-kept");
+        let d = karo_gate_core::ci::fixtures::scratch("close-out-kept");
         let at: &Path = &d;
         let sh = |cmd: &str| {
             let mut bash = Command::new("bash");

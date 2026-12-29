@@ -1,7 +1,7 @@
 // What is kept without a wake, and the news for the GM once it has waited its time.
 
-use l7r_lane::owed_due::news as list;
-use l7r_os::tempdir::TempDir;
+use karo_lane::owed_due::news as list;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::{lines, looks, stall, Finding};
@@ -11,7 +11,7 @@ const T0: f64 = 1_000_000.0;
 
 fn world(tag: &str) -> TempDir {
     let d = TempDir::new(tag);
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&d)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&d)).unwrap();
     d
 }
 
@@ -54,7 +54,7 @@ fn a_guard_no_turn_started_in_an_hour_wakes_the_session() {
     use super::super::guard;
     let d = world("kept-guard");
     std::fs::write(
-        l7r_text::names::lane_dir(&d).join(l7r_lane::lane_wake::watchdog::guard::LOCK),
+        karo_text::names::lane_dir(&d).join(karo_lane::lane_wake::watchdog::guard::LOCK),
         "",
     )
     .unwrap();

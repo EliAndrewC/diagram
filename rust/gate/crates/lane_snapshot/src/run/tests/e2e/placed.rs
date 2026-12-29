@@ -6,8 +6,8 @@
 // `red/tests`, `out/step`, `tests`.
 
 use super::*;
-use l7r_gate_lane_base::lines::MODE;
-use l7r_text::builder_pool::{self, Started, Tree};
+use karo_gate_lane_base::lines::MODE;
+use karo_text::builder_pool::{self, Started, Tree};
 
 // The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names - red in a unit,
 // a failing test in a file no change holds, so placed on no change and bisected (a red that names no unit is not).
@@ -47,7 +47,7 @@ fn tip(w: &World, name: &str) -> String {
 }
 
 fn ancestor(w: &World, old: &str, new: &str) -> bool {
-    l7r_gate_core::spawn::output(
+    karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&w.clone)
@@ -75,7 +75,7 @@ fn a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(
     let good = w.on_develop("T04", "h.txt", "h\n");
     std::fs::write(w.common.join("own"), "").unwrap();
     assert_eq!(step(l), Ok(true));
-    let name = &format!("refs/l7r/batch/{}", open(w).id);
+    let name = &format!("refs/karo/batch/{}", open(w).id);
     assert_eq!(tip(w, name), good);
     let tree = w.dir.path().join("fix-own");
     let at = tree.to_string_lossy().into_owned();
@@ -169,7 +169,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert!(ancestor(&w, &staging_only, &staging));
     // a `built-on-refused` line at an ejection, which only an older batch wrote, is answered at that tree's hand-in; this ejection
     // writes none
-    let pool = || log::lines_of(&w.common.join(l7r_text::names::POOL_LOG));
+    let pool = || log::lines_of(&w.common.join(karo_text::names::POOL_LOG));
     let refused = |at: &str| -> Vec<Value> {
         pool()
             .into_iter()
@@ -181,7 +181,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
                      "detail": "461 T09", "base": two, "change": two, "batch": "lane-0"});
     let done = json!({"utc": "2026-11-29T01:00:00Z", "event": "done", "handed_in": true, "base": "start", "tree": other,
                       "detail": "461 T09", "commit": one});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&log).unwrap();
     std::fs::write(&log, format!("{text}{old}\n{done}\n")).unwrap();
     step(&l).unwrap();
@@ -219,7 +219,7 @@ fn a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(w: &World, l: &La
     w.filing("specs/open/features/461-x/note.md", "a note\n");
     let five = w.on_develop("T05", "q.txt", "q\n");
     std::fs::write(w.common.join("bad"), "q.txt\n").unwrap();
-    let refused = format!("{}\n", l7r_gate_lane_batch::run::gate_lock::GATE_REFUSED);
+    let refused = format!("{}\n", karo_gate_lane_batch::run::gate_lock::GATE_REFUSED);
     std::fs::write(w.common.join("busy"), refused).unwrap();
     let ejects = of(w, "eject").len();
     let stopped = step(l).unwrap_err();
@@ -317,7 +317,7 @@ fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     let main = tip(w, "origin/main");
     let stands = || {
         let lane = w.lane();
-        l7r_lane::lane_log::promotion::declined_for(&w.common, lane.iter().rev(), &main)
+        karo_lane::lane_log::promotion::declined_for(&w.common, lane.iter().rev(), &main)
     };
     assert_eq!(step(l), Ok(false));
     assert!(stands());
@@ -363,7 +363,7 @@ fn a_placed_red_is_asked_of_main_before_its_change_is_ejected(w: &World, l: &Lan
         std::fs::remove_file(phase).unwrap();
         let runs = of(w, "run");
         let asked = runs.iter().rfind(|x| x["gate"] == "done").unwrap();
-        let probe = json!(["rust-test CRATE=lib/two L7R_RUST_FRESH=1"]);
+        let probe = json!(["rust-test CRATE=lib/two KARO_RUST_FRESH=1"]);
         assert_eq!((&asked["k"], &asked["targets"]), (&json!(0), &probe));
         change
     };
@@ -426,7 +426,7 @@ fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
     let b = log::batches(&w.lane()).pop().unwrap();
     assert!(!b.open(), "{:?}", b.lines);
     assert_eq!(
-        b.lines[0][l7r_gate_lane_base::lines::REVIEW_ONLY],
+        b.lines[0][karo_gate_lane_base::lines::REVIEW_ONLY],
         json!([code])
     );
     let run = b.lines.iter().find(|x| x["event"] == "run").unwrap();

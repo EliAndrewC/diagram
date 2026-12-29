@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use super::MEASURED_HEADING;
 
 // The folder, from the clone's root.
-pub const DIR: &str = l7r_text::logs_dir::LEDGER;
+pub const DIR: &str = karo_text::logs_dir::LEDGER;
 // The bar a file stays within, in bytes, the one `check md-size` holds documents to.
 // PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub const CAP: usize = 20_000;
@@ -51,7 +51,7 @@ pub fn name(month: &str, n: u32) -> String {
 // in a commit made before the folder moved.
 #[must_use]
 pub fn is_ledger(rel: &str) -> bool {
-    l7r_text::logs_dir::today(rel)
+    karo_text::logs_dir::today(rel)
         .strip_prefix(DIR)
         .and_then(|r| r.strip_prefix('/'))
         .is_some_and(|n| part(n).is_some())

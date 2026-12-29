@@ -7,7 +7,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::{key_of, linted, open_in, staged, Repair};
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 
 // Why [`offer`](super::offer) passes over an entry the lane's runner owns ([`runner_owned`]).
 pub const RUNNER_OWNS: &str = "the lane's runner owns it (lane-dispatch=runner): its builder started or due, or its lint head start running - it wakes the session if that builder hands in nothing";
@@ -43,11 +43,11 @@ pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
 // [`runner_owned_why`] over the caller's reading `read`, the lane's log parsed only where the runner dispatches. Kept in the
 // reading: the runners' count, the ranking's offer and the handout's owed repairs all ask it in one Stop.
 pub(crate) fn runner_owned_read(
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
 ) -> Vec<(String, &'static str)> {
     read.runner_owned(|| {
         let common = read.common();
-        if !super::super::memo::shared_knob_is(common, l7r_lane::tiers::LANE_DISPATCH, "runner") {
+        if !super::super::memo::shared_knob_is(common, karo_lane::tiers::LANE_DISPATCH, "runner") {
             return Vec::new();
         }
         runner_owned_in(common, read.lane())
@@ -75,7 +75,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
     let mut last: std::collections::BTreeMap<&str, bool> = std::collections::BTreeMap::new();
     for l in lane.iter().filter(|l| l["event"] == "owed") {
         if let Some(r) = l["repair"].as_str().filter(|r| !r.is_empty()) {
-            last.insert(r, l[l7r_lane::lane_wake::agent::MOVED] == true);
+            last.insert(r, l[karo_lane::lane_wake::agent::MOVED] == true);
         }
     }
     let mut out: Vec<(String, &'static str)> = last
@@ -85,7 +85,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
         .collect();
     // a repair whose brief the runner has under way is the runner's before its moved `owed` line, which is written minutes after
     // the brief has taken its tree
-    for r in l7r_lane::lane_wake::briefing::under_way(common) {
+    for r in karo_lane::lane_wake::briefing::under_way(common) {
         if !out.iter().any(|(o, _)| *o == r) {
             out.push((r, RUNNER_OWNS));
         }
@@ -114,7 +114,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
         if !last.contains_key(r)
             && !linted.contains(r)
             && !out.iter().any(|(o, _)| o == r)
-            && *lane_lives.get_or_insert_with(|| l7r_lane_facts::runner::runner_lives(common))
+            && *lane_lives.get_or_insert_with(|| karo_lane_facts::runner::runner_lives(common))
         {
             out.push((r.to_owned(), RUNNER_OWNS));
         }
@@ -132,7 +132,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
             continue;
         }
         if *lives.get_or_insert_with(|| {
-            l7r_lane_facts::runner::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
+            karo_lane_facts::runner::lock_held(common, karo_lane::lane_wake::CHECK_LOCK)
         }) {
             out.push((r.to_owned(), RUNNER_DUE));
         }
@@ -161,7 +161,10 @@ pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
 // [`runner_held`] over the reading `read` of its git common directory, which the pool-idle Stop's rules share, so that neither log
 // is parsed twice in a Stop. The runners' open repairs are kept in the reading, so a second ask makes no git read again.
 #[must_use]
-pub fn runner_held_in<'a>(read: &l7r_lane::lane_wake::Reading, trees: &'a [Tree]) -> Vec<&'a Tree> {
+pub fn runner_held_in<'a>(
+    read: &karo_lane::lane_wake::Reading,
+    trees: &'a [Tree],
+) -> Vec<&'a Tree> {
     runner_held_for(read, trees)
         .into_iter()
         .map(|(t, _)| t)
@@ -171,7 +174,7 @@ pub fn runner_held_in<'a>(read: &l7r_lane::lane_wake::Reading, trees: &'a [Tree]
 // [`runner_held_in`]'s trees, each with the repair its builder works: the status line marks each by its kind.
 #[must_use]
 pub fn runner_held_for<'a>(
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
     trees: &'a [Tree],
 ) -> Vec<(&'a Tree, Repair)> {
     // the runners' repairs are asked for the held trees' features alone, for speed
@@ -201,8 +204,8 @@ pub fn runner_held_for<'a>(
 
 // The repairs the lane's runners' builders work: those the run list's sweep started (`silent::repairs_sent`) and those the runner
 // owns ([`runner_owned_read`]).
-fn runners_of(read: &l7r_lane::lane_wake::Reading) -> Vec<String> {
-    let mut runners = l7r_lane::lane_wake::silent::repairs_sent(read.lane());
+fn runners_of(read: &karo_lane::lane_wake::Reading) -> Vec<String> {
+    let mut runners = karo_lane::lane_wake::silent::repairs_sent(read.lane());
     runners.extend(runner_owned_read(read).into_iter().map(|(r, _)| r));
     runners
 }
@@ -211,7 +214,7 @@ fn runners_of(read: &l7r_lane::lane_wake::Reading) -> Vec<String> {
 // of a feature of `keys` could hold: none read where there is none. Only those entries are asked, each of a held tree's feature or
 // with `main` among them, since each entry asked costs git reads and the ledger holds hundreds. No open entry is missed so: its key
 // is its entry's feature's or `main`, and it is open or not by its own lines.
-fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) -> Vec<Repair> {
+fn runners_open(read: &karo_lane::lane_wake::Reading, keys: &BTreeSet<String>) -> Vec<Repair> {
     // A repair the run list's sweep started is read in [`runners_of`] and not in [`runner_owned_in`], whose other readers (the
     // sweep's own brief of it again, the offer) it would turn away. One a tree's brief names, briefed by hand, is added here, and
     // [`runner_held_for`] keeps it to the tree its brief holds
@@ -242,14 +245,14 @@ fn runners_open(read: &l7r_lane::lane_wake::Reading, keys: &BTreeSet<String>) ->
     }
     let common = read.common();
     let mut ticks =
-        l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common));
+        karo_records::features::tasks::TextsAt::new(common, karo_os::work_base::of(common));
     open_in(common, &mut ticks, entries, read.lane(), read.pool())
 }
 
 // [`open`](super::open) over the reading `read`, built at its first ask and kept in it, since the runners' trees and the ranking's
 // offer ([`offer_in`](super::offer_in)) both read it in a Stop. With no entry no log is read.
 #[must_use]
-pub fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
+pub fn open_read(read: &karo_lane::lane_wake::Reading) -> &[Repair] {
     read.open_repairs(|| {
         let common = read.common();
         let entries = read.repairs().to_vec();
@@ -257,7 +260,7 @@ pub fn open_read(read: &l7r_lane::lane_wake::Reading) -> &[Repair] {
             return Vec::new();
         }
         let mut ticks =
-            l7r_records::features::tasks::TextsAt::new(common, l7r_os::work_base::of(common));
+            karo_records::features::tasks::TextsAt::new(common, karo_os::work_base::of(common));
         open_in(common, &mut ticks, entries, read.lane(), read.pool())
     })
 }

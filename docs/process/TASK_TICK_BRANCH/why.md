@@ -43,7 +43,7 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   tree is left uncommitted and named, since it is no part of the record the tick writes. A filing that stops leaves the tick
   committed but not on `staging`, said with its stop: answer the stop, then `make file-staged COMMITTED=1` files it. The rule
   holds in the coordinator's tree, whose filings go onto `staging` as every hand-in does. The first pass's question and the resolve write no tracked file, so they run alone. The
-  landing's form (`--landing`, for a task `L7R_LAND_TICKS` names) ticks past the refusal on `main` and runs alone, but no
+  landing's form (`--landing`, for a task `KARO_LAND_TICKS` names) ticks past the refusal on `main` and runs alone, but no
   landing calls it: `make land` ticks nothing (`landing_ticks_nothing`). No case is left for it: it is dead code, its removal
   filed. A `make tick` is refused, nothing ticked, where a
   change is staged or a merge is in progress (the filing's "unfinished work", which it would not file): finish it, then tick;

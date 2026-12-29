@@ -25,11 +25,11 @@ pub fn lay(
     changed: &str,
 ) -> Result<Option<String>, String> {
     let files = ["onto", "base", "changed"]
-        .map(|n| scratch.join(format!("l7r-lay-{}-{n}", std::process::id())));
+        .map(|n| scratch.join(format!("karo-lay-{}-{n}", std::process::id())));
     for (f, text) in files.iter().zip([onto, base, changed]) {
         std::fs::write(f, text).map_err(|e| format!("{}: {e}", f.display()))?;
     }
-    let out = l7r_os::spawn::output(
+    let out = karo_os::spawn::output(
         Command::new(super::unfinished::program("merge-file"))
             .current_dir(scratch)
             .arg("merge-file")

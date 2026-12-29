@@ -2,7 +2,7 @@
 // review reads, what an attempt asks of its candidate, and what its gate comes to. They are functions of what the caller read, so
 // they are tested with no git and no `make`.
 
-use l7r_gate_reviews::reviews::tier_review::State;
+use karo_gate_reviews::reviews::tier_review::State;
 use serde_json::Value;
 
 use super::super::{ALONE, REVIEW_ONLY};
@@ -41,7 +41,7 @@ pub(super) struct Last {
 pub(super) fn reached(pool: &[Value], entry: Option<&str>, held: &dyn Fn(&str) -> bool) -> bool {
     let own = |x: &&Value| entry.is_some_and(|r| x["repair_of"] == r);
     let answers: Vec<&Value> = pool.iter().filter(own).collect();
-    let moot = |x: &Value| x["event"] == l7r_lane::lane_log::MOOT;
+    let moot = |x: &Value| x["event"] == karo_lane::lane_log::MOOT;
     let on = |x: &Value| x["commit"].as_str().is_some_and(held);
     answers.is_empty() || answers.iter().any(|x| moot(x) || on(x))
 }
@@ -69,7 +69,7 @@ pub(super) fn own(
     review: &[String],
     files: &dyn Fn(&str) -> String,
 ) -> Vec<String> {
-    let engine = |c: &String| files(c).lines().any(l7r_gate_tree::delta::is_engine);
+    let engine = |c: &String| files(c).lines().any(karo_gate_tree::delta::is_engine);
     chain
         .into_iter()
         .filter(|c| review.contains(c) || (!merges.contains(c) && engine(c)))

@@ -5,8 +5,8 @@ use std::cell::Cell;
 use std::path::Path;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_carry::eject_revert::{eject, Ejection};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_carry::eject_revert::{eject, Ejection};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
@@ -17,7 +17,7 @@ const CLOSED: &str = "specs/closed/features/900-flow";
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::tick(&w.tree, OPEN, &["T02"]);
+    karo_gate_core::ci::fixtures::tick(&w.tree, OPEN, &["T02"]);
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "T02 done"]);
     let tip = git(&w.tree, &["rev-parse", "HEAD"]);
@@ -60,7 +60,7 @@ fn a_hand_in_that_closes_its_feature_moves_it_and_its_ejection_brings_it_back() 
     let all = specs(&w.root);
     assert!(!all.contains(CLOSED), "{all}");
     assert!(
-        all.contains(&l7r_gate_core::ci::fixtures::task_file(OPEN, "T01")),
+        all.contains(&karo_gate_core::ci::fixtures::task_file(OPEN, "T01")),
         "{all}"
     );
 }
@@ -73,19 +73,19 @@ fn a_hand_in_with_no_code_that_closes_its_feature_closes_it_on_develop_too() {
     for code in [false, true] {
         let w = world("flow-shelved-develop");
         git(&w.root, &["update-ref", DEVELOP, STAGING]);
-        let by = l7r_lane::tiers::By {
+        let by = karo_lane::tiers::By {
             why: "the flow test starts trees at develop",
             who: "t",
             utc: "2026-12-25T00:00:00Z",
         };
-        let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+        let clone = karo_lane_facts::knobs::clone_of(&w.common);
         put(&w.tree, &format!("{OPEN}/answers.md"), "# Answers\n");
         let said = if code {
             w.hand_in()
         } else {
             let msg = "900 T01: the answers\n\nDecisions: none";
             let var = |name: &str| (if name == "MSG" { msg } else { "" }).to_owned();
-            l7r_gate_land::hand_in_with(&["T01".to_owned(), "900".to_owned()], &w.tree, &var)
+            karo_gate_land::hand_in_with(&["T01".to_owned(), "900".to_owned()], &w.tree, &var)
         };
         handed(&said);
         let there = git(
@@ -128,18 +128,18 @@ fn starts_to_close(tag: &str, parts: usize) -> usize {
         &w.root,
         &["update-ref", STAGING, &git(c, &["rev-parse", "HEAD"])],
     );
-    l7r_gate_core::ci::fixtures::tick(c, OPEN, &["T01"]);
+    karo_gate_core::ci::fixtures::tick(c, OPEN, &["T01"]);
     put(c, &format!("{OPEN}/report.md"), "# Report\n");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "900 closed"]);
     let started = Rc::new(Cell::new(0));
     let count = Rc::clone(&started);
-    let before = l7r_os::spawn::answering(Some(Rc::new(move |_, _| {
+    let before = karo_os::spawn::answering(Some(Rc::new(move |_, _| {
         count.set(count.get() + 1);
         None
     })));
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
-    l7r_os::spawn::answering(before);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
+    karo_os::spawn::answering(before);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let all = specs(&w.root);
     let moved = all
@@ -214,9 +214,9 @@ fn a_hand_in_leaves_an_owed_claims_round_to_the_session() {
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "900: the reach"]);
     // the project lists its implementation check, answering that a claims round is owed
-    let owes = l7r_gate_reviews::reviews::closing::follow_ups::CLAIMS_OWED;
+    let owes = karo_gate_reviews::reviews::closing::follow_ups::CLAIMS_OWED;
     let owed = serde_json::json!([[format!("900-flow owes its implementation check (feature 378): 0003: 1 {owes} - `make claims-owed` names them")]]);
-    l7r_gate_task_base::testkit::listed(&w.tree, "close-owed", &format!("echo '{owed}'"));
+    karo_gate_task_base::testkit::listed(&w.tree, "close-owed", &format!("echo '{owed}'"));
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "900: the project's list"]);
     let tip = git(&w.tree, &["rev-parse", "HEAD"]);
@@ -228,8 +228,8 @@ fn a_hand_in_leaves_an_owed_claims_round_to_the_session() {
     let task = format!("{STAGING}:specs/open/standalone-tasks/S1.md");
     let task = git(&w.root, &["show", &task]);
     assert!(task.contains("- Holds: `F900 question 0003` - "), "{task}");
-    let holds = l7r_lane::pool_hold::read(&w.common);
-    let hold = l7r_lane::pool_hold::holding(&holds, "standalone S1").unwrap();
+    let holds = karo_lane::pool_hold::read(&w.common);
+    let hold = karo_lane::pool_hold::holding(&holds, "standalone S1").unwrap();
     assert_eq!(hold.on, ["session"]);
 }
 

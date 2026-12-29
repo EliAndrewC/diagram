@@ -2,7 +2,7 @@
 # `.settings/project/bundles.toml` and no crate of the gate is built on (F532.T25).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 [package]
-name = "l7r_maps_bundles"
+name = "karo_maps_bundles"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -11,27 +11,27 @@ publish = false
 fancy-regex = { workspace = true }
 l7r_gate_bundle = { path = "../../gate/crates/bundle" }
 l7r_gate_claims = { path = "../../gate/crates/claims" }
-l7r_maps_landing = { path = "../landing" }
-l7r_gate_core = { path = "../../gate/crates/core" }
-l7r_maps_record = { path = "../record" }
+karo_maps_landing = { path = "../landing" }
+karo_gate_core = { path = "../../gate/crates/core" }
+karo_maps_record = { path = "../record" }
 l7r_gate_owed = { path = "../../gate/crates/owed" }
 l7r_gate_pool = { path = "../../gate/crates/pool" }
-l7r_gate_program = { path = "../../gate/programs/common" }
-l7r_gate_round_marks = { path = "../../gate/crates/round_marks" }
-l7r_text = { path = "../../guard/shared/text" }
-l7r_base = { path = "../../guard/shared/base" }
+karo_gate_program = { path = "../../gate/programs/common" }
+karo_gate_round_marks = { path = "../../gate/crates/round_marks" }
+karo_text = { path = "../../guard/shared/text" }
+karo_base = { path = "../../guard/shared/base" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325): named for `testkit` alone
-l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
 l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-bundles"
+name = "karo-maps-bundles"
 path = "src/main.rs"
 
 [lints]

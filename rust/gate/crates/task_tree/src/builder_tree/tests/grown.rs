@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use crate::builder_tree::Env;
 use crate::told::{doors, layout_world, staged, Told};
@@ -17,8 +17,9 @@ const STAGING: &str = "refs/heads/staging";
 
 // The take a repair's brief asks for `tasks` of 9001 in `root` under `e`: at `staging`'s tip, each change the lane's log ejected
 // for r1 picked.
-fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
-    let log = std::fs::read_to_string(common_of(root).join("l7r-lane").join("lane.jsonl")).unwrap();
+fn brief(root: &Path, tasks: &str, e: &Env) -> karo_gate_core::Reply {
+    let log =
+        std::fs::read_to_string(common_of(root).join("karo-lane").join("lane.jsonl")).unwrap();
     let changes: Vec<String> = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
@@ -48,7 +49,7 @@ fn joined(tag: &str, clash: bool) -> (Told, PathBuf, PathBuf, [String; 3]) {
     let s1 = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &s1]);
     git(&root, &["reset", "-q", "--hard", MAIN]);
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(&root).join("karo-lane");
     let entry = |tasks: &str| {
         format!("{{\"utc\": \"2026-12-05T10:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [{tasks}], \"kind\": \"fix\", \"ejected\": [\"{c1}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n")
     };
@@ -203,7 +204,7 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
 ) {
     let (dir, root, tree, [_, c2, _]) = joined("pool-grow-conflict", true);
     // a change this hold's handout left to apply, not yet applied: the growth must not drop it
-    let _ = l7r_gate_task_tree::dones::rest::write(&tree, &["abc123".to_owned()]);
+    let _ = karo_gate_task_tree::dones::rest::write(&tree, &["abc123".to_owned()]);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
@@ -217,17 +218,17 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
         "scripts/n.py"
     );
     let rest =
-        std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
+        std::fs::read_to_string(karo_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(
         rest,
         format!("make carry-stacked COMMIT=abc123\nmake carry-stacked COMMIT={c2}\n")
     );
     // a tree holding an unmerged path is not grown again: its builder resolves it first
-    let mut held = l7r_text::builder_pool::read_all(&common_of(&root));
+    let mut held = karo_text::builder_pool::read_all(&common_of(&root));
     for t in held.iter_mut().filter(|t| t.tree == tree) {
         t.tasks = vec!["T01".to_owned()];
     }
-    l7r_text::builder_pool::write(&common_of(&root), &held).unwrap();
+    karo_text::builder_pool::write(&common_of(&root), &held).unwrap();
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(
@@ -259,7 +260,7 @@ fn a_tree_with_no_work_and_no_change_new_to_it_is_grown_at_staging_s_tip_with_no
     git(&tree, &["clean", "-fdq"]);
     // the join named a task but no change the tree does not build on
     put(
-        &common_of(&root).join("l7r-lane"),
+        &common_of(&root).join("karo-lane"),
         "lane.jsonl",
         &format!("{{\"utc\": \"2026-12-05T10:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"),
     );

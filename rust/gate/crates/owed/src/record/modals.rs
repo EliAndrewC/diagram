@@ -7,10 +7,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use karo_text::data_dir;
+use karo_text::py_text::{collapse, split, strip, SPACE_CLASS};
 use l7r_gate_registry::about::modal_rel;
 use l7r_gate_registry::kinds::{by_file, REGISTRIES};
-use l7r_text::data_dir;
-use l7r_text::py_text::{collapse, split, strip, SPACE_CLASS};
 use serde_json::{json, Map, Value};
 
 use l7r_gate_research::record::items;
@@ -18,7 +18,7 @@ use l7r_gate_research::record::items;
 use super::delta::Delta;
 use super::repo::{cat_blobs, git, git_show, read_text, read_universal, Fail};
 use super::{digest, re};
-use l7r_maps_record::units::Keyed;
+use karo_maps_record::units::Keyed;
 use reads::Reads;
 
 // Where the modals of the registry's kinds are (`l7r_gate_registry::kinds`), to name where no file of a modal is known.
@@ -839,7 +839,7 @@ pub fn cli(args: &[String]) -> crate::Reply {
         Err(complaint) => {
             return crate::Reply {
                 stdout: String::new(),
-                stderr: format!("usage: l7r-gate record modal-owed: {complaint}\n"),
+                stderr: format!("usage: karo-gate record modal-owed: {complaint}\n"),
                 code: 2,
             }
         }
@@ -851,7 +851,7 @@ pub fn cli(args: &[String]) -> crate::Reply {
     if parsed.on("--ids") {
         return match ids(&root) {
             Ok(v) => crate::Reply {
-                stdout: l7r_text::pyjson::dumps(&v, Some(1), false) + "\n",
+                stdout: karo_text::pyjson::dumps(&v, Some(1), false) + "\n",
                 stderr: String::new(),
                 code: 0,
             },

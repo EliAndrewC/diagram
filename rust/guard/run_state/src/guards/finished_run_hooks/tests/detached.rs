@@ -11,7 +11,7 @@ impl World {
     // script (61) writing `kd.log`, and `make builder-brief` (100) under the script in the clone, writing the script's log. Returns
     // the task's output.
     fn dispatcher(&self, task: &str) -> PathBuf {
-        let tasks = self.root.join("tmp/-diagram/t/tasks");
+        let tasks = self.root.join("tmp/-karo/t/tasks");
         std::fs::create_dir_all(&tasks).unwrap();
         let out = tasks.join(format!("{task}.output"));
         std::fs::write(&out, "").unwrap();

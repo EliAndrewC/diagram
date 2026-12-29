@@ -1,6 +1,6 @@
 // The claims index as a landing reads it.
 //
-// A builder's l7r-gate can hold other builders' uncommitted code, and the answer of a triage run by such a build is no answer for a
+// A builder's karo-gate can hold other builders' uncommitted code, and the answer of a triage run by such a build is no answer for a
 // landing whose code differs. That triage has already overwritten the row's fingerprints with those of the tree it judged, so the row
 // alone no longer shows what the claim was compared with, and every such claim would owe a full impl-drift. The earlier state is still
 // in git: the index's history holds the row as the last clean build left it, and the store's history holds its pages' snapshots. So a
@@ -100,7 +100,7 @@ pub fn read(root: &Path) -> Result<Read, Fail> {
 
 // The page snapshots alone, for a caller that already has its index: today's, or in a landing those of [`read`].
 pub fn store(root: &Path) -> Result<Store, Fail> {
-    if l7r_gate_core::build::landing() {
+    if karo_gate_core::build::landing() {
         return Ok(read(root)?.store);
     }
     load_map(&root.join(STORE))

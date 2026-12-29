@@ -1,4 +1,4 @@
-// The shared differential runner: `l7r-gate diff-run <cases file> [--only NAME] [--verify] [--twice] [--all --reason "..."] [--jobs N]
+// The shared differential runner: `karo-gate diff-run <cases file> [--only NAME] [--verify] [--twice] [--all --reason "..."] [--jobs N]
 // [--fresh-worlds]`, behind `make diff-run`, which every comparison of an old and a new version of a tool uses in place of a hand-written
 // loop. It runs each case on both sides, compares, records, and after a fix reruns only the sides whose key moved.
 //
@@ -19,15 +19,15 @@ pub mod runner;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_base::escape::enough;
-use l7r_gate_core::Reply;
-use l7r_os::log::{civil, place};
-use l7r_text::pyjson::dumps;
+use karo_base::escape::enough;
+use karo_gate_core::Reply;
+use karo_os::log::{civil, place};
+use karo_text::pyjson::dumps;
 use serde_json::json;
 
 use runner::Opts;
 
-const USAGE: &str = "usage: l7r-gate diff-run <cases file> [--only <case name>] [--verify] [--twice] [--all --reason \"<two words or more>\"] [--jobs <workers>] [--fresh-worlds]\n";
+const USAGE: &str = "usage: karo-gate diff-run <cases file> [--only <case name>] [--verify] [--twice] [--all --reason \"<two words or more>\"] [--jobs <workers>] [--fresh-worlds]\n";
 
 fn refused(why: &str) -> Reply {
     Reply {
@@ -46,7 +46,7 @@ pub struct Ctx<'a> {
 
 // `--all` recorded in the guard log as the gate's other escapes are, in the entry format of `make`'s `LOGESCAPE`
 // (`rust/gate/crates/pages/src/escape_log.rs`): `escaped` with its reason, or `blocked` when the reason is short. It is recorded here and
-// not in the Makefile, so that a direct `l7r-gate diff-run --all` is held to the same floor and recorded once.
+// not in the Makefile, so that a direct `karo-gate diff-run --all` is held to the same floor and recorded once.
 fn log_escape(ctx: &Ctx, event: &str, rule: &str, reason: &str, file: &str) {
     let now = SystemTime::now();
     let secs = now
@@ -55,9 +55,9 @@ fn log_escape(ctx: &Ctx, event: &str, rule: &str, reason: &str, file: &str) {
     let (y, mo, d, h, mi, s) = civil(secs);
     let entry = json!({
         "utc": format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z"), "guard": "diff-run", "event": event, "rule": rule,
-        "session": ctx.session, "session_name": l7r_records::features::py_name(&ctx.cwd), "cwd": ctx.cwd.to_string_lossy(),
+        "session": ctx.session, "session_name": karo_records::features::py_name(&ctx.cwd), "cwd": ctx.cwd.to_string_lossy(),
         "tool": "", "transcript": "", "detail": reason.chars().take(200).collect::<String>(),
-        "command": format!("l7r-gate diff-run {file} --all"), "context": {"cases": file},
+        "command": format!("karo-gate diff-run {file} --all"), "context": {"cases": file},
     });
     let _ = place(ctx.log_dir, &dumps(&entry, Some(2), true), now);
 }
@@ -103,7 +103,7 @@ fn parse(args: &[String]) -> Result<(String, Opts), String> {
     Ok((file, opts))
 }
 
-// `l7r-gate diff-run ...`: the summary on stdout, each case's line on stderr as it finishes; exit 0 when every case is the same, 1 when
+// `karo-gate diff-run ...`: the summary on stdout, each case's line on stderr as it finishes; exit 0 when every case is the same, 1 when
 // any differs, fails or shows run-to-run noise, 2 when the run is refused.
 #[must_use]
 pub fn cli(args: &[String], ctx: &Ctx) -> Reply {
@@ -133,9 +133,9 @@ pub fn cli(args: &[String], ctx: &Ctx) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

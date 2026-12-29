@@ -1,11 +1,11 @@
 // An open tooling fix whose task is being worked holds the ruling's own task, the fix's and the feature's closing, and no other tick.
 // Without the last part, a task of the ruling's feature that has no part in the fix waits for as long as the fix takes.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::put;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{checks, words, Section};
 use crate::tests::{env_of, held_repo, root_of, REASON};
@@ -42,7 +42,7 @@ fn held_by_a_builder(root: &Path, tasks: &[&str]) {
 fn refusal(root: &Path, task: &str) -> String {
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let d = root.join("specs/open/features/9001-x");
     checks(root, &d, "n", &words(&[task]), false, &env, Section::Owed).unwrap()[0]

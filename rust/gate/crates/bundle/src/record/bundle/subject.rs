@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_round_marks::{reply_in, Transcripts};
+use karo_gate_round_marks::{reply_in, Transcripts};
 use serde_json::Value;
 
 use super::{findall, pyre};
@@ -20,7 +20,7 @@ pub fn transcripts_base() -> PathBuf {
     #[cfg(test)]
     return PathBuf::new();
     #[cfg(not(test))]
-    l7r_gate_round_marks::transcripts()
+    karo_gate_round_marks::transcripts()
 }
 
 // The transcripts under [`transcripts_base`], whose one listing every reader of the run shares.

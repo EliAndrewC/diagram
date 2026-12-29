@@ -11,11 +11,11 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
-use l7r_gate_core::record::repo::git_out;
-use l7r_lane_facts::machine_load;
-use l7r_os::iso::{epoch, utc};
-use l7r_text::layout::common_git_dir;
+use karo_gate_core::record::args::{parse_with, Parsed, Spec};
+use karo_gate_core::record::repo::git_out;
+use karo_lane_facts::machine_load;
+use karo_os::iso::{epoch, utc};
+use karo_text::layout::common_git_dir;
 
 use super::reply;
 use crate::Reply;
@@ -256,7 +256,7 @@ pub(super) fn stamp(at: f64) -> String {
 
 // Every name the settings' record has had: a search of the history finds a commit by the name it had then.
 const RECORD_NAMES: [&str; 3] = [
-    l7r_text::settings_file::SWITCHES,
+    karo_text::settings_file::SWITCHES,
     ".settings/switches.json",
     "docs/settings/switches.json",
 ];
@@ -525,7 +525,7 @@ fn counts_of(text: &str) -> Result<Vec<f64>, String> {
         .ok_or_else(|| format!("COUNTS={text}: the count before and the count after"))
 }
 
-// `l7r-gate measure how-sure --matters M [--before S --after S] [--figure F] [--scatter P] [--counts "A B"] [--less] [--root R]`.
+// `karo-gate measure how-sure --matters M [--before S --after S] [--figure F] [--scatter P] [--counts "A B"] [--less] [--root R]`.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let specs = [

@@ -25,8 +25,8 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_lane::lane_wake::briefing;
-use l7r_text::builder_pool::Tree;
+use karo_lane::lane_wake::briefing;
+use karo_text::builder_pool::Tree;
 use serde_json::Value;
 
 use super::{at_work, held_idle_in, own_work, turned_back};
@@ -189,7 +189,7 @@ pub fn left(common: &Path, proc: &Path, now: SystemTime, tree: &Path) -> bool {
 // crate's `wake::promotion`).
 #[must_use]
 pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
-    let on_hold = l7r_lane::pool_hold::read_at_work(common);
+    let on_hold = karo_lane::pool_hold::read_at_work(common);
     let mut out = empty(common, proc, now);
     out.retain(|s| !kept_back(&on_hold, s));
     out
@@ -198,7 +198,7 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
 // The held trees with no builder in them, oldest hold first, a task on hold among them.
 #[must_use]
 pub fn empty(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
-    let mut held = l7r_text::builder_pool::read(common);
+    let mut held = karo_text::builder_pool::read(common);
     held.retain(|t| !t.free() && !t.reserved());
     if held.is_empty() {
         return Vec::new();
@@ -210,7 +210,7 @@ pub fn empty(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let ended: Vec<_> = ends.iter().map(|(t, _)| t.clone()).collect();
     let working = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended);
     let runs = own_work::runs(proc);
-    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
+    let pool = karo_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
     let mut out: Vec<Stopped> = held
@@ -233,14 +233,14 @@ fn marked(l: &Value) -> bool {
 }
 
 // Whether a run-list builder was started in `s`'s tree since its last brief and the lane's log holds its start. The time is the launch
-// record's (`l7r_lane_facts::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
+// record's (`karo_lane_facts::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
 // brief.
 fn launched(common: &Path, s: &Stopped) -> bool {
-    let record = l7r_lane_facts::launched::path(common);
-    let mut starts = l7r_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
+    let record = karo_lane_facts::launched::path(common);
+    let mut starts = karo_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
     starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
-    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
-    let logged = l7r_lane::lane_log::lines_with(&log, &["\"run-dispatch\""]);
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let logged = karo_lane::lane_log::lines_with(&log, &["\"run-dispatch\""]);
     let known = |l: &Value| logged.iter().any(|d| d["agent_log"] == l["agent_log"]);
     starts.iter().any(known)
 }
@@ -263,8 +263,8 @@ pub const PUT_OFF: &str = "outside";
 // Whether `s`'s builder ended while its task was outside the designated work, since its last brief: once the designation is over nothing
 // else would brief it again.
 fn put_off(common: &Path, s: &Stopped) -> bool {
-    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
-    let ends = l7r_lane::lane_log::lines_with(&log, &["\"outside\""]);
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
+    let ends = karo_lane::lane_log::lines_with(&log, &["\"outside\""]);
     ends.iter()
         .any(|l| l[PUT_OFF] == true && l["task"] == s.name().as_str() && at(l) >= at(&s.brief))
 }
@@ -272,12 +272,12 @@ fn put_off(common: &Path, s: &Stopped) -> bool {
 // Whether the session's answer to `s`'s builder has stood for [`GRACE_S`] at `now` (epoch seconds), and no wait of the task's own report
 // stands (one `make pool-hold` keeps is out already, [`standing`]).
 fn answered(common: &Path, now: f64, s: &Stopped) -> bool {
-    let ended = s.ended.as_deref().and_then(l7r_os::iso::parse);
+    let ended = s.ended.as_deref().and_then(karo_os::iso::parse);
     let said = ended.and_then(|e| super::answered::answered(common, &s.tree, e));
     if said.is_none_or(|a| now - a < GRACE_S) {
         return false;
     }
-    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let clone = karo_lane_facts::knobs::clone_of(common);
     let holder = s.tree.holder();
     !early::standing(common, &clone, now)
         .iter()
@@ -287,13 +287,13 @@ fn answered(common: &Path, now: f64, s: &Stopped) -> bool {
 // How many briefs of the hold `t` the pool's log under `common` has.
 #[must_use]
 pub fn briefed(common: &Path, t: &Tree) -> usize {
-    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
+    let pool = karo_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     briefs_of(t, &pool).len()
 }
 
 // The brief lines of the hold `t` among the pool's log's brief lines `pool`.
 pub(super) fn briefs_of<'a>(t: &Tree, pool: &'a [Value]) -> Vec<&'a Value> {
-    let since = l7r_os::iso::parse(&t.since);
+    let since = karo_os::iso::parse(&t.since);
     let tree = t.tree.display().to_string();
     pool.iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
@@ -303,7 +303,7 @@ pub(super) fn briefs_of<'a>(t: &Tree, pool: &'a [Value]) -> Vec<&'a Value> {
 
 // When the line `l` was written, epoch seconds.
 fn at(l: &Value) -> Option<f64> {
-    l["utc"].as_str().and_then(l7r_os::iso::parse)
+    l["utc"].as_str().and_then(karo_os::iso::parse)
 }
 
 // The hold `t` as a stopped one by the pool's log's brief lines `pool`, at `now`; none where its last brief is under [`GRACE_S`] old, unless
@@ -334,7 +334,7 @@ fn refused(common: &Path, s: &Stopped) -> bool {
     let first = s.tree.tasks.first().map_or("", String::as_str);
     let repair = s.brief["repair"].as_str().unwrap_or_default();
     let name = report_name(&s.tree.feature, first, repair);
-    let file = common.join("l7r-reports").join(format!("{name}.md"));
+    let file = common.join("karo-reports").join(format!("{name}.md"));
     let briefed = at(&s.brief).unwrap_or(f64::MAX);
     let written = super::hand::moved(&file).filter(|m| *m >= briefed);
     let text = written.and_then(|_| std::fs::read_to_string(&file).ok());
@@ -342,7 +342,7 @@ fn refused(common: &Path, s: &Stopped) -> bool {
 }
 
 // Whether the session holds `s` (`make pool-hold`): its repair by its id, else one of its tasks.
-fn kept_back(on_hold: &[l7r_lane::pool_hold::Held], s: &Stopped) -> bool {
+fn kept_back(on_hold: &[karo_lane::pool_hold::Held], s: &Stopped) -> bool {
     let names: Vec<String> = match s.brief["repair"].as_str() {
         Some(r) => vec![r.to_owned()],
         None => {
@@ -352,7 +352,7 @@ fn kept_back(on_hold: &[l7r_lane::pool_hold::Held], s: &Stopped) -> bool {
     };
     names
         .iter()
-        .any(|n| l7r_lane::pool_hold::holding(on_hold, n).is_some())
+        .any(|n| karo_lane::pool_hold::holding(on_hold, n).is_some())
 }
 
 // The report file's name (`.md` left off) of a brief of feature `key` whose first task is `first`, serving lane repair `repair`

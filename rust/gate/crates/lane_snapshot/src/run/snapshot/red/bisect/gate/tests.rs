@@ -149,7 +149,7 @@ fn the_base_is_asked_for_the_batch_s_red_afresh_and_a_prefix_for_its_gate() {
     std::fs::create_dir_all(b.tree.join("lib/two")).unwrap();
     let events = [phase("test", "lib/two")];
     let of = |k: usize, text: &str| targets(k == 0, &b.tree, &redden(&reds(&events, text), &[]));
-    let two = "rust-test CRATE=lib/two L7R_RUST_FRESH=1";
+    let two = "rust-test CRATE=lib/two KARO_RUST_FRESH=1";
     let suites = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=a-hooks.sh";
     assert_eq!(of(0, "HOOK TESTS FAILED: a-hooks.sh\n"), [two, suites]);
     assert_eq!(of(0, &gap("a.txt")), [two, DONE]);

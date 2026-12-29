@@ -14,11 +14,11 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check gm-attributions (rust/gate/crates/checks/src/checks/gm_attributions.rs), in make quick and at the push"
+      "what": "karo-gate check gm-attributions (rust/gate/crates/checks/src/checks/gm_attributions.rs), in make quick and at the push"
     },
     {
       "kind": "tool",
-      "what": "l7r-gate check process-coverage (rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs) refuses a pointer in the reviewer notes that finds no words"
+      "what": "karo-gate check process-coverage (rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs) refuses a pointer in the reviewer notes that finds no words"
     }
   ],
   "self_assessment": [

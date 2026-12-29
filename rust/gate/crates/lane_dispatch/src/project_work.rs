@@ -8,8 +8,8 @@
 
 use std::path::Path;
 
-use l7r_os::listed::told_within;
-use l7r_project::listed::LANE;
+use karo_os::listed::told_within;
+use karo_project::listed::LANE;
 use serde_json::{json, Value};
 
 use crate::dispatch::builder::SHELL;
@@ -45,7 +45,7 @@ pub fn sweep(
     // a test that names no shell starts nothing
     let shell = env(SHELL).or_else(|| crate::gate::exe().map(|_| "sh".to_owned()));
     let held =
-        || l7r_lane::lane_hold::winding(common).is_some() || stopping() || !room(common, env);
+        || karo_lane::lane_hold::winding(common).is_some() || stopping() || !room(common, env);
     let shell = shell.filter(|_| !held());
     let told = json!({"shell": shell, "now": now});
     asked(common, ("sweep", SWEEP_S), told, &crate::dispatch::proc()).unwrap_or_else(|why| {

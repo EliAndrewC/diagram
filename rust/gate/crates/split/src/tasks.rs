@@ -10,9 +10,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_os::change_kind;
-use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::task_file::{listed, Listed, TaskFile};
+use karo_os::change_kind;
+use karo_records::features::lookup::{features, At, Which};
+use karo_records::features::task_file::{listed, Listed, TaskFile};
 
 use crate::sides::{Lists, Side};
 

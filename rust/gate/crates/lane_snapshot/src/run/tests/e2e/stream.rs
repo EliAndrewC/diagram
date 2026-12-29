@@ -10,8 +10,8 @@ use super::super::super::fixup::{self, head, late};
 use super::super::super::stream::{KNOB, WAKE_KNOB};
 use super::*;
 
-const NAME: &str = "refs/l7r/batch/lane-1";
-const NEXT: &str = "refs/l7r/batch/lane-2";
+const NAME: &str = "refs/karo/batch/lane-1";
+const NEXT: &str = "refs/karo/batch/lane-2";
 
 // A crate of the tooling's (`fixup::head::WHOLE`).
 const TOOL: &str = "rust/gate/crates/x";
@@ -23,13 +23,13 @@ const TOOL: &str = "rust/gate/crates/x";
 // nothing, so that it runs as a child over a git in memory too.
 fn paced_gate(common: &std::path::Path) -> String {
     let until = |what: &str| {
-        format!("i=0; while [ $$i -lt 100 ] && ! tail -n +$$n \"$$c/l7r-lane/lane.jsonl\" | grep -q '{what}'; do sleep 0.1; i=$$((i+1)); done; ")
+        format!("i=0; while [ $$i -lt 100 ] && ! tail -n +$$n \"$$c/karo-lane/lane.jsonl\" | grep -q '{what}'; do sleep 0.1; i=$$((i+1)); done; ")
     };
     [
         &format!("\t@c={}; ", common.display()),
-        "if [ -f \"$$c/stream-red\" ] && [ ! -f fixed.txt ]; then n=$$(wc -l < \"$$c/l7r-lane/lane.jsonl\"); ",
-        "mkdir -p \"$$c/l7r-events\"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; ",
-        "sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" \"$$c/stream-red\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; ",
+        "if [ -f \"$$c/stream-red\" ] && [ ! -f fixed.txt ]; then n=$$(wc -l < \"$$c/karo-lane/lane.jsonl\"); ",
+        "mkdir -p \"$$c/karo-events\"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; ",
+        "sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" \"$$c/stream-red\" >> \"$$c/karo-events/$$SPECIFY_FEATURE.jsonl\"; ",
         &until("\"event\":\"fixup\""),
         "if [ $$i -lt 100 ]; then echo early; else echo late; fi > \"$$c/seen\"; ",
         "if [ -f \"$$c/stream-out\" ]; then cat \"$$c/stream-out\"; ",
@@ -69,7 +69,7 @@ fn seen(w: &World) -> String {
 fn record(w: &World, id: &str, reply: &str) {
     let file = w.dir.path().join(format!("reply-{id}.md"));
     std::fs::write(&file, reply).unwrap();
-    let said = l7r_gate_lane_dispatch::review::cli(
+    let said = karo_gate_lane_dispatch::review::cli(
         &["record", id, &file.to_string_lossy()],
         &w.common,
         &w.clone,
@@ -99,7 +99,7 @@ fn fix_up_in(w: &World, id: &str, file: &str) -> String {
     sha
 }
 
-// A process whose command line a gate lock reads as a live `make done` (`l7r_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
+// A process whose command line a gate lock reads as a live `make done` (`karo_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
 // `<dir>/make -c <holder> done <lock> <log>` - killed and waited for when dropped, so a red test leaves none. The stand-in names
 // itself in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
 // live), or 60 s. A fixed few seconds would not do: under load the runner can reach `bring::gate_left` after they
@@ -136,7 +136,7 @@ fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
             .is_some_and(|v| v["pid"] == pid)
     };
     assert!(
-        l7r_gate_lane_base::locks::within(60.0, read),
+        karo_gate_lane_base::locks::within(60.0, read),
         "the stand-in gate never named itself in {}",
         lock.display()
     );
@@ -164,17 +164,17 @@ fn reviewed_world() -> (World, impl Fn(&str) -> Option<String>) {
     git(&w.clone, &["push", "-q", "origin", "main"]);
     git(&w.clone, &["fetch", "-q", "origin"]);
     w.reviewed();
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "491 T07's test",
         who: "test",
         utc: "2026-12-03T12:00:00Z",
     };
-    l7r_lane::tiers::set(&w.clone, l7r_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(&w.clone, karo_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
     let pool = w.dir.path().join("pool-t1");
     std::fs::create_dir_all(&pool).unwrap();
     let program = |name: &str, script: &str| {
         let at = w.dir.path().join(name);
-        l7r_gate_core::write_executable(&at, script);
+        karo_gate_core::write_executable(&at, script);
         at.to_string_lossy().into_owned()
     };
     let block = format!(
@@ -184,8 +184,8 @@ fn reviewed_world() -> (World, impl Fn(&str) -> Option<String>) {
     let shell = program("shell", &block);
     let claude = program("claude", "#!/bin/sh\necho started\n");
     let env = move |k: &str| match k {
-        l7r_gate_lane_dispatch::dispatch::builder::SHELL => Some(shell.clone()),
-        l7r_gate_lane_dispatch::dispatch::PROGRAM => Some(claude.clone()),
+        karo_gate_lane_dispatch::dispatch::builder::SHELL => Some(shell.clone()),
+        karo_gate_lane_dispatch::dispatch::PROGRAM => Some(claude.clone()),
         _ => fast(k),
     };
     (w, env)

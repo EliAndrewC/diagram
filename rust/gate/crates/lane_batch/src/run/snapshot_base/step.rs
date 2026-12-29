@@ -15,8 +15,8 @@
 // that a reply adds to a fix-up owed beside it ([`reply`]), and the gate beside the review that an attempt may read
 // ([`standing`]).
 
-use l7r_gate_reviews::reviews::tier_review::{self, Class, State};
-use l7r_lane::lane_log;
+use karo_gate_reviews::reviews::tier_review::{self, Class, State};
+use karo_lane::lane_log;
 use serde_json::Value;
 
 use crate::lines::{BESIDE, FIELD, FIXUP};

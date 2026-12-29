@@ -3,7 +3,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{found, Bounds, IMAGE_FLOOR_GB, KIND, TMP_LOW_GB};
@@ -12,7 +12,7 @@ const HOUR: f64 = 3600.0;
 const BOUNDS: (f64, f64) = (3.0 * HOUR, HOUR);
 
 fn start() -> f64 {
-    l7r_os::iso::parse("2026-12-24T00:00:00Z").unwrap()
+    karo_os::iso::parse("2026-12-24T00:00:00Z").unwrap()
 }
 
 // A sweep's line `hour` hours in: the gigabytes each disk was freed and has left.
@@ -52,12 +52,12 @@ fn image(step: f64, free: &[f64]) -> Vec<Value> {
 // The findings `hour` hours in on a record of `lines`, the watchdog's log being `log`.
 fn ask(lines: &[Value], log: &[Value], hour: f64) -> Vec<super::Finding> {
     let common = TempDir::new("watchdog-filling");
-    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
     let text: String = lines.iter().fold(String::new(), |mut folded, l| {
         let _ = writeln!(folded, "{l}");
         folded
     });
-    std::fs::write(common.join("l7r-lane/disk-sweep.jsonl"), text).unwrap();
+    std::fs::write(common.join("karo-lane/disk-sweep.jsonl"), text).unwrap();
     let now = start() + hour * HOUR;
     found(&common, log, now, BOUNDS, &Bounds::of(&|_| None))
 }

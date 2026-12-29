@@ -68,7 +68,7 @@ fn a_waiters_line_names_each_holder_and_its_class() {
     let wide = quick(&dir, 2);
     let mut held = Vec::new();
     for who in [
-        "b3 (pid 999992): cargo build --profile tool -p l7r_gate",
+        "b3 (pid 999992): cargo build --profile tool -p karo_gate",
         "check (pid 999993, make check-tier): cargo test --no-run",
     ] {
         held.push(take(&wide, &format!("{who}\n"), &mut quiet).hold.unwrap());
@@ -81,6 +81,6 @@ fn a_waiters_line_names_each_holder_and_its_class() {
     let _ = take_or(&slots, None, "me\n", &mut |l| said.push(l.to_owned()));
     assert_eq!(
         said,
-        ["rust-checks: waited 0 s on a build slot, the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [tool build] b3 (pid 999992): cargo build --profile tool -p l7r_gate; [check] check (pid 999993, make check-tier): cargo test --no-run\n"]
+        ["rust-checks: waited 0 s on a build slot, the ceiling (KARO_BUILD_SLOT_CEILING seconds) - this cargo call runs without one; held by: [tool build] b3 (pid 999992): cargo build --profile tool -p karo_gate; [check] check (pid 999993, make check-tier): cargo test --no-run\n"]
     );
 }

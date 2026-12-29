@@ -3,7 +3,7 @@
 // heading with items under it does wake, and the line carries the items, so that the session need not open the report to learn
 // what it owes.
 
-use l7r_lane::lane_wake::take_unread_split;
+use karo_lane::lane_wake::take_unread_split;
 use serde_json::json;
 
 use super::super::{ended, next, notes, owes, DISPATCHED, ENDED};
@@ -125,7 +125,7 @@ fn a_report_of_notes_alone_owes_nothing_and_its_notes_are_kept() {
 #[test]
 fn a_task_the_pool_s_log_has_closed_owes_nothing_where_its_report_asks_nothing() {
     let (t, common) = repo("s2566-closed");
-    let reports = common.join("l7r-reports");
+    let reports = common.join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let met = "STATE: x; STOP POINT met";
     let none = "FOR THE SESSION: none";
@@ -149,7 +149,7 @@ fn a_task_the_pool_s_log_has_closed_owes_nothing_where_its_report_asks_nothing()
         let mv = json!({"move": DISPATCHED, "task": format!("477 T{n}"), "run": "u", "pid": 4242, "agent_log": format!("/a/{n}.log"), FIELD: format!("/b{n}"), "marker": "run-x", "report": report.to_string_lossy()});
         log::append(&common, "2026-12-28T08:00:00Z", moves::MOVE, &mv).unwrap();
     }
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), pool).unwrap();
     let env = crate::dispatch::tests::no_env;
     let _ = ended(
         &common,

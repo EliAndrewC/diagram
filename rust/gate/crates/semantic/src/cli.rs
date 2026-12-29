@@ -1,4 +1,4 @@
-// The command lines: `l7r-gate record semantic build|find` (`make semantic-index` and `make semantic-find`) and `l7r-gate record search`
+// The command lines: `karo-gate record semantic build|find` (`make semantic-index` and `make semantic-find`) and `karo-gate record search`
 // (`make research-search`). A bad argument exits 2 with one line naming the verb and the complaint.
 //
 // - `record semantic build [--shard S ...] [--limit N]`
@@ -8,8 +8,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use karo_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_archive::store::Archive;
-use l7r_gate_core::record::args::{parse_with, Spec};
 
 use crate::embed::Embed;
 use crate::index::{build, commit, find, preview};
@@ -27,14 +27,14 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 fn usage(verb: &str, said: &str) -> Reply {
     reply(
         String::new(),
-        format!("l7r-gate record {verb}: error: {said}\n"),
+        format!("karo-gate record {verb}: error: {said}\n"),
         2,
     )
 }
 
 // An integer argument: whitespace around it, a sign, and an underscore between digits are taken.
 fn py_int(flag: &str, raw: &str) -> Result<i64, String> {
-    let t = l7r_text::py_text::strip(raw);
+    let t = karo_text::py_text::strip(raw);
     let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
     let b = digits.as_bytes();
     let ok = !b.is_empty()
@@ -61,17 +61,17 @@ pub struct Reach<'a> {
 
 // The folder that holds the archive's working copy, the downloaded model and the fetched source pages.
 fn home_of(root: &Path) -> PathBuf {
-    l7r_maps_record::consulted::home(root)
+    karo_maps_record::consulted::home(root)
 }
 
-// `l7r-gate record semantic <build|find> ...` from `cwd`'s repository, with the real working copy and embedder.
+// `karo-gate record semantic <build|find> ...` from `cwd`'s repository, with the real working copy and embedder.
 #[cfg(not(test))]
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &production())
 }
 
-// `l7r-gate record search ...` from `cwd`'s repository, with the real working copy and embedder.
+// `karo-gate record search ...` from `cwd`'s repository, with the real working copy and embedder.
 #[cfg(not(test))]
 #[must_use]
 pub fn search_cli(args: &[String], cwd: &Path) -> Reply {
@@ -90,7 +90,7 @@ fn production() -> Reach<'static> {
             Box::new(crate::embed::Program::new(
                 &l7r_gate_archive::client::launcher(root),
                 &home.join(crate::CACHE),
-                l7r_lane_facts::knobs::embed_places_at(root),
+                karo_lane_facts::knobs::embed_places_at(root),
             ))
         },
         say: &l7r_gate_archive::cli::print_now,
@@ -113,7 +113,7 @@ pub fn archiving(step: &dyn Fn() -> Reply, cwd: &Path) -> Reply {
 // [`cli`] with what it reaches handed in.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
-    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
+    let root = karo_maps_record::consulted::repo_root(Some(cwd));
     let home = home_of(&root);
     let rest = args.get(1..).unwrap_or(&[]);
     match args.first().map(String::as_str) {
@@ -229,7 +229,7 @@ fn header(
             out,
             ", {} already shown under key {}",
             found.held,
-            l7r_text::py_text::repr(key)
+            karo_text::py_text::repr(key)
         );
     }
     if found.found - found.held > found.rows.len() {
@@ -284,7 +284,7 @@ pub fn search_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
         (Ok(a), Ok(b)) => (a, b),
         (Err(e), _) | (_, Err(e)) => return usage("search", &e),
     };
-    let strip = l7r_text::py_text::strip;
+    let strip = karo_text::py_text::strip;
     let questions: Vec<String> = p
         .all("--q")
         .into_iter()
@@ -310,7 +310,7 @@ pub fn search_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
             2,
         );
     }
-    let root = l7r_maps_record::consulted::repo_root(Some(cwd));
+    let root = karo_maps_record::consulted::repo_root(Some(cwd));
     let home = home_of(&root);
     let dir = (reach.store)(&root, false).dir;
     if !questions.is_empty() && !crate::index_dir(&dir).is_dir() {

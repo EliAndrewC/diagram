@@ -1,6 +1,6 @@
 // A pick the real git refuses to start, over a file a hook of the clone's made: the repository in memory runs no hook.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::super::branches::STAGING;
 use super::super::super::file;

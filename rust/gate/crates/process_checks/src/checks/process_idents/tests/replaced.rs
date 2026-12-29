@@ -102,9 +102,9 @@ fn a_bundle_is_refused_where_the_old_decision_cannot_be_read() {
                     stderr: b"fatal: bad object\n".to_vec(),
                 });
             }
-            l7r_held_git::output(cmd, input)
+            karo_held_git::output(cmd, input)
         };
-        l7r_os::spawn::answering(Some(Rc::new(lost)));
+        karo_os::spawn::answering(Some(Rc::new(lost)));
     };
     let refused = |root: &Path, why: &str| {
         let out = run(root, &ask);

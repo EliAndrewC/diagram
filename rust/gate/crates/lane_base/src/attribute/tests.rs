@@ -530,14 +530,14 @@ fn a_red_static_step_s_kept_log_and_findings_are_read_in_span_and_tree_and_a_gre
             "clone": clone, "log": log, "findings": ["x.rs - lines no test reaches: 3"]})
     };
     let events = [
-        line(1, a, "/lane", "l7r-static-failed/one.log"),
+        line(1, a, "/lane", "karo-static-failed/one.log"),
         line(0, a, "/lane", ""),
-        line(1, a, "/other", "l7r-static-failed/two.log"),
+        line(1, a, "/other", "karo-static-failed/two.log"),
         line(
             1,
             "2026-11-28T02:59:00.000Z",
             "/lane",
-            "l7r-static-failed/three.log",
+            "karo-static-failed/three.log",
         ),
         phase("lint", 101, a, b, "/lane", &["lib"]),
         json!({"ev": "Phase", "step": "static", "t0": a, "t1": b, "code": 2, "clone": "/lane"}),
@@ -546,7 +546,7 @@ fn a_red_static_step_s_kept_log_and_findings_are_read_in_span_and_tree_and_a_gre
         static_reds(&events, SPAN, &at("/lane")),
         [
             (
-                "l7r-static-failed/one.log".to_owned(),
+                "karo-static-failed/one.log".to_owned(),
                 vec!["x.rs - lines no test reaches: 3".to_owned()]
             ),
             (String::new(), vec![]),

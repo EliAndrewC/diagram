@@ -1,7 +1,7 @@
 // The earlier attempts at a rule in a plan review's bundle.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 use super::{left_out, printed};
 

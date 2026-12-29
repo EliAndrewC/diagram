@@ -5,10 +5,10 @@ use serde_json::{json, Value};
 
 use super::super::*;
 use super::EVENT;
-use l7r_text::names::POOL_LOG;
+use karo_text::names::POOL_LOG;
 
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("priority-was-{tag}"));
+fn world(tag: &str) -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
+    let dir = karo_os::tempdir::TempDir::new(&format!("priority-was-{tag}"));
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     (dir, common)

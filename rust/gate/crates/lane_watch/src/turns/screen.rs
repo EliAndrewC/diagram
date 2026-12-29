@@ -20,9 +20,9 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::scatter;
-use l7r_gate_core::Reply;
-use l7r_lane_facts::shown;
+use karo_gate_core::scatter;
+use karo_gate_core::Reply;
+use karo_lane_facts::shown;
 use serde_json::Value;
 
 use super::{cause, commands, holds, text, theirs, wrote, CAUSES};
@@ -143,7 +143,7 @@ pub(super) fn read<R: Reads>(
 ) -> Result<(f64, Vec<R>), Reply> {
     let until = if until.is_empty() { now } else { until };
     let refused = |why: String| reply(String::new(), format!("{name}: {why}\n"), 2);
-    let time = l7r_os::iso::parse;
+    let time = karo_os::iso::parse;
     let (opens, hours) = match (time(since), time(until)) {
         (Some(a), Some(b)) if a < b => (a, (b - a) / 3600.0),
         _ => {
@@ -153,10 +153,10 @@ pub(super) fn read<R: Reads>(
         }
     };
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-    let back = l7r_os::iso::utc((opens - R::BACK_S) as u64);
+    let back = karo_os::iso::utc((opens - R::BACK_S) as u64);
     let times = [&back, since, until].map(|t| t.trim_end_matches('Z'));
     // a transcript the harness has deleted holds nothing of the window
-    let read = l7r_lane_facts::turns::transcripts(common)
+    let read = karo_lane_facts::turns::transcripts(common)
         .iter()
         .filter(|t| t.exists())
         .map(|at| {

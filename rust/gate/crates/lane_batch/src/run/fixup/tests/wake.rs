@@ -2,14 +2,14 @@
 // repository. The early ask's ref is tested end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
 use super::*;
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 const AT: &str = "/a/lane-9-1.log";
 
 fn asked() -> step::Asked {
     step::Asked {
         repair: "r1".to_owned(),
-        name: "refs/l7r/batch/lane-9".to_owned(),
+        name: "refs/karo/batch/lane-9".to_owned(),
         brief: "make builder-brief X".to_owned(),
     }
 }
@@ -28,7 +28,7 @@ fn the_early_line_says_the_gate_still_runs_and_wakes_the_session_at_the_knob_s_s
     let owed = owed_early(&lane(t.path()), None);
     assert_eq!(
         owed["line"],
-        format!("lane: batch lane-9 red at attempt 1 in what one pass fixes (lib lint), its gate still running - nothing ejected, the batch open with its 1 change(s) carried at refs/l7r/batch/lane-9: ONE fix-up builder is owed now (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {AT} - brief it: make builder-brief X")
+        format!("lane: batch lane-9 red at attempt 1 in what one pass fixes (lib lint), its gate still running - nothing ejected, the batch open with its 1 change(s) carried at refs/karo/batch/lane-9: ONE fix-up builder is owed now (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {AT} - brief it: make builder-brief X")
     );
     assert!(owed.get("moved").is_none() && owed.get("deferred").is_none());
 }
@@ -52,7 +52,7 @@ fn at_lane_dispatch_runner_the_early_line_starts_the_builder_unless_its_head_sta
     assert!(owed.get("deferred").is_none());
     assert_eq!(owed["builder"], d.pool.to_string_lossy().as_ref());
     assert_eq!(of(&d.common, "move")[0]["move"], "dispatch");
-    assert!(l7r_lane::lane_wake::take_unread(&d.common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread(&d.common).is_empty());
 }
 
 // A red reply recorded while the fix-up owed beside its review is still waited for joins that one repair, with one wake.
@@ -153,7 +153,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
         &["sleep".to_owned(), "30".to_owned()],
     )
     .unwrap();
-    let asked = json!({"batch": "lane-1", "n": 1, "repair": "r1", "base": "b", "ref": "refs/l7r/batch/lane-1"});
+    let asked = json!({"batch": "lane-1", "n": 1, "repair": "r1", "base": "b", "ref": "refs/karo/batch/lane-1"});
     log::append(&w.common, "2026-12-03T12:00:00Z", "fixup", &asked).unwrap();
     let fields = json!({"batch": "lane-1", "repair": "r1", "line": "x", "builder": pool.to_string_lossy(), "moved": true, "pid": old.pid, "agent_log": old.log.to_string_lossy()});
     log::append(&w.common, "2026-12-03T12:01:00Z", "owed", &fields).unwrap();
@@ -171,7 +171,7 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
     let proc = std::path::Path::new("/proc");
     // given the time a stop would take to land, the builder at work still lives
     std::thread::sleep(std::time::Duration::from_millis(300));
-    let alive = l7r_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1");
+    let alive = karo_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1");
     let lines = log::read(&w.common).to_vec();
     let owed = lines
         .iter()
@@ -192,11 +192,11 @@ fn at_lane_dispatch_runner_an_appended_red_rides_the_builder_at_work_for_its_han
         "while the runner's builder works on it: its hand-in is refused until it mends them"
     ));
     assert_ne!(lines.last().unwrap()["move"], "dispatch");
-    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread(&w.common).is_empty());
     // the builder ended with nothing handed in: a later red starts it again in its tree on the entry as it now stands
     let ended = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
-        !l7r_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1")
+        !karo_lane_facts::agent::lives(proc, u64::from(old.pid), "lane-1")
     });
     let more = ["lib lint".to_owned()];
     wake(&l, "lane-1", "r1", (&more, "its gate's end"), None).unwrap();

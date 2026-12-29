@@ -45,7 +45,7 @@ returned() { # returned <subagent_type> <id> [spawnDepth] -> its SubagentStop, i
     | ( cd "$FIX" && "$HOOK" SubagentStop >/dev/null 2>&1 ); }
 
 echo "0. no lane runner's marker reaches the suite (470 T99)"
-[ -z "${L7R_LANE_AGENT:-}" ] && ok "L7R_LANE_AGENT is clear" || no "L7R_LANE_AGENT=$L7R_LANE_AGENT reached the suite: every hook reads its fixture as a runner-started agent" "- fix: tests/hooks/hookrun.sh unsets it beside the *_OK escapes"
+[ -z "${KARO_LANE_AGENT:-}" ] && ok "KARO_LANE_AGENT is clear" || no "KARO_LANE_AGENT=$KARO_LANE_AGENT reached the suite: every hook reads its fixture as a runner-started agent" "- fix: tests/hooks/hookrun.sh unsets it beside the *_OK escapes"
 echo "1. a review dispatch ARMS the requirement, and says so for free"
 # Asserts GM_ESCALATIONS_FILTERED.review_filtered.
 out=$(agent settlement-review "DELTA review of Inashiro")
@@ -110,8 +110,8 @@ for rule in review-dispatched filter-ran escalation-ok findings-unfiltered; do
 done
 
 echo "7. the seams refuse outside a fixture"
-( cd "$FIX" && "$HOOK" arm /diagram/.worktrees/coordinator >/dev/null 2>&1 ) && no "arm took a real tree's path" || ok "arm refuses a path that is not a fixture"
-( cd "$FIX" && "$HOOK" disarm /diagram >/dev/null 2>&1 ) && no "disarm took the mirror" || ok "disarm refuses the mirror"
+( cd "$FIX" && "$HOOK" arm /karo/.worktrees/coordinator >/dev/null 2>&1 ) && no "arm took a real tree's path" || ok "arm refuses a path that is not a fixture"
+( cd "$FIX" && "$HOOK" disarm /karo >/dev/null 2>&1 ) && no "disarm took the mirror" || ok "disarm refuses the mirror"
 
 echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
 # Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
@@ -201,7 +201,7 @@ rc=0; final_stop '- **374#0:** Should I redraw the three sheets, or record the d
 [ "$rc" -eq 0 ] && ok "a kept question, named and asked, is no unfiltered question (escalation-check kept it)" || no "the two Stop checks refused each other" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; final_stop 'Should I also redraw the gate house?' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "...a new question beside it still owes the filter" || no "a new question passed" "(rc=$rc)"
-rm -rf "$FIX/specs" "$TR" "$FIXG/l7r-gm-questions.jsonl"
+rm -rf "$FIX/specs" "$TR" "$FIXG/karo-gm-questions.jsonl"
 
 echo "12. a STATEMENT that nothing waits on the GM is no question (451 T235: 2026-11-16..25's misfirings, each a 70k-token filter run)"
 # Asserts GM_ESCALATIONS_FILTERED.question_filtered.
@@ -248,7 +248,7 @@ for s in '**The two-builders rule is marked provisional, for you to confirm.**' 
   [ "$rc" -eq 2 ] && grep -q "QUESTION UNFILTERED" "$HOOK_ERR" && ok "its twin still owes the filter: ${s:0:50}" || no "an ask passed" "(rc=$rc) $s"
 done
 grep -q "say nothing of this to him" "$HOOK_ERR" && ok "...and the refusal says a line that puts nothing to him is no word to him" || no "the refusal does not say how a false firing ends" "$(cat "$HOOK_ERR")"
-rc=0; final_stop 'If you'"'"'d rather it be plain `diagram-backlog`, that'"'"'s a one-line change.' || rc=$?
+rc=0; final_stop 'If you'"'"'d rather it be plain `karo-backlog`, that'"'"'s a one-line change.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "OFFER UNFILTERED" "$HOOK_ERR" && grep -q "say nothing of this to him" "$HOOK_ERR" && ok "an offer, routine or not, owes it as an offer, and is told the same" || no "an offer passed" "(rc=$rc)"
 rm -f "$TR"
 
@@ -262,8 +262,8 @@ ran() { jq -nc '{type:"assistant",message:{content:[{type:"tool_use",name:"Bash"
 prompt_call() { printf '{"session_id":"t1","prompt":"go"}' | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ); }
 turn_starts() { printf '{"type":"user","timestamp":"%s","message":{"content":"<task-notification>"}}\n' "$1" >> "$TR"; }
 said_mid() { jq -nc '{type:"assistant",message:{content:[{type:"text",text:$ARGS.positional[0]}]}}' --args -- "$1" >> "$TR"; }
-export L7R_OWED_NOW=1000000   # 1970-01-12T13:46:40Z
-export L7R_PROMPT_READS=now   # the readings behind the prompt's lines made in it, so each case reads its own state
+export KARO_OWED_NOW=1000000   # 1970-01-12T13:46:40Z
+export KARO_PROMPT_READS=now   # the readings behind the prompt's lines made in it, so each case reads its own state
 : > "$TR"; turn_starts "1970-01-12T13:46:40.000Z"
 said_mid "T117 isn't on main yet. It rides in r9's hand-in, so I'll tag it once that lands."
 rc=0; final_stop 'Briefed the repair.' || rc=$?
@@ -273,7 +273,7 @@ printf '{"type":"user","isMeta":true,"timestamp":"1970-01-12T13:50:00.000Z","mes
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 2 ] && ok "held again after the hook's own feedback: the same turn, never once a message" || no "the feedback record hid the promise" "(rc=$rc)"
 out=$(owe_cmd owe "$FIX" "tag T117 [bugfix]" "r9's hand-in lands")
-seen out -q "owed #1: tag T117" && [ -s "$FIXG/l7r-owed.jsonl" ] && ok "make owe writes it into the repository's git common directory" || no "make owe" "$out"
+seen out -q "owed #1: tag T117" && [ -s "$FIXG/karo-owed.jsonl" ] && ok "make owe writes it into the repository's git common directory" || no "make owe" "$out"
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 0 ] && ok "owed this turn, the Stop passes" || no "an owed promise was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "with none due, every prompt carries one short count, holding nothing (468 T106)" || no "the prompt's note" "$out"
@@ -281,8 +281,8 @@ jq -nc '{"ask:lane-477-T241":{kind:"ask",t:974741},"reversal:/b/a.rs":{kind:"rev
 out=$(prompt_call); want=$(printf 'owed: 1 open, none due - `make owed`\nARBITER OWED - rule each: make arbiter-bundle TRIGGER="<it>", dispatch `round-arbiter` on its MANIFEST:\n  ask:lane-477-T241 (7h)')
 [ "$out" = "$want" ] && ok "an owed arbiter trigger is named on the prompt with its age, a builder's own reversal left out (477 T276)" || no "the arbiter's owed trigger not named" "$out"
 out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "...and once while no trigger is added or ruled (S139)" || no "the arbiter's owed trigger said again unchanged" "$out"
-( unset L7R_PROMPT_READS; rm -f "$FIXG/l7r-prompt-reads.json"; prompt_call > "$FIX/../first"
-  for _ in $(seq 200); do [ -e "$FIXG/l7r-prompt-reads.json" ] && break; sleep 0.05; done; prompt_call > "$FIX/../second" )
+( unset KARO_PROMPT_READS; rm -f "$FIXG/karo-prompt-reads.json"; prompt_call > "$FIX/../first"
+  for _ in $(seq 200); do [ -e "$FIXG/karo-prompt-reads.json" ] && break; sleep 0.05; done; prompt_call > "$FIX/../second" )
 [ "$(cat "$FIX/../first")" = 'owed: 1 open, none due - `make owed`' ] && [ "$(cat "$FIX/../second")" = "$want" ] &&
   ok "a prompt waits for no git run: it starts the readings beside itself, and the next prompt names what they found (S1549)" || no "the prompt's readings" "$(cat "$FIX/../first" "$FIX/../second")"
 rm -f "$FIXG/arbiter-owed.json"
@@ -327,14 +327,14 @@ rc=0; final_stop "I'll file the other deadlock as a bug afterwards." || rc=$?
 [ "$rc" -eq 2 ] && ok "...and no hold over other lines" || no "a pass stood for other lines" "(rc=$rc)"
 rc=0; jq -nc '{"session_id":"t1","agent_id":"a1","transcript_path":$ARGS.positional[0],"last_assistant_message":"I'"'"'ll file the gap afterwards. From now on, I check."}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" ) || rc=$?
 [ "$rc" -eq 0 ] && ok "a subagent's message is never read" || no "a subagent was held" "(rc=$rc)"
-export L7R_OWED_NOW=1003600
+export KARO_OWED_NOW=1003600
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 0 ] && ok "an item whose when names an event holds no Stop, however long it waits (468 T106)" || no "an event item held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
 owe_cmd owe "$FIX" "the three-week check" "1970-01-12" >/dev/null
 out=$(prompt_call); seen out -q "OWED, DUE" && seen out -q "#2 the three-week check (when: 1970-01-12" && ! seen out -q "#1 tag" && seen out -q "2 open - \`make owed\`" && ok "a dated item at its date is named at every prompt, the event one not" || no "the prompt's due note" "$out"
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 0 ] && ok "a due item under an hour old holds no Stop" || no "held before the interval" "(rc=$rc) $(cat "$HOOK_ERR")"
-export L7R_OWED_NOW=1007200
+export KARO_OWED_NOW=1007200
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "OWED, DUE" "$HOOK_ERR" && grep -q "#2 the three-week check (when: 1970-01-12; owed 1970-01-12T14:46:40Z)" "$HOOK_ERR" && ! grep -q "#1 tag" "$HOOK_ERR" && ok "past the interval a due item holds the Stop, named with its trigger" || no "an hour-old due item passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 grep -q "make owed-done ID=<n>" "$HOOK_ERR" && grep -q "make owed" "$HOOK_ERR" && ok "...with the two commands" || no "the commands" "$(cat "$HOOK_ERR")"
@@ -343,14 +343,14 @@ rc=0; final_stop 'Waiting on the lane.' || rc=$?
 out=$(owe_cmd owed "$FIX"); seen out -q "#1 tag T117" && ok "make owed lists it" || no "make owed" "$out"
 out=$(owe_cmd owed-done "$FIX" 1 "tagged"); seen out -q "closed #1" && ok "make owed-done closes it" || no "make owed-done" "$out"
 owe_cmd owed-done "$FIX" 2 "measured" >/dev/null
-export L7R_OWED_NOW=2000000
+export KARO_OWED_NOW=2000000
 rc=0; final_stop 'Waiting on the lane.' || rc=$?
 [ "$rc" -eq 0 ] && ok "a closed item holds nothing" || no "a closed item held" "(rc=$rc)"
 out=$(owe_cmd owed "$FIX"); seen out -q "nothing is owed" && ok "...and the list is empty" || no "make owed after the close" "$out"
 # 468 T142: #140's WHEN said 2026-12-04 and its Stop was held at 2026-12-04T04:08:25Z, 23:08 on the 3rd by the GM's clock (UTC-5)
 owe_cmd owe "$FIX" "the tick-route count" "1970-01-24" >/dev/null   # #3, written at 2000000, 1970-01-24T03:33:20Z
 out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "a dated WHEN is the GM's date: at 03:33Z, 22:33 the day before by his clock, it is not due (468 T142)" || no "due by the UTC date" "$out"
-export L7R_OWED_NOW=2018000   # 1970-01-24T08:33:20Z, 00:33 on the 24th by his clock... written over 5 h ago
+export KARO_OWED_NOW=2018000   # 1970-01-24T08:33:20Z, 00:33 on the 24th by his clock... written over 5 h ago
 TRD="$FIX/../transcript/subagents"; mkdir -p "$TRD"
 jq -nc '{agentType:"general-purpose",description:"Measure tick routes to main",spawnDepth:1}' > "$TRD/agent-ag142.meta.json"
 jq -nc '{type:"user",message:{content:"Read-only, for owed #3: count the ticks by their route."}}' > "$TRD/agent-ag142.jsonl"
@@ -368,21 +368,21 @@ owe_cmd owed-done "$FIX" 3 "counted" >/dev/null; rm -rf "$FIX/../transcript"
 
 echo "14b. NEWS FOR THE GM closes by their answer, and says why a telling did not count (S2388)"
 # Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
-OWED="$FIXG/l7r-owed.jsonl"; KEPT="$(cat "$OWED")"
+OWED="$FIXG/karo-owed.jsonl"; KEPT="$(cat "$OWED")"
 jq -nc '{utc:"1970-01-24T06:20:00Z",at:2010000,note:"news for the GM: The split is built. Keep it whatever the figures show?",when:"1970-01-24T06:20:00Z",state:"open",reminded:0,gm:"The split is built. Keep it whatever the figures show?"}' >> "$OWED"
 : > "$TR"; turn_starts "1970-01-24T08:33:00.000Z"
 rc=0; final_stop 'The split is built, whatever the figures show.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "told at 1970-01-24T08:33:20Z without its question" "$HOOK_ERR" && ok "news told without its question holds the Stop and says so" || no "the unasked question" "(rc=$rc) $(cat "$HOOK_ERR")"
 out=$(owe_cmd owed-done "$FIX" 4 "told them" 2>&1) || true; seen out -q "no NOTE= closes it" && ok "...and no note closes it" || no "a note on news" "$out"
 out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q 'holds ANSWERED="yes, keep it"' && ok "...nor words that the GM never wrote" || no "words not found" "$out"
-mkdir -p "$FIXG/l7r-lane"; jq -nc '{type:"user",timestamp:"1970-01-24T08:40:00.000Z",origin:{kind:"human"},message:{content:"Yes, keep it."}}' > "$FIXG/said.jsonl"
-jq -nc '{files:{($ARGS.positional[0]):1}}' --args -- "$FIXG/said.jsonl" > "$FIXG/l7r-lane/turns.json"
+mkdir -p "$FIXG/karo-lane"; jq -nc '{type:"user",timestamp:"1970-01-24T08:40:00.000Z",origin:{kind:"human"},message:{content:"Yes, keep it."}}' > "$FIXG/said.jsonl"
+jq -nc '{files:{($ARGS.positional[0]):1}}' --args -- "$FIXG/said.jsonl" > "$FIXG/karo-lane/turns.json"
 out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q "closed #4" && ok "...and the words they did write close it" || no "the GM's answer" "$out"
-rm -f "$FIXG/l7r-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "$OWED"
+rm -f "$FIXG/karo-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "$OWED"
 
 echo "15. a STANDING CHANGE in how the session works is held until escalation-check has ruled it (461 T143)"
 # Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
-export L7R_OWED_NOW=3000000   # 1970-02-04T17:20:00Z
+export KARO_OWED_NOW=3000000   # 1970-02-04T17:20:00Z
 : > "$TR"; turn_starts "1970-02-04T17:20:00.000Z"
 for s in "From now on the cache lives on the host and survives a rebuild." "I'll point the installer at the wheel, so the crate finds the library where it always has."; do
   rc=0; final_stop "$s" || rc=$?
@@ -422,16 +422,16 @@ rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
 agent escalation-check "MODE: PROMISE" >/dev/null; filtered
 rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
 [ "$rc" -eq 0 ] && ok "the filter dispatched and out: the Stop passes, its return wakes the session" || no "held while the check was out" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; L7R_OWED_NOW=3000600 final_stop "From now on, I check the lane hourly." || rc=$?
+rc=0; KARO_OWED_NOW=3000600 final_stop "From now on, I check the lane hourly." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "ITS CHECK NOT BACK" "$HOOK_ERR" && grep -q "over 10 minutes ago" "$HOOK_ERR" && ok "a check out past ten minutes is waited for no longer: held, saying it did not return" || no "a lost check passed for ever" "(rc=$rc) $(cat "$HOOK_ERR")"
 returned escalation-check c1; turn_starts "1970-02-04T17:35:00.000Z"
 rc=0; final_stop "The check is back." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "NOT RULED" "$HOOK_ERR" && grep -q "I check the lane hourly" "$HOOK_ERR" && ok "back, in a new turn that no longer says it: held until its ruling is recorded, the promise quoted" || no "the promise was dropped at the check's return" "(rc=$rc)"
-L7R_OWED_NOW=3001000 owe_cmd promise-ruled "$FIX" ALREADY-ENFORCED "check the lane hourly" "pool_idle_hooks.rs" >/dev/null
+KARO_OWED_NOW=3001000 owe_cmd promise-ruled "$FIX" ALREADY-ENFORCED "check the lane hourly" "pool_idle_hooks.rs" >/dev/null
 rc=0; final_stop "The check is back." || rc=$?
 [ "$rc" -eq 0 ] && ok "ruled, the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-unset L7R_OWED_NOW
-rm -f "$TR" "$FIXG/l7r-owed.jsonl" "$FIXG/l7r-promises.jsonl"
+unset KARO_OWED_NOW
+rm -f "$TR" "$FIXG/karo-owed.jsonl" "$FIXG/karo-promises.jsonl"
 
 echo "16. an HOUR RANGE for the work left is held unless the remaining pieces are listed (470 T123: a week of '6 to 12 hours' that missed 463's unfiled steps)"
 # Asserts ESTIMATE_LISTS_WHAT_REMAINS.hour_range_held.
@@ -503,7 +503,7 @@ rc=0; final_stop "Landed 495 T42." || rc=$?
 first=$(cat "$HOOK_ERR")
 rc2=0; final_stop "Landed 495 T42." || rc2=$?
 [ "$rc" -eq 2 ] && seen first -q "READY FOR THE GM" && seen first -qF "495 T43 (495#0)" && seen first -qF "make gm-answered ID=495#0" && ! grep -q "READY FOR THE GM" "$HOOK_ERR" && ok "a GM-held task whose wait landed is named once, its question and make gm-answered with it" || no "a ready GM-held task went untold or was told twice" "(rc=$rc rc2=$rc2) $first $(cat "$HOOK_ERR")"
-rm -rf "$FIX/specs/open/features/495-x" "$TR" "$FIXG/l7r-gm-questions.jsonl"
+rm -rf "$FIX/specs/open/features/495-x" "$TR" "$FIXG/karo-gm-questions.jsonl"
 
 echo "19. a FILING waits on nothing: make owe refuses one put off, and a Stop on unfiled filings is held (494 T51: 2026-12-19's fifteen minutes of held filings)"
 # GUARD_EDIT_OK: feature 494 T51 - new cases for the filing refusal and the unfiled Stop rule
@@ -516,7 +516,7 @@ rc=0; out=$(owe_cmd owe "$FIX" "" "2026-12-19T02:05" "make task-add F=494" "its 
 # `$(cat ...)` in it unread. Never in this tree with a stand-in tools directory: make's first step points one at the coordinator's tree, so from
 # any other the real guard answered and the case wrote its item to the real owed list (526 T43)
 REPO=$(cd "$HERE/../.." && pwd); mkdir -p "$WORLD/own/scripts/hooks"; git -C "$WORLD/own" init -q
-printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$WORLD/own/scripts/hooks/l7r-guard.sh"; chmod +x "$WORLD/own/scripts/hooks/l7r-guard.sh"
+printf '#!/bin/sh\nprintf "%%s\\n" "$@"\n' > "$WORLD/own/scripts/hooks/karo-guard.sh"; chmod +x "$WORLD/own/scripts/hooks/karo-guard.sh"
 out=$(env -u MAKEFLAGS make -s -C "$WORLD/own" -f "$REPO/Makefile" owe WHAT='make task-add TITLE="$(cat /j/t.txt)"' NOTE=n WHEN=later FILING_WAITS_OK="two words" 2>&1) || true
 [ "$(tail -n 4 <<< "$out")" = 'n
 later
@@ -568,7 +568,7 @@ chmod +x "$BIN/claude"
 printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"how is it going?"}}\n' > "$BIN/tr.jsonl"
 lapse() { # lapse <session> <the answer the model finds>
   jq -nc '{session_id:$ARGS.positional[0],cwd:$ARGS.positional[1],transcript_path:$ARGS.positional[2],background_tasks:[{id:"b1"}],last_assistant_message:"It waited 20 minutes. That was too slow on my part."}' --args -- "$1" "$FIX" "$BIN/tr.jsonl" \
-    | ( cd "$FIX" && env -u L7R_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" LAPSE_ANSWER="$2" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
+    | ( cd "$FIX" && env -u KARO_LANE_AGENT -u CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT=cli PATH="$BIN:$PATH" LAPSE_ANSWER="$2" "$HOOK" lapse 2>"$HOOK_ERR" >/dev/null ); }
 rc=0; lapse lapse-1 none || rc=$?
 [ "$rc" -eq 2 ] && grep -q "NO FIX NAMED" "$HOOK_ERR" && grep -q "  That was too slow on my part" "$HOOK_ERR" && ok "a lapse with nothing that mends it wakes the session with its sentence" || no "an admitted lapse passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 lapse lapse-1 none; grep -q "NO FIX NAMED" "$HOOK_ERR" && no "the same message was held twice" || ok "...once a message"
@@ -627,11 +627,11 @@ rc=0; final_stop "So the chattiness is gone." || rc=$?
 echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
 # Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 # the owed list of the sections above is set aside, so that the line is judged alone
-rm -f "$FIXG/l7r-owed.jsonl"
+rm -f "$FIXG/karo-owed.jsonl"
 TURNS=$(mktemp); printf '{"type":"system","subtype":"turn_duration"}\n' > "$TURNS"
 prompted() { # prompted <prompt> -> what the prompt hook prints over a transcript whose last turn has ended
   jq -nc '{session_id:"t1",prompt:$ARGS.positional[0],transcript_path:$ARGS.positional[1]}' --args -- "$1" "$TURNS" \
-    | ( cd "$FIX" && env -u L7R_LANE_AGENT "$HOOK" UserPromptSubmit 2>/dev/null ); }
+    | ( cd "$FIX" && env -u KARO_LANE_AGENT "$HOOK" UserPromptSubmit 2>/dev/null ); }
 out=$(prompted "<task-notification><task-id>b1</task-id>")
 seen out -q "The GM did not start this turn" && ok "a job's end says it" || no "a job's end said nothing" "$out"
 out=$(prompted "how is it going?")
@@ -649,12 +649,12 @@ out=$(prompted "Go on")
 # Asserts GM_REVIEW_AFTER_LANDING.answer_closes.
 printf '%s\n' '{"utc": "2026-12-01T00:00:00Z", "id": "Q1", "event": "asked", "question": "which wall is his?", "source": "s", "level": "normal", "about": "S77", "waits": "S78"}' \
   '{"utc": "2026-12-01T00:00:00Z", "id": "Q1", "event": "kept", "reason": "his"}' \
-  '{"utc": "2026-12-01T00:00:00Z", "id": "Q2", "event": "asked", "question": "the gate was made wider", "source": "s", "level": "know", "about": "", "waits": ""}' > "$FIXG/l7r-gm-questions.jsonl"
+  '{"utc": "2026-12-01T00:00:00Z", "id": "Q2", "event": "asked", "question": "the gate was made wider", "source": "s", "level": "know", "about": "", "waits": ""}' > "$FIXG/karo-gm-questions.jsonl"
 out=$(prompted "I'm back. S77 looks fine.")
 seen out -q "THE GM IS BACK" && seen out -qF "Q1 (normal; waits on it: S78): which wall is his?" && seen out -q "Q2 (know)" && seen out -q "HIS MESSAGE MAY ANSWER Q1" && ok "his return hands the session the whole open list, and the question he may have answered" || no "his return was handed no list" "$out"
 rc=0; final_stop 'All of it landed.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "QUESTIONS WAIT ON THE GM" "$HOOK_ERR" && grep -q "HIS MESSAGE MAY ANSWER Q1. Close each" "$HOOK_ERR" && ! grep -q "Q2" "$HOOK_ERR" && ok "...and an answer to him that leaves them out is refused, but not for the know one" || no "an answer without the list passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-rm -f "$FIXG/l7r-gm-questions.jsonl"
+rm -f "$FIXG/karo-gm-questions.jsonl"
 rm -f "$TURNS"
 
 echo "8. outside a work tree the hook does nothing"

@@ -1,6 +1,6 @@
 // What a builder filed with `make task-add` in the tree of a task found already built is filed onto `staging` before the withdrawal.
 
-use l7r_gate_core::ci::fixtures::{task_file, tasks};
+use karo_gate_core::ci::fixtures::{task_file, tasks};
 
 use super::super::super::super::branches;
 use super::*;

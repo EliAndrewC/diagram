@@ -1,8 +1,8 @@
 # The embedder (feature 449 T138, phase 4's S4; the round arbiter's `ask:449-phase4-slices` Q11): BGE-M3's 8-bit ONNX build
 # (`Xenova/bge-m3`'s `onnx/model_int8.onnx`, the files `fastembed` downloaded into the mirror's `.tooling/model-cache/`) run as
 # `semantic_index.py`'s `model_embed` ran it, so the Rust searches the index the Python stored and updates it passage for passage. Its
-# own binary, `l7r-embed`, which `scripts/gates/l7r-gate.sh embed ...` builds and runs: neither the gate (`l7r-gate`) nor the guard
-# (`l7r-guard`) depends on it, so neither build compiles ONNX Runtime's bindings or the tokenizer.
+# own binary, `l7r-embed`, which `scripts/gates/karo-gate.sh embed ...` builds and runs: neither the gate (`karo-gate`) nor the guard
+# (`karo-guard`) depends on it, so neither build compiles ONNX Runtime's bindings or the tokenizer.
 #
 # `ort` + `tokenizers`, NOT `fastembed-rs` (a decision the ruling left open): `fastembed-rs` wraps the same two crates with a Hugging Face
 # downloader and a model table of its own, neither wanted here (the model is on disk, and this crate must never download a different
@@ -17,7 +17,7 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (the key of a kept result): the pinned runtime's version, `include_str!`'d.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/container/onnxruntime.pin"]
 
 [lib]
@@ -30,7 +30,7 @@ tokenizers = { version = "=0.23.2", default-features = false, features = ["onig"
 
 [dev-dependencies]
 # with `testkit`, as every gate crate's test build compiles it (`checks`' `guard_deps/feature_sets.rs`)
-l7r_os = { path = "../guard/shared/os", features = ["testkit"] }
+karo_os = { path = "../guard/shared/os", features = ["testkit"] }
 
 [[bin]]
 name = "l7r-embed"

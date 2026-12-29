@@ -4,7 +4,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_text::builder_pool::{self, Tree, COORDINATOR};
+use karo_text::builder_pool::{self, Tree, COORDINATOR};
 
 use super::{filed_by, row_filed};
 
@@ -13,7 +13,7 @@ const ROW: &str = "specs/open/features/491-x/arbiter.jsonl";
 fn git(dir: &Path, args: &[&str]) {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     let mut ask = Command::new("git");
-    let ran = l7r_os::spawn::output(ask.arg("-C").arg(dir).args(who).args(args)).unwrap();
+    let ran = karo_os::spawn::output(ask.arg("-C").arg(dir).args(who).args(args)).unwrap();
     let err = String::from_utf8_lossy(&ran.stderr);
     assert!(ran.status.success(), "{args:?}: {err}");
 }
@@ -41,11 +41,11 @@ fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
     // with the running build's, the row is filed by it, told the tree
     let kept = d.parent().unwrap().join("kept");
     std::fs::create_dir_all(kept.join("scripts/gates")).unwrap();
-    l7r_gate_core::write_executable(
-        &kept.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\necho \"$2 of $L7R_PROJECT_TREE\"\n",
+    karo_gate_core::write_executable(
+        &kept.join("scripts/gates/karo-gate.sh"),
+        "#!/bin/sh\necho \"$2 of $KARO_PROJECT_TREE\"\n",
     );
-    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     write(&d, row, "{}\n{}\n");
     let (got, code) = row_filed(&d.join("specs/open/features/492-y"), "ask:x");
     let told = format!("--file-staged of {}", d.display());
@@ -53,12 +53,12 @@ fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
 }
 
 // A checkout whose coordinator's tree stands at `staging`: that tree.
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    let d = l7r_os::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
-    let main = d.canonicalize().unwrap().join("diagram");
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    let d = karo_os::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
+    let main = d.canonicalize().unwrap().join("karo");
     std::fs::create_dir_all(&main).unwrap();
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&main.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::testkit::git::run(&main.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&main, &["config", "user.name", "t"]);
     git(&main, &["config", "user.email", "t@t"]);
     write(&main, ROW, "{}\n");
@@ -152,7 +152,7 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
 }
 
 fn out(dir: &Path, args: &[&str]) -> String {
-    let ran = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
+    let ran = karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
     String::from_utf8(ran.unwrap().stdout).unwrap()
 }
 
@@ -229,7 +229,7 @@ fn a_row_not_committed_is_said_and_not_filed() {
 // Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
 #[test]
 fn a_ruling_whose_filing_is_refused_is_kept_past_the_next_checkout() {
-    use l7r_gate_reviews::reviews::clone_kept::every;
+    use karo_gate_reviews::reviews::clone_kept::every;
     let d = world("refused");
     let at = d.join("../..");
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");

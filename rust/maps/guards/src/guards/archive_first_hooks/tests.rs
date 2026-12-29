@@ -5,10 +5,10 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{decide, held, judge};
-use l7r_base::cited_url::clean as cited;
-use l7r_base::sha256::hex;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_base::cited_url::clean as cited;
+use karo_base::sha256::hex;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const URL: &str = "https://example.org/page";
 
@@ -18,20 +18,20 @@ const TREE: &str = "repo/.worktrees/b1";
 // The develop branch layout from the files alone: a main checkout `repo/` whose `.git` is the one registry, the
 // coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and `b1` ([`TREE`]), whose archive holds `URL` -
 // and a store with its text.
-fn world(tag: &str) -> l7r_os::tempdir::TempDir {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-archive-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::TempDir {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-archive-{tag}"));
     let common = d.join("repo/.git");
     let coordinator = d.join("repo/.worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
     worktree(&common, &d.join(TREE), "b1");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator,
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
     let (row, cap) = (
         d.join(TREE).join("research/archive").join(&uid[..2]),
@@ -197,7 +197,7 @@ fn a_tree_of_the_new_layout_finds_the_main_checkouts_store() {
 // Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 #[test]
 fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
-    let d = l7r_os::tempdir::TempDir::new("guard-archive-bare");
+    let d = karo_os::tempdir::TempDir::new("guard-archive-bare");
     let clone = d.join("m/.clones/x");
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
     let row = clone.join("research/archive").join(&uid[..2]);
@@ -219,7 +219,7 @@ fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
 // Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 #[test]
 fn a_scratch_clone_inside_a_tree_finds_the_main_checkouts_store() {
-    let checkout = l7r_os::testkit::new_layout("archive-scratch", true);
+    let checkout = karo_os::testkit::new_layout("archive-scratch", true);
     let scratch = checkout.join(".worktrees/b1/scratch");
     std::fs::create_dir_all(scratch.join(".git")).unwrap();
     let uid: String = hex(URL.as_bytes()).chars().take(12).collect();

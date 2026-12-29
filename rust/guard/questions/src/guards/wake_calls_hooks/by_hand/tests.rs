@@ -6,8 +6,8 @@ use serde_json::{json, Value};
 
 use super::super::tests::{ask, put, result, user, world};
 use super::{refusal, TOKEN};
-use l7r_hooks::protocol::Answer;
-use l7r_lane_facts::hand_over::HAND_OVER;
+use karo_hooks::protocol::Answer;
+use karo_lane_facts::hand_over::HAND_OVER;
 
 const NOTE: &str = "<task-notification>\n<task-id>";
 
@@ -186,7 +186,7 @@ fn the_setting_moves_the_limit_and_0_lifts_it() {
     put(&path, &(text.join("\n") + "\n"));
     for (state, limit) in [("3", Some(3)), ("0", None), ("20", None)] {
         let set = json!({"coordinator-by-hand": {"state": state}}).to_string();
-        l7r_os::testkit::knobs::write(&clone, &set);
+        karo_os::testkit::knobs::write(&clone, &set);
         let said = asked(&clone, &path, "Bash", &json!({"command": "cat log"}));
         assert_eq!(said, limit.map(refusal), "{state}");
     }

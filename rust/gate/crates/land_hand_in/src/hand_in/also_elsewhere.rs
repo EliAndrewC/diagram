@@ -19,13 +19,13 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_plan::plan::{filed, replaces_plan_review, template::without_stub};
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tick::tick;
-use l7r_queue::builder_queue::policy::on_main;
-use l7r_records::features::{archive::plan_parts, tasks};
-use l7r_text::{builder_pool, layout, names::own};
+use karo_gate_core::Reply;
+use karo_gate_plan::plan::{filed, replaces_plan_review, template::without_stub};
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tick::tick;
+use karo_queue::builder_queue::policy::on_main;
+use karo_records::features::{archive::plan_parts, tasks};
+use karo_text::{builder_pool, layout, names::own};
 
 use super::{fixup, integrate, said, staged};
 

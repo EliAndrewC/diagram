@@ -3,23 +3,23 @@
 use serde_json::{json, Value};
 
 use super::{any_match, decide, judge, parent_of, stamp};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const OLD: &str = "map-data/old/stage.py";
 
 // A checkout holding phase task T9's old module, its box open.
-fn world(tag: &str, allow: &Value) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
+fn world(tag: &str, allow: &Value) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
     std::fs::create_dir_all(d.join("map-data/old")).unwrap();
     std::fs::create_dir_all(d.join("map-data/new")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/444-x")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
-    assert!(l7r_os::testkit::git::run(&at, &["init", "-q"]).ok());
+    assert!(karo_os::testkit::git::run(&at, &["init", "-q"]).ok());
     std::fs::write(format!("{at}/{OLD}"), "x\n").unwrap();
     std::fs::write(format!("{at}/map-data/new/fresh.py"), "x\n").unwrap();
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/444-x")),
         "- [ ] T9 rebuild\n- [x] T90 other\n",
     );
@@ -104,7 +104,7 @@ fn an_allowance_and_a_closed_task_release_the_file() {
         "old code"
     ));
     let closed = world("closed", &json!([]));
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{closed}/specs/open/features/444-x")),
         "- [x] T9 rebuild\n- [ ] T90 other\n",
     );
@@ -572,13 +572,13 @@ fn a_reader_fed_by_any_producer_or_a_glob_is_a_read() {
 }
 
 // A checkout holding the parked crate (`homesteads`, `track`), the phases' `lib.rs`, and a transcript where the GM resumed one.
-fn parked_world(tag: &str) -> l7r_os::tempdir::Held<(String, String)> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-parked-{tag}"));
+fn parked_world(tag: &str) -> karo_os::tempdir::Held<(String, String)> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-parked-{tag}"));
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     std::fs::create_dir_all(format!("{at}/rust/parked/src")).unwrap();
     std::fs::create_dir_all(format!("{at}/rust/phases/src")).unwrap();
-    assert!(l7r_os::testkit::git::run(&at, &["init", "-q"]).ok());
+    assert!(karo_os::testkit::git::run(&at, &["init", "-q"]).ok());
     for f in ["homesteads.rs", "track.rs"] {
         std::fs::write(format!("{at}/rust/parked/src/{f}"), "").unwrap();
     }
@@ -828,13 +828,13 @@ fn a_reader_is_read_however_it_is_spelled() {
 fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     // a tree of the develop branch layout has a `.git` FILE; the hold `make task-start` wrote is in the common directory the layout
     // resolver names from the files alone, and the task's box is read in the tree itself
-    l7r_os::log::quiet();
-    let checkout = l7r_os::testkit::new_layout("guard-phase-layout", true);
+    karo_os::log::quiet();
+    let checkout = karo_os::testkit::new_layout("guard-phase-layout", true);
     let tree = checkout.join(".worktrees/b1");
     std::fs::create_dir_all(tree.join("map-data/old")).unwrap();
     std::fs::create_dir_all(tree.join("specs/open/features/444-x")).unwrap();
     std::fs::write(tree.join(OLD), "x\n").unwrap();
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &tree.join("specs/open/features/444-x"),
         "- [ ] T9 rebuild\n",
     );

@@ -16,7 +16,7 @@
 // reads; a route that closes the feature itself asks [`closes`] and files the task ([`Closes::hold`]) as it closes.
 //
 // The implementation check lives in the `claims` crate, which is built on this one, so each caller hands it in as a function
-// ([`ImplCheck`]): the binary for `l7r-gate close-check` and `l7r-gate gm-review`, and `task_base`'s `project::close_owed`, which asks the project's list, for the tick.
+// ([`ImplCheck`]): the binary for `karo-gate close-check` and `karo-gate gm-review`, and `task_base`'s `project::close_owed`, which asks the project's list, for the tick.
 
 pub mod follow_ups;
 pub mod landing;
@@ -27,10 +27,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::{place_of, Folder};
-use l7r_records::features::spec_dir::has_tasks;
-use l7r_records::features::{read_text, tasks, STATUS};
-use l7r_text::py_text::strip;
+use karo_records::features::lookup::{place_of, Folder};
+use karo_records::features::spec_dir::has_tasks;
+use karo_records::features::{read_text, tasks, STATUS};
+use karo_text::py_text::strip;
 use serde_json::Value;
 
 use super::gm_review::name;
@@ -40,7 +40,7 @@ use super::gm_review::name;
 const REPORT_BROUGHT_BY: u32 = 375;
 
 static CARRY: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
+    karo_text::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
         .unwrap_or_else(|_| unreachable!("the carry pattern compiles"))
 });
 
@@ -54,8 +54,8 @@ pub type Carry = (String, String, String, String);
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.carried_key_held
 pub fn carries(specs: &Path) -> Result<Vec<Carry>, String> {
     // `spec.md` is looked for without following a link, so that a dangling one is an error and not a feature with no spec
-    let mut dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(specs);
-    dirs.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
+    let mut dirs: Vec<PathBuf> = karo_records::features::feature_dirs(specs);
+    dirs.sort_by_key(|d| karo_gate_core::spec_dir::name(d));
     let mut out = Vec::new();
     for d in dirs {
         let spec = d.join("spec.md");
@@ -223,14 +223,14 @@ fn measured(d: &Path) -> Result<Vec<String>, String> {
 #[must_use]
 pub fn open_fixes(d: &Path) -> Vec<(String, String)> {
     let done = landing::ticked_by_task(d);
-    open_fixes_in(&l7r_records::features::rulings::text(d))
+    open_fixes_in(&karo_records::features::rulings::text(d))
         .into_iter()
         .filter(|(t, _)| !done.contains(t))
         .collect()
 }
 
 // [`open_fixes`] of a feature's rulings read elsewhere, as `make builder-brief` reads it at `staging`.
-pub use l7r_check_rounds::checks::arbiter::open_fixes_in;
+pub use karo_check_rounds::checks::arbiter::open_fixes_in;
 
 // Why feature `d` may not move on while an arbiter tooling fix is open, or "".
 #[must_use]
@@ -346,7 +346,7 @@ impl Closes {
         if self.left.is_empty() {
             return Ok(None);
         }
-        let root = l7r_records::features::lookup::place_of(d).0;
+        let root = karo_records::features::lookup::place_of(d).0;
         follow_ups::checks_filed(&root, &name(d), &self.left).map(Some)
     }
 }
@@ -379,7 +379,7 @@ fn unheld(d: &Path, missing: Vec<String>) -> Result<Vec<String>, String> {
     if missing.is_empty() {
         return Ok(missing);
     }
-    let held = follow_ups::held(&l7r_records::features::lookup::place_of(d).0)?;
+    let held = follow_ups::held(&karo_records::features::lookup::place_of(d).0)?;
     let left = missing.into_iter().filter_map(|reason| {
         let Some(item) = follow_ups::of_reason(&reason) else {
             return Some(reason);

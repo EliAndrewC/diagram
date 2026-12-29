@@ -1,6 +1,6 @@
 // The count of a builder's turns: its phases, the refusals told apart, and which builders and tasks it takes.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 use serde_json::{json, Value};
 
 use super::{cli, one, sizes};
@@ -128,12 +128,12 @@ fn a_tasks_size_is_its_code_lines_alone() {
 // Catches a small task left out of its column, and a transcript of the window not read.
 #[test]
 fn the_table_holds_the_small_tasks_beside_all() {
-    let d = l7r_os::tempdir::TempDir::new("builder-turns");
+    let d = karo_os::tempdir::TempDir::new("builder-turns");
     git(&d, &["init", "-q", "-b", "staging"]);
     std::fs::write(d.join("a.rs"), "a\nb\n").unwrap();
     git(&d, &["add", "a.rs"]);
     git(&d, &["commit", "-qm", "S1a: two lines"]);
-    let at = d.join("projects/-diagram-b1");
+    let at = d.join("projects/-karo-b1");
     std::fs::create_dir_all(&at).unwrap();
     for (name, n, brief) in [("a", 20, BRIEF), ("b", 30, "BUILDER-BRIEF 9 T2 KIND=fix")] {
         let text: Vec<String> = builder(n, brief).iter().map(Value::to_string).collect();

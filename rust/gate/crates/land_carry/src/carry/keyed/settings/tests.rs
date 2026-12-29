@@ -1,6 +1,6 @@
 // Three sides of a settings file: one value given twice, two values, and what each side did alone.
 
-use l7r_text::settings_file::{STEP_BACK, SWITCHES};
+use karo_text::settings_file::{STEP_BACK, SWITCHES};
 
 use super::merged;
 

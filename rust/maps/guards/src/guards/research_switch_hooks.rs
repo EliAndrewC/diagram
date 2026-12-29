@@ -1,5 +1,5 @@
 // PROCESS: `RESEARCH_WAITS_ON_SWITCH`
-// `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`.settings/switches.toml`, read by `l7r_maps_shared::switches`), NO SEARCH
+// `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`.settings/switches.toml`, read by `karo_maps_shared::switches`), NO SEARCH
 // PASS AND NO PAGE SESSION STARTS UNASKED, since the project's own procedures would otherwise start research the GM has put off. A
 // `research-pass` dispatch (a `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session`
 // invocation that does not say `WORK=documentation` are refused, naming the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While
@@ -11,15 +11,15 @@
 
 use std::path::Path;
 
-use l7r_base::escape::{self, escape_or_refuse, Escape};
-use l7r_base::make::{invoked, targets, values};
-use l7r_base::state::field;
-use l7r_event_log::waiter::{waiter, SAY_WAITER};
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_maps_shared::switches::{research, Research};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout::{Layout, Shape};
+use karo_base::escape::{self, escape_or_refuse, Escape};
+use karo_base::make::{invoked, targets, values};
+use karo_base::state::field;
+use karo_event_log::waiter::{waiter, SAY_WAITER};
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_maps_shared::switches::{research, Research};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout::{Layout, Shape};
 
 // The guard.
 pub const GUARD: Guard = Guard {

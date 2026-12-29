@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::{on, tiers};
@@ -159,7 +159,7 @@ fn both(
     ours: &[(&str, &[&str])],
     theirs: &[(&str, &[&str])],
 ) -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     std::path::PathBuf,
     String,
     serde_json::Value,
@@ -480,7 +480,7 @@ fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_stagi
 // its part as it has it, `staging`'s copy and the old name are gone, and no marker is written.
 #[test]
 fn a_part_both_sides_renumbered_apart_keeps_the_copy_of_the_commit_taken_in() {
-    let (_d, root) = super::tiers_in(l7r_gate_land_base::testkit::repo(
+    let (_d, root) = super::tiers_in(karo_gate_land_base::testkit::repo(
         "fast-track-renumbered-apart",
     ));
     let start = git(&root, &["rev-parse", DEVELOP]);

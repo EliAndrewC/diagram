@@ -10,11 +10,11 @@ guard holding it there. The three pointer rules name the narrower decisions that
   marker `BUILDER-BRIEF`, or the lane runner's headless builder, which has no agent id and carries the marker in its first prompt - because only
   a briefed builder has a tree to hold it to: the main session, a defined agent and an ad-hoc agent pass, as do a brief that
   will not read and a tree with no registry, since a guard that cannot see the pool does not guess it. The open places are the
-  ones a builder's work needs outside its tree: the scratchpad, its own scratch files, `/tmp/l7r-check`, `/dev`, and the handoff
+  ones a builder's work needs outside its tree: the scratchpad, its own scratch files, `/tmp/karo-check`, `/dev`, and the handoff
   and report directories its brief names. Its scratch files are `/tmp/<feature>-t<n>-*` for each task of its brief, the place the
   brief prints: the name says whose a file is, so another task's is refused and the landing of its own task sweeps it. Large scratch
   (a build, a copy of the repository, 1 GB or more) has its own place, because `/tmp` is on the smaller disk: the `scratch/` folder
-  of the external drive, by the setting `builds-outside-at`, while its marker is there, else `l7r-tmp-kept/builders/` in the common git
+  of the external drive, by the setting `builds-outside-at`, while its marker is there, else `karo-tmp-kept/builders/` in the common git
   directory. The landing of its task clears both, and the hourly sweep what is left after three days (`DISK_SWEPT_BY_AGE.scratch_moved`).
   Every brief names the place, and the launcher refuses a make in a copy or with a target folder under a task's `/tmp` name, since a place only
   named was not used; a hook's query there is let pass, and cargo started by a script of the builder's own is not seen. A copy in the

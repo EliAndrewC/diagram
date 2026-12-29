@@ -4,7 +4,7 @@
 // thousands of names, each file in the three places a feature may stand.
 //
 // So a call that asks many names lists the spec root once and reads its files by id. What is kept in the process answers later calls:
-// the listing under the id of the tree it lists, asked of git at every call, or once a ranking (`l7r_os::ref_tips`), so that a moved
+// the listing under the id of the tree it lists, asked of git at every call, or once a ranking (`karo_os::ref_tips`), so that a moved
 // branch is seen, and each file's text under its own id. An id names its content, so neither can go stale; both are dropped as the listings that name them are replaced. Of the
 // commits asked by their ids the last few listings are kept (`recent.rs`), so that a filing's two ends, read in turn, are listed once each.
 
@@ -15,7 +15,7 @@ use std::process::Command;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use crate::features::recent::{is_id, Recent};
-use l7r_os::ref_tips;
+use karo_os::ref_tips;
 
 // The names from which a call lists the spec root rather than asks git by name: a listing and its `rev-parse` cost about what 48 names
 // do (0.06 s against 1.2 ms a name, 2026-12-24). A GUESS knob: it moves cost alone, the texts read are the same.
@@ -122,9 +122,9 @@ impl Kept {
 }
 
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
-    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
+    let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
     let said = out.status.success().then_some(out.stdout)?;
-    Some(l7r_text::lossy::owned(said))
+    Some(karo_text::lossy::owned(said))
 }
 
 // The id of `rev`'s spec root, asked once a ranking ([`ref_tips`]); none where it has none.

@@ -83,7 +83,7 @@ names, since no test sees a folder that such a list misses.
 - `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.
 - `research/` - the research record the rendering decisions cite: before any rendering decision.
 - `rust/` - the Rust code. The engine: `phases/` (settlement maps), `building_maps/` (building and compound maps),
-  `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),
+  `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`karo-gate`, the checks and tools),
   `guard/` (the hook guards), `browser/` (headless Chromium), `embed/` (the record's semantic search).
 - `scripts/` - the shell behind the make targets and hooks.
 - `specs/` - the features (request.md, spec, plan, `tasks/`) and the standalone tasks, a file each: when you work a task.

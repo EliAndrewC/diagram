@@ -4,7 +4,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# feature 449 T007: the guard is Rust - the link `gate-hooks.sh` beside this suite runs `l7r-guard --only gate-hooks`
+# feature 449 T007: the guard is Rust - the link `gate-hooks.sh` beside this suite runs `karo-guard --only gate-hooks`
 HOOK="$HERE/gate-hooks.sh"
 PASS=0; FAIL=0
 # GUARD_EDIT_OK: feature 162 - EVERY vector in this file writes its guard-log entries to a
@@ -43,7 +43,7 @@ echo "1. a pytest subset arms nothing any more (feature 449 T213)"
 setup
 run "$(bash_ev 'python3 -m pytest test_settlement.py -q -k \"kura_side or punishment\"')"; check "the subset run itself is allowed" ok $?
 run "$(bash_ev 'make done')"; check "make done goes through after it" ok $?
-run "$(edit_ev '/diagram/.worktrees/x/rust/a.rs')"; check "an edit is not the guard's" ok $?
+run "$(edit_ev '/karo/.worktrees/x/rust/a.rs')"; check "an edit is not the guard's" ok $?
 teardown
 
 echo "2. the GATE_OK escape hatch"

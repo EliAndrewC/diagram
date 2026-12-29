@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_project::listed::{file, COMMANDS};
+use karo_project::listed::{file, COMMANDS};
 
 use super::super::tests::{bare, feature, put, real_repo};
 use super::{owed, Readings, Review};
@@ -13,7 +13,7 @@ pub(crate) const OWED: &str = "oven-check--m\tno\ntaste--m\tno\n";
 
 // A feature is open while a box of its tasks is.
 pub(crate) fn state_of(dir: &Path) -> String {
-    let open = l7r_records::features::task_view::open_tasks(dir).contains("- [ ]");
+    let open = karo_records::features::task_view::open_tasks(dir).contains("- [ ]");
     (if open { "open" } else { "closed" }).to_owned()
 }
 
@@ -75,7 +75,7 @@ fn the_projects_own_command_says_what_it_owes() {
     put(&r, list, "reviews-owed\n");
     assert!(owed(&r).unwrap_err().contains("cannot be read: "));
     std::fs::remove_file(r.join(list)).unwrap();
-    put(&r, l7r_project::settings::PROJECT_MARK, "");
+    put(&r, karo_project::settings::PROJECT_MARK, "");
     assert!(owed(&r).unwrap_err().contains("commands.toml is missing: "));
 }
 

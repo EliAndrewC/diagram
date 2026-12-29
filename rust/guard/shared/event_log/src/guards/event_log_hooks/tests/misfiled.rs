@@ -287,8 +287,8 @@ fn a_task_only_brief_is_not_filed_by_a_stale_start() {
 #[test]
 fn the_side_file_keeps_only_an_agent_calls_halves() {
     use super::super::dispatches::{briefs_at_start, record};
-    let d = l7r_os::tempdir::TempDir::new("guard-events-t53-side");
-    let events = d.join("l7r-events");
+    let d = karo_os::tempdir::TempDir::new("guard-events-t53-side");
+    let events = d.join("karo-events");
     let call = |ev: &str, id: &str, sid: &str| {
         json!({"hook_event_name": ev, "session_id": sid, "tool_name": "Agent", "tool_use_id": id,
             "tool_input": {"description": "451 T26: x"}})
@@ -305,7 +305,9 @@ fn the_side_file_keeps_only_an_agent_calls_halves() {
     ] {
         record(&events, &p, t);
     }
-    let side = d.join("l7r-events-dispatches").join(format!("{SID}.jsonl"));
+    let side = d
+        .join("karo-events-dispatches")
+        .join(format!("{SID}.jsonl"));
     assert!(!side.exists());
     let start = json!({"hook_event_name": "SubagentStart", "session_id": SID, "agent_id": "a1", "agent_type": "general-purpose"});
     assert!(briefs_at_start(&events, &start, "2026-11-20T12:00:01.000Z").is_empty());

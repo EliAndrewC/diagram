@@ -562,8 +562,8 @@
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/make/lane.mk",
     "scripts/make/upkeep.mk",
-    "tests/hooks/test-l7r-gate.20.sh",
-    "tests/hooks/test-l7r-gate.6.sh",
+    "tests/hooks/test-karo-gate.20.sh",
+    "tests/hooks/test-karo-gate.6.sh",
     "tests/hooks/test-scratch-sweep-hooks.sh",
     "tests/hooks/test-setup-dev-env.sh"
   ],
@@ -922,7 +922,7 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.tsv",
@@ -994,7 +994,7 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
@@ -1583,11 +1583,11 @@
       "rule": "DISK_SWEPT_BY_AGE.swept_hourly"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.20.sh",
+      "file": "tests/hooks/test-karo-gate.20.sh",
       "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "file": "tests/hooks/test-karo-gate.6.sh",
       "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
     },
     {

@@ -2,7 +2,7 @@
 // that a reviewer needs no scratch script for a pixel check. It gives a measurement and never a verdict.
 //
 // The page knows which class every map pixel belongs to, by the class id map it carries in its payload with a palette, and it exposes
-// `window.l7rMap.highlight`. So the measure is a screenshot before and after lighting, each screen pixel carried through the SVG's screen
+// `window.karoMap.highlight`. So the measure is a screenshot before and after lighting, each screen pixel carried through the SVG's screen
 // transform to the class the id map answers there. The browser half is `l7r-browser lit` (`rust/browser/src/lit.rs`), run as a program
 // through the tree's launcher; the attribution and the report are here.
 //
@@ -11,7 +11,7 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::Error;
 use serde_json::Value;
 
@@ -156,7 +156,7 @@ pub fn report(
 ) -> Result<String, Error> {
     let mode = mode
         .as_str()
-        .map_or_else(|| l7r_text::pyjson::py_str(mode), str::to_owned);
+        .map_or_else(|| karo_text::pyjson::py_str(mode), str::to_owned);
     let mut lines = vec![format!(
         "lit: {key}  mode: {mode}  zoom: {:.2}x of fit",
         number(zoom, "the zoom")?
@@ -209,7 +209,7 @@ pub fn abspath(path: &str) -> String {
 // # Errors
 // The browser failed (its own words), or its answer is not what `lit` prints.
 pub fn shoot(launcher: &Path, page: &str, key: &str, vector: bool) -> Result<Shot, Error> {
-    let dir = l7r_os::tempdir::TempDir::new("page-lit");
+    let dir = karo_os::tempdir::TempDir::new("page-lit");
     let (before, after) = (dir.path().join("before.png"), dir.path().join("after.png"));
     let mut cmd = std::process::Command::new(launcher);
     cmd.args(["browser", "lit", page, key])
@@ -362,7 +362,7 @@ fn measure(
     vector: bool,
     out: Option<&str>,
 ) -> Result<String, Error> {
-    let html = l7r_gate_core::record::read_text(Path::new(page))
+    let html = karo_gate_core::record::read_text(Path::new(page))
         .map_err(|e| crate::py::os_error(&e, page))?;
     let Some(map) = decode_idmap(&html)? else {
         return Err(Error::new(

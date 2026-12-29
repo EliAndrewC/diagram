@@ -303,7 +303,7 @@ fn a_list_that_cannot_be_read_is_said_and_stops_no_look() {
         let look = w.look(T0);
         let lacks = look["lacks"].as_array().unwrap();
         assert!(lacks.contains(&json!(walk::LISTED)));
-        std::fs::remove_file(w.place.common.join("l7r-lane/pace.jsonl")).unwrap();
+        std::fs::remove_file(w.place.common.join("karo-lane/pace.jsonl")).unwrap();
     }
     std::fs::remove_file(w.place.tree.join(LIST)).unwrap();
     w.commit("the list is gone");
@@ -322,7 +322,7 @@ fn a_look_not_the_runner_s_keeps_nothing_and_a_kept_one_reads_develop() {
     w.file(".settings/pace.json", "[]");
     let last = json!({"utc": "2026-12-26T04:00:00Z"});
     crate::pace::keep(&w.place.common, &last).unwrap();
-    let lane = w.place.common.join("l7r-lane");
+    let lane = w.place.common.join("karo-lane");
     let files = || std::fs::read_dir(&lane).unwrap().count();
     let had = files();
     for hours in [&["look"][..], &["look", "2026-12-26T04:00:00Z", T0]] {

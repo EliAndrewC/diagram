@@ -7,12 +7,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::repo::{git_out, git_show};
-use l7r_lane_facts::knobs;
-use l7r_lane_facts::knobs::list::{Place as Judged, LIST};
-use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::layout::Layout;
-use l7r_text::settings_file::{committed, entries, STEP_BACK as STEP_BACK_FILE, SWITCHES};
+use karo_gate_core::record::repo::{git_out, git_show};
+use karo_lane_facts::knobs;
+use karo_lane_facts::knobs::list::{Place as Judged, LIST};
+use karo_lane_facts::watch_filing::Filing;
+use karo_text::layout::Layout;
+use karo_text::settings_file::{committed, entries, STEP_BACK as STEP_BACK_FILE, SWITCHES};
 use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
@@ -163,7 +163,7 @@ fn owes_a_sheet(setting: &str) -> Filing {
 
 // The command that ends in `target`, let go at once: its words go to a file, since a pipe held open would hold the caller.
 fn apart(target: &str) -> String {
-    format!("mkdir -p \"$L7R_TRIALS\" && setsid -f nice -n 10 make -s {target} > \"$L7R_TRIALS/figures.out\" 2>&1 < /dev/null")
+    format!("mkdir -p \"$KARO_TRIALS\" && setsid -f nice -n 10 make -s {target} > \"$KARO_TRIALS/figures.out\" 2>&1 < /dev/null")
 }
 
 fn minutes(seconds: f64) -> String {
@@ -209,7 +209,7 @@ fn open(place: &Place, moved: &Moved, first: &[String]) -> Result<String, String
         "event": "set", "trial": trial, "setting": setting, "utc": utc,
         "from": moved.from, "to": moved.entry["state"], "why": moved.entry["why"], "who": moved.entry["who"],
         "first": first, "sheet": page, "others": others(tree, setting),
-        "look_at": stamp(l7r_os::iso::epoch(utc) + sheet.hours * 3600.0),
+        "look_at": stamp(karo_os::iso::epoch(utc) + sheet.hours * 3600.0),
     });
     let mut out = String::new();
     for old in record::open(&rows).filter(|s| s["setting"] == setting && look_at(s) > at(&new)) {

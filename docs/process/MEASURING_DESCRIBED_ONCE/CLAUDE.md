@@ -5,7 +5,7 @@ How the project measures its own work is described in one document, and a check 
 - `code_is_right`: where the document and the code differ, the document is mended. A fault found in the code is filed as a task.
 - `bundles_name_it`: both bundles of a self-assessment run, the measurer's and the assessor's, name the document by its path.
 
-**Refused** by `l7r-gate check measurement-doc`, with no escape; each refusal says the line to write:
+**Refused** by `karo-gate check measurement-doc`, with no escape; each refusal says the line to write:
 
 - `report_named`: a measurement make target the document does not name as `make <target>`. A target is one where its recipe runs the gate's
   `measure`, or where the check's own list, `NAMED`, finds it. Instead: give it a line in section 6.

@@ -24,9 +24,9 @@
 use std::path::{Path, PathBuf};
 
 use super::tiers::{branch, git_sub, BRANCHES};
-use l7r_os::tool;
-use l7r_text::spelled;
-use l7r_tree_walk::tree;
+use karo_os::tool;
+use karo_text::spelled;
+use karo_tree_walk::tree;
 
 // The escape for a move that drops the tip on purpose.
 // ESCAPE RECORDED ELSEWHERE: NO_BRANCH_REWIND_OK
@@ -64,7 +64,7 @@ pub enum How {
 // `standing`.
 #[must_use]
 pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
-    let home = l7r_text::env::var("HOME");
+    let home = karo_text::env::var("HOME");
     let mut dir = absolute(standing);
     tree::fed(cmd).iter().find_map(|(seg, feeder)| {
         let words: Vec<&str> = seg.split_whitespace().collect();

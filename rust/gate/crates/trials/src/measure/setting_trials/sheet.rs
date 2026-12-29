@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::knobs;
-use l7r_lane_facts::knobs::list::{Place, SHEETS};
+use karo_lane_facts::knobs;
+use karo_lane_facts::knobs::list::{Place, SHEETS};
 
 use crate::measure::how_sure::known::Figure;
 

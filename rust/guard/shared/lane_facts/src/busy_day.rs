@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 fn file(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join("busy-day.json")
+    karo_text::names::lane_dir(common).join("busy-day.json")
 }
 
 // Keeps `day` to be filed: what its task's title says of it, and its figures. A day still waiting is written over by the newer one,

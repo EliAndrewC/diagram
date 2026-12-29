@@ -36,9 +36,9 @@ fn started_for(files: usize) -> usize {
     let c = w.on_staging("451 T2: c", &named(&change));
     let started = Rc::new(Cell::new(0));
     let count = Rc::clone(&started);
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+    karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
         count.set(count.get() + 1);
-        l7r_held_git::output(cmd, input)
+        karo_held_git::output(cmd, input)
     })));
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     let asked = started.get();
@@ -68,8 +68,8 @@ fn an_ejection_goes_on_once_the_index_lock_it_met_is_let_go() {
     std::fs::write(&lock, "").unwrap();
     let met = Rc::new(Cell::new(0));
     let count = Rc::clone(&met);
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
-        let out = l7r_held_git::output(cmd, input)?;
+    karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+        let out = karo_held_git::output(cmd, input)?;
         if String::from_utf8_lossy(&out.stderr).contains("index.lock") {
             count.set(count.get() + 1);
             // its holder is done

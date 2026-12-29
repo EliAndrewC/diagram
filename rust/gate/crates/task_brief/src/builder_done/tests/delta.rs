@@ -53,7 +53,7 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
     for stray in [
         "468-t147-done.log",
         ".git-468-t133-done.log",
-        "l7r-guard-permits.jsonl",
+        "karo-guard-permits.jsonl",
         "470-t5-notes.md",
         "standalone-s2-notes.md",
     ] {

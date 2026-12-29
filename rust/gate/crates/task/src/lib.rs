@@ -1,5 +1,5 @@
 // The task gate: the verbs that file, start, brief, hand out, tick and withdraw a task, and those that keep the builders' trees, queue
-// and run list. The work is in the `l7r_gate_task_*` crates; this one maps each verb to its function ([`cli`]) and names what a verb
+// and run list. The work is in the `karo_gate_task_*` crates; this one maps each verb to its function ([`cli`]) and names what a verb
 // asks of the landing lane ([`lane_door`]).
 
 pub mod lane_door;
@@ -7,16 +7,16 @@ mod project_add;
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_add::{task_add, task_tag, task_withdraw};
-use l7r_gate_task_base::{paperwork_tree, reply, toplevel_or_dot};
-use l7r_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
-use l7r_gate_task_tick::{own_split, set_down, task_start, task_unstart, tick};
-use l7r_gate_task_tree::builder_tree;
-use l7r_os::listed::by_name;
-use l7r_project::listed::{file, TASKS};
+use karo_gate_core::Reply;
+use karo_gate_task_add::{task_add, task_tag, task_withdraw};
+use karo_gate_task_base::{paperwork_tree, reply, toplevel_or_dot};
+use karo_gate_task_brief::{builder_brief, builder_done, builder_queue, feature_rank, pool_hold};
+use karo_gate_task_tick::{own_split, set_down, task_start, task_unstart, tick};
+use karo_gate_task_tree::builder_tree;
+use karo_os::listed::by_name;
+use karo_project::listed::{file, TASKS};
 
-// `l7r-gate <verb> <args>` for a task verb, from `cwd`; a verb no other arm names is the project's own.
+// `karo-gate <verb> <args>` for a task verb, from `cwd`; a verb no other arm names is the project's own.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     match verb {
@@ -26,7 +26,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "own-split" => own_split::cli(args),
         // a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
         "paperwork-tree" => paperwork_tree::cli(args, cwd),
-        "project-add" => project_add::cli(args, cwd, &l7r_project::projects::LINK),
+        "project-add" => project_add::cli(args, cwd, &karo_project::projects::LINK),
         "queue" | "builder-next" => builder_queue::cli(verb, args, cwd),
         "tick" => tick::cli(args, cwd),
         "task-start" => task_start::cli(args, cwd),
@@ -79,9 +79,9 @@ fn the_projects(verb: &str, args: &[String], cwd: &Path) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

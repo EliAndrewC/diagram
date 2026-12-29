@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git;
+use karo_gate_core::record::repo::git;
 
 use super::names::{Names, Whose};
 

@@ -13,7 +13,7 @@ use super::phases::phases;
 use crate::checks::scratch;
 use crate::rustc::slot::mark::FILE;
 use crate::rustc::{Ran, World};
-use l7r_os::tempdir::Held;
+use karo_os::tempdir::Held;
 
 // A fake cargo whose clippy call, while none has yet had another running beside it, waits for one (30 s at the most: it is woken as the
 // next starts), and notes `overlap` or `alone` in `seen` and its target directory, slot mark and jobserver (`pool` where it has one) in
@@ -34,7 +34,7 @@ fn overlapping() -> impl Fn(&Call) -> Ran {
         at = woken.wait_timeout_while(at, most, |at| !at.1).unwrap().0;
         let seen = if at.1 { "overlap" } else { "alone" };
         noted(c.beside, "seen", seen);
-        let held = match c.var("L7R_BUILD_SLOT_HELD") {
+        let held = match c.var("KARO_BUILD_SLOT_HELD") {
             "" => "none",
             held => held,
         };
@@ -79,10 +79,10 @@ fn holds(path: &Path) -> Vec<String> {
     marks
 }
 
-// `world` with the knob `L7R_LINT_WIDE` set to `width`; it is off by default.
+// `world` with the knob `KARO_LINT_WIDE` set to `width`; it is off by default.
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
-        root: l7r_text::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
+        root: karo_text::env::Rooted::with(root, &[("KARO_LINT_WIDE", width)]),
         ..w
     })
 }

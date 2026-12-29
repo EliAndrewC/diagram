@@ -34,7 +34,7 @@ impl W {
     fn at(&self, rel: &str) -> std::path::PathBuf {
         self.w
             .root
-            .join(l7r_gate_core::spec_dir::found(&self.w.root, rel))
+            .join(karo_gate_core::spec_dir::found(&self.w.root, rel))
     }
 
     pub fn put(&self, rel: &str, text: &str) {

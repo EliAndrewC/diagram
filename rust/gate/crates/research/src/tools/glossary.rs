@@ -1,4 +1,4 @@
-// `l7r-gate record glossary [--check] [--split] [--path P]` (`make glossary`): assemble `interactive/assets/glossary.json` from its
+// `karo-gate record glossary [--check] [--split] [--path P]` (`make glossary`): assemble `interactive/assets/glossary.json` from its
 // per-term files and write the variant index beside the record's assets; `--check` writes nothing and exits 1 while either is stale or a
 // term is used on no page; `--split` writes the per-term files from the JSON. The site's script `glossary.js` is derived into the site by
 // `make record`; `--path` writes it somewhere on request.
@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_gate_core::record::args::{parse, Spec};
 
 use super::{said, usage, Run};
 use crate::glossary::{self as g, source};

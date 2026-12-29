@@ -9,7 +9,7 @@ use std::path::Path;
 use super::{Red, Rerun};
 
 // The word that has `make`'s Rust runs stand on no kept green.
-pub const FRESH: &str = "L7R_RUST_FRESH=1";
+pub const FRESH: &str = "KARO_RUST_FRESH=1";
 
 // The target that runs the tests of the crate at `dir` afresh.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_afresh

@@ -2,7 +2,7 @@
 // and the wait's end takes it away. Without the line, a runner waiting many minutes on the shared tools' lock looks as if it were doing
 // nothing.
 
-use l7r_gate_lane_base::log;
+use karo_gate_lane_base::log;
 use serde_json::json;
 
 use super::{ask, handed, World};
@@ -37,7 +37,7 @@ fn a_builder_s_wait_under_the_runner_is_not_said_as_the_runner_s() {
     };
     let runner = 4_100_000_000;
     process(runner + 1, runner, "/opt/bin/claude -p");
-    process(runner + 2, runner + 1, "bash l7r-guard.sh");
+    process(runner + 2, runner + 1, "bash karo-guard.sh");
     process(runner + 3, runner + 2, "flock -w 600 /t/b3/guard.lock true");
     process(runner + 4, runner, "flock -w 600 /t/tools/lock true");
     let mut waits = crate::lock_wait::Waits::default();

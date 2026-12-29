@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::sha256;
-use l7r_os::html_text::unescape;
+use karo_os::html_text::unescape;
 
 // `url` less the punctuation a sentence leaves after it: a trailing `.`, `,`, `;` or `:`, and a closing parenthesis only where
 // the URL did not open one, since `(https://.../Edo)` wraps a URL and `町屋_(商家)` is part of one.
@@ -54,7 +54,7 @@ mod tests {
     // Catches a capture whose words stand in the page cache's file being read as holding none, alone or beside a `text.txt`.
     #[test]
     fn a_captures_words_are_in_either_file() {
-        let d = l7r_os::tempdir::TempDir::new("base-held-texts");
+        let d = karo_os::tempdir::TempDir::new("base-held-texts");
         let (served, cache) = (d.join("text.txt"), d.join("page-cache-text.txt"));
         assert!(held_texts(&d).is_empty());
         std::fs::write(&cache, "the page").unwrap();

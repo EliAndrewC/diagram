@@ -8,9 +8,9 @@
 
 use std::path::Path;
 
-use l7r_base::escape::enough;
-use l7r_gate_plan::plan::questions::SPEED;
-use l7r_lane_facts::figure::{FIELD, LIMITS};
+use karo_base::escape::enough;
+use karo_gate_plan::plan::questions::SPEED;
+use karo_lane_facts::figure::{FIELD, LIMITS};
 use serde_json::Value;
 
 use super::{one_line, speed_up};

@@ -1,8 +1,8 @@
-// Tests of `l7r-gate task-tag`: a tag written into an open task's header; an already tagged one left alone; an ask for a
+// Tests of `karo-gate task-tag`: a tag written into an open task's header; an already tagged one left alone; an ask for a
 // ticked, a missing or an unknown one refused with nothing written.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::cli_with;
 use crate::held::repo;
@@ -96,7 +96,7 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let said = cli_with(
         &words(&["9001", "T02", "blocking"]),
         &root,
-        &env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]),
+        &env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0")]),
     );
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.contains("still holds"), "{}", said.stderr);
@@ -145,9 +145,9 @@ fn a_task_s_own_file_is_tagged_in_its_header() {
     let d = root.join("specs/open/features/9001-x");
     let text = std::fs::read_to_string(d.join("tasks/F9001.T02.md")).unwrap();
     assert!(text.contains("bugfix: yes\nblocking: yes\n---\n"), "{text}");
-    let open = l7r_records::features::task_view::open_tasks(&d);
+    let open = karo_records::features::task_view::open_tasks(&d);
     let line = open.lines().find_map(|l| l.strip_prefix("- [ ] T02 "));
-    assert!(l7r_queue::builder_queue::policy::blocking(line.unwrap()));
+    assert!(karo_queue::builder_queue::policy::blocking(line.unwrap()));
     assert!(tag("T02", "bugfix").stdout.contains("nothing written"));
     for (task, why) in [
         ("T03", "T03 is finished"),

@@ -2,8 +2,8 @@
 
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::repo;
 
 use super::{drive, sides_in, stub, PLAN};
 

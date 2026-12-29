@@ -1,28 +1,28 @@
-// `l7r-gate prioritize`: a priority the tools carry, so that nobody has to remember it, look up what the task waits on, or set the run
+// `karo-gate prioritize`: a priority the tools carry, so that nobody has to remember it, look up what the task waits on, or set the run
 // list again by hand to keep it first.
 //
 // `make prioritize T=<task> F=<feature>` puts the task first with what it waits on pulled ahead of it ([`Reader::block`]), each of
 // those with its own waits ahead of it in turn. What a wait is read
-// from: `l7r_queue::builder_queue::policy::ahead`.
+// from: `karo_queue::builder_queue::policy::ahead`.
 //
 // Its open follow-ups (a line naming itself `<task>'s follow-up`, in its own feature or one the run list, the priority or the block
 // holds) go beside it, behind. A wait that has no open box is said and not pulled, so none is left to memory.
 //
 // With a run list standing (`make pool-run`) the block goes to the list's head, the rest kept in order and every record of the run kept
-// (depths, follow-ups joined, kinds). The block's names are recorded as prioritized (`l7r_lane::pool_hold::run::Run::priority`): under
+// (depths, follow-ups joined, kinds). The block's names are recorded as prioritized (`karo_lane::pool_hold::run::Run::priority`): under
 // `FOLLOW=1` a follow-up filed later by a prioritized task's builder joins beside it and not at the end, and `make pool-run TASKS=`
 // keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]).
 //
-// With none standing the block is written as the pool's priority (`l7r_lane::pool_hold::run::PRIORITY_FILE`), ahead of any earlier
+// With none standing the block is written as the pool's priority (`karo_lane::pool_hold::run::PRIORITY_FILE`), ahead of any earlier
 // priority still open. The scheduling policy ranks it first after an owed repair and blocking work, and everything else behind in its own order, passing
 // nothing over (`policy::run::prioritized`), and a run list set later takes the names it lists as its own prioritized head. `CLEAR=1`
 // ends this priority.
 //
-// `NAMED="<the GM's words>"` marks a task the GM called a priority in words (`l7r_lane::pool_hold::named`), and moves nothing: the
+// `NAMED="<the GM's words>"` marks a task the GM called a priority in words (`karo_lane::pool_hold::named`), and moves nothing: the
 // coordinator's watchdog says a marked task that stands still an hour, on the list or off it. `T=` and `F=` with `CLEAR=1` take the
 // mark off, and the task off the priority's list; a run list keeps it, no longer prioritized.
 //
-// Each change of the list leaves the list before it in the pool's log (`l7r_lane::pool_hold::run::was`), so one ended by mistake can be
+// Each change of the list leaves the list before it in the pool's log (`karo_lane::pool_hold::run::was`), so one ended by mistake can be
 // put back.
 //
 // A task may be put first, or last, as it is filed ([`filed`], `make task-add PRIORITY=`), before any branch read here holds its box.
@@ -36,25 +36,25 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::Reply;
-use l7r_lane::pool_hold::{self, named, run::Run};
-use l7r_lane::tiers;
-use l7r_queue::builder_queue::policy::ahead::{names, Lines, Load};
-use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
-use l7r_records::features::tasks::id_key;
+use karo_gate_core::Reply;
+use karo_lane::pool_hold::{self, named, run::Run};
+use karo_lane::tiers;
+use karo_queue::builder_queue::policy::ahead::{names, Lines, Load};
+use karo_queue::builder_queue::policy::run::{feature, mark, Mark};
+use karo_records::features::tasks::id_key;
 
 use crate::builder_tree::{feature_key, pool, refused, Pool};
 use crate::reply;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
 static FOLLOW_UP: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(?:F?(\d+)[ .])?([ST]\d+[a-z]?)'s follow-up"));
 
-// `l7r-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
+// `karo-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
 // `F=` and `CLEAR=`), and `PRIORITIZE_NAMED` (its `NAMED=`).
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
@@ -63,7 +63,7 @@ pub fn cli(cwd: &Path) -> Reply {
         cwd,
         (&var("T"), &var("F"), !var("CLEAR").is_empty()),
         &var("NAMED"),
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
     )
 }
 

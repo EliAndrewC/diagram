@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 
 use super::{decide, hit};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const F: &str = "research/RESEARCH-CLAIMS.md";
 
@@ -70,7 +70,7 @@ fn a_bash_command_that_touches_the_file_is_a_hit_and_a_mention_is_not() {
 // Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn the_refusal_names_the_tools_and_nothing_else_is_read() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let e = event("Read", &json!({"file_path": F}));
     let got = decide(&e, &Session::from_input(&e.input));
     assert!(
@@ -93,7 +93,7 @@ fn git_is_read_however_it_is_spelled() {
     assert_eq!(bash(&format!("legit mv {F} x.md")).as_deref(), Some("Bash"));
 }
 
-// `make lines` or `make append` touches the sheet only as a call (`l7r_base::make::invoked`), not where a script quotes one.
+// `make lines` or `make append` touches the sheet only as a call (`karo_base::make::invoked`), not where a script quotes one.
 // Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
 #[test]
 fn a_quoted_make_lines_is_no_touch() {
@@ -159,7 +159,7 @@ fn a_quoted_script_is_a_touch_wherever_it_stands() {
 
 // `cmd` with each word `S` written as the sheet's path.
 fn on_sheet(cmd: &str) -> String {
-    l7r_text::regex::build(r"\bS\b")
+    karo_text::regex::build(r"\bS\b")
         .expect("the pattern")
         .replace_all(cmd, F)
         .into_owned()

@@ -8,7 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_os::spawn;
+use karo_os::spawn;
 
 use crate::checks::MD_SIZE_CAP as CAP;
 

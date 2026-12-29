@@ -1,6 +1,6 @@
 # `process_checks` - the process decisions' checks
 
-Four checks over `docs/process/`, asked by name through the `checks` crate's command line (`l7r-gate check <name>`). What a decision's
+Four checks over `docs/process/`, asked by name through the `checks` crate's command line (`karo-gate check <name>`). What a decision's
 directory holds and how code cites it is `docs/process/process-idents.md`.
 
 | open (under `src/checks/`) | when |

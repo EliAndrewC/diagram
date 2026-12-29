@@ -2,10 +2,10 @@
 // list waits for `develop` to take its line. One whose line `develop` holds starts there, first or not. A hand-in that ticks a task gives
 // its place on the list to the next.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_brief::pool_hold::run::prioritize;
-use l7r_lane::pool_hold::first;
-use l7r_queue::builder_queue::staging_start::staging_start;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_brief::pool_hold::run::prioritize;
+use karo_lane::pool_hold::first;
+use karo_queue::builder_queue::staging_start::staging_start;
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING};
 
@@ -15,7 +15,7 @@ fn a_task_put_first_as_it_is_filed_starts_at_staging_and_a_hand_in_takes_its_own
     let c = &w.coordinator;
     // two tasks on `staging` alone, as a filing leaves them where a feature's other files keep it off `develop`
     git(c, &["checkout", "-q", "--detach", STAGING]);
-    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T08 off the list", "T09 a finding"]);
+    karo_gate_core::ci::fixtures::tasks(c, SPEC, &["T08 off the list", "T09 a finding"]);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "900: two filings"]);
     let filed = git(c, &["rev-parse", "HEAD"]);

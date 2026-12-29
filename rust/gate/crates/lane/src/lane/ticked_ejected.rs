@@ -4,16 +4,16 @@
 // ejected (`Mentions::ejected`). It is a listing and refuses nothing.
 //
 // An entry clears once the task is handed in again, or once the repair that its last `eject` line names is no longer open. Open
-// is the queue's own reading (`l7r_queue::builder_queue::repairs::open`), because a repair can also close with no line that
+// is the queue's own reading (`karo_queue::builder_queue::repairs::open`), because a repair can also close with no line that
 // answers it, as one superseded or landed does. A repair whose ejection found its task ticked already does not count as landed on
 // that tick. An ejection that names no repair, as a held change's does until the arbiter rules, stays listed. So does a task
 // whose work came back by another task's commit.
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_lane::lane_log::{HandIn, Mentions};
-use l7r_records::features::tasks::{archived, TextsAt};
-use l7r_text::names::own;
+use karo_lane::lane_log::{HandIn, Mentions};
+use karo_records::features::tasks::{archived, TextsAt};
+use karo_text::names::own;
 use serde_json::Value;
 
 // The `make lane` line that names each such task, "" where there is none. `all` are the pool's hand-ins in their order, `log` the

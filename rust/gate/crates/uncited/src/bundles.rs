@@ -12,8 +12,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_maps_record::consulted;
-use l7r_text::pyjson::{dumps, py_str, truthy, value_repr};
+use karo_maps_record::consulted;
+use karo_text::pyjson::{dumps, py_str, truthy, value_repr};
 use serde_json::{json, Map, Value};
 
 use crate::entries::written;
@@ -45,7 +45,7 @@ impl Contracts {
 
     #[must_use]
     pub fn writeup(&self) -> PathBuf {
-        l7r_gate_core::spec_dir::resolve(&self.tree, "F312/writeup-contract.md")
+        karo_gate_core::spec_dir::resolve(&self.tree, "F312/writeup-contract.md")
     }
 
     // The `source-filter` contract without its frontmatter, which every filter bundle holds as `CONTRACT.md`. A session started before
@@ -63,7 +63,7 @@ impl Contracts {
             .split_once("\n---\n")
             .ok_or_else(|| Error::new("IndexError", "list index out of range"))?;
         Ok(rest
-            .trim_start_matches(l7r_text::py_text::is_space)
+            .trim_start_matches(karo_text::py_text::is_space)
             .to_owned())
     }
 }
@@ -274,7 +274,7 @@ fn ids_of(d: &Path) -> Result<Map<String, Value>> {
             "TypeError",
             format!(
                 "argument of type '{}' is not a container or iterable",
-                l7r_maps_record::blocked::type_name(&other)
+                karo_maps_record::blocked::type_name(&other)
             ),
         )),
     }
@@ -314,7 +314,7 @@ pub fn read_verdicts(d: &Path) -> Result<Verdicts> {
                     "TypeError",
                     format!(
                         "cannot use '{t}' as a dict key (unhashable type: '{t}')",
-                        t = l7r_maps_record::blocked::type_name(&pid)
+                        t = karo_maps_record::blocked::type_name(&pid)
                     ),
                 ));
             }
@@ -364,7 +364,7 @@ fn reasons_ok(reasons: Option<&Value>) -> Result<bool> {
             "TypeError",
             format!(
                 "'{}' object is not iterable",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -452,7 +452,7 @@ pub fn score(d: &Path, answers: &Value) -> Result<Value> {
             "AttributeError",
             format!(
                 "'{}' object has no attribute 'items'",
-                l7r_maps_record::blocked::type_name(answers)
+                karo_maps_record::blocked::type_name(answers)
             ),
         )
     })?;

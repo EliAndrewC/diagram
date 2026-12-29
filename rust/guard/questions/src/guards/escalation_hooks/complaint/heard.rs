@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 use serde_json::json;
 
 use super::super::lapse::{Reader, FAILED, LARGE};

@@ -45,7 +45,7 @@ fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_ag
 
 // The rulings of the feature directory `d`.
 fn told(d: &Path) -> Vec<Value> {
-    let text = l7r_records::features::rulings::text(d);
+    let text = karo_records::features::rulings::text(d);
     let rows = text.lines().map(|l| serde_json::from_str(l).unwrap());
     rows.collect()
 }
@@ -92,7 +92,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         .map(|v| format!("{v}\n"))
         .collect::<Vec<_>>()
         .concat();
-    put(&common.join("l7r-lane/repairs.jsonl"), &text);
+    put(&common.join("karo-lane/repairs.jsonl"), &text);
     let claim = |slug: &str| {
         let p = root.join(format!("specs/open/features/9003-{slug}"));
         std::fs::create_dir_all(&p).unwrap();
@@ -104,7 +104,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         date: "2026-12-17".into(),
         common: Some(common.clone()),
         open_repairs: ["r1", "r3", "r4"]
-            .map(|id| l7r_queue::builder_queue::repairs::Repair {
+            .map(|id| karo_queue::builder_queue::repairs::Repair {
                 id: id.into(),
                 ..Default::default()
             })
@@ -152,7 +152,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert!(!to.join("gm-review.jsonl").exists());
     assert!(!read(&to.join("tasks.md")).contains("make gm-reviewed"));
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);
-    let after = rows(&common.join("l7r-lane/repairs.jsonl"));
+    let after = rows(&common.join("karo-lane/repairs.jsonl"));
     assert_eq!(after[0]["feature"], "9002-y-2");
     assert_eq!(
         after[0]["tasks"],
@@ -168,7 +168,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
 // stays open.
 #[test]
 fn a_fix_made_before_the_move_stands_made_in_the_successor() {
-    use l7r_gate_reviews::reviews::closing::open_fixes;
+    use karo_gate_reviews::reviews::closing::open_fixes;
     let dir = unborn("task-move-fixes");
     let (root, d, _) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
@@ -203,7 +203,7 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     assert!((s.claim)("x").is_err());
     std::fs::remove_dir_all(&d).unwrap();
     assert_eq!(open(&to), ["ask:open"], "{out}");
-    assert!(!l7r_records::features::rulings::text(&to).contains("ask:left"));
+    assert!(!karo_records::features::rulings::text(&to).contains("ask:left"));
 }
 
 // A wait two tasks' words say is written on the task that waits where they went to different successors, in its file's header:
@@ -213,7 +213,7 @@ fn a_wait_between_two_successors_is_carried() {
     let dir = unborn("task-move-crossing");
     let (root, d, _) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
-    l7r_gate_core::ci::fixtures::task_files(
+    karo_gate_core::ci::fixtures::task_files(
         &d,
         "# Tasks\n\n- [ ] T01 one, lands before T03\n- [ ] T02 two, lands before T04, see T03\n- [ ] T03 three, after T02\n- [ ] T05 five, after T03, thereafter T01\n",
     );
@@ -253,7 +253,7 @@ fn a_wait_between_two_successors_is_carried() {
     assert!(!five.contains("waits-on"), "{five}");
     let file = read(&further.join("tasks/F9003.T02.md"));
     assert!(file.contains("\nwaits-on: F9002.T04, F9002.T03\n"));
-    let first = l7r_records::features::task_view::open_tasks(&to);
+    let first = karo_records::features::task_view::open_tasks(&to);
     assert!(!first.contains("waits-on"), "{first}");
 }
 
@@ -263,8 +263,8 @@ fn a_wait_between_two_successors_is_carried() {
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
 fn a_task_s_file_moves_whole() {
-    use l7r_records::features::archive::plan_parts;
-    use l7r_records::features::{task_view, withdrawn_box};
+    use karo_records::features::archive::plan_parts;
+    use karo_records::features::{task_view, withdrawn_box};
     let dir = unborn("task-move-files");
     let (root, d, common) = world(&dir);
     assert_eq!(crate::git(&root, &["init", "-q"]).0, Some(0));
@@ -282,13 +282,13 @@ fn a_task_s_file_moves_whole() {
     let sections = task_sections(&plan_parts::full(&d));
     // T08's section was the plan's last at its review, and T02's and T07's were each reviewed before the next was filed
     let mut review: Value =
-        serde_json::from_str(&l7r_records::features::review_record::text(&d).unwrap()).unwrap();
+        serde_json::from_str(&karo_records::features::review_record::text(&d).unwrap()).unwrap();
     for t in ["T02", "T07", "T08"] {
         let was = format!("{}\n", sections[t].trim_end());
-        let sha = l7r_base::sha256::hex(was.as_bytes());
+        let sha = karo_base::sha256::hex(was.as_bytes());
         review["tasks"][t] = json!({"section_sha256": sha, "verdict": "CLEAR"});
     }
-    l7r_records::features::testkit::review(&d, review.to_string());
+    karo_records::features::testkit::review(&d, review.to_string());
     let hold = json!({"tasks": [{"name": "9001 T07"}], "run": {"tasks": ["9001 T08"]}});
     put(&common.join("pool-hold.json"), &hold.to_string());
     let ruling = json!({"trigger": "ask:x", "why": "F9001.T08 is held"});
@@ -325,16 +325,16 @@ fn a_task_s_file_moves_whole() {
     assert!(line.contains("- [ ] T09 [kind: local/tooling] [moved-from: F9001.T07] "));
     let now = task_sections(&plan_parts::full(&to));
     let rec: Value =
-        serde_json::from_str(&l7r_records::features::review_record::text(&to).unwrap()).unwrap();
+        serde_json::from_str(&karo_records::features::review_record::text(&to).unwrap()).unwrap();
     for t in ["T03", "T04", "T09"] {
-        let sha = l7r_base::sha256::hex(now[t].as_bytes());
+        let sha = karo_base::sha256::hex(now[t].as_bytes());
         assert_eq!(rec["tasks"][t]["section_sha256"], sha, "{t}");
     }
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
     let held = json!({"tasks": [{"name": "9002 T09"}], "run": {"tasks": ["9002 T03"]}});
     assert_eq!(hold, held);
     assert!(read(&root.join(super::super::MAP)).contains("9001 T07\t9002 T09\t2026-12-24\n"));
-    assert!(l7r_records::features::rulings::text(&to).contains("9001 T08"));
+    assert!(karo_records::features::rulings::text(&to).contains("9001 T08"));
     // the old files closed, none left open
     let old = task_view::of_dir(&d);
     assert!(old.iter().all(|f| !f.open));
@@ -359,7 +359,7 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     let root = crate::tests::root_of(&dir);
     let env = super::super::super::tests::env_of(&[]);
     let d = root.join("specs/open/features/9001-x");
-    l7r_gate_core::ci::fixtures::task_files(&d, "# Tasks\n");
+    karo_gate_core::ci::fixtures::task_files(&d, "# Tasks\n");
     for (t, title) in [
         ("T07", "seven, after T08"),
         ("T08", "eight"),
@@ -369,8 +369,8 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
         put(&d.join(format!("tasks/F9001.{t}.md")), &text);
     }
     let review = json!({"tasks": {"T07": {"verdict": "CLEAR"}, "T09": {"verdict": "CLEAR"}}});
-    l7r_records::features::testkit::review(&d, review.to_string());
-    let common = l7r_text::layout::common_dir(&root).unwrap();
+    karo_records::features::testkit::review(&d, review.to_string());
+    let common = karo_text::layout::common_dir(&root).unwrap();
     let trees = json!({"trees": [
         {"tree": "/x/b1", "feature": "9001-x", "tasks": ["T09"], "since": ""},
         {"tree": "/x/b2", "feature": "77", "tasks": ["T07", "9001:T09"], "since": ""},
@@ -387,7 +387,7 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     assert!(!d.join("tasks/F9001.T07.md").exists() && !d.join("tasks/closed").exists());
     assert!(d.join("tasks/F9001.T09.md").is_file());
     let left: Value =
-        serde_json::from_str(&l7r_records::features::review_record::text(&d).unwrap()).unwrap();
+        serde_json::from_str(&karo_records::features::review_record::text(&d).unwrap()).unwrap();
     assert_eq!(left["tasks"], json!({"T09": {"verdict": "CLEAR"}}));
     assert!(read(&root.join(super::super::MAP)).contains("9001 T08\tS2\t"));
 }

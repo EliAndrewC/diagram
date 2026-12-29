@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{last_word, reap, FINAL, TAIL};
@@ -11,8 +11,8 @@ use crate::dispatch::builder::FIELD;
 use crate::dispatch::stand;
 use crate::log;
 
-const TREE: &str = "/diagram/.worktrees/b4";
-const DIR: &str = ".claude/projects/-diagram--worktrees-b4";
+const TREE: &str = "/karo/.worktrees/b4";
+const DIR: &str = ".claude/projects/-karo--worktrees-b4";
 
 fn said(at: &str, text: &str) -> Value {
     json!({"type": "assistant", "timestamp": at, "message": {"stop_reason": "end_turn", "content": [{"type": "text", "text": text}]}})
@@ -33,7 +33,7 @@ fn the_final_message_is_read_past_a_sub_agent_s_lines_and_from_a_long_transcript
     assert_eq!(read(0.0), None);
     put(t.path(), "s.jsonl", "");
     assert_eq!(read(0.0), None);
-    let at = l7r_os::iso::parse("2026-12-19T14:50:55Z").unwrap();
+    let at = karo_os::iso::parse("2026-12-19T14:50:55Z").unwrap();
     let mut side = said("2026-12-19T14:50:56Z", "a sub-agent's word");
     side["isSidechain"] = json!(true);
     let long = "x".repeat(usize::try_from(TAIL).unwrap());

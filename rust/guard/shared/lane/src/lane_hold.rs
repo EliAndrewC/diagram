@@ -3,7 +3,7 @@
 // that lands under the hand landing's gate. The lane's tree lock does not cover it either, since a hand landing's gate runs in the
 // session's clone.
 //
-// The hold is a file, `l7r-lane/hold.json` of the git common directory: one JSON object with `utc`, `reason` and `who`, and `wind_down`
+// The hold is a file, `karo-lane/hold.json` of the git common directory: one JSON object with `utc`, `reason` and `who`, and `wind_down`
 // where it winds the lane down. `make lane-hold REASON=` writes it and `make lane-release` removes it (`rust/gate/crates/lane/src/hold.rs`,
 // which also writes the `hold` and `release` lines of the lane's log). While it stands no runner starts, `make lane-start` is refused, a
 // running runner ends after its batch in flight, `make lane` shows it first, and `make lane-wait` calls nothing of it a fault, waking once
@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::lane_wake::Reading;
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 
 // The hold's file, in the lane's directory.
 pub const FILE: &str = "hold.json";
@@ -58,7 +58,7 @@ impl Hold {
     // Its age in seconds at `now` (seconds since the epoch); none where its time does not parse.
     #[must_use]
     pub fn age_s(&self, now: f64) -> Option<f64> {
-        l7r_os::iso::parse(&self.utc).map(|at| (now - at).max(0.0))
+        karo_os::iso::parse(&self.utc).map(|at| (now - at).max(0.0))
     }
 
     // The hold said in a few words, for every line that names it: its age, who and why.
@@ -110,7 +110,7 @@ pub fn winding(common: &Path) -> Option<String> {
 }
 
 // `hold` recorded under `common`, written whole, so a reader sees no hold or all of it. It is swapped in
-// ([`l7r_os::file_swap`]): one found empty after the machine stopped still reads as a hold.
+// ([`karo_os::file_swap`]): one found empty after the machine stopped still reads as a hold.
 //
 // # Errors
 //
@@ -124,7 +124,7 @@ pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
     }
     let text = v.to_string() + "\n";
     std::fs::create_dir_all(lane_dir(common))
-        .and_then(|()| l7r_os::file_swap::put(&file, text.as_bytes()))
+        .and_then(|()| karo_os::file_swap::put(&file, text.as_bytes()))
         .map_err(|e| format!("lane: {}: {e}", file.display()))
 }
 

@@ -3,8 +3,8 @@
 use std::path::Path;
 
 use super::held_by_dir;
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::git::run;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::git::run;
 
 const BLOCK: &str = "<!-- SOURCE: GM NOTES -->\nThe color of the sky.\n<!-- END SOURCE -->\n";
 

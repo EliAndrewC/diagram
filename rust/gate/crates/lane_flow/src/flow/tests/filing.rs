@@ -5,11 +5,11 @@
 
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_gate_land_filing::file_staged::{file_beside, file_from};
-use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
-use l7r_records::features::archive::{plan_parts, MD_BOUND};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_gate_land_filing::file_staged::{file_beside, file_from};
+use karo_gate_task_add::task_add::wrote::{Moved, Wrote};
+use karo_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{World, DEVELOP, SPEC, STAGING};
 
@@ -58,8 +58,8 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
             after: Some(std::fs::read_to_string(d.join(p)).unwrap()),
         });
     }
-    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a finding"]);
-    let file = l7r_gate_core::ci::fixtures::task_file(SPEC, "T09");
+    karo_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a finding"]);
+    let file = karo_gate_core::ci::fixtures::task_file(SPEC, "T09");
     let own = c.join(&file);
     let filed = std::fs::read_to_string(&own).unwrap();
     std::fs::write(&own, format!("{filed}\n{STUB}")).unwrap();
@@ -77,11 +77,11 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     };
     // its own door a stand-in: the filing below is the next `make file-staged COMMITTED=1`'s, run for real
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     let said = crate::review::at_once::filed(c, (kept, wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(git(c, &["diff", "--cached", "--name-only"]), "");
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let tip = w.tip(STAGING);
     let filed = git(&w.root, &["show", &format!("{tip}:{file}")]);
@@ -95,12 +95,12 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
 fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let w = World::new("flow-filing-refs");
     let c = &w.coordinator;
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     // its why.md names the task's file, which moves its `names`
     let words = format!("{SPEC}/tasks/F900.T09.md");
@@ -114,7 +114,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     put(c, &words, &task("F900.T09", "HELD_RULE fix round of T01"));
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 filed"]);
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(
         said.stdout.contains("HELD_RULE/refs.json regenerated"),
@@ -135,13 +135,13 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
 fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let w = World::new("flow-filing-record");
     let c = &w.coordinator;
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a close-out"]);
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
+    karo_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a close-out"]);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 open"]);
     for r in [STAGING, DEVELOP] {
@@ -153,15 +153,15 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
         }
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "the close-out's step"]);
-        let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+        let said = karo_gate_land_filing::file_staged::file_committed(c, None);
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
         said.stdout
     };
     let row = "{\"tasks\": {\"T09\": {\"verdict\": \"CLEAR\", \"as\": \"procedure\"}}}\n";
-    l7r_records::features::testkit::review(&c.join(SPEC), row);
+    karo_records::features::testkit::review(&c.join(SPEC), row);
     let said = file(&[("docs/process/claims-index.json", "{}\n")]);
     assert!(said.contains("not put onto develop at once"), "{said}");
-    l7r_gate_core::ci::fixtures::tick(c, SPEC, &["T09"]);
+    karo_gate_core::ci::fixtures::tick(c, SPEC, &["T09"]);
     let said = file(&[]);
     let taken = format!("it takes away {SPEC}/tasks/F900.T09.md");
     assert!(said.contains(&taken), "{said}");
@@ -177,18 +177,18 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
 fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
     let w = World::new("flow-filing-withdrawn");
     let c = &w.coordinator;
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-18T00:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let plan_md = format!("{SPEC}/plan.md");
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
     // a tooling task's stub, its own four questions (S1103), with the Speed-up list that PERF=1 writes after it (S1528)
     let line = "T09 [perf] [kind: local/tooling] cite a rule";
     let speed = "\n### {T} Questions: Speed-up, other work (its page)\n\n1. **Does anything wait?**\n   - **Answer**: <one or two sentences naming what you saw>\n";
-    let stub = l7r_gate_plan::plan::template::section_for(line) + speed;
+    let stub = karo_gate_plan::plan::template::section_for(line) + speed;
     let stub = stub.replace("{T}", "T09");
     let commit = |files: &[(&str, &str)], msg: &str| {
         for (path, text) in files {
@@ -198,20 +198,20 @@ fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_
         git(c, &["commit", "-qm", msg]);
         git(c, &["rev-parse", "HEAD"])
     };
-    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &[line]);
+    karo_gate_core::ci::fixtures::tasks(c, SPEC, &[line]);
     let stubbed = format!("{plan}\n{stub}");
     let start = commit(&[(&plan_md, &stubbed)], "T09 filed");
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &start]);
     }
     // what `make builder-done ALREADY_BUILT=` commits onto `staging`, the coordinator's tree moved there
-    l7r_gate_core::ci::fixtures::tick(c, SPEC, &["T09"]);
+    karo_gate_core::ci::fixtures::tick(c, SPEC, &["T09"]);
     let built = commit(&[(&plan_md, &plan)], "withdrawn as already built: 900 T09");
     git(&w.root, &["update-ref", STAGING, &built]);
     // the next filing
-    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T10 filed"]);
+    karo_gate_core::ci::fixtures::tasks(c, SPEC, &["T10 filed"]);
     commit(&[], "T10 filed");
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(w.ticked_at(STAGING, "T09"), "{}", w.tasks_at(STAGING));
     let held = |rev: &str| {
@@ -222,7 +222,7 @@ fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_
     // the filing after it only adds a task's file, which stands on `develop` at once, the box and its stub there as they were
     let own = format!("{SPEC}/tasks/F900.T11.md");
     commit(&[(&own, &task("F900.T11", "eleven"))], "T11 filed");
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let on = w.tasks_at(DEVELOP);
     assert!(on.contains("eleven"), "{}\n{on}", said.stdout);
@@ -243,7 +243,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "the trials"]);
         w.answered();
-        l7r_gate_land_filing::file_staged::file_committed(c, None)
+        karo_gate_land_filing::file_staged::file_committed(c, None)
     };
     let tip = w.tip(STAGING);
     let said = commit(figures, "48.2 min\n");
@@ -259,7 +259,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
 }
 
 // The launcher and what it sources, as the repository holds them.
-const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/l7r-gate.sh");
+const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/karo-gate.sh");
 const LIBS: &[(&str, &str)] = &[
     (
         "scripts/hooks/lib/tool-source.sh",
@@ -299,23 +299,23 @@ const LIBS: &[(&str, &str)] = &[
 fn a_merge_under_staging_of_a_keyed_file_compiles_nothing() {
     let w = World::new("flow-filing-merge");
     let c = &w.coordinator;
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the flow test starts trees at develop",
         who: "t",
         utc: "2026-12-19T00:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let out = w.root.with_file_name("tools");
     let at = |name: &str| out.join(name).to_string_lossy().into_owned();
     std::fs::create_dir_all(out.join("started")).unwrap();
-    l7r_gate_core::write_executable(
-        &out.join("started/l7r-gate"),
+    karo_gate_core::write_executable(
+        &out.join("started/karo-gate"),
         &format!(
             "#!/bin/sh\necho \"$2\" >> '{}'\necho '{{\"tasks\": {{}}}}' > \"$4\"\n",
             at("merged")
         ),
     );
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &out.join("cargo"),
         &format!("#!/bin/sh\necho \"$*\" >> '{}'\nexit 101\n", at("called")),
     );
@@ -323,12 +323,12 @@ fn a_merge_under_staging_of_a_keyed_file_compiles_nothing() {
     for &(path, text) in LIBS {
         put(c, path, text);
     }
-    l7r_gate_core::write_executable(&c.join(launcher), LAUNCHER);
+    karo_gate_core::write_executable(&c.join(launcher), LAUNCHER);
     let record = "docs/process/claims-index.json";
     put(c, ".gitattributes", &format!("{record} merge=keyed\n"));
     let driver = format!(
-        "L7R_GATE_STALE_OK=1 L7R_GATE_STARTED='{}' L7R_GATE_CARGO='{}' L7R_GATE_TARGET='{}' {launcher} land --merge-keyed %O %A %B %P",
-        at("started/l7r-gate"),
+        "KARO_GATE_STALE_OK=1 KARO_GATE_STARTED='{}' KARO_GATE_CARGO='{}' KARO_GATE_TARGET='{}' {launcher} land --merge-keyed %O %A %B %P",
+        at("started/karo-gate"),
         at("cargo"),
         at("target")
     );
@@ -346,8 +346,8 @@ fn a_merge_under_staging_of_a_keyed_file_compiles_nothing() {
     git(&w.root, &["update-ref", DEVELOP, &base]);
     git(c, &["checkout", "-q", "--detach", &base]);
     let change = commit("\"T09\": {\"verdict\": \"CLEAR\"}");
-    let aside = l7r_gate_land_base::scratch_tree::standing(c, &change).unwrap();
-    let put = l7r_gate_land_filing::fast_track::put(aside.at(), &base, &change, &change);
+    let aside = karo_gate_land_base::scratch_tree::standing(c, &change).unwrap();
+    let put = karo_gate_land_filing::fast_track::put(aside.at(), &base, &change, &change);
     assert!(!out.join("called").exists(), "{put:?}");
     assert!(put.is_ok(), "{put:?}");
     let merged = std::fs::read_to_string(out.join("merged")).unwrap_or_default();
@@ -362,22 +362,22 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
 ) {
     let w = World::new("flow-filing-no-review");
     let c = &w.coordinator;
-    let by = || l7r_lane::tiers::By {
+    let by = || karo_lane::tiers::By {
         why: "the flow test asks each builder's plan review",
         who: "t",
         utc: "2026-12-23T00:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by()).unwrap();
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
+    karo_lane::tiers::set(&clone, karo_lane_facts::knobs::REVIEW_TIER, "builder", by()).unwrap();
     let file = || {
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "T02 closed"]);
         w.answered();
-        let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+        let said = karo_gate_land_filing::file_staged::file_committed(c, None);
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
         said.stdout
     };
-    l7r_gate_core::ci::fixtures::tick(c, SPEC, &["T02"]);
+    karo_gate_core::ci::fixtures::tick(c, SPEC, &["T02"]);
     let said = file();
     assert!(
         said.contains("the plan gate refuses it: no plan review recorded"),
@@ -388,7 +388,7 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
     }
     let closed = c.join(format!("{SPEC}/tasks/closed/F900.T02.md"));
     let why = "2026-12-23: measured elsewhere";
-    l7r_records::features::task_view::set_field(&closed, "withdrawn", why).unwrap();
+    karo_records::features::task_view::set_field(&closed, "withdrawn", why).unwrap();
     file();
     assert!(!w.ticked_at(DEVELOP, "T02"));
     assert!(w.promote());
@@ -418,7 +418,7 @@ fn a_faulty_audit_entry_a_hand_in_left_stops_no_other_trees_filing_and_is_told()
         put(c, path, text);
         let files = [path.to_owned()];
         let home = home.to_string_lossy();
-        l7r_gate_land_filing::file_staged::file_from_home(c, &home, "a filing", &files, None)
+        karo_gate_land_filing::file_staged::file_from_home(c, &home, "a filing", &files, None)
     };
     let said = file("docs/records/other.md", "another tree's\n");
     assert_eq!(said.code, 0, "{}", said.stderr);

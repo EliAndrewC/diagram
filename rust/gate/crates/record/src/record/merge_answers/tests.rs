@@ -92,7 +92,7 @@ fn nothing_to_merge_and_a_bad_command_line() {
     assert_eq!(usage.code, 2);
     assert_eq!(
         usage.stderr,
-        "usage: l7r-gate record merge-answers <source-tree> <root>\n"
+        "usage: karo-gate record merge-answers <source-tree> <root>\n"
     );
     let base = crate::checks::scratch("merge-answers-fail");
     std::fs::create_dir_all(base.join("q/.git/record-checks")).unwrap();

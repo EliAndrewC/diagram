@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_os::plan_text::HEAD;
-pub(super) use l7r_os::plan_text::{
+use karo_os::plan_text::HEAD;
+pub(super) use karo_os::plan_text::{
     blocks, leading_task, leading_tasks, ordered_sections, TASK_ID,
 };
 
@@ -14,12 +14,12 @@ pub(super) use l7r_os::plan_text::{
 pub(super) mod digests;
 pub(super) use digests::{block_digest, digest, strip_archive};
 
-// `{task id: its section}` ([`l7r_os::plan_text::task_sections`]), each parse counted for the tests: parsing the whole plan again
+// `{task id: its section}` ([`karo_os::plan_text::task_sections`]), each parse counted for the tests: parsing the whole plan again
 // for every task a judgment reads is easy to write and slow.
 pub(super) fn task_sections(plan: &str) -> BTreeMap<String, String> {
     #[cfg(test)]
     PARSES.with(|n| n.set(n.get() + 1));
-    l7r_os::plan_text::task_sections(plan)
+    karo_os::plan_text::task_sections(plan)
 }
 
 // How many times this thread has parsed a plan's task sections ([`task_sections`]), for the tests.
@@ -124,7 +124,7 @@ const TYPO_WORDS: usize = 3;
 // still errs on a greedy span near a megabyte, which is why the scans here end at an error (`map_while(Result::ok)`) and never skip
 // one.
 pub(super) fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // What `pattern`, which reads one line from its start, finds in `text`, each with the place of its line: asked only of the lines `opens`

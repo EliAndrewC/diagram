@@ -16,7 +16,7 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::repairs::{self, staged};
+use karo_queue::builder_queue::repairs::{self, staged};
 use serde_json::Value;
 
 use super::{moot, on_base, Closed, MAIN, ON_MAIN};
@@ -27,14 +27,14 @@ use super::{moot, on_base, Closed, MAIN, ON_MAIN};
 #[must_use]
 pub fn held_by_main(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
     // where a branch stands is asked once for them all; and `make builder-next` ranks over the same reading of the logs after this
-    let _tips = l7r_os::ref_tips::Reading::begin();
-    let read = l7r_queue::builder_queue::memo::reading(common);
+    let _tips = karo_os::ref_tips::Reading::begin();
+    let read = karo_queue::builder_queue::memo::reading(common);
     let open = repairs::open_read(&read).to_vec();
     if open.is_empty() {
         return Vec::new();
     }
     let lane = read.lane();
-    let held = l7r_text::builder_pool::read(common);
+    let held = karo_text::builder_pool::read(common);
     let mut out = Vec::new();
     for r in open {
         let ejected = lane

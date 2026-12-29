@@ -2,9 +2,9 @@
 // promoted, and the day's task stands on `staging`, nothing left uncommitted in the coordinator's tree. The filing program is `again.rs`'s
 // stand-in.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_lane_watch::turns;
-use l7r_lane_facts::busy_day;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_lane_watch::turns;
+use karo_lane_facts::busy_day;
 use serde_json::json;
 
 use super::again::{file, TASK};
@@ -15,10 +15,10 @@ use super::{handed, World, STAGING};
 fn a_busy_day_s_task_goes_from_the_count_of_turns_to_staging() {
     let w = World::new("flow-busy-day");
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    l7r_os::testkit::program("timeout", move |c, words| {
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
-        l7r_os::testkit::says(said.code, &said.stdout)
+        karo_os::testkit::says(said.code, &said.stdout)
     });
     // 13 wakes within one hour, and the next day's first
     let woken = |at: &str| {
@@ -29,7 +29,7 @@ fn a_busy_day_s_task_goes_from_the_count_of_turns_to_staging() {
     };
     let day = woken("2026-12-24T12:00:00Z").repeat(13);
     let transcript = w.root.parent().unwrap().join("session.jsonl");
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     for text in [day.clone(), day + &woken("2026-12-25T12:00:00Z")] {
         assert_eq!(busy_day::waiting(&w.common), None);
         std::fs::write(&transcript, text).unwrap();

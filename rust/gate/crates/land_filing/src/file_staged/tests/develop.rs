@@ -2,9 +2,9 @@
 // `staging` stands ahead of `develop` and red. Were it to wait for the correctness tier to promote `staging`, a red `staging` would make
 // that wait unbounded. A filing carrying code still waits for the promotion.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_queue::builder_queue::staging_start::{task_line, DEVELOP};
-use l7r_records::features::tasks::all_text_at;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_queue::builder_queue::staging_start::{task_line, DEVELOP};
+use karo_records::features::tasks::all_text_at;
 
 use super::super::super::branches::STAGING;
 use super::super::file;

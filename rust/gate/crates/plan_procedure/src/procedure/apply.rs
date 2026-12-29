@@ -1,4 +1,4 @@
-// `make procedure-apply IDENT=<ident> VERDICT=<file>` (`l7r-gate plan procedure-apply <ident> <verdict>`): THE VERDICT-APPLY KIND'S
+// `make procedure-apply IDENT=<ident> VERDICT=<file>` (`karo-gate plan procedure-apply <ident> <verdict>`): THE VERDICT-APPLY KIND'S
 // OPENING CHECK (`docs/process/procedures/verdict-apply.md`). A process-format verdict already quotes each broken passage and its rule, so
 // a fix round needs no whole builder's task (its rules read, a plan section and review, the checks, the hand-in). The `verdict-apply`
 // agent (`.claude/agents/verdict-apply.md`) applies the verdict instead, its input the verdict and the ident's files alone, and this is
@@ -17,8 +17,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_comments::comment_form::opener;
-use l7r_gate_core::record::repo::git_out;
+use karo_gate_comments::comment_form::opener;
+use karo_gate_core::record::repo::git_out;
 
 use super::close::findings;
 
@@ -109,10 +109,10 @@ fn refused(why: &str) -> (i32, String) {
     (1, format!("procedure-apply: refused - {why}; nothing to apply here: send it to a fix-round builder (.claude/workflows/close-out.js, step 1) or run process-format again\n"))
 }
 
-// `l7r-gate plan procedure-apply <ident> <verdict>`: (code, what to print).
+// `karo-gate plan procedure-apply <ident> <verdict>`: (code, what to print).
 pub(crate) fn run(root: &Path, words: &[String]) -> (i32, String) {
     let [id, path] = words else {
-        return (2, "usage: l7r-gate plan procedure-apply <ident> <verdict file> (make procedure-apply IDENT= VERDICT=)\n".to_owned());
+        return (2, "usage: karo-gate plan procedure-apply <ident> <verdict file> (make procedure-apply IDENT= VERDICT=)\n".to_owned());
     };
     if !is_ident(id) {
         return (

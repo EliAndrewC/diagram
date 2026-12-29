@@ -4,10 +4,10 @@
 // so, there is no file and the brief has no line (S2289). A new entry in the decision's history changes no rule: `make decide` puts it to
 // the builder with the earlier attempts.
 //
-// IT IS A FILE OF ITS OWN, `<git common dir>/l7r-task-rules/<feature>-<tasks>.md`, which one line of the brief names: a card's rule and
+// IT IS A FILE OF ITS OWN, `<git common dir>/karo-task-rules/<feature>-<tasks>.md`, which one line of the brief names: a card's rule and
 // what changed beside it would take the block past the prefix guard's 2,000 characters.
 //
-// ITS FOLDER IS NOT THE HANDOFFS': a file of `l7r-handoffs/` that a brief names is one its builder may write its handoff to at the context
+// ITS FOLDER IS NOT THE HANDOFFS': a file of `karo-handoffs/` that a brief names is one its builder may write its handoff to at the context
 // cap, and one written there for a task is what the next builder is sent to read. This file is written whole at every brief, so a handoff
 // left in it would be lost.
 //
@@ -29,18 +29,18 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_plan::plan::rule::{
+use karo_gate_plan::plan::rule::{
     card, card_path, cited, of_line, read, Named, Said, Way, CONFIRMED, FIELD,
 };
-use l7r_records::features::moved::{ids, moves, Reference};
-use l7r_records::features::task_view::{file_of, touches_of};
-use l7r_records::features::tasks::line_id;
-use l7r_text::names::STANDALONE;
+use karo_records::features::moved::{ids, moves, Reference};
+use karo_records::features::task_view::{file_of, touches_of};
+use karo_records::features::tasks::line_id;
+use karo_text::names::STANDALONE;
 
 use crate::tasks_of::feature_dir;
 
 // The folder of these files under the common git directory.
-const RULES: &str = "l7r-task-rules";
+const RULES: &str = "karo-task-rules";
 
 // `git -C tree <args>`'s output, "" where it fails: what did not stand at a commit is no text there.
 fn git(tree: &Path, args: &[&str]) -> String {

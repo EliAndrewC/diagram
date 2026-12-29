@@ -9,14 +9,14 @@
 // lived in - carries the boxes `research pass`, `source-reader confirmed` and `recorded and cited`, with `quote-check confirmed` and
 // `source-applicability confirmed` in the features filed since those two were asked. The check fails when a task marked `[x]` and
 // `research: physical` has a box missing, or one unticked that carries no answer of
-// `l7r_maps_shared::research_boxes`. A task without a `research:` line is older than the rule and is not judged.
+// `karo_maps_shared::research_boxes`. A task without a `research:` line is older than the rule and is not judged.
 
 use std::path::{Path, PathBuf};
 
-use l7r_maps_shared::research_boxes::answers;
-use l7r_records::features::task_view;
+use karo_maps_shared::research_boxes::answers;
+use karo_records::features::task_view;
 
-use l7r_gate_tree::scans::{re, read};
+use karo_gate_tree::scans::{re, read};
 
 const BOXES: [&str; 3] = [
     "research pass",
@@ -123,9 +123,9 @@ fn reads_moved(root: &Path) -> Vec<String> {
 
 // The scan: every feature's ticked physical tasks, open or closed, and the standalone ones, and the task crates' declared reads.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    let mut homes: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
+    let mut homes: Vec<PathBuf> = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        .filter(|d| karo_records::features::spec_dir::has_tasks(d))
         .collect();
     homes.sort();
     let mut bad = reads_moved(root);
@@ -136,9 +136,9 @@ pub(super) fn scan(root: &Path) -> Vec<String> {
         );
     }
     // the standalone tasks' home has no list: every one of its tasks is a file
-    homes.push(l7r_records::features::spec_dir::dir(
+    homes.push(karo_records::features::spec_dir::dir(
         root,
-        l7r_text::names::STANDALONE,
+        karo_text::names::STANDALONE,
     ));
     for home in &homes {
         let dir = home.file_name().unwrap_or_default().to_string_lossy();
@@ -146,8 +146,8 @@ pub(super) fn scan(root: &Path) -> Vec<String> {
         // a directory with no number owes every box
         let feature = number.unwrap_or(u32::MAX);
         // the ticked tasks archived in `tasks-done.md` owe their boxes as they did in `tasks.md`
-        let mut text = l7r_records::features::tasks::all_text(home).unwrap_or_default();
-        let place = l7r_records::features::lookup::place_of(home).1;
+        let mut text = karo_records::features::tasks::all_text(home).unwrap_or_default();
+        let place = karo_records::features::lookup::place_of(home).1;
         // a task that is a file of its own has its boxes in the file, so it is judged apart from the lists
         for file in task_view::of_dir(home).iter().filter(|f| !f.open) {
             let line = task_view::line(file);

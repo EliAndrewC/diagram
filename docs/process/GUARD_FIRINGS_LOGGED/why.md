@@ -6,7 +6,7 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   names it with a rule, and counts in no escape rate: a builder writing its handoff past the context cap, or the coordinator's
   repair of a merge conflict. Each guard's code says which passes those are, and no one line holds for all: the coordinator
   guard logs neither a small edit of a doc that it lets through nor a command that none of its rules holds. No source gives a
-  reason for where the line falls. A new acting branch calls `l7r_os::log::fire`, or `guard_log` from a shell. Where no guard
+  reason for where the line falls. A new acting branch calls `karo_os::log::fire`, or `guard_log` from a shell. Where no guard
   binary was ever built, the shell writes the one entry `failed-open` without one: it is the only record that the guards did not
   run. The test drives the guard because a search of its code shows that a call to the log is there, not that it is reached.
   Every guard has a row in that one suite, `tests/hooks/test-guard-log.sh`, because the guards' own suites assert their entries or
@@ -54,17 +54,17 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   guard that refuses often may be all that keeps work from being lost; what it shows is that something sends sessions into it. One guard at
   a time, since 19 tasks at once would crowd out other work. Its limit: the count grows with the number of builders at work.
 - `suites_log_apart`: a census its own tests write to answers nothing, and that had happened. A suite sets `GUARD_LOG_DIR` to a
-  directory of its own; a Rust test's process is given one by `l7r_os::log::dir`, whether or not the test asks, and
+  directory of its own; a Rust test's process is given one by `karo_os::log::dir`, whether or not the test asks, and
   wherever its program is run from.
 - `runner_exempt`: the log measures what a guard costs a session, and `idle-tests` runs tests while a session is idle: it refuses,
   rewrites and corrects no command. It stops there: `agent-stall`, which also runs on its own, is logged, because its report is a
   reminder to the session.
 - `no_typed_duration`: a figure typed into a message goes out of date and nothing says so; one message gave about 70 s for a
-  gate whose median was then 111 s. `l7r-gate measure gatecost <target>` gives the median of the last 25 green runs (no source
+  gate whose median was then 111 s. `karo-gate measure gatecost <target>` gives the median of the last 25 green runs (no source
   gives a reason for the 25), and nothing where the log cannot answer; a message with no figure to ask for leaves it out. It
   covers the Makefile's prompts too, which are read the same way. It stops at text a session is shown: a comment that records
   what a run once cost is outside, because such records are what the project asks sessions to write down. The
-  messages of `l7r-gate`'s commands are covered, because a session reads them as it reads a guard's; whether a figure in a doc is, no
+  messages of `karo-gate`'s commands are covered, because a session reads them as it reads a guard's; whether a figure in a doc is, no
   source says. Many correct messages hold a duration (a run's logged seconds, a limit), and the text does not show which was typed,
   so the check takes a figure only where it is said as a run's cost: after a verb such as "takes", beside "cold", "warm" or
   "measured", or directly after a `make` target. A figure said another way, or in words, passes it.

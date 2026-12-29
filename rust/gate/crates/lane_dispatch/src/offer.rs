@@ -6,8 +6,8 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::{policy, Idle, Verdict, Walk};
-use l7r_queue::handout;
+use karo_queue::builder_queue::{policy, Idle, Verdict, Walk};
+use karo_queue::handout;
 
 // What the wait asks for this wake, handed in so a test drives it.
 #[derive(Clone, Copy)]
@@ -89,9 +89,9 @@ fn line(before: &[String], pick: &str, stood: f64) -> String {
 // Whether no tree of the pool is held and no pause stands on it: [`pick`] offers nothing of any other pool, and ranks nothing.
 #[must_use]
 pub fn idle_pool(common: &Path) -> bool {
-    let trees = l7r_text::builder_pool::read(common);
-    trees.iter().all(l7r_text::builder_pool::Tree::free)
-        && l7r_lane::pool_hold::paused(common).is_none()
+    let trees = karo_text::builder_pool::read(common);
+    trees.iter().all(karo_text::builder_pool::Tree::free)
+        && karo_lane::pool_hold::paused(common).is_none()
 }
 
 // The pick `make builder-next` would offer in the coordinator's tree ([`crate::git::pool_tree`]) with no tree of the pool held and no
@@ -109,7 +109,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
             &[],
             &|_, _| 0,
             None,
-            l7r_lane::tiers::lights(common),
+            karo_lane::tiers::lights(common),
         );
         // No pick is offered while every take is refused for the clone's own commits.
         if matches!(walk.refused, Some(Some(handout::Refusal::Clone(_)))) {
@@ -125,7 +125,7 @@ pub fn pick(common: &Path) -> impl Fn() -> Vec<String> + '_ {
 // offered" (`lane_watch::watchdog`).
 #[must_use]
 pub fn free_pick(common: &Path) -> Vec<String> {
-    free_walk(common, None, l7r_lane::tiers::lights(common), false)
+    free_walk(common, None, karo_lane::tiers::lights(common), false)
         .map(|w| named(w.verdict))
         .unwrap_or_default()
 }
@@ -141,8 +141,8 @@ pub fn free_verdict(
     common: &Path,
     back: &dyn Fn(&handout::Pick) -> bool,
     keyed: bool,
-) -> Option<l7r_queue::builder_queue::Verdict> {
-    free_verdict_at(common, back, l7r_lane::tiers::lights(common), keyed)
+) -> Option<karo_queue::builder_queue::Verdict> {
+    free_verdict_at(common, back, karo_lane::tiers::lights(common), keyed)
 }
 
 // [`free_verdict`] at a light count of `lights`: a light builder's place is offered whatever the Rust set holds.
@@ -152,7 +152,7 @@ pub fn free_verdict_at(
     back: &dyn Fn(&handout::Pick) -> bool,
     lights: usize,
     keyed: bool,
-) -> Option<l7r_queue::builder_queue::Verdict> {
+) -> Option<karo_queue::builder_queue::Verdict> {
     free_walk(common, Some(back), lights, keyed).map(on_ground)
 }
 
@@ -181,16 +181,16 @@ fn grounded(i: &mut Idle, above: &[&str]) {
 }
 
 // With no tree free, whether there is room for a new one: the pool has fewer trees than the builder count, or a repair's or fix-up's
-// tree, or a tree held idle, stands outside it (`l7r_queue::builder_queue::fix_room`, which the pool-idle Stop's walk asks too).
-fn fix_room(common: &Path, trees: &[l7r_text::builder_pool::Tree]) -> bool {
-    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
-    l7r_queue::builder_queue::fix_room(&read, trees, builders)
+// tree, or a tree held idle, stands outside it (`karo_queue::builder_queue::fix_room`, which the pool-idle Stop's walk asks too).
+fn fix_room(common: &Path, trees: &[karo_text::builder_pool::Tree]) -> bool {
+    let builders = karo_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let read = karo_lane::lane_wake::Reading::new(common.to_path_buf());
+    karo_queue::builder_queue::fix_room(&read, trees, builders)
 }
 
 // Whether a Rust builder's tree of `trees` stands free on disk, or there is room to make one ([`fix_room`]).
-pub(crate) fn rust_room(common: &Path, trees: &[l7r_text::builder_pool::Tree]) -> bool {
-    let free = |t: &l7r_text::builder_pool::Tree| t.free() && !t.light() && t.tree.is_dir();
+pub(crate) fn rust_room(common: &Path, trees: &[karo_text::builder_pool::Tree]) -> bool {
+    let free = |t: &karo_text::builder_pool::Tree| t.free() && !t.light() && t.tree.is_dir();
     trees.iter().any(free) || fix_room(common, trees)
 }
 
@@ -200,8 +200,8 @@ pub(crate) fn rust_room(common: &Path, trees: &[l7r_text::builder_pool::Tree]) -
 // (`crate::dispatch::run::soft_cap::keyed`), since no builder the runner starts then runs on the capped login. The GM's own pause holds
 // whatever the account.
 #[must_use]
-pub fn runner_pause(common: &Path, keyed: bool) -> Option<l7r_lane::pool_hold::Pause> {
-    l7r_lane::pool_hold::paused(common).filter(|z| !(keyed && z.soft_cap.is_some()))
+pub fn runner_pause(common: &Path, keyed: bool) -> Option<karo_lane::pool_hold::Pause> {
+    karo_lane::pool_hold::paused(common).filter(|z| !(keyed && z.soft_cap.is_some()))
 }
 
 // [`free_verdict`]'s walk (`runner`, the picks it holds back; `keyed`, [`runner_pause`]'s) or [`free_pick`]'s (none). The runner counts
@@ -212,10 +212,10 @@ fn free_walk(
     lights: usize,
     keyed: bool,
 ) -> Option<Walk<Option<handout::Refusal>>> {
-    let trees = l7r_text::builder_pool::read(common);
+    let trees = karo_text::builder_pool::read(common);
     // A light builder's place is room too, its tree made where none stands.
     let room = rust_room(common, &trees)
-        || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some();
+        || karo_queue::builder_queue::light::room(common, &trees, lights).is_some();
     // Under the weekly soft cap's pause the runner's walk goes on for the lane's repairs alone, every task passed over.
     let pause = runner_pause(common, keyed);
     let repairs_only = runner.is_some() && pause.as_ref().is_some_and(|z| z.soft_cap.is_some());
@@ -223,11 +223,11 @@ fn free_walk(
         return None;
     }
     let held: Vec<_> = trees.iter().filter(|t| !t.free()).cloned().collect();
-    let count = |read: &l7r_lane::lane_wake::Reading, builders: usize| {
+    let count = |read: &karo_lane::lane_wake::Reading, builders: usize| {
         if runner.is_some() {
             return crate::dispatch::run::places::taken(read, &trees, builders);
         }
-        l7r_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
+        karo_queue::builder_queue::held_at(read, &trees, builders).unwrap_or(0)
     };
     let back = |p: &handout::Pick| runner.is_some_and(|r| r(p)) || (repairs_only && !p.repair);
     let runner = runner.map(|_| &back as &dyn Fn(&handout::Pick) -> bool);
@@ -243,14 +243,14 @@ fn free_walk(
 // is never named in the ground a Rust task is briefed on: the two sets rank apart, and the brief asks no ground for the other's.
 fn walked(
     common: &Path,
-    held: &[l7r_text::builder_pool::Tree],
-    counted: &dyn Fn(&l7r_lane::lane_wake::Reading, usize) -> usize,
+    held: &[karo_text::builder_pool::Tree],
+    counted: &dyn Fn(&karo_lane::lane_wake::Reading, usize) -> usize,
     runner: Option<&dyn Fn(&handout::Pick) -> bool>,
     lights: usize,
-) -> l7r_queue::builder_queue::Walk<Option<handout::Refusal>> {
+) -> karo_queue::builder_queue::Walk<Option<handout::Refusal>> {
     let tree = crate::git::pool_tree(common);
-    let builders = l7r_queue::builder_queue::builders(Some(&tree));
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let builders = karo_queue::builder_queue::builders(Some(&tree));
+    let read = karo_lane::lane_wake::Reading::new(common.to_path_buf());
     let pool = handout::Pool {
         common,
         held,
@@ -258,14 +258,14 @@ fn walked(
         builders,
         // The repairs owed are read over the walk's own reading, its logs parsed once.
         read: Some(&read),
-        lights: &l7r_queue::builder_queue::light::Lights::at(&tree, common, lights),
+        lights: &karo_queue::builder_queue::light::Lights::at(&tree, common, lights),
     };
     let mut owed = None;
     let back = runner.unwrap_or(&|_| false);
     // A pick the brief refuses as built already is passed over, as `make builder-next` passes it (`offered.rs`).
-    let staged = l7r_os::work_base::tiered(common);
+    let staged = karo_os::work_base::tiered(common);
     let mut specs = std::collections::BTreeMap::new();
-    let run = runner.and_then(|_| l7r_lane::pool_hold::run::dispatching(common));
+    let run = runner.and_then(|_| karo_lane::pool_hold::run::dispatching(common));
     let left = |p: &handout::Pick| {
         let research = |r| policy::run::left_research(r, pool.lights, &p.key, &p.tasks);
         !p.repair && run.as_ref().is_some_and(research)
@@ -277,7 +277,7 @@ fn walked(
             return Some(Some(handout::Refusal::Light { held: 0, lights }));
         }
         let built = |specs: &mut _| {
-            l7r_gate_task_brief::builder_brief::offered::built(
+            karo_gate_task_brief::builder_brief::offered::built(
                 &tree, common, &p.key, &p.tasks, staged, specs,
             )
         };
@@ -287,9 +287,9 @@ fn walked(
         handout::refusal_in(&pool, p, &mut owed).map(Some)
     };
     if runner.is_some() {
-        l7r_queue::builder_queue::runner_walk_in(&tree, (builders, lights), &read, refused)
+        karo_queue::builder_queue::runner_walk_in(&tree, (builders, lights), &read, refused)
     } else {
-        l7r_queue::builder_queue::idle_walk_in(&tree, builders, "", &read, refused)
+        karo_queue::builder_queue::idle_walk_in(&tree, builders, "", &read, refused)
     }
 }
 
@@ -298,8 +298,8 @@ fn walked(
 // `Idle::next` names it bare, so the decoration is dropped, and a repair moving between the next picks and the pick reads as the one
 // name it is.
 #[must_use]
-pub fn named(v: l7r_queue::builder_queue::Verdict) -> Vec<String> {
-    let l7r_queue::builder_queue::Verdict::Idle(i) = v else {
+pub fn named(v: karo_queue::builder_queue::Verdict) -> Vec<String> {
+    let karo_queue::builder_queue::Verdict::Idle(i) = v else {
         return Vec::new();
     };
     let pick = i.unlisted.first().map_or(i.tasks, |u| u.tasks.clone());

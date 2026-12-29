@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{bound, builders, repairs_sent, silent, transcript_written, Builder, Silent, SILENT_S};
 use crate::lane_log::batches;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // A stand-in builder the test started itself (`sleep 300` under `sh`, its own group), marker `mark`; its group killed when dropped.
 struct Child(u32, Option<std::thread::JoinHandle<()>>);
@@ -18,7 +18,7 @@ impl Child {
         use std::os::unix::process::CommandExt as _;
         let mut child = std::process::Command::new("sh")
             .args(["-c", "sleep 300 & wait"])
-            .env(l7r_lane_facts::agent::ENV, mark)
+            .env(karo_lane_facts::agent::ENV, mark)
             .stdin(std::process::Stdio::null())
             .process_group(0)
             .spawn()
@@ -28,8 +28,8 @@ impl Child {
             let _ = child.wait();
         });
         // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
-        let _ = l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), || {
-            l7r_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+        let _ = karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(5), || {
+            karo_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
         });
         Self(pid, Some(waiter))
     }
@@ -38,9 +38,9 @@ impl Child {
 impl Drop for Child {
     fn drop(&mut self) {
         // the test's own child's group, its pid above 1
-        l7r_os::signal::send(
-            l7r_os::signal::Target::Group(self.0),
-            l7r_os::signal::SIGKILL,
+        karo_os::signal::send(
+            karo_os::signal::Target::Group(self.0),
+            karo_os::signal::SIGKILL,
         );
         if let Some(w) = self.1.take() {
             let _ = w.join();
@@ -63,10 +63,10 @@ fn written(path: &Path, at: u64) {
 // The lane's log lines of one run-list dispatch and one fix-up batch's builder, both at [`DISPATCHED`].
 fn log(run_pid: u32, fix_pid: u32) -> Vec<Value> {
     vec![
-        json!({"utc": "2026-12-14T04:00:00Z", "event": "move", "move": "run-dispatch", "task": "477 T513", "pid": run_pid, "agent_log": "/a/1.log", "builder": "/diagram/.worktrees/b2", "marker": "run-477-T513"}),
+        json!({"utc": "2026-12-14T04:00:00Z", "event": "move", "move": "run-dispatch", "task": "477 T513", "pid": run_pid, "agent_log": "/a/1.log", "builder": "/karo/.worktrees/b2", "marker": "run-477-T513"}),
         json!({"utc": "2026-12-14T03:00:00Z", "event": "batch", "batch": "lane-469"}),
-        json!({"utc": "2026-12-14T03:30:00Z", "event": "fixup", "batch": "lane-469", "repair": "r515", "ref": "refs/l7r/batch/lane-469"}),
-        json!({"utc": "2026-12-14T04:00:00Z", "event": "owed", "batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": fix_pid, "agent_log": "/a/2.log", "builder": "/diagram/.worktrees/b4"}),
+        json!({"utc": "2026-12-14T03:30:00Z", "event": "fixup", "batch": "lane-469", "repair": "r515", "ref": "refs/karo/batch/lane-469"}),
+        json!({"utc": "2026-12-14T04:00:00Z", "event": "owed", "batch": "lane-469", "repair": "r515", "line": "x", "moved": true, "pid": fix_pid, "agent_log": "/a/2.log", "builder": "/karo/.worktrees/b4"}),
     ]
 }
 
@@ -91,7 +91,7 @@ fn the_builders_are_the_open_run_dispatches_and_the_fixing_batch_s_moved_builder
     assert!((found[0].started - DISPATCHED).abs() < 1.0);
     assert_eq!(found[1].batch.as_deref(), Some("lane-469"));
     assert_eq!(found[1].work, "the fix-up of lane-469 (repair r515)");
-    assert_eq!(found[1].tree, "/diagram/.worktrees/b4");
+    assert_eq!(found[1].tree, "/karo/.worktrees/b4");
     // ended, a pid that is no number, an unmoved owed line: none
     lines.push(json!({"event": "move", "move": "run-ended", "agent_log": "/a/1.log"}));
     lines.push(json!({"event": "move", "move": "run-dispatch", "task": "477 T9", "pid": "x"}));
@@ -109,13 +109,13 @@ fn the_builders_are_the_open_run_dispatches_and_the_fixing_batch_s_moved_builder
 fn a_tree_s_transcripts_are_read_three_levels_down() {
     let d = TempDir::new("t515-transcripts");
     let home = d.path();
-    assert_eq!(transcript_written(home, "/diagram/.worktrees/b2"), None);
-    let dir = home.join(".claude/projects/-diagram--worktrees-b2");
+    assert_eq!(transcript_written(home, "/karo/.worktrees/b2"), None);
+    let dir = home.join(".claude/projects/-karo--worktrees-b2");
     written(&dir.join("s.jsonl"), 1_000);
     written(&dir.join("s/subagents/a.jsonl"), 2_000);
     written(&dir.join("s/x/y/z/deep.jsonl"), 9_000);
     assert_eq!(
-        transcript_written(home, "/diagram/.worktrees/b2"),
+        transcript_written(home, "/karo/.worktrees/b2"),
         Some(2_000.0)
     );
 }
@@ -133,7 +133,7 @@ fn a_live_builder_whose_transcript_stands_unwritten_past_the_bound_reads_silent(
     let proc = Path::new("/proc");
     // a transcript older than the dispatch: an earlier builder's, read as the dispatch
     written(
-        &home.join(".claude/projects/-diagram--worktrees-b2/old.jsonl"),
+        &home.join(".claude/projects/-karo--worktrees-b2/old.jsonl"),
         1_000,
     );
     // the fix-up builder wrote ten minutes after its dispatch
@@ -144,7 +144,7 @@ fn a_live_builder_whose_transcript_stands_unwritten_past_the_bound_reads_silent(
     )]
     let ten = DISPATCHED as u64 + 600;
     written(
-        &home.join(".claude/projects/-diagram--worktrees-b4/s.jsonl"),
+        &home.join(".claude/projects/-karo--worktrees-b4/s.jsonl"),
         ten,
     );
     assert!(silent(
@@ -190,7 +190,7 @@ fn a_silent_builder_is_said_by_its_work_tree_pid_and_minutes() {
             batch: None,
             pid: 42,
             marker: "run-477-T513".into(),
-            tree: "/diagram/.worktrees/b2".into(),
+            tree: "/karo/.worktrees/b2".into(),
             agent_log: "/a/1.log".into(),
             started: 0.0,
         },
@@ -198,7 +198,7 @@ fn a_silent_builder_is_said_by_its_work_tree_pid_and_minutes() {
     };
     assert_eq!(
         s.said(19_200.0),
-        "the runner's builder for 477 T513 in /diagram/.worktrees/b2 (pid 42) has written no transcript for 320 minutes"
+        "the runner's builder for 477 T513 in /karo/.worktrees/b2 (pid 42) has written no transcript for 320 minutes"
     );
 }
 

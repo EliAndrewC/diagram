@@ -1,9 +1,9 @@
-// A hand-in ends its tasks' start marks in its own tree (`l7r_records::features::marks::end_in`).
+// A hand-in ends its tasks' start marks in its own tree (`karo_records::features::marks::end_in`).
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_records::features::marks;
+use karo_gate_core::ci::fixtures::put;
+use karo_records::features::marks;
 use serde_json::{json, Value};
 
 use super::world;

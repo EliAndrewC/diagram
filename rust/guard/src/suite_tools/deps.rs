@@ -1,7 +1,7 @@
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derived_from_code
 //
-// `l7r-guard deps`: what each guard suite depends on, derived transitively. The failure that matters is UNDER-running: a derivation
+// `karo-guard deps`: what each guard suite depends on, derived transitively. The failure that matters is UNDER-running: a derivation
 // that misses a dependency skips a suite a change has broken and reports green, while over-running is merely slow, so every doubtful
 // edge here counts as a dependency.
 //
@@ -23,12 +23,12 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::suite_tools::pylex;
-use l7r_base::sha256;
-use l7r_hooks::protocol::Reply;
-use l7r_text::py_text::lines_kept;
+use karo_base::sha256;
+use karo_hooks::protocol::Reply;
+use karo_text::py_text::lines_kept;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn found(pattern: &Regex, text: &str) -> bool {
@@ -39,7 +39,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
 const HELD_WHOLE_TREE: &str = "sync-with-main.sh";
 // The registry of the tools that record their runs, which the gate run in that suite's fixtures reads.
 const REGISTRY: &str = "rust/gate/crates/checks/tool-registry.json";
-// A suite that drives `l7r-guard` tests the binary built from these, and the program of the project's own guards, which
+// A suite that drives `karo-guard` tests the binary built from these, and the program of the project's own guards, which
 // its names place: the name index over scripts/ and tests/hooks/ never sees them.
 const RUST_GUARD: &[&str] = &[
     "rust/guard",
@@ -172,7 +172,7 @@ impl Tree {
         // the root Makefile too: a suite that drives make targets names it in its code, and would otherwise stay fresh and unrun after
         // an edit of the Makefile alone; its pieces stand beside it, each reached through the Makefile's own include line
         files.extend(
-            l7r_text::makefile::files(&root)
+            karo_text::makefile::files(&root)
                 .iter()
                 .map(|p| root.join(p))
                 .filter(|p| p.is_file()),
@@ -296,7 +296,7 @@ impl Tree {
             // Its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so it is held to
             // those and its own closure: held to tests/hooks/ too, an edit of any suite would move its key, and the correctness tier,
             // which leaves it unrun then, would write no hooks stamp. Every file of scripts/ is held, not the index's .sh, .py and .txt
-            // alone, since scripts/hooks/l7r-hook has no extension; one the index does not name is named by its path. The registry of
+            // alone, since scripts/hooks/karo-hook has no extension; one the index does not name is named by its path. The registry of
             // tools is held beside them, which the gate it runs there reads.
             let makefile = self.root.join("Makefile");
             let mut held: BTreeSet<String> = self
@@ -411,7 +411,7 @@ impl Tree {
 
     fn drives_rust(&self, guard: &str) -> bool {
         let words = format!("{}{}", self.text(guard), self.text(&suite_of(guard)));
-        words.contains("l7r-guard") || words.contains("l7r-gate")
+        words.contains("karo-guard") || words.contains("karo-gate")
     }
 
     fn rust_files(&self) -> &[PathBuf] {
@@ -419,7 +419,7 @@ impl Tree {
             let mut found: Vec<PathBuf> = RUST_GUARD
                 .iter()
                 .copied()
-                .chain(l7r_paths::guard_files::own_folders())
+                .chain(karo_paths::guard_files::own_folders())
                 .flat_map(|r| {
                     let at = self.root.join(r);
                     if at.is_file() {
@@ -493,7 +493,7 @@ impl Tree {
             .map(|n| n.to_string_lossy().into_owned())
             .collect();
         names.sort();
-        names.extend(["review-gate.sh", "l7r-gate.sh", "sync-with-main.sh"].map(str::to_owned));
+        names.extend(["review-gate.sh", "karo-gate.sh", "sync-with-main.sh"].map(str::to_owned));
         names
     }
 
@@ -512,16 +512,16 @@ impl Tree {
     }
 }
 
-// The tree a tool works on: the wrapper's `L7R_GUARD_TREE`, else this directory.
+// The tree a tool works on: the wrapper's `KARO_GUARD_TREE`, else this directory.
 #[must_use]
 pub fn tool_root() -> PathBuf {
-    std::env::var("L7R_GUARD_TREE").map_or_else(
+    std::env::var("KARO_GUARD_TREE").map_or_else(
         |_| std::env::current_dir().unwrap_or_default(),
         PathBuf::from,
     )
 }
 
-// `l7r-guard deps`: `--all`, `--check` ([`check`]), `--keys <guard>...`, `--own <changed-paths file> <guard>...` ([`own`]), `--deps <guard>`, or `<guard>`'s
+// `karo-guard deps`: `--all`, `--check` ([`check`]), `--keys <guard>...`, `--own <changed-paths file> <guard>...` ([`own`]), `--deps <guard>`, or `<guard>`'s
 // key.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
@@ -561,7 +561,7 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
         (guard, 1..) if !guard.starts_with('-') => say(tree.key_for(guard) + "\n"),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard deps --all | --check | --keys <guard>... | --own <changed-paths file> <guard>... | --deps <guard> | <guard>\n"
+            stderr: "usage: karo-guard deps --all | --check | --keys <guard>... | --own <changed-paths file> <guard>... | --deps <guard> | <guard>\n"
                 .to_owned(),
             code: 2,
         },

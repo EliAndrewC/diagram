@@ -1,40 +1,40 @@
 # The map project's own measurements (F532.T23): what the engine's stages count, which maps moved, the fresh seeds, the hamlets' figures.
 # A program of its own, which the tools start by `.settings/project/measures.toml` and are not built on.
 [package]
-name = "l7r_maps_measures"
+name = "karo_maps_measures"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: the project's list
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".settings/project/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../../gate/crates/core" }
-l7r_gate_measure_where = { path = "../../gate/crates/measure_where" }
+karo_gate_core = { path = "../../gate/crates/core" }
+karo_gate_measure_where = { path = "../../gate/crates/measure_where" }
 l7r_gate_owed = { path = "../../gate/crates/owed" }
 l7r_gate_pool = { path = "../../gate/crates/pool" }
-l7r_gate_tree = { path = "../../gate/crates/tree" }
-l7r_gate_trials = { path = "../../gate/crates/trials" }
-l7r_text = { path = "../../guard/shared/text" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_base = { path = "../../guard/shared/base" }
-l7r_check_rounds = { path = "../../guard/shared/check_rounds" }
-l7r_records = { path = "../../guard/shared/records" }
+karo_gate_tree = { path = "../../gate/crates/tree" }
+karo_gate_trials = { path = "../../gate/crates/trials" }
+karo_text = { path = "../../guard/shared/text" }
+karo_os = { path = "../../guard/shared/os" }
+karo_base = { path = "../../guard/shared/base" }
+karo_check_rounds = { path = "../../guard/shared/check_rounds" }
+karo_records = { path = "../../guard/shared/records" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_project = { path = "../../guard/shared/project" }
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_project = { path = "../../guard/shared/project" }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-measures"
+name = "karo-maps-measures"
 path = "src/main.rs"
 
 [lints]

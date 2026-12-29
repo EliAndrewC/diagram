@@ -1,5 +1,5 @@
 // The marks on the process reviewer's notes: where each note of `docs/process/coverage.jsonl` stands, kept in one store that is not
-// checked in, `<git common dir>/l7r-note-marks/marks.jsonl`, shared by every tree of the checkout.
+// checked in, `<git common dir>/karo-note-marks/marks.jsonl`, shared by every tree of the checkout.
 //
 // - `make note-mark NOTE= STATE= ...` sets one, `UNDO=<note> WHY=` writes the mark before the last again, and `TAKE="<files>"` takes in
 //   files of marks written while the command did not stand (`set.rs`). A mark's form and what each state needs are in `form.rs`, what
@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 // The store's directory under the git common directory.
-pub const DIR: &str = "l7r-note-marks";
+pub const DIR: &str = "karo-note-marks";
 // How long a writer waits for the lock before it refuses. GUESS knob: a writer holds it for one read and one append.
 // PROCESS: NONE (how long one command waits, no decision of ours)
 const LOCK_WAIT_S: f64 = 30.0;
@@ -125,7 +125,7 @@ pub fn add<T>(
     let at = path(common);
     let failed = |e: String| format!("{} cannot be written: {e}", at.display());
     let lock = at.with_extension("lock");
-    let held = l7r_os::tool::flock_within(&lock, LOCK_WAIT_S)
+    let held = karo_os::tool::flock_within(&lock, LOCK_WAIT_S)
         .map_err(|e| failed(e.to_string()))?
         .ok_or_else(|| {
             failed(format!(
@@ -133,7 +133,7 @@ pub fn add<T>(
                 lock.display()
             ))
         })?;
-    let _held = l7r_os::tool::Held(held);
+    let _held = karo_os::tool::Held(held);
     let before = stands(&at);
     let (lines, said) = make(&Store::of(&before))?;
     let mut new = String::new();
@@ -142,7 +142,7 @@ pub fn add<T>(
         new.push('\n');
     }
     for line in &lines {
-        new.push_str(&l7r_text::pyjson::dumps(line, None, false));
+        new.push_str(&karo_text::pyjson::dumps(line, None, false));
         new.push('\n');
     }
     if !lines.is_empty() {

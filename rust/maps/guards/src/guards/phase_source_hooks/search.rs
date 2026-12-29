@@ -22,9 +22,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_text::spelled;
-use l7r_tree_walk::tree::realpath;
+use karo_base::state::field;
+use karo_text::spelled;
+use karo_tree_walk::tree::realpath;
 
 mod filter;
 mod tools;
@@ -510,7 +510,7 @@ enum Kind {
 fn git_sub(w: &[&str], cwd: &str) -> (usize, String) {
     let (mut i, mut here) = (1, cwd.to_owned());
     while i < w.len() && w[i].starts_with('-') {
-        if l7r_text::spelled::GIT_VALUED.contains(&w[i]) {
+        if karo_text::spelled::GIT_VALUED.contains(&w[i]) {
             if w[i] == "-C" {
                 here = Path::new(&here)
                     .join(w.get(i + 1).unwrap_or(&"."))

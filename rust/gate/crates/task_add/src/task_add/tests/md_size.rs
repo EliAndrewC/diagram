@@ -1,10 +1,10 @@
 // Past review-tier `builder` a builder writes no plan section and a stub would never be filled, so a filing writes none there; at
 // `builder` it does. Neither adds to plan.md, which `check md-size` may hold at its size.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::env_of;
 use super::{landed, quick_repo, words};

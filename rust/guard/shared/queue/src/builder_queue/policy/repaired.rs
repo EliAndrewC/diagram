@@ -1,5 +1,5 @@
 // A TASK WHOSE REPAIR IS HANDED IN AND WAITS FOR ITS PROMOTION: the lane ejected the task's last hand-in, and an integrate repair of it,
-// built on top of `staging`, is committed there. That repair is no hand-in (`l7r_lane::lane_log::hand_ins_and_fix_ups`), so the ejected
+// built on top of `staging`, is committed there. That repair is no hand-in (`karo_lane::lane_log::hand_ins_and_fix_ups`), so the ejected
 // one still reads as the task's last, and a build half's task would be offered as its closing half ([`super::half::open`]). Nothing can be
 // done with it yet: a tick is refused until `develop` holds the repair (the task_tick crate's `ejected_refusal`), and the repair may hold
 // the closing half already, its builder having taken it up in the task's own tree. So the task is passed over while `staging` alone holds
@@ -8,8 +8,8 @@
 
 use std::collections::BTreeMap;
 
-use l7r_lane::lane_log::{answers, HandIn, Mentions};
-use l7r_text::names::{own, STAGING};
+use karo_lane::lane_log::{answers, HandIn, Mentions};
+use karo_text::names::{own, STAGING};
 
 use super::super::facts::held_by_each;
 use super::on_main::{DEVELOP, MAIN};

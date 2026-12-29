@@ -6,10 +6,10 @@ use std::path::Path;
 pub const OPEN_SPEC: &str = "**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n";
 
 // `git -C <at> <args>` of a fixture, which must succeed: what it said, trimmed. `init` makes the repository in memory
-// (`l7r_os::testkit::git`), its files on disk, and every `git` the code under test then asks is answered from it with no process
+// (`karo_os::testkit::git`), its files on disk, and every `git` the code under test then asks is answered from it with no process
 // started.
 pub fn git(at: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -28,7 +28,7 @@ pub fn branch_asks<T>(read: impl FnOnce() -> T) -> (T, Vec<String>) {
     let answers = std::rc::Rc::new(move |cmd: &std::process::Command, _: &str| {
         let args: Vec<_> = cmd.get_args().map(|a| a.to_string_lossy()).collect();
         let branch = |a: &str| {
-            [l7r_text::names::STAGING, "refs/heads/develop"]
+            [karo_text::names::STAGING, "refs/heads/develop"]
                 .iter()
                 .any(|b| a.starts_with(b))
                 || a.ends_with("^{tree}")
@@ -39,16 +39,16 @@ pub fn branch_asks<T>(read: impl FnOnce() -> T) -> (T, Vec<String>) {
         }
         None
     });
-    let before = l7r_os::spawn::answering(Some(answers));
+    let before = karo_os::spawn::answering(Some(answers));
     let out = read();
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     let asks = asks.borrow().clone();
     (out, asks)
 }
 
 // The project of the tree `root` asks the shell script `script` what it has wait.
 pub(crate) fn parks(root: &std::path::Path, script: &str) {
-    let list = root.join(l7r_project::listed::file(l7r_project::listed::TASKS));
+    let list = root.join(karo_project::listed::file(karo_project::listed::TASKS));
     std::fs::create_dir_all(list.parent().unwrap()).unwrap();
     let program = root.join(".settings/parks.sh");
     std::fs::write(&program, format!("{script}\n")).unwrap();

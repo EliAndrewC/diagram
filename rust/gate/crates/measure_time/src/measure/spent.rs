@@ -1,4 +1,4 @@
-// The tokens a pass spent: `l7r-gate measure spent <transcript.jsonl> ...`, `make spent TRANSCRIPT=`. A pass that is given a token budget
+// The tokens a pass spent: `karo-gate measure spent <transcript.jsonl> ...`, `make spent TRANSCRIPT=`. A pass that is given a token budget
 // is checked against the `total` it prints: input, cache creation, cache reads and output together.
 //
 // The transcript writes one message as several records, so the records are folded by message id (`model_trial::fold_usage`), and each
@@ -25,7 +25,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
     if args.is_empty() || args.iter().any(|a| a.starts_with('-')) {
         return reply(
             String::new(),
-            "usage: l7r-gate measure spent <transcript.jsonl> ... | --task <feature> <task>\n"
+            "usage: karo-gate measure spent <transcript.jsonl> ... | --task <feature> <task>\n"
                 .to_owned(),
             2,
         );

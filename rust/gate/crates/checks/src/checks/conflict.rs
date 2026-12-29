@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_hooks::guards::conflict_marker_hooks::{
+use karo_hooks::guards::conflict_marker_hooks::{
     conflicted, exemption_reason, has_conflict, staged_by, EXEMPT, HEAD_LINES,
 };
 
@@ -222,7 +222,7 @@ fn wrong_shapes(rows: &[Shape]) -> Vec<&'static str> {
 fn command_shapes() -> Vec<&'static str> {
     let dir = scratch("conflict");
     let (open, mid, close) = ("<".repeat(7), "=".repeat(7), ">".repeat(7));
-    let _ = l7r_os::spawn::output(
+    let _ = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&dir)
@@ -254,7 +254,7 @@ fn selftest() -> Outcome {
     )
 }
 
-// `l7r-gate check conflict --selftest | --tracked [ROOT] | --list [ROOT]`.
+// `karo-gate check conflict --selftest | --tracked [ROOT] | --list [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let root = args.get(1).map_or(".", String::as_str);
     match args.first().map(String::as_str) {

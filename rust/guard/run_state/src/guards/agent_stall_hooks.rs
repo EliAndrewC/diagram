@@ -19,11 +19,11 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::transcript::last_record;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::transcript::last_record;
 
 pub const GUARD: Guard = Guard {
     name: "agent-stall-hooks",
@@ -55,9 +55,9 @@ impl Limits {
         }
     }
 
-    // The limits from the environment, read through `l7r_text::env`, where a test sets its own.
+    // The limits from the environment, read through `karo_text::env`, where a test sets its own.
     fn read() -> Self {
-        Self::from_env(&l7r_text::env::opt)
+        Self::from_env(&karo_text::env::opt)
     }
 }
 
@@ -188,7 +188,7 @@ fn next_turn(dir: &Path) -> u64 {
         .and_then(|t| t.trim().parse::<u64>().ok())
         .map_or(0, |t| t.wrapping_add(1));
     // 20 digits hold any turn, so each line covers the one before it
-    let _ = l7r_os::file_swap::first_line(&at, &turn.to_string(), 20);
+    let _ = karo_os::file_swap::first_line(&at, &turn.to_string(), 20);
     turn
 }
 
@@ -226,7 +226,7 @@ fn scan(dir: &Path, stale: u64, recent: u64, look: Look) -> Vec<Seen> {
     }
     if new != old {
         let text = Value::Object(new).to_string();
-        let _ = l7r_os::file_swap::put(&known_path(dir), text.as_bytes());
+        let _ = karo_os::file_swap::put(&known_path(dir), text.as_bytes());
     }
     out
 }
@@ -389,7 +389,7 @@ pub fn cli(args: &[String]) -> Reply {
         }
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --agent-stall check <dir> | watch <dir> | pending <dir> | ack <dir> <id>\n".to_owned(),
+            stderr: "usage: karo-guard --agent-stall check <dir> | watch <dir> | pending <dir> | ack <dir> <id>\n".to_owned(),
             code: 2,
         },
     }

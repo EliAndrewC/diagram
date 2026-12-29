@@ -1,21 +1,21 @@
-// The gate's program for the measurements, `l7r-gate-measure`: the verbs of [`VERBS`], which `scripts/gates/l7r-gate.sh` hands to it.
+// The gate's program for the measurements, `karo-gate-measure`: the verbs of [`VERBS`], which `scripts/gates/karo-gate.sh` hands to it.
 // Being a program of its own, it is built from the crates its `Cargo.toml` names and those they build on, so an edit of any other crate
-// of the gate does not rebuild it. `l7r-gate` answers the same verbs, through [`dispatch`].
+// of the gate does not rebuild it. `karo-gate` answers the same verbs, through [`dispatch`].
 
-use l7r_gate_core::Reply;
-use l7r_gate_measure::measure::usage_log::report::busy_spend;
-use l7r_gate_measure::{measure, preflight};
-use l7r_gate_pace::pace::{self, changed::changed};
-use l7r_gate_split::{count, rename};
-use l7r_gate_tree::top;
+use karo_gate_core::Reply;
+use karo_gate_measure::measure::usage_log::report::busy_spend;
+use karo_gate_measure::{measure, preflight};
+use karo_gate_pace::pace::{self, changed::changed};
+use karo_gate_split::{count, rename};
+use karo_gate_tree::top;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-gate-measure";
+pub const NAME: &str = "karo-gate-measure";
 
 // A verb's arm: the reply to the words after the verb.
 pub type Arm = fn(&[String]) -> Reply;
 
-// The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `measure` arm, word for word (`rust/gate/src/lib.rs`'s test holds
+// The verbs this program answers: `scripts/gates/karo-gate.sh`'s `measure` arm, word for word (`rust/gate/src/lib.rs`'s test holds
 // the two equal).
 pub const VERBS: &[&str] = &["measure", "preflight"];
 
@@ -29,7 +29,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
 // The command line, as the program answers it (a test's door).
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    l7r_gate_program::cli(NAME, args, &dispatch)
+    karo_gate_program::cli(NAME, args, &dispatch)
 }
 
 // The arm of `verb`; `None` where the verb is not this program's.
@@ -55,16 +55,16 @@ pub fn arm(verb: &str) -> Option<Arm> {
 fn paced(rest: &[String]) -> Reply {
     let tree = top();
     let place = pace::Place {
-        common: l7r_text::layout::common_git_dir(&tree),
+        common: karo_text::layout::common_git_dir(&tree),
         tree,
         make: "make".into(),
     };
     pace::cli(rest, &place)
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

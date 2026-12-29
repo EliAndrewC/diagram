@@ -4,10 +4,10 @@
 // would have blocked a plan is filed as a task, and nothing is undone.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
 
-use l7r_gate_plan::plan::hand_fix;
-use l7r_gate_plan::plan::questions::should;
-use l7r_gate_plan::plan::rule::split;
-use l7r_lane_facts::watch_filing::Filing;
+use karo_gate_plan::plan::hand_fix;
+use karo_gate_plan::plan::questions::should;
+use karo_gate_plan::plan::rule::split;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::kept::{self, moved, ASKED, ENDED, HAND, IDLE, SUMS};
@@ -263,7 +263,7 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
             mark,
             title: format!("a landed change would have been stopped by a plan review: {note}"),
             note,
-            asks: "The fix has landed and stands. Read the verdict in l7r-hand-fixes/ of the git common directory, then what it found: an earlier attempt that fell short, or a rule that does not fit. Mend what follows from it.".to_owned(),
+            asks: "The fix has landed and stands. Read the verdict in karo-hand-fixes/ of the git common directory, then what it found: an earlier attempt that fell short, or a rule that does not fit. Mend what follows from it.".to_owned(),
             rule: split(found).map(|_| format!("changes {found}")).unwrap_or_default(),
             ..Filing::default()
         })?;

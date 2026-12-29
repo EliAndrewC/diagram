@@ -11,7 +11,7 @@
       "kind": "looks",
       "task": "F532.T20",
       "rule": "program_unstarted_said",
-      "past_cases": "none on record: the logs under /diagram/.git/l7r-events and /diagram/.git/l7r-lane, for the one program listed before, reviews-owed",
+      "past_cases": "none on record: the logs under /karo/.git/karo-events and /karo/.git/karo-lane, for the one program listed before, reviews-owed",
       "figures": {
         "works": {
           "by_hand": "the look's reader: git grep -n 'listed::start(\\|listed::each(' -- 'rust/*.rs', tests left out, each caller read for one that goes on as if passed where the answer is an error; 0 of 1 on 2026-12-28, above 0 is a miss",
@@ -19,7 +19,7 @@
           "ongoing": true
         },
         "unbroken": {
-          "by_hand": "the look's reader: lines that say a program of .settings/project/ failed or could not be started, or that one of its lists cannot be read or is missing, in the logs under /diagram/.git/l7r-events/ and the reports in /diagram/.git/l7r-reports/, those that tell of this rule's own tests left out; 0 on 2026-12-28, above 0 is a miss, minor",
+          "by_hand": "the look's reader: lines that say a program of .settings/project/ failed or could not be started, or that one of its lists cannot be read or is missing, in the logs under /karo/.git/karo-events/ and the reports in /karo/.git/karo-reports/, those that tell of this rule's own tests left out; 0 on 2026-12-28, above 0 is a miss, minor",
           "no_command": "the message is printed and counted nowhere"
         },
         "used": {
@@ -80,7 +80,7 @@
       "past_cases": "none on record: no program was listed in guards.toml before this",
       "figures": {
         "works": {
-          "by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open that name rust/maps/guards, those of the first hour after its landing left out; 0 on 2026-12-29, above 5 is a miss, minor while l7r-guard holds the same guards",
+          "by_hand": "the look's reader: entries of `make guard-log GUARD=listed SINCE=<the day before> FULL=1` with the event failed-open that name rust/maps/guards, those of the first hour after its landing left out; 0 on 2026-12-29, above 5 is a miss, minor while karo-guard holds the same guards",
           "no_command": "which program an entry names, and when its first build ended, is settled by reading them"
         },
         "unbroken": {
@@ -88,7 +88,7 @@
           "no_command": "an entry's event is read in its text"
         },
         "used": {
-          "by_hand": "the look's reader: whether ~/.cache/l7r-tools/side/l7r-maps-guards/l7r-maps-guards stands and runs, 1 or 0; 0 on 2026-12-29, still 0 an hour after the landing is a miss, minor",
+          "by_hand": "the look's reader: whether ~/.cache/l7r-tools/side/karo-maps-guards/karo-maps-guards stands and runs, 1 or 0; 0 on 2026-12-29, still 0 an hour after the landing is a miss, minor",
           "no_command": "a make target for one file's presence would be longer than the change"
         }
       }
@@ -111,7 +111,7 @@
           "before": 16.8
         },
         "used": {
-          "by_hand": "the look's reader: lines of .settings/project/guards.toml that start a program by scripts/gates/l7r-gate.sh project, counted; 0 on 2026-12-29, still 0 once F532.T63 has landed is a miss, minor",
+          "by_hand": "the look's reader: lines of .settings/project/guards.toml that start a program by scripts/gates/karo-gate.sh project, counted; 0 on 2026-12-29, still 0 once F532.T63 has landed is a miss, minor",
           "no_command": "a make target for the one count would be longer than the change"
         }
       }
@@ -127,7 +127,7 @@
           "no_command": "whether a report is the maps' own is settled by reading it"
         },
         "unbroken": {
-          "by_hand": "the look's reader: lines that open with measure, a report of .settings/project/measures.toml and a colon and say it could not be started or gave no answer, in the logs under /diagram/.git/l7r-events/ and /diagram/.git/l7r-lane/, those of this rule's own tests left out; 0 on 2026-12-28, above 0 is a miss",
+          "by_hand": "the look's reader: lines that open with measure, a report of .settings/project/measures.toml and a colon and say it could not be started or gave no answer, in the logs under /karo/.git/karo-events/ and /karo/.git/karo-lane/, those of this rule's own tests left out; 0 on 2026-12-28, above 0 is a miss",
           "no_command": "the message is printed and counted nowhere",
           "ongoing": true
         },
@@ -141,10 +141,10 @@
       "kind": "looks",
       "task": "F532.T86",
       "rule": "program_unstarted_said",
-      "past_cases": "one: 2026-12-29 in b9, `make task-add` given the usage of l7r-maps-tasks build 414302bf5f",
+      "past_cases": "one: 2026-12-29 in b9, `make task-add` given the usage of karo-maps-tasks build 414302bf5f",
       "figures": {
         "works": {
-          "by_hand": "the look's reader: tool results in session and builder transcripts holding `usage: l7r-maps-` from a make target's listed verb, or `does not know what it was asked`, those of this rule's own tests left out; 1 on 2026-12-29, above 0 is a miss",
+          "by_hand": "the look's reader: tool results in session and builder transcripts holding `usage: karo-maps-` from a make target's listed verb, or `does not know what it was asked`, those of this rule's own tests left out; 1 on 2026-12-29, above 0 is a miss",
           "no_command": "a refused call is printed to its caller and counted nowhere",
           "ongoing": true
         },

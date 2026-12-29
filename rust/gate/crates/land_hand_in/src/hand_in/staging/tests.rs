@@ -31,8 +31,8 @@ fn a_tree_git_cannot_read_is_the_error() {
 #[test]
 fn a_tree_read_again_holds_what_was_named_as_written_and_no_other_edit() {
     let (_dir, _root, tree) = super::super::tests::pool("staging-read");
-    let git = |args: &[&str]| l7r_gate_core::ci::fixtures::git(&tree, args);
-    let put = |path, text| l7r_gate_core::ci::fixtures::put(&tree, path, text);
+    let git = |args: &[&str]| karo_gate_core::ci::fixtures::git(&tree, args);
+    let put = |path, text| karo_gate_core::ci::fixtures::put(&tree, path, text);
     put("docs/work.md", "the work\n");
     let read = super::read(&tree).unwrap();
     assert_eq!(git(&["show", &format!("{read}:docs/work.md")]), "the work");
@@ -44,7 +44,7 @@ fn a_tree_read_again_holds_what_was_named_as_written_and_no_other_edit() {
     let names = git(&["diff", "--name-only", &read, &now]);
     assert_eq!(names, "docs/list.json");
     // read so, the tree is asked of git's store: the edit made since is not seen
-    let seen = || l7r_base::untracked::moved(&tree);
+    let seen = || karo_base::untracked::moved(&tree);
     assert_eq!(seen(), ["docs/work.md"]);
     assert!(super::super::by_reading(&tree, Some(&now), seen).is_empty());
     assert_eq!(

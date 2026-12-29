@@ -7,7 +7,7 @@
 # SubagentStart and SubagentStop the same agent_id) inside a throwaway clone with a `.tooling/feature.json`.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# feature 449 T012: the guard is Rust - the link `event-log-hooks.sh` beside this suite runs `l7r-guard --only event-log-hooks`
+# feature 449 T012: the guard is Rust - the link `event-log-hooks.sh` beside this suite runs `karo-guard --only event-log-hooks`
 HOOK="$HERE/event-log-hooks.sh"
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -21,7 +21,7 @@ CLONE="$T/clone"
 git init -q "$CLONE"
 mkdir -p "$CLONE/.tooling" "$CLONE/sub/dir"
 printf '{"feature_directory": "specs/open/features/999-a-feature"}\n' > "$CLONE/.tooling/feature.json"
-LOG="$CLONE/.git/l7r-events/999-a-feature.jsonl"
+LOG="$CLONE/.git/karo-events/999-a-feature.jsonl"
 
 fire() { # fire <json payload> -> the hook's exit code; its stdout+stderr to $T/out
   printf '%s' "$1" | "$HOOK" >"$T/out" 2>&1
@@ -45,7 +45,7 @@ rc=$?
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Bash","tool_use_id":"tu2","tool_input":{"command":"make test-file FILE=tests/x.py"}}'
 [ "$(field cat)" = tests ] && ok "make test-file is a test" || no "test file" "$(last)"
 # feature 451 T03 (D2): the category table - the old categorizer booked these three and the gate's own form "other tool"
-for c in "make static" "timeout 2400 make rust-test CRATE=rust/guard" "make hooks-test" "scripts/gates/l7r-gate.sh rust test --crate rust/guard"; do
+for c in "make static" "timeout 2400 make rust-test CRATE=rust/guard" "make hooks-test" "scripts/gates/karo-gate.sh rust test --crate rust/guard"; do
   fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Bash","tool_use_id":"tt","tool_input":{"command":"'"$c"'"}}'
   [ "$(field cat)" = tests ] && ok "$c is a test" || no "$c" "$(last)"
 done
@@ -78,14 +78,14 @@ jq -e 'has("reversal:/x/b.rs") | not' "$CLONE/.git/arbiter-owed.json" >/dev/null
 # --- an agent's dispatch, launch and return, and a prompt
 # Asserts HOOK_EVENTS_LOGGED.line_fields.
 # Asserts HOOK_EVENTS_LOGGED.event_a_line.
-fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu7","tool_input":{"subagent_type":"quote-check","prompt":"read /tmp/l7r-check/0100-quote-check/MANIFEST.md"}}'
-[ "$(field cat)" = "record check" ] && [ "$(field agent)" = quote-check ] && [ "$(field manifest)" = /tmp/l7r-check/0100-quote-check/MANIFEST.md ] \
+fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu7","tool_input":{"subagent_type":"quote-check","prompt":"read /tmp/karo-check/0100-quote-check/MANIFEST.md"}}'
+[ "$(field cat)" = "record check" ] && [ "$(field agent)" = quote-check ] && [ "$(field manifest)" = /tmp/karo-check/0100-quote-check/MANIFEST.md ] \
   && ok "a record check keeps its type and MANIFEST" || no "record check" "$(last)"
 fire '{"hook_event_name":"PostToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu7","tool_input":{"subagent_type":"quote-check","prompt":"p"},"tool_response":{"status":"async_launched","agentId":"ag1"},"duration_ms":40}'
 [ "$(field ev)" = PostToolUse ] && [ "$(field aid)" = ag1 ] && [ "$(field ms)" = 40 ] && ok "a launch pairs tool_use_id with the agent id" || no "launch pairing" "$(last)"
 fire '{"hook_event_name":"SubagentStop","session_id":"s1","cwd":"'"$CLONE"'","agent_type":"quote-check","agent_id":"ag1"}'
 [ "$(field ev)" = SubagentStop ] && [ "$(field aid)" = ag1 ] && [ "$(field cat)" = "record check" ] && ok "a return carries the same agent id" || no "return" "$(last)"
-fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu8","tool_input":{"subagent_type":"general-purpose","model":"opus","prompt":"triage /tmp/l7r-check/claims-triage/MANIFEST.md"}}'
+fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu8","tool_input":{"subagent_type":"general-purpose","model":"opus","prompt":"triage /tmp/karo-check/claims-triage/MANIFEST.md"}}'
 [ "$(field cat)" = "claims check" ] && ok "an ad-hoc claims triage is a claims check" || no "claims triage" "$(last)"
 fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"'"$CLONE"'","tool_name":"Agent","tool_use_id":"tu9","tool_input":{"subagent_type":"glyph-check","prompt":"p"}}'
 [ "$(field cat)" = "review check" ] && ok "glyph-check is a review check" || no "review check" "$(last)"
@@ -104,7 +104,7 @@ fire '{"hook_event_name":"PreToolUse","session_id":"s1","cwd":"/","tool_name":"B
 # Asserts HOOK_EVENTS_LOGGED.own_task_filed.
 rm -f "$CLONE/.tooling/feature.json"
 fire '{"hook_event_name":"Stop","session_id":"s1","cwd":"'"$CLONE"'"}'
-[ -s "$CLONE/.git/l7r-events/_unassigned.jsonl" ] && ok "no active feature: the unassigned log" || no "unassigned"
+[ -s "$CLONE/.git/karo-events/_unassigned.jsonl" ] && ok "no active feature: the unassigned log" || no "unassigned"
 
 echo
 echo "event-log-hooks: $PASS passed, $FAIL failed"

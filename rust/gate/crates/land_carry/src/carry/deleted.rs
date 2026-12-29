@@ -95,12 +95,12 @@ fn words(text: &str) -> Vec<&str> {
 }
 
 // Whether two words are the same kind of path, one re-pathed as the other: a Rust path from this project's crates (`crate`, `self`,
-// `super` or an `l7r_` crate) to an item of one name, or a file path of one top directory and one extension. `u32::MAX` and
+// `super` or an `karo_` crate) to an item of one name, or a file path of one top directory and one extension. `u32::MAX` and
 // `u64::MAX` are neither, nor are the paths of two items with different names.
 fn same_kind(a: &str, b: &str) -> bool {
     let item = |w: &str| {
         let (root, rest) = w.split_once("::")?;
-        let ours = ["crate", "self", "super"].contains(&root) || root.starts_with("l7r_");
+        let ours = ["crate", "self", "super"].contains(&root) || root.starts_with("karo_");
         ours.then(|| rest.rsplit("::").next().unwrap_or(rest).to_owned())
     };
     let file = |w: &str| {

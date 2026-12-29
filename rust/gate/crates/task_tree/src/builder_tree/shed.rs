@@ -1,6 +1,6 @@
 // The free trees past the pool's count are dropped by the tool. Their build caches are large, and the cache's own sweep cannot be
 // counted on to free them, since it takes a profile only once idle for hours: a batch could stop at the disk floor
-// (`L7R_DISK_FLOOR_GB`) with tens of gigabytes held by trees nobody uses.
+// (`KARO_DISK_FLOOR_GB`) with tens of gigabytes held by trees nobody uses.
 //
 // This runs as a tree comes free ([`super::release`]: a hand-in's, a landing's or a hand release), and before a lane or tier
 // runner stops at the floor ([`for_floor`], from the lane_batch crate's `run/disk_floor.rs`), which then asks the floor again.
@@ -22,8 +22,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::builds_outside::real;
-use l7r_text::builder_pool::{self, Tree};
+use karo_lane_facts::builds_outside::real;
+use karo_text::builder_pool::{self, Tree};
 
 use super::base::DEVELOP;
 use super::occupied::cwd_in;
@@ -98,7 +98,7 @@ pub(super) fn shed(p: &Pool, env: &Env) -> (String, Vec<PathBuf>) {
 #[must_use]
 pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf> {
     let set = |k: &str| var(k).filter(|v| !v.is_empty());
-    let cache = set("L7R_BUILDER_CACHE")
+    let cache = set("KARO_BUILDER_CACHE")
         .map(PathBuf::from)
         .or_else(|| Some(PathBuf::from(set("HOME")?).join(".cache/l7r-cargo-target")));
     let (Some(cache), Ok(p)) = (cache, pool(at)) else {
@@ -107,8 +107,8 @@ pub fn for_floor(at: &Path, var: &dyn Fn(&str) -> Option<String>) -> Vec<PathBuf
     let env = Env {
         cache,
         cap: builder_pool::cap(
-            l7r_lane::tiers::builders_at(at),
-            l7r_lane::tiers::tree_spare_at(at),
+            karo_lane::tiers::builders_at(at),
+            karo_lane::tiers::tree_spare_at(at),
         ),
         ..Env::at(at)
     };

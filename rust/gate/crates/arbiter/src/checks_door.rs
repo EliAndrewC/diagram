@@ -1,6 +1,6 @@
-// `l7r-gate checks-close`: what `make check-closed` runs.
+// `karo-gate checks-close`: what `make check-closed` runs.
 
-use l7r_check_rounds::checks::handle;
+use karo_check_rounds::checks::handle;
 
 use crate::Reply;
 
@@ -17,7 +17,7 @@ fn close_in(root: &std::path::Path, args: &[String]) -> Reply {
     if !matches!(args.len(), 2 | 3) {
         return Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-gate checks-close <subject> <reason> [agent]\n".to_owned(),
+            stderr: "usage: karo-gate checks-close <subject> <reason> [agent]\n".to_owned(),
             code: 2,
         };
     }
@@ -25,7 +25,7 @@ fn close_in(root: &std::path::Path, args: &[String]) -> Reply {
         root,
         &args[0],
         &args[1],
-        l7r_os::iso::now(),
+        karo_os::iso::now(),
         args.get(2).map_or("", String::as_str),
     );
     Reply {

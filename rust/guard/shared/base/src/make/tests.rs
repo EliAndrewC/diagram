@@ -95,10 +95,10 @@ fn quick_beside_done_becomes_doc_checks() {
 }
 
 // Each case through the one detector ([`invoked`]) and its set ([`targets`]); the event log's `make_target` is held to the same
-// cases by its own crate (`l7r_event_log`).
+// cases by its own crate (`karo_event_log`).
 #[test]
 fn t02_every_form_yields_its_targets_through_every_reader() {
-    for (cmd, want) in l7r_os::testkit::T02_CASES {
+    for (cmd, want) in karo_os::testkit::T02_CASES {
         assert_eq!(invoked(cmd), want, "{cmd}");
         assert_eq!(targets(cmd), set(want), "{cmd}");
     }
@@ -117,19 +117,19 @@ fn proc(dir: &std::path::Path, pid: u32, parent: u32, comm: &str, cmdline: &[&st
 // The run a Phase line names is the outermost make's first goal.
 #[test]
 fn the_run_is_the_outermost_make_s_first_goal() {
-    let d = l7r_os::tempdir::TempDir::new("make-proc");
+    let d = karo_os::tempdir::TempDir::new("make-proc");
     let p = d.path();
     proc(p, 40, 1, "bash", &["bash"]);
     let outer_make = ["make", "land-batch", "F=451", "NOTE=two words", "T=T1"];
     proc(p, 30, 40, "make", &outer_make);
     proc(p, 20, 30, "make", &["make", "-C", "x", "inner"]);
-    proc(p, 10, 20, "l7r-gate", &["l7r-gate", "land"]);
+    proc(p, 10, 20, "karo-gate", &["karo-gate", "land"]);
     let outer = super::outermost_goal(p, 10);
     assert_eq!(outer.as_deref(), Some("land-batch"));
     // a goal-less make, no make at all, no such process
     proc(p, 31, 40, "make", &["make", "F=451"]);
-    proc(p, 11, 31, "l7r-gate", &["l7r-gate", "land"]);
-    proc(p, 12, 40, "l7r-gate", &["l7r-gate", "land"]);
+    proc(p, 11, 31, "karo-gate", &["karo-gate", "land"]);
+    proc(p, 12, 40, "karo-gate", &["karo-gate", "land"]);
     let none = [11, 12, 99].map(|pid| super::outermost_goal(p, pid));
     assert_eq!(none, [None, None, None]);
     // a make with no goal is a run all the same
@@ -146,11 +146,11 @@ fn a_process_s_own_run_is_kept_and_answers_for_no_other_place() {
     for _ in 0..2 {
         assert_eq!(super::outermost_goal(real, own), read);
     }
-    let d = l7r_os::tempdir::TempDir::new("make-proc-own");
+    let d = karo_os::tempdir::TempDir::new("make-proc-own");
     let p = d.path();
     let make = own + 1;
     proc(p, make, 1, "make", &["make", "of-this-place"]);
-    proc(p, own, make, "l7r-gate", &["l7r-gate"]);
+    proc(p, own, make, "karo-gate", &["karo-gate"]);
     let other = super::outermost_goal(p, own);
     assert_eq!(other.as_deref(), Some("of-this-place"));
 }
@@ -210,7 +210,7 @@ fn make_is_read_however_it_is_spelled() {
         "command -V make static",
         "X=/opt/make static",
         "X=/opt/timeout 5 make static",
-        "X=/opt/l7r-gate.sh rust test",
+        "X=/opt/karo-gate.sh rust test",
         "ls /usr/bin/env make static",
     ] {
         assert_eq!(invoked(cmd), Vec::<String>::new(), "{cmd}");
@@ -245,8 +245,8 @@ fn time_with_its_options_runs_the_make_after_it() {
 // lookahead in it, the call's was 141 engines and five times the instructions of a hook's reading of a make command.
 #[test]
 fn the_command_position_is_built_as_one_engine() {
-    assert!(l7r_text::regex::whole(super::POS));
-    assert!(l7r_text::regex::whole(super::CALL.as_str()));
+    assert!(karo_text::regex::whole(super::POS));
+    assert!(karo_text::regex::whole(super::CALL.as_str()));
 }
 
 // time's options are told apart letter by letter: `-f`, `-o`, `--format` and `--output` take the next word as their value, which is
@@ -322,7 +322,7 @@ fn every_call_of_a_goal_gives_its_value() {
         ("FROM=a make apply-edits FROM=b FROM=c", vec!["c"]),
         ("bash -c 'make apply-edits FROM=a'", vec!["a"]),
         (
-            "scripts/gates/l7r-gate.sh rust test; make apply-edits FROM=a",
+            "scripts/gates/karo-gate.sh rust test; make apply-edits FROM=a",
             vec!["a"],
         ),
     ] {
@@ -355,10 +355,10 @@ fn a_mention_or_another_goal_gives_no_value() {
 fn a_value_after_many_makes_is_read_without_trying_each() {
     let cmd = format!("{}; make apply-edits MANY=r.md", "make x ".repeat(1_000));
     assert_eq!(values(&cmd, "apply-edits", "MANY"), ["r.md"]);
-    let built = l7r_text::regex::BUILT.lock().unwrap().clone();
+    let built = karo_text::regex::BUILT.lock().unwrap().clone();
     let own: Vec<_> = built.iter().filter(|p| p.contains("MANY=")).collect();
-    assert!(!own.is_empty() && own.iter().all(|p| l7r_text::regex::whole(p)));
-    assert!(l7r_text::regex::whole(super::CALL.as_str()));
+    assert!(!own.is_empty() && own.iter().all(|p| karo_text::regex::whole(p)));
+    assert!(karo_text::regex::whole(super::CALL.as_str()));
 }
 
 // A dry run runs no target for real, wherever its flag stands, and frees no real run beside it; a flag's own argument that holds an `n`
@@ -382,7 +382,7 @@ fn a_dry_run_is_told_from_a_real_one() {
         ("make -f new.mk -s static", vec!["static"]),
         ("make --no-print-directory static", vec!["static"]),
         ("nice -n 5 make static", vec!["static"]),
-        ("make -n static; l7r-gate.sh rust test", vec!["rust-test"]),
+        ("make -n static; karo-gate.sh rust test", vec!["rust-test"]),
     ] {
         assert_eq!(invoked_for_real(cmd), real, "{cmd}");
     }

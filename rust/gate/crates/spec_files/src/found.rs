@@ -1,18 +1,18 @@
 // A FEATURE'S FINDINGS, `found.jsonl` in its folder: what a check found and did not mend, each row `open` until it is filed as a task or
-// settled with a reason. `make found-list` and `make found-close` (`l7r-gate record found list|close`).
+// settled with a reason. `make found-list` and `make found-close` (`karo-gate record found list|close`).
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::{first_chars, flag, reply};
-use l7r_gate_core::Reply;
+use karo_gate_core::record::{first_chars, flag, reply};
+use karo_gate_core::Reply;
 use serde_json::{json, Value};
 
 fn now_utc() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -141,7 +141,7 @@ pub fn cli(args: &[String]) -> Reply {
         flag(args, "--feature"),
     );
     if !matches!(verb, "list" | "close") || feature.is_empty() {
-        return reply(String::new(), "usage: l7r-gate record found list|close --feature <dir> [--rows 3,7] [--task T61] [--why \"...\"]\n".to_owned(), 2);
+        return reply(String::new(), "usage: karo-gate record found list|close --feature <dir> [--rows 3,7] [--task T61] [--why \"...\"]\n".to_owned(), 2);
     }
     let path = Path::new(feature).join("found.jsonl");
     let text = std::fs::read_to_string(&path).unwrap_or_default();
@@ -188,7 +188,7 @@ pub fn cli(args: &[String]) -> Reply {
     };
     let body: String = rows
         .iter()
-        .map(|r| l7r_gate_core::logs::one_line_utf8(r) + "\n")
+        .map(|r| karo_gate_core::logs::one_line_utf8(r) + "\n")
         .collect();
     if let Err(why) = std::fs::write(&path, body) {
         return reply(String::new(), format!("found: {why}\n"), 1);

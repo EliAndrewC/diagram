@@ -139,7 +139,7 @@ const SCRIPT: &[Step] = &[
     Git("grep -h -F -e nowhere-said side -- near.md"),
     Git("grep -l -F -e keep nowhere -- deep"),
     Git("grep -l -F -e keep -- deep"),
-    Git("update-ref refs/l7r/bad..name HEAD"),
+    Git("update-ref refs/karo/bad..name HEAD"),
     // a swap: lost, made, and one for a ref that must not stand
     Git("update-ref refs/heads/x HEAD side"),
     Git("update-ref refs/heads/x HEAD 0000000000000000000000000000000000000000"),

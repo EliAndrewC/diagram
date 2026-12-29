@@ -299,7 +299,7 @@ fn a_malformed_item_is_refused_in_the_python_s_words() {
 
 #[test]
 fn the_declaration_is_read_from_the_tree() {
-    let dir = l7r_gate_core::checks::scratch("building-maps-types");
+    let dir = karo_gate_core::checks::scratch("building-maps-types");
     let root = dir.path();
     let e = load_types(root).unwrap_err();
     assert_eq!(e.kind, "FileNotFoundError");
@@ -334,8 +334,8 @@ fn the_declaration_is_read_from_the_tree() {
 }
 
 // A scratch tree holding every kind's modal file, minimal (the registry's testkit), and the page text its package reads.
-pub(crate) fn kinds_tree(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_gate_core::checks::scratch(tag);
+pub(crate) fn kinds_tree(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_gate_core::checks::scratch(tag);
     l7r_gate_registry::testkit::modals(dir.path(), "research/questions/x.html");
     let assets = dir.path().join("map-data/interactive/assets");
     std::fs::write(assets.join("page-text.json"), "{}").unwrap();

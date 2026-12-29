@@ -25,7 +25,7 @@ pub(super) fn based(tag: &str) -> (TempDir, Held<World>) {
 fn marked(root: &Path, world: Held<World>) -> Held<World> {
     std::fs::write(
         root.join("rust/b/Cargo.toml"),
-        "[package]\nname = \"b\"\n\n[package.metadata.l7r]\nreads = [\"scripts/\"]\n\n[dependencies]\na = { path = \"../a\" }\n",
+        "[package]\nname = \"b\"\n\n[package.metadata.karo]\nreads = [\"scripts/\"]\n\n[dependencies]\na = { path = \"../a\" }\n",
     )
     .unwrap();
     std::fs::create_dir_all(root.join("scripts")).unwrap();

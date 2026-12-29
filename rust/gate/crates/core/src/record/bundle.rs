@@ -1,5 +1,5 @@
 // What the check bundles are built with. A bundle is the files one check agent reads, copied out of the repository with a manifest
-// that names each copy's origin; `l7r-gate record check-bundle` and `record modal-bundle` make them, and refuse one for a check
+// that names each copy's origin; `karo-gate record check-bundle` and `record modal-bundle` make them, and refuse one for a check
 // that nothing owes. Here are the run's output, and the text, path and pattern helpers the bundles and the record's other tools
 // share.
 //
@@ -13,7 +13,7 @@ use crate::record::repo::{fail, Fail};
 use crate::Reply;
 
 // Where a bundle goes by default: outside the repository, so that no `CLAUDE.md` sits above it for the agent to load.
-const DEFAULT_ROOT: &str = "/tmp/l7r-check";
+const DEFAULT_ROOT: &str = "/tmp/karo-check";
 
 // [`DEFAULT_ROOT`]; for a test, its process's own shared directory (`beside_binary`), so that a test of the default never writes among a
 // session's real bundles. `make rust-test` removes it with the rest of the run's temp directory.
@@ -23,7 +23,7 @@ pub fn default_root() -> PathBuf {
         return PathBuf::from(DEFAULT_ROOT);
     }
     static ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
-    ROOT.get_or_init(|| l7r_os::tempdir::beside_binary("l7r-check-tests"))
+    ROOT.get_or_init(|| karo_os::tempdir::beside_binary("karo-check-tests"))
         .clone()
 }
 pub const MANIFEST: &str = "MANIFEST.md";
@@ -247,17 +247,17 @@ pub fn hit(pattern: &fancy_regex::Regex, text: &str) -> bool {
 }
 
 // Today's date as `YYYY-MM-DD`, in the local zone: `date(1)` is asked because the standard library knows no time zone,
-// through `l7r_os::spawn`, so that a test can say the day.
+// through `karo_os::spawn`, so that a test can say the day.
 #[must_use]
 pub fn today() -> String {
-    let done = l7r_os::spawn::output(std::process::Command::new("date").arg("+%F"));
+    let done = karo_os::spawn::output(std::process::Command::new("date").arg("+%F"));
     done.map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default()
 }
 
 // `text` without the whitespace, as Python counts it, at its end.
 pub fn rstrip(text: &str) -> &str {
-    text.trim_end_matches(l7r_text::py_text::is_space)
+    text.trim_end_matches(karo_text::py_text::is_space)
 }
 
 // The first `n` characters of `text`, never cut inside one.
@@ -268,11 +268,11 @@ pub fn head(text: &str, n: usize) -> &str {
 
 // A JSON value as Python's `str()` prints it. The one copy is in the guards' base crate, where the guards' event-log reader, which
 // names an edit's path by it, can reach it too; no guard can reach this crate.
-pub use l7r_text::pyjson::py_str;
+pub use karo_text::pyjson::py_str;
 
 // A string as Python's `repr` prints it. The one copy is in the guards' base crate too, for the review ledger's lint, which names a
 // cell by it.
-pub use l7r_text::py_text::repr as py_repr;
+pub use karo_text::py_text::repr as py_repr;
 
 // Writes `text` at `dest`, its directory made first.
 pub fn write(dest: &Path, text: &str) -> Result<(), Fail> {
@@ -308,7 +308,7 @@ pub fn remove_tree(path: &Path) -> Result<(), Fail> {
 pub fn usage(verb: &str, complaint: &str) -> Reply {
     Reply {
         stdout: String::new(),
-        stderr: format!("usage: l7r-gate record {verb}: {complaint}\n"),
+        stderr: format!("usage: karo-gate record {verb}: {complaint}\n"),
         code: 2,
     }
 }

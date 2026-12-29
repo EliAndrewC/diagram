@@ -51,8 +51,8 @@ use std::time::{Duration, Instant, SystemTime};
 
 use super::seam::drive;
 use super::{change_of, fixup, HandIn, Lane};
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_text::layout::log_path_in;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_text::layout::log_path_in;
 
 mod root;
 mod step;
@@ -62,17 +62,17 @@ use crate::place::Place;
 use step::{Desc, Do, Held, Outcome, What};
 
 // The environment's knob for the seconds between two readings of a running gate.
-pub const KNOB: &str = "L7R_LANE_STREAM_S";
+pub const KNOB: &str = "KARO_LANE_STREAM_S";
 // Its default, a guess: lint and format answer in seconds, and a reading costs one read of the attempt and one of the feature's
 // event log.
 pub const EVERY_S: f64 = 5.0;
 // The environment's knob for the seconds that a later red's wake is held for another red to join it.
-pub const WAKE_KNOB: &str = "L7R_APPEND_WAKE_S";
+pub const WAKE_KNOB: &str = "KARO_APPEND_WAKE_S";
 // Its default, a guess (`docs/process/audits/lane-append-wake.md`): the sixteen wakes that one shared crate's error gave came 5 to
 // 70 s apart, so 90 s holds such a run as one. The cost is up to that long before a builder at work hears of the first red held.
 pub const WAKE_S: f64 = 90.0;
 // The environment's knob for the seconds between two readings of `origin/main` while a gate runs beside an owed review.
-pub const MAIN_KNOB: &str = "L7R_LANE_MAIN_S";
+pub const MAIN_KNOB: &str = "KARO_LANE_MAIN_S";
 // Its default, a guess: a reading is one `git fetch` of main and one `git log` over the batch's changes, about a second, and the
 // gates that main was seen to overtake ran on for 2 to 11 minutes, so 30 s saves nearly all of that.
 pub const MAIN_S: f64 = 30.0;
@@ -198,7 +198,7 @@ pub fn overtaken(l: &Lane, todo: &[&HandIn], fetch: Option<&Path>) -> bool {
         let _ = super::git(tree, &["fetch", "-q", "origin", "main"]);
     }
     let commits: Vec<String> = todo.iter().map(|h| h.commit.clone()).collect();
-    let held = l7r_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &commits);
+    let held = karo_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &commits);
     step::takes_all(&commits, &held)
 }
 
@@ -299,7 +299,7 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
         return Ok(false);
     }
     let at = w.attempt.to_string_lossy();
-    let side = w.beside || l7r_lane::tiers::runner_dispatches(l.common);
+    let side = w.beside || karo_lane::tiers::runner_dispatches(l.common);
     fixup::early(
         l,
         (w.id, w.tree),

@@ -5,10 +5,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::mode_for;
-use l7r_hooks::protocol::Event;
+use karo_hooks::protocol::Event;
 
-fn world(tag: &str, guard: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-regate-{tag}"));
+fn world(tag: &str, guard: &str) -> karo_os::tempdir::Held<PathBuf> {
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-regate-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     std::fs::create_dir_all(d.join("scripts/hooks")).unwrap();
     std::fs::write(d.join("scripts/hooks/record-edit-hooks.sh"), guard).unwrap();

@@ -27,7 +27,7 @@ Which copy a call runs is `HOOK_AND_GUARD_BRANCH`'s to say; this is when one is 
 - `refresh_gives_way`: a refresh of develop's tools ends at its next crate where it keeps a lane runner waiting, or where develop has moved to
   other tool sources; the second, once in a row.
 - `suite_waits_no_compile`: a shell hook suite runs a kept build, and stamps no green where that is other code than the tree's.
-  `L7R_SUITE_BUILD=own` before the command builds the tree's own, for a suite that must judge this tree's code now, where a
+  `KARO_SUITE_BUILD=own` before the command builds the tree's own, for a suite that must judge this tree's code now, where a
   builder's task changed that tool.
 
 **Escape**: `OWN_BUILD_OK="<reason>"` before the command opens `unchanged_tool_not_built`. The other rules refuse nothing.

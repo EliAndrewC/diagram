@@ -2,7 +2,7 @@
 // `make archive-split F=<feature>`, and never "merge it by hand": a hand merge of an archive renumbers its parts and can leave an
 // `index.json` that is not JSON.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::archive_stop::feature;

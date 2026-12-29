@@ -9,7 +9,7 @@ nothing.
   whether it does, and only a new one is refused.
   **A few rare forms are not read**: `git send-pack`, `git fast-import`, `git subtree split -b` and `gh pr checkout`.
 - **`task_branch_by_handout`: a rule of its own, for its own instruction.** A builder's work stands on `task/<feature>-<tasks>`
-  from the handout to the landing, so these branches exist, and are the tool's. The handout runs git inside `l7r-gate`, where no Bash hook
+  from the handout to the landing, so these branches exist, and are the tool's. The handout runs git inside `karo-gate`, where no Bash hook
   sees it, so whatever the guard sees was typed by hand. It is read by the same reader as any other branch, but a `task/` name written
   by a `git update-ref`, a fetch or a local push is refused where the branch stands too.
   A hand push of one to GitHub passes by choice (`history.md` has the reason).

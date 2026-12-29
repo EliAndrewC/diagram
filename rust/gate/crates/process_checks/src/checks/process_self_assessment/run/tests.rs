@@ -50,7 +50,7 @@ fn ident(root: &Path) {
         ("history.md", "- 2026-12-07: written.\n"),
         (
             "ident.json",
-            r#"{"label": "MEASURED", "values": [{"name": "L7R_BUILDERS", "value": 777, "date": "2026-12-01", "measurement": 1, "at": "Makefile:L7R_BUILDERS"}], "triggers": [{"kind": "event", "case": "the first case"}], "enforcement": {"none": "none yet"}, "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}]}"#,
+            r#"{"label": "MEASURED", "values": [{"name": "KARO_BUILDERS", "value": 777, "date": "2026-12-01", "measurement": 1, "at": "Makefile:KARO_BUILDERS"}], "triggers": [{"kind": "event", "case": "the first case"}], "enforcement": {"none": "none yet"}, "self_assessment": [{"kind": "checklist", "what": "self-assessment.md"}]}"#,
         ),
         (
             "measurements.jsonl",
@@ -88,7 +88,7 @@ fn holds(dir: &Path, needle: &str) -> bool {
 }
 
 // A started run with the author's copy filled and committed.
-fn authored(tag: &str) -> l7r_os::tempdir::TempDir {
+fn authored(tag: &str) -> karo_os::tempdir::TempDir {
     let root = held(tag);
     ident(&root);
     start(&root, "SOME_RULE", "2026-12-07").unwrap();
@@ -335,7 +335,7 @@ fn the_command_line_runs_a_fixture_from_start_to_close() {
     commit(&root);
     let measurer = cli(&args(&["--bundle", "SOME_RULE", "measurer", &at]));
     assert_eq!(measurer.code, 0, "{}", measurer.stderr);
-    let kept = root.join(".git/l7r-self-assessment/SOME_RULE-2026-12-07-measurer/bundle.md");
+    let kept = root.join(".git/karo-self-assessment/SOME_RULE-2026-12-07-measurer/bundle.md");
     has(&measurer.stdout, &kept.display().to_string());
     assert!(std::fs::read_to_string(&kept)
         .unwrap()
@@ -468,7 +468,7 @@ fn a_bundle_or_a_run_that_cannot_be_written_is_refused() {
 }
 
 // `authored`, the measurer's figures written and the assessor's bundle taken, its record committed.
-fn assessed(tag: &str) -> l7r_os::tempdir::TempDir {
+fn assessed(tag: &str) -> karo_os::tempdir::TempDir {
     let root = authored(tag);
     put(&root, &format!("{RUN}/figures.md"), "- 5 of 6\n");
     bundle(

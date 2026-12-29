@@ -16,14 +16,14 @@ trap 'pkill -P $$ 2>/dev/null; rm -rf "$D"' EXIT
 H="$D/h"; mkdir -p "$H/w" "$H/g" "$H/tmp" "$H/tmp2"
 cp "$(dirname "$P")/hookrun.sh" "$H/"
 printf '#!/bin/sh\nexit 0\n' > "$H/ok.sh"; printf '#!/bin/sh\nsleep 1\n' > "$H/slow.sh"; chmod +x "$H/ok.sh" "$H/slow.sh"
-mkdir -p "$H/tmp/l7r-hooks-suite-x-p99999991.abc/in" "$H/tmp/l7r-hooks-suite-x-p$$.abc" "$H/tmp/l7r-hooks-suite-x.abc" \
-  "$H/tmp/l7r-hooks-suite-x-p99999992.abc"
-touch -d '4 hours ago' "$H/tmp/l7r-hooks-suite-x-p99999991.abc" "$H/tmp/l7r-hooks-suite-x-p$$.abc" "$H/tmp/l7r-hooks-suite-x.abc"
+mkdir -p "$H/tmp/karo-hooks-suite-x-p99999991.abc/in" "$H/tmp/karo-hooks-suite-x-p$$.abc" "$H/tmp/karo-hooks-suite-x.abc" \
+  "$H/tmp/karo-hooks-suite-x-p99999992.abc"
+touch -d '4 hours ago' "$H/tmp/karo-hooks-suite-x-p99999991.abc" "$H/tmp/karo-hooks-suite-x-p$$.abc" "$H/tmp/karo-hooks-suite-x.abc"
 TMPDIR="$H/tmp" bash "$H/hookrun.sh" "$H/w" "$H/g" ok ok.sh sha
-check "a gone runner's directory goes with the next run" '[ ! -e "$H/tmp/l7r-hooks-suite-x-p99999991.abc" ]'
-check "a gone runner's directory changed within three hours stays" '[ -d "$H/tmp/l7r-hooks-suite-x-p99999992.abc" ]'
-check "a live runner's directory stays" '[ -d "$H/tmp/l7r-hooks-suite-x-p$$.abc" ]'
-check "a directory of the form before T101 stays" '[ -d "$H/tmp/l7r-hooks-suite-x.abc" ]'
+check "a gone runner's directory goes with the next run" '[ ! -e "$H/tmp/karo-hooks-suite-x-p99999991.abc" ]'
+check "a gone runner's directory changed within three hours stays" '[ -d "$H/tmp/karo-hooks-suite-x-p99999992.abc" ]'
+check "a live runner's directory stays" '[ -d "$H/tmp/karo-hooks-suite-x-p$$.abc" ]'
+check "a directory of the form before T101 stays" '[ -d "$H/tmp/karo-hooks-suite-x.abc" ]'
 check "the run removes its own" '[ "$(ls -A "$H/tmp" | wc -l)" -eq 3 ] && [ "$(cat "$H/w/ok.rc")" = ok ]'
 # feature 451 T153: each suite leaves its span and exit, `<t0> <t1> <rc>`, for make hooks-test's one Phase-writer call
 check "a suite leaves its span for the Phase line" 'read -r a b c < "$H/w/ok.span" && [ "$c" = 0 ] && awk -v a="$a" -v b="$b" "BEGIN { exit !(b >= a && a > 1e9) }"'
@@ -34,19 +34,19 @@ kill -TERM "$pid"; wait "$pid"
 check "a TERM of the runner leaves nothing" '[ -z "$(ls -A "$H/tmp2")" ]'
 # feature 451 T372: make hooks-test sweeps ONCE a run, before its fan-out (`--sweep`), and its jobs (`--swept`) list no temp directory -
 # the glob read all of /tmp before every suite, 16.5 ms each for 4,051 suite runs a day; a job run without `--swept` sweeps as above
-mkdir -p "$H/tmp3/l7r-hooks-suite-x-p99999991.abc/in" "$H/tmp3/l7r-hooks-suite-x-p$$.abc" "$H/tmp3/l7r-hooks-suite-x.abc" \
-  "$H/tmp3/l7r-hooks-suite-x-p99999992.abc"
-touch -d '4 hours ago' "$H/tmp3/l7r-hooks-suite-x-p99999991.abc" "$H/tmp3/l7r-hooks-suite-x-p$$.abc" "$H/tmp3/l7r-hooks-suite-x.abc"
+mkdir -p "$H/tmp3/karo-hooks-suite-x-p99999991.abc/in" "$H/tmp3/karo-hooks-suite-x-p$$.abc" "$H/tmp3/karo-hooks-suite-x.abc" \
+  "$H/tmp3/karo-hooks-suite-x-p99999992.abc"
+touch -d '4 hours ago' "$H/tmp3/karo-hooks-suite-x-p99999991.abc" "$H/tmp3/karo-hooks-suite-x-p$$.abc" "$H/tmp3/karo-hooks-suite-x.abc"
 rm -f "$H/w/ok.rc"
 TMPDIR="$H/tmp3" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ok ok.sh sha
 check "a job of a swept run runs its suite" '[ "$(cat "$H/w/ok.rc" 2>/dev/null)" = ok ]'
-check "a job of a swept run sweeps nothing: a gone runner's directory stays, its own goes" '[ -d "$H/tmp3/l7r-hooks-suite-x-p99999991.abc" ] && [ "$(ls -A "$H/tmp3" | wc -l)" -eq 4 ]'
+check "a job of a swept run sweeps nothing: a gone runner's directory stays, its own goes" '[ -d "$H/tmp3/karo-hooks-suite-x-p99999991.abc" ] && [ "$(ls -A "$H/tmp3" | wc -l)" -eq 4 ]'
 TMPDIR="$H/tmp3" bash "$H/hookrun.sh" --sweep; swept=$?
-check "the run's one sweep removes a gone runner's directory" '[ "$swept" -eq 0 ] && [ ! -e "$H/tmp3/l7r-hooks-suite-x-p99999991.abc" ]'
-check "the run's one sweep keeps a recent one, a live runner's and the form before T101" '[ -d "$H/tmp3/l7r-hooks-suite-x-p99999992.abc" ] && [ -d "$H/tmp3/l7r-hooks-suite-x-p$$.abc" ] && [ -d "$H/tmp3/l7r-hooks-suite-x.abc" ] && [ "$(ls -A "$H/tmp3" | wc -l)" -eq 3 ]'
+check "the run's one sweep removes a gone runner's directory" '[ "$swept" -eq 0 ] && [ ! -e "$H/tmp3/karo-hooks-suite-x-p99999991.abc" ]'
+check "the run's one sweep keeps a recent one, a live runner's and the form before T101" '[ -d "$H/tmp3/karo-hooks-suite-x-p99999992.abc" ] && [ -d "$H/tmp3/karo-hooks-suite-x-p$$.abc" ] && [ -d "$H/tmp3/karo-hooks-suite-x.abc" ] && [ "$(ls -A "$H/tmp3" | wc -l)" -eq 3 ]'
 check "make hooks-test sweeps once, before its fan-out, and tells its jobs" 'grep -q "hookrun.sh\" --sweep \"\$\$gitdir\"; .*xargs .*hookrun.sh\" --swept \"\$\$work\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
-# feature 451 T414: A FAILED SUITE'S WHOLE LOG IS KEPT under the common git directory, `l7r-hooks-failed/<utc>-<job>-p<pid>.log`, and
+# feature 451 T414: A FAILED SUITE'S WHOLE LOG IS KEPT under the common git directory, `karo-hooks-failed/<utc>-<job>-p<pid>.log`, and
 # its name (relative to that directory) is left in `<job>.kept` for the FAIL line and the event line; a green suite keeps none. The red
 # state-sync run of 2026-11-26 18:27 UTC left an event line and nothing else: its log was in the run's mktemp directory, then removed.
 K="$D/keep"; mkdir -p "$K/w" "$K/g" "$K/tmp"
@@ -56,19 +56,19 @@ printf '#!/bin/sh\necho "shard two FAILED"\nexit 1\n' > "$K/test-sx.2.sh"; chmod
 krun() { env -u HOOKS_SHIM TMPDIR="$K/tmp" bash "$K/hookrun.sh" "$@"; }
 krun --swept "$K/w" "$K/g" red red.sh sha
 kept=$(cat "$K/w/red.kept" 2>/dev/null)
-check "a red suite's job names its kept log" 'case $kept in l7r-hooks-failed/[0-9]*T[0-9]*Z-red-p[0-9]*.log) true ;; *) false ;; esac'
+check "a red suite's job names its kept log" 'case $kept in karo-hooks-failed/[0-9]*T[0-9]*Z-red-p[0-9]*.log) true ;; *) false ;; esac'
 check "the kept log is the suite's whole log" '[ -f "$K/g/$kept" ] && cmp -s "$K/g/$kept" "$K/w/red.log" && grep -q "case 7: the state-sync case FAILED" "$K/g/$kept"'
 krun --swept "$K/w" "$K/g" green green.sh sha
-check "a green suite keeps no log and names none" '[ ! -e "$K/w/green.kept" ] && [ "$(ls "$K/g/l7r-hooks-failed" | wc -l)" -eq 1 ]'
+check "a green suite keeps no log and names none" '[ ! -e "$K/w/green.kept" ] && [ "$(ls "$K/g/karo-hooks-failed" | wc -l)" -eq 1 ]'
 krun --swept "$K/w" "$K/g" sx test-sx.2.sh sha
-check "a red shard's log is kept under its own job" 'case $(cat "$K/w/sx.2.kept" 2>/dev/null) in l7r-hooks-failed/*-sx.2-p[0-9]*.log) grep -q "shard two FAILED" "$K/g/$(cat "$K/w/sx.2.kept")" ;; *) false ;; esac'
-check "no part file is left beside the kept logs" '[ -z "$(ls -A "$K/g/l7r-hooks-failed" | grep -v "\.log$")" ]'
+check "a red shard's log is kept under its own job" 'case $(cat "$K/w/sx.2.kept" 2>/dev/null) in karo-hooks-failed/*-sx.2-p[0-9]*.log) grep -q "shard two FAILED" "$K/g/$(cat "$K/w/sx.2.kept")" ;; *) false ;; esac'
+check "no part file is left beside the kept logs" '[ -z "$(ls -A "$K/g/karo-hooks-failed" | grep -v "\.log$")" ]'
 # --keep: the same keeping for a log no job wrote (make hooks-test's user-level self-test); it prints the kept name
 out=$(krun --keep "$K/g" missing-program-hook "$K/w/red.log")
-check "--keep keeps a log no job wrote and prints its name" 'case $out in l7r-hooks-failed/*-missing-program-hook-p[0-9]*.log) cmp -s "$K/g/$out" "$K/w/red.log" ;; *) false ;; esac'
+check "--keep keeps a log no job wrote and prints its name" 'case $out in karo-hooks-failed/*-missing-program-hook-p[0-9]*.log) cmp -s "$K/g/$out" "$K/w/red.log" ;; *) false ;; esac'
 # THE BOUND (HOOKS_FAILED_KEEP, a GUESS knob, 50): the oldest past it go, ONCE a run in `--sweep <gitdir>` before the fan-out, so no job
 # of the run removes a log another job's FAIL line names; a job run without `--swept` bounds them itself, as it sweeps
-B2="$K/g/l7r-hooks-failed"
+B2="$K/g/karo-hooks-failed"
 for s in 20200101T000001Z 20200101T000002Z 20200101T000003Z; do printf 'old\n' > "$B2/$s-old-p1.log"; done
 : > "$B2/not-a-log.txt"
 n_before=$(ls "$B2"/*.log | wc -l)
@@ -89,7 +89,7 @@ check "make hooks-test names the kept log in the FAIL line and the event line" '
 # stat'ed, a missing root stat'ed - so `trace stamp` still ties the suite to the sources (rust/Cargo.lock, ignored by git, among them,
 # which keeps such a suite untraced and on its `deps` key, as the walk did)
 S="$H/src"; mkdir -p "$S/sub"; : > "$S/sub/a.rs"
-printf '#!/bin/sh\nprintf "tree.sh\\tc-tree\\t%%s\\n" "%s" "%s" "%s" >> "$L7R_TEST_DEP_LOG"\n' "$S" "$S" "$H/gone.toml" > "$H/tree.sh"; chmod +x "$H/tree.sh"
+printf '#!/bin/sh\nprintf "tree.sh\\tc-tree\\t%%s\\n" "%s" "%s" "%s" >> "$KARO_TEST_DEP_LOG"\n' "$S" "$S" "$H/gone.toml" > "$H/tree.sh"; chmod +x "$H/tree.sh"
 TMPDIR="$H/tmp" HOOKS_SHIM=/dev/null HOOKS_ROOT="$H" bash "$H/hookrun.sh" "$H/w" "$H/g" tree.sh tree.sh sha
 want=$(printf 'tree.sh\tc-dir\t%s\n' "$S" "$S/sub"; printf 'tree.sh\tc-file\t%s\n' "$S" "$S/sub" "$S/sub/a.rs" "$H/gone.toml")
 # (only the lines of those paths: under make hooks-test this suite runs beneath the read recorder, which adds the fake suite's own reads)
@@ -123,20 +123,20 @@ check "a suite's git runs no ssh, over the session's own GIT_SSH_COMMAND" '[ -f 
 check "an ssh remote fails at once, not timed out" 'read -r rc secs < "$H/ssh.out"; [ "$rc" != rc=0 ] && [ "$rc" != rc=124 ] && [ "$secs" -le 2 ]'
 check "the failure names the fix" 'grep -q "no fixture may reach the network" "$H/ssh.err"'
 # feature 468 T158: NO SUITE STARTS THE REAL CLAUDE - two runs of 468 T157's test started it (2026-12-05). The runner puts a stub
-# `claude` first on the suite's PATH, recording its arguments in the work directory, and sets the marker L7R_TEST=1, under which the
+# `claude` first on the suite's PATH, recording its arguments in the work directory, and sets the marker KARO_TEST=1, under which the
 # lane's dispatch starts no `claude` the environment does not name. Hermetic: a `claude` first on this shard's own PATH stands for the
 # real one and records any call.
 printf '#!/bin/sh\necho called >> "%s"\n' "$H/claude.real" > "$H/fakebin/claude"; chmod +x "$H/fakebin/claude"
-printf '#!/bin/sh\nclaude -p "MODE review: x"\necho "rc=$? test=$L7R_TEST" > "%s"\n' "$H/cl.out" > "$H/cl.sh"; chmod +x "$H/cl.sh"
-rm -f "$H/cl.out" "$H/claude.real"; env -u HOOKS_SHIM -u L7R_TEST PATH="$H/fakebin:$PATH" TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" cl cl.sh sha
+printf '#!/bin/sh\nclaude -p "MODE review: x"\necho "rc=$? test=$KARO_TEST" > "%s"\n' "$H/cl.out" > "$H/cl.sh"; chmod +x "$H/cl.sh"
+rm -f "$H/cl.out" "$H/claude.real"; env -u HOOKS_SHIM -u KARO_TEST PATH="$H/fakebin:$PATH" TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" cl cl.sh sha
 check "a suite's claude is the runner's stub, never the one on the caller's PATH" '[ "$(cat "$H/cl.out" 2>/dev/null)" = "rc=0 test=1" ] && [ ! -e "$H/claude.real" ]'
 check "the stub records its call in the work directory" '[ "$(cat "$H/w/cl.claude-calls" 2>/dev/null)" = "-p MODE review: x" ]'
 
 # Asserts CHECK_PROVEN_TO_FIRE.escape_spares_its_test.
 # S2160: NO SUITE READS THE SESSION'S FEATURE - a builder exports its own, which stands over the one a suite's fixture names
 # (test-checks-hooks.sh, 2 of 27 red under it, 2026-12-27). The case beside it keeps an ordinary variable reaching the suite.
-printf '#!/bin/sh\nenv | grep -E "^(SPECIFY_FEATURE|SPECIFY_FEATURE_DIRECTORY|L7R_FEATURE_DIRECTORY|L7R_EVENTS_DIR|S2160_KEPT)=" > "%s"\n' "$H/ft.out" > "$H/ft.sh"; chmod +x "$H/ft.sh"
-rm -f "$H/ft.out"; env -u HOOKS_SHIM SPECIFY_FEATURE=140-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/140-x L7R_FEATURE_DIRECTORY=specs/open/features/140-x L7R_EVENTS_DIR="$H/ev" S2160_KEPT=1 TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ft ft.sh sha
+printf '#!/bin/sh\nenv | grep -E "^(SPECIFY_FEATURE|SPECIFY_FEATURE_DIRECTORY|KARO_FEATURE_DIRECTORY|KARO_EVENTS_DIR|S2160_KEPT)=" > "%s"\n' "$H/ft.out" > "$H/ft.sh"; chmod +x "$H/ft.sh"
+rm -f "$H/ft.out"; env -u HOOKS_SHIM SPECIFY_FEATURE=140-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/140-x KARO_FEATURE_DIRECTORY=specs/open/features/140-x KARO_EVENTS_DIR="$H/ev" S2160_KEPT=1 TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ft ft.sh sha
 check "a suite reads no feature the session exported, and any other variable of it" '[ "$(cat "$H/ft.out" 2>/dev/null)" = S2160_KEPT=1 ]'
 
 # Asserts CHECK_PROVEN_TO_FIRE.escape_spares_its_test.
@@ -153,26 +153,26 @@ check "...and one under hookrun.sh of all that main-session.sh clears" '[ "$(cat
 
 # feature 473 T08: A SUITE'S TMPDIR IS A TMPFS, as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs): the
 # runner mounts one over the suite's own directory in a namespace of its own and runs the suite as the caller in a nested one, so a
-# read-only file still refuses a write; the leak pin reads the tmpfs's listing, written from inside; L7R_TESTS_TMPFS=0 keeps the disk.
+# read-only file still refuses a write; the leak pin reads the tmpfs's listing, written from inside; KARO_TESTS_TMPFS=0 keeps the disk.
 # Where unprivileged user namespaces are off, the probe says so in the log and the suite runs on the disk, as before. "On the disk"
 # is read as no mount of its own: under make hooks-test this shard's own TMPDIR is already a tmpfs.
 F8="$D/tmpfs"; mkdir -p "$F8/w" "$F8/g" "$F8/tmp"
 cp "$(dirname "$P")/hookrun.sh" "$F8/"
 printf '#!/bin/sh\n{ stat -f -c %%T "$TMPDIR"; echo "$TMPDIR"; id -u; id -g; : > "$TMPDIR/ro"; chmod 444 "$TMPDIR/ro"; if (echo x > "$TMPDIR/ro") 2>/dev/null; then echo writable; else echo refused; fi; rm -f "$TMPDIR/ro"; [ "$(stat -c %%d "$TMPDIR")" = "$(stat -c %%d "$TMPDIR/..")" ] && echo shared || echo own; } > "%s/fs.out"\n' "$F8" > "$F8/fs.sh"
-printf '#!/bin/sh\nmkdir -p "$TMPDIR/l7r-tmp/kept-inside" "$TMPDIR/l7r-test-scratch"; : > "$TMPDIR/leaked-file"\n' > "$F8/leak.sh"
+printf '#!/bin/sh\nmkdir -p "$TMPDIR/karo-tmp/kept-inside" "$TMPDIR/karo-test-scratch"; : > "$TMPDIR/leaked-file"\n' > "$F8/leak.sh"
 chmod +x "$F8/fs.sh" "$F8/leak.sh"
-f8run() { env -u HOOKS_SHIM -u L7R_TESTS_TMPFS TMPDIR="$F8/tmp" "$@" bash "$F8/hookrun.sh" --swept "$F8/w" "$F8/g" "${J:-fs}" "${J:-fs}.sh" sha; }
+f8run() { env -u HOOKS_SHIM -u KARO_TESTS_TMPFS TMPDIR="$F8/tmp" "$@" bash "$F8/hookrun.sh" --swept "$F8/w" "$F8/g" "${J:-fs}" "${J:-fs}.sh" sha; }
 if unshare -Urm sh -c 'mount -t tmpfs -o size=1m tmpfs "$1" && unshare --map-user="$2" --map-group="$3" -U true' sh "$F8/tmp" "$(id -u)" "$(id -g)" 2>/dev/null; then
   rm -f "$F8/fs.out"; f8run
   { read -r fstype; read -r tdir; read -r u; read -r g; read -r wr; read -r mnt; } < "$F8/fs.out" 2>/dev/null
   check "a suite's TMPDIR is a tmpfs of its own" '[ "${fstype:-}" = tmpfs ] && [ "${mnt:-}" = own ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
-  check "at the same path it had on the disk" 'case ${tdir:-} in "$F8/tmp/l7r-hooks-suite-fs-p"*) true ;; *) false ;; esac'
+  check "at the same path it had on the disk" 'case ${tdir:-} in "$F8/tmp/karo-hooks-suite-fs-p"*) true ;; *) false ;; esac'
   check "the suite runs as the caller, a read-only file refusing its write" '[ "${u:-}" = "$(id -u)" ] && [ "${g:-}" = "$(id -g)" ] && [ "${wr:-}" = refused ]'
   check "nothing of it is left on the disk, nor a listing beside the work files" '[ -z "$(ls -A "$F8/tmp")" ] && [ -z "$(ls -A "$F8/w" | grep -v "^fs\.\(rc\|log\|s\|span\)$")" ]'
   J=leak f8run
-  check "the leak pin sees inside the tmpfs: a leaked file and l7r-tmp's entry named, the passed-over directory not" '[ "$(cat "$F8/w/leak.rc")" = FAIL ] && grep -q "^LEAK: the suite left leaked-file l7r-tmp/kept-inside  *in its TMPDIR" "$F8/w/leak.log"'
-  rm -f "$F8/fs.out"; f8run L7R_TESTS_TMPFS=0
-  check "L7R_TESTS_TMPFS=0 keeps the suite's TMPDIR on the disk" '[ "$(tail -1 "$F8/fs.out")" = shared ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
+  check "the leak pin sees inside the tmpfs: a leaked file and karo-tmp's entry named, the passed-over directory not" '[ "$(cat "$F8/w/leak.rc")" = FAIL ] && grep -q "^LEAK: the suite left leaked-file karo-tmp/kept-inside  *in its TMPDIR" "$F8/w/leak.log"'
+  rm -f "$F8/fs.out"; f8run KARO_TESTS_TMPFS=0
+  check "KARO_TESTS_TMPFS=0 keeps the suite's TMPDIR on the disk" '[ "$(tail -1 "$F8/fs.out")" = shared ] && [ "$(cat "$F8/w/fs.rc")" = ok ]'
 else
   echo "parts.2: unprivileged user namespaces are off here - the tmpfs cases are the fallback's"
 fi
@@ -272,14 +272,14 @@ W7="$D/waits"; mkdir -p "$W7/w" "$W7/g" "$W7/tmp"; cp "$(dirname "$P")/hookrun.s
 suite7() { { echo '#!/usr/bin/env bash'; echo 'us() { echo "${EPOCHREALTIME/[.,]/}"; }; nap() { timeout "$1" tail -f /dev/null; }'; cat; } > "$W7/$1.sh"; chmod +x "$W7/$1.sh"; }
 run7() { HOOKS_SUITE_TIMEOUT_S=$2 env -u HOOKS_SHIM TMPDIR="$W7/tmp" timeout -k 2 60 bash "$W7/hookrun.sh" --swept "$W7/w" "$W7/g" "$1" "$1.sh" sha; }
 suite7 waits <<'EOS'
-echo "$(us) b9 (pid 1): cargo test some_cases" > "$L7R_SUITE_WAITS/$$-1"; nap 5; us >> "$L7R_SUITE_WAITS/$$-1"
+echo "$(us) b9 (pid 1): cargo test some_cases" > "$KARO_SUITE_WAITS/$$-1"; nap 5; us >> "$KARO_SUITE_WAITS/$$-1"
 EOS
 suite7 hangs <<'EOS'
-echo "$(us) b9 (pid 1): cargo test some_cases" > "$L7R_SUITE_WAITS/$$-1"; nap 3; us >> "$L7R_SUITE_WAITS/$$-1"
+echo "$(us) b9 (pid 1): cargo test some_cases" > "$KARO_SUITE_WAITS/$$-1"; nap 3; us >> "$KARO_SUITE_WAITS/$$-1"
 nap 600
 EOS
 suite7 gone <<'EOS'
-sh -c 'echo $$' > "$TMPDIR/pid"; echo "$(us) b9 (pid 1): cargo test" > "$L7R_SUITE_WAITS/$(cat "$TMPDIR/pid")-1"
+sh -c 'echo $$' > "$TMPDIR/pid"; echo "$(us) b9 (pid 1): cargo test" > "$KARO_SUITE_WAITS/$(cat "$TMPDIR/pid")-1"
 nap 600
 EOS
 run7 waits 2; s0=$SECONDS; run7 hangs 2; took=$((SECONDS - s0)); s1=$SECONDS; run7 gone 2; took1=$((SECONDS - s1))
@@ -300,56 +300,56 @@ check "a suite that ends under its bound leaves no watchdog sleep behind" '! pgr
 pkill -KILL -fx "sleep 86397" 2>/dev/null
 check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
-# feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (L7R_LANE_ATTEMPT) - run
+# feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (KARO_LANE_ATTEMPT) - run
 # green, or held at a kept key - is marked `<attempt> <key>` in `hooks-test/<guard>.attempts`; a fix-up's attempt told to keep `hooks`
-# (L7R_KEPT_ACROSS=<sha> <red attempt> <checks>) stands on that mark (`--across`), and a run told nothing, or of no lane, marks nothing
+# (KARO_KEPT_ACROSS=<sha> <red attempt> <checks>) stands on that mark (`--across`), and a run told nothing, or of no lane, marks nothing
 A="$D/across"; mkdir -p "$A/w" "$A/g" "$A/tmp"
 cp "$(dirname "$P")/hookrun.sh" "$A/"
 printf '#!/bin/sh\nexit 0\n' > "$A/test-ac.sh"; printf '#!/bin/sh\nexit 0\n' > "$A/test-sp.1.sh"; chmod +x "$A/test-ac.sh" "$A/test-sp.1.sh"
-arun() { env -u HOOKS_SHIM -u L7R_KEPT_ACROSS TMPDIR="$A/tmp" "$@"; }
-arun env -u L7R_LANE_ATTEMPT bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k0
+arun() { env -u HOOKS_SHIM -u KARO_KEPT_ACROSS TMPDIR="$A/tmp" "$@"; }
+arun env -u KARO_LANE_ATTEMPT bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k0
 check "a run of no lane attempt marks nothing" '[ ! -e "$A/g/hooks-test/ac.sh.attempts" ]'
-arun L7R_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k1
+arun KARO_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k1
 check "a green suite is marked at its attempt, with its key" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts" 2>/dev/null)" = "lane-1-1 k1" ]'
 printf '#!/bin/sh\nexit 1\n' > "$A/test-ac.sh"
-arun L7R_LANE_ATTEMPT=lane-1-2 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
+arun KARO_LANE_ATTEMPT=lane-1-2 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
 # 501 T77: told to the lane as it ends, by its kept log, in the attempt's own file
 check "a red suite is named at its attempt with its kept log, a green one is not" '[ "$(cat "$A/g/hooks-test/reds/lane-1-2" 2>/dev/null)" = "ac.sh $(cat "$A/w/ac.sh.kept")" ] && [ ! -e "$A/g/hooks-test/reds/lane-1-1" ]'
-arun env -u L7R_LANE_ATTEMPT bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
+arun env -u KARO_LANE_ATTEMPT bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2
 check "a red suite of no lane attempt is named at none" '[ "$(ls "$A/g/hooks-test/reds")" = lane-1-2 ]'
-for n in 1 2 3; do arun HOOKS_ATTEMPT_KEEP=2 L7R_LANE_ATTEMPT="lane-3-$n" bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2; touch -d "-$((9 - n)) minutes" "$A/g/hooks-test/reds/lane-3-$n"; done
+for n in 1 2 3; do arun HOOKS_ATTEMPT_KEEP=2 KARO_LANE_ATTEMPT="lane-3-$n" bash "$A/hookrun.sh" --swept "$A/w" "$A/g" ac.sh test-ac.sh k2; touch -d "-$((9 - n)) minutes" "$A/g/hooks-test/reds/lane-3-$n"; done
 check "the last attempts' files alone are kept" '[ "$(ls "$A/g/hooks-test/reds" | wc -l)" = 2 ] && [ -e "$A/g/hooks-test/reds/lane-3-3" ]'
 check "a red suite is not marked" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts" 2>/dev/null)" = "lane-1-1 k1" ]'
-arun L7R_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" sp.sh test-sp.1.sh k3
+arun KARO_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --swept "$A/w" "$A/g" sp.sh test-sp.1.sh k3
 check "a shard's job marks nothing" '[ ! -e "$A/g/hooks-test/sp.sh.attempts" ]'
-arun L7R_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --close "$A/w" "$A/g" sp.sh k3 test-sp.1.sh
+arun KARO_LANE_ATTEMPT=lane-2-1 bash "$A/hookrun.sh" --close "$A/w" "$A/g" sp.sh k3 test-sp.1.sh
 check "a split suite is marked when --close stamps it" '[ "$(cat "$A/g/hooks-test/sp.sh.attempts" 2>/dev/null)" = "lane-2-1 k3" ]'
-printf 'ac.sh k1b\nheld.sh k9\nrunning.sh\n' | arun L7R_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --mark "$A/g"
+printf 'ac.sh k1b\nheld.sh k9\nrunning.sh\n' | arun KARO_LANE_ATTEMPT=lane-1-1 bash "$A/hookrun.sh" --mark "$A/g"
 check "suites held at a kept key are marked from make hooks-test's held list, an attempt marked again replaced" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts")" = "lane-1-1 k1b" ] && [ "$(cat "$A/g/hooks-test/held.sh.attempts")" = "lane-1-1 k9" ] && [ ! -e "$A/g/hooks-test/running.sh.attempts" ]'
-printf 'ac.sh k1c\n' | arun env -u L7R_LANE_ATTEMPT bash "$A/hookrun.sh" --mark "$A/g"
+printf 'ac.sh k1c\n' | arun env -u KARO_LANE_ATTEMPT bash "$A/hookrun.sh" --mark "$A/g"
 check "--mark of no lane attempt marks nothing" '[ "$(cat "$A/g/hooks-test/ac.sh.attempts")" = "lane-1-1 k1b" ]'
-for n in 1 2 3 4 5 6 7 8 9; do printf 'bd.sh k%s\n' "$n" | arun L7R_LANE_ATTEMPT="lane-9-$n" bash "$A/hookrun.sh" --mark "$A/g"; done
+for n in 1 2 3 4 5 6 7 8 9; do printf 'bd.sh k%s\n' "$n" | arun KARO_LANE_ATTEMPT="lane-9-$n" bash "$A/hookrun.sh" --mark "$A/g"; done
 check "a suite keeps its last eight attempts marked" '[ "$(wc -l < "$A/g/hooks-test/bd.sh.attempts")" = 8 ] && [ "$(head -1 "$A/g/hooks-test/bd.sh.attempts")" = "lane-9-2 k2" ]'
-across() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="$1" bash "$A/hookrun.sh" --across "$A/g" "$2"; }
+across() { env -u KARO_LANE_ATTEMPT KARO_KEPT_ACROSS="$1" bash "$A/hookrun.sh" --across "$A/g" "$2"; }
 check "a fix-up told to keep hooks stands on the red attempt's mark: its key, sha and attempt" '[ "$(across "abc1234 lane-1-1 test,cover,hooks" ac.sh)" = "k1b abc1234 lane-1-1" ]'
 check "a fix-up told to keep no hooks stands on nothing" '! across "abc1234 lane-1-1 test,cover" ac.sh > /dev/null'
 check "a suite not marked at the red attempt stands on nothing" '! across "abc1234 lane-1-2 hooks" ac.sh > /dev/null && ! across "abc1234 lane-1-1 hooks" none.sh > /dev/null'
-check "a run told nothing stands on nothing" '! env -u L7R_KEPT_ACROSS bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null && ! across "abc1234" ac.sh > /dev/null'
+check "a run told nothing stands on nothing" '! env -u KARO_KEPT_ACROSS bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null && ! across "abc1234" ac.sh > /dev/null'
 # feature 468 T203 (the GM 2026-12-05, "Validation re-runs only what the fix-up touched"): a fix-up's attempt told the scope `reach`
 # stands a suite on its mark only where the fix-up's commit's paths do not select it - make
-# hooks-test's HOOKS_REACHED, the suites `l7r-guard deps --own` names over the commit's files; unread (`!` or none), nothing stands
-reach() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 test,hooks:reach" HOOKS_REACHED="$1" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
+# hooks-test's HOOKS_REACHED, the suites `karo-guard deps --own` names over the commit's files; unread (`!` or none), nothing stands
+reach() { env -u KARO_LANE_ATTEMPT KARO_KEPT_ACROSS="abc1234 lane-1-1 test,hooks:reach" HOOKS_REACHED="$1" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
 check "a reach keep stands a suite the fix-up's paths do not select" '[ "$(reach " held.sh ")" = "k1b abc1234 lane-1-1" ] && [ "$(reach " ")" = "k1b abc1234 lane-1-1" ]'
-check "a reach keep runs a suite the fix-up's paths select, and any suite where the selection was not read" '! reach " held.sh ac.sh " > /dev/null && ! reach "!" > /dev/null && ! env -u HOOKS_REACHED L7R_KEPT_ACROSS="abc1234 lane-1-1 hooks:reach" bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null'
+check "a reach keep runs a suite the fix-up's paths select, and any suite where the selection was not read" '! reach " held.sh ac.sh " > /dev/null && ! reach "!" > /dev/null && ! env -u HOOKS_REACHED KARO_KEPT_ACROSS="abc1234 lane-1-1 hooks:reach" bash "$A/hookrun.sh" --across "$A/g" ac.sh > /dev/null'
 # review f261: the scope is each check's own - `hooks:reach` reads the selection whatever the others carry, bare `hooks` beside
 # scoped checks (a lint fix-up) stands wherever marked
-own() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 $1" HOOKS_REACHED="$2" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
+own() { env -u KARO_LANE_ATTEMPT KARO_KEPT_ACROSS="abc1234 lane-1-1 $1" HOOKS_REACHED="$2" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
 check "a suite's own scope reach runs it where its fix-up's paths select it" '! own "test:untouched,hooks:reach" " ac.sh " > /dev/null && [ "$(own "test,hooks:reach,lint:reach" " held.sh ")" = "k1b abc1234 lane-1-1" ]'
 check "a bare hooks beside scoped checks stands though the paths select it" '[ "$(own "lint:reach,hooks" " ac.sh ")" = "k1b abc1234 lane-1-1" ]'
 MK="$(dirname "$P")/../../scripts/make/hooks-test.mk"
 check "make hooks-test reads the selection where hooks carries the scope reach" 'grep -qF "in *\"hooks:reach\"*)" "$MK"'
 check "make hooks-test reads the suites a reach keep's commit selects and hands them to --across" 'grep -q "HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across" "$MK" && grep -q "deps --own \"\$\$work/reached\"" "$MK"'
-check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${L7R_KEPT_ACROSS:-}\" \] && ak=\$\$(HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'
+check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${KARO_KEPT_ACROSS:-}\" \] && ak=\$\$(HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'
 check "make hooks-test marks its held suites at the attempt" 'grep -q "hookrun.sh\" --mark \"\$\$gitdir\" < \"\$\$work/marks\"" "$MK"'
 # repair r259 (batch lane-216, 2026-12-05 20:38Z): the landing's own run kept 35 suites across fix-up 5871c8ef87 and wrote no hooks
 # stamp, so `make land` refused its own push ("hooks: the last green gate ran against DIFFERENT code"). The run stamps the area

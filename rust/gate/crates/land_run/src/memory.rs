@@ -3,8 +3,8 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_gate_memory::mem_limit;
-use l7r_text::py_text::{split, strip};
+use karo_gate_memory::mem_limit;
+use karo_text::py_text::{split, strip};
 
 use super::Land;
 

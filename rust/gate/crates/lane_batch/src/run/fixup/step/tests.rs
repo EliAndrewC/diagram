@@ -1,7 +1,7 @@
 // The fix-up's ask on descriptions built from real reds held in memory: each Phase line and output is read by the landing's own
 // reader, so what a red is and where it is placed is checked with what the step decides of it.
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::super::tests::{
     changes, dispatching, entry, gap, lane, of, phase, redden, reds, strings,
@@ -36,7 +36,7 @@ fn placed(on: &[(usize, &[&str])]) -> Verdict {
 fn asked() -> Asked {
     Asked {
         repair: "r1".to_owned(),
-        name: "refs/l7r/batch/lane-9".to_owned(),
+        name: "refs/karo/batch/lane-9".to_owned(),
         brief: "make builder-brief X".to_owned(),
     }
 }
@@ -257,12 +257,12 @@ fn the_owed_lines_name_the_reds_the_ref_the_attempt_and_the_brief() {
     let out = redden(&reds(&[], &gap("a.txt")), &changes(&["a.txt"]));
     assert_eq!(
         asked_words(ID, &out, 2, &asked(), "; head"),
-        "lane: batch lane-9 red at attempt 1 only in what one pass fixes (a.txt cover-run) - nothing ejected, the batch open with its 2 change(s) carried at refs/l7r/batch/lane-9: ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt: /a/lane-9-1.log - brief it: make builder-brief X; head"
+        "lane: batch lane-9 red at attempt 1 only in what one pass fixes (a.txt cover-run) - nothing ejected, the batch open with its 2 change(s) carried at refs/karo/batch/lane-9: ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt: /a/lane-9-1.log - brief it: make builder-brief X; head"
     );
-    let line = json!({"ref": "refs/l7r/batch/lane-9", FOLDED: "; folded"});
+    let line = json!({"ref": "refs/karo/batch/lane-9", FOLDED: "; folded"});
     assert_eq!(
         early_words(ID, &out, (&line, "r1", "make builder-brief X"), "; head"),
-        "lane: batch lane-9's fix-up (repair r1), its gate ended (a.txt cover-run): /a/lane-9-1.log - ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of refs/l7r/batch/lane-9 the batch's next attempt - brief it: make builder-brief X; folded; head"
+        "lane: batch lane-9's fix-up (repair r1), its gate ended (a.txt cover-run): /a/lane-9-1.log - ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of refs/karo/batch/lane-9 the batch's next attempt - brief it: make builder-brief X; folded; head"
     );
 }
 
@@ -303,7 +303,7 @@ fn an_early_fix_up_the_runner_holds_starts_its_builder_at_its_gate_s_end() {
     let l = d.lane(&env);
     let r = entry(&d.common, &["a.txt cover-run"]);
     let mut out = redden(&reds(&[], &gap("a.txt")), &changes(&["a.txt"]));
-    let early = json!({"batch": ID, "n": 1, "repair": r, EARLY: true, "attempt": out.attempt, "ref": "refs/l7r/batch/lane-9", FOLDED: "; folded"});
+    let early = json!({"batch": ID, "n": 1, "repair": r, EARLY: true, "attempt": out.attempt, "ref": "refs/karo/batch/lane-9", FOLDED: "; folded"});
     l.append(KIND, &early).unwrap();
     let mut fix = Fix::default();
     let asked = owed(&l, ID, &d.common, &[], &mut out, false, &mut fix);

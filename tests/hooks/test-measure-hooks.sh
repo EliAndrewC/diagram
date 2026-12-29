@@ -6,7 +6,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# feature 449 T008: the guard is Rust - the link `measure-hooks.sh` beside this suite runs `l7r-guard --only measure-hooks`
+# feature 449 T008: the guard is Rust - the link `measure-hooks.sh` beside this suite runs `karo-guard --only measure-hooks`
 HOOK="$HERE/measure-hooks.sh"
 PASS=0; FAIL=0
 # GUARD_EDIT_OK: feature 162 - EVERY vector in this file writes its guard-log entries to a
@@ -20,7 +20,7 @@ HOOK_ERR=$(mktemp)
 trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR"' EXIT
 
 # GUARD_EDIT_OK: feature 328 (2026-10-08) - every event names a throwaway tree as its cwd: the cadence rule reads that
-# tree's run records (its .git/l7r-records/run-log, 462 T595), and the repository's own log (whatever gate ran last) must not decide a vector here.
+# tree's run records (its .git/karo-records/run-log, 462 T595), and the repository's own log (whatever gate ran last) must not decide a vector here.
 setup() { STATE_DIR=$(mktemp -d); export MEASURE_STATE_DIR="$STATE_DIR"; EV_CWD=$(mktemp -d); mkdir -p "$EV_CWD/.git"; export EV_CWD; }
 teardown() { rm -rf "$STATE_DIR" "$EV_CWD"; }
 
@@ -29,7 +29,7 @@ teardown() { rm -rf "$STATE_DIR" "$EV_CWD"; }
 # command and every heredoc vector here passed for the wrong reason.
 bash_ev() { CMD="$1" jq -nc '{"session_id":"m1","cwd":(env.EV_CWD // "/nonexistent"),"tool_name":"Bash","tool_input":{"command":env.CMD}}'; }
 # a run-log record in the event tree's store: gate_rec <minutes ago> <result> [target] [the tree it ran in, the event tree by default]
-gate_rec() { mkdir -p "$EV_CWD/.git/l7r-records/run-log/2026-10"; local at=$(( $(date +%s) - 60 * $1 - 300 )); jq -nc --arg u "$(date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ)" --arg t "${3:-done}" --arg r "$2" --arg w "$(realpath "${4:-$EV_CWD}")" '{"utc": $u, "target": $t, "seconds": 300, "result": $r, "tree": $w}' > "$EV_CWD/.git/l7r-records/run-log/2026-10/$(date -u -d "@$at" +%Y%m%dT%H%M%S)-1.json"; }
+gate_rec() { mkdir -p "$EV_CWD/.git/karo-records/run-log/2026-10"; local at=$(( $(date +%s) - 60 * $1 - 300 )); jq -nc --arg u "$(date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ)" --arg t "${3:-done}" --arg r "$2" --arg w "$(realpath "${4:-$EV_CWD}")" '{"utc": $u, "target": $t, "seconds": 300, "result": $r, "tree": $w}' > "$EV_CWD/.git/karo-records/run-log/2026-10/$(date -u -d "@$at" +%Y%m%dT%H%M%S)-1.json"; }
 edit_ev() { printf '{"session_id":"m1","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$1"; }
 run() { "$HOOK" pretool <<<"$1" 2>"$HOOK_ERR"; }
 
@@ -48,7 +48,7 @@ echo "1. THE MOTIVATING CASE: measure, write one test, measure"
 # Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
 setup
 run "$(bash_ev 'make done FULL=1')"; check "the first measurement is allowed" ok $?
-run "$(edit_ev '/diagram/rust/phases/src/ways/tests.rs')"
+run "$(edit_ev '/karo/rust/phases/src/ways/tests.rs')"
 run "$(bash_ev 'make done FULL=1')"; check "the SECOND is BLOCKED" blocked $?
 grep -q "Measure ONCE" "$HOOK_ERR" && { echo "  ok    the message says what to do instead"; PASS=$((PASS+1)); } || { echo "  FAIL  message unhelpful"; FAIL=$((FAIL+1)); }
 grep -q "make quick" "$HOOK_ERR" && { echo "  ok    the message names the cheap loop"; PASS=$((PASS+1)); } || { echo "  FAIL  message does not name make quick"; FAIL=$((FAIL+1)); }
@@ -67,7 +67,7 @@ echo "2. an ENGINE edit resets it - the numbers really are stale now"
 # Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_reset.
 setup
 run "$(bash_ev 'make done FULL=1')"; run "$(bash_ev 'make done FULL=1')"
-run "$(edit_ev '/diagram/rust/phases/src/ways.rs')"
+run "$(edit_ev '/karo/rust/phases/src/ways.rs')"
 run "$(bash_ev 'make done FULL=1')"; check "allowed after an engine edit" ok $?
 teardown
 
@@ -177,7 +177,7 @@ run "$(bash_ev 'make done')"; check "re-issuing goes through (once per green run
 teardown
 setup
 gate_rec 70 green
-run "$(edit_ev '/diagram/rust/phases/src/ways/smooth.rs')"
+run "$(edit_ev '/karo/rust/phases/src/ways/smooth.rs')"
 run "$(bash_ev 'git commit -q -m \"wave 47\"')"
 run "$(bash_ev 'make done')"; check "an engine edit and a commit do NOT reset it (the per-wave habit)" blocked $?
 teardown

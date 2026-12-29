@@ -1,4 +1,4 @@
-// A READER'S VERDICT ON A BUILDER'S STEP, FILED BY THE COMMAND THAT RECORDS IT (`make builder-step-judged`, `l7r-gate land --step-judged STEP
+// A READER'S VERDICT ON A BUILDER'S STEP, FILED BY THE COMMAND THAT RECORDS IT (`make builder-step-judged`, `karo-gate land --step-judged STEP
 // VERDICT BY KEY`). The verdict is put on `staging`'s own row, from a scratch tree at its tip, in a commit of its own: no tree of the caller's is
 // read or moved, and no answers of a fix by hand are asked, since nobody made one ([`SUBJECT`], a form `hand_fix/unanswered.rs` knows).
 //
@@ -10,10 +10,10 @@
 
 use std::path::Path;
 
-use l7r_gate_checks::checks::builder_steps::readers::{judged, key_of, PATH};
-use l7r_gate_core::record::repo::{git_show, utc_now};
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::scratch_tree;
+use karo_gate_checks::checks::builder_steps::readers::{judged, key_of, PATH};
+use karo_gate_core::record::repo::{git_show, utc_now};
+use karo_gate_core::Reply;
+use karo_gate_land_base::scratch_tree;
 
 use super::branches::STAGING;
 use super::file_staged::file_rows;
@@ -72,7 +72,7 @@ pub fn cli(tree: &Path, words: &[String]) -> Reply {
 fn in_tree(tree: &Path, [step, verdict, by]: [&str; 3]) -> Reply {
     let root = tree.to_string_lossy();
     let words = ["builder-steps", &*root, "--judge", step, verdict, by].map(str::to_owned);
-    let mut said = l7r_gate_checks::checks::cli(&words, tree);
+    let mut said = karo_gate_checks::checks::cli(&words, tree);
     if said.code == 0 {
         said.stdout += "builder-step-judged: staging does not hold this row yet, so the verdict stands in this tree and goes in with it\n";
     }

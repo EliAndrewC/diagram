@@ -11,7 +11,7 @@
 //   the helper starts ([`settle`]).
 // - An ask that judges the desk itself ([`judges`]) goes to a reader that did none of its work ([`READER`], `.claude/agents/desk-read.md`).
 // - Its final message is its report ([`news`]). A line that opens [`GM_NOW`] or [`SESSION`] wakes the session with its words; a report with
-//   neither wakes nobody. News for the GM is on the owed list first (`l7r_lane::owed_due::news`), since a session that thinks it can wait
+//   neither wakes nobody. News for the GM is on the owed list first (`karo_lane::owed_due::news`), since a session that thinks it can wait
 //   would else be the only one to know of it; what opens [`GM`] stops no work and waits there ([`super::kept`]). Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
 //   the wake's own line is written ([`told`]).
 // - An ask no helper answered wakes the session as it stands: none could be started, or it died, said nothing or passed [`BOUND_S`].
@@ -22,12 +22,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_wake::watchdog as state;
-use l7r_lane::owed_due;
-use l7r_lane_facts::agent::desk::{DESK as AGENT, DESK_READER as READER, SCRATCH};
-use l7r_lane_facts::agent::lives;
-use l7r_os::signal::{send, Target, SIGTERM};
+use karo_gate_core::Reply;
+use karo_lane::lane_wake::watchdog as state;
+use karo_lane::owed_due;
+use karo_lane_facts::agent::desk::{DESK as AGENT, DESK_READER as READER, SCRATCH};
+use karo_lane_facts::agent::lives;
+use karo_os::signal::{send, Target, SIGTERM};
 use serde_json::{json, Value};
 
 use super::progress::stuck;
@@ -92,7 +92,7 @@ pub struct Desk<'a> {
 // The desk's directory.
 #[must_use]
 pub fn dir(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join(owed_due::DESK)
+    karo_text::names::lane_dir(common).join(owed_due::DESK)
 }
 
 // Writes `text` at `now` as a file of the desk's that ends in `kind`, under a name no other has.
@@ -420,9 +420,9 @@ pub fn live(
     prompt: &str,
 ) -> Result<dispatch::Sent, String> {
     let program = dispatch::program(env, crate::gate::exe().is_none())
-        .filter(|_| l7r_lane::tiers::run_dispatches(common) && dispatch::run::room(common, env))
+        .filter(|_| karo_lane::tiers::run_dispatches(common) && dispatch::run::room(common, env))
         .ok_or("none could start, by make tiers (run-dispatch) or for want of memory")?;
-    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(common).coordinator();
     let at = At {
         common,
         env,
@@ -433,13 +433,13 @@ pub fn live(
         return dispatch::start_said(common, &tree, agent, &cmd);
     }
     let tmp = env("SCRATCH_SWEEP_TMP").unwrap_or_else(|| "/tmp".to_owned());
-    let own = scratch(Path::new(&tmp), l7r_os::iso::now())?;
+    let own = scratch(Path::new(&tmp), karo_os::iso::now())?;
     let prompt = format!("{prompt}\n\nYour scratch folder, made for you alone: {own}");
     let cmd = agent_command(at, &tree, (&program, agent), &prompt);
     dispatch::start_told(common, &tree, agent, &cmd, &[(SCRATCH, &own)])
 }
 
-// `l7r-gate lane desk` (`make desk ASK="<what>" | EVERY=<file>|none`): an ask laid on the desk at `now` for the next step to hand to a
+// `karo-gate lane desk` (`make desk ASK="<what>" | EVERY=<file>|none`): an ask laid on the desk at `now` for the next step to hand to a
 // helper, or the standing one kept or taken off; a path is read from `cwd`.
 #[must_use]
 pub fn cli(common: &Path, cwd: &Path, asked: [Option<String>; 2], now: f64) -> Reply {

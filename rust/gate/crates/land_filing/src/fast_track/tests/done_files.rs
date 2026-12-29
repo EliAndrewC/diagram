@@ -1,7 +1,7 @@
 // The merge of two tiers where each archived sections in one feature's plan-done.md: `develop`'s first, `staging`'s own after them, though
 // one of these stands before the base's last. Would catch the promotion of bece3d2c30, stopped on that file alone and made by hand.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::super::branches::DEVELOP;
 use super::{on, tiers};

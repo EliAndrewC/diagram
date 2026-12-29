@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
-use l7r_tree_walk::tree::written::git_writes;
+use karo_os::tempdir::TempDir;
+use karo_tree_walk::tree::written::git_writes;
 
 use super::stash;
 
@@ -15,7 +15,7 @@ fn git(dir: &Path, args: &[&str]) {
         .current_dir(dir)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE");
-    let done = l7r_os::spawn::output(&mut git).unwrap();
+    let done = karo_os::spawn::output(&mut git).unwrap();
     assert!(done.status.success(), "{args:?}: {done:?}");
 }
 

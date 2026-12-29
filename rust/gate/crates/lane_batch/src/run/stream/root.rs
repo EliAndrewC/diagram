@@ -87,11 +87,11 @@ pub fn of(tree: &Path, units: &[String]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_gate_core::ci::fixtures::{put, scratch};
+    use karo_gate_core::ci::fixtures::{put, scratch};
     use std::fmt::Write as _;
 
     // A tree of crates, each `(dir, its path dependencies)`.
-    fn tree(crates: &[(&str, &[&str])]) -> l7r_os::tempdir::TempDir {
+    fn tree(crates: &[(&str, &[&str])]) -> karo_os::tempdir::TempDir {
         let t = scratch("lane-root");
         for (dir, deps) in crates {
             let lines = deps.iter().fold(String::new(), |mut out, d| {

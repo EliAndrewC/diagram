@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, task_files};
+use karo_gate_core::ci::fixtures::{git, put, task_files};
 
 use super::super::tests::{fx, given, has, tool, NOTE, TASKS};
 use super::super::Group;
@@ -14,12 +14,12 @@ fn tasks(t: &[&str]) -> Vec<String> {
 
 // The section of `task` in the feature directory `d` reviewed CLEAR as it stands.
 fn reviewed(d: &Path, task: &str) {
-    let plan = l7r_records::features::archive::plan_parts::full(d);
-    let section = l7r_os::plan_text::task_sections(&plan)[task].clone();
-    let sha = l7r_base::sha256::hex(section.as_bytes());
+    let plan = karo_records::features::archive::plan_parts::full(d);
+    let section = karo_os::plan_text::task_sections(&plan)[task].clone();
+    let sha = karo_base::sha256::hex(section.as_bytes());
     let review = serde_json::json!({"plan_sha256": super::super::tests::PLAN_SHA, "verdict": "CLEAR", "decisions": [],
         "tasks": {task: {"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}}});
-    l7r_records::features::testkit::review(d, review.to_string());
+    karo_records::features::testkit::review(d, review.to_string());
 }
 
 #[test]
@@ -28,13 +28,13 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     let mut fx = fx("cheap-shared");
     let d = fx.root.join("specs/open/features/449-x");
     let home = "specs/open/features/449-x";
-    let own = l7r_gate_core::ci::fixtures::task_file(home, "T2");
-    l7r_records::features::task_view::set_field(&fx.root.join(own), "research", "physical")
+    let own = karo_gate_core::ci::fixtures::task_file(home, "T2");
+    karo_records::features::task_view::set_field(&fx.root.join(own), "research", "physical")
         .unwrap();
-    l7r_gate_core::ci::fixtures::task_text(&fx.root, home, "T2", "      - [ ] research pass\n");
+    karo_gate_core::ci::fixtures::task_text(&fx.root, home, "T2", "      - [ ] research pass\n");
     reviewed(&d, "T2");
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, home, &["T4 four"]);
-    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, home, &["T3 three"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, home, &["T4 four"]);
+    karo_gate_core::ci::fixtures::tasks_done(&fx.root, home, &["T3 three"]);
     put(
         &d,
         "arbiter.jsonl",
@@ -186,12 +186,12 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
     let mut fx = fx("cheap-arbiter");
     fx.in_delta("rust/gate/src/a.rs", "fn a() {}\n");
     fx.answer(
-        &format!("{} arbiter gate-held", tool("gates/l7r-gate.sh")),
+        &format!("{} arbiter gate-held", tool("gates/karo-gate.sh")),
         "rc",
         "1",
     );
     fx.answer(
-        &format!("{} arbiter gate-held", tool("gates/l7r-gate.sh")),
+        &format!("{} arbiter gate-held", tool("gates/karo-gate.sh")),
         "out",
         "make done: refused - the tripwire holds\n",
     );
@@ -228,7 +228,11 @@ fn the_first_pass_commits_no_record_of_its_own() {
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
     );
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T7 carried"]);
+    karo_gate_core::ci::fixtures::tasks(
+        &fx.root,
+        "specs/open/features/405-engine",
+        &["T7 carried"],
+    );
     put(
         &fx.root,
         "specs/open/features/405-engine/claims-carried.jsonl",
@@ -288,7 +292,11 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
     );
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T7 carried"]);
+    karo_gate_core::ci::fixtures::tasks(
+        &fx.root,
+        "specs/open/features/405-engine",
+        &["T7 carried"],
+    );
     put(
         &fx.root,
         "specs/open/features/405-engine/claims-carried.jsonl",
@@ -454,7 +462,7 @@ fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
 #[test]
 fn the_text_helpers_read_as_the_python_did() {
     assert_eq!(
-        l7r_gate_cohort::push::heads(" a \n\n b pre-existing\nc"),
+        karo_gate_cohort::push::heads(" a \n\n b pre-existing\nc"),
         "a | c"
     );
     assert_eq!(
@@ -501,12 +509,12 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     let d = fx.root.join("specs/open/features/449-x");
     let call = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
-        tool("gates/l7r-gate.sh"),
+        tool("gates/karo-gate.sh"),
         fx.root.display()
     );
     fx.answer(&call, "rc", "1");
     fx.does(&call, |cmd| {
-        let (ticks, feature) = (given(cmd, "L7R_LAND_TICKS"), given(cmd, "SPECIFY_FEATURE"));
+        let (ticks, feature) = (given(cmd, "KARO_LAND_TICKS"), given(cmd, "SPECIFY_FEATURE"));
         format!("sync-with-main: told {ticks} {feature}\n")
     });
     fx.answer(
@@ -528,7 +536,7 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     );
     // a CLOSE_OK that states a reason skips the closing row, as the push skips it
     let escaped = [("CLOSE_OK", "its report is carried by 450")];
-    fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &escaped);
+    fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &escaped);
     fx.land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
         .unwrap();
@@ -536,7 +544,7 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     // one under the floor skips nothing and is said, at a landing and at a hand-in, beside what the rows refuse
     let asked = fx.log().matches("--skip closing").count();
     for short in ["exempt", " "] {
-        fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("CLOSE_OK", short)]);
+        fx.land.root = karo_text::env::Rooted::with(fx.root.clone(), &[("CLOSE_OK", short)]);
         let landing = fx
             .land
             .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
@@ -551,7 +559,7 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     assert_eq!(fx.log().matches("--skip closing").count(), asked);
     // the rows left to the push are rows of its table, and only the gate's own stamp and the ledger's
     let listed =
-        l7r_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, |_| None).stdout;
+        karo_gate_cohort::push::checks_cli(&["--list".to_owned()], &fx.root, true, |_| None).stdout;
     let skipped: Vec<&str> = super::AFTER_GATE
         .iter()
         .chain(&super::OWN_FORM)
@@ -692,7 +700,7 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let fx = fx("cheap-carry-staged");
     let d = fx.root.join("specs/open/features/449-x");
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T07 open"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T07 open"]);
     // each spec FAITHFUL, so the filing holds neither directory back
     let faithful = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
     for f in ["405-engine", "449-x"] {
@@ -785,7 +793,7 @@ fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     fx.answer(&entry, "out", "an entry drifted\n");
     let push = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
-        tool("gates/l7r-gate.sh"),
+        tool("gates/karo-gate.sh"),
         fx.root.display()
     );
     fx.answer(&push, "rc", "1");
@@ -819,7 +827,7 @@ fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
     }
     let push = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
-        tool("gates/l7r-gate.sh"),
+        tool("gates/karo-gate.sh"),
         fx.root.display()
     );
     fx.answer(&push, "rc", "1");

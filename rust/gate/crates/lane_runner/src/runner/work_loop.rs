@@ -40,7 +40,7 @@ fn went<T>(common: &Path, pid: u32, parks: bool, r: Result<T, String>) -> Result
 // A step or the resume that failed, or a line that could not be written. The `stop` line names the error where it can be written.
 pub fn work(run: &mut Run) -> Result<String, String> {
     let (common, pid) = (run.common, run.pid);
-    let stamp = || l7r_gate_core::record::repo::utc_now();
+    let stamp = || karo_gate_core::record::repo::utc_now();
     let end = |why: &str| log::append(common, &stamp(), "stop", &json!({"pid": pid, "why": why}));
     let fail = |e: String| {
         let _ = end(&format!("error: {e}"));
@@ -53,7 +53,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     // builders alone, and takes the batch up once the switch is on again.
     let last_open = || log::batches(&log::read(common)).pop().filter(Batch::open);
     // PROCESS: VALIDATION_STOPS_APART.rest_goes_on
-    let mut parked = l7r_lane::validation::off(common);
+    let mut parked = karo_lane::validation::off(common);
     let open = last_open().filter(|_| !parked);
     let why = open.as_ref().map_or_else(
         || "make lane-start".to_owned(),
@@ -93,7 +93,7 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         // The switch is read at each poll. When it comes on again, the batch it had parked is resumed here as a start would resume
         // it, because a step runs an open batch only through its resume.
         // PROCESS: VALIDATION_STOPS_APART.batch_parked
-        let off = l7r_lane::validation::off(common);
+        let off = karo_lane::validation::off(common);
         let back = (!off && std::mem::take(&mut parked))
             .then(last_open)
             .flatten();

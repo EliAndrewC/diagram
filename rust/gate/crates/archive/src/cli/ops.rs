@@ -1,9 +1,9 @@
-// The commands of `l7r-gate record archive` that [`crate::ops`] carries out: `inbox`, `consulted`, `find`, `urls`, `unheld` and
+// The commands of `karo-gate record archive` that [`crate::ops`] carries out: `inbox`, `consulted`, `find`, `urls`, `unheld` and
 // `relayout`.
 
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse, parse_with, Spec};
+use karo_gate_core::record::args::{parse, parse_with, Spec};
 
 use super::{raised, reply, usage, Reach};
 use crate::ops::{self, find::find, py_int, relayout::relayout, unheld::unheld};
@@ -11,7 +11,7 @@ use crate::Reply;
 
 // The value of a flag that takes a whole number, or the refusal where it is none.
 fn int_flag(
-    p: &l7r_gate_core::record::args::Parsed,
+    p: &karo_gate_core::record::args::Parsed,
     name: &str,
     default: i64,
 ) -> Result<i64, Reply> {

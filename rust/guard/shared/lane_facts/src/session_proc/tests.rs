@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{child, runs_claude, session};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const VAR: &str = "CLAUDE_CODE_CHILD_SESSION";
 
@@ -25,7 +25,7 @@ fn a_process_s_session_is_the_nearest_claude_above_it() {
     fake(p, 10, "10 (claude) S 9 x", "claude\0", "");
     fake(p, 20, "20 (claude) S 10 x", "claude\0-p\0", "");
     fake(p, 21, "21 (sh (odd) name) S 20 x", "sh\0", "");
-    fake(p, 22, "22 (l7r-guard) S 21 x", "l7r-guard\0", "");
+    fake(p, 22, "22 (karo-guard) S 21 x", "karo-guard\0", "");
     fake(p, 40, "40 (python3) S 1 x", "python3\0", "");
     assert_eq!(session(p, 22), Some(20));
     assert_eq!(session(p, 20), Some(20));

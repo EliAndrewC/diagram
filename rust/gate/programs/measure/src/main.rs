@@ -1,8 +1,8 @@
-// `l7r-gate-measure`: `lib::dispatch` decides, and `l7r_gate_program::main` prints its reply.
+// `karo-gate-measure`: `lib::dispatch` decides, and `karo_gate_program::main` prints its reply.
 
 fn main() {
-    l7r_gate_program::main(
-        l7r_gate_program_measure::NAME,
-        &l7r_gate_program_measure::dispatch,
+    karo_gate_program::main(
+        karo_gate_program_measure::NAME,
+        &karo_gate_program_measure::dispatch,
     );
 }

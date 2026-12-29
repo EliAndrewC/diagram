@@ -1,13 +1,13 @@
 // The re-filing on a scratch clone: two features' logs, the misfiled lines each rule moves, the lines it leaves, the counts, a dry run, a
 // second run moving nothing, and the source written back with a hook's late line kept.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
 use super::write_back;
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 // Each test reads its own environment, never the session's exports: this `cli` shadows the module's.
 fn cli(args: &[String]) -> crate::Reply {
@@ -141,7 +141,7 @@ const LOG451: &str = concat!(
 
 #[test]
 fn each_misfiled_line_moves_to_the_feature_of_its_task_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile");
     world(&d);
     let ev = d.join("events");
     put(&ev.join("449-b.jsonl"), LOG449);
@@ -282,7 +282,7 @@ const LOG385: &str = concat!(
 
 #[test]
 fn a_task_whose_only_start_is_stale_falls_to_the_feature_of_the_last_start() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-stale");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-stale");
     stale_world(&d);
     let ev = d.join("events");
     put(&ev.join("385-c.jsonl"), LOG385);
@@ -334,7 +334,7 @@ fn a_task_whose_only_start_is_stale_falls_to_the_feature_of_the_last_start() {
 // created beside it; and the clone's own logs are not re-filed by the run.
 #[test]
 fn a_second_directorys_log_is_refiled_into_the_clones_logs() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-from");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-from");
     world(&d);
     let ev = d.join("events");
     let mirror = d.join("mirror");
@@ -417,7 +417,7 @@ fn the_command_line_and_its_failures() {
     assert_eq!(cli(&args(&["--nonsense"])).code, 2);
     let g = given(&args(&["--root", "/r"])).unwrap();
     assert!(!g.dir.as_os_str().is_empty() && g.projects.ends_with(".claude/projects") && !g.dry);
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-fail");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-fail");
     world(&d);
     let ev = d.join("events");
     let root = d.display().to_string();
@@ -453,7 +453,7 @@ fn the_command_line_and_its_failures() {
 
 #[test]
 fn a_line_a_hook_appends_during_the_rewrite_is_kept() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-late");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-late");
     let log = d.join("f.jsonl");
     put(&log, "a\nb\nlate\n");
     write_back(&log, b"a\n".to_vec(), 4).unwrap();
@@ -475,7 +475,7 @@ fn a_left_line_names_the_largest_tasks_and_sums_the_rest() {
 // under its written name.
 #[test]
 fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-own");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-own");
     task_files(&d.join("specs/open/features/464-x"), "- [ ] T5 x\n");
     let ev = d.join("events");
     let log = concat!(
@@ -511,7 +511,7 @@ fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
 // such task.
 #[test]
 fn a_line_the_writer_filed_is_not_moved_by_brief_task_id_or_the_fallback() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bound");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-bound");
     task_files(&d.join("specs/open/features/385-c"), "- [ ] T03 old\n");
     task_files(&d.join("specs/open/features/449-b"), "- [ ] T236 y\n");
     put(

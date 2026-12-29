@@ -1,4 +1,4 @@
-// An ended batch's fix-up carried onto `staging`. The commit of a batch's fix-up stands only at `refs/l7r/batch/<id>`, which the
+// An ended batch's fix-up carried onto `staging`. The commit of a batch's fix-up stands only at `refs/karo/batch/<id>`, which the
 // batch's end deletes. Carried nowhere, it would be lost, and the next snapshot batch would meet the same reds without it.
 //
 // The fix-up ([`of_ended`]) is read before the ref goes: the commit that arrived, its repair, and whether a run of the batch
@@ -16,14 +16,14 @@
 //
 // The batch ends whether or not its fix-up can be carried. One that `staging` already holds needs no carry, and is kept only where
 // a repair may read it. One that main lacks only in the ejected changes' files, or that mends nothing else, is kept for their
-// repair, and no carry is owed. Any other that is not carried is kept at `refs/l7r/fixup-ended/<id>` ([`KEPT`]) and named in the
+// repair, and no carry is owed. Any other that is not carried is kept at `refs/karo/fixup-ended/<id>` ([`KEPT`]) and named in the
 // `owed` line with the reason: a run of the batch dropped it, for a red of its own or a carry of it that stopped, and carrying it
 // would bring that back; there is no `staging`; the merge stops in conflict, its paths named; the
 // merged tree does not compile; or the swaps were all lost. Where a carry was tried and stopped, its delta is also filed as an
 // integrate repair for a builder ([`kept_or_filed`]).
 //
 // A conflict in a feature's `tasks.md` does not by itself stop a carry. It is two sides adding, ticking or archiving task lines, so
-// it is merged as their union by the hand-in's own rules (`l7r_gate_land_carry::tasks_union`). Only one that those rules leave to a
+// it is merged as their union by the hand-in's own rules (`karo_gate_land_carry::tasks_union`). Only one that those rules leave to a
 // hand (two edits of one box) stops, named with why.
 //
 // No `done` line is written for the commit carried. It reaches `staging` as `make file-staged`'s filings do, so nothing reads it as
@@ -32,19 +32,19 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_land_base::branches::STAGING;
+use karo_gate_land_base::branches::STAGING;
 
 use crate::run::fixup::{of_ended, Ended};
 
 // Where a fix-up not carried is kept, the batch's id after it.
-pub const KEPT: &str = "refs/l7r/fixup-ended/";
+pub const KEPT: &str = "refs/karo/fixup-ended/";
 // The swaps tried before the carry gives up (a GUESS knob: a swap is lost only to a hand-in that moves
 // `staging` while one commit is made).
 const TRIES: usize = 3;
 
 // `git -C dir args`: the exit code and stdout.
 fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String) {
-    l7r_gate_core::spawn::output(
+    karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -143,7 +143,7 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     if held(&clone, "origin/main", &fix.commit) {
         return String::new();
     }
-    let landed = l7r_gate_task_base::held::held_by(&clone, "origin/main", &changes);
+    let landed = karo_gate_task_base::held::held_by(&clone, "origin/main", &changes);
     let ejected = lines.iter().any(|x| x["event"] == "eject");
     let mend = || {
         let files = ejected_files(&clone, lines);
@@ -292,7 +292,7 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
 // The tree the carry runs in: the carry tree that the layout resolver names, which is the coordinator's and never the main checkout
 // that holds `common`.
 fn tree_of(common: &Path) -> std::path::PathBuf {
-    l7r_text::layout::Layout::from_common(common).carry_tree()
+    karo_text::layout::Layout::from_common(common).carry_tree()
 }
 
 // The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.
@@ -321,7 +321,7 @@ fn to_staging(
     if fix.dropped {
         return Err(("a run of the batch dropped it".to_owned(), false));
     }
-    if !l7r_os::work_base::tiered(clone) {
+    if !karo_os::work_base::tiered(clone) {
         return Err(("there is no staging".to_owned(), false));
     }
     put(clone, fix, delta, hunks, id, how, &|| ()).map_err(|why| (why, true))
@@ -330,7 +330,7 @@ fn to_staging(
 // Where a stopped carry's delta is kept for its repair's handout to pick, the batch's id after it. It has a ref of its own beside
 // [`KEPT`]'s whole commit, because a delta made in the object store alone ([`scratch::outside`]) could be pruned before its builder
 // takes it.
-pub const CARRY: &str = "refs/l7r/fixup-carry/";
+pub const CARRY: &str = "refs/karo/fixup-carry/";
 
 // The fix-up `fix` of batch `id`, not carried for `why`, is kept. Where a carry onto `staging` was `tried` and stopped (a conflict,
 // a red compile, a lost swap, git's own failure), its `delta` is also filed as one integrate repair, `why` `ended`, and kept at
@@ -354,7 +354,7 @@ fn kept_or_filed(
     }
     let entry = filing(delta, id, why);
     (at.keep)(&entry.attempt, delta);
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let (head, _) = kept.split_once(HAND).unwrap_or((&kept, ""));
     match crate::repairs::file(common, &now, &entry) {
         Ok(r) => {
@@ -376,10 +376,10 @@ fn filing(delta: &str, id: &str, why: &str) -> crate::repairs::Entry {
     crate::repairs::Entry {
         feature: String::new(),
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: vec![delta.to_owned()],
         batch: format!("ended-{id}"),
-        why: l7r_queue::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
+        why: karo_queue::builder_queue::repairs::staged::WHY_ENDED.to_owned(),
         units: vec![why.to_owned()],
         attempt: format!("{CARRY}{id}"),
     }

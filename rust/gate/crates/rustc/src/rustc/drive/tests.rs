@@ -3,8 +3,8 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_lane_facts::builds_outside::MARKER;
-use l7r_os::tempdir::TempDir;
+use karo_lane_facts::builds_outside::MARKER;
+use karo_os::tempdir::TempDir;
 
 use super::{run, Reply};
 

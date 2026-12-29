@@ -1,13 +1,13 @@
 // WHAT A DECISION'S CONVERSION MAY TOUCH OUTSIDE ITS DIRECTORY: the files citing `PROCESS: <IDENT>`, those files' tests and the
 // tests stating a rule of it in an `Asserts` line. It is built from a commit when it is asked - `make builder-brief`'s opening
 // check at the tree's base, the close-out's scope at the task's own commits - since a list written at filing would go stale.
-// The records the make targets write are `l7r_records::procedure::conversion_records`'s.
+// The records the make targets write are `karo_records::procedure::conversion_records`'s.
 // PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 
 use std::path::Path;
 
 use crate::test_files;
-use l7r_gate_core::record::repo::git_out;
+use karo_gate_core::record::repo::git_out;
 
 // Whether `text` names `ident` as a whole word.
 fn names(text: &str, ident: &str) -> bool {
@@ -89,7 +89,7 @@ pub fn files(root: &Path, rev: &str, ident: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{asserts, cites, files};
-    use l7r_gate_core::ci::fixtures::{git, put, scratch};
+    use karo_gate_core::ci::fixtures::{git, put, scratch};
 
     // Read at the commit asked, never the working tree: a citation as a whole word, the citing files' tests beside them, the
     // ident's own directory left out; a commit git cannot read brings none.

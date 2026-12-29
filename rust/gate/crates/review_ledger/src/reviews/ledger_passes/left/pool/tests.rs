@@ -2,7 +2,7 @@
 // T281 is not refused on it and does not write its row; the landing of T295 owes it and writes it; a pass no task can be tied to
 // refuses.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
@@ -12,7 +12,7 @@ use super::super::super::tests::{args, pass, transcript, world};
 const L: [&str; 2] = ["--ledger", ".tooling/logs/review-ledger.md"];
 // A message-check's logged subject (cut at 100 characters), which names no task and no tree.
 const JUDGE: &str =
-    "Judge the guard message unit(s) in the bundle: read /tmp/l7r-check/guard-messages/MANIFEST.md and th";
+    "Judge the guard message unit(s) in the bundle: read /tmp/karo-check/guard-messages/MANIFEST.md and th";
 
 // The world: feature 451-y with T281, T295 and T303 open and none of them started; the pool tree `<d>/pool-t270` taken by T295 at
 // 15:42, released at 16:54, taken by T303 at 17:13, freed by hand and put back at 17:15; the builders `ba` (T295) and `bc` (T303), each briefed into that tree with a
@@ -22,7 +22,7 @@ fn day(
     log: &[String],
     passes: &[(&str, &str, serde_json::Value)],
 ) -> (
-    l7r_os::tempdir::Held<std::path::PathBuf>,
+    karo_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 ) {
     let (d, env) = world(tag, log);
@@ -99,7 +99,7 @@ fn by(builder: &str) -> serde_json::Value {
 fn nine(
     tag: &str,
 ) -> (
-    l7r_os::tempdir::Held<std::path::PathBuf>,
+    karo_os::tempdir::Held<std::path::PathBuf>,
     super::super::super::Env,
 ) {
     let main = json!({"description": "Message check", "spawnDepth": 1});

@@ -63,7 +63,7 @@ fn the_real_briefs_count_as_the_python_counted_them() {
 
 #[test]
 fn the_record_s_stems_are_read_from_its_files() {
-    let d = l7r_gate_core::ci::fixtures::scratch("brief-stems");
+    let d = karo_gate_core::ci::fixtures::scratch("brief-stems");
     let q = d.join("questions");
     std::fs::create_dir_all(&q).unwrap();
     for name in [
@@ -84,7 +84,7 @@ fn the_record_s_stems_are_read_from_its_files() {
 
 #[test]
 fn what_a_brief_assigns_and_declares() {
-    let d = l7r_gate_core::ci::fixtures::scratch("brief-count");
+    let d = karo_gate_core::ci::fixtures::scratch("brief-count");
     std::fs::create_dir_all(d.join("questions")).unwrap();
     for n in ["0001", "0002", "0003", "0005"] {
         std::fs::write(d.join(format!("questions/{n}-q.html")), "").unwrap();
@@ -117,7 +117,7 @@ fn what_a_brief_assigns_and_declares() {
 
 #[test]
 fn a_refusal_says_why_and_how_to_split() {
-    let d = l7r_gate_core::ci::fixtures::scratch("brief-refusal");
+    let d = karo_gate_core::ci::fixtures::scratch("brief-refusal");
     let b = Path::new("g.md");
     assert_eq!(
         refusal(b, "<!-- page-load: kind=split -->", &d).unwrap(),
@@ -153,7 +153,7 @@ fn a_refusal_says_why_and_how_to_split() {
 
 #[test]
 fn the_command_refuses_a_short_line_and_raises_on_an_unreadable_brief() {
-    let d = l7r_gate_core::ci::fixtures::scratch("brief-cli");
+    let d = karo_gate_core::ci::fixtures::scratch("brief-cli");
     let r = d.to_string_lossy().into_owned();
     assert_eq!(cli(&args(&[&r])).code, 2);
     std::fs::write(d.join("bad.md"), [0xff_u8]).unwrap();

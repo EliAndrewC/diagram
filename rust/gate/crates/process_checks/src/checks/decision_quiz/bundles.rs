@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::rulings;
+use karo_records::features::rulings;
 use serde_json::Value;
 
 use super::form::{blind, scenarios, wanted, Question, GRADES};

@@ -12,7 +12,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
-use l7r_base::sha256::hex;
+use karo_base::sha256::hex;
 use serde_json::{json, Value};
 
 use crate::cases::{fill, Case, Cases, Print, Side, Worlds};
@@ -90,7 +90,7 @@ impl Hasher {
             "--quiet",
             &format!("{rev}^{{tree}}"),
         ]);
-        let tree = l7r_os::spawn::output(&mut asked)
+        let tree = karo_os::spawn::output(&mut asked)
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())

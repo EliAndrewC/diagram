@@ -20,9 +20,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land_run::{gate_row, push_row, push_rows};
-use l7r_gate_lane_batch::run::fixup::head::Lint;
-use l7r_project::listed::LANDING;
+use karo_gate_land_run::{gate_row, push_row, push_rows};
+use karo_gate_lane_batch::run::fixup::head::Lint;
+use karo_project::listed::LANDING;
 use serde_json::json;
 
 use super::super::{
@@ -67,7 +67,7 @@ pub(super) fn eject(
     todo: &[&HandIn],
     (n, fix): (usize, Option<&str>),
 ) -> Result<Again, String> {
-    let launcher = l7r_os::kept_build::launcher(s.tree);
+    let launcher = karo_os::kept_build::launcher(s.tree);
     if !launcher.is_file() {
         return Ok(Again::Clear);
     }
@@ -137,17 +137,17 @@ pub(super) fn eject(
 fn asked(s: &Snap, launcher: &Path, args: &LandArgs) -> String {
     let root = s.tree.to_string_lossy();
     let (spec_dir, ticks) = (
-        l7r_gate_core::spec_dir::rel(s.tree, &args.spec),
+        karo_gate_core::spec_dir::rel(s.tree, &args.spec),
         ticks(args),
     );
     let env = [
         ("SPECIFY_FEATURE", args.spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", s.id),
-        ("L7R_LAND_TICKS", ticks.as_str()),
+        ("KARO_LANE_BATCH", s.id),
+        ("KARO_LAND_TICKS", ticks.as_str()),
     ];
     let mut cmd = program_in(s.tree, launcher, &push_rows(&root), &env);
-    let run = l7r_os::spawn::output(l7r_os::kept_build::serve(&mut cmd, s.tree));
+    let run = karo_os::spawn::output(karo_os::kept_build::serve(&mut cmd, s.tree));
     let (code, out, err) = crate::ask::outcome(run);
     let text = out + &err;
     let refused = code == 1 && text.lines().any(|x| x.starts_with("sync-with-main: "));
@@ -177,20 +177,20 @@ fn ticks(args: &LandArgs) -> String {
 // Each of [`GATES`] in `tree` that refused, as the first pass says it, all run at once under `env`. A claims refusal a check in flight
 // may still answer is none, as the landing waits on it; nor is one whose marks in flight cannot be read.
 fn gates(tree: &Path, env: &[(&str, &str)]) -> Vec<String> {
-    let at = |g: &str| l7r_os::kept_build::script(tree, &format!("scripts/gates/{g}"));
+    let at = |g: &str| karo_os::kept_build::script(tree, &format!("scripts/gates/{g}"));
     let there = GATES.into_iter().filter(|g| at(g).is_file());
     let begun: Vec<_> = there
         .map(|g| {
             let mut c = program_in(tree, &at(g), &[], env);
-            l7r_os::kept_build::serve(&mut c, tree);
-            (g, l7r_os::spawn::started(&mut c))
+            karo_os::kept_build::serve(&mut c, tree);
+            (g, karo_os::spawn::started(&mut c))
         })
         .collect();
     let mut rows = Vec::new();
     for (g, child) in begun {
-        let (code, out, err) = crate::ask::outcome(child.and_then(l7r_os::spawn::Started::ended));
+        let (code, out, err) = crate::ask::outcome(child.and_then(karo_os::spawn::Started::ended));
         if code > 0 {
-            let flight = l7r_os::listed::told(tree, (LANDING, "claims-in-flight"), "").ok();
+            let flight = karo_os::listed::told(tree, (LANDING, "claims-in-flight"), "").ok();
             // no list of claims, none in flight
             let flight = flight.map(Option::unwrap_or_default);
             let flight = flight.map(|said| said.lines().map(str::to_owned).collect::<Vec<_>>());

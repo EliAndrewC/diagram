@@ -1,4 +1,4 @@
-// The landing's fixture with no process of its own: its clone and its origin are repositories in memory (`l7r_held_git`), and the stub
+// The landing's fixture with no process of its own: its clone and its origin are repositories in memory (`karo_held_git`), and the stub
 // tools are answered by [`stub`], which says and logs what the script `STUB` would. A test that needs git itself takes `super::fx`.
 
 use std::cell::RefCell;
@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
+use karo_gate_core::ci::fixtures::{git, scratch};
 
 use super::{copy_tree, files, key, landing, reviewed, Fx};
 
@@ -32,10 +32,10 @@ pub fn held(tag: &str) -> Fx {
     // a lock is free, since a test's landings run one after another
     let answers = |cmd: &Command, input: &str| match cmd.get_program().to_str() {
         Some("flock") => Some(said(0, "")),
-        _ => stub(cmd).or_else(|| l7r_git_seam::output(cmd, input)),
+        _ => stub(cmd).or_else(|| karo_git_seam::output(cmd, input)),
     };
-    l7r_os::spawn::answering(Some(Rc::new(answers)));
-    l7r_git_seam::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::spawn::answering(Some(Rc::new(answers)));
+    karo_git_seam::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     reviewed(&root);
     over_origin(&dir);
     landing(dir)
@@ -66,13 +66,13 @@ fn said(code: i32, why: &str) -> Output {
 impl Fx {
     // Every `git <sub>` from here on fails, saying `refused`, as a commit does whose hook refuses it: the repository in memory runs no hook.
     pub fn refuses(&self, sub: &'static str) {
-        let before = l7r_os::spawn::answering(None).unwrap();
+        let before = karo_os::spawn::answering(None).unwrap();
         let answers = move |cmd: &Command, input: &str| {
             let git = cmd.get_program() == "git" && cmd.get_args().any(|a| a == sub);
             git.then(|| said(1, "refused\n"))
                 .or_else(|| before(cmd, input))
         };
-        l7r_os::spawn::answering(Some(Rc::new(answers)));
+        karo_os::spawn::answering(Some(Rc::new(answers)));
     }
 
     // The stub's call `line` does `act` before it answers, and prints what `act` gives: of a [`held`] fixture's stubs, in this process.

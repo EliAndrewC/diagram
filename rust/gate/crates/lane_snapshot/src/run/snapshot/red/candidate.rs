@@ -5,9 +5,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
-use l7r_gate_land_carry::eject_revert::alone::alone;
-use l7r_gate_land_carry::pick_copy;
+use karo_gate_land_base::branches::short;
+use karo_gate_land_carry::eject_revert::alone::alone;
+use karo_gate_land_carry::pick_copy;
 use serde_json::Value;
 
 use super::super::super::{git, Lane};

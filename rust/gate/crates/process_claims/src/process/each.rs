@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 const THREADS: usize = 8;
 
 // `f` of each of `items`, in their order. `f` runs on another thread, so it must not lean on a thread's own state (what
-// `l7r_base::untracked::held` keeps).
+// `karo_base::untracked::held` keeps).
 //
 // # Panics
 // Where `f` does.

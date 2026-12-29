@@ -3,7 +3,7 @@
 # A CHECKOUT THAT LEAVES COMMITS NOWHERE KEEPS THEM. The coordinator's tree and the paperwork trees commit on a detached HEAD, so a
 # `git checkout --detach refs/heads/staging` before a filing leaves whatever `staging` lacks on no ref, and git says so only where the
 # checkout is not `-q`. On 2026-12-26 a script of the session's did it twice, to a reviewed plan (S1981). A guard cannot see a command
-# inside a script, so git's own hook keeps each such commit as refs/l7r/left/<id> and names it. The next `make file-staged` names it
+# inside a script, so git's own hook keeps each such commit as refs/karo/left/<id> and names it. The next `make file-staged` names it
 # again until `staging` holds it or a hand drops it (`file_staged/kept_commits.rs`), and files none of them: leaving one may be meant.
 #
 # - Judged by its change, not its id (`git cherry`): the tree often leaves commits `staging` holds under another id, after a replay.
@@ -16,17 +16,17 @@ old=${1:-} new=${2:-}
 [ "${3:-0}" = 1 ] && [ "$old" != "$new" ] || exit 0
 [[ $old =~ ^0+$ ]] && exit 0 # a new worktree's first checkout
 mapfile -t at < <(git rev-parse --path-format=absolute --show-toplevel --git-dir 2>/dev/null)
-[[ ${at[0]:-} == */.worktrees/coordinator || -f ${at[1]:-}/l7r-paperwork ]] || exit 0
-staging=refs/heads/staging left=refs/l7r/left/
+[[ ${at[0]:-} == */.worktrees/coordinator || -f ${at[1]:-}/karo-paperwork ]] || exit 0
+staging=refs/heads/staging left=refs/karo/left/
 git rev-parse -q --verify "$staging^{commit}" >/dev/null || exit 0
 git merge-base --is-ancestor "$old" "$new" && exit 0
 lacked=$(git cherry "$staging" "$old" 2>/dev/null | sed -n 's/^+ //p')
 [ -n "$lacked" ] || exit 0
-alone=$(git rev-list "$old" --not --exclude='refs/l7r/unfiled/*' --exclude='refs/worktree/*' --exclude=refs/stash --all 2>/dev/null)
+alone=$(git rev-list "$old" --not --exclude='refs/karo/unfiled/*' --exclude='refs/worktree/*' --exclude=refs/stash --all 2>/dev/null)
 kept=()
 while read -r sha; do
   [[ $alone == *"$sha"* ]] || continue
-  git rev-parse -q --verify "refs/l7r/unfiled/$sha" >/dev/null && continue # a tool's own, filed by the next filing
+  git rev-parse -q --verify "refs/karo/unfiled/$sha" >/dev/null && continue # a tool's own, filed by the next filing
   git update-ref "$left$sha" "$sha" && kept+=("$(git log -1 --format='%H (%s)' "$sha")")
 done <<<"$lacked"
 [ "${#kept[@]}" -gt 0 ] || exit 0

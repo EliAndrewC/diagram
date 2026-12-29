@@ -24,10 +24,10 @@ impossible, but that none can pass for care: what is left is an edit that shows 
 - `own_build_refused`: the setting starts the compiler as a bare cargo does, for a tool the task does not change. The launchers' own test is
   asked, so one that changed the tool is let through. A setting exported in a script the guard does not see, and the launchers pass it over.
 - `binary_refused`: when the tools moved from Python to Rust, their binaries became entry points as the modules had been. Instead: the
-  target, `make hooks-test` for the guards' binary, `make hamlet SPEC=<spec.json>` for a hamlet. The wrappers (`scripts/gates/l7r-gate.sh`,
-  `scripts/hooks/l7r-guard.sh`) pass, since they build and drive the binary as a target does. The binary's path given to `stat` or
+  target, `make hooks-test` for the guards' binary, `make hamlet SPEC=<spec.json>` for a hamlet. The wrappers (`scripts/gates/karo-gate.sh`,
+  `scripts/hooks/karo-guard.sh`) pass, since they build and drive the binary as a target does. The binary's path given to `stat` or
   `test`, or bound to a name, runs nothing; the name run as a command is the binary run. The gate's
-  programs for each area (`l7r-gate-land` and its like) are known by the form of their names and the others by a list; a test holds
+  programs for each area (`karo-gate-land` and its like) are known by the form of their names and the others by a list; a test holds
   both to the programs the workspace builds, since a program added later was once left off and ran unrefused.
 - `makefile_own`: a makefile of two lines is enough to put a make above any command, and `--eval` needs no file at all: the recipe is
   one argument, and the process tree then shows a make of this repository. The guard refuses the option whatever file it names, the

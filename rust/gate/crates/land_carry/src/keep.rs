@@ -1,4 +1,4 @@
-// The conflict-kept form of an integrate repair. `l7r-gate land --keep merge|revert <sha>` runs in a builder tree that stands clean
+// The conflict-kept form of an integrate repair. `karo-gate land --keep merge|revert <sha>` runs in a builder tree that stands clean
 // at `staging`'s tip and leaves the conflict there for the builder to resolve. The tree's handout (`keep=` in
 // `rust/gate/crates/task_tree/src/builder_tree/keep.rs`) reaches it through the gate binary, since that crate cannot build on this one.
 //
@@ -20,7 +20,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::branches::short;
 use super::carry::ledger::NO_UNION;
@@ -70,7 +70,7 @@ fn revert(tree: &Path, change: &str) -> Result<Kept, String> {
     Ok((left, Vec::new()))
 }
 
-// `l7r-gate land --keep <form> <sha>` run in `tree` (see the top of this file).
+// `karo-gate land --keep <form> <sha>` run in `tree` (see the top of this file).
 #[must_use]
 pub fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
     let out = |stdout: String, stderr: String, code: i32| Reply {
@@ -111,7 +111,7 @@ pub fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
         _ => {
             return out(
                 String::new(),
-                "usage: l7r-gate land --keep merge|revert|resolve <sha>\n".to_owned(),
+                "usage: karo-gate land --keep merge|revert|resolve <sha>\n".to_owned(),
                 2,
             )
         }

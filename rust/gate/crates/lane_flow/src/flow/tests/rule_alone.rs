@@ -1,7 +1,7 @@
 // A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW, at review-tier `builder`: a standalone task of wording alone that names a
 // process rule, held for the verdict on it, and a small change or one of documents alone, which waits for its answers alone.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::standalone::{filed, filed_beside, hand_in_as, CLOSED, OPEN, OWN};
 use super::{handed, World, STAGING};
@@ -45,7 +45,7 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
 
     let run = |words: &[&str]| {
         let words: Vec<String> = words.iter().map(|x| (*x).to_owned()).collect();
-        l7r_gate_plan::plan::cli(&words, &w.tree)
+        karo_gate_plan::plan::cli(&words, &w.tree)
     };
     let asked = run(&["decide", "standalone", "S2"]);
     assert_eq!(asked.code, 0, "{}{}", asked.stdout, asked.stderr);

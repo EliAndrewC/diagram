@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use l7r_tree_walk::tree::{glob_is, normpath, reach, GitRun, Target};
+use karo_tree_walk::tree::{glob_is, normpath, reach, GitRun, Target};
 
 // The files a guard seeks behind a directory.
 pub(crate) struct Sought<'a> {
@@ -35,7 +35,7 @@ pub(super) fn listed(
     file: &dyn Fn(&str) -> bool,
 ) -> Vec<String> {
     let args = [&["ls-files", "-z"], which, &["--"], specs].concat();
-    let said = l7r_os::tool::ask(Path::new(at), "git", &args, "");
+    let said = karo_os::tool::ask(Path::new(at), "git", &args, "");
     said.out
         .split('\0')
         .filter(|f| !f.is_empty())

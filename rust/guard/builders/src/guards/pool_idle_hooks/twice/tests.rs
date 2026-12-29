@@ -7,8 +7,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::super::GUARD;
-use l7r_hooks::protocol::{run, Event, Reply};
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{run, Event, Reply};
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, lines: &[Value]) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -22,7 +22,7 @@ fn process(proc: &Path, pid: u64, batch: &str) {
     std::fs::write(at.join("stat"), format!("{pid} (claude) S 1 2 3")).unwrap();
     std::fs::write(
         at.join("environ"),
-        format!("HOME=/h\0L7R_LANE_AGENT={batch}\0"),
+        format!("HOME=/h\0KARO_LANE_AGENT={batch}\0"),
     )
     .unwrap();
 }
@@ -37,8 +37,8 @@ fn dispatch(kind: &str, prompt: &str) -> Reply {
     run(&mut event, &[GUARD])
 }
 
-const REVIEW: &str = "/c/.git/l7r-lane/reviews/lane-9.md";
-const FIXUP: &str = "/c/.git/l7r-lane/reviews/lane-9-fixup.md";
+const REVIEW: &str = "/c/.git/karo-lane/reviews/lane-9.md";
+const FIXUP: &str = "/c/.git/karo-lane/reviews/lane-9-fixup.md";
 
 fn owed(bundle: &str, moved: Option<u64>, fixup: Option<&str>) -> Value {
     let mut l = json!({"utc": "2026-12-08T17:56:14Z", "event": "owed", "batch": "lane-9", "review": bundle,
@@ -46,7 +46,7 @@ fn owed(bundle: &str, moved: Option<u64>, fixup: Option<&str>) -> Value {
     if let Some(pid) = moved {
         l["moved"] = json!(true);
         l["pid"] = json!(pid);
-        l["agent_log"] = json!(format!("/c/.git/l7r-lane/agents/lane-9-{pid}.log"));
+        l["agent_log"] = json!(format!("/c/.git/karo-lane/agents/lane-9-{pid}.log"));
     }
     if let Some(c) = fixup {
         l["fixup"] = json!(c);
@@ -61,15 +61,15 @@ fn owed(bundle: &str, moved: Option<u64>, fixup: Option<&str>) -> Value {
 // another batch pass; the escape passes with its reason and is refused bare.
 #[test]
 fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-twice");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join(".git")).unwrap();
     let proc = dir.join("proc");
     std::fs::create_dir_all(&proc).unwrap();
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
-    let lane = clone.join(".git/l7r-lane");
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
+    let lane = clone.join(".git/karo-lane");
     let batch = json!({"utc": "2026-12-08T17:55:55Z", "event": "batch", "batch": "lane-9", "changes": ["a"]});
     let review = format!("MODE review: TREE=/t BATCH=lane-9 BUNDLE={REVIEW}");
     let check = format!("MODE check: TREE=/t BATCH=lane-9 COMMIT=cbadd88f4e BUNDLE={FIXUP}");
@@ -82,7 +82,7 @@ fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
     process(&proc, 65213, "lane-9");
     let running = dispatch("tier-cycle", &review);
     assert_eq!(running.code, 2, "{}", running.stderr);
-    assert!(running.stderr.contains("batch lane-9's tier review is already dispatched: the lane's runner started its tier-cycle (pid 65213, output /c/.git/l7r-lane/agents/lane-9-65213.log)"), "{}", running.stderr);
+    assert!(running.stderr.contains("batch lane-9's tier review is already dispatched: the lane's runner started its tier-cycle (pid 65213, output /c/.git/karo-lane/agents/lane-9-65213.log)"), "{}", running.stderr);
     assert_eq!(dispatch("spec-fidelity", &review).code, 0);
     assert_eq!(
         dispatch(
@@ -165,6 +165,6 @@ fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
         .contains("batch lane-9's fix-up check reply is already recorded"));
     // its review's own line, named by its bundle, has no reply now: the review passes
     assert_eq!(dispatch("tier-cycle", &review).code, 0);
-    l7r_text::env::unset("POOL_IDLE_ROOT");
-    l7r_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
+    karo_text::env::unset("POOL_IDLE_PROC");
 }

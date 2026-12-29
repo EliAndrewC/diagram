@@ -6,7 +6,7 @@ use std::path::Path;
 use crate::claims::scope::all_units;
 use crate::claims::tests::fixture_with;
 use crate::claims::units::{Pair, SOURCE_READS, TOKENIZED};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::units_in;
 

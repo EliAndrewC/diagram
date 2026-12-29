@@ -2,7 +2,7 @@
 // it says of each check (`census`) and of each reviewer (`calibration`); the coverage check's
 // bundles and verdicts over the process reviewer notes (`coverage`) and where each of those notes stands (`note_marks`).
 //
-// The names every module reads by `super::` - `reply`, `py_path`, the commit lock and the rest - are `l7r_gate_reviews`', read here and
+// The names every module reads by `super::` - `reply`, `py_path`, the commit lock and the rest - are `karo_gate_reviews`', read here and
 // re-exported to no crate.
 
 pub mod calibration;
@@ -12,7 +12,7 @@ pub mod ledger;
 pub mod ledger_passes;
 pub mod note_marks;
 
-use l7r_gate_reviews::reviews::*;
+use karo_gate_reviews::reviews::*;
 
 #[cfg(test)]
-use l7r_gate_review_worlds as tests;
+use karo_gate_review_worlds as tests;

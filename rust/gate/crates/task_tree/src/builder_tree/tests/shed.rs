@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_text::builder_pool;
 
 use super::{common_of, env, pool_of, words};
 use crate::builder_tree::{run, shed, Env};
@@ -218,13 +218,13 @@ fn a_light_tree_is_never_dropped_and_takes_no_place_of_the_count() {
 #[test]
 fn the_trees_a_repair_or_fix_up_took_past_the_builder_count_stay_warm() {
     let (dir, root, mut e) = pool("pool-shed-spare", 7, 7);
-    let record = |body: &str| l7r_os::testkit::knobs::write(&root, body);
+    let record = |body: &str| karo_os::testkit::knobs::write(&root, body);
     record(r#"{"builders": {"state": "4"}}"#);
-    assert_eq!(l7r_lane::tiers::builders_at(&root), Some(4));
+    assert_eq!(karo_lane::tiers::builders_at(&root), Some(4));
     let cap = || {
         builder_pool::cap(
-            l7r_lane::tiers::builders_at(&root),
-            l7r_lane::tiers::tree_spare_at(&root),
+            karo_lane::tiers::builders_at(&root),
+            karo_lane::tiers::tree_spare_at(&root),
         )
     };
     assert_eq!(cap(), 7);
@@ -264,13 +264,13 @@ fn a_handout_puts_its_tree_on_the_external_drive_and_a_drop_takes_it_off() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     };
-    put(&drive.join(l7r_lane_facts::builds_outside::MARKER), "");
+    put(&drive.join(karo_lane_facts::builds_outside::MARKER), "");
     let rows = serde_json::json!({
         "builds-outside": {"takes": "trees", "default": "b1"},
         "builds-outside-at": {"takes": "folder", "default": drive},
     });
-    let list = l7r_lane_facts::knobs::list::LIST;
-    let home = l7r_lane_facts::knobs::clone_of(&common_of(&root));
+    let list = karo_lane_facts::knobs::list::LIST;
+    let home = karo_lane_facts::knobs::clone_of(&common_of(&root));
     put(&home.join(list), &rows.to_string());
     release(&root, "T01", &e);
     let took = run(&words(&["take", "T02", "9001"]), &root, &e);

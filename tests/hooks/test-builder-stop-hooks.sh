@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for builder-stop-hooks (feature 451 T84): a builder the session dispatched for a started task (its brief `451 T84: ...`) stops
-# only once the gate says its plan section is decided - `l7r-gate plan decided <root> <feature> <task>`, a stand-in gate script here -
+# only once the gate says its plan section is decided - `karo-gate plan decided <root> <feature> <task>`, a stand-in gate script here -
 # else its SubagentStop is answered `decision: block` naming `make decide` and the review to dispatch; the main session, a defined
 # agent and `STOP_OK="<reason>"` in its final message pass.
 # Run: tests/hooks/test-builder-stop-hooks.sh   (exit 0 = all green)
@@ -25,7 +25,7 @@ mkdir -p "$C/.settings" && printf '[review-tier]\nstate = "builder"\n' > "$C/.se
 printf '{"agentType":"general-purpose","description":"451 T84: the stop","spawnDepth":1}\n' > "${OWN%.jsonl}.meta.json"
 gate() {  # gate <exit> <text>: the stand-in gate's answer, its text kept in a file so its backticks are never run
   printf '%s\n' "$2" > "$C/gate-said"
-  printf 'cat "%s"\nexit %s\n' "$C/gate-said" "$1" > "$C/scripts/gates/l7r-gate.sh"
+  printf 'cat "%s"\nexit %s\n' "$C/gate-said" "$1" > "$C/scripts/gates/karo-gate.sh"
 }
 stop() {  # stop <agent_type> <final message> [main]: OUT and RC
   local p; p=$(jq -nc --arg c "$C" --arg s "$S" --arg t "$1" --arg m "$2" \
@@ -35,7 +35,7 @@ stop() {  # stop <agent_type> <final message> [main]: OUT and RC
 }
 
 echo "== a builder whose section is not decided is held"
-# the gate's why as l7r-gate plan decided words it (rust/gate/crates/plan/src/plan/task.rs), so the block renders as sessions read it
+# the gate's why as karo-gate plan decided words it (rust/gate/crates/plan/src/plan/task.rs), so the block renders as sessions read it
 gate 1 '451-x T84: its plan section carries no current CLEAR verdict - run `make decide F=451 T=T84` and dispatch the MODE 4 review it prints yourself, then fix what it finds'
 stop general-purpose "done"
 # Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.

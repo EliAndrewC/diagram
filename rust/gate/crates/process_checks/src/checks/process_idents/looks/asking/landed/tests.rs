@@ -25,7 +25,7 @@ fn a_small_change_that_landed_is_judged_with_the_hand_fixes() {
     close("S1");
     assert_eq!(c.step(0.1).unwrap(), "");
     let tip = close("S2");
-    let log = l7r_text::names::lane_dir(&c.common()).join(l7r_text::names::LANE_LOG);
+    let log = karo_text::names::lane_dir(&c.common()).join(karo_text::names::LANE_LOG);
     let was = std::fs::read_to_string(&log).unwrap();
     let line = format!(
         "{{\"utc\":\"2026-12-01T01:00:00Z\",\"event\":\"promoted\",\"develop\":\"{tip}\"}}\n"

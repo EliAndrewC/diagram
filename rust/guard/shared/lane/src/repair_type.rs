@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-// The repairs' file, in the lane's directory (`l7r_gate_lane_base::repairs::FILE`).
+// The repairs' file, in the lane's directory (`karo_gate_lane_base::repairs::FILE`).
 pub const FILE: &str = "repairs.jsonl";
 // The steps a red unit's last word names, whose other words are crate directories. A copy of `STEPS` in
 // `rust/gate/crates/lane_base/src/attribute.rs`, since a guard's crate cannot build on the lane's.
@@ -20,7 +20,7 @@ const STEPS: &[&str] = &[
 // The kind of a repair of what the lane's tools could not merge, revert or land by themselves; its `why` says which.
 pub const INTEGRATE: &str = "integrate";
 // The kind of a red batch's one fix-up entry (`KIND` in `rust/gate/crates/lane_batch/src/run/fixup.rs`), and its brief's.
-pub const FIXUP: &str = l7r_lane_facts::builder_brief::FIXUP;
+pub const FIXUP: &str = karo_lane_facts::builder_brief::FIXUP;
 // How many conflicting files an integrate entry's reading names before "+k more, in the log", so that the brief stays under its
 // 2,000 characters.
 // PROCESS: GUESS
@@ -133,7 +133,7 @@ pub struct Repair {
     // The clone, where the ruling is recorded uncommitted (a pool tree has no copy of it).
     pub clone: String,
     // For a batch's fix-up (kind `fixup`): the batch as carried, the commit its `fixup` line names, and the ref it is kept at,
-    // `refs/l7r/batch/<id>`, where its builder's tree is handed out and its one commit goes; empty for any other.
+    // `refs/karo/batch/<id>`, where its builder's tree is handed out and its one commit goes; empty for any other.
     pub base: String,
     pub at: String,
     // For a `why` `main` entry of a taking of main, an unmerged snapshot or a stalled taking: that tip of main; empty for any
@@ -372,7 +372,7 @@ impl Repair {
         )
     }
 
-    // Its state as a `SCHED_OK` remembers it (`l7r_queue::sched_pass`): its command and its ejected changes, so that an entry
+    // Its state as a `SCHED_OK` remembers it (`karo_queue::sched_pass`): its command and its ejected changes, so that an entry
     // read otherwise since (another command, another change) is a new decision.
     #[must_use]
     pub fn state(&self) -> String {

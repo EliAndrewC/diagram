@@ -10,7 +10,7 @@ use super::*;
 fn a_task_handed_in_since_its_start_stops_unasked() {
     let w = World::new("handed-in");
     let held = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let done = |detail: &str, utc: &str, commit: &str| {
         format!("{{\"utc\":\"{utc}\",\"event\":\"done\",\"tree\":\"/t\",\"detail\":\"{detail}\",\"commit\":\"{commit}\",\"handed_in\":true}}\n")
     };
@@ -58,7 +58,7 @@ fn a_hand_in_that_left_the_task_open_holds_the_stop() {
     let w = World::new("left-open");
     let main = w.common.parent().unwrap().to_owned();
     let git = |args: &[&str]| {
-        let said = l7r_os::testkit::git::run(&main.to_string_lossy(), args);
+        let said = karo_os::testkit::git::run(&main.to_string_lossy(), args);
         assert!(said.ok(), "{args:?}: {}", said.err);
         said.out.trim().to_owned()
     };
@@ -67,7 +67,7 @@ fn a_hand_in_that_left_the_task_open_holds_the_stop() {
         git(&["commit", "-q", "--allow-empty", "-m", message]);
         git(&["rev-parse", "HEAD"])
     };
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let done = |commit: &str| {
         format!("{{\"utc\":\"2026-12-19T16:46:31Z\",\"event\":\"done\",\"tree\":\"/t\",\"detail\":\"451 T84,T85\",\"commit\":\"{commit}\",\"handed_in\":true}}\n")
     };
@@ -99,7 +99,7 @@ fn a_build_half_s_builder_stops_once_its_half_is_handed_in_and_its_closing_half_
     let w = World::new("build-half");
     let main = w.common.parent().unwrap().to_owned();
     let git = |args: &[&str]| {
-        let said = l7r_os::testkit::git::run(&main.to_string_lossy(), args);
+        let said = karo_os::testkit::git::run(&main.to_string_lossy(), args);
         assert!(said.ok(), "{args:?}: {}", said.err);
         said.out.trim().to_owned()
     };
@@ -112,7 +112,7 @@ fn a_build_half_s_builder_stops_once_its_half_is_handed_in_and_its_closing_half_
         "a half\n\nLeaves open: T84, T85\n",
     ]);
     let half = git(&["rev-parse", "HEAD"]);
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let gate = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
     let stops = |launched: &str, lines: &str| {
         put(&w.own, &format!("{}\n", json!({"timestamp": launched})));

@@ -7,10 +7,10 @@
 // is qualified only where a line names it to a reader that must tell two features' `T01` apart: the first pass's rows and the
 // hold's clause, which the lane's attribution reads (`lane_base/src/attribute.rs`), and the landing's own lines.
 //
-// The push names one feature in `SPECIFY_FEATURE` and `L7R_LAND_TICKS`, which can hold no more: the primary group's, the first
+// The push names one feature in `SPECIFY_FEATURE` and `KARO_LAND_TICKS`, which can hold no more: the primary group's, the first
 // the first pass ruled ready beside another started task ([`super::ready`]), else the first. The other groups' tasks need no
 // naming there, since a box ticked by its hand-in holds nothing. The ready ruling is told for every group, or a second ready
-// group would be held out of the push: `L7R_LAND_READY` names the primary group's tasks by their plain ids and each other group's
+// group would be held out of the push: `KARO_LAND_READY` names the primary group's tasks by their plain ids and each other group's
 // as `<its spec directory's name>:<task>`, which the push's hold reads for that feature.
 // PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 
@@ -64,10 +64,10 @@ pub fn asked(groups: &[Group]) -> Vec<String> {
 
 // Every task of the landing with its feature's directory name: what each group's tick checks are told, so that a round arbiter's
 // fix pending on one group's task for another group's ruling is known to be carried for that other group too.
-pub fn ticked(groups: &[Group]) -> Vec<l7r_gate_reviews::reviews::closing::landing::Ticked> {
+pub fn ticked(groups: &[Group]) -> Vec<karo_gate_reviews::reviews::closing::landing::Ticked> {
     groups
         .iter()
-        .flat_map(|g| l7r_gate_reviews::reviews::closing::landing::of(&g.d, &g.tasks))
+        .flat_map(|g| karo_gate_reviews::reviews::closing::landing::of(&g.d, &g.tasks))
         .collect()
 }
 
@@ -117,13 +117,13 @@ pub fn parse(features: &str, tasks: &[String]) -> Result<Vec<(String, Vec<String
     Ok(out)
 }
 
-// One feature's landing: every task as written, but a `<feature>:<task>` is that feature's own (`l7r_text::names::own`): `F=`'s
+// One feature's landing: every task as written, but a `<feature>:<task>` is that feature's own (`karo_text::names::own`): `F=`'s
 // own is read as its plain id, and another feature's - a repair spanning features, `T="T621 464:T82" F=462` - makes a group of
 // its own after `F=`'s, so it is looked for in its own tasks.md.
 fn one(feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
     let mut out: Vec<(String, Vec<String>)> = vec![(feature.to_owned(), Vec::new())];
     for token in tasks {
-        let (f, t) = l7r_text::names::own(feature, token);
+        let (f, t) = karo_text::names::own(feature, token);
         let i = out.iter().position(|(n, _)| n == f).unwrap_or_else(|| {
             out.push((f.to_owned(), Vec::new()));
             out.len() - 1

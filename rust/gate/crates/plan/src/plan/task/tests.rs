@@ -1,6 +1,6 @@
 // The active task, a check's wait, the archive and the push.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::Path;
 
 use serde_json::json;
@@ -55,7 +55,7 @@ fn a_check_waits_for_its_task_s_decisions() {
     plan_files(&dir, PLAN_TASKS.replace("10 x 8 ft", "12 x 9 ft"));
     assert!(decision_refusal(&root).contains("T05: its plan section"));
     plan_files(&dir, PLAN_TASKS);
-    std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
+    std::fs::remove_file(karo_records::features::review_record::path(&dir)).unwrap();
     let sha = digest(task_sections(&whole_plan(&dir))["T05"].as_bytes());
     record_task(
         &dir,
@@ -171,7 +171,7 @@ fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
         ]
     );
     // the record is read as it stands, outside git, whatever the commit pushed
-    l7r_records::features::testkit::review(&no_review, current(&[], "CLEAR", PLAN).to_string());
+    karo_records::features::testkit::review(&no_review, current(&[], "CLEAR", PLAN).to_string());
     assert!(!push_owed(&root, &range, "HEAD")
         .iter()
         .any(|(f, ..)| f == "specs/open/features/001-a"));
@@ -192,7 +192,7 @@ fn a_feature_resolves_from_a_path_a_number_or_a_name() {
     assert_eq!(resolve("243", &root), None, "two of them");
 }
 
-fn ticked_feature(plan: &str, tasks: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn ticked_feature(plan: &str, tasks: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, tasks);
@@ -346,7 +346,7 @@ fn a_ticked_task_is_a_column_zero_line_in_either_case() {
 
 const BLOCKS: &str = "# Plan\n\n**D1 - shared.** Every gate is checked once.\n\n## Batch 1\n\n### Wave 1 (T01)\n\n**D2 - the sty.** The sty stands by the house (FR-001).\n\n## Batch 2\n\n### Wave 2 (T02)\n\n**D3 - the well.** The well stands by the lane (FR-002).\n\n## Notes\n\nA note on the waves, 3 items.\n";
 
-fn reviewed(tasks: &str, plan: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn reviewed(tasks: &str, plan: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "999-x");
     task_files(&dir, tasks);
@@ -501,7 +501,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
     )
     .unwrap();
     // the block's own entry made stale, as a merge that keeps an older verdict on the unfilled stub's text makes it
-    let path = l7r_records::features::review_record::path(&dir);
+    let path = karo_records::features::review_record::path(&dir);
     let mut review: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["blocks"]["### T02 Approach (checklist part A)"]["sha256"] =

@@ -1,6 +1,6 @@
 // A run-list builder that stopped before building, too early, leaves its task held off, or the runner would brief it again at
 // once for the next builder to find too early. One `run-early` move is written at its end beside the end's own, and the ranking
-// passes the task over until its time (`l7r_queue`'s `policy::early`).
+// passes the task over until its time (`karo_queue`'s `policy::early`).
 
 use serde_json::json;
 
@@ -8,14 +8,14 @@ use super::repo;
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::run::{ended, DISPATCHED, ENDED};
 use crate::{log, moves};
-use l7r_queue::builder_queue::policy::early::{standing, EARLY};
+use karo_queue::builder_queue::policy::early::{standing, EARLY};
 
 // Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
 #[test]
 fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     let (t, common) = repo("t73-ended");
     let proc = t.path().join("proc");
-    let reports = common.join("l7r-reports");
+    let reports = common.join("karo-reports");
     std::fs::create_dir_all(&reports).unwrap();
     let report = reports.join("499-T63.md");
     std::fs::write(&report, "STATE: 499 T63; stopped before building: too early, not before 2999-01-01T00:00Z; tree released\nFOR THE SESSION: brief it again no earlier than that\n").unwrap();
@@ -44,7 +44,7 @@ fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     // its own builder was briefed after the pass that read its end had begun: that brief ends no hold
     let brief = json!({"utc": "2026-12-21T02:12:01Z", "event": "brief", "detail": "499 T63"});
     std::fs::write(common.join("builder-pool.log"), format!("{brief}\n")).unwrap();
-    let held = standing(&common, t.path(), l7r_os::iso::now());
+    let held = standing(&common, t.path(), karo_os::iso::now());
     assert_eq!(held.len(), 1);
     assert_eq!(held[0].why, "its run-list builder stopped before building (too early, not before 2999-01-01T00:00Z): held off not before 2999-01-01T00:00:00Z");
 }

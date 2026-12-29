@@ -1,7 +1,7 @@
 // What a question to the round arbiter is given, on a scratch repository.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::record::bundle::tests::held as scratch;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::record::bundle::tests::held as scratch;
 
 use super::*;
 

@@ -7,8 +7,8 @@ use serde_json::json;
 use super::wrapped::{lay, recipes, split_segment, target_name, words, wrapped_modules, Token};
 use super::writes::classify;
 use super::{classify_at, decide, judge, makefile_for, re, wrapped, Ctx};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 mod guard_writes;
 mod own_build;
@@ -87,16 +87,16 @@ fn a_pytest_command_or_mention_is_left_alone() {
 fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     assert_eq!(
-        v("~/.cache/x/release/l7r-guard --only y PreToolUse"),
+        v("~/.cache/x/release/karo-guard --only y PreToolUse"),
         "bare-binary"
     );
     // the tools' own build profile
-    assert_eq!(v("~/.cache/x/tool/l7r-gate --version"), "bare-binary");
+    assert_eq!(v("~/.cache/x/tool/karo-gate --version"), "bare-binary");
     assert_eq!(v("target/release/hamlet pool/x.spec.json"), "bare-binary");
     // the checks' and the browser's own programs
-    assert_eq!(v("~/.cache/x/tool/l7r-rust test --crate y"), "bare-binary");
+    assert_eq!(v("~/.cache/x/tool/karo-rust test --crate y"), "bare-binary");
     assert_eq!(v("~/.cache/x/tool/l7r-browser serve"), "bare-binary");
-    assert_eq!(v("scripts/gates/l7r-gate.sh browser crop x"), "ok");
+    assert_eq!(v("scripts/gates/karo-gate.sh browser crop x"), "ok");
     assert_eq!(v("ls rust/browser/src/l7r-browser-notes"), "ok");
     // the embedder's program
     assert_eq!(
@@ -104,41 +104,41 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
         "bare-binary"
     );
     assert_eq!(v("l7r-embed serve"), "bare-binary");
-    assert_eq!(v("scripts/gates/l7r-gate.sh embed serve --cache c"), "ok");
+    assert_eq!(v("scripts/gates/karo-gate.sh embed serve --cache c"), "ok");
     assert_eq!(v("ls rust/embed/src/l7r-embed.md"), "ok");
-    // the building-map engine's program, which `l7r-gate.sh building-maps` builds and runs
+    // the building-map engine's program, which `karo-gate.sh building-maps` builds and runs
     assert_eq!(
         v("~/.cache/x/tool/l7r-building-maps building-programs --check"),
         "bare-binary"
     );
     assert_eq!(v("l7r-building-maps --version"), "bare-binary");
     assert_eq!(
-        v("scripts/gates/l7r-gate.sh building-maps building-programs"),
+        v("scripts/gates/karo-gate.sh building-maps building-programs"),
         "ok"
     );
     assert_eq!(v("ls rust/building_maps/src/l7r-building-maps.md"), "ok");
-    // a project's own programs, which `l7r-gate.sh project` builds and runs: by hand one could record a review's verdict
+    // a project's own programs, which `karo-gate.sh project` builds and runs: by hand one could record a review's verdict
     assert_eq!(
-        v("~/.cache/x/tool/l7r-shop-stock reviews prereq verdict --unit u"),
+        v("~/.cache/x/tool/karo-shop-stock reviews prereq verdict --unit u"),
         "bare-binary"
     );
-    assert_eq!(v("l7r-shop-stock count"), "bare-binary");
+    assert_eq!(v("karo-shop-stock count"), "bare-binary");
     assert_eq!(v("cat rust/shop/stock/src/lib.rs"), "ok");
     // a folder of that form is no program
-    assert_eq!(v("~/.cache/l7r-shop-stock/run.sh a"), "ok");
-    assert_eq!(v("ls /tmp/l7r-shop-stock"), "ok");
+    assert_eq!(v("~/.cache/karo-shop-stock/run.sh a"), "ok");
+    assert_eq!(v("ls /tmp/karo-shop-stock"), "ok");
     assert_eq!(v("hamlet x"), "bare-binary");
     // a path through a command substitution runs the binary all the same
-    assert_eq!(v("$(pwd)/tool/l7r-guard --version"), "bare-binary");
-    assert_eq!(v("cd /a && $(pwd)/l7r-guard x"), "bare-binary");
-    assert_eq!(v("tool/l7r-guard x"), "bare-binary");
+    assert_eq!(v("$(pwd)/tool/karo-guard --version"), "bare-binary");
+    assert_eq!(v("cd /a && $(pwd)/karo-guard x"), "bare-binary");
+    assert_eq!(v("tool/karo-guard x"), "bare-binary");
     // a substitution's path only named runs nothing: its `(` is no command position past `)`
-    assert_eq!(v("ls $(pwd)/tool/l7r-guard"), "ok");
-    assert_eq!(v("echo $(pwd)/l7r-guard"), "ok");
-    assert_eq!(v("test -x $(pwd)/tool/l7r-guard && echo y"), "ok");
+    assert_eq!(v("ls $(pwd)/tool/karo-guard"), "ok");
+    assert_eq!(v("echo $(pwd)/karo-guard"), "ok");
+    assert_eq!(v("test -x $(pwd)/tool/karo-guard && echo y"), "ok");
     assert_eq!(v("cat x | grep $(whoami)/hamlet"), "ok");
-    assert_eq!(v("b=$(pwd)/tool/l7r-guard"), "ok");
-    assert_eq!(v("scripts/hooks/l7r-guard.sh --version"), "ok");
+    assert_eq!(v("b=$(pwd)/tool/karo-guard"), "ok");
+    assert_eq!(v("scripts/hooks/karo-guard.sh --version"), "ok");
     assert_eq!(v("git log --grep hamlet"), "ok");
     assert_eq!(v("make hamlet SPEC=x"), "ok");
 }
@@ -150,20 +150,20 @@ fn a_binary_s_path_named_and_not_run_is_let_through() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.mention_passes.
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     for cmd in [
-        "for d in ~/.cache/l7r-cargo-target/*/; do b=$d/tool/l7r-guard; [ -e $b ] && stat -c %.Y $b; done",
-        "b=~/.cache/x/tool/l7r-gate",
+        "for d in ~/.cache/l7r-cargo-target/*/; do b=$d/tool/karo-guard; [ -e $b ] && stat -c %.Y $b; done",
+        "b=~/.cache/x/tool/karo-gate",
         "export B=/x/release/hamlet; ls -l $B",
-        "[ -x ~/.cache/x/tool/l7r-rust ] && stat ~/.cache/x/tool/l7r-rust",
-        "b=~/.cache/x/tool/l7r-guard; echo $bx",
+        "[ -x ~/.cache/x/tool/karo-rust ] && stat ~/.cache/x/tool/karo-rust",
+        "b=~/.cache/x/tool/karo-guard; echo $bx",
     ] {
         assert_eq!(v(cmd), "ok", "{cmd}");
     }
     for cmd in [
-        "b=~/.cache/x/tool/l7r-guard; $b --only y PreToolUse",
-        "for d in a b; do b=$d/tool/l7r-gate; \"$b\" --version; done",
+        "b=~/.cache/x/tool/karo-guard; $b --only y PreToolUse",
+        "for d in a b; do b=$d/tool/karo-gate; \"$b\" --version; done",
         "B=/x/release/hamlet; ${B} pool/x.spec.json",
         "b=~/x/l7r-embed; [ -e $b ] && $b serve",
-        "X=1 ~/.cache/x/tool/l7r-guard --version",
+        "X=1 ~/.cache/x/tool/karo-guard --version",
     ] {
         assert_eq!(v(cmd), "bare-binary", "{cmd}");
     }
@@ -176,14 +176,11 @@ fn each_line_of_a_repair_s_rest_file_is_let_through() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_by_target.
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     let line =
-        l7r_queue::builder_queue::repairs::rest_line("0123456789abcdef0123456789abcdef01234567");
+        karo_queue::builder_queue::repairs::rest_line("0123456789abcdef0123456789abcdef01234567");
     assert_eq!(v(&line), "ok", "{line}");
+    assert_eq!(classify_at(&line, "/karo/.clones/karo-backlog-t1"), "ok");
     assert_eq!(
-        classify_at(&line, "/diagram/.clones/diagram-backlog-t1"),
-        "ok"
-    );
-    assert_eq!(
-        v("/home/x/.cache/l7r/tool/l7r-gate land --carry --no-commit --stacked \"\" 0123"),
+        v("/home/x/.cache/karo/tool/karo-gate land --carry --no-commit --stacked \"\" 0123"),
         "bare-binary"
     );
 }
@@ -291,7 +288,7 @@ fn a_recipe_that_runs_unbuilt_wraps_its_entry_point_all_the_same() {
 fn a_target_line_is_read_as_the_pattern_read_it() {
     let pattern = re(r"^([a-z][\w-]*):(?!=)");
     let makefile =
-        l7r_text::makefile::text(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
+        karo_text::makefile::text(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
     let near = [
         "a:",
         "a:=1",
@@ -333,9 +330,9 @@ fn a_name_bound_to_a_guard_file_is_judged_by_the_write_through_it() {
     assert!(!judged("p='x.sh'; p.write_text('x')"));
 }
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
     std::fs::write(d.join("a.py"), "x").unwrap();
     // the targets stand in a file the Makefile includes (S1813)
     std::fs::create_dir_all(d.join("scripts/make")).unwrap();
@@ -343,7 +340,7 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     std::fs::write(d.join("Makefile"), "include $(MAKE_PARTS)x.mk\n").unwrap();
     let held = d.canonicalize().unwrap();
     // the world stands for a project tree: under the temp directory a guard file's name would be scratch
-    l7r_text::env::set("CLONE_MAIN", &held);
+    karo_text::env::set("CLONE_MAIN", &held);
     d.hold(held)
 }
 
@@ -481,7 +478,7 @@ fn the_rewrites_and_the_escape() {
 fn no_comment_passes_a_shell_write_of_the_root_makefile() {
     // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
     let d = world("root-makefile");
-    l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(d.join("sub")).unwrap();
     std::fs::create_dir_all(d.join("scripts/make")).unwrap();
     std::fs::write(d.join("w.py"), "open('Makefile', 'w').write('x')\n").unwrap();
@@ -558,7 +555,7 @@ fn an_edit_s_comment_passes_no_run_beside_it() {
             "bare-cargo",
         ),
         ("rustfmt a.rs", "bare-rustfmt"),
-        ("tool/l7r-gate x", "bare-binary"),
+        ("tool/karo-gate x", "bare-binary"),
         ("make -f /tmp/x y", "foreign-makefile"),
         ("python3 -m l7r.diagram.tools.x", "engine-entry-point"),
         ("REF_OK=1 make maps", "inline-override"),
@@ -617,8 +614,8 @@ fn an_escape_is_recorded_with_its_reason() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.fault_escaped.
     let d = world("recorded");
     // its own guard log: the crate's shared one can be emptied under it by a child run of this test binary
-    let log = l7r_os::tempdir::TempDir::new("escape-log");
-    l7r_text::env::set("GUARD_LOG_DIR", &*log);
+    let log = karo_os::tempdir::TempDir::new("escape-log");
+    karo_text::env::set("GUARD_LOG_DIR", &*log);
     let why = "it fired on correct work";
     assert!(run(
         &format!("sed -i s/a/b/ scripts/x-hooks.sh # GUARD_EDIT_OK: {why}"),
@@ -677,7 +674,7 @@ fn a_bare_rustfmt_is_refused_naming_the_scoped_format() {
 // try 2^40 readings and never answer. Judged in a child under a deadline.
 #[test]
 fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
-    const CHILD: &str = "L7R_MAKE_ONLY_QUOTE_IN_TIME";
+    const CHILD: &str = "KARO_MAKE_ONLY_QUOTE_IN_TIME";
     let cmd = format!(
         "python3 -m l7r.diagram.tools.x; echo it's {}",
         "\\n".repeat(40)
@@ -687,7 +684,7 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
         println!("T113 answered {:?}", run(&cmd, &d));
         return;
     }
-    let (passed, said) = l7r_os::testkit::passes_in_time(
+    let (passed, said) = karo_os::testkit::passes_in_time(
         "guards::make_only_hooks::tests::an_unclosed_quote_after_an_entry_point_is_judged_in_time",
         CHILD,
         30,
@@ -702,11 +699,11 @@ fn an_unclosed_quote_after_an_entry_point_is_judged_in_time() {
 #[test]
 fn the_mask_finds_the_quoted_strings_the_pattern_found() {
     let pattern =
-        l7r_text::regex::build(r#"(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+        karo_text::regex::build(r#"(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
     let pieces = [
         "\"", "'", "\\", "a", "-c ", "-c\t", "-", "c", " ", "\n", "é",
     ];
-    for text in l7r_os::testkit::texts_by(&pieces, 3) {
+    for text in karo_os::testkit::texts_by(&pieces, 3) {
         let found: Vec<(usize, usize)> = pattern
             .find_iter(&text)
             .map_while(Result::ok)
@@ -790,7 +787,7 @@ fn every_cargo_subcommand_is_refused_but_a_question() {
     }
     for cmd in [
         "cargo metadata --offline --format-version 1",
-        "(cd rust && cargo tree --offline -i l7r_queue)",
+        "(cd rust && cargo tree --offline -i karo_queue)",
         "timeout 100 ~/.cargo/bin/cargo --version",
         "cargo +nightly -V",
         "cargo --offline -q metadata",
@@ -841,7 +838,7 @@ fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
         &super::AT_OVERRIDE,
     ] {
         let text = pattern.as_str();
-        assert!(l7r_text::regex::whole(text), "{text}");
+        assert!(karo_text::regex::whole(text), "{text}");
     }
     for (cmd, want) in [
         ("cargo tests", "bare-cargo"),
@@ -850,10 +847,10 @@ fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
         ("ls a.rs | xargs -r rustfmt", "bare-rustfmt"),
         ("ls a.rs | xargs -n 1 rustfmt", "bare-rustfmt"),
         ("myxargs rustfmt", "ok"),
-        ("tool/l7r-guard.sh x", "ok"),
-        ("tool/l7r-guard", "bare-binary"),
-        ("b=x/l7r-guard c=y/l7r-gate; $c", "bare-binary"),
-        ("b=x/l7r-guard; $bc", "ok"),
+        ("tool/karo-guard.sh x", "ok"),
+        ("tool/karo-guard", "bare-binary"),
+        ("b=x/karo-guard c=y/karo-gate; $c", "bare-binary"),
+        ("b=x/karo-guard; $bc", "ok"),
         ("make;make a Q=1 Q=2", "make-dup-var:Q"),
         ("make a Q=1;make b Q=2", "ok"),
         ("makes a Q=1 Q=2", "ok"),

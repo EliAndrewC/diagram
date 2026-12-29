@@ -3,7 +3,7 @@
 // next batch begins, its lines are read here - its run's, its search's and those of its questions to `develop`, every file
 // `check-<n>*.log` - and each test that passed is reported ([`report`]):
 //
-// - Its two outputs are copied to `l7r-lane/again/<batch>/`, since the runs keep only their last 50. The folder's [`TASKS`] names the tasks
+// - Its two outputs are copied to `karo-lane/again/<batch>/`, since the runs keep only their last 50. The folder's [`TASKS`] names the tasks
 //   filed from it, and it goes when none of them is open on `staging` any more ([`swept`]). One whose filing failed keeps its folder.
 // - It is filed as a standalone task by the program behind `make task-add`, in the coordinator's tree: with the outputs, the load, whether
 //   `develop` holds the test and each change the failed run held that touched its crate. The task's header names the test (`again: <crate>
@@ -20,11 +20,11 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::program::answering;
-use l7r_gate_land_base::branches::{short, STAGING};
-use l7r_os::tool::{ask, Said};
-use l7r_records::features::lookup::{home, Kind};
-use l7r_text::layout::Layout;
+use karo_gate_core::program::answering;
+use karo_gate_land_base::branches::{short, STAGING};
+use karo_os::tool::{ask, Said};
+use karo_records::features::lookup::{home, Kind};
+use karo_text::layout::Layout;
 use serde_json::{json, Value};
 
 use self::ran::{Case, Ran};
@@ -427,7 +427,7 @@ impl Filing {
     pub(super) fn filed(&self, common: &Path) -> Result<String, String> {
         let gate = answering(&std::env::current_exe().unwrap_or_default(), "task");
         // as the Makefile's `UNBUILT` has it: `develop`'s kept tools, nothing built
-        let kept = ["L7R_GATE_TOOLS=1", "L7R_GATE_STALE_OK=1"];
+        let kept = ["KARO_GATE_TOOLS=1", "KARO_GATE_STALE_OK=1"];
         let mut words = vec!["env".to_owned()];
         words.extend(kept.map(str::to_owned));
         words.extend(self.env.iter().map(|(k, v)| format!("{k}={v}")));

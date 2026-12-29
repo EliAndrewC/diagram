@@ -12,7 +12,7 @@ mod built;
 mod names;
 
 use super::parse::{closing, name, split, trimmed, word, Def, Program};
-use l7r_text::spelled::{command_at, name_of};
+use karo_text::spelled::{command_at, name_of};
 use names::{loops, Loop, Picks};
 use std::cell::RefCell;
 

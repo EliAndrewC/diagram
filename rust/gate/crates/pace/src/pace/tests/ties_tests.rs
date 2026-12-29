@@ -1,7 +1,7 @@
 // The ties that came onto `develop` between two looks, in a made-up project that bakes cakes.
 
-use l7r_gate_split::sides::Side;
-use l7r_lane_facts::watch_filing;
+use karo_gate_split::sides::Side;
+use karo_lane_facts::watch_filing;
 use serde_json::{json, Value};
 
 use super::super::{git, line, new_ties, rows};
@@ -81,7 +81,7 @@ fn a_look_cut_off_after_its_filing_files_the_same_ties_once() {
     assert_eq!(first["ties"]["from"], json!(stood));
     assert_eq!(first["ties"]["new"].as_array().unwrap().len(), 1);
     // cut off before its row was written
-    std::fs::remove_file(w.place.common.join("l7r-lane/pace.jsonl")).unwrap();
+    std::fs::remove_file(w.place.common.join("karo-lane/pace.jsonl")).unwrap();
     w.lands("tools/pan.rs", "marzipan too", "2026-12-26T00:01:00Z");
     let again = w.look("2026-12-26T00:05:00Z");
     assert_eq!(again["ties"]["new"].as_array().unwrap().len(), 2);

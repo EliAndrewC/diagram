@@ -1,5 +1,5 @@
 // THE USAGE LOG, which ties the share of the week's usage that is spent to the work it went on: `<git common
-// dir>/l7r-events/usage/usage.jsonl`, one JSON line a finished task - the weekly percentage, its account and the task's own turns and
+// dir>/karo-events/usage/usage.jsonl`, one JSON line a finished task - the weekly percentage, its account and the task's own turns and
 // tokens - and one without a task each time the percentage moves, so that hours with no hand-in, and work that is no task, show in the
 // log too. Never committed.
 //
@@ -27,7 +27,7 @@
 // close-out's, and every agent under one, each message once, up to the time of the line. So of two hand-in lines of one task the last
 // holds the first.
 //
-// A FOLDER OF ITS OWN under `l7r-events/`, as the samples have: every reader of that directory takes a `.jsonl` there for a feature's
+// A FOLDER OF ITS OWN under `karo-events/`, as the samples have: every reader of that directory takes a `.jsonl` there for a feature's
 // event log, and none descends.
 
 mod activity;
@@ -47,16 +47,16 @@ mod weeks;
 use std::io::{Read as _, Seek as _, SeekFrom, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_base::sha256;
-use l7r_base::soft_cap::object;
-use l7r_os::iso;
+use karo_base::sha256;
+use karo_base::soft_cap::object;
+use karo_os::iso;
 use serde_json::{json, Map, Value};
 
 use phases::Logged;
 use read::{Agent, Head, Index};
 
 // The log, under the git common directory.
-pub const FILE: &str = "l7r-events/usage/usage.jsonl";
+pub const FILE: &str = "karo-events/usage/usage.jsonl";
 // What a line says where a reading is missing or of a week since reset.
 // PROCESS: TASK_USAGE_LOGGED.unread_is_unknown
 pub const UNKNOWN: &str = "unknown";
@@ -66,7 +66,7 @@ const TAIL: u64 = 64 << 10;
 // Where Claude Code and the user's usage hook keep what a line reads; none where no home is set.
 #[derive(Debug, Clone, Default)]
 pub struct Homes {
-    // The hook's state directory (`l7r_base::soft_cap::cap_dir`).
+    // The hook's state directory (`karo_base::soft_cap::cap_dir`).
     pub cap: Option<PathBuf>,
     // The login's credentials.
     pub credentials: Option<PathBuf>,
@@ -80,7 +80,7 @@ impl Homes {
         let given = |n: &str| Some(var(n)).filter(|v| !v.is_empty());
         let home = |rel: &str| given("HOME").map(|h| Path::new(&h).join(rel));
         Self {
-            cap: l7r_base::soft_cap::cap_dir(&given),
+            cap: karo_base::soft_cap::cap_dir(&given),
             credentials: given("USAGE_CAP_CREDENTIALS")
                 .map(PathBuf::from)
                 .or_else(|| home(".claude/.credentials.json")),

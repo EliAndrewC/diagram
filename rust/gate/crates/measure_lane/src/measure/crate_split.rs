@@ -1,4 +1,4 @@
-// `l7r-gate measure crate-split` (`make crate-split-build`, `make crate-split-replay`): what splitting a crate buys, in compile memory,
+// `karo-gate measure crate-split` (`make crate-split-build`, `make crate-split-replay`): what splitting a crate buys, in compile memory,
 // compile time and the code a commit compiles, measured the same way for every split so that the figures of two can be compared.
 //
 // - `build` (`build.rs`): a copy of the tree at one commit, built pass by pass - a warm pass, two clean passes of the named crates and two
@@ -15,18 +15,18 @@ pub mod replay;
 use super::reply;
 use crate::Reply;
 
-const USAGE: &str = "usage: l7r-gate measure crate-split build --work <dir> --repo <git dir> --rev <commit> --crates <package>... [--edit <label>=<path>]... [--workspace rust] [--toolchain <name>] [--cargo cargo] [--warm-jobs 3] [--root <live tree>]\n       l7r-gate measure crate-split report --work <dir>\n       l7r-gate measure crate-split replay --repo <git dir> --rev <commit> [--layout <commit>] --since <date> --old <source dir> --crates <crate dir>...\n";
+const USAGE: &str = "usage: karo-gate measure crate-split build --work <dir> --repo <git dir> --rev <commit> --crates <package>... [--edit <label>=<path>]... [--workspace rust] [--toolchain <name>] [--cargo cargo] [--warm-jobs 3] [--root <live tree>]\n       karo-gate measure crate-split report --work <dir>\n       karo-gate measure crate-split replay --repo <git dir> --rev <commit> [--layout <commit>] --since <date> --old <source dir> --crates <crate dir>...\n";
 
 // The usage, with why it was refused, exit 2.
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure crate-split: error: {why}\n"),
+        format!("{USAGE}karo-gate measure crate-split: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure crate-split build|report|replay ...`.
+// `karo-gate measure crate-split build|report|replay ...`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
@@ -52,7 +52,7 @@ pub enum Refused {
 
 // A command's standard output, or what it said when it failed.
 fn output(cmd: &mut std::process::Command) -> Result<String, Refused> {
-    let out = l7r_os::spawn::output(cmd).map_err(|e| Refused::Failed(format!("{cmd:?}: {e}")))?;
+    let out = karo_os::spawn::output(cmd).map_err(|e| Refused::Failed(format!("{cmd:?}: {e}")))?;
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {

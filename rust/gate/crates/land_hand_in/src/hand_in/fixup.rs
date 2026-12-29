@@ -1,12 +1,12 @@
 // A batch's fix-up handed in: the end of the one builder a red batch is owed (`rust/gate/crates/lane_batch/src/run/fixup.rs`),
 // briefed as `fixup` for the lane's entry (`make builder-brief KIND=fixup REPAIR=r<n>`; the kind and the entry are read from its
-// brief's line of the pool's log, never named by the builder) in a tree handed out at `refs/l7r/batch/<id>`, the batch as carried.
+// brief's line of the pool's log, never named by the builder) in a tree handed out at `refs/karo/batch/<id>`, the batch as carried.
 //
 // It is not a hand-in of the queue. Its work is never applied onto `origin/main`, since it is made on the batch as carried and the
 // lane's next attempt carries the batch again with this commit on top. No done ref is written, since the tasks' done refs are the
 // batch's own changes, and no `handed_in` line, since the lane would batch it. What it does:
 //
-// 1. The entry must still be open as the queue reads it (`l7r_queue::builder_queue::repairs::open`: unanswered, its batch `awaiting
+// 1. The entry must still be open as the queue reads it (`karo_queue::builder_queue::repairs::open`: unanswered, its batch `awaiting
 //    its fix-up`, the ref still at the `fixup` line's base), and the tree's HEAD that base; else refused, nothing done.
 // 2. The tree's own refusals are asked (`Found::unfit`), and a green over each crate its code changes (`confirmed.rs`), but not whether the tasks' done commits are carried: those are the batch's
 //    and wait on the lane. A message that claims a task closed is refused too ([`claims`]), and so is a hand-in while the batch's
@@ -30,15 +30,15 @@
 // A batch the lane ended as superseded is asked before step 1 ([`ended`]): its entry is closed, and its fix-up's work is committed
 // and kept under the tasks' done refs for a carry, never refused and left uncommitted in the tree.
 //
-// The runner is started by the caller, as after every hand-in that ends handed in (`l7r_gate_lane_runner::runner::on_hand_in`), and
+// The runner is started by the caller, as after every hand-in that ends handed in (`karo_gate_lane_runner::runner::on_hand_in`), and
 // also where this one exits [`OWED`] with its merge into `staging` left to the builder. `wake::dead` is quiet for a batch awaiting
 // its fix-up, so where no runner lives nothing else would take the commit.
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tree::builder_tree::stopped_merge::{self, Owed, OWED};
-use l7r_lane::repair_type::Repair;
-use l7r_queue::builder_queue::repairs;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tree::builder_tree::stopped_merge::{self, Owed, OWED};
+use karo_lane::repair_type::Repair;
+use karo_queue::builder_queue::repairs;
 
 use super::super::unfinished::{git, git_dir};
 use super::{confirmed, io, lined, must, pass, said, staging, stepped, Asked, FirstPass, Hand};
@@ -49,7 +49,7 @@ mod later;
 mod merge;
 
 // The file of the tree's own git directory the commit's message is written to.
-const MESSAGE: &str = "l7r-fixup-message";
+const MESSAGE: &str = "karo-fixup-message";
 
 // Whether the tree's builder was briefed as a batch's fix-up.
 pub(super) fn is(f: &Found) -> bool {
@@ -134,12 +134,12 @@ pub fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     };
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
     // timed by `stepped`, not `lined`: the settle refuses nothing, so a refusal's arm would be a line no test reaches
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let settled = settle(f);
     stepped(f, "settle", began, i32::from(settled.is_err()));
     let message = settled?;
     let subject = f.message();
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     let reasons = first(&Asked {
         tree,
         base,

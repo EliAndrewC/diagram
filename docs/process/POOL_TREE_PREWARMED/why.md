@@ -8,8 +8,8 @@ which the test builds do not warm. A release started one too because one started
 so. At the retirement no reading of memory held one back: what bounded its compiles was the machine's one pool of compiler tokens, which
 every build shared. The pool held eight by default (a GUESS: a line fitted to measured builds puts eight compilers at 5.7 GiB, under the
 memory guard's kill at about 9.3). A tree with an empty cache started none; no source says
-why. The one use of `L7R_PREWARM=0` on record is of 2026-11-26: pool handouts carried it from the finding that a cut build broke a link
-until `build_never_cut` landed. No source records a case for `L7R_PREWARM_LINT=0`: it was a knob on a GUESS, that the lint's seconds were
+why. The one use of `KARO_PREWARM=0` on record is of 2026-11-26: pool handouts carried it from the finding that a cut build broke a link
+until `build_never_cut` landed. No source records a case for `KARO_PREWARM_LINT=0`: it was a knob on a GUESS, that the lint's seconds were
 seconds nobody waited on.
 
 `coverage_for_fixup` stopped at fix-ups because theirs was the first run known to be a coverage run, compiling dozens of crates cold.

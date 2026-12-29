@@ -2,7 +2,7 @@
   "label": "RULED",
   "summary": "A feature started is worked to its landing without stopping to ask; words that would change a ruling are weighed first",
   "triggers": [
-    {"kind": "looks", "task": "S1228", "rule": "set_down_held", "figures": {"works": {"by_hand": "the session: rows of set-downs.jsonl in the common git directory written while the account's entry in usage_cap.py's caps.json is off, with neither SET_DOWN_OK nor a set-down ruling; above 0 is a miss"}, "unbroken": {"by_hand": "the session: SET_DOWN_OK given in the last 50 landed tasks, above 5 is a miss"}, "used": {"by_hand": "the session: lines of the common git directory's l7r-events of src soft-cap with cap off, 0 on 2026-12-26, below 1 is a miss"}}},
+    {"kind": "looks", "task": "S1228", "rule": "set_down_held", "figures": {"works": {"by_hand": "the session: rows of set-downs.jsonl in the common git directory written while the account's entry in usage_cap.py's caps.json is off, with neither SET_DOWN_OK nor a set-down ruling; above 0 is a miss"}, "unbroken": {"by_hand": "the session: SET_DOWN_OK given in the last 50 landed tasks, above 5 is a miss"}, "used": {"by_hand": "the session: lines of the common git directory's karo-events of src soft-cap with cap off, 0 on 2026-12-26, below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "the GM coming back to a feature stopped on a question that a rule of this decision answers"

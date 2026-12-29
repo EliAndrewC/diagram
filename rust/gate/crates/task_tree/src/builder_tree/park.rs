@@ -1,14 +1,14 @@
 // Where a freed tree is parked: at the commit of the shared tools' good build, the build every call already runs and that is
 // never evicted. The tree's tool sources are then that build's, so a `make` run in the tree before its next handout uses it
 // (`tools_same` in `scripts/hooks/lib/tool-source.sh`). At the clone's HEAD, a commit no shared build is made of, that `make`
-// would compile an `l7r-gate` of its own, most of a minute. The next handout brings the tree to its start either way.
+// would compile an `karo-gate` of its own, most of a minute. The next handout brings the tree to its start either way.
 //
 // The tree goes to the clone's HEAD all the same where the tools are off for this clone (their `on` names another, or none),
 // where they have no good build, where its commit is not in the clone, or where the tree holds work that commit lacks.
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::cache;
+use karo_text::builder_pool::cache;
 
 use super::{bring, git, held, text, Env, Pool};
 

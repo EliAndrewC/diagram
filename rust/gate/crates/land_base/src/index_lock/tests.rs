@@ -25,7 +25,7 @@ fn a_git_command_that_meets_the_index_lock_is_run_again_until_it_is_let_go() {
     // held for good, it is given up
     assert_eq!(runs(usize::MAX, LOCKED), (1, 3));
     // a program of the gate waits longer than a test does
-    let program = l7r_gate_core::program::as_program(|| runs(4, LOCKED));
+    let program = karo_gate_core::program::as_program(|| runs(4, LOCKED));
     assert_eq!(program, (0, 5));
     // any other refusal is said at once
     assert_eq!(runs(1, "fatal: bad revision"), (1, 1));

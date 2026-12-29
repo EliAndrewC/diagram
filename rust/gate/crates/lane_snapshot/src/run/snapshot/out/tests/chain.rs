@@ -1,6 +1,6 @@
 // Whole hold-outs over a chain on the git in memory (`run/described.rs`): what stays before the held change, and what leaves with it.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::{hold_out, ref_of, HELD_OUT};
 use crate::run::bare::ID;

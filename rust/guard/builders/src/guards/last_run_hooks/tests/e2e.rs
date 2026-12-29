@@ -8,10 +8,10 @@ use std::process::{Child, Command, Output, Stdio};
 
 use super::{ask, left, put, CHECK, HAND};
 use crate::guards::builder_confine_hooks::tests::{real_world, World};
-use l7r_base::poll;
-use l7r_event_log::guards::event_log_hooks::own_git_dir;
-use l7r_os::signal::{send, Target, SIGKILL, SIGTERM};
-use l7r_os::testkit::write_executable;
+use karo_base::poll;
+use karo_event_log::guards::event_log_hooks::own_git_dir;
+use karo_os::signal::{send, Target, SIGKILL, SIGTERM};
+use karo_os::testkit::write_executable;
 
 // A pool tree holding the real stand-in and a Makefile whose `goals` count their run, do `first`, say `one`, wait for the gate and do
 // `then`.
@@ -29,7 +29,7 @@ fn gated(tag: &str, goals: &str, first: &str, then: &str) -> World {
     let (base, stands) = (w.base.display(), poll::stands(&w.base));
     // the event log's writer, which keeps the words it was given
     let gate = format!("#!/bin/sh\necho \"$*\" >> {base}/logged\n");
-    write_executable(&w.tree.join("scripts/gates/l7r-gate.sh"), &gate);
+    write_executable(&w.tree.join("scripts/gates/karo-gate.sh"), &gate);
     let recipe = format!(
         "{goals}:\n\t@echo ran >> {base}/count; {first}; echo one; until [ -e {base}/gate ] || ! {stands}; do sleep 0.05; done; {then}\n"
     );
@@ -45,8 +45,8 @@ fn call(w: &World, cmd: &str) -> Command {
         .current_dir(&w.tree)
         .env_clear()
         .env("PATH", std::env::var_os("PATH").unwrap())
-        .env("L7R_LAST_RUN_WATCH_S", "0.1")
-        .env("L7R_LAST_RUN_LOOK_S", "0.1")
+        .env("KARO_LAST_RUN_WATCH_S", "0.1")
+        .env("KARO_LAST_RUN_LOOK_S", "0.1")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -191,7 +191,7 @@ fn a_run_no_call_follows_ends_itself_once_its_code_moved() {
 // The real Makefile's own words for a hand-in's hold, which its recipe opens by.
 fn held() -> String {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
-    let makefile = l7r_text::makefile::text(&root).unwrap();
+    let makefile = karo_text::makefile::text(&root).unwrap();
     let recipe = makefile.split("\nbuilder-done:").nth(1).unwrap();
     assert!(recipe
         .lines()
@@ -212,7 +212,7 @@ fn held() -> String {
 #[test]
 fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
     let moves = "mkdir -p rust; echo x >> rust/applied.rs";
-    let mark = "echo \"$$MSG, mark $${L7R_HAND_IN_HELD-none}\"; exit 1";
+    let mark = "echo \"$$MSG, mark $${KARO_HAND_IN_HELD-none}\"; exit 1";
     let w = gated("last-run-hand", "builder-done", moves, mark);
     let makefile = std::fs::read_to_string(w.tree.join("Makefile")).unwrap();
     let recipe = makefile.replacen("\t@", "\t@$(HELD_HAND_IN); ", 1);
@@ -236,8 +236,8 @@ fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
 // Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
 #[test]
 fn a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it_left() {
-    // the checks' own rewrite as `l7r-gate rust format` says it (`own_writes.rs`)
-    let own = "[ -e made.rs ] || { echo x > made.rs; bash scripts/gates/last-run.sh --state > $$L7R_LAST_RUN_STATE; }";
+    // the checks' own rewrite as `karo-gate rust format` says it (`own_writes.rs`)
+    let own = "[ -e made.rs ] || { echo x > made.rs; bash scripts/gates/last-run.sh --state > $$KARO_LAST_RUN_STATE; }";
     let then = "cat specs/open/features/494-x/plan.md";
     let w = gated("last-run-green", "builder-checks", own, then);
     let plan = w.tree.join("specs/open/features/494-x/plan.md");

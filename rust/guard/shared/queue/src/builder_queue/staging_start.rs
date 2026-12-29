@@ -12,7 +12,7 @@
 // - it names another task (`T27`, `468 T58`, `468-T58`) whose done commit is so held ([`staging_task`]), found by its done ref, a task
 //   branch, or its hand-in's subject (`<feature> T<n>[, T<m>]: ...`).
 // Or where something beside its line does:
-// - it is one of the first names of the priority (`l7r_lane::pool_hold::first`) and `develop` lacks its line ([`first_unfiled`]): it waits
+// - it is one of the first names of the priority (`karo_lane::pool_hold::first`) and `develop` lacks its line ([`first_unfiled`]): it waits
 //   for no promotion of its own filing. Where `develop` holds the line it starts there as any other, since a tree on `staging`'s text
 //   compiles libraries the shared build cache lacks (S2048);
 // - its brief's `WAITS=` names such a task ([`staging_start_waiting`]), the only place beside its line that can say it;
@@ -25,8 +25,8 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use super::facts::git_ok;
-use l7r_text::names::STANDALONE;
-use l7r_text::py_text::{is_standalone, is_task};
+use karo_text::names::STANDALONE;
+use karo_text::py_text::{is_standalone, is_task};
 
 // `staging`'s branch.
 pub const STAGING: &str = "refs/heads/staging";
@@ -80,10 +80,10 @@ pub fn staging_start_waiting(
     tasks: &[String],
     waits: &str,
 ) -> Option<String> {
-    l7r_os::ref_tips::id(clone, STAGING)?;
+    karo_os::ref_tips::id(clone, STAGING)?;
     tasks.iter().find_map(|t| {
-        let (f, id) = l7r_text::names::own(key, t);
-        let all = l7r_records::features::tasks::all_text_at(clone, STAGING, f);
+        let (f, id) = karo_text::names::own(key, t);
+        let all = karo_records::features::tasks::all_text_at(clone, STAGING, f);
         let line = task_line(&all, id)?;
         if line.contains("[blocking]") {
             return Some(format!("{t}'s line is [blocking]"));
@@ -116,8 +116,8 @@ pub fn staging_start_waiting(
 // Whether task `id` of `key` is among the first of the priority and `develop` lacks its line, by its id as the ranking reads it
 // (`policy::unpromoted`).
 fn first_unfiled(clone: &Path, key: &str, id: &str) -> bool {
-    l7r_lane::pool_hold::first::holds(&super::common_of(clone), key, id) && {
-        let on = l7r_records::features::tasks::all_text_at(clone, DEVELOP, key);
+    karo_lane::pool_hold::first::holds(&super::common_of(clone), key, id) && {
+        let on = karo_records::features::tasks::all_text_at(clone, DEVELOP, key);
         task_line(&on, id).is_none()
     }
 }
@@ -163,8 +163,8 @@ pub(super) fn named_tasks(key: &str, own: &str, line: &str) -> Vec<(String, Stri
         let f = i
             .checked_sub(1)
             .map(|j| words[j])
-            .filter(|p| l7r_text::names::is_key(p))
-            .unwrap_or(l7r_text::names::key_for(key, w));
+            .filter(|p| karo_text::names::is_key(p))
+            .unwrap_or(karo_text::names::key_for(key, w));
         let pair = (f.to_owned(), (*w).to_owned());
         if (f, *w) != (key, own) && !named.contains(&pair) {
             named.push(pair);
@@ -185,7 +185,7 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
     let mut tasks = Vec::new();
     for item in head.split(',').map(str::trim) {
         let (f, t) = match item.split_once(' ') {
-            Some((f, t)) if l7r_text::names::is_key(f) => (Some(f), t),
+            Some((f, t)) if karo_text::names::is_key(f) => (Some(f), t),
             _ => (feature, item),
         };
         let f = match f {
@@ -201,11 +201,11 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
 
 // The feature and task `f` `t` stands under now, by the task map.
 pub(super) fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
-    l7r_records::features::moved::resolve(clone, f, t)
+    karo_records::features::moved::resolve(clone, f, t)
 }
 
 // The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks: by its done ref
-// (`refs/l7r/done/<feature>-<task>`) or a task branch naming it, at a commit so held, else by a commit of `develop..staging` whose
+// (`refs/karo/done/<feature>-<task>`) or a task branch naming it, at a commit so held, else by a commit of `develop..staging` whose
 // subject is that task's hand-in ([`subject_tasks`]): `(<feature> <task>, its short sha)`.
 fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String, String)> {
     let named = named_tasks(key, id, line);
@@ -214,7 +214,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     }
     let log = staging_log(clone);
     // refs that cannot be read name none, and the subjects are read all the same
-    let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
+    let refs = karo_lane::task_refs::read(clone).unwrap_or_default();
     named.into_iter().find_map(|(f, t)| {
         let at = now(clone, &f, &t);
         let held = refs

@@ -110,7 +110,7 @@ pub(super) fn run(root: &Path, specs: &str) -> Outcome {
         .filter(|s| !s.is_empty())
         .collect();
     if specs.is_empty() {
-        return Outcome::usage("usage: l7r-gate check process-idents --rule \"IDENT[.rule] ...\" [ROOT] - name at least one\n");
+        return Outcome::usage("usage: karo-gate check process-idents --rule \"IDENT[.rule] ...\" [ROOT] - name at least one\n");
     }
     let (blocks, refused): (Vec<_>, Vec<_>) = specs
         .iter()

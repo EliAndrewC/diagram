@@ -13,15 +13,15 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::tiers;
-use l7r_lane_facts::knobs;
-use l7r_text::builder_pool::{self, Started, Tree};
-use l7r_text::layout::{Layout, Shape, WORKTREES};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane::tiers;
+use karo_lane_facts::knobs;
+use karo_text::builder_pool::{self, Started, Tree};
+use karo_text::layout::{Layout, Shape, WORKTREES};
 
 use super::*;
-use l7r_gate_lane_batch::run::done_refs;
-use l7r_gate_lane_tier::snapshot::{self as check, Seen, Tier};
+use karo_gate_lane_batch::run::done_refs;
+use karo_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 
 // The world of that shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
 // ([`world`]); the lane's tree at `.worktrees/land`, where the world made it; `staging` and `develop` made by `make
@@ -29,7 +29,7 @@ use l7r_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 // switch to `staged` run from the coordinator's tree, whose `.settings/switches.toml` is the record. Returns the coordinator's
 // tree.
 fn new_shape(w: &World) -> PathBuf {
-    put(&w.clone, "scripts/gates/l7r-gate.sh", "");
+    put(&w.clone, "scripts/gates/karo-gate.sh", "");
     git(&w.clone, &["add", "-A"]);
     git(&w.clone, &["commit", "-qm", "the launcher"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
@@ -39,7 +39,7 @@ fn new_shape(w: &World) -> PathBuf {
     let land = layout.role_tree("land");
     assert_eq!(land, w.land());
     git(&land, &["checkout", "-q", "--detach", "origin/main"]);
-    l7r_gate_land_base::branches::init(&coordinator).unwrap();
+    karo_gate_land_base::branches::init(&coordinator).unwrap();
     let made = check::tree(&w.common, "").unwrap();
     assert_eq!(made, w.checkout.join(WORKTREES).join(builder_pool::CHECK));
     let by = tiers::By {
@@ -83,7 +83,7 @@ fn taken(w: &World, task: &str) -> (PathBuf, String) {
     builder_pool::set_started(&w.common, &tree, &started).unwrap();
     let tasks = [task.to_owned()];
     let said =
-        l7r_gate_task_tree::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461", None);
+        karo_gate_task_tree::builder_tree::task_branch::made(&w.common, &tree, &tasks, "461", None);
     (tree, said)
 }
 
@@ -143,7 +143,7 @@ fn handed_in_on_its_branch(w: &World, l: &Lane) -> (PathBuf, String) {
     assert_eq!(on(&b1), "task/461-T01");
     let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
     assert_eq!(git(&w.clone, &["rev-parse", T01]), develop);
-    assert_eq!(l7r_lane::task_refs::read(&w.common), Ok(Vec::new()));
+    assert_eq!(karo_lane::task_refs::read(&w.common), Ok(Vec::new()));
     assert_eq!(done_refs(&w.common), Vec::new());
     assert_eq!(step(l), Ok(false));
     // the work committed there moves the branch, still checked out and still no hand-in
@@ -154,7 +154,7 @@ fn handed_in_on_its_branch(w: &World, l: &Lane) -> (PathBuf, String) {
     assert_eq!(git(&w.clone, &["rev-parse", &format!("{one}^")]), develop);
     assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), one);
     assert_eq!(git(&w.clone, &["rev-parse", T01]), one);
-    assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/karo/done/"]), "");
     assert_eq!(on(&b1), "HEAD");
     assert_eq!(done_refs(&w.common), [(T01.to_owned(), one.clone())]);
     // a same-tasks handout at develop, which lacks the hand-in, leaves the branch where it stands and the tree detached
@@ -197,7 +197,7 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_o
     assert!(holds(&w, &develop, "T01.txt"));
     assert!(!holds(&w, &develop, "T02.txt"));
     assert!(!holds(&w, "refs/heads/staging", "T02.txt"));
-    let lines = l7r_gate_lane_base::tier::lines(&w.common);
+    let lines = karo_gate_lane_base::tier::lines(&w.common);
     assert!(lines.iter().any(|x| x["event"] == "moved"), "{lines:?}");
     let ejected = of(&w, "eject");
     assert!(
@@ -208,14 +208,14 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_o
     // T01's branch deleted at the carry
     assert_eq!(step(&l), Ok(true));
     let last = log::batches(&w.lane()).pop().unwrap();
-    assert_eq!(last.lines[0]["mode"], l7r_gate_lane_base::lines::MODE);
+    assert_eq!(last.lines[0]["mode"], karo_gate_lane_base::lines::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
     assert!(!holds(&w, "origin/main", "T02.txt"));
     let boxes = main_boxes(&w);
     assert!(boxes.contains("- [ ] T01 "), "{boxes}");
     assert!(boxes.contains("- [ ] T02 "), "{boxes}");
     assert_eq!(git(&w.clone, &["for-each-ref", T01]), "");
-    assert_eq!(git(&w.clone, &["for-each-ref", "refs/l7r/done/"]), "");
+    assert_eq!(git(&w.clone, &["for-each-ref", "refs/karo/done/"]), "");
     // the landing pushed from the lane's tree, which then took main into staging: it holds origin/main
     let main = git(&w.clone, &["rev-parse", "origin/main"]);
     let lane_tree = w.checkout.join(WORKTREES).join("land");
@@ -259,10 +259,10 @@ fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     git(tree, &["cherry-pick", &work]);
     let sha = git(tree, &["rev-parse", "HEAD"]);
     git(&w.clone, &["update-ref", "refs/heads/staging", &sha, &base]);
-    let kept = format!("refs/heads/{}", l7r_text::names::branch_of("461", &[task]));
+    let kept = format!("refs/heads/{}", karo_text::names::branch_of("461", &[task]));
     git(&w.clone, &["update-ref", &kept, &sha]);
     let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();

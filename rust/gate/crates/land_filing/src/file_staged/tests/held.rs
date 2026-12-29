@@ -2,7 +2,7 @@
 // back, files the rest, and the clone keeps the drafts. On `staging` the landing's first pass would refuse them (the review gate, the
 // Affects check) and stop every lane batch.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks_done};
+use karo_gate_core::ci::fixtures::{git, put, task_file, tasks_done};
 
 use super::super::super::branches::STAGING;
 use super::super::kept_ref::REF;
@@ -140,14 +140,14 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
         "specs/open/features/471-d/spec.md",
         &FAITHFUL_SPEC.replace("**Affects**: tooling\n", ""),
     );
-    put(&w.root, "l7r/x.py", "x = 1\n");
+    put(&w.root, "karo/x.py", "x = 1\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "470, 471"]);
     w.answered();
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(on_staging(&w, "specs/open/features/470-c/spec.md"));
-    assert!(on_staging(&w, "l7r/x.py"));
+    assert!(on_staging(&w, "karo/x.py"));
     assert!(!on_staging(&w, "specs/open/features/471-d/spec.md"));
     assert!(said.stdout.contains("specs/open/features/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line: dispatch it)"), "{}", said.stdout);
 }

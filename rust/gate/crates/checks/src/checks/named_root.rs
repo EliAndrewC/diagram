@@ -11,7 +11,7 @@ pub(super) fn named_root<'a>(args: &'a [String], root: &'a Path) -> Result<&'a P
     let Some(given) = at.and_then(|at| args.get(at + 1)) else {
         return Ok(root);
     };
-    match l7r_gate_core::record::args::given_root(given) {
+    match karo_gate_core::record::args::given_root(given) {
         Ok(_) => Ok(Path::new(given)),
         Err(said) => Err(Outcome {
             stdout: said.stdout,

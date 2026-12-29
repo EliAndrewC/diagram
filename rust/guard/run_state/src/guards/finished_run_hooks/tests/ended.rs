@@ -6,9 +6,9 @@ use serde_json::{json, Value};
 
 use super::super::background::{launched, Launch};
 use super::{judge, passed, printed, report, world, World};
-use l7r_hooks::protocol::Answer;
-use l7r_hooks::protocol::Event;
-use l7r_os::session::Session;
+use karo_hooks::protocol::Answer;
+use karo_hooks::protocol::Event;
+use karo_os::session::Session;
 
 impl World {
     // A prompt whose lines reach the session.
@@ -428,7 +428,7 @@ fn a_detached_make_s_end_is_not_held_by_a_daemon_it_left_on_its_log() {
     w.call("PostToolUse", "toolu_1", "", &command);
     let add =
         |pid, comm: &str, cwd: &Path, argv: &[&str]| w.add(pid, comm, 1, cwd, argv, Some(&log));
-    add(101, "l7r-gate", &w.clone, &["l7r-gate", "watch"]);
+    add(101, "karo-gate", &w.clone, &["karo-gate", "watch"]);
     w.end(100);
     // between the two makes, their shell alone writes
     add(102, "bash", &w.clone, &["bash", "-c", &command]);

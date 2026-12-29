@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
+use karo_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 
 use super::{fx, listed, tasks, NOTE};
 use crate::Reply;
@@ -17,7 +17,7 @@ const BUNDLE: &str = "# Plan\n\nThe fixture's plan.\n\n### T1, T2, T3 (bundle)\n
 
 fn plan(root: &Path, words: &[&str]) -> Reply {
     let owned: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
-    l7r_gate_plan::plan::cli(&owned, root)
+    karo_gate_plan::plan::cli(&owned, root)
 }
 
 fn verdict(root: &Path, name: &str, value: &serde_json::Value) -> String {
@@ -30,14 +30,14 @@ fn verdict(root: &Path, name: &str, value: &serde_json::Value) -> String {
 fn started_as_one(root: &Path) {
     // the feature's three small tasks as `make task-add` filed them, their templates reviewed at the plan stage
     put(root, ".gitignore", ".tooling/\n");
-    l7r_gate_core::ci::fixtures::tasks(root, HOME, &FILED);
+    karo_gate_core::ci::fixtures::tasks(root, HOME, &FILED);
     plan_files(&root.join("specs/open/features/449-x"), TEMPLATES);
     put(
         root,
         "specs/open/features/449-x/request.md",
         "# the request\n\n> the GM's words\n",
     );
-    let whole = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(whole_plan(&root.join(HOME)).as_bytes()), "decisions": [], "verdict": "CLEAR"});
+    let whole = serde_json::json!({"plan_sha256": karo_base::sha256::hex(whole_plan(&root.join(HOME)).as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let staged = verdict(root, "plan.json", &whole);
     let recorded = plan(root, &["record", "449", &staged, "--as", "spec-fidelity"]);
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
@@ -46,9 +46,9 @@ fn started_as_one(root: &Path) {
     git(root, &["push", "-q", "origin", "main"]);
     git(root, &["fetch", "-q", "origin"]);
     // START: the bundle marked under its first task
-    let start = l7r_gate_task_tick::task_start::cli(&tasks(&["449", "T1,T2,T3"]), root);
+    let start = karo_gate_task_tick::task_start::cli(&tasks(&["449", "T1,T2,T3"]), root);
     assert_eq!(start.code, 0, "{}", start.stderr);
-    let mark = l7r_records::features::marks::own_file(&root.join(".git"), "449-x", "T1", root)
+    let mark = karo_records::features::marks::own_file(&root.join(".git"), "449-x", "T1", root)
         .and_then(|f| std::fs::read_to_string(f).ok())
         .unwrap_or_default();
     assert!(

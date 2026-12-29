@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_maps_record::consulted::{self, norm};
-use l7r_text::pyjson::{dumps, py_str, value_repr};
+use karo_maps_record::consulted::{self, norm};
+use karo_text::pyjson::{dumps, py_str, value_repr};
 use serde_json::{json, Map, Value};
 
 use crate::lists::{drop_verdicts, field, line, read, unkeep, write};
@@ -91,7 +91,7 @@ fn sub<'v>(e: &'v Value, k: &str) -> Result<&'v Value> {
             "TypeError",
             format!(
                 "'{}' object is not subscriptable",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -111,7 +111,7 @@ fn draft_line(
                 "TypeError",
                 format!(
                     "cannot use '{t}' as a dict key (unhashable type: '{t}')",
-                    t = l7r_maps_record::blocked::type_name(id)
+                    t = karo_maps_record::blocked::type_name(id)
                 ),
             ));
         }
@@ -247,7 +247,7 @@ pub fn cite(root: &Path, key: &str) -> Result<PathBuf> {
         ));
     };
     let works = base(root).join(SOURCES).join("010-works-cited");
-    let dest = l7r_base::number_ranges::new_file(&works, &name_of(from));
+    let dest = karo_base::number_ranges::new_file(&works, &name_of(from));
     let text = read_text(from)?;
     let text = match text.rfind("<!-- tags:") {
         Some(i) => format!("{}{USED_FOR_PLACEHOLDER}{}", &text[..i], &text[i..]),

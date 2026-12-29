@@ -1,8 +1,8 @@
-// A lane fix-up builder's minutes, by make target: `l7r-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root
+// A lane fix-up builder's minutes, by make target: `karo-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root
 // <dir>] [--since ISO] [--until ISO]`, behind `make fixup-builders`. It shows what a batch with a fix-up waits on: which of its builder's
 // runs took the time, and which of them told it nothing new.
 //
-// - A FIX-UP BUILDER is a `move` `dispatch` line of `l7r-lane/lane.jsonl` in the window whose repair a `fixup` line names: its pid, tree
+// - A FIX-UP BUILDER is a `move` `dispatch` line of `karo-lane/lane.jsonl` in the window whose repair a `fixup` line names: its pid, tree
 //   and dispatch time from that line; its BRIEFED time the last `brief` line of `builder-pool.log` for the repair at or before the
 //   dispatch; its FIXED time the batch's first `fixed` line with code 0 after it. A fix-up the session briefed by hand has no such line and
 //   is not read.
@@ -10,7 +10,7 @@
 //   dispatch; each Bash call that runs a make target, from its call to its result or, where it went to the background (at its timeout or by
 //   `run_in_background`), to its task notification, whose status says whether it was KILLED. A call a hook blocked ran nothing and is
 //   counted apart.
-// - ITS STEPS from the `Phase` lines of `l7r-events/*.jsonl` with its session id: `lint --fix` (whole and by crate), wait (slot-wait,
+// - ITS STEPS from the `Phase` lines of `karo-events/*.jsonl` with its session id: `lint --fix` (whole and by crate), wait (slot-wait,
 //   tool-build), build, test, cover-build, cover-run.
 // - THE MODEL'S REST is dispatch to fixed less the union of the runs' spans.
 // - A run REPEATS an earlier one of its builder with the same targets and `CRATE=` set (`= <its number>`); those whose earlier run was
@@ -26,8 +26,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::reply;
@@ -36,7 +36,7 @@ use edits::Was;
 use transcript::{lines, union, Phase, Run, Steps};
 
 const USAGE: &str =
-    "usage: l7r-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]\n";
+    "usage: karo-gate measure fixup-builders --common <git common dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]\n";
 
 // The window's length when no `--since` is given: a day before its end.
 const DAY_S: f64 = 86_400.0;
@@ -108,7 +108,7 @@ pub(super) fn clock(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, after 1970"
     )]
-    let (.., h, m, s) = l7r_os::log::civil(t.max(0.0).round() as u64);
+    let (.., h, m, s) = karo_os::log::civil(t.max(0.0).round() as u64);
     format!("{h:02}:{m:02}:{s:02}")
 }
 
@@ -119,7 +119,7 @@ pub(super) fn stamp(t: f64) -> String {
         clippy::cast_sign_loss,
         reason = "epoch seconds of the window, after 1970"
     )]
-    let (y, mo, d, ..) = l7r_os::log::civil(t.max(0.0) as u64);
+    let (y, mo, d, ..) = karo_os::log::civil(t.max(0.0) as u64);
     format!("{y:04}-{mo:02}-{d:02}T{}Z", clock(t.trunc()))
 }
 
@@ -397,7 +397,7 @@ fn in_makes(runs: &[Run], b: &Builder) -> f64 {
 pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -> String {
     let read = |p: PathBuf| lines(&std::fs::read_to_string(p).unwrap_or_default());
     let found = builders(
-        &read(common.join("l7r-lane/lane.jsonl")),
+        &read(common.join("karo-lane/lane.jsonl")),
         &read(common.join("builder-pool.log")),
         window,
     );
@@ -420,7 +420,7 @@ pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -
                 .map(str::to_owned)
         })
         .collect();
-    let phases = transcript::phases(&common.join("l7r-events"), &sids, window.0);
+    let phases = transcript::phases(&common.join("karo-events"), &sids, window.0);
     let mut sums = Sums::default();
     for (b, t) in found.iter().zip(transcripts) {
         let sid = t
@@ -468,12 +468,12 @@ pub fn report(common: &Path, projects: &Path, root: &Path, window: (f64, f64)) -
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure fixup-builders: error: {why}\n"),
+        format!("{USAGE}karo-gate measure fixup-builders: error: {why}\n"),
         2,
     )
 }
 
-// `l7r-gate measure fixup-builders --common <dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]`, `root` the tree
+// `karo-gate measure fixup-builders --common <dir> [--projects <dir>] [--root <dir>] [--since ISO] [--until ISO]`, `root` the tree
 // whose manifests give the crate graph when `--root` is not given, `home` the directory whose `.claude/projects` is read when
 // `--projects` is not given and `now` the window's end when `--until` is not.
 #[must_use]
@@ -498,9 +498,9 @@ pub fn cli(args: &[String], root: &Path, home: &Path, now: f64) -> Reply {
         return usage("--since and --until take ISO UTC stamps, --since the earlier");
     }
     let common = PathBuf::from(p.text("--common", ""));
-    if !common.join("l7r-lane/lane.jsonl").is_file() {
+    if !common.join("karo-lane/lane.jsonl").is_file() {
         return usage(&format!(
-            "--common {}: no l7r-lane/lane.jsonl there",
+            "--common {}: no karo-lane/lane.jsonl there",
             common.display()
         ));
     }

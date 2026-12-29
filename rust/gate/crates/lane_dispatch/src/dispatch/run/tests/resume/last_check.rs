@@ -14,7 +14,7 @@ pub(super) fn keeps(h: &Held, said: &str) {
 }
 
 fn keeps_at(top: &std::path::Path, said: &str) {
-    let since = l7r_os::iso::parse(RUN).unwrap();
+    let since = karo_os::iso::parse(RUN).unwrap();
     let sh = top.join("scripts/gates/last-run.sh");
     std::fs::create_dir_all(sh.parent().unwrap()).unwrap();
     let text = format!("#!/bin/bash\n[ \"$*\" = '--last {since}' ] || exit 2\nprintf '{said}'\n");
@@ -56,7 +56,7 @@ fn a_tree_with_no_scripts_is_read_by_the_running_build_s() {
     let h = held("t38-kept", "477 T16; STOP POINT met; not handed in");
     let kept = h.common.join("kept");
     keeps_at(&kept, &format!("{GREEN}stands{WHERE}"));
-    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     assert!(told(&h).contains("ended GREEN"));
 }
 

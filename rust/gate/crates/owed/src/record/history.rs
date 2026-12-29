@@ -4,7 +4,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_text::data_dir;
+use karo_text::data_dir;
 
 use crate::record::repo::git;
 

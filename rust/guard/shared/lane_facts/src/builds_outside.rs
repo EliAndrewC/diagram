@@ -18,7 +18,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use crate::knobs;
 
@@ -26,11 +26,11 @@ use crate::knobs;
 pub const TREES: &str = "builds-outside";
 pub const AT: &str = "builds-outside-at";
 // The file that says the drive is mounted.
-pub const MARKER: &str = ".l7r-drive-present";
+pub const MARKER: &str = ".karo-drive-present";
 // The folder beside the trees' in which builders' large scratch stands (`builder_brief/scratch.rs`).
 pub const SCRATCH: &str = "scratch";
 // The file written, synced and read back beside it.
-const TRIED: &str = ".l7r-drive-tried";
+const TRIED: &str = ".karo-drive-tried";
 // The folder every build cache stands in.
 const CACHES: &str = "l7r-cargo-target";
 // The folder of the shared tools, on the laptop and on the drive, whose targets `tools_target` (`scripts/hooks/lib/tool-refresh.sh`) links.
@@ -41,7 +41,7 @@ pub const LAPTOP: &str = "laptop";
 // The runners' trees, which may have theirs outside: validation's and promotion's two.
 pub const RUNNERS: [&str; 3] = ["land", builder_pool::CHECK, builder_pool::CHECK_DEVELOP];
 // The file in a folder that says the drive went away under it, and for how many seconds it then stays on the laptop's drive.
-const LOST: &str = ".l7r-drive-lost";
+const LOST: &str = ".karo-drive-lost";
 // PROCESS: GUESS - an hour, unmeasured: each move costs a full rebuild
 const HOME_S: u64 = 3600;
 // What a compiler or cargo says of a disk that is gone, for a drive that is back by the time it is looked for.

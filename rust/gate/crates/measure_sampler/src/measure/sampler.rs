@@ -1,15 +1,15 @@
-// `l7r-gate measure sampler`: the memory and load sampler. How many builders may work at once is certified against the container's
+// `karo-gate measure sampler`: the memory and load sampler. How many builders may work at once is certified against the container's
 // memory limit from its samples, so they must be there for every run: `make builder-tree` starts the sampler with every handout,
 // and nobody has to remember to.
 //
-// - `start` (`make sampler-start`): one sampler a clone. `<git common dir>/l7r-sampler.pid` holds the sampler's pid and its start
+// - `start` (`make sampler-start`): one sampler a clone. `<git common dir>/karo-sampler.pid` holds the sampler's pid and its start
 //   time (the 22nd field of its `/proc/<pid>/stat`), so that a pid the system has given to another process is not taken for the
 //   sampler. A start that finds the sampler alive says one is running; one that finds it gone (or a zombie) replaces it, and one
-//   that finds its program deleted stops it and starts another. The sampler is `l7r-gate measure sampler run`, started through
+//   that finds its program deleted stops it and starts another. The sampler is `karo-gate measure sampler run`, started through
 //   `setsid` with none of the caller's descriptors ([`close_inherited`]).
-// - `run`: the sampler itself. It writes its own pid and start time to the pid file, then every `L7R_SAMPLE_S` seconds one JSON
-//   line to `<git common dir>/l7r-events/samples/mem-samples.jsonl`. It ends when the pid file no longer names it (a stop, a second
-//   sampler, the clone deleted), after `L7R_SAMPLE_MAX_H` hours, and when the file passes [`MAX_BYTES`]; its start and its end are
+// - `run`: the sampler itself. It writes its own pid and start time to the pid file, then every `KARO_SAMPLE_S` seconds one JSON
+//   line to `<git common dir>/karo-events/samples/mem-samples.jsonl`. It ends when the pid file no longer names it (a stop, a second
+//   sampler, the clone deleted), after `KARO_SAMPLE_MAX_H` hours, and when the file passes [`MAX_BYTES`]; its start and its end are
 //   each a line of `sampler.log` beside the samples. Where a build replaces its binary it `exec`s the new one under the same pid,
 //   its hours still counted from its first start (`--first`), so that a sample is read by the built code within one interval. A
 //   re-run that fails samples on, and is tried again at the next sample.
@@ -17,7 +17,7 @@
 // - `status` (`make sampler`): running or not, the file's lines and size, the last line of `sampler.log`.
 // - `report` (`make sampler-report`): [`report`].
 //
-// The samples have a folder of their own under `l7r-events/` because every reader of that directory takes a `.jsonl` there for a
+// The samples have a folder of their own under `karo-events/` because every reader of that directory takes a `.jsonl` there for a
 // feature's event log, and none of them descends. A file written every ten seconds beside the logs would be scanned by every hook
 // looking for a launch, and would make an idle clone look active to `make open-features`, which goes by the newest file's time.
 //
@@ -35,8 +35,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 // `began` gives a process's start time; the stepped count's reader tells a live sampler by the same one
-use l7r_lane::builder_auto::{self, began};
-use l7r_text::builder_pool;
+use karo_lane::builder_auto::{self, began};
+use karo_text::builder_pool;
 use serde_json::{json, Value};
 
 use super::shared::processor;
@@ -63,18 +63,18 @@ pub const KEPT: &str = "mem-samples.1.jsonl";
 pub const KEEP_S: u64 = 7 * 86_400;
 // Each start and end of a sampler, a line.
 const LOG: &str = "sampler.log";
-// The seconds between samples unless `L7R_SAMPLE_S` says otherwise. Ten, as in the logs taken before this sampler, so that the two
+// The seconds between samples unless `KARO_SAMPLE_S` says otherwise. Ten, as in the logs taken before this sampler, so that the two
 // compare sample for sample.
 pub const EVERY_S: u64 = 10;
-// The hours a sampler runs unless `L7R_SAMPLE_MAX_H` says otherwise, so that one nobody stops still ends. GUESS: longer than the
+// The hours a sampler runs unless `KARO_SAMPLE_MAX_H` says otherwise, so that one nobody stops still ends. GUESS: longer than the
 // longest batch of builders seen when it was set, about ten hours.
 pub const MAX_H: u64 = 12;
 // The size past which a sampler ends and the next start begins a new file (the opening comment has the arithmetic).
 pub const MAX_BYTES: u64 = 16 << 20;
 // The margin, the anonymous memory over which the report counts a sample, has no constant here: it is the sample's own limit less 3
-// GiB (`l7r_gate_memory::mem_limit::margin`), so that it follows a limit that is changed, unless `L7R_MEM_MARGIN_GIB` sets one.
+// GiB (`karo_gate_memory::mem_limit::margin`), so that it follows a limit that is changed, unless `KARO_MEM_MARGIN_GIB` sets one.
 
-const USAGE: &str = "usage: l7r-gate measure sampler start | stop | status | run --common <git common dir> | report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...\n";
+const USAGE: &str = "usage: karo-gate measure sampler start | stop | status | run --common <git common dir> | report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...\n";
 
 // What a sampler reads of the world outside its clone.
 pub struct Env {
@@ -96,7 +96,7 @@ pub struct Env {
     pub cores: usize,
     // The margin a sample is counted over, GiB, where the knob sets one; none: the sample's limit less the headroom.
     pub margin_gib: Option<f64>,
-    // The build slots' directory, where the live memory limit is written each sample (`l7r_gate_memory::mem_limit`).
+    // The build slots' directory, where the live memory limit is written each sample (`karo_gate_memory::mem_limit`).
     pub slots: PathBuf,
     // The detached sampler's program and arguments.
     pub worker: Vec<String>,
@@ -118,10 +118,10 @@ pub struct Env {
     pub usage: super::usage_log::Homes,
 }
 
-// The margin a sample is counted over, GiB: the command's `L7R_MEM_MARGIN_GIB`, else the setting `mem-margin-gib`; none at 0, the
+// The margin a sample is counted over, GiB: the command's `KARO_MEM_MARGIN_GIB`, else the setting `mem-margin-gib`; none at 0, the
 // limit's own margin.
 fn margin_gib(var: &str, common: &Path) -> Option<f64> {
-    let set = || l7r_lane_facts::knobs::number(common, "mem-margin-gib", 0.0);
+    let set = || karo_lane_facts::knobs::number(common, "mem-margin-gib", 0.0);
     var.parse()
         .ok()
         .or_else(|| Some(set()).filter(|g| *g > 0.0))
@@ -136,12 +136,12 @@ impl Env {
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),
             sys: PathBuf::from("/sys"),
-            every_s: var("L7R_SAMPLE_S").parse().unwrap_or(EVERY_S).max(1),
-            max_s: var("L7R_SAMPLE_MAX_H").parse().unwrap_or(MAX_H) * 3600,
+            every_s: var("KARO_SAMPLE_S").parse().unwrap_or(EVERY_S).max(1),
+            max_s: var("KARO_SAMPLE_MAX_H").parse().unwrap_or(MAX_H) * 3600,
             max_bytes: MAX_BYTES,
             cores: std::thread::available_parallelism().map_or(1, std::num::NonZero::get),
-            margin_gib: margin_gib(&var("L7R_MEM_MARGIN_GIB"), common),
-            slots: slots_dir(&var("L7R_BUILD_SLOT_DIR"), &var("HOME")),
+            margin_gib: margin_gib(&var("KARO_MEM_MARGIN_GIB"), common),
+            slots: slots_dir(&var("KARO_BUILD_SLOT_DIR"), &var("HOME")),
             worker: [
                 "setsid",
                 &exe.to_string_lossy(),
@@ -157,8 +157,8 @@ impl Env {
             exe: Some(exe),
             first: None,
             exec: exec_live,
-            host_diag: host_diag(std::env::var("L7R_HOST_DIAG").ok().as_deref()),
-            host_timeout_ms: var("L7R_HOST_DIAG_MS")
+            host_diag: host_diag(std::env::var("KARO_HOST_DIAG").ok().as_deref()),
+            host_timeout_ms: var("KARO_HOST_DIAG_MS")
                 .parse()
                 .unwrap_or(others::TIMEOUT_MS),
             ceiling: None,
@@ -170,8 +170,8 @@ impl Env {
     // is.
     fn ceiling(&self) -> usize {
         self.ceiling.unwrap_or_else(|| {
-            let home = l7r_text::layout::Layout::from_common(&self.common).switch_home();
-            l7r_lane::builder_auto::recorded(Some(&home), l7r_lane::builder_auto::BUILDERS)
+            let home = karo_text::layout::Layout::from_common(&self.common).switch_home();
+            karo_lane::builder_auto::recorded(Some(&home), karo_lane::builder_auto::BUILDERS)
         })
     }
 
@@ -183,13 +183,13 @@ impl Env {
 // The build slots' directory as the slots' readers have it (the rustc crate's `slot.rs`): `given` where set, else the home's cache.
 fn slots_dir(given: &str, home: &str) -> PathBuf {
     if given.trim().is_empty() {
-        Path::new(home).join(".cache/l7r-build-slots")
+        Path::new(home).join(".cache/karo-build-slots")
     } else {
         PathBuf::from(given)
     }
 }
 
-// The `host-diag` client: `L7R_HOST_DIAG` where set (empty there: none, `0` too), else [`others::HOST_DIAG`] where it is a file.
+// The `host-diag` client: `KARO_HOST_DIAG` where set (empty there: none, `0` too), else [`others::HOST_DIAG`] where it is a file.
 fn host_diag(given: Option<&str>) -> Vec<String> {
     let path = given.unwrap_or(others::HOST_DIAG);
     if path.is_empty() || path == "0" || !Path::new(path).is_file() {
@@ -203,7 +203,7 @@ fn exec_live(argv: &[String]) -> std::io::Error {
     let Some((program, words)) = argv.split_first() else {
         return std::io::Error::other("no program");
     };
-    l7r_os::signal::exec(Command::new(program).args(words))
+    karo_os::signal::exec(Command::new(program).args(words))
 }
 
 fn reply(stderr: String, code: i32) -> Reply {
@@ -330,7 +330,7 @@ fn running(env: &Env) -> Option<u32> {
 
 #[expect(clippy::many_single_char_names, reason = "the fields of a date")]
 fn utc(secs: u64) -> String {
-    let (y, m, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, m, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -396,7 +396,7 @@ pub fn sample(env: &Env, secs: u64) -> Value {
     }
     // the process slots and the names holding them: a container that reaches its `pids.max` can start nothing, and says nothing of
     // what filled it
-    if let (Some(slots), Some(fields)) = (l7r_base::pids::read(&env.cgroup), row.as_object_mut()) {
+    if let (Some(slots), Some(fields)) = (karo_base::pids::read(&env.cgroup), row.as_object_mut()) {
         let mut pids = serde_json::Map::new();
         pids.insert("current".to_owned(), Value::from(slots.current));
         if let Some(max) = slots.max {
@@ -421,7 +421,7 @@ pub fn sample(env: &Env, secs: u64) -> Value {
     if let Some(fields) = row.as_object_mut() {
         fields.insert(kinds::KEY.to_owned(), kinds::of(&work, &busy, &pages));
     }
-    let names = l7r_base::pids::top(&env.proc, l7r_base::pids::TOP);
+    let names = karo_base::pids::top(&env.proc, karo_base::pids::TOP);
     if let (false, Some(fields)) = (names.is_empty(), row.as_object_mut()) {
         let names: Vec<Value> = names
             .into_iter()
@@ -443,10 +443,10 @@ pub fn sample(env: &Env, secs: u64) -> Value {
 
 // The memory in use, put on `row` as `mem_use`: the shared slice's anon + kernel where the row's `shared` holds it, else this
 // container's own under `cgroup`, with where it came `from`, the `line` that the correctness tier's revive waits under and the
-// `reserve` that line is lowered by (`l7r_gate_memory::memuse::reserve`). Nothing where neither can be read.
+// `reserve` that line is lowered by (`karo_gate_memory::memuse::reserve`). Nothing where neither can be read.
 pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
     let reading =
-        l7r_gate_memory::memuse::of_row(row).or_else(|| l7r_gate_memory::memuse::own(cgroup));
+        karo_gate_memory::memuse::of_row(row).or_else(|| karo_gate_memory::memuse::own(cgroup));
     if let (Some(u), Some(fields)) = (reading, row.as_object_mut()) {
         fields.insert("mem_use".to_owned(), u.json(reserve));
     }
@@ -456,7 +456,7 @@ pub fn mem_use(row: &mut Value, cgroup: &Path, reserve: u64) {
 fn host_reading(env: &Env) -> Result<String, String> {
     if env.host_diag.is_empty() {
         return Err(format!(
-            "no client ({} is not there, or L7R_HOST_DIAG names none)",
+            "no client ({} is not there, or KARO_HOST_DIAG names none)",
             others::HOST_DIAG
         ));
     }
@@ -516,14 +516,14 @@ fn rebuilt(env: &Env) -> Option<PathBuf> {
     (running != there).then_some(exe)
 }
 
-// The path a sampler watches for its next build: that of the shared tools' link that runs (`l7r_os::kept_build`: `running`, else `good`) where `exe` sits in a versioned build beside
-// it (`<tools>/good.<commit>/l7r-gate`, the `good` link naming the newest), else `exe` itself. `current_exe` resolves the link, and
+// The path a sampler watches for its next build: that of the shared tools' link that runs (`karo_os::kept_build`: `running`, else `good`) where `exe` sits in a versioned build beside
+// it (`<tools>/good.<commit>/karo-gate`, the `good` link naming the newest), else `exe` itself. `current_exe` resolves the link, and
 // a versioned file is never written again, so a sampler watching `exe` there would never see a build.
 pub(super) fn stable(exe: &Path) -> PathBuf {
     let linked = || {
         let dir = exe.parent()?;
         dir.file_name()?.to_str()?.strip_prefix("good.")?;
-        let path = l7r_os::kept_build::link(dir.parent()?).join(exe.file_name()?);
+        let path = karo_os::kept_build::link(dir.parent()?).join(exe.file_name()?);
         path.exists().then_some(path)
     };
     linked().unwrap_or_else(|| exe.to_path_buf())
@@ -597,7 +597,7 @@ pub fn work(
             break "the samples file is past its size bound - the next start begins a new one";
         }
         if at.saturating_sub(first) >= env.max_s {
-            break "its hours are up (L7R_SAMPLE_MAX_H)";
+            break "its hours are up (KARO_SAMPLE_MAX_H)";
         }
         if let Some(exe) = rebuilt(env) {
             // returns only where the re-run failed (a build mid-write): sample on in this code, and ask again at the next sample
@@ -610,18 +610,22 @@ pub fn work(
         mem_use(
             &mut row,
             &env.cgroup,
-            l7r_gate_memory::memuse::reserve(&env.proc, &env.common),
+            karo_gate_memory::memuse::reserve(&env.proc, &env.common),
         );
         // asked before the row is written, because it puts the sample's build-slot reading on the row
         let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
         // the limit as the adjuster reads it, for the build slots
         if let Some(limit) = adjuster.limit.now() {
-            l7r_gate_memory::mem_limit::write(&env.slots, l7r_gate_memory::mem_limit::FILE, limit);
+            karo_gate_memory::mem_limit::write(
+                &env.slots,
+                karo_gate_memory::mem_limit::FILE,
+                limit,
+            );
         }
         // and the shared slice's memory in use, by which the build slots give out a ninth compiler token; a sample with none leaves
         // the last to go stale
         if let Some(used) = row["shared"]["used"].as_u64() {
-            l7r_gate_memory::mem_limit::write(&env.slots, l7r_gate_memory::mem_limit::USED, used);
+            karo_gate_memory::mem_limit::write(&env.slots, karo_gate_memory::mem_limit::USED, used);
         }
         append(&env.samples(), &row.to_string());
         // a builder whose tree passed the memory one builder may take
@@ -675,18 +679,18 @@ fn close_inherited() {
     }
 }
 
-// The sampler `pid` sent `TERM` by kill(2) through `l7r_os::signal`, no process started: at the container's process limit the
+// The sampler `pid` sent `TERM` by kill(2) through `karo_os::signal`, no process started: at the container's process limit the
 // `kill` program cannot start, and the sampler would run on with nothing said. A sampler already gone is no fault, so a refusal is
 // ignored.
 fn term(pid: u32) {
-    l7r_os::signal::send(term_target(pid), l7r_os::signal::SIGTERM);
+    karo_os::signal::send(term_target(pid), karo_os::signal::SIGTERM);
 }
 
 // What [`term`] signals for `pid`: the process itself, never its group. A pid file can hold any number, and the shared guard sends
 // nothing to 0 (the caller's own group), 1 (init) or a pid no `i32` holds, which could be read as -1, every process. Kept apart so
-// that a test can read that refusal (`l7r_os::signal::arg`) without a signal sent.
-fn term_target(pid: u32) -> l7r_os::signal::Target {
-    l7r_os::signal::Target::Process(pid)
+// that a test can read that refusal (`karo_os::signal::arg`) without a signal sent.
+fn term_target(pid: u32) -> karo_os::signal::Target {
+    karo_os::signal::Target::Process(pid)
 }
 
 // Whether process `pid`'s program is deleted, as a versioned tools' build is once pruned: the kernel's link to it then ends in
@@ -817,7 +821,7 @@ fn status(env: &Env) -> Reply {
 
 // The wait between two samples: what the last one read, its sweep of the transcripts above all, is freed by now and given back first.
 fn nap(s: u64) {
-    l7r_os::arena::settle();
+    karo_os::arena::settle();
     std::thread::sleep(std::time::Duration::from_secs(s));
 }
 
@@ -840,7 +844,7 @@ fn verb(args: &[String], env: &Env) -> Reply {
     }
 }
 
-// `l7r-gate measure sampler <args>` from `cwd`: the clone is `--common <dir>`'s, else the one `cwd` is in, read from the files by
+// `karo-gate measure sampler <args>` from `cwd`: the clone is `--common <dir>`'s, else the one `cwd` is in, read from the files by
 // the layout resolver because git refuses a tree that only its files describe. `--first <secs>` is a re-run's first start.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
@@ -851,7 +855,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     };
     let Some(common) = flag("--common")
         .map(PathBuf::from)
-        .or_else(|| l7r_text::layout::common_dir(cwd))
+        .or_else(|| karo_text::layout::common_dir(cwd))
     else {
         return reply("sampler: not in a git repository\n".to_owned(), 2);
     };

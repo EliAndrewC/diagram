@@ -1,7 +1,7 @@
 // A change laid onto another writer's text: the three-way merge where it is clean, the inserted lines beside their line where it is not,
 // and nothing where the change does more than insert or its place cannot be told.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use crate::testkit::held;
 
@@ -9,7 +9,7 @@ use super::{inserted, lay};
 
 // A scratch directory, a repository in memory: the merge asked there is answered in place of the real git's.
 fn scratch(tag: &str) -> TempDir {
-    let dir = l7r_gate_core::ci::fixtures::scratch(tag);
+    let dir = karo_gate_core::ci::fixtures::scratch(tag);
     held::init(&dir);
     dir
 }

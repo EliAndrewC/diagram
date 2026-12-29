@@ -1,4 +1,4 @@
-// `l7r-gate reviews ledger-owed`: every pass of every check owes its row in the review ledger.
+// `karo-gate reviews ledger-owed`: every pass of every check owes its row in the review ledger.
 //
 // The ledger's measured table (`.tooling/logs/review-ledger/`) shows how often the checks find something that needs a change. A
 // session writes no row unless something asks for it, and a check that found nothing is the easiest to forget. So the guards log
@@ -58,7 +58,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_records::ledger::MEASURED_HEADING;
+use karo_records::ledger::MEASURED_HEADING;
 use serde_json::{Map, Value};
 
 use super::ledger::raised;
@@ -78,13 +78,13 @@ const LOG: &str = "check-passes.jsonl";
 pub struct Env {
     // The working directory: relative paths, and the git directory the log and the kept costs are found by.
     pub cwd: PathBuf,
-    // The gate's own tree (`L7R_GATE_TREE`), whose usage log records a write.
+    // The gate's own tree (`KARO_GATE_TREE`), whose usage log records a write.
     pub tree: PathBuf,
     // `$HOME`, for the default transcripts directory.
     pub home: String,
-    // `L7R_CACHE_OFF` set to anything but "" or `0`: no kept costs are read or written.
+    // `KARO_CACHE_OFF` set to anything but "" or `0`: no kept costs are read or written.
     pub cache_off: bool,
-    // `L7R_CLAIMS_SHEET`, unset by default.
+    // `KARO_CLAIMS_SHEET`, unset by default.
     pub claims_sheet: Option<String>,
     // The lane's batch, feature and tasks (`left/lane.rs`).
     pub lane: Lane,
@@ -96,23 +96,23 @@ impl Env {
     pub fn of_process() -> Self {
         let cwd = std::env::current_dir().unwrap_or_default();
         Self {
-            tree: std::env::var_os("L7R_GATE_TREE").map_or_else(|| cwd.clone(), PathBuf::from),
+            tree: std::env::var_os("KARO_GATE_TREE").map_or_else(|| cwd.clone(), PathBuf::from),
             cwd,
             home: std::env::var("HOME").unwrap_or_default(),
-            cache_off: cache_off(std::env::var("L7R_CACHE_OFF").ok().as_deref()),
-            claims_sheet: std::env::var("L7R_CLAIMS_SHEET").ok(),
+            cache_off: cache_off(std::env::var("KARO_CACHE_OFF").ok().as_deref()),
+            claims_sheet: std::env::var("KARO_CLAIMS_SHEET").ok(),
             lane: Lane::of_process(),
         }
     }
 
     // An in-process caller's, run from `tree` as the command is from its working directory: the process's, but for `home`, which the
     // caller hands in, so that a test's scratch tree is never priced from the machine's own transcripts. The gate's own tree is `tree`
-    // where `L7R_GATE_TREE` names none.
+    // where `KARO_GATE_TREE` names none.
     #[must_use]
     pub fn in_tree(tree: &Path, home: &str) -> Self {
         let own = Self::of_process();
         Self {
-            tree: std::env::var_os("L7R_GATE_TREE")
+            tree: std::env::var_os("KARO_GATE_TREE")
                 .map_or_else(|| tree.to_path_buf(), PathBuf::from),
             cwd: tree.to_path_buf(),
             home: home.to_owned(),
@@ -130,7 +130,7 @@ impl Env {
         let mut ask = Command::new("git");
         ask.args(["rev-parse", "--git-common-dir"])
             .current_dir(&self.cwd);
-        l7r_os::spawn::output(&mut ask)
+        karo_os::spawn::output(&mut ask)
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
             .unwrap_or_default()
     }
@@ -156,7 +156,7 @@ impl Env {
     }
 }
 
-// `L7R_CACHE_OFF` set to anything but "" or `0` turns the kept costs off.
+// `KARO_CACHE_OFF` set to anything but "" or `0` turns the kept costs off.
 fn cache_off(value: Option<&str>) -> bool {
     !matches!(value, None | Some("" | "0"))
 }
@@ -198,7 +198,7 @@ fn required<'a>(p: &'a Pass, key: &str) -> Result<&'a str, String> {
 
 // A cell with each run of whitespace made one space and none at its ends.
 fn norm(cell: &str) -> String {
-    l7r_text::py_text::collapse(cell)
+    karo_text::py_text::collapse(cell)
 }
 
 // A ledger row of these cells: each normalized, its pipes turned to slashes.
@@ -210,14 +210,14 @@ fn row_of(cells: &[String]) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--before DAY] [--filing] [--commit MESSAGE] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
+        format!("usage: karo-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--before DAY] [--filing] [--commit MESSAGE] [--brief]\nkaro-gate reviews ledger-owed: error: {why}\n"),
         2,
     )
 }
 
 // A ledger write recorded in the gate tree's usage log as an automatic step.
 fn record_usage(env: &Env, outcome: &str) {
-    l7r_base::usage::record(&env.tree, USAGE_LOG_TOOL, "step", outcome);
+    karo_base::usage::record(&env.tree, USAGE_LOG_TOOL, "step", outcome);
 }
 
 // The ledger file opened to append, created where it is missing.
@@ -239,7 +239,7 @@ fn write_row(ledger: &Path, row: &str) -> Result<PathBuf, String> {
             .map_err(|e| e.to_string())?;
         return Ok(ledger.to_path_buf());
     }
-    l7r_records::ledger::folder::append(ledger, row, &l7r_gate_core::record::bundle::today())
+    karo_records::ledger::folder::append(ledger, row, &karo_gate_core::record::bundle::today())
         .map_err(|e| format!("{}: {e}", ledger.display()))
 }
 
@@ -271,7 +271,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
     let default_root = env.default_root();
     let opts = Opts {
         log: p.text("--log", ""),
-        ledger: p.text("--ledger", l7r_records::ledger::folder::DIR),
+        ledger: p.text("--ledger", karo_records::ledger::folder::DIR),
         refuse: p.on("--refuse"),
         transcripts: p.text("--transcripts", &default_root),
         write: p.text("--write", ""),
@@ -305,7 +305,7 @@ pub fn passes_cli(args: &[String], env: &Env) -> Reply {
     if !args.is_empty() {
         return reply(
             String::new(),
-            "usage: l7r-gate reviews ledger-passes\n".to_owned(),
+            "usage: karo-gate reviews ledger-passes\n".to_owned(),
             2,
         );
     }
@@ -322,7 +322,7 @@ pub fn passes_cli(args: &[String], env: &Env) -> Reply {
     }
 }
 
-// The settled passes that `ledger-passes` prints; `l7r-gate measure feature-report` reads them here in process.
+// The settled passes that `ledger-passes` prints; `karo-gate measure feature-report` reads them here in process.
 //
 // # Errors
 //
@@ -404,7 +404,7 @@ fn still_owed(
         kept_file.as_deref(),
     )?);
     let text = if ledger.exists() {
-        l7r_records::ledger::folder::read(ledger)
+        karo_records::ledger::folder::read(ledger)
             .map_err(|e| format!("{}: {e}", ledger.display()))?
     } else {
         String::new()

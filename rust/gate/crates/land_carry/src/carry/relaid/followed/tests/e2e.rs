@@ -1,6 +1,6 @@
 // The cases on the real git: the one held in memory pairs no moved file by likeness, which is the fault.
 
-use l7r_gate_core::ci::fixtures::{git, repo};
+use karo_gate_core::ci::fixtures::{git, repo};
 
 use super::super::super::super::apply::{apply_onto, Applied};
 use super::*;

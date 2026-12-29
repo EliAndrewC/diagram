@@ -1,6 +1,6 @@
 # `plan`: what a plan section owes before its task is ticked
 
-`l7r-gate plan <verb>`, and the same questions asked in process by the tick, the hand-in and the landing. The rules are the process decisions
+`karo-gate plan <verb>`, and the same questions asked in process by the tick, the hand-in and the landing. The rules are the process decisions
 each file cites as `PROCESS:`; a file's head comment says how it works and why. `src/plan.rs` holds every verb. In `src/plan/`:
 
 | open | for |
@@ -26,4 +26,4 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `questions/answers/should.rs`, `speed_aims.rs` | a speed-up's sum asked for and told to its judge; `make speed-aims`, whether the sums hold |
 
 A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out. The verbs that write that close-out are the
-crate above, [`plan_procedure`](../plan_procedure/CLAUDE.md), which answers `l7r-gate plan` and hands every other verb here.
+crate above, [`plan_procedure`](../plan_procedure/CLAUDE.md), which answers `karo-gate plan` and hands every other verb here.

@@ -15,7 +15,7 @@ use crate::checks::process_idents::DIR;
 
 // The looks recorded on `staging` after the time `through`, the newest of each change, its rule in full.
 pub fn since(w: &World, through: &str) -> Vec<Value> {
-    let staging = l7r_os::work_base::handed_in(w.tree);
+    let staging = karo_os::work_base::handed_in(w.tree);
     let files = format!("{DIR}/*/{RECORDS}");
     let all = w.git(&["grep", "-F", "\"look\"", staging, "--", &files]);
     // each line opens with the revision and the path of its file
@@ -42,7 +42,7 @@ pub fn title(w: &World, id: &str) -> Option<String> {
     if !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.') {
         return None;
     }
-    let staging = l7r_os::work_base::handed_in(w.tree);
+    let staging = karo_os::work_base::handed_in(w.tree);
     let own = format!("^id: {}$", id.replace('.', "\\."));
     let found = w.git(&["grep", "-l", "-E", &own, staging, "--", "specs"]);
     let (_, path) = found.lines().next()?.split_once(':')?;

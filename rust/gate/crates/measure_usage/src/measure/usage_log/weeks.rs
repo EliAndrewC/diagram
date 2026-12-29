@@ -1,4 +1,4 @@
-// THE WEEKS' OWNERS: whose week a reading in the login's file is, kept at `l7r-events/usage/weeks.json` beside the log, a week (when it
+// THE WEEKS' OWNERS: whose week a reading in the login's file is, kept at `karo-events/usage/weeks.json` beside the log, a week (when it
 // resets, as a line writes it) to the account a line names. The usage hook files every session's reading under the account the login
 // names, so a session still on the account before a `/login` files that account's week under the login's, turn about with the login's
 // own. No other account's file is asked: it may hold the login's week the same way.
@@ -14,12 +14,12 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_base::soft_cap::object;
-use l7r_os::iso;
+use karo_base::soft_cap::object;
+use karo_os::iso;
 use serde_json::{Map, Value};
 
 // The file, under the git common directory.
-pub const WEEKS: &str = "l7r-events/usage/weeks.json";
+pub const WEEKS: &str = "karo-events/usage/weeks.json";
 // A week, in seconds.
 // PROCESS: NONE (the length of the hook's weekly limit)
 const WEEK: u64 = 7 * 86_400;

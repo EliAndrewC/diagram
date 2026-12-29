@@ -132,7 +132,7 @@ fn a_section_one_side_archived_leaves_the_plan_the_open_words_handed_back() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_part() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let (_dir, root) = crate::held::repo("sections-archived");
     let before = git(&root, &["rev-parse", "HEAD"]);
     let part = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
@@ -171,7 +171,7 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let (_dir, root) = crate::held::repo("sections-archived-commits");
     let before = git(&root, &["rev-parse", "HEAD"]);
     let part = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
@@ -206,7 +206,7 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.archived_section_wins.
 #[test]
 fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
-    use l7r_gate_core::ci::fixtures::{git, put};
+    use karo_gate_core::ci::fixtures::{git, put};
     let (_dir, root) = crate::held::repo("sections-in-tree");
     let part = "specs/open/features/451-x/archive/plan-done/001-T2-T3.md";
     let later = "specs/open/features/451-x/archive/plan-done/002-T9-T9.md";

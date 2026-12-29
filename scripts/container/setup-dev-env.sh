@@ -10,7 +10,7 @@
 # Run this on a fresh container, and any time something that used to work stops working with a
 # "command not found" / "No module named" / "resvg not found" error. A container rebuild does NOT
 # preserve apt or pip state (only the bind-mounted repo and ~/.claude survive), so a rebuilt
-# container looks subtly broken until this has run: the symptom on 2026-07-25 was three diagram
+# container looks subtly broken until this has run: the symptom on 2026-07-25 was three karo
 # tests failing because `resvg` had vanished, which cost a full gate run to diagnose.
 #
 # It assumes it is running inside the container and may freely apt-get install (it refuses to run
@@ -45,13 +45,13 @@ main_git_config() {
     # 2026-08-25, the split repository's first session). SET HERE AND NOWHERE ELSE (494 T93): by the container's setup, and by
     # `make builder-tree` where it makes a tree (`--git-config`); no run of scripts/sync-with-main.sh asks for them.
     echo "==> main's repo-local git config"
-    # THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `l7r-gate.sh layout main-checkout`, asked in this tree
-    # unbuilt - develop's shared tools build where on (L7R_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
+    # THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `karo-gate.sh layout main-checkout`, asked in this tree
+    # unbuilt - develop's shared tools build where on (KARO_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
     # and this runs before any build); no answer - no binary - leaves this script's own tree. That arm is no old shape's and stays
-    # (476 T54, step 11): the SessionStart hook runs this from /diagram, the main checkout itself, and from a linked tree under
-    # /diagram/.worktrees/ a repo-local setting is written to the common directory's config, the main checkout's own.
+    # (476 T54, step 11): the SessionStart hook runs this from /karo, the main checkout itself, and from a linked tree under
+    # /karo/.worktrees/ a repo-local setting is written to the common directory's config, the main checkout's own.
     MAIN=$SERVES
-    [ -n "$MAIN" ] || MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
+    [ -n "$MAIN" ] || MAIN=$(cd "$REPO" && KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1 "$REPO/scripts/gates/karo-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
     [ -n "$MAIN" ] || MAIN=$REPO
     if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
         git -C "$MAIN" config receive.denyCurrentBranch updateInstead && echo "    set receive.denyCurrentBranch=updateInstead"
@@ -74,7 +74,7 @@ main_git_config() {
     fi
 
     # A FILE'S NAME PRINTED AS IT IS (S2283): git otherwise quotes one that is not ASCII, as 40 glossary entries' are, and a script that
-    # takes the quoted text as a path finds no such file. The Rust tools set the same where they start git (`l7r_os::spawn::unquoted`);
+    # takes the quoted text as a path finds no such file. The Rust tools set the same where they start git (`karo_os::spawn::unquoted`);
     # this reaches the shell scripts, which start their own.
     if [ "$(git -C "$MAIN" config --get core.quotePath || true)" != false ]; then
         git -C "$MAIN" config core.quotePath false && echo "    set core.quotePath=false (a name that is not ASCII is not quoted)"
@@ -93,7 +93,7 @@ main_git_config() {
     # it was a `git merge` run by hand that lost one. What the section rule does not settle, and a binary older than the verb, falls to
     # git's merge by the diff it takes itself (histogram), a conflict as before.
     # PROCESS: PLAN_MERGED_BY_SECTION.set_for_every_tree
-    local driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-plan %O %A %B %P || git merge-file --diff-algorithm histogram %A %O %B' url
+    local driver='KARO_GATE_STALE_OK=1 scripts/gates/karo-gate.sh land --merge-plan %O %A %B %P || git merge-file --diff-algorithm histogram %A %O %B' url
     if [ "$(git -C "$MAIN" config --get merge.plan.driver || true)" != "$driver" ]; then
         git -C "$MAIN" config merge.plan.name "a feature's plan.md, by section (501 T43)"
         git -C "$MAIN" config merge.plan.driver "$driver" && echo "    set the plan.md merge driver"
@@ -103,7 +103,7 @@ main_git_config() {
     # text merge stops where two sides add neighboring ones. Where the rule stops (exit 1) the path stays unmerged: a text merge could join
     # two sides' changes of one record into one neither wrote. No binary, or one older than the verb, falls to git's own merge.
     # PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key
-    driver='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-keyed %O %A %B %P; rc=$?; [ $rc -lt 2 ] && exit $rc; git merge-file --diff-algorithm histogram %A %O %B'
+    driver='KARO_GATE_STALE_OK=1 scripts/gates/karo-gate.sh land --merge-keyed %O %A %B %P; rc=$?; [ $rc -lt 2 ] && exit $rc; git merge-file --diff-algorithm histogram %A %O %B'
     if [ "$(git -C "$MAIN" config --get merge.keyed.driver || true)" != "$driver" ]; then
         git -C "$MAIN" config merge.keyed.name "a tool's records under keys, by key (493 T24)"
         git -C "$MAIN" config merge.keyed.driver "$driver" && echo "    set the keyed files' merge driver"
@@ -118,8 +118,8 @@ main_git_config() {
 
     # ORIGIN IS THE GM'S: said where it is not GitHub's HTTPS address, never re-pointed (2026-10-03, 463 T071)
     url=$(git -C "$MAIN" config --get remote.origin.url || true)
-    if [ "$url" != https://github.com/EliAndrewC/diagram ]; then
-        echo "    NOTE - origin of $MAIN is '${url:-none}', not https://github.com/EliAndrewC/diagram; left as it is"
+    if [ "$url" != https://github.com/EliAndrewC/karo ]; then
+        echo "    NOTE - origin of $MAIN is '${url:-none}', not https://github.com/EliAndrewC/karo; left as it is"
     fi
 
     # A FILE ADDED UNDER A RENAMED DIRECTORY FOLLOWS THE RENAME (feature 329, research.md R5). Feature 329 moved the
@@ -165,11 +165,11 @@ fi
 # A flock serializes the sessions that start together in a fresh container. Never fails the hook:
 # a failed install prints its log's tail and the command to re-run, then exits 0.
 STAMP_DIR="${SETUP_STAMP_DIR:-$HOME/.cache}"
-STAMP="$STAMP_DIR/l7r-dev-env.stamp"
+STAMP="$STAMP_DIR/karo-dev-env.stamp"
 # EVERY KEY THIS CONTAINER WAS PROVISIONED FOR, one a line. The stamp holds one, and sessions of two ages run two copies of this script
 # (develop's, and the main checkout's where a session's launcher is older): each would find the other's key and install again at every
 # session start. So a key listed here is provisioned, and the stamp's own key, which the older copy reads, is left as it stands
-KEYS="$STAMP_DIR/l7r-dev-env.keys"
+KEYS="$STAMP_DIR/karo-dev-env.keys"
 provisioned() { [ "$(cat "$STAMP" 2>/dev/null)" = "$KEY" ] || { [ -e "$STAMP" ] && grep -qxF "$KEY" "$KEYS" 2>/dev/null; }; }
 SKILL_DIR="$REPO"
 env_key() {
@@ -189,10 +189,10 @@ if [ "$ENSURE" = 1 ]; then
         exit 0
     fi
     mkdir -p "$STAMP_DIR"
-    exec 9>"$STAMP_DIR/l7r-dev-env.lock"
+    exec 9>"$STAMP_DIR/karo-dev-env.lock"
     flock 9
     provisioned && exit 0  # another session provisioned it while this one waited
-    LOG="$STAMP_DIR/l7r-dev-env.log"
+    LOG="$STAMP_DIR/karo-dev-env.log"
     if bash "${BASH_SOURCE[0]}" >"$LOG" 2>&1; then
         printf '%s\n' "$KEY" >>"$KEYS"
         if [ -s "$STAMP" ]; then touch "$STAMP"; else printf '%s\n' "$KEY" >"$STAMP"; fi
@@ -216,8 +216,8 @@ fi
 # Each is (label, test command). The SAME list drives --check and the post-install verification, so
 # the script can never report success for something it did not actually establish.
 ITALIC_FONT=/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf
-KEEP_COMMANDS=/usr/local/sbin/l7r-keep-commands
-KEEP_COMMANDS_CFG=/etc/dpkg/dpkg.cfg.d/l7r-keep-commands
+KEEP_COMMANDS=/usr/local/sbin/karo-keep-commands
+KEEP_COMMANDS_CFG=/etc/dpkg/dpkg.cfg.d/karo-keep-commands
 check_all() {
     local bad=0
     _t() { # label, test
@@ -228,10 +228,10 @@ check_all() {
             bad=1
         fi
     }
-    # the diagram renderer. resvg is required (no rsvg-convert fallback - see diagram/SKILL.md for
+    # the karo renderer. resvg is required (no rsvg-convert fallback - see karo/SKILL.md for
     # the profile), and the DejaVu ITALIC face matters because resvg does not synthesize oblique:
     # without it every italic map label silently renders upright.
-    _t "resvg (diagram PNG renderer)"            "command -v resvg"
+    _t "resvg (karo PNG renderer)"            "command -v resvg"
     # pdftotext (poppler): the source archive reads a PDF's text with it (the gate's `archive` crate, feature 449 T146); six tooling tests
     # failed on a fresh container without it (feature 328, 2026-10-07).
     _t "pdftotext (poppler, the source archive)" "command -v pdftotext"
@@ -243,11 +243,11 @@ check_all() {
     _t "GNU time (measure crate-split)"          "[ -x /usr/bin/time ]"
     _t "DejaVu Serif italic face"                "[ -f $ITALIC_FONT ]"
     # the browser crate's Chromium (feature 449 T146), at the version scripts/container/chromium.pin names
-    _t "headless Chromium (the browser crate)"   ". $REPO/scripts/container/chromium.pin && \"\${L7R_CHROMIUM_HOME:-\$HOME/.cache/l7r-chromium}/\$CHROMIUM_VERSION/chrome-headless-shell-linux64/chrome-headless-shell\" --version"
+    _t "headless Chromium (the browser crate)"   ". $REPO/scripts/container/chromium.pin && \"\${KARO_CHROMIUM_HOME:-\$HOME/.cache/karo-chromium}/\$CHROMIUM_VERSION/chrome-headless-shell-linux64/chrome-headless-shell\" --version"
     # the embedder crate's ONNX Runtime (feature 449 T138), at the version scripts/container/onnxruntime.pin names
-    _t "ONNX Runtime (the embedder crate)"       ". $REPO/scripts/container/onnxruntime.pin && V=\$ONNXRUNTIME_VERSION && [ -f \"\${L7R_ONNXRUNTIME_HOME:-\$HOME/.cache/l7r-onnxruntime}/\$V/onnxruntime-linux-x64-\$V/lib/libonnxruntime.so.\$V\" ]"
+    _t "ONNX Runtime (the embedder crate)"       ". $REPO/scripts/container/onnxruntime.pin && V=\$ONNXRUNTIME_VERSION && [ -f \"\${KARO_ONNXRUNTIME_HOME:-\$HOME/.cache/karo-onnxruntime}/\$V/onnxruntime-linux-x64-\$V/lib/libonnxruntime.so.\$V\" ]"
     # the compiler cache a task's first build shares with the other trees (S1527), at the version scripts/container/sccache.pin names
-    _t "sccache (a task's first build)"          ". $REPO/scripts/container/sccache.pin && \"\$HOME/.cache/l7r-sccache/\$SCCACHE_VERSION/sccache\" --version"
+    _t "sccache (a task's first build)"          ". $REPO/scripts/container/sccache.pin && \"\$HOME/.cache/karo-sccache/\$SCCACHE_VERSION/sccache\" --version"
     # an install leaves the command names every tree uses where they pointed (S1531)
     _t "command names kept over an install"      "cmp -s $REPO/scripts/container/keep-commands.sh $KEEP_COMMANDS && grep -qF 'post-invoke=$KEEP_COMMANDS after' $KEEP_COMMANDS_CFG"
     # no Python package is checked or installed: the last Python and its lint (ruff), lockfiles and pyproject.toml went with
@@ -255,7 +255,7 @@ check_all() {
     # the claude() wrapper that appends this repo's standing authorizations to the system prompt.
     # ~/.bashrc is NOT on a bind mount (only the repo and ~/.claude survive a rebuild), so this has
     # to be re-established on every fresh container exactly like the apt and pip state.
-    _t "claude() system-prompt wrapper"          "grep -qF '>>> diagram append-system-prompt >>>' $HOME/.bashrc"
+    _t "claude() system-prompt wrapper"          "grep -qF '>>> karo append-system-prompt >>>' $HOME/.bashrc"
     return $bad
 }
 
@@ -319,7 +319,7 @@ if [ ! -x "$HOME/.cargo/bin/cargo-llvm-cov" ]; then
         | tar xz -C "$HOME/.cargo/bin"
 fi
 # maturin is no longer installed: the PyO3 doors it built went with the Python hamlet engine (feature 444 T39)
-# Every locked crate into ~/.cargo/registry: the suites that run cargo offline (the embedder's, `tests/hooks/test-l7r-gate.3.sh`,
+# Every locked crate into ~/.cargo/registry: the suites that run cargo offline (the embedder's, `tests/hooks/test-karo-gate.3.sh`,
 # a proxy of 127.0.0.1:9) need them present, and a fresh container had none (2026-11-28: its first land-tooling went red on
 # "failed to download from static.crates.io"). Idempotent; a warm registry fetches nothing.
 (cd "$CRATES/rust" && "$HOME/.cargo/bin/cargo" fetch --locked -q)
@@ -343,13 +343,13 @@ echo "==> claude() system-prompt wrapper"
 touch "$HOME/.bashrc"
 # the marker was 'gm-assistant append-system-prompt' until 2026-10-08 (a leftover of the split); both
 # are removed so a container provisioned before the rename does not keep two wrappers
-for _m in gm-assistant diagram; do
+for _m in gm-assistant karo; do
     if grep -qF ">>> $_m append-system-prompt >>>" "$HOME/.bashrc"; then
         sed -i "/# >>> $_m append-system-prompt >>>/,/# <<< $_m append-system-prompt <<</d" "$HOME/.bashrc"
     fi
 done
 cat >> "$HOME/.bashrc" <<'BASHRC_BLOCK'
-# >>> diagram append-system-prompt >>>
+# >>> karo append-system-prompt >>>
 # Appends this repo's standing authorizations to every session's system prompt.
 # Edit the text in docs/instructions/append-system-prompt.md - this only loads it.
 claude() {
@@ -365,7 +365,7 @@ claude() {
         command claude "$@"
     fi
 }
-# <<< diagram append-system-prompt <<<
+# <<< karo append-system-prompt <<<
 BASHRC_BLOCK
 echo "    installed - takes effect in NEW shells (or run: source ~/.bashrc)"
 
@@ -375,7 +375,7 @@ echo "==> verifying"
 if check_all; then
     echo
     echo "dev environment ready. Next: make quick"
-    echo "(from your tree under /diagram/.worktrees/, never main; \`make map\` first in a fresh tree so"
+    echo "(from your tree under /karo/.worktrees/, never main; \`make map\` first in a fresh tree so"
     echo "the reference hamlet has a render for the pool-artifact tests to check)"
 else
     echo

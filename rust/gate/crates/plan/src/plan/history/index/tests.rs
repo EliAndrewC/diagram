@@ -61,7 +61,7 @@ fn anything_but_what_it_writes_is_read_as_nothing() {
     assert!(h.starts_with(HEADER) && h.len() == HEADER.len() + 65);
     for bad in [
         String::new(),
-        "l7r plan-index 0\n".to_owned(),
+        "karo plan-index 0\n".to_owned(),
         format!("{HEADER} {}\n", "0".repeat(64)),
         format!("{h}\nx y\n"),
         format!("{h}\nnospace\n"),

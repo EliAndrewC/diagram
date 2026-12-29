@@ -1,46 +1,46 @@
-# The filings (497 T92, split from `l7r_gate_task`): `make task-add`, `task-move`, `task-tag` and `task-withdraw`.
+# The filings (497 T92, split from `karo_gate_task`): `make task-add`, `task-move`, `task-tag` and `task-withdraw`.
 [package]
-name = "l7r_gate_task_add"
+name = "karo_gate_task_add"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (500 T42): the close-out workflow, each of whose filings `tests/close_out_filings.rs` takes
 # through this crate's checks. And the question lists a filing attaches (S1089). A change there runs it again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".claude/workflows/close-out.js", "docs/process/question-lists/", "docs/process/tooling-checklist.md"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_comments = { path = "../comments" }
-l7r_gate_core = { path = "../core" }
-l7r_gate_measure_where = { path = "../measure_where" }
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_gate_task_brief = { path = "../task_brief" }
-l7r_gate_task_tick = { path = "../task_tick" }
-l7r_gate_task_tree = { path = "../task_tree" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_records = { path = "../../../guard/shared/records" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_queue = { path = "../../../guard/shared/queue" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_comments = { path = "../comments" }
+karo_gate_core = { path = "../core" }
+karo_gate_measure_where = { path = "../measure_where" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_gate_reviews = { path = "../reviews" }
+karo_gate_task_base = { path = "../task_base" }
+karo_gate_task_brief = { path = "../task_brief" }
+karo_gate_task_tick = { path = "../task_tick" }
+karo_gate_task_tree = { path = "../task_tree" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_records = { path = "../../../guard/shared/records" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_queue = { path = "../../../guard/shared/queue" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_gate_measure_where = { path = "../measure_where" }
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_measure_where = { path = "../measure_where" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

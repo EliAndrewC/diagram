@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_queue::builder_queue::staging_start::DEVELOP;
+use karo_gate_core::ci::fixtures::git;
+use karo_queue::builder_queue::staging_start::DEVELOP;
 
 use super::super::super::branches::STAGING;
 use super::super::own_tree::file_own;

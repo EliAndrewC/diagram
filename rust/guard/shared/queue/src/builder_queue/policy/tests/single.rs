@@ -6,7 +6,7 @@ use super::*;
 fn small_tasks_of_one_crate_are_offered_one_at_a_time() {
     let (_dir, clone) = world("single", "");
     answered(&clone);
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [ ] T1 [perf] [benefit: 9 min/day, GUESS] a cut in rust/guard/shared/queue/src/builder_queue/policy.rs\n\
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [ ] T1 [perf] [benefit: 9 min/day, GUESS] a cut in rust/guard/shared/queue/src/builder_queue/policy.rs\n\
          - [ ] T2 [perf] [benefit: 8 min/day, GUESS] a constant of rust/guard/shared/text/src/builder_pool.rs\n");
     let r = ranked(&clone, "");
     let all: Vec<&Ranked> = r.work.iter().collect();

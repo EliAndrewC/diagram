@@ -34,7 +34,11 @@ fn list(w: &World, states: &[&str]) {
         .iter()
         .map(|s| json!({"note": "a thing", "when": "2026-01-01", "state": s}).to_string())
         .collect();
-    std::fs::write(w.dir.path().join(l7r_lane::owed_due::FILE), rows.join("\n")).unwrap();
+    std::fs::write(
+        w.dir.path().join(karo_lane::owed_due::FILE),
+        rows.join("\n"),
+    )
+    .unwrap();
 }
 
 // Would catch a helper started on promotion idle at the first finding, as on 2026-12-26T18:38Z, 19 seconds before it went on by itself.
@@ -136,7 +140,7 @@ fn an_owed_item_closed_before_its_helper_starts_gets_none() {
     w.end(1, "Done.");
     let _ = w.step(120.0, found(find::LANE, &due(2), json!({})));
     assert_eq!(w.prompts.borrow().len(), MOST + 2);
-    std::fs::remove_file(w.dir.path().join(l7r_lane::owed_due::FILE)).unwrap();
+    std::fs::remove_file(w.dir.path().join(karo_lane::owed_due::FILE)).unwrap();
     w.end(2, "Done.");
     let _ = w.step(180.0, found(find::LANE, &due(1), json!({})));
     assert_eq!(w.prompts.borrow().len(), MOST + 3);

@@ -25,7 +25,7 @@ pub fn subject_blocks(root: &Path, subjects: &[String]) -> Result<Blocks, String
         return Ok(Blocks::new());
     }
     let on = json!({ "subjects": subjects }).to_string();
-    let Some(said) = l7r_os::listed::told_in_hook(root, LISTED, &on)? else {
+    let Some(said) = karo_os::listed::told_in_hook(root, LISTED, &on)? else {
         return Ok(Blocks::new());
     };
     serde_json::from_str(&said)

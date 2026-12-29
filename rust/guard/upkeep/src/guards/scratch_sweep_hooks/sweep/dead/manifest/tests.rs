@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use super::{asked, bare, entries, written};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(rust: &Path, name: &str, text: &str) {
     let path = rust.join(name);
@@ -24,11 +24,11 @@ fn every_form_of_a_dependency_is_read_and_the_optional_target_and_dev_ones_left_
         "a/Cargo.toml",
         r#"
 [package]
-name = "l7r-a"   # a comment
+name = "karo-a"   # a comment
 [dependencies]
-l7r_b = { path = "../more/b", features = ["x", "y"] }
+karo_b = { path = "../more/b", features = ["x", "y"] }
 unicode-normalization = "=0.1.24"
-other = { package = "l7r_b", version = "1" }
+other = { package = "karo_b", version = "1" }
 maybe = { version = "1", optional = true }
 dotted.workspace = true
 perhaps.optional = true
@@ -51,28 +51,28 @@ build = "1"
     put(
         &base,
         "more/b/Cargo.toml",
-        "[package]\nname = \"l7r_b\"\n[lib]\nname = \"l7r_bee\"\n",
+        "[package]\nname = \"karo_b\"\n[lib]\nname = \"karo_bee\"\n",
     );
     put(
         &base,
         "more/c/Cargo.toml",
-        "[package]\nname = \"l7r_c\"\nabout = \"\"\"\n",
+        "[package]\nname = \"karo_c\"\nabout = \"\"\"\n",
     );
     put(&base, "more/d/Cargo.toml", "[dependencies]\nx = \"1\"\n");
     let asked = asked(&base);
     let names: Vec<&String> = asked.keys().collect();
-    assert_eq!(names, ["l7r-a", "l7r_b"]);
-    let a: Vec<&String> = asked["l7r-a"].iter().collect();
+    assert_eq!(names, ["karo-a", "karo_b"]);
+    let a: Vec<&String> = asked["karo-a"].iter().collect();
     let want = [
         "dotted",
-        "l7r_bee",
+        "karo_bee",
         "long",
         "other",
         "unicode_normalization",
         "whole",
     ];
     assert_eq!(a, want);
-    assert!(asked["l7r_b"].is_empty());
+    assert!(asked["karo_b"].is_empty());
 }
 
 #[test]

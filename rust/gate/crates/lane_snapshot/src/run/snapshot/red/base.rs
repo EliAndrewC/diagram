@@ -7,7 +7,7 @@
 //
 // A unit is the base's where the run on the base is red and shows it ([`attribute::shown`]).
 
-use l7r_gate_lane_batch::run::fixup::head::Lint;
+use karo_gate_lane_batch::run::fixup::head::Lint;
 
 use super::bisect::{base_red, gate};
 use super::{head, Snap, ASKS};

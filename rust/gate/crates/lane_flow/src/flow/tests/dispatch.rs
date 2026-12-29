@@ -1,7 +1,7 @@
 // The runner's briefs where a builder cannot start at once: a free tree it is refused, and a repair owed with no room in memory.
 
-use l7r_lane::tiers::{set, By, LANE_DISPATCH};
-use l7r_text::builder_pool;
+use karo_lane::tiers::{set, By, LANE_DISPATCH};
+use karo_text::builder_pool;
 use serde_json::json;
 
 use super::World;
@@ -15,18 +15,18 @@ use crate::dispatch::PROGRAM;
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
-    use l7r_lane::lane_wake::{take_unread, CHECK_LOCK};
+    use karo_lane::lane_wake::{take_unread, CHECK_LOCK};
     let w = World::new("flow-refused-brief");
     let by = By {
         why: "497 T16",
         who: "test",
         utc: "2026-12-19T19:00:00Z",
     };
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
+    set(&clone, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let names = [("900 T02".to_owned(), None)];
     let run = ("the run", "2026-12-19T19:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     let mut trees = builder_pool::read_all(&w.common);
     for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
         t.feature = String::new();
@@ -34,10 +34,10 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
         t.since = "2026-12-19T19:46:00Z".to_owned();
     }
     builder_pool::write(&w.common, &trees).unwrap();
-    let lane = l7r_text::names::lane_dir(&w.common);
+    let lane = karo_text::names::lane_dir(&w.common);
     std::fs::create_dir_all(&lane).unwrap();
     // promotion's runner, which starts the builders, alive
-    let lock = l7r_os::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
+    let lock = karo_os::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
     let lock = lock.unwrap().unwrap();
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());
     let refusing = "echo 'builder-tree: refused - its builder still lives'; exit 2".to_owned();
@@ -51,7 +51,7 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
             events: &events,
             transcript: None,
         };
-        let now = l7r_os::iso::parse(utc).unwrap();
+        let now = karo_os::iso::parse(utc).unwrap();
         live.pick(&["900 T02".to_owned()], now, 600.0)
     };
     assert_eq!(swept("2026-12-19T19:46:10Z"), None);
@@ -60,9 +60,9 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     let found = swept("2026-12-19T19:56:10Z").unwrap();
     let why = "last said: refused: builder-tree: refused - its builder still lives";
     assert!(found.line.contains(why), "{}", found.line);
-    let told = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let told = karo_lane::lane_wake::take_unread_split(&w.common);
     assert!(told.len() == 1 && told[0].1, "{told:?}");
-    assert!(l7r_os::tool::flock(&lock, "-u"));
+    assert!(karo_os::tool::flock(&lock, "-u"));
 }
 
 // A red promotion's repair met with no room in memory: no builder starts, no session is woken, and the first sweep with room briefs it
@@ -72,8 +72,8 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
 fn a_repair_owed_with_no_room_is_briefed_first_once_there_is() {
     let w = World::new("flow-repair-room");
     let repair = super::repair::ejected(&w);
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-    for knob in [LANE_DISPATCH, l7r_lane::tiers::RUN_DISPATCH] {
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
+    for knob in [LANE_DISPATCH, karo_lane::tiers::RUN_DISPATCH] {
         let by = By {
             why: "519 T20",
             who: "test",
@@ -92,8 +92,8 @@ fn a_repair_owed_with_no_room_is_briefed_first_once_there_is() {
         asked.display(),
         w.tree.display()
     );
-    l7r_gate_core::write_executable(&shell, &script);
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 30\n");
+    karo_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&claude, "#!/bin/sh\nexec sleep 30\n");
     let cg = w.root.join("cg");
     std::fs::create_dir_all(&cg).unwrap();
     std::fs::write(cg.join("memory.max"), format!("{}\n", 10_u64 << 30)).unwrap();
@@ -106,20 +106,20 @@ fn a_repair_owed_with_no_room_is_briefed_first_once_there_is() {
         CGROUP => Some(cg.to_string_lossy().into_owned()),
         _ => None,
     };
-    let _ = l7r_lane::lane_wake::take_unread(&w.common);
-    let sweep = || handouts(&w.common, &env, &l7r_gate_core::record::repo::utc_now());
+    let _ = karo_lane::lane_wake::take_unread(&w.common);
+    let sweep = || handouts(&w.common, &env, &karo_gate_core::record::repo::utc_now());
     let fields =
         json!({"id": "check-1", "why": "check-red", "repair": repair, "line": "lane: check-1 red"});
     in_use(9000);
     assert!(tier::owe(&w.common, &env, &fields).unwrap().is_none());
     let _ = sweep();
     assert!(!asked.exists(), "briefed with no room");
-    assert!(l7r_lane::lane_wake::take_unread(&w.common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread(&w.common).is_empty());
     in_use(1000);
     let made = sweep();
     let pid = made[0]["pid"].as_u64().and_then(|p| u32::try_from(p).ok());
-    let group = l7r_os::signal::Target::Group(pid.filter(|p| *p > 1).unwrap());
-    l7r_os::signal::send(group, l7r_os::signal::SIGKILL);
+    let group = karo_os::signal::Target::Group(pid.filter(|p| *p > 1).unwrap());
+    karo_os::signal::send(group, karo_os::signal::SIGKILL);
     let briefs = std::fs::read_to_string(&asked).unwrap();
     let of_it = |l: &&str| l.contains(&format!("REPAIR={repair}"));
     assert!(briefs.lines().next().is_some_and(|l| of_it(&l)), "{briefs}");

@@ -2,12 +2,12 @@
 // are moved from the mirror clone's fallback feature to the refresh's owner. The lines carry no task, so no rule that goes by a line's
 // task can move them.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -90,7 +90,7 @@ fn elsewhere_log() -> String {
             "tool-build",
             "2026-12-01T16:00:05.003Z",
             "2026-12-01T16:00:09.000Z",
-            "l7r-guard",
+            "karo-guard",
             "mirror",
             "",
         ),
@@ -139,7 +139,7 @@ fn elsewhere_log() -> String {
         // kept: another step; a wait with no end; a build whose start does not parse; another event
         phase("test", "2026-12-01T18:30:00.000Z", "2026-12-01T18:30:01.000Z", "", "mirror", ""),
         "{\"ev\":\"Phase\",\"step\":\"slot-wait\",\"t\":\"2026-12-01T18:40:00.000Z\",\"clone\":\"/c/.clones/mirror\",\"sid\":\"s\"}\n".to_owned(),
-        phase("tool-build", "x", "2026-12-01T18:50:00.000Z", "l7r-guard", "mirror", ""),
+        phase("tool-build", "x", "2026-12-01T18:50:00.000Z", "karo-guard", "mirror", ""),
         "{\"ev\":\"Stop\",\"t\":\"2026-12-01T18:55:00.000Z\"}\n".to_owned(),
     ]
     .concat()
@@ -172,7 +172,7 @@ fn home_log() -> String {
 
 #[test]
 fn the_tools_refresh_s_lines_move_to_their_owner_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-tools");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-tools");
     task_files(&d.join("specs/open/features/358-a"), "- [ ] T01 x\n");
     task_files(&d.join("specs/open/features/464-d"), "- [ ] T62 tools\n");
     let ev = d.join("events");
@@ -214,13 +214,13 @@ fn the_tools_refresh_s_lines_move_to_their_owner_once() {
         rows(&ev.join("358-a.jsonl")),
         [
             "slot-wait:-:-:true",
-            "tool-build:l7r-guard:-:true",
+            "tool-build:karo-guard:-:true",
             "slot-wait:-:-:true",
             "slot-wait:-:-:true",
             "tool-build:l7r-tools:T01:false",
             "test:-:-:true",
             "slot-wait:-:-:false",
-            "tool-build:l7r-guard:-:true",
+            "tool-build:karo-guard:-:true",
             "-:-:-:false",
         ]
     );
@@ -247,7 +247,7 @@ fn the_tools_refresh_s_lines_move_to_their_owner_once() {
 
 #[test]
 fn no_owner_feature_here_moves_nothing() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-tools-none");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-tools-none");
     task_files(&d.join("specs/open/features/358-a"), "- [ ] T01 x\n");
     let ev = d.join("events");
     let line = phase(

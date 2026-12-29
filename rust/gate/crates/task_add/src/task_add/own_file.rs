@@ -1,6 +1,6 @@
 // A TASK FILED AS A FILE OF ITS OWN, as every new task is: a feature's by `make task-add F=` (`tasks/F498.T06.md` in its directory), a
 // standalone one by `F=standalone`, or by `FORM=file` with no `F=` (`S123`), so that a forgotten `F=` files none. It adds one file and changes no other tracked one. The file is written
-// by `l7r_records::features::task_file` and read back by it first, so that none is filed malformed.
+// by `karo_records::features::task_file` and read back by it first, so that none is filed malformed.
 //
 // WHERE EACH THING GOES. The title's leading tags, which [`super::marked`] asks for, become fields: `[kind:
 // speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
@@ -24,14 +24,14 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_plan::plan::questions::{FIELD, MEASUREMENT};
-use l7r_gate_plan::plan::rule;
-use l7r_lane_facts::figure::FIELD as FIGURE;
-use l7r_records::features::lookup::{self, Kind};
-use l7r_records::features::open_work::RESEARCH;
-use l7r_records::features::task_turned::{known, tags};
-use l7r_records::features::{task_file, tasks, waits, work_type};
-use l7r_text::py_text::strip;
+use karo_gate_plan::plan::questions::{FIELD, MEASUREMENT};
+use karo_gate_plan::plan::rule;
+use karo_lane_facts::figure::FIELD as FIGURE;
+use karo_records::features::lookup::{self, Kind};
+use karo_records::features::open_work::RESEARCH;
+use karo_records::features::task_turned::{known, tags};
+use karo_records::features::{task_file, tasks, waits, work_type};
+use karo_text::py_text::strip;
 
 use super::asks::Asks;
 use super::id::{free, next_id, next_standalone, release, reserve};
@@ -122,7 +122,7 @@ fn home(root: &Path, feature: Option<&String>) -> Result<Home, Reply> {
         let name = d.file_name().unwrap_or_default().to_string_lossy();
         return Ok(Home {
             number: name.split('-').next().map(str::to_owned),
-            dir: d.join(l7r_records::features::tasks::DIR),
+            dir: d.join(karo_records::features::tasks::DIR),
             d,
         });
     }
@@ -457,7 +457,7 @@ pub(super) fn cli(
     if args.len() > 1 || tagged.is_empty() {
         return Err(reply(String::new(), USAGE.to_owned(), 2));
     }
-    l7r_os::steps::at("task-add:asks");
+    karo_os::steps::at("task-add:asks");
     let root = repo_root(cwd);
     asks.or(no_note(env), &[], || ());
     let (title, wrapped) = marked(&tagged, &root, performance, asks);
@@ -493,7 +493,7 @@ pub(super) fn cli(
     // by the types and not the lists attached, so that a filing refused for its sort is not asked for the checklist beside it
     let measured = (types.split(',')).any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
-    l7r_os::steps::at("task-add:lists");
+    karo_os::steps::at("task-add:lists");
     let list = super::listed((&root, &root), &line, &section_path, measured, asks);
     let stubless = super::stubless(&root, &section, performance || !list.is_empty());
     let base = super::base_text(stubless, &line, &section, &section_path).map_err(raise)?;
@@ -503,7 +503,7 @@ pub(super) fn cli(
     let own = header.iter().any(|(k, _)| *k == RESEARCH);
     let research = super::researched(&root, (own, physical), asks);
     let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
-    l7r_os::steps::at("task-add:rule");
+    karo_os::steps::at("task-add:rule");
     let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
     let named = named.map_err(|why| refusal(&why));
     let named = asks.or(named, &["RULE"], String::new);
@@ -543,9 +543,9 @@ pub(super) fn cli(
         text,
         section: &section,
     };
-    l7r_os::steps::at("task-add:lock");
+    karo_os::steps::at("task-add:lock");
     let _filing = lock(&root, &home.d, env)?;
-    l7r_os::steps::at("task-add:id");
+    karo_os::steps::at("task-add:id");
     let tree = in_flight::hold(&root).map_err(raise)?;
     let (own, mut done) = filed(&root, (&home, &said), quick, asks, wrote)?;
     drop(tree);
@@ -556,7 +556,7 @@ pub(super) fn cli(
         }
     }
     done.stderr.insert_str(0, &wrapped);
-    l7r_os::steps::at("task-add:holds");
+    karo_os::steps::at("task-add:holds");
     let done = super::fold::told(&root, &home.d, &own, &line, env, done);
     let done = super::paused(&root, &home.d, &own, done, env);
     Ok(super::priority::put(
@@ -612,7 +612,7 @@ fn filed(
     let rel = put.path.strip_prefix(root).unwrap_or(&put.path);
     // the id its feature knows it by, as a line's filing says it: the carry's record, the close-out's script and a builder's report take it
     let out = format!("task-add: {} filed in {}\n", put.own, rel.display());
-    l7r_os::steps::at("task-add:checks");
+    karo_os::steps::at("task-add:checks");
     let done = checked(root, &put, &lines, (out, warned), &quick_ok).map_err(raise)?;
     if done.code != 0 {
         return Err(done);
@@ -622,7 +622,7 @@ fn filed(
         before: None,
         after: Some(put.text.clone()),
     });
-    l7r_os::steps::at("task-add:commit");
+    karo_os::steps::at("task-add:commit");
     let done = match released {
         Some(r) => {
             let paths = [rel.to_string_lossy().into_owned()];

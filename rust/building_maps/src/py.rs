@@ -9,15 +9,15 @@
 // Research:
 //     the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building
 
+use karo_text::py_text::{py_float_text, repr};
 use l7r_gate_research::{digit_value, Error};
-use l7r_text::py_text::{py_float_text, repr};
 use serde_json::Value;
 
 // `err` as the last line of a Python traceback gives it: a `KeyError`'s message is its key's `repr`.
 #[must_use]
 pub fn uncaught(err: &Error) -> String {
     let message = if err.kind == "KeyError" {
-        l7r_text::py_text::repr(&err.message)
+        karo_text::py_text::repr(&err.message)
     } else {
         err.message.clone()
     };
@@ -32,7 +32,7 @@ pub fn uncaught(err: &Error) -> String {
 #[must_use]
 pub fn os_error(err: &std::io::Error, path: &str) -> Error {
     if err.kind() == std::io::ErrorKind::InvalidData {
-        // `l7r_gate_core::record::read_text` gives this for bytes that are not UTF-8. Python's message would name the byte and its
+        // `karo_gate_core::record::read_text` gives this for bytes that are not UTF-8. Python's message would name the byte and its
         // position, which that error does not carry
         return Error::new(
             "UnicodeDecodeError",
@@ -53,7 +53,7 @@ pub fn os_error(err: &std::io::Error, path: &str) -> Error {
         kind,
         format!(
             "[Errno {code}] {strerror}: {}",
-            l7r_text::py_text::repr(path)
+            karo_text::py_text::repr(path)
         ),
     )
 }
@@ -155,13 +155,13 @@ pub fn sum(values: impl IntoIterator<Item = f64>) -> f64 {
     total
 }
 
-// Python's `f"{v:g}"`: [`l7r_text::py_text::fmt_g`], a NaN named as Python names it.
+// Python's `f"{v:g}"`: [`karo_text::py_text::fmt_g`], a NaN named as Python names it.
 #[must_use]
 pub fn fmt_g(v: f64) -> String {
     if v.is_nan() {
         "nan".to_owned()
     } else {
-        l7r_text::py_text::fmt_g(v)
+        karo_text::py_text::fmt_g(v)
     }
 }
 

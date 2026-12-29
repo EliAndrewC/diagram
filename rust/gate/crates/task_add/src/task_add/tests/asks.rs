@@ -1,9 +1,9 @@
 // `make task-add` says all that a filing lacks in one refusal, with the line to run again.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::super::wrote::Wrote;
 use super::own_file::{changed, put_lists, world};
@@ -11,7 +11,7 @@ use super::{landed, words};
 use crate::tests::env_of;
 
 // [`world`] in the features' new layout, with the pages of the lists, where a filing is asked its type.
-pub(super) fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
+pub(super) fn laid(tag: &str) -> (karo_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
     let spec = "# Y\n\n**Status**: Open\n";
     put(&root, "specs/open/features/9002-y/spec.md", spec);

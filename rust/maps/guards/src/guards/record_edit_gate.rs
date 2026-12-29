@@ -8,12 +8,12 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_check_rounds::checks;
-use l7r_hooks::protocol::Event;
+use karo_base::state::field;
+use karo_check_rounds::checks;
+use karo_hooks::protocol::Event;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The files a running check may freeze (`checks::rounds::subject_of_path` names their subject) and the gate's `record edit-route` re-aims.
@@ -27,7 +27,7 @@ static RECORD_FILE: LazyLock<Regex> = LazyLock::new(|| {
 static PLAN_FILE: LazyLock<Regex> = LazyLock::new(|| {
     re(&[
         r"(?:^|/)",
-        l7r_records::features::spec_dir::PATTERN,
+        karo_records::features::spec_dir::PATTERN,
         r"[^/]+/plan\.md$",
     ]
     .concat())
@@ -53,7 +53,7 @@ pub(crate) fn mode_for(event: &Event, from: &Path) -> Option<&'static str> {
         return (holding(from)
             || cmd.contains("apply-edits")
             // the gate as `checks::handle` reads it, through the one make detector: the arbiter's holds refuse it
-            || (cmd.contains("done") && l7r_base::make::invoked(cmd).iter().any(|t| t == "done")))
+            || (cmd.contains("done") && karo_base::make::invoked(cmd).iter().any(|t| t == "done")))
         .then_some("pretool-bash");
     }
     let file = field(input, "file_path");

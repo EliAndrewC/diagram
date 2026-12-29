@@ -60,7 +60,7 @@ thread_local! {
 #[must_use]
 pub fn kept_at(transcript: &Path, name: &str) -> Option<PathBuf> {
     let dir = transcript.with_extension("");
-    dir.is_dir().then(|| dir.join(format!("l7r-kept-{name}")))
+    dir.is_dir().then(|| dir.join(format!("karo-kept-{name}")))
 }
 
 // The stamp of a reading's `parts` (its version, and anything its facts depend on): a kept file of another stamp is foreign.
@@ -216,7 +216,7 @@ fn write_kept<F: Kept>(at: &Path, stamp: &str, entry: &Entry<F>) {
     let mut text = format!("{stamp} {dev} {ino} {len} {tail}\n");
     entry.facts.save(&mut text);
     text.push_str("end\n");
-    let _ = l7r_os::file_swap::put(at, text.as_bytes());
+    let _ = karo_os::file_swap::put(at, text.as_bytes());
 }
 
 // A search for `what`, built once a fold: a fold tests a line with it before reading the line as text, so a line naming nothing the fold

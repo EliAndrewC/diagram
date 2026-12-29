@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::write_executable;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_core::write_executable;
 
 // `make <words>` in `root`, whose gate stub fails the call that opens with `red`: its exit, and the stub's calls but for the Makefile's
 // own goal logging.
@@ -35,17 +35,17 @@ mod e2e {
     // Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
     #[test]
     fn page_check_stamps_the_page_only_where_its_tests_ran_green() {
-        let dir = l7r_os::tempdir::TempDir::new("page-check-recipe");
+        let dir = karo_os::tempdir::TempDir::new("page-check-recipe");
         let root = dir.path();
         git(root, &["init", "-q", "."]);
         let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-        l7r_text::makefile::copy(&tree, root);
+        karo_text::makefile::copy(&tree, root);
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         let stub = format!(
             "#!/bin/sh\necho \"$*\" >> '{}'\nif [ -n \"$STUB_RED\" ]; then case \"$*\" in \"$STUB_RED\"*) exit 1;; esac; fi\n[ \"$1 $2\" != 'stamp --key' ] || echo the-key\n",
             root.join("seen").display()
         );
-        write_executable(&root.join("scripts/gates/l7r-gate.sh"), &stub);
+        write_executable(&root.join("scripts/gates/karo-gate.sh"), &stub);
         let calls = [
             "stamp --key page",
             "rust test --crate rust/building_maps",

@@ -6,8 +6,8 @@
 
 use std::path::Path;
 
-use l7r_base::state::field;
-use l7r_records::features::spec_dir::feature_in;
+use karo_base::state::field;
+use karo_records::features::spec_dir::feature_in;
 use serde_json::Value;
 
 use super::{common_dir, queue_of, record_round, Env};
@@ -19,7 +19,7 @@ impl Queues {
     // Those of the clone `root` stands in, its processes read from the `/proc` that `env` names.
     #[must_use]
     pub fn of(root: &Path, env: Env) -> Self {
-        let proc = env(l7r_os::session::PROC_ENV);
+        let proc = env(karo_os::session::PROC_ENV);
         Self::read(
             &common_dir(root),
             Path::new(proc.as_deref().unwrap_or("/proc")),

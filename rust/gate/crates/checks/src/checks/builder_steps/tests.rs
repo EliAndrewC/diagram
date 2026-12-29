@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::*;
@@ -12,11 +12,11 @@ struct World {
     dir: TempDir,
 }
 
-const MAKEFILE: &str = "builder-checks:\n\t@g=scripts/gates/l7r-gate.sh; \"$$g\" rust format $(if $(filter 1,$(BUILDER_LINT)),; \"$$g\" rust lint)\n";
+const MAKEFILE: &str = "builder-checks:\n\t@g=scripts/gates/karo-gate.sh; \"$$g\" rust format $(if $(filter 1,$(BUILDER_LINT)),; \"$$g\" rust lint)\n";
 
 fn git(root: &Path, args: &[&str]) {
     let set = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    l7r_gate_core::ci::fixtures::git(root, &[&set, args].concat());
+    karo_gate_core::ci::fixtures::git(root, &[&set, args].concat());
 }
 
 fn answered(step: &str, minutes: f64) -> Value {
@@ -81,7 +81,7 @@ impl World {
         lint["state"] = json!("out");
         rows.push(lint);
         w.list(&rows);
-        l7r_gate_core::ci::fixtures::held(w.root(), &["-b", "develop"]);
+        karo_gate_core::ci::fixtures::held(w.root(), &["-b", "develop"]);
         git(w.root(), &["add", "-A"]);
         git(w.root(), &["commit", "-qm", "base"]);
         w
@@ -152,7 +152,7 @@ impl World {
     }
 
     fn lane(&self) -> PathBuf {
-        self.root().join(".git/l7r-lane")
+        self.root().join(".git/karo-lane")
     }
 }
 
@@ -305,7 +305,7 @@ fn a_step_asked_through_a_function_of_the_recipe_is_read_as_one() {
     let through = "; r=1; q() { case $$1 in rust) a=$$r ;; esac; L7R=\"$${a:-1}\" \"$$g\" \"$$@\"; }; q measure event-log x; q reviews agent-sync || rc=1\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + through));
     w.filed(&["\"builder-checks: reviews agent-sync\"", "has no row"]);
-    let by_path = "; \"$$top/scripts/gates/l7r-gate.sh\" selftest --all\n";
+    let by_path = "; \"$$top/scripts/gates/karo-gate.sh\" selftest --all\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + by_path));
     w.filed(&["\"builder-checks: selftest\"", "has no row"]);
 }
@@ -463,7 +463,7 @@ fn a_change_is_told_of_a_file_it_points_builders_to_and_of_a_step_taken_out() {
     assert_eq!(told(&w), "", "made smaller");
     w.put(
         "Makefile",
-        "builder-checks:\n\t@g=scripts/gates/l7r-gate.sh; \"$$g\" rust format\n",
+        "builder-checks:\n\t@g=scripts/gates/karo-gate.sh; \"$$g\" rust format\n",
     );
     git(w.root(), &["add", "-A"]);
     git(w.root(), &["commit", "-qm", "no lint"]);
@@ -678,10 +678,10 @@ fn a_step_said_to_run_beside_the_work_shows_it_and_is_told_of_as_such() {
     w.ask(&["--judge", "builder-checks: rust format", "adopt", "r1"]);
     assert_eq!(w.ask(&[]).code, 0);
     let long = phase("2026-12-22", "builder-checks", "format", 20);
-    w.put(".git/l7r-events/516-x.jsonl", &long);
+    w.put(".git/karo-events/516-x.jsonl", &long);
     let sample = json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 60e9}});
     w.put(
-        ".git/l7r-events/samples/mem-samples.jsonl",
+        ".git/karo-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
     let told = daily(w.root(), "2026-12-23T09:00:00Z").stdout;

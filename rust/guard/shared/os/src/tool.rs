@@ -32,19 +32,19 @@ impl Said {
     }
 }
 
-// The exit of `scripts/gates/l7r-gate.sh` for a hook's query (`L7R_GATE_HOOK`) where it has no binary to run. It has compiled nothing in
+// The exit of `scripts/gates/karo-gate.sh` for a hook's query (`KARO_GATE_HOOK`) where it has no binary to run. It has compiled nothing in
 // the call: where the tree builds its own tools and no compile runs, it has started one detached build, and it answers at once.
 // PROCESS: NONE (a code the launcher and its askers agree on, EX_TEMPFAIL's number, no rule's setting)
 pub const UNBUILT: i32 = 75;
 
 // A hook's gate query never compiles. Every gate asker here is a guard's, run inside a hook, where a build of the gate would hold the
-// call for minutes. So each runs the binary there is, stale or not (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), and with none it answers
-// [`UNBUILT`] (`L7R_GATE_HOOK`), which says when the launcher starts a detached build.
+// call for minutes. So each runs the binary there is, stale or not (`KARO_GATE_STALE_OK`, `KARO_GATE_NO_BUILD`), and with none it answers
+// [`UNBUILT`] (`KARO_GATE_HOOK`), which says when the launcher starts a detached build.
 // PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles
 pub fn hook_query(bash: &mut Command) {
-    bash.env("L7R_GATE_STALE_OK", "1")
-        .env("L7R_GATE_NO_BUILD", "1")
-        .env("L7R_GATE_HOOK", "1");
+    bash.env("KARO_GATE_STALE_OK", "1")
+        .env("KARO_GATE_NO_BUILD", "1")
+        .env("KARO_GATE_HOOK", "1");
 }
 
 // `program`, as the askers here start it: with `GIT_OPTIONAL_LOCKS=0`, so that a `git status` a guard asks - and one that the script or
@@ -175,13 +175,13 @@ thread_local! {
     static GATE_FRESH: std::cell::RefCell<Option<(std::path::PathBuf, std::path::PathBuf)>> = const { std::cell::RefCell::new(None) };
 }
 
-// `bash <script> <args>`: a hook's query ([`hook_query`]) of a tree's gate launcher, `scripts/gates/l7r-gate.sh`. It is run by `bash`,
+// `bash <script> <args>`: a hook's query ([`hook_query`]) of a tree's gate launcher, `scripts/gates/karo-gate.sh`. It is run by `bash`,
 // not by its `#!/usr/bin/env bash`, whose `env` costs 2.5 ms a call.
 //
-// After a call that exited 0, a later call through the same launcher in this process passes `L7R_GATE_FRESH=<the tree's l7r-gate>`,
+// After a call that exited 0, a later call through the same launcher in this process passes `KARO_GATE_FRESH=<the tree's karo-gate>`,
 // which tells the launcher not to walk its sources for that binary. The launcher honors it only where it names the very binary the call
-// would run, so for a verb of an area's program (`l7r-gate-<area>`), or for a binary named wrongly here, it changes nothing. The binary
-// may be stale; that is no harm, since a hook's query runs a stale binary in any case (`L7R_GATE_STALE_OK`), and so makes no walk where
+// would run, so for a verb of an area's program (`karo-gate-<area>`), or for a binary named wrongly here, it changes nothing. The binary
+// may be stale; that is no harm, since a hook's query runs a stale binary in any case (`KARO_GATE_STALE_OK`), and so makes no walk where
 // the binary stands. A variant (`rust`, `browser`, `embed`, `building-maps`, `hamlet`) runs another binary from other sources, so its call
 // neither keeps the name nor is given it.
 #[must_use]
@@ -233,19 +233,19 @@ pub fn ask_gate_within(dir: &Path, tree: &Path, args: &[&str], limit: Duration) 
     })
 }
 
-// The gate launcher's call made by `run` (the `bash` command and its arguments), `L7R_GATE_FRESH` passed and kept as [`ask_gate`] says.
+// The gate launcher's call made by `run` (the `bash` command and its arguments), `KARO_GATE_FRESH` passed and kept as [`ask_gate`] says.
 fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -> Said) -> Said {
     let plain = !matches!(
         args.first().copied(),
         Some("rust" | "browser" | "embed" | "building-maps" | "hamlet")
     );
     let mut bash = gate_command();
-    let exported = !l7r_text::env::opt("L7R_GATE_FRESH")
+    let exported = !karo_text::env::opt("KARO_GATE_FRESH")
         .unwrap_or_default()
         .is_empty();
     let known = GATE_FRESH.with(|f| f.borrow().clone());
     if let Some((_, bin)) = known.filter(|(s, _)| plain && !exported && s == script) {
-        bash.env("L7R_GATE_FRESH", bin);
+        bash.env("KARO_GATE_FRESH", bin);
     }
     let s = script.to_string_lossy();
     let all: Vec<&str> = std::iter::once(s.as_ref())
@@ -258,14 +258,14 @@ fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -
     said
 }
 
-// The `l7r-gate` of the tree whose launcher `script` is, named by its absolute path, as the launcher itself names it:
-// `${L7R_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<the tree's name>}/tool/l7r-gate`. The launcher runs a
-// subcommand that belongs to an area's own program (`l7r-gate-<area>`) from beside it.
+// The `karo-gate` of the tree whose launcher `script` is, named by its absolute path, as the launcher itself names it:
+// `${KARO_GATE_TARGET:-<the account's home in /etc/passwd>/.cache/l7r-cargo-target/<the tree's name>}/tool/karo-gate`. The launcher runs a
+// subcommand that belongs to an area's own program (`karo-gate-<area>`) from beside it.
 fn gate_binary(script: &Path) -> Option<std::path::PathBuf> {
-    gate_binary_in(script, l7r_text::env::opt("L7R_GATE_TARGET"))
+    gate_binary_in(script, karo_text::env::opt("KARO_GATE_TARGET"))
 }
 
-// [`gate_binary`] with `L7R_GATE_TARGET` as its caller has it: for a caller that asks about another tree than its own, or whose
+// [`gate_binary`] with `KARO_GATE_TARGET` as its caller has it: for a caller that asks about another tree than its own, or whose
 // environment is not this process's.
 #[must_use]
 pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path::PathBuf> {
@@ -280,7 +280,7 @@ pub fn gate_binary_in(script: &Path, target: Option<String>) -> Option<std::path
             .join(".cache/l7r-cargo-target")
             .join(tree.file_name()?),
     };
-    Some(target.join("tool/l7r-gate"))
+    Some(target.join("tool/karo-gate"))
 }
 
 // The account's home as `/etc/passwd` holds it for this process's user, which the launcher reads in place of `HOME` (a fixture may
@@ -924,39 +924,39 @@ mod tests {
         assert_eq!((ran.code, ran.out.as_str()), (3, "in"));
     }
 
-    // A tree's gate launcher stub at `<d>/<tree>/scripts/gates/l7r-gate.sh` saying the `L7R_GATE_FRESH` it was given and its first word,
+    // A tree's gate launcher stub at `<d>/<tree>/scripts/gates/karo-gate.sh` saying the `KARO_GATE_FRESH` it was given and its first word,
     // and failing on `fail`; not executable, since `bash <script>` does not need it to be.
     fn stub_gate(d: &Path, tree: &str) -> std::path::PathBuf {
-        let script = d.join(tree).join("scripts/gates/l7r-gate.sh");
+        let script = d.join(tree).join("scripts/gates/karo-gate.sh");
         std::fs::create_dir_all(script.parent().unwrap()).unwrap();
         std::fs::write(
             &script,
-            "echo \"fresh=${L7R_GATE_FRESH:-} $1\"; [ \"$1\" != fail ]\n",
+            "echo \"fresh=${KARO_GATE_FRESH:-} $1\"; [ \"$1\" != fail ]\n",
         )
         .unwrap();
         script
     }
 
     // The launcher is run by bash, and after a plain call through it exits 0 the later calls in this process are told its binary is
-    // fresh; a variant, another launcher, a failed call and an exported `L7R_GATE_FRESH` are not.
+    // fresh; a variant, another launcher, a failed call and an exported `KARO_GATE_FRESH` are not.
     #[test]
     fn a_gate_call_after_one_that_exited_0_skips_the_launcher_s_walk() {
         let d = crate::tempdir::TempDir::new("ask-gate");
         let (a, b) = (stub_gate(d.path(), "a"), stub_gate(d.path(), "b"));
-        l7r_text::env::set("L7R_GATE_TARGET", "/t");
-        let base = std::env::var("L7R_GATE_FRESH").unwrap_or_default();
+        karo_text::env::set("KARO_GATE_TARGET", "/t");
+        let base = std::env::var("KARO_GATE_FRESH").unwrap_or_default();
         let said = |s: &Path, w: &str| ask_gate(d.path(), s, &[w, "x"], "").out;
         assert_eq!(said(&b, "fail"), format!("fresh={base} fail"));
         assert_eq!(said(&b, "plan"), format!("fresh={base} plan"));
-        assert_eq!(said(&b, "plan"), "fresh=/t/tool/l7r-gate plan");
+        assert_eq!(said(&b, "plan"), "fresh=/t/tool/karo-gate plan");
         assert_eq!(said(&b, "rust"), format!("fresh={base} rust"));
-        assert_eq!(said(&b, "fail"), "fresh=/t/tool/l7r-gate fail");
+        assert_eq!(said(&b, "fail"), "fresh=/t/tool/karo-gate fail");
         assert_eq!(said(&a, "plan"), format!("fresh={base} plan"));
-        assert_eq!(said(&a, "plan"), "fresh=/t/tool/l7r-gate plan");
+        assert_eq!(said(&a, "plan"), "fresh=/t/tool/karo-gate plan");
         assert_eq!(said(&b, "plan"), format!("fresh={base} plan"));
-        l7r_text::env::set("L7R_GATE_FRESH", "/elsewhere");
+        karo_text::env::set("KARO_GATE_FRESH", "/elsewhere");
         assert_eq!(said(&b, "plan"), format!("fresh={base} plan"));
-        l7r_text::env::unset("L7R_GATE_FRESH");
+        karo_text::env::unset("KARO_GATE_FRESH");
         assert_eq!(
             ask_gate(d.path(), Path::new("/no/such.sh"), &["plan"], "").code,
             127
@@ -971,7 +971,7 @@ mod tests {
         let tree = d.path().join("project");
         std::fs::write(
             stub_gate(d.path(), "project"),
-            "echo \"$L7R_PROJECT_TREE $1\"\n",
+            "echo \"$KARO_PROJECT_TREE $1\"\n",
         )
         .unwrap();
         crate::testkit::tools_elsewhere(&tree, &d.path().join("kept"));
@@ -993,20 +993,20 @@ mod tests {
         let a = stub_gate(d.path(), "a");
         std::fs::write(
             &a,
-            "[ \"$1\" = sleep ] && exec sleep 5; echo \"fresh=${L7R_GATE_FRESH:-} $1\"\n",
+            "[ \"$1\" = sleep ] && exec sleep 5; echo \"fresh=${KARO_GATE_FRESH:-} $1\"\n",
         )
         .unwrap();
-        l7r_text::env::set("L7R_GATE_TARGET", "/t");
-        let base = std::env::var("L7R_GATE_FRESH").unwrap_or_default();
+        karo_text::env::set("KARO_GATE_TARGET", "/t");
+        let base = std::env::var("KARO_GATE_FRESH").unwrap_or_default();
         let limit = Duration::from_secs(5);
         let within = |w: &str, l: Duration| ask_gate_within(d.path(), &d.path().join("a"), &[w], l);
         let slept = within("sleep", Duration::from_millis(100));
         assert_eq!((slept.code, slept.out.as_str()), (-1, ""));
         assert_eq!(within("plan", limit).out, format!("fresh={base} plan"));
-        assert_eq!(within("plan", limit).out, "fresh=/t/tool/l7r-gate plan");
+        assert_eq!(within("plan", limit).out, "fresh=/t/tool/karo-gate plan");
         assert_eq!(
             ask_gate(d.path(), &a, &["plan"], "").out,
-            "fresh=/t/tool/l7r-gate plan"
+            "fresh=/t/tool/karo-gate plan"
         );
         assert_eq!(
             ask_gate_within(d.path(), Path::new("/no/such"), &["plan"], limit).code,
@@ -1032,7 +1032,10 @@ mod tests {
     #[test]
     fn an_asker_asks_as_it_is_told() {
         let told = |name: &str| std::env::var(name).unwrap_or_default();
-        asked_by(&told("L7R_TEST_ASKS"), Path::new(&told("L7R_TEST_ASKS_IN")));
+        asked_by(
+            &told("KARO_TEST_ASKS"),
+            Path::new(&told("KARO_TEST_ASKS_IN")),
+        );
     }
 
     // Catches a limit that only its asker keeps: a guard killed while the gate answered it left the gate's process running, 77 of them
@@ -1060,8 +1063,8 @@ mod tests {
             std::fs::write(&nap, "60").unwrap();
             let mut asker = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "tool::tests::an_asker_asks_as_it_is_told"])
-                .env("L7R_TEST_ASKS", way)
-                .env("L7R_TEST_ASKS_IN", d.path())
+                .env("KARO_TEST_ASKS", way)
+                .env("KARO_TEST_ASKS_IN", d.path())
                 .stdout(std::process::Stdio::null())
                 .spawn()
                 .unwrap();
@@ -1078,16 +1081,16 @@ mod tests {
         }
     }
 
-    // The binary named is the launcher's: its `L7R_GATE_PRINT_FRESH` answer under a target, its own text for the default target. None
+    // The binary named is the launcher's: its `KARO_GATE_PRINT_FRESH` answer under a target, its own text for the default target. None
     // for a launcher named by a relative path, which this does not resolve; the caller then only goes without the name.
     #[test]
     fn the_gate_binary_named_is_the_one_the_launcher_runs() {
         let d = crate::tempdir::TempDir::new("gate-binary");
         let launcher = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../../scripts/gates/l7r-gate.sh")
+            .join("../../../../scripts/gates/karo-gate.sh")
             .canonicalize()
             .unwrap();
-        let bin = d.path().join("tool/l7r-gate");
+        let bin = d.path().join("tool/karo-gate");
         std::fs::create_dir_all(bin.parent().unwrap()).unwrap();
         std::fs::write(&bin, "").unwrap();
         let later = std::time::SystemTime::now() + Duration::from_secs(86_400);
@@ -1099,13 +1102,13 @@ mod tests {
             .unwrap();
         std::fs::set_permissions(&bin, std::os::unix::fs::PermissionsExt::from_mode(0o755))
             .unwrap();
-        l7r_text::env::set("L7R_GATE_TARGET", d.path());
+        karo_text::env::set("KARO_GATE_TARGET", d.path());
         let printed = Command::new("bash")
             .arg(&launcher)
-            .env("L7R_GATE_TARGET", d.path())
-            .env("L7R_GATE_PRINT_FRESH", "1")
-            .env("L7R_GATE_CARGO", "/bin/false")
-            .env_remove("L7R_GATE_FRESH")
+            .env("KARO_GATE_TARGET", d.path())
+            .env("KARO_GATE_PRINT_FRESH", "1")
+            .env("KARO_GATE_CARGO", "/bin/false")
+            .env_remove("KARO_GATE_FRESH")
             .output()
             .unwrap();
         let printed = String::from_utf8_lossy(&printed.stdout).trim().to_owned();
@@ -1113,11 +1116,11 @@ mod tests {
             gate_binary(&launcher),
             Some(std::path::PathBuf::from(printed))
         );
-        l7r_text::env::unset("L7R_GATE_TARGET");
+        karo_text::env::unset("KARO_GATE_TARGET");
         let text = std::fs::read_to_string(&launcher).unwrap();
         assert!(
-            text.contains("TARGET=${L7R_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}")
-                && text.contains("BIN=\"$TARGET/tool/l7r-gate\"")
+            text.contains("TARGET=${KARO_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}")
+                && text.contains("BIN=\"$TARGET/tool/karo-gate\"")
         );
         let home = ask(
             Path::new("/"),
@@ -1136,24 +1139,24 @@ mod tests {
         let default = Path::new(&home)
             .join(".cache/l7r-cargo-target")
             .join(tree.file_name().unwrap())
-            .join("tool/l7r-gate");
+            .join("tool/karo-gate");
         assert_eq!(gate_binary(&launcher), Some(default));
-        assert_eq!(gate_binary(Path::new("scripts/gates/l7r-gate.sh")), None);
+        assert_eq!(gate_binary(Path::new("scripts/gates/karo-gate.sh")), None);
     }
 
     // A hook's state query through the real launcher, its binary stale (older than every source), runs that binary and builds nothing:
-    // the stand-in cargo is never called. With no binary at all it answers `UNBUILT` at once. The binary is `l7r-gate-rest`, the area
+    // the stand-in cargo is never called. With no binary at all it answers `UNBUILT` at once. The binary is `karo-gate-rest`, the area
     // program the launcher runs for `lock` and `own-make`.
     // Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
     #[test]
     fn a_hooks_gate_query_runs_the_stale_binary_and_builds_nothing() {
         let d = crate::tempdir::TempDir::new("ask-gate-built");
         let launcher = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../../scripts/gates/l7r-gate.sh")
+            .join("../../../../scripts/gates/karo-gate.sh")
             .canonicalize()
             .unwrap();
         let (bin, cargo, built) = (
-            d.path().join("tool/l7r-gate-rest"),
+            d.path().join("tool/karo-gate-rest"),
             d.path().join("cargo"),
             d.path().join("built"),
         );
@@ -1174,13 +1177,13 @@ mod tests {
             .unwrap()
             .set_modified(std::time::UNIX_EPOCH + Duration::from_secs(86_400))
             .unwrap();
-        // the seams reach the launcher, a child process, by a wrapper: `l7r_text::env` is the test thread's map alone
+        // the seams reach the launcher, a child process, by a wrapper: `karo_text::env` is the test thread's map alone
         let wrap = stub_gate(d.path(), "wrap");
         let tree = d.path().join("wrap");
         std::fs::write(
             &wrap,
             format!(
-                "unset L7R_GATE_FRESH L7R_GATE_FRESH_ALL L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
+                "unset KARO_GATE_FRESH KARO_GATE_FRESH_ALL KARO_TOOLS_DIR\nKARO_GATE_TARGET={} KARO_GATE_CARGO={} exec bash {} \"$@\"\n",
                 d.path().display(),
                 cargo.display(),
                 launcher.display()
@@ -1203,17 +1206,17 @@ mod tests {
 
     // A hook's query through the real launcher with no binary compiles nothing in its own call: it answers `UNBUILT` at once and starts
     // one detached build. A second query while that build runs starts none, and a call after it ends runs what it built. The binary
-    // built and run is `l7r-gate-rest`, since `plan` is one of that area program's subcommands.
+    // built and run is `karo-gate-rest`, since `plan` is one of that area program's subcommands.
     // Asserts TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles.
     #[test]
     fn a_hooks_gate_query_with_no_binary_skips_and_starts_one_detached_build() {
         let d = crate::tempdir::TempDir::new("ask-gate-unbuilt");
         let launcher = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../../scripts/gates/l7r-gate.sh")
+            .join("../../../../scripts/gates/karo-gate.sh")
             .canonicalize()
             .unwrap();
         let (bin, cargo, built, go) = (
-            d.path().join("tool/l7r-gate-rest"),
+            d.path().join("tool/karo-gate-rest"),
             d.path().join("cargo"),
             d.path().join("built"),
             d.path().join("go"),
@@ -1237,7 +1240,7 @@ mod tests {
         std::fs::write(
             &wrap,
             format!(
-                "unset L7R_GATE_FRESH L7R_GATE_FRESH_ALL L7R_TOOLS_DIR\nL7R_GATE_TARGET={} L7R_GATE_CARGO={} exec bash {} \"$@\"\n",
+                "unset KARO_GATE_FRESH KARO_GATE_FRESH_ALL KARO_TOOLS_DIR\nKARO_GATE_TARGET={} KARO_GATE_CARGO={} exec bash {} \"$@\"\n",
                 d.path().display(),
                 cargo.display(),
                 launcher.display()

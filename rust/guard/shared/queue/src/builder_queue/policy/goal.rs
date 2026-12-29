@@ -9,10 +9,10 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_lane::pool_hold::designated::Goal;
-use l7r_records::features::lookup::{self, At, Which};
-use l7r_records::features::{spec_dir, task_file, task_view, tasks::OPEN};
-use l7r_text::names::{key_of, STAGING, STANDALONE};
+use karo_lane::pool_hold::designated::Goal;
+use karo_records::features::lookup::{self, At, Which};
+use karo_records::features::{spec_dir, task_file, task_view, tasks::OPEN};
+use karo_text::names::{key_of, STAGING, STANDALONE};
 
 use super::designated::{Set, LAST, OFF};
 use super::{run, Ranking};
@@ -112,7 +112,7 @@ pub fn startable(mut all: Vec<Serving>, r: &Ranking) -> Vec<Serving> {
 pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
     let words = words(goal);
     let mut out = Vec::new();
-    let staged = l7r_os::work_base::tiered(clone);
+    let staged = karo_os::work_base::tiered(clone);
     let at = if staged {
         At::Rev(clone, STAGING)
     } else {
@@ -205,7 +205,7 @@ fn waiting(r: &Ranking) -> BTreeMap<String, Option<String>> {
     }
     for t in &r.held {
         for x in &t.tasks {
-            let (key, id) = l7r_text::names::own(&t.feature, x);
+            let (key, id) = karo_text::names::own(&t.feature, x);
             put(&format!("{key} {id}"), Some("a tree holds it".to_owned()));
         }
     }

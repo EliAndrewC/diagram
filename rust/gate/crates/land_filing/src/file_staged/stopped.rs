@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::branches::{short, STAGING};
 use super::super::unfinished::lines;
@@ -25,7 +25,7 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
         Stop::Coverage(found) => said(
             String::new(),
             format!(
-                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing changes the process reviewer notes or their coverage ledger, and l7r-gate check process-coverage refuses what it would put on {STAGING} (479 T03):\n{}- fix each in the clone as its line says, then make file-staged MSG=\"<subject>\" again\n",
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing changes the process reviewer notes or their coverage ledger, and karo-gate check process-coverage refuses what it would put on {STAGING} (479 T03):\n{}- fix each in the clone as its line says, then make file-staged MSG=\"<subject>\" again\n",
                 short(head),
                 found.iter().fold(String::new(), |mut s, f| {
                     let _ = writeln!(s, "  {f}");

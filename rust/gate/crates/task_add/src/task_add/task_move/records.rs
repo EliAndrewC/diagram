@@ -5,7 +5,7 @@
 //   with that file. A task is named bare (`T241`, read as the closing feature's), qualified
 //   (`477 T241`, `477:T241`, or `477-T241` as an ask's trigger writes it) or as a plan unit's (`plan:477-lane-builder-followups#T241`).
 //   The copy's bare references are qualified, and a `moved_from` names the closing feature and the old references. The old line stays as
-//   history. A question to the GM is not copied: the project's one list has it (`l7r_records::gm_questions`). A RULING'S FIX ROWS GO WITH IT: the `fix_of` rows of a copied ruling, which need name no moved task, are copied beside it.
+//   history. A question to the GM is not copied: the project's one list has it (`karo_records::gm_questions`). A RULING'S FIX ROWS GO WITH IT: the `fix_of` rows of a copied ruling, which need name no moved task, are copied beside it.
 //   A row still pending on a task that the closing feature has ticked is copied with the status done, or a fix already made would read as
 //   open in the successor and hold its every tick.
 // - THE OWED REPAIRS: each OPEN entry of the lane's `repairs.jsonl` of the closing feature that names a moved task is renamed in place.
@@ -17,10 +17,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_reviews::reviews::closing::landing;
-use l7r_records::features::tasks::id_key;
-use l7r_records::features::{rulings, task_view};
-use l7r_records::gm_questions::is_question_row;
+use karo_gate_reviews::reviews::closing::landing;
+use karo_records::features::tasks::id_key;
+use karo_records::features::{rulings, task_view};
+use karo_records::gm_questions::is_question_row;
 use serde_json::{json, Value};
 
 use super::rewrite::{alone_in, bare, qualify, said, Moved};
@@ -193,7 +193,7 @@ pub(crate) fn repair(
         .map(str::to_owned)
         .collect();
     let of = |t: &str| -> Option<(String, String)> {
-        let (k, id) = l7r_text::names::own(closing, t);
+        let (k, id) = karo_text::names::own(closing, t);
         (k == closing)
             .then(|| moved.get(&id_key(id)).cloned())
             .flatten()
@@ -220,7 +220,7 @@ pub(crate) fn repair(
 pub(crate) fn repairs_text(
     text: &str,
     slug: &str,
-    open: &[l7r_queue::builder_queue::repairs::Repair],
+    open: &[karo_queue::builder_queue::repairs::Repair],
     moved: &Moved,
     dirs: &[PathBuf],
 ) -> (String, usize) {

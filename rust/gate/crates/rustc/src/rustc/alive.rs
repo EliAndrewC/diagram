@@ -21,7 +21,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Arc, Mutex, PoisonError};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_text::layout::log_path_in;
+use karo_text::layout::log_path_in;
 
 use super::{shown, World};
 
@@ -32,7 +32,7 @@ use super::{shown, World};
 const AFTER: Duration = Duration::from_secs(30);
 
 // The variable that moves `AFTER`, in milliseconds (a test's short bound).
-const KNOB: &str = "L7R_RUST_ALIVE_MS";
+const KNOB: &str = "KARO_RUST_ALIVE_MS";
 
 // How long a test program runs before it is killed and read red: a GUESS knob. The slowest honest run of a crate's tests took about 12.6
 // minutes, all its binaries together, so 15 is about 1.2 times the slowest honest crate, and one program's run is shorter still.
@@ -40,11 +40,11 @@ const KNOB: &str = "L7R_RUST_ALIVE_MS";
 const CEILING: Duration = Duration::from_secs(15 * 60);
 
 // The variable that moves `CEILING`, in milliseconds (a test's short ceiling).
-const CEILING_KNOB: &str = "L7R_RUST_CEILING_MS";
+const CEILING_KNOB: &str = "KARO_RUST_CEILING_MS";
 
 // The variable by which a test names a file that a watch's record waits for (test builds only, see `opened`).
 #[cfg(test)]
-pub(super) const GATE_KNOB: &str = "L7R_RUST_ALIVE_GATE";
+pub(super) const GATE_KNOB: &str = "KARO_RUST_ALIVE_GATE";
 
 // SIGKILL: a run past its ceiling is ended outright.
 const SIGKILL: i32 = 9;
@@ -270,8 +270,8 @@ fn killed(
     // the tests by their full names, read before the kill ends the programs that list them
     let tests = unended::unended(proc, &pids, program, said);
     for pid in &pids {
-        // the run's own program, or one under it this instant; `l7r_os::signal` never sends to pid 0 or 1
-        l7r_os::signal::send(l7r_os::signal::Target::Process(*pid), SIGKILL);
+        // the run's own program, or one under it this instant; `karo_os::signal` never sends to pid 0 or 1
+        karo_os::signal::send(karo_os::signal::Target::Process(*pid), SIGKILL);
     }
     let none = || "none named".to_owned();
     format!(

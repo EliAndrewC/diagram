@@ -5,7 +5,7 @@ use std::path::Path;
 
 use fancy_regex::Regex;
 
-use l7r_tree_walk::tree::realpath;
+use karo_tree_walk::tree::realpath;
 // Where a search starts: the checkout-relative path or glob, as written, and whether it descends.
 pub(super) struct Root {
     pub(super) written: String,
@@ -171,7 +171,7 @@ pub(super) fn glob_re(glob: &str, style: Style) -> Option<Regex> {
     }
     out.push('$');
     (depth == 0)
-        .then(|| l7r_text::regex::build(&out).ok())
+        .then(|| karo_text::regex::build(&out).ok())
         .flatten()
 }
 
@@ -391,7 +391,7 @@ pub(super) fn ag_ignores(pattern: &str, hit: &Hit) -> bool {
 
 // ag's `-G`: a regex searched in the path.
 pub(super) fn ag_selects(regex: &str, hit: &Hit) -> bool {
-    l7r_text::regex::build(regex).is_ok_and(|re| {
+    karo_text::regex::build(regex).is_ok_and(|re| {
         [hit.cwd_rel.as_deref(), Some(hit.abs.as_str())]
             .into_iter()
             .flatten()

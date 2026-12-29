@@ -1,4 +1,4 @@
-// The cache's sweep on a fixture in the develop branch layout: a cargo root, the main checkout (`diagram`, its `.git` the one
+// The cache's sweep on a fixture in the develop branch layout: a cargo root, the main checkout (`karo`, its `.git` the one
 // registry, naming the coordinator's tree) with a builder's worktree `b1` registered in it, its `.clones/` holding only `.tools/` and
 // `.session-clones/`, no clone, and every entry's age set by hand.
 
@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 
 use super::plan;
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const DAY: u64 = 86_400;
 
@@ -50,19 +50,19 @@ fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-cargo");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     c.clones = c.mirror.join(".clones");
     for leftover in [".tools", ".session-clones"] {
         std::fs::create_dir_all(c.clones.join(leftover)).unwrap();
     }
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: c.mirror.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
     std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
-    l7r_text::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
+    karo_text::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
     tree(&c, "b1");
     (base, c)
 }
@@ -86,7 +86,7 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
     let (_base, c) = world();
     let k = &c.cargo;
     // the mirror's and a registered worktree's, however old, are kept whole
-    put(k, &k.join("diagram/l7r-guard.good"), 30);
+    put(k, &k.join("karo/karo-guard.good"), 30);
     put(k, &k.join("b1/debug/x"), 30);
     // a scratch clone's, idle: whole; a fresh one: kept
     put(k, &k.join("gone-scratch/debug/deps/liba-1.rlib"), 9);
@@ -94,17 +94,13 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
     put(k, &k.join("fresh-scratch/debug/x"), 0);
     // eighteen old variants of one crate in a live tree's store: none goes by age
     for (i, d) in (10..28).enumerate() {
-        put(
-            k,
-            &k.join(format!("diagram/debug/deps/libserde-h{i}.rlib")),
-            d,
-        );
+        put(k, &k.join(format!("karo/debug/deps/libserde-h{i}.rlib")), d);
     }
     // a symlink is not followed
     std::os::unix::fs::symlink(k.join("gone-scratch"), k.join("link")).unwrap();
     std::os::unix::fs::symlink(
         k.join("gone-scratch"),
-        k.join("diagram/debug/deps/libz-1.rlib"),
+        k.join("karo/debug/deps/libz-1.rlib"),
     )
     .unwrap();
     std::fs::write(k.join("a-file"), "x").unwrap();
@@ -144,7 +140,7 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
     put(k, &k.join("fresh-shell/CACHEDIR.TAG"), 0);
     // the guard's kept binary beside the markers is no shell, though it has no profile and no dep-info
     put(k, &k.join("kept-binary/CACHEDIR.TAG"), 9);
-    put(k, &k.join("kept-binary/l7r-guard.good"), 9);
+    put(k, &k.join("kept-binary/karo-guard.good"), 9);
     // a model trial's arm, its checkout under its own name and gone: proven dead by its dep-info
     put(k, &k.join("tree/debug/x"), 9);
     built_from(k, &k.join("tree"), &k.join("no/such/arm/tree"), 9);
@@ -247,14 +243,14 @@ fn the_days_sweep_takes_loose_cache_files_at_the_caches_age() {
 
 // A build directory's top dep-info, `<target>/<profile>/<bin>.d`, naming the tree it was built from, `days` old.
 fn built_from(top: &Path, target: &Path, tree: &Path, days: u64) {
-    let d = target.join("tool/l7r-gate.d");
+    let d = target.join("tool/karo-gate.d");
     put(top, &d, days);
     std::fs::write(
         &d,
         format!(
             // a path outside any tree and a relative one name no tree
             "{}: {}/rust/gate/src/main.rs {}/rust/Cargo.toml /usr/include/x.h rel/rust/a.rs\n",
-            target.join("tool/l7r-gate").display(),
+            target.join("tool/karo-gate").display(),
             tree.display(),
             tree.display()
         ),
@@ -402,7 +398,7 @@ fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole(
     let k = c.cargo.clone();
     c.clones = base.join("no-clones");
     built_from(&k, &k.join("dead"), &base.join("nowhere/dead"), 9);
-    l7r_text::builder_pool::write(&c.mirror.join(".git"), &[]).unwrap();
+    karo_text::builder_pool::write(&c.mirror.join(".git"), &[]).unwrap();
     assert!(names(&plan(&c, cutoff(), &[], within()), &c).is_empty());
 }
 
@@ -421,8 +417,8 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     for name in ["wt", "wt64", "held", "b1"] {
         built_from(&k, &k.join(name), &gone.join(name), 0);
     }
-    std::os::unix::fs::symlink(k.join("held/tool/l7r-gate.d"), c.proc.join("7/cwd")).unwrap();
-    let held = vec![k.join("held/tool/l7r-gate.d")];
+    std::os::unix::fs::symlink(k.join("held/tool/karo-gate.d"), c.proc.join("7/cwd")).unwrap();
+    let held = vec![k.join("held/tool/karo-gate.d")];
     assert_eq!(
         names(&plan(&c, cutoff(), &held, within()), &c),
         ["wt", "wt64"]
@@ -454,7 +450,7 @@ fn a_linked_build_directory_is_swept_by_the_same_rules_and_the_drive_s_marker_st
     c.root = base.join("root");
     std::fs::create_dir_all(&c.root).unwrap();
     let drive = base.join("ext/builds");
-    let marker = drive.join(l7r_lane_facts::builds_outside::MARKER);
+    let marker = drive.join(karo_lane_facts::builds_outside::MARKER);
     put(&drive, &marker, 30);
     put(&drive, &drive.join("stray"), 30);
     put(&drive, &drive.join("b1/debug/x"), 30);

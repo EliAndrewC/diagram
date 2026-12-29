@@ -1,5 +1,5 @@
 // The budget's eviction on a fixture in the develop branch layout: a cargo root whose build directories are the main checkout's
-// (`diagram`, its `.git` the one registry, naming the coordinator's tree), its registered worktrees' under `.worktrees/` - one whose
+// (`karo`, its `.git` the one registry, naming the coordinator's tree), its registered worktrees' under `.worktrees/` - one whose
 // HEAD moved an hour ago (active), two idle two days - a landing tree's with no tree on disk, and one a live process holds - every
 // profile aged by hand. The checkout's `.clones/` holds only `.tools/` and `.session-clones/`, no clone.
 
@@ -9,8 +9,8 @@ use std::time::{Duration, SystemTime};
 
 use super::choose;
 use crate::guards::scratch_sweep_hooks::Config;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{read_all, write, Tree, COORDINATOR};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{read_all, write, Tree, COORDINATOR};
 
 const HOUR: u64 = 3600;
 
@@ -59,14 +59,14 @@ fn register(c: &Config, trees: &[Tree]) {
 
 // The coordinator's tree's switch record, where the clone's knobs are read.
 fn record(c: &Config, text: &str) {
-    l7r_os::testkit::knobs::write(&c.mirror.join(".worktrees/coordinator"), text);
+    karo_os::testkit::knobs::write(&c.mirror.join(".worktrees/coordinator"), text);
 }
 
 fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-evict");
     let mut c = Config::from_env(&|_| None, 4242);
     c.cargo = base.join("cargo");
-    c.mirror = base.join("diagram");
+    c.mirror = base.join("karo");
     c.clones = c.mirror.join(".clones");
     c.proc = base.join("proc");
     std::fs::create_dir_all(c.proc.join("1")).unwrap();
@@ -91,8 +91,8 @@ fn world() -> (TempDir, Config) {
         ("busy/debug/x", 40_000, 1),
         ("idle/cover-gate/x", 40_000, 20),
         ("idle/debug/x", 40_000, 40),
-        ("idle/l7r-guard.good", 40_000, 90),
-        ("diagram/debug/x", 40_000, 90),
+        ("idle/karo-guard.good", 40_000, 90),
+        ("karo/debug/x", 40_000, 90),
         ("land/debug/x", 40_000, 30),
         ("wt/debug/x", 40_000, 25),
         ("held/debug/x", 40_000, 90),

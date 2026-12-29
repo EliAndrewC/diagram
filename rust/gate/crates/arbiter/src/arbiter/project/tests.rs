@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::*;
@@ -45,7 +45,7 @@ fn a_program_is_asked_by_its_name_and_one_that_fails_is_an_error() {
     put(
         &root,
         ".settings/project/bundles.toml",
-        "question = \"no-such-program-l7r\"\n",
+        "question = \"no-such-program-karo\"\n",
     );
     assert!(section(&root, "question", &on)
         .unwrap_err()

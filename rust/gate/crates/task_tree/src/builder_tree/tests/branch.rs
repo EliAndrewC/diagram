@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, layout_world};
 use crate::builder_tree::task_branch::{detached, made};
@@ -70,7 +70,7 @@ fn a_branch_git_cannot_make_is_said_and_a_fix_up_s_is_named_by_its_batch() {
     );
     // a batch's fix-up with no open entry: its batch's name
     git(&root, &["checkout", "-q", "--detach"]);
-    let at = Some("refs/l7r/batch/lane-1");
+    let at = Some("refs/karo/batch/lane-1");
     let fixup = made(&common, &root, &tasks(&["T06"]), "9001", at);
     assert!(
         fixup.contains("stands on its task branch task/lane-1 "),
@@ -89,9 +89,9 @@ fn a_branch_git_cannot_make_is_said_and_a_fix_up_s_is_named_by_its_batch() {
     // a batch's fix-up the lane's open entry r7 names: its repair's name
     git(&root, &["checkout", "-q", "--detach"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
-    let batch = "refs/l7r/batch/lane-2";
+    let batch = "refs/karo/batch/lane-2";
     git(&root, &["update-ref", batch, &base]);
-    let lane = common.join("l7r-lane");
+    let lane = common.join("karo-lane");
     put(&lane, "repairs.jsonl", "{\"utc\": \"2026-12-20T10:00:00Z\", \"repair\": \"r7\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T08\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"lane-2\", \"why\": \"fixup\", \"units\": [\"rust/x lint\"], \"attempt\": \"/a.log\"}\n");
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-20T09:50:00Z\", \"event\": \"batch\", \"batch\": \"lane-2\", \"changes\": [\"aaa\"]}}\n{{\"utc\": \"2026-12-20T10:00:01Z\", \"event\": \"fixup\", \"batch\": \"lane-2\", \"n\": 1, \"repair\": \"r7\", \"base\": \"{base}\", \"ref\": \"{batch}\", \"units\": [], \"carried\": [\"aaa\"]}}\n"));
     let named = made(&common, &root, &tasks(&["T08"]), "9001", Some(batch));

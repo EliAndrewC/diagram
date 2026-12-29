@@ -8,12 +8,12 @@ pub mod snapshot;
 pub mod tier_carry;
 pub mod tiers;
 
-use l7r_gate_lane_base::{
+use karo_gate_lane_base::{
     ask, attribute, bisect, check_lock, drive, git, hold, locks, log, place, repairs, ruling, tier,
     tripwire,
 };
-use l7r_gate_lane_dispatch::{dispatch, moot, review};
+use karo_gate_lane_dispatch::{dispatch, moot, review};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

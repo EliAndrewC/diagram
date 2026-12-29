@@ -22,47 +22,47 @@
       "citation": "// PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "SPARE=  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "SPARE=1  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.build_ends_with_run"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
@@ -162,21 +162,21 @@
     "rust/guard/shared/os/src/listed.rs",
     "rust/guard/shared/os/src/listed/tests.rs",
     "rust/guard/shared/os/src/tool.rs",
-    "scripts/gates/l7r-gate.sh",
-    "scripts/hooks/l7r-guard.sh",
+    "scripts/gates/karo-gate.sh",
+    "scripts/hooks/karo-guard.sh",
     "scripts/hooks/lib/suite-build.sh",
     "scripts/hooks/lib/tool-command.sh",
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/hooks/lib/tool-store.sh",
     "scripts/make/measure.mk",
-    "tests/hooks/test-l7r-gate.13.sh",
-    "tests/hooks/test-l7r-gate.16.sh",
-    "tests/hooks/test-l7r-gate.17.sh",
-    "tests/hooks/test-l7r-gate.23.sh",
-    "tests/hooks/test-l7r-gate.5.sh",
-    "tests/hooks/test-l7r-gate.6.sh",
-    "tests/hooks/test-l7r-guard.sh",
+    "tests/hooks/test-karo-gate.13.sh",
+    "tests/hooks/test-karo-gate.16.sh",
+    "tests/hooks/test-karo-gate.17.sh",
+    "tests/hooks/test-karo-gate.23.sh",
+    "tests/hooks/test-karo-gate.5.sh",
+    "tests/hooks/test-karo-gate.6.sh",
+    "tests/hooks/test-karo-guard.sh",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -306,11 +306,11 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
@@ -1375,35 +1375,35 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.build_ends_with_run"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hung_build_cut"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
@@ -1451,63 +1451,63 @@
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.13.sh",
+      "file": "tests/hooks/test-karo-gate.13.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.13.sh",
+      "file": "tests/hooks/test-karo-gate.13.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.16.sh",
+      "file": "tests/hooks/test-karo-gate.16.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.promotion_waits_for_no_build"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.16.sh",
+      "file": "tests/hooks/test-karo-gate.16.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.refresh_gives_way"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.23.sh",
+      "file": "tests/hooks/test-karo-gate.23.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_build_linked"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.23.sh",
+      "file": "tests/hooks/test-karo-gate.23.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.one_build_serves_all"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.5.sh",
+      "file": "tests/hooks/test-karo-gate.5.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "file": "tests/hooks/test-karo-gate.6.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "file": "tests/hooks/test-karo-gate.6.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.none_built_ahead"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "file": "tests/hooks/test-karo-gate.6.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.rebuilt_on_program_change"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "file": "tests/hooks/test-karo-gate.6.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
-      "file": "tests/hooks/test-l7r-guard.sh",
+      "file": "tests/hooks/test-karo-guard.sh",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.hook_never_compiles"
     },
     {

@@ -5,7 +5,7 @@
 // - The reply's units that the entry lacks are appended to the same repair ([`super::append`], with its one `owed` wake), and the
 //   fix-up is owed again on its commit: a `fixup` line with the first one's fields, `base` that commit and [`AGAIN`] the batch as
 //   carried. The batch then reads as awaiting its fix-up again ([`super::waits`]: the ref still stands at that `base`), and the
-//   queue's reader offers the entry again (`l7r_queue::builder_queue::repairs`: a done line naming the commit does not answer an
+//   queue's reader offers the entry again (`karo_queue::builder_queue::repairs`: a done line naming the commit does not answer an
 //   ask whose `base` it is). The builder's tree is handed out at the ref, with the first commit's work in it, and its hand-in is
 //   one commit on top, as every fix-up's is.
 // - Once the second commit arrives, the two are squashed into one commit on the batch as carried (`git commit-tree`: the second's

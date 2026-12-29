@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs refuses a citation carrying its decision's summary, in l7r-gate check process-idents"
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/summary.rs refuses a citation carrying its decision's summary, in karo-gate check process-idents"
     },
     {
       "kind": "checklist",

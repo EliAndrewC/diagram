@@ -12,13 +12,13 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate check audit-register --delta (rust/gate/crates/checks/src/checks/audit_register.rs), in make static, at the push, before the direct route's push (rust/gate/crates/lane_tier/src/snapshot/direct.rs) and at make file-staged"
+      "what": "karo-gate check audit-register --delta (rust/gate/crates/checks/src/checks/audit_register.rs), in make static, at the push, before the direct route's push (rust/gate/crates/lane_tier/src/snapshot/direct.rs) and at make file-staged"
     }
   ],
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "l7r-gate check audit-register --range over the landings and make guard-log GUARD=audit-register, read as measurements/CLAUDE.md says"
+      "what": "karo-gate check audit-register --range over the landings and make guard-log GUARD=audit-register, read as measurements/CLAUDE.md says"
     }
   ],
   "untested_by_design": [

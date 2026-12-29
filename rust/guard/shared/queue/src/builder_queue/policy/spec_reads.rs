@@ -6,9 +6,9 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use super::{Ground, Policy};
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::task_view;
-use l7r_text::builder_pool::Tree;
+use karo_records::features::archive::plan_parts;
+use karo_records::features::task_view;
+use karo_text::builder_pool::Tree;
 
 // The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
 // `perf::performance` reads.
@@ -25,12 +25,12 @@ pub(super) fn open_boxes(dir: &Path, reads: &super::super::Reads) -> Vec<(String
 }
 
 fn open_by(read: &dyn Fn(&str) -> String) -> Vec<(String, String)> {
-    read(l7r_records::features::tasks::OPEN)
+    read(karo_records::features::tasks::OPEN)
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {
             let (id, rest) = l.split_once(' ').unwrap_or((l, ""));
-            l7r_text::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
+            karo_text::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
         .collect()
 }
@@ -100,15 +100,15 @@ thread_local! {
 // kept for a ranking's length (`memo::kept`), since a ranking asks many features' directories and each listing reads hundreds of
 // entries.
 pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
-    if key == l7r_text::names::STANDALONE {
-        return Some(l7r_records::features::spec_dir::dir(clone, key));
+    if key == karo_text::names::STANDALONE {
+        return Some(karo_records::features::spec_dir::dir(clone, key));
     }
     // shared, not copied: the memo hands each ask a clone of what it keeps
     let dirs = super::super::memo::kept("spec-dirs", clone, || std::rc::Rc::new(spec_dirs(clone)));
     dirs.iter()
         .filter(|(k, _)| k == key)
         .map(|(_, d)| d)
-        .find(|d| l7r_records::features::spec_dir::has_tasks(d))
+        .find(|d| karo_records::features::spec_dir::has_tasks(d))
         .cloned()
 }
 
@@ -116,7 +116,7 @@ pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
 fn spec_dirs(clone: &Path) -> Vec<(String, PathBuf)> {
     #[cfg(test)]
     LISTED.set(LISTED.get() + 1);
-    l7r_records::features::spec_dir::all(clone)
+    karo_records::features::spec_dir::all(clone)
         .into_iter()
         .map(|d| (super::super::key_of(&d), d))
         .collect()

@@ -111,7 +111,7 @@ impl Options {
             skip_render: matches!(std::env::var("DIAGRAM_SKIP_RENDER").as_deref(), Ok("1")),
             lock_wait: 3600.0,
             font_roots: fonts::system_roots(),
-            env: l7r_text::env::opt,
+            env: karo_text::env::opt,
         }
     }
 }
@@ -161,7 +161,7 @@ fn digest(path: &Path) -> (String, u64) {
         |_| ("-".to_owned(), 0),
         |b| {
             (
-                l7r_base::sha256::hex(&b),
+                karo_base::sha256::hex(&b),
                 (b.len() as u64).div_ceil(engine::BLOCK),
             )
         },
@@ -284,7 +284,7 @@ pub fn run(
     std::fs::create_dir_all(&dir).map_err(&io)?;
     let wait = opts.lock_wait;
     // PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.one_run_at_once
-    let lock = l7r_os::tool::flock_within(&dir.join(LOCK), wait)
+    let lock = karo_os::tool::flock_within(&dir.join(LOCK), wait)
         .map_err(&io)?
         .ok_or_else(|| {
             format!(
@@ -308,7 +308,7 @@ pub fn run(
         }
     };
     let mut r = Run {
-        make: l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id())
+        make: karo_base::make::outermost_goal(Path::new("/proc"), std::process::id())
             .unwrap_or_default(),
         root,
         dir: dir.clone(),
@@ -410,7 +410,7 @@ impl Run<'_> {
                 let _ = writeln!(t, "{p}\t{}", r.stat.cells().join("\t"));
                 t
             });
-        l7r_base::sha256::hex(text.as_bytes())
+        karo_base::sha256::hex(text.as_bytes())
     }
 
     // The rows of a read set, kept for the map `id`: each row is added or refreshed, and the map added to its list; a sheet is added to

@@ -81,7 +81,7 @@ fn add(root: &Path, files: BTreeSet<String>, read: &mut BTreeMap<String, Vec<Set
 
 // Every file whose settings are read, with its text.
 fn tooling(root: &Path) -> Vec<(String, String)> {
-    let mut paths = l7r_base::untracked::with_tracked(root, &specs()).unwrap_or_default();
+    let mut paths = karo_base::untracked::with_tracked(root, &specs()).unwrap_or_default();
     paths.retain(|p| read_here(p));
     let text = |p: &String| std::fs::read_to_string(root.join(p)).unwrap_or_default();
     let texts = each(&paths, text);

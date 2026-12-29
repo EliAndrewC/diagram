@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # install-chromium.sh - the headless Chromium the browser crate (`rust/browser/`, feature 449 T146) drives, pinned by
-# `chromium.pin` beside this script: downloaded once from Chrome for Testing into ~/.cache/l7r-chromium/<version>/, its SHA-256
+# `chromium.pin` beside this script: downloaded once from Chrome for Testing into ~/.cache/karo-chromium/<version>/, its SHA-256
 # checked, with the system libraries and fonts it needs. setup-dev-env.sh runs it; it runs alone too, and is idempotent.
 #
 # WHY NOT PLAYWRIGHT'S INSTALL (`ask:449-phase4-slices` Q4, `ask:449-T80-order`: one browser crate over CDP, never a Playwright
@@ -12,7 +12,7 @@ set -euo pipefail
 HERE=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 # shellcheck source=chromium.pin
 . "$HERE/chromium.pin"
-DEST="${L7R_CHROMIUM_HOME:-$HOME/.cache/l7r-chromium}/$CHROMIUM_VERSION"
+DEST="${KARO_CHROMIUM_HOME:-$HOME/.cache/karo-chromium}/$CHROMIUM_VERSION"
 BIN="$DEST/chrome-headless-shell-linux64/chrome-headless-shell"
 
 LIBS=(libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libdrm2 libgbm1

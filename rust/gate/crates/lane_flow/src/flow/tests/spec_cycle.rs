@@ -3,9 +3,9 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_gate_lane_dispatch::dispatch::run::ends;
-use l7r_gate_lane_dispatch::spec_cycle::sweep::PROGRAM;
+use karo_gate_core::record::repo::utc_now;
+use karo_gate_lane_dispatch::dispatch::run::ends;
+use karo_gate_lane_dispatch::spec_cycle::sweep::PROGRAM;
 
 use super::World;
 
@@ -15,7 +15,7 @@ use super::World;
 fn an_amendment_asked_for_is_run_and_its_end_said_once() {
     let w = World::new("flow-spec-cycle");
     let stub = w.root.join("stub");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &stub,
         "#!/bin/sh\necho \"spec-cycle $4: FAITHFUL at round 1\"\n",
     );
@@ -27,7 +27,12 @@ fn an_amendment_asked_for_is_run_and_its_end_said_once() {
     };
     let lane = |words: &[&str]| {
         let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
-        crate::lane::cli(&words, &w.coordinator, Path::new("/no/such/l7r-gate"), &env)
+        crate::lane::cli(
+            &words,
+            &w.coordinator,
+            Path::new("/no/such/karo-gate"),
+            &env,
+        )
     };
     let none = lane(&["spec-cycle", "run", "900"]);
     assert!(

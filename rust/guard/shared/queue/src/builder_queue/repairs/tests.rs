@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::{idle, Idle, Verdict};
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -14,7 +14,7 @@ fn put(path: &Path, text: &str) {
 }
 
 const ENTRIES: &str = concat!(
-    r#"{"utc": "2026-11-28T03:00:00Z", "repair": "r1", "feature": "461-landing-lane", "tasks": ["T13"], "kind": "fix", "ejected": ["aaa"], "batch": "461-7", "why": "red", "units": ["rust/gate/crates/land test", "rust/a rust/b rust/c (+2 more) cover-build", "tests/hooks/test-x.sh"], "attempt": "/c/.git/l7r-lane/attempts/461-7-2.log"}"#,
+    r#"{"utc": "2026-11-28T03:00:00Z", "repair": "r1", "feature": "461-landing-lane", "tasks": ["T13"], "kind": "fix", "ejected": ["aaa"], "batch": "461-7", "why": "red", "units": ["rust/gate/crates/land test", "rust/a rust/b rust/c (+2 more) cover-build", "tests/hooks/test-x.sh"], "attempt": "/c/.git/karo-lane/attempts/461-7-2.log"}"#,
     "\n",
     r#"{"utc": "2026-11-28T03:00:01Z", "repair": "r2", "feature": "461-landing-lane", "tasks": ["T14", "T15"], "kind": "fix", "ejected": ["bbb", "ccc"], "batch": "461-8", "why": "unplaced", "units": [], "attempt": "/a2.log"}"#,
     "\n",
@@ -62,7 +62,7 @@ pub(super) fn registry(common: &Path, free: &[&str]) {
     };
     let mut trees = vec![tree(
         coordinator(common),
-        l7r_text::builder_pool::COORDINATOR,
+        karo_text::builder_pool::COORDINATOR,
     )];
     let checkout = common.parent().unwrap();
     trees.extend(
@@ -70,17 +70,17 @@ pub(super) fn registry(common: &Path, free: &[&str]) {
             .map(|r| tree(checkout.join(".worktrees").join(r), "")),
     );
     std::fs::create_dir_all(common).unwrap();
-    l7r_text::builder_pool::write(common, &trees).unwrap();
+    karo_text::builder_pool::write(common, &trees).unwrap();
 }
 
-// A lane's repairs, ejects and done lines in the develop branch layout: the checkout `diagram` holds the common directory, the
+// A lane's repairs, ejects and done lines in the develop branch layout: the checkout `karo` holds the common directory, the
 // registry naming the coordinator's tree.
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("builder-queue-repairs-{tag}"));
     crate::testkit::no_repository(dir.path());
-    let common = dir.join("diagram/.git");
-    put(&common.join("l7r-lane/repairs.jsonl"), ENTRIES);
-    put(&common.join("l7r-lane/lane.jsonl"), LANE);
+    let common = dir.join("karo/.git");
+    put(&common.join("karo-lane/repairs.jsonl"), ENTRIES);
+    put(&common.join("karo-lane/lane.jsonl"), LANE);
     put(&common.join("builder-pool.log"), DONES);
     registry(&common, &[]);
     (dir, common)
@@ -108,12 +108,12 @@ fn an_entry_is_open_once_ejected_its_changes_and_tasks_the_eject_lines() {
         (r1.key.as_str(), r1.batch.as_str(), r1.why.as_str()),
         ("461", "461-7", "red")
     );
-    assert_eq!(r1.attempt, "/c/.git/l7r-lane/attempts/461-7-2.log");
+    assert_eq!(r1.attempt, "/c/.git/karo-lane/attempts/461-7-2.log");
     assert_eq!(r1.name(), "461 T13 (repair r1)");
     // a red repair's builder reads the gate's output first
     assert_eq!(
         r1.read(),
-        "the gate's output /c/.git/l7r-lane/attempts/461-7-2.log"
+        "the gate's output /c/.git/karo-lane/attempts/461-7-2.log"
     );
     // a crate a unit's dirs, the family's `(+k more)` cut, a suite naming none
     assert_eq!(
@@ -171,7 +171,7 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
     let spec = checkout.join("specs/open/features/461-landing-lane");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &spec,
         "- [x] T13 one\n- [x] T14 two\n- [ ] T15 three\n- [ ] T16 four\n",
     );
@@ -196,20 +196,20 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         r#"{"utc": "2026-11-28T03:00:08Z", "event": "eject", "batch": "461-9", "change": "eee", "repair": "r4", "why": "red"}"#,
         r#"{"utc": "2026-11-28T03:00:09Z", "event": "eject", "of_batch": "461-10", "change": "kkk", "repair": "r5", "why": "arbiter"}"#
     );
-    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    put(&common.join("karo-lane/lane.jsonl"), &lane);
     let entries = ENTRIES.replace(
         r#""tasks": ["T14", "T15"], "kind": "fix", "ejected": ["bbb", "ccc"]"#,
         r#""tasks": ["T14", "T15"], "kind": "fix", "ejected": ["bbb"]"#,
     ) + r#"{"utc": "2026-11-28T03:00:09Z", "repair": "r5", "feature": "461-landing-lane", "tasks": ["T13"], "kind": "fix", "ejected": ["kkk"], "batch": "461-10", "why": "arbiter", "units": ["continue: fix the hook"], "attempt": "ask:lane-T13"}"#
         + "\n";
-    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    put(&common.join("karo-lane/repairs.jsonl"), &entries);
     put(
         &common.join("builder-pool.log"),
         &DONES.replace(r#""detail": "461 T14""#, r#""detail": "461 T14,T15""#),
     );
     assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
     // ticked on the checkout's own HEAD alone: still open
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &spec,
         "- [x] T13 one\n- [x] T14 two\n- [x] T15 three\n- [x] T16 four\n",
     );
@@ -224,13 +224,13 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     // r6, filed by an eject that found T16 already ticked, by its promotion onto develop: the tick stood before the eject, so it answers
     // nothing and the entry stays open
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &(entries.clone()
             + r#"{"utc": "2026-11-28T03:00:10Z", "repair": "r6", "feature": "461-landing-lane", "tasks": ["T16"], "kind": "fix", "ejected": ["lll"], "batch": "461-11", "why": "refusal", "units": [], "attempt": "/a6.log", "ticked": "T16"}"#
             + "\n"),
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &(lane.clone()
             + r#"{"utc": "2026-11-28T03:00:11Z", "event": "eject", "batch": "461-11", "change": "lll", "repair": "r6", "why": "refusal"}"#
             + "\n"),
@@ -244,22 +244,22 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
         + "\n"
         + r#"{"utc": "2026-11-28T03:00:12Z", "repair": "r7", "feature": "461-landing-lane", "tasks": ["T16"], "kind": "fix", "ejected": ["mmm"], "batch": "461-12", "why": "red", "units": [], "attempt": "/a7.log"}"#
         + "\n";
-    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    put(&common.join("karo-lane/repairs.jsonl"), &entries);
     let lane = lane
         + r#"{"utc": "2026-11-28T03:00:11Z", "event": "eject", "batch": "461-11", "change": "lll", "repair": "r6", "why": "refusal"}"#
         + "\n"
         + r#"{"utc": "2026-11-28T03:00:13Z", "event": "eject", "batch": "461-12", "change": "mmm", "repair": "r7", "why": "red", "ticked": ""}"#
         + "\n";
-    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    put(&common.join("karo-lane/lane.jsonl"), &lane);
     assert_eq!(ids(&open(&common)), ["r5", "r6"]);
     let joined = r#"{"utc": "2026-11-28T03:00:14Z", "event": "eject", "batch": "check-3", "change": "nnn", "repair": "r7", "why": "red", "ticked": ""}"#;
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &(lane.clone() + joined + "\n"),
     );
     assert_eq!(ids(&open(&common)), ["r5", "r6"]);
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &(lane + &joined.replace(r#""ticked": """#, r#""ticked": "T16""#) + "\n"),
     );
     assert_eq!(ids(&open(&common)), ["r5", "r6", "r7"]);
@@ -272,13 +272,13 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
 fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     let dir = TempDir::new("builder-queue-repairs-arbiter");
     crate::testkit::no_repository(dir.path());
-    let common = dir.join("diagram/.git");
+    let common = dir.join("karo/.git");
     registry(&common, &[]);
     let entry = |id: &str, batch: &str| {
         format!("{{\"repair\": \"{id}\", \"feature\": \"461-landing-lane\", \"tasks\": [\"T13\"], \"kind\": \"fix\", \"batch\": \"{batch}\", \"why\": \"arbiter\", \"units\": [\"continue: fix the test\"], \"attempt\": \"ask:lane-T13\"}}\n")
     };
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &(entry("r1", "461-3") + &entry("r2", "461-4")),
     );
     let lane = concat!(
@@ -293,14 +293,14 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
         r#"{"event": "eject", "of_batch": "461-4", "change": "bbb", "repair": "r2", "why": "arbiter"}"#,
         "\n",
     );
-    put(&common.join("l7r-lane/lane.jsonl"), lane);
+    put(&common.join("karo-lane/lane.jsonl"), lane);
     let coord = coordinator(&common);
     let rulings = coord.join("specs/open/features/461-landing-lane/arbiter.jsonl");
     let rows = "{\"trigger\": \"ask:lane-T13\", \"ruling\": \"accept\"}\n{\"trigger\": \"ask:other\"}\n{\"trigger\": \"ask:lane-T13\", \"ruling\": \"continue\"}\n";
     put(&rulings, rows);
     // a stale copy at the checkout, the mirror, is not the record
     put(
-        &dir.join("diagram/specs/open/features/461-landing-lane/arbiter.jsonl"),
+        &dir.join("karo/specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:other\"}\n",
     );
     let all = open(&common);
@@ -328,14 +328,14 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
 fn a_lane_ask_s_ruling_is_read_in_the_lane_s_feature_not_the_change_s() {
     let dir = TempDir::new("builder-queue-repairs-lane-ask");
     crate::testkit::no_repository(dir.path());
-    let common = dir.join("diagram/.git");
+    let common = dir.join("karo/.git");
     registry(&common, &[]);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         "{\"repair\": \"r9\", \"feature\": \"454-distance-and-traded-goods-prices\", \"tasks\": [\"T17\"], \"kind\": \"fix\", \"batch\": \"lane-292\", \"why\": \"arbiter\", \"units\": [\"eject 454 T17\"], \"attempt\": \"ask:lane-292-record-gate\"}\n",
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         "{\"event\": \"eject\", \"of_batch\": \"lane-292\", \"change\": \"ccc\", \"repair\": \"r9\", \"why\": \"arbiter\"}\n",
     );
     let coord = coordinator(&common);
@@ -395,7 +395,7 @@ fn a_repair_is_offered_once_the_run_list_builder_that_held_its_task_s_tree_has_e
         &format!("{DONES}{brief}\n"),
     );
     let sent = serde_json::json!({"utc": "2026-11-28T02:30:02Z", "event": "move", "move": crate::handout::idle::DISPATCHED, "task": "461 T13", "agent_log": "/l/a.log", "builder": tree});
-    let lane = common.join("l7r-lane/lane.jsonl");
+    let lane = common.join("karo-lane/lane.jsonl");
     put(&lane, &format!("{LANE}{sent}\n"));
     assert_eq!(ids(&offer(&common, &held).ready), ["r2", "r3"]);
     let end = serde_json::json!({"utc": "2026-11-28T03:30:00Z", "event": "move", "move": crate::handout::idle::ENDED, "agent_log": "/l/a.log"});
@@ -410,11 +410,11 @@ fn a_kind_no_brief_takes_is_passed_over() {
     let entry = r#"{"utc": "2026-11-28T03:00:09Z", "repair": "r5", "feature": "461-landing-lane", "tasks": ["T18"], "kind": "mystery", "ejected": ["fff"], "batch": "461-9", "why": "red", "units": [], "attempt": "/a5.log"}"#;
     let eject = r#"{"utc": "2026-11-28T03:00:10Z", "event": "eject", "batch": "461-9", "change": "fff", "repair": "r5", "why": "red"}"#;
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{ENTRIES}{entry}\n"),
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &format!("{LANE}{eject}\n"),
     );
     let o = offer(&common, &[]);
@@ -468,8 +468,8 @@ fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files
 pub(super) fn coordinator_with_task(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, common) = world(tag);
     let coord = coordinator(&common);
-    l7r_os::testkit::worktree(&common, &coord, "coordinator");
-    l7r_os::testkit::tasks::put(&coord.join("specs/open/features/451-x"), "- [ ] T3 open\n");
+    karo_os::testkit::worktree(&common, &coord, "coordinator");
+    karo_os::testkit::tasks::put(&coord.join("specs/open/features/451-x"), "- [ ] T3 open\n");
     put(
         &coord.join("specs/open/features/451-x/spec.md"),
         crate::testkit::OPEN_SPEC,
@@ -503,11 +503,11 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     // a repair whose task is held for the GM's go is offered all the same: `make pool-hold` holds a task's own work, and a lane repair
     // holds up the lane
-    l7r_lane::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
+    karo_lane::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
-    assert_eq!(l7r_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
+    assert_eq!(karo_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
     // with no task open, the repair still
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [x] T3 landed\n",
     );
@@ -554,7 +554,7 @@ fn a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base() {
     };
     commit("the batch as carried");
     let base = sha(&clone, "HEAD");
-    let at = "refs/l7r/batch/461-12";
+    let at = "refs/karo/batch/461-12";
     git(&clone, &["update-ref", at, &base]);
     let common = clone.join(".git");
     let entry = |id: &str, batch: &str| {
@@ -570,12 +570,12 @@ fn a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base() {
         entry("r9", "461-12").replace(r#""batch": "461-12", "#, ""),
         entry("", "461-12")
     );
-    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    put(&common.join("karo-lane/repairs.jsonl"), &entries);
     let asked = format!(
         r#"{{"utc": "2026-11-28T05:00:01Z", "event": "fixup", "batch": "461-12", "n": 1, "repair": "r7", "base": "{base}", "ref": "{at}", "units": [], "carried": ["aaa", "bbb"]}}"#
     );
     let formed = r#"{"utc": "2026-11-28T04:50:00Z", "event": "batch", "batch": "461-12", "changes": ["aaa", "bbb"]}"#;
-    let lane = common.join("l7r-lane/lane.jsonl");
+    let lane = common.join("karo-lane/lane.jsonl");
     put(&lane, &format!("{formed}\n{asked}\n"));
     // the batch's own hand-ins: rule 3 would read them as later hand-ins of the entry's tasks
     let own = concat!(
@@ -655,7 +655,7 @@ fn a_moot_line_answers_its_repair() {
     let (_dir, common) = world("moot");
     let main = r#"{"utc": "2026-11-28T03:00:09Z", "repair": "r5", "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-1111111111111111111111111111111111111111", "why": "main", "units": [], "attempt": "/a5.log"}"#;
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &(ENTRIES.to_owned() + main + "\n"),
     );
     assert_eq!(ids(&open(&common)), ["r1", "r2", "r3", "r5"]);
@@ -695,8 +695,8 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
         r#"{"utc": "2026-11-29T02:00:01Z", "event": "done", "detail": "464 T82", "commit": "p2", "handed_in": true}"#,
         "\n",
     );
-    put(&common.join("l7r-lane/repairs.jsonl"), entries);
-    put(&common.join("l7r-lane/lane.jsonl"), lane);
+    put(&common.join("karo-lane/repairs.jsonl"), entries);
+    put(&common.join("karo-lane/lane.jsonl"), lane);
     put(&common.join("builder-pool.log"), dones);
     let all = open(&common);
     assert_eq!(ids(&all), ["r9"]);
@@ -706,11 +706,11 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &checkout.join("specs/open/features/462-x"),
         "- [x] T621 a\n- [x] T82 b\n",
     );
-    l7r_os::testkit::tasks::put(&checkout.join("specs/open/features/464-y"), "- [ ] T82 c\n");
+    karo_os::testkit::tasks::put(&checkout.join("specs/open/features/464-y"), "- [ ] T82 c\n");
     git(checkout, &["add", "specs"]);
     git(checkout, &["commit", "-qm", "ticks"]);
     git(
@@ -718,7 +718,7 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     assert_eq!(ids(&open(&common)), ["r9"]);
-    l7r_os::testkit::tasks::put(&checkout.join("specs/open/features/464-y"), "- [x] T82 c\n");
+    karo_os::testkit::tasks::put(&checkout.join("specs/open/features/464-y"), "- [x] T82 c\n");
     git(checkout, &["add", "-A"]);
     git(checkout, &["commit", "-qm", "ticked"]);
     git(
@@ -758,10 +758,10 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
     let entry = r#"{"utc": "2026-12-02T03:20:36Z", "repair": "r7", "feature": "", "tasks": [], "kind": "fix", "ejected": ["fff"], "batch": "check-589", "why": "red", "units": ["hooks-changed"], "attempt": "/a7.log"}"#;
     let eject = r#"{"utc": "2026-12-02T03:20:36Z", "event": "eject", "batch": "check-589", "change": "fff", "repair": "r7", "why": "red"}"#;
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
-    put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
+    put(&common.join("karo-lane/lane.jsonl"), &format!("{eject}\n"));
     let all = open(&common);
     assert_eq!(ids(&all), ["r7"]);
     let r = &all[0];
@@ -786,7 +786,7 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
 #[test]
 fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moot() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply");
-    let checkout = dir.join("diagram");
+    let checkout = dir.join("karo");
     std::fs::create_dir_all(&checkout).unwrap();
     git(&checkout, &["init", "-q", "-b", "main"]);
     git(&checkout, &["config", "user.email", "t@t"]);
@@ -811,10 +811,10 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
         r#"{{"utc": "2026-12-02T03:00:01Z", "event": "eject", "of_batch": "lane-75", "change": "{change}", "repair": "r9", "why": "arbiter"}}"#
     );
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{entry}\n"),
     );
-    put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
+    put(&common.join("karo-lane/lane.jsonl"), &format!("{eject}\n"));
     // staging holds the change only reverted, so its apply brings it back: offered, before the registry names a tree
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
     // the registry names the coordinator's tree
@@ -835,7 +835,7 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     // the ruling's repair of a change nothing reverted, of the kind `integrate`, is passed over alike
     let on_top = entry.replace(r#""kind": "fix""#, r#""kind": "integrate""#);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{on_top}\n"),
     );
     let o = offer(&common, &[]);
@@ -849,7 +849,7 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
 #[test]
 fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply-refused");
-    let checkout = dir.join("diagram");
+    let checkout = dir.join("karo");
     std::fs::create_dir_all(&checkout).unwrap();
     git(&checkout, &["init", "-q", "-b", "main"]);
     git(&checkout, &["config", "user.email", "t@t"]);
@@ -863,7 +863,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let adds = sha(&checkout, "HEAD");
     // deletions only (a record file's added line counts for nothing)
     put(&checkout.join("rust/b.rs"), "fn b() {\n}\n");
-    l7r_os::testkit::tasks::put(&checkout.join("specs/open/features/463-x"), "- [ ] T44\n");
+    karo_os::testkit::tasks::put(&checkout.join("specs/open/features/463-x"), "- [ ] T44\n");
     git(&checkout, &["add", "-A"]);
     git(&checkout, &["commit", "-qm", "the deletion"]);
     let deletes = sha(&checkout, "HEAD");
@@ -882,7 +882,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
         )
     };
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &[
             entry(
                 "r1",
@@ -898,7 +898,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
         .concat(),
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &[
             eject("r1", &adds, "arbiter"),
             eject("r2", &adds, "arbiter"),
@@ -948,8 +948,8 @@ fn a_joined_repair_is_answered_task_by_task() {
         r#"{"utc": "2026-12-05T02:00:01Z", "event": "done", "detail": "464 T82", "commit": "p2", "handed_in": true}"#,
         "\n",
     );
-    put(&common.join("l7r-lane/repairs.jsonl"), entries);
-    put(&common.join("l7r-lane/lane.jsonl"), lane);
+    put(&common.join("karo-lane/repairs.jsonl"), entries);
+    put(&common.join("karo-lane/lane.jsonl"), lane);
     let log = common.join("builder-pool.log");
     let first = r#"{"utc": "2026-12-05T04:00:00Z", "event": "done", "detail": "462 T621", "commit": "f1", "repair_of": "r9", "handed_in": true}"#;
     put(&log, &format!("{dones}{first}\n"));

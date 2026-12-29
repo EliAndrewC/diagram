@@ -4,8 +4,8 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::awaited;
@@ -17,11 +17,11 @@ const SINCE: &str = "2026-12-19T01:56:45Z";
 // `git -C <root> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(root: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_os::testkit::git::run(&root.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&root.to_string_lossy(), args).ok());
         return String::new();
     }
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let said = l7r_os::tool::ask(root, "git", &[&who[..], args].concat(), "");
+    let said = karo_os::tool::ask(root, "git", &[&who[..], args].concat(), "");
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -72,7 +72,7 @@ fn hold(w: &World, tasks: &[&str]) {
 }
 
 fn pool(w: &World, lines: &[Value]) {
-    write(&w.common.join(l7r_text::names::POOL_LOG), lines);
+    write(&w.common.join(karo_text::names::POOL_LOG), lines);
 }
 
 fn brief(w: &World, utc: &str, repair: Option<&str>) -> Value {
@@ -274,7 +274,7 @@ fn the_repair_of_main_s_conflict_is_awaited_while_the_lane_declines_for_that_mai
     assert!(is());
     // validation switched off: nothing waits on the taking, whatever the last decline said
     let off = json!({"validation": {"state": "off"}}).to_string();
-    l7r_os::testkit::knobs::write(w.common.parent().unwrap(), &off);
+    karo_os::testkit::knobs::write(w.common.parent().unwrap(), &off);
     assert!(!is());
 }
 
@@ -338,7 +338,7 @@ fn a_batch_s_fix_up_is_awaited_until_the_batch_takes_it_or_ends() {
     // validation switched off: the batch takes nothing
     lane(&asked);
     let off = json!({"validation": {"state": "off"}}).to_string();
-    l7r_os::testkit::knobs::write(w.common.parent().unwrap(), &off);
+    karo_os::testkit::knobs::write(w.common.parent().unwrap(), &off);
     assert!(!is());
 }
 

@@ -13,7 +13,7 @@ use super::Readings;
 
 // The figure pattern the `tools` stub prints, as [`super::super::prereq::figure_pattern`] builds it.
 static FIGURE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?\s*(?:px|s)(?![\w\p{N}-])").unwrap()
+    karo_text::regex::build(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?\s*(?:px|s)(?![\w\p{N}-])").unwrap()
 });
 
 pub(in crate::reviews) fn unit(check: &str, subject: &str, on: &str) -> Unit {
@@ -42,7 +42,7 @@ pub(in crate::reviews) fn stub(root: &Path) -> Readings<'_> {
                 .collect()
         }),
         state: Box::new(|dir| {
-            let tasks = l7r_records::features::task_view::open_tasks(dir);
+            let tasks = karo_records::features::task_view::open_tasks(dir);
             let open = tasks.contains("- [ ]");
             (if open { "open" } else { "closed" }).to_owned()
         }),

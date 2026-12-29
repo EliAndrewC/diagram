@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use super::{rows_at, rows_in, rows_of, Row, Skip, Top};
 use crate::checks::parsed;
-use l7r_text::pyjson::falsy;
+use karo_text::pyjson::falsy;
 
 // A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`.
 #[test]
@@ -67,7 +67,7 @@ fn every_shape_reads_as_the_whole_parse() {
         let rows = rows_of(&want).unwrap_or_default();
         assert_eq!(rows_in(shape), rows, "{shape}");
     }
-    assert!(rows_at(std::path::Path::new("/nonexistent-l7r/x.json")).is_empty());
+    assert!(rows_at(std::path::Path::new("/nonexistent-karo/x.json")).is_empty());
 }
 
 // The visitors' words, which serde shows only in an error: the three a shape reaches, and the scan's, which none can.

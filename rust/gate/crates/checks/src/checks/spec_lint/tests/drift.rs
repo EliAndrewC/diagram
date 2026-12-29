@@ -7,7 +7,7 @@ use super::super::{
     introduced, read, GOOD, TASK,
 };
 use super::{feature, git, owned, put, texts};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 const SPEC: &str = "# x\n\n## Summary\n\nA thing.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n";
 

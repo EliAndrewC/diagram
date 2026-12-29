@@ -8,7 +8,7 @@ use super::*;
 // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]
 fn the_brief_s_sizing_of_its_own_words_is_one_rule() {
-    use l7r_lane_facts::{builder_brief::oversize, builder_brief::Oversize};
+    use karo_lane_facts::{builder_brief::oversize, builder_brief::Oversize};
     assert_eq!(oversize("fix", 1, "", 3), None);
     assert_eq!(oversize("fix", 3, "", 3), None);
     assert_eq!(oversize("fix", 0, "", 3), Some(Oversize::Jobs(0, 3)));
@@ -57,10 +57,10 @@ fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_
     let (_dir, clone) = world("sized-unlisted", "");
     answered(&clone);
     let asks = "which, what, how, whether";
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), &format!("- [ ] T98 [measure] {asks}, which, what, how\n- [ ] T99 the next\n- [ ] T100 [measure] {asks}\n- [ ] T101 [tick] the owed ticks\n"));
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), &format!("- [ ] T98 [measure] {asks}, which, what, how\n- [ ] T99 the next\n- [ ] T100 [measure] {asks}\n- [ ] T101 [tick] the owed ticks\n"));
     let list = ["T98", "T99", "T100", "T101"].map(|t| (format!("462 {t}"), None));
     let set = ("the run", "2026-12-20T15:36:00Z");
-    l7r_lane::pool_hold::run::set(&clone.join(".git"), &list, set, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&clone.join(".git"), &list, set, (false, 2, 10)).unwrap();
     let r = ranked(&clone, "");
     assert_eq!(names(&r.work), ["462 T99", "462 T100", "462 T101"]);
     assert_eq!(departs(&r, &clone, "462", &["T99".to_owned()]), None);

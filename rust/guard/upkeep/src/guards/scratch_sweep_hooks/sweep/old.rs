@@ -4,7 +4,7 @@
 // The rule: a unit is old where all of this holds.
 // - Later builds of the same thing, as many as the caller keeps, stand in the profile: the same package, features, target, profile and flags (`Unit::same`), built
 //   on something else or by another compiler.
-// - It was built before the cutoff (`L7R_SWEEP_OLD_HOURS`).
+// - It was built before the cutoff (`KARO_SWEEP_OLD_HOURS`).
 // - Nothing that stays was built on it. Without this a build still current for one crate would lose a library it links, and cargo would
 //   build both again.
 //

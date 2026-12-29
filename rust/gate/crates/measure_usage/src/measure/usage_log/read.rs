@@ -1,7 +1,7 @@
 // THE TRANSCRIPTS A TASK'S USAGE LINE IS READ FROM: which are the task's ([`Index`]), and what each holds ([`read`]) - its model turns,
 // their tokens and tool calls, and when each call began and ended.
 //
-// A TASK'S are every transcript under `~/.claude/projects/-diagram*` whose prompt carries the task's `BUILDER-BRIEF` marker, or opens
+// A TASK'S are every transcript under `~/.claude/projects/-karo*` whose prompt carries the task's `BUILDER-BRIEF` marker, or opens
 // `CLOSE-OUT <feature> <task>` (its close-out's agents, `.claude/workflows/close-out.js`), and every agent under one of them. A prompt
 // is every text before the first answer: a workflow's agent gets the user's request first and its own task second.
 
@@ -9,8 +9,8 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use l7r_base::soft_cap::object;
-use l7r_lane_facts::{builder_brief, builder_brief::Marker};
+use karo_base::soft_cap::object;
+use karo_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
 use super::super::events::ts;
@@ -224,13 +224,13 @@ fn flow(path: &Path) -> Option<&Path> {
 impl Index {
     // The project's transcripts under `projects` last written at or after `since`.
     pub fn new(projects: &Path, since: f64) -> Self {
-        Self::opening(&["-diagram"], projects, since)
+        Self::opening(&["-karo"], projects, since)
     }
 
     // Those, and the ones of sessions its trials started in a scratch directory. For tokens alone: a trial's prompt may quote a task's
     // brief.
     pub fn with_scratch(projects: &Path, since: f64) -> Self {
-        let ours = ["-diagram", "-tmp-", "-home-agent--claude-jobs-"];
+        let ours = ["-karo", "-tmp-", "-home-agent--claude-jobs-"];
         Self::opening(&ours, projects, since)
     }
 

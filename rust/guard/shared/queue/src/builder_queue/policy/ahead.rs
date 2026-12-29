@@ -9,14 +9,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::task_file;
-use l7r_records::features::task_view::waits_outside;
-use l7r_records::features::tasks::id_key;
-use l7r_text::names::{own, STANDALONE};
-use l7r_text::py_text::is_task;
+use karo_records::features::lookup::task_file;
+use karo_records::features::task_view::waits_outside;
+use karo_records::features::tasks::id_key;
+use karo_text::names::{own, STANDALONE};
+use karo_text::py_text::is_task;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A line's wait clause, right after its id's bracketed tags.

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
@@ -278,7 +278,7 @@ fn the_knob_names_another_tree_and_the_pool_holds_one_lane() {
 }
 
 fn lane_log(root: &Path, lines: &[&str]) {
-    let dir = common_of(root).join("l7r-lane");
+    let dir = common_of(root).join("karo-lane");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("lane.jsonl"), format!("{}\n", lines.join("\n"))).unwrap();
 }
@@ -296,7 +296,7 @@ fn adopted_to_drop(dir: &Path, root: &Path) -> (PathBuf, super::Env) {
 }
 
 // No release frees the lane's holder, so the drop takes the lane's tree itself: refused while the lane's runner holds
-// `l7r-lane/lane.lock` or its supervisor holds its own, each a real `flock` here.
+// `karo-lane/lane.lock` or its supervisor holds its own, each a real `flock` here.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
@@ -306,10 +306,10 @@ fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
     let land_text = land.to_string_lossy().into_owned();
     let asked = |e: &super::Env| run(&words(&["drop", &land_text]), &root, e);
     // the runner lives: its lock held
-    let lock = common_of(&root).join("l7r-lane/lane.lock");
+    let lock = common_of(&root).join("karo-lane/lane.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "4242\n").unwrap();
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let live = asked(&e);
     assert!(
         live.code == 2
@@ -318,11 +318,11 @@ fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
     // a copy of the runner's descriptor outlives it, as one in a child another thread forked does until its `exec`
     let copy = held.try_clone().unwrap();
     // so the runner's end is the lock let go (`flock -u`, the lane's `runner::release`), never the close alone
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     std::mem::drop(held);
     // the runner's lock free but its supervisor's held: a restart within its grace, refused as a living runner is
-    let sup = common_of(&root).join("l7r-lane/supervise-lane.lock");
-    let sup = l7r_os::tool::flock_within(&sup, 1.0).unwrap().unwrap();
+    let sup = common_of(&root).join("karo-lane/supervise-lane.lock");
+    let sup = karo_os::tool::flock_within(&sup, 1.0).unwrap().unwrap();
     let restarting = asked(&e);
     assert!(
         restarting.code == 2
@@ -330,13 +330,13 @@ fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
         "{}",
         restarting.stderr
     );
-    assert!(l7r_os::tool::flock(&sup, "-u"));
+    assert!(karo_os::tool::flock(&sup, "-u"));
     std::mem::drop(sup);
     assert!(registry(&root).contains("\"lane\"") && land.exists());
     drop(copy);
 }
 
-// The rest of the drop: refused with no reason or while a batch of `l7r-lane/lane.jsonl` is open; otherwise the tree and its cache are
+// The rest of the drop: refused with no reason or while a batch of `karo-lane/lane.jsonl` is open; otherwise the tree and its cache are
 // removed, and it can be adopted again.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
@@ -364,10 +364,10 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     let open = asked(&e);
     assert!(
         open.code == 2
-            && open.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and its batch b1 is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop first"))
+            && open.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and its batch b1 is open in karo-lane/lane.jsonl - make lane-start runs it to its landing or its stop first"))
     );
     assert!(registry(&root).contains("\"lane\"") && land.exists());
-    // a snapshot hold's stop marked open (`l7r_lane_facts::runner::OPEN_FIELD`) holds a change, not the batch, which runs on
+    // a snapshot hold's stop marked open (`karo_lane_facts::runner::OPEN_FIELD`) holds a change, not the batch, which runs on
     lane_log(
         &root,
         &[
@@ -377,8 +377,8 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     );
     assert!(asked(&e)
         .stderr
-        .contains("its batch b1 is open in l7r-lane/lane.jsonl"));
-    // a plain stop that a later line goes on from: the batch is open, as `l7r_lane::lane_log::batches` reads it
+        .contains("its batch b1 is open in karo-lane/lane.jsonl"));
+    // a plain stop that a later line goes on from: the batch is open, as `karo_lane::lane_log::batches` reads it
     for on in [
         r#"{"event":"again","batch":"b1"}"#,
         r#"{"event":"taken","batch":"b1"}"#,

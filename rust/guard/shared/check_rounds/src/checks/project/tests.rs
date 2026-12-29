@@ -28,7 +28,7 @@ pub(in crate::checks) fn page_holds(root: &Path, subject: &str, blocks: &[&str])
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_subject_s_blocks_are_the_program_s_answer_and_a_failure_is_an_error() {
-    let root = l7r_os::testkit::dir("project-blocks");
+    let root = karo_os::testkit::dir("project-blocks");
     std::fs::create_dir_all(root.join(".git")).unwrap();
     let page = ["q:0105".to_owned()];
     assert_eq!(subject_blocks(&root, &page), Ok(Blocks::new()), "no list");

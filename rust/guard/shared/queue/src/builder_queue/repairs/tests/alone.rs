@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use super::super::*;
 use super::{git, put, sha};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
 
@@ -42,7 +42,7 @@ fn ended(common: &Path, id: &str, d: &str, alone: bool) {
         r#"{{"utc": "2026-12-01T01:10:00Z", "event": "landed", "batch": "{id}", "landed": [], "alone": {alone}}}"#
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         &format!("{batch}\n{landed}\n"),
     );
 }
@@ -61,7 +61,7 @@ fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapsh
     let clone = common.parent().unwrap();
     ended(&common, "lane-48", &d, true);
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!(
             "{}\n",
             entry(
@@ -87,7 +87,7 @@ fn a_red_alone_batch_s_repair_is_offered_until_answered_or_main_holds_its_snapsh
     );
     assert_eq!(r.read(), "the gate's output /a/lane-48-1.log");
     // its tree held: in flight
-    let held = vec![l7r_text::builder_pool::Tree {
+    let held = vec![karo_text::builder_pool::Tree {
         tree: common.join("x"),
         feature: "main".to_owned(),
         tasks: vec!["r5".to_owned()],
@@ -123,7 +123,7 @@ fn a_red_review_s_and_a_push_s_entries_are_read_as_theirs_and_only_an_alone_batc
             "lane-48",
             "review",
             units,
-            "/c/l7r-lane/tier-review.jsonl",
+            "/c/karo-lane/tier-review.jsonl",
         ),
         entry(
             "r6",
@@ -135,14 +135,14 @@ fn a_red_review_s_and_a_push_s_entries_are_read_as_theirs_and_only_an_alone_batc
         entry("r7", "lane-49", "push", r#""! [rejected]""#, "/a/push.log"),
     ];
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
+        &common.join("karo-lane/repairs.jsonl"),
         &format!("{}\n", lines.join("\n")),
     );
     let all = open(&common);
     assert_eq!(ids(&all), ["r5", "r6"]);
     assert_eq!(
         all[0].read(),
-        "the tier review's findings in /c/l7r-lane/tier-review.jsonl: review f83 edge; review f84 edge"
+        "the tier review's findings in /c/karo-lane/tier-review.jsonl: review f83 edge; review f84 edge"
     );
     assert!(all[0].crates().is_empty());
     assert_eq!(

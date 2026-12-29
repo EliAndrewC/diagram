@@ -1,8 +1,8 @@
 // A laid write that fails after the move, on the real git: a hook of the clone's makes the file unwritable, and the repository in memory
 // runs none.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::repo;
 
 use super::{carried, text, world_in, F};
 

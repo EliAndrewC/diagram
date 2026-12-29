@@ -67,7 +67,7 @@ fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     let marked = "375 T09: converted\n\nLedger-rows: written by the hand-in (486 T09)\n";
     commit(&root, marked, &[(other, "d\n")]);
     commit(&root, "375 T10: converted", &[(other, "e\n")]);
-    git(&root, &["update-ref", "refs/l7r/done/375-T10", "HEAD"]);
+    git(&root, &["update-ref", "refs/karo/done/375-T10", "HEAD"]);
     for task in ["T09", "T10"] {
         let got = refusals(&root, &dir, task, "X_Y");
         let out = format!("{other} is outside");
@@ -83,7 +83,7 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
     let dir = feature_at(&root, None, "375-x");
     let ledger = ".tooling/logs/review-ledger/2026-12-38.md";
     let fresh = ".tooling/logs/review-ledger/2026-12-39.md";
-    let head = |n| l7r_records::ledger::folder::head("2026-12", n);
+    let head = |n| karo_records::ledger::folder::head("2026-12", n);
     let (a, b) = (ledger_row("T85"), ledger_row("T86"));
     let one = format!("{}{a}\n", head(38));
     let two = format!("{one}{b}\n");
@@ -123,10 +123,10 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
 }
 
 // The records a conversion's own steps write, the research claims triage's among them, are in scope: the one list
-// `l7r_records::procedure` holds. Would catch a record a builder must write before its hand-in refused at the close-out.
+// `karo_records::procedure` holds. Would catch a record a builder must write before its hand-in refused at the close-out.
 #[test]
 fn the_records_the_claims_triages_write_are_in_scope() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let scope = Scope {
         ident: "X_Y",
         feature: "485-f",
@@ -156,7 +156,7 @@ fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
         ".tooling/logs/review-ledger/2026-12-51.md",
     );
     let part = |n, rows: &[&str]| {
-        let head = l7r_records::ledger::folder::head("2026-12", n);
+        let head = karo_records::ledger::folder::head("2026-12", n);
         rows.iter().fold(head, |t, r| t + r + "\n")
     };
     let (a, b) = (ledger_row("T85"), ledger_row("T86"));
@@ -188,7 +188,7 @@ fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
 // feature's own is, and its spec and another feature's records are not.
 #[test]
 fn a_full_feature_s_successor_s_records_are_in_scope() {
-    let dir = l7r_os::tempdir::TempDir::new("scope-successor");
+    let dir = karo_os::tempdir::TempDir::new("scope-successor");
     let put = |path: &str, text: &str| {
         let at = dir.path().join(path);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
@@ -199,7 +199,7 @@ fn a_full_feature_s_successor_s_records_are_in_scope() {
         "# X\n\n**Successors**: 450\n",
     );
     let tasks = |home: &str, list: &str| {
-        l7r_gate_core::ci::fixtures::task_files(&dir.path().join(home), list)
+        karo_gate_core::ci::fixtures::task_files(&dir.path().join(home), list)
     };
     tasks("specs/open/features/449-x", "- [ ] T1 one\n");
     tasks("specs/open/features/450-y", "- [ ] T1 its own\n");

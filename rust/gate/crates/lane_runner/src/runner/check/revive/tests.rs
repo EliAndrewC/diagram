@@ -5,8 +5,8 @@ use std::cell::{Cell, RefCell};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_memory::memuse::RESERVE_BYTES;
+use karo_gate_core::Reply;
+use karo_gate_memory::memuse::RESERVE_BYTES;
 use serde_json::{json, Value};
 
 use super::{errored, killed, live_start, look, with, Ask, Watch, ERROR_WAIT_S, EVENT, GRACE_S};
@@ -17,14 +17,14 @@ use crate::tier::{lines, TIER};
 const MAX: u64 = 10_737_418_240;
 
 struct World {
-    _dir: l7r_os::tempdir::TempDir,
+    _dir: karo_os::tempdir::TempDir,
     common: PathBuf,
     proc: PathBuf,
     cgroup: PathBuf,
 }
 
 fn world(tag: &str) -> World {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+    let dir = karo_os::tempdir::TempDir::new(tag);
     let (common, proc, cgroup) = (dir.join("common"), dir.join("proc"), dir.join("cgroup"));
     for d in [&common, &proc, &cgroup] {
         std::fs::create_dir_all(d).unwrap();
@@ -89,7 +89,7 @@ fn said(stdout: &str, stderr: &str) -> Reply {
 fn hold(common: &Path) -> std::fs::File {
     let lock = super::super::lock_path(common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let mut f = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let mut f = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     f.write_all(std::process::id().to_string().as_bytes())
         .unwrap();
     f
@@ -149,12 +149,12 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     assert_eq!(line["from"], "own");
     assert_eq!(line["used"], 2_000_000_000_u64);
     // The line reserves the whole peak of both runners, since neither is found under the empty `/proc`.
-    let cap = l7r_gate_memory::memuse::Use {
+    let cap = karo_gate_memory::memuse::Use {
         used: 0,
         max: MAX,
         from: "own",
     };
-    let want = cap.line(l7r_gate_memory::memuse::REFUSE_FRAC) - 2 * RESERVE_BYTES;
+    let want = cap.line(karo_gate_memory::memuse::REFUSE_FRAC) - 2 * RESERVE_BYTES;
     assert_eq!(line["line"], want);
     assert!(line["why"]
         .as_str()
@@ -290,9 +290,9 @@ fn the_live_step_runs_its_step_and_looks_first() {
 
 #[test]
 fn the_live_start_is_the_tier_s_start() {
-    let dir = l7r_os::tempdir::TempDir::new("revive-live-start");
-    l7r_gate_core::ci::fixtures::git(&dir, &["init", "-q", "-b", "main"]);
-    let r = live_start(&dir.join(".git"), Path::new("/nonexistent/l7r-gate"))();
+    let dir = karo_os::tempdir::TempDir::new("revive-live-start");
+    karo_gate_core::ci::fixtures::git(&dir, &["init", "-q", "-b", "main"]);
+    let r = live_start(&dir.join(".git"), Path::new("/nonexistent/karo-gate"))();
     let said = r.stdout;
     let none = said.contains("has no staging and develop branches");
     assert!(none, "{said}");
@@ -354,7 +354,7 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     };
     let lock = crate::supervised::lock_path(&w.common, crate::supervised::Which::Check);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let mut watch = Watch::default();
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
         assert_eq!(look(&w.ask(now, &start), &mut watch), None);
@@ -362,7 +362,7 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     assert_eq!(calls.get(), 0);
     // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked keeps a copy of the descriptor a
     // moment longer, and the supervisor would still read as live.
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
     assert_eq!(look(&w.ask(3.0 * GRACE_S, &start), &mut watch), None);
     assert!(look(&w.ask(4.0 * GRACE_S, &start), &mut watch).is_some());

@@ -6,7 +6,7 @@ use std::path::Path;
 // maps taken for a fault.
 #[test]
 fn a_maps_folder_that_the_project_cannot_give_is_an_error_and_no_maps_are_none() {
-    let dir = l7r_os::tempdir::TempDir::new("mt-map-folder");
+    let dir = karo_os::tempdir::TempDir::new("mt-map-folder");
     let at = dir.path();
     let ask = || crate::measure::model_trial::case::folder_of(at, Path::new("/checkout"), "x");
     assert_eq!(ask(), Ok(None));

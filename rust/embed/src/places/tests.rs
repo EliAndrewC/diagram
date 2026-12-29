@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{count, dir, held, take, wanted, Wait};
 
@@ -29,7 +29,7 @@ fn one_place_is_held_waited_for_by_name_and_free_once_its_holder_is_gone() {
     let tmp = TempDir::new("embed-places");
     let at = tmp.path().join("made/here");
     let var = |k: &str| match k {
-        "L7R_EMBED_PLACES_DIR" => at.display().to_string(),
+        "KARO_EMBED_PLACES_DIR" => at.display().to_string(),
         "L7R_EMBED_FROM" => "/a".to_owned(),
         _ => String::new(),
     };

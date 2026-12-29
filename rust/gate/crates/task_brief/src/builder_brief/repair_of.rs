@@ -3,9 +3,9 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_queue::builder_queue::repairs::{self, Repair};
-use l7r_queue::handout::idle;
-use l7r_text::builder_pool::Tree;
+use karo_queue::builder_queue::repairs::{self, Repair};
+use karo_queue::handout::idle;
+use karo_text::builder_pool::Tree;
 
 use super::Ask;
 use crate::builder_tree::Env;
@@ -63,7 +63,7 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
     }
     let gone = |t: &Tree| idle::stopped::left(common, &env.proc, now(env), &t.tree);
     if let Some((t, _)) = held.filter(|(t, runner)| *runner && !gone(t)) {
-        if l7r_base::escape::enough(&env.repair_hand) {
+        if karo_base::escape::enough(&env.repair_hand) {
             return Ok(format!(
                 "builder-brief: REPAIR={} is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: {}\n",
                 r.id, env.repair_hand
@@ -75,7 +75,7 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
     let Some((_, why)) = owned.iter().find(|(o, _)| *o == r.id) else {
         return Ok(String::new());
     };
-    if l7r_base::escape::enough(&env.repair_hand) {
+    if karo_base::escape::enough(&env.repair_hand) {
         return Ok(format!(
             "builder-brief: REPAIR={} is the lane's runner's; briefed by hand on REPAIR_HAND_OK: {}\n",
             r.id, env.repair_hand
@@ -86,7 +86,7 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
 
 // The brief's own time, `env.now`, which its log lines carry too; the clock's where it does not parse.
 fn now(env: &Env) -> SystemTime {
-    l7r_os::iso::parse(&env.now).map_or_else(SystemTime::now, |s| {
+    karo_os::iso::parse(&env.now).map_or_else(SystemTime::now, |s| {
         SystemTime::UNIX_EPOCH + Duration::from_secs_f64(s.max(0.0))
     })
 }
@@ -94,11 +94,11 @@ fn now(env: &Env) -> SystemTime {
 // The pool tree held for repair `r` under `common` and whether the last brief of `r` in the pool's log
 // was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
 fn held_by(r: &Repair, common: &Path) -> Option<(Tree, bool)> {
-    let pool = l7r_text::builder_pool::read(common);
+    let pool = karo_text::builder_pool::read(common);
     let t = pool
         .into_iter()
         .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
-    let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap_or_default();
     let runner = log
         .lines()
         .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())

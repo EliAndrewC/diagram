@@ -1,5 +1,5 @@
 // A quiet job's record (`make quiet-job`, `rust/gate/crates/lane/src/quiet_job.rs`): a script the session runs apart from itself, so
-// that its end wakes nobody where it went well. While the job runs its record stands in `l7r-lane/jobs` of the git common directory,
+// that its end wakes nobody where it went well. While the job runs its record stands in `karo-lane/jobs` of the git common directory,
 // one file a job, removed once the lane's log holds its end. The Stop rule on work said to be under way reads it here, and the
 // watchdog finds a job that died without a word ([`fallen`]).
 
@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::lane_wake::INFO;
-use l7r_base::state::field;
-use l7r_text::names::lane_dir;
+use karo_base::state::field;
+use karo_text::names::lane_dir;
 
 // The argument that marks the process of a job, beside its id.
 pub const FLAG: &str = "--quiet-job";

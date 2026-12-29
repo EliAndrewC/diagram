@@ -78,7 +78,7 @@ echo "11. a clone whose history shares no commit with main's is refused, never m
 # Asserts UNRELATED_HISTORY_REFUSED.remade_never_merged.
 D=$(topology unrelated301)
 git init -q -b main "$D/rewritten"
-( cd "$D/rewritten" && mkdir -p scripts && echo base > f && echo '.worktrees/' > .gitignore && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A \
+( cd "$D/rewritten" && mkdir -p scripts && echo base > f && echo '.worktrees/' > .gitignore && cp -r "$HERE/../../scripts/." scripts/ && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh" > scripts/gates/karo-gate.sh && git add -A \
   && git -c user.email=t@t -c user.name=t commit -qm "the rewritten history" && git push -q -f "$D/github.git" HEAD:main )
 before=$(git -C "$D/main/.worktrees/c" rev-parse HEAD)
 OUT=$(syncmain "$D" sync-in); check "sync-in on an unrelated history" 1 $?
@@ -172,14 +172,14 @@ echo "15. a clone with work in flight syncs in a move of the project to the root
 # this file) did not count it; the global git config is switched off so the case proves the SCRIPT passes
 # merge.directoryRenames, not the container's ~/.gitconfig.
 # the root has no dev/ since 484 T13 (the citation baseline is .settings/), so the move's `git mv "$OLDP/dev" dev` makes it afresh (repair r315 took it out first)
-OLDP=".claude/skills/""diagram"
+OLDP=".claude/skills/""karo"
 D=$(topology mv)
-( cd "$D/seed" && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
+( cd "$D/seed" && mkdir -p "$OLDP/dev" "$OLDP/karo" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/karo/a.py" \
   && git add -A && git commit -qm old-layout && git push -q "$D/github.git" HEAD:main )
 OUT=$(GIT_CONFIG_GLOBAL=/dev/null syncmain "$D" sync-in); check "the clone takes the old layout" 0 $?
 ( cd "$D/main/.worktrees/c" && printf 'a\nB\nc\n' > "$OLDP/dev/x.md" && echo new > "$OLDP/dev/new.md" \
   && git add -A && git commit -qm in-flight )
-( cd "$D/seed" && git mv "$OLDP/dev" dev && git mv "$OLDP/l7r" l7r && git commit -qm move && git push -q "$D/github.git" HEAD:main )
+( cd "$D/seed" && git mv "$OLDP/dev" dev && git mv "$OLDP/karo" karo && git commit -qm move && git push -q "$D/github.git" HEAD:main )
 OUT=$(GIT_CONFIG_GLOBAL=/dev/null syncmain "$D" sync-in); check "sync-in merges the move into the clone with work in flight" 0 $?
 C="$D/main/.worktrees/c"
 grep -qx B "$C/dev/x.md" 2>/dev/null && yes_ || no_ "the clone's edit did not land on the moved file"
@@ -219,7 +219,7 @@ echo "Y. render-sync runs the Rust only: every map, then the pool index and the 
 # and fails `pool map --all` when MAP_FAILS is set (as the driver does when one map's engine refuses it, having drawn the others).
 # Red on the recipe before T222: render-maps (since removed) was a prerequisite, so a failed map stopped make before the record site was looked at.
 local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/.settings"; makefile_copy "$HERE/../.." "$R"; mkdir -p "$R/.settings" && : > "$R/.settings/switches.toml"
-cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
+cat > "$R/scripts/gates/karo-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 # `switches map-skip` (477 T697): 1, silent, where the map work runs; its line and 0 where MAP_OFF stands for the switch read `off`
 case "${1:-} ${2:-}" in "switches map-skip") [ -n "${MAP_OFF:-}" ] || exit 1; echo "map-work off: $3 skipped"; exit 0 ;; esac
@@ -237,7 +237,7 @@ case "$*" in
   "record site-stale"*) echo fresh ;;
 esac
 STUB
-chmod +x "$R/scripts/gates/l7r-gate.sh"; git -C "$R" init -q
+chmod +x "$R/scripts/gates/karo-gate.sh"; git -C "$R" init -q
 local want; want=$(printf 'pool map --all\npool index\nrecord site-stale --root %s' "$R")
 OUT=$(cd "$R" && MAP_FAILS=1 make --no-print-directory render-sync 2>&1); local rc=$?
 [ "$rc" -ne 0 ] && yes_ || no_ "a failed map: render-sync exited 0, so the runner's status would say ok"
@@ -259,14 +259,14 @@ local RP; RP=$(cd "$R" && pwd -P); rm -f "$R/.calls"; mkdir -p "$R/.clones"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "a tree holding .clones/ is no longer main by it alone: render-sync runs" 0 $?
 rm -rf "$R/.clones" "$R/.calls"; export LAYOUT_MAIN="$RP"
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); local rc2=$?
-[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "render-sync ran in a main tree without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
-OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync 2>&1); check "main with DIAGRAM_ALLOW_MAIN=1: render-sync runs" 0 $?
+[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "render-sync ran in a main tree without KARO_ALLOW_MAIN=1 (rc=$rc2)"
+OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync 2>&1); check "main with KARO_ALLOW_MAIN=1: render-sync runs" 0 $?
 # the tree rendered is the one it runs in: render_cache's ARGS are taken where they name it (a clone's sync script not yet merged past
 # T222 still passes them), and refused naming that where they name another tree or anything else
-OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="--skill-dir $R --main-repo $R/." 2>&1); check "render-sync ARGS naming its own tree runs" 0 $?
-OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="--skill-dir $R --main-repo /elsewhere" 2>&1); check "render-sync ARGS naming another tree refused" 2 $?
+OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="--skill-dir $R --main-repo $R/." 2>&1); check "render-sync ARGS naming its own tree runs" 0 $?
+OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="--skill-dir $R --main-repo /elsewhere" 2>&1); check "render-sync ARGS naming another tree refused" 2 $?
 expect_out "renders the tree it runs in"
-OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="wip/x.svg" 2>&1); check "render-sync ARGS of anything else refused" 2 $?
+OUT=$(cd "$R" && KARO_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="wip/x.svg" 2>&1); check "render-sync ARGS of anything else refused" 2 $?
 expect_out "which it does not take"
 unset LAYOUT_MAIN
 echo "Y2. the main-tree guard and builder-done's coordinator read from the layout resolver (463 T069; the shape no longer asked, 476 T96)"
@@ -275,20 +275,20 @@ echo "Y2. the main-tree guard and builder-done's coordinator read from the layou
 # 476 T96: the guard took main-checkout only where `layout shape` answered `layout`, and the stub answers no shape (as once R0 drops it)
 rm -f "$R/.calls"
 OUT=$(cd "$R" && LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); rc2=$?
-[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
+[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without KARO_ALLOW_MAIN=1 (rc=$rc2)"
 OUT=$(cd "$R" && LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "no main-checkout answer (no binary): render-sync runs" 0 $?
 # builder-done runs the gate of the resolver's coordinator: here the coordinator
-# is not the common directory's parent (the layout's /diagram/.worktrees/coordinator); red before T069, which read dirname(common)
+# is not the common directory's parent (the layout's /karo/.worktrees/coordinator); red before T069, which read dirname(common)
 local X=$T/coordinator; mkdir -p "$X/scripts/gates"
-printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/scripts/gates/l7r-gate.sh"; chmod +x "$X/scripts/gates/l7r-gate.sh"
+printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/scripts/gates/karo-gate.sh"; chmod +x "$X/scripts/gates/karo-gate.sh"
 rm -f "$R/.calls"
-OUT=$(cd "$R" && LAYOUT_COORD="$X" MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
+OUT=$(cd "$R" && LAYOUT_COORD="$X" MSG=m KARO_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
 [ "$(cat "$R/.calls" 2>/dev/null)" = "coordinator land --hand-in T01 140" ] && yes_ || no_ "builder-done did not run the resolver's coordinator's gate: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 # no layout answer (a binary built before T076, or none): refused naming the build, nothing handed in (476 T54: the old shape's
 # fallback, the common directory's parent, is the main checkout in the new shape)
 rm -f "$R/.calls"
-OUT=$(cd "$R" && MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
+OUT=$(cd "$R" && MSG=m KARO_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
 expect_out "layout coordinator, then run this again; nothing was handed in"
 [ ! -e "$R/.calls" ] && yes_ || no_ "builder-done with no layout answer handed in: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 }
@@ -365,7 +365,7 @@ echo "36. sync-in's take-tip over the clone's own tick and an uncommitted tasks.
 # the pulls' tasks driver (461 T240) settles for the tick
 D=$(topology archive)
 c="$D/main/.worktrees/c"
-split() { ( cd "$1" && under_make scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
+split() { ( cd "$1" && under_make scripts/gates/karo-gate.sh plan split 461 >/dev/null ); }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/461-x && printf '# plan\n' > specs/open/features/461-x/plan.md \
   && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
   && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
@@ -563,16 +563,16 @@ case_43() {  # 477 T184: not yet measured
 echo "43. the edit hook's sync-in asks every gate query of the binary there is and builds none, and times its steps (477 T184)"
 # Asserts SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate.
 # red before T184: take_develop's `layout coordinator`, the pool index's fallback and state-sync's layout queries ran with neither
-# L7R_GATE_STALE_OK nor L7R_GATE_NO_BUILD, so a stale gate was rebuilt behind a build slot inside the 60 s UserPromptSubmit hook
+# KARO_GATE_STALE_OK nor KARO_GATE_NO_BUILD, so a stale gate was rebuilt behind a build slot inside the 60 s UserPromptSubmit hook
 # (2026-12-08 12:43:58Z and 12:44:58Z, 477 T180's report). The tree runs its own copy of the script, so its own gate is this logging
 # wrapper; its pool walk fails under STALE_OK alone, as a stale binary's can, so the Makefile's fallback runs too
 D=$(topology hook-gates)
 local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
-real=$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh
-cat > "$c/scripts/gates/l7r-gate.sh" <<EOF
+real=$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh
+cat > "$c/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
-printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" >> "$glog"
-[ "\$*" = "pool index" ] && [ -n "\${L7R_GATE_STALE_OK:-}" ] && [ -z "\${L7R_GATE_NO_BUILD:-}" ] && exit 1
+printf '%s %s %s\n' "\${KARO_GATE_STALE_OK:--}" "\${KARO_GATE_NO_BUILD:--}" "\$*" >> "$glog"
+[ "\$*" = "pool index" ] && [ -n "\${KARO_GATE_STALE_OK:-}" ] && [ -z "\${KARO_GATE_NO_BUILD:-}" ] && exit 1
 exec "$real" "\$@"
 EOF
 # the recipe with where its scripts stand (S2834)
@@ -603,13 +603,13 @@ case_44() {  # 477 T188: not yet measured
 echo "44. the edit hook's sync-in takes main through take-tip with its archive's gate calls building none (477 T188)"
 # Asserts SYNC_IN_LOCK_BOUNDED.hook_builds_no_gate.
 # red before T188: sync_in ran take-tip.sh outside built_only, so where the clone's uncommitted work sent the take there and only the
-# archive conflicted, archive_merge asked `layout common` with neither L7R_GATE_STALE_OK nor L7R_GATE_NO_BUILD and `land
+# archive conflicted, archive_merge asked `layout common` with neither KARO_GATE_STALE_OK nor KARO_GATE_NO_BUILD and `land
 # --merge-archive` with STALE_OK alone - either could build the gate inside the hook's 60 s (477 T184's tier review, finding f390).
 # case_36's fixture (both sides tick into one archive, the clone holding an uncommitted tasks.md), its gate case_43's logging wrapper
 D=$(topology hook-take)
 local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
-real=$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh
-split() { ( cd "$1" && under_make scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
+real=$(cd "$HERE/../.." && pwd)/scripts/gates/karo-gate.sh
+split() { ( cd "$1" && under_make scripts/gates/karo-gate.sh plan split 461 >/dev/null ); }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/461-x && printf '# plan\n' > specs/open/features/461-x/plan.md \
   && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
   && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
@@ -621,9 +621,9 @@ OUT=$(syncmain "$D" sync-in); check "sync-in takes the archive" 0 $?
   && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/open/features/461-x/tasks-done.md && split . \
   && git add -A && git commit -qm "tick T240" && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
 printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/open/features/461-x/tasks.md"
-cat > "$c/scripts/gates/l7r-gate.sh" <<EOF
+cat > "$c/scripts/gates/karo-gate.sh" <<EOF
 #!/usr/bin/env bash
-printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" >> "$glog"
+printf '%s %s %s\n' "\${KARO_GATE_STALE_OK:--}" "\${KARO_GATE_NO_BUILD:--}" "\$*" >> "$glog"
 exec "$real" "\$@"
 EOF
 OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
@@ -806,8 +806,8 @@ echo "51. a project that holds none of our scripts: the running build's sync-in,
 D=$(topology no-scripts)
 local M c K t=specs/open/features/461-x/tasks.md gh; M="$D/main"; c="$M/.worktrees/c"; K="$D/good.1"
 mkdir "$K"; cp -r "$HERE/../../scripts" "$K/"; echo "$HERE" > "$K/main-checkout"
-ln -s "$(L7R_GATE_PRINT_FRESH=1 "$HERE/../../scripts/gates/l7r-gate.sh" layout common)" "$K/l7r-gate"
-kept() { ( cd "$c" && env -u L7R_PROJECT_TREE CI_ROUTE=DIRECT CI_MERGE=false GITHUB_TOKEN=unused "$K/scripts/sync-with-main.sh" "$@" 2>&1 ); }
+ln -s "$(KARO_GATE_PRINT_FRESH=1 "$HERE/../../scripts/gates/karo-gate.sh" layout common)" "$K/karo-gate"
+kept() { ( cd "$c" && env -u KARO_PROJECT_TREE CI_ROUTE=DIRECT CI_MERGE=false GITHUB_TOKEN=unused "$K/scripts/sync-with-main.sh" "$@" 2>&1 ); }
 ( cd "$D/seed" && git rm -rqf scripts rust && mkdir -p "${t%/*}" && printf -- '- [ ] T1 one\n- [ ] T2 two\n' > "$t" && printf '# plan\n' > "${t%/*}/plan.md" \
   && printf 'owed = "true"\ndeferred = "true"\n' > .settings/project/reviews.toml \
   && printf 'record = "true"\n' > .settings/project/commands.toml && git add -A && git commit -qm "no scripts" && git push -q "$D/github.git" HEAD:main )

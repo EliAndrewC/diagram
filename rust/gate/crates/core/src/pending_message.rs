@@ -7,7 +7,7 @@
 // landing's own pass hands it empty, its commits' messages being in its delta already.
 
 // The variable the hand-in names its pending commit message in (the message's text).
-pub const VAR: &str = "L7R_PENDING_MESSAGE";
+pub const VAR: &str = "KARO_PENDING_MESSAGE";
 
 // A message GIVEN on this thread, in place of the process's variable: a test's environment, as `delta_base`'s base is given.
 thread_local! {

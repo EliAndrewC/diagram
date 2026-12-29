@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::WORKTREES;
+use karo_text::layout::WORKTREES;
 
 use super::{delta_files, Outcome};
 
@@ -75,7 +75,7 @@ fn walk(dir: &Path, into: &mut Vec<PathBuf>) {
 
 // Files of the tree as repository-relative text: tracked and not ignored in a git tree, else a walk.
 fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
-    l7r_base::untracked::with_tracked(root, pathspec).unwrap_or_else(|| {
+    karo_base::untracked::with_tracked(root, pathspec).unwrap_or_else(|| {
         let mut found = Vec::new();
         walk(root, &mut found);
         found
@@ -88,7 +88,7 @@ fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
 
 // PROCESS: FILE_LINE_CAP.every_language_read
 // A source file the bar reads: by its extension, a Makefile by its name, and any other name but a document's or data's where its first
-// bytes are `#!` (`scripts/hooks/l7r-hook`, a `sweep.pl`).
+// bytes are `#!` (`scripts/hooks/karo-hook`, a `sweep.pl`).
 fn wanted(root: &Path, rel: &str) -> bool {
     if rel.starts_with(SKIP_FROZEN) || rel.split('/').any(|p| SKIP_PARTS.contains(&p)) {
         return false;
@@ -360,7 +360,7 @@ fn shown_path(label: &str, rel: &str) -> String {
     }
 }
 
-// `l7r-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`.
+// `karo-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let (list, rest): (bool, &[&str]) = if words.first() == Some(&"--list") {

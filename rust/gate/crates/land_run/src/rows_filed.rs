@@ -52,7 +52,7 @@ impl Land {
         if earlier.is_empty() || self.ledger_refusal(d, tasks).is_empty() {
             return Ok(());
         }
-        let scratch = self.git_dir()?.join("l7r-rows-filed");
+        let scratch = self.git_dir()?.join("karo-rows-filed");
         let filed = self.filed_at(&scratch, tip.trim(), &feature, &earlier);
         let _ = self.run(
             &["git", "worktree", "remove", "--force", &path(&scratch)],
@@ -71,14 +71,14 @@ impl Land {
     // The tasks of `tasks` (of the feature directory named `feature`) whose hand-in wrote no rows: each whose newest hand-in in the
     // pool's log names a commit standing in the repository whose message lacks the hand-in's mark ([`super::MARK`]).
     fn handed_in_earlier(&self, feature: &str, tasks: &[String]) -> Result<Vec<String>, String> {
-        use l7r_lane::lane_log;
+        use karo_lane::lane_log;
         let common = super::common_dir(&self.root)?;
         let pool = lane_log::kept::hand_in_lines(&common);
         let all = lane_log::hand_ins(&pool);
-        let key = l7r_text::names::key_of(feature);
+        let key = karo_text::names::key_of(feature);
         let mut out = Vec::new();
         for task in tasks {
-            let (f, t) = l7r_text::names::own(&key, task);
+            let (f, t) = karo_text::names::own(&key, task);
             let newest = all
                 .iter()
                 .rev()
@@ -110,12 +110,12 @@ impl Land {
                 out.trim()
             ));
         }
-        let dir = l7r_records::ledger::folder::DIR;
+        let dir = karo_records::ledger::folder::DIR;
         let ledger = scratch.join(dir);
         let before = texts(&ledger)?;
         let (at_ledger, ticks) = (path(&ledger), earlier.join(" "));
         // where the scratch tree holds the feature, open or closed
-        let home = l7r_gate_core::spec_dir::rel(scratch, feature);
+        let home = karo_gate_core::spec_dir::rel(scratch, feature);
         let at_records = format!("{home}/ (the records its checks wrote; make land)");
         for first in [
             vec!["--write-plan-reviews"],

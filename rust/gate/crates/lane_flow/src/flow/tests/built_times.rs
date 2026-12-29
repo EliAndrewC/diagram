@@ -5,8 +5,8 @@ use std::fs::File;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::{builder_tree, world};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::{builder_tree, world};
 
 use super::hand_in::filed;
 use super::{handed, World, FEATURE, MSG, STAGING};
@@ -36,7 +36,7 @@ fn a_source_handed_in_has_its_build_s_time_at_the_next_handout() {
         _ => String::new(),
     };
     let args = ["T01".to_owned(), FEATURE.to_owned()];
-    handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
+    handed(&karo_gate_land::hand_in_with(&args, &w.tree, &var));
     // parked at a commit without the work
     assert!(!own.exists());
 

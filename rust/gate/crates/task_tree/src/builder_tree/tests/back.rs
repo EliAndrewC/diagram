@@ -1,10 +1,10 @@
 // A light task turned back, its work kept at a ref and its tree freed, goes to a Rust builder, whose tree starts with that work. A
 // conflict is left for the builder, an apply that fails refuses the handout, and a task handed in since starts as usual.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::{common_of, layout_world, pool_of, words};
@@ -12,15 +12,15 @@ use crate::builder_tree::back::{given, kept as kept_work, stepped, turned_back, 
 use crate::builder_tree::{log_in, pool, release, run, Env};
 use crate::told::{staged, Told};
 
-const KEPT: &str = "refs/l7r/keep/9001-T01-light";
+const KEPT: &str = "refs/karo/keep/9001-T01-light";
 
 // A world whose light task T01 holds light1 with a document and code changed, one of its edits committed there, then turned back.
-fn back(tag: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
+fn back(tag: &str) -> (Told, PathBuf, Env, karo_gate_core::Reply) {
     back_with(tag, "")
 }
 
 // [`back`], the task map's text being `map`: written before the take, since a process reads the map once.
-fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
+fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, karo_gate_core::Reply) {
     let (dir, root) = layout_world(tag);
     let p = pool(&root).unwrap();
     task_files(&p.clone.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n");
@@ -49,7 +49,7 @@ fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply)
     (dir, root, e, said)
 }
 
-fn take(root: &Path, e: &Env) -> l7r_gate_core::Reply {
+fn take(root: &Path, e: &Env) -> karo_gate_core::Reply {
     run(&words(&["take", "T01", "9001"]), root, e)
 }
 
@@ -70,7 +70,7 @@ fn a_task_turned_back_is_handed_a_rust_tree_that_starts_with_its_work() {
     );
     let light = pool_of(&root)
         .into_iter()
-        .find(l7r_text::builder_pool::Tree::light)
+        .find(karo_text::builder_pool::Tree::light)
         .unwrap();
     assert!(light.free());
     assert_eq!(git(&light.tree, &["status", "--porcelain"]), "");
@@ -128,7 +128,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     assert_eq!(warm.code, 2, "{}", warm.stderr);
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_text::builder_pool::Tree::free));
+        .all(karo_text::builder_pool::Tree::free));
     dir.refuse("");
     // the same new file landed meanwhile: in conflict, left unmerged
     commit(&root, "rust/new.rs", "fn other() {}\n");
@@ -177,7 +177,7 @@ fn a_spanning_repair_turned_back_names_each_feature_s_tasks() {
     let (_dir, root, e, _) = back("pool-back-spans");
     let r = take(&root, &e);
     let tree = PathBuf::from(r.stdout.trim());
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "9001".to_owned(),
         tasks: words(&["T01", "9002:T05", "9002:T06"]),
@@ -185,7 +185,7 @@ fn a_spanning_repair_turned_back_names_each_feature_s_tasks() {
     };
     let p = pool(&root).unwrap();
     turned_back(&p, &held, "HEAD", &["a".to_owned()], &e).unwrap();
-    let lights = l7r_queue::builder_queue::light::BACK;
+    let lights = karo_queue::builder_queue::light::BACK;
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     let last: Vec<&str> = log
         .lines()
@@ -224,14 +224,14 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     assert!(!held().free());
     let (said, freed) = waiting(&p, &held(), &since, &e).unwrap();
     assert!(
-        said.contains("kept at refs/l7r/keep/9001-T01-waits ("),
+        said.contains("kept at refs/karo/keep/9001-T01-waits ("),
         "{said}"
     );
     assert_eq!(freed.code, 0, "{}", freed.stderr);
     assert!(held().free() && !tree.join("docs/guide.md").exists());
     let r = take(&root, &e);
     let whose =
-        "starts with the work of the builder whose task waited (refs/l7r/keep/9001-T01-waits, ";
+        "starts with the work of the builder whose task waited (refs/karo/keep/9001-T01-waits, ";
     assert!(r.stderr.contains(whose), "{}", r.stderr);
     let next = PathBuf::from(r.stdout.trim());
     assert!(next.join("docs/guide.md").is_file());
@@ -240,7 +240,7 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     assert_eq!(crate::dones::rest::standing(&next), ["abc123"]);
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
-        !log.contains(l7r_queue::builder_queue::light::BACK),
+        !log.contains(karo_queue::builder_queue::light::BACK),
         "{log}"
     );
 }
@@ -266,17 +266,17 @@ fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
     let start = git(&tree, &["rev-parse", "HEAD"]);
     git(
         &root,
-        &["update-ref", l7r_text::names::STAGING, start.as_str()],
+        &["update-ref", karo_text::names::STAGING, start.as_str()],
     );
     (dir, root, e, tree, start)
 }
 
 // The `light-back` lines of the pool's log.
 fn backs(root: &Path) -> Vec<serde_json::Value> {
-    l7r_lane::lane_log::lines_with(&common_of(root).join("builder-pool.log"), &["light-back"])
+    karo_lane::lane_log::lines_with(&common_of(root).join("builder-pool.log"), &["light-back"])
 }
 
-fn held_in(root: &Path, tree: &Path) -> l7r_text::builder_pool::Tree {
+fn held_in(root: &Path, tree: &Path) -> karo_text::builder_pool::Tree {
     pool_of(root).into_iter().find(|t| t.tree == tree).unwrap()
 }
 
@@ -299,11 +299,11 @@ fn a_light_tree_s_step_with_no_work_frees_it_and_the_task_is_a_rust_builder_s() 
         (&json!(NOW), &json!("9001"), &json!(["T01"]))
     );
     assert!(said[0]["commit"].is_null());
-    let mut trees = l7r_text::builder_pool::read_all(&common);
+    let mut trees = karo_text::builder_pool::read_all(&common);
     let at = trees.iter_mut().find(|t| t.tree == tree).unwrap();
     at.feature = "9001".to_owned();
     at.tasks = words(&["T07"]);
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    karo_text::builder_pool::write(&common, &trees).unwrap();
     given(&common, &tree, ours, NOW).unwrap();
     assert_eq!(held_in(&root, &tree).tasks, ["T07"]);
     assert_eq!(backs(&root).len(), 1);
@@ -344,7 +344,7 @@ fn a_step_cut_at_any_point_is_finished_by_the_next_pass() {
             &p,
             &held,
             &start,
-            (l7r_queue::builder_queue::light::BACK, "light", "m"),
+            (karo_queue::builder_queue::light::BACK, "light", "m"),
             &e,
         );
         assert!(kept.is_ok());

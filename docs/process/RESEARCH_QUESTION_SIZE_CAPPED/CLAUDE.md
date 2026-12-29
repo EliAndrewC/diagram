@@ -5,7 +5,7 @@ A question of the research record holds at most 20,000 bytes of prose, and one t
 - `joins_point`: the parts link to each other and say what the other is about; neither tells the other's evidence again. A split that would leave
   a finding without what it needs to be understood is not made.
 
-**Refused** by `l7r-gate check question-size`:
+**Refused** by `karo-gate check question-size`:
 
 - `prose_capped`: a question page over 20,000 bytes (a GUESS, near the 90th percentile of 288 questions on 2026-09-26). Its HTML
   comments count; its notes and originals files do not. `make quick` asks it of the questions a change touched, `make static` of every

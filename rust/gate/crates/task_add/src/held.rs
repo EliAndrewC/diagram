@@ -13,9 +13,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
-use l7r_gate_task_tree::told::{self, Told};
-use l7r_os::spawn::answering;
+use karo_gate_core::ci::fixtures::{git, scratch};
+use karo_gate_task_tree::told::{self, Told};
+use karo_os::spawn::answering;
 
 use crate::tests::{quiet_census, written};
 
@@ -24,7 +24,7 @@ pub type Does = dyn Fn(&Path, &str) -> (i32, String);
 
 // What `make -n quick` lists for the fixture's Makefile (`task_add::tests::QUICK_MAKEFILE`): its three checks, then the two lines a
 // filing never runs.
-pub const LISTED: &str = "sh early.sh\nsh lint.sh \\\n  specs/open/features/9001-x/tasks.md\ntouch ruffed # python3 -m ruff check l7r/\nprintf 'clean\\n' > printed\ntouch stamped # state write green-local quick\n";
+pub const LISTED: &str = "sh early.sh\nsh lint.sh \\\n  specs/open/features/9001-x/tasks.md\ntouch ruffed # python3 -m ruff check karo/\nprintf 'clean\\n' > printed\ntouch stamped # state write green-local quick\n";
 
 #[derive(Default)]
 struct Programs {
@@ -62,14 +62,14 @@ pub fn described() {
     listing(LISTED);
     does("sh early.sh", |at, _| {
         if at.join("early-red").exists() {
-            return (1, "l7r/a.py:3:1: F401 unused import\n".to_owned());
+            return (1, "karo/a.py:3:1: F401 unused import\n".to_owned());
         }
         (0, String::new())
     });
     does("sh lint.sh specs/open/features/9001-x/tasks.md", |at, _| {
         lint(at)
     });
-    does("touch ruffed # python3 -m ruff check l7r/", |at, _| {
+    does("touch ruffed # python3 -m ruff check karo/", |at, _| {
         std::fs::write(at.join("ruffed"), "").unwrap();
         (0, String::new())
     });

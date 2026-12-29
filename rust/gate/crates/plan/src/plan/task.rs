@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_records::features::lookup;
+use karo_records::features::lookup;
 use serde_json::Value;
 
 use super::history::History;
@@ -30,13 +30,13 @@ fn review_of(dir: &Path) -> Value {
 // another worktree's) when it names this feature and its box is open, else the first open task of `.tooling/feature.json`'s feature.
 pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     let parsed: Value =
-        serde_json::from_str(&read(&l7r_os::tooling_home::pointer(root))).unwrap_or(Value::Null);
+        serde_json::from_str(&read(&karo_os::tooling_home::pointer(root))).unwrap_or(Value::Null);
     let named = parsed["feature_directory"].as_str().unwrap_or("");
     let dir = root.join(lookup::pointed(root, named));
-    if named.is_empty() || !l7r_records::features::spec_dir::has_tasks(&dir) {
+    if named.is_empty() || !karo_records::features::spec_dir::has_tasks(&dir) {
         return (None, String::new());
     }
-    let mark: Value = l7r_records::features::marks::of_tree(root).unwrap_or(Value::Null);
+    let mark: Value = karo_records::features::marks::of_tree(root).unwrap_or(Value::Null);
     let tasks = read(&dir.join("tasks.md"));
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     if let Some(task) = mark["task"]
@@ -86,7 +86,7 @@ pub(super) fn decision_refusal(root: &Path) -> String {
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-// Why a builder of `task` may not stop yet (`l7r-gate plan decided <root> <feature> <task>`, the builder-stop guard's question), or "": its
+// Why a builder of `task` may not stop yet (`karo-gate plan decided <root> <feature> <task>`, the builder-stop guard's question), or "": its
 // section carries no current CLEAR verdict - the three ways [`decision_refusal`] reads one, the blocks judged for that task alone
 // ([`owed_for`]) - or a found-and-left deferral in it names no filed open task (the decide lint's deferral findings, read again at the
 // stop, so a section decided under `DEFER_FORM_OK` is held until its deferral is filed). A feature or task with no section passes: nothing
@@ -135,7 +135,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
 
 // The feature's ticked tasks. A task archived in tasks-done.md is ticked too, so its section may still move after it.
 fn ticked(dir: &Path) -> BTreeSet<String> {
-    let tasks = l7r_records::features::tasks::all_text(dir).unwrap_or_default();
+    let tasks = karo_records::features::tasks::all_text(dir).unwrap_or_default();
     re(r"(?m)^- \[[xX]\] ([ST]\d+[a-z]?)\b")
         .captures_iter(&tasks)
         .map_while(Result::ok)
@@ -166,7 +166,7 @@ pub(super) fn heading_ids(heading: &str) -> Vec<String> {
 // Found in the plan's own files, where [`take`] looks for them: in the whole plan the last of them is followed by the open tasks' files, and
 // so ends in a line end its file does not hold.
 fn archivable(dir: &Path) -> Vec<String> {
-    let head = l7r_base::held::read(&dir.join("plan.md")).unwrap_or_default();
+    let head = karo_base::held::read(&dir.join("plan.md")).unwrap_or_default();
     let text = super::once::own_plan(dir, &head);
     let done = ticked(dir);
     let mut sections: Vec<String> = Vec::new();
@@ -283,7 +283,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     let mut moved: Vec<(String, Vec<String>)> = Vec::new();
     // each file a section may stand in, plan.md and its rolled-over parts, edited where the section stands: the sections were found in the
     // whole plan, and a part's are taken from the part
-    for file in l7r_records::features::archive::plan_parts::files(dir) {
+    for file in karo_records::features::archive::plan_parts::files(dir) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let (out, here) = take(&text, &sections, &open_bundle, &day);
         // a file that cannot be written keeps its sections: counted as moved, they would be found again at each pass, with no end
@@ -294,7 +294,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     if moved.is_empty() {
         return Vec::new();
     }
-    let _ = l7r_records::features::archive::plan_parts::tidy(dir);
+    let _ = karo_records::features::archive::plan_parts::tidy(dir);
     let done = dir.join("plan-done.md");
     let head = if done.is_file() {
         String::new()
@@ -361,7 +361,7 @@ fn pieces_of(split: &fancy_regex::Regex, sec: &str) -> Vec<String> {
 }
 
 fn show(root: &Path, reference: &str, path: &str) -> Option<Vec<u8>> {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -407,7 +407,7 @@ pub(super) fn range_base(root: &Path, range: &str) -> Option<String> {
 fn has_ticked(tasks: &str) -> bool {
     tasks.lines().any(|l| {
         (l.starts_with("- [x] ") || l.starts_with("- [X] "))
-            && !l7r_records::features::withdrawn_box(l)
+            && !karo_records::features::withdrawn_box(l)
     })
 }
 
@@ -464,7 +464,7 @@ fn held_row(root: &Path, base: Option<&str>, reference: &str, feature: &str) -> 
         now
     };
     let number = if home {
-        l7r_text::names::STANDALONE
+        karo_text::names::STANDALONE
     } else {
         let name = lookup::read(feature).map_or("", |r| r.unit.name());
         name.split('-').next().unwrap_or_default()
@@ -477,12 +477,12 @@ fn held_row(root: &Path, base: Option<&str>, reference: &str, feature: &str) -> 
     scope.procedures = super::procedure::replacing(root, &now.tasks, number);
     // a task the task map at the reference moves out (`make task-move`) took its section to its successor, whose own review answers for it:
     // no block of it is this feature's push's
-    let map = show(root, reference, l7r_records::features::moved::MAP).unwrap_or_default();
+    let map = show(root, reference, karo_records::features::moved::MAP).unwrap_or_default();
     let moves =
-        l7r_records::features::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
+        karo_records::features::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
     scope
         .tasks
-        .retain(|t| l7r_records::features::moved::moved_in(&moves, number, t).is_none());
+        .retain(|t| karo_records::features::moved::moved_in(&moves, number, t).is_none());
     // the whole plan at the reference, its rolled-over parts too; None where it has no plan.md
     let plan = (home || show(root, reference, &format!("{feature}/plan.md")).is_some())
         .then_some(now.plan.as_bytes());
@@ -541,7 +541,7 @@ fn both(held: Option<Held>, moved: Option<Held>) -> Option<Held> {
 // for a message that names where it goes.
 #[must_use]
 pub fn feature_home(root: &Path, name: &str) -> String {
-    l7r_records::features::spec_dir::rel(root, name)
+    karo_records::features::spec_dir::rel(root, name)
 }
 
 // The path from its tree's root of feature directory `d`, in either layout; nothing is read.

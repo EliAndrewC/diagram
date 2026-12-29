@@ -51,8 +51,8 @@ fn a_bundle_no_agent_was_sent_on_is_no_run() {
     let got = refused(&verdict(&root, "20261202T000000Z", "X_Y", 1, &found));
     assert!(sole(&got, "does not pass"), "{got:?}");
     // a close-out's saved reply naming the newer bundle makes it the newest, whatever words stand before its BUNDLE line
-    let newer = root.join(".git/l7r-process-format/20261203T000000Z/X_Y.md");
-    let saved = root.join(".git/l7r-close-out");
+    let newer = root.join(".git/karo-process-format/20261203T000000Z/X_Y.md");
+    let saved = root.join(".git/karo-close-out");
     std::fs::create_dir_all(&saved).unwrap();
     let reply = format!("Judged.\nBUNDLE: {}\n", newer.display());
     std::fs::write(saved.join("490-T92-format3.md"), reply).unwrap();
@@ -117,7 +117,7 @@ fn an_agent_file_older_than_every_bundle_with_no_verdict_is_not_opened() {
         &older,
     );
     let runs_with_it_written = |utc: &str| {
-        let at = std::time::Duration::from_secs_f64(l7r_os::iso::epoch(utc));
+        let at = std::time::Duration::from_secs_f64(karo_os::iso::epoch(utc));
         let file = std::fs::File::options().write(true).open(&meta).unwrap();
         file.set_modified(std::time::UNIX_EPOCH + at).unwrap();
         Runs::read(&common, &projects, "X_Y", "").all

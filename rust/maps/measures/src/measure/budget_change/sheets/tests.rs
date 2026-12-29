@@ -1,6 +1,6 @@
 // A building-map stage's budget per pool sheet: its first, raise, change and accept, and its counts compared per sheet.
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 
 use super::super::tests::{put, run, table, tree};
 
@@ -24,7 +24,7 @@ const POOL: &str = "# d
 const D: &str = "specs/y/derivations/placer.md";
 const V: &str = "specs/y/derivations/placer.verdict-1.txt";
 
-fn pool_tree(name: &str) -> l7r_gate_core::checks::TempDir {
+fn pool_tree(name: &str) -> karo_gate_core::checks::TempDir {
     let d = scratch(name);
     tree(&d);
     put(&d, D, POOL.as_bytes());

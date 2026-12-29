@@ -1,7 +1,7 @@
 // The tick, the starts and the wording-only check: see `Cargo.toml`.
 
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 pub mod own_split;
 mod plan_hold;
 pub mod project;
@@ -11,9 +11,9 @@ pub mod task_unstart;
 pub mod tick;
 pub mod wording;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::open_tasks;
-use l7r_gate_task_base::{
+use karo_gate_core::Reply;
+use karo_gate_task_base::open_tasks;
+use karo_gate_task_base::{
     common_text, git, git_out, now_secs, raised, re, read_strict, reply, toplevel_or_dot, utc_text,
     write_file,
 };
@@ -22,4 +22,4 @@ mod ask;
 #[cfg(test)]
 mod e2e;
 #[cfg(test)]
-use l7r_gate_task_base::testkit as tests;
+use karo_gate_task_base::testkit as tests;

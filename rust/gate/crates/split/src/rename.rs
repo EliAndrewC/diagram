@@ -10,8 +10,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_tree::checks::git_z;
+use karo_gate_core::Reply;
+use karo_gate_tree::checks::git_z;
 use serde_json::Value;
 
 use crate::sides::{Lists, Side, DIR};

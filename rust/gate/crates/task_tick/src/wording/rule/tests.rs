@@ -1,6 +1,6 @@
 // A process change that owes no plan review, at its hand-in and its tick.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::super::{hand_in_refusal, refusal};
 use crate::tests::{held_repo, root_of};
@@ -21,7 +21,7 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
     // every rule judged, whatever the task is numbered
     let set =
         "{\"review-tier\": {\"state\": \"builder\"}, \"rule-judged-one-in\": {\"state\": \"1\"}}";
-    l7r_os::testkit::knobs::write(&root, set);
+    karo_os::testkit::knobs::write(&root, set);
     task_files(
         &d,
         "# Tasks\n\n- [ ] T01 [kind: local/tooling] [rule: changes A.one] x\n",

@@ -1,7 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 // A RUN-LIST BUILDER THAT STOPPED BEFORE BUILDING, TOO EARLY: its report's STATE says `stopped before building` for any reason
 // but `already built`, which is a withdrawal with its box ticked. Briefed again at once, the task would only stop another builder
-// for the same reason. So the runner logs one [`l7r_queue::builder_queue::policy::early::EARLY`] move, does not brief the task
+// for the same reason. So the runner logs one [`karo_queue::builder_queue::policy::early::EARLY`] move, does not brief the task
 // again in its held tree (`super::resume`), and the ranking passes it over, saying why, until that reason can have changed (the
 // queue crate's `policy::early`).
 //
@@ -18,7 +18,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_queue::builder_queue::policy::early::{reads, AND, BUILT, EARLY, READS};
+use karo_queue::builder_queue::policy::early::{reads, AND, BUILT, EARLY, READS};
 
 use crate::{log, moves};
 
@@ -38,10 +38,10 @@ pub fn held(common: &Path, name: &str, text: Option<&str>) -> bool {
     let Some(mut mv) = of(name, text) else {
         return false;
     };
-    if let Some(r) = reads(&l7r_lane_facts::knobs::clone_of(common), name) {
+    if let Some(r) = reads(&karo_lane_facts::knobs::clone_of(common), name) {
         mv[READS] = json!(r);
     }
-    let written = l7r_gate_core::record::repo::utc_now();
+    let written = karo_gate_core::record::repo::utc_now();
     log::append(common, &written, moves::MOVE, &mv).is_ok()
 }
 
@@ -115,14 +115,14 @@ fn until(lower: &str) -> Option<String> {
     let t = [joined.as_str(), words.first().copied().unwrap_or_default()]
         .into_iter()
         .map(str::to_uppercase)
-        .filter(|w| l7r_os::iso::moment(w).is_some_and(|(_, zone)| zone.is_some()))
-        .find_map(|w| l7r_os::iso::parse(&w))?;
+        .filter(|w| karo_os::iso::moment(w).is_some_and(|(_, zone)| zone.is_some()))
+        .find_map(|w| karo_os::iso::parse(&w))?;
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
         reason = "a time past the epoch, in whole seconds"
     )]
-    Some(l7r_os::iso::utc(t as u64))
+    Some(karo_os::iso::utc(t as u64))
 }
 
 // What the STATE `state` of a builder of task `name` waits for by name: the tasks and lane repairs between an `until` and its `land` or
@@ -132,7 +132,7 @@ fn after(name: &str, state: &str) -> Vec<String> {
     let own = name
         .split_whitespace()
         .next()
-        .filter(|f| l7r_text::names::is_key(f) && *f != l7r_text::names::STANDALONE);
+        .filter(|f| karo_text::names::is_key(f) && *f != karo_text::names::STANDALONE);
     let words: Vec<&str> = state
         .split_whitespace()
         .map(|w| w.trim_end_matches([',', ';', ')', '.']))
@@ -162,16 +162,16 @@ fn listed<'a>(mut feature: Option<&'a str>, words: &[&'a str]) -> Option<Vec<Str
         if *w == "and" {
             continue;
         }
-        if l7r_text::names::is_key(w) {
+        if karo_text::names::is_key(w) {
             feature = Some(*w);
         } else if numbered(w, 'S') {
-            out.push(format!("{} {w}", l7r_text::names::STANDALONE));
+            out.push(format!("{} {w}", karo_text::names::STANDALONE));
         } else if numbered(w, 'r') {
             out.push((*w).to_owned());
         } else {
             let own = w.strip_prefix('F').and_then(|r| r.split_once('.'));
             let (f, t) = own.or_else(|| Some((feature?, *w)))?;
-            if !(l7r_text::names::is_key(f) && numbered(t, 'T')) {
+            if !(karo_text::names::is_key(f) && numbered(t, 'T')) {
                 return None;
             }
             feature = Some(f);

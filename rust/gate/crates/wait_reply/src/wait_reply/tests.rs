@@ -102,7 +102,7 @@ fn spec_amend_and_the_tier_review_reply_by_their_own_lines_and_a_streamed_messag
 
 #[test]
 fn the_reply_is_saved_whole_once_it_comes_and_owed_with_the_command_again_until_then() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply");
+    let dir = karo_gate_core::ci::fixtures::scratch("wait-reply");
     let out = dir.path().join("agent.output");
     let reply = dir.path().join("deep/round-1.md");
     let zero = Duration::ZERO;
@@ -150,7 +150,7 @@ fn the_reply_is_saved_whole_once_it_comes_and_owed_with_the_command_again_until_
 
 #[test]
 fn the_command_line_names_the_form_and_refuses_an_unknown_one() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-cli");
+    let dir = karo_gate_core::ci::fixtures::scratch("wait-reply-cli");
     let out = dir.path().join("a.output");
     std::fs::write(&out, transcript(AMENDED)).unwrap();
     let reply = dir.path().join("r.md");
@@ -221,7 +221,7 @@ fn a_reviewer_finishes_its_verdict_in_its_own_turn() {
 // Asserts SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped.
 #[test]
 fn a_resumed_agents_earlier_reply_is_owed_until_a_new_one_follows_it() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-resumed");
+    let dir = karo_gate_core::ci::fixtures::scratch("wait-reply-resumed");
     let out = dir.path().join("agent.output");
     let prior = dir.path().join("r1-amend.md");
     let reply = dir.path().join("r2-amend.md");
@@ -308,7 +308,7 @@ fn spec_cycle_resumes_its_round_one_spec_amend_and_says_its_fallback() {
 // which often runs on well after the reply has come. `FORM=plan-review` ends the wait as soon as the verdict line is read.
 #[test]
 fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-plan-review");
+    let dir = karo_gate_core::ci::fixtures::scratch("wait-reply-plan-review");
     let out = dir.path().join("review.output");
     let reply = dir.path().join("477-t407-review.md");
     let args = [

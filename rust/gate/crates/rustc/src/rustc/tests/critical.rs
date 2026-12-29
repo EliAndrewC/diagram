@@ -11,7 +11,7 @@ use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::critical;
 use crate::rustc::slot::{around, around_small, take, Hold, Slots, SMALL};
-use l7r_os::tempdir::Held;
+use karo_os::tempdir::Held;
 
 fn args() -> Vec<String> {
     ["test", "--no-run"].map(str::to_owned).to_vec()
@@ -140,7 +140,7 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
     assert_eq!(Slots::critical(&|_| None, &home).count, 0);
     let no_wide = |k: &str| match k {
         critical::MARK => Some("1".to_owned()),
-        "L7R_BUILD_SLOTS" => Some("0".to_owned()),
+        "KARO_BUILD_SLOTS" => Some("0".to_owned()),
         _ => None,
     };
     assert_eq!(Slots::critical(&no_wide, &home).count, 0);

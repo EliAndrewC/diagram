@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::take_unread;
-use l7r_queue::builder_queue::policy::early::EARLY;
+use karo_lane::lane_wake::take_unread;
+use karo_queue::builder_queue::policy::early::EARLY;
 use serde_json::{json, Value};
 
 use super::super::tests::moves_named;
@@ -62,21 +62,21 @@ fn end(
     back: Option<&str>,
 ) -> (Vec<String>, usize, Vec<Value>) {
     let (t, common) = repo(tag);
-    let at = common.join("l7r-reports/standalone-S9.md");
+    let at = common.join("karo-reports/standalone-S9.md");
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(&at, report).unwrap();
     let mv = json!({"move": DISPATCHED, "task": "standalone S9", "run": "u", "pid": 4242, "agent_log": "/a/9.log", FIELD: tree, "marker": "run-x", "report": at});
     log::append(&common, SENT, moves::MOVE, &mv).unwrap();
     if let Some(utc) = back {
         let line = json!({"utc": utc, "event": BACK, "tree": tree, "feature": "standalone", "tasks": ["S9"]});
-        l7r_gate_task_tree::builder_tree::log_in(&common, &line);
+        karo_gate_task_tree::builder_tree::log_in(&common, &line);
     }
     let sh = t.path().join("shell");
-    l7r_gate_core::write_executable(&sh, &format!("#!/bin/sh\n{shell}\n"));
+    karo_gate_core::write_executable(&sh, &format!("#!/bin/sh\n{shell}\n"));
     let env = |k: &str| (k == SHELL).then(|| sh.to_string_lossy().into_owned());
     assert!(!ended(&common, &env, NOW, Path::new("/no/proc")).is_empty());
     let pool =
-        l7r_lane::lane_log::lines_with(&common.join(l7r_text::names::POOL_LOG), &["light-back"]);
+        karo_lane::lane_log::lines_with(&common.join(karo_text::names::POOL_LOG), &["light-back"]);
     (
         take_unread(&common),
         moves_named(&common, EARLY).len(),
@@ -169,11 +169,11 @@ fn a_light_task_turned_back_wakes_nobody() {
 fn a_fix_up_its_light_builder_gives_back_is_briefed_again() {
     let (t, common) = repo("s1785-fixup");
     let base = git(t.path(), &["rev-parse", "HEAD"]);
-    let at_ref = "refs/l7r/batch/lane-9";
+    let at_ref = "refs/karo/batch/lane-9";
     git(t.path(), &["update-ref", at_ref, &base]);
     let env = crate::dispatch::tests::no_env;
     let at = "2026-12-14T04:00:00Z";
-    let e = l7r_lane::lane_log::write::Entry {
+    let e = karo_lane::lane_log::write::Entry {
         feature: "468-landing-lane-pipeline".to_owned(),
         tasks: vec!["T5".to_owned()],
         kind: "fixup".to_owned(),
@@ -183,7 +183,7 @@ fn a_fix_up_its_light_builder_gives_back_is_briefed_again() {
         units: Vec::new(),
         attempt: "a.log".to_owned(),
     };
-    let id = l7r_lane::lane_log::write::file(&common, at, &e).unwrap();
+    let id = karo_lane::lane_log::write::file(&common, at, &e).unwrap();
     for (event, f) in [
         ("batch", json!({"batch": "lane-9"})),
         (
@@ -201,7 +201,7 @@ fn a_fix_up_its_light_builder_gives_back_is_briefed_again() {
     ] {
         log::append(&common, at, event, &f).unwrap();
     }
-    let report = common.join(format!("l7r-reports/468-T5-{id}.md"));
+    let report = common.join(format!("karo-reports/468-T5-{id}.md"));
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     let step = "STATE: x\nFOR THE SESSION: RUNNER: a Rust builder takes it\n";
     std::fs::write(&report, step).unwrap();

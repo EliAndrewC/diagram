@@ -6,9 +6,9 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_os::listed::by_name;
-use l7r_project::listed::MEASURES;
-use l7r_text::layout::{Layout, Shape, CLONES, WORKTREES};
+use karo_os::listed::by_name;
+use karo_project::listed::MEASURES;
+use karo_text::layout::{Layout, Shape, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
 use super::fair;
@@ -23,11 +23,11 @@ const SNAP_SUFFIXES: [&str; 5] = [".json", ".svg", ".png", ".html", ".notes.md"]
 const DISPATCH_END: &str = "as your last act, and quote the line it prints.";
 
 static OMIT_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^omitClaudeMd:.*\n?"));
-// A tree a recorded run names: a session clone, `/diagram/.clones/<name>`, or a worktree, `/diagram/.worktrees/<role>`. The recorded text
-// names the real machine's paths, so `/diagram` stays literal.
+// A tree a recorded run names: a session clone, `/karo/.clones/<name>`, or a worktree, `/karo/.worktrees/<role>`. The recorded text
+// names the real machine's paths, so `/karo` stays literal.
 static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
     compiled(&format!(
-        r"/diagram/({}|{})/([\w-]+)",
+        r"/karo/({}|{})/([\w-]+)",
         fancy_regex::escape(CLONES),
         fancy_regex::escape(WORKTREES)
     ))
@@ -36,21 +36,21 @@ static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
 static SNAPSHOT_UNIT: LazyLock<Regex> = LazyLock::new(|| compiled(&snapshot_of(r"([\w.-]+)")));
 static CHECKOUT: LazyLock<Regex> =
     LazyLock::new(|| compiled(&format!(r"{}(?!/\.git/)", any_tree())));
-// A dispatch recorded before 2026-12-25 names the map data under `l7r/`.
+// A dispatch recorded before 2026-12-25 names the map data under `karo/`.
 static MIRROR: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        r"(?<![\w.-])/diagram(?=/(?:\.claude|specs|scripts|docs|research|l7r|map-data|pool|tests|dev)\b)",
+        r"(?<![\w.-])/karo(?=/(?:\.claude|specs|scripts|docs|research|karo|map-data|pool|tests|dev)\b)",
     )
 });
 // Every root in a dispatch that the case's own clone stands in for: a session clone, a worktree, and the main checkout where its git
 // directory follows.
 static ANY_CLONE: LazyLock<Regex> =
-    LazyLock::new(|| compiled(&format!(r"{}|/diagram(?=/\.git/)", any_tree())));
+    LazyLock::new(|| compiled(&format!(r"{}|/karo(?=/\.git/)", any_tree())));
 
-// The pattern of a session clone, `/diagram/.clones/<name>`, or a worktree, `/diagram/.worktrees/<role>`.
+// The pattern of a session clone, `/karo/.clones/<name>`, or a worktree, `/karo/.worktrees/<role>`.
 fn any_tree() -> String {
     format!(
-        r"/diagram/(?:{}|{})/[\w-]+",
+        r"/karo/(?:{}|{})/[\w-]+",
         fancy_regex::escape(CLONES),
         fancy_regex::escape(WORKTREES)
     )
@@ -59,7 +59,7 @@ fn any_tree() -> String {
 // The pattern of `unit`'s review snapshot (`unit` a regex), in a session clone's git directory or the main checkout's.
 fn snapshot_of(unit: &str) -> String {
     format!(
-        r"/diagram/(?:{}/[\w-]+/)?\.git/review-snapshot/{unit}",
+        r"/karo/(?:{}/[\w-]+/)?\.git/review-snapshot/{unit}",
         fancy_regex::escape(CLONES)
     )
 }
@@ -167,7 +167,7 @@ pub fn must_git(root: &Path, args: &[&str]) -> Result<String, String> {
 
 // A case's own checkout, `<out>/<out's name>-<8 hex of its path>`, and with `side` `-main` the one of main at the time.
 //
-// The name has to be the case's own, since `scripts/gates/l7r-gate.sh` names a tree's build target by the tree's basename: checkouts of
+// The name has to be the case's own, since `scripts/gates/karo-gate.sh` names a tree's build target by the tree's basename: checkouts of
 // one name share a cargo lock and a tool binary, which skews the timings of a trial's arms. The path's digest tells apart two arms of one
 // name under two trials (`A/d1-opus`, `B/d1-opus`). The price is that each arm's first gate call builds its own tool cold.
 //
@@ -177,7 +177,7 @@ pub fn must_git(root: &Path, args: &[&str]) -> Result<String, String> {
 pub fn arm_checkout(out: &Path, side: &str) -> PathBuf {
     let full = std::fs::canonicalize(out).unwrap_or_default();
     let name = full.file_name().unwrap_or_default().to_string_lossy();
-    let id = &l7r_base::sha256::hex(text_path(&full).as_bytes())[..8];
+    let id = &karo_base::sha256::hex(text_path(&full).as_bytes())[..8];
     out.join(format!("{name}-{id}{side}"))
 }
 
@@ -677,8 +677,8 @@ impl Trial {
         }
         // The recorded run was dispatched on a green gate. A case's own clone has no gate record, and the reviewer's contract stops on a
         // red `make review-paired-gate`, so the stamp is written, in the case's clone alone.
-        let _ = l7r_os::kept_build::start(&tree)
-            .args(["stamp", "--write", "diagram"])
+        let _ = karo_os::kept_build::start(&tree)
+            .args(["stamp", "--write", "karo"])
             .current_dir(&tree)
             .output();
         Ok((shown, code))

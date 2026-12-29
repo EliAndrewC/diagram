@@ -143,8 +143,8 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
     );
     put(
         &r,
-        ".git/l7r-events/900-x.jsonl",
-        &(std::fs::read_to_string(r.join(".git/l7r-events/900-x.jsonl")).unwrap()
+        ".git/karo-events/900-x.jsonl",
+        &(std::fs::read_to_string(r.join(".git/karo-events/900-x.jsonl")).unwrap()
             + "not json\n[1]\n"),
     );
     let st = state(&r, None);
@@ -260,7 +260,7 @@ fn the_hold_names_what_the_checkpoint_owes() {
         ".git/feature-clock.json",
         r#"{"900-x": {"checkpoint_trigger": "hour:900-x@2"}}"#,
     );
-    assert!(hold(&r, None).contains("(/tmp/l7r-check/step-back-900-x-2/MANIFEST.md)"));
+    assert!(hold(&r, None).contains("(/tmp/karo-check/step-back-900-x-2/MANIFEST.md)"));
 }
 
 // The units the last checkpoint owed hold until each is answered or dispatched. A test of its own because its holds together are slow.
@@ -489,7 +489,7 @@ fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
 // `root`'s target holding a gate binary that prints `said` for any question, written by a child shell so no file of this test's
 // process is open for writing when another test's child starts (ETXTBSY); the root read with that target.
 fn built(root: &Path, said: &str) -> Rooted {
-    built_as(root, "l7r-gate", said)
+    built_as(root, "karo-gate", said)
 }
 
 // [`built`], the binary named `name`.
@@ -508,7 +508,7 @@ fn built_as(root: &Path, name: &str, said: &str) -> Rooted {
         .status()
         .unwrap();
     assert!(wrote.success());
-    Rooted::with(root, &[("L7R_GATE_TARGET", &target.to_string_lossy())])
+    Rooted::with(root, &[("KARO_GATE_TARGET", &target.to_string_lossy())])
 }
 
 // The judged tree's own build is asked: with the switch not at the path this build reads, the tree's own gate says the step-back is
@@ -528,22 +528,22 @@ fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
     assert!(said, "{got}");
     let none = Rooted::with(
         &*r,
-        &[("L7R_GATE_TARGET", &r.join("absent").to_string_lossy())],
+        &[("KARO_GATE_TARGET", &r.join("absent").to_string_lossy())],
     );
     assert!(super::due(&none, "Bash", "", now(), &stub(&r)).contains("is missing"));
 }
 
-// A tree may have built only `l7r-gate-reviews` for this verb, so that program is asked where the tree has no `l7r-gate`, and before an
+// A tree may have built only `karo-gate-reviews` for this verb, so that program is asked where the tree has no `karo-gate`, and before an
 // older one.
 // Asserts SESSION_STEPS_BACK_HOURLY.switch_suspends.
 #[test]
 fn the_judged_trees_reviews_program_is_asked() {
     let r = bare("due-own-program");
-    let own = built_as(&r, "l7r-gate-reviews", r#"{"suspended": true}"#);
+    let own = built_as(&r, "karo-gate-reviews", r#"{"suspended": true}"#);
     assert!(own_build_suspends(&own));
     let both = built(&r, r#"{"suspended": false}"#);
     let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1);
-    let gate = std::fs::File::open(r.join("target/tool/l7r-gate")).unwrap();
+    let gate = std::fs::File::open(r.join("target/tool/karo-gate")).unwrap();
     gate.set_modified(old).unwrap();
     assert!(own_build_suspends(&both));
 }
@@ -557,10 +557,10 @@ fn this_build_is_not_asked_as_the_trees_own() {
     std::fs::create_dir_all(target.join("tool")).unwrap();
     std::os::unix::fs::symlink(
         std::env::current_exe().unwrap(),
-        target.join("tool/l7r-gate"),
+        target.join("tool/karo-gate"),
     )
     .unwrap();
-    let me = Rooted::with(&*r, &[("L7R_GATE_TARGET", &target.to_string_lossy())]);
+    let me = Rooted::with(&*r, &[("KARO_GATE_TARGET", &target.to_string_lossy())]);
     assert!(!own_build_suspends(&me));
 }
 

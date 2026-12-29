@@ -19,7 +19,7 @@ fn a_sweep_fills_every_place_from_one_ranking_less_what_it_took() {
         (names(&r.work), r)
     };
     let at = |b: &str| clone.join(b).to_string_lossy().into_owned();
-    let take = |taken: &[Tree]| l7r_text::builder_pool::write(&common, taken).unwrap();
+    let take = |taken: &[Tree]| karo_text::builder_pool::write(&common, taken).unwrap();
     take(&[tree(&at("b0"), "", &[]), tree(&at("b1"), "", &[])]);
     let sweep = Sweep::begin();
     let (first, _) = ask();
@@ -108,10 +108,10 @@ fn work_filed_held_put_first_or_owed_during_a_sweep_is_ranked_at_the_next_pick()
     assert_eq!(rankings(), 5, "a start");
     // the world's lane log holds its eject line
     let entry = r#"{"repair": "r1", "feature": "462-efficiency-backlog", "tasks": ["T5"], "kind": "fix", "batch": "462-1", "why": "unplaced", "units": [], "attempt": "a.log"}"#;
-    std::fs::write(common.join("l7r-lane/repairs.jsonl"), format!("{entry}\n")).unwrap();
+    std::fs::write(common.join("karo-lane/repairs.jsonl"), format!("{entry}\n")).unwrap();
     assert_eq!((rankings(), rankings()), (6, 6), "a repair");
     let at = clone.join("b0").to_string_lossy().into_owned();
-    l7r_text::builder_pool::write(&common, &[tree(&at, "462", &["T5"])]).unwrap();
+    karo_text::builder_pool::write(&common, &[tree(&at, "462", &["T5"])]).unwrap();
     assert_eq!(rankings(), 6, "the repair taken");
 }
 
@@ -132,7 +132,7 @@ fn a_task_held_off_during_a_sweep_is_no_later_pick_of_it() {
     assert!(has());
     let now = "2026-12-26T14:11:51Z";
     let mv = serde_json::json!({"move": super::super::early::EARLY, "task": "462 T3", "why": "too early", "until": "2999-01-01T00:00:00Z"});
-    l7r_lane::lane_log::write::append(&common, now, "move", &mv).unwrap();
+    karo_lane::lane_log::write::append(&common, now, "move", &mv).unwrap();
     assert!(!has(), "held off");
     let lifted = super::super::early::clear(&common, &clone, &["462 T3".to_owned()], now);
     assert_eq!(lifted, ["462 T3"]);

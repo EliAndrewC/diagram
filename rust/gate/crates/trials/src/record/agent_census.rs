@@ -30,7 +30,7 @@ const BUILTIN: [&str; 7] = [
     "claude-code-guide",
     "statusline-setup",
 ];
-const USAGE: &str = "usage: l7r-gate measure agent-census [--root DIR] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json FILE] [--record FILE]\n";
+const USAGE: &str = "usage: karo-gate measure agent-census [--root DIR] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--json FILE] [--record FILE]\n";
 
 // How often each name was seen, in the order the names first appeared.
 type Counts = Vec<(String, i64)>;
@@ -91,14 +91,14 @@ fn read_run(transcript: &Path) -> (Value, Value) {
     (meta, fold_usage(&records))
 }
 
-// Every subagent transcript of this repository's sessions: those of `/diagram` and of the trees under it, whose project folders are named
+// Every subagent transcript of this repository's sessions: those of `/karo` and of the trees under it, whose project folders are named
 // for their paths.
 fn transcripts(root: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for project in children(root) {
         if !project
             .file_name()
-            .is_some_and(|n| n == "-diagram" || n.to_string_lossy().starts_with("-diagram-"))
+            .is_some_and(|n| n == "-karo" || n.to_string_lossy().starts_with("-karo-"))
         {
             continue;
         }
@@ -357,7 +357,7 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
             String::new()
         } else {
             format!(
-                "scripts/gates/l7r-gate.sh measure agent-census --until {} --record {}",
+                "scripts/gates/karo-gate.sh measure agent-census --until {} --record {}",
                 asked.until, asked.record
             )
         };

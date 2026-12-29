@@ -1,4 +1,4 @@
-// A scratch directory removed when it goes out of scope: `l7r-{tag}-p{pid}-{seq}` under the temp directory's [`SUBDIR`], gone on a
+// A scratch directory removed when it goes out of scope: `karo-{tag}-p{pid}-{seq}` under the temp directory's [`SUBDIR`], gone on a
 // return, a `?`, a failed assertion or a panic, since its `Drop` runs on each. Checks and tests that make a bare path of their own and
 // leave it fill `/tmp`, so `make rust-test` and `make hooks-test` run each crate or suite with its own `TMPDIR` and fail on anything
 // left in it.
@@ -30,7 +30,7 @@ pub(crate) static SWEEPS: AtomicUsize = AtomicUsize::new(0);
 // of `/tmp`: listing a `/tmp` of thousands of entries took 14 to 16 ms, listing a directory that had stayed small 0.06 ms. This module
 // never removes it, even empty: another thread's `create_dir_all` beneath it would fail unseen. A runner's leak check passes over it
 // while it is empty and names what is inside it otherwise (`rust/gate/crates/rustc/src/rustc/run.rs`, `tests/hooks/hookrun.sh`).
-pub const SUBDIR: &str = "l7r-tmp";
+pub const SUBDIR: &str = "karo-tmp";
 
 // A directory of this process, removed on drop.
 #[derive(Debug)]
@@ -40,7 +40,7 @@ pub struct TempDir {
 }
 
 impl TempDir {
-    // A new empty directory `l7r-{tag}-p{pid}-{seq}` under `std::env::temp_dir()` (which honors `TMPDIR`) joined with [`SUBDIR`].
+    // A new empty directory `karo-{tag}-p{pid}-{seq}` under `std::env::temp_dir()` (which honors `TMPDIR`) joined with [`SUBDIR`].
     //
     // The process's first call also removes every directory there of a process that is gone and that has not changed for three hours
     // ([`sweep_dead`]). That is done once, since a process may make hundreds of directories and a listing at each would be wasted time,
@@ -57,7 +57,7 @@ impl TempDir {
             sweep_dead(&parent, Path::new("/proc"), hours_ago);
         });
         let path = parent.join(format!(
-            "l7r-{tag}-p{}-{}",
+            "karo-{tag}-p{}-{}",
             std::process::id(),
             SEQ.fetch_add(1, Ordering::Relaxed)
         ));
@@ -179,7 +179,7 @@ impl AsRef<Path> for TempDir {
 }
 
 // Removes what processes that died without running their `Drop` or their signal handler ([`signals`]) left in `parent`: every
-// `l7r-{tag}-p{pid}-{seq}`, of any tag, whose pid has no `/proc` entry and which has not changed since `before`. The name is read from
+// `karo-{tag}-p{pid}-{seq}`, of any tag, whose pid has no `/proc` entry and which has not changed since `before`. The name is read from
 // its end, so a tag may hold hyphens.
 //
 // The callers pass three hours ago, since a killed process's children can still be working in its directory. Only names of the form
@@ -192,7 +192,7 @@ pub(crate) fn sweep_dead(parent: &Path, proc: &Path, before: SystemTime) {
     for entry in entries.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         let Some((pid, seq)) = name
-            .strip_prefix("l7r-")
+            .strip_prefix("karo-")
             .and_then(|r| r.rsplit_once('-'))
             .and_then(|(r, seq)| Some((r.rsplit_once("-p")?.1, seq)))
         else {
@@ -211,10 +211,10 @@ pub(crate) fn sweep_dead(parent: &Path, proc: &Path, before: SystemTime) {
 }
 
 // The name of the directory under the temp directory holding what a whole test process shares (`beside_binary`).
-pub const SHARED: &str = "l7r-test-scratch";
+pub const SHARED: &str = "karo-test-scratch";
 
 // A directory for what a whole test process shares (a fixture its tests make once, their log), which no value outlives to remove: `<temp
-// dir>/l7r-test-scratch/l7r-<name>-p<pid>-0`, emptied each time it is asked for. Under `make rust-test` the temp directory is the run's
+// dir>/karo-test-scratch/karo-<name>-p<pid>-0`, emptied each time it is asked for. Under `make rust-test` the temp directory is the run's
 // own, and the runner removes it whole when the crate's run ends; its leak check passes over this one name only for that reason. It is
 // not in the build's `deps/`, because the coverage report reads every file there as an object file.
 //
@@ -231,7 +231,7 @@ pub fn beside_binary(name: &str) -> PathBuf {
             .unwrap_or(UNIX_EPOCH);
         sweep_dead(&parent, Path::new("/proc"), hours_ago);
     });
-    let dir = parent.join(format!("l7r-{name}-p{}-0", std::process::id()));
+    let dir = parent.join(format!("karo-{name}-p{}-0", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let _ = std::fs::create_dir_all(&dir);
     dir

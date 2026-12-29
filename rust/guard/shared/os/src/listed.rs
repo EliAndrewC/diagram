@@ -1,4 +1,4 @@
-// The programs a project hands over (`l7r_project::listed`), started: each at the top of the tree it judges, with what it judges on its
+// The programs a project hands over (`karo_project::listed`), started: each at the top of the tree it judges, with what it judges on its
 // input - a tool call's event as the hook got it, or the changed files, a path a line - and its exit, output and errors its answer. What an
 // answer means is its caller's to say. One that gave none is an error, never an answer, so no caller can take it as passed.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
@@ -6,8 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_project::listed::{self, Listed};
-use l7r_text::layout::common_git_dir;
+use karo_project::listed::{self, Listed};
+use karo_text::layout::common_git_dir;
 
 use crate::kept_build::{launcher, link, tools, LAUNCHER};
 use crate::tool::{ask_command, command, hook_query, Said};
@@ -21,8 +21,8 @@ pub fn start(root: &Path, listed: &Listed, input: &str) -> Result<Said, String> 
     answered(listed, asked(root, listed, &[], input)?)
 }
 
-// Set by `scripts/hooks/l7r-guard.sh` for a suite's call of one guard (`--only`), which no hook makes.
-const SUITE: &str = "L7R_LISTED_SUITE";
+// Set by `scripts/hooks/karo-guard.sh` for a suite's call of one guard (`--only`), which no hook makes.
+const SUITE: &str = "KARO_LISTED_SUITE";
 
 // [`start`] inside a hook, where nothing is compiled or waited for: a program the gate's launcher keeps is started itself ([`kept`]), and
 // any other as a hook's query, which its launcher answers at once with the code for a program not built.
@@ -67,7 +67,7 @@ fn asking(listed: &Listed) -> (Command, Vec<&str>) {
         return (command(&program), words);
     }
     let mut kept = command(&launcher(&listed.top).to_string_lossy());
-    kept.env("L7R_PROJECT_TREE", &listed.top);
+    kept.env("KARO_PROJECT_TREE", &listed.top);
     (kept, words)
 }
 
@@ -83,32 +83,33 @@ fn direct(bin: &Path, listed: &Listed) -> Command {
     hook_query(&mut program);
     let build = std::fs::read_to_string(bin.with_extension("build.json")).unwrap_or_default();
     program
-        .env_remove("L7R_GATE_HOOK")
-        .env_remove("L7R_STEP_SPANS")
-        .env("L7R_GATE_BUILD", build.trim_end())
-        .env("L7R_GATE_TREE", &listed.top)
-        .env("L7R_GATE_STARTED", bin);
+        .env_remove("KARO_GATE_HOOK")
+        .env_remove("KARO_STEP_SPANS")
+        .env("KARO_GATE_BUILD", build.trim_end())
+        .env("KARO_GATE_TREE", &listed.top)
+        .env("KARO_GATE_STARTED", bin);
     program
 }
 
-// The program's name where its line is `scripts/gates/l7r-gate.sh project rust/<folder>/<package>`.
+// The program's name where its line is `scripts/gates/karo-gate.sh project rust/<folder>/<package>`.
 fn package(listed: &Listed) -> Option<String> {
     let words: Vec<&str> = listed.command.split_whitespace().collect();
     let [LAUNCHER, "project", folder, ..] = words[..] else {
         return None;
     };
     let folder = folder.strip_prefix("rust/")?;
-    Some(format!("l7r-{}", folder.replace(['/', '_'], "-")))
+    Some(format!("karo-{}", folder.replace(['/', '_'], "-")))
 }
 
-// The build that the gate's launcher would run for a hook's query of `listed`, where its line is `scripts/gates/l7r-gate.sh project
+// The build that the gate's launcher would run for a hook's query of `listed`, where its line is `scripts/gates/karo-gate.sh project
 // rust/<folder>/<package>` and one is kept for this repository: `tools_which` and `tools_use` of `scripts/hooks/lib/tool-source.sh` answer
 // the same. None sends the call to the launcher. WHY NOT THE LAUNCHER ALWAYS: it is paid at every tool call a guard is listed for, and took
 // 0.5 to 1.25 s where the program itself took 0.04 (5 runs each, load 42, 2026-12-28).
 fn kept(listed: &Listed) -> Option<PathBuf> {
     let name = package(listed)?;
     // a target or cargo of its own and no tools named: a suite's fixture, which the launcher answers from that target
-    if set("L7R_TOOLS_DIR").is_none() && set("L7R_GATE_TARGET").or(set("L7R_GATE_CARGO")).is_some()
+    if set("KARO_TOOLS_DIR").is_none()
+        && set("KARO_GATE_TARGET").or(set("KARO_GATE_CARGO")).is_some()
     {
         return None;
     }
@@ -147,7 +148,7 @@ fn project_place(tools: &Path, top: &Path) -> Option<PathBuf> {
 }
 
 fn set(name: &str) -> Option<String> {
-    l7r_text::env::opt(name).filter(|v| !v.is_empty())
+    karo_text::env::opt(name).filter(|v| !v.is_empty())
 }
 
 // `said`, the answer of `listed`, without its trailing newlines; an error where the launcher had no program to run.

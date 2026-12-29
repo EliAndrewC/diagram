@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_tree::delta;
+use karo_gate_tree::delta;
 
 // The path with its existing part resolved, the rest kept: a new file or package has no real path of its own.
 fn real(path: &Path) -> std::path::PathBuf {

@@ -23,7 +23,7 @@ export STALL_LEAK_AGE=1000000000000000
 # the runner's program built before anything here has an age (501 T45): `page-session` runs by the area's program in a tree that edits
 # the tools, and its build, queued 10 min for a compiler token on 2026-12-23, outlasted the wait in part 3 and the stand-ins'
 # `sleep 600`, so two checks read dead sessions. `coord` is the same program's verb and only prints its usage here
-"$HERE/../../scripts/gates/l7r-gate.sh" coord </dev/null >/dev/null 2>&1
+"$HERE/../../scripts/gates/karo-gate.sh" coord </dev/null >/dev/null 2>&1
 mkdir -p "$T/sessions" "$T/projects/p" "$T/map" "$T/state"
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS+1));
           else printf 'FAIL  %s (expected %s, got %s)\n' "$1" "$2" "$3"; FAIL=$((FAIL+1)); fi; }
@@ -60,7 +60,7 @@ session() {
 session own      interactive idle dirty %1 "2 hours ago";  screen %1 "❯ "
 session typed    interactive idle dirty %4 "2 hours ago";  screen %4 "❯ half a sentence the GM is typing"
 session disp     interactive idle dirty %2 "1 minute ago";  screen %2 "❯ "   # empty, so only the own-pane rule keeps the nudge out
-session headless interactive idle dirty -  "2 hours ago" "" "L7R_DISPATCHER=disp"
+session headless interactive idle dirty -  "2 hours ago" "" "KARO_DISPATCHER=disp"
 session parker   interactive idle dirty %3 "1 minute ago" ',"parkedJobId":"job-9"';  screen %3 "❯ "
 session bgjob    bg          idle dirty -  "2 hours ago" ',"jobId":"job-9"'
 session orphan   interactive idle lone  -  "2 hours ago"
@@ -126,9 +126,9 @@ check "...nor does a process in the Python runner's old form (feature 449 T137)"
 # the runner itself, as `page-session.sh` starts it (the gate binary's `page-session --work`, feature 449 T137), held on a `then:` step
 # that sleeps, so its argv is the queue's own
 printf '#!/bin/sh\nexec sleep 600\n' > "$T/hold.sh"; chmod +x "$T/hold.sh"
-"$HERE/../../scripts/gates/l7r-gate.sh" page-session --work "$T/lone" n '[]' "[{\"then\": \"$T/hold.sh\"}]" "$RL" </dev/null >/dev/null 2>&1 & RUNNER=$!; PIDS+=("$RUNNER")
-# the wrapper execs the binary (l7r-gate, or the area's own l7r-gate-rest where this tree edits the tools: 501 T45; after a build, where its sources moved): wait for the runner's own argv, then for its step
-for _ in $(seq 3000); do grep -qE '/l7r-gate(-[a-z]+)? page-session --work' <<< "$(tr '\0' ' ' < "/proc/$RUNNER/cmdline" 2>/dev/null)" && pgrep -P "$RUNNER" >/dev/null && break; sleep 0.1; done
+"$HERE/../../scripts/gates/karo-gate.sh" page-session --work "$T/lone" n '[]' "[{\"then\": \"$T/hold.sh\"}]" "$RL" </dev/null >/dev/null 2>&1 & RUNNER=$!; PIDS+=("$RUNNER")
+# the wrapper execs the binary (karo-gate, or the area's own karo-gate-rest where this tree edits the tools: 501 T45; after a build, where its sources moved): wait for the runner's own argv, then for its step
+for _ in $(seq 3000); do grep -qE '/karo-gate(-[a-z]+)? page-session --work' <<< "$(tr '\0' ' ' < "/proc/$RUNNER/cmdline" 2>/dev/null)" && pgrep -P "$RUNNER" >/dev/null && break; sleep 0.1; done
 check "a live runner and a current retry line: the queue's session is not a stall" no "$(has "$("$HOOK" once)" 'stalled name-orphan')"
 touch -d "30 minutes ago" "$RL"
 check "...a retry line older than its wait plus five minutes exempts nothing" yes "$(has "$("$HOOK" once)" 'stalled name-orphan')"

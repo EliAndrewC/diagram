@@ -1,6 +1,6 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 //
-// The watchdog's reads that take memory, each made by a short-lived child (`l7r-gate lane watchdog ask <what>`, [`answer`]) that prints
+// The watchdog's reads that take memory, each made by a short-lived child (`karo-gate lane watchdog ask <what>`, [`answer`]) that prints
 // what it found and ends. The watchdog lives for days, and one ranking of the open tasks reads the text of every feature's files, as the
 // status line and the stalls parse both logs: made in the watchdog itself, they took it to 317 MB each minute (2026-12-24).
 //
@@ -14,9 +14,9 @@ use std::path::Path;
 use std::process::Command;
 use std::sync::{Mutex, PoisonError};
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_log::HandIn;
-use l7r_lane::lane_wake::{heartbeat, Reading};
+use karo_gate_core::Reply;
+use karo_lane::lane_log::HandIn;
+use karo_lane::lane_wake::{heartbeat, Reading};
 use serde_json::{json, Value};
 
 use super::{find, idle, line, reply, stall, Finding};
@@ -63,7 +63,7 @@ pub type Ask<'a> = dyn Fn(&str) -> Result<Value, String> + 'a;
 pub fn child(what: &str) -> Result<Value, String> {
     let mut c = Command::new(OWN);
     c.args(["lane", "watchdog", "ask", what]);
-    printed(l7r_os::spawn::output(&mut c))
+    printed(karo_os::spawn::output(&mut c))
 }
 
 // The answer a child printed, `done` what it ended with.
@@ -189,7 +189,7 @@ impl<'a> Asked<'a> {
         Some(Finding {
             kind: KIND,
             line: format!(
-                "watchdog: a read of its own goes on failing, and what it looks for goes unsaid: {} - by hand: scripts/gates/l7r-gate.sh lane \
+                "watchdog: a read of its own goes on failing, and what it looks for goes unsaid: {} - by hand: scripts/gates/karo-gate.sh lane \
                  watchdog ask {first}",
                 each.join("; ")
             ),
@@ -300,7 +300,7 @@ pub fn answer(
     Ok(super::said(&found).into())
 }
 
-// `l7r-gate lane watchdog ask <what>`: [`answer`] printed, exit 0; its error, exit 2.
+// `karo-gate lane watchdog ask <what>`: [`answer`] printed, exit 0; its error, exit 2.
 #[must_use]
 pub fn cli(
     common: &Path,
@@ -309,7 +309,7 @@ pub fn cli(
     what: &str,
 ) -> Reply {
     // a log is parsed on several threads, and each new thread's own arena would keep what its part took
-    l7r_os::arena::cap();
+    karo_os::arena::cap();
     match answer(common, env, shown, what) {
         Ok(got) => reply(format!("{got}\n"), String::new(), 0),
         Err(e) => reply(String::new(), e, 2),

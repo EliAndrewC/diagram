@@ -4,7 +4,7 @@
 //   it (`449 T265's claims re-check`), else the feature whose task start names it, else `.tooling/feature.json`'s;
 // - its BUILDER: the agent that dispatched it, read from its prompt's `BUILDER-BRIEF` marker, else its meta file's description, as the
 //   Stop hook reads a builder (`crate::agents::builder_brief`, a bundle's builder every member);
-// - its PAGE SESSION's brief (`L7R_PAGE_SESSION`, the `make page-session` runner's id, looked up in the clone's
+// - its PAGE SESSION's brief (`KARO_PAGE_SESSION`, the `make page-session` runner's id, looked up in the clone's
 //   `page-sessions/index.txt`): the feature its `specs/open/features/<feature>/` path names, the task its first line names (`# Brief - feature 449
 //   task T197, ...`), else its file name's (`t197-g2-checks.md`).
 //
@@ -19,7 +19,7 @@ use serde_json::Value;
 
 use crate::agents::{builder_brief, page_session_brief};
 use crate::guards::event_log_hooks::{started, starts};
-use l7r_base::state::field;
+use karo_base::state::field;
 
 // The task a check serves: its feature (a number or a `specs/` directory name, as `plan decided` resolves either) and its tasks (a
 // bundle's builder names each member; they share one section).
@@ -30,7 +30,7 @@ struct Own {
 }
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A task id, and the feature number before it where one stands there (`449 T265`, `F449.T265`); or a standalone task's id, with the word
@@ -65,7 +65,7 @@ pub fn undecided(
 }
 
 // The gate's refusal in what it `said`: code 1 with something said. A gate not built (`tool::UNBUILT`) refuses nothing.
-pub fn refusal(said: &l7r_os::tool::Said) -> Option<String> {
+pub fn refusal(said: &karo_os::tool::Said) -> Option<String> {
     let out = said.out.trim();
     (said.code == 1 && !out.is_empty()).then(|| out.to_owned())
 }
@@ -86,7 +86,7 @@ fn named(text: &str, root: &Path) -> Option<Own> {
     let c = NAMED.captures(text).ok().flatten()?;
     if let Some(own) = c.get(3) {
         return Some(Own {
-            feature: l7r_text::names::STANDALONE.to_owned(),
+            feature: karo_text::names::STANDALONE.to_owned(),
             tasks: vec![own.as_str().to_owned()],
         });
     }
@@ -103,7 +103,7 @@ fn named(text: &str, root: &Path) -> Option<Own> {
 
 // `.tooling/feature.json`'s feature directory's name.
 fn feature_json(root: &Path) -> Option<String> {
-    let text = std::fs::read_to_string(l7r_os::tooling_home::pointer(root)).ok()?;
+    let text = std::fs::read_to_string(karo_os::tooling_home::pointer(root)).ok()?;
     let parsed: Value = serde_json::from_str(&text).ok()?;
     let dir = parsed["feature_directory"].as_str()?.trim_end_matches('/');
     let name = dir.rsplit('/').next().unwrap_or_default();
@@ -125,7 +125,7 @@ fn builder(input: &Value) -> Option<Own> {
 
 // The feature and task the page session's brief names, where the hook runs in a page session. The event log uses the same reader.
 fn page_session(root: &Path) -> Option<Own> {
-    let sid = l7r_text::env::var("L7R_PAGE_SESSION");
+    let sid = karo_text::env::var("KARO_PAGE_SESSION");
     if sid.is_empty() {
         return None;
     }

@@ -10,7 +10,7 @@ use crate::measure::model_trial::Trial;
 
 // A commit in `tree` whose date, and so its reflog's, is `seconds` after 1970.
 fn commit(tree: &Path, seconds: u64, subject: &str) {
-    l7r_held_git::dated(Some(seconds), || {
+    karo_held_git::dated(Some(seconds), || {
         git(tree, &["add", "-A"]);
         git(tree, &["commit", "-qm", subject]);
     });
@@ -58,16 +58,16 @@ fn prepare(t: &Trial, tr: &Path, out: &Path, extra: &[&str]) -> crate::Reply {
 fn prepare_takes_all_the_recorded_run_read() {
     let (top, mut t) = world("mt-fair");
     let work = worked(&t, "### S1\nthe approach\n");
-    put(&top.join("tools"), "good/l7r-gate", "gate");
+    put(&top.join("tools"), "good/karo-gate", "gate");
     let claude = top.join("claude");
-    crate::write_executable(&claude, "#!/bin/sh\necho \"$L7R_GATE_AS_BUILT $*\"\n");
+    crate::write_executable(&claude, "#!/bin/sh\necho \"$KARO_GATE_AS_BUILT $*\"\n");
     t.claude = claude.display().to_string();
     let bundle = top.join("bundle");
     put(
         &bundle,
         "deep/MANIFEST.md",
         &format!(
-            "read /diagram/.worktrees/work/code.rs and {}/deep/x",
+            "read /karo/.worktrees/work/code.rs and {}/deep/x",
             bundle.display()
         ),
     );
@@ -77,7 +77,7 @@ fn prepare_takes_all_the_recorded_run_read() {
         "deep/blocks.md",
         "<!-- block \"the section of S1\" sha256 0 -->\n### S1\nas judged\n",
     );
-    let tr = recorded(&top, &format!("judge /diagram/.worktrees/work on {}/deep/MANIFEST.md and /diagram/.git/review-snapshot/u--x", bundle.display()));
+    let tr = recorded(&top, &format!("judge /karo/.worktrees/work on {}/deep/MANIFEST.md and /karo/.git/review-snapshot/u--x", bundle.display()));
     let out = top.join("case");
     let got = prepare(&t, &tr, &out, &["--effort", "medium"]);
     // a snapshot's rewritten path stands in the case's own folder and is no missing input
@@ -130,7 +130,7 @@ fn prepare_takes_all_the_recorded_run_read() {
     );
     assert_eq!(ran.code, 0, "{}", ran.stderr);
     let said = std::fs::read_to_string(out.join("run-1.json")).unwrap();
-    let gate = std::fs::canonicalize(out.join("bin/l7r-gate")).unwrap();
+    let gate = std::fs::canonicalize(out.join("bin/karo-gate")).unwrap();
     assert!(said.starts_with(&gate.display().to_string()), "{said}");
     assert!(said.contains("--effort medium"), "{said}");
     // prepared again: the change and the gate stand as they were
@@ -143,7 +143,7 @@ fn a_change_goes_onto_a_later_base_or_is_said_not_to() {
     let (top, t) = world("mt-unfair");
     let work = worked(&t, "### S1\n");
     let head = git(&work, &["rev-parse", "HEAD"]);
-    let tr = recorded(&top, "judge /diagram/.worktrees/work");
+    let tr = recorded(&top, "judge /karo/.worktrees/work");
     let none = prepare(&t, &tr, &top.join("none"), &["--change", "none"]);
     assert_eq!(none.code, 0, "{}", none.stdout);
     assert!(
@@ -195,9 +195,9 @@ fn a_judged_tree_that_is_gone_gives_no_other_tree_s_change() {
     let (top, t) = world("mt-gone");
     worked(&t, "### S1\n");
     // run in a tree whose reflog reaches back, judging one that is no more
-    let tr = recorded(&top, "judge /diagram/.worktrees/gone");
+    let tr = recorded(&top, "judge /karo/.worktrees/gone");
     let mut records = crate::measure::model_trial::records_of(&tr);
-    records[0]["cwd"] = json!("/diagram/.worktrees/work");
+    records[0]["cwd"] = json!("/karo/.worktrees/work");
     lines(&tr, &records);
     let got = prepare(&t, &tr, &top.join("case"), &[]);
     assert_eq!(got.code, 1, "{}", got.stdout);
@@ -216,11 +216,11 @@ fn a_bundle_s_manifest_names_the_judged_tree_over_the_one_run_in() {
     let work = worked(&t, "### S1\n");
     for (name, judged, code) in [("there", "work", 0), ("gone", "gone", 1)] {
         let bundle = top.join(format!("bundle-{name}"));
-        let line = format!("Built from the tree `/diagram/.worktrees/{judged}`: record there.\n");
+        let line = format!("Built from the tree `/karo/.worktrees/{judged}`: record there.\n");
         put(&bundle, "MANIFEST.md", &line);
         let tr = recorded(&top, &format!("judge {}/MANIFEST.md", bundle.display()));
         let mut records = crate::measure::model_trial::records_of(&tr);
-        records[0]["cwd"] = json!("/diagram/.worktrees/coordinator");
+        records[0]["cwd"] = json!("/karo/.worktrees/coordinator");
         lines(&tr, &records);
         let got = prepare(&t, &tr, &top.join(name), &[]);
         assert_eq!(got.code, code, "{}", got.stdout);
@@ -242,7 +242,7 @@ fn the_catalog_lists_a_headless_run_and_no_trial_s_own() {
         0,
         json!({"type": "agent-setting", "agentSetting": "rule-check"}),
     );
-    for project in ["-diagram-x", "-diagram--git-l7r-tmp-kept-builders-trial"] {
+    for project in ["-karo-x", "-karo--git-karo-tmp-kept-builders-trial"] {
         let dir = t.projects.join(project);
         std::fs::create_dir_all(&dir).unwrap();
         lines(&dir.join("s1.jsonl"), &records);
@@ -254,6 +254,6 @@ fn the_catalog_lists_a_headless_run_and_no_trial_s_own() {
         "{}",
         got.stdout
     );
-    let run = crate::measure::model_trial::read(&t.projects.join("-diagram-x/s1.jsonl"));
+    let run = crate::measure::model_trial::read(&t.projects.join("-karo-x/s1.jsonl"));
     assert_eq!(run.agent, "rule-check");
 }

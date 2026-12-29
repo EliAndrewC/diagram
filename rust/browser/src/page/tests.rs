@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{lifecycle, Browser, Options};

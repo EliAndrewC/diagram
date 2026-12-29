@@ -159,19 +159,19 @@ fn a_cure_ejected_itself_is_no_cure_and_the_red_is_develop_s_to_repair() {
 #[test]
 fn a_cure_that_names_the_red_ends_it_as_mended() {
     let (w, _, second) = two_cures("beyond-names", "one.txt");
-    let entry = l7r_lane::lane_log::write::Entry {
+    let entry = karo_lane::lane_log::write::Entry {
         feature: String::new(),
         tasks: Vec::new(),
-        kind: l7r_queue::builder_queue::repairs::INTEGRATE.to_owned(),
+        kind: karo_queue::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
         batch: "check-1".to_owned(),
         why: "develop".to_owned(),
         units: Vec::new(),
         attempt: String::new(),
     };
-    let at = l7r_gate_core::record::repo::utc_now();
-    let repair = l7r_lane::lane_log::write::file(&w.common, &at, &entry).unwrap();
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let at = karo_gate_core::record::repo::utc_now();
+    let repair = karo_lane::lane_log::write::file(&w.common, &at, &entry).unwrap();
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let commit = format!("\"commit\":\"{second}\"");
     let text = std::fs::read_to_string(&log).unwrap();
     let answers = text.replace(&commit, &format!("{commit},\"repair_of\":\"{repair}\""));

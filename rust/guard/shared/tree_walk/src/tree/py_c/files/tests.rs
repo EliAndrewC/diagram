@@ -105,7 +105,7 @@ fn a_program_not_wholly_seen_may_change_a_file() {
         assert!(at_tmp(body), "{body}");
     }
     assert!(changes_files("import json", None));
-    let d = l7r_os::tempdir::TempDir::new("py-files");
+    let d = karo_os::tempdir::TempDir::new("py-files");
     std::fs::write(d.join("own.py"), "").unwrap();
     assert!(changes_files("import own", d.to_str()));
     assert!(!changes_files("import json", d.to_str()));

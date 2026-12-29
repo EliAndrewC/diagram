@@ -13,8 +13,8 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_log::built::{self, bases::Bases, built_on};
-use l7r_lane::lane_log::names;
+use karo_lane::lane_log::built::{self, bases::Bases, built_on};
+use karo_lane::lane_log::names;
 use serde_json::Value;
 
 use super::{ejectable, named, Snap};

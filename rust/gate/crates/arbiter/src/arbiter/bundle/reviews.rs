@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter::subject_parts;
-use l7r_check_rounds::checks::reply;
-use l7r_gate_round_marks::{mark_rounds, since_arg};
-use l7r_records::features::lookup::PATTERN;
-use l7r_records::features::review_record;
+use karo_check_rounds::checks::arbiter::subject_parts;
+use karo_check_rounds::checks::reply;
+use karo_gate_round_marks::{mark_rounds, since_arg};
+use karo_records::features::lookup::PATTERN;
+use karo_records::features::review_record;
 use serde_json::{json, Map, Value};
 
 use super::super::project;
@@ -123,7 +123,7 @@ pub fn plan_rounds(d: &Path, task: Option<&str>) -> (Vec<String>, PathBuf) {
                     field(x, "summary", ""),
                     field(x, "why", "")
                 );
-                s.trim_end_matches(l7r_text::py_text::is_space).to_owned()
+                s.trim_end_matches(karo_text::py_text::is_space).to_owned()
             })
             .collect();
         if found.is_empty() {
@@ -181,7 +181,7 @@ fn first_prompt(transcript: &Path) -> String {
 
 // The feature a review's dispatch reviews.
 fn reviewed_feature(prompt: &str) -> String {
-    let p = prompt.trim_start_matches(l7r_text::py_text::is_space);
+    let p = prompt.trim_start_matches(karo_text::py_text::is_space);
     REVIEWS
         .captures(p)
         .ok()
@@ -209,7 +209,7 @@ pub(super) fn transcripts_base() -> PathBuf {
     #[cfg(test)]
     return TRANSCRIPTS.with(|t| t.borrow().clone()).unwrap_or_default();
     #[cfg(not(test))]
-    l7r_gate_round_marks::transcripts()
+    karo_gate_round_marks::transcripts()
 }
 
 // [`spec_rounds`] over the transcripts under `base`.
@@ -301,7 +301,7 @@ fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail
     let mark = format!("| {check} |");
     // the folder's month files, read as one
     let mut text = String::new();
-    for f in l7r_records::ledger::folder::files(&root.join(l7r_records::ledger::folder::DIR)) {
+    for f in karo_records::ledger::folder::files(&root.join(karo_records::ledger::folder::DIR)) {
         text.push_str(&read_text(&f)?);
         text.push('\n');
     }
@@ -314,7 +314,7 @@ fn ledger_rows(root: &Path, check: &str, name: &str) -> Result<Vec<String>, Fail
 
 // The measurements that verify a finding of `subject`, from every feature's `measurements.json`.
 fn verifying(root: &Path, subject: &str) -> Vec<String> {
-    let mut measured: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
+    let mut measured: Vec<PathBuf> = karo_gate_core::spec_dir::all(root)
         .into_iter()
         .map(|d| d.join("measurements.json"))
         .filter(|p| p.is_file())
@@ -375,7 +375,7 @@ fn unit_edits(root: &Path, out: &Path, rec: &Path, unit: &str) -> Result<(), Fai
 // A review unit's earlier rounds from its verdict record and its ledger rows, where the check state holds none. The record and its
 // dispositions are in the common git directory, where the review wrote them: a builder's tree's own git directory holds none.
 pub fn review_verdicts(root: &Path, out: &Path, subject: &str) -> Result<Vec<String>, Fail> {
-    let git_dir = l7r_text::layout::common_git_dir(root);
+    let git_dir = karo_text::layout::common_git_dir(root);
     let rec = git_dir
         .join("review-verdicts")
         .join(format!("{subject}.json"));
@@ -419,9 +419,9 @@ fn feature_dirs(root: &Path, d: Option<&Path>, trigger: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = d.map(Path::to_path_buf).into_iter().collect();
     if let Some(c) = FEATURE_NUMBER.captures(trigger).ok().flatten() {
         let prefix = format!("{}-", &c[1]);
-        let mut named: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
+        let mut named: Vec<PathBuf> = karo_gate_core::spec_dir::all(root)
             .into_iter()
-            .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&prefix))
+            .filter(|d| karo_gate_core::spec_dir::name(d).starts_with(&prefix))
             .collect();
         sort_paths(&mut named);
         out.extend(named);
@@ -460,10 +460,10 @@ pub fn feature_section(
         // each whole, its parts too where it is split
         let dir = src.parent().unwrap_or(root);
         let text = if name == "request.md" {
-            l7r_records::features::archive::request::full(dir)
+            karo_records::features::archive::request::full(dir)
         } else {
             let mut whole = Vec::new();
-            for f in l7r_records::features::archive::spec_parts::files(dir) {
+            for f in karo_records::features::archive::spec_parts::files(dir) {
                 whole.push(std::fs::read_to_string(&f).map_err(fail)?);
             }
             whole.join("\n")

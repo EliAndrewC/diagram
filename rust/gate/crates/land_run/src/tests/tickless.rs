@@ -1,5 +1,5 @@
 // A tickless landing: a lane batch whose every hand-in completes nothing (each task on a `Leaves open:` line) lands its work with
-// `T=` empty under `L7R_LANE_BATCH`, gated and pushed, nothing ticked. Elsewhere an empty `T=` is the usage refusal.
+// `T=` empty under `KARO_LANE_BATCH`, gated and pushed, nothing ticked. Elsewhere an empty `T=` is the usage refusal.
 
 use super::*;
 
@@ -25,7 +25,7 @@ fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     assert!(fx.log().contains("sync-with-main.sh done"));
 }
 
-// `main` takes an empty `T=` only under `L7R_LANE_BATCH` and only in the lane's tree, never by `LAND_HERE_OK`: there it reaches
+// `main` takes an empty `T=` only under `KARO_LANE_BATCH` and only in the lane's tree, never by `LAND_HERE_OK`: there it reaches
 // the landing (whose first pass raises on the unreadable tasks.md), elsewhere a refusal (2).
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 // Asserts LANDING_ONLY_IN_LANE.tickless_in_lane_alone.
@@ -34,16 +34,16 @@ fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     let fx = fx("land-tickless-main");
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
     let args = ["449".to_owned(), String::new()];
-    let batch = l7r_text::env::Rooted::with(".", &[("L7R_LANE_BATCH", "449-1")]);
-    let none = l7r_text::env::Rooted::with(".", &[]);
-    let escaped = l7r_text::env::Rooted::with(
+    let batch = karo_text::env::Rooted::with(".", &[("KARO_LANE_BATCH", "449-1")]);
+    let none = karo_text::env::Rooted::with(".", &[]);
+    let escaped = karo_text::env::Rooted::with(
         ".",
         &[
-            ("L7R_LANE_BATCH", "449-1"),
+            ("KARO_LANE_BATCH", "449-1"),
             ("LAND_HERE_OK", "the lane is down"),
         ],
     );
-    let main = |base: &l7r_text::env::Rooted| {
+    let main = |base: &karo_text::env::Rooted| {
         super::super::main(&args, &fx.root, NOTE, &scripts, &nothing, base)
     };
     assert_eq!(main(&none), Ok(2));

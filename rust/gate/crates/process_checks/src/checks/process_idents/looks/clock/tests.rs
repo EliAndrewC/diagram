@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 use super::super::tests::{records, trigger, world, HOUR, T0};
 use super::super::{form, Stands};
 use super::{clocked, owed, weighed};
-use l7r_lane_facts::watch_filing::waiting;
+use karo_lane_facts::watch_filing::waiting;
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
 // Would catch a time read as a count, a count of long waits' hours read as a time, and a figure's own word passed over.
@@ -97,7 +97,7 @@ fn a_time_not_said_to_be_one_is_asked_at_the_hand_in() {
 
 // The samples of `hours` from the start, each with its processor stall, kept in the clone at `dir`.
 fn sampled(dir: &std::path::Path, hours: &[(f64, f64)]) {
-    let at = dir.join(".git/l7r-events/samples");
+    let at = dir.join(".git/karo-events/samples");
     std::fs::create_dir_all(&at).unwrap();
     let line = |(h, cpu): &(f64, f64)| {
         let utc = super::super::take::utc(T0 + h * HOUR);
@@ -135,10 +135,10 @@ fn a_look_keeps_the_load_beside_a_time_and_files_no_miss_of_the_load_s() {
     assert!(waiting(&dir.join(".git")).is_empty());
     // as busy before as since: the miss is the change's, and its task names the load
     sampled(&dir, &[(-2.0, 30.0), (2.0, 32.0)]);
-    let mut held = std::fs::read_to_string(dir.join(".git/l7r-events/samples/mem-samples.jsonl"));
+    let mut held = std::fs::read_to_string(dir.join(".git/karo-events/samples/mem-samples.jsonl"));
     held = held.map(|t| t.replace("\"own\"", "\"cpu_ghz\":0.7,\"own\""));
     std::fs::write(
-        dir.join(".git/l7r-events/samples/mem-samples.jsonl"),
+        dir.join(".git/karo-events/samples/mem-samples.jsonl"),
         held.unwrap(),
     )
     .unwrap();

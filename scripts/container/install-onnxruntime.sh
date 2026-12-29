@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # install-onnxruntime.sh - the ONNX Runtime the embedder crate (`rust/embed/`, feature 449 T138) loads, pinned by `onnxruntime.pin`
 # beside this script: Microsoft's release archive downloaded once from the project's GitHub releases into
-# ~/.cache/l7r-onnxruntime/<version>/, its SHA-256 checked. setup-dev-env.sh runs it; it runs alone too, and is idempotent.
+# ~/.cache/karo-onnxruntime/<version>/, its SHA-256 checked. setup-dev-env.sh runs it; it runs alone too, and is idempotent.
 #
 # WHY A PINNED RELEASE, NOT ORT'S BUILD-TIME DOWNLOAD OR THE PYTHON WHEEL'S COPY (feature 449 T138, `ask:449-phase4-slices` Q11: the same
 # BGE-M3 weights through the same kind of runtime): the `ort` crate the toolchain here builds (2.0.0-rc.10; rc.11 and later want a newer
@@ -14,7 +14,7 @@ HERE=$(cd "${BASH_SOURCE[0]%/*}" && pwd)
 # shellcheck source=onnxruntime.pin
 . "$HERE/onnxruntime.pin"
 V=$ONNXRUNTIME_VERSION
-DEST="${L7R_ONNXRUNTIME_HOME:-$HOME/.cache/l7r-onnxruntime}/$V"
+DEST="${KARO_ONNXRUNTIME_HOME:-$HOME/.cache/karo-onnxruntime}/$V"
 LIB="$DEST/onnxruntime-linux-x64-$V/lib/libonnxruntime.so.$V"
 
 if [ ! -f "$LIB" ]; then

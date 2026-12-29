@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 use super::*;
 
 // The queue's `why` of the hand-ins' repair.
-const HAND_INS: &str = l7r_queue::builder_queue::repairs::staged::WHY_HAND_INS;
+const HAND_INS: &str = karo_queue::builder_queue::repairs::staged::WHY_HAND_INS;
 // The suite file whose hand-in the record places `make-only-hooks.sh`'s red on.
 const SUITE: &str = "tests/hooks/test-make-only-hooks.sh";
 
@@ -72,7 +72,7 @@ fn step_while(w: &World, m: &Suites, meanwhile: &dyn Fn()) -> bool {
     step(&tier, &mut None).unwrap()
 }
 
-// Main (red in `l7r-guard.sh`) merged into `staging` first, then a hand-in of each of `files`; the merge's sha and the hand-ins'.
+// Main (red in `karo-guard.sh`) merged into `staging` first, then a hand-in of each of `files`; the merge's sha and the hand-ins'.
 fn merged_first(w: &World, files: &[&str]) -> (String, Vec<String>) {
     let side = w.root.with_file_name("merge");
     git(
@@ -91,11 +91,11 @@ fn merged_first(w: &World, files: &[&str]) -> (String, Vec<String>) {
     (merge, shas)
 }
 
-// The suites by file: main's `m.txt` red in `l7r-guard.sh`, a hand-in's `bad` in `make-only-hooks.sh`.
+// The suites by file: main's `m.txt` red in `karo-guard.sh`, a hand-in's `bad` in `make-only-hooks.sh`.
 fn suites(bad: &'static str) -> Suites {
     Suites {
         by: vec![
-            ("m.txt", "hooks-test", "l7r-guard.sh"),
+            ("m.txt", "hooks-test", "karo-guard.sh"),
             (bad, "hooks-test", "make-only-hooks.sh"),
         ],
         quiet: false,
@@ -104,7 +104,7 @@ fn suites(bad: &'static str) -> Suites {
 
 // `line` appended to the pool's log: a hand-in's `done` line.
 fn done(w: &World, line: &Value) {
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();
@@ -133,7 +133,7 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
     done(
         &w,
         &serde_json::json!({"event": "done", "handed_in": true, "detail": "479 T15", "commit": shas[1],
-            "utc": l7r_gate_core::record::repo::utc_now()}),
+            "utc": karo_gate_core::record::repo::utc_now()}),
     );
     assert!(step_with(&w, &suites(SUITE)));
     // the merge's own red
@@ -150,7 +150,7 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
     assert_eq!(ours[0]["kind"], "integrate");
     assert_eq!(ours[0]["batch"], "check-1");
     let id = ours[0]["repair"].as_str().unwrap();
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     let entry = open.iter().find(|r| r.id == id).unwrap();
     assert_eq!(entry.key, "main");
     assert!(entry.read().contains("check-1.log"), "{}", entry.read());
@@ -187,7 +187,7 @@ fn a_red_whose_hand_ins_repair_was_handed_in_since_the_snapshot_joins_it() {
         done(
             &w,
             &serde_json::json!({"event": "done", "tree": "/x/b4", "detail": "main", "commit": w.hand_in("d.txt"),
-                "repair_of": id, "utc": l7r_gate_core::record::repo::utc_now()}),
+                "repair_of": id, "utc": karo_gate_core::record::repo::utc_now()}),
         );
     };
     assert!(step_while(&w, &suites(SUITE), &meanwhile));
@@ -278,9 +278,9 @@ fn a_red_merge_whose_repair_was_handed_in_files_the_whole_red_onto_the_hand_ins(
     assert_eq!(ours.len(), 1, "{ours:?}");
     assert_eq!(
         ours[0]["units"],
-        serde_json::json!(["hooks l7r-guard.sh", "hooks make-only-hooks.sh"])
+        serde_json::json!(["hooks karo-guard.sh", "hooks make-only-hooks.sh"])
     );
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert!(open.iter().any(|r| r.why == HAND_INS), "{open:?}");
     let said = of(&w, "owed").pop().unwrap();
     let said = said["line"].as_str().unwrap();
@@ -311,7 +311,7 @@ fn an_output_naming_no_unit_is_read_by_its_red_targets() {
     merged_first(&w, &["a.txt", "bad.txt"]);
     let m = Suites {
         by: vec![
-            ("m.txt", "hooks-test", "l7r-guard.sh"),
+            ("m.txt", "hooks-test", "karo-guard.sh"),
             ("bad.txt", "rust-test", "-"),
         ],
         quiet: true,

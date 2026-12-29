@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tool::flock;
-use l7r_text::names::lane_dir;
+use karo_os::tool::flock;
+use karo_text::names::lane_dir;
 
 // The runner's lock, in the lane's directory (the `lane_base` crate's `locks::LOCK`): held by `flock` while a runner lives.
 pub const RUNNER_LOCK: &str = "lane.lock";
@@ -72,7 +72,7 @@ fn flocked(info: &str) -> bool {
 
 // The `stop` line's field, `true`, that marks a stop which holds a change and not its batch: a change of a snapshot batch that the round
 // arbiter holds (`lane_snapshot::run::snapshot::red`) leaves the batch, and the rest runs again. Such a stop reads
-// `l7r_lane::lane_log::BatchState::Gating`, never `Stopped`.
+// `karo_lane::lane_log::BatchState::Gating`, never `Stopped`.
 pub const OPEN_FIELD: &str = "open";
 
 #[cfg(test)]

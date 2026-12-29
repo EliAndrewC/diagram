@@ -1,6 +1,6 @@
 // `make builders-start ACCOUNT=`.
 
-use l7r_lane::tiers::{set, BUILDER_ACCOUNT};
+use karo_lane::tiers::{set, BUILDER_ACCOUNT};
 
 use super::{moves_named, Clone, BY, DISPATCHED};
 use crate::dispatch::account::{FIELD, FILE};
@@ -17,13 +17,13 @@ fn the_account_named_is_the_start_s_whatever_the_setting_says() {
     std::fs::create_dir_all(keys.parent().unwrap()).unwrap();
     std::fs::write(
         &keys,
-        "L7R_KEY_ELI=k\nL7R_WORKSPACE_ELI=w\nL7R_BUDGET_ELI=200\n",
+        "KARO_KEY_ELI=k\nKARO_WORKSPACE_ELI=w\nKARO_BUDGET_ELI=200\n",
     )
     .unwrap();
     let r = c.ask(&[("TASKS", "standalone S1"), ("ACCOUNT", "eli")]);
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
     assert_eq!(moves_named(&c.common, DISPATCHED)[0][FIELD], "eli");
-    let launched = l7r_lane_facts::launched::path(&c.common);
+    let launched = karo_lane_facts::launched::path(&c.common);
     let launched = std::fs::read_to_string(launched).unwrap();
     assert!(launched.contains("\"account\":\"eli\""), "{launched}");
     // with none named the setting stands, and its key is not in the file

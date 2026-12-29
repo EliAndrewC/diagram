@@ -4,8 +4,8 @@
 // other row of that pass a filing of spec files can trip ([`rows`]); what a filing lays onto `develop` is asked the same ([`newly`]).
 //
 // The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
-// [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
-// [`l7r_gate_cohort::open_features::affects_problem`] (`open-features --check`'s per-feature test). A directory with no spec.md at all
+// [`karo_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `karo-gate arbiter spec-owes`) and the Affects check's
+// [`karo_gate_cohort::open_features::affects_problem`] (`open-features --check`'s per-feature test). A directory with no spec.md at all
 // is asked for here, since the Affects check names it only where the repository has a vocabulary. Every feature directory the filing's
 // delta touches (`staging`'s tip to what it would move to) is judged, as the review gate judges it, and read from that commit's own
 // files, so the clone's untracked drafts never count. A request.md or tasks.md in a directory whose spec is FAITHFUL is filed; in one
@@ -21,13 +21,13 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_arbiter::arbiter::spec_owes;
-use l7r_gate_cohort::open_features::affects_problem;
-use l7r_os::tempdir::TempDir;
-use l7r_os::tooling_home::HOME;
-use l7r_records::features::archive::size_row;
-use l7r_records::features::{feature, vocabulary, AFFECTS};
-use l7r_text::settings_dir;
+use karo_gate_arbiter::arbiter::spec_owes;
+use karo_gate_cohort::open_features::affects_problem;
+use karo_os::tempdir::TempDir;
+use karo_os::tooling_home::HOME;
+use karo_records::features::archive::size_row;
+use karo_records::features::{feature, vocabulary, AFFECTS};
+use karo_text::settings_dir;
 
 use super::super::tree_edit::{asked, Edits};
 use super::super::unfinished::{git, merge_tree};
@@ -61,8 +61,8 @@ impl Held {
 // The feature directory a changed path is in, where it is one.
 fn dir_of(path: &str) -> Option<String> {
     // where the path has it, in either layout of `specs/`
-    let r = l7r_gate_core::spec_dir::read(path)?;
-    let feature = matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_));
+    let r = karo_gate_core::spec_dir::read(path)?;
+    let feature = matches!(r.unit, karo_records::features::lookup::Unit::Feature(_));
     (feature && !r.file.is_empty()).then(|| r.home.to_owned())
 }
 
@@ -128,8 +128,8 @@ fn written_before(
 // itself where it has neither. One listing for them all.
 fn stood_at(tree: &Path, at: &str, dirs: &[String]) -> Vec<String> {
     let places = |dir: &str| {
-        let named = l7r_gate_core::spec_dir::feature_of(dir);
-        let of = named.map(|(name, _)| l7r_gate_core::spec_dir::places(name, ""));
+        let named = karo_gate_core::spec_dir::feature_of(dir);
+        let of = named.map(|(name, _)| karo_gate_core::spec_dir::places(name, ""));
         let mut all = vec![dir.to_owned()];
         all.extend(
             of.iter()
@@ -267,7 +267,7 @@ fn standing(tree: &Path, at: &str, root: &Path, dirs: &[String]) -> Result<Vec<H
 
 // The number of the feature at `dir`, `477` of `F477`.
 fn number_of(dir: &str) -> &str {
-    l7r_gate_core::spec_dir::feature_of(dir)
+    karo_gate_core::spec_dir::feature_of(dir)
         .map_or(dir, |(f, _)| f)
         .split('-')
         .next()

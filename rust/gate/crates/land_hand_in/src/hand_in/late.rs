@@ -1,6 +1,6 @@
 // PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // A late note the builder's tree held is handed in unmarked. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> was in
-// flight when it was filed (`l7r_gate_plan::plan::folded::LATE`), and the tick of T<n> keeps each late note open as a box of its
+// flight when it was filed (`karo_gate_plan::plan::folded::LATE`), and the tick of T<n> keeps each late note open as a box of its
 // own. That is right where the builder never saw the note, and wrong where its own tree held it: `make plan-section` printed it
 // beside the task's section, so the builder built it. So before the hand-in's first pass, each late note under a handed task whose
 // finding the tree's own task held when its work was first put aside (the first scratch commit, `Hand::held`) loses its mark in
@@ -12,8 +12,8 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_gate_plan::plan::folded;
-use l7r_records::features::task_view;
+use karo_gate_plan::plan::folded;
+use karo_records::features::task_view;
 
 use super::{io, must, Hand};
 
@@ -60,10 +60,10 @@ fn unmarked(said: &mut String, text: &str, task: &str, held: &str) -> String {
 // The directory of `hand`'s feature in its tree, and its whole open tasks in the
 // first scratch commit; none where the tree holds no spec directory of the feature.
 fn read(hand: &Hand) -> Option<(PathBuf, String)> {
-    let dir = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())?;
+    let dir = karo_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())?;
     let name = super::super::name_of(&dir);
     // where the commit holds the feature, open or closed
-    let home = l7r_gate_core::spec_dir::rel_at(&hand.tree, &hand.held, &name);
+    let home = karo_gate_core::spec_dir::rel_at(&hand.tree, &hand.held, &name);
     let shown = |rel: &str| {
         must(
             &hand.tree,
@@ -72,7 +72,7 @@ fn read(hand: &Hand) -> Option<(PathBuf, String)> {
         .ok()
     };
     // a standalone task's words are in its own file, and no other task's is read
-    let own = Some(hand.f.tasks()).filter(|_| hand.f.feature() == l7r_text::names::STANDALONE);
+    let own = Some(hand.f.tasks()).filter(|_| hand.f.feature() == karo_text::names::STANDALONE);
     let held = own
         .and_then(|own| task_view::open_own_at(&shown, own))
         .unwrap_or_else(|| task_view::open_tasks_at(&shown, &hand.tree, &hand.held, &home));

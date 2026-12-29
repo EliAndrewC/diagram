@@ -90,7 +90,7 @@ call Bash '{"command":"make phase-read FILE=map-data/hamletgen/water/fields.py W
 [ "$(rc)" -eq 0 ] && ok "the make phase-read the refusal prescribes, piped into tail" || no "refused" "(rc=$(rc))"
 call Bash '{"command":"git diff --stat map-data/hamletgen/water/ | tail -3"}'
 [ "$(rc)" -eq 0 ] && ok "git diff --stat over the held directory prints no content" || no "refused" "(rc=$(rc))"
-call Read '{"file_path":"/tmp/l7r-check/work-budget-field/code/fields.py"}'
+call Read '{"file_path":"/tmp/karo-check/work-budget-field/code/fields.py"}'
 [ "$(rc)" -eq 0 ] && ok "a review bundle's copy outside the checkout" || no "refused" "(rc=$(rc))"
 call Bash '{"command":"sed -n 1,80p map-data/hamletgen/water/fields.py  # PHASE_SOURCE_OK: replacing the thin stage function"}'
 [ "$(rc)" -eq 0 ] && ok "the escape with a reason" || no "refused" "(rc=$(rc))"

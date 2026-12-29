@@ -1,8 +1,8 @@
 // What the runner's sweep does with a listed task held until a time.
 
-use l7r_lane::pool_hold;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-use l7r_text::builder_pool::{self, Tree};
+use karo_lane::pool_hold;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_text::builder_pool::{self, Tree};
 
 use super::World;
 use crate::dispatch::run::handouts;
@@ -22,7 +22,7 @@ fn a_listed_task_held_until_a_time_is_handed_out_to_no_builder() {
     // T01 holds its tree, so the list has T02 alone for the tree added free
     let listed = [("900 T01".to_owned(), None), ("900 T02".to_owned(), None)];
     pool_hold::run::set(&w.common, &listed, ("the flow", now), (false, 2, 10)).unwrap();
-    let far = l7r_records::features::waits::time("2999-01-01T00:00Z");
+    let far = karo_records::features::waits::time("2999-01-01T00:00Z");
     let names = ["900 T02".to_owned()];
     pool_hold::set_until(&w.common, &names, ("days of samples", now), far).unwrap();
     let free = w.root.parent().unwrap().join("t02");

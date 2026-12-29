@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::{eject, Back};
 use super::{parent, reverted, seam, unseam, World, FIRST, NOTES, NOW, STAGING, WITH_C, WITH_L};

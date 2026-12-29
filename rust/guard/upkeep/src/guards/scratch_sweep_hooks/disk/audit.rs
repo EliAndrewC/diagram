@@ -2,9 +2,9 @@
 // largest entries under it, and the total against the disk - and what the low-disk eviction would free now. Read-only; nothing is
 // removed.
 //
-// The budgets are each a GUESS, a constant here but the cache's (`L7R_CACHE_BUDGET_GB`): each place's size as once measured, less what
+// The budgets are each a GUESS, a constant here but the cache's (`KARO_CACHE_BUDGET_GB`): each place's size as once measured, less what
 // the sweep would take of it, with room over it. Their sum is under half the 461 GB disk. Of the session transcripts only this
-// project's, `~/.claude/projects/-diagram*`, are counted, since that directory is every container's and the host's; nothing of ours
+// project's, `~/.claude/projects/-karo*`, are counted, since that directory is every container's and the host's; nothing of ours
 // removes them, Claude Code's own `cleanupPeriodDays` does.
 //
 // The places within the clones and the mirror (`sweep/leftovers.rs`) each have a line of their own but are not added to the total
@@ -21,8 +21,8 @@ use std::time::SystemTime;
 
 use super::super::{sweep, Config};
 use super::{gb, hours};
-use l7r_hooks::protocol::Reply;
-use l7r_text::layout::WORKTREES;
+use karo_hooks::protocol::Reply;
+use karo_text::layout::WORKTREES;
 
 const GB: u64 = 1_000_000_000;
 // How many of a place's largest entries the audit names.
@@ -92,7 +92,7 @@ pub(in super::super) fn audit(c: &Config, now: SystemTime) -> Reply {
             let used = size.saturating_sub(free);
             let _ = writeln!(
                 out,
-                "disk: {} used of {}, {} free ({}%; the eviction starts below {}%, L7R_DISK_FREE_PCT); these places {}, \
+                "disk: {} used of {}, {} free ({}%; the eviction starts below {}%, KARO_DISK_FREE_PCT); these places {}, \
                  unaccounted {} (the overlay's df counts the host's disk: the image, other containers, the host's own files)",
                 gb(used),
                 gb(size),
@@ -193,9 +193,9 @@ fn places(c: &Config) -> Vec<Place> {
             )],
         ),
         place(
-            format!("{}/l7r-*", c.tmp.display()),
+            format!("{}/karo-*", c.tmp.display()),
             5 * GB,
-            dirs(&c.tmp, &|n, m| n.starts_with("l7r-") && mine(m), &|_| {
+            dirs(&c.tmp, &|n, m| n.starts_with("karo-") && mine(m), &|_| {
                 "a suite or a tool".to_owned()
             }),
         ),
@@ -204,7 +204,7 @@ fn places(c: &Config) -> Vec<Place> {
             10 * GB,
             dirs(
                 &c.tmp,
-                &|n, m| !n.starts_with("l7r-") && mine(m) && c.tmp.join(n) != tmp_root,
+                &|n, m| !n.starts_with("karo-") && mine(m) && c.tmp.join(n) != tmp_root,
                 &|_| "a builder's scratch".to_owned(),
             ),
         ),
@@ -270,11 +270,11 @@ fn within_places(c: &Config) -> Vec<Place> {
                 .collect(),
         ),
         inner(
-            "the handoff folders <tree>/.git/l7r-handoffs".to_owned(),
+            "the handoff folders <tree>/.git/karo-handoffs".to_owned(),
             GB / 2,
             gits.iter()
                 .flat_map(|g| {
-                    dirs(&g.join("l7r-handoffs"), &|_, _| true, &|n| {
+                    dirs(&g.join("karo-handoffs"), &|_, _| true, &|n| {
                         if Path::new(n).extension().is_some_and(|x| x == "md") {
                             "a builder's handoff note".to_owned()
                         } else {
@@ -323,8 +323,8 @@ fn within_places(c: &Config) -> Vec<Place> {
     ]
 }
 
-// A Claude Code project slug of a path: every character but a letter or a digit a hyphen (`/diagram/.clones/x` is
-// `-diagram--clones-x`).
+// A Claude Code project slug of a path: every character but a letter or a digit a hyphen (`/karo/.clones/x` is
+// `-karo--clones-x`).
 fn slug_of(path: &Path) -> String {
     path.to_string_lossy()
         .chars()

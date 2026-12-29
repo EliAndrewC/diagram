@@ -21,11 +21,11 @@
 // - `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` (`archive_merge.rs`): a write under a feature's `archive/` while a merge is in
 //   progress is refused, and no escape passes it.
 // - `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, `other`: a write of any other file of the clone is refused, naming `make
-//   builder-brief`, but for the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them) and its git directory. A
+//   builder-brief`, but for the files the coordinator keeps by hand (`karo_paths::coordinator` lists them) and its git directory. A
 //   shell command that only discards such a file, putting the committed text back, passes
 //   (`COORDINATOR_ONLY_ORCHESTRATES.git_discards`, `held_shell`).
-// - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/l7r-events`,
-//   `.git/builder-pool.log` or `.git/l7r-lane` longer than a one-line read is refused, naming a measurement brief or a `model:
+// - `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` (`logs.rs`): a Bash script over `.git/karo-events`,
+//   `.git/builder-pool.log` or `.git/karo-lane` longer than a one-line read is refused, naming a measurement brief or a `model:
 //   sonnet` read agent.
 // - `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits`, `unbriefed` (`unbriefed.rs`): an ad-hoc subagent's Edit, Write or
 //   `NotebookEdit` of a file the rules above hold is refused where its dispatch carried no `BUILDER-BRIEF` line: it is a builder
@@ -40,15 +40,15 @@
 //
 // Who the coordinator is (`COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`, `COORDINATOR_ONLY_ORCHESTRATES.pool_required`): a
 // payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), from no headless session (one the
-// lane's runner started, or another session's child: `l7r_lane_facts::agent::headless_here`) and from no session whose own
+// lane's runner started, or another session's child: `karo_lane_facts::agent::headless_here`) and from no session whose own
 // first prompt holds a `BUILDER-BRIEF` marker (`briefed_session`), in a clone that resolves and has a builder pool
-// (`l7r_text::builder_pool`'s registry). In the develop branch layout the clone is the layout resolver's coordinator tree
+// (`karo_text::builder_pool`'s registry). In the develop branch layout the clone is the layout resolver's coordinator tree
 // (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its common directory the checkout's
 // `.git` (`common_of`), and the coordinator's own registry entry is no pool. A session whose clone does not resolve and a clone
 // with no pool pass: a session with no builders has nobody to hand the work to.
 //
 // What a write is (`COORDINATOR_ONLY_ORCHESTRATES.git_writes` for git's): the file of an Edit, Write or `NotebookEdit`, and a
-// Bash command's files as `l7r_tree_walk::tree::written` reads them, which is the event log's own reading of `writes`: a
+// Bash command's files as `karo_tree_walk::tree::written` reads them, which is the event log's own reading of `writes`: a
 // redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals, and a git write's files (`checkout <rev> -- <paths>`,
 // `restore`, `apply`'s patch), where a directory it names is held if a held file can lie under it, and `stash pop|apply` is a
 // write of the clone. Not seen: what a program writes inside itself - `make` and its recipes (`make task-add`, `make
@@ -64,7 +64,7 @@
 // `COORDINATOR_ONLY_ORCHESTRATES.code_writes`, `COORDINATOR_ONLY_ORCHESTRATES.other_writes` and
 // `COORDINATOR_ONLY_ORCHESTRATES.log_scripts` - in the Bash command that writes, or, for the Edit and Write tools (which carry no
 // command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS` for the
-// session's edits (`<git common dir>/l7r-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`); and
+// session's edits (`<git common dir>/karo-coordinator-permit.json`, `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`); and
 // `CARRY_HERE_OK="<reason>"` for `COORDINATOR_ONLY_ORCHESTRATES.carries`. Neither covers the other's rules, and a token with no
 // reason opens nothing (`COORDINATOR_ONLY_ORCHESTRATES.escapes_separate`). A token on a call no rule held is recorded `passed`,
 // never `escaped` (`Call::row`), so `make guard-log GUARD=coordinator EVENT=escaped` counts the held calls alone.
@@ -74,13 +74,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_records::features::lookup::read;
-use l7r_tree_walk::tree::realpath;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_records::features::lookup::read;
+use karo_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
     name: "coordinator-hooks",
@@ -95,7 +95,7 @@ const CARRY_TOKEN: &str = "CARRY_HERE_OK";
 // window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 const PERMIT_SECONDS: f64 = 600.0;
-const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
+const PERMIT_FILE: &str = "karo-coordinator-permit.json";
 // What the refusal says of the hand fixes that tooling already makes, so that the session does not make them again.
 const HAND_FIXES: &str =
     "Automated, so never fixed by hand: a tasks.md or archive merge, a sync merge, a stale done ref.";
@@ -132,7 +132,7 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         .collect();
     let rel = parts.join("/");
     // matched by its place in its feature, whichever layout the `specs/` directory has, and named as it stands
-    let rule = match l7r_records::features::spec_dir::as_today(&rel)
+    let rule = match karo_records::features::spec_dir::as_today(&rel)
         .split('/')
         .collect::<Vec<_>>()[..]
     {
@@ -147,11 +147,11 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     Some((rule, rel))
 }
 
-// Whether the clone's file `parts` is one the coordinator keeps by hand: one of the shared list `l7r_paths::coordinator`, which
+// Whether the clone's file `parts` is one the coordinator keeps by hand: one of the shared list `karo_paths::coordinator`, which
 // `make file-staged` commits by too, or a file of its git directory, the records and reports its make targets write.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 fn kept(parts: &[&str]) -> bool {
-    matches!(parts, [".git", ..]) || l7r_paths::coordinator::kept(parts)
+    matches!(parts, [".git", ..]) || karo_paths::coordinator::kept(parts)
 }
 
 // The rule that holds `path` for the Edit, Write and `NotebookEdit` tools and, through `held_shell`, for the shell: a spec's or
@@ -173,12 +173,12 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
 
 // The rule that holds a file the shell command `cmd` writes: a spec's or code's rule, a held directory's, else any file of the
 // clone the coordinator does not keep. Under that last rule a file the command only discards passes (the committed text put back,
-// `l7r_tree_walk::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`): it brings no text the session wrote,
+// `karo_tree_walk::tree::written::discards`; `COORDINATOR_ONLY_ORCHESTRATES.git_discards`): it brings no text the session wrote,
 // and the session does it to clean up after a make target's stray rewrite. A discard of a spec or code file stays refused.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_writes`
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`
 fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
-    use l7r_tree_walk::tree::written::{discards, written};
+    use karo_tree_walk::tree::written::{discards, written};
     let paths = written(cmd, standing, home);
     if let Some(hit) = paths
         .iter()
@@ -256,7 +256,7 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
         .ok()?
         .to_string_lossy()
         .into_owned();
-    let today = l7r_records::features::spec_dir::as_today(&inside);
+    let today = karo_records::features::spec_dir::as_today(&inside);
     let parts: Vec<&str> = today.split('/').filter(|p| !p.is_empty()).collect();
     let rule = match parts[..] {
         [] | ["rust" | "scripts"] => Rule::Code,
@@ -279,10 +279,10 @@ pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.carries`
 // With it, whether it only takes an integration branch's tip (`takes::tip`).
 fn carry_of(head: &str) -> Option<(&'static str, bool)> {
-    if l7r_base::make::targets(head).contains("carry") {
+    if karo_base::make::targets(head).contains("carry") {
         return Some(("make carry", false));
     }
-    let (sub, args) = l7r_tree_walk::tree::written::git_args(head)?;
+    let (sub, args) = karo_tree_walk::tree::written::git_args(head)?;
     let valued = [
         "-m",
         "-F",
@@ -294,7 +294,7 @@ fn carry_of(head: &str) -> Option<(&'static str, bool)> {
         "--into-name",
         "--cleanup",
     ];
-    let (ops, _) = l7r_tree_walk::tree::written::git_operands(&args, &valued);
+    let (ops, _) = karo_tree_walk::tree::written::git_operands(&args, &valued);
     match sub.as_str() {
         "merge" if !ops.is_empty() => Some(("git merge", takes::tip(&ops))),
         "cherry-pick" if !ops.is_empty() => Some(("git cherry-pick", false)),
@@ -312,9 +312,9 @@ fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Vec<(&'static str, b
     {
         return Vec::new();
     }
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     let start = Some(standing).filter(|c| !c.is_empty());
-    let walk = l7r_tree_walk::tree::walk_judged(cmd, start, "", &home);
+    let walk = karo_tree_walk::tree::walk_judged(cmd, start, "", &home);
     let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
     walk.targets
         .iter()
@@ -324,7 +324,7 @@ fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Vec<(&'static str, b
         .collect()
 }
 
-// The time a permit is granted and judged at: `L7R_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
+// The time a permit is granted and judged at: `KARO_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
 fn now(seam: Option<String>) -> f64 {
     let clock = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -339,7 +339,7 @@ fn now(seam: Option<String>) -> f64 {
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
         .filter(|c| c.join(".git").exists())
-        .and_then(l7r_text::layout::common_dir)
+        .and_then(karo_text::layout::common_dir)
         .unwrap_or_else(|| clone.join(".git"))
 }
 
@@ -357,7 +357,7 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 fn grant(clone: &Path, at: f64, why: &str) {
     let store = common_of(clone).join(PERMIT_FILE);
-    let _ = l7r_os::file_swap::put(
+    let _ = karo_os::file_swap::put(
         &store,
         format!("{}\n", json!({"at": at, "reason": why})).as_bytes(),
     );
@@ -365,13 +365,13 @@ fn grant(clone: &Path, at: f64, why: &str) {
 
 // Whether the call is a top-level session's (no `agent_id`) whose own first prompt holds the `BUILDER-BRIEF` marker: a builder
 // the coordinating session dispatched as a session of its own, whose payload carries no `agent_id` and whose process no runner
-// marked. Without this, such a builder is refused its own work, a measurement's scripts over `.git/l7r-events` say, as the
+// marked. Without this, such a builder is refused its own work, a measurement's scripts over `.git/karo-events` say, as the
 // coordinator's. The coordinator's own first prompt is the GM's, never a brief.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 fn briefed_session(input: &Value) -> bool {
     let own = field(input, "transcript_path");
     !own.is_empty()
-        && l7r_lane_facts::builder_brief::parse(&l7r_lane_facts::context::brief(Path::new(own)))
+        && karo_lane_facts::builder_brief::parse(&karo_lane_facts::context::brief(Path::new(own)))
             .is_some()
 }
 
@@ -381,8 +381,8 @@ fn briefed_session(input: &Value) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
     field(input, "agent_id").is_empty()
-        && !l7r_lane_facts::agent::headless_here()
-        && l7r_text::builder_pool::read_all(&common_of(clone))
+        && !karo_lane_facts::agent::headless_here()
+        && karo_text::builder_pool::read_all(&common_of(clone))
             .iter()
             .any(|t| !t.coordinator())
         && !briefed_session(input)
@@ -390,13 +390,13 @@ pub(crate) fn coordinating(input: &Value, clone: &Path) -> bool {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // a suite names its clone; a session's is the one it resolves to
-    let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = karo_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
     judge(
         event,
         session,
         clone,
-        now(l7r_text::env::opt("L7R_PERMIT_NOW")),
+        now(karo_text::env::opt("KARO_PERMIT_NOW")),
     )
 }
 
@@ -415,7 +415,7 @@ pub(crate) fn judge(
     // coordinator's tree, is judged ([`unbriefed`])
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
     // `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`: these two exits, every rule but `COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits` passed
-    if l7r_lane_facts::agent::headless_here() {
+    if karo_lane_facts::agent::headless_here() {
         return Vec::new();
     }
     if !field(&event.input, "agent_id").is_empty() {
@@ -452,7 +452,7 @@ pub(crate) fn judge(
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.pool_required`
     // `COORDINATOR_ONLY_ORCHESTRATES.pool_required`: a clone with no builder pool has no builder to hand the work to; the
     // coordinator's own entry in the registry is no builder, while the lane's and the correctness tier's trees count
-    if !l7r_text::builder_pool::read_all(&common_of(clone))
+    if !karo_text::builder_pool::read_all(&common_of(clone))
         .iter()
         .any(|t| !t.coordinator())
     {
@@ -502,10 +502,10 @@ pub(crate) fn judge(
         };
         return vec![Answer::Refuse(text)];
     }
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`
     // `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`: an archive in a merge, ahead of every escape
-    let written = l7r_tree_walk::tree::written::written(cmd, standing, &home);
+    let written = karo_tree_walk::tree::written::written(cmd, standing, &home);
     if let Some((rel, text)) = archive_merge::held(&written, clone) {
         record("blocked", &rel, "archive-merge");
         return vec![Answer::Refuse(text)];

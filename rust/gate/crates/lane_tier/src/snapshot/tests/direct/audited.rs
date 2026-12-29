@@ -1,7 +1,7 @@
 // Before its push the route asks the audit register's delta check of what main would take: a blocking hand-in that adds a mechanism no
 // entry names is left to the batch, by the fast-forward and by the pick, and one that brings its entry goes.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::*;
 

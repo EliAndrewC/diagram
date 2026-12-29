@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::words::Prose;
@@ -74,7 +74,7 @@ fn the_generated_page_is_regenerated_from_the_merged_makefile_never_merged() {
         "; resolved Makefile (both sides' added blocks), docs/generated/make-targets.html (regenerated)\n",
     );
     assert_eq!(read(&root, "Makefile"), format!("{ALPHA}{ours}{theirs}"));
-    assert_eq!(l7r_gate_cohort::make_docs::check(&root).code, 0);
+    assert_eq!(karo_gate_cohort::make_docs::check(&root).code, 0);
     let page = read(&root, PAGE);
     assert!(page.contains("sampler") && page.contains("builder-brief"));
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
@@ -96,7 +96,7 @@ fn a_page_regenerated_to_the_clones_own_text_is_still_verified() {
         "T9: built",
         &[(PAGE, "the builder's stale page\n")],
     );
-    assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
+    assert_eq!(karo_gate_cohort::make_docs::write(&root).code, 0);
     let current = read(&root, PAGE);
     commit(&root, "the page regenerated here", &[]);
     let (code, out, err) = carried(&root, &builder);

@@ -2,12 +2,12 @@
 // bare, is moved to the one other feature that has it. The lines are a plan review's and an arbiter's, filed under a feature that has
 // nothing to do with either.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -38,7 +38,7 @@ fn line(id: &str, by: &str, task: &str, t: &str) -> String {
 
 #[test]
 fn a_bare_id_one_other_feature_has_moves_there_once() {
-    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bare");
+    let d = karo_gate_core::ci::fixtures::no_repo("measure-refile-bare");
     task_files(&d.join("specs/open/features/461-b"), "- [ ] T01 x\n");
     task_files(
         &d.join("specs/open/features/462-e"),

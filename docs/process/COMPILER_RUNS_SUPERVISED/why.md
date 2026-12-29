@@ -17,7 +17,7 @@ limit is a GUESS, as `ident.json` says.
 - **`leaks_named`: what a test leaves fails its crate, by name, where it is found.** Checks and tests that never removed their
   scratch directories had left about 329,000 of them, roughly 126 GB, in `/tmp` (2026-11-11); so each crate's tests get a
   fresh `TMPDIR` the runner removes whole after every run, a killed test's leftovers with it, and an entry left in it fails
-  the crate with the fix (hold the directory in an `l7r_os::tempdir::TempDir`). Every way the checks run a crate's tests is
+  the crate with the fix (hold the directory in an `karo_os::tempdir::TempDir`). Every way the checks run a crate's tests is
   held so: its built binary, its `cargo test` and its coverage binary. A file a test leaves outside that `TMPDIR` is not seen, a
   limit no source explains. A process is found by that `TMPDIR` in its
   environment, which every process a test starts inherits wherever it is reparented. A process that
@@ -48,7 +48,7 @@ limit is a GUESS, as `ident.json` says.
   its built binary, its `cargo test` and its coverage binary. A build or a lint run past 15 minutes is not ended, since the watch the
   ceiling belongs to is set on test programs alone, and no source says why it stops there. No doctest is run by these checks. The
   processes killed are those found under the program at that instant. A process that had left the tree by then is `leaks_named`'s.
-  `L7R_RUST_CEILING_MS` moves the ceiling for the tests of this rule, and is no escape: an honest run killed here means the figure is
+  `KARO_RUST_CEILING_MS` moves the ceiling for the tests of this rule, and is no escape: an honest run killed here means the figure is
   wrong.
 - **`heal_lock_bounded`: the heal waits for a build it must not cut, but not for ever.** A rustc killed mid-write leaves a crate's
   incremental session mixed and every later link fails on rust-lld's `undefined hidden symbol`, which starts the heal: it drops the named

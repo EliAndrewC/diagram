@@ -1,7 +1,7 @@
 // The run records' store: the append-only logs of the bypasses, the gate runs, the performance records, the cohort records, the Rust
-// stage gate's records and the idle runs' verdicts. They live in `<git common dir>/l7r-records/<log>/`, one file a record. The common
+// stage gate's records and the idle runs' verdicts. They live in `<git common dir>/karo-records/<log>/`, one file a record. The common
 // directory is one for all of a clone's trees, so every tree writes one store and nothing is merged at a landing; `scripts/state-sync.sh`
-// carries it to the private tooling-state repository beside `l7r-events` and `record-checks`. Every reader and writer in Rust asks this
+// carries it to the private tooling-state repository beside `karo-events` and `record-checks`. Every reader and writer in Rust asks this
 // module for the path; the gate scripts under `scripts/gates/` that record a bypass spell it themselves, so a change here is made there
 // too. No record is committed in this repository.
 //
@@ -21,7 +21,7 @@
 use std::path::{Path, PathBuf};
 
 // The store's directory under the clone's git common directory.
-pub const STORE: &str = "l7r-records";
+pub const STORE: &str = "karo-records";
 
 // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 // PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close
@@ -35,7 +35,7 @@ pub const BYPASS: &str = "bypass-log";
 pub const RUN: &str = "run-log";
 // The performance records (the call-chain reports a work-budget bundle reads).
 pub const PERF: &str = "perf-log";
-// The cohort records `l7r-gate cohort check` reads.
+// The cohort records `karo-gate cohort check` reads.
 pub const COHORT: &str = "cohort-log";
 // The Rust stage gate's records, read by the cohort's `rust_refusal`. Nothing writes one.
 pub const RUST_GATE: &str = "rust-gate";
@@ -47,14 +47,14 @@ pub const IDLE: &str = "idle-log";
 // The logs the store holds.
 pub const LOGS: [&str; 6] = [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE];
 
-// The store of the tree at `root`: `<its git common dir>/l7r-records`. A `.git` file is read by the layout resolver
-// ([`common_dir`](l7r_text::layout::common_dir)); a `.git` directory, or none, is `root/.git` as written. A root with no `.git` of its
+// The store of the tree at `root`: `<its git common dir>/karo-records`. A `.git` file is read by the layout resolver
+// ([`common_dir`](karo_text::layout::common_dir)); a `.git` directory, or none, is `root/.git` as written. A root with no `.git` of its
 // own is never resolved upward, so a scratch world inside a checkout never writes that checkout's store.
 #[must_use]
 pub fn store(root: &Path) -> PathBuf {
     let own = root.join(".git");
     let common = if own.is_file() {
-        l7r_text::layout::common_dir(root).unwrap_or(own)
+        karo_text::layout::common_dir(root).unwrap_or(own)
     } else {
         own
     };
@@ -75,12 +75,12 @@ mod tests {
     // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.one_store.
     #[test]
     fn the_checkout_keeps_its_store_in_its_git_directory() {
-        let d = l7r_os::tempdir::TempDir::new("records-checkout");
+        let d = karo_os::tempdir::TempDir::new("records-checkout");
         std::fs::create_dir_all(d.path().join(".git")).unwrap();
-        assert_eq!(store(d.path()), d.path().join(".git/l7r-records"));
+        assert_eq!(store(d.path()), d.path().join(".git/karo-records"));
         assert_eq!(
             log_dir(d.path(), RUN),
-            d.path().join(".git/l7r-records/run-log")
+            d.path().join(".git/karo-records/run-log")
         );
         assert_eq!(LOGS, [BYPASS, RUN, PERF, COHORT, RUST_GATE, IDLE]);
     }
@@ -90,17 +90,17 @@ mod tests {
     // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.one_store.
     #[test]
     fn every_tree_of_the_new_layout_writes_the_checkout_s_store() {
-        let d = l7r_os::tempdir::TempDir::new("records-layout");
-        let main = std::fs::canonicalize(d.path()).unwrap().join("diagram");
+        let d = karo_os::tempdir::TempDir::new("records-layout");
+        let main = std::fs::canonicalize(d.path()).unwrap().join("karo");
         let common = main.join(".git");
         std::fs::create_dir_all(&common).unwrap();
-        let coordinator = l7r_text::builder_pool::Tree {
+        let coordinator = karo_text::builder_pool::Tree {
             tree: main.join(".worktrees/coordinator"),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[coordinator]).unwrap();
+        karo_text::builder_pool::write(&common, &[coordinator]).unwrap();
         assert_eq!(store(&main), common.join(STORE));
         for role in ["coordinator", "land", "b1"] {
             let gd = common.join("worktrees").join(role);
@@ -109,7 +109,7 @@ mod tests {
             std::fs::create_dir_all(&tree).unwrap();
             std::fs::write(gd.join("commondir"), "../..\n").unwrap();
             std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-            let (got, want) = (log_dir(&tree, RUN), common.join("l7r-records/run-log"));
+            let (got, want) = (log_dir(&tree, RUN), common.join("karo-records/run-log"));
             assert_eq!(got, want, "{role}");
         }
         let stray = main.join(".worktrees/stray");

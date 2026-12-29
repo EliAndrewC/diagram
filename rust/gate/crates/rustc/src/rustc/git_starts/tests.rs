@@ -92,7 +92,7 @@ fn the_tests_a_count_wants_are_those_that_could_take_their_module_past_its_numbe
 // Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
 #[test]
 fn a_run_that_started_no_git_asks_nothing_more() {
-    let dir = l7r_os::tempdir::TempDir::new("git-starts-none");
+    let dir = karo_os::tempdir::TempDir::new("git-starts-none");
     let none = |words: &[String]| -> Ran { panic!("asked {words:?}") };
     others((dir.path(), "rust/a"), &dir.path().join("git"), &[], &none);
 }

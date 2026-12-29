@@ -39,7 +39,7 @@ fn a_generated_exception_is_composed_and_a_hand_sheet_read() {
     let composed = sheet(&tree, w.folder("county-magistracy-example").unwrap()).unwrap();
     assert!(composed.generated);
     // composed, never read: the same spec beside a sheet on disk that is not one
-    let scratch = l7r_os::tempdir::TempDir::new("building-maps-sweep-composed");
+    let scratch = karo_os::tempdir::TempDir::new("building-maps-sweep-composed");
     let dir = scratch
         .path()
         .join("pool/magistracies/county-magistracy-example");
@@ -96,7 +96,7 @@ fn what_is_not_a_building_maps_sheet_is_refused() {
 // uncaught error's line and exit 1.
 #[test]
 fn a_sheet_that_cannot_be_read_or_parsed_is_an_error() {
-    let scratch = l7r_os::tempdir::TempDir::new("building-maps-sweep");
+    let scratch = karo_os::tempdir::TempDir::new("building-maps-sweep");
     let root = scratch.path();
     std::fs::create_dir_all(root.join("map-data/buildings")).unwrap();
     std::fs::copy(

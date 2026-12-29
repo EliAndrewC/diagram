@@ -1,7 +1,7 @@
 // The rows a carry or a known drift wrote, filed onto `staging` from a scratch tree and the landing's tree put back - each stop
 // said, nothing committed onto the landing's HEAD.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, Fx};
 use super::STAGING;
@@ -150,7 +150,7 @@ fn a_carry_is_filed_and_one_no_program_filed_is_a_stop() {
 fn no_scratch_tree_is_a_stop() {
     let fx = staged("carry-filed-no-scratch");
     // a file where the scratch tree would go
-    put(&fx.root, ".git/l7r-carry-filed", "in the way\n");
+    put(&fx.root, ".git/karo-carry-filed", "in the way\n");
     put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": [\"k\"]}\n");
     assert_eq!(fx.land.file_records(&paths(), "m"), Ok(()));
     let err = fx.said().1;

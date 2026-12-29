@@ -1,9 +1,9 @@
 // A FIX MADE BY HAND, from its landing to its task: its first look lays it down, the watchdog's step starts the reviewer and notes its end,
 // and what the reviewer blocked waits for promotion's runner to file.
 
-use l7r_gate_lane_watch::watchdog::looks::asked;
-use l7r_gate_process_checks::checks::process_idents::looks::take::World as Looks;
-use l7r_gate_process_checks::checks::process_idents::looks::{asking, kept};
+use karo_gate_lane_watch::watchdog::looks::asked;
+use karo_gate_process_checks::checks::process_idents::looks::take::World as Looks;
+use karo_gate_process_checks::checks::process_idents::looks::{asking, kept};
 
 use super::{World, DEVELOP};
 
@@ -12,13 +12,13 @@ use super::{World, DEVELOP};
 fn a_hand_fix_goes_from_its_landing_to_a_task() {
     let w = World::new("flow-hand-fix");
     let tip = w.tip(DEVELOP);
-    let lane = l7r_text::names::lane_dir(&w.common);
+    let lane = karo_text::names::lane_dir(&w.common);
     std::fs::create_dir_all(&lane).unwrap();
     let line = format!(
         "{{\"utc\":\"2026-12-01T00:00:00Z\",\"event\":\"promoted\",\"develop\":\"{tip}\"}}\n"
     );
-    std::fs::write(lane.join(l7r_text::names::LANE_LOG), line).unwrap();
-    let fixes = w.common.join("l7r-hand-fixes");
+    std::fs::write(lane.join(karo_text::names::LANE_LOG), line).unwrap();
+    let fixes = w.common.join("karo-hand-fixes");
     std::fs::create_dir_all(&fixes).unwrap();
     let keep = |verdict: &str| {
         let row = format!(
@@ -27,7 +27,7 @@ fn a_hand_fix_goes_from_its_landing_to_a_task() {
         std::fs::write(fixes.join("fix.json"), row).unwrap();
     };
     keep("null");
-    let now = l7r_os::iso::epoch("2026-12-01T04:00:00Z");
+    let now = karo_os::iso::epoch("2026-12-01T04:00:00Z");
     let looks = Looks {
         tree: &w.coordinator,
         common: &w.common,
@@ -45,7 +45,7 @@ fn a_hand_fix_goes_from_its_landing_to_a_task() {
         keep(
             r#"{"verdict": "BLOCKED", "process_rule": [{"rule": "SOME_RULE.one"}], "decisions": [{"summary": "the rule", "ruling": "NOT LEGITIMATE", "why": "it fits"}]}"#,
         );
-        Ok(l7r_gate_lane_dispatch::dispatch::Sent {
+        Ok(karo_gate_lane_dispatch::dispatch::Sent {
             pid: 3_000_000_000,
             log: proc.clone(),
         })
@@ -54,7 +54,7 @@ fn a_hand_fix_goes_from_its_landing_to_a_task() {
     asked::step(&w.common, &proc, now, &start);
     assert_eq!(kept::read(&w.common, kept::HAND)["state"], kept::ENDED);
     assert_eq!(asking::step(&looks).unwrap(), "");
-    let filed = l7r_lane_facts::watch_filing::waiting(&w.common);
+    let filed = karo_lane_facts::watch_filing::waiting(&w.common);
     assert_eq!(filed.len(), 1);
     assert_eq!(filed[0].rule, "changes SOME_RULE.one");
 }

@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/main-session.sh"  # what the session abov
 HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-export GUARD_LOG_DIR="$W/log" HOME="$W/h" L7R_EVENTS_DIR="$W/events"
+export GUARD_LOG_DIR="$W/log" HOME="$W/h" KARO_EVENTS_DIR="$W/events"
 mkdir -p "$W/h"
 C="$W/c"
 git init -q "$C"

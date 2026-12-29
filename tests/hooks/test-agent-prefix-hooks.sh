@@ -4,7 +4,7 @@
 # Run: tests/hooks/test-agent-prefix-hooks.sh   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 383 amendment 6 - the guard's companion suite; reopened: a block placed first is refused too.
 #
-# Every case drives the REAL hook with a REAL payload against a fixture repository. The decider's clock is L7R_AGENT_NOW: each
+# Every case drives the REAL hook with a REAL payload against a fixture repository. The decider's clock is KARO_AGENT_NOW: each
 # dispatch here is a minute after the last unless a case sets it, so only the fan-out cases sit inside the fan-out window.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,7 +21,7 @@ SHARED=$(for i in $(seq 0 129); do echo "Context line $i: what every check of th
 dispatch() { # dispatch <session> <type> <prompt> [<seconds after the last>] -> rc in $T/rc, stderr in $T/err
   NOW=$((NOW + ${4:-60}))
   jq -nc '{"session_id":$ARGS.positional[0],"cwd":$ARGS.positional[3],"tool_name":"Agent","tool_input":{"subagent_type":$ARGS.positional[1],"prompt":$ARGS.positional[2],"description":"x"}}' --args -- "$1" "$2" "$3" "$FIX" \
-    | ( cd "$FIX" && L7R_AGENT_NOW="$NOW" "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
+    | ( cd "$FIX" && KARO_AGENT_NOW="$NOW" "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
 }
 rc() { cat "$T/rc"; }
 logged() { grep -rlq "$1" "$GUARD_LOG_ROOT" 2>/dev/null; }
@@ -55,7 +55,7 @@ $SHARED"
 dispatch s2 modal-form "Judge the barn's pop-up.
 $SHARED"
 [ "$(rc)" -eq 0 ] && ok "another session's dispatches are not compared" || no "refused across sessions" "(rc=$(rc))"
-dispatch s1 modal-form "Read /tmp/l7r-check/x/MANIFEST.md and rule on it."
+dispatch s1 modal-form "Read /tmp/karo-check/x/MANIFEST.md and rule on it."
 [ "$(rc)" -eq 0 ] && ok "a short prompt with nothing repeated passes" || no "refused" "(rc=$(rc))"
 dispatch s1 modal-form "Judge the shed's pop-up. AGENT_PREFIX_OK: a seeded measurement run
 $SHARED"
@@ -81,25 +81,25 @@ echo "4. a 4th launch of one type within seconds goes through the check-wave wor
 # Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason.
 # Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 # Asserts AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes.
-for n in 1 2 3; do dispatch s4 quote-check "Read /tmp/l7r-check/q$n/MANIFEST.md and rule on it." 1; done
+for n in 1 2 3; do dispatch s4 quote-check "Read /tmp/karo-check/q$n/MANIFEST.md and rule on it." 1; done
 [ "$(rc)" -eq 0 ] && ok "three quote-checks a second apart go by hand (the stagger is gone: the 2nd and 3rd pass)" || no "the 3rd was refused" "(rc=$(rc)) $(head -3 "$T/err")"
-dispatch s4 quote-check "Read /tmp/l7r-check/q4/MANIFEST.md and rule on it." 1
+dispatch s4 quote-check "Read /tmp/karo-check/q4/MANIFEST.md and rule on it." 1
 [ "$(rc)" -eq 2 ] && grep -q 'name: "check-wave"' "$T/err" && grep -q 'agentType: "quote-check"' "$T/err" && ok "the 4th is refused, naming the check-wave call for its type" || no "the 4th went" "(rc=$(rc)) $(head -3 "$T/err")"
 logged wave && ok "...recorded" || no "the wave refusal is not recorded"
-for n in 1 2 3 4; do L7R_DISPATCHER=d1 dispatch s7 quote-check "Read /tmp/l7r-check/h$n/MANIFEST.md and rule on it." 1; done
+for n in 1 2 3 4; do KARO_DISPATCHER=d1 dispatch s7 quote-check "Read /tmp/karo-check/h$n/MANIFEST.md and rule on it." 1; done
 [ "$(rc)" -eq 0 ] && logged "headless page session's quote-check wave" && ok "a headless session's 4th same-check launch passes, logged (390)" || no "the headless session's wave was refused" "(rc=$(rc)) $(head -4 "$T/err")"
 for n in 1 2 3 4; do dispatch s5 spec-fidelity "Review round $n of feature 9$n." 1; done
 [ "$(rc)" -eq 2 ] && grep -q "not one of check-wave's authorized jobs" "$T/err" && ! grep -q 'name: "check-wave"' "$T/err" && ok "a type check-wave will not take is told WAVE_OK is its way, not check-wave" || no "the refusal offered a closed route" "(rc=$(rc)) $(head -4 "$T/err")"
-dispatch s4 record-format "Read /tmp/l7r-check/r1/MANIFEST.md and rule on it." 1
+dispatch s4 record-format "Read /tmp/karo-check/r1/MANIFEST.md and rule on it." 1
 [ "$(rc)" -eq 0 ] && ok "another type is its own count" || no "another type was refused" "(rc=$(rc))"
-for n in 1 2 3; do dispatch s8 quote-check "Read /tmp/l7r-check/w$n/MANIFEST.md and rule on it." 1; done  # a wave of its own: s4's three have left the window
-dispatch s8 quote-check "Read /tmp/l7r-check/w4/MANIFEST.md and rule on it. WAVE_OK: a seeded measurement batch" 1
+for n in 1 2 3; do dispatch s8 quote-check "Read /tmp/karo-check/w$n/MANIFEST.md and rule on it." 1; done  # a wave of its own: s4's three have left the window
+dispatch s8 quote-check "Read /tmp/karo-check/w4/MANIFEST.md and rule on it. WAVE_OK: a seeded measurement batch" 1
 [ "$(rc)" -eq 0 ] && ok "WAVE_OK with a reason passes" || no "the escape was refused" "(rc=$(rc))"
 logged wave-ok && logged "a seeded measurement batch" && ok "...recorded with its reason" || no "the wave let through is not recorded"
-NOW=$((NOW + 1)); jq -nc '{"session_id":"s8","cwd":$ARGS.positional[0],"tool_name":"Agent","tool_input":{"subagent_type":"quote-check","prompt":"Read /tmp/l7r-check/q6/MANIFEST.md and rule on it.","description":"x"}}' --args -- "$FIX" \
-  | ( cd "$FIX" && L7R_AGENT_NOW="$NOW" L7R_WAVE_UNIT=1 "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
+NOW=$((NOW + 1)); jq -nc '{"session_id":"s8","cwd":$ARGS.positional[0],"tool_name":"Agent","tool_input":{"subagent_type":"quote-check","prompt":"Read /tmp/karo-check/q6/MANIFEST.md and rule on it.","description":"x"}}' --args -- "$FIX" \
+  | ( cd "$FIX" && KARO_AGENT_NOW="$NOW" KARO_WAVE_UNIT=1 "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
 [ "$(rc)" -eq 0 ] && ok "a check-wave unit the Workflow guard feeds through is not counted as a hand launch" || no "a wave unit was refused as a wave" "(rc=$(rc))"
-dispatch s8 quote-check "Read /tmp/l7r-check/q7/MANIFEST.md and rule on it." 30
+dispatch s8 quote-check "Read /tmp/karo-check/q7/MANIFEST.md and rule on it." 30
 [ "$(rc)" -eq 0 ] && ok "past the window, a launch goes by hand again" || no "refused past the window" "(rc=$(rc))"
 
 echo "-----"

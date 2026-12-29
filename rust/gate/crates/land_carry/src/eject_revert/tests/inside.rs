@@ -7,7 +7,7 @@
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::eject;
 use super::{World, NOW};
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 const PLAN: &str = "specs/open/features/451-x/plan.md";
 const PLAN_DONE: &str = "specs/open/features/451-x/plan-done.md";

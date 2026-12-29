@@ -45,7 +45,7 @@ fn what_a_line_only_names_is_no_sign_of_its_type() {
         ("builder_confine_hooks lets it by", "Hook"),
         ("rust/guard/shared/records/src/features/rulings.rs", ""),
         ("tests/hooks/queue.sh and make hooks-test", ""),
-        ("scripts/hooks/l7r-hook starts it", ""),
+        ("scripts/hooks/karo-hook starts it", ""),
         // the landing's lane, against a village's
         ("the lane stood still", "Lane"),
         ("rust/gate/crates/land_carry drops a row", "Lane"),

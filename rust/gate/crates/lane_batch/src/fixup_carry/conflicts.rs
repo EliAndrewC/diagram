@@ -5,7 +5,7 @@
 // What is resolved is merge-tree's `tree`, its conflicted paths written with markers, path by path from its stops (mode, blob,
 // stage, path):
 //
-// - A feature's tasks.md is taken as the union of its sides by the carry's own rules (`l7r_gate_land_carry::tasks_union`), whatever
+// - A feature's tasks.md is taken as the union of its sides by the carry's own rules (`karo_gate_land_carry::tasks_union`), whatever
 //   `hunks` says.
 // - With `hunks`, any other path, and a tasks.md that the union cannot settle or that lacks a side, is taken hunk by hunk:
 //   `staging`'s side where the two conflict, the fix-up's where only it changed, and a path that `staging` lacks left absent.
@@ -109,7 +109,7 @@ impl<'a> Conflicts<'a> {
         left: &mut Vec<String>,
         took: &mut bool,
     ) -> Option<Step> {
-        if l7r_gate_land_carry::tasks_md(p) {
+        if karo_gate_land_carry::tasks_md(p) {
             let sides = (
                 self.blob(p, "1"),
                 self.blob(p, "2"),
@@ -209,7 +209,7 @@ pub(super) fn resolve(
     hunks: bool,
 ) -> Result<(String, bool), String> {
     let conflicts = Conflicts::new(stops, hunks);
-    let dir = l7r_os::tempdir::TempDir::new("l7r-lane-carry-hunks");
+    let dir = karo_os::tempdir::TempDir::new("karo-lane-carry-hunks");
     let mut done = Vec::new();
     loop {
         match next(&conflicts, &done) {
@@ -228,7 +228,7 @@ fn act(clone: &Path, dir: &Path, tree: &str, edit: Edit) -> Outcome {
             blobs: [base, ours, theirs],
         } => {
             let text = |b: &str| git(clone, &["cat-file", "blob", b]).1;
-            Outcome::Union(l7r_gate_land_carry::tasks_union(
+            Outcome::Union(karo_gate_land_carry::tasks_union(
                 clone,
                 &text(&base),
                 &text(&ours),

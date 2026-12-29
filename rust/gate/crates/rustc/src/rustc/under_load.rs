@@ -1,4 +1,4 @@
-// A failure reproduced under load, bounded: `l7r-gate rust under-load --cmd CMD --copies N --loops N --max-minutes M [--burners N]`,
+// A failure reproduced under load, bounded: `karo-gate rust under-load --cmd CMD --copies N --loops N --max-minutes M [--burners N]`,
 // behind `make under-load`. It runs `sh -c CMD` in COPIES copies at once, each LOOPS times, beside BURNERS busy loops, prints the red
 // count and the 1-minute load at its start, peak and end, and writes one `Phase` line. It exists because a load made by hand has no
 // bound: left running, it slows every other build on the machine and turns their tests red.
@@ -39,7 +39,7 @@ use crate::Reply;
 pub(super) const STEP: &str = "under-load";
 // Set in the warden's environment, so that the program run again knows it is the warden; the warden takes it off every process it
 // starts.
-pub(super) const WARDEN: &str = "L7R_UNDER_LOAD_WARDEN";
+pub(super) const WARDEN: &str = "KARO_UNDER_LOAD_WARDEN";
 // The longest bound that may be asked (GUESS, a knob): an hour, which loads made by hand had run past.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`
 const MAX_MINUTES_CAP: f64 = 60.0;

@@ -8,10 +8,10 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_os::plan_text::{blocks, section_places};
-use l7r_records::features::archive::plan_parts::SERIES;
-use l7r_records::features::task_file::{self, Listed};
-use l7r_records::features::{lookup, task_view};
+use karo_os::plan_text::{blocks, section_places};
+use karo_records::features::archive::plan_parts::SERIES;
+use karo_records::features::task_file::{self, Listed};
+use karo_records::features::{lookup, task_view};
 
 use super::text;
 

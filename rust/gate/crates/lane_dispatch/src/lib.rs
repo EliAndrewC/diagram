@@ -10,8 +10,8 @@ pub mod project_work;
 pub mod review;
 pub mod spec_cycle;
 
-use l7r_gate_lane_base::{ask, gate, git, lines, locks, log, repairs, ruling, supervised, tier};
+use karo_gate_lane_base::{ask, gate, git, lines, locks, log, repairs, ruling, supervised, tier};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

@@ -1,7 +1,7 @@
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged
 //
 // A check's pass logged, read off its transcript: one line per return in `check-passes.jsonl` in the git common directory, the ledger's
-// cost cells computed over the transcript by `l7r_records::ledger::cost`. Never raises: a hook that fails here must not take the session's
+// cost cells computed over the transcript by `karo_records::ledger::cost`. Never raises: a hook that fails here must not take the session's
 // tool call with it.
 
 use std::path::Path;
@@ -10,18 +10,18 @@ use serde_json::{json, Value};
 
 use super::reply::read_lossy;
 use super::text;
-use l7r_os::tool::ask;
-use l7r_records::ledger::cost::{cells, cost, segments, transcript};
-use l7r_records::ledger::CHECKS;
-use l7r_text::py_text::py_lines;
-use l7r_text::pyjson;
+use karo_os::tool::ask;
+use karo_records::ledger::cost::{cells, cost, segments, transcript};
+use karo_records::ledger::CHECKS;
+use karo_text::py_text::py_lines;
+use karo_text::pyjson;
 
 const PASS_LOG: &str = "check-passes.jsonl";
 
 // The dispatch's prompt - the transcript's first user message - whole; a workflow agent's its task, the harness's frame taken off and a
-// relay of the user's request passed over (`l7r_base::harness`).
+// relay of the user's request passed over (`karo_base::harness`).
 fn first_prompt(lines: &[&str]) -> String {
-    l7r_base::harness::first_task(lines.iter().filter_map(|line| {
+    karo_base::harness::first_task(lines.iter().filter_map(|line| {
         let rec = serde_json::from_str::<Value>(line).ok()?;
         let msg = rec
             .get("message")
@@ -83,7 +83,7 @@ const STAND_IN: (&str, &str) = ("Read .claude/agents/", ".md and act as that age
 // finds the task's own line even in a pass logged under the frame's.
 #[must_use]
 pub fn logged_as(check: &str, prompt: &str) -> (String, String) {
-    let prompt = l7r_base::harness::task_text(prompt);
+    let prompt = karo_base::harness::task_text(prompt);
     let mut heads = prompt.lines().map(str::trim).filter(|l| !l.is_empty());
     let first = heads.next().unwrap_or("");
     let read = first

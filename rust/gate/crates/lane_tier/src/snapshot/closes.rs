@@ -10,8 +10,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::short;
-use l7r_gate_land_filing::file_staged::turned;
+use karo_gate_land_base::branches::short;
+use karo_gate_land_filing::file_staged::turned;
 use serde_json::json;
 
 use super::{append_to, reverts, Tier};
@@ -60,7 +60,7 @@ pub(super) fn owe(
         short(s),
         owing.join("; "),
         short(d),
-        l7r_text::layout::Layout::from_common(t.common)
+        karo_text::layout::Layout::from_common(t.common)
             .coordinator()
             .display()
     );

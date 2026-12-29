@@ -11,7 +11,7 @@ const HELD: &[(&str, &str, &str)] = &[
         ".settings/project",
         "guards.toml",
     ),
-    ("Makefile", "/diagram/.clones/s", "Makefile"),
+    ("Makefile", "/karo/.clones/s", "Makefile"),
     ("scripts/hooks/a-hooks.sh", "scripts/hooks", "a-hooks.sh"),
     (".claude/settings.json", ".claude", "settings.json"),
     ("tests/rolls.py", "tests", "rolls.py"),
@@ -34,12 +34,12 @@ const HELD: &[(&str, &str, &str)] = &[
         "house_style_words.tsv",
     ),
     (
-        "scripts/hooks/l7r-guard.sh",
+        "scripts/hooks/karo-guard.sh",
         "scripts/hooks",
-        "l7r-guard.sh",
+        "karo-guard.sh",
     ),
     // the hook entries' launcher, which chooses the dispatcher
-    ("scripts/hooks/l7r-hook", "scripts/hooks", "l7r-hook"),
+    ("scripts/hooks/karo-hook", "scripts/hooks", "karo-hook"),
 ];
 
 // Every form a session writes a file with from the shell, `{F}` the guard file, `{D}` and `{B}` its directory and name.
@@ -69,7 +69,7 @@ const WRITE_FORMS: &[&str] = &[
     "cd {D} && echo x > {B}",
     "cd {D}; sed -i s/a/b/ {B}",
     "cd {D} && cp /tmp/x {B}",
-    "cat > /diagram/.clones/s/{F} <<'EOF'\nx\nEOF",
+    "cat > /karo/.clones/s/{F} <<'EOF'\nx\nEOF",
     "sed -i 's/old text/new/' {F}",
     "sed -i -e 's|a b|c|' {F}",
     "perl -pi -e 's/a b/c/' {F}",
@@ -115,7 +115,7 @@ const WRITE_FORMS: &[&str] = &[
 // A guard file written from the shell is refused in every form a session uses, and every miss is listed at once.
 #[test]
 fn every_shell_write_of_a_guard_file_is_refused() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     let verdicts: Vec<(String, String)> = HELD
         .iter()

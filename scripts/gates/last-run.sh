@@ -9,7 +9,7 @@
 # key is make's words, the directory, the knobs in the environment, the code: HEAD and each file that differs from it, untracked ones too ([look]), and what
 # stands beside it ([both]), the merge base with develop too. The same key again prints the kept output and exits with its code, so `| grep` for another thing reads it all.
 # A CHECK THAT REWRITES THE CODE ITSELF (its format, clippy's fixes) is kept for the code it left: the Rust checks say each rewrite of
-# their own in the file L7R_LAST_RUN_STATE names (`rust/gate/crates/rustc/src/rustc/own_writes.rs`), by `last-run.sh --state`.
+# their own in the file KARO_LAST_RUN_STATE names (`rust/gate/crates/rustc/src/rustc/own_writes.rs`), by `last-run.sh --state`.
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 # THE CHECK OUTLIVES ITS CALL (489 T68): the harness moves a builder's long call to the background and stops it 10 minutes later, so a
 # check that had waited on a build slot was lost and paid the queue again. So make runs in a session of its own (THE WORKER, its files
@@ -47,11 +47,11 @@
 # words. So the next ask finds it by what its file `hand` says, the knobs dropped from both ([hand_words]), never by a key.
 # THE SAME CHECK IN OTHER WORDS (497 T38; 494 T63's third builder ran the second's green whole again, 130 min, its crates in another
 # order): a check's answer does not hang on the order CRATE= names its crates in, or on one named twice, so the key sorts them, each
-# once; a hand-in keeps its words. Nor does it on what the launcher exports of its own binary, which each `l7r-gate.sh` call sets anew.
+# once; a hand-in keeps its words. Nor does it on what the launcher exports of its own binary, which each `karo-gate.sh` call sets anew.
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.resumed_builder_told
 # THE LAST ONE KEPT (497 T38): `last-run.sh --last <epoch s>` says the tree's last kept check since then, for the brief of the builder
 # after (`dispatch/run/resume/last_check.rs`), from what the run wrote beside its output, `<key>.ran`.
-# THE PLAN REVIEW'S ASKS ARE CHECKS TOO (497 T64): `decide` and `plan-delta` build the tree's own `l7r-gate` before they answer, and
+# THE PLAN REVIEW'S ASKS ARE CHECKS TOO (497 T64): `decide` and `plan-delta` build the tree's own `karo-gate` before they answer, and
 # four `timeout 170` calls of them were killed in that build on 2026-12-20 (495 T59, tree b6), nothing carrying it on. Their plan is
 # beside the code, so an edit of it is a new key; DEFER_FORM_OK, the escape they read from the environment, is one of the knobs.
 # SO IS `process-refs` (500 T89): its own work is about 2 s, but its tree's tool is built first where stale, behind the build slots, and
@@ -61,7 +61,7 @@
 # tree's store of messages and the record of verdicts, no part of the key. Its other forms (KEY=, BUNDLE=, PRUNE=, REHEAD=) are make's own.
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
-# this script over with make's own words and environment, so either way of asking is the same words; L7R_HAND_IN_HELD says it is held.
+# this script over with make's own words and environment, so either way of asking is the same words; KARO_HAND_IN_HELD says it is held.
 # WHAT IT DECIDES IS SPLIT FROM WHAT IT READS AND STARTS (491 T25): each decision is a function of this file, and [main] alone runs them,
 # so a test sources the file, which starts nothing, and hands a decision its readings - the code, the locks, the pauses - as functions
 # of its own (`last_run_hooks/tests/decisions.rs`). A whole run of it, some 0.5 s on a loaded host, is what a test need not pay.
@@ -77,8 +77,8 @@ GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta pro
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
-WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands
-LOOK=${L7R_LAST_RUN_LOOK_S:-2}  # PROCESS: GUESS - the seconds before the second look at code that reads as moved
+WATCH=${KARO_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run's looks at whether a call follows it or its code stands
+LOOK=${KARO_LAST_RUN_LOOK_S:-2}  # PROCESS: GUESS - the seconds before the second look at code that reads as moved
 top=''  # the top of the tree the check runs in, once [main] has read it; the directory's own where it is empty
 
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
@@ -121,7 +121,7 @@ among() {
 # path, a tab, its mode and its content's whole name; red where git cannot say any of it. All a key asks of the tree's files is read out of this
 # one look: eight listings a run and six diffs were most of the 3.2 processor seconds a check paid around make (2026-12-28).
 # `git status` reads the index's untracked cache, where `git ls-files --others` opened every directory each time: five such scans held a
-# check 112 to 215 s each on a busy disk (502 T21, 2026-12-22; the Rust callers' reader is `l7r_base::untracked`). It names a directory with no
+# check 112 to 215 s each on a busy disk (502 T21, 2026-12-22; the Rust callers' reader is `karo_base::untracked`). It names a directory with no
 # tracked file once, so those alone are listed. A file whose index alone moved is no line, so `git add` moves no key.
 look() (
   set -o pipefail
@@ -368,9 +368,9 @@ knobs() {
   mapfile -t names < <(compgen -e)
   for n in "${names[@]}"; do
     case $n in
-      L7R_GATE_BUILD | L7R_GATE_FRESH | L7R_GATE_KEPT | L7R_GATE_STARTED | L7R_GATE_TREE) ;;
-      L7R_RUST_FRESH) [ -z "$L7R_RUST_FRESH" ] || found+=("$n") ;;
-      BUILDER_* | CRATE | ONLY | RUST_OWN | DEFER_FORM_OK | L7R_RUST_* | L7R_TESTS_* | L7R_GATE_*) found+=("$n") ;;
+      KARO_GATE_BUILD | KARO_GATE_FRESH | KARO_GATE_KEPT | KARO_GATE_STARTED | KARO_GATE_TREE) ;;
+      KARO_RUST_FRESH) [ -z "$KARO_RUST_FRESH" ] || found+=("$n") ;;
+      BUILDER_* | CRATE | ONLY | RUST_OWN | DEFER_FORM_OK | KARO_RUST_* | KARO_TESTS_* | KARO_GATE_*) found+=("$n") ;;
     esac
   done
   in_byte_order "${found[@]}"
@@ -397,7 +397,7 @@ command_asked() {
 
 # A hand-in's own words, of those on stdin: its directory, what it was asked with and the names exported for it, no knob of a check.
 # Another version of this script wrote some of what is read here, its knobs among them: what is kept must stay as it is said.
-hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|L7R_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
+hand_words() { grep -vE '^(BUILDER_[A-Z0-9_]*|CRATE|ONLY|RUST_OWN|DEFER_FORM_OK|KARO_(RUST|TESTS|GATE)_[A-Z0-9_]*)='; }
 # The words $@, the directory and the knobs: with the code and the files beside it they ran on, the key's parts.
 asked_as() { if [ -n "$hand" ]; then asked_words "$@" | hand_words; else asked_words "$@"; fi; }
 # What the pool's registry holds the tree for, where the goals ask the plan review, whose task make takes from there when T= is left out
@@ -530,13 +530,13 @@ spent() {
 logged() {
   local cpu a=${1%,*} b=${1#*,}
   local gate
-  gate=$(ours l7r-gate.sh)
+  gate=$(ours karo-gate.sh)
   [ -x "$gate" ] || return 0
   # the running build's is told the tree it answers for
-  [ "$gate" = "$top/scripts/gates/l7r-gate.sh" ] || export L7R_PROJECT_TREE=$top
+  [ "$gate" = "$top/scripts/gates/karo-gate.sh" ] || export KARO_PROJECT_TREE=$top
   shift
   printf -v cpu '%d.%03d,%d.%03d' $((a / 1000)) $((a % 1000)) $((b / 1000)) $((b % 1000))
-  export L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1
+  export KARO_GATE_AS_BUILT=1 KARO_GATE_NO_BUILD=1
   "$gate" measure event-log phase --root "$top" --src gate --make "${goals%% *}" --cpu "$cpu" "$@" \
     || "$gate" measure event-log phase --root "$top" --src gate --make "${goals%% *}" "$@"
 }
@@ -560,14 +560,14 @@ work() {
   local -a now
   echo $$ > "$worker/pid"
   # a hand-in's own checks write no state of it: it would read as moved; nor do a suite's, whose fixtures are not this tree
-  [ -n "$hand$unkept" ] || export L7R_LAST_RUN_STATE=$worker/state L7R_LAST_RUN_BESIDE=$set_apart
+  [ -n "$hand$unkept" ] || export KARO_LAST_RUN_STATE=$worker/state KARO_LAST_RUN_BESIDE=$set_apart
   # its wait is the shell's own read of a pipe nothing writes: a `sleep` would outlive the watch
   { exec 5<> <(:); while :; do read -rt "$WATCH" -u 5; looked "$worker"; done; } 9>&- &
   watch=$!
   spent "$worker/times"
   # PROCESS: NONE - what its call used, handed on; no setting
-  start_ms=$((ms + ${L7R_LAST_RUN_SPENT:-0}))
-  unset L7R_LAST_RUN_SPENT
+  start_ms=$((ms + ${KARO_LAST_RUN_SPENT:-0}))
+  unset KARO_LAST_RUN_SPENT
   made=${EPOCHREALTIME/,/.}
   if [ -z "$apart" ]; then
     make "$@" > "$printed" 2>&1 9>&-
@@ -634,7 +634,7 @@ once_more() {
   echo "last-run: $1" >&2
   shift
   exec 7>&-
-  L7R_LAST_RUN=$id L7R_LAST_RUN_WATCH_S=$WATCH L7R_LAST_RUN_LOOK_S=$LOOK exec bash "${BASH_SOURCE[0]}" "$@"
+  KARO_LAST_RUN=$id KARO_LAST_RUN_WATCH_S=$WATCH KARO_LAST_RUN_LOOK_S=$LOOK exec bash "${BASH_SOURCE[0]}" "$@"
 }
 
 # The run the call follows, in `d`, found or begun: `joined` where another call began it, `over` where it has ended. Its words' last run is
@@ -687,7 +687,7 @@ taken() {
     exec 9> "$d/run" && flock 9
     spent "$d/times"
     # started by a shell that ends, so no child of this call: the harness ends a call's whole tree of processes
-    (L7R_LAST_RUN_WORKER=$d L7R_LAST_RUN_BESIDE=$set_apart L7R_LAST_RUN_SPENT=$ms L7R_LAST_RUN_BEGAN=$BEGAN L7R_LAST_RUN_APART=$apart L7R_LAST_RUN_WATCH_S=$WATCH L7R_LAST_RUN_LOOK_S=$LOOK setsid bash "${BASH_SOURCE[0]}" "$@" < /dev/null > /dev/null 2>&1 7>&- 8>&- &)
+    (KARO_LAST_RUN_WORKER=$d KARO_LAST_RUN_BESIDE=$set_apart KARO_LAST_RUN_SPENT=$ms KARO_LAST_RUN_BEGAN=$BEGAN KARO_LAST_RUN_APART=$apart KARO_LAST_RUN_WATCH_S=$WATCH KARO_LAST_RUN_LOOK_S=$LOOK setsid bash "${BASH_SOURCE[0]}" "$@" < /dev/null > /dev/null 2>&1 7>&- 8>&- &)
     exec 9>&-
     printf '%s\n' "${d##*/}" > "$store/live/$name"
   fi
@@ -697,7 +697,7 @@ taken() {
 main() {
   local dir where line set_apart='' given had
   [ "${1:-}" != --last ] || { last "${2:-0}"; exit; }
-  [ "${1:-}" != --state ] || { aside "${L7R_LAST_RUN_BESIDE:-}"; state_said; exit; }
+  [ "${1:-}" != --state ] || { aside "${KARO_LAST_RUN_BESIDE:-}"; state_said; exit; }
   if [ "${1:-}" = --from-make ]; then  # with the words and the environment the make above was started with
     mapfile -d '' -t given < "/proc/$PPID/cmdline"
     mapfile -d '' -t had < <(grep -zE '^[A-Za-z_][^=]*=' "/proc/$PPID/environ")
@@ -705,12 +705,12 @@ main() {
     exec env -i "${had[@]}" bash "${BASH_SOURCE[0]}" "${words[@]}"
   fi
   PATH=$(bare_path); export PATH
-  id=${L7R_LAST_RUN:-} again=${L7R_LAST_RUN_AGAIN:-} worker=${L7R_LAST_RUN_WORKER:-} apart=${L7R_LAST_RUN_APART:-}
-  BEGAN=${L7R_LAST_RUN_BEGAN:-$BEGAN}
-  [ -z "$worker" ] || set_apart=${L7R_LAST_RUN_BESIDE:-}  # as its call read it
-  unset L7R_LAST_RUN L7R_LAST_RUN_AGAIN L7R_LAST_RUN_WORKER L7R_LAST_RUN_BEGAN L7R_LAST_RUN_APART L7R_LAST_RUN_WATCH_S L7R_LAST_RUN_LOOK_S L7R_LAST_RUN_BESIDE
+  id=${KARO_LAST_RUN:-} again=${KARO_LAST_RUN_AGAIN:-} worker=${KARO_LAST_RUN_WORKER:-} apart=${KARO_LAST_RUN_APART:-}
+  BEGAN=${KARO_LAST_RUN_BEGAN:-$BEGAN}
+  [ -z "$worker" ] || set_apart=${KARO_LAST_RUN_BESIDE:-}  # as its call read it
+  unset KARO_LAST_RUN KARO_LAST_RUN_AGAIN KARO_LAST_RUN_WORKER KARO_LAST_RUN_BEGAN KARO_LAST_RUN_APART KARO_LAST_RUN_WATCH_S KARO_LAST_RUN_LOOK_S KARO_LAST_RUN_BESIDE
   read_words "$@"
-  [ -z "$hand" ] || export L7R_HAND_IN_HELD=1
+  [ -z "$hand" ] || export KARO_HAND_IN_HELD=1
   if [ "$how" = refused ]; then
     echo "last-run: REFUSED - a hand-in is asked alone, so a cut call leaves it running; nothing was started. Run \`make $other\` first, then \`make builder-done\` with its own words" >&2
     exit 2

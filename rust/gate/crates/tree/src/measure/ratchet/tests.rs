@@ -180,7 +180,7 @@ fn under_five_runs_a_reference_run_is_judged_by_itself_and_a_full_one_is_not_jud
     }
 }
 
-fn tree(table: &Value) -> l7r_os::tempdir::TempDir {
+fn tree(table: &Value) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch("ratchet-cli");
     std::fs::create_dir_all(root.join("rust/gate/crates/tree")).unwrap();
     std::fs::write(
@@ -246,9 +246,9 @@ fn a_quick_run_that_built_a_tool_is_not_judged() {
     };
     assert_eq!(of("0").code, 1); // no folder, so nothing was built
     std::fs::create_dir_all(dir.join("cheap")).unwrap();
-    std::fs::write(dir.join("cheap/l7r-gate.looked"), "").unwrap();
+    std::fs::write(dir.join("cheap/karo-gate.looked"), "").unwrap();
     assert_eq!(of("0").code, 1); // a launcher's note is no program
-    std::fs::write(dir.join("cheap/l7r-gate"), "").unwrap();
+    std::fs::write(dir.join("cheap/karo-gate"), "").unwrap();
     let built = of("0");
     assert!(built.code == 0 && built.stdout.contains("this run built a tool"));
     assert_eq!(of("99999999999").code, 1); // built before the run began

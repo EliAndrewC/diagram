@@ -1,7 +1,7 @@
 // `make task-add` beside other writers (two filings at once are in `e2e.rs`): a withdrawal that keeps another writer's lines, the lock, and an id no
 // other tree or branch holds.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::cell::Cell;
 use std::path::Path;
 
@@ -89,7 +89,7 @@ fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
     let other = other_writer();
     one_check("other", move |at| {
         other(at);
-        (1, "l7r/a.py:3:1: F401 unused import\n".to_owned())
+        (1, "karo/a.py:3:1: F401 unused import\n".to_owned())
     });
     let kept = cli(&words(&["9001"]), &root, "a clean line");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
@@ -109,12 +109,12 @@ fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
 
 // The lock path of the fixture's feature: `task-add-9001-x.lock` in the git common directory.
 fn lock_of(root: &std::path::Path) -> std::path::PathBuf {
-    l7r_gate_core::codeid::common_git_dir(root)
+    karo_gate_core::codeid::common_git_dir(root)
         .unwrap()
         .join("task-add-9001-x.lock")
 }
 
-// Another filing holding the feature's lock past the wait (`L7R_TASK_ADD_LOCK_WAIT`): refused, nothing written, the lock file named;
+// Another filing holding the feature's lock past the wait (`KARO_TASK_ADD_LOCK_WAIT`): refused, nothing written, the lock file named;
 // a lock file that cannot be opened raises, nothing written either.
 // Asserts TASK_ID_FROM_ONE_WRITER.one_filing_at_a_time.
 #[test]
@@ -123,7 +123,7 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     let before = bytes(&root);
     let lock = lock_of(&root);
     dir.held_lock(0, usize::MAX, || {});
-    let env = super::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0.05")]);
+    let env = super::env_of(&[("KARO_TASK_ADD_LOCK_WAIT", "0.05")]);
     let refused = super::super::cli_with(&words(&["9001"]), &root, "a line", &env);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -184,9 +184,9 @@ fn a_withdrawal_of_a_file_another_edited_or_removed_raises() {
 fn a_tree_outside_git_locks_in_its_own_git_directory() {
     // the tree stands outside the one repository in memory
     let (_dir, _) = inited("task-add-no-git-beside");
-    let dir = l7r_os::tempdir::TempDir::new("task-add-no-git");
+    let dir = karo_os::tempdir::TempDir::new("task-add-no-git");
     let root = dir.path().to_path_buf();
-    let outside = l7r_gate_core::codeid::common_git_dir(&root).is_none();
+    let outside = karo_gate_core::codeid::common_git_dir(&root).is_none();
     assert!(outside, "the scratch is inside a repository");
     one_check("true", |_| (0, String::new()));
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
@@ -241,7 +241,7 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
     let other = tree(&root, "b1");
     let common = common_of(&root);
     std::fs::remove_file(common.join("worktrees/b1/HEAD")).unwrap();
-    assert_eq!(l7r_gate_core::codeid::common_git_dir(&other), None);
+    assert_eq!(karo_gate_core::codeid::common_git_dir(&other), None);
     let filed = cli(&words(&["9001"]), &other, "the unanswered tree's");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     assert!(filed.stdout.contains("T10 filed"), "{}", filed.stdout);
@@ -256,7 +256,7 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
 #[test]
 fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() {
     let (_dir, root) = quick_repo("task-add-unwritable");
-    let outside = l7r_gate_core::ci::fixtures::scratch("task-add-no-git");
+    let outside = karo_gate_core::ci::fixtures::scratch("task-add-no-git");
     assert_eq!(super::super::id::reserve(&outside, "T1"), Ok(()));
     super::super::id::release(&outside, "T1");
     std::fs::create_dir_all(common_of(&root).join(super::super::RESERVED)).unwrap();

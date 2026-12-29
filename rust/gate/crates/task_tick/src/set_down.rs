@@ -1,4 +1,4 @@
-// `l7r-gate set-down <feature>` - `make set-down F=<feature> WHY="<reason>"`: the feature's work is set down.
+// `karo-gate set-down <feature>` - `make set-down F=<feature> WHY="<reason>"`: the feature's work is set down.
 //
 // It writes one row to `<git common dir>/set-downs.jsonl`, which the guard's `set_down_hooks` reads: a turn may then end with the feature's
 // tasks open, until the next `make task-start`. The reason (`SET_DOWN_WHY`) is held to the reason floor (`escape::enough`), as every escape's is. Two things hold it
@@ -13,14 +13,14 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::{rulings, splitlines};
-use l7r_text::layout;
-use l7r_text::py_text::{fmt_g, strip};
-use l7r_text::pyjson::{dumps, py_str};
+use karo_records::features::{rulings, splitlines};
+use karo_text::layout;
+use karo_text::py_text::{fmt_g, strip};
+use karo_text::pyjson::{dumps, py_str};
 use serde_json::{json, Map, Value};
 
 use crate::{git, now_secs, raised, read_strict, reply, utc_text, Reply};
-use l7r_records::features::lookup;
+use karo_records::features::lookup;
 
 // What the environment says: `SET_DOWN_WHY`, `SET_DOWN_OK`, the session, the cap's directory and the home.
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -87,7 +87,7 @@ fn truthy(v: &Value) -> bool {
 // The directory of the feature named `name`, open or closed. Where it stands nowhere, the path it would have, which reads as holding
 // nothing.
 fn dir_of(root: &Path, name: &str) -> PathBuf {
-    l7r_gate_core::spec_dir::dir(root, name)
+    karo_gate_core::spec_dir::dir(root, name)
 }
 
 // The ruling by which the project has every open box of the feature wait, the GM's review left out (its `all-wait`): the words the set-down's
@@ -95,8 +95,8 @@ fn dir_of(root: &Path, name: &str) -> PathBuf {
 // with no open box, or one that cannot be read, is not that stop.
 fn all_wait(root: &Path, feature: &str) -> Result<Option<(String, String)>, String> {
     let d = dir_of(root, feature);
-    let Some(text) = l7r_records::features::spec_dir::has_tasks(&d)
-        .then(|| l7r_records::features::tasks::open_text(&d).ok())
+    let Some(text) = karo_records::features::spec_dir::has_tasks(&d)
+        .then(|| karo_records::features::tasks::open_text(&d).ok())
         .flatten()
     else {
         return Ok(None);
@@ -139,7 +139,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
         }
     };
     let d = dir_of(root, feature);
-    let tasks = if l7r_records::features::spec_dir::has_tasks(&d) {
+    let tasks = if karo_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {
         String::new()
@@ -161,7 +161,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
             // PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
             tasks
                 .lines()
-                .any(|l| l.starts_with(&head) && !l7r_gate_plan::plan::tooling_line(l))
+                .any(|l| l.starts_with(&head) && !karo_gate_plan::plan::tooling_line(l))
         })
         .collect();
     // `max` keeps the first of equal keys
@@ -201,7 +201,7 @@ fn since_start(root: &Path, feature: &str) -> Result<String, String> {
         .map(|gd| gd.join("task-starts.jsonl"))
         .unwrap_or_default();
     // a start and its `make task-unstart` read as no start
-    let live = l7r_records::features::marks::live_starts(&lines_of(&starts)?.join("\n"));
+    let live = karo_records::features::marks::live_starts(&lines_of(&starts)?.join("\n"));
     for raw in live.lines() {
         let Some(row) = row_of(raw)? else {
             continue;
@@ -313,23 +313,23 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
     }
     Ok(Some(format!(
         "set-down: refused - the weekly cap is {} and the 7-day figure is {}%: a goal is worked to the cap, and the GM may be asleep. Take the next open task; a stop for any other reason goes to the round arbiter: make arbiter-ask SUBJECT=set-down-{} WHY=\"<what blocks every open task, the routes measured>\", then make set-down again (escape: SET_DOWN_OK=\"<reason>\")",
-        l7r_base::soft_cap::cap_said(cap),
+        karo_base::soft_cap::cap_said(cap),
         fmt_g(pct),
         feature.split('-').next().unwrap_or("")
     )))
 }
 
-// `l7r-gate set-down <feature>` from `cwd`, the process's environment read.
+// `karo-gate set-down <feature>` from `cwd`, the process's environment read.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
 }
 
-// `l7r-gate set-down <feature>` from `cwd`, `env` what the environment says.
+// `karo-gate set-down <feature>` from `cwd`, `env` what the environment says.
 fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let why = env("SET_DOWN_WHY").unwrap_or_default();
     let why = strip(&why);
-    if args.len() != 1 || !l7r_base::escape::enough(why) {
+    if args.len() != 1 || !karo_base::escape::enough(why) {
         return reply(
             String::new(),
             "usage: make set-down F=<feature> WHY=\"<why it stops here, two words and eight characters or more>\"\n"
@@ -411,7 +411,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
 // another worktree's, or one that cannot be read, stay as they are, and a failed clear fails nothing. The next `make task-start` writes one
 // again. Returns the task the mark named, or none.
 fn clear_mark(common: &Path, top: &Path, feature: &str) -> Option<String> {
-    l7r_records::features::marks::clear(common, top, feature)
+    karo_records::features::marks::clear(common, top, feature)
 }
 
 #[cfg(test)]

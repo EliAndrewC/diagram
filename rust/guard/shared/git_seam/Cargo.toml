@@ -1,21 +1,21 @@
-# What the tests' git in memory is asked by, and nothing of how it answers (S2363): `l7r_os` and the libraries of fixtures name this crate, and
-# only a test program names `l7r_held_git`, which gives its answers here as the program starts. So an edit of `l7r_held_git` compiles the
+# What the tests' git in memory is asked by, and nothing of how it answers (S2363): `karo_os` and the libraries of fixtures name this crate, and
+# only a test program names `karo_held_git`, which gives its answers here as the program starts. So an edit of `karo_held_git` compiles the
 # test programs that name it and no library between.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_git_seam"
+name = "karo_git_seam"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "l7r_git_seam"
+name = "karo_git_seam"
 
 # the tests alone: the scratch directory
 [dev-dependencies]
 # `default` on, as the crates built beside this one have it, so one build serves both (S1652)
 memchr = "2"
-l7r_os = { path = "../os", features = ["testkit"] }
+karo_os = { path = "../os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

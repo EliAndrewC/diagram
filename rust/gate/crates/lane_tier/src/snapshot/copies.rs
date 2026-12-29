@@ -13,9 +13,9 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{advance, short, Swap, STAGING};
-use l7r_gate_land_carry::take_main::TAKE_TRIES;
-use l7r_project::listed::LANDING;
+use karo_gate_land_base::branches::{advance, short, Swap, STAGING};
+use karo_gate_land_carry::take_main::TAKE_TRIES;
+use karo_project::listed::LANDING;
 use serde_json::{Map, Value};
 
 use crate::git::git;
@@ -86,7 +86,7 @@ fn written(tree: &Path, d: &str, s: &str) -> Option<String> {
 // The files stale at `s` over `d` as the project says them: `files`, each one's text by its path, and `changed`, what moved them. Null where it
 // lists no such program, or its kept build is from before the verb and was left out in promotion's tree.
 fn stale(tree: &Path, d: &str, s: &str) -> Result<Value, String> {
-    let said = l7r_os::listed::told(tree, (LANDING, "agent-copies"), &format!("{d} {s}\n"))?;
+    let said = karo_os::listed::told(tree, (LANDING, "agent-copies"), &format!("{d} {s}\n"))?;
     match said.as_deref().unwrap_or_default() {
         "" => Ok(Value::Null),
         said => serde_json::from_str(said)
@@ -119,7 +119,7 @@ fn committed(tree: &Path, d: &str, files: &Map<String, Value>, changed: &[&str])
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 fn within_bar(tree: &Path) -> bool {
     let words = ["md-size", "--base", "HEAD^"].map(str::to_owned);
-    l7r_gate_checks::checks::cli(&words, tree).code == 0
+    karo_gate_checks::checks::cli(&words, tree).code == 0
 }
 
 // Whether `sha` is a commit of the runner's own ([`synced`]).

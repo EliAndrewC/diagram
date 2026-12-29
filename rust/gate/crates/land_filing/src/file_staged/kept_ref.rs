@@ -15,7 +15,7 @@ use super::{must, Done};
 
 // The clone's own commit merged with the last held filing's tip, where a filing held something back.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
-pub const REF: &str = "refs/worktree/l7r-file-staged-kept";
+pub const REF: &str = "refs/worktree/karo-file-staged-kept";
 
 // The commit a filing of `tree` files: its HEAD `head`, merged with [`REF`] where that stands and `head` does not hold it; `head`
 // itself where the two do not merge cleanly (the filing's merge onto `staging` then says what stops).

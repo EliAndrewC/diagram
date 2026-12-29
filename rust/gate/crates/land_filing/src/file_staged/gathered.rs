@@ -58,11 +58,11 @@ pub(super) fn committed(
         }
     }
     // a report's new files - report.md the first time, its report/ parts - are untracked, so the list above never names them
-    let new = l7r_base::untracked::files(tree).ok_or("git could not list the untracked files")?;
+    let new = karo_base::untracked::files(tree).ok_or("git could not list the untracked files")?;
     // and so are a review ledger month file a write started and a kept file opened under docs/ (`new_kept`)
     // and a file of rulings that a fix's done row opened (`done_rows`)
     for p in new {
-        let kept = report_path(&p) || l7r_records::ledger::folder::is_ledger(&p) || new_kept(&p);
+        let kept = report_path(&p) || karo_records::ledger::folder::is_ledger(&p) || new_kept(&p);
         if kept || done_rows::settled_s(tree, &p)? {
             mine.push(p);
         }

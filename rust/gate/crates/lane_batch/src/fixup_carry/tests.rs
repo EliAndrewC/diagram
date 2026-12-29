@@ -5,7 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::Ended;
 
@@ -30,9 +30,9 @@ fn asked(code: i32) -> Vec<serde_json::Value> {
 // the git common directory.
 #[test]
 fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("end-carry-layout");
+    let dir = karo_gate_core::ci::fixtures::scratch("end-carry-layout");
     std::fs::create_dir_all(dir.path().join(".git")).unwrap();
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_of(dir.path());
     let common = dir.path().join(".git");
     assert_eq!(super::tree_of(&common), coordinator);
     assert_ne!(super::tree_of(&common), dir.path());
@@ -131,8 +131,8 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
         asked.set(m.to_vec());
         Some("de17a".to_owned())
     };
-    let tail = "is kept at refs/l7r/fixup-ended/lane-9, not carried: there is no staging - carry it onto staging by hand, then make file-staged";
-    let kept = vec!["refs/l7r/fixup-ended/lane-9 c0ffee".to_owned()];
+    let tail = "is kept at refs/karo/fixup-ended/lane-9, not carried: there is no staging - carry it onto staging by hand, then make file-staged";
+    let kept = vec!["refs/karo/fixup-ended/lane-9 c0ffee".to_owned()];
     let (said, refs) =
         recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, made));
     assert_eq!(asked.take(), mend);
@@ -140,7 +140,7 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     assert_eq!(refs, kept);
     let (said, refs) =
         recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, none_made));
-    let only = "mends only the ejected change's files - the commit kept at refs/l7r/fixup-ended/lane-9 holds the ejected change's mend (rust/a.rs)";
+    let only = "mends only the ejected change's files - the commit kept at refs/karo/fixup-ended/lane-9 holds the ejected change's mend (rust/a.rs)";
     assert!(said.contains(only), "{said}");
     assert_eq!(refs, kept);
     let (said, refs) =
@@ -155,8 +155,8 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
 #[test]
 fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
     let fix = fix();
-    let common = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-unfiled-common");
-    std::fs::write(common.path().join("l7r-lane"), "not a directory").unwrap();
+    let common = karo_gate_core::ci::fixtures::scratch("lane-end-carry-unfiled-common");
+    std::fs::write(common.path().join("karo-lane"), "not a directory").unwrap();
     let file = |id, why, tried| {
         recorded(|at| super::kept_or_filed(common.path(), at, &fix, "de17a", id, why, tried))
     };
@@ -167,24 +167,24 @@ fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
     assert_eq!(
         refs,
         [
-            "refs/l7r/fixup-ended/lane-9 c0ffee",
-            "refs/l7r/fixup-carry/lane-9 de17a"
+            "refs/karo/fixup-ended/lane-9 c0ffee",
+            "refs/karo/fixup-carry/lane-9 de17a"
         ]
     );
     let (said, refs) = file("lane-8", "dropped", false);
     let tail = "not carried: dropped - carry it onto staging by hand, then make file-staged";
     assert!(said.ends_with(tail), "{said}");
-    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-8 c0ffee"]);
+    assert_eq!(refs, ["refs/karo/fixup-ended/lane-8 c0ffee"]);
     let entry = super::filing("de17a", "lane-9", "it stops");
-    assert_eq!(entry.attempt, "refs/l7r/fixup-carry/lane-9");
+    assert_eq!(entry.attempt, "refs/karo/fixup-carry/lane-9");
     assert_eq!(entry.ejected, ["de17a"]);
     assert_eq!(entry.batch, "ended-lane-9");
     assert_eq!(entry.units, ["it stops"]);
     assert_eq!(
         entry.why,
-        l7r_queue::builder_queue::repairs::staged::WHY_ENDED
+        karo_queue::builder_queue::repairs::staged::WHY_ENDED
     );
-    assert_eq!(entry.kind, l7r_queue::builder_queue::repairs::INTEGRATE);
+    assert_eq!(entry.kind, karo_queue::builder_queue::repairs::INTEGRATE);
 }
 
 // `make lane-end`'s words of an ended batch's fix-up: none where none was asked, and where no `staging` stands to carry it onto,
@@ -198,9 +198,9 @@ fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
     );
     let fix = fix();
     let (said, refs) = recorded(|at| super::carry(at.clone, at, &fix, "lane-13", "on a ruling"));
-    let kept = "is kept at refs/l7r/fixup-ended/lane-13, not carried: there is no staging";
+    let kept = "is kept at refs/karo/fixup-ended/lane-13, not carried: there is no staging";
     assert!(said.contains(kept), "{said}");
-    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
+    assert_eq!(refs, ["refs/karo/fixup-ended/lane-13 c0ffee"]);
 }
 
 // A fix-up that a run of the batch dropped, the batch having landed nothing, is kept at the batch's end and said, never carried.
@@ -216,9 +216,9 @@ fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
     let (said, refs) =
         recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &asked(2)), road, || false));
     let words =
-        "is kept at refs/l7r/fixup-ended/lane-13, not carried: a run of the batch dropped it";
+        "is kept at refs/karo/fixup-ended/lane-13, not carried: a run of the batch dropped it";
     assert!(said.contains(words), "{said}");
-    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
+    assert_eq!(refs, ["refs/karo/fixup-ended/lane-13 c0ffee"]);
 }
 
 // The road of an ended batch's fix-up. A batch that landed nothing keeps a dropped one, carries it but for the ejected files where
@@ -257,16 +257,16 @@ fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
         |road| recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &lines), road, || false));
     let (said, refs) = take(super::Road::Carry("ended"));
     let head =
-        said.starts_with("; its fix-up r34 (c0ffee) is kept at refs/l7r/fixup-ended/lane-13");
+        said.starts_with("; its fix-up r34 (c0ffee) is kept at refs/karo/fixup-ended/lane-13");
     assert!(head, "{said}");
     assert!(said.contains("there is no staging"), "{said}");
-    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
+    assert_eq!(refs, ["refs/karo/fixup-ended/lane-13 c0ffee"]);
     let (said, refs) = take(super::Road::Mend(vec!["x.txt".to_owned()]));
-    let named = said.contains("kept at refs/l7r/fixup-ended/lane-13");
+    let named = said.contains("kept at refs/karo/fixup-ended/lane-13");
     assert!(named, "{said}");
     let named = said.contains("the ejected change's mend (x.txt), no carry owed");
     assert!(named, "{said}");
-    assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
+    assert_eq!(refs, ["refs/karo/fixup-ended/lane-13 c0ffee"]);
 }
 
 // A fix-up that its own hand-in merged into `staging` is not carried there again, whichever road its batch ended by: the words say
@@ -289,7 +289,7 @@ fn a_fix_up_staging_holds_already_is_not_carried_again() {
         let (said, refs) =
             recorded(|at| super::taken(at.clone, at, &fix, ("lane-13", &asked(0)), road, || true));
         assert!(said.contains(words), "{said}");
-        let named = said.contains("refs/l7r/fixup-ended/lane-13");
+        let named = said.contains("refs/karo/fixup-ended/lane-13");
         assert_eq!(named, keeps, "{said}");
         assert_eq!(refs.len(), usize::from(keeps));
     }

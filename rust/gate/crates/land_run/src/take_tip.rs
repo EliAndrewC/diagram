@@ -6,7 +6,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::tests::has;
 
@@ -38,19 +38,19 @@ const FIND: &str = "if [ \"$1\" = find ]; then sed -nE 's#^(specs[/]((open|close
 
 // A bare origin, the coordinator's tree `c` and another clone `o` that pushes the tip; each `(rel, text)` of `base` committed and
 // pushed from the main checkout before `o` clones it. The develop branch layout: `c` is the linked tree
-// `diagram/.worktrees/coordinator` of the main checkout `diagram`, whose `.git` is the common directory, and the pool's registry
+// `karo/.worktrees/coordinator` of the main checkout `karo`, whose `.git` is the common directory, and the pool's registry
 // names it the coordinator's, where sync-in runs the take. The origin is named by its absolute path, which a linked tree's fetch
 // reads from where it stands.
-fn world(tag: &str, base: &[(&str, &str)]) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
-    let dir = l7r_gate_core::ci::fixtures::scratch(tag);
-    let (m, o) = (dir.join("diagram"), dir.join("o"));
+fn world(tag: &str, base: &[(&str, &str)]) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
+    let dir = karo_gate_core::ci::fixtures::scratch(tag);
+    let (m, o) = (dir.join("karo"), dir.join("o"));
     let c = m.join(".worktrees/coordinator");
     // the checkout's own identity, so that the take's `git commit-tree` does not read the machine's `~/.gitconfig`
-    sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main diagram && git -C diagram config user.name t && git -C diagram config user.email t@t");
+    sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main karo && git -C karo config user.name t && git -C karo config user.email t@t");
     // its gate, which answers the lookup alone: not executable, so no archive merge is asked of it
     put(
         &m,
-        "scripts/gates/l7r-gate.sh",
+        "scripts/gates/karo-gate.sh",
         &format!("{FIND}\nexit 1\n"),
     );
     for (rel, text) in base {

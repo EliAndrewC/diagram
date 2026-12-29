@@ -8,8 +8,8 @@ use serde_json::json;
 
 use super::{decide, form_problem, is_new, judge, judge_staging, problem, standing, why};
 use crate::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::launcher as launcher_says;
+use karo_os::session::Session;
+use karo_os::testkit::launcher as launcher_says;
 
 mod unreached;
 
@@ -17,7 +17,7 @@ const QUOTE: &str = "please file the widget cache";
 
 // The repository is held in memory: no process is started, and the guard's own questions to git are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(karo_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 fn spec(root: &str, feature: &str, text: &str) {
@@ -31,21 +31,21 @@ fn line(words: &str) -> String {
 }
 
 // A repository holding feature 376 and 377, and a transcript of what the GM typed.
-fn repo(tag: &str) -> (l7r_os::tempdir::TempDir, String, String) {
+fn repo(tag: &str) -> (karo_os::tempdir::TempDir, String, String) {
     repo_with(tag, &[])
 }
 
 // `repo` with more specs in its first commit and `origin/main` at it. One commit rather than two for a push test's base keeps
 // each test under the tenth of a second a unit test may take.
-fn based(tag: &str, specs: &[(&str, &str)]) -> (l7r_os::tempdir::TempDir, String, String) {
+fn based(tag: &str, specs: &[(&str, &str)]) -> (karo_os::tempdir::TempDir, String, String) {
     let made = repo_with(tag, specs);
     git(&made.1, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     made
 }
 
-fn repo_with(tag: &str, specs: &[(&str, &str)]) -> (l7r_os::tempdir::TempDir, String, String) {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-approval-{tag}"));
+fn repo_with(tag: &str, specs: &[(&str, &str)]) -> (karo_os::tempdir::TempDir, String, String) {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-approval-{tag}"));
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
     spec(&at, "376-older", "# 376\n");
@@ -324,7 +324,7 @@ fn a_moved_feature_committed_from_another_repository_is_not_new() {
 #[test]
 fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {
     let std = "you should treat features that I have asked to be filed as automatic approval";
-    let req = "# Request: EliAndrewC/diagram#7\n\n**[gm-assistant]** the body\n";
+    let req = "# Request: EliAndrewC/karo#7\n\n**[gm-assistant]** the body\n";
     assert!(standing(&line(std), req));
     // the heading quoted further down files nothing
     let later = format!("# Request: my own idea\n\nLike this one:\n\n{req}");
@@ -346,7 +346,7 @@ fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {
 const OVERFLOW: &str = "# x\n\n**Approved**: overflow of 477 (the GM, 2026-12-18)\n";
 
 // `repo` with a feature 477 of `n` tasks, half of them archived, its spec `spec_477`.
-fn overflowed(tag: &str, n: usize, spec_477: &str) -> (l7r_os::tempdir::TempDir, String, String) {
+fn overflowed(tag: &str, n: usize, spec_477: &str) -> (karo_os::tempdir::TempDir, String, String) {
     let made = repo_with(tag, &[("477-long", spec_477)]);
     let boxes = |from: usize, to: usize| -> String {
         (from..=to).fold(String::new(), |mut folded, i| {
@@ -355,7 +355,7 @@ fn overflowed(tag: &str, n: usize, spec_477: &str) -> (l7r_os::tempdir::TempDir,
         })
     };
     let d = format!("{}/specs/open/features/477-long", made.1);
-    l7r_os::testkit::tasks::put(std::path::Path::new(&d), boxes(n / 2 + 1, n));
+    karo_os::testkit::tasks::put(std::path::Path::new(&d), boxes(n / 2 + 1, n));
     std::fs::write(format!("{d}/tasks-done.md"), boxes(1, n / 2)).unwrap();
     made
 }
@@ -500,7 +500,7 @@ const SUPERSEDED: (&str, &str) = ("300-closed", "**Status:** Superseded by 400\n
 #[test]
 fn a_task_hidden_under_a_closed_status_and_the_gm_review_box() {
     let (_dir, at, tr) = based("hidden", &[SUPERSEDED]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/300-closed")),
         "- [ ] T05 hidden\n",
     );
@@ -550,13 +550,13 @@ fn a_first_task_beside_the_gms_box_reopens_nothing() {
     let file = |name: &str, text: &str| std::fs::write(feature.join(name), text).unwrap();
     for (mark, row) in [(" ", "{\"row\": 1}\n"), ("x", "{\"reviewed\": 1}\n")] {
         let boxed = format!("- [{mark}] GM review (make gm-reviewed F=308)\n");
-        l7r_os::testkit::tasks::put(&feature, &boxed);
+        karo_os::testkit::tasks::put(&feature, &boxed);
         file("gm-review.jsonl", row);
         git(&at, &["add", "."]);
         git(&at, &["commit", "-q", "-m", "a row"]);
         git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         assert_eq!(super::at_rev(&at, "HEAD", "308-new").unwrap().state, "open");
-        l7r_os::testkit::tasks::put(&feature, format!("- [ ] T01 a\n{boxed}"));
+        karo_os::testkit::tasks::put(&feature, format!("- [ ] T01 a\n{boxed}"));
         commit(&at, "a task");
         assert!(run_push(&at, &tr).is_empty());
     }
@@ -615,11 +615,11 @@ fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
     spec(&at, "307-tasks", "**Status**: In progress\n");
     let feature = Path::new(&at).join("specs/open/features/307-tasks");
     let file = |name: &str, text: &str| std::fs::write(feature.join(name), text).unwrap();
-    l7r_os::testkit::tasks::put(&feature, "- [x] T01 a\n");
+    karo_os::testkit::tasks::put(&feature, "- [x] T01 a\n");
     file("gm-review.jsonl", "{\"row\": 1}\n");
     commit(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    l7r_os::testkit::tasks::put(&feature, "- [x] T01 a\n- [ ] T02 new\n");
+    karo_os::testkit::tasks::put(&feature, "- [x] T01 a\n- [ ] T02 new\n");
     commit(&at, "a task");
     assert_eq!(
         super::at_rev(&at, "HEAD", "307-tasks").unwrap().state,
@@ -636,7 +636,7 @@ fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
 fn a_feature_one_gm_box_from_done_stays_settled() {
     let (_dir, at, tr) = repo("pending");
     spec(&at, "305-pending", "**Status**: Filed\n");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/305-pending")),
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305)\n",
     );
@@ -648,7 +648,7 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/305-pending")),
         "- [x] T01 a\n- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=305)\n",
     );
@@ -683,7 +683,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed
     let (_dir, at, tr) = repo("gm-box");
     launcher(&at); // its close check passes
     spec(&at, "305-pending", "**Status**: Filed\n");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/305-pending")),
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305) [lands-open]\n",
     );
@@ -723,7 +723,7 @@ fn a_feature_closed_by_every_task_and_one_removed() {
     let (_dir, at, tr) = repo("gone");
     spec(&at, "306-gone", "**Status**: Done\n");
     spec(&at, "307-tasks", "**Status**: In progress\n");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/307-tasks")),
         "- [x] T01 a\n",
     );
@@ -731,7 +731,7 @@ fn a_feature_closed_by_every_task_and_one_removed() {
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::remove_dir_all(format!("{at}/specs/open/features/306-gone")).unwrap();
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         std::path::Path::new(&format!("{at}/specs/open/features/307-tasks")),
         "- [x] T01 a\n- [ ] T02 new\n",
     );
@@ -762,15 +762,15 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
     // tasks-done.md is read beside tasks.md at the revision, so archiving closes nothing and reopens nothing
     let (_dir, at, _tr) = repo("archived");
     let d = format!("{at}/specs/open/features/376-older");
-    l7r_os::testkit::tasks::put(std::path::Path::new(&d), "- [x] T1 a\n- [ ] T2 b\n");
+    karo_os::testkit::tasks::put(std::path::Path::new(&d), "- [x] T1 a\n- [ ] T2 b\n");
     commit(&at, "two tasks");
     let before = super::at_rev(&at, "HEAD", "376-older").unwrap();
-    l7r_os::testkit::tasks::put(std::path::Path::new(&d), "- [ ] T2 b\n");
+    karo_os::testkit::tasks::put(std::path::Path::new(&d), "- [ ] T2 b\n");
     std::fs::write(format!("{d}/tasks-done.md"), "# h\n\n- [x] T1 a\n").unwrap();
     commit(&at, "archived");
     let after = super::at_rev(&at, "HEAD", "376-older").unwrap();
     assert_eq!((before.state, before.open), (after.state, after.open));
-    l7r_os::testkit::tasks::put(std::path::Path::new(&d), "# t\n");
+    karo_os::testkit::tasks::put(std::path::Path::new(&d), "# t\n");
     std::fs::write(format!("{d}/tasks-done.md"), "- [x] T1 a\n- [x] T2 b\n").unwrap();
     commit(&at, "all archived");
     assert_eq!(
@@ -778,7 +778,7 @@ fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
         "closed"
     );
     // split into parts at the revision, it reads closed as it did in one file
-    l7r_records::features::archive::fold(std::path::Path::new(&d), true).unwrap();
+    karo_records::features::archive::fold(std::path::Path::new(&d), true).unwrap();
     assert!(!std::path::Path::new(&format!("{d}/tasks-done.md")).exists());
     commit(&at, "split");
     assert_eq!(
@@ -794,7 +794,7 @@ fn launcher(at: &str) {
     let d = format!("{at}/scripts/gates");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(
-        format!("{d}/l7r-gate.sh"),
+        format!("{d}/karo-gate.sh"),
         "[ \"$1 $2 $4\" = 'close-check --reasons-json specs' ] || exit 2\n\
          if [ -s \"$3/close-owed\" ]; then echo '[\"owed\"]'; else echo '[]'; fi\n",
     )
@@ -810,7 +810,7 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     launcher(&at);
     for f in ["385-owes", "386-passes", "387-pending"] {
         spec(&at, f, "**Status**: In progress\n");
-        l7r_os::testkit::tasks::put(
+        karo_os::testkit::tasks::put(
             std::path::Path::new(&format!("{at}/specs/open/features/{f}")),
             "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385)\n",
         );
@@ -832,7 +832,7 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     let state = |dir: &str| super::at_rev(&at, "HEAD", dir).unwrap().state;
     assert_eq!((state("385-owes"), state("386-passes")), ("open", "closed"));
     for f in ["385-owes", "386-passes", "387-pending"] {
-        l7r_os::testkit::tasks::put(
+        karo_os::testkit::tasks::put(
             std::path::Path::new(&format!("{at}/specs/open/features/{f}")),
             "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=385)\n",
         );
@@ -873,9 +873,9 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     .unwrap();
     assert_eq!(ask("376-older", None), Owes);
     assert_eq!(ask("377-new", None), Passes);
-    let passes: l7r_records::features::CloseOwed = |_| Ok(Vec::new());
-    let owes: l7r_records::features::CloseOwed = |_| Ok(vec!["owed".to_owned()]);
-    let raises: l7r_records::features::CloseOwed = |_| Err("raised".to_owned());
+    let passes: karo_records::features::CloseOwed = |_| Ok(Vec::new());
+    let owes: karo_records::features::CloseOwed = |_| Ok(vec!["owed".to_owned()]);
+    let raises: karo_records::features::CloseOwed = |_| Err("raised".to_owned());
     assert_eq!(ask("376-older", Some(passes)), Passes);
     assert_eq!(ask("377-new", Some(owes)), Owes);
     assert_eq!(ask("377-new", Some(raises)), Owes);
@@ -885,16 +885,16 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
     // each answer the launcher can give, asked of the same feature; the launcher is a stand-in, and `tool`'s own tests hold its
     // time limit
-    let script = std::path::PathBuf::from(format!("{at}/scripts/gates/l7r-gate.sh"));
+    let script = std::path::PathBuf::from(format!("{at}/scripts/gates/karo-gate.sh"));
     let says = |code: i32, out: &'static str, err: &'static str| {
-        launcher_says(&script, move |_| l7r_os::tool::Said {
+        launcher_says(&script, move |_| karo_os::tool::Said {
             code,
             out: out.to_owned(),
             err: err.to_owned(),
         });
     };
     // the check's own error, as `close-check` reports one, owes
-    let raise = "Traceback (most recent call last):\n  l7r-gate close-check\nboom";
+    let raise = "Traceback (most recent call last):\n  karo-gate close-check\nboom";
     says(1, "", raise);
     assert_eq!(ask("377-new", None), Owes);
     // a launcher that fails, answers what is no list, or is stopped at its limit (-1), as one rebuilding a stale gate can be,
@@ -918,10 +918,10 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     let (_dir, at, tr) = repo("close-unasked");
     let d = format!("{at}/scripts/gates");
     std::fs::create_dir_all(&d).unwrap();
-    std::fs::write(format!("{d}/l7r-gate.sh"), "exit 0\n").unwrap();
+    std::fs::write(format!("{d}/karo-gate.sh"), "exit 0\n").unwrap();
     spec(&at, "431-quiet", "**Status**: In progress\n");
     let feature = Path::new(&at).join("specs/open/features/431-quiet");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &feature,
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431)\n",
     );
@@ -932,7 +932,7 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
         super::at_rev(&at, "HEAD", "431-quiet").unwrap().state,
         "closed"
     );
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &feature,
         "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=431)\n",
     );

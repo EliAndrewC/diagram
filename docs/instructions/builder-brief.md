@@ -82,7 +82,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   `builder/common.md`, which every builder reads, so a brief need not repeat it (451 T343).
 - TWO TIERS (a trial from 2026-11-26; `docs/process/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
   tier only, and no coverage (489 T69) but a batch gate's coverage repair, its checks in the foreground (the rules and their why:
-  `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/diagram/.worktrees/land`, `make land T="<tasks>"`). There the
+  `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/karo/.worktrees/land`, `make land T="<tasks>"`). There the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).
 - A changed guard's suite is run in a builder's first tier (470 T09, `make guard-messages SUITE=<guard>`); its new wordings are
@@ -132,7 +132,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   REASON=` (a `[perf]` task's the hold alone), which end by themselves (501 T51). A run-list task already at work is stopped by `make run-stop T= F= REASON=`, never by a kill (494 T49).
 <!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->
 - A builder's commit reaches the carry's tree by `make carry FROM=<its worktree> [COMMIT=<sha>]` run in the carry's tree, the one
-  `scripts/gates/l7r-gate.sh layout carry-tree` names (the coordinator's tree, `/diagram/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
+  `scripts/gates/karo-gate.sh layout carry-tree` names (the coordinator's tree, `/karo/.worktrees/coordinator`, since the cutover; 463 T069, 451 T292), never a hand `git cherry-pick`: `make land` refuses a carry-over left unfinished.
 - TWO code builders at once, each in a REUSED worktree (its build cache warm); three or four at once only for batches that
   compile nothing (`docs/process/process-decisions.md`, "Two code builders at once"; `docs/process/audits/parallel-builder-count.md`).
 - The memory sampler starts with a handout: `make builder-tree` starts the repository's sampler (its log under the git common directory) where none runs, and the hand-started
@@ -155,7 +155,7 @@ limits are GUESS knobs set where the measured rate steps up.
 The block's second line, `Blocks:` (451 T243, the GM 2026-11-25: "a minute should count as blocking. When something else is
 waiting on it to be done before it can be started"), is written on the dispatch's event-log line and read by `make task-time`:
 the task named is the one this builder's time blocks (`BLOCKS="<feature> T<n>"`); with `none`, the command's default, the
-builder's own task. A command takes the same clue as `L7R_BLOCKS=<feature>:T<n>` (or `none`) before its `make`.
+builder's own task. A command takes the same clue as `KARO_BLOCKS=<feature>:T<n>` (or `none`) before its `make`.
 
 ## Re-scoping a builder in flight (for the coordinating session)
 

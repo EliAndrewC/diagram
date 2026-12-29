@@ -14,7 +14,7 @@ use super::{log, stop_path, work, Run};
 // Sets the clone's `run-dispatch` knob to `to`.
 fn dispatch(clone: &Path, to: &str) {
     let record = json!({"run-dispatch": {"state": to, "why": "the GM: dispatch apart", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
-    l7r_os::testkit::knobs::write(clone, &record.to_string());
+    karo_os::testkit::knobs::write(clone, &record.to_string());
 }
 
 fn moves(common: &Path, of: &str) -> Vec<Value> {
@@ -188,7 +188,7 @@ fn a_failing_resume_at_the_start_parks_its_batch_and_holds_the_idle_clock() {
 // Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn at_the_session_s_dispatch_a_failing_step_still_ends_the_runner() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-parked-session");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-parked-session");
     let common = dir.path().join(".git");
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     dispatch(dir.path(), "session");
@@ -231,7 +231,7 @@ fn at_the_session_s_dispatch_a_failing_step_still_ends_the_runner() {
 // Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn a_parked_batch_is_taken_up_by_its_runner_s_request_or_moved_heads() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-unpark");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-unpark");
     let common = dir.path();
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     assert_eq!(unpark(common, 7, "a b", "a b").unwrap(), None);
@@ -253,7 +253,7 @@ fn a_parked_batch_is_taken_up_by_its_runner_s_request_or_moved_heads() {
 // Asserts POOL_TREES_KEPT_BUSY.parked_batch_still_dispatches.
 #[test]
 fn a_start_over_a_live_runner_asks_its_parked_batch_up() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-ask");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-ask");
     let common = dir.path();
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     log::append(common, "t", "start", &json!({"pid": 7})).unwrap();

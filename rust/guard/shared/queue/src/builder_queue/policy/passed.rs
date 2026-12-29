@@ -17,25 +17,25 @@ pub struct Passed {
 }
 
 // THE GM'S GO NOT YET GIVEN: each piece of `out` with a task the clone at `clone` holds by `make pool-hold`
-// ([`l7r_lane::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, held by its id alone in the repairs'
+// ([`karo_lane::pool_hold`]) dropped, said in `passed` with its reason; a lane repair stays, held by its id alone in the repairs'
 // offer (`repairs::set_aside`). A held task whose box is ticked is lifted from the hold first ([`ticked`]): its go is moot.
 // Beside the hold, a piece a `SCHED_OK` passed over is dropped while its command and hand-ins read as the pass kept them
 // (`crate::sched_pass`; its own record, said as set aside, never as held for the GM's go) - its state read with the owed repairs
 // and the held pool trees the pass's line names (`remember::Waits`, over the pool's trees `held`), so a pick set aside for a
 // repair holding no tree is offered again once that repair holds its tree, and one set aside for a busy tree once that tree
 // frees. A task a process reviewer's note holds is passed over as a hold too, said with its note
-// ([`l7r_lane::pool_hold::reviewer`]).
+// ([`karo_lane::pool_hold::reviewer`]).
 // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
 pub(super) fn held_over(
     out: &mut Vec<super::Work>,
     clone: &std::path::Path,
     reads: &super::super::Reads,
-    held: &[l7r_text::builder_pool::Tree],
+    held: &[karo_text::builder_pool::Tree],
     passed: &mut Vec<Passed>,
 ) {
     let common = super::super::common_of(clone);
     // the file first, so that a hold set between the two reads is not taken for one past its end
-    let recorded = l7r_lane::pool_hold::recorded(&common);
+    let recorded = karo_lane::pool_hold::recorded(&common);
     let mut holds = holds(clone, &common);
     // a ticked task's hold is lifted, or it would stand though the work is done
     let (done, open): (Vec<_>, Vec<_>) = recorded
@@ -44,10 +44,10 @@ pub(super) fn held_over(
     // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
     // an open one's hold past its time or its conditions is ended in the file too, for make builder-next to say
     let past: Vec<_> = open.into_iter().filter(|h| !holds.contains(h)).collect();
-    let _ = l7r_lane::pool_hold::ended::sweep(&common, &past);
+    let _ = karo_lane::pool_hold::ended::sweep(&common, &past);
     let done: Vec<String> = done.into_iter().map(|h| h.name).collect();
     if !done.is_empty() {
-        let _ = l7r_lane::pool_hold::clear(&common, &done);
+        let _ = karo_lane::pool_hold::clear(&common, &done);
         holds.retain(|h| !done.contains(&h.name));
     }
     // a `SCHED_OK`'s pass stands while its pick reads the same; a ticked task's pass is ended as its hold is
@@ -58,7 +58,7 @@ pub(super) fn held_over(
         clippy::cast_sign_loss,
         reason = "epoch seconds"
     )]
-    let now = l7r_os::iso::now() as u64;
+    let now = karo_os::iso::now() as u64;
     let lapsed = crate::sched_pass::lapsed(&sched, now);
     let done: Vec<String> = sched
         .iter()
@@ -74,7 +74,7 @@ pub(super) fn held_over(
     // a pass's state with the owed repairs and the held pool trees its line names
     let mut waits = super::super::remember::Waits::new(&common, held);
     // the reviewer notes' holds, read once a ranking (a ticked task is offered no more anyway)
-    let reviewer = l7r_lane::pool_hold::reviewer::read(clone);
+    let reviewer = karo_lane::pool_hold::reviewer::read(clone);
     out.retain(|w| {
         if matches!(w.source, super::Source::Repair(_)) {
             return true;
@@ -83,12 +83,12 @@ pub(super) fn held_over(
         let found = w
             .tasks
             .iter()
-            .find_map(|t| l7r_lane::pool_hold::holding(&holds, &format!("{} {t}", w.key)));
+            .find_map(|t| karo_lane::pool_hold::holding(&holds, &format!("{} {t}", w.key)));
         // a task a process reviewer's note holds, passed over as a pool hold is, with its note
         let noted = || {
             w.tasks
                 .iter()
-                .find_map(|t| l7r_lane::pool_hold::holding(&reviewer, &format!("{} {t}", w.key)))
+                .find_map(|t| karo_lane::pool_hold::holding(&reviewer, &format!("{} {t}", w.key)))
         };
         let why = if let Some(h) = found {
             h.said("held for the GM's go", "")
@@ -121,10 +121,10 @@ pub(super) fn held_over(
 pub(in crate::builder_queue) fn holds(
     clone: &std::path::Path,
     common: &std::path::Path,
-) -> Vec<l7r_lane::pool_hold::Held> {
+) -> Vec<karo_lane::pool_hold::Held> {
     // read once a ranking, whose steps ask it five times; the lapses are told at each ask, since each walk under way keeps its own
     let held = crate::builder_queue::memo::kept("standing holds", clone, || {
-        let mut held = l7r_lane::pool_hold::read(common);
+        let mut held = karo_lane::pool_hold::read(common);
         held.retain(|h| crate::builder_queue::hold_on::stands(clone, common, h));
         held
     });
@@ -134,7 +134,7 @@ pub(in crate::builder_queue) fn holds(
     held
 }
 
-// How the reason of a piece `make pool-hold` holds for the GM's go opens ([`l7r_lane::pool_hold::Held::said`]), which [`gm_held`] reads it by.
+// How the reason of a piece `make pool-hold` holds for the GM's go opens ([`karo_lane::pool_hold::Held::said`]), which [`gm_held`] reads it by.
 const GM_HELD: &str = "held for the GM's go, make pool-hold";
 
 // How many pieces of `passed` the GM's go holds (`make pool-hold`, a question of his among its conditions too; a reviewer's note, a `SCHED_OK`'s pass or a hold until a time is none of his). A
@@ -156,7 +156,7 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
         return false;
     };
     // tasks-done.md is read where tasks.md is (`staging`'s where the clone has it), as [`facts_in`] reads them
-    let open = reads.spec(&dir, l7r_records::features::tasks::OPEN);
+    let open = reads.spec(&dir, karo_records::features::tasks::OPEN);
     let text = open + "\n" + &reads.done(&dir);
     text.lines().map(str::trim_start).any(|l| {
         l.strip_prefix("- [x] ")
@@ -244,6 +244,6 @@ pub(super) fn command_refusal(command: &str) -> Option<String> {
             .find_map(|w| w.strip_prefix(name))
             .unwrap_or_default()
     };
-    l7r_lane_facts::builder_brief::oversize(of("KIND="), 1, of("MEASURES="), 1)
-        .map(l7r_lane_facts::builder_brief::Oversize::said)
+    karo_lane_facts::builder_brief::oversize(of("KIND="), 1, of("MEASURES="), 1)
+        .map(karo_lane_facts::builder_brief::Oversize::said)
 }

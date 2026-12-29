@@ -3,11 +3,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::lane_log::{lines_of, mooted};
-use l7r_os::tempdir::TempDir;
-use l7r_queue::builder_queue::repairs::open;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::lane_log::{lines_of, mooted};
+use karo_os::tempdir::TempDir;
+use karo_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 use super::super::{before_next, sweep, ON_MAIN_REASON};
@@ -53,9 +53,9 @@ fn world(tag: &str, restored: bool) -> World {
     let done = json!({"utc": "2026-12-07T13:50:00Z", "event": "done", "handed_in": true, "detail": "main r326", "commit": change, "repair_of": "r326", "tree": "/t"});
     put(root, ".git/builder-pool.log", &lines(&[done]));
     let eject = json!({"utc": "2026-12-07T14:05:26Z", "event": "eject", "batch": "lane-267", "change": change, "repair": "r329", "why": "with", "with": "r328"});
-    put(root, ".git/l7r-lane/lane.jsonl", &lines(&[eject]));
+    put(root, ".git/karo-lane/lane.jsonl", &lines(&[eject]));
     let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "feature": "", "tasks": [], "kind": "integrate", "ejected": [change], "batch": "lane-267", "why": "with", "units": ["rust/gate/crates/rustc/src/rustc/kept/stood.rs (added or deleted by one side)"], "attempt": "reverted with c95a7d6971 (repair r328) and carried back onto refs/heads/staging 4875283ab0, it stops - it rests on that change's lines"});
-    put(root, ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    put(root, ".git/karo-lane/repairs.jsonl", &lines(&[entry]));
     World {
         dir,
         common,
@@ -69,11 +69,11 @@ impl World {
     }
 
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
     fn lane(&self) -> Vec<Value> {
-        lines_of(&self.common.join("l7r-lane/lane.jsonl"))
+        lines_of(&self.common.join("karo-lane/lane.jsonl"))
     }
 
     // No move made, both logs as they were, the entry still open.
@@ -182,10 +182,10 @@ fn an_entry_in_flight_is_left() {
 fn an_arbiter_s_work_and_an_unejected_entry_are_left() {
     let w = world("on-main-arbiter", true);
     let entry = json!({"utc": "2026-12-07T14:05:26Z", "repair": "r329", "feature": "", "tasks": [], "kind": "fix", "ejected": [w.change], "batch": "lane-267", "why": "arbiter", "units": ["continue: fix the hang and resubmit"], "attempt": "t"});
-    put(w.root(), ".git/l7r-lane/repairs.jsonl", &lines(&[entry]));
+    put(w.root(), ".git/karo-lane/repairs.jsonl", &lines(&[entry]));
     w.left();
     let w = world("on-main-unejected", true);
-    put(w.root(), ".git/l7r-lane/lane.jsonl", "");
+    put(w.root(), ".git/karo-lane/lane.jsonl", "");
     let (pool, lane) = (w.pool(), w.lane());
     assert!(sweep(&w.common, NOW).is_empty());
     assert_eq!((w.pool(), w.lane()), (pool, lane));

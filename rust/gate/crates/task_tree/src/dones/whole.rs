@@ -57,7 +57,7 @@ fn closing(feature: &str, tasks: &str) -> String {
 
 // The command that briefs the closing half of the tasks the ref `refname` stands for in `all` (a task branch may stand for
 // several). The first task's feature is the brief's; a task of another feature is named `<feature>:<task>`, as
-// `l7r_text::names::own` reads it.
+// `karo_text::names::own` reads it.
 fn closing_of(all: &[Done], refname: &str) -> String {
     let split = |n: &str| {
         n.rsplit_once('-')
@@ -102,7 +102,7 @@ pub fn lane_line(half: bool, feature: &str, tasks: &[String], also: &[String]) -
 // Each done commit's `done` lines on the pool's log under the git common directory `common`.
 fn done_lines(common: Option<&Path>) -> Vec<Value> {
     common
-        .map(|c| l7r_lane::lane_log::kept::pool_lines(c, &["\"done\""]))
+        .map(|c| karo_lane::lane_log::kept::pool_lines(c, &["\"done\""]))
         .unwrap_or_default()
         .into_iter()
         .filter(|l: &Value| l["event"] == "done")
@@ -112,14 +112,14 @@ fn done_lines(common: Option<&Path>) -> Vec<Value> {
 // The batch of the fix-up entry `id` under `common`, where the lane's log says that it has ended, landed or stopped
 // (`lane_log::state_of`, which the land crate reads too). None for another kind of entry or for a batch still running.
 fn ended(common: Option<&Path>, id: &str) -> Option<String> {
-    use l7r_lane::lane_log::{lines_of, state_of, BatchState};
-    use l7r_queue::builder_queue::repairs;
-    let dir = l7r_text::names::lane_dir(common?);
+    use karo_lane::lane_log::{lines_of, state_of, BatchState};
+    use karo_queue::builder_queue::repairs;
+    let dir = karo_text::names::lane_dir(common?);
     let entry = lines_of(&dir.join(repairs::FILE))
         .into_iter()
         .find(|e| e["kind"] == repairs::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines_of(&dir.join(l7r_text::names::LANE_LOG))
+    let own: Vec<Value> = lines_of(&dir.join(karo_text::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();
@@ -155,7 +155,7 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
         .cloned()
         .collect();
     for rev in [STAGING, "refs/remotes/origin/main"] {
-        held.extend(l7r_gate_task_base::carried::copies(clone, rev, &rest).into_keys());
+        held.extend(karo_gate_task_base::carried::copies(clone, rev, &rest).into_keys());
     }
     // one line a ref: `dones` gives one `Done` for each task a task branch stands for
     let mut off: Vec<&Done> = Vec::new();
@@ -167,11 +167,11 @@ pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
     if off.is_empty() {
         return String::new();
     }
-    let common = l7r_text::layout::common_dir(clone);
+    let common = karo_text::layout::common_dir(clone);
     let lines = done_lines(common.as_deref());
     let pool = common
         .as_deref()
-        .map(l7r_text::builder_pool::read)
+        .map(karo_text::builder_pool::read)
         .unwrap_or_default();
     let ahead = Ahead::of(clone, &off);
     let mut open = BTreeMap::new();
@@ -249,14 +249,14 @@ fn kept_for(
 
 // The open tasks of the feature `f` as `staging` holds them; empty where it holds no such feature.
 fn open_of(clone: &Path, f: &str) -> String {
-    let Some(home) = l7r_gate_task_base::feature_path_at(clone, STAGING, f) else {
+    let Some(home) = karo_gate_task_base::feature_path_at(clone, STAGING, f) else {
         return String::new();
     };
     let show = |rel: &str| {
         let (ok, text, _) = super::git(clone, &["show", &format!("{STAGING}:{home}/{rel}")]);
         ok.then_some(text)
     };
-    l7r_records::features::task_view::open_tasks_at(&show, clone, STAGING, &home)
+    karo_records::features::task_view::open_tasks_at(&show, clone, STAGING, &home)
 }
 
 // Every commit that the refs asked of reach and neither `staging` nor `origin/main` does, each with its parents, by one question of git for
@@ -313,7 +313,7 @@ fn lost(
     ahead: &Ahead,
     all: &[Done],
     d: &Done,
-    pool: &[l7r_text::builder_pool::Tree],
+    pool: &[karo_text::builder_pool::Tree],
 ) -> bool {
     let of_ref = all.iter().filter(|o| o.refname == d.refname);
     let names: Vec<String> = of_ref.map(|o| o.name.clone()).collect();

@@ -1,14 +1,14 @@
-// The command lines `l7r-gate reviews ledger-lint`, `ledger-rows` and `review-cost`. The lint and the cost themselves are in the
-// guard's `l7r_records::ledger`: the guards need them in process too, and no guard can reach this crate.
+// The command lines `karo-gate reviews ledger-lint`, `ledger-rows` and `review-cost`. The lint and the cost themselves are in the
+// guard's `karo_records::ledger`: the guards need them in process too, and no guard can reach this crate.
 //
 // An unreadable ledger or transcript, or a cost the transcript cannot give, is answered with exit 1 and a `Traceback` line.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::measure::time_kind;
-use l7r_records::ledger::cost::{cells, cost, read_segments, transcript};
-use l7r_records::ledger::{measured_rows, problems, COLUMNS};
+use karo_gate_core::measure::time_kind;
+use karo_records::ledger::cost::{cells, cost, read_segments, transcript};
+use karo_records::ledger::{measured_rows, problems, COLUMNS};
 use serde_json::json;
 
 use super::reply;
@@ -20,7 +20,7 @@ use crate::Reply;
 pub fn raised(printed: String, cmd: &str, why: &str) -> Reply {
     reply(
         printed,
-        format!("Traceback (most recent call last):\n  l7r-gate reviews {cmd}\n{why}\n"),
+        format!("Traceback (most recent call last):\n  karo-gate reviews {cmd}\n{why}\n"),
         1,
     )
 }
@@ -30,7 +30,7 @@ fn lint(ledger: &Path) -> std::io::Result<Vec<String>> {
     if !ledger.is_dir() {
         return std::fs::read_to_string(ledger).map(|t| problems(&t));
     }
-    l7r_records::ledger::folder::problems(ledger)
+    karo_records::ledger::folder::problems(ledger)
 }
 
 // `ledger-lint [LEDGER]`: each measured row short of a cell, exit 1 when one is. The default ledger is that of `tree`, the gate's
@@ -38,7 +38,7 @@ fn lint(ledger: &Path) -> std::io::Result<Vec<String>> {
 #[must_use]
 pub fn lint_cli(args: &[String], tree: &Path) -> Reply {
     let ledger = args.first().map_or_else(
-        || tree.join(l7r_records::ledger::folder::DIR),
+        || tree.join(karo_records::ledger::folder::DIR),
         PathBuf::from,
     );
     match lint(&ledger) {
@@ -84,7 +84,7 @@ pub fn cost_cli(args: &[String], home: &str) -> Reply {
     let usage = |why: &str| {
         reply(
             String::new(),
-            format!("usage: l7r-gate reviews review-cost --agent ID [--root DIR] [--last]\nl7r-gate reviews review-cost: error: {why}\n"),
+            format!("usage: karo-gate reviews review-cost --agent ID [--root DIR] [--last]\nkaro-gate reviews review-cost: error: {why}\n"),
             2,
         )
     };

@@ -10,8 +10,8 @@ use super::{
     asked_by_gm, every, judge, marker, model_of, object, shown, unanswered, unmended, Reader,
     FAULT, FIRST, LAPSE, LARGE, SECOND, SMALL, TOOLING,
 };
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit;
+use karo_os::tempdir::TempDir;
+use karo_os::testkit;
 
 const SLOW: &str = "That was too slow on my part.";
 
@@ -29,7 +29,7 @@ fn notice() -> Value {
 
 // A clone holding the transcript `records`.
 fn world(records: &[Value]) -> TempDir {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let d = TempDir::new("guard-lapse");
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let lines: Vec<String> = records.iter().map(Value::to_string).collect();
@@ -79,7 +79,7 @@ fn judged(read: Reader) -> Result<Held, &'static str> {
 
 // Whether the tests' guard log names `words`.
 fn logged(words: &str) -> bool {
-    let files = std::fs::read_dir(l7r_os::log::dir()).unwrap();
+    let files = std::fs::read_dir(karo_os::log::dir()).unwrap();
     files
         .filter_map(|f| std::fs::read_to_string(f.unwrap().path()).ok())
         .any(|t| t.contains(words))
@@ -110,7 +110,7 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     assert_eq!(calls[1].last().unwrap(), SECOND);
     assert!(logged("lapse-unmended"));
     // the tokens of each read that was answered are kept, since it leaves no transcript to count them from
-    let kept = l7r_lane_facts::short_reads::kept(&d.join(".git"));
+    let kept = karo_lane_facts::short_reads::kept(&d.join(".git"));
     assert_eq!(kept.len(), 3);
 }
 
@@ -311,7 +311,7 @@ fn a_correction_of_the_gm_s_is_kept_and_wakes_nobody() {
             .to_string();
     let none = || json!({"problems": []}).to_string();
     let kept = |d: &TempDir| {
-        std::fs::read_to_string(d.join(".git/l7r-question-misses.jsonl"))
+        std::fs::read_to_string(d.join(".git/karo-question-misses.jsonl"))
             .unwrap()
             .contains(wrong)
     };
@@ -382,7 +382,7 @@ fn a_marker_line_is_left_out() {
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
 fn each_size_of_reader_is_the_model_its_setting_names() {
-    let tree = l7r_os::tempdir::TempDir::new("s2655-lapse");
+    let tree = karo_os::tempdir::TempDir::new("s2655-lapse");
     let root = tree.path();
     let models = || (model_of(root, SMALL), model_of(root, LARGE));
     let measured = ("haiku".to_owned(), "opus".to_owned());

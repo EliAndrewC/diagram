@@ -5,10 +5,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{judge, judge_at, Said};
-use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
-use l7r_hooks::protocol::{run, Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tempdir::TempDir;
+use karo_guard_run_state::guards::finished_run_hooks::runs::Procs;
+use karo_hooks::protocol::{run, Answer, Event};
+use karo_os::session::Session;
+use karo_os::tempdir::TempDir;
 
 mod handed_in;
 
@@ -47,15 +47,15 @@ impl World {
         let builder = main.join(".worktrees/b1");
         worktree(&common, &tree, "coordinator");
         worktree(&common, &builder, "b1");
-        let entry = l7r_text::builder_pool::Tree {
+        let entry = karo_text::builder_pool::Tree {
             tree: tree.clone(),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+        karo_text::builder_pool::write(&common, &[entry]).unwrap();
         put(&tree.join(".claude/agents/spec-fidelity.md"), "agent\n");
-        l7r_os::testkit::tasks::put(
+        karo_os::testkit::tasks::put(
             &tree.join("specs/open/features/451-x"),
             "- [x] T83 done\n- [ ] T84 the stop\n",
         );
@@ -64,7 +64,7 @@ impl World {
             "{\"feature\": \"451-x\", \"task\": \"T83\"}\n{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
         );
         // review-tier `builder`, where a section and its review are owed (past it a builder owes neither)
-        l7r_os::testkit::knobs::write(&tree, "{\"review-tier\": {\"state\": \"builder\"}}\n");
+        karo_os::testkit::knobs::write(&tree, "{\"review-tier\": {\"state\": \"builder\"}}\n");
         let session = dir.path().join("p/sess.jsonl");
         put(&session, "");
         let own = dir.path().join("p/sess/subagents/agent-a1.jsonl");
@@ -151,19 +151,19 @@ fn past_the_builder_review_tier_no_section_is_owed() {
         asks.set(asks.get() + 1);
         (0, String::new())
     };
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &w.tree,
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
     assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
-    std::fs::remove_file(w.tree.join(l7r_text::settings_file::SWITCHES)).unwrap();
+    std::fs::remove_file(w.tree.join(karo_text::settings_file::SWITCHES)).unwrap();
     assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
     // the one ask is this line's own: no case above asked the gate
     assert_eq!(
         (never(Path::new("/"), &[]), asks.get()),
         ((0, String::new()), 1)
     );
-    l7r_os::testkit::knobs::write(&w.tree, "not json\n");
+    karo_os::testkit::knobs::write(&w.tree, "not json\n");
     assert!(matches!(
         w.judged(&w.input("done"), 1, NOT_DECIDED),
         Said::Held(..)
@@ -193,7 +193,7 @@ fn a_procedure_task_replacing_the_review_stops_unasked() {
         "# no parts\n",
     );
     let tagged = |name: &str| {
-        l7r_os::testkit::tasks::put(
+        karo_os::testkit::tasks::put(
             &w.tree.join("specs/open/features/451-x"),
             &format!("- [x] T83 done\n- [ ] T84 [procedure: {name}] the stop\n"),
         );
@@ -349,7 +349,7 @@ fn the_hook_blocks_the_stop_through_the_gate_script() {
     let said_file = w.tree.join("scripts/gates/said");
     put(&said_file, NOT_DECIDED);
     put(
-        &w.tree.join("scripts/gates/l7r-gate.sh"),
+        &w.tree.join("scripts/gates/karo-gate.sh"),
         &format!("cat '{}'\nexit 1\n", said_file.display()),
     );
     let mut e = Event {
@@ -426,18 +426,18 @@ fn a_task_started_and_unstarted_holds_no_stop() {
 }
 
 // Through the hook, the gate's `plan decided` rides an earlier fresh call's proof through the same launcher in this hook process,
-// handed `L7R_GATE_FRESH`; with none it is asked in full.
+// handed `KARO_GATE_FRESH`; with none it is asked in full.
 #[test]
 fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     let w = World::new("fresh");
-    l7r_text::env::set("L7R_GATE_TARGET", "/t504-target");
+    karo_text::env::set("KARO_GATE_TARGET", "/t504-target");
     let said_file = w.tree.join("scripts/gates/said");
     put(&said_file, NOT_DECIDED);
-    let launcher = w.tree.join("scripts/gates/l7r-gate.sh");
+    let launcher = w.tree.join("scripts/gates/karo-gate.sh");
     put(
         &launcher,
         &format!(
-            "[ \"$1\" = warm ] && exit 0\n[ \"${{L7R_GATE_FRESH:-}}\" = /t504-target/tool/l7r-gate ] || exit 0\ncat '{}'\nexit 1\n",
+            "[ \"$1\" = warm ] && exit 0\n[ \"${{KARO_GATE_FRESH:-}}\" = /t504-target/tool/karo-gate ] || exit 0\ncat '{}'\nexit 1\n",
             said_file.display()
         ),
     );
@@ -447,7 +447,7 @@ fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     };
     let decide = || (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
     assert!(decide().is_empty());
-    assert!(l7r_os::tool::ask_gate(&w.tree, &launcher, &["warm"], "").ok());
+    assert!(karo_os::tool::ask_gate(&w.tree, &launcher, &["warm"], "").ok());
     assert!(
         matches!(&decide()[..], [Answer::StopBlock(r)] if r.contains("make decide F=451 T=T84"))
     );
@@ -471,7 +471,7 @@ fn launched(id: &str, out: &Path, moved: bool) -> String {
 #[test]
 fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     let w = World::new("background");
-    put(&w.tree.join("scripts/gates/l7r-gate.sh"), "exit 0\n");
+    put(&w.tree.join("scripts/gates/karo-gate.sh"), "exit 0\n");
     let out = w.tree.join("tasks/b83live.output");
     put(&out, "");
     let mut child = Reaped(
@@ -682,7 +682,7 @@ fn any_agent_s_live_background_shell_holds_its_stop() {
 #[test]
 fn the_hook_records_the_background_rule() {
     let w = World::new("bg-hook");
-    put(&w.tree.join("scripts/gates/l7r-gate.sh"), "exit 0\n");
+    put(&w.tree.join("scripts/gates/karo-gate.sh"), "exit 0\n");
     let out = w.tree.join("tasks/b83hook.output");
     put(&out, "");
     let _child = Reaped(
@@ -739,7 +739,7 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
 fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     let w = World::new("moved");
     put(
-        &w.tree.join(l7r_records::features::moved::MAP),
+        &w.tree.join(karo_records::features::moved::MAP),
         "300 T9\t451 T84\t2026-12-17\n",
     );
     w.meta(1, "300 T9: the stop");
@@ -753,14 +753,14 @@ fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
 #[test]
 fn a_builder_s_standing_stop_is_recorded_as_its_end() {
     let w = World::new("end");
-    let mut trees = l7r_text::builder_pool::read_all(&w.common);
-    trees.push(l7r_text::builder_pool::Tree {
+    let mut trees = karo_text::builder_pool::read_all(&w.common);
+    trees.push(karo_text::builder_pool::Tree {
         tree: w.builder.clone(),
         feature: "451".to_owned(),
         tasks: vec!["T84".to_owned()],
         since: "2026-12-21T12:24:05Z".to_owned(),
     });
-    l7r_text::builder_pool::write(&w.common, &trees).unwrap();
+    karo_text::builder_pool::write(&w.common, &trees).unwrap();
     let brief = format!(
         "BUILDER-BRIEF 451 T84 KIND=fix JOBS=1 TREE={}\nBlocks: none",
         w.builder.display()
@@ -769,10 +769,10 @@ fn a_builder_s_standing_stop_is_recorded_as_its_end() {
     let review = json!({"message": {"content": [{"type": "tool_use", "id": "t1", "input": {"subagent_type": "spec-fidelity"}}]}});
     let out = json!({"message": {"content": [{"type": "tool_result", "tool_use_id": "t1", "content": "agentId: r1 output_file: /o"}]}});
     put(
-        &w.tree.join("scripts/gates/l7r-gate.sh"),
+        &w.tree.join("scripts/gates/karo-gate.sh"),
         "echo undecided\nexit 1\n",
     );
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let ends = |input: Value| {
         let _ = std::fs::remove_file(&log);
         let e = Event {
@@ -812,14 +812,14 @@ fn a_builder_s_standing_stop_is_recorded_as_its_end() {
 #[test]
 fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     let w = World::new("headless-end");
-    let mut trees = l7r_text::builder_pool::read_all(&w.common);
-    trees.push(l7r_text::builder_pool::Tree {
+    let mut trees = karo_text::builder_pool::read_all(&w.common);
+    trees.push(karo_text::builder_pool::Tree {
         tree: w.builder.clone(),
         feature: "451".to_owned(),
         tasks: vec!["T84".to_owned()],
         since: "2026-12-22T01:00:00Z".to_owned(),
     });
-    l7r_text::builder_pool::write(&w.common, &trees).unwrap();
+    karo_text::builder_pool::write(&w.common, &trees).unwrap();
     // its transcript opens with its owner's rows and its queue's, as a `claude -p`'s does
     let rows = [
         json!({"type": "agent-setting"}),
@@ -830,7 +830,7 @@ fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     let own = w.common.join("session.jsonl");
     put(&own, &rows.map(|r| format!("{r}\n")).concat());
     let input = json!({"hook_event_name": "Stop", "session_id": "s1", "transcript_path": own, "cwd": w.tree});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let ended = || std::fs::read_to_string(&log).unwrap_or_default();
     let before = ended();
     super::session_end(&input, false, Some(w.tree.clone()));
@@ -854,11 +854,11 @@ fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
 fn the_brief_s_feature_is_found_in_either_layout() {
     let d = TempDir::new("guard-builder-stop-moved");
     let open = d.join("specs/open/features/451-x");
-    l7r_os::testkit::tasks::put(&open, "- [ ] T84 the stop\n");
+    karo_os::testkit::tasks::put(&open, "- [ ] T84 the stop\n");
     std::fs::create_dir_all(d.join("specs/open/features/451-empty")).unwrap();
     assert_eq!(super::spec_dir(d.path(), "451"), Some(open));
     assert_eq!(super::spec_dir(d.path(), "45"), None);
-    l7r_os::testkit::tasks::put(&d.join("specs/open/features/451-empty"), "- [ ] T1 a\n");
+    karo_os::testkit::tasks::put(&d.join("specs/open/features/451-empty"), "- [ ] T1 a\n");
     assert_eq!(super::spec_dir(d.path(), "451"), None);
 }
 
@@ -867,7 +867,7 @@ fn the_brief_s_feature_is_found_in_either_layout() {
 #[test]
 fn a_builder_briefed_by_a_task_now_standalone_is_held_on_it() {
     let w = World::new("moved-standalone");
-    let map = w.tree.join(l7r_records::features::moved::MAP);
+    let map = w.tree.join(karo_records::features::moved::MAP);
     put(&map, "300 T9\tS7\t2026-12-25\n");
     let task = "---\nid: S7\ntitle: the stop\n---\n\ntext\n";
     put(&w.tree.join("specs/open/standalone-tasks/S7.md"), task);

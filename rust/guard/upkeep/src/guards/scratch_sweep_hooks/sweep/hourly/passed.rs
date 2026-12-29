@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use super::{children, held, idle, kept_root, size, tmp, Round};
 
-// How long the folders of one disk are sized, in seconds (GUESS, a knob: `L7R_SWEEP_SIZING_SECS`); those left are counted, not sized.
+// How long the folders of one disk are sized, in seconds (GUESS, a knob: `KARO_SWEEP_SIZING_SECS`); those left are counted, not sized.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub(super) const SIZING_SECS: f64 = 120.0;
 // How many folders are named (GUESS): enough to show what fills the disk, few enough for one line.

@@ -6,7 +6,7 @@ use super::{
     due, due_idle, due_open, gm_utc_offset_hours, held_open, locked, news, open_ids, stamp, AtWork,
     FILE,
 };
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 #[test]
 fn a_date_is_the_gm_s_and_a_time_is_utc() {
@@ -19,13 +19,13 @@ fn a_date_is_the_gm_s_and_a_time_is_utc() {
     assert_eq!(stamp(86_400 + 61), "1970-01-02T00:01:01Z");
 }
 
-// The knob `L7R_OWED_UTC_OFFSET_HOURS` moves the GM's clock; a value that is no number leaves the convention's -5.
+// The knob `KARO_OWED_UTC_OFFSET_HOURS` moves the GM's clock; a value that is no number leaves the convention's -5.
 #[test]
 fn the_offset_knob_overrides_and_a_bad_value_keeps_the_convention() {
-    l7r_text::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
+    karo_text::env::set("KARO_OWED_UTC_OFFSET_HOURS", "0");
     assert_eq!(gm_utc_offset_hours(), 0);
     assert!(due(&json!({"when": "1970-01-02"}), 86_400));
-    l7r_text::env::set("L7R_OWED_UTC_OFFSET_HOURS", "east");
+    karo_text::env::set("KARO_OWED_UTC_OFFSET_HOURS", "east");
     assert_eq!(gm_utc_offset_hours(), -5);
 }
 
@@ -66,10 +66,10 @@ fn the_held_items_by_date_or_by_a_condition_that_holds() {
         json!({"note": "d", "when": "batch:lane-584", "state": "done"}).to_string(),
     ];
     std::fs::write(t.path().join(FILE), rows.join("\n") + "\n").unwrap();
-    let lane = l7r_text::names::lane_dir(t.path());
+    let lane = karo_text::names::lane_dir(t.path());
     std::fs::create_dir_all(&lane).unwrap();
     let landed = json!({"event": "landed", "batch": "lane-584", "utc": "2026-12-18T13:49:48Z", "landed": ["x"], "ejected": []});
-    std::fs::write(lane.join(l7r_text::names::LANE_LOG), format!("{landed}\n")).unwrap();
+    std::fs::write(lane.join(karo_text::names::LANE_LOG), format!("{landed}\n")).unwrap();
     let b = "#2 b (when: batch:lane-584) - batch lane-584 landed at 2026-12-18T13:49:48Z (1 landed, 0 ejected)";
     let want = vec![
         (1, "#1 a (when: 1970-01-01T00:10)".to_owned()),
@@ -145,7 +145,7 @@ fn an_item_on_the_desk_is_not_said_to_the_session() {
     let t = TempDir::new("owed-due-desk");
     let row = json!({"note": "a", "when": "1970-01-01T00:10", "state": "open"}).to_string();
     std::fs::write(t.path().join(FILE), row + "\n").unwrap();
-    let desk = l7r_text::names::lane_dir(t.path()).join(super::DESK);
+    let desk = karo_text::names::lane_dir(t.path()).join(super::DESK);
     std::fs::create_dir_all(&desk).unwrap();
     let said = || super::held_open(t.path(), 700, &Vec::new).len();
     for (file, text, left) in [

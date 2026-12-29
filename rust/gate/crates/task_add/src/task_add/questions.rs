@@ -1,4 +1,4 @@
-// THE QUESTIONS OF A TASK'S TYPES, ATTACHED AS IT IS FILED: the list of each type (`l7r_gate_plan::plan::questions::LISTS`) has the
+// THE QUESTIONS OF A TASK'S TYPES, ATTACHED AS IT IS FILED: the list of each type (`karo_gate_plan::plan::questions::LISTS`) has the
 // questions its sort of work is asked written into the task's file, whose header then names the lists it was filed with. `SORT=` says the
 // sort, in the list's own words (`SORT="changed"`, `SORT="small change: 5 10"`): no sign on a line shows it, so a filing without it is
 // refused with the sorts there are. One word serves every list that has it; where the lists differ each is named
@@ -13,8 +13,8 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::questions::{every, lists, List, SPEED};
-use l7r_records::features::work_type;
+use karo_gate_plan::plan::questions::{every, lists, List, SPEED};
+use karo_records::features::work_type;
 
 use super::one_line;
 use crate::tick::Env;

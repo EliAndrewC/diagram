@@ -8,15 +8,15 @@ A push lands only a feature's finished work, and a filing puts on `staging` only
   (`make builder-done F=<n> T=<id> MSG=`), or move the unrelated change to another tree.
 - `spec_claim_passes`: a push whose delta stays inside the held feature's own `specs/` directory passes. With two features held, or any
   other path in the delta, it is refused.
-- `landing_own_tasks`: the tasks `make land` lands (`L7R_LAND_TICKS`) hold nothing, in the feature `SPECIFY_FEATURE` names alone.
+- `landing_own_tasks`: the tasks `make land` lands (`KARO_LAND_TICKS`) hold nothing, in the feature `SPECIFY_FEATURE` names alone.
 - `ready_beside`: a landing whose every task `make land` rules ready - started (`task-starts.jsonl`), its plan section CLEAR,
-  no file of the delta holding another open task's edit - is held by no other started task of its feature (`L7R_LAND_READY`,
+  no file of the delta holding another open task's edit - is held by no other started task of its feature (`KARO_LAND_READY`,
   another landed group's as `<feature>:<task>`); every other feature's hold stands.
 - `waits_on_holds_ticks`: `make tick` refuses a task of a feature whose spec says `**Waits on**: NNN` while NNN is open. No
   escape: take its tasks once NNN closes.
 - `trial_code_kept_off`: the hand-in of a standalone task filed with the field `trial` in its header (`make standard-change RUNS=`, a change
   built only to be timed) runs every step of a hand-in, but moves `staging` to a commit of the task's own file, closed, and nothing else.
-  Its code is kept at `refs/l7r/trial/<task>` and no branch takes it. The field is read as `staging` holds it: one a builder writes into
+  Its code is kept at `refs/karo/trial/<task>` and no branch takes it. The field is read as `staging` holds it: one a builder writes into
   its own task's file sets nothing aside. A trial handed in with a task that is none is refused, with no escape: hand the other in alone.
 - `filing_holds_back`: `make file-staged` puts on `staging` no feature directory the landing's first pass would refuse: no spec.md, a spec
   owing its FAITHFUL verdict, an Affects problem, a closing that still owes what `FEATURE_CLOSES_WITH_REPORT` asks, or, brought by the

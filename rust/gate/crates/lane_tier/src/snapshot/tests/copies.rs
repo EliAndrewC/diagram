@@ -136,7 +136,7 @@ pub(super) fn refused_by_a_hook(w: World) {
     page(&w, "a page", "rule two\n");
     let hook = w.common.join("hooks/pre-commit");
     std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&hook, HOOK);
+    karo_gate_core::write_executable(&hook, HOOK);
     left(&w);
 }
 

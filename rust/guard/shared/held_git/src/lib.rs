@@ -2,8 +2,8 @@
 // code under test reads them. A fixture that runs the real `git init`, `add` and `commit` starts a process for each; here the fixture
 // calls [`run`] with the same words, and every `git` the code then asks is answered from the values.
 //
-// A library asks it through `l7r_git_seam` alone, which [`HELD`] is given to: `l7r_os` at its `tool` and its `spawn` (`testkit::git`), and
-// a fixture that gives `l7r_git_seam::output` to `l7r_os::spawn::answering`. A test program names this crate, `use l7r_held_git as _;` where
+// A library asks it through `karo_git_seam` alone, which [`HELD`] is given to: `karo_os` at its `tool` and its `spawn` (`testkit::git`), and
+// a fixture that gives `karo_git_seam::output` to `karo_os::spawn::answering`. A test program names this crate, `use karo_held_git as _;` where
 // it calls nothing of it, and no library does, so an edit here compiles test programs alone (S2363).
 //
 // A test thread with no such repository asks the real git. A subcommand not known here goes to the real git where it is started through
@@ -45,13 +45,13 @@ mod trees;
 mod walk;
 mod write;
 
-pub use l7r_git_seam::{worktree, Said};
+pub use karo_git_seam::{worktree, Said};
 use names::set_by;
 use state::Repo;
 
-// This crate's answers, given to `l7r_git_seam` before the test program's `main`: the linker lists [`GIVE`] among what a program runs as it
+// This crate's answers, given to `karo_git_seam` before the test program's `main`: the linker lists [`GIVE`] among what a program runs as it
 // starts, wherever this crate is linked in.
-static HELD: l7r_git_seam::Git = l7r_git_seam::Git {
+static HELD: karo_git_seam::Git = karo_git_seam::Git {
     answer: |cmd, dir, args| set_by(cmd, || answer(dir, args)),
     output,
     given,
@@ -67,7 +67,7 @@ static HELD: l7r_git_seam::Git = l7r_git_seam::Git {
 static GIVE: extern "C" fn() = give;
 
 extern "C" fn give() {
-    l7r_git_seam::hold(&HELD);
+    karo_git_seam::hold(&HELD);
 }
 
 type Repos = Arc<Mutex<Vec<Repo>>>;
@@ -425,7 +425,7 @@ fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
     holds.max_by_key(|(deep, _)| *deep).map(|(_, r)| r)
 }
 
-// What `cmd`, a git command made by hand and started through `l7r_os::spawn` with `input` on its stdin, prints by [`asked`]. None where
+// What `cmd`, a git command made by hand and started through `karo_os::spawn` with `input` on its stdin, prints by [`asked`]. None where
 // this thread holds no repository, or for a subcommand not known here (`bisect`): that goes to the real git.
 pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     if cmd.get_program() != "git" {

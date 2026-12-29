@@ -10,8 +10,8 @@
 // Every pool hamlet the port moved owes a settlement-review too, and no delta detects that for a hamlet already in the pool, so the
 // review gate passes `--moved` on every push at rust-only, which keeps a row open for each live hamlet.
 //
-// `l7r-gate reviews deferred set-aside --root DIR --utc T [--unknown FOLDER]... [--moved] UNIT...` and
-// `l7r-gate reviews deferred reviewed --root DIR --utc T UNIT...`.
+// `karo-gate reviews deferred set-aside --root DIR --utc T [--unknown FOLDER]... [--moved] UNIT...` and
+// `karo-gate reviews deferred reviewed --root DIR --utc T UNIT...`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -206,7 +206,7 @@ fn append(root: &Path, lines: &[Value]) -> Result<(), String> {
     }
     let path = root.join(RECORD);
     let write = || -> std::io::Result<()> {
-        std::fs::create_dir_all(root.join(l7r_text::logs_dir::DIR))?;
+        std::fs::create_dir_all(root.join(karo_text::logs_dir::DIR))?;
         let mut f = std::fs::OpenOptions::new()
             .create(true)
             .append(true)
@@ -307,7 +307,7 @@ fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[Str
         Ok(()) => reply(said, String::new(), 0),
         Err(why) => reply(
             String::new(),
-            format!("l7r-gate reviews deferred: {why}\n"),
+            format!("karo-gate reviews deferred: {why}\n"),
             1,
         ),
     }
@@ -335,15 +335,15 @@ fn mark_reviewed(root: &Path, utc: &str, slugs: &[String]) -> Reply {
         Ok(()) => reply(said, String::new(), 0),
         Err(why) => reply(
             String::new(),
-            format!("l7r-gate reviews deferred: {why}\n"),
+            format!("karo-gate reviews deferred: {why}\n"),
             1,
         ),
     }
 }
 
-const USAGE: &str = "usage: l7r-gate reviews deferred set-aside|reviewed --root DIR --utc T [--unknown FOLDER]... [--moved] UNIT...\n";
+const USAGE: &str = "usage: karo-gate reviews deferred set-aside|reviewed --root DIR --utc T [--unknown FOLDER]... [--moved] UNIT...\n";
 
-// `l7r-gate reviews deferred`'s command line.
+// `karo-gate reviews deferred`'s command line.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let verb = args.first().map_or("", String::as_str);
@@ -366,7 +366,7 @@ pub fn cli(args: &[String]) -> Reply {
     else {
         return reply(
             String::new(),
-            format!("l7r-gate reviews deferred: {asked} is not a git repository\n"),
+            format!("karo-gate reviews deferred: {asked} is not a git repository\n"),
             1,
         );
     };

@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{commit, git, held_repo, put};
+use karo_os::tempdir::TempDir;
 
 use super::{of, run, Paperwork, MARK};
 
@@ -16,18 +16,18 @@ const NOW: &str = "2026-12-17T00:00:00Z";
 fn world(tag: &str) -> TempDir {
     let dir = held_repo(tag);
     put(&dir, ".git/info/exclude", ".worktrees/\n");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: dir.to_path_buf(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&dir.join(".git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&dir.join(".git"), &[entry]).unwrap();
     git(&dir, &["update-ref", "refs/heads/staging", "HEAD"]);
     dir
 }
 
-fn ask(cwd: &Path, args: &[&str]) -> l7r_gate_core::Reply {
+fn ask(cwd: &Path, args: &[&str]) -> karo_gate_core::Reply {
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
     run(&args, cwd, NOW)
 }
@@ -103,7 +103,7 @@ fn a_tree_with_no_mark_or_a_mark_that_does_not_read_is_no_paperwork_tree() {
         said.stderr
     );
     put(
-        &l7r_text::layout::own_git_dir(&paper(&dir, "by-hand")),
+        &karo_text::layout::own_git_dir(&paper(&dir, "by-hand")),
         MARK,
         "not json",
     );
@@ -188,7 +188,7 @@ fn refused_off_the_layout_with_no_staging_a_bad_name_or_no_verb() {
         "{}",
         said.stderr
     );
-    let none = l7r_gate_core::ci::fixtures::scratch("paperwork-no-repo");
+    let none = karo_gate_core::ci::fixtures::scratch("paperwork-no-repo");
     assert!(ask(&none, &["list"]).stderr.contains("is in no repository"));
     let dir = world("paperwork-refusals");
     for bad in ["", "../x", "a/b", "-x", ".x", "a b"] {
@@ -202,7 +202,7 @@ fn refused_off_the_layout_with_no_staging_a_bad_name_or_no_verb() {
     }
     assert!(ask(&dir, &["what"])
         .stderr
-        .contains("usage: l7r-gate paperwork-tree"));
+        .contains("usage: karo-gate paperwork-tree"));
     git(&dir, &["update-ref", "-d", "refs/heads/staging"]);
     let said = ask(&dir, &["make", "a"]);
     assert!(
@@ -231,7 +231,7 @@ fn a_git_that_fails_is_said_with_its_own_words() {
 fn a_git_that_does_not_start_and_a_mark_that_cannot_be_written_are_said() {
     let dir = world("paperwork-no-git");
     ask(&dir, &["make", "a"]);
-    let said = crate::with_git("/nonexistent/l7r-no-git", || ask(&dir, &["drop", "a"]));
+    let said = crate::with_git("/nonexistent/karo-no-git", || ask(&dir, &["drop", "a"]));
     assert_eq!(said.code, 1, "{}", said.stderr);
     assert!(
         said.stderr.contains("git status --porcelain did not start"),
@@ -240,7 +240,7 @@ fn a_git_that_does_not_start_and_a_mark_that_cannot_be_written_are_said() {
     );
     assert!(paper(&dir, "a").exists());
     // a plain directory has no git directory of its own to hold the mark
-    let plain = l7r_gate_core::ci::fixtures::scratch("paperwork-plain");
+    let plain = karo_gate_core::ci::fixtures::scratch("paperwork-plain");
     let why = super::mark(&plain, "a", NOW).unwrap_err();
     assert!(why.contains(MARK), "{why}");
 }

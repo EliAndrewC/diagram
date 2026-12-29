@@ -2,10 +2,10 @@
 // `land --file-onto-staging HEAD`. A filing in a tree held by
 // a briefed builder is left for its hand-in, or refused where that hand-in would keep it off `staging`.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::env_of;
 use super::{common_of, landed, quick_repo, tree, words};
@@ -16,7 +16,7 @@ fn pool(
     tag: &str,
     tasks: &[&str],
     code: i32,
-) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
+) -> (karo_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, coordinator) = quick_repo(tag);
     task_files(
         &coordinator.join("specs/open/features/9001-x"),
@@ -57,7 +57,7 @@ fn coordinator(b1: &Path) -> std::path::PathBuf {
 // The registry of `b1`'s pool: the coordinator's entry (the layout's switch), then `trees`.
 fn pool_json(b1: &Path, trees: &[serde_json::Value]) -> String {
     let mut all = vec![
-        serde_json::json!({"tree": coordinator(b1), "feature": "", "tasks": [l7r_text::builder_pool::COORDINATOR], "since": "t"}),
+        serde_json::json!({"tree": coordinator(b1), "feature": "", "tasks": [karo_text::builder_pool::COORDINATOR], "since": "t"}),
     ];
     all.extend_from_slice(trees);
     serde_json::json!({ "trees": all }).to_string()
@@ -74,7 +74,7 @@ fn filed(dir: &Path, root: &Path) -> crate::Reply {
         &words(&["9001"]),
         root,
         "a late find",
-        &env_of(&[("L7R_GATE_BIN", &gate)]),
+        &env_of(&[("KARO_GATE_BIN", &gate)]),
     )
 }
 
@@ -132,7 +132,7 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
 fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
     let (dir, root) = pool("released-own-file", &[], 0);
     let gate = dir.join("gate").to_string_lossy().into_owned();
-    let env = env_of(&[("L7R_GATE_BIN", &gate)]);
+    let env = env_of(&[("KARO_GATE_BIN", &gate)]);
     for (words, id, rel) in [
         (
             &["--form", "file"][..],
@@ -169,7 +169,7 @@ fn a_released_tree_s_folded_note_is_committed_and_filed() {
         "---\nid: F9001.T03\ntitle: open\ntype: Lane\n---\n",
     );
     let gate = dir.join("gate").to_string_lossy().into_owned();
-    let env = [("L7R_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", "T03")];
+    let env = [("KARO_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", "T03")];
     let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env_of(&env));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
@@ -187,7 +187,7 @@ fn a_filing_the_door_cannot_file_or_holds_back_says_the_command_that_does() {
     assert_eq!(said.code, 1);
     assert!(head_subject(&root).contains("T05 filed from the pool tree"));
     assert!(
-        said.stderr.contains("NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD"),
+        said.stderr.contains("NOT filed onto staging - run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD"),
         "{}",
         said.stderr
     );
@@ -199,7 +199,7 @@ fn a_filing_the_door_cannot_file_or_holds_back_says_the_command_that_does() {
         &words(&["9001"]),
         &root,
         "another",
-        &env_of(&[("L7R_GATE_BIN", &gate)]),
+        &env_of(&[("KARO_GATE_BIN", &gate)]),
     );
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("could not run"), "{}", said.stderr);
@@ -316,16 +316,16 @@ fn a_build_half_and_a_fix_file_for_their_hand_in() {
     }
 }
 
-// `make task-add` runs as `l7r-gate-task`, which has no `land`, so the filing goes through the launcher of the tree it was started
+// `make task-add` runs as `karo-gate-task`, which has no `land`, so the filing goes through the launcher of the tree it was started
 // from.
 #[test]
 fn a_filing_by_the_task_program_goes_through_the_launcher() {
     let (dir, root) = pool("released-task-program", &[], 0);
     let tree = dir.join("gate-tree");
-    door(&dir, &tree.join("scripts/gates/l7r-gate.sh"), 0);
+    door(&dir, &tree.join("scripts/gates/karo-gate.sh"), 0);
     let env = env_of(&[
-        ("L7R_GATE_BIN", "/x/l7r-gate-task"),
-        ("L7R_GATE_TREE", &tree.to_string_lossy()),
+        ("KARO_GATE_BIN", "/x/karo-gate-task"),
+        ("KARO_GATE_TREE", &tree.to_string_lossy()),
     ]);
     let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -333,7 +333,7 @@ fn a_filing_by_the_task_program_goes_through_the_launcher() {
     assert!(ran.contains("land --file-onto-staging HEAD"), "{ran}");
 }
 
-// With no `L7R_GATE_BIN` the door is the running binary itself - here the test binary, which refuses `land`'s flags - and its red
+// With no `KARO_GATE_BIN` the door is the running binary itself - here the test binary, which refuses `land`'s flags - and its red
 // is said; a root that does not exist is no pool tree.
 #[test]
 fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
@@ -363,7 +363,7 @@ fn a_filing_that_waited_out_the_hand_in_files_onto_staging() {
         put(&root, "specs/open/features/9001-x/tasks/F9001.T03.md", own);
         freed_by_the_hand_in(&dir, &root);
         let gate = dir.join("gate").to_string_lossy().into_owned();
-        let env = [("L7R_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", note)];
+        let env = [("KARO_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", note)];
         let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env_of(&env));
         assert_eq!(said.code, 0, "{}", said.stderr);
         let want = format!("{subject} filed from the pool tree b1 after its hand-in (464 T147)");
@@ -373,7 +373,7 @@ fn a_filing_that_waited_out_the_hand_in_files_onto_staging() {
 }
 
 // A hand-in holds `root`'s lock when a filing asks for it, the lock asked after the feature's own, and has released the tree by its end.
-fn freed_by_the_hand_in(dir: &l7r_gate_task_tree::told::Told, root: &Path) {
+fn freed_by_the_hand_in(dir: &karo_gate_task_tree::told::Told, root: &Path) {
     let free = serde_json::json!({"tree": root, "feature": "9001", "tasks": [], "since": "t"});
     let freed = pool_json(root, &[free]);
     let at = common_of(root).join("builder-pool.json");
@@ -445,7 +445,7 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_alone() {
     assert!(!at_staged(&paper));
     crate::paperwork_tree::mark(&paper, "close-out", "t").unwrap();
     assert!(at_staged(&paper));
-    let nowhere = l7r_os::tempdir::TempDir::new("at-staged-nowhere");
+    let nowhere = karo_os::tempdir::TempDir::new("at-staged-nowhere");
     assert!(!at_staged(nowhere.path()));
     let (_dir, b1) = pool("at-no-staging", &[], 0);
     crate::git(&b1, &["update-ref", "-d", "refs/heads/staging"]);

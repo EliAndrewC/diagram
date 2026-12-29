@@ -16,18 +16,18 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::difflib::unified;
-use l7r_base::escape::{enough, reason};
-use l7r_base::state::field;
-use l7r_check_rounds::checks;
-use l7r_check_rounds::checks::rounds::STALE;
-use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
-use l7r_os::log::{self, civil};
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_gate_of};
-use l7r_records::features::review_record;
-use l7r_text::layout;
-use l7r_text::py_text::lines_kept;
+use karo_base::difflib::unified;
+use karo_base::escape::{enough, reason};
+use karo_base::state::field;
+use karo_check_rounds::checks;
+use karo_check_rounds::checks::rounds::STALE;
+use karo_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
+use karo_os::log::{self, civil};
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_gate_of};
+use karo_records::features::review_record;
+use karo_text::layout;
+use karo_text::py_text::lines_kept;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -68,7 +68,7 @@ const SNAP_SUFFIXES: [&str; 6] = ["md", "json", "txt", "py", "html", "csv"];
 const SNAP_MAX_BYTES: u64 = 2_000_000;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 fn hit(pattern: &Regex, text: &str) -> bool {
@@ -77,7 +77,7 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
     re(&[
-        l7r_records::features::spec_dir::PATTERN,
+        karo_records::features::spec_dir::PATTERN,
         r"((?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*)",
     ]
     .concat())
@@ -112,7 +112,7 @@ static DELTA: LazyLock<Regex> = LazyLock::new(|| {
 static HISTORY: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## Review history\s*$"));
 static NEXT_SECTION: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^## "));
 
-// What this guard needs from outside the call: the tree whose `scripts/gates/l7r-gate.sh` it asks.
+// What this guard needs from outside the call: the tree whose `scripts/gates/karo-gate.sh` it asks.
 pub(crate) struct Ctx {
     pub(crate) tree: PathBuf,
 }
@@ -183,10 +183,10 @@ fn text_of(content: Option<&Value>) -> String {
 // appear. A NOT FAITHFUL is no FAITHFUL: read as one, it would start a new pass and its round count over. A reply that opens by
 // saying it gives no verdict has none, whatever words it names.
 pub(crate) fn verdict_of(text: &str) -> String {
-    if l7r_records::features::no_verdict::gives_no_verdict(text) {
+    if karo_records::features::no_verdict::gives_no_verdict(text) {
         return String::new();
     }
-    let text = &l7r_records::features::refusal::without_refusals(text);
+    let text = &karo_records::features::refusal::without_refusals(text);
     if let Some(word) = group_of(&STATED, text) {
         return word;
     }
@@ -453,19 +453,19 @@ fn read_pass(state: &Path) -> u64 {
 
 fn write_state(state: &Path, round_no: u64) {
     let _ = std::fs::create_dir_all(state);
-    let _ = l7r_os::file_swap::put(&state.join("round"), format!("{round_no}\n").as_bytes());
+    let _ = karo_os::file_swap::put(&state.join("round"), format!("{round_no}\n").as_bytes());
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     let (y, mo, d, h, mi, s) = civil(secs);
-    let _ = l7r_os::file_swap::put(
+    let _ = karo_os::file_swap::put(
         &state.join("dispatched"),
         format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z\n").as_bytes(),
     );
 }
 
 fn write_pass(state: &Path, pass_no: u64) {
-    let _ = l7r_os::file_swap::put(&state.join("pass"), format!("{pass_no}\n").as_bytes());
+    let _ = karo_os::file_swap::put(&state.join("pass"), format!("{pass_no}\n").as_bytes());
 }
 
 // A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES: the snapshot, the round and the pass are written once the call has passed every
@@ -536,7 +536,7 @@ fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(Path
     let dir = [built.as_deref(), here, Some(root)]
         .into_iter()
         .flatten()
-        .map(|t| l7r_records::features::spec_dir::dir(t, &feature))
+        .map(|t| karo_records::features::spec_dir::dir(t, &feature))
         .find(|d| d.is_dir())?;
     Some((dir, tasks))
 }
@@ -851,7 +851,7 @@ fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>, ctx:
     }
     let mut answer = Vec::new();
     if let Some(root) = root {
-        let feature_dir = l7r_records::features::spec_dir::dir(root, feature);
+        let feature_dir = karo_records::features::spec_dir::dir(root, feature);
         if !feature.is_empty() && feature_dir.is_dir() {
             let state = rounds_home(root).join("review-round").join(feature);
             let snap = state.join("snapshot");
@@ -944,7 +944,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         return Some(escaped(input, prompt, &feature, root, ctx));
     }
     let Some(root) = root.filter(|r| {
-        !feature.is_empty() && l7r_records::features::spec_dir::dir(r, &feature).is_dir()
+        !feature.is_empty() && karo_records::features::spec_dir::dir(r, &feature).is_dir()
     }) else {
         let detail = if feature.is_empty() {
             "no feature named by its number in the prompt".to_owned()
@@ -953,7 +953,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         };
         return Some(outcome("permitted", "no-feature", detail));
     };
-    let feature_dir = l7r_records::features::spec_dir::dir(root, &feature);
+    let feature_dir = karo_records::features::spec_dir::dir(root, &feature);
     // The rounds are the feature's, so a linked worktree of the clone keeps them in the common git directory.
     let state = rounds_home(root).join("review-round").join(&feature);
     let snap = state.join("snapshot");
@@ -1035,7 +1035,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     let here = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var("L7R_GUARD_TREE").map_or(here, l7r_base::kept_tree::files);
+    let tree = std::env::var("KARO_GUARD_TREE").map_or(here, karo_base::kept_tree::files);
     answer(
         event,
         session,

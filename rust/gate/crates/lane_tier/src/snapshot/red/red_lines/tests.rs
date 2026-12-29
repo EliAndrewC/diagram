@@ -9,8 +9,8 @@ fn phase(code: i32, t0: &str, t1: &str) -> String {
 }
 
 // A clone's common directory with an empty event log directory, and that directory.
-fn clone(name: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
-    let dir = l7r_os::tempdir::TempDir::new(name);
+fn clone(name: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
+    let dir = karo_os::tempdir::TempDir::new(name);
     let logs = dir.join(EVENTS_DIR);
     std::fs::create_dir_all(&logs).unwrap();
     (dir, logs)
@@ -18,7 +18,7 @@ fn clone(name: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 
 // Sets when the log `file` was last written, `secs` after [`SPAN`] began.
 fn written(file: &Path, secs: i64) {
-    let began = l7r_os::iso::parse(SPAN.0).unwrap();
+    let began = karo_os::iso::parse(SPAN.0).unwrap();
     #[expect(clippy::cast_precision_loss, reason = "a few seconds")]
     let at = SystemTime::UNIX_EPOCH + Duration::from_secs_f64(began + secs as f64);
     let f = std::fs::File::options().append(true).open(file).unwrap();

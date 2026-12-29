@@ -103,17 +103,17 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
     env
 }
 
-// The joined families: a TRIAL, on a knob (`L7R_COVER_JOINED`, family names apart by spaces). In a directory of its own, each family
+// The joined families: a TRIAL, on a knob (`KARO_COVER_JOINED`, family names apart by spaces). In a directory of its own, each family
 // compiles the shared crates again for itself. The families named here share one coverage directory (`cover-joined`), so `covered_each`
 // builds their owed crates in one cargo call under one slot, and each shared crate is compiled once. The guard is among them: its tests
 // and the gate's compile the shared crates and every outside library with the same features. An empty value gives every family its own
 // directory again, which is right if the joined build proves no faster than the separate ones, moves a crate's verdict, or takes too
 // much memory.
-pub(super) const JOINED: &str = "L7R_COVER_JOINED";
+pub(super) const JOINED: &str = "KARO_COVER_JOINED";
 const JOINED_DEFAULT: &str = "browser embed gate guard building_maps";
 
 // The directory a crate's coverage build is kept in (a test shares one over its copies of a fixture): one a family of crates
-// (`family`), so the gate's crates build their shared dependencies once - one for every family `L7R_COVER_JOINED` names ([`JOINED`]).
+// (`family`), so the gate's crates build their shared dependencies once - one for every family `KARO_COVER_JOINED` names ([`JOINED`]).
 pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
     let family = family(manifest);
     let name = family.file_name().unwrap_or_default().to_string_lossy();
@@ -130,18 +130,18 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
         .unwrap_or_else(|| world.target.join(format!("cover-{dir}")))
 }
 
-// How many crates make a build a workspace build (a GUESS knob: `L7R_COVER_WIDE_CRATES`). At cargo's default `-j` the coverage build of
+// How many crates make a build a workspace build (a GUESS knob: `KARO_COVER_WIDE_CRATES`). At cargo's default `-j` the coverage build of
 // the whole gate took over twice the memory of any other build and stood behind most of the machine's highest readings, so a group this
 // large can be given every wide slot ([`EVERY_SLOT`]). The measured groups were either under ten crates and light or near thirty and
 // heavy, with nothing between, so ten parts them. `0` turns the distinction off. It has no `-j` of its own: a cargo joined to the
 // token pool ignores one, and the pool is what bounds its compilers (`slot/jobs.rs`).
-pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
+pub(super) const WIDE_CRATES: &str = "KARO_COVER_WIDE_CRATES";
 const WIDE_CRATES_DEFAULT: usize = 10;
-// Whether a workspace build holds every wide slot or one (a knob: `L7R_COVER_EVERY_SLOT`). `0`, the default, takes one, as any build
+// Whether a workspace build holds every wide slot or one (a knob: `KARO_COVER_EVERY_SLOT`). `0`, the default, takes one, as any build
 // does: with fewer compilers at once such a build was measured to weigh no more than the others, and the second slot it had held
 // idle kept other trees waiting. `1` takes every one: set it if the memory guard kills a build while a workspace build and another
 // wide build are live. The figures are in `docs/process/audits/cover-one-wide-slot.md`.
-pub(super) const EVERY_SLOT: &str = "L7R_COVER_EVERY_SLOT";
+pub(super) const EVERY_SLOT: &str = "KARO_COVER_EVERY_SLOT";
 const EVERY_SLOT_DEFAULT: usize = 0;
 
 // A count knob of the run's environment: its default where unset or no number.
@@ -216,16 +216,16 @@ fn build(
     let workspace = at_least > 0 && group.len() >= at_least;
     // the build slot (`slot.rs`) is taken before the phase's clock starts, so that a wait is a line of its own, and let go before a
     // failed group is asked again a crate at a time; a workspace build holds one wide slot, and every one only under
-    // `L7R_COVER_EVERY_SLOT`
+    // `KARO_COVER_EVERY_SLOT`
     let every = workspace && knob(world, EVERY_SLOT, EVERY_SLOT_DEFAULT) > 0;
     let mut env = env.clone();
-    l7r_gate_rustc_base::why::ask(&args, &mut env);
+    karo_gate_rustc_base::why::ask(&args, &mut env);
     let slot = if every {
         super::slot::around_every(world, "cover-build", group, &args, &mut env)
     } else {
         super::slot::around_as(world, "cover-build", group, &args, &mut env)
     };
-    let at = l7r_event_log::guards::event_log_hooks::began();
+    let at = karo_event_log::guards::event_log_hooks::began();
     let _held = super::phase::opened(world, "cover-build", group, at);
     let mut ask = || run_in(Some(&world.root), &world.cargo, &args, &env);
     let mut built = ask();
@@ -506,7 +506,7 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
                 .work
                 .join(format!("lcov-{}.info", kept_as(&job.manifest)));
             let mut said = String::new();
-            let began = l7r_event_log::guards::event_log_hooks::began();
+            let began = karo_event_log::guards::event_log_hooks::began();
             let _held = super::phase::opened(world, "cover-run", &[&job.manifest], began);
             // a run green at its report and red after it is red by the leak pin alone
             let mut step = Step::Left;

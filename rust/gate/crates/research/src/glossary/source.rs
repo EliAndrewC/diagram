@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
+use karo_base::number_ranges;
 use serde_json::{Map, Value};
 
 use crate::{re, Error, Result};
@@ -38,7 +38,7 @@ fn io<T>(done: std::io::Result<T>, path: &Path) -> Result<T> {
 
 // The file read as `open(encoding="utf-8").read()`.
 fn read(path: &Path) -> Result<String> {
-    io(l7r_gate_core::record::read_text(path), path)
+    io(karo_gate_core::record::read_text(path), path)
 }
 
 fn write(path: &Path, text: &str) -> Result<()> {
@@ -127,7 +127,7 @@ pub fn split(raw: &str) -> Result<Vec<Map<String, Value>>> {
 fn term_text(entry: &Map<String, Value>) -> Result<String> {
     entry
         .get("term")
-        .map(l7r_text::pyjson::py_str)
+        .map(karo_text::pyjson::py_str)
         .ok_or_else(|| Error::new("KeyError", "'term'"))
 }
 
@@ -151,7 +151,7 @@ pub fn assemble(terms: &[Map<String, Value>]) -> Result<String> {
             .collect();
         out.insert(term, Value::Object(fields));
     }
-    Ok(l7r_text::pyjson::dumps(&Value::Object(out), Some(1), false) + "\n")
+    Ok(karo_text::pyjson::dumps(&Value::Object(out), Some(1), false) + "\n")
 }
 
 // `glossary.json` split into one file a term. A split that does not assemble back to the same bytes is refused.
@@ -166,7 +166,7 @@ pub fn write_term_files(base: &Path) -> Result<Vec<String>> {
     let mut written = Vec::new();
     for (position, entry) in (1..).zip(split(&raw)?) {
         let name = file_name(position, &term_text(&entry)?);
-        let text = l7r_text::pyjson::dumps(&Value::Object(entry), Some(1), false) + "\n";
+        let text = karo_text::pyjson::dumps(&Value::Object(entry), Some(1), false) + "\n";
         let at = if filed {
             number_ranges::place(&here, &name)
         } else {
@@ -227,14 +227,14 @@ pub fn term_files(base: &Path) -> Result<Vec<Map<String, Value>>> {
                 "AttributeError",
                 format!(
                     "'{}' object has no attribute 'get'",
-                    l7r_maps_record::blocked::type_name(&entry)
+                    karo_maps_record::blocked::type_name(&entry)
                 ),
             ));
         };
         // the term is encoded and compared, not the filename decoded: two filenames can decode to one term, and only one of them is right
         let said = entry
             .get("term")
-            .map_or_else(|| "None".to_owned(), l7r_text::pyjson::py_str);
+            .map_or_else(|| "None".to_owned(), karo_text::pyjson::py_str);
         if name != format!("{at:0DIGITS$}-{}.json", encode(&said)) {
             return Err(refused(format!("{}: its filename says `{}` and its content says `{said}` - one of the two is wrong", relpath_of(&path, base), term_of(&name)?)));
         }
@@ -382,8 +382,8 @@ fn first_difference(want: &str, got: &str) -> String {
             let cut = |s: &[char]| -> String { s[at..(at + 40).min(s.len())].iter().collect() };
             return format!(
                 "first difference at character {at}: {} against {}",
-                l7r_text::py_text::repr(&cut(&w)),
-                l7r_text::py_text::repr(&cut(&g))
+                karo_text::py_text::repr(&cut(&w)),
+                karo_text::py_text::repr(&cut(&g))
             );
         }
     }

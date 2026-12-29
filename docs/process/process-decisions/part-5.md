@@ -8,7 +8,7 @@ Part 5 of [process-decisions.md](../process-decisions.md), which lists every par
 
 On 2026-12-02 the correctness tier's direct route of a `[blocking]` hand-in (check-592, -602, -605, -611, -619: 474 T28, 468 T57,
 463 T122, 463 T125, 474 T34) put `develop` on main while the develop-to-main batch before it awaited its fix-up, and the lane ended
-that batch as superseded within 3 s (lane-75, -78, -79, -80, -83; `.git/l7r-lane/lane.jsonl`). Each fix-up had been asked 8 to 21
+that batch as superseded within 3 s (lane-75, -78, -79, -80, -83; `.git/karo-lane/lane.jsonl`). Each fix-up had been asked 8 to 21
 minutes before (03:05:57Z to 03:27:20Z, 04:00:07Z to 04:17:07Z, 04:21:51Z to 04:32:51Z, 04:40:25Z to 04:48:16Z, 05:01:30Z to
 05:11:51Z), and the batches' gates ran 13.7 to 15.5 minutes (lane-73, -84, -85 `beside` lines). DECIDED: the route does not wait.
 Waiting would hold a blocking hand-in for the fix-up's rest and one more gate - about 20 to 35 minutes on those figures - and three

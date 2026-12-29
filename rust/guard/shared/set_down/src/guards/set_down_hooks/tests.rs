@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{decide, judge, open_boxes, policy_pick, verdict};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
-use l7r_queue::builder_queue::readings::{policy_departure, OpenTask};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tool::ask;
+use karo_queue::builder_queue::readings::{policy_departure, OpenTask};
 
 const TASKS: &str = "- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] GM review (make gm-reviewed F=385)\n";
 const START: &str = "{\"feature\": \"385-x\", \"task\": \"T03\", \"utc\": \"2026-10-18T22:00:00Z\"}\n{\"feature\": \"385-x\", \"task\": \"T02\", \"utc\": \"2026-10-18T23:00:00Z\"}\n";
@@ -23,18 +23,18 @@ fn common(c: &Path) -> PathBuf {
 // empty commit) and the coordinator's tree `m/.worktrees/coordinator`, linked to it, named in the registry and answered as `c`.
 // The feature's specs are in that tree and its task starts in the checkout's `.git` ([`common`]). `closed` gives its spec a
 // status line that closes it.
-fn world(tag: &str, closed: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
-    l7r_os::log::quiet();
+fn world(tag: &str, closed: &str) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
+    karo_os::log::quiet();
     // the idle check looks again for up to `WAIT_SECS` while a builder may yet stall; a test that means it to says so
-    l7r_text::env::set("L7R_IDLE_WAIT_SECS", "0");
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-setdown-{tag}"));
+    karo_text::env::set("KARO_IDLE_WAIT_SECS", "0");
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-setdown-{tag}"));
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
     };
     let m = d.join("m");
     let c = m.join(".worktrees/coordinator");
-    let git = |args: &[&str]| assert!(l7r_os::testkit::git::run("/", args).ok(), "{args:?}");
+    let git = |args: &[&str]| assert!(karo_os::testkit::git::run("/", args).ok(), "{args:?}");
     let at = m.to_string_lossy().into_owned();
     git(&["init", "-q", &at]);
     git(&[
@@ -59,15 +59,15 @@ fn world(tag: &str, closed: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf
         "--detach",
         &c.to_string_lossy(),
     ]);
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: c.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
+    karo_text::builder_pool::write(&common(&c), &[entry]).unwrap();
     std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     let status = if closed == "yes" {
         "Done (2026-10-19)"
@@ -334,7 +334,7 @@ fn a_set_down_since_the_start_or_a_closing_status_lets_it_end() {
 #[test]
 fn no_feature_begun_or_only_the_gms_box_passes() {
     let (_dir, c, tr) = world("none", "no");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [x] T02 done\n- [ ] GM review (make gm-reviewed F=385)\n",
     );
@@ -381,7 +381,7 @@ fn a_read_error_lets_the_turn_end_recorded() {
     let session = Session::from_input(&e.input);
     assert!(verdict(&c, "", false).is_err());
     assert!(judge(&e, &session, Some(c.to_string_lossy().into_owned())).is_empty());
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     std::fs::write(common(&c).join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(verdict(&c, "", false).is_err());
     assert!(verdict(Path::new("/no/such/place"), "", false).is_err());
@@ -419,7 +419,7 @@ fn the_root_is_the_seam_else_the_work_tree() {
 // A second feature started in the clone: its tasks, its start, its status.
 fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     std::fs::create_dir_all(c.join("specs/open/features/386-y")).unwrap();
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/386-y"), tasks);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/386-y"), tasks);
     std::fs::write(
         c.join("specs/open/features/386-y/spec.md"),
         format!("# F\n\n**Status**: {status}\n"),
@@ -451,7 +451,7 @@ fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
 #[test]
 fn the_stop_names_an_open_performance_task_before_any_other() {
     let (_dir, c, tr) = world("perf", "no");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n- [ ] T03 [perf] the faster gate\n",
     );
@@ -461,7 +461,7 @@ fn the_stop_names_an_open_performance_task_before_any_other() {
     assert!(named, "{text}");
     assert!(!text.contains("(T02 "), "{text}");
     // the performance checklist that `PERF=1` writes, in T02's own file, marks T02, the first in the list
-    let t02 = l7r_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T02", true);
+    let t02 = karo_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T02", true);
     let own = std::fs::read_to_string(&t02).unwrap();
     std::fs::write(&t02, own + "\n### T02 Performance checklist (prompts)\n").unwrap();
     assert!(said(&c, &tr)
@@ -503,7 +503,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     assert_eq!(next(&c, "386-y"), None);
     std::fs::remove_file(c.join("specs/open/features/386-y/arbiter.jsonl")).unwrap();
     // the feature preferred first, then the most recent start
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [ ] T02 [perf] mine first\n",
     );
@@ -511,7 +511,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         next(&c, "385-x"),
         Some(open("385-x", "T02", "[perf] [touches: none] mine first"))
     );
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     // set down since its own last start: not active
     std::fs::write(
         git.join("set-downs.jsonl"),
@@ -563,7 +563,7 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let (_dir, c, tr) = world("perf-error", "no");
     let git = common(&c);
     let pick = || policy_pick(&git, "385-x");
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] x\n");
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] x\n");
     assert!(next(&c, "385-x").is_some());
     std::fs::write(c.join("specs/open/features/385-x/plan.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
@@ -576,7 +576,7 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     std::fs::remove_file(c.join("specs/open/features/385-x/plan.md")).unwrap();
     std::fs::write(c.join("specs/open/features/385-x/tasks.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] x\n");
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] x\n");
     std::fs::write(git.join("set-downs.jsonl"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
     assert!(policy_departure(&git, "385-x", &[]).is_err());
@@ -616,8 +616,8 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     let (_dir, c, tr) = world("roll-waits", "no");
     let events = c.join("events");
     std::fs::create_dir_all(&events).unwrap();
-    l7r_text::env::set("L7R_EVENTS_DIR", &events);
-    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    karo_text::env::set("KARO_EVENTS_DIR", &events);
+    karo_text::env::set("KARO_WAITS_NOW", "2026-11-21T20:00:00Z");
     std::fs::write(
         events.join("385-x.jsonl"),
         [
@@ -634,7 +634,7 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
         format!("- [ ] T04 [perf] (waits: a full day after T11-T13 land) the measured day\n- [{sixth}] T06 [perf] (waits: T07 lands) the seventh's follow-up\n- [ ] T05 a line that quotes a (waits: 2999-01-01) clause in its prose\n- [{seventh}] T07 the landing T06 waits on, which lands before T08\n- [{sixth}] T08 [perf] held by the seventh's line\n- [x] T11 eleven\n- [x] T12 twelve\n- [x] T13 thirteen\n")
     };
     let named = |seventh: &str, sixth: &str, id: &str| {
-        l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(seventh, sixth));
+        karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(seventh, sixth));
         let text = said(&c, &tr).unwrap();
         let ok = text.contains(&format!("start the next ({id} "));
         assert!(ok, "{id}: {text}");
@@ -644,12 +644,12 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     // the seventh landed: its follow-up and the task its line held are free, performance work first
     named("x", " ", "T06");
     // a full day after the latest landing of T11-T13 (T12's, 08:00:27.560Z): not met 0.56 s short of it, met at it
-    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27Z");
+    karo_text::env::set("KARO_WAITS_NOW", "2026-11-22T08:00:27Z");
     named("x", "x", "T05");
-    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-22T08:00:27.560Z");
+    karo_text::env::set("KARO_WAITS_NOW", "2026-11-22T08:00:27.560Z");
     named("x", "x", "T04");
-    l7r_text::env::unset("L7R_WAITS_NOW");
-    l7r_text::env::unset("L7R_EVENTS_DIR");
+    karo_text::env::unset("KARO_WAITS_NOW");
+    karo_text::env::unset("KARO_EVENTS_DIR");
 }
 
 // With nothing running, the refusal names the first task that can start, and says that none can where every one waits.
@@ -657,15 +657,15 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
 #[test]
 fn nothing_running_names_the_first_task_that_can_start() {
     let (_dir, c, tr) = world("waits-none", "no");
-    l7r_text::env::unset("L7R_WAITS_NOW");
-    l7r_os::testkit::tasks::put(
+    karo_text::env::unset("KARO_WAITS_NOW");
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 later\n",
     );
     let text = said(&c, &tr).unwrap();
     let named = text.contains("(T03 [touches: none] later: make task-start F=385 T=T03)");
     assert!(named, "{text}");
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 (waits: T02 lands) the second's follow-up\n");
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 (waits: T02 lands) the second's follow-up\n");
     let text = said(&c, &tr).unwrap();
     let none = text.contains("2 open task(s) and nothing is running - none can start yet, each waiting on a day or a landing - set it down: make set-down F=385 WHY=");
     assert!(none, "{text}");
@@ -678,7 +678,7 @@ fn nothing_running_names_the_first_task_that_can_start() {
 fn a_task_the_project_has_wait_is_never_the_next_and_only_those_left_print_its_ruling() {
     let (_dir, c, tr) = world("parked", "no");
     let lists = |lines: &[(&str, &str)]| {
-        let list = c.join(l7r_project::listed::file(l7r_project::listed::TASKS));
+        let list = c.join(karo_project::listed::file(karo_project::listed::TASKS));
         std::fs::create_dir_all(list.parent().unwrap()).unwrap();
         let mut text = String::new();
         for (name, script) in lines {
@@ -702,7 +702,7 @@ fn a_task_the_project_has_wait_is_never_the_next_and_only_those_left_print_its_r
     let tasks = |rest: &str| {
         format!("- [ ] T02 phase: homesteads - every household\n- [ ] T03 [perf] phase: homesteads - faster{rest}\n- [ ] GM review (make gm-reviewed F=385)\n")
     };
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         tasks("\n- [ ] T04 the port switch"),
     );
@@ -711,7 +711,7 @@ fn a_task_the_project_has_wait_is_never_the_next_and_only_those_left_print_its_r
         "start the next (T04 [touches: none] the port switch: make task-start F=385 T=T04)",
     );
     assert!(ok1, "{text}");
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(""));
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(""));
     let text = said(&c, &tr).unwrap();
     let ok2 = text.contains("the project has every one wait - do not start one");
     assert!(ok2, "{text}");
@@ -732,7 +732,7 @@ fn a_task_the_project_has_wait_is_never_the_next_and_only_those_left_print_its_r
 // agent's `agentId` after its prompt.
 fn foreground(id: &str) -> String {
     format!(
-        r#"{{"type":"user","message":{{"role":"user","content":[{{"tool_use_id":"toolu_1","type":"tool_result","content":[{{"type":"text","text":"done"}},{{"type":"text","text":"agentId: {id} (use SendMessage with to: '{id}' to continue this agent)"}}]}}]}},"toolUseResult":{{"status":"completed","prompt":"Check question 0221 from the bundle at /tmp/l7r-check/q/MANIFEST.md.","agentId":"{id}","content":[{{"type":"text","text":"done"}}],"totalDurationMs":1}}}}"#
+        r#"{{"type":"user","message":{{"role":"user","content":[{{"tool_use_id":"toolu_1","type":"tool_result","content":[{{"type":"text","text":"done"}},{{"type":"text","text":"agentId: {id} (use SendMessage with to: '{id}' to continue this agent)"}}]}}]}},"toolUseResult":{{"status":"completed","prompt":"Check question 0221 from the bundle at /tmp/karo-check/q/MANIFEST.md.","agentId":"{id}","content":[{{"type":"text","text":"done"}}],"totalDurationMs":1}}}}"#
     )
 }
 
@@ -802,7 +802,7 @@ mod stalls;
 #[test]
 fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
     let (_dir, c, tr) = world("sched-bugfix", "no");
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n",
     );

@@ -2,8 +2,8 @@
 // waited on added to its `waits-on`. Only a wait on a task is taken: a GM question, a lane batch or the session's own step is a hold,
 // `make pool-hold ON=`, the session's to set, since a builder can neither ask nor form one.
 
-use l7r_records::features::{task_file, task_view};
-use l7r_text::names::STANDALONE;
+use karo_records::features::{task_file, task_view};
+use karo_text::names::STANDALONE;
 
 use super::{boxes, dir_of, waits};
 use crate::builder_tree::{feature_key, Pool};
@@ -35,7 +35,7 @@ pub fn written(
     if let Some(why) = waits::refused(p, key, (&open, &done), &waits::list_of(p, &dir), &on) {
         return Err(why);
     }
-    let spec = l7r_gate_task_base::feature_path_at(&p.clone, rev, key)
+    let spec = karo_gate_task_base::feature_path_at(&p.clone, rev, key)
         .ok_or_else(|| format!("staging holds no directory of feature {key}"))?;
     let name = spec.rsplit('/').next().unwrap_or_default();
     let listed = task_view::of_named(&p.clone, rev, name);
@@ -65,8 +65,8 @@ pub fn written(
 // `F123.T04`, a standalone one `S118`.
 fn reference(p: &Pool, key: &str, w: &str) -> String {
     let (f, t) = w.split_once(':').unwrap_or((key, w));
-    let (f, t) = l7r_records::features::moved::resolve(&p.clone, f, t);
-    if f == STANDALONE || l7r_text::py_text::is_standalone(&t) {
+    let (f, t) = karo_records::features::moved::resolve(&p.clone, f, t);
+    if f == STANDALONE || karo_text::py_text::is_standalone(&t) {
         t
     } else {
         format!("F{f}.{t}")
@@ -77,11 +77,11 @@ fn reference(p: &Pool, key: &str, w: &str) -> String {
 fn asked(key: &str, tasks: &[String], on: &str) -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
     for w in on.split([' ', ',']).filter(|w| !w.is_empty()) {
-        let (f, t) = match l7r_lane::piece::qualified(w) {
+        let (f, t) = match karo_lane::piece::qualified(w) {
             Some((f, t)) => (feature_key(f), t),
             None => (key.to_owned(), w),
         };
-        if !l7r_text::py_text::is_task(t) {
+        if !karo_text::py_text::is_task(t) {
             return Err(format!("WAITS={w} is no task: name the task waited on, T<n> of feature {key} or <feature>:T<n>; a wait on the GM, the lane or the session is a hold, the session's to set (make pool-hold ON=), so say it in your report"));
         }
         if f == key && tasks.iter().any(|o| o == t) {

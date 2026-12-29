@@ -1,16 +1,16 @@
 // The builder count as the sampler steps it, so that other work on the host does not wait for someone to lower the count by hand. The
 // clone's sampler (`rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`, which says when) steps the count of builders at once down
-// by one and back up, and writes the stepped count to `<git common dir>/l7r-builders-auto.json` (`{"count", "ceiling", "utc", "why",
-// "figures"}` among its fields). Every reader of the count to keep filled (`l7r_queue::builder_queue::builders`: `make builder-next`, the
+// by one and back up, and writes the stepped count to `<git common dir>/karo-builders-auto.json` (`{"count", "ceiling", "utc", "why",
+// "figures"}` among its fields). Every reader of the count to keep filled (`karo_queue::builder_queue::builders`: `make builder-next`, the
 // Stop guard for an idle pool, the handout's line) takes the recorded count (`make builders-set`) lowered to it, never raised past it,
 // and no environment variable is over either.
 //
-// It does not lower the pool's cap or the trees the cache sweep keeps warm (`l7r_text::builder_pool::cap`,
+// It does not lower the pool's cap or the trees the cache sweep keeps warm (`karo_text::builder_pool::cap`,
 // [`recorded`]). A step down is one builder fewer for a while, not one tree fewer: a tree's warm cache is about 10
 // GB and its first cold checks take about three minutes (`docs/process/audits/builder-count.md`), and a step of ten minutes would throw
 // both away.
 //
-// A count is read only while its sampler lives: the clone's pid file (`l7r-sampler.pid`, `<pid> <start time>`) names a living process with
+// A count is read only while its sampler lives: the clone's pid file (`karo-sampler.pid`, `<pid> <start time>`) names a living process with
 // that start time. A sampler that ends removes the file, but one killed outright leaves it, and the count it left would otherwise hold the
 // pool low for good.
 
@@ -25,9 +25,9 @@ use serde_json::Value;
 pub const BUILDERS: usize = 4;
 
 // The stepped count's file, in the git common directory.
-pub const FILE: &str = "l7r-builders-auto.json";
+pub const FILE: &str = "karo-builders-auto.json";
 // The sampler's pid file, in the git common directory: `<pid> <start time>` (the measure crate's `sampler::PID`).
-pub const SAMPLER_PID: &str = "l7r-sampler.pid";
+pub const SAMPLER_PID: &str = "karo-sampler.pid";
 // The fewest builders a step leaves: a GUESS.
 // PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 pub const FLOOR: usize = 2;
@@ -121,7 +121,7 @@ mod tests {
         began, holding, read, read_in, record, recorded, sampler_alive, within, BUILDERS, FILE,
         SAMPLER_PID,
     };
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
     use std::path::Path;
 
     fn me() -> String {
@@ -196,13 +196,13 @@ mod tests {
     fn the_settled_count_is_the_knob_s_default_and_the_pool_s_cap() {
         // a directory with no list of its own reads the built-in one
         let at = Path::new("/nowhere");
-        let knob = l7r_lane_facts::knobs::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
+        let knob = karo_lane_facts::knobs::knob(at, crate::tiers::BUILDER_COUNT).unwrap();
         assert_eq!(knob.default.parse::<usize>(), Ok(BUILDERS));
-        assert_eq!(l7r_text::builder_pool::CAP, BUILDERS);
+        assert_eq!(karo_text::builder_pool::CAP, BUILDERS);
         assert_eq!(recorded(None, 9), 9);
         let t = TempDir::new("builder-auto-recorded");
         std::fs::create_dir_all(t.path().join(".git")).unwrap();
-        l7r_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "6"}}"#);
+        karo_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "6"}}"#);
         assert_eq!(recorded(Some(t.path()), 9), 6);
     }
 }

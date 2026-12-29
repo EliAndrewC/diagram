@@ -10,7 +10,7 @@ use super::super::{await_reply, Form};
 // Asserts NO_POLLING.workflow_waited_in_turn.
 #[test]
 fn a_workflows_result_ends_the_wait_and_an_empty_output_file_does_not() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-workflow");
+    let dir = karo_gate_core::ci::fixtures::scratch("wait-reply-workflow");
     let out = dir.path().join("w1.output");
     let reply = dir.path().join("result.json");
     let form = Form::named("workflow").expect("the workflow's form");

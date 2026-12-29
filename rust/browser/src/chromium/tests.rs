@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{arguments, executable, pinned, Launched};
 use crate::testkit::{fake_chrome, var_for};
@@ -26,7 +26,7 @@ fn the_executable_is_named_or_found_under_the_pinned_version() {
         }
     };
     let moved = |k: &str| {
-        if k == "L7R_CHROMIUM_HOME" {
+        if k == "KARO_CHROMIUM_HOME" {
             "/opt/c".to_owned()
         } else {
             String::new()
@@ -36,7 +36,7 @@ fn the_executable_is_named_or_found_under_the_pinned_version() {
     assert_eq!(
         executable(&home),
         PathBuf::from(format!(
-            "/home/x/.cache/l7r-chromium/{v}/chrome-headless-shell-linux64/chrome-headless-shell"
+            "/home/x/.cache/karo-chromium/{v}/chrome-headless-shell-linux64/chrome-headless-shell"
         ))
     );
     assert_eq!(
@@ -45,7 +45,7 @@ fn the_executable_is_named_or_found_under_the_pinned_version() {
             "/opt/c/{v}/chrome-headless-shell-linux64/chrome-headless-shell"
         ))
     );
-    assert!(executable(&none).starts_with(".cache/l7r-chromium"));
+    assert!(executable(&none).starts_with(".cache/karo-chromium"));
     let fake = PathBuf::from("/x/fake");
     assert_eq!(executable(&var_for(&fake)), fake);
     assert!(super::env_var("L7R_NO_SUCH_VARIABLE_T146").is_empty());

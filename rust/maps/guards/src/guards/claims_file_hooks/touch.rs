@@ -8,10 +8,10 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_text::room::Room;
-use l7r_text::shape::{executing_backticks, quoted_spans, shell_quoted_spans, shlex};
-use l7r_text::spelled::{command_at, name_of};
-use l7r_tree_walk::tree::{self, Step};
+use karo_text::room::Room;
+use karo_text::shape::{executing_backticks, quoted_spans, shell_quoted_spans, shlex};
+use karo_text::spelled::{command_at, name_of};
+use karo_tree_walk::tree::{self, Step};
 
 use super::{re, SHEET};
 

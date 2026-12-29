@@ -1,6 +1,6 @@
 // A hand-in's work is a commit before anything else is done with it. As the hand-in starts, the whole tree as its builder left it,
 // with new files and a resume's hand resolutions, is committed on the tree's HEAD without touching the tree, its index or its HEAD,
-// and kept at `refs/l7r/hand-in-work/<feature>-<task>`, one a task. It stands whatever stops the hand-in, killed or refused, and is
+// and kept at `refs/karo/hand-in-work/<feature>-<task>`, one a task. It stands whatever stops the hand-in, killed or refused, and is
 // deleted once the work is handed in. The scratch commit is this same one where it can be (`kept_scratch`). The scratch commit a stop
 // left is not enough: it lacks what the builder edits after it, and those edits would stand in the tree alone.
 //
@@ -14,19 +14,19 @@ use std::fs::File;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_lane::lane_log::ref_name;
+use karo_gate_task_brief::builder_done::Found;
+use karo_lane::lane_log::ref_name;
 
 use super::super::carry::foresee;
 use super::super::unfinished::{git, git_dir, merge_tree};
 use super::{must, staging};
 
 // Where the commits are kept.
-pub(super) const WORK: &str = "refs/l7r/hand-in-work/";
+pub(super) const WORK: &str = "refs/karo/hand-in-work/";
 // The index the commit is written from, in the tree's own git directory.
-const INDEX: &str = "l7r-hand-in-work-index";
+const INDEX: &str = "karo-hand-in-work-index";
 // The index [`keep`] staged the whole work in, left there for [`staged`].
-const STAGED: &str = "l7r-hand-in-staged-index";
+const STAGED: &str = "karo-hand-in-staged-index";
 
 fn refs(f: &Found) -> impl Iterator<Item = String> + '_ {
     let name = |t: &String| format!("{WORK}{}", ref_name(f.feature(), t));
@@ -95,7 +95,7 @@ pub(super) fn snapshot_of(
     let laid = || {
         let mut set = on_index(tree, index, &["update-index", "-z", "--index-info"]);
         let rows = foresee::rows_of(tree, from, paths)?;
-        let put = l7r_gate_core::spawn::fed_bytes(&mut set, rows.into_bytes());
+        let put = karo_gate_core::spawn::fed_bytes(&mut set, rows.into_bytes());
         let put = put.is_ok_and(|o| o.status.success());
         let before = by_index(tree, index, &["write-tree"])?;
         staging::only(tree, index, paths)?;
@@ -150,7 +150,7 @@ fn on_index(tree: &Path, index: &Path, args: &[&str]) -> Command {
 // `git args` in `tree` on the index at `index`, its output.
 pub(super) fn by_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
     let mut cmd = on_index(tree, index, args);
-    let out = l7r_gate_core::spawn::output(&mut cmd).map_err(|e| format!("git: {e}"))?;
+    let out = karo_gate_core::spawn::output(&mut cmd).map_err(|e| format!("git: {e}"))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);
         return Err(format!(

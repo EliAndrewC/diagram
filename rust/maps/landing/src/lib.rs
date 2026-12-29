@@ -1,4 +1,4 @@
-// What a landing asks of the map project: the program `l7r-maps-landing`, whose verbs `.settings/project/landing.toml` lists. The landing,
+// What a landing asks of the map project: the program `karo-maps-landing`, whose verbs `.settings/project/landing.toml` lists. The landing,
 // which is any project's, starts each at the top of the tree it lands and takes what it prints; an exit other than 0 is a failure, but for
 // `cohort`, `claims` and `claims-rekey`, whose exit is their answer.
 
@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_plan::plan;
-use l7r_gate_tree::{checks, delta, stamp};
+use karo_gate_core::Reply;
+use karo_gate_plan::plan;
+use karo_gate_tree::{checks, delta, stamp};
 use serde_json::json;
 
 pub mod claims;
@@ -18,7 +18,7 @@ pub mod rolls;
 pub mod work_budget_view;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-landing";
+pub const NAME: &str = "karo-maps-landing";
 
 // The verbs, by their names in the list.
 const VERBS: [&str; 15] = [
@@ -102,7 +102,7 @@ fn agent_copies(root: &Path, input: &str) -> Result<String, String> {
     let [d, s] = input.split_whitespace().collect::<Vec<_>>()[..] else {
         return Err("agent-copies: its input is no two commits".to_owned());
     };
-    let found = l7r_maps_agent_sync::promoted(root, d, s, l7r_maps_agent_sync::SYNC);
+    let found = karo_maps_agent_sync::promoted(root, d, s, karo_maps_agent_sync::SYNC);
     let files: BTreeMap<String, String> = found.files.into_iter().collect();
     Ok(json!({"changed": found.changed, "files": files}).to_string())
 }
@@ -116,11 +116,11 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 }
 
 #[cfg(test)]
-use l7r_gate_core::ci;
+use karo_gate_core::ci;
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod fixture;

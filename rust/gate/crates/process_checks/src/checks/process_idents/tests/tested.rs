@@ -14,7 +14,7 @@ use crate::checks::tests::{based, commit, held, put};
 const ID: &str = "NEW_RULE";
 
 // A repository whose base holds one page, so that all a test puts there is its change.
-fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let root = held(tag);
     put(&root, "docs/a.md", "a\n");
     commit(&root);

@@ -1,9 +1,9 @@
 // `make task-add` writes the questions of a task's types into its file, by the sort of work the filing says it is.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::own_file::{
     changed, file, put_lists, refused, world, HOOK_SORTS, KIND, STANDALONE, UNTYPED,
@@ -14,7 +14,7 @@ use crate::tests::env_of;
 const ANSWER: &str = "**Answer**: <";
 
 // [`world`] in the features' new layout, with the pages of the lists.
-pub(super) fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
+pub(super) fn laid(tag: &str) -> (karo_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = world(tag);
     put(
         &root,
@@ -67,7 +67,7 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
     assert!(!filed.contains("**Trial**") && !filed.contains("**What this list cost**"));
     // its section is the stub alone, so it owes no plan review yet
     let section = filed.split_once("\n---\n").unwrap().1;
-    let left = l7r_gate_plan::plan::template::without_stub(section, "S1").unwrap();
+    let left = karo_gate_plan::plan::template::without_stub(section, "S1").unwrap();
     assert_eq!(left.unwrap().trim(), "");
 
     // one word serves each list that has it, and a list may be named for its own
@@ -355,7 +355,7 @@ fn the_types_the_words_show_and_the_filer_left_out_are_told() {
 #[test]
 fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
     let (_dir, root) = laid("questions-hand-over");
-    let printed = l7r_lane_facts::hand_over::HAND_OVER;
+    let printed = karo_lane_facts::hand_over::HAND_OVER;
     let given = printed.strip_prefix("make task-add FORM=file ").unwrap();
     let mut env = Vec::new();
     let mut rest = given;
@@ -389,7 +389,7 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
         "{filed}"
     );
 
-    let busy = l7r_lane_facts::busy_day::answers(
+    let busy = karo_lane_facts::busy_day::answers(
         "2026-12-25",
         "was woken 22.8 times an hour without the GM and ran 89.4 commands an hour (the lines: 12 and 80)",
     );
@@ -410,7 +410,7 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
 #[test]
 fn what_the_watchdog_leaves_is_filed_as_it_stands() {
     let (_dir, root) = laid("questions-watchdog");
-    let hook = l7r_lane_facts::watch_filing::Filing {
+    let hook = karo_lane_facts::watch_filing::Filing {
         key: "k".to_owned(),
         mark: "slow-hook a-hooks/part".to_owned(),
         hook: "a-hooks/part".to_owned(),
@@ -420,7 +420,7 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         benefit: "1.0 min/day, the seconds its slow runs took in the day to 2026-12-26T02:44:12Z, by the watchdog".to_owned(),
         ..Default::default()
     };
-    let build = l7r_lane_facts::watch_filing::Filing {
+    let build = karo_lane_facts::watch_filing::Filing {
         mark: "needless-tool-build".to_owned(),
         hook: String::new(),
         benefit: String::new(),
@@ -428,12 +428,12 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         ..hook.clone()
     };
     // a missed look whose command and measured words speak of tokens, and quote a kind tag (S1997)
-    let look = l7r_lane_facts::watch_filing::Filing {
+    let look = karo_lane_facts::watch_filing::Filing {
         mark: "look S1 A.one works".to_owned(),
         title: "S1 did not do all it was for: `make task-time-turns-and-tokens` is 35.7, builders at the context cap, a [kind: huge/x] tag among them".to_owned(),
         ..build.clone()
     };
-    let step = l7r_lane_facts::watch_filing::Filing {
+    let step = karo_lane_facts::watch_filing::Filing {
         mark: "a builders' step no reader adopted: brief".to_owned(),
         title: "the builders' step \"brief\": take it out of the builders".to_owned(),
         saves_tokens: true,

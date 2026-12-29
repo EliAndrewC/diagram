@@ -1,10 +1,10 @@
-// The checks of the project's own work, each a program it lists by name in `.settings/project/checks.toml`: `l7r-gate check <name>` starts it.
+// The checks of the project's own work, each a program it lists by name in `.settings/project/checks.toml`: `karo-gate check <name>` starts it.
 // The gate is built on none of them.
 
 use std::path::Path;
 
-use l7r_os::listed::named;
-use l7r_project::listed::{read, CHECKS};
+use karo_os::listed::named;
+use karo_project::listed::{read, CHECKS};
 
 use super::Outcome;
 use crate::Reply;
@@ -32,7 +32,7 @@ pub(super) fn answered(
         let all = read(root, CHECKS).unwrap_or_default();
         let names: String = all.iter().map(|l| format!(" | {}", l.name)).collect();
         return Err(refused(&format!(
-            "usage: l7r-gate check {OWN}{names} [args]"
+            "usage: karo-gate check {OWN}{names} [args]"
         )));
     };
     let outcome = Outcome {

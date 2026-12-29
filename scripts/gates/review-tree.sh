@@ -11,7 +11,7 @@
 # bundle's edit had staled, which also dropped its new-element units. The gate judged the shared working tree; this judges a commit.
 #
 # THE COMMIT: a temporary one of the bundle's files alone, never on a branch, HEAD and the tree's index untouched (commit-on-CLEAR,
-# 451 T152, is not built). Its files: HEAD's tree with each file a line filed under one of the tasks names (`l7r-gate own-split`,
+# 451 T152, is not built). Its files: HEAD's tree with each file a line filed under one of the tasks names (`karo-gate own-split`,
 # over the closing checks' claims so the attribution has one copy, 461 T36) taken from the tree's working files, and any extra path named (`FILES=`). A file
 # no task's line names - a make target's write, a generator's - stays out, listed: the review tree redraws the maps itself.
 #
@@ -30,14 +30,14 @@ shift 2
 EXTRA=("$@")
 ROOT=$(git rev-parse --show-toplevel) || exit 2
 MAKE=${REVIEW_TREE_MAKE:-make}
-GATE=${REVIEW_TREE_GATE:-$ROOT/scripts/gates/l7r-gate.sh}
+GATE=${REVIEW_TREE_GATE:-$ROOT/scripts/gates/karo-gate.sh}
 say() { printf 'review-tree: %s\n' "$*"; }
 die() { printf 'review-tree: refused - %s\n' "$*" >&2; exit 2; }
 # WHERE THINGS ARE is the layout resolver's answer (feature 463 T070, plan D2), asked in this tree, never derived here: the common git
 # directory (the records, the verdicts and the verify log live there, which a worktree's `.git` file is not), the review tree
 # (`<checkout>/.worktrees/review`) and the main checkout the snapshot compares against - passed only where it is another tree than
 # this one
-layout() { (cd "$ROOT" && "$GATE" layout "$@") || die "\`l7r-gate.sh layout $*\` did not answer (above) - run make verify again once scripts/gates/l7r-gate.sh builds"; }
+layout() { (cd "$ROOT" && "$GATE" layout "$@") || die "\`karo-gate.sh layout $*\` did not answer (above) - run make verify again once scripts/gates/karo-gate.sh builds"; }
 COMMON=$(layout common) || exit 2
 WT=$(layout role-tree review) || exit 2
 mirror=$(layout main-checkout) || exit 2
@@ -117,8 +117,8 @@ fi
 
 # (2) the bundle's own files: the gate's attribution (`rust/gate/crates/task_tick/src/own_split.rs`, 461 T36). It was land-alone's Python,
 # read out of that script's text, until 461 T30 retired land-alone's step 3 - don't read it from land-alone.sh again
-split=$("$GATE" own-split "$ROOT" "${L7R_EVENTS_DIR:-$COMMON/l7r-events}" "$F" "$T") \
-  || die "the tree's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/l7r-gate.sh own-split builds"
+split=$("$GATE" own-split "$ROOT" "${KARO_EVENTS_DIR:-$COMMON/karo-events}" "$F" "$T") \
+  || die "the tree's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/karo-gate.sh own-split builds"
 own=$(printf '%s\n' "$split" | sed -n 's/^own\t//p')
 for p in "${EXTRA[@]}"; do own=$(printf '%s\n%s' "$own" "${p#./}"); done
 own=$(printf '%s\n' "$own" | sed '/^$/d' | sort -u)
@@ -170,7 +170,7 @@ say "kept results seeded ($(lap) s)"
 # (6) every map drawn, the key, the owed units and their snapshot - all in the review tree
 cd "$WT" || exit 2
 # the review tree's own launcher: its tools are built from the snapshot's sources, never a builder's half-done edit in its tree
-GATE=${REVIEW_TREE_GATE:-$WT/scripts/gates/l7r-gate.sh}
+GATE=${REVIEW_TREE_GATE:-$WT/scripts/gates/karo-gate.sh}
 # the bundle's own started task, carried in (451 T166): the shared mark is any builder's last `make task-start` or `make set-down`,
 # and read here it named another feature's task, or none, under 449 T328's two runs (measured 2026-11-23); a gate built before reads
 # the mark as before

@@ -6,9 +6,9 @@ use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 
 use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD, TOOL};
 
@@ -83,19 +83,19 @@ fn made() -> TempDir {
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(&root, &format!("{SPEC}/tasks.md"), TASKS_MD);
-    l7r_gate_core::ci::fixtures::tasks(&root, SPEC, &TASKS);
+    karo_gate_core::ci::fixtures::tasks(&root, SPEC, &TASKS);
     put(&root, &format!("{SPEC}/plan.md"), PLAN);
     put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
     put(&root, "a.txt", "a\n");
-    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    let month = format!("{}/2026-10.md", karo_records::ledger::folder::DIR);
     put(
         &root,
         &month,
-        &l7r_records::ledger::folder::head("2026-10", 1),
+        &karo_records::ledger::folder::head("2026-10", 1),
     );
     // the gate's tools a stand-in that passes
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    l7r_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the flow's start"]);
     let bare = text_of(&dir.join("origin.git"));
@@ -108,7 +108,7 @@ fn made() -> TempDir {
         git(&root, &["update-ref", r, "HEAD"]);
     }
     let common = root.join(".git");
-    let _ = l7r_gate_core::ci::layout_world::coordinator_tree(&root);
+    let _ = karo_gate_core::ci::layout_world::coordinator_tree(&root);
     let tree: PathBuf = dir.join("t01");
     git(
         &root,

@@ -1,6 +1,6 @@
 // The task's diff held to the scope its opening check declared. `make procedure-close` reads the task's commits and refuses each
 // touched file that is neither in scope by its path nor a comment-only change of a file the task may touch. The task's commits are
-// those of every hand-in ref (`l7r_lane::task_refs`) standing for `<number>-<task>`, from where it left the integration branches
+// those of every hand-in ref (`karo_lane::task_refs`) standing for `<number>-<task>`, from where it left the integration branches
 // ([`own_commits`]), and, because a carry settles the ref away, every commit but a merge, on any ref, whose subject opens `<number>
 // <task>` ([`carries`]) - under each id the task had before a move too (`moved::ids`). Each is read against its first parent, and
 // held to the records of the home it was made under ([`home_of`]): a moved task's older commits wrote the records of its feature then.
@@ -9,7 +9,7 @@
 // ([`superseded`]): it will never land, and the hand-in that took its place is judged.
 //
 // In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion:
-// the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan stubs,
+// the records `karo_records::procedure` lists for the opening check and this one alike - its task lines and plan stubs,
 // its close-out row, the arbiter's rulings, the archives' parts and the process claims triage's records. The check tells a
 // make target's write from a hand edit by the path alone; the hold on edits of a plan's text and the tick's checks of a task line
 // stand behind it.
@@ -17,7 +17,7 @@
 // Any other file is refused unless it is the same file once its comments are taken out ([`commented`]), read as a light tree's hand-in
 // and `make builder-checks` read it (`comment_form::only`), so that no change is a comment to one and code to the other; and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
 // out is the conversion's work too), is a test file of one that does, or states a rule of it in an `Asserts`
-// line. `l7r_gate_comments::ident_scope` finds those files, as it does for the opening check. A binary change, or
+// line. `karo_gate_comments::ident_scope` finds those files, as it does for the opening check. A binary change, or
 // a change of a file whose kind has no comment form, is never comment-only.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
@@ -48,14 +48,14 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_comments::comment_form::only::same_code;
-use l7r_gate_comments::ident_scope::{self, asserts, cites};
-use l7r_gate_comments::test_files;
-use l7r_lane_facts::ref_names;
-use l7r_records::features::{lookup, moved};
-use l7r_records::ledger::{self, folder};
+use karo_gate_comments::comment_form::only::same_code;
+use karo_gate_comments::ident_scope::{self, asserts, cites};
+use karo_gate_comments::test_files;
+use karo_lane_facts::ref_names;
+use karo_records::features::{lookup, moved};
+use karo_records::ledger::{self, folder};
 
-use l7r_gate_plan::plan::HAND_IN_MARK;
+use karo_gate_plan::plan::HAND_IN_MARK;
 
 mod superseded;
 use superseded::{superseded, Logged};
@@ -64,7 +64,7 @@ use superseded::{superseded, Logged};
 // reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.
 fn session_record(path: &str) -> bool {
     path.starts_with("specs/")
-        || path.starts_with(&format!("{}/", l7r_lane::pool_hold::reviewer::DIR))
+        || path.starts_with(&format!("{}/", karo_lane::pool_hold::reviewer::DIR))
 }
 
 // What the task may touch: its ident, its feature directory's name, and in `declared` the files citing the ident
@@ -77,10 +77,10 @@ pub(super) struct Scope<'a> {
 
 impl Scope<'_> {
     // Whether `path` is in scope by its path alone: the ident's directory, or a record a make target
-    // writes (`l7r_records::procedure::is_conversion_record`, the list the opening check reads too).
+    // writes (`karo_records::procedure::is_conversion_record`, the list the opening check reads too).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || l7r_records::procedure::is_conversion_record(self.feature, path)
+            || karo_records::procedure::is_conversion_record(self.feature, path)
     }
 
     // Whether `path` is declared: the path itself or under a declared directory.
@@ -310,7 +310,7 @@ fn out_of_scope_at(
 ) -> Vec<(String, String)> {
     let mut why = Vec::new();
     let files = files_of(diff);
-    let makefile = files.iter().any(|f| l7r_text::makefile::holds(&f.path));
+    let makefile = files.iter().any(|f| karo_text::makefile::holds(&f.path));
     for f in &files {
         if scope.by_path(&f.path)
             || (session && session_record(&f.path))
@@ -318,7 +318,7 @@ fn out_of_scope_at(
         {
             continue;
         }
-        if l7r_text::settings_dir::named(&f.path) == BASELINE {
+        if karo_text::settings_dir::named(&f.path) == BASELINE {
             if let Some(row) = unpruned(f, scope, text_of) {
                 why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file - or, that gone, whose setting where it moved - cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
             }
@@ -356,7 +356,7 @@ fn out_of_scope_at(
 
 // `git -C root <args>`'s output, none where it did not run or failed.
 fn git(root: &Path, args: &[&str]) -> Option<String> {
-    let o = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
+    let o = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)).ok()?;
     o.status
         .success()
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -370,7 +370,7 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
 pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
     let alone = subject
         .strip_prefix(task)
-        .filter(|_| number == l7r_text::names::STANDALONE);
+        .filter(|_| number == karo_text::names::STANDALONE);
     subject
         .strip_prefix(&format!("{number} {task}"))
         .or(alone)
@@ -418,7 +418,7 @@ pub(in super::super) fn commits_of(
 }
 
 // One commit carrying a task: its sha; whether it is a session's, read by its subject, no hand-in ref standing for it and no
-// [`HAND_IN_MARK`] among its message's trailers; and the feature (a number, or [`l7r_text::names::STANDALONE`]) it names the task under.
+// [`HAND_IN_MARK`] among its message's trailers; and the feature (a number, or [`karo_text::names::STANDALONE`]) it names the task under.
 #[derive(Debug, PartialEq, Eq)]
 struct Carrying {
     sha: String,
@@ -452,7 +452,7 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<Carrying>, 
             root.display()
         )
     })
-    .and_then(|tips| l7r_lane::task_refs::read(root).map(|refs| (tips, refs)))
+    .and_then(|tips| karo_lane::task_refs::read(root).map(|refs| (tips, refs)))
     .map_err(|e| format!("the task's diff could not be read: {e}"))?;
     let tips: Vec<&str> = tips.lines().collect();
     let mut commits: Vec<Carrying> = Vec::new();
@@ -473,7 +473,7 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<Carrying>, 
     let subjects: Vec<String> = ids
         .iter()
         .map(|(n, t)| {
-            let optional = if n == l7r_text::names::STANDALONE {
+            let optional = if n == karo_text::names::STANDALONE {
                 "?"
             } else {
                 ""
@@ -536,7 +536,7 @@ fn home_of(root: &Path, under: &str, (number, feature): (&str, &str)) -> String 
 // feature is at its task cap, a conversion's hand-in files its close-out task and its findings there.
 fn successors(root: &Path, feature: &str) -> Vec<String> {
     let number = feature.split('-').next().unwrap_or_default();
-    let homes = l7r_records::procedure::close_out::homes(root, number);
+    let homes = karo_records::procedure::close_out::homes(root, number);
     let names = homes.iter().skip(1).filter_map(|(_, d)| d.file_name());
     names.map(|n| n.to_string_lossy().into_owned()).collect()
 }
@@ -545,7 +545,7 @@ fn successors(root: &Path, feature: &str) -> Vec<String> {
 // section of `plan.md` with each task).
 fn of_successor(next: &[String], path: &str) -> bool {
     next.iter()
-        .any(|f| l7r_records::procedure::is_conversion_record(f, path))
+        .any(|f| karo_records::procedure::is_conversion_record(f, path))
 }
 
 // One change of a conversion's, read for its scope: the two revisions it lies between, its ident and its feature directory's
@@ -700,7 +700,7 @@ pub(super) fn waived_refusals(
         Err(e) => return (vec![e], Vec::new()),
     };
     if commits.is_empty() {
-        return (vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
+        return (vec![format!("no commit carries {name} (a hand-in ref refs/karo/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
     }
     let mut why = Vec::new();
     let mut gone: Vec<String> = Vec::new();
@@ -739,7 +739,7 @@ pub(super) fn waived_refusals(
 }
 
 // The other idents' `refs.json` files that `diff` (commit `commit`'s) touches and whose bytes at the commit are what `make
-// process-refs IDENT=<OTHER>` writes. The check runs the tree's own `scripts/gates/l7r-gate.sh check process-idents --refs <OTHER>
+// process-refs IDENT=<OTHER>` writes. The check runs the tree's own `scripts/gates/karo-gate.sh check process-idents --refs <OTHER>
 // <checkout>` in a clean detached checkout of the commit, made under the git common directory and removed after, because the
 // regeneration reads the whole tree at the commit and the plan crate cannot build on the checks, which build on it. None where
 // nothing is touched (no checkout is made) or the checkout cannot be made; a run that fails admits nothing.
@@ -759,16 +759,16 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     )?;
-    let aside = Path::new(common.trim()).join(format!("l7r-close-refs-{}", std::process::id()));
+    let aside = Path::new(common.trim()).join(format!("karo-close-refs-{}", std::process::id()));
     let place = aside.to_string_lossy().into_owned();
     git(root, &["worktree", "add", "-q", "--detach", &place, commit])?;
     let same = touched
         .into_iter()
         .filter(|(x, path, removed)| {
-            let mut run = l7r_os::kept_build::start(root);
+            let mut run = karo_os::kept_build::start(root);
             run.args(["check", "process-idents", "--refs", x])
                 .arg(&aside);
-            let ran = l7r_os::spawn::output(&mut run).is_ok_and(|o| o.status.success());
+            let ran = karo_os::spawn::output(&mut run).is_ok_and(|o| o.status.success());
             let same = ran
                 && git(root, &["show", &format!("{commit}:{path}")]).is_some_and(|stood| {
                     std::fs::read_to_string(aside.join(path)).is_ok_and(|now| {
@@ -784,7 +784,7 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
         .collect();
     let _ = git(root, &["worktree", "remove", "--force", &place]);
     // a command run in the checkout may have built into the build cache, in a directory named for the checkout: that is removed too
-    let built = l7r_os::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None);
+    let built = karo_os::tool::gate_binary_in(&aside.join("scripts/gates/karo-gate.sh"), None);
     if let Some(target) = built.as_deref().and_then(|b| b.ancestors().nth(2)) {
         let _ = std::fs::remove_dir_all(target);
     }

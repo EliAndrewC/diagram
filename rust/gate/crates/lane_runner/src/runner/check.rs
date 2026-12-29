@@ -1,5 +1,5 @@
-// The correctness tier's runner: a second instance of the lane's, `l7r-gate lane --work --tier check <common>`, one for each clone,
-// which moves `develop` to what it finds green on `staging`. It has a lock of its own, `l7r-lane/check.lock`, read by the lane's
+// The correctness tier's runner: a second instance of the lane's, `karo-gate lane --work --tier check <common>`, one for each clone,
+// which moves `develop` to what it finds green on `staging`. It has a lock of its own, `karo-lane/check.lock`, read by the lane's
 // rule: the lock tells whether the runner lives, and the pid in the file is believed only of the process that holds it. `make
 // lane-start` and `make lane-stop` start and stop it beside the lane's runner, and whatever puts a commit on
 // `staging` starts it too ([`super::on_hand_in_check_tier`]). It is spawned as the lane's runner is, through the same program
@@ -15,7 +15,7 @@
 // running, ends it as `idle`, but never while it starts the pool's builders, whose trees come free at any time. Every line it writes carries `"tier": "check"`, its `start` and `stop` lines too, so that nothing
 // takes them for the lane runner's.
 //
-// This runner also starts the pool's builders and reads their ends (`l7r_lane::lane_wake::promotion_dispatches`),
+// This runner also starts the pool's builders and reads their ends (`karo_lane::lane_wake::promotion_dispatches`),
 // on threads beside its loop (`crate::dispatch::run::with_beside`): a check takes from minutes to two hours, and a freed tree must not
 // wait for it. Validation's runner does so elsewhere. It would be the wrong one here, since a hold or validation switched off, which
 // keep work from main alone, would then leave every tree empty.
@@ -26,8 +26,8 @@ use std::fmt::Write as _;
 use std::io::{Seek as _, Write as _};
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_os::tool::flock_within;
+use karo_gate_core::Reply;
+use karo_os::tool::flock_within;
 use serde_json::{json, Value};
 
 use crate::check_lock::{argv, holder, lock_path, stop_path};
@@ -80,7 +80,7 @@ fn stand(
 
 // Asks git whether `r` names a commit in `common`'s clone.
 fn verify(common: &Path, r: &str) -> Result<bool, String> {
-    verified(l7r_gate_core::spawn::output(
+    verified(karo_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(common)
@@ -121,7 +121,7 @@ fn append(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     for (k, x) in fields.as_object().into_iter().flatten() {
         v[k] = x.clone();
     }
-    log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v)
+    log::append(common, &karo_gate_core::record::repo::utc_now(), event, &v)
 }
 
 // The tier's start. Exit 0 where the runner started, runs already or has no branches to run on; 1 where a step on the way failed or
@@ -345,7 +345,7 @@ pub const STEPS: &str = "builder-steps";
 //
 // A record or a value the knob's reader refuses, in its words.
 pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
-    use l7r_lane::tiers::{seconds, targets, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S};
+    use karo_lane::tiers::{seconds, targets, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S};
     #[expect(
         clippy::cast_precision_loss,
         reason = "a wait in seconds, far below the 2^52 an f64 holds exactly"
@@ -358,7 +358,7 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
     Ok((wait, checks))
 }
 
-// `l7r-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock, or leaves at once where another won
+// `karo-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock, or leaves at once where another won
 // the race.
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
@@ -371,7 +371,7 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     super::term::catch();
     super::keep_logs(
         crate::gate::exe().as_deref(),
-        l7r_lane::lane_log::tail::enable,
+        karo_lane::lane_log::tail::enable,
     );
     // 502 T38: as the lane's runner, its steps' waits on a lock said, with who holds it
     crate::lock_wait::watch(
@@ -388,8 +388,8 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
 // for, to end or to start.
 fn repair_builders(common: &Path) -> bool {
     let proc = Path::new("/proc");
-    let now = l7r_gate_core::record::repo::utc_now();
-    let env = |k: &str| l7r_text::env::opt(k);
+    let now = karo_gate_core::record::repo::utc_now();
+    let env = |k: &str| karo_text::env::opt(k);
     let _ = crate::dispatch::builder::tier::to_rust(common, &env, &now, proc);
     let _ = crate::dispatch::builder::tier::wake(common, &now, proc);
     let grace = crate::dispatch::reap::grace(&env);
@@ -402,7 +402,7 @@ fn repair_builders(common: &Path) -> bool {
 // with nobody asked.
 // PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
 fn steps_read(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let at = crate::dispatch::run::restart::At {
         common,
         env,
@@ -415,7 +415,7 @@ fn steps_read(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
 // thread ends with the runner, and the next one's goes on.
 fn second_built(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
     let set = |name: &str| env(name).filter(|v| !v.is_empty());
-    let root = set("L7R_BUILDER_CACHE").map(std::path::PathBuf::from);
+    let root = set("KARO_BUILDER_CACHE").map(std::path::PathBuf::from);
     let home = || Some(Path::new(&set("HOME")?).join(".cache/l7r-cargo-target"));
     let Some(caches) = root.or_else(home) else {
         return;
@@ -501,10 +501,10 @@ fn work_cli_with(
         };
         steps_read(common, env);
         let ran = snapshot::polled(&t, &mut seen, &mut rest);
-        let busy = repair_builders(common) || l7r_lane::lane_wake::promotion_dispatches(common);
+        let busy = repair_builders(common) || karo_lane::lane_wake::promotion_dispatches(common);
         ran.map(|r| r || busy)
     };
-    let own = env(l7r_gate_core::build::ENV);
+    let own = env(karo_gate_core::build::ENV);
     let (mut seen, found) = (None, std::cell::RefCell::new(None));
     let mut asked = || {
         let tree = crate::built::launcher_tree(common);

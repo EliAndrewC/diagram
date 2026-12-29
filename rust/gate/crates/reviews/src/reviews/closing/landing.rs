@@ -11,7 +11,7 @@
 //   ([`ticked_by_task`]), which [`super::open_fixes`] reads as done, because a box is ticked inside the hand-in that carries its work.
 // - The hold on a tick ([`fix_hold_landing`]) lets pass a fix pending on one of the tasks being ticked, whichever feature's, and says of
 //   one pending on another task that it is made, asking nothing. A fix whose task is being worked holds only the ruling's task, the
-//   fix's own and the feature's closing (`l7r_lane::fix_task`). Where no open task cites the ruling, the refusal names the citation.
+//   fix's own and the feature's closing (`karo_lane::fix_task`). Where no open task cites the ruling, the refusal names the citation.
 // - No landing, promotion or hand tick writes a row. An eject's revert takes the ejected hand-in's own row out with its work, so the
 //   fix reads open again.
 
@@ -20,13 +20,13 @@ mod tests;
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::spec_dir;
-use l7r_lane::fix_task::{self, Fix};
-use l7r_records::features::marks::same_tree;
+use karo_gate_core::spec_dir;
+use karo_lane::fix_task::{self, Fix};
+use karo_records::features::marks::same_tree;
 use serde_json::Value;
 
 use super::super::gm_review::name;
-use l7r_check_rounds::checks::arbiter::spec_dirs;
+use karo_check_rounds::checks::arbiter::spec_dirs;
 
 use super::{hold_made, open_fixes, open_fixes_in};
 
@@ -66,7 +66,7 @@ pub fn pending_in(rows: &str) -> Vec<Value> {
 // [`pending_in`] of the log of the feature directory `d`.
 #[must_use]
 pub fn pending(d: &Path) -> Vec<Value> {
-    pending_in(&l7r_records::features::rulings::text(d))
+    pending_in(&karo_records::features::rulings::text(d))
 }
 
 // The task a fix's row names (`<feature number> <task>`), as `root`'s tree holds it: the one directory of that number (or that whole
@@ -76,8 +76,8 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
     let named = text(row, "task");
     let (feature, id) = named.split_once(' ')?;
     // a task moved to another feature is read where it stands now
-    if let Some((f, t)) = l7r_records::features::moved::moved_to(root, feature, id) {
-        return match l7r_records::features::spec_dir::matching(root, &f).as_slice() {
+    if let Some((f, t)) = karo_records::features::moved::moved_to(root, feature, id) {
+        return match karo_records::features::spec_dir::matching(root, &f).as_slice() {
             [one] => Some((name(one), t)),
             _ => None,
         };
@@ -93,13 +93,13 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
 
 // Is the task `t` ticked in `root`'s tree, by its feature's tasks and their archive?
 fn ticked_in(t: &Ticked, root: &Path) -> bool {
-    use l7r_records::features::tasks::{all_text, archived};
+    use karo_records::features::tasks::{all_text, archived};
     all_text(&spec_dir::dir(root, &t.0)).is_ok_and(|text| archived(&text, &t.1))
 }
 
 // The tree a feature directory `d`, open or archived, stands in; none where `d` is no feature's directory.
 fn root_of(d: &Path) -> Option<PathBuf> {
-    let (tree, rel) = l7r_records::features::lookup::place_of(d);
+    let (tree, rel) = karo_records::features::lookup::place_of(d);
     spec_dir::feature_of(&rel).map(|_| tree)
 }
 
@@ -122,7 +122,7 @@ pub fn ticked_by_task(d: &Path) -> Vec<String> {
 // directories, to refuse a hand-in's fix whose ruling stands there.
 #[must_use]
 pub fn held_homes(root: &Path) -> Vec<PathBuf> {
-    let clone = l7r_text::layout::Layout::of(root)
+    let clone = karo_text::layout::Layout::of(root)
         .map(|l| l.coordinator())
         .filter(|c| !same_tree(c, root));
     // `all` gives both the open features and the archived ones
@@ -167,7 +167,7 @@ fn with_fix<T>(
     pending: &[Value],
     ask: impl Fn(Fix, Option<&Ticked>) -> T,
 ) -> T {
-    let rows = l7r_records::features::rulings::text(d);
+    let rows = karo_records::features::rulings::text(d);
     let home = name(d);
     let fix = Fix {
         root,
@@ -185,7 +185,7 @@ fn with_fix<T>(
 // Whether the fix of `trigger`, open in `d`, holds none of `ticks`: its task is being worked, and none of them is the ruling's or the
 // fix's own.
 fn spared(d: &Path, root: &Path, trigger: &str, pending: &[Value], ticks: &[String]) -> bool {
-    let common = l7r_check_rounds::checks::common_dir(root);
+    let common = karo_check_rounds::checks::common_dir(root);
     with_fix(d, root, trigger, pending, |fix, on| {
         fix_task::worked(fix, &common, on) && !fix_task::concerns(fix, ticks)
     })

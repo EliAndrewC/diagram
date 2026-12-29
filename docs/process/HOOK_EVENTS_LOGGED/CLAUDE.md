@@ -1,7 +1,7 @@
 Every hook event is a line of the feature's event log, so where a feature's time went is read and not remembered.
 
 - `event_a_line`: each `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `SubagentStart`, `SubagentStop`, `UserPromptSubmit` and
-  `Stop`, whatever the tool, adds one line to `<git common dir>/l7r-events/<feature>.jsonl`.
+  `Stop`, whatever the tool, adds one line to `<git common dir>/karo-events/<feature>.jsonl`.
 - `never_refuses`: the logging never refuses a call and never prints, so it has no escape.
 - `line_fields`: a line carries its time, session and event, and what applies of the call's category, make target, task, Edit digests,
   agent id, returned verdict and cost.

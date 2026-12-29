@@ -1,4 +1,4 @@
-// `l7r-gate rust lint --fix --crate DIR...`, behind `make lint-fix CRATE=<dir>`. The lane runs it on a red batch, a crate a call,
+// `karo-gate rust lint --fix --crate DIR...`, behind `make lint-fix CRATE=<dir>`. The lane runs it on a red batch, a crate a call,
 // before it asks a fix-up builder for that batch's lint or format reds, and commits what it changed as that builder's head start
 // (`rust/gate/crates/lane_batch/src/run/fixup/head.rs`). WHY: builders do not lint while they work, so a batch is often red on lint at
 // its first attempt, and many of those lints have a fix a machine can apply.
@@ -26,7 +26,7 @@
 // its fixes and format, so the next call and the next plain lint stand on it. A fresh run (`FRESH=1`) stands on nothing, as the lint's
 // does.
 //
-// THE RED CRATES FIRST, A FAMILY A CALL: in the tree of a repair's builder, the crates whose lint the gate found red (`l7r_lane`'s
+// THE RED CRATES FIRST, A FAMILY A CALL: in the tree of a repair's builder, the crates whose lint the gate found red (`karo_lane`'s
 // `red_lints`) are fixed before the others named. Each of the two groups first has its fixes, format and strict passes made in one
 // cargo call a family and a pass (`joined.rs`); then each crate is judged in its turn.
 
@@ -253,8 +253,8 @@ fn done(stands: bool, count: usize) -> String {
 // `found` in the order the call takes it: the crates whose lint the gate of the held repair found red, then the others, each group in
 // the order named.
 fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
-    let red = l7r_text::layout::common_dir(&world.root)
-        .map(|common| l7r_lane::lane_log::promotion::red_lints(&common, &world.root))
+    let red = karo_text::layout::common_dir(&world.root)
+        .map(|common| karo_lane::lane_log::promotion::red_lints(&common, &world.root))
         .unwrap_or_default();
     let named = |m: &PathBuf| red.contains(&shown(world, m));
     let (first, rest) = found.iter().cloned().partition(named);
@@ -302,7 +302,7 @@ type Found<'a> = (&'a [PathBuf], Option<Wrote>);
 // tree's content ids (`inputs`, of every crate `found`) are read again, so a later crate built on it is asked by what it now reads.
 fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
     let dir = shown(world, manifest);
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let at = manifest.parent().unwrap_or(&world.root);
     let before = sources(at);
     let stands = pre.is_none() && Verdict::ask(world, "lint", manifest, Some(inputs)).1;

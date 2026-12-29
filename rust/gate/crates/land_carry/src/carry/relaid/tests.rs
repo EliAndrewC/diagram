@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
 
 use super::super::pick::{pick, Lines, Picked};
 use super::super::Rules;
@@ -206,7 +206,7 @@ fn each_change_of_a_feature_arrives_in_its_file() {
 fn a_tick_closes_the_task_s_file_and_the_archive_keeps_what_it_held() {
     let (_dir, root, base) = world("relaid-tick");
     let open = "# Tasks\n\n- [ ] T03 three\n";
-    let pointer = l7r_records::features::tasks::POINTER;
+    let pointer = karo_records::features::tasks::POINTER;
     let done = "# 498-a - the ticked tasks\n\n- [x] T01 one\n      verify: DONE. a\n- [x] T02 [kind: docs/tooling] two\n      research: rendering\n      verify: DONE. b\n";
     let names = carried(
         &root,

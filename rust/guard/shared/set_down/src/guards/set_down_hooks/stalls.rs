@@ -22,9 +22,9 @@ use super::{
     builder_brief, holds, instant, landings, open_boxes, read_in_order, rows, subagents, waits_on,
     Lands,
 };
-use l7r_base::state::field;
+use karo_base::state::field;
 
-// How long a builder with no live work may be silent before it is named, in seconds: `L7R_STALL_SECS`, a GUESS of 600. It is
+// How long a builder with no live work may be silent before it is named, in seconds: `KARO_STALL_SECS`, a GUESS of 600. It is
 // about twice the longest silence measured of an agent at work, 281 s. A foreground call may last longer (the Bash tool's cap is
 // 600 s) and is no stall, because the harness lists an agent in mid-turn as a running `subagent`, which is live work.
 // PROCESS: AGENT_STALL_REPORTED.stalled_builder_named
@@ -69,7 +69,7 @@ impl Stall {
             "- {} \"{}\", silent since {} UTC, last line \"{}\". {}",
             self.id,
             self.description,
-            l7r_base::once::hhmm(self.since),
+            karo_base::once::hhmm(self.since),
             self.last,
             if self.capped {
                 "Past the context cap: dispatch a fresh builder from its handoff, not a SendMessage (FR-006).".to_owned()
@@ -110,7 +110,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
     // a builder may be named by the old reference of a task moved since, so its task is read where it stands now
     let moved: Vec<(String, String)> = ids
         .iter()
-        .filter_map(|id| l7r_records::features::moved::moved_to(root, number, id))
+        .filter_map(|id| karo_records::features::moved::moved_to(root, number, id))
         .collect();
     if moved
         .iter()
@@ -124,11 +124,11 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
         lands,
     } = reads;
     let (starts, downs, marks) = logs.get_or_insert_with(|| {
-        let git = l7r_text::layout::common_git_dir(root);
+        let git = karo_text::layout::common_git_dir(root);
         (
             rows(&git.join("task-starts.jsonl")).unwrap_or_default(),
             rows(&git.join("set-downs.jsonl")).unwrap_or_default(),
-            l7r_records::features::marks::all(&git),
+            karo_records::features::marks::all(&git),
         )
     });
     features
@@ -155,7 +155,7 @@ pub(super) fn in_progress(root: &Path, number: &str, ids: &[String], reads: &mut
                             .max();
                         let marked = marks.iter().any(|m| {
                             field(m, "feature") == feature
-                                && l7r_records::features::marks::tasks_of(m).contains(id)
+                                && karo_records::features::marks::tasks_of(m).contains(id)
                         });
                         let since_landing = start
                             .and_then(instant)
@@ -198,13 +198,13 @@ pub(super) struct Feature {
 // The features keyed `number` in the clone at `root` that keep tasks, the standalone tasks' home for `standalone`. No other feature's
 // tasks are read.
 fn numbered(root: &Path, number: &str) -> Vec<Feature> {
-    l7r_records::features::spec_dir::matching(root, number)
+    karo_records::features::spec_dir::matching(root, number)
         .iter()
-        .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        .filter(|d| karo_records::features::spec_dir::has_tasks(d))
         .filter_map(|d| {
             let name = d.file_name()?.to_string_lossy().into_owned();
             // tasks.md's lines and the tasks that are files
-            let text = l7r_records::features::tasks::open_text(d).ok()?;
+            let text = karo_records::features::tasks::open_text(d).ok()?;
             Some(Feature {
                 boxes: open_boxes(&text),
                 landed: landings(root, &name).unwrap_or_default(),
@@ -286,8 +286,8 @@ pub(super) fn stalled(
             since: since
                 .duration_since(SystemTime::UNIX_EPOCH)
                 .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX)),
-            capped: l7r_lane_facts::context::context(&file)
-                .is_some_and(|c| c >= l7r_lane_facts::knobs::context_cap_at(root)),
+            capped: karo_lane_facts::context::context(&file)
+                .is_some_and(|c| c >= karo_lane_facts::knobs::context_cap_at(root)),
         });
     }
     found

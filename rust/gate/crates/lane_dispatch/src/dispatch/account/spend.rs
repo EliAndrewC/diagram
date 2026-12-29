@@ -1,6 +1,6 @@
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts`
 // A key account's month-to-date spend. Each builder launch the runner recorded on that account this month
-// (`l7r_lane_facts::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
+// (`karo_lane_facts::launched`, its `account` field, written by `super::super::alone::start`) is matched to its session's
 // transcript: the first in the tree's directory under `projects` whose first timestamp is at or after the launch and within
 // [`WITHIN_S`] of it. The transcript's assistant turns are priced by their usage at the list prices ([`price`]), each message once. The
 // transcripts of the session's sub-agents (`<session>/subagents/*.jsonl`: a builder's plan review, its message-check) are counted
@@ -13,7 +13,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_measure_usage::measure::usage_log::list_prices::{price, Unlisted};
+use karo_gate_measure_usage::measure::usage_log::list_prices::{price, Unlisted};
 use serde_json::{json, Map, Value};
 
 // The longest a launch's session takes to write its first line.
@@ -79,8 +79,8 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
     let Some(projects) = projects else {
         return spent;
     };
-    let text = std::fs::read_to_string(l7r_lane_facts::launched::path(common)).unwrap_or_default();
-    let cache_file = l7r_lane_facts::launched::path(common).with_file_name(CACHE);
+    let text = std::fs::read_to_string(karo_lane_facts::launched::path(common)).unwrap_or_default();
+    let cache_file = karo_lane_facts::launched::path(common).with_file_name(CACHE);
     let mut cache: Map<String, Value> = std::fs::read_to_string(&cache_file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
@@ -113,7 +113,7 @@ pub fn spent(common: &Path, projects: Option<&Path>, account: &str, month: &str)
 #[must_use]
 pub fn transcript(projects: &Path, tree: &str, utc: &str) -> Option<PathBuf> {
     let dir = projects.join(tree.replace(['/', '.'], "-"));
-    let t0 = l7r_os::iso::epoch(utc);
+    let t0 = karo_os::iso::epoch(utc);
     let entries = std::fs::read_dir(dir).ok()?;
     entries
         .filter_map(Result::ok)
@@ -136,7 +136,7 @@ fn first_at(file: &Path) -> Option<f64> {
         .find_map(|v| {
             let t = v["timestamp"].as_str()?;
             let whole = format!("{}Z", t.get(..19)?);
-            Some(l7r_os::iso::epoch(&whole)).filter(|e| *e > 0.0)
+            Some(karo_os::iso::epoch(&whole)).filter(|e| *e > 0.0)
         })
 }
 

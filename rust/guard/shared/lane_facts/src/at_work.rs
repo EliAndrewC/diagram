@@ -21,9 +21,9 @@ use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
-use l7r_os::iso;
-use l7r_text::builder_pool::is_light;
-use l7r_text::layout::WORKTREES;
+use karo_os::iso;
+use karo_text::builder_pool::is_light;
+use karo_text::layout::WORKTREES;
 use serde_json::Value;
 
 // The agent a builder is started as (`.claude/agents/builder.md`).

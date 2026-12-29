@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use serde_json::{json, Value};
 
 use super::{text, Ask};
@@ -12,7 +12,7 @@ const USAGE: &str = "make spec-cycle: F=<feature number>, WHAT=\"<what to draft>
 // The cycles' directory: their asks, and each one's replies.
 #[must_use]
 pub fn home(common: &Path) -> PathBuf {
-    common.join("l7r-spec-cycle")
+    common.join("karo-spec-cycle")
 }
 
 // The file of feature `feature`'s ask.
@@ -56,7 +56,7 @@ pub fn all(common: &Path) -> Vec<Value> {
 pub fn keep(common: &Path, v: &Value) -> Result<(), String> {
     let at = file(common, &text(v, "feature"));
     std::fs::create_dir_all(at.parent().unwrap_or(common))
-        .and_then(|()| l7r_os::file_swap::put(&at, format!("{v}\n").as_bytes()))
+        .and_then(|()| karo_os::file_swap::put(&at, format!("{v}\n").as_bytes()))
         .map_err(|e| format!("{}: {e}", at.display()))
 }
 

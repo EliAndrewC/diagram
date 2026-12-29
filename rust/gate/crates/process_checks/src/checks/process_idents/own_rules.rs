@@ -37,7 +37,7 @@ fn bared(name: &str, known: &[(String, usize)], line: &str) -> String {
 // follows that.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
     let id = super::refs::ID.as_str();
-    l7r_text::regex::build(&format!(
+    karo_text::regex::build(&format!(
         r"(?<gap>\s+)\({id}(?:(?:, and |, | and ){id})*\)(?<stop>[.,;:]?)(?<end>[ ]*(?=\n|\z))?"
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -63,7 +63,7 @@ fn without_ids(text: &str) -> String {
 // The decision whose own file `rel` is, where a rule of it is to stand bare there.
 fn owner(rel: &str) -> Option<&str> {
     let (name, file) = rel.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
-    let asked = file != FILE && !rules::quotes(rel) && l7r_text::measurements::unit(rel).is_none();
+    let asked = file != FILE && !rules::quotes(rel) && karo_text::measurements::unit(rel).is_none();
     (asked && crate::checks::process_coverage::ledger::ident_form(name)).then_some(name)
 }
 

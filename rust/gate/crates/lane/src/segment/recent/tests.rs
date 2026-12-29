@@ -1,5 +1,5 @@
 use super::text;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const TAKE: &str = "{\"event\":\"take-main\",\"main\":\"m\"}\n";
 const BATCH: &str = "{\"event\":\"batch\",\"batch\":\"lane-1\"}\n";

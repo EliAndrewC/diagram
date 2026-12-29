@@ -17,12 +17,12 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_queue::builder_queue::repairs;
+use karo_queue::builder_queue::repairs;
 
 use crate::builder_tree;
 
 // The file's name in the tree's git directory.
-const REST: &str = "l7r-rest";
+const REST: &str = "karo-rest";
 
 // Where `tree`'s rest is written.
 //

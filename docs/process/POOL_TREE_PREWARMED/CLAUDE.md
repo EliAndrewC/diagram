@@ -5,7 +5,7 @@ today. What moved is taken from the shared
 compiler cache, which promotion fills (`RUST_BUILD_SETTINGS.unchanged_from_cache`). The rules as they stood until then:
 
 - `moved_crates_built`: a tree handed out, and one released while it stood idle, had the test builds and then the lint passes of the
-  crates moved since it was last warm built in the background. `L7R_PREWARM=0` turned it off; `L7R_PREWARM_LINT=0` left out the lint.
+  crates moved since it was last warm built in the background. `KARO_PREWARM=0` turned it off; `KARO_PREWARM_LINT=0` left out the lint.
 - `coverage_for_fixup`: a fix-up's tree had the moved crates' coverage builds made too, those the gate found red before all else, until
   its builder's first coverage run.
 - `spare_slot_only`: a crate was started only while one build slot was free and a second beside it; it never queued for one.

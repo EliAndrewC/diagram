@@ -1,6 +1,6 @@
 // A red attempt's first-pass refusal, read on reds held in memory: no git, no `make`.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::super::bare::{bare, hand_in, sha, Bare};
 use super::super::fixup::tests::{changes, lane, redden, reds, row, strings};
@@ -50,7 +50,7 @@ fn a_refusal_of_an_attempt_whose_fix_up_is_owed_early_is_its_red() {
 }
 
 const PUSH: &str = "land: the push failed (exit 1) - its ticks reverted";
-const FLOOR: &str = "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (L7R_DISK_FLOOR_GB, a GUESS knob; 451 T158).";
+const FLOOR: &str = "REFUSED: 2.7 GB free on the build cache's disk, below the 15.0 GB floor (KARO_DISK_FLOOR_GB, a GUESS knob; 451 T158).";
 const LOCK: &str =
     "GATE REFUSED: a `make done` is already running in this clone (pid 1, started 01:24:48)";
 
@@ -210,7 +210,7 @@ fn a_stop_at_the_runner_s_dispatch_says_the_batch_parked_and_the_runner_on() {
         let b = bare("lane-attempt-parked");
         if let Some(to) = knob {
             let record = json!({"run-dispatch": {"state": to, "why": "a test", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
-            l7r_os::testkit::knobs::write(&b.clone, &record.to_string());
+            karo_os::testkit::knobs::write(&b.clone, &record.to_string());
         }
         let err = ended(&b, -1, false, "", None).err().unwrap();
         assert!(err.contains(says) && !err.contains(never), "{err}");
@@ -351,7 +351,7 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
     let (one, two) = (hand_in("461", &["T01"], "a"), hand_in("462", &["T01"], "b"));
     let args = LandArgs::of(&b.tree, "lane-1", &[&one, &two]).unwrap();
     assert_eq!((args.spec.as_str(), args.mixed), ("461-x", true));
-    let c = args.command(&b.tree, "lane-1", &[("L7R_TOLD", "x")]);
+    let c = args.command(&b.tree, "lane-1", &[("KARO_TOLD", "x")]);
     assert_eq!(c.get_program(), "make");
     let given: Vec<String> = c
         .get_args()
@@ -375,15 +375,15 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
     for (k, v) in [
         ("SPECIFY_FEATURE", "461-x"),
         ("SPECIFY_FEATURE_DIRECTORY", "specs/open/features/461-x"),
-        ("L7R_LANE_BATCH", "lane-1"),
-        ("L7R_LAND_ALONE", "1"),
+        ("KARO_LANE_BATCH", "lane-1"),
+        ("KARO_LAND_ALONE", "1"),
         ("SYNC_BACKUP", "off"),
         ("LINT_OWN", "origin/main"),
-        ("L7R_TOLD", "x"),
+        ("KARO_TOLD", "x"),
     ] {
         assert_eq!(env(k), Some(Some(v.to_owned())), "{k}");
     }
-    for k in ["MAKEFLAGS", "MSG", "L7R_FEATURE_DIRECTORY"] {
+    for k in ["MAKEFLAGS", "MSG", "KARO_FEATURE_DIRECTORY"] {
         assert_eq!(env(k), Some(None), "{k}");
     }
     assert_eq!(
@@ -398,10 +398,10 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
 fn an_attempt_s_file_is_its_own_and_one_that_cannot_be_written_is_an_error_naming_it() {
     let b = bare("lane-attempt-file");
     let (at, _, _) = attempt_file(&b.lane(), "lane-1", 2).unwrap();
-    assert_eq!(at, b.common.join("l7r-lane/attempts/lane-1-2.log"));
+    assert_eq!(at, b.common.join("karo-lane/attempts/lane-1-2.log"));
     let b = bare("lane-attempt-file-none");
-    std::fs::create_dir_all(b.common.join("l7r-lane")).unwrap();
-    std::fs::write(b.common.join("l7r-lane/attempts"), "").unwrap();
+    std::fs::create_dir_all(b.common.join("karo-lane")).unwrap();
+    std::fs::write(b.common.join("karo-lane/attempts"), "").unwrap();
     let err = attempt_file(&b.lane(), "lane-1", 1).err().unwrap();
     assert!(err.contains("attempts/lane-1-1.log"), "{err}");
 }
@@ -409,7 +409,7 @@ fn an_attempt_s_file_is_its_own_and_one_that_cannot_be_written_is_an_error_namin
 // The point where a wind-down parks the batch stands before a gate's file is made.
 #[test]
 fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothing() {
-    use l7r_lane::lane_hold::{self, Hold};
+    use karo_lane::lane_hold::{self, Hold};
     let b = bare("lane-attempt-park");
     let l = b.lane();
     let wound = |wind_down| {
@@ -435,10 +435,10 @@ fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothi
         (&line["event"], &line["batch"], &line["before"]),
         (&json!("park"), &json!("lane-1"), &json!("a gate attempt"))
     );
-    assert!(!b.common.join("l7r-lane/attempts/lane-1-1.log").exists());
+    assert!(!b.common.join("karo-lane/attempts/lane-1-1.log").exists());
     wound(false);
     assert_eq!(park::before(&l, "a gate attempt"), Ok(()));
-    l7r_lane::pool_hold::pause(&b.common, "the GM's run stopped", "2026-12-17T16:00:00Z").unwrap();
+    karo_lane::pool_hold::pause(&b.common, "the GM's run stopped", "2026-12-17T16:00:00Z").unwrap();
     let err = park::before(&l, "a gate attempt").unwrap_err();
     let paused = "under the pool's pause (the GM's run stopped)";
     assert!(err.contains(paused), "{err}");
@@ -453,22 +453,22 @@ fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothi
 // read.
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
-    use l7r_event_log::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
-    use l7r_text::layout::log_path_in;
+    use karo_event_log::guards::event_log_hooks::{append_row_with, now_stamp, phase_row};
+    use karo_text::layout::log_path_in;
     let b = bare("lane-attempt-filed");
     let own = b.common.join("worktrees/land");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join("commondir"), "../..\n").unwrap();
     std::fs::write(b.tree.join(".git"), format!("gitdir: {}\n", own.display())).unwrap();
-    let lane = l7r_text::builder_pool::Tree {
+    let lane = karo_text::builder_pool::Tree {
         tree: b.tree.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
+        tasks: vec![karo_text::builder_pool::LANE.to_owned()],
         since: "2026-11-28T00:00:00Z".to_owned(),
     };
-    l7r_text::builder_pool::write(&b.common, &[lane]).unwrap();
+    karo_text::builder_pool::write(&b.common, &[lane]).unwrap();
     let land = &b.tree;
-    l7r_gate_core::ci::fixtures::tasks(land, "specs/open/features/999-other", &["T01 x"]);
+    karo_gate_core::ci::fixtures::tasks(land, "specs/open/features/999-other", &["T01 x"]);
     std::fs::create_dir_all(land.join(".tooling")).unwrap();
     std::fs::write(
         land.join(".tooling/feature.json"),

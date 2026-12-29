@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use super::decide;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 fn bash(cmd: &str) -> Event {
     Event {
@@ -14,7 +14,7 @@ fn bash(cmd: &str) -> Event {
 }
 
 fn run(e: &Event) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     decide(e, &Session::from_input(&json!({})))
 }
 
@@ -47,7 +47,7 @@ fn a_longer_token_is_not_this_guard_s_escape() {
 // Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 #[test]
 fn the_rewrite_is_logged_under_its_rule() {
-    let rows = l7r_os::testkit::logged(|| {
+    let rows = karo_os::testkit::logged(|| {
         run(&bash("make quick && make done"));
     });
     assert_eq!(rows, ["gate rewrote quick-folded"]);

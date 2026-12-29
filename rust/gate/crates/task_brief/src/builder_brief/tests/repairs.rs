@@ -1,11 +1,11 @@
 // A REPAIR'S BRIEF: a batch's fix-up briefed at its ref with no done ref, its RED line, and the staged integrate repairs lined and
 // taken as filed.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::write_executable;
-use l7r_lane_facts::builder_brief::parse;
-use l7r_queue::builder_queue::repairs::Repair;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::write_executable;
+use karo_lane_facts::builder_brief::parse;
+use karo_queue::builder_queue::repairs::Repair;
+use karo_text::builder_pool;
 
 use super::{ask_of, common_of, env, pool_of, real_length, run, words, world};
 use crate::builder_done::Words;
@@ -25,24 +25,24 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         &root,
         &["commit-tree", &tree_of, "-p", "HEAD", "-m", "as carried"],
     );
-    let at = "refs/l7r/batch/9001-1";
+    let at = "refs/karo/batch/9001-1";
     git(&root, &["update-ref", at, &base]);
     let units: Vec<String> = (1..=6)
         .map(|n| format!("\"rust/x/src/f{n}.rs cover-run\""))
         .collect();
     put(
         &common_of(&root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &format!("{{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T01\", \"9002:T07\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [{}], \"attempt\": \"/l/9001-1-1.log\"}}\n", units.join(", ")),
     );
     put(
         &common_of(&root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\", \"bbb\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\", \"bbb\"]}}\n"),
     );
     let tasks = "9001:T01,9002:T07";
     // a fix-up's builder is fresh whatever builder-reuse says
-    l7r_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
+    karo_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
     let ask = |repair: &str| {
         let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", repair];
         run(&words(&a), &root, &e, "")
@@ -117,7 +117,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert_eq!(
         git(
             &root,
-            &["for-each-ref", "--format=%(refname)", "refs/l7r/done"]
+            &["for-each-ref", "--format=%(refname)", "refs/karo/done"]
         ),
         ""
     );
@@ -140,7 +140,7 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     );
     // a superseded fix-up folded in names its pick, each on a line of its own
     let folded = |repair: &str, batch: &str, commit: &str| {
-        l7r_queue::builder_queue::repairs::folded::Folded {
+        karo_queue::builder_queue::repairs::folded::Folded {
             repair: repair.to_owned(),
             batch: batch.to_owned(),
             commit: commit.to_owned(),
@@ -158,7 +158,7 @@ fn a_fix_up_s_red_line_names_few_reds_whole_and_each_folded_pick() {
     assert!(said.ends_with(picks), "{said}");
     // the lane's lint head start is named first, before any folded pick
     let linted = Repair {
-        linted: Some(l7r_queue::builder_queue::repairs::linted::Linted {
+        linted: Some(karo_queue::builder_queue::repairs::linted::Linted {
             commit: "ccc".to_owned(),
             crates: vec!["rust/x".to_owned(), "rust/y".to_owned()],
         }),
@@ -200,12 +200,12 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     );
     put(
         &common_of(&root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &format!("{{\"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [\"rust/lib.rs (both changed)\"], \"attempt\": \"{attempt}\"}}\n"),
     );
     put(
         &common_of(&root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"event\": \"take-main\", \"main\": \"{main}\", \"conflict\": [\"rust/lib.rs\"], \"repair\": \"r1\"}}\n"),
     );
     let door = dir.join("keep-door");
@@ -273,7 +273,7 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
         .unwrap();
     let answers = done.ends_with("\"repair_of\":\"r1\",\"base\":\"staged\"}");
     assert!(answers && !done.contains("handed_in"), "{done}");
-    let refs = ["for-each-ref", "--format=%(refname)", "refs/l7r/done"];
+    let refs = ["for-each-ref", "--format=%(refname)", "refs/karo/done"];
     assert_eq!(git(&root, &refs), "");
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
@@ -324,11 +324,11 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     let ended = Repair {
         why: "ended".to_owned(),
         batch: "ended-lane-9".to_owned(),
-        attempt: "refs/l7r/fixup-carry/lane-9".to_owned(),
+        attempt: "refs/karo/fixup-carry/lane-9".to_owned(),
         units: vec!["its carry onto staging stops in conflict on rust/a.rs".to_owned()],
         ..revert.clone()
     };
-    assert_eq!(super::super::repair_line(&ended, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch ended-lane-9, integrate: an ended batch's fix-up not carried): your tree stands at staging's tip, the fix-up {} applied uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the carry. Read first: the ended batch's fix-up kept at refs/l7r/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", "c".repeat(10), "c".repeat(10)));
+    assert_eq!(super::super::repair_line(&ended, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch ended-lane-9, integrate: an ended batch's fix-up not carried): your tree stands at staging's tip, the fix-up {} applied uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the carry. Read first: the ended batch's fix-up kept at refs/karo/fixup-carry/lane-9 ({}): its carry onto staging stops in conflict on rust/a.rs", "c".repeat(10), "c".repeat(10)));
     assert_eq!(
         super::super::take(&ask_of("r3"), "main", Some(&ended), true),
         words(&[

@@ -1,6 +1,6 @@
 Damage to a feature's task, plan or archive files is refused by a script, before a later reader takes it for the record
 
-The script is `l7r-gate check spec-lint`, for every rule but `new_double_id_stops_a_move`. When it runs and what it sets aside as already
+The script is `karo-gate check spec-lint`, for every rule but `new_double_id_stops_a_move`. When it runs and what it sets aside as already
 standing are `docs/process/SPEC_LINTED_BEFORE_REVIEW/`'s (`run_before_round`, `landed_spec_delta`).
 These rules add no escape: mend the file as the refusal says.
 

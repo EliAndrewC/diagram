@@ -41,7 +41,7 @@ pub const HAMLET_READS: [&str; 3] = ["rust/phases/", "rust/Cargo.toml", "rust/Ca
 // # Errors
 // Where git cannot list or hash the files: the error says which.
 pub fn code_key(root: &Path) -> Result<String, String> {
-    l7r_gate_tree::delta::worktree_key(root, &HAMLET_READS, &|p| {
+    karo_gate_tree::delta::worktree_key(root, &HAMLET_READS, &|p| {
         Path::new(p).extension().is_none_or(|e| e != "py")
     })
 }
@@ -328,7 +328,7 @@ fn now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
@@ -370,7 +370,7 @@ fn write(
 }
 
 fn run(args: &[String], root: &Path) -> Result<String, String> {
-    let file = l7r_text::settings_dir::at(root, "rust/gate/crates/trials/work-budget.json");
+    let file = karo_text::settings_dir::at(root, "rust/gate/crates/trials/work-budget.json");
     let budgets: Value = std::fs::read_to_string(&file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
@@ -385,7 +385,7 @@ fn run(args: &[String], root: &Path) -> Result<String, String> {
     };
     let mut stdout = String::new();
     for args in RUNS {
-        let done = l7r_os::kept_build::start(root)
+        let done = karo_os::kept_build::start(root)
             .args(["rust", "hamlet", "--crate"])
             .arg(root.join("rust/phases"))
             .env("HAMLET_ARGS", args)
@@ -424,7 +424,7 @@ fn run(args: &[String], root: &Path) -> Result<String, String> {
     Ok(out)
 }
 
-// `l7r-gate measure work-budget [--write]`.
+// `karo-gate measure work-budget [--write]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     match run(args, root) {

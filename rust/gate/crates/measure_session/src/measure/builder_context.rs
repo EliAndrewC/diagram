@@ -15,8 +15,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::bundle::thousands;
-use l7r_gate_core::scatter;
+use karo_gate_core::record::bundle::thousands;
+use karo_gate_core::scatter;
 use serde_json::Value;
 
 use super::events::re;
@@ -367,7 +367,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
         [since, until] => (since.as_str(), until.as_str()),
         _ => ("", ""),
     };
-    let Some(from) = l7r_check_rounds::checks::arbiter::iso_seconds(since) else {
+    let Some(from) = karo_check_rounds::checks::arbiter::iso_seconds(since) else {
         return super::reply(
             String::new(),
             "usage: make builder-context SINCE=<ISO UTC> [UNTIL=<ISO UTC>]\n".to_owned(),

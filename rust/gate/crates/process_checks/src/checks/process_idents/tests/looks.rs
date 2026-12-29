@@ -70,10 +70,10 @@ fn a_look_s_commit_passes_the_check_and_is_known_again() {
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let tip = git(&root, &["rev-parse", "HEAD"]);
-    let lane = l7r_text::names::lane_dir(&root.join(".git"));
+    let lane = karo_text::names::lane_dir(&root.join(".git"));
     std::fs::create_dir_all(&lane).unwrap();
     let line = json!({"utc": "2026-12-01T00:00:00Z", "event": "promoted", "develop": tip.trim()});
-    let log = lane.join(l7r_text::names::LANE_LOG);
+    let log = lane.join(karo_text::names::LANE_LOG);
     std::fs::write(log, format!("{line}\n")).unwrap();
     let first = looked(&root, 3.0).unwrap();
     assert!(first.contains("2 look(s) taken"), "{first}");

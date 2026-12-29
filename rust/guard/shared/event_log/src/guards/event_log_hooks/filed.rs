@@ -36,7 +36,7 @@
 // Lines written before the correction stay as filed.
 //
 // A fallback line's task is a guess when two features are worked at once, so the line says so, and a reader of the task field can
-// keep that time apart. The session's environment (`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`) is asked only in the fallback, after
+// keep that time apart. The session's environment (`KARO_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`) is asked only in the fallback, after
 // every word of the line's own, because the hook's environment is the whole session's, shared by every builder it dispatches: it
 // cannot tell two builders apart, and a line's own words can.
 
@@ -52,9 +52,9 @@ use super::{
     dispatches, feature_of, first_group, first_of, make_target, re, text_of, TASK, TASK_NAMED,
 };
 use crate::agents::{agent_builder, page_session_brief, page_session_listed};
-use l7r_text::layout::common_git_dir;
-use l7r_text::layout::{events_dir, log_in};
-use l7r_text::shape::strip_heredocs;
+use karo_text::layout::common_git_dir;
+use karo_text::layout::{events_dir, log_in};
+use karo_text::shape::strip_heredocs;
 
 // GUESS knob: how old a task start may be and still name the feature of a brief that gives a bare task (`T47 plan review`). Without
 // a bound, such a brief in a clone that never started that task is filed by another feature's start of the same number, weeks old.
@@ -125,17 +125,17 @@ impl Specs<'_> {
     // The one feature directory `word` names: `<word>` itself, else the single `<word>-*`; None for none or several. The standalone
     // tasks' home by its directory's name, whichever of its names `word` is, so that their lines stand in one log.
     fn named(&self, word: &str) -> Option<String> {
-        if l7r_records::features::lookup::is_home(word) {
-            let home = l7r_records::features::spec_dir::dir(self.root, word);
-            return Some(l7r_records::features::spec_dir::name(&home));
+        if karo_records::features::lookup::is_home(word) {
+            let home = karo_records::features::spec_dir::dir(self.root, word);
+            return Some(karo_records::features::spec_dir::name(&home));
         }
-        if l7r_records::features::spec_dir::dir(self.root, word).is_dir() {
+        if karo_records::features::spec_dir::dir(self.root, word).is_dir() {
             return Some(word.to_owned());
         }
         let names = self.names.get_or_init(|| {
-            l7r_records::features::spec_dir::all(self.root)
+            karo_records::features::spec_dir::all(self.root)
                 .iter()
-                .map(|d| l7r_records::features::spec_dir::name(d))
+                .map(|d| karo_records::features::spec_dir::name(d))
                 .collect()
         });
         let prefix = format!("{word}-");
@@ -214,7 +214,7 @@ pub(super) fn is_task(word: &str) -> bool {
 // The task that a builder's own closing step names: the `T=` of a command that runs one of [`OWN_STEPS`], read outside its
 // heredocs; None for any other command.
 fn own_step(command: &str) -> Option<String> {
-    let steps = l7r_base::make::invoked(command);
+    let steps = karo_base::make::invoked(command);
     if !steps.iter().any(|t| OWN_STEPS.contains(&t.as_str())) {
         return None;
     }
@@ -313,11 +313,11 @@ pub fn starts(root: &Path) -> Vec<Start> {
 #[must_use]
 pub fn every_start(root: &Path) -> Vec<Start> {
     // a start that `make task-unstart` took back is no start
-    l7r_records::features::marks::starts_text(&common_git_dir(root))
+    karo_records::features::marks::starts_text(&common_git_dir(root))
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
         .map(|e| {
-            let at = l7r_os::iso::parse(&text_of(e.get("utc")));
+            let at = karo_os::iso::parse(&text_of(e.get("utc")));
             (text_of(e.get("feature")), text_of(e.get("task")), at)
         })
         .filter(|(f, t, _)| !f.is_empty() && !t.is_empty())
@@ -348,11 +348,11 @@ pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
 // check and the time breakdown. Taking it back at the tree's release would also erase the builder's own starts of the task.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn pool_task(root: &Path, common: &Path, feature: &str, starts: &[Start]) -> Option<String> {
-    let held = l7r_text::builder_pool::read(common)
+    let held = karo_text::builder_pool::read(common)
         .into_iter()
-        .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
+        .find(|t| karo_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| feature == t.feature || feature.starts_with(&format!("{}-", t.feature)))?;
-    let since = l7r_os::iso::parse(&held.since);
+    let since = karo_os::iso::parse(&held.since);
     starts
         .iter()
         .rev()
@@ -370,9 +370,9 @@ fn pool_task(root: &Path, common: &Path, feature: &str, starts: &[Start]) -> Opt
 // where the registry names this tree's holder.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
 fn pool_feature(root: &Path, common: &Path, specs: &Specs) -> Option<String> {
-    l7r_text::builder_pool::read(common)
+    karo_text::builder_pool::read(common)
         .into_iter()
-        .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
+        .find(|t| karo_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| !t.feature.trim().is_empty())
         .and_then(|t| specs.named(&t.feature))
 }
@@ -404,7 +404,7 @@ pub fn started(starts: &[Start], task: &str, now: Option<f64>) -> Option<String>
         .map(|(f, _, _)| f.clone())
 }
 
-// The page session that a line is of: the environment's `L7R_PAGE_SESSION`, else the line's own `session_id` where the clone's
+// The page session that a line is of: the environment's `KARO_PAGE_SESSION`, else the line's own `session_id` where the clone's
 // `page-sessions/index.txt` lists it; None for any other session. The index is asked too because every payload holds a session id,
 // so that a page session's line is never booked to the clone's last started task for want of the variable.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
@@ -413,7 +413,7 @@ fn page_session(
     root: &Path,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Option<String> {
-    env("L7R_PAGE_SESSION")
+    env("KARO_PAGE_SESSION")
         .filter(|s| !s.trim().is_empty())
         .or_else(|| {
             let own = text_of(payload.get("session_id"));
@@ -423,11 +423,11 @@ fn page_session(
 
 // Does the hook's environment name the session's feature (`feature_of`'s first two sources)?
 fn declared(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
-    let own = env("L7R_FEATURE_DIRECTORY").unwrap_or_default();
+    let own = env("KARO_FEATURE_DIRECTORY").unwrap_or_default();
     let named = env("SPECIFY_FEATURE").unwrap_or_default();
     let named = named.trim().trim_matches('/');
     !own.trim().trim_end_matches('/').is_empty()
-        || (!named.is_empty() && l7r_records::features::spec_dir::dir(root, named).is_dir())
+        || (!named.is_empty() && karo_records::features::spec_dir::dir(root, named).is_dir())
 }
 
 // Where the payload's line is filed at `now` (the line's `t`). `carried` is the task that its own command names (`T=`); `named` is
@@ -535,7 +535,7 @@ pub(super) fn filed(
     .or(theirs)
     .or_else(|| {
         task.as_deref()
-            .and_then(|t| started(&starts, t, l7r_os::iso::parse(now)))
+            .and_then(|t| started(&starts, t, karo_os::iso::parse(now)))
     })
     .or_else(|| pool_feature(root, &common, &specs));
     let (feature, fallback) = match feature {
@@ -570,7 +570,7 @@ mod moved_tests {
     // Asserts HOOK_EVENTS_LOGGED.own_task_filed.
     #[test]
     fn a_word_names_its_feature_in_either_layout() {
-        let d = l7r_os::tempdir::TempDir::new("filed-specs-moved");
+        let d = karo_os::tempdir::TempDir::new("filed-specs-moved");
         for f in [
             "open/features/451-a",
             "open/features/498-b",

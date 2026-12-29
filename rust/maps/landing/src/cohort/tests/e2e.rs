@@ -1,7 +1,7 @@
 // On the real git: a file's mode is git's own to record, and the git in memory holds none (491 T68).
 
 use super::Repo;
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use karo_gate_core::ci::fixtures::{commit, git, repo};
 
 #[test]
 fn a_mode_change_alone_is_counter_only() {

@@ -2,8 +2,8 @@
 // log; each refusal, nothing written. Every world is in the develop branch layout: the main checkout holding the common directory,
 // the coordinator's tree under its `.worktrees/` named in the registry.
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_task_tree::told::repo;
 use serde_json::json;
 
 use crate::log;
@@ -11,8 +11,8 @@ use crate::log;
 const NOW: &str = "2026-11-28T20:00:00Z";
 
 // A repository of real `git` with nothing in it, for the recipes `make` runs: they ask its top.
-fn made(tag: &str) -> l7r_os::tempdir::TempDir {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+fn made(tag: &str) -> karo_os::tempdir::TempDir {
+    let dir = karo_os::tempdir::TempDir::new(tag);
     git(dir.path(), &["init", "-q"]);
     dir
 }
@@ -29,7 +29,7 @@ fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool 
 fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() {
     let dir = repo("lane-tiers");
     let common = dir.path().join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     git(dir.path(), &["config", "user.name", "Tester"]);
     let shown = super::show(&common);
     assert_eq!(shown.code, 0);
@@ -48,7 +48,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         "tiers: review-tier develop-to-main -> builder\ntiers (the coordinator's tree's .settings/switches.toml;"
     ));
     assert!(set.stdout.contains("  review-tier        builder                since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
-    assert!(l7r_lane_facts::knobs::review_tier(&common)
+    assert!(karo_lane_facts::knobs::review_tier(&common)
         .unwrap()
         .at_builder());
     let line = log::read(&common).to_vec().pop().unwrap();
@@ -87,13 +87,13 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
 ) {
     let dir = repo("lane-tiers-refused");
     let common = dir.path().join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let tree = dir.path().join(".worktrees/tree");
     git(
         dir.path(),
         &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
     );
-    let nothing = |said: &l7r_gate_core::Reply, why: &str| {
+    let nothing = |said: &karo_gate_core::Reply, why: &str| {
         assert_eq!((said.code, said.stdout.as_str()), (2, ""));
         assert!(
             said.stderr
@@ -147,26 +147,26 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
         "tiers: the record is written and the lane's log has no knob line for land-tier-wait-s"
     ));
     assert_eq!(
-        l7r_lane::tiers::seconds(&common, "land-tier-wait-s"),
+        karo_lane::tiers::seconds(&common, "land-tier-wait-s"),
         Ok(60)
     );
 }
 
 // Catches a default that would leave promotion without the changed hooks' suites, or bring the lint back to it, wherever the setting is
 // put back to its default or its record lost: the default is the changed crates' tests and the changed hooks' suites, no lint, and each is
-// a rule of the real Makefile. A `lint-changed` set there still runs `l7r-gate rust lint --own develop` - the changed crates' own lint,
+// a rule of the real Makefile. A `lint-changed` set there still runs `karo-gate rust lint --own develop` - the changed crates' own lint,
 // the crates built on them not linted - and nothing else.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
 #[test]
 fn the_correctness_tier_s_default_is_the_changed_crates_tests_and_the_changed_hooks_suites() {
-    use l7r_lane::tiers::CHECK_TIER_CHECKS;
-    use l7r_lane_facts::knobs::knob;
+    use karo_lane::tiers::CHECK_TIER_CHECKS;
+    use karo_lane_facts::knobs::knob;
     let dir = made("lane-check-tier-lint");
     let root = dir.path();
     let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, root);
-    let (stub, seen) = (root.join("scripts/gates/l7r-gate.sh"), root.join("seen"));
+    karo_text::makefile::copy(&tree, root);
+    let (stub, seen) = (root.join("scripts/gates/karo-gate.sh"), root.join("seen"));
     std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
     std::fs::write(
         &stub,
@@ -210,15 +210,15 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
     let dir = made("lane-cover-next");
     let root = dir.path();
     let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, root);
-    let (stub, seen) = (root.join("scripts/gates/l7r-gate.sh"), root.join("seen"));
+    karo_text::makefile::copy(&tree, root);
+    let (stub, seen) = (root.join("scripts/gates/karo-gate.sh"), root.join("seen"));
     std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
     let noting = format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\n", seen.display());
     std::fs::write(&stub, noting).unwrap();
     std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     // the recipes keep their green by it; what it keeps is its own tests' (`land_hand_in`'s `confirmed`)
     let green = root.join("scripts/gates/builder-green.sh");
-    l7r_gate_core::write_executable(&green, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&green, "#!/bin/sh\nexit 0\n");
     for (target, cover, left) in [
         ("builder-checks", "", false),
         ("builder-checks", "BUILDER_COVER=0", false),
@@ -252,7 +252,7 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
 fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_commits() {
     let dir = repo("lane-tiers-staged");
     let common = dir.path().join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     git(dir.path(), &["config", "user.name", "Tester"]);
     let head = git(dir.path(), &["rev-parse", "HEAD"]);
     git(
@@ -316,9 +316,9 @@ fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_com
 fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_recorded() {
     let dir = repo("lane-tiers-places");
     let common = dir.path().join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
-    let slots = l7r_lane::compiler_places::dir(dir.path());
-    let read = || l7r_lane::compiler_places::read(&slots);
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let slots = karo_lane::compiler_places::dir(dir.path());
+    let read = || karo_lane::compiler_places::read(&slots);
     let set =
         |at: &std::path::Path, pair: &str| super::set_here(&common, at, pair, "w", NOW, &slots);
     for (at, pair) in [
@@ -339,13 +339,13 @@ fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_reco
     for (to, count) in [("compiler-places=10", 10), ("compiler-places=8", 8)] {
         let said = set(&coordinator, to);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-        let recorded = l7r_lane::compiler_places::recorded(&common);
+        let recorded = karo_lane::compiler_places::recorded(&common);
         assert_eq!((recorded, read()), (count, Some(count)));
         let shown = super::show_here(&common, &slots).stdout;
         assert_eq!(shown, super::show(&common).stdout);
     }
     // the builds' other counts are laid the same way, each in its own file
-    let short = l7r_lane::compiler_places::SHORT;
+    let short = karo_lane::compiler_places::SHORT;
     assert_eq!(set(&coordinator, "short-places=100").code, 2);
     assert_eq!(set(&coordinator, "short-places=3").code, 0);
     let told = (short.recorded(&common), short.read(&slots), read());
@@ -367,7 +367,7 @@ fn the_compiler_places_are_laid_where_builds_read_them_and_only_as_they_are_reco
 fn the_map_work_knob_says_what_it_puts_on_hold() {
     let dir = repo("lane-tiers-map");
     let common = dir.path().join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let set = |pair: &str| super::set(&common, &coordinator, pair, "tooling first", NOW).stdout;
     let line = format!("\non hold: map since {NOW}, 0 open tasks wait");
     let off = set("map-work=off");

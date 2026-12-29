@@ -4,9 +4,9 @@
 
 use std::path::Path;
 
-use l7r_base::transcript::grown::{self, Kept};
-use l7r_records::features::marks;
-use l7r_text::layout::own_git_dir;
+use karo_base::transcript::grown::{self, Kept};
+use karo_records::features::marks;
+use karo_text::layout::own_git_dir;
 use serde_json::Value;
 
 use super::{text_of, Start};
@@ -50,7 +50,7 @@ fn fold(own: &mut Own, line: &[u8], root: &Path) {
     let (feature, task) = (text_of(row.get("feature")), text_of(row.get("task")));
     let named = !feature.is_empty() && !task.is_empty();
     if named && (tree.is_empty() || marks::same_tree(Path::new(&tree), root)) {
-        let at = l7r_os::iso::parse(&text_of(row.get("utc")));
+        let at = karo_os::iso::parse(&text_of(row.get("utc")));
         own.0.push(((feature, task, at), tree));
     }
 }
@@ -59,7 +59,7 @@ fn fold(own: &mut Own, line: &[u8], root: &Path) {
 pub(super) fn read(root: &Path, common: &Path) -> (Vec<Start>, u64) {
     let log = common.join(marks::STARTS);
     let dir = own_git_dir(root);
-    let kept = dir.is_dir().then(|| dir.join("l7r-kept-starts"));
+    let kept = dir.is_dir().then(|| dir.join("karo-kept-starts"));
     let stamp = grown::stamp(&[VERSION, &root.to_string_lossy()]);
     let starts = |own: &Own| own.0.iter().map(|(start, _)| start.clone()).collect();
     let mut step = |own: &mut Own, line: &[u8]| fold(own, line, root);

@@ -296,7 +296,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
@@ -488,7 +488,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/01.md",
-      "name": "scripts/hooks/l7r-hook"
+      "name": "scripts/hooks/karo-hook"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/01.md",
@@ -556,15 +556,15 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
-      "name": "scripts/hooks/l7r-hook"
+      "name": "scripts/hooks/karo-hook"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
-      "name": "scripts/hooks/l7r-kept.sh"
+      "name": "scripts/hooks/karo-kept.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
@@ -856,7 +856,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
-      "name": "scripts/hooks/l7r-kept.sh"
+      "name": "scripts/hooks/karo-kept.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -1104,11 +1104,11 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
-      "name": "scripts/hooks/l7r-guard.sh"
+      "name": "scripts/hooks/karo-guard.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",
-      "name": "scripts/hooks/l7r-kept.sh"
+      "name": "scripts/hooks/karo-kept.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/measurements/looks.jsonl",

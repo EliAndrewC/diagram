@@ -14,12 +14,12 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_core::ci::fixtures::{git, scratch};
-use l7r_gate_task_tree::told;
-use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
-use l7r_os::spawn::answering;
-use l7r_os::tempdir::TempDir;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_core::ci::fixtures::{git, scratch};
+use karo_gate_task_tree::told;
+use karo_os::os_lock::{asked, LOCK_EX, LOCK_NB};
+use karo_os::spawn::answering;
+use karo_os::tempdir::TempDir;
 
 // The world's directory, and the git it is answered by, which its drop puts back.
 pub(super) fn ground(tag: &str) -> (TempDir, Box<dyn Any>) {
@@ -140,7 +140,7 @@ impl<'a> Make<'a> {
         }
         let mut pick = Command::new("git");
         pick.arg("-C").arg(self.tree).args(["cherry-pick", &commit]);
-        let picked = l7r_gate_core::spawn::output(&mut pick).unwrap();
+        let picked = karo_gate_core::spawn::output(&mut pick).unwrap();
         self.out = String::from_utf8(picked.stdout).unwrap();
         self.err = String::from_utf8(picked.stderr).unwrap();
         picked.status.success().then_some(()).ok_or(())
@@ -151,9 +151,9 @@ impl<'a> Make<'a> {
         // the files of `world.rs`'s Makefile that none of these tests writes: a test that does is stopped, not passed over
         let unmet = ["kill", "red", "refuse"].into_iter().find(|f| self.here(f));
         assert_eq!(unmet, None);
-        self.kept("told", &self.env("L7R_LANE_ATTEMPT"));
+        self.kept("told", &self.env("KARO_LANE_ATTEMPT"));
         self.bad()?;
-        if !self.env("L7R_LAND_FIRST_PASS").is_empty() {
+        if !self.env("KARO_LAND_FIRST_PASS").is_empty() {
             self.kept("first-passes", &self.word("T"));
             return self.refused();
         }
@@ -195,7 +195,7 @@ impl<'a> Make<'a> {
 
     // `TOLD` of `review.rs`, the `gap` of `fixup.rs` the same: what each gate was told, and its red till the fix-up's file stands.
     fn gated(&mut self, target: &str) -> Ran {
-        let (attempt, across) = (self.env("L7R_LANE_ATTEMPT"), self.env("L7R_KEPT_ACROSS"));
+        let (attempt, across) = (self.env("KARO_LANE_ATTEMPT"), self.env("KARO_KEPT_ACROSS"));
         self.kept("gates", &format!("{target}|{attempt}|{across}"));
         let gap = read_to_string(self.common.join("gap"));
         let red = gap.is_ok() && !self.holds("fixed.txt");
@@ -230,8 +230,8 @@ impl<'a> Make<'a> {
             }
         }
         if !lines.is_empty() {
-            let file = format!("l7r-events/{}.jsonl", self.env("SPECIFY_FEATURE"));
-            std::fs::create_dir_all(self.common.join("l7r-events")).unwrap();
+            let file = format!("karo-events/{}.jsonl", self.env("SPECIFY_FEATURE"));
+            std::fs::create_dir_all(self.common.join("karo-events")).unwrap();
             self.kept(&file, lines.trim_end());
         }
         self.failing(!lines.is_empty(), "")

@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::*;
 use crate::lines::MODE;
@@ -27,7 +27,7 @@ fn refused(l: &Lane, id: &str) -> String {
 
 // The lines that wake the session.
 fn wakes(l: &Lane) -> usize {
-    let info = l7r_lane::lane_wake::INFO;
+    let info = karo_lane::lane_wake::INFO;
     of(l.common, "owed")
         .iter()
         .filter(|x| x[info] != true)

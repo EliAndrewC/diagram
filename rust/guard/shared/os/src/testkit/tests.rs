@@ -44,11 +44,11 @@ fn a_held_linked_worktree_stands_as_the_real_one() {
 // The test run again as its own child: one that answers passes with what it printed, one still running at the deadline is killed and fails.
 #[test]
 fn a_child_passes_with_its_answer_or_is_killed_at_the_deadline() {
-    const ANSWERS: &str = "L7R_TESTKIT_ANSWERS";
+    const ANSWERS: &str = "KARO_TESTKIT_ANSWERS";
     const NAME: &str =
         "testkit::tests::a_child_passes_with_its_answer_or_is_killed_at_the_deadline";
     // one that never answers in its time: it is killed at a deadline already past
-    const HANGS: &str = "L7R_TESTKIT_HANGS";
+    const HANGS: &str = "KARO_TESTKIT_HANGS";
     if std::env::var_os(HANGS).is_some() {
         std::thread::sleep(std::time::Duration::from_secs(60));
         return;
@@ -82,9 +82,12 @@ fn the_longer_texts_are_the_same_each_run_and_of_every_length() {
 #[test]
 fn the_layout_s_trees_stand_under_the_main_checkout() {
     let d = dir("testkit-layout");
-    let (main, coordinator, land) = super::layout_trees(&d.join("diagram"));
-    let trees = main.join(l7r_text::layout::WORKTREES);
+    let (main, coordinator, land) = super::layout_trees(&d.join("karo"));
+    let trees = main.join(karo_text::layout::WORKTREES);
     assert_eq!(land, trees.join("land"));
-    assert_eq!(coordinator, trees.join(l7r_text::builder_pool::COORDINATOR));
+    assert_eq!(
+        coordinator,
+        trees.join(karo_text::builder_pool::COORDINATOR)
+    );
     assert!(coordinator.join(".git").is_file() && main.join(".git").is_dir());
 }

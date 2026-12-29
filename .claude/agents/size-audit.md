@@ -14,7 +14,7 @@ omitClaudeMd: true
 <!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 
 Only on an OCCASION (feature 294, GM 2026-10-01): a sized kind (`data-kind`) new to a sheet, or a feature's declared
-`new-program:`. `l7r-gate reviews owed` (`rust/maps/reviews/src/reviews/owed.rs`) decides it; the dispatch names the kind (or the program) and the sheet. A size
+`new-program:`. `karo-gate reviews owed` (`rust/maps/reviews/src/reviews/owed.rs`) decides it; the dispatch names the kind (or the program) and the sheet. A size
 once anchored becomes a band in `map-data/buildings/types.json`, which the registry's `size_bands` check enforces on
 every pool sheet from then on (the pool sweep, `rust/building_maps/src/pool_sweep.rs`), so a revised sheet owes no audit: the band is checked by a test.
 What this audit used to carry has gone where it belongs (`F294/research.md` R1): the size

@@ -177,7 +177,7 @@ fn another_runs_holder_is_waited_for_named_and_past_the_ceiling_refused() {
     assert!(why.starts_with("rust-checks: REFUSED - "), "{why}");
     assert!(
         why.contains("still held after 0 s by pid")
-            && l7r_gate_rustc_base::refused_by(&why) == Some(900_004),
+            && karo_gate_rustc_base::refused_by(&why) == Some(900_004),
         "{why}"
     );
 }
@@ -240,9 +240,9 @@ fn a_refusal_is_the_checks_reply_and_a_usage_error_takes_no_lock() {
 #[test]
 fn the_run_is_the_outermost_make_above_the_process() {
     let proc_root = scratch("runlock-proc");
-    // 50 l7r-rust <- 40 sh <- 30 make static <- 20 make done <- 10 bash <- 1
+    // 50 karo-rust <- 40 sh <- 30 make static <- 20 make done <- 10 bash <- 1
     for (pid, comm, ppid, line) in [
-        (50, "l7r-rust", 40, "l7r-rust\0cover\0"),
+        (50, "karo-rust", 40, "karo-rust\0cover\0"),
         (40, "sh", 30, "sh\0-c\0x\0"),
         (30, "make", 20, "make\0static\0"),
         (20, "make", 10, "make\0NOTE=two words\0done\0"),
@@ -327,7 +327,7 @@ fn a_directory_that_cannot_be_made_or_locked_is_said() {
     let why = mutex(&file, 0.1).err().unwrap();
     assert!(why.contains("cannot open the lock record"), "{why}");
     // the record's own lock held elsewhere: said, not waited on forever
-    let _other = l7r_os::tool::flock_within(&dir.join(MUTEX), 1.0)
+    let _other = karo_os::tool::flock_within(&dir.join(MUTEX), 1.0)
         .unwrap()
         .unwrap();
     let why = mutex(&dir, 0.05).err().unwrap();
@@ -409,7 +409,7 @@ fn a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first() {
         why.contains("`make builder-checks 'CRATE=rust/guard rust/guard/shared'`")
             && why.contains("pid 30")
             && why.contains("`timeout 170 tail --pid=30 -f /dev/null`")
-            && l7r_gate_rustc_base::refused_by(&why) == Some(30),
+            && karo_gate_rustc_base::refused_by(&why) == Some(30),
         "{why}"
     );
     assert!(!dir.join(RECORD).exists(), "nothing joined");

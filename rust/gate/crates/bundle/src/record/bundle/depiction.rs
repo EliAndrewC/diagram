@@ -72,11 +72,11 @@ static VIEWBOX: LazyLock<Regex> = LazyLock::new(|| pyre(r#"viewBox="([^"]*)""#))
 
 const LISTED: &str = "LISTED - a page the modal's Drawing: names - how our maps draw it";
 
-// The crop: the browser crate's `crop`, run as a program through the tree's launcher (`scripts/gates/l7r-gate.sh browser crop <page>
+// The crop: the browser crate's `crop`, run as a program through the tree's launcher (`scripts/gates/karo-gate.sh browser crop <page>
 // <key> <out>`), so that the gate never compiles a browser.
 #[cfg(not(test))]
 fn crop_command(root: &Path) -> Command {
-    let mut cmd = Command::new(l7r_os::kept_build::launcher(&tree_of(root)));
+    let mut cmd = Command::new(karo_os::kept_build::launcher(&tree_of(root)));
     cmd.args(["browser", "crop"]);
     cmd
 }
@@ -172,7 +172,7 @@ fn pool_page_with(root: &Path, key: &str, sheet: bool) -> Option<PathBuf> {
 }
 
 fn html_escape(text: &str) -> String {
-    l7r_os::html_text::escape(text, true)
+    karo_os::html_text::escape(text, true)
 }
 
 // The first `n` characters of `text` from character `at`.
@@ -380,7 +380,7 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
                         "- `{}:{}: {}`",
                         relative(f, tree),
                         i + 1,
-                        l7r_text::py_text::strip(line)
+                        karo_text::py_text::strip(line)
                     ));
                     if hits.len() == 15 {
                         break 'files;

@@ -13,7 +13,7 @@
       "rule": "one_decision_in_scope",
       "figures": {
         "works": {
-          "by_hand": "the session: refusals of a feature's conversion, at its hand-in or its close-out, that hold 'standalone-tasks/S<n>.md is outside docs/process/', by grep in the transcripts' tool results and in /diagram/.git/l7r-lane/ and /diagram/.git/l7r-events/; 0 in the two directories on 2026-12-28, the fault read in the code and shown by its tests alone, above 0 is a miss",
+          "by_hand": "the session: refusals of a feature's conversion, at its hand-in or its close-out, that hold 'standalone-tasks/S<n>.md is outside docs/process/', by grep in the transcripts' tool results and in /karo/.git/karo-lane/ and /karo/.git/karo-events/; 0 in the two directories on 2026-12-28, the fault read in the code and shown by its tests alone, above 0 is a miss",
           "no_command": "a hand-in's refusal is kept in its builder's transcript, which no command reads for it"
         },
         "unbroken": {
@@ -30,7 +30,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "make task-add holds the tag and a conversion's line, make builder-brief runs the opening check, and l7r-gate check procedures (make quick) refuses a broken procedure file"
+      "what": "make task-add holds the tag and a conversion's line, make builder-brief runs the opening check, and karo-gate check procedures (make quick) refuses a broken procedure file"
     }
   ],
   "self_assessment": [
@@ -45,7 +45,7 @@
       "why": "the format review asked before a citation task, DECISION_FILES_HELD_TO_FORMAT.format_before_citations, asserted there"
     },
     {
-      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs::a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check",
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs::a_passing_close_out_verdict_under_karo_close_out_passes_the_format_first_check",
       "why": "the format review asked before a citation task, DECISION_FILES_HELD_TO_FORMAT.format_before_citations, asserted there"
     },
     {

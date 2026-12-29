@@ -8,8 +8,8 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_text::layout::Layout;
-use l7r_text::settings_file::{committed, entries, SWITCHES};
+use karo_text::layout::Layout;
+use karo_text::settings_file::{committed, entries, SWITCHES};
 use serde_json::{Map, Value};
 
 use crate::git::git;

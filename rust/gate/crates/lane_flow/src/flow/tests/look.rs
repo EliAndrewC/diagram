@@ -2,7 +2,7 @@
 // with a task filed since, and the next look's task stands on `staging`, nothing left uncommitted in the coordinator's tree. The batch
 // after it files no second one. The filing program is `again.rs`'s stand-in.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::again::{file, TASK};
 use super::{handed, World, DEVELOP, STAGING, WORK};
@@ -26,16 +26,16 @@ fn on_staging(w: &World, path: &str, text: &str) {
 fn a_look_that_is_due_is_filed_onto_staging_once() {
     let w = World::new("flow-look");
     let gate = w.root.parent().unwrap().join("gate.sh");
-    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
-    l7r_os::testkit::program("timeout", move |c, words| {
+    karo_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    karo_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
-        l7r_os::testkit::says(said.code, &said.stdout)
+        karo_os::testkit::says(said.code, &said.stdout)
     });
     put(&w.coordinator, ".settings/knobs.json", ROW);
-    let record = w.coordinator.join(l7r_text::settings_file::SWITCHES);
+    let record = w.coordinator.join(karo_text::settings_file::SWITCHES);
     let kept = std::fs::read_to_string(&record).unwrap_or_default();
     let row = "[filing-look-every]\nstate = \"1\"\n";
-    l7r_os::testkit::knobs::write(&w.coordinator, &(kept + row));
+    karo_os::testkit::knobs::write(&w.coordinator, &(kept + row));
     handed(&w.hand_in());
     let base = w.tip(STAGING);
     let look = format!("{{\"command\":\"make filing-labels\",\"base\":\"{base}\"}}\n");

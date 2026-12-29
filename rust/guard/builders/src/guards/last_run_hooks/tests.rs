@@ -5,9 +5,9 @@ use serde_json::{json, Value};
 
 use super::{decide, GUARD, SLOW};
 use crate::guards::builder_confine_hooks::tests::{put, world, World};
-use l7r_event_log::guards::event_log_hooks::own_git_dir;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_event_log::guards::event_log_hooks::own_git_dir;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const CHECK: &str = "make builder-checks CRATE=a";
 const HAND: &str = "make builder-done T=T06 F=470 MSG='a subject'";
@@ -20,7 +20,7 @@ fn built(tag: &str) -> World {
 }
 
 fn ask(w: &World, name: &str, agent: &str, cmd: &str) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let mut input = json!({"tool_name": "Bash", "tool_use_id": "toolu_1-", "cwd": w.tree,
         "tool_input": {"command": cmd, "timeout": 9}, "transcript_path": w.base.join("s.jsonl")});
     if !agent.is_empty() {
@@ -70,13 +70,13 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
     let row = json!({"type": "user", "message": {"role": "user", "content": brief}});
     put(&w.base.join("s.jsonl"), &format!("{row}\n"));
     let pre = |child: bool| {
-        l7r_os::log::quiet();
+        karo_os::log::quiet();
         let e = Event {
             name: "PreToolUse".to_owned(),
             input: json!({"tool_name": "Bash", "tool_use_id": "toolu_2", "cwd": w.tree, "session_id": "c1",
                 "tool_input": {"command": format!("timeout 170 {CHECK}")}, "transcript_path": w.base.join("s.jsonl")}),
         };
-        let hook = l7r_lane_facts::agent::testkit::hook(child);
+        let hook = karo_lane_facts::agent::testkit::hook(child);
         let got = decide(&e, &Session::from_input(&e.input));
         drop(hook);
         got
@@ -94,14 +94,14 @@ fn a_child_session_builder_s_check_is_given_the_stand_in() {
 fn a_builder_s_check_is_given_the_stand_in_and_an_escape_a_new_run() {
     let w = built("last-run-given");
     let shim = format!(
-        "export PATH=\"{}/scripts/gates/last-run:$PATH\" L7R_LAST_RUN=toolu_1",
+        "export PATH=\"{}/scripts/gates/last-run:$PATH\" KARO_LAST_RUN=toolu_1",
         w.tree.display()
     );
     for cmd in [CHECK, HAND, "timeout 170 make decide F=470 T=T06"] {
         assert_eq!(left(&w, cmd), format!("{shim}; {cmd}"));
     }
     let escaped = format!("{CHECK} # LAST_RUN_OK: a flaky test run again");
-    let again = format!("{shim} L7R_LAST_RUN_AGAIN=1; {escaped}");
+    let again = format!("{shim} KARO_LAST_RUN_AGAIN=1; {escaped}");
     assert_eq!(left(&w, &escaped), again);
 }
 
@@ -127,7 +127,7 @@ fn an_answer_from_a_kept_output_is_told_once() {
 fn a_red_s_whole_output_comes_with_its_call() {
     let w = built("last-run-red");
     let logs = w.base.join("log");
-    l7r_text::env::set("GUARD_LOG_DIR", &logs);
+    karo_text::env::set("GUARD_LOG_DIR", &logs);
     let kept = own_git_dir(&w.tree).join("last-run");
     let out = kept.join("k.log");
     put(&out, "the finding\nthe end\n");
@@ -181,7 +181,7 @@ fn a_hand_in_that_freed_its_tree_is_given_the_stand_in_and_a_check_is_not() {
 #[test]
 fn a_tree_with_no_stand_in_is_given_the_running_build_s() {
     let w = world("last-run-kept", &["T06"], "");
-    l7r_text::env::set("L7R_TOOLS_DIR", &w.base);
+    karo_text::env::set("KARO_TOOLS_DIR", &w.base);
     assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
     put(&w.base.join("good/scripts/gates/last-run/make"), "");
     let kept = w.base.join("good/scripts/gates/last-run");

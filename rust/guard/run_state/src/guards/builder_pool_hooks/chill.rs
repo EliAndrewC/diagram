@@ -3,12 +3,12 @@
 // What an `rm` or `mv` operand takes from a pool tree's warmth: the tree or its build cache, named, globbed or held by a directory
 // above, or what the cache holds. The cache's inside counts because `rm -rf <cache>/*` and `<cache>/debug` leave the next builder
 // as cold as removing the cache itself. A single file of the cache passes, and so does a glob of some of its files: a builder heals
-// a stale record that way (`rm -f <cache>/tool/l7r-gate.build.json`).
+// a stale record that way (`rm -f <cache>/tool/karo-gate.build.json`).
 
 use std::path::Path;
 
-use l7r_text::braces::spread;
-use l7r_tree_walk::tree::glob_is;
+use karo_text::braces::spread;
+use karo_tree_walk::tree::glob_is;
 
 // Whether taking away `path`, a glob and a brace list in it read as bash reads them, leaves `tree` or its `cache` gone or cold.
 pub(super) fn chills(path: &Path, tree: &Path, cache: &Path) -> bool {

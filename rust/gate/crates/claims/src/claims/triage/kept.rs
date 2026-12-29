@@ -5,8 +5,8 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
-use l7r_maps_record::pages::read_page;
-use l7r_text::pyjson::{dumps, sorted};
+use karo_maps_record::pages::read_page;
+use karo_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
 use super::super::index::{field, findings_of, Cur, Index, Store};
@@ -20,7 +20,7 @@ fn blob_map(qdir: &Path) -> Option<std::path::PathBuf> {
         qdir,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],
     );
-    let common = l7r_text::py_text::strip(&common);
+    let common = karo_text::py_text::strip(&common);
     (!common.is_empty()).then(|| Path::new(common).join(BLOBS))
 }
 
@@ -66,7 +66,7 @@ fn keep_blobs(at: &Path, pick: &mut Pick) -> Result<usize, Fail> {
     for (key, text) in pick(&blobs)? {
         let sha = crate::claims::stdin_git(at, &["hash-object", "-w", "--stdin"], &text);
         if let Some(sha) = sha {
-            blobs.insert(key, json!(l7r_text::py_text::strip(&sha)));
+            blobs.insert(key, json!(karo_text::py_text::strip(&sha)));
             kept += 1;
         }
     }
@@ -238,7 +238,7 @@ pub fn section_words(
         }
     }
     // git's log follows no rename, so a commit made before the logs moved is asked for the words by their old path
-    let old = l7r_text::logs_dir::before(SECTION_WORDS).unwrap_or_default();
+    let old = karo_text::logs_dir::before(SECTION_WORDS).unwrap_or_default();
     let log = ["log", "--format=%H", "-60", "--", SECTION_WORDS, &old];
     for sha in git(root, &log).split_whitespace() {
         let at = |path: &str| blocks_of(&git(root, &["show", &format!("{sha}:{path}")]));

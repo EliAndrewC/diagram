@@ -80,8 +80,8 @@ fn ran(tree: &Path, target: &str, attempt: &Path, (at, lacks): (&str, bool)) -> 
 
 // The red `test` Phase line of `crate_b` in `tree`, after what the log holds.
 fn phase(w: &World, tree: &Path) {
-    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-    let dir = w.common.join("l7r-events");
+    let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let dir = w.common.join("karo-events");
     std::fs::create_dir_all(&dir).unwrap();
     let l = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
         "clone": tree.to_string_lossy(), "crates": ["rust/crate_b"]});
@@ -162,8 +162,8 @@ fn chain(tag: &str) -> World {
     w
 }
 
-const NAMED: &str = "rust-test CRATE=rust/crate_b AGAIN=t::one L7R_RUST_FRESH=1";
-const WHOLE: &str = "rust-test CRATE=rust/crate_b L7R_RUST_FRESH=1";
+const NAMED: &str = "rust-test CRATE=rust/crate_b AGAIN=t::one KARO_RUST_FRESH=1";
+const WHOLE: &str = "rust-test CRATE=rust/crate_b KARO_RUST_FRESH=1";
 
 // The one `recheck` row, its exit and whether it was asked beside the search.
 fn rechecked(w: &World) -> (i64, bool) {
@@ -320,14 +320,16 @@ fn suite(
         }
         let n = runs.fetch_add(1, Ordering::SeqCst);
         if n == 0 {
-            w.hand_in("scripts/hooks/l7r-gate.sh");
+            w.hand_in("scripts/hooks/karo-gate.sh");
         }
         let Some(red) = case(n, tree) else {
             return 0;
         };
         append(
             attempt,
-            &format!("HOOK TESTS FAILED: l7r-gate.sh.1 (whole log kept: /x)\n  FAIL  case {red}\n"),
+            &format!(
+                "HOOK TESTS FAILED: karo-gate.sh.1 (whole log kept: /x)\n  FAIL  case {red}\n"
+            ),
         );
         2
     };

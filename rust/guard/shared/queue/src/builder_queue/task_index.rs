@@ -1,6 +1,6 @@
-// THE TASK INDEX: `<common>/l7r-cache/task-index.json` keeps, for each feature directory `staging` holds, its GENERATION - the
+// THE TASK INDEX: `<common>/karo-cache/task-index.json` keeps, for each feature directory `staging` holds, its GENERATION - the
 // directory's git tree id at `staging` - and the facts its `spec.md` gives the walks: open and FAITHFUL ([`super::unqueued::ready`]) and
-// closed by its Status ([`l7r_records::features::closed_text`]). Most features are closed for good, and without the index every walk
+// closed by its Status ([`karo_records::features::closed_text`]). Most features are closed for good, and without the index every walk
 // would read all their specs. A reading asks `staging` for the feature directories once (`git ls-tree`, one line a feature) and reads the
 // spec of only the features whose generation moved or is new.
 //
@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 
 // Where the index is kept, under the git common directory. PROCESS: NONE - a cache's path, no process decision behind it; what
 // it keeps is content-addressed (a feature's tree id), so it carries no setting to tune.
-pub const FILE: &str = "l7r-cache/task-index.json";
+pub const FILE: &str = "karo-cache/task-index.json";
 
 thread_local! {
     // PROCESS: NONE - a test-only counter, no process decision lies behind it: the `spec.md` texts this thread read.
@@ -42,7 +42,7 @@ fn count(n: usize) {
 pub struct Facts {
     // Open and its last verdict FAITHFUL ([`super::unqueued::ready`]).
     pub ready: bool,
-    // Its Status closes it ([`l7r_records::features::closed_text`]).
+    // Its Status closes it ([`karo_records::features::closed_text`]).
     pub closed: bool,
 }
 
@@ -51,7 +51,7 @@ impl Facts {
     fn of(spec: &str) -> Self {
         Self {
             ready: super::unqueued::ready(spec),
-            closed: l7r_records::features::closed_text(spec),
+            closed: karo_records::features::closed_text(spec),
         }
     }
 }
@@ -69,7 +69,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
     let Some(first) = dirs.first() else {
         return Vec::new();
     };
-    let clone = &l7r_records::features::spec_dir::tree_of(first).0;
+    let clone = &karo_records::features::spec_dir::tree_of(first).0;
     let Some((commit, gens)) = generations(clone) else {
         count(dirs.len());
         return super::facts::spec_texts(dirs, "spec.md")
@@ -101,7 +101,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
         .collect();
     let rels: Vec<String> = moved.iter().map(|n| format!("{n}/spec.md")).collect();
     count(rels.len());
-    let texts = l7r_records::features::spec_dir::blobs(clone, &commit, &rels);
+    let texts = karo_records::features::spec_dir::blobs(clone, &commit, &rels);
     let mut index = Index {
         features: kept
             .features
@@ -134,10 +134,10 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
 // `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
 // either fails.
 pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
-    let commit = l7r_os::ref_tips::id(clone, super::facts::STAGING)?;
+    let commit = karo_os::ref_tips::id(clone, super::facts::STAGING)?;
     // the folders of features under `specs/open/` and `specs/closed/` are listed beside the spec root: git names what stands in them, not
     // the folders themselves
-    let homes = l7r_records::features::spec_dir::folders();
+    let homes = karo_records::features::spec_dir::folders();
     let mut args = vec!["ls-tree", commit.as_str()];
     args.extend(homes.iter().map(String::as_str));
     let listed = super::facts::git_ok(clone, &args)?;
@@ -147,7 +147,7 @@ pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, Stri
             let (head, path) = l.split_once('\t')?;
             let mut w = head.split_whitespace().skip(1);
             let (kind, id) = (w.next()?, w.next()?);
-            let (name, _) = l7r_records::features::spec_dir::feature_of(path)?;
+            let (name, _) = karo_records::features::spec_dir::feature_of(path)?;
             (kind == "tree").then(|| (name.to_owned(), id.to_owned()))
         })
         .collect();
@@ -162,7 +162,7 @@ pub(crate) fn write(file: &Path, index: &impl serde::Serialize) {
         .and_then(|t| {
             file.parent()
                 .map_or(Ok(()), std::fs::create_dir_all)
-                .and_then(|()| l7r_os::file_swap::put(file, t.as_bytes()))
+                .and_then(|()| karo_os::file_swap::put(file, t.as_bytes()))
         });
 }
 

@@ -12,8 +12,8 @@ use std::fmt::Write as _;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::difflib::Tag;
-use l7r_maps_record::pages::{read_page, words};
+use karo_gate_core::difflib::Tag;
+use karo_maps_record::pages::{read_page, words};
 
 use super::super::re;
 
@@ -316,7 +316,7 @@ pub fn blocks_change<S: std::hash::BuildHasher>(
             .enumerate()
             .map(|(i, o)| {
                 let ow: Vec<&str> = o.split(' ').collect();
-                (i, l7r_gate_core::difflib::ratio(&ow, &fw))
+                (i, karo_gate_core::difflib::ratio(&ow, &fw))
             })
             .filter(|(_, r)| *r >= PAIR_RATIO)
             .max_by(|a, b| a.1.total_cmp(&b.1));
@@ -350,7 +350,7 @@ fn arrived_with_edits<S: std::hash::BuildHasher>(
         .filter(|a| {
             let aw: Vec<&str> = a.split(' ').collect();
             left.iter()
-                .any(|lw| l7r_gate_core::difflib::ratio(lw, &aw) >= PAIR_RATIO)
+                .any(|lw| karo_gate_core::difflib::ratio(lw, &aw) >= PAIR_RATIO)
         })
         .cloned()
         .collect()
@@ -380,7 +380,7 @@ fn moved_with_edits<S: std::hash::BuildHasher>(
         let ow: Vec<&str> = old.split(' ').collect();
         let best = arrived
             .iter()
-            .map(|(w, aw)| (*w, l7r_gate_core::difflib::ratio(&ow, aw)))
+            .map(|(w, aw)| (*w, karo_gate_core::difflib::ratio(&ow, aw)))
             .filter(|(_, r)| *r >= PAIR_RATIO)
             .max_by(|a, b| a.1.total_cmp(&b.1));
         match best {
@@ -422,7 +422,7 @@ fn moved_unpointed<S: std::hash::BuildHasher>(
 pub fn word_diff(old: &str, fresh: &str) -> String {
     let (a, b): (Vec<&str>, Vec<&str>) = (old.split(' ').collect(), fresh.split(' ').collect());
     let mut out: Vec<String> = Vec::new();
-    for (tag, i1, i2, j1, j2) in l7r_gate_core::difflib::opcodes(&a, &b) {
+    for (tag, i1, i2, j1, j2) in karo_gate_core::difflib::opcodes(&a, &b) {
         let (was, now) = (a[i1..i2].join(" "), b[j1..j2].join(" "));
         out.push(match tag {
             Tag::Equal => was,
@@ -575,7 +575,7 @@ pub fn echo<S: std::hash::BuildHasher>(
             .max_by(|a, b| (a.0, a.1).cmp(&(b.0, b.1)))
             .map_or_else(Vec::new, |n| n.2.clone());
         let mut marked: HashSet<usize> = HashSet::new();
-        for (tag, i1, i2, _, _) in l7r_gate_core::difflib::opcodes(&ow, &near) {
+        for (tag, i1, i2, _, _) in karo_gate_core::difflib::opcodes(&ow, &near) {
             match tag {
                 Tag::Equal => {}
                 Tag::Insert => marked.extend(i1.saturating_sub(1)..(i1 + 2).min(ow.len())),

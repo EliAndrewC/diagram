@@ -13,7 +13,7 @@
 // - one sheet through its tier's checks ([`sweep`]), and every pool sheet through them as a test ([`pool_sweep`]).
 //
 // It is a crate and a binary of its own because it pulls `geo` (for the audit's garden sun) and `resvg`, and a gate or guard build that
-// compiled those would put minutes in front of every hook and check edit. So `scripts/gates/l7r-gate.sh building-maps` builds it alone, as the
+// compiled those would put minutes in front of every hook and check edit. So `scripts/gates/karo-gate.sh building-maps` builds it alone, as the
 // browser is built, and nothing of the gate depends on it.
 //
 // Research:
@@ -22,7 +22,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::Error;
 
 pub mod audit;
@@ -84,7 +84,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
             diagnostics::picture_diff::main(rest, &raster::Host::current())
         }
         (Some("page-lit"), _) => {
-            diagnostics::page_lit::main(rest, &l7r_os::kept_build::launcher(tree))
+            diagnostics::page_lit::main(rest, &karo_os::kept_build::launcher(tree))
         }
         (Some("building-programs"), _) => programs::main(rest, tree),
         (Some("notes-census"), _) => census::main(rest),
@@ -108,7 +108,7 @@ pub fn cli_in(args: &[String], tree: &Path, input: &mut dyn std::io::Read) -> Re
         }),
         (Some("stale-counts"), 2) => door(|| {
             let manifest = read(&rest[1])?;
-            let m = l7r_text::pyjson::loads(&manifest)
+            let m = karo_text::pyjson::loads(&manifest)
                 .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))?;
             Ok(lines(&census::stale_counts(&notes(&rest[0])?, &m)?))
         }),
@@ -152,7 +152,7 @@ fn lines(found: &[String]) -> String {
 }
 
 fn read(path: &str) -> Result<String, Error> {
-    l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| py::os_error(&e, path))
+    karo_gate_core::record::read_text(Path::new(path)).map_err(|e| py::os_error(&e, path))
 }
 
 // A sheet's notes: the file's text, or nothing where there is no file.
@@ -208,7 +208,7 @@ mod tests {
     // `sheet-render`: a hand sheet's picture with its captions placed (`make sheet-render`), and its refusal.
     #[test]
     fn a_hand_sheet_renders_with_its_captions_placed() {
-        let dir = l7r_os::tempdir::TempDir::new("building-maps-sheet-render");
+        let dir = karo_os::tempdir::TempDir::new("building-maps-sheet-render");
         let at = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
         let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><rect x="0" y="0" width="40" height="20" fill="#EFE3C2" data-kind="-"/><rect x="5" y="5" width="30" height="10" fill="#DDB87A" data-kind="well" data-id="w"/><text font-size="3" data-kind="well" data-names="w">well</text></svg>"##;
         std::fs::write(at("s.svg"), svg).unwrap();
@@ -227,7 +227,7 @@ mod tests {
 
     #[test]
     fn the_doors_answer_as_the_python_drivers_did() {
-        let dir = l7r_os::tempdir::TempDir::new("building-maps-doors");
+        let dir = karo_os::tempdir::TempDir::new("building-maps-doors");
         let at = |name: &str| dir.path().join(name).to_string_lossy().into_owned();
         let svg = r##"<svg><rect id="precinct" x="0" y="0" width="9" height="9" fill="#fff"/><g fill="#8FB0C6"><circle cx="1" cy="1" r="1"/></g></svg>"##;
         std::fs::write(at("s.svg"), svg).unwrap();

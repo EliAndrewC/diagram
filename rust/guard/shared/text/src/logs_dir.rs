@@ -5,7 +5,7 @@
 use std::borrow::Cow;
 
 pub const DIR: &str = ".tooling/logs";
-// The review ledger's folder of month files (`l7r_records::ledger::folder`), and its rows before feature 294, kept as data.
+// The review ledger's folder of month files (`karo_records::ledger::folder`), and its rows before feature 294, kept as data.
 pub const LEDGER: &str = ".tooling/logs/review-ledger";
 pub const LEDGER_R0: &str = ".tooling/logs/review-ledger-r0.json";
 pub const GUARD_MESSAGES: &str = ".tooling/logs/guard-messages.tsv";
@@ -19,7 +19,7 @@ const LOGS: [&str; 4] = [LEDGER, LEDGER_R0, GUARD_MESSAGES, RULED_OUT];
 
 // Every log that moved, the project's among them, which its settings name.
 fn logs() -> impl Iterator<Item = &'static str> {
-    LOGS.into_iter().chain(l7r_project::here().list("logs"))
+    LOGS.into_iter().chain(karo_project::here().list("logs"))
 }
 
 // Whether `path`, from the tree's top, is the logs' folder or lies in it.
@@ -60,7 +60,7 @@ mod tests {
     // Catches a log left out of the list, a file beside the logs taken for one, and a name that only begins like a log's.
     #[test]
     fn a_log_is_known_by_its_old_path_and_nothing_else_is() {
-        l7r_project::testkit::shop();
+        karo_project::testkit::shop();
         assert!(logs().count() > LOGS.len());
         for log in logs() {
             let old = before(log).unwrap();

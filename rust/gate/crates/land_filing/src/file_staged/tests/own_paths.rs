@@ -162,7 +162,7 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
     the_draft_stands(&w);
     // the filing leaves its standing scratch tree alone beside the world's own two
     let trees = git(&w.root, &["worktree", "list"]);
-    let (standing, own): (Vec<_>, Vec<_>) = trees.lines().partition(|l| l.contains("l7r-filing-"));
+    let (standing, own): (Vec<_>, Vec<_>) = trees.lines().partition(|l| l.contains("karo-filing-"));
     assert_eq!((standing.len(), own.len()), (1, 2), "{trees}");
 }
 

@@ -15,7 +15,7 @@
     },
     {
       "kind": "tool",
-      "what": "l7r-gate check house-style-delta, run by make quick, fails on a British spelling in the delta"
+      "what": "karo-gate check house-style-delta, run by make quick, fails on a British spelling in the delta"
     },
     {
       "kind": "tool",

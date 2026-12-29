@@ -8,8 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_queue::builder_queue::called_out;
-use l7r_queue::builder_queue::policy::{benefit, bugfix, detection, measurement, ranks_blocking};
+use karo_queue::builder_queue::called_out;
+use karo_queue::builder_queue::policy::{benefit, bugfix, detection, measurement, ranks_blocking};
 use serde_json::Value;
 
 // From how many minutes a day a waiting task is one that should not be passed over (GUESS, a knob; S2451 has the same).
@@ -20,7 +20,7 @@ pub const FLOOR: f64 = 20.0;
 pub const TIMES: f64 = 2.0;
 
 fn built(form: &str) -> Regex {
-    l7r_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // Minutes or hours that a title gives. One after `in`, `over`, `under` and the like is a stretch or a limit and no cost, and so is one

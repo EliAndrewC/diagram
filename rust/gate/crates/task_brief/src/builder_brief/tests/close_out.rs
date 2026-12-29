@@ -4,8 +4,8 @@
 // any other brief of its task (the runner's ordinary brief of a run-list follow-up among them) is refused while that tree is held,
 // one builder per task kept.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, past, pool_of, run, words, world};
 use crate::builder_tree::Env;
@@ -13,12 +13,12 @@ use crate::builder_tree::Env;
 // feature 9001's procedure task T05 and its close-out's fix round T06 (the workflow's `make task-add` title), with the policy giving
 // feature 9002 every builder, so T06 departs from the pick
 fn closing(root: &std::path::Path) {
-    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T05 [kind: docs/tooling] [procedure: process-decision-conversion] convert `SOME_IDENT`\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/l7r-close-out/9001-T05-format1.md, the findings verdict-apply set aside\n- [ ] T07 [kind: docs/tooling] another fix\n");
+    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T05 [kind: docs/tooling] [procedure: process-decision-conversion] convert `SOME_IDENT`\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/karo-close-out/9001-T05-format1.md, the findings verdict-apply set aside\n- [ ] T07 [kind: docs/tooling] another fix\n");
     task_files(
         &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n",
     );
-    l7r_gate_task_tree::world::filed_on_develop(root);
+    karo_gate_task_tree::world::filed_on_develop(root);
     put(
         &common_of(root),
         "pool-features.txt",
@@ -104,7 +104,7 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
     }
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_text::builder_pool::Tree::free));
+        .all(karo_text::builder_pool::Tree::free));
 }
 
 // A round filed in its feature's successor, the feature at the task cap, is briefed there by `CLOSE_OUT=<feature>:T<n>`.
@@ -113,7 +113,7 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     let (dir, root) = world("brief-close-out-successor");
     closing(&root);
     task_files(&root.join("specs/open/features/9002-y"), "- [ ] T05 the work given every builder\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of 9001 T05: /c/v.md, the findings\n- [ ] T07 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md\n");
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let e = env(&dir);
     let ask = |task: &str, close: &str| {
         let asked = words(&[task, "9002", "fix", "", "", "", "", "", "", close]);
@@ -164,7 +164,7 @@ fn staged_world(tag: &str, code: u8) -> (crate::told::Told, std::path::PathBuf, 
     git(&root, &["checkout", "-q", "main"]);
     let doors = dir.path().join("land-doors");
     let log = dir.path().join("doors.log");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &doors,
         &format!(
             "#!/bin/sh\necho \"$* in $(pwd)\" >> {}\necho the door said so\nexit {code}\n",
@@ -274,7 +274,7 @@ fn a_close_out_s_round_is_refused_where_its_own_commits_cannot_be_filed() {
     git(&tree, &["add", "-A"]);
     git(&tree, &["commit", "-qm", "verdict-apply: round 1"]);
     let head = format!("builder-brief: refused - the close-out's own commits in {} are not on staging, and its round's tree would be built without them (500 T19); filing them failed: ", tree.display());
-    let route = "Commit or set aside what stands uncommitted there, then run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, and brief the round again\n";
+    let route = "Commit or set aside what stands uncommitted there, then run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD, and brief the round again\n";
     let gone = dir
         .path()
         .join("no-such-gate")
@@ -300,7 +300,7 @@ fn a_close_out_s_round_is_refused_where_its_own_commits_cannot_be_filed() {
     }
     assert!(pool_of(&root)
         .iter()
-        .all(l7r_text::builder_pool::Tree::free));
+        .all(karo_text::builder_pool::Tree::free));
 }
 
 // A ROUND FILED WHERE ONLY THE ASKING TREE HOLDS IT: `staging` lacks its line. Committed there, it is filed by the tree's door and
@@ -314,10 +314,10 @@ fn a_task_that_stands_in_the_asking_tree_alone_is_filed_or_said_to_stand_there()
     let staging = "refs/heads/staging";
     git(&root, &["worktree", "add", "-q", "--detach", &at, staging]);
     let round = "- [ ] T18 [kind: docs/tooling] SOME_IDENT process-format fix round 2 of T05: /c/f2.md, the findings set aside\n";
-    l7r_os::testkit::tasks::add(&tree.join("specs/open/features/9001-x"), round);
+    karo_os::testkit::tasks::add(&tree.join("specs/open/features/9001-x"), round);
     let path = tree.display();
     let stands = format!("builder-brief: refused - T18 is in {path}'s specs/open/features/9001-x/tasks/F9001.T18.md but not on refs/heads/staging");
-    let door = "scripts/gates/l7r-gate.sh land --file-onto-staging HEAD";
+    let door = "scripts/gates/karo-gate.sh land --file-onto-staging HEAD";
     let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
     assert_eq!(r.code, 2);
     assert!(

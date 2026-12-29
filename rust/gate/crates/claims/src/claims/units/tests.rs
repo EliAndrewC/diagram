@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::{all_rust_units, doc_units, from_json, items, rglob, rust_units, section_blocks};
 use crate::claims::tests::{fixture, BUILDINGS, LIB};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 #[test]
 fn a_procedure_document_is_read_by_its_headings() {
@@ -212,7 +212,7 @@ fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
 // A document that is no procedure is read as it stands, the parts beside it never joined to it.
 #[test]
 fn a_document_no_procedure_names_is_read_as_it_stands() {
-    let root = l7r_os::tempdir::TempDir::new("claims-units-plain-doc");
+    let root = karo_os::tempdir::TempDir::new("claims-units-plain-doc");
     put(root.path(), "docs/other.md", "# Other\n\n## Parts\n");
     put(root.path(), "docs/other/part-1.md", "a part\n");
     let got = super::procedure_text(root.path(), "docs/other.md").unwrap();

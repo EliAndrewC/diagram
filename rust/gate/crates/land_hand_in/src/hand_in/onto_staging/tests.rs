@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::tests::{commit, files, handed_out, holds, nothing_done, pool, SCRATCH};
@@ -46,14 +46,14 @@ fn a_tree_that_stands_on_a_base_of_its_own_is_refused_where_it_stands() {
     };
     let head = git(&root, &["rev-parse", "HEAD"]);
     let eject = serde_json::json!({"event": "eject", "batch": "b", "change": head, "repair": "r1", "why": "revert"});
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{eject}\n"));
+    put(&root, ".git/karo-lane/lane.jsonl", &format!("{eject}\n"));
     for (kind, repairs, what) in [
         ("fixup", entry("fixup", "fixup"), "a batch's fix-up"),
         ("fix", entry("integrate", "revert"), "an integrate repair"),
     ] {
         let brief = serde_json::json!({"event": "brief", "tree": tree, "detail": "9001 T01", "kind": kind, "repair": "r1"});
         put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
-        put(&root, ".git/l7r-lane/repairs.jsonl", &repairs);
+        put(&root, ".git/karo-lane/repairs.jsonl", &repairs);
         nothing_done(&root, &brought(&tree), 2, what);
         assert_eq!(git(&tree, &["rev-parse", "HEAD"]), at);
     }

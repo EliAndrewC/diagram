@@ -5,15 +5,15 @@
 
 use std::path::Path;
 
-use l7r_text::builder_pool;
-use l7r_text::names::own;
+use karo_text::builder_pool;
+use karo_text::names::own;
 
 use super::{opener, strip};
-use l7r_gate_core::plan::git_line;
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_core::plan::git_line;
+use karo_gate_core::record::repo::cat_blobs;
 
 // Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it.
-pub const HAND_IN_REFS: &str = "refs/l7r/hand-in/";
+pub const HAND_IN_REFS: &str = "refs/karo/hand-in/";
 
 // The commit the work of the held pool tree at `tree` is read against, each caller taking its merge base with HEAD: HEAD itself
 // while a hand-in of one of its tasks stands stopped, else the start the registry records; none where it records neither. A
@@ -65,9 +65,9 @@ pub(super) fn uncommented(text: &str) -> Vec<&str> {
 // `.settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
 pub(super) fn document(path: &str) -> bool {
     if data(path) {
-        return l7r_text::logs_dir::holds(path)
+        return karo_text::logs_dir::holds(path)
             || (path.starts_with("docs/") || path.starts_with("specs/"))
-                && !l7r_text::settings_dir::holds(path);
+                && !karo_text::settings_dir::holds(path);
     }
     let ext = Path::new(path).extension().and_then(|e| e.to_str());
     matches!(ext, Some("py" | "sh")) && measured(path)
@@ -98,13 +98,13 @@ fn data(path: &str) -> bool {
 // and whether such a file may lie directly in the folder, its name opening with its number. Code finds these entries by reading the
 // folder, and no crate compiles one in. A table or a frame that code opens by its name is no entry: `research/contents.json` and the map
 // data's `choices.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
-static COLLECTIONS: l7r_project::Kept<[(&str, bool); 4]> = l7r_project::Kept::new(|| {
+static COLLECTIONS: karo_project::Kept<[(&str, bool); 4]> = karo_project::Kept::new(|| {
     [
         ("research/archive/", false),
         ("research/sources/", false),
         ("research/questions/", true),
         (
-            l7r_text::data_dir::path("interactive/assets/glossary/"),
+            karo_text::data_dir::path("interactive/assets/glossary/"),
             true,
         ),
     ]
@@ -119,7 +119,7 @@ pub fn terms() -> &'static str {
 // Is `path` a data file that is an entry of one of those folders? Moved from one place there to another with its text unchanged, it is no
 // change of code; gone, it is still a deletion ([`super::deletes::read`]).
 pub(super) fn filed(path: &str) -> bool {
-    let named = l7r_text::data_dir::named(path);
+    let named = karo_text::data_dir::named(path);
     let entry = |(dir, direct): &(&str, bool)| {
         named.strip_prefix(dir).is_some_and(|rest| {
             rest.contains('/') || *direct && rest.starts_with(|c: char| c.is_ascii_digit())
@@ -145,7 +145,7 @@ pub(super) fn recorded(path: &str) -> bool {
 
 // Does `path` stand under a process decision's own `measurements/`, or in a measurement saved elsewhere?
 fn measured(path: &str) -> bool {
-    l7r_text::measurements::unit(path).is_some()
+    karo_text::measurements::unit(path).is_some()
         || path
             .strip_prefix("docs/process/")
             .and_then(|rest| rest.split_once('/'))
@@ -165,7 +165,7 @@ fn pruned(old: &str, new: &str) -> bool {
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 #[must_use]
 pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
-    if l7r_text::settings_dir::named(path) == BASELINE {
+    if karo_text::settings_dir::named(path) == BASELINE {
         return pruned(old, new);
     }
     Path::new(path).extension().is_some_and(|e| e == "md")

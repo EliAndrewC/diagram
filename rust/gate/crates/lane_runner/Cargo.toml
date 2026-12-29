@@ -1,41 +1,41 @@
 # The runners' processes (494 T35): the start, the stop, the lock handed down, the supervisor, and the loop round the batch step and the
 # correctness tier.
 [package]
-name = "l7r_gate_lane_runner"
+name = "karo_gate_lane_runner"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
+karo_gate_core = { path = "../core" }
 # the container's memory limit and its memory in use (519 T34)
-l7r_gate_memory = { path = "../memory" }
-l7r_gate_lane_base = { path = "../lane_base" }
-l7r_gate_lane_batch = { path = "../lane_batch" }
-# the batch step and its resume, out of `l7r_gate_lane_batch` (499 T99)
-l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
-l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
-l7r_gate_lane_tier = { path = "../lane_tier" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_gate_memory = { path = "../memory" }
+karo_gate_lane_base = { path = "../lane_base" }
+karo_gate_lane_batch = { path = "../lane_batch" }
+# the batch step and its resume, out of `karo_gate_lane_batch` (499 T99)
+karo_gate_lane_snapshot = { path = "../lane_snapshot" }
+karo_gate_lane_dispatch = { path = "../lane_dispatch" }
+karo_gate_lane_tier = { path = "../lane_tier" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
 serde_json = { workspace = true }
-l7r_gate_task_tree = { path = "../task_tree" }
+karo_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
-l7r_base = { path = "../../../guard/shared/base" }
-# `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
-l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
+karo_base = { path = "../../../guard/shared/base" }
+# `testkit` as `karo_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
+karo_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
 # the critical slot's mark (477 T676), read off the tier's and the gate's `make`s
-l7r_gate_rustc_base = { path = "../rustc_base" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_rustc_base = { path = "../rustc_base" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_gate_land_run = { path = "../land_run", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

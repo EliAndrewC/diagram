@@ -27,7 +27,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::re;
-use l7r_base::state::field;
+use karo_base::state::field;
 
 // The words of a ruling that holds a feature's new work: no new, other or further task starts, or the feature set down.
 static HOLD: LazyLock<Regex> = LazyLock::new(|| {
@@ -62,8 +62,8 @@ pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
 // [`newest`] read afresh.
 fn read_newest(root: &Path, feature: &str) -> Option<Value> {
     let number = feature.split('-').next().unwrap_or(feature);
-    let home = l7r_records::features::spec_dir::dir(root, feature);
-    let text = l7r_records::features::rulings::text(&home);
+    let home = karo_records::features::spec_dir::dir(root, feature);
+    let text = karo_records::features::rulings::text(&home);
     let log: Vec<Value> = text
         .lines()
         .filter_map(|l| serde_json::from_str(l).ok())
@@ -111,6 +111,6 @@ pub fn named(root: &Path, feature: &str) -> Vec<String> {
     NAMED_HOLD
         .captures_iter(field(&newest, "what"))
         .map_while(Result::ok)
-        .flat_map(|c| l7r_event_log::agents::task_ids(&c[1]))
+        .flat_map(|c| karo_event_log::agents::task_ids(&c[1]))
         .collect()
 }

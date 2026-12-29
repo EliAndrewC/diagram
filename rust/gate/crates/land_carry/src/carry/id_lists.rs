@@ -4,7 +4,7 @@
 // is gone. The merged list is laid on all three sides before the text merge, at one place, so that the sides differ in the rest alone and
 // a neighboring field that one side changed is settled by git.
 
-use l7r_records::features::task_file::{split, written, TOUCHES};
+use karo_records::features::task_file::{split, written, TOUCHES};
 
 // The rule's name, as the carry's last line gives it.
 pub const LISTS: &str = "the lists of its header by entry";

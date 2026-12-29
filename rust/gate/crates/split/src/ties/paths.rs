@@ -1,7 +1,7 @@
 // The folders and files that a line names, and the side each is on. A name counts as a path where it holds a `/` or a `.`; one that a `{`, a
 // `*` or a `$` breaks off is read up to there, so `research/questions/{slug}.html` names that folder. A name is
 //
-// - a path from the root, `/diagram/` or `../` before it or not: on the side that the lists give it, where the tree has its first two parts;
+// - a path from the root, `/karo/` or `../` before it or not: on the side that the lists give it, where the tree has its first two parts;
 // - else the last parts of a path, `hold.rs` or `src/hold.rs`: on a side where every file so named is on that one, so that `CLAUDE.md`,
 //   which folders of both sides have, names none.
 //

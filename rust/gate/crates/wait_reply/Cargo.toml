@@ -1,25 +1,25 @@
-# The wait for an agent's reply and the saved close-out workflow's dry run (501 T93, out of `reviews`): `l7r-gate reviews wait-reply`.
+# The wait for an agent's reply and the saved close-out workflow's dry run (501 T93, out of `reviews`): `karo-gate reviews wait-reply`.
 [package]
-name = "l7r_gate_wait_reply"
+name = "karo_gate_wait_reply"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: the agent files whose wait rule they pin, the builder's rules, the saved close-out
 # and the Workflow guard's list of the types it admits (485 T166), and the trials' entry the close-out appends to (485 T136).
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".claude/agents/", ".claude/workflows/close-out.js", "docs/process/audits/citation-trials.md", "rust/guard/session/src/guards/workflow_hooks.rs", "docs/instructions/builder/common.md", "docs/process/procedures/close-out.md"]
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_gate_reviews = { path = "../reviews" }
+karo_gate_core = { path = "../core" }
+karo_gate_reviews = { path = "../reviews" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

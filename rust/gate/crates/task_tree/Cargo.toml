@@ -1,48 +1,48 @@
-# The builders' pool (497 T92, split from `l7r_gate_task`): a tree taken, kept, released and listed, and the done commits a handout builds
+# The builders' pool (497 T92, split from `karo_gate_task`): a tree taken, kept, released and listed, and the done commits a handout builds
 # on. It builds on `task_base` alone of the task crates.
 [package]
-name = "l7r_gate_task_tree"
+name = "karo_gate_task_tree"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What its tests read of the tree: the Makefile's own `procedure-take` recipe, run by the one test named.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["Makefile", "scripts/make/"]
 readers = ["builder_tree::tests::close_out::make_procedure_take_s_recipe_frees_after_a_refused_take_alone"]
 
 [features]
-testkit = ["dep:l7r_git_seam"]
+testkit = ["dep:karo_git_seam"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
+karo_gate_core = { path = "../core" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_gate_task_base = { path = "../task_base" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
-l7r_paths = { path = "../../../guard/shared/paths" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_hooks = { path = "../../../guard/shared/hooks" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+karo_paths = { path = "../../../guard/shared/paths" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_hooks = { path = "../../../guard/shared/hooks" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_queue = { path = "../../../guard/shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
-l7r_set_down = { path = "../../../guard/shared/set_down" }
+karo_set_down = { path = "../../../guard/shared/set_down" }
 serde_json = { workspace = true }
 # the git in memory `told.rs` stands on (491 T92), for the tests alone
-l7r_git_seam = { path = "../../../guard/shared/git_seam", optional = true }
+karo_git_seam = { path = "../../../guard/shared/git_seam", optional = true }
 
 [dev-dependencies]
 # the made-up project (`testkit::shop`) the tests work for
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_project = { path = "../../../guard/shared/project" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = ".", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = ".", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

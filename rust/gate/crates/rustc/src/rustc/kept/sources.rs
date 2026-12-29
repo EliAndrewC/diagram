@@ -15,8 +15,8 @@ use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use l7r_base::sha256;
-use l7r_text::layout;
+use karo_base::sha256;
+use karo_text::layout;
 
 use super::code::{compiled_in, stamp};
 

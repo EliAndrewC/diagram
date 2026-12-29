@@ -18,9 +18,9 @@ fn common(c: &Path) -> PathBuf {
 // The develop branch layout with a started feature: the checkout `m` (a real repository, one empty commit), the coordinator's tree
 // `m/.worktrees/coordinator` linked to it and named in the registry, answered as `c`, its feature's specs there and its task starts
 // in the checkout's `.git` ([`common`]).
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("queue-readings-{tag}"));
+fn world(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("queue-readings-{tag}"));
     let (keep, d) = {
         let canon = d.canonicalize().unwrap();
         (d, canon)
@@ -52,15 +52,15 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
         "--detach",
         &c.to_string_lossy(),
     ]);
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: c.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
+    karo_text::builder_pool::write(&common(&c), &[entry]).unwrap();
     std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), TASKS);
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     std::fs::write(
         c.join("specs/open/features/385-x/spec.md"),
@@ -73,7 +73,7 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 // A second feature started in the clone: its tasks, its start, its status.
 fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
     std::fs::create_dir_all(c.join("specs/open/features/386-y")).unwrap();
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/386-y"), tasks);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/386-y"), tasks);
     std::fs::write(
         c.join("specs/open/features/386-y/spec.md"),
         format!("# F\n\n**Status**: {status}\n"),
@@ -141,13 +141,13 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
 fn every_open_performance_task_of_every_active_feature_is_listed() {
     let (_dir, c) = world("perf-all");
     let git = common(&c);
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n");
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n");
     std::fs::write(
         c.join("specs/open/features/385-x/plan.md"),
         "## a\ntext ### T03 Performance checklist\n",
     )
     .unwrap();
-    let t06 = l7r_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T06", true);
+    let t06 = karo_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T06", true);
     let own = std::fs::read_to_string(&t06).unwrap();
     std::fs::write(&t06, own + "\n### T06 Performance checklist (prompts)\n").unwrap();
     let parks = "printf 'phase: homesteads\\tthe stage homesteads is parked\\n'";
@@ -181,7 +181,7 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     std::fs::remove_file(c.join("specs/open/features/385-x/plan.md")).unwrap();
     assert_eq!(ids(""), vec!["385-x T02", "385-x T06"]);
     // a feature with no open box
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [x] T01 done\n");
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [x] T01 done\n");
     assert!(ids("").is_empty());
     assert!(ids("999-gone").is_empty());
     std::fs::write(git.join("task-starts.jsonl"), [0xff_u8]).unwrap();
@@ -195,10 +195,10 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
 #[test]
 fn task_start_s_performance_picker_skips_a_waiting_task() {
     let (_dir, c) = world("perf-waits");
-    l7r_text::env::set("L7R_EVENTS_DIR", c.join("events"));
-    l7r_text::env::unset("L7R_WAITS_NOW");
+    karo_text::env::set("KARO_EVENTS_DIR", c.join("events"));
+    karo_text::env::unset("KARO_WAITS_NOW");
     let write =
-        |tasks: &str| l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks);
+        |tasks: &str| karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks);
     let picked = || next(&c, "385-x").map(|t| t.id);
     let tasks = |second: &str| {
         format!("- [{second}] T02 the next thing\n- [ ] T04 [perf] (waits: T02 lands) the second's follow-up\n- [ ] T05 [P] [perf] (waits: T01-T03 land) a range with one open\n- [ ] T06 [perf] a faster gate after T02\n- [ ] T08 [perf] a faster check\n")
@@ -234,7 +234,7 @@ fn task_start_s_performance_picker_skips_a_waiting_task() {
     std::fs::create_dir_all(c.join("events")).unwrap();
     std::fs::write(c.join("events/385-x.jsonl"), b"\xff\xfe\n").unwrap();
     assert_eq!(picked().as_deref(), Some("T04"));
-    l7r_text::env::unset("L7R_EVENTS_DIR");
+    karo_text::env::unset("KARO_EVENTS_DIR");
 }
 
 // ONE PICK, task-start's too. What the Stop names, `make task-start` takes ([`super::policy_departure`] names no departure for the
@@ -245,7 +245,7 @@ fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_fro
     let (_dir, c) = world("sched-one");
     let git = common(&c);
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n- [ ] T04 [bugfix] another\n";
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
     let ask = |ids: &[&str]| -> Vec<String> { ids.iter().map(|t| (*t).to_owned()).collect() };
     let p = policy_pick(&git, "385-x").unwrap().unwrap();
     assert_eq!(
@@ -258,7 +258,7 @@ fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_fro
     // a bundle is asked by each member: one of no class beside a class task departs
     assert_eq!(departs(&ask(&["T02", "T04"])), Some(p.clone()));
     assert_eq!(departs(&ask(&["T02"])), Some(p));
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/385-x"),
         "- [ ] T02 the next thing\n",
     );
@@ -271,18 +271,18 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
     let (_dir, c) = world("sched-lands");
     let events = c.join("events");
     std::fs::create_dir_all(&events).unwrap();
-    l7r_text::env::set("L7R_EVENTS_DIR", &events);
-    l7r_text::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    karo_text::env::set("KARO_EVENTS_DIR", &events);
+    karo_text::env::set("KARO_WAITS_NOW", "2026-11-21T20:00:00Z");
     let land = landed(r#""tasks":["T01"]"#, "2026-11-21T10:00:00Z", true);
     std::fs::write(events.join("385-x.jsonl"), format!("{land}\n")).unwrap();
     let day = "(waits: a full day after T01 lands)";
     let boxes = format!(
         "- [x] T01 done\n- [ ] T04 [perf] {day} a\n- [ ] T05 [perf] {day} b\n- [ ] T06 [perf] c\n"
     );
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
     assert_eq!(next(&c, "385-x").map(|t| t.id).as_deref(), Some("T06"));
-    l7r_text::env::unset("L7R_WAITS_NOW");
-    l7r_text::env::unset("L7R_EVENTS_DIR");
+    karo_text::env::unset("KARO_WAITS_NOW");
+    karo_text::env::unset("KARO_EVENTS_DIR");
 }
 
 // The policy's pick reads the coordinator's tree, never the common directory's parent: the checkout's `.git` registry names the
@@ -291,11 +291,11 @@ fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
 fn the_policy_pick_reads_the_coordinator_s_tree() {
     let (_dir, c) = world("layout");
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n";
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), boxes);
     // the main checkout's own specs/ is main's, with nothing open
     let m = c.parent().unwrap().parent().unwrap();
     std::fs::create_dir_all(m.join("specs/open/features/385-x")).unwrap();
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &m.join("specs/open/features/385-x"),
         "- [x] T02 the next thing\n",
     );
@@ -316,9 +316,9 @@ fn the_policy_pick_reads_the_coordinator_s_tree() {
 // can place, or one that did not land, is none.
 #[test]
 fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
-    let dir = l7r_os::tempdir::TempDir::new("landings");
-    l7r_text::env::set("L7R_EVENTS_DIR", dir.join("events"));
-    let log = l7r_text::layout::log_path(&dir, "385-x");
+    let dir = karo_os::tempdir::TempDir::new("landings");
+    karo_text::env::set("KARO_EVENTS_DIR", dir.join("events"));
+    let log = karo_text::layout::log_path(&dir, "385-x");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let lines = [
         landed(r#""tasks":["T02","T03"]"#, "2026-11-21T08:00:00Z", true),
@@ -344,7 +344,7 @@ fn a_feature_s_landings_are_its_tasks_latest_and_a_line_with_no_time_is_none() {
 // Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
 #[test]
 fn a_feature_s_newest_set_down_ruling_is_the_one_that_holds_it() {
-    let dir = l7r_os::tempdir::TempDir::new("newest-ruling");
+    let dir = karo_os::tempdir::TempDir::new("newest-ruling");
     let log = dir.join("specs/open/features/386-y/arbiter.jsonl");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     let row = |ruling: &str, day: u32| {
@@ -375,7 +375,7 @@ fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
         "specs/open/features/900-other/spec.md",
         "# X\n\n**Status**: Open\n",
     );
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &c.join("specs/open/features/900-other"),
         "- [ ] T01 open\n- [x] T02 done\n",
     );
@@ -407,10 +407,10 @@ fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
 // Would catch: a feature's task files read again by each class walk of one ranking, or its boxes kept past the ranking.
 #[test]
 fn a_features_open_boxes_are_read_once_a_ranking() {
-    let d = l7r_os::tempdir::TempDir::new("queue-readings-boxes");
+    let d = karo_os::tempdir::TempDir::new("queue-readings-boxes");
     let feature = d.join("specs/open/features/385-x");
     std::fs::create_dir_all(&feature).unwrap();
-    let write = |text: &str| l7r_os::testkit::tasks::put(&feature, text);
+    let write = |text: &str| karo_os::testkit::tasks::put(&feature, text);
     let open = || {
         super::active(d.path(), &[], "385-x", "", false)
             .unwrap()

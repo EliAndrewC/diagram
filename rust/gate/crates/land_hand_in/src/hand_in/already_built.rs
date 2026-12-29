@@ -34,13 +34,13 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_add::{in_flight, lookups};
-use l7r_gate_task_add::task_withdraw::{self, already_ticked, in_own_tree, last_boxes, Built};
-use l7r_gate_task_brief::builder_done::{self, Found, Words};
-use l7r_gate_task_tick::tick;
-use l7r_gate_task_tree::builder_tree::{self, every_path};
-use l7r_text::builder_pool;
+use karo_gate_core::Reply;
+use karo_gate_task_add::task_add::{in_flight, lookups};
+use karo_gate_task_add::task_withdraw::{self, already_ticked, in_own_tree, last_boxes, Built};
+use karo_gate_task_brief::builder_done::{self, Found, Words};
+use karo_gate_task_tick::tick;
+use karo_gate_task_tree::builder_tree::{self, every_path};
+use karo_text::builder_pool;
 
 use super::super::branches::{self, Swap, STAGING};
 use super::super::closing_report;
@@ -273,7 +273,7 @@ fn written(f: &Found, write: &Write) -> Result<Onto, String> {
         };
         super::io(std::fs::write(&file, message))?;
         // the last box ticked closes the feature, which goes to the closed ones in the same commit
-        if let Err(why) = l7r_records::features::shelf::settle_uncommitted(tree) {
+        if let Err(why) = karo_records::features::shelf::settle_uncommitted(tree) {
             return Ok(Onto::Refused(format!(
                 "builder-done: refused - nothing done: {why}\n"
             )));

@@ -1,5 +1,5 @@
-// `l7r-gate open-features`: every feature not yet closed, by state. Open work is held in `specs/` alone, and this is how anyone
-// finds it. The state rule, the tags and what holds a landing are `l7r_records::features`, the one copy that the guards and the
+// `karo-gate open-features`: every feature not yet closed, by state. Open work is held in `specs/` alone, and this is how anyone
+// finds it. The state rule, the tags and what holds a landing are `karo_records::features`, the one copy that the guards and the
 // gate's crates call in process; this is the command line over it, the report and the push's `--check`.
 //
 // ```text
@@ -29,9 +29,9 @@ mod report;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{given_root, parse, Spec};
-use l7r_gate_core::spec_dir::rel;
-use l7r_records::features::{
+use karo_gate_core::record::args::{given_root, parse, Spec};
+use karo_gate_core::spec_dir::rel;
+use karo_records::features::{
     affects, closed_by_status, features, holding_for, holding_with, py_path,
     shelf::astray::{self, Stray},
     state, state_given_vocabulary, vocabulary, Feature, Vocabulary, STAGES,
@@ -54,14 +54,14 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 fn raised(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("Traceback (most recent call last):\n  l7r-gate open-features\n{why}\n"),
+        format!("Traceback (most recent call last):\n  karo-gate open-features\n{why}\n"),
         1,
     )
 }
 
 // The run recorded in the usage log of the working directory's repository.
 fn record(cwd: &Path, code: i32) {
-    l7r_base::usage::record(cwd, USAGE_LOG_TOOL, "check", l7r_base::usage::exited(code));
+    karo_base::usage::record(cwd, USAGE_LOG_TOOL, "check", karo_base::usage::exited(code));
 }
 
 // The command line, its run recorded in `cwd`'s repository.
@@ -84,7 +84,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("usage: l7r-gate open-features [--root ROOT] [--all] [--check] [--settle] [--affects TAGS] [--by-affects] [--state DIR] [--closed-by-status DIR] [--holding DIR] [--each-state DIR ...]\nl7r-gate open-features: error: {why}\n"),
+                format!("usage: karo-gate open-features [--root ROOT] [--all] [--check] [--settle] [--affects TAGS] [--by-affects] [--state DIR] [--closed-by-status DIR] [--holding DIR] [--each-state DIR ...]\nkaro-gate open-features: error: {why}\n"),
                 2,
             )
         }
@@ -188,7 +188,7 @@ struct Flags<'a> {
 // filter, the report.
 fn answer(root: &str, f: &Flags) -> Result<Reply, String> {
     if !f.holding.is_empty() {
-        let ticks = std::env::var("L7R_LAND_TICKS").unwrap_or_default();
+        let ticks = std::env::var("KARO_LAND_TICKS").unwrap_or_default();
         // the ticks are those of the feature `make land` exports beside them, so another feature's task of the same id still holds
         let landed = std::env::var("SPECIFY_FEATURE").unwrap_or_default();
         return Ok(reply(
@@ -324,7 +324,7 @@ fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
 // refuses there.
 #[must_use]
 pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
-    let owes = l7r_os::tooling_home::path(root, l7r_records::features::AFFECTS).is_file()
+    let owes = karo_os::tooling_home::path(root, karo_records::features::AFFECTS).is_file()
         && f.state != "closed"
         && (f.affects.is_empty() || !f.unknown.is_empty());
     owes.then(|| problem(f))

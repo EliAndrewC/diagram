@@ -1,7 +1,7 @@
 // The tokens of the six busiest hours, over logs written here. NOW is 14:00:00Z on the hour.
 
-use l7r_os::iso::utc;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::utc;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::super::tests::{put, NOW};

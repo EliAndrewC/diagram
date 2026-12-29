@@ -1,6 +1,6 @@
 // `make tick` of a feature's last building task, where what is left only looks something up.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::tick::tick;

@@ -1,8 +1,8 @@
 // The light builders' trees: a task whose tags say it compiles nothing takes one, by a count of its own, whatever the Rust set
 // holds; no Rust task ever does; and at a light count of 0 no light tree is handed out, and such a task takes a Rust one.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_text::builder_pool;
 
 use super::{env, layout_world, pool_of, words};
 use crate::builder_tree::{pool, run};
@@ -26,7 +26,7 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
     let at = |name: &str| dir.join("repo/.worktrees").join(name);
     let take = |t: &str, e: &crate::builder_tree::Env| run(&words(&["take", t, "9001"]), &root, e);
     let free = |t: &str| run(&words(&["release", t, "9001"]), &root, &e);
-    let handed = |r: &l7r_gate_core::Reply, name: &str| {
+    let handed = |r: &karo_gate_core::Reply, name: &str| {
         assert_eq!(r.code, 0, "{}", r.stderr);
         assert_eq!(r.stdout, format!("{}\n", at(name).display()));
     };

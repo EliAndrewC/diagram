@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::{handover, respawn, tiers};
-use l7r_os::iso;
+use karo_lane::{handover, respawn, tiers};
+use karo_os::iso;
 use serde_json::{json, Value};
 
 use super::{look, sweep, Ask};
@@ -204,7 +204,12 @@ fn a_session_at_work_is_never_restarted() {
     assert_eq!(w.look(), None);
     w.said_at(NOW - 900.0);
     // a make run of its own; the lane's runner's, another session's and the session's own wake-up are none
-    w.process(20, 1, &["/bin/l7r-gate", "lane", "--work", "/c/.git"], "s1");
+    w.process(
+        20,
+        1,
+        &["/bin/karo-gate", "lane", "--work", "/c/.git"],
+        "s1",
+    );
     w.process(21, 20, &["sh", "-c", "make land"], "s1");
     w.process(22, 21, &["make", "land"], "s1");
     w.process(23, 1, &["make", "quick"], "s2");
@@ -216,7 +221,7 @@ fn a_session_at_work_is_never_restarted() {
     w.claude("", 0);
     assert_eq!(w.look(), None);
     w.claude("2.1.353 (Claude Code)", 0);
-    let record = l7r_text::names::lane_dir(&w.common).join(respawn::LOG);
+    let record = karo_text::names::lane_dir(&w.common).join(respawn::LOG);
     std::fs::create_dir_all(&record).unwrap();
     assert_eq!(w.look(), None);
     assert_eq!(w.ran(), "");

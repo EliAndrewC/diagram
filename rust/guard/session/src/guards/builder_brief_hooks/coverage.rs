@@ -28,8 +28,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{made, re};
-use l7r_base::escape::{enough, given};
-use l7r_lane_facts::{builder_brief::Marker, builder_brief::MARKER};
+use karo_base::escape::{enough, given};
+use karo_lane_facts::{builder_brief::Marker, builder_brief::MARKER};
 
 mod negation;
 

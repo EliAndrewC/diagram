@@ -58,7 +58,7 @@ fn since(pool: &[Value], d: &Value, events: &[&str]) -> bool {
             && l["tree"] == d[FIELD]
             && l["utc"]
                 .as_str()
-                .and_then(l7r_os::iso::parse)
+                .and_then(karo_os::iso::parse)
                 .is_some_and(|t| t >= start)
     })
 }

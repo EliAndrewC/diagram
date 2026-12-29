@@ -1,7 +1,7 @@
 // Where in a file a tie stands: in its code, in a comment, in a test, or in a record of work done. A comment or a test is cheaper to mend,
 // and a record is not to be mended at all, so the count shows them apart.
 
-use l7r_gate_comments::comment_form::opener;
+use karo_gate_comments::comment_form::opener;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Place {

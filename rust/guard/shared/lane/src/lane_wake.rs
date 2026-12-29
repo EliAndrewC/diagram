@@ -1,6 +1,6 @@
-// The lane's read mark: the `owed` lines of the lane's log (`l7r-lane/lane.jsonl` of the git common directory) not yet shown to the
-// coordinator, each taken once. `l7r-gate lane wait` (`make lane-wait`, the `lane_watch` crate's `wake.rs`) and the prompt hook
-// (`clone-sync-hooks`) both read here, so one rule says what is unread: the lines past `l7r-lane/read-mark`, a byte offset into the
+// The lane's read mark: the `owed` lines of the lane's log (`karo-lane/lane.jsonl` of the git common directory) not yet shown to the
+// coordinator, each taken once. `karo-gate lane wait` (`make lane-wait`, the `lane_watch` crate's `wake.rs`) and the prompt hook
+// (`clone-sync-hooks`) both read here, so one rule says what is unread: the lines past `karo-lane/read-mark`, a byte offset into the
 // log.
 //
 // Whichever reader comes first moves the mark, the hook too: were the hook to print without moving it, each new wait would print at
@@ -17,9 +17,9 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_lane_facts::runner::{lock_held, runner_lives};
-use l7r_os::tool::{flock, flock_within};
-use l7r_text::names::{lane_dir, LANE_LOG, POOL_LOG};
+use karo_lane_facts::runner::{lock_held, runner_lives};
+use karo_os::tool::{flock, flock_within};
+use karo_text::names::{lane_dir, LANE_LOG, POOL_LOG};
 
 // The read mark: the byte offset into [`LANE_LOG`] up to which every `owed` line was shown.
 pub const MARK: &str = "read-mark";
@@ -114,7 +114,7 @@ fn take(dir: &Path) -> Vec<(String, bool)> {
         return Vec::new();
     };
     let lines = owed(&rest);
-    let _ = l7r_os::file_swap::put(&dir.join(MARK), to.to_string().as_bytes());
+    let _ = karo_os::file_swap::put(&dir.join(MARK), to.to_string().as_bytes());
     lines
 }
 
@@ -198,7 +198,7 @@ pub fn holds_in(r: &Reading) -> Option<String> {
     // waits only until `develop` holds it.
     let waits = |c: &str| if off { !r.on_develop(c) } else { !r.on_main(c) };
     let switch = off
-        .then(|| crate::validation::said(common, l7r_os::iso::now()))
+        .then(|| crate::validation::said(common, karo_os::iso::now()))
         .flatten()
         .map(|s| format!(" to reach develop - {s}"))
         .unwrap_or_default();

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::{rust_context, Tables, CHASE_CHARS};
 use crate::claims::units::{rust_units, tokens, Unit};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 fn named(source: &str) -> Vec<(String, bool, Option<String>)> {
     super::named(&tokens(source))
@@ -40,7 +40,7 @@ impl Brook {
 pub const WIDTH: f64 = 3.0;
 ";
 
-fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
+fn tree(tag: &str) -> karo_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     put(&root, "rust/eng/src/lib.rs", LIB);
     put(&root, "rust/eng/src/course.rs", "pub fn drawn(x: f64) -> f64 {\n    deeper(x)\n}\nfn deeper(x: f64) -> f64 {\n    x + DEEP\n}\npub const DEEP: f64 = 4.0;\npub const TWO: f64 = 2.0;\n");

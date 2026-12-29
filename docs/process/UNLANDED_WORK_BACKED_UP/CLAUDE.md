@@ -18,7 +18,7 @@ Unlanded work is backed up on GitHub: a stop pushes its commits, the tools push 
 - `staged_pushed_when_stuck`: the branch is pushed to GitHub under its own name only once its oldest commit main lacks is `STAGE_BACKUP_S` old
   (3600 s) or it holds more than `STAGE_BACKUP_COMMITS` (20) such commits, both GUESSES; never forced, never deleted.
 - `staged_push_holds_nothing`: the push runs apart from the move, which never waits on the network, and at most `LOCK_WAIT_S`
-  (1.0 s, a GUESS) on a lock. A failed push is one log line. By hand: `l7r-gate backup-push <branch>`.
+  (1.0 s, a GUESS) on a lock. A failed push is one log line. By hand: `karo-gate backup-push <branch>`.
 
 **Passes the guards**:
 

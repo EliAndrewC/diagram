@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{wait_for, Room};
 use crate::places::Wait;
@@ -105,6 +105,6 @@ fn the_environment_names_the_files_read() {
     assert!(of("").is_none());
     let room = of("/cg").unwrap();
     assert_eq!(room.cgroup, Path::new("/cg"));
-    let limit = Path::new("/h/.cache/l7r-build-slots/mem-limit");
+    let limit = Path::new("/h/.cache/karo-build-slots/mem-limit");
     assert_eq!(room.limit, limit);
 }

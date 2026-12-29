@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 
 use super::Block;
 
@@ -21,7 +21,7 @@ pub(super) fn refusal(
         .filter(|b| matches!(b, Block::Edit(_)))
         .map(|b| skip.contains(&b.n()))
         .collect();
-    let written: Vec<_> = l7r_check_rounds::checks::reply::blocks(report)
+    let written: Vec<_> = karo_check_rounds::checks::reply::blocks(report)
         .into_iter()
         .enumerate()
         .filter(|(i, _)| skipped.get(*i) != Some(&true))
@@ -29,11 +29,11 @@ pub(super) fn refusal(
         .collect();
     // ESCAPE RECORDED ELSEWHERE: FREEZE_OK as write
     let reason = root.opt("FREEZE_OK").unwrap_or_default();
-    let why = l7r_check_rounds::checks::handle::write_refusal(
+    let why = karo_check_rounds::checks::handle::write_refusal(
         root.path(),
         &written,
         &reason,
-        l7r_os::iso::now(),
+        karo_os::iso::now(),
     );
     if why.is_empty() {
         return why;

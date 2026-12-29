@@ -1,11 +1,11 @@
 // The lane's two branches: `staging` and `develop` are refs of the clone that only the tools move - forward, by
-// `git update-ref <ref> <new> <old>` inside `l7r-gate` - and that no tree ever checks out. A HAND command, typed in a Bash tool call,
+// `git update-ref <ref> <new> <old>` inside `karo-gate` - and that no tree ever checks out. A HAND command, typed in a Bash tool call,
 // that writes, deletes, renames, pushes or checks out either is refused here. Read per simple command
-// (`l7r_tree_walk::tree::commands`: a quoted string or a heredoc's line is none), so a mention - `git log staging`, a commit message
-// naming `git branch -D develop` - is no invocation. The tools' own `git update-ref` runs inside `l7r-gate`, never through this hook.
+// (`karo_tree_walk::tree::commands`: a quoted string or a heredoc's line is none), so a mention - `git log staging`, a commit message
+// naming `git branch -D develop` - is no invocation. The tools' own `git update-ref` runs inside `karo-gate`, never through this hook.
 
-use l7r_text::spelled::{self, GIT_VALUED};
-use l7r_tree_walk::tree;
+use karo_text::spelled::{self, GIT_VALUED};
+use karo_tree_walk::tree;
 
 // What a refused command does to one of the two branches.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -202,7 +202,7 @@ pub fn refusal(hit: &Hit) -> String {
         ),
         Move::Push => (
             "pushes",
-            "origin's copies are the tools' backups, pushed only when work is stuck (l7r-gate backup-push). Work\n\
+            "origin's copies are the tools' backups, pushed only when work is stuck (karo-gate backup-push). Work\n\
              reaches GitHub through main: make land, or scripts/sync-with-main.sh done."
                 .to_owned(),
         ),

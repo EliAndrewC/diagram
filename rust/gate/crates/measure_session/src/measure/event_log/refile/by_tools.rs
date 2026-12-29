@@ -15,7 +15,7 @@ use serde_json::{Map, Value};
 use super::{text_m, Facts};
 use crate::measure::events::ts;
 
-// The refresh's owner, the default of `L7R_TOOLS_OWNER` in `tool-source.sh`.
+// The refresh's owner, the default of `KARO_TOOLS_OWNER` in `tool-source.sh`.
 pub(super) const OWNER: (&str, &str) = ("464", "T62");
 // The refresh's `tool-build` name (`build_slot_phase`'s fifth word in `tools_refresh`).
 const NAME: &str = "l7r-tools";

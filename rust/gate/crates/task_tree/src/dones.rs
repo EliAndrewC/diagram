@@ -4,8 +4,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_task_base::held::{git, held_by, keys_since, REFS};
-use l7r_records::features::moved::resolve_name;
+use karo_gate_task_base::held::{git, held_by, keys_since, REFS};
+use karo_records::features::moved::resolve_name;
 
 use crate::builder_tree::{feature_key, Pool};
 
@@ -42,7 +42,7 @@ pub fn dones(clone: &Path) -> Result<Vec<Done>, String> {
                 "for-each-ref",
                 format,
                 REFS,
-                l7r_lane_facts::ref_names::TASK_BRANCHES,
+                karo_lane_facts::ref_names::TASK_BRANCHES,
             ],
         ),
         clone,
@@ -58,7 +58,7 @@ pub fn dones_of(
     let o = read.map_err(|e| {
         format!(
             "the done commits ({REFS}, {}) could not be read in {}: git did not start ({e}) - run it again",
-            l7r_lane_facts::ref_names::TASK_BRANCHES,
+            karo_lane_facts::ref_names::TASK_BRANCHES,
             clone.display()
         )
     })?;
@@ -67,10 +67,10 @@ pub fn dones_of(
         .filter_map(|l| {
             let mut parts = l.splitn(4, '\t');
             let (refname, sha, at) = (parts.next()?, parts.next()?, parts.next()?);
-            (!l7r_lane::task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
+            (!karo_lane::task_refs::checked_out(at)).then_some((refname, sha, parts.next()?))
         })
         .flat_map(|(refname, sha, key)| {
-            l7r_lane_facts::ref_names::names(refname)
+            karo_lane_facts::ref_names::names(refname)
                 .into_iter()
                 .map(|name| Done {
                     name: resolve_name(clone, &name),
@@ -86,7 +86,7 @@ pub fn dones_of(
 // compares a task with a `Done` asks this, since the task may be asked, held or logged under the name it had before a move.
 #[must_use]
 pub fn name_now(clone: &Path, feature: &str, task: &str) -> String {
-    let written = l7r_lane::lane_log::ref_name(&feature_key(feature), task);
+    let written = karo_lane::lane_log::ref_name(&feature_key(feature), task);
     resolve_name(clone, &written)
 }
 
@@ -116,9 +116,9 @@ pub fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a D
     // of the log, megabytes long, only the lines that name a commit the history holds are parsed, by the start a line may cut it to
     let on = dones.iter().filter(|d| held.contains(d.key.as_str()));
     let named: Vec<&str> = on.filter_map(|d| d.sha.get(..NAMED_BY)).collect();
-    let lane = l7r_text::layout::common_dir(clone)
+    let lane = karo_text::layout::common_dir(clone)
         .filter(|_| !named.is_empty())
-        .map(|c| l7r_lane::lane_log::lines_with(&l7r_lane::lane_log::write::path(&c), &named))
+        .map(|c| karo_lane::lane_log::lines_with(&karo_lane::lane_log::write::path(&c), &named))
         .unwrap_or_default();
     not_held(dones, &held, &lane)
 }
@@ -134,7 +134,7 @@ fn not_held<'a>(
         .iter()
         .filter(|d| {
             let on = held.contains(d.key.as_str());
-            !l7r_lane::lane_log::held_and_not_ejected(&d.sha, on, lane)
+            !karo_lane::lane_log::held_and_not_ejected(&d.sha, on, lane)
         })
         .collect()
 }

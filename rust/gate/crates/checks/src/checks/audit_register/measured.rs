@@ -1,6 +1,6 @@
 // PROCESS: DECISION_RECORDED_WHERE_MADE.measurement_named
 // A measurement must not sit without its decision: an option that was measured and declined leaves no code behind, so unless its decision
-// is written down the next session measures it again. What a measurement is, and the places one stands, `l7r_text::measurements` says. It is
+// is written down the next session measures it again. What a measurement is, and the places one stands, `karo_text::measurements` says. It is
 // NAMED where an entry holds its path - the directory, a file in it, or the loose file - followed by no further path character, so `levers`
 // is not named by `levers-two`. An entry stands in `docs/process/process-decisions.md`, one of its parts (`process-decisions/part-N.md`), a
 // file under `docs/process/audits/` at any depth, or a process decision's own files; in those of the decision it was made for, its path from
@@ -13,7 +13,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_text::measurements::{self, Unit};
+use karo_text::measurements::{self, Unit};
 
 use super::detect::Head;
 use super::git;
@@ -69,7 +69,7 @@ fn added(root: &Path, base: &str, head: &Head<'_>) -> (BTreeSet<Unit>, Vec<Strin
     let gone: BTreeSet<&str> = of("D\t").map(below).collect();
     let mut paths: Vec<String> = of("A\t").map(str::to_owned).collect();
     if let Head::Tree = head {
-        paths.extend(l7r_base::untracked::under(root, &measurements::ROOTS));
+        paths.extend(karo_base::untracked::under(root, &measurements::ROOTS));
     }
     let units = paths
         .iter()

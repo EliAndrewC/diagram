@@ -4,9 +4,9 @@
 // ledger row - so that the landing moves main to `develop`'s snapshot and writes nothing of its own. A hand-in is some 130 git starts, so
 // these are asked of one walk, each question in a function of its own name.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, SPEC_MD, STAGING, WORK};
 
@@ -50,7 +50,7 @@ fn on_staging(w: &World, subject: &str) {
 // What stands on `staging` before the work, the pool tree brought to it; then what `staging` gains while the tree is held.
 fn before(w: &World) {
     put(&w.root, PART, "- [ ] T09 a stale copy\n");
-    l7r_gate_core::ci::fixtures::tasks(&w.root, OTHER, &OTHER_TASKS);
+    karo_gate_core::ci::fixtures::tasks(&w.root, OTHER, &OTHER_TASKS);
     put(
         &w.root,
         &format!("{OTHER}/plan.md"),
@@ -62,7 +62,7 @@ fn before(w: &World) {
     put(&w.root, &format!("{NAMING}/history.md"), "## Of NEW_RULE\n");
     put(&w.root, "docs/process/NEW_RULE/CLAUDE.md", "the new\n");
     put(&w.root, "docs/process/NEW_RULE/why.md", "Why.\n");
-    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["HELD_RULE"])
+    karo_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["HELD_RULE"])
         .unwrap();
     put(
         &w.root,
@@ -146,7 +146,7 @@ fn hand_in(w: &World) -> Reply {
         _ => String::new(),
     };
     let args = ["T01,901:T03".to_owned(), FEATURE.to_owned()];
-    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
+    karo_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 // The hand-in made while another git process holds `staging`'s lock, which is let go some while after the hand-in's own commit stands,
@@ -159,7 +159,7 @@ fn past_a_held_lock(w: &World) -> (Reply, String) {
             let began = std::time::Instant::now();
             let pause = std::time::Duration::from_millis(20);
             // the tree's own HEAD, a commit's name while it stands detached: read from its file, no git started a look
-            let head = l7r_text::layout::own_git_dir(&w.tree).join("HEAD");
+            let head = karo_text::layout::own_git_dir(&w.tree).join("HEAD");
             let was = std::fs::read_to_string(&head).unwrap();
             let base = w.tip(STAGING);
             let made = || {
@@ -208,10 +208,10 @@ fn both_boxes_ticked(w: &World, tip: &str) {
     assert!(changed.contains(&WORK.to_owned()), "{changed:?}");
     assert!(w.ticked_at(tip, "T01"), "{}", w.tasks_at(tip));
     assert!(!w.ticked_at(tip, "T02"));
-    let theirs = l7r_records::features::tasks::all_text_at(&w.root, tip, "901");
-    let archived = |t: &str| l7r_records::features::tasks::archived(&theirs, t);
+    let theirs = karo_records::features::tasks::all_text_at(&w.root, tip, "901");
+    let archived = |t: &str| karo_records::features::tasks::archived(&theirs, t);
     assert!(archived("T03") && !archived("T04"), "{theirs}");
-    assert_eq!(git(&w.root, &["for-each-ref", "refs/l7r/hand-in/"]), "");
+    assert_eq!(git(&w.root, &["for-each-ref", "refs/karo/hand-in/"]), "");
 }
 
 // The make-targets page and the added ident's list; and, NEW_RULE's first list written, the list of each ident that file names whole.
@@ -243,7 +243,7 @@ fn a_part_removed_and_a_list_as_staging_has_it(w: &World, tip: &str) {
 // The hand-in's row of the pool's log names its tasks, by which the sampler writes their line of the usage log; the hand-in writes none.
 fn its_row_for_the_usage_log(w: &World) {
     assert_eq!(w.ended(), ["900 T01,901:T03"]);
-    assert!(!w.common.join("l7r-events/usage/usage.jsonl").exists());
+    assert!(!w.common.join("karo-events/usage/usage.jsonl").exists());
 }
 
 // The release drops the free clean tree past the builder count, whose build caches hold the disk the next gate's floor asks for; the
@@ -262,7 +262,7 @@ fn the_landing_adds_nothing(w: &World, hand_in: &str) {
     assert!(w.promote());
     let snapshot = w.tip(DEVELOP);
     assert!(w.ticked_at(&snapshot, "T01"), "{}", w.tasks_at(&snapshot));
-    let lane = std::fs::read_to_string(w.common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
+    let lane = std::fs::read_to_string(w.common.join("karo-lane/lane.jsonl")).unwrap_or_default();
     let ticks = lane.contains("promotion-tick") || lane.contains("tick_why");
     assert!(!ticks, "{lane}");
     let moved = ["diff", "--name-only", hand_in, &snapshot, "--", SPEC];

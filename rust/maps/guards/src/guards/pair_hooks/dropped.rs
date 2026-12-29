@@ -17,19 +17,19 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::escape::enough;
-use l7r_base::listed;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Reply;
-use l7r_lane_facts::context::{past_ceiling, PAST_CAP};
-use l7r_lane_facts::knobs::context_cap_at;
+use karo_base::escape::enough;
+use karo_base::listed;
+use karo_base::state::field;
+use karo_hooks::protocol::Reply;
+use karo_lane_facts::context::{past_ceiling, PAST_CAP};
+use karo_lane_facts::knobs::context_cap_at;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static BUNDLE: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"[^\s`'"]*/MANIFEST\.md|/tmp/l7r-check/[^\s`'")]+"#));
+    LazyLock::new(|| re(r#"[^\s`'"]*/MANIFEST\.md|/tmp/karo-check/[^\s`'")]+"#));
 static BLOCKED: LazyLock<Regex> = LazyLock::new(|| re(r"BLOCKED: ([^\n]*)"));
 const REFUSED: &str = "PreToolUse:Agent hook error";
 const DROPPED: &str = "dropped-dispatches.jsonl";
@@ -37,7 +37,7 @@ const DROPPED: &str = "dropped-dispatches.jsonl";
 // The git common directory of the tree at `root`, where the drops are kept: the layout resolver's answer from the files alone,
 // since a worktree's `.git` is a file; `<root>/.git` where no `.git` stands at or above it.
 fn gitdir(root: &Path) -> PathBuf {
-    l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
+    karo_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
 
 fn key_of(input: &Value) -> String {
@@ -53,7 +53,7 @@ fn key_of(input: &Value) -> String {
 // end back to the last turn end, only the rows wanted kept. With no turn end the whole of it is read.
 fn rows_of(transcript: &Path) -> (Vec<Value>, u64) {
     let mut rows = Vec::new();
-    let read = l7r_base::transcript::backward::lines(transcript, &mut |raw| {
+    let read = karo_base::transcript::backward::lines(transcript, &mut |raw| {
         let line = String::from_utf8_lossy(raw);
         let may = ["turn_duration", "\"Agent\"", "is_error"]
             .iter()
@@ -219,7 +219,7 @@ pub fn refusal(left: &[Call], git_dir: &Path) -> String {
 }
 
 // The refusal that holds a turn's end: none for a builder past the context cap's ceiling, whose only call left is its handoff.
-// `lane` is whether the hook runs in a headless session (`l7r_lane_facts::agent::headless_here`).
+// `lane` is whether the hook runs in a headless session (`karo_lane_facts::agent::headless_here`).
 // PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 pub(crate) fn held(root: &Path, payload: &Value, lane: bool) -> Option<String> {
     refusal_for(root, payload).filter(|_| !past_ceiling(payload, lane, context_cap_at(root)))
@@ -242,7 +242,7 @@ fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     if !enough(why) {
         return Reply { stdout: String::new(), stderr: "dispatch-dropped: WHY=\"<reason>\" needs two words and eight characters, so the audit says why\n".to_owned(), code: 2 };
     }
-    let t = l7r_os::iso::utc(u64::try_from(super::state::wall()).unwrap_or(0));
+    let t = karo_os::iso::utc(u64::try_from(super::state::wall()).unwrap_or(0));
     let row = json!({"type": kind, "bundle": bundle, "why": why, "t": t});
     let path = gitdir(root).join(DROPPED);
     let kept = std::fs::read_to_string(&path).unwrap_or_default();
@@ -254,7 +254,7 @@ fn drop_one(root: &Path, kind: &str, bundle: &str, why: &str) -> Reply {
     }
 }
 
-// `l7r-maps-guards dropped drop --root <clone> --type <t> --bundle <key> --why "<reason>"`.
+// `karo-maps-guards dropped drop --root <clone> --type <t> --bundle <key> --why "<reason>"`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let value = |flag: &str| {
@@ -264,7 +264,7 @@ pub fn cli(args: &[String]) -> Reply {
             .map_or("", String::as_str)
     };
     if args.first().map(String::as_str) != Some("drop") {
-        return Reply { stdout: String::new(), stderr: "usage: l7r-maps-guards dropped drop --root <clone> --type <t> --bundle <key> --why \"<reason>\"\n".to_owned(), code: 2 };
+        return Reply { stdout: String::new(), stderr: "usage: karo-maps-guards dropped drop --root <clone> --type <t> --bundle <key> --why \"<reason>\"\n".to_owned(), code: 2 };
     }
     let root = value("--root");
     drop_one(

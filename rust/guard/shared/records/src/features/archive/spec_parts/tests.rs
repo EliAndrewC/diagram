@@ -7,7 +7,7 @@ fn read(p: &Path) -> String {
 // Catches a part left out, the parts out of order, or a file that is no part read as one.
 #[test]
 fn the_spec_is_read_with_every_part_in_order() {
-    let d = l7r_os::tempdir::TempDir::new("spec-parts");
+    let d = karo_os::tempdir::TempDir::new("spec-parts");
     std::fs::write(d.join(SPEC), "head\n").unwrap();
     assert_eq!(files(&d), [d.join(SPEC)]);
     assert_eq!(full_with(&d, &read), "head\n");

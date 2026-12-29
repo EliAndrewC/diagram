@@ -23,7 +23,7 @@ die() { LT_OUTCOME="failed: ${1:0:160}"; printf 'land-tooling: %s\n' "$*" >&2; e
 # the exit trap so a run that dies early leaves one too: `make tick` refuses a NOTE saying "landed" while the task's last run failed
 # or a file it named still differs from main (T72 was ticked "landed" at 00:49 over a failed landing).
 LT_OUTCOME="died"; LT_FILES="$*"
-LT_GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/l7r-gate.sh"
+LT_GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/karo-gate.sh"
 lt_record() {
   local gd task
   gd=$(cd "${ROOT:-.}" && "$LT_GATE" layout common </dev/null 2>/dev/null) || return 0
@@ -43,13 +43,13 @@ tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.cl
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
 # the tools' scripts: the tree's own where it holds the gates, else those beside this one - another project's tree holds none (S2838)
-TS=scripts; [ -d "$ROOT/scripts/gates" ] || TS=${LT_GATE%/gates/l7r-gate.sh}
-# THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
-# the landing runs only in the COORDINATOR'S TREE - the registry's `/diagram/.worktrees/coordinator` (476 T56: the old shape's session
+TS=scripts; [ -d "$ROOT/scripts/gates" ] || TS=${LT_GATE%/gates/karo-gate.sh}
+# THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `karo-gate layout <name>`, asked in the tree):
+# the landing runs only in the COORDINATOR'S TREE - the registry's `/karo/.worktrees/coordinator` (476 T56: the old shape's session
 # clone gone) - and never in the main checkout, the mirror; a builder's or the lane's tree is neither. Its log and steps live in the
-# git COMMON directory (`/diagram/.git`; in a worktree `.git` is a file), its worktree is the ROLE TREE `tooling`
-# (`/diagram/.worktrees/tooling`).
-lay() { (cd "$ROOT" && "$LT_GATE" layout "$@" </dev/null) || die "the layout resolver did not answer for $ROOT (l7r-gate layout $*, above)"; }
+# git COMMON directory (`/karo/.git`; in a worktree `.git` is a file), its worktree is the ROLE TREE `tooling`
+# (`/karo/.worktrees/tooling`).
+lay() { (cd "$ROOT" && "$LT_GATE" layout "$@" </dev/null) || die "the layout resolver did not answer for $ROOT (karo-gate layout $*, above)"; }
 COORD=$(lay coordinator) && MIRROR=$(lay main-checkout) && COMMON=$(lay common) && WT=$(lay role-tree tooling) || exit 1
 { [ "$ROOT" = "$COORD" ] && [ "$ROOT" != "$MIRROR" ]; } \
   || die "$ROOT is not the coordinator's tree ($COORD) - land tooling from there"
@@ -87,7 +87,7 @@ fi
 # GUARD_EDIT_OK: feature 385 T72 (plan D92) - A PLAN REVIEW'S ROW IS WRITTEN HERE: its agent recorded the verdict with `make
 # plan-verdict`, so where it was recorded is known; 81 such rows were written by hand on 2026-10-18 and two landings refused for one.
 # Any other owed pass still refuses below, as before.
-( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-"$TS/gates/l7r-gate.sh" reviews ledger-owed --write-plan-reviews --ledger .tooling/logs/review-ledger}" ) >&2 || :
+( cd "$ROOT" && eval "${LAND_TOOLING_PLAN_ROWS:-"$TS/gates/karo-gate.sh" reviews ledger-owed --write-plan-reviews --ledger .tooling/logs/review-ledger}" ) >&2 || :
 if git -C "$ROOT" rev-parse -q --verify HEAD >/dev/null && [ -n "$(git -C "$ROOT" status --porcelain -- .tooling/logs/review-ledger 2>/dev/null)" ]; then  # T72: a fresh repo has no HEAD to diff
   git -C "$ROOT" add -- .tooling/logs/review-ledger  # a month file the write started is untracked (484 T04)
   git -C "$ROOT" commit -q -m "the plan reviews' ledger rows, written at landing (feature 385 T72)" -- .tooling/logs/review-ledger || die "the plan reviews' ledger rows could not be committed"
@@ -103,12 +103,12 @@ fi
 # worktree regenerates main's make-targets page, but the clone's own copy stayed stale, and the clone's next push refused it. So a
 # Makefile in FILES lands only with the clone's page current, and that page lands beside it.
 if grep -qxE 'Makefile|scripts/make/[^/]+\.mk' <<< "$(printf '%s\n' "$@")"; then
-  ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-"$TS/gates/l7r-gate.sh" make-docs . --check}" ) >/dev/null 2>&1 \
+  ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-"$TS/gates/karo-gate.sh" make-docs . --check}" ) >/dev/null 2>&1 \
     || die "docs/generated/make-targets.html is stale against the clone's Makefile - run \`make docs\`, commit the page, and land again"
   if ! grep -qx 'docs/generated/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" HEAD -- docs/generated/make-targets.html 2>/dev/null; then
     set -- "$@" docs/generated/make-targets.html
     printf 'land-tooling: docs/generated/make-targets.html lands too - the page generated from the Makefile\n' >&2
-  "$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh" log usage --tool land-tooling-docs --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
+  "$(dirname "${BASH_SOURCE[0]}")/gates/karo-gate.sh" log usage --tool land-tooling-docs --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
   fi
 fi
 for f in "$@"; do
@@ -126,7 +126,7 @@ if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   for f in $(git -C "$ROOT" ls-tree --name-only HEAD -- .tooling/logs/review-ledger/ 2>/dev/null); do
     case "${f##*/}" in 20*.md) git -C "$ROOT" show "HEAD:$f" ;; esac
   done > "$committed" 2>/dev/null || :
-  if ! ( cd "$ROOT" && eval "${LAND_TOOLING_LEDGER:-"$TS/gates/l7r-gate.sh" reviews ledger-owed --refuse --ledger}" "$committed" ) >&2; then
+  if ! ( cd "$ROOT" && eval "${LAND_TOOLING_LEDGER:-"$TS/gates/karo-gate.sh" reviews ledger-owed --refuse --ledger}" "$committed" ) >&2; then
     rm -f "$committed"
     die "check passes owe ledger rows (above) - write them (make ledger-owed WRITE=\"<where you recorded what you did>\"), commit, and land again"
   fi
@@ -157,7 +157,7 @@ trap 'cleanup; lt_record' EXIT
 merge_main() {
   git -C "$ROOT" merge -q --no-edit origin/main >/dev/null 2>&1 && return 0
   # stopped on a feature's archive alone (two ticks' parts numbered alike): finished by the archive's rule (464 T133)
-  ( cd "$ROOT" && L7R_GATE_STALE_OK=1 "$TS/gates/l7r-gate.sh" land --merge-archive ) && return 0
+  ( cd "$ROOT" && KARO_GATE_STALE_OK=1 "$TS/gates/karo-gate.sh" land --merge-archive ) && return 0
   local own="" other="" f
   for f in $(git -C "$ROOT" diff --name-only --diff-filter=U); do
     case "$(git -C "$ROOT" log -1 --format=%s origin/main -- "$f")" in "Tooling from $(basename "$ROOT"),"*) own="$own $f" ;; *) other="$other $f" ;; esac
@@ -173,7 +173,7 @@ merge_main() {
 
 if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   # GUARD_EDIT_OK: feature 385 T30 - never merged under a running gate (the round arbiter on red-gate@2026-10-18T12:36:36Z)
-  local_gate=$ROOT/scripts/gates/l7r-gate.sh; [ "$TS" = scripts ] || local_gate=$TS/gates/l7r-gate.sh
+  local_gate=$ROOT/scripts/gates/karo-gate.sh; [ "$TS" = scripts ] || local_gate=$TS/gates/karo-gate.sh
   if [ -x "$local_gate" ] && "$local_gate" lock held "$(git -C "$ROOT" rev-parse --absolute-git-dir)"; then
     die "FILES do not apply onto the latest main, and a gate is running in this clone - nothing is merged under it; run this again when it ends"
   fi
@@ -181,7 +181,7 @@ if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
     die "FILES do not apply cleanly onto the latest main, and merging main into the clone conflicts with another session's change - run scripts/sync-with-main.sh sync-in, resolve the conflict, commit, then run this again"
   fi
   printf 'land-tooling: main had moved under FILES - merged origin/main into the clone and took the patch again\n' >&2
-  "$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh" log usage --tool land-tooling-merge --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
+  "$(dirname "${BASH_SOURCE[0]}")/gates/karo-gate.sh" log usage --tool land-tooling-merge --kind step --outcome changed 2>/dev/null || true  # feature 406 T03 (D162); 449 T129
   base=$(git -C "$ROOT" merge-base HEAD origin/main) || die "no merge base with origin/main"
   git -C "$ROOT" diff --binary "$base" HEAD -- "$@" > "$patch"
   [ -s "$patch" ] || die "FILES carry no change since main - nothing to land (main already has them)"
@@ -219,7 +219,7 @@ unset_escapes=$(env | sed -n 's/^\([A-Z][A-Z_]*_OK\)=.*/-u \1/p' | tr '\n' ' ')
 check() { # <step name> <command>: run in the worktree without the escapes, to <log>.<name>, its exit and seconds beside it
   local t0=${EPOCHREALTIME/,/.} rc
   # shellcheck disable=SC2086 # one word per `-u NAME`
-  ( cd "$WT" && env $unset_escapes L7R_TEST_DEPS=reuse bash -c "$2" ) > "$log.$1" 2>&1; rc=$?
+  ( cd "$WT" && env $unset_escapes KARO_TEST_DEPS=reuse bash -c "$2" ) > "$log.$1" 2>&1; rc=$?
   awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.2f", b - a }' > "$log.$1.s"
   echo "$rc" > "$log.$1.rc"
 }
@@ -235,13 +235,13 @@ if [ "$(cat "$log.lint.rc")" = 0 ]; then
   # SOURCES GOES FIRST, where there is one: its suites were written with it. Develop's newest over a main three days behind it had 11 of
   # the first 30 suites red, on wording and rules main had not taken (2026-12-24)
   # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
-  kept=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-guard target=${L7R_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${WT##*/}}
-  if [ -z "${LAND_TOOLING_CHECKS:-}" ] && [ -x "$WT/scripts/hooks/l7r-guard.sh" ]; then
-    own=$(bash "$ROOT/scripts/hooks/lib/tool-source.sh" kept-at "$WT" l7r-guard HEAD 2>/dev/null) && [ -x "$own" ] && kept=$own
-    [ -x "$kept" ] && mkdir -p "$target" && cp "$kept" "$target/l7r-guard.good.new" && touch "$target/l7r-guard.good.new" \
-      && mv -f "$target/l7r-guard.good.new" "$target/l7r-guard.good" || die "develop's kept guard is not at $kept, and none is compiled here - its refresh makes it (its log: ${kept%/good/*}/build.log)"
+  kept=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/karo-guard target=${KARO_GUARD_TARGET:-$HOME/.cache/l7r-cargo-target/${WT##*/}}
+  if [ -z "${LAND_TOOLING_CHECKS:-}" ] && [ -x "$WT/scripts/hooks/karo-guard.sh" ]; then
+    own=$(bash "$ROOT/scripts/hooks/lib/tool-source.sh" kept-at "$WT" karo-guard HEAD 2>/dev/null) && [ -x "$own" ] && kept=$own
+    [ -x "$kept" ] && mkdir -p "$target" && cp "$kept" "$target/karo-guard.good.new" && touch "$target/karo-guard.good.new" \
+      && mv -f "$target/karo-guard.good.new" "$target/karo-guard.good" || die "develop's kept guard is not at $kept, and none is compiled here - its refresh makes it (its log: ${kept%/good/*}/build.log)"
     # and its gate, by its own folder, which a launcher of any age runs as the run's fresh one
-    [ ! -x "${kept%/*}/l7r-gate" ] || export L7R_GATE_FRESH="$(realpath "${kept%/*}")/l7r-gate"
+    [ ! -x "${kept%/*}/karo-gate" ] || export KARO_GATE_FRESH="$(realpath "${kept%/*}")/karo-gate"
   fi
   check guard-suites "$guards" & check tooling-tests "$tooling_tests" & wait
   ran="guard-suites tooling-tests lint"

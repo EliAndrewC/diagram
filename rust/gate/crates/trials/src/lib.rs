@@ -5,7 +5,7 @@
 
 // The cost tools held here, beside the shared helpers of the core.
 pub mod measure {
-    pub use l7r_gate_core::measure::*;
+    pub use karo_gate_core::measure::*;
     pub mod how_sure;
     pub mod model_trial;
     pub mod setting_trials;
@@ -17,14 +17,14 @@ pub mod measure {
 
 // The agent census, beside the text helpers of the core that it reads with.
 pub mod record {
-    pub use l7r_gate_core::record::*;
+    pub use karo_gate_core::record::*;
     pub mod agent_census;
 }
 
 #[cfg(test)]
-use l7r_gate_core::write_executable;
-use l7r_gate_core::{checks, cohort, logs, plan, Reply};
+use karo_gate_core::write_executable;
+use karo_gate_core::{checks, cohort, logs, plan, Reply};
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

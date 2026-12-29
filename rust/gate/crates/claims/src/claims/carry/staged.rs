@@ -7,7 +7,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_records::features::{lookup, rulings};
+use karo_records::features::{lookup, rulings};
 
 const STAGING: &str = "refs/heads/staging";
 
@@ -18,10 +18,10 @@ pub(super) fn carried(d: &Path) -> (String, String) {
         let text = git(d, &["show", &format!("{STAGING}:./{rel}")]);
         (!text.is_empty()).then_some(text)
     };
-    let name = l7r_records::features::spec_dir::name(d);
-    let files = l7r_records::features::task_view::of_named(d, STAGING, &name);
-    let list = read(l7r_records::features::tasks::OPEN).unwrap_or_default();
-    let tasks = l7r_records::features::task_view::added("tasks.md", list, &files);
+    let name = karo_records::features::spec_dir::name(d);
+    let files = karo_records::features::task_view::of_named(d, STAGING, &name);
+    let list = read(karo_records::features::tasks::OPEN).unwrap_or_default();
+    let tasks = karo_records::features::task_view::added("tasks.md", list, &files);
     (tasks, read(super::RECORD).unwrap_or_default())
 }
 
@@ -61,7 +61,7 @@ pub(super) fn gm_reviews(root: &Path) -> Vec<String> {
 
 // `git -C <at> <args>`'s stdout, "" where it fails.
 fn git(at: &Path, args: &[&str]) -> String {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(at).args(args))
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(at).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())

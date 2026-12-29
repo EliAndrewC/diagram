@@ -3,13 +3,13 @@
 # (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-27/standalone-s2237-test-programs/results.md).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines
 [package]
-name = "l7r_gate_lane_flow"
+name = "karo_gate_lane_flow"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["Makefile", "scripts/make/", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", "scripts/git-hooks/post-checkout", "docs/process/question-lists/"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
@@ -24,43 +24,43 @@ readers = [
 ]
 
 [dev-dependencies]
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
-l7r_gate_checks = { path = "../checks" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_checks = { path = "../checks" }
 # the close check the gate's programs hand the state rule, handed in by the test's world (S1537)
-l7r_gate_cohort = { path = "../cohort" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_gate_land = { path = "../land" }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_gate_land_carry = { path = "../land_carry" }
-l7r_gate_land_filing = { path = "../land_filing" }
-l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
-l7r_gate_lane = { path = "../lane" }
-l7r_gate_lane_base = { path = "../lane_base" }
-l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
-l7r_gate_lane_dispatch = { path = "../lane_dispatch" }
-l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
-l7r_gate_lane_tier = { path = "../lane_tier" }
-l7r_gate_lane_watch = { path = "../lane_watch" }
+karo_gate_cohort = { path = "../cohort" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_land = { path = "../land" }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_gate_land_carry = { path = "../land_carry" }
+karo_gate_land_filing = { path = "../land_filing" }
+karo_gate_land_run = { path = "../land_run", features = ["testkit"] }
+karo_gate_lane = { path = "../lane" }
+karo_gate_lane_base = { path = "../lane_base" }
+karo_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
+karo_gate_lane_dispatch = { path = "../lane_dispatch" }
+karo_gate_lane_snapshot = { path = "../lane_snapshot" }
+karo_gate_lane_tier = { path = "../lane_tier" }
+karo_gate_lane_watch = { path = "../lane_watch" }
 # the push's plan gate (`plan push`), asked in process by the moved-task case (489 T36)
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_process_checks = { path = "../process_checks" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_process_checks = { path = "../process_checks" }
 # `testkit` on this one and `research`: one feature set a library in every test build (451 T325)
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_task_add = { path = "../task_add" }
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_brief = { path = "../task_brief" }
-l7r_gate_task_tick = { path = "../task_tick" }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_queue = { path = "../../../guard/shared/queue" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_text = { path = "../../../guard/shared/text" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_gate_reviews = { path = "../reviews" }
+karo_gate_task_add = { path = "../task_add" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_brief = { path = "../task_brief" }
+karo_gate_task_tick = { path = "../task_tick" }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_queue = { path = "../../../guard/shared/queue" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_text = { path = "../../../guard/shared/text" }
 serde_json = { workspace = true }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

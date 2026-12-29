@@ -9,7 +9,7 @@ use crate::testkit::git;
 
 #[test]
 fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
-    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember");
+    let dir = karo_os::tempdir::TempDir::new("builder-queue-remember");
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q", "-b", "main"]);
@@ -17,19 +17,19 @@ fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
     git(&clone, &["config", "user.name", "t"]);
     git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
     let sha = git(&clone, &["rev-parse", "HEAD"]);
-    git(&clone, &["update-ref", "refs/l7r/done/468-T5", &sha]);
+    git(&clone, &["update-ref", "refs/karo/done/468-T5", &sha]);
     let common = clone.join(".git");
     let lane = format!(
         "{{\"event\": \"batch\", \"changes\": [\"{sha}\"]}}\n{{\"event\": \"eject\", \"change\": \"{}\"}}\n{{\"event\": \"batch\", \"changes\": [\"0000000\"]}}\n",
         &sha[..10]
     );
-    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
-    std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
+    std::fs::write(common.join("karo-lane/lane.jsonl"), lane).unwrap();
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
     let mut hand_ins = HandIns::new(&clone, read.hand_ins(), read.lane());
     assert_eq!(
         hand_ins.state("468", "T5", "make builder-brief T=T5"),
-        format!("make builder-brief T=T5 hand-in refs/l7r/done/468-T5 {sha} ejected -> repair ")
+        format!("make builder-brief T=T5 hand-in refs/karo/done/468-T5 {sha} ejected -> repair ")
     );
     // another task's state names no hand-in
     assert_eq!(hand_ins.state("468", "T6", "cmd"), "cmd");
@@ -39,11 +39,11 @@ fn a_task_s_state_names_its_hand_in_and_the_lane_lines_naming_it() {
 // remembered over the moved task would not end when that hand-in moves.
 #[test]
 fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
-    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-moved");
+    let dir = karo_os::tempdir::TempDir::new("builder-queue-remember-moved");
     let clone = dir.join("c");
     std::fs::create_dir_all(clone.join("specs")).unwrap();
     std::fs::write(
-        clone.join(l7r_records::features::moved::MAP),
+        clone.join(karo_records::features::moved::MAP),
         "468 T5\t489 T7\t2026-12-17\n468 T8\tS12\t2026-12-20\n",
     )
     .unwrap();
@@ -51,9 +51,9 @@ fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
     git(&clone, &["config", "user.email", "t@t"]);
     git(&clone, &["config", "user.name", "t"]);
     git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
-    let read = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
+    let read = karo_lane::lane_wake::Reading::new(clone.join(".git"));
     for (old, key, task) in [("468-T5", "489", "T7"), ("468-T8", "standalone", "S12")] {
-        let refname = format!("refs/l7r/done/{old}");
+        let refname = format!("refs/karo/done/{old}");
         git(&clone, &["update-ref", &refname, "HEAD"]);
         let state = HandIns::new(&clone, read.hand_ins(), read.lane()).state(key, task, "cmd");
         assert!(state.contains(&refname), "{state}");
@@ -64,7 +64,7 @@ fn a_moved_task_s_state_names_the_hand_in_its_old_name_keeps() {
 // lane unchanged, keeps it; its landing changes it.
 #[test]
 fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
-    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-runs");
+    let dir = karo_os::tempdir::TempDir::new("builder-queue-remember-runs");
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q", "-b", "main"]);
@@ -74,10 +74,10 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
     let sha = git(&clone, &["rev-parse", "HEAD"]);
     git(&clone, &["update-ref", "refs/heads/task/468-T7", &sha]);
     let common = clone.join(".git");
-    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
     // its hand-in on the pool's log, read as the lane reads it
     std::fs::write(
-        common.join(l7r_text::names::POOL_LOG),
+        common.join(karo_text::names::POOL_LOG),
         format!("{{\"event\": \"done\", \"handed_in\": true, \"detail\": \"468 T7\", \"commit\": \"{sha}\"}}\n"),
     )
     .unwrap();
@@ -86,8 +86,8 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
         "{{\"event\": \"batch\", \"batch\": \"lane-1\", \"changes\": [\"{sha}\"]}}\n{{\"event\": \"carry\", \"batch\": \"lane-1\"}}\n"
     );
     let at = |lane: &str| {
-        std::fs::write(common.join("l7r-lane/lane.jsonl"), lane).unwrap();
-        let read = l7r_lane::lane_wake::Reading::new(common.clone());
+        std::fs::write(common.join("karo-lane/lane.jsonl"), lane).unwrap();
+        let read = karo_lane::lane_wake::Reading::new(common.clone());
         HandIns::new(&clone, read.hand_ins(), read.lane()).state("468", "T7", "cmd")
     };
     let held = at(&lane);
@@ -122,19 +122,19 @@ fn a_run_or_push_over_a_held_hand_in_keeps_its_state_its_landing_moves_it() {
 // the repair holding its tree, that tree.
 #[test]
 fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one() {
-    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-waits");
+    let dir = karo_os::tempdir::TempDir::new("builder-queue-remember-waits");
     crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
     std::fs::create_dir_all(clone.join("specs/open/features/451-x")).unwrap();
-    std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(common.join("karo-lane")).unwrap();
     std::fs::write(
-        common.join("l7r-lane/repairs.jsonl"),
-        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r266\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234566\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}\n",
+        common.join("karo-lane/repairs.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r266\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234566\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}\n",
     )
     .unwrap();
     std::fs::write(
-        common.join("l7r-lane/lane.jsonl"),
+        common.join("karo-lane/lane.jsonl"),
         "{\"utc\": \"2026-12-06T01:20:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234566\", \"repair\": \"r266\", \"why\": \"red\"}\n",
     )
     .unwrap();
@@ -143,7 +143,7 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
     assert_eq!(w.on(line), " waits on r266");
     assert_eq!(w.on("451 T3 waits on the GM's word"), "");
     assert_eq!(w.on("451 T3 refused for r12"), "");
-    let held = [l7r_text::builder_pool::Tree {
+    let held = [karo_text::builder_pool::Tree {
         tree: dir.join("c-b2"),
         feature: "451".to_owned(),
         tasks: vec!["T9".to_owned()],
@@ -161,10 +161,10 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
 // inside a longer word add nothing.
 #[test]
 fn a_line_naming_a_held_tree_or_its_task_waits_on_that_tree() {
-    let dir = l7r_os::tempdir::TempDir::new("builder-queue-remember-tree");
+    let dir = karo_os::tempdir::TempDir::new("builder-queue-remember-tree");
     let common = dir.join("c/.git");
     std::fs::create_dir_all(&common).unwrap();
-    let tree = |name: &str, feature: &str, tasks: &[&str]| l7r_text::builder_pool::Tree {
+    let tree = |name: &str, feature: &str, tasks: &[&str]| karo_text::builder_pool::Tree {
         tree: dir.join("c/.worktrees").join(name),
         feature: feature.to_owned(),
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),

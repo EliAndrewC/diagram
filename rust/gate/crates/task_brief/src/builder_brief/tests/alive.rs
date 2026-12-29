@@ -3,13 +3,13 @@
 
 use std::time::{Duration, SystemTime};
 
-use l7r_lane_facts::builder_brief::parse;
+use karo_lane_facts::builder_brief::parse;
 
 use super::{env, run, words, world};
 
 // The session's agent `id` briefed by `block`'s marker, its transcript last moved `ago` seconds before now.
 fn agent(config: &std::path::Path, id: &str, block: &str, ago: u64) {
-    let dir = config.join("projects/-diagram/s1/subagents");
+    let dir = config.join("projects/-karo/s1/subagents");
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join(format!("agent-{id}.jsonl"));
     let first = serde_json::json!({"type": "user", "message": {"content": block}});

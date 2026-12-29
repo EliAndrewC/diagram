@@ -83,7 +83,7 @@ pub const RESERVED: &str = "task-ids.txt";
 // for among them.
 #[must_use]
 pub fn reserved_path(d: &Path) -> Option<std::path::PathBuf> {
-    l7r_text::layout::common_dir(d).map(|c| c.join(RESERVED))
+    karo_text::layout::common_dir(d).map(|c| c.join(RESERVED))
 }
 
 // The ids [`RESERVED`] holds for `d`'s feature, as numbers; none where it cannot be read.
@@ -178,7 +178,7 @@ pub fn open_text(d: &Path) -> Result<String, String> {
 // A tasks.md or tasks-done.md that cannot be read.
 pub fn all_text(d: &Path) -> Result<String, String> {
     // the task files, which both read, are listed once
-    l7r_os::held::held(|| Ok(joined(&open_text(d)?, &done_text(d)?)))
+    karo_os::held::held(|| Ok(joined(&open_text(d)?, &done_text(d)?)))
 }
 
 // Every task of feature `key`'s spec directory (its whole name, or the one of its number) as `rev` holds it, read from git under
@@ -373,7 +373,7 @@ fn batch(
             ask
         });
         // git that cannot be asked reads as an empty reply: every file of it `None`
-        let stdout = l7r_os::objects::batch(dir, ask).unwrap_or_else(|| {
+        let stdout = karo_os::objects::batch(dir, ask).unwrap_or_else(|| {
             listed::failed();
             Vec::new()
         });
@@ -393,7 +393,7 @@ fn parse_batch(
         let Some(end) = rest.iter().position(|b| *b == b'\n') else {
             break;
         };
-        let head = l7r_text::lossy::text(&rest[..end]);
+        let head = karo_text::lossy::text(&rest[..end]);
         rest = &rest[end + 1..];
         // `<oid> <type> <size>`, else `<name> missing` (or `ambiguous`), which carries no body
         let mut words = head.rsplitn(3, ' ');
@@ -408,7 +408,7 @@ fn parse_batch(
             break;
         };
         if kind == "blob" {
-            out.insert(rel.as_ref().to_owned(), Some(l7r_text::lossy::text(body)));
+            out.insert(rel.as_ref().to_owned(), Some(karo_text::lossy::text(body)));
         }
         rest = rest.get(size + 1..).unwrap_or_default();
     }
@@ -437,7 +437,7 @@ pub fn ticked_ids(text: &str) -> std::collections::BTreeSet<String> {
 pub fn all_ticked(ticks: &mut TextsAt, tasks: &[String], key: &str) -> bool {
     !tasks.is_empty()
         && tasks.iter().all(|t| {
-            let (k, id) = l7r_text::names::own(key, t.as_str());
+            let (k, id) = karo_text::names::own(key, t.as_str());
             let moves = ticks.moves();
             let from = (k.to_owned(), id.to_owned());
             if let Some((k, id)) = super::moved::follow(&moves, &from) {

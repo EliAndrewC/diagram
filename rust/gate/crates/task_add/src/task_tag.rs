@@ -1,4 +1,4 @@
-// `l7r-gate task-tag <feature> <task> <blocking|bugfix>` - `make task-tag F= T= TAG=blocking|bugfix`: the scheduling policy's class
+// `karo-gate task-tag <feature> <task> <blocking|bugfix>` - `make task-tag F= T= TAG=blocking|bugfix`: the scheduling policy's class
 // mark written into an EXISTING open task, as `make task-add`'s `BLOCKING=1` and `BUGFIX=` write it into a new one. The ranking
 // takes a task's class from its header, so without this one filed untagged could be raised only by editing the file by hand.
 //
@@ -12,9 +12,9 @@
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::policy::{ranks_blocking, status_line, BLOCKING_TAG, BUGFIX_TAG};
-use l7r_records::features::{task_file, task_view};
-use l7r_text::py_text::strip;
+use karo_queue::builder_queue::policy::{ranks_blocking, status_line, BLOCKING_TAG, BUGFIX_TAG};
+use karo_records::features::{task_file, task_view};
+use karo_text::py_text::strip;
 
 use crate::task_add::designated::marked;
 use crate::tick::{repo_root, spec_dir, Env, Raise};
@@ -43,13 +43,13 @@ fn with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Option<Str
 // The task `task` of the feature at `d` just tagged `mark`: where that makes it a showstopper, or a bug of the status line, while
 // designated work stands, it is in (`make designate`), said.
 fn designated(root: &Path, d: &Path, task: &str, mark: &str) -> String {
-    let key = l7r_text::names::key_of(&d.file_name().unwrap_or_default().to_string_lossy());
-    let lines = l7r_gate_core::change_kind::lines(root, &key);
-    let line = lines.get(&l7r_records::features::tasks::id_key(task));
+    let key = karo_text::names::key_of(&d.file_name().unwrap_or_default().to_string_lossy());
+    let lines = karo_gate_core::change_kind::lines(root, &key);
+    let line = lines.get(&karo_records::features::tasks::id_key(task));
     let words = line
         .and_then(|l| l.split_once(task))
         .map_or(mark, |(_, t)| t.trim_start());
-    let common = l7r_text::layout::common_dir(root)
+    let common = karo_text::layout::common_dir(root)
         .filter(|_| ranks_blocking(words) || status_line::bug(words));
     let said = common.map_or(Ok(String::new()), |c| {
         marked(&c, root, (&format!("{key} {task}"), words), &[])
@@ -90,7 +90,7 @@ fn tag(
 ) -> Raise<Result<String, Reply>> {
     let root = repo_root(cwd);
     let Some(d) =
-        spec_dir(&root, feature).filter(|d| l7r_records::features::spec_dir::has_tasks(d))
+        spec_dir(&root, feature).filter(|d| karo_records::features::spec_dir::has_tasks(d))
     else {
         return Ok(Err(reply(
             String::new(),
@@ -142,7 +142,7 @@ fn tag(
     }
 }
 
-// `l7r-gate task-tag <feature> <task> <tag>` from `cwd`.
+// `karo-gate task-tag <feature> <task> <tag>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())

@@ -9,9 +9,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_records::features::{lookup, rulings, task_file, task_view, tasks};
-use l7r_text::names::{key_for, STANDALONE};
-use l7r_text::settings_file::{entries, SWITCHES};
+use karo_records::features::{lookup, rulings, task_file, task_view, tasks};
+use karo_text::names::{key_for, STANDALONE};
+use karo_text::settings_file::{entries, SWITCHES};
 
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
@@ -47,7 +47,7 @@ fn canon(p: &Path) -> PathBuf {
 fn git_lines(root: &Path, args: &[&str]) -> Vec<String> {
     git(root, args)
         .lines()
-        .map(|l| l7r_text::py_text::strip(l).to_owned())
+        .map(|l| karo_text::py_text::strip(l).to_owned())
         .filter(|l| !l.is_empty())
         .collect()
 }
@@ -61,13 +61,13 @@ pub fn touches_engine(root: &Path) -> bool {
 }
 
 // Every path the working tree changes against its base, a moved file's old path and untracked ones among them: the base a hand-in names, else the merge base
-// with the branch work is compared with (`l7r_gate_core::delta_base`), else HEAD.
+// with the branch work is compared with (`karo_gate_core::delta_base`), else HEAD.
 pub fn delta_paths(root: &Path) -> Vec<String> {
-    let base = Some(l7r_gate_core::delta_base::of(root))
+    let base = Some(karo_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut paths = git_lines(root, &["diff", "--no-renames", "--name-only", &base]);
-    paths.extend(l7r_base::untracked::under(root, &[]));
+    paths.extend(karo_base::untracked::under(root, &[]));
     paths
 }
 
@@ -101,7 +101,7 @@ pub fn rows(d: &Path) -> Result<Vec<Value>, Fail> {
 // The rows of a carry record's `text`.
 fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
     text.lines()
-        .filter(|l| !l7r_text::py_text::strip(l).is_empty())
+        .filter(|l| !karo_text::py_text::strip(l).is_empty())
         .map(|l| serde_json::from_str(l).map_err(|e| format!("json.decoder.JSONDecodeError: {e}")))
         .collect()
 }
@@ -235,7 +235,7 @@ pub fn files_into(
         return Ok(Err(why));
     }
     // a task the map of moved tasks names is read where it stands now
-    let moved = l7r_records::features::moved::moved_to(root, feature, task);
+    let moved = karo_records::features::moved::moved_to(root, feature, task);
     let (feature, task) = moved
         .as_ref()
         .map_or((feature, task), |(f, t)| (f.as_str(), t.as_str()));
@@ -364,7 +364,7 @@ pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<
 // The claim key a classified line names (the verdict padded to 14 characters, then `<key> - <note>`).
 pub fn key_of(line: &str) -> String {
     let rest: String = line.chars().skip(14).collect();
-    l7r_text::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
+    karo_text::py_text::strip(rest.split(" - ").next().unwrap_or_default()).to_owned()
 }
 
 // key -> `<feature> <task>` for every DRIFTED claim whose text names an open task row naming its unit; key -> [`BY_ARBITER`] for
@@ -445,12 +445,12 @@ pub fn known_drifts(
 // tasks' home by their word.
 pub fn spec_glob(root: &Path, feat: &str) -> Vec<PathBuf> {
     if feat == STANDALONE {
-        return vec![l7r_records::features::spec_dir::dir(root, feat)];
+        return vec![karo_records::features::spec_dir::dir(root, feat)];
     }
     let prefix = format!("{feat}-");
-    let mut out: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
+    let mut out: Vec<PathBuf> = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .filter(|d| l7r_records::features::py_name(d).starts_with(&prefix))
+        .filter(|d| karo_records::features::py_name(d).starts_with(&prefix))
         .collect();
     out.sort();
     out
@@ -458,7 +458,7 @@ pub fn spec_glob(root: &Path, feat: &str) -> Vec<PathBuf> {
 
 // Every claim key a feature's `gm-review.jsonl` records as an admitted known drift.
 pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
-    let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
+    let mut files: Vec<PathBuf> = karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .chain(spec_glob(root, STANDALONE))
         .map(|d| d.join("gm-review.jsonl"))
@@ -470,7 +470,7 @@ pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
         known_in(&read_text(&f)?, &mut out)?;
     }
     // a drift is written with its task since S1526, beside the rulings
-    let homes = l7r_records::features::feature_dirs(&root.join("specs")).into_iter();
+    let homes = karo_records::features::feature_dirs(&root.join("specs")).into_iter();
     for home in homes.chain(spec_glob(root, STANDALONE)) {
         known_in(&rulings::text(&home), &mut out)?;
     }
@@ -507,7 +507,7 @@ pub struct Reading {
 }
 
 // (owed refusals, introduced, pre-existing, carried) at `root` against the base a hand-in names, else the merge base with
-// the branch work is compared with (`l7r_gate_core::delta_base`), else HEAD.
+// the branch work is compared with (`karo_gate_core::delta_base`), else HEAD.
 pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     let store = super::landing::store(root)?;
     let due = owed(
@@ -517,12 +517,12 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
         Some(&store),
     )?;
     // at a hand-in, the base it names: a finding on another task's staged code below it is not the work's
-    let hand_in = l7r_gate_core::delta_base::named(root);
+    let hand_in = karo_gate_core::delta_base::named(root);
     let mut mb = hand_in
         .clone()
-        .unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
+        .unwrap_or_else(|| karo_gate_core::delta_base::of(root));
     if mb.is_empty() {
-        l7r_text::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
+        karo_text::py_text::strip(&git(root, &["rev-parse", "HEAD"])).clone_into(&mut mb);
     }
     let base_index = if mb.is_empty() {
         Index::new()
@@ -547,7 +547,7 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
             .map(|(u, _)| (u.uid(), u.core.clone()))
             .collect();
         let answered = super::index::answered(&at.cur, &at.index, root)?;
-        let deferred = load_deferred(&l7r_text::settings_dir::at(root, super::index::DEFERRED))?;
+        let deferred = load_deferred(&karo_text::settings_dir::at(root, super::index::DEFERRED))?;
         let qdir = tmp.join("research").join("questions");
         // ...and at a hand-in an owed claim the work leaves as the base held it is the landing's to ask
         let due = if hand_in.is_some() && !due.is_empty() {
@@ -591,7 +591,7 @@ pub fn open_lines(root: &Path, at: &Reading) -> Result<Vec<(String, String)>, Fa
     let rows = live_rows(&at.cur, &at.index);
     // a finding its relabel answered is not open
     let answered = super::index::answered(&at.cur, &at.index, root)?;
-    Ok(open_findings(&rows, &load_deferred(&l7r_text::settings_dir::at(root, super::index::DEFERRED))?)?
+    Ok(open_findings(&rows, &load_deferred(&karo_text::settings_dir::at(root, super::index::DEFERRED))?)?
         .into_iter()
         .filter(|(_, k, _)| !answered.contains(k))
         .map(|(v, k, note)| {
@@ -693,10 +693,10 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
         .filter_map(|l| KNOWN_LINE.captures(l).ok().flatten());
     for m in found {
         let (key, feat, task) = (key_of(&m[1]), m[2].to_owned(), m[3].to_owned());
-        let finding: String = l7r_text::py_text::strip(&m[1]).chars().take(400).collect();
+        let finding: String = karo_text::py_text::strip(&m[1]).chars().take(400).collect();
         for spec in spec_glob(root, &feat).into_iter().take(1) {
             let row = json!({"kind": KNOWN_KIND, "claim": key, "task": task, "finding": finding, "utc": crate::record::repo::utc_now()});
-            rulings::append(&spec, &row, &l7r_text::pyjson::dumps(&row, None, false))?;
+            rulings::append(&spec, &row, &karo_text::pyjson::dumps(&row, None, false))?;
             let name = spec.file_name().unwrap_or_default().to_string_lossy();
             written.push(format!("{name} {task}: {key}"));
         }

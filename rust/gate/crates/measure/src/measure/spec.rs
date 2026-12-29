@@ -1,4 +1,4 @@
-// `l7r-gate measure spec <feature> <name> [args...]`: the measurements of past features that still run, one command each.
+// `karo-gate measure spec <feature> <name> [args...]`: the measurements of past features that still run, one command each.
 //
 // A recorded `command` in a feature's `measurements.json` names one of these, and `make figures` runs it again from the tree's top.
 // Most read `root`, the tree's top; `430 full-reasons` (the run records) reads `cwd`, the working directory. The recorded figures came
@@ -15,9 +15,9 @@ use super::reply;
 use super::spec_figures::{command, feature_file, record, Ran};
 use crate::Reply;
 
-pub const USAGE: &str = "usage: l7r-gate measure spec 239 change-size <from> <to> [--record] | 374 open-rows | 430 full-reasons | 432 triage-price | 449 registered-guards\n";
+pub const USAGE: &str = "usage: karo-gate measure spec 239 change-size <from> <to> [--record] | 374 open-rows | 430 full-reasons | 432 triage-price | 449 registered-guards\n";
 
-// `l7r-gate measure spec <feature> <name> [args...]`; None for a measurement that is none of these.
+// `karo-gate measure spec <feature> <name> [args...]`; None for a measurement that is none of these.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, cwd: &Path) -> Option<Reply> {
     let rest = args.get(2..).unwrap_or(&[]);

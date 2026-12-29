@@ -2,7 +2,7 @@
 // the tree to another feature between the bundle and the record.
 
 use super::{claims, fixture, owed_units, put, reply};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 #[test]
 fn a_note_is_kept_in_the_feature_named_never_the_active_one() {

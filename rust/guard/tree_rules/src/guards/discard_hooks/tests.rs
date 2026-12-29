@@ -3,19 +3,19 @@
 use serde_json::json;
 
 use super::{decide, dirty, judge};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::tool::ask;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::tool::ask;
 
 // The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
-    assert!(l7r_os::testkit::git::run(dir, args).ok(), "git {args:?}");
+    assert!(karo_os::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
 
 // A repository with one committed file left modified and one clean.
-fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-discard-{tag}"));
+fn repo(tag: &str) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-discard-{tag}"));
     std::fs::create_dir_all(d.join("sub")).unwrap();
     let at = d.to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
@@ -361,9 +361,9 @@ fn git_is_read_however_it_is_spelled() {
 
 // A repository with four worktrees under `.worktrees/`: one with a modified file, one with only an untracked file, one with only an
 // ignored build directory, and one clean.
-fn trees(tag: &str) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-discard-wt-{tag}"));
+fn trees(tag: &str) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-discard-wt-{tag}"));
     let at = d.to_string_lossy().into_owned();
     git(&at, &["init", "-q", "-b", "main"]);
     std::fs::write(d.join(".gitignore"), "target/\n.worktrees/\n").unwrap();

@@ -9,7 +9,7 @@ use crate::told::layout_world;
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
 fn a_tree_left_by_work_outside_the_designated_set_counts_nothing_and_keeps_its_work() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let (dir, root) = layout_world("pool-count-designated");
     let mut e = env(&dir);
     (e.cap, e.builders) = (2, 2);
@@ -38,7 +38,7 @@ fn a_tree_left_by_work_outside_the_designated_set_counts_nothing_and_keeps_its_w
     for t in pool.iter_mut().filter(|t| !t.tasks.is_empty()) {
         t.since = "2026-11-26T12:00:00Z".to_owned();
     }
-    l7r_text::builder_pool::write(&common, &pool).unwrap();
+    karo_text::builder_pool::write(&common, &pool).unwrap();
     brief("2026-11-26T12:00:01Z");
     // both are the set's own work: they count
     designate(&["9001"]);

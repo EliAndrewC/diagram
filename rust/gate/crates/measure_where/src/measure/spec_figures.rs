@@ -11,7 +11,7 @@ use super::events::{read_text, Raised};
 // `specs/open/features/<name>/` path where it stands nowhere.
 #[must_use]
 pub fn feature_file(root: &Path, name: &str, file: &str) -> std::path::PathBuf {
-    l7r_records::features::spec_dir::file(root, name, file)
+    karo_records::features::spec_dir::file(root, name, file)
 }
 
 // What one measurement printed and the exit it chose, or the error it stopped on.
@@ -20,7 +20,7 @@ pub type Ran = Result<i32, Raised>;
 // The command a measurement writes beside its own figures under `--record`, so that they can be taken again.
 #[must_use]
 pub fn command(feature: &str, name: &str, args: &str) -> String {
-    format!("scripts/gates/l7r-gate.sh measure spec {feature} {name}{args}")
+    format!("scripts/gates/karo-gate.sh measure spec {feature} {name}{args}")
 }
 
 // `entries` set in the figures file at `path`, which is made where there is none: indented by one and its keys sorted, so a second
@@ -41,8 +41,8 @@ pub fn record(path: &Path, entries: Vec<(&str, Value)>) -> Result<(), Raised> {
     for (key, entry) in entries {
         rec.insert(key.to_owned(), entry);
     }
-    let text = l7r_text::pyjson::dumps(
-        &l7r_text::pyjson::sorted(&Value::Object(rec)),
+    let text = karo_text::pyjson::dumps(
+        &karo_text::pyjson::sorted(&Value::Object(rec)),
         Some(1),
         true,
     );

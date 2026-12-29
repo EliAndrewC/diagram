@@ -5,9 +5,9 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{eject, eject_on, EVENT};
@@ -18,7 +18,7 @@ const REASON: &str = "the round arbiter ruled ask:lane-292-record-gate: eject 45
 // A real ruling of the round arbiter, whole (from `F477/arbiter.jsonl`), because its words are what a
 // simpler reading got wrong: its `asked` names all three changes of the batch, and its `what` says to eject one alone, not to eject
 // another, and to re-run with the two left.
-const RULED: &str = r#"{"trigger": "ask:lane-292-record-gate", "kind": "ask", "unit": "", "asked": "Batch lane-292 (477 T141 d8ac70084e, 454 T15 7dbec48831, 454 T17 d52ccaa535) was refused at attempt 1 and the runner stopped, the batch open, nothing ejected (/diagram/.git/l7r-lane/attempts/lane-292-1.log). (1) RECORD GATE: record-owed owes 4 translation-check units (0018#wuhurec-wanchun-5 and others). They are older debt that 454 T15's fix to translation-owed now surfaces: pairs whose note changed after their check answered. None is a page this batch edits, so the runner reads the row as naming no change of the batch. (2) make quick's check-process-idents: 454 T17 added two settings with no PROCESS: tag, rust/gate/crates/archive/src/client.rs:25 WHOLE and store.rs:19 POST_BUFFER. My decision: eject 454 T17 to a fix-up repair to tag the two settings. For (1), run the 4 owed translation-checks through a page session, which answers them at develop's content, then let the batch re-run, so T15 is not ejected for surfacing real debt. The alternative is to end the batch (lane-end) and re-batch after the answers land. Which route does the process take, and should the lane runner itself handle a T15-style refusal?", "ruling": "continue", "why": "Both refusals are real and cheap to settle, and neither is a loop: 454 T17's two untagged settings are its own defect, and the 4 translation-check units are true debt (notes changed after their checks answered) that 454 T15's fixed check now sees, which is the fix working, not a regression of T15. Waiving them with RECORD_CHECKS_OK would discard real debt, and ending the batch to re-batch costs a full cycle for the same answers. The runner stopping open on a refusal naming no change of the batch happened once at an unmeasured cost, so no tooling fix clears the bar; if it recurs, time it and ask again.", "what": "Take the proposed route. (1) Eject 454 T17 to a fix-up repair that tags rust/gate/crates/archive/src/client.rs:25 WHOLE and store.rs:19 POST_BUFFER with a PROCESS: line (an ident if one stands, else PROCESS: GUESS or PROCESS: NONE), then re-hand it in. (2) Run the 4 owed translation-check units (0018#wuhurec-wanchun-5 and the other three) through a page session, which answers them at develop's content, and land those answers. (3) Re-run batch lane-292 with 477 T141 and 454 T15 only. Do not eject T15, and do not use RECORD_CHECKS_OK. The REVIEWER_CALIBRATION owed line is a separate notice and does not hold this batch.", "utc": "2026-12-07T22:50:39Z"}"#;
+const RULED: &str = r#"{"trigger": "ask:lane-292-record-gate", "kind": "ask", "unit": "", "asked": "Batch lane-292 (477 T141 d8ac70084e, 454 T15 7dbec48831, 454 T17 d52ccaa535) was refused at attempt 1 and the runner stopped, the batch open, nothing ejected (/karo/.git/karo-lane/attempts/lane-292-1.log). (1) RECORD GATE: record-owed owes 4 translation-check units (0018#wuhurec-wanchun-5 and others). They are older debt that 454 T15's fix to translation-owed now surfaces: pairs whose note changed after their check answered. None is a page this batch edits, so the runner reads the row as naming no change of the batch. (2) make quick's check-process-idents: 454 T17 added two settings with no PROCESS: tag, rust/gate/crates/archive/src/client.rs:25 WHOLE and store.rs:19 POST_BUFFER. My decision: eject 454 T17 to a fix-up repair to tag the two settings. For (1), run the 4 owed translation-checks through a page session, which answers them at develop's content, then let the batch re-run, so T15 is not ejected for surfacing real debt. The alternative is to end the batch (lane-end) and re-batch after the answers land. Which route does the process take, and should the lane runner itself handle a T15-style refusal?", "ruling": "continue", "why": "Both refusals are real and cheap to settle, and neither is a loop: 454 T17's two untagged settings are its own defect, and the 4 translation-check units are true debt (notes changed after their checks answered) that 454 T15's fixed check now sees, which is the fix working, not a regression of T15. Waiving them with RECORD_CHECKS_OK would discard real debt, and ending the batch to re-batch costs a full cycle for the same answers. The runner stopping open on a refusal naming no change of the batch happened once at an unmeasured cost, so no tooling fix clears the bar; if it recurs, time it and ask again.", "what": "Take the proposed route. (1) Eject 454 T17 to a fix-up repair that tags rust/gate/crates/archive/src/client.rs:25 WHOLE and store.rs:19 POST_BUFFER with a PROCESS: line (an ident if one stands, else PROCESS: GUESS or PROCESS: NONE), then re-hand it in. (2) Run the 4 owed translation-check units (0018#wuhurec-wanchun-5 and the other three) through a page session, which answers them at develop's content, and land those answers. (3) Re-run batch lane-292 with 477 T141 and 454 T15 only. Do not eject T15, and do not use RECORD_CHECKS_OK. The REVIEWER_CALIBRATION owed line is a separate notice and does not hold this batch.", "utc": "2026-12-07T22:50:39Z"}"#;
 
 struct Shape {
     dir: TempDir,
@@ -39,7 +39,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     std::fs::create_dir_all(&common).unwrap();
     let done = |sha: &str, task: &str| json!({"event": "done", "handed_in": true, "detail": task, "commit": sha, "base": "staged", "utc": "2026-12-07T22:00:00Z"});
     std::fs::write(
-        common.join(l7r_text::names::POOL_LOG),
+        common.join(karo_text::names::POOL_LOG),
         format!(
             "{}\n{}\n{}\n",
             done(&a, "454 T15"),
@@ -56,7 +56,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     let text: String = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
-    put(dir.path(), ".git/l7r-lane/lane.jsonl", &text);
+    put(dir.path(), ".git/karo-lane/lane.jsonl", &text);
     let ruled: Value = serde_json::from_str(RULED).unwrap();
     let other = json!({"trigger": "ask:lane-13-t25", "kind": "ask", "asked": "Batch lane-13 stopped", "ruling": "continue", "what": "End it and eject nothing."});
     put(
@@ -168,7 +168,7 @@ fn a_ruling_unrecorded_or_naming_another_batch_or_not_the_change_s_task_is_refus
 fn a_ruling_ejecting_the_task_of_another_feature_is_refused() {
     // the ruling ejects 454 T17, not 999 T17, though the bare task id matches
     let s = lane292("lane-eject-feature", "snapshot");
-    let pool = s.common.join(l7r_text::names::POOL_LOG);
+    let pool = s.common.join(karo_text::names::POOL_LOG);
     let text = std::fs::read_to_string(&pool).unwrap();
     std::fs::write(&pool, text.replace("454 T17", "999 T17")).unwrap();
     s.refused(("lane-292", &s.b, REASON), 1, "(999 T17)");
@@ -218,7 +218,7 @@ fn a_change_the_batch_already_ejected_is_refused() {
 fn a_lane_log_that_cannot_be_written_refuses_the_ask_naming_it() {
     use std::os::unix::fs::PermissionsExt;
     let s = lane292("lane-eject-unwritable", "snapshot");
-    let file = s.common.join("l7r-lane/lane.jsonl");
+    let file = s.common.join("karo-lane/lane.jsonl");
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
     s.refused(("lane-292", &s.b, REASON), 1, "lane.jsonl");
 }
@@ -226,7 +226,7 @@ fn a_lane_log_that_cannot_be_written_refuses_the_ask_naming_it() {
 #[test]
 fn a_live_runner_refuses_the_ask() {
     let s = lane292("lane-eject-live", "snapshot");
-    let lock = l7r_os::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
+    let lock = karo_os::tool::flock_within(&crate::locks::lock_path(&s.common), 0.0)
         .unwrap()
         .unwrap();
     s.refused(
@@ -234,7 +234,7 @@ fn a_live_runner_refuses_the_ask() {
         1,
         "make lane-stop NOW=1 TIER=lane",
     );
-    let _ = l7r_os::tool::flock(&lock, "-u");
+    let _ = karo_os::tool::flock(&lock, "-u");
 }
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.hand_eject_on_ruling_alone.
@@ -317,10 +317,10 @@ fn a_ruling_that_keeps_the_change_in_other_words_does_not_eject_it() {
 fn another_batch_s_ask_of_the_change_does_not_refuse_this_batch_s() {
     let s = lane292("lane-eject-other", "snapshot");
     let other = json!({"event": EVENT, "batch": "lane-291", "change": s.b});
-    let mut text = std::fs::read_to_string(s.common.join("l7r-lane/lane.jsonl")).unwrap();
+    let mut text = std::fs::read_to_string(s.common.join("karo-lane/lane.jsonl")).unwrap();
     text += &other.to_string();
     text.push('\n');
-    put(s.dir.path(), ".git/l7r-lane/lane.jsonl", &text);
+    put(s.dir.path(), ".git/karo-lane/lane.jsonl", &text);
     let r = s.eject("lane-292", &s.b, REASON);
     assert_eq!(r.code, 0, "{r:?}");
     assert_eq!(s.lane().last().unwrap()["batch"], "lane-292");

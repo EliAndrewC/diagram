@@ -1,7 +1,7 @@
 // The copy lookup's edges: a file beside the plan that is no plan part, a part holding a longer heading, and a git grep that fails.
 
 use super::{base, holding};
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::super::tests::{on, tiers};
 

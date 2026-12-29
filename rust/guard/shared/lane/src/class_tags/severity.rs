@@ -4,7 +4,7 @@
 // out from it and more, and is another thing. Whoever counts bugs counts each word by itself: in one sum of them, fifty that never
 // happened would hide one that stopped everyone.
 
-use l7r_records::features::line_tags;
+use karo_records::features::line_tags;
 
 // The field of a task's file, and the name of its tag.
 pub const FIELD: &str = "severity";

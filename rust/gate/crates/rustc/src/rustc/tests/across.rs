@@ -8,7 +8,7 @@ use super::*;
 // `world` told `vars`, its target and calls kept.
 fn told(world: Held<World>, vars: &[(&str, &str)]) -> Held<World> {
     world.map(|w| World {
-        root: l7r_text::env::Rooted::with(w.root.path().to_path_buf(), vars),
+        root: karo_text::env::Rooted::with(w.root.path().to_path_buf(), vars),
         ..w
     })
 }
@@ -20,8 +20,8 @@ fn fixed(root: &Path, world: &World, tag: &str) {
     test_binary(&world.target.join("exe"), tag);
 }
 
-const ACROSS: &str = "L7R_KEPT_ACROSS";
-const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+const ACROSS: &str = "KARO_KEPT_ACROSS";
+const ATTEMPT: &str = "KARO_LANE_ATTEMPT";
 
 // Catches: the fix-up's attempt running both crates' tests again because the fix moved their keys.
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests.

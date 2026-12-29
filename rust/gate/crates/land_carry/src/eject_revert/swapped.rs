@@ -5,7 +5,7 @@
 use std::collections::{BTreeSet, HashSet};
 use std::path::Path;
 
-use l7r_gate_core::spec_dir;
+use karo_gate_core::spec_dir;
 
 use super::super::branches::{self, Swap};
 use super::super::unfinished::{lines, merge_tree};

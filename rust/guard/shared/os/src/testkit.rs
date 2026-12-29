@@ -13,7 +13,7 @@ use crate::tool::{ask, Said};
 pub mod git;
 pub mod knobs;
 pub mod tasks;
-pub use l7r_git_seam::worktree;
+pub use karo_git_seam::worktree;
 
 // What a stand-in launcher answers the words it is run with.
 type Says = dyn Fn(&[&str]) -> Said;
@@ -38,7 +38,7 @@ pub fn launcher(script: &Path, says: impl Fn(&[&str]) -> Said + 'static) {
 pub fn tools_elsewhere(tree: &Path, build: &Path) {
     std::fs::create_dir_all(build).unwrap();
     std::fs::rename(tree.join("scripts"), build.join("scripts")).unwrap();
-    l7r_text::env::set("L7R_GATE_STARTED", build.join("l7r-gate"));
+    karo_text::env::set("KARO_GATE_STARTED", build.join("karo-gate"));
 }
 
 // The launcher `script` is run again on this thread: for a test of how it is run.
@@ -78,9 +78,9 @@ pub fn says(code: i32, out: &str) -> Said {
 // The guard-log entries that `f` writes on this thread, each `<guard> <event> <rule>`, in order of their text.
 pub fn logged(f: impl FnOnce()) -> Vec<String> {
     let log = TempDir::new("logged");
-    l7r_text::env::set("GUARD_LOG_DIR", &*log);
+    karo_text::env::set("GUARD_LOG_DIR", &*log);
     f();
-    l7r_text::env::unset("GUARD_LOG_DIR");
+    karo_text::env::unset("GUARD_LOG_DIR");
     let mut rows: Vec<String> = std::fs::read_dir(&*log)
         .unwrap()
         .map(|entry| {
@@ -135,7 +135,7 @@ fn clone_by(name: &str, init: impl Fn(&Path) -> Said) -> Held<PathBuf> {
     d.hold(root)
 }
 
-// The develop branch layout under a fresh directory, made from files alone: the checkout `<dir>/diagram` holding the common directory,
+// The develop branch layout under a fresh directory, made from files alone: the checkout `<dir>/karo` holding the common directory,
 // and the trees `.worktrees/coordinator` and `.worktrees/b1`. With `named`, the registry of trees holds the coordinator's entry too.
 // Answers the checkout.
 //
@@ -144,20 +144,20 @@ fn clone_by(name: &str, init: impl Fn(&Path) -> Said) -> Held<PathBuf> {
 // Where a write fails: a test's setup.
 pub fn new_layout(name: &str, named: bool) -> Held<PathBuf> {
     let d = dir(name);
-    let checkout = std::fs::canonicalize(&d).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(&d).unwrap().join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let coordinator = checkout.join(".worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
     worktree(&common, &checkout.join(".worktrees/b1"), "b1");
     if named {
-        let entry = l7r_text::builder_pool::Tree {
+        let entry = karo_text::builder_pool::Tree {
             tree: coordinator,
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+        karo_text::builder_pool::write(&common, &[entry]).unwrap();
     }
     d.hold(checkout)
 }
@@ -179,7 +179,7 @@ pub const T02_CASES: [(&str, &[&str]); 26] = [
     ("cd x && make quick; make done", &["quick", "done"]),
     ("make -j 4 done", &["done"]),
     (
-        "scripts/gates/l7r-gate.sh rust test --crate rust/guard",
+        "scripts/gates/karo-gate.sh rust test --crate rust/guard",
         &["rust-test"],
     ),
     ("make quick done", &["quick", "done"]),
@@ -188,7 +188,7 @@ pub const T02_CASES: [(&str, &[&str]); 26] = [
     ("make static; make static", &["static", "static"]),
     ("bash -c \"cd x && make static\"", &["static"]),
     (
-        "\"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\" rust test",
+        "\"$(git rev-parse --show-toplevel)/scripts/gates/karo-gate.sh\" rust test",
         &["rust-test"],
     ),
     ("$(MAKE) done", &["done"]),
@@ -317,7 +317,7 @@ pub fn held_clone(from: &Path, to: &Path) {
 // Where a file fails: a test's setup.
 #[must_use]
 pub fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
-    use l7r_text::builder_pool::{write, Tree, COORDINATOR};
+    use karo_text::builder_pool::{write, Tree, COORDINATOR};
     std::fs::create_dir_all(base).unwrap();
     let main = base.canonicalize().unwrap();
     let m = main.display().to_string();
@@ -327,7 +327,7 @@ pub fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     git(&["add", "-A"]);
     git(&["commit", "-qm", "base"]);
     let tree = |role: &str| {
-        let t = main.join(l7r_text::layout::WORKTREES).join(role);
+        let t = main.join(karo_text::layout::WORKTREES).join(role);
         let at = t.display().to_string();
         git(&["worktree", "add", "-q", "--detach", &at]);
         t.canonicalize().unwrap()

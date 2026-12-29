@@ -92,7 +92,7 @@ impl Build {
 
 // `f` true within 5 s.
 fn soon(f: impl FnMut() -> bool) -> bool {
-    l7r_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
+    karo_base::poll::until(Duration::from_secs(5), Duration::from_millis(2), f)
 }
 
 fn wait(poll: u64, say: &dyn Fn(&str)) -> Wait<'_> {
@@ -238,7 +238,7 @@ fn a_build_waits_for_no_place_and_one_word_brings_the_places_back() {
     assert!(build.stays(), "the lane's and the critical path's stand");
     drop(build);
     // a run's own word over it
-    let own = |k: &str| (k == "L7R_BUILD_POLICY").then(|| "tokens".to_owned());
+    let own = |k: &str| (k == "KARO_BUILD_POLICY").then(|| "tokens".to_owned());
     assert_eq!(slots(&own).room.unwrap().extra, 14);
 }
 
@@ -319,7 +319,7 @@ fn gate_mark(dir: &Path, name: &str) -> File {
     file
 }
 
-// Catches a test or lint build growing by a token freed while a builder's `l7r-gate` build, which its builder waits on,
+// Catches a test or lint build growing by a token freed while a builder's `karo-gate` build, which its builder waits on,
 // is short of one, and a critical build held back by it.
 // Asserts COMPILER_PLACES_SHARED.gate_build_first.
 #[test]
@@ -336,7 +336,7 @@ fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones(
     assert!(comes_to(&dir, 8, 0));
 }
 
-// Catches a long build taking its first token while a builder's `l7r-gate` build waits for its own, and a short build's held back
+// Catches a long build taking its first token while a builder's `karo-gate` build waits for its own, and a short build's held back
 // by it.
 // Asserts COMPILER_PLACES_SHARED.gate_build_first.
 #[test]

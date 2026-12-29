@@ -5,14 +5,14 @@ use std::os::unix::process::CommandExt as _;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_os::signal::{send, Target, SIGKILL, SIGTERM};
+use karo_os::signal::{send, Target, SIGKILL, SIGTERM};
 use serde_json::json;
 
 use super::super::leftover::{ended, ended_by, recorded};
 use super::*;
 
 fn record(w: &World) -> PathBuf {
-    w.common.join("l7r-lane/check-running.json")
+    w.common.join("karo-lane/check-running.json")
 }
 
 // Whether the process runs: gone and a zombie are both no.
@@ -51,7 +51,7 @@ fn stepped(
 #[test]
 fn a_check_left_running_by_a_killed_runner_is_ended_before_the_tree_is_brought() {
     let w = World::new("leftover-ended");
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     std::fs::write(
         w.root.join("Makefile"),
         "check-tier:\n\t@:\nlong:\n\t@sleep 30 & echo $$! > child; wait\n",
@@ -81,10 +81,10 @@ fn a_check_left_running_by_a_killed_runner_is_ended_before_the_tree_is_brought()
 #[test]
 fn a_check_is_recorded_while_it_runs_and_not_after() {
     let w = World::new("leftover-record");
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     std::fs::write(
         w.root.join("Makefile"),
-        "check-tier:\n\t@:\nshow:\n\t@until cat .git/l7r-lane/check-running.json 2>/dev/null | grep '}'; do sleep 0.01; done\n",
+        "check-tier:\n\t@:\nshow:\n\t@until cat .git/karo-lane/check-running.json 2>/dev/null | grep '}'; do sleep 0.01; done\n",
     )
     .unwrap();
     let attempt = w.root.join("attempt.log");
@@ -111,7 +111,7 @@ fn stray(at: &Path) -> (u32, u32) {
 #[test]
 fn what_a_dead_make_left_in_the_runner_s_group_is_ended_where_it_stands_in_the_tree() {
     let w = World::new("leftover-group");
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     let (pid, group) = stray(&w.root);
     let (apart, elsewhere) = stray(Path::new("/"));
     let recorded = |group: u32| {
@@ -140,7 +140,7 @@ fn what_a_dead_make_left_in_the_runner_s_group_is_ended_where_it_stands_in_the_t
 fn refusal(attempt: &Path, pid: u32) -> i32 {
     let said = format!(
         "{}`make x` (pid 2) is already running in this tree as pid {pid}, or stop it (`kill {pid}`) and run again.\n",
-        l7r_gate_rustc_base::RUN_REFUSED
+        karo_gate_rustc_base::RUN_REFUSED
     );
     std::fs::write(attempt, said).unwrap();
     2

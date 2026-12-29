@@ -1,6 +1,6 @@
 // A feature's last box found already built, where the feature holds its report already.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::{commit, has, last_box, ran, tip, world, STAGING};
 

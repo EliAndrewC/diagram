@@ -1,12 +1,12 @@
 // A hand-in's work kept as a commit whatever stops it.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{at_head, holds, pool};
 use super::super::{none as clear, run, Asked};
 use super::{snapshot_by, snapshot_of, WORK};
 
-const T01: &str = "refs/l7r/hand-in-work/9001-T01";
+const T01: &str = "refs/karo/hand-in-work/9001-T01";
 
 // A builder's edits after a first refusal would otherwise stand in the tree alone. Each run keeps the tree as it finds it, new
 // files too, and the hand-in that ends drops it.

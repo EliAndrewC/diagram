@@ -53,8 +53,8 @@ use std::time::{Duration, SystemTime};
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row, steps};
-use l7r_gate_rustc_base::line::Line;
+use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row, steps};
+use karo_gate_rustc_base::line::Line;
 use serde_json::{json, Value};
 
 use super::{shown, slot, spent, Ran, World};
@@ -97,7 +97,7 @@ impl Compiled {
     pub(super) fn of(ran: &Ran) -> Self {
         Self {
             count: compiled(&ran.stdout).filter(|_| ran.code == 0),
-            units: l7r_gate_rustc_base::why::units(&ran.stdout),
+            units: karo_gate_rustc_base::why::units(&ran.stdout),
         }
     }
 
@@ -137,10 +137,10 @@ pub(super) fn counted(mut ran: Ran) -> (Ran, Compiled) {
 // goal names none (`.DEFAULT_GOAL`), so the gate's own form stands.
 pub(super) fn run_target(run_what: &str, cmd: &str) -> String {
     let words: Vec<&str> = run_what.split('\'').step_by(2).collect();
-    l7r_base::make::invoked(&words.join("QUOTED=1"))
+    karo_base::make::invoked(&words.join("QUOTED=1"))
         .into_iter()
         .next()
-        .filter(|t| t != l7r_base::make::DEFAULT_GOAL)
+        .filter(|t| t != karo_base::make::DEFAULT_GOAL)
         .unwrap_or_else(|| format!("rust-{cmd}"))
 }
 
@@ -167,18 +167,18 @@ pub(super) fn asked(
     step: &str,
     go: impl FnOnce(&Path) -> crate::Reply,
 ) -> crate::Reply {
-    let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
-    let root = l7r_text::env::Rooted::process(tree.to_path_buf());
+    let goal = karo_base::make::outermost_goal(Path::new("/proc"), std::process::id());
+    let root = karo_text::env::Rooted::process(tree.to_path_buf());
     asked_under(&root, goal.as_deref(), step, go)
 }
 
 pub(super) fn asked_under(
-    root: &l7r_text::env::Rooted,
+    root: &karo_text::env::Rooted,
     goal: Option<&str>,
     step: &str,
     go: impl FnOnce(&Path) -> crate::Reply,
 ) -> crate::Reply {
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let said = go(root);
     if goal == Some(TIMED) && said.code != 2 {
         let span = (began, SystemTime::now());
@@ -190,14 +190,14 @@ pub(super) fn asked_under(
 
 // PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
 // `step` over `manifests`, begun: held until what this gives is dropped, so that a run stopped in it leaves the step's line all the same,
-// marked `cut` (`l7r_os::steps`). Its own line is written at its end as ever.
+// marked `cut` (`karo_os::steps`). Its own line is written at its end as ever.
 pub(super) fn opened<P: AsRef<Path>>(
     world: &World,
     step: &str,
     manifests: &[P],
     began: SystemTime,
-) -> l7r_os::steps::Held {
-    l7r_os::steps::open(step, began, stopped(world, step, manifests))
+) -> karo_os::steps::Held {
+    karo_os::steps::open(step, began, stopped(world, step, manifests))
 }
 
 // What writes the line of a `step` over `manifests` that a signal stopped: it names its crates as the step's own line would.
@@ -205,7 +205,7 @@ pub(super) fn stopped<P: AsRef<Path>>(
     world: &World,
     step: &str,
     manifests: &[P],
-) -> l7r_os::steps::Write {
+) -> karo_os::steps::Write {
     let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
     let mut fields = serde_json::Map::from_iter([("crates".to_owned(), json!(crates))]);
     scratched(world, step, &mut fields);
@@ -248,7 +248,7 @@ pub(super) fn stretch<T>(
     manifests: &[PathBuf],
     go: impl FnOnce() -> T,
 ) -> T {
-    let (began, before) = (l7r_event_log::guards::event_log_hooks::began(), used());
+    let (began, before) = (karo_event_log::guards::event_log_hooks::began(), used());
     let held = opened(world, step, manifests, began);
     let got = go();
     drop(held);
@@ -267,7 +267,7 @@ pub(super) fn stretch<T>(
 // PROCESS: BUILD_CACHE_OUTLIVES_CONTAINER.build_names_drive
 fn drive(world: &World) -> String {
     let target = world.target_override.as_ref().map(PathBuf::from);
-    l7r_lane_facts::builds_outside::drive(target.as_ref().unwrap_or(&world.target))
+    karo_lane_facts::builds_outside::drive(target.as_ref().unwrap_or(&world.target))
 }
 
 // `wrote`, for a compile: its `compiled` count where cargo gave one, and its `units`.

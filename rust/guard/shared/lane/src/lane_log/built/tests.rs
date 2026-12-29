@@ -1,8 +1,8 @@
 use serde_json::{json, Value};
 
 use super::{bases::Bases, rows, Rows};
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::{POOL_BUILT, POOL_LOG};
+use karo_os::tempdir::TempDir;
+use karo_text::names::{POOL_BUILT, POOL_LOG};
 
 const A: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";

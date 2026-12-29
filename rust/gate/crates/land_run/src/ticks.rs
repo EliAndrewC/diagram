@@ -29,20 +29,20 @@ impl Land {
         if !named.is_empty() {
             self.say(&format!("land: {} not ticked - a landing ticks nothing (486 T07, plan D3): a box ticks inside the hand-in that carries its work, so one handed in before that is owed its tick (make tick F= T= NOTE=)", named.join(", ")));
         }
-        // the landed tasks, which the push reads as `L7R_LAND_TICKS` (its hold and its gated merge), and the feature being landed.
+        // the landed tasks, which the push reads as `KARO_LAND_TICKS` (its hold and its gated merge), and the feature being landed.
         // The push is told the feature because its gated merge would else read `.tooling/feature.json`, which `make claim` points
         // at a feature filed mid-task, and refuse the landing as that one's. Of several features the push names the primary group
         // ([`groups`])
         let primary = &groups[self.primary.get()];
         // PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks
-        self.export("L7R_LAND_TICKS", &primary.tasks.join(" "));
+        self.export("KARO_LAND_TICKS", &primary.tasks.join(" "));
         self.export("SPECIFY_FEATURE", &name_of(&primary.d));
         // ...and the ruling that they land beside another started task: the push and the CI merge ask the hold again, of every
         // feature the delta carries, so each group's ruling is told
         self.export_ready(groups, self.primary.get())?;
         let rc = self.loud(
             &[&self.script("sync-with-main.sh"), "done"],
-            &[("L7R_LAND_TICKS", &primary.tasks.join(" "))],
+            &[("KARO_LAND_TICKS", &primary.tasks.join(" "))],
         )?;
         self.pushed.set(rc == 0 || rc == MERGED);
         let landed = if named.is_empty() {

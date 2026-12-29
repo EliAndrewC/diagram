@@ -12,7 +12,7 @@ mod e2e;
 
 // Where a tree's records go: beside its event logs.
 fn alive_dir(root: &Path) -> PathBuf {
-    root.join(".git/l7r-events/alive")
+    root.join(".git/karo-events/alive")
 }
 
 // The file a test's watch waits for before it reads its record (`alive.rs`'s `GATE_KNOB`).
@@ -159,7 +159,7 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
         Duration::from_millis(1500),
         Some(Path::new("/r.txt")),
     );
-    let want = "rust-checks: SLOW: a test program still ran past its bound of 1.5 s (L7R_RUST_ALIVE_MS): tests still running \
+    let want = "rust-checks: SLOW: a test program still ran past its bound of 1.5 s (KARO_RUST_ALIVE_MS): tests still running \
                 none named; test threads batch::tests::a, run::tests::b in pipe_read (cut to 15 characters by the kernel), each in the wait it stood in; \
                 processes 10 prog --10 in hrtimer_nanosleep; 11 prog --11 x in hrtimer_nanosleep; its record: /r.txt\n";
     assert_eq!(said, want);

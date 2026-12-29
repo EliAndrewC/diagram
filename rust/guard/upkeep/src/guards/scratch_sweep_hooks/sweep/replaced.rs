@@ -14,7 +14,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_os::tool::flock_within;
+use karo_os::tool::flock_within;
 
 use super::hourly::{gb, size, under};
 use super::{children, idle, newest, old, prune, Config, Item};

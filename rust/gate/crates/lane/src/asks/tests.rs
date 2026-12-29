@@ -9,10 +9,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{held, put, scratch};
-use l7r_os::spawn::answering;
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::tasks::TextsAt;
+use karo_gate_core::ci::fixtures::{held, put, scratch};
+use karo_os::spawn::answering;
+use karo_os::tempdir::TempDir;
+use karo_records::features::tasks::TextsAt;
 use serde_json::{json, Value};
 
 use super::{Asks, Logs, Programs};
@@ -315,7 +315,7 @@ impl Asks for Told<'_> {
 pub(crate) fn dated(utc: &str, format: &str) -> Option<String> {
     let secs: u64 = match utc.strip_prefix('@') {
         Some(s) => s.parse().ok()?,
-        None => l7r_os::iso::parse(utc)? as u64,
+        None => karo_os::iso::parse(utc)? as u64,
     };
     let (hour, minute) = (secs / 3600 % 24, secs / 60 % 60);
     let clock = format!("{}:{minute:02}", (hour + 11) % 12 + 1);
@@ -323,7 +323,7 @@ pub(crate) fn dated(utc: &str, format: &str) -> Option<String> {
         return Some(clock);
     }
     if format == "+%F" {
-        return Some(l7r_os::iso::utc(secs)[..10].to_owned());
+        return Some(karo_os::iso::utc(secs)[..10].to_owned());
     }
     assert_eq!(format, "+%a %-I:%M %p");
     let day = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"][(secs / 86_400 % 7) as usize];

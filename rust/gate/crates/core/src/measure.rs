@@ -3,12 +3,12 @@
 
 use std::path::{Path, PathBuf};
 
-// The ISO times the reviews read: the guard's `l7r_os::iso`, so that there is one implementation.
+// The ISO times the reviews read: the guard's `karo_os::iso`, so that there is one implementation.
 pub mod popup_rounds {
-    pub use l7r_os::iso;
+    pub use karo_os::iso;
 }
 
-// The project's tools listed from the code, for `l7r-gate check tool-signals` and `measure tool-yield` alike.
+// The project's tools listed from the code, for `karo-gate check tool-signals` and `measure tool-yield` alike.
 pub mod tool_inventory;
 
 // What each figure of a report that states time is: waited on, beside the work, or not measured.

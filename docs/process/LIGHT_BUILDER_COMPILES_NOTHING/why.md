@@ -2,8 +2,8 @@ The number of builders at once is held down by the memory and processor time of 
 none. A builder kept to such work adds little load, but only while nothing can compile in its tree.
 
 - `nothing_compiles_there`: three layers refuse, so that a command the first misreads still compiles nothing. The guard reads a
-  builder's command before it runs and says what to do instead; the steps of `l7r-gate rust` refuse whatever asked them; and the
-  wrapper `scripts/gates/l7r-gate.sh` runs a kept build, waits for one where none is, and refuses a drawing program, of which none is kept.
+  builder's command before it runs and says what to do instead; the steps of `karo-gate rust` refuse whatever asked them; and the
+  wrapper `scripts/gates/karo-gate.sh` runs a kept build, waits for one where none is, and refuses a drawing program, of which none is kept.
   - The targets it refuses are one list, `BUILDS`, held to the Makefile by a test, and the brief's tests hold what a light builder is
     told to run against the same list.
   - The format passes, and so do the steps that only read a change. A step that compiles nothing but is neither, such as `dead`, is

@@ -24,7 +24,7 @@ fn write(root: &Path, files: &[(&str, &str)]) {
 }
 
 fn git(root: &Path, args: &[&str]) -> String {
-    let out = l7r_os::spawn::output(
+    let out = karo_os::spawn::output(
         Command::new("git")
             .arg("-C")
             .arg(root)
@@ -70,10 +70,10 @@ fn the_edit_opens_the_first_top_level_function_and_a_file_with_none_is_said() {
 
 #[test]
 fn a_log_line_gives_its_pass_crate_kind_and_peak() {
-    let lib = "warm\t317332\t9.7\t0\trustc --crate-name l7r_base --edition=2021 src/lib.rs --crate-type lib -C opt-level=2";
+    let lib = "warm\t317332\t9.7\t0\trustc --crate-name karo_base --edition=2021 src/lib.rs --crate-type lib -C opt-level=2";
     assert_eq!(
         row(lib),
-        Some(("warm".into(), "l7r_base".into(), "lib".into(), 317_332))
+        Some(("warm".into(), "karo_base".into(), "lib".into(), 317_332))
     );
     let test = "clean1\t705080\t165.2\t0\trustc --crate-name run_state src/lib.rs --test";
     assert_eq!(row(test).unwrap().2, "test");
@@ -166,12 +166,12 @@ if [ "$1" = metadata ]; then
   printf '{"packages": [%s, %s]}' "$(p a)" "$(p b)"
   exit
 fi
-echo "$L7R_SPLIT_PASS $*" >> "$here/asked"
+echo "$KARO_SPLIT_PASS $*" >> "$here/asked"
 [ -e "$here/red" ] && { echo "error: it is red"; exit 101; }
-row() { printf '%s\t%s\t1\t0\trustc --crate-name %s\n' "$L7R_SPLIT_PASS" 1048576 "$1" >> "$L7R_SPLIT_LOG"; }
+row() { printf '%s\t%s\t1\t0\trustc --crate-name %s\n' "$KARO_SPLIT_PASS" 1048576 "$1" >> "$KARO_SPLIT_LOG"; }
 row "a --crate-type lib"; row "b --test"
 "#;
-    l7r_gate_core::write_executable(&at, text);
+    karo_gate_core::write_executable(&at, text);
     at.display().to_string()
 }
 
@@ -354,7 +354,7 @@ fn a_file_is_the_deepest_holder_s_and_a_commit_compiles_what_is_built_on_it() {
 // the split does not keep; c6 splits it - `ga` holding x (5 lines), `gb` built on `ga` holding y (5), the leaf `g` (6, its
 // `guards.rs` kept) on both.
 fn history(repo: &Path) -> (String, String) {
-    l7r_gate_core::ci::fixtures::held(repo, &[]);
+    karo_gate_core::ci::fixtures::held(repo, &[]);
     let old = [
         ("g/Cargo.toml", "[package]\nname = \"g\"\n"),
         ("g/src/lib.rs", "a\n"),
@@ -465,7 +465,7 @@ fn the_replay_counts_what_each_commit_compiles_after_the_split() {
 
 // A stand-in cargo: what it was run with - its words, whether a slot mark and the pool's jobserver were handed it, whether a compiler
 // token is held, and whether the shell that runs it has another child, which is the pool's broker - one line to `$SEEN`.
-const STAND_IN: &str = "#!/bin/bash\nheld=no\nfor f in \"$L7R_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && held=yes; done\nread -ra kids < \"/proc/$PPID/task/$PPID/children\"\nbroker=no; [ ${#kids[@]} -gt 1 ] && broker=yes\necho \"words=$* held=${L7R_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} token=$held broker=$broker\" >> \"$SEEN\"\n";
+const STAND_IN: &str = "#!/bin/bash\nheld=no\nfor f in \"$KARO_BUILD_SLOT_DIR\"/token-[0-9]*; do [ -e \"$f\" ] && ! flock -n \"$f\" true && held=yes; done\nread -ra kids < \"/proc/$PPID/task/$PPID/children\"\nbroker=no; [ ${#kids[@]} -gt 1 ] && broker=yes\necho \"words=$* held=${KARO_BUILD_SLOT_HELD:-} jobserver=${CARGO_MAKEFLAGS:-} token=$held broker=$broker\" >> \"$SEEN\"\n";
 
 // The pass's command run with a stand-in cargo and a scratch slot directory, the stand-in's line and the slot marks returned.
 fn pass_seen(tag: &str, root: &Path, pass: &super::build::Pass) -> (String, String) {
@@ -486,14 +486,14 @@ fn pass_seen(tag: &str, root: &Path, pass: &super::build::Pass) -> (String, Stri
     };
     let ran = work
         .pass(pass)
-        .env_remove("L7R_BUILD_SLOT_HELD")
-        .env_remove("L7R_BUILD_CRITICAL")
+        .env_remove("KARO_BUILD_SLOT_HELD")
+        .env_remove("KARO_BUILD_CRITICAL")
         .env("SEEN", &seen)
-        .env("L7R_BUILD_SLOT_DIR", &slots)
-        .env("L7R_TOOLS_HOME", &*scratch)
-        .env("L7R_BUILD_SLOTS", "1")
-        .env("L7R_BUILD_TOKENS", "4")
-        .env("L7R_TOOL_PHASE_GATE", scratch.join("no-gate"))
+        .env("KARO_BUILD_SLOT_DIR", &slots)
+        .env("KARO_TOOLS_HOME", &*scratch)
+        .env("KARO_BUILD_SLOTS", "1")
+        .env("KARO_BUILD_TOKENS", "4")
+        .env("KARO_TOOL_PHASE_GATE", scratch.join("no-gate"))
         .status()
         .unwrap();
     assert!(ran.success());

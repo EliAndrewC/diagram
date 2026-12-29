@@ -23,8 +23,8 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::names::{is_key, own, STANDALONE};
-use l7r_text::py_text::{is_standalone, is_task};
+use karo_text::names::{is_key, own, STANDALONE};
+use karo_text::py_text::{is_standalone, is_task};
 
 use super::super::events::git;
 use super::book::Key;
@@ -336,7 +336,7 @@ fn diffs(root: &Path, commits: &[Commit]) -> HashMap<String, Vec<(String, u64, u
     let mut cmd = Command::new("git");
     cmd.arg("-C").arg(root);
     cmd.args(["log", "--no-walk=unsorted", "--stdin", "--numstat", FORMAT]);
-    let out = l7r_os::spawn::fed(&mut cmd, hashes).map_or_else(|_| Vec::new(), |o| o.stdout);
+    let out = karo_os::spawn::fed(&mut cmd, hashes).map_or_else(|_| Vec::new(), |o| o.stdout);
     parse(&String::from_utf8_lossy(&out))
         .into_iter()
         .map(|c| (c.sha, c.files))

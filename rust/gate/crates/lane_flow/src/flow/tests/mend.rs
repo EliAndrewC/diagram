@@ -3,9 +3,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_lane_tier::mend::{cli, Ask};
-use l7r_lane::owed_due::mend::standing;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_lane_tier::mend::{cli, Ask};
+use karo_lane::owed_due::mend::standing;
 
 use super::promotion::onto_staging;
 use super::{World, DEVELOP};
@@ -45,6 +45,6 @@ fn a_mend_stays_owed_through_a_red_batch_and_is_closed_by_the_batch_that_passes_
     let on = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
     assert!(on.contains("notes/mend.txt"), "{on}");
     assert_eq!(owed().count(), 0);
-    let list = std::fs::read_to_string(w.common.join(l7r_lane::owed_due::FILE)).unwrap();
+    let list = std::fs::read_to_string(w.common.join(karo_lane::owed_due::FILE)).unwrap();
     assert!(list.contains("passed with it"), "{list}");
 }

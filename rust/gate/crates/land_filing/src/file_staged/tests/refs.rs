@@ -1,6 +1,6 @@
 // A filing that moves an ident's references commits them regenerated with it.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file};
+use karo_gate_core::ci::fixtures::{git, put, task_file};
 
 use super::super::super::branches::STAGING;
 use super::super::super::tests::has;
@@ -173,7 +173,7 @@ fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
     );
     assert!(status.contains("docs/draft-tool.md"), "{status}");
     let trees = git(&w.root, &["worktree", "list"]);
-    let standing = trees.lines().filter(|l| l.contains("l7r-filing-")).count();
+    let standing = trees.lines().filter(|l| l.contains("karo-filing-")).count();
     assert_eq!(standing, 1, "{trees}");
     // beside the untracked drafts, a commit that reaches no ident writes none
     let refreshed = || super::super::super::process_refs::refreshed(&w.root, STAGING, "in a test");
@@ -214,7 +214,7 @@ fn a_landing_s_filing_of_a_ledger_row_carries_the_list_of_the_ident_it_names() {
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ident"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    let ledger = format!("{}/2026-12.md", l7r_records::ledger::folder::DIR);
+    let ledger = format!("{}/2026-12.md", karo_records::ledger::folder::DIR);
     put(&w.root, &ledger, "| under HELD_RULE |\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the owed rows"]);

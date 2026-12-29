@@ -16,7 +16,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 H="$HERE"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
 T=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$T"' EXIT
-export L7R_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
+export KARO_RECORD_PLACES_DIR="$T/places"  # its own turns, never the machine's (511 T04)
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
@@ -75,14 +75,14 @@ agent t5 | "$H/checks-hooks.sh" pretool >/dev/null 2>&1
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t5","tool_input":{},"tool_response":{"status":"async_launched","agentId":"ag5"}}))' "$C" | "$H/checks-hooks.sh" launched
 edit "about 10 by 8 feet" "about 10 by 8 ft"; rc=$?
 [ "$rc" = 2 ] && ok "a new round freezes the page again" || no "not frozen" "rc=$rc"
-out="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the agent died silently" )"  # what `make check-closed` runs
+out="$( cd "$C" && under_make "$HERE/../../scripts/gates/karo-gate.sh" checks-close q:0105 "the agent died silently" )"  # what `make check-closed` runs
 edit "about 10 by 8 feet" "about 10 by 8 ft"; rc=$?
 [ "$rc" = 2 ] && seen out -q "0 silent dispatch(es)" && ok "make check-closed leaves a LIVE check alone (only a silent one closes)" || no "check-closed closed a live check" "rc=$rc $out"
 # a check the session STOPPED itself (TaskStop) never returns: AGENT= closes it though it is not silent (374, arbiter hour 4)
-out="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the session stopped it" ag9 )"
+out="$( cd "$C" && under_make "$HERE/../../scripts/gates/karo-gate.sh" checks-close q:0105 "the session stopped it" ag9 )"
 seen out -q "0 silent dispatch(es)" && ok "AGENT= closes only the agent it names" || no "AGENT= closed another agent's check" "$out"
-out="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the session stopped it" ag5 )"
-again="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "nothing left running now" )"
+out="$( cd "$C" && under_make "$HERE/../../scripts/gates/karo-gate.sh" checks-close q:0105 "the session stopped it" ag5 )"
+again="$( cd "$C" && under_make "$HERE/../../scripts/gates/karo-gate.sh" checks-close q:0105 "nothing left running now" )"
 seen out -q "1 silent dispatch(es)" && ! seen again -q "still running" && ok "make check-closed AGENT= closes the check the session stopped: nothing is left running on its page" || no "the stopped check still counts as running" "$out / $again"
 # --- what the freeze leaves alone, and its log line
 # Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.

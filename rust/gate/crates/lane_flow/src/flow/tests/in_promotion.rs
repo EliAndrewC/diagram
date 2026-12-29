@@ -5,10 +5,10 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::{tiers::set, tiers::By, tiers::BUILDER_COUNT, tiers::RUN_DISPATCH};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::record::repo::utc_now;
+use karo_lane::{tiers::set, tiers::By, tiers::BUILDER_COUNT, tiers::RUN_DISPATCH};
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::{World, SPEC, STAGING};
@@ -41,8 +41,8 @@ impl Promoting {
             second.display(),
             w.common.join(builder_pool::FILE).display()
         );
-        l7r_gate_core::write_executable(&w.root.join("shell"), &script);
-        l7r_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nsleep 30\n");
+        karo_gate_core::write_executable(&w.root.join("shell"), &script);
+        karo_gate_core::write_executable(&w.root.join("claude"), "#!/bin/sh\nsleep 30\n");
         // the flow's feature is a Draft, of which the ranking offers no task: here it is open, in the coordinator's tree, where the
         // ranking reads it, as at `staging`'s tip
         let open = super::SPEC_MD.replace("**Status**: Draft", "**Status**: In progress");
@@ -63,7 +63,7 @@ impl Promoting {
             utc: "2026-12-23T12:00:00Z",
         };
         set(
-            &l7r_lane_facts::knobs::clone_of(&self.w.common),
+            &karo_lane_facts::knobs::clone_of(&self.w.common),
             knob,
             to,
             by,
@@ -113,7 +113,7 @@ impl Promoting {
     // The runner `which` at a step of its own until `done` holds, for at most `s` seconds: whether it held.
     fn beside(&self, which: Which, s: u64, done: impl Fn() -> bool) -> bool {
         with_beside_as(&self.w.common, which, &|k: &str| self.env(k), 0.05, || {
-            l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
+            karo_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
         })
     }
 
@@ -128,7 +128,7 @@ impl Promoting {
                 text.push_str(&format!("{end}\n"));
             }
         }
-        std::fs::write(self.w.common.join(l7r_text::names::POOL_LOG), text).unwrap();
+        std::fs::write(self.w.common.join(karo_text::names::POOL_LOG), text).unwrap();
     }
 }
 
@@ -143,8 +143,8 @@ impl Drop for Promoting {
                 .and_then(|p| u32::try_from(p).ok())
                 .filter(|p| *p > 1)
             {
-                let group = l7r_os::signal::Target::Group(pid);
-                l7r_os::signal::send(group, l7r_os::signal::SIGKILL);
+                let group = karo_os::signal::Target::Group(pid);
+                karo_os::signal::send(group, karo_os::signal::SIGKILL);
             }
         }
     }
@@ -155,13 +155,13 @@ impl Drop for Promoting {
 fn at_staged_the_check_runner_s_threads_start_a_builder_while_its_step_runs() {
     let p = Promoting::new("flow-promo-starts");
     // a hold on validation, which stops this runner's work in nothing
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "2026-12-23T05:00:00Z".to_owned(),
         reason: "validation held".to_owned(),
         who: "test".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&p.w.common, &hold).unwrap();
+    karo_lane::lane_hold::write(&p.w.common, &hold).unwrap();
     assert!(p.beside(Which::Check, 60, || p.moved(DISPATCHED).len() == 2));
     // one builder a task, though both trees read as free all the while and the sweep ran on
     assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);
@@ -175,7 +175,7 @@ fn with_no_run_list_the_ranking_s_first_pick_is_briefed() {
     let p = Promoting::new("flow-promo-first");
     let first = || pick(&p.w.common, &[], false).map(|(n, _)| n);
     assert_eq!(first().as_deref(), Some("900 T01"));
-    l7r_lane::pool_hold::run::write_priority(&p.w.common, &["900 T02".to_owned()], "t").unwrap();
+    karo_lane::pool_hold::run::write_priority(&p.w.common, &["900 T02".to_owned()], "t").unwrap();
     assert_eq!(first().as_deref(), Some("900 T02"));
     p.handouts();
     assert_eq!(p.moved(DISPATCHED)[0], "900 T02");
@@ -186,10 +186,10 @@ fn with_no_run_list_the_ranking_s_first_pick_is_briefed() {
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]
 fn only_designated_work_is_started_while_a_designation_stands() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let p = Promoting::new("flow-promo-designated");
     p.knob(BUILDER_COUNT, "2");
-    l7r_lane::pool_hold::run::write_priority(&p.w.common, &["900 T01".to_owned()], "t").unwrap();
+    karo_lane::pool_hold::run::write_priority(&p.w.common, &["900 T01".to_owned()], "t").unwrap();
     let d = Designated {
         names: vec!["900 T02".to_owned()],
         ..Designated::default()
@@ -207,11 +207,11 @@ fn only_designated_work_is_started_while_a_designation_stands() {
 // Asserts POOL_TREES_KEPT_BUSY.oversized_set_aside.
 #[test]
 fn a_designated_task_too_large_for_a_brief_is_said_once_by_the_sweeps() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let p = Promoting::new("flow-promo-designated-sized");
     let at = &p.w.coordinator;
     let large = "T03 [measure] which, what, how, whether, which, what, how";
-    l7r_gate_core::ci::fixtures::tasks(at, SPEC, &[large]);
+    karo_gate_core::ci::fixtures::tasks(at, SPEC, &[large]);
     git(at, &["add", "-A"]);
     git(at, &["commit", "-qm", "900: a task too large"]);
     let to = git(at, &["rev-parse", "HEAD"]);
@@ -234,7 +234,7 @@ fn a_designated_task_too_large_for_a_brief_is_said_once_by_the_sweeps() {
 // Asserts POOL_TREES_KEPT_BUSY.designated_short_said.
 #[test]
 fn designated_work_running_short_is_said_once_by_the_sweeps() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let p = Promoting::new("flow-promo-designated-short");
     p.knob(BUILDER_COUNT, "2");
     let d = Designated {
@@ -275,7 +275,7 @@ fn a_brief_under_way_holds_no_other_start() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_sweep_fills_both_trees_from_one_ranking() {
-    use l7r_queue::builder_queue::policy::kept::made;
+    use karo_queue::builder_queue::policy::kept::made;
     let p = Promoting::new("flow-promo-one-ranking");
     p.knob(BUILDER_COUNT, "2");
     let since = "2026-12-25T05:00:00Z";
@@ -344,7 +344,7 @@ fn a_pass_starts_builders_and_leaves_the_landing_to_a_thread_of_its_own() {
     std::fs::copy(&registry, p.w.root.join("held-T01")).unwrap();
     p.trees(&[("", ""), ("T07", since)]);
     let listed = [("900 T01".to_owned(), None)];
-    l7r_lane::pool_hold::run::set(&p.w.common, &listed, ("the flow", since), (false, 2, 10))
+    karo_lane::pool_hold::run::set(&p.w.common, &listed, ("the flow", since), (false, 2, 10))
         .unwrap();
     let said = || log::read(&p.w.common).iter().any(|l| l["move"] == LISTED);
     let _ = handouts_until(&p.w.common, &|k: &str| p.env(k), &utc_now(), &|| false);
@@ -394,7 +394,7 @@ fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {
     let base = p.w.tip(super::STAGING);
     put(
         "fixup",
-        json!({"batch": "lane-9", "n": 1, "repair": "r644", "base": base, "ref": "refs/l7r/batch/lane-9"}),
+        json!({"batch": "lane-9", "n": 1, "repair": "r644", "base": base, "ref": "refs/karo/batch/lane-9"}),
     );
     let gone = 4_294_967_000_u64;
     put(
@@ -477,7 +477,7 @@ fn a_task_just_briefed_by_hand_is_left_alone_and_a_stopped_light_tree_is_briefed
     ]);
     let proc = Path::new("/proc");
     let at = std::time::SystemTime::now();
-    let stopped = l7r_queue::handout::idle::stopped::stopped(&p.w.common, proc, at);
+    let stopped = karo_queue::handout::idle::stopped::stopped(&p.w.common, proc, at);
     assert_eq!(stopped.len(), 2, "both stopped");
     p.handouts();
     assert_eq!(p.moved(DISPATCHED), ["900 T01", "900 T02"]);

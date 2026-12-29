@@ -1,9 +1,9 @@
-// THE BUILD AN ANSWER WAS JUDGED BY. `scripts/gates/l7r-gate.sh` builds the gate from a working tree, uncommitted code with it,
+// THE BUILD AN ANSWER WAS JUDGED BY. `scripts/gates/karo-gate.sh` builds the gate from a working tree, uncommitted code with it,
 // and an answer that gate gives (`record-checked`, `apply-edits`, a modal or claims triage) is kept, in the common git
 // directory or in the tracked claims index, where a landing trusts it. So that a landing can tell which code judged an answer,
 // the launcher writes the build's id beside each binary it builds - `{"commit": <HEAD>, "dirty": {<path>: <blob id, or
-// "deleted">}}`, the uncommitted files the binary is built from - and hands it to the binary in `L7R_GATE_BUILD`. The answer
-// records it (a cleared claim only where the build held uncommitted code), and a landing (`L7R_LAND_ALONE`) asks again for an
+// "deleted">}}`, the uncommitted files the binary is built from - and hands it to the binary in `KARO_GATE_BUILD`. The answer
+// records it (a cleared claim only where the build held uncommitted code), and a landing (`KARO_LAND_ALONE`) asks again for an
 // answer whose build held an uncommitted file that no commit of the landing holds ([`mixed`], [`Own`]).
 
 use std::collections::{BTreeSet, HashMap};
@@ -14,14 +14,14 @@ use serde_json::{Map, Value};
 use crate::record::repo::git;
 
 // The variable the launcher hands the build's id in.
-pub const ENV: &str = "L7R_GATE_BUILD";
+pub const ENV: &str = "KARO_GATE_BUILD";
 // Set in the lane's own `make land`, by its runner (`rust/gate/crates/lane_batch/src/run/attempt.rs`).
-pub const LANDING: &str = "L7R_LAND_ALONE";
+pub const LANDING: &str = "KARO_LAND_ALONE";
 // A dirty path's recorded blob where the file was deleted.
 pub const DELETED: &str = "deleted";
 // The variable the launcher hands the tree it was called in. The binary was not always built from that tree: develop's kept
-// build may answer for it (`scripts/gates/l7r-gate.sh`).
-pub const TREE: &str = "L7R_GATE_TREE";
+// build may answer for it (`scripts/gates/karo-gate.sh`).
+pub const TREE: &str = "KARO_GATE_TREE";
 
 // A test's environment: the build's id, the landing's flag, the launcher's tree.
 #[cfg(any(test, feature = "testkit"))]
@@ -132,7 +132,7 @@ pub fn dirty(build: &Value) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// THE CODE THAT CAN RUN IN AN ANSWER. `l7r-gate` is one executable holding every crate, so an uncommitted file it was built
+// THE CODE THAT CAN RUN IN AN ANSWER. `karo-gate` is one executable holding every crate, so an uncommitted file it was built
 // from need not have touched the answer: the claims crate's code, or a Markdown document, is nothing a `record` verb runs. An
 // answer is mixed only by a dirty file its own verbs can run: the crates a closure names, read with [`runs_in`]. The tables of
 // closures are the project's, beside the answers they judge.
@@ -165,7 +165,7 @@ pub fn runs_in(path: &str, closure: &[&str]) -> bool {
     }
     let anothers = ["rust/gate/crates", "rust/gate/programs", "rust/guard"]
         .into_iter()
-        .chain(l7r_project::here().list("tools"))
+        .chain(karo_project::here().list("tools"))
         .any(under);
     !anothers || path.ends_with("/Cargo.toml")
 }
@@ -530,7 +530,7 @@ mod tests {
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
-        l7r_project::testkit::shop();
+        karo_project::testkit::shop();
         for (path, runs) in [
             ("rust/gate/crates/a/src/lib.rs", true),
             ("rust/gate/crates/a/NOTES.md", true),
@@ -545,7 +545,7 @@ mod tests {
         ] {
             assert_eq!((path, runs_in(path, CLOSURE)), (path, runs));
         }
-        let tools = l7r_project::here().list("tools");
+        let tools = karo_project::here().list("tools");
         assert!(!tools.is_empty());
         for dir in tools.into_iter().chain(["rust/gate/programs"]) {
             let (code, manifest) = (format!("{dir}/x/src/lib.rs"), format!("{dir}/x/Cargo.toml"));

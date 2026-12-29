@@ -15,7 +15,7 @@ use super::cli;
 use crate::write_executable;
 
 fn git(dir: &Path, args: &[&str]) {
-    let done = l7r_os::spawn::output(
+    let done = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
@@ -38,13 +38,13 @@ fn commit(root: &Path, what: &str) {
 }
 
 // The main checkout and a builder's tree, `.worktrees/b1`, detached at its HEAD: (the scratch directory, the mirror, the tree). The
-// launcher both trees run (`scripts/gates/l7r-gate.sh`) names one stand-in binary for either engine, as a fresh engine's launcher
-// does under `L7R_GATE_PRINT_FRESH=1`.
-fn trees(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
+// launcher both trees run (`scripts/gates/karo-gate.sh`) names one stand-in binary for either engine, as a fresh engine's launcher
+// does under `KARO_GATE_PRINT_FRESH=1`.
+fn trees(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
     let tmp = crate::checks::scratch(tag);
     let main = tmp.join("diagram");
     std::fs::create_dir_all(&main).unwrap();
-    l7r_gate_core::ci::fixtures::held(&main, &[]);
+    karo_gate_core::ci::fixtures::held(&main, &[]);
     git(&main, &["config", "user.email", "t@t"]);
     git(&main, &["config", "user.name", "t"]);
     std::fs::write(tmp.join("engine.bin"), "a stand-in engine").unwrap();
@@ -77,7 +77,7 @@ fn trees(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     let launcher = |root: &Path| {
         let engine = tmp.join("engine.bin");
         let text = format!("#!/bin/sh\nprintf '%s\\n' '{}'\n", engine.display());
-        write_executable(&root.join("scripts/gates/l7r-gate.sh"), &text);
+        write_executable(&root.join("scripts/gates/karo-gate.sh"), &text);
     };
     launcher(&main);
     commit(&main, "a");
@@ -94,7 +94,7 @@ fn trees(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
 
 // The stand-in binary `root`'s launcher names.
 fn bin(root: &Path) -> PathBuf {
-    let script = std::fs::read_to_string(root.join("scripts/gates/l7r-gate.sh")).unwrap();
+    let script = std::fs::read_to_string(root.join("scripts/gates/karo-gate.sh")).unwrap();
     PathBuf::from(script.split('\'').nth(3).unwrap())
 }
 
@@ -127,7 +127,7 @@ fn draw(root: &Path, map: &str, artifacts: &[(&str, &str)], reads: &[&str], skip
             path: spec.display().to_string(),
             stat: stat(&spec),
             hashed: 0,
-            digest: l7r_base::sha256::hex(&std::fs::read(&spec).unwrap()),
+            digest: karo_base::sha256::hex(&std::fs::read(&spec).unwrap()),
         },
         artifacts: listed,
         key: "k".to_owned(),
@@ -140,7 +140,7 @@ fn draw(root: &Path, map: &str, artifacts: &[(&str, &str)], reads: &[&str], skip
     for read in reads {
         let at = root.join(read);
         let cells = stat(&at).cells().join("\t");
-        let digest = l7r_base::sha256::hex(&std::fs::read(&at).unwrap());
+        let digest = karo_base::sha256::hex(&std::fs::read(&at).unwrap());
         let _ = writeln!(text, "r\t{read}\t{cells}\t0\t{digest}\t{map}");
     }
     // a font the building-map raster loads: a system file, the same file for both trees, never compared

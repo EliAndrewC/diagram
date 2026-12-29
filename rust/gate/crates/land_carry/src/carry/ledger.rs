@@ -13,15 +13,15 @@
 //   and every other union file: git's own union of the three stages ([`union`]).
 //
 // The pulls of main that `scripts/sync-with-main.sh` makes would repeat rows the same way, so they run with union's driver pointed here
-// ([`driver`], `l7r-gate land --merge-union %O %A %B %P`): the ledger by [`merged`], ours the clone and theirs main; every other union
+// ([`driver`], `karo-gate land --merge-union %O %A %B %P`): the ledger by [`merged`], ours the clone and theirs main; every other union
 // file, and the ledger where the rule does not apply, by `git merge-file --union`, which is what git's own driver writes.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use l7r_gate_review_ledger::reviews::ledger_passes::line_key;
+use karo_gate_review_ledger::reviews::ledger_passes::line_key;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::super::unfinished::git;
 
@@ -167,15 +167,15 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
 // follows the move by itself while the two texts are half alike, but the month's open part soon grows past twice what it was at the move,
 // and then stops as a file changed on one side and deleted on the other.
 pub(super) fn follows(root: &Path, path: &str) -> Option<(String, String)> {
-    let to =
-        l7r_text::logs_dir::moved(path).filter(|to| l7r_records::ledger::folder::is_ledger(to))?;
+    let to = karo_text::logs_dir::moved(path)
+        .filter(|to| karo_records::ledger::folder::is_ledger(to))?;
     let names = [
         format!(":1:{path}"),
         format!(":0:{to}"),
         format!(":3:{path}"),
         format!(":2:{path}"),
     ];
-    let texts = l7r_gate_plan::plan::blobs(root, &names);
+    let texts = karo_gate_plan::plan::blobs(root, &names);
     let [Some(base), Some(ours), Some(theirs), None] = &texts[..] else {
         return None;
     };
@@ -202,7 +202,7 @@ pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, 
     Ok(done)
 }
 
-// Each month file of the ledger among `paths` that a merge left past the size bar, rolled over ([`l7r_records::ledger::folder::roll`]) and
+// Each month file of the ledger among `paths` that a merge left past the size bar, rolled over ([`karo_records::ledger::folder::roll`]) and
 // staged; each part written, with why. The carry's rules ask it once every conflict is resolved, and the filing's one writer
 // (`rust/gate/crates/land_filing/src/file_staged/settled.rs`) asks it for a merge a pull made: a driver ([`driver`]) may write its own path
 // alone, so it rolls nothing.
@@ -211,7 +211,7 @@ pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, 
 // the tree's rows above `staging`'s own. None for the carry, which lays the commit's rows last.
 // PROCESS: MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge
 pub fn rolled(root: &Path, paths: &[&str], held: Option<&str>) -> Result<Vec<String>, String> {
-    use l7r_records::ledger::folder;
+    use karo_records::ledger::folder;
     let mut done = Vec::new();
     for path in paths.iter().filter(|p| folder::is_ledger(p)) {
         let name = path.rsplit('/').next().unwrap_or(path);
@@ -234,9 +234,9 @@ pub fn rolled(root: &Path, paths: &[&str], held: Option<&str>) -> Result<Vec<Str
 }
 
 // The driver's usage, as `.git/config` names it (scripts/sync-with-main.sh).
-pub const DRIVER_USAGE: &str = "usage: l7r-gate land --merge-union <base> <ours> <theirs> <path>   (git's union driver for the pulls of main: merge.union.driver, 461 T187)";
+pub const DRIVER_USAGE: &str = "usage: karo-gate land --merge-union <base> <ours> <theirs> <path>   (git's union driver for the pulls of main: merge.union.driver, 461 T187)";
 
-// `l7r-gate land --merge-union %O %A %B %P`: the merge written to `%A`, git's contract, exit 0; exit 1 leaves the path unmerged.
+// `karo-gate land --merge-union %O %A %B %P`: the merge written to `%A`, git's contract, exit 0; exit 1 leaves the path unmerged.
 // The ledger by row where [`merged`] applies, else - and for every other union file - `git merge-file --union` in place.
 #[must_use]
 pub fn driver(args: &[String]) -> Reply {
@@ -250,7 +250,7 @@ pub fn driver(args: &[String]) -> Reply {
     };
     let read = |p: &str| std::fs::read_to_string(p).ok();
     let by_row = || merged(&read(base)?, &read(ours)?, &read(theirs)?).ok();
-    if let Some(text) = l7r_records::ledger::folder::is_ledger(path)
+    if let Some(text) = karo_records::ledger::folder::is_ledger(path)
         .then(by_row)
         .flatten()
     {

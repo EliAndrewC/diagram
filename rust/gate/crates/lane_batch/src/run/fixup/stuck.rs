@@ -46,7 +46,7 @@ pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
 // The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
 pub const SUPERSEDED: &str = "superseded";
 // The `why` of the `owed` line of a fix-up owed past the ceiling.
-pub const UNBUILT: &str = l7r_queue::builder_queue::repairs::FIXUP_UNBUILT;
+pub const UNBUILT: &str = karo_queue::builder_queue::repairs::FIXUP_UNBUILT;
 // The `why` of the `owed` line, owing nothing, of a fix-up past the ceiling whose dispatched builder still lives.
 pub const AT_WORK: &str = "fixup-at-work";
 
@@ -70,7 +70,7 @@ fn kept(l: &Lane, brief: Option<&Value>) -> String {
     };
     let at = brief.and_then(|b| b["tree"].as_str()).unwrap_or_default();
     let want: Vec<&str> = tasks.split(',').collect();
-    let held = l7r_text::builder_pool::read_all(l.common)
+    let held = karo_text::builder_pool::read_all(l.common)
         .into_iter()
         .any(|t| t.tree == Path::new(at) && t.feature == feature && t.tasks == want);
     if !held {
@@ -101,7 +101,7 @@ pub fn superseded_after(l: &Lane, b: &Batch, gate: Option<f64>) -> Result<bool, 
     if changes.is_empty() {
         return Ok(false);
     }
-    let on = l7r_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &changes);
+    let on = karo_gate_task_base::held::held_by(&l.coordinator_tree(), "origin/main", &changes);
     if changes.iter().any(|c| !on.contains(c)) {
         return Ok(false);
     }
@@ -149,7 +149,7 @@ fn end(l: &Lane, b: &Batch, changes: &[String], gate: Option<f64>) -> Result<(),
 
 // A line's `utc` in seconds since the epoch.
 fn at(line: &Value) -> Option<f64> {
-    l7r_os::iso::parse(line["utc"].as_str()?)
+    karo_os::iso::parse(line["utc"].as_str()?)
 }
 
 // The word of the Stop hook's wait on a process's command line (`sh -c 'bash ".../memwatch-hook.sh" wait'`, then `bash
@@ -190,7 +190,7 @@ fn at_work(proc: &Path, b: &Batch, repair: &str, now: f64) -> Option<(String, bo
             && x["repair"] == repair
     })?;
     let pid = sent["pid"].as_u64().and_then(|p| u32::try_from(p).ok())?;
-    if !l7r_lane_facts::agent::lives(proc, u64::from(pid), &b.id) {
+    if !karo_lane_facts::agent::lives(proc, u64::from(pid), &b.id) {
         return None;
     }
     let utc = sent["utc"].as_str().unwrap_or_default();
@@ -271,7 +271,7 @@ fn reowe_in(l: &Lane, b: &Batch, proc: &Path) -> Result<(), String> {
         // owing nothing (`INFO`): `make lane-wait` shows it and does not end on it
         return l.append(
             "owed",
-            &json!({"batch": b.id, "why": AT_WORK, "at": now, "line": words, l7r_lane::lane_wake::INFO: true}),
+            &json!({"batch": b.id, "why": AT_WORK, "at": now, "line": words, karo_lane::lane_wake::INFO: true}),
         );
     }
     let when = match (&brief, briefed) {

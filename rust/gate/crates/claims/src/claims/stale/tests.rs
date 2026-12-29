@@ -4,7 +4,7 @@
 
 use super::{figures, rust_stale, Page};
 use crate::claims::tests::{claims, fixture};
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 const Q: &str = "research/questions/";
 
@@ -199,6 +199,6 @@ fn at_a_hand_in_the_old_figure_is_the_base_s() {
             .collect()
     };
     assert_eq!(pages(&claims(&root, &["owed"]).stdout), [ptr.clone()]);
-    let at = l7r_gate_core::delta_base::with(base.trim(), || claims(&root, &["owed"])).stdout;
+    let at = karo_gate_core::delta_base::with(base.trim(), || claims(&root, &["owed"])).stdout;
     assert_eq!(pages(&at), [format!("{Q}0005-later.drawing.html")]);
 }

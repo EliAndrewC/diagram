@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::json;
 
 use super::super::live::{attempt, branches, built, pool, read, takers, takes_tokens};
@@ -17,23 +17,23 @@ fn process(proc: &Path, pid: &str, comm: &str, environ: &[u8]) {
     std::fs::write(d.join("environ"), environ).unwrap();
 }
 
-// The takers: `make`, `cargo`, `rustc` and `l7r-gate*` read with their count, a `claude` or a process with no `environ` passed
+// The takers: `make`, `cargo`, `rustc` and `karo-gate*` read with their count, a `claude` or a process with no `environ` passed
 // over, a directory not a pid and the memory sampler passed over, a count that is no number as none; in pid order. A log of waits and no test finished is cleared by the tokens.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_takers_are_read_with_their_counts() {
     let t = told::dir("progress-proc");
     let proc = t.path();
-    process(proc, "30", "l7r-gate-land", b"A=1\0L7R_BUILD_TOKENS=12\0");
+    process(proc, "30", "karo-gate-land", b"A=1\0KARO_BUILD_TOKENS=12\0");
     process(proc, "20", "make", b"HOME=/h\0");
-    process(proc, "10", "claude", b"L7R_BUILD_TOKENS=12\0");
+    process(proc, "10", "claude", b"KARO_BUILD_TOKENS=12\0");
     std::fs::create_dir_all(proc.join("40")).unwrap();
     std::fs::write(proc.join("40/comm"), "cargo\n").unwrap();
     std::fs::create_dir_all(proc.join("self")).unwrap();
-    process(proc, "50", "l7r-gate", b"L7R_BUILD_TOKENS=8\0");
-    let words = b"/t/l7r-gate\0measure\0sampler\0run\0--common\0/c\0";
+    process(proc, "50", "karo-gate", b"KARO_BUILD_TOKENS=8\0");
+    let words = b"/t/karo-gate\0measure\0sampler\0run\0--common\0/c\0";
     std::fs::write(proc.join("50/cmdline"), words).unwrap();
-    process(proc, "60", "cargo", b"L7R_BUILD_TOKENS=many\0");
+    process(proc, "60", "cargo", b"KARO_BUILD_TOKENS=many\0");
     let got = takers(proc);
     assert_eq!(
         got,
@@ -45,7 +45,7 @@ fn the_takers_are_read_with_their_counts() {
             },
             Taker {
                 pid: 30,
-                comm: "l7r-gate-land".to_owned(),
+                comm: "karo-gate-land".to_owned(),
                 tokens: Some(12)
             },
             Taker {
@@ -58,7 +58,7 @@ fn the_takers_are_read_with_their_counts() {
     assert!(takes_tokens("rustc", &[]) && !takes_tokens("bash", &[]));
     // the sampler's other verbs, and another gate process, are not its detached worker
     assert!(
-        takes_tokens("l7r-gate", &["g", "lane", "watchdog"]) && takes_tokens("l7r-gate", &["g"])
+        takes_tokens("karo-gate", &["g", "lane", "watchdog"]) && takes_tokens("karo-gate", &["g"])
     );
     assert!(takers(&proc.join("none")).is_empty());
     let waits = spent("x: waiting on a compiler token, 60 s so far\ntest result: ok\n");
@@ -102,7 +102,7 @@ fn the_branches_are_read_from_their_reflogs() {
                 "core.logAllRefUpdates=always",
             ])
             .args(args);
-        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
+        let out = karo_gate_core::spawn::output(&mut git).unwrap();
         assert!(
             out.status.success(),
             "{args:?}: {}",
@@ -154,7 +154,7 @@ fn develop_counts_from_its_last_promotion_or_from_the_work_waiting_where_that_is
             git.env(format!("GIT_{k}"), "t");
         }
         git.env("GIT_COMMITTER_DATE", format!("2026-01-01T{at}:00Z"));
-        assert!(l7r_gate_core::spawn::output(&mut git)
+        assert!(karo_gate_core::spawn::output(&mut git)
             .unwrap()
             .status
             .success());
@@ -175,10 +175,10 @@ fn develop_counts_from_its_last_promotion_or_from_the_work_waiting_where_that_is
         branches(&common, &lines).0.unwrap().moved
     };
     // a promotion before the work came, and one after its first commit that left it waiting
-    assert_eq!(moved("00:30"), l7r_os::iso::parse(&time("01:00")));
-    assert_eq!(moved("01:30"), l7r_os::iso::parse(&time("01:30")));
+    assert_eq!(moved("00:30"), karo_os::iso::parse(&time("01:00")));
+    assert_eq!(moved("01:30"), karo_os::iso::parse(&time("01:30")));
     // a lane hold that ended after both
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(lane.join("repairs-rested"), "1767240000").unwrap();
     assert_eq!(moved("01:30"), Some(1_767_240_000.0));
@@ -192,11 +192,11 @@ fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {
     let t = told::dir("progress-holds");
     let common = t.path().join("clone/.git");
     std::fs::create_dir_all(&common).unwrap();
-    let tree = l7r_text::layout::Layout::from_common(&common).role_tree("check");
-    let slots = t.path().join(".cache/l7r-build-slots");
+    let tree = karo_text::layout::Layout::from_common(&common).role_tree("check");
+    let slots = t.path().join(".cache/karo-build-slots");
     std::fs::create_dir_all(&slots).unwrap();
     let env = |k: &str| (k == "HOME").then(|| t.path().display().to_string());
-    let since = l7r_os::iso::parse("2026-12-22T17:00:00Z").unwrap();
+    let since = karo_os::iso::parse("2026-12-22T17:00:00Z").unwrap();
     assert_eq!(built(&common, &env, &CHECK, since), None);
     assert_eq!(built(&common, &|_| None, &CHECK, since), None);
     let row = |ev: &str, t0: &str, tree: &std::path::Path, crates: &[&str]| {
@@ -219,7 +219,7 @@ fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {
     std::fs::write(slots.join("holds.jsonl"), new).unwrap();
     assert_eq!(built(&common, &env, &CHECK, since), Some(2));
     // the slots' directory named: its own log read, none there
-    let named = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| "/nowhere".to_owned());
+    let named = |k: &str| (k == "KARO_BUILD_SLOT_DIR").then(|| "/nowhere".to_owned());
     assert_eq!(built(&common, &named, &CHECK, since), None);
 }
 
@@ -230,10 +230,10 @@ fn the_pools_default_is_the_count_an_unset_build_uses() {
     let t = told::dir("progress-pool");
     let home = t.path().to_str().unwrap().to_owned();
     let env = |k: &str| (k == "HOME").then(|| home.clone());
-    let slots = l7r_lane::compiler_places::dir(t.path());
+    let slots = karo_lane::compiler_places::dir(t.path());
     std::fs::create_dir_all(&slots).unwrap();
-    std::fs::write(slots.join(l7r_lane::compiler_places::PLACES.knob), "3\n").unwrap();
+    std::fs::write(slots.join(karo_lane::compiler_places::PLACES.knob), "3\n").unwrap();
     assert!((1..=3).contains(&pool(&env)));
-    l7r_gate_memory::mem_limit::write(&slots, l7r_gate_memory::mem_limit::FILE, 1);
+    karo_gate_memory::mem_limit::write(&slots, karo_gate_memory::mem_limit::FILE, 1);
     assert_eq!(pool(&env), 1);
 }

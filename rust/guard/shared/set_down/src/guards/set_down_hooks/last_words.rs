@@ -19,7 +19,7 @@ use std::sync::LazyLock;
 use serde_json::Value;
 
 use super::{alive, events, subagents, Said, BLOB, HOPS, TEXT_BLOCK, TURN_END};
-use l7r_base::transcript::grown::{self, Kept};
+use karo_base::transcript::grown::{self, Kept};
 
 // How the line of a queue's operation opens. Every such line seen in a long session's transcript opened so.
 const QUEUED: &[u8] = br#"{"type":"queue-operation","operation":""#;

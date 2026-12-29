@@ -1,6 +1,6 @@
 // GUARD_EDIT_OK: S1930 - adding a reading, whether the session answered what a stopped builder left to it; it refuses nothing
 // THE SESSION'S ANSWER TO A STOPPED BUILDER: a builder that ended with a question, or its hand-in refused, leaves its tree to the session,
-// and the session (or the desk helper that stands in for it) answers in a handoff file of the task, `l7r-handoffs/<feature>-<task>...md`.
+// and the session (or the desk helper that stands in for it) answers in a handoff file of the task, `karo-handoffs/<feature>-<task>...md`.
 // One written after the builder's recorded end is no work of that builder's, so it is the answer. The status line then says no more that
 // an answer is owed (the lane crate's `segment::active`), and the task is briefed again in its tree ([`super::stopped`]).
 //
@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 
 // How far past the recorded end a file must be written, in seconds: the end is cut to a whole second, and the builder's own last write may
 // stand in that second.
@@ -30,7 +30,7 @@ pub fn answered(common: &Path, t: &Tree, ended: f64) -> Option<f64> {
                     .is_some_and(|rest| rest.starts_with(['-', '.']))
             })
     };
-    std::fs::read_dir(common.join("l7r-handoffs"))
+    std::fs::read_dir(common.join("karo-handoffs"))
         .into_iter()
         .flatten()
         .flatten()

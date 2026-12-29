@@ -19,7 +19,7 @@
 
 use std::collections::BTreeMap;
 
-use l7r_event_log::guards::event_log_hooks::bucket_of;
+use karo_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::{json, Map, Value};
 
 use super::super::events::Word;
@@ -171,7 +171,7 @@ fn part(agent: &Agent, own: Tok, fix_round: bool) -> Value {
 // What `agent` was to the task.
 fn role(agent: &Agent, fix_round: bool) -> &str {
     match &agent.head {
-        Head::Builder(m) if m.kind == l7r_lane_facts::builder_brief::FIXUP => "fix-up",
+        Head::Builder(m) if m.kind == karo_lane_facts::builder_brief::FIXUP => "fix-up",
         Head::Builder(m) if m.feature == "main" => "repair",
         Head::Builder(_) if fix_round => "fix round",
         Head::Builder(_) => "builder",
@@ -201,7 +201,7 @@ fn run_of(call: &Call) -> Run {
         sid: Word::default(),
         by: Word::default(),
         bg_id: Word::default(),
-        makes: l7r_base::make::invoked(&call.command),
+        makes: karo_base::make::invoked(&call.command),
         bucket: "other",
         task: Word::default(),
         bg: false,
@@ -258,7 +258,7 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
                 cat => cat,
             };
             let waits = is_wait(&cat)
-                || l7r_base::make::invoked(&call.command).contains(&"wait-reply".to_owned());
+                || karo_base::make::invoked(&call.command).contains(&"wait-reply".to_owned());
             (if waits { Rank::Wait } else { Rank::Run }, cat)
         } else if AGENT_TOOLS.contains(&call.tool.as_str()) {
             (Rank::Wait, cat(&call.tool))
@@ -281,7 +281,7 @@ fn is_check(make: &str) -> bool {
 // PROCESS: TASK_USAGE_LOGGED.spend_by_rule
 fn checks(agent: &Agent, mine: &[&Phase]) -> [(&'static str, Spans); 2] {
     let may_run = |c: &&Call| {
-        let makes = l7r_base::make::invoked(&c.command);
+        let makes = karo_base::make::invoked(&c.command);
         c.tool == "Bash" && (makes.is_empty() || makes.iter().any(|m| is_check(m)))
     };
     let calls = union(agent.calls.iter().filter(may_run).map(span).collect());

@@ -1,7 +1,7 @@
 // Which open tasks a red is filed under, and what their titles name.
 
-use l7r_gate_core::ci::fixtures::{commit, git, held};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{commit, git, held};
+use karo_os::tempdir::TempDir;
 
 use super::*;
 
@@ -53,8 +53,8 @@ fn a_suite_and_a_crate_are_named_whole_whatever_stands_beside_them() {
         name: String::new(),
         title: title.to_owned(),
     };
-    assert!(of("the suite of scripts/l7r-gate.sh, red").names("l7r-gate.sh"));
-    assert!(of("l7r-gate.sh is red").names("l7r-gate.sh"));
+    assert!(of("the suite of scripts/karo-gate.sh, red").names("karo-gate.sh"));
+    assert!(of("karo-gate.sh is red").names("karo-gate.sh"));
     assert!(of("(rust/lane) is red in rust/lane.").names("rust/lane"));
     assert!(!of("rust/lane_tier is red").names("rust/lane"));
 }

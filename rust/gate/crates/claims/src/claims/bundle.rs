@@ -11,9 +11,9 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::diff;
-use l7r_maps_record::pages::read_page;
-use l7r_text::pyjson::{dumps, sorted};
+use karo_base::diff;
+use karo_maps_record::pages::read_page;
+use karo_text::pyjson::{dumps, sorted};
 use serde_json::{json, Map, Value};
 
 use super::context::{Gather, Tables};
@@ -48,7 +48,7 @@ const HEAD: [&str; 5] = [
 // path -> the lines the delta added or changed, against the merge base with `base`, the working tree included.
 pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>> {
     let mb = git(root, &["merge-base", "HEAD", base]);
-    let mb = l7r_text::py_text::strip(&mb);
+    let mb = karo_text::py_text::strip(&mb);
     let mut out: HashMap<String, HashSet<usize>> = HashMap::new();
     if mb.is_empty() {
         return out;
@@ -74,7 +74,7 @@ pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>>
 // the whole document's: a part's line moved past the head's opening and the parts before it, and a line the whole leaves out (the
 // head's parts list, a part's header) dropped. An unsplit document's lines stand.
 fn whole_lines(root: &Path, out: &mut HashMap<String, HashSet<usize>>) {
-    use l7r_gate_core::split_doc::{line_spans, part_path};
+    use karo_gate_core::split_doc::{line_spans, part_path};
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
     for &(doc, _) in super::units::PROCEDURES {
         let parts: Vec<String> = (1..).map_while(|n| read(&part_path(doc, n))).collect();
@@ -361,7 +361,7 @@ pub fn bundle(
     let index = load_map(&root.join(INDEX))?;
     let mut cited: Vec<String> = Vec::new();
     let mut parts: Vec<String> = HEAD.iter().map(|s| (*s).to_owned()).collect();
-    let marked = changed_lines(root, l7r_gate_core::delta_base::against(root));
+    let marked = changed_lines(root, karo_gate_core::delta_base::against(root));
     let mut gather = Gather {
         refs: with.to_vec(),
         tables: Tables::default(),

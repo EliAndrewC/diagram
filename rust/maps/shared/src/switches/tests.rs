@@ -1,6 +1,6 @@
 // The research switch's reader on each shape of the file.
 
-use l7r_text::settings_file::SWITCHES;
+use karo_text::settings_file::SWITCHES;
 use serde_json::{json, Map, Value};
 
 use super::{research, research_of};
@@ -42,9 +42,9 @@ fn missing_and_malformed_read_open() {
 // Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 #[test]
 fn read_from_a_tree() {
-    let dir = l7r_os::tempdir::TempDir::new("switches");
+    let dir = karo_os::tempdir::TempDir::new("switches");
     assert_eq!(research(dir.path()).state, "open");
-    l7r_os::testkit::knobs::write(dir.path(), "not a table");
+    karo_os::testkit::knobs::write(dir.path(), "not a table");
     assert!(research(dir.path()).why.contains("MALFORMED"));
     // with no entry in it, research is open
     let toml = dir.path().join(SWITCHES);
@@ -58,15 +58,15 @@ fn read_from_a_tree() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missing() {
-    let dir = l7r_os::tempdir::TempDir::new("switches-missing");
+    let dir = karo_os::tempdir::TempDir::new("switches-missing");
     // a scratch world: no manifest, so a missing record reads as never set
     assert_eq!(research(dir.path()), super::Research::open(String::new()));
     std::fs::create_dir_all(dir.path().join("rust")).unwrap();
-    std::fs::write(dir.path().join(l7r_project::settings::PROJECT_MARK), "").unwrap();
+    std::fs::write(dir.path().join(karo_project::settings::PROJECT_MARK), "").unwrap();
     let r = research(dir.path());
     assert!(!r.deferred() && r.missing);
     assert_eq!(
         r.why,
-        l7r_project::settings::missing(dir.path(), SWITCHES).unwrap()
+        karo_project::settings::missing(dir.path(), SWITCHES).unwrap()
     );
 }

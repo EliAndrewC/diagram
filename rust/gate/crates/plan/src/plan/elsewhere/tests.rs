@@ -15,7 +15,7 @@ fn refusal<T: std::fmt::Debug>(got: Result<T, Stop>) -> String {
 
 // The clone with its plan committed, and a worktree of it whose T05 section and a new block are a builder's.
 fn clone_and_worktree() -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     std::path::PathBuf,
     std::path::PathBuf,
 ) {
@@ -26,7 +26,7 @@ fn clone_and_worktree() -> (
 fn clone_and_worktree_at(
     home: &str,
 ) -> (
-    l7r_os::tempdir::TempDir,
+    karo_os::tempdir::TempDir,
     std::path::PathBuf,
     std::path::PathBuf,
 ) {
@@ -117,7 +117,7 @@ fn the_trees_leave_out_their_own() {
     );
     assert_eq!(trees(&wt).len(), 1, "from the worktree, the clone");
     // a filing's standing tree holds the same plan, and nobody records in it
-    let aside = root.join(".git/l7r-filing-0");
+    let aside = root.join(".git/karo-filing-0");
     git(
         &root,
         &["worktree", "add", "-q", "--detach", aside.to_str().unwrap()],

@@ -1,5 +1,5 @@
-// NOTHING COMPILES IN A LIGHT BUILDER'S TREE: every step of `l7r-gate rust` but the format and those that read a delta is refused in a
-// tree named `light<N>` (`l7r_text::builder_pool::is_light`), even one that compiles nothing (`dead`). It is refused
+// NOTHING COMPILES IN A LIGHT BUILDER'S TREE: every step of `karo-gate rust` but the format and those that read a delta is refused in a
+// tree named `light<N>` (`karo_text::builder_pool::is_light`), even one that compiles nothing (`dead`). It is refused
 // whatever asks it - a make target the guard's list does not know, a script - so `make builder-checks` on a change that is
 // more than comments ends there. The steps that read a delta are answered before this is asked.
 
@@ -17,7 +17,7 @@ pub(super) fn unbuilt(tree: &dyn Fn() -> PathBuf, cmd: &str, args: &[String]) ->
         slot::critical::STEP => Some(slot::critical::answer(&tree())),
         slot::first::STEP => Some(slot::first::answer(&tree())),
         start::STEP => Some(phase::asked(&tree(), cmd, |t| start::run(t, args))),
-        nice::STEP => Some(nice::answer(&l7r_text::env::Rooted::process(tree()), args)),
+        nice::STEP => Some(nice::answer(&karo_text::env::Rooted::process(tree()), args)),
         // it reads the change first, and refuses a light tree's itself where that is more than comments (`reaching.rs`)
         "test" if args.iter().any(|a| a == reaching::FLAG) => None,
         _ => refusal(&tree(), cmd),
@@ -30,7 +30,7 @@ const FORMAT: &str = "format";
 // The refusal of `cmd` in the tree at `tree`, none in a Rust builder's or for the format.
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 pub(super) fn refusal(tree: &Path, cmd: &str) -> Option<Reply> {
-    if cmd == FORMAT || !l7r_text::builder_pool::is_light(tree) {
+    if cmd == FORMAT || !karo_text::builder_pool::is_light(tree) {
         return None;
     }
     let said = format!("rust-checks: refused - {} is a light tree, where nothing compiles, and `{cmd}` compiles: change documents and comments there, or delete what is safely gone; where the task needs code, or a measurement needs a build, hand in as it stands (make builder-done), or, with no work or documents alone, hand in nothing and report `RUNNER: a Rust builder takes it`: either way it goes to a Rust builder with the work kept (497 T09, 501 T23)\n", tree.display());

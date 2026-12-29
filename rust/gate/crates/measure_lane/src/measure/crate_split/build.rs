@@ -23,13 +23,13 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::{output, Refused};
 
 // The wrapper cargo runs each workspace rustc under: GNU time, appending one line a rustc to the log, in the form [`row`] reads.
-pub const WRAP: &str = "#!/bin/sh\nexec /usr/bin/time -a -o \"$L7R_SPLIT_LOG\" -f \"$L7R_SPLIT_PASS\t%M\t%e\t%x\t%C\" \"$@\"\n";
+pub const WRAP: &str = "#!/bin/sh\nexec /usr/bin/time -a -o \"$KARO_SPLIT_LOG\" -f \"$KARO_SPLIT_PASS\t%M\t%e\t%x\t%C\" \"$@\"\n";
 
 // KiB in a GiB, the report's unit.
 // PROCESS: NONE
@@ -38,7 +38,7 @@ const KIB_PER_GIB: f64 = 1_048_576.0;
 // The opening of a file's first top-level `fn` - private, `pub` or `pub(...)` - up to the end of the line its `{` ends; a `const`, `async`
 // or `unsafe fn`, or one whose body opens and closes on one line, is passed over.
 static FIRST_FN: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"(?m)(^(?:pub(?:\([a-z]+\))? )?fn [^;{]*\{\n)")
+    karo_text::regex::build(r"(?m)(^(?:pub(?:\([a-z]+\))? )?fn [^;{]*\{\n)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -107,7 +107,7 @@ const SLOT_LIB: &str = "scripts/hooks/lib/build-slot.sh";
 // second token to offer to a cargo that at `-j 1` never reads the offer. `build_slot_drop` still reads the broker's `.lent` file and clears
 // it.
 //
-// The `Phase` line is written by the installed `l7r-gate`, or by the one a test names in `L7R_TOOL_PHASE_GATE`.
+// The `Phase` line is written by the installed `karo-gate`, or by the one a test names in `KARO_TOOL_PHASE_GATE`.
 pub const SLOTTED: &str = r#"lib=$1 root=$2 pass=$3 jobs=$4; shift 4
 . "$lib" || exit 2
 build_slot_cargo "$1"
@@ -116,7 +116,7 @@ t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
 if [ "$jobs" -le 1 ] && [ -n "${BUILD_SLOT_BROKER:-}" ]; then rm -f "$BUILD_SLOT_FIFO" "$BUILD_SLOT_FIFO.tick"; wait "$BUILD_SLOT_BROKER" 2>/dev/null; fi
 if [ "$jobs" -gt 1 ]; then "$@"; else env -u CARGO_MAKEFLAGS -u MAKEFLAGS "$@"; fi; rc=$?
 build_slot_drop
-build_slot_phase "${L7R_TOOL_PHASE_GATE:-${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate}" "$root" "$t0" "$rc" crate-split "" "" build
+build_slot_phase "${KARO_TOOL_PHASE_GATE:-${KARO_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/karo-gate}" "$root" "$t0" "$rc" crate-split "" "" build
 exit "$rc"
 "#;
 
@@ -168,8 +168,8 @@ impl Work {
         cmd.env("CARGO_TARGET_DIR", self.dir.join("target"))
             .env("CARGO_TERM_COLOR", "never")
             .env("RUSTC_WORKSPACE_WRAPPER", self.dir.join("wrap"))
-            .env("L7R_SPLIT_PASS", &pass.name)
-            .env("L7R_SPLIT_LOG", self.dir.join("rss.tsv"));
+            .env("KARO_SPLIT_PASS", &pass.name)
+            .env("KARO_SPLIT_LOG", self.dir.join("rss.tsv"));
         cmd
     }
 }

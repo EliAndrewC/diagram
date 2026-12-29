@@ -1,7 +1,7 @@
 // The tools' commits a refused filing leaves, or a checkout takes the clone off: each filed alone, its ref dropped (526 T37).
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_reviews::reviews::clone_kept::{every, keep, under, LEFT};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_reviews::reviews::clone_kept::{every, keep, under, LEFT};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
@@ -93,7 +93,7 @@ fn a_tool_s_commit_that_stops_alone_stays_kept_and_is_named() {
     assert_eq!(every(&w.root), [sha.as_str()]);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
     let said = file_committed(&w.root, None);
-    let drop = format!("git update-ref -d refs/l7r/unfiled/{sha}");
+    let drop = format!("git update-ref -d refs/karo/unfiled/{sha}");
     assert!(said.stderr.contains(&drop), "{}", said.stderr);
     assert!(said.stderr.contains("rust/lib.rs"), "{}", said.stderr);
     assert_eq!(every(&w.root), [sha]);
@@ -133,7 +133,7 @@ fn a_commit_a_checkout_left_is_named_by_each_filing_until_staging_holds_it() {
     let first = left_by_hand(&w, 0);
     let said = file_committed(&w.root, None);
     assert_eq!((said.code, w.rev(STAGING)), (0, was));
-    let named = format!("1 commit(s) a checkout left that refs/heads/staging lacks, kept under refs/l7r/left/ and NOT filed: {first} (left 0) - wanted:");
+    let named = format!("1 commit(s) a checkout left that refs/heads/staging lacks, kept under refs/karo/left/ and NOT filed: {first} (left 0) - wanted:");
     assert!(said.stderr.contains(&named), "{}", said.stderr);
     for n in 1..4 {
         left_by_hand(&w, n);

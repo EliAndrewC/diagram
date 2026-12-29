@@ -10,13 +10,13 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::common_git_dir;
+use karo_text::layout::common_git_dir;
 use serde_json::{json, Value};
 
 // The marker's file; every tree of a repository shares one.
 #[must_use]
 pub fn marker(root: &Path) -> PathBuf {
-    common_git_dir(root).join("l7r-events/task-time-asked.log")
+    common_git_dir(root).join("karo-events/task-time-asked.log")
 }
 
 // Where the last `SINCE=last` report ended, `None` before the first.

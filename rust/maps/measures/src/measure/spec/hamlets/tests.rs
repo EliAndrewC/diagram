@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{
@@ -236,7 +236,7 @@ fn ranks_of_houses() {
     assert!(groups(&[json!("a")]).is_err());
     let root = crate::checks::scratch("spec-row-spread");
     let git = |args: &[&str]| {
-        let out = l7r_os::spawn::output(
+        let out = karo_os::spawn::output(
             std::process::Command::new("git")
                 .arg("-C")
                 .arg(&*root)
@@ -252,7 +252,7 @@ fn ranks_of_houses() {
         .0
         .unwrap_err()
         .starts_with("CalledProcessError"));
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     let (ran, out) = run(row_spread, &["a"], &root);
     assert_eq!(ran, Ok(0));
     assert_eq!(out, "a rows [(3, 2.5)] columns [(3, 40)]\n");

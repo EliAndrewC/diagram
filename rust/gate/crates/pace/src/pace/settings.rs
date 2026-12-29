@@ -21,7 +21,7 @@ impl Settings<'_> {
     pub fn text(self, path: &str) -> Result<String, String> {
         match self {
             Self::Tree(tree) => {
-                let at = l7r_text::settings_dir::at(tree, path);
+                let at = karo_text::settings_dir::at(tree, path);
                 std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))
             }
             Self::Develop(common) => super::git(common, &["show", &format!("develop:{path}")]),

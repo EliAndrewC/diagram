@@ -4,7 +4,7 @@
 // said as a line:
 //
 // - the run list's picks the lane's runner takes (`policy::run::runners_said`), at the session's own brief alone - the runner's own
-//   brief (`L7R_LANE_AGENT`) ranks them as its walk does;
+//   brief (`KARO_LANE_AGENT`) ranks them as its walk does;
 // - a pick whose task line names its standing evidence of being built (`super::built::found`), which the brief refuses for want of
 //   `BUILT_OK` - a lane repair is briefed for its entry and never asked, as the brief never asks it.
 //
@@ -14,8 +14,8 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
-use l7r_queue::builder_queue::policy::{self, Ranked, Ranking, Source};
-use l7r_queue::builder_queue::staging_start::task_lines;
+use karo_queue::builder_queue::policy::{self, Ranked, Ranking, Source};
+use karo_queue::builder_queue::staging_start::task_lines;
 
 // The ranking's work in order less what a brief would not take, and a line for each piece passed over (`passed over: <name> -
 // <why>`): `runner` true for the lane's runner's own brief, which passes none of its run list's picks over; `staged` whether the
@@ -52,7 +52,7 @@ pub(crate) fn offered<'a>(
     if runner {
         return (out, said);
     }
-    let read = l7r_queue::builder_queue::memo::reading(common);
+    let read = karo_queue::builder_queue::memo::reading(common);
     let (kept, taken) = policy::run::runners(&read, r.run.as_ref(), out);
     said.extend(policy::run::taken_said(&taken));
     (kept, said)
@@ -61,7 +61,7 @@ pub(crate) fn offered<'a>(
 // [`offered`] as `make builder-next` asks it over the pool `p`: the session's offer, read as the clone hands in.
 #[must_use]
 pub fn of<'a>(p: &crate::builder_tree::Pool, r: &'a Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
-    let staged = l7r_os::work_base::tiered(&p.common);
+    let staged = karo_os::work_base::tiered(&p.common);
     offered(&p.clone, &p.common, r, staged, false)
 }
 

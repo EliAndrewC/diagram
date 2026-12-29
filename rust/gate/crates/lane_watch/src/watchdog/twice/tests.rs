@@ -10,7 +10,7 @@ const BUILDS: &str = include_str!("fixtures/builds-2026-12-25.jsonl");
 const CHECKS: &str = include_str!("fixtures/checks-2026-12-25.jsonl");
 
 fn at(s: &str) -> f64 {
-    l7r_os::iso::parse(s).unwrap()
+    karo_os::iso::parse(s).unwrap()
 }
 
 fn rows(text: &str) -> Vec<Value> {
@@ -31,7 +31,7 @@ pub fn checks() -> Vec<Value> {
 fn said(builds: &[Build], log: &[Value], now: &str, out: Option<&str>) -> Vec<Finding> {
     let lines = checks();
     // a repository of its own, whose registry names a coordinator's tree: the live one is this machine's
-    let dir = l7r_os::tempdir::TempDir::new("twice-named");
+    let dir = karo_os::tempdir::TempDir::new("twice-named");
     let common = dir.path().join(".git");
     std::fs::create_dir(&common).unwrap();
     let row = json!({"tree": "/x/coordinator", "tasks": ["coordinator"]});
@@ -100,13 +100,13 @@ fn a_wake_names_the_crates_the_minutes_and_the_library() {
         .filter(|b| b.from >= at("2026-12-25T20:09:26Z") && b.to <= at("2026-12-25T20:25:30Z"))
         .collect();
     let now = "2026-12-25T20:26:00Z";
-    let out = "BUILT TWICE: rust/gate's own build compiled 77 package(s) again after the joined build: l7r_lane_facts (`test-env` in the \
+    let out = "BUILT TWICE: rust/gate's own build compiled 77 package(s) again after the joined build: karo_lane_facts (`test-env` in the \
                joined build alone), and what is built on it. Give it one feature set\n";
     let f = said(&own, &[], now, Some(out)).remove(0);
     for want in [
         "promotion's check check-4027 has compiled 77 crate(s) a second time",
         "7.6 minutes so far - rust/gate (77 crate(s), 7.6 min)",
-        "the library built twice: l7r_lane_facts (`test-env` in the joined build alone) - ",
+        "the library built twice: karo_lane_facts (`test-env` in the joined build alone) - ",
         "make slow-run RUN=check-4027",
     ] {
         assert!(f.line.contains(want), "{want}: {}", f.line);

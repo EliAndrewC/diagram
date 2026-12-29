@@ -1,6 +1,6 @@
 // The command line, and what the four verbs' test modules share: a scratch repository and a feature in it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
@@ -27,10 +27,10 @@ pub(super) fn feature_at(root: &Path, plan: Option<&str>, name: &str) -> PathBuf
     dir
 }
 
-// `git -C root <args>` asked of the git in memory (`l7r_os::testkit::git`), `init` making the repository: no process is started for a
-// fixture, nor for what the code under test asks of it through `l7r_os::spawn`.
+// `git -C root <args>` asked of the git in memory (`karo_os::testkit::git`), `init` making the repository: no process is started for a
+// fixture, nor for what the code under test asks of it through `karo_os::spawn`.
 pub(super) fn git(root: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(said.ok(), "git {args:?}: {}", said.err);
     said.out.trim().to_owned()
 }
@@ -38,7 +38,7 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
 // From here on `answer` is asked for each command first, in place of its start: what a script does and says, or a git that fails, which the
 // git in memory never does of itself. None: the git in memory answers.
 pub(super) fn told(answer: impl Fn(&Command) -> Option<Output> + 'static) {
-    l7r_os::spawn::answering(Some(Rc::new(move |cmd, _| answer(cmd))));
+    karo_os::spawn::answering(Some(Rc::new(move |cmd, _| answer(cmd))));
 }
 
 // Every `git <sub>` from here on fails as git does where it cannot read what it is asked.
@@ -59,12 +59,12 @@ pub(super) fn ended(code: i32, out: &str, err: &str) -> Output {
 }
 
 // A repository at review tier `builder`, where a tick asks the plan review a close-out's row stands for.
-pub(super) fn repo() -> l7r_os::tempdir::TempDir {
-    l7r_os::log::quiet();
-    let root = l7r_os::tempdir::TempDir::new("plan-procedure-repo");
+pub(super) fn repo() -> karo_os::tempdir::TempDir {
+    karo_os::log::quiet();
+    let root = karo_os::tempdir::TempDir::new("plan-procedure-repo");
     git(&root, &["init", "-q", "-b", "main"]);
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    l7r_os::testkit::knobs::write(&root, &record.to_string());
+    karo_os::testkit::knobs::write(&root, &record.to_string());
     root
 }
 

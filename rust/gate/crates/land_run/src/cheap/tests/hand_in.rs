@@ -3,7 +3,7 @@
 // the lane's (another writer's changes, the active task's hold, the red-gate tripwire) is quiet; the records the pass writes stay
 // in the tree uncommitted, HEAD the base.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_files};
+use karo_gate_core::ci::fixtures::{git, put, task_files};
 
 use super::super::super::tests::{fx, has, logged, push_call, tool, Fx, NOTE};
 use super::{tasks, PHASE_TASKS, TEMPLATE};
@@ -13,7 +13,7 @@ use crate::Pass;
 fn at(base: &str) -> Pass {
     Pass::HandIn {
         base: base.to_owned(),
-        section: l7r_gate_task_tick::tick::Section::HandIn,
+        section: karo_gate_task_tick::tick::Section::HandIn,
     }
 }
 
@@ -38,7 +38,7 @@ fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("hand-in-left");
     let d = fx.root.join("specs/open/features/449-x");
-    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/449-x", &["T3 three"]);
+    karo_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/449-x", &["T3 three"]);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "T3 ticked"]);
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
@@ -123,7 +123,7 @@ fn the_lane_s_checks_are_quiet_at_hand_in() {
     // an engine change committed past origin/main, the hand-in onto origin/main, and the work staged
     fx.in_delta("rust/gate/src/a.rs", "fn a() {}\n");
     staged(&fx, "rust/gate/src/b.rs", "fn b() {}\n");
-    let held = format!("{} arbiter gate-held", tool("gates/l7r-gate.sh"));
+    let held = format!("{} arbiter gate-held", tool("gates/karo-gate.sh"));
     fx.answer(&held, "rc", "1");
     fx.answer(&held, "out", "make done: refused - the tripwire holds\n");
     *fx.answers.holding.borrow_mut() = "T9 nine".to_owned();
@@ -202,7 +202,7 @@ fn a_named_file_is_held_by_the_applied_tree_not_by_the_base() {
     let d = fx.root.join("specs/open/features/449-x");
     let new = "rust/gate/crates/land/src/land/new.rs";
     let section = format!("### T1 (why)\n\n  - **Where.** A new module, `{new}`.\n");
-    l7r_gate_core::ci::fixtures::task_text(&fx.root, "specs/open/features/449-x", "T1", &section);
+    karo_gate_core::ci::fixtures::task_text(&fx.root, "specs/open/features/449-x", "T1", &section);
     git(&fx.root, &["commit", "-qam", "the tasks"]);
     let refused = |stops: Vec<String>| stops.iter().any(|s| s.contains("plan section names"));
     assert!(refused(pass(&fx, &["T1"])));
@@ -262,7 +262,7 @@ fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
     ] {
         let log = fx.stub.join("log");
         fx.does(&line, move |cmd| {
-            let base = cmd.get_envs().find(|(k, _)| *k == "L7R_DELTA_BASE");
+            let base = cmd.get_envs().find(|(k, _)| *k == "KARO_DELTA_BASE");
             let base = base.map_or("unset".into(), |(_, v)| v.unwrap().to_string_lossy());
             logged(&log, &format!("base={base}\n"));
             String::new()

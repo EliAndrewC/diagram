@@ -9,8 +9,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_text::py_text::{is_space, strip};
-use l7r_text::shape::{blank_heredocs, blank_quotes, strip_heredocs, strip_quotes};
+use karo_text::py_text::{is_space, strip};
+use karo_text::shape::{blank_heredocs, blank_quotes, strip_heredocs, strip_quotes};
 
 mod edit;
 mod made;
@@ -24,14 +24,14 @@ const REASON_WORDS: usize = 2;
 const REASON_CHARS: usize = 8;
 
 static FOR_IN: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bfor\s+\w+\s+in\b[^;\n]*(?:;|\n|$)").expect("the for pattern")
+    karo_text::regex::build(r"\bfor\s+\w+\s+in\b[^;\n]*(?:;|\n|$)").expect("the for pattern")
 });
 static QUOTED_REASON: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
+    karo_text::regex::build(r#"^\s*(["'])(.*?)\1"#).expect("the quoted reason pattern")
 });
 
 static STATED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^([^\S\n]*[:=]|[^\S\n]|$)(.*)").expect("the stated pattern")
+    karo_text::regex::build(r"^([^\S\n]*[:=]|[^\S\n]|$)(.*)").expect("the stated pattern")
 });
 
 // Each place `token` stands in `text` by its whole name: `REVIEW_GATE_OK` is no `GATE_OK`.
@@ -128,7 +128,7 @@ pub fn reasons_used(cmd: &str, token: &str) -> Vec<String> {
         return Vec::new();
     }
     // each place is given a name of its own, one the command does not hold, so the drop can move or cut the text around it
-    let mut stem = "L7R_USE".to_owned();
+    let mut stem = "KARO_USE".to_owned();
     while cmd.contains(&stem) {
         stem.push('_');
     }
@@ -277,7 +277,7 @@ mod tests {
         ));
         let both = format!("say {form}, so A_OK=\"the files all ran\"");
         assert_eq!(reason(&both, "A_OK"), "the files all ran");
-        let pattern = l7r_text::regex::build(r#"A_OK="([^"]*)""#).unwrap();
+        let pattern = karo_text::regex::build(r#"A_OK="([^"]*)""#).unwrap();
         let read = |text: &str| given(&pattern, text);
         assert_eq!(read(&both).as_deref(), Some("the files all ran"));
         assert_eq!(read("A_OK=\"ok\" A_OK=\"no\"").as_deref(), Some("ok"));
@@ -390,7 +390,7 @@ mod tests {
             ),
             ("grep a#GATE_OK: some file", None),
             // a command that holds the mark's own name
-            ("make L7R_USE0_ x; echo 'GATE_OK: the why'", None),
+            ("make KARO_USE0_ x; echo 'GATE_OK: the why'", None),
             ("bash -c 'grep GATE_OK some file'", None),
         ]);
     }

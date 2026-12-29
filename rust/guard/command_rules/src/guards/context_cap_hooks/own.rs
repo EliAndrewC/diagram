@@ -1,5 +1,5 @@
 // A builder's own task: the feature and task it serves, read from its brief's marker line (`BUILDER-BRIEF <feature>
-// T<n> ...`), else from the marker the lane's runner puts on its process (`L7R_LANE_AGENT`, `run-<feature>-T<n>`); a
+// T<n> ...`), else from the marker the lane's runner puts on its process (`KARO_LANE_AGENT`, `run-<feature>-T<n>`); a
 // standalone task's are `BUILDER-BRIEF standalone S<n>` and `run-standalone-S<n>`. A
 // repair's marker (`main r<n>`, `run-<feature>-r<n>`) names no task to be landed. Nothing else stands in: a tree's last
 // started task and the event log's lines may be another builder's, and read as this one's they name the wrong handoff
@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_lane_facts::builder_brief::parse;
+use karo_lane_facts::builder_brief::parse;
 
 // The feature (as the marker names it: its number, a directory's whole name, or `standalone`) and the task (`T59`,
 // `S104`, or a list as `T12,T13`) a builder serves.
@@ -47,8 +47,8 @@ fn served(feature: &str, task: &str) -> Option<Own> {
 // or several are found.
 pub(super) fn feature_dir(root: &Path, word: &str) -> String {
     // A directory named `word` whole is among the hits, so where it stands beside another the answer is still its name.
-    match l7r_records::features::spec_dir::matching(root, word).as_slice() {
-        [one] => l7r_records::features::spec_dir::name(one),
+    match karo_records::features::spec_dir::matching(root, word).as_slice() {
+        [one] => karo_records::features::spec_dir::name(one),
         _ => word.to_owned(),
     }
 }
@@ -106,7 +106,7 @@ mod tests {
 
     #[test]
     fn a_feature_word_reads_as_its_one_directory() {
-        let d = l7r_os::tempdir::TempDir::new("context-cap-own-feature");
+        let d = karo_os::tempdir::TempDir::new("context-cap-own-feature");
         for n in ["451-x", "452-a", "452-b", "main"] {
             std::fs::create_dir_all(d.path().join("specs/open/features").join(n)).unwrap();
         }

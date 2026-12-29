@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::state::field;
-use l7r_os::plan_text::section_places;
-use l7r_records::features::archive::plan_parts;
-use l7r_records::features::{task_file, task_view};
+use karo_base::state::field;
+use karo_os::plan_text::section_places;
+use karo_records::features::archive::plan_parts;
+use karo_records::features::{task_file, task_view};
 
 // What a builder's brief says it owns: the tree it works in, its feature's number and its tasks.
 pub(in super::super) struct Own {
@@ -25,7 +25,7 @@ pub(in super::super) struct Own {
 impl Own {
     // The brief's marker read as what it owns (`T12,T13` a task each); None where the brief holds no marker.
     pub(in super::super) fn of(brief: &str) -> Option<Self> {
-        let m = l7r_lane_facts::builder_brief::parse(brief)?;
+        let m = karo_lane_facts::builder_brief::parse(brief)?;
         Some(Self {
             tree: m.tree,
             feature: m.feature,
@@ -39,7 +39,7 @@ pub(super) fn own_section(ti: &Value, own: &Own) -> bool {
     let file = Path::new(field(ti, "file_path"));
     // The feature's directory: the file's own, or a listed part's parent.
     let feature_dir = file.ancestors().skip(1).take(2).find(|d| {
-        let (tree, at) = l7r_records::features::lookup::place_of(d);
+        let (tree, at) = karo_records::features::lookup::place_of(d);
         tree == own.tree && at.starts_with("specs/")
     });
     let Some(dir) = feature_dir.filter(|d| {

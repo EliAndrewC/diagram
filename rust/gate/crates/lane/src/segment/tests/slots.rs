@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use crate::asks::tests::repo;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use crate::lane::tests::ask;
@@ -51,8 +51,8 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     let scheduler = std::cell::Cell::new("runner");
     let record = |n: &str| {
         let text = json!({"builders": {"state": n}, "run-dispatch": {"state": scheduler.get()}});
-        l7r_os::testkit::knobs::write(root, &text.to_string());
-        l7r_os::testkit::knobs::write(&root.join("coordinator"), &text.to_string());
+        karo_os::testkit::knobs::write(root, &text.to_string());
+        karo_os::testkit::knobs::write(&root.join("coordinator"), &text.to_string());
     };
     record("3");
     assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
@@ -77,22 +77,22 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
         let tree = format!("{}/{tree}", root.display());
         json!({"t": stamp_now(), "ev": "PreToolUse", "tree": tree}).to_string()
     };
-    put(root, ".git/l7r-events/470-x.jsonl", &now("b1"));
-    put(root, ".git/l7r-events/468-y.jsonl", &now("b2"));
+    put(root, ".git/karo-events/470-x.jsonl", &now("b1"));
+    put(root, ".git/karo-events/468-y.jsonl", &now("b2"));
     assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
     // a step the sampler wrote with no living sampler is not read; a living one lowers the count
     put(
         root,
-        ".git/l7r-builders-auto.json",
+        ".git/karo-builders-auto.json",
         &json!({"count": 2}).to_string(),
     );
     assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
-    put(root, ".git/l7r-sampler.pid", &me());
+    put(root, ".git/karo-sampler.pid", &me());
     assert_eq!(whole(root), format!("{}{rest}", head(2, 2)));
     // never raised past the recorded count
     put(
         root,
-        ".git/l7r-builders-auto.json",
+        ".git/karo-builders-auto.json",
         &json!({"count": 5}).to_string(),
     );
     assert_eq!(whole(root), format!("{}{rest}", head(2, 3)));
@@ -112,7 +112,7 @@ fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
     put(root, ".git/builder-pool.json", &format!("{registry:#}"));
     let tree = format!("{}/b1", root.display());
     let line = json!({"t": stamp_now(), "ev": "PreToolUse", "tree": tree}).to_string();
-    put(root, ".git/l7r-events/477-x.jsonl", &line);
+    put(root, ".git/karo-events/477-x.jsonl", &line);
     assert!(whole(root).starts_with(&head(1, 4)), "{}", whole(root));
 }
 
@@ -123,12 +123,12 @@ fn a_repair_s_tree_the_session_briefed_is_a_builder_active() {
     reason = "now is a positive count of seconds"
 )]
 pub(super) fn stamp_now() -> String {
-    stamp(l7r_os::iso::now() as u64)
+    stamp(karo_os::iso::now() as u64)
 }
 
 // `secs` since the epoch as the event log stamps it (`2026-12-12T20:11:03.000Z`).
 pub(super) fn stamp(secs: u64) -> String {
-    l7r_os::iso::utc(secs).replace('Z', ".000Z")
+    karo_os::iso::utc(secs).replace('Z', ".000Z")
 }
 
 // The head alone as the built-in format says it: `slots`' fields rendered, the line cut at its first part.
@@ -233,11 +233,11 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
 // Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
 #[test]
 fn under_designated_work_the_line_counts_its_waiting_tasks_and_says_so() {
-    use l7r_lane::pool_hold::designated::{change, Designated};
+    use karo_lane::pool_hold::designated::{change, Designated};
     let dir = repo("lane-segment-designated");
     let root = dir.path();
     let spec = "specs/open/features/451-x";
-    l7r_gate_core::ci::fixtures::tasks(root, spec, &["T1 a", "T2 b", "T3 c"]);
+    karo_gate_core::ci::fixtures::tasks(root, spec, &["T1 a", "T2 b", "T3 c"]);
     let head = || {
         whole(root)
             .split(super::super::SEP)

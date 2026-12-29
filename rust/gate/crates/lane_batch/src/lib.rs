@@ -13,15 +13,15 @@ pub mod left;
 pub mod lock_wait;
 pub mod run;
 
-use l7r_gate_lane_base::{
+use karo_gate_lane_base::{
     ask, attribute, batch_ref, drive, lines, locks, log, place, repairs, ruling, tier, tripwire,
 };
-use l7r_gate_lane_dispatch::{dispatch, moot, moves};
-use l7r_gate_lane_tier::snapshot;
+use karo_gate_lane_dispatch::{dispatch, moot, moves};
+use karo_gate_lane_tier::snapshot;
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

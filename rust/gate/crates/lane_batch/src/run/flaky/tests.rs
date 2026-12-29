@@ -7,14 +7,14 @@ use super::*;
 use crate::attribute::Verdict;
 
 // A real red attempt's output, cut, its colors kept: one suite, its whole log kept, and the gate's line naming `hooks-test` alone.
-const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/.git/l7r-hooks-failed/l7r-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n\n\u{1b}[1mhooks-test FAILED: l7r-guard.sh\u{1b}[0m\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
+const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: karo-guard.sh (whole log kept: /c/.git/karo-hooks-failed/karo-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n\n\u{1b}[1mhooks-test FAILED: karo-guard.sh\u{1b}[0m\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
 
 // A shard of another suite red beside it.
 const SHARD: &str = "\u{1b}[1mHOOK TESTS FAILED: set-down-hooks.sh.2 (whole log kept: /c/x-set-down-hooks.sh.2-p1.log)\u{1b}[0m\n";
 
 // The two suites' own changes, the guard's first.
 const OF: [&str; 2] = [
-    "tests/hooks/test-l7r-guard.sh",
+    "tests/hooks/test-karo-guard.sh",
     "scripts/hooks/set-down-hooks.sh",
 ];
 
@@ -29,7 +29,7 @@ fn asked(
 ) -> (bool, Redden, Vec<String>) {
     let attempt = b.dir.path().join(format!("{ID}-{n}.log"));
     std::fs::write(&attempt, text).unwrap();
-    std::fs::create_dir_all(b.common.join("l7r-lane/attempts")).unwrap();
+    std::fs::create_dir_all(b.common.join("karo-lane/attempts")).unwrap();
     let changes = files(&OF[..todo.len()]);
     let mut out = redden(&reds(&[], text), &changes);
     out.n = n;
@@ -60,21 +60,21 @@ fn a_suite_green_alone_is_filed_flaky_with_its_kept_log_and_the_set_runs_again()
     let one = hand_in("461", &["T01"], "a");
     let (again, _, ran) = asked(&b, 1, &[&one], RED, ("t1", None));
     assert!(again);
-    let env = "SPECIFY_FEATURE=461-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/461-x L7R_LANE_BATCH=lane-1";
+    let env = "SPECIFY_FEATURE=461-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/461-x KARO_LANE_BATCH=lane-1";
     assert_eq!(ran, [env]);
     assert_eq!(b.events(), ["flaky"]);
     let line = &b.lines()[0];
-    let rerun = b.common.join("l7r-lane/attempts/lane-1-1-hooks.log");
+    let rerun = b.common.join("karo-lane/attempts/lane-1-1-hooks.log");
     assert_eq!(
         *line,
-        json!({"utc": line["utc"], "event": "flaky", "batch": ID, "n": 1, "suites": ["l7r-guard.sh"],
-            "logs": ["/c/.git/l7r-hooks-failed/l7r-guard.sh-p4096908.log"], "rerun": rerun, "tree": "t1", "again": true})
+        json!({"utc": line["utc"], "event": "flaky", "batch": ID, "n": 1, "suites": ["karo-guard.sh"],
+            "logs": ["/c/.git/karo-hooks-failed/karo-guard.sh-p4096908.log"], "rerun": rerun, "tree": "t1", "again": true})
     );
     let kept = std::fs::read_to_string(rerun).unwrap();
     assert_eq!(kept, "hooks-test: 1 guard suites green\n");
     // the batch's owed line counts the suites filed flaky
     let said = log::flaky_said(&b.lines());
-    let flaky = "1 suite(s) flaky, green alone: l7r-guard.sh";
+    let flaky = "1 suite(s) flaky, green alone: karo-guard.sh";
     assert!(said.contains(flaky), "{said}");
 }
 
@@ -86,7 +86,7 @@ fn a_set_runs_again_once_on_one_content_and_once_more_on_another() {
     assert!(asked(&b, 1, &[&one], RED, ("t1", None)).0);
     let (again, out, ran) = asked(&b, 2, &[&one], RED, ("t1", None));
     assert_eq!((again, ran.len()), (false, 0));
-    assert_eq!(out.units, ["hooks l7r-guard.sh"]);
+    assert_eq!(out.units, ["hooks karo-guard.sh"]);
     assert!(asked(&b, 3, &[&one], RED, ("t2", None)).0);
     assert_eq!(b.events(), ["flaky", "flaky"]);
 }
@@ -98,7 +98,7 @@ fn a_rerun_red_in_every_suite_again_or_naming_none_leaves_the_red_as_it_was() {
     for said in [RED, "hooks-test: the guard does not build\n"] {
         let (again, out, ran) = asked(&b, 1, &[&one], RED, ("t1", Some(said)));
         assert_eq!((again, ran.len()), (false, 1), "{said}");
-        assert_eq!(out.units, ["hooks l7r-guard.sh"]);
+        assert_eq!(out.units, ["hooks karo-guard.sh"]);
         assert!(matches!(out.verdict, Verdict::Placed(on) if on[0].0 == 0));
     }
     assert!(b.lines().is_empty());
@@ -125,8 +125,8 @@ fn a_shard_green_alone_beside_a_suite_red_again_is_filed_and_the_red_narrowed_to
             &json!(false)
         )
     );
-    assert_eq!(out.units, ["hooks l7r-guard.sh"]);
-    let on = Verdict::Placed(vec![(0, strings(&["hooks l7r-guard.sh"]))]);
+    assert_eq!(out.units, ["hooks karo-guard.sh"]);
+    let on = Verdict::Placed(vec![(0, strings(&["hooks karo-guard.sh"]))]);
     assert_eq!(out.verdict, on);
 }
 
@@ -136,7 +136,7 @@ fn a_gate_red_in_another_phase_too_or_naming_no_suite_runs_nothing_again() {
     let one = hand_in("461", &["T01"], "a");
     for text in [
         RED.replace("GATE FAILED: hooks-test", "GATE FAILED: static hooks-test"),
-        RED.replace("HOOK TESTS FAILED: l7r-guard.sh", "hooks: guard-messages"),
+        RED.replace("HOOK TESTS FAILED: karo-guard.sh", "hooks: guard-messages"),
         RED.replace("GATE FAILED:", "gate:"),
     ] {
         let (again, _, ran) = asked(&b, 1, &[&one], &text, ("t1", None));
@@ -156,7 +156,7 @@ fn the_gate_s_stale_stamp_path_is_red_in_the_suites_alone() {
 #[test]
 fn a_rerun_whose_file_cannot_be_written_goes_on_as_the_red_it_was() {
     let b = bare("lane-flaky-file");
-    std::fs::create_dir_all(b.common.join("l7r-lane/attempts/lane-1-1-hooks.log")).unwrap();
+    std::fs::create_dir_all(b.common.join("karo-lane/attempts/lane-1-1-hooks.log")).unwrap();
     let one = hand_in("461", &["T01"], "a");
     let (again, _, ran) = asked(&b, 1, &[&one], RED, ("t1", None));
     assert_eq!((again, ran.len()), (false, 0));
@@ -200,7 +200,7 @@ fn the_wrapper_narrows_the_red_by_the_tree_s_own_run() {
     let b = bare("lane-flaky-make");
     let two = [hand_in("461", &["T01"], "a"), hand_in("462", &["T01"], "b")];
     let todo: Vec<&HandIn> = two.iter().collect();
-    std::fs::create_dir_all(b.common.join("l7r-lane/attempts")).unwrap();
+    std::fs::create_dir_all(b.common.join("karo-lane/attempts")).unwrap();
     let attempt = b.dir.path().join("attempt.log");
     let text = format!("{SHARD}{RED}");
     std::fs::write(&attempt, &text).unwrap();
@@ -216,10 +216,10 @@ fn the_wrapper_narrows_the_red_by_the_tree_s_own_run() {
             stderr: Vec::new(),
         })
     };
-    let was = l7r_os::spawn::answering(Some(std::rc::Rc::new(said)));
+    let was = karo_os::spawn::answering(Some(std::rc::Rc::new(said)));
     assert_eq!(alone(&b.lane(), ID, &b.tree, &todo, &mut out), Ok(false));
-    l7r_os::spawn::answering(was);
-    assert_eq!(out.units, ["hooks l7r-guard.sh"]);
+    karo_os::spawn::answering(was);
+    assert_eq!(out.units, ["hooks karo-guard.sh"]);
     assert_eq!(b.lines()[0]["suites"], json!(["set-down-hooks.sh"]));
 }
 

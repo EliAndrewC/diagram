@@ -12,7 +12,7 @@
 // - `woke` (`crate::dispatch`): a tier-cycle agent the runner dispatched that ended with no reply recorded. Its `owed` line is written
 //   again unmoved, so the dispatch is the session's. The dispatch itself, `dispatch`, is logged where the `owed` line is written (the
 //   snapshot run's `review.rs`): at the `lane-dispatch` knob's `runner`, a batch's owed tier review or fix-up check goes to a headless
-//   `claude -p --agent tier-cycle`, which its hooks know by the environment marker `L7R_LANE_AGENT` (`l7r_lane::lane_wake::agent`).
+//   `claude -p --agent tier-cycle`, which its hooks know by the environment marker `KARO_LANE_AGENT` (`karo_lane::lane_wake::agent`).
 // - `reap` (`crate::dispatch::reap`): such an agent, or the runner's fix-up builder, still alive past its grace after its work is done,
 //   as when a Stop hook's waiter holds it open for hours. Its work is done once its reply is recorded, its commit has arrived, its run
 //   has ended, or its batch has ended (and, for a fix-up builder, its repair is answered too). It is sent TERM, then KILL a minute on,
@@ -68,10 +68,10 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     let mut made = moots(common, crate::moot::routine(common, REASON, now), now);
     // An owed repair whose change origin/main already holds, closed as `make repair-moot` closes it.
     made.extend(on_main(common, now));
-    let env = |k: &str| l7r_text::env::opt(k);
+    let env = |k: &str| karo_text::env::opt(k);
     // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started.
     // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
-    if !l7r_lane::validation::off(common) {
+    if !karo_lane::validation::off(common) {
         // A fix-up that came owed under a wind-down, briefed once the hold is lifted.
         made.extend(crate::dispatch::builder::wound::rewind(common, &env));
     }
@@ -112,7 +112,7 @@ pub fn ended(
     // A builder a runner started whose transcript stands silent past its bound is ended (a run-list builder's task is then briefed
     // again by `dispatch::run::ended`, a fix-up's by [`fixups`]).
     let home = PathBuf::from(env("HOME").unwrap_or_default());
-    let bound = l7r_lane::lane_wake::silent::bound(env);
+    let bound = karo_lane::lane_wake::silent::bound(env);
     let mut made = silent::reap(common, now, proc, &home, bound);
     // A red merge's repair builder that ended with nothing handed in, one the lane's batch started through the tier's owe too: its
     // owed line written again, a wake. The tier's runner sweeps its own after each step, which can be a whole check away.
@@ -136,7 +136,7 @@ pub fn fixups(
     use crate::dispatch::{builder, silent};
     // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started again.
     // PROCESS: VALIDATION_STOPS_APART.landing_tier_stopped
-    let mut made = if l7r_lane::validation::off(common) {
+    let mut made = if karo_lane::validation::off(common) {
         Vec::new()
     } else {
         silent::restart_fixups(common, env, now, proc)
@@ -152,7 +152,7 @@ pub fn fixups(
 //
 // The step's own.
 pub fn after(common: &Path, ran: Result<bool, String>) -> Result<bool, String> {
-    let _ = sweep(common, &l7r_gate_core::record::repo::utc_now());
+    let _ = sweep(common, &karo_gate_core::record::repo::utc_now());
     ran
 }
 
@@ -185,7 +185,7 @@ pub fn before_next(cwd: &Path) -> bool {
     let Ok(Some(common)) = crate::git::common_dir(cwd) else {
         return false;
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let closed = crate::moot::on_main::held_by_main(&common, ON_MAIN_REASON, &now);
     let wrote = !closed.is_empty();
     let _ = moots(&common, closed, &now);

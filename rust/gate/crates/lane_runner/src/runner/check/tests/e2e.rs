@@ -15,7 +15,7 @@ fn real_world(tag: &str) -> World {
 // Catches the pool left with no one to start its builders once `staging` has been quiet for an hour.
 #[test]
 fn the_check_runner_does_not_idle_out_while_it_dispatches() {
-    use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
+    use karo_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
     let w = real_world("check-runner-dispatches");
     let by = By {
         why: "511 T23",

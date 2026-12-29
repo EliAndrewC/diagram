@@ -21,7 +21,7 @@ pub fn read(make: &Path, tree: &Path, (since, until): (&str, &str)) -> Value {
     c.args(["-s", "screen-turns"])
         .args([format!("SINCE={since}"), format!("UNTIL={until}")])
         .current_dir(tree);
-    let out = l7r_os::spawn::output(c.env_remove("MAKEFLAGS").env_remove("MAKELEVEL"));
+    let out = karo_os::spawn::output(c.env_remove("MAKEFLAGS").env_remove("MAKELEVEL"));
     let said = out.map_or(String::new(), |o| {
         String::from_utf8_lossy(&o.stdout).into_owned()
     });

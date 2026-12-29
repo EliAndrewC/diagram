@@ -6,12 +6,12 @@ use serde_json::json;
 
 use super::super::{judge, Ctx};
 use super::WAITER;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_text::shape::{strip_heredocs, strip_quotes};
 
 fn run(cmd: &str, background: bool) -> Vec<Answer> {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let ti = json!({"command": cmd, "run_in_background": background});
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -33,7 +33,7 @@ fn run(cmd: &str, background: bool) -> Vec<Answer> {
 fn a_foreground_wait_is_backgrounded_and_told() {
     for cmd in [
         "make wait-for COND=\"on-develop:483 T38,T39\"",
-        "cd /diagram/.worktrees/coordinator && make -s wait-for OWED=12",
+        "cd /karo/.worktrees/coordinator && make -s wait-for OWED=12",
     ] {
         let ti = json!({"command": cmd, "run_in_background": true});
         let told = vec![Answer::Rewrite(ti), Answer::Notice(WAITER.to_owned())];

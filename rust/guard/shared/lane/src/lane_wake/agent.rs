@@ -1,4 +1,4 @@
-// The `owed` line of an agent the lane's runner started ([`l7r_lane_facts::agent`] tells such a session), and the lines whose agent
+// The `owed` line of an agent the lane's runner started ([`karo_lane_facts::agent`] tells such a session), and the lines whose agent
 // ended with no reply recorded.
 //
 // Its `owed` line is moved ([`MOVED`] true, its [`PID`] and [`LOG`] beside it): [`super::take_unread`] passes it over, so neither
@@ -13,9 +13,9 @@ use serde_json::Value;
 
 use super::owed;
 use crate::lane_log::{batches, tail::rows, BatchState, REVIEW_FIELD};
-use l7r_lane_facts::agent::lives;
-use l7r_text::names::lane_dir;
-use l7r_text::names::LANE_LOG;
+use karo_lane_facts::agent::lives;
+use karo_text::names::lane_dir;
+use karo_text::names::LANE_LOG;
 
 // The `owed` line's field, true where the runner dispatched the agent itself.
 pub const MOVED: &str = "moved";

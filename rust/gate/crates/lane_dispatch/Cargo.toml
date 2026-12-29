@@ -1,13 +1,13 @@
 # What the lane starts and settles (494 T35): the agents it dispatches, the run list's picks, the sweep's moves, a repair's moot and
 # the tier review's bundle.
 [package]
-name = "l7r_gate_lane_dispatch"
+name = "karo_gate_lane_dispatch"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time: `review`'s tests pin the tier-cycle agent file's wait rule (468 T26; moved there from `review::reply`, 468 T35)
-[package.metadata.l7r]
+[package.metadata.karo]
 # `dispatch::builder`'s test looks that each agent a builder may start has its file
 reads = [".claude/agents", ".settings/split/elsewhere.json"]
 # the tests that read it, run alone where only that moved (477 T246, `rustc/kept/readers.rs`)
@@ -17,43 +17,43 @@ readers = [
 ]
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
+karo_gate_core = { path = "../core" }
 # the container's memory limit and its memory in use (519 T34)
-l7r_gate_checks = { path = "../checks" }
-l7r_gate_memory = { path = "../memory" }
+karo_gate_checks = { path = "../checks" }
+karo_gate_memory = { path = "../memory" }
 # what a feature spent of the week, held to its price (S2865); the models' list prices, by which a key's spending is counted (S1079)
-l7r_gate_measure_usage = { path = "../measure_usage" }
-l7r_gate_lane_base = { path = "../lane_base" }
-l7r_gate_process_checks = { path = "../process_checks" }
+karo_gate_measure_usage = { path = "../measure_usage" }
+karo_gate_lane_base = { path = "../lane_base" }
+karo_gate_process_checks = { path = "../process_checks" }
 # a change whose every task runs a procedure replacing the plan review is left out of the tier review's bundle (490 T28, 485 plan D5)
-l7r_gate_plan = { path = "../plan" }
-l7r_gate_reviews = { path = "../reviews" }
-l7r_gate_wait_reply = { path = "../wait_reply" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_project = { path = "../../../guard/shared/project" }
-l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_queue = { path = "../../../guard/shared/queue" }
+karo_gate_plan = { path = "../plan" }
+karo_gate_reviews = { path = "../reviews" }
+karo_gate_wait_reply = { path = "../wait_reply" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_project = { path = "../../../guard/shared/project" }
+karo_check_rounds = { path = "../../../guard/shared/check_rounds" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_lane_facts = { path = "../../../guard/shared/lane_facts" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
-l7r_gate_land_base = { path = "../land_base" }
-l7r_gate_land_carry = { path = "../land_carry" }
-l7r_gate_task_add = { path = "../task_add" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_gate_task_brief = { path = "../task_brief" }
-l7r_gate_task_tree = { path = "../task_tree" }
+karo_gate_land_base = { path = "../land_base" }
+karo_gate_land_carry = { path = "../land_carry" }
+karo_gate_task_add = { path = "../task_add" }
+karo_gate_task_base = { path = "../task_base" }
+karo_gate_task_brief = { path = "../task_brief" }
+karo_gate_task_tree = { path = "../task_tree" }
 
 [dev-dependencies]
-l7r_event_log = { path = "../../../guard/shared/event_log" }
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

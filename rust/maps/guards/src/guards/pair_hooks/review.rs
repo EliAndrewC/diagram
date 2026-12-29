@@ -9,23 +9,23 @@ use std::time::SystemTime;
 use fancy_regex::Regex;
 
 use super::{gate, reviews, state, Ctx};
-use l7r_base::escape::{enough, given};
-use l7r_check_rounds::checks;
-use l7r_event_log::own;
-use l7r_hooks::protocol::Answer;
+use karo_base::escape::{enough, given};
+use karo_check_rounds::checks;
+use karo_event_log::own;
+use karo_hooks::protocol::Answer;
 
 static DECIDE_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| karo_text::regex::build(r#"\bDECIDE_OK="([^"]*)""#).unwrap());
 static PAIR_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r#"\bPAIR_OK\b(?:="([^"]*)")?"#).unwrap());
+    LazyLock::new(|| karo_text::regex::build(r#"\bPAIR_OK\b(?:="([^"]*)")?"#).unwrap());
 static GLYPH_DUE_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| karo_text::regex::build(r#"GLYPH_DUE_OK="([^"]*)""#).unwrap());
 static GATE_RED_OK: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r#"GATE_RED_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| karo_text::regex::build(r#"GATE_RED_OK="([^"]*)""#).unwrap());
 static PREREQ_REASON: LazyLock<Regex> =
-    LazyLock::new(|| l7r_text::regex::build(r#"REVIEW_PREREQ_OK="([^"]*)""#).unwrap());
+    LazyLock::new(|| karo_text::regex::build(r#"REVIEW_PREREQ_OK="([^"]*)""#).unwrap());
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/l7r-check/[^ `")]*"#).unwrap()
+    karo_text::regex::build(r#"[^ `"]*/MANIFEST\.md|/tmp/karo-check/[^ `")]*"#).unwrap()
 });
 
 // The first capture of `re` in `text`, or "".
@@ -59,7 +59,7 @@ fn words(text: &str) -> Vec<String> {
     text.split_whitespace().map(str::to_owned).collect()
 }
 
-// The review units owed now (`l7r-gate reviews owed`).
+// The review units owed now (`karo-gate reviews owed`).
 fn owed(cx: &Ctx) -> Vec<String> {
     words(&reviews(cx, &["owed", "--root", &cx.clone.to_string_lossy()]).out)
 }
@@ -74,7 +74,7 @@ fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
         named.len()
     );
     for m in named {
-        let pf = l7r_text::layout::common_git_dir(&cx.clone)
+        let pf = karo_text::layout::common_git_dir(&cx.clone)
             .join("review-snapshot")
             .join(m)
             .join("dispatch.md");
@@ -227,7 +227,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
 }
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
-// A check's dispatch waits for ITS OWN task's decisions to be ruled on (`l7r_event_log::own`), unless `DECIDE_OK="<reason>"` says why it
+// A check's dispatch waits for ITS OWN task's decisions to be ruled on (`karo_event_log::own`), unless `DECIDE_OK="<reason>"` says why it
 // need not.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);
@@ -426,7 +426,7 @@ fn prerequisites(
 #[must_use]
 pub fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     let items: Vec<String> = problems.lines().map(|l| format!("  - {l}")).collect();
-    let listed = l7r_base::listed::capped_kept(&items, "  ", git_dir) + "\n";
+    let listed = karo_base::listed::capped_kept(&items, "  ", git_dir) + "\n";
     format!(
         "\nBLOCKED: this {atype} would spend its round on work that has not been verified.\n\
          A review round costs minutes; each item below costs seconds to fix (feature 240):\n\n{listed}\n\
@@ -434,7 +434,7 @@ pub fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     )
 }
 
-// The content key of a review unit's sheet as it reads now (`l7r-gate reviews prereq content-key`), or "" where it has none.
+// The content key of a review unit's sheet as it reads now (`karo-gate reviews prereq content-key`), or "" where it has none.
 fn unit_content_key(cx: &Ctx, unit: &str) -> String {
     let bare = unit.split_once('|').map_or(unit, |(_, b)| b);
     reviews(

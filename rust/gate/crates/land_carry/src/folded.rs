@@ -21,13 +21,13 @@ use super::unfinished::git;
 pub const EVENT: &str = "folded";
 // Where a superseded batch's fix-up commit is kept, followed by the batch's name. The lane keeps the fix-up of an ended batch under the
 // same prefix (`rust/gate/crates/lane_batch/src/fixup_carry.rs`), so one listing finds both.
-pub const KEPT: &str = "refs/l7r/fixup-ended/";
+pub const KEPT: &str = "refs/karo/fixup-ended/";
 
 // The repair that `id` was folded into, and that repair's batch: from the last [`EVENT`] line for `id` that names an `into`, in the
 // lane's log under the git common directory `common`. None where it was not folded.
 #[must_use]
 pub fn into(common: &Path, id: &str) -> Option<(String, String)> {
-    let file = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let file = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let text = std::fs::read_to_string(file).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
@@ -58,7 +58,7 @@ pub fn park(dir: &Path, sha: &str, batch: &str) -> Vec<String> {
     }
     refs.into_iter()
         // `delete` spares a branch that a tree stands on, or whose tasks a tree holds
-        .filter(|r| l7r_lane::task_refs::delete(dir, r, sha) == Ok(true))
+        .filter(|r| karo_lane::task_refs::delete(dir, r, sha) == Ok(true))
         .collect()
 }
 

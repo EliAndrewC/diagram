@@ -12,9 +12,9 @@ use super::arbiter;
 use super::project::Blocks;
 use super::reply;
 use super::{array_mut, git_stdout, map_mut, name_of, text};
-use l7r_base::sha256;
-use l7r_os::sha1;
-use l7r_text::pyjson::falsy;
+use karo_base::sha256;
+use karo_os::sha1;
+use karo_text::pyjson::falsy;
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // The checks whose subject is a question page or a pop-up, and so freeze it while they run.
@@ -65,7 +65,7 @@ const RESEARCH_UNITS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-
 const SIMILAR: f64 = 0.6;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static UNIT: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^unit: (\S+?):(\S.*?) \S+$"));
@@ -233,13 +233,13 @@ pub fn wave_key(t: &str) -> String {
 }
 
 // A workflow agent's task text, whitespace collapsed: its first three user messages, each with the harness's frame line taken off
-// (`l7r_base::harness`).
+// (`karo_base::harness`).
 fn task_texts(transcript: &str) -> Vec<String> {
     let mut out = Vec::new();
     let Some(lines) = reply::read_lossy(Path::new(transcript)) else {
         return out;
     };
-    for raw in l7r_text::py_text::py_lines(&lines) {
+    for raw in karo_text::py_text::py_lines(&lines) {
         let Ok(line) = serde_json::from_str::<Value>(raw) else {
             continue;
         };
@@ -247,7 +247,7 @@ fn task_texts(transcript: &str) -> Vec<String> {
         if text(msg, "role") != "user" {
             continue;
         }
-        out.push(collapsed(&l7r_base::harness::task_text(&message_text(
+        out.push(collapsed(&karo_base::harness::task_text(&message_text(
             msg.get("content"),
         ))));
         if out.len() >= 3 {
@@ -395,7 +395,7 @@ pub fn drop_run(cwd: &str, prefix: &str) {
     if let Some(ds) = state.get_mut("dispatches").and_then(Value::as_object_mut) {
         ds.retain(|t, _| !t.starts_with(prefix));
     }
-    let _ = super::store::save_state(&path, &mut state, l7r_os::iso::now());
+    let _ = super::store::save_state(&path, &mut state, karo_os::iso::now());
     drop(held);
 }
 
@@ -972,7 +972,7 @@ pub fn record_answer(root: &Path, check: &str, slugs: &[String]) {
         .collect();
     let subjects: Vec<String> = subjects.into_iter().collect();
     if answered_count(&mut state, check, &subjects) > 0 {
-        let _ = super::store::save_state(&path, &mut state, l7r_os::iso::now());
+        let _ = super::store::save_state(&path, &mut state, karo_os::iso::now());
     }
     drop(held);
 }

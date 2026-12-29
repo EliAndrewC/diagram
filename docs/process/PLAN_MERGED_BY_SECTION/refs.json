@@ -57,7 +57,7 @@
     },
     {
       "file": "docs/process/PLAN_MERGED_BY_SECTION/measurements/plan-merges.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

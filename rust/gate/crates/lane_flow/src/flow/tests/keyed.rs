@@ -1,7 +1,7 @@
 // A file a tool writes as records under keys, changed by a builder's work and on `staging` both.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_filing::file_staged::file_committed;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_filing::file_staged::file_committed;
 
 use super::hand_in::filed;
 use super::{handed, World, DEVELOP, SPEC, STAGING};
@@ -52,7 +52,7 @@ fn a_hand_in_and_a_filing_that_add_records_at_one_place_of_a_file_keep_both() {
 // (2026-12-26). The filing goes on, and the later entry stands alone in the record on `staging`.
 #[test]
 fn a_setting_given_one_value_twice_is_filed_with_the_later_reason() {
-    use l7r_text::settings_file::{entries, with, SWITCHES};
+    use karo_text::settings_file::{entries, with, SWITCHES};
     let w = World::new("flow-set-twice");
     let c = &w.coordinator;
     let was = "# the switches\n";

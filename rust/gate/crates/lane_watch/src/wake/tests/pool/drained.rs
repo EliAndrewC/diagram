@@ -4,8 +4,8 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_task_tree::told::{self, Told};
-use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
+use karo_gate_task_tree::told::{self, Told};
+use karo_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use serde_json::json;
 
 use super::super::super::offer::{Offer, GRACE_S};

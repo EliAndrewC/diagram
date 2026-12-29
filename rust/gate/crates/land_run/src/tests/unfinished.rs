@@ -1,7 +1,7 @@
 // An unfinished carry-over lands nothing: the landing asks it before its first pass.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_base::testkit::{t270_state, TASKS};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_base::testkit::{t270_state, TASKS};
 
 use super::{fx, has, NOTE};
 

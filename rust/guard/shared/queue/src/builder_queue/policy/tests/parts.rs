@@ -21,8 +21,8 @@ fn split(clone: &Path, n: usize) {
         put(&d.join(&name), &format!("### T{id} (why)\n"));
         writeln!(list, "- `{name}`").unwrap();
     }
-    let mark = l7r_records::features::archive::plan_parts::MARK;
-    let end = l7r_records::features::archive::plan_parts::END;
+    let mark = karo_records::features::archive::plan_parts::MARK;
+    let end = karo_records::features::archive::plan_parts::END;
     put(
         &d.join("plan.md"),
         &format!("# Plan\n\n{mark}\n{list}{end}\n"),
@@ -37,9 +37,9 @@ fn split(clone: &Path, n: usize) {
 // The git commands one ranking of the clone asks, after its `n` tasks are filed; it asserts that each is offered.
 fn starts(clone: &Path, n: usize) -> usize {
     split(clone, n);
-    let before = l7r_os::testkit::git::asked();
+    let before = karo_os::testkit::git::asked();
     let r = ranked(clone, "");
-    let asked = l7r_os::testkit::git::asked() - before;
+    let asked = karo_os::testkit::git::asked() - before;
     let offered = names(&r.work);
     for i in 0..n {
         let name = format!("461 T{}", 900 + i);

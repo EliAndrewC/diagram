@@ -4,15 +4,15 @@
 use serde_json::{json, Value};
 
 use super::{decide, report};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 const BLOCK: &str =
     "<!-- SOURCE: GM NOTES - DO NOT MODIFY -->\nThe color of the sky.\n<!-- END SOURCE -->";
 
-fn file(tag: &str, text: &str) -> l7r_os::tempdir::Held<String> {
-    l7r_os::log::quiet();
-    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-source-{tag}"));
+fn file(tag: &str, text: &str) -> karo_os::tempdir::Held<String> {
+    karo_os::log::quiet();
+    let dir = karo_os::tempdir::TempDir::new(&format!("guard-source-{tag}"));
     // a project's file, not a scratch one
     std::fs::create_dir(dir.join(".git")).unwrap();
     let path = dir.join("doc.md");
@@ -315,7 +315,7 @@ fn a_git_write_over_a_directory_is_refused_and_says_the_way_past() {
     let dir = path.trim_end_matches("/doc.md");
     for args in [&["init", "-q"][..], &["add", "doc.md"]] {
         let mut git = std::process::Command::new("git");
-        let done = l7r_os::spawn::output(git.args(args).current_dir(dir)).unwrap();
+        let done = karo_os::spawn::output(git.args(args).current_dir(dir)).unwrap();
         assert!(done.status.success());
     }
     let bash = |cmd: &str| {
@@ -344,8 +344,8 @@ fn a_git_write_over_a_directory_is_refused_and_says_the_way_past() {
 // project's, so a glob that removes a session's own and a program that reads one pass (S2430); a clone's file there is held.
 #[test]
 fn a_scratch_file_in_tmp_passes_and_a_clones_is_held() {
-    l7r_os::log::quiet();
-    let dir = format!("/tmp/l7r-source-scratch-{}", std::process::id());
+    karo_os::log::quiet();
+    let dir = format!("/tmp/karo-source-scratch-{}", std::process::id());
     std::fs::create_dir_all(format!("{dir}/own")).unwrap();
     std::fs::create_dir_all(format!("{dir}/clone/.git")).unwrap();
     for f in ["own/gm.md", "clone/gm.md"] {

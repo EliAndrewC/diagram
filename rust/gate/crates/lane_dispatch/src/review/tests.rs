@@ -5,12 +5,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::repo;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::repo;
 use serde_json::json;
 
 use super::{bundle_path, cli, decisions, text, Shown, DIFF_CAP};
-use l7r_gate_reviews::reviews::tier_review::{self, Change};
+use karo_gate_reviews::reviews::tier_review::{self, Change};
 
 fn hand_in(dir: &Path, file: &str, message: &str) -> String {
     put(dir, file, &format!("{file}\n"));
@@ -19,7 +19,7 @@ fn hand_in(dir: &Path, file: &str, message: &str) -> String {
     git(dir, &["rev-parse", "HEAD"])
 }
 
-fn run(args: &[&str], common: &Path, tree: &Path) -> l7r_gate_core::Reply {
+fn run(args: &[&str], common: &Path, tree: &Path) -> karo_gate_core::Reply {
     cli(args, common, tree, "2026-11-29T02:00:00Z")
 }
 
@@ -33,7 +33,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let dir = repo("lane-review");
     let tree = dir.path();
     let common = tree.join(".git");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(tree);
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_of(tree);
     let a = hand_in(tree, "rust/a.rs", "464: T01 a\n\nDecisions:\n- the snapshot frozen at idle: the task line\n- a knob: none named\n\nCo-Authored-By: x");
     let b = hand_in(tree, "rust/b.rs", "464: T02 b\n\nDecisions: none");
     let c = hand_in(tree, "rust/c.rs", "464: T03 c, no list");
@@ -43,7 +43,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
             let _ = writeln!(out, "{}", json!({"event": "done", "handed_in": true, "detail": format!("464 {t}"), "commit": sha, "utc": "u"}));
             out
         });
-    put(&common, l7r_text::names::POOL_LOG, &pool);
+    put(&common, karo_text::names::POOL_LOG, &pool);
     crate::log::append(
         &common,
         "u",
@@ -91,7 +91,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
             "tier review: 464-1 red - review f1 scope; review f2 redo\n"
         )
     );
-    let log = l7r_gate_reviews::reviews::tier_review::read(&common);
+    let log = karo_gate_reviews::reviews::tier_review::read(&common);
     assert_eq!(log[1]["tasks"], json!(["T03"]));
     assert_eq!(log[1]["commit"], json!(c));
     // the fix-up's commit alone answers nothing: its check is bundled and owed (exit 3)
@@ -157,7 +157,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
         said.stdout,
         format!("tier review: 464-1's fix-up {fx} checked - answered: f2 - the review green\n")
     );
-    let log = l7r_gate_reviews::reviews::tier_review::read(&common);
+    let log = karo_gate_reviews::reviews::tier_review::read(&common);
     assert_eq!(log.last().unwrap()["commit"], json!(fx));
     let none = run(&["fixed", "464-1", "nocommit", &check2], &common, tree);
     assert!(
@@ -269,11 +269,11 @@ fn a_decisions_list_ends_at_its_items_and_a_long_diff_is_cut_at_a_char_boundary(
 #[test]
 fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bundles_those_with_findings_open(
 ) {
-    use l7r_gate_reviews::reviews::tier_review;
+    use karo_gate_reviews::reviews::tier_review;
     let dir = repo("lane-review-carry");
     let tree = dir.path();
     let common = tree.join(".git");
-    l7r_gate_core::ci::layout_world::coordinator_of(tree);
+    karo_gate_core::ci::layout_world::coordinator_of(tree);
     let all: Vec<String> = (0..29)
         .map(|n| {
             hand_in(
@@ -304,7 +304,7 @@ fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bund
     }
     put(
         &common,
-        &format!("{}/{}", l7r_text::names::LANE_DIR, tier_review::FILE),
+        &format!("{}/{}", karo_text::names::LANE_DIR, tier_review::FILE),
         &log,
     );
     crate::log::append(
@@ -348,7 +348,7 @@ fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
 // That case, in the repository `tree`.
 fn carried_onto_a_new_base(tree: &Path) {
     let common = tree.join(".git");
-    l7r_gate_core::ci::layout_world::coordinator_of(tree);
+    karo_gate_core::ci::layout_world::coordinator_of(tree);
     let old: Vec<String> = (0..4)
         .map(|n| {
             hand_in(
@@ -397,7 +397,7 @@ fn carried_onto_a_new_base(tree: &Path) {
     log.push_str(&line(json!({"event": "fixed", "batch": "lane-23", "ids": ["f35"], "open": ["f39"], "findings": [], "commit": &fixup[..10], "checked": true})));
     put(
         &common,
-        &format!("{}/{}", l7r_text::names::LANE_DIR, tier_review::FILE),
+        &format!("{}/{}", karo_text::names::LANE_DIR, tier_review::FILE),
         &log,
     );
     crate::log::append(
@@ -433,7 +433,7 @@ fn carried_onto_a_new_base(tree: &Path) {
 #[test]
 fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as_a_task() {
     use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-carry");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-carry");
     let common = dir.path();
     put(common, "specs/open/features/461-x/tasks.md", "# Tasks\n");
     let change = |c: &str, f: &str| Change {
@@ -481,7 +481,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     assert_eq!(by.into_inner()[0], ["461 T1"]);
     assert_eq!(run(&["state", "b1"], common, common).code, 0);
     // one that stops: red, nothing filed; findings answered across two features file under HOME
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-stops");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-stops");
     let common = dir.path();
     let two = "FINDING aaa | edge | dependent: no | occurred: no | x\nFINDING bbb | edge | dependent: no | occurred: no | y\nVERDICT: FINDINGS\n";
     tier_review::record(common, "t", "b1", &changes, two).unwrap();
@@ -513,7 +513,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
 #[test]
 fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-red-carry");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-red-carry");
     let common = dir.path();
     put(common, "specs/open/features/461-x/tasks.md", "# Tasks\n");
     let changes = [Change {
@@ -563,19 +563,19 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
         Some("T12".to_owned())
     );
     assert_eq!(super::filed_id("task-add: refused\n"), None);
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-file");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-file");
     let why = super::file_task(dir.path(), "9999", "a title [domain: tooling]", &[])
         .unwrap_err()
         .why;
     assert!(why.contains("task-add: "), "{why}");
     // a reply naming its id is a filing, with the file it wrote
-    let said = l7r_gate_core::Reply {
+    let said = karo_gate_core::Reply {
         stdout: "task-add: T7 filed in specs/open/features/464-x/tasks.md\n".to_owned(),
         stderr: String::new(),
         code: 0,
     };
-    let wrote = l7r_gate_task_add::task_add::wrote::Wrote {
-        moved: vec![l7r_gate_task_add::task_add::wrote::Moved {
+    let wrote = karo_gate_task_add::task_add::wrote::Wrote {
+        moved: vec![karo_gate_task_add::task_add::wrote::Moved {
             path: std::path::PathBuf::from("T7.md"),
             before: None,
             after: Some("x\n".to_owned()),
@@ -589,10 +589,10 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
 // bundle's path alone, its `BUNDLE=` key left off, so that `lane_wake::owed::logged` finds the dispatch.
 #[test]
 fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("review-mark");
+    let dir = karo_gate_core::ci::fixtures::scratch("review-mark");
     let common = &dir.path().join(".git");
     std::fs::create_dir_all(common).unwrap();
-    l7r_gate_core::ci::layout_world::coordinator_of(dir.path());
+    karo_gate_core::ci::layout_world::coordinator_of(dir.path());
     let review = bundle_path(common, "lane-28");
     let check = super::check_path(common, "lane-28");
     for (said, file) in [
@@ -609,10 +609,10 @@ fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() 
             .unwrap_or_default();
         assert!(prompt.contains("BUNDLE="), "{said}");
         let path = file.display().to_string();
-        let mark = l7r_event_log::guards::event_log_hooks::review_bundle(prompt);
+        let mark = karo_event_log::guards::event_log_hooks::review_bundle(prompt);
         assert_eq!(mark.as_deref(), Some(path.as_str()));
         assert!(path.ends_with(
-            &l7r_event_log::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
+            &karo_event_log::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
         ));
     }
 }
@@ -623,7 +623,7 @@ fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() 
 fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_it_under_its_feature(
 ) {
     use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-open-carry");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-open-carry");
     let common = dir.path();
     put(common, "specs/open/features/461-x/tasks.md", "# Tasks\n");
     let changes = [Change {
@@ -664,7 +664,7 @@ fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_i
 #[test]
 fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-open-home");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-open-home");
     let common = dir.path();
     let changes = [Change {
         commit: "aaa111".to_owned(),
@@ -694,11 +694,11 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
 // checkout that holds the git common directory.
 #[test]
 fn each_dispatch_names_the_coordinator_s_tree() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("review-layout");
+    let dir = karo_gate_core::ci::fixtures::scratch("review-layout");
     let common = dir.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let file = bundle_path(&common, "lane-9");
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_of(dir.path());
     let checkout = format!("TREE={} ", dir.path().display());
     assert!(!super::review_dispatch(&common, &file, "lane-9").contains(&checkout));
     let clone = format!("TREE={} ", coordinator.display());
@@ -729,10 +729,10 @@ fn the_reply_is_the_general_wait_in_the_verdict_form_and_points_on_to_the_record
         ),
     )
     .unwrap();
-    let wait = l7r_gate_wait_reply::wait_reply::await_reply(
+    let wait = karo_gate_wait_reply::wait_reply::await_reply(
         &out,
         &reply,
-        l7r_gate_wait_reply::wait_reply::Form::Verdict,
+        karo_gate_wait_reply::wait_reply::Form::Verdict,
         std::time::Duration::ZERO,
         std::time::Duration::ZERO,
     )
@@ -789,7 +789,7 @@ fn the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn() {
 // answered in its code (f1) is red again, its fix gone with the commit.
 #[test]
 fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_is_voided() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-deferred-void");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-deferred-void");
     let common = dir.path();
     let changes = [Change {
         commit: "93b9c6eb54".to_owned(),
@@ -830,7 +830,7 @@ fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_
 // A deferral that the log cannot take is said with the filing, exit 1: the task is filed, its answer unrecorded.
 #[test]
 fn a_deferral_the_log_cannot_take_is_said() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-deferred-unwritable");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-deferred-unwritable");
     let common = dir.path();
     let changes = [Change {
         commit: "aaa111".to_owned(),
@@ -864,7 +864,7 @@ fn a_deferral_the_log_cannot_take_is_said() {
 #[test]
 fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_one_still_filed() {
     use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-carry");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-fold-carry");
     let common = dir.path();
     let changes = [Change {
         commit: "93b9c6eb54".to_owned(),
@@ -919,7 +919,7 @@ fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_
 // A fold that the log cannot take is said, exit 1; the filing of the scope finding before it has made the log a directory.
 #[test]
 fn a_fold_the_log_cannot_take_is_said() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-unwritable");
+    let dir = karo_gate_core::ci::fixtures::scratch("tier-review-fold-unwritable");
     let common = dir.path();
     let changes = [Change {
         commit: "aaa111".to_owned(),

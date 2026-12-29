@@ -127,7 +127,7 @@ pub fn load(common: &Path, since: f64) -> Logged {
 }
 
 fn load_by(common: &Path, since: f64, first: u64) -> Logged {
-    let logs = std::fs::read_dir(common.join("l7r-events"));
+    let logs = std::fs::read_dir(common.join("karo-events"));
     let mut out = Logged::default();
     for file in logs.into_iter().flatten().flatten().map(|e| e.path()) {
         if file.extension().is_none_or(|x| x != "jsonl") || written(&file) < since {
@@ -147,13 +147,13 @@ fn load_by(common: &Path, since: f64, first: u64) -> Logged {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     // Asserts TASK_USAGE_LOGGED.spend_by_rule.
     #[test]
     fn a_log_is_read_back_from_its_end_to_the_time_asked() {
         let dir = TempDir::new("usage-phases");
-        let logs = dir.join("l7r-events");
+        let logs = dir.join("karo-events");
         std::fs::create_dir_all(&logs).unwrap();
         let line = |m: u32, step: &str, more: &str| {
             format!("{{\"ev\":\"Phase\",\"src\":\"rust\",\"step\":\"{step}\",\"t0\":\"2026-12-19T10:{m:02}:00Z\",\"t1\":\"2026-12-19T10:{m:02}:30Z\",\"t\":\"2026-12-19T10:{m:02}:30Z\",\"clone\":\"/t/b2\",\"sid\":\"s1\"{more}}}")
@@ -193,7 +193,7 @@ mod tests {
         assert_eq!((one.sid.as_str(), one.tree), ("s1", "/t/b2".into()));
         assert!((one.span.1 - one.span.0 - 30.0).abs() < f64::EPSILON);
         // a log last written before the time asked is not read, and none at all is none
-        assert_eq!(load(&dir, l7r_os::iso::now() + 60.0).phases, []);
+        assert_eq!(load(&dir, karo_os::iso::now() + 60.0).phases, []);
         assert_eq!(load(&dir.join("none"), since).phases, []);
     }
 
@@ -201,7 +201,7 @@ mod tests {
     #[test]
     fn a_call_begins_when_its_hook_saw_it_and_not_when_its_message_was_sent() {
         let dir = TempDir::new("usage-starts");
-        let logs = dir.join("l7r-events");
+        let logs = dir.join("karo-events");
         std::fs::create_dir_all(&logs).unwrap();
         let line = |ev: &str, id: &str, t: &str| {
             format!("{{\"ev\":\"{ev}\",\"id\":\"{id}\",\"t\":\"2026-12-19T{t}Z\"}}")

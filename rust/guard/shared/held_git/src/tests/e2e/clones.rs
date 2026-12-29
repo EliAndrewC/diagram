@@ -33,12 +33,12 @@ a/in/c log -1 --format=%s v1
 a/in/c hash-object -w w.md
 a/in/c update-ref refs/blobs/one $
 a/in/c rev-parse refs/blobs/one
-a/in/c update-ref refs/l7r/done/T01 HEAD
+a/in/c update-ref refs/karo/done/T01 HEAD
 a/in/c branch staging
-a/in/c for-each-ref --format=%(objecttype)|%(objectname)|%(*objectname)|%(refname) refs/heads refs/l7r refs/tags refs/blobs
-a fetch -q --no-tags @/a/in/c HEAD refs/l7r/done/T01:refs/l7r/one refs/heads/staging:refs/heads/staging
+a/in/c for-each-ref --format=%(objecttype)|%(objectname)|%(*objectname)|%(refname) refs/heads refs/karo refs/tags refs/blobs
+a fetch -q --no-tags @/a/in/c HEAD refs/karo/done/T01:refs/karo/one refs/heads/staging:refs/heads/staging
 a for-each-ref --format=%(objectname)|%(refname)
-a fetch -q @/a/in/c refs/l7r/*:refs/l7r/* staging:staging
+a fetch -q @/a/in/c refs/karo/*:refs/karo/* staging:staging
 a for-each-ref --format=%(objecttype)|%(objectname)|%(*objectname)|%(refname)
 a fetch -q @/a/in/c none:none
 a update-ref refs/x/d HEAD
@@ -49,14 +49,14 @@ a fetch -q --no-tags @/a/in/c main:side
 a log -1 --format=%s side
 a rev-list --count HEAD --not --glob=refs/*
 a rev-list --count --glob=refs/*
-a for-each-ref --count=1 --contains HEAD refs/heads refs/l7r
-a for-each-ref --contains HEAD~1 --format=%(refname) refs/heads refs/l7r
+a for-each-ref --count=1 --contains HEAD refs/heads refs/karo
+a for-each-ref --contains HEAD~1 --format=%(refname) refs/heads refs/karo
 a for-each-ref --contains nowhere refs/heads
 a branch --show-current
 a checkout -q --detach
 a branch --show-current
 a branch -q quiet
-a for-each-ref --count=1 --contains HEAD refs/l7r
+a for-each-ref --count=1 --contains HEAD refs/karo
 a commit -q --allow-empty -m four
 a rev-list --count HEAD --not --glob=refs/*
 a clone -q @/a @/e

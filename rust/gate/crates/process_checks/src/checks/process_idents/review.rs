@@ -1,7 +1,7 @@
 // The bundles for the review of the judged format standards. `check process-idents --format-owed` (`make process-format-owed`) lists
 // each new-layout ident whose directory the tree's delta touches. `--format-bundle [--idents A,B]` (`make process-format-bundle
 // [IDENTS=]`) writes one bundle for each ident named, or for each one owed where none is named, under
-// `<git common dir>/l7r-process-format/<UTC stamp>/<IDENT>.md`, and prints one `process-format` dispatch line each.
+// `<git common dir>/karo-process-format/<UTC stamp>/<IDENT>.md`, and prints one `process-format` dispatch line each.
 //
 // A first run's bundle holds the standards file and every file of the ident's directory but its measurement runs, which it only
 // names; a later run's holds what changed since the last in place of the rest (`later.rs`). A converted ident's bundle also carries
@@ -227,7 +227,7 @@ fn owed_cli(root: &Path) -> Outcome {
 // The git common directory of `root`, absolute.
 pub(super) fn common(root: &Path) -> Option<PathBuf> {
     let asked = ["rev-parse", "--path-format=absolute", "--git-common-dir"];
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(asked))
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(asked))
         .ok()
         .filter(|o| o.status.success())?;
     Some(PathBuf::from(String::from_utf8_lossy(&done.stdout).trim()))
@@ -275,9 +275,9 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>, changed:
             root.display()
         ));
     };
-    let stamp = l7r_gate_core::record::repo::utc_now().replace([':', '-'], "");
+    let stamp = karo_gate_core::record::repo::utc_now().replace([':', '-'], "");
     // PROCESS: NONE - where a bundle is written
-    let out = git.join("l7r-process-format").join(stamp);
+    let out = git.join("karo-process-format").join(stamp);
     if let Err(e) = std::fs::create_dir_all(&out) {
         return Outcome::refuse(format!(
             "process-format-bundle: {} cannot be made: {e}\n",
@@ -321,7 +321,7 @@ fn bundle_cli(root: &Path, named: Option<&str>, previous: Option<&str>, changed:
 // The two modes, `args` after the mode word: `--idents <list>` (bundle alone) and the root.
 pub(super) fn cli(mode: &str, args: &[String]) -> Outcome {
     let usage = || {
-        Outcome::usage("usage: l7r-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B [--previous <verdict file> [--changed]]] [ROOT]\n")
+        Outcome::usage("usage: karo-gate check process-idents --format-owed [ROOT] | --format-bundle [--idents A,B [--previous <verdict file> [--changed]]] [ROOT]\n")
     };
     let mut rest = args;
     let mut named = None;

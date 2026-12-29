@@ -1,8 +1,8 @@
 // A plan.md the clone files past the md-size bar is rolled over into its parts on the commit `staging` takes, never in the
 // clone.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_records::features::archive::MD_BOUND;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_records::features::archive::MD_BOUND;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
@@ -104,7 +104,7 @@ fn backfill_of(n: usize) -> String {
 // moved to a part named by how many stand. `alone` is the answer of its other program.
 fn rolls(w: &World, alone: &str) {
     let over = r#"read -r f; d=${f%.md}; n=$(wc -l < "$f"); mkdir -p "$d"; p=$d/$n.md; head -n -20 "$f" > "$p"; tail -n 20 "$f" > "$f.new"; mv "$f.new" "$f"; echo "$p""#;
-    put(&w.root, l7r_project::FILE, super::ROLLING);
+    put(&w.root, karo_project::FILE, super::ROLLING);
     put(&w.root, ".git/over.sh", over);
     put(&w.root, ".git/alone.sh", alone);
     let list = "roll-over = \"sh .git/over.sh\"\nroll-over-alone = \"sh .git/alone.sh\"\n";

@@ -7,18 +7,18 @@ use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader};
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git_out;
-use l7r_gate_measure_usage::measure::usage_log::list_prices::{self, Unlisted};
-use l7r_gate_measure_usage::measure::usage_log::price::{self, Cost};
-use l7r_os::iso::epoch;
-use l7r_text::builder_pool::is_light;
-use l7r_text::names::POOL_LOG;
+use karo_gate_core::record::repo::git_out;
+use karo_gate_measure_usage::measure::usage_log::list_prices::{self, Unlisted};
+use karo_gate_measure_usage::measure::usage_log::price::{self, Cost};
+use karo_os::iso::epoch;
+use karo_text::builder_pool::is_light;
+use karo_text::names::POOL_LOG;
 use serde_json::Value;
 
 // The lane's log under the git common directory.
-const LANE_LOG: &str = "l7r-lane/lane.jsonl";
+const LANE_LOG: &str = "karo-lane/lane.jsonl";
 // The log of finished tasks there, by the name that the `pace` crate reads it by.
-const FINISHED: &str = "l7r-events/usage/usage.jsonl";
+const FINISHED: &str = "karo-events/usage/usage.jsonl";
 
 // What a task's work was.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

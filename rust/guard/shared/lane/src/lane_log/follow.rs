@@ -4,16 +4,16 @@
 // A rewritten file is read afresh. A file of another device or inode, one shorter than the mark, or one whose first 64 bytes, or the 64
 // before the mark, hash otherwise is read again from its start. A last line with no `\n` yet (a writer mid-line) is given apart and never
 // passed, so its whole line is read once it ends. A rewrite that keeps the inode, grows the file and leaves both runs of 64 bytes alike is
-// read as an append, as the index of `l7r_base::kept_file` reads one.
+// read as an append, as the index of `karo_base::kept_file` reads one.
 
 use std::fs::File;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::os::unix::fs::MetadataExt as _;
 use std::path::Path;
 
-use l7r_base::kept_file::tail_of;
+use karo_base::kept_file::tail_of;
 
-// The bytes at a file's start whose hash, with that of the bytes before the mark (`TAIL` of `l7r_base::kept_file`), tells an append from a
+// The bytes at a file's start whose hash, with that of the bytes before the mark (`TAIL` of `karo_base::kept_file`), tells an append from a
 // rewrite. GUESS: a knob, as `TAIL` is.
 // PROCESS: GUESS
 const HEAD: u64 = 64;

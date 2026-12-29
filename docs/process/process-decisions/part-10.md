@@ -63,10 +63,10 @@ wall in most validations).
 and T38 waited behind a 2h40m stall.
 
 **What was already so** (read 2026-12-07 by T45's builder): the guard BINARY a hook runs has been develop's since 464 T62
-(`scripts/hooks/l7r-guard.sh`, "THE TOOLS FROM DEVELOP": `~/.cache/l7r-tools/good`, at develop's tip dcc4a69937 at the time,
+(`scripts/hooks/karo-guard.sh`, "THE TOOLS FROM DEVELOP": `~/.cache/l7r-tools/good`, at develop's tip dcc4a69937 at the time,
 `on` naming the coordinator's tree). T33's guard fix (953e14d2ed) reached develop at 01:13Z and main at 01:58Z, so a guard fix
-waits for promotion to develop, not for main. What stayed main's: the launcher `scripts/hooks/l7r-hook` and the dispatcher
-`l7r-guard.sh` (the `/diagram` mirror's copies, 449 R6). A build that failed kept develop's last good build. A crash of develop's
+waits for promotion to develop, not for main. What stayed main's: the launcher `scripts/hooks/karo-hook` and the dispatcher
+`karo-guard.sh` (the `/karo` mirror's copies, 449 R6). A build that failed kept develop's last good build. A crash of develop's
 guard had no fallback: `exec` handed the hook's exit to the harness, where it counted as a non-blocking error and the call went
 through unguarded.
 
@@ -80,12 +80,12 @@ through unguarded.
   its exit) and said on stderr. Where develop's last tools build failed (`~/.cache/l7r-tools/failed`, stamped by
   `lib/tool-source.sh` and cleared by its next good build), main's guard answers without asking develop's. This is the task
   line's literal ask; until T45 the last good develop build answered instead.
-- **Pinned** by `tests/hooks/test-l7r-guard.sh` case 6j: a crashing develop guard, one killed by a signal, a stamped failed
+- **Pinned** by `tests/hooks/test-karo-guard.sh` case 6j: a crashing develop guard, one killed by a signal, a stamped failed
   build, and develop's own block and pass passed through. Run against the old wrapper: 5 of the new checks failed (the crash's
   answer, exit and guard-log entry, the signal, the failed build). After the change: 159 passed, 0 failed.
 - **Cost**: reading the input first costs about 0.6 ms a hook call. Medians of 80 interleaved calls at a 55-byte input were 3.33
   ms before and 3.96 ms after, under a stub guard at load 76, 2026-12-07. Reproduce: time the HEAD^ and HEAD copies of
-  `l7r-guard.sh` with `L7R_GUARD_HOOK=1 L7R_TOOLS_DIR=<a tools fixture>` alternately.
+  `karo-guard.sh` with `KARO_GUARD_HOOK=1 KARO_TOOLS_DIR=<a tools fixture>` alternately.
 
 **Not covered**: a develop guard that blocks wrongly with exit 2 (a block is its answer, so no wrapper can tell it from a right
 one), and a develop guard that hangs (the harness's hook timeout ends it as a non-blocking error, unguarded). Both are mended by a
@@ -100,16 +100,16 @@ the work, and the last good develop build may be the better fallback for a faile
 "The scripts are develop's too (2026-12-24)").
 
 - **What ran from the main checkout**: the hooks' dispatcher, the container's setup, and every script or file a guard reads by
-  `L7R_GUARD_TREE` (the gate launcher, `writer-alive.sh`, the watchdog's loop, the Makefile, the list of blocked hosts). The agents a
-  runner starts were also handed the runner's own tree, `.worktrees/land`, as `L7R_GATE_TREE`.
+  `KARO_GUARD_TREE` (the gate launcher, `writer-alive.sh`, the watchdog's loop, the Makefile, the list of blocked hosts). The agents a
+  runner starts were also handed the runner's own tree, `.worktrees/land`, as `KARO_GATE_TREE`.
 - **What they run now**: the scripts kept in `~/.cache/l7r-tools/good/` with develop's build (`tools_shell`,
   `scripts/hooks/lib/tool-refresh.sh`), kept only once each parses and the dispatcher passes a call of every event. A guard finds them by
   `rust/guard/shared/base/src/kept_tree.rs`. An agent's launcher names its own tree.
 - **What stays the main checkout's**: git's common directory, the rendered maps, the comparison with GitHub's main, the ledgers and
   archives under `.tooling/`, and the fallback.
-- **No lockout**: `scripts/hooks/l7r-hook` runs the kept dispatcher as a child whose pass is exit 80 and block 82. Any other exit,
+- **No lockout**: `scripts/hooks/karo-hook` runs the kept dispatcher as a child whose pass is exit 80 and block 82. Any other exit,
   a syntax error's 2 among them, sends the same input to the main checkout's copy, then the tree's own. Pinned by
-  `tests/hooks/test-l7r-hook.sh`, section 3, which breaks the kept copy six ways and fires every event.
+  `tests/hooks/test-karo-hook.sh`, section 3, which breaks the kept copy six ways and fires every event.
 - **Cost**: a hook call's CPU, 17.4 ms before and 14.5 after with a 2 KB input, 11.9 and 10.0 with 60 KB (best of 3 rounds of 60
   interleaved calls, a stub guard, load 65, 2026-12-24). The kept dispatcher is POSIX sh; as bash it was 10.3 before and 10.8 after.
 - **Not changed**: while develop's last tools build stands failed, the main checkout's guard and scripts answer.
@@ -142,7 +142,7 @@ libtest's per-test times, serially and in parallel at two loads.
 - **Contention.** A test's parallel time over its serial time was p90 2.1x at load 12 to 29 and 8.0x at load 50 to 100.
 
 **Command**: `run-binaries.sh <out> ser|par` and `tests-tsv.sh` in the record's directory. The tier's figures come from the jq
-reading over `/diagram/.git/l7r-events/*.jsonl` that the record gives.
+reading over `/karo/.git/karo-events/*.jsonl` that the record gives.
 
 **Filed**:
 

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_os::tool::ask;
+use karo_os::tool::ask;
 
 use super::top;
 use crate::{output, run, Said};
@@ -575,8 +575,8 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
         cmd.arg("-C").arg(at).args(words);
         let done = output(&cmd, asks.unwrap_or_default());
         let done = done.unwrap_or_else(|| match asks {
-            Some(asks) => l7r_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
-            None => l7r_os::spawn::output(&mut cmd).unwrap(),
+            Some(asks) => karo_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+            None => karo_os::spawn::output(&mut cmd).unwrap(),
         });
         let text = String::from_utf8(done.stdout).unwrap();
         (done.status.code(), text.replace(at, "<top>"))
@@ -633,7 +633,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             .env("GIT_COMMITTER_DATE", format!("@{date} +0000"));
         let done = match output(&cmd, asks) {
             Some(done) => done,
-            None => l7r_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+            None => karo_os::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
         };
         let text = String::from_utf8(done.stdout).unwrap();
         (done.status.success(), text)
@@ -650,7 +650,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
         }
         git(4000, &["update-ref", "refs/heads/develop", &ids[1]]);
         git(5000, &["update-ref", "refs/heads/develop", &ids[1]]);
-        git(6000, &["update-ref", "refs/l7r/done/1-T1", &ids[2]]);
+        git(6000, &["update-ref", "refs/karo/done/1-T1", &ids[2]]);
         git(7000, &["update-ref", "refs/remotes/origin/main", &ids[0]]);
         // a window's seconds are read as seconds by git only past 100,000,000
         git(9000, &["checkout", "-q", "-b", "late", &ids[1]]);
@@ -757,7 +757,7 @@ fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
             given(
                 at,
                 1,
-                &["for-each-ref", format, "refs/l7r/done/", "refs/heads"],
+                &["for-each-ref", format, "refs/karo/done/", "refs/heads"],
                 "",
             ),
             given(at, 1, &["for-each-ref", format, "refs/heads/dev"], ""),
@@ -846,7 +846,7 @@ fn a_change_made_again_is_found_by_its_patch_as_the_real_git_finds_it() {
             cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
                 .args(words);
             let done = output(&cmd, input)
-                .unwrap_or_else(|| l7r_os::spawn::fed(&mut cmd, input.to_owned()).unwrap());
+                .unwrap_or_else(|| karo_os::spawn::fed(&mut cmd, input.to_owned()).unwrap());
             assert!(done.status.success(), "{words:?}");
             String::from_utf8(done.stdout).unwrap()
         };

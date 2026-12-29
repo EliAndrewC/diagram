@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::held;
-use l7r_lane_facts::watch_filing;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::held;
+use karo_lane_facts::watch_filing;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::answers::is_id;
@@ -71,7 +71,7 @@ const LIMITS: &[(&str, f64)] = &[
 ];
 
 fn time(utc: &str) -> f64 {
-    l7r_os::iso::parse(utc).unwrap()
+    karo_os::iso::parse(utc).unwrap()
 }
 
 impl World {
@@ -92,13 +92,13 @@ impl World {
         ] {
             git(&w.place.tree, &words).unwrap();
         }
-        for d in ["l7r-events/usage", "l7r-lane"] {
+        for d in ["karo-events/usage", "karo-lane"] {
             std::fs::create_dir_all(w.place.common.join(d)).unwrap();
         }
         for f in ["standalone-tasks.jsonl", "usage/usage.jsonl"] {
-            std::fs::write(w.place.common.join("l7r-events").join(f), "").unwrap();
+            std::fs::write(w.place.common.join("karo-events").join(f), "").unwrap();
         }
-        std::fs::write(w.place.common.join("l7r-lane/lane.jsonl"), "").unwrap();
+        std::fs::write(w.place.common.join("karo-lane/lane.jsonl"), "").unwrap();
         w.says("NUMBER 0.0 WORK 3");
         let all: Vec<Value> = LIMITS
             .iter()
@@ -106,18 +106,18 @@ impl World {
             .collect();
         w.file(".settings/pace.json", &json!(all).to_string());
         for (dir, name, on) in [
-            ("shared/text", "l7r_text", ""),
+            ("shared/text", "karo_text", ""),
             (
                 "guard",
-                "l7r_guard",
-                "l7r_text = { path = \"../shared/text\" }\n",
+                "karo_guard",
+                "karo_text = { path = \"../shared/text\" }\n",
             ),
             (
                 "gate/low",
-                "l7r_low",
-                "l7r_text.workspace = true\nserde = \"1\"\n",
+                "karo_low",
+                "karo_text.workspace = true\nserde = \"1\"\n",
             ),
-            ("gate/top", "l7r_top", "l7r_low = { path = \"../low\" }\n"),
+            ("gate/top", "karo_top", "karo_low = { path = \"../low\" }\n"),
         ] {
             let text = format!(
                 "[package]\nname = \"{name}\"\n\n[dependencies]\n{on}\n[lints]\nworkspace = true\n"
@@ -138,7 +138,7 @@ impl World {
                 stderr: Vec::new(),
             })
         };
-        l7r_os::spawn::answering(Some(Rc::new(answers)));
+        karo_os::spawn::answering(Some(Rc::new(answers)));
     }
 
     fn file(&self, path: &str, text: &str) {
@@ -155,7 +155,7 @@ impl World {
     }
 
     fn add(&self, log: &str, v: &Value) {
-        keep_at(&self.place.common.join("l7r-events").join(log), v);
+        keep_at(&self.place.common.join("karo-events").join(log), v);
     }
 
     // The task `id` finished at `utc` with `turns` turns.
@@ -186,7 +186,7 @@ impl World {
         c.arg("-C").arg(&self.place.tree);
         c.args(["commit", "-q", "-m", what])
             .env("GIT_COMMITTER_DATE", utc);
-        assert!(l7r_os::spawn::output(&mut c).unwrap().status.success());
+        assert!(karo_os::spawn::output(&mut c).unwrap().status.success());
         self.tip()
     }
 
@@ -201,7 +201,7 @@ impl World {
         for (k, x) in more.as_object().unwrap() {
             v[k] = x.clone();
         }
-        keep_at(&self.place.common.join("l7r-lane/lane.jsonl"), &v);
+        keep_at(&self.place.common.join("karo-lane/lane.jsonl"), &v);
     }
 
     // The snapshot `to` moved to `develop`, which stood at `from`.
@@ -254,21 +254,21 @@ fn night(w: &World) -> String {
     w.file("specs/open/S1.md", "its section\n");
     let commit = w.commit("S1: low does more");
     w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
-    let old = unit("l7r_text", "a", "opt 0", 70.0, "none");
+    let old = unit("karo_text", "a", "opt 0", 70.0, "none");
     w.line(("S9", "b1"), "build", 0, &json!({"units": [old]}));
     // the guard crate usually takes a third of what S1 paid; no other crate was built often enough to say
-    others(w, &[unit("l7r_guard", "f", "opt 2", 30.0, "none")]);
+    others(w, &[unit("karo_guard", "f", "opt 2", 30.0, "none")]);
     let units = json!([
-        unit("l7r_text", "a", "opt 0", 70.0, "DeclaredFeaturesChanged"),
-        unit("l7r_guard", "g", "opt 2", 90.0, "none: same"),
+        unit("karo_text", "a", "opt 0", 70.0, "DeclaredFeaturesChanged"),
+        unit("karo_guard", "g", "opt 2", 90.0, "none: same"),
         unit(
-            "l7r_low",
+            "karo_low",
             "1",
             "opt 0",
             10.0,
             "file /x/.worktrees/b2/rust/gate/low/src/lib.rs"
         ),
-        unit("l7r_top", "t", "opt 0", 10.0, "dep l7r_low"),
+        unit("karo_top", "t", "opt 0", 10.0, "dep karo_low"),
         unit("serde", "s", "opt 0", 10.0, "none"),
         json!({"crate": "cut_off"}),
     ]);
@@ -312,17 +312,17 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
     for has in [
         "## optimized-s",
         "What it is; a change needs none, its limit is 30.",
-        "- l7r_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
-        "- l7r_guard: 60 s in 1 tasks; cargo's reasons: none: same 1",
+        "- karo_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
+        "- karo_guard: 60 s in 1 tasks; cargo's reasons: none: same 1",
         "- standalone S1 (",
         "): 3; 1 files, 1 crates changed, 1 code lines and 0 of tests",
-        "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
+        "- karo_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
         "): 70; 1 files, 1 crates changed, 1 code lines and 0 of tests",
         "the oldest first: none yet",
     ] {
         assert!(page.contains(has), "{has}\n{page}");
     }
-    assert!(!page.contains("l7r_low") && !page.contains("## turns\n"));
+    assert!(!page.contains("karo_low") && !page.contains("## turns\n"));
 }
 
 // Catches work done again for nothing left uncounted, and an edit's own build taken for it.
@@ -333,7 +333,7 @@ fn what_was_done_again_for_nothing_is_counted_and_an_edit_s_build_is_not() {
     w.file("rust/gate/low/src/lib.rs", "// one\n");
     w.commit("S1: low");
     w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
-    let own = |text: &str| json!({"units": [unit("l7r_low", text, "opt 0", 5.0, "file")]});
+    let own = |text: &str| json!({"units": [unit("karo_low", text, "opt 0", 5.0, "file")]});
     let s1 = ("S1", "b2");
     w.line(s1, "build", 1, &own("1"));
     // an edit, then the same text again, then a run that compiled nothing
@@ -342,8 +342,8 @@ fn what_was_done_again_for_nothing_is_counted_and_an_edit_s_build_is_not() {
     w.line(s1, "build", 4, &json!({"units": [], "code": 101}));
     w.line(s1, "test", 5, &json!({"code": 101}));
     w.line(s1, "slot-wait", 6, &json!({}));
-    w.line(s1, "tool-build", 7, &json!({"rebuilt": ["l7r-low"]}));
-    w.line(s1, "tool-build", 8, &json!({"rebuilt": ["l7r_text"]}));
+    w.line(s1, "tool-build", 7, &json!({"rebuilt": ["karo-low"]}));
+    w.line(s1, "tool-build", 8, &json!({"rebuilt": ["karo_text"]}));
     // neither the lane's tree nor another task's is its
     w.line(("S1", "check"), "test", 9, &json!({"code": 1}));
     w.line(("S2", "b2"), "test", 9, &json!({"code": 1}));
@@ -422,30 +422,30 @@ fn a_run_is_counted_once_and_a_crate_over_a_changed_one_is_due_again() {
         let units = [unit(name, text, "opt 0", 5.0, "file")];
         w.line(s1, "build", at, &json!({"run": run, "units": units}));
     };
-    built(1, 7, "l7r_low", "1");
-    built(2, 7, "l7r_top", "1");
+    built(1, 7, "karo_low", "1");
+    built(2, 7, "karo_top", "1");
     // `low` is edited: `top` is due again, in the same run and on a line of its own
-    built(3, 8, "l7r_top", "1");
-    built(4, 8, "l7r_low", "2");
-    built(5, 8, "l7r_top", "1");
+    built(3, 8, "karo_top", "1");
+    built(4, 8, "karo_low", "2");
+    built(5, 8, "karo_top", "1");
     // nothing is new: one run without an edit, two crates again from the same text
-    built(6, 9, "l7r_low", "2");
-    built(7, 9, "l7r_top", "1");
+    built(6, 9, "karo_low", "2");
+    built(7, 9, "karo_top", "1");
     // an edit of `low` taken back is an edit: both are due
-    built(12, 12, "l7r_low", "1");
-    built(13, 12, "l7r_top", "1");
+    built(12, 12, "karo_low", "1");
+    built(13, 12, "karo_top", "1");
     // two crates red in one run, and one in another
     for (at, run) in [(8, 10), (9, 10), (10, 11)] {
         w.line(s1, "test", at, &json!({"run": run, "code": 101}));
     }
     w.line(s1, "tool-build", 11, &json!({"rebuilt": []}));
     // a program that is not named as its crate is
-    let program = [unit("l7r_low", "2", "opt 0", 5.0, "none")];
+    let program = [unit("karo_low", "2", "opt 0", 5.0, "none")];
     w.line(
         s1,
         "tool-build",
         14,
-        &json!({"rebuilt": ["l7r-rust"], "units": program}),
+        &json!({"rebuilt": ["karo-rust"], "units": program}),
     );
     let look = w.look(T0);
     let f = figures(&look);
@@ -469,31 +469,31 @@ fn a_program_over_a_changed_crate_is_the_task_s_own_and_one_beside_it_is_not() {
     let tool = |at: u32, fields: &Value| w.line(s1, "tool-build", at, fields);
     let elsewhere = "newer: rust/guard/src/lib.rs";
     // told by a crate it lists, by the crate of a program of another name, and by the file alone
-    tool(1, &json!({"rebuilt": ["l7r_top"], "wide": elsewhere}));
-    let program = [unit("l7r_top", "1", "opt 0", 5.0, "none")];
+    tool(1, &json!({"rebuilt": ["karo_top"], "wide": elsewhere}));
+    let program = [unit("karo_top", "1", "opt 0", 5.0, "none")];
     tool(
         2,
-        &json!({"rebuilt": ["l7r-rust"], "units": program, "wide": elsewhere}),
+        &json!({"rebuilt": ["karo-rust"], "units": program, "wide": elsewhere}),
     );
     let low = "newer: rust/gate/low/src/lib.rs";
-    tool(3, &json!({"rebuilt": ["l7r-rust"], "wide": low}));
+    tool(3, &json!({"rebuilt": ["karo-rust"], "wide": low}));
     // none of these is the task's: another crate's file, a crate below the changed one, a reason that names no file, and none
-    tool(4, &json!({"rebuilt": ["l7r_guard"], "wide": elsewhere}));
+    tool(4, &json!({"rebuilt": ["karo_guard"], "wide": elsewhere}));
     tool(
         5,
-        &json!({"rebuilt": ["l7r_text"], "wide": "newer: rust/Cargo.lock"}),
+        &json!({"rebuilt": ["karo_text"], "wide": "newer: rust/Cargo.lock"}),
     );
     tool(
         6,
-        &json!({"rebuilt": ["l7r-rust"], "wide": "a listed source is gone"}),
+        &json!({"rebuilt": ["karo-rust"], "wide": "a listed source is gone"}),
     );
-    tool(7, &json!({"rebuilt": ["l7r-rust"], "wide": null}));
+    tool(7, &json!({"rebuilt": ["karo-rust"], "wide": null}));
     // the launcher had a kept build for it: the task's by its crates and counted, unless its builder gave a reason
     let marked = "own build asked (tool unchanged)";
-    tool(9, &json!({"rebuilt": ["l7r_top"], "kept_why": marked}));
+    tool(9, &json!({"rebuilt": ["karo_top"], "kept_why": marked}));
     let reason = "own build asked (tool unchanged, built for: a timing)";
-    tool(10, &json!({"rebuilt": ["l7r_top"], "kept_why": reason}));
-    let units = [unit("l7r_low", "1", "opt 0", 5.0, "file")];
+    tool(10, &json!({"rebuilt": ["karo_top"], "kept_why": reason}));
+    let units = [unit("karo_low", "1", "opt 0", 5.0, "file")];
     w.line(s1, "build", 8, &json!({"units": units, "wide": ["a: b"]}));
     let look = w.look(T0);
     let f = figures(&look);
@@ -521,19 +521,19 @@ fn a_crate_the_cache_served_is_in_no_figure_and_its_text_still_counts() {
         w.line(("S1", "b2"), "build", at, &more);
     };
     // `low` usually takes less, and would raise the figure if it were in it
-    let usual = [("l7r_low", 1.0), ("l7r_top", 2.0)];
+    let usual = [("karo_low", 1.0), ("karo_top", 2.0)];
     others(
         &w,
         &usual.map(|(c, secs)| unit(c, "z", "opt 1", secs, "none")),
     );
-    built(1, 1, &[("l7r_low", "1", true), ("l7r_top", "1", false)]);
+    built(1, 1, &[("karo_low", "1", true), ("karo_top", "1", false)]);
     // all served: no build at all
-    built(2, 2, &[("l7r_low", "1", true)]);
+    built(2, 2, &[("karo_low", "1", true)]);
     // `low` moved below `top`, which is due again; no text of the task's own is new
-    built(3, 3, &[("l7r_low", "2", true), ("l7r_top", "1", false)]);
+    built(3, 3, &[("karo_low", "2", true), ("karo_top", "1", false)]);
     // the task's own text is new in a run all served, and compiled in the next
-    built(4, 4, &[("l7r_top", "2", true)]);
-    built(5, 5, &[("l7r_top", "2", false)]);
+    built(4, 4, &[("karo_top", "2", true)]);
+    built(5, 5, &[("karo_top", "2", false)]);
     let look = w.look(T0);
     let f = figures(&look);
     let of = |k: &str| f[k].as_f64().unwrap();
@@ -550,13 +550,13 @@ fn a_crate_is_held_against_its_own_usual_time() {
     w.file("rust/gate/low/src/lib.rs", "// one\n");
     w.commit("S1: low");
     let tests = |secs: f64| {
-        let mut unit = unit("l7r_low", "1", "opt 0", secs, "none");
-        unit["kind"] = json!("test-l7r_low");
+        let mut unit = unit("karo_low", "1", "opt 0", secs, "none");
+        unit["kind"] = json!("test-karo_low");
         unit
     };
     others(
         &w,
-        &[unit("l7r_low", "1", "opt 0", 2.0, "none"), tests(50.0)],
+        &[unit("karo_low", "1", "opt 0", 2.0, "none"), tests(50.0)],
     );
     let task = |id: &str, tree: &str, units: &[Value]| {
         w.finished("standalone", id, "2026-12-26T07:50:00Z", 20);
@@ -568,7 +568,7 @@ fn a_crate_is_held_against_its_own_usual_time() {
     // four builds of its own outnumber the three of others, and S1's
     let slow = [150.0, 150.0, 150.0, 150.0].map(tests);
     task("S2", "b3", &slow);
-    task("S3", "b4", &[unit("l7r_top", "1", "opt 0", 90.0, "none")]);
+    task("S3", "b4", &[unit("karo_top", "1", "opt 0", 90.0, "none")]);
     let look = w.look(T0);
     let each: Vec<Value> = (0..3)
         .map(|n| look["tasks"][n]["figures"][EACH].clone())
@@ -702,7 +702,11 @@ fn an_input_gone_for_three_looks_is_filed_though_nothing_is_past() {
     assert!(title.starts_with("3 looks") && title.contains("screen-turns"));
     assert!(line(rows(&w.place.common).last().unwrap()).contains("without the session's turns"));
     // a finished task with no commit, and the log of builds empty when it should not be
-    std::fs::write(w.place.common.join("l7r-events/standalone-tasks.jsonl"), "").unwrap();
+    std::fs::write(
+        w.place.common.join("karo-events/standalone-tasks.jsonl"),
+        "",
+    )
+    .unwrap();
     w.finished("standalone", "S7", "2026-12-26T09:00:00Z", 9);
     assert_eq!(filed("2026-12-26T12:00:00Z"), (3, 1));
 }
@@ -719,7 +723,7 @@ fn a_quiet_night_files_nothing_and_a_log_gone_in_one_is_filed() {
     let filed = || watch_filing::waiting(&w.place.common).len();
     let quiet = looks(26);
     assert!(quiet.iter().all(|l| *l == json!([])) && filed() == 0);
-    std::fs::remove_dir_all(w.place.common.join("l7r-events")).unwrap();
+    std::fs::remove_dir_all(w.place.common.join("karo-events")).unwrap();
     let gone = looks(27);
     assert!(gone.iter().all(|l| l.as_array().unwrap().len() == 2) && filed() == 2);
 }
@@ -746,7 +750,7 @@ fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
     // the next page says what was answered, and that its task is closed and the figure no lower
     w.file("specs/closed/standalone-tasks/S1516.md", "done\n");
     w.commit("S1516 closed");
-    let v = json!({"units": [unit("l7r_text", "a", "opt 0", 99.0, "none")], "t0": "2026-12-26T10:00:00.000Z", "t1": "2026-12-26T10:02:00.000Z"});
+    let v = json!({"units": [unit("karo_text", "a", "opt 0", 99.0, "none")], "t0": "2026-12-26T10:00:00.000Z", "t1": "2026-12-26T10:02:00.000Z"});
     w.line(("S3", "light2"), "build", 1, &v);
     w.finished("standalone", "S3", "2026-12-26T11:00:00Z", 9);
     w.look("2026-12-26T12:00:00Z");
@@ -997,7 +1001,7 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
         (rows(&w.place.common).len(), w.cli(&["look", "x", T0]).1),
         (before, 1)
     );
-    std::fs::remove_dir_all(w.place.common.join("l7r-lane")).unwrap();
+    std::fs::remove_dir_all(w.place.common.join("karo-lane")).unwrap();
     assert!(keep(&w.place.common, &look(1)).is_err());
     assert!(git(&w.t.path().join("none"), &["log"]).is_err());
 }
@@ -1008,12 +1012,13 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
 #[test]
 fn the_crates_built_on_one_are_counted_through_others_and_by_their_tests_too() {
     let w = World::new("pace-users");
-    let tests = "[package]\nname = \"l7r_tests\"\n\n[dev-dependencies]\nl7r_top = \"1\"\n";
+    let tests = "[package]\nname = \"karo_tests\"\n\n[dev-dependencies]\nkaro_top = \"1\"\n";
     w.file("rust/gate/tests/Cargo.toml", tests);
     w.commit("a crate whose tests alone stand on another");
-    let (said, code) = w.cli(&["crate-users", "rust/shared/text/", "l7r_top", "l7r_guard"]);
-    let text = "l7r_text: 4 of 5 crates are built on it\n";
-    let rest = "l7r_top: 1 of 5 crates are built on it\nl7r_guard: 0 of 5 crates are built on it\n";
+    let (said, code) = w.cli(&["crate-users", "rust/shared/text/", "karo_top", "karo_guard"]);
+    let text = "karo_text: 4 of 5 crates are built on it\n";
+    let rest =
+        "karo_top: 1 of 5 crates are built on it\nkaro_guard: 0 of 5 crates are built on it\n";
     assert_eq!((said, code), (format!("{text}{rest}"), 0));
     let (said, code) = w.cli(&["crate-users", "serde"]);
     assert_eq!(code, 1);
@@ -1027,7 +1032,7 @@ fn the_crates_built_on_one_are_counted_through_others_and_by_their_tests_too() {
 #[test]
 fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     let w = World::new("pace-promotion");
-    let text = unit("l7r_text", "a", "opt 0", 100.0, "dep l7r_os");
+    let text = unit("karo_text", "a", "opt 0", 100.0, "dep karo_os");
     // the look before: one change, four minutes
     git(&w.place.tree, &["checkout", "-q", "-b", "staging"]).unwrap();
     let base = w.tip();
@@ -1035,7 +1040,7 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     w.finished("standalone", "S1", "2026-12-26T05:59:00Z", 9);
     w.moves("2026-12-26T07:10:00Z", &base, &first);
     // a crate the shared cache served went no minutes
-    let mut had = unit("l7r_had", "a", "opt 0", 50.0, "none");
+    let mut had = unit("karo_had", "a", "opt 0", 50.0, "none");
     had["served"] = json!(true);
     w.promotes(1, 4, &json!([text, had]));
     let look = w.look(T0);
@@ -1050,14 +1055,14 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     for has in [
         "1 changes reached develop in 1 moves, 1 with Rust in them, 0.2 finished tasks an hour",
         "4 min of compiling in 1 builds.",
-        "- l7r_text: 100 s in 1 builds; cargo's reasons: dep l7r_os 1",
+        "- karo_text: 100 s in 1 builds; cargo's reasons: dep karo_os 1",
         "- 70 min: ",
         " S1: guard",
         "A change: 4.0 now; the looks before, the oldest first: none yet",
     ] {
         assert!(page.contains(has), "{has}\n{page}");
     }
-    assert!(!page.contains("l7r_had"), "{page}");
+    assert!(!page.contains("karo_had"), "{page}");
     assert!(line(&look).contains("compile-min-a-change 4.0 (past its limit)"));
     // this one compiled half as long again, for five changes; a filing, a document, and a change taken out with its revert went with them
     let at = "2026-12-26T09:00:00Z";
@@ -1128,7 +1133,7 @@ fn promotion_s_inputs_gone_are_said_and_a_lost_move_stops_no_look() {
     let next = w.lands("rust/guard/src/b.rs", "S2: guard", "2026-12-26T12:50:00Z");
     w.moves("2026-12-26T13:00:00Z", &to, &next);
     assert!(lacks("2026-12-26T16:00:00Z").contains("promotion's builds"));
-    std::fs::remove_file(w.place.common.join("l7r-lane/lane.jsonl")).unwrap();
+    std::fs::remove_file(w.place.common.join("karo-lane/lane.jsonl")).unwrap();
     let gone = w.look("2026-12-26T20:00:00Z");
     assert!(gone["promotion"].is_null() && gone["lacks"].to_string().contains("moves"));
 }
@@ -1167,7 +1172,7 @@ fn promotion_s_figures_are_weighed_by_their_changes_and_named_a_change() {
 
 // A log of nine thousand lines of days before the window, `last`, and then a build within it: the log's path, and where `last` stands.
 fn long_log(w: &World, last: &[&str]) -> (PathBuf, u64) {
-    let at = w.place.common.join("l7r-events/standalone-tasks.jsonl");
+    let at = w.place.common.join("karo-events/standalone-tasks.jsonl");
     let line = |t: &str| {
         let more = "x".repeat(1000);
         format!("{{\"src\":\"rust\",\"step\":\"test\",\"t0\":\"{t}\",\"t1\":\"{t}\",\"t\":\"{t}\",\"only\":\"{more}\"}}\n")

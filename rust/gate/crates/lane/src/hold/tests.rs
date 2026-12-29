@@ -7,26 +7,26 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use crate::asks::tests::{openable, repo};
-use l7r_gate_core::ci::fixtures::scratch;
-use l7r_gate_core::Reply;
-use l7r_lane::lane_hold::{self, Hold};
+use karo_gate_core::ci::fixtures::scratch;
+use karo_gate_core::Reply;
+use karo_lane::lane_hold::{self, Hold};
 use serde_json::json;
 
 use super::{hold, now, release, runner_said, standing, status_line, tree_of};
 use crate::locks::HELD;
 use crate::log;
 use crate::runner::{self, Run};
-use l7r_gate_lane_base::hold::{queued, refusal};
+use karo_gate_lane_base::hold::{queued, refusal};
 
 // 2026-11-28T19:00:00Z in seconds since the epoch.
 const AT: f64 = 1_795_892_400.0;
 
-// A stand-in for `l7r-gate`, as the runner's tests': it takes the lock, writes its pid there and sleeps holding it.
+// A stand-in for `karo-gate`, as the runner's tests': it takes the lock, writes its pid there and sleeps holding it.
 pub(super) fn fake_exe(dir: &Path) -> PathBuf {
-    let exe = dir.join("fake-l7r-gate");
-    l7r_gate_core::write_executable(
+    let exe = dir.join("fake-karo-gate");
+    karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n",
     );
     exe
 }
@@ -295,12 +295,12 @@ fn a_hold_placed_while_the_start_builds_gets_no_runner() {
     let common = dir.path().join(".git");
     let gates = dir.path().join("gates");
     std::fs::create_dir_all(&gates).unwrap();
-    let exe = gates.join("l7r-gate.sh");
+    let exe = gates.join("karo-gate.sh");
     let hold_file = lane_hold::path(&common);
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &exe,
         &format!(
-            "#!/bin/sh\nif [ -n \"$L7R_GATE_PRINT_FRESH\" ]; then mkdir -p '{}'; echo '{{\"utc\": \"2026-11-28T19:00:00Z\", \"reason\": \"placed meanwhile\", \"who\": \"w\"}}' > '{}'; exit 0; fi\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n",
+            "#!/bin/sh\nif [ -n \"$KARO_GATE_PRINT_FRESH\" ]; then mkdir -p '{}'; echo '{{\"utc\": \"2026-11-28T19:00:00Z\", \"reason\": \"placed meanwhile\", \"who\": \"w\"}}' > '{}'; exit 0; fi\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n",
             hold_file.parent().unwrap().display(),
             hold_file.display()
         ),
@@ -401,7 +401,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!(ask("hold", &env).code, 0);
     let h = standing(&common).unwrap();
     assert_eq!(
-        status_line(&common, l7r_os::iso::parse(&h.utc).unwrap() + 754.0),
+        status_line(&common, karo_os::iso::parse(&h.utc).unwrap() + 754.0),
         "lane: HELD (12 min, by the coordinator: the hand landing of T101) - no lane runner starts and make lane-start starts only the correctness tier's until make lane-release\n"
     );
     let status = ask("status", &none).stdout;
@@ -447,7 +447,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     let started = ask("release", &env);
     assert_eq!(started.code, 1);
     assert!(started.stdout.starts_with("lane: released (held 0 min"));
-    assert!(started.stderr.contains("/no/such/l7r-gate lane --work"));
+    assert!(started.stderr.contains("/no/such/karo-gate lane --work"));
     assert_eq!(standing(&common), None);
 }
 

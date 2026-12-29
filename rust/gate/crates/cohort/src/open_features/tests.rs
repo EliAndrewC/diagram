@@ -1,11 +1,11 @@
-// `l7r-gate open-features` over scratch trees: every flag, the report's groupings, a session clone left unread, the check's two
+// `karo-gate open-features` over scratch trees: every flag, the report's groupings, a session clone left unread, the check's two
 // refusals and the work budget's standing.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put, scratch};
+use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo, put, scratch};
 use serde_json::json;
 
 use super::{cli, truthy};
@@ -261,30 +261,30 @@ fn the_single_answers_come_first_in_mains_order() {
 fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     let c = dir.join(".clones").join(name);
     std::fs::create_dir_all(&c).unwrap();
-    l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&c, &["config", "user.email", "t@t"]);
     git(&c, &["config", "user.name", "t"]);
     tree(&c);
     task_files(&c.join("specs/open/features/4-done"), "- [x] T1\n");
     commit(&c, "x", "x\n");
     git(&c, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    put(&c, ".git/l7r-events/f.jsonl", "{}\n");
+    put(&c, ".git/karo-events/f.jsonl", "{}\n");
     let when = SystemTime::now() - Duration::from_secs(hours * 3600);
     std::fs::File::options()
         .write(true)
-        .open(c.join(".git/l7r-events/f.jsonl"))
+        .open(c.join(".git/karo-events/f.jsonl"))
         .unwrap()
         .set_modified(when)
         .unwrap();
     c
 }
 
-// The develop branch's layout: the main checkout `diagram` holding the common directory, and the coordinator's worktree
+// The develop branch's layout: the main checkout `karo` holding the common directory, and the coordinator's worktree
 // `.worktrees/coordinator` (its `.git` a file) named by the registry. Answers the world, the checkout, and the coordinator's tree
 // with its features written as [`tree`] writes them.
-fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
+fn layout(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
     let world = scratch(tag);
-    let checkout = world.join("diagram");
+    let checkout = world.join("karo");
     let common = checkout.join(".git");
     let own = common.join("worktrees/coordinator");
     put(&own, "commondir", "../..\n");
@@ -294,13 +294,13 @@ fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
         ".git",
         &format!("gitdir: {}\n", own.display()),
     );
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     tree(&coordinator);
     task_files(
         &coordinator.join("specs/open/features/4-done"),
@@ -430,7 +430,7 @@ fn owed_here(d: &Path) -> Result<Vec<String>, String> {
 // saying what it owes. One that passes lists under CLOSED.
 #[test]
 fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes() {
-    l7r_records::features::ask_close_check(owed_here);
+    karo_records::features::ask_close_check(owed_here);
     let dir = repo("todo-close-owed");
     put(&dir, ".tooling/affects.json", VOCAB);
     for name in ["7-owes", "8-passes"] {
@@ -448,13 +448,13 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
     let r = run(&dir, &["--root", &dir.to_string_lossy(), "--all"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        r.stdout.contains("IN PROGRESS (1)\n  owed at now (1)\n    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry (l7r-gate close-check specs/open/features/7-owes)\n"),
+        r.stdout.contains("IN PROGRESS (1)\n  owed at now (1)\n    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry (karo-gate close-check specs/open/features/7-owes)\n"),
         "{}",
         r.stdout
     );
     // named again at the end as a fault, with what it owes, and nothing else is
     assert!(
-        r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  7-owes  owes 1 implementation-check entry (l7r-gate close-check specs/open/features/7-owes)\n\nopen: "),
+        r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  7-owes  owes 1 implementation-check entry (karo-gate close-check specs/open/features/7-owes)\n\nopen: "),
         "{}",
         r.stdout
     );

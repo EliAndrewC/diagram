@@ -2,8 +2,8 @@
 // any feature's `arbiter.jsonl` (no `done` or `declined` row of `make arbiter-fix-done` since) puts `ARBITER_FIX=` on the block's
 // `make builder-done` line. Without it the landing refuses the feature's ticks on the fix still open.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{env, real_length, run, words, world, TASKS};
 
@@ -27,7 +27,7 @@ fn cited(root: &std::path::Path) {
         open("ask:9001-fixed")
     );
     put(root, "specs/open/features/9001-x/arbiter.jsonl", &made);
-    l7r_gate_task_tree::world::filed_on_develop(root);
+    karo_gate_task_tree::world::filed_on_develop(root);
 }
 
 const HAND_IN: &str = "MSG=\"<subject>\" ARBITER_FIX=\"ask:9002-stuck\" NOTE=\"<what was built>\" TEST=<its test>` [GUARD=\"<why>\"]";

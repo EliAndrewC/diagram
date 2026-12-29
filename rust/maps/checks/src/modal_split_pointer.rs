@@ -15,7 +15,7 @@
 
 use std::path::Path;
 
-use l7r_gate_tree::scans::read;
+use karo_gate_tree::scans::read;
 
 #[cfg(test)]
 mod tests;

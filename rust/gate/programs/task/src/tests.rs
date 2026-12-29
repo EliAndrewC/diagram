@@ -1,18 +1,18 @@
-// The task program's verbs reach the task crate's door, and its lane is `l7r-gate`'s, asked through the launcher - each step a verb owes
+// The task program's verbs reach the task crate's door, and its lane is `karo-gate`'s, asked through the launcher - each step a verb owes
 // asked, with its input, and no step asked where the lane would pass the reply on unchanged.
 
 use std::path::Path;
 
-use l7r_gate_core::lane_steps::{answered, Asked};
-use l7r_gate_core::Reply;
-use l7r_gate_task::lane_door::LaneSteps as _;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::lane_steps::{answered, Asked};
+use karo_gate_core::Reply;
+use karo_gate_task::lane_door::LaneSteps as _;
+use karo_os::tempdir::TempDir;
 
 use super::{dispatch, dispatch_with, Remote, VERBS};
 
 // The lane, each step asked of it answered with `reply` (none: left unanswered, as by a launcher that is not there), and what is asked.
 fn lane(reply: Option<&'static str>) -> (Remote, Asked) {
-    let launcher = "/no/such/l7r-gate.sh".into();
+    let launcher = "/no/such/karo-gate.sh".into();
     (Remote { launcher }, answered(reply))
 }
 
@@ -69,13 +69,13 @@ fn a_step_unanswered_is_said() {
 
 #[test]
 fn the_task_verbs_reach_the_task_crate_and_no_other() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let d = TempDir::new("program-task-verbs");
     let (lane, asked) = lane(Some(LANE));
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    // a verb the task crate refuses for its usage, as `l7r_gate_task::cli` answers it outside a repository
+    // a verb the task crate refuses for its usage, as `karo_gate_task::cli` answers it outside a repository
     let r = dispatch_with(&words(&["queue"]), &lane, &d).unwrap();
-    assert_eq!(r.code, l7r_gate_task::cli("queue", &[], &d).code);
+    assert_eq!(r.code, karo_gate_task::cli("queue", &[], &d).code);
     assert!(dispatch_with(&words(&["lane"]), &lane, &d).is_none());
     assert!(dispatch_with(&[], &lane, &d).is_none());
     assert!(dispatch(&words(&["land"])).is_none());

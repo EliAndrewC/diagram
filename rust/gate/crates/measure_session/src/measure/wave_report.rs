@@ -13,7 +13,7 @@ use super::{commas, median, reply};
 
 const WAVE_N: usize = 4;
 static TOOL_USE_ID: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"<tool-use-id>(\S+?)</tool-use-id>")
+    karo_text::regex::build(r"<tool-use-id>(\S+?)</tool-use-id>")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -224,7 +224,7 @@ fn modified(p: &Path) -> std::time::SystemTime {
 
 // Every other session of the project, newest first.
 fn other_sessions(projects: &Path, main: &Path) -> Vec<PathBuf> {
-    let mut all: Vec<PathBuf> = children(projects, |n| n.starts_with("-diagram"))
+    let mut all: Vec<PathBuf> = children(projects, |n| n.starts_with("-karo"))
         .iter()
         .flat_map(|d| children(d, |n| crate::checks::has_ext(n, "jsonl")))
         .filter(|p| p != main)
@@ -323,7 +323,7 @@ fn newest_run(root: &Path) -> Option<PathBuf> {
     runs.filter(|p| p.is_dir()).max_by_key(|p| modified(p))
 }
 
-// `l7r-gate measure wave-report [--run D] [--root D]`.
+// `karo-gate measure wave-report [--run D] [--root D]`.
 #[must_use]
 pub fn cli(args: &[String], home: &Path) -> crate::Reply {
     let flag = |name: &str| {
@@ -331,7 +331,7 @@ pub fn cli(args: &[String], home: &Path) -> crate::Reply {
             .find(|w| w[0] == name)
             .map(|w| PathBuf::from(&w[1]))
     };
-    let root = flag("--root").unwrap_or_else(|| home.join(".claude/projects/-diagram"));
+    let root = flag("--root").unwrap_or_else(|| home.join(".claude/projects/-karo"));
     let Some(run) = flag("--run").or_else(|| newest_run(&root)) else {
         return reply(
             format!("wave-report: no workflow run under {}\n", root.display()),

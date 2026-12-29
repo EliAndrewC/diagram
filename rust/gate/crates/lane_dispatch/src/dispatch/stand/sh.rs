@@ -489,7 +489,7 @@ impl Sh {
             "flock" => {
                 let mut c = Command::new(name);
                 c.args(args).current_dir(&self.cwd);
-                let o = l7r_gate_core::spawn::output(&mut c).unwrap();
+                let o = karo_gate_core::spawn::output(&mut c).unwrap();
                 self.status = o.status.code().unwrap_or(1);
             }
             _ => unknown(&words.join(" ")),

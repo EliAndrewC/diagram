@@ -13,14 +13,14 @@
 // it. A marker and not the session's own id: the id is the CLI's to choose, and the runner would have to write a registry every
 // hook reads, where the marker travels with the process and needs no file.
 //
-// The `owed` line it is started for, and the line of one that ended with no reply, are the lane's (`l7r_lane::lane_wake::agent`).
+// The `owed` line it is started for, and the line of one that ended with no reply, are the lane's (`karo_lane::lane_wake::agent`).
 
 use std::path::Path;
 
 pub mod desk;
 
 // The environment marker of a session the lane's runner started: the batch's id.
-pub const ENV: &str = "L7R_LANE_AGENT";
+pub const ENV: &str = "KARO_LANE_AGENT";
 
 // Whether the marker's value `var` names a runner-started session: set and not empty.
 #[must_use]
@@ -32,7 +32,7 @@ pub fn started_by(var: Option<&str>) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 #[must_use]
 pub fn started() -> bool {
-    started_by(l7r_text::env::opt(ENV).as_deref())
+    started_by(karo_text::env::opt(ENV).as_deref())
 }
 
 // The variable Claude Code sets in the environment a session's hooks and shells run in, and so in the process of a session one of
@@ -52,9 +52,9 @@ pub fn headless_by(env: &dyn Fn(&str) -> Option<String>) -> bool {
     started_by(env(ENV).as_deref()) || (started_by(env(CHILD_ENV).as_deref()) && child(env))
 }
 
-// Whether the session above this process was started by another, read from [`l7r_os::session::PROC_ENV`]'s `/proc`.
+// Whether the session above this process was started by another, read from [`karo_os::session::PROC_ENV`]'s `/proc`.
 fn child(env: &dyn Fn(&str) -> Option<String>) -> bool {
-    let proc = env(l7r_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
+    let proc = env(karo_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());
     crate::session_proc::child(Path::new(&proc), std::process::id(), CHILD_ENV)
 }
 
@@ -65,7 +65,7 @@ fn child(env: &dyn Fn(&str) -> Option<String>) -> bool {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`
 #[must_use]
 pub fn headless_here() -> bool {
-    headless_by(&l7r_text::env::opt)
+    headless_by(&karo_text::env::opt)
 }
 
 // Whether the agent process `pid` the runner started for `batch` still lives, read from `proc` (`/proc`): its directory there, a

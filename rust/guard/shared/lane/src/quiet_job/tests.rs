@@ -15,7 +15,7 @@ fn process(proc: &Path, pid: u32, args: &[&str]) {
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
 fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
-    let d = l7r_os::tempdir::TempDir::new("quiet-job-ended");
+    let d = karo_os::tempdir::TempDir::new("quiet-job-ended");
     for (id, code, woke, says) in [
         (
             "a",
@@ -43,18 +43,18 @@ fn a_job_that_went_well_wakes_no_one_and_any_other_wakes() {
         assert!(said[0].0.contains(says), "{said:?}");
         assert!(!dir(&d).join(format!("{id}.json")).exists());
     }
-    assert!(output(&d, "a").ends_with("l7r-lane/jobs/a.log"));
+    assert!(output(&d, "a").ends_with("karo-lane/jobs/a.log"));
 }
 
 // Would catch a killed job that nobody hears of, one at work said to have died, and a pid given again read as the job.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_job_whose_process_is_gone_is_said_once_and_one_at_work_is_not() {
-    let d = l7r_os::tempdir::TempDir::new("quiet-job-fallen");
+    let d = karo_os::tempdir::TempDir::new("quiet-job-fallen");
     let proc = d.join("proc");
     assert!(!running(&d, &proc));
     write(&d, "live", "land it", 41).unwrap();
-    process(&proc, 41, &["l7r-gate", "lane", FLAG, "live"]);
+    process(&proc, 41, &["karo-gate", "lane", FLAG, "live"]);
     write(&d, "dead", "file S9", 42).unwrap();
     process(&proc, 42, &["bash", "dead"]);
     std::fs::write(output(&d, "live"), "at work").unwrap();
@@ -64,15 +64,15 @@ fn a_job_whose_process_is_gone_is_said_once_and_one_at_work_is_not() {
     let said = take_unread_split(&d);
     assert_eq!(said.len(), 1, "{said:?}");
     assert!(said[0].0.contains("NO RESULT") && said[0].0.contains("file S9") && !said[0].1);
-    process(&proc, 41, &["l7r-gate", "lane", FLAG, "another"]);
+    process(&proc, 41, &["karo-gate", "lane", FLAG, "another"]);
     assert!(!running(&d, &proc));
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
-    let d = l7r_os::tempdir::TempDir::new("quiet-job-unwritable");
-    std::fs::write(d.join("l7r-lane"), "a file").unwrap();
+    let d = karo_os::tempdir::TempDir::new("quiet-job-unwritable");
+    std::fs::write(d.join("karo-lane"), "a file").unwrap();
     assert!(write(&d, "a", "x", 1)
         .unwrap_err()
         .starts_with("the job's record could not"));
@@ -83,7 +83,7 @@ fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
-    let d = l7r_os::tempdir::TempDir::new("quiet-job-unfiled");
+    let d = karo_os::tempdir::TempDir::new("quiet-job-unfiled");
     for (how, says) in [
         (
             End::Unfiled("tick T=a\nfile-staged\n"),
@@ -107,7 +107,7 @@ fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
 // Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
 #[test]
 fn the_scripts_are_those_of_the_jobs_at_work() {
-    let d = l7r_os::tempdir::TempDir::new("quiet-job-scripts");
+    let d = karo_os::tempdir::TempDir::new("quiet-job-scripts");
     let proc = d.join("proc");
     for (id, pid) in [("live", 41), ("old", 42), ("dead", 43), ("lost", 44)] {
         write(&d, id, "file S9", pid).unwrap();
@@ -120,7 +120,7 @@ fn the_scripts_are_those_of_the_jobs_at_work() {
             process(
                 &proc,
                 pid,
-                &["l7r-gate", "lane", FLAG, id, &script, "file S9"],
+                &["karo-gate", "lane", FLAG, id, &script, "file S9"],
             );
         }
     }

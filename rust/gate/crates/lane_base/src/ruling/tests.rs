@@ -1,6 +1,6 @@
 // The round arbiter's ruling on a batch: the batch a text names, the trees read, the first ruling recorded.
 
-use l7r_gate_core::ci::{
+use karo_gate_core::ci::{
     fixtures::{put, repo, scratch},
     layout_world::coordinator_of,
 };

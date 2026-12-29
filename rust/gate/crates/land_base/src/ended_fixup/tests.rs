@@ -1,6 +1,6 @@
 // A fix-up whose batch the lane ended: read from the repairs, the lane's log and the pool's log.
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 use serde_json::{json, Value};
 
 use super::{batch_ended, commits, of_commit};
@@ -16,7 +16,7 @@ fn a_fix_up_is_ended_with_its_batch_landed_or_stopped_and_read_by_its_commits() 
     assert_eq!(batch_ended(&common, "r1"), None);
     put(
         &common,
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         &jsonl(&[
             json!({"repair": "r1", "kind": "fixup", "batch": "lane-1"}),
             json!({"repair": "r2", "kind": "fixup", "batch": "lane-2"}),
@@ -27,7 +27,7 @@ fn a_fix_up_is_ended_with_its_batch_landed_or_stopped_and_read_by_its_commits() 
     );
     put(
         &common,
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &jsonl(&[
             json!({"event": "fixup", "batch": "lane-1", "repair": "r1"}),
             json!({"event": "fixup", "batch": "lane-2", "repair": "r2"}),

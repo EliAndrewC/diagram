@@ -22,9 +22,9 @@ or `make disk-sweep DRY=0` (without it, a list). A build holds up only its own b
 - `busy_incremental`: there, an incremental directory goes 6 h unwritten.
 - `old_versions`: there, a unit goes 24 h after its build, once a later build of the same stands and nothing kept was built on it.
 - `builder_tools`: there, a builder tree's `tool/` build state goes 6 h unwritten; its programs stay.
-- `scratch_moved`: there, `/tmp` scratch idle 6 h is moved to `.git/l7r-tmp-kept`, and deleted after 3 days in it, as is a
+- `scratch_moved`: there, `/tmp` scratch idle 6 h is moved to `.git/karo-tmp-kept`, and deleted after 3 days in it, as is a
   builder's large scratch, written there or in the external drive's `scratch/` from the start.
-- `bundles_on_image`: `/tmp/l7r-check` and `/tmp/l7r-pass` are links into `.git/l7r-tmp-kept`, made by the hourly sweep.
+- `bundles_on_image`: `/tmp/karo-check` and `/tmp/karo-pass` are links into `.git/karo-tmp-kept`, made by the hourly sweep.
 - `only_under_root`: there, nothing goes but by a path strictly under its fixed root, through no symbolic link.
 - `outside_swept_too`: a build directory on the external drive, reached by its link in the cache, goes by the same rules under its real path:
   a budget of its own, its bytes said apart, nothing while the drive is not there, and never the drive's marker.

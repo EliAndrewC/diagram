@@ -12,7 +12,7 @@ fn line(file: &str) -> String {
 }
 
 // A repository whose base holds one listed reader, `rust/a.rs`, and one that was never listed, `rust/old.rs`.
-fn world(tag: &str) -> l7r_os::tempdir::TempDir {
+fn world(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "rust/a.rs", READS);
     put(&dir, "rust/old.rs", READS);
@@ -45,7 +45,7 @@ fn a_reader_the_change_did_not_touch_refuses_nothing() {
 #[test]
 fn a_reader_added_is_refused_with_its_line_until_it_is_listed() {
     let dir = world("ledger-readers-added");
-    put(&dir, "rust/b.rs", "use l7r_records::ledger::folder;\n");
+    put(&dir, "rust/b.rs", "use karo_records::ledger::folder;\n");
     let got = refused(&dir);
     assert_eq!(got, ["rust/b.rs: reads the review ledger and is not listed - add to rust/gate/crates/checks/ledger-readers.jsonl: {\"file\": \"rust/b.rs\", \"reads\": \"<what it reads the rows for>\"}"]);
     put(&dir, LIST, &[line("rust/a.rs"), line("rust/b.rs")].concat());
@@ -115,7 +115,7 @@ fn a_changed_list_has_each_line_judged() {
 #[test]
 fn the_list_is_judged_once_its_folder_has_moved() {
     let dir = world("ledger-readers-moved");
-    l7r_gate_core::ci::fixtures::settings_moved(&dir);
+    karo_gate_core::ci::fixtures::settings_moved(&dir);
     put(
         &dir,
         LIST,

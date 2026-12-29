@@ -18,7 +18,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_os::spawn;
+use karo_os::spawn;
 
 use super::{read, reply, QUESTION};
 use crate::checks::process_coverage::ledger::ident_form;
@@ -267,7 +267,7 @@ fn default_out(root: &Path, ident: &str, run: &Run, role: Role) -> Result<PathBu
     .ok_or_else(|| format!("{} is in no git repository", root.display()))?;
     // PROCESS: NONE - where a bundle is written
     let out = PathBuf::from(common)
-        .join("l7r-self-assessment")
+        .join("karo-self-assessment")
         .join(format!("{ident}-{}-{}", run.date, role.word()));
     let _ = std::fs::remove_dir_all(&out);
     Ok(out)
@@ -505,7 +505,7 @@ pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<Stri
     let run = run_of(root, ident, date)?;
     // a seeded run's close records whether the assessor found the planted flaw, never a finding of the decision
     if seed::seeded(root, ident, &run.date) {
-        return seed::close(root, ident, &run, &l7r_gate_core::record::bundle::today());
+        return seed::close(root, ident, &run, &karo_gate_core::record::bundle::today());
     }
     let author_at = format!("{}/author.md", run.rel);
     if !committed(root, &author_at) {
@@ -587,9 +587,9 @@ pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<Stri
     ))
 }
 
-const USAGE: &str = "usage: l7r-gate check process-self-assessment --start <IDENT> <ROOT> [--date <YYYY-MM-DD>]\n       \
-                     l7r-gate check process-self-assessment --bundle <IDENT> measurer|assessor <ROOT> [--date <run>] [--out <dir>]\n       \
-                     l7r-gate check process-self-assessment --close <IDENT> <ROOT> [--date <run>]\n";
+const USAGE: &str = "usage: karo-gate check process-self-assessment --start <IDENT> <ROOT> [--date <YYYY-MM-DD>]\n       \
+                     karo-gate check process-self-assessment --bundle <IDENT> measurer|assessor <ROOT> [--date <run>] [--out <dir>]\n       \
+                     karo-gate check process-self-assessment --close <IDENT> <ROOT> [--date <run>]\n";
 
 // `check process-self-assessment --start | --bundle | --close ...`.
 pub(super) fn cli(args: &[String]) -> super::Outcome {
@@ -608,7 +608,7 @@ pub(super) fn cli(args: &[String]) -> super::Outcome {
         ("--start", &[ident, root]) => start(
             Path::new(root),
             ident,
-            &date.map_or_else(l7r_gate_core::record::bundle::today, str::to_owned),
+            &date.map_or_else(karo_gate_core::record::bundle::today, str::to_owned),
         ),
         ("--bundle", &[ident, role, root]) => {
             let Some(role) = Role::parse(role) else {

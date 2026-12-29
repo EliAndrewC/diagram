@@ -20,12 +20,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::run_held;
-use l7r_gate_task_brief::pool_hold;
-use l7r_gate_task_tree::builder_tree::occupied;
-use l7r_lane::lane_wake::INFO;
-use l7r_lane_facts::agent;
+use karo_gate_core::Reply;
+use karo_gate_task_base::run_held;
+use karo_gate_task_brief::pool_hold;
+use karo_gate_task_tree::builder_tree::occupied;
+use karo_lane::lane_wake::INFO;
+use karo_lane_facts::agent;
 use serde_json::{json, Value};
 
 use super::{launch, open, repair_of, resume, ENDED, WHY};
@@ -82,11 +82,11 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str, proc:
         stderr,
         code,
     };
-    if task.is_empty() || feature.is_empty() || !l7r_base::escape::enough(&reason) {
+    if task.is_empty() || feature.is_empty() || !karo_base::escape::enough(&reason) {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     // PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
-    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let clone = karo_lane_facts::knobs::clone_of(common);
     let ends = match pool_hold::ends((&clone, common), (&var("ON"), &var("UNTIL")), now) {
         Ok(e) => e,
         Err(why) => return reply(String::new(), format!("lane: {why}\n{USAGE}"), 2),
@@ -158,7 +158,7 @@ fn stopped(
         return Err("its hand-in is under way: wait for its end".to_owned());
     }
     let held = resume::hold_names(&name);
-    l7r_lane::pool_hold::set_as(common, &held, (reason, now), (until, &on))?;
+    karo_lane::pool_hold::set_as(common, &held, (reason, now), (until, &on))?;
     let mv = json!({"move": STOPPED, "task": name, "run": d["run"], "agent_log": d["agent_log"], "pid": d["pid"], "builder": d[FIELD], "reason": reason});
     log::append(common, now, moves::MOVE, &mv)?;
     let wait = crate::locks::knob(env, "LANE_RUN_STOP_TERM_S", TERM_S).unwrap_or(TERM_S);
@@ -196,7 +196,7 @@ pub(super) fn let_go(
 fn clean(tree: &Path) -> bool {
     let mut c = std::process::Command::new("git");
     c.arg("-C").arg(tree).args(["status", "--porcelain"]);
-    l7r_gate_core::spawn::output(&mut c).is_ok_and(|o| o.status.success() && o.stdout.is_empty())
+    karo_gate_core::spawn::output(&mut c).is_ok_and(|o| o.status.success() && o.stdout.is_empty())
 }
 
 // The builder's processes under `proc`: `pid` and every process under it, and each that stands in its tree with its marker in its

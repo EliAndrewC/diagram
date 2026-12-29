@@ -1,13 +1,13 @@
 // PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // A late note kept open at its task's tick. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> had a builder at work when it was
-// filed (`l7r_gate_plan::plan::folded::LATE`): that builder took its tree and read its plan section before the note was there, so its
+// filed (`karo_gate_plan::plan::folded::LATE`): that builder took its tree and read its plan section before the note was there, so its
 // hand-in may not hold it. The tick closes T<n>'s whole file, and such a note would go with it unbuilt.
 //
 // So the tick of T<n>, a landing's and a hand tick alike, first takes each late note out of T<n>'s block and files it as an open box of its
 // own, before the GM's box, its research `rendering` as `make task-add` gives it. A plain note stays with T<n>. The new box is
 // `T<n><letter>`, a file of its own as T<n> is, the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
 // reserves numbers across trees under its filing lock, which the tick does not hold, and it never hands out a lettered id.
-// Every reader of ids takes the letter, of a feature's task and a standalone one alike (`l7r_text::py_text::is_task`).
+// Every reader of ids takes the letter, of a feature's task and a standalone one alike (`karo_text::py_text::is_task`).
 //
 // A plain note filed after T<n>'s hand-in and before its tick is marked late here, because by then the lane's carry has deleted the task's
 // refs and `make task-add` finds no builder at work. It is known by T<n>'s last hand-in: a note that the commit does not hold was filed
@@ -19,10 +19,10 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_plan::plan::folded;
-use l7r_lane::lane_log::kept::pool_lines;
-use l7r_records::features::tasks::{done_text, id_key};
-use l7r_records::features::{task_file, task_view};
+use karo_gate_plan::plan::folded;
+use karo_lane::lane_log::kept::pool_lines;
+use karo_records::features::tasks::{done_text, id_key};
+use karo_records::features::{task_file, task_view};
 
 // Every task id any of the feature's texts at `dir` names - `tasks` (its tasks.md as the tick read it), its archive and its plan
 // files - by its [`id_key`]: a quoted id taken too, so a new box never reuses a name the record already gives.
@@ -30,7 +30,7 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
     let mut text = tasks.to_owned();
     text += &done_text(dir).unwrap_or_default();
     // the whole plan, its rolled-over parts too, then its archive
-    text += &l7r_records::features::archive::plan_parts::full(dir);
+    text += &karo_records::features::archive::plan_parts::full(dir);
     text += &std::fs::read_to_string(dir.join("plan-done.md")).unwrap_or_default();
     text.split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| {
@@ -48,8 +48,8 @@ fn named(dir: &Path, tasks: &str) -> BTreeSet<String> {
 // <tasks>`, the tasks joined by `,`), and its tasks.md as that commit holds it. None where no line names it or git cannot show the file.
 fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
     let name = dir.file_name()?.to_string_lossy().into_owned();
-    let key = l7r_gate_task_base::place::feature_key(&name);
-    let pool = pool_lines(&l7r_check_rounds::checks::common_dir(root), &["\"done\""]);
+    let key = karo_gate_task_base::place::feature_key(&name);
+    let pool = pool_lines(&karo_check_rounds::checks::common_dir(root), &["\"done\""]);
     let sha = pool
         .iter()
         .rev()
@@ -62,7 +62,7 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
                 .flatten()
         })?;
     // the commit's whole open tasks, the task files among them, wherever the feature's directory stands in it
-    let home = l7r_gate_task_base::feature_path_at(root, &sha, &name)?;
+    let home = karo_gate_task_base::feature_path_at(root, &sha, &name)?;
     let show = |rel: &str| {
         let shown = crate::git_out(root, &["show", &format!("{sha}:{home}/{rel}")]).ok()?;
         shown
@@ -104,7 +104,7 @@ impl Split {
         for (path, text) in &self.files {
             crate::write_file(path, text.as_bytes())?;
             let rel = path.strip_prefix(dir).unwrap_or(path).to_string_lossy();
-            l7r_records::features::archive::stage_paths(dir, &[&rel])?;
+            karo_records::features::archive::stage_paths(dir, &[&rel])?;
         }
         Ok(())
     }

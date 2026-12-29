@@ -1,6 +1,6 @@
 // What the map project answers of a task's start, its unstart and a set-down.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{all_wait, may_start, parked_openings, started, unstarted};

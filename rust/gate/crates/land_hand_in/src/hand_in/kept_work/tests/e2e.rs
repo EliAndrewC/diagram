@@ -4,7 +4,7 @@ use std::cell::Cell;
 use std::process::Command;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::tests::{at_head, commit, handed_out, on_git, pool};
 use super::super::super::{none as clear, run};
@@ -35,10 +35,10 @@ fn the_work_is_staged_once_and_an_edit_made_since_goes_in_with_it() {
             }
             None
         };
-        l7r_os::spawn::answering(Some(Rc::new(seen)));
+        karo_os::spawn::answering(Some(Rc::new(seen)));
         let args = ["T01".to_owned(), "9001".to_owned()];
         let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
-        l7r_os::spawn::answering(None);
+        karo_os::spawn::answering(None);
         assert_eq!(said.code, 0, "{}", said.stderr);
         assert_eq!(adds.get(), 1 + usize::from(edited));
         // the scratch commit is the one the work was kept in
@@ -67,12 +67,12 @@ fn an_edit_made_since_that_stops_the_checkout_is_kept_as_a_commit() {
         }
         None
     };
-    l7r_os::spawn::answering(Some(Rc::new(seen)));
+    karo_os::spawn::answering(Some(Rc::new(seen)));
     let args = ["T01".to_owned(), "9001".to_owned()];
     let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
-    l7r_os::spawn::answering(None);
+    karo_os::spawn::answering(None);
     assert_eq!(said.code, 2, "{}", said.stdout);
-    let kept = "refs/l7r/hand-in-work/9001-T01";
+    let kept = "refs/karo/hand-in-work/9001-T01";
     let line = format!("on its old base, and an edit made while this ran stands in {kept}");
     assert!(said.stderr.contains(&line), "{}", said.stderr);
     let held = |path: &str| git(&root, &["show", &format!("{kept}:{path}")]);
@@ -90,7 +90,7 @@ fn work_whose_index_is_gone_is_staged_and_committed_again() {
     let (_dir, root, tree) = pool("hand-in-index-gone");
     at_head(&tree);
     put(&tree, "rust/new.rs", "fn one() {}\n");
-    let index = git(&tree, &["rev-parse", "--absolute-git-dir"]) + "/l7r-hand-in-staged-index";
+    let index = git(&tree, &["rev-parse", "--absolute-git-dir"]) + "/karo-hand-in-staged-index";
     let (made, commits) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
     let told = Rc::clone(&commits);
     let gone = Rc::clone(&made);
@@ -105,10 +105,10 @@ fn work_whose_index_is_gone_is_staged_and_committed_again() {
         }
         None
     };
-    l7r_os::spawn::answering(Some(Rc::new(seen)));
+    karo_os::spawn::answering(Some(Rc::new(seen)));
     let args = ["T01".to_owned(), "9001".to_owned()];
     let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
-    l7r_os::spawn::answering(None);
+    karo_os::spawn::answering(None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(commits.get(), 1);
     let text = git(&root, &["show", "refs/heads/staging:rust/new.rs"]);

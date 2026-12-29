@@ -1,7 +1,7 @@
 // A MEASUREMENT THROUGH THE HAND-IN: a standalone task whose Measurement question list stands in the plan review's place, at review-tier
 // `builder`.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::standalone::{filed, files, hand_in_as, CLOSED, LARGE, OPEN, OWN};
 use super::{handed, World, STAGING};
@@ -19,7 +19,7 @@ fn a_measurement_is_handed_in_on_its_list_with_no_plan_review() {
     let log = w.common.join("builder-pool.log");
     let had = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, format!("{had}{brief}\n")).unwrap();
-    let block = l7r_gate_plan::plan::checklist::by_list().replace("{T}", "S2");
+    let block = karo_gate_plan::plan::checklist::by_list().replace("{T}", "S2");
     let section = |left: &str| {
         format!("{OWN}\n### S2 (the flow's own task)\n\n- **Approach**: a count.\n{block}\n### S2 Questions: Measurement, quick count (docs/process/question-lists/measurements.md)\n\n1. **What will be decided from it?** (when: before)\n   - **Answer**: S3 reads it.\n10. **Is everything that was asked answered?** (when: after)\n   - **Answer**: {left}\n")
     };

@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, put, task_file, tasks};
+use karo_gate_core::Reply;
 
 use super::super::super::branches::STAGING;
 use super::super::tick::{cli, tick_with};
@@ -75,14 +75,14 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
 fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
     let w = world("tick-pool", UNSET);
     let common = w.root.join(".git");
-    let mut trees = l7r_text::builder_pool::read_all(&common);
-    trees.push(l7r_text::builder_pool::Tree {
+    let mut trees = karo_text::builder_pool::read_all(&common);
+    trees.push(karo_text::builder_pool::Tree {
         tree: w.tool.clone(),
         feature: "451".to_owned(),
         tasks: vec!["T9".to_owned()],
         since: String::new(),
     });
-    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    karo_text::builder_pool::write(&common, &trees).unwrap();
     git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
     let said = tick(&w.tool, "T9");
     assert_eq!(said.code, 2, "{}", said.stderr);

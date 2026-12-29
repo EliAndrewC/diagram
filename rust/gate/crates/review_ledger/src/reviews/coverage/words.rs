@@ -14,13 +14,13 @@
 // Id lines are left out of the words: they are the ledger's markers, not the GM's or the session's text. Where an anchor is not found,
 // that is said in the words' place, and nothing is guessed.
 //
-// A pointer line of the notes (`l7r_gate_core::quoted::pointer`) stands where the GM's words themselves are kept in another file. It is
+// A pointer line of the notes (`karo_gate_core::quoted::pointer`) stands where the GM's words themselves are kept in another file. It is
 // given as the block it points to, his words read there; a pointer that finds none leaves the item no words, and why.
 
 use std::path::Path;
 
-use l7r_gate_core::quoted;
-use l7r_gate_core::spec_dir::found;
+use karo_gate_core::quoted;
+use karo_gate_core::spec_dir::found;
 
 use super::Row;
 

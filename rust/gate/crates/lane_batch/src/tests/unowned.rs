@@ -1,16 +1,16 @@
 // The unowned row's roads over a repository held in memory: a snapshot batch refused on what no change of it wrote, one case a road. What each
 // road decides is tested on values beside its module (`run/unowned/`, `run/spec_taken/`); here its readers and actors run between
 // the step and the resume, on the git in memory and [`super::ground`]'s `make`. They stand in this crate alone, whose lines they drive, not in the step's
-// (`l7r_gate_lane_snapshot`), whose own tests take the rest.
+// (`karo_gate_lane_snapshot`), whose own tests take the rest.
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo};
-use l7r_gate_lane_base::attribute;
-use l7r_gate_lane_base::log;
-use l7r_gate_lane_base::place::Place;
-use l7r_gate_lane_batch::run::bare::{lane, row};
-use l7r_gate_lane_batch::run::spec_taken::TOOK;
-use l7r_gate_lane_batch::run::unowned;
-use l7r_gate_lane_batch::run::unowned::develop::{REFORMED, WAIT};
+use karo_gate_core::ci::fixtures::{commit, git, held_repo as repo};
+use karo_gate_lane_base::attribute;
+use karo_gate_lane_base::log;
+use karo_gate_lane_base::place::Place;
+use karo_gate_lane_batch::run::bare::{lane, row};
+use karo_gate_lane_batch::run::spec_taken::TOOK;
+use karo_gate_lane_batch::run::unowned;
+use karo_gate_lane_batch::run::unowned::develop::{REFORMED, WAIT};
 use serde_json::{json, Value};
 
 use super::tests::world::world;
@@ -36,7 +36,7 @@ fn refusing(tag: &str, rows: &[&str]) -> (World, String) {
     w.staged();
     w.filing(
         PART,
-        &l7r_gate_lane_batch::run::bare::row(&rows.join("\n  ")),
+        &karo_gate_lane_batch::run::bare::row(&rows.join("\n  ")),
     );
     let one = w.on_develop("T01", "a.txt", "a\n");
     (w, one)
@@ -178,7 +178,7 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     let said = w.owed().pop().unwrap();
     assert!(said.contains("red in preflight md-size"), "{said}");
     assert!(said.contains("not bisected (499 T34)"), "{said}");
-    let entry = &l7r_gate_lane_base::repairs::read(&w.common)[0];
+    let entry = &karo_gate_lane_base::repairs::read(&w.common)[0];
     assert_eq!(
         (&entry["why"], &entry["batch"]),
         (&json!("develop"), &json!("whole-lane-1"))
@@ -191,7 +191,7 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     assert_eq!(log::batches(&w.lane()).len(), 1, "{:?}", w.lane());
     // the next batch, frozen at T03, its whole set's red read with `develop` past it
     let all = [one, two, three.clone()];
-    let fields = json!({"batch": "lane-2", "mode": l7r_gate_lane_base::lines::MODE, "snapshot": three, "changes": all});
+    let fields = json!({"batch": "lane-2", "mode": karo_gate_lane_base::lines::MODE, "snapshot": three, "changes": all});
     log::append(&w.common, "2026-12-20T00:00:00Z", "batch", &fields).unwrap();
     w.removed_on_develop(PART);
     assert_eq!(resume(&l, &open(&w), &all), Ok(()));

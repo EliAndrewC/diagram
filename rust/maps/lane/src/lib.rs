@@ -1,5 +1,5 @@
 // What the map project runs beside the lane's builders: the research sessions, each in a pages tree of its own. The program
-// `l7r-maps-lane` answers the names that `.settings/project/lane.toml` lists, `lane <verb>`, told as JSON on its input the repository's
+// `karo-maps-lane` answers the names that `.settings/project/lane.toml` lists, `lane <verb>`, told as JSON on its input the repository's
 // common directory (`common`) and the process table (`proc`, `/proc`):
 //
 // - `sweep`: the ends of its sessions read and at most one started, at `now` and by `shell`, none started where that is null. It writes the
@@ -12,12 +12,12 @@ pub mod places;
 use std::io::Read;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::reply;
+use karo_gate_core::Reply;
+use karo_gate_task_base::reply;
 use serde_json::Value;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-lane";
+pub const NAME: &str = "karo-maps-lane";
 
 // The command line `lane <verb>`; its usage for any other, by which the build that is kept is known to start.
 #[must_use]
@@ -62,13 +62,13 @@ fn swept(told: &Value) -> Option<Vec<Value>> {
 fn idling(told: &Value) -> Option<Vec<Value>> {
     let word = |key: &str| told[key].as_str();
     let (common, proc) = (Path::new(word("common")?), Path::new(word("proc")?));
-    let clone = l7r_gate_lane_base::git::pool_tree(common);
+    let clone = karo_gate_lane_base::git::pool_tree(common);
     let found = places::look(common, proc);
     Some(found.iter().map(|l| idle::said(l, &clone)).collect())
 }
 
 #[cfg(test)]
 mod tests;
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

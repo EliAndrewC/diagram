@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_gate_task_tick::tick::spec_dir;
+use karo_gate_task_tick::tick::spec_dir;
 
 use super::{kept_work, Found};
 
@@ -22,7 +22,7 @@ pub fn refused(f: &Found, tree: &Path, kept: Option<&str>) -> Option<String> {
 }
 
 // Each file the work changes out of the scope of a task of `tasks` whose procedure replaces the plan review, named with its task and
-// the close-out's own refusal ([`l7r_gate_plan_procedure::procedure::scope_at_hand_in`]); none where no such task is handed in. A work that cannot
+// the close-out's own refusal ([`karo_gate_plan_procedure::procedure::scope_at_hand_in`]); none where no such task is handed in. A work that cannot
 // be read is a refusal, never a clear.
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in
 pub(super) fn out_of_scope(
@@ -32,12 +32,12 @@ pub(super) fn out_of_scope(
 ) -> Vec<String> {
     let mut why = Vec::new();
     for task in tasks {
-        let (feature, id) = l7r_text::names::own(feature, task);
+        let (feature, id) = karo_text::names::own(feature, task);
         let dir =
-            spec_dir(tree, feature).filter(|d| l7r_gate_plan::plan::replaces_plan_review(d, id));
+            spec_dir(tree, feature).filter(|d| karo_gate_plan::plan::replaces_plan_review(d, id));
         let Some(dir) = dir else { continue };
         let said = match kept_work::tree_of(tree, kept) {
-            Ok(work) => l7r_gate_plan_procedure::procedure::scope_at_hand_in(
+            Ok(work) => karo_gate_plan_procedure::procedure::scope_at_hand_in(
                 tree,
                 &dir,
                 ("HEAD", &work),
@@ -55,10 +55,10 @@ pub(super) fn out_of_scope(
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
 pub(super) fn unanswered(tree: &Path, feature: &str, tasks: &[String]) -> Vec<String> {
     let ours = tasks.iter().filter_map(|task| {
-        let (feature, id) = l7r_text::names::own(feature, task);
+        let (feature, id) = karo_text::names::own(feature, task);
         let dir = spec_dir(tree, feature)?;
-        l7r_gate_plan::plan::replaces_plan_review(&dir, id)
-            .then(|| l7r_gate_plan::plan::questions::refusal(&dir, id, None, true))?
+        karo_gate_plan::plan::replaces_plan_review(&dir, id)
+            .then(|| karo_gate_plan::plan::questions::refusal(&dir, id, None, true))?
     });
     ours.collect()
 }

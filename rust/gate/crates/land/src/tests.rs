@@ -3,12 +3,12 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land_base::testkit::held::{self, repo};
-use l7r_gate_land_run::testkit::{fx, NOTE};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_land_base::testkit::held::{self, repo};
+use karo_gate_land_run::testkit::{fx, NOTE};
+use karo_os::tempdir::TempDir;
 
-fn asked(args: &[&str], cwd: &Path) -> l7r_gate_core::Reply {
+fn asked(args: &[&str], cwd: &Path) -> karo_gate_core::Reply {
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
     crate::cli(&args, cwd)
 }
@@ -23,7 +23,7 @@ fn each_verb_is_dispatched_to_its_own_piece() {
     assert_eq!(asked(&["--unfinished"], &root.join("rust")).code, 0);
     assert_eq!(asked(&["--unfinished", &at], Path::new("/")).code, 0);
     for (args, said) in [
-        (vec!["--carry"], "usage: l7r-gate land --carry"),
+        (vec!["--carry"], "usage: karo-gate land --carry"),
         (vec!["--hand-in"], "usage: make builder-done"),
         (vec!["--take-main"], "take-main"),
         (vec!["--file-staged"], "file-staged"),
@@ -87,7 +87,7 @@ fn the_landing_door_runs_the_landing_s_own_checks() {
     let args = ["9001".to_owned(), String::new()];
     let land = |vars: &[(&str, &str)]| crate::land_with(&args, &dir, "n", vars, &dir).code;
     assert_eq!(land(&[]), 2);
-    assert_eq!(land(&[("L7R_LANE_BATCH", "lane-1")]), 2);
+    assert_eq!(land(&[("KARO_LANE_BATCH", "lane-1")]), 2);
     // on a landing's fixture, its tools the caller's, reached by the recorded escape (no lane tree here, so the route would
     // refuse before the landing asked them): the tasks.md unreadable, so it ends red
     let fx = fx("land-door-tools");
@@ -95,7 +95,7 @@ fn the_landing_door_runs_the_landing_s_own_checks() {
     let args = ["449".to_owned(), "T1".to_owned()];
     let tools = fx.dir.join("tree/scripts");
     let vars = [
-        ("L7R_LAND_ALONE", "1"),
+        ("KARO_LAND_ALONE", "1"),
         ("LAND_HERE_OK", "the door's own test, no lane tree here"),
     ];
     assert_ne!(

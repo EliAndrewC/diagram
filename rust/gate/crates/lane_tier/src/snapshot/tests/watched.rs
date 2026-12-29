@@ -1,8 +1,8 @@
 // What the coordinator's watchdog found and left to be filed, filed by the runner (`snapshot/watched.rs`), the filing
 // program a stand-in.
 
-use l7r_lane_facts::watch_filing::{waiting, Filing};
-use l7r_os::testkit::says;
+use karo_lane_facts::watch_filing::{waiting, Filing};
+use karo_os::testkit::says;
 
 use super::again::{batch, filer, on_staging};
 use super::*;
@@ -21,7 +21,7 @@ fn slow(w: &World, hook: &str, note: &str) -> Filing {
         benefit: "1.0 min/day, counted".to_owned(),
         ..Filing::default()
     };
-    std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::create_dir_all(w.common.join("karo-lane")).unwrap();
     one.keep(&w.common).unwrap();
     one
 }

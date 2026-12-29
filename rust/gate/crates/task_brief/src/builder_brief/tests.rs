@@ -1,13 +1,13 @@
 // `make builder-brief` on a described repository (`task_tree/src/told.rs`) and its pool: each sizing refusal before any tree is taken, the block of each kind with
 // its marker and its STOP POINT line, shorter than the prefix guard's block, and the pool's refusals passed on.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane_facts::{builder_brief::parse, builder_brief::Marker};
-use l7r_queue::builder_queue::repairs::Repair;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane_facts::{builder_brief::parse, builder_brief::Marker};
+use karo_queue::builder_queue::repairs::Repair;
+use karo_text::builder_pool;
 
 use super::{run, task_line};
 use crate::builder_tree::Env;
@@ -82,7 +82,7 @@ fn filled(root: &Path) {
     );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the fixture"]);
-    l7r_gate_task_tree::world::develops(root);
+    karo_gate_task_tree::world::develops(root);
 }
 
 fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
@@ -132,7 +132,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         // there yet can clear by itself
         let first = r.stderr.lines().next().unwrap();
         let clears = ["is none of", "no feature 9999", "has no task T07"].iter().any(|w| first.contains(w));
-        assert_eq!(l7r_lane_facts::builder_brief::stands(first), !clears, "{first}");
+        assert_eq!(karo_lane_facts::builder_brief::stands(first), !clears, "{first}");
     }
     // a mechanism briefed as one fix: two builders, named; the build half, and the fix on its escape, are sized
     let one = ask(&["T02", "9001", "fix"]);
@@ -173,15 +173,15 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
 
 // A block's length as a real brief's would be: the fixture's tree, feature and task read as a real pool tree's path, feature
 // directory and task id, each longer than the fixture's, or a real brief could pass the cap while the fixture's counted under it.
-// The fixture's checkout reads as the real one, `/diagram`, whose pool trees are `/diagram/.worktrees/<role>` as the fixture's are,
+// The fixture's checkout reads as the real one, `/karo`, whose pool trees are `/karo/.worktrees/<role>` as the fixture's are,
 // and the rest of its temp directory as the same: its paths under `TempDir`'s own subdirectory are longer than a real tree's, which
 // is not what the cap is about. A brief again's line of its own is left out: it stands second, so what it repeats of the brief
 // before is the rest alone.
 fn real_length(out: &str, dir: &Path) -> usize {
     let own = |l: &&str| !l.starts_with("GO ON FROM IT: ");
     let out: String = out.split_inclusive('\n').filter(own).collect();
-    out.replace(&*root_of(dir).to_string_lossy(), "/diagram")
-        .replace(&*dir.to_string_lossy(), "/diagram")
+    out.replace(&*root_of(dir).to_string_lossy(), "/karo")
+        .replace(&*dir.to_string_lossy(), "/karo")
         .replace("9001-x", "462-efficiency-backlog")
         // the scratch prefix names the feature too: a real one's id is three digits to the fixture's four
         .replace("9001-t01-", "462-t600-")
@@ -193,7 +193,7 @@ fn real_length(out: &str, dir: &Path) -> usize {
 
 // One kind's block asked of [`run`], with what every kind's block holds checked: under the cap, its STOP POINT line, no
 // consult, and its hand-in after what its stop point ends at.
-fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply {
+fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> karo_gate_core::Reply {
     let r = run(&words(a), root, e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     // the dispatch names the builder's defined agent, which omits the root CLAUDE.md
@@ -244,7 +244,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let (dir, root) = world("brief-block");
     let e = env(&dir);
     let tree = root.with_file_name("b1");
-    let handoff = common_of(&root).join("l7r-handoffs/9001-T01-build.md");
+    let handoff = common_of(&root).join("karo-handoffs/9001-T01-build.md");
     let ask = |a: &[&str]| checked(&dir, &root, &e, a);
     let hand_in = HAND_IN;
     let marker = |kind: &str, jobs: usize| Marker {
@@ -273,7 +273,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline
-        "REPORT to <git common dir>/l7r-reports/9001-T01.md, form printed by green checks; final message its 3-line headline.".to_owned(),
+        "REPORT to <git common dir>/karo-reports/9001-T01.md, form printed by green checks; final message its 3-line headline.".to_owned(),
         hand_in.to_owned(),
     ] {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);
@@ -314,7 +314,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
 fn the_closing_half_s_block_reads_its_handoff_first() {
     let (dir, root) = world("brief-closing");
     let e = env(&dir);
-    let handoff = common_of(&root).join("l7r-handoffs/9001-T01-build.md");
+    let handoff = common_of(&root).join("karo-handoffs/9001-T01-build.md");
     let ask = |a: &[&str]| checked(&dir, &root, &e, a);
     let hand_in = HAND_IN;
     // the closing half reads the handoff first, and is told when none is written yet
@@ -325,10 +325,10 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     )),);
     // a handoff keyed by task alone is read only where it names this feature's task, since another feature's of the same number can
     // stand under that name
-    let legacy = common_of(&root).join("l7r-handoffs/T01-build.md");
+    let legacy = common_of(&root).join("karo-handoffs/T01-build.md");
     put(
         &common_of(&root),
-        "l7r-handoffs/T01-build.md",
+        "karo-handoffs/T01-build.md",
         "# 9002 T01 - build half\n",
     );
     let other = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
@@ -338,7 +338,7 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     )));
     put(
         &common_of(&root),
-        "l7r-handoffs/T01-build.md",
+        "karo-handoffs/T01-build.md",
         "# 9001 T01 - build half\n",
     );
     let old = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
@@ -349,7 +349,7 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     )));
     put(
         &common_of(&root),
-        "l7r-handoffs/9001-T01-build.md",
+        "karo-handoffs/9001-T01-build.md",
         "built\n",
     );
     let closing = ask(&["T01", "9001", "closing-half", "", "", "rust/guard"]);
@@ -411,7 +411,7 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     assert!(
         measured
             .stdout
-            .contains("l7r-tmp-kept/builders/9001-t01-*`."),
+            .contains("karo-tmp-kept/builders/9001-t01-*`."),
         "{}",
         measured.stdout
     );
@@ -450,7 +450,7 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
         &root.join("specs/open/features/9003"),
         "- [ ] T01 the only one\n",
     );
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let file = run(&words(&["T01", "9002", "fix"]), &root, &e, "");
     assert!(file.stderr.contains("no feature 9002 in this tree ("),);
     let bare = run(&words(&["T01", "9003", "fix"]), &root, &e, "");
@@ -483,7 +483,7 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     let marker = parse(&both.stdout).unwrap();
     assert_eq!((marker.task.as_str(), &marker.tree), ("T01,T03", &tree));
     assert_eq!(pool_of(&root)[0].tasks, ["T01", "T03"]);
-    let handoff = common_of(&root).join("l7r-handoffs/9001-T01-T03-build.md");
+    let handoff = common_of(&root).join("karo-handoffs/9001-T01-T03-build.md");
     for words in [
         "Tree (held for T01,T03): ".to_owned(),
         // the feature too, so two features' builders of one task number never share a file
@@ -533,7 +533,7 @@ fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
 
 // [`run`], a departure refusal answered as it asks: the escape naming the start and the pick, `e.sched` its reason, numbered,
 // since one text serves one brief by hand. With no reason in `e` it is [`run`].
-fn past(args: &[String], cwd: &Path, e: &Env, sizing_ok: &str) -> l7r_gate_core::Reply {
+fn past(args: &[String], cwd: &Path, e: &Env, sizing_ok: &str) -> karo_gate_core::Reply {
     static ASKS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let mut e = e.clone();
     let why = std::mem::take(&mut e.sched);
@@ -564,7 +564,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
         format!("# Tasks\n\n- [ ] T01 the reader\n- [{t04}] T04 the measurement\n- [ ] T05 [kind: local/tooling] step 1 (waits: T04 lands)\n- [ ] T06 (waits: T01, T04 land) both\n- [ ] T07 quotes its (waits: T04 lands) in prose\n")
     };
     task_files(&root.join("specs/open/features/9001-x"), &tasks(" "));
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     let said = |t: &str, on: &str| {
         format!("builder-brief: refused - {t} waits on {on}, which its line's (waits: ...) names and whose box is open: not landed yet (499 T41). Brief it once {on} lands; a wait that no longer holds is reworded out of its line first\n")
     };
@@ -841,7 +841,7 @@ mod traced;
 #[test]
 fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
-    l7r_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
+    karo_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
     let e = env(&dir);
     let r = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(r.stderr.contains("builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree"), "{}", r.stderr);
@@ -970,7 +970,7 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
 // The brief's feature directory is where the feature stands, the new layout too; the old layout's path where it stands nowhere.
 #[test]
 fn the_brief_names_the_feature_directory_where_it_stands() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("brief-home-in");
+    let dir = karo_gate_core::ci::fixtures::scratch("brief-home-in");
     assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
     std::fs::create_dir_all(dir.join("specs/open/features/9001-x")).unwrap();
     assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
@@ -984,7 +984,7 @@ fn a_standalone_task_is_briefed_from_its_file() {
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2: filed"]);
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let r = run(&words(&["S2", "standalone", "fix"]), &root, &env(&dir), "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     for said in [

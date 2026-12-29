@@ -2,7 +2,7 @@
 # runs every guard in its fixed order, the command line and the suite tools. The guards themselves stand in seven family crates beside
 # it (494 T41, by 494 T16's module graph), so an edit of one recompiles its family and this crate, not all 85,000 lines.
 [package]
-name = "l7r_guard"
+name = "karo_guard"
 version = "0.1.0"
 edition = "2021"
 publish = false
@@ -11,7 +11,7 @@ publish = false
 # the Makefile's recipes and the hooks' helpers under scripts/. A change there runs them again.
 # PROCESS: STOP_HOOKS_TIME_BUDGET.stop_under_a_second
 # `.claude/own-wakeup-guard` has the wakeup guard that every project shares step aside at a Stop here (S1608).
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["tests/hooks/", "Makefile", "scripts/", ".claude/settings.json", ".claude/workflows/", ".claude/agents/", ".claude/own-wakeup-guard"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
 # run - 25 of 1,039 tests, 2.2 s against 4.8 to 16.5 s whole (3 runs each, 2026-12-10); the other 1,014 opened none of the reads
@@ -26,39 +26,39 @@ readers = [
 ]
 
 [lib]
-name = "l7r_guard"
+name = "karo_guard"
 
 [dependencies]
 # GUARD_EDIT_OK: 494 T41 - the guard crate split by family; no guard's check changes
-l7r_guard_run_state = { path = "run_state" }
+karo_guard_run_state = { path = "run_state" }
 # the call's own rules and the upkeep, out of `run_state` (501 T46)
-l7r_guard_command_rules = { path = "command_rules" }
-l7r_guard_upkeep = { path = "upkeep" }
-l7r_guard_session = { path = "session" }
+karo_guard_command_rules = { path = "command_rules" }
+karo_guard_upkeep = { path = "upkeep" }
+karo_guard_session = { path = "session" }
 # the builders' guards and the questions, out of `session` (501 T94)
-l7r_guard_builders = { path = "builders" }
-l7r_guard_questions = { path = "questions" }
-l7r_guard_tree_rules = { path = "tree_rules" }
+karo_guard_builders = { path = "builders" }
+karo_guard_questions = { path = "questions" }
+karo_guard_tree_rules = { path = "tree_rules" }
 # PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead
 # what every guard reads, the hook protocol and the guards the gate's crates call (feature 451 T58): their own crates, so a hook edit
 # rebuilds no crate of the gate
-l7r_text = { path = "shared/text" }
-l7r_os = { path = "shared/os" }
+karo_text = { path = "shared/text" }
+karo_os = { path = "shared/os" }
 # the programs a project lists, whose longest messages are asked for (F532.T77)
-l7r_project = { path = "shared/project" }
-l7r_base = { path = "shared/base" }
+karo_project = { path = "shared/project" }
+karo_base = { path = "shared/base" }
 # which paths are whose: the kept files, the ones a tree is behind on, the guard files (519 T28)
-l7r_paths = { path = "shared/paths" }
-# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
-l7r_tree_walk = { path = "shared/tree_walk" }
-# the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
-l7r_check_rounds = { path = "shared/check_rounds" }
-l7r_hooks = { path = "shared/hooks" }
-l7r_lane_facts = { path = "shared/lane_facts" }
-l7r_queue = { path = "shared/queue" }
+karo_paths = { path = "shared/paths" }
+# the walk of a command and its parked stages, out of `karo_records` (499 T97)
+karo_tree_walk = { path = "shared/tree_walk" }
+# the record checks' rounds and the arbiter's triggers, out of `karo_records` (499 T97)
+karo_check_rounds = { path = "shared/check_rounds" }
+karo_hooks = { path = "shared/hooks" }
+karo_lane_facts = { path = "shared/lane_facts" }
+karo_queue = { path = "shared/queue" }
 # the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
-l7r_set_down = { path = "shared/set_down" }
-l7r_event_log = { path = "shared/event_log" }
+karo_set_down = { path = "shared/set_down" }
+karo_event_log = { path = "shared/event_log" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking: the one crate phase 1 adds)
 serde = "1"
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
@@ -68,13 +68,13 @@ fancy-regex = "0.14"
 
 # the guard's tests read their own environment map, as they did while `shared` was this crate's (feature 451 T32, T58)
 [dev-dependencies]
-l7r_os = { path = "shared/os", features = ["testkit"] }
-l7r_records = { path = "shared/records" }
-l7r_lane = { path = "shared/lane" }
-l7r_held_git = { path = "shared/held_git" }
+karo_os = { path = "shared/os", features = ["testkit"] }
+karo_records = { path = "shared/records" }
+karo_lane = { path = "shared/lane" }
+karo_held_git = { path = "shared/held_git" }
 
 [[bin]]
-name = "l7r-guard"
+name = "karo-guard"
 path = "src/main.rs"
 
 # PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out

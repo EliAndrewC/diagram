@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -41,11 +41,11 @@ fn each_refusal_is_said_in_the_handout_s_words() {
 // The lane's repair r9 of 451 T9 ejected and open under `common`, holding no tree: the session's to brief.
 fn owe(common: &Path) {
     put(
-        &common.join("l7r-lane/repairs.jsonl"),
-        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r9\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234569\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}\n",
+        &common.join("karo-lane/repairs.jsonl"),
+        "{\"utc\": \"2026-12-06T01:20:00Z\", \"repair\": \"r9\", \"feature\": \"451-x\", \"tasks\": [\"T9\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234569\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}\n",
     );
     put(
-        &common.join("l7r-lane/lane.jsonl"),
+        &common.join("karo-lane/lane.jsonl"),
         "{\"utc\": \"2026-12-06T01:20:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234569\", \"repair\": \"r9\", \"why\": \"red\"}\n",
     );
 }
@@ -89,7 +89,7 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     let (d, m) = ("1".repeat(40), "2".repeat(40));
     put(&common.join("refs/heads/develop"), &format!("{d}\n"));
     put(
-        &common.join(l7r_lane::clone_refused::MAIN),
+        &common.join(karo_lane::clone_refused::MAIN),
         &format!("{m}\n"),
     );
     put(
@@ -98,7 +98,7 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     );
     assert_eq!(refusal(&pool, &plain), None);
     // the take's standing refusal for the clone itself, asked first: a repair is refused too
-    l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
+    karo_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     let clone = refusal(&pool, &pick(&["T9"], true)).unwrap();
     assert!(matches!(clone, Refusal::Clone(_)));
     assert_eq!(clone.said(), "make builder-tree refuses every take until staging or origin/main moves: refused - file them (477 T133)");
@@ -142,7 +142,7 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     owe(&common);
-    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let read = karo_lane::lane_wake::Reading::new(common.clone());
     let pool = Pool {
         common: &common,
         held: &[],
@@ -174,7 +174,7 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     let git = |args: &[&str]| crate::testkit::git(&clone, args);
     std::fs::create_dir_all(&clone).unwrap();
     git(&["init", "-q"]);
-    l7r_os::testkit::tasks::put(
+    karo_os::testkit::tasks::put(
         &clone.join("specs/open/features/451-x"),
         "- [ ] T3 plain work\n- [ ] T5 the round arbiter's fix (ask:x-stuck).\n",
     );
@@ -223,7 +223,7 @@ fn a_light_pick_meets_the_light_count_alone() {
     let common = clone.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     crate::builder_queue::light::record(&common, 1);
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n");
+    karo_os::testkit::tasks::put(&clone.join("specs/open/features/451-x"), "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n");
     let held = [Tree {
         tree: clone.join(".worktrees/light1"),
         feature: "451".to_owned(),

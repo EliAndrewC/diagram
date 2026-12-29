@@ -506,7 +506,7 @@ fn reads(text: &str, name: &str) -> bool {
 fn substitute(text: &str, known: &[(String, String)]) -> String {
     let mut out = String::new();
     let mut pos = 0;
-    let mut room = l7r_text::room::Room::default();
+    let mut room = karo_text::room::Room::default();
     for (i, _) in text.match_indices('$') {
         if i < pos || text[..i].ends_with('\\') {
             continue;

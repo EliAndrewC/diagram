@@ -5,7 +5,7 @@
 
 use super::super::run;
 use super::{commit, handed_out, has, landed, nothing_done, pool, put};
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 const MAKE: &str = "make builder-done T=T01 F=9001 MSG='9001 T01: the work'";
 
@@ -40,11 +40,11 @@ fn a_hand_in_conflicting_in_the_makefile_prints_the_gate_script_s_own_form() {
     let t = tree.display();
     has(
         &said.stderr,
-        &format!("then run it again: cd {t} && MSG='9001 T01: the work' GUARD='the reason' L7R_GATE_STALE_OK=1 {}/scripts/gates/l7r-gate.sh land --hand-in T01 9001", root.display()),
+        &format!("then run it again: cd {t} && MSG='9001 T01: the work' GUARD='the reason' KARO_GATE_STALE_OK=1 {}/scripts/gates/karo-gate.sh land --hand-in T01 9001", root.display()),
     );
     has(
         &said.stderr,
-        &format!("make cannot parse the Makefile while its conflict's markers stand: edit it after {t}/scripts/hooks/l7r-guard.sh permit grant {t}/Makefile \"<why>\" (make guard-edit's own form)"),
+        &format!("make cannot parse the Makefile while its conflict's markers stand: edit it after {t}/scripts/hooks/karo-guard.sh permit grant {t}/Makefile \"<why>\" (make guard-edit's own form)"),
     );
     assert!(!said.stderr.contains(MAKE), "{}", said.stderr);
     // resolved and added, the markers gone: the resume runs as the script form said, and lands

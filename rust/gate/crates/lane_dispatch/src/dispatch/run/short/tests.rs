@@ -3,12 +3,12 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_task_base::testkit::OPEN_SPEC;
-use l7r_lane::lane_wake::take_unread_split;
-use l7r_lane::pool_hold::{self, designated::change, designated::Goal};
-use l7r_lane::tiers::{set, BUILDER_COUNT, RUN_DISPATCH};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_task_base::testkit::OPEN_SPEC;
+use karo_lane::lane_wake::take_unread_split;
+use karo_lane::pool_hold::{self, designated::change, designated::Goal};
+use karo_lane::tiers::{set, BUILDER_COUNT, RUN_DISPATCH};
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::handouts;
 use super::super::tests::{designate, moves_named, BY};
@@ -19,7 +19,7 @@ const NOW: &str = "2026-12-28T17:49:01Z";
 
 fn tasks(t: &Stand, lines: &[&str]) {
     let dir = "specs/open/features/451-x";
-    l7r_gate_core::ci::fixtures::tasks(t.path(), dir, lines);
+    karo_gate_core::ci::fixtures::tasks(t.path(), dir, lines);
     put(t.path(), &format!("{dir}/spec.md"), OPEN_SPEC);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);

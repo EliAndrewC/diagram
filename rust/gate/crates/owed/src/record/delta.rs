@@ -9,12 +9,12 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use l7r_text::data_dir;
+use karo_text::data_dir;
 
 use super::history::{touching, Touch};
 use super::modals::MODALS;
 use super::repo::{cat_blobs, git, git_show, universal, Fail};
-use l7r_maps_record::units::{Index, QUESTIONS, SOURCE_DIRS};
+use karo_maps_record::units::{Index, QUESTIONS, SOURCE_DIRS};
 
 // The revisions the families diff against, each asked once and only when needed: HEAD, and its merge base with origin/main.
 #[derive(Default)]
@@ -70,7 +70,7 @@ fn unchanged(path: &Path) -> Option<String> {
 // prints nothing, which would read as "nothing changed" and owe no check; owing everything instead would flood the checks.
 fn ran(root: &Path, args: &[&str]) -> Result<String, Fail> {
     let mut ask = std::process::Command::new("git");
-    let (ok, out, err) = l7r_os::spawn::output(ask.arg("-C").arg(root).args(args))
+    let (ok, out, err) = karo_os::spawn::output(ask.arg("-C").arg(root).args(args))
         .map_or((false, Vec::new(), b"git could not be run".to_vec()), |o| {
             (o.status.success(), o.stdout, o.stderr)
         });
@@ -230,12 +230,12 @@ impl Delta {
             .to_owned()
     }
 
-    // The merge base of HEAD with the branch work is compared with, "" where either is missing; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
+    // The merge base of HEAD with the branch work is compared with, "" where either is missing; at a hand-in, the base it names (`karo_gate_core::delta_base`).
     fn merge(&mut self) -> String {
         let root = &self.root;
         self.revs
             .merge
-            .get_or_insert_with(|| l7r_gate_core::delta_base::of(root))
+            .get_or_insert_with(|| karo_gate_core::delta_base::of(root))
             .clone()
     }
 
@@ -252,7 +252,7 @@ impl Delta {
         let merge = self.merge();
         if merge.is_empty()
             && self
-                .verify(l7r_gate_core::delta_base::against(&self.root))
+                .verify(karo_gate_core::delta_base::against(&self.root))
                 .is_empty()
         {
             return self.head();
@@ -371,7 +371,7 @@ impl Delta {
         let root = &self.root;
         let all = self
             .others
-            .get_or_insert_with(|| data_dir::named_lines(&l7r_base::untracked::lines(root)));
+            .get_or_insert_with(|| data_dir::named_lines(&karo_base::untracked::lines(root)));
         filtered(all, specs)
     }
 

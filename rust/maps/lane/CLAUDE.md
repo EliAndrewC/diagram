@@ -1,6 +1,6 @@
 # `rust/maps/lane` - what the map project runs beside the lane's builders
 
-The program `l7r-maps-lane`, started by the lines of `.settings/project/lane.toml`: the lane's runner asks `sweep`, its watchdog `idle`
+The program `karo-maps-lane`, started by the lines of `.settings/project/lane.toml`: the lane's runner asks `sweep`, its watchdog `idle`
 (`rust/gate/crates/lane_dispatch/src/project_work.rs`). Paths are under `src/`.
 
 | file | look here when |

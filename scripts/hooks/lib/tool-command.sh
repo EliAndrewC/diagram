@@ -4,7 +4,7 @@
 # Whoever adds a command, or a crate to one, changes this file; which build a call runs is `tool-source.sh`'s (`tools_which`), whose
 # `tools_builder_tree`, `tools_same` and `tools_same_kept` the last function here calls.
 
-# tools_paperwork <word>...: TOOLS_OWN, the crates (directories from the tree's root) an l7r-gate command line LIVES IN, where it is one of
+# tools_paperwork <word>...: TOOLS_OWN, the crates (directories from the tree's root) a karo-gate command line LIVES IN, where it is one of
 # the builder's paperwork commands; false for every other. The ruling names them (489 T65): `make decide`, `plan-delta`, `plan-verdict`,
 # `process-refs`, `task-time`, `task-withdraw` and `claims-triage` (`tiers` and `help` run unbuilt already, the Makefile's UNBUILT).
 # `plan`'s verbs carry the checks crate too, whose spec lint refuses beside them. Not here, so built as before: a landing's and a
@@ -23,15 +23,15 @@ tools_paperwork() {
 }
 
 # tools_crate_of <bin> <subcommand>: TOOLS_CRATE, the directory (from the tree's root) of the crate that runs <subcommand> - the
-# crate `rust/gate/src/lib.rs`'s `cli` hands it to; `l7r-rust` is the rustc crate's; an unnamed one, the binary's own `rust/gate/src`
+# crate `rust/gate/src/lib.rs`'s `cli` hands it to; `karo-rust` is the rustc crate's; an unnamed one, the binary's own `rust/gate/src`
 # - and TOOLS_ALSO, a crate the arm hands a function of its own besides (477 T74): `plan`'s lint is the checks crate's, `gm-review`'s
 # and `close-check`'s missing-claims reader the claims crate's, and the crates an area's program calls that its own does not build on
-# (S1819: `reviews` stood here as its one crate, so a tree that edited `review_owed` ran a kept build without the edit, as the same code). tests/hooks/test-l7r-gate.14.sh
+# (S1819: `reviews` stood here as its one crate, so a tree that edited `review_owed` ran a kept build without the edit, as the same code). tests/hooks/test-karo-gate.14.sh
 # holds this table to the programs' own sources
 tools_crate_of() {
   local c
   TOOLS_ALSO=
-  if [ "$1" = l7r-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
+  if [ "$1" = karo-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
   case $2 in
     plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/plan_procedure" ;;
     gm-review|close-check) TOOLS_ALSO=rust/gate/crates/claims ;;
@@ -109,8 +109,8 @@ tools_closure() {
 # tools_outside <tree>: TOOLS_OUTSIDE, the absolute paths of the files that the crates in TOOLS_PATHS (`tools_closure`, asked before) compile
 # in from outside every crate of theirs. THE ONE TABLE of them (S1845): the store's key, the compare of a command's paths and an area's
 # program read it; the launchers' own lists, written out so that no call sources this file for them, are held to it by
-# test-l7r-gate.13.sh, which also reads every `include_str!` of the real tree against it. WHY: l7r_gate_rustc took in `sccache.pin`
-# (S1527) and no list was told: the store refused 245 builds of l7r-gate and l7r-rust from 2026-12-25T21:21Z to 2026-12-26T04:54Z
+# test-karo-gate.13.sh, which also reads every `include_str!` of the real tree against it. WHY: karo_gate_rustc took in `sccache.pin`
+# (S1527) and no list was told: the store refused 245 builds of karo-gate and karo-rust from 2026-12-25T21:21Z to 2026-12-26T04:54Z
 # as `unkeyed`, so no tree was served one, and an edit of the pin alone left the binary there was running
 tools_outside() {
   local d
@@ -134,7 +134,7 @@ tools_command_paths() {
   local tree=$1 d crates=()
   tools_crate_of "$2" "$3"
   crates=("$TOOLS_CRATE" $TOOLS_ALSO)
-  if [ "$2" = l7r-gate ]; then
+  if [ "$2" = karo-gate ]; then
     crates+=(rust/gate/crates/cohort rust/gate/crates/claims)
     case $TOOLS_CRATE in */task|*/land) crates+=(rust/gate/crates/lane) ;; esac
     case $3 in push-*) crates+=(rust/gate/crates/checks) ;; esac
@@ -142,7 +142,7 @@ tools_command_paths() {
   tools_closure "$tree" "${crates[@]}"
   for d in "${TOOLS_PATHS[@]}"; do [ -e "$d/Cargo.toml" ] || return 1; done
   tools_outside "$tree"
-  [ "$2" = l7r-gate ] && TOOLS_PATHS+=("$tree/rust/gate/src" "$tree/rust/gate/Cargo.toml")
+  [ "$2" = karo-gate ] && TOOLS_PATHS+=("$tree/rust/gate/src" "$tree/rust/gate/Cargo.toml")
   TOOLS_PATHS+=("${TOOLS_OUTSIDE[@]}" "$tree/rust/Cargo.toml" "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml")
 }
 

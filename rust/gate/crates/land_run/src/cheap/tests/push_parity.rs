@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
+use karo_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 
 use super::super::super::tests::{fx, has, Fx, NOTE};
 use super::tasks;
@@ -45,13 +45,13 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
     let remake = format!("git -C {main} worktree add --detach {root}.new origin/main");
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     // with a coordinator's tree apart from it in the registry: still the main checkout, the common directory's parent
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: fx.dir.path().join("coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
+    karo_text::builder_pool::write(&fx.root.join(".git"), &[coordinator]).unwrap();
     let said = fx.land.unrelated_history().unwrap();
     has(&said, &remake);
     assert!(!said.contains(".clones/"), "{said}");
@@ -125,9 +125,9 @@ fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
             "could not read main's rewrite records: fatal: unread\n",
         ),
     ] {
-        let before = l7r_os::spawn::answering(None);
+        let before = karo_os::spawn::answering(None);
         let given = before.clone().unwrap();
-        l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+        karo_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
             let unread = cmd.get_program() == "git" && cmd.get_args().any(|a| a == sub);
             let fatal = || Output {
                 status: ExitStatus::from_raw(128 << 8),
@@ -137,7 +137,7 @@ fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
             unread.then(fatal).or_else(|| given(cmd, input))
         })));
         assert_eq!(fx.land.unrelated_history(), Err(says.to_owned()));
-        l7r_os::spawn::answering(before);
+        karo_os::spawn::answering(before);
     }
 }
 
@@ -148,7 +148,7 @@ fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
 #[test]
 fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_status_closes_it() {
     let fx = fx("parity-other");
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
     fx.in_delta("specs/open/features/450-y/notes.md", "y\n");
     let held = "T5 five  <- the active task (make task-start)\n";
     fx.answers
@@ -169,7 +169,7 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
     );
     drop(asked);
     // a feature the delta touches whose holding answer is clean holds nothing
-    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/450-w", &["T1 done"]);
+    karo_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/450-w", &["T1 done"]);
     fx.in_delta("specs/open/features/450-w/notes.md", "w\n");
     // a spec directory with no tasks.md asks nothing
     fx.in_delta("specs/open/features/450-z/notes.md", "z\n");
@@ -199,7 +199,7 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
 #[test]
 fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     let fx = fx("parity-pointer");
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "450 on main"]);
     git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
@@ -244,12 +244,12 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     assert_eq!(point("specs/777-gone"), Vec::<String>::new());
 }
 
-// A landing ruled ready beside the active task is told so to the push in `L7R_LAND_READY`, which exempts the landed feature's
+// A landing ruled ready beside the active task is told so to the push in `KARO_LAND_READY`, which exempts the landed feature's
 // hold alone: the first pass still asks every other feature, and refuses one that holds, as the push does.
 #[test]
 fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
     let fx = fx("parity-ready");
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
+    karo_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
     fx.in_delta("specs/open/features/450-y/notes.md", "y\n");
     fx.answers
         .holding_by
@@ -307,7 +307,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
     let other = line("o1", "glyph-check", "the well glyph of pool/a.svg");
     let start = "{\"feature\": \"449-x\", \"task\": \"T1\", \"utc\": \"2026-11-27T01:00:00Z\"}\n";
     put(&root, ".git/task-starts.jsonl", start);
-    let heading = l7r_records::ledger::MEASURED_HEADING;
+    let heading = karo_records::ledger::MEASURED_HEADING;
     put(
         &root,
         ".tooling/logs/review-ledger.md",
@@ -357,7 +357,7 @@ fn reviewed_plan(fx: &Fx) {
     let d = fx.root.join("specs/open/features/449-x");
     let plan = "# Plan\n\nThe fixture's plan.\n\n## T1 one\n\n- one decided\n\n## T2 two\n\n- two decided\n";
     plan_files(&d, plan);
-    let sha = l7r_base::sha256::hex(whole_plan(&d).as_bytes());
+    let sha = karo_base::sha256::hex(whole_plan(&d).as_bytes());
     let review = format!("{{\"plan_sha256\": \"{sha}\", \"decisions\": []}}");
     put(&fx.root, "review-in.json", &review);
     let src = fx
@@ -366,7 +366,7 @@ fn reviewed_plan(fx: &Fx) {
         .to_string_lossy()
         .into_owned();
     let words = ["record", "449", &src, "--as", "spec-fidelity"].map(str::to_owned);
-    let recorded = l7r_gate_plan::plan::cli(&words, &fx.root);
+    let recorded = karo_gate_plan::plan::cli(&words, &fx.root);
     has(&recorded.stdout, "CLEAR recorded");
     std::fs::remove_file(fx.root.join("review-in.json")).unwrap();
     fx.in_delta(

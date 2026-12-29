@@ -31,7 +31,7 @@ names, not `/diagram`, which may not carry the entry or the registry key you wer
 ## Read the BUNDLE you are given, and nothing under the repository (features 258, 250)
 
 Your dispatch names a bundle: a directory outside the repository (made by `make check-bundle`, usually
-under `/tmp/l7r-check/`) whose `MANIFEST.md` lists every file in it - copies of what you need, and beside
+under `/tmp/karo-check/`) whose `MANIFEST.md` lists every file in it - copies of what you need, and beside
 each its ORIGIN, the file in the repository it was copied from. **Read the MANIFEST once: it holds every copy INLINE, each under its origin, so one read is
 the whole of your input.** The variant index and any saved pages sit beside it as files to grep, never to read whole. Name a finding by its ORIGIN path: that is the file the session will edit.
 

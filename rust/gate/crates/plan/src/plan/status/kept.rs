@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::review_record::{earlier, path, KEYED};
+use karo_records::features::review_record::{earlier, path, KEYED};
 use serde_json::Value;
 
 use super::super::sections::{block_digest, blocks, digest, task_sections};
@@ -18,7 +18,7 @@ use super::text_of;
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree
 pub(in super::super) fn reviewed(dir: &Path) -> Option<String> {
     let read = || {
-        let own = l7r_base::held::read(&path(dir));
+        let own = karo_base::held::read(&path(dir));
         at_texts(own, || {
             let plan = super::super::once::text(&dir.join("plan.md"));
             [plan, super::super::once::plan_done(dir)]

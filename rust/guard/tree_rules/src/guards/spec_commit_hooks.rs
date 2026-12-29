@@ -24,14 +24,14 @@
 
 use std::path::Path;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::ask_git_private;
-use l7r_text::shape::{shlex, strip_heredocs};
-use l7r_text::spelled::{command_at, names, GIT_VALUED};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::ask_git_private;
+use karo_text::shape::{shlex, strip_heredocs};
+use karo_text::spelled::{command_at, names, GIT_VALUED};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -48,7 +48,7 @@ const TOKEN: &str = "SPEC_COMMIT_OK";
 const HELD: [(&str, &[&str]); 2] = [("spec-amend", &[]), ("spec-cycle", &[])];
 // The review ledger's folder, whose rows a `spec-cycle` commits by `make ledger-owed`; by git only with the escape, for rows
 // already written.
-const LEDGER: &str = l7r_records::ledger::folder::DIR;
+const LEDGER: &str = karo_records::ledger::folder::DIR;
 // One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Commit {
@@ -255,7 +255,7 @@ pub(crate) fn carried(c: &Commit) -> Vec<String> {
 // The name of the feature directory a path lies under, in either layout, or None.
 fn spec_dir(path: &str) -> Option<&str> {
     // a file of it, never a path naming the directory alone
-    let (name, file) = l7r_records::features::spec_dir::feature_of(path)?;
+    let (name, file) = karo_records::features::spec_dir::feature_of(path)?;
     (!file.is_empty()).then_some(name)
 }
 
@@ -304,10 +304,10 @@ fn dir_named(repo: &str, feature: &str) -> String {
         .into_iter()
         .next()
         .unwrap_or_else(|| repo.to_owned());
-    let found = l7r_records::features::spec_dir::matching(Path::new(&root), feature);
+    let found = karo_records::features::spec_dir::matching(Path::new(&root), feature);
     found.first().map_or_else(
         || format!("<the directory of feature {feature}>/"),
-        |d| format!("{}/", l7r_records::features::lookup::place_of(d).1),
+        |d| format!("{}/", karo_records::features::lookup::place_of(d).1),
     )
 }
 
@@ -447,7 +447,7 @@ git -C <clone> commit -m \"<feature>: ...\" -- <the directory of the feature>/\n
     let ledger = if agent == "spec-cycle"
         && bad
             .iter()
-            .any(|p| l7r_records::ledger::folder::is_ledger(p))
+            .any(|p| karo_records::ledger::folder::is_ledger(p))
     {
         format!(
             "Your ledger rows alone (another cycle's rows in the tree stay its own):\n  \

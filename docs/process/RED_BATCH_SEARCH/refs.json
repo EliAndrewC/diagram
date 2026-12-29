@@ -306,7 +306,7 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/output.txt",
-      "name": "tests/hooks/test-l7r-gate.6.sh"
+      "name": "tests/hooks/test-karo-gate.6.sh"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/output.txt",

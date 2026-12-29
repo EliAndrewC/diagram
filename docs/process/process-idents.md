@@ -1,7 +1,7 @@
 # Process idents: naming a process decision and citing it
 
 Load this file when: you write or change a setting, a check, a checklist or an agent file that a process decision governs; you
-write an ident's directory under `docs/process/`; or `l7r-gate check process-idents` or `make process-owed` names something.
+write an ident's directory under `docs/process/`; or `karo-gate check process-idents` or `make process-owed` names something.
 
 Feature 479 (spec FR-007 to FR-012, FR-018, FR-019; plan D8 to D12, D16). A process decision is a choice about how the project's
 work is done - how many builders run at once, when a review is asked, what a check refuses, how a map is drawn - as distinct from

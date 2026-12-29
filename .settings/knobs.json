@@ -348,21 +348,21 @@
   "build-wide": {
     "takes": "count",
     "default": "2",
-    "sets": "the wide build slots at the full memory limit, the builds of more than one crate that run in counted slots, 99 at most: a build that starts afterwards reads it, from the file make tiers lays beside the compiler places; a lowered memory limit still scales it, and L7R_BUILD_SLOTS in a build's own environment stands over it",
+    "sets": "the wide build slots at the full memory limit, the builds of more than one crate that run in counted slots, 99 at most: a build that starts afterwards reads it, from the file make tiers lays beside the compiler places; a lowered memory limit still scales it, and KARO_BUILD_SLOTS in a build's own environment stands over it",
     "why": "Two cargos fill the cores and a third adds memory and no throughput (docs/process/COMPILER_PLACES_SHARED/).",
     "place": "never moved: two were measured to fill the cores; the compiler places are what is tuned"
   },
   "critical-places": {
     "takes": "whole",
     "default": "2",
-    "sets": "how many of the compiler places only a build on the critical path takes, 99 at most and never the last place: read as build-wide is, L7R_BUILD_TOKENS_RESERVED over it",
+    "sets": "how many of the compiler places only a build on the critical path takes, 99 at most and never the last place: read as build-wide is, KARO_BUILD_TOKENS_RESERVED over it",
     "why": "UNRESEARCHED: a reserve of two, to be moved on the waits of the correctness tier's and the lane's builds.",
     "place": "general"
   },
   "short-places": {
     "takes": "whole",
     "default": "2",
-    "sets": "how many of the compiler places past the critical ones only a build of one crate, or a critical one, takes, 99 at most: read as build-wide is, L7R_BUILD_TOKENS_EXPRESS over it",
+    "sets": "how many of the compiler places past the critical ones only a build of one crate, or a critical one, takes, 99 at most: read as build-wide is, KARO_BUILD_TOKENS_EXPRESS over it",
     "why": "Measured by a replay of 12 hours: such builds wait 509 minutes at one, 64 at two and 2 at three, each place one fewer for the long builds (docs/process/audits/build-slot/part-4.md).",
     "place": "never moved: it was set from a replay of twelve hours of builds, and moves only on another"
   },
@@ -376,7 +376,7 @@
   "builds-outside-at": {
     "takes": "folder",
     "default": "/ext/builds",
-    "sets": "the external drive's folder in the container, a folder for each tree in it and the marker .l7r-drive-present beside them",
+    "sets": "the external drive's folder in the container, a folder for each tree in it and the marker .karo-drive-present beside them",
     "why": "Where the host mounts it (2026-12-28).",
     "place": "never moved: it says where the drive is, and no figure judges it"
   },
@@ -439,7 +439,7 @@
   "mem-margin-gib": {
     "takes": "number",
     "default": "0",
-    "sets": "the GiB of memory in use over which make sampler-report counts a sample as over its margin; 0 is the memory limit less its headroom, and L7R_MEM_MARGIN_GIB on the command stands over it",
+    "sets": "the GiB of memory in use over which make sampler-report counts a sample as over its margin; 0 is the memory limit less its headroom, and KARO_MEM_MARGIN_GIB on the command stands over it",
     "why": "0, since the margin follows the limit as the limit moves.",
     "place": "never moved: at 0 it follows the memory limit by itself, and it only counts samples for a report"
   },

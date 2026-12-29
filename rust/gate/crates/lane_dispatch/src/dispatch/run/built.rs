@@ -10,8 +10,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_lane::pool_hold::run::Run;
-use l7r_queue::builder_queue::policy::{run::open, Source};
+use karo_lane::pool_hold::run::Run;
+use karo_queue::builder_queue::policy::{run::open, Source};
 use serde_json::{json, Value};
 
 use super::{said_once, WHY};
@@ -41,7 +41,7 @@ fn asked(common: &Path, clone: &Path, run: &Run, moved: bool) -> Vec<(String, St
 // or a tree stands free.
 #[must_use]
 pub fn said(common: &Path, now: &str, moved: bool) -> Vec<Value> {
-    let Some(run) = l7r_lane::pool_hold::run::read(common) else {
+    let Some(run) = karo_lane::pool_hold::run::read(common) else {
         return Vec::new();
     };
     let told = said_once::told(common, &run, BUILT);
@@ -50,7 +50,7 @@ pub fn said(common: &Path, now: &str, moved: bool) -> Vec<Value> {
         Some(_) => "the designated",
         None => "the run list's",
     };
-    let staged = l7r_os::work_base::tiered(common);
+    let staged = karo_os::work_base::tiered(common);
     let mut specs = BTreeMap::new();
     let mut made = Vec::new();
     for (key, task) in asked(common, &tree, &run, moved) {
@@ -58,7 +58,7 @@ pub fn said(common: &Path, now: &str, moved: bool) -> Vec<Value> {
         if told.contains(&name) {
             continue;
         }
-        let built = l7r_gate_task_brief::builder_brief::offered::built(
+        let built = karo_gate_task_brief::builder_brief::offered::built(
             &tree,
             common,
             &key,

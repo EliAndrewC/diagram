@@ -1,5 +1,5 @@
-// THE LANE'S HOLD, ITS VERBS: `l7r-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and `l7r-gate lane release` behind
-// `make lane-release`. The hold itself - its file `l7r-lane/hold.json`, its reader and why it exists - is `l7r_lane::lane_hold`, which the
+// THE LANE'S HOLD, ITS VERBS: `karo-gate lane hold` behind `make lane-hold REASON="<two words or more>"` and `karo-gate lane release` behind
+// `make lane-release`. The hold itself - its file `karo-lane/hold.json`, its reader and why it exists - is `karo_lane::lane_hold`, which the
 // pool-idle Stop guard reads too. Here are its two writers, each a line of the lane's log (`hold`, `release`; never with a `batch` field,
 // which would file the line under a batch), and the lines the other verbs say of a standing hold.
 //
@@ -37,13 +37,13 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_hold::{self, Hold};
+use karo_gate_core::Reply;
+use karo_lane::lane_hold::{self, Hold};
 use serde_json::json;
 
 use crate::locks;
 use crate::log::{self, Batch};
-pub(crate) use l7r_gate_lane_base::hold::{alone, now, standing, status_line};
+pub(crate) use karo_gate_lane_base::hold::{alone, now, standing, status_line};
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -90,7 +90,7 @@ pub fn hold_as(
     wait_s: f64,
 ) -> Reply {
     let reason = reason.unwrap_or_default().trim();
-    if !l7r_base::escape::enough(reason) {
+    if !karo_base::escape::enough(reason) {
         return reply(
             String::new(),
             "lane: a hold states why - make lane-hold REASON=\"<why the lane is held, two words or more>\"\n".to_owned(),
@@ -112,7 +112,7 @@ pub fn hold_as(
         .filter(|w| !w.is_empty())
         .map_or_else(|| tree_of(cwd), str::to_owned);
     let h = Hold {
-        utc: l7r_gate_core::record::repo::utc_now(),
+        utc: karo_gate_core::record::repo::utc_now(),
         reason: reason.to_owned(),
         who,
         wind_down,
@@ -164,7 +164,7 @@ pub fn release(common: &Path, start: &dyn Fn() -> Reply) -> Reply {
     let Some(h) = standing(common) else {
         return reply("lane: no hold stands\n".to_owned(), String::new(), 0);
     };
-    let at = l7r_gate_core::record::repo::utc_now();
+    let at = karo_gate_core::record::repo::utc_now();
     let gone = lane_hold::remove(common).and_then(|_| {
         log::append(
             common,
@@ -202,7 +202,7 @@ pub struct Hand<'a> {
     pub placed: RefCell<Option<Hold>>,
 }
 
-impl l7r_gate_land_run::HandHold for Hand<'_> {
+impl karo_gate_land_run::HandHold for Hand<'_> {
     fn place(&self, reason: &str) {
         let Some(common) = &self.common else {
             return;
@@ -243,7 +243,7 @@ impl l7r_gate_land_run::HandHold for Hand<'_> {
             return;
         };
         match standing(common) {
-            Some(h) if h.reason.starts_with(l7r_gate_land_run::HAND_HOLD) && h.who == tree_of(&self.cwd) => {
+            Some(h) if h.reason.starts_with(karo_gate_land_run::HAND_HOLD) && h.who == tree_of(&self.cwd) => {
                 let r = release(common, self.start);
                 (self.say)(&(r.stdout + &r.stderr));
             }
@@ -268,7 +268,7 @@ impl l7r_gate_land_run::HandHold for Hand<'_> {
             common,
             Some(repair),
             Some(reason),
-            &l7r_gate_core::record::repo::utc_now(),
+            &karo_gate_core::record::repo::utc_now(),
         )
     }
 }

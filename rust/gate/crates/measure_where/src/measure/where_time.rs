@@ -18,10 +18,10 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::args::{given_root, parse_with, Spec};
-use l7r_gate_core::record::py_lines;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::dumps;
+use karo_gate_core::record::args::{given_root, parse_with, Spec};
+use karo_gate_core::record::py_lines;
+use karo_text::py_text::strip;
+use karo_text::pyjson::dumps;
 use serde_json::Value;
 
 use super::events::{
@@ -210,7 +210,7 @@ pub fn transcript_inputs(
             let Ok(bytes) = std::fs::read(&path) else {
                 continue;
             };
-            let text = l7r_event_log::guards::event_log_hooks::read::universal(
+            let text = karo_event_log::guards::event_log_hooks::read::universal(
                 &String::from_utf8_lossy(&bytes),
             );
             for line in text
@@ -596,7 +596,7 @@ fn starts(root: &Path, name: &str, since: &str) -> Result<Vec<(f64, String)>, Ra
     let common = strip(&common);
     let path = Path::new(if common.is_empty() { "." } else { common }).join("task-starts.jsonl");
     // a start that `make task-unstart` took back is no start
-    let text = l7r_records::features::marks::live_starts(&super::events::text_if_file(&path)?);
+    let text = karo_records::features::marks::live_starts(&super::events::text_if_file(&path)?);
     let mut out: Vec<(f64, String)> = Vec::new();
     let mut last_before: Option<(f64, String)> = None;
     for x in py_lines(&text).into_iter().filter(|x| !strip(x).is_empty()) {
@@ -659,7 +659,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
         Ok(Err(missing)) => reply(String::new(), format!("{missing}\n"), 2),
         Err(why) => reply(
             String::new(),
-            format!("Traceback (most recent call last):\n  l7r-gate measure where-time\n{why}\n"),
+            format!("Traceback (most recent call last):\n  karo-gate measure where-time\n{why}\n"),
             1,
         ),
     }
@@ -668,7 +668,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate measure where-time [--since SINCE] [--until UNTIL] [--root ROOT] [--by-tick] feature\nl7r-gate measure where-time: error: {why}\n"),
+        format!("usage: karo-gate measure where-time [--since SINCE] [--until UNTIL] [--root ROOT] [--by-tick] feature\nkaro-gate measure where-time: error: {why}\n"),
         2,
     )
 }
@@ -711,7 +711,7 @@ fn booked(
     } else {
         ts(until)?
     };
-    let makefile = l7r_text::makefile::text(root).unwrap_or_default();
+    let makefile = karo_text::makefile::text(root).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     // an agent's tokens inside the window; a `since` the reader cannot read cuts nothing below
     let lo = if since.is_empty() {
@@ -790,7 +790,7 @@ fn run(
         args.extend(super::events::ticked_in(&root, &name));
         let args: Vec<&str> = args.iter().map(String::as_str).collect();
         // a task that is a file of its own is ticked by its file's move, read as its line's
-        let log_p = l7r_records::features::task_diff::as_lines(&git(&root, &args)?);
+        let log_p = karo_records::features::task_diff::as_lines(&git(&root, &args)?);
         let t0 = if since.is_empty() {
             let mut first: Option<f64> = None;
             for e in &events {

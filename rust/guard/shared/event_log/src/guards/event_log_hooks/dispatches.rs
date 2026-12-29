@@ -67,11 +67,11 @@ pub(super) fn record(events: &Path, payload: &Value, t: &str) {
         .and_then(|(aid, task)| Some((task_file(events, &sid, &aid)?, task)))
     {
         let _ = file.parent().map(std::fs::create_dir_all);
-        let _ = l7r_os::file_swap::put(&file, format!("{task}\n").as_bytes());
+        let _ = karo_os::file_swap::put(&file, format!("{task}\n").as_bytes());
     }
     if let Some((file, tree)) = briefed(events, payload) {
         let _ = file.parent().map(std::fs::create_dir_all);
-        let _ = l7r_os::file_swap::put(&file, format!("{tree}\n").as_bytes());
+        let _ = karo_os::file_swap::put(&file, format!("{tree}\n").as_bytes());
     }
 }
 
@@ -193,7 +193,7 @@ pub(super) fn briefs_at_start(events: &Path, payload: &Value, now: &str) -> Vec<
     let Some(file) = path(events, &text_of(payload.get("session_id"))) else {
         return Vec::new();
     };
-    let Some(at) = l7r_os::iso::parse(now) else {
+    let Some(at) = karo_os::iso::parse(now) else {
         return Vec::new();
     };
     let rows = tail(&file);
@@ -221,7 +221,7 @@ pub(super) fn briefs_at_start(events: &Path, payload: &Value, now: &str) -> Vec<
         .filter(|r| !returned(r) && !done.contains(&text_of(r.get("id"))))
         .filter(|r| compatible(&text_of(r.get("type")), &started))
         .filter(|r| {
-            l7r_os::iso::parse(&text_of(r.get("t"))).is_some_and(|t| t <= at && at - t <= WINDOW_S)
+            karo_os::iso::parse(&text_of(r.get("t"))).is_some_and(|t| t <= at && at - t <= WINDOW_S)
         })
         .map(|r| text_of(r.get("brief")))
         .collect()

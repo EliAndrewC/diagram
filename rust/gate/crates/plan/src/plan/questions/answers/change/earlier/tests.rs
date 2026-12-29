@@ -1,7 +1,7 @@
 // What `make plan-section` shows of the earlier attempts at a task's rule.
 
-use l7r_gate_core::ci::fixtures::{plan_files, put, task_files};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{plan_files, put, task_files};
+use karo_os::tempdir::TempDir;
 
 use super::super::super::super::super::show::show;
 use super::super::tests::{block, WHOLE};

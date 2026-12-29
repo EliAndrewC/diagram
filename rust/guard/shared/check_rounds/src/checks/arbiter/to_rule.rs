@@ -5,8 +5,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
-use l7r_records::features::tasks::{all_ticked, TextsAt};
-use l7r_text::names::{LANE_DIR, LANE_LOG, STAGING};
+use karo_records::features::tasks::{all_ticked, TextsAt};
+use karo_text::names::{LANE_DIR, LANE_LOG, STAGING};
 
 use super::{ask_number, common_dir, owed, plan_tree, record_round, task_id, text, Env, Queues};
 use super::{PLAN_ROUND, TASK};
@@ -87,7 +87,7 @@ fn passed(root: &Path, trigger: &str) -> bool {
     let common = common_dir(root);
     let log = common.join(LANE_DIR).join(LANE_LOG);
     // the log runs to tens of megabytes and a dozen of its lines name a stuck change
-    let log = l7r_base::kept_file::text_kept(&log, &common, &["\"stuck\""]);
+    let log = karo_base::kept_file::text_kept(&log, &common, &["\"stuck\""]);
     let stuck = log
         .lines()
         .rev()
@@ -96,7 +96,7 @@ fn passed(root: &Path, trigger: &str) -> bool {
         .find(|v| text(v, "trigger") == trigger && !text(v, "stuck").is_empty());
     stuck.is_some_and(|v| {
         let args = ["merge-base", "--is-ancestor", text(&v, "stuck"), DEVELOP];
-        l7r_os::tool::ask(root, "git", &args, "").ok()
+        karo_os::tool::ask(root, "git", &args, "").ok()
     })
 }
 

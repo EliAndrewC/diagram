@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::{self, Tree};
+use karo_text::builder_pool::{self, Tree};
 
 use crate::run_held;
 
@@ -12,7 +12,7 @@ use crate::run_held;
 // still reaches its closing half: it is read where the new one is not written, and only if it names this feature's task (`483
 // T02`), so that another feature's same-numbered handoff never does.
 pub(super) fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf {
-    let dir = common.join("l7r-handoffs");
+    let dir = common.join("karo-handoffs");
     let tasks = bundle.join("-");
     let keyed = dir.join(format!("{key}-{tasks}-build.md"));
     let legacy = dir.join(format!("{tasks}-build.md"));
@@ -34,7 +34,7 @@ pub(super) fn handoff_of(common: &Path, key: &str, bundle: &[String]) -> PathBuf
 // landing.
 pub(super) fn sources_of(common: &Path, key: &str, bundle: &[String]) -> Option<PathBuf> {
     let notes = common
-        .join("l7r-handoffs")
+        .join("karo-handoffs")
         .join(format!("{key}-{}-sources.md", bundle.join("-")));
     notes.is_file().then_some(notes)
 }
@@ -47,7 +47,7 @@ pub(super) fn notes(common: &Path, key: &str, tasks: &[String], said: &str) -> S
     let named: Vec<String> = tasks
         .iter()
         .map(|t| t.split_once(':').unwrap_or((key, t)))
-        .map(|(f, t)| common.join(format!("l7r-handoffs/{f}-{t}-notes.md")))
+        .map(|(f, t)| common.join(format!("karo-handoffs/{f}-{t}-notes.md")))
         .filter(|p| p.is_file())
         .map(|p| p.display().to_string())
         .filter(|p| !said.contains(p))
@@ -66,12 +66,12 @@ pub(super) fn notes(common: &Path, key: &str, tasks: &[String], said: &str) -> S
 pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree> {
     let ours = |t: &Tree| t.feature == key && tasks.iter().any(|x| t.tasks.contains(x));
     let held = builder_pool::read(common).into_iter().find(ours)?;
-    let since = l7r_os::iso::parse(&held.since)?;
+    let since = karo_os::iso::parse(&held.since)?;
     let tree = held.tree.display().to_string();
-    let briefed = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""])
+    let briefed = karo_lane::lane_log::kept::pool_lines(common, &["\"brief\""])
         .iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
-        .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))
+        .filter_map(|l| l["utc"].as_str().and_then(karo_os::iso::parse))
         .any(|at| at >= since);
     briefed.then_some(held)
 }
@@ -100,7 +100,7 @@ pub(super) fn go_on(common: &Path, held: &Tree) -> String {
 
 // The handoffs the builders of the hold `held` left since it was taken, newest first ([`run_held::handoffs::written`]).
 fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
-    let since = l7r_os::iso::parse(&held.since).unwrap_or(f64::MAX);
+    let since = karo_os::iso::parse(&held.since).unwrap_or(f64::MAX);
     let mut found = run_held::handoffs::written(common, held, since);
     found.sort_by(|a, b| b.0.total_cmp(&a.0));
     found.into_iter().map(|(_, p)| p).collect()

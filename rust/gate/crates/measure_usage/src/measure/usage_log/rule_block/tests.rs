@@ -1,6 +1,6 @@
 // What a finished task's line says of the six questions on a process change.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::tests::{brief_at, homes, logged, put, tasks, turn_at, NOW};
@@ -13,7 +13,7 @@ use super::super::{after::sweep, finished};
 fn a_task_s_line_says_what_the_six_questions_took() {
     let dir = TempDir::new("usage-log-block");
     let (homes, common) = (homes(&dir), dir.join("git"));
-    let at = |p: &str| dir.join(".claude/projects/-diagram--worktrees-b2").join(p);
+    let at = |p: &str| dir.join(".claude/projects/-karo--worktrees-b2").join(p);
     let block = "### T86 Questions: Process change, any work (x)\n";
     let half = format!("{block}# {}", "x".repeat(block.len() - 2));
     let bash = |c: &str| json!({"command": c});

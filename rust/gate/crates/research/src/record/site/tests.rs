@@ -13,7 +13,7 @@ use super::{
 };
 use crate::fixture::{put, tree};
 use crate::record::questions::QUESTIONS;
-use l7r_base::sha256;
+use karo_base::sha256;
 
 fn edit(root: &Path, e: &[Value]) {
     let rel = e[0]

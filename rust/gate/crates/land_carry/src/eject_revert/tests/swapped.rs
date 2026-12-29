@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::{eject, swapped::laid};
 use super::{events, parent, reverted, seam, unseam, World, NOW};
@@ -131,7 +131,7 @@ fn a_tick_that_comes_with_the_move_is_taken_back_with_the_work() {
 #[test]
 fn a_commit_is_not_laid_beside_a_move_in_its_feature_or_one_it_does_not_merge_with() {
     // on the real git: the repository in memory merges a file and a folder of one name
-    let w = World::of(l7r_gate_land_base::testkit::repo("eject-not-laid"), &[]);
+    let w = World::of(karo_gate_land_base::testkit::repo("eject-not-laid"), &[]);
     let old = w.staging();
     let made = |files: &[(&str, &str)]| {
         git(&w.tree, &["checkout", "-q", "--detach", &old]);

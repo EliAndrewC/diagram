@@ -1,7 +1,7 @@
 // Promotion idle: the clock starts at the later of the last batch's end and the oldest change's arrival, a batch in test is never
 // idle, the line names what the runner does, and what is held on purpose is no freeze.
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::live::{found, repair, staged};
@@ -23,7 +23,7 @@ fn line(utc: &str, event: &str, more: &Value) -> Value {
 }
 
 fn t(utc: &str) -> f64 {
-    l7r_os::iso::parse(&format!("2026-12-24T{utc}Z")).unwrap()
+    karo_os::iso::parse(&format!("2026-12-24T{utc}Z")).unwrap()
 }
 
 fn change(since: f64) -> Staged {
@@ -376,7 +376,7 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
             .args(["-c", "user.name=t", "-c", "user.email=t@t"])
             .args(args)
             .env("GIT_COMMITTER_DATE", format!("@{at} +0000"));
-        let out = l7r_gate_core::spawn::output(&mut git).unwrap();
+        let out = karo_gate_core::spawn::output(&mut git).unwrap();
         assert!(out.status.success(), "{args:?}");
         String::from_utf8(out.stdout).unwrap().trim().to_owned()
     };
@@ -410,22 +410,22 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
     assert!(f.line.contains("no runner is alive, the last line none"));
     // a dead runner and the promotion it leaves standing are said under designated work as without it
-    let d = l7r_lane::pool_hold::designated::Designated {
+    let d = karo_lane::pool_hold::designated::Designated {
         names: vec!["530".to_owned()],
         ..Default::default()
     };
-    l7r_lane::pool_hold::designated::change(&common, |was| *was = Some(d)).unwrap();
+    karo_lane::pool_hold::designated::change(&common, |was| *was = Some(d)).unwrap();
     assert_eq!(found(&common, 2000.0 + IDLE_S, &B), Some(f));
     // held short of `one` for a repair
     let waits = json!({"tier": "check", "change": one, "on": base, "repair": "r9", "cut": base});
     crate::log::append(&common, "1970-01-01T00:20:00Z", "waits", &waits).unwrap();
-    let hold = l7r_lane::lane_hold::Hold {
+    let hold = karo_lane::lane_hold::Hold {
         utc: "1970-01-01T00:00:00Z".to_owned(),
         reason: "a talk".to_owned(),
         who: "the GM".to_owned(),
         wind_down: false,
     };
-    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    karo_lane::lane_hold::write(&common, &hold).unwrap();
     let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
     assert!(f.line.contains("by the GM: a talk"), "{}", f.line);
     // the tier ran under the hold, which therefore held validation alone: its dead runner is a freeze
@@ -443,13 +443,17 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     // a builder at work in the tree that holds it
     let tree = dir.path().join("b9");
     let pool = json!({"trees": [{"tree": tree, "feature": "main", "tasks": ["r9"], "since": "2026-12-07T14:06:00Z"}]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
     assert_eq!(repair(&common, "r9"), Repair::Worked);
     // briefed there on something else: the repair waits for that builder
     let log = |of: &str| {
         // just briefed, so its builder may still be starting
-        let brief = json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "brief", "tree": tree, "detail": "main r9", "repair": of});
-        std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{brief}\n")).unwrap();
+        let brief = json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "brief", "tree": tree, "detail": "main r9", "repair": of});
+        std::fs::write(
+            common.join(karo_text::names::POOL_LOG),
+            format!("{brief}\n"),
+        )
+        .unwrap();
     };
     log("");
     let why = format!(
@@ -461,7 +465,7 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     assert_eq!(repair(&common, "r9"), Repair::Worked);
     // a task that holds the snapshots, a standalone one and a feature's
     let pool = json!({"trees": [{"tree": tree, "feature": "527", "tasks": ["T14"], "since": "2026-12-07T14:06:00Z"}]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
+    std::fs::write(common.join(karo_text::builder_pool::FILE), pool.to_string()).unwrap();
     assert_eq!(repair(&common, "task 527 T14"), Repair::Worked);
     assert!(matches!(repair(&common, "task S9"), Repair::Unworked(_)));
 }

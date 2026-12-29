@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, task_files, tick};
-use l7r_records::features::archive::{plan_parts, MD_BOUND};
+use karo_gate_core::ci::fixtures::{git, put, task_files, tick};
+use karo_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::super::plan;
 use super::{clear, commit, filed, handed_at_head, handed_out, landed, pool, world, DONE};
@@ -213,7 +213,7 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
     let (_dir, root, tree) = pool("hand-in-stub-place");
     filed(&root, "the plan", &["T01 one"], &[(PLAN, "# Plan\n\n")]);
     handed_out(&root, &tree);
-    let stub = l7r_gate_plan::plan::template::stubs("T01")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T01")[1].clone();
     commit(
         &root,
         "T01's stub filed",
@@ -247,9 +247,9 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
 // changed, with the part this empties. The stub of a task still open stands, and the archived section is untouched.
 #[test]
 fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhile() {
-    use l7r_records::features::archive::plan_parts::{END, MARK};
+    use karo_records::features::archive::plan_parts::{END, MARK};
     let (_dir, root) = world::repo("hand-in-stub-back");
-    let stub = |t: &str| l7r_gate_plan::plan::template::stubs(t)[1].clone();
+    let stub = |t: &str| karo_gate_plan::plan::template::stubs(t)[1].clone();
     let head = "# Plan\n\n## Task sections\n\n";
     let dirs = ["specs/open/features/9001-x", "specs/open/features/9002-y"];
     let commit_all = |subject: &str, files: &[(&str, &str)]| {

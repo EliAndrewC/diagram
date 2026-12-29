@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
@@ -141,21 +141,21 @@ fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_n
     assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
     // the drop: refused while its runner holds its lock, then it goes
     e.reason = "the test is done".to_owned();
-    let lock_dir = common_of(&root).join("l7r-lane");
+    let lock_dir = common_of(&root).join("karo-lane");
     std::fs::create_dir_all(&lock_dir).unwrap();
     let lock = std::fs::File::create(lock_dir.join("check.lock")).unwrap();
-    assert!(l7r_os::tool::flock(&lock, "-n"));
+    assert!(karo_os::tool::flock(&lock, "-n"));
     let while_held = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(while_held.code, 2);
     assert!(while_held.stderr.contains("is the correctness tier's tree and the correctness tier's runner lives - make lane-stop TIER=check first"), "{}", while_held.stderr);
-    let _ = l7r_os::tool::flock(&lock, "-u");
+    let _ = karo_os::tool::flock(&lock, "-u");
     // its supervisor's lock held with the runner's free: a restart within its grace, refused as a living runner is
     let sup = std::fs::File::create(lock_dir.join("supervise-check.lock")).unwrap();
-    assert!(l7r_os::tool::flock(&sup, "-n"));
+    assert!(karo_os::tool::flock(&sup, "-n"));
     let restarting = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(restarting.code, 2);
     assert!(restarting.stderr.contains("is the correctness tier's tree and the correctness tier's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=check first"), "{}", restarting.stderr);
-    let _ = l7r_os::tool::flock(&sup, "-u");
+    let _ = karo_os::tool::flock(&sup, "-u");
     let dropped = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(dropped.code, 0, "{}", dropped.stderr);
     assert!(!registry(&root).contains("\"check\""));
@@ -242,10 +242,10 @@ fn the_tier_s_second_tree_stands_beside_the_first_and_is_nobody_else_s() {
     assert_eq!((again.code, again.stderr.as_str()), (0, ""));
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), next);
     assert!(pool_of(&root).is_empty());
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(&root).join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let held = std::fs::File::create(lane.join("check.lock")).unwrap();
-    assert!(l7r_os::tool::flock(&held, "-n"));
+    assert!(karo_os::tool::flock(&held, "-n"));
     let mut e = env(&dir);
     e.reason = "the test's own drop".to_owned();
     let kept = run(&words(&["drop", second.stdout.trim()]), &root, &e);

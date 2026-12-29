@@ -6,7 +6,7 @@ use super::{module_dirs, named, places, source};
 
 #[test]
 fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.files_held.
     for held in [
         "/Makefile",
@@ -35,9 +35,9 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/rust/guard/builders/src/lib.rs",
         "/rust/guard/questions/Cargo.toml",
         "/rust/guard/tree_rules/Cargo.toml",
-        "/scripts/hooks/l7r-guard.sh",
-        "/scripts/hooks/l7r-hook",
-        "/scripts/hooks/l7r-kept.sh",
+        "/scripts/hooks/karo-guard.sh",
+        "/scripts/hooks/karo-hook",
+        "/scripts/hooks/karo-kept.sh",
         "/rust/guard/src/tests/a b.rs",
     ] {
         assert!(named(held), "{held}");
@@ -73,8 +73,8 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
 // Catches the project's own guards edited with no reason stated, whichever folder its names give for them.
 #[test]
 fn the_projects_own_guards_are_held_as_the_tools_are() {
-    l7r_project::testkit::shop();
-    let own = l7r_project::here().folder("guards").unwrap();
+    karo_project::testkit::shop();
+    let own = karo_project::here().folder("guards").unwrap();
     assert!(places().contains(&own));
     assert_eq!(module_dirs().last().unwrap(), &format!("{own}/src/guards/"));
     for (rest, held) in [
@@ -86,7 +86,7 @@ fn the_projects_own_guards_are_held_as_the_tools_are() {
         assert_eq!(named(&format!("/{own}/{rest}")), held, "{rest}");
     }
     // and the libraries they judge by
-    let libraries = l7r_project::here().list("guard-libraries");
+    let libraries = karo_project::here().list("guard-libraries");
     assert!(!libraries.is_empty());
     for library in libraries {
         assert!(places().contains(&library), "{library}");

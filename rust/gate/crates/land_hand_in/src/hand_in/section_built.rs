@@ -11,10 +11,10 @@
 // - a task already ticked, the section decided again for a repair.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tick::tick;
-use l7r_queue::builder_queue::policy::{completes, on_main};
-use l7r_text::names::{own, STANDALONE};
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tick::tick;
+use karo_queue::builder_queue::policy::{completes, on_main};
+use karo_text::names::{own, STANDALONE};
 
 use super::{fixup, integrate, staged};
 
@@ -27,7 +27,7 @@ pub fn named(f: &mut Found) {
         return;
     }
     // the open tasks' files are listed once for all it asks: nothing here writes
-    let built = l7r_base::held::held(|| built_in(f));
+    let built = karo_base::held::held(|| built_in(f));
     f.builds(&built);
 }
 
@@ -41,7 +41,7 @@ fn may_build(f: &Found) -> bool {
     }
     let ids: Vec<&str> = owned.iter().map(|(_, id)| *id).collect();
     tick::spec_dir(f.tree(), STANDALONE)
-        .is_some_and(|home| l7r_gate_plan::plan::standalone_builds(&home, &ids))
+        .is_some_and(|home| karo_gate_plan::plan::standalone_builds(&home, &ids))
 }
 
 // The tasks the sections of the tasks of `f` name as built inside them and still open, each with its host.
@@ -52,10 +52,10 @@ fn built_in(f: &Found) -> Vec<(String, String)> {
         let Some(dir) = tick::spec_dir(f.tree(), feature) else {
             continue;
         };
-        let tasks = l7r_records::features::tasks::all_text(&dir).unwrap_or_default();
+        let tasks = karo_records::features::tasks::all_text(&dir).unwrap_or_default();
         let other = Some(feature).filter(|k| *k != f.feature());
-        for task in l7r_gate_plan::plan::builds(&dir, id) {
-            if !l7r_records::features::tasks::archived(&tasks, &task) {
+        for task in karo_gate_plan::plan::builds(&dir, id) {
+            if !karo_records::features::tasks::archived(&tasks, &task) {
                 built.push((on_main::written(other, &task), host.clone()));
             }
         }

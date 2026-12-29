@@ -2,7 +2,7 @@
 // superseded batch's fix-up ([`Found::kept_for_carry`]). Each writes a `done` line with the entry it answers, releases the tree and
 // ends the tasks' starts; only the last keeps a done ref.
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use serde_json::json;
 
 use super::{builder_tree, Env, Found, REFS};
@@ -97,7 +97,7 @@ impl Found {
             (self.doors.release_merge)(p, tree, (a.tasks, a.feature), env)
         });
         self.timed("marks", || {
-            l7r_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks)
+            karo_records::features::marks::end_in(&p.common, tree, a.feature, a.tasks)
         });
         freed.stdout = format!(
             "builder-done: {} committed as {} (\"{}\"), {said}\n{}",

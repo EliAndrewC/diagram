@@ -41,17 +41,17 @@ use std::path::Path;
 use super::branches::{self, short, Swap, DEVELOP, STAGING};
 use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines};
-use l7r_records::features::lookup::Feature;
+use karo_records::features::lookup::Feature;
 use refs::regenerated;
 
 // Whether `path` is spec-only: under `specs/` or `docs/process/audits/`, or another of the coordinator's own files
-// ([`l7r_paths::coordinator::kept_path`]: the review ledger).
+// ([`karo_paths::coordinator::kept_path`]: the review ledger).
 // PROCESS: FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings
 #[must_use]
 pub fn spec_only(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with("docs/process/audits/")
-        || l7r_paths::coordinator::kept_path(path)
+        || karo_paths::coordinator::kept_path(path)
 }
 
 fn must(tree: &Path, args: &[&str]) -> Result<String, String> {

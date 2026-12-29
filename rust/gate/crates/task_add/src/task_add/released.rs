@@ -10,8 +10,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::program::{answering_in, LAND};
-use l7r_text::builder_pool;
+use karo_gate_core::program::{answering_in, LAND};
+use karo_text::builder_pool;
 
 use crate::tick::Env;
 use crate::{git, Reply};
@@ -25,7 +25,7 @@ pub(super) struct Released {
 // itself, whose hand-in never comes. `None` for the coordinator's tree and a builder's held one.
 pub(super) fn of(root: &Path) -> Option<Released> {
     // read from the files and not by asking git, whose failure would read as no registry
-    let common = l7r_text::layout::common_dir(root)?;
+    let common = karo_text::layout::common_dir(root)?;
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
     let t = builder_pool::read(&common)
@@ -36,7 +36,7 @@ pub(super) fn of(root: &Path) -> Option<Released> {
     }
     let p = crate::builder_tree::pool(root).ok()?;
     let holder = t.holder();
-    l7r_gate_task_tree::dones::unbriefed(&p, &t.tree, &holder).then_some(Released {
+    karo_gate_task_tree::dones::unbriefed(&p, &t.tree, &holder).then_some(Released {
         unbriefed: Some(holder),
     })
 }
@@ -62,22 +62,22 @@ pub(super) fn commit(
     add.extend(paths.iter().map(String::as_str));
     git(root, &add);
     if git(root, &args).0 != Some(0) {
-        let _ = writeln!(said.stderr, "task-add: {tid} is written but NOT committed in {} - commit what it wrote there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
+        let _ = writeln!(said.stderr, "task-add: {tid} is written but NOT committed in {} - commit what it wrote there, then: scripts/gates/karo-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
         said.code = 1;
         return said;
     }
-    let exe = env("L7R_GATE_BIN")
+    let exe = env("KARO_GATE_BIN")
         .map(PathBuf::from)
         .or_else(|| std::env::current_exe().ok())
         .unwrap_or_default();
-    // `l7r-gate-task`, which runs this, has no `land`, so the program that has is asked for
+    // `karo-gate-task`, which runs this, has no `land`, so the program that has is asked for
     let gate_tree =
-        env(l7r_gate_core::build::TREE).map_or_else(|| root.to_path_buf(), PathBuf::from);
+        env(karo_gate_core::build::TREE).map_or_else(|| root.to_path_buf(), PathBuf::from);
     let exe = answering_in(&exe, LAND, &gate_tree);
     let mut land = Command::new(&exe);
     land.args(["land", "--file-onto-staging", "HEAD"])
         .current_dir(root);
-    let ran = l7r_os::spawn::output(&mut land);
+    let ran = karo_os::spawn::output(&mut land);
     let (code, out) = ran.map_or_else(
         |e| (2, format!("{} could not run: {e}\n", exe.display())),
         |o| {
@@ -104,7 +104,7 @@ pub(super) fn commit(
     if code == 0 {
         said.stdout.push_str(&out);
     } else {
-        let _ = writeln!(said.stderr, "{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147); what it held back, file by make task-add in the coordinator's tree", root.display());
+        let _ = writeln!(said.stderr, "{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/karo-gate.sh land --file-onto-staging HEAD (464 T147); what it held back, file by make task-add in the coordinator's tree", root.display());
         said.code = 1;
     }
     said

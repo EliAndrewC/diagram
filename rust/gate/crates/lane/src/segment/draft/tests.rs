@@ -1,6 +1,6 @@
 // `make status-line [DRAFT=<file>]` prints the line a draft would give now and names its errors, changing nothing.
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use super::super::format::{FILE, KEPT};
 use crate::asks::tests::repo;
@@ -18,7 +18,7 @@ fn a_draft_s_line_is_printed_as_it_would_read_now_and_nothing_is_changed() {
     let said = ask(&["segment", "--draft", "draft.jinja"], root);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(said.stdout, "0 at work\n");
-    assert!(!root.join(".git/l7r-lane").join(KEPT).exists());
+    assert!(!root.join(".git/karo-lane").join(KEPT).exists());
     // the switch home's own file with no draft named
     put(root, FILE, "{{ builders }} here\n");
     assert_eq!(ask(&["segment", "--draft"], root).stdout, "0 here\n");

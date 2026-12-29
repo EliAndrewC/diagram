@@ -7,7 +7,7 @@ use crate::checks::handle::{close, handle};
 use crate::checks::project::tests::page_holds;
 use crate::checks::store::save_state;
 use crate::checks::{load, save};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const UNIT: &str = "quote-check|q:0105";
 
@@ -81,8 +81,8 @@ fn a_reading_that_cannot_be_filed_stays_in_the_state() {
 // reading is a first look and is not counted; with that file gone it is.
 #[test]
 fn a_dispatch_reads_its_pages_file() {
-    l7r_os::log::quiet();
-    let root = l7r_os::testkit::memory_clone_at("readings");
+    karo_os::log::quiet();
+    let root = karo_os::testkit::memory_clone_at("readings");
     let manifest = root.join("MANIFEST.md");
     std::fs::write(&manifest, "unit: quote-check:0105.drawing#bath abc\n").unwrap();
     let state = || load(&root.join(".git/checks-open.json"));

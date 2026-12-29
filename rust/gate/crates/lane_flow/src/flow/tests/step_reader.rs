@@ -4,14 +4,14 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use l7r_gate_checks::checks::builder_steps::readers::{
+use karo_gate_checks::checks::builder_steps::readers::{
     self, held, reading, Reading, ASKED, JUDGED, PATH,
 };
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::record::repo::utc_now;
-use l7r_gate_land_filing::step_judged;
-use l7r_lane::pool_hold::run::{standing_priority, write_priority};
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::record::repo::utc_now;
+use karo_gate_land_filing::step_judged;
+use karo_lane::pool_hold::run::{standing_priority, write_priority};
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
 
 use super::{World, DEVELOP, STAGING};
 use crate::dispatch::builder::SHELL;
@@ -54,8 +54,8 @@ fn a_row_is_promoted_while_its_reader_works_and_its_verdict_follows() {
         "#!/bin/sh\nn=0\nwhile [ ! -e '{}' ] && [ $n -lt 600 ]; do sleep 0.1; n=$((n+1)); done\necho 'ADOPT one'\n",
         go.display()
     );
-    l7r_gate_core::write_executable(&stub, &waits);
-    l7r_gate_core::write_executable(&shell, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&stub, &waits);
+    karo_gate_core::write_executable(&shell, "#!/bin/sh\nexit 0\n");
     let env = |k: &str| match k {
         PROGRAM => Some(stub.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),

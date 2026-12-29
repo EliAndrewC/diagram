@@ -6,7 +6,7 @@
 
 use super::super::events::re;
 use fancy_regex::Regex;
-use l7r_base::make::{invoked, DEFAULT_GOAL};
+use karo_base::make::{invoked, DEFAULT_GOAL};
 use std::sync::LazyLock;
 
 // A wait loop, or a `tail --pid` on a process: it does no work; the time it holds is booked, as blocking, to what it waited on.
@@ -23,17 +23,17 @@ static WAIT_LOOP: LazyLock<Regex> =
 static TAIL_PID: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:^|[;&|(]\s*|\s)tail\s+(?:[^\s;&|]+\s+)*?--pid[=\s]"));
 // A file of a scratch place: the only places a script of one's own is written to.
-const OWN_PLACES: [&str; 3] = ["/tmp/", "/ext/builds/scratch/", "l7r-handoffs/"];
+const OWN_PLACES: [&str; 3] = ["/tmp/", "/ext/builds/scratch/", "karo-handoffs/"];
 static OWN_RUN: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r#"(?:^|[;&|(]\s*|\s)(?:(?:ba)?sh(?:\s+-[abefuvx]+|\s+-o\s+\w+)*|timeout(?:\s+(?:-\S+|\d[\w.]*|[A-Z]+))+)\s+["']?(?:/tmp/|/ext/builds/scratch/|(?:[^\s;&|"']*/)?l7r-handoffs/)"#,
+        r#"(?:^|[;&|(]\s*|\s)(?:(?:ba)?sh(?:\s+-[abefuvx]+|\s+-o\s+\w+)*|timeout(?:\s+(?:-\S+|\d[\w.]*|[A-Z]+))+)\s+["']?(?:/tmp/|/ext/builds/scratch/|(?:[^\s;&|"']*/)?karo-handoffs/)"#,
     )
 });
 static SCRATCH: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?:l7r-handoffs/\S*-scratch|/tmp/t\d+[a-z]?)/\S*run\.sh"));
+    LazyLock::new(|| re(r"(?:karo-handoffs/\S*-scratch|/tmp/t\d+[a-z]?)/\S*run\.sh"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?:^|[\s;&|(`{/])(cargo|l7r-building-maps|l7r-gate(?:\.sh)?|python3?|git|curl|wget|pdftotext|pdftoppm|pdfinfo|convert|rsvg-convert)\b",
+        r"(?:^|[\s;&|(`{/])(cargo|l7r-building-maps|karo-gate(?:\.sh)?|python3?|git|curl|wget|pdftotext|pdftoppm|pdfinfo|convert|rsvg-convert)\b",
     )
 });
 
@@ -67,7 +67,7 @@ pub fn class(command: &str) -> (&'static str, String) {
     let cat = match w.as_str() {
         "cargo" => "cargo, called directly",
         "l7r-building-maps" => "the hamlet binary (l7r-building-maps)",
-        "l7r-gate" | "l7r-gate.sh" => "the gate binary, called directly",
+        "karo-gate" | "karo-gate.sh" => "the gate binary, called directly",
         "python3" | "python" => "python3",
         "git" => "git",
         _ => "fetching and extracting sources",
@@ -111,7 +111,7 @@ mod tests {
     fn a_command_is_kept_whole_only_where_its_words_are_read() {
         let carry = "cd /c && make docs && make carry FROM=/c/b1";
         assert_eq!(kept(carry), carry);
-        let checks = "timeout 170 make docs; l7r-gate.sh rust test; make -C /c builder-checks CRATE='a b' 2>&1 | tail";
+        let checks = "timeout 170 make docs; karo-gate.sh rust test; make -C /c builder-checks CRATE='a b' 2>&1 | tail";
         let short = kept(checks);
         assert_eq!(short, "make docs rust-test builder-checks");
         assert_eq!(invoked(&short), invoked(checks));
@@ -124,10 +124,10 @@ mod tests {
             ),
             ("sleep 400", "sleep 1"),
             (
-                ".git/l7r-handoffs/T432-scratch/run.sh cutpad",
+                ".git/karo-handoffs/T432-scratch/run.sh cutpad",
                 "/tmp/t1/run.sh",
             ),
-            ("scripts/gates/l7r-gate.sh measure x", "l7r-gate.sh"),
+            ("scripts/gates/karo-gate.sh measure x", "karo-gate.sh"),
             ("git -C /c log -3", "git"),
             ("timeout 170 tail --pid=12 -f /dev/null", "sleep 1"),
             ("timeout 590 bash /tmp/532-t38-test.sh", "bash /tmp/x.sh"),
@@ -149,19 +149,19 @@ mod tests {
             ("tail -s 5 --pid 12 -f out.log", WAIT, "a wait loop (until/while/sleep)"),
             ("timeout 590 bash /tmp/532-t38-test.sh > /tmp/o 2>&1", OWN_SCRIPT, "a script of its own"),
             ("cd /c && bash -e /ext/builds/scratch/s1/census.sh", OWN_SCRIPT, "a script of its own"),
-            ("timeout -k 5 60 /w/.git/l7r-handoffs/s1/try.sh", OWN_SCRIPT, "a script of its own"),
+            ("timeout -k 5 60 /w/.git/karo-handoffs/s1/try.sh", OWN_SCRIPT, "a script of its own"),
             // the project's own suite is no script of the caller's, and reading one is reading
             ("bash tests/hooks/test-review-gate.sh", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
             ("cat /tmp/x.sh; grep 'tail --pid' /tmp/x.log", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
-            ("cd /c && .git/l7r-handoffs/T432-scratch/run.sh cutpad > /tmp/x.log", super::super::cats::MAPS, "a scratch run.sh sweep"),
+            ("cd /c && .git/karo-handoffs/T432-scratch/run.sh cutpad > /tmp/x.log", super::super::cats::MAPS, "a scratch run.sh sweep"),
             ("cd /c && cargo test -p x", "cargo, called directly", "cargo"),
             ("target/release/l7r-building-maps hamlet 3", "the hamlet binary (l7r-building-maps)", "l7r-building-maps"),
-            ("scripts/gates/l7r-gate.sh measure x", "the gate binary, called directly", "l7r-gate.sh"),
+            ("scripts/gates/karo-gate.sh measure x", "the gate binary, called directly", "karo-gate.sh"),
             ("python3 - <<'EOF'\nprint(1)\nEOF", "python3", "python3"),
             ("git -C /c log -3", "git", "git"),
             ("for i in 1 2; do pdftotext -f $i x.pdf -; done", "fetching and extracting sources", "pdftotext"),
             ("grep -n x y | head", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
-            // a target only mentioned is no run of it (`l7r_base::make::invoked`): prose in a commit message, a pattern in a
+            // a target only mentioned is no run of it (`karo_base::make::invoked`): prose in a commit message, a pattern in a
             // grep
             ("git -C /c commit -m \"so we make the plan land\"", "git", "git"),
             ("grep -n 'run make rust-test' Makefile", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),

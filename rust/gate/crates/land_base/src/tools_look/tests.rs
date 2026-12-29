@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 use super::{check, SCRIPT};
 use crate::testkit::{coordinator, held};
@@ -34,14 +34,14 @@ fn said(looks: &Path) -> String {
 fn a_clone_with_no_script_is_looked_at_by_the_running_build_s() {
     let (_dir, root) = world("look-none");
     let tools = root.join(".git/tools");
-    l7r_text::env::set("L7R_TOOLS_DIR", &tools);
+    karo_text::env::set("KARO_TOOLS_DIR", &tools);
     check(&root.join(".git"));
     let looks = stand_in(&root);
     let kept = tools.join("good").join(SCRIPT);
     std::fs::create_dir_all(kept.parent().unwrap()).unwrap();
     std::fs::rename(root.join(SCRIPT), kept).unwrap();
     check(&root.join(".git"));
-    let clone = l7r_text::layout::Layout::from_common(&root.join(".git")).switch_home();
+    let clone = karo_text::layout::Layout::from_common(&root.join(".git")).switch_home();
     assert_eq!(said(&looks), format!("check {}\n", clone.display()));
 }
 
@@ -52,6 +52,6 @@ fn the_look_runs_the_coordinator_s_script_for_the_coordinator() {
     let (_dir, root) = world("look-coordinator");
     let looks = stand_in(&root);
     check(&root.join(".git"));
-    let clone = l7r_text::layout::Layout::from_common(&root.join(".git")).switch_home();
+    let clone = karo_text::layout::Layout::from_common(&root.join(".git")).switch_home();
     assert_eq!(said(&looks), format!("check {}\n", clone.display()));
 }

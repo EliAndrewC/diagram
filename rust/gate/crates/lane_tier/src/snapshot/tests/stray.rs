@@ -7,7 +7,7 @@ use super::*;
 
 // The suite's red output naming `case`.
 fn suite_red(case: &str) -> String {
-    format!("HOOK TESTS FAILED: l7r-gate.sh.1 (whole log kept: /x)\n  FAIL  {case}\n")
+    format!("HOOK TESTS FAILED: karo-gate.sh.1 (whole log kept: /x)\n  FAIL  {case}\n")
 }
 
 // Four plain changes on `staging`, then one step of the tier whose `hooks-test` runs answer `runs` in turn (output, exit), green past
@@ -83,7 +83,7 @@ fn the_same_case_red_twice_holds_the_snapshot_with_one_owed_line_and_nothing_eje
     assert_eq!(rerun.len(), 1);
     assert_eq!(rerun[0]["reproduced"], true);
     assert_eq!(rerun[0]["k"], 2);
-    assert_eq!(rerun[0]["suite"], "hooks l7r-gate.sh");
+    assert_eq!(rerun[0]["suite"], "hooks karo-gate.sh");
     assert_eq!(rerun[0]["first"], "case 1");
     assert_eq!(rerun[0]["prefix"], "case 12");
     assert!(rerun[0]["attempt"]

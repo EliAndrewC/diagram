@@ -62,13 +62,13 @@ fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     assert!(feature_questions("449", &repo, &env).is_err());
 }
 
-// The sheet's home is the layout's: with no `L7R_CLAIMS_SHEET`, a tree reads the claims sheet the main checkout keeps beside its
+// The sheet's home is the layout's: with no `KARO_CLAIMS_SHEET`, a tree reads the claims sheet the main checkout keeps beside its
 // trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md`.
 #[test]
 fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (d, mut env) = world("trace-layout", &[]);
-    let checkout = d.join("diagram");
+    let checkout = d.join("karo");
     let common = checkout.join(".git");
     let coordinator = checkout.join(".worktrees/coordinator");
     put(&common, "worktrees/coordinator/commondir", "../..\n");
@@ -126,15 +126,15 @@ fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key()
     assert!(is("long", &"z".repeat(100)));
     assert!(!is("long", &"z".repeat(99)));
     assert!(is("", "question 0094 and 1.0043"));
-    assert!(is("", "/tmp/l7r-check/claims-owed/x"));
+    assert!(is("", "/tmp/karo-check/claims-owed/x"));
     put(
         &repo,
         ".tooling/feature.json",
         r#"{"feature_directory": "specs/open/features/450-y"}"#,
     );
-    assert!(!is("", "/tmp/l7r-check/work-budget-audit-1/"));
-    assert!(is("", "/tmp/l7r-check/key-smith-1990-whole/"));
-    assert!(!is("", "/tmp/l7r-check/key-jones-2001/"));
+    assert!(!is("", "/tmp/karo-check/work-budget-audit-1/"));
+    assert!(is("", "/tmp/karo-check/key-smith-1990-whole/"));
+    assert!(!is("", "/tmp/karo-check/key-jones-2001/"));
     std::fs::write(
         repo.join("research/questions").join("0094-b.html"),
         [0xff_u8],

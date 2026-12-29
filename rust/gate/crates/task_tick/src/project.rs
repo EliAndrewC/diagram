@@ -1,4 +1,4 @@
-// The boxes under a task's line, which the project whose task it is judges: the program `boxes` of its list (`l7r_gate_task_base::project`)
+// The boxes under a task's line, which the project whose task it is judges: the program `boxes` of its list (`karo_gate_task_base::project`)
 // is told `{"task", "text", "lines"}`, the task, its line and block, and the lines of it that hold boxes. It answers `{"open", "held",
 // "lines", "answered"}`: why the task may not be ticked with its boxes left as they are, and why not even where the tick ticks them, "" for
 // neither; each line with its boxes ticked; and whether a box stands answered in place of a tick. A project that lists no such program has
@@ -6,10 +6,10 @@
 
 use std::path::Path;
 
-use l7r_gate_task_base::project::told;
+use karo_gate_task_base::project::told;
 use serde_json::{json, Value};
 
-pub(crate) use l7r_gate_task_base::project::ask;
+pub(crate) use karo_gate_task_base::project::ask;
 
 use crate::tick::{text, Raise};
 

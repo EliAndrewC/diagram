@@ -1,6 +1,6 @@
-// WHAT EVERY PROGRAM OF THE GATE SHARES: each area's verbs are a program of their own (`rust/gate/programs/<area>`, `l7r-gate-<area>`),
+// WHAT EVERY PROGRAM OF THE GATE SHARES: each area's verbs are a program of their own (`rust/gate/programs/<area>`, `karo-gate-<area>`),
 // built from that area's crates and what this one links, so that an edit of an area's crate that this one does not link rebuilds that
-// area's program and `l7r-gate`, and no other. `scripts/gates/l7r-gate.sh` hands a verb to its program (`gate_program`); `l7r-gate`
+// area's program and `karo-gate`, and no other. `scripts/gates/karo-gate.sh` hands a verb to its program (`gate_program`); `karo-gate`
 // itself, over every crate, answers every verb, the lane's among them. What they all do alike is here: the command line as the process
 // gives it, make's task arguments read through the task map ([`moved_args`]), the state rule's close check, and a lane step asked
 // through the launcher ([`lane_ask`]), by which the task and land programs reach the lane without its crates.
@@ -8,7 +8,7 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use l7r_gate_core::{logs, via_make, Reply};
+use karo_gate_core::{logs, via_make, Reply};
 
 pub mod lane_ask;
 pub mod moved_args;
@@ -24,16 +24,16 @@ pub type Dispatch<'a> = dyn Fn(&[String]) -> Option<Reply> + 'a;
 //
 // `close_check::owed`'s: a feature's records that cannot be read.
 pub fn close_owed(d: &Path) -> Result<Vec<String>, String> {
-    l7r_gate_cohort::close_check::owed(d, l7r_gate_task_base::project::close_owed)
+    karo_gate_cohort::close_check::owed(d, karo_gate_task_base::project::close_owed)
 }
 
 // The program `name` run: its command line read as bytes, its reply printed and its exit code taken (`own_tool::run` repeating the
 // launcher's kept-build line under a refusal).
 pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
-    l7r_gate_core::program::started();
+    karo_gate_core::program::started();
     let args: Vec<OsString> = std::env::args_os().skip(1).collect();
     let reply =
-        l7r_gate_core::own_tool::run(|| walked::by_name(&args, || cli_os(name, &args, dispatch)));
+        karo_gate_core::own_tool::run(|| walked::by_name(&args, || cli_os(name, &args, dispatch)));
     print!("{}", reply.stdout);
     eprint!("{}", reply.stderr);
     std::process::exit(reply.code);
@@ -46,7 +46,7 @@ pub fn main(name: &str, dispatch: &Dispatch<'_>) -> ! {
 pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
     if let [verb, sub, rest @ ..] = args {
         if verb == "log" && sub == "guard" {
-            return logs::guard::cli(rest, &mut std::io::stdin(), &l7r_os::log::dir());
+            return logs::guard::cli(rest, &mut std::io::stdin(), &karo_os::log::dir());
         }
     }
     match args
@@ -54,7 +54,7 @@ pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
         .map(|a| a.clone().into_string())
         .collect::<Result<Vec<_>, _>>()
     {
-        Ok(text) => via_make::refused_here(&text, l7r_gate_tree::top)
+        Ok(text) => via_make::refused_here(&text, karo_gate_tree::top)
             .unwrap_or_else(|| cli(name, &text, dispatch)),
         Err(bad) => Reply {
             stdout: String::new(),
@@ -70,7 +70,7 @@ pub fn cli_os(name: &str, args: &[OsString], dispatch: &Dispatch<'_>) -> Reply {
 // The command line `args`, read under the repository here.
 #[must_use]
 pub fn cli(name: &str, args: &[String], dispatch: &Dispatch<'_>) -> Reply {
-    cli_at(name, args, &l7r_gate_tree::top(), dispatch)
+    cli_at(name, args, &karo_gate_tree::top(), dispatch)
 }
 
 // [`cli`] with the task map read under `root`: a task named by its reference before a move (`make task-move`) run as the task it moved
@@ -90,7 +90,7 @@ fn cli_at(name: &str, args: &[String], root: &Path, dispatch: &Dispatch<'_>) -> 
 // review reads closed only where it passes); a verb that is not the program's refused by name, so that a recipe naming a tool that
 // does not exist fails rather than passes.
 fn answer(name: &str, args: &[String], dispatch: &Dispatch<'_>) -> Reply {
-    l7r_records::features::ask_close_check(close_owed);
+    karo_records::features::ask_close_check(close_owed);
     dispatch(args).unwrap_or_else(|| Reply {
         stdout: String::new(),
         stderr: format!(
@@ -101,9 +101,9 @@ fn answer(name: &str, args: &[String], dispatch: &Dispatch<'_>) -> Reply {
     })
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

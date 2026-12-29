@@ -65,7 +65,7 @@ pub fn decision_files(dir: &Path) -> &'static [&'static str] {
 // The verdicts a process claim takes: `NEEDS-RESEARCH` and `UNCLAIMED` are not among them.
 pub const VERDICTS: [&str; 4] = ["IN-STEP", "DRIFTED", "MISLABELED", "CANNOT-TELL"];
 
-// Whether the words of a `l7r-gate claims` call ask for the process claims (`--kind process`).
+// Whether the words of a `karo-gate claims` call ask for the process claims (`--kind process`).
 #[must_use]
 pub fn asked(args: &[String]) -> bool {
     args.iter().any(|a| a == "--kind=process")
@@ -105,7 +105,7 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
     Some((taken, required))
 }
 
-// `l7r-gate claims [--root DIR] <command> --kind process [...]`.
+// `karo-gate claims [--root DIR] <command> --kind process [...]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     answer(
@@ -186,7 +186,7 @@ fn out_dir(root: &Path, p: &Parsed, name: &str) -> PathBuf {
     }
 }
 
-// The body of `l7r-gate claims <cmd> --kind process ...`.
+// The body of `karo-gate claims <cmd> --kind process ...`.
 //
 // # Errors
 //

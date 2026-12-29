@@ -4,23 +4,23 @@ use serde_json::json;
 
 use super::{deletes, refusal};
 use crate::guards::discard_hooks::judge;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane_facts::agent::desk::{DESK, DESK_READER, SCRATCH};
-use l7r_lane_facts::agent::ENV;
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane_facts::agent::desk::{DESK, DESK_READER, SCRATCH};
+use karo_lane_facts::agent::ENV;
+use karo_os::session::Session;
 
 // Would catch the sweep that deleted 28 GB of kept scratch, and a deletion spelled another way.
 // Asserts COORDINATOR_KEPT_AWAKE.desk_deletes_nothing.
 #[test]
 fn what_nothing_brings_back_is_named_and_own_scratch_passes() {
     for cmd in [
-        "df -BM /diagram | tail -1; L7R_SWEEP_KEPT_DAYS=2 make disk-sweep DRY=0 2>&1 | tail -16",
-        "export L7R_SWEEP_KEPT_DAYS=2; make disk-sweep DRY=0",
-        "L7R_SWEEP_KEPT_DAYS=1 scripts/hooks/l7r-guard.sh --scratch-sweep hourly act",
-        "k=/diagram/.git/l7r-legacy-renders; rm -r -- $k",
+        "df -BM /karo | tail -1; KARO_SWEEP_KEPT_DAYS=2 make disk-sweep DRY=0 2>&1 | tail -16",
+        "export KARO_SWEEP_KEPT_DAYS=2; make disk-sweep DRY=0",
+        "KARO_SWEEP_KEPT_DAYS=1 scripts/hooks/karo-guard.sh --scratch-sweep hourly act",
+        "k=/karo/.git/karo-legacy-renders; rm -r -- $k",
         "d=$(mktemp -d); rm -r $d",
         "if true; then rm -f /tmp/other.txt; fi",
-        "rm /tmp/desk-a /diagram/.git/l7r-reports/x.md",
+        "rm /tmp/desk-a /karo/.git/karo-reports/x.md",
         "rm -r /tmp/desk-kept/x",
         "rm -r /tmp/desk-a/../b",
         "rm -rf /tmp/desk-*",
@@ -30,7 +30,7 @@ fn what_nothing_brings_back_is_named_and_own_scratch_passes() {
         "rm -f /tmp/desk-{a,b}",
         "cd /tmp && rm -r desk-*",
         "n=a; rm -r /tmp/desk-$n",
-        "d=/tmp/desk-a; for d in /diagram/x; do rm -r \"$d\"; done",
+        "d=/tmp/desk-a; for d in /karo/x; do rm -r \"$d\"; done",
         "d=\"/tmp/desk-a\"; rm -r $d",
         "rm -r /tmp/desk-",
         "rm -r /tmp/desk-/",
@@ -38,24 +38,24 @@ fn what_nothing_brings_back_is_named_and_own_scratch_passes() {
         "ls | xargs rm -f",
         "python3 - <<'E'\nimport shutil\nshutil.rmtree('/x')\nE",
         "git branch -D a",
-        "git -C /diagram update-ref -d refs/heads/a",
+        "git -C /karo update-ref -d refs/heads/a",
         "git push origin :a",
-        "git worktree remove /diagram/.worktrees/x",
+        "git worktree remove /karo/.worktrees/x",
         "git stash drop",
         "git clean -fd",
         "git reset --hard",
         "git reflog expire --all",
         "git gc --prune=now",
     ] {
-        assert!(deletes(cmd, "/diagram").is_some(), "{cmd}");
+        assert!(deletes(cmd, "/karo").is_some(), "{cmd}");
     }
     for cmd in [
         "rm -f /tmp/desk-a.py /tmp/desk-inc.txt",
         "cd /tmp && rm -r desk-a",
         "(rm -r '/tmp/desk-a')&& ls",
         "make disk-sweep DRY=0",
-        "L7R_SWEEP_KEPT_DAYS=2 make disk-sweep | tail",
-        "echo rm -r /diagram",
+        "KARO_SWEEP_KEPT_DAYS=2 make disk-sweep | tail",
+        "echo rm -r /karo",
         "find . -name x",
         "python3 -c 'print(1)'",
         "git restore --staged -- a",
@@ -64,7 +64,7 @@ fn what_nothing_brings_back_is_named_and_own_scratch_passes() {
         "git push origin a",
         "X=1",
     ] {
-        assert_eq!(deletes(cmd, "/diagram"), None, "{cmd}");
+        assert_eq!(deletes(cmd, "/karo"), None, "{cmd}");
     }
     assert!(refusal(&"x".repeat(900)).len() < 700);
 }
@@ -74,13 +74,13 @@ fn what_nothing_brings_back_is_named_and_own_scratch_passes() {
 #[test]
 fn a_helper_with_a_folder_of_its_own_deletes_there_alone_and_is_told_the_form() {
     let own = "/tmp/desk-1798295320";
-    l7r_text::env::VARS.with(|v| v.borrow_mut().insert(SCRATCH.to_owned(), own.to_owned()));
+    karo_text::env::VARS.with(|v| v.borrow_mut().insert(SCRATCH.to_owned(), own.to_owned()));
     for cmd in [
         "rm -rf /tmp/desk-1798295320",
         "rm -f /tmp/desk-1798295320/a.py /tmp/desk-1798295320/b/c",
         "cd /tmp/desk-1798295320 && rm a.py",
     ] {
-        assert_eq!(deletes(cmd, "/diagram"), None, "{cmd}");
+        assert_eq!(deletes(cmd, "/karo"), None, "{cmd}");
     }
     for cmd in [
         "rm -rf /tmp/desk-1798295321",
@@ -89,7 +89,7 @@ fn a_helper_with_a_folder_of_its_own_deletes_there_alone_and_is_told_the_form() 
         "rm -f /tmp/desk-1798295320/*",
         "rm -f /tmp/desk-1798295320/a /tmp/desk-1798295321/a",
     ] {
-        assert!(deletes(cmd, "/diagram").is_some(), "{cmd}");
+        assert!(deletes(cmd, "/karo").is_some(), "{cmd}");
     }
     assert!(refusal("rm /tmp/desk-*").contains(&format!("`rm -r {own}`")));
 }
@@ -97,7 +97,7 @@ fn a_helper_with_a_folder_of_its_own_deletes_there_alone_and_is_told_the_form() 
 // Asserts COORDINATOR_KEPT_AWAKE.desk_deletes_nothing.
 #[test]
 fn a_helper_alone_is_refused_and_no_reason_lets_it_by() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let run = |cmd: &str| {
         let e = Event {
             name: "PreToolUse".to_owned(),
@@ -105,15 +105,15 @@ fn a_helper_alone_is_refused_and_no_reason_lets_it_by() {
         };
         judge(&e, &Session::from_input(&e.input), "/")
     };
-    let cmd = "rm -r /diagram/.git/l7r-tmp-kept/top # DISCARD_OK=\"it frees 28 GB\"";
+    let cmd = "rm -r /karo/.git/karo-tmp-kept/top # DISCARD_OK=\"it frees 28 GB\"";
     assert!(run(cmd).is_empty());
     let marked = |who: &str| {
-        l7r_text::env::VARS.with(|v| v.borrow_mut().insert(ENV.to_owned(), who.to_owned()));
+        karo_text::env::VARS.with(|v| v.borrow_mut().insert(ENV.to_owned(), who.to_owned()));
         run(cmd)
     };
     for who in [DESK, DESK_READER] {
         assert!(
-            matches!(&marked(who)[..], [Answer::Refuse(t)] if t.contains("SESSION:") && t.contains("l7r-tmp-kept/top"))
+            matches!(&marked(who)[..], [Answer::Refuse(t)] if t.contains("SESSION:") && t.contains("karo-tmp-kept/top"))
         );
     }
     assert!(marked("restart-review").is_empty());

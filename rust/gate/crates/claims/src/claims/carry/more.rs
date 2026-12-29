@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Map, Value};
 
 use super::{
@@ -14,7 +14,7 @@ use crate::claims::grammar::parse_claim;
 use crate::claims::index::{body_of, Cur, Row};
 use crate::claims::tests::{claims, commit_as_origin, fixture, record_all};
 use crate::claims::units::rust_units;
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 fn row_of(key: &str, line: &str) -> Row {
     let unit = Rc::new(
@@ -98,13 +98,13 @@ fn a_tree_with_nothing_to_read_reads_nothing() {
     let (owed, intro, pre, carried) = classified(&root, &at).unwrap();
     assert!(owed.is_empty() && intro.is_empty() && pre.is_empty() && carried.is_empty());
     let empty = crate::checks::scratch("claims-carry-empty");
-    l7r_gate_core::ci::fixtures::held(&empty, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&empty, &["-b", "main"]);
     assert!(classified(&empty, &at).unwrap().0.is_empty());
 }
 
 // The bare tree: a claims feature all done, its carried rows read, no `origin/main`, and an active feature with nothing filed.
 // Each test of it builds its own, to keep each under the tenth of a second a test may take.
-fn bare(tag: &str) -> l7r_os::tempdir::TempDir {
+fn bare(tag: &str) -> karo_os::tempdir::TempDir {
     assert!(filed(None).unwrap().is_empty());
     assert_eq!(
         canon(std::path::Path::new("/no/such/place")),
@@ -165,7 +165,7 @@ fn an_index_that_is_no_table_or_no_json_raises() {
 // The introduced finding's tree: every claim recorded on `origin/main`, then `Thing.m` changed and checked DRIFTED, `reach`
 // relabeled and its index row answering a MISLABELED verdict, a row of a gone unit; the units now. Each test of it builds its
 // own, to keep each under the tenth of a second a test may take.
-fn introduced(tag: &str) -> (l7r_os::tempdir::TempDir, Cur) {
+fn introduced(tag: &str) -> (karo_os::tempdir::TempDir, Cur) {
     let root = fixture(tag);
     put(
         &root,
@@ -235,7 +235,7 @@ fn at_a_hand_in_a_finding_below_its_base_is_not_introduced() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "another task's staged batch"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
-    let out = l7r_gate_core::delta_base::with(base.trim(), || claims(&root, &["gate"])).stdout;
+    let out = karo_gate_core::delta_base::with(base.trim(), || claims(&root, &["gate"])).stdout;
     assert!(!out.contains("introduced:"), "{out}");
     assert!(out.contains("pre-existing: DRIFTED"), "{out}");
 }
@@ -244,7 +244,7 @@ fn at_a_hand_in_a_finding_below_its_base_is_not_introduced() {
 fn at_clean_an_introduced_finding_is_refused() {
     // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let (root, _) = introduced("claims-carry-intro-clean");
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     let got = claims(&root, &["gate"]);
     assert!(got
         .stdout
@@ -255,7 +255,7 @@ fn at_clean_an_introduced_finding_is_refused() {
 #[test]
 fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
     let (root, cur) = introduced("claims-carry-intro-known");
-    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
+    karo_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     let at = Reading {
         cur,
         index: Map::new(),

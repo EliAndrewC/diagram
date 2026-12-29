@@ -4,7 +4,7 @@
 // a background call of this session's transcript with no notice yet (`launched`) - is refused at `PreToolUse`, naming the running
 // one's pid (or background task) and that it already wakes the session. A second one would only double the wake.
 //
-// THE ESCAPE: `LANE_WAIT_OK="<why, two words or more>"` in the command (`l7r_base::escape`), recorded - the Stop rule's token, used
+// THE ESCAPE: `LANE_WAIT_OK="<why, two words or more>"` in the command (`karo_base::escape`), recorded - the Stop rule's token, used
 // where a command's escape goes. A subagent's call is judged too: a second wait wakes twice whoever starts it.
 //
 // ONE WAKE-UP A SESSION: a lane-wait is refused too while the clone's watchdog runs - the watchdog steps the same wait (the lane
@@ -13,12 +13,12 @@
 use std::path::Path;
 
 use super::{launched, waiter, LANE_TOKEN};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane::lane_wake;
-use l7r_os::log::fire;
-use l7r_os::session::Session;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane::lane_wake;
+use karo_os::log::fire;
+use karo_os::session::Session;
 
 // The verdict on one `PreToolUse` call of the session whose clone is `clone`: a refusal where it starts a second lane-wait, or a
 // second watchdog ([`watchdog_again`]).
@@ -36,7 +36,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     else {
         return Vec::new();
     };
-    let proc = l7r_text::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
+    let proc = karo_text::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
     let watched = || {
         let common = super::common_of(clone);
         lane_wake::watchdog::attended(&common).then(|| WATCHDOG.to_owned())

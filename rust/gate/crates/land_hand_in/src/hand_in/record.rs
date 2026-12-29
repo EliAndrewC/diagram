@@ -1,11 +1,11 @@
 // A measurement's record at its hand-in.
 
-use l7r_text::measurements::{self, PLACES};
+use karo_text::measurements::{self, PLACES};
 
 use super::{must, Asked};
 
 // A measurement hands in its record, beside its plan section: its hand-in is refused where the work, staged against `base`, holds
-// no saved measurement (`l7r_text::measurements`, the places the brief's STOP POINT names). Only that a file is there is asked; what it says is for its reviewers.
+// no saved measurement (`karo_text::measurements`, the places the brief's STOP POINT names). Only that a file is there is asked; what it says is for its reviewers.
 pub(super) fn record_refusal(asked: &Asked) -> Option<String> {
     if asked.kind != "measurement" {
         return None;

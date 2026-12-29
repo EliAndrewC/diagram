@@ -2,8 +2,8 @@
 // feature leaves the rest as it stands, and one that takes the plan past the md-size bar rolls it over, the rows of the files it removes
 // taken out of the md-size baseline.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks};
-use l7r_records::features::archive::{size_row::BASELINE, MD_BOUND};
+use karo_gate_core::ci::fixtures::{git, put, task_file, tasks};
+use karo_records::features::archive::{size_row::BASELINE, MD_BOUND};
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::file;

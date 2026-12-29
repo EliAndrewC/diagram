@@ -1,4 +1,4 @@
-// The setting that has a tree compile a tool of its own (`L7R_GATE_OWN_BUILD=`, `L7R_GUARD_OWN_BUILD=`), typed in a builder's tree whose
+// The setting that has a tree compile a tool of its own (`KARO_GATE_OWN_BUILD=`, `KARO_GUARD_OWN_BUILD=`), typed in a builder's tree whose
 // task has not changed that tool's code. Whether it has is asked of the launchers' own library, `tools_typed_spare` in
 // `scripts/hooks/lib/tool-source.sh`, so the hook and the launchers cannot differ. The launchers pass over a setting that no command shows,
 // one a script exports.
@@ -9,9 +9,9 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::make::POS;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
-use l7r_tree_walk::tree::uncommented;
+use karo_base::make::POS;
+use karo_text::shape::{strip_heredocs, strip_quotes};
+use karo_tree_walk::tree::uncommented;
 
 // The way past the refusal, which the launchers read too.
 // ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
@@ -20,7 +20,7 @@ pub const ESCAPE: &str = "OWN_BUILD_OK";
 // At a command's start, or among the words of an `export`; a setting given no value is one taken away.
 static TYPED: LazyLock<Regex> = LazyLock::new(|| {
     super::re(&format!(
-        r"{POS}(?:export\s+(?:[A-Za-z_]\w*=\S*\s+)*)?L7R_(GATE|GUARD)_OWN_BUILD=[^\s;&|)]"
+        r"{POS}(?:export\s+(?:[A-Za-z_]\w*=\S*\s+)*)?KARO_(GATE|GUARD)_OWN_BUILD=[^\s;&|)]"
     ))
 });
 static MOVED: LazyLock<Regex> = LazyLock::new(|| super::re(&format!(r"{POS}cd\s+([^\s;&|()]+)")));
@@ -49,7 +49,7 @@ pub fn typed(cmd: &str, here: &str) -> Option<(String, String)> {
 // `scripts`' tree. A library that is not there, or holds no such question, refuses nothing.
 pub fn spare(scripts: &Path, dir: &str, which: &str) -> bool {
     let tool = if which == "GUARD" {
-        "l7r-guard"
+        "karo-guard"
     } else {
         "typed-gate"
     };
@@ -74,5 +74,5 @@ pub fn refusal(which: &str) -> String {
     } else {
         "rust/gate but its core crate"
     };
-    format!("BLOCKED: L7R_{which}_OWN_BUILD compiles this tree's own tool, and this task has not changed the tool's code ({code}).\n\nRun this instead:  the same command without the setting (develop's kept build runs) | make rust-test CRATE=<dir> (a changed library's own tests)\n\nIf this fired on correct work:  {ESCAPE}=\"<reason: 2+ words, 8+ characters>\" before the command.")
+    format!("BLOCKED: KARO_{which}_OWN_BUILD compiles this tree's own tool, and this task has not changed the tool's code ({code}).\n\nRun this instead:  the same command without the setting (develop's kept build runs) | make rust-test CRATE=<dir> (a changed library's own tests)\n\nIf this fired on correct work:  {ESCAPE}=\"<reason: 2+ words, 8+ characters>\" before the command.")
 }

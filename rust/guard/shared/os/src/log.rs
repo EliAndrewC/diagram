@@ -3,7 +3,7 @@
 // guard its answer.
 //
 // The guards and the shell write through this one module: the shell's `guard_log` (`scripts/hooks/lib/guardlog.sh`) reaches
-// [`write_entry`] by `l7r-gate log guard`, so an entry is the same text whoever writes it. That text is what Python's
+// [`write_entry`] by `karo-gate log guard`, so an entry is the same text whoever writes it. That text is what Python's
 // `json.dumps(indent=2)` gives, every non-ASCII character escaped, so that one log's entries are all of one form. One kind of
 // entry is written elsewhere: `scripts/hooks/lib/failed-open-log.sh` records that no guard ran, where there is no binary to write
 // it.
@@ -13,7 +13,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Map, Value};
 
-use l7r_text::pyjson::{dumps, truthy};
+use karo_text::pyjson::{dumps, truthy};
 
 // One firing: the guard, its event (`blocked`, `escaped`, `rewrote`, ...), the detail (cut at 200 characters), the rule (never
 // empty: [`NO_RULE`]), the guard's own decision inputs, the hook input and the session's name and id.
@@ -38,7 +38,7 @@ fn rule_of<'a>(e: &Entry<'a>) -> &'a str {
     if !e.rule.is_empty() {
         return e.rule;
     }
-    assert!(l7r_text::env::real(), "{} {}: no rule", e.guard, e.event);
+    assert!(karo_text::env::real(), "{} {}: no rule", e.guard, e.event);
     NO_RULE
 }
 
@@ -51,7 +51,7 @@ fn rule_of<'a>(e: &Entry<'a>) -> &'a str {
 #[must_use]
 pub fn dir() -> PathBuf {
     dir_from(
-        l7r_text::env::opt("GUARD_LOG_DIR").or_else(|| {
+        karo_text::env::opt("GUARD_LOG_DIR").or_else(|| {
             quiet();
             std::env::var("GUARD_LOG_DIR").ok()
         }),
@@ -259,7 +259,7 @@ pub fn fire(
 // its environment says (`env::real`).
 pub fn quiet() {
     static ONCE: std::sync::Once = std::sync::Once::new();
-    if l7r_text::env::real() {
+    if karo_text::env::real() {
         return;
     }
     // the process's shared directory (`beside_binary`): nothing set once for a whole process is ever dropped, so nothing would
@@ -280,12 +280,12 @@ pub fn quiet() {
 }
 
 // Whether `d` is a test process's guard log under this run's temp directory, still there: `beside_binary("guard-tests-log")` of
-// any process (`l7r-guard-tests-log-p<pid>-0`), which a hang pin's child inherits from its parent.
+// any process (`karo-guard-tests-log-p<pid>-0`), which a hang pin's child inherits from its parent.
 fn a_test_log(d: &Path) -> bool {
     let shared = std::env::temp_dir().join(crate::tempdir::SHARED);
     let named = d.file_name().is_some_and(|n| {
         n.to_string_lossy()
-            .strip_prefix("l7r-guard-tests-log-p")
+            .strip_prefix("karo-guard-tests-log-p")
             .and_then(|r| r.strip_suffix("-0"))
             .is_some_and(|pid| pid.parse::<u32>().is_ok())
     });

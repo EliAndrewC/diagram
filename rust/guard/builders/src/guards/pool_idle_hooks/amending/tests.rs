@@ -9,8 +9,8 @@ use serde_json::{json, Value};
 
 use super::super::GUARD;
 use super::{feature_of, prompt_of, running, WINDOW_S};
-use l7r_hooks::protocol::{run, Event, Reply};
-use l7r_os::tempdir::TempDir;
+use karo_hooks::protocol::{run, Event, Reply};
+use karo_os::tempdir::TempDir;
 
 fn agent(dir: &Path, id: &str, meta: &Value, first: &Value) {
     std::fs::create_dir_all(dir).unwrap();
@@ -43,7 +43,7 @@ fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply
 // Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-amending");
     let transcript = dir.join("sess.jsonl");
     let subs = dir.join("sess/subagents");
@@ -131,9 +131,9 @@ fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
 // Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn a_spec_cycle_beside_the_program_s_on_its_feature_is_refused() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-amending-program");
-    let asks = dir.join("repo/.git/l7r-spec-cycle/asks");
+    let asks = dir.join("repo/.git/karo-spec-cycle/asks");
     std::fs::create_dir_all(&asks).unwrap();
     std::fs::write(dir.join("repo/.git/HEAD"), "ref: refs/heads/main\n").unwrap();
     let at = json!({"cwd": dir.join("repo").to_string_lossy()});
@@ -273,7 +273,7 @@ fn send(transcript: &Path, to: &str, message: &str) -> Reply {
 // Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]
 fn a_resume_of_a_drafter_beside_another_running_on_its_feature_is_refused() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let dir = TempDir::new("guard-pool-idle-amending-resume");
     let transcript = dir.join("sess.jsonl");
     let subs = dir.join("sess/subagents");

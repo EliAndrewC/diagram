@@ -1,4 +1,4 @@
-// Reserve the next glossary, registry-entry, question or uncited prefix under a host-wide lock: `l7r-gate record reserve` (`make
+// Reserve the next glossary, registry-entry, question or uncited prefix under a host-wide lock: `karo-gate record reserve` (`make
 // reserve`), and [`reserve`] in process for the glossary terms of `apply-edits` and the `uncited` crate's entries.
 //
 // The next prefix is read under the lock, from the highest one held anywhere: by the main checkout (the "mirror" here), by any
@@ -14,14 +14,14 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
+use karo_base::number_ranges;
+use karo_maps_record::consulted;
+use karo_os::tooling_home;
+use karo_text::py_text::{fmt_g, repr, strip};
+use karo_text::pyjson::{dumps, py_str};
 use l7r_gate_pages::escape_log::{escape, Env};
 use l7r_gate_research::record::source_tags::{load_vocabulary, parse};
 use l7r_gate_research::resolve;
-use l7r_maps_record::consulted;
-use l7r_os::tooling_home;
-use l7r_text::py_text::{fmt_g, repr, strip};
-use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
 
 // Each kind's directory under the clone, the kinds in alphabetical order. The glossary's and the registry's files may be in number folders.
@@ -57,7 +57,7 @@ fn os_error(e: std::io::Error) -> Refused {
     raised("OSError", e.to_string())
 }
 
-fn from_fault(f: l7r_maps_record::blocked::Fault) -> Refused {
+fn from_fault(f: karo_maps_record::blocked::Fault) -> Refused {
     raised(f.kind, f.message)
 }
 
@@ -118,7 +118,7 @@ fn numbered(d: &Path) -> Vec<(PathBuf, String)> {
 
 // Every tree under the mirror's `.worktrees/`, sorted.
 fn trees(mirror: &Path) -> Vec<PathBuf> {
-    let mut all: Vec<PathBuf> = names(&mirror.join(l7r_text::layout::WORKTREES))
+    let mut all: Vec<PathBuf> = names(&mirror.join(karo_text::layout::WORKTREES))
         .into_iter()
         .map(|(p, _)| p)
         .collect();
@@ -162,7 +162,7 @@ fn ledger_rows(mirror: &Path) -> Result<Vec<serde_json::Map<String, Value>>, Ref
                 "AttributeError",
                 format!(
                     "'{}' object has no attribute 'get'",
-                    l7r_maps_record::blocked::type_name(&other)
+                    karo_maps_record::blocked::type_name(&other)
                 ),
             )),
         })
@@ -192,7 +192,7 @@ fn prefix_of(row: &serde_json::Map<String, Value>, default: i64) -> Result<i64, 
             "TypeError",
             format!(
                 "int() argument must be a string, a bytes-like object or a real number, not '{}'",
-                l7r_maps_record::blocked::type_name(other)
+                karo_maps_record::blocked::type_name(other)
             ),
         )),
     }
@@ -273,7 +273,7 @@ fn held_elsewhere(kind: &str, key: &str, root: &Path, mirror: &Path) -> Result<S
 // A write session's registry key past its cap is refused, unless `KEY_CAP_OK` gives a reason.
 fn check_key_cap(kind: &str, key: &str, mirror: &Path, ask: &Ask<'_>) -> Result<(), Refused> {
     let var = ask.var;
-    let (session, cap) = (var("L7R_PAGE_SESSION"), var("L7R_KEY_CAP"));
+    let (session, cap) = (var("KARO_PAGE_SESSION"), var("L7R_KEY_CAP"));
     if kind != "registry"
         || session.is_empty()
         || cap.is_empty()
@@ -359,7 +359,7 @@ pub struct Ask<'a> {
     pub tags: &'a str,
     // The caller's command line, for the key cap's escape entry.
     pub command: String,
-    // The environment the key cap reads (`L7R_PAGE_SESSION`, `L7R_KEY_CAP`, `L7R_CONTINUE`, `KEY_CAP_OK`): the process's, or a test's.
+    // The environment the key cap reads (`KARO_PAGE_SESSION`, `L7R_KEY_CAP`, `L7R_CONTINUE`, `KEY_CAP_OK`): the process's, or a test's.
     pub var: &'a dyn Fn(&str) -> String,
 }
 
@@ -400,7 +400,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
         ));
     }
     let mirror = ask.mirror.map_or_else(
-        || l7r_gate_core::record::repo::mirror_of(root),
+        || karo_gate_core::record::repo::mirror_of(root),
         Path::to_path_buf,
     );
     let existing: Vec<PathBuf> = kinds(kind)
@@ -419,7 +419,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
         )));
     }
     let lock = tooling_home::path(&mirror, "prefixes.lock");
-    let held = l7r_os::tool::flock_within(&lock, ask.timeout).map_err(os_error)?;
+    let held = karo_os::tool::flock_within(&lock, ask.timeout).map_err(os_error)?;
     let Some(held) = held else {
         let at = lock.display();
         return Err(Refused::Refusal(format!(
@@ -453,7 +453,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
     });
     std::fs::create_dir_all(path.parent().unwrap_or(&d)).map_err(os_error)?;
     std::fs::write(&path, stub).map_err(os_error)?;
-    let row = json!({"kind": kind, "key": key, "prefix": prefix, "clone": root.to_string_lossy(), "session": (ask.var)("L7R_PAGE_SESSION"), "utc": consulted::now()});
+    let row = json!({"kind": kind, "key": key, "prefix": prefix, "clone": root.to_string_lossy(), "session": (ask.var)("KARO_PAGE_SESSION"), "utc": consulted::now()});
     std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -464,7 +464,7 @@ pub fn reserve(ask: &Ask<'_>) -> Result<PathBuf, Refused> {
     if !ask.url.is_empty() && kind == "registry" {
         let ctx = consulted::context(root).map_err(from_fault)?;
         let line = consulted::line(&ctx, ask.url, &format!("cited:{key}"), &[]);
-        let record_dir = l7r_gate_core::record::repo::tree_of(root).join("research");
+        let record_dir = karo_gate_core::record::repo::tree_of(root).join("research");
         consulted::append(&consulted::home(root), &[line], &record_dir).map_err(from_fault)?;
     }
     Ok(path)
@@ -501,7 +501,7 @@ pub fn reserved(
 // # Errors
 // The reservation's refusal, as the kind `Refusal`, or its failure.
 pub fn reserve_uncited(key: &str, root: &Path, url: &str) -> l7r_gate_archive::Result<PathBuf> {
-    let mirror = l7r_gate_core::record::repo::mirror_of(root);
+    let mirror = karo_gate_core::record::repo::mirror_of(root);
     let ask = Ask {
         kind: "uncited",
         key,
@@ -584,7 +584,7 @@ pub fn prefix_of_name(name: &str) -> Option<i64> {
         .map(|c| i64::try_from(int_of(&c[1])).unwrap_or(i64::MAX))
 }
 
-// `l7r-gate record reserve <kind> <key> [--root R] [--mirror M] [--url U] [--tags T] [--check PATH]` (`make reserve`): the new
+// `karo-gate record reserve <kind> <key> [--root R] [--mirror M] [--url U] [--tags T] [--check PATH]` (`make reserve`): the new
 // file's path on stdout; with `--check`, exit 0 where the ledger holds the path's prefix for this kind and key, and 1 where it
 // does not.
 #[must_use]
@@ -651,7 +651,7 @@ pub fn cli_with(
         r => resolve(&cwd.join(r)),
     };
     let mirror = match p.text("--mirror", "") {
-        "" => l7r_gate_core::record::repo::mirror_of(&root),
+        "" => karo_gate_core::record::repo::mirror_of(&root),
         m => resolve(&cwd.join(m)),
     };
     let check = p.text("--check", "");

@@ -62,7 +62,7 @@ fn passes<'a>(record: &'a [Value], disk: &str, free: &str) -> Vec<Pass<'a>> {
         .iter()
         .filter_map(|l| {
             Some(Pass {
-                t: l7r_os::iso::parse(l["utc"].as_str()?)?,
+                t: karo_os::iso::parse(l["utc"].as_str()?)?,
                 freed: gb(&l["freed"][disk])?,
                 free: gb(&l[free])?,
                 passed: &l["passed"][disk],
@@ -144,7 +144,7 @@ fn fresh(log: &[Value], what: &str, since: f64, now: f64, again: f64) -> Option<
 fn unreached(record: &[Value], log: &[Value], now: f64, bound: f64) -> Option<Finding> {
     let ends: Vec<(f64, &Value)> = record
         .iter()
-        .filter_map(|l| Some((l7r_os::iso::parse(l["utc"].as_str()?)?, l)))
+        .filter_map(|l| Some((karo_os::iso::parse(l["utc"].as_str()?)?, l)))
         .collect();
     let none = |l: &Value| {
         let of = l["folders"]["of"].as_u64().unwrap_or(0);
@@ -159,7 +159,7 @@ fn unreached(record: &[Value], log: &[Value], now: f64, bound: f64) -> Option<Fi
         kind: KIND,
         line: format!(
             "watchdog: the disk sweep ended at {} reached none of the {} build folders: its {} s ran out first, so it gave none of their \
-             space back ({free:.1} GB free) - find what took the time (its line in l7r-lane/disk-sweep.jsonl gives each part) and file the \
+             space back ({free:.1} GB free) - find what took the time (its line in karo-lane/disk-sweep.jsonl gives each part) and file the \
              mend, or do nothing where an open task mends it; a folder freed by hand or lower ages do not",
             stamp(*t),
             last["folders"]["of"],

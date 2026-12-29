@@ -1,6 +1,6 @@
 // What a feature owes, block by block.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
@@ -29,7 +29,7 @@ fn each_reason_a_feature_owes_a_review() {
         "plan-review-missing"
     );
     let dir = feature(Some(PLAN), None);
-    l7r_records::features::testkit::review(&dir, "{not json");
+    karo_records::features::testkit::review(&dir, "{not json");
     assert_eq!(owed(&dir).unwrap().0, "plan-review-missing");
     assert_eq!(
         owed(&feature(
@@ -113,7 +113,7 @@ fn a_verdict_survives_a_typo_and_nothing_more() {
     ] {
         plan_files(&dir, PLAN_375);
         assert!(
-            !std::fs::read_to_string(l7r_records::features::review_record::path(&dir))
+            !std::fs::read_to_string(karo_records::features::review_record::path(&dir))
                 .unwrap()
                 .contains("plan_text")
         );
@@ -475,7 +475,7 @@ fn the_truth_of_a_recorded_digest() {
 
 const BLOCKS: &str = "# Plan\n\n**D1 - shared.** Every gate is checked once.\n\n## Batch 1\n\n### Wave 1 (T01)\n\n**D2 - the sty.** The sty stands by the house (FR-001).\n\n## Batch 2\n\n### Wave 2 (T02)\n\n**D3 - the well.** The well stands by the lane (FR-002).\n\n## Notes\n\nA note on the waves, 3 items.\n";
 
-fn reviewed() -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn reviewed() -> karo_os::tempdir::Held<std::path::PathBuf> {
     let dir = feature(Some(BLOCKS), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
     git(&root, &["init", "-q", "-b", "main"]);
@@ -493,7 +493,7 @@ fn reviewed() -> l7r_os::tempdir::Held<std::path::PathBuf> {
 
 fn read_review(dir: &std::path::Path) -> Value {
     serde_json::from_str(
-        &std::fs::read_to_string(l7r_records::features::review_record::path(&dir)).unwrap(),
+        &std::fs::read_to_string(karo_records::features::review_record::path(&dir)).unwrap(),
     )
     .unwrap()
 }
@@ -519,7 +519,7 @@ fn an_edit_to_one_block_owes_that_block_alone() {
 fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     let dir = reviewed();
     let old = json!({"plan_sha256": digest(BLOCKS.as_bytes()), "plan_text": BLOCKS, "verdict": "CLEAR", "decisions": [within()]});
-    l7r_records::features::testkit::review(&dir, old.to_string());
+    karo_records::features::testkit::review(&dir, old.to_string());
     plan_files(&dir, BLOCKS.replace("by the lane", "by the pond"));
     assert!(owed(&dir).unwrap().1.contains("Wave 2 (T02)"));
     let slim = super::super::record::slim_record(&old);
@@ -531,7 +531,7 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
                 .values()
                 .all(|e| e["verdict"] == "CLEAR")
     );
-    l7r_records::features::testkit::review(&dir, slim.to_string());
+    karo_records::features::testkit::review(&dir, slim.to_string());
     assert!(owed(&dir).unwrap().1.contains("Wave 2 (T02)"));
     plan_files(&dir, BLOCKS.replace("checked once", "cheked once"));
     assert_eq!(owed(&dir), None);
@@ -650,7 +650,7 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
         None,
     )
     .unwrap();
-    let path = l7r_records::features::review_record::path(&dir);
+    let path = karo_records::features::review_record::path(&dir);
     let mut review: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     review["blocks"]["### T02 (<why: the finding or measurement that files it>)"] =
         json!({"sha256": digest(b"a stub"), "verdict": "CLEAR"});
@@ -744,13 +744,13 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
     let gone = format!("{REMOVED}### T23 the well");
     let both = vec![own.clone(), gone.clone()];
     let held = |feature: &str, tasks: &[&str]| {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: root.to_path_buf(),
             feature: feature.to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        karo_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
         super::delta_keys(&dir, &history)
     };
     assert_eq!(super::delta_keys(&dir, &history), both);

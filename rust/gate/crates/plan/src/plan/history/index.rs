@@ -37,7 +37,7 @@ use super::Version;
 const DIR: &str = "plan-index";
 // The 2 is the format: a version is the WHOLE plan at its commit, its rolled-over parts included, and a commit that changed only a
 // part is one. A file of format 1, which covers plan.md alone, is read as nothing and indexed again.
-const HEADER: &str = "l7r plan-index 2";
+const HEADER: &str = "karo plan-index 2";
 
 // The header line: the format and the stamp of the code that computes the digests.
 fn header() -> &'static str {

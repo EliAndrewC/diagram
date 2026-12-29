@@ -6,9 +6,9 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{dispatch_owed, logged, may_owe, CHUNK, FINDINGS};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
-const BUNDLE: &str = "/c/.git/l7r-lane/reviews/464-1.md";
+const BUNDLE: &str = "/c/.git/karo-lane/reviews/464-1.md";
 const SINCE: &str = "2026-11-30T02:06:53Z";
 
 fn row(t: &str, ev: &str, bundle: &str) -> String {
@@ -32,7 +32,7 @@ fn a_launch_line_at_or_after_the_owed_line_naming_the_bundle_is_the_mark() {
             "not json".to_owned(),
             json!({"ev": "PostToolUse", "tool": "Agent", "bundle": ""}).to_string(),
             row(late, "PreToolUse", BUNDLE),
-            row(late, "PostToolUse", "/c/.git/l7r-lane/reviews/464-11.md"),
+            row(late, "PostToolUse", "/c/.git/karo-lane/reviews/464-11.md"),
         ],
     );
     assert!(!logged(d.path(), BUNDLE, SINCE));
@@ -41,7 +41,7 @@ fn a_launch_line_at_or_after_the_owed_line_naming_the_bundle_is_the_mark() {
     // a relative path naming the same bundle, in another file of the directory
     put(
         &d.path().join("_unassigned.jsonl"),
-        &[row(late, "PostToolUse", ".git/l7r-lane/reviews/464-1.md")],
+        &[row(late, "PostToolUse", ".git/karo-lane/reviews/464-1.md")],
     );
     assert!(logged(d.path(), BUNDLE, SINCE));
     // a file not a log is not read
@@ -94,7 +94,7 @@ fn a_log_written_before_the_owed_line_no_directory_or_no_bundle_name_reads_as_no
 #[test]
 fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     use super::{dispatch_owed, Owed, FINDINGS};
-    use l7r_text::names::lane_dir;
+    use karo_text::names::lane_dir;
     let d = TempDir::new("t155-dispatch-owed");
     let common = d.path();
     assert_eq!(dispatch_owed(common), None);
@@ -104,10 +104,10 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     let owed = json!({"event": "owed", "batch": "464-1", "line": "review it", "review": BUNDLE, "utc": SINCE})
         .to_string();
     // carrying: no review owed yet
-    put(&lane.join(l7r_text::names::LANE_LOG), &[batch.clone()]);
+    put(&lane.join(karo_text::names::LANE_LOG), &[batch.clone()]);
     assert_eq!(dispatch_owed(common), None);
     put(
-        &lane.join(l7r_text::names::LANE_LOG),
+        &lane.join(karo_text::names::LANE_LOG),
         &[batch.clone(), owed],
     );
     let want = Owed {
@@ -125,7 +125,7 @@ fn the_owed_dispatch_is_the_open_batch_s_unanswered_review_or_fix_up_check() {
     assert_eq!(dispatch_owed(common), None);
     // a fix-up's check: answered only by its own commit's `fixed` or `voided`
     let fixup = json!({"event": "owed", "batch": "464-1", "line": "check it", "review": BUNDLE, "fixup": "fff"}).to_string();
-    put(&lane.join(l7r_text::names::LANE_LOG), &[batch, fixup]);
+    put(&lane.join(karo_text::names::LANE_LOG), &[batch, fixup]);
     let check = Owed {
         line: "check it".to_owned(),
         since: String::new(),
@@ -177,7 +177,7 @@ fn a_transcript_s_agent_or_task_call_naming_the_bundle_is_the_dispatch() {
         &t,
         &[
             json!({"type": "user", "message": {"content": BUNDLE}}).to_string(),
-            "not json naming /c/.git/l7r-lane/reviews/464-1.md".to_owned(),
+            "not json naming /c/.git/karo-lane/reviews/464-1.md".to_owned(),
             json!({"type": "assistant", "message": {"content": BUNDLE}}).to_string(),
             call("Bash", &read),
             // an Agent call whose prompt does not name it, on a line that does
@@ -261,7 +261,7 @@ fn a_dispatch_before_the_owed_line_is_an_earlier_ask_s() {
 fn the_cheap_look_passes_every_dispatch_the_whole_reading_names() {
     let d = TempDir::new("s1475-may-owe");
     let common = d.path();
-    let lane = l7r_text::names::lane_dir(common);
+    let lane = karo_text::names::lane_dir(common);
     std::fs::create_dir_all(&lane).unwrap();
     let batch = |b: &str| json!({"event": "batch", "batch": b, "changes": ["abcdef1"]}).to_string();
     let owed =
@@ -271,7 +271,7 @@ fn the_cheap_look_passes_every_dispatch_the_whole_reading_names() {
     let mut moved = owed("464-1");
     moved["moved"] = json!(true);
     let both = |lines: &[String]| {
-        put(&lane.join(l7r_text::names::LANE_LOG), lines);
+        put(&lane.join(karo_text::names::LANE_LOG), lines);
         (may_owe(common), dispatch_owed(common).is_some())
     };
     assert_eq!(both(&[batch("464-1")]), (false, false));
@@ -305,9 +305,9 @@ fn the_cheap_look_passes_every_dispatch_the_whole_reading_names() {
 fn the_cheap_look_reads_only_what_the_log_gained() {
     let d = TempDir::new("s1909-may-owe");
     let common = d.path();
-    let lane = l7r_text::names::lane_dir(common);
+    let lane = karo_text::names::lane_dir(common);
     std::fs::create_dir_all(&lane).unwrap();
-    let log = lane.join(l7r_text::names::LANE_LOG);
+    let log = lane.join(karo_text::names::LANE_LOG);
     let owed = json!({"event": "owed", "batch": "464-1", "review": BUNDLE, "line": "l"});
     put(&log, &[owed.to_string()]);
     assert!(may_owe(common));

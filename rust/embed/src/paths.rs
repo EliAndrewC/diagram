@@ -5,7 +5,7 @@
 // since other weights would give vectors the index cannot be compared with; a cache without it is refused with the fix.
 //
 // THE RUNTIME is the ONNX Runtime `scripts/container/onnxruntime.pin` pins and `install-onnxruntime.sh` installs; `L7R_ONNXRUNTIME` names
-// another library, `L7R_ONNXRUNTIME_HOME` moves the install, as it moves the script's.
+// another library, `KARO_ONNXRUNTIME_HOME` moves the install, as it moves the script's.
 
 use std::path::{Path, PathBuf};
 
@@ -25,16 +25,16 @@ pub fn pinned(name: &str) -> String {
         .to_owned()
 }
 
-// The runtime's library: `L7R_ONNXRUNTIME`, else the pinned version under `L7R_ONNXRUNTIME_HOME` (default `~/.cache/l7r-onnxruntime`).
+// The runtime's library: `L7R_ONNXRUNTIME`, else the pinned version under `KARO_ONNXRUNTIME_HOME` (default `~/.cache/karo-onnxruntime`).
 #[must_use]
 pub fn runtime(var: &dyn Fn(&str) -> String) -> PathBuf {
     let named = var("L7R_ONNXRUNTIME");
     if !named.is_empty() {
         return PathBuf::from(named);
     }
-    let home = var("L7R_ONNXRUNTIME_HOME");
+    let home = var("KARO_ONNXRUNTIME_HOME");
     let base = if home.is_empty() {
-        PathBuf::from(var("HOME")).join(".cache/l7r-onnxruntime")
+        PathBuf::from(var("HOME")).join(".cache/karo-onnxruntime")
     } else {
         PathBuf::from(home)
     };

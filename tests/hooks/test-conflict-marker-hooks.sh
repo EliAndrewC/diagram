@@ -8,7 +8,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/conflict-marker-hooks.sh"
-DETECT="$HERE/../../scripts/gates/l7r-gate.sh"
+DETECT="$HERE/../../scripts/gates/karo-gate.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
 trap 'rm -rf "$LOGROOT" "$FIX"' EXIT

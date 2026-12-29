@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{change, cli, found};
 use crate::sides::{Side, DIR};
@@ -42,7 +42,7 @@ fn sides(dir: &Path, icing: &str) {
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
@@ -69,7 +69,7 @@ fn bakery() -> TempDir {
     dir
 }
 
-fn asked(dir: &Path) -> l7r_gate_core::Reply {
+fn asked(dir: &Path) -> karo_gate_core::Reply {
     cli(&["--delta".to_owned(), dir.display().to_string()])
 }
 
@@ -270,7 +270,7 @@ fn a_tree_handed_on_and_a_commit_are_judged_as_the_disk_is() {
     let tree = git(&dir, &["rev-parse", "HEAD^{tree}"]);
     git(&dir, &["reset", "-q", "--soft", &base]);
     let told = format!("{} {}", tree.trim(), dir.path().display());
-    let by_tree = l7r_base::untracked::given(&told, || asked(&dir)).stderr;
+    let by_tree = karo_base::untracked::given(&told, || asked(&dir)).stderr;
     assert_eq!(by_tree, by_disk);
     commit(&dir);
     for (path, _) in FILES {

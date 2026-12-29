@@ -353,7 +353,7 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
@@ -421,7 +421,7 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements/looks.jsonl",

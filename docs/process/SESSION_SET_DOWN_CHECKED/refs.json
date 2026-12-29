@@ -106,7 +106,7 @@
       "citation": "// PROCESS: SESSION_SET_DOWN_CHECKED.running_read_in_order"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "citation": "# PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says"
     }
   ],
@@ -155,7 +155,7 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/late_notice.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/repeats.rs",
-    "scripts/hooks/l7r-hook",
+    "scripts/hooks/karo-hook",
     "tests/hooks/test-set-down-hooks.sh"
   ],
   "names": [
@@ -490,7 +490,7 @@
       "rule": "SESSION_SET_DOWN_CHECKED.said_once"
     },
     {
-      "file": "scripts/hooks/l7r-hook",
+      "file": "scripts/hooks/karo-hook",
       "rule": "SESSION_SET_DOWN_CHECKED.idle_check_says"
     },
     {

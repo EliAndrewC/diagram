@@ -2,7 +2,7 @@
 // starts no git.
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn run(root: &Path, args: &[&str]) {
     let name = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -11,7 +11,7 @@ fn run(root: &Path, args: &[&str]) {
 
 // `root` made a repository held in memory.
 fn held(root: &Path) {
-    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
 }
 
 fn put(root: &Path, rel: &str, text: &str) {
@@ -24,7 +24,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 
 // The open tasks `list` of the feature `9-x`, or of another directory under `specs/open/features/`, committed.
 fn tasks(root: &Path, home: &str, list: &str) {
-    l7r_os::testkit::tasks::put(&root.join("specs/open/features").join(home), list);
+    karo_os::testkit::tasks::put(&root.join("specs/open/features").join(home), list);
     run(root, &["add", "-A"]);
     run(root, &["commit", "-qm", home]);
 }
@@ -113,9 +113,9 @@ fn over_turns(read: impl FnOnce(&Path)) -> (usize, usize) {
             stderr: Vec::new(),
         })
     };
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(answer)));
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(answer)));
     read(Path::new("/no-such-repository/turns"));
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     counted.get()
 }
 
@@ -238,12 +238,13 @@ fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
     );
     let counted = std::rc::Rc::new(Cell::new((0, 0)));
     let count = std::rc::Rc::clone(&counted);
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
-        let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
-        let (lists, reads) = count.get();
-        count.set((lists + has("ls-tree"), reads + has("cat-file")));
-        None
-    })));
+    let before =
+        karo_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+            let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+            let (lists, reads) = count.get();
+            count.set((lists + has("ls-tree"), reads + has("cat-file")));
+            None
+        })));
     let stands = || task_file::listed(At::Tree(root), None).unwrap();
     let read = || task_file::listed(At::Rev(root, "main"), None).unwrap();
     for _ in 0..3 {
@@ -251,7 +252,7 @@ fn the_standalone_tasks_of_a_branch_are_listed_and_read_once() {
     }
     // the folder's own listing, asked before any is kept, then the spec root's; the open files in one read, the closed one in another
     assert_eq!(counted.get(), (2, 2));
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     let text = |rel: &str| {
         let dir = "specs/closed/standalone-tasks/";
         super::super::blobs(root, "main", dir, &[rel])[rel].clone()
@@ -306,14 +307,14 @@ fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
         None
     });
     let reading = ref_tips::Reading::begin();
-    let before = l7r_os::spawn::answering(Some(answers));
+    let before = karo_os::spawn::answering(Some(answers));
     for rels in [&many()[..], &many()[..1], &many()[..1]] {
         assert!(one(rels).contains("title: ranking one\n"));
     }
     for what in ["a", "b", "a"] {
         assert_eq!(made(what), "- [ ] T1 [touches: none] ranking one\n");
     }
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!(asked.get(), 2, "the commit, and its spec root");
     tasks(root, "9-x", "- [ ] T1 ranking two\n");
     let still = (one(&many()[..1]), made("c"));
@@ -340,13 +341,14 @@ fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
     tasks(root, "1-x", "- [ ] T1 moved again\n");
     let counted = std::rc::Rc::new(Cell::new((0, 0)));
     let count = std::rc::Rc::clone(&counted);
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
-        let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
-        let (lists, reads) = count.get();
-        // the spec root's listing and a feature's own files, not the two asks that name the features
-        count.set((lists + has("-r"), reads + has("cat-file")));
-        None
-    })));
+    let before =
+        karo_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {
+            let has = |word: &str| usize::from(cmd.get_args().any(|a| a == word));
+            let (lists, reads) = count.get();
+            // the spec root's listing and a feature's own files, not the two asks that name the features
+            count.set((lists + has("-r"), reads + has("cat-file")));
+            None
+        })));
     let reading = ref_tips::Reading::begin();
     let made = |n: usize| {
         let read = |at: &str| {
@@ -358,7 +360,7 @@ fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
     };
     let texts: Vec<String> = (1..=6).chain(1..=6).map(made).collect();
     drop(reading);
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!(texts[0], "- [ ] T1 [touches: none] moved again\n");
     assert_eq!(texts[5], "- [ ] T1 [touches: none] moved 6\n");
     assert_eq!(texts[..6], texts[6..]);

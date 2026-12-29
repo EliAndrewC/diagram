@@ -1,11 +1,11 @@
 // The filings kept on the real `git`, `make`, `sh` and `flock`: one whole filing on them, which also holds what `held.rs` says of the
 // fixture's quick to the real one, and the filings made at once, whose wait for the real lock is the thing tested.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::put;
+use karo_os::tempdir::TempDir;
 
 use super::concurrent::own_lines;
 use super::own_file::{file, STANDALONE};
@@ -15,8 +15,9 @@ use super::{archived_first, bytes, cli, common_of, landed, tree, words};
 // continued, red on each `FR-4nn` of the feature's tasks.md and its tasks' own files, as spec-lint reads a bare id that another feature defines; a check
 // that reads no specs/ file and leaves a file when it runs, since such a check is run all the same; the closing `printf` and the
 // stamp, each leaving a file if it runs.
-const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/open/features/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
-const EARLY: &str = "[ -f early-red ] || exit 0\necho 'l7r/a.py:3:1: F401 unused import'\nexit 1\n";
+const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/open/features/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check karo/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
+const EARLY: &str =
+    "[ -f early-red ] || exit 0\necho 'karo/a.py:3:1: F401 unused import'\nexit 1\n";
 const LINT: &str = "for f in \"$1\" \"${1%.md}\"/*.md; do [ -f \"$f\" ] && grep -nH 'FR-4[0-9][0-9]' \"$f\"; done | sed 's/^\\([^:]*:[0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
 
 // [`super::quick_repo`] on disk and in the real git, its quick the Makefile and scripts above.
@@ -77,7 +78,7 @@ fn two_filings_at_once_are_both_kept_under_two_ids() {
     put(
         &root,
         "slow.sh",
-        "touch running; sleep 0.3; echo 'l7r/a.py:3:1: F401 unused import'; exit 1\n",
+        "touch running; sleep 0.3; echo 'karo/a.py:3:1: F401 unused import'; exit 1\n",
     );
     let first = {
         let root = root.clone();
@@ -139,7 +140,7 @@ fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
 fn a_filing_and_a_note_hold_the_tree_s_lock_while_their_checks_run() {
     let (_dir, root) = quick_repo("task-add-tree-lock");
     put(&root, "Makefile", "quick:\n\t@sh asks.sh\n");
-    let asks = "at=$(git rev-parse --absolute-git-dir)/l7r-filing.lock\nflock -n \"$at\" true && echo free >> asked || echo held >> asked\n";
+    let asks = "at=$(git rev-parse --absolute-git-dir)/karo-filing.lock\nflock -n \"$at\" true && echo free >> asked || echo held >> asked\n";
     put(&root, "asks.sh", asks);
     assert_eq!(cli(&words(&["9001"]), &root, "a find").code, 0);
     let env = super::env_of(&[("TASK_FOLD_INTO", "T10")]);

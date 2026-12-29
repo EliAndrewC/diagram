@@ -8,7 +8,7 @@
 # LEFT ALONE: a name new with the package; a name whose old program is no longer registered (removed or upgraded away); an
 # `update-alternatives` a session runs itself, which is no dpkg run. So a name is moved on purpose by that command, after the install.
 # It never fails: dpkg would call the install failed.
-KEPT="${KEEP_COMMANDS_STATE:-/run/l7r-command-names}"
+KEPT="${KEEP_COMMANDS_STATE:-/run/karo-command-names}"
 case "${1:-}" in
 before) update-alternatives --get-selections >"$KEPT" 2>/dev/null ;;
 after)

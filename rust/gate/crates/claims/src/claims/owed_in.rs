@@ -13,7 +13,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
-use l7r_gate_core::split_doc::head_of;
+use karo_gate_core::split_doc::head_of;
 use serde_json::Value;
 
 use crate::record::repo::Fail;

@@ -1,4 +1,4 @@
-// `l7r-gate measure filing-labels [--labels FILE [--ruled FILE]] [--count N] [--root DIR]`, behind `make filing-labels`: how rightly new
+// `karo-gate measure filing-labels [--labels FILE [--ruled FILE]] [--count N] [--root DIR]`, behind `make filing-labels`: how rightly new
 // tasks are typed, by a reader who does not see the types. One look has three asks, in order:
 //
 // 1. Alone: a sample of the tasks filed since the last look, open and closed, each by its id and the title it was filed with, its tags
@@ -17,9 +17,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::filing_look::{added, base, setting, KEPT, SAMPLE};
-use l7r_gate_core::record::args::{parse, Spec};
-use l7r_gate_core::record::bundle::resolve;
-use l7r_records::features::{task_file, work_type};
+use karo_gate_core::record::args::{parse, Spec};
+use karo_gate_core::record::bundle::resolve;
+use karo_records::features::{task_file, work_type};
 use serde_json::{json, Value};
 
 use super::events::git;

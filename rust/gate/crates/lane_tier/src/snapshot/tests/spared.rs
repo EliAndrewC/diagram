@@ -211,9 +211,9 @@ fn a_prefix_before_mended_meanwhile_spares_nothing_and_one_with_no_tree_is_an_er
             let fix = git(&side, &["rev-parse", "HEAD"]);
             assert_ne!(sha, fix);
             git(&w.root, &["update-ref", STAGING, &fix]);
-            let done = serde_json::json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "done", "detail": "77 T74",
+            let done = serde_json::json!({"utc": karo_gate_core::record::repo::utc_now(), "event": "done", "detail": "77 T74",
                 "commit": fix, "handed_in": true});
-            let log = w.common.join(l7r_text::names::POOL_LOG);
+            let log = w.common.join(karo_text::names::POOL_LOG);
             std::fs::write(log, format!("{done}\n")).unwrap();
         }
         brought(&w.common, c)

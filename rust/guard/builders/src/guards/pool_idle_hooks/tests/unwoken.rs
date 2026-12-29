@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{process, put, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, lane_refusal, Lane};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // An owed list's row: its note, its trigger and its state.
 fn row(note: &str, when: &str, state: &str) -> String {
@@ -20,10 +20,10 @@ fn row(note: &str, when: &str, state: &str) -> String {
 fn owed_world(tag: &str, rows: &[String]) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-unwoken-{tag}"));
     // the clone is no repository: git in memory answers so, with no process started
-    l7r_os::testkit::git::run(&dir.join(".held").to_string_lossy(), &["init", "-q"]);
+    karo_os::testkit::git::run(&dir.join(".held").to_string_lossy(), &["init", "-q"]);
     let clone = dir.join("c");
     put(
-        &clone.join(".git/l7r-owed.jsonl"),
+        &clone.join(".git/karo-owed.jsonl"),
         &(rows.join("\n") + "\n"),
     );
     let proc = dir.join("proc");
@@ -98,7 +98,7 @@ fn a_lane_wait_a_running_agent_a_done_list_a_subagent_and_the_escape_pass() {
     assert_eq!(judge_lane(&stop("done"), Some(&done), &proc2), Lane::Quiet);
     // no list at all
     let (_d3, none, proc3) = owed_world("none", &[]);
-    std::fs::remove_file(none.join(".git/l7r-owed.jsonl")).unwrap();
+    std::fs::remove_file(none.join(".git/karo-owed.jsonl")).unwrap();
     assert_eq!(judge_lane(&stop("done"), Some(&none), &proc3), Lane::Quiet);
 }
 
@@ -115,9 +115,9 @@ fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
     let block = lane_refusal(&held).unwrap_or_default();
     let watch = format!("make -C {} watchdog", clone.display());
     assert!(block.contains(&watch), "{block}");
-    let lock = clone.join(".git").join(l7r_text::names::LANE_DIR);
-    let lock = lock.join(l7r_lane::lane_wake::WATCHDOG_LOCK);
-    let _held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = clone.join(".git").join(karo_text::names::LANE_DIR);
+    let lock = lock.join(karo_lane::lane_wake::WATCHDOG_LOCK);
+    let _held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
 }
 
@@ -126,33 +126,35 @@ fn a_running_watchdog_is_a_wake_source_and_the_block_names_it() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_guard_blocks_a_stop_over_an_open_owed_item_with_nothing_to_wake_it() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let rows = [row("land a repair", "its line reaching develop", "open")];
     let (_dir, clone, proc) = owed_world("run", &rows);
-    l7r_text::env::set("POOL_IDLE_ROOT", &clone);
-    l7r_text::env::set("POOL_IDLE_PROC", &proc);
-    let mut event = l7r_hooks::protocol::Event {
+    karo_text::env::set("POOL_IDLE_ROOT", &clone);
+    karo_text::env::set("POOL_IDLE_PROC", &proc);
+    let mut event = karo_hooks::protocol::Event {
         name: "Stop".to_owned(),
         input: stop("done"),
     };
-    let out = l7r_hooks::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    let out =
+        karo_hooks::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
     let held = out.contains("\"decision\":\"block\"") && out.contains("watchdog");
     assert!(held, "{out}");
 }
 
 // The whole hook's answer to `input`, a Stop of the clone `clone` with `/proc` at `proc`.
 fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
-    l7r_text::env::set("POOL_IDLE_ROOT", clone);
-    l7r_text::env::set("POOL_IDLE_PROC", proc);
-    let mut event = l7r_hooks::protocol::Event {
+    karo_text::env::set("POOL_IDLE_ROOT", clone);
+    karo_text::env::set("POOL_IDLE_PROC", proc);
+    let mut event = karo_hooks::protocol::Event {
         name: "Stop".to_owned(),
         input,
     };
-    let out = l7r_hooks::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
-    l7r_text::env::unset("POOL_IDLE_PROC");
-    l7r_text::env::unset("POOL_IDLE_ROOT");
+    let out =
+        karo_hooks::protocol::run(&mut event, &[crate::guards::pool_idle_hooks::GUARD]).stdout;
+    karo_text::env::unset("POOL_IDLE_PROC");
+    karo_text::env::unset("POOL_IDLE_ROOT");
     out
 }
 
@@ -162,12 +164,12 @@ fn guard_says(clone: &Path, proc: &Path, input: Value) -> String {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_session() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let rows = [row("land 477 T397", "T397 reaches develop", "open")];
     let (_dir, clone, proc) = owed_world("paused", &rows);
     let common = clone.join(".git");
     let cap = "the weekly soft cap (60%) is reached; Eli raises it with usage_cap.py cap <N>";
-    l7r_lane::pool_hold::pause(&common, cap, "t").unwrap();
+    karo_lane::pool_hold::pause(&common, cap, "t").unwrap();
     let out = guard_says(&clone, &proc, stop("done"));
     let held = out.contains("\"decision\":\"block\"") && out.contains("watchdog");
     assert!(held, "{out}");
@@ -175,7 +177,7 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
     assert_eq!(guard_says(&clone, &proc, stop(gm)), "");
     // the GM stopped the run and nothing is owed: nothing said
     let (_d2, done, proc2) = owed_world("paused-done", &[row("x", "y", "done")]);
-    l7r_lane::pool_hold::pause(&done.join(".git"), "the GM stopped the run", "t").unwrap();
+    karo_lane::pool_hold::pause(&done.join(".git"), "the GM stopped the run", "t").unwrap();
     assert_eq!(guard_says(&done, &proc2, stop("done")), "");
 }
 
@@ -184,7 +186,7 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     let (dir, clone, proc) = owed_world("soft-cap", &[row("x", "y", "done")]);
     let common = clone.join(".git");
     let caps = dir.join("usage-cap");
@@ -193,39 +195,39 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
         let v = serde_json::json!({"acct": {"cap": n}});
         std::fs::write(caps.join("caps.json"), v.to_string()).unwrap();
     };
-    l7r_text::env::set("USAGE_CAP_DIR", &caps);
-    let z = l7r_lane::pool_hold::Pause {
+    karo_text::env::set("USAGE_CAP_DIR", &caps);
+    let z = karo_lane::pool_hold::Pause {
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: "2026-12-10T00:18:39Z".to_owned(),
-        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,
             resets: None,
         }),
     };
-    l7r_lane::pool_hold::pause_as(&common, &z).unwrap();
+    karo_lane::pool_hold::pause_as(&common, &z).unwrap();
     cap(60);
     assert_eq!(guard_says(&clone, &proc, stop("done")), "");
     cap(85);
     let out = guard_says(&clone, &proc, stop("done"));
     assert!(out.contains("pause lifted (the cap now 85%)"), "{out}");
-    assert!(l7r_lane::pool_hold::paused(&common).is_none());
+    assert!(karo_lane::pool_hold::paused(&common).is_none());
     assert!(!guard_says(&clone, &proc, stop("done")).contains("pause lifted"));
     // its week reset: lifted at the cap it was made at, said once
     cap(60);
     let mut dated = z.clone();
     dated.soft_cap.as_mut().unwrap().resets = Some(1000.0);
-    l7r_lane::pool_hold::pause_as(&common, &dated).unwrap();
+    karo_lane::pool_hold::pause_as(&common, &dated).unwrap();
     let out = guard_says(&clone, &proc, stop("done"));
     let reset = "pause lifted (the account's week has reset)";
     assert!(out.contains(reset), "{out}");
     assert!(!guard_says(&clone, &proc, stop("done")).contains("pause lifted"));
     // the GM's own pause stands whatever the cap
-    l7r_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     assert_eq!(guard_says(&clone, &proc, stop("done")), "");
-    assert!(l7r_lane::pool_hold::paused(&common).is_some());
-    l7r_text::env::unset("USAGE_CAP_DIR");
+    assert!(karo_lane::pool_hold::paused(&common).is_some());
+    karo_text::env::unset("USAGE_CAP_DIR");
 }
 
 // Every block of the lane rule that asks for something to wake the session names the watchdog alone. It takes the wait's own

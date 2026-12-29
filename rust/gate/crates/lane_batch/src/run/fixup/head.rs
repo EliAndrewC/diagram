@@ -3,7 +3,7 @@
 // with clippy's `--fix`, then the format) over each crate of the attempt's red `lint` and `format` lines, one crate a call, in the
 // lane's own tree, or in a side tree while a gate still holds that one ([`beside`]), and never in a pool tree, at the base the
 // fix-up's ref holds. What the calls changed is kept as one commit on that base at
-// `l7r_queue::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line names it, and the tree is put back at the base. The
+// `karo_queue::builder_queue::repairs::linted::KEPT<batch>`, one [`EVENT`] line names it, and the tree is put back at the base. The
 // `owed` line and the brief name `git cherry-pick -n <sha>` as the builder's first step, so the builder is asked only for what is
 // still red.
 //
@@ -31,7 +31,7 @@
 //   with whitespace collapsed (`codeid::rust_tokens`), so such a change moves none of it. A fix that moved a token, such as a
 //   trailing comma or a reordered import, is not of this kind.
 // - The landing's first pass is clear of the fixes. It is asked of them while they are uncommitted in the tree over the base
-//   (`l7r_gate_land_hand_in::lane_pass`), the pass the batch's next attempt opens with. It takes seconds of the lane's step, so it is
+//   (`karo_gate_land_hand_in::lane_pass`), the pass the batch's next attempt opens with. It takes seconds of the lane's step, so it is
 //   asked only where every other condition holds and neither reason above does. A pass that refuses, or that cannot be asked,
 //   leaves the commit a head start.
 //
@@ -45,7 +45,7 @@ use std::process::Command;
 
 use serde_json::Value;
 
-use l7r_queue::builder_queue::repairs::linted::{EVENT, KEPT};
+use karo_queue::builder_queue::repairs::linted::{EVENT, KEPT};
 
 use crate::attribute::Red;
 use crate::log;
@@ -62,7 +62,7 @@ use step::{Desc, Do, End, Left, Outcome, Stand};
 // leaves few out.
 pub const CAP: usize = 8;
 // The environment's word for [`CAP`], a count; unset or unread, [`CAP`].
-pub const CAP_KNOB: &str = "L7R_LANE_LINT_CAP";
+pub const CAP_KNOB: &str = "KARO_LANE_LINT_CAP";
 
 // The crates whose head start may be taken whole without asking the first pass (a GUESS knob): the tooling's, each a directory and
 // every crate under it. An engine edit can owe a research claim or a review-gate declaration, which a fix-up builder's hand-in asks
@@ -125,7 +125,7 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> (bool, String) {
         .arg(tree)
         .env("GIT_INDEX_FILE", index)
         .args(args);
-    l7r_gate_core::spawn::output(&mut c).map_or((false, String::new()), |o| {
+    karo_gate_core::spawn::output(&mut c).map_or((false, String::new()), |o| {
         (
             o.status.success(),
             String::from_utf8_lossy(&o.stdout).trim().to_owned(),
@@ -136,7 +136,7 @@ fn indexed(tree: &Path, index: &Path, args: &[&str]) -> (bool, String) {
 // What `tree`'s tracked files hold beyond `base`, as one commit on it, made with a scratch index so that the tree's own is
 // untouched. None where a step failed; that nothing changed is the decider's to say (read at [`step::Do::Read`]).
 fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
-    let at = git(tree, &["rev-parse", "--git-path", "l7r-lint-fix.index"]).1;
+    let at = git(tree, &["rev-parse", "--git-path", "karo-lint-fix.index"]).1;
     let index = tree.join(at.trim());
     let made =
         indexed(tree, &index, &["read-tree", base]).0 && indexed(tree, &index, &["add", "-u"]).0;
@@ -146,9 +146,9 @@ fn committed(tree: &Path, base: &str, message: &str) -> Option<String> {
     let _ = std::fs::remove_file(&index);
     let ident = [
         "-c",
-        "user.name=l7r lane",
+        "user.name=karo lane",
         "-c",
-        "user.email=lane@l7r.invalid",
+        "user.email=lane@karo.invalid",
     ];
     let tree_id = written?.1;
     let args = [
@@ -247,7 +247,7 @@ impl Making<'_> {
             Do::Fix(c) => {
                 let arg = format!("CRATE={c}");
                 let mut run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &[]);
-                let fix = || outcome(l7r_os::spawn::output(&mut run));
+                let fix = || outcome(karo_os::spawn::output(&mut run));
                 let red = |(code, out, err): &(i32, String, String)| {
                     (*code != 0).then(|| format!("{out}{err}"))
                 };
@@ -270,7 +270,7 @@ impl Making<'_> {
             Do::Pass(message) => {
                 let entry = entry();
                 let feature = entry["feature"].as_str().unwrap_or_default();
-                let refused = l7r_gate_land_hand_in::lane_pass(tree, base, feature, &message);
+                let refused = karo_gate_land_hand_in::lane_pass(tree, base, feature, &message);
                 Outcome::Passed(refused.is_empty())
             }
             Do::Commit(message) => {
@@ -293,7 +293,7 @@ fn put(common: &Path, id: &str, (base, sha): (&str, &str)) -> bool {
     git(common, &["update-ref", &at, sha, base]).0 == Some(0)
 }
 
-// The side tree's name, beside the lane's tree. Its build directory is keyed by the name (`TARGET` in `l7r-gate.sh`), and the
+// The side tree's name, beside the lane's tree. Its build directory is keyed by the name (`TARGET` in `karo-gate.sh`), and the
 // scratch sweep keeps that directory (its `BUILT_INTO`), so a later head start builds warm though the tree is made anew each time.
 pub const SIDE: &str = "land-head";
 

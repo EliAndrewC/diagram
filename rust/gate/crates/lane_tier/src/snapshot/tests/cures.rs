@@ -49,8 +49,8 @@ fn absent(form: &str) {
         lists_apart(&w, &[&b]);
     }
     if form == "base-at" {
-        std::fs::remove_file(w.common.join(l7r_text::names::POOL_BUILT)).unwrap();
-        let log = w.common.join(l7r_text::names::POOL_LOG);
+        std::fs::remove_file(w.common.join(karo_text::names::POOL_BUILT)).unwrap();
+        let log = w.common.join(karo_text::names::POOL_LOG);
         let text = std::fs::read_to_string(&log).unwrap();
         let own = format!("\"commit\":\"{b}\"");
         assert!(text.contains(&own), "{text}");

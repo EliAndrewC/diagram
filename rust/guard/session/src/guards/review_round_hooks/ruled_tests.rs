@@ -14,13 +14,13 @@ fn a_capped_round_the_arbiter_ruled_is_not_held_as_owed() {
     let c = ctx(&d, NO_STALE, &format!("[\"{}\", \"T14\"]", dir.display()));
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &dir,
         json!({"block_reviews": [r, r, r, r]}).to_string(),
     );
     ruled(&d, &["round:spec-fidelity|plan:301-x#T14@5:accept"]);
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &dir,
         json!({"block_reviews": [r, r, r, r, r]}).to_string(),
     );
@@ -39,7 +39,7 @@ fn a_standalone_task_s_ruled_round_is_let_through() {
     std::fs::create_dir_all(&home).unwrap();
     let r = json!({"verdict": "BLOCKED", "blocks": ["### S1539 D"]});
     let four = json!({"block_reviews": [r, r, r, r]}).to_string();
-    l7r_records::features::testkit::review(&home, four);
+    karo_records::features::testkit::review(&home, four);
     let plan = "MODE 4: PLAN REVIEW of feature standalone-tasks, task S1539";
     let trigger = "round:spec-fidelity|plan:standalone-tasks#S1539@5";
     let o = spec(plan, &d, &c);

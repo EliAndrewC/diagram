@@ -23,7 +23,7 @@ pub fn move_map_data(root: &Path) -> String {
 }
 
 fn old_name() -> String {
-    l7r_text::data_dir::other("map-data").unwrap()
+    karo_text::data_dir::other("map-data").unwrap()
 }
 
 pub const PAGE: &str = "research/questions/0094-trade.html";
@@ -46,7 +46,7 @@ pub fn record_at(root: &Path) -> PathBuf {
     root.to_path_buf()
 }
 
-// [`record`], its commits, refs and index held in memory (`l7r_os::testkit::git`) and its files on disk: every `git` this thread asks
+// [`record`], its commits, refs and index held in memory (`karo_os::testkit::git`) and its files on disk: every `git` this thread asks
 // of it from here on is answered from values, with no process.
 pub fn held(tag: &str) -> crate::checks::TempDir {
     let dir = crate::checks::scratch(tag);
@@ -184,7 +184,7 @@ mod tests {
     // reads as empty once the folder has moved, so that every pop-up looks new.
     #[test]
     fn a_data_file_is_read_on_both_sides_of_its_folder_s_move() {
-        l7r_project::testkit::shop();
+        karo_project::testkit::shop();
         let root = crate::checks::scratch("repo-ledgers");
         held_in_memory(&root, &[]);
         let [now, old, page] = ["ledgers/a.md", "old/ledgers/a.md", "research/b.html"];

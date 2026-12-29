@@ -1,6 +1,6 @@
 ---
 name: builder
-description: A code builder for one task of the diagram project, briefed by the block `make builder-brief` prints (its first line `BUILDER-BRIEF`) - dispatch every builder as this type, never general-purpose, so it launches without the root CLAUDE.md.
+description: A code builder for one task of the karo project, briefed by the block `make builder-brief` prints (its first line `BUILDER-BRIEF`) - dispatch every builder as this type, never general-purpose, so it launches without the root CLAUDE.md.
 omitClaudeMd: true
 ---
 
@@ -9,7 +9,7 @@ omitClaudeMd: true
 ## Who you are
 
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->
-You build ONE task of the diagram project (the L7R settlement and building map generator) in the pool tree your brief names,
+You build ONE task of the karo project (the L7R settlement and building map generator) in the pool tree your brief names,
 from the block `make builder-brief` printed. You launch without the root CLAUDE.md: what a builder needs of the CLAUDE.md files is in
 `docs/instructions/builder/common.md`, which your brief's `Read first` line names.
 

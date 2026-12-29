@@ -8,14 +8,14 @@ pub mod answers;
 pub mod at_develop;
 pub mod ruled;
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::number_ranges;
-use l7r_text::py_text::split;
+use karo_base::number_ranges;
+use karo_text::py_text::split;
 use serde_json::{json, Value};
 
 pub use answers::{
@@ -30,7 +30,7 @@ use super::re;
 use super::repo::{cat_blobs, git, read_text, Fail};
 use super::translation;
 use crate::Reply;
-use l7r_maps_record::units::{self, question, Keyed, Record, Unit, QUESTIONS, SOURCE_DIRS};
+use karo_maps_record::units::{self, question, Keyed, Record, Unit, QUESTIONS, SOURCE_DIRS};
 
 static SOURCE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^\d+-([a-z0-9-]+)\.html$"));
 
@@ -45,15 +45,15 @@ fn usage(line: &str) -> Reply {
     }
 }
 
-// The merge base of HEAD with the branch work is compared with, else HEAD where there is no such branch; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
+// The merge base of HEAD with the branch work is compared with, else HEAD where there is no such branch; at a hand-in, the base it names (`karo_gate_core::delta_base`).
 #[must_use]
 pub fn merge_base(root: &Path) -> String {
-    l7r_gate_core::delta_base::named(root).unwrap_or_else(|| own_merge_base(root))
+    karo_gate_core::delta_base::named(root).unwrap_or_else(|| own_merge_base(root))
 }
 
 // [`merge_base`] where no hand-in names one.
 fn own_merge_base(root: &Path) -> String {
-    let against = l7r_gate_core::delta_base::against(root);
+    let against = karo_gate_core::delta_base::against(root);
     let stands = git(root, &["rev-parse", "--verify", "-q", against]);
     let ask: &[&str] = if stands.trim().is_empty() {
         &["rev-parse", "--verify", "-q", "HEAD"]
@@ -712,7 +712,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let parsed = match parse(args, &flags()) {
         Ok(p) => p,
         Err(complaint) => {
-            return usage(&format!("usage: l7r-gate record record-owed: {complaint}"))
+            return usage(&format!("usage: karo-gate record record-owed: {complaint}"))
         }
     };
     let root_arg = parsed.text("--root", ".");

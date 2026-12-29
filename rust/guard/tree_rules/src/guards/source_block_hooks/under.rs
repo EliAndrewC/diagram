@@ -6,9 +6,9 @@
 
 use std::path::Path;
 
-use l7r_hooks::brought::{files, stash};
-use l7r_os::tool::{ask, ask_git_private, Said};
-use l7r_tree_walk::tree::written::{
+use karo_hooks::brought::{files, stash};
+use karo_os::tool::{ask, ask_git_private, Said};
+use karo_tree_walk::tree::written::{
     applied, conflict_side, git_operands, git_writes, source_of, Applied, GitWrite,
 };
 

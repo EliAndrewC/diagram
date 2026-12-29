@@ -1,9 +1,9 @@
 // What a small change is, and what its plan section owes and is still asked.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::{write as write_pool, Tree};
+use karo_text::builder_pool::{write as write_pool, Tree};
 
 use super::super::tests::{feature_at, git, repo, run};
 use super::{
@@ -23,7 +23,7 @@ fn put(root: &Path, rel: &str, text: &str) {
 }
 
 // A builder's tree held for 375 T05, with `section` as the feature's plan and `rust/a.rs` of twenty lines, all committed.
-fn held(section: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn held(section: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(section), None, "375-x");
     put(&root, "rust/a.rs", &code(20));
@@ -124,7 +124,7 @@ fn limit(root: &Path, most: &str) {
         &std::fs::read_to_string(real).unwrap(),
     );
     let row = format!("{{\"small-change-lines\": {{\"state\": \"{most}\"}}}}");
-    l7r_os::testkit::knobs::write(root, &row);
+    karo_os::testkit::knobs::write(root, &row);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the setting"]);
 }
@@ -237,7 +237,7 @@ fn a_commit_is_counted_by_itself_and_one_not_there_is_no_count() {
         // a file git does not track is counted once from the tree read whole, which holds it
         let read = format!("{} {}", git(&root, &["write-tree"]), root.display());
         git(&root, &["reset", "-q"]);
-        let by_read = l7r_base::untracked::given(&read, || tree_lines(&root));
+        let by_read = karo_base::untracked::given(&read, || tree_lines(&root));
         assert_eq!(by_read, Some(lines));
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", rel]);
@@ -434,15 +434,15 @@ fn the_tree_s_work_is_asked_of_git_once_in_a_hold() {
     let (root, _dir) = held("## T05 the bath\n");
     put(&root, "rust/new.rs", &code(3));
     let lines = || work(&root, "").map(|s| s.lines);
-    let _ = (l7r_os::held::makes(), l7r_base::untracked::scans());
+    let _ = (karo_os::held::makes(), karo_base::untracked::scans());
     let changed = || super::super::checklist::changed(&root);
     let asked = super::super::held_reads(|| (lines(), lines(), tree_lines(&root), changed()));
     let paths = asked.3;
     assert_eq!((asked.0, asked.1, asked.2), (Some(3), Some(3), Some(3)));
     assert!(paths.contains(&"rust/new.rs".to_owned()), "{paths:?}");
-    let makes = l7r_os::held::makes();
+    let makes = karo_os::held::makes();
     assert_eq!((makes["tree's work"], makes["tree's diff"]), (1, 1));
-    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(karo_base::untracked::scans(), 1);
     put(&root, "rust/new.rs", &code(4));
     assert_eq!(lines(), Some(4));
 }

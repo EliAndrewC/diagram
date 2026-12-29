@@ -3,10 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::lane_log::{lines_of, mooted};
-use l7r_queue::builder_queue::repairs::open;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::lane_log::{lines_of, mooted};
+use karo_queue::builder_queue::repairs::open;
 use serde_json::{json, Value};
 
 use super::moot_by;
@@ -37,7 +37,7 @@ fn line(l: &Value) -> String {
 fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/484-x", &["T09 a task"]);
+    karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/484-x", &["T09 a task"]);
     git(dir.path(), &["add", "-A"]);
     git(dir.path(), &["commit", "-qm", "c"]);
     commit(dir.path(), "rust/a.rs", "fn a() {}\n");
@@ -61,13 +61,13 @@ fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
     put(dir.path(), ".git/builder-pool.log", &pool);
     put(
         dir.path(),
-        ".git/l7r-lane/lane.jsonl",
+        ".git/karo-lane/lane.jsonl",
         &line(
             &json!({"utc": EJECTED, "event": "eject", "of_batch": "lane-309", "change": change, "repair": "r359", "why": "arbiter"}),
         ),
     );
     let entry = json!({"utc": "2026-12-08T06:54:25Z", "repair": "r359", "feature": "484-x", "tasks": ["T09"], "kind": "fix", "ejected": [change], "batch": "lane-309", "why": "arbiter", "units": [ROUTE], "attempt": "ask:lane-484-T09"});
-    put(dir.path(), ".git/l7r-lane/repairs.jsonl", &line(&entry));
+    put(dir.path(), ".git/karo-lane/repairs.jsonl", &line(&entry));
     World {
         dir,
         common,
@@ -78,7 +78,7 @@ fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
 
 impl World {
     fn pool(&self) -> Vec<Value> {
-        lines_of(&self.common.join(l7r_text::names::POOL_LOG))
+        lines_of(&self.common.join(karo_text::names::POOL_LOG))
     }
 
     fn add(&self, rel: &str, l: &Value) {
@@ -152,7 +152,7 @@ fn the_usage_an_unknown_entry_another_kind_and_an_unopened_one_are_refused() {
     w.refused("r359", REASON, "1d5aef", 2, usage);
     assert_eq!(moot_by(&w.common, None, None, &w.by, NOW).code, 2);
     w.refused("r99", REASON, &w.by, 1, "no repair entry r99");
-    w.add("l7r-lane/repairs.jsonl", &json!({"repair": "r51", "kind": "fix", "tasks": ["T09"], "batch": "lane-25", "why": "red", "feature": "484-x", "ejected": [w.change]}));
+    w.add("karo-lane/repairs.jsonl", &json!({"repair": "r51", "kind": "fix", "tasks": ["T09"], "batch": "lane-25", "why": "red", "feature": "484-x", "ejected": [w.change]}));
     w.refused(
         "r51",
         REASON,
@@ -160,7 +160,7 @@ fn the_usage_an_unknown_entry_another_kind_and_an_unopened_one_are_refused() {
         1,
         "BY= closes only the round arbiter's repair, and r51 is not one",
     );
-    w.add("l7r-lane/repairs.jsonl", &json!({"repair": "r54", "kind": "fix", "tasks": ["T09"], "batch": "lane-26", "why": "arbiter", "feature": "484-x", "ejected": [w.change], "units": [ROUTE]}));
+    w.add("karo-lane/repairs.jsonl", &json!({"repair": "r54", "kind": "fix", "tasks": ["T09"], "batch": "lane-26", "why": "arbiter", "feature": "484-x", "ejected": [w.change], "units": [ROUTE]}));
     w.refused("r54", REASON, &w.by, 1, "r54 is not open");
 }
 
@@ -208,7 +208,7 @@ fn a_hand_in_on_neither_base_is_refused() {
 fn an_unwritable_log_writes_nothing_and_says_so() {
     use std::os::unix::fs::PermissionsExt;
     let w = world("moot-by-unwritable", "2026-12-08T06:51:59Z", false);
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     std::fs::set_permissions(&log, std::fs::Permissions::from_mode(0o444)).unwrap();
     let r = moot_by(&w.common, Some("r359"), Some(REASON), &w.by, NOW);
     assert_eq!(r.code, 1);

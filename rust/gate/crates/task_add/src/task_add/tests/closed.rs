@@ -2,8 +2,8 @@
 // written, its successors named: `make builder-next` neither offers nor names a box in a closed feature, so one kept there would
 // sit open unseen.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -51,7 +51,7 @@ fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
 // Asserts FEATURE_TASK_CAP.task_cap.
 #[test]
 fn a_feature_takes_a_task_only_where_the_filing_would_not_be_refused() {
-    use l7r_records::features::TASK_CAP;
+    use karo_records::features::TASK_CAP;
     let (_dir, root) = quick_repo("task-add-takes");
     let takes = |f: &str| super::super::takes(&root, f);
     let feature = |status: &str, held: usize| {

@@ -1,6 +1,6 @@
 // `make holder-peaks`: how much memory each kind of build-slot holder takes, read from the event logs and the memory sampler.
 //
-// It reads every `Phase` line of the event logs (`l7r-events/*.jsonl`) whose step is one of `WORK`, and the sampler's rows, one every
+// It reads every `Phase` line of the event logs (`karo-events/*.jsonl`) whose step is one of `WORK`, and the sampler's rows, one every
 // 10 s; their `shared.used` is the figure that memguard and the handout line read too. A holder's span is its step's `[t0, t1]`, with
 // the start moved past the step's own `slot-wait` and `slot-small` waits. A wait's OWNER is the step of the same tree and make that
 // holds the wait inside its span and began last before it: a lane gate's make runs its steps side by side, so a wait inside a long step
@@ -21,8 +21,8 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::epoch_iso;
-use l7r_gate_core::record::args::{parse, Spec};
+use karo_check_rounds::checks::arbiter::epoch_iso;
+use karo_gate_core::record::args::{parse, Spec};
 use serde_json::Value;
 
 use super::reply;
@@ -37,7 +37,7 @@ const GIB: f64 = 1_073_741_824.0;
 // The window when no `--from` is given: the two days before `--to`.
 const DEFAULT_SECS: f64 = 2.0 * 86_400.0;
 // The steps that compile or run tests: a span each. `guard-cases` is `tests/hooks/guard-cases.sh`'s cargo test of the guard crate, and
-// `check` is `l7r-gate rust check`'s `cargo check` of a crate: a builder's own that no test reaches, and once each crate built on a changed one.
+// `check` is `karo-gate rust check`'s `cargo check` of a crate: a builder's own that no test reaches, and once each crate built on a changed one.
 const WORK: &[&str] = &[
     "build",
     "cover-build",
@@ -52,7 +52,7 @@ const WORK: &[&str] = &[
 // A wait's slack: a wait owned by a step may start or end this many seconds past it (the logs' stamps are to the millisecond).
 const SLACK: f64 = 0.05;
 
-const USAGE: &str = "usage: l7r-gate measure holders (--common <git common dir> | --events <dir> --samples <file>...) [--slots <dir>] [--from ISO] [--to ISO] [--at FROM TO]\n";
+const USAGE: &str = "usage: karo-gate measure holders (--common <git common dir> | --events <dir> --samples <file>...) [--slots <dir>] [--from ISO] [--to ISO] [--at FROM TO]\n";
 
 // One holder's span, its start past its own waits.
 #[derive(Clone, Debug)]
@@ -304,14 +304,14 @@ fn is_jsonl(name: &str) -> bool {
     reason = "a window's end, a positive epoch second"
 )]
 fn stamp(at: f64) -> String {
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(at as u64);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(at as u64);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("{USAGE}l7r-gate measure holders: error: {why}\n"),
+        format!("{USAGE}karo-gate measure holders: error: {why}\n"),
         2,
     )
 }
@@ -327,7 +327,7 @@ fn read_all(paths: &[PathBuf]) -> Result<Vec<String>, String> {
         .collect()
 }
 
-// `l7r-gate measure holders ...`, `now` the window's end when `--to` is not given.
+// `karo-gate measure holders ...`, `now` the window's end when `--to` is not given.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let p = match parse(
@@ -355,7 +355,7 @@ pub fn cli(args: &[String], now: f64) -> Reply {
     let events = if p.has("--events") {
         PathBuf::from(p.text("--events", ""))
     } else {
-        common.join("l7r-events")
+        common.join("karo-events")
     };
     let samples: Vec<PathBuf> = if p.has("--samples") {
         p.all("--samples").into_iter().map(PathBuf::from).collect()

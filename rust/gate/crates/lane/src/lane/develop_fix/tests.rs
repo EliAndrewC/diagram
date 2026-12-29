@@ -1,8 +1,8 @@
 // `make develop-fix`'s words and promotion's runner around it; the command's own rules are `lane_tier/src/develop_fix/tests.rs`, its
 // whole walk the flow test's `develop_fix.rs`.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_lane_base::check_lock;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_lane_base::check_lock;
 
 use super::pause;
 use crate::asks::tests::repo;
@@ -14,7 +14,7 @@ fn the_verb_with_no_words_says_its_usage_and_an_unreadable_knob_is_said() {
     let r = ask(&["develop-fix"], dir.path());
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(r.stderr.contains("make develop-fix C="), "{}", r.stderr);
-    l7r_os::testkit::knobs::write(dir.path(), "not json\n");
+    karo_os::testkit::knobs::write(dir.path(), "not json\n");
     let r = ask(&["develop-fix"], dir.path());
     assert_eq!(r.code, 1, "{}", r.stderr);
     assert!(r.stderr.starts_with("develop-fix: "), "{}", r.stderr);
@@ -46,7 +46,7 @@ fn a_runner_that_does_not_stop_moves_nothing() {
     let common = dir.path().join(".git");
     std::fs::create_dir_all(common.join(crate::log::DIR)).unwrap();
     let held = std::fs::File::create(check_lock::lock_path(&common)).unwrap();
-    assert!(l7r_os::tool::flock(&held, "-n"));
+    assert!(karo_os::tool::flock(&held, "-n"));
     let e = pause(&common, 0.1).unwrap_err();
     assert!(e.contains("did not stop"), "{e}");
 }

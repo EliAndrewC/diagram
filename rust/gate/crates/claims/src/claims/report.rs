@@ -12,7 +12,7 @@ use std::process::{Command, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_os::spawn;
+use karo_os::spawn;
 use serde_json::Value;
 
 use super::bundle::{cited_pages, read_pages};
@@ -90,26 +90,26 @@ pub fn question_names(root: &Path) -> HashSet<String> {
 }
 
 // Each form problem whose file the branch's commits change since the merge base with the branch
-// work is compared with (`l7r_gate_core::delta_base`); a form is fixed, never carried. At a
+// work is compared with (`karo_gate_core::delta_base`); a form is fixed, never carried. At a
 // hand-in, the changed files are those the working tree changes against the base it names: the branch's commits would name every staged
 // batch's files and none of the builder's own uncommitted ones.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
-    let diff = match l7r_gate_core::delta_base::named(root) {
+    let diff = match karo_gate_core::delta_base::named(root) {
         Some(_) => super::carry::delta_paths(root).join("\n"),
         None => git(
             root,
             &[
                 "diff",
                 "--name-only",
-                &l7r_gate_core::delta_base::range(root),
+                &karo_gate_core::delta_base::range(root),
             ],
         ),
     };
     // a split procedure document's part changed is its document changed, whose path its sections' problems name
     let heads: Vec<String> = diff
         .split_whitespace()
-        .filter_map(l7r_gate_core::split_doc::head_of)
+        .filter_map(karo_gate_core::split_doc::head_of)
         .collect();
     let changed: HashSet<&str> = diff
         .split_whitespace()
@@ -345,7 +345,7 @@ pub fn base_tree(root: &Path, base: &str, into: &Path) -> Result<(), Fail> {
         if !archive.status.success() {
             return Err(format!(
                 "RuntimeError: claims: the base tree could not be read at {base}: {}",
-                l7r_text::py_text::strip(&String::from_utf8_lossy(&archive.stderr))
+                karo_text::py_text::strip(&String::from_utf8_lossy(&archive.stderr))
             ));
         }
         let tar = into.join("base.tar");
@@ -471,10 +471,10 @@ pub fn split_keys(text: &str, sep: char, known: &dyn Fn(&str) -> bool) -> Vec<St
     while i < parts.len() {
         let j = (i + 1..=parts.len())
             .rev()
-            .find(|&j| known(l7r_text::py_text::strip(&joined(i, j))))
+            .find(|&j| known(karo_text::py_text::strip(&joined(i, j))))
             .unwrap_or(i + 1);
         let key = joined(i, j);
-        let key = l7r_text::py_text::strip(&key);
+        let key = karo_text::py_text::strip(&key);
         if !key.is_empty() {
             keys.push(key.to_owned());
         }

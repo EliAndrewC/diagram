@@ -17,7 +17,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::short_reads;
+use karo_lane_facts::short_reads;
 use serde_json::{json, Map, Value};
 
 use super::super::events::ts;
@@ -36,7 +36,7 @@ pub const OTHER: &str = "other";
 // PROCESS: NONE (a unit, no process decision)
 pub const HOUR: f64 = 3600.0;
 // The directories Claude Code keeps the coordinating session's transcripts in: the main checkout's and the coordinator's tree's.
-const AT: [&str; 2] = ["-diagram", "-diagram--worktrees-coordinator"];
+const AT: [&str; 2] = ["-karo", "-karo--worktrees-coordinator"];
 
 // One message's usage, or a sum: turns, fresh, 5-minute and 1-hour cache writes, cache reads, output.
 pub type Counts = [i64; 6];

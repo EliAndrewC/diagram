@@ -1,6 +1,6 @@
 // What the map project asks of its own tasks: a parked stage's start refused, the old code of a stage being rebuilt held from its builder,
-// and the research a task does, as it is filed, briefed and ticked. The program `l7r-maps-tasks` answers the verbs that `.settings/project/tasks.toml` lists; it is
-// asked as `l7r-gate` is, `tasks <verb>`, what it judges as JSON on its input.
+// and the research a task does, as it is filed, briefed and ticked. The program `karo-maps-tasks` answers the verbs that `.settings/project/tasks.toml` lists; it is
+// asked as `karo-gate` is, `tasks <verb>`, what it judges as JSON on its input.
 
 mod boxes;
 mod briefed;
@@ -11,14 +11,14 @@ pub mod start;
 use std::io::Read;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::{
+use karo_gate_core::Reply;
+use karo_gate_task_base::{
     common_text, now_secs, raised, re, read_strict, reply, toplevel_or_dot, utc_text, write_file,
 };
 use serde_json::Value;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-tasks";
+pub const NAME: &str = "karo-maps-tasks";
 
 // The reading of an environment variable, a test's own in its tests.
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -70,13 +70,13 @@ fn word(v: &Value, key: &str) -> Result<String, String> {
 }
 
 #[cfg(test)]
-use l7r_gate_task_base::testkit as tests;
+use karo_gate_task_base::testkit as tests;
 #[cfg(test)]
 mod dispatch_tests;
 #[cfg(test)]
 mod e2e;
 #[cfg(test)]
 mod own_lists;
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

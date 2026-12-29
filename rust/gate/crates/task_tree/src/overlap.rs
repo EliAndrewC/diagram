@@ -2,8 +2,8 @@
 
 use std::fmt::Write as _;
 
-use l7r_queue::builder_queue::{self as queue, policy};
-use l7r_text::builder_pool;
+use karo_queue::builder_queue::{self as queue, policy};
+use karo_text::builder_pool;
 
 use crate::builder_tree::Pool;
 use crate::tasks_of::{spec_of, task_line};

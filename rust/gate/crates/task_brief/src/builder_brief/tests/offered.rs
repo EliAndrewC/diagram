@@ -2,8 +2,8 @@
 // refuses as built is passed over by both, and a session's brief does not depart from a run-list pick that the runner takes (the
 // runner's own brief still ranks it).
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::{common_of, env, run, words, world};
 
@@ -13,7 +13,7 @@ const KEY: &str = "ff8983905809d86d";
 fn given(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
     task_files(&root.join("specs/open/features/9002-y"), &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n"));
-    l7r_gate_task_tree::world::filed_on_develop(&root);
+    karo_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -63,27 +63,27 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
     let (dir, root) = given("offered-runner");
     dir.real_locks();
     let common = common_of(&root);
-    let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_lane::tiers::By {
+    let names = karo_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = karo_lane::tiers::By {
         why: "477 T602's test",
         who: "test",
         utc: "2026-12-16T12:00:00Z",
     };
-    l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_text::names::lane_dir(&common);
+    karo_lane::tiers::set(&root, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the runner gave T06 back; T05 is still its own
     put(
         &lane,
-        l7r_text::names::LANE_LOG,
+        karo_text::names::LANE_LOG,
         &format!(
             "{}\n",
-            serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
+            serde_json::json!({"utc": "t", "event": "move", "move": karo_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
-    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     assert_eq!(
         first_brief(&next),
@@ -94,7 +94,7 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
     let e = env(&dir);
     let taken = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
     assert_eq!(taken.code, 0, "{}", taken.stderr);
-    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(karo_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     drop(dir);
 }
@@ -104,8 +104,8 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
 #[test]
 fn a_brief_by_hand_past_the_pick_is_refused_and_the_runner_s_own_is_not_ranked_again() {
     let (dir, root) = given("offered-own");
-    let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
-    l7r_lane::pool_hold::run::set(&common_of(&root), &names, ("a set", "t"), (false, 2, 10))
+    let names = karo_lane::pool_hold::run::parse("9002 T05 9002 T06").unwrap();
+    karo_lane::pool_hold::run::set(&common_of(&root), &names, ("a set", "t"), (false, 2, 10))
         .unwrap();
     let mut e = env(&dir);
     let by_hand = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
@@ -124,33 +124,33 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     dir.real_locks();
     let common = common_of(&root);
     task_files(&root.join("specs/open/features/9002-y"), &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n- [ ] T07 the rest\n"));
-    l7r_gate_task_tree::world::filed_on_develop(&root);
-    let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06 9002 T07").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_lane::tiers::By {
+    karo_gate_task_tree::world::filed_on_develop(&root);
+    let names = karo_lane::pool_hold::run::parse("9002 T05 9002 T06 9002 T07").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = karo_lane::tiers::By {
         why: "497 T04's test",
         who: "test",
         utc: "2026-12-21T12:00:00Z",
     };
-    l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(&root, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     put(
         &root,
         ".tooling/logs/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n"),
     );
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
     // the runner gave T06 back, so it is the session's pick; T07 is the runner's
     put(
         &lane,
-        l7r_text::names::LANE_LOG,
+        karo_text::names::LANE_LOG,
         &format!(
             "{}\n",
-            serde_json::json!({"utc": "t", "event": "move", "move": l7r_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
+            serde_json::json!({"utc": "t", "event": "move", "move": karo_queue::builder_queue::policy::run::RUNNER_REFUSED, "task": "9002 T06", "run": "t"})
         ),
     );
-    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     assert_eq!(
         first_brief(&next),
@@ -172,7 +172,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
         next.contains("passed over: 9002 T07 - the lane's runner takes it"),
         "{next}"
     );
-    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(karo_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     drop(dir);
 }

@@ -162,7 +162,7 @@ fn one_step(raw: &[&str], above: &[usize]) -> bool {
     above
         .iter()
         .filter_map(|&i| raw[i].trim().strip_prefix(split::ONE_STEP))
-        .any(|why| l7r_base::escape::enough(why.trim()))
+        .any(|why| karo_base::escape::enough(why.trim()))
 }
 
 // Each function of `text` with a body, in the file's order, those under an allowance left out.
@@ -287,7 +287,7 @@ fn ask_of(root: &Path, args: &[String]) -> Result<Ask, crate::Reply> {
     let usage = |why: &str| {
         crate::Reply {
         stdout: String::new(),
-        stderr: format!("{why}usage: l7r-gate rust fn-length --base REV | --held | --all - the functions the tree's delta against REV's merge base, or a held tree's against its own start, changed, past clippy's too_many_lines bar of {BAR} lines (477 T677), or past {} once refused (497 T37)\n", split::LOWER),
+        stderr: format!("{why}usage: karo-gate rust fn-length --base REV | --held | --all - the functions the tree's delta against REV's merge base, or a held tree's against its own start, changed, past clippy's too_many_lines bar of {BAR} lines (477 T677), or past {} once refused (497 T37)\n", split::LOWER),
         code: 2,
     }
     };
@@ -303,7 +303,7 @@ fn ask_of(root: &Path, args: &[String]) -> Result<Ask, crate::Reply> {
         ["--base", rev] if !rev.trim().is_empty() => own.unwrap_or_else(|| rev.to_owned()),
         _ => return Err(usage("")),
     };
-    let merge = l7r_gate_core::plan::git_line(root, &["merge-base", &from, "HEAD"]);
+    let merge = karo_gate_core::plan::git_line(root, &["merge-base", &from, "HEAD"]);
     if merge.is_empty() {
         let why = format!("rust-checks: fn-length: {from} has no merge base with HEAD\n");
         return Err(usage(&why));

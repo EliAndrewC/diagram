@@ -9,12 +9,12 @@
 // builder-brief CRATE=`, kept on its registry entry, `builder_pool::crates_of`). Work whose paths are none (a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing. A task not yet briefed has no brief, so its line is
 // all there is.
 //
-// A LINE'S RUST NAMES: a line often names a crate's code by no repository path - `l7r_tree_walk::tree's`, `tree/quoted.rs`,
-// `bind.rs`. [`Crates`] reads the clone's Rust crates once, and [`named_in`] widens a module path (`l7r_tree_walk::tree`: a crate
+// A LINE'S RUST NAMES: a line often names a crate's code by no repository path - `karo_tree_walk::tree's`, `tree/quoted.rs`,
+// `bind.rs`. [`Crates`] reads the clone's Rust crates once, and [`named_in`] widens a module path (`karo_tree_walk::tree`: a crate
 // by its directory's or package's name, else its segments as a file, `policy::held` is `policy/held.rs`) and a relative `.rs`
 // path (`tree/quoted.rs`, `bind.rs`: every crate holding a file so ending) to the crates they name, or to none where they name
 // more than [`MOST`]. A trailing `'s` or `:<line>` is no part of a path. A line's bracketed labels (`[kind: docs/tooling]`) name
-// no path ([`unlabeled`]). The shared code stands in several crates, and a line's `shared::<m>` or `l7r_shared::<m>` names the
+// no path ([`unlabeled`]). The shared code stands in several crates, and a line's `shared::<m>` or `karo_shared::<m>` names the
 // one that holds `<m>.rs`.
 //
 // A FOLDER OF CRATES NAMED BARE (`rust/gate`, `rust/guard/shared`) is evidence, where a search ran, and names no path, in a line or in
@@ -33,12 +33,12 @@ use std::path::{Path, PathBuf};
 
 use super::super::{overlap, Entry};
 use super::{boxes, dir_of, Source, Tree, Work};
-use l7r_records::features::{lookup, task_view};
-use l7r_text::builder_pool::crates_of;
-use l7r_text::measurements;
+use karo_records::features::{lookup, task_view};
+use karo_text::builder_pool::crates_of;
+use karo_text::measurements;
 
 // The repository's top directories a path in a line starts with.
-static TOPS: l7r_project::Kept<[&str; 12]> = l7r_project::Kept::new(|| {
+static TOPS: karo_project::Kept<[&str; 12]> = karo_project::Kept::new(|| {
     [
         "rust/",
         "scripts/",
@@ -46,7 +46,7 @@ static TOPS: l7r_project::Kept<[&str; 12]> = l7r_project::Kept::new(|| {
         "dev/",
         "docs/",
         "specs/",
-        l7r_text::data_dir::path(""),
+        karo_text::data_dir::path(""),
         "pool/",
         "research/",
         ".claude/",
@@ -80,7 +80,7 @@ const PIECES: &str = "rust/guard/shared/";
 // THE CLONE'S RUST CRATES (the module's doc): each crate's directory with the names a line may call it by, and every `.rs` file.
 #[derive(Debug, Default)]
 pub struct Crates {
-    // Each crate's directory (`rust/gate/crates/task`) and its names (`task`, `l7r_gate_task`).
+    // Each crate's directory (`rust/gate/crates/task`) and its names (`task`, `karo_gate_task`).
     names: Vec<(String, Vec<String>)>,
     // Every `.rs` file under `rust/`, by its repository path.
     files: Vec<String>,
@@ -201,7 +201,7 @@ impl Crates {
         let Some(module) = rest.first() else {
             return Vec::new();
         };
-        if matches!(*first, "shared" | "l7r_shared") {
+        if matches!(*first, "shared" | "karo_shared") {
             return self.pieces(module, rest.get(1));
         }
         self.holding(&format!("{}.rs", segs.join("/")))
@@ -209,7 +209,7 @@ impl Crates {
 }
 
 // The names a line may call the crate at `at` by: its directory's last part and its package's name, with and without the
-// `l7r_` and `l7r_gate_` prefixes - a shared crate by its package's name alone, its directory's `lane` being a gate crate's too.
+// `karo_` and `karo_gate_` prefixes - a shared crate by its package's name alone, its directory's `lane` being a gate crate's too.
 fn crate_names(at: &str, toml: &Path) -> Vec<String> {
     let piece = at.starts_with(PIECES);
     let mut out = Vec::new();
@@ -231,8 +231,8 @@ fn crate_names(at: &str, toml: &Path) -> Vec<String> {
         }
         for n in [
             name.as_str(),
-            name.trim_start_matches("l7r_gate_"),
-            name.trim_start_matches("l7r_"),
+            name.trim_start_matches("karo_gate_"),
+            name.trim_start_matches("karo_"),
         ] {
             if !out.iter().any(|o| o == n) {
                 out.push(n.to_owned());
@@ -311,8 +311,8 @@ pub fn named(line: &str) -> Vec<String> {
 // The page of the procedure `line` is tagged with (`[procedure: close-out]`): the task follows it and does not edit it, so its line
 // naming it names no file to edit. Seven close-outs, each line citing its page, ran one at a time by it (2026-12-24).
 fn followed(line: &str) -> Option<String> {
-    let name = l7r_records::procedure::of(line)?.ok()?;
-    Some(format!("{}/{name}.md", l7r_records::procedure::DIR))
+    let name = karo_records::procedure::of(line)?.ok()?;
+    Some(format!("{}/{name}.md", karo_records::procedure::DIR))
 }
 
 // THE PATHS A BOX LINE NAMES with `crates` read (the module's doc): its repository paths, and the crates its Rust names name.
@@ -331,7 +331,7 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');
         // a setting by its one name, so two tasks that name it by its two still meet
-        let word = &*l7r_text::settings_dir::named(word);
+        let word = &*karo_text::settings_dir::named(word);
         if cited(word) || followed.as_deref() == Some(word) {
             continue;
         }

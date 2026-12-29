@@ -7,9 +7,9 @@ pub mod coord;
 pub mod found;
 pub mod stale_terms;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
-// Whether `l7r-gate record <args>` is one of this crate's.
+// Whether `karo-gate record <args>` is one of this crate's.
 // None is so heavy that its calls must take turns on the machine: the peaks were 8 MB (`found`) and 29 MB (`stale-dirs`), measured
 // 2026-12-23; `stale-terms`, git's own search, was not measured.
 #[must_use]
@@ -20,7 +20,7 @@ pub fn asked(args: &[String]) -> bool {
     )
 }
 
-// `l7r-gate record <args>`, where [`asked`] took it.
+// `karo-gate record <args>`, where [`asked`] took it.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
@@ -31,7 +31,7 @@ pub fn cli(args: &[String]) -> Reply {
     }
 }
 
-// `l7r-gate coord <args>`, read with this process's environment and working directory.
+// `karo-gate coord <args>`, read with this process's environment and working directory.
 #[must_use]
 pub fn coord_cli(args: &[String]) -> Reply {
     coord::cli(
@@ -43,9 +43,9 @@ pub fn coord_cli(args: &[String]) -> Reply {
     )
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

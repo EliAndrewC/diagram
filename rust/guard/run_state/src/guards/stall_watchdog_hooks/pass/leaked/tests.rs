@@ -8,13 +8,13 @@ use crate::guards::stall_watchdog_hooks::pass::{now, whole, Paths};
 const HOUR: u64 = 3600;
 
 struct Proc {
-    _dir: l7r_os::tempdir::TempDir,
+    _dir: karo_os::tempdir::TempDir,
     p: Paths,
     at: u64,
 }
 
 fn fake(tag: &str) -> Proc {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("guard-leaked-{tag}"));
+    let dir = karo_os::tempdir::TempDir::new(&format!("guard-leaked-{tag}"));
     let proc = dir.join("proc");
     std::fs::create_dir_all(proc.join("self")).unwrap();
     let at = whole(now());
@@ -87,7 +87,7 @@ fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
         23,
         "sh",
         1,
-        &["/tmp/l7r-tmp/l7r-x/clone/l7r-gate-heeds.sh", "lane"],
+        &["/tmp/karo-tmp/karo-x/clone/karo-gate-heeds.sh", "lane"],
         "/",
         90 * HOUR,
     );
@@ -96,7 +96,7 @@ fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
         "sleep",
         99,
         &["sleep", "30"],
-        "/tmp/l7r-tmp/l7r-y",
+        "/tmp/karo-tmp/karo-y",
         7 * HOUR,
     );
     // young, under the shell: not yet
@@ -121,9 +121,9 @@ fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
     f.add(28, "sleep", 27, &["sleep", "60"], "/work", 8 * HOUR);
     // and the hook entries that run it and its guard, under the hook's shell
     for (pid, entry) in [(40_001, "--watchdog-start"), (40_002, "--watchdog-guard")] {
-        let argv = ["l7r-guard", entry];
-        f.add(pid, "sh", 40, &["sh", "-c", "l7r-hook"], "/work", 8 * HOUR);
-        f.add(pid + 10, "l7r-guard", pid, &argv, "/work", 8 * HOUR);
+        let argv = ["karo-guard", entry];
+        f.add(pid, "sh", 40, &["sh", "-c", "karo-hook"], "/work", 8 * HOUR);
+        f.add(pid + 10, "karo-guard", pid, &argv, "/work", 8 * HOUR);
     }
     // a wait is no exemption: a make lane-wait past the bound is named, its shell with it
     f.add(
@@ -138,12 +138,12 @@ fn an_old_process_under_a_session_s_shell_or_the_scratch_directory_is_named() {
     // old and nowhere: a daemon
     f.add(29, "cron", 1, &["cron"], "/", 90 * HOUR);
     // a cycle in the scratch directory: the walk ends at its bound
-    f.add(30, "sh", 31, &["sh"], "/tmp/l7r-tmp/l7r-z", 9 * HOUR);
-    f.add(31, "sh", 30, &["sh"], "/tmp/l7r-tmp/l7r-z", 9 * HOUR);
+    f.add(30, "sh", 31, &["sh"], "/tmp/karo-tmp/karo-z", 9 * HOUR);
+    f.add(31, "sh", 30, &["sh"], "/tmp/karo-tmp/karo-z", 9 * HOUR);
     // a process with no stat
     std::fs::create_dir_all(f.p.proc.join("32")).unwrap();
     let got = named(&f.p, &regs, f.at);
-    let scratch = "under /l7r-tmp".to_owned();
+    let scratch = "under /karo-tmp".to_owned();
     let session = "under session coord (s1)".to_owned();
     let other = "under session other (s2)".to_owned();
     assert_eq!(
@@ -177,7 +177,7 @@ fn each_leak_is_named_once_and_a_dry_run_names_each_writing_nothing() {
         23,
         "sh",
         1,
-        &["/tmp/l7r-tmp/l7r-x/run.sh", "lane"],
+        &["/tmp/karo-tmp/karo-x/run.sh", "lane"],
         "/",
         90 * HOUR,
     );
@@ -185,7 +185,7 @@ fn each_leak_is_named_once_and_a_dry_run_names_each_writing_nothing() {
     let t = f.at as f64;
     let first = leak_lines(&f.p, &[], t);
     assert_eq!(first.len(), 1);
-    let want = "Z leaked process 23 alive 90h00m under /l7r-tmp: /tmp/l7r-tmp/l7r-x/run.sh lane";
+    let want = "Z leaked process 23 alive 90h00m under /karo-tmp: /tmp/karo-tmp/karo-x/run.sh lane";
     assert!(first[0].ends_with(want), "{}", first[0]);
     assert!(leak_lines(&f.p, &[], t).is_empty());
     let kept = std::fs::read_to_string(f.p.state.join("leaked")).unwrap();

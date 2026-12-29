@@ -8,14 +8,14 @@
 // as after a filing that stopped and was merged by hand.
 //
 // It never runs under a running queue. The runner marks its queue running in the tree's own git directory from its start to its end
-// (`l7r_maps_shared::page_queue`), and the tree is held while the mark names a live runner. The queue's own filing at its end is let
+// (`karo_maps_shared::page_queue`), and the tree is held while the mark names a live runner. The queue's own filing at its end is let
 // through: it carries the runner's pid as `L7R_PAGE_QUEUE_END`.
 
 use std::path::Path;
 
-use l7r_maps_shared::page_queue::{running, END_VAR};
-use l7r_text::builder_pool::pages_role;
-use l7r_text::layout::{common_git_dir, Layout};
+use karo_maps_shared::page_queue::{running, END_VAR};
+use karo_text::builder_pool::pages_role;
+use karo_text::layout::{common_git_dir, Layout};
 use serde_json::json;
 
 // Whether `top` is one of the pages role's trees of the layout its common directory reads. Several queues run at once, in `pages`,

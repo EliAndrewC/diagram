@@ -3,8 +3,8 @@
 
 use super::*;
 use crate::run::fixup::tests::{lane, of, phase, reds, row, strings};
-use l7r_gate_core::ci::fixtures::no_repo;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::no_repo;
+use karo_os::tempdir::TempDir;
 
 const FILED: &str = "0123456789abcdef";
 

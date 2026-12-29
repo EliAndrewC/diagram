@@ -1,11 +1,11 @@
 // Each filing says whether the GM's words call it a priority (`PRIORITY=`), and its task takes its place on the list as it is filed.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_task_tree::told::Told;
-use l7r_lane::pool_hold::{self, run};
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_task_tree::told::Told;
+use karo_lane::pool_hold::{self, run};
 
 use super::super::cli_kind_with;
 use super::env_of;
@@ -117,7 +117,7 @@ fn no_is_taken_where_the_word_stands_outside_his_quote() {
 #[test]
 fn no_is_refused_where_the_title_holds_what_he_called_out_lately() {
     let w = World::new("priority-called-out");
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let today = now.get(..10).unwrap();
     let quote = format!("the line goes. The GM, {today}: \"why do we hide that stuff?\"");
     let word =

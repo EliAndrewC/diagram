@@ -8,7 +8,7 @@ use crate::checks::scratch;
 
 const TASKS: &str = "# Tasks\n\n- [ ] T05 the GM's four cuts (2026-12-12, 998 request.md): wait on the reply\n- [ ] T06 the sty\n";
 
-fn features() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
+fn features() -> (karo_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
     let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
@@ -19,7 +19,7 @@ fn features() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     ] {
         std::fs::write(dir.join(name), text).unwrap();
     }
-    l7r_gate_core::ci::fixtures::task_files(&dir, TASKS);
+    karo_gate_core::ci::fixtures::task_files(&dir, TASKS);
     let other = root.join("specs/open/features/998-other");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(

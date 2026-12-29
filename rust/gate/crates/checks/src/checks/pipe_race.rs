@@ -5,7 +5,7 @@
 // script, a command captured first.
 //
 // Every shell file is read, pipefail or not: a sourced file runs under its caller's (`scripts/hooks/lib/failed-open-log.sh`, sourced
-// by `l7r-guard.sh`), and a file that gains pipefail later would arm the race silently. `head` and `sed q` exit early too and are not
+// by `karo-guard.sh`), and a file that gains pipefail later would arm the race silently. `head` and `sed q` exit early too and are not
 // refused, since these files do not read such a pipe's status; one that did would lose the same race, and this check would not say so.
 //
 // Run by every `make hooks-test`, in its tail, which no unchanged suite skips. A run is recorded under `USAGE_LOG_TOOL`.
@@ -25,7 +25,7 @@ const SCOPE: [&str; 2] = ["tests", "scripts"];
 const ESCAPE: &str = "# pipe-ok:";
 
 fn pattern(text: &str) -> Regex {
-    l7r_text::regex::build(text).unwrap()
+    karo_text::regex::build(text).unwrap()
 }
 
 // A pipe (not `||`) into grep, and the grep's words up to the next separator.
@@ -41,7 +41,7 @@ static SHEBANG: LazyLock<Regex> = LazyLock::new(|| pattern(r"^#!.*\b(?:ba)?sh\b"
 // Does this line escape the check, with a reason that clears the shared floor?
 fn escaped(line: &str) -> bool {
     line.split_once(ESCAPE)
-        .is_some_and(|(_, why)| l7r_base::escape::enough(why))
+        .is_some_and(|(_, why)| karo_base::escape::enough(why))
 }
 
 // Does this (joined) line pipe into an early-exit grep?
@@ -105,7 +105,7 @@ fn problems(root: &Path) -> Vec<String> {
     out
 }
 
-// `l7r-gate check pipe-race [--root ROOT]`.
+// `karo-gate check pipe-race [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = match named_root(args, root) {
         Ok(root) => root,

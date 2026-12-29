@@ -27,7 +27,7 @@ fn lines(rows: &[serde_json::Value]) -> String {
 // Asserts HEADLESS_SESSION_RESUMED.returned_resumed_early.
 #[test]
 fn the_transcript_says_what_was_queued_and_whether_the_turn_ended() {
-    let d = l7r_gate_core::ci::fixtures::scratch("watch-read");
+    let d = karo_gate_core::ci::fixtures::scratch("watch-read");
     let p = d.to_string_lossy().into_owned();
     let note = "<task-notification>done</task-notification>";
     put(
@@ -69,7 +69,7 @@ fn the_transcript_says_what_was_queued_and_whether_the_turn_ended() {
 // Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
 #[test]
 fn the_returned_reports_and_the_transcripts_directory() {
-    let d = l7r_gate_core::ci::fixtures::scratch("watch-files");
+    let d = karo_gate_core::ci::fixtures::scratch("watch-files");
     let log = d.to_string_lossy().into_owned();
     assert_eq!(returned_file(&log, &[]), Ok(None));
     let at = returned_file(&log, &["a".to_owned(), "b".to_owned()])
@@ -113,7 +113,7 @@ fn claude_in(proc: &Path, sid: &str) -> std::process::Child {
 // Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
 #[test]
 fn the_session_s_processes_are_read_by_their_arguments() {
-    let d = l7r_gate_core::ci::fixtures::scratch("watch-pids");
+    let d = karo_gate_core::ci::fixtures::scratch("watch-pids");
     let proc = d.join("proc");
     put(&proc.join("1/cmdline"), "claude\0--resume\0s1\0");
     put(&proc.join("2/cmdline"), "node\0--session-id\0s1\0");
@@ -153,7 +153,7 @@ fn counted(checks: u32, asked: &mut u32) -> impl FnMut(Duration) -> bool + '_ {
 // Asserts HEADLESS_SESSION_RESUMED.returned_resumed_early.
 #[test]
 fn each_check_takes_its_path_however_slow_the_host() {
-    let d = l7r_gate_core::ci::fixtures::scratch("watch-paths");
+    let d = karo_gate_core::ci::fixtures::scratch("watch-paths");
     let (projects, proc) = (d.join("projects"), d.join("proc"));
     std::fs::create_dir_all(&projects).unwrap();
     let p = projects.to_string_lossy().into_owned();
@@ -207,7 +207,7 @@ fn each_check_takes_its_path_however_slow_the_host() {
 // Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
 #[test]
 fn a_started_watch_ends_a_stall_and_stops_when_halted() {
-    let d = l7r_gate_core::ci::fixtures::scratch("watch-stall");
+    let d = karo_gate_core::ci::fixtures::scratch("watch-stall");
     let (projects, proc) = (d.join("projects"), d.join("proc"));
     std::fs::create_dir_all(&projects).unwrap();
     let p = projects.to_string_lossy().into_owned();
@@ -228,7 +228,7 @@ fn a_started_watch_ends_a_stall_and_stops_when_halted() {
 #[test]
 fn a_check_s_wait_gives_back_what_was_freed() {
     let (halt, wait) = std::sync::mpsc::channel();
-    assert!(l7r_gate_core::given_back(|_| {
+    assert!(karo_gate_core::given_back(|_| {
         assert!(waited(&wait, Duration::ZERO));
         std::fs::read_to_string("/proc/self/status").unwrap()
     }));

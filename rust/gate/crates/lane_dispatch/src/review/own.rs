@@ -6,7 +6,7 @@
 //
 // WHAT IT WROTE, NOT THE FILE AS IT STANDS: each filing names every file it made or changed with its text before and after
 // (`task_add::cli_wrote_by`, [`Wrote::moved`]): a new task's own file, which has no text before, or an open task's with a note put in
-// it. That change alone is laid onto HEAD's text (`l7r_gate_land_base::lay`: a three-way merge, `git merge-file`, and where that calls
+// it. That change alone is laid onto HEAD's text (`karo_gate_land_base::lay`: a three-way merge, `git merge-file`, and where that calls
 // an insertion beside the other writer's a conflict, the inserted lines put beside their line); a file it removed is taken out of the
 // commit. So another writer's uncommitted edit of the same file stays in the tree, uncommitted. The private index and the
 // compare-and-swap of HEAD are as in the reviews crate's `ledger_passes/own_commit.rs`, where `make ledger-owed COMMIT=` leaves another
@@ -14,8 +14,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_reviews::reviews::clone_kept;
-use l7r_gate_task_add::task_add::wrote::Moved;
+use karo_gate_reviews::reviews::clone_kept;
+use karo_gate_task_add::task_add::wrote::Moved;
 use std::process::Command;
 
 // The changes made to one file, in the order made: each one's text before and after it, None where no file.
@@ -92,7 +92,7 @@ fn git(dir: &Path, args: &[&str], stdin: &str, index: Option<&Path>) -> Result<S
     if let Some(i) = index {
         cmd.env("GIT_INDEX_FILE", i);
     }
-    let done = l7r_gate_core::spawn::fed_bytes(&mut cmd, stdin.as_bytes().to_vec())
+    let done = karo_gate_core::spawn::fed_bytes(&mut cmd, stdin.as_bytes().to_vec())
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if done.status.success() {
         return Ok(String::from_utf8_lossy(&done.stdout).into_owned());
@@ -110,10 +110,10 @@ fn top(tree: &Path) -> Option<PathBuf> {
     Some(PathBuf::from(out.trim()))
 }
 
-// HEAD's `ours` with `base` -> `theirs` laid on it (`l7r_gate_land_base::lay`: a three-way merge, else its inserted lines put
+// HEAD's `ours` with `base` -> `theirs` laid on it (`karo_gate_land_base::lay`: a three-way merge, else its inserted lines put
 // beside their line), its sides written in `scratch`; why not, where neither lays it.
 fn merged(scratch: &Path, ours: &str, base: &str, theirs: &str) -> Result<String, String> {
-    l7r_gate_land_base::lay::lay(scratch, ours, base, theirs)?.ok_or_else(|| {
+    karo_gate_land_base::lay::lay(scratch, ours, base, theirs)?.ok_or_else(|| {
         "its lines do not lay cleanly onto HEAD's text beside another uncommitted edit".to_owned()
     })
 }
@@ -136,10 +136,10 @@ pub(super) fn commit(tree: &Path, wrote: &Wrote, message: &str) -> Result<Option
     // Another filing may have HEAD at a commit of its own mid-run, and a commit made on that would be left on no ref. So the tree's
     // commit lock is held, until the index has followed below.
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
-    let lock = l7r_gate_reviews::reviews::clone_lock::held(
+    let lock = karo_gate_reviews::reviews::clone_lock::held(
         &top,
         "make tier-review's carry",
-        l7r_gate_reviews::reviews::clone_lock::WAIT,
+        karo_gate_reviews::reviews::clone_lock::WAIT,
     )?;
     let head = git(&top, &["rev-parse", "--verify", "HEAD"], "", None)?
         .trim()
@@ -220,7 +220,7 @@ fn on_head(
     blobs: &[(&str, Option<String>)],
     message: &str,
 ) -> Result<String, String> {
-    let index = gitdir.join(format!("l7r-carry-{}.index", std::process::id()));
+    let index = gitdir.join(format!("karo-carry-{}.index", std::process::id()));
     let built = git(top, &["read-tree", head], "", Some(&index)).and_then(|_| {
         for (rel, blob) in blobs {
             let put = entry(rel, blob.as_deref());

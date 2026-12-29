@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::task_view::touches_of;
+use karo_records::features::task_view::touches_of;
 
 use super::super::bundle::rule_history::printed;
 use super::super::histories;

@@ -1,4 +1,4 @@
-// A handout's own branch: `task/<feature>-<tasks>` is made and checked out by `make builder-tree` alone, inside `l7r-gate`, whose `git`
+// A handout's own branch: `task/<feature>-<tasks>` is made and checked out by `make builder-tree` alone, inside `karo-gate`, whose `git`
 // no Bash hook sees - so a hand command that MAKES a `task/` branch, in any form `made` reads, is refused, naming that maker. A hand
 // delete or push of a `task/` branch passes, since neither makes one.
 

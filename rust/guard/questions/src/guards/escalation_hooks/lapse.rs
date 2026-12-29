@@ -1,7 +1,7 @@
 // A message to the GM that admits a lapse of the session's own, or names a fault of a tool or a process, and says nothing that mends it
 // is held: the GM should not have to ask what is being done about it. No list of words finds an admitted fault, so models read the message.
 //
-// It is asked from the Stop's background check (`l7r-guard --idle-check`), never at the Stop itself: a read takes some seconds, the
+// It is asked from the Stop's background check (`karo-guard --idle-check`), never at the Stop itself: a read takes some seconds, the
 // Stop's guards together have one (`timing::STOP_BUDGET_SECS`), and the message is before the GM by then either way.
 //
 // The readings must agree. The first lists each problem the message states with the words that answer it. Of each that has none, the same
@@ -20,11 +20,11 @@ use std::time::Duration;
 use serde_json::Value;
 
 use super::{backward, complaint, message_key, miss, top_of};
-use l7r_base::state::field;
-use l7r_lane_facts::knobs::{clone_of, value};
-use l7r_lane_facts::short_reads::{self, Asker};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_lane_facts::knobs::{clone_of, value};
+use karo_lane_facts::short_reads::{self, Asker};
+use karo_os::log;
+use karo_os::session::Session;
 
 const FIRST: &str = include_str!("lapse/first.txt");
 const SECOND: &str = include_str!("lapse/second.txt");
@@ -63,7 +63,7 @@ fn model_of(tree: &Path, size: &str) -> String {
     } else {
         ("lapse-large-model", "opus")
     };
-    let common = l7r_text::layout::common_dir(tree);
+    let common = karo_text::layout::common_dir(tree);
     let set = common.and_then(|c| value(&clone_of(&c), knob).ok());
     set.unwrap_or_else(|| measured.to_owned())
 }
@@ -229,7 +229,7 @@ fn judge(
 // Whether the session's message `key` is taken to be read now, once each: the last is kept in `<git common dir>/lapse-read/<session>`.
 // Where it cannot be kept the message is not read, since it could then be held at every Stop.
 fn taken(clone: &Path, session: &str, key: &str) -> bool {
-    let Some(common) = l7r_text::layout::common_dir(clone) else {
+    let Some(common) = karo_text::layout::common_dir(clone) else {
         return false;
     };
     let dir = common.join("lapse-read");
@@ -238,7 +238,7 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
         return false;
     }
     let _ = std::fs::create_dir_all(&dir);
-    l7r_os::file_swap::put(&file, key.as_bytes()).is_ok()
+    karo_os::file_swap::put(&file, key.as_bytes()).is_ok()
 }
 
 // The block for the Stop `input`, or None. Its caller, the idle check, has passed over a sub-agent's Stop and a headless session's.

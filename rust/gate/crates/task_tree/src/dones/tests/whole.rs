@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
+use karo_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -41,19 +41,19 @@ fn every_done_ref_staging_lacks_is_listed_with_what_it_waits_on() {
     assert_eq!(off(), "");
     // a hand-in staging holds: nothing said
     let on = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &on]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T01", &on]);
     assert_eq!(off(), "");
     // a staged hand-in staging lacks (a lost commit): named, and what puts it there
     put(&tree, "scripts/b.py", "y = 1\n");
     git(&tree, &["add", "-A"]);
     git(&tree, &["commit", "-qm", "9001 T02: lost"]);
     let lost = git(&tree, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T02", &lost]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T02", &lost]);
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T02", "commit": lost, "handed_in": true, "base": "staged"});
     builder_tree::log_in(&common_of(&root), &line);
     assert_eq!(
         off(),
-        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/karo/done/9001-T02 {} - NEVER REACHED STAGING (lost work): make carry COMMIT={lost} in a tree at staging, then make file-staged\n", &lost[..10])
     );
 }
 
@@ -67,12 +67,12 @@ fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
     git(&tree, &["add", "-A"]);
     git(&tree, &["commit", "-qm", "9001 T03: the batch's fix-up"]);
     let fix = git(&tree, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T03", &fix]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T03", &fix]);
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r88"});
     builder_tree::log_in(&common_of(&root), &line);
     assert_eq!(
         super::super::off_staging(&root),
-        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T03 {} (the lane's repair r88) - waits on its batch, which carries it: make lane\n", &fix[..10])
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/karo/done/9001-T03 {} (the lane's repair r88) - waits on its batch, which carries it: make lane\n", &fix[..10])
     );
     // a repair handed in to staging (`base` `staged`) that staging lacks is lost work
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r89", "handed_in": true, "base": "staged"});
@@ -92,10 +92,10 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
         &["commit", "-qm", "9001 T04: the ended batch's fix-up"],
     );
     let fix = git(&tree, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T04", &fix]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T04", &fix]);
     let done = json!({"event": "done", "tree": tree, "detail": "9001 T04", "commit": fix, "repair_of": "r124"});
     builder_tree::log_in(&common_of(&root), &done);
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(&root).join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let entry =
         json!({"repair": "r124", "kind": "fixup", "batch": "lane-78", "tasks": ["9001:T04"]});
@@ -116,7 +116,7 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
     std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
     assert_eq!(
         super::super::off_staging(&root),
-        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T04 {} (the lane's repair r124) - its batch lane-78 has ended, so none carries it: close it with make repair-moot R=r124 REASON=\"<why it is moot, two words or more>\"\n", &fix[..10])
+        format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/karo/done/9001-T04 {} (the lane's repair r124) - its batch lane-78 has ended, so none carries it: close it with make repair-moot R=r124 REASON=\"<why it is moot, two words or more>\"\n", &fix[..10])
     );
 }
 
@@ -138,7 +138,7 @@ fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
 
 #[test]
 fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
-    // a hand-in on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
+    // a hand-in on a two-task branch is one ref, named in full, not `refs/karo/done/` and a name
     let (_dir, root, _e, tree) = held("done-off-branch", "T09");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/e.py", "v = 1\n");
@@ -342,10 +342,10 @@ fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_
         &["commit", "-qm", "lane-254 fix-up r299: lint reds mended"],
     );
     let fix = git(&tree, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T05", &fix]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T05", &fix]);
     let done = json!({"event": "done", "tree": tree, "detail": "9001 T05", "commit": fix, "repair_of": "r299"});
     builder_tree::log_in(&common_of(&root), &done);
-    let lane = common_of(&root).join("l7r-lane");
+    let lane = common_of(&root).join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let entry =
         json!({"repair": "r299", "kind": "fixup", "batch": "lane-254", "tasks": ["9001:T05"]});

@@ -3,7 +3,7 @@
 // [`LIST`] holds one of the machine's places before it reads anything, so a call that waits holds neither what it reads nor any lock of the
 // check state or the tree.
 //
-// A place is the `flock(2)` of `place-<i>` in the directory `L7R_RECORD_PLACES_DIR` names, which `scripts/gates/l7r-gate.sh` sets
+// A place is the `flock(2)` of `place-<i>` in the directory `KARO_RECORD_PLACES_DIR` names, which `scripts/gates/karo-gate.sh` sets
 // from the account's own home, so every tree's calls meet the same ones and one is freed however its process ends; as many as the knob
 // `record-places` says (`make tiers`). Where nothing names the directory (a verb run in process, a test) no place is held. The searches'
 // embedder has places of its own, the same means kept apart: it builds on none of the gate's crates.
@@ -20,15 +20,15 @@ use std::io::{Read as _, Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use l7r_os::tool::Held;
+use karo_os::tool::Held;
 
-// The project's list of the commands that hold a place (`.settings/project/names.toml`), each as `l7r-gate` is given it. Which are heavy is
+// The project's list of the commands that hold a place (`.settings/project/names.toml`), each as `karo-gate` is given it. Which are heavy is
 // the project's to say, since what they read is its own.
 pub const LIST: &str = "heavy-commands";
 
-pub const DIR_VAR: &str = "L7R_RECORD_PLACES_DIR";
+pub const DIR_VAR: &str = "KARO_RECORD_PLACES_DIR";
 // The longest wait in seconds, set by a landing's own calls; unset or no number, the wait has no end.
-pub const MOST_VAR: &str = "L7R_RECORD_PLACES_MOST";
+pub const MOST_VAR: &str = "KARO_RECORD_PLACES_MOST";
 
 // The longest wait of a landing's push checks, in seconds: 15 minutes, as in the landing's own gate scripts.
 // PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
@@ -55,7 +55,7 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<Held, Vec
     let mut holders = Vec::new();
     for i in 0..count {
         let at = dir.join(format!("place-{i}"));
-        if let Some(file) = l7r_os::tool::flock_within(&at, 0.0)? {
+        if let Some(file) = karo_os::tool::flock_within(&at, 0.0)? {
             let mut held = Held(file);
             let file = &mut held.0;
             file.set_len(0)?;
@@ -103,7 +103,7 @@ pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<Held> {
     }
 }
 
-// The command of `list` that `l7r-gate <area> <args>` is; None for one that needs no place.
+// The command of `list` that `karo-gate <area> <args>` is; None for one that needs no place.
 #[must_use]
 pub fn heavy<'a>(list: &'a [String], area: &str, args: &[String]) -> Option<&'a str> {
     list.iter().map(String::as_str).find(|command| {
@@ -115,7 +115,7 @@ pub fn heavy<'a>(list: &'a [String], area: &str, args: &[String]) -> Option<&'a 
     })
 }
 
-// The place `l7r-gate <area> <args>` holds while it runs, where `list` has it; None for a command that needs none.
+// The place `karo-gate <area> <args>` holds while it runs, where `list` has it; None for a command that needs none.
 #[must_use]
 pub fn held(
     list: &[String],
@@ -138,7 +138,7 @@ pub fn held(
         say,
         pause,
     };
-    take(&dir, l7r_lane::tiers::record_places_at(cwd), &who, &wait)
+    take(&dir, karo_lane::tiers::record_places_at(cwd), &who, &wait)
 }
 
 // A wait's line, on stderr.
@@ -152,7 +152,7 @@ fn env(key: &str) -> String {
 
 // The tree the launcher started this program for, whose verbs these are, or `cwd` where it names none.
 fn tools_tree(cwd: &Path) -> PathBuf {
-    std::env::var_os("L7R_GATE_TREE").map_or_else(|| cwd.to_owned(), PathBuf::from)
+    std::env::var_os("KARO_GATE_TREE").map_or_else(|| cwd.to_owned(), PathBuf::from)
 }
 
 // The commands that the project of the tree at `tree` lists as heavy ([`LIST`]). One whose base is older than the list has its checkout's:
@@ -160,7 +160,7 @@ fn tools_tree(cwd: &Path) -> PathBuf {
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 #[must_use]
 pub fn listed(tree: &Path) -> Vec<String> {
-    l7r_project::Names::at(tree).list_kept(LIST)
+    karo_project::Names::at(tree).list_kept(LIST)
 }
 
 // [`held`] for this process: its own environment and directory, its waits said on stderr.
@@ -177,7 +177,7 @@ pub fn held_here(area: &str, args: &[String]) -> Option<Held> {
 }
 
 // [`held_here`] for a row the push checks run in their own process, `words` its command form. A hand-in names its base in
-// `L7R_DELTA_BASE` and waits with no end; without one the call is a landing's, the lane held, and waits [`PUSH_MOST`].
+// `KARO_DELTA_BASE` and waits with no end; without one the call is a landing's, the lane held, and waits [`PUSH_MOST`].
 #[must_use]
 pub fn held_in_push(words: &[&str]) -> Option<Held> {
     let (area, args) = words.split_first()?;
@@ -196,16 +196,16 @@ pub fn held_in_push(words: &[&str]) -> Option<Held> {
 // `key` as the push checks read it from `var`: a landing's longest wait where the call names none.
 fn push_var(var: &dyn Fn(&str) -> String, key: &str) -> String {
     let said = var(key);
-    if key == MOST_VAR && said.is_empty() && var(l7r_gate_core::delta_base::VAR).is_empty() {
+    if key == MOST_VAR && said.is_empty() && var(karo_gate_core::delta_base::VAR).is_empty() {
         PUSH_MOST.to_owned()
     } else {
         said
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

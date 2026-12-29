@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::take_unread_split;
-use l7r_lane::tiers::{set, RUN_DISPATCH};
-use l7r_text::builder_pool::{self, Tree};
+use karo_lane::lane_wake::take_unread_split;
+use karo_lane::tiers::{set, RUN_DISPATCH};
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::sized::{said, SIZED};
 use super::super::{handouts, pick};
@@ -16,7 +16,7 @@ const NOW: &str = "2026-12-20T15:36:43Z";
 // A clone whose feature 494 holds two tasks too large for a brief, T97 and T98, and T99.
 fn world(tag: &str) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         t.path(),
         "specs/open/features/494-x",
         &[

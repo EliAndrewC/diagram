@@ -8,9 +8,9 @@
 
 use std::collections::BTreeMap;
 
-use l7r_gate_land_base::branches::STAGING;
-use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::layout::Layout;
+use karo_gate_land_base::branches::STAGING;
+use karo_lane_facts::watch_filing::Filing;
+use karo_text::layout::Layout;
 use serde_json::Value;
 
 use super::again::{on_lines, open_at, ran};
@@ -23,7 +23,7 @@ pub(super) struct Kind {
     pub(super) field: &'static str,
 }
 
-// What `make builder-steps` says is to be filed (`l7r_gate_checks`'s `builder_steps.rs`).
+// What `make builder-steps` says is to be filed (`karo_gate_checks`'s `builder_steps.rs`).
 const STEPS: Kind = Kind {
     said: "check-builder-steps: TO FILE ",
     field: "step",

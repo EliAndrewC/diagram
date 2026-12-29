@@ -5,9 +5,9 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
@@ -18,7 +18,7 @@ const STAGING: &str = "refs/heads/staging";
 // T01's own file, and its text as filed.
 const OWN: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
 const FILED: &str = "---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\nWhy.\n";
-const KEPT: &str = "refs/l7r/keep/9001-T01-waits";
+const KEPT: &str = "refs/karo/keep/9001-T01-waits";
 
 // A pool tree held by 9001 T01 with a new file and a changed one, `staging` holding the tasks filed since its start.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
@@ -97,7 +97,7 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
     );
     has(
         &said.stdout,
-        "its work kept at refs/l7r/keep/9001-T01-waits",
+        "its work kept at refs/karo/keep/9001-T01-waits",
     );
     let text = git(&root, &["show", &format!("{STAGING}:{OWN}")]);
     let waits = "title: one\ntype: Lane\nwaits-on: F9001.T02\n---\n\nWhy.";

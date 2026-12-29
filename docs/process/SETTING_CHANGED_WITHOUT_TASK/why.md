@@ -29,7 +29,7 @@ session can turn it when asked.
   - The builds read `compiler-places` from a file that the set writes beside the compiler tokens, since a build knows where its tokens are and
     may know no repository. Why the variable was left standing over it is unexplained: its source says that it does and not why.
   - Where the code falls short: some switches are still a word in a file under `~/.cache`, which `make tiers` neither lists nor records.
-    They are the back-outs of `COMPILER_PLACES_SHARED` (`policy`, `lend-idle` and `gate-first` under `l7r-build-slots/`, over each of which
+    They are the back-outs of `COMPILER_PLACES_SHARED` (`policy`, `lend-idle` and `gate-first` under `karo-build-slots/`, over each of which
     a run's own variable stands) and the three numbers of `TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use` (`l7r-tools/store/keep`).
 - `row_not_a_constant`: a file read as the tools run costs no compile, where a list in a shared crate makes every crate built on it stale.
   - The check of settings asks of a new constant only which decision it follows, or that it is a guess, so a count written as one passes.

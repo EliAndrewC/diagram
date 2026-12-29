@@ -18,11 +18,11 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::split_doc;
-use l7r_gate_core::Reply;
+use karo_gate_core::split_doc;
+use karo_gate_core::Reply;
+use karo_text::py_text::{fmt_g, repr};
 use l7r_gate_research::record::site_links::relpath;
 use l7r_gate_research::Error;
-use l7r_text::py_text::{fmt_g, repr};
 
 use crate::py::{os_error, uncaught};
 use crate::types::{classification, load_types, Band, BuildingType, Kinds};
@@ -113,7 +113,7 @@ pub fn render(btype: &BuildingType, kinds: &mut Kinds) -> Result<String, Error> 
 }
 
 static BLOCK: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"(?s)<!-- types\.json:([a-z0-9-]+) -->\n(.*?)\n<!-- /types\.json:\1 -->",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -312,9 +312,10 @@ fn pages(check: bool, path: Option<String>, tree: &Path) -> Result<Reply, Error>
 
 fn run(check: bool, path: &str, types: &[BuildingType], tree: &Path) -> Result<Reply, Error> {
     // read whole, from its head and the parts a split left beside it, and written back split within the size bar
-    let head = l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))?;
+    let head =
+        karo_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))?;
     let text = split_doc::whole(head, path, |p| {
-        match l7r_gate_core::record::read_text(Path::new(p)) {
+        match karo_gate_core::record::read_text(Path::new(p)) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
             read => read.map(Some),
         }

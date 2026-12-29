@@ -17,7 +17,10 @@ const SURE: f64 = 2.0;
 
 // The standard error printed right behind the number that `pattern`'s first group finds in `out`; none where the command prints none.
 pub(super) fn beside(out: &str, pattern: &str) -> Option<f64> {
-    let caps = l7r_text::regex::build(pattern).ok()?.captures(out).ok()??;
+    let caps = karo_text::regex::build(pattern)
+        .ok()?
+        .captures(out)
+        .ok()??;
     let rest = &out[caps.get(1)?.end()..];
     let rest = rest.strip_prefix('%').unwrap_or(rest).strip_prefix(" ± ")?;
     // a list goes on with a comma: `news 1.0 ± 0.71, session 0.0`

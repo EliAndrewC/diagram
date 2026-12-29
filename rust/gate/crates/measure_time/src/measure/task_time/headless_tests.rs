@@ -32,11 +32,11 @@ fn line(at: &str, ev: &str, tool: &str, id: &str) -> Value {
     v
 }
 
-fn world(first: &Value) -> (l7r_os::tempdir::TempDir, String) {
-    let d = l7r_gate_core::ci::fixtures::no_repo("task-time-headless");
+fn world(first: &Value) -> (karo_os::tempdir::TempDir, String) {
+    let d = karo_gate_core::ci::fixtures::no_repo("task-time-headless");
     put(
         &d,
-        "root/.git/l7r-events/477-x.jsonl",
+        "root/.git/karo-events/477-x.jsonl",
         &[
             json!({"t": "2026-11-25T10:05:00Z", "ev": "Phase", "src": "land", "step": "end", "t0": "2026-11-25T10:04:30Z",
             "t1": "2026-11-25T10:05:00Z", "sid": "s", "tasks": ["T9"], "landed": true}),
@@ -44,7 +44,7 @@ fn world(first: &Value) -> (l7r_os::tempdir::TempDir, String) {
     );
     put(
         &d,
-        "root/.git/l7r-events/491-y.jsonl",
+        "root/.git/karo-events/491-y.jsonl",
         &[
             line("01:00", "UserPromptSubmit", "", ""),
             line("01:10", "PreToolUse", "Read", "r1"),
@@ -59,7 +59,7 @@ fn world(first: &Value) -> (l7r_os::tempdir::TempDir, String) {
     );
     put(
         &d,
-        "home/-diagram--worktrees-b7/h.jsonl",
+        "home/-karo--worktrees-b7/h.jsonl",
         &[
             json!({"type": "agent-setting", "agentSetting": "builder", "sessionId": "h"}),
             json!({"type": "user", "message": {"role": "user", "content": first}}),
@@ -88,8 +88,7 @@ fn report(first: &Value) -> String {
     r.stdout
 }
 
-const BRIEF: &str =
-    "BUILDER-BRIEF 477 T9 KIND=fix JOBS=1 TREE=/diagram/.worktrees/b7\nBlocks: none";
+const BRIEF: &str = "BUILDER-BRIEF 477 T9 KIND=fix JOBS=1 TREE=/karo/.worktrees/b7\nBlocks: none";
 
 #[test]
 fn a_headless_builder_is_booked_to_its_briefs_task() {

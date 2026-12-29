@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_project::listed::LANDING;
+use karo_project::listed::LANDING;
 use serde_json::Value;
 
 use super::super::change_of;
@@ -81,7 +81,7 @@ fn or_said<T: Default>(read: Result<T, String>) -> T {
 
 // The claims that `files` owe a check in `tree`, as the project says them; none where it lists no claims.
 fn owed_in(tree: &Path, files: &[String]) -> Result<Vec<Owed>, String> {
-    let said = l7r_os::listed::told(tree, (LANDING, "claims-owed"), &files.join("\n"))?;
+    let said = karo_os::listed::told(tree, (LANDING, "claims-owed"), &files.join("\n"))?;
     let rows: Vec<Value> = serde_json::from_str(said.as_deref().unwrap_or("[]"))
         .map_err(|e| format!("the project's `claims-owed` gave no answer that reads: {e}"))?;
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
@@ -100,7 +100,7 @@ fn owed_in(tree: &Path, files: &[String]) -> Result<Vec<Owed>, String> {
 
 // The keys of the claims that the checks in flight judge, a line each as the project says them.
 fn judged(tree: &Path) -> Result<BTreeSet<String>, String> {
-    let said = l7r_os::listed::told(tree, (LANDING, "claims-judged"), "")?;
+    let said = karo_os::listed::told(tree, (LANDING, "claims-judged"), "")?;
     Ok(said
         .unwrap_or_default()
         .lines()

@@ -4,13 +4,13 @@
 // `.settings/step-back.toml` set `off` suspends it. Its state is in the feature clock's file, under the feature: `checkpoint_at`,
 // `checkpoints`, `checkpoint_open_at`, `checkpoint_trigger`, `checkpoint_units`, `units_since`.
 //
-// `l7r-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
+// `karo-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
 
-use l7r_text::env::Rooted;
+use karo_text::env::Rooted;
 use std::path::{Path, PathBuf};
 
-use l7r_text::pyjson::truthy;
-use l7r_text::settings_file::{alone, entries, STEP_BACK};
+use karo_text::pyjson::truthy;
+use karo_text::settings_file::{alone, entries, STEP_BACK};
 use serde_json::{json, Map, Value};
 
 use super::feature_clock::{
@@ -78,7 +78,7 @@ fn throw(
     at: f64,
     by: &Readings,
 ) -> Result<Map<String, Value>, String> {
-    if !matches!(state, "on" | "off") || !l7r_base::escape::enough(why.trim()) {
+    if !matches!(state, "on" | "off") || !karo_base::escape::enough(why.trim()) {
         return Err(
             "make step-back-off|step-back-on REASON=\"<why, two words and eight characters or more>\"".to_owned(),
         );
@@ -87,7 +87,7 @@ fn throw(
     let person = if named.is_empty() { "unknown" } else { &named };
     let secs = int_of(at.floor());
     #[expect(clippy::cast_sign_loss, reason = "the clock is past the epoch")]
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs as u64);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs as u64);
     let mut sw = Map::new();
     sw.insert("state".to_owned(), json!(state));
     sw.insert("why".to_owned(), json!(why.trim()));
@@ -108,7 +108,7 @@ fn throw(
 fn events(root: &Path, feature: &str) -> Vec<(f64, Value)> {
     #[cfg(test)]
     READS.with(|c| c.set(c.get() + 1));
-    let Some(path) = gitdir(root).map(|g| g.join("l7r-events").join(format!("{feature}.jsonl")))
+    let Some(path) = gitdir(root).map(|g| g.join("karo-events").join(format!("{feature}.jsonl")))
     else {
         return Vec::new();
     };
@@ -239,7 +239,7 @@ fn state_by(root: &Rooted, at: Option<f64>, by: &Readings) -> Map<String, Value>
 // Why the hour cannot be opened: the session exported one feature and `.tooling/feature.json` names another; "" when they agree.
 fn misaligned(root: &Path, exported: &str) -> String {
     let named = exported.trim().trim_matches('/');
-    let Some(pointer) = std::fs::read_to_string(l7r_os::tooling_home::pointer(root))
+    let Some(pointer) = std::fs::read_to_string(karo_os::tooling_home::pointer(root))
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
     else {
@@ -254,7 +254,7 @@ fn misaligned(root: &Path, exported: &str) -> String {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     if !named.is_empty()
-        && l7r_gate_core::spec_dir::dir(root, named).is_dir()
+        && karo_gate_core::spec_dir::dir(root, named).is_dir()
         && !held.is_empty()
         && held != named
     {
@@ -327,7 +327,7 @@ fn open_checkpoint(
     mine.insert("checkpoint_units".to_owned(), json!(units));
     mine.insert("units_since".to_owned(), json!(stamp));
     save(path.as_deref(), clock);
-    l7r_check_rounds::checks::arbiter::try_trip_in(
+    karo_check_rounds::checks::arbiter::try_trip_in(
         root,
         &trigger,
         "hour",
@@ -340,7 +340,7 @@ fn open_checkpoint(
     Ok(trigger)
 }
 
-// The hour's ruling is recorded (`l7r-gate arbiter ruled`): the clock restarts from when the checkpoint opened.
+// The hour's ruling is recorded (`karo-gate arbiter ruled`): the clock restarts from when the checkpoint opened.
 // PROCESS: SESSION_STEPS_BACK_HOURLY.ruling_restarts_hour
 pub fn close_checkpoint(root: &Path, trigger: &str) {
     let (path, mut clock) = clock(root);
@@ -422,7 +422,7 @@ fn hold_by(root: &Rooted, at: Option<f64>, by: &Readings) -> String {
             .replace('@', "-");
         return format!(
             "the feature's hourly checkpoint is open ({open}) and owes the round arbiter's ruling: dispatch `round-arbiter` on the bundle \
-             `make step-back` built (/tmp/l7r-check/step-back-{bundle}/MANIFEST.md); it records the ruling with make arbiter-ruled (feature 383)"
+             `make step-back` built (/tmp/karo-check/step-back-{bundle}/MANIFEST.md); it records the ruling with make arbiter-ruled (feature 383)"
         );
     }
     if st.get("due") == Some(&json!(true)) {
@@ -459,7 +459,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
     // the switch first: off, the answer is "not due" whatever the clock says, and finding the state would read the feature's start (its
     // event log, its commits) at every Agent call for nothing
-    let moved = l7r_project::settings::missing(root, STEP_BACK);
+    let moved = karo_project::settings::missing(root, STEP_BACK);
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_by(root, Some(at), by)
     } else {
@@ -467,7 +467,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     };
     if st.get("due") != Some(&json!(true)) || !text(&st, "open").is_empty() {
         if let Some(m) = mark.as_deref().filter(|_| tool == "Agent") {
-            let _ = std::fs::write(m, format!("{}\n", l7r_text::pyjson::py_float(at)));
+            let _ = std::fs::write(m, format!("{}\n", karo_text::pyjson::py_float(at)));
         }
         return String::new();
     }
@@ -499,11 +499,11 @@ const OWN_BUILD_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
 // tree's layout may have moved it, so the build made from `root` is asked `reviews checkpoint status` and its `suspended` read. Only a
 // build that already stands is asked; none is made here. With no such build, with this build itself, or with any other answer, the
 // switch reads on and the refusal says the file is missing.
-// The build asked is the newer of `l7r-gate` and the reviews program, since a tree may have built only the second for this verb.
+// The build asked is the newer of `karo-gate` and the reviews program, since a tree may have built only the second for this verb.
 // PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 fn own_build_suspends(root: &Rooted) -> bool {
-    let script = root.join("scripts/gates/l7r-gate.sh");
-    let Some(bin) = l7r_os::tool::gate_binary_in(&script, root.opt("L7R_GATE_TARGET"))
+    let script = root.join("scripts/gates/karo-gate.sh");
+    let Some(bin) = karo_os::tool::gate_binary_in(&script, root.opt("KARO_GATE_TARGET"))
         .and_then(|b| newest_build(&b))
     else {
         return false;
@@ -513,7 +513,7 @@ fn own_build_suspends(root: &Rooted) -> bool {
         return false;
     }
     let tree = root.to_string_lossy();
-    let said = l7r_os::tool::ask_within(
+    let said = karo_os::tool::ask_within(
         root,
         &bin.to_string_lossy(),
         &["reviews", "checkpoint", "status", "--root", &tree],
@@ -524,9 +524,9 @@ fn own_build_suspends(root: &Rooted) -> bool {
             .is_ok_and(|v| v.get("suspended") == Some(&json!(true)))
 }
 
-// The newer of the tree's `gate` (`<target>/tool/l7r-gate`) and its `l7r-gate-reviews` beside it, links resolved; none where neither is.
+// The newer of the tree's `gate` (`<target>/tool/karo-gate`) and its `karo-gate-reviews` beside it, links resolved; none where neither is.
 fn newest_build(gate: &Path) -> Option<std::path::PathBuf> {
-    [gate.to_path_buf(), gate.with_file_name("l7r-gate-reviews")]
+    [gate.to_path_buf(), gate.with_file_name("karo-gate-reviews")]
         .into_iter()
         .filter_map(|b| b.canonicalize().ok())
         .max_by_key(|b| b.metadata().and_then(|m| m.modified()).ok())
@@ -535,7 +535,7 @@ fn newest_build(gate: &Path) -> Option<std::path::PathBuf> {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("l7r-gate reviews checkpoint: {why}\n"),
+        format!("karo-gate reviews checkpoint: {why}\n"),
         2,
     )
 }
@@ -623,7 +623,7 @@ fn cli_by(args: &[String], base: &Rooted, by: &dyn for<'a> Fn(&'a Path) -> Readi
         ),
         "hold" => lines(hold_by(&root, None, &by), 1),
         _ => reply(
-            l7r_text::pyjson::dumps(&Value::Object(state_by(&root, None, &by)), Some(1), true)
+            karo_text::pyjson::dumps(&Value::Object(state_by(&root, None, &by)), Some(1), true)
                 + "\n",
             String::new(),
             0,

@@ -89,7 +89,7 @@ fn ended(code: i32, stdout: &str, stderr: &str) -> Output {
 fn engine(cmd: &Command, _: &str) -> Option<Output> {
     let binary = Path::new(cmd.get_program());
     let named = |(key, value): (&OsStr, Option<&OsStr>)| {
-        value.filter(|_| key == "L7R_GATE_TREE").map(PathBuf::from)
+        value.filter(|_| key == "KARO_GATE_TREE").map(PathBuf::from)
     };
     let tree = cmd.get_envs().find_map(named)?;
     if binary.parent()? != tree.join("engines") {
@@ -119,13 +119,13 @@ impl Binaries for Stand {
 // tier) and an unclassified folder; the stand-in engines; a read the sheets share; a font root.
 pub(crate) struct Fixture {
     // held so the scratch tree outlives the test
-    pub _held: l7r_os::tempdir::TempDir,
+    pub _held: karo_os::tempdir::TempDir,
     pub root: PathBuf,
     pub stand: Stand,
 }
 
 pub(crate) fn fixture(tag: &str) -> Fixture {
-    let dir = l7r_os::tempdir::TempDir::new(&format!("cache-{tag}"));
+    let dir = karo_os::tempdir::TempDir::new(&format!("cache-{tag}"));
     let root = std::fs::canonicalize(dir.path()).unwrap();
     put(&root, DECLARATION, TYPES);
     for (rel, text) in [
@@ -144,7 +144,7 @@ pub(crate) fn fixture(tag: &str) -> Fixture {
     // each engine's file is what its identity is read from; what it does is [`engine`]'s
     put(&root, "engines/building-maps", "the building-map engine");
     put(&root, "engines/hamlet", "the hamlet driver");
-    l7r_os::spawn::answering(Some(std::rc::Rc::new(engine)));
+    karo_os::spawn::answering(Some(std::rc::Rc::new(engine)));
     put(
         &root,
         "engine-reads",
@@ -589,7 +589,7 @@ fn the_options_are_the_processes_and_a_frozen_map_has_no_spec() {
 fn a_held_lock_refuses_and_a_leftover_staging_folder_is_cleared() {
     let mut f = fixture("lock");
     let lock = f.root.join(DIR).join(super::LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 0.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 0.0).unwrap().unwrap();
     let maps = f.maps(&["s"]);
     let opts = Options {
         lock_wait: 0.0,

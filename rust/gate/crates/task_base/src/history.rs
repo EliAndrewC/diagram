@@ -2,7 +2,7 @@
 // steps ask which of a few commits a branch holds by author's time and subject, or which it holds a carried copy of (`held.rs`,
 // `carried.rs`), and one old commit that waits made git read the last month's messages again for each such ask, 1 to 2 s of it.
 //
-// It is `<common>/l7r-cache/history-<branch>.tsv`, its first line the commit it was read at. A reading asks git for what the branch has
+// It is `<common>/karo-cache/history-<branch>.tsv`, its first line the commit it was read at. A reading asks git for what the branch has
 // gained since and puts it in front, so it costs what a push adds. Where the branch no longer holds that commit, or the file is missing
 // or torn, the whole history is read again. It is put in one step, so of two runs one's reading stands, never a mix.
 //
@@ -50,15 +50,15 @@ pub fn rows(text: &str) -> impl Iterator<Item = Row<'_>> {
 
 // The kept file for `rev` as `clone` asks it; none where its history is not kept.
 fn file(clone: &Path, rev: &str) -> Option<PathBuf> {
-    let common = l7r_text::layout::common_dir(clone)?;
+    let common = karo_text::layout::common_dir(clone)?;
     let name = if rev == "HEAD" {
-        let own = l7r_text::layout::Layout::from_common(&common).coordinator();
+        let own = karo_text::layout::Layout::from_common(&common).coordinator();
         (own.canonicalize().ok()? == clone.canonicalize().ok()?).then_some("coordinator")?
     } else {
         BRANCHES.contains(&rev).then_some(rev)?
     };
     let name = format!("history-{}.tsv", name.replace('/', "-"));
-    Some(common.join(l7r_base::kept_file::CACHE).join(name))
+    Some(common.join(karo_base::kept_file::CACHE).join(name))
 }
 
 // The whole history of `rev` as [`rows`] reads it, from the kept file and what the branch gained since; none where it is not one of those
@@ -89,7 +89,7 @@ pub fn of(clone: &Path, rev: &str) -> Option<String> {
     let text = new + old;
     // a file that cannot be written costs the next run its speed, never its answer
     let _ = file.parent().map(std::fs::create_dir_all);
-    let _ = l7r_os::file_swap::put(&file, format!("{now}\n{text}").as_bytes());
+    let _ = karo_os::file_swap::put(&file, format!("{now}\n{text}").as_bytes());
     Some(text)
 }
 

@@ -1,7 +1,7 @@
 // A blocking change main cannot take alone does not keep back the ones after it: one that does not apply is named `stuck` and not tried
 // again while main stands where the route saw or put it, and one the audit register refuses is named `refused` (S2458).
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 use super::*;

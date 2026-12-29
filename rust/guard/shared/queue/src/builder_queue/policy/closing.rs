@@ -1,12 +1,12 @@
 // A CLOSE-OUT UNDER WAY ELSEWHERE IS NOT OFFERED TWICE: the close-out script closes a process decision's conversion in a
 // paperwork tree made for `close-out-<feature>-<task>` (`make paperwork-tree FOR=`). No builder's tree starts it, so nothing in
-// the pool's registry shows it. While that tree stands, the conversion's own close-out task (`l7r_records::procedure::close_out`)
+// the pool's registry shows it. While that tree stands, the conversion's own close-out task (`karo_records::procedure::close_out`)
 // is passed over, said with the tree's name.
 
 use std::path::Path;
 
-use l7r_records::procedure::close_out;
-use l7r_text::names::PAPERWORK_PREFIX;
+use karo_records::procedure::close_out;
+use karo_text::names::PAPERWORK_PREFIX;
 
 use super::passed::Passed;
 

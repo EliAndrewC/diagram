@@ -1,4 +1,4 @@
-cd /diagram/.worktrees/b13; cat > /tmp/standalone-s1817-e3.pl <<'EOP'
+cd /karo/.worktrees/b13; cat > /tmp/standalone-s1817-e3.pl <<'EOP'
 undef $/;
 sub ed { my($f,@p)=@_; open F,$f or die; $_=<F>; close F; while(my($a,$b)=splice(@p,0,2)){ my $i=index($_,$a); die "missing in $f: $a" if $i<0; substr($_,$i,length $a)=$b } open F,">$f"; print F $_; close F }
 ed("rust/gate/crates/lane_dispatch/src/dispatch/run/landing.rs",
@@ -31,7 +31,7 @@ fn filed(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     done.map(|f| task_view::own_id(f).to_owned()).collect()
 }
 B
-"use l7r_lane::pool_hold::run::Run;\n","use l7r_lane::pool_hold::run::Run;\nuse l7r_records::features::{lookup, task_view};\n") if 0;
+"use karo_lane::pool_hold::run::Run;\n","use karo_lane::pool_hold::run::Run;\nuse karo_records::features::{lookup, task_view};\n") if 0;
 EOP
 echo; perl -e '
 undef $/;
@@ -57,9 +57,9 @@ fn filed(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     let done = files.iter().filter(|f| !f.open);
     done.map(|f| task_view::own_id(f).to_owned()).collect()
 }
-","use l7r_lane::pool_hold::run::Run;\n","use l7r_lane::pool_hold::run::Run;\nuse l7r_records::features::{lookup, task_view};\n");
+","use karo_lane::pool_hold::run::Run;\n","use karo_lane::pool_hold::run::Run;\nuse karo_records::features::{lookup, task_view};\n");
 my $W="rust/guard/shared/lane/src/wait_for.rs";
-ed($W,"use l7r_lane_facts::wait_cond::{parse, Cond};\n","use l7r_lane_facts::wait_cond::{parse, Cond};\nuse l7r_records::features::lookup;\nuse l7r_text::py_text::is_standalone;\n",
+ed($W,"use karo_lane_facts::wait_cond::{parse, Cond};\n","use karo_lane_facts::wait_cond::{parse, Cond};\nuse karo_records::features::lookup;\nuse karo_text::py_text::is_standalone;\n",
 "archive) for a column-0 box of each id, open or ticked.","archive) for a column-0 box of each id, open or ticked; one with no box there is looked up as a file of its own.",
 "    let found = |t: &String| {\n","    let filed = |t: &String| {
         let word = if is_standalone(t) {

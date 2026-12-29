@@ -20,10 +20,10 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_plan::plan::template::without_stub;
-use l7r_records::features::tasks::{done_text, joined, DONE};
-use l7r_records::features::{archive, spec_dir, task_view};
+use karo_base::diff::{rows, Row};
+use karo_gate_plan::plan::template::without_stub;
+use karo_records::features::tasks::{done_text, joined, DONE};
+use karo_records::features::{archive, spec_dir, task_view};
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::keyed::NO_KEYED;
@@ -35,7 +35,7 @@ fn task(line: &str) -> Option<(&str, &str)> {
         .iter()
         .find_map(|b| line.strip_prefix(b))?;
     let (id, words) = rest.split_once(' ').unwrap_or((rest, ""));
-    l7r_text::py_text::is_task(id).then_some((id, words.trim_end()))
+    karo_text::py_text::is_task(id).then_some((id, words.trim_end()))
 }
 
 // Each id's boxes in `text`: their words.
@@ -246,7 +246,7 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
 // `dir`'s tasks.md and its archive at `rev` in `root`, read as one text. A file that `rev` lacks reads as empty.
 #[must_use]
 pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
-    let open = l7r_records::features::tasks::OPEN;
+    let open = karo_records::features::tasks::OPEN;
     let held = spec_dir::record_at(root, rev, dir, &[open], DONE);
     let read = |rel: &str| held.get(rel).cloned();
     // the lines of tasks.md, and the tasks that are files of their own, open and finished
@@ -278,7 +278,7 @@ pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>
         .lines()
         .filter(|l| l.starts_with("##"))
         .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric()))
-        .filter(|w| l7r_text::py_text::is_task(w))
+        .filter(|w| karo_text::py_text::is_task(w))
         .collect();
     let (mut out, mut ids) = (merged.to_owned(), Vec::new());
     // a stub already dropped is no longer in `out`, so the other side's pass does not count it again

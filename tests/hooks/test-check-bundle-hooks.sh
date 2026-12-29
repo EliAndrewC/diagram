@@ -95,7 +95,7 @@ dispatch impl-drift "Read $T/q-0087/MANIFEST.md."
 
 echo "5. decide first judges the check's own task, never the mark's (449 T258)"
 # Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
-# a tree of two open tasks, through the tree's real gate (the wrapper sets L7R_GUARD_TREE to its own tree): T2's plan section carries
+# a tree of two open tasks, through the tree's real gate (the wrapper sets KARO_GUARD_TREE to its own tree): T2's plan section carries
 # no verdict, T1 owes none (no section); the mark's form (no task) names the first open task, T2, as the real gate's did for every one
 # of T197 G1's checks
 # built in the new shape (476 T68): a checkout's coordinator's tree under its `.worktrees/`, the registry naming it, the page
@@ -123,10 +123,10 @@ own "source-reader on 0221" "449 T3's claims re-check: report per claim whether 
 [ "$(rc)" -eq 0 ] && ok "a task its prompt's first line names is its own" || no "the prompt's task was not read" "$(cat "$T/err")"
 own "source-reader on 0221" "Report per claim whether https://en.wikipedia.org/wiki/Edo says it."
 [ "$(rc)" -eq 2 ] && grep -q 'names no task it serves' "$T/err" && grep -q '449-x T2' "$T/err" && ok "a check that names no task is held by the mark and told to name its task" || no "a check naming no task passed silently" "(rc=$(rc)) $(cat "$T/err")"
-export L7R_PAGE_SESSION=sid-2
+export KARO_PAGE_SESSION=sid-2
 own "source-reader on 0221" "Report per claim whether https://en.wikipedia.org/wiki/Edo says it."
 [ "$(rc)" -eq 2 ] && grep -q '449-x T2' "$T/err" && ok "a page session's check is judged on its brief's task" || no "the brief's task was not read" "(rc=$(rc)) $(cat "$T/err")"
-unset L7R_PAGE_SESSION
+unset KARO_PAGE_SESSION
 
 echo "4. the guard and the contracts agree"
 # Asserts RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository.

@@ -6,7 +6,7 @@
 //
 // A brief is refused ([`enter`]) where:
 //
-// - the lane's log holds a run-list dispatch of one of its tasks whose builder lives ([`l7r_lane_facts::agent::lives`]: its pid
+// - the lane's log holds a run-list dispatch of one of its tasks whose builder lives ([`karo_lane_facts::agent::lives`]: its pid
 //   under `/proc`, its marker in its environment) and whose end is not logged ([`refusal`]);
 // - the runner's launch record names a living builder in the tree held for the task, whatever the log says ([`launched_refusal`]);
 // - another command holds the task's briefing lock ([`locked`]);
@@ -18,7 +18,7 @@
 // session, and a second brief beside it is the very fault.
 //
 // THE BRIEFING LOCK covers the time that no record shows, since the runner writes its dispatch line only once its builder has started,
-// some seconds after the brief took the tree. It is a `flock` on `l7r-lane/agents/briefing/<feature>-<task>.lock`. The runner holds it
+// some seconds after the brief took the tree. It is a `flock` on `karo-lane/agents/briefing/<feature>-<task>.lock`. The runner holds it
 // from before its brief to after its dispatch line ([`briefing`]), and a hand brief holds it to its own end. Each command that changes
 // what a brief reads takes it as well ([`turn`]) - a release of the task's tree, `make pool-hold`, `make run-stop` - or the task could be
 // briefed again while its tree is being freed. The runner's own brief is a process under the lock's holder (read from the parent links in
@@ -31,10 +31,10 @@ use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::briefing::stamp;
-use l7r_lane_facts::launched;
-use l7r_os::tool::{flock, flock_within};
-use l7r_text::builder_pool;
+use karo_lane::lane_wake::briefing::stamp;
+use karo_lane_facts::launched;
+use karo_os::tool::{flock, flock_within};
+use karo_text::builder_pool;
 use serde_json::Value;
 
 mod gone;
@@ -51,8 +51,8 @@ pub const ENDED: &str = "run-ended";
 // whole log took 14 s of a brief's processor time.
 #[must_use]
 pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
-    let lines = l7r_lane::lane_log::lines_with(
-        &l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
+    let lines = karo_lane::lane_log::lines_with(
+        &karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG),
         &[DISPATCHED, ENDED],
     );
     let moved = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
@@ -77,7 +77,7 @@ fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<St
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
     let d = unended(common, key, tasks).into_iter().rfind(|d| {
         let pid = d["pid"].as_u64().unwrap_or(0);
-        l7r_lane_facts::agent::lives(proc, pid, &text(&d["marker"]))
+        karo_lane_facts::agent::lives(proc, pid, &text(&d["marker"]))
     })?;
     Some(format!("builder-brief: refused - {} is the lane's runner's: its run-list builder {} (pid {}, output {}) works it in {} since {}, so a hand brief would start a second builder in its tree (477 T480, 2026-12-13). Its report, or its end with none, wakes the session\n", text(&d["task"]), text(&d["marker"]), d["pid"], text(&d["agent_log"]), text(&d["builder"]), text(&d["utc"])))
 }
@@ -90,11 +90,11 @@ pub const BRIEFING_WAIT_S: f64 = 5.0;
 // The briefing lock of task `task` of feature `key` under the git common directory `common`.
 #[must_use]
 pub fn briefing_path(common: &Path, key: &str, task: &str) -> PathBuf {
-    l7r_lane::lane_wake::briefing::task_path(common, key, task)
+    karo_lane::lane_wake::briefing::task_path(common, key, task)
 }
 
 // What the lane's runner writes in a lock it takes to brief the task, beside its pid ([`stamped`]).
-pub const BRIEFS: &str = l7r_lane::lane_wake::briefing::BRIEFS;
+pub const BRIEFS: &str = karo_lane::lane_wake::briefing::BRIEFS;
 // ...and in one it takes to set a held task aside at its builder's end.
 pub const SETS_ASIDE: &str = "the lane's runner, setting it aside as held";
 // What a release of the task's tree writes there, whichever command frees it (`make builder-tree-release`, a hand-in, a landing).
@@ -308,13 +308,13 @@ fn handed(
     let held = pool
         .iter()
         .find(|t| !t.free() && t.feature == key && tasks.iter().any(|x| t.tasks.contains(x)))?;
-    let log = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
+    let log = karo_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     let last = log.iter().rfind(|l| {
         l["event"] == "brief" && l["tree"].as_str().map(Path::new) == Some(held.tree.as_path())
     })?;
     let utc = last["utc"].as_str().unwrap_or_default();
     if last[HAND] != true
-        || handoffs::ended(common, held, l7r_os::iso::parse(utc).unwrap_or(0.0))
+        || handoffs::ended(common, held, karo_os::iso::parse(utc).unwrap_or(0.0))
         || gone::gone(common, (proc, now), &held.tree)
     {
         return None;
@@ -381,21 +381,21 @@ mod tests {
     #[test]
     fn the_runner_s_briefing_holds_each_task_s_lock_until_dropped() {
         use super::{briefing, briefing_path};
-        let t = l7r_os::tempdir::TempDir::new("run-held-briefing");
+        let t = karo_os::tempdir::TempDir::new("run-held-briefing");
         let common = t.path().join(".git");
         assert!(briefing(&common, "477", 7).0.is_empty());
         let held = briefing(&common, "477 T01,T02 (repair r9)", 7);
         assert_eq!(held.0.len(), 2);
         let path = briefing_path(&common, "477", "T02");
-        assert!(path.ends_with("l7r-lane/agents/briefing/477-T02.lock"));
+        assert!(path.ends_with("karo-lane/agents/briefing/477-T02.lock"));
         assert_eq!(
             std::fs::read_to_string(&path).unwrap(),
             format!("7 {}", super::BRIEFS)
         );
         let taken = |p: &std::path::Path| {
             let f = std::fs::File::open(p).unwrap();
-            let free = l7r_os::tool::flock(&f, "-n");
-            let _ = free && l7r_os::tool::flock(&f, "-u");
+            let free = karo_os::tool::flock(&f, "-n");
+            let _ = free && karo_os::tool::flock(&f, "-u");
             !free
         };
         assert!(taken(&path));

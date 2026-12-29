@@ -1,5 +1,5 @@
-// The repair entries, `l7r-lane/repairs.jsonl` in the git common directory, re-exported from their one writer,
-// `l7r_lane::lane_log::write`. One JSON line a repair: of an ejected change, of a group ejected together, or of a fault no change
+// The repair entries, `karo-lane/repairs.jsonl` in the git common directory, re-exported from their one writer,
+// `karo_lane::lane_log::write`. One JSON line a repair: of an ejected change, of a group ejected together, or of a fault no change
 // is ejected for. `make queue` and `make builder-next` hand them to a fresh builder ahead of the queue's own entries.
 //
 // A line holds `utc`; `repair` (`r<n>`, n one past the file's highest); `feature` (the spec directory's whole name, such as
@@ -12,7 +12,7 @@
 // `eject` lines that name it. A runner killed between the two leaves an entry the log does not name yet, and the resumed batch
 // gets the same id for it; in the other order it would leave an ejection naming a repair that no file holds.
 
-pub use l7r_lane::lane_log::write::{
+pub use karo_lane::lane_log::write::{
     amend, file, file_with, repairs as read, repairs_path as path, Entry, REPAIRS as FILE,
 };
 

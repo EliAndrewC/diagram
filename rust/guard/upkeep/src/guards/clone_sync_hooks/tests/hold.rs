@@ -3,7 +3,7 @@
 use serde_json::json;
 
 use super::World;
-use l7r_hooks::protocol::Answer;
+use karo_hooks::protocol::Answer;
 
 // While `make lane-hold` stands over the clone's lane, the coordinator's next prompt names it in one line - its age, holder and reason,
 // the hand-ins waiting under it and the release command - after the lane's unread lines. Later prompts say nothing of it until another
@@ -12,7 +12,7 @@ use l7r_hooks::protocol::Answer;
 #[test]
 fn a_standing_hold_on_the_lane_is_named_once_until_it_changes() {
     let w = World::new("lane-hold");
-    let lane = w.common.join("l7r-lane");
+    let lane = w.common.join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     // a hold placed after this clock reads zero minutes old, whenever the test runs
     std::fs::write(
@@ -71,7 +71,7 @@ fn a_standing_hold_on_the_lane_is_named_once_until_it_changes() {
 #[test]
 fn the_hold_is_said_to_the_coordinators_session_alone() {
     let w = World::new("lane-hold-alone");
-    let lane = w.common.join("l7r-lane");
+    let lane = w.common.join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(
         lane.join("hold.json"),

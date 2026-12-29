@@ -1,5 +1,5 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait
-// WHICH TASKS GO FIRST AT EVERY WAIT, read in one place: the start's base (`l7r_queue::builder_queue::staging_start`) and the compile
+// WHICH TASKS GO FIRST AT EVERY WAIT, read in one place: the start's base (`karo_queue::builder_queue::staging_start`) and the compile
 // places (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`, `build-slot-pool.sh`). The ranking itself reads the whole list.
 //
 // They are the first [`FIRST`] names of the priority: the run list's own where one stands, else the standing one (`make prioritize`).
@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 use super::run;
 
@@ -57,11 +57,11 @@ pub fn landed(common: &Path, done: &[(String, String)], utc: &str) -> Result<(),
 
 // A task's name as the lists write it, `468 T108`; one held as `<feature>:<task>` by that feature, a lane repair by its id alone.
 fn named(feature: &str, id: &str) -> String {
-    let (feature, id) = l7r_text::names::own(feature, id);
+    let (feature, id) = karo_text::names::own(feature, id);
     if super::is_repair(id) {
         return id.to_owned();
     }
-    let number = l7r_text::names::key_of(feature);
+    let number = karo_text::names::key_of(feature);
     format!("{number} {id}")
 }
 

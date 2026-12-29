@@ -1,7 +1,7 @@
 // The look at finished tasks is started every four hours, one reader is given what it found past a limit, and its answers are taken.
 
-use l7r_lane::tiers::{set, RUN_DISPATCH};
-use l7r_lane_facts::watch_filing::waiting;
+use karo_lane::tiers::{set, RUN_DISPATCH};
+use karo_lane_facts::watch_filing::waiting;
 use serde_json::{json, Value};
 
 use super::super::pace::{in_flight, sweep, ASKED, CLOSED, LOOKED};
@@ -50,7 +50,7 @@ impl World {
     // The look of `utc`, `past` its figures past a limit.
     fn look(&self, utc: &str, past: &Value) {
         let row = json!({"utc": utc, "past": past}).to_string();
-        let lane = self.common.join("l7r-lane");
+        let lane = self.common.join("karo-lane");
         std::fs::create_dir_all(&lane).unwrap();
         std::fs::write(lane.join("pace.jsonl"), row).unwrap();
     }
@@ -162,7 +162,7 @@ fn looks_that_long_leave_no_row_are_filed() {
 #[test]
 fn no_look_is_started_before_anything_was_promoted() {
     let w = World::new("pace-none", SAYS);
-    std::fs::remove_dir_all(w.common.join("l7r-lane")).unwrap();
+    std::fs::remove_dir_all(w.common.join("karo-lane")).unwrap();
     assert!(w.at("2026-12-26T01:00:00Z").is_empty() && w.ran().is_empty());
     w.promoted();
     assert_eq!(w.at("2026-12-26T01:01:00Z")[0]["move"], LOOKED);

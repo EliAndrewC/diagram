@@ -2,40 +2,40 @@
 # `.settings/project/tasks.toml` and is built on nowhere (F532.T60).
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 [package]
-name = "l7r_maps_tasks"
+name = "karo_maps_tasks"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../../gate/crates/core" }
-l7r_gate_program = { path = "../../gate/programs/common" }
-l7r_gate_task_base = { path = "../../gate/crates/task_base" }
+karo_gate_core = { path = "../../gate/crates/core" }
+karo_gate_program = { path = "../../gate/programs/common" }
+karo_gate_task_base = { path = "../../gate/crates/task_base" }
 # the project's list of reports, one of which names a stage's modules (F532.T23)
-l7r_project = { path = "../../guard/shared/project" }
-l7r_text = { path = "../../guard/shared/text" }
-l7r_os = { path = "../../guard/shared/os" }
-l7r_base = { path = "../../guard/shared/base" }
+karo_project = { path = "../../guard/shared/project" }
+karo_text = { path = "../../guard/shared/text" }
+karo_os = { path = "../../guard/shared/os" }
+karo_base = { path = "../../guard/shared/base" }
 # the parked stages, the research switch and the answers a research box takes, which the map project's guards and checks read too
-l7r_maps_shared = { path = "../shared" }
-l7r_records = { path = "../../guard/shared/records" }
+karo_maps_shared = { path = "../shared" }
+karo_records = { path = "../../guard/shared/records" }
 serde_json = { workspace = true }
 
 # what the tests read of the tree at run time: the project's own lists, names and pages
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".settings/project/", "docs/process/question-lists/", "docs/process/approach-checklist.md", ".claude/agents/", ".tooling/logs/history-rewrite-301/", ".gitattributes"]
 
 [dev-dependencies]
-l7r_check_rounds = { path = "../../guard/shared/check_rounds" }
-l7r_gate_places = { path = "../../gate/crates/places" }
-l7r_gate_plan = { path = "../../gate/crates/plan" }
-l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
-l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
-l7r_held_git = { path = "../../guard/shared/held_git" }
+karo_check_rounds = { path = "../../guard/shared/check_rounds" }
+karo_gate_places = { path = "../../gate/crates/places" }
+karo_gate_plan = { path = "../../gate/crates/plan" }
+karo_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+karo_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+karo_held_git = { path = "../../guard/shared/held_git" }
 
 [[bin]]
-name = "l7r-maps-tasks"
+name = "karo-maps-tasks"
 path = "src/main.rs"
 
 [lints]

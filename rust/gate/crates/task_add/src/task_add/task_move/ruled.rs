@@ -11,8 +11,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_gate_plan::plan::{held_reads, rule_answers};
-use l7r_records::features::review_record::{MOVED_FROM, RULES, RULE_ROUNDS, SECONDS};
+use karo_gate_plan::plan::{held_reads, rule_answers};
+use karo_records::features::review_record::{MOVED_FROM, RULES, RULE_ROUNDS, SECONDS};
 use serde_json::{json, Value};
 
 use super::rewrite::{qualify, said, section, Moved};

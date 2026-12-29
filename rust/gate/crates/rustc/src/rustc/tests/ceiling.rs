@@ -38,11 +38,11 @@ fn slow(root: &Path, secs: &str) -> String {
 fn ceiled(root: &Path) -> Held<World> {
     let gate = gate(root).display().to_string();
     fakes::world_of(root, one_binary).map(|w| World {
-        root: l7r_text::env::Rooted::with(
+        root: karo_text::env::Rooted::with(
             root,
             &[
-                ("L7R_RUST_ALIVE_MS", "1"),
-                ("L7R_RUST_CEILING_MS", "20"),
+                ("KARO_RUST_ALIVE_MS", "1"),
+                ("KARO_RUST_CEILING_MS", "20"),
                 (GATE_KNOB, &gate),
             ],
         ),
@@ -88,7 +88,7 @@ fn a_built_binary_past_its_ceiling_is_killed_and_read_red_naming_what_still_ran(
     assert!(took < Duration::from_secs(15), "{took:?}");
     assert_ne!(done.code, 0, "{}", done.stdout);
     let err = &done.stderr;
-    let said = "ran past its ceiling of 0.02 s (L7R_RUST_CEILING_MS) and was killed";
+    let said = "ran past its ceiling of 0.02 s (KARO_RUST_CEILING_MS) and was killed";
     assert!(err.contains(said), "{err}");
     assert!(err.contains("sleep 20.71"), "{err}");
     assert!(sleeper_gone("20.71"));

@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::record::repo::git;
+use karo_os::tempdir::TempDir;
 
 use super::cli;
 use super::names::{Names, Whose};

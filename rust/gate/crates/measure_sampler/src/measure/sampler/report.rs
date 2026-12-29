@@ -1,4 +1,4 @@
-// `l7r-gate measure sampler report` (`make sampler-report`): the samples of a window as one table, a row for every count of pool
+// `karo-gate measure sampler report` (`make sampler-report`): the samples of a window as one table, a row for every count of pool
 // trees held, so that the question of how many builders fit is answered from it alone.
 //
 // - The source is the clone's samples (every rotated file, oldest first, then `mem-samples.jsonl`: [`super::files`]), or each
@@ -98,7 +98,7 @@ impl Sample {
 // The margin the sample `s` is counted over, bytes: the knob's, else its own limit's (the lower of its `max` and its shared
 // slice's, else `max`, else the full one) less the headroom.
 fn margin_of(s: &Sample, env: &Env, max: Option<f64>) -> f64 {
-    use l7r_gate_memory::mem_limit;
+    use karo_gate_memory::mem_limit;
     #[expect(
         clippy::cast_precision_loss,
         reason = "a memory limit is far under 2^52 bytes"
@@ -129,7 +129,7 @@ fn samples(text: &str, since: &str, until: &str) -> (Vec<Sample>, usize) {
     for line in text.lines().filter(|l| !l.trim().is_empty()) {
         let read = fields(line).and_then(|row| {
             let utc = row.get("utc")?.as_str()?.to_owned();
-            let at = l7r_os::iso::epoch(&utc);
+            let at = karo_os::iso::epoch(&utc);
             row.get("anon")?.as_f64()?;
             (at > 0.0).then(|| Sample {
                 held: row.get("held_n").and_then(Value::as_u64),
@@ -338,7 +338,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
         bucketed(window, beside, env, max, |s| (s.held, code(s, beside)));
     let _ = writeln!(
         out,
-        "sampler-report: {source} - {} samples, {} to {} ({:.1} minutes); memory.max {} GiB, {cores:.0} cores, margin {:.2} GiB (the limit less 3, a GUESS; L7R_MEM_MARGIN_GIB sets one)",
+        "sampler-report: {source} - {} samples, {} to {} ({:.1} minutes); memory.max {} GiB, {cores:.0} cores, margin {:.2} GiB (the limit less 3, a GUESS; KARO_MEM_MARGIN_GIB sets one)",
         window.len(),
         first.utc,
         last.utc,

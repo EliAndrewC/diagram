@@ -1,4 +1,4 @@
-// What the maps and their research add to the round arbiter's work: the map project's program `l7r-maps-bundles`, whose verbs
+// What the maps and their research add to the round arbiter's work: the map project's program `karo-maps-bundles`, whose verbs
 // `.settings/project/bundles.toml` lists. The arbiter, which is any project's, starts each at the top of the tree it judges, with an
 // object of JSON on its input (`rust/gate/crates/arbiter/src/arbiter/project.rs` says what each holds), and takes what it prints. The hook
 // that counts a page check's rounds asks `subject-blocks` in the same way. An exit other than 0 is a failure, said on its error output.
@@ -6,19 +6,19 @@
 use std::io::Read;
 use std::path::Path;
 
+use karo_gate_core::record::repo::Fail;
+use karo_gate_core::Reply;
+use karo_maps_record::pages::subject_blocks;
 use l7r_gate_bundle::record::bundle::subject::subject_files;
 use l7r_gate_claims::claims;
-use l7r_gate_core::record::repo::Fail;
-use l7r_gate_core::Reply;
 use l7r_gate_owed::record::owed::{answer, Named};
-use l7r_maps_record::pages::subject_blocks;
 use serde_json::Value;
 
 pub mod cause;
 pub mod question;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-bundles";
+pub const NAME: &str = "karo-maps-bundles";
 
 // The command line `bundles <verb>`, asked about the tree it is started in; its usage for any other, by which the build that is kept is
 // known to start.
@@ -147,9 +147,9 @@ fn accept_review(root: &Path, review: &str, trigger: &str) -> Result<String, Fai
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

@@ -1,8 +1,8 @@
 // A span's revert applied at a prefix: the revert's own diff where it applies, else the ejected commit reverted, else the error
 // naming both.
 
-use l7r_gate_core::ci::fixtures::{commit, git};
-use l7r_gate_task_tree::told::{self, Told};
+use karo_gate_core::ci::fixtures::{commit, git};
+use karo_gate_task_tree::told::{self, Told};
 
 use super::bisect::apply_revert;
 use super::events;
@@ -10,7 +10,7 @@ use super::events;
 // `f.txt` written `x` by `e`, then `y`, then `z`; each of `r1` (made at `y`) and `r2` (made at `z`) its deletion, the revert's
 // stand-in: (the tree, e, the commit at y, r1, r2).
 fn chain(tag: &str) -> (Told, String, String, String, String) {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+    let dir = karo_os::tempdir::TempDir::new(tag);
     let root = dir.join("r");
     let dir = told::empty(dir, &root);
     let at = |rel: &str, text: &str| {

@@ -39,7 +39,7 @@ refuses any other write there.
 
 `other_places_pass` holds because an edit in a separate tree leaves the main tree clean. Both directories count, whichever
 layout is in use, since a tree's file is never the main tree's in either. The project's record directories in a common git
-directory (`.git/l7r-*`, and a tree's own logs under `.git/worktrees/<tree>/`) pass too, being no part of a checkout. For the rest of `/host-l7r-repo`, no source says why the line
+directory (`.git/karo-*`, and a tree's own logs under `.git/worktrees/<tree>/`) pass too, being no part of a checkout. For the rest of `/host-l7r-repo`, no source says why the line
 stands at gm-assistant.
 
 `git_writes_left` keeps one guard to a git write. It holds however git is spelled (by its path, behind `timeout` or a `VAR=`), so

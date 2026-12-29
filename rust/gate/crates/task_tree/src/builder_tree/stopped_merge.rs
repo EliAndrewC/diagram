@@ -13,14 +13,14 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::json;
 
 use super::{base, git, lock, log_line, refused, save, tree_git_dir, Env, Pool};
 
 // The mark's file in the tree's git directory.
-const MARK: &str = "l7r-fixup-merge";
+const MARK: &str = "karo-fixup-merge";
 
 // The exit of a fix-up's hand-in whose merge is owed: the fix-up is the batch's, so the lane's runner is started on it too.
 // PROCESS: NONE

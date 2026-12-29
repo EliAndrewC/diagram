@@ -5,9 +5,9 @@
 use std::io::BufRead as _;
 use std::process::{Child, Command, Stdio};
 
-use l7r_gate_core::ci::fixtures::{git, git_at, put};
-use l7r_gate_task_tree::told::{self, Told};
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, git_at, put};
+use karo_gate_task_tree::told::{self, Told};
+use karo_text::builder_pool::{self, Tree};
 
 use super::super::stamp;
 use super::*;
@@ -25,7 +25,7 @@ const OLD_LAUNCHER: &str = "#!/bin/bash\n\
 // The builder: three binaries, a line of the asks' log for each, its own pid and its parent's said; then it stays until its input
 // is closed.
 const OLD_BUILDER: &str = "#!/bin/bash\n\
-    for b in l7r-guard l7r-gate l7r-rust; do\n\
+    for b in karo-guard karo-gate karo-rust; do\n\
     : > \"$2/staging/target/tool/$b\"\n\
     printf '%s\\t%s\\t%s\\tk\\tbuilt\\tlane-start\\t-\\t-\\n' \"$(date -u +%FT%TZ)\" \"$2/staging/src\" \"$b\" >> \"$2/store/asks.log\"\n\
     done\n\
@@ -47,7 +47,7 @@ fn world(tag: &str) -> World {
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "main"]);
     dir.mirrored(&repo);
-    put(&repo, "scripts/gates/l7r-gate.sh", OLD_LAUNCHER);
+    put(&repo, "scripts/gates/karo-gate.sh", OLD_LAUNCHER);
     put(&repo, "scripts/hooks/lib/tool-source.sh", OLD_BUILDER);
     git(&repo, &["add", "-A"]);
     let days = |n: f64| format!("@{:.0} +0000", now - n * 24.0 * HOUR);
@@ -57,7 +57,7 @@ fn world(tag: &str) -> World {
     let at = land.display().to_string();
     git(&repo, &["worktree", "add", "-q", "--detach", &at]);
     git(&repo, &["checkout", "-q", "-b", "develop"]);
-    put(&repo, "scripts/gates/l7r-gate.sh", "#!/bin/bash\n:\n");
+    put(&repo, "scripts/gates/karo-gate.sh", "#!/bin/bash\n:\n");
     git_at(&repo, &days(1.0), &["commit", "-qam", "taken out"]);
     let held = |role: &str, by: &str| Tree {
         tree: trees.join(role),
@@ -108,13 +108,13 @@ impl World {
     }
 
     fn validation(&self, to: &str) {
-        let by = l7r_lane::tiers::By {
+        let by = karo_lane::tiers::By {
             why: "t",
             who: "t",
             utc: "2026-12-24T00:00:00Z",
         };
-        let home = l7r_lane_facts::knobs::clone_of(&self.common);
-        l7r_lane::tiers::set(&home, l7r_lane::tiers::VALIDATION, to, by).unwrap();
+        let home = karo_lane_facts::knobs::clone_of(&self.common);
+        karo_lane::tiers::set(&home, karo_lane::tiers::VALIDATION, to, by).unwrap();
     }
 
     // The real process `pid` among the ones this world shows.
@@ -134,7 +134,7 @@ impl World {
     // `n` binaries built for `tree` at `now`, asked by the make goal `goal`.
     fn built(&self, tree: &Path, n: usize, goal: &str) {
         let line = format!(
-            "{}\t{}\tl7r-gate\tk\tbuilt\t{goal}\t-\t-\n",
+            "{}\t{}\tkaro-gate\tk\tbuilt\t{goal}\t-\t-\n",
             stamp(self.now),
             tree.display()
         );
@@ -171,10 +171,10 @@ fn woke(t: f64, found: &[Finding]) -> Value {
 fn a_removed_builder_an_old_script_still_starts_is_said_until_its_tree_is_brought_up_to_date() {
     let w = world("stray-case");
     w.validation("off");
-    let launcher = w.land.join("scripts/gates/l7r-gate.sh");
+    let launcher = w.land.join("scripts/gates/karo-gate.sh");
     let supervisor = started(
         Command::new("bash")
-            .args(["-c", "read -r _", "l7r-gate", "lane", "--supervise"])
+            .args(["-c", "read -r _", "karo-gate", "lane", "--supervise"])
             .arg("check")
             .arg(&launcher)
             .arg(&w.common),
@@ -200,7 +200,7 @@ fn a_removed_builder_an_old_script_still_starts_is_said_until_its_tree_is_brough
     let (at, folder) = (launcher.display(), w.tools().join("staging"));
     let (given, gate_pid) = (supervisor.id(), gate.id());
     for part in [
-        format!("pid {given} `bash -c read -r _ l7r-gate lane --supervise check /"),
+        format!("pid {given} `bash -c read -r _ karo-gate lane --supervise check /"),
         format!("pid {gate_pid} `bash {at}"),
         format!(
             "from {}, the tree of validation, which is switched off",
@@ -237,7 +237,7 @@ fn a_removed_builder_an_old_script_still_starts_is_said_until_its_tree_is_brough
 #[test]
 fn a_tree_is_behind_once_develop_left_it_longer_ago_than_the_bound() {
     let w = world("stray-hours");
-    let script = w.land.join("scripts/gates/l7r-gate.sh");
+    let script = w.land.join("scripts/gates/karo-gate.sh");
     let script = script.to_str().unwrap();
     for pid in [40, 41, 42, 43] {
         w.stand_in(pid, 1, &["bash", script, "lane"], w.dir.path());
@@ -263,13 +263,13 @@ fn a_tree_is_behind_once_develop_left_it_longer_ago_than_the_bound() {
 #[test]
 fn a_builder_s_tree_and_a_live_session_s_are_never_said() {
     let w = world("stray-owned");
-    let script = w.land.join("scripts/gates/l7r-gate.sh");
+    let script = w.land.join("scripts/gates/karo-gate.sh");
     let (script, tree) = (script.to_str().unwrap(), w.land.to_str().unwrap());
     let trees = w.land.parent().unwrap().to_str().unwrap();
     let away = w.dir.path();
     std::fs::create_dir_all(w.proc().join("self")).unwrap();
     std::fs::create_dir_all(w.proc().join("7")).unwrap();
-    w.stand_in(30, 1, &["l7r-gate", "page-session", "--work", tree], away);
+    w.stand_in(30, 1, &["karo-gate", "page-session", "--work", tree], away);
     w.stand_in(31, 1, &["ls", trees], away);
     // a session elsewhere, and its command run by the tree's script
     w.stand_in(20, 1, &["/usr/bin/claude", "-p", script], away);
@@ -286,7 +286,7 @@ fn a_builder_s_tree_and_a_live_session_s_are_never_said() {
     let at = b1.display().to_string();
     let repo = w.common.parent().unwrap();
     git(repo, &["worktree", "add", "-q", "--detach", &at, "main"]);
-    let own = b1.join("scripts/gates/l7r-gate.sh").display().to_string();
+    let own = b1.join("scripts/gates/karo-gate.sh").display().to_string();
     w.stand_in(24, 1, &["bash", &own], away);
     let trees = || {
         let found = w.found(&[], w.now);
@@ -364,7 +364,7 @@ fn the_shared_tools_are_built_from_the_folders_the_scripts_name() {
     assert_eq!(places, ["side", "projects/${SIDE_AT//\\//+}"]);
     assert_eq!((SOURCES, PROJECTS), (["src", "side/src"], "projects"));
     let home = |k: &str| (k == "HOME").then(|| "/h".to_owned());
-    let named = |k: &str| (k == "L7R_TOOLS_DIR").then(|| "/t".to_owned());
+    let named = |k: &str| (k == "KARO_TOOLS_DIR").then(|| "/t".to_owned());
     assert_eq!(tools(&home), Path::new("/h/.cache/l7r-tools"));
     assert_eq!(tools(&named), Path::new("/t"));
     assert_eq!(Bounds::of(&home, HOUR), Ok(BOUNDS));
@@ -378,7 +378,7 @@ fn the_shared_tools_are_built_from_the_folders_the_scripts_name() {
 #[test]
 fn a_settled_process_is_not_read_again_until_its_pid_is_another_s() {
     let w = world("stray-seen");
-    let script = w.land.join("scripts/gates/l7r-gate.sh");
+    let script = w.land.join("scripts/gates/karo-gate.sh");
     let script = script.to_str().unwrap();
     let away = w.dir.path();
     let mut seen = Seen::default();

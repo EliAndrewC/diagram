@@ -3,7 +3,7 @@
 # of which is where it began - a modal whose research section moved underneath it does not land unexamined.
 #
 # GUARD_EDIT_OK: feature 311 - THE GATE NOW HOLDS EVERY RECORD CHECK (GM 2026-10-02: *"not just do the correct thing, to
-# kind of enforce us doing the correct thing"*). `l7r-gate record record-owed --unanswered` names each unit the delta owes -
+# kind of enforce us doing the correct thing"*). `karo-gate record record-owed --unanswered` names each unit the delta owes -
 # intro-check, record-format, source-reader, quote-check, source-applicability, translation-check, a modal's own checks - that has
 # no answer record at the content being pushed (`make record-checked` writes one when a check returns). Before this,
 # quote-check and record-format were doctrine with no mechanism at the push. ENTRY_DRIFT_OK
@@ -43,7 +43,7 @@ EG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # GUARD_EDIT_OK: feature 311 - one writer of a reason to the bypass records, for either escape.
 record_bypass() {  # $1 the escape's name, $2 its reason
-  if ! "$EG_HERE/l7r-gate.sh" escape reason-ok <<<"$2" >/dev/null; then
+  if ! "$EG_HERE/karo-gate.sh" escape reason-ok <<<"$2" >/dev/null; then
     guard_log entry-gate blocked "$2" "$1-no-reason"
     printf 'entry-gate: %s needs a REASON, not just a value - two words and eight characters.\n' "$1" >&2
     printf 'It ships with the push and is what a later audit reads: say what moved and why no check is owed.\n' >&2
@@ -51,13 +51,13 @@ record_bypass() {  # $1 the escape's name, $2 its reason
   fi
   # ESCAPE RECORDED HERE: ENTRY_DRIFT_OK, RECORD_CHECKS_OK
   guard_log entry-gate escaped "$2" "$(printf '%s' "$1" | tr 'A-Z_' 'a-z-')"
-  # AND to the bypass records (<common .git>/l7r-records, 462 T595), which is what `make audit` reads and what the spec promises a later reader
+  # AND to the bypass records (<common .git>/karo-records, 462 T595), which is what `make audit` reads and what the spec promises a later reader
   # (SC-013). The guard log is per-host and gitignored; the bypass records are the clone's and go to the private
   # tooling-state repository with scripts/state-sync.sh, like every other bypass this project records.
-  BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log/$(date -u +%Y-%m)"   # GUARD_EDIT_OK: 2026-10-02 - a month folder, as every log writer
+  BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/karo-records/bypass-log/$(date -u +%Y-%m)"   # GUARD_EDIT_OK: 2026-10-02 - a month folder, as every log writer
   mkdir -p "$BL" 2>/dev/null || true
-  "$EG_HERE/l7r-gate.sh" log gate-bypass entry-gate "$BL" "$1: $2" 2>/dev/null || true
-  printf 'entry-gate: BYPASSED (%s) - %s\n  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n' "$1" "$2"
+  "$EG_HERE/karo-gate.sh" log gate-bypass entry-gate "$BL" "$1: $2" 2>/dev/null || true
+  printf 'entry-gate: BYPASSED (%s) - %s\n  recorded in the bypass records (<common .git>/karo-records) - `make audit` lists it\n' "$1" "$2"
 }
 
 # PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses
@@ -75,13 +75,13 @@ fi
 # shellcheck disable=SC2086
 # GUARD_EDIT_OK: feature 311 - no bytecode: the push's own suite runs this in fixture trees whose `git status` must stay clean
 # GUARD_EDIT_OK: feature 430 T04 (D4) - a delta holding no research record or pop-up, or a pass already stored for its exact
-# content, is not judged again (`l7r-gate push-gate`); a refusal is never stored
-if why="$("$EG_HERE/l7r-gate.sh" push-gate skip entry 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
+# content, is not judged again (`karo-gate push-gate`); a refusal is never stored
+if why="$("$EG_HERE/karo-gate.sh" push-gate skip entry 2>/dev/null)"; then printf '  %s\n' "$why"; exit 0; fi
 # GUARD_EDIT_OK: 511 T04 - a wait for one of the record's places is said, every other word of stderr dropped as before; a landing's,
-# made with the lane held, ends after 15 minutes (a GUESS), the check then run with no place; a hand-in's (`L7R_DELTA_BASE` set) has no end
+# made with the lane held, ends after 15 minutes (a GUESS), the check then run with no place; a hand-in's (`KARO_DELTA_BASE` set) has no end
 # PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
-most=900; [ -z "${L7R_DELTA_BASE:-}" ] || most=""
-OWED="$(L7R_RECORD_PLACES_MOST=$most "$EG_HERE/l7r-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2))"; rc=$?  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
+most=900; [ -z "${KARO_DELTA_BASE:-}" ] || most=""
+OWED="$(KARO_RECORD_PLACES_MOST=$most "$EG_HERE/karo-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2))"; rc=$?  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
 # GUARD_EDIT_OK: F532.T97 - the project's program that answers may not be built or listed: no answer was read as nothing owed, and that pass stored
 # PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 if [ "$rc" -ne 0 ]; then
@@ -90,7 +90,7 @@ if [ "$rc" -ne 0 ]; then
   printf '`make record-owed` says why: put that right and push again. RECORD_CHECKS_OK="<why>" pushes without the answer.\n\n' >&2
   exit 1
 fi
-case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/l7r-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
+case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/karo-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
 
 # PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses
 # PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses

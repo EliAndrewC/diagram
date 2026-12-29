@@ -1,4 +1,4 @@
-# The page sessions' tools (feature 449 T137, `ask:449-phase3-remainder`): `l7r-gate page-session` (the detached runner behind
+# The page sessions' tools (feature 449 T137, `ask:449-phase3-remainder`): `karo-gate page-session` (the detached runner behind
 # `make page-session`), `brief-load` (the write cap's count), `coord` (`make lines`, `make append`), `research-claims` (`make research-claim`,
 # `make research-claims`) and the escape taken outside a hook (`make reserve`'s key cap asks it in process). Their own crate on `core`, `reviews`
 # (the runner's ledger rows and `make append`'s cost cells, in process) and the guard, so an edit here rebuilds nothing below the binary (T92).
@@ -9,25 +9,25 @@ edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the write cap's count over the real briefs `brief_load.py`'s tests held.
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["tests/tooling/fixtures/brief_load/"]
 
 [dependencies]
 fancy-regex = { workspace = true }
-l7r_gate_core = { path = "../core" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
-l7r_maps_shared = { path = "../../../maps/shared" }
-l7r_text = { path = "../../../guard/shared/text" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_base = { path = "../../../guard/shared/base" }
-l7r_lane = { path = "../../../guard/shared/lane" }
-l7r_records = { path = "../../../guard/shared/records" }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
+karo_gate_core = { path = "../core" }
+karo_gate_review_ledger = { path = "../review_ledger" }
+karo_maps_shared = { path = "../../../maps/shared" }
+karo_text = { path = "../../../guard/shared/text" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_base = { path = "../../../guard/shared/base" }
+karo_lane = { path = "../../../guard/shared/lane" }
+karo_records = { path = "../../../guard/shared/records" }
+karo_event_log = { path = "../../../guard/shared/event_log" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_core = { path = "../core", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

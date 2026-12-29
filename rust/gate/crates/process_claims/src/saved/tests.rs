@@ -15,7 +15,7 @@ fn read(root: &Path, file: &str) -> Value {
 // Would catch the rows of a document that the tree has moved dropped by a tool that names its old place, and kept for a plain file.
 #[test]
 fn a_file_gone_is_unread_only_where_the_tool_reads_it_by_name() {
-    let root = l7r_gate_core::checks::scratch("claims-saved-gone");
+    let root = karo_gate_core::checks::scratch("claims-saved-gone");
     assert!(unread(&root, "doc.md", "MARK", &["doc.md"]).unwrap());
     assert!(!unread(&root, "doc.md", "MARK", &[]).unwrap());
 }

@@ -1,4 +1,4 @@
-// `l7r-gate measure bug-origins [--since DAY]`, `make bug-origins`: which commit brought each bug that was mended. It is run when somebody
+// `karo-gate measure bug-origins [--since DAY]`, `make bug-origins`: which commit brought each bug that was mended. It is run when somebody
 // wants the data, and never as a step of a filing or a mend, so a run catches up from where the last one stopped.
 //
 // The bugs: every task finished on `develop` since then, and every commit that belongs to no task, that changed a file outside `specs/`
@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
-use l7r_gate_core::record::args::{parse, Spec};
-use l7r_gate_plan::plan::commit_lines;
+use karo_gate_core::record::args::{parse, Spec};
+use karo_gate_plan::plan::commit_lines;
 use serde_json::{json, Value};
 
 use super::reply;
@@ -35,7 +35,7 @@ use fixes::{promotions, tasks_of, window, Commit, History, Promoted, Task};
 use read::{prompt, said, Reader, Said};
 use reviews::Reviews;
 
-const DIR: &str = "l7r-bug-origins";
+const DIR: &str = "karo-bug-origins";
 const LAST: &str = "last.json";
 const NO_BUG: &str = "no-bug.tsv";
 const CANNOT: &str = "cannot tell";
@@ -104,9 +104,9 @@ fn last_of(home: &Path) -> Option<Promoted> {
 }
 
 fn run(root: &Path, since: &str, reader: Reader) -> Result<(String, i32), String> {
-    let common = l7r_text::layout::common_dir(root).ok_or("this is no git repository")?;
+    let common = karo_text::layout::common_dir(root).ok_or("this is no git repository")?;
     let home = common.join(DIR);
-    let log = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
+    let log = std::fs::read_to_string(common.join("karo-lane/lane.jsonl")).unwrap_or_default();
     let (all, last) = (promotions(&log), last_of(&home));
     let base = base(&all, last.as_ref(), since)?;
     let after: Vec<Promoted> = all.into_iter().filter(|p| p.utc > base.utc).collect();
@@ -353,7 +353,7 @@ fn only_adds() -> Said {
 
 // The UTC day of `at`, seconds since the epoch.
 fn day(at: u64) -> String {
-    let (y, m, d, ..) = l7r_os::log::civil(at);
+    let (y, m, d, ..) = karo_os::log::civil(at);
     format!("{y:04}-{m:02}-{d:02}")
 }
 

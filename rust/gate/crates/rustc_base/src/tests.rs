@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::checks::scratch;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::checks::scratch;
+use karo_os::tempdir::TempDir;
 
 use super::*;
 
@@ -55,7 +55,7 @@ fn a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree() {
     assert!(declared_reads(&b).is_empty());
     std::fs::write(
         &b,
-        "[package]\nname = \"b\"\n\n[package.metadata.l7r]\n# why\nreads = [\n  \"scripts/\",\n  \"Makefile\",\n]\nreaders = [\"t::\"]\n\n[dependencies]\nx = \"1\"\n",
+        "[package]\nname = \"b\"\n\n[package.metadata.karo]\n# why\nreads = [\n  \"scripts/\",\n  \"Makefile\",\n]\nreaders = [\"t::\"]\n\n[dependencies]\nx = \"1\"\n",
     )
     .unwrap();
     assert_eq!(declared_reads(&b), ["scripts/", "Makefile"]);
@@ -64,7 +64,7 @@ fn a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree() {
     assert!(!declared(&root, &["docs/a.md"]));
     std::fs::write(
         &a,
-        "[package]\nname = \"a\"\n\n[package.metadata.l7r]\nreads = [\".\"]\n",
+        "[package]\nname = \"a\"\n\n[package.metadata.karo]\nreads = [\".\"]\n",
     )
     .unwrap();
     assert!(!declared(&root, &["docs/a.md"]));

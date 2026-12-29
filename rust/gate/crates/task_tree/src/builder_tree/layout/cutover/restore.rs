@@ -1,4 +1,4 @@
-// `make layout-restore STEP=cutover` (`l7r-gate builder-tree layout restore cutover`): the cutover undone after work went on in
+// `make layout-restore STEP=cutover` (`karo-gate builder-tree layout restore cutover`): the cutover undone after work went on in
 // the new layout. It is run from the session clone, or from a tree of the main checkout, which then reads the clone's path from
 // the cutover's `layout` line on the checkout's lane log.
 //
@@ -12,7 +12,7 @@
 //
 // Then, under the pool's lock of both common directories, in this order:
 //
-// 1. The refs. Those under `refs/l7r` and the branches `staging` and `develop` that are new in the checkout, or at another commit
+// 1. The refs. Those under `refs/karo` and the branches `staging` and `develop` that are new in the checkout, or at another commit
 //    than the clone's, are fetched into the clone by one `git fetch` without `+`, and each is read back equal. A ref the checkout
 //    has dropped since is left in the clone, and said. A commit of the coordinator's tree that no carried ref reaches is kept too
 //    ([`keep_coordinator`]).
@@ -39,11 +39,11 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_hold;
-use l7r_lane::lane_log;
-use l7r_text::builder_pool::{self, COORDINATOR};
-use l7r_text::layout::{Layout, PARKED_PENDING};
+use karo_gate_core::Reply;
+use karo_lane::lane_hold;
+use karo_lane::lane_log;
+use karo_text::builder_pool::{self, COORDINATOR};
+use karo_text::layout::{Layout, PARKED_PENDING};
 use serde_json::json;
 
 use super::super::super::{lock, refused, Env, Pool};
@@ -107,7 +107,7 @@ impl Back {
     fn lane(&self) -> PathBuf {
         if std::fs::symlink_metadata(
             self.common
-                .join(format!("{}{MOVED}", l7r_text::names::LANE_DIR)),
+                .join(format!("{}{MOVED}", karo_text::names::LANE_DIR)),
         )
         .is_ok()
         {
@@ -132,7 +132,7 @@ fn refs_of(dir: &Path) -> Vec<(String, String)> {
     let mut args = vec![
         "for-each-ref",
         "--format=%(refname) %(objectname)",
-        "refs/l7r",
+        "refs/karo",
     ];
     args.extend(BRANCHES);
     git_in(dir, &args)
@@ -446,7 +446,7 @@ pub(super) const KEPT: &str = "refs/kept/coordinator";
 // that tree, and without this the commit would stand in no ref of the clone.
 fn keep_coordinator(w: &World, b: &Back, done: &mut Vec<String>) -> Result<(), String> {
     let reached = |head: &str| {
-        let mut args = vec!["for-each-ref", "--count=1", "--contains", head, "refs/l7r"];
+        let mut args = vec!["for-each-ref", "--count=1", "--contains", head, "refs/karo"];
         args.extend(BRANCHES);
         !git_in(&w.checkout, &args)
             .unwrap_or_default()
@@ -483,7 +483,7 @@ fn restart(b: &Back, env: &Env, done: &mut Vec<String>) -> Result<(), String> {
         return Ok(());
     };
     let out = crate::unstarted(
-        l7r_os::spawn::output(
+        karo_os::spawn::output(
             std::process::Command::new(bin)
                 .args(["lane", "start"])
                 .current_dir(&b.clone),

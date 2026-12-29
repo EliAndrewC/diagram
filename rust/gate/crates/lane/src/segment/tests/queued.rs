@@ -8,11 +8,11 @@ use crate::asks::tests::{commit, point, repo, tip};
 use serde_json::json;
 
 use super::{hand_in, lines, local, pool_log, segment, BATCH_AT};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 // The two stages' branches as a clone of the tiers has them: `staging` made at its HEAD where it has none.
 pub(super) fn staged(root: &Path) {
-    if l7r_os::work_base::tiered(root) {
+    if karo_os::work_base::tiered(root) {
         return;
     }
     let head = tip(root, "HEAD");
@@ -144,7 +144,7 @@ fn no_batch_open_reads_make_lanes_waiting_as_queued_held_or_not() {
     );
     put(
         root,
-        ".git/l7r-lane/hold.json",
+        ".git/karo-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
     assert_eq!(
@@ -162,7 +162,7 @@ fn a_category_on_hold_is_named_with_how_many_wait() {
     let common = root.join(".git");
     assert!(super::super::on_hold(&common).is_empty());
     let record = r#"{"research": {"state": "deferred", "why": "w", "utc": "t"}}"#;
-    l7r_os::testkit::knobs::write(root, &record);
+    karo_os::testkit::knobs::write(root, &record);
     let task = "---\nid: S1\ntitle: t\ntype: Lane\nresearch: sources\n---\n";
     put(root, "specs/open/standalone-tasks/S1.md", task);
     assert_eq!(super::super::on_hold(&common), ["1 research"]);

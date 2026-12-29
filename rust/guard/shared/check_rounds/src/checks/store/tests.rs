@@ -9,7 +9,7 @@ use super::{
     KEPT_S, OWED_BY, UNHEARD_S,
 };
 use crate::checks::{load, save};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const NOW: f64 = 1_000_000.0;
 

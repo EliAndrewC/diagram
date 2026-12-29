@@ -1,6 +1,6 @@
-// `l7r-maps-tasks`: what the map project asks of its tasks, a program that `.settings/project/tasks.toml` lists - `lib::dispatch` decides;
-// `l7r_gate_program::main` prints its reply.
+// `karo-maps-tasks`: what the map project asks of its tasks, a program that `.settings/project/tasks.toml` lists - `lib::dispatch` decides;
+// `karo_gate_program::main` prints its reply.
 
 fn main() {
-    l7r_gate_program::main(l7r_maps_tasks::NAME, &l7r_maps_tasks::dispatch);
+    karo_gate_program::main(karo_maps_tasks::NAME, &karo_maps_tasks::dispatch);
 }

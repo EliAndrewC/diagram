@@ -1,13 +1,13 @@
 // What a closing feature lets go: its open tasks that only look something up, where nothing else stands open.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use super::{let_go, Letting};
 use crate::tests::{env_of, root_of};
 use crate::tick::leaving::{Leaving, Lookups};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 // A feature 9001 whose tasks are the files `(id, header)`, with the GM's box open.
 fn feature(root: &Path, tasks: &[(&str, &str)]) -> PathBuf {
@@ -104,13 +104,13 @@ fn a_lookup_a_builder_is_at_work_on_keeps_them_all_and_is_said() {
     let d = feature(&root, &[("T07", BUILD), ("T08", LOOKUP), ("T09", LOOKUP)]);
     let common = root.join(".git");
     let at_work = |tasks: &[&str]| {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: root.join("pool"),
             feature: "9001".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+        karo_text::builder_pool::write(&common, &[tree]).unwrap();
     };
     let env = env_of(&[]);
     let ask = || let_go(&root, "9001", &["T07".to_owned()], &env).unwrap();

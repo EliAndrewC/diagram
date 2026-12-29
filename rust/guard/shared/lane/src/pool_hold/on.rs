@@ -1,5 +1,5 @@
 // WHAT ENDS A HOLD BY ITSELF: the words of `make pool-hold ON=` and of an entry's `"on"`, read here and judged by the queue
-// (`l7r_queue::builder_queue::hold_on`), which reads the questions, the lane's log and the features.
+// (`karo_queue::builder_queue::hold_on`), which reads the questions, the lane's log and the features.
 //
 // ```text
 // GM:Q<n>   until the GM answers that question (make gm-question prints its row)
@@ -52,7 +52,7 @@ pub fn question(id: &str) -> bool {
     id.strip_prefix('Q').is_some_and(digits)
         || id
             .split_once('#')
-            .is_some_and(|(f, r)| l7r_text::names::is_key(f) && digits(r))
+            .is_some_and(|(f, r)| karo_text::names::is_key(f) && digits(r))
 }
 
 // The condition `word` names; none for any other word.
@@ -100,7 +100,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
 // The feature's number `word` is (`384`, `384-the-slug`), the name a whole feature is held by; none for any other word.
 #[must_use]
 pub fn feature(word: &str) -> Option<String> {
-    let key = l7r_text::names::key_of(word);
+    let key = karo_text::names::key_of(word);
     let rest = word.get(key.len()..)?;
     (!key.is_empty() && (rest.is_empty() || rest.starts_with('-'))).then_some(key)
 }

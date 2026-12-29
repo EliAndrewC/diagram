@@ -2,7 +2,7 @@
 // filed as a plain `make file-staged` files it. A commit asked for with nothing to add would fail in git's words,
 // `HEAD detached from <sha>`, which hide that nothing was left to commit.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file;

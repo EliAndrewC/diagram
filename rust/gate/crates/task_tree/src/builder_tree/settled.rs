@@ -1,10 +1,10 @@
 // What a take (`make builder-tree`) answers before any tree is touched: the tree the tasks already hold, or why none is handed
 // out yet - a `staging` that cannot be read, or the task's own done commit not yet carried.
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_core::Reply;
-use l7r_paths::coordinator;
-use l7r_text::builder_pool::Tree;
+use karo_base::diff::{rows, Row};
+use karo_gate_core::Reply;
+use karo_paths::coordinator;
+use karo_text::builder_pool::Tree;
 
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
@@ -53,15 +53,15 @@ pub(super) fn settled(
 }
 
 // [`unpushed`]'s answer `why`, recorded. It is about the clone, not the task picked, so every take meets it until `staging`
-// moves. It is therefore recorded against the tips (`l7r_lane::clone_refused`), where the Stop guard for an idle
+// moves. It is therefore recorded against the tips (`karo_lane::clone_refused`), where the Stop guard for an idle
 // pool reads it and names it once, in place of a pick that no handout serves. A take that passes the check clears it. Where
 // `env.staged` is unset nothing is checked and nothing recorded. A record that cannot be written costs only one needless block at
 // that Stop.
 fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     if env.staged {
         let _ = match &why {
-            Some(w) => l7r_lane::clone_refused::record(&p.common, w),
-            None => l7r_lane::clone_refused::clear(&p.common),
+            Some(w) => karo_lane::clone_refused::record(&p.common, w),
+            None => karo_lane::clone_refused::clear(&p.common),
         };
     }
     why
@@ -112,7 +112,7 @@ pub(super) fn filing(p: &Pool) -> Result<usize, String> {
 
 // Whether `rel` lies in a spec directory: a file of a feature, or a standalone task's, wherever the feature's folder stands.
 fn spec_dir(rel: &str) -> bool {
-    use l7r_records::features::lookup::{read, Unit};
+    use karo_records::features::lookup::{read, Unit};
     read(rel).is_some_and(|r| !r.file.is_empty() || matches!(r.unit, Unit::Standalone(_)))
 }
 
@@ -130,7 +130,7 @@ impl Own {
 }
 
 // Whether a path that an own commit changes is one the handout files for the coordinator, the same paths as file-staged's: the
-// coordinator's kept files ([`l7r_paths::coordinator::kept_path`]) and anything in a spec directory. Every other path is the
+// coordinator's kept files ([`karo_paths::coordinator::kept_path`]) and anything in a spec directory. Every other path is the
 // session's to file by hand.
 fn fileable(rel: &str) -> bool {
     coordinator::kept_path(rel) || spec_dir(rel)

@@ -4,18 +4,18 @@
 // copy, thousands of tokens, when it first touches a file there. `claudeMdExcludes` skips the tree's copy and leaves its nested files to
 // load where they are needed.
 //
-// The paths come from the layout resolver (`l7r_text::layout`): every tree stands under the checkout's `.worktrees/`, and the check takes
+// The paths come from the layout resolver (`karo_text::layout`): every tree stands under the checkout's `.worktrees/`, and the check takes
 // the copies' paths from the layout of the tree it runs in.
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::layout::{Layout, WORKTREES};
+use karo_text::layout::{Layout, WORKTREES};
 
 use super::super::rust_tooling::fnmatches;
 use super::read;
 
 // The checkout that a tree with no `.git` above it, such as a scratch copy of the files, is checked as.
-const CHECKOUT: &str = "/diagram";
+const CHECKOUT: &str = "/karo";
 
 // The checkout's own layout, its coordinator's tree at `.worktrees/coordinator`, the registry not read.
 fn checkout_layout() -> Layout {
@@ -101,16 +101,16 @@ mod tests {
     // A scratch checkout whose registry names its coordinator's tree at `.worktrees/coordinator`: the scratch directory held, the checkout and its layout.
     fn registered(name: &str) -> (impl Drop, PathBuf, Layout) {
         let dir = crate::checks::scratch(name);
-        let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
+        let checkout = std::fs::canonicalize(&*dir).unwrap().join("karo");
         let common = checkout.join(".git");
         std::fs::create_dir_all(&common).unwrap();
-        let entry = l7r_text::builder_pool::Tree {
+        let entry = karo_text::builder_pool::Tree {
             tree: checkout.join(WORKTREES).join("coordinator"),
             feature: String::new(),
-            tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+            tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
             since: String::new(),
         };
-        l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+        karo_text::builder_pool::write(&common, &[entry]).unwrap();
         let layout = Layout::from_common(&common);
         (dir, checkout, layout)
     }
@@ -148,21 +148,20 @@ mod tests {
     fn a_seeded_exclusion_is_caught() {
         assert_eq!(excludes("{}"), Vec::<String>::new());
         assert_eq!(excludes("not json"), Vec::<String>::new());
-        // a path with no `.git` above it is checked as the checkout `/diagram`
+        // a path with no `.git` above it is checked as the checkout `/karo`
         let checkout = layout_at(Path::new("/nonexistent-463-t042"));
-        let real = excludes(r#"{"claudeMdExcludes": ["/diagram/.worktrees/*/CLAUDE.md"]}"#);
+        let real = excludes(r#"{"claudeMdExcludes": ["/karo/.worktrees/*/CLAUDE.md"]}"#);
         assert_eq!(problems(&real, &checkout), Vec::<String>::new());
-        assert_eq!(problems(&[], &checkout), ["a tree's root CLAUDE.md loads beside the checkout's - add \"/diagram/.worktrees/*/CLAUDE.md\" to claudeMdExcludes in .claude/settings.json"]);
+        assert_eq!(problems(&[], &checkout), ["a tree's root CLAUDE.md loads beside the checkout's - add \"/karo/.worktrees/*/CLAUDE.md\" to claudeMdExcludes in .claude/settings.json"]);
         let wide = [
-            "/diagram/*.md".to_owned(),
-            "/diagram/.worktrees/*/tests/CLAUDE.md".to_owned(),
+            "/karo/*.md".to_owned(),
+            "/karo/.worktrees/*/tests/CLAUDE.md".to_owned(),
         ];
         let got = problems(&wide, &checkout);
         assert_eq!(got.len(), 3, "{got:?}");
         assert!(
-            got[1].starts_with("/diagram/CLAUDE.md is excluded")
-                && got[2]
-                    .starts_with("/diagram/.worktrees/coordinator/tests/CLAUDE.md is excluded")
+            got[1].starts_with("/karo/CLAUDE.md is excluded")
+                && got[2].starts_with("/karo/.worktrees/coordinator/tests/CLAUDE.md is excluded")
         );
     }
 }

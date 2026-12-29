@@ -6,7 +6,7 @@ mod layout;
 
 pub use layout::{coordinator_of, name_coordinator};
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
@@ -14,8 +14,8 @@ use std::process::{Command, ExitStatus, Output};
 use serde_json::json;
 
 // A fresh directory for one test.
-pub fn dir(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
-    let d = l7r_os::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
+pub fn dir(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
+    let d = karo_os::tempdir::TempDir::new(&format!("gate-reviews-{name}"));
     let root = std::fs::canonicalize(&d).unwrap();
     d.hold(root)
 }
@@ -42,7 +42,7 @@ pub fn put(root: &Path, rel: &str, text: &str) {
 // `git <args>` in `root`, which must succeed: answered from memory where the test holds a repository there ([`held`]), else started, directly
 // and not through `sh`, since a shell's start is a third of a commit's cost.
 fn git_ok(root: &Path, args: &[&str]) {
-    let o = l7r_os::spawn::output(Command::new("git").args(args).current_dir(root)).unwrap();
+    let o = karo_os::spawn::output(Command::new("git").args(args).current_dir(root)).unwrap();
     let said = String::from_utf8_lossy(&o.stderr);
     assert!(o.status.success(), "git {args:?}: {said}");
 }
@@ -74,8 +74,8 @@ pub fn tools(root: &Path) {
     // written by `install`, another process, never by this one: a script this process writes while another test thread forks is held open
     // by that child until its exec, and running it then fails `Text file busy`, which `gate_state` reads as a red gate
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    l7r_gate_core::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+    karo_gate_core::write_executable(
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\nd=$(dirname \"$0\")/../..\ng=\"$d/.git\"\n[ -f \"$g\" ] && read -r _ g < \"$g\"\ncase \"$1\" in hamlet|building-maps) [ -f \"$g/stale-$1\" ] && exit 1; echo \"$(cd \"$g\" && pwd)/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n",
     );
     put(
@@ -91,7 +91,7 @@ pub fn tools(root: &Path) {
 }
 
 // The repository `root`'s own steps, each `git ...` joined by ` && `, a word with a space in it in single quotes: a repository held in
-// memory (`l7r_os::testkit::git`), which the first `git init` of a thread makes.
+// memory (`karo_os::testkit::git`), which the first `git init` of a thread makes.
 pub fn gits(root: &Path, steps: &str) {
     for step in steps.split(" && ") {
         let parts = step.split('\'').enumerate();
@@ -101,7 +101,7 @@ pub fn gits(root: &Path, steps: &str) {
         });
         let words: Vec<&str> = words.collect();
         assert_eq!(words[0], "git", "{step}");
-        let said = l7r_os::testkit::git::run(&root.to_string_lossy(), &words[1..]);
+        let said = karo_os::testkit::git::run(&root.to_string_lossy(), &words[1..]);
         assert_eq!(said.code, 0, "{step}: {}", said.err);
     }
 }
@@ -120,18 +120,18 @@ pub fn held(root: &Path) {
         if program == Path::new("flock") {
             return Some(answer(0, String::new()));
         }
-        if !program.ends_with("scripts/gates/l7r-gate.sh") || program.exists() {
+        if !program.ends_with("scripts/gates/karo-gate.sh") || program.exists() {
             return None;
         }
         let engine = cmd.get_args().next()?.to_string_lossy().into_owned();
-        let own = l7r_text::layout::own_git_dir(program.ancestors().nth(3)?);
+        let own = karo_text::layout::own_git_dir(program.ancestors().nth(3)?);
         Some(if own.join(format!("stale-{engine}")).exists() {
             answer(1, String::new())
         } else {
             answer(0, format!("{}\n", own.join("engine.bin").display()))
         })
     };
-    l7r_os::spawn::answering(Some(std::rc::Rc::new(answers)));
+    karo_os::spawn::answering(Some(std::rc::Rc::new(answers)));
     gits(
         root,
         "git init -q && git config user.email t@t && git config user.name 'T Tester'",
@@ -151,7 +151,7 @@ fn answer(code: i32, out: String) -> Output {
 const UNTRACKED: &str = "scripts/\nMakefile\n.gencache/\n*.driver.json\n";
 
 // A repository held in memory ([`held`]) with one commit, `origin/main` at it.
-pub fn repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
+pub fn repo(name: &str) -> karo_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     held(&d);
     put(&d, ".git/info/exclude", UNTRACKED);
@@ -167,7 +167,7 @@ pub fn repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
 
 // [`repo`] on the real `git`, with the stubbed tools (untracked), for a module's `e2e` tests. It starts git as few times as it can: the
 // identity is written into the repository's config, and `origin/main` as its ref file, in process.
-pub fn real_repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
+pub fn real_repo(name: &str) -> karo_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     git_ok(&d, &["init", "-q"]);
     let config = d.join(".git/config");
@@ -186,8 +186,8 @@ pub fn real_repo(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
 }
 
 // The clone's world by its files alone, no `git` started: a scratch directory whose `.git` holds the registry, the develop branch
-// layout's as [`repo`]'s is; the readings that take a command are handed in (`readings::tests::stub` of `l7r_maps_reviews`).
-pub fn bare(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
+// layout's as [`repo`]'s is; the readings that take a command are handed in (`readings::tests::stub` of `karo_maps_reviews`).
+pub fn bare(name: &str) -> karo_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     std::fs::create_dir_all(d.join(".git")).unwrap();
     coordinator_of(&d);
@@ -229,7 +229,7 @@ pub fn feature(root: &Path, name: &str, tasks: &str) {
 pub fn started(root: &Path, feature: &str, task: &str) {
     // the tree's own mark, as `make task-start` writes it, and its only one: a second would leave two tasks started
     unstarted(root);
-    l7r_records::features::marks::write(
+    karo_records::features::marks::write(
         &root.join(".git"),
         root,
         json!({"feature": feature, "task": task}),
@@ -240,7 +240,7 @@ pub fn started(root: &Path, feature: &str, task: &str) {
 
 // No task started in `root`: every mark gone.
 pub fn unstarted(root: &Path) {
-    let marks = root.join(".git").join(l7r_records::features::marks::DIR);
+    let marks = root.join(".git").join(karo_records::features::marks::DIR);
     if marks.exists() {
         std::fs::remove_dir_all(marks).unwrap();
     }
@@ -248,7 +248,7 @@ pub fn unstarted(root: &Path) {
 
 // The feature's event log: one event a row, `(seconds ago, ev, gm)`.
 pub fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     let lines: String = rows
         .iter()
         .map(|(ago, ev, gm)| {
@@ -261,7 +261,7 @@ pub fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
             )]
             let secs = at as u64;
             let (year, month, day, hour, minute, second) =
-                l7r_os::log::civil(secs);
+                karo_os::log::civil(secs);
             let mut e =
                 json!({"t": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{minute:02}:{second:02}Z"), "ev": ev});
             if *gm {
@@ -270,12 +270,12 @@ pub fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
             e.to_string() + "\n"
         })
         .collect();
-    put(root, &format!(".git/l7r-events/{feature}.jsonl"), &lines);
+    put(root, &format!(".git/karo-events/{feature}.jsonl"), &lines);
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

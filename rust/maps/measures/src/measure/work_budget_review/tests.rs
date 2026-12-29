@@ -1,4 +1,4 @@
-// The work-budget review on fixture trees: a fake `l7r-gate.sh` answers each counting run from the figures a test gives it.
+// The work-budget review on fixture trees: a fake `karo-gate.sh` answers each counting run from the figures a test gives it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -33,8 +33,8 @@ fn world(
     comb: &str,
     polder: &str,
     totals: &str,
-) -> l7r_os::tempdir::TempDir {
-    let root = l7r_gate_core::checks::scratch(tag);
+) -> karo_os::tempdir::TempDir {
+    let root = karo_gate_core::checks::scratch(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::create_dir_all(root.join("rust/gate/crates/trials")).unwrap();
     std::fs::create_dir_all(root.join("rust/phases/src")).unwrap();
@@ -59,8 +59,8 @@ fn world(
         quote(comb),
         quote(polder)
     );
-    crate::write_executable(&root.join("scripts/gates/l7r-gate.sh"), &script);
-    l7r_gate_core::ci::fixtures::held(&root, &[]);
+    crate::write_executable(&root.join("scripts/gates/karo-gate.sh"), &script);
+    karo_gate_core::ci::fixtures::held(&root, &[]);
     std::fs::write(root.join(".gitignore"), "*.calls\n").unwrap();
     root
 }
@@ -97,7 +97,7 @@ fn polder() -> String {
 }
 
 fn calls(root: &Path) -> String {
-    std::fs::read_to_string(root.join("scripts/gates/l7r-gate.sh.calls")).unwrap_or_default()
+    std::fs::read_to_string(root.join("scripts/gates/karo-gate.sh.calls")).unwrap_or_default()
 }
 
 fn route(root: &Path, r: &str) -> crate::Reply {
@@ -173,7 +173,7 @@ fn every_held_stage_within_passes_printing_its_counts_and_what_it_could_not_coun
         t.to_string(),
     )
     .unwrap();
-    std::fs::write(root.join("scripts/gates/l7r-gate.sh.calls"), "").unwrap();
+    std::fs::write(root.join("scripts/gates/karo-gate.sh.calls"), "").unwrap();
     let added = route(&root, "GATED");
     assert!(added
         .stdout
@@ -286,14 +286,14 @@ fn a_failed_run_or_an_unreadable_table_is_an_error() {
     )
     .unwrap();
     assert!(route(&root, "GATED").stderr.contains("does not read"));
-    std::fs::remove_file(root.join("scripts/gates/l7r-gate.sh")).unwrap();
+    std::fs::remove_file(root.join("scripts/gates/karo-gate.sh")).unwrap();
     std::fs::write(
         root.join("rust/gate/crates/trials/work-budget.json"),
         table().to_string(),
     )
     .unwrap();
     assert!(route(&root, "GATED").stderr.contains("did not start"));
-    let bare = l7r_gate_core::checks::scratch("wbr-bare");
+    let bare = karo_gate_core::checks::scratch("wbr-bare");
     std::fs::create_dir_all(bare.join("rust/gate/crates/trials")).unwrap();
     std::fs::write(
         bare.join("rust/gate/crates/trials/work-budget.json"),
@@ -455,7 +455,7 @@ fn a_tree_with_no_launcher_is_counted_by_the_running_build() {
         &polder(),
         &totals(90, 40, 30),
     );
-    l7r_os::testkit::tools_elsewhere(&root, &root.join("kept"));
+    karo_os::testkit::tools_elsewhere(&root, &root.join("kept"));
     let got = route(&root, "GATED");
     assert_eq!(got.code, 0, "{}", got.stderr);
 }

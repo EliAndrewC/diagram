@@ -20,11 +20,11 @@ fn a_clone_lands_where_its_operands_say() {
             .map(|t| (t.path, t.class))
             .collect()
     };
-    let sp = "/tmp/claude-1000/-diagram/x/scratchpad";
+    let sp = "/tmp/claude-1000/-karo/x/scratchpad";
     let pat = "PAT=$(python3 -c \"\nimport configparser;c=configparser.ConfigParser();c.read('/h/s.ini');print(c['g']['p'])\")";
     assert_eq!(
         clones(&format!(
-            "SP={sp}; {pat}; rm -rf $SP/clonetest; time git clone -q --filter=blob:none \"https://x-access-token:$PAT@github.com/o/diagram\" $SP/clonetest 2>&1 | tail -3"
+            "SP={sp}; {pat}; rm -rf $SP/clonetest; time git clone -q --filter=blob:none \"https://x-access-token:$PAT@github.com/o/karo\" $SP/clonetest 2>&1 | tail -3"
         )),
         vec![(Some(format!("{sp}/clonetest")), "elsewhere")]
     );
@@ -32,13 +32,13 @@ fn a_clone_lands_where_its_operands_say() {
     // are in `tests/words.rs`)
     assert_eq!(
         clones(&format!(
-            "SP={sp}; {pat}; rm -rf $SP/clonetest; time git clone -q --filter=blob:none \"https://x-access-token:${{PAT}}@github.com/o/diagram\" $SP/clonetest 2>&1 | tail -3"
+            "SP={sp}; {pat}; rm -rf $SP/clonetest; time git clone -q --filter=blob:none \"https://x-access-token:${{PAT}}@github.com/o/karo\" $SP/clonetest 2>&1 | tail -3"
         )),
         vec![(Some(format!("{sp}/clonetest")), "elsewhere")]
     );
     assert_eq!(
         clones(&format!(
-            "SP={sp} && {pat} && git clone -q --filter=blob:none --no-checkout \"https://x:${{PAT}}@github.com/o/diagram\" $SP/repro2 && git -C $SP/repro2 checkout -q \"$SHA\" -- a"
+            "SP={sp} && {pat} && git clone -q --filter=blob:none --no-checkout \"https://x:${{PAT}}@github.com/o/karo\" $SP/repro2 && git -C $SP/repro2 checkout -q \"$SHA\" -- a"
         )),
         vec![(Some(format!("{sp}/repro2")), "elsewhere")]
     );

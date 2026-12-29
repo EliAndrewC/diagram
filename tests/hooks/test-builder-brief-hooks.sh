@@ -144,9 +144,9 @@ rm -f "$K/.settings/switches.toml"
 # --- blocked (477 T611): a marker borne out by the pool, its tree one the lane's runner launched a builder into that still lives
 # (485 T126, 2026-12-16); the builder this suite's own child, killed after. GUARD_EDIT_OK: 477 T611 - the runner-works-tree case
 # Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
-L7R_LANE_AGENT=run-451-T334 sleep 300 & SP=$!
-mkdir -p "$N/.git/l7r-lane/agents"
-printf '{"utc": "2026-12-16T08:44:47Z", "tree": "%s", "pid": %s, "marker": "run-451-T334", "agent_log": "/l/run-451-T334.log"}\n' "$T" "$SP" > "$N/.git/l7r-lane/agents/launched.jsonl"
+KARO_LANE_AGENT=run-451-T334 sleep 300 & SP=$!
+mkdir -p "$N/.git/karo-lane/agents"
+printf '{"utc": "2026-12-16T08:44:47Z", "tree": "%s", "pid": %s, "marker": "run-451-T334", "agent_log": "/l/run-451-T334.log"}\n' "$T" "$SP" > "$N/.git/karo-lane/agents/launched.jsonl"
 expect_block builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only." "builder run-451-T334 (pid $SP, launched 2026-12-16T08:44:47Z) works in $T"
 kill "$SP"; wait "$SP" 2>/dev/null
 expect_allow builder "$M KIND=fix JOBS=1 TREE=$T"$'\n'"Work in $T only."

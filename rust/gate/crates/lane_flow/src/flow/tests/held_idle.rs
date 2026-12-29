@@ -5,7 +5,7 @@
 use serde_json::json;
 
 use super::World;
-use l7r_text::builder_pool;
+use karo_text::builder_pool;
 
 // One JSON line appended to `path`, its directory made.
 fn append(path: &std::path::Path, line: &serde_json::Value) {
@@ -25,13 +25,13 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     }
     builder_pool::write(&w.common, &trees).unwrap();
     let count = || {
-        let read = l7r_lane::lane_wake::Reading::new(w.common.clone());
-        l7r_queue::builder_queue::held_at(&read, &builder_pool::read(&w.common), 1)
+        let read = karo_lane::lane_wake::Reading::new(w.common.clone());
+        karo_queue::builder_queue::held_at(&read, &builder_pool::read(&w.common), 1)
     };
     // T01's builder at work: the count of 1 is full
     assert_eq!(count(), Some(1));
     let tree = w.tree.to_string_lossy();
-    let lane = l7r_text::names::lane_dir(&w.common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(&w.common).join(karo_text::names::LANE_LOG);
     append(
         &lane,
         &json!({"utc": "2026-12-17T11:15:32Z", "event": "move", "move": "run-dispatch", "task": "900 T01", "agent_log": "/l/run.log", "builder": tree}),
@@ -44,7 +44,7 @@ fn a_tree_held_idle_beside_a_full_count_is_passed_over_until_its_task_is_briefed
     assert_eq!(count(), None);
     assert!(w.tree.is_dir());
     // T01 briefed again: counted once more
-    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    let pool = w.common.join(karo_text::names::POOL_LOG);
     append(
         &pool,
         &json!({"utc": "2026-12-17T12:40:00Z", "event": "brief", "tree": tree, "detail": "900 T01", "kind": "fix"}),
@@ -63,15 +63,15 @@ fn a_tree_a_hand_dispatched_builder_left_held_is_passed_over_as_the_runner_s_is(
         t.since = since.to_owned();
     }
     builder_pool::write(&w.common, &trees).unwrap();
-    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    let pool = w.common.join(karo_text::names::POOL_LOG);
     let tree = w.tree.to_string_lossy();
     append(
         &pool,
         &json!({"utc": since, "event": "brief", "tree": tree, "detail": "900 T01", "kind": "fix", "hand": true}),
     );
     let count = || {
-        let read = l7r_lane::lane_wake::Reading::new(w.common.clone());
-        l7r_queue::builder_queue::held_at(&read, &builder_pool::read(&w.common), 1)
+        let read = karo_lane::lane_wake::Reading::new(w.common.clone());
+        karo_queue::builder_queue::held_at(&read, &builder_pool::read(&w.common), 1)
     };
     assert_eq!(count(), Some(1));
     let own = w.common.join("agent-a1.jsonl");
@@ -83,7 +83,7 @@ fn a_tree_a_hand_dispatched_builder_left_held_is_passed_over_as_the_runner_s_is(
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap();
-    l7r_queue::handout::idle::hand::record(&w.common, &own, now.as_secs());
+    karo_queue::handout::idle::hand::record(&w.common, &own, now.as_secs());
     assert_eq!(count(), None);
     assert!(w.tree.is_dir());
 }

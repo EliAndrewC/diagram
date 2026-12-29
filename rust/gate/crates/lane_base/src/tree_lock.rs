@@ -8,12 +8,12 @@
 // build of the tree try it, and where it is held leave both to the runner, which brings the tree itself once it has the lock.
 //
 // The holder writes what it is into the file, for a waiter to name. The landing a holder runs as its child (`make land` with
-// `L7R_LAND_ALONE=1`) never takes it: it would wait on its own parent.
+// `KARO_LAND_ALONE=1`) never takes it: it would wait on its own parent.
 
 use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 
-use l7r_os::tool::flock;
+use karo_os::tool::flock;
 
 // The lock's file, in the git common directory. Its name is that of a script since retired, `land-alone.sh`; nothing else is
 // meant by it.

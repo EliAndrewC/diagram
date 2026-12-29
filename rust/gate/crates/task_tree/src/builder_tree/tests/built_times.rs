@@ -5,15 +5,15 @@ use std::fs::{create_dir_all, File};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::ci::fixtures::{commit, git, put};
-use l7r_os::os_lock::{asked, LOCK_EX, LOCK_UN};
-use l7r_text::given_times::LIST;
-use l7r_text::layout::own_git_dir;
+use karo_gate_core::ci::fixtures::{commit, git, put};
+use karo_os::os_lock::{asked, LOCK_EX, LOCK_UN};
+use karo_text::given_times::LIST;
+use karo_text::layout::own_git_dir;
 
 use crate::builder_tree::built_times::{note, put_back};
 use crate::told::layout_world;
 
-const UNIT: &str = "debug/.fingerprint/l7r_base-1/invoked.timestamp";
+const UNIT: &str = "debug/.fingerprint/karo_base-1/invoked.timestamp";
 
 fn aged(path: &Path, secs: u64) -> SystemTime {
     let at = SystemTime::now() - Duration::from_secs(secs);
@@ -85,7 +85,7 @@ fn a_build_since_the_note_keeps_every_new_time() {
     for made in [
         UNIT,
         "cover-joined/target/debug/.fingerprint/x-1/invoked.timestamp",
-        "tool/l7r-gate",
+        "tool/karo-gate",
         "guard.failed",
     ] {
         aged(&b.a(), 3600);
@@ -115,13 +115,13 @@ fn a_launcher_s_stamp_written_since_the_note_goes_and_an_older_one_stays() {
         aged(&b.cache.join(old), 1800);
     }
     let new = [
-        "tool/.tools-same.l7r-gate",
-        ".suite.l7r-guard",
+        "tool/.tools-same.karo-gate",
+        ".suite.karo-guard",
         "build.log",
-        "tool/l7r-gate.looked",
+        "tool/karo-gate.looked",
         "guard.lock",
-        "tool/.store-look.l7r-gate",
-        "debug/.l7r-turn",
+        "tool/.store-look.karo-gate",
+        "debug/.karo-turn",
         "debug/deps/libx.rlib",
     ];
     let put_back = b.round(|| new.iter().for_each(|f| put(&b.cache, f, "")));
@@ -150,8 +150,8 @@ fn a_note_holds_what_the_tree_held_and_stands_until_a_build() {
     // that note stands, so the file's time is not noted until a build ends it
     aged(&b.a(), 3600);
     assert_eq!(b.round(|| ()), 0);
-    let lib = b.cache.join("tool/l7r-rust");
-    put(&b.cache, "tool/l7r-rust", "");
+    let lib = b.cache.join("tool/karo-rust");
+    put(&b.cache, "tool/karo-rust", "");
     assert_eq!(put_back(&b.root, &b.cache), 0);
     aged(&lib, 1800);
     let old = aged(&b.a(), 3600);

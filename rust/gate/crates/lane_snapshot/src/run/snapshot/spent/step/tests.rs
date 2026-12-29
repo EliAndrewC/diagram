@@ -70,15 +70,15 @@ fn where_the_runner_dispatches_the_repair_s_builder_is_owed_and_the_end_says_how
 // first.
 #[test]
 fn a_filed_carry_is_named_never_taken_twice() {
-    let kept = "refs/l7r/fixup-ended/lane-1";
+    let kept = "refs/karo/fixup-ended/lane-1";
     let d = |apart: Option<&str>| Desc {
         kept: Some((kept.to_owned(), "abc".to_owned())),
         apart: apart.map(str::to_owned),
         ..spent()
     };
     let filed =
-        "carry refs/l7r/fixup-ended/lane-1: filed apart as repair r2, whose hand-in carries it";
-    let first = "carry refs/l7r/fixup-ended/lane-1: take it first, git cherry-pick -n abc";
+        "carry refs/karo/fixup-ended/lane-1: filed apart as repair r2, whose hand-in carries it";
+    let first = "carry refs/karo/fixup-ended/lane-1: take it first, git cherry-pick -n abc";
     for (apart, unit) in [(Some("r2"), filed), (None, first)] {
         let (asked, end) = walk(&d(apart), false);
         let units = vec!["review f2 scope".to_owned(), unit.to_owned()];

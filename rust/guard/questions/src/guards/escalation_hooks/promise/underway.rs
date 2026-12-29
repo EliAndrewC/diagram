@@ -22,13 +22,13 @@ use serde_json::Value;
 
 use super::{blank, gate, matches_any, owed, re, said, short, words, Gate, Hit, Turn};
 use super::{CODE, FENCE, GAP, ON_THE_GM, QUOTED, TRIGGER};
-use l7r_base::state::field;
-use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
-use l7r_hooks::protocol::Event;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::regex::Lazy;
-use l7r_text::shape::shlex;
+use karo_base::state::field;
+use karo_guard_run_state::guards::stall_watchdog_hooks::pass;
+use karo_hooks::protocol::Event;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::regex::Lazy;
+use karo_text::shape::shlex;
 
 // The verbs of work, without their `ing`, as [`WORKING`] and its word check read them.
 const WORK: [&str; 18] = [
@@ -150,7 +150,7 @@ pub(crate) fn rule(
 ) -> Option<String> {
     let tasks = event.input.get("background_tasks")?.as_array()?;
     let works = |t: &Value| !watches(field(t, "command"));
-    let quiet = || l7r_lane::quiet_job::running(&owed::dir(clone), Path::new("/proc"));
+    let quiet = || karo_lane::quiet_job::running(&owed::dir(clone), Path::new("/proc"));
     if tasks.iter().any(works) || quiet() {
         return None;
     }

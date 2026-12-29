@@ -3,7 +3,7 @@
 // one: the registry's coordinator tree, the claim map, the transcript's last `/rename`, the sessions json. Each read is counted, so
 // a test pins it to once.
 //
-// The gate's guard log names its session through this module too (`l7r-gate log guard`). A name is read as Python reads one:
+// The gate's guard log names its session through this module too (`karo-gate log guard`). A name is read as Python reads one:
 // whitespace is `str.isspace`'s where the name is made kebab case, a name that is not a string is its `str()`, a dot file is passed
 // over, and a record that is no JSON object ends the lookup with no name (in the transcript, only one standing after the last good
 // record: [`last_title`]).
@@ -14,11 +14,11 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_text::py_text;
-use l7r_text::pyjson::{py_str, truthy};
+use karo_text::py_text;
+use karo_text::pyjson::{py_str, truthy};
 
 // The `/proc` the session's process is read from; a test's own where set.
-pub const PROC_ENV: &str = "L7R_SESSION_PROC";
+pub const PROC_ENV: &str = "KARO_SESSION_PROC";
 
 // One event's session facts, read lazily and once.
 pub struct Session {
@@ -40,12 +40,12 @@ pub struct Session {
 }
 
 impl Session {
-    // The facts of the hook `input`, with the test seams and `HOME` read through [`l7r_text::env::opt`]: the process's own
+    // The facts of the hook `input`, with the test seams and `HOME` read through [`karo_text::env::opt`]: the process's own
     // environment, in a test build the test thread's map. So a test's `CLONE_MAIN` or `CLONE_SESSIONS_DIR` reaches it and the
     // host's never does. With the host's, a test's session would resolve to the host's own coordinator tree.
     #[must_use]
     pub fn from_input(input: &Value) -> Self {
-        Self::with_env(input, l7r_text::env::opt)
+        Self::with_env(input, karo_text::env::opt)
     }
 
     // The facts of `input` with the environment read through `env`.
@@ -99,8 +99,8 @@ impl Session {
             match top {
                 // the layout resolver's main checkout; for a `.git` that names no common directory, the tree itself cut at
                 // `/.clones/`
-                Some(t) => l7r_text::layout::Layout::project_of(&t)
-                    .or_else(|| l7r_text::layout::Layout::of(&t))
+                Some(t) => karo_text::layout::Layout::project_of(&t)
+                    .or_else(|| karo_text::layout::Layout::of(&t))
                     .filter(|l| l.common().is_dir())
                     .map_or_else(
                         || {
@@ -111,10 +111,10 @@ impl Session {
                         },
                         |l| l.main_checkout(),
                     ),
-                // no work tree: the tree the guard runs from (`l7r_text::env`: a test reads its own environment, never the tree that a
+                // no work tree: the tree the guard runs from (`karo_text::env`: a test reads its own environment, never the tree that a
                 // session exports)
-                None => l7r_text::env::opt("L7R_GUARD_TREE")
-                    .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
+                None => karo_text::env::opt("KARO_GUARD_TREE")
+                    .map_or_else(|| PathBuf::from("/karo"), PathBuf::from),
             }
         })
     }
@@ -172,8 +172,8 @@ impl Session {
                 if self.id.is_empty() {
                     return None;
                 }
-                l7r_text::layout::Layout::of(self.main())
-                    .filter(|l| l.shape() == l7r_text::layout::Shape::Layout)
+                karo_text::layout::Layout::of(self.main())
+                    .filter(|l| l.shape() == karo_text::layout::Shape::Layout)
                     .map(|l| l.coordinator())
             })
             .as_deref()
@@ -185,7 +185,7 @@ impl Session {
             if self.id.is_empty() {
                 return MapEntry::Absent;
             }
-            let map = l7r_text::session_claims::file(self.main(), &self.id);
+            let map = karo_text::session_claims::file(self.main(), &self.id);
             if !map.is_file() {
                 return MapEntry::Absent;
             }

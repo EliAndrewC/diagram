@@ -1,21 +1,21 @@
-// The gate's program for the lane's verbs, `l7r-gate-lane`: `lane`, and `lane-step`, by which the task and land programs ask a step
-// of the lane ([`lane_steps`]). They are the `lane` arm of `gate_program` in `scripts/gates/l7r-gate.sh` ([`VERBS`]). It is built
+// The gate's program for the lane's verbs, `karo-gate-lane`: `lane`, and `lane-step`, by which the task and land programs ask a step
+// of the lane ([`lane_steps`]). They are the `lane` arm of `gate_program` in `scripts/gates/karo-gate.sh` ([`VERBS`]). It is built
 // from the lane's crates alone, so that an edit outside them does not rebuild it. A landing runs under the lane's hold, so it runs
-// here whole (`land-held`). `l7r-gate` answers the same verbs through [`dispatch`], and is the runner's program: a runner's start
-// asks for develop's shared build (`L7R_GATE_TOOLS`), which is `l7r-gate`.
+// here whole (`land-held`). `karo-gate` answers the same verbs through [`dispatch`], and is the runner's program: a runner's start
+// asks for develop's shared build (`KARO_GATE_TOOLS`), which is `karo-gate`.
 
 use std::path::PathBuf;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 pub mod lane_steps;
 
 pub use lane_steps::InProcess;
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-gate-lane";
+pub const NAME: &str = "karo-gate-lane";
 
-// The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `lane` arm, word for word (`rust/gate/src/lib.rs`'s test holds the
+// The verbs this program answers: `scripts/gates/karo-gate.sh`'s `lane` arm, word for word (`rust/gate/src/lib.rs`'s test holds the
 // two equal).
 pub const VERBS: &[&str] = &["lane", "lane-step"];
 
@@ -39,15 +39,15 @@ fn var(k: &str) -> Option<String> {
 #[must_use]
 pub fn dispatch(args: &[String]) -> Option<Reply> {
     Some(match args.first()?.as_str() {
-        "lane" => l7r_gate_lane::cli(&args[1..], &here(), &exe(), &var),
+        "lane" => karo_gate_lane::cli(&args[1..], &here(), &exe(), &var),
         "lane-step" => lane_steps::step(&args[1..], &mut std::io::stdin(), &here(), &exe()),
         _ => return None,
     })
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

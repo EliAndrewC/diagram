@@ -6,7 +6,7 @@
 // is another builder's; while one stands, the fix-up's tree is left held and said, since the pool's release frees by task and would free
 // both.
 //
-// Uncommitted work in the tree is kept first, at `refs/l7r/fixup-ended/<id>` ([`KEPT`], where an arrived fix-up that is not carried is kept
+// Uncommitted work in the tree is kept first, at `refs/karo/fixup-ended/<id>` ([`KEPT`], where an arrived fix-up that is not carried is kept
 // too). It is committed whole on the tree's HEAD through a scratch index, because `git stash create` takes no new file. A ref that already
 // stands there is never moved: the tree is then left held, and the reason said.
 //
@@ -17,8 +17,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::Reply;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::Value;
 
 use crate::fixup_carry::KEPT;
@@ -102,7 +102,7 @@ fn tasks_of(common: &Path, repair: &str) -> Vec<String> {
         .unwrap_or_default()
 }
 
-// `tree`'s uncommitted work kept at `refs/l7r/fixup-ended/<id>`, committed whole on its HEAD: the words saying where, "" where it
+// `tree`'s uncommitted work kept at `refs/karo/fixup-ended/<id>`, committed whole on its HEAD: the words saying where, "" where it
 // holds none (or is gone from disk), or why it could not be kept.
 fn keep(common: &Path, tree: &Path, id: &str) -> Result<String, String> {
     if !tree.is_dir() || crate::watchdog::heal::clean(tree) {
@@ -137,7 +137,7 @@ fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
         .env("GIT_INDEX_FILE", index)
         .args(args);
     // the words for a git that could not start are an eager default: a closure here would be a line no test reaches
-    let (ok, out, err) = l7r_gate_core::spawn::output(&mut cmd).map_or(
+    let (ok, out, err) = karo_gate_core::spawn::output(&mut cmd).map_or(
         (false, String::new(), "could not be started".to_owned()),
         |o| {
             let err = String::from_utf8_lossy(&o.stderr);

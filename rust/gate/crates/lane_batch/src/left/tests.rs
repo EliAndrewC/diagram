@@ -31,7 +31,7 @@ fn batch_of(common: &Path, changes: &[&str], lines: &[(&str, Value)]) -> log::Ba
 
 #[test]
 fn a_change_held_out_as_built_on_an_ejected_one_is_not_run_again() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-left-built-on");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-left-built-on");
     let b = batch_of(
         dir.path(),
         &[C7F6, E906, D58DC, E83E1],
@@ -65,7 +65,7 @@ fn a_change_held_out_as_built_on_an_ejected_one_is_not_run_again() {
 
 #[test]
 fn a_change_a_first_pass_hold_held_out_with_no_ejection_is_not_run_again() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-left-held");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-left-held");
     // a copy an earlier hold-out picked is read as the change it was picked from
     let b = batch_of(
         dir.path(),
@@ -92,7 +92,7 @@ fn a_change_a_first_pass_hold_held_out_with_no_ejection_is_not_run_again() {
 // A change `origin/main` holds, named there by its short sha, is not run again.
 #[test]
 fn a_change_already_on_main_is_not_run_again() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-left-on-main");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-left-on-main");
     let b = batch_of(dir.path(), &[C7F6, E906], &[]);
     let on_main = BTreeSet::from(["c7f6f2149e".to_owned()]);
     assert_eq!(remaining(&b, &on_main), [E906]);
@@ -102,7 +102,7 @@ fn a_change_already_on_main_is_not_run_again() {
 // names is the entry's, so the other runs again.
 #[test]
 fn a_change_whose_eject_line_a_killed_runner_never_wrote_is_run_again() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-left-entry-kill");
+    let dir = karo_os::tempdir::TempDir::new("lane-left-entry-kill");
     let eject = json!({"batch": "lane-446", "change": C7F6, "repair": "r1", "why": "unplaced"});
     let b = batch_of(dir.path(), &[C7F6, E906], &[("eject", eject)]);
     assert_eq!(remaining(&b, &BTreeSet::new()), [E906]);

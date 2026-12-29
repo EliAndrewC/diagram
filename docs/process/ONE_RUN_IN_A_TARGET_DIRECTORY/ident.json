@@ -14,7 +14,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/runlock.rs keeps the lock, its wait and its refusals; rustc.rs beside it takes it round every check of l7r-gate rust"
+      "what": "rust/gate/crates/rustc/src/rustc/runlock.rs keeps the lock, its wait and its refusals; rustc.rs beside it takes it round every check of karo-gate rust"
     }
   ],
   "self_assessment": [

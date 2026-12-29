@@ -14,7 +14,7 @@ use crate::agents::{agent_builder, page_session_brief};
 // A clone at work on 451-a, its last started task T09; a bundle builder `abun`, whose description names no task and whose prompt's
 // first line names T05 and T06; a review `arev` that this builder launched; and an agent `aloose` for which nothing names a task.
 struct World {
-    d: l7r_os::tempdir::TempDir,
+    d: karo_os::tempdir::TempDir,
     transcript: String,
 }
 
@@ -141,8 +141,8 @@ fn a_page_sessions_edit_is_booked_to_its_brief() {
     .unwrap();
     let page = |sid: &'static str| {
         move |k: &str| match k {
-            "L7R_PAGE_SESSION" => Some(sid.to_owned()),
-            "L7R_FEATURE_DIRECTORY" => Some("specs/open/features/451-a/".to_owned()),
+            "KARO_PAGE_SESSION" => Some(sid.to_owned()),
+            "KARO_FEATURE_DIRECTORY" => Some("specs/open/features/451-a/".to_owned()),
             _ => None,
         }
     };
@@ -156,7 +156,7 @@ fn a_page_sessions_edit_is_booked_to_its_brief() {
     );
 }
 
-// A page session's line is booked by its session id in the index where its environment has no `L7R_PAGE_SESSION`. A listed session
+// A page session's line is booked by its session id in the index where its environment has no `KARO_PAGE_SESSION`. A listed session
 // whose brief names no task carries none, never the mark's; a session that the index does not list is the main session and takes
 // the mark's.
 // Asserts HOOK_EVENTS_LOGGED.own_task_filed.
@@ -276,7 +276,7 @@ fn a_pool_builders_check_is_booked_by_its_brief_marker() {
         &w,
         "apool",
         &meta("Fix: 451 T340 orphaned sleeps"),
-        "BUILDER-BRIEF 451 T340 KIND=fix JOBS=1 TREE=/c/diagram-backlog-t270\nBlocks: none\nT09 is another's",
+        "BUILDER-BRIEF 451 T340 KIND=fix JOBS=1 TREE=/c/karo-backlog-t270\nBlocks: none\nT09 is another's",
     );
     agent(
         &w,

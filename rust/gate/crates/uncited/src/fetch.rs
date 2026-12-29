@@ -6,11 +6,11 @@
 use std::path::Path;
 use std::sync::Mutex;
 
+use karo_maps_record::attempts::{self, More};
+use karo_maps_record::consulted;
 use l7r_gate_archive::backfill::{lanes, RECYCLE_EVERY};
 use l7r_gate_archive::fetch::{fetch, wayback, Client};
 use l7r_gate_research::pages::{put, Stored};
-use l7r_maps_record::attempts::{self, More};
-use l7r_maps_record::consulted;
 use serde_json::json;
 
 use crate::lists::{line, not_kept};

@@ -1,14 +1,14 @@
 // The hand-in of a repair that spans features (`T=T01,9002:T02 F=9001`), and of the other feature's task alone (`T=9002:T02 F=9001`),
-// keeps its scratch ref under each task's own feature, `refs/l7r/hand-in/9002-T02`, as the done refs are named. Under the hand-in's
+// keeps its scratch ref under each task's own feature, `refs/karo/hand-in/9002-T02`, as the done refs are named. Under the hand-in's
 // feature the name would hold a `:`, which git refuses in a ref. Each place the hand-in uses a scratch ref is driven: written, kept
 // over a stop and read by the resume, deleted at the end, and written again where more swaps are lost than the bound allows.
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};
@@ -16,7 +16,7 @@ use super::staged::{second, two, Seam};
 use super::{holds, landed};
 
 const STAGING: &str = "refs/heads/staging";
-const OTHER: &str = "refs/l7r/hand-in/9002-T02";
+const OTHER: &str = "refs/karo/hand-in/9002-T02";
 
 // [`two`]'s world, its first tree held by 9001's `tasks`.
 fn world(tag: &str, tasks: &[&str]) -> (TempDir, PathBuf, PathBuf, PathBuf) {
@@ -39,7 +39,7 @@ fn hand(tree: &Path, tasks: &str) -> Reply {
 
 // The scratch refs that stand, by name.
 fn scratches(root: &Path) -> String {
-    let all = "refs/l7r/hand-in/";
+    let all = "refs/karo/hand-in/";
     git(root, &["for-each-ref", "--format=%(refname)", all])
 }
 

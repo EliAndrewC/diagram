@@ -1,7 +1,7 @@
-# suite-build.sh - A SHELL SUITE WAITS FOR NO COMPILE OF THE TOOLS (516), sourced by `l7r-gate.sh` and `l7r-guard.sh` where they would
+# suite-build.sh - A SHELL SUITE WAITS FOR NO COMPILE OF THE TOOLS (516), sourced by `karo-gate.sh` and `karo-guard.sh` where they would
 # else build. WHY: about 50 suites call the tree's real launchers, and a tree at a staging newer than the kept builds compiled the
 # tools for them: on 2026-12-23 three suites of a shell edit stood over 12 minutes each in line for a compiler token.
-# L7R_SUITE_BUILD=own builds the tree's own, as `make hooks-test` whole does, but no tool a builder's task left
+# KARO_SUITE_BUILD=own builds the tree's own, as `make hooks-test` whole does, but no tool a builder's task left
 # unchanged (`tools_spare_build`); `kept` is a call made for suites and not under one
 # (hookrun.sh's), and the one a fixture's seam does not turn away.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
@@ -10,7 +10,7 @@
 # kept. The store records no commit, so TOOLS_SHA is empty: always other code
 suite_engine() {
   TOOLS_SHA= TOOLS_BIN=
-  case $1 in l7r-gate|l7r-rust|l7r-guard) return 1 ;; esac
+  case $1 in karo-gate|karo-rust|karo-guard) return 1 ;; esac
   TOOLS_BIN=$(ls -1t "$TOOLS/store/$1".*/"$1" 2>/dev/null | head -n 1); [ -n "$TOOLS_BIN" ]
 }
 
@@ -19,22 +19,22 @@ suite_engine() {
 # uncommitted edit, or a commit on neither staging nor develop) - in a builder's tree, under the tool's OWN code for the call's words
 # (SUITE_WORDS, the launcher's; `tools_own`) alone, an edit of a crate it only builds on being promotion's to try - or
 # none kept (the correctness tier's tree asks for an engine alone: it runs develop's kept tools, `tools_which`, and builds the engine its
-# snapshot holds). The answer is kept in <stamp> for the suite's later calls. L7R_SUITE_OTHER, a file made where the build is of other code
+# snapshot holds). The answer is kept in <stamp> for the suite's later calls. KARO_SUITE_OTHER, a file made where the build is of other code
 # than the tree's, tells hookrun.sh to stamp nothing: a stamp would hold the suite green for the run that judges the tree's own.
-# SUITE_BY is that outermost suite, <pid>.<start>, which a build made for it ends with (GUARD_EDIT_OK: 527 T01, `run_watch` in l7r-guard.sh).
+# SUITE_BY is that outermost suite, <pid>.<start>, which a build made for it ends with (GUARD_EDIT_OK: 527 T01, `run_watch` in karo-guard.sh).
 # SUITE_RUN is set for any suite's call: the launcher then takes no kept build that leaves out the tree's edits (489 T66).
 suite_kept() {
   local tree=$1 name=$2 stamp=$3 seams=$4 p=$$ s a key= was= bin=
   shift 4
   SUITE_BIN=
-  case ${L7R_SUITE_BUILD:-} in own) SUITE_RUN=1; return 1 ;; kept) p=1 ;; *) [ -z "$seams" ] || return 1 ;; esac
+  case ${KARO_SUITE_BUILD:-} in own) SUITE_RUN=1; return 1 ;; kept) p=1 ;; *) [ -z "$seams" ] || return 1 ;; esac
   # the outermost suite above this process, by its pid and start
   while [ "$p" -gt 1 ] && read -r s 2>/dev/null < "/proc/$p/stat"; do
     read -r -a s <<< "${s##*) }"; a=(); mapfile -d '' -n 2 a 2>/dev/null < "/proc/$p/cmdline"
     case ${a[0]:-}:${a[1]:-} in *bash:*tests/hooks/test-*.sh|*bash:test-*.sh|*bash:./test-*.sh) key=$p.${s[19]} ;; esac
     p=${s[1]}
   done
-  [ -n "$key" ] || [ "${L7R_SUITE_BUILD:-}" = kept ] || return 1
+  [ -n "$key" ] || [ "${KARO_SUITE_BUILD:-}" = kept ] || return 1
   SUITE_RUN=1 SUITE_BY=$key # PROCESS: NONE
   declare -F tools_newest > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
   tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$tree"
@@ -48,7 +48,7 @@ suite_kept() {
     if [ -n "$TOOLS_CLONE" ] && ! tools_check_tree "$tree" && ! tools_own_work "$tree" "${own[@]}" \
       && { tools_newest "$tree" "$name" "$TOOLS_CLONE" || suite_engine "$name"; }; then
       bin=$TOOLS_BIN
-      [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$tree" "$TOOLS_SHA" "$@" || : > "$L7R_SUITE_OTHER"
+      [ -z "${KARO_SUITE_OTHER:-}" ] || tools_unedited "$tree" "$TOOLS_SHA" "$@" || : > "$KARO_SUITE_OTHER"
     fi
     [ -z "$key" ] || { mkdir -p "${stamp%/*}" && echo "$key $bin" > "$stamp"; }
   fi
@@ -69,11 +69,11 @@ suite_guard_said() {
   # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
   way="promotion judges it: a change of rust/guard/shared alone builds no guard here"
   # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
-  if [ -n "${OWN_BUILD_OK:-}" ] || tools_code_edited "$tree" l7r-guard; then
-    [ "${L7R_SUITE_BUILD:-}" != own ] || return 0
-    way="to judge it: L7R_SUITE_BUILD=own make $target SUITE=$guard"
+  if [ -n "${OWN_BUILD_OK:-}" ] || tools_code_edited "$tree" karo-guard; then
+    [ "${KARO_SUITE_BUILD:-}" != own ] || return 0
+    way="to judge it: KARO_SUITE_BUILD=own make $target SUITE=$guard"
   fi
-  tools_own l7r-guard --only "$guard"
+  tools_own karo-guard --only "$guard"
   ! tools_own_work "$tree" "${TOOLS_OWN_IN[@]}" || own=1
   case $4$own in
     before1) printf "%s: this tree changes the code of %s itself, so its suite runs the guard built from this tree, compiled first where it is not yet; cut short, run the same command again at once and that build goes on\n" "$target" "$guard" ;;

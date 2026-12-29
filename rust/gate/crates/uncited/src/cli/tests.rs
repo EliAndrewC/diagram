@@ -80,7 +80,7 @@ fn the_refusals_argparse_gave() {
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{args:?}");
         assert_eq!(
             r.stderr,
-            format!("l7r-gate record uncited: error: {said}\n"),
+            format!("karo-gate record uncited: error: {said}\n"),
         );
     }
 }
@@ -385,7 +385,7 @@ fn the_entries_and_the_imported_copies() {
 
 #[test]
 fn a_cited_entry_outside_the_root_is_refused() {
-    // `L7R_ATTEMPTS_ROOT` can move the record's base off the root, and the path is then not under the root
+    // `KARO_ATTEMPTS_ROOT` can move the record's base off the root, and the path is then not under the root
     let e = super::relative(std::path::Path::new("/a/b"), std::path::Path::new("/c")).unwrap_err();
     assert_eq!(
         (e.kind, e.message.as_str()),

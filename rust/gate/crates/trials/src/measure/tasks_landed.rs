@@ -5,7 +5,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
+use karo_gate_core::record::args::{parse_with, Parsed, Spec};
 
 use super::how_sure::known::{cut, Figure, Period, TELLING_TASKS};
 use super::how_sure::pool::{unpriced, HandIn};
@@ -83,7 +83,7 @@ fn table(root: &Path, p: &Parsed, now: f64) -> Result<String, String> {
     Ok(out)
 }
 
-// `l7r-gate measure tasks-landed [--since S] [--until U] [--root R]`.
+// `karo-gate measure tasks-landed [--since S] [--until U] [--root R]`.
 #[must_use]
 pub fn cli(args: &[String], now: f64) -> Reply {
     let specs = [

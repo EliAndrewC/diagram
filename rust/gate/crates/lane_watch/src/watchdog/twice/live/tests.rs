@@ -3,15 +3,15 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_task_tree::told;
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_task_tree::told;
 use serde_json::json;
 
 use super::super::super::real;
 use super::*;
 
 fn at(s: &str) -> f64 {
-    l7r_os::iso::parse(s).unwrap()
+    karo_os::iso::parse(s).unwrap()
 }
 
 fn row(krate: &str, end: &str) -> String {
@@ -69,7 +69,7 @@ fn a_run_is_named_by_the_lane_s_id_or_by_its_tree() {
         json!({"event": "snapshot", "tier": "check", "id": "check-2", "utc": "2026-12-25T11:00:00Z"}),
         json!({"event": "batch", "batch": "lane-3", "utc": "2026-12-25T10:00:00Z"}),
     ];
-    let layout = l7r_text::layout::Layout::from_common(common);
+    let layout = karo_text::layout::Layout::from_common(common);
     let named = |tree: &str, when: &str| {
         let clone = layout.role_tree(tree).display().to_string();
         name(common, &lines, (&clone, 5), at(when))

@@ -1,4 +1,4 @@
-// A SETTING'S COMMIT, PUT ONTO `staging` BY THE COMMAND THAT MADE IT (`l7r-gate lane setting-filed`, its commit's subject in `MSG`): the last
+// A SETTING'S COMMIT, PUT ONTO `staging` BY THE COMMAND THAT MADE IT (`karo-gate lane setting-filed`, its commit's subject in `MSG`): the last
 // step of each `make` target that writes `.settings/switches.toml` - `make tiers SET=`, the switch of both bases, and the claims,
 // port and research switches. Left on the coordinator's tree's detached HEAD, on no branch, the commit would be dropped by the next
 // checkout of `staging` there, and the setting with it: on 2026-12-24 `research-trees=1`, set to stop a loop, read 9 again three
@@ -16,13 +16,13 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::program::{answering, LAND};
-use l7r_gate_core::Reply;
-use l7r_gate_lane_base::git::git;
-use l7r_gate_reviews::reviews::clone_kept;
-use l7r_gate_task_add::task_add::wrote::Moved;
-use l7r_text::settings_dir;
-use l7r_text::settings_file::SWITCHES;
+use karo_gate_core::program::{answering, LAND};
+use karo_gate_core::Reply;
+use karo_gate_lane_base::git::git;
+use karo_gate_reviews::reviews::clone_kept;
+use karo_gate_task_add::task_add::wrote::Moved;
+use karo_text::settings_dir;
+use karo_text::settings_file::SWITCHES;
 
 use super::{at_once, own};
 
@@ -31,8 +31,8 @@ const LIST: &str = ".settings/knobs.json";
 // The step run from `cwd`, the commit's subject `message`, over the files `named`, or the record.
 #[must_use]
 pub fn cli(cwd: &Path, message: Option<&str>, named: &[&str]) -> Reply {
-    let root = l7r_gate_task_base::place::repo_root(cwd);
-    let staged = l7r_gate_task_add::task_add::coordinator::at_staged(&root);
+    let root = karo_gate_task_base::place::repo_root(cwd);
+    let staged = karo_gate_task_add::task_add::coordinator::at_staged(&root);
     let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
     let message = message.unwrap_or_default().trim();
     if named.is_empty() {

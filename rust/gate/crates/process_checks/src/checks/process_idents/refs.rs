@@ -27,7 +27,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_process_claims::process::each::each;
+use karo_gate_process_claims::process::each::each;
 use serde_json::{json, Value};
 
 use super::rules::Reference;
@@ -55,7 +55,7 @@ const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
 
 // A feature and task id, `461 T148` or `F461.T148`, or a standalone task's, `S12`.
 pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\b(?:F?(\d{3})[ .]T|S)(\d+)[a-z]?\b")
+    karo_text::regex::build(r"\b(?:F?(\d{3})[ .]T|S)(\d+)[a-z]?\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -124,7 +124,7 @@ impl<'a> Scan<'a> {
         if names.is_empty() {
             return scan;
         }
-        scan.files = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
+        scan.files = karo_base::untracked::with_tracked(root, &[]).unwrap_or_default();
         scan.paths = Paths::of(&scan.files);
         let within = change.and_then(|c| listed_in(root, names, c));
         scan.grep(root, names, within.as_ref());
@@ -288,8 +288,8 @@ impl Paths {
 
 // Every name `file` stands by.
 fn named_as(file: &str) -> Vec<String> {
-    if l7r_text::settings_dir::holds(file) {
-        l7r_text::settings_dir::names(file)
+    if karo_text::settings_dir::holds(file) {
+        karo_text::settings_dir::names(file)
     } else {
         vec![file.to_owned()]
     }
@@ -456,7 +456,7 @@ fn text(refs: &Value) -> String {
 
 // Whether `dir` holds the new layout's decision files, and none of the old.
 fn new_layout(dir: &Path) -> bool {
-    use l7r_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+    use karo_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
     NEW_LAYOUT.iter().all(|f| dir.join(f).exists())
         && !OLD_LAYOUT.iter().any(|f| dir.join(f).exists())
 }

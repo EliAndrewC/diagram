@@ -5,17 +5,17 @@ use std::path::Path;
 use super::whole_disk;
 
 fn said(cmd: &str) -> String {
-    whole_disk(cmd, Path::new("/diagram")).unwrap_or_default()
+    whole_disk(cmd, Path::new("/karo")).unwrap_or_default()
 }
 
 // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
 #[test]
 fn a_search_over_the_whole_container_is_refused() {
     for cmd in [
-        "find / -name \"l7r_gate_reviews-*\"",
-        "find / -name \"l7r_tree_walk-*\" -type f -perm -u+x -mmin -30",
+        "find / -name \"karo_gate_reviews-*\"",
+        "find / -name \"karo_tree_walk-*\" -type f -perm -u+x -mmin -30",
         "find / -not -path '/proc/*' -name x 2>/dev/null",
-        "find -L / /diagram -name x",
+        "find -L / /karo -name x",
         "find 2> /dev/null / -name x",
         "find // \\( -name a -o -name b \\)",
         "find /* -name x",
@@ -65,10 +65,10 @@ fn the_refusal_names_each_place_the_walks_looked_for() {
     for place in [
         "`~/.cache/l7r-cargo-target/<tree>/{tool,debug}/`",
         "`~/.cache/l7r-tools/good/`",
-        "`find /diagram/.git/[bl]* -maxdepth 3 -name '<name>'`; the hooks', `~/.claude/guard-log/`",
+        "`find /karo/.git/[bl]* -maxdepth 3 -name '<name>'`; the hooks', `~/.claude/guard-log/`",
         "`ls /tmp/claude-*/*/*/tasks/<id>.output`",
         "`make archive-find KEY=<key>`",
-        "`/diagram/.tooling/{source-archive,page-cache}/<its first 2>/<hash>`",
+        "`/karo/.tooling/{source-archive,page-cache}/<its first 2>/<hash>`",
     ] {
         assert!(named.contains(place), "{place}: {named}");
     }
@@ -78,21 +78,21 @@ fn the_refusal_names_each_place_the_walks_looked_for() {
 #[test]
 fn a_search_of_a_folder_a_shallow_one_and_a_mention_pass() {
     for cmd in [
-        "find /diagram/rust -name x",
+        "find /karo/rust -name x",
         "find /tmp -maxdepth 1",
         "find / -maxdepth 2 -name x",
         "find / -maxdepth 1",
         "find . -name x",
         "find -name x",
-        "find /diagram -path / -prune",
+        "find /karo -path / -prune",
         "find \"$d/\" -name x",
-        "du -sh /diagram",
+        "du -sh /karo",
         "du -sh",
         "ls /",
         "rg pat",
         "rg -d 1 pat /",
         "rg --max-depth 2 pat /",
-        "rg pat /diagram",
+        "rg pat /karo",
         "grep pat /",
         "grep -r / docs",
         "grep -r pat",
@@ -119,7 +119,7 @@ fn a_search_of_a_folder_a_shallow_one_and_a_mention_pass() {
 #[test]
 fn a_pkill_of_a_find_by_its_command_line_is_refused() {
     for cmd in [
-        "pkill -f \"find / -name l7r\"",
+        "pkill -f \"find / -name karo\"",
         "pkill -9 -f '^find /'",
         "pkill --signal KILL --full '[f]ind / -name'",
         "pkill -u agent -f find",

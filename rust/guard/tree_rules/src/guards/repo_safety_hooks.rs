@@ -7,11 +7,11 @@
 // strand a session. Heredoc bodies and quoted strings are payload, never commands, but for those a shell runs. The first two rules read each
 // git call's words (`rewrites.rs`), the mount's the repository each lands in (`host.rs`).
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
 
 mod host;
 mod rewrites;
@@ -54,7 +54,7 @@ pub(crate) fn verdict(cmd: &str, cwd: Option<&str>, escaped: bool) -> Option<Bro
     if escaped {
         return None;
     }
-    host::write(cmd, cwd, &l7r_text::env::var("HOME"), host::HOST).map(Broken::HostWrite)
+    host::write(cmd, cwd, &karo_text::env::var("HOME"), host::HOST).map(Broken::HostWrite)
 }
 
 const FORCE_PUSH: &str = "BLOCKED: git push --force.
@@ -87,12 +87,12 @@ What to do instead:
 
 No escape hatch.";
 
-// The refusal of a git write in the GM's repository. `/host-l7r-repo/diagram` is `/diagram` by another name, and its git goes by the
+// The refusal of a git write in the GM's repository. `/host-l7r-repo/karo` is `/karo` by another name, and its git goes by the
 // path the guards on this repository know.
 fn host_write(hit: &host::Hit) -> String {
     let (sub, place) = (&hit.sub, &hit.place);
-    let what = if place.starts_with("/host-l7r-repo/diagram") {
-        "that is /diagram under the GM's mount. Run it by its /diagram path."
+    let what = if place.starts_with("/host-l7r-repo/karo") {
+        "that is /karo under the GM's mount. Run it by its /karo path."
     } else {
         "the GM does all git there; reading (log, diff, show, status) passes.
 A change to gm-assistant: hand the wording over on an issue:

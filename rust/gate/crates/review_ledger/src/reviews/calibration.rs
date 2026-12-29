@@ -1,4 +1,4 @@
-// `l7r-gate reviews calibration [--root CLONE] [--json]`, behind `make reviewer-calibration`: how harsh or lenient each reviewer is,
+// `karo-gate reviews calibration [--root CLONE] [--json]`, behind `make reviewer-calibration`: how harsh or lenient each reviewer is,
 // measured the same way for every one, so that it can be tuned on evidence. `docs/process/REVIEWER_CALIBRATION/` is the decision, and
 // each choice below of how a figure is read is pinned by `calibration/tests.rs`.
 //
@@ -9,7 +9,7 @@
 //   ruling `accept` itself, which closes the unit both where the reviewer was right and where its standing finding is waived. An
 //   accept without the field is counted apart, as silent.
 // - Too lenient: it passes most of what it reads while problems surface later in what it passed, by a task line's
-//   `[regresses: <ref>]` mark (`l7r_gate_core::regresses`) that names a change a passing run also names. Every task's line is read,
+//   `[regresses: <ref>]` mark (`karo_gate_core::regresses`) that names a change a passing run also names. Every task's line is read,
 //   open or closed, wherever its list keeps it, and a mark is a tag at the line's head: one quoted in its words is none.
 //
 // How each is read:
@@ -32,9 +32,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::regresses::{self, Target};
-use l7r_records::ledger::{measured_rows, COLUMNS};
-use l7r_text::names::key_for;
+use karo_gate_core::regresses::{self, Target};
+use karo_records::ledger::{measured_rows, COLUMNS};
+use karo_text::names::key_for;
 use serde_json::{json, Value};
 
 use super::census::{class_of, finding_key, FILLED};
@@ -62,7 +62,7 @@ pub const LENIENT_REGRESSIONS: usize = 1;
 
 // The words of an `acted on` that say a finding was fixed.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"(?i)\b(fix|fixed|rewritten|reworded|amended|applied|relabeled|corrected|redrawn)\b",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -185,7 +185,7 @@ fn above(text: &str) -> usize {
     let lines: Vec<&str> = text
         .lines()
         .map(str::trim)
-        .take_while(|l| *l != l7r_records::ledger::MEASURED_HEADING)
+        .take_while(|l| *l != karo_records::ledger::MEASURED_HEADING)
         .collect();
     lines
         .iter()
@@ -361,20 +361,20 @@ fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
 // PROCESS: REVIEWER_CALIBRATION.one_ident
 pub fn read(root: &Path) -> Result<Calibration, String> {
     // the ledger is a file a month, read here as one text
-    let path = root.join(l7r_records::ledger::folder::DIR);
-    let text =
-        l7r_records::ledger::folder::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    let path = root.join(karo_records::ledger::folder::DIR);
+    let text = karo_records::ledger::folder::read(&path)
+        .map_err(|e| format!("{}: {e}", path.display()))?;
     let text = universal(&text);
     let mut c = Calibration {
         above: above(&text),
         ..Calibration::default()
     };
     let runs = ledger(&text, &mut c.by);
-    for d in l7r_records::features::rulings::homes(root) {
-        arbiter(&l7r_records::features::rulings::text(&d), &mut c);
-        let feature = l7r_gate_core::spec_dir::name(&d);
+    for d in karo_records::features::rulings::homes(root) {
+        arbiter(&karo_records::features::rulings::text(&d), &mut c);
+        let feature = karo_gate_core::spec_dir::name(&d);
         // the shared reader of a whole task list, so that no place a list is kept in is known here and missed
-        let tasks = l7r_records::features::tasks::all_text(&d)?;
+        let tasks = karo_records::features::tasks::all_text(&d)?;
         for line in tasks.lines().filter(|l| l.starts_with("- [")) {
             mark(&feature, line, &runs, &mut c);
         }
@@ -474,7 +474,7 @@ pub fn figures(c: &Calibration) -> Value {
     json!({"reviewers": reviewers, "marks": c.marks, "asks": c.asks, "silent_accepts": c.silent, "above_table": c.above, "untied": c.untied.len(), "unread": c.unread.len()})
 }
 
-// `l7r-gate reviews calibration [--root ROOT] [--json]`: the clone defaults to the gate's own tree.
+// `karo-gate reviews calibration [--root ROOT] [--json]`: the clone defaults to the gate's own tree.
 #[must_use]
 pub fn cli(args: &[String], tree: &Path) -> Reply {
     let p = match parse(args, &[Spec::value("--root"), Spec::flag("--json")]) {
@@ -482,7 +482,7 @@ pub fn cli(args: &[String], tree: &Path) -> Reply {
         Err(why) => {
             return reply(
                 String::new(),
-                format!("usage: l7r-gate reviews calibration [--root ROOT] [--json]\nl7r-gate reviews calibration: error: {why}\n"),
+                format!("usage: karo-gate reviews calibration [--root ROOT] [--json]\nkaro-gate reviews calibration: error: {why}\n"),
                 2,
             )
         }

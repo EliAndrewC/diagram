@@ -1,11 +1,11 @@
-// `l7r-gate task-unstart <feature> <task>` - `make task-unstart F= T=`: the undo of `make task-start`. Without it a task started by mistake
+// `karo-gate task-unstart <feature> <task>` - `make task-unstart F= T=`: the undo of `make task-start`. Without it a task started by mistake
 // in a tree holds every landing that carries its edits, until somebody moves its mark file by hand.
 //
 // It removes this tree's mark of the task (`task-marks/<feature>/<task>/<tree key>.json`, one a tree, so another tree's mark of the same
 // task stays; or the main worktree's `active-task`, [`marks::LEGACY`], the older form that held one mark for the whole repository, where
 // that names it). It appends to `task-starts.jsonl` one
 // `unstart` row for each task the mark names, `{"unstart": {"feature", "task"}, "tree", "utc"}`. Every reader of that file then reads every
-// earlier start of that task in that tree as no start (`l7r_records::features::marks::live_starts`, the one filter), so a task started
+// earlier start of that task in that tree as no start (`karo_records::features::marks::live_starts`, the one filter), so a task started
 // twice here and unstarted once reads as not started, as it has no mark. The row names its feature and task under `unstart` and never at
 // its top: a reader that does not use the filter then reads it as no task's row, not as a second start.
 //
@@ -21,8 +21,8 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_records::features::{marks, py_path};
-use l7r_text::pyjson::dumps;
+use karo_records::features::{marks, py_path};
+use karo_text::pyjson::dumps;
 use serde_json::{json, Value};
 
 use crate::tick::Raise;
@@ -33,7 +33,7 @@ const USAGE: &str = "usage: make task-unstart F=<feature> T=<task>\n";
 // The start undone: what was printed, or the refusal.
 fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String>> {
     let root = crate::toplevel_or_dot(cwd)?;
-    let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
+    let Some(d) = karo_gate_plan::plan::resolve_feature(feature, &root) else {
         return Ok(Err(format!("task-unstart: no single feature {feature}\n")));
     };
     let d = py_path(&d.to_string_lossy());
@@ -99,7 +99,7 @@ fn unstart(cwd: &Path, feature: &str, task: &str) -> Raise<Result<String, String
     Ok(Ok(format!("task-unstart: {name} {} is no longer started in {tree} - its mark removed ({}), an unstart row in {}{said}\n", members.join(", "), file.display(), starts.display())))
 }
 
-// `l7r-gate task-unstart <feature> <task>` from `cwd`.
+// `karo-gate task-unstart <feature> <task>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let [feature, task] = args else {

@@ -6,7 +6,7 @@ use super::{common_of, env, pool_of, words};
 use crate::builder_tree::run;
 use crate::told::layout_world;
 use crate::world::{append, owe, runner_knob};
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 // Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
@@ -98,11 +98,11 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
         assert_eq!(r.code, 0, "{}", r.stderr);
     }
     e.builders = 2;
-    l7r_lane::tiers::set(
+    karo_lane::tiers::set(
         &root,
-        l7r_lane::tiers::LANE_DISPATCH,
+        karo_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_lane::tiers::By {
+        karo_lane::tiers::By {
             why: "468 T155's test",
             who: "test",
             utc: "2026-12-05T01:40:00Z",
@@ -110,11 +110,11 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
     )
     .unwrap();
     owe(&root, "r1", "T05");
-    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
+    let lane = common_of(&root).join("karo-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T01:48:16Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true, \"deferred\": true}}\n")).unwrap();
     assert!(
-        l7r_queue::builder_queue::repairs::runner_owned(&common_of(&root))
+        karo_queue::builder_queue::repairs::runner_owned(&common_of(&root))
             .contains(&"r1".to_owned())
     );
     let repair = run(&words(&["take", "T05", "9001-x"]), &root, &e);
@@ -125,7 +125,7 @@ fn a_fix_up_the_runner_holds_for_its_gate_s_end_takes_a_tree_past_the_count() {
 
 // The runner's `owed` line for repair `id`, moved, its builder started in `tree`.
 fn started(root: &std::path::Path, id: &str, tree: &str) {
-    let lane = common_of(root).join("l7r-lane/lane.jsonl");
+    let lane = common_of(root).join("karo-lane/lane.jsonl");
     let was = std::fs::read_to_string(&lane).unwrap();
     std::fs::write(&lane, format!("{was}{{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"{id}\", \"line\": \"lane: ...\", \"moved\": true, \"builder\": \"{tree}\"}}\n")).unwrap();
 }
@@ -212,7 +212,7 @@ fn a_tree_held_idle_with_its_runner_builder_ended_counts_nothing_until_briefed_a
         .display()
         .to_string();
     let common = common_of(&root);
-    let lane = common.join("l7r-lane/lane.jsonl");
+    let lane = common.join("karo-lane/lane.jsonl");
     append(&lane, &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run-T01.log\",\"builder\":\"{b}\"}}"));
     append(&lane, "{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run-T01.log\",\"owes\":true}");
     // T01's tree held idle: T03 takes a tree past it, the cap's place too (a new tree made)

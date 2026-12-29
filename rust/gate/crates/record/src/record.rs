@@ -1,4 +1,4 @@
-// The research record's small tools, and the dispatch of every `l7r-gate record <verb>`.
+// The research record's small tools, and the dispatch of every `karo-gate record <verb>`.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -221,11 +221,11 @@ fn adding(step: &dyn Fn() -> Reply) -> Reply {
     step()
 }
 
-// Every `l7r-gate record <verb>`, sent to the module or the crate that holds it.
+// Every `karo-gate record <verb>`, sent to the module or the crate that holds it.
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     // before anything is read or locked, and let go as the verb ends (511 T04)
-    let _place = l7r_gate_places::held_here("record", args);
+    let _place = karo_gate_places::held_here("record", args);
     match args.first().map(String::as_str) {
         Some("canon") => canon(rest, &CANON_ROOTS.map(PathBuf::from)),
         Some("money-conversions") => money(rest, Path::new(MONEY_SOURCE), Path::new(".")),
@@ -273,7 +273,7 @@ pub fn cli(args: &[String]) -> Reply {
         }
         _ => reply(
             String::new(),
-            "usage: l7r-gate record canon | money-conversions | reserve ...\n".to_owned(),
+            "usage: karo-gate record canon | money-conversions | reserve ...\n".to_owned(),
             2,
         ),
     }

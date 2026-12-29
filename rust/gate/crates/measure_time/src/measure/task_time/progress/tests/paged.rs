@@ -3,7 +3,7 @@
 
 use super::*;
 
-fn page_world() -> l7r_os::tempdir::TempDir {
+fn page_world() -> karo_os::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress-paged");
     let of = |v: Value, sid: &str| with(v, &json!({"sid": sid}));
     let lines = vec![
@@ -45,7 +45,7 @@ fn page_world() -> l7r_os::tempdir::TempDir {
             "ps2",
         ),
     ];
-    put(&d, "root/.git/l7r-events/451-x.jsonl", &lines);
+    put(&d, "root/.git/karo-events/451-x.jsonl", &lines);
     std::fs::create_dir_all(d.join("root/.git/page-sessions")).unwrap();
     std::fs::write(
         d.join("root/.git/page-sessions/run-p3.log"),

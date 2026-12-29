@@ -49,7 +49,7 @@ fn the_lint_names_each_short_row_and_reads_the_trees_ledger_by_default() {
     let missing = lint_cli(&args(&["/no/such/ledger.md"]), &d);
     assert_eq!(missing.code, 1);
     assert!(missing.stderr.starts_with(
-        "Traceback (most recent call last):\n  l7r-gate reviews ledger-lint\n/no/such/ledger.md: "
+        "Traceback (most recent call last):\n  karo-gate reviews ledger-lint\n/no/such/ledger.md: "
     ));
 }
 
@@ -129,8 +129,8 @@ fn a_reviews_cost_is_its_transcripts_one_line_a_return() {
 #[test]
 fn the_lint_reads_the_folder_by_month_file() {
     let d = dir("ledger-lint-folder");
-    let folder = d.join(l7r_records::ledger::folder::DIR);
-    l7r_records::ledger::folder::append(
+    let folder = d.join(karo_records::ledger::folder::DIR);
+    karo_records::ledger::folder::append(
         &folder,
         "| 2026-12-08 | glyph-check | short |",
         "2026-12-08",

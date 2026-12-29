@@ -247,14 +247,14 @@ fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
     has(&said, "; specs/open/features/451-x/plan.md - the tip's change and the tree's uncommitted edit conflict: T2's section, changed otherwise on both sides");
     put(
         &c,
-        "scripts/gates/l7r-gate.sh",
+        "scripts/gates/karo-gate.sh",
         "echo no lookup >&2\nexit 1\n",
     );
     for args in [&["origin/main"][..], &["--owed", "origin/main"]] {
         let (code, said) = take(&c, args);
         assert_eq!(code, 1, "{said}");
         has(&said, "no lookup");
-        has(&said, "nothing moved: l7r-gate find --paths failed");
+        has(&said, "nothing moved: karo-gate find --paths failed");
     }
     assert_eq!(sh(&c, "git rev-parse HEAD"), before);
     for (rel, text) in ours {
@@ -332,7 +332,7 @@ const NEW: &str = "specs/open/features/498-x/tasks-done.md";
 
 // Where the coordinator's commits and the tip's conflict only in features' done files, the files are merged by the archive's rule in a
 // scratch tree that holds those features and no other, one under `specs/open/features/` as one directly under `specs/`. The scratch tree
-// stands in the git common directory the tree's `l7r-gate layout common` names (asked, never derived), here for a take run in the linked
+// stands in the git common directory the tree's `karo-gate layout common` names (asked, never derived), here for a take run in the linked
 // tree under `.worktrees/`, whose common directory is the main checkout's `.git`. A `land --merge-archive` that refuses stops the take,
 // nothing moved; one that settles the files lets it go on, a tasks.md edited on both sides merged piece by piece. The scratch tree is
 // gone after either. The tree's gate is a stub: it logs each call, answers `layout common` as git does (the resolver's own answers are
@@ -365,8 +365,8 @@ fn done_files_in_conflict_are_merged_in_a_scratch_tree_of_their_features() {
          for f in {OLD} {NEW}; do cp '{at}/both' $f; git add $f; done\n\
          git -c user.name=t -c user.email=t@t commit -q --no-edit\n"
     );
-    put(&c, "scripts/gates/l7r-gate.sh", &stub);
-    sh(&c, "chmod +x scripts/gates/l7r-gate.sh && git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null");
+    put(&c, "scripts/gates/karo-gate.sh", &stub);
+    sh(&c, "chmod +x scripts/gates/karo-gate.sh && git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null");
     sh(&o, "git pull -q origin main 2>/dev/null");
     put(&c, OLD, &ours);
     put(&c, NEW, &ours);
@@ -382,7 +382,7 @@ fn done_files_in_conflict_are_merged_in_a_scratch_tree_of_their_features() {
         ],
     );
     let before = sh(&c, "git rev-parse HEAD");
-    let common = std::fs::canonicalize(dir.join("diagram/.git")).unwrap();
+    let common = std::fs::canonicalize(dir.join("karo/.git")).unwrap();
     let refused = take(&c, &["origin/main"]);
     assert_eq!(refused.0, 1, "{}", refused.1);
     has(&refused.1, "nothing moved");

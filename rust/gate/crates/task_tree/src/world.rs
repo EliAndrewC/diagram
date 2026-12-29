@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::write_executable;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::write_executable;
+use karo_text::builder_pool;
 
 use crate::builder_tree::Env;
 use crate::tests::{repo, root_of};
@@ -56,11 +56,11 @@ const GUARD_WRAPPER: &str =
     "#!/bin/sh\ntree=$(cd \"$(dirname \"$0\")/../..\" && pwd) && touch \"$tree.guard-built\"\n";
 
 // The fixture's clone with a guard wrapper committed, which leaves `<tree>.guard-built` beside the tree it runs from.
-pub fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+pub fn world(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
     std::fs::create_dir_all(root.join("scripts/hooks")).unwrap();
-    write_executable(&root.join("scripts/hooks/l7r-guard.sh"), GUARD_WRAPPER);
+    write_executable(&root.join("scripts/hooks/karo-guard.sh"), GUARD_WRAPPER);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the guard wrapper"]);
     (dir, root)
@@ -69,7 +69,7 @@ pub fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 // [`world`] in the develop branch layout: the coordinator's tree `<checkout>/.worktrees/coordinator` made on `main` and named in the
 // registry, the checkout detached, `.worktrees/` kept out of its status. Answers the coordinator's tree, where a case commits, lands and
 // asks; a pool tree is `.worktrees/<role>` beside it.
-pub fn layout_world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+pub fn layout_world(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let (dir, checkout) = world(tag);
     (dir, into_layout(&checkout))
 }
@@ -126,7 +126,7 @@ pub fn coordinator_entry(tree: &Path) -> builder_pool::Tree {
 // The git common directory of the tree `root`, read from its files as the layout resolver reads it.
 #[must_use]
 pub fn common_of(root: &Path) -> PathBuf {
-    l7r_text::layout::common_dir(root).unwrap()
+    karo_text::layout::common_dir(root).unwrap()
 }
 
 #[must_use]
@@ -136,24 +136,24 @@ pub fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
 
 // The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
 pub fn owe(root: &Path, id: &str, task: &str) {
-    let lane = common_of(root).join("l7r-lane");
+    let lane = common_of(root).join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let append = |file: &str, line: String| {
         let path = lane.join(file);
         let was = std::fs::read_to_string(&path).unwrap_or_default();
         std::fs::write(&path, format!("{was}{line}\n")).unwrap();
     };
-    append("repairs.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"repair\": \"{id}\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef0123456{}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}", &id[1..]));
+    append("repairs.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"repair\": \"{id}\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef0123456{}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}}", &id[1..]));
     append("lane.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef0123456{}\", \"repair\": \"{id}\", \"why\": \"red\"}}", &id[1..]));
 }
 
 // The knob `lane-dispatch` at `runner` in `root`.
 pub fn runner_knob(root: &Path) {
-    l7r_lane::tiers::set(
+    karo_lane::tiers::set(
         root,
-        l7r_lane::tiers::LANE_DISPATCH,
+        karo_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_lane::tiers::By {
+        karo_lane::tiers::By {
             why: "468 T219's test",
             who: "test",
             utc: "2026-12-05T12:00:00Z",
@@ -211,7 +211,7 @@ pub fn staged(dir: &Path) -> Env {
 // its tree gone, it writes nothing there.
 #[test]
 fn a_wrapper_whose_tree_is_gone_writes_nothing() {
-    let dir = l7r_os::tempdir::TempDir::new("wrapper-gone");
+    let dir = karo_os::tempdir::TempDir::new("wrapper-gone");
     let out = std::process::Command::new("sh")
         .args(["-c", GUARD_WRAPPER])
         .arg(dir.path().join("gone/scripts/hooks/wrapper.sh"))

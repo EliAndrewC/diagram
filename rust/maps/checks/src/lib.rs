@@ -1,6 +1,6 @@
-// The checks of the maps' and the research record's text, and the project's switches: the map project's program `l7r-maps-checks`, which
+// The checks of the maps' and the research record's text, and the project's switches: the map project's program `karo-maps-checks`, which
 // answers the names that `.settings/project/checks.toml` lists and the command `switches` of `commands.toml` beside it.
-// It is asked as `l7r-gate` is, `check <name>`, so that what the gate's programs ask of a command line (`l7r_gate_core::via_make`) is asked of
+// It is asked as `karo-gate` is, `check <name>`, so that what the gate's programs ask of a command line (`karo_gate_core::via_make`) is asked of
 // it too. The gate records and times each run (`checks.rs` of its `checks` crate).
 
 mod citation_inventory;
@@ -14,13 +14,13 @@ mod settlement_review_contract;
 mod switches;
 mod tree_scans;
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 #[cfg(test)]
-use l7r_gate_tree::checks::scratch;
-use l7r_gate_tree::checks::{git_text, moves, Outcome};
+use karo_gate_tree::checks::scratch;
+use karo_gate_tree::checks::{git_text, moves, Outcome};
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-checks";
+pub const NAME: &str = "karo-maps-checks";
 
 // The command line `check <name> <word>...` or `switches <word>...`; its usage for any other, by which the build that is
 // kept is known to start.
@@ -28,8 +28,8 @@ pub const NAME: &str = "l7r-maps-checks";
 pub fn dispatch(args: &[String]) -> Option<Reply> {
     let (name, rest) = match args {
         [area, rest @ ..] if area == "switches" => {
-            let live = &l7r_gate_core::via_make::Live;
-            return Some(switches::guarded(rest, &l7r_gate_tree::top(), live));
+            let live = &karo_gate_core::via_make::Live;
+            return Some(switches::guarded(rest, &karo_gate_tree::top(), live));
         }
         [area, name, rest @ ..] if area == "check" => (name.as_str(), rest),
         _ => ("", args),
@@ -71,9 +71,9 @@ fn reply(code: i32, stderr: String) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

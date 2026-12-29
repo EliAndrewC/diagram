@@ -418,7 +418,7 @@ fn a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none() {
             "PROCESS", "PROCESS"
         ),
     );
-    put(&root, "l7r/d.rs", &cite("//", "NO_SUCH_RULE"));
+    put(&root, "karo/d.rs", &cite("//", "NO_SUCH_RULE"));
     put(&root, "rust/gate/e.json", &cite("#", "NO_SUCH_RULE"));
     let out = run(&root, &[]);
     refused(
@@ -432,7 +432,7 @@ fn a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none() {
     refused(&out, "rust/gate/a.rs:3 cites nothing");
     refused(&out, "docs/c.md:1 cites WORD, not an ident's form");
     assert!(!out.stderr.contains("b.rs"), "{}", out.stderr);
-    assert!(!out.stderr.contains("l7r/d.rs"), "{}", out.stderr);
+    assert!(!out.stderr.contains("karo/d.rs"), "{}", out.stderr);
     assert!(!out.stderr.contains("e.json"), "{}", out.stderr);
     assert!(!out.stderr.contains("IDENT"), "{}", out.stderr);
     // a kind that cites nothing, read alone: the walk passes it over before it reaches here
@@ -595,10 +595,10 @@ fn a_git_that_cannot_start_is_said() {
 // and an edit of the launcher let off a problem that is its own.
 #[test]
 fn the_command_that_mends_a_problem_is_no_file_it_names() {
-    let launcher = ["scripts/gates/l7r-gate.sh".to_owned()];
-    let row = "b.jsonl lists rust/a.rs A (4), no longer found - drop it: scripts/gates/l7r-gate.sh check process-idents --prune";
+    let launcher = ["scripts/gates/karo-gate.sh".to_owned()];
+    let row = "b.jsonl lists rust/a.rs A (4), no longer found - drop it: scripts/gates/karo-gate.sh check process-idents --prune";
     assert!(!super::named(row, &launcher));
     assert!(super::named(row, &["rust/a.rs".to_owned()]));
-    let own = "scripts/gates/l7r-gate.sh:3: the setting A (4) cites no process decision";
+    let own = "scripts/gates/karo-gate.sh:3: the setting A (4) cites no process decision";
     assert!(super::named(own, &launcher));
 }

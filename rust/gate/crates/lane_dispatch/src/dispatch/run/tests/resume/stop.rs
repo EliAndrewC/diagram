@@ -2,9 +2,9 @@
 // clean, and its end read as the session's stop; each refusal writes nothing. The whole path is in the lane's flow test
 // (`rust/gate/crates/lane_flow/src/flow/tests/run_stop.rs`).
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::run_held::briefing_path;
-use l7r_lane::pool_hold;
+use karo_gate_core::Reply;
+use karo_gate_task_base::run_held::briefing_path;
+use karo_lane::pool_hold;
 
 use super::super::super::stop::{cli, STOPPED};
 use super::super::git;
@@ -173,7 +173,7 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
         "F" => Some("477".to_owned()),
         "REASON" => Some(WHY.to_owned()),
         "UNTIL" => Some("2999-01-01T00:00Z".to_owned()),
-        l7r_lane_facts::agent::ENV => Some("run-477-T17".to_owned()),
+        karo_lane_facts::agent::ENV => Some("run-477-T17".to_owned()),
         _ => None,
     };
     let r = cli(&h.common, &runner_s, NOW, &proc);
@@ -186,7 +186,7 @@ fn a_stop_with_nothing_to_stop_or_no_right_to_is_refused_and_writes_nothing() {
         let dir = proc.join(p.to_string());
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("stat"), format!("{p} (x) S {parent} 0 0\n")).unwrap();
-        std::fs::write(dir.join("environ"), format!("L7R_LANE_AGENT={MARKER}\0")).unwrap();
+        std::fs::write(dir.join("environ"), format!("KARO_LANE_AGENT={MARKER}\0")).unwrap();
         std::fs::write(dir.join("cmdline"), cmd).unwrap();
     };
     fake(pid, 1, "claude\0-p\0");

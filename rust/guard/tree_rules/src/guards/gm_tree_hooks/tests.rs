@@ -6,14 +6,14 @@ use std::time::{Duration, SystemTime};
 use serde_json::json;
 
 use super::{decide, judge, offending};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
-use l7r_os::testkit::git;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
+use karo_os::testkit::git;
 
 const G: &str = "/gm/gm-assistant";
 
 fn event(tool: &str, input: &serde_json::Value, cwd: &str) -> Event {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input, "cwd": cwd}),
@@ -219,9 +219,9 @@ fn a_write_in_a_tree_of_either_layout_is_no_main_tree_write() {
 }
 
 // A repository standing for gm-assistant's main tree.
-fn gm(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("gm-after-{tag}"));
+fn gm(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("gm-after-{tag}"));
     let at = d.canonicalize().unwrap().join("gm-assistant");
     std::fs::create_dir_all(at.join(".worktrees/b1")).unwrap();
     std::fs::write(at.join("a.md"), "old\n").unwrap();

@@ -1,7 +1,7 @@
 // The stream's reader and actor on a bare directory, its log and its attempt's file written by hand and the gate a real `true` or
 // `sleep`. What the stream decides is tested in `step/tests.rs`.
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 use serde_json::json;
 
 use super::super::fixup::tests::{entry, lane, of, strings};
@@ -93,8 +93,8 @@ fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
 // Asserts BUILD_CACHE_OUTLIVES_CONTAINER.lost_drive_is_no_red.
 #[test]
 fn a_reading_with_the_external_drive_away_owes_nothing() {
-    let w = l7r_os::testkit::knobs::outside("lane-stream-drive", "land");
-    l7r_text::env::set("L7R_BUILDER_CACHE", &w.caches);
+    let w = karo_os::testkit::knobs::outside("lane-stream-drive", "land");
+    karo_text::env::set("KARO_BUILDER_CACHE", &w.caches);
     assert!(crate::drive::begun(&w.tree).0.is_some());
     std::fs::remove_file(&w.marker).unwrap();
     let l = lane(&w.repo.common);
@@ -169,11 +169,11 @@ fn a_later_reading_amends_the_early_fix_up_s_one_repair_and_its_wake_names_the_r
 fn a_red_static_step_is_read_by_its_kept_log_though_the_attempt_shows_none_of_it() {
     let d = no_repo("lane-stream-static");
     let tree = d.path().to_string_lossy().into_owned();
-    std::fs::create_dir_all(d.path().join("l7r-static-failed")).unwrap();
+    std::fs::create_dir_all(d.path().join("karo-static-failed")).unwrap();
     let kept = "rust-checks: cover FAILED on lib\nlib/a.txt - lines no test reaches: 3\n";
-    std::fs::write(d.path().join("l7r-static-failed/cover.log"), kept).unwrap();
+    std::fs::write(d.path().join("karo-static-failed/cover.log"), kept).unwrap();
     let events = [
-        json!({"ev": "Phase", "src": "static", "step": "static", "name": "rust cover", "t0": A, "t1": B, "code": 1, "clone": tree, "log": "l7r-static-failed/cover.log"}),
+        json!({"ev": "Phase", "src": "static", "step": "static", "name": "rust cover", "t0": A, "t1": B, "code": 1, "clone": tree, "log": "karo-static-failed/cover.log"}),
     ];
     let place = Place::read(d.path(), &events);
     let span = ("2026-11-28T03:00:00.000Z", "2026-11-28T03:10:00.000Z");
@@ -187,7 +187,7 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
     let d = no_repo("lane-stream-findings");
     let tree = d.path().to_string_lossy().into_owned();
     let events = [
-        json!({"ev": "Phase", "step": "static", "t0": A, "t1": B, "code": 1, "clone": tree, "log": "l7r-static-failed/gone.log",
+        json!({"ev": "Phase", "step": "static", "t0": A, "t1": B, "code": 1, "clone": tree, "log": "karo-static-failed/gone.log",
             "findings": ["rust-checks: cover FAILED on lib", "lib/a.txt - lines no test reaches: 3"]}),
         json!({"ev": "Phase", "step": "static", "t0": A, "t1": B, "code": 1, "clone": tree, "findings": ["x"]}),
     ];
@@ -214,10 +214,10 @@ fn a_hooks_test_ended_mid_run_leaves_its_red_suite_in_the_one_repair() {
     // the first of them red in the gate beside the review, before this attempt began; a line with no log names none
     let dir = t.path().join("hooks-test/reds");
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("lane-9-1"), "old.sh l7r-hooks-failed/20261128T025959.999000000Z-old.sh-p1.log\ntorn\ng.sh.5 l7r-hooks-failed/20261128T030100.000000000Z-g.sh.5-p2.log\n").unwrap();
+    std::fs::write(dir.join("lane-9-1"), "old.sh karo-hooks-failed/20261128T025959.999000000Z-old.sh-p1.log\ntorn\ng.sh.5 karo-hooks-failed/20261128T030100.000000000Z-g.sh.5-p2.log\n").unwrap();
     let log = t
         .path()
-        .join("l7r-hooks-failed/20261128T030100.000000000Z-g.sh.5-p2.log");
+        .join("karo-hooks-failed/20261128T030100.000000000Z-g.sh.5-p2.log");
     let suite = format!("hooks g.sh.5 (log {})", log.display());
     let added = vec!["lib/a.txt cover-run".to_owned(), suite];
     assert_eq!(later(&l, &w), Ok((r.clone(), added)));

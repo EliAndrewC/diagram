@@ -35,7 +35,7 @@ use crate::lines::STOPPED;
 
 // The `why` of each `owed` line that reports a stall, which wakes a quiet wait only with nothing alive working the lane.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`
-pub const STALLS: [&str; 1] = [l7r_lane::lane_wake::heartbeat::WHY];
+pub const STALLS: [&str; 1] = [karo_lane::lane_wake::heartbeat::WHY];
 
 // The field of the `owed` line written as the search for a promotion red's cause starts (`lane_tier`'s `snapshot/red/unnamed.rs`).
 pub const UNNAMED: &str = "unnamed";
@@ -108,8 +108,8 @@ pub fn owes(unread: &[Value], q: &Quiet) -> bool {
 // stand-in, the policy's ranking, is worked.
 #[must_use]
 pub fn on(common: &Path) -> bool {
-    l7r_lane::tiers::run_dispatches(common)
-        && l7r_lane::pool_hold::run::dispatching(common).is_some()
+    karo_lane::tiers::run_dispatches(common)
+        && karo_lane::pool_hold::run::dispatching(common).is_some()
 }
 
 // Whether anything alive works the lane of `common`: a runner by its lock - the lane's, the correctness tier's, or a supervisor about to
@@ -134,7 +134,7 @@ pub fn searches(common: &Path) -> bool {
 // a batch.
 #[must_use]
 pub fn unvalidated(common: &Path) -> bool {
-    l7r_lane::validation::off(common)
+    karo_lane::validation::off(common)
         || (crate::hold::standing(common).is_some() && !crate::locks::held(common))
 }
 

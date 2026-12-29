@@ -5,15 +5,15 @@ use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_rustc_base::why::SERVED;
-use l7r_os::tempdir::{Held, TempDir};
+use karo_gate_rustc_base::why::SERVED;
+use karo_os::tempdir::{Held, TempDir};
 
 use super::phases::phases;
 use super::{fakes, scratch, World};
 use crate::rustc::given_back::{given_back, noted, ASKED, STEP};
 use crate::rustc::kept::alone;
 
-// A tree of `l7r-a`, `l7r_b` built on it and `l7r_c` on that, with `l7r_a` holding a crate of its own, `l7r_in`; and the notes.
+// A tree of `karo-a`, `karo_b` built on it and `karo_c` on that, with `karo_a` holding a crate of its own, `karo_in`; and the notes.
 struct Place {
     root: TempDir,
     home: TempDir,
@@ -28,10 +28,10 @@ impl Place {
             home: scratch("given-back-home"),
         };
         for (dir, name, on) in [
-            ("a", "l7r-a", ""),
-            ("a/in", "l7r_in", ""),
-            ("b", "l7r_b", "a"),
-            ("c", "l7r_c", "b"),
+            ("a", "karo-a", ""),
+            ("a/in", "karo_in", ""),
+            ("b", "karo_b", "a"),
+            ("c", "karo_c", "b"),
         ] {
             let on = match on {
                 "" => String::new(),
@@ -101,9 +101,9 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     // nothing built, and then nothing noted
     given_back(&world, &place.notes(), None, &String::new);
     let all = [
-        place.built(&world, "l7r_a", &[]),
-        place.built(&world, "l7r_b", &[(ASKED, 1)]),
-        place.built(&world, "l7r_c", &[(SERVED, 0)]),
+        place.built(&world, "karo_a", &[]),
+        place.built(&world, "karo_b", &[(ASKED, 1)]),
+        place.built(&world, "karo_c", &[(SERVED, 0)]),
     ];
     let whole = place.after(&world, "");
     assert_eq!(whole.len(), 6, "{whole:?}");
@@ -118,7 +118,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     let keys = world.target.join(alone::DIR);
     std::fs::create_dir_all(&keys).unwrap();
     // the task's own crate stays its own
-    assert_eq!(place.after(&world, "l7r-a l7r_x"), whole);
+    assert_eq!(place.after(&world, "karo-a karo_x"), whole);
     // another text of it is one no note tells of
     place.write("rust/a/src/lib.rs", "// two\n");
     assert_eq!(place.after(&world, ""), whole);
@@ -127,7 +127,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     place.write("rust/a/src/lib.rs", "");
     place.write("rust/a/src/tests.rs", "// a test\n");
     place.write("rust/a/src/tests/more.rs", "// a test\n");
-    assert_eq!(place.after(&world, "l7r_x"), whole[2..]);
+    assert_eq!(place.after(&world, "karo_x"), whole[2..]);
     assert!(!keys.exists());
     let line = phases(&place.root).pop().unwrap();
     assert_eq!(
@@ -135,7 +135,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
         (&STEP.into(), &1.into())
     );
     // a mark of a build before this one tells nothing: the library was compiled past the cache since
-    place.built(&world, "l7r_b", &[(ASKED, -1), (SERVED, -1)]);
+    place.built(&world, "karo_b", &[(ASKED, -1), (SERVED, -1)]);
     assert_eq!(place.after(&world, ""), whole[4..]);
 }
 
@@ -146,7 +146,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
 fn a_task_s_runs_ask_again_only_where_a_note_or_the_task_is_new() {
     let place = Place::new();
     let world = place.world();
-    let a = place.built(&world, "l7r_a", &[]);
+    let a = place.built(&world, "karo_a", &[]);
     let since = SystemTime::UNIX_EPOCH;
     let asked = |task: &str, own: &str| {
         let times = std::cell::Cell::new(0);
@@ -164,7 +164,7 @@ fn a_task_s_runs_ask_again_only_where_a_note_or_the_task_is_new() {
     assert!(stands());
     // the tree's own text is noted now: once more, and the library is the task's own
     noted(&place.notes(), &place.root, [&a].into_iter(), since);
-    assert_eq!([asked("one", "l7r_a"), asked("one", "l7r_a")], [1, 0]);
+    assert_eq!([asked("one", "karo_a"), asked("one", "karo_a")], [1, 0]);
     assert!(stands());
     assert_eq!(asked("two", ""), 1);
     assert!(!stands());
@@ -177,9 +177,9 @@ fn a_task_s_runs_ask_again_only_where_a_note_or_the_task_is_new() {
 fn a_note_holds_the_text_of_all_a_library_is_built_on_and_goes_with_the_cache_s_oldest_entry() {
     let place = Place::new();
     let world = place.world();
-    let c = place.built(&world, "l7r_c", &[]);
+    let c = place.built(&world, "karo_c", &[]);
     let deps = world.target.join("debug/deps");
-    for other in ["libl7r_c-34.rlib", "libplain.rlib", "libserde-12.rlib"] {
+    for other in ["libkaro_c-34.rlib", "libplain.rlib", "libserde-12.rlib"] {
         std::fs::write(deps.join(other), "").unwrap();
     }
     place.built(&world, "outside", &[]);
@@ -199,7 +199,7 @@ fn a_note_holds_the_text_of_all_a_library_is_built_on_and_goes_with_the_cache_s_
     noted(&place.notes(), &place.root, other.iter(), since);
     let first = names();
     assert_eq!(first.len(), 1, "{first:?}");
-    assert!(first.first().unwrap().starts_with("l7r_c-12-"));
+    assert!(first.first().unwrap().starts_with("karo_c-12-"));
     place.write("rust/a/in/src/lib.rs", "// a crate of its own\n");
     noted(&place.notes(), &place.root, other.iter(), since);
     assert_eq!(names(), first);

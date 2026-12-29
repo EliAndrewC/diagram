@@ -1,8 +1,8 @@
 // Which of the record's verbs take turns on the machine and which do not. Those that do are the project's list `heavy-commands`: every one measured past
 // about 150 MB, the bar of 511 T93 (a GUESS).
 
-use l7r_gate_places::{heavy, LIST};
-use l7r_project::Names;
+use karo_gate_places::{heavy, LIST};
+use karo_project::Names;
 
 // The record's verbs that hold no place, each with why: its peak in MB, measured 2026-12-23 on the whole record (`/usr/bin/time`), or
 // what it reads where it was not run for this list.

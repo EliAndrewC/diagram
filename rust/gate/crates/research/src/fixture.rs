@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::checks::{scratch, TempDir};
+use karo_gate_core::checks::{scratch, TempDir};
 
 // Each file of the record and its text.
 pub const FILES: &[(&str, &str)] = &[

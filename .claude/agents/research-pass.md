@@ -36,7 +36,7 @@ READ ONLY: never edit, commit or push anything in any repository. The session th
   is a source missed (feature 447's validation, 2026-10-30: three printed sources on the question were never opened). Read the
   archived texts it names; `make archive-find URL=` / `KEY=` still answers "is this
   page archived?". Every page the project has cited is archived; a page found there is not fetched again.
-- **Every page you read goes on the sources-consulted ledger**: fetch a web page with `make source-pages OUT=/tmp/l7r-pass/<slug>
+- **Every page you read goes on the sources-consulted ledger**: fetch a web page with `make source-pages OUT=/tmp/karo-pass/<slug>
   URL=<url> QUESTION=<NNNN or none> SOUGHT="<what you look for in it>"` (it prints the page's earlier reads and attempts first,
   and refuses a page already judged for the same question unless `REREAD="<what changed>"`), then read the saved page from the
   directory it names, not a fetch extract. Record each page's outcome with `make source-outcome URL=<url>

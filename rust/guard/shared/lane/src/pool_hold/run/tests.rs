@@ -4,7 +4,7 @@
 
 use super::super::{hold_filed_as, hold_filed_by, holding, path, pause, paused, resume};
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn common(tag: &str) -> (TempDir, std::path::PathBuf) {
     let dir = TempDir::new(&format!("pool-run-{tag}"));
@@ -360,7 +360,7 @@ fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
 fn with_no_run_list_a_stand_in_takes_every_pick_where_a_runner_dispatches() {
     use crate::lane_wake::promotion_dispatches;
     use crate::{tiers::set as tier, tiers::By, tiers::RUN_DISPATCH};
-    use l7r_lane_facts::knobs::clone_of;
+    use karo_lane_facts::knobs::clone_of;
     let (_d, common) = common("stand-in");
     let by = By {
         why: "511 T23",

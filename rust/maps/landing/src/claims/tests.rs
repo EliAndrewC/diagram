@@ -1,7 +1,7 @@
 // The claims' verbs, each asked as a landing or a hand-in asks it.
 
-use l7r_gate_core::ci::fixtures::{git, held_repo, put};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, held_repo, put};
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use crate::tests::ask;
@@ -84,7 +84,7 @@ fn the_open_findings_are_the_report_s_and_a_report_that_fails_is_an_error() {
 #[test]
 fn a_carry_is_filed_as_a_task_with_its_row() {
     let root = repo("landing-claims-carry");
-    l7r_gate_core::ci::fixtures::tasks(&root, FEATURE, &["T1 a"]);
+    karo_gate_core::ci::fixtures::tasks(&root, FEATURE, &["T1 a"]);
     let carry = |dir: String| {
         let input = json!({"dir": dir, "keys": ["k"], "ruling": "why"}).to_string();
         ask(&root, &["landing", "claims-carry"], input.as_bytes())

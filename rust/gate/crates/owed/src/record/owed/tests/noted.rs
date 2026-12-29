@@ -9,7 +9,7 @@ use super::super::answers::file_outside_with;
 #[test]
 fn a_listed_note_is_echoed_with_its_unit_and_kept() {
     let root = crate::checks::scratch("owed-noted");
-    let own = l7r_text::env::Rooted::with(&root, &[]);
+    let own = karo_text::env::Rooted::with(&root, &[]);
     let impl_5 = "VERDICT rust/phases/src/field/build.rs::build#the hem's line IN-STEP - `hem_in` gets wild-middle\n\nNOTED, NOT FILED\n- rust/phases/src/field/build.rs | build | where the middle is cleared and the winter crop is pinned bare (not barley), only the one hem band is drawn, while the page says \"a bare winter paddy is drawn only where the fan's dry ground can grow the hamlet's whole grain need\". The bundle shows no spec that sets this pin, so no map is shown to have this problem.\n";
     let got = file_outside_with(
         &own,
@@ -25,7 +25,7 @@ fn a_listed_note_is_echoed_with_its_unit_and_kept() {
             && said.contains("kept in specs/_unfiled/noted.jsonl (451 T229)"),
         "{said}"
     );
-    let research = "   >>>\n\nOUTSIDE THE CHANGE\nThe Depiction tab says the plan draws the quarters \"never a square block\". The Sakai block bears on that, but the Depiction tab is for `modal-depiction` to judge, not this check.\n\n---\n\nBundles judged:\n- /tmp/l7r-check/p7c-modal-research/01-sheet-barracks/MANIFEST.md\n";
+    let research = "   >>>\n\nOUTSIDE THE CHANGE\nThe Depiction tab says the plan draws the quarters \"never a square block\". The Sakai block bears on that, but the Depiction tab is for `modal-depiction` to judge, not this check.\n\n---\n\nBundles judged:\n- /tmp/karo-check/p7c-modal-research/01-sheet-barracks/MANIFEST.md\n";
     let said = file_outside_with(
         &own,
         "modal-research",

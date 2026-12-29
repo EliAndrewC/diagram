@@ -23,7 +23,7 @@ fn a_value_is_true_as_python_holds_it() {
 
 #[test]
 fn a_file_is_read_as_an_object_or_refused_by_its_path() {
-    let root = l7r_gate_core::checks::scratch("claims-rows-files");
+    let root = karo_gate_core::checks::scratch("claims-rows-files");
     assert!(load_map(&root.join("nope.json")).unwrap().is_empty());
     put(&root, "x.json", "[]");
     assert!(load_map(&root.join("x.json"))
@@ -45,7 +45,7 @@ fn a_file_is_read_as_an_object_or_refused_by_its_path() {
 
 #[test]
 fn a_record_s_directory_is_made_before_it_is_written() {
-    let root = l7r_gate_core::checks::scratch("claims-rows-made");
+    let root = karo_gate_core::checks::scratch("claims-rows-made");
     let (one, two) = (root.join("a/one.txt"), root.join("b/two.txt"));
     write(&one, "x\n").unwrap();
     append(&two, "x\n").unwrap();
@@ -58,7 +58,7 @@ fn a_record_s_directory_is_made_before_it_is_written() {
 // inside one would be reported.
 #[test]
 fn the_store_keeps_a_block_s_quotation_marks() {
-    let dir = l7r_gate_core::checks::scratch("claims-store-quotes");
+    let dir = karo_gate_core::checks::scratch("claims-store-quotes");
     let path = dir.join("docs/process/claims-blocks.json");
     let store: super::Store =
         Map::from_iter([("ab12".to_owned(), json!("the “Centre Works” compiler"))]);

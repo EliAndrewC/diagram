@@ -22,8 +22,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::repairs;
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::repairs;
 use serde_json::json;
 
 use super::{append, handed, refuse};
@@ -59,7 +59,7 @@ pub fn moot_ruled(
     let named = trigger
         .strip_prefix("ask:")
         .is_some_and(|t| !t.trim().is_empty());
-    if id.is_empty() || !l7r_base::escape::enough(reason) || !named {
+    if id.is_empty() || !karo_base::escape::enough(reason) || !named {
         return refuse(USAGE.to_owned(), 2);
     }
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
@@ -84,7 +84,7 @@ pub fn moot_ruled(
         return refuse(format!("repair-moot: the ruling {trigger} does not rule {id} moot (its why and what name {id} and the word moot) - name the ruling that closes it\n"), 1);
     }
     let tasks = handed(common, &r);
-    let line = json!({"utc": now, "event": l7r_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [], "ruling": trigger, "handed": tasks});
+    let line = json!({"utc": now, "event": karo_lane::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": [], "ruling": trigger, "handed": tasks});
     let file = match append(common, &line) {
         Ok(f) => f,
         Err(e) => return refuse(e, 1),

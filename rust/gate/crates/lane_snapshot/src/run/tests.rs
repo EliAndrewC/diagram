@@ -1,20 +1,20 @@
 // The batch run on a scratch world: the main checkout, a bare `origin`, the coordinator's tree (the clone) and the lane's tree
 // under its `.worktrees/` in the pool's registry and two pool trees, the landing a stand-in `make land` in the clone's own Makefile
 // that pushes and, as the real one does, ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing). What the run decides is tested
-// beside the code on descriptions held in memory; here stand the tests that need a repository. `l7r_gate_lane_batch` runs these
+// beside the code on descriptions held in memory; here stand the tests that need a repository. `karo_gate_lane_batch` runs these
 // files too (its `whole_run`), for the run they drive is its own: so they name every crate in full, never by `crate::`.
 
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Tree};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
 use super::{resume, step, Lane};
-use l7r_gate_lane_base::log::{self, Batch};
-use l7r_gate_lane_base::repairs;
+use karo_gate_lane_base::log::{self, Batch};
+use karo_gate_lane_base::repairs;
 
 pub(super) mod world;
 
@@ -35,7 +35,9 @@ pub(super) struct World {
 impl World {
     // The lane's tree, `<checkout>/.worktrees/land`, where the pool's registry names it.
     fn land(&self) -> PathBuf {
-        self.checkout.join(l7r_text::layout::WORKTREES).join("land")
+        self.checkout
+            .join(karo_text::layout::WORKTREES)
+            .join("land")
     }
 
     // A builder's hand-in of `task` from a pool tree of its own on `origin/main`: `file` written, committed, kept under its done ref
@@ -60,14 +62,14 @@ impl World {
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`) under its own feature's
         for t in task.split(',') {
-            let (f, t) = l7r_text::names::own(feature, t);
+            let (f, t) = karo_text::names::own(feature, t);
             git(
                 &self.clone,
-                &["update-ref", &format!("refs/l7r/done/{f}-{t}"), &sha],
+                &["update-ref", &format!("refs/karo/done/{f}-{t}"), &sha],
             );
         }
         let line = json!({"utc": "2026-11-28T00:00:01Z", "event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha});
-        let log = self.common.join(l7r_text::names::POOL_LOG);
+        let log = self.common.join(karo_text::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();
@@ -88,7 +90,7 @@ impl World {
     fn refs(&self) -> String {
         git(
             &self.clone,
-            &["for-each-ref", "--format=%(refname)", "refs/l7r/done/"],
+            &["for-each-ref", "--format=%(refname)", "refs/karo/done/"],
         )
     }
 
@@ -110,7 +112,7 @@ fn now() -> f64 {
 }
 
 // A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`quiet_env`), so nothing sets it.
-fn unmoved() -> &'static std::cell::RefCell<Option<l7r_gate_lane_batch::built::Moved>> {
+fn unmoved() -> &'static std::cell::RefCell<Option<karo_gate_lane_batch::built::Moved>> {
     Box::leak(Box::default())
 }
 

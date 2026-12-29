@@ -1,5 +1,5 @@
-use l7r_os::iso::epoch;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso::epoch;
+use karo_os::tempdir::TempDir;
 
 use super::line;
 

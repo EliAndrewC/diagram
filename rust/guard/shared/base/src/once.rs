@@ -6,7 +6,7 @@
 // text is said in full again. So is a block that returns after a Stop that passed without it: the first may by then be hours back,
 // past a compaction, and its command must be there again.
 //
-// Each guard's last full block is kept, by the SHA-256 of its text, in one file a session, `<git dir>/l7r-said/<session id>.json`,
+// Each guard's last full block is kept, by the SHA-256 of its text, in one file a session, `<git dir>/karo-said/<session id>.json`,
 // so a fixture's clone holds its own and sessions that share a clone never read each other's. A payload with no session id keeps
 // nothing and says every block in full. So does a file that cannot be read or written: the short form saves words, and must never
 // cost a refusal.
@@ -18,13 +18,13 @@ use serde_json::{json, Value};
 // How many of a block's words its one-line form repeats. GUESS: enough to name the block.
 const WORDS: usize = 8;
 
-// The session's file, `<git dir>/l7r-said/<session id>.json`, its directory made; None for a payload with no session id.
+// The session's file, `<git dir>/karo-said/<session id>.json`, its directory made; None for a payload with no session id.
 #[must_use]
 pub fn file(git_dir: &Path, input: &Value) -> Option<PathBuf> {
     if crate::state::field(input, "session_id").is_empty() {
         return None;
     }
-    let dir = git_dir.join("l7r-said").to_string_lossy().into_owned();
+    let dir = git_dir.join("karo-said").to_string_lossy().into_owned();
     Some(crate::state::session_file(input, Some(dir), "", "json"))
 }
 
@@ -64,7 +64,7 @@ pub fn repeat(file: Option<&Path>, guard: &str, text: &str, now: i64) -> Option<
 }
 
 // [`repeat`]'s question alone, recording nothing. What a guard says beside a call that another guard may still refuse is asked by this,
-// and recorded by [`note`] once the call has passed (`l7r_hooks::protocol::notice_once`).
+// and recorded by [`note`] once the call has passed (`karo_hooks::protocol::notice_once`).
 #[must_use]
 pub fn since(file: &Path, guard: &str, text: &str) -> Option<i64> {
     let hash = crate::sha256::hex(text.as_bytes());
@@ -79,7 +79,7 @@ pub fn note(file: &Path, guard: &str, text: &str, now: i64) {
     let mut kept = record(file);
     let hash = crate::sha256::hex(text.as_bytes());
     kept.insert(guard.to_owned(), json!({"hash": hash, "since": now}));
-    let _ = l7r_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
+    let _ = karo_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
 }
 
 // `HH:MM` (UTC) of `at`, seconds past the epoch.
@@ -108,7 +108,7 @@ pub fn clear(file: Option<&Path>, guard: &str) {
     };
     let mut kept = record(file);
     if kept.remove(guard).is_some() {
-        let _ = l7r_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
+        let _ = karo_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
     }
 }
 
@@ -123,9 +123,9 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn a_block_is_said_once_then_summarized_until_it_changes_or_a_stop_passes_without_it() {
-        let d = l7r_os::tempdir::TempDir::new("guard-once");
+        let d = karo_os::tempdir::TempDir::new("guard-once");
         let f = file(&d, &json!({"session_id": "s/1"})).unwrap();
-        assert_eq!(f, d.join("l7r-said/s_1.json"));
+        assert_eq!(f, d.join("karo-said/s_1.json"));
         // 05:45 UTC on 2026-11-23
         let at = 1_795_412_700;
         assert_eq!(say(Some(&f), "set-down", BLOCK, at), BLOCK);
@@ -151,7 +151,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn repeat_gives_the_time_an_unchanged_text_was_said_and_records_a_changed_one() {
-        let d = l7r_os::tempdir::TempDir::new("guard-once-repeat");
+        let d = karo_os::tempdir::TempDir::new("guard-once-repeat");
         let f = file(&d, &json!({"session_id": "s1"})).unwrap();
         assert_eq!(repeat(Some(&f), "clone-sync", "MID", 60), None);
         assert_eq!(repeat(Some(&f), "clone-sync", "MID", 900), Some(60));
@@ -164,7 +164,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn a_compaction_clear_or_resume_forgets_the_record_and_a_startup_keeps_it() {
-        let d = l7r_os::tempdir::TempDir::new("guard-once-forget");
+        let d = karo_os::tempdir::TempDir::new("guard-once-forget");
         let f = file(&d, &json!({"session_id": "s1"})).unwrap();
         for source in ["compact", "clear", "resume"] {
             assert_eq!(say(Some(&f), "set-down", BLOCK, 0), BLOCK);
@@ -183,7 +183,7 @@ mod tests {
     // Asserts GUARD_MESSAGE_TERSE.repeat_shortened.
     #[test]
     fn no_session_or_an_unreadable_record_says_the_block_in_full() {
-        let d = l7r_os::tempdir::TempDir::new("guard-once-none");
+        let d = karo_os::tempdir::TempDir::new("guard-once-none");
         assert_eq!(file(&d, &json!({})), None);
         assert_eq!(say(None, "set-down", BLOCK, 0), BLOCK);
         assert_eq!(say(None, "set-down", BLOCK, 0), BLOCK);

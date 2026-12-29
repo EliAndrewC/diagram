@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane_facts::runner::holder_at;
+use karo_gate_core::Reply;
+use karo_lane_facts::runner::holder_at;
 
 use crate::locks::{held_at, within};
 

@@ -12,7 +12,7 @@ recorded beyond that.
   gives it as a standing rule, with no reason.
 - `spent_key_passed_over`: room is kept back because builders already running go on spending after a start is decided. The $30 is a GUESS,
   never sized from what the builders running at once spend.
-  - Each budget is a month's dollars, `L7R_BUDGET_<ACCOUNT>`, written by hand in the keys' file; no source gives a figure or what it is
+  - Each budget is a month's dollars, `KARO_BUDGET_<ACCOUNT>`, written by hand in the keys' file; no source gives a figure or what it is
     set from.
 - `refused_not_login`: why a start is refused, and not put on the login, is unexplained: the task asked for it and gave no reason. A refused
   run-list start is logged with its reason; a refused fix-up or repair is left to the session.
@@ -27,7 +27,7 @@ recorded beyond that.
   - A version the price table does not name is priced as its family's newest, since releases have mostly kept their family's price (Opus and
     Sonnet 5.6 cost what 5.5 did); a family it does not name, as Opus 5.5.
   - Tokens are cached, never dollars, so that a price put right reaches what was counted before it.
-  - The code falls short of a month's count in `L7R_SPENT_BEFORE_<ACCOUNT>`, the spending no launch records: it carries no month, so until
+  - The code falls short of a month's count in `KARO_SPENT_BEFORE_<ACCOUNT>`, the spending no launch records: it carries no month, so until
     it is edited it counts in every later month too, and the key is passed over early.
 - `soft_cap_not_for_keys`: the soft cap is the login's, and a builder on a key uses none of it. It is 90% of the week's usage unless
   `~/.claude/usage-cap/caps.json` gives the account another, a default of the user's own usage hook and not of this project.

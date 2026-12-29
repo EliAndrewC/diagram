@@ -8,7 +8,7 @@
 // line leaves no such window.
 //
 // A MARK HOLDS ONLY WHILE ITS RECORD LIVES: the carrying record takes its batch's lock ([`Hold`], an `flock` on
-// `l7r-lane/carrying/<batch>.lock`) before it writes the marks and keeps it to the end of its carry. Where that lock is free, the log's
+// `karo-lane/carrying/<batch>.lock`) before it writes the marks and keeps it to the end of its carry. Where that lock is free, the log's
 // [`super::read`] takes a mark that no `deferred`, `folded` or `uncarried` line closes as no mark ([`settle`]): its record was killed
 // between the finding and its filing, so the finding is red, never answered with no task. The next carrying record writes its `uncarried`
 // line ([`stranded`]), so later reads take no lock for it. A new record of the same batch holds that very lock, which would make the dead
@@ -81,14 +81,14 @@ impl Drop for Hold {
     // Let go by `flock -u` and not by the close alone: a child that another thread forked before its exec holds a copy of the
     // descriptor, and the ended record would read live through it.
     fn drop(&mut self) {
-        l7r_os::tool::flock_released(&self.file);
+        karo_os::tool::flock_released(&self.file);
     }
 }
 
 // Batch `batch`'s lock under the git common directory `common`.
 fn lock(common: &Path, batch: &str) -> PathBuf {
     common
-        .join(l7r_text::names::LANE_DIR)
+        .join(karo_text::names::LANE_DIR)
         .join(FIELD)
         .join(format!("{batch}.lock"))
 }
@@ -96,7 +96,7 @@ fn lock(common: &Path, batch: &str) -> PathBuf {
 // Batch `batch`'s lock waited for `wait` seconds; None where another holds it past them. A reader's look takes it as a [`Hold`] too, so
 // that what it took for a moment is let go the same way.
 fn take(common: &Path, batch: &str, wait: f64) -> std::io::Result<Option<Hold>> {
-    let got = l7r_os::tool::flock_within(&lock(common, batch), wait)?;
+    let got = karo_os::tool::flock_within(&lock(common, batch), wait)?;
     Ok(got.map(|file| Hold { file }))
 }
 

@@ -14,7 +14,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS};
+use karo_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS};
 use serde_json::{json, Value};
 
 use super::super::lint::task_line::line_of;

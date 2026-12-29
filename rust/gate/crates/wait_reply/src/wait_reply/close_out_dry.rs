@@ -295,7 +295,7 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
         .filter_map(|l| l.trim().strip_prefix('"')?.strip_suffix("\","))
         .collect();
     assert!(admitted.contains(&"close-out-runner"), "{list}");
-    let named = l7r_text::regex::build(r"agentType: '([\w-]+)'").unwrap();
+    let named = karo_text::regex::build(r"agentType: '([\w-]+)'").unwrap();
     let mut types: Vec<String> = named
         .captures_iter(&script)
         .map_while(Result::ok)
@@ -335,9 +335,9 @@ fn an_accept_at_run_3_closes_on_run_3_s_verdict_with_the_trigger_ruled() {
         c.map_or(String::new(), |c| c["prompt"].as_str().unwrap().to_owned())
     };
     let record = prompt("runner record");
-    let want = "FORMAT=/t/l7r-close-out/485-T136-format3.md TRIAGE=/t RULED=ask:X-format\n";
+    let want = "FORMAT=/t/karo-close-out/485-T136-format3.md TRIAGE=/t RULED=ask:X-format\n";
     assert!(record.contains(want), "{record}");
-    let back = "run it again with FORMAT=/t/l7r-close-out/485-T136-X-format-ruling.md";
+    let back = "run it again with FORMAT=/t/karo-close-out/485-T136-X-format-ruling.md";
     assert!(record.contains(back), "{record}");
     let written = prompt("runner X-format ruling");
     let ok = written.contains(&format!("<<<TEXT\n{ruling}\nTEXT>>>"));
@@ -365,7 +365,7 @@ fn prompt_of(calls: &[Value], label: &str) -> String {
 // printed, since the runner may return `NONE` for the path itself; a NONE naming no file stops before the record.
 #[test]
 fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
-    let reply = "/tmp/l7r-check/process-triage/reply.md";
+    let reply = "/tmp/karo-check/process-triage/reply.md";
     let printed = format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply, the 3 claim(s) read and the 3 owed nothing, are recorded: TRIAGE={reply}");
     let scene =
         json!({"format": [0], "runner": {"triage1 bundle": [{"path": "NONE", "text": printed}]}});
@@ -384,7 +384,7 @@ fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
 // process-drift out with nothing to judge.
 #[test]
 fn a_none_owed_is_read_from_the_command_s_whole_line() {
-    let reply = "/tmp/l7r-check/process-triage/reply.md";
+    let reply = "/tmp/karo-check/process-triage/reply.md";
     let printed = format!("claims-triage KIND=process: no process claim is owed a triage - its NONE reply, the 3 claim(s) read and the 3 owed nothing, are recorded: TRIAGE={reply}");
     let no_drift = "claims-bundle KIND=process: no claim citing X owes process-drift";
     for over in [
@@ -663,7 +663,7 @@ fn a_fix_round_s_hand_in_passes_the_builder_s_guard_reason() {
 // Replies taken from real close-outs: a command's line as the runner copied it, its `BUNDLE=<dir>` a placeholder, and a verdict-apply
 // reply whose one finding left is that a card is still too long.
 const COPIED: &str = "claims-bundle KIND=process: 33 claim(s); dispatch the `process-drift` agent on the MANIFEST, save its reply, then `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`";
-const CLAIMS: &str = "/tmp/l7r-check/process-claims";
+const CLAIMS: &str = "/tmp/karo-check/process-claims";
 const SIZE_ALONE: &str = "verdict-apply: BUILDER_SCHEDULING_POLICY - 1 applied, 1 set aside; committed 49fb70dc62; set aside: terse_card at docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md (every cut its FIX names is made, but the card is 1741 bytes from 1789, not the about 250 fewer asked, since the longer rank_order wording took most of it back; a further cut needs a passage the FIX does not name)";
 
 fn no_bundle() -> Value {
@@ -679,7 +679,7 @@ fn of_type(calls: &[Value], t: &str) -> usize {
 #[test]
 fn a_judge_is_sent_its_bundle_by_the_path_the_step_holds() {
     let scene = json!({"format": [0], "runner": {
-        "format1 bundle": [{"prompt": COPIED, "path": "/c/l7r-process-format/1"}],
+        "format1 bundle": [{"prompt": COPIED, "path": "/c/karo-process-format/1"}],
         "triage1 bundle": [{"line": "BUNDLE", "prompt": COPIED, "path": format!("{CLAIMS}/MANIFEST.md")}],
         "drift1 bundle": [{"line": "BUNDLE", "prompt": COPIED, "path": CLAIMS}],
     }});
@@ -687,7 +687,7 @@ fn a_judge_is_sent_its_bundle_by_the_path_the_step_holds() {
     ends(&result, "; fallback none");
     let manifest = format!("{CLAIMS}/MANIFEST.md");
     for (label, path) in [
-        ("process-format format1", "/c/l7r-process-format/1/X.md"),
+        ("process-format format1", "/c/karo-process-format/1/X.md"),
         ("claims-triage triage1", manifest.as_str()),
         ("process-drift drift1", manifest.as_str()),
     ] {
@@ -722,10 +722,10 @@ fn the_arbiter_is_sent_its_manifest_by_path() {
         });
         scene_run(&json!({}), "", &scene)
     };
-    let (result, calls) = asked("/tmp/l7r-check/arbiter-ask-x");
+    let (result, calls) = asked("/tmp/karo-check/arbiter-ask-x");
     ends(&result, "; fallback none");
     let sent = prompt_of(&calls, "round-arbiter X-format");
-    let ok = sent.contains("/tmp/l7r-check/arbiter-ask-x/MANIFEST.md") && !sent.contains("<dir>");
+    let ok = sent.contains("/tmp/karo-check/arbiter-ask-x/MANIFEST.md") && !sent.contains("<dir>");
     assert!(ok, "{sent}");
     let (result, calls) = asked("");
     stopped_on(&result, "rerun: 'X-format ask'");
@@ -847,9 +847,9 @@ fn a_finding_set_aside_for_a_fact_in_the_code_is_completed_and_applied_with_no_b
     ends(&result, "; fallback none");
     assert_eq!(of_type(&calls, "builder"), 0);
     let sent = prompt_of(&calls, "fix-reader facts1");
-    let told = "TREE=/t IDENT=X VERDICT=/t/l7r-close-out/485-T136-format1.md\nSET ASIDE (1): ";
+    let told = "TREE=/t IDENT=X VERDICT=/t/karo-close-out/485-T136-format1.md\nSET ASIDE (1): ";
     assert!(sent.contains(&format!("{told}{FACT}")), "{sent}");
-    let facts = "/t/l7r-close-out/485-T136-facts1.md";
+    let facts = "/t/karo-close-out/485-T136-facts1.md";
     let kept = prompt_of(&calls, "runner facts1 verdict");
     let whole = kept.contains(facts) && kept.contains(&format!("<<<TEXT\n{COMPLETED}\nTEXT>>>"));
     assert!(whole, "{kept}");

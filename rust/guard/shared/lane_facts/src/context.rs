@@ -129,7 +129,7 @@ pub fn context(path: &Path) -> Option<u64> {
 // [`context`] of an open transcript, read `chunk` bytes a step at most `deep` bytes back.
 fn context_of(from: impl Read + Seek, chunk: u64, deep: u64) -> Option<u64> {
     let mut found = None;
-    l7r_base::transcript::backward::lines_of(from, chunk, deep, &mut |line| {
+    karo_base::transcript::backward::lines_of(from, chunk, deep, &mut |line| {
         found = usage_of(line);
         found.is_some()
     })

@@ -2,19 +2,19 @@
 
 use super::{dispatch, NAME};
 
-// `git <args>` in a repository held in memory ([`l7r_os::testkit::git`]); no process is started.
+// `git <args>` in a repository held in memory ([`karo_os::testkit::git`]); no process is started.
 fn git(dir: &std::path::Path, args: &[&str]) {
-    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
 }
 
-pub(super) fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+pub(super) fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = super::scratch(tag);
     git(&dir, &["init", "-q", "-b", "main"]);
     dir
 }
 
-pub(super) use l7r_gate_core::ci::fixtures::put;
+pub(super) use karo_gate_core::ci::fixtures::put;
 
 pub(super) fn commit(dir: &std::path::Path) {
     git(dir, &["add", "-A"]);
@@ -25,7 +25,7 @@ pub(super) fn based(dir: &std::path::Path) {
     git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }
 
-fn run(a: &[&str]) -> l7r_gate_core::Reply {
+fn run(a: &[&str]) -> karo_gate_core::Reply {
     dispatch(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>()).unwrap()
 }
 
@@ -39,7 +39,7 @@ fn each_name_reaches_its_check_and_no_other_is_answered() {
     }
     // no make stands above a test, or one does: the switches answer both, and never with this usage
     assert_ne!(run(&["switches", "nonsense"]), usage);
-    let dir = l7r_gate_core::checks::scratch("maps-checks");
+    let dir = karo_gate_core::checks::scratch("maps-checks");
     let tree = dir.display().to_string();
     let ask = || run(&["check", "partial-citations", &tree]);
     assert_eq!(ask().code, 0);

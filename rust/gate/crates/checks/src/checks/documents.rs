@@ -1,4 +1,4 @@
-// The scans of the documents and the agent files, each asked of the real tree by `l7r-gate check tree-scans` (`tree_scans.rs`).
+// The scans of the documents and the agent files, each asked of the real tree by `karo-gate check tree-scans` (`tree_scans.rs`).
 //
 // A scan is a function of the tree's root that returns its problems, each one naming its fix. Its unit tests seed the defects in a scratch
 // tree, to prove that the messages fire, and read nothing of the real one. Those of the
@@ -19,7 +19,7 @@ pub(super) mod typed_costs;
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_tree::scans::{dirs_under, makefile, re, read};
+use karo_gate_tree::scans::{dirs_under, makefile, re, read};
 
 // `path` relative to `root`, or whole where it does not stand under it.
 fn rel(path: &Path, root: &Path) -> String {

@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::pool_hold;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
@@ -16,7 +16,7 @@ fn switched(root: &Path, research: &str, map: &str) {
         "research": {"state": research, "why": "the GM's words", "utc": "2026-12-25T19:17:29Z"},
         "map-work": {"state": map, "why": "tooling first", "utc": "2026-12-17T00:00:00Z"},
     });
-    l7r_os::testkit::knobs::write(root, &v.to_string());
+    karo_os::testkit::knobs::write(root, &v.to_string());
 }
 
 fn task(root: &Path, id: &str, fields: &str) {
@@ -131,9 +131,9 @@ fn research_is_held_by_its_switch_put_off_alone() {
     assert_eq!(said, (RESEARCH, "the GM's words", "2026-12-25T19:17:29Z"));
     switched(&root, "later", "on");
     assert_eq!(standing(&common), []);
-    l7r_os::testkit::knobs::write(&root, "not a table");
+    karo_os::testkit::knobs::write(&root, "not a table");
     assert_eq!(standing(&common), []);
-    std::fs::remove_file(root.join(l7r_text::settings_file::SWITCHES)).unwrap();
+    std::fs::remove_file(root.join(karo_text::settings_file::SWITCHES)).unwrap();
     assert_eq!(standing(&common), []);
 }
 
@@ -254,7 +254,7 @@ fn the_open_tasks_are_read_at_staging_and_kept_for_its_commit() {
     std::fs::write(&file, text.replace("standalone S20", "standalone S99")).unwrap();
     assert!(names().contains(&"standalone S99".to_owned()));
     // Would catch: each reader of the holds in a ranking asking git for itself where `staging` stands
-    let ranking = l7r_os::ref_tips::Reading::begin();
+    let ranking = karo_os::ref_tips::Reading::begin();
     assert_eq!(names(), names());
     filed("S21");
     assert!(names().contains(&"standalone S99".to_owned()));

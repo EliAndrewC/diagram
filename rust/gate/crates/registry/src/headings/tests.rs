@@ -4,11 +4,11 @@
 use super::{broken, cli, silent_listing, unresolved};
 
 // The reply alone; whether it is recorded is held by the cases that name it.
-fn cli_(args: &[String], root: &std::path::Path) -> l7r_gate_core::Reply {
+fn cli_(args: &[String], root: &std::path::Path) -> karo_gate_core::Reply {
     cli(args, root).0
 }
-use l7r_gate_core::checks::scratch;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::checks::scratch;
+use karo_gate_core::ci::fixtures::put;
 
 const Q: &str = "research/questions";
 
@@ -21,7 +21,7 @@ fn args(list: &[&str]) -> Vec<String> {
 }
 
 // A tree holding both registries, every kind written from `entry`.
-fn engine(tag: &str, entry: &str) -> l7r_os::tempdir::TempDir {
+fn engine(tag: &str, entry: &str) -> karo_os::tempdir::TempDir {
     let root = scratch(tag);
     crate::testkit::modals(&root, entry);
     root

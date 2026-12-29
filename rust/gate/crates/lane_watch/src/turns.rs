@@ -7,10 +7,10 @@
 // so by a lone mark (`marks`) showed the GM a message with nothing in it (2026-12-25, S1532).
 //
 // `spoke` is the turns that showed the GM any text. From 2026-12-25 to 2026-12-28 (S1588, S2284) they were shown only the marked messages of
-// such a turn (`l7r_lane_facts::shown`), which its prompt's line says in the transcript: there the others are counted apart (`held`).
+// such a turn (`karo_lane_facts::shown`), which its prompt's line says in the transcript: there the others are counted apart (`held`).
 //
 // Beside them the commands it ran, by the hour (`hours`): with the turns the GM did not start they are the day's two rates ([`pace`]), and
-// an ended day past either's line waits to be filed as a task ([`l7r_lane_facts::busy_day`]).
+// an ended day past either's line waits to be filed as a task ([`karo_lane_facts::busy_day`]).
 //
 // The transcript runs to hundreds of megabytes, so it is read once from its start and after that only where it has grown. The watchdog
 // asks for that reading each minute, of a child ([`crate::watchdog::apart`]), and the counts are kept in [`FILE`]:
@@ -29,10 +29,10 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::bundle::thousands;
-use l7r_gate_core::Reply;
-use l7r_lane::lane_wake::watchdog::NEWS;
-use l7r_lane_facts::{busy_day, knobs, shown};
+use karo_gate_core::record::bundle::thousands;
+use karo_gate_core::Reply;
+use karo_lane::lane_wake::watchdog::NEWS;
+use karo_lane_facts::{busy_day, knobs, shown};
 use serde_json::{json, Value};
 
 use crate::watchdog::reply;
@@ -41,7 +41,7 @@ pub mod drawn;
 pub mod screen;
 
 // The counts' file and the lock of its writers, in the lane's directory.
-pub use l7r_lane_facts::turns::FILE;
+pub use karo_lane_facts::turns::FILE;
 const LOCK: &str = "turns.lock";
 
 // The turns a day may take before the status line says so. 2026-12-18 to 12-22 took 233 to 286 by this count, and the two days the GM
@@ -77,13 +77,13 @@ pub type Day<'a> = dyn Fn(&str) -> Option<String> + 'a;
 #[must_use]
 pub fn local_day(hour: &str) -> Option<String> {
     let mut c = std::process::Command::new("date");
-    let done = l7r_os::spawn::output(c.args(["-d", &format!("{hour}:00Z"), "+%F"])).ok()?;
+    let done = karo_os::spawn::output(c.args(["-d", &format!("{hour}:00Z"), "+%F"])).ok()?;
     let said = String::from_utf8_lossy(&done.stdout).trim().to_owned();
     (done.status.success() && !said.is_empty()).then_some(said)
 }
 
 fn file(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join(FILE)
+    karo_text::names::lane_dir(common).join(FILE)
 }
 
 // The counts kept under `common`; empty where none are.
@@ -495,8 +495,8 @@ fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
 // Another count that does not end, a transcript or a time that does not read, or counts that could not be written. Nothing is kept
 // then, so the next reading counts the same lines.
 pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> {
-    let lock = l7r_text::names::lane_dir(common).join(LOCK);
-    let _held = l7r_os::tool::flock_within(&lock, WAIT_S)
+    let lock = karo_text::names::lane_dir(common).join(LOCK);
+    let _held = karo_os::tool::flock_within(&lock, WAIT_S)
         .map_err(|e| format!("turns: {} not locked: {e}", lock.display()))?
         .ok_or("turns: another count goes on")?;
     let mut state = whole(kept(common), day)?;
@@ -736,7 +736,7 @@ fn quiet_table(state: &Value, last: usize) -> String {
     out
 }
 
-// `l7r-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the counts brought up to date from `transcript`, the asking
+// `karo-gate lane watchdog turns` (`make session-turns [DAYS=<n>]`): the counts brought up to date from `transcript`, the asking
 // session's own where it has one, and printed.
 #[must_use]
 pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &Day) -> Reply {

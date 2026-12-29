@@ -2,8 +2,8 @@
 // the plan gate is not asked, so the close-out is asked by itself. It is put off at a hand-in (`Section::Closing`, and `Section::HandIn`
 // for a hand-in mixing it with a default task). Once `make procedure-close` writes its row the tick passes it.
 
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::{plan_files, put};
+use karo_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::{plan_files, put};
 use serde_json::json;
 
 use super::super::{checks, refusal::Section};
@@ -26,7 +26,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n",
     );
     plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section: Section| {
         checks(&root, &d, "n", &words(&["T06"]), false, &env, section)
             .unwrap()
@@ -42,7 +42,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
         assert!(!asked(Section::HandIn).contains("procedure"), "{tier}");
     }
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         &row.to_string(),
     );
@@ -68,7 +68,7 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
     plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
     let tree = root.to_string_lossy();
     let asked = |escaped: &str| {
-        let env = env_of(&[("L7R_GATE_TREE", &tree), ("PLAN_REVIEW_OK", escaped)]);
+        let env = env_of(&[("KARO_GATE_TREE", &tree), ("PLAN_REVIEW_OK", escaped)]);
         checks(&root, &d, "n", &words(&["T06"]), false, &env, Section::Owed)
             .unwrap()
             .remove(0)
@@ -78,7 +78,7 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
     assert!(asked("x").contains("needs a REASON"));
     let got = asked("the close-out ran by hand already");
     assert!(got.is_empty(), "{got}");
-    let records = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"))
+    let records = std::fs::read_dir(karo_records::records::log_dir(&root, "bypass-log"))
         .unwrap()
         .flatten()
         .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
@@ -105,12 +105,12 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n- [ ] T08 left open\n",
     );
-    let stub = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T07")[1].clone();
     let plan = format!(
         "# plan\n\n## T06 the conversion\n\nBuilt here: T07 - the half it absorbed\n\n{stub}"
     );
     plan_files(&root.join("specs/open/features/9001-x"), &plan);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section: Section| {
         checks(
             &root,
@@ -135,7 +135,7 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     let handed = asked(Section::HandIn);
     assert!(handed.iter().all(String::is_empty), "{handed:?}");
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         &row.to_string(),
     );
@@ -155,7 +155,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n- [ ] T08 d\n- [ ] T09 e\n- [x] T10 f\n",
     );
-    let stub = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T07")[1].clone();
     let filled = "### T09 (its own)\n\n- **Approach**: decided apart.\n\n";
     plan_files(
         &root.join("specs/open/features/9001-x"),
@@ -167,21 +167,22 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     ];
     put(
         &root,
-        &format!(".git/{}", l7r_text::names::POOL_LOG),
+        &format!(".git/{}", karo_text::names::POOL_LOG),
         &(done.join("\n") + "\n"),
     );
     crate::tests::at_tier(&root, "builder");
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let held = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
     assert_eq!(held.code, 2, "{}", held.stdout);
     let open = |t: &str| {
-        let text = l7r_records::features::tasks::all_text(&root.join("specs/open/features/9001-x"))
-            .unwrap();
-        !l7r_records::features::tasks::archived(&text, t)
+        let text =
+            karo_records::features::tasks::all_text(&root.join("specs/open/features/9001-x"))
+                .unwrap();
+        !karo_records::features::tasks::archived(&text, t)
     };
     assert!(open("T06") && open("T07"));
     let row = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         &row.to_string(),
     );
@@ -190,7 +191,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     let ticked = !open("T06") && !open("T07") && open("T08");
     assert!(ticked, "{}", got.stdout);
     let text =
-        l7r_records::features::tasks::all_text(&root.join("specs/open/features/9001-x")).unwrap();
+        karo_records::features::tasks::all_text(&root.join("specs/open/features/9001-x")).unwrap();
     assert!(text.contains("built inside T06"), "{text}");
     // the carried task's own section filled: refused after its host's tick, the host ticked
     task_files(
@@ -198,7 +199,7 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
         "- [ ] T08 [procedure: conv] d\n- [ ] T09 e\n",
     );
     let rows = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}, "T08": {"verdict": "CLEAR", "as": "procedure"}}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         &rows.to_string(),
     );
@@ -218,24 +219,24 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
     for name in ["conv", "close-out"] {
         put(&root, &format!("docs/process/procedures/{name}.md"), "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     }
-    let own = l7r_records::procedure::close_out::title("9001", "T06", "X_Y");
+    let own = karo_records::procedure::close_out::title("9001", "T06", "X_Y");
     task_files(
         &root.join("specs/open/features/9001-x"),
         &format!("- [ ] T06 [procedure: conv] b\n- [ ] T07 {own}\n- [ ] T08 d\n"),
     );
     let row = json!({"verdict": "CLEAR", "as": "procedure"});
     let rows = json!({"tasks": {"T06": row, "T07": row}});
-    l7r_records::features::testkit::review(
+    karo_records::features::testkit::review(
         &root.join("specs/open/features/9001-x"),
         &rows.to_string(),
     );
     crate::tests::at_tier(&root, "builder");
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let got = super::super::cli_with(&words(&["9001", "T06", "n"]), &root, &env);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     let text =
-        l7r_records::features::tasks::all_text(&root.join("specs/open/features/9001-x")).unwrap();
-    let ticked = |t: &str| l7r_records::features::tasks::archived(&text, t);
+        karo_records::features::tasks::all_text(&root.join("specs/open/features/9001-x")).unwrap();
+    let ticked = |t: &str| karo_records::features::tasks::archived(&text, t);
     assert!(ticked("T06") && ticked("T07") && !ticked("T08"), "{text}");
     assert!(text.contains("T06 closed out, ticked after it"), "{text}");
 }
@@ -251,7 +252,7 @@ fn a_task_s_unanswered_questions_hold_its_tick_at_every_tier() {
     task_files(&root.join("specs/open/features/9001-x"), "- [ ] T06 b\n");
     let list = "# plan\n\n### T06 Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: Yes.\n";
     plan_files(&root.join("specs/open/features/9001-x"), list);
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section: Section| {
         checks(&root, &d, "n", &words(&["T06"]), false, &env, section)
             .unwrap()

@@ -17,9 +17,9 @@
 use std::fs::File;
 use std::path::Path;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_land_carry::eject_revert::alone::{self, picked};
-use l7r_text::layout::log_path_in;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_land_carry::eject_revert::alone::{self, picked};
+use karo_text::layout::log_path_in;
 use serde_json::json;
 
 use super::step::{self, Judged, Span};
@@ -244,12 +244,12 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
     let (id, tree) = (p.id, p.tree);
     let feature = p.todo.first().map_or("", |h| h.feature.as_str());
     let spec = spec_named(tree, id, feature)?;
-    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(tree, &spec);
     let (attempt, file, err) = attempt_file(l, id, p.n)?;
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
+        ("KARO_LANE_BATCH", id),
     ];
     let t0 = now_stamp(std::time::SystemTime::now());
     let targets = targets(p.afresh, tree, p.red);

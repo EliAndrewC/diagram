@@ -11,7 +11,7 @@ pub const FILE: &str = "turns.json";
 // The transcripts, one the harness has deleted among them; none where nothing is counted yet.
 #[must_use]
 pub fn transcripts(common: &Path) -> Vec<PathBuf> {
-    let at = l7r_text::names::lane_dir(common).join(FILE);
+    let at = karo_text::names::lane_dir(common).join(FILE);
     let text = std::fs::read_to_string(at).unwrap_or_default();
     let kept: Value = serde_json::from_str(&text).unwrap_or_default();
     let files = kept["files"].as_object().into_iter().flatten();
@@ -25,9 +25,9 @@ mod tests {
     // Would catch the guards looking for the GM's words in no transcript, or failing where nothing is counted yet.
     #[test]
     fn the_transcripts_are_those_of_the_count() {
-        let d = l7r_os::tempdir::TempDir::new("facts-turns");
+        let d = karo_os::tempdir::TempDir::new("facts-turns");
         assert!(transcripts(&d).is_empty());
-        let lane = l7r_text::names::lane_dir(&d);
+        let lane = karo_text::names::lane_dir(&d);
         std::fs::create_dir_all(&lane).unwrap();
         std::fs::write(lane.join(FILE), r#"{"files": {"/a.jsonl": 3}}"#).unwrap();
         assert_eq!(transcripts(&d), [std::path::PathBuf::from("/a.jsonl")]);

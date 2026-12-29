@@ -1,8 +1,8 @@
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
-use l7r_gate_plan::plan::questions::past_cases::LOG;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_plan::plan::questions::past_cases::LOG;
+use karo_os::tempdir::TempDir;
 
 use super::super::finished::{made_for, owed, said};
 use super::super::DIR;

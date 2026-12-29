@@ -3,7 +3,7 @@ use crate::fixture::put;
 
 #[test]
 fn an_asset_is_its_json_and_a_broken_one_is_refused() {
-    let tree = l7r_gate_core::checks::scratch("research-content");
+    let tree = karo_gate_core::checks::scratch("research-content");
     put(
         &tree,
         &format!("{ASSETS}/page-text.json"),

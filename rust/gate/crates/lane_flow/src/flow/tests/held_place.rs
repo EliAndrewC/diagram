@@ -2,8 +2,8 @@
 // Each builder start files the tree beside itself: the first files the amendment and holds the draft back, the second finds nothing new,
 // `staging` then takes the amended spec in other words, and the third neither stops on that spec nor touches the draft.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_land_filing::file_staged::file_beside;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_land_filing::file_staged::file_beside;
 
 use super::{World, STAGING};
 

@@ -1,8 +1,8 @@
-// `make builder-brief` (`l7r-gate builder-brief`): the standing part of a builder's brief, made by the tooling, because sizing
+// `make builder-brief` (`karo-gate builder-brief`): the standing part of a builder's brief, made by the tooling, because sizing
 // rules that stand only in a file the coordinating session must load and remember (`docs/instructions/builder-brief.md`) are broken
 // with nothing refusing. It sizes the brief FIRST, then takes the task's tree from the pool (`builder_tree`, whose refusals are
 // this command's) and prints the block for the brief's kind, ready to paste at the head of a brief. The block's first line is the
-// marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane_facts::builder_brief`).
+// marker `builder-brief-hooks` holds a builder's dispatch to (`karo_lane_facts::builder_brief`).
 //
 // A BUNDLE - `T=a,b`, several tasks one builder builds in one tree - is briefed where `make builder-tree T=a,b` hands a tree out
 // for it. The marker names the tasks joined by commas and each task's line is read. A tree that some of them already hold without
@@ -11,13 +11,13 @@
 // REFUSED, each printing the command to run instead, BEFORE any tree is taken:
 // - `JOBS` past the setting `brief-jobs`, three by default;
 // - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob);
-// - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane_facts::builder_brief::mechanism`, shared with the queue): that is
+// - `KIND=fix` for a task whose line names a new mechanism (`karo_lane_facts::builder_brief::mechanism`, shared with the queue): that is
 //   two builders, `build-half` then `closing-half`. `SIZING_OK="<reason>"` passes this refusal, for a line that names a
 //   guard or a command it only repairs, and the next one;
-// - a task that only ticks others (`l7r_lane_facts::builder_brief::tick_only`, shared with the queue): `make tick` is refused in a pool
+// - a task that only ticks others (`karo_lane_facts::builder_brief::tick_only`, shared with the queue): `make tick` is refused in a pool
 //   tree, so it is the session's, its command printed. `SIZING_OK` passes it for a line misread so.
 // - A DEPARTURE FROM THE SCHEDULING POLICY: the work asked for ranks below the policy's pick by its class or its feature's form
-//   (`l7r_queue::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares). The refusal names the pick,
+//   (`karo_queue::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares). The refusal names the pick,
 //   why it is the pick and its command. A brief of a repair or fix-up the lane owes (`REPAIR=`) is never refused so, since those
 //   rank first of all, nor is a re-brief of tasks a tree already holds, which spends no free builder. `SCHED_OK="<ground>"` - the
 //   pick cannot be worked yet for a reason the tool cannot see - passes it, said on stderr and logged on the brief's line of the
@@ -30,7 +30,7 @@
 // small faults are mended together. It is given only with `REPAIR=`, the entry briefed as filed: `T=` is every task of the batch
 // (`<feature>:<task>` in a batch of several features), and those tasks hold the tree, since none is the fix-up's own and they are
 // what it works on. So no task's line is read: another feature's is not in this one's tasks.md. Its tree is handed out AT
-// `refs/l7r/batch/<id>`, the batch as carried (`builder_tree`'s `at=`).
+// `refs/karo/batch/<id>`, the batch as carried (`builder_tree`'s `at=`).
 //
 // Its block says what it owes, and nothing else: every red the entry names fixed - each placed coverage gap, lint and format, each
 // guard message owed its review, and each tier review finding, a small behavior fix with its test among them. What one pass cannot
@@ -48,26 +48,26 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
-use l7r_lane_facts::knobs::Reuse;
-use l7r_lane_facts::{
+use karo_gate_core::Reply;
+use karo_lane_facts::knobs::Reuse;
+use karo_lane_facts::{
     builder_brief::large_scratch, builder_brief::measurement, builder_brief::mechanism,
     builder_brief::oversize, builder_brief::scratch, builder_brief::Marker,
     builder_brief::Oversize, builder_brief::AGENT, builder_brief::KINDS,
     builder_brief::MEASURES_MAX,
 };
-use l7r_queue::builder_queue::policy::{designated, unpromoted};
-use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
-use l7r_queue::builder_queue::tool_wait::ToolWaits;
-use l7r_records::features::marks;
-use l7r_text::builder_pool;
+use karo_queue::builder_queue::policy::{designated, unpromoted};
+use karo_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
+use karo_queue::builder_queue::tool_wait::ToolWaits;
+use karo_records::features::marks;
+use karo_text::builder_pool;
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
 use crate::reply;
 use crate::run_held;
 use crate::tasks_of::{feature_dir, spec_of, task_line};
-use l7r_gate_task_base::project;
+use karo_gate_task_base::project;
 
 const USAGE: &str = "usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half|fixup [JOBS=<1-3>] [MEASURES=<things measured>] [CRATE=\"<crate dirs>\"] [BLOCKS=\"<feature> T<n>\"] [LOAD=1] [REPAIR=<the lane's repair entry, as make builder-next prints it>]\n";
 
@@ -98,7 +98,7 @@ struct Ask<'a> {
 // The path from `tree`'s root of the feature directory named `name`, wherever it stands there; the open folder's path where it
 // stands nowhere.
 fn home_in(tree: &Path, name: &str) -> String {
-    l7r_records::features::spec_dir::rel(tree, name)
+    karo_records::features::spec_dir::rel(tree, name)
 }
 
 fn refused(why: String) -> Reply {
@@ -141,7 +141,7 @@ fn args_of(a: &Ask) -> String {
 }
 
 // The brief line's mark of a tree outside the builder count: a repair's or a fix-up's, whoever briefed it. The count itself reads
-// the repair the line names (`l7r_lane::lane_log::DoneLines::repair_briefed`); this mark says so to a reader of the log.
+// the repair the line names (`karo_lane::lane_log::DoneLines::repair_briefed`); this mark says so to a reader of the log.
 const OUTSIDE: &str = "outside";
 
 // The brief's line of the pool's log, beside the take. Its `reuse` is the builder reuse it was briefed under, which `make task-time` counts each task's figures
@@ -174,7 +174,7 @@ fn logged(
     line["reuse"] = json!(reuse.word());
     // the review tier the brief's block was written under, which the tick's plan asks read (`tick/briefed.rs`) so that a later
     // switch is never applied to this task; a line with none reads as develop-to-main
-    line["tier"] = json!(l7r_lane_facts::knobs::review_tier_at(tree).word());
+    line["tier"] = json!(karo_lane_facts::knobs::review_tier_at(tree).word());
     if hand {
         line[run_held::HAND] = json!(true);
     }
@@ -276,7 +276,7 @@ pub(super) const STAGING: &str = "refs/heads/staging";
 const LIGHT_LINE: &str =
     "LIGHT TREE: nothing compiles here. What to change, and what to do where code is needed: light.md.\n";
 
-// Where a measurement is saved (`l7r_text::measurements`), in fewer words than `PLACES` has: the blocks stand near their cap.
+// Where a measurement is saved (`karo_text::measurements`), in fewer words than `PLACES` has: the blocks stand near their cap.
 const SAVED: &str = "in its <IDENT>'s/feature's measurements/";
 
 // Where a saved measurement's decision entry goes: the push refuses a saved measurement that no entry of a process
@@ -320,7 +320,7 @@ fn block(
     };
     // THE REVIEW TIER: past the builder's, a builder edits, runs the first tier and commits with a Decisions list - no plan
     // section, `make decide` or plan review, the tier's batched review reading the list instead
-    let tier = l7r_lane_facts::knobs::review_tier_at(tree);
+    let tier = karo_lane_facts::knobs::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     // At review-tier builder the plan review is named before the work: named after it, the review was sent last and the builder had
     // nothing left to do but wait for it.
@@ -499,7 +499,7 @@ fn block(
     // PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating
     // session, which is for orchestration, is not filled with reports
-    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md, form printed by green checks; final message its 3-line headline. Never land, push or rewrite history.", report_name(key, first, a.repair));
+    let _ = writeln!(out, "REPORT to <git common dir>/karo-reports/{}.md, form printed by green checks; final message its 3-line headline. Never land, push or rewrite history.", report_name(key, first, a.repair));
     match fixing {
         Some(r) => repair_fit::fitted(out, r),
         None => out,
@@ -507,9 +507,9 @@ fn block(
 }
 
 // The report file's name of a brief, read too by what briefs a stopped task again.
-pub use l7r_queue::handout::idle::stopped::report_name;
+pub use karo_queue::handout::idle::stopped::report_name;
 
-// `l7r-gate builder-brief <task(s)> <feature> <kind> [jobs] [measures] [crates] [blocks] [load]` from `cwd`, `SIZING_OK` its escape.
+// `karo-gate builder-brief <task(s)> <feature> <kind> [jobs] [measures] [crates] [blocks] [load]` from `cwd`, `SIZING_OK` its escape.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     // ESCAPE RECORDED ELSEWHERE: SIZING_OK
@@ -592,7 +592,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     } else {
         a
     };
-    if let Some(why) = sizing(&a, &key, l7r_lane_facts::knobs::jobs_max_at(cwd)) {
+    if let Some(why) = sizing(&a, &key, karo_lane_facts::knobs::jobs_max_at(cwd)) {
         return refused(why);
     }
     let (common, _) = match builder_tree::places(cwd) {
@@ -638,7 +638,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     // the hold an earlier builder of this work stopped in, read before this brief's own line is logged
     let earlier = handoffs::earlier(held_key, held_tasks, &common);
     // a repair taken up by the builder already at work in that tree
-    let own = |t: &l7r_text::builder_pool::Tree| run_held::works_here(&common, &env.proc, &t.tree);
+    let own = |t: &karo_text::builder_pool::Tree| run_held::works_here(&common, &env.proc, &t.tree);
     let taken_up = repair.is_some() && earlier.as_ref().is_some_and(own);
     // A `why` `main` repair is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
@@ -667,7 +667,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     };
     for t in read {
         // another feature's task of a repair spanning features: `<feature>:<task>`, its line read in its own feature
-        let (f, id) = l7r_text::names::own(key.as_str(), t.as_str());
+        let (f, id) = karo_text::names::own(key.as_str(), t.as_str());
         let line = if f == key {
             task_line(&all, id).ok_or_else(|| unlined((cwd, &clone), &name, &key, id, env.staged))
         } else {
@@ -686,7 +686,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     if repair.is_none() {
         let waits = || unlanded(&all, &lines).or_else(|| untimely(&lines));
         let ticks = tick_task(&a, &key, &lines);
-        let misread = l7r_base::escape::enough(sizing_ok);
+        let misread = karo_base::escape::enough(sizing_ok);
         let tick = || ticks.clone().filter(|_| !misread);
         if let Some(why) = ticked(&key, &lines).or_else(tick).or_else(waits) {
             return refused(why);
@@ -806,7 +806,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     let first = repair.is_none() && earlier.is_none();
     // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
     if let Some((task, what)) = named.filter(|_| a.kind == "fix" && first) {
-        if !l7r_base::escape::enough(sizing_ok) {
+        if !karo_base::escape::enough(sizing_ok) {
             return refused(format!(
                 "builder-brief: refused - {task}'s line names a new mechanism ({what}), which is TWO builders from the start (three of three such tasks briefed as one reached the cap, 2026-11-26):\n  {}   (builds and tests, ends at a handoff)\n  {}   (after it reports: the owed tests, the plan section, the review)\nIf the line only names a mechanism this task repairs: SIZING_OK=\"<reason, two words or more>\"\n",
                 command(&a, &key, "build-half"),
@@ -846,7 +846,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     let reuse = if repair.is_some() {
         Reuse::Fresh
     } else {
-        l7r_lane_facts::knobs::builder_reuse_at(&tree)
+        karo_lane_facts::knobs::builder_reuse_at(&tree)
     };
     logged(
         &a,
@@ -924,7 +924,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
                     // a pending entry is ours where it names one of these tasks, `<feature>:<task>` in its own feature
                     &|feature: &str, task: &str| {
                         lines.iter().any(|(t, _)| {
-                            let (f, id) = l7r_text::names::own(key.as_str(), t.as_str());
+                            let (f, id) = karo_text::names::own(key.as_str(), t.as_str());
                             id == task && (feature == f || feature.starts_with(&format!("{f}-")))
                         })
                     },

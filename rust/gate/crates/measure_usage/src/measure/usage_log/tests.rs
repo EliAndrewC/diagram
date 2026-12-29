@@ -3,8 +3,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_os::iso;
-use l7r_os::tempdir::TempDir;
+use karo_os::iso;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Map, Value};
 
 use super::{after, briefed, finished, moved, Homes, FILE, TAIL};
@@ -22,7 +22,7 @@ pub fn put(path: &Path, text: &str) {
 
 // The homes of a home directory `dir`, both accounts' tokens known to the hook.
 pub fn homes(dir: &Path) -> Homes {
-    let hash = |t: &str| l7r_base::sha256::hex(t.as_bytes());
+    let hash = |t: &str| karo_base::sha256::hex(t.as_bytes());
     let who = |id: &str, name: &str, email: &str| json!({"uuid": id, "name": name, "email": email});
     let known = json!({
         hash("eli-refresh"): who(ELI, "Eli C", "eli.c@example.org"),
@@ -74,7 +74,7 @@ pub fn every(common: &Path) -> Vec<Value> {
 
 // `row` as a transcript holds it, stamped `t`.
 pub fn row(t: u64, mut row: Value) -> String {
-    row["timestamp"] = l7r_os::iso::utc(t).into();
+    row["timestamp"] = karo_os::iso::utc(t).into();
     row.to_string()
 }
 
@@ -140,19 +140,19 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
         json!({"type": "user", "usage": "named"}).to_string(),
         "{\"usage\"".to_owned(),
     ];
-    put(&at("-diagram--worktrees-b2/s1.jsonl"), &own.join("\n"));
+    put(&at("-karo--worktrees-b2/s1.jsonl"), &own.join("\n"));
     // its plan review, and a workflow's agent further down
     put(
-        &at("-diagram--worktrees-b2/s1/subagents/agent-r.jsonl"),
+        &at("-karo--worktrees-b2/s1/subagents/agent-r.jsonl"),
         &turn("m2", (2, 0, 0, 1)),
     );
     put(
-        &at("-diagram--worktrees-b2/s1/subagents/workflows/w/agent-w.jsonl"),
+        &at("-karo--worktrees-b2/s1/subagents/workflows/w/agent-w.jsonl"),
         &turn("m3", (3, 0, 0, 1)),
     );
     // a builder the coordinating session dispatched: its own agent counted, the session and its other agents not
-    let under = |n: &str| at(&format!("-diagram/co/subagents/agent-{n}"));
-    put(&at("-diagram/co.jsonl"), &turn("co", (9000, 0, 0, 0)));
+    let under = |n: &str| at(&format!("-karo/co/subagents/agent-{n}"));
+    put(&at("-karo/co.jsonl"), &turn("co", (9000, 0, 0, 0)));
     let handoff = [brief("494-lane", "T85,T86"), turn("m4", (4, 0, 0, 1))];
     put(&under("b.jsonl"), &handoff.join("\n"));
     put(&under("c.jsonl"), &turn("m5", (5, 0, 0, 1)));
@@ -161,8 +161,8 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
     put(&under("d.jsonl"), &turn("other", (9000, 0, 0, 0)));
     // another task's, another feature's, and another project's
     for (path, f, t) in [
-        ("-diagram/x1.jsonl", "494", "T8"),
-        ("-diagram/x2.jsonl", "495", "T86"),
+        ("-karo/x1.jsonl", "494", "T8"),
+        ("-karo/x2.jsonl", "495", "T86"),
         ("-medical/x3.jsonl", "494", "T86"),
     ] {
         let text = [brief(f, t), turn(path, (9000, 0, 0, 0))];

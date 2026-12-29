@@ -11,10 +11,10 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
-use l7r_gate_core::program::is_gate;
-use l7r_lane::pool_hold::category;
-use l7r_maps_shared::page_queue::stop_asked;
+use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use karo_gate_core::program::is_gate;
+use karo_lane::pool_hold::category;
+use karo_maps_shared::page_queue::stop_asked;
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
@@ -54,21 +54,21 @@ pub fn to_its_end(cmd: &mut Command) -> std::io::Result<ExitStatus> {
 // session whose claim on `root` was written last.
 //
 // WHY: the clone guard refuses an edit in a tree a LIVE other session claims, and the dispatcher is live, waiting on the queue: where it
-// has claimed the queue's tree, its claim would refuse the queue's own sessions. Its id goes to each session as `L7R_DISPATCHER`, whose
+// has claimed the queue's tree, its claim would refuse the queue's own sessions. Its id goes to each session as `KARO_DISPATCHER`, whose
 // claim the guard passes over. The caller comes first because every queued session claims the tree too: after one queue the newest claim
 // is a FINISHED page session's, and naming that one would leave the live dispatcher's claim to refuse the next queue.
 #[must_use]
 pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
     // the session claim map is the main checkout's, where the guard's `Session::clone_dir` reads it
-    let Some(layout) = l7r_text::layout::Layout::of(Path::new(root)) else {
+    let Some(layout) = karo_text::layout::Layout::of(Path::new(root)) else {
         return String::new();
     };
-    let claims: Vec<(String, f64)> = l7r_text::session_claims::files(&layout.main_checkout())
+    let claims: Vec<(String, f64)> = karo_text::session_claims::files(&layout.main_checkout())
         .into_iter()
         .filter_map(|p| Some((p.file_name()?.to_string_lossy().into_owned(), p)))
         // a hidden name is taken too
-        .filter(|(_, p)| p.is_file() && l7r_text::py_text::strip(&read_lossy(p)) == root)
+        .filter(|(_, p)| p.is_file() && karo_text::py_text::strip(&read_lossy(p)) == root)
         .map(|(n, p)| {
             let at = std::fs::metadata(&p)
                 .and_then(|m| m.modified())
@@ -99,7 +99,7 @@ pub fn headless_env(parent: &[(String, String)], dispatcher_id: &str) -> BTreeMa
         .filter(|(k, _)| k != "TMUX" && k != "TMUX_PANE")
         .cloned()
         .collect();
-    out.insert("L7R_DISPATCHER".to_owned(), dispatcher_id.to_owned());
+    out.insert("KARO_DISPATCHER".to_owned(), dispatcher_id.to_owned());
     out
 }
 
@@ -116,7 +116,10 @@ pub fn session_env(
 ) -> BTreeMap<String, String> {
     let mut out = env.clone();
     out.remove("L7R_KEY_CAP");
-    out.insert("L7R_PAGE_SESSION".to_owned(), field(item, "sid").to_owned());
+    out.insert(
+        "KARO_PAGE_SESSION".to_owned(),
+        field(item, "sid").to_owned(),
+    );
     out.insert(
         "L7R_CONTINUE".to_owned(),
         py_join(field(item, "log"), "continue.md"),
@@ -134,7 +137,7 @@ pub fn session_env(
     let fd = brief_feature(brief, cwd);
     if !fd.is_empty() {
         // its checks and rulings are its brief's feature's (the arbiter's feature directory)
-        out.insert("L7R_FEATURE_DIRECTORY".to_owned(), fd);
+        out.insert("KARO_FEATURE_DIRECTORY".to_owned(), fd);
     }
     out
 }
@@ -145,7 +148,7 @@ pub fn session_env(
 // gate serves (the runner's own tests) writes none.
 pub fn ledger_rows(run: &Run, item: &Value) {
     let root = &run.ctx.root;
-    if !l7r_os::kept_build::launcher(Path::new(root)).is_file() {
+    if !karo_os::kept_build::launcher(Path::new(root)).is_file() {
         return;
     }
     // no repository above the root: no log for the passes, so no row
@@ -165,7 +168,7 @@ pub fn ledger_rows(run: &Run, item: &Value) {
     };
     let args = [
         "--ledger".to_owned(),
-        py_join(root, l7r_records::ledger::folder::DIR),
+        py_join(root, karo_records::ledger::folder::DIR),
         "--log".to_owned(),
         log,
         "--write".to_owned(),
@@ -179,16 +182,16 @@ pub fn ledger_rows(run: &Run, item: &Value) {
             .find(|(n, _)| n == k)
             .map(|(_, v)| v.clone())
     };
-    let env = l7r_gate_review_ledger::reviews::ledger_passes::Env {
+    let env = karo_gate_review_ledger::reviews::ledger_passes::Env {
         cwd: PathBuf::from(root),
         tree: PathBuf::from(root),
         home: run.home.clone(),
-        cache_off: get("L7R_CACHE_OFF").is_some_and(|v| !v.is_empty() && v != "0"),
-        claims_sheet: get("L7R_CLAIMS_SHEET"),
+        cache_off: get("KARO_CACHE_OFF").is_some_and(|v| !v.is_empty() && v != "0"),
+        claims_sheet: get("KARO_CLAIMS_SHEET"),
         // no batch, feature or tasks of the landing lane: a page session is not run by it
-        lane: l7r_gate_review_ledger::reviews::ledger_passes::Lane::default(),
+        lane: karo_gate_review_ledger::reviews::ledger_passes::Lane::default(),
     };
-    let _ = l7r_gate_review_ledger::reviews::ledger_passes::cli(&args, &env);
+    let _ = karo_gate_review_ledger::reviews::ledger_passes::cli(&args, &env);
 }
 
 // A line written to the run log.
@@ -213,9 +216,9 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
         .output()
         .map_err(|e| format!("{script}: {e}"))?;
     let text = String::from_utf8(got.stdout).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-    Ok(l7r_records::features::splitlines(&text)
+    Ok(karo_records::features::splitlines(&text)
         .iter()
-        .map(|l| l7r_text::py_text::strip(l))
+        .map(|l| karo_text::py_text::strip(l))
         .filter(|l| !l.is_empty())
         .map(str::to_owned)
         .collect())
@@ -369,7 +372,7 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
     } else {
         "check"
     };
-    let make = l7r_base::make::outermost_goal(&run.proc, std::process::id()).unwrap_or_default();
+    let make = karo_base::make::outermost_goal(&run.proc, std::process::id()).unwrap_or_default();
     let root = Path::new(&run.ctx.root);
     let mut row = phase_row(
         "page-session",
@@ -410,7 +413,7 @@ fn late_of(ctx: &Ctx, briefs: &[String], before: Option<&str>) -> Result<Vec<Val
 fn put_off(common: &Path, began_at: f64) -> Option<String> {
     let all = category::standing(common);
     let c = all.iter().find(|c| c.name == category::RESEARCH)?;
-    (l7r_os::iso::parse(&c.utc)? > began_at).then(|| {
+    (karo_os::iso::parse(&c.utc)? > began_at).then(|| {
         format!(
             "research put off since {} ({}): the page at hand is ended, the rest wait for make research-open",
             c.utc, c.reason
@@ -444,7 +447,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     let began_on = head(run);
     // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held
     // THE QUEUE MARKED RUNNING: held to its end, finished or raised, so a hand filing of the tree is refused meanwhile
-    let _held = l7r_maps_shared::page_queue::hold(
+    let _held = karo_maps_shared::page_queue::hold(
         Path::new(ctx.root.trim_end_matches('/')),
         std::process::id(),
         run_log,
@@ -508,7 +511,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             .write_all(format!("{sid} {brief}\n").as_bytes())
             .map_err(|e| format!("{index}: {e}"))?;
         say(&mut log, &format!("started {sid} {}", basename(brief)))?;
-        let began = l7r_event_log::guards::event_log_hooks::began();
+        let began = karo_event_log::guards::event_log_hooks::began();
         let (rc, stop) = run_session(run, &item, &env, &mut log, &asked)?;
         phase_line(run, &item, began, rc);
         say(&mut log, &format!("ended {sid} rc={rc}"))?;
@@ -596,7 +599,7 @@ fn opening(line: &str) -> String {
 #[must_use]
 pub fn end_gate(exe: &Path, root: &str) -> PathBuf {
     if is_gate(exe) {
-        return l7r_os::kept_build::launcher(Path::new(root));
+        return karo_os::kept_build::launcher(Path::new(root));
     }
     exe.to_path_buf()
 }
@@ -624,7 +627,7 @@ fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
 // as unfiled (`trees::filed`), so the runner started a further session in each tree a session had just finished and filed (2026-12-24).
 // A tree with no such rows, or a commit refused, is left as it stands and says nothing.
 fn rows_committed(run: &Run) {
-    const ROWS: &str = l7r_records::ledger::folder::DIR;
+    const ROWS: &str = karo_records::ledger::folder::DIR;
     const SAID: &str = "page-session: the queue's check passes on the review ledger";
     let git = |args: &[&str]| {
         let mut cmd = Command::new("git");
@@ -659,7 +662,7 @@ fn filed(run: &Run, log: &mut File) -> Result<Option<String>, String> {
 const WHY_CHARS: usize = 200;
 
 // The gate run with `args` in the tree and its words, both streams, on one `<label> rc=<code>` line, and whether it ended 0. It is
-// asked for the tools' build that stands now (`L7R_GATE_TOOLS`), never the one the runner's own start named (`L7R_GATE_FRESH`). `end` carries `L7R_PAGE_QUEUE_END`,
+// asked for the tools' build that stands now (`KARO_GATE_TOOLS`), never the one the runner's own start named (`KARO_GATE_FRESH`). `end` carries `L7R_PAGE_QUEUE_END`,
 // the runner's pid, so that `land --file-own`, which refuses a hand filing while the queue's mark stands, lets the queue's own through.
 fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool) {
     let mut cmd = Command::new(&run.gate);
@@ -667,14 +670,14 @@ fn gate_line(run: &Run, args: &[&str], label: &str, end: bool) -> (String, bool)
         .current_dir(&run.ctx.root)
         .env_clear()
         .envs(run.environ.iter().map(|(k, v)| (k, v)))
-        .env_remove("L7R_GATE_FRESH")
-        .env("L7R_GATE_TOOLS", "1")
+        .env_remove("KARO_GATE_FRESH")
+        .env("KARO_GATE_TOOLS", "1")
         .stdin(Stdio::null());
-    l7r_os::kept_build::serve(&mut cmd, Path::new(&run.ctx.root));
+    karo_os::kept_build::serve(&mut cmd, Path::new(&run.ctx.root));
     if end {
         // the queue's own filing, let through its mark
         cmd.env(
-            l7r_maps_shared::page_queue::END_VAR,
+            karo_maps_shared::page_queue::END_VAR,
             std::process::id().to_string(),
         );
     }

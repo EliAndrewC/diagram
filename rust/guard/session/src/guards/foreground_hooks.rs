@@ -4,7 +4,7 @@
 //
 // - A call that runs a target of [`SLOW`] starts with `run_in_background`, its `timeout` dropped: in the background a `timeout` is how
 //   long the call may live, so a kept one would stop the run it was meant to wait for.
-// - Any other foreground call has its `timeout` lowered to the cap, the knob `coordinator-foreground-s` (`l7r_lane_facts::knobs`), an unset
+// - Any other foreground call has its `timeout` lowered to the cap, the knob `coordinator-foreground-s` (`karo_lane_facts::knobs`), an unset
 //   one (the harness's own 120 s) with it. Past its timeout Claude Code moves a call to the background, still running, and wakes the
 //   session at its end; it does not kill it. A `timeout` at or under the cap stands.
 //
@@ -25,11 +25,11 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::guards::coordinator_hooks::{common_of, coordinating};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{notice_once, Answer, Event, Guard};
-use l7r_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_base::state::field;
+use karo_hooks::protocol::{notice_once, Answer, Event, Guard};
+use karo_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
+use karo_os::log;
+use karo_os::session::Session;
 
 mod filing;
 mod kept;
@@ -47,7 +47,7 @@ pub const GUARD: Guard = Guard {
 pub(crate) const SLOW: [&str; 4] = ["file-staged", "task-add", "prioritize", "wait-for"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = karo_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     judge(event, session, root.as_deref().or(session.clone_dir()))
 }
 
@@ -68,7 +68,7 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
     let Some(clone) = clone.filter(|c| coordinating(&event.input, c)) else {
         return Vec::new();
     };
-    let (common, now) = (common_of(clone), l7r_os::iso::now() as i64);
+    let (common, now) = (common_of(clone), karo_os::iso::now() as i64);
     if event.name == "PostToolUse" {
         kept::moved(&common, &event.input, now);
         return Vec::new();
@@ -92,7 +92,7 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
         return answers;
     }
     let path = field(&event.input, "transcript_path");
-    if why.is_none() && !(l7r_base::wait::background(input) && kept::job(cmd)) {
+    if why.is_none() && !(karo_base::wait::background(input) && kept::job(cmd)) {
         return match kept::again(&common, path, cmd, now) {
             Some(text) => refused("second-wake", text),
             None => timed(event, input, clone, &fire),
@@ -121,10 +121,10 @@ fn timed(
 ) -> Vec<Answer> {
     let cmd = field(input, "command");
     let record = |rule: &str| fire("rewrote", &shown(cmd), rule);
-    if l7r_base::wait::background(input) {
+    if karo_base::wait::background(input) {
         return Vec::new();
     }
-    let slow = l7r_base::make::invoked(cmd)
+    let slow = karo_base::make::invoked(cmd)
         .into_iter()
         .find(|t| SLOW.contains(&t.as_str()));
     if let Some(target) = slow {
@@ -148,7 +148,7 @@ fn timed(
     let mut answers = vec![Answer::Rewrite(ti)];
     let text = notice(cap);
     // said once until the cap changes or a compaction forgets it: the harness says each move itself
-    let said = l7r_base::once::file(&common, &event.input);
+    let said = karo_base::once::file(&common, &event.input);
     answers.extend(notice_once(
         said.as_deref(),
         "foreground",

@@ -28,7 +28,7 @@ fn stepped(w: &World, meanwhile: &dyn Fn(usize)) -> usize {
             m.bad.clear();
         }
         // the stand-in writes the event log anew at each red, where a real one keeps the snapshot's line too
-        let log = w.common.join("l7r-events/_unassigned.jsonl");
+        let log = w.common.join("karo-events/_unassigned.jsonl");
         let before = std::fs::read_to_string(&log).unwrap_or_default();
         let code = m.run(tree, target, attempt);
         if code != 0 {
@@ -207,7 +207,7 @@ fn a_cut_is_carried_to_the_mend_and_past_a_moot_to_the_tip() {
     assert_eq!(past(&[], &c[2]), None);
     let moot = serde_json::json!({"event": "moot", "repair_of": "r7", "moot": "mended by hand"});
     std::fs::write(
-        w.common.join(l7r_text::names::POOL_LOG),
+        w.common.join(karo_text::names::POOL_LOG),
         format!("{moot}\n"),
     )
     .unwrap();
@@ -236,7 +236,7 @@ fn a_cut_is_carried_past_a_moot_of_the_repair_s_own_repair() {
     write(crate::log::path(&w.common), &[eject]);
     let done = serde_json::json!({"event": "done", "commit": c[2], "detail": "main r7", "repair_of": "r7"});
     let moot = serde_json::json!({"event": "moot", "repair_of": "r8", "moot": "mended by hand"});
-    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    let pool = w.common.join(karo_text::names::POOL_LOG);
     let past = || super::super::mended::past(&w.common, &w.root, &[], (&d, &c[3]), &c[1]);
     write(pool.clone(), std::slice::from_ref(&done));
     assert_eq!(past(), None);
@@ -267,7 +267,7 @@ fn a_mend_the_cut_holds_does_not_hide_a_later_one_it_lacks() {
     // r7 still open
     assert_eq!(past(std::slice::from_ref(&first), 3), None);
     let moot = serde_json::json!({"event": "moot", "repair_of": "r7", "moot": "mended on staging"});
-    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    let pool = w.common.join(karo_text::names::POOL_LOG);
     std::fs::write(pool, format!("{moot}\n")).unwrap();
     assert_eq!(past(std::slice::from_ref(&first), 3), Some(c[5].clone()));
     let own = [first, green(3, 4, Some("r7"))];
@@ -297,7 +297,7 @@ fn a_cut_is_not_carried_over_an_open_red_and_goes_on_to_the_last_mend() {
     let past = || super::super::mended::past(&w.common, &w.root, &own, (&d, &c[5]), &c[0]);
     assert_eq!(past(), Some(d.clone()));
     let done = serde_json::json!({"event": "done", "commit": c[3], "detail": "main r7", "repair_of": "r7"});
-    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    let pool = w.common.join(karo_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     assert_eq!(past(), Some(c[4].clone()));
 }
@@ -326,7 +326,7 @@ fn red_unanswered(tag: &str, moved: bool, mend: &str) -> (World, [String; 3]) {
     let red = shas[3].clone();
     let log = crate::log::path(&w.common);
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
-    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let at = karo_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
     let utc = format!("{}Z", at.split('.').next().unwrap());
     let attempt = log.with_file_name("check-1.log");
     std::fs::write(&attempt, "ran rust-test\n").unwrap();
@@ -335,7 +335,7 @@ fn red_unanswered(tag: &str, moved: bool, mend: &str) -> (World, [String; 3]) {
     let ran = serde_json::json!({"utc": utc, "event": "run", "tier": "check", "id": "check-1", "snapshot": red, "code": 2,
         "red": ["rust-test"], "attempt": attempt.to_string_lossy()});
     std::fs::write(&log, format!("{cut}\n{ran}\n")).unwrap();
-    let events = w.common.join("l7r-events");
+    let events = w.common.join("karo-events");
     std::fs::create_dir_all(&events).unwrap();
     let phase = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
         "clone": w.check_tree().to_string_lossy(), "crates": ["crate_b"]});

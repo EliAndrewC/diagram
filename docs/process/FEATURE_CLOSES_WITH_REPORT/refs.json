@@ -504,7 +504,7 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements/results/2026-12-24T06-14-10Z/commands.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",

@@ -73,7 +73,7 @@ pub fn carry<'h>(
 fn picked(tree: &Path, commit: &str) -> Picked {
     let arg = format!("COMMIT={commit}");
     // a make that cannot be started is a carry that stopped (exit -1), its line written as any other's
-    let (code, out, err) = outcome(l7r_os::spawn::output(&mut in_tree(
+    let (code, out, err) = outcome(karo_os::spawn::output(&mut in_tree(
         tree,
         &["--no-print-directory", "carry", &arg],
         &[],

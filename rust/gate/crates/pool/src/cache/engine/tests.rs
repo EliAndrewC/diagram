@@ -14,13 +14,13 @@ fn a_binary_is_its_build_id_and_any_other_file_its_hash() {
     let me = std::env::current_exe().unwrap();
     let (id, hashed) = identity(&me).unwrap();
     assert!(id.starts_with("gnu:") && id.len() > 20 && hashed == 0);
-    let dir = l7r_os::tempdir::TempDir::new("cache-engine");
+    let dir = karo_os::tempdir::TempDir::new("cache-engine");
     let script = dir.path().join("s");
     std::fs::write(&script, "#!/bin/sh\n").unwrap();
     assert_eq!(
         identity(&script).unwrap(),
         (
-            format!("sha256:{}", l7r_base::sha256::hex(b"#!/bin/sh\n")),
+            format!("sha256:{}", karo_base::sha256::hex(b"#!/bin/sh\n")),
             10
         )
     );
@@ -97,15 +97,15 @@ fn each_live_kind_names_its_engine() {
 // is run from the root with the tree named to it.
 #[test]
 fn the_launcher_names_a_fresh_binary_or_says_why_not() {
-    let dir = l7r_os::tempdir::TempDir::new("cache-launcher");
+    let dir = karo_os::tempdir::TempDir::new("cache-launcher");
     let root = dir.path();
     let gates = root.join("scripts/gates");
     std::fs::create_dir_all(&gates).unwrap();
-    let launcher = gates.join("l7r-gate.sh");
+    let launcher = gates.join("karo-gate.sh");
     // written by `install`, never by this process: a script it wrote itself can fail with "Text file busy" when run
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &launcher,
-        "#!/bin/sh\n[ -n \"$L7R_GATE_STALE_OK\" ] && exit 1\n[ \"$1\" = hamlet ] && { echo 'it failed' >&2; exit 1; }\necho \"/bin/$1-$L7R_GATE_PRINT_FRESH\"\n",
+        "#!/bin/sh\n[ -n \"$KARO_GATE_STALE_OK\" ] && exit 1\n[ \"$1\" = hamlet ] && { echo 'it failed' >&2; exit 1; }\necho \"/bin/$1-$KARO_GATE_PRINT_FRESH\"\n",
     );
     let mut built = Launcher {
         root: root.to_path_buf(),
@@ -131,14 +131,14 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     let project = root.join("project");
     std::fs::create_dir_all(&project).unwrap();
-    l7r_os::testkit::tools_elsewhere(root, &root.join("kept"));
+    karo_os::testkit::tools_elsewhere(root, &root.join("kept"));
     let mut served = Launcher {
         root: project,
         build: true,
     };
     let named = served.binary(Engine::BuildingMaps).unwrap();
     assert_eq!(named, Path::new("/bin/building-maps-1"));
-    l7r_text::env::unset("L7R_GATE_STARTED");
+    karo_text::env::unset("KARO_GATE_STARTED");
     let mut none = Launcher {
         root: root.join("nowhere"),
         build: true,
@@ -152,7 +152,7 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         Path::new("/bin/sh"),
         &[
             "-c".into(),
-            "pwd; echo \"$L7R_GATE_TREE\" >&2; exit 3".into(),
+            "pwd; echo \"$KARO_GATE_TREE\" >&2; exit 3".into(),
         ],
     )
     .unwrap();
@@ -204,12 +204,12 @@ fn the_list_holds_every_source_an_engine_is_built_from() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let tree = tree.canonicalize().unwrap();
     for (engine, at_least) in [("rust/building_maps", 5), ("rust/phases", 1)] {
-        let walk = r#"at=$1; [ -d "$at/scripts/hooks/lib" ] || at=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running
+        let walk = r#"at=$1; [ -d "$at/scripts/hooks/lib" ] || at=${KARO_TOOLS_DIR:-$HOME/.cache/l7r-tools}/running
             . "$at/scripts/hooks/lib/tool-command.sh"; tools_closure "$1" "$2"; tools_outside "$1"
             printf '%s/\n' "${TOOLS_PATHS[@]}"; printf '%s\n' "${TOOLS_OUTSIDE[@]}""#;
         let mut cmd = std::process::Command::new("bash");
         cmd.args(["-c", walk, "walk"]).arg(&tree).arg(engine);
-        let said = String::from_utf8(l7r_os::spawn::output(&mut cmd).unwrap().stdout).unwrap();
+        let said = String::from_utf8(karo_os::spawn::output(&mut cmd).unwrap().stdout).unwrap();
         let own = format!("{}/", tree.display());
         let sources: Vec<&str> = said.lines().filter_map(|l| l.strip_prefix(&own)).collect();
         assert!(sources.len() >= at_least, "{engine}: {said}");

@@ -1,4 +1,4 @@
-// A tree that the project files by a command of its own: `l7r-gate land --file-own`, run in that tree. Which trees these are, by what
+// A tree that the project files by a command of its own: `karo-gate land --file-own`, run in that tree. Which trees these are, by what
 // command each is filed and whether it may be filed now, the project's program `own-tree` says ([`asked`]); a project that lists none has
 // no such tree. The tree's sessions commit their own work, so this files its HEAD and commits nothing, as `make file-staged COMMITTED=1`
 // does ([`super::file_committed`]): steps 3 to 5 of [`super`], the tree left at `staging`'s new tip. Then comes the sync ([`synced`]): a
@@ -10,8 +10,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_project::listed;
+use karo_gate_core::Reply;
+use karo_project::listed;
 use serde_json::Value;
 
 use super::super::branches::{self, short, STAGING};
@@ -38,7 +38,7 @@ pub(super) fn asked(top: &Path) -> Result<Option<Own>, String> {
     let Some(one) = listed::line(top, listed::LANDING, "own-tree")? else {
         return Ok(None);
     };
-    let answer = l7r_os::listed::start(top, &one, "")?;
+    let answer = karo_os::listed::start(top, &one, "")?;
     if answer.code != 0 {
         return Err(one.failed(answer.err.trim()));
     }
@@ -59,7 +59,7 @@ pub(super) fn asked(top: &Path) -> Result<Option<Own>, String> {
     read().ok_or_else(unread).map(Some)
 }
 
-// `l7r-gate land --file-own`, from such a tree: its HEAD filed onto `staging`, nothing committed, the tree synced to the tip.
+// `karo-gate land --file-own`, from such a tree: its HEAD filed onto `staging`, nothing committed, the tree synced to the tip.
 #[must_use]
 pub fn file_own(tree: &Path) -> Reply {
     file_own_at(tree, None)

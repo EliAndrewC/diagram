@@ -22,9 +22,9 @@
 // A stop on a conflict writes one `hand-in-conflict` line on the pool's log ([`stopped`]), so that the
 // conflicts met at the hand-in can be counted against those returned later (`make tier-counts`).
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_queue::builder_queue::policy::completes;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::Found;
+use karo_queue::builder_queue::policy::completes;
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::Applied;
@@ -117,7 +117,7 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
     hand.base = tip;
     hand.carried = true;
     // the carry onto the tip that stands is its own line, `carry`, as the first apply's is `apply`
-    let began = l7r_os::cpu::began();
+    let began = karo_os::cpu::began();
     // the work's sources keep their times across it, so a build of the work stands (`kept_times.rs`)
     let times = kept_times::read_kept(&hand.tree, sha)?;
     let applied = placed(hand);

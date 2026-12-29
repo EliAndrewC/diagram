@@ -1,4 +1,4 @@
-// `make archive-split F=<feature>` (`l7r-gate plan split`): a feature's records cut into parts a session can read. It can be run
+// `make archive-split F=<feature>` (`karo-gate plan split`): a feature's records cut into parts a session can read. It can be run
 // again, and works in this order: the finished plan.md sections (every task ticked) moved to plan-done.md, plan-done.md and
 // tasks-done.md folded into parts (`archive::fold`), and the report cut at its tables' rows (`archive::report`).
 //
@@ -8,7 +8,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::features::archive;
+use karo_records::features::archive;
 
 use super::{fail, said, task};
 
@@ -47,7 +47,7 @@ pub(super) fn split(dir: &Path) -> crate::Reply {
     }
 }
 
-// `make request-split F=` (`l7r-gate plan request-split`): the feature's request.md past the size bar on Markdown files, cut into
+// `make request-split F=` (`karo-gate plan request-split`): the feature's request.md past the size bar on Markdown files, cut into
 // `request/` parts, whole dated sections each, the index left in request.md (`archive::request`).
 pub(super) fn request(dir: &Path) -> crate::Reply {
     let at = dir.join(archive::request::REQUEST);
@@ -80,7 +80,7 @@ pub(super) fn request(dir: &Path) -> crate::Reply {
     }
 }
 
-// `make plan-split F=` (`l7r-gate plan plan-split`): the feature's plan.md past the size bar on Markdown files, rolled over: its
+// `make plan-split F=` (`karo-gate plan plan-split`): the feature's plan.md past the size bar on Markdown files, rolled over: its
 // oldest open task sections and then, where that is not enough, the oldest decisions of its head are moved whole into `plan/` parts
 // and listed where they stood (`archive::plan_parts`). Every reader of the plan reads the parts too.
 pub(super) fn open_plan(dir: &Path) -> crate::Reply {

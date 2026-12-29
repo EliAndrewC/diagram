@@ -22,7 +22,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::splitlines;
+use karo_records::features::splitlines;
 
 use super::Land;
 
@@ -46,7 +46,7 @@ static NEW: LazyLock<[Regex; 2]> = LazyLock::new(|| {
 });
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The files of a tree, and every directory above them.
@@ -219,7 +219,7 @@ impl Land {
 
 // The whole plan of the feature `d`, its rolled-over parts and each open task's own file too.
 pub(super) fn plan_of(d: &Path) -> String {
-    l7r_records::features::archive::plan_parts::full(d)
+    karo_records::features::archive::plan_parts::full(d)
 }
 
 // Why `task` of the feature whose whole plan is `plan` may not land for a file it names that HEAD lacks; '' where it may.

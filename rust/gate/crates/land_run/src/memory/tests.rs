@@ -1,10 +1,10 @@
 // The cohort's workers from the processors and the memory the gate leaves.
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use super::super::tests::fx;
 use super::{cpus_online, py_int, second};
-use l7r_gate_memory::mem_limit::{write, FILE, USED};
+use karo_gate_memory::mem_limit::{write, FILE, USED};
 
 #[test]
 fn the_processors_online_are_counted_from_the_kernel_s_list() {

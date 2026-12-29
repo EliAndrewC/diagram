@@ -39,7 +39,7 @@ use super::{scan, EDIT};
 const PRE: &str = "\"PreToolUse\"";
 
 // The index's first word and version: a file without them is no index of this form, and is rebuilt.
-const MAGIC: &str = "l7r-reversal-index 1";
+const MAGIC: &str = "karo-reversal-index 1";
 
 // GUESS knob: the bytes at each end of what the index covers that it keeps and checks against the log. 4 KiB holds the log's last
 // 10 to 15 lines.
@@ -262,8 +262,8 @@ fn store(idx: &Path, tie: &Tie, rows: &[u8]) {
         return;
     };
     sweep(dir);
-    let _ =
-        std::fs::create_dir_all(dir).and_then(|()| l7r_os::file_swap::put(idx, &encode(tie, rows)));
+    let _ = std::fs::create_dir_all(dir)
+        .and_then(|()| karo_os::file_swap::put(idx, &encode(tie, rows)));
 }
 
 // The `old` digest of each earlier Edit of `path` in the open log at `log`, in the log's order, the same as [`super::replaced`]

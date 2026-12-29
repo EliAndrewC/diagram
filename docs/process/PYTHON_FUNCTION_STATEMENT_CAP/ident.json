@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a Python file is added under l7r/, tests/, scripts/, pool/ or tests/hooks/"
+      "case": "a Python file is added under karo/, tests/, scripts/, pool/ or tests/hooks/"
     }
   ],
   "enforcement": {

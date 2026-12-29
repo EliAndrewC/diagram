@@ -17,7 +17,7 @@ artifact this is proven on before any sweep, with its rebuild time; one for each
 (`make map MAP=<map>`), and widen only once it is clean (`make cohort` for a hamlet cohort, `make rust-test CRATE=rust/building_maps` for the
 pool sheets). The work on that artifact and the work across the pool are two tasks, each with its own verification.]
 
-## Performance bookends (REQUIRED for any diagram-generator change; `docs/process/performance-checklist.md`)
+## Performance bookends (REQUIRED for any karo-generator change; `docs/process/performance-checklist.md`)
 
 A change made for speed may move maps - ALWAYS (the GM, 2026-10-18: *"anytime we are trying to make things faster, it's
 always okay for maps to change, so long as the changes don't violate our research findings"*). It is held to the rules and the research

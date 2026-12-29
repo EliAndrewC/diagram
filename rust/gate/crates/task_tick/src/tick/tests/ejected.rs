@@ -10,13 +10,13 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let done = |sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
     };
     std::fs::write(&pool, done(a)).unwrap();
     let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    karo_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -37,7 +37,7 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     three.push_str(&done(c));
     std::fs::write(&pool, &three).unwrap();
     let bare = serde_json::json!({"batch": "check-2", "change": c, "why": "red"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-28T01:00:00Z", "eject", &bare).unwrap();
+    karo_lane::lane_log::write::append(&common, "2026-11-28T01:00:00Z", "eject", &bare).unwrap();
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     // r3 answered moot does not answer the newer ejection, which names no repair
@@ -64,13 +64,13 @@ fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let b = "bbbbbbbbbb2222222222222222222222222222222";
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let done = |detail: &str, sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
     };
     std::fs::write(&pool, done("9001 T03", a)).unwrap();
     let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    karo_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     assert_eq!(tick(&ask(&root, &d, "T03", "n"), true, false).code, 2);
     std::fs::write(&pool, done("9001 T03", a) + &done("462 T621,9001:T03", b)).unwrap();
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
@@ -85,12 +85,12 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
     let moot = "{\"event\": \"moot\", \"repair_of\": \"r3\", \"moot\": \"its code is on main\"}\n";
     std::fs::write(&pool, done + moot).unwrap();
     let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    karo_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
@@ -105,14 +105,14 @@ fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
     let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     let hand_in = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
     let repaired = |sha: &str| {
         format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"repair_of\": \"r75\", \"base\": \"staged\"}}\n")
     };
     let eject =
         serde_json::json!({"batch": "lane-40", "change": a, "repair": "r75", "why": "revert"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-30T10:11:51Z", "eject", &eject).unwrap();
+    karo_lane::lane_log::write::append(&common, "2026-11-30T10:11:51Z", "eject", &eject).unwrap();
     // the repair's done line names a commit main does not hold: still refused
     let off = "cccccccccc3333333333333333333333333333333";
     std::fs::write(&pool, hand_in.clone() + &repaired(off)).unwrap();

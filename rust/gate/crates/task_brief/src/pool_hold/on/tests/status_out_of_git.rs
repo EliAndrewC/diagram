@@ -1,11 +1,11 @@
 // SC-009 (feature 498): a claim, a hold, a release and a change of the order write nothing that git keeps, for a feature's task and for
 // a standalone one. HEAD is compared beside the status: a command that commits what it writes leaves the status clean.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
 
 use crate::told::layout_world;
 use crate::world::env;
@@ -34,7 +34,7 @@ fn a_claim_a_hold_a_release_and_a_new_order_leave_git_as_it_was() {
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2: filed"]);
-    l7r_gate_task_tree::world::develops(&root);
+    karo_gate_task_tree::world::develops(&root);
     let before = kept(&root);
     for (task, feature) in [("T01", "9001"), ("S2", "standalone")] {
         let name = format!("{feature} {task}");

@@ -42,7 +42,7 @@ Everything measured is built from a few units, each read by code named in the re
 - **A turn**. The word is used three ways, and a figure must say which:
   - In the task time breakdown, a **model turn** is the gap from an actor's event-log line to its next tool call, booked by the tool
     that call is (`task_time/book.rs`'s module doc). It is the model's own time, thinking and writing the call.
-  - In `l7r-gate measure turn-time`, a **turn** is an assistant reply that follows a tool result, timed from the tool result to the
+  - In `karo-gate measure turn-time`, a **turn** is an assistant reply that follows a tool result, timed from the tool result to the
     reply, with its context (the input tokens it read: cached, cache-written and fresh) and its output tokens
     (`rust/gate/crates/measure_session/src/measure/turn_time.rs`).
   - In the task time breakdown's turns and tokens table, the **turns** of a task are its **model calls**: its transcripts' distinct
@@ -79,7 +79,7 @@ So blocking is a **dependency**: work blocks a task when that task's next step w
 parallel time in every report and checklist (RN-243)"). Each figure is one of three - the work waits on it, it runs beside the work,
 or that was not measured - the rows go by the blocking minutes, and the kinds are never added. The list of the reports, each figure
 with its kind, is `rust/gate/crates/core/src/measure/time_kind.rs`; each prints its own row above its figures, and a new subcommand
-of `l7r-gate measure` that is in neither of its two lists fails that crate's test.
+of `karo-gate measure` that is in neither of its two lists fails that crate's test.
 
 **The two definitions rejected** (the same section): a session's own idle waits summed (it booked a headless page session's turns as
 blocking, 949 minutes, half the working time, and could exceed the clock); and the project's wall clock with nothing working anywhere
@@ -97,7 +97,7 @@ session knows it:
 
 - a `Blocks: <feature> T<n>`, `Blocks: T<n>` or `Blocks: none` line in a dispatch's prompt or a page session's brief (parsed by
   `task_time/book/clue.rs`; a bare `T<n>` is read under the work's own feature);
-- an `L7R_BLOCKS=<feature>:T<n>` (or `none`) variable on a make command, which the event-log writer records as the line's `blocks`
+- an `KARO_BLOCKS=<feature>:T<n>` (or `none`) variable on a make command, which the event-log writer records as the line's `blocks`
   field (`rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs`).
 
 Where none is given, stated **defaults** decide, each a GUESS held to the GM's "it doesn't have to be 100% exact" (`book.rs`): a main

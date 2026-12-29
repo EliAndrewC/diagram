@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::TASK_CAP;
+use karo_records::features::TASK_CAP;
 
 use super::closed::{elsewhere, refusal as closed, NONE_NAMED};
 use super::id::count;

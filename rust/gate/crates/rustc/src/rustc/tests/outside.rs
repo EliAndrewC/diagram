@@ -41,7 +41,7 @@ fn a_crate_added_builds_each_crate_and_runs_no_test_of_one_whose_binary_stands()
     files(&root, "\"a\"", &[ONE, &newer]);
     assert_eq!(runs(), 4);
     // a crate whose tests read the lock reads every entry
-    let reads = "[package]\n[package.metadata.l7r]\nreads = [\"rust/Cargo.lock\"]\n";
+    let reads = "[package]\n[package.metadata.karo]\nreads = [\"rust/Cargo.lock\"]\n";
     std::fs::write(root.join("rust/a/Cargo.toml"), reads).unwrap();
     assert_eq!(runs(), 5);
     files(&root, "\"a\"", &[ONE, &newer, TWO]);

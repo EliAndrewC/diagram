@@ -18,7 +18,7 @@ fn red() -> Ran {
 }
 
 fn failed_dir(root: &Path) -> PathBuf {
-    root.join(".git/l7r-events/rust-failed")
+    root.join(".git/karo-events/rust-failed")
 }
 
 // The one record in `dir`, its path and text.

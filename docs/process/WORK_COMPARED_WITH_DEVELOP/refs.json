@@ -641,7 +641,7 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/results/2026-12-25T05-29-19Z/commands.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

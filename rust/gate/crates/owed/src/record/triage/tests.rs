@@ -6,7 +6,7 @@ use super::{bundle, cli, default_out, pending, record, refusal, touched, triage_
 use crate::record::modals;
 use crate::record::owed::{merge_base, store, write_answer};
 use crate::record::testkit::{held as fixture, DRAWING, PAGE, WELL};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -14,13 +14,13 @@ fn args(list: &[&str]) -> Vec<String> {
 
 // The fixture with its pop-ups repeating the page's words, committed as the base, so an edit of those words owes them a triage under
 // the echo rule.
-fn echoing(tag: &str) -> l7r_gate_core::checks::TempDir {
+fn echoing(tag: &str) -> karo_gate_core::checks::TempDir {
     let root = fixture(tag);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard, a short way apart.\n\nIt is deep, as an unmarked claim of the page says.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(&root, "map-data/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: Both kinds, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim of the page stands here.</p>\n");
-    let base = l7r_gate_core::ci::fixtures::commit_all(&root, "echoing");
-    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    let base = karo_gate_core::ci::fixtures::commit_all(&root, "echoing");
+    karo_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     root
 }
 
@@ -114,7 +114,7 @@ fn a_moved_pop_up_owes_only_a_triage_and_a_broken_touched_record_is_refused() {
     std::fs::create_dir_all(&s).unwrap();
     std::fs::write(s.join("modal-triage-touched.json"), "{bad").unwrap();
     assert!(touched(&s).is_err());
-    let under = l7r_gate_core::record::bundle::default_root().join("modal-triage-");
+    let under = karo_gate_core::record::bundle::default_root().join("modal-triage-");
     assert!(default_out(&root)
         .to_string_lossy()
         .starts_with(&*under.to_string_lossy()));
@@ -223,8 +223,8 @@ fn a_missing_page_keeps_no_blob_and_a_bare_bundle_owes_nothing() {
 fn the_edges_of_a_bundle() {
     let root = echoing("triage-edges");
     put(&root, crate::record::testkit::WELL, "Name: Well\nAbout: A well in the yard, a short way apart.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html, research/questions/0095-other.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    let head = l7r_gate_core::ci::fixtures::commit_all(&root, "two entry pages");
-    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &head]);
+    let head = karo_gate_core::ci::fixtures::commit_all(&root, "two entry pages");
+    karo_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &head]);
     moved_pages(&root);
     let s = store(&root);
     write_answer(
@@ -393,18 +393,18 @@ fn a_move_with_no_pointer_owes_no_triage_and_the_session_is_told() {
     assert!(said.contains("no agent is owed"));
     assert!(units_of(&root, "hamlet/well").is_empty());
     let replay = |commit: &str| cli(&args(&["--root", &r, "replay", "--landing", commit])).stdout;
-    let moved = l7r_gate_core::ci::fixtures::commit_all(&root, "a move");
+    let moved = karo_gate_core::ci::fixtures::commit_all(&root, "a move");
     let told = replay(&moved);
     assert!(told.contains(&format!("hamlet/well\tcleared\t{PAGE}")));
-    l7r_gate_core::ci::fixtures::git(&root, &["rm", "-q", &other]);
+    karo_gate_core::ci::fixtures::git(&root, &["rm", "-q", &other]);
     put(
         &root,
         PAGE,
         &format!("{left}<p>An unmarked claim of the page stands here.</p>\n"),
     );
-    l7r_gate_core::ci::fixtures::commit_all(&root, "moved back");
+    karo_gate_core::ci::fixtures::commit_all(&root, "moved back");
     put(&root, PAGE, left);
-    let deleted = l7r_gate_core::ci::fixtures::commit_all(&root, "deleted");
+    let deleted = karo_gate_core::ci::fixtures::commit_all(&root, "deleted");
     let told = replay(&deleted);
     assert!(told.contains(&format!("hamlet/well\tfires\t{PAGE}")));
 }
@@ -414,7 +414,7 @@ fn a_move_with_no_pointer_owes_no_triage_and_the_session_is_told() {
 fn a_landing_replays_through_the_filter() {
     let root = echoing("triage-replay");
     moved_pages(&root);
-    let landing = l7r_gate_core::ci::fixtures::commit_all(&root, "a landing");
+    let landing = karo_gate_core::ci::fixtures::commit_all(&root, "a landing");
     let r = root.to_string_lossy().into_owned();
     let out = cli(&args(&["--root", &r, "replay", "--landing", &landing])).stdout;
     assert!(out.contains(
@@ -423,7 +423,7 @@ fn a_landing_replays_through_the_filter() {
     assert!(out.contains("choice/bamboo--both\tfires\t"));
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart, they say.<sup class=\"fn\" data-note=\"k\"></sup><sup class=\"fn\" data-note=\"z\"></sup> Changed.</p>\n<p>Something else entirely, new here.</p>\n");
     let quiet =
-        l7r_gate_core::ci::fixtures::commit_all(&root, "a marker and a block no pop-up repeats");
+        karo_gate_core::ci::fixtures::commit_all(&root, "a marker and a block no pop-up repeats");
     let out = cli(&args(&["--root", &r, "replay", "--landing", &quiet])).stdout;
     assert!(out.contains("hamlet/well\tcleared\tresearch/questions/0094-trade.html\t\n"));
     assert!(matches!(
@@ -435,13 +435,13 @@ fn a_landing_replays_through_the_filter() {
 // The shape of a real split: a page split to a new one with its pointer - a marked block moved verbatim, a block moved with a small
 // edit, a block moved with a gloss inserted. `hamlet/well` cites the moved key and repeats only unchanged words; `bamboo--both`
 // repeats the glossed sentence's neighbors.
-fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
+fn split_like_t184(tag: &str) -> karo_gate_core::checks::TempDir {
     let root = fixture(tag);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard. It is lined with cedar planks.\nGuesses: - a guess\nSources: k2\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(&root, "map-data/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: The first wells were dug here.\nEntry: research/questions/0094-trade.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>The well was dug of stone by the elders.<sup class=\"fn\" data-note=\"k2\"></sup></p>\n<p>The yard well was lined with cedar planks long ago.</p>\n<p>The first wells were dug of whatever stone lay near.</p>\n");
-    let base = l7r_gate_core::ci::fixtures::commit_all(&root, "before the split");
-    l7r_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
+    let base = karo_gate_core::ci::fixtures::commit_all(&root, "before the split");
+    karo_gate_core::ci::fixtures::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>Its account is now at <a class=\"moved\" href=\"0331-where.html\">Where</a>.</p>\n");
     put(&root, SPLIT_TO, "<h2 id=\"w\">Where</h2>\n<p>The well was dug of stone by the elders.<sup class=\"fn\" data-note=\"k2\"></sup></p>\n<p>The yard well was lined with cedar planks in old times.</p>\n<p>The first wells (ido) were dug of whatever stone lay near.</p>\n");
     root
@@ -467,7 +467,7 @@ fn a_split_like_t184_s_owes_only_the_pop_up_repeating_changed_words() {
 #[test]
 fn a_landing_s_replay_follows_a_split_s_pointers() {
     let root = split_like_t184("triage-t184-replay");
-    let landing = l7r_gate_core::ci::fixtures::commit_all(&root, "the split");
+    let landing = karo_gate_core::ci::fixtures::commit_all(&root, "the split");
     let r = root.to_string_lossy().into_owned();
     let out = cli(&args(&["--root", &r, "replay", "--landing", &landing])).stdout;
     let bamboo = format!(

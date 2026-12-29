@@ -214,7 +214,7 @@ fn names_task(t: &str) -> bool {
 pub fn line(log: &[Value], run: &str, w: &Words, count: &Count, now: f64) -> Result<Value, String> {
     let known = known(log, run);
     let why = w.why.as_deref().unwrap_or("").trim();
-    if !l7r_base::escape::enough(why) {
+    if !karo_base::escape::enough(why) {
         return Err("slow-run: WHY= says what was found, two words or more".to_owned());
     }
     let mut line = json!({"utc": stamp(now), "t": now, "flag": run, "why": why});
@@ -260,7 +260,7 @@ pub fn line(log: &[Value], run: &str, w: &Words, count: &Count, now: f64) -> Res
                 "slow-run: TASK={t} is no task's id (S1628, F530.T12)"
             ))
         }
-        None if l7r_base::escape::enough(owed) => line["no_task"] = json!(owed),
+        None if karo_base::escape::enough(owed) => line["no_task"] = json!(owed),
         None => {
             return Err(
                 "slow-run: TASK=<the task that mends it>, or NO_TASK=\"<why none is owed>\""

@@ -10,7 +10,7 @@ use super::*;
 const NOW: &str = "2027-01-01T00:00:00Z";
 
 // A repository's tree with three notes, one decision, one list and one tool.
-fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
+fn world(name: &str) -> karo_os::tempdir::Held<std::path::PathBuf> {
     let d = dir(name);
     let row = |n: usize| {
         format!("{{\"id\": \"RN-00{n}\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\"}}\n")
@@ -155,7 +155,7 @@ fn a_line_cut_short_is_passed_over_and_the_next_stands_on_its_own() {
     let d = world("marks-torn");
     put(
         &d,
-        ".git/l7r-note-marks/marks.jsonl",
+        ".git/karo-note-marks/marks.jsonl",
         "[1]\n{\"note\": \"RN-0",
     );
     assert_eq!(
@@ -180,12 +180,12 @@ fn a_line_cut_short_is_passed_over_and_the_next_stands_on_its_own() {
 fn a_store_that_cannot_be_written_or_locked_says_so() {
     let d = world("marks-shut");
     let waits = "--note|RN-001|--state|waits|--on|reviewer|--by|a";
-    std::fs::create_dir_all(d.join(".git/l7r-note-marks/marks.jsonl")).unwrap();
+    std::fs::create_dir_all(d.join(".git/karo-note-marks/marks.jsonl")).unwrap();
     assert!(mark(&d, waits)
         .stderr
         .contains("marks.jsonl cannot be written"));
     let e = world("marks-shut-dir");
-    put(&e, ".git/l7r-note-marks", "a file");
+    put(&e, ".git/karo-note-marks", "a file");
     assert!(mark(&e, waits)
         .stderr
         .contains("marks.jsonl cannot be written"));
@@ -564,7 +564,7 @@ fn a_ruling_counts_for_the_mark_it_judged_and_a_note_shows_its_history() {
         format!("{{\"kind\": \"ruling\", \"note\": \"RN-001\", \"ruling\": \"{said}\", \"by\": \"note-mark-check\", \"utc\": \"2026-12-25T21:00:00Z\", \"mark\": \"2026-12-25T20:{minute:02}:00Z\"}}\n")
     };
     let all = line("RN-001", 1, FULL) + &ruling(1, "MISSED") + &line("RN-001", 2, FULL);
-    let put_store = |t: &str| put(&d, ".git/l7r-note-marks/marks.jsonl", t);
+    let put_store = |t: &str| put(&d, ".git/karo-note-marks/marks.jsonl", t);
     put_store(&all);
     assert!(marks(&d, "")
         .stdout

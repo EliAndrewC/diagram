@@ -6,12 +6,12 @@ use super::{answer, cli, fresh, reads, relpath, shim, stamp, trace_file};
 
 // Git is answered from memory: no git process is started.
 fn git(root: &Path, args: &[&str]) {
-    let done = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
+    let done = karo_os::testkit::git::run(&root.to_string_lossy(), args);
     assert!(done.ok(), "{args:?}");
 }
 
-fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
-    let base = l7r_os::tempdir::TempDir::new(&format!("guard-trace-{tag}"));
+fn world(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
+    let base = karo_os::tempdir::TempDir::new(&format!("guard-trace-{tag}"));
     let (root, gitdir) = (base.join("repo"), base.join("gitdir"));
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q"]);
@@ -21,7 +21,7 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
 
 fn script(at: &Path, body: &str) -> String {
     // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run
-    l7r_os::testkit::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
+    karo_os::testkit::write_executable(at, &format!("#!/bin/bash\n{body}\n"));
     at.to_string_lossy().into_owned()
 }
 
@@ -151,7 +151,7 @@ fn a_read_is_named_as_the_repository_names_it() {
     let (base, root, _) = world("names");
     let log = base.join("reads");
     let at = root.display();
-    std::fs::write(&log, format!("g\tc-file\t{at}/scripts/__pycache__/m.cpython-314.pyc\ng\tc-file\t{at}/.git/l7r-cache/x\ng\tc-file\t{at}/.git/hooks-test/y\ng\tc-dir\t{at}/.git\ng\tc-dir\t{at}\ng\tc-other\t{at}/z\nnot-a-record\ng\tc-file\t{at}/q/../n.sh\n")).unwrap();
+    std::fs::write(&log, format!("g\tc-file\t{at}/scripts/__pycache__/m.cpython-314.pyc\ng\tc-file\t{at}/.git/karo-cache/x\ng\tc-file\t{at}/.git/hooks-test/y\ng\tc-dir\t{at}/.git\ng\tc-dir\t{at}\ng\tc-other\t{at}/z\nnot-a-record\ng\tc-file\t{at}/q/../n.sh\n")).unwrap();
     let (files, dirs) = reads(&log, &root).unwrap();
     assert_eq!(
         files.into_iter().collect::<Vec<_>>(),
@@ -195,7 +195,7 @@ fn a_trace_by_another_recorder_is_not_believed() {
     stamp(&root, &gitdir, "g", "k1", 6, &log, &root);
     let guards = names(&["g"]);
     assert_eq!(fresh(&root, &gitdir, &root, &guards), [at("g", "k1")]);
-    let source = root.join("tests/tooling/_deps_site/l7r_file_log.c");
+    let source = root.join("tests/tooling/_deps_site/karo_file_log.c");
     std::fs::create_dir_all(source.parent().unwrap()).unwrap();
     std::fs::write(&source, "int x;\n").unwrap();
     assert!(fresh(&root, &gitdir, &root, &guards).is_empty());
@@ -209,7 +209,7 @@ fn the_recorder_is_built_once_per_version_of_its_source() {
         "for a in \"$@\"; do [ \"$prev\" = -o ] && echo so > \"$a\"; prev=$a; done",
     );
     assert_eq!(shim(&root, &gitdir, &compiler), "", "no source");
-    let source = root.join("tests/tooling/_deps_site/l7r_file_log.c");
+    let source = root.join("tests/tooling/_deps_site/karo_file_log.c");
     std::fs::create_dir_all(source.parent().unwrap()).unwrap();
     std::fs::write(&source, "int x;\n").unwrap();
     let broken = script(&base.join("broken"), "exit 1");

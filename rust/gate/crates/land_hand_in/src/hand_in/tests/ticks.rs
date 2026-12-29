@@ -1,7 +1,7 @@
 // Each hand-in commits its own tick, the move of its task's own file to the closed ones. Two hand-ins of one feature racing for
 // `staging`'s tip so tick a file each: the loser's commit, carried onto the winner's, leaves both ticked and the third open.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, task_text};
+use karo_gate_core::ci::fixtures::{git, put, task_file, task_text};
 
 use super::{clear, filed, handed, handed_out, landed, DONE, HOME};
 
@@ -29,9 +29,9 @@ fn two_hand_ins_racing_for_staging_each_tick_their_own_task() {
     assert!(said.stdout.contains("after a lost swap"), "{}", said.stdout);
     let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
     assert_eq!(tip, git(&root, &["rev-parse", DONE]));
-    let all = l7r_records::features::tasks::all_text_at(&root, &tip, "9001");
+    let all = karo_records::features::tasks::all_text_at(&root, &tip, "9001");
     for task in ["T01", "T02"] {
-        assert!(l7r_records::features::tasks::archived(&all, task), "{all}");
+        assert!(karo_records::features::tasks::archived(&all, task), "{all}");
     }
     assert!(all.contains("- [ ] T03 "), "{all}");
 }
@@ -49,17 +49,17 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     let msg = "9001 T01: the work\n\nBuilt here: T02 - built in full by this hand-in (make builder-done ALSO=)";
     let common = root.join(".git");
     let list = ["9001 T01", "9001 T02", "9001 T03"].map(str::to_owned);
-    l7r_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
+    karo_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
     super::at_head(&tree);
     landed(&super::run(&args, &tree, (msg, "", ""), &clear));
     // and both leave the priority, whose first places are for open tasks
-    assert_eq!(l7r_lane::pool_hold::first::names(&common), ["9001 T03"]);
-    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
+    assert_eq!(karo_lane::pool_hold::first::names(&common), ["9001 T03"]);
+    let all = karo_records::features::tasks::all_text_at(&root, DONE, "9001");
     for task in ["T01", "T02"] {
-        assert!(l7r_records::features::tasks::archived(&all, task), "{all}");
+        assert!(karo_records::features::tasks::archived(&all, task), "{all}");
     }
     assert!(
-        !l7r_records::features::tasks::archived(&all, "T03"),
+        !karo_records::features::tasks::archived(&all, "T03"),
         "{all}"
     );
 }
@@ -86,8 +86,11 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     ] {
         assert!(names.lines().any(|l| l == path), "{path}: {names}");
     }
-    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
-    assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
+    let all = karo_records::features::tasks::all_text_at(&root, DONE, "9001");
+    assert!(
+        karo_records::features::tasks::archived(&all, "T01"),
+        "{all}"
+    );
 }
 
 // In the open folder, that feature goes to the closed ones in the same commit; one that cannot move commits nothing.
@@ -157,12 +160,12 @@ fn section(tree: &std::path::Path, clear: bool) {
         "### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
     task_text(tree, HOME, "T01", own);
     put(tree, &format!("{HOME}/plan.md"), "# Plan\n");
-    let plan = l7r_records::features::archive::plan_parts::full(&tree.join(HOME));
-    let text = l7r_os::plan_text::task_sections(&plan)["T01"].clone();
-    let sha = l7r_base::sha256::hex(text.as_bytes());
+    let plan = karo_records::features::archive::plan_parts::full(&tree.join(HOME));
+    let text = karo_os::plan_text::task_sections(&plan)["T01"].clone();
+    let sha = karo_base::sha256::hex(text.as_bytes());
     let verdict = if clear { "CLEAR" } else { "BLOCKED" };
     let review = serde_json::json!({"tasks": {"T01": {"verdict": verdict, "section_sha256": sha}}});
-    l7r_records::features::testkit::review(&tree.join(HOME), review.to_string());
+    karo_records::features::testkit::review(&tree.join(HOME), review.to_string());
 }
 
 // T01's tree, its section as [`section`] writes it and its brief of `kind`.
@@ -172,7 +175,7 @@ fn host(
     kind: &str,
 ) -> (super::TempDir, std::path::PathBuf, std::path::PathBuf) {
     let (dir, root, tree) = super::pool(tag);
-    l7r_gate_core::ci::fixtures::tasks_done(&root, HOME, &["T03 three"]);
+    karo_gate_core::ci::fixtures::tasks_done(&root, HOME, &["T03 three"]);
     let open = ["T01 one", "T02 two", "T04 four"];
     filed(&root, "the tasks", &open, &[]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
@@ -203,14 +206,14 @@ fn a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_wa
     // one whole hand-in: what the section names is ticked in its commit and said there
     let (_dir, root, tree) = host("hand-in-section", true, "fix");
     landed(&super::handed_saying(&tree, &clear, msg));
-    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
-    let ticked = l7r_records::features::tasks::archived(&all, "T02");
+    let all = karo_records::features::tasks::all_text_at(&root, DONE, "9001");
+    let ticked = karo_records::features::tasks::archived(&all, "T02");
     let body = git(&root, &["log", "-1", "--format=%B", DONE]);
     assert!(ticked && body.contains(line), "{body}");
     // T03, ticked already, is named by no line
     assert_eq!(body.matches("Built here:").count(), 1, "{body}");
     // one ALSO= names too is named once, in ALSO's words
-    let also = l7r_gate_task_brief::builder_done::also(msg, "T02").unwrap();
+    let also = karo_gate_task_brief::builder_done::also(msg, "T02").unwrap();
     let (ticked, body) = built_here("hand-in-section-also", true, "fix", &also);
     assert!(ticked && !body.contains(line), "{body}");
     assert_eq!(body.matches("Built here:").count(), 1, "{body}");
@@ -231,9 +234,9 @@ fn a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_wa
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_standalone_hand_in_adds_what_its_own_section_names() {
-    use l7r_gate_task_brief::builder_done::{found, Words};
+    use karo_gate_task_brief::builder_done::{found, Words};
     let (_dir, root, tree) = super::pool("hand-in-section-standalone");
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: tree.clone(),
         feature: "standalone".to_owned(),
         tasks: vec!["S1".to_owned()],
@@ -249,16 +252,16 @@ fn a_standalone_hand_in_adds_what_its_own_section_names() {
     write("S2", "none\n");
     let asked = |own: &str| {
         write("S1", own);
-        let plan = l7r_records::features::task_view::with_sections(
+        let plan = karo_records::features::task_view::with_sections(
             String::new(),
-            &l7r_records::features::task_view::of_dir(&home),
+            &karo_records::features::task_view::of_dir(&home),
             true,
         );
-        let text = l7r_os::plan_text::task_sections(&plan)["S1"].clone();
-        let sha = l7r_base::sha256::hex(text.as_bytes());
+        let text = karo_os::plan_text::task_sections(&plan)["S1"].clone();
+        let sha = karo_base::sha256::hex(text.as_bytes());
         let review =
             serde_json::json!({"tasks": {"S1": {"verdict": "CLEAR", "section_sha256": sha}}});
-        l7r_records::features::testkit::review(&home, review.to_string());
+        karo_records::features::testkit::review(&home, review.to_string());
         let args = ["S1".to_owned(), "standalone".to_owned()];
         let words = Words {
             msg: "S1: the work",

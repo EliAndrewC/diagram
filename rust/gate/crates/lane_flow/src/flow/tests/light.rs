@@ -1,16 +1,16 @@
 // A light task listed beside a full Rust set is the runner's next pick, in a light tree made for it, and is held back by the light count
 // alone; at a light count of 0 the full Rust set ends the walk. These cases ask the runner's pick alone, no outcome of git's, so they
-// stand on the described repository (`l7r_gate_task_tree::told`), which a test beside it holds to git.
+// stand on the described repository (`karo_gate_task_tree::told`), which a test beside it holds to git.
 
 use std::path::PathBuf;
 
-use l7r_queue::builder_queue::Verdict;
-use l7r_text::builder_pool::{self, Tree};
+use karo_queue::builder_queue::Verdict;
+use karo_text::builder_pool::{self, Tree};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::{self, Told};
-use l7r_lane::tiers;
-use l7r_lane_facts::knobs;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::{self, Told};
+use karo_lane::tiers;
+use karo_lane_facts::knobs;
 
 use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD};
 
@@ -23,11 +23,11 @@ pub(super) struct World {
 
 pub(super) fn world(tag: &str, more: &[&str]) -> World {
     let (told, coordinator) = told::layout_world(tag);
-    let common = l7r_text::layout::common_dir(&coordinator).unwrap();
+    let common = karo_text::layout::common_dir(&coordinator).unwrap();
     let root = common.parent().unwrap().to_path_buf();
     put(&coordinator, &format!("{SPEC}/tasks.md"), TASKS_MD);
-    l7r_gate_core::ci::fixtures::tasks(&coordinator, SPEC, &TASKS);
-    l7r_gate_core::ci::fixtures::tasks(&coordinator, SPEC, more);
+    karo_gate_core::ci::fixtures::tasks(&coordinator, SPEC, &TASKS);
+    karo_gate_core::ci::fixtures::tasks(&coordinator, SPEC, more);
     put(&coordinator, &format!("{SPEC}/plan.md"), PLAN);
     put(&coordinator, &format!("{SPEC}/spec.md"), SPEC_MD);
     git(&coordinator, &["add", "-A"]);
@@ -43,7 +43,7 @@ pub(super) fn world(tag: &str, more: &[&str]) -> World {
     let clone = knobs::clone_of(&common);
     // one Rust builder's place, which T01 holds
     tiers::set(&clone, tiers::BUILDER_COUNT, "1", by).unwrap();
-    let tree = root.join(l7r_text::layout::WORKTREES).join("t01");
+    let tree = root.join(karo_text::layout::WORKTREES).join("t01");
     let at = tree.to_string_lossy().into_owned();
     git(
         &coordinator,
@@ -75,16 +75,16 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
     );
     let names = [("900 T08".to_owned(), None), ("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     // 900 T01 holds the pool's one Rust tree
     let picked = |lights: usize| {
         let v =
-            l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, lights, false)?;
+            karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, lights, false)?;
         let Verdict::Idle(i) = v else { return None };
         Some((i.pick.tasks, i.tree))
     };
     assert_eq!(picked(0), None);
-    let light = |n: &str| w.root.join(l7r_text::layout::WORKTREES).join(n);
+    let light = |n: &str| w.root.join(karo_text::layout::WORKTREES).join(n);
     assert_eq!(picked(2), Some((vec!["T09".to_owned()], light("light1"))));
     // two light builders at work: its own count, not the Rust one, holds it back
     let mut trees = builder_pool::read_all(&w.common);
@@ -106,15 +106,15 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     let w = world("flow-light-back", &["T09 [kind: docs/tooling] a guide"]);
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     let picked =
-        || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
+        || match karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
             Some(Verdict::Idle(i)) => Some((i.pick.tasks, builder_pool::is_light(&i.tree))),
             _ => None,
         };
     assert_eq!(picked(), Some((vec!["T09".to_owned()], true)));
     let line = "{\"event\": \"light-back\", \"feature\": \"900\", \"tasks\": [\"T09\"], \"commit\": \"x\", \"ref\": \"y\"}\n";
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, was + line).unwrap();
     // 900 T01 holds the pool's one Rust tree: nothing to offer until it is freed
@@ -136,19 +136,19 @@ fn a_light_task_turned_back_and_then_moved_is_not_offered_to_a_light_builder() {
         "flow-light-back-moved",
         &["T09 [kind: docs/tooling] a guide"],
     );
-    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    let clone = karo_lane_facts::knobs::clone_of(&w.common);
     let map = "900 T08\t900 T09\t2026-12-25\n";
-    l7r_gate_core::ci::fixtures::put(&clone, "specs/task-map.tsv", map);
+    karo_gate_core::ci::fixtures::put(&clone, "specs/task-map.tsv", map);
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     let offered = || {
-        let said = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false);
+        let said = karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false);
         matches!(said, Some(Verdict::Idle(_)))
     };
     assert!(offered());
     let line = "{\"event\": \"light-back\", \"feature\": \"900\", \"tasks\": [\"T08\"], \"commit\": \"x\", \"ref\": \"y\"}\n";
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::write(&log, was + line).unwrap();
     // 900 T01 holds the pool's one Rust tree, so nothing is offered
@@ -161,8 +161,8 @@ fn a_light_task_turned_back_and_then_moved_is_not_offered_to_a_light_builder() {
 #[test]
 fn a_deletion_ejected_is_counted_with_the_reason_it_gave() {
     use super::STAGING;
-    use l7r_gate_core::ci::fixtures::{git, put};
-    use l7r_gate_land_carry::eject_revert::{eject, Ejection, DELETION_RED};
+    use karo_gate_core::ci::fixtures::{git, put};
+    use karo_gate_land_carry::eject_revert::{eject, Ejection, DELETION_RED};
 
     let w = super::World::new("flow-light-deletion");
     let lane = w.lane();
@@ -196,8 +196,8 @@ fn a_deletion_ejected_is_counted_with_the_reason_it_gave() {
         };
         eject(&lane, "2026-12-25T19:00:00Z", &e).unwrap();
     }
-    let log = w.common.join("l7r-lane/lane.jsonl");
-    let reds = l7r_lane::lane_log::lines_with(&log, &[DELETION_RED]);
+    let log = w.common.join("karo-lane/lane.jsonl");
+    let reds = karo_lane::lane_log::lines_with(&log, &[DELETION_RED]);
     assert_eq!(reds.len(), 1, "{reds:?}");
     assert_eq!(reds[0]["change"], deletion.as_str());
     assert_eq!(reds[0]["said"], said);
@@ -218,7 +218,7 @@ fn a_light_builder_s_step_for_the_runner_gives_its_task_to_the_rust_builders() {
     let w = world("flow-light-step", &["T09 [kind: docs/tooling] a guide"]);
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     let mut trees = builder_pool::read_all(&w.common);
     for t in trees.iter_mut().filter(|t| t.tasks == ["T01"]) {
         t.feature.clear();
@@ -226,12 +226,12 @@ fn a_light_builder_s_step_for_the_runner_gives_its_task_to_the_rust_builders() {
     }
     builder_pool::write(&w.common, &trees).unwrap();
     let light =
-        || match l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
+        || match karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &|_| false, 2, false) {
             Some(Verdict::Idle(i)) => Some(builder_pool::is_light(&i.tree)),
             _ => None,
         };
     assert_eq!(light(), Some(true));
-    let report = w.common.join("l7r-reports/900-T09.md");
+    let report = w.common.join("karo-reports/900-T09.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     // its light tree held for it, as its brief left it
     let tree = w.root.join(".worktrees/light1");
@@ -253,10 +253,10 @@ fn a_light_builder_s_step_for_the_runner_gives_its_task_to_the_rust_builders() {
     std::fs::write(&report, said).unwrap();
     let mv = serde_json::json!({"move": DISPATCHED, "task": "900 T09", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/9.log", "marker": "run-900-T09", "builder": tree, "report": report});
     crate::log::append(&w.common, "2026-12-19T18:00:00Z", crate::moves::MOVE, &mv).unwrap();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let proc = w.root.join("no-proc");
     assert_eq!(ended(&w.common, &|_| None, &now, &proc).len(), 2);
-    assert!(!l7r_lane::lane_wake::owes(&w.common));
+    assert!(!karo_lane::lane_wake::owes(&w.common));
     let freed = builder_pool::read_all(&w.common);
     assert!(freed.iter().any(|t| t.tree == tree && t.free()));
     assert_eq!(light(), Some(false));
@@ -276,11 +276,11 @@ fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
     );
     let names = ["900 T08", "900 T09", "900 T10"].map(|n| (n.to_owned(), None));
     let run = ("the run", "2026-12-20T08:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
     let briefed = |back: &[String]| {
-        let held = |p: &l7r_queue::handout::Pick| crate::dispatch::run::holds(back, p);
-        let v = l7r_gate_lane_dispatch::offer::free_verdict_at(&w.common, &held, 2, false);
-        let run = l7r_lane::pool_hold::run::read(&w.common).unwrap();
+        let held = |p: &karo_queue::handout::Pick| crate::dispatch::run::holds(back, p);
+        let v = karo_gate_lane_dispatch::offer::free_verdict_at(&w.common, &held, 2, false);
+        let run = karo_lane::pool_hold::run::read(&w.common).unwrap();
         crate::dispatch::run::of_verdict(v, &run)
     };
     let brief = |t: &str, ok: &str| {

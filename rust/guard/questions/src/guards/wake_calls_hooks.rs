@@ -5,7 +5,7 @@
 // PROCESS: TOOL_CALLS_BATCHED.wake_count_logged
 //
 // WHO: the coordinating session alone - a payload with no `agent_id`, in no session that the lane's runner started and in no
-// child session (`l7r_lane_facts::agent::headless_here`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
+// child session (`karo_lane_facts::agent::headless_here`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
 // whose builder pool holds a tree that is not the coordinator's own entry, as `coordinator_hooks` tells it. Everyone else passes
 // before the transcript is read.
 //
@@ -19,7 +19,7 @@
 //
 // THE GM'S MID-TURN MESSAGE. A message that the GM types while a turn runs reaches the session beside a tool result (a
 // `queued_command` attachment, origin human), and can wait minutes for a line in reply. Where the walk over the wake meets such a
-// message, `PreToolUse` says so on the next call, once a message (its time in the session's said-once record, `l7r_base::once`), and
+// message, `PreToolUse` says so on the next call, once a message (its time in the session's said-once record, `karo_base::once`), and
 // quotes it: acknowledge it in one line before the next call if no line has. Text that came after the message does not silence
 // the notice, because a hook cannot tell a line that acknowledges the message from a progress line.
 //
@@ -37,12 +37,12 @@ use serde_json::{Map, Value};
 
 use crate::guards::escalation_hooks::backward;
 use crate::guards::escalation_hooks::promise::boundary;
-use l7r_base::state::field;
-use l7r_event_log::guards::event_log_hooks::append_row_with;
-use l7r_hooks::protocol::{notice_once, Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout::common_git_dir;
+use karo_base::state::field;
+use karo_event_log::guards::event_log_hooks::append_row_with;
+use karo_hooks::protocol::{notice_once, Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout::common_git_dir;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -159,18 +159,18 @@ pub(crate) fn read(path: &str) -> Wake {
 // Whether this is the coordinating session in `clone` (the module's doc).
 fn coordinator(event: &Event, clone: Option<&Path>) -> bool {
     field(&event.input, "agent_id").is_empty()
-        && !l7r_lane_facts::agent::headless_here()
+        && !karo_lane_facts::agent::headless_here()
         && clone.is_some_and(|c| {
-            l7r_text::builder_pool::read_all(&common_git_dir(c))
+            karo_text::builder_pool::read_all(&common_git_dir(c))
                 .iter()
                 .any(|t| !t.coordinator())
         })
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let root = karo_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
-    judge(event, session, clone, &l7r_text::env::opt)
+    judge(event, session, clone, &karo_text::env::opt)
 }
 
 // How many characters of the GM's message the notice quotes, enough to tell which message it is: a GUESS.
@@ -248,7 +248,7 @@ pub(crate) fn judge(
         }
     }
     let w = read(path);
-    let said = l7r_base::once::file(&common_git_dir(clone), &event.input);
+    let said = karo_base::once::file(&common_git_dir(clone), &event.input);
     // PROCESS: GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told
     // PROCESS: GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar
     if w.heard.is_empty() {

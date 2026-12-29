@@ -6,8 +6,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_gate_core::blobs;
-use l7r_gate_reviews::reviews::clone_lock;
+use karo_gate_core::blobs;
+use karo_gate_reviews::reviews::clone_lock;
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::must;

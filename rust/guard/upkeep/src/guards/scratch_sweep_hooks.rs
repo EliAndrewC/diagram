@@ -21,9 +21,9 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::{json, Value};
 
-use l7r_hooks::protocol::{Answer, Event, Guard, Reply};
-use l7r_os::log;
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event, Guard, Reply};
+use karo_os::log;
+use karo_os::session::Session;
 
 pub(crate) mod disk;
 pub(crate) mod sweep;
@@ -48,9 +48,9 @@ pub(crate) struct Config {
     pub projects: PathBuf,
     // The cargo target cache (`~/.cache/l7r-cargo-target`): one build directory a tree that builds, named for the tree.
     pub cargo: PathBuf,
-    // Where the session clones are (`/diagram/.clones`): a clone's build directory is never removed whole.
+    // Where the session clones are (`/karo/.clones`): a clone's build directory is never removed whole.
     pub clones: PathBuf,
-    // The mirror (`/diagram`), whose build directory holds the guard hook's kept binary, never removed whole.
+    // The mirror (`/karo`), whose build directory holds the guard hook's kept binary, never removed whole.
     pub mirror: PathBuf,
     // Claude Code's registry of running sessions (`~/.claude/sessions`), read so a live session's scratch is never swept.
     pub sessions: PathBuf,
@@ -70,14 +70,14 @@ pub(crate) struct Config {
     pub proc: PathBuf,
     pub exe: PathBuf,
     pub off: bool,
-    // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`L7R_DISK_FLOOR_GB`).
+    // The free space the gate, the landing and the closing checks ask of the cache's disk, in bytes (`KARO_DISK_FLOOR_GB`).
     pub floor: u64,
-    // Idle longer than this and `make cache-clean` takes a loose file, a shell or, past the budget, a profile (`L7R_CACHE_IDLE_HOURS`).
+    // Idle longer than this and `make cache-clean` takes a loose file, a shell or, past the budget, a profile (`KARO_CACHE_IDLE_HOURS`).
     pub cache_age: Duration,
     // Unwritten this long before its profile's last build and a crate's incremental directory in a live profile is stale
-    // (`L7R_CACHE_STALE_HOURS`, `sweep/prune.rs`).
+    // (`KARO_CACHE_STALE_HOURS`, `sweep/prune.rs`).
     pub stale: Duration,
-    // Past this many bytes in all, the cache's share takes live trees' idle profiles and then old variants (`L7R_CACHE_BUDGET_GB`).
+    // Past this many bytes in all, the cache's share takes live trees' idle profiles and then old variants (`KARO_CACHE_BUDGET_GB`).
     pub budget: u64,
     // Where a builder's scratch and a `mktemp -d` land (`/tmp`, `SCRATCH_SWEEP_TMP`), and how long one sits idle before it goes
     // (`SCRATCH_SWEEP_TMP_HOURS`), and a task output (`SCRATCH_SWEEP_OUTPUT_HOURS`).
@@ -87,14 +87,14 @@ pub(crate) struct Config {
     // How long a review snapshot sits idle before the sweep takes it, unless it carries the verdict of a unit some tree still owes
     // (`SCRATCH_SWEEP_SNAPSHOT_DAYS`).
     pub snapshot_age: Duration,
-    // The gate asked which review units every tree owes: `SCRATCH_SWEEP_GATE`, else the kept one, `good/l7r-gate` in the shared tools'
-    // directory (`L7R_TOOLS_DIR`, else `~/.cache/l7r-tools`). Never one a tree built: builders' trees make none any more, and one an
+    // The gate asked which review units every tree owes: `SCRATCH_SWEEP_GATE`, else the kept one, `good/karo-gate` in the shared tools'
+    // directory (`KARO_TOOLS_DIR`, else `~/.cache/l7r-tools`). Never one a tree built: builders' trees make none any more, and one an
     // old build left there answers by the rules of its day.
     // PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
     pub gate: PathBuf,
     // This process's uid: only its own `/tmp` entries are judged.
     pub uid: u32,
-    // Below this share of the disk free, a prompt starts the cache's eviction (`L7R_DISK_FREE_PCT`), as a fraction.
+    // Below this share of the disk free, a prompt starts the cache's eviction (`KARO_DISK_FREE_PCT`), as a fraction.
     pub free_at: f64,
     // The disk's size and free bytes where a test or a suite sets them (`SCRATCH_SWEEP_DF="<size> <free>"`); else `df` is asked.
     pub space: Option<(u64, u64)>,
@@ -132,11 +132,11 @@ impl Config {
                 .filter(|n: &f64| n.is_finite() && *n >= 0.0)
                 .unwrap_or(default)
         };
-        let floor_gb = knob("L7R_DISK_FLOOR_GB", disk::FLOOR_GB);
-        let cache_hours = knob("L7R_CACHE_IDLE_HOURS", disk::IDLE_HOURS);
+        let floor_gb = knob("KARO_DISK_FLOOR_GB", disk::FLOOR_GB);
+        let cache_hours = knob("KARO_CACHE_IDLE_HOURS", disk::IDLE_HOURS);
         // the main checkout alone: its own trees in the develop branch layout, `<mirror>/.worktrees`, are asked of the layout
         // resolver where a sweep reads them
-        let mirror = set("SCRATCH_SWEEP_MIRROR").map_or_else(|| base("/diagram"), PathBuf::from);
+        let mirror = set("SCRATCH_SWEEP_MIRROR").map_or_else(|| base("/karo"), PathBuf::from);
         Self {
             root: set("SCRATCH_SWEEP_ROOT")
                 .map_or_else(|| base(&format!("/tmp/claude-{uid}")), PathBuf::from),
@@ -145,7 +145,7 @@ impl Config {
             cargo: set("SCRATCH_SWEEP_CARGO")
                 .map_or_else(|| home.join(".cache/l7r-cargo-target"), PathBuf::from),
             clones: set("SCRATCH_SWEEP_CLONES").map_or_else(
-                || base("/diagram").join(l7r_text::layout::CLONES),
+                || base("/karo").join(karo_text::layout::CLONES),
                 PathBuf::from,
             ),
             mirror,
@@ -161,7 +161,7 @@ impl Config {
             // a hook suite's stand-in process table, so that a build running elsewhere on the machine holds no fixture's cleanup
             proc: set("SCRATCH_SWEEP_PROC").map_or_else(|| PathBuf::from("/proc"), PathBuf::from),
             exe: std::env::current_exe().unwrap_or_default(),
-            off: set("L7R_SELF_CHECK").is_some(),
+            off: set("KARO_SELF_CHECK").is_some(),
             // whole bytes of a gigabyte (10^9, df's and the refusal's unit); the float's cast saturates and the knob is finite
             #[expect(
                 clippy::cast_possible_truncation,
@@ -171,14 +171,14 @@ impl Config {
             floor: (floor_gb * 1e9) as u64,
             cache_age: Duration::from_secs_f64(cache_hours * 3600.0),
             stale: Duration::from_secs_f64(
-                knob("L7R_CACHE_STALE_HOURS", disk::STALE_HOURS) * 3600.0,
+                knob("KARO_CACHE_STALE_HOURS", disk::STALE_HOURS) * 3600.0,
             ),
             #[expect(
                 clippy::cast_possible_truncation,
                 clippy::cast_sign_loss,
                 reason = "a finite, non-negative knob"
             )]
-            budget: (knob("L7R_CACHE_BUDGET_GB", disk::BUDGET_GB) * 1e9) as u64,
+            budget: (knob("KARO_CACHE_BUDGET_GB", disk::BUDGET_GB) * 1e9) as u64,
             tmp: set("SCRATCH_SWEEP_TMP").map_or_else(|| base("/tmp"), PathBuf::from),
             tmp_age: Duration::from_secs_f64(
                 knob("SCRATCH_SWEEP_TMP_HOURS", disk::TMP_HOURS) * 3600.0,
@@ -191,14 +191,14 @@ impl Config {
             ),
             gate: set("SCRATCH_SWEEP_GATE").map_or_else(
                 || {
-                    let tools = set("L7R_TOOLS_DIR")
+                    let tools = set("KARO_TOOLS_DIR")
                         .map_or_else(|| home.join(".cache/l7r-tools"), PathBuf::from);
-                    l7r_os::kept_build::link(&tools).join("l7r-gate")
+                    karo_os::kept_build::link(&tools).join("karo-gate")
                 },
                 PathBuf::from,
             ),
             uid,
-            free_at: knob("L7R_DISK_FREE_PCT", disk::FREE_PCT) / 100.0,
+            free_at: knob("KARO_DISK_FREE_PCT", disk::FREE_PCT) / 100.0,
             space: set("SCRATCH_SWEEP_DF").and_then(|v| {
                 let (a, b) = v.split_once(' ')?;
                 Some((a.trim().parse().ok()?, b.trim().parse().ok()?))
@@ -243,13 +243,13 @@ impl Config {
     // [`Config::outside`], those whose drive is there.
     pub(crate) fn outside_there(&self) -> Vec<Self> {
         let mut all = self.outside();
-        all.retain(|o| l7r_lane_facts::builds_outside::there(&o.cargo).is_ok());
+        all.retain(|o| karo_lane_facts::builds_outside::there(&o.cargo).is_ok());
         all
     }
 
-    // The configuration from the environment, through `l7r_text::env`, so that a test reads its own.
+    // The configuration from the environment, through `karo_text::env`, so that a test reads its own.
     fn read() -> Self {
-        Self::from_env(&l7r_text::env::opt, uid())
+        Self::from_env(&karo_text::env::opt, uid())
     }
 
     fn stamp(&self) -> PathBuf {
@@ -440,7 +440,7 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         ),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | hourly [act] | replaced <target> | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
+            stderr: "usage: karo-guard --scratch-sweep run | now | dry | floor | cache | cache-dry | evict | evict-dry | hourly [act] | replaced <target> | dead | dead-dry | audit | trees | landed <feature> <task-starts.jsonl> <task>... [--keep <session id>]\n"
                 .to_owned(),
             code: 2,
         },
@@ -475,7 +475,7 @@ fn locked_by<T>(c: &Config, work: impl FnOnce() -> T) -> Option<T> {
 
 // [`locked_by`] with the lock waited for `wait` seconds at most.
 fn locked_within<T>(c: &Config, wait: f64, work: impl FnOnce() -> T) -> Option<T> {
-    let _lock = l7r_os::tool::flock_within(&c.state.join("lock"), wait).ok()??;
+    let _lock = karo_os::tool::flock_within(&c.state.join("lock"), wait).ok()??;
     Some(work())
 }
 

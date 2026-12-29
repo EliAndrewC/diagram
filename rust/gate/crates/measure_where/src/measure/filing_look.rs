@@ -5,8 +5,8 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_lane_facts::knobs;
-use l7r_text::py_text::{is_feature_task, is_standalone};
+use karo_lane_facts::knobs;
+use karo_text::py_text::{is_feature_task, is_standalone};
 use serde_json::Value;
 
 // One line of JSON a look, the oldest first; `base` is the commit it read up to.

@@ -1,8 +1,8 @@
 // A feature the last hand-in could not close is said on the lane's owed line.
 
-use l7r_gate_core::ci::fixtures::{git, held_repo, put};
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::{lane_dir, LANE_LOG};
+use karo_gate_core::ci::fixtures::{git, held_repo, put};
+use karo_os::tempdir::TempDir;
+use karo_text::names::{lane_dir, LANE_LOG};
 
 use super::*;
 
@@ -23,13 +23,13 @@ fn a_feature_left_with_no_task_and_not_closed_is_found() {
     );
     put(&dir, "specs/open/features/9004-w/report.md", "# r\n");
     for name in ["9001-x", "9003-z", "9004-w"] {
-        l7r_gate_core::ci::fixtures::tasks_done(
+        karo_gate_core::ci::fixtures::tasks_done(
             &dir,
             &format!("specs/open/features/{name}"),
             &["T1 a"],
         );
     }
-    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/9002-y", &["T1 a"]);
+    karo_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/9002-y", &["T1 a"]);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);
     let done = ["9001", "9001", "9002", "9003", "9004", "9009"].map(|f| pair(f, "T1"));

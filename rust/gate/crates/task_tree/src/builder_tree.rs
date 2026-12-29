@@ -1,5 +1,5 @@
-// `l7r-gate builder-tree`, the builder pool: a builder's worktree comes from a standing pool and goes back to it with its build cache, so
-// the next builder starts warm. The registry, and why a tree's name does not make it a member: `l7r_text::builder_pool`.
+// `karo-gate builder-tree`, the builder pool: a builder's worktree comes from a standing pool and goes back to it with its build cache, so
+// the next builder starts warm. The registry, and why a tree's name does not make it a member: `karo_text::builder_pool`.
 //
 // - `take <tasks> <feature>` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to its start
 //   (`start.rs`) and marked held, its path on stdout. With none free, one more is made (`cold.rs`) up to the cap; at the cap, who holds
@@ -28,7 +28,7 @@
 //   migration's rollback (`make layout-restore STEP=trees`). The tool itself drops the free, clean trees past the cap (`shed.rs`).
 // - `adopt <tree> [<tasks> <feature>]` (`make builder-tree-adopt`): a worktree made outside the pool joins it under its own name, its
 //   cache as warm as it was.
-// - The lane's tree, `.worktrees/land` (`L7R_LANE_TREE` names another), is adopted by the same command with no task, under the reserved
+// - The lane's tree, `.worktrees/land` (`KARO_LANE_TREE` names another), is adopted by the same command with no task, under the reserved
 //   holder `lane` (`builder_pool::LANE`): it is never free, so no handout takes it; it holds no feature, so no landing frees it; and it
 //   is outside the cap, which counts builders' trees. `lane`, which the runner calls at each batch's start, brings it to `origin/main`
 //   whatever it holds, since nobody's work lives there. With none adopted that is refused, the adoption named: a tree made there would
@@ -46,23 +46,23 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-use l7r_gate_core::Reply;
-use l7r_lane_facts::builds_outside::{self, Share};
-use l7r_queue::builder_queue::light;
-use l7r_records::features::marks;
-use l7r_text::builder_pool::{self, Tree};
-use l7r_text::layout::Layout;
+use karo_gate_core::Reply;
+use karo_lane_facts::builds_outside::{self, Share};
+use karo_queue::builder_queue::light;
+use karo_records::features::marks;
+use karo_text::builder_pool::{self, Tree};
+use karo_text::layout::Layout;
 use serde_json::json;
 
-pub use l7r_gate_task_base::place::feature_key;
+pub use karo_gate_task_base::place::feature_key;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause | left-out <tasks|feature> <feature> [<exported feature>]\n";
+const USAGE: &str = "usage: karo-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | close-out <feature> <task> | close-out-free <feature> <task> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>] | check-develop [<commit>] | file-head | layout check [trees|cutover|park] | pause | unpause | left-out <tasks|feature> <feature> [<exported feature>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator` are the landing lane's, the correctness tier's and the coordinator's reserved holders (feature 461 D1, D20; 463 D3): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
-const LOG: &str = l7r_text::names::POOL_LOG;
-// The lane's tree's role, as the resolver knows it (`l7r_text::layout::Layout::role_tree`).
+const LOG: &str = karo_text::names::POOL_LOG;
+// The lane's tree's role, as the resolver knows it (`karo_text::layout::Layout::role_tree`).
 pub(crate) const LAND: &str = "land";
 // `take`'s word for an integrate repair's handout and for a brief that is no repair: a done commit's apply that stops in conflict is left
 // in the tree, its paths unmerged, for the builder to resolve. Without it such an apply refuses the handout, the tree put back.
@@ -121,9 +121,9 @@ impl From<std::io::Error> for NoPool {
     }
 }
 
-// The common directory and the top of the tree `cwd` is in, git's start retried (`l7r_os::spawn`), or why there are none.
+// The common directory and the top of the tree `cwd` is in, git's start retried (`karo_os::spawn`), or why there are none.
 pub fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
-    let at = l7r_gate_core::spawn::output(&mut marks::places_ask(cwd))?;
+    let at = karo_gate_core::spawn::output(&mut marks::places_ask(cwd))?;
     marks::places_of(&at).ok_or(NoPool::NotARepo)
 }
 
@@ -223,19 +223,19 @@ fn some(paths: &[String]) -> String {
 // no feature never reads as landed.
 fn landed(p: &Pool, tree: &Tree) -> bool {
     // every directory of its number, open or closed
-    let dirs = l7r_records::features::feature_dirs(&p.clone.join("specs"));
+    let dirs = karo_records::features::feature_dirs(&p.clone.join("specs"));
     let text: String = dirs
         .iter()
         .filter(|d| {
             d.file_name().is_some_and(|n| {
-                l7r_records::features::lookup::same_number(&n.to_string_lossy(), &tree.feature)
+                karo_records::features::lookup::same_number(&n.to_string_lossy(), &tree.feature)
             })
         })
         .flat_map(|d| {
             [
                 // the whole open tasks, lines and files
-                l7r_records::features::tasks::open_text(d).unwrap_or_default(),
-                l7r_records::features::tasks::done_text(d).unwrap_or_default(),
+                karo_records::features::tasks::open_text(d).unwrap_or_default(),
+                karo_records::features::tasks::done_text(d).unwrap_or_default(),
             ]
         })
         .collect::<Vec<_>>()
@@ -253,14 +253,14 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
 
 // The tree's own git directory: where the tree keeps the commit it was last handed out at. It is read from the
 // tree's `.git` where that settles it, since one hand-in asks it a dozen times over; else git names it, its start retried
-// (`l7r_os::spawn`). A git that did not start, failed or named no absolute path is an error, never an empty path:
+// (`karo_os::spawn`). A git that did not start, failed or named no absolute path is an error, never an empty path:
 // an empty one would put those files, and the wipe of the message store, in the process's working directory.
 //
 // # Errors
 //
 // What git said, or why it did not start, with the tree named.
 pub fn tree_git_dir(tree: &Path) -> Result<PathBuf, String> {
-    if let Some(dir) = l7r_text::layout::settled_git_dir(tree) {
+    if let Some(dir) = karo_text::layout::settled_git_dir(tree) {
         return Ok(dir);
     }
     let asked = crate::unstarted(
@@ -344,7 +344,7 @@ fn reserved(tasks: &[String]) -> bool {
     })
 }
 
-// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name in the directory the resolver's own `land` tree stands in - else that
+// Where the lane's tree is: `KARO_LANE_TREE` - a path, or a name in the directory the resolver's own `land` tree stands in - else that
 // tree.
 fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     let land = p.layout.role_tree(LAND);
@@ -364,9 +364,9 @@ fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
 // Whether the builders' trees of `trees` that stand in the cap reach it. A repair's, one held idle and one left by work outside the
 // designated set are not counted: a tree more is made beside the last, whose work stays in it.
 fn at_count(p: &Pool, trees: &[Tree], env: &Env) -> bool {
-    let theirs = l7r_queue::builder_queue::repairs::runner_held(&p.common, trees);
-    let idle = l7r_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
-    let left = l7r_queue::handout::idle::outside::trees(&p.common, &env.proc);
+    let theirs = karo_queue::builder_queue::repairs::runner_held(&p.common, trees);
+    let idle = karo_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
+    let left = karo_queue::handout::idle::outside::trees(&p.common, &env.proc);
     let uncounted = |t: &&Tree| {
         !t.light()
             && !theirs.contains(t)
@@ -472,7 +472,7 @@ fn starting(
         return Err(refused(RESERVED.to_owned()));
     }
     let start = start_of(p, at, tasks, feature, env)?;
-    if !env.discard.is_empty() && !l7r_base::escape::enough(&env.discard) {
+    if !env.discard.is_empty() && !karo_base::escape::enough(&env.discard) {
         return Err(refused("builder-tree: DISCARD needs a reason of two words or more: it throws away a free tree's uncommitted work\n".to_owned()));
     }
     Ok(start)

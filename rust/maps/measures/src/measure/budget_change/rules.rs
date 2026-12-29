@@ -2,16 +2,16 @@
 // words when not (`accept_stage` the sizes accepted at, or those words), and an error where a file or the table does not read as it
 // should.
 
-use l7r_gate_core::spec_dir::resolve;
+use karo_gate_core::spec_dir::resolve;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_records::features::rulings;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::py_str;
+use karo_records::features::rulings;
+use karo_text::py_text::strip;
+use karo_text::pyjson::py_str;
 
 use super::super::work_budget_bundle::{loads, num};
 use super::{
@@ -164,7 +164,7 @@ fn ruled_by(
         alternatives.join("|")
     ));
     for home in homes {
-        for line in l7r_records::features::splitlines(&rulings::text(home)) {
+        for line in karo_records::features::splitlines(&rulings::text(home)) {
             let Ok(r) = loads(line) else {
                 continue;
             };
@@ -205,7 +205,7 @@ fn today_at_40(root: &Path, phase: &str) -> Option<f64> {
 // The items under the derivation's `MISSED` section - its `- ` lines up to the next heading - or none when it has none.
 pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
     let text = match std::fs::read_to_string(resolve(root, derivation)) {
-        Ok(t) => l7r_gate_core::record::repo::universal(&t),
+        Ok(t) => karo_gate_core::record::repo::universal(&t),
         Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
             return Err("UnicodeDecodeError: the derivation".to_owned())
         }
@@ -215,7 +215,7 @@ pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
         return Ok(vec![]);
     };
     let body = after.split_once("\n## ").map_or(after, |(b, _)| b);
-    Ok(l7r_records::features::splitlines(body)
+    Ok(karo_records::features::splitlines(body)
         .into_iter()
         .filter_map(|ln| {
             ln.strip_prefix("- ")
@@ -533,7 +533,7 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
         let bytes = std::fs::read(resolve(root, derivation)).unwrap_or_default();
         entry.insert(
             "derivation_sha".to_owned(),
-            json!(l7r_base::sha256::hex(&bytes)),
+            json!(karo_base::sha256::hex(&bytes)),
         );
         // its recorded work-budget verdicts
         let dir = resolve(root, derivation);

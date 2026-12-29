@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::super::{hold, launched, refusal, restore, snapshot};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 const HOME: &str = "specs/open/standalone-tasks";
 const HEADER: &str = "---\nid: S7\ntitle: the well\ntype: Hook\n---\n\n";

@@ -4,19 +4,19 @@
 // lost with the disk; while work flows to main nothing is pushed. After each swap of either ref ([`super::branches::advance`], the
 // one function that moves them) [`after_swap`] asks [`due`] whether the branch has stood ahead of `origin/main` (as last fetched:
 // nothing here fetches) past a bound: the oldest commit of `origin/main..<branch>` is [`STAGE_BACKUP_S`] old, or the range holds more
-// than [`STAGE_BACKUP_COMMITS`] commits. Past it, `l7r-gate backup-push <branch>` is started as a detached child (`setsid`, its
+// than [`STAGE_BACKUP_COMMITS`] commits. Past it, `karo-gate backup-push <branch>` is started as a detached child (`setsid`, its
 // streams null, in the clone's main tree, [`lasting`]) and the swap returns at once, so no hand-in and no tier waits on the network.
 //
-// The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory, never main's push lock
+// The child ([`push`]) takes `karo-lane/backup-push.lock` of the git common directory, never main's push lock
 // (`.worktrees/.sync.lock`). A child that finds it held past [`LOCK_WAIT_S`] exits, and a later swap asks again. Under the lock it
 // asks [`due`] again and runs `git push origin <sha>:refs/heads/<branch>`, never forced, so origin refuses anything but a
-// fast-forward. It keeps the push's time and commit in `l7r-lane/backup-push.json` and writes one `backup-push` line on the lane's
+// fast-forward. It keeps the push's time and commit in `karo-lane/backup-push.json` and writes one `backup-push` line on the lane's
 // log (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the line of the push's output that names its cause,
 // [`cause_line`]). The next push of that branch, after a failed one too, comes only after another bound's worth: [`STAGE_BACKUP_S`]
 // since this one, or more than [`STAGE_BACKUP_COMMITS`] commits added since its commit. The entry is cleared once `origin/main` holds
 // the branch; origin's copy is left standing, an ancestor of main.
 //
-// The push's credential: an https `origin` is pushed with the project's token (`l7r-gate github-token`, the secrets file's
+// The push's credential: an https `origin` is pushed with the project's token (`karo-gate github-token`, the secrets file's
 // `[github] codebuild_pat`), handed to git through `scripts/git-askpass-token.sh` and the environment, never on a command line, and
 // with the `github-credentials` file of the tree's git directory, or else of the clone's, as a credential store. The container's own
 // credential helper is not enough: it reads only the tree's own git directory, so a push from a tree without the file there fails.
@@ -27,10 +27,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
-use l7r_gate_core::program::{answering, is_gate, LAND};
-use l7r_gate_core::Reply;
-use l7r_lane::lane_log::write;
-use l7r_text::names::LANE_DIR;
+use karo_gate_core::program::{answering, is_gate, LAND};
+use karo_gate_core::Reply;
+use karo_lane::lane_log::write;
+use karo_text::names::LANE_DIR;
 use serde_json::{json, Map, Value};
 
 use super::branches::{tip, MAIN};
@@ -55,7 +55,7 @@ pub const LOCK: &str = "backup-push.lock";
 // and then takes it pushes nothing twice.
 pub const LOCK_WAIT_S: f64 = 1.0;
 
-// The two branches by their short names, as `l7r-gate backup-push` takes them.
+// The two branches by their short names, as `karo-gate backup-push` takes them.
 const BRANCHES: [&str; 2] = ["staging", "develop"];
 // git's askpass helper, the tree's own or the running build's, answering from `GITHUB_TOKEN` (`sync-with-main.sh`'s).
 const ASKPASS: &str = "scripts/git-askpass-token.sh";
@@ -126,10 +126,10 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
 // `flock` child never started) is an error, never read as another child's. It is let go by an unlock, never by the closing alone: a
 // child another thread is starting holds a copy of the open file until its exec, and on a busy machine that copy outlasted
 // [`LOCK_WAIT_S`], so the next child read `Busy` on a lock no one held (check-3812, 2026-12-24).
-fn lock_within(common: &Path, wait: f64) -> Result<Option<l7r_os::tool::Held>, String> {
+fn lock_within(common: &Path, wait: f64) -> Result<Option<karo_os::tool::Held>, String> {
     let file = common.join(LANE_DIR).join(LOCK);
-    l7r_os::tool::flock_within(&file, wait)
-        .map(|lock| lock.map(l7r_os::tool::Held))
+    karo_os::tool::flock_within(&file, wait)
+        .map(|lock| lock.map(karo_os::tool::Held))
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
@@ -264,9 +264,9 @@ pub fn push(root: &Path, branch: &str, now: u64, utc: &str) -> Result<Pushed, St
     push_with(root, branch, now, utc, &github_token, LOCK_WAIT_S)
 }
 
-// The project's push token, as `l7r-gate github-token` prints it; empty where the tree has no secrets file.
+// The project's push token, as `karo-gate github-token` prints it; empty where the tree has no secrets file.
 fn github_token(root: &Path) -> String {
-    l7r_gate_ci::ci::config::load_secrets(root)
+    karo_gate_ci::ci::config::load_secrets(root)
         .map(|s| s.github_pat.trim().to_owned())
         .unwrap_or_default()
 }
@@ -291,7 +291,7 @@ pub fn push_env(root: &Path, token: &str) -> Vec<(String, String)> {
     if !token.is_empty() {
         env.push((
             "GIT_ASKPASS".to_owned(),
-            l7r_os::kept_build::script(root, ASKPASS)
+            karo_os::kept_build::script(root, ASKPASS)
                 .to_string_lossy()
                 .into_owned(),
         ));
@@ -311,7 +311,7 @@ fn spawn_failed(e: std::io::Error) -> String {
 
 // The `last` of a push not tried for want of a credential: what to give it.
 pub const NO_CREDENTIAL: &str = "no GitHub credential - nothing pushed: fill [github] codebuild_pat in development-secrets.ini (the \
-     clone's or its mirror's; `l7r-gate github-token` prints it), or put a non-empty github-credentials in the clone's git directory";
+     clone's or its mirror's; `karo-gate github-token` prints it), or put a non-empty github-credentials in the clone's git directory";
 
 // [`push`] with the token read by `token` (the tree), asked only where `origin` is https, and the lock waited for `wait` seconds.
 //
@@ -360,7 +360,7 @@ pub fn push_with(
     cmd.args(["push", "-q", "origin"])
         .arg(format!("{commit}:refs/heads/{branch}"))
         .envs(push_env(root, &token));
-    let out = l7r_os::spawn::output(&mut cmd).map_err(spawn_failed)?;
+    let out = karo_os::spawn::output(&mut cmd).map_err(spawn_failed)?;
     let seconds = (began.elapsed().as_secs_f64() * 100.0).round() / 100.0;
     let ok = out.status.success();
     let out =
@@ -423,7 +423,7 @@ fn masked(line: &str, token: &str) -> String {
     text
 }
 
-// `l7r-gate backup-push <staging|develop>`, the detached child, from any tree of the clone.
+// `karo-gate backup-push <staging|develop>`, the detached child, from any tree of the clone.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let reply = |stdout: String, stderr: String, code| Reply {
@@ -434,7 +434,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let [branch] = args else {
         return reply(
             String::new(),
-            "usage: l7r-gate backup-push <staging|develop>\n".into(),
+            "usage: karo-gate backup-push <staging|develop>\n".into(),
             2,
         );
     };
@@ -451,12 +451,12 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
             cwd,
             branch,
             unix_now(),
-            &l7r_os::iso::utc(unix_now()).replace('Z', "+00:00"),
+            &karo_os::iso::utc(unix_now()).replace('Z', "+00:00"),
         ),
     )
 }
 
-// What `l7r-gate backup-push <branch>` says of its run `got`.
+// What `karo-gate backup-push <branch>` says of its run `got`.
 fn said(branch: &str, got: Result<Pushed, String>) -> Reply {
     let reply = |stdout: String, stderr: String, code| Reply {
         stdout,

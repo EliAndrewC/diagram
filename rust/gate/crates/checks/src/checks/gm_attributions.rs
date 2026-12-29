@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::PATTERN;
+use karo_records::features::lookup::PATTERN;
 
 use super::Outcome;
 
@@ -45,7 +45,7 @@ const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
 const FIX: &str = "name the record that holds his words - F498/request.md (the feature's number), F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (F451/request.md, '2026-11-24: a ruling attributed to the GM names his recorded words')";
 
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // The words that name a ruling of the GM's. A date after "GM" counts, since that is how a comment cites him.
@@ -117,10 +117,10 @@ fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
         .map_while(Result::ok)
         .map(|m| m.as_str().to_owned())
         .collect();
-    if pointers
-        .iter()
-        .any(|p| root.join(l7r_gate_core::spec_dir::found(root, p)).is_file())
-    {
+    if pointers.iter().any(|p| {
+        root.join(karo_gate_core::spec_dir::found(root, p))
+            .is_file()
+    }) {
         return None;
     }
     Some((says, pointers.into_iter().next()))
@@ -184,7 +184,7 @@ fn rust_files(root: &Path, dir: &Path, out: &mut Vec<String>) {
 
 fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     let mut files = Vec::new();
-    let names = l7r_project::Names::at(root);
+    let names = karo_project::Names::at(root);
     let tools = names.list("tools");
     for tree in sorted_dir(&root.join("rust")) {
         let name = tree
@@ -210,7 +210,7 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     let mut files = Vec::new();
     for &doc in PROCEDURES {
         files.push(doc.to_owned());
-        let part = |n| l7r_gate_core::split_doc::part_path(doc, n);
+        let part = |n| karo_gate_core::split_doc::part_path(doc, n);
         files.extend((1..).map(part).take_while(|p| root.join(p).is_file()));
     }
     for file in &files {
@@ -251,7 +251,7 @@ fn refusals(found: &[Found]) -> String {
 pub(super) fn cli(args: &[String]) -> Outcome {
     let rest = args;
     if rest.len() > 1 || rest.first().is_some_and(|a| a.starts_with("--")) {
-        return Outcome::usage("usage: l7r-gate check gm-attributions [ROOT]\n");
+        return Outcome::usage("usage: karo-gate check gm-attributions [ROOT]\n");
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
     let found = findings(&root);

@@ -11,14 +11,14 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::number_ranges;
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout::Layout;
-use l7r_tree_walk::tree::realpath;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::number_ranges;
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout::Layout;
+use karo_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
     name: "new-file-hooks",
@@ -35,7 +35,7 @@ const KIND_OF: [(&str, &str); 3] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A prefix is four or five digits, the registry's having passed 9990. The lookbehind keeps a five-digit name from being read as its
@@ -197,7 +197,7 @@ fn mirror_of(root: PathBuf) -> PathBuf {
 
 // Whether the ledger holds this prefix for this kind and this key: a number taken by hand that collides is another key on a reserved prefix.
 fn reserved(kind: &str, prefix: u64, mirror: &Path, key: &str) -> bool {
-    let ledger = l7r_os::tooling_home::path(mirror, "prefixes.jsonl");
+    let ledger = karo_os::tooling_home::path(mirror, "prefixes.jsonl");
     let text = std::fs::read_to_string(ledger).unwrap_or_default();
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

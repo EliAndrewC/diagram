@@ -47,7 +47,7 @@ fn the_commit_hook_knows_the_texts_the_gate_kept() {
     let mut run = Command::new("bash");
     run.arg(hook)
         .current_dir(&*root)
-        .env("L7R_RUSTFMT_HOME", &home);
+        .env("KARO_RUSTFMT_HOME", &home);
     let ran = run.env_remove("XDG_CONFIG_HOME").output().unwrap();
     assert!(ran.status.success());
     let given = read(&home, ".cargo/bin/given");

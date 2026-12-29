@@ -3,17 +3,17 @@
 
 use std::path::Path;
 
-use l7r_gate_core::lane_steps::{answered, Asked};
-use l7r_gate_core::Reply;
-use l7r_gate_land::lane_door::LaneSteps as _;
-use l7r_gate_land_run::HandHold;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::lane_steps::{answered, Asked};
+use karo_gate_core::Reply;
+use karo_gate_land::lane_door::LaneSteps as _;
+use karo_gate_land_run::HandHold;
+use karo_os::tempdir::TempDir;
 
 use super::{dispatch, dispatch_with, Remote, VERBS};
 
 // The lane, each step asked of it answered with `reply` (none: left unanswered, as by a launcher that is not there), and what is asked.
 fn lane(reply: Option<&'static str>) -> (Remote, Asked) {
-    let launcher = "/no/such/l7r-gate.sh".into();
+    let launcher = "/no/such/karo-gate.sh".into();
     (Remote { launcher }, answered(reply))
 }
 
@@ -57,7 +57,7 @@ fn a_verb_runs_here_its_moot_asked_of_the_lane() {
 }
 
 #[test]
-fn a_landing_is_handed_to_l7r_gate_whole() {
+fn a_landing_is_handed_to_karo_gate_whole() {
     let d = TempDir::new("program-land-landing");
     let (lane, asked) = lane(Some(LANE));
     assert_eq!(lane.held(&words(&["451"]), &d, &land).stdout, "lane");
@@ -116,13 +116,13 @@ fn a_step_unanswered_is_said_and_the_verb_s_reply_kept() {
 
 #[test]
 fn the_land_verbs_reach_the_land_crate_and_no_other() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let d = TempDir::new("program-land-verbs");
     let (lane, _asked) = lane(Some(LANE));
-    // the carry refused for its usage outside a repository, as `l7r_gate_land::cli` answers it
+    // the carry refused for its usage outside a repository, as `karo_gate_land::cli` answers it
     let carry = words(&["--carry"]);
     let r = dispatch_with(&[words(&["land"]), carry.clone()].concat(), &lane, &d).unwrap();
-    assert_eq!(r.code, l7r_gate_land::cli(&carry, &d).code);
+    assert_eq!(r.code, karo_gate_land::cli(&carry, &d).code);
     assert_ne!(dispatch_with(&words(&["tick"]), &lane, &d).unwrap().code, 0);
     assert_ne!(
         dispatch_with(&words(&["backup-push"]), &lane, &d)

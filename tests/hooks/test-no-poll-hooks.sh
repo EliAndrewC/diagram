@@ -4,7 +4,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# feature 449 T009: the guard is Rust - the link `no-poll-hooks.sh` beside this suite runs `l7r-guard --only no-poll-hooks`
+# feature 449 T009: the guard is Rust - the link `no-poll-hooks.sh` beside this suite runs `karo-guard --only no-poll-hooks`
 HOOK="$HERE/no-poll-hooks.sh"
 # GUARD_EDIT_OK: feature 164 - this guard RECORDS its firings now (feature 162's log), so the suite
 # must write its fixtures to a throwaway directory. Without it the suite pollutes `make audit`, whose
@@ -79,7 +79,7 @@ untouched() { # label, command, background(1|0) - permitted with NO rewrite at a
 }
 ceiled_only() { # label, command, background(1|0)
   local out; out=$(bgrun "$2" "$3" 2>/dev/null)
-  local got; got=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null | sed -E 's/ (\|\||&&) \{ \[ "(\$SECONDS|\$\(\( \$\(date \+%s\) - \$\{L7R_WAIT_T0:=\$\(date \+%s\)\} \)\))" -(ge|lt) [0-9]+ \] (&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}//g')
+  local got; got=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null | sed -E 's/ (\|\||&&) \{ \[ "(\$SECONDS|\$\(\( \$\(date \+%s\) - \$\{KARO_WAIT_T0:=\$\(date \+%s\)\} \)\))" -(ge|lt) [0-9]+ \] (&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}//g')
   if [ "$got" = "$2" ] && seen out -q "WAIT TIMED OUT"; then echo "  ok      $1"; PASS=$((PASS+1));
   else echo "  FAIL    $1 (got '${got:-<nothing>}')"; FAIL=$((FAIL+1)); fi
 }
@@ -119,9 +119,9 @@ check "the real one: pgrep-self-match poll loop" blocked \
 rewritten "bare literal pattern is bracketed" 'pgrep -f "resvg --width"' '[r]esvg --width'
 # GUARD_EDIT_OK: 2026-09-28 (GM: "Yes please") - a MAKE-RUN wait is scoped to the asking tree, not bracketed: a
 # bracketed "[m]ake done" still matched other clones' gates and held a waiter six hours past its own failed gate
-rewritten "a make-run wait is scoped to this tree" 'pgrep -f "make done"' 'l7r-gate.sh own-make done'
-rewritten "...bracketed already, scoped all the same" "until ! pgrep -f '[m]ake done' >/dev/null; do sleep 5; done  # POLL_OK: a detached gate" 'l7r-gate.sh own-make done'
-rewritten "...the flags kept apart from the pattern" 'pgrep -af "make page-check"' 'l7r-gate.sh own-make page-check'
+rewritten "a make-run wait is scoped to this tree" 'pgrep -f "make done"' 'karo-gate.sh own-make done'
+rewritten "...bracketed already, scoped all the same" "until ! pgrep -f '[m]ake done' >/dev/null; do sleep 5; done  # POLL_OK: a detached gate" 'karo-gate.sh own-make done'
+rewritten "...the flags kept apart from the pattern" 'pgrep -af "make page-check"' 'karo-gate.sh own-make page-check'
 rewritten "pkill literal pattern is bracketed" 'pkill -f "cherryd"' '[c]herryd'
 # GUARD_EDIT_OK: feature 212 - a FOREGROUND file-watching wait is BACKGROUNDED now (section 5b), so
 # the busy-wait vector here waits on something that is not a file
@@ -265,7 +265,7 @@ printf '%s' "$U_PAYLOAD" \
 case_4b() {
 echo "4b. an escaped wait still gets the self-match correction"
 ESCAPED_SELF='POLL_OK="waits on the detached page-check gate writing its log"; L=/tmp/pc.log; until grep -qE "passed|failed" $L 2>/dev/null && ! pgrep -f "make page-check" >/dev/null; do sleep 5; done; tail -6 $L'
-rewritten "the 2026-09-08 waiter: escaped AND corrected (scoped since 2026-09-28)" "$ESCAPED_SELF" 'l7r-gate.sh own-make page-check'
+rewritten "the 2026-09-08 waiter: escaped AND corrected (scoped since 2026-09-28)" "$ESCAPED_SELF" 'karo-gate.sh own-make page-check'
 # GUARD_EDIT_OK: 2026-09-08 - both entries land: the escape (rule poll-ok) and the rewrite
 if grep -rlq 'poll-ok' "$GUARD_LOG_ROOT" && grep -rlq 'escaped-self-match' "$GUARD_LOG_ROOT"; then
   echo "  ok      the escaped-and-corrected wait records both the escape and the rewrite"; PASS=$((PASS+1))
@@ -280,8 +280,8 @@ rewritten "an escaped wait with a literal pattern is bracketed" "$ESC_LIT" '[c]h
 o=$(run "$ESC_LIT" 2>/dev/null) && seen o -q "POLL_OK permitted this wait, and its process-match pattern was bracketed" && { echo "  ok      ...and the notice says the escaped wait was bracketed"; PASS=$((PASS+1)); } || { echo "  FAIL    the escaped bracket's notice is missing"; FAIL=$((FAIL+1)); }
 rewritten "two literal patterns are BOTH bracketed" 'pgrep -f "cherryd"; pgrep -f "resvg"' '[r]esvg'
 rewritten "...and the first of them too" 'pgrep -f "cherryd"; pgrep -f "resvg"' '[c]herryd'
-rewritten "two make-run waits are BOTH scoped" 'pgrep -f "make done"; pgrep -f "make quick"' 'l7r-gate.sh own-make quick'
-rewritten "...and the first of them too" 'pgrep -f "make done"; pgrep -f "make quick"' 'l7r-gate.sh own-make done'
+rewritten "two make-run waits are BOTH scoped" 'pgrep -f "make done"; pgrep -f "make quick"' 'karo-gate.sh own-make quick'
+rewritten "...and the first of them too" 'pgrep -f "make done"; pgrep -f "make quick"' 'karo-gate.sh own-make done'
 rewritten "a kill is not a wait: pkill is bracketed, not scoped" 'pkill -f "make done"' 'pkill -f "[m]ake done"'
 SCOPED=$(run 'pgrep -f "make done"' 2>/dev/null)
 seen SCOPED -q "scoped to this working tree" && { echo "  ok      the scoping says why"; PASS=$((PASS+1)); } || { echo "  FAIL    the scoping is not explained"; FAIL=$((FAIL+1)); }
@@ -290,8 +290,8 @@ grep -rlq 'self-match-scoped' "$GUARD_LOG_ROOT" && { echo "  ok      the scoping
 }
 
 case_4c() {
-echo "4c. l7r-gate own-make counts only this tree's runs"
-OWN="$HERE/../../scripts/gates/l7r-gate.sh own-make"
+echo "4c. karo-gate own-make counts only this tree's runs"
+OWN="$HERE/../../scripts/gates/karo-gate.sh own-make"
 PROBE_A=$(mktemp -d); PROBE_B=$(mktemp -d); git -C "$PROBE_B" init -q
 ( cd "$PROBE_A" && exec -a "make own-make-probe-target" sleep 30 ) & PROBE_PID=$!
 command sleep 0.3  # POLL_OK: let the probe process start before asking about it
@@ -342,7 +342,7 @@ bgrewritten "a foreground one is backgrounded AND proofed in one rewrite" \
 ceiled_only "a wait that already asks whether its producer is alive gains the ceiling and nothing else" \
   'until grep -q "^EXIT=" $S/maps.log || ! pgrep -f "ma[p]s227b" > /dev/null; do sleep 15; done; tail -6 $S/maps.log' 1
 ceiled_only "...the same, through the helper itself (idempotent: the hook does not re-proof its own rewrite)" \
-  'until grep -q DONE /tmp/a.log || ! /diagram/scripts/hooks/lib/writer-alive.sh "/tmp/a.log"; do sleep 5; done' 1
+  'until grep -q DONE /tmp/a.log || ! /karo/scripts/hooks/lib/writer-alive.sh "/tmp/a.log"; do sleep 5; done' 1
 ceiled_only "...and the kill -0 form" 'until grep -q DONE /tmp/a.log || ! kill -0 $PID; do sleep 5; done' 1
 untouched "...and a wait that carries its ceiling already is left alone" \
   'until grep -q DONE /tmp/a.log || ! kill -0 $PID || { [ "$SECONDS" -ge 5400 ] && { echo "WAIT TIMED OUT x"; exit 4; }; }; do sleep 5; done' 1
@@ -374,10 +374,10 @@ check "a pattern that does not match its own command is not refused" ok 'pgrep -
 # scoping it pins)
 rewritten "the real one: a make wait with a PATH in its target is scoped, so the launching shell cannot count" \
   'DETACH_OK="the 2026-09-30 detached roll, kept to pin its scoping" setsid nohup make map GEN=pool/hamlets/mizuguchi/mizuguchi.gen.py > /tmp/m.log 2>&1 & sleep 5; until ! pgrep -f "[m]ake map GEN=pool/hamlets/mizuguchi" > /dev/null; do sleep 10; done  # POLL_OK: a detached roll' \
-  'l7r-gate.sh own-make map GEN=pool/hamlets/mizuguchi'
+  'karo-gate.sh own-make map GEN=pool/hamlets/mizuguchi'
 NP_NEVER=$(mktemp)
 np_cmd=$(bgrun "until grep -q NEVER-WRITTEN $NP_NEVER; do sleep 1; done; echo FALSE-SUCCESS" 1 2>/dev/null | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null)
-np_out=$(exec 9>>"$NP_NEVER"; L7R_WAIT_T0=1 timeout 20 sh -c "$np_cmd" 2>/dev/null); np_rc=$?
+np_out=$(exec 9>>"$NP_NEVER"; KARO_WAIT_T0=1 timeout 20 sh -c "$np_cmd" 2>/dev/null); np_rc=$?
 if [ "$np_rc" -eq 4 ] && seen np_out -q "WAIT TIMED OUT" && ! seen np_out -q FALSE-SUCCESS; then
   echo "  ok      past the ceiling the wait ends with status 4 and says so - nothing after the loop runs"; PASS=$((PASS+1))
 else echo "  FAIL    the ceiling did not end the wait (rc=$np_rc, out='$np_out', cmd='$np_cmd')"; FAIL=$((FAIL+1)); fi
@@ -385,7 +385,7 @@ rm -f "$NP_NEVER"
 PROBE_C=$(mktemp -d)
 ( cd "$PROBE_C" && exec -a "bash -c make own-make-shell-probe & until" sleep 30 ) & NP_SHELL=$!
 sleep 0.5
-( cd "$PROBE_C" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make own-make-shell-probe ) && { echo "  FAIL    a shell that only names the make run was counted as the run"; FAIL=$((FAIL+1)); } || { echo "  ok      a shell that only names the make run is not the run"; PASS=$((PASS+1)); }
+( cd "$PROBE_C" && "$HERE/../../scripts/gates/karo-gate.sh" own-make own-make-shell-probe ) && { echo "  FAIL    a shell that only names the make run was counted as the run"; FAIL=$((FAIL+1)); } || { echo "  ok      a shell that only names the make run is not the run"; PASS=$((PASS+1)); }
 kill "$NP_SHELL" 2>/dev/null; wait "$NP_SHELL" 2>/dev/null; rm -rf "$PROBE_C"
 
 }
@@ -459,12 +459,12 @@ wa_settle "$WA_R3" quiet.log; wa_settle "$WA_R4" quiet.log
 for i in $(seq 100); do fuser -s "$WA_DIR/quiet.log" 2>/dev/null && break; sleep 0.05; done  # the tail has opened it
 alive "a waiter and a reader opening with their assignment, and no run: still gone" dead "$WA_DIR/quiet.log"
 pkill -P "$WA_R3" 2>/dev/null; pkill -P "$WA_R4" 2>/dev/null; kill "$WA_R3" "$WA_R4" 2>/dev/null; wait "$WA_R3" "$WA_R4" 2>/dev/null
-# the helper asks its own tree's wrapper by a clean path (451 T61): called as `lib/../l7r-guard.sh`, the wrapper took `..` for its
+# the helper asks its own tree's wrapper by a clean path (451 T61): called as `lib/../karo-guard.sh`, the wrapper took `..` for its
 # tree's name, built into ~/.cache once and never rebuilt, and every answer came from that stale binary - the two alive cases above
 # passed on it while the walk's source had changed
 WA_CALL=$(bash -x "$HERE/../../scripts/hooks/lib/writer-alive.sh" "$WA_DIR/quiet.log" 2>&1 >/dev/null | grep -- '--finished-run alive' | head -1)
 case "$WA_CALL" in
-  *l7r-guard.sh*) case "$WA_CALL" in */../*|*/./*) echo "  FAIL    the helper asks the wrapper by a clean path (got: $WA_CALL)"; FAIL=$((FAIL+1)) ;;
+  *karo-guard.sh*) case "$WA_CALL" in */../*|*/./*) echo "  FAIL    the helper asks the wrapper by a clean path (got: $WA_CALL)"; FAIL=$((FAIL+1)) ;;
                     *) echo "  ok      the helper asks the wrapper by a clean path"; PASS=$((PASS+1)) ;; esac ;;
   *) echo "  FAIL    the helper asks the wrapper on a quiet unheld file (no call traced)"; FAIL=$((FAIL+1)) ;;
 esac
@@ -519,7 +519,7 @@ Q_OUT=$(run_bg "POLL_OK=\"feature 295 quoting case\" $Q_CMD" | jq -r '.hookSpeci
 seen Q_OUT -q 'WAIT TIMED OUT' && bash -n <(printf '%s\n' "$Q_OUT") 2>/dev/null \
   && { echo "  ok      a wait inside bash -c \"...\" gains its ceiling and still parses"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    the ceiling inside double quotes broke the command: $Q_OUT"; FAIL=$((FAIL+1)); }
-# ...and so does its proof of life, escaped for the double quotes: a unit test of `l7r_base::wait::proof_of_life` now
+# ...and so does its proof of life, escaped for the double quotes: a unit test of `karo_base::wait::proof_of_life` now
 # (`rust/guard/shared/base/src/wait/tests.rs`), since the case asked `hm_shape.py proof` by path, which feature 449 T129 deleted
 # a string a shell runs from its `-c` is judged from its first word on, and a quoted mention is not (S2070)
 # Asserts NO_POLLING.every_session.
@@ -569,7 +569,7 @@ case_9() {
 echo "9. a main-session wait slower than its check is refused, naming the 60 s form (feature 451 T16, D13)"
 # Asserts NO_POLLING.slow_waits.
 # R5's wait, verbatim from the main session's transcript
-R5='POLL_OK="the resumed T227 agent'"'"'s report"; f=/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/tasks/a32196d5562b60215.output; s=$(stat -c %s $f); while true; do sleep 60; n=$(stat -c %s $f); if [ "$n" = "$s" ]; then sleep 420; m=$(stat -c %s $f); [ "$m" = "$n" ] && break; s=$m; else s=$n; fi; done; echo "agent output idle"'
+R5='POLL_OK="the resumed T227 agent'"'"'s report"; f=/tmp/claude-1000/-karo/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/tasks/a32196d5562b60215.output; s=$(stat -c %s $f); while true; do sleep 60; n=$(stat -c %s $f); if [ "$n" = "$s" ]; then sleep 420; m=$(stat -c %s $f); [ "$m" = "$n" ] && break; s=$m; else s=$n; fi; done; echo "agent output idle"'
 check "R5's wait: checked every 60 s, then 420 s more" blocked "$R5"
 grep -q 'every sleep at 60 s or less' "$HOOK_ERR" && grep -q 'then sleep 60; m=' "$HOOK_ERR" && grep -q 'SLOW_POLL_OK' "$HOOK_ERR" \
   && { echo "  ok      ...the refusal names the 60 s form and the escape"; PASS=$((PASS+1)); } \

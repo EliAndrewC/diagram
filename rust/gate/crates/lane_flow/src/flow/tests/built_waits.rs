@@ -4,10 +4,10 @@
 // alone, of the same feature, as 532 T44's did (2026-12-29). Its report says `not handed in:`, as S2839's did that day, which
 // was read as a hand-in and set no hold.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-use l7r_records::features::task_view;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::put;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_records::features::task_view;
+use karo_text::builder_pool;
 use serde_json::json;
 
 use super::World;
@@ -34,31 +34,32 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
     builder_pool::write(&w.common, &trees).unwrap();
     let brief =
         json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix"});
-    let pool = format!(".git/{}", l7r_text::names::POOL_LOG);
+    let pool = format!(".git/{}", karo_text::names::POOL_LOG);
     put(&w.root, &pool, &format!("{brief}\n"));
-    let report = w.common.join("l7r-reports/900-T01.md");
+    let report = w.common.join("karo-reports/900-T01.md");
     std::fs::create_dir_all(report.parent().unwrap()).unwrap();
     std::fs::write(&report, "STATE: 900 T01, built but not handed in: T02 was reverted; NOT met: the old files still stand, until T02 lands; nothing staged or committed\nFOR THE SESSION: nothing owed\n").unwrap();
     let listed = [("900 T01".to_owned(), None)];
-    l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10))
+        .unwrap();
     let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": since, "pid": 4242, "agent_log": "/a/1.log", FIELD: w.tree, "marker": "run-900-T01", "report": report, "cmd": "make builder-brief T=T01 F=900 KIND=fix"});
     log::append(&w.common, "2026-12-22T01:00:02Z", moves::MOVE, &mv).unwrap();
-    let launched = l7r_lane_facts::launched::path(&w.common);
+    let launched = karo_lane_facts::launched::path(&w.common);
     std::fs::create_dir_all(launched.parent().unwrap()).unwrap();
     let start = json!({"utc": "2026-12-22T01:00:02Z", "tree": w.tree, "agent_log": "/a/1.log"});
     std::fs::write(launched, format!("{start}\n")).unwrap();
     let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
     let tree = w.tree.display();
     let script = format!("#!/bin/sh\necho 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}'\n");
-    l7r_gate_core::write_executable(&shell, &script);
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\ncat\n");
+    karo_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&claude, "#!/bin/sh\ncat\n");
     let env = |k: &str| match k {
         PROGRAM => Some(claude.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
         _ => None,
     };
     let sent = || {
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         let mut made = ends(&w.common, &env, &now, std::path::Path::new("/no-proc"));
         made.extend(handouts(&w.common, &env, &now));
         made.retain(|l| l["move"] == DISPATCHED);
@@ -75,7 +76,7 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
             .count()
     };
     assert_eq!(ended(), 1);
-    assert!(!l7r_lane::lane_wake::owes(&w.common));
+    assert!(!karo_lane::lane_wake::owes(&w.common));
     // read once, and still held a sweep later
     assert_eq!(sent(), Vec::<serde_json::Value>::new());
     assert_eq!(ended(), 1);
@@ -86,7 +87,7 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
     });
     // handed in, its box ticked on `staging` alone: held still, till promotion takes it to `develop`
     assert_eq!(sent(), Vec::<serde_json::Value>::new());
-    l7r_gate_core::ci::fixtures::git(
+    karo_gate_core::ci::fixtures::git(
         &w.root,
         &["update-ref", "refs/heads/develop", "refs/heads/staging"],
     );

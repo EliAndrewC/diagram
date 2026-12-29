@@ -12,9 +12,9 @@
 
 use std::path::Path;
 
-use l7r_gate_comments::comment_form::only::work_base;
-use l7r_gate_core::Reply;
-use l7r_gate_task_brief::builder_done::{self, Found, Words};
+use karo_gate_comments::comment_form::only::work_base;
+use karo_gate_core::Reply;
+use karo_gate_task_brief::builder_done::{self, Found, Words};
 
 use super::super::branches::{self, Swap, STAGING};
 use super::super::unfinished::{git, git_dir};
@@ -141,7 +141,7 @@ fn committed(
     message: &str,
 ) -> Result<String, String> {
     let dir = git_dir(tree)?;
-    let (file, index) = (dir.join("l7r-waits-text"), dir.join("l7r-waits-index"));
+    let (file, index) = (dir.join("karo-waits-text"), dir.join("karo-waits-index"));
     let at = file.to_string_lossy().into_owned();
     let mut entries = Vec::new();
     for (path, text) in files {

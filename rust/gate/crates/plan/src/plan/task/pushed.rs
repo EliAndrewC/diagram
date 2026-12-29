@@ -4,8 +4,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_os::plan_text::{led_spans, section_places};
-use l7r_records::features::{archive, review_record, spec_dir, task_view, tasks::joined};
+use karo_os::plan_text::{led_spans, section_places};
+use karo_records::features::{archive, review_record, spec_dir, task_view, tasks::joined};
 
 use super::super::git_line;
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
@@ -21,15 +21,15 @@ pub(super) struct Side {
     pub(super) done: String,
     pub(super) review: Option<String>,
     // the tasks that are files of their own
-    files: Vec<l7r_records::features::task_file::Listed>,
+    files: Vec<karo_records::features::task_file::Listed>,
 }
 
 // Whether `rev` holds the feature at `feature` with tasks: the files in its `tasks/`, or the `tasks.md` of one that closed before a task was
 // a file.
 pub(super) fn listed(root: &Path, rev: &str, feature: &str) -> bool {
     [
-        l7r_records::features::tasks::DIR,
-        l7r_records::features::tasks::OPEN,
+        karo_records::features::tasks::DIR,
+        karo_records::features::tasks::OPEN,
     ]
     .iter()
     .any(|at| {
@@ -50,12 +50,12 @@ fn stood_at(root: &Path, rev: &str, feature: &str) -> String {
 fn read_here(rel: &str) -> bool {
     let parts = [
         archive::plan_parts::DIR,
-        l7r_records::features::tasks::DIR,
+        karo_records::features::tasks::DIR,
         archive::DIR,
     ];
     let own = [
         archive::plan_parts::PLAN,
-        l7r_records::features::tasks::OPEN,
+        karo_records::features::tasks::OPEN,
         archive::PLAN_DONE,
         archive::TASKS_DONE,
     ];
@@ -79,7 +79,7 @@ impl Side {
         Self {
             tasks: joined(
                 &joined(
-                    &at(l7r_records::features::tasks::OPEN).unwrap_or_default(),
+                    &at(karo_records::features::tasks::OPEN).unwrap_or_default(),
                     &task_view::lines(&files, true),
                 ),
                 &joined(
@@ -176,7 +176,7 @@ fn own_blocks(text: &str) -> BTreeMap<String, BTreeSet<String>> {
 
 // The headings of the blocks that the plan of `dir` and its archive hold at HEAD, or None where no commit holds the plan.
 pub(in super::super) fn headings_at_head(dir: &Path) -> Option<BTreeSet<String>> {
-    let (root, feature) = l7r_records::features::lookup::place_of(dir);
+    let (root, feature) = karo_records::features::lookup::place_of(dir);
     let side = Side::at(&root, "HEAD", &feature);
     let keys = |text: &str| blocks(text).into_iter().map(|(key, ..)| key);
     let held: BTreeSet<String> = keys(&side.plan).chain(keys(&side.done)).collect();
@@ -212,7 +212,7 @@ fn stands(block: &str) -> &str {
 // NAMES MAIN: asks at a promotion what validation will ask
 #[must_use]
 pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
-    let builder = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
+    let builder = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     let row = |at: &str, feature: &str| {
         let base = range_base(root, &format!("origin/main...{at}"))
             .or_else(|| range_base(root, &format!("{from}..{at}")));
@@ -241,7 +241,7 @@ pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
 // gate asks no builder's review. The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
 #[must_use]
 pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Option<String>)> {
-    if !l7r_lane_facts::knobs::review_tier_at(root).at_builder() {
+    if !karo_lane_facts::knobs::review_tier_at(root).at_builder() {
         return Vec::new();
     }
     let base = range_base(root, range);
@@ -269,9 +269,9 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
 // review still owes its close-out, as [`newly_held`] keeps.
 #[must_use]
 pub fn standalone_held(root: &Path, range: &str, reference: &str) -> Option<String> {
-    let home = spec_dir::rel(root, l7r_text::names::STANDALONE);
+    let home = spec_dir::rel(root, karo_text::names::STANDALONE);
     let base = range_base(root, range);
-    let builder = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
+    let builder = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     super::held_row(root, base.as_deref(), reference, &home)
         .filter(|(rule, ..)| builder || *rule == "procedure-close-owed")
         .map(|(_, reason, _)| reason)

@@ -13,8 +13,8 @@ use super::{
 };
 use crate::checks::project::Blocks;
 use crate::checks::{load, save, state_path};
-use l7r_os::testkit::{dir, memory_clone_at as clone_at};
-use l7r_os::tool::ask;
+use karo_os::testkit::{dir, memory_clone_at as clone_at};
+use karo_os::tool::ask;
 
 fn git(root: &Path, args: &[&str]) {
     let said = ask(root, "git", args, "");
@@ -476,7 +476,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
         ..req("n", "quote-check", MANIFEST, Some(&root))
     };
     let key = |s: &str| {
-        l7r_os::sha1::hex(s.as_bytes())
+        karo_os::sha1::hex(s.as_bytes())
             .chars()
             .take(12)
             .collect::<String>()
@@ -544,7 +544,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
     );
 }
 
-// The harness's frame line, which a workflow agent's task follows with every line indented (`l7r_base::harness`).
+// The harness's frame line, which a workflow agent's task follows with every line indented (`karo_base::harness`).
 const FRAME: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
 
 // Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits.
@@ -691,7 +691,7 @@ fn drop_run_and_record_answer_rewrite_the_state_under_its_lock() {
     record_answer(&root, "quote-check", &[]);
     let gone = clone_at("gone");
     record_answer(&gone, "quote-check", &[]);
-    drop_run("/nonexistent-l7r", "x");
+    drop_run("/nonexistent-karo", "x");
     let lockless = clone_at("lockless");
     save(
         &lockless.join(".git/checks-open.json"),
@@ -877,7 +877,7 @@ fn barracks_round(state: &mut Value, at: (&Path, &str), tid: &str, reply: &str) 
         blocks.insert(subject, words.collect());
     }
     ask.blocks = &blocks;
-    ask.manifest = "/tmp/l7r-check/modal-sheet-barracks-modal-form/MANIFEST.md";
+    ask.manifest = "/tmp/karo-check/modal-sheet-barracks-modal-form/MANIFEST.md";
     let said = dispatch(state, &ask);
     if said.is_empty() {
         // What the dispatch counted, kept for the test: its return prunes it from a rounded row.

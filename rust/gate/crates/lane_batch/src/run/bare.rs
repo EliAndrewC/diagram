@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::fixup::{head, one_pass, stray};
@@ -42,7 +42,7 @@ pub fn bare(tag: &str) -> Bare {
     // a `git` asked of a directory here is told that it is in no repository, with none started: without it the run's unit tests
     // started one for each such question
     // PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
-    l7r_gate_core::ci::fixtures::held(&dir.path().join(".held"), &[]);
+    karo_gate_core::ci::fixtures::held(&dir.path().join(".held"), &[]);
     Bare {
         dir,
         clone,
@@ -113,7 +113,7 @@ impl Bare {
     pub fn handed_in(&self, h: &HandIn, built_on: &[&str]) {
         let detail = format!("{} {}", h.feature, h.tasks.join(","));
         let line = json!({"utc": h.at, "event": "done", "handed_in": true, "detail": detail, "commit": h.commit, "built_on": built_on});
-        let at = self.common.join(l7r_text::names::POOL_LOG);
+        let at = self.common.join(karo_text::names::POOL_LOG);
         let mut text = std::fs::read_to_string(&at).unwrap_or_default();
         let _ = writeln!(text, "{line}");
         std::fs::write(at, text).unwrap();
@@ -216,10 +216,10 @@ pub fn of(common: &Path, event: &str) -> Vec<Value> {
 // A stand-in runner of either tier on `common`, detached in a session of its own: its lock taken, its pid written, then asleep.
 pub fn fake(common: &Path, lock: &str) {
     let script = common.join(format!("fake-{lock}"));
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &script,
         &format!(
-            "#!/bin/sh\nexec 9<>\"{d}/l7r-lane/{lock}\"\nflock -w 1 9 || exit 0\necho $$ > \"{d}/l7r-lane/{lock}\"\nexec sleep 30\n",
+            "#!/bin/sh\nexec 9<>\"{d}/karo-lane/{lock}\"\nflock -w 1 9 || exit 0\necho $$ > \"{d}/karo-lane/{lock}\"\nexec sleep 30\n",
             d = common.display()
         ),
     );
@@ -234,6 +234,6 @@ pub fn fake(common: &Path, lock: &str) {
         .unwrap();
     let path = common.join(log::DIR).join(lock);
     assert!(crate::locks::within(5.0, || {
-        l7r_lane_facts::runner::holder_at(&path).is_some()
+        karo_lane_facts::runner::holder_at(&path).is_some()
     }));
 }

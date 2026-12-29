@@ -20,16 +20,16 @@
 //
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The guard's `check_bundle_hooks/own.rs` reads the same of a live dispatch, from a hook's payload. It is written again here, after
-// the fact, because `own.rs` is in a guard crate, which no gate crate may depend on (`l7r-gate check guard-deps`).
+// the fact, because `own.rs` is in a guard crate, which no gate crate may depend on (`karo-gate check guard-deps`).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_event_log::agents::builder_brief;
-use l7r_event_log::guards::event_log_hooks::{started, starts, Start};
-use l7r_gate_core::spec_dir;
-use l7r_text::layout::common_git_dir;
+use karo_event_log::agents::builder_brief;
+use karo_event_log::guards::event_log_hooks::{started, starts, Start};
+use karo_gate_core::spec_dir;
+use karo_text::layout::common_git_dir;
 use serde_json::{json, Value};
 
 use super::super::settle::Transcripts;
@@ -39,8 +39,8 @@ use super::{open, re, Landing, Side};
 
 // A task id, and the feature number before it where one stands there.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\bF?(\d{3})(?:\s+|\.))?\b(T\d+[a-z]?)\b"));
-// A check bundle's directory named for its task: `/tmp/l7r-check/q-0229-quote-check-t283/`.
-static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"/l7r-check/[^/\s]*-t(\d+[a-z]?)/"));
+// A check bundle's directory named for its task: `/tmp/karo-check/q-0229-quote-check-t283/`.
+static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"/karo-check/[^/\s]*-t(\d+[a-z]?)/"));
 // A page-session brief's file name: `t283-checks.md`.
 static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 // A page-session brief named by its session step, not its task: `s1-write.md`, `c1-check.md`.
@@ -197,7 +197,7 @@ impl<'a, 'b> Clues<'a, 'b> {
         let Some(f) = n.feature.as_deref() else {
             return n;
         };
-        let now = |t: &String| l7r_records::features::moved::moved_to(self.repo, f, t);
+        let now = |t: &String| karo_records::features::moved::moved_to(self.repo, f, t);
         let Some((to, _)) = n.tasks.first().and_then(now) else {
             return n;
         };
@@ -271,7 +271,8 @@ impl<'a, 'b> Clues<'a, 'b> {
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
         // tasks.md's lines and the tasks that are files
-        let text = l7r_records::features::task_view::open_tasks(&spec_dir::dir(self.repo, feature));
+        let text =
+            karo_records::features::task_view::open_tasks(&spec_dir::dir(self.repo, feature));
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())
             .filter(|c| c[2].split('+').any(|s| s == step))

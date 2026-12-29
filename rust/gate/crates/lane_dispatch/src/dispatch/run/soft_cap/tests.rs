@@ -55,7 +55,7 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     let now = "2026-12-20T12:00:00Z";
-    let resets = l7r_os::iso::parse(now).unwrap() + 3600.0;
+    let resets = karo_os::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
     reading(&dir, ("s1", Some("a")), (59.5, resets), 10);
     // no run list: no pause; under the cap: none
@@ -68,22 +68,22 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     let line = made[0]["line"].as_str().unwrap();
     let said = line.contains("the weekly soft cap (60%) is reached at 61% on Eli's account");
     assert!(said, "{line}");
-    assert_eq!(made[0][l7r_lane::lane_wake::INFO], true);
-    let z = l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).unwrap();
+    assert_eq!(made[0][karo_lane::lane_wake::INFO], true);
+    let z = karo_lane::pool_hold::paused_at(&common, Some(&dir), resets).unwrap();
     let s = z.soft_cap.unwrap();
     assert_eq!((s.account.as_str(), s.usage, s.cap), ("a", 61.0, 60.0));
     assert_eq!(s.resets, Some(resets));
     assert!(at_cap(&common, &env, now).is_empty());
     // a session's resume of the pause, the run list standing: not paused again at that cap
-    l7r_lane::pool_hold::resume(&common).unwrap();
+    karo_lane::pool_hold::resume(&common).unwrap();
     assert!(at_cap(&common, &env, now).is_empty());
     assert_eq!(moves_named(&common, PAUSED).len(), 1);
     // paused again at a new cap; the pause stands no more once the cap is raised above the figure
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 61}}"#).unwrap();
     assert_eq!(at_cap(&common, &env, now).len(), 2);
-    assert!(l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_some());
+    assert!(karo_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_some());
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 85}}"#).unwrap();
-    assert!(l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_none());
+    assert!(karo_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_none());
     assert!(at_cap(&common, &env, now).is_empty());
     // no cap directory: nothing read
     assert!(at_cap(&common, &|_| None, now).is_empty());
@@ -94,7 +94,7 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
 // Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn with_no_run_list_the_runner_pauses_once_in_each_week() {
-    use l7r_lane::{tiers::set, tiers::RUN_DISPATCH};
+    use karo_lane::{tiers::set, tiers::RUN_DISPATCH};
     let (t, common) = repo("soft-cap-weeks");
     let by = crate::dispatch::run::tests::BY;
     set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
@@ -103,7 +103,7 @@ fn with_no_run_list_the_runner_pauses_once_in_each_week() {
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
-    let at = |utc: &str| l7r_os::iso::parse(utc).unwrap();
+    let at = |utc: &str| karo_os::iso::parse(utc).unwrap();
     reading(
         &dir,
         ("s1", Some("a")),
@@ -112,7 +112,7 @@ fn with_no_run_list_the_runner_pauses_once_in_each_week() {
     );
     let paused = |now: &str| {
         let made = at_cap(&common, &env, now).len();
-        let _ = l7r_lane::pool_hold::resume(&common);
+        let _ = karo_lane::pool_hold::resume(&common);
         made
     };
     // said once in its week, a pause the session lifted not written again
@@ -139,12 +139,12 @@ fn a_run_list_over_two_weeks_is_paused_in_each() {
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
-    let at = |utc: &str| l7r_os::iso::parse(utc).unwrap();
+    let at = |utc: &str| karo_os::iso::parse(utc).unwrap();
     let (first, next) = (at("2026-12-24T00:00:00Z"), at("2026-12-31T00:00:00Z"));
     run_list(&common, &["499 T10"], "2026-12-20T12:00:00Z");
     reading(&dir, ("s1", Some("a")), (61.0, first), 10);
     assert_eq!(at_cap(&common, &env, "2026-12-20T12:00:00Z").len(), 2);
-    let stands = |now: f64| l7r_lane::pool_hold::paused_at(&common, Some(&dir), now).is_some();
+    let stands = |now: f64| karo_lane::pool_hold::paused_at(&common, Some(&dir), now).is_some();
     assert!(stands(first) && !stands(first + 1.0));
     reading(&dir, ("s1", Some("a")), (5.0, next), 10);
     assert!(at_cap(&common, &env, "2026-12-24T12:00:00Z").is_empty());
@@ -163,12 +163,12 @@ fn a_pause_that_cannot_be_written_is_not_said() {
     let caps = dir.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
     let now = "2026-12-20T12:00:00Z";
-    let resets = l7r_os::iso::parse(now).unwrap() + 3600.0;
+    let resets = karo_os::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
     reading(&dir, ("s1", Some("a")), (61.0, resets), 10);
     run_list(&common, &["499 T10"], now);
     // the scratch file the write goes through stands as a directory
-    let scratch = format!("{}.{}.tmp", l7r_lane::pool_hold::FILE, std::process::id());
+    let scratch = format!("{}.{}.tmp", karo_lane::pool_hold::FILE, std::process::id());
     std::fs::create_dir_all(common.join(scratch)).unwrap();
     assert!(at_cap(&common, &env, now).is_empty());
     assert!(moves_named(&common, PAUSED).is_empty());
@@ -181,7 +181,7 @@ fn a_pause_that_cannot_be_written_is_not_said() {
 // Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
-    use l7r_lane::tiers::{set, BUILDER_ACCOUNT};
+    use karo_lane::tiers::{set, BUILDER_ACCOUNT};
     let (t, common) = repo("t40-keyed");
     let dir = t.path().join("caps");
     std::fs::create_dir_all(&dir).unwrap();
@@ -193,7 +193,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
         _ => None,
     };
     let now = "2026-12-20T12:00:00Z";
-    let resets = l7r_os::iso::parse(now).unwrap() + 3600.0;
+    let resets = karo_os::iso::parse(now).unwrap() + 3600.0;
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
     reading(&dir, ("s1", Some("a")), (95.0, resets), 10);
     run_list(&common, &["499 T40"], now);
@@ -208,31 +208,31 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     std::fs::create_dir_all(secrets.parent().unwrap()).unwrap();
     let keys = |budget: u32| {
         format!(
-            "L7R_KEY_JULIE=sk-j\nL7R_WORKSPACE_JULIE=w\nL7R_BUDGET_JULIE={budget}\nL7R_MARGIN=10\n"
+            "KARO_KEY_JULIE=sk-j\nKARO_WORKSPACE_JULIE=w\nKARO_BUDGET_JULIE={budget}\nKARO_MARGIN=10\n"
         )
     };
     std::fs::write(&secrets, keys(100)).unwrap();
     // a key with budget left: no pause at the cap
     assert!(super::keyed(&common, &env));
     assert!(at_cap(&common, &env, now).is_empty());
-    assert!(l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_none());
+    assert!(karo_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_none());
     assert!(!super::passes(&common, &env));
     // a soft cap's pause standing (a session's) passes the key's builders; the GM's own does not
-    let z = l7r_lane::pool_hold::Pause {
+    let z = karo_lane::pool_hold::Pause {
         reason: "the soft cap".to_owned(),
         utc: now.to_owned(),
-        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
             account: "a".to_owned(),
             usage: 95.0,
             cap: 60.0,
             resets: None,
         }),
     };
-    l7r_lane::pool_hold::pause_as(&common, &z).unwrap();
+    karo_lane::pool_hold::pause_as(&common, &z).unwrap();
     assert!(super::passes(&common, &env));
-    l7r_lane::pool_hold::pause(&common, "the GM's stop", now).unwrap();
+    karo_lane::pool_hold::pause(&common, "the GM's stop", now).unwrap();
     assert!(!super::passes(&common, &env));
-    l7r_lane::pool_hold::resume(&common).unwrap();
+    karo_lane::pool_hold::resume(&common).unwrap();
     // the key spent past its budget less the margin: paused as at inherit
     std::fs::write(&secrets, keys(10)).unwrap();
     assert!(!super::keyed(&common, &env));

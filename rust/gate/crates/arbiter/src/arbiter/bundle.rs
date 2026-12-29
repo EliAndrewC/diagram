@@ -1,18 +1,18 @@
 // The round arbiter's bundle: what `round-arbiter` reads to rule on a trigger, built mechanically from the loop's own record and
-// copied out of the repository. `l7r-gate arbiter bundle <trigger> [--root DIR] [--out DIR] [--missing-ok REASON] [--evidence "F F"]`,
+// copied out of the repository. `karo-gate arbiter bundle <trigger> [--root DIR] [--out DIR] [--missing-ok REASON] [--evidence "F F"]`,
 // `--batch [--triggers "T T"]`, and `--check-ask WHY [--evidence ...]`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_check_rounds::checks::arbiter as core;
-use l7r_check_rounds::checks::reply;
-use l7r_check_rounds::checks::rounds::subject_of_path;
-use l7r_check_rounds::checks::{load, state_path, store::load_all};
-use l7r_records::features::{review_record, task_view};
-use l7r_text::env::Rooted;
-use l7r_text::py_text::split;
+use karo_check_rounds::checks::arbiter as core;
+use karo_check_rounds::checks::reply;
+use karo_check_rounds::checks::rounds::subject_of_path;
+use karo_check_rounds::checks::{load, state_path, store::load_all};
+use karo_records::features::{review_record, task_view};
+use karo_text::env::Rooted;
+use karo_text::py_text::split;
 use serde_json::{json, Map, Value};
 
 use super::project;
@@ -27,7 +27,7 @@ use crate::Reply;
 mod reviews;
 mod sections;
 
-use l7r_gate_round_marks::{dispatches, last_edits, mark_rounds, reply_in, Transcripts};
+use karo_gate_round_marks::{dispatches, last_edits, mark_rounds, reply_in, Transcripts};
 use reviews::{feature_section, plan_rounds, review_verdicts, spec_rounds, transcripts_base};
 use sections::{evidence_section, field, flow_sections, g, red_gate_runs, round_counter, text};
 
@@ -104,7 +104,7 @@ fn round_lines(
     missing: &mut Vec<String>,
 ) -> Result<Vec<String>, Fail> {
     let c = field(v, "check", "None");
-    let verdict = l7r_event_log::guards::event_log_hooks::verdict_of(r);
+    let verdict = karo_event_log::guards::event_log_hooks::verdict_of(r);
     let shown_verdict = if verdict.is_empty() {
         "no reply kept"
     } else {
@@ -239,11 +239,11 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     let c = TRIGGER_FEATURE.captures(trigger).ok().flatten()?;
     // a plan round naming a task that the map moved is read in the feature it moved to
     let number: String = c[1].chars().take_while(char::is_ascii_digit).collect();
-    let now = l7r_records::features::moved::feature_in(root, &number, trigger);
+    let now = karo_records::features::moved::feature_in(root, &number, trigger);
     if now != number {
         return core::feature_now(root, &number, trigger);
     }
-    let d = l7r_gate_core::spec_dir::dir(root, &c[1]);
+    let d = karo_gate_core::spec_dir::dir(root, &c[1]);
     d.is_dir().then_some(d)
 }
 
@@ -266,7 +266,7 @@ fn with_plan(
         files.push(relative(&own, root));
     } else if plan.is_file() {
         // plan.md and each rolled-over part it lists, so that the edits shown are those to any part of the plan
-        let whole = l7r_records::features::archive::plan_parts::files(d);
+        let whole = karo_records::features::archive::plan_parts::files(d);
         files.extend(whole.iter().map(|f| relative(f, root)));
     }
 }
@@ -336,7 +336,7 @@ fn plan_gaps(d: &Path, trigger: &str) -> Vec<String> {
         return Vec::new();
     };
     let mut gaps = Vec::new();
-    let plan = l7r_records::features::archive::plan_parts::full(d);
+    let plan = karo_records::features::archive::plan_parts::full(d);
     if crate::plan::unwritten(&plan).contains(task) {
         gaps.push(format!("{task}'s plan section is the unfilled stub"));
     }
@@ -398,7 +398,7 @@ fn gaps_of(
         .collect();
     if trigger.starts_with("reversal:")
         && rounds.is_empty()
-        && l7r_text::py_text::strip(diff).is_empty()
+        && karo_text::py_text::strip(diff).is_empty()
     {
         let what = if !subject.is_empty() {
             subject
@@ -842,7 +842,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         Err(complaint) => {
             return reply_of_run(
                 String::new(),
-                format!("usage: l7r-gate arbiter bundle: {complaint}\n"),
+                format!("usage: karo-gate arbiter bundle: {complaint}\n"),
                 2,
             )
         }
@@ -868,8 +868,8 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         let s = dashed(&trigger.to_lowercase());
         s[s.len().saturating_sub(60)..].to_owned()
     };
-    let missing_ok = l7r_text::py_text::strip(p.text("--missing-ok", "")).to_owned();
-    if !missing_ok.is_empty() && !l7r_base::escape::enough(&missing_ok) {
+    let missing_ok = karo_text::py_text::strip(p.text("--missing-ok", "")).to_owned();
+    if !missing_ok.is_empty() && !karo_base::escape::enough(&missing_ok) {
         return reply_of_run(String::new(), "arbiter-bundle: MISSING_OK needs a reason of two words and eight characters - MISSING_OK=\"<why the reply is gone>\"\n".to_owned(), 2);
     }
     if !p.on("--batch") && trigger.is_empty() {

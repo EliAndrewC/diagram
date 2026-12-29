@@ -1,4 +1,4 @@
-// `l7r-gate check split-ties --delta ROOT`, a step of `make builder-checks`: refuses a tie that a change adds to the factory's code, of the
+// `karo-gate check split-ties --delta ROOT`, a step of `make builder-checks`: refuses a tie that a change adds to the factory's code, of the
 // kinds `dependencies`, `paths` and `words` ([`crate::ties`]), and a new code file that the lists place on no side. The four-hourly look at finished
 // tasks asks the same of what landed since the look before (the `pace` crate's `pace/new_ties.rs`), since not every change meets the step.
 //
@@ -13,11 +13,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_base::diff::{Reader as Diff, Row};
-use l7r_base::untracked;
-use l7r_gate_core::record::repo::git_show;
-use l7r_gate_core::Reply;
-use l7r_gate_tree::checks::{delta_base, git_z};
+use karo_base::diff::{Reader as Diff, Row};
+use karo_base::untracked;
+use karo_gate_core::record::repo::git_show;
+use karo_gate_core::Reply;
+use karo_gate_tree::checks::{delta_base, git_z};
 
 use crate::sides::{Lists, Side, DIR};
 use crate::source::Source;
@@ -25,7 +25,7 @@ use crate::ties::paths::holds;
 use crate::ties::place::document;
 use crate::ties::{Kind, Reader, Text, Tie};
 
-const USAGE: &str = "usage: l7r-gate check split-ties --delta ROOT\n";
+const USAGE: &str = "usage: karo-gate check split-ties --delta ROOT\n";
 // The name its runs are recorded under in the `usage_log`.
 pub const USAGE_LOG_TOOL: &str = "check-split-ties";
 const KINDS: [Kind; 3] = [Kind::Dependencies, Kind::Paths, Kind::Words];
@@ -229,7 +229,7 @@ impl Added {
     }
 }
 
-// `l7r-gate check split-ties --delta ROOT`.
+// `karo-gate check split-ties --delta ROOT`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let root = match args {

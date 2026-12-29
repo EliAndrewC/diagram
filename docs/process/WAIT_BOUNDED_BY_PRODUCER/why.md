@@ -52,7 +52,7 @@ wait that can only find itself, and a waiter already spinning is named.
   in its own command matches that command's shell, bracketed or not, so a `pgrep` wait never ends and a `pkill` kills its own
   shell. So a pattern still matching its command after `NO_POLLING`'s bracketing and scoping is refused, the escaped path as
   well, and the refusal names the forms that cannot find themselves: the PID of the launched process (`kill -0 $pid`), its log
-  run in the background, or `l7r-gate.sh own-make <target>` for a make run. Why it is refused rather than rewritten to one of
+  run in the background, or `karo-gate.sh own-make <target>` for a make run. Why it is refused rather than rewritten to one of
   them is unexplained.
 - **`dead_waiter_reported`: a spinning loop is invisible to a look by hand.** At any instant the visible process is the loop's
   own `sleep`, so a census by process age misses the loop and one by name sees only `sleep`; so every process's command line is

@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::run::fixup::head::Lint;
-use l7r_gate_reviews::reviews::tier_review::Class;
+use karo_gate_reviews::reviews::tier_review::Class;
 use serde_json::json;
 
 // The plan gate's row owing batch lane-1's own review, opening with `head`: the row whole, or cut to its tail as the first pass may

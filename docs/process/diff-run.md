@@ -3,7 +3,7 @@
 Load this file when: you write or run a port's differential (what moved, FR-002's signal), or a plan states a differential's case count.
 
 Feature 449 T161 (the GM's approved proposal of 2026-11-16, the differentials rerunning only what a fix touched, enforced by tooling as
-his 2026-11-11 words ask; `F449/request.md`). Every port task's comparison runs through `l7r-gate diff-run` (crate
+his 2026-11-11 words ask; `F449/request.md`). Every port task's comparison runs through `karo-gate diff-run` (crate
 `rust/gate/crates/diffrun/`), not a hand-written driver loop: it runs each case on both sides, compares, keeps each side's result, and
 after a fix reruns only the sides whose key moved.
 
@@ -75,21 +75,21 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
 {
   "vars": {"C": "{WORLD}/clone"},
   "world": {
-    "checkout": {"repo": "/diagram/.worktrees/b1", "rev": "{REV}", "into": "clone", "sparse": ["docs", "map-data", "scripts"]},
+    "checkout": {"repo": "/karo/.worktrees/b1", "rev": "{REV}", "into": "clone", "sparse": ["docs", "map-data", "scripts"]},
     "setup": [["python3", "-I", "{ROOT}/fixtures.py", "{WORLD}"]],
     "cwd": "{C}", "wrap": ["{ROOT}/ns.sh"],
     "files": ["clone/research/archive", "home", "server.log"], "ignore": [".git"],
     "extras": [{"name": "log remote", "cmd": ["git", "-C", "{WORLD}/remote.git", "log", "--format=%s"]},
                {"name": "server", "path": "{WORLD}/server.log"}],
-    "env": {"L7R_GATE_STALE_OK": "1"}, "env_drop_prefixes": ["L7R_"],
+    "env": {"KARO_GATE_STALE_OK": "1"}, "env_drop_prefixes": ["KARO_"],
     "timeout_s": 900, "max_text_bytes": 5000000, "inputs": ["setup.py", "pages"]
   },
   "sides": {
     "old": {"label": "py", "cmd": ["python3", "{ROOT}/old_tool.py"], "vars": {"REV": "<old sha>"},
-            "fingerprint": [{"git": "/diagram/.worktrees/b1", "rev": "<old sha>"}]},
-    "new": {"label": "rs", "cmd": ["scripts/gates/l7r-gate.sh", "record", "archive"], "vars": {"REV": "<new sha>"},
-            "build": [["sh", "-c", "env -u L7R_GATE_STALE_OK /diagram/.worktrees/b1/scripts/gates/l7r-gate.sh --version"]],
-            "fingerprint": ["/diagram/.worktrees/b1/rust/gate", "/diagram/.worktrees/b1/rust/guard"]}
+            "fingerprint": [{"git": "/karo/.worktrees/b1", "rev": "<old sha>"}]},
+    "new": {"label": "rs", "cmd": ["scripts/gates/karo-gate.sh", "record", "archive"], "vars": {"REV": "<new sha>"},
+            "build": [["sh", "-c", "env -u KARO_GATE_STALE_OK /karo/.worktrees/b1/scripts/gates/karo-gate.sh --version"]],
+            "fingerprint": ["/karo/.worktrees/b1/rust/gate", "/karo/.worktrees/b1/rust/guard"]}
   },
   "normalizations": [
     {"name": "stamp", "regex": "\\d{8}T\\d{6}Z", "replace": "<stamp>"},
@@ -98,7 +98,7 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
   ],
   "cases": [
     {"name": "url direct", "steps": [["{CMD}", "url", "http://www.site-a.test/p/p10.html"]],
-     "sources": ["/diagram/.worktrees/b1/rust/gate/crates/archive"], "inputs": ["pages/p10.html"]},
+     "sources": ["/karo/.worktrees/b1/rust/gate/crates/archive"], "inputs": ["pages/p10.html"]},
     {"name": "set up mid-case", "env": {"GM": "0"}, "norms": ["sorted-stdout"], "files": ["home"],
      "steps": [["{CMD}", "report"], {"argv": ["bash", "-c", "mkdir -p {WORLD}/gm"], "compare": false}, ["{CMD}", "report"]]}
   ]
@@ -125,7 +125,7 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
   setup again; it is removed at the run's end. A test holds a reset world equal to a fresh one (every path, its bytes and mode, the
   index, HEAD, refs and `git status`) after cases that write, delete, add untracked and ignored files, change modes and kinds, stage,
   commit, stash and write under `.git/`. A moved ref of the repository, a changed checkout or `GIT_` variable, or a reset step that fails
-  makes the world anew; sparse worlds are always fresh. `--fresh-worlds` (on `l7r-gate diff-run`) turns the reuse off.
+  makes the world anew; sparse worlds are always fresh. `--fresh-worlds` (on `karo-gate diff-run`) turns the reuse off.
   WHY: a whole world's checkout of 27,770 files took 1.25-1.33 s and its removal 0.27-0.30 s of a side's 1.6 s; a reset 0.1-0.2 s.
   Measured on T174's and T175's harnesses (`VERIFY=1 JOBS=4` from an empty state, one binary, fresh and reused alternating, the host's
   load 0.8-5 of 22 cores, 2026-11-18): T174's 113 cases 152.4 s fresh, 51.0 s reused; T175's 207 cases 376.1 s fresh, 164.5 s reused -

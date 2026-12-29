@@ -13,14 +13,14 @@ use std::process::Command;
 // The `LAST CHECK:` line of `tree`, held since `since`, where the builder before left work `open` or not; empty where the tree
 // keeps no check or cannot say.
 pub(super) fn line(tree: &Path, since: &str, open: bool) -> String {
-    let since = l7r_os::iso::parse(since).unwrap_or(0.0);
-    let script = l7r_os::kept_build::script(tree, "scripts/gates/last-run.sh");
+    let since = karo_os::iso::parse(since).unwrap_or(0.0);
+    let script = karo_os::kept_build::script(tree, "scripts/gates/last-run.sh");
     let mut ask = Command::new("bash");
     ask.arg(script).args(["--last", &since.to_string()]);
     ask.current_dir(tree);
     // a hook's own git names would read another tree
     ask.env_remove("GIT_DIR").env_remove("GIT_WORK_TREE");
-    let out = l7r_gate_core::spawn::output(&mut ask)
+    let out = karo_gate_core::spawn::output(&mut ask)
         .ok()
         .filter(|o| o.status.success());
     let said = out.map(|o| String::from_utf8_lossy(&o.stdout).into_owned());

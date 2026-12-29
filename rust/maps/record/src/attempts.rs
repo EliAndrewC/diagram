@@ -14,9 +14,9 @@ use serde_json::{json, Map, Value};
 
 use crate::blocked::{blocked, domains, type_name, Fault};
 use crate::consulted::{self, get, norm, text};
-use l7r_os::html_text::unescape;
-use l7r_text::py_text::{repr, strip};
-use l7r_text::pyjson::{dumps, loads, py_str, truthy};
+use karo_os::html_text::unescape;
+use karo_text::py_text::{repr, strip};
+use karo_text::pyjson::{dumps, loads, py_str, truthy};
 
 pub const LOG: &str = "research/source-attempts.jsonl";
 pub const NOT_KEPT: &str = "research/not-kept.jsonl";
@@ -33,17 +33,17 @@ pub const UNKNOWN_SOUGHT: &str = "unknown - recorded before feature 312";
 pub const SEED: &str = "ledger-2026-10-02";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // `\n?`: a final newline is let by, as Python's `$` lets one by
 static STEM: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}\n?\z"));
 static OLD: LazyLock<Regex> = LazyLock::new(|| re(r"^([a-z0-9-]+(?:/[a-z0-9-]+)*)/(\d{3})\n?\z"));
 
-// The tree whose `research/` holds the log: `root`, or `L7R_ATTEMPTS_ROOT`, which the tests set.
+// The tree whose `research/` holds the log: `root`, or `KARO_ATTEMPTS_ROOT`, which the tests set.
 #[must_use]
 pub fn base(root: &Path) -> PathBuf {
-    let at = consulted::var("L7R_ATTEMPTS_ROOT");
+    let at = consulted::var("KARO_ATTEMPTS_ROOT");
     if at.is_empty() {
         root.to_path_buf()
     } else {
@@ -54,7 +54,7 @@ pub fn base(root: &Path) -> PathBuf {
 // The local date, asked of `date(1)`, since this crate reads no time zone itself.
 #[must_use]
 pub fn today() -> String {
-    l7r_os::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out
+    karo_os::tool::ask(Path::new("/"), "date", &["+%Y-%m-%d"], "").out
 }
 
 // The log's lines, or those of another file of the record's, `rel`.
@@ -126,7 +126,7 @@ pub fn line(
         ));
     }
     let feature = if more.feature.is_empty() {
-        l7r_text::names::key_of(&consulted::var("SPECIFY_FEATURE"))
+        karo_text::names::key_of(&consulted::var("SPECIFY_FEATURE"))
     } else {
         more.feature.to_owned()
     };

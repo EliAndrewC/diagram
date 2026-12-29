@@ -3,15 +3,15 @@
 use serde_json::{json, Value};
 
 use super::{decide, hit};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::session::Session;
 
 // The tree the cases are judged against, and a clone of it.
 const MAIN: &str = "/repo";
 const CLONE: &str = "/repo/.clones/c";
 
 fn event(tool: &str, input: &Value) -> Event {
-    l7r_os::log::quiet();
+    karo_os::log::quiet();
     Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": tool, "tool_input": input}),
@@ -371,7 +371,7 @@ fn copies(root: &std::path::Path) {
 // Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
-    let root = std::env::temp_dir().join(format!("l7r-readme-t67-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-readme-t67-{}", std::process::id()));
     copies(&root);
     let p = |rel: &str| format!("{}/{rel}", root.display());
     let main = p("main");
@@ -434,7 +434,7 @@ fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
 // Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
-    let root = std::env::temp_dir().join(format!("l7r-readme-t67-made-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-readme-t67-made-{}", std::process::id()));
     copies(&root);
     let p = |rel: &str| format!("{}/{rel}", root.display());
     let (main, clone) = (p("main"), p("main/.clones/c"));
@@ -571,7 +571,7 @@ fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
     let want = cases.map(|(cmd, _, is)| (cmd, is.map(str::to_owned)));
     assert_eq!(got, want);
     // the mirror's origin by URL, with no directory: the one git names from it
-    let root = std::env::temp_dir().join(format!("l7r-readme-t67-place-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-readme-t67-place-{}", std::process::id()));
     copies(&root);
     let main = format!("{}/main", root.display());
     let url = |write: &str| {
@@ -625,7 +625,7 @@ fn the_refusal_and_the_escape() {
 // Asserts README_WRITTEN_BY_GM.destination_judged.
 #[test]
 fn a_triple_quote_nothing_closes_is_judged_in_time() {
-    const CHILD: &str = "L7R_README_TRIPLE_IN_TIME";
+    const CHILD: &str = "KARO_README_TRIPLE_IN_TIME";
     let cmd = format!(
         "python3 - <<'EOF'\nopen('README.md', 'w').write('x')\ns = '''it {} '\nEOF",
         "\\n".repeat(40)
@@ -634,7 +634,7 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
         println!("T113 answered {:?}", bash(&cmd));
         return;
     }
-    let (passed, said) = l7r_os::testkit::passes_in_time(
+    let (passed, said) = karo_os::testkit::passes_in_time(
         "guards::readme_hooks::tests::a_triple_quote_nothing_closes_is_judged_in_time",
         CHILD,
         30,
@@ -646,13 +646,13 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
 
 // The program's text without its triple-quoted strings is what a pattern would leave with `replace_all`, on every text of up to 3
 // pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline and a character of two bytes and a spread of
-// longer ones; the spans themselves are held to the pattern in `l7r_text::shape`'s tests.
+// longer ones; the spans themselves are held to the pattern in `karo_text::shape`'s tests.
 #[test]
 fn the_text_without_its_triples_is_the_patterns() {
     let pattern =
-        l7r_text::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
+        karo_text::regex::build(r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#).unwrap();
     let pieces = ["\"", "\"\"\"", "'", "'''", "\\", "a", "\n", "é"];
-    for text in l7r_os::testkit::texts_by(&pieces, 3) {
+    for text in karo_os::testkit::texts_by(&pieces, 3) {
         let without = super::without_triples(&text);
         assert_eq!(without, pattern.replace_all(&text, "\"\""), "{text:?}");
     }
@@ -664,7 +664,7 @@ fn the_text_without_its_triples_is_the_patterns() {
 // Asserts README_WRITTEN_BY_GM.tree_bounds.
 #[test]
 fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree() {
-    let root = std::env::temp_dir().join(format!("l7r-readme-t022-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-readme-t022-{}", std::process::id()));
     let p = |rel: &str| format!("{}/{rel}", root.display());
     let pointer = |tree: &str, id: &str| {
         let gd = root.join("main/.git/worktrees").join(id);
@@ -694,13 +694,13 @@ fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree
     .unwrap();
     std::fs::create_dir_all(root.join("scratch/.git")).unwrap();
     let main = p("main");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: root.join("main/.worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
     let at = |cmd: &str, standing: &str| {
         let mut e = event("Bash", &json!({"command": cmd}));
         e.input["cwd"] = json!(standing);
@@ -771,7 +771,7 @@ fn a_work_tree_added_through_a_git_directory_is_judged_by_that_repository() {
         .map(|(cmd, _, is)| (cmd, is.map(str::to_owned)));
     assert_eq!(got, want);
     // a git directory that is no work tree's `.git` is known by its own origin
-    let root = std::env::temp_dir().join(format!("l7r-readme-t88-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("karo-readme-t88-{}", std::process::id()));
     copies(&root);
     let apart = root.join("apart");
     std::fs::create_dir_all(&apart).unwrap_or_default();

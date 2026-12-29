@@ -55,7 +55,7 @@
 //   to `core` that turns `lane`'s tests red is placed on nobody here and is left to the caller's search.
 // - A file's: every change whose delta holds that path.
 // - A suite's: every change that holds the guard's script of that name, its `tests/hooks/test-<stem>.` files, or its guard's
-//   sources (`<snake>*` in a directory of `l7r_paths::guard_files::module_dirs`, the stem's dashes as underscores).
+//   sources (`<snake>*` in a directory of `karo_paths::guard_files::module_dirs`, the stem's dashes as underscores).
 // - A row's: the changes whose tasks the row opens with (`T13, T14: ...`, the first pass's own form for a task's refusal), and
 //   those with a path the row's text names. Where one of the row's refusals ([`refusals`]) names a failing line
 //   (`<path>:<line>`), that refusal is read by those files alone, whether or not a change holds one. A push row is read by what
@@ -94,7 +94,7 @@ pub const STEPS: &[&str] = &[
 const ONE_PASS: [&str; 2] = ["lint", "format"];
 // `make hooks-test`'s line for a red suite (the Makefile's `hooks-test` recipe).
 const SUITE: &str = "HOOK TESTS FAILED: ";
-// The gate's line for a guard message owed a review or a cut (`l7r-guard messages check`,
+// The gate's line for a guard message owed a review or a cut (`karo-guard messages check`,
 // `rust/guard/src/suite_tools/messages.rs`).
 const MESSAGE: &str = "GUARD MESSAGE ";
 // The `<why>`s of a wording no review has ruled on yet: one message-check, its verdict recorded, answers it.
@@ -351,7 +351,7 @@ pub enum Verdict {
     // Each placed change, by its index among the changes, with its units, in the changes' order.
     Placed(Vec<(usize, Vec<String>)>),
     // Every unit names a change and some unit several: the changes any unit names, by their indices, in order. A halving runs
-    // over these alone, the batch's other changes riding with each set it runs (`l7r_gate_lane_batch::halve`).
+    // over these alone, the batch's other changes riding with each set it runs (`karo_gate_lane_batch::halve`).
     Candidates(Vec<usize>),
     Unplaced,
 }
@@ -639,7 +639,7 @@ fn touches(red: &Red, change: &Change) -> bool {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
             let snake = stem.replace('-', "_");
-            let sources = l7r_paths::guard_files::module_dirs()
+            let sources = karo_paths::guard_files::module_dirs()
                 .iter()
                 .map(|d| format!("{d}{snake}"))
                 .collect::<Vec<_>>();
@@ -660,13 +660,13 @@ fn touches(red: &Red, change: &Change) -> bool {
                 && named.iter().all(|t| {
                     // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features
                     let id = t.split_once(':').map_or(*t, |(f, id)| {
-                        if l7r_text::names::is_key(f) {
+                        if karo_text::names::is_key(f) {
                             id
                         } else {
                             ""
                         }
                     });
-                    l7r_text::py_text::is_task(id)
+                    karo_text::py_text::is_task(id)
                 })
                 && named.iter().any(|t| change.tasks.iter().any(|c| c == t));
             let by_file = |refusal: &String| {

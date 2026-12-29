@@ -5,8 +5,8 @@
 
 use std::fmt::Write as _;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_lane::pool_hold;
+use karo_gate_core::ci::fixtures::put;
+use karo_lane::pool_hold;
 
 use super::super::{run, Words};
 use crate::told::layout_world;
@@ -27,7 +27,7 @@ fn refused(common: &std::path::Path, moves: &[(&str, &str)]) {
             let _ = writeln!(out, "{{\"utc\": \"2026-12-13T07:42:51Z\", \"event\": \"move\", \"move\": \"run-refused\", \"task\": \"{task}\", \"run\": \"{run}\", \"said\": \"refused: memory\", \"heads\": \"a b\"}}");
             out
         });
-    put(common, "l7r-lane/lane.jsonl", &lines);
+    put(common, "karo-lane/lane.jsonl", &lines);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.refused_task_carried.

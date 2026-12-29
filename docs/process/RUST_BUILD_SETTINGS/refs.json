@@ -46,11 +46,11 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
@@ -123,12 +123,12 @@
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
-    "scripts/gates/l7r-gate.sh",
-    "scripts/hooks/l7r-guard.sh",
+    "scripts/gates/karo-gate.sh",
+    "scripts/hooks/karo-guard.sh",
     "scripts/hooks/lib/tool-store.sh",
     "scripts/make/builder-checks.mk",
-    "tests/hooks/test-l7r-gate.17.sh",
-    "tests/hooks/test-l7r-gate.6.sh"
+    "tests/hooks/test-karo-gate.17.sh",
+    "tests/hooks/test-karo-gate.6.sh"
   ],
   "names": [
     {
@@ -517,7 +517,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-results.md",
@@ -553,7 +553,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/m9-run.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/family.sh",
@@ -713,7 +713,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/rust-test.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t664-crate-peak-rss/crates.py",
@@ -769,7 +769,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/cover-lines.txt",
@@ -1177,7 +1177,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/e2e.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/results.md",
@@ -1297,7 +1297,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/q7.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/raw.tsv",
@@ -1333,7 +1333,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/run.sh",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/build.sh",
@@ -1878,11 +1878,11 @@
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
-      "file": "scripts/hooks/l7r-guard.sh",
+      "file": "scripts/hooks/karo-guard.sh",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
@@ -1894,11 +1894,11 @@
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "file": "tests/hooks/test-karo-gate.17.sh",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "file": "tests/hooks/test-karo-gate.6.sh",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     }
   ]

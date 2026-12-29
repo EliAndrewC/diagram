@@ -4,11 +4,11 @@
 use std::path::{Path, PathBuf};
 
 use super::{done, handed_at_head, landed, nothing_done, pool};
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 // The tree's own aside directory.
 fn aside(tree: &Path) -> PathBuf {
-    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-scratch-aside")
+    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("karo-scratch-aside")
 }
 
 // Asserts BUILDER_SCRATCH_NOT_COMMITTED.scratch_set_aside.

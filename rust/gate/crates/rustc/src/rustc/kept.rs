@@ -8,12 +8,12 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::sha256;
+use karo_base::sha256;
 use serde_json::Value;
 
 use super::{crates, own, re, run, rust_text, World};
-pub(super) use l7r_gate_rustc_base::built::{built_from, depended, rel_dir, relative, WORKSPACE};
-pub(super) use l7r_gate_rustc_base::{
+pub(super) use karo_gate_rustc_base::built::{built_from, depended, rel_dir, relative, WORKSPACE};
+pub(super) use karo_gate_rustc_base::{
     blanked, declared_reads, library_tests_only, metadata_list, under, unit_tests_only,
 };
 
@@ -68,7 +68,7 @@ static TREE_READER: LazyLock<Regex> =
     LazyLock::new(|| re(r"CARGO_MANIFEST_DIR|(?<!\.)\btop(?:level)?\(\)"));
 
 // What a check depends on: `Source` the crate, the crates it builds from and the workspace's manifests; `Tests` that and what its tests
-// read of the tree at run time, as its manifest declares (`[package.metadata.l7r] reads`); `Own` the crate's own files, the workspace's
+// read of the tree at run time, as its manifest declares (`[package.metadata.karo] reads`); `Own` the crate's own files, the workspace's
 // manifests and rustfmt's configuration alone.
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Reads {
@@ -110,7 +110,7 @@ fn hash_file(path: &Path) -> String {
 }
 
 pub(super) fn git_z(root: &Path, args: &[&str]) -> Vec<String> {
-    let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
+    let done = karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args));
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)
         .split('\0')
@@ -138,7 +138,7 @@ fn indexed(root: &Path) -> BTreeMap<String, String> {
 
 // [`content_ids`], over the index's `ids` where the caller has them already.
 fn content_ids_over(root: &Path, mut ids: BTreeMap<String, String>) -> BTreeMap<String, String> {
-    let moved = l7r_base::untracked::moved(root);
+    let moved = karo_base::untracked::moved(root);
     let (here, gone): (Vec<String>, Vec<String>) =
         moved.into_iter().partition(|p| root.join(p).is_file());
     for path in gone {
@@ -158,7 +158,7 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
     git.arg("-C")
         .arg(root)
         .args(["hash-object", "--stdin-paths"]);
-    let done = l7r_os::spawn::fed(&mut git, paths.join("\n") + "\n");
+    let done = karo_os::spawn::fed(&mut git, paths.join("\n") + "\n");
     let out = done.map(|o| o.stdout).unwrap_or_default();
     String::from_utf8_lossy(&out)
         .lines()
@@ -344,7 +344,7 @@ pub(super) fn code_ids(root: &Path, ids: &BTreeMap<String, String>) -> AllViews 
     code_ids_kept(root, ids, None)
 }
 
-// THE VIEWS KEPT BY CONTENT: reading and hashing every tracked Rust file took most of a second of each `l7r-gate rust` call, more than
+// THE VIEWS KEPT BY CONTENT: reading and hashing every tracked Rust file took most of a second of each `karo-gate rust` call, more than
 // all else it did before its check ran. A file's views are a function of its path and its content, which its blob id names, so they are
 // kept in `cache` under `<path> <blob id>` and a run reads only the files whose content moved. The cache's first line is the hash of
 // the code that computes a view (`code::stamp`), so a change to how a view is read starts it again and no other rebuild of the checks
@@ -441,7 +441,7 @@ fn binary_key(
     passed: &mut bool,
 ) -> Option<(String, Option<String>, Vec<String>)> {
     let args = binary_args(cmd);
-    let began = l7r_event_log::guards::event_log_hooks::began();
+    let began = karo_event_log::guards::event_log_hooks::began();
     let _held = super::phase::opened(world, "build", &[manifest], began);
     // in the lane it was told: a build of this crate alone takes the small lane, never a place in the wide queue
     let built = told.cargo(world, &args, manifest);
@@ -625,7 +625,7 @@ impl Kept {
         let (code, interface, includes, tests, lints) = if by_code {
             let cache =
                 (!git_dir.is_empty()).then(|| Path::new(&git_dir).join("rust-checks/code-views"));
-            let shared = l7r_text::layout::common_dir(&world.root)
+            let shared = karo_text::layout::common_dir(&world.root)
                 .map(|c| c.join("rust-checks/code-views-shared"));
             let files = (cache.as_deref(), shared.as_deref());
             code_ids_kept_by(&world.root, &ids, files, &code::stamp())
@@ -714,7 +714,7 @@ pub(super) struct Verdict {
 
 impl Verdict {
     // The crate's kept result for `cmd`, and whether it stands: its key among the last green ones, or, for a test run, a binary that
-    // already passed (its key then kept too). A fresh run (`L7R_RUST_FRESH`) stands on nothing, and still keeps what it finds green.
+    // already passed (its key then kept too). A fresh run (`KARO_RUST_FRESH`) stands on nothing, and still keeps what it finds green.
     pub(super) fn ask(
         world: &World,
         cmd: &str,
@@ -809,7 +809,7 @@ pub(super) fn undeclared_refusal(world: &World, blind: &[&PathBuf]) -> Reply {
         .collect();
     Reply {
         stdout: String::new(),
-        stderr: format!("rust-checks: these crates' sources name the tree outside the crate (CARGO_MANIFEST_DIR, top(), toplevel()) but their Cargo.toml declares nothing their tests read, so a kept result could stand over a tree the tests no longer pass on:\n{names}add `[package.metadata.l7r]` with `reads = [\"<path>/\", ...]` (\".\" the whole tree) to each Cargo.toml\n"),
+        stderr: format!("rust-checks: these crates' sources name the tree outside the crate (CARGO_MANIFEST_DIR, top(), toplevel()) but their Cargo.toml declares nothing their tests read, so a kept result could stand over a tree the tests no longer pass on:\n{names}add `[package.metadata.karo]` with `reads = [\"<path>/\", ...]` (\".\" the whole tree) to each Cargo.toml\n"),
         code: 1,
     }
 }

@@ -1,6 +1,6 @@
 // A builders' step that `make builder-steps` found uncovered and did not hold (`snapshot/ruled.rs`), filed as one task a step.
 
-use l7r_lane_facts::watch_filing::waiting;
+use karo_lane_facts::watch_filing::waiting;
 
 use super::again::{batch, filer, on_staging};
 use super::*;
@@ -72,7 +72,7 @@ fn a_finding_is_filed_once_though_the_runner_stopped_and_every_change_is_promote
     let here = files.iter().filter(|f| holds(&w, DEVELOP, f)).count();
     assert_eq!((here, w.tip(DEVELOP)), (3, w.tip(STAGING)));
     // stopped here: a new runner cuts the next batch, whose own run ends before it files, and then another
-    *filer.refuses.borrow_mut() = Some(l7r_os::testkit::says(2, ""));
+    *filer.refuses.borrow_mut() = Some(karo_os::testkit::says(2, ""));
     batch(&w, 200.0, "rust/c/d.rs", "");
     assert_eq!((filer.count(), waiting(&w.common).len()), (1, 1));
     *filer.refuses.borrow_mut() = None;

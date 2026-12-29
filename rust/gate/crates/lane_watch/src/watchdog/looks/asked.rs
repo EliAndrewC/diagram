@@ -5,12 +5,12 @@
 
 use std::path::Path;
 
-use l7r_gate_process_checks::checks::process_idents::looks::kept::{
+use karo_gate_process_checks::checks::process_idents::looks::kept::{
     self, moved, ALL, ASKED, ENDED, HAND, READ, RUNNING,
 };
-use l7r_lane_facts::agent::lives;
-use l7r_os::signal::{send, Target, SIGTERM};
-use l7r_records::features::review_record::RULE_CHECK;
+use karo_lane_facts::agent::lives;
+use karo_os::signal::{send, Target, SIGTERM};
+use karo_records::features::review_record::RULE_CHECK;
 use serde_json::{json, Value};
 
 use crate::dispatch::Sent;

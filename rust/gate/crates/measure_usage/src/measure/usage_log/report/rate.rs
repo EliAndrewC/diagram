@@ -15,7 +15,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Spec};
+use karo_gate_core::record::args::{parse_with, Spec};
 
 use super::super::super::events::{fixed, ts};
 use super::super::super::reply;
@@ -309,7 +309,7 @@ pub(super) fn stretch(name: &str, args: &[String], now: u64, render: Render) -> 
     }
 }
 
-// `l7r-gate measure week-usage [--root <tree>] --since <utc> [--until <utc>]`.
+// `karo-gate measure week-usage [--root <tree>] --since <utc> [--until <utc>]`.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64) -> Reply {

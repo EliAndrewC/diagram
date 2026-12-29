@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::run::seam::Action;
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 fn units(us: &[&str]) -> Vec<String> {
     us.iter().map(|u| (*u).to_owned()).collect()
@@ -86,7 +86,7 @@ fn other_reds_are_not_checkable() {
 }
 
 // A tree with a workspace manifest at `rust/`, the crate `rust/x` and its file, and a file under no crate.
-fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
+fn tree(tag: &str) -> karo_os::tempdir::TempDir {
     let d = scratch(tag);
     put(
         d.path(),
@@ -289,15 +289,15 @@ mod e2e {
 
     // A clone at `base` holding the crate `rust/c` and `f.txt`.
     struct World {
-        _dir: l7r_os::tempdir::TempDir,
+        _dir: karo_os::tempdir::TempDir,
         root: std::path::PathBuf,
         common: std::path::PathBuf,
         base: String,
     }
 
     fn world(tag: &str) -> World {
-        use l7r_gate_core::ci::fixtures::{commit, git as fx};
-        let dir = l7r_os::tempdir::TempDir::new(tag);
+        use karo_gate_core::ci::fixtures::{commit, git as fx};
+        let dir = karo_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         fx(&root, &["init", "-q", "-b", "main"]);
@@ -320,13 +320,13 @@ mod e2e {
     }
 
     fn head(w: &World) -> String {
-        l7r_gate_core::ci::fixtures::git(&w.root, &["rev-parse", "HEAD"])
+        karo_gate_core::ci::fixtures::git(&w.root, &["rev-parse", "HEAD"])
     }
 
     // A world whose crate `rust/c` holds the test file `src/t.rs` and one feature directory (a re-check's `SPECIFY_FEATURE`), with
     // `staging` one commit on, `f.txt` changed there.
     fn world_with(tag: &str) -> World {
-        use l7r_gate_core::ci::fixtures::{commit, git as fx};
+        use karo_gate_core::ci::fixtures::{commit, git as fx};
         let w = world(tag);
         commit(&w.root, "rust/c/src/t.rs", "\n");
         commit(&w.root, "specs/open/features/001-x/spec.md", "\n");
@@ -373,7 +373,7 @@ fn a_re_check_of_tests_stands_on_no_kept_green() {
             words[2..4],
             [format!("STEP={step}"), "CRATE=rust/a rust/b".to_owned()]
         );
-        let asked = words.iter().any(|w| w == "L7R_RUST_FRESH=1");
+        let asked = words.iter().any(|w| w == "KARO_RUST_FRESH=1");
         assert_eq!(asked, fresh, "{step}");
     }
 }
@@ -381,7 +381,7 @@ fn a_re_check_of_tests_stands_on_no_kept_green() {
 // A red that no one run answers is not re-checked, and nothing more is read of it.
 #[test]
 fn a_red_no_one_run_answers_reads_no_tip() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-recheck-none");
+    let dir = karo_os::tempdir::TempDir::new("lane-recheck-none");
     let r = red(&["review f1 scope"], "/a.log");
     let desc = read(&lane_at(dir.path()), "lane-1", "d1", dir.path(), &r);
     assert_eq!(desc, Ok(Desc::default()));

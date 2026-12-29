@@ -7,7 +7,7 @@ An item is a quoted passage of the GM's in the notes, or a section of them that 
   its `id`, the file its words stand in (`source`) and their opening (`anchor`). Its words stand in the notes, or behind a pointer as
   `GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed` asks.
 - `row_never_removed`: a row is never taken out. An item with nothing to ask is marked `no-ask`, with why.
-- `marks_in_shared_store`: where an item stands is a mark in `l7r-note-marks/marks.jsonl` of the git common directory, which every tree
+- `marks_in_shared_store`: where an item stands is a mark in `karo-note-marks/marks.jsonl` of the git common directory, which every tree
   shares and nobody checks in or edits by hand. An item with no mark counts as not begun.
   - `make note-mark` adds one: `full`, `unmeasured`, `partly`, `not-begun`, `waits`, `overtaken` or `no-ask`, each with what it needs.
     What the mark rests on must be found: a rule, a list's question, a file or a commit.
@@ -28,5 +28,5 @@ An item is a quoted passage of the GM's in the notes, or a section of them that 
 - `measurement_units_named`: a bundle gives each cited decision's files whole, but only names its generated `refs.json` and the
   units under its `measurements/`. The agent rules on the decision and its `measurements.jsonl`, and opens neither.
 
-`l7r-gate check process-coverage` refuses a breach of either of the first two rules, in `make quick` and at the push. No refusal here has
+`karo-gate check process-coverage` refuses a breach of either of the first two rules, in `make quick` and at the push. No refusal here has
 an escape: each names the line and its fix.

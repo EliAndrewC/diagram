@@ -1,6 +1,6 @@
 // The GM's complaints are carried on by the runner: an hourly tick, and the agent whose step it is, one at a time.
 
-use l7r_lane::tiers::{set, RUN_DISPATCH};
+use karo_lane::tiers::{set, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::complaints::{in_flight, sweep, ASKED, COUNT, READ, TICKED};
@@ -42,7 +42,7 @@ impl World {
             .iter()
             .map(|s| json!({"state": s, "since": since}).to_string())
             .collect();
-        std::fs::write(self.common.join("l7r-complaints.jsonl"), rows.join("\n")).unwrap();
+        std::fs::write(self.common.join("karo-complaints.jsonl"), rows.join("\n")).unwrap();
     }
 
     // The moves the sweep at `now` made, by name.

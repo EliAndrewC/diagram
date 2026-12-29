@@ -8,7 +8,7 @@
 use std::borrow::Cow;
 use std::path::Path;
 
-use l7r_records::features::review_record::{self, PLAN_REVIEW, PLAN_SECONDS};
+use karo_records::features::review_record::{self, PLAN_REVIEW, PLAN_SECONDS};
 use serde_json::{json, Value};
 
 use super::history::History;
@@ -27,7 +27,7 @@ const READS: usize = 10;
 // The task that a section's one verdict is recorded under: the first that its heading lists, else `task`.
 fn lead_of(section: &str, task: &str) -> String {
     let title = section.lines().next().unwrap_or_default();
-    let all = l7r_os::plan_text::leading_tasks(title.trim_start_matches('#').trim());
+    let all = karo_os::plan_text::leading_tasks(title.trim_start_matches('#').trim());
     all.first().map_or(task, |t| *t).to_owned()
 }
 

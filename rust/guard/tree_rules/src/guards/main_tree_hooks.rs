@@ -1,19 +1,19 @@
 // PROCESS: SESSION_WRITES_IN_OWN_TREE
 //
 // `main-tree-hooks`: A WRITE THAT WOULD LAND IN THE MAIN CHECKOUT, THE MIRROR, IS MOVED TO THE SESSION'S CLONE; ONE THAT NAMES THE MIRROR IS
-// REFUSED. A command's verdict is `l7r_tree_walk::tree::judge`; the clone is resolved only when a write would land in the mirror. A file
+// REFUSED. A command's verdict is `karo_tree_walk::tree::judge`; the clone is resolved only when a write would land in the mirror. A file
 // tool's call names its file, so it is refused by that path alone. `MAIN_TREE_OK` with a reason stands the guard aside in a command; a
 // file tool's call has no place for it that would not be written into the file.
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_text::layout::{Layout, Shape};
-use l7r_tree_walk::tree::{
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log;
+use karo_os::session::Session;
+use karo_text::layout::{Layout, Shape};
+use karo_tree_walk::tree::{
     classify, context_line, explain, judge as tree_judge, normpath, Verdict,
 };
 
@@ -27,13 +27,13 @@ pub const GUARD: Guard = Guard {
 
 // The mirror for a hook standing in `cwd`: the main checkout of the project, never of whatever repository the shell stands in. The
 // project is the one around `cwd`, past a scratch repository inside a tree; else, from outside it (a scratch clone in `/tmp`), the one the
-// guard serves, `L7R_GUARD_TREE`. Where neither names a coordinator's tree, the repository `cwd` stands in answers, so a registry that
+// guard serves, `KARO_GUARD_TREE`. Where neither names a coordinator's tree, the repository `cwd` stands in answers, so a registry that
 // cannot be read leaves the main checkout held. Never the tree's own top cut at `/.clones/`: a
-// tree under `/diagram/.worktrees/` (its `.git` a file) would be taken for the mirror.
+// tree under `/karo/.worktrees/` (its `.git` a file) would be taken for the mirror.
 fn mirror(cwd: &Path) -> Option<PathBuf> {
     Layout::project_of(cwd)
         .or_else(|| {
-            l7r_text::env::opt("L7R_GUARD_TREE").and_then(|t| Layout::project_of(Path::new(&t)))
+            karo_text::env::opt("KARO_GUARD_TREE").and_then(|t| Layout::project_of(Path::new(&t)))
         })
         .or_else(|| Layout::of(cwd))
         .map(|l| l.main_checkout())

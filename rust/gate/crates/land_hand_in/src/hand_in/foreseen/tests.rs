@@ -3,10 +3,10 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::testkit::with_line;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_gate_land_base::testkit::with_line;
+use karo_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::unstartable;
@@ -202,7 +202,7 @@ fn hand_in(tree: &Path) -> Reply {
 #[test]
 fn a_tasks_file_its_rule_cannot_settle_is_told_and_a_deleted_file_refuses() {
     let (_dir, root, tree) = pool("foreseen-choice");
-    let edited = |to: &str| l7r_gate_land_base::testkit::TASKS.replace("T9 nine", to);
+    let edited = |to: &str| karo_gate_land_base::testkit::TASKS.replace("T9 nine", to);
     let theirs = edited("T9 theirs");
     on_staging(
         &root,
@@ -326,7 +326,7 @@ fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
         .args(["update-index", "--index-info"]);
     let gone = format!("0 {}\t{CODE}\n", "0".repeat(blob.len()));
     let rows = gone + &stage(1) + &stage(2) + &stage(3);
-    let done = l7r_os::spawn::fed_bytes(&mut set, rows.into_bytes()).unwrap();
+    let done = karo_os::spawn::fed_bytes(&mut set, rows.into_bytes()).unwrap();
     assert!(done.status.success());
     let said = ask(&tree, "refuse");
     assert_eq!(said.code, CONFLICT);

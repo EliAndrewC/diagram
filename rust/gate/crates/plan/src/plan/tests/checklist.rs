@@ -15,7 +15,7 @@ use super::{feature_at, git, repo, run};
 const SECTION: &str = "## T01 - a count\n\n- **Approach**: a count.\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both counts, in results.md's table.\n2. **The population and the share sampled.** All 596 landed tasks,\n   none sampled.\n3. **What it must run before.** T02, which reads its counts.\n4. **What is left and where filed.** The rest, filed as T02.\n";
 
 // A repository holding feature 375-x with `section` as its plan, everything committed.
-fn committed(section: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn committed(section: &str) -> (karo_os::tempdir::TempDir, PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(section), None, "375-x");
     git(&root, &["add", "-A"]);
@@ -43,7 +43,7 @@ fn a_filled_checklist_stands_in_place_of_the_plan_review() {
     assert!(said.stdout.contains(words), "{}", said.stdout);
     assert!(!said.stderr.contains("VOIDS"), "{}", said.stderr);
     // the stop and the tick hold nothing: no verdict was ever recorded
-    l7r_records::features::testkit::review(&dir, "{}");
+    karo_records::features::testkit::review(&dir, "{}");
     assert_eq!(task_refusal(&root, "375", "T01"), "");
     assert_eq!(owed_for(&dir, &["T01"]), None);
 }
@@ -66,7 +66,7 @@ fn a_checklist_with_an_answer_missing_is_refused_and_still_owes_the_review() {
         let said = run(&root, &["decide", "375", "T01"]);
         assert_eq!(said.code, 2, "{item}: {}", said.stdout);
         assert!(said.stderr.contains(item), "{item}: {}", said.stderr);
-        l7r_records::features::testkit::review(&dir, "{}");
+        karo_records::features::testkit::review(&dir, "{}");
         // an id filed nowhere is `make decide`'s to read; the form alone is every judgment's
         let owed = owed_for(&dir, &["T01"]).is_some();
         assert_eq!(owed, item != "T77", "{item}");
@@ -152,9 +152,9 @@ fn an_answer_ends_at_an_html_comment() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_attempts_log_a_fetch_writes_is_no_code() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (root, _dir) = committed(SECTION);
-    put(&root, l7r_project::here().file("attempts-log").unwrap());
+    put(&root, karo_project::here().file("attempts-log").unwrap());
     let said = run(&root, &["decide", "375", "T01"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let words = "T01's filing checklist stands in place of the plan review";
@@ -162,14 +162,14 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     // that path alone: another record a tool reads is code still
     assert!(lands_code("research/not-kept.jsonl"));
     assert!(lands_code(".settings/knobs.json") && lands_code(".settings/CLAUDE.md"));
-    let log = l7r_project::here().file("attempts-log").unwrap();
+    let log = karo_project::here().file("attempts-log").unwrap();
     assert!(lands_code(&format!("rust/{log}")));
     // the builders' rules are run on wherever they stand; the documents beside them are none
     assert!(lands_code("docs/instructions/builder/common.md"));
     assert!(!lands_code("docs/process/rust-code.md"));
     // a glossary entry is none, in its number folder too
     for term in ["w.json", "20000/20700-w.json"] {
-        let terms = l7r_gate_comments::comment_form::only::terms();
+        let terms = karo_gate_comments::comment_form::only::terms();
         assert!(!lands_code(&format!("{terms}{term}")));
     }
 }
@@ -177,16 +177,16 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_attempts_log_alone_is_no_work_done() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let (root, _dir) = committed("## T01 - a count\n\n- **Approach**: a count.\n");
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "375".to_owned(),
         tasks: vec!["T01".to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
-    put(&root, l7r_project::here().file("attempts-log").unwrap());
+    karo_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    put(&root, karo_project::here().file("attempts-log").unwrap());
     let alone = run(&root, &["decide", "375", "T01"]);
     assert!(
         alone.stdout.contains("MODE 4: PLAN REVIEW"),
@@ -217,13 +217,13 @@ fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
         "{}",
         outside.stderr
     );
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: root.to_path_buf(),
         feature: "375".to_owned(),
         tasks: vec!["T01".to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    karo_text::builder_pool::write(&root.join(".git"), &[held]).unwrap();
     let said = run(&root, &["decide", "375", "T01"]);
     assert_eq!(said.code, 2, "{}", said.stdout);
     let heading = "### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** <";
@@ -323,7 +323,7 @@ fn a_section_that_says_small_change_owes_no_plan_review() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let words = "T01's section says small change - no plan review is owed";
     assert!(said.stdout.contains(words), "{}", said.stdout);
-    l7r_records::features::testkit::review(&dir, "{}");
+    karo_records::features::testkit::review(&dir, "{}");
     assert_eq!(task_refusal(&root, "375", "T01"), "");
     assert_eq!(owed_for(&dir, &["T01"]), None);
     for none in [
@@ -366,7 +366,7 @@ fn a_measurement_list_answered_stands_for_the_checklist_s_items() {
         said.stdout,
         said.stderr
     );
-    l7r_records::features::testkit::review(&dir, "{}");
+    karo_records::features::testkit::review(&dir, "{}");
     assert_eq!(owed_for(&dir, &["T01"]), None);
     // code in the work brings the review back
     put(&root, "rust/a.rs");

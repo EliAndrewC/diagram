@@ -1,6 +1,6 @@
 # `rust/maps/checks` - the checks of the maps' and the research record's text, and the project's switches
 
-The map project's program `l7r-maps-checks`. `l7r-gate check <name>` starts it for the names that `.settings/project/checks.toml` lists,
+The map project's program `karo-maps-checks`. `karo-gate check <name>` starts it for the names that `.settings/project/checks.toml` lists,
 times and records the run, and is not built on it: [`../../gate/crates/checks/src/checks.rs`](../../gate/crates/checks/src/checks.rs).
 Develop's refresh builds it and keeps it.
 

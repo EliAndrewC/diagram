@@ -11,10 +11,10 @@ use super::{
     rulings, spec_dirs, trip, trip_as, unit_of, Who, LANE_FEATURE, RULED,
 };
 use crate::checks::{common_dir, OWED};
-use l7r_os::iso::epoch;
-use l7r_os::testkit::memory_clone_at as clone_at;
-use l7r_text::builder_pool::{self, Tree};
-use l7r_text::pyjson::py_text;
+use karo_os::iso::epoch;
+use karo_os::testkit::memory_clone_at as clone_at;
+use karo_text::builder_pool::{self, Tree};
+use karo_text::pyjson::py_text;
 
 fn ruled(root: &Path, rows: &[Value]) {
     let body: String = rows.iter().map(|r| r.to_string() + "\n").collect();
@@ -131,9 +131,9 @@ fn the_feature_is_read_in_its_order() {
 
 #[test]
 fn the_feature_pointers_are_the_test_threads_own() {
-    // `feature_dir` reads its two pointers through `l7r_text::env`, the test thread's own map, so a session's exported
-    // `L7R_FEATURE_DIRECTORY` (a page session's) never reaches a test, and a test that names one sees exactly it
-    use l7r_text::env::{set, unset};
+    // `feature_dir` reads its two pointers through `karo_text::env`, the test thread's own map, so a session's exported
+    // `KARO_FEATURE_DIRECTORY` (a page session's) never reaches a test, and a test that names one sees exactly it
+    use karo_text::env::{set, unset};
     let d = clone_at("feature-env");
     std::fs::create_dir_all(d.join("specs/open/features/414-a")).unwrap();
     std::fs::write(d.join(".tooling/feature.json"), "x").unwrap();
@@ -143,9 +143,9 @@ fn the_feature_pointers_are_the_test_threads_own() {
         feature_dir(&d, ""),
         Some(d.join("specs/open/features/414-a"))
     );
-    set("L7R_FEATURE_DIRECTORY", "specs/mine/");
+    set("KARO_FEATURE_DIRECTORY", "specs/mine/");
     assert_eq!(feature_dir(&d, ""), Some(d.join("specs/mine")));
-    unset("L7R_FEATURE_DIRECTORY");
+    unset("KARO_FEATURE_DIRECTORY");
     unset("SPECIFY_FEATURE");
     assert_eq!(feature_dir(&d, ""), None);
 }
@@ -456,7 +456,7 @@ fn a_trigger_is_recorded_once_under_its_lock() {
     assert!(!owed(&orphan).contains_key("reversal:/g"));
     std::fs::remove_file(common_dir(&d).join("arbiter-owed.json")).ok();
     assert!(!trip(
-        Path::new("/proc/nonexistent-l7r"),
+        Path::new("/proc/nonexistent-karo"),
         "x",
         "k",
         "",
@@ -585,10 +585,10 @@ fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
 #[test]
 fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     let git = |at: &Path, args: &[&str]| {
-        let said = l7r_os::testkit::git::run(&at.to_string_lossy(), args);
+        let said = karo_os::testkit::git::run(&at.to_string_lossy(), args);
         assert!(said.ok(), "git {args:?}: {}", said.err);
     };
-    let held = l7r_os::tempdir::TempDir::new("arbiter-home-root");
+    let held = karo_os::tempdir::TempDir::new("arbiter-home-root");
     let top = held.canonicalize().unwrap();
     let clone = top.join("c");
     std::fs::create_dir_all(&clone).unwrap();
@@ -762,7 +762,7 @@ fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
 // or no task, in the feature it names.
 #[test]
 fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
-    let root = l7r_os::tempdir::TempDir::new("arbiter-moved");
+    let root = karo_os::tempdir::TempDir::new("arbiter-moved");
     for d in [
         "specs/open/features/489-next",
         "specs/open/features/478-other",
@@ -770,7 +770,7 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     std::fs::write(
-        root.join(l7r_records::features::moved::MAP),
+        root.join(karo_records::features::moved::MAP),
         "477 T241\t489 T7\t2026-12-17\n478 T2\tS118\t2026-12-25\n",
     )
     .unwrap();
@@ -833,7 +833,7 @@ fn a_line_s_cited_triggers_are_read_once_each_in_order() {
 fn an_ended_builder_s_reversal_rows_are_swept_and_a_live_one_s_and_every_other_row_kept() {
     let d = clone_at("sweep-ended");
     let common = common_dir(&d);
-    let now = l7r_os::iso::now();
+    let now = karo_os::iso::now();
     let row = |kind: &str, by: &str, t: f64| json!({"kind": kind, "by": by, "t": t});
     owe(
         &d,

@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use super::staged::{Ancestry, MAIN_KEY};
 use super::Repair;
-pub use l7r_lane::repair_type::ALONE_WHYS as WHYS;
+pub use karo_lane::repair_type::ALONE_WHYS as WHYS;
 
 // Where the clone last fetched main: a snapshot on it has landed.
 // NAMES MAIN: whether a validation's snapshot landed

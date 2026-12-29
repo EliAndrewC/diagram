@@ -1,6 +1,6 @@
 // The decision quiz from its writer's bundle to its recorded run, on a scratch repository.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use super::{cli, latest, readers_of, stamp_form, step, Reader, Step, PILOT};
@@ -565,7 +565,7 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
     let done = cli(&words(&["SOME_RULE", &r]));
     assert!(done
         .stdout
-        .contains(".git/l7r-decision-quiz/SOME_RULE/writer/bundle.md"));
+        .contains(".git/karo-decision-quiz/SOME_RULE/writer/bundle.md"));
     let refused = cli(&words(&["lower", &r, "--out", &out]));
     assert!(refused.code == 1 && refused.stderr.starts_with("check-decision-quiz: "));
     let nowhere = crate::checks::scratch("hq-nogit");

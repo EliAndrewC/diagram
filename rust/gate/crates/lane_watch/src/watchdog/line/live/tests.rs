@@ -4,10 +4,10 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_task_tree::told::{repo, Told};
-use l7r_lane::pool_hold;
-use l7r_text::builder_pool::Tree as Held;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_task_tree::told::{repo, Told};
+use karo_lane::pool_hold;
+use karo_text::builder_pool::Tree as Held;
 use serde_json::{json, Value};
 
 use super::super::{Shown, Tree, Waiting};
@@ -17,7 +17,7 @@ use crate::watchdog::line::PRIORITY;
 const SINCE: &str = "2026-12-22T20:00:00Z";
 
 fn at(utc: &str) -> Option<f64> {
-    Some(l7r_os::iso::parse(utc).unwrap())
+    Some(karo_os::iso::parse(utc).unwrap())
 }
 
 // A clone with an empty lane's directory and no process, its git common directory and its `/proc`.
@@ -40,7 +40,7 @@ impl World {
     fn new(tag: &str) -> Self {
         let dir = repo(tag);
         let common = dir.path().join(".git");
-        std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+        std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
         let proc = dir.path().join("proc");
         std::fs::create_dir_all(&proc).unwrap();
         Self { dir, common, proc }
@@ -53,7 +53,7 @@ impl World {
         std::os::unix::fs::symlink(to, p.join("cwd")).unwrap();
         std::fs::write(p.join("comm"), "claude\n").unwrap();
         std::fs::write(p.join("stat"), format!("{pid} (claude) S 1 1")).unwrap();
-        std::fs::write(p.join("environ"), format!("L7R_LANE_AGENT={batch}\0")).unwrap();
+        std::fs::write(p.join("environ"), format!("KARO_LANE_AGENT={batch}\0")).unwrap();
     }
 
     fn gone(&self, pid: u32) {
@@ -62,7 +62,7 @@ impl World {
 
     // Where the tree of `role` stands: beside a plain repository's directory, not in it.
     fn place(&self, role: &str) -> PathBuf {
-        l7r_text::layout::Layout::from_common(&self.common).role_tree(role)
+        karo_text::layout::Layout::from_common(&self.common).role_tree(role)
     }
 
     // The tree of `role`, made.
@@ -82,7 +82,7 @@ impl World {
                 since: SINCE.to_owned(),
             })
             .collect();
-        l7r_text::builder_pool::write(&self.common, &trees).unwrap();
+        karo_text::builder_pool::write(&self.common, &trees).unwrap();
     }
 
     fn lane(&self, rows: &[Value]) {
@@ -98,7 +98,7 @@ impl World {
             let _ = writeln!(folded, "{l}");
             folded
         });
-        std::fs::write(self.common.join(l7r_text::names::POOL_LOG), text).unwrap();
+        std::fs::write(self.common.join(karo_text::names::POOL_LOG), text).unwrap();
     }
 
     fn ask(&self, shown: &Shown, briefs: &[&str], log: &[Value]) -> super::Asked {
@@ -114,7 +114,7 @@ impl World {
 fn the_count_then_in_force_is_read_from_the_newest_builder_s_take() {
     let w = World::new("line-live-then");
     let count = json!({"builders": {"state": "8"}, "builders-light": {"state": "2"}});
-    l7r_os::testkit::knobs::write(w.dir.path(), &count.to_string());
+    karo_os::testkit::knobs::write(w.dir.path(), &count.to_string());
     let line = |event: &str, tree: &str, detail: &str, n: usize| json!({"event": event, "tree": format!("/w/{tree}"), "detail": detail, "builders": n, "lights": n + 1});
     let mut old = line("take", "light1", "505 T70", 4);
     old.as_object_mut().unwrap().shift_remove("lights");
@@ -156,7 +156,7 @@ fn the_count_then_in_force_is_read_from_the_newest_builder_s_take() {
 fn the_counts_are_the_recorded_ones_and_an_empty_tree_carries_its_hold() {
     let w = World::new("line-live-counts");
     let count = json!({"builders": {"state": "9", "why": "w", "who": "E", "utc": SINCE}, "builders-light": {"state": "7"}});
-    l7r_os::testkit::knobs::write(w.dir.path(), &count.to_string());
+    karo_os::testkit::knobs::write(w.dir.path(), &count.to_string());
     w.held(&[
         ("b1", "505-comments", "T80"),
         ("b2", "505-comments", "T81"),
@@ -231,7 +231,7 @@ fn validation_switched_off_is_named_by_what_switched_it() {
     assert_eq!(w.ask(&shown, &[], &[]).idle.len(), 1);
     let hold = json!({"utc": SINCE, "reason": "until we work through it", "who": "E"});
     std::fs::write(
-        l7r_text::names::lane_dir(&w.common).join("hold.json"),
+        karo_text::names::lane_dir(&w.common).join("hold.json"),
         hold.to_string(),
     )
     .unwrap();
@@ -242,7 +242,7 @@ fn validation_switched_off_is_named_by_what_switched_it() {
     );
     assert_eq!(got.idle, []);
     let off = json!({"validation": {"state": "off", "why": "w", "who": "E", "utc": SINCE}});
-    l7r_os::testkit::knobs::write(w.dir.path(), &off.to_string());
+    karo_os::testkit::knobs::write(w.dir.path(), &off.to_string());
     assert_eq!(
         w.ask(&shown, &[], &[]).off.as_deref(),
         Some("make tiers SET=validation=off")
@@ -256,7 +256,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
     let w = World::new("line-live-priorities");
     let root = w.dir.path();
     let count = json!({"builders": {"state": "2", "why": "w", "who": "E", "utc": SINCE}});
-    l7r_os::testkit::knobs::write(root, &count.to_string());
+    karo_os::testkit::knobs::write(root, &count.to_string());
     let boxes = [
         (1, 'x'),
         (2, ' '),
@@ -273,7 +273,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
         folded
     });
     let feature = root.join("specs/open/features/9001-x");
-    l7r_gate_core::ci::fixtures::task_files(&feature, tasks);
+    karo_gate_core::ci::fixtures::task_files(&feature, tasks);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let on = git(root, &["rev-parse", "HEAD"]);
@@ -348,8 +348,8 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
     let w = World::new("line-live-run");
     let root = w.dir.path();
     let count = json!({"builders": {"state": "1", "why": "w", "who": "E", "utc": SINCE}});
-    l7r_os::testkit::knobs::write(root, &count.to_string());
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_os::testkit::knobs::write(root, &count.to_string());
+    karo_gate_core::ci::fixtures::tasks(
         root,
         "specs/open/features/9001-x",
         &["T01 a", "T02 b", "T03 c"],
@@ -380,11 +380,11 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
     let w = World::new("line-live-moving");
     let root = w.dir.path();
     let spec = "specs/open/features/9001-x";
-    l7r_gate_core::ci::fixtures::tasks(root, spec, &["T02 b", "T03 c", "T04 d", "T05 e"]);
-    l7r_gate_core::ci::fixtures::tasks_done(root, spec, &["T01 a"]);
+    karo_gate_core::ci::fixtures::tasks(root, spec, &["T02 b", "T03 c", "T04 d", "T05 e"]);
+    karo_gate_core::ci::fixtures::tasks_done(root, spec, &["T01 a"]);
     for (id, on) in [("T03", "F9001.T02"), ("T05", "F9001.T03")] {
-        let own = root.join(l7r_gate_core::ci::fixtures::task_file(spec, id));
-        l7r_records::features::task_view::set_field(&own, "waits-on", on).unwrap();
+        let own = root.join(karo_gate_core::ci::fixtures::task_file(spec, id));
+        karo_records::features::task_view::set_field(&own, "waits-on", on).unwrap();
     }
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
@@ -457,7 +457,7 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
 fn a_priority_landed_with_its_box_open_is_owed_its_tick() {
     let w = World::new("line-live-tick");
     let root = w.dir.path();
-    l7r_gate_core::ci::fixtures::tasks(root, "specs/open/features/9001-x", &["T01 a"]);
+    karo_gate_core::ci::fixtures::tasks(root, "specs/open/features/9001-x", &["T01 a"]);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let on = git(root, &["rev-parse", "HEAD"]);
@@ -476,9 +476,9 @@ fn under_designated_work_only_its_own_priorities_and_empty_trees_are_compared() 
     let w = World::new("line-live-designated");
     let root = w.dir.path();
     let count = json!({"builders": {"state": "1", "why": "w", "who": "E", "utc": SINCE}});
-    l7r_os::testkit::knobs::write(root, &count.to_string());
+    karo_os::testkit::knobs::write(root, &count.to_string());
     let spec = "specs/open/features/9001-x";
-    l7r_gate_core::ci::fixtures::tasks(root, spec, &["T01 a", "T02 b", "T03 c", "T04 d"]);
+    karo_gate_core::ci::fixtures::tasks(root, spec, &["T01 a", "T02 b", "T03 c", "T04 d"]);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let tip = git(root, &["rev-parse", "HEAD"]);

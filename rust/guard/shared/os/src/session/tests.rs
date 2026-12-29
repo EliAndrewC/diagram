@@ -38,11 +38,11 @@ fn the_claim_map_answers_first_and_is_read_once() {
 fn a_rename_in_the_transcript_names_an_unclaimed_session_in_kebab_case() {
     let d = scratch("title");
     let tp = d.join("t.jsonl");
-    std::fs::write(&tp, "{\"type\": \"custom-title\", \"customTitle\": \"Old Name\"}\nnot json custom-title\n{\"type\": \"custom-title\", \"customTitle\": \"Diagram Backlog!\"}\n").unwrap();
+    std::fs::write(&tp, "{\"type\": \"custom-title\", \"customTitle\": \"Old Name\"}\nnot json custom-title\n{\"type\": \"custom-title\", \"customTitle\": \"Karo Backlog!\"}\n").unwrap();
     let s = session(&d, &d.join("none"), &tp.to_string_lossy(), "sid-2");
     assert_eq!(
         s.clone_dir(),
-        Some(d.join(".clones/diagram-backlog").as_path())
+        Some(d.join(".clones/karo-backlog").as_path())
     );
 }
 
@@ -96,7 +96,7 @@ fn the_mirror_is_the_checkout_from_any_tree_of_it() {
     }
     let mut none = Session::from_input(&json!({"cwd": "/"}));
     none.main_seam = None;
-    assert_eq!(none.main(), std::path::Path::new("/diagram"));
+    assert_eq!(none.main(), std::path::Path::new("/karo"));
 }
 
 #[test]
@@ -443,7 +443,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
 #[test]
 fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordinator() {
     let d = scratch("layout");
-    let checkout = std::fs::canonicalize(&*d).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(&*d).unwrap().join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let coord = checkout.join(".worktrees/coordinator");
@@ -477,13 +477,13 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
         before.clone_dir(),
         Some(checkout.join(".clones/old-name").as_path())
     );
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     let after = session(&checkout, &d.join("none"), "", "sid-l");
     // the registry first
     assert_eq!(after.clone_dir(), Some(coord.as_path()));
@@ -500,7 +500,7 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
 #[test]
 fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
     let d = scratch("layout-name");
-    let checkout = std::fs::canonicalize(&*d).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(&*d).unwrap().join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     let coord = checkout.join(".worktrees/coordinator");
@@ -522,13 +522,13 @@ fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
     assert_eq!(session(&checkout, &sd, "", "sid-r").name(), "renamed-one");
     assert_eq!(session(&checkout, &sd, "", "sid-unnamed").name(), "");
 
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     for id in ["sid-l", "sid-r", "sid-unnamed"] {
         let s = session(&checkout, &sd, "", id);
         assert_eq!(s.name(), "coordinator", "{id}: the registry first");

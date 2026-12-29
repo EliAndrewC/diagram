@@ -1,7 +1,7 @@
 // A HAND-IN THAT CHANGES ANOTHER TASK'S FILE (S1548): the file is named beside the hand-in's line, and where `staging` closed that task
 // meanwhile the change goes into its closed file.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::standalone::{filed_beside, files, hand_in_as, CLOSED, LARGE, OPEN, OWN};
 use super::{handed, World, STAGING, WORK};

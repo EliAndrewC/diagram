@@ -23,7 +23,7 @@ pub(super) fn id(block: &str) -> Option<&str> {
         .strip_prefix("- [ ] ")
         .or_else(|| line.strip_prefix("- [x] "))?;
     let word = rest.split_whitespace().next()?;
-    l7r_text::py_text::is_task(word).then_some(word)
+    karo_text::py_text::is_task(word).then_some(word)
 }
 
 // One side read against the base: for each base block the side's block that stands for it (none: removed), and the side's added
@@ -86,7 +86,7 @@ fn lost<'a>(base: &str, ours: Fate<'a>, theirs: Fate<'a>) -> Option<&'a str> {
     else {
         return None;
     };
-    let folded = l7r_gate_plan::plan::folded::FOLDED;
+    let folded = karo_gate_plan::plan::folded::FOLDED;
     edit.lines()
         .find(|l| l.starts_with(folded) && !base.lines().any(|b| b == *l))
 }

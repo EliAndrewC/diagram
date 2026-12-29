@@ -92,17 +92,17 @@ fn the_answers_are_kept_by_the_commit_and_judged_there() {
     );
     // while promotion stands red it says besides that the fix is owed, not fixed
     // Asserts COORDINATOR_KEPT_AWAKE.mend_owed_till_passed.
-    let lane = root.join(".git").join("l7r-lane");
+    let lane = root.join(".git").join("karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let red = "{\"tier\":\"check\",\"event\":\"run\",\"id\":\"check-7\",\"code\":2}\n";
     std::fs::write(lane.join("lane.jsonl"), red).unwrap();
     let kept = door(&["hand-fix", "keep", "HEAD", &good]).stdout;
     assert!(kept.contains("promotion stands red (check-7)") && kept.contains("not fixed yet"));
     std::fs::remove_dir_all(&lane).unwrap();
-    let id = l7r_gate_core::plan::git_line(&root, &["rev-parse", "HEAD"]);
+    let id = karo_gate_core::plan::git_line(&root, &["rev-parse", "HEAD"]);
     let row = || {
         let text =
-            std::fs::read_to_string(root.join(format!(".git/l7r-hand-fixes/{id}.json"))).unwrap();
+            std::fs::read_to_string(root.join(format!(".git/karo-hand-fixes/{id}.json"))).unwrap();
         serde_json::from_str::<serde_json::Value>(&text).unwrap()
     };
     assert_eq!(row()["rule"], "changes A.one");
@@ -159,7 +159,7 @@ fn the_answers_are_kept_by_the_commit_and_judged_there() {
 fn an_unknown_word_or_an_unwritten_file_is_no_success() {
     let (root, _dir) = world();
     assert_eq!(run(&root, &["hand-fix", "lose", "HEAD"]).code, 2);
-    std::fs::write(root.join(".git/l7r-hand-fixes"), "a file").unwrap();
+    std::fs::write(root.join(".git/karo-hand-fixes"), "a file").unwrap();
     std::fs::write(root.join("a.md"), format!("{NINE}{SIX}")).unwrap();
     let said = run(
         &root,
@@ -171,7 +171,7 @@ fn an_unknown_word_or_an_unwritten_file_is_no_success() {
         ],
     );
     assert!(
-        said.code == 1 && said.stderr.contains("l7r-hand-fixes"),
+        said.code == 1 && said.stderr.contains("karo-hand-fixes"),
         "{}",
         said.stderr
     );
@@ -184,7 +184,7 @@ fn one_landed_change_in_five_waits_for_its_judge() {
     let root = super::super::tests::repo_at("builder");
     let over = |n: &str| {
         let set = serde_json::json!({"rule-judged-one-in": {"state": n}}).to_string();
-        l7r_os::testkit::knobs::write(&root, &set);
+        karo_os::testkit::knobs::write(&root, &set);
         let all = (0..200).filter(|i| super::passed_over(&root, &format!("S{i}: a fix")));
         all.count()
     };

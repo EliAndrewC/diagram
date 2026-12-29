@@ -45,8 +45,8 @@ fn a_measurement_ticks_what_it_completes_alone_and_a_repair_s_id_is_no_task() {
 // Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
 #[test]
 fn a_rest_that_is_no_open_task_is_refused_and_a_message_with_no_line_is_asked_nothing() {
-    let t = l7r_os::tempdir::TempDir::new("own-tick-rest");
-    let tasks = l7r_gate_core::ci::fixtures::tasks;
+    let t = karo_os::tempdir::TempDir::new("own-tick-rest");
+    let tasks = karo_gate_core::ci::fixtures::tasks;
     tasks(
         &t,
         "specs/open/features/497-x",
@@ -86,7 +86,7 @@ fn a_task_named_twice_is_ticked_once() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
-    let dir = l7r_os::tempdir::TempDir::new("own-tick-dirs");
+    let dir = karo_os::tempdir::TempDir::new("own-tick-dirs");
     for d in [
         "specs/open/features/9001-a",
         "specs/open/features/9001-b",
@@ -123,9 +123,9 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
-    let dir = l7r_os::tempdir::TempDir::new("own-tick-report");
+    let dir = karo_os::tempdir::TempDir::new("own-tick-report");
     let d = dir.path().join("specs/open/features/9001-x");
-    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
+    karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
     let refused = |_: &std::path::Path, _: &str| Err("no ledger rows\n".to_owned());
     let why = ticked(
         dir.path(),
@@ -144,8 +144,8 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_tick_refused_refuses_them_with_its_words() {
-    let dir = l7r_os::tempdir::TempDir::new("own-tick-refused");
-    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
+    let dir = karo_os::tempdir::TempDir::new("own-tick-refused");
+    karo_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
     let write =
         &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");
     let marked = std::cell::RefCell::new(Vec::new());
@@ -198,8 +198,8 @@ fn what_a_hand_in_leaving_its_tasks_open_builds_waits_for_its_host() {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_hand_in_that_ticks_a_task_takes_it_off_the_list() {
-    use l7r_lane::pool_hold::{first, run};
-    let dir = l7r_os::tempdir::TempDir::new("off-the-list");
+    use karo_lane::pool_hold::{first, run};
+    let dir = karo_os::tempdir::TempDir::new("off-the-list");
     let list = ["495 T05", "495 T06"].map(str::to_owned);
     run::write_priority(dir.path(), &list, "u").unwrap();
     assert_eq!(off_the_list(dir.path(), &pairs(&[("495", "T05")])), "");
@@ -221,8 +221,8 @@ fn a_hand_in_that_ticks_a_task_takes_it_off_the_list() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_task_withdrawn_while_it_was_built_is_opened_again_and_no_other() {
-    use l7r_gate_core::ci::fixtures::{git, put};
-    let dir = l7r_os::tempdir::TempDir::new("own-tick-withdrawn");
+    use karo_gate_core::ci::fixtures::{git, put};
+    let dir = karo_os::tempdir::TempDir::new("own-tick-withdrawn");
     let d = dir.path().join("specs/open/features/9001-x");
     git(dir.path(), &["init", "-q"]);
     let file = |task: &str, closed: &str| {

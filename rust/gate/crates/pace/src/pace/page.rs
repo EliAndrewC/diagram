@@ -1,4 +1,4 @@
-// THE PAGE A LOOK'S READER JUDGES BY (`l7r-lane/pace-<utc>.md`): of each figure past its limit, the tasks past it, the crates its seconds went to
+// THE PAGE A LOOK'S READER JUDGES BY (`karo-lane/pace-<utc>.md`): of each figure past its limit, the tasks past it, the crates its seconds went to
 // with cargo's own reasons, the looks before, and what was last answered; and of each closed speed task whose figure has not fallen, what the figure
 // was and is; and every step of one task ([`walk`]). Nothing else is on it.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at

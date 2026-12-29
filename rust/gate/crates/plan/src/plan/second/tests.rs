@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::review_record::{self, PLAN_SECONDS};
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_os::tempdir::TempDir;
+use karo_records::features::review_record::{self, PLAN_SECONDS};
 use serde_json::{json, Value};
 
 use super::super::tests::{feature_at, repo, run, write_json};

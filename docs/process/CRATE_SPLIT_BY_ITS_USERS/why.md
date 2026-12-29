@@ -5,7 +5,7 @@ who uses which part, not on how long the crate is.
   build. Where the users are apart, an edit of one part leaves the other part's users alone, even in a small crate.
   - Lines still tell what a recompile costs, so a replay counts them.
   - A crate's own tests are a user too. A group of them that alone needs many other crates is compiled again with every edit of the rest,
-    and the rest with every edit of it (`l7r_gate_lane_flow`).
+    and the rest with every edit of it (`karo_gate_lane_flow`).
   - Modules that all call one another are one knot, and cannot be parted until the calls that close the circle are moved down.
   - The rule holds for the map engine's crates as for the tools', since the reason is the same. The GM had them left out of the last
     round of cuts because nobody was working on the engine then, and this decision reads that as no bar to cutting one later.
@@ -20,7 +20,7 @@ who uses which part, not on how long the crate is.
   cut would save nothing. The rule stops at the pieces of a cut: a crate may re-export an item of a crate it builds on for its own
   work, and many do. A program at the top, which nothing builds on, may re-export too: the guard's own crate does so with its seven
   families. No check reads any of this.
-- `answers_named_by_tests`: `l7r_os` stands under almost every crate and named the git in memory in its test build, so each edit of an
+- `answers_named_by_tests`: `karo_os` stands under almost every crate and named the git in memory in its test build, so each edit of an
   answer compiled nearly all of them again, though no library reads an answer. Nothing else would fail were it named so again.
   - Four edits of it landed in one morning of 2026-12-28. The questions change far less often, which is why they stand apart.
 - `program_per_area`: with one program, an edit of any gate crate rebuilt the whole of it before any verb could run. By a replay of
@@ -28,4 +28,4 @@ who uses which part, not on how long the crate is.
   - The areas share crates low in the graph, so an edit there still rebuilds several programs: each area's crates came to 25% to 89%
     of the whole when the areas were drawn. Why these seven areas and not others is unexplained, no source giving a reason.
   - The shared builds stay whole because the lane's runner, the guards that watch it and the shared build of `develop` know the
-    program by the name `l7r-gate`.
+    program by the name `karo-gate`.

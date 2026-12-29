@@ -2,9 +2,9 @@
 // ARBITER_FIX=<trigger> NOTE= TEST=`) puts ONE commit on `staging` holding its work and the fix's done row, naming its task, in the fix's
 // home `arbiter.jsonl`. So the fix is done wherever its work is, and nothing is kept pending in the clone for a landing to settle.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::closing::{landing, open_fixes_in};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_gate_reviews::reviews::closing::{landing, open_fixes_in};
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
@@ -43,7 +43,7 @@ fn hand_in_fix(w: &World) -> Reply {
         "TEST" => TEST.to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::hand_in_with(&args, &w.tree, &var)
+    karo_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
 // The one walk of a fix. Handed in, its work and its done row are one commit on `staging`; promoted, it is done in `develop`'s
@@ -80,7 +80,7 @@ fn a_fix_is_done_where_its_hand_in_is_and_ejecting_it_from_develop_reverts_it_wh
 
 // The feature's rulings as `rev` holds them.
 fn rows_at(w: &World, rev: &str) -> String {
-    l7r_records::features::rulings::text_at(&w.root, rev, "900")
+    karo_records::features::rulings::text_at(&w.root, rev, "900")
 }
 
 // The hand-in's commit holds the work and the fix's done row, naming its task and its test.
@@ -121,7 +121,7 @@ fn done_on_develop_and_open_on_main(w: &World) {
 
 // T01's promoted `change` ejected from `develop`, as a snapshot's candidate holds its line: the revert, one commit on the tip it found.
 fn ejected_from_develop(w: &World, change: String) -> String {
-    use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
+    use karo_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
     let (lane, was) = (w.lane(), w.tip(DEVELOP));
     git(&lane, &["checkout", "-q", "--detach", &was]);
     let e = Ejection {
@@ -151,7 +151,7 @@ fn reverted_whole(w: &World, tip: &str) {
     assert!(tasks.contains("- [ ] T01 "), "{tasks}");
     assert!(!w.ticked_at(tip, "T01"), "{tasks}");
     assert!(tasks.contains("- [ ] T02 "), "{tasks}");
-    let record = l7r_records::features::review_record::text(&w.root.join(SPEC)).unwrap();
+    let record = karo_records::features::review_record::text(&w.root.join(SPEC)).unwrap();
     assert!(record.contains("CLEAR"), "{record}");
     let rows = w.ledger_at(tip);
     assert!(rows.contains("task T01"), "{rows}");

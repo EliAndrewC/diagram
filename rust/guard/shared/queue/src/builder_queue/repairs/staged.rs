@@ -33,14 +33,14 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_base::diff::{rows, Row};
+use karo_base::diff::{rows, Row};
 use serde_json::Value;
 
 use super::Repair;
-pub use l7r_lane::repair_type::{
+pub use karo_lane::repair_type::{
     MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT, WHY_UNNAMED,
 };
-use l7r_text::names::STAGING;
+use karo_text::names::STAGING;
 
 // The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
@@ -60,7 +60,7 @@ fn on_develop(e: &Value) -> bool {
 // Whether `sha` is an ancestor of (or is) `branch` in `common`'s repository; a name git cannot read is not.
 fn holds(common: &Path, sha: &str, branch: &str) -> bool {
     !sha.is_empty()
-        && l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
+        && karo_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
             "merge-base",
             "--is-ancestor",
             sha,
@@ -181,7 +181,7 @@ pub(super) fn hold_open(
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
-        key: l7r_text::names::key_of(feature),
+        key: karo_text::names::key_of(feature),
         tasks: super::strings(&e["tasks"]),
         kind: super::INTEGRATE.to_owned(),
         batch: text("batch"),
@@ -382,14 +382,14 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
         return None;
     }
     let read = |args: &[&str]| {
-        l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args(args))
+        karo_os::spawn::output(Command::new("git").arg("-C").arg(common).args(args))
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
     };
     // staging's commit and its tree are asked once for all the repairs of a reading, and each merge is made onto that same commit
-    let staging = l7r_os::ref_tips::pinned(common, STAGING);
-    let tree = l7r_os::ref_tips::id(common, &format!("{staging}^{{tree}}"))?;
+    let staging = karo_os::ref_tips::pinned(common, STAGING);
+    let tree = karo_os::ref_tips::id(common, &format!("{staging}^{{tree}}"))?;
     for c in &r.changes {
         if deletions_only(common, c) {
             return None;
@@ -437,14 +437,14 @@ pub fn asks_no_process(units: &[String]) -> bool {
 // Whether `path` is of the record: under `specs/`, or a review ledger's month file. A copy of the land crate's
 // `eject_revert::of_record`, since this crate cannot build on the land's.
 fn of_record(path: &str) -> bool {
-    path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
+    path.starts_with("specs/") || karo_records::ledger::folder::is_ledger(path)
 }
 
 // Whether the change `sha` changes a file outside the record yet adds no line there that is not blank - deletions only, which
 // `make repair-moot` refuses as having no added line to measure (the lane's `moot::on_base`). A git read that fails reads not.
 pub(super) fn deletions_only(common: &Path, sha: &str) -> bool {
     let parent = format!("{sha}^");
-    let Some(diff) = l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
+    let Some(diff) = karo_os::spawn::output(Command::new("git").arg("-C").arg(common).args([
         "diff",
         "-U0",
         "--no-color",

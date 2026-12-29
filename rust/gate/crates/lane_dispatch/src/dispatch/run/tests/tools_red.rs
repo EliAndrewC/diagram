@@ -5,8 +5,8 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::{owes, take_unread_split};
-use l7r_queue::builder_queue::repairs;
+use karo_lane::lane_wake::{owes, take_unread_split};
+use karo_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::super::handouts;
@@ -15,13 +15,13 @@ use super::{git, repo, Stand};
 use crate::log;
 
 const NOW: &str = "2026-12-24T01:00:00Z";
-const CODE: &str = "warning: unused\n --> gate/crates/w/src/w.rs:1:1\nerror[E0425]: cannot find value `x`\n   --> gate/crates/lane/src/hold.rs:3:5\nerror: could not compile `l7r_gate_lane` (lib) due to 1 previous error\n";
-const KILLED: &str = "error: could not compile `l7r_gate_lane` (lib)\n\nCaused by:\n  process didn't exit successfully: `rustc` (signal: 9, SIGKILL: kill)\n";
+const CODE: &str = "warning: unused\n --> gate/crates/w/src/w.rs:1:1\nerror[E0425]: cannot find value `x`\n   --> gate/crates/lane/src/hold.rs:3:5\nerror: could not compile `karo_gate_lane` (lib) due to 1 previous error\n";
+const KILLED: &str = "error: could not compile `karo_gate_lane` (lib)\n\nCaused by:\n  process didn't exit successfully: `rustc` (signal: 9, SIGKILL: kill)\n";
 // a link that failed, as rustc says it round the linker's own words
 const LINK: &str = "error: linking with `cc` failed: exit status: 1\n  = note: ";
 const LINKED: &str =
-    "\n\nerror: could not compile `l7r_gate` (bin \"l7r-gate\") due to 1 previous error\n";
-const CHECK: &str = "failed l7r-guard --self-check";
+    "\n\nerror: could not compile `karo_gate` (bin \"karo-gate\") due to 1 previous error\n";
+const CHECK: &str = "failed karo-guard --self-check";
 const CARGO: &str = "did not build (cargo exit 101; /t/build.log)";
 
 struct World {
@@ -39,7 +39,7 @@ impl World {
 
     fn look(&self) {
         let tools = self.tools().display().to_string();
-        let env = |k: &str| (k == "L7R_TOOLS_DIR").then(|| tools.clone());
+        let env = |k: &str| (k == "KARO_TOOLS_DIR").then(|| tools.clone());
         look(&self.common, &env, NOW).unwrap();
     }
 
@@ -90,13 +90,13 @@ impl World {
 
     // one pool tree, held by the builder of `tasks`
     fn held(&self, tasks: &[&str]) {
-        let tree = l7r_text::builder_pool::Tree {
+        let tree = karo_text::builder_pool::Tree {
             tree: self.dir.path().join("b1"),
             feature: "main".to_owned(),
             tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
             since: NOW.to_owned(),
         };
-        l7r_text::builder_pool::write(&self.common, &[tree]).unwrap();
+        karo_text::builder_pool::write(&self.common, &[tree]).unwrap();
     }
 }
 
@@ -107,7 +107,7 @@ fn world(tag: &str) -> World {
     git(dir.path(), &["branch", "develop"]);
     let tools = dir.path().join("tools");
     std::fs::create_dir_all(tools.join("good")).unwrap();
-    let clone = l7r_text::layout::Layout::from_common(&common).switch_home();
+    let clone = karo_text::layout::Layout::from_common(&common).switch_home();
     std::fs::write(tools.join("on"), format!("{}\n", clone.display())).unwrap();
     std::fs::write(tools.join("build.log"), "").unwrap();
     let script = dir.path().join("scripts/hooks/lib/tool-source.sh");
@@ -133,12 +133,12 @@ fn a_compile_failure_is_owed_once_with_one_repair_ready_for_a_fresh_builder() {
     w.fails(&bad, CODE, CARGO);
     // seen by the runner's handouts, and said once however often they look
     let tools = w.tools().display().to_string();
-    let env = |k: &str| (k == "L7R_TOOLS_DIR").then(|| tools.clone());
+    let env = |k: &str| (k == "KARO_TOOLS_DIR").then(|| tools.clone());
     assert!(handouts(&w.common, &env, NOW).is_empty());
     w.look();
     let owed = w.owed();
     assert_eq!(owed.len(), 1, "{owed:?}");
-    let attempt = format!("l7r-lane/attempts/tools-{}.log", &bad[..10]);
+    let attempt = format!("karo-lane/attempts/tools-{}.log", &bad[..10]);
     let attempt = w.common.join(attempt);
     let error = "error[E0425]: cannot find value `x` at rust/gate/crates/lane/src/hold.rs:3:5";
     assert_eq!(owed[0]["line"], format!("lane: develop's shared tools do not build at {}, so every session stays on {}'s: {error}; the build's log {} - repair r1 is filed: the runner hands it out ahead of every other pick, and closes it if a later develop builds first", &bad[..10], &w.good[..10], attempt.display()));
@@ -210,7 +210,7 @@ fn a_failure_before_the_repair_s_hand_in_is_promoted_opens_no_second_one_and_one
     let fix = w.moved("the fix");
     git(w.dir.path(), &["reset", "-q", "--hard", &bad]);
     let done = json!({"utc": NOW, "event": "done", "detail": "main r1", "commit": fix, "repair_of": "r1", "handed_in": true});
-    let pool = w.common.join(l7r_text::names::POOL_LOG);
+    let pool = w.common.join(karo_text::names::POOL_LOG);
     std::fs::write(pool, format!("{done}\n")).unwrap();
     assert!(w.open().is_empty());
     w.fails(&w.moved("promoted meanwhile"), CODE, CARGO);
@@ -264,7 +264,7 @@ fn a_killed_or_starved_build_opens_nothing_and_is_built_again_after_ten_minutes(
         ("", "could not be kept"),
         // a program made whose own check was killed, as bash says it
         ("/c/tool-refresh.sh: line 204: 1163408 Killed                  \"$tgt/tool/$b\" --self-check\n", CHECK),
-        ("Terminated              \"$1/l7r-guard\" --self-check\n", CHECK),
+        ("Terminated              \"$1/karo-guard\" --self-check\n", CHECK),
     ];
     for (secs, (words, why)) in (1..).zip(starved) {
         w.fails(&tip, words, why);
@@ -303,7 +303,7 @@ fn an_error_placed_in_no_file_is_the_code_s_and_another_clone_s_tools_are_not_re
 #[test]
 fn a_link_that_fails_for_a_symbol_is_the_code_s() {
     let w = world("tools-link");
-    let words = format!("{LINK}rust-lld: error: undefined symbol: l7r_x{LINKED}");
+    let words = format!("{LINK}rust-lld: error: undefined symbol: karo_x{LINKED}");
     w.fails(&w.moved("a symbol lost"), &words, CARGO);
     w.look();
     assert_eq!(w.open(), ["r1"]);

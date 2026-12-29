@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
 
 use super::super::super::file_staged::file;
 use super::super::refs::merged;

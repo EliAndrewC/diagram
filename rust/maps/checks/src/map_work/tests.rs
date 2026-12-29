@@ -1,7 +1,7 @@
 // The map-work switch: `off` only where the clone's record says so; the skip line names the switch.
 
 use super::{off_at, skipped};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // A clone with its own git directory and, where given, a record holding `map-work` at `state`.
 fn clone(state: Option<&str>) -> TempDir {
@@ -9,7 +9,7 @@ fn clone(state: Option<&str>) -> TempDir {
     std::fs::create_dir_all(root.join(".git")).unwrap();
     if let Some(state) = state {
         let body = format!("{{\"map-work\": {{\"state\": \"{state}\", \"why\": \"w\"}}}}");
-        l7r_os::testkit::knobs::write(&root, &body);
+        karo_os::testkit::knobs::write(&root, &body);
     }
     root
 }

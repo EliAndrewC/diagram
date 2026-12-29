@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{fx, given, has, listed, tasks, Fx, Group, NOTE, OPEN, PLAN, PLAN_SHA, TASKS};
 
@@ -13,12 +13,12 @@ fn several(tag: &str, names: &[&str]) -> Fx {
     let fx = fx(tag);
     for name in names {
         let d = format!("specs/open/features/{name}");
-        l7r_gate_core::ci::fixtures::tasks(&fx.root, &d, &OPEN);
+        karo_gate_core::ci::fixtures::tasks(&fx.root, &d, &OPEN);
         put(&fx.root, &format!("{d}/plan.md"), PLAN);
         let review = format!(
             "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
         );
-        l7r_records::features::testkit::review(&fx.root.join(&d), &review);
+        karo_records::features::testkit::review(&fx.root.join(&d), &review);
     }
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "further features"]);
@@ -32,7 +32,7 @@ fn groups(fx: &Fx, pairs: &[(&str, &[&str])]) -> Vec<Group> {
     let found = pairs
         .iter()
         .map(|(f, t)| {
-            let d = l7r_gate_task_base::place::spec_dir(&fx.root, f).unwrap();
+            let d = karo_gate_task_base::place::spec_dir(&fx.root, f).unwrap();
             ((*f).to_owned(), tasks(t), d)
         })
         .collect();
@@ -54,8 +54,8 @@ fn tells(fx: &Fx) {
     let to = fx.stub.join("pushed");
     fx.does(PUSH, move |cmd| {
         let told = |name| given(cmd, name);
-        let (feature, ticks) = (told("SPECIFY_FEATURE"), told("L7R_LAND_TICKS"));
-        let ready = told("L7R_LAND_READY");
+        let (feature, ticks) = (told("SPECIFY_FEATURE"), told("KARO_LAND_TICKS"));
+        let ready = told("KARO_LAND_READY");
         std::fs::write(&to, format!("{feature} [{ticks}] [{ready}]\n")).unwrap();
         String::new()
     });
@@ -106,7 +106,7 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     // ...and writes none of them
     assert!(!asked.contains("ledger --write"), "{asked}");
     // the landing's lines are the filing feature's, its tasks its own then the other's as `T=` named them
-    let events = read(&fx, ".git/l7r-events/449-x.jsonl");
+    let events = read(&fx, ".git/karo-events/449-x.jsonl");
     has(&events, "\"tasks\":[\"T1\",\"450:T1\"]");
 }
 
@@ -194,13 +194,13 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     let fx = several("mixed-main", &["450-y"]);
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    let env = || l7r_text::env::Rooted::with(".", &[]);
+    let env = || karo_text::env::Rooted::with(".", &[]);
     let main = |a: &[&str]| super::super::main(&args(a), &fx.root, NOTE, &scripts, &|| {}, &env());
     // a task naming no feature, and a feature with no directory: refused before the landing, each `end` filed in the first feature's log
     assert_eq!(main(&["449 450", "449:T1 T1"]), Ok(2));
     assert_eq!(main(&["449 7", "449:T1 7:T1"]), Ok(2));
     assert_eq!(fx.log(), "");
-    let events = read(&fx, ".git/l7r-events/449-x.jsonl");
+    let events = read(&fx, ".git/karo-events/449-x.jsonl");
     assert_eq!(count(&events, "\"step\":\"end\""), 2, "{events}");
     // ...and both features' groups reach the landing: 450's unreadable tasks file raises in the first pass, 449's being read first
     super::super::route::tests::adopt(&fx.root, &fx.root);

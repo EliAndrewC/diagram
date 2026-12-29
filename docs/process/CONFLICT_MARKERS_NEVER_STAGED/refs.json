@@ -228,7 +228,7 @@
     },
     {
       "file": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/measurements/results/2026-12-19T05-28-13Z/commands.txt",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     }
   ],
   "rules": [

@@ -2,8 +2,8 @@
 // are read here and never written. `make pool-pause SOFT_CAP=1` records, beside the pause's reason, what the cap stood at when it
 // stopped the run: the account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for
 // that account (`caps.json`, [`DEFAULT_CAP`] where it names none, as the hook reads it) is above that figure, or the week the figure
-// covers has reset ([`lifted`]), the pause stands no more (`l7r_lane::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once
-// (`l7r_lane::pool_hold::lift_raised`). The figures are recorded because a reason in words can be compared with nothing, and the
+// covers has reset ([`lifted`]), the pause stands no more (`karo_lane::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once
+// (`karo_lane::pool_hold::lift_raised`). The figures are recorded because a reason in words can be compared with nothing, and the
 // pause would stand on after the cap was raised.
 //
 // A pause made with a reason alone (`make pool-pause REASON=`, the GM's own stop) records nothing here and never lifts itself.

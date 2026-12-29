@@ -5,7 +5,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_reviews::reviews::tier_review::{self, Change, Class};
+use karo_gate_reviews::reviews::tier_review::{self, Change, Class};
 
 use super::{commits, own, shown, HOME};
 
@@ -19,7 +19,7 @@ pub type FileTask<'a> = &'a dyn Fn(&Path, &str, &str, &[String]) -> Result<Filed
 #[derive(Debug)]
 pub struct Refused {
     pub(crate) why: String,
-    pub(crate) moved: Vec<l7r_gate_task_add::task_add::wrote::Moved>,
+    pub(crate) moved: Vec<karo_gate_task_add::task_add::wrote::Moved>,
 }
 
 impl From<&str> for Refused {
@@ -36,7 +36,7 @@ impl From<&str> for Refused {
 #[derive(Debug)]
 pub struct Filed {
     pub(crate) id: String,
-    pub(crate) wrote: l7r_gate_task_add::task_add::wrote::Wrote,
+    pub(crate) wrote: karo_gate_task_add::task_add::wrote::Wrote,
 }
 
 // `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
@@ -49,23 +49,23 @@ pub(super) fn file_task(
 ) -> Result<Filed, Refused> {
     let title = kinded(tree, title, parents)?;
     let (said, wrote) =
-        l7r_gate_task_add::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
+        karo_gate_task_add::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
     filing_of(&said, wrote)
 }
 
 // A carried finding's title with its kind tag, since a finding filed untagged would count as no kind once it lands: the tag is
-// `l7r_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading tags. A title
+// `karo_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading tags. A title
 // already tagged is kept as it is, and one whose domain nothing settles is refused, so that its tag is given by hand. No one answers this filing what of it needs a compiler, so the finding's files do: where it names some,
 // each of them a document, its kind is `docs`, which a builder that compiles nothing takes.
 // PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked
 // PROCESS: TASK_APPROACH_ANSWERED.finding_takes_domain
 pub(super) fn kinded(tree: &Path, title: &str, parents: &[String]) -> Result<String, Refused> {
-    use l7r_gate_core::change_kind::{carried, of, tagged, KINDS};
+    use karo_gate_core::change_kind::{carried, of, tagged, KINDS};
     if of(title).is_some() {
         return Ok(title.to_owned());
     }
     let mut tag = carried(tree, title, parents).ok_or("no task, file or `[domain: map|tooling]` of the finding says whether it is work on the maps or on the tooling, and neither is a default: file it by hand with KIND=local/map or KIND=local/tooling")?;
-    if l7r_gate_task_add::task_add::compiler::names_documents(title) {
+    if karo_gate_task_add::task_add::compiler::names_documents(title) {
         tag.kind = KINDS.iter().find(|k| k.word == "docs").unwrap_or(tag.kind);
     }
     Ok(tagged(title, &tag))
@@ -75,7 +75,7 @@ pub(super) fn kinded(tree: &Path, title: &str, parents: &[String]) -> Result<Str
 // carried from a listed task's commit joins a `make pool-run FOLLOW=1` list as that task's follow-up.
 fn parents_of(l: &serde_json::Value) -> Vec<String> {
     let feature = l["feature"].as_str().unwrap_or_default();
-    let key = l7r_text::names::key_of(feature);
+    let key = karo_text::names::key_of(feature);
     l["tasks"]
         .as_array()
         .into_iter()
@@ -89,8 +89,8 @@ fn parents_of(l: &serde_json::Value) -> Vec<String> {
 // A `task-add` reply read as a filing: the id it names with the text it `wrote`, or the reply's words where it names none, with the
 // records `wrote` says it had changed whole.
 pub(super) fn filing_of(
-    said: &l7r_gate_core::Reply,
-    wrote: l7r_gate_task_add::task_add::wrote::Wrote,
+    said: &karo_gate_core::Reply,
+    wrote: karo_gate_task_add::task_add::wrote::Wrote,
 ) -> Result<Filed, Refused> {
     match filed_id(&said.stdout) {
         Some(id) => Ok(Filed { id, wrote }),
@@ -300,7 +300,7 @@ fn file_each(
 // `tree` at each filing, since a feature named here would close in its turn and `make task-add` would refuse the finding.
 // PROCESS: EDGE_FINDING_CARRIED_AS_TASK.closed_to_standalone
 fn filed_into<'a>(tree: &Path, feature: &'a str) -> &'a str {
-    if l7r_gate_task_add::task_add::takes(tree, feature) {
+    if karo_gate_task_add::task_add::takes(tree, feature) {
         feature
     } else {
         HOME
@@ -320,14 +320,15 @@ fn file_one(
     said: &mut String,
 ) -> (Option<String>, i32) {
     // A finding already carried as a task is named, not filed again.
-    if let Some(task) = l7r_gate_task_add::task_add::carried::line(Some(common), tree, batch, &id) {
+    if let Some(task) = karo_gate_task_add::task_add::carried::line(Some(common), tree, batch, &id)
+    {
         let _ = writeln!(
             said,
             "  carried: {id} already carried as {task} - named, not filed again (468 T117)"
         );
         return (None, deferred((common, now), batch, &id, &task, said));
     }
-    if let Some(word) = l7r_gate_task_add::task_add::trivial::class(&title) {
+    if let Some(word) = karo_gate_task_add::task_add::trivial::class(&title) {
         // A trivial one (a prose finding, a lint) is no task: it is folded into the next fix-up's list to mend.
         let Err(why) = tier_review::fold::fold(common, now, batch, &id) else {
             let _ = writeln!(said, "  folded: {id} (trivial: `{word}`) into the next fix-up's list to mend - no task (468 T152)");
@@ -485,7 +486,7 @@ impl Filed {
     pub fn bare(id: &str) -> Self {
         Self {
             id: id.to_owned(),
-            wrote: l7r_gate_task_add::task_add::wrote::Wrote::default(),
+            wrote: karo_gate_task_add::task_add::wrote::Wrote::default(),
         }
     }
 }

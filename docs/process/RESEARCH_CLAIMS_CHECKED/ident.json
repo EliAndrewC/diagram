@@ -26,7 +26,7 @@
       "rule": "hand_in_own_claims",
       "figures": {
         "works": {
-          "by_hand": "the session: batches since the last look with a run row of .git/l7r-lane/lane.jsonl holding 'owed (section triage)'; 17 from 2026-12-02 to 12-09, 0 from then to 2026-12-26; above 0 is a miss"
+          "by_hand": "the session: batches since the last look with a run row of .git/karo-lane/lane.jsonl holding 'owed (section triage)'; 17 from 2026-12-02 to 12-09, 0 from then to 2026-12-26; above 0 is a miss"
         },
         "unbroken": {
           "by_hand": "the session: hand-ins since the last look refused as 'owed (' for a claim whose files the work did not change; 0 on 2026-12-26, when hand-in-base stood at staged and no hand-in asked; above 0 is a miss"

@@ -2,7 +2,7 @@ A push and a render hold the main checkout's lock while they work, and GitHub ma
 in full held whatever stood behind it: a prompt until its hook was killed at 60 s, or a new piece of work for minutes. What a
 tree needs of a sync is its own base, which neither the lock nor the render gives it, so those are what is bounded or left behind.
 
-- `checkout_follows_develop`: the GM and every session started in `/diagram` read its files, its maps and its CLAUDE.md, and main can stand
+- `checkout_follows_develop`: the GM and every session started in `/karo` read its files, its maps and its CLAUDE.md, and main can stand
   days behind the work. Detached, because the tools move the branch `develop` by a swap that touches no checkout: one standing on the
   branch would read as full of changes at each move. The runner makes the move so that a promotion waits on neither a render nor the
   move, and since it looks at `develop` again after each drawing, a promotion that finds it running loses nothing. A spec-only filing
@@ -34,7 +34,7 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   it draws again when main's tip moved under it, so the later sync that found it running loses nothing. A render that failed is
   tried again by the next push or `sync-in`. A tip moved between its
   last look and its end waits for the next push or `sync-in`. With no terminal to fail on, it writes its outcome to
-  `.render-sync.status`, beside its output, `.render-sync.log`, both under `/diagram/.worktrees/`. The rule covers renders a sync or
+  `.render-sync.status`, beside its output, `.render-sync.log`, both under `/karo/.worktrees/`. The rule covers renders a sync or
   a push starts; one asked for by hand stays in the foreground, since its caller asked for the render itself.
 - `push_refreshes_checkout`: `origin/main` moves here only by a push, so the push is where the checkout and its render can follow at
   once, and no reader has to ask GitHub to find out. It covers a landing's push (`done`) and the correctness tier's direct,

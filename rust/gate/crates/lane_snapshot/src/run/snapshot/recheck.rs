@@ -27,8 +27,8 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{self, short, STAGING};
-use l7r_gate_rustc_base::unit_tests_only;
+use karo_gate_land_base::branches::{self, short, STAGING};
+use karo_gate_rustc_base::unit_tests_only;
 use serde_json::{json, Value};
 
 use super::super::seam::drive;
@@ -282,11 +282,11 @@ fn run(
     // run under the feature of the batch's first change, as the landing's own `make` is
     let features = features(set);
     let spec = spec_of(tree, id, features.first().map_or("", String::as_str))?;
-    let spec_dir = l7r_gate_core::spec_dir::rel(tree, &spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(tree, &spec);
     let env = [
         ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
+        ("KARO_LANE_BATCH", id),
     ];
     let words = words(step, crates);
     let words: Vec<&str> = words.iter().map(String::as_str).collect();

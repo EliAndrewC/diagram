@@ -22,7 +22,7 @@ fn moot(key: &str, of: &str) -> Value {
 // The change `X`, its repair r1 fixed on top, where it stands: the commit that answers it, none where none does. `Err` where it
 // stands no longer.
 fn standing(pool: &[Value], lane: &[Value]) -> Result<Option<String>, ()> {
-    let dir = l7r_os::tempdir::TempDir::new("unreverted");
+    let dir = karo_os::tempdir::TempDir::new("unreverted");
     let file = crate::repairs::path(&dir);
     std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let entry = json!({"utc": "2026-12-24T01:21:11Z", "repair": "r1", "feature": "", "tasks": [], "kind": "integrate",
@@ -88,7 +88,7 @@ fn an_ejected_repair_that_filed_none_is_answered_by_its_change_alone() {
 // Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
 #[test]
 fn a_held_change_nothing_reverted_stands_until_the_ruling_s_repair_is_in() {
-    let dir = l7r_os::tempdir::TempDir::new("unreverted-held");
+    let dir = karo_os::tempdir::TempDir::new("unreverted-held");
     let chain = [X, "bbbbbbb"].map(str::to_owned);
     let held = |batch: &str, on_top: bool| {
         json!({"event": "eject", "change": X, "batch": batch, "repair": null, "why": "red",

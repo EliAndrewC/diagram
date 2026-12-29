@@ -22,11 +22,11 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
 // [`ranked`] over `logs`, the pool-idle Stop's one reading of the clone's lane and pool logs, so the ranking does not parse them
 // again.
 #[must_use]
-pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
+pub fn ranked_in(clone: &Path, prefer: &str, logs: &karo_lane::lane_wake::Reading) -> Ranking {
     let _memo = super::super::memo::Scope::begin(); // what one ranking reads is kept for its length
                                                     // the common directory through the layout resolver, so it is right for the coordinator's worktree too
     let common = super::super::common_of(clone);
-    let trees = l7r_text::builder_pool::read(&common);
+    let trees = karo_text::builder_pool::read(&common);
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     // the logs, the done refs and the ancestry it asks, read once a ranking
     let reads = super::super::Reads::over(clone, logs);
@@ -43,7 +43,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
         let dir = dir_of(clone, k);
         dir.as_deref()
             .map(|d| {
-                let ticked = l7r_records::features::tasks::ticked_ids(&reads.done(d));
+                let ticked = karo_records::features::tasks::ticked_ids(&reads.done(d));
                 boxes(d, &reads)
                     .0
                     .into_iter()

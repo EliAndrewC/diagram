@@ -39,8 +39,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::diff::{rows, Row};
-use l7r_gate_rustc_base::uncommented;
+use karo_base::diff::{rows, Row};
+use karo_gate_rustc_base::uncommented;
 
 use super::code::compiled_in;
 use super::re;
@@ -138,7 +138,7 @@ pub(in super::super) fn changed_lines(
     dirs: &[String],
 ) -> BTreeMap<String, BTreeSet<usize>> {
     let mut lines: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
-    let since = l7r_base::untracked::since(root, base);
+    let since = karo_base::untracked::since(root, base);
     let mut args = vec!["diff", "--no-renames", "--no-color", "-U0"];
     args.extend(since.iter().map(String::as_str));
     args.push("--");
@@ -159,7 +159,7 @@ pub(in super::super) fn changed_lines(
         }
     }
     let under: Vec<&str> = dirs.iter().map(String::as_str).collect();
-    for path in l7r_base::untracked::under(root, &under) {
+    for path in karo_base::untracked::under(root, &under) {
         lines.entry(path).or_default().insert(usize::MAX);
     }
     lines

@@ -28,10 +28,10 @@ fn blocks(text: &str) -> Vec<String> {
     out
 }
 
-// `l7r-gate plan procedure-sort <ident> <verdict> <new>`: (code, what to print).
+// `karo-gate plan procedure-sort <ident> <verdict> <new>`: (code, what to print).
 pub(crate) fn run(root: &Path, words: &[String]) -> (i32, String) {
     let [ident, verdict, new] = words else {
-        return (2, "usage: l7r-gate plan procedure-sort <ident> <verdict file> <file to write> (make procedure-sort IDENT= VERDICT= NEW=)\n".to_owned());
+        return (2, "usage: karo-gate plan procedure-sort <ident> <verdict file> <file to write> (make procedure-sort IDENT= VERDICT= NEW=)\n".to_owned());
     };
     let home = std::env::var("HOME").unwrap_or_default();
     let projects = Path::new(&home).join(".claude/projects");
@@ -58,7 +58,7 @@ pub(super) fn sorted(
     if found.is_empty() {
         return Err(format!("{verdict} rules no rule BROKEN"));
     }
-    let common = &l7r_check_rounds::checks::common_dir(root);
+    let common = &karo_check_rounds::checks::common_dir(root);
     let Runs { named, all } = Runs::read(common, projects, ident, &text);
     // with no run named, no run is earlier and every finding would pass as new ground
     let Some(run) = named.filter(|n| all.contains(n)) else {

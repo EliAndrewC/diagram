@@ -12,7 +12,7 @@ use serde_json::{json, Map, Value};
 use super::{reply, text_err};
 use crate::plan::pretty;
 
-pub use l7r_gate_core::measure::popup_rounds::iso;
+pub use karo_gate_core::measure::popup_rounds::iso;
 
 const MODAL_CHECKS: [&str; 3] = ["modal-form", "modal-research", "modal-depiction"];
 
@@ -84,9 +84,9 @@ fn dispatches(state: &Value) -> Vec<&Value> {
 // The open checks' state, kept in the git directory that all worktrees share. It is asked of the resolver, since a worktree's own `.git`
 // is a file and no folder to join onto; with no repository above `clone`, no state.
 fn state_of(clone: &Path) -> Value {
-    l7r_text::layout::common_dir(clone).map_or_else(
+    karo_text::layout::common_dir(clone).map_or_else(
         || json!({}),
-        |dir| l7r_check_rounds::checks::store::load_all(&dir.join("checks-open.json")),
+        |dir| karo_check_rounds::checks::store::load_all(&dir.join("checks-open.json")),
     )
 }
 
@@ -138,7 +138,7 @@ fn refused(words: &str) -> crate::Reply {
     reply(String::new(), format!("popup_rounds: {words}\n"), 2)
 }
 
-// `l7r-gate measure popup-rounds <clone> [--since ISO] [--json]`, or `--record <measurements.json> --key <key> <label>=<snapshot.json> ...`.
+// `karo-gate measure popup-rounds <clone> [--since ISO] [--json]`, or `--record <measurements.json> --key <key> <label>=<snapshot.json> ...`.
 pub fn cli(args: &[String]) -> crate::Reply {
     let (mut named, mut plain, mut json_out) = (BTreeMap::new(), Vec::new(), false);
     let mut words = args.iter();

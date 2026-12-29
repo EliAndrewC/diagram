@@ -9,7 +9,7 @@
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tool::{flock_within, Held};
+use karo_os::tool::{flock_within, Held};
 
 // The lock's file, in the git common directory.
 pub const FILE: &str = "pool-lists.lock";

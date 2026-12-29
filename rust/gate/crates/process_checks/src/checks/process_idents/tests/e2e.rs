@@ -11,10 +11,10 @@ use crate::checks::tests::{put, repo};
 fn the_make_target_refuses_a_parameter_it_does_not_take() {
     let root = repo("pf-recipe");
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, &root);
+    karo_text::makefile::copy(&tree, &root);
     put(&root, "scripts/gates/x", "");
-    l7r_gate_core::write_executable(
-        &root.join("scripts/gates/l7r-gate.sh"),
+    karo_gate_core::write_executable(
+        &root.join("scripts/gates/karo-gate.sh"),
         "#!/bin/sh\nprintf '[%s]' \"$@\"\n",
     );
     let make = |vars: &[&str]| {

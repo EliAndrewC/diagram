@@ -3,9 +3,9 @@
 use std::cell::RefCell;
 use std::path::Path;
 
-use l7r_gate_task_add::task_withdraw::{last_boxes, Built};
-use l7r_gate_task_brief::builder_done::Found;
-use l7r_gate_task_tick::tick;
+use karo_gate_task_add::task_withdraw::{last_boxes, Built};
+use karo_gate_task_brief::builder_done::Found;
+use karo_gate_task_tick::tick;
 
 use super::super::super::branches::STAGING;
 use super::super::staged::HAND_IN_TRIES;
@@ -151,11 +151,11 @@ fn all_on_main(line: &serde_json::Value) -> bool {
 // only where all it rests on is on origin/main ([`all_on_main`]). They are the tasks of the hand-ins whose commits its changes are, each under its own feature, once,
 // in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
-    let pool = l7r_lane::lane_log::kept::hand_in_lines(common);
+    let pool = karo_lane::lane_log::kept::hand_in_lines(common);
     let Some(line) = pool
         .iter()
         .rev()
-        .find(|l| l["event"] == l7r_lane::lane_log::MOOT && l["repair_of"] == repair)
+        .find(|l| l["event"] == karo_lane::lane_log::MOOT && l["repair_of"] == repair)
     else {
         return Vec::new();
     };
@@ -169,13 +169,13 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
         .filter_map(serde_json::Value::as_str)
         .collect();
     let mut out: Vec<(String, Vec<String>)> = Vec::new();
-    let hand_ins = l7r_lane::lane_log::hand_ins(&pool);
+    let hand_ins = karo_lane::lane_log::hand_ins(&pool);
     let theirs = hand_ins.iter().filter(|h| {
         changes
             .iter()
-            .any(|c| l7r_lane::lane_log::names(&h.commit, c))
+            .any(|c| karo_lane::lane_log::names(&h.commit, c))
     });
-    for (k, t) in theirs.flat_map(l7r_lane::lane_log::HandIn::owned) {
+    for (k, t) in theirs.flat_map(karo_lane::lane_log::HandIn::owned) {
         match out.iter_mut().find(|(key, _)| *key == k) {
             Some((_, ts)) if ts.contains(&t) => {}
             Some((_, ts)) => ts.push(t),
@@ -189,6 +189,6 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
 fn open_at(tree: &Path, feature: &str, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     tick::spec_dir(&tick::repo_root(tree), feature)
-        .map(|d| l7r_records::features::task_view::open_tasks(&d))
+        .map(|d| karo_records::features::task_view::open_tasks(&d))
         .is_some_and(|text| text.lines().any(|l| l.starts_with(&open)))
 }

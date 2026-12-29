@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::resolved;
-use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
+use karo_check_rounds::checks::resolved;
+use karo_gate_core::ci::fixtures::{commit, git, put, scratch};
 use serde_json::json;
 
 use super::{cli, kind, py_int, Reply};
@@ -17,11 +17,11 @@ fn ask(args: &[&str], cwd: &Path) -> Reply {
 
 // A main checkout with main's `specs/` (195 twice), a fetched `origin/main`, a sibling tree's unpushed claim and the ledger, in
 // the develop branch layout: the coordinator's tree `a` under its `.worktrees/` (its `.git` a file), named in the registry.
-fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
+fn mirror(tag: &str) -> (karo_os::tempdir::TempDir, PathBuf, PathBuf) {
     let dir = scratch(tag);
     let m = resolved(&dir);
     // held in memory, the files on disk
-    l7r_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&m, &["config", "user.email", "t@t"]);
     git(&m, &["config", "user.name", "t"]);
     commit(&m, "specs/open/features/104-fetched/spec.md", "x\n");
@@ -48,13 +48,13 @@ fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     put(&m, ".tooling/feature-numbers.jsonl", ledger);
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/a"]);
     let a = m.join(".worktrees/a");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: a.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
+    karo_text::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
     (dir, m, a)
 }
 
@@ -180,7 +180,7 @@ fn each_refusal_writes_nothing() {
     refused(&["--bogus", "x"], &a, "unrecognized arguments: --bogus");
     // the lock held by another open file: refused after the timeout, naming it
     let lock =
-        l7r_gate_core::record::repo::flock_within(&m.join(".tooling/feature-numbers.lock"), 1.0)
+        karo_gate_core::record::repo::flock_within(&m.join(".tooling/feature-numbers.lock"), 1.0)
             .unwrap();
     refused(&["--lock-timeout", "0.05", "x"], &a, "within 0.05s:");
     drop(lock);

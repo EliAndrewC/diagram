@@ -8,7 +8,7 @@ use super::{
     cap_dir, cap_in_force, lifted, object, of, pct, raised, reading, safe, value, SoftCap,
 };
 use super::{Reading, DEFAULT_CAP};
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-9
@@ -118,7 +118,7 @@ fn a_percentage_is_said_without_an_empty_decimal() {
 // the pool, and a pause made before stands no more.
 #[test]
 fn an_account_whose_cap_is_off_has_none() {
-    let dir = std::env::temp_dir().join(format!("l7r-cap-off-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("karo-cap-off-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let caps =
         r#"{"a": {"off": true}, "b": {"off": true, "cap": 60}, "c": {"off": false, "cap": 60}}"#;

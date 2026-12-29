@@ -4,7 +4,7 @@
 // serve.
 //
 // - THE CLONE'S OWN REFUSAL ([`refusal`]), asked first, as the take asks it first: while `make builder-tree` stands refused for a clone
-//   whose `staging` cannot be read (`l7r_lane::clone_refused`), every pick is refused, a lane repair's too.
+//   whose `staging` cannot be read (`karo_lane::clone_refused`), every pick is refused, a lane repair's too.
 // - THE COUNT ([`counted`]): the builders' trees held at or past the builder count refuse every handout but an owed repair's own, and
 //   that of the task building its feature's open tooling fix ([`passes`]). The handout itself also lets by a brief of the lane's runner
 //   and a close-out's fix round.
@@ -20,8 +20,8 @@ use std::path::Path;
 
 use crate::builder_queue::repairs::{self, Repair};
 use crate::sched_escape;
-use l7r_lane::clone_refused;
-use l7r_text::builder_pool::Tree;
+use karo_lane::clone_refused;
+use karo_text::builder_pool::Tree;
 
 // THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
 // entry it passes over only because the lane's runner briefs it (`repairs::runner_owned`) and that no tree in `held` holds. The runner's
@@ -35,8 +35,8 @@ pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
 // [`owed`] over the caller's reading `read`: a reading parses the lane's and the pool's logs, which is too much work to do again for
 // each question of one command.
 #[must_use]
-pub fn owed_in(read: &l7r_lane::lane_wake::Reading, held: &[Tree]) -> Vec<Repair> {
-    let _tips = l7r_os::ref_tips::Reading::begin(); // as `repairs::offer`'s
+pub fn owed_in(read: &karo_lane::lane_wake::Reading, held: &[Tree]) -> Vec<Repair> {
+    let _tips = karo_os::ref_tips::Reading::begin(); // as `repairs::offer`'s
     let offer = repairs::offer_in(held, read);
     let runners: Vec<String> = repairs::runner_owned_read(read)
         .into_iter()
@@ -110,7 +110,7 @@ pub struct Pool<'a> {
     pub counted: usize,
     pub builders: usize,
     // The caller's reading of the lane under `common`, which the repairs owed are read over ([`owed_in`]); none reads afresh.
-    pub read: Option<&'a l7r_lane::lane_wake::Reading>,
+    pub read: Option<&'a karo_lane::lane_wake::Reading>,
     // Which picks are a light builder's: asked against the light trees of `held`, never against `builders`.
     pub lights: &'a Lights,
 }

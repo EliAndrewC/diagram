@@ -25,9 +25,9 @@ fn a_resume_whose_runner_s_tool_moved_runs_nothing_and_leaves_the_batch_open() {
 }
 
 // A repository held in memory, `develop` a commit past the snapshot `d` it gives, and its git common directory.
-fn past_snapshot(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf, String) {
-    use l7r_gate_core::ci::fixtures::{commit, git};
-    let told = l7r_gate_task_tree::told::repo(tag);
+fn past_snapshot(tag: &str) -> (karo_gate_task_tree::told::Told, std::path::PathBuf, String) {
+    use karo_gate_core::ci::fixtures::{commit, git};
+    let told = karo_gate_task_tree::told::repo(tag);
     let d = git(&told, &["rev-parse", "HEAD"]);
     commit(&told, "a.txt", "a\n");
     git(&told, &["update-ref", "refs/heads/develop", "HEAD"]);
@@ -60,7 +60,7 @@ fn taken_up(common: &std::path::Path, d: &str, event: &str, tip: &str) -> crate:
 #[test]
 fn a_resume_of_a_batch_that_waits_on_develop_runs_no_attempt() {
     let (told, common, d) = past_snapshot("lane-resume-waits");
-    let tip = l7r_gate_core::ci::fixtures::git(&told, &["rev-parse", "develop"]);
+    let tip = karo_gate_core::ci::fixtures::git(&told, &["rev-parse", "develop"]);
     let wait = crate::run::unowned::develop::WAIT;
     let b = taken_up(&common, &d, wait, &tip);
     assert!(b.open());

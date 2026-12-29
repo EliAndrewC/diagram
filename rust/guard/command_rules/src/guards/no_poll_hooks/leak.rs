@@ -15,9 +15,9 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::re;
-use l7r_base::make::detached::leaves_running;
-use l7r_base::make::POS;
-use l7r_base::state::field;
+use karo_base::make::detached::leaves_running;
+use karo_base::make::POS;
+use karo_base::state::field;
 
 // A `tail` at a command position, by its path or behind a `\` too, and its words to the command's end. The first group is what stands
 // before it, where a `timeout` that bounds it is read.

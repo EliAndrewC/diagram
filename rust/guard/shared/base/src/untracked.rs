@@ -22,7 +22,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use l7r_os::tool::command;
+use karo_os::tool::command;
 
 // What one scan finds: the files git does not track, and the tracked ones whose work tree differs from the index - none said (`None`)
 // where `status` was not asked.
@@ -39,7 +39,7 @@ thread_local! {
 }
 
 // The variable a tree's reading is handed in: git's id of the tree, a space and the path of the work tree it was read from.
-pub const READ: &str = "L7R_TREE_READ";
+pub const READ: &str = "KARO_TREE_READ";
 
 thread_local! {
     // A reading given on this thread, in place of [`READ`]'s.
@@ -111,7 +111,7 @@ pub fn scans() -> usize {
 // `git -C <root> <args>`'s NUL-separated output, or None where git refused.
 fn git_z(root: &Path, args: &[&str]) -> Option<Vec<String>> {
     let mut git = command("git");
-    let said = l7r_os::spawn::output(git.arg("-C").arg(root).args(args)).ok()?;
+    let said = karo_os::spawn::output(git.arg("-C").arg(root).args(args)).ok()?;
     said.status.success().then(|| {
         String::from_utf8_lossy(&said.stdout)
             .split('\0')

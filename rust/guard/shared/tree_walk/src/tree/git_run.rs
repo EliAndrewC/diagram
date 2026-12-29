@@ -48,7 +48,7 @@ fn place(word: &str, env: &Env, home: &str, from: Option<&str>) -> Option<String
 
 // A held word as the shell reads it, the quotes inside it kept.
 fn held_text(word: &str, env: &Env, home: &str) -> String {
-    let word = l7r_text::shape::shlex(&shown(word))
+    let word = karo_text::shape::shlex(&shown(word))
         .unwrap_or_default()
         .concat();
     substituted(&word, env, home)
@@ -61,7 +61,7 @@ fn script(
     env: &Env,
     home: &str,
 ) -> Option<String> {
-    let name = l7r_text::spelled::name_of(toks.first()?);
+    let name = karo_text::spelled::name_of(toks.first()?);
     if name == "eval" {
         let words: Vec<String> = toks[1..].iter().map(|t| held_text(t, env, home)).collect();
         return Some(words.join(" "));
@@ -111,7 +111,7 @@ impl Runs {
             }
             return;
         }
-        match toks.first().map(|t| l7r_text::spelled::name_of(t)) {
+        match toks.first().map(|t| karo_text::spelled::name_of(t)) {
             Some("export") => {
                 for t in &toks[1..] {
                     if let Some(dir) = t.strip_prefix(GIT_DIR) {
@@ -155,7 +155,7 @@ fn run(
             dir = Some(text(it.next()?, env, home));
         } else if let Some(d) = word.strip_prefix("--git-dir=") {
             dir = Some(d.to_owned());
-        } else if l7r_text::spelled::GIT_VALUED.contains(&word.as_str()) {
+        } else if karo_text::spelled::GIT_VALUED.contains(&word.as_str()) {
             it.next();
         } else if !word.starts_with('-') {
             break word;

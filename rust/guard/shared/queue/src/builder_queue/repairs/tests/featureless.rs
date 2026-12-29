@@ -12,13 +12,16 @@ const R329: &str = r#"{"utc":"2026-12-07T14:05:26Z","repair":"r329","feature":""
 // Its `eject` line of the lane's log.
 const EJECT: &str = r#"{"utc":"2026-12-07T14:05:26Z","event":"eject","batch":"lane-267","change":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair":"r329","why":"with","with":"r328"}"#;
 // The ejected change's done line: the `main` repair r326's hand-in.
-const DONE: &str = r#"{"utc":"2026-12-07T14:02:11Z","event":"done","tree":"/diagram/.worktrees/b4","detail":"main r326","commit":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair_of":"r326","base":"staged"}"#;
+const DONE: &str = r#"{"utc":"2026-12-07T14:02:11Z","event":"done","tree":"/karo/.worktrees/b4","detail":"main r326","commit":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair_of":"r326","base":"staged"}"#;
 
 #[test]
 fn a_feature_less_repair_is_held_under_main_and_briefed_by_repair_alone() {
     let (_dir, common) = world("featureless");
-    put(&common.join("l7r-lane/repairs.jsonl"), &format!("{R329}\n"));
-    put(&common.join("l7r-lane/lane.jsonl"), &format!("{EJECT}\n"));
+    put(
+        &common.join("karo-lane/repairs.jsonl"),
+        &format!("{R329}\n"),
+    );
+    put(&common.join("karo-lane/lane.jsonl"), &format!("{EJECT}\n"));
     put(&common.join("builder-pool.log"), &format!("{DONE}\n"));
     let all = open(&common);
     let r = all.iter().find(|r| r.id == "r329").expect("r329 open");

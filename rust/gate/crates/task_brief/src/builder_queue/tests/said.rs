@@ -1,8 +1,8 @@
 // `make builder-next`'s lines past the pick: the builders said outside the count, the run list, and the `SCHED_OK` set-asides kept over
 // an hour, whatever its pick, so that one outliving its reason is seen before its bound; only those the ranking still sets aside.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::{common_of, queued, run, words};
 use crate::builder_tree;
@@ -14,7 +14,7 @@ use crate::builder_tree;
     reason = "epoch seconds"
 )]
 fn now() -> u64 {
-    l7r_os::iso::now() as u64
+    karo_os::iso::now() as u64
 }
 
 // 9001's tasks with T02 on its own path, clear of T01 in flight, so the ranking offers it.
@@ -24,14 +24,14 @@ const FREE_T02: &str =
 // The state a `SCHED_OK` keeps for 9001 T02, the task the fixture leaves free: its handout command (no hand-in, no repair named).
 fn t02_state(root: &std::path::Path) -> String {
     task_files(&root.join("specs/open/features/9001-x"), FREE_T02);
-    let r = l7r_queue::builder_queue::policy::ranked(root, "9001");
+    let r = karo_queue::builder_queue::policy::ranked(root, "9001");
     let w = r.work.iter().find(|w| w.work.tasks == ["T02"]).unwrap();
     w.work.command.clone()
 }
 
 // `name` kept by a `SCHED_OK` at `state` under `common`, its line `line`, at `utc`.
 fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str) {
-    l7r_queue::sched_pass::record(common, &[(name.to_owned(), state.to_owned())], line, utc)
+    karo_queue::sched_pass::record(common, &[(name.to_owned(), state.to_owned())], line, utc)
         .unwrap();
 }
 
@@ -41,8 +41,8 @@ fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-stale");
     let common = common_of(&root);
-    let two = l7r_os::iso::utc(now() - 7200);
-    let fresh = l7r_os::iso::utc(now() - 60);
+    let two = karo_os::iso::utc(now() - 7200);
+    let fresh = karo_os::iso::utc(now() - 60);
     pass(
         &common,
         "9001 T02",
@@ -64,7 +64,7 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
 fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     let (_dir, root, _e, _tree) = queued("queue-next-changed");
     let common = common_of(&root);
-    let two = l7r_os::iso::utc(now() - 7200);
+    let two = karo_os::iso::utc(now() - 7200);
     task_files(&root.join("specs/open/features/9001-x"), FREE_T02);
     pass(&common, "9001 T02", "an older command", "waits on b9", &two);
     pass(&common, "9001 T05", "s", "waits on b9", &two);
@@ -81,19 +81,19 @@ fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
 fn the_lane_s_runners_builders_are_said_outside_the_count() {
     // a tree the runner's fix-up builder holds is no place of the count's, said apart
     let (_dir, root, e, _tree) = queued("queue-next-runner");
-    l7r_lane::tiers::set(
+    karo_lane::tiers::set(
         &root,
-        l7r_lane::tiers::LANE_DISPATCH,
+        karo_lane::tiers::LANE_DISPATCH,
         "runner",
-        l7r_lane::tiers::By {
+        karo_lane::tiers::By {
             why: "468 T219's test",
             who: "test",
             utc: "2026-12-05T12:00:00Z",
         },
     )
     .unwrap();
-    put(&common_of(&root), "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
-    put(&common_of(&root), "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true}\n");
+    put(&common_of(&root), "karo-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
+    put(&common_of(&root), "karo-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true}\n");
     let took = builder_tree::run(&words(&["take", "T07", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
     let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
@@ -101,7 +101,7 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     assert!(said.contains(&format!("builder-next: 1 of 1 builders in flight (+1 repairs and fix-ups, outside the count: {name} repair r1), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1")), "{said}");
     // such a tree that is a light one is said once, among the light
     let common = common_of(&root);
-    let mut trees = l7r_text::builder_pool::read_all(&common);
+    let mut trees = karo_text::builder_pool::read_all(&common);
     for t in trees.iter_mut().filter(|t| t.tasks == ["T07"]) {
         t.tree = root.join("light1");
     }
@@ -117,16 +117,16 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
 fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     let (_dir, root, _e, _tree) = queued("queue-next-repair-aside");
     let common = common_of(&root);
-    put(&common, "l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
-    put(&common, "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n");
-    let offer = l7r_queue::builder_queue::repairs::offer(&common, &[]);
+    put(&common, "karo-lane/repairs.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T07\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef01234561\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [], \"attempt\": \"/a.log\"}\n");
+    put(&common, "karo-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n");
+    let offer = karo_queue::builder_queue::repairs::offer(&common, &[]);
     let r1 = offer
         .ready
         .iter()
         .chain(offer.passed.iter().map(|(r, _)| r))
         .find(|r| r.id == "r1")
         .unwrap();
-    let two = l7r_os::iso::utc(now() - 7200);
+    let two = karo_os::iso::utc(now() - 7200);
     pass(&common, "r1", &r1.state(), "r1 waits on b9", &two);
     let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     let want = format!("builder-next: set aside by a SCHED_OK over an hour, r1 since {two} (2 h) - r1 waits on b9; make pool-hold CLEAR=1 TASKS=\"r1\" ends it, or it lapses at its bound\n");
@@ -141,8 +141,8 @@ fn builder_next_says_the_run_list_left_and_done() {
     let (_dir, root, _e, _tree) = queued("queue-next-run");
     let common = common_of(&root);
     task_files(&root.join("specs/open/features/9001-x"), FREE_T02);
-    let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let names = karo_lane::pool_hold::run::parse("9001 T02").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     assert!(
         said.contains(
@@ -151,8 +151,8 @@ fn builder_next_says_the_run_list_left_and_done() {
         "{said}"
     );
     assert!(said.contains("T=T02 F=9001"), "{said}");
-    let names = l7r_lane::pool_hold::run::parse("9001 T08").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let names = karo_lane::pool_hold::run::parse("9001 T08").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     assert!(
         said.contains("builder-next: the run list is done (9001 T08): nothing else is handed out"),
@@ -170,29 +170,29 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     told.real_locks();
     let common = common_of(&root);
     task_files(&root.join("specs/open/features/9001-x"), FREE_T02);
-    let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let by = l7r_lane::tiers::By {
+    let names = karo_lane::pool_hold::run::parse("9001 T02").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
+    let by = karo_lane::tiers::By {
         why: "477 T419's test",
         who: "test",
         utc: "2026-12-12T12:00:00Z",
     };
-    l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let lane = l7r_text::names::lane_dir(&common);
+    karo_lane::tiers::set(&root, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap();
+    let lock = lane.join(karo_lane::lane_wake::CHECK_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     let wanted = format!(
         "  passed over: 9001 T02 - {}",
-        l7r_queue::builder_queue::policy::run::RUNNER_TAKES
+        karo_queue::builder_queue::policy::run::RUNNER_TAKES
     );
     assert!(
         said.contains(&wanted) && !said.contains("T=T02 F=9001"),
         "{said}"
     );
-    assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
+    assert!(karo_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
     let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     assert!(
@@ -207,7 +207,7 @@ fn a_tree_held_idle_is_said_outside_the_count() {
     // a tree whose run-list builder ended, briefed no more since, is no place of the count's, named with its end
     let (_dir, root, _e, tree) = queued("queue-next-idle");
     let b = tree.display();
-    put(&common_of(&root), "l7r-lane/lane.jsonl", &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run.log\",\"builder\":\"{b}\"}}\n{{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"agent_log\":\"/a/run.log\",\"owes\":true}}\n"));
+    put(&common_of(&root), "karo-lane/lane.jsonl", &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run.log\",\"builder\":\"{b}\"}}\n{{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"agent_log\":\"/a/run.log\",\"owes\":true}}\n"));
     let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     let name = tree.file_name().unwrap().to_string_lossy();
     assert!(said.contains(&format!("builder-next: 0 of 1 builders in flight (+1 held idle, outside the count: {name} (9001 T01, its builder ended 2026-11-26T12:30:00Z)), 0 pool tree(s) free\n")), "{said}");

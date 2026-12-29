@@ -1,7 +1,7 @@
 // A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
+use karo_text::builder_pool;
 use serde_json::json;
 
 use super::{box_suffix, builds, built_inside, built_inside_box, named, Host};
@@ -39,7 +39,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     ] {
         plan_files(&d, &plan);
         assert_eq!(built_inside(d, "T11").map(|h| h.clear), Some(false));
-        l7r_records::features::testkit::review(&d, review_of(&plan, "T10").to_string());
+        karo_records::features::testkit::review(&d, review_of(&plan, "T10").to_string());
         let want = Host {
             task: "T10".to_owned(),
             what: "the half it absorbed".to_owned(),
@@ -52,7 +52,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         let left = without_stub(&plan, "T11").unwrap().unwrap();
         plan_files(&d, &left);
         assert_eq!(built_inside(d, "T11"), Some(want));
-        std::fs::remove_file(l7r_records::features::review_record::path(&d)).unwrap();
+        std::fs::remove_file(karo_records::features::review_record::path(&d)).unwrap();
     }
     // a task no section names, and a section naming its own task
     assert_eq!(built_inside(d, "T14"), None);
@@ -62,7 +62,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     let done = format!("## archived\n\n{HOST}");
     plan_files(&d, &stub);
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
-    l7r_records::features::testkit::review(&d, review_of(&done, "T10").to_string());
+    karo_records::features::testkit::review(&d, review_of(&done, "T10").to_string());
     let host = built_inside(d, "T12").unwrap();
     assert!(host.clear && host.archived && host.task == "T10");
     assert_eq!(host.section, task_sections(&done)["T10"]);
@@ -75,7 +75,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     let parts = json!(["plan-review/001-T10-T10.json"]);
     let index = json!({"parts": {"plan-review.json": parts}, "tasks": {"plan-review.json": {"T10": parts}}});
     std::fs::write(at.join("index.json"), index.to_string()).unwrap();
-    l7r_records::features::testkit::review(&d, "{\"blocks\": {}, \"tasks\": {}}");
+    karo_records::features::testkit::review(&d, "{\"blocks\": {}, \"tasks\": {}}");
     assert!(built_inside(d, "T12").unwrap().clear);
 }
 
@@ -92,7 +92,7 @@ fn an_archived_host_is_current_where_a_closed_task_file_s_section_follows_it() {
         .map(|(k, b, _)| (k, json!({"verdict": "CLEAR", "sha256": block_digest(&b)})))
         .collect();
     let review = json!({"blocks": blocks, "tasks": {}}).to_string();
-    l7r_records::features::testkit::review(&d, review);
+    karo_records::features::testkit::review(&d, review);
     std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{host}")).unwrap();
     let clear = || built_inside(&d, "T11").unwrap().clear;
     assert!(clear());
@@ -116,12 +116,12 @@ fn a_host_builds_what_its_clear_open_section_names() {
     plan_files(&d, &plan);
     assert!(builds(d, "T10").is_empty());
     let review = review_of(&plan, "T10").to_string();
-    l7r_records::features::testkit::review(&d, review);
+    karo_records::features::testkit::review(&d, review);
     assert_eq!(builds(d, "T10"), ["T11", "T12"]);
     // the archive, a pile of every closed task, is not read for it
-    let _ = l7r_os::held::makes();
+    let _ = karo_os::held::makes();
     assert!(builds(d, "T11").is_empty());
-    let made = l7r_os::held::makes();
+    let made = karo_os::held::makes();
     assert!(made.contains_key("plan.md"), "{made:?}");
     assert!(!made.contains_key("plan-done.md"), "{made:?}");
     std::fs::rename(d.join("plan.md"), d.join("plan-done.md")).unwrap();
@@ -319,7 +319,7 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     let done = format!("## archived\n\n{host}");
     plan_files(&d, &stubs("T17")[1]);
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
-    l7r_records::features::testkit::review(&d, review_of(&done, "T15").to_string());
+    karo_records::features::testkit::review(&d, review_of(&done, "T15").to_string());
     let got = built_inside(d, "T17").unwrap();
     assert!(got.clear && got.archived && got.task == "T15");
     // make decide: the finding spans the line as written, bold and all
@@ -364,7 +364,7 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
         ("T436", false, false)
     );
     assert_eq!(got.what, super::ALSO);
-    l7r_records::features::testkit::review(&d, review_of(&plan, "T436").to_string());
+    karo_records::features::testkit::review(&d, review_of(&plan, "T436").to_string());
     assert!(built_inside(&d, "T441").unwrap().clear);
     // the carrier archived at its tick: read in plan-done.md
     plan_files(&d, &stubs("T442")[1]);
@@ -452,7 +452,7 @@ fn a_standalone_host_is_asked_of_its_own_file_alone() {
     assert!(asks(&["S1"]) && asks(&["S3", "S1"]));
     assert!(!asks(&["S3"]) && !asks(&["S2"]) && !asks(&["S9"]) && !asks(&[]));
     // the short list is let go with the hold: the next reader has every file
-    assert_eq!(l7r_records::features::task_view::of_dir(&home).len(), 3);
+    assert_eq!(karo_records::features::task_view::of_dir(&home).len(), 3);
 }
 
 // The archive is cut into sections only where a line of it names the task: read, and no host found, where none does.

@@ -7,7 +7,7 @@
 // handed in, as the views cache's test does (`rustc/kept/code/tests/reach.rs`), since the one way in, `of`, takes a text alone.
 
 use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
-use l7r_text::regex::build;
+use karo_text::regex::build;
 
 const STD_MACROS: [&str; 12] = [
     "format",
@@ -188,7 +188,7 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
         let piece = if root == "crate" {
             own
         } else {
-            root.strip_prefix("l7r_")
+            root.strip_prefix("karo_")
         };
         piece.is_some_and(|p| {
             sources.contains(&format!("rust/guard/shared/{p}/src/{module}.rs").as_str())
@@ -295,7 +295,7 @@ fn the_digests_reach_nothing_outside_their_hashed_sources() {
 #[test]
 fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     let names = ["a/d.rs", "rust/guard/shared/base/src/sha256.rs"];
-    let clean = "use std::sync::LazyLock;\nuse fancy_regex::Regex;\nuse l7r_base::sha256;\nmacro_rules! m { () => {} }\nconst S: &str = include_str!(\"d.rs\");\nfn f(x: &str) -> String { m!(); let c = '\"'; let r = r#\"crate::x\"#; let b = br\"super::y\"; /* super::z */ format!(\"{x}{c}{r}{b:?}\") + &sha256::hex(b\"\") + &String::new() + &str::repeat(\"\", 1) + &Self::g() + &std::env::args().count().to_string() }\nfn g(a: u8) -> bool { a != 1 && '\\'' != ' ' }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
+    let clean = "use std::sync::LazyLock;\nuse fancy_regex::Regex;\nuse karo_base::sha256;\nmacro_rules! m { () => {} }\nconst S: &str = include_str!(\"d.rs\");\nfn f(x: &str) -> String { m!(); let c = '\"'; let r = r#\"crate::x\"#; let b = br\"super::y\"; /* super::z */ format!(\"{x}{c}{r}{b:?}\") + &sha256::hex(b\"\") + &String::new() + &str::repeat(\"\", 1) + &Self::g() + &std::env::args().count().to_string() }\nfn g(a: u8) -> bool { a != 1 && '\\'' != ' ' }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
     assert_eq!(reach("a/d.rs", clean, &names), Vec::<String>::new());
     // a cfg(test) item that is no test module is no finding of the last-item rule
     assert!(reach("a/d.rs", "#[cfg(test)]\nfn t() {}\n", &names).is_empty());
@@ -312,15 +312,15 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
         ("fn f() { crate::g() }", "the path crate::"),
         ("use super::g;", "use super::g"),
         ("use crate::regex::build;", "use crate::regex::build"),
-        ("use l7r_text::regex;", "use l7r_text::regex"),
+        ("use karo_text::regex;", "use karo_text::regex"),
         ("use serde_json::Value;", "use serde_json::Value"),
         (
             "fn f() { serde_json::to_string(\"\") }",
             "the path serde_json::",
         ),
         (
-            "fn f() { l7r_text::regex::build(\"\") }",
-            "the path l7r_text::",
+            "fn f() { karo_text::regex::build(\"\") }",
+            "the path karo_text::",
         ),
         (
             "fn f() { ::fancy_regex::escape(\"\") }",
@@ -416,7 +416,7 @@ fn the_pinned_entries_move_with_the_packages_the_digests_use_alone() {
         format!("[[package]]\nname = \"{name}\"\nversion = \"{version}\"\ndependencies = [\n{deps}]\n\n")
     };
     let lock = |other: &str, deep: &str| {
-        package("l7r_plan", other, " \"fancy-regex\",\n")
+        package("karo_plan", other, " \"fancy-regex\",\n")
             + &package(
                 "fancy-regex",
                 "0.14.0",

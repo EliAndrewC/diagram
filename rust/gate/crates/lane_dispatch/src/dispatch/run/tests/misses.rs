@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_lane::tiers::{set, RUN_DISPATCH};
+use karo_lane::tiers::{set, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::super::misses::{in_flight, sweep, ASKED, CLOSED};
@@ -31,7 +31,7 @@ impl World {
             .iter()
             .map(|(utc, state)| json!({"utc": utc, "state": state}).to_string())
             .collect();
-        std::fs::write(common.join("l7r-question-misses.jsonl"), rows.join("\n")).unwrap();
+        std::fs::write(common.join("karo-question-misses.jsonl"), rows.join("\n")).unwrap();
         stand::script(&t.path().join("stub"), script);
         let shell = format!(
             "#!/bin/sh\necho \"$2\" >> '{}'\n",

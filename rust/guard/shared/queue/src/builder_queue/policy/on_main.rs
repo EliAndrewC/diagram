@@ -2,15 +2,15 @@
 // refs ([`super::Ground::uncarried`]) quiet a task only until the carry deletes them; past that, without this reading, a task
 // already built is handed to a builder again.
 //
-// A TASK'S HAND-IN, read from the pool's log ([`l7r_lane::lane_log::hand_ins`]), is the LAST of:
+// A TASK'S HAND-IN, read from the pool's log ([`karo_lane::lane_log::hand_ins`]), is the LAST of:
 // 1. a `done` line naming it (`"detail": "462 T594"`) - its own;
 // 2. a `done` line of another task whose commit's message names it as BUILT INSIDE that hand-in ([`inside`]): a line opening
 //    `Built here: T23`, the form the tools define and the tick reads. Only that form: prose names nothing built - neither a
 //    mention (`T39/T40 placed after T38`) nor a `closes 464 T38`, which a message may only be quoting. A batch fix-up's `done`
-//    line, no hand-in, is read for these lines alone ([`l7r_lane::lane_log::hand_ins_and_fix_ups`]).
+//    line, no hand-in, is read for these lines alone ([`karo_lane::lane_log::hand_ins_and_fix_ups`]).
 //
 // It is OWED ITS TICK where that commit is an ancestor of [`MAIN`], the lane's log has not ejected it
-// ([`l7r_lane::lane_log::ejected`]: an eject by revert leaves it in main's ancestry, reverted), and the task's box is open. The
+// ([`karo_lane::lane_log::ejected`]: an eject by revert leaves it in main's ancestry, reverted), and the task's box is open. The
 // LAST, not any: a task handed in again after a hand-in that reached main (a closing half after its build half, a repair after an
 // ejection) waits on the newer one. The git calls are for the whole log, not one a task (a `git log --no-walk` for the messages,
 // a `git rev-list` a branch), so the Stop guard's reading stays a few walks; where [`MAIN`] cannot be read nothing is owed (the
@@ -38,9 +38,9 @@ use std::path::Path;
 
 // the branch refs stand in `builder_queue::branches`, so the facts and repairs name no policy module
 pub use crate::builder_queue::branches::{DEVELOP, MAIN};
-use l7r_lane::lane_log::HandIn;
-use l7r_text::names::{key_for, STAGING, STANDALONE};
-use l7r_text::py_text::is_standalone;
+use karo_lane::lane_log::HandIn;
+use karo_text::names::{key_for, STAGING, STANDALONE};
+use karo_text::py_text::is_standalone;
 
 // Where a task's last hand-in stands: on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its promotion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -129,18 +129,18 @@ impl Owed {
 }
 
 // A task id at the head of `word` (`T32's`, `T38)`, `T23,`, a late note's `T07a`), and another feature's (`481:T22`, the form
-// [`l7r_text::names::own`] reads off a done line spanning features): its feature where it names one (digits, then a colon), and
-// its alphanumeric head a task id ([`l7r_text::py_text::is_task`]), then the word's end or a mark that is no letter or digit.
+// [`karo_text::names::own`] reads off a done line spanning features): its feature where it names one (digits, then a colon), and
+// its alphanumeric head a task id ([`karo_text::py_text::is_task`]), then the word's end or a mark that is no letter or digit.
 #[must_use]
 pub fn task_at(word: &str) -> Option<(Option<String>, String)> {
     let (feature, rest) = match word.split_once(':') {
-        Some((f, rest)) if l7r_text::names::is_key(f) => (Some(f), rest),
+        Some((f, rest)) if karo_text::names::is_key(f) => (Some(f), rest),
         _ => (None, word),
     };
     let head = rest
         .find(|c: char| !c.is_alphanumeric())
         .map_or(rest, |n| &rest[..n]);
-    l7r_text::py_text::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
+    karo_text::py_text::is_task(head).then(|| (feature.map(str::to_owned), head.to_owned()))
 }
 
 // A task as a `Built here:` line or `ALSO=` writes it: `T22`, or `481:T22` where it names its feature.
@@ -167,7 +167,7 @@ pub fn built_here(message: &str) -> Vec<(Option<String>, String)> {
 
 // THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`: each task a line opening
 // `Built here:` names ([`built_here`]), its key the feature it names (`481:T22`), [`STANDALONE`] of a bare `S123`, which is no
-// feature's (`l7r_text::names::key_for`), or else the hand-in's own, `key`.
+// feature's (`karo_text::names::key_for`), or else the hand-in's own, `key`.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 #[must_use]
 pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
@@ -389,7 +389,7 @@ pub fn left(
 // A git call's stdout in `clone`, `commits` after `args`; none where it fails.
 fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
     // its start is retried
-    let o = l7r_os::spawn::output(
+    let o = karo_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(clone)
@@ -405,22 +405,22 @@ fn git(clone: &Path, args: &[&str], commits: &[&String]) -> Option<String> {
 // THE ONE READER: the tasks of the clone at `clone` (its git common directory `common`) owed their tick, the hand-ins read from the
 // pool's log and each key's open boxes by `open_of` (in `tasks.md`'s order, none for a key with no directory).
 pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) -> Vec<Owed> {
-    let pool = l7r_lane::lane_log::tail::rows(&common.join(l7r_text::names::POOL_LOG));
-    let lane = l7r_lane::lane_log::tail::rows(
+    let pool = karo_lane::lane_log::tail::rows(&common.join(karo_text::names::POOL_LOG));
+    let lane = karo_lane::lane_log::tail::rows(
         &common
-            .join(l7r_text::names::LANE_DIR)
-            .join(l7r_text::names::LANE_LOG),
+            .join(karo_text::names::LANE_DIR)
+            .join(karo_text::names::LANE_LOG),
     );
-    let all = l7r_lane::lane_log::hand_ins_and_fix_ups(&pool);
+    let all = karo_lane::lane_log::hand_ins_and_fix_ups(&pool);
     read_from(clone, all, &pool, &lane, open_of).0
 }
 
 // [`read`] over the pool's log `pool` and the lane's log `lane` as a ranking already parsed them ([`super::super::Reads`]), so
-// neither is parsed twice. `all` is the pool's hand-ins and fix-ups ([`l7r_lane::lane_log::hand_ins_and_fix_ups`]), which a
-// ranking takes from its reading's fold of the done lines ([`l7r_lane::lane_wake::Reading::done_lines`]) for the same reason.
+// neither is parsed twice. `all` is the pool's hand-ins and fix-ups ([`karo_lane::lane_log::hand_ins_and_fix_ups`]), which a
+// ranking takes from its reading's fold of the done lines ([`karo_lane::lane_wake::Reading::done_lines`]) for the same reason.
 pub(super) fn read_from(
     clone: &Path,
-    all: Vec<l7r_lane::lane_log::HandIn>,
+    all: Vec<karo_lane::lane_log::HandIn>,
     pool: &[serde_json::Value],
     lane: &[serde_json::Value],
     open_of: &dyn Fn(&str) -> Vec<String>,
@@ -505,7 +505,7 @@ fn wide(
 }
 
 // EVERY ID, OPEN OR TICKED, of the features a spanning fix-up's bare `Built here:` id is read among ([`bare_key`]): each task
-// line's id in their tasks.md and tasks-done.md as [`MAIN`] and [`STAGING`] hold them (`l7r_records::features::tasks::TextsAt`,
+// line's id in their tasks.md and tasks-done.md as [`MAIN`] and [`STAGING`] hold them (`karo_records::features::tasks::TextsAt`,
 // both read: an id on either makes the reading safer, never riskier - ambiguous owes nothing). Read only for a fix-up whose bare
 // id some one of its features has OPEN, the one case it can make a task owed, so a ranking pays no git call for a fix-up whose
 // ids are all ticked.
@@ -537,13 +537,13 @@ fn known(
     }
     let keys: Vec<&str> = asked.into_iter().collect();
     for rev in [MAIN, STAGING] {
-        let mut texts = l7r_records::features::tasks::TextsAt::new(clone, rev);
+        let mut texts = karo_records::features::tasks::TextsAt::new(clone, rev);
         texts.prefetch(&keys);
         for k in &keys {
             let ids = texts
                 .get(k)
                 .lines()
-                .filter_map(l7r_records::features::tasks::line_id);
+                .filter_map(karo_records::features::tasks::line_id);
             out.entry((*k).to_owned())
                 .or_default()
                 .extend(ids.map(str::to_owned));
@@ -552,7 +552,7 @@ fn known(
     out
 }
 
-// EACH `done` LINE'S FEATURES by its commit: its own and each of its tasks' and its `also` list's ([`l7r_text::names::own`]: `477
+// EACH `done` LINE'S FEATURES by its commit: its own and each of its tasks' and its `also` list's ([`karo_text::names::own`]: `477
 // 477:T121,481:T05` is 477 and 481) - which a fix-up's bare `Built here:` id is read among ([`bare_key`]), and the features whose
 // open boxes a `481:T22` it names may be.
 fn spans(pool: &[serde_json::Value]) -> BTreeMap<String, BTreeSet<String>> {
@@ -570,7 +570,7 @@ fn spans(pool: &[serde_json::Value]) -> BTreeMap<String, BTreeSet<String>> {
             .flatten()
             .filter_map(serde_json::Value::as_str);
         let named = tasks.split(',').chain(also);
-        let features = named.map(|t| l7r_text::names::own(feature, t).0.to_owned());
+        let features = named.map(|t| karo_text::names::own(feature, t).0.to_owned());
         out.entry(commit.to_owned())
             .or_default()
             .extend(std::iter::once(feature.to_owned()).chain(features));
@@ -587,10 +587,10 @@ fn spans(pool: &[serde_json::Value]) -> BTreeMap<String, BTreeSet<String>> {
 // moot answers it too - for that batch and change alone: a change ejected beside it, or ejected again in a later batch, stays
 // ejected.
 //
-// ITS `eject` AND `landed` LINES ALONE: all an ejection's reading ([`l7r_lane::lane_log::ejected`]) asks of it.
+// ITS `eject` AND `landed` LINES ALONE: all an ejection's reading ([`karo_lane::lane_log::ejected`]) asks of it.
 fn unmooted(lane: &[serde_json::Value], pool: &[serde_json::Value]) -> Vec<serde_json::Value> {
     // the repairs some `moot` line answers, gathered in one pass of the pool's log
-    let moots = l7r_lane::lane_log::moots(pool);
+    let moots = karo_lane::lane_log::moots(pool);
     let answered = |l: &serde_json::Value| {
         l["event"] == "eject" && l["repair"].as_str().is_some_and(|r| moots.contains(r))
     };
@@ -605,7 +605,7 @@ fn unmooted(lane: &[serde_json::Value], pool: &[serde_json::Value]) -> Vec<serde
             ))
         })
         .collect();
-    // only the `eject` and `landed` lines, the ones [`l7r_lane::lane_log::ejected`] reads: about 1 in 10 of a log of thousands of
+    // only the `eject` and `landed` lines, the ones [`karo_lane::lane_log::ejected`] reads: about 1 in 10 of a log of thousands of
     // lines, so the rest is not copied
     lane.iter()
         .filter(|l| l["event"] == "eject" || l["event"] == "landed")
@@ -622,7 +622,7 @@ fn unmooted(lane: &[serde_json::Value], pool: &[serde_json::Value]) -> Vec<serde
                     !c.as_str().is_some_and(|c| {
                         mooted
                             .iter()
-                            .any(|(b, m)| *b == batch && l7r_lane::lane_log::names(m, c))
+                            .any(|(b, m)| *b == batch && karo_lane::lane_log::names(m, c))
                     })
                 });
             }
@@ -660,7 +660,7 @@ fn placed(
 ) -> BTreeMap<String, At> {
     let mut at = BTreeMap::new();
     // the lane's log indexed once, not once a branch
-    let index = l7r_lane::lane_log::Mentions::new(lane);
+    let index = karo_lane::lane_log::Mentions::new(lane);
     for (place, rev) in [
         (At::Main, MAIN),
         (At::Develop, DEVELOP),
@@ -670,8 +670,8 @@ fn placed(
             break;
         }
         // what `rev` lacks of them (`^rev` then the commits); `--ignore-missing` would read a missing `rev` as lacking all, so its
-        // commit is asked first, once a ranking (`l7r_os::ref_tips`)
-        let lacks = l7r_os::ref_tips::id(clone, rev).and_then(|tip| {
+        // commit is asked first, once a ranking (`karo_os::ref_tips`)
+        let lacks = karo_os::ref_tips::id(clone, rev).and_then(|tip| {
             git(
                 clone,
                 &["rev-list", "--ignore-missing", "--not", &tip, "--not"],
@@ -691,7 +691,7 @@ fn placed(
             .map(|c| (*c).clone())
             .collect();
         left.retain(|c| !held.contains(*c));
-        // [`l7r_lane::lane_log::less_ejected`]'s reading
+        // [`karo_lane::lane_log::less_ejected`]'s reading
         for c in held.into_iter().filter(|c| !index.ejected(c, lane)) {
             at.insert(c, place);
         }

@@ -1,6 +1,6 @@
 Git merges a feature's `plan.md` section by section, a merge run by hand included, or leaves it to its text merge
 
-A section is a `### T<n>` heading with all below it down to the next one. The driver is `l7r-gate land --merge-plan`
+A section is a `### T<n>` heading with all below it down to the next one. The driver is `karo-gate land --merge-plan`
 (`rust/gate/crates/land_carry/src/carry/pull_plan.rs`); `.gitattributes` names it for `plan.md` and its numbered parts, `plan/<n>-*.md`.
 
 - `sections_kept_whole`: in every `git merge`, whoever runs it, a section only one side added or changed is taken whole from that

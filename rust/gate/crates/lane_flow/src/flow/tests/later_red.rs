@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::promotion::onto_staging;
 use super::{handed, World, DEVELOP, STAGING, WORK};

@@ -6,7 +6,7 @@ use super::compare::{cli, render, tokens, window_of, Figures};
 use super::cross::Cross;
 use super::tests::{args, world};
 use super::Sides;
-use l7r_lane_facts::machine_load::Load;
+use karo_lane_facts::machine_load::Load;
 
 fn cell(min: f64, block: f64) -> Cell {
     Cell {
@@ -50,7 +50,7 @@ fn busy(cpu: f64) -> Load {
 // Would catch a task's earlier hand-in counted beside its last, work after a hand-in left out, and a line of no task or no window counted.
 #[test]
 fn a_task_s_tokens_are_its_last_line_and_what_came_after() {
-    let d = l7r_os::testkit::dir("compare-tokens");
+    let d = karo_os::testkit::dir("compare-tokens");
     let line = |at: &str, task: &str, total: u64, more: &str| {
         format!("{{\"utc\":\"2026-12-28T{at}:00Z\",\"feature\":\"standalone\",\"tasks\":[\"{task}\"],\"tokens\":{{\"total\":{total}}}{more}}}\n")
     };
@@ -62,7 +62,7 @@ fn a_task_s_tokens_are_its_last_line_and_what_came_after() {
         + &line("02:40", "S2", 150, "")
         + &line("09:00", "S3", 999, "")
         + "{\"utc\":\"2026-12-28T02:00:00Z\",\"percent\":7}\ncut \"tasks\"\n";
-    let at = d.join("l7r-events/usage");
+    let at = d.join("karo-events/usage");
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("usage.jsonl"), text).unwrap();
     let t = |s: &str| ts(s).unwrap();

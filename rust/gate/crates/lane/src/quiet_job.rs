@@ -1,7 +1,7 @@
 // `make quiet-job SCRIPT=<file> WHAT="<what it does>"`: a script run apart from the session, for work whose good end asks nothing of it
 // (a landing, a filing, a sweep). A command run in the session's background always wakes it at its end, whatever that end is. This one
 // runs detached: a good end is a line that owes nothing, kept in the lane's log alone, and a failure or a death wakes the session
-// (`l7r_lane::quiet_job`). Work whose result the session needs is still run in its background.
+// (`karo_lane::quiet_job`). Work whose result the session needs is still run in its background.
 //
 // The session's scripts often go on past a filing that failed, say so in words and exit 0, which would hide it. So the script's `make` is
 // a stand-in ([`stand_in`]) that notes each make of a filing that failed, and strikes the note where the same is made again and goes well: a
@@ -16,8 +16,8 @@ use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-use l7r_gate_core::Reply;
-use l7r_lane::quiet_job::{dir, ended, output, write, End, FILING, FILINGS, FLAG, RECORDS};
+use karo_gate_core::Reply;
+use karo_lane::quiet_job::{dir, ended, output, write, End, FILING, FILINGS, FLAG, RECORDS};
 
 fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     Reply {
@@ -55,7 +55,7 @@ pub(crate) fn start(
     let id = id(&script, now);
     let mut job = Command::new(launcher);
     // `make quiet-job`'s own words (`SCRIPT`, `WHAT`, `MAKEFLAGS`) would reach every `make` of the script
-    l7r_gate_lane_base::ask::no_caller_words(&mut job);
+    karo_gate_lane_base::ask::no_caller_words(&mut job);
     job.arg(exe)
         .args(["lane", FLAG, &id])
         .arg(&script)
@@ -92,13 +92,13 @@ fn recorded(common: &Path, (id, what): (&str, &str), mut child: Child) -> Result
 }
 
 // The variable that names the job's notes to the stand-in.
-const NOTES: &str = "L7R_QUIET_NOTES";
+const NOTES: &str = "KARO_QUIET_NOTES";
 
 // How each stand-in opens: itself and the notes gone from what it runs.
 const HEAD: &str = r#"#!/usr/bin/env bash
-# for the script of a quiet job (l7r-gate's quiet_job.rs): it notes what the job's end is to say
+# for the script of a quiet job (karo-gate's quiet_job.rs): it notes what the job's end is to say
 here=${0%/*}; path=":$PATH:"; path=${path//":$here:"/:}; path=${path#:}; export PATH=${path%:}
-notes=${L7R_QUIET_NOTES:-}; unset L7R_QUIET_NOTES
+notes=${KARO_QUIET_NOTES:-}; unset KARO_QUIET_NOTES
 "#;
 
 // The program `name` of `text`, written into `bin`.

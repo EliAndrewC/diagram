@@ -1,4 +1,4 @@
-// `l7r-guard deps --check`: what the derivation must say of the real tree, a step of `make static`. The fixtures in `tests.rs` hold how a
+// `karo-guard deps --check`: what the derivation must say of the real tree, a step of `make static`. The fixtures in `tests.rs` hold how a
 // dependency is followed; this holds that, over the suites as they stand, it still reaches what it must and stops where it should. A
 // derivation that stopped following the graph would leave a broken suite unrun, and nothing else would say so.
 
@@ -11,14 +11,14 @@ const HELD: &str = "sync-with-main.sh";
 // What the suite held to the whole of `scripts/` must hold: the gate's launcher and the guards' log library, and what it copies from
 // outside the index.
 const HELD_READS: [&str; 5] = [
-    "l7r-gate.sh",
+    "karo-gate.sh",
     "guardlog.sh",
     ".tooling/affects.json",
     "rust/gate/crates/checks/tool-registry.json",
     "Makefile",
 ];
 
-// How many shards `test-l7r-gate` is split into.
+// How many shards `test-karo-gate` is split into.
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested
 const GATE_SHARDS: usize = 6;
 
@@ -92,7 +92,7 @@ pub(super) fn problems(tree: &Tree) -> Vec<String> {
     let own = ["record-edit-hooks.sh", "test-record-edit-hooks.sh"];
     out.extend(unheld(tree, own[0], &own));
     for shard in 1..=GATE_SHARDS {
-        let name = format!("test-l7r-gate.{shard}.sh");
+        let name = format!("test-karo-gate.{shard}.sh");
         out.extend(overheld(tree, &name, tree.index.len() / 2));
     }
     // read from the disk and not from the index, so that a file the index lost is named too
@@ -106,9 +106,9 @@ pub(super) fn problems(tree: &Tree) -> Vec<String> {
         }
     }
     out.extend(under_floor(tree));
-    if tree.rust_inputs("l7r-guard.sh").is_empty() {
+    if tree.rust_inputs("karo-guard.sh").is_empty() {
         out.push(format!(
-            "l7r-guard.sh: its suite drives the guard and is keyed by none of its sources - {FOLLOW}"
+            "karo-guard.sh: its suite drives the guard and is keyed by none of its sources - {FOLLOW}"
         ));
     }
     out

@@ -19,8 +19,8 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_gate_core::spawn;
-use l7r_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+use karo_gate_core::spawn;
+use karo_gate_process_claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 
 use super::super::unfinished::{git_apart, lines, merge_tree};
 use super::super::{common_dir, index_lock::past_lock, io};
@@ -49,7 +49,7 @@ const NAMED: usize = 1000;
 pub fn stops(root: &Path, sha: &str, onto: &str) -> Result<Vec<String>, String> {
     // a commit cut before the features moved is asked as the apply picks it
     let sha = &*super::relaid::onto(root, sha, onto)?;
-    let dir = l7r_os::tempdir::TempDir::new("l7r-foresee");
+    let dir = karo_os::tempdir::TempDir::new("karo-foresee");
     let tree = scratch(root, dir.path(), onto)?;
     let config = [NO_KEYED, NO_UNION, PLAN_AS_TEXT, "core.quotePath=false"];
     let merge = merge_tree(&tree, &config, Some(&format!("{sha}^")), [onto, sha])?;
@@ -177,7 +177,7 @@ pub(in super::super) fn fed(tree: &Path, args: &[&str], text: &str) -> Result<()
 // ident's list needs to stand, the other file of the process claims, or a log's new path where this is the one it left.
 #[must_use]
 pub fn beside(path: &str) -> Vec<String> {
-    if let Some(to) = l7r_text::logs_dir::moved(path) {
+    if let Some(to) = karo_text::logs_dir::moved(path) {
         return vec![to];
     }
     if path == claims_rows::INDEX || path == claims_rows::BLOCKS {
@@ -193,7 +193,7 @@ pub fn beside(path: &str) -> Vec<String> {
         let files = NEW_LAYOUT.iter().chain(&OLD_LAYOUT);
         return files.map(|f| dir.join(f).display().to_string()).collect();
     }
-    let dir = l7r_gate_core::spec_dir::feature_of(path).map(|_| feature_dir(path));
+    let dir = karo_gate_core::spec_dir::feature_of(path).map(|_| feature_dir(path));
     dir.into_iter()
         .map(|d| d.trim_end_matches('/').to_owned())
         .collect()

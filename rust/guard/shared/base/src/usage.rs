@@ -1,20 +1,20 @@
 // The tool-usage log, `<git common dir>/tool-usage.jsonl`: one line a run of every tool that leaves no record of its own, and one for
-// each make goal, read by `make tool-yield`. This is its one writer, which the guards, the gate's subcommands, and `l7r-gate log usage`
+// each make goal, read by `make tool-yield`. This is its one writer, which the guards, the gate's subcommands, and `karo-gate log usage`
 // and `log goals` (the shell's doors) all call.
 //
 // A record never fails its tool: the log is only a count of runs, so a line that cannot be written is let go.
 //
 // The line is written whole in one `write` on a file opened to append. No lock is taken: an appending write of one line this short is
 // not interleaved with another on a local file system, and `File::lock` is newer than this toolchain, so a lock would start a process a
-// record (`l7r_os::tool::flock` runs `flock(1)`), which the Makefile's line on every `make` would pay.
+// record (`karo_os::tool::flock` runs `flock(1)`), which the Makefile's line on every `make` would pay.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use l7r_os::log::civil;
-use l7r_text::pyjson;
+use karo_os::log::civil;
+use karo_text::pyjson;
 
 // The log's file name in the git common directory.
 pub const FILE: &str = "tool-usage.jsonl";
@@ -26,7 +26,7 @@ pub fn common(root: &Path) -> Option<PathBuf> {
     if !root.exists() {
         return None;
     }
-    l7r_text::layout::common_dir(root)
+    karo_text::layout::common_dir(root)
 }
 
 // One run of `tool` recorded in the repository `root` stands in; nothing outside one.
@@ -70,7 +70,7 @@ mod tests {
     use std::path::Path;
 
     use super::{append, common, exited, record, FILE};
-    use l7r_os::testkit::{clone_at, dir};
+    use karo_os::testkit::{clone_at, dir};
 
     #[test]
     fn a_run_leaves_one_line_in_the_common_directory() {
@@ -90,7 +90,7 @@ mod tests {
     #[test]
     fn a_run_in_any_tree_is_logged_in_the_shared_common_directory() {
         // the registry names the coordinator: every tree's run, read from the files alone, logs in the checkout's `.git`
-        let checkout = l7r_os::testkit::new_layout("usage-layout-new", true);
+        let checkout = karo_os::testkit::new_layout("usage-layout-new", true);
         for tree in [".worktrees/coordinator", ".worktrees/b1"] {
             let (got, want) = (common(&checkout.join(tree)), checkout.join(".git"));
             assert_eq!(got, Some(want), "{tree}");

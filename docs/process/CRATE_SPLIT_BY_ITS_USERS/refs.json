@@ -126,7 +126,7 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind, CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     }
   ],
@@ -187,8 +187,8 @@
     "rust/maps/agent_sync/Cargo.toml",
     "rust/maps/reviews/Cargo.toml",
     "rust/maps/shared/Cargo.toml",
-    "scripts/gates/l7r-gate.sh",
-    "tests/hooks/test-l7r-gate.14.sh"
+    "scripts/gates/karo-gate.sh",
+    "tests/hooks/test-karo-gate.14.sh"
   ],
   "names": [
     {
@@ -201,7 +201,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/CLAUDE.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
@@ -341,7 +341,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
@@ -4593,7 +4593,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t32-gate-link/results.md",
-      "name": "scripts/gates/l7r-gate.sh"
+      "name": "scripts/gates/karo-gate.sh"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t32-gate-link/results.md",
@@ -6226,11 +6226,11 @@
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
-      "file": "scripts/gates/l7r-gate.sh",
+      "file": "scripts/gates/karo-gate.sh",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     },
     {
-      "file": "tests/hooks/test-l7r-gate.14.sh",
+      "file": "tests/hooks/test-karo-gate.14.sh",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     }
   ]

@@ -1,6 +1,6 @@
 # `rustc` - the Rust crates' checks
 
-`l7r-gate rust <command>`, run by its own program `l7r-rust`: what `make rust-test`, `make static`'s Rust half, `make lint-fix`,
+`karo-gate rust <command>`, run by its own program `karo-rust`: what `make rust-test`, `make static`'s Rust half, `make lint-fix`,
 `make format` and the compiling steps of `make builder-checks` run.
 
 | open (under `src/`) | when |

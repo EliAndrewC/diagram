@@ -22,8 +22,8 @@ pub const WHY: &str = "its feature's spec Status closes it (Done, Superseded by 
 // with [`WHY`]. The GM's review box is no task and is never named.
 #[must_use]
 pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
-    let mut dirs = l7r_records::features::spec_dir::all(clone);
-    dirs.retain(|d| l7r_records::features::spec_dir::has_tasks(d));
+    let mut dirs = karo_records::features::spec_dir::all(clone);
+    dirs.retain(|d| karo_records::features::spec_dir::has_tasks(d));
     dirs.reverse();
     // each Status from the task index, which reads a spec only where its feature moved
     let facts = super::super::task_index::spec_facts(&dirs);
@@ -100,7 +100,7 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
     if features.is_empty() {
         return HashMap::new();
     }
-    let staged = l7r_os::work_base::tiered(clone);
+    let staged = karo_os::work_base::tiered(clone);
     if !staged {
         return closes(clone, "HEAD", features);
     }
@@ -149,7 +149,7 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
 
 // Where [`at_close`] keeps each feature's boxes at its close, under the git common directory: a feature's name to its generation
 // and those boxes, none where no commit closes it. PROCESS: NONE - a cache's path, content-addressed as the task index is.
-pub const KEPT: &str = "l7r-cache/at-close.json";
+pub const KEPT: &str = "karo-cache/at-close.json";
 
 // The kept closes, by feature.
 type Kept = std::collections::BTreeMap<String, (String, Option<BTreeSet<String>>)>;
@@ -162,7 +162,7 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
     }
     let specs: Vec<String> = features
         .iter()
-        .flat_map(|f| l7r_records::features::spec_dir::places(f, "spec.md"))
+        .flat_map(|f| karo_records::features::spec_dir::places(f, "spec.md"))
         .collect();
     let mut args = vec![
         "log",
@@ -179,7 +179,8 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
     for line in log.lines() {
         if let Some(sha) = line.strip_prefix('>') {
             commit = sha;
-        } else if let Some((feature, "spec.md")) = l7r_records::features::spec_dir::feature_of(line)
+        } else if let Some((feature, "spec.md")) =
+            karo_records::features::spec_dir::feature_of(line)
         {
             closes
                 .entry(feature.to_owned())
@@ -188,11 +189,11 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
     }
     for (feature, sha) in closes {
         let read =
-            l7r_records::features::spec_dir::blobs(clone, &sha, &[format!("{feature}/tasks.md")]);
+            karo_records::features::spec_dir::blobs(clone, &sha, &[format!("{feature}/tasks.md")]);
         let text = read.into_values().flatten().next().unwrap_or_default();
         // a task that is a file of its own is one of them
-        let files = l7r_records::features::task_view::of_named(clone, &sha, &feature);
-        let text = l7r_records::features::task_view::added("tasks.md", text, &files);
+        let files = karo_records::features::task_view::of_named(clone, &sha, &feature);
+        let text = karo_records::features::task_view::added("tasks.md", text, &files);
         out.insert(feature, ids(&text));
     }
     out
@@ -207,7 +208,7 @@ fn ids(text: &str) -> BTreeSet<String> {
                 .or_else(|| l.strip_prefix("- [x] "))
         })
         .filter_map(|l| l.split(' ').next())
-        .filter(|id| l7r_text::py_text::is_task(id))
+        .filter(|id| karo_text::py_text::is_task(id))
         .map(str::to_owned)
         .collect()
 }

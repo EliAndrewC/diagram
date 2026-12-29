@@ -14,9 +14,9 @@ fn within<'a>(window: (&'a str, &'a str)) -> Cut<'a> {
 }
 
 // A repository's two directories, the logs' and the kept files', in a scratch directory of the test's own.
-fn dirs(name: &str) -> (PathBuf, PathBuf, l7r_os::tempdir::TempDir) {
+fn dirs(name: &str) -> (PathBuf, PathBuf, karo_os::tempdir::TempDir) {
     let d = crate::checks::scratch(name);
-    let logs = d.join("l7r-events");
+    let logs = d.join("karo-events");
     std::fs::create_dir_all(&logs).unwrap();
     (logs, d.join(CACHE), d)
 }

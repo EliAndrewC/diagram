@@ -48,7 +48,7 @@ fn check(root: &Path, target: &str, seconds: f64, flags: &str, mode: &str) -> Op
     (seconds < floor as f64).then(|| format!("REFUSED to record `{target}` green: it finished in {seconds:.0}s, under the {floor}s floor.\n  The floor is 10% of the pinned ratchet baseline for `{target}`, so it tracks the era\n  rather than a fixed number. A run this fast did not do the work, and a green record is\n  the whole of what a push demands. Nothing was recorded; run the gate for real."))
 }
 
-// `l7r-gate check run-plausible <target> <elapsed-seconds> [full|incremental] | --reuse <target>`.
+// `karo-gate check run-plausible <target> <elapsed-seconds> [full|incremental] | --reuse <target>`.
 pub(super) fn cli(args: &[String], root: &Path, flags: &str) -> Outcome {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let bold = |text: String| Outcome::refuse(format!("\n\x1b[1m{text}\x1b[0m\n\n"));

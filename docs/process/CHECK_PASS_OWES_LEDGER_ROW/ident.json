@@ -20,7 +20,7 @@
   "enforcement": [
     {"kind": "tool", "what": "the check-state hooks log each return of a check (rust/guard/shared/check_rounds/src/checks/passes.rs)"},
     {"kind": "tool", "what": "the ledger guard refuses a commit of a short row and tells a commit what is owed (rust/guard/tree_rules/src/guards/ledger_hooks.rs)"},
-    {"kind": "tool", "what": "the push, a landing's first pass, a hand-in and make land-tooling refuse on an owed row (l7r-gate reviews ledger-owed --refuse)"},
+    {"kind": "tool", "what": "the push, a landing's first pass, a hand-in and make land-tooling refuse on an owed row (karo-gate reviews ledger-owed --refuse)"},
     {"kind": "tool", "what": "make file-staged MSG= refuses on a pass of no open task's older than a day (rust/gate/crates/land_filing/src/file_staged/own_passes.rs)"},
     {"kind": "tool", "what": "the push refuses a changed Rust source that reads the ledger and is not listed (rust/gate/crates/checks/src/checks/ledger_readers.rs)"}
   ],

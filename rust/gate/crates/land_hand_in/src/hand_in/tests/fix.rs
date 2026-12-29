@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
 use serde_json::Value;
 
 use super::super::super::tests::{has, Fx};
@@ -73,7 +73,7 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     landed(&said);
     assert!(!fx.root.join(PENDING).exists());
     let done = format!("{REFS_DONE}449-T1");
-    let log = l7r_records::features::rulings::text_at(&fx.root, &done, "449");
+    let log = karo_records::features::rulings::text_at(&fx.root, &done, "449");
     let row: Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
     let read = [&row["fix_of"], &row["status"], &row["task"], &row["test"]];
     assert_eq!(read, ["ask:449-fix", "done", "449 T1", FIX_TEST], "{log}");
@@ -111,7 +111,7 @@ fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     refused_by_the_first_pass(&fx, &refused, "another reason");
     assert!(!refused.stderr.contains("tooling fix is open"));
     assert!(!fx.root.join(PENDING).exists());
-    let log = l7r_records::features::rulings::text(&tree.join("specs/open/features/449-x"));
+    let log = karo_records::features::rulings::text(&tree.join("specs/open/features/449-x"));
     let rows = log
         .lines()
         .filter(|l| l.contains("ask:449-fix") && l.contains("done"));
@@ -120,7 +120,7 @@ fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     let again = handed_in_with(&fx, &tree, FIX_TEST);
     landed(&again);
     let done = format!("{REFS_DONE}449-T1");
-    let log = l7r_records::features::rulings::text_at(&fx.root, &done, "449");
+    let log = karo_records::features::rulings::text_at(&fx.root, &done, "449");
     assert_eq!(log.lines().count(), 2, "{log}");
 }
 

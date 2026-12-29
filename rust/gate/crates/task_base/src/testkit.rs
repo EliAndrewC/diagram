@@ -1,13 +1,13 @@
 // What the task gate's tests share: a repository holding a feature whose every task answers its approach block, an `origin/main`,
 // the guard census kept off the live log; and the crate's own helpers.
 
-use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use karo_gate_core::ci::fixtures::{plan_files, task_files};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
+use karo_os::tempdir::TempDir;
 
 pub const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affects**: tooling\n";
 // The spec that makes a feature one whose open tasks are offered: open, its review FAITHFUL.
@@ -18,8 +18,8 @@ pub const REASON: &str = "a test of the task gate";
 
 // The guard census of these tests, never the live one: one directory for the process (the plan crate's `quiet_census`).
 pub fn quiet_census() -> PathBuf {
-    l7r_os::log::quiet();
-    l7r_os::log::dir()
+    karo_os::log::quiet();
+    karo_os::log::dir()
 }
 
 // A plan answering part A for each of `tasks`, as the checklist the fixture writes asks.
@@ -45,8 +45,8 @@ pub fn repo(tag: &str) -> TempDir {
     dir
 }
 
-// [`repo`], its commits, refs and index and those of its bare clone held in memory (`l7r_os::testkit::git`) and its files on disk as the
-// code under test reads them: no process is started for it, nor for what is asked of it through `l7r_gate_core::spawn`.
+// [`repo`], its commits, refs and index and those of its bare clone held in memory (`karo_os::testkit::git`) and its files on disk as the
+// code under test reads them: no process is started for it, nor for what is asked of it through `karo_gate_core::spawn`.
 pub fn held_repo(tag: &str) -> TempDir {
     quiet_census();
     let dir = scratch(&format!("task-{tag}"));
@@ -66,8 +66,8 @@ pub fn held_repo(tag: &str) -> TempDir {
 
 // An empty repository on `main`, held in memory, its refs and `HEAD` written in its git directory as git leaves them.
 pub fn held_at(root: &Path) {
-    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
-    l7r_git_seam::mirrored(root);
+    karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    karo_git_seam::mirrored(root);
     git(root, &["config", "user.email", "t@t"]);
     git(root, &["config", "user.name", "t"]);
 }
@@ -129,7 +129,7 @@ pub fn written(root: &Path) {
 
 // The switches file of `root` with the review tier `tier`, uncommitted where the fixture is already committed.
 pub fn at_tier(root: &Path, tier: &str) {
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         root,
         &serde_json::json!({"review-tier": {"state": tier}}).to_string(),
     );

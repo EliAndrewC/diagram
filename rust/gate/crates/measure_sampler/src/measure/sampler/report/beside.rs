@@ -8,7 +8,7 @@
 // - Each work span of a pool tree: a `Phase` line of a briefed tree whose step is a build, test, lint or cover one ([`WORK`]), so
 //   that a sample can be keyed by the trees at work over it as well as by the trees held.
 //
-// The event logs (`<git common dir>/l7r-events/*.jsonl`, the samples' folder not descended) hold hundreds of megabytes and the
+// The event logs (`<git common dir>/karo-events/*.jsonl`, the samples' folder not descended) hold hundreds of megabytes and the
 // lines wanted are a few thousand. So only the logs written since a day before the window's first sample are read, and of them only
 // the lines that hold `"slot-wait"`, or `"step":"` and a work step, are parsed.
 
@@ -79,7 +79,7 @@ fn name(path: &str) -> String {
 }
 
 fn at(v: &Value, key: &str) -> Option<f64> {
-    let t = l7r_check_rounds::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
+    let t = karo_check_rounds::checks::arbiter::epoch_iso(v.get(key)?.as_str()?);
     (t > 0.0).then_some(t)
 }
 
@@ -87,7 +87,7 @@ fn at(v: &Value, key: &str) -> Option<f64> {
 #[must_use]
 pub fn read(common: &Path, from: f64) -> Beside {
     let mut out = Beside::default();
-    let pool = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
+    let pool = std::fs::read_to_string(common.join(karo_text::names::POOL_LOG)).unwrap_or_default();
     let mut trees = BTreeSet::new();
     for v in pool
         .lines()
@@ -105,7 +105,7 @@ pub fn read(common: &Path, from: f64) -> Beside {
         }
     }
     let since = UNIX_EPOCH + Duration::from_secs_f64((from - 86_400.0).max(0.0));
-    let logs = std::fs::read_dir(common.join("l7r-events"))
+    let logs = std::fs::read_dir(common.join("karo-events"))
         .into_iter()
         .flatten()
         .flatten()

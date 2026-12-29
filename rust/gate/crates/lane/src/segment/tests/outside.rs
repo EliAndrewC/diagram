@@ -4,7 +4,7 @@
 use std::path::Path;
 
 use crate::asks::tests::{commit, openable, repo, tip};
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::slots::{stamp_now, whole};
@@ -28,7 +28,7 @@ fn held(root: &Path, trees: &[(&str, &str)]) {
                 + "\n"
         })
         .collect();
-    put(root, ".git/l7r-events/_unassigned.jsonl", &lines);
+    put(root, ".git/karo-events/_unassigned.jsonl", &lines);
 }
 
 // The repairs `rows` (id, feature, kind, why, batch), each task `T<n>` of repair `r<n>`, a batch's fix-up on its batch's tip and a
@@ -48,7 +48,7 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
                 + "\n"
         })
         .collect();
-    put(root, ".git/l7r-lane/repairs.jsonl", &entries);
+    put(root, ".git/karo-lane/repairs.jsonl", &entries);
     commit(root, "the batch");
     // a fix-up's entry is open while its batch's ref stands where the fix-up was asked, which the queue asks of `git`
     if rows.iter().any(|r| r.2 == "fixup") {
@@ -77,8 +77,8 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
             .to_string()
             + "\n");
     }
-    put(root, ".git/l7r-lane/lane.jsonl", &lane);
-    l7r_os::testkit::knobs::write(
+    put(root, ".git/karo-lane/lane.jsonl", &lane);
+    karo_os::testkit::knobs::write(
         root,
         &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}}).to_string(),
     );
@@ -86,7 +86,7 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
 
 // The switches [`owed`] writes, with validation off.
 fn validation_off(root: &Path) {
-    l7r_os::testkit::knobs::write(root, &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}, "validation": {"state": "off"}}).to_string());
+    karo_os::testkit::knobs::write(root, &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}, "validation": {"state": "off"}}).to_string());
 }
 
 // The line's head, before the count of the system's builders.
@@ -121,8 +121,8 @@ fn the_2026_12_18_case_a_lane_repair_s_builder_reads_apart_from_the_task_builder
     assert_eq!(head(root), "1");
     let common = root.join(".git");
     let stop = || {
-        let read = l7r_lane::lane_wake::Reading::new(common.clone());
-        l7r_queue::builder_queue::held_at(&read, &l7r_text::builder_pool::read(&common), 1)
+        let read = karo_lane::lane_wake::Reading::new(common.clone());
+        karo_queue::builder_queue::held_at(&read, &karo_text::builder_pool::read(&common), 1)
     };
     assert_eq!(stop(), Some(1));
     // started by the run list's sweep, its `run-dispatch` move alone and no moved `owed` line: outside both counts
@@ -166,7 +166,7 @@ fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
 fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
     let dir = repo("lane-segment-run-queued");
     let root = dir.path();
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         root,
         "specs/open/features/489-x",
         &[
@@ -177,11 +177,11 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
             "T5 off the list",
         ],
     );
-    let third = root.join(l7r_gate_core::ci::fixtures::task_file(
+    let third = root.join(karo_gate_core::ci::fixtures::task_file(
         "specs/open/features/489-x",
         "T3",
     ));
-    l7r_records::features::task_view::set_field(&third, "waits-on", "F489.T2").unwrap();
+    karo_records::features::task_view::set_field(&third, "waits-on", "F489.T2").unwrap();
     held(root, &[("489", "T1")]);
     let first = || {
         whole(root)
@@ -226,7 +226,7 @@ fn the_light_builders_stand_after_the_rust_ones() {
     // b1 and b2 named as light trees
     for file in [
         ".git/builder-pool.json",
-        ".git/l7r-events/_unassigned.jsonl",
+        ".git/karo-events/_unassigned.jsonl",
     ] {
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         put(
@@ -241,7 +241,7 @@ fn the_light_builders_stand_after_the_rust_ones() {
     // the repair's own tree a light one (a light task's repair): by its repair's mark alone, never taken from the count twice
     for file in [
         ".git/builder-pool.json",
-        ".git/l7r-events/_unassigned.jsonl",
+        ".git/karo-events/_unassigned.jsonl",
     ] {
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         put(root, file, &text.replace("/b3\"", "/light3\""));

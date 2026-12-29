@@ -18,7 +18,7 @@
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_log::write::repairs;
+use karo_lane::lane_log::write::repairs;
 use serde_json::{json, Map, Value};
 
 use super::super::events::{git, ts};
@@ -242,7 +242,7 @@ pub fn sweep(common: &Path, homes: &Homes, now: u64) {
 
 // [`sweep`], waiting `wait` seconds for the lock.
 fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
-    let lock = l7r_os::tool::flock_within(&common.join(LOCK), wait);
+    let lock = karo_os::tool::flock_within(&common.join(LOCK), wait);
     let (Ok(Some(_lock)), Some(projects)) = (lock, homes.projects.as_deref()) else {
         return;
     };
@@ -259,7 +259,7 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
     }
     if !waits.is_empty() {
         // a whole line is read from the task's first brief on
-        let pool = std::fs::read(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
+        let pool = std::fs::read(common.join(karo_text::names::POOL_LOG)).unwrap_or_default();
         let pool = String::from_utf8_lossy(&pool);
         for (key, _) in waits.keys() {
             let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
@@ -284,7 +284,7 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
 }
 
 // The lock file of a pass, beside the log.
-const LOCK: &str = "l7r-events/usage/usage.lock";
+const LOCK: &str = "karo-events/usage/usage.lock";
 // How long a sweep waits for the lock: past the instant a process just forked holds a copy of it, and no longer, since the sampler's
 // next sample waits on it. GUESS.
 // PROCESS: NONE (a record's reading, no process decision)
@@ -367,7 +367,7 @@ fn fill_within(
         .projects
         .as_deref()
         .ok_or("no HOME, so no transcripts")?;
-    let _lock = l7r_os::tool::flock_within(&common.join(LOCK), wait)
+    let _lock = karo_os::tool::flock_within(&common.join(LOCK), wait)
         .map_err(|e| e.to_string())?
         .ok_or("the sampler is writing the log - run it again")?;
     let rows = log(common);
@@ -437,14 +437,14 @@ fn fill_within(
     Ok((pass.lines, open))
 }
 
-// `l7r-gate measure usage-fill --root <tree>`, `make usage-fill`.
+// `karo-gate measure usage-fill --root <tree>`, `make usage-fill`.
 #[must_use]
 pub fn cli(args: &[String], var: &dyn Fn(&str) -> String, now: u64) -> Reply {
     let [flag, root] = args else {
-        let usage = "usage: l7r-gate measure usage-fill --root <tree>\n";
+        let usage = "usage: karo-gate measure usage-fill --root <tree>\n";
         return super::super::reply(String::new(), usage.to_owned(), 2);
     };
-    let done = l7r_text::layout::common_dir(Path::new(root))
+    let done = karo_text::layout::common_dir(Path::new(root))
         .filter(|_| flag == "--root")
         .ok_or_else(|| format!("{flag} {root} names no repository"))
         .and_then(|common| fill(&common, &Homes::of(var), now).map(|got| (common, got)));

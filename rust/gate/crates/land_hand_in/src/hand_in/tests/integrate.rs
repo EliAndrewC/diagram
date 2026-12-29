@@ -7,11 +7,11 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_os::tempdir::TempDir;
-use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_os::tempdir::TempDir;
+use karo_queue::builder_queue::repairs;
+use karo_text::builder_pool;
 use serde_json::Value;
 
 use super::super::super::carry::apply::Applied;
@@ -25,7 +25,7 @@ use super::{commit, held, holds, pool};
 mod e2e;
 
 const STAGING: &str = "refs/heads/staging";
-const SCRATCH: &str = "refs/l7r/hand-in/main-r1";
+const SCRATCH: &str = "refs/karo/hand-in/main-r1";
 
 // The seam between a commit and its swap, cleared at the end.
 struct Seam;
@@ -114,10 +114,10 @@ fn main_world(tag: &str, taken: bool) -> (TempDir, PathBuf, PathBuf, String, Str
     git(&root, &["update-ref", STAGING, &staging]);
     let main = on(&root, &base, "main's", &[("rust/lib.rs", "fn m() {}\n")]);
     let entry = format!("{{\"utc\": \"2026-11-29T01:00:00Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [], \"attempt\": \"a\"}}\n");
-    put(&root, ".git/l7r-lane/repairs.jsonl", &entry);
+    put(&root, ".git/karo-lane/repairs.jsonl", &entry);
     if taken {
         let took = format!("{{\"event\": \"take-main\", \"main\": \"{main}\", \"conflict\": [\"rust/lib.rs\"], \"repair\": \"r1\"}}\n");
-        put(&root, ".git/l7r-lane/lane.jsonl", &took);
+        put(&root, ".git/karo-lane/lane.jsonl", &took);
     }
     hold(&root, &tree, "main", "r1", "r1");
     git(&tree, &["checkout", "-q", "-f", "--detach", &staging]);
@@ -148,7 +148,7 @@ fn answered(root: &Path, id: &str) {
     assert_eq!(
         git(
             root,
-            &["for-each-ref", "--format=%(refname)", "refs/l7r/done"]
+            &["for-each-ref", "--format=%(refname)", "refs/karo/done"]
         ),
         ""
     );
@@ -230,9 +230,9 @@ fn a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip() {
 fn a_red_alone_batch_s_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-alone", false);
     let entry = "{\"utc\": \"2026-12-01T01:00:00Z\", \"repair\": \"r1\", \"feature\": \"464-z\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"lane-48\", \"why\": \"red\", \"units\": [], \"attempt\": \"a\"}\n";
-    put(&root, ".git/l7r-lane/repairs.jsonl", entry);
+    put(&root, ".git/karo-lane/repairs.jsonl", entry);
     let formed = format!("{{\"event\": \"batch\", \"batch\": \"lane-48\", \"mode\": \"snapshot\", \"snapshot\": \"{staging}\", \"changes\": [], \"alone\": true}}\n");
-    put(&root, ".git/l7r-lane/lane.jsonl", &formed);
+    put(&root, ".git/karo-lane/lane.jsonl", &formed);
     put(&tree, "rust/fix.rs", "fn fix() {}\n");
     let said = handed(&tree, "r1", "main");
     assert_eq!(
@@ -257,9 +257,9 @@ fn a_taskless_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-taskless", false);
     let change = "8".repeat(40);
     let entry = format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"fix\", \"ejected\": [\"{change}\"], \"batch\": \"check-589\", \"why\": \"red\", \"units\": [\"hooks-changed\"], \"attempt\": \"a\"}}\n");
-    put(&root, ".git/l7r-lane/repairs.jsonl", &entry);
+    put(&root, ".git/karo-lane/repairs.jsonl", &entry);
     let eject = format!("{{\"utc\": \"2026-12-02T03:20:36Z\", \"event\": \"eject\", \"batch\": \"check-589\", \"change\": \"{change}\", \"repair\": \"r1\", \"why\": \"red\"}}\n");
-    put(&root, ".git/l7r-lane/lane.jsonl", &eject);
+    put(&root, ".git/karo-lane/lane.jsonl", &eject);
     put(&tree, "rust/fix.rs", "fn fix() {}\n");
     let said = handed(&tree, "r1", "main");
     assert_eq!(
@@ -290,11 +290,11 @@ fn a_revert_s_repair_is_not_held_by_the_failing_change_s_uncarried_done_ref() {
     );
     let later = on(&root, &c, "later", &[("rust/lib.rs", "fn later() {}\n")]);
     git(&root, &["update-ref", STAGING, &later]);
-    let done = "refs/l7r/done/9001-T01";
+    let done = "refs/karo/done/9001-T01";
     git(&root, &["update-ref", done, &c]);
     put(&root, ".git/builder-pool.log", &format!("{{\"utc\": \"2026-11-29T00:00:00Z\", \"event\": \"done\", \"detail\": \"9001 T01\", \"commit\": \"{c}\", \"handed_in\": true}}\n"));
-    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-11-29T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"9001-4\", \"why\": \"revert\", \"units\": [\"rust/lib.rs\"], \"attempt\": \"a\"}\n");
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-11-29T01:00:00Z\", \"event\": \"eject\", \"batch\": \"9001-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
+    put(&root, ".git/karo-lane/repairs.jsonl", "{\"utc\": \"2026-11-29T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"9001-4\", \"why\": \"revert\", \"units\": [\"rust/lib.rs\"], \"attempt\": \"a\"}\n");
+    put(&root, ".git/karo-lane/lane.jsonl", &format!("{{\"utc\": \"2026-11-29T01:00:00Z\", \"event\": \"eject\", \"batch\": \"9001-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
     hold(&root, &tree, "9001", "T01", "r2");
     git(&tree, &["checkout", "-q", "-f", "--detach", &later]);
     let (rc, _) =
@@ -455,8 +455,8 @@ fn past_the_bound_on_lost_swaps_the_work_is_left_uncommitted_on_its_head() {
 #[test]
 fn a_lost_swap_of_another_feature_s_task_is_kept_under_its_own_feature() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-spanning", false);
-    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-18T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"9002:T02\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"9001-4\", \"why\": \"revert\", \"units\": [], \"attempt\": \"a\"}\n");
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-18T01:00:00Z\", \"event\": \"eject\", \"batch\": \"9001-4\", \"change\": \"{staging}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
+    put(&root, ".git/karo-lane/repairs.jsonl", "{\"utc\": \"2026-12-18T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"9002:T02\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"9001-4\", \"why\": \"revert\", \"units\": [], \"attempt\": \"a\"}\n");
+    put(&root, ".git/karo-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-18T01:00:00Z\", \"event\": \"eject\", \"batch\": \"9001-4\", \"change\": \"{staging}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
     hold(&root, &tree, "9001", "9002:T02", "r2");
     put(&tree, "rust/lib.rs", "fn fixed() {}\n");
     let once = Rc::new(Cell::new(false));
@@ -471,12 +471,12 @@ fn a_lost_swap_of_another_feature_s_task_is_kept_under_its_own_feature() {
     let said = handed(&tree, "9002:T02", "9001");
     assert_eq!(said.code, 2, "{}", said.stdout);
     has(&said.stderr, "stops in conflict: rust/lib.rs");
-    assert!(holds(&root, "refs/l7r/hand-in/9002-T02") && held(&root));
+    assert!(holds(&root, "refs/karo/hand-in/9002-T02") && held(&root));
     put(&tree, "rust/lib.rs", "fn other() {}\nfn fixed() {}\n");
     git(&tree, &["add", "-A"]);
     let said = handed(&tree, "9002:T02", "9001");
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(!holds(&root, "refs/l7r/hand-in/9002-T02"));
+    assert!(!holds(&root, "refs/karo/hand-in/9002-T02"));
     answered(&root, "r2");
 }
 
@@ -595,7 +595,7 @@ fn a_plain_carry_s_end_that_does_not_verify_puts_the_work_back() {
     assert_eq!(of(not), Carry::Back("a; b".to_owned()));
 }
 
-// A tree handed out on a base the lane made: `develop`'s tip with main merged in, kept at `refs/l7r/base/<feature>-<tasks>` or recorded
+// A tree handed out on a base the lane made: `develop`'s tip with main merged in, kept at `refs/karo/base/<feature>-<tasks>` or recorded
 // as the registry's `base`, which `staging`'s chain never held. Its HEAD is the handout's, not a commit made by hand. `staging` here
 // holds a line that the base lacks.
 fn based_world(tag: &str) -> (TempDir, PathBuf, PathBuf, String, String) {
@@ -751,8 +751,8 @@ fn one_plain_commit(why: &str) {
         &[("rust/lib.rs", "fn c() {}\n")],
     );
     git(&root, &["update-ref", STAGING, &c]);
-    put(&root, ".git/l7r-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"check-4\", \"why\": \"{why}\", \"units\": [\"rust/lib.rs test\"], \"attempt\": \"a\"}}\n"));
-    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"event\": \"eject\", \"batch\": \"check-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
+    put(&root, ".git/karo-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"check-4\", \"why\": \"{why}\", \"units\": [\"rust/lib.rs test\"], \"attempt\": \"a\"}}\n"));
+    put(&root, ".git/karo-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"event\": \"eject\", \"batch\": \"check-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
     hold(&root, &tree, "9001", "T01", "r2");
     git(&tree, &["checkout", "-q", "-f", "--detach", &c]);
     put(&tree, "rust/lib.rs", "fn c_fixed() {}\n");

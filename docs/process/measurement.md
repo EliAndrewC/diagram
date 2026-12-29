@@ -38,9 +38,9 @@ WHERE A NEW MEASUREMENT IS SAVED: with the process decision, feature or standalo
   (`rust/guard/`). One of them writes the event log (section 5).
 - **Make target**: every action is a `make` target of the root `Makefile` or a file it includes, `scripts/make/*.mk`
   (`make task-time`, `make land` and so on); a target runs
-  the gate binary, `l7r-gate` (`rust/gate/`), through `scripts/gates/l7r-gate.sh`.
+  the gate binary, `karo-gate` (`rust/gate/`), through `scripts/gates/karo-gate.sh`.
 - **Clone**: a working tree of the repository (the main checkout, a pool tree, the lane's tree). All of them share one git common
-  directory (`/diagram/.git`), which is where the measurement records live.
+  directory (`/karo/.git`), which is where the measurement records live.
 
 ## Parts
 

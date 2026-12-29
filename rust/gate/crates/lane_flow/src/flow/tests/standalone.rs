@@ -1,10 +1,10 @@
 // A STANDALONE TASK THROUGH THE FLOW: `S2.md`, filed under `specs/open/standalone-tasks`, is handed in, promoted or ejected by its id as a
 // feature's task is. Its key is the word `standalone` where a feature's is its number, as the Makefile gives it for `T=S2`.
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_core::Reply;
-use l7r_gate_land_carry::eject_revert::{eject, Ejection};
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::Reply;
+use karo_gate_land_carry::eject_revert::{eject, Ejection};
+use karo_text::builder_pool;
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
@@ -75,7 +75,7 @@ fn handed_in_at(w: &World) -> String {
         _ => String::new(),
     };
     let args = ["S2".to_owned(), KEY.to_owned()];
-    handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
+    handed(&karo_gate_land::hand_in_with(&args, &w.tree, &var));
     w.tip(STAGING)
 }
 
@@ -279,7 +279,7 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 #[test]
 fn a_task_built_inside_a_small_change_is_handed_in_with_it() {
-    let stub = l7r_gate_plan::plan::template::stubs("S3")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("S3")[1].clone();
     built_inside("flow-standalone-small-inside", &stub);
 }
 
@@ -346,7 +346,7 @@ fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {
     let filing = w.root.parent().unwrap().join("filing");
     let row = serde_json::json!({"trigger": "ask:S2-stuck", "ruling": "continue"});
     let home = filing.join("specs/open/standalone-tasks");
-    l7r_records::features::rulings::append(&home, &row, &row.to_string()).unwrap();
+    karo_records::features::rulings::append(&home, &row, &row.to_string()).unwrap();
     git(&filing, &["commit", "-qam", "arbiter: ask:S2-stuck"]);
     let ruled = git(&filing, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, ruled.trim()]);
@@ -358,7 +358,7 @@ fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {
     assert_eq!(files(&w, &tip), [CLOSED]);
     let closed = git(&w.root, &["show", &format!("{tip}:{CLOSED}")]);
     assert!(closed.contains(plan), "{closed}");
-    let held = l7r_records::features::rulings::in_file(CLOSED, &closed);
+    let held = karo_records::features::rulings::in_file(CLOSED, &closed);
     assert_eq!(held, format!("{row}\n"), "{closed}");
 }
 
@@ -368,7 +368,7 @@ pub(super) fn hand_in_as(w: &World, msg: &str) -> Reply {
         "MSG" => msg.to_owned(),
         _ => String::new(),
     };
-    l7r_gate_land::hand_in_with(&["S2".to_owned(), KEY.to_owned()], &w.tree, &var)
+    karo_gate_land::hand_in_with(&["S2".to_owned(), KEY.to_owned()], &w.tree, &var)
 }
 
 // Ejected before its promotion, its file stands open again as it was filed, though the open folder had gone with it, and its repair names it.
@@ -381,7 +381,7 @@ fn a_standalone_task_ejected_is_open_again() {
     // a ruling recorded on the finished task stays with it
     let row = serde_json::json!({"trigger": "ask:S2-red", "ruling": "continue"});
     let home = lane.join("specs/open/standalone-tasks");
-    let at = l7r_records::features::rulings::append(&home, &row, &row.to_string()).unwrap();
+    let at = karo_records::features::rulings::append(&home, &row, &row.to_string()).unwrap();
     assert_eq!(at, lane.join(CLOSED));
     git(&lane, &["commit", "-qam", "arbiter: ask:S2-red"]);
     let ruled = git(&lane, &["rev-parse", "HEAD"]);
@@ -400,11 +400,11 @@ fn a_standalone_task_ejected_is_open_again() {
     eject(&lane, "2026-12-24T11:11:46Z", &e).unwrap();
     assert_eq!(files(&w, &w.tip(STAGING)), [OPEN]);
     let again = git(&w.root, &["show", &format!("{STAGING}:{OPEN}")]);
-    let own = l7r_records::features::rulings::above(&again);
+    let own = karo_records::features::rulings::above(&again);
     assert_eq!(own.trim(), OWN.trim());
-    let held = l7r_records::features::rulings::in_file(OPEN, &again);
+    let held = karo_records::features::rulings::in_file(OPEN, &again);
     assert_eq!(held, format!("{row}\n"));
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(open[0].tasks, ["S2"]);
 }
 
@@ -417,14 +417,14 @@ pub(super) fn hand_in(w: &World, task: &str) -> Reply {
         "MSG" => msg.clone(),
         _ => String::new(),
     };
-    l7r_gate_land::hand_in_with(&[task.to_owned(), KEY.to_owned()], &w.tree, &var)
+    karo_gate_land::hand_in_with(&[task.to_owned(), KEY.to_owned()], &w.tree, &var)
 }
 
 // `task`'s CLEAR, recorded in the pool tree by the verb a reviewer's `make plan-verdict` runs.
 pub(super) fn cleared(w: &World, task: &str) {
     let plan = |words: &[&str]| {
         let words: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
-        let said = l7r_gate_plan::plan::cli(&words, &w.tree);
+        let said = karo_gate_plan::plan::cli(&words, &w.tree);
         assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
         said.stdout
     };
@@ -489,7 +489,7 @@ fn a_standalone_task_is_handed_in_over_another_s_review() {
         handed(&hand_in(&w, task));
     }
     let home = w.root.join(RECORD);
-    let got = l7r_records::features::review_record::value(home.parent().unwrap()).unwrap();
+    let got = karo_records::features::review_record::value(home.parent().unwrap()).unwrap();
     for task in ["S2", "S3"] {
         assert_eq!(got["tasks"][task]["verdict"], "CLEAR", "{got}");
     }
@@ -521,21 +521,21 @@ fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
     let started = serde_json::json!({"feature": "standalone-tasks", "task": "S3"});
     let utc = "2026-12-24T10:00:00Z";
     let start = || {
-        l7r_records::features::marks::write(&w.common, &w.lane(), started.clone(), utc).unwrap();
+        karo_records::features::marks::write(&w.common, &w.lane(), started.clone(), utc).unwrap();
     };
     start();
     let main = w.tip("origin/main");
     assert_ne!(w.land().code, 0);
     assert_eq!(w.tip("origin/main"), main);
     // S3 alone held it
-    l7r_records::features::marks::remove(&w.common, KEY, &["S3".to_owned()]);
+    karo_records::features::marks::remove(&w.common, KEY, &["S3".to_owned()]);
     // started in another tree instead, its edit of the file S2's commit carries logged: what `develop` holds was handed in, so T01's goes
-    l7r_records::features::marks::write(&w.common, &filing, started.clone(), utc).unwrap();
+    karo_records::features::marks::write(&w.common, &filing, started.clone(), utc).unwrap();
     let at = git(&w.root, &["log", "-1", "--format=%ct", DEVELOP, "--", WORK]);
-    let edited = l7r_os::iso::utc(at.trim().parse().unwrap()).replace('Z', ".500Z");
+    let edited = karo_os::iso::utc(at.trim().parse().unwrap()).replace('Z', ".500Z");
     let edit = serde_json::json!({"ev": "PostToolUse", "cat": "edit", "task": "S3", "t": edited,
         "path": filing.join(WORK).to_string_lossy()});
-    let log = "l7r-events/standalone-tasks.jsonl";
+    let log = "karo-events/standalone-tasks.jsonl";
     put(&w.common, log, &format!("{edit}\n"));
     let said = w.land();
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
@@ -551,11 +551,11 @@ fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
 fn a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key() {
     let w = World::new("flow-standalone-verbs");
     let ours = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&ours, &w.root);
-    let gate = w.root.join("scripts/gates/l7r-gate.sh");
+    karo_text::makefile::copy(&ours, &w.root);
+    let gate = w.root.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
     let script = "#!/bin/sh\nprintf '%s\\n' \"$2\" \"T=$T\" \"F=$F\" \"REASON=$REASON\" \"TASKS=$TASKS\" \"KIND=$KIND\"\n";
-    l7r_gate_core::write_executable(&gate, script);
+    karo_gate_core::write_executable(&gate, script);
     let verdict = serde_json::json!({"move": "restart-verdict", "task": "standalone S128", "verdict": "STOP", "why": "nothing moved"});
     crate::log::append(&w.common, "2026-12-25T19:11:08Z", "move", &verdict).unwrap();
     let answered = |verb: &str, of: &[&str]| {
@@ -602,8 +602,8 @@ fn a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key() {
 // Catches a standalone hand-in that records every session's passes as its own.
 #[test]
 fn a_standalone_hand_in_carries_its_own_ledger_row_and_none_where_there_is_no_ledger() {
-    let dir = l7r_records::ledger::folder::DIR;
-    let mark = l7r_gate_land_base::MARK;
+    let dir = karo_records::ledger::folder::DIR;
+    let mark = karo_gate_land_base::MARK;
     for (tag, there) in [("flow-own-rows", true), ("flow-no-ledger", false)] {
         let w = World::new(tag);
         let log: String = [

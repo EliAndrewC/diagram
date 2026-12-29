@@ -1,7 +1,7 @@
 // The look at finished tasks is started by the runner's ends, its reader too, and its answers taken, with nobody woken and nothing held back.
 
-use l7r_gate_core::record::repo::utc_now;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_gate_core::record::repo::utc_now;
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
 
 use super::World;
 use crate::dispatch::builder::SHELL;
@@ -34,14 +34,14 @@ fn looked(tag: &str, past: &str) {
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let (stub, shell) = (w.root.join("stub"), w.root.join("shell"));
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'the answers'\n");
+    karo_gate_core::write_executable(&stub, "#!/bin/sh\necho 'the answers'\n");
     // the coordinator's shell, in which `make pace` leaves its row
-    let rows = l7r_text::names::lane_dir(&w.common).join("pace.jsonl");
+    let rows = karo_text::names::lane_dir(&w.common).join("pace.jsonl");
     let id = serde_json::json!({"id": "check-1"});
     log::append(
         &w.common,
         &now,
-        l7r_gate_lane_tier::snapshot::promoted::EVENT,
+        karo_gate_lane_tier::snapshot::promoted::EVENT,
         &id,
     )
     .unwrap();
@@ -50,7 +50,7 @@ fn looked(tag: &str, past: &str) {
         "#!/bin/sh\ncase \"$2\" in *'make -s pace KEEP=1 '*) echo '{{\"utc\":\"{now}\",\"past\":{{\"{past}\":1}}}}' > '{}';; esac\n",
         rows.display()
     );
-    l7r_gate_core::write_executable(&shell, &script);
+    karo_gate_core::write_executable(&shell, &script);
     let env = |k: &str| match k {
         PROGRAM => Some(stub.to_string_lossy().into_owned()),
         SHELL => Some(shell.to_string_lossy().into_owned()),
@@ -66,5 +66,5 @@ fn looked(tag: &str, past: &str) {
         std::thread::sleep(std::time::Duration::from_millis(25));
     }
     assert!(made(LOOKED) && made(ASKED) && made(CLOSED));
-    assert!(l7r_lane::lane_wake::take_unread_split(&w.common).is_empty());
+    assert!(karo_lane::lane_wake::take_unread_split(&w.common).is_empty());
 }

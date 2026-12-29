@@ -1,10 +1,10 @@
-// The gated route needs a named, complete feature. Which open box holds a landing is asked of `l7r_records::features::holding`, and a
+// The gated route needs a named, complete feature. Which open box holds a landing is asked of `karo_records::features::holding`, and a
 // spec's fidelity verdict of the arbiter's `spec_verdict`, so that each has the answer the guards and the review gate have. The standalone
 // tasks are no feature and have no spec, so each one the push ticks answers for its own plan section, by the plan gate's judgment.
 
 use std::path::Path;
 
-use l7r_text::py_text::is_task;
+use karo_text::py_text::is_task;
 
 // What was reviewed before the work began: a feature's spec, or the plan sections of the standalone tasks the push ticks.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -37,7 +37,7 @@ impl FeatureStatus {
     #[must_use]
     pub fn why(&self) -> String {
         let Some(name) = &self.name else {
-            return "no feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - diagram engine work always has one".to_owned();
+            return "no feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - karo engine work always has one".to_owned();
         };
         if !self.exists {
             return format!("feature '{name}' has no directory with a task - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
@@ -91,7 +91,7 @@ pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
     if let Some(name) = named {
         return Some(name.to_owned());
     }
-    let text = std::fs::read_to_string(l7r_os::tooling_home::pointer(root)).ok()?;
+    let text = std::fs::read_to_string(karo_os::tooling_home::pointer(root)).ok()?;
     let data: serde_json::Value = serde_json::from_str(&text).ok()?;
     let dir = data["feature_directory"]
         .as_str()
@@ -111,11 +111,11 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let Some(name) = name else {
         return FeatureStatus::default();
     };
-    let dir = l7r_gate_core::spec_dir::dir(root, name);
+    let dir = karo_gate_core::spec_dir::dir(root, name);
     let owned = Some(name.to_owned());
     // the tasks, each a file
-    let tasks = l7r_records::features::spec_dir::has_tasks(&dir)
-        .then(|| l7r_records::features::tasks::open_text(&dir).ok())
+    let tasks = karo_records::features::spec_dir::has_tasks(&dir)
+        .then(|| karo_records::features::tasks::open_text(&dir).ok())
         .flatten();
     let Some(tasks) = tasks else {
         return FeatureStatus {
@@ -124,7 +124,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
         };
     };
     // PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds
-    let held = l7r_records::features::holding(&dir).unwrap_or_default();
+    let held = karo_records::features::holding(&dir).unwrap_or_default();
     let open_tasks = tasks
         .lines()
         .filter_map(|l| {
@@ -138,8 +138,8 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
         .collect();
     // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
     // PROCESS: SPEC_VERDICT_READ_ONCE.one_reader
-    let reviewed = if l7r_records::features::lookup::is_home_dir(&dir) {
-        l7r_gate_plan::plan::standalone_held(root, "origin/main...HEAD", "HEAD")
+    let reviewed = if karo_records::features::lookup::is_home_dir(&dir) {
+        karo_gate_plan::plan::standalone_held(root, "origin/main...HEAD", "HEAD")
             .map_or(Reviewed::Sections, Reviewed::SectionsOwed)
     } else if crate::arbiter::spec_verdict(&dir).is_empty() {
         Reviewed::SpecOwed

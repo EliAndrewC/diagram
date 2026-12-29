@@ -19,7 +19,7 @@ fn common(at: &Path) -> PathBuf {
 }
 
 fn git(dir: &Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
@@ -59,12 +59,12 @@ fn a_star_crosses_a_slash_and_the_rest_is_literal() {
 // Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
 #[test]
 fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("config");
     assert_eq!(coverage_sources(&dir), ["ledgers/"],);
-    let diagram = area_named("diagram").unwrap();
+    let karo = area_named("karo").unwrap();
     assert_eq!(
-        exclusions(diagram, &dir),
+        exclusions(karo, &dir),
         [
             "tests/",
             "scripts/",
@@ -79,8 +79,8 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
     put(&dir, "pyproject.toml", "[tool.x]\nsource = [\"no\"]\n\n[tool.coverage.run]\nbranch = true\nsource = [\"pool/\", 'scripts']\n\n[tool.y]\nz = 1\n");
     assert_eq!(coverage_sources(&dir), ["pool/", "scripts/"]);
     // what the coverage floor measures is hashed, though the area leaves it out
-    assert!(!exclusions(diagram, &dir).contains(&"scripts/"));
-    assert!(exclusions(diagram, &dir).contains(&"tests/"));
+    assert!(!exclusions(karo, &dir).contains(&"scripts/"));
+    assert!(exclusions(karo, &dir).contains(&"tests/"));
     assert!(exclusions(area_named("page").unwrap(), &dir).is_empty(),);
     put(&dir, "pyproject.toml", "[tool.coverage.run]\nsource = []\n");
     assert_eq!(coverage_sources(&dir), ["ledgers/"]);
@@ -99,7 +99,7 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
     put(&dir, "rust/a/b.rs", "fn f() {}\n");
     commit(&dir);
     put(&dir, "pool/new.json", "{}\n");
-    let files = area_files(&dir, area_named("diagram").unwrap()).unwrap();
+    let files = area_files(&dir, area_named("karo").unwrap()).unwrap();
     assert_eq!(
         listing(&files, &dir),
         "pool/a.json\npool/bett\u{14d}.json\npool/new.json\nrust/a/b.rs\n"
@@ -107,16 +107,16 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
     assert_eq!(listing(&[PathBuf::from("/elsewhere/x")], &dir), "",);
 }
 
-// Every engine path (`delta::is_engine`, the one list) is in the diagram area, so a change the push routes GATED owes the `make done`
+// Every engine path (`delta::is_engine`, the one list) is in the karo area, so a change the push routes GATED owes the `make done`
 // that stamps it, and `make land` runs it. A change to a path left out would pass the stamp, so that the landing skipped `make done`
 // and the push then refused it.
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
-fn every_engine_path_is_in_the_diagram_area() {
-    l7r_project::testkit::shop();
+fn every_engine_path_is_in_the_karo_area() {
+    karo_project::testkit::shop();
     let dir = repo("engine-parity");
-    let diagram = area_named("diagram").unwrap();
-    let excluded = exclusions(diagram, &dir);
+    let karo = area_named("karo").unwrap();
+    let excluded = exclusions(karo, &dir);
     // each engine path outside the area's patterns (none may be)
     let outside: Vec<String> = crate::delta::ENGINE_DIRS
         .iter()
@@ -127,7 +127,7 @@ fn every_engine_path_is_in_the_diagram_area() {
         .filter(|path| {
             !(crate::delta::is_engine(path)
                 && !excluded.iter().any(|e| path.starts_with(e))
-                && super::listed(diagram).any(|p| matches(path, p)))
+                && super::listed(karo).any(|p| matches(path, p)))
         })
         .collect();
     assert_eq!(outside, Vec::<String>::new());
@@ -156,12 +156,12 @@ fn a_pool_only_change_owes_make_done_at_the_push() {
     assert!(
         refused
             .stderr
-            .contains("diagram: no green gate has been recorded at all (make done stamps it)"),
+            .contains("karo: no green gate has been recorded at all (make done stamps it)"),
         "{}",
         refused.stderr
     );
     assert_eq!(
-        call(&dir, &["--list", "diagram"]).stdout,
+        call(&dir, &["--list", "karo"]).stdout,
         "pool/legacy/x/x.json\npool/t/m/m.compound.json\npool/t/m/m.notes.md\npool/t/m/m.svg\n"
     );
 }
@@ -177,7 +177,7 @@ fn a_frozen_maps_notes_owe_no_gate() {
     put(&dir, "pool/legacy/hamlets/h/h.notes.md", "notes\n");
     commit(&dir);
     let said = call(&dir, &["--check", "base"]);
-    assert!(!said.stderr.contains("diagram:"), "{}", said.stderr);
+    assert!(!said.stderr.contains("karo:"), "{}", said.stderr);
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
@@ -191,7 +191,7 @@ fn a_map_moved_out_of_the_pool_owes_make_done_at_the_push() {
     git(&dir, &["mv", "pool/t/m/m.json", "docs/m.json"]);
     commit(&dir);
     let refused = call(&dir, &["--check", "base"]).stderr;
-    assert!(refused.contains("diagram: no green gate"), "{refused}");
+    assert!(refused.contains("karo: no green gate"), "{refused}");
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
@@ -209,7 +209,7 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 // Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
-    // the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited alone owes them; an engine
+    // the hooks and the suites run the `karo-guard` and `karo-gate` binaries, so a guard or gate module edited alone owes them; an engine
     // crate's Rust (building_maps, phases, browser, embed) is in neither binary and leaves the key where it was
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
@@ -254,7 +254,7 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
 // Asserts PUSH_NEEDS_GREEN_GATE.hooks_test_skipped.
 #[test]
 fn a_batch_touching_only_rust_gate_runs_hooks_test() {
-    // most of the hook suites run l7r-gate or make targets, so a change to the gate alone can break one, and the push owes the hooks
+    // most of the hook suites run karo-gate or make targets, so a change to the gate alone can break one, and the push owes the hooks
     // stamp for it
     let dir = repo("hooks-gate");
     put(&dir, "Makefile", "land:\n");
@@ -285,7 +285,7 @@ fn a_batch_touching_only_rust_gate_runs_hooks_test() {
 fn validation_skips_hooks_test_when_no_hook_path_changed() {
     // once the hook suites are green at one hook content, a change outside the hook paths alone leaves `--fresh hooks` true, so `make
     // done` skips hooks-test and the landing's stamp check asks for none. Any hook path changed runs it whole again, the gate's Rust and
-    // every file under scripts/ among them: the guard's hooks and many suites run l7r-gate, and the gate scripts read their data files
+    // every file under scripts/ among them: the guard's hooks and many suites run karo-gate, and the gate scripts read their data files
     let dir = repo("hooks-skip");
     let outside = [
         "map-data/sheet.rs",
@@ -309,7 +309,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         "rust/guard/Cargo.toml",
         "rust/guard/src/guards/x_hooks.rs",
         "rust/guard/shared/src/lib.rs",
-        "scripts/hooks/l7r-hook",
+        "scripts/hooks/karo-hook",
         "scripts/hooks/x-hooks.sh",
         "scripts/sync-with-main.sh",
         "tests/hooks/test-x-hooks.sh",
@@ -417,7 +417,7 @@ fn the_hash_is_salted_with_the_gate_s_standard_and_keeps_a_gone_file() {
     let gone = [dir.join("gone.txt")];
     let hash = hash_files(&gone, &dir, false);
     let text = format!("{GATE_RECIPE}\0\0{}\0<missing>\0", gone[0].display());
-    assert_eq!(hash, l7r_base::sha256::hex(text.as_bytes()));
+    assert_eq!(hash, karo_base::sha256::hex(text.as_bytes()));
     put(&dir, "a.txt", "1\n");
     let file = [dir.join("a.txt")];
     let semantic = hash_files(&file, &dir, false);
@@ -433,7 +433,7 @@ fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     put(&dir, "pool/a.json", "x = 1\n");
     commit(&dir);
     git(&dir, &["branch", "base"]);
-    assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1,);
+    assert_eq!(call(&dir, &["--fresh", "karo"]).code, 1,);
     put(&dir, "pool/a.json", "x = 2\n");
     commit(&dir);
     let refused = call(&dir, &["--check", "base"]);
@@ -441,20 +441,20 @@ fn a_stamp_is_fresh_until_its_code_changes_and_says_so_at_the_push() {
     assert!(
         refused
             .stderr
-            .contains("diagram: no green gate has been recorded at all (make done stamps it)")
+            .contains("karo: no green gate has been recorded at all (make done stamps it)")
             && refused.stderr.contains("GATE_STAMP_OK")
     );
-    assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
-    assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
+    assert_eq!(call(&dir, &["--write", "karo"]).code, 0);
+    assert_eq!(call(&dir, &["--fresh", "karo"]).code, 0);
     assert_eq!(call(&dir, &["--check", "base"]).code, 0);
     put(&dir, "pool/a.json", "x = 3\n");
-    assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1);
+    assert_eq!(call(&dir, &["--fresh", "karo"]).code, 1);
     assert!(call(&dir, &["--check", "base"])
         .stderr
-        .contains("diagram: the last green gate ran against DIFFERENT code"));
-    let key = call(&dir, &["--key", "diagram"]);
+        .contains("karo: the last green gate ran against DIFFERENT code"));
+    let key = call(&dir, &["--key", "karo"]);
     assert_eq!((key.code, key.stdout.trim().len()), (0, 64));
-    assert_eq!(call(&dir, &["--list", "diagram"]).stdout, "pool/a.json\n");
+    assert_eq!(call(&dir, &["--list", "karo"]).stdout, "pool/a.json\n");
     let usage: String = std::fs::read_to_string(common(&dir).join("tool-usage.jsonl")).unwrap();
     assert!(
         usage.contains("\"tool\": \"gate-stamp\", \"kind\": \"check\", \"outcome\": \"refused\"")
@@ -514,13 +514,9 @@ fn what_git_cannot_answer_refuses_rather_than_passes() {
     let refused = call(&dir, &["--check", "no-such-base"]);
     assert_eq!(refused.code, 1);
     assert!(refused.stderr.contains("git diff"));
-    let not_a_repo = l7r_os::tempdir::TempDir::new("gate-stamp-none");
+    let not_a_repo = karo_os::tempdir::TempDir::new("gate-stamp-none");
     std::fs::create_dir_all(&not_a_repo).unwrap();
-    for args in [
-        ["--key", "diagram"],
-        ["--list", "diagram"],
-        ["--write", "diagram"],
-    ] {
+    for args in [["--key", "karo"], ["--list", "karo"], ["--write", "karo"]] {
         assert_eq!(call(&not_a_repo, &args).code, 1, "{args:?}");
     }
     record(&not_a_repo, "passed");
@@ -563,9 +559,9 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
 fn a_file_not_rust_is_keyed_by_its_bytes() {
     let dir = repo("py");
     put(&dir, "pool/a.json", "\"\"\"doc\"\"\"\n");
-    let before = call(&dir, &["--key", "diagram"]).stdout;
+    let before = call(&dir, &["--key", "karo"]).stdout;
     put(&dir, "pool/a.json", "\"\"\"words\"\"\"\n");
-    let after = call(&dir, &["--key", "diagram"]).stdout;
+    let after = call(&dir, &["--key", "karo"]).stdout;
     assert_ne!(before, after);
 }
 
@@ -580,16 +576,16 @@ fn trees_of_different_content_keep_each_others_green_keys() {
     git(&dir, &["branch", "base"]);
     put(&dir, "pool/a.json", "x = 2\n");
     commit(&dir);
-    let stamp = common(&dir).join("gate-green-diagram");
-    let first = call(&dir, &["--key", "diagram"]).stdout.trim().to_owned();
+    let stamp = common(&dir).join("gate-green-karo");
+    let first = call(&dir, &["--key", "karo"]).stdout.trim().to_owned();
     std::fs::write(&stamp, &first).unwrap();
-    assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
+    assert_eq!(call(&dir, &["--fresh", "karo"]).code, 0);
     put(&dir, "pool/a.json", "x = 3\n");
-    assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
+    assert_eq!(call(&dir, &["--write", "karo"]).code, 0);
     put(&dir, "pool/a.json", "x = 2\n");
-    assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 0);
+    assert_eq!(call(&dir, &["--fresh", "karo"]).code, 0);
     assert_eq!(call(&dir, &["--check", "base"]).code, 0);
-    assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
+    assert_eq!(call(&dir, &["--write", "karo"]).code, 0);
     let kept = std::fs::read_to_string(&stamp).unwrap();
     assert_eq!(
         (kept.lines().count(), kept.lines().next()),
@@ -597,14 +593,14 @@ fn trees_of_different_content_keep_each_others_green_keys() {
     );
     for n in 4..=9 {
         put(&dir, "pool/a.json", &format!("x = {n}\n"));
-        assert_eq!(call(&dir, &["--write", "diagram"]).code, 0);
+        assert_eq!(call(&dir, &["--write", "karo"]).code, 0);
     }
     assert_eq!(
         std::fs::read_to_string(&stamp).unwrap().lines().count(),
         super::STAMP_KEEP
     );
     put(&dir, "pool/a.json", "x = 2\n");
-    assert_eq!(call(&dir, &["--fresh", "diagram"]).code, 1);
+    assert_eq!(call(&dir, &["--fresh", "karo"]).code, 1);
     assert!(!std::fs::read_dir(common(&dir))
         .unwrap()
         .flatten()
@@ -625,12 +621,12 @@ fn a_stamp_that_cannot_be_written_is_a_failure() {
 fn outside_a_repository_it_stands_aside_and_nothing_is_fresh() {
     let owned = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     assert_eq!(
-        cli(&owned(&["--write", "diagram"]), None, &mut &b""[..]).code,
+        cli(&owned(&["--write", "karo"]), None, &mut &b""[..]).code,
         0
     );
     assert_eq!(cli(&owned(&["--check", "x"]), None, &mut &b""[..]).code, 0);
     assert_eq!(
-        cli(&owned(&["--fresh", "diagram"]), None, &mut &b""[..]).code,
+        cli(&owned(&["--fresh", "karo"]), None, &mut &b""[..]).code,
         1
     );
     assert_eq!(cli(&owned(&[]), None, &mut &b""[..]).code, 0);
@@ -693,13 +689,13 @@ fn layout_world(dir: &Path) -> PathBuf {
             &format!("gitdir: {}\n", gitdir.display()),
         );
     }
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: dir.join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: "2026-12-01T00:00:00Z".to_owned(),
     };
-    l7r_text::builder_pool::write(&common, &[coordinator]).unwrap();
+    karo_text::builder_pool::write(&common, &[coordinator]).unwrap();
     std::fs::canonicalize(common).unwrap()
 }
 
@@ -707,23 +703,23 @@ fn layout_world(dir: &Path) -> PathBuf {
 // alike. They are found from the files, as the resolver reads them, with no git asked; and a real checkout gives the same answer.
 #[test]
 fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory() {
-    let dir = l7r_os::tempdir::TempDir::new("gate-stamp-layout");
+    let dir = karo_os::tempdir::TempDir::new("gate-stamp-layout");
     let common = layout_world(&dir);
-    let diagram = area_named("diagram").unwrap();
+    let karo = area_named("karo").unwrap();
     let want = (
-        Some(l7r_text::layout::Shape::Layout),
-        Some(common.join("gate-green-diagram")),
+        Some(karo_text::layout::Shape::Layout),
+        Some(common.join("gate-green-karo")),
     );
     for role in ["coordinator", "b1"] {
         let tree = dir.join(".worktrees").join(role);
-        let shape = l7r_text::layout::Layout::of(&tree).map(|l| l.shape());
-        let got = (shape, stamp_path(&tree, diagram));
+        let shape = karo_text::layout::Layout::of(&tree).map(|l| l.shape());
+        let got = (shape, stamp_path(&tree, karo));
         assert_eq!(got, want, "{role}");
     }
     let real = repo("stamp-real");
     assert_eq!(
-        stamp_path(&real, diagram),
-        Some(crate::layout_world::common(&real).join("gate-green-diagram"))
+        stamp_path(&real, karo),
+        Some(crate::layout_world::common(&real).join("gate-green-karo"))
     );
 }
 
@@ -743,22 +739,24 @@ fn a_stamp_for_one_attempt_is_read_by_no_other() {
         let owned: Vec<String> = args.iter().map(|s| (*s).to_owned()).collect();
         answer(&owned, Some(&dir), &mut &b""[..], attempt)
     };
-    let write = ["--write", "diagram", "--this-attempt"];
+    let write = ["--write", "karo", "--this-attempt"];
     let unnamed = at(&write, None);
     assert_eq!(unnamed.code, 1);
-    assert!(unnamed.stderr.contains("L7R_LANE_ATTEMPT names no attempt"));
+    assert!(unnamed
+        .stderr
+        .contains("KARO_LANE_ATTEMPT names no attempt"));
     let moved = at(
-        &["--write", "diagram", "another", "--this-attempt"],
+        &["--write", "karo", "another", "--this-attempt"],
         Some("lane-1-2"),
     );
     assert_eq!(moved.code, 1);
     assert!(moved.stderr.contains("changed while the gate ran"));
-    assert!(!common(&dir).join("gate-green-diagram").exists());
+    assert!(!common(&dir).join("gate-green-karo").exists());
 
     assert_eq!(at(&write, Some("lane-1-2")).code, 0);
     let codes = |attempt: Option<&str>| {
         (
-            at(&["--fresh", "diagram"], attempt).code,
+            at(&["--fresh", "karo"], attempt).code,
             at(&["--check", "base"], attempt).code,
         )
     };
@@ -768,7 +766,7 @@ fn a_stamp_for_one_attempt_is_read_by_no_other() {
 
     put(&dir, "pool/a.json", "x = 3\n");
     assert_eq!(codes(Some("lane-1-2")), (1, 1));
-    assert_eq!(at(&["--write", "diagram"], Some("lane-1-3")).code, 0);
+    assert_eq!(at(&["--write", "karo"], Some("lane-1-3")).code, 0);
     assert_eq!(codes(None), (0, 0));
 }
 
@@ -776,7 +774,7 @@ fn a_stamp_for_one_attempt_is_read_by_no_other() {
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn an_area_holds_the_map_data_s_files() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("moved");
     let files = [
         "ledgers/buildings/types.json",
@@ -786,7 +784,7 @@ fn an_area_holds_the_map_data_s_files() {
         put(&dir, file, "{}\n");
     }
     commit(&dir);
-    for (area, file) in [("diagram", files[0]), ("page", files[1])] {
+    for (area, file) in [("karo", files[0]), ("page", files[1])] {
         let held = area_files(&dir, area_named(area).unwrap()).unwrap();
         assert!(held.contains(&dir.join(file)), "{area}: {held:?}");
     }

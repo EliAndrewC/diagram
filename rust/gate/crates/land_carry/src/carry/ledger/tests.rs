@@ -97,8 +97,8 @@ fn the_rule_applies_only_to_rows_added_at_a_table_the_clones_text_ends_in() {
 }
 
 // The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
-fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_os::tempdir::TempDir, [String; 3]) {
-    let dir = l7r_os::tempdir::TempDir::new(tag);
+fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (karo_os::tempdir::TempDir, [String; 3]) {
+    let dir = karo_os::tempdir::TempDir::new(tag);
     let files = [("base", b), ("ours", o), ("theirs", t)].map(|(name, text)| {
         let f = dir.path().join(name);
         std::fs::write(&f, text).unwrap();
@@ -107,7 +107,7 @@ fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_os::tempdir::TempDir, [String;
     (dir, files)
 }
 
-fn drive(files: &[String; 3], path: &str) -> l7r_gate_core::Reply {
+fn drive(files: &[String; 3], path: &str) -> karo_gate_core::Reply {
     let mut args = files.to_vec();
     args.push(path.to_owned());
     super::driver(&args)

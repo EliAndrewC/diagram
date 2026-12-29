@@ -16,14 +16,14 @@ fn color_codes_are_taken_out() {
 
 #[test]
 fn shards_their_suites_and_their_price() {
-    let log = "hooks-test: ran l7r-gate.sh.3 530.3s, entry-gate.sh 45.4s, l7r-gate.sh.2 14.5s, odd, bad x.ys\nother\n";
+    let log = "hooks-test: ran karo-gate.sh.3 530.3s, entry-gate.sh 45.4s, karo-gate.sh.2 14.5s, odd, bad x.ys\nother\n";
     let ran = shards(log);
     assert_eq!(ran.len(), 3);
-    assert_eq!(suite_of("l7r-gate.sh.3"), "l7r-gate.sh");
+    assert_eq!(suite_of("karo-gate.sh.3"), "karo-gate.sh");
     assert_eq!(suite_of("entry-gate.sh"), "entry-gate.sh");
     assert_eq!(suite_of("a."), "a.");
-    let kept: BTreeSet<String> = ["l7r-gate.sh".to_owned()].into();
-    // the two l7r-gate.sh shards: 530.3 + 14.5 = 544.8, the longest 530.3
+    let kept: BTreeSet<String> = ["karo-gate.sh".to_owned()].into();
+    // the two karo-gate.sh shards: 530.3 + 14.5 = 544.8, the longest 530.3
     let p = priced(&ran, &kept);
     assert_eq!(p.shards, 2);
     assert!((p.seconds - 544.8).abs() < 1e-9 && (p.longest - 530.3).abs() < 1e-9);

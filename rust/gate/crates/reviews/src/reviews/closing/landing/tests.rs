@@ -2,7 +2,7 @@
 // pass a fix pending on a task it ticks and names one pending elsewhere, and the feature directories the coordinator's tree alone
 // holds. The whole flow, from the hand-in's done row to the eject that reopens it, is the lane's flow case `flow/tests/fix.rs`.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -21,7 +21,7 @@ fn mine(t: &[&str]) -> Vec<Ticked> {
 
 // A clone with open fixes `t1` and `t2` in 200-a, its log's last line unterminated, and feature 477-z's tasks: T175 open, T187
 // ticked and archived.
-fn clone(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+fn clone(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
     let root = dir(tag);
     std::fs::create_dir_all(root.join(".git")).unwrap();
     put(
@@ -193,7 +193,7 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     put(&root, "specs/open/features/489-next/tasks.md", "");
     put(
         &root,
-        l7r_records::features::moved::MAP,
+        karo_records::features::moved::MAP,
         "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n300 T9\tS7\t2026-12-25\n",
     );
     let at = |task: &str| task_of(&json!({"task": task}), &root);
@@ -226,7 +226,7 @@ fn a_fix_whose_task_is_worked_holds_no_other_tick() {
     let pool = |tasks: &[&str]| {
         let held =
             json!({"trees": [{"tree": "/w/b1", "feature": "477", "tasks": tasks, "since": "now"}]});
-        let file = root.join(".git").join(l7r_text::builder_pool::FILE);
+        let file = root.join(".git").join(karo_text::builder_pool::FILE);
         std::fs::write(file, held.to_string()).unwrap();
     };
     let ticks = ["T25".to_owned()];

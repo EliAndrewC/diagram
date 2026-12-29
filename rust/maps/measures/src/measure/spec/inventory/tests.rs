@@ -3,7 +3,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use super::{carries_marker, census, confidence, items, page_of, shares, STATED_ITEMS};
 
@@ -116,7 +116,7 @@ fn the_census_reproduces_the_stated_totals_and_records() {
     assert_eq!(written["marker-classifier-disagreement"]["value"], 253);
     assert_eq!(
         written["inventory-items"]["command"],
-        "scripts/gates/l7r-gate.sh measure spec 242 inventory-census --record"
+        "scripts/gates/karo-gate.sh measure spec 242 inventory-census --record"
     );
     let mut plain = String::new();
     assert_eq!(census(&[], &root, &mut plain), Ok(0));

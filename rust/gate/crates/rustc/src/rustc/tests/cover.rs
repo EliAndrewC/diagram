@@ -419,14 +419,14 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
         if c.opens("llvm-cov report") {
             let tmp = std::path::Path::new(c.var("TMPDIR"));
             assert!(tmp.is_absolute());
-            std::fs::write(tmp.join("l7r-cover"), "").unwrap();
+            std::fs::write(tmp.join("karo-cover"), "").unwrap();
         }
         lcov_cargo(c)
     });
     std::fs::write(left.target.join("lcov"), "").unwrap();
     let done = check(&left, "cover", &a, false);
     let (_, line) = kept(&left);
-    let head = "rust-checks: the coverage run on a passed its tests and wrote its report, then failed on what the tests left behind - the fix is in its lines:\nrust-checks: the tests left 1 entry in their TMPDIR, which they must remove: l7r-cover\n  fix: hold the directory";
+    let head = "rust-checks: the coverage run on a passed its tests and wrote its report, then failed on what the tests left behind - the fix is in its lines:\nrust-checks: the tests left 1 entry in their TMPDIR, which they must remove: karo-cover\n  fix: hold the directory";
     assert!(done.stderr.starts_with(head), "{}", done.stderr);
     assert!(done.stderr.ends_with(&line));
 }
@@ -517,14 +517,14 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
     );
 }
 
-// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT: a group of `L7R_COVER_WIDE_CRATES` crates or more runs in one wide slot, as any
-// build - every counted wide slot only under `L7R_COVER_EVERY_SLOT=1` - joined to the token pool (`slot/pool.rs`), with no `-j`
+// A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT: a group of `KARO_COVER_WIDE_CRATES` crates or more runs in one wide slot, as any
+// build - every counted wide slot only under `KARO_COVER_EVERY_SLOT=1` - joined to the token pool (`slot/pool.rs`), with no `-j`
 // in its words, which a joined cargo ignores; a smaller group holds one joined too; `0` turns the count knob off.
 #[test]
 fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
     use super::super::cover::{EVERY_SLOT, WIDE_CRATES};
     use super::pool::pooled;
-    use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
+    use karo_os::os_lock::{asked, LOCK_EX, LOCK_NB};
     use std::time::Duration;
     let (root, g, mid, low) = nested_crates();
     // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
@@ -547,7 +547,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
                 let file = file.open(at.join(format!("slot-{slot}"))).unwrap();
                 let secs = if held.contains(&slot) { 0 } else { 5 };
                 let (most, step) = (Duration::from_secs(secs), Duration::from_millis(1));
-                if l7r_base::poll::until(most, step, || asked(&file, LOCK_EX | LOCK_NB).unwrap()) {
+                if karo_base::poll::until(most, step, || asked(&file, LOCK_EX | LOCK_NB).unwrap()) {
                     fakes::noted(c.beside, "free", &format!("free-{slot}"));
                 }
             }
@@ -568,7 +568,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
             .collect();
         let slots = pooled(dir, 2);
         world_of(&root, cargo).map(move |w| super::World {
-            root: l7r_text::env::Rooted::with(
+            root: karo_text::env::Rooted::with(
                 &root,
                 &vars
                     .iter()
@@ -613,7 +613,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
     }
 }
 
-// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `L7R_COVER_JOINED` names (by default browser, embed, gate, guard and `building_maps`)
+// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `KARO_COVER_JOINED` names (by default browser, embed, gate, guard and `building_maps`)
 // share one cover directory and one cargo call, so a crate two of them build on is compiled once; a family it does not name keeps its own,
 // and the knob empty gives every family its own again.
 #[test]
@@ -656,7 +656,7 @@ fn the_joined_families_the_guard_among_them_build_in_one_call_and_another_apart(
         "{got:?}"
     );
     let apart = world_with(&root, "exit 0").map(|w| super::World {
-        root: l7r_text::env::Rooted::with(&root, &[(JOINED, "")]),
+        root: karo_text::env::Rooted::with(&root, &[(JOINED, "")]),
         ..w
     });
     assert_eq!(

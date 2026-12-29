@@ -1,4 +1,4 @@
-// Which of the Rust checks' commands ask whether make started them (`l7r_gate_core::via_make`).
+// Which of the Rust checks' commands ask whether make started them (`karo_gate_core::via_make`).
 
 use super::super::words::COMMANDS;
 
@@ -11,7 +11,7 @@ const BARE: [&str; 2] = ["hamlet", "uncovered"];
 fn each_command_asks_for_make_or_says_why_not() {
     for cmd in COMMANDS {
         let words = format!("rust {cmd}");
-        let asks = l7r_gate_core::via_make::OPERATIONS
+        let asks = karo_gate_core::via_make::OPERATIONS
             .iter()
             .any(|(w, _)| *w == words);
         assert_ne!(asks, BARE.contains(cmd), "{cmd}");

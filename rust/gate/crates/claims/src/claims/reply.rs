@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_text::py_text::strip;
+use karo_text::py_text::strip;
 use serde_json::{json, Map, Value};
 
-pub use l7r_gate_process_claims::reply::{bare, parse_reply, VERDICT};
+pub use karo_gate_process_claims::reply::{bare, parse_reply, VERDICT};
 
 use super::index::{field, is, Index};
 use crate::record::re;
@@ -79,7 +79,7 @@ pub fn rests_of(note: &str, numbered: &Map<String, Value>) -> (String, Option<Ve
         .collect();
     (
         note[..start]
-            .trim_end_matches(l7r_text::py_text::is_space)
+            .trim_end_matches(karo_text::py_text::is_space)
             .to_owned(),
         Some(names.into_iter().collect()),
     )

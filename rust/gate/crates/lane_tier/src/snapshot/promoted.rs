@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land_base::branches::{self, DEVELOP, MAIN};
+use karo_gate_land_base::branches::{self, DEVELOP, MAIN};
 use serde_json::json;
 
 use super::{chain, direct, Tier};
@@ -27,13 +27,13 @@ fn promoted(t: &Tier, tree: &Path, (from, to): (&str, &str)) -> Result<bool, Str
     let on = direct::on_chain(t.common, &chain(tree, from, to), &hand_ins);
     let names: Vec<String> = on.iter().map(|h| h.commit.clone()).collect();
     let held = match branches::tip(tree, MAIN)? {
-        Some(main) => l7r_gate_task_base::held::held_by(tree, &main, &names),
+        Some(main) => karo_gate_task_base::held::held_by(tree, &main, &names),
         None => std::collections::BTreeSet::new(),
     };
     let owns = |h: &log::HandIn| {
         h.tasks
             .iter()
-            .any(|t| l7r_text::py_text::is_task(l7r_text::names::own(&h.feature, t).1))
+            .any(|t| karo_text::py_text::is_task(karo_text::names::own(&h.feature, t).1))
     };
     Ok(on.into_iter().any(|h| !held.contains(&h.commit) && owns(h)))
 }
@@ -54,7 +54,7 @@ pub(super) fn said(
         tree,
         id,
         to,
-        l7r_lane::owed_due::news::secs((t.now)()),
+        karo_lane::owed_due::news::secs((t.now)()),
     )?;
     if !promoted(t, tree, (from, to))? {
         return Ok(());

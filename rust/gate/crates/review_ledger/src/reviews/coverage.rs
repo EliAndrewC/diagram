@@ -4,11 +4,11 @@
 // `measurements/` units ([`MEASUREMENTS`]) named and not given; a question list or any other file whole; a commit's message and the files it changed. It rules `CAPTURED`,
 // `PARTIAL`, saying what is left, or `MISSED`.
 //
-// - `l7r-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`) writes the notes in bundles of
-//   [`BUNDLE_ITEMS`] under `<git common dir>/l7r-coverage/<stamp>/`: each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json` the
+// - `karo-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`) writes the notes in bundles of
+//   [`BUNDLE_ITEMS`] under `<git common dir>/karo-coverage/<stamp>/`: each a `bundle-<n>.md` the agent reads and a `bundle-<n>.json` the
 //   record reads back (the notes, the mark each was judged on, the tree's commit). It prints one dispatch line a bundle, for all to go at
 //   once.
-// - `l7r-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`) adds each ruling of the reply to the store of the marks, a
+// - `karo-gate reviews coverage-checked <reply>` (`make coverage-checked FILE=`) adds each ruling of the reply to the store of the marks, a
 //   line of `kind: ruling`. A reply out of form is refused whole (`record.rs`).
 //
 // No gate asks for the check: it is run when someone asks. The check has an agent and records of its own because its verdicts and what
@@ -140,7 +140,7 @@ fn notes_text(root: &Path) -> String {
 pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
     if row.source == NOTES {
         let read = |p: &str| {
-            std::fs::read_to_string(root.join(l7r_gate_core::spec_dir::found(root, p))).ok()
+            std::fs::read_to_string(root.join(karo_gate_core::spec_dir::found(root, p))).ok()
         };
         return words::of_notes(notes, &row.id, &read);
     }
@@ -412,7 +412,7 @@ fn bundle_by(args: &[String], root: &Path, head: &dyn Fn() -> Option<String>) ->
         root,
         &Store::read(&common),
         ids.as_deref(),
-        &common.join("l7r-coverage").join(stamp),
+        &common.join("karo-coverage").join(stamp),
         &commit,
     ) {
         Ok(said) => super::reply(said, String::new(), 0),

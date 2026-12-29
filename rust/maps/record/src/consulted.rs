@@ -1,7 +1,7 @@
 // The sources-consulted ledger: the normalized URL, the `.tooling/` directory that holds the ledger and the page cache, the
 // feature, clone and session a line is written under, the polled lock, and the ledger's lines read, appended and shown. It
 // stands apart from the research crates because the blocked-fetch guard writes its attempts in its own process
-// ([`crate::attempts`]), under this ledger's lock, and is built on none of them. The gate's `l7r-gate record sources` and
+// ([`crate::attempts`]), under this ledger's lock, and is built on none of them. The gate's `karo-gate record sources` and
 // `source-pages` call the same functions.
 
 use std::fs::File;
@@ -13,8 +13,8 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use crate::blocked::{blocked, domains, refusal, type_name, Fault};
-use l7r_text::py_text::{strip, SPACE_CLASS};
-use l7r_text::pyjson::{dumps, loads, py_str, truthy};
+use karo_text::py_text::{strip, SPACE_CLASS};
+use karo_text::pyjson::{dumps, loads, py_str, truthy};
 
 pub const LEDGER: &str = "sources-consulted.jsonl";
 pub const LOCK: &str = "sources-consulted.lock";
@@ -23,7 +23,7 @@ pub const OUTCOMES: &str =
     "cited:<registry key> | rejected:<why> | nothing-found | unreadable | pending";
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static OUTCOME: LazyLock<Regex> = LazyLock::new(|| {
@@ -116,26 +116,26 @@ pub fn repo_root(start: Option<&Path>) -> PathBuf {
 }
 
 // The main checkout's `.tooling/`, where the ledger, its lock and the page cache live, so that every tree shares one;
-// `L7R_SOURCES_HOME` moves it, for the tests. The layout resolver finds the checkout of a `root` holding a `.git` it can read;
+// `KARO_SOURCES_HOME` moves it, for the tests. The layout resolver finds the checkout of a `root` holding a `.git` it can read;
 // any other `root` is taken as the checkout itself, so that no walk above it reaches another repository.
 #[must_use]
 pub fn home(root: &Path) -> PathBuf {
-    let at = var("L7R_SOURCES_HOME");
+    let at = var("KARO_SOURCES_HOME");
     if !at.is_empty() {
         return PathBuf::from(at);
     }
     let mirror = root
         .join(".git")
         .exists()
-        .then(|| l7r_text::layout::Layout::of(root))
+        .then(|| karo_text::layout::Layout::of(root))
         .flatten()
         .map_or_else(|| root.to_path_buf(), |l| l.main_checkout());
-    mirror.join(l7r_os::tooling_home::HOME)
+    mirror.join(karo_os::tooling_home::HOME)
 }
 
 // An environment variable, "" where unset or not text; a test build reads the test thread's own map.
-pub use l7r_text::env::var;
-pub use l7r_text::env::VARS;
+pub use karo_text::env::var;
+pub use karo_text::env::VARS;
 
 // The feature, clone and session a ledger line is written under, as a mapping in that order.
 //
@@ -145,7 +145,7 @@ pub fn context(root: &Path) -> Result<Map<String, Value>, Fault> {
     context_from(root, &var)
 }
 
-// [`context`] with its environment given (`SPECIFY_FEATURE`, `L7R_PAGE_SESSION`, `CLAUDE_CODE_SESSION_ID`). A crate of the gate
+// [`context`] with its environment given (`SPECIFY_FEATURE`, `KARO_PAGE_SESSION`, `CLAUDE_CODE_SESSION_ID`). A crate of the gate
 // sees this crate built without its test environment, so its tests hand in one of their own here; otherwise a `SPECIFY_FEATURE`
 // exported in the shell would keep a test from ever reaching the `.tooling/feature.json` path.
 //
@@ -156,7 +156,7 @@ pub fn context_from(
     var: &dyn Fn(&str) -> String,
 ) -> Result<Map<String, Value>, Fault> {
     let mut feature = var("SPECIFY_FEATURE");
-    let pointer = l7r_os::tooling_home::pointer(root);
+    let pointer = karo_os::tooling_home::pointer(root);
     if feature.is_empty() && pointer.is_file() {
         let bytes = std::fs::read(&pointer)
             .map_err(|e| Fault::new("OSError", format!("{}: {e}", pointer.display())))?;
@@ -193,7 +193,7 @@ pub fn context_from(
             }
         }
     }
-    let session = Some(var("L7R_PAGE_SESSION"))
+    let session = Some(var("KARO_PAGE_SESSION"))
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| var("CLAUDE_CODE_SESSION_ID"));
     let mut out = Map::new();
@@ -219,14 +219,14 @@ pub fn context_from(
 // The directory or the file cannot be made, or the lock is not taken within `timeout` seconds (Python's `TimeoutError`).
 pub fn locked(dir: &Path, timeout: f64) -> Result<File, Fault> {
     let path = dir.join(LOCK);
-    match l7r_os::tool::flock_within(&path, timeout) {
+    match karo_os::tool::flock_within(&path, timeout) {
         Ok(Some(file)) => Ok(file),
         Ok(None) => Err(Fault::new(
             "TimeoutError",
             format!(
                 "could not take {} within {}s",
                 path.display(),
-                l7r_text::py_text::fmt_g(timeout)
+                karo_text::py_text::fmt_g(timeout)
             ),
         )),
         Err(e) => Err(Fault::new("OSError", e.to_string())),
@@ -310,7 +310,7 @@ pub fn read_lines_where(path: &Path, wanted: &dyn Fn(&str) -> bool) -> Result<Ve
             format!("'utf-8' codec can't decode {}: {e}", path.display()),
         )
     })?;
-    Ok(l7r_text::py_text::py_lines(&text)
+    Ok(karo_text::py_text::py_lines(&text)
         .into_iter()
         .filter(|l| wanted(l))
         .filter_map(|l| loads(l).ok())
@@ -331,7 +331,7 @@ pub fn now() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
+    let (y, mo, d, h, mi, s) = karo_os::log::civil(secs);
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 
@@ -461,7 +461,7 @@ pub fn earlier(dir: &Path, url: &str) -> Result<Vec<Value>, Fault> {
 // A pattern that does not compile (`PatternError`), or a line that is not a mapping.
 pub fn by_key(dir: &Path, pattern: &str) -> Result<Vec<Value>, Fault> {
     let rx =
-        l7r_text::regex::build(pattern).map_err(|e| Fault::new("PatternError", e.to_string()))?;
+        karo_text::regex::build(pattern).map_err(|e| Fault::new("PatternError", e.to_string()))?;
     let mut out = Vec::new();
     for r in read(dir)? {
         let outcome = get(&r, "outcome")?.map(py_str).unwrap_or_default();

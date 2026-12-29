@@ -2,12 +2,12 @@
 
 use std::path::Path;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::tests::{ask, asked, call, rewritten, told, world};
 use super::{apart, is};
-use l7r_hooks::protocol::Answer;
+use karo_hooks::protocol::Answer;
 
 // The session's own shapes: a filing written plain, in a script the call writes and runs, and in one it runs that runs another. Would
 // catch a wake kept for a filing, and a wake taken from a command whose result the session needs or that cannot be read.
@@ -35,7 +35,7 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
     };
     let filings = [
         "make file-staged MSG=\"a b\"".to_owned(),
-        "cd /c && L7R_GATE_TOOLS=1 make -s tick F=1 T=T2 NOTE='x' 2>&1 | tail -2".to_owned(),
+        "cd /c && KARO_GATE_TOOLS=1 make -s tick F=1 T=T2 NOTE='x' 2>&1 | tail -2".to_owned(),
         "make owed-done ID=3; make prioritize T=S9".to_owned(),
         // filed and put on the GM's list, as S2551 was
         "WAKE_OK=\"the GM is told its number\" make -s task-add TITLE=x; make -s designate ADD=S9"
@@ -108,7 +108,7 @@ fn the_job_runs_the_command_as_it_was_written() {
         got,
         json!({"command": line, "description": "File S9's `$(x)`\nnote"})
     );
-    let job = clone.join(".git/l7r-lane/jobs/filing-23456789.sh");
+    let job = clone.join(".git/karo-lane/jobs/filing-23456789.sh");
     assert!(line.contains("jobs/filing-23456789.sh"), "{line}");
     std::fs::copy(&made, clone.join("Makefile")).unwrap();
     let ran = std::process::Command::new("bash")
@@ -127,8 +127,8 @@ fn the_job_runs_the_command_as_it_was_written() {
         .as_str()
         .unwrap()
         .ends_with("WHAT='a filing'"));
-    std::fs::remove_dir_all(clone.join(".git/l7r-lane")).unwrap();
-    std::fs::write(clone.join(".git/l7r-lane"), "").unwrap();
+    std::fs::remove_dir_all(clone.join(".git/karo-lane")).unwrap();
+    std::fs::write(clone.join(".git/karo-lane"), "").unwrap();
     assert_eq!(apart(&input, "x", &clone, &clone), None);
     assert_eq!(apart(&input, "x", &clone, Path::new("/")), None);
 }

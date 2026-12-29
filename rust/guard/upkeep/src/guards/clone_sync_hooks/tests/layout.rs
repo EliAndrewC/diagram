@@ -8,7 +8,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{git, World};
-use l7r_hooks::protocol::Answer;
+use karo_hooks::protocol::Answer;
 
 #[test]
 fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() {
@@ -16,7 +16,7 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
     let tree = w.clone.clone();
     // no claim: the registry's coordinator tree is the session's, so no unnamed-session notice and no lane yet
     assert!(w.prompt("s", "").is_empty());
-    let lane = w.main.join(".git/l7r-lane");
+    let lane = w.main.join(".git/karo-lane");
     std::fs::create_dir_all(&lane).unwrap();
     std::fs::write(
         lane.join("lane.jsonl"),
@@ -37,7 +37,7 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
         said.ends_with(&format!("make -C {} lane-release", tree.display())),
         "{said}"
     );
-    assert!(w.main.join(".git/l7r-said").is_dir());
+    assert!(w.main.join(".git/karo-said").is_dir());
     // the tree gains the exclusion of the main checkout's CLAUDE.md at a session's start, its `.git` a file
     let started = json!({"session_id": "s", "source": "startup"});
     assert!(w.run("SessionStart", started).is_empty());
@@ -64,7 +64,7 @@ fn a_pool_tree_is_no_sessions_tree() {
 
 #[test]
 fn a_tree_with_no_git_above_it_keeps_its_own_git_dir() {
-    let bare = l7r_os::tempdir::TempDir::new("guard-cs-nogit");
+    let bare = karo_os::tempdir::TempDir::new("guard-cs-nogit");
     let at = bare.join("t");
     assert_eq!(super::super::common(&at), at.join(".git"));
     assert!(!super::super::home(&at));
@@ -138,7 +138,7 @@ fn the_coordinators_tree_is_routed_by_the_registry_never_the_sessions_name() {
 #[test]
 fn a_session_named_after_the_repository_is_not_told_to_rename_in_the_layout() {
     let w = World::new("layout-unnamed");
-    for (sid, title) in [("g", w.titled("diagram")), ("u", String::new())] {
+    for (sid, title) in [("g", w.titled("karo")), ("u", String::new())] {
         let said = w.prompt(sid, &title);
         assert!(!said.contains("/rename"), "{said}");
     }

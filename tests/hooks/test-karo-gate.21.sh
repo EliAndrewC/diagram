@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-l7r-gate.21.sh - A SOURCE PUT BACK WITH ITS OLD FILE TIME IS BUILT (S1880; scripts/hooks/lib/put-back.sh): the launchers over a fake
+# test-karo-gate.21.sh - A SOURCE PUT BACK WITH ITS OLD FILE TIME IS BUILT (S1880; scripts/hooks/lib/put-back.sh): the launchers over a fake
 # cargo that, as cargo does, compiles only where the time of a source the program is built from is newer than its last build. A program says the text it was built of.
 # Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
 set -uo pipefail
@@ -7,13 +7,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
-for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
+for v in $(compgen -e | grep -E '^KARO_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 cd "$TMP" || exit 1
 
 # a linked worktree, whose git directory its `.git` file names, every source two hours old
 M="$TMP/main" A="$TMP/a"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/.cargo" "$M/rust"
-cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"
+cp "$ROOT/scripts/gates/karo-gate.sh" "$M/scripts/gates/"; cp "$ROOT/scripts/hooks/karo-guard.sh" "$M/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo pin > "$M/scripts/container/sccache.pin"
 for c in gate guard; do mkdir -p "$M/rust/$c/src"; echo one > "$M/rust/$c/src/main.rs"; : > "$M/rust/$c/Cargo.toml"; done
 git init -q "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" worktree add -q --detach "$A"
@@ -21,7 +21,7 @@ find "$A/rust" "$A/.cargo" "$A/scripts" -exec touch -d '2 hours ago' {} +
 S="$A/rust/gate/src/main.rs" G="$A/rust/guard/src/main.rs" GIVEN="$M/.git/worktrees/a/given-times"
 cat > "$TMP/cargo" <<'EOS'
 #!/usr/bin/env bash
-case "$* " in *"-p l7r_guard "*) n=l7r-guard c=guard ;; *) n=l7r-gate c=gate ;; esac
+case "$* " in *"-p karo_guard "*) n=karo-guard c=guard ;; *) n=karo-gate c=gate ;; esac
 echo "$n" >> "$CALLS"; mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
 [ -x "$n" ] && [ -z "$(find "$TREE_A/rust/$c/src/main.rs" -newer "$n.unit")" ] && exit 0
 : > "$n.unit"
@@ -29,10 +29,10 @@ printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "%s"\n' "$(
 echo "$PWD/$n: $TREE_A/rust/$c/src/main.rs" > "$n.d"
 EOS
 chmod +x "$TMP/cargo"
-export CALLS="$TMP/calls" TREE_A="$A" L7R_TOOLS_HOME="$TMP/home" L7R_GATE_CARGO="$TMP/cargo" L7R_GUARD_CARGO="$TMP/cargo" L7R_TOOL_PHASE_GATE=/bin/true
-export L7R_GATE_TARGET="$TMP/t" L7R_GUARD_TARGET="$TMP/t" L7R_GUARD_BUILD_SECS=60; mkdir -p "$TMP/home"
-gate() { "$A/scripts/gates/l7r-gate.sh" x 2> "$TMP/err"; }
-guard() { "$A/scripts/hooks/l7r-guard.sh" x 2> "$TMP/err" < /dev/null; }
+export CALLS="$TMP/calls" TREE_A="$A" KARO_TOOLS_HOME="$TMP/home" KARO_GATE_CARGO="$TMP/cargo" KARO_GUARD_CARGO="$TMP/cargo" KARO_TOOL_PHASE_GATE=/bin/true
+export KARO_GATE_TARGET="$TMP/t" KARO_GUARD_TARGET="$TMP/t" KARO_GUARD_BUILD_SECS=60; mkdir -p "$TMP/home"
+gate() { "$A/scripts/gates/karo-gate.sh" x 2> "$TMP/err"; }
+guard() { "$A/scripts/hooks/karo-guard.sh" x 2> "$TMP/err" < /dev/null; }
 built() { local n; n=$(wc -l < "$CALLS" 2>/dev/null || echo 0); : > "$CALLS"; echo "$n"; }
 tick() { sleep 0.03; }  # past the hundredth of a second a build's start is stamped early
 

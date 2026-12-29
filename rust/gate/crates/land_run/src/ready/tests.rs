@@ -1,11 +1,11 @@
 // A landing another started task holds lands beside it where each of its tasks is started, its plan section CLEAR and its files its
 // own; the push is told so; each reason it cannot is said.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, given, has, logged, Fx, NOTE};
 use super::{open_tasks, started_tasks, Group};
-use l7r_records::features::touch::{edit_lines, last_changes};
+use karo_records::features::touch::{edit_lines, last_changes};
 
 const HELD: &str =
     "T2 two  <- the active task (make task-start), open: hand it in with make builder-done F=449 T=T2\n";
@@ -22,7 +22,7 @@ const JUNE_2099: u64 = 4_083_955_200;
 
 // The clone's every change committed at `when`.
 fn committed_at(fx: &Fx, when: u64, subject: &str) {
-    l7r_held_git::dated(Some(when), || {
+    karo_held_git::dated(Some(when), || {
         git(&fx.root, &["add", "-A"]);
         git(&fx.root, &["commit", "-qm", subject]);
     });
@@ -40,11 +40,11 @@ fn wrote(fx: &Fx, task: &str, rel: &str, t: &str, bash: bool) {
             r#"{{"t":"{t}","ev":"PostToolUse","tool":"Edit","cat":"edit","path":"{path}","task":"{task}"}}"#
         )
     };
-    let log = fx.root.join(".git/l7r-events/449-x.jsonl");
+    let log = fx.root.join(".git/karo-events/449-x.jsonl");
     let old = std::fs::read_to_string(&log).unwrap_or_default();
     put(
         &fx.root,
-        ".git/l7r-events/449-x.jsonl",
+        ".git/karo-events/449-x.jsonl",
         &format!("{old}{line}\n"),
     );
 }
@@ -71,7 +71,7 @@ fn land(fx: &Fx) -> Result<i32, String> {
 }
 
 // T1, started, CLEAR and its files its own, lands though T2, started after it, is open; and the push is told the ruling
-// (`L7R_LAND_READY`), since the push asks the hold again.
+// (`KARO_LAND_READY`), since the push asks the hold again.
 #[test]
 fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
@@ -91,7 +91,7 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     );
     let log = fx.stub.join("log");
     fx.does("sync-with-main.sh done", move |cmd| {
-        logged(&log, &format!("READY={}\n", given(cmd, "L7R_LAND_READY")));
+        logged(&log, &format!("READY={}\n", given(cmd, "KARO_LAND_READY")));
         String::new()
     });
     assert_eq!(land(&fx), Ok(0), "{:?}", fx.said());
@@ -99,7 +99,7 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     has(&out, "land: T1 ready beside the active task");
     let log = fx.log();
     assert!(log.contains("READY=T1\n"), "{log}");
-    let decided = format!("l7r-gate.sh plan decided {} 449-x T1", fx.root.display());
+    let decided = format!("karo-gate.sh plan decided {} 449-x T1", fx.root.display());
     assert!(log.contains(&decided), "{log}");
 }
 
@@ -116,15 +116,15 @@ fn a_task_not_ready_stays_held_and_says_why() {
     wrote(&fx, "T2", "src/t2.rs", "2099-01-01T00:00:00Z", false);
     wrote(&fx, "T2", "src/t2b.rs", "2099-01-01T00:00:00Z", true);
     // a write outside the clone names none of its files
-    let log = fx.root.join(".git/l7r-events/449-x.jsonl");
+    let log = fx.root.join(".git/karo-events/449-x.jsonl");
     let old = std::fs::read_to_string(&log).unwrap();
     let foreign = r#"{"t":"2099-01-01T00:00:00Z","ev":"PostToolUse","cat":"edit","path":"/elsewhere/src/t2.rs","task":"T2"}"#;
     put(
         &fx.root,
-        ".git/l7r-events/449-x.jsonl",
+        ".git/karo-events/449-x.jsonl",
         &format!("{old}{foreign}\n"),
     );
-    let decided = format!("l7r-gate.sh plan decided {} 449-x T1", fx.root.display());
+    let decided = format!("karo-gate.sh plan decided {} 449-x T1", fx.root.display());
     fx.answer(&decided, "rc", "1");
     fx.answer(
         &decided,
@@ -212,7 +212,7 @@ fn a_task_not_ready_stays_held_and_says_why() {
         .exported
         .borrow()
         .iter()
-        .any(|(k, _)| k == "L7R_LAND_READY"));
+        .any(|(k, _)| k == "KARO_LAND_READY"));
 }
 
 // A task started while the gate ran holds the landing at the push: the ruling is asked again there where the first pass made none.
@@ -230,7 +230,7 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
         .exported
         .borrow()
         .iter()
-        .any(|(k, v)| k == "L7R_LAND_READY" && v == "T1"));
+        .any(|(k, v)| k == "KARO_LAND_READY" && v == "T1"));
     // ...and a task not ready is not named
     let not = super::super::tests::fx("ready-moved-not");
     *not.answers.holding.borrow_mut() = HELD.to_owned();
@@ -248,14 +248,14 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
         .exported
         .borrow()
         .iter()
-        .any(|(k, _)| k == "L7R_LAND_READY"));
+        .any(|(k, _)| k == "KARO_LAND_READY"));
 }
 
 // The readings: the starts of one feature, the open task lines, each file's newest commit, and the event lines a ruling reads -
 // a fallback line, one with no task, an unreadable time, another feature's log and a line that is no JSON passed over.
 #[test]
 fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("ready-readings");
+    let dir = karo_gate_core::ci::fixtures::scratch("ready-readings");
     put(&dir, "starts.jsonl", "{\"feature\": \"449-x\", \"task\": \"T1\"}\nnot json\n{\"feature\": \"450-y\", \"task\": \"T2\"}\n{\"feature\": \"449-x\"}\n");
     assert_eq!(
         started_tasks(&dir.join("starts.jsonl"), "449-x")
@@ -336,7 +336,7 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
 #[test]
 fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
-    let digest = |s: &str| l7r_os::sha1::hex(s.as_bytes())[..12].to_owned();
+    let digest = |s: &str| karo_os::sha1::hex(s.as_bytes())[..12].to_owned();
     let fx = fx("ready-own-hunks");
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     started(&fx, &["T1", "T2"]);
@@ -365,7 +365,7 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
     let log = |lines: &[String]| {
         put(
             &fx.root,
-            ".git/l7r-events/449-x.jsonl",
+            ".git/karo-events/449-x.jsonl",
             &(lines.join("\n") + "\n"),
         );
     };
@@ -407,7 +407,7 @@ fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
     committed(&fx, "src/t2.rs");
     put(
         &fx.root,
-        l7r_records::features::moved::MAP,
+        karo_records::features::moved::MAP,
         "300 T9\t449 T2\t2026-12-17\n",
     );
     let path = format!("{}/src/t2.rs", fx.root.display());
@@ -416,7 +416,7 @@ fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
     );
     put(
         &fx.root,
-        ".git/l7r-events/300-old.jsonl",
+        ".git/karo-events/300-old.jsonl",
         &format!("{line}\n"),
     );
     assert_eq!(land(&fx), Ok(2));

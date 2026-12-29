@@ -5,7 +5,7 @@
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::py_text::repr;
+use karo_text::py_text::repr;
 
 use crate::{re, Error, Result};
 

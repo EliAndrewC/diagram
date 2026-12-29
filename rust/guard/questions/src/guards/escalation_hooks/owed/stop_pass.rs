@@ -2,14 +2,14 @@
 // is the log's and the process reviewer's, never the GM's, so it stands in no message to them; and it is given to one hold, whose
 // lines it is kept with, so it cannot be written ahead of every Stop as the lines `OWED_OK:` and `UNFILED_OK:` were.
 //
-// `l7r-stop-passes.jsonl`, in the clone's common git directory, holds one row a pass: `utc`, `rule`, `why`, and `key`, the hash of the
+// `karo-stop-passes.jsonl`, in the clone's common git directory, holds one row a pass: `utc`, `rule`, `why`, and `key`, the hash of the
 // lines the rule last held over (the escalation state's `<rule>_seen`). A Stop held over other lines asks again.
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::escape::enough;
-use l7r_base::state::field;
-use l7r_hooks::protocol::Reply;
+use karo_base::escape::enough;
+use karo_base::state::field;
+use karo_hooks::protocol::Reply;
 use serde_json::json;
 
 use super::{dir, no, now, ok, record, rows, stamp, write_rows};
@@ -24,7 +24,7 @@ const LONGEST: usize = 100;
 pub(crate) const RULES: [&str; 2] = ["owed", "unfiled"];
 
 fn file(clone: &Path) -> PathBuf {
-    dir(clone).join("l7r-stop-passes.jsonl")
+    dir(clone).join("karo-stop-passes.jsonl")
 }
 
 // The reason the hold of `rule` over the lines hashed `key` was passed with, none where it was not.

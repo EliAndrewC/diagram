@@ -37,13 +37,13 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::guards::builder_confine_hooks::{briefed_tree_of, tree_of};
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::{invoked, POS};
-use l7r_base::state::field;
-use l7r_event_log::guards::event_log_hooks::own_git_dir;
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::make::{invoked, POS};
+use karo_base::state::field;
+use karo_event_log::guards::event_log_hooks::own_git_dir;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::fire;
+use karo_os::session::Session;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -123,7 +123,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     }
     // where neither the tree nor the running build has a stand-in, make runs itself
     // PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
-    let shim = l7r_os::kept_build::script(&tree, SHIM);
+    let shim = karo_os::kept_build::script(&tree, SHIM);
     let Some(shim) = shim.parent().filter(|_| shim.is_file()) else {
         return Vec::new();
     };
@@ -134,13 +134,13 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::Escaped(why) => {
             record("escaped", &why, "last-run-ok");
-            " L7R_LAST_RUN_AGAIN=1"
+            " KARO_LAST_RUN_AGAIN=1"
         }
         Escape::None => "",
     };
     let mut ti = input.clone();
     ti["command"] = Value::from(format!(
-        "export PATH=\"{}:$PATH\" L7R_LAST_RUN={id}{again}; {cmd}",
+        "export PATH=\"{}:$PATH\" KARO_LAST_RUN={id}{again}; {cmd}",
         shim.display()
     ));
     vec![Answer::Rewrite(ti)]
@@ -183,7 +183,7 @@ fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
 static RAN: LazyLock<Option<Regex>> = LazyLock::new(|| {
     let name = "([^\\s\"'`();&|<>=-][^\\s\"'`();&|<>=]*)";
     let pattern = format!("(?:{POS}|`\\s*)(?:bash|sh|source|\\.)\\s+[\"'(]*{name}");
-    l7r_text::regex::build(&pattern).ok()
+    karo_text::regex::build(&pattern).ok()
 });
 
 // The script files found so far, each once, and the directories a name is looked for in: the call's, and each a `cd` names.

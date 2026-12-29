@@ -2,7 +2,7 @@
 // in each and in the window, the OOM kills from the samples' counter and memguard's kill notices - each figure worked by hand below.
 
 use super::{cli, report, Dirs};
-use l7r_check_rounds::checks::arbiter::epoch_iso;
+use karo_check_rounds::checks::arbiter::epoch_iso;
 use std::path::Path;
 
 // Two logs: workspace build A (12 crates, 25 compiled, 10:10:00 to 10:12:00, the lane's tree) in both - counted once; build B
@@ -78,17 +78,25 @@ fn memwatch(dir: &Path) {
             .set_modified(when)
             .unwrap();
     };
-    at("1.txt", "MEMGUARD at 05:15: the Claude containers were stalled at their shared 10.0 GB memory cap, so memguard killed l7r-gate in the diagram container (1.6 GB), which belongs to another Claude session.", "2026-12-01T10:15:00Z");
+    at("1.txt", "MEMGUARD at 05:15: the Claude containers were stalled at their shared 10.0 GB memory cap, so memguard killed karo-gate in the karo container (1.6 GB), which belongs to another Claude session.", "2026-12-01T10:15:00Z");
     at(
         "2.txt",
         "LOW MEMORY WARNING at 05:20: ... Nothing has been killed yet.",
         "2026-12-01T10:20:00Z",
     );
-    at("3.txt", "MEMGUARD at 03:00: ... so memguard killed rustc in the diagram container (1.1 GB), which ...", "2026-12-01T08:00:00Z");
-    at("4.txt", "MEMGUARD at 05:45: ... so memguard killed cargo in the diagram container (2.0 GB), which ...", "2026-12-01T10:45:00Z");
+    at(
+        "3.txt",
+        "MEMGUARD at 03:00: ... so memguard killed rustc in the karo container (1.1 GB), which ...",
+        "2026-12-01T08:00:00Z",
+    );
+    at(
+        "4.txt",
+        "MEMGUARD at 05:45: ... so memguard killed cargo in the karo container (2.0 GB), which ...",
+        "2026-12-01T10:45:00Z",
+    );
     at(
         "1.mine.txt",
-        "MEMGUARD KILLED ONE OF YOUR PROCESSES at 05:15: l7r-gate ... memguard killed x (1 GB)",
+        "MEMGUARD KILLED ONE OF YOUR PROCESSES at 05:15: karo-gate ... memguard killed x (1 GB)",
         "2026-12-01T10:15:00Z",
     );
 }
@@ -96,7 +104,7 @@ fn memwatch(dir: &Path) {
 fn fixture(name: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("470-t73-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let events = dir.join("l7r-events");
+    let events = dir.join("karo-events");
     std::fs::create_dir_all(&events).unwrap();
     std::fs::write(events.join("470-a.jsonl"), LOG_A).unwrap();
     std::fs::write(events.join("471-b.jsonl"), LOG_B).unwrap();
@@ -116,7 +124,7 @@ fn window() -> (f64, f64) {
 fn the_workspace_builds_their_peaks_and_the_kills_are_counted() {
     let dir = fixture("report");
     let dirs = Dirs {
-        events: dir.join("l7r-events"),
+        events: dir.join("karo-events"),
         memwatch: dir.join("memwatch"),
     };
     let out = report(&dirs, window());
@@ -131,8 +139,8 @@ fn the_workspace_builds_their_peaks_and_the_kills_are_counted() {
          peak memory (the samples' shared.used, memguard's reading): 8.00 GiB at 2026-12-01T10:30:30Z, over 6 samples\n\
          OOM kills (the samples' oom_kill counter's rises): 3\n\
          memguard kills (memwatch's notices, by their files' times): 2\n\
-         \x20 2026-12-01T10:15:00Z  l7r-gate in the diagram container (1.6 GB)\n\
-         \x20 2026-12-01T10:45:00Z  cargo in the diagram container (2.0 GB)\n"
+         \x20 2026-12-01T10:15:00Z  karo-gate in the karo container (1.6 GB)\n\
+         \x20 2026-12-01T10:45:00Z  cargo in the karo container (2.0 GB)\n"
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -141,7 +149,7 @@ fn the_workspace_builds_their_peaks_and_the_kills_are_counted() {
 fn an_empty_window_says_so_and_a_missing_memwatch_reads_as_none() {
     let dir = fixture("empty");
     let dirs = Dirs {
-        events: dir.join("l7r-events"),
+        events: dir.join("karo-events"),
         memwatch: dir.join("no-memwatch"),
     };
     let out = report(
@@ -167,7 +175,7 @@ fn the_cli_reads_its_window_and_refuses_a_bad_one() {
     let args = |extra: &[&str]| {
         let mut a: Vec<String> = vec![
             "--events".into(),
-            dir.join("l7r-events").display().to_string(),
+            dir.join("karo-events").display().to_string(),
             "--memwatch".into(),
             dir.join("memwatch").display().to_string(),
         ];

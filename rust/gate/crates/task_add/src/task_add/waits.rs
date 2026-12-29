@@ -1,8 +1,8 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`
-// A WAIT CLAUSE IS ONE THE TOOLS READ. A title whose `(waits: ...)` clause `l7r_records::features::waits` cannot read is refused
+// A WAIT CLAUSE IS ONE THE TOOLS READ. A title whose `(waits: ...)` clause `karo_records::features::waits` cannot read is refused
 // with the forms, nothing written: filed, it would be read as no wait by the queue and the policy, and nobody would be told.
 
-use l7r_records::features::waits::{unread, until, FORMS};
+use karo_records::features::waits::{unread, until, FORMS};
 
 use crate::{reply, Reply};
 
@@ -30,8 +30,8 @@ pub(super) fn read(title: String, performance: bool) -> Result<String, Reply> {
         return no("a PERF=1 task's line waits on no time (451 T102)".to_owned());
     }
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
-    if at as f64 <= l7r_os::iso::now() {
-        let at = l7r_os::iso::utc(at);
+    if at as f64 <= karo_os::iso::now() {
+        let at = karo_os::iso::utc(at);
         return no(format!(
             "its wait until {at} is past, so the task would wait on nothing"
         ));

@@ -1,8 +1,8 @@
 // A held feature's task: the hold read beside the pool, the engine task told from the sure non-engine one, and `HOLD_OK`.
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::ci::fixtures::task_files;
-use l7r_lane::pool_hold;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::task_files;
+use karo_lane::pool_hold;
 
 use super::{engine_modules, holder, is_engine_task, refusal, task_lines};
 use crate::tests::{held_repo, root_of};
@@ -22,7 +22,7 @@ fn hold(tree: &std::path::Path, key: &str, on: &[&str]) {
 
 #[test]
 fn the_engine_s_module_names_are_read_from_the_tree() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = held_repo("modules");
     let tree = root_of(&dir);
     put(&tree, "ledgers/knots.py", "");
@@ -43,7 +43,7 @@ fn the_engine_s_module_names_are_read_from_the_tree() {
 
 #[test]
 fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = held_repo("lines");
     let d = root_of(&dir).join("specs/open/features/9001-x");
     task_files(
@@ -64,7 +64,7 @@ fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
 
 #[test]
 fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = held_repo("engine");
     let tree = root_of(&dir);
     put(&tree, "ledgers/knots.py", "");
@@ -92,7 +92,7 @@ fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
 
 #[test]
 fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = held_repo("hold");
     let tree = root_of(&dir);
     let d = tree.join("specs/open/features/9001-x");

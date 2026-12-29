@@ -164,11 +164,11 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     assert_eq!(counted() - before, 2);
     // another call counting this tree now: this one asks nothing
     let lock = root.join(".git/cascade-lines.lock");
-    let held = l7r_os::tool::flock_within(&lock, 10.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 10.0).unwrap().unwrap();
     cascade_check(&|_| vec![later; 50], &root, later);
     assert_eq!(counted() - before, 2);
     assert!(!root.join(".git/arbiter-owed.json").exists());
-    l7r_os::tool::flock_released(&held);
+    karo_os::tool::flock_released(&held);
     cascade_check(&|_| vec![later; 50], &root, later);
     let owed = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
     assert!(owed.contains("50 check dispatches over 40 changed lines"));

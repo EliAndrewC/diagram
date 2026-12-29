@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A builder's brief opens with its feature number, `449 T271` or `F449.T271`. Only the description of an agent that the
@@ -34,7 +34,7 @@ static TASK_ID: LazyLock<Regex> =
 pub fn builder_brief(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     let description = dispatched(dir, id)?;
     let prompt = prompt_text(&dir.join(format!("agent-{id}.jsonl")));
-    if let Some(marker) = l7r_lane_facts::builder_brief::parse(&prompt) {
+    if let Some(marker) = karo_lane_facts::builder_brief::parse(&prompt) {
         let tasks = task_ids(&marker.task);
         if !tasks.is_empty() {
             return Some((marker.feature, tasks));
@@ -60,7 +60,7 @@ static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 #[must_use]
 pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
     let index = std::fs::read_to_string(
-        l7r_text::layout::common_git_dir(root).join("page-sessions/index.txt"),
+        karo_text::layout::common_git_dir(root).join("page-sessions/index.txt"),
     )
     .ok()?;
     index.lines().rev().find_map(|l| {
@@ -77,7 +77,7 @@ pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
 #[must_use]
 pub fn page_session_brief(root: &Path, sid: &str) -> Option<(String, String)> {
     let brief = page_session_listed(root, sid)?;
-    let feature = l7r_records::features::spec_dir::feature_in(&brief.to_string_lossy())?
+    let feature = karo_records::features::spec_dir::feature_in(&brief.to_string_lossy())?
         .0
         .to_owned();
     let first = std::fs::read_to_string(&brief).unwrap_or_default();
@@ -168,7 +168,7 @@ pub fn task_ids(text: &str) -> Vec<String> {
 // An agent's prompt, the text of the first record of its own transcript; "" where it has none.
 #[must_use]
 pub fn prompt_text(transcript: &Path) -> String {
-    l7r_lane_facts::builder_brief::live::prompt(transcript)
+    karo_lane_facts::builder_brief::live::prompt(transcript)
 }
 
 #[cfg(test)]

@@ -1,11 +1,11 @@
 # `plan_procedure`: the verbs of a procedure task's close-out
 
 A crate of its own because it changes more often than `plan`, on which it builds; only `land_hand_in`, `task_brief` and the program
-`l7r-gate-rest` build on it. What judges a task by the row written here is `plan`'s `procedure.rs`. In `src/`:
+`karo-gate-rest` build on it. What judges a task by the row written here is `plan`'s `procedure.rs`. In `src/`:
 
 | open | for |
 |---|---|
-| `procedure.rs` | `l7r-gate plan <verb>`: these four verbs, every other handed to `plan::cli` |
+| `procedure.rs` | `karo-gate plan <verb>`: these four verbs, every other handed to `plan::cli` |
 | `procedure/close.rs` | `make procedure-close`: the evidence checked, the row written; `RULED=`, an arbiter's waiver; the hand-in's ask of the scope |
 | `procedure/close/scope.rs` | which changes the close-out admits, and which commits are the task's |
 | `procedure/close/held.rs` | the close-out's own uncommitted work, asked its scope before the row is written |

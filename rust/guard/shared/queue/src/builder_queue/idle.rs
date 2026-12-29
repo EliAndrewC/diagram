@@ -25,7 +25,7 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
         clone,
         builders,
         skip,
-        &l7r_lane::lane_wake::Reading::new(common_of(clone)),
+        &karo_lane::lane_wake::Reading::new(common_of(clone)),
     )
 }
 
@@ -36,7 +36,7 @@ pub fn idle_past_in(
     clone: &Path,
     builders: usize,
     skip: &str,
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
 ) -> Verdict {
     idle_walk_in(clone, builders, skip, read, |_| None::<String>).verdict
 }
@@ -62,10 +62,10 @@ pub fn idle_walk_in<R>(
     clone: &Path,
     builders: usize,
     skip: &str,
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
     refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
-    let lights = l7r_lane::tiers::lights_at(clone);
+    let lights = karo_lane::tiers::lights_at(clone);
     walk_as(clone, (builders, lights, skip), read, false, refused)
 }
 
@@ -75,7 +75,7 @@ pub fn idle_walk_in<R>(
 pub fn runner_walk_in<R>(
     clone: &Path,
     (builders, lights): (usize, usize),
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
     refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
     walk_as(clone, (builders, lights, ""), read, true, refused)
@@ -86,14 +86,14 @@ pub fn runner_walk_in<R>(
 fn walk_as<R>(
     clone: &Path,
     (builders, lights, skip): (usize, usize, &str),
-    read: &l7r_lane::lane_wake::Reading,
+    read: &karo_lane::lane_wake::Reading,
     runner: bool,
     mut refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
     // one memo for the whole walk, so the ranking's reads (its Makefiles) serve the walk's own `known_here` too
     let _memo = super::memo::Scope::begin();
     let common = common_of(clone);
-    let trees = l7r_text::builder_pool::read(&common);
+    let trees = karo_text::builder_pool::read(&common);
     // the two sets of builders are asked apart - a Rust tree free (and the count not reached), a light builder's place
     let free = trees
         .iter()
@@ -208,9 +208,9 @@ fn placed<'a>(
 fn light_tree(
     light: Option<PathBuf>,
     common: &Path,
-    trees: &[l7r_text::builder_pool::Tree],
+    trees: &[karo_text::builder_pool::Tree],
 ) -> PathBuf {
-    light.unwrap_or_else(|| light::fresh(&l7r_text::layout::Layout::from_common(common), trees))
+    light.unwrap_or_else(|| light::fresh(&karo_text::layout::Layout::from_common(common), trees))
 }
 
 // The ranked `work` less each piece whose name the `SCHED_OK` reason `skip` names ([`named`]). Out of the generic walk for the
@@ -231,8 +231,8 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
 // (`builder_tree.rs`'s `over_cap`). A pool that never made a Rust tree has no room: no builder of its clone is the pool's.
 #[must_use]
 pub fn fix_room(
-    read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_text::builder_pool::Tree],
+    read: &karo_lane::lane_wake::Reading,
+    trees: &[karo_text::builder_pool::Tree],
     builders: usize,
 ) -> bool {
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
@@ -255,8 +255,8 @@ pub fn fix_room(
 // it no leaving-out could, and the runners' repairs are the Stop's slowest read.
 #[must_use]
 pub fn held_at(
-    read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_text::builder_pool::Tree],
+    read: &karo_lane::lane_wake::Reading,
+    trees: &[karo_text::builder_pool::Tree],
     builders: usize,
 ) -> Option<usize> {
     // the light builders' trees are no place of the Rust count's
@@ -278,17 +278,17 @@ pub fn held_at(
 // How many of the builders' trees of `trees` are at work: the held ones that [`held_at`] counts, their number whatever the count is.
 #[must_use]
 pub fn at_work(
-    read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_text::builder_pool::Tree],
+    read: &karo_lane::lane_wake::Reading,
+    trees: &[karo_text::builder_pool::Tree],
 ) -> usize {
     held_at(read, trees, 0).unwrap_or(0)
 }
 
 // How many of `trees` are held idle (`handout::idle`), the repairs' and fix-ups' own `theirs` left out: each tree is passed over once.
 fn held_idle(
-    read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_text::builder_pool::Tree],
-    theirs: &[&l7r_text::builder_pool::Tree],
+    read: &karo_lane::lane_wake::Reading,
+    trees: &[karo_text::builder_pool::Tree],
+    theirs: &[&karo_text::builder_pool::Tree],
 ) -> usize {
     crate::handout::idle::held_idle_in(read.common(), Path::new(crate::handout::idle::PROC), trees)
         .into_iter()
@@ -298,9 +298,9 @@ fn held_idle(
 
 // How many more of `trees` are held for work outside the designated set with no builder in them ([`crate::handout::idle::outside`]).
 fn outside_in(
-    read: &l7r_lane::lane_wake::Reading,
-    trees: &[l7r_text::builder_pool::Tree],
-    theirs: &[&l7r_text::builder_pool::Tree],
+    read: &karo_lane::lane_wake::Reading,
+    trees: &[karo_text::builder_pool::Tree],
+    theirs: &[&karo_text::builder_pool::Tree],
 ) -> usize {
     use crate::handout::idle::{held_idle_in, outside, PROC};
     let left = outside::trees(read.common(), Path::new(PROC));
@@ -308,7 +308,7 @@ fn outside_in(
         return 0;
     }
     let idle = held_idle_in(read.common(), Path::new(PROC), trees);
-    let counted = |t: &&l7r_text::builder_pool::Tree| {
+    let counted = |t: &&karo_text::builder_pool::Tree| {
         left.contains(&t.tree) && !theirs.contains(t) && !idle.iter().any(|(i, _)| i == t)
     };
     trees.iter().filter(counted).count()

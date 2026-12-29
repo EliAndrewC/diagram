@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane_facts::launched;
+use karo_lane_facts::launched;
 use serde_json::Value;
 
 use super::super::super::events::ts;
@@ -221,7 +221,7 @@ fn render(
     (out, None)
 }
 
-// `l7r-gate measure token-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
+// `karo-gate measure token-spend [--root <tree>] --since <utc> [--until <utc>]`, the home directory `home`.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64, home: &Path) -> Reply {

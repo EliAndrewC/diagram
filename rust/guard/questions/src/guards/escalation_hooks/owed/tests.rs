@@ -8,9 +8,9 @@ use super::reads::Reads;
 use super::{cli, hold_minutes, list, now, rulings_since};
 use crate::guards::escalation_hooks::run_cli;
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
-    l7r_os::log::quiet();
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
+fn world(tag: &str) -> karo_os::tempdir::Held<PathBuf> {
+    karo_os::log::quiet();
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
@@ -26,8 +26,8 @@ fn run(words: &[&str]) -> (String, String, i32) {
 fn the_clock_and_the_knob_have_their_seams() {
     assert!(now() > 1_700_000_000);
     assert_eq!(hold_minutes(), 60);
-    l7r_text::env::set("L7R_OWED_NOW", "86400");
-    l7r_text::env::set("L7R_OWED_HOLD_MINUTES", "5");
+    karo_text::env::set("KARO_OWED_NOW", "86400");
+    karo_text::env::set("KARO_OWED_HOLD_MINUTES", "5");
     assert_eq!((now(), hold_minutes()), (86400, 5));
 }
 
@@ -36,14 +36,14 @@ fn the_clock_and_the_knob_have_their_seams() {
 fn the_list_s_commands() {
     let d = world("list");
     let at = d.to_string_lossy().into_owned();
-    l7r_text::env::set("L7R_OWED_NOW", "86400");
+    karo_text::env::set("KARO_OWED_NOW", "86400");
     assert_eq!(run(&["owed", &at]).0, "nothing is owed\n");
     let (_, err, code) = run(&["owe", &at, "file it", " "]);
     assert_eq!((err.as_str(), code), ("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded\n", 2));
     assert_eq!(run(&["owe", &at, "", "later"]).2, 2);
     assert_eq!(run(&["owe", &at, "file it", "the landing"]).2, 0);
     assert_eq!(run(&["owe", &at, "tag T117", "r9 lands"]).2, 0);
-    let text = std::fs::read_to_string(d.join(".git/l7r-owed.jsonl")).unwrap();
+    let text = std::fs::read_to_string(d.join(".git/karo-owed.jsonl")).unwrap();
     let first: Value = serde_json::from_str(text.lines().next().unwrap()).unwrap();
     assert_eq!(
         first,
@@ -76,7 +76,7 @@ fn the_list_s_commands() {
     );
     // the list cannot be written: said, never silent
     let e = world("unwritable");
-    std::fs::create_dir_all(e.join(".git/l7r-owed.jsonl.tmp")).unwrap();
+    std::fs::create_dir_all(e.join(".git/karo-owed.jsonl.tmp")).unwrap();
     let (_, err, code) = run(&["owe", &e.to_string_lossy(), "file it", "later"]);
     assert_eq!(
         (err.as_str(), code),
@@ -97,7 +97,7 @@ fn the_list_s_commands() {
 fn a_command_given_no_note_is_logged_under_a_rule_all_the_same() {
     let d = world("no-note");
     let at = d.to_string_lossy().into_owned();
-    let rows = l7r_os::testkit::logged(|| {
+    let rows = karo_os::testkit::logged(|| {
         run(&["owe", &at, "file it", "the landing"]);
         run(&["owed-done", &at, "1"]);
         run(&["promise-ruled", &at, "NOT-ENFORCED", "read less"]);
@@ -117,7 +117,7 @@ fn a_command_given_no_note_is_logged_under_a_rule_all_the_same() {
 fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
     let d = world("ruled");
     let at = d.to_string_lossy().into_owned();
-    l7r_text::env::set("L7R_OWED_NOW", "86400");
+    karo_text::env::set("KARO_OWED_NOW", "86400");
     let (_, err, code) = run(&["promise-ruled", &at, "MAYBE", "check hourly", "x"]);
     assert_eq!((err.as_str(), code), ("make promise-ruled: RULING= is one of ALREADY-ENFORCED, EXTEND, FILE, NOT-ENFORCED and PROMISE=\"<its words>\" is required\n", 2));
     assert_eq!(run(&["promise-ruled", &at, "FILE", " ", "T150"]).2, 2);
@@ -218,10 +218,10 @@ fn the_replay_counts_a_day_s_final_messages() {
 fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let d = world("file-tags");
     let at = d.to_string_lossy().into_owned();
-    l7r_text::env::set("L7R_OWED_NOW", "86400");
+    karo_text::env::set("KARO_OWED_NOW", "86400");
     let dir = d.join("specs/open/features/461-landing-lane");
     let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
-    l7r_os::testkit::tasks::put(&dir, tasks);
+    karo_os::testkit::tasks::put(&dir, tasks);
     let task = |id: &str| std::fs::read_to_string(dir.join(format!("tasks/F461.{id}.md"))).unwrap();
     let (out, _, code) = run(&[
         "promise-ruled",
@@ -234,7 +234,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks/F461.T89.md"), "{out}");
     let now = task("T89");
     assert!(now.contains("\nbugfix: yes\n"), "{now}");
-    assert!(l7r_queue::builder_queue::policy::bugfix(
+    assert!(karo_queue::builder_queue::policy::bugfix(
         "[bugfix] restart with lane-stop"
     ));
     // already in a class: nothing written, said so
@@ -256,7 +256,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         assert!(err.contains(&line), "{err}");
     }
     // a title, or a bare id: refused with the filing and the re-run
-    l7r_text::env::set("SPECIFY_FEATURE", "461-landing-lane");
+    karo_text::env::set("SPECIFY_FEATURE", "461-landing-lane");
     let (_, err, code) = run(&[
         "promise-ruled",
         &at,
@@ -275,7 +275,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     // nothing refused was recorded
     assert_eq!(rulings_since(&d, "").len(), 4);
     // the tag is filed onto staging; a task's file that cannot be written is refused, nothing recorded
-    l7r_os::testkit::tasks::add(&dir, "- [ ] T94 at staged\n- [ ] T95 unwritable\n");
+    karo_os::testkit::tasks::add(&dir, "- [ ] T94 at staged\n- [ ] T95 unwritable\n");
     let shut = dir.join("tasks/F461.T95.md");
     let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T94"]);
     assert_eq!(code, 0);
@@ -301,7 +301,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
 #[test]
 fn a_date_is_the_gm_s_and_a_session_with_no_transcript_runs_nothing() {
     use super::{due, running};
-    use l7r_os::iso::gm_utc_offset_hours;
+    use karo_os::iso::gm_utc_offset_hours;
     let day = json!({"when": "1970-01-02"});
     assert_eq!(gm_utc_offset_hours(), -5);
     // 04:00Z is the 1st by the GM's clock, 05:00Z his midnight; a time is UTC
@@ -309,7 +309,7 @@ fn a_date_is_the_gm_s_and_a_session_with_no_transcript_runs_nothing() {
     assert!(due(&day, 86_400 + 5 * 3600));
     let timed = json!({"when": "1970-01-02T00:30"});
     assert!(due(&timed, 86_400 + 1800) && !due(&timed, 86_400 + 1799));
-    l7r_text::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
+    karo_text::env::set("KARO_OWED_UTC_OFFSET_HOURS", "0");
     assert!(due(&day, 86_400));
     assert!(running("").is_empty() && running("/nonexistent/t.jsonl").is_empty());
 }
@@ -322,7 +322,7 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
     let d = world("in-hand");
     let row = |note: &str| json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": "1970-01-01T00:00", "state": "open", "reminded": 0});
     std::fs::write(
-        d.join(".git/l7r-owed.jsonl"),
+        d.join(".git/karo-owed.jsonl"),
         format!("{}\n{}\n", row("measured"), row("unheld")),
     )
     .unwrap();
@@ -347,11 +347,11 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
 #[test]
 fn a_prompt_names_the_owed_arbiter_triggers() {
     use crate::guards::escalation_hooks::judge;
-    use l7r_hooks::protocol::{Answer, Event};
-    use l7r_os::session::Session;
+    use karo_hooks::protocol::{Answer, Event};
+    use karo_os::session::Session;
     let d = world("arbiter");
-    l7r_text::env::set(super::reads::HOW, "now");
-    l7r_text::env::set("L7R_OWED_NOW", "1000000");
+    karo_text::env::set(super::reads::HOW, "now");
+    karo_text::env::set("KARO_OWED_NOW", "1000000");
     let prompt = |agent: &str| {
         let e = Event {
             name: "UserPromptSubmit".to_owned(),
@@ -381,7 +381,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     // one, and a row with no clock, said once with no age
     let one = json!({"ask:a-b": {"kind": "ask"}});
     std::fs::write(d.join(".git/arbiter-owed.json"), one.to_string()).unwrap();
-    std::fs::write(d.join(".git/l7r-owed.jsonl"), "").unwrap();
+    std::fs::write(d.join(".git/karo-owed.jsonl"), "").unwrap();
     assert_eq!(prompt(""), [Answer::Print(format!("{rule}ask:a-b"))]);
     // two rows of one clock are named in their triggers' order
     let tied = json!({
@@ -401,7 +401,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
 #[test]
 fn the_owed_triggers_are_said_once_until_one_is_added_or_ruled() {
     let d = world("arbiter-once");
-    let session = |id: &str| l7r_base::once::file(&d.join(".git"), &json!({"session_id": id}));
+    let session = |id: &str| karo_base::once::file(&d.join(".git"), &json!({"session_id": id}));
     let owe = |names: &[&str]| {
         let rows: serde_json::Map<String, serde_json::Value> = names
             .iter()
@@ -411,7 +411,7 @@ fn the_owed_triggers_are_said_once_until_one_is_added_or_ruled() {
         std::fs::write(d.join(".git/arbiter-owed.json"), text).unwrap();
     };
     let told = |id: &str, now: &str| {
-        l7r_text::env::set("L7R_OWED_NOW", now);
+        karo_text::env::set("KARO_OWED_NOW", now);
         super::arbiter(&d, &Reads::made(&d, ""), session(id).as_deref()).is_some()
     };
     owe(&["ask:a", "ask:b", "ask:c", "ask:d"]);
@@ -436,7 +436,7 @@ fn the_owed_triggers_are_said_once_until_one_is_added_or_ruled() {
 #[test]
 fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     use super::arbiter;
-    use l7r_text::builder_pool::{write, Tree};
+    use karo_text::builder_pool::{write, Tree};
     let d = world("arbiter-held");
     let common = d.join(".git");
     let pool = |feature: &str, tasks: &[&str]| {
@@ -484,7 +484,7 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     let d = world("soft-cap");
     let row = |note: &str| json!({"utc": "1970-01-01T00:00:00Z", "at": 0, "note": note, "when": "1970-01-01T00:00", "state": "open", "reminded": 0});
     std::fs::write(
-        d.join(".git/l7r-owed.jsonl"),
+        d.join(".git/karo-owed.jsonl"),
         format!("{}\n{}\n", row("first"), row("second")),
     )
     .unwrap();
@@ -493,11 +493,11 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     // the cap in force at the figure the pause was made at, so it stands
     let at = json!({"acct": {"cap": 60}}).to_string();
     std::fs::write(caps.join("caps.json"), at).unwrap();
-    l7r_text::env::set("USAGE_CAP_DIR", &caps);
-    let pause = |utc: &str| l7r_lane::pool_hold::Pause {
+    karo_text::env::set("USAGE_CAP_DIR", &caps);
+    let pause = |utc: &str| karo_lane::pool_hold::Pause {
         reason: "the weekly soft cap (60%) is reached".to_owned(),
         utc: utc.to_owned(),
-        soft_cap: Some(l7r_base::soft_cap::SoftCap {
+        soft_cap: Some(karo_base::soft_cap::SoftCap {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,
@@ -505,7 +505,7 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
         }),
     };
     let common = d.join(".git");
-    l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-20T16:48:00Z")).unwrap();
+    karo_lane::pool_hold::pause_as(&common, &pause("2026-12-20T16:48:00Z")).unwrap();
     let first = note(&d, &Reads::made(&d, ""), false).unwrap_or_default();
     let both = first.contains("#1 first") && first.contains("#2 second");
     assert!(both, "{first}");
@@ -515,19 +515,19 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     );
     assert!(remind(&d, 86_400 * 30, "", &Reads::made(&d, "")).is_empty());
     // the pause lifted, both are named again
-    l7r_lane::pool_hold::resume(&common).unwrap();
+    karo_lane::pool_hold::resume(&common).unwrap();
     assert_eq!(remind(&d, 86_400 * 30, "", &Reads::made(&d, "")).len(), 2);
     assert!(note(&d, &Reads::made(&d, ""), false)
         .unwrap_or_default()
         .contains("#1 first"));
     // a new pause: named once more, at the Stop this time, and then not at the prompt
-    l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
+    karo_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
     assert_eq!(remind(&d, 86_400 * 60, "", &Reads::made(&d, "")).len(), 2);
     assert!(remind(&d, 86_400 * 90, "", &Reads::made(&d, "")).is_empty());
     assert!(!note(&d, &Reads::made(&d, ""), false)
         .unwrap_or_default()
         .contains("#1"));
-    l7r_text::env::unset("USAGE_CAP_DIR");
+    karo_text::env::unset("USAGE_CAP_DIR");
 }
 
 // A FILE ruling on a task that is a file of its own tags its header; a finished one is no open task, and one that cannot be read or is
@@ -575,12 +575,12 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
     let d = world("arbiter-closed");
     let git = |args: &[&str]| {
         let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
-        let said = l7r_os::tool::ask(&d, "git", &[&who[..], args].concat(), "");
+        let said = karo_os::tool::ask(&d, "git", &[&who[..], args].concat(), "");
         assert!(said.ok(), "{}", said.err);
     };
     let dir = d.join("specs/open/features/500-next");
     std::fs::create_dir_all(&dir).unwrap();
-    l7r_os::testkit::tasks::put(&dir, "- [x] T1 a\n- [ ] T2 b\n");
+    karo_os::testkit::tasks::put(&dir, "- [x] T1 a\n- [ ] T2 b\n");
     git(&["init", "-q"]);
     git(&["add", "specs"]);
     git(&["-c", "commit.gpgsign=false", "commit", "-qm", "c"]);

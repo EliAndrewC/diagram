@@ -75,7 +75,7 @@ pub(super) fn named(changed: &[String]) -> Vec<String> {
 }
 
 // The guard's own module `entries` (repository paths, files or directories) read one of the `names` modules by a path through the
-// shared crates: `crate::m` (a guard of a shared crate), `l7r_<piece>::m`, or a `{...}` group naming it. Every shared crate must be
+// shared crates: `crate::m` (a guard of a shared crate), `karo_<piece>::m`, or a `{...}` group naming it. Every shared crate must be
 // named here: a reader through a crate left out selects none of its suites, and nothing says so.
 #[must_use]
 pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool {
@@ -92,7 +92,7 @@ pub(super) fn read_by(root: &Path, entries: &[String], names: &[String]) -> bool
         .collect();
     let alt = alt.join("|");
     let pattern = format!(
-        r"\b(?:crate|l7r_(?:text|os|base|records|tree_walk|check_rounds|hooks|lane|lane_facts|paths|queue|event_log|set_down))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
+        r"\b(?:crate|karo_(?:text|os|base|records|tree_walk|check_rounds|hooks|lane|lane_facts|paths|queue|event_log|set_down))::(?:\{{[^}}]*\b(?:{alt})\b|(?:{alt})\b)"
     );
-    l7r_text::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
+    karo_text::regex::build(&pattern).is_ok_and(|re| re.is_match(&text).unwrap_or(false))
 }

@@ -71,27 +71,27 @@
     },
     "check-run-plausible": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/run_plausible.rs (`l7r-gate check run-plausible`) - a refusing check; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/run_plausible.rs (`karo-gate check run-plausible`) - a refusing check; each run recorded passed or refused"
     },
     "check-builder-steps": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/builder_steps.rs (`l7r-gate check builder-steps`, make builder-steps, asked where staging is promoted to develop) - a refusing check of the steps every builder pays for; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/builder_steps.rs (`karo-gate check builder-steps`, make builder-steps, asked where staging is promoted to develop) - a refusing check of the steps every builder pays for; each run recorded passed or refused"
     },
     "check-comment-form": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/comment_form.rs (`l7r-gate check comment-form`, a step of make static, and make comment-form-fix) - a refusing check: a `///` or `//!` in a Rust file under rust/; --all rewrites each to `//`, --fix those the delta adds; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/comment_form.rs (`karo-gate check comment-form`, a step of make static, and make comment-form-fix) - a refusing check: a `///` or `//!` in a Rust file under rust/; --all rewrites each to `//`, --fix those the delta adds; each run recorded passed or refused"
     },
     "check-pipe-race": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/pipe_race.rs (`l7r-gate check pipe-race`, a step of make hooks-test) - a refusing check: a shell file under tests/ or scripts/ that pipes into an early-exit grep; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/pipe_race.rs (`karo-gate check pipe-race`, a step of make hooks-test) - a refusing check: a shell file under tests/ or scripts/ that pipes into an early-exit grep; each run recorded passed or refused"
     },
     "check-decision-quiz": {
       "kind": "check",
-      "what": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs (`l7r-gate check decision-quiz`, make decision-quiz) - takes a process decision's quiz as far as it goes before an agent's work is wanted; each run recorded passed or refused"
+      "what": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs (`karo-gate check decision-quiz`, make decision-quiz) - takes a process decision's quiz as far as it goes before an agent's work is wanted; each run recorded passed or refused"
     },
     "check-process-self-assessment": {
       "kind": "check",
-      "what": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs (`l7r-gate check process-self-assessment`, make self-assessment-check) - a refusing check of a self-assessment checklist's form and a filled copy's completeness; each run recorded passed or refused"
+      "what": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs (`karo-gate check process-self-assessment`, make self-assessment-check) - a refusing check of a self-assessment checklist's form and a filled copy's completeness; each run recorded passed or refused"
     },
     "check-spec-paths": {
       "kind": "check",
@@ -103,43 +103,43 @@
     },
     "check-audit-register": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/audit_register.rs (`l7r-gate check audit-register`, a step of make static and the push, and make audits' lister, 451 T259) - a refusing check: a guard module, threshold constant, gate-chain make target, landing step (push check, land phase, landing gate, landing refusal by count) or agent file the delta adds with no entry under docs/process/audits/, or a malformed entry; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/audit_register.rs (`karo-gate check audit-register`, a step of make static and the push, and make audits' lister, 451 T259) - a refusing check: a guard module, threshold constant, gate-chain make target, landing step (push check, land phase, landing gate, landing refusal by count) or agent file the delta adds with no entry under docs/process/audits/, or a malformed entry; each run recorded passed or refused"
     },
     "check-coverage-marks": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/coverage_marks.rs (`l7r-gate check coverage-marks`, a step of make static, 500 T69) - a refusing check: a cfg naming coverage that keeps code that is no test out of the coverage build; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/coverage_marks.rs (`karo-gate check coverage-marks`, a step of make static, 500 T69) - a refusing check: a cfg naming coverage that keeps code that is no test out of the coverage build; each run recorded passed or refused"
     },
     "check-guard-deps": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/guard_deps.rs (`l7r-gate check guard-deps`, a step of make static, 451 T66) - a refusing check: a Cargo.toml under rust/ naming l7r_guard as a dependency; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/guard_deps.rs (`karo-gate check guard-deps`, a step of make static, 451 T66) - a refusing check: a Cargo.toml under rust/ naming karo_guard as a dependency; each run recorded passed or refused"
     },
     "check-feature-sets": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs (`l7r-gate check feature-sets --delta`, a step of make builder-checks where a Cargo.toml under rust/ changed, S1648) - a refusing check: a library the change gives a second feature set in the test builds; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs (`karo-gate check feature-sets --delta`, a step of make builder-checks where a Cargo.toml under rust/ changed, S1648) - a refusing check: a library the change gives a second feature set in the test builds; each run recorded passed or refused"
     },
     "check-make-lists": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/make_lists.rs (`l7r-gate check make-lists --delta`, a step of make builder-checks where a make file under scripts/make/ or a file of the gate's verbs changed, S862) - a refusing check: a target or a gate command the change adds to a make file with no line in the list it belongs to, or a verb of the gate it moves that stands on neither list of verbs or on both, or that the launcher does not hand to its program; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/make_lists.rs (`karo-gate check make-lists --delta`, a step of make builder-checks where a make file under scripts/make/ or a file of the gate's verbs changed, S862) - a refusing check: a target or a gate command the change adds to a make file with no line in the list it belongs to, or a verb of the gate it moves that stands on neither list of verbs or on both, or that the launcher does not hand to its program; each run recorded passed or refused"
     },
     "check-split-ties": {
       "kind": "check",
-      "what": "rust/gate/crates/split/src/added.rs (`l7r-gate check split-ties --delta`, a step of make builder-checks where a file of code changed, F532) - a refusing check: a tie the change adds from the factory's code to the project it works on, or a new code file on no side; each run recorded passed or refused"
+      "what": "rust/gate/crates/split/src/added.rs (`karo-gate check split-ties --delta`, a step of make builder-checks where a file of code changed, F532) - a refusing check: a tie the change adds from the factory's code to the project it works on, or a new code file on no side; each run recorded passed or refused"
     },
     "check-tree-scans": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/tree_scans.rs (`l7r-gate check tree-scans`, a step of make static, 491 T30) - a refusing check: every rule about the repository that only a read of the whole of it can ask, its scans side by side; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/tree_scans.rs (`karo-gate check tree-scans`, a step of make static, 491 T30) - a refusing check: every rule about the repository that only a read of the whole of it can ask, its scans side by side; each run recorded passed or refused"
     },
     "close_check": {
       "kind": "check",
-      "what": "rust/gate/crates/cohort/src/close_check.rs (`l7r-gate close-check`) - a refusing check; each run recorded passed or refused"
+      "what": "rust/gate/crates/cohort/src/close_check.rs (`karo-gate close-check`) - a refusing check; each run recorded passed or refused"
     },
     "cohort_gate": {
       "kind": "check",
-      "what": "rust/maps/landing/src/cohort.rs (`l7r-gate cohort check`) - a refusing check; each run recorded passed or refused"
+      "what": "rust/maps/landing/src/cohort.rs (`karo-gate cohort check`) - a refusing check; each run recorded passed or refused"
     },
     "gate-stamp": {
       "kind": "check",
-      "what": "l7r-gate stamp (rust/gate/crates/tree/src/stamp.rs) - a refusing check; each run recorded passed or refused"
+      "what": "karo-gate stamp (rust/gate/crates/tree/src/stamp.rs) - a refusing check; each run recorded passed or refused"
     },
     "idle-tests": {
       "kind": "target",
@@ -155,11 +155,11 @@
     },
     "ledger-owed-write": {
       "kind": "step",
-      "what": "l7r-gate reviews ledger-owed - review ledger rows written for check passes that had none"
+      "what": "karo-gate reviews ledger-owed - review ledger rows written for check passes that had none"
     },
     "memo_check": {
       "kind": "check",
-      "what": "l7r-gate record check record|glossary|<name> --inputs ... -- <command> (memo_check.py, ported by feature 449 T148) - a refusing check; each run recorded passed or refused"
+      "what": "karo-gate record check record|glossary|<name> --inputs ... -- <command> (memo_check.py, ported by feature 449 T148) - a refusing check; each run recorded passed or refused"
     },
     "static-run": {
       "kind": "check",
@@ -171,7 +171,7 @@
     },
     "preflight": {
       "kind": "check",
-      "what": "rust/gate/crates/measure/src/preflight.rs (`l7r-gate preflight`) - a refusing check; each run recorded passed or refused"
+      "what": "rust/gate/crates/measure/src/preflight.rs (`karo-gate preflight`) - a refusing check; each run recorded passed or refused"
     },
     "spec-lint": {
       "kind": "check",
@@ -183,35 +183,35 @@
     },
     "open-features": {
       "kind": "check",
-      "what": "rust/gate/crates/cohort/src/open_features.rs (`l7r-gate open-features`) - CHECK=1 refuses a push whose features lack an **Affects**: line; each run recorded passed or refused"
+      "what": "rust/gate/crates/cohort/src/open_features.rs (`karo-gate open-features`) - CHECK=1 refuses a push whose features lack an **Affects**: line; each run recorded passed or refused"
     },
     "ratchet": {
       "kind": "check",
-      "what": "rust/gate/crates/tree/src/measure/ratchet.rs (`l7r-gate measure ratchet`) - refuses a gate timing past its ratcheted ceiling; each run recorded passed or refused"
+      "what": "rust/gate/crates/tree/src/measure/ratchet.rs (`karo-gate measure ratchet`) - refuses a gate timing past its ratcheted ceiling; each run recorded passed or refused"
     },
     "check-tool-signals": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/tool_signals.rs (`l7r-gate check tool-signals`) - make hooks-test refuses a tool that records none of its runs, and a registry out of step with the calls; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/tool_signals.rs (`karo-gate check tool-signals`) - make hooks-test refuses a tool that records none of its runs, and a registry out of step with the calls; each run recorded passed or refused"
     },
     "land": {
       "kind": "check",
-      "what": "rust/gate/crates/land_run/src/lib.rs (`l7r-gate land`) - make land / make land-batch: refuses a landing with every cheap refusal named together, else runs what it owes and pushes (ticking nothing since 486 T07); each run recorded passed or refused"
+      "what": "rust/gate/crates/land_run/src/lib.rs (`karo-gate land`) - make land / make land-batch: refuses a landing with every cheap refusal named together, else runs what it owes and pushes (ticking nothing since 486 T07); each run recorded passed or refused"
     },
     "rust_checks": {
       "kind": "check",
-      "what": "rust/gate/crates/cohort/src/rustc.rs (`l7r-gate rust`) - the Rust phases' clippy (all, pedantic, the function cap, reasons on every exception) and rustfmt, in make static and make format (feature 444 T17, FR-011); no crate under rust/ is no work; each run recorded passed or refused"
+      "what": "rust/gate/crates/cohort/src/rustc.rs (`karo-gate rust`) - the Rust phases' clippy (all, pedantic, the function cap, reasons on every exception) and rustfmt, in make static and make format (feature 444 T17, FR-011); no crate under rust/ is no work; each run recorded passed or refused"
     },
     "phase_sources": {
       "kind": "check",
-      "what": "`l7r-gate phase-read`, the program of that name in .settings/project/tasks.toml (feature 449 T131) - make phase-read: one of a started phase task's held old-code files let through the phase-source guard for ten minutes, the reason logged (feature 444, the GM 2026-10-30); each run recorded passed or refused"
+      "what": "`karo-gate phase-read`, the program of that name in .settings/project/tasks.toml (feature 449 T131) - make phase-read: one of a started phase task's held old-code files let through the phase-source guard for ten minutes, the reason logged (feature 444, the GM 2026-10-30); each run recorded passed or refused"
     },
     "push_gates": {
       "kind": "check",
-      "what": "rust/gate/crates/cohort/src/push.rs (`l7r-gate push-gate`) - whether a push gate may skip a delta: nothing it judges, or a pass stored for the same committed content (the claims, record and cohort gates; feature 430 T04); each run recorded skipped (0) or judged (1)"
+      "what": "rust/gate/crates/cohort/src/push.rs (`karo-gate push-gate`) - whether a push gate may skip a delta: nothing it judges, or a pass stored for the same committed content (the claims, record and cohort gates; feature 430 T04); each run recorded skipped (0) or judged (1)"
     },
     "conflict-markers": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/conflict.rs (`l7r-gate check conflict`) - a merge conflict committed; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/conflict.rs (`karo-gate check conflict`) - a merge conflict committed; each run recorded passed or refused"
     }
   }
 }

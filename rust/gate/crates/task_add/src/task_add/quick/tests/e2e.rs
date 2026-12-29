@@ -11,9 +11,9 @@ use crate::task_add::tests::quick_repo;
 fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     let (_dir, root) = quick_repo("task-add-quick-timed");
     real_quick();
-    l7r_gate_core::ci::fixtures::put(&root, "early.sh", "exit 0\n");
-    let checks = "\t@sh early.sh\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@touch unread # building-maps building-programs --check\n";
-    l7r_gate_core::ci::fixtures::put(
+    karo_gate_core::ci::fixtures::put(&root, "early.sh", "exit 0\n");
+    let checks = "\t@sh early.sh\n\t@touch ruffed # python3 -m ruff check karo/\n\t@touch unread # building-maps building-programs --check\n";
+    karo_gate_core::ci::fixtures::put(
         &root,
         "Makefile",
         &format!("TIMED = t0=0; $(3); rc=$$?; touch phased; exit $$rc\nquick:\n\t@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)\n\t$(if $(FROM_PREFLIGHT),,@touch judged)\n_quick:\n{checks}\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n"),
@@ -21,7 +21,7 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     let lines = lines(&root).unwrap();
     assert_eq!(
         lines,
-        ["sh early.sh", "touch ruffed # python3 -m ruff check l7r/"]
+        ["sh early.sh", "touch ruffed # python3 -m ruff check karo/"]
     );
     assert!(run(&root, &lines).is_empty());
     let ran: Vec<_> = ["ruffed", "phased", "judged", "stamped", "unread", "printed"]
@@ -38,10 +38,10 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
 fn a_filing_s_checks_are_handed_staging_s_base_and_its_second_run_is_the_red_ones() {
     let (_dir, root) = quick_repo("task-add-quick-base");
     real_quick();
-    let git = |args: &[&str]| l7r_gate_core::record::repo::git(&root, args);
-    let note = |to: &str| format!("\t@echo \"$${{L7R_DELTA_BASE-unset}}\" >> {to}");
+    let git = |args: &[&str]| karo_gate_core::record::repo::git(&root, args);
+    let note = |to: &str| format!("\t@echo \"$${{KARO_DELTA_BASE-unset}}\" >> {to}");
     let make = format!("quick:\n{}\n{}; false\n", note("green"), note("red"));
-    l7r_gate_core::ci::fixtures::put(&root, "Makefile", &make);
+    karo_gate_core::ci::fixtures::put(&root, "Makefile", &make);
     let lines = lines(&root).unwrap();
     let ran = || {
         let with = run(&root, &lines);
@@ -53,7 +53,7 @@ fn a_filing_s_checks_are_handed_staging_s_base_and_its_second_run_is_the_red_one
         })
     };
     git(&["update-ref", "-d", "refs/heads/staging"]);
-    let unset = l7r_gate_core::delta_base::VAR;
+    let unset = karo_gate_core::delta_base::VAR;
     assert!(std::env::var(unset).is_err(), "{unset} stands in the run");
     assert_eq!(ran(), ["unset\n", "unset\nunset\n"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);

@@ -1,7 +1,7 @@
 // A feature with ticked tasks and no plan review: a push asks its review only where it ticks a task, changes a section of the plan or takes
 // the record away; the hand-in is told of it.
 
-use l7r_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
+use karo_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::super::template::stubs;
@@ -11,7 +11,7 @@ use super::super::{newly_held, push_owed, standalone_held, unreviewed};
 const DONE: &str = "## T04 the drain\n\n- one drain a tub\n\n";
 
 // Feature 476, its T04 ticked and its section still in plan.md, T05 open, no review of it, committed at review-tier `tier`.
-fn world(root: l7r_os::tempdir::TempDir) -> (l7r_os::tempdir::TempDir, PathBuf) {
+fn world(root: karo_os::tempdir::TempDir) -> (karo_os::tempdir::TempDir, PathBuf) {
     let plan = format!("# plan\n\nThe yard.\n\n{DONE}## T05 the bath\n\n- by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "476-x");
     let tasks = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 once R0 lands: the bath\n";
@@ -80,13 +80,13 @@ fn an_open_task_s_line_reworded_or_text_moved_unchanged_asks_no_plan_review() {
     assert_eq!(pushed(moved), quiet);
     let folded = |d: &Path| {
         moved(d);
-        l7r_records::features::archive::fold(d, true).unwrap();
+        karo_records::features::archive::fold(d, true).unwrap();
         assert!(!d.join("plan-done.md").exists());
     };
     assert_eq!(pushed(folded), quiet);
     // a task filed, its section the unfilled stub
     let filed = |d: &Path| {
-        l7r_os::testkit::tasks::add(d, "- [ ] T06 the well\n");
+        karo_os::testkit::tasks::add(d, "- [ ] T06 the well\n");
         let plan = whole_plan(&d);
         plan_files(&d, format!("{plan}\n{}", stubs("T06")[0]));
     };
@@ -135,7 +135,7 @@ fn a_checked_in_record_is_no_review_of_a_pushed_feature() {
     let (owed, told) = pushed(|d| {
         ticked(d);
         let text = std::fs::read_to_string(d.join("plan-review.json")).unwrap();
-        l7r_records::features::testkit::review(d, text);
+        karo_records::features::testkit::review(d, text);
     });
     assert!(owed.is_empty() && told.is_empty(), "{owed:?} {told:?}");
 }
@@ -258,7 +258,7 @@ fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood()
     assert_eq!(ticks(&root), []);
     // past the builder's tier the gate asks no builder's review
     let record = serde_json::json!({"review-tier": {"state": "develop-to-main"}});
-    l7r_os::testkit::knobs::write(&root, &record.to_string());
+    karo_os::testkit::knobs::write(&root, &record.to_string());
     assert_eq!(newly_held(&root, "HEAD~2", "HEAD~1"), []);
 }
 
@@ -269,7 +269,7 @@ fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     let (root, dir) = world(repo());
     let plan = whole_plan(&dir);
     let review = current(&[], "CLEAR", &plan).to_string();
-    l7r_records::features::testkit::review(&dir, review);
+    karo_records::features::testkit::review(&dir, review);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let step = |why: &str| {
         git(&root, &["add", "-A"]);
@@ -325,7 +325,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
         let name = format!("{id}.md");
         std::fs::rename(root.join(home).join(&name), closed.join(&name)).unwrap();
         if let Some(review) = review {
-            l7r_records::features::testkit::review(&root.join(home), review.to_string());
+            karo_records::features::testkit::review(&root.join(home), review.to_string());
         }
         git(root, &["add", "-A"]);
         git(root, &["commit", "-qm", id]);
@@ -356,7 +356,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
 fn a_record_only_opened_is_no_review() {
     let (owed, told) = pushed(|d| {
         relist(d, "- [ ] T05", "- [x] T05");
-        l7r_records::features::testkit::review(d, "{\"feature\": \"476-x\"}\n");
+        karo_records::features::testkit::review(d, "{\"feature\": \"476-x\"}\n");
     });
     assert_eq!(owed, MISSING);
     let why = told[0].1.clone().unwrap_or_default();
@@ -372,7 +372,7 @@ fn a_record_only_opened_is_no_review() {
 #[test]
 fn a_feature_that_only_moved_is_not_judged() {
     let (root, dir) = world(repo());
-    l7r_records::features::testkit::review(&dir, "{}");
+    karo_records::features::testkit::review(&dir, "{}");
     std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
     git(
         &root,
@@ -390,8 +390,8 @@ fn a_feature_that_only_moved_is_not_judged() {
         seen.set(seen.get() + usize::from(walks));
         None
     };
-    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(count)));
+    let before = karo_os::spawn::answering(Some(std::rc::Rc::new(count)));
     let held = newly_held(&root, "HEAD^", "HEAD");
-    l7r_os::spawn::answering(before);
+    karo_os::spawn::answering(before);
     assert_eq!((held, walked.get()), (Vec::new(), 0));
 }

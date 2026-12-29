@@ -1,6 +1,6 @@
 // The review ledger through a filing and its promotion: no row lost, none twice, no part past the size bar.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::World;
 
@@ -9,7 +9,7 @@ use super::World;
 // Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
 #[test]
 fn a_ledger_part_a_tree_s_merges_took_past_twice_the_bar_is_filed_and_promoted_whole() {
-    use l7r_records::ledger::folder::{head, name, read, CAP, DIR};
+    use karo_records::ledger::folder::{head, name, read, CAP, DIR};
     let w = World::new("flow-filing-ledger");
     let c = &w.coordinator;
     let wide = "w".repeat(900);
@@ -22,11 +22,11 @@ fn a_ledger_part_a_tree_s_merges_took_past_twice_the_bar_is_filed_and_promoted_w
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "staging merged in twice"]);
     w.answered();
-    let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
+    let said = karo_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(w.promote());
     git(c, &["checkout", "-q", "--detach", super::DEVELOP]);
-    let parts = l7r_records::ledger::folder::files(&c.join(DIR));
+    let parts = karo_records::ledger::folder::files(&c.join(DIR));
     let within = |p: &std::path::PathBuf| std::fs::metadata(p).unwrap().len() <= CAP as u64;
     assert!(parts.iter().all(within), "{parts:?}");
     let all = read(&c.join(DIR)).unwrap();

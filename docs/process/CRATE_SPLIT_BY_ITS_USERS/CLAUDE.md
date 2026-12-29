@@ -10,12 +10,12 @@ A crate is split where crates use different parts of it and a replay shows the c
   `docs/process/audits/shared-crate-cuts.md` or `docs/process/audits/declined-rust-compile-levers.md`.
 - `pieces_named`: after a cut, a crate names in its `Cargo.toml` the pieces it uses. No crate is left over the pieces to re-export
   them to the crates above.
-- `answers_named_by_tests`: `l7r_held_git`, which answers for git in tests, is named in `[dev-dependencies]` alone. Any other
-  dependency table that names it, under its own name or by `package`, fails `l7r-gate check guard-deps`, a step of `make static`.
-  Instead: name `l7r_git_seam`, which asks it the same questions. There is no escape.
+- `answers_named_by_tests`: `karo_held_git`, which answers for git in tests, is named in `[dev-dependencies]` alone. Any other
+  dependency table that names it, under its own name or by `package`, fails `karo-gate check guard-deps`, a step of `make static`.
+  Instead: name `karo_git_seam`, which asks it the same questions. There is no escape.
 - `program_per_area`: the gate's verbs are parted the same way, into seven areas (checks, measure, reviews, task, land, lane, rest),
-  each a program built from its own crates alone, to which `scripts/gates/l7r-gate.sh` hands the verb. The shared builds stay one
-  whole `l7r-gate`, which answers every verb. A new verb goes in one area's arm of `gate_program` and in that program's `VERBS`; a
+  each a program built from its own crates alone, to which `scripts/gates/karo-gate.sh` hands the verb. The shared builds stay one
+  whole `karo-gate`, which answers every verb. A new verb goes in one area's arm of `gate_program` and in that program's `VERBS`; a
   test fails where the two differ or two programs hold one verb.
 
 `program_per_area` is held by a test and `answers_named_by_tests` by a check; the others are judged by whoever proposes the cut. None

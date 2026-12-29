@@ -4,16 +4,16 @@
 // good, and `make repair-moot` would refuse the entry as a batch's fix-up.
 //
 // So a fix-up's commit is closed where its batch has ended, by a `landed` or `stop` line for it in the lane's log
-// (`lane_log::state_of`, the one mapping): its done refs are parked at `refs/l7r/fixup-ended/<batch>` (`park` in
+// (`lane_log::state_of`, the one mapping): its done refs are parked at `refs/karo/fixup-ended/<batch>` (`park` in
 // `rust/gate/crates/land_carry/src/folded.rs`), off the refs a carry spends, the commit still kept. Two callers ask it: the carry of
 // such a commit, from any tree, and `make repair-moot` of such an entry (`rust/gate/crates/lane_dispatch/src/moot.rs`, a crate that
 // builds on this one).
 
 use std::path::Path;
 
-use l7r_lane::lane_log::{state_of, BatchState};
-use l7r_lane::repair_type;
-use l7r_text::names::POOL_LOG;
+use karo_lane::lane_log::{state_of, BatchState};
+use karo_lane::repair_type;
+use karo_text::names::POOL_LOG;
 use serde_json::Value;
 
 // A JSON-lines file's objects: none for a missing file, a torn line skipped.
@@ -29,12 +29,12 @@ fn lines(file: &Path) -> Vec<Value> {
 // however, or stopped); none for another kind of entry, or a batch still running or awaiting its fix-up.
 #[must_use]
 pub fn batch_ended(common: &Path, id: &str) -> Option<String> {
-    let dir = l7r_text::names::lane_dir(common);
+    let dir = karo_text::names::lane_dir(common);
     let entry = lines(&dir.join(repair_type::FILE))
         .into_iter()
         .find(|e| e["kind"] == repair_type::FIXUP && e["repair"] == id)?;
     let batch = entry["batch"].as_str()?.to_owned();
-    let own: Vec<Value> = lines(&dir.join(l7r_text::names::LANE_LOG))
+    let own: Vec<Value> = lines(&dir.join(karo_text::names::LANE_LOG))
         .into_iter()
         .filter(|l| l["batch"] == batch.as_str())
         .collect();

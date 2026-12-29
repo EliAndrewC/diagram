@@ -11,10 +11,10 @@ use super::layouts::new_ident;
 use super::run;
 use crate::checks::tests::{held as repo, put};
 
-// The previous run of `NEW_RULE` at `root`: its bundle written under the git directory's `l7r-process-format/OLD/`, and a verdict
+// The previous run of `NEW_RULE` at `root`: its bundle written under the git directory's `karo-process-format/OLD/`, and a verdict
 // naming it, whose path is returned.
 fn previous(root: &Path, verdict: &str) -> PathBuf {
-    let bundle = root.join(".git/l7r-process-format/OLD/NEW_RULE.md");
+    let bundle = root.join(".git/karo-process-format/OLD/NEW_RULE.md");
     std::fs::create_dir_all(bundle.parent().unwrap()).unwrap();
     std::fs::write(&bundle, bundle_text(root, "NEW_RULE", &bundle)).unwrap();
     let path = root.join(".git/verdict1.md");
@@ -47,7 +47,7 @@ fn a_later_run_carries_the_verdict_and_the_diff_and_the_changed_entries_sources_
     );
     let verdict = previous(&root, VERDICT);
     let first =
-        std::fs::read_to_string(root.join(".git/l7r-process-format/OLD/NEW_RULE.md")).unwrap();
+        std::fs::read_to_string(root.join(".git/karo-process-format/OLD/NEW_RULE.md")).unwrap();
     // run 1's bundle holds no tests section, and no later-run part
     assert!(
         !first.contains("## The tests of the code citing it"),
@@ -300,7 +300,7 @@ fn a_run_after_a_later_run_carries_only_what_changed_since_it() {
     let kept = |name: &str, out: &crate::checks::Outcome| -> PathBuf {
         let said = out.stdout.split("Read the bundle ").nth(1).unwrap();
         let bundle = Path::new(said.split(" and rule").next().unwrap());
-        let aside = root.join(".git/l7r-process-format").join(name);
+        let aside = root.join(".git/karo-process-format").join(name);
         std::fs::rename(bundle.parent().unwrap(), &aside).unwrap();
         let verdict = root.join(".git").join(format!("{name}.md"));
         let named = aside.join("NEW_RULE.md");

@@ -23,7 +23,7 @@ impl Found {
     // `name`, a part of the step in hand, timed from `began` to now.
     pub fn part(&self, name: &'static str, began: SystemTime) {
         let ended = SystemTime::now();
-        let cpu = l7r_os::cpu::since(began);
+        let cpu = karo_os::cpu::since(began);
         self.spans.borrow_mut().push(Part {
             name,
             began,
@@ -34,7 +34,7 @@ impl Found {
 
     // `go` run and timed as the part `name`.
     pub fn timed<T>(&self, name: &'static str, go: impl FnOnce() -> T) -> T {
-        let began = l7r_os::cpu::began();
+        let began = karo_os::cpu::began();
         let done = go();
         self.part(name, began);
         done

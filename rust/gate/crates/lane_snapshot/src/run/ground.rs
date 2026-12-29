@@ -2,8 +2,8 @@
 
 use std::any::Any;
 
-use l7r_gate_core::ci::fixtures::scratch;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::scratch;
+use karo_os::tempdir::TempDir;
 
 // The world's directory, and what its git is answered by: nothing, so `git` and `make` are started.
 pub(super) fn ground(tag: &str) -> (TempDir, Box<dyn Any>) {

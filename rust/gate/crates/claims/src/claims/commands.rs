@@ -1,4 +1,4 @@
-// `l7r-gate claims <command>`: each command's body. The counter-only clear and the stale-figure check are [`super::counters`] and
+// `karo-gate claims <command>`: each command's body. The counter-only clear and the stale-figure check are [`super::counters`] and
 // [`super::stale`].
 
 #![expect(
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-pub use l7r_gate_process_claims::verbs::{default_out, path_text, Out};
+pub use karo_gate_process_claims::verbs::{default_out, path_text, Out};
 
 use super::bundle::bundle;
 use super::carry::{carry, classified, gate as carry_gate, record_known, Reading};
@@ -100,8 +100,8 @@ fn codes(pairs: &[Pair]) -> HashMap<String, (String, String)> {
     out
 }
 
-// The claims whose last answer a mixed build gave - an l7r-gate built with other builders' uncommitted code - which a landing run
-// alone (`L7R_LAND_ALONE`) reads at the answer before; each with the uncommitted files that build held
+// The claims whose last answer a mixed build gave - a karo-gate built with other builders' uncommitted code - which a landing run
+// alone (`KARO_LAND_ALONE`) reads at the answer before; each with the uncommitted files that build held
 // ([`super::landing::Read::mixed`]).
 type Mixed = BTreeMap<String, Vec<String>>;
 
@@ -117,7 +117,7 @@ fn mixed_lines(cmd: &str, mixed: &Mixed, due: &[&str]) -> Vec<String> {
         .flat_map(|p| p.iter().map(String::as_str))
         .collect();
     let files: Vec<&str> = files.into_iter().collect();
-    vec![format!("{cmd}: {} of the owed claims were last answered by an l7r-gate built with other builders' uncommitted code ({}), not this landing's: that answer is withdrawn and each is owed what this build finds since its answer before it - `L7R_LAND_ALONE=1 make claims-triage` clears again what the tool can and bundles the rest for the `claims-triage` agent (451 T223)", of.len(), files.join(", "))]
+    vec![format!("{cmd}: {} of the owed claims were last answered by a karo-gate built with other builders' uncommitted code ({}), not this landing's: that answer is withdrawn and each is owed what this build finds since its answer before it - `KARO_LAND_ALONE=1 make claims-triage` clears again what the tool can and bundles the rest for the `claims-triage` agent (451 T223)", of.len(), files.join(", "))]
 }
 
 fn owed_cmd(
@@ -261,7 +261,7 @@ fn bundle_cmd(
     }
     let reason = p.text("--reason", "");
     let not_owed: Vec<&String> = keys.iter().filter(|k| !due.contains_key(*k)).collect();
-    if !not_owed.is_empty() && !l7r_base::escape::enough(reason) {
+    if !not_owed.is_empty() && !karo_base::escape::enough(reason) {
         o.warn(&format!("claims-bundle: {} of these claims are not owed (first: {}); a re-check needs REASON=\"<why, two words and eight characters>\"", not_owed.len(), not_owed[0]));
         return Ok(3);
     }
@@ -377,7 +377,7 @@ fn triage_cmd(
         // the withdrawal is written before anything is cleared or bundled, so the reply is recorded onto the rows it was asked of
         save_live(root, cur, &index, o)?;
         save_store(&root.join(STORE), store)?;
-        o.say(&format!("claims-triage: {} claim(s) were last answered by an l7r-gate built with other builders' uncommitted code: each is read at its answer before that one and triaged again by this build (451 T223)", mixed.len()));
+        o.say(&format!("claims-triage: {} claim(s) were last answered by a karo-gate built with other builders' uncommitted code: each is read at its answer before that one and triaged again by this build (451 T223)", mixed.len()));
     }
     let due = owed(cur, &index, Some(&qdir), Some(store))?;
     let pages: Vec<String> = due
@@ -520,7 +520,7 @@ fn triaged_cmd(
         "nothing cleared",
         &mut o.err,
     )?;
-    if l7r_text::py_text::strip(&reply).is_empty() {
+    if karo_text::py_text::strip(&reply).is_empty() {
         return Ok(2);
     }
     let units = data["units"].as_object().cloned().unwrap_or_default();
@@ -656,7 +656,7 @@ fn carry_cmd(root: &Path, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
         } else {
             keys_text
                 .split(';')
-                .map(l7r_text::py_text::strip)
+                .map(karo_text::py_text::strip)
                 .filter(|k| !k.is_empty())
                 .map(str::to_owned)
                 .collect()
@@ -846,7 +846,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
         "triage-replay" => replay_cmd(root, &cur, &index, &store, p, o),
         "triaged" => triaged_cmd(root, &cur, &index, &store, p, o),
         "report" => {
-            let deferred = load_deferred(&l7r_text::settings_dir::at(root, DEFERRED))?;
+            let deferred = load_deferred(&karo_text::settings_dir::at(root, DEFERRED))?;
             let text = report(&cur, &index, &qdir, &store, &deferred, p.on("--all"))?;
             o.out
                 .push_str(&super::pager::page(&text, &super::pager::Screen::here()));

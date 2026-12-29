@@ -2,11 +2,11 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
 
 #[test]
 fn the_crate_s_helpers_read_as_python_reads() {
-    let _outside = l7r_os::testkit::git::elsewhere();
+    let _outside = karo_os::testkit::git::elsewhere();
     let dir = scratch("task-helpers");
     put(&dir, "a.txt", "one\r\ntwo\rthree\n");
     assert_eq!(
@@ -38,7 +38,7 @@ fn the_crate_s_helpers_read_as_python_reads() {
     assert_eq!((r.code, r.stdout.as_str()), (1, "out\n"));
     assert_eq!(
         r.stderr,
-        "err\nTraceback (most recent call last):\n  l7r-gate tick\nwhy\n"
+        "err\nTraceback (most recent call last):\n  karo-gate tick\nwhy\n"
     );
 }
 

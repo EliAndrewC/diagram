@@ -7,8 +7,8 @@ attached with this part. The lines are the record's own, but for their relative 
 
 **Reading the rows in the develop branch layout** (feature 463, cut over 2026-12-02; [`worktrees.md`](../../../docs/process/worktrees.md)): a row
 written before it says "the clone" or "the session's clone" for the coordinating session's tree, now
-`/diagram/.worktrees/coordinator`, which the guards resolve from the pool's registry; "a clone's worktrees" for the trees under
-`/diagram/.worktrees/`; and "the mirror" or "main's tree" for `/diagram`, the one checkout, at `develop`'s last promotion. A guard's message a
+`/karo/.worktrees/coordinator`, which the guards resolve from the pool's registry; "a clone's worktrees" for the trees under
+`/karo/.worktrees/`; and "the mirror" or "main's tree" for `/karo`, the one checkout, at `develop`'s last promotion. A guard's message a
 row quotes is quoted as the guard prints it; its words are 463 step 11's. A row's dated record of what happened in a session
 clone is history.
 
@@ -34,8 +34,8 @@ firings; hook timeouts and crashes are not in the guard log, so `grep -rhoE` the
 **A hook entry's command is short too** (feature 451 T169, the GM 2026-11-23: *"could we accomplish the same thing with no loss
 of fidelity and fewer tokens?"*): the harness prints an entry's command with every block or notice it emits, and the old
 239-330 character commands were 1.66M characters of one session's transcript (6,665 stored occurrences, measured 2026-11-23). Each
-entry of `.claude/settings.json` is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/l7r-hook <event>` (or `setup`), within 64 characters
-(a knob, GUESS) by `tests/hooks/test-l7r-guard.sh`; the mirror-or-tree choice, the timeouts' reason and the setup hook's why
+entry of `.claude/settings.json` is `"$CLAUDE_PROJECT_DIR"/scripts/hooks/karo-hook <event>` (or `setup`), within 64 characters
+(a knob, GUESS) by `tests/hooks/test-karo-guard.sh`; the mirror-or-tree choice, the timeouts' reason and the setup hook's why
 live in the launcher's header. A settings edit takes `make guard-edit FILE=.claude/settings.json WHY="<reason>"`, never an
 escape marker in a command every hook message repeats.
 
@@ -58,8 +58,8 @@ which also read `git -C <dir> commit` as no commit, 456 real calls in the week, 
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test -->
 <!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
-**A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_os::testkit::git::run(<dir>, &["init"])`
-and the rest with git's own words, and every `git` the guard then asks through `l7r_os::tool` is answered from memory; a gate
+**A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `karo_os::testkit::git::run(<dir>, &["init"])`
+and the rest with git's own words, and every `git` the guard then asks through `karo_os::tool` is answered from memory; a gate
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
 git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs`, `e2e/picks.rs`, `e2e/pool.rs` or `e2e/store.rs`,
 which hold both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
@@ -72,7 +72,7 @@ which hold both gits to one answer. A test of the real git stands in its module'
 Maybe even something mechanically enforced"*). A per-hook comment giving its word count and its reviewer was the GM's sketch; a
 comment drifts from the text it describes, so the TEXT is read instead. Every refusal, block and notice a guard suite renders is
 kept (`protocol::keep`, under `tests/hooks/hookrun.sh`, in `<git dir>/hooks-test/messages/`), and `make hooks-test` ends with
-`l7r-guard messages check` (`rust/guard/src/suite_tools/messages.rs`): each wording - the text with its paths, ids and numbers
+`karo-guard messages check` (`rust/guard/src/suite_tools/messages.rs`): each wording - the text with its paths, ids and numbers
 masked, keyed by a SHA-256 of guard, kind and wording - must be within its kind's budget (a notice 900 characters, a refusal or
 block 1,800, both a GUESS set from the longest of the 279 wordings measured after T170's cuts, its plan section) and have a verdict in `.tooling/logs/guard-messages.tsv`:
 `PASS` from the `message-check` agent, or `BASELINE` (stood before T170, unreviewed; or a wording sessions already read that a
@@ -83,11 +83,11 @@ only change is a name or a path carries the verdict of the one it replaces, with
 printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
 `make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
 from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
-time; a list growing with its input shows `l7r_base::listed::SHOWN` items (2; 1 in blocked-fetch's notice),
+time; a list growing with its input shows `karo_base::listed::SHOWN` items (2; 1 in blocked-fetch's notice),
 then `and N more:` with the command that prints them all (or the `cat` of a kept file), each item whole, by calling
-`l7r_base::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
+`karo_base::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
 a command run by hand prints every item; a repeat unchanged is one line
-(`l7r_base::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
+(`karo_base::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
 (a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
@@ -136,7 +136,7 @@ above.
 <!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
 [`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
-`l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops what
+`karo_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops what
 a search looks for (`escape/search.rs`: whatever keyword, wrapper or bracket leads it, 523 T63) and drops `for VAR in` word lists, matches the token by its whole name and reads the reason where it is used; that file's own tests
 hold it (`a_mention_is_not_an_escape`, `a_searcher_s_leading_assignment_is_an_escape`, `the_reason_is_read_where_the_token_is_used`). NOTHING CHECKS THAT EVERY TOKEN GOES THROUGH IT. That a file which
 reads a token records it, the scan `escape-records` asks at validation: record it under the token's own rule (`GATE_OK` as `gate-ok`), or say where

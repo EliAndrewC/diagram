@@ -16,7 +16,7 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::delta;
-pub use l7r_gate_core::cohort::*;
+pub use karo_gate_core::cohort::*;
 
 pub mod known;
 pub mod room;
@@ -42,11 +42,11 @@ const FROZEN: &str = "pool/legacy/";
 // `.notes.md` are here so that a landing that changes one is prepared for the gated push it goes through; the pool sweep reads the
 // notes. The building types' declaration is here because every compound is drawn from it.
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^(map-data/.*\.py|map-data/(?:.*/)?buildings/types\.json|pool/(?!legacy/).*\.(?:gen\.py|json|svg|notes\.md)|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
+    karo_text::regex::build(r"^(map-data/.*\.py|map-data/(?:.*/)?buildings/types\.json|pool/(?!legacy/).*\.(?:gen\.py|json|svg|notes\.md)|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// Whether the landing counts `path` as engine code. The counter-only test here and `l7r-gate land`'s engine delta read the one
+// Whether the landing counts `path` as engine code. The counter-only test here and `karo-gate land`'s engine delta read the one
 // pattern.
 #[must_use]
 pub fn is_landing_engine(path: &str) -> bool {
@@ -70,7 +70,7 @@ fn blobs(root: &Path, specs: &[String]) -> Vec<Vec<u8>> {
     let input = specs.join("\n") + "\n";
     let mut ask = Command::new("git");
     ask.arg("-C").arg(root).args(["cat-file", "--batch"]);
-    let out = l7r_os::spawn::fed(&mut ask, input)
+    let out = karo_os::spawn::fed(&mut ask, input)
         .map(|o| o.stdout)
         .unwrap_or_default();
     let mut rest = out.as_slice();
@@ -152,7 +152,7 @@ impl<'a> Repo<'a> {
         ask.arg("-C").arg(self.root);
         // the format git gives by default, less the size, which is not read
         ask.args(["cat-file", "--batch-check=%(objectname) %(objecttype)"]);
-        let out = l7r_os::spawn::fed(&mut ask, input)
+        let out = karo_os::spawn::fed(&mut ask, input)
             .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
             .unwrap_or_default();
         let mut lines = out.lines();
@@ -226,14 +226,14 @@ impl<'a> Repo<'a> {
         self.same_by_key(a, b) || self.counter_only(a, b)
     }
 
-    // Was `commit` rolled on the engine of the branch work is compared with (`l7r_gate_core::delta_base`), main's at a landing?
+    // Was `commit` rolled on the engine of the branch work is compared with (`karo_gate_core::delta_base`), main's at a landing?
     pub fn same_engine(&self, commit: &str) -> bool {
         self.same_key(commit, self.main_ref())
     }
 
     fn main_ref(&self) -> &'static str {
         self.main.get_or_init(|| {
-            let against = l7r_gate_core::delta_base::against(self.root);
+            let against = karo_gate_core::delta_base::against(self.root);
             if git(self.root, &["rev-parse", "-q", "--verify", against]).0 {
                 against
             } else {
@@ -343,9 +343,9 @@ impl<'a> Repo<'a> {
 // Every cohort record, oldest first; a record that does not parse is skipped.
 #[must_use]
 pub fn records(root: &Path) -> Vec<Value> {
-    let mut names: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(
+    let mut names: Vec<_> = std::fs::read_dir(karo_records::records::log_dir(
         root,
-        l7r_records::records::COHORT,
+        karo_records::records::COHORT,
     ))
     .into_iter()
     .flatten()
@@ -443,9 +443,9 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
     }
     let key = repo.engine_key(None);
     // the records live in the run records' store, never in the tree
-    let mut names: Vec<_> = std::fs::read_dir(l7r_records::records::log_dir(
+    let mut names: Vec<_> = std::fs::read_dir(karo_records::records::log_dir(
         repo.root,
-        l7r_records::records::RUST_GATE,
+        karo_records::records::RUST_GATE,
     ))
     .into_iter()
     .flatten()
@@ -474,7 +474,7 @@ fn rust_refusal(repo: &Repo<'_>) -> Option<String> {
 }
 
 fn rust_landing(root: &Path) -> bool {
-    let against = l7r_gate_core::delta_base::against(root);
+    let against = karo_gate_core::delta_base::against(root);
     let (_, base) = git(root, &["merge-base", "HEAD", against]);
     let base = if base.trim().is_empty() {
         against
@@ -568,7 +568,7 @@ fn counter_only_delta(repo: &Repo<'_>) -> bool {
         &[
             "merge-base",
             "HEAD",
-            l7r_gate_core::delta_base::against(repo.root),
+            karo_gate_core::delta_base::against(repo.root),
         ],
     );
     !base.trim().is_empty() && repo.counter_only(base.trim(), "HEAD")
@@ -604,7 +604,7 @@ fn gate_check(repo: &Repo<'_>) -> crate::Reply {
     reply(out, String::new(), i32::from(!refusals.is_empty()))
 }
 
-// `l7r-gate cohort ...`.
+// `karo-gate cohort ...`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     answer(&words, &Repo::new(root), root)

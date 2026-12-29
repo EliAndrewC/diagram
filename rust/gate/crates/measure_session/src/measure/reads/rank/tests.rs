@@ -6,19 +6,19 @@ use super::*;
 
 #[test]
 fn a_path_is_made_repository_relative() {
-    assert_eq!(norm("/diagram/docs/a.md"), "docs/a.md");
-    assert_eq!(norm("/diagram/.worktrees/b1/docs/a.md"), "docs/a.md");
-    assert_eq!(norm("/diagram/.clones/diagram-x/docs/a.md"), "docs/a.md");
+    assert_eq!(norm("/karo/docs/a.md"), "docs/a.md");
+    assert_eq!(norm("/karo/.worktrees/b1/docs/a.md"), "docs/a.md");
+    assert_eq!(norm("/karo/.clones/karo-x/docs/a.md"), "docs/a.md");
     assert_eq!(
-        norm("/tmp/l7r-check/1/MANIFEST.md"),
-        "/tmp/l7r-check/1/MANIFEST.md"
+        norm("/tmp/karo-check/1/MANIFEST.md"),
+        "/tmp/karo-check/1/MANIFEST.md"
     );
 }
 
 #[test]
 fn each_call_names_the_files_it_reads() {
     let t = |tool: &str, input: Value| targets(tool, &input);
-    assert_eq!(t("Read", json!({"file_path": "/diagram/a.md"})), ["a.md"]);
+    assert_eq!(t("Read", json!({"file_path": "/karo/a.md"})), ["a.md"]);
     assert!(t("Read", json!({"file_path": "a.rs"})).is_empty());
     assert_eq!(
         t("Grep", json!({"path": "docs", "glob": "x/b.md"})),
@@ -87,7 +87,7 @@ fn an_attachment_counts_only_as_nested_memory() {
     let a = |v: Value| attachment(&v);
     assert_eq!(
         a(
-            json!({"attachment": {"type": "nested_memory", "path": "/diagram/x/CLAUDE.md", "content": "abc"}})
+            json!({"attachment": {"type": "nested_memory", "path": "/karo/x/CLAUDE.md", "content": "abc"}})
         ),
         Some(("x/CLAUDE.md".to_owned(), "abc".to_owned()))
     );

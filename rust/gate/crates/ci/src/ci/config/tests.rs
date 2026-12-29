@@ -59,7 +59,7 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
 fn a_worktree_of_the_develop_branch_layout_finds_the_checkout_s_file() {
     // Asserts SECRET_NEVER_COMMITTED.kept_in_ignored_file.
     let dir = scratch("layout");
-    let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
+    let checkout = std::fs::canonicalize(&*dir).unwrap().join("karo");
     let common = checkout.join(".git");
     std::fs::create_dir_all(&common).unwrap();
     put(
@@ -69,13 +69,13 @@ fn a_worktree_of_the_develop_branch_layout_finds_the_checkout_s_file() {
     );
     let coordinator = checkout.join(".worktrees/coordinator");
     worktree(&common, &coordinator, "coordinator");
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     let b1 = checkout.join(".worktrees/b1");
     worktree(&common, &b1, "b1");
     for tree in [&coordinator, &b1] {

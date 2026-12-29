@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# failed-open-log.sh - the ONE guard-log entry written without a binary: `l7r-guard.sh`'s "failed-open", where no good guard binary
+# failed-open-log.sh - the ONE guard-log entry written without a binary: `karo-guard.sh`'s "failed-open", where no good guard binary
 # has ever been built and the gate's has not been either (feature 449 T143, its plan review: "it is the only record that the guards did
 # not run, on exactly the fresh unbuilt tree where nothing else leaves one").
 #
-# WHY A SECOND WRITER, AND ONLY HERE: every other entry is the Rust's (`l7r-gate log guard`, over `rust/guard/shared/os/src/log.rs` and
+# WHY A SECOND WRITER, AND ONLY HERE: every other entry is the Rust's (`karo-gate log guard`, over `rust/guard/shared/os/src/log.rs` and
 # `shared/src/session.rs`), and so is this one wherever the gate has a binary. Where neither binary exists there is nothing to run but the
 # shell, and `guard_log`'s inline Python - which wrote this entry before T143 - is gone. So this writes, with `jq` and the shell, the
 # bytes that Python wrote on this path: its fields in its order, `json.dumps(indent=2)` with every non-ASCII character escaped (`jq -a
@@ -46,12 +46,12 @@ _fo_name() {
     (if length == 1 then .[0] else null end) | if type == "object" then [(.session_id|s), (.transcript_path|s), (.cwd|s)] else ["", "", ""] end | map(. + "\u0000") | add' 2>/dev/null)
   [ -n "$sid" ] || return 0
   top=$(git -C "${cwd:-/nonexistent}" rev-parse --show-toplevel 2>/dev/null || true)
-  # the main checkout is the layout resolver's (feature 463 T070, plan D2), as `Session::main` asks it: `l7r-gate.sh layout
+  # the main checkout is the layout resolver's (feature 463 T070, plan D2), as `Session::main` asks it: `karo-gate.sh layout
   # main-checkout` in the session's tree, which never builds here (STALE_OK runs a binary there is, NO_BUILD exits where there is
   # none - a hook's timeout, and this path runs because the gate did not). Where it does not answer - the usual case on this path,
   # no gate binary - the resolver's cut in shell, at `/.worktrees/` (the old layout's `/.clones/` cut went with its trees, 476 T55)
   main=
-  [ -n "$top" ] && main=$(cd "$top" && L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$tree/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null </dev/null)
+  [ -n "$top" ] && main=$(cd "$top" && KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1 "$tree/scripts/gates/karo-gate.sh" layout main-checkout 2>/dev/null </dev/null)
   [ -n "$main" ] || case "$top" in
     */.worktrees/*) main=${top%%/.worktrees/*} ;;
     "") main=$tree ;;
@@ -59,7 +59,7 @@ _fo_name() {
   esac
   main=${CLONE_MAIN:-$main}
   sdir=${CLONE_SESSIONS_DIR:-${HOME:-/home/agent}/.claude/sessions}
-  # the session claim map, then where it stood until 503 T53: the paths of `l7r_text::session_claims`, whose test reads these lines
+  # the session claim map, then where it stood until 503 T53: the paths of `karo_text::session_claims`, whose test reads these lines
   claim=$main/.tooling/session-claims/$sid
   [ -e "$claim" ] || claim=$main/.clones/.session-clones/$sid
   if [ -f "$claim" ]; then
@@ -131,7 +131,7 @@ _fo_utf8() {
 }
 
 # PROCESS: GUARD_FIRINGS_LOGGED.act_logged
-# failed_open_log <detail> <tree>: the entry, as `guard_log l7r-guard failed-open <detail> failed-open` wrote it with $INPUT and $SID
+# failed_open_log <detail> <tree>: the entry, as `guard_log karo-guard failed-open <detail> failed-open` wrote it with $INPUT and $SID
 failed_open_log() {
   local detail=$1 tree=$2 dir ts f name payload utc text sidenv=${SID:-unknown}
   dir=${GUARD_LOG_DIR:-$HOME/.claude/guard-log}
@@ -144,7 +144,7 @@ failed_open_log() {
     local s=$sidenv; case "$s" in unknown|nosession|"") s=unknown ;; esac
     s=${s//\\/\\\\}; s=${s//\"/\\\"}
     detail=${detail:0:200}; detail=${detail//\\/\\\\}; detail=${detail//\"/\\\"}
-    text=$(printf '{\n  "utc": "%s",\n  "guard": "l7r-guard",\n  "event": "failed-open",\n  "rule": "failed-open",\n  "session": "%s",\n  "session_name": "%s",\n  "cwd": "",\n  "tool": "",\n  "transcript": "",\n  "detail": "%s",\n  "command": "",\n  "context": null\n}' "$utc" "$s" "$s" "$detail")
+    text=$(printf '{\n  "utc": "%s",\n  "guard": "karo-guard",\n  "event": "failed-open",\n  "rule": "failed-open",\n  "session": "%s",\n  "session_name": "%s",\n  "cwd": "",\n  "tool": "",\n  "transcript": "",\n  "detail": "%s",\n  "command": "",\n  "context": null\n}' "$utc" "$s" "$s" "$detail")
   else
     # the input as the writer's `json.load(open(...))` read it: one JSON document, UTF-8, no byte-order mark - else `{}`
     payload=$INPUT
@@ -171,7 +171,7 @@ failed_open_log() {
       (if type == "object" then . else {} end) as $p
       | (($p.tool_input // {}) | if type == "object" then . else {} end) as $ti
       | ($p.session_id | or_(if ($sidenv == "unknown" or $sidenv == "nosession") then "" else $sidenv end | or_("unknown"))) as $session
-      | {utc: $utc, guard: "l7r-guard", event: "failed-open", rule: "failed-open", session: $session,
+      | {utc: $utc, guard: "karo-guard", event: "failed-open", rule: "failed-open", session: $session,
          session_name: ($name | or_($session)), cwd: ($p.cwd | or_("")), tool: ($p.tool_name | or_("")),
          transcript: ($p.transcript_path | or_("")), detail: $detail[0:200], command: ($ti.command | or_($ti.file_path | or_(""))),
          context: null} | nums' 2>/dev/null) || return 0

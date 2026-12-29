@@ -233,7 +233,7 @@ fn by_entry([base, ours, theirs]: [&[Entry]; 3], name: &str) -> Result<Vec<Entry
                     "both sides changed the {name} entry {key}, differently"
                 ));
             };
-            let raw = l7r_text::pyjson::dumps(&value, None, false);
+            let raw = karo_text::pyjson::dumps(&value, None, false);
             Some(Entry { raw, value })
         };
         kept.extend(taken);

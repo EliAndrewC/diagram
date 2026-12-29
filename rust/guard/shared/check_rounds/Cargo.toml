@@ -1,18 +1,18 @@
-# The record checks in flight, their rounds and replies, and the round arbiter's owed triggers, taken out of `l7r_records` by 499 T97
+# The record checks in flight, their rounds and replies, and the round arbiter's owed triggers, taken out of `karo_records` by 499 T97
 # along its module graph: `checks` builds on the crate's spec files and ledger, and nothing left there names it but one test.
-# WHY: `l7r_records` was 40.9k lines with 56 crates built on it, and a commit to it recompiled them all; the checks alone are 11.1k
+# WHY: `karo_records` was 40.9k lines with 56 crates built on it, and a commit to it recompiled them all; the checks alone are 11.1k
 # (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-21/499-t97-records-split/results.md). A dependent names the crate it uses, with no crate
 # re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_check_rounds"
+name = "karo_check_rounds"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): the check agents' contracts (.claude/agents/, 451 T228's no-edit
 # agreement).
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = [".claude/agents/"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone
 # run. A test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until named here.
@@ -21,16 +21,16 @@ readers = [
 ]
 
 [lib]
-name = "l7r_check_rounds"
+name = "karo_check_rounds"
 
 [dependencies]
-l7r_text = { path = "../text" }
-l7r_os = { path = "../os" }
-l7r_base = { path = "../base" }
+karo_text = { path = "../text" }
+karo_os = { path = "../os" }
+karo_base = { path = "../base" }
 # the spec files, their archive and the ledger the rounds read
-l7r_records = { path = "../records" }
+karo_records = { path = "../records" }
 # the walk of a command, which the check handle reads a write by
-l7r_tree_walk = { path = "../tree_walk" }
+karo_tree_walk = { path = "../tree_walk" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
@@ -43,8 +43,8 @@ memchr = "2"
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_os = { path = "../os", features = ["testkit"] }
-l7r_held_git = { path = "../held_git" }
+karo_os = { path = "../os", features = ["testkit"] }
+karo_held_git = { path = "../held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

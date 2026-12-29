@@ -2,11 +2,11 @@
 // on a ruling asks it: ending a batch or ejecting a change by hand, mooting a repair, carrying the correctness tier past a
 // commit.
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::rulings_of;
-use l7r_records::features::rulings::homes;
+use karo_check_rounds::checks::arbiter::rulings_of;
+use karo_records::features::rulings::homes;
 use serde_json::Value;
 
 use crate::git::git;
@@ -28,7 +28,7 @@ pub fn names_batch(text: &str, id: &str) -> bool {
 pub fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
     let top = git(cwd, &["rev-parse", "--show-toplevel"])
         .map_or_else(|| cwd.to_path_buf(), |t| PathBuf::from(t.trim()));
-    let clone = l7r_text::layout::Layout::from_common(common).coordinator();
+    let clone = karo_text::layout::Layout::from_common(common).coordinator();
     let mut out = vec![top];
     if !out.contains(&clone) {
         out.push(clone);

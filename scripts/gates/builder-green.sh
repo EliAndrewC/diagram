@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TOOL_RECORD: make builder-checks and make crate-checks write each green here, and make builder-done reads them (l7r-events' `hand-in` Phase lines, `ready`)
+# TOOL_RECORD: make builder-checks and make crate-checks write each green here, and make builder-done reads them (karo-events' `hand-in` Phase lines, `ready`)
 # builder-green.sh tree | record <tree> [--tests] [<crate dir> ...] | stands [<tree> | --keep] - WHAT A GREEN make builder-checks ANSWERED FOR, kept so that the hand-in can
 # confirm it and test nothing itself (516 T01; the GM, 2026-12-23: "shouldn't we merely be confirming that it did and quickly rejecting
 # the hand-in if it wasn't run").
@@ -37,7 +37,7 @@ tree() (
   git -C "$top" add -A -- . ':(exclude).scratch' ':(exclude,glob)*.out'
   git -C "$top" write-tree
   # its own time, for the caller's one call of the event log's writer
-  [ -z "${L7R_STEP_SPANS:-}" ] || printf 'green-tree:%s:%s:0\n' "$began" "${EPOCHREALTIME/,/.}" >> "$L7R_STEP_SPANS"
+  [ -z "${KARO_STEP_SPANS:-}" ] || printf 'green-tree:%s:%s:0\n' "$began" "${EPOCHREALTIME/,/.}" >> "$KARO_STEP_SPANS"
 )
 
 keep() {

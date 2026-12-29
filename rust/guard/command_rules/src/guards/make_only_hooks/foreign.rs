@@ -1,5 +1,5 @@
 // A Perl, Ruby or Node program rewritten in Python's spelling, so that the one reader of a path joined from pieces
-// (`l7r_tree_walk::tree::program::joins`) reads theirs too: without it `perl -e '$G = "rust/guard/"; open(F, ">", $G . "a.rs")'` names
+// (`karo_tree_walk::tree::program::joins`) reads theirs too: without it `perl -e '$G = "rust/guard/"; open(F, ">", $G . "a.rs")'` names
 // no guard file in any one of its literals. The text made is read for its paths and never run.
 //
 // Read: Perl's `.` and `"$G/x"`, Ruby's `"#{G}/x"`, Node's `${G}/x` in backquotes, `+`, and the calls that join a path (`JOINS`). Not

@@ -3,16 +3,16 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_os::tempdir::TempDir;
+use karo_text::builder_pool;
 use serde_json::json;
 
 use super::super::tests::has;
 use super::super::unfinished::{self, refusals};
 use super::{cli, end, keep_both, missing, Form, Kind, Said};
 use crate::held::{repo, QUICK};
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
@@ -31,7 +31,7 @@ fn coordinator(root: &Path) -> PathBuf {
 // Sets the review tier to `builder` in the switch record of [`layout`]'s coordinator tree. `make task-add` writes its plan stub only at
 // that tier, so a test of how a stub is carried files its task there.
 fn at_builder(root: &Path) {
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &coordinator(root),
         &json!({"review-tier": {"state": "builder"}}).to_string(),
     );
@@ -39,7 +39,7 @@ fn at_builder(root: &Path) {
 
 // Lays the develop branch layout around the checkout `root`: the coordinator's linked worktree ([`coordinator`]) at its HEAD, kept out
 // of the checkout's status, and the registry's entry that names it under the reserved holder. The resolver then answers
-// [`Shape::Layout`](l7r_text::layout::Shape::Layout), and that tree is the one a carry goes into.
+// [`Shape::Layout`](karo_text::layout::Shape::Layout), and that tree is the one a carry goes into.
 fn layout(root: &Path) {
     put(root, ".git/info/exclude", "/.worktrees/\n");
     let tree = coordinator(root);
@@ -54,8 +54,8 @@ fn layout(root: &Path) {
         since: String::new(),
     };
     builder_pool::write(&root.join(".git"), &[entry]).unwrap();
-    let shape = l7r_text::layout::Layout::of(root).unwrap().shape();
-    assert_eq!(shape, l7r_text::layout::Shape::Layout);
+    let shape = karo_text::layout::Layout::of(root).unwrap().shape();
+    assert_eq!(shape, karo_text::layout::Shape::Layout);
 }
 
 // A checkout in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
@@ -243,7 +243,7 @@ fn an_occasions_conflict_keeps_both_sides_and_continues() {
     assert!(root.join("rust/detect.rs").exists());
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
     assert_eq!(git(&root, &["log", "-1", "--format=%s"]), "T269: code");
-    assert!(!root.join(".git/l7r-carry").exists());
+    assert!(!root.join(".git/karo-carry").exists());
 }
 
 #[test]
@@ -398,7 +398,7 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
 // file of its own, as work from before the move still brings one.
 fn as_a_line(tree: &Path, id: &str, title: &str) {
     let d = tree.join("specs/open/features/451-x");
-    let section = l7r_gate_plan::plan::template::section_for(title).replace("{T}", id);
+    let section = karo_gate_plan::plan::template::section_for(title).replace("{T}", id);
     let line = format!("- [ ] {id} {title}\n      research: rendering\n");
     for (file, text) in [
         ("tasks.md", line),
@@ -465,7 +465,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
     ));
     let plan = std::fs::read_to_string(root.join("specs/open/features/451-x/plan.md")).unwrap();
     let stub = |t: &str| {
-        l7r_gate_plan::plan::template::section_for("- [ ] T10 [kind: mechanism/tooling] a find")
+        karo_gate_plan::plan::template::section_for("- [ ] T10 [kind: mechanism/tooling] a find")
             .replace("{T}", t)
     };
     for t in ["T10", "T11"] {
@@ -541,7 +541,7 @@ fn hold(root: &Path, tree: &Path, task: &str) {
 // Runs `make builder-done T=<task> F=9001 MSG=<subject>` in the coordinator's tree and returns the commit it kept on the task's branch.
 fn done(root: &Path, task: &str, subject: &str) -> String {
     let args = [task.to_owned(), "9001".to_owned()];
-    let said = l7r_gate_task_brief::builder_done::cli_with(&args, &coordinator(root), subject, "");
+    let said = karo_gate_task_brief::builder_done::cli_with(&args, &coordinator(root), subject, "");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     git(
         root,
@@ -556,7 +556,7 @@ fn waiting(root: &Path) -> String {
         &[
             "for-each-ref",
             "--format=%(refname)",
-            "refs/l7r/done",
+            "refs/karo/done",
             "refs/heads/task",
         ],
     )
@@ -639,12 +639,12 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     );
     assert_eq!(waiting(&root), "");
     // a done commit that is itself in HEAD's history: said, and its ref spent
-    git(&tree, &["update-ref", "refs/l7r/done/9001-T04", "HEAD"]);
+    git(&tree, &["update-ref", "refs/karo/done/9001-T04", "HEAD"]);
     let said = cli(&[String::new(), "HEAD".to_owned()], &tree);
     assert_eq!(said.code, 0);
     has(
         &said.stdout,
-        "history - nothing to carry; no longer waiting on its carry: refs/l7r/done/9001-T04\n",
+        "history - nothing to carry; no longer waiting on its carry: refs/karo/done/9001-T04\n",
     );
     // a commit given with no tree named must be one that the carry's own tree holds
     let said = cli(&[String::new(), "no-such".to_owned()], &tree);
@@ -733,7 +733,7 @@ fn the_arguments_are_checked() {
         let said = cli(&args, &root);
         assert_eq!(said.code, 2);
         assert!(said.stderr.starts_with(
-            "usage: l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]"
+            "usage: karo-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]"
         ));
     }
     let said = cli(

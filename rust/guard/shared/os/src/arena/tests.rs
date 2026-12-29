@@ -3,10 +3,10 @@
 
 use std::process::{Command, Stdio};
 
-const CHILD: &str = "L7R_LANE_ARENA_CHILD";
+const CHILD: &str = "KARO_LANE_ARENA_CHILD";
 const TEST: &str = "arena::tests::the_runner_s_threads_share_at_most_its_capped_arenas";
 // Set in the run a test makes of itself alone, so that the run makes no other.
-const ALONE: &str = "L7R_ARENA_TEST_ALONE";
+const ALONE: &str = "KARO_ARENA_TEST_ALONE";
 const GIVES_BACK: &str = "arena::tests::a_wait_on_a_child_gives_freed_memory_back_first";
 // Threads allocating at once, each in an arena of its own where nothing caps them (glibc's default cap is 8 a core).
 const THREADS: usize = 8;

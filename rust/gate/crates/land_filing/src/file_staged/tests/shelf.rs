@@ -2,8 +2,8 @@
 // FR-012): the coordinator's last tick, a Status line, a task filed on a closed feature. A closing that is held back leaves the feature
 // where `staging` has it, once.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done, tick};
-use l7r_records::features::archive::size_row::BASELINE;
+use karo_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done, tick};
+use karo_records::features::archive::size_row::BASELINE;
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::file;

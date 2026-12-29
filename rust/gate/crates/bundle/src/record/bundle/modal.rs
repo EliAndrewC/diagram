@@ -2,7 +2,7 @@
 // It is refused while a check before it in the order (form, research, depiction) is owed, because each one's edits would owe the others
 // again, and while a unit owed only a triage is untriaged.
 //
-// `l7r-gate record modal-bundle KIND [--for modal-form|modal-research|modal-depiction] [--out DIR] [--root DIR] [--prepass] [--reason WHY]`.
+// `karo-gate record modal-bundle KIND [--for modal-form|modal-research|modal-depiction] [--out DIR] [--root DIR] [--prepass] [--reason WHY]`.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_check_rounds::checks::{reply, state_path, store::load_all};
-use l7r_os::html_text::unescape;
-use l7r_text::env::Rooted;
-use l7r_text::py_text::{split, strip};
+use karo_check_rounds::checks::{reply, state_path, store::load_all};
+use karo_os::html_text::unescape;
+use karo_text::env::Rooted;
+use karo_text::py_text::{split, strip};
 use serde_json::Value;
 
 use super::check::is_bundle;
@@ -32,8 +32,8 @@ use crate::record::py_lines;
 use crate::record::repo::{fail, read_text, Fail};
 use crate::record::triage;
 use crate::Reply;
-use l7r_gate_round_marks::{dispatches, reply_in, Transcripts};
-use l7r_maps_record::units::Unit;
+use karo_gate_round_marks::{dispatches, reply_in, Transcripts};
+use karo_maps_record::units::Unit;
 
 const QUESTIONS: &str = "research/questions";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
@@ -600,7 +600,7 @@ fn held_back(
     let store = store_in(root);
     // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged
     let refused = triage::refusal_in(root, &store, m, for_, Some(&modal_rows))?;
-    if !refused.is_empty() && !l7r_base::escape::enough(reason) {
+    if !refused.is_empty() && !karo_base::escape::enough(reason) {
         run.warn(&format!(
             "modal-bundle: {refused}. A check the GM asked for, or a backfill: REASON=\"<why, two words and eight characters>\""
         ));
@@ -613,7 +613,7 @@ fn held_back(
     }
     let held = order_hold(&store, m, for_, rows);
     let first = strip(order_ok).to_owned();
-    if !held.is_empty() && !l7r_base::escape::enough(&first) {
+    if !held.is_empty() && !karo_base::escape::enough(&first) {
         run.warn(&format!("modal-bundle: {held}. To bundle it anyway: CHECK_ORDER_OK=\"<why>\" (two words and eight characters or more; the MANIFEST records it)"));
         return Ok(Err(3));
     }

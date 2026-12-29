@@ -6,9 +6,9 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_maps_record::attempts::{self, Ask, More};
-use l7r_maps_record::consulted::norm;
-use l7r_text::pyjson::py_str;
+use karo_maps_record::attempts::{self, Ask, More};
+use karo_maps_record::consulted::norm;
+use karo_text::pyjson::py_str;
 use serde_json::Value;
 
 use super::{field, os_error};
@@ -70,7 +70,7 @@ fn rows_hit(
         hits += 1;
         let local = row
             .get("path")
-            .filter(|p| l7r_text::pyjson::truthy(p))
+            .filter(|p| karo_text::pyjson::truthy(p))
             .map_or_else(
                 || "(no copy)".to_owned(),
                 |p| joined(&store.dir, &py_str(p)),
@@ -111,7 +111,7 @@ fn grep(word: &str, dir: &Path) -> Result<Vec<String>> {
         .output()
         .map_err(spawn_failed)?;
     Ok(
-        l7r_records::features::splitlines(&String::from_utf8_lossy(&done.stdout))
+        karo_records::features::splitlines(&String::from_utf8_lossy(&done.stdout))
             .into_iter()
             .filter(|f| !f.contains("/.git/"))
             .map(str::to_owned)
@@ -150,7 +150,7 @@ fn gm_hits(root: &Path, store: &Archive, key: &str, out: &mut String) -> Result<
         let entry = &table[name];
         let archived = entry
             .get("archived")
-            .filter(|a| l7r_text::pyjson::truthy(a));
+            .filter(|a| karo_text::pyjson::truthy(a));
         if let (true, Some(a)) = (
             strings(entry.get("keys")).iter().any(|k| k == key),
             archived,
@@ -196,7 +196,7 @@ fn word_hits<'w>(
     let by_dir: BTreeMap<String, String> = all.into_iter().map(|f| (parent(&f), f)).collect();
     let url_of: Vec<(String, String)> = rows
         .iter()
-        .filter(|r| r.get("path").is_some_and(l7r_text::pyjson::truthy))
+        .filter(|r| r.get("path").is_some_and(karo_text::pyjson::truthy))
         .map(|r| Ok((joined(&store.dir, &field(r, "path")?), field(r, "url")?)))
         .collect::<Result<_>>()?;
     let shown = words.join(" + ");
@@ -268,7 +268,7 @@ pub fn find(
     }
     let words: Vec<&str> = terms
         .split('|')
-        .map(l7r_text::py_text::strip)
+        .map(karo_text::py_text::strip)
         .filter(|t| !t.is_empty())
         .collect();
     // for each word by itself, the number of directories with a text that holds it: the hint where no text holds them all

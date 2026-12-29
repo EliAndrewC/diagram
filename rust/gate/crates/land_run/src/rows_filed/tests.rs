@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, has, Fx};
 
@@ -45,7 +45,7 @@ fn handed_in(fx: &Fx, lines: &[(&str, &str)]) {
         .collect();
     put(
         &fx.root,
-        &format!(".git/{}", l7r_text::names::POOL_LOG),
+        &format!(".git/{}", karo_text::names::POOL_LOG),
         &text,
     );
 }
@@ -107,9 +107,9 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
     // the landing's own tree and HEAD as they were, its scratch tree gone, the filing's standing one alone left
     assert_eq!(tip(&fx.root, "HEAD"), head);
     assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
-    assert!(!fx.root.join(".git/l7r-rows-filed").exists());
+    assert!(!fx.root.join(".git/karo-rows-filed").exists());
     let trees = git(&fx.root, &["worktree", "list"]);
-    let (standing, own): (Vec<_>, Vec<_>) = trees.lines().partition(|l| l.contains("l7r-filing-"));
+    let (standing, own): (Vec<_>, Vec<_>) = trees.lines().partition(|l| l.contains("karo-filing-"));
     assert_eq!((standing.len(), own.len()), (1, 1), "{trees}");
     has(&fx.said().0, "rows owed for 449-x T1, handed in before their hand-ins wrote rows, filed onto staging by the filing's own route");
     // both writes asked of the scratch tree's ledger for the earlier task alone - T2, whose hand-in has the mark, is no part of
@@ -126,7 +126,7 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
     );
     let scratch_writes = asked.lines().filter(|l| {
         l.starts_with("ledger --write")
-            && l.ends_with("l7r-rows-filed/.tooling/logs/review-ledger --landing 449-x --tasks T1")
+            && l.ends_with("karo-rows-filed/.tooling/logs/review-ledger --landing 449-x --tasks T1")
     });
     assert_eq!(scratch_writes.count(), 2, "{asked}");
     let all = asked.lines().filter(|l| l.starts_with("ledger --write"));
@@ -226,7 +226,7 @@ fn staging_moved_meanwhile_is_taken_by_the_filing_s_merge() {
 fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
     // a task id put on a second task line under the rows' commit: the filing's own task-id stop
     let fx = owing("rows-filed-stopped");
-    let scratch = fx.root.join(".git/l7r-rows-filed");
+    let scratch = fx.root.join(".git/karo-rows-filed");
     let once = std::cell::Cell::new(true);
     *fx.answers.on_write.borrow_mut() = Some(Box::new(move || {
         if once.replace(false) {
@@ -243,13 +243,13 @@ fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
     assert_eq!(fx.land.file_owed_rows(&dir(&fx), &tasks()), Ok(()));
     assert_eq!(tip(&fx.root, super::STAGING), was);
     has(&fx.said().1, "rows owed for 449-x T1 could not be filed onto staging - the filing stopped, staging unmoved: feature 449: task id T1 is on two task lines");
-    assert!(!fx.root.join(".git/l7r-rows-filed").exists());
+    assert!(!fx.root.join(".git/karo-rows-filed").exists());
 }
 
 #[test]
 fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
     let fx = owing("rows-filed-no-tree");
-    put(&fx.root, ".git/l7r-rows-filed", "in the way\n");
+    put(&fx.root, ".git/karo-rows-filed", "in the way\n");
     let err = fx.land.file_owed_rows(&dir(&fx), &tasks()).unwrap_err();
     has(&err, "land: no scratch tree for the owed ledger rows");
     let fx = owing("rows-filed-hook");
@@ -263,7 +263,7 @@ fn a_scratch_tree_that_cannot_be_made_or_a_commit_refused_is_an_error() {
 #[test]
 fn the_ledger_folder_s_files_are_read_and_put_back_or_their_failure_named() {
     use std::os::unix::fs::PermissionsExt as _;
-    let t = l7r_os::tempdir::TempDir::new("rows-filed-texts");
+    let t = karo_os::tempdir::TempDir::new("rows-filed-texts");
     let ledger = t.path().join("ledger");
     assert!(super::texts(&ledger).unwrap().is_empty());
     std::fs::create_dir_all(ledger.join("inner")).unwrap();

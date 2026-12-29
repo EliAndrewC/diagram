@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, repo as real, scratch};
+use karo_gate_core::ci::fixtures::{git, repo as real, scratch};
 
 use super::{checkout, commit, dated, merge, point, repo, tip, Told};
 use crate::asks::{Asks, Programs};
@@ -31,7 +31,7 @@ fn in_git(root: &Path) -> [String; 3] {
     run(&["update-ref", "refs/heads/develop", &develop]);
     run(&["merge", "-q", "--no-ff", "-m", "take the side", "side"]);
     commit("461 T4: staged");
-    run(&["update-ref", "refs/l7r/done/461-T1", &hand_in]);
+    run(&["update-ref", "refs/karo/done/461-T1", &hand_in]);
     [hand_in, side, develop]
 }
 
@@ -48,7 +48,7 @@ fn in_told(root: &Path) -> [String; 3] {
     point(root, "refs/heads/develop", &develop);
     merge(root, "side", "take the side");
     commit(root, "461 T4: staged");
-    point(root, "refs/l7r/done/461-T1", &hand_in);
+    point(root, "refs/karo/done/461-T1", &hand_in);
     assert_eq!(tip(root, "develop"), develop);
     [hand_in, side, develop]
 }
@@ -56,7 +56,7 @@ fn in_told(root: &Path) -> [String; 3] {
 // What `asks` answers over either repository, each sha said by its place among `known`.
 fn answers(asks: &dyn Asks, known: &[String; 3]) -> Vec<String> {
     let name = |sha: &String| known.iter().position(|k| k == sha);
-    let refs = asks.refs(&["refs/l7r/done/", "refs/heads/develop", "refs/heads/gone"]);
+    let refs = asks.refs(&["refs/karo/done/", "refs/heads/develop", "refs/heads/gone"]);
     let refs: Vec<_> = refs.iter().map(|(r, sha)| (r, name(sha))).collect();
     let mut asked = known.to_vec();
     asked.push("f".repeat(40));

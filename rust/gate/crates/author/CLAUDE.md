@@ -1,6 +1,6 @@
 # `rust/gate/crates/author/` - the authoring tools
 
-Commands of `l7r-gate`, one module a tool.
+Commands of `karo-gate`, one module a tool.
 Paths are under `src/`.
 
 | file | look here when |

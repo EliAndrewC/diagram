@@ -14,7 +14,7 @@ use std::path::Path;
 
 use super::only::{filed, hashed, of_record, uncommented};
 use super::strip;
-use l7r_gate_core::record::repo::cat_blobs;
+use karo_gate_core::record::repo::cat_blobs;
 
 // What a hand-in's message opens the line with that says why its deletion is safe.
 pub const SAFE: &str = "Deletion safe:";

@@ -19,7 +19,7 @@ pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, Strin
     else {
         return Ok(None);
     };
-    let said = l7r_gate_checks::checks::cli(
+    let said = karo_gate_checks::checks::cli(
         &["md-size", "--base", &base, "--filing"].map(str::to_owned),
         aside,
     );

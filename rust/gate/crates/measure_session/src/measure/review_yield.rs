@@ -7,7 +7,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_review_ledger::reviews::census::{class_of, finding_key};
+use karo_gate_review_ledger::reviews::census::{class_of, finding_key};
 use serde_json::{json, Map, Value};
 
 use super::reply;
@@ -44,7 +44,7 @@ const COLUMNS: [&str; 11] = [
 ];
 
 fn compiled(p: &str) -> Regex {
-    l7r_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(p).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static WALL: LazyLock<Regex> = LazyLock::new(|| compiled(r"(\d+(?:\.\d+)?)\s*s\b"));
@@ -209,7 +209,7 @@ fn render(t: &[(String, Value)], since: &str, n: usize) -> String {
     out
 }
 
-// `l7r-gate measure review-yield [--since D] [--ledger F] [--record F --key K]`.
+// `karo-gate measure review-yield [--since D] [--ledger F] [--record F --key K]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let flag = |name: &str| {
         args.windows(2)
@@ -218,12 +218,12 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     };
     let since = flag("--since").unwrap_or("2026-09-26");
     let ledger = flag("--ledger").map_or_else(
-        || root.join(l7r_records::ledger::folder::DIR),
+        || root.join(karo_records::ledger::folder::DIR),
         std::path::PathBuf::from,
     );
     // a ledger file is read as it is, a ledger folder as its month files joined
     let rs = rows(
-        &l7r_records::ledger::folder::read(&ledger).unwrap_or_default(),
+        &karo_records::ledger::folder::read(&ledger).unwrap_or_default(),
         since,
     );
     let t = table(&rs);
@@ -244,7 +244,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     data[key]["value"] = json!({"since": since, "rows": rs.len(), "by check": by});
     let _ = std::fs::write(
         record,
-        l7r_text::pyjson::dumps(&data, Some(1), false) + "\n",
+        karo_text::pyjson::dumps(&data, Some(1), false) + "\n",
     );
     reply(stdout, String::new(), 0)
 }

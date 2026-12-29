@@ -117,7 +117,7 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
     assert_eq!(flagged.code, 2);
     assert!(flagged
         .stderr
-        .contains("l7r-gate rust test-times [--git] --crate DIR..."));
+        .contains("karo-gate rust test-times [--git] --crate DIR..."));
     let named = dispatch(
         &world,
         &[

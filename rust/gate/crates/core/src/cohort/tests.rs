@@ -36,7 +36,7 @@ fn git_says_whether_it_ran() {
     assert!(!ok && out.is_empty());
     let (ok, _) = git(std::path::Path::new("."), &["--version"]);
     assert!(ok);
-    let (ok, _) = git(std::path::Path::new("."), &["--no-such-flag-l7r"]);
+    let (ok, _) = git(std::path::Path::new("."), &["--no-such-flag-karo"]);
     assert!(!ok);
 }
 
@@ -46,7 +46,7 @@ fn the_port_switch_reads_its_entry_and_a_malformed_one_closes_to_the_committed_s
     let d = crate::checks::scratch("port");
     let root = d.to_path_buf();
     let put = |text: &str| {
-        l7r_os::testkit::knobs::write(&root, text);
+        karo_os::testkit::knobs::write(&root, text);
     };
     // no file, no repository: the default
     assert_eq!(port_mode(&root), "rust-only");

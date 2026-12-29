@@ -5,7 +5,7 @@
 # FOREGROUND_OK="<reason>" escaping it, recorded (feature 451 T55); a closing run with no `T=` of its own is refused (451 T451).
 # Run: tests/hooks/test-static-runs-hooks.sh   (exit 0 = all green)
 #
-# Every case drives the REAL guard (through the shim, `l7r-guard --only static-runs-hooks PreToolUse`) with a REAL payload against a
+# Every case drives the REAL guard (through the shim, `karo-guard --only static-runs-hooks PreToolUse`) with a REAL payload against a
 # fixture clone: its `.git/task-starts.jsonl` and its feature's event log, the lines the event log writer and `make land` write.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
@@ -13,14 +13,14 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/static-runs-hooks.sh"
 PASS=0; FAIL=0
 T=$(mktemp -d); export GUARD_LOG_DIR="$T/guard-log"
-unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE
+unset KARO_EVENTS_DIR KARO_FEATURE_DIRECTORY SPECIFY_FEATURE
 trap 'rm -rf "$T"' EXIT
 
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
-C="$T/clone"; F=451-x; LOG="$C/.git/l7r-events/$F.jsonl"
-mkdir -p "$C/.git/l7r-events" "$C/specs/open/features/$F" "$C/.tooling"
+C="$T/clone"; F=451-x; LOG="$C/.git/karo-events/$F.jsonl"
+mkdir -p "$C/.git/karo-events" "$C/specs/open/features/$F" "$C/.tooling"
 printf '{"feature_directory": "specs/open/features/%s"}\n' "$F" > "$C/.tooling/feature.json"
 
 starts() { : > "$C/.git/task-starts.jsonl"; for s in "$@"; do printf '{"feature": "%s", "task": "%s", "utc": "%s"}\n' "$F" "${s%@*}" "${s#*@}" >> "$C/.git/task-starts.jsonl"; done; }
@@ -120,7 +120,7 @@ printf '{"t":"2026-11-20T10:02:00.000Z","ev":"PreToolUse","tool":"Bash","id":"c"
 # a start with its own T= (`own_t`) that died before make static (451 T286: at the disk floor) wrote no launch line: no run
 run "make static"
 [ "$RC" -eq 0 ] && ok "a closing-checks start that never reached make static: no run" || no "a dead closing-checks start was counted" "(rc=$RC)"
-# the line closing-checks.sh writes as it launches make static, as `l7r-gate measure event-log phase` writes it
+# the line closing-checks.sh writes as it launches make static, as `karo-gate measure event-log phase` writes it
 printf '{"ev":"Phase","src":"closing-checks","step":"static-started","t0":"2026-11-20T10:02:01.000Z","t1":"2026-11-20T10:02:01.000Z","t":"2026-11-20T10:02:01.000Z","code":0,"make":"closing-checks","clone":"/c","task":"T06"}\n' >> "$LOG"
 run "make static"
 [ "$RC" -eq 2 ] && ok "a static run and a closing-checks run, then a third: refused" || no "a closing-checks run was not counted" "(rc=$RC)"

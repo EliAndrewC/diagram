@@ -23,7 +23,7 @@ because nothing is ever held.
   landed after 89.2 ms, and the wait is some ten times that; past it, what is on disk is counted.
 - The main session's own calls carry `names`, the tasks they name, since one session directs many builders. A builder's carry none: it
   reads other tasks' sections for its own.
-- A line carries `blocks` where the brief has a `Blocks:` line or the command an `L7R_BLOCKS=`; where neither stands the report guesses.
+- A line carries `blocks` where the brief has a `Blocks:` line or the command an `KARO_BLOCKS=`; where neither stands the report guesses.
 - A builder's lines carry the tree its brief named, by which the status line sees one that has no process of its own.
 
 `session_tree_log`: a builder's shell can be reset to another tree, and its lines filed there would be missed by a report made in the
@@ -34,7 +34,7 @@ neither is filed by where its call ran, even where its name would have told.
 line would land in one log and both reports would be wrong. The line's own words are asked first: a make command's `F=` and `T=`, the
 brief its agent was sent, the page session's brief. An `F=` with no `T=` beside it yields to a brief that names a feature. For the
 feature, the start log comes next, then the tree's holder in the builder pool, then the session's environment
-(`L7R_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), and only then `feature.json`, whose lines are marked `fallback`. The environment's are
+(`KARO_FEATURE_DIRECTORY`, `SPECIFY_FEATURE`), and only then `feature.json`, whose lines are marked `fallback`. The environment's are
 not: it declares the session's own feature, while `feature.json` names only the feature started last, a guess. It stops at these
 bounds:
 

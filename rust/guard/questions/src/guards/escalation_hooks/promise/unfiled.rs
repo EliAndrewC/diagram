@@ -1,5 +1,5 @@
 // A TURN ENDED ON FILINGS NOT FILED: the coordinating session's Stop is held while its tree holds commits `staging` lacks, or
-// uncommitted edits and new files among those it keeps (`l7r_paths::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
+// uncommitted edits and new files among those it keeps (`karo_paths::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
 // off, so the block names the `make file-staged` to run; `make stop-pass RULE=unfiled WHY=` (`owed::stop_pass`) passes the hold over
 // the lines it named, recorded, and asks again for others. No owed item passes it: a filing waits on nothing, so `make owe` refuses one.
 //
@@ -7,7 +7,7 @@
 // `staging` beside other boxes is filed), merges aside; and a changed or new file `make file-staged` would commit as the
 // coordinator's, a new one by its `FILES=` ([`new_files`]). Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND: with none of
 // those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is held
-// too where uncommitted files stop its checkout (`l7r_paths::behind`), naming them and the `make file-staged FILES=` that files them.
+// too where uncommitted files stop its checkout (`karo_paths::behind`), naming them and the `make file-staged FILES=` that files them.
 // WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
@@ -20,23 +20,23 @@
 
 use std::path::Path;
 
-use l7r_text::regex::Lazy;
+use karo_text::regex::Lazy;
 use serde_json::Value;
 
 use super::{carried, holds, re, short, Hit, Turn};
-use l7r_base::listed;
-use l7r_base::make;
-use l7r_base::state::field;
-use l7r_check_rounds::checks::git_stdout;
-use l7r_hooks::protocol::Event;
-use l7r_lane_facts::builder_brief::live::prompt;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool;
-use l7r_paths::behind;
-use l7r_paths::coordinator;
-use l7r_records::features::spec_dir;
-use l7r_text::layout::{Layout, Shape};
+use karo_base::listed;
+use karo_base::make;
+use karo_base::state::field;
+use karo_check_rounds::checks::git_stdout;
+use karo_hooks::protocol::Event;
+use karo_lane_facts::builder_brief::live::prompt;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool;
+use karo_paths::behind;
+use karo_paths::coordinator;
+use karo_records::features::spec_dir;
+use karo_text::layout::{Layout, Shape};
 
 // The make targets that file the tree onto `staging`.
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
@@ -44,8 +44,8 @@ const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
 const AGENTS: [&str; 4] = ["spec-cycle", "spec-amend", "tier-cycle", "verdict-apply"];
 // The tree's place beside a filing that held a directory back (`land_filing`'s `kept_ref::REF`), and the tree's commit lock
 // (`reviews`' `clone_lock::NAME`): written out here because the guard reaches neither crate.
-const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
-const LOCK: &str = "l7r-clone-commit.lock";
+const KEPT: &str = "refs/worktree/karo-file-staged-kept";
+const LOCK: &str = "karo-clone-commit.lock";
 
 // Whether a listed background task is a shell that files the tree.
 fn files(task: &Value) -> bool {
@@ -93,8 +93,8 @@ impl Agent {
         let within = spec_dir::feature_of(path);
         let own = |f: &String| within.is_some_and(|(name, _)| name.starts_with(f));
         self.feature.as_ref().is_some_and(own)
-            || l7r_text::logs_dir::holds(path)
-            || l7r_text::measurements::unit(path).is_some()
+            || karo_text::logs_dir::holds(path)
+            || karo_text::measurements::unit(path).is_some()
             || (self.kind == "verdict-apply" && decision)
     }
 }
@@ -161,7 +161,7 @@ fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
 // names tracked files alone, so [`edits`] never lists one. A file of a feature HEAD does not hold is left out, since it may be the
 // draft of a feature still being written, which a filing leaves for the same reason (`land_filing`'s `new_kept`).
 fn new_files(tree: &Path, agents: &[Agent]) -> Vec<String> {
-    let mut found = l7r_base::untracked::under(tree, &[]);
+    let mut found = karo_base::untracked::under(tree, &[]);
     found.retain(|p| coordinator::kept_path(p) && !owned(agents, p));
     if found.iter().any(|p| spec_dir::feature_of(p).is_some()) {
         let held = spec_dir::all_at(tree, "HEAD");
@@ -218,7 +218,8 @@ pub(crate) fn rule(
     // a filing the session sends runs as a quiet job, which shows no make while it waits its turn or between two of them; asked
     // before any git run, since it is a look at the processes alone
     let proc = carried::proc();
-    if l7r_lane::quiet_job::running(layout.common(), &proc) || carried::makes(&proc, &tree, &FILERS)
+    if karo_lane::quiet_job::running(layout.common(), &proc)
+        || carried::makes(&proc, &tree, &FILERS)
     {
         return None;
     }

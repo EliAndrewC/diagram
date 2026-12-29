@@ -41,7 +41,7 @@ Answer these, in this order:
 8. **Does every enumeration carry its search space?** (feature 185: four rounds found the same miss four times - a NAME
    was censused and treated as the MECHANISM.) A list of call sites, consumers or files to change - a removal above all -
    names the command that produced it, so its reach can be checked: "five call sites" is unfalsifiable, "five, from
-   `grep -rn locked_out --include=*.py` under l7r/" shows the Makefiles, shell scripts and registries that hold the name as
+   `grep -rn locked_out --include=*.py` under karo/" shows the Makefiles, shell scripts and registries that hold the name as
    a STRING were never searched. The list is derived from the WAIST - the narrowest function the behavior passes through,
    walked outward by callers - not from the most recognizable token; ask what would FAIL if the thing vanished, not what
    mentions it. A list produced through `| head` is a sample, not a census. A list with no stated search space, or one

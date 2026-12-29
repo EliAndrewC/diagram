@@ -1,12 +1,12 @@
 // A finding whose only answer is a filing wakes nobody. It carries what is to be filed ([`FILE`] in its evidence); each filing is left for
-// promotion's runner (`l7r_lane_facts::watch_filing`) at the check that finds it, the session idle or at work, and an [`EVENT`] line of the
+// promotion's runner (`karo_lane_facts::watch_filing`) at the check that finds it, the session idle or at work, and an [`EVENT`] line of the
 // watchdog's log holds the finding, as a wake's line would, so that what was found is not found again.
 //
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 
 use std::path::Path;
 
-use l7r_lane_facts::watch_filing::Filing;
+use karo_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::{record, said, stamp, Finding};

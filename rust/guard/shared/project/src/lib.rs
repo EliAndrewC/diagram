@@ -4,7 +4,7 @@
 //
 // THE TREE A COMMAND WORKS IN is the repository its working directory is in, and no other is asked, so one project's names never reach
 // another's tree. Where the directory is in none, it is the project a guard's session was opened in (`CLAUDE_PROJECT_DIR`), or the tree a
-// command of the gate was started from (`L7R_GATE_TREE`). A tree whose base is older than the file is read as its checkout has it, or that
+// command of the gate was started from (`KARO_GATE_TREE`). A tree whose base is older than the file is read as its checkout has it, or that
 // checkout's coordinator. Where none of the three has it, a tree of this project says so ([`settings::missing`]) and any other, a test's
 // scratch repository say, is a project that names nothing.
 //
@@ -201,7 +201,7 @@ pub fn here() -> &'static Names {
     }
     static HERE: OnceLock<Names> = OnceLock::new();
     HERE.get_or_init(|| {
-        let told = ["CLAUDE_PROJECT_DIR", "L7R_GATE_TREE"].map(std::env::var_os);
+        let told = ["CLAUDE_PROJECT_DIR", "KARO_GATE_TREE"].map(std::env::var_os);
         let (names, said) = found(&places(std::env::current_dir().ok(), told));
         said.iter().for_each(|line| eprintln!("{line}"));
         names

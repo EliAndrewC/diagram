@@ -2,15 +2,15 @@
 
 use super::cli;
 
-// `git <args>` in a repository held in memory ([`l7r_os::testkit::git`]), what it said; no process is started.
+// `git <args>` in a repository held in memory ([`karo_os::testkit::git`]), what it said; no process is started.
 pub(super) fn git(dir: &std::path::Path, args: &[&str]) -> String {
-    let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
+    let said = karo_os::testkit::git::run(&dir.to_string_lossy(), args);
     assert!(said.ok(), "{args:?}: {}", said.err);
     said.out
 }
 
-// A repository held in memory, which each check asks through `l7r_os::spawn` as it asks the real git.
-pub(super) fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
+// A repository held in memory, which each check asks through `karo_os::spawn` as it asks the real git.
+pub(super) fn repo(tag: &str) -> karo_os::tempdir::TempDir {
     let dir = super::scratch(tag);
     git(&dir, &["init", "-q", "-b", "main"]);
     dir
@@ -45,7 +45,7 @@ fn owned(args: &[&str]) -> Vec<String> {
 
 #[test]
 fn each_check_answers_by_name_and_its_run_is_recorded() {
-    l7r_project::testkit::shop();
+    karo_project::testkit::shop();
     let dir = repo("cli");
     assert_eq!(cli(&owned(&["nonsense"]), &dir).code, 2);
     let tree = dir.display().to_string();
@@ -115,7 +115,7 @@ fn a_refused_check_is_recorded_refused_and_a_failed_self_test_refuses() {
     );
 }
 
-// A crate that names the guard is rebuilt at every edit of a hook. So a gate crate whose manifest names `l7r_guard` is refused, the
+// A crate that names the guard is rebuilt at every edit of a hook. So a gate crate whose manifest names `karo_guard` is refused, the
 // refusal naming the shared crates and their path from that crate, and the real tree, where no crate but the guard names it, passes.
 // Asserts GUARD_CRATE_NOT_DEPENDED_ON.no_dependent.
 // Asserts GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead.
@@ -126,17 +126,17 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_doe
     put(
         &tree,
         "rust/guard/Cargo.toml",
-        "[package]\nname = \"l7r_guard\"\n\n[lib]\nname = \"l7r_guard\"\n",
+        "[package]\nname = \"karo_guard\"\n\n[lib]\nname = \"karo_guard\"\n",
     );
     put(
         &tree,
         "rust/guard/shared/base/Cargo.toml",
-        "[package]\nname = \"l7r_base\"\n",
+        "[package]\nname = \"karo_base\"\n",
     );
     put(
         &tree,
         "rust/gate/crates/fixture/Cargo.toml",
-        "[package]\nname = \"l7r_gate_fixture\"\n\n[dependencies]\nl7r_guard = { path = \"../../../guard\" }\n",
+        "[package]\nname = \"karo_gate_fixture\"\n\n[dependencies]\nkaro_guard = { path = \"../../../guard\" }\n",
     );
     let at = tree.display().to_string();
     let refused = cli(&owned(&["guard-deps", "--root", &at]), &dir);
@@ -147,14 +147,14 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_doe
             .contains("rust/gate/crates/fixture/Cargo.toml:5")
             && refused
                 .stderr
-                .contains("l7r_base = { path = \"../../../guard/shared/base\" }"),
+                .contains("karo_base = { path = \"../../../guard/shared/base\" }"),
         "{}",
         refused.stderr
     );
     put(
         &tree,
         "rust/gate/crates/fixture/Cargo.toml",
-        "[package]\nname = \"l7r_gate_fixture\"\n",
+        "[package]\nname = \"karo_gate_fixture\"\n",
     );
     let passed = cli(&owned(&["guard-deps", "--root", &at]), &dir);
     assert_eq!(passed.code, 0, "{}", passed.stderr);
@@ -169,9 +169,9 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_doe
 // the four-hourly look sets its clock on a busy machine against a sum of processor seconds (S2391).
 #[test]
 fn a_builder_s_check_leaves_its_time_in_the_log() {
-    let dir = l7r_os::tempdir::TempDir::new("check-timed");
+    let dir = karo_os::tempdir::TempDir::new("check-timed");
     let events = dir.join("events").display().to_string();
-    let root = l7r_text::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
+    let root = karo_text::env::Rooted::with(dir.path(), &[("KARO_EVENTS_DIR", &events)]);
     super::line(
         &root,
         ("builder-checks", "file-scale"),

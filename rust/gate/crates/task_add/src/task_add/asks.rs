@@ -10,9 +10,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::class_tags::severity::PLACE;
-use l7r_records::features::waits;
-use l7r_text::py_text::strip;
+use karo_lane::class_tags::severity::PLACE;
+use karo_records::features::waits;
+use karo_text::py_text::strip;
 
 use super::{one_line, own_file};
 use crate::tick::Env;

@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use l7r_text::layout::{common_dir, Layout};
+use karo_text::layout::{common_dir, Layout};
 
 // Whether `root` is the coordinator's tree or a paperwork dispatch's (`make paperwork-tree`), in a repository that has
 // `staging`.
@@ -16,7 +16,7 @@ pub fn at_staged(root: &Path) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).ok();
     common_dir(root).is_some_and(|common| {
         let coordinator = canon(&Layout::from_common(&common).coordinator());
-        l7r_os::work_base::tiered(root)
+        karo_os::work_base::tiered(root)
             && (canon(root).is_some_and(|r| coordinator == Some(r))
                 || crate::paperwork_tree::of(root).is_some())
     })

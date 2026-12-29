@@ -8,14 +8,14 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_base::escape::enough;
-use l7r_maps_record::pages::read_page;
+use karo_base::escape::enough;
+use karo_maps_record::pages::read_page;
 
 use crate::record::modals;
 use crate::record::owed::{read_questions, units as owed_units, units_asked, FAMILIES};
 use crate::record::re;
 use crate::record::repo::{read_text, Fail};
-use l7r_maps_record::units::{self, fingerprint, link_pair, Unit, QUESTIONS};
+use karo_maps_record::units::{self, fingerprint, link_pair, Unit, QUESTIONS};
 
 // The checks a question bundle is owed for; `record-style` is owed by a declared sweep, never by a delta.
 pub const GATED: &[&str] = &[
@@ -345,7 +345,7 @@ fn modals_for(docs: &[(String, String)], page: &str) -> Vec<String> {
                 .and_then(|c| c.get(1))
                 .map(|m| {
                     m.as_str()
-                        .trim_matches(l7r_text::py_text::is_space)
+                        .trim_matches(karo_text::py_text::is_space)
                         .to_owned()
                 });
             format!("- {}", named.unwrap_or_else(|| cls.clone()))

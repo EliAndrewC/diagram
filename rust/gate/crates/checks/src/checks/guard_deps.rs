@@ -1,14 +1,14 @@
 // PROCESS: `GUARD_CRATE_NOT_DEPENDED_ON`
 //
 // No crate builds on the guard, so that a hook edit rebuilds the guard alone. What the gate's crates, the building-map engine, the
-// browser and the embedder read of the guard's stands in the shared crates (`rust/guard/shared/<piece>`). A crate that named `l7r_guard`
+// browser and the embedder read of the guard's stands in the shared crates (`rust/guard/shared/<piece>`). A crate that named `karo_guard`
 // again would be rebuilt by every hook edit, with everything above it, and nothing else would fail. So every `Cargo.toml` under `rust/`
 // that names it as a dependency - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the workspace's, or a
 // rename through `package`, in a table, a dotted key or an inline table alike (`keys.rs`) - is refused, naming the shared crates and
 // their path from that crate.
 //
 // The guard's own manifest and its seven families' are exempt: the guard is built of them. No other crate needs the guard binary through
-// a dependency, since `l7r-guard.sh` and `hookbench` build it with `-p l7r_guard`.
+// a dependency, since `karo-guard.sh` and `hookbench` build it with `-p karo_guard`.
 //
 // The manifests are walked, not listed by git, because the workspace's `gate/crates/*` builds an untracked crate too. A run is recorded by
 // `usage_log` under `USAGE_LOG_TOOL`.
@@ -21,7 +21,7 @@ use super::{named_root, Outcome};
 // The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-guard-deps";
 // The guard's package, which no crate but its own may name.
-const GUARD: &str = "l7r_guard";
+const GUARD: &str = "karo_guard";
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The crates the guard is split into, so that an edit of one guard rebuilds its family and not them all. Only the guard and one another
 // may name them.
@@ -151,7 +151,7 @@ fn problems(root: &Path) -> (usize, Vec<(String, usize, String)>) {
 
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead
-// `l7r-gate check guard-deps [--root ROOT]`.
+// `karo-gate check guard-deps [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let root = match named_root(args, root) {
         Ok(root) => root,
@@ -161,16 +161,16 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let mut err = held_git::told(root);
     if bad.is_empty() && err.is_empty() {
         return Outcome::out(format!(
-            "guard-deps: no crate under rust/ depends on {GUARD} but the guard itself, and no library on l7r_held_git ({read} manifests read)\n"
+            "guard-deps: no crate under rust/ depends on {GUARD} but the guard itself, and no library on karo_held_git ({read} manifests read)\n"
         ));
     }
     if bad.is_empty() {
         return Outcome::refuse(err);
     }
     for (path, line, shared) in &bad {
-        let _ = writeln!(err, "guard-deps: {path}:{line}: names {GUARD} as a dependency - take the shared crate that holds the piece, as `l7r_base = {{ path = \"{shared}/base\" }}`, instead");
+        let _ = writeln!(err, "guard-deps: {path}:{line}: names {GUARD} as a dependency - take the shared crate that holds the piece, as `karo_base = {{ path = \"{shared}/base\" }}`, instead");
     }
-    let _ = writeln!(err, "guard-deps: what a crate reads of the guard is in l7r_base, l7r_records, l7r_tree_walk, l7r_check_rounds, l7r_hooks, l7r_lane, l7r_lane_facts, l7r_paths, l7r_event_log, l7r_queue or l7r_set_down (rust/guard/shared/<piece>), so a hook edit rebuilds the guard alone, 1 crate where a dependent put back 32 (feature 451 T58); a piece only the guard holds moves into one of them, as T58 moved the five guards the gate calls");
+    let _ = writeln!(err, "guard-deps: what a crate reads of the guard is in karo_base, karo_records, karo_tree_walk, karo_check_rounds, karo_hooks, karo_lane, karo_lane_facts, karo_paths, karo_event_log, karo_queue or karo_set_down (rust/guard/shared/<piece>), so a hook edit rebuilds the guard alone, 1 crate where a dependent put back 32 (feature 451 T58); a piece only the guard holds moves into one of them, as T58 moved the five guards the gate calls");
     Outcome::refuse(err)
 }
 

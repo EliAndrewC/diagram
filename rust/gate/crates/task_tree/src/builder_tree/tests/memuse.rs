@@ -14,13 +14,13 @@ const GIB: u64 = 1 << 30;
 
 // The lane's repair `id` of 9001 `task`, ejected from lane-1 and owed, written into `root`'s lane files.
 fn owe(root: &std::path::Path, id: &str, task: &str) {
-    let lane = common_of(root).join("l7r-lane");
+    let lane = common_of(root).join("karo-lane");
     let append = |file: &str, line: String| {
         let path = lane.join(file);
         let was = std::fs::read_to_string(&path).unwrap_or_default();
         put(&path, &format!("{was}{line}\n"));
     };
-    append("repairs.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"repair\": \"{id}\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef0123456{}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/l7r-lane/attempts/lane-1-1.log\"}}", &id[1..]));
+    append("repairs.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"repair\": \"{id}\", \"feature\": \"9001-x\", \"tasks\": [\"{task}\"], \"kind\": \"fix\", \"ejected\": [\"0123456789abcdef0123456789abcdef0123456{}\"], \"batch\": \"lane-1\", \"why\": \"red\", \"units\": [\"rust/gate lint\"], \"attempt\": \"/c/.git/karo-lane/attempts/lane-1-1.log\"}}", &id[1..]));
     append("lane.jsonl", format!("{{\"utc\": \"2026-12-02T05:28:21Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef0123456{}\", \"repair\": \"{id}\", \"why\": \"red\"}}", &id[1..]));
 }
 
@@ -38,7 +38,7 @@ fn a_new_tree_is_handed_out_at_any_memory_reading() {
     owe(&root, "r1", "T09");
     let own = run(&words(&["take", "T02", "9001-x"]), &root, &e);
     assert_eq!(own.code, 0, "{}", own.stderr);
-    let samples = common_of(&root).join("l7r-events/samples/mem-samples.jsonl");
+    let samples = common_of(&root).join("karo-events/samples/mem-samples.jsonl");
     put(
         &samples,
         &format!(

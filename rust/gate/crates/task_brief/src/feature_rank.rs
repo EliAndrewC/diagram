@@ -1,4 +1,4 @@
-// `l7r-gate feature-rank`: which feature ranks over the others, kept beside the pool (`policy::forms`) and never in git. `make feature-rank
+// `karo-gate feature-rank`: which feature ranks over the others, kept beside the pool (`policy::forms`) and never in git. `make feature-rank
 // F=<feature> FORM=<first|all|floor <n>|share> WORDS="<the GM's words, dated>"` sets one, `CLEAR=1` takes it away, and with no `F=` it
 // lists them. Only his words set it, so a form with none is refused; they are kept in git too, in the feature's `request.md`, which the
 // reply says where that file lacks them.
@@ -6,9 +6,9 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_queue::builder_queue::policy::forms;
-use l7r_records::features::lookup::{feature, At};
+use karo_gate_core::Reply;
+use karo_queue::builder_queue::policy::forms;
+use karo_records::features::lookup::{feature, At};
 
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
@@ -62,7 +62,7 @@ fn list(common: &Path) -> Reply {
 }
 
 fn lift(p: &Pool, f: &str) -> Result<String, String> {
-    let key = l7r_text::names::key_of(f);
+    let key = karo_text::names::key_of(f);
     Ok(if forms::set(&p.common, &key, None)? {
         format!("feature-rank: {key} ranks as every other feature again\n")
     } else {
@@ -72,11 +72,11 @@ fn lift(p: &Pool, f: &str) -> Result<String, String> {
 
 fn set(p: &Pool, f: &str, (form, words): (&str, &str)) -> Result<String, String> {
     forms::form(form)?;
-    if !l7r_base::escape::enough(words) {
+    if !karo_base::escape::enough(words) {
         return Err("WORDS= gives the GM's words, dated: only they rank a feature".to_owned());
     }
     let found = feature(At::Tree(&p.clone), f).map_err(|m| m.to_string())?;
-    let key = l7r_text::names::key_of(&found.name);
+    let key = karo_text::names::key_of(&found.name);
     // PROCESS: BUILDER_SCHEDULING_POLICY.policy_record
     forms::set(&p.common, &key, Some((form, words)))?;
     let mut said = format!("feature-rank: {key} {form} - nothing to commit\n");

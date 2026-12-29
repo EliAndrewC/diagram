@@ -5,13 +5,13 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_queue::builder_queue::repairs::Repair;
+use karo_queue::builder_queue::repairs::Repair;
 
 use super::super::repair_fit::{fitted, stamped, tasks, CAP};
 use super::super::repair_lines::line_over;
 use super::super::{block, Ask};
 
-const TREE: &str = "/diagram/.worktrees/b1";
+const TREE: &str = "/karo/.worktrees/b1";
 const NO_TREE: &str = "/no-clone/.worktrees/b1";
 
 // A fix's block for a repair whose REPAIR line is `line`, of the fixtures' feature.
@@ -38,7 +38,7 @@ fn blocked(r: &Repair, line: &str) -> String {
         ..Repair::default()
     };
     let own = line_over(&plain, &|| None);
-    let dir = l7r_os::tempdir::TempDir::new("brief-cap");
+    let dir = karo_os::tempdir::TempDir::new("brief-cap");
     let out = block(
         &a,
         ("462", "462-efficiency-backlog"),
@@ -67,10 +67,10 @@ fn repair(kind: &str, why: &str) -> Repair {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
 #[test]
 fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
-    let lane = "/diagram/.git/l7r-lane/attempts";
+    let lane = "/karo/.git/karo-lane/attempts";
     let ruled = Repair {
         attempt: "ask:lane-462-T600".to_owned(),
-        clone: "/diagram/.worktrees/coordinator".to_owned(),
+        clone: "/karo/.worktrees/coordinator".to_owned(),
         ruling: "specs/open/features/462-efficiency-backlog/arbiter.jsonl line 12".to_owned(),
         attempts: vec![
             format!("{lane}/check-3781-2.log"),
@@ -89,7 +89,7 @@ fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
         attempt: format!("{lane}/check-3781-2.log"),
         ..repair("integrate", "push")
     };
-    let rest = PathBuf::from("/diagram/.git/worktrees/b1/l7r-rest");
+    let rest = PathBuf::from("/karo/.git/worktrees/b1/karo-rest");
     // two changes, the first in conflict and the second still to apply; and a ruling on two changes
     let both = Repair {
         changes: vec!["a".repeat(40), "b".repeat(40)],
@@ -127,8 +127,8 @@ fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
 #[test]
 fn a_carry_in_conflict_names_the_rest_still_to_apply_where_one_stands() {
     let r = repair("integrate", "conflict");
-    let said = line_over(&r, &|| Some(PathBuf::from("/g/l7r-rest")));
-    let todo = "(batch check-3781, integrate: carry in conflict): the lane ejected aaaaaaaaaa bbbbbbbbbb, applied in your tree uncommitted in order, one over the other, handed in as ONE commit - resolve what stands unmerged, `git add` it, then run each line of /g/l7r-rest in order, each the same way, make it green.";
+    let said = line_over(&r, &|| Some(PathBuf::from("/g/karo-rest")));
+    let todo = "(batch check-3781, integrate: carry in conflict): the lane ejected aaaaaaaaaa bbbbbbbbbb, applied in your tree uncommitted in order, one over the other, handed in as ONE commit - resolve what stands unmerged, `git add` it, then run each line of /g/karo-rest in order, each the same way, make it green.";
     assert!(said.contains(todo), "{said}");
     let none = line_over(&r, &|| None);
     assert!(none.contains("`git add` it, make it green."), "{none}");
@@ -165,7 +165,7 @@ fn block_of(r: &Repair, task: &str) -> String {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
 #[test]
 fn a_reading_too_long_for_the_block_is_cut_and_says_how_to_read_it_whole() {
-    let log = "/diagram/.git/l7r-lane/attempts/check-3781.log";
+    let log = "/karo/.git/karo-lane/attempts/check-3781.log";
     let r = Repair {
         attempt: format!(
             "{log} (red red); nothing reverted: {}",
@@ -179,7 +179,7 @@ fn a_reading_too_long_for_the_block_is_cut_and_says_how_to_read_it_whole() {
     assert!(n > CAP - 40, "{n}: the reading is cut to what fits");
     let start = format!("fix its red on top, green; your hand-in is ONE commit there. Mend small things its output names in these files too, with tests; file only what one pass cannot. Read first: the gate's output {log} (red red); nothing reverted: docs/a.md");
     assert!(out.contains(&start), "{out}");
-    let whole = " ... (cut; whole: `grep '\"r686\"' <git common dir>/l7r-lane/repairs.jsonl`)\nSTOP POINT (fix): the REPAIR line's work, its tests with it - then ";
+    let whole = " ... (cut; whole: `grep '\"r686\"' <git common dir>/karo-lane/repairs.jsonl`)\nSTOP POINT (fix): the REPAIR line's work, its tests with it - then ";
     assert!(out.contains(whole), "{out}");
     assert!(out.ends_with("push or rewrite history.\n"), "{out}");
 }
@@ -211,8 +211,8 @@ fn a_reading_is_cut_only_where_that_saves_room() {
 fn a_fix_up_s_long_rows_are_cut_and_then_its_reds() {
     let red = "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs cover-run";
     let of = |refused: &str| Repair {
-        attempt: "/diagram/.git/l7r-lane/attempts/check-3781-2.log".to_owned(),
-        at: "refs/l7r/batch/check-3781".to_owned(),
+        attempt: "/karo/.git/karo-lane/attempts/check-3781-2.log".to_owned(),
+        at: "refs/karo/batch/check-3781".to_owned(),
         base: "c".repeat(40),
         units: vec![red.to_owned(); 9],
         refused: refused.to_owned(),

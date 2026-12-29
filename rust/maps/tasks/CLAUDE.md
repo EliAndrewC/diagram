@@ -1,6 +1,6 @@
 # `rust/maps/tasks` - what the map project asks of its own tasks
 
-The map project's program `l7r-maps-tasks`, started for the names that `.settings/project/tasks.toml` lists; no crate of the gate is built on
+The map project's program `karo-maps-tasks`, started for the names that `.settings/project/tasks.toml` lists; no crate of the gate is built on
 it. Develop's refresh builds it and keeps it. The gate's side is [`task_base`](../../gate/crates/task_base/CLAUDE.md)'s `project.rs`.
 
 | open (under `src/`) | when |

@@ -207,7 +207,7 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
     assert!(page.contains("whose types name both Map and Speed-up is map work"));
 
     // a table with no column for the work the types show
-    let dir = l7r_os::tempdir::TempDir::new("questions-speed");
+    let dir = karo_os::tempdir::TempDir::new("questions-speed");
     let path = dir.path().join(speed.page());
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, page.replace("| Map work |", "| Maps |")).unwrap();
@@ -220,8 +220,8 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
 #[test]
 fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let all = l7r_records::features::work_type::all();
-    let elsewhere = l7r_project::testkit::elsewhere("question lists");
+    let all = karo_records::features::work_type::all();
+    let elsewhere = karo_project::testkit::elsewhere("question lists");
     for list in LISTS {
         assert!(all.contains(list.of), "{}", list.of);
         let there = root().join(list.page()).is_file();
@@ -251,7 +251,7 @@ fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
 #[test]
 fn a_list_whose_page_is_not_there_is_no_list() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let dir = l7r_os::tempdir::TempDir::new("questions-no-page");
+    let dir = karo_os::tempdir::TempDir::new("questions-no-page");
     let named = |types: &str| -> Vec<&str> {
         let of = lists(dir.path(), types);
         of.iter().map(|l| l.of).collect()
@@ -296,7 +296,7 @@ fn whatever_its_types_a_task_with_a_list_is_asked_the_aim_first_and_once() {
 #[test]
 fn a_page_that_does_not_read_as_a_list_is_an_error() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let dir = l7r_os::tempdir::TempDir::new("questions-page");
+    let dir = karo_os::tempdir::TempDir::new("questions-page");
     let hook = of("Hook");
     assert!(hook
         .sorts(dir.path())
@@ -328,7 +328,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
         block("Hook", &["changed"]),
         with_trial(&block("Measurement", &["a tool"]))
     );
-    let blocks = l7r_os::plan_text::blocks(&written);
+    let blocks = karo_os::plan_text::blocks(&written);
     assert_eq!(blocks.len(), 3);
     // the second as a task filed before S2681 holds it
     for (_, text, _) in &blocks[1..] {
@@ -359,7 +359,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
 #[test]
 fn the_words_of_the_lists_pass_the_plan_lint() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
-    let dir = l7r_os::tempdir::TempDir::new("questions-lint");
+    let dir = karo_os::tempdir::TempDir::new("questions-lint");
     for list in every(&root()).chain([&CHANGE]) {
         let filed = list.attached(&root(), ("", &[]), true).unwrap();
         let section = with_trial(&filed)
@@ -404,7 +404,7 @@ fn a_shown_list_has_what_settles_each_question_under_it() {
         "\n1. **Is it needed at all?**\n   What would go wrong without it? Can that still happen?"
     ));
     assert!(!seen.contains("](") && !seen.contains("What happened"));
-    let nowhere = l7r_os::tempdir::TempDir::new("questions-shown");
+    let nowhere = karo_os::tempdir::TempDir::new("questions-shown");
     assert_eq!(shown(nowhere.path(), &text), text);
 }
 

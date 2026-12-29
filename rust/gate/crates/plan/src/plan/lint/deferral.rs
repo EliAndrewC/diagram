@@ -15,8 +15,8 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::lookup::{self, is_standalone, At, Folder, Missed};
-use l7r_text::names::STANDALONE;
+use karo_records::features::lookup::{self, is_standalone, At, Folder, Missed};
+use karo_text::names::STANDALONE;
 
 use super::super::sections::{boxed, re};
 use super::{has_label, shown};
@@ -110,7 +110,7 @@ impl Boxes {
         name.split_once('-').map_or("", |(n, _)| n)
     }
 
-    // `id` as this feature reads it: a qualified id resolved through the task map (`l7r_records::features::moved`, `specs/task-map.tsv`
+    // `id` as this feature reads it: a qualified id resolved through the task map (`karo_records::features::moved`, `specs/task-map.tsv`
     // under the root of `dir`'s tree), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
     // in this feature is bare (`477 T16` in feature 477 is `T16`), another feature's keeps its number, its space made one.
     fn canon(&self, id: &str) -> String {
@@ -124,7 +124,7 @@ impl Boxes {
             };
         };
         let root = lookup::place_of(&self.dir).0;
-        let (number, bare) = l7r_records::features::moved::resolve(&root, &c[1], &c[2]);
+        let (number, bare) = karo_records::features::moved::resolve(&root, &c[1], &c[2]);
         if number == Self::number(&self.dir) {
             bare
         } else {
@@ -134,7 +134,7 @@ impl Boxes {
 
     // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
     // feature of its number, wherever that stands in this one's tree. Not filed: why. A feature in the closed folder, or closed by its
-    // Status line (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes), has its tasks read no more: an id there that
+    // Status line (`karo_records::features::closed_by_status`, the read `make task-add`'s refusal makes), has its tasks read no more: an id there that
     // the map moves nowhere is refused.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
@@ -153,7 +153,7 @@ impl Boxes {
         })?;
         let other = root.join(&found.path);
         if found.folder == Folder::Closed
-            || l7r_records::features::closed_by_status(&other).unwrap_or(false)
+            || karo_records::features::closed_by_status(&other).unwrap_or(false)
         {
             return Err("is in a closed feature, moved by no line of specs/task-map.tsv");
         }

@@ -1,6 +1,6 @@
 // A passage of prose changed by a builder's work and on `staging` both.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::hand_in::filed;
 use super::{handed, World, DEVELOP, STAGING};

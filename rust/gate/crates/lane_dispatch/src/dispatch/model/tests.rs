@@ -279,7 +279,7 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
     ]
     .map(|n| (n.to_owned(), None));
     let set_at = ("the GM's run", "2026-12-28T17:00:00Z");
-    l7r_lane::pool_hold::run::set(&common, &list, set_at, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&common, &list, set_at, (false, 2, 10)).unwrap();
     let start = |id: &str| {
         let tree = t.path().join(id);
         if id == "S1" {

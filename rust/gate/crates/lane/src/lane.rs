@@ -1,4 +1,4 @@
-// The lane's command line, `l7r-gate lane <verb>`. Most verbs are behind a `make` target; [`USAGE`] names the main ones. `make lane`
+// The lane's command line, `karo-gate lane <verb>`. Most verbs are behind a `make` target; [`USAGE`] names the main ones. `make lane`
 // (`status`) says each hand-in on the lane and its state, each open batch and its state, the last landed batch and the repairs open. All of
 // it is computed from the pool's log, the hand-in refs, `origin/main` as the clone last fetched it, and the lane's log, so there is no kept
 // state that could fall out of step. `status` only reads: it fetches and creates nothing, and an empty lane ends 0.
@@ -12,11 +12,11 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use l7r_gate_core::Reply;
-use l7r_gate_task_base::held::REFS;
-use l7r_lane::lane_log::tail::Rows;
-use l7r_lane_facts::ref_names::TASK_BRANCHES;
-use l7r_queue::builder_queue::repairs::{Repair, FIXUP};
+use karo_gate_core::Reply;
+use karo_gate_task_base::held::REFS;
+use karo_lane::lane_log::tail::Rows;
+use karo_lane_facts::ref_names::TASK_BRANCHES;
+use karo_queue::builder_queue::repairs::{Repair, FIXUP};
 
 use crate::asks::{Asks, Programs};
 use crate::dispatch::run::restart::over;
@@ -31,7 +31,7 @@ use crate::supervised::Which;
 use crate::wake;
 use crate::watchdog::apart;
 
-const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|passed-over|slow-run]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: karo-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|passed-over|slow-run]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|spec-cycle|builders-start|run-stop|restart-override|restart-reviews|work-price|segment|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=] [WORDS=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make spec-cycle F= WHAT= HEADING=, make restart-override T= F= REASON=, make restart-reviews, make work-price, make tiers [SET=<knob>=<value> REASON=], make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
 // session's reason, its restart, the share of its wakes acted on, and the session's turns a day.
@@ -48,22 +48,22 @@ fn watchdog(words: &[&str], common: &Path, env: &dyn Fn(&str) -> Option<String>)
         ["slow-run"] => crate::watchdog::slow_run_cli(common, env, hold::now()),
         ["turns"] => crate::watchdog::turns_cli(common, env),
         ["screen-turns"] => {
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             crate::watchdog::screen_turns_cli(common, env, &now)
         }
         ["screen-drawn"] => {
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             crate::watchdog::screen_drawn_cli(common, env, &now)
         }
         ["passed-over"] => {
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             crate::watchdog::passed_over_cli(common, env, &now)
         }
         _ => crate::watchdog::report_cli(common, env, hold::now()),
     }
 }
 
-// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
+// `karo-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 // the process's environment (the runner's knobs).
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
@@ -86,7 +86,7 @@ pub(crate) fn cli_in(
     let stop_s = asks.wait_s(crate::locks::STOP_WAIT_S);
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     // where every build reads the compiler places
-    let slots = || l7r_lane::compiler_places::dir(Path::new(&env("HOME").unwrap_or_default()));
+    let slots = || karo_lane::compiler_places::dir(Path::new(&env("HOME").unwrap_or_default()));
     match words.as_slice() {
         ["status", ..] => status(cwd, asks),
         // the status line's one line, nothing outside a repository
@@ -182,7 +182,7 @@ pub(crate) fn cli_in(
                 batches: word("BATCH"),
                 answers: word("ANSWERS"),
             };
-            mend::cli(c, cwd, &ask, l7r_lane::owed_due::news::secs(hold::now()))
+            mend::cli(c, cwd, &ask, karo_lane::owed_due::news::secs(hold::now()))
         }),
         // an ask for the session's helper, `make desk ASK= | EVERY=`
         ["desk"] => in_clone(&|c| {
@@ -191,14 +191,14 @@ pub(crate) fn cli_in(
         }),
         // a spec or plan amendment's cycle: its ask, `make spec-cycle`, and the cycle itself, which the runner starts
         ["spec-cycle"] => in_clone(&|c| {
-            l7r_gate_lane_dispatch::spec_cycle::ask::cli(
+            karo_gate_lane_dispatch::spec_cycle::ask::cli(
                 c,
                 env,
-                &l7r_gate_core::record::repo::utc_now(),
+                &karo_gate_core::record::repo::utc_now(),
             )
         }),
         ["spec-cycle", "run", feature] => in_clone(&|c| {
-            l7r_gate_lane_dispatch::spec_cycle::hands::cli(c, &|k| l7r_text::env::opt(k), feature)
+            karo_gate_lane_dispatch::spec_cycle::hands::cli(c, &|k| karo_text::env::opt(k), feature)
         }),
         // a script run apart from the session, `make quiet-job SCRIPT= WHAT=`, and that job itself
         ["quiet-job"] => in_clone(&|c| {
@@ -208,18 +208,18 @@ pub(crate) fn cli_in(
                 cwd,
                 (exe, "setsid"),
                 asked,
-                &l7r_gate_core::record::repo::utc_now(),
+                &karo_gate_core::record::repo::utc_now(),
             )
         }),
-        [l7r_lane::quiet_job::FLAG, id, script, what] => in_clone(&|c| {
-            let now = l7r_gate_core::record::repo::utc_now;
+        [karo_lane::quiet_job::FLAG, id, script, what] => in_clone(&|c| {
+            let now = karo_gate_core::record::repo::utc_now;
             quiet_job::work(c, (id, script, what), &mut std::io::stdin(), &now)
         }),
         // a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
         ["moot"] => in_clone(&|c| moot_freeing(c, cwd, env)),
         ["tiers"] => in_clone(&|c| crate::tiers::show_here(c, &slots())),
         ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             crate::tiers::set_here(c, cwd, pair, why, &now, &slots())
         }),
         // the record's commit, alone and filed onto `staging`, the last step of each target that writes a setting
@@ -227,9 +227,9 @@ pub(crate) fn cli_in(
             crate::review::setting::cli(cwd, env("MSG").as_deref(), paths)
         }
         // the tier review of a batch, `make tier-review`
-        ["review", rest @ ..] => {
-            in_clone(&|c| crate::review::cli(rest, c, cwd, &l7r_gate_core::record::repo::utc_now()))
-        }
+        ["review", rest @ ..] => in_clone(&|c| {
+            crate::review::cli(rest, c, cwd, &karo_gate_core::record::repo::utc_now())
+        }),
         ["--work", common] => runner::work_cli(Path::new(common), env),
         ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),
         // a runner's supervisor, which starts it again where it dies with work waiting
@@ -277,7 +277,7 @@ fn start(c: &Path, (exe, wait_s): (&Path, f64), one: Option<Which>) -> Reply {
 // The session's verbs over the runner's run-list builders: `builders-start`, tasks started by name; `run-stop`, one ended, its task held and its clean tree freed;
 // `restart-override`, its word over a restart review's verdict; `restart-reviews`, the reviews and overrides counted; and `work-price`, each feature's spend beside its price.
 fn run_list(verb: &str, c: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     match verb {
         "builders-start" => crate::dispatch::run::named::cli(c, env, &now),
         "run-stop" => run_stop::cli(c, env, &now, Path::new("/proc")),
@@ -303,8 +303,8 @@ fn moot_freeing(c: &Path, cwd: &Path, env: &dyn Fn(&str) -> Option<String>) -> R
     }
 }
 
-// `l7r-gate land ...` under a hand landing's own hold (`hold.rs`'s `Hand`): the landing `land` (the land crate's `cli_held`, handed in by
-// its door `l7r_gate_land::lane_door`) from `cwd`, the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as
+// `karo-gate land ...` under a hand landing's own hold (`hold.rs`'s `Hand`): the landing `land` (the land crate's `cli_held`, handed in by
+// its door `karo_gate_land::lane_door`) from `cwd`, the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as
 // `make lane-release` does.
 #[must_use]
 pub fn held(args: &[String], cwd: &Path, exe: &Path, land: &HeldLanding<'_>) -> Reply {
@@ -317,8 +317,8 @@ pub fn held(args: &[String], cwd: &Path, exe: &Path, land: &HeldLanding<'_>) -> 
     )
 }
 
-// A landing run under a hand hold: `l7r_gate_land::cli_held`'s shape.
-type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land_run::HandHold) -> Reply + 'a;
+// A landing run under a hand hold: `karo_gate_land::cli_held`'s shape.
+type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn karo_gate_land_run::HandHold) -> Reply + 'a;
 
 // [`held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's in the
 // binary, a stand-in in a test (a whole landing is no unit test's). Where git never answered, no landing starts: run without a hold, it
@@ -417,7 +417,7 @@ fn status(cwd: &Path, asks: &dyn Asks) -> Reply {
 // [`status`] of the clone `common`, its refs and tasks as `asks` gives them.
 fn said(common: &Path, cwd: &Path, asks: &dyn Asks) -> Reply {
     let mut r = Reading::read(common, asks);
-    let repairs = l7r_queue::builder_queue::repairs::open(common);
+    let repairs = karo_queue::builder_queue::repairs::open(common);
     // a standing hold first, with its age and reason
     let held = hold::status_line(common, hold::now());
     // the validation switch off, said beside the hold: main not moving is then deliberate, no stall
@@ -480,7 +480,7 @@ struct Reading {
     batches: Vec<log::Batch>,
     subjects: BTreeMap<String, String>,
     // origin/main's tasks read once a feature, shared by the landed reading and the repairs'.
-    texts: l7r_records::features::tasks::TextsAt,
+    texts: karo_records::features::tasks::TextsAt,
 }
 
 impl Reading {
@@ -565,7 +565,7 @@ impl Reading {
             .filter(|(_, s)| *s == HandInState::Waiting)
             .map(|(h, _)| h.commit.clone())
             .collect();
-        let staged = l7r_os::work_base::tiered(common);
+        let staged = karo_os::work_base::tiered(common);
         let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
         let promoted = held
             .as_ref()
@@ -610,10 +610,10 @@ pub(crate) struct Stages {
 // The status segment's [`Stages`] over `logs`, its one reading of the logs, which holds the lines a hand-in's state is read from; the refs
 // as `asks` gives them.
 #[must_use]
-pub(crate) fn stage_queues(asks: &dyn Asks, logs: &l7r_lane::lane_wake::Reading) -> Stages {
+pub(crate) fn stage_queues(asks: &dyn Asks, logs: &karo_lane::lane_wake::Reading) -> Stages {
     let common = logs.common();
     let (lane, pool) = logs.logs();
-    let batches = l7r_lane::lane_log::batch_states(&lane);
+    let batches = karo_lane::lane_log::batch_states(&lane);
     let all = logs.hand_ins().to_vec();
     let r = Reading::over(asks, (lane, pool), (all, batches));
     let q = r.queued(common, asks);
@@ -652,11 +652,11 @@ fn waiting(states: &[HandInState]) -> usize {
 struct Tips(Vec<(String, String)>);
 
 impl Tips {
-    // The commits the hand-in refs keep: a done ref or a task branch, told by `l7r_lane_facts::ref_names::names`, the reader of both.
+    // The commits the hand-in refs keep: a done ref or a task branch, told by `karo_lane_facts::ref_names::names`, the reader of both.
     fn hand_ins(&self) -> BTreeSet<String> {
         self.0
             .iter()
-            .filter(|(r, _)| !l7r_lane_facts::ref_names::names(r).is_empty())
+            .filter(|(r, _)| !karo_lane_facts::ref_names::names(r).is_empty())
             .map(|(_, o)| o.clone())
             .collect()
     }

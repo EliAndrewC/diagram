@@ -6,14 +6,14 @@ use std::cell::Cell;
 use std::path::Path;
 
 use crate::real::described;
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::{json, Value};
 
 use super::{lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART};
-use l7r_lane::lane_log::promotion::UNNAMED;
+use karo_lane::lane_log::promotion::UNNAMED;
 
 // `make watchdog` over a clone whose status line shows nothing.
-fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> l7r_gate_core::Reply {
+fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> karo_gate_core::Reply {
     let shown = |_: &Path| super::line::Shown::default();
     super::cli(common, env, &|what| {
         super::apart::answer(common, env, &shown, what)
@@ -29,7 +29,7 @@ fn finding(kind: &'static str) -> Finding {
 }
 
 fn lane(common: &Path) {
-    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(common)).unwrap();
 }
 
 // Checks 1 and 2 find nothing, check 3 finds a pick with the session at work (written 10 s ago), check 4 finds it with the session
@@ -209,13 +209,13 @@ fn a_stop_keeps_the_gm_s_words_only_while_the_scheduler_is_off() {
         .contains("(10 min) and, on the GM's word, for as long after as the scheduler is off"));
     assert_eq!(lines(common).last().unwrap()["gm"], "off till Monday");
     assert!(!gm(" ").stdout.contains("on the GM's word"));
-    let clone = l7r_lane_facts::knobs::clone_of(common);
-    let by = l7r_lane::tiers::By {
+    let clone = karo_lane_facts::knobs::clone_of(common);
+    let by = karo_lane::tiers::By {
         why: "the GM said so",
         who: "E",
         utc: "2026-12-28T20:00:00Z",
     };
-    l7r_lane::tiers::set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(&clone, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let on = gm("off till Monday");
     assert_eq!(on.code, 2);
     assert!(on.stderr.contains("it is on"), "{}", on.stderr);
@@ -230,7 +230,7 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
     let t = told::dir("lane-watchdog-filing");
     let common = t.path();
     lane(common);
-    let one = |key: &str| l7r_lane_facts::watch_filing::Filing {
+    let one = |key: &str| karo_lane_facts::watch_filing::Filing {
         key: key.to_owned(),
         ..Default::default()
     };
@@ -239,7 +239,7 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
         ..finding("needless-tool-build")
     };
     // the lane's directory holds a file where the filings go: nothing is left and nothing marked, and it is found again
-    let folder = l7r_text::names::lane_dir(common).join("to-file");
+    let folder = karo_text::names::lane_dir(common).join("to-file");
     std::fs::write(&folder, "").unwrap();
     let clock = Cell::new(0.0);
     let checks = Cell::new(0);
@@ -278,7 +278,7 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
     assert_eq!(events, ["start", "filing", "filing", "wake"]);
     assert_eq!(log[1]["found"][0]["evidence"], json!({"to": 5, "file": 2}));
     assert_eq!(log[3]["found"].as_array().unwrap().len(), 1);
-    let left = l7r_lane_facts::watch_filing::waiting(common);
+    let left = karo_lane_facts::watch_filing::waiting(common);
     assert_eq!(left, [one("a"), one("b")]);
 }
 
@@ -308,20 +308,20 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let bad_hook = |n: &str| (n == super::hooks::SLOW_KNOB).then(|| "long".to_owned());
     assert_eq!(cli(&common, &bad_hook).code, 2);
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
-    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
+    std::fs::write(common.join(karo_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0".to_owned()),
         "HOME" => Some(t.path().display().to_string()),
         _ => None,
     };
-    let lock = l7r_text::names::lane_dir(&common).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
-    let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
+    let lock = karo_text::names::lane_dir(&common).join(karo_lane::lane_wake::WATCHDOG_LOCK);
+    let held = karo_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     let second = cli(&common, &env);
     assert_eq!(second.code, 2);
     assert!(second.stderr.contains("already runs"), "{}", second.stderr);
     // let go by `flock -u` and not by the drop alone: a child that another test's thread forked before its exec keeps a copy of
     // the descriptor, and the zero-wait take below would read the lock as held
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
     let _host = described::host(|_| {});
     let woke = cli(&common, &env);
@@ -344,7 +344,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     );
     // the lane's directory a file: no lock can be made
     let t2 = told::dir("lane-watchdog-cli-nolock");
-    std::fs::write(t2.path().join(l7r_text::names::LANE_DIR), "").unwrap();
+    std::fs::write(t2.path().join(karo_text::names::LANE_DIR), "").unwrap();
     assert_eq!(cli(t2.path(), &|_| None).code, 1);
 }
 
@@ -372,7 +372,7 @@ fn tasks_commit(repo: &Path, at: f64, file: &str, text: &str) {
         git.arg("-C").arg(repo).args(args);
         git.env("GIT_COMMITTER_DATE", &date)
             .env("GIT_AUTHOR_DATE", &date);
-        let done = l7r_gate_core::spawn::output(&mut git).unwrap();
+        let done = karo_gate_core::spawn::output(&mut git).unwrap();
         assert!(done.status.success(), "git {args:?}");
     }
 }
@@ -386,7 +386,7 @@ fn tasks_commit(repo: &Path, at: f64, file: &str, text: &str) {
 fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let t = told::dir("lane-watchdog-judge");
     let repo = t.path();
-    l7r_gate_core::ci::fixtures::git(repo, &["init", "-q"]);
+    karo_gate_core::ci::fixtures::git(repo, &["init", "-q"]);
     let common = &repo.join(".git");
     lane(common);
     let events = t.path().join("events");
@@ -400,7 +400,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         wake(
             2.0,
             "dispatch",
-            json!({"bundle": "/c/.git/l7r-lane/reviews/9.md"}),
+            json!({"bundle": "/c/.git/karo-lane/reviews/9.md"}),
         ),
         wake(3.0, "pick", json!({})),
         wake(4.0, "stall", json!({})),
@@ -409,12 +409,16 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         json!({"event": "stop", "reason": "nothing owed"}),
     ];
     let text: String = log.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(l7r_text::names::lane_dir(common).join(state::LOG), text).unwrap();
+    std::fs::write(karo_text::names::lane_dir(common).join(state::LOG), text).unwrap();
     let owed = json!({"note": "x", "state": "done", "done": "2026-12-12T00:05:00Z"});
-    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{owed}\n")).unwrap();
+    std::fs::write(common.join(karo_lane::owed_due::FILE), format!("{owed}\n")).unwrap();
     let brief = json!({"utc": "2026-12-12T01:03:00Z", "event": "brief", "detail": "477 T5"});
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{brief}\n")).unwrap();
-    let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/l7r-lane/reviews/9.md"});
+    std::fs::write(
+        common.join(karo_text::names::POOL_LOG),
+        format!("{brief}\n"),
+    )
+    .unwrap();
+    let launch = json!({"t": "2026-12-12T02:01:00.000Z", "ev": "PostToolUse", "tool": "Agent", "bundle": "/c/.git/karo-lane/reviews/9.md"});
     std::fs::write(events.join("477.jsonl"), format!("{launch}\n")).unwrap();
     // a filing 2 min after the 4th hour's wake, as a standalone task's file; a tick 2 min after the 5th's
     let own = "---\nid: S9\ntitle: a find\ntype: Lane\n---\n";
@@ -467,12 +471,12 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
     let common = t.path();
     lane(common);
     let at = |s: &str| {
-        let t = l7r_os::iso::parse(s).unwrap();
+        let t = karo_os::iso::parse(s).unwrap();
         json!({"utc": s, "t": t, "event": "start"})
     };
     let write = |file: &str, lines: &[Value]| {
         let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
-        std::fs::write(l7r_text::names::lane_dir(common).join(file), text).unwrap();
+        std::fs::write(karo_text::names::lane_dir(common).join(file), text).unwrap();
     };
     let restart = |utc: &str, sup: &str, died: u32, why: &str| json!({"utc": utc, "event": "restart", "supervisor": sup, "died": died, "why": why, "n": 1, "outcome": "restarted"});
     let log = [
@@ -487,10 +491,10 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
         json!({"utc": "2026-12-17T10:06:30Z", "event": "restart", "tier": "check", "killed": 77, "outcome": "held"}),
         json!({"utc": "2026-12-17T10:07:00Z", "event": "gave-up", "tier": "check", "supervisor": "check", "died": 78, "why": "it stopped on error: x, with work waiting (2 change(s))"}),
     ];
-    write(l7r_text::names::LANE_LOG, &log);
+    write(karo_text::names::LANE_LOG, &log);
     let said = |now| super::judge::report(common, common, 600.0, (0.0, now));
     // no start recorded: no line
-    let now = l7r_os::iso::parse("2026-12-17T11:00:00Z").unwrap();
+    let now = karo_os::iso::parse("2026-12-17T11:00:00Z").unwrap();
     let none = said(now);
     assert!(!none.iter().any(|l| l.contains("restart")), "{none:?}");
     write(
@@ -593,18 +597,18 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_wakes_over_a_stall_the_lane_owes_with_nothing_alive() {
-    let t = l7r_gate_task_tree::told::repo("lane-watchdog-stall");
+    let t = karo_gate_task_tree::told::repo("lane-watchdog-stall");
     let common = t.path().join(".git");
-    let by = l7r_lane::tiers::By {
+    let by = karo_lane::tiers::By {
         why: "the watchdog's stall case",
         who: "test",
         utc: "2026-12-12T12:00:00Z",
     };
-    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(t.path(), karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let names = [("477 T1".to_owned(), None)];
-    l7r_lane::pool_hold::run::set(&common, &names, ("the GM's run", "u"), (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("the GM's run", "u"), (false, 2, 10)).unwrap();
     let owed =
-        json!({"why": l7r_lane::lane_wake::heartbeat::WHY, "line": "lane: the heartbeat stalled"});
+        json!({"why": karo_lane::lane_wake::heartbeat::WHY, "line": "lane: the heartbeat stalled"});
     crate::log::append(&common, "2026-11-28T03:00:00Z", "owed", &owed).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" => Some("0".to_owned()),
@@ -682,7 +686,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
 #[test]
 fn the_release_is_builder_tree_release_s_own_call() {
     let t = told::dir("lane-watchdog-release");
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: t.path().join("b1"),
         feature: "477".to_owned(),
         tasks: vec!["T531".to_owned()],
@@ -714,7 +718,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
     crate::log::append(&common, at, "batch", &batch).unwrap();
     // an owed item due is a finding of its own, so a watch that never takes the wait's step still ends
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
-    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
+    std::fs::write(common.join(karo_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     let env = |n: &str| match n {
         "LANE_WATCHDOG_S" | "LANE_WAIT_POLL_S" | "LANE_DEAD_GRACE_S" => Some("0".to_owned()),
         "HOME" => Some(t.path().display().to_string()),
@@ -871,7 +875,7 @@ fn a_step_left_with_nothing_to_say_wakes_no_one() {
 #[test]
 fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
     use std::os::unix::process::CommandExt as _;
-    let t = l7r_gate_task_tree::told::repo("lane-watchdog-still-live");
+    let t = karo_gate_task_tree::told::repo("lane-watchdog-still-live");
     let common = t.path().join(".git");
     lane(&common);
     let env = |n: &str| match n {
@@ -899,21 +903,21 @@ fn the_command_wakes_over_a_command_that_stands_still_in_the_clone() {
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
-    let t = l7r_gate_task_tree::told::repo("lane-watchdog-live-readers");
+    let t = karo_gate_task_tree::told::repo("lane-watchdog-live-readers");
     let common = t.path().join(".git");
-    let held = l7r_text::builder_pool::Tree {
+    let held = karo_text::builder_pool::Tree {
         tree: t.path().join("b1"),
         feature: "477-x".to_owned(),
         tasks: vec!["T5".to_owned()],
         since: "2026-12-12T00:00:00Z".to_owned(),
     };
-    l7r_text::builder_pool::write(&common, &[held]).unwrap();
+    karo_text::builder_pool::write(&common, &[held]).unwrap();
     let put = |rel: &str, text: &str| {
         let file = common.join(rel);
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         std::fs::write(file, text).unwrap();
     };
-    put("l7r-reports/477-T5.md", "STATE: built, not handed in\n");
+    put("karo-reports/477-T5.md", "STATE: built, not handed in\n");
     // the session's transcript, no agent running in it
     let sid = "00000000-0000-4000-8000-000000000001";
     let session = t.path().join(format!(".claude/projects/p/{sid}.jsonl"));
@@ -934,7 +938,7 @@ fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
         )
         .unwrap();
     }
-    let attempts = l7r_text::names::lane_dir(&common).join(crate::ask::ATTEMPTS);
+    let attempts = karo_text::names::lane_dir(&common).join(crate::ask::ATTEMPTS);
     std::fs::create_dir_all(&attempts).unwrap();
     std::fs::write(attempts.join("check-3485.log"), "a line\n").unwrap();
     let env = |n: &str| match n {
@@ -997,7 +1001,7 @@ fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
         ["watchdog: stopped (a session's own watchdog takes over)"]
     );
     assert_eq!(asked.get(), 2);
-    let owed = l7r_lane::lane_wake::take_unread(common);
+    let owed = karo_lane::lane_wake::take_unread(common);
     assert_eq!(owed, ["lane: watchdog: slow-run holds"; 2]);
     let log = lines(common);
     assert!(log[0][state::UNATTENDED] == true && log[1][state::UNATTENDED] == true);
@@ -1010,8 +1014,8 @@ fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
         report.stdout
     );
     // a lane's log that takes no line is the error
-    std::fs::remove_file(l7r_text::names::lane_dir(common).join("lane.jsonl")).unwrap();
-    std::fs::create_dir(l7r_text::names::lane_dir(common).join("lane.jsonl")).unwrap();
+    std::fs::remove_file(karo_text::names::lane_dir(common).join("lane.jsonl")).unwrap();
+    std::fs::create_dir(karo_text::names::lane_dir(common).join("lane.jsonl")).unwrap();
     clock.set(2_000.0);
     let quiet = |s: f64| clock.set(clock.get() + s);
     let w = Watch { sleep: &quiet, ..w };
@@ -1040,7 +1044,7 @@ fn a_session_s_own_takes_a_stand_in_s_lock_over() {
         while lines(common).len() < 3 {
             std::thread::yield_now();
         }
-        assert!(l7r_os::tool::flock(&held, "-u"));
+        assert!(karo_os::tool::flock(&held, "-u"));
         own.join().unwrap()
     });
     let _own = own.unwrap();
@@ -1056,9 +1060,9 @@ fn the_command_runs_a_stand_in_by_its_variable() {
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
     let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
-    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
+    std::fs::write(common.join(karo_lane::owed_due::FILE), format!("{row}\n")).unwrap();
     // (a disk sweep on record, so its absence is no finding here)
-    let swept = l7r_text::names::lane_dir(&common).join(l7r_text::names::DISK_SWEEP);
+    let swept = karo_text::names::lane_dir(&common).join(karo_text::names::DISK_SWEEP);
     std::fs::create_dir_all(swept.parent().unwrap()).unwrap();
     std::fs::write(swept, "{\"utc\": \"2126-01-01T00:00:00Z\"}\n").unwrap();
     let env = |n: &str| match n {
@@ -1095,7 +1099,7 @@ fn the_watch_counts_second_compiles_and_says_an_open_flag() {
     use super::progress::{self, CHECK, LAND};
     let t = told::dir("lane-watchdog-twice");
     let (common, _) = super::flag::figures::tests::clone(t.path());
-    let at = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let at = |s: &str| karo_os::iso::parse(s).unwrap();
     let starts = progress::live::lines(&common);
     let raised = json!({"event": "wake", "t": 1.0, "found": [{"kind": "slow-run", "evidence": {"flag": "check-1"}}]});
     let bounds = progress::Bounds::of(&|_| None, 3600.0).unwrap();
@@ -1125,7 +1129,7 @@ fn a_red_is_the_standstill_s_own_once_a_helper_has_it_and_until_develop_moves() 
     let t = told::dir("lane-watchdog-owned");
     let common = t.path();
     lane(common);
-    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let log = karo_text::names::lane_dir(common).join(karo_text::names::LANE_LOG);
     let red = format!("lane: check-2 is red in x {}", UNNAMED);
     let got = || super::unowned(common, 9.0, vec![red.clone(), "lane: r4 filed".to_owned()]);
     // nobody has it yet: the red is said

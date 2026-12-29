@@ -2,15 +2,15 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
-use l7r_text::builder_pool::{write, Tree, COORDINATOR};
+use karo_gate_core::ci::fixtures::{git, put, scratch};
+use karo_text::builder_pool::{write, Tree, COORDINATOR};
 
 use super::{look, name, queue, waits, Look, Work};
 
 mod designated;
 
 pub(crate) struct Site {
-    dir: l7r_os::tempdir::TempDir,
+    dir: karo_os::tempdir::TempDir,
     pub(crate) main: PathBuf,
 }
 
@@ -24,8 +24,8 @@ impl Site {
         for (feature, open) in tasks {
             // a finished task beside the open ones, never offered
             let home = format!("specs/open/features/{feature}");
-            l7r_gate_core::ci::fixtures::tasks(&main, &home, open);
-            l7r_gate_core::ci::fixtures::tasks_done(&main, &home, &["T90 [kind: docs/map] done"]);
+            karo_gate_core::ci::fixtures::tasks(&main, &home, open);
+            karo_gate_core::ci::fixtures::tasks_done(&main, &home, &["T90 [kind: docs/map] done"]);
             for (own, on) in open.iter().filter_map(|t| t.split_once(", after ")) {
                 waits_on(&main, &home, own.split(' ').next().unwrap(), on);
             }
@@ -50,7 +50,7 @@ impl Site {
         };
         write(&s.common(), &[coordinator]).unwrap();
         s.set(r#"{"research": {"state": "open"}, "research-trees": {"state": "2"}}"#);
-        std::fs::create_dir_all(l7r_text::names::lane_dir(&s.common())).unwrap();
+        std::fs::create_dir_all(karo_text::names::lane_dir(&s.common())).unwrap();
         s
     }
 
@@ -73,7 +73,7 @@ impl Site {
     }
 
     pub(crate) fn set(&self, record: &str) {
-        l7r_os::testkit::knobs::write(&self.tree(COORDINATOR), &record);
+        karo_os::testkit::knobs::write(&self.tree(COORDINATOR), &record);
     }
 
     // A session standing in the tree of `role`.
@@ -89,7 +89,7 @@ impl Site {
     }
 
     pub(crate) fn takes(&self, lines: &str) {
-        let at = l7r_text::names::lane_dir(&self.common()).join(l7r_gate_pages::trees::TAKEN);
+        let at = karo_text::names::lane_dir(&self.common()).join(l7r_gate_pages::trees::TAKEN);
         std::fs::write(at, lines).unwrap();
     }
 
@@ -116,10 +116,10 @@ pub(crate) fn commit(tree: &Path) {
 
 // The task `id` of the feature directory `home` waiting on its task `on`, as a filing's `WAITS=` leaves its header.
 pub(crate) fn waits_on(root: &Path, home: &str, id: &str, on: &str) {
-    let own = root.join(l7r_gate_core::ci::fixtures::task_file(home, on));
+    let own = root.join(karo_gate_core::ci::fixtures::task_file(home, on));
     let on = own.file_stem().unwrap().to_string_lossy().into_owned();
-    let path = root.join(l7r_gate_core::ci::fixtures::task_file(home, id));
-    l7r_records::features::task_view::set_field(&path, "waits-on", &on).unwrap();
+    let path = root.join(karo_gate_core::ci::fixtures::task_file(home, id));
+    karo_records::features::task_view::set_field(&path, "waits-on", &on).unwrap();
 }
 
 const DUES: &[&str] = &[
@@ -185,7 +185,7 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
     assert_eq!(s.tasks(), ["507 T02"]);
     s.takes("507 T05 pages x\n");
     let held = ["507 T02".to_owned()];
-    l7r_lane::pool_hold::set(
+    karo_lane::pool_hold::set(
         &s.common(),
         &held,
         "the GM holds it",
@@ -194,15 +194,15 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
     .unwrap();
     assert_eq!(s.tasks(), ["508 T01"]);
     // and a whole feature held as a category
-    let own = l7r_lane::pool_hold::category::Category {
+    let own = karo_lane::pool_hold::category::Category {
         name: "F508".to_owned(),
         reason: "the GM holds it".to_owned(),
         utc: "2026-12-24T20:00:00Z".to_owned(),
         goes_on: false,
     };
-    l7r_lane::pool_hold::category::set(&s.common(), &[own]).unwrap();
+    karo_lane::pool_hold::category::set(&s.common(), &[own]).unwrap();
     assert_eq!(s.tasks(), Vec::<String>::new());
-    l7r_lane::pool_hold::category::clear(&s.common(), &["F508".to_owned()]).unwrap();
+    karo_lane::pool_hold::category::clear(&s.common(), &["F508".to_owned()]).unwrap();
     assert_eq!(s.tasks(), ["508 T01"]);
     put(
         &s.tree(COORDINATOR),
@@ -216,8 +216,8 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
 #[test]
 fn a_search_waits_while_research_is_put_off_and_nothing_is_looked_for_under_a_pause() {
     let s = Site::new("research-off", &[("507-dues", DUES)]);
-    let reply = l7r_gate_core::ci::fixtures::task_file("specs/open/features/507-dues", "T02");
-    l7r_records::features::task_view::set_field(&s.main.join(reply), "research", "sources")
+    let reply = karo_gate_core::ci::fixtures::task_file("specs/open/features/507-dues", "T02");
+    karo_records::features::task_view::set_field(&s.main.join(reply), "research", "sources")
         .unwrap();
     git(&s.main, &["commit", "-qam", "it searches"]);
     git(&s.main, &["branch", "-f", "staging"]);
@@ -226,7 +226,7 @@ fn a_search_waits_while_research_is_put_off_and_nothing_is_looked_for_under_a_pa
     assert_eq!(s.tasks(), ["507 T05"]);
     s.set("{}");
     assert!(s.look().is_some());
-    l7r_lane::pool_hold::pause(&s.common(), "the GM's stop", "2026-12-24T20:00:00Z").unwrap();
+    karo_lane::pool_hold::pause(&s.common(), "the GM's stop", "2026-12-24T20:00:00Z").unwrap();
     assert_eq!(s.look(), None);
     assert_eq!(Site::new("research-none", &[]).look(), None);
 }
@@ -247,7 +247,7 @@ fn a_reply_whose_queues_have_landed_is_offered_before_other_research() {
     };
     let landed = site("research-reply", &[&reply("T90")]);
     assert_eq!(landed.tasks(), ["514 T02", "507 T01", "507 T02"]);
-    l7r_lane::pool_hold::run::write_priority(&landed.common(), &["507 T02".to_owned()], "u")
+    karo_lane::pool_hold::run::write_priority(&landed.common(), &["507 T02".to_owned()], "u")
         .unwrap();
     assert_eq!(landed.tasks(), ["507 T02", "514 T02", "507 T01"]);
     let writing = "T01 [kind: docs/map] S1+C1, queue A: interest";

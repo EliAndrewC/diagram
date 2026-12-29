@@ -2,16 +2,16 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::put;
-use l7r_gate_core::record::testkit::{held as record, PAGE};
-use l7r_text::env::Rooted;
+use karo_gate_core::ci::fixtures::put;
+use karo_gate_core::record::testkit::{held as record, PAGE};
+use karo_text::env::Rooted;
 use serde_json::{json, Value};
 
 use super::super::tests::{edit, page, ONCE};
 
 // The check state of `root`: one check on question `n` in `state`, sent now, and the edits the page's round proposed.
 fn checks(root: &Path, n: &str, state: &str, edits: &Value) {
-    let mut held = json!({"dispatches": {"a": {"check": "quote-check", "subjects": [format!("q:{n}")], "state": state, "t": l7r_os::iso::now()}}});
+    let mut held = json!({"dispatches": {"a": {"check": "quote-check", "subjects": [format!("q:{n}")], "state": state, "t": karo_os::iso::now()}}});
     held["edits"] = json!({format!("q:{n}"): edits});
     put(root, ".git/checks-open.json", &held.to_string());
 }

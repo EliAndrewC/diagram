@@ -11,16 +11,16 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use l7r_base::escape;
-use l7r_base::state::field;
-use l7r_check_rounds::checks::handle;
-use l7r_event_log::own;
-use l7r_hooks::protocol::{timing, Answer, Event, Guard, OnPass};
-use l7r_os::iso::now;
-use l7r_os::log;
-use l7r_os::session::Session;
-use l7r_os::tool::{ask, ask_gate_of};
-use l7r_text::layout;
+use karo_base::escape;
+use karo_base::state::field;
+use karo_check_rounds::checks::handle;
+use karo_event_log::own;
+use karo_hooks::protocol::{timing, Answer, Event, Guard, OnPass};
+use karo_os::iso::now;
+use karo_os::log;
+use karo_os::session::Session;
+use karo_os::tool::{ask, ask_gate_of};
+use karo_text::layout;
 
 mod budget;
 mod fixloop;
@@ -52,12 +52,12 @@ const CHECKS: &[&str] = &[
 const MODALS: [&str; 3] = ["modal-form", "modal-research", "modal-depiction"];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 static DECIDE_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"\bDECIDE_OK="([^"]*)""#));
 static BUNDLE_NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"[^\s`"]*/MANIFEST\.md|/tmp/l7r-check/[^\s`")]+"#));
+    LazyLock::new(|| re(r#"[^\s`"]*/MANIFEST\.md|/tmp/karo-check/[^\s`")]+"#));
 static CHECK_BUNDLE_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"CHECK_BUNDLE_OK="([^"]*)""#));
 static CHECK_NOT_OWED_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"CHECK_NOT_OWED_OK="([^"]*)""#));
 static MANIFESTS: LazyLock<Regex> = LazyLock::new(|| re(r#"(/[^\s`"<>)]*MANIFEST\.md)"#));
@@ -112,7 +112,7 @@ fn git_root(cwd: &str, here: &Path) -> String {
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
 // DECIDE FIRST: a check waits for ITS OWN task's decisions' verdict. The task is the one its words, its builder or its page session's
-// brief name (`l7r_event_log::own`), asked of the gate as `plan decided <root> <feature> <task>`. The clone's one mark names whichever task started
+// brief name (`karo_event_log::own`), asked of the gate as `plan decided <root> <feature> <task>`. The clone's one mark names whichever task started
 // last, so it is asked only where none of these names a task. The refusal, or None; an escape is logged here.
 fn decide_first(
     event: &Event,
@@ -350,7 +350,7 @@ fn counted(input: &Value, atype: &str, prompt: &str) -> String {
 }
 
 // A record check's two gates, decide first and its bundle, then this project's own counts. What the check state says of the dispatch is
-// asked after these guards, by `checks-hooks` of `l7r-guard`, and of none that is refused here.
+// asked after these guards, by `checks-hooks` of `karo-guard`, and of none that is refused here.
 fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answer> {
     if event.tool() != "Agent" {
         return Vec::new();
@@ -399,7 +399,7 @@ pub fn passed(input: &Value) {
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let tree =
-        std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
+        std::env::var("KARO_GUARD_TREE").map_or_else(|_| here.clone(), karo_base::kept_tree::files);
     judge(event, session, &here, &tree)
 }
 

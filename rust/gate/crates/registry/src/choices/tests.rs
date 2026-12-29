@@ -3,8 +3,8 @@
 use serde_json::{json, Map, Value};
 
 use super::{applies, made, modal, modal_file, modal_key, not_choices, registry_for, table, TABLE};
-use l7r_gate_core::checks::scratch;
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::checks::scratch;
+use karo_gate_core::ci::fixtures::put;
 
 fn meta(v: &Value) -> Map<String, Value> {
     v.as_object().unwrap().clone()

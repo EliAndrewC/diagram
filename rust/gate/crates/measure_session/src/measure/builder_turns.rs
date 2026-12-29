@@ -11,7 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::scatter;
+use karo_gate_core::scatter;
 use serde_json::Value;
 
 use super::events::re;
@@ -173,7 +173,7 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
             2,
         );
     };
-    let from = l7r_check_rounds::checks::arbiter::epoch_iso(since);
+    let from = karo_check_rounds::checks::arbiter::epoch_iso(since);
     let fresh = |p: &Path| {
         let at = std::fs::metadata(p).and_then(|m| m.modified()).ok();
         at.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())

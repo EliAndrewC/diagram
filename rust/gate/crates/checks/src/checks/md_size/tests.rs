@@ -12,7 +12,7 @@ fn bytes(n: usize) -> String {
 }
 
 // A tree committed and taken as the base: `files` at the base, `origin/main` at HEAD.
-fn at_base(tag: &str, files: &[(&str, &str)]) -> l7r_os::tempdir::TempDir {
+fn at_base(tag: &str, files: &[(&str, &str)]) -> karo_os::tempdir::TempDir {
     let dir = repo(tag);
     put(&dir, "README.md", "a");
     for (rel, text) in files {
@@ -59,7 +59,7 @@ fn a_new_md_over_the_bar_is_refused_committed_or_not_and_an_untouched_one_is_not
     git(&dir, &["add", "-A"]);
     let read = format!("{} {}", git(&dir, &["write-tree"]).trim(), dir.display());
     git(&dir, &["reset", "-q"]);
-    let by_read = l7r_base::untracked::given(&read, || run(&dir));
+    let by_read = karo_base::untracked::given(&read, || run(&dir));
     assert_eq!(by_read.stderr, by_disk.stderr);
     commit(&dir);
     assert!(run(&dir).stderr.contains("specs/9/new.md is 20,001 bytes"));

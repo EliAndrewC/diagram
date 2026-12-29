@@ -1,29 +1,29 @@
-# The landing (feature 449 T121, T83's fifth slice, `ask:449-T83-scope`): `l7r-gate land` (`l7r-gate replay-owing` deleted by 449 T247).
+# The landing (feature 449 T121, T83's fifth slice, `ask:449-T83-scope`): `karo-gate land` (`karo-gate replay-owing` deleted by 449 T247).
 [package]
-name = "l7r_gate_land"
+name = "karo_gate_land"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [dependencies]
-l7r_gate_core = { path = "../core" }
-l7r_gate_land_base = { path = "../land_base" }
-l7r_gate_land_carry = { path = "../land_carry" }
-l7r_gate_land_filing = { path = "../land_filing" }
-l7r_gate_land_hand_in = { path = "../land_hand_in" }
-l7r_gate_land_run = { path = "../land_run" }
-l7r_gate_task_base = { path = "../task_base" }
-l7r_os = { path = "../../../guard/shared/os" }
-l7r_text = { path = "../../../guard/shared/text" }
+karo_gate_core = { path = "../core" }
+karo_gate_land_base = { path = "../land_base" }
+karo_gate_land_carry = { path = "../land_carry" }
+karo_gate_land_filing = { path = "../land_filing" }
+karo_gate_land_hand_in = { path = "../land_hand_in" }
+karo_gate_land_run = { path = "../land_run" }
+karo_gate_task_base = { path = "../task_base" }
+karo_os = { path = "../../../guard/shared/os" }
+karo_text = { path = "../../../guard/shared/text" }
 
 [dev-dependencies]
-l7r_gate_core = { path = "../core", features = ["testkit"] }
+karo_gate_core = { path = "../core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
-l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
-l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
-l7r_held_git = { path = "../../../guard/shared/held_git" }
+karo_gate_task_base = { path = "../task_base", features = ["testkit"] }
+karo_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+karo_gate_land_base = { path = "../land_base", features = ["testkit"] }
+karo_gate_land_run = { path = "../land_run", features = ["testkit"] }
+karo_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

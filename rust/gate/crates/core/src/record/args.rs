@@ -131,7 +131,7 @@ impl Parsed {
 }
 
 static NEGATIVE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^-\d+$|^-\d*\.\d+$").unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r"^-\d+$|^-\d*\.\d+$").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 fn resolve<'a>(specs: &'a [Spec], word: &str) -> Result<Option<&'a Spec>, String> {
@@ -249,7 +249,7 @@ pub fn given_root(given: &str) -> Result<PathBuf, Reply> {
         Ok(_) => "NotADirectoryError: [Errno 20] Not a directory",
         Err(_) => "FileNotFoundError: [Errno 2] No such file or directory",
     };
-    let shown = l7r_text::py_text::repr(named);
+    let shown = karo_text::py_text::repr(named);
     Err(Reply {
         stdout: String::new(),
         stderr: format!("{why}: PosixPath({shown})\n"),

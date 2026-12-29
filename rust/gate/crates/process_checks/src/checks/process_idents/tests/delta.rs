@@ -24,11 +24,11 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
     commit(&root);
     based(&root);
     // every ask for the untracked files is answered from one scan, the whole check's too
-    let _ = l7r_base::untracked::scans();
+    let _ = karo_base::untracked::scans();
     let clean = run(&root, &["--delta"]);
-    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(karo_base::untracked::scans(), 1);
     let _ = run(&root, &[]);
-    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(karo_base::untracked::scans(), 1);
     assert_eq!(
         (clean.code, clean.stdout.as_str()),
         (0, "check-process-idents: no problem in the delta's 0 file(s); what stands elsewhere is the landing's\n"),
@@ -297,7 +297,7 @@ fn a_rule_taken_out_is_met_in_the_unchanged_file_naming_it() {
 // Catches a base git cannot read taken for a change of nothing.
 #[test]
 fn a_base_git_cannot_read_is_refused() {
-    let root = l7r_os::tempdir::TempDir::new("pi-delta-no-git");
+    let root = karo_os::tempdir::TempDir::new("pi-delta-no-git");
     let out = super::super::delta(&root);
     assert_eq!(out.code, 1);
     assert!(

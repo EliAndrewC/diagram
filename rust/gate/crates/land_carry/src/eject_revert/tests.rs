@@ -6,9 +6,9 @@ use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::lane_log::write;
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put};
+use karo_lane::lane_log::write;
+use karo_os::tempdir::TempDir;
 use serde_json::Value;
 
 use super::super::branches::STAGING;
@@ -88,7 +88,7 @@ impl World {
     }
 
     fn log(&self) -> Vec<Value> {
-        l7r_lane::lane_log::lines_of(&write::path(&self.common()))
+        karo_lane::lane_log::lines_of(&write::path(&self.common()))
     }
 
     fn repairs(&self) -> Vec<Value> {
@@ -304,7 +304,7 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
     let w = World::new("eject-with", &[(NOTES, FIRST)]);
     let c = w.on_staging("451 T2: c", &[(NOTES, WITH_C)]);
     let l = w.on_staging("451 T3: l", &[(NOTES, WITH_L)]);
-    git(&w.root, &["update-ref", "refs/l7r/done/451-T3", &l]);
+    git(&w.root, &["update-ref", "refs/karo/done/451-T3", &l]);
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     let new = &w.staging();
@@ -319,7 +319,7 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
     let words = w.at(new, NOTES);
     assert_eq!(words.as_deref(), Some("{\"n\":1}\n{\"n\":3}\n"));
     // its done ref moved
-    assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), *new);
+    assert_eq!(git(&w.root, &["rev-parse", "refs/karo/done/451-T3"]), *new);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", new]),
         "451 T3: l"
@@ -368,7 +368,7 @@ fn a_later_hand_in_that_cannot_come_back_is_ejected_under_the_same_repair() {
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
     w.on_staging("451 T4: d", &[("rust/d.rs", "fn d() {}\n")]);
     let l = w.on_staging("451 T3: l", &[("rust/c.rs", "fn c() { 2 }\n")]);
-    git(&w.root, &["update-ref", "refs/l7r/done/451-T3", &l]);
+    git(&w.root, &["update-ref", "refs/karo/done/451-T3", &l]);
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     // nothing was carried back, so staging stands at the revert
     let revert = w.staging();
@@ -394,7 +394,7 @@ fn a_later_hand_in_that_cannot_come_back_is_ejected_under_the_same_repair() {
     assert_eq!(line["with"], c.as_str());
     assert!(line.get("arbiter").is_none(), "{line}");
     // its ref kept
-    assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), l);
+    assert_eq!(git(&w.root, &["rev-parse", "refs/karo/done/451-T3"]), l);
 }
 
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired.
@@ -753,7 +753,7 @@ fn a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are() {
     let attempt = w.repairs()[0]["attempt"].as_str().unwrap().to_owned();
     let file = w
         .common()
-        .join(format!("l7r-lane/reverts/tier-1-{}.txt", &c[..10]));
+        .join(format!("karo-lane/reverts/tier-1-{}.txt", &c[..10]));
     let want = format!(
         "git revert --no-commit of {} on {STAGING}, newest first with the later hand-ins it stops on: {}; {} (+227 more, every one in {})",
         &c[..10],
@@ -773,16 +773,16 @@ fn a_revert_that_stops_on_many_paths_names_the_first_and_where_the_rest_are() {
     super::cannot(&w.common(), NOW, &w.ejection(&c), (Vec::new(), two)).unwrap();
     let attempt = w.repairs()[0]["attempt"].as_str().unwrap().to_owned();
     assert!(attempt.ends_with("it stops on: a (why); b (why)"));
-    assert!(!w.common().join("l7r-lane/reverts").exists());
+    assert!(!w.common().join("karo-lane/reverts").exists());
     // a list that cannot be written files no entry, and the error says which file
     put(
         &w.root,
-        ".git/l7r-lane/reverts",
+        ".git/karo-lane/reverts",
         "a file in the directory's place\n",
     );
     let why = super::cannot(&w.common(), NOW, &w.ejection(&c), (Vec::new(), stops)).unwrap_err();
     let file = format!(
-        "l7r-lane/reverts/tier-1-{}.txt could not be written: ",
+        "karo-lane/reverts/tier-1-{}.txt could not be written: ",
         &c[..10]
     );
     assert!(why.contains(&file));
@@ -809,7 +809,7 @@ fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     put(
         &w.root,
-        ".git/l7r-lane/repairs.jsonl/x",
+        ".git/karo-lane/repairs.jsonl/x",
         "a directory in the file's place\n",
     );
     let one = vec!["a (why)".to_owned()];

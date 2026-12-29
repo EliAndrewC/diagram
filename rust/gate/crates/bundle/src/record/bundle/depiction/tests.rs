@@ -9,7 +9,7 @@ use crate::record::bundle::modal::{bundle, Ask};
 use crate::record::bundle::tests::held as scratch;
 use crate::record::bundle::Run;
 use crate::record::testkit::WELL;
-use l7r_gate_core::ci::fixtures::{commit_all, git, put};
+use karo_gate_core::ci::fixtures::{commit_all, git, put};
 
 const POOL_PAGE: &str = "<svg viewBox=\"0 0 9 9\"><g class=\"f k\" data-k=\"well\"><rect x=\"1\" y=\"2\" width=\"3\" stroke-width=\"9\"/><circle cx=\"4\" cy=\"5\" r=\"6\"/></g><g class=\"f o\" data-k=\"o\"><rect x=\"9\"/></g></svg>";
 
@@ -18,7 +18,7 @@ fn depiction(root: &Path, out: &str) -> (i32, Run) {
     let code = bundle(
         &mut run,
         // the test's own environment, never a session's exported answer store
-        &l7r_text::env::Rooted::with(root, &[]),
+        &karo_text::env::Rooted::with(root, &[]),
         "hamlet/well",
         &Ask {
             for_: "modal-depiction",
@@ -275,6 +275,6 @@ fn the_rare_paths_of_a_depiction_bundle() {
     };
     assert!(drawing_candidates(&root, &fresh).unwrap().is_empty());
     let bare = crate::checks::scratch("depiction-nocommit");
-    l7r_gate_core::ci::fixtures::held(&bare, &["-b", "main"]);
+    karo_gate_core::ci::fixtures::held(&bare, &["-b", "main"]);
     assert!(drawing_candidates(&bare, &fresh).unwrap().is_empty());
 }

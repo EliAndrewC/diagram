@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 
 // The binaries' names: the gate's own (`rust/gate/Cargo.toml`) and the lane's program (`rust/gate/programs/lane/Cargo.toml`),
 // which a tree's launcher runs for the lane's verbs.
-const NAMES: [&str; 2] = ["l7r-gate", "l7r-gate-lane"];
+const NAMES: [&str; 2] = ["karo-gate", "karo-gate-lane"];
 
-// This process's own binary where it is the gate's; none in any other program, a test harness (`l7r_gate_<crate>-<hash>`) among
+// This process's own binary where it is the gate's; none in any other program, a test harness (`karo_gate_<crate>-<hash>`) among
 // them.
 #[must_use]
 pub fn exe() -> Option<PathBuf> {
@@ -16,7 +16,7 @@ pub fn exe() -> Option<PathBuf> {
 }
 
 // Whether `exe` is the gate's binary: a name of [`NAMES`], or that name as the kernel gives it once a newer build has taken its
-// place (`l7r-gate (deleted)`).
+// place (`karo-gate (deleted)`).
 fn is_gate(exe: &Path) -> bool {
     exe.file_name()
         .and_then(|n| n.to_str())

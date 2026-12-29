@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 
 use super::refusal;
-use l7r_os::testkit::dir;
+use karo_os::testkit::dir;
 
 fn rulings(rows: &[(&str, &str, &str)]) -> Map<String, Value> {
     rows.iter()
@@ -9,7 +9,7 @@ fn rulings(rows: &[(&str, &str, &str)]) -> Map<String, Value> {
         .collect()
 }
 
-const PROMPT: &str = "Read /tmp/l7r-check/work-budget-budget-field/MANIFEST.md";
+const PROMPT: &str = "Read /tmp/karo-check/work-budget-budget-field/MANIFEST.md";
 
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
 #[test]

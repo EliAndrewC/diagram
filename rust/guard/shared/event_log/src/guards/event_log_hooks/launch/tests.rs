@@ -23,7 +23,7 @@ fn found(dir: &Path, id: &str, now: SystemTime) -> Option<(String, String)> {
 // only within another field, or that does not parse, is no launch.
 #[test]
 fn the_launch_is_its_start_else_its_end_in_the_log_that_holds_it() {
-    let d = l7r_os::tempdir::TempDir::new("launch-start");
+    let d = karo_os::tempdir::TempDir::new("launch-start");
     let nested = json!({"ev": "PreToolUse", "id": "other", "x": {"id": "toolu_a"}}).to_string();
     let a = format!(
         "{nested}\n{{\"id\":\"toolu_a\" broken\n{}{}",
@@ -49,7 +49,7 @@ fn the_launch_is_its_start_else_its_end_in_the_log_that_holds_it() {
 // A launch that was not kept is searched for in the logs' ends alone: no log is read whole while a prompt waits.
 #[test]
 fn a_launch_not_kept_is_not_searched_past_the_tail() {
-    let d = l7r_os::tempdir::TempDir::new("launch-tail");
+    let d = karo_os::tempdir::TempDir::new("launch-tail");
     write(d.path(), "501-a.jsonl", &far("toolu_old", TAIL_BYTES));
     std::fs::create_dir(d.join("unreadable.jsonl")).unwrap();
     assert_eq!(found(d.path(), "toolu_old", SystemTime::now()), None);
@@ -71,8 +71,8 @@ fn returned(tool: &str, id: &str, response: &Value) -> Value {
 // name can do. A log that lost the start, or is gone, leaves the search to find it.
 #[test]
 fn a_kept_launch_is_read_from_its_own_log() {
-    let d = l7r_os::tempdir::TempDir::new("launch-kept");
-    let events = d.join("l7r-events");
+    let d = karo_os::tempdir::TempDir::new("launch-kept");
+    let events = d.join("karo-events");
     std::fs::create_dir(&events).unwrap();
     let later = SystemTime::now() + Duration::from_secs(FRESH_SECS + 60);
     let bg = json!({"backgroundTaskId": "b1"});
@@ -100,8 +100,8 @@ fn a_kept_launch_is_read_from_its_own_log() {
 // A launch is kept by its return alone, and of the calls that run in the background alone.
 #[test]
 fn only_a_background_runs_return_is_kept() {
-    let d = l7r_os::tempdir::TempDir::new("launch-keep");
-    let events = d.join("l7r-events");
+    let d = karo_os::tempdir::TempDir::new("launch-keep");
+    let events = d.join("karo-events");
     let log = events.join("501-a.jsonl");
     let none = json!({});
     let mut before = returned("Workflow", "t1", &none);
@@ -124,7 +124,7 @@ fn only_a_background_runs_return_is_kept() {
 // A log not written within [`FRESH_SECS`] is not read.
 #[test]
 fn a_log_not_written_lately_is_passed_over() {
-    let d = l7r_os::tempdir::TempDir::new("launch-fresh");
+    let d = karo_os::tempdir::TempDir::new("launch-fresh");
     write(d.path(), "444-old.jsonl", &line("PreToolUse", "toolu_a"));
     let later = SystemTime::now() + Duration::from_secs(FRESH_SECS + 60);
     assert_eq!(found(d.path(), "toolu_a", later), None);

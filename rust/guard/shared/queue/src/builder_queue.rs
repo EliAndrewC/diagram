@@ -44,8 +44,8 @@ pub mod called_out;
 use facts::key_of;
 pub use facts::{facts_in, spec_texts, Reads};
 // the settled count and a piece of work as its paths and waits, the lane crate's, so a crate that needs these alone stands below the queue
-pub use l7r_lane::builder_auto::{recorded, BUILDERS};
-pub use l7r_lane::piece::Entry;
+pub use karo_lane::builder_auto::{recorded, BUILDERS};
+pub use karo_lane::piece::Entry;
 
 // The path two pieces of work share (the module's overlap rule), the shorter of the pair; none where they share none.
 #[must_use]
@@ -73,7 +73,7 @@ pub struct Unlisted {
     // The task as a reader names it: `451 T341`.
     pub tasks: String,
     // The kind its brief names: `measurement` where its task line implies one, `build-half` where
-    // [`l7r_lane_facts::builder_brief::mechanism`] reads a new command or guard in it - the test by which `make builder-brief` refuses
+    // [`karo_lane_facts::builder_brief::mechanism`] reads a new command or guard in it - the test by which `make builder-brief` refuses
     // `KIND=fix` - and `fix` otherwise; in [`Idle::unlisted`] also `tick`.
     pub kind: String,
     // `make builder-brief T=<task> F=<key> KIND=<kind>`, a measurement's `MEASURES=<n>` after it.
@@ -85,9 +85,9 @@ pub struct Unlisted {
 #[must_use]
 pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     let first = Some(prefer).filter(|p| !p.is_empty()).and_then(|p| {
-        l7r_records::features::spec_dir::matching(clone, p)
+        karo_records::features::spec_dir::matching(clone, p)
             .first()
-            .map(|d| l7r_records::features::spec_dir::name(d))
+            .map(|d| karo_records::features::spec_dir::name(d))
     });
     let open =
         crate::builder_queue::readings::open_performance(clone, common, &first.unwrap_or_default());
@@ -97,10 +97,10 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         let key = key_of(Path::new(&t.feature));
         let line = format!("- [ ] {} {}", t.id, t.title);
         // a line that implies a measurement is briefed KIND=measurement with its MEASURES=, as the policy's brief names it
-        let (kind, measures) = match l7r_lane_facts::builder_brief::measurement(&line) {
+        let (kind, measures) = match karo_lane_facts::builder_brief::measurement(&line) {
             Some(n) => ("measurement", format!(" MEASURES={n}")),
             // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
-            None if l7r_lane_facts::builder_brief::mechanism(&line, &known).is_some() => {
+            None if karo_lane_facts::builder_brief::mechanism(&line, &known).is_some() => {
                 ("build-half", String::new())
             }
             None => ("fix", String::new()),
@@ -118,7 +118,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
 }
 
 // The settled builder count of the clone holding `at`: the count recorded there ([`recorded`]), else [`BUILDERS`], either lowered to
-// the count the clone's sampler stepped to while another container is busy (`l7r_lane::builder_auto`), never raised past it; the
+// the count the clone's sampler stepped to while another container is busy (`karo_lane::builder_auto`), never raised past it; the
 // pool's cap and the sweep's warm trees read [`recorded`] unlowered. It reads the record alone, never the environment: a variable one
 // shell exported ran 15 builders past a recorded 6.
 // PROCESS: MEASURED_MAX_BUILDERS.count_recorded
@@ -126,9 +126,9 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
     let stepped = at
-        .and_then(l7r_text::layout::common_dir)
-        .and_then(|c| l7r_lane::builder_auto::read(&c));
-    l7r_lane::builder_auto::within(recorded(at, BUILDERS), stepped)
+        .and_then(karo_text::layout::common_dir)
+        .and_then(|c| karo_lane::builder_auto::read(&c));
+    karo_lane::builder_auto::within(recorded(at, BUILDERS), stepped)
 }
 
 // A pool tree standing idle: the tree (an empty path where the pool would make a new one), the repair that would fill it and its
@@ -169,13 +169,13 @@ pub enum Verdict {
 }
 
 // THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are: the main checkout holds
-// it as its own `.git` directory; a worktree holds a `.git` FILE, resolved by [`l7r_text::layout::common_dir`]. A tree with no
+// it as its own `.git` directory; a worktree holds a `.git` FILE, resolved by [`karo_text::layout::common_dir`]. A tree with no
 // `.git` of its own is never resolved upward, where a scratch directory would reach whatever repository holds it: `<clone>/.git`.
 pub(crate) fn common_of(clone: &Path) -> PathBuf {
     memo::kept("common", clone, || {
         let own = clone.join(".git");
         if own.is_file() {
-            l7r_text::layout::common_dir(clone).unwrap_or(own)
+            karo_text::layout::common_dir(clone).unwrap_or(own)
         } else {
             own
         }

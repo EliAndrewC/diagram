@@ -41,8 +41,8 @@ use serde_json::{json, Value};
 
 use super::{cite, DIR};
 use crate::checks::git_text;
-use l7r_gate_core::word_origin::Search;
-use l7r_gate_process_claims::process::each::each;
+use karo_gate_core::word_origin::Search;
+use karo_gate_process_claims::process::each::each;
 
 // The list of settings that stood uncited when the rule was first checked.
 pub const BASELINE: &str = super::checklist::BASELINE;
@@ -55,7 +55,7 @@ const SCRIPTS: &str = "scripts";
 const FORMS: &str = "PROCESS: <IDENT>, PROCESS: GUESS (no ident stands yet) or PROCESS: NONE (no process decision lies behind it)";
 
 fn build(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A test file, which holds no setting.
@@ -335,7 +335,7 @@ fn constants(
     let starts: Vec<usize> = std::iter::once(0)
         .chain(text.match_indices('\n').map(|(i, _)| i + 1))
         .collect();
-    for (qual, kind, here, last, _doc, body) in l7r_gate_process_claims::items::rust_items(text) {
+    for (qual, kind, here, last, _doc, body) in karo_gate_process_claims::items::rust_items(text) {
         let (first, last, qual) = (here + base, last + base, format!("{outer}{qual}"));
         if kind == "function" || kind == "method" {
             // a body-less declaration (`fn decl();`) has none to enter
@@ -414,7 +414,7 @@ fn constants(
 
 // The knobs and defaults of one Makefile or script at `path`, a default read at several places one setting.
 fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
-    let knob: &Regex = if l7r_text::makefile::holds(path) {
+    let knob: &Regex = if karo_text::makefile::holds(path) {
         &MAKE_KNOB
     } else {
         &SCRIPT_KNOB
@@ -475,7 +475,7 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
 
 // The folders whose Rust is read: the tooling crates and the project's own tools.
 fn rust_dirs() -> impl Iterator<Item = &'static str> {
-    RUST.into_iter().chain(l7r_project::here().list(TOOLS))
+    RUST.into_iter().chain(karo_project::here().list(TOOLS))
 }
 
 // The paths that hold every setting, as git is asked for them.
@@ -488,7 +488,7 @@ fn specs() -> Vec<&'static str> {
 pub(super) fn read(root: &Path) -> Vec<Setting> {
     #[cfg(test)]
     super::asked("settings");
-    let paths = l7r_base::untracked::with_tracked(root, &specs()).unwrap_or_default();
+    let paths = karo_base::untracked::with_tracked(root, &specs()).unwrap_or_default();
     in_files(root, &paths)
 }
 
@@ -513,7 +513,7 @@ pub(super) fn for_delta(
     idents: &[&String],
     problems: &mut Vec<String>,
 ) -> Vec<Setting> {
-    let is_baseline = |f: &String| l7r_text::settings_dir::named(f) == BASELINE;
+    let is_baseline = |f: &String| karo_text::settings_dir::named(f) == BASELINE;
     if delta.iter().any(is_baseline) {
         return judged(root, problems);
     }
@@ -532,13 +532,13 @@ pub(super) fn for_delta(
 
 // The baseline's lines at `root`, by their keys.
 fn listed(root: &Path) -> Vec<Key> {
-    let at = l7r_text::settings_dir::at(root, BASELINE);
+    let at = karo_text::settings_dir::at(root, BASELINE);
     rows(&std::fs::read_to_string(at).unwrap_or_default())
 }
 
 // Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.
 pub(super) fn judged_from(path: &str) -> bool {
-    l7r_text::settings_dir::named(path) == BASELINE || read_here(path)
+    karo_text::settings_dir::named(path) == BASELINE || read_here(path)
 }
 
 // The files whose settings `ident`'s values name.
@@ -612,12 +612,12 @@ fn row(s: &Setting) -> String {
 
 // The merge base and its baseline keys, where the base has the file; at a hand-in, the base it names.
 fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     let base = base.trim().to_owned();
     if base.is_empty() {
         return None;
     }
-    let text = l7r_gate_core::record::repo::git_show(root, &base, BASELINE)?;
+    let text = karo_gate_core::record::repo::git_show(root, &base, BASELINE)?;
     let keys = rows(&text).into_iter().collect();
     Some((base, keys))
 }
@@ -748,7 +748,7 @@ fn held(root: &Path, found: &[Setting], listed: &[Key], problems: &mut Vec<Strin
             "no longer found (changed or gone)"
         };
         problems.push(format!(
-            "{BASELINE} lists {} {} ({}), {why} - drop it: scripts/gates/l7r-gate.sh check process-idents --prune",
+            "{BASELINE} lists {} {} ({}), {why} - drop it: scripts/gates/karo-gate.sh check process-idents --prune",
             key.0, key.1, key.2
         ));
     }
@@ -773,7 +773,7 @@ fn gained(root: &Path, listed: &[Key], problems: &mut Vec<String>) {
 
 // `--seed` (the list written only where there is none) or `--prune` (the lines no longer needed dropped, none added).
 pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
-    let have = std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).ok();
+    let have = std::fs::read_to_string(karo_text::settings_dir::at(root, BASELINE)).ok();
     let found = read(root);
     let text = match (seed, have) {
         (true, Some(_)) => {
@@ -801,10 +801,10 @@ pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
         }
     };
     let lines = text.lines().count();
-    if let Some(dir) = l7r_text::settings_dir::at(root, BASELINE).parent() {
+    if let Some(dir) = karo_text::settings_dir::at(root, BASELINE).parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    std::fs::write(l7r_text::settings_dir::at(root, BASELINE), text)
+    std::fs::write(karo_text::settings_dir::at(root, BASELINE), text)
         .map_err(|e| format!("cannot write {BASELINE}: {e}"))?;
     Ok(format!("{BASELINE}: {lines} line(s)"))
 }

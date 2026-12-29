@@ -59,7 +59,7 @@ fn another_command_s_option_or_a_mention_is_none() {
         "make task-add WHY='the guard'\\''s' TITLE='the GM'\\''s words, by git clean -fd: found' 2>&1 | tail -12",
         "grep -rn 'make -f x' docs",
         "echo make --eval=x",
-        "scripts/gates/l7r-gate.sh rust test -f; make x",
+        "scripts/gates/karo-gate.sh rust test -f; make x",
     ] {
         assert!(!gives_own_recipe(cmd), "{cmd}");
     }

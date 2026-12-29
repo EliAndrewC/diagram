@@ -13,8 +13,8 @@
 
 use std::path::Path;
 
-use l7r_check_rounds::checks;
-use l7r_text::builder_pool;
+use karo_check_rounds::checks;
+use karo_text::builder_pool;
 
 use super::Landing;
 

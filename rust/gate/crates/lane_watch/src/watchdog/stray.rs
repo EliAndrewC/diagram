@@ -20,8 +20,8 @@ use std::collections::BTreeMap;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_task_tree::builder_tree::occupied::parent;
-use l7r_lane_facts::{session_proc::runs_claude, session_proc::session};
+use karo_gate_task_tree::builder_tree::occupied::parent;
+use karo_lane_facts::{session_proc::runs_claude, session_proc::session};
 use serde_json::{json, Value};
 
 use super::Finding;
@@ -59,7 +59,7 @@ const SOURCES: [&str; 2] = ["src", "side/src"];
 const PROJECTS: &str = "projects";
 
 // What a tree's launcher is made of: the scripts that decide which tool is built and run.
-const LAUNCHES: [&str; 2] = ["scripts/gates/l7r-gate.sh", "scripts/hooks/lib"];
+const LAUNCHES: [&str; 2] = ["scripts/gates/karo-gate.sh", "scripts/hooks/lib"];
 
 // The bounds, each its knob's value or its default. `again_s` is the stalls' period (`super::stall::Bounds`).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -87,7 +87,7 @@ impl Bounds {
 #[must_use]
 pub fn tools(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
     let home = || PathBuf::from(env("HOME").unwrap_or_default()).join(".cache/l7r-tools");
-    env("L7R_TOOLS_DIR").map_or_else(home, PathBuf::from)
+    env("KARO_TOOLS_DIR").map_or_else(home, PathBuf::from)
 }
 
 // A source tree that nobody owns and the binaries made for it.
@@ -122,7 +122,7 @@ pub fn found(
     now: f64,
     b: &Bounds,
 ) -> Vec<Finding> {
-    let trees = l7r_text::layout::Layout::from_common(common).trees_dir();
+    let trees = karo_text::layout::Layout::from_common(common).trees_dir();
     let built = unowned(tools, now, b.builds);
     if !built.is_empty() {
         // a settled process may name the folder found now, which was not looked for before
@@ -250,7 +250,7 @@ fn behind(common: &Path, proc: &Path, trees: &Path, live: &Live, at: (f64, f64))
     if by.is_empty() {
         return Vec::new();
     }
-    let held = l7r_text::builder_pool::read(common);
+    let held = karo_text::builder_pool::read(common);
     let stood: Vec<PathBuf> = live
         .sessions
         .iter()
@@ -285,7 +285,7 @@ fn behind(common: &Path, proc: &Path, trees: &Path, live: &Live, at: (f64, f64))
 fn why_behind(common: &Path, tree: &Path, (now, bound): (f64, f64)) -> Option<String> {
     const DEVELOP: &str = "refs/heads/develop";
     let lane = || {
-        l7r_text::builder_pool::read_all(common)
+        karo_text::builder_pool::read_all(common)
             .iter()
             .any(|t| t.lane() && t.tree == tree)
     };
@@ -294,7 +294,7 @@ fn why_behind(common: &Path, tree: &Path, (now, bound): (f64, f64)) -> Option<St
         args.extend(LAUNCHES);
         crate::git::git(tree, &args).is_some_and(|o| !o.is_empty())
     };
-    if l7r_lane::validation::off(common) && lane() && differs() {
+    if karo_lane::validation::off(common) && lane() && differs() {
         return Some(
             "the tree of validation, which is switched off, and its launching scripts are not develop's"
                 .to_owned(),
@@ -316,7 +316,7 @@ fn unowned(tools: &Path, now: f64, least: f64) -> Vec<Built> {
     let mut by: BTreeMap<&str, (usize, &str)> = BTreeMap::new();
     // the log is in the order of time, so the reading ends at the first line past the hour; a torn line has no time
     let old = |l: &str| {
-        let at = l.split('\t').next().and_then(l7r_os::iso::parse);
+        let at = l.split('\t').next().and_then(karo_os::iso::parse);
         at.is_some_and(|t| now - t >= BUILDS_S)
     };
     for line in text.lines().rev().take_while(|l| !old(l)) {
@@ -354,7 +354,7 @@ fn owned(tools: &Path, tree: &Path) -> bool {
     SOURCES.iter().any(|s| tree == tools.join(s))
         || (tree.ends_with("src") && project())
         || !tree.is_dir()
-        || l7r_text::layout::settled_git_dir(tree).is_some()
+        || karo_text::layout::settled_git_dir(tree).is_some()
 }
 
 // The last [`TAIL`] bytes of `file`; its first line may be a part of one.

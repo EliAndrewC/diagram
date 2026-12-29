@@ -6,18 +6,18 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::measure::tool_inventory::{check_paths, hook_guards, registry};
-use l7r_project::listed;
+use karo_gate_core::measure::tool_inventory::{check_paths, hook_guards, registry};
+use karo_project::listed;
 
 use super::Outcome;
 
 // The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-tool-signals";
 // What a file that records its runs names: the guard log, the usage log by name (a Rust caller's `USAGE_LOG_TOOL`) or by its command
-// (`l7r-gate log usage`), or a stated record.
+// (`karo-gate log usage`), or a stated record.
 const RECORDS: [&str; 4] = ["guard_log", "usage_log", "log usage", "# TOOL_RECORD:"];
 fn compiled(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // A call that names the usage log itself, so it counts in whatever file it stands: no list of words says which files are worth reading,
@@ -55,7 +55,7 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 // The hooks and checks that leave no record, each with its fix. They are listed by the inventory that `make tool-yield` reads too
-// (`l7r_gate_core::measure::tool_inventory`), so a settings file, Makefile or gate script it cannot read fails this check. With them, how
+// (`karo_gate_core::measure::tool_inventory`), so a settings file, Makefile or gate script it cannot read fails this check. With them, how
 // many files were judged.
 fn unrecorded(root: &Path) -> Result<(Vec<String>, usize), String> {
     let mut paths = check_paths(root)?;
@@ -71,7 +71,7 @@ fn unrecorded(root: &Path) -> Result<(Vec<String>, usize), String> {
         .map(|p| {
             let rel = p.strip_prefix(root).unwrap_or(p).display();
             let stem = p.file_stem().unwrap_or_default().to_string_lossy();
-            format!("{rel}: records none of its runs. Record its exit with `l7r-gate.sh log usage --tool {stem} --kind check --outcome <passed|refused>` (a check), call `guard_log` (a hook), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in rust/gate/crates/checks/tool-registry.json")
+            format!("{rel}: records none of its runs. Record its exit with `karo-gate.sh log usage --tool {stem} --kind check --outcome <passed|refused>` (a check), call `guard_log` (a hook), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in rust/gate/crates/checks/tool-registry.json")
         })
         .collect();
     Ok((silent, paths.len()))
@@ -102,7 +102,11 @@ fn called(root: &Path) -> Result<BTreeMap<String, String>, String> {
         let rel = p.strip_prefix(root).unwrap_or(p).to_string_lossy();
         rel.ends_with(".rs") && !rel.ends_with("tests.rs") && !rel.contains("/tests/")
     }));
-    files.extend(l7r_text::makefile::files(root).iter().map(|p| root.join(p)));
+    files.extend(
+        karo_text::makefile::files(root)
+            .iter()
+            .map(|p| root.join(p)),
+    );
     files.sort();
     let mut out = BTreeMap::new();
     for path in &files {
@@ -164,7 +168,7 @@ fn judged(root: &Path) -> Result<Result<String, Vec<String>>, String> {
     })
 }
 
-// `l7r-gate check tool-signals [--root <repo>]`.
+// `karo-gate check tool-signals [--root <repo>]`.
 pub(super) fn cli(args: &[String], here: &Path) -> Outcome {
     let root = args
         .windows(2)

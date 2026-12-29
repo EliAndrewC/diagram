@@ -6,10 +6,10 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{decide, refusal, verdict, Said};
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane_facts::builder_brief::Marker;
-use l7r_os::session::Session;
-use l7r_text::builder_pool::{write, Tree};
+use karo_hooks::protocol::{Answer, Event};
+use karo_lane_facts::builder_brief::Marker;
+use karo_os::session::Session;
+use karo_text::builder_pool::{write, Tree};
 
 const T271: &str = "/m/.worktrees/b1";
 
@@ -302,7 +302,7 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
         tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
         since: String::new(),
     };
-    let coordinating = entry(&coordinator, "", &[l7r_text::builder_pool::COORDINATOR]);
+    let coordinating = entry(&coordinator, "", &[karo_text::builder_pool::COORDINATOR]);
     write(&common, &[coordinating, entry(&tree, "451", &["T334"])]).unwrap();
     (main, coordinator, tree)
 }
@@ -314,8 +314,8 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 #[test]
 fn the_new_layout_s_pool_trees_are_read_and_held() {
-    l7r_os::log::quiet();
-    let dir = l7r_os::tempdir::TempDir::new("builder-brief-layout");
+    karo_os::log::quiet();
+    let dir = karo_os::tempdir::TempDir::new("builder-brief-layout");
     let (main, coordinator, tree) = layout_world(&dir);
     let run = |prompt: &str| {
         let input = call("builder", prompt);
@@ -475,7 +475,7 @@ fn a_line_that_reports_a_git_command_passes_and_one_that_orders_it_does_not() {
             "Do a git merge of 1b14839434.",
             "Bring the change in with `git merge 1b14839434`.",
             "You should git merge 1b14839434, which was handed in at noon.",
-            "git -C /diagram/.worktrees/b9 merge 1b14839434",
+            "git -C /karo/.worktrees/b9 merge 1b14839434",
             "git merge 1b14839434 which was handed in at noon.",
             "T63 ran the gate, so git merge 1b14839434.",
             "You must reset your HEAD to 26b0d2c702.",
@@ -520,20 +520,20 @@ fn an_integrate_repair_s_own_line_passes() {
 #[test]
 fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     use std::os::unix::process::CommandExt as _;
-    let dir = l7r_os::tempdir::TempDir::new("builder-brief-runner");
+    let dir = karo_os::tempdir::TempDir::new("builder-brief-runner");
     let common = dir.path().join(".git");
     let tree = dir.path().join(".worktrees/b1");
     std::fs::create_dir_all(&tree).unwrap();
     let mark = "run-451-T334";
     let mut child = std::process::Command::new("sleep")
         .arg("300")
-        .env(l7r_lane_facts::agent::ENV, mark)
+        .env(karo_lane_facts::agent::ENV, mark)
         .stdin(std::process::Stdio::null())
         .process_group(0)
         .spawn()
         .unwrap();
     let pid = child.id();
-    let record = l7r_lane_facts::launched::path(&common);
+    let record = karo_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();
     std::fs::write(&record, format!("{{\"utc\": \"2026-12-16T08:44:47Z\", \"tree\": \"{}\", \"pid\": {pid}, \"marker\": \"{mark}\", \"agent_log\": \"/l/run.log\"}}\n", tree.display())).unwrap();
     let pool = vec![Tree {
@@ -552,18 +552,22 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     let prompt = format!("{}\nWork in {} only.\n", m.line(), tree.display());
     // until the child has started its program, `/proc` may not show the marker in its environment: wait up to 5 s
     let ms = std::time::Duration::from_millis;
-    let _ = l7r_base::poll::until(ms(5_000), ms(5), || {
-        l7r_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
+    let _ = karo_base::poll::until(ms(5_000), ms(5), || {
+        karo_lane_facts::agent::lives(Path::new("/proc"), u64::from(pid), mark)
     });
     let got = verdict(&call("builder", &prompt), &pool);
-    let ran =
-        |l: &l7r_lane_facts::launched::Launch| (l.pid, l.marker.as_str()) == (u64::from(pid), mark);
+    let ran = |l: &karo_lane_facts::launched::Launch| {
+        (l.pid, l.marker.as_str()) == (u64::from(pid), mark)
+    };
     assert!(matches!(&got, Said::Runner(_, l) if ran(l)), "{got:?}");
     let (text, rule) = refusal(&got).unwrap();
     assert_eq!(rule, "runner-works-tree");
     assert!(text.starts_with(&format!("BLOCKED (builder-brief): builder {mark} (pid {pid}, launched 2026-12-16T08:44:47Z) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: /l/run.log\n", tree.display())), "{text}");
     // the group is the test's own child's, so the signal reaches nothing else
-    l7r_os::signal::send(l7r_os::signal::Target::Group(pid), l7r_os::signal::SIGKILL);
+    karo_os::signal::send(
+        karo_os::signal::Target::Group(pid),
+        karo_os::signal::SIGKILL,
+    );
     let _ = child.wait();
     assert_eq!(verdict(&call("builder", &prompt), &pool), Said::Pass);
 }

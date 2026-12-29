@@ -7,14 +7,14 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::questions::{aims_refusal, refusal};
-use l7r_gate_plan::plan::{
+use karo_gate_plan::plan::questions::{aims_refusal, refusal};
+use karo_gate_plan::plan::{
     approach_refusal, builds, not_small, replaces_plan_review, says_small_change, size_note,
     small_change, task_section,
 };
-use l7r_records::features::task_view;
-use l7r_text::names::{own, STANDALONE};
-use l7r_text::{builder_pool, layout};
+use karo_records::features::task_view;
+use karo_text::names::{own, STANDALONE};
+use karo_text::{builder_pool, layout};
 
 use super::{capture, finished};
 
@@ -26,7 +26,7 @@ fn section_owes(root: &Path, dir: &Path, task: &str) -> Vec<String> {
     };
     let procedure = replaces_plan_review(dir, task);
     let small = !procedure && small_change(root, &section);
-    let planned = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
+    let planned = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     let ask = if small { aims_refusal } else { refusal };
     let of = |t: &str, host: Option<&str>| {
         let part_a = planned && !procedure && !small;
@@ -54,7 +54,7 @@ pub(super) fn notice(root: &Path, changed: &[String]) -> String {
     let Some(hold) = trees.into_iter().find(|t| !t.free() && t.tree == root) else {
         return String::new();
     };
-    l7r_os::held::held(|| told_of(root, changed, &hold))
+    karo_os::held::held(|| told_of(root, changed, &hold))
 }
 
 // The crates that hold the lane's steps, by how their folders open.
@@ -83,7 +83,7 @@ pub(super) fn flow_note(changed: &[String]) -> String {
 // The line that names the guard files among `changed`, whose reason the hand-in asks as `GUARD=`; "" where there is none.
 // PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
 fn guard_note(changed: &[String]) -> String {
-    let named = |f: &&String| l7r_paths::guard_files::named(&format!("/{f}"));
+    let named = |f: &&String| karo_paths::guard_files::named(&format!("/{f}"));
     let guards: Vec<&str> = changed.iter().filter(named).map(String::as_str).collect();
     if guards.is_empty() {
         return String::new();
@@ -126,7 +126,7 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
         .map(|why| format!("check-process-idents: not refused here, but the hand-in will refuse it unless this is a build half: {why}\n"))
         .collect();
     // past the builder's review tier no section is written
-    let planned = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
+    let planned = karo_lane_facts::knobs::review_tier_at(root).at_builder();
     let size = Some(size_note(root, said)).filter(|s| planned && !s.is_empty());
     size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n"))
         + &told

@@ -8,7 +8,7 @@
 // compiled with the same features whichever crate is the root; and so over the guard's (`rust/guard` and all under it). Each is a family
 // by itself, for a run joins its builds a family at a time (`rustc`'s `family`). `embed` and `building_maps` build sets of their own and are not judged.
 //
-// WHY THE GUARD: `l7r_base` names `memchr`, which turns its `default` on for every crate that builds on the base. A crate split out below
+// WHY THE GUARD: `karo_base` names `memchr`, which turns its `default` on for every crate that builds on the base. A crate split out below
 // the base gets `memchr` through `regex` alone, without it, and its own test build compiled `serde_json`, `fancy-regex` and the crates
 // above them a second time, with nothing to say so.
 //
@@ -345,7 +345,7 @@ fn metadata(root: &Path) -> Result<Value, String> {
         .args(["metadata", "--offline", "--locked", "--format-version", "1"])
         .args(["--filter-platform", &host, "--manifest-path"])
         .arg(root.join("rust/Cargo.toml"));
-    let out = l7r_os::spawn::output(&mut cargo).map_err(|e| e.to_string())?;
+    let out = karo_os::spawn::output(&mut cargo).map_err(|e| e.to_string())?;
     if !out.status.success() {
         return Err(String::from_utf8_lossy(&out.stderr).trim_end().to_owned());
     }

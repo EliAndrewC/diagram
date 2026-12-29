@@ -10,9 +10,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_maps_record::blocked::type_name;
-use l7r_text::py_text::strip;
-use l7r_text::pyjson::{dumps, py_str, sorted};
+use karo_maps_record::blocked::type_name;
+use karo_text::py_text::strip;
+use karo_text::pyjson::{dumps, py_str, sorted};
 use serde_json::{Map, Value};
 
 use crate::{caps, re, Error, Result};

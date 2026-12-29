@@ -14,7 +14,7 @@ pub fn kept(root: &Path, before: &str, sha: &str, path: &str, held: &str) -> Res
     let Some(name) = refs_ident(path) else {
         return Ok(false);
     };
-    let scratch = git_dir(root)?.join("l7r-carry-refs");
+    let scratch = git_dir(root)?.join("karo-carry-refs");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
     let mut files = Vec::new();
     for (side, rev) in [
@@ -32,7 +32,7 @@ pub fn kept(root: &Path, before: &str, sha: &str, path: &str, held: &str) -> Res
     let (conflicts, merged) = git(root, &ask)?;
     let _ = std::fs::remove_dir_all(&scratch);
     Ok((conflicts == 0 && merged == held)
-        || l7r_gate_process_checks::checks::process_idents::refs_stand(root, name))
+        || karo_gate_process_checks::checks::process_idents::refs_stand(root, name))
 }
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
@@ -48,7 +48,7 @@ pub fn anew(root: &Path, sha: &str) -> Result<Vec<String>, String> {
         return Ok(lists);
     }
     let names: Vec<&str> = lists.iter().filter_map(|p| refs_ident(p)).collect();
-    l7r_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
+    karo_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
     let mut done = Vec::new();
     for path in lists {
         git(root, &["add", "--", &path])?;

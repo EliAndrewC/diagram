@@ -1,4 +1,4 @@
-# The diagram project's operations: `make help` lists them, `make docs` writes docs/generated/make-targets.html from the `##` lines.
+# The karo project's operations: `make help` lists them, `make docs` writes docs/generated/make-targets.html from the `##` lines.
 # A target's `##` line is published help text: keep notes and escape markers off it.
 # PROCESS: RECIPE_COMMENT_NEVER_RUNS.comment_runs_nothing
 # Comments go above a target as `#` lines. A recipe's `: "..."` string is shell, so a backtick or $$( in it RUNS.
@@ -48,8 +48,8 @@ endif
 # declare they read moved (`rust/gate/crates/rustc/src/rustc.rs`). Every crate fresh is an escape that states its reason and is recorded
 # (`FRESH=1 REASON="..."`), or `make done FULL=1`'s own logged path; `INCREMENTAL=0` and `FULL` on these targets once turned reuse off silently.
 FRESH_ESCAPE = $(if $(FRESH),$(LOGESCAPE) FRESH "$$REASON",@:)
-static rust-test counters-inert: export L7R_RUST_FRESH := $(if $(FRESH),1,$(L7R_RUST_FRESH))
-done: export L7R_RUST_FRESH := $(if $(FULL),1,)
+static rust-test counters-inert: export KARO_RUST_FRESH := $(if $(FRESH),1,$(KARO_RUST_FRESH))
+done: export KARO_RUST_FRESH := $(if $(FULL),1,)
 
 # WHERE THE TOOLS STAND (S2834): this tree; for a project with no tools of its own, the running build (`make running-build`), named by its
 # own Makefile, which then includes this one. A recipe starts a tool's script as "$(TOOLS_AT)/scripts/...", and reads or writes the project's
@@ -57,7 +57,7 @@ done: export L7R_RUST_FRESH := $(if $(FULL),1,)
 # PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
 TOOLS_AT ?= $$(git rev-parse --show-toplevel)
 
-STATE_WRITE = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" state write
+STATE_WRITE = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" state write
 
 # the logs the tools write and read, from the tree's top (`rust/guard/shared/text/src/logs_dir.rs` names each)
 LOGS = .tooling/logs
@@ -65,37 +65,37 @@ LOGS = .tooling/logs
 COHORT_FRESH = 4
 
 # ---- iteration switches (.settings/switches.toml) ----
-SWITCH = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" switches
+SWITCH = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" switches
 
 done land: export DISK_OK := $(DISK_OK)
 # THE FLOOR BUILDS A NEVER-BUILT GUARD (451 T286): its call is often a tree's first of its own guard binary (hooks run the mirror's), and
-# past the hook limit (45 s, passed by a cold build at load 56 on 2026-11-26) it died with none built; L7R_GUARD_COLD_SECS (600, a GUESS
+# past the hook limit (45 s, passed by a cold build at load 56 on 2026-11-26) it died with none built; KARO_GUARD_COLD_SECS (600, a GUESS
 # knob: ten times the slowest cold build the guard suite has measured, 60.0 s on 2026-11-11) bounds the wait and the build instead.
 # PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard
-DISK_FLOOR = $(if $(DISK_OK),$(LOGESCAPE) DISK_OK "$$DISK_OK",@L7R_GUARD_COLD_SECS="$${L7R_GUARD_COLD_SECS:-600}" "$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" --scratch-sweep floor </dev/null)
-SCRATCH_TREES = "$(TOOLS_AT)/scripts/hooks/l7r-guard.sh" --scratch-sweep trees </dev/null
+DISK_FLOOR = $(if $(DISK_OK),$(LOGESCAPE) DISK_OK "$$DISK_OK",@KARO_GUARD_COLD_SECS="$${KARO_GUARD_COLD_SECS:-600}" "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --scratch-sweep floor </dev/null)
+SCRATCH_TREES = "$(TOOLS_AT)/scripts/hooks/karo-guard.sh" --scratch-sweep trees </dev/null
 
 # READ UNBUILT (470 T83, 472 T34): a quick read or write whose answer no landing trusts as a verdict - plan-section, task-add,
-# builder-next, lane, tiers, help - runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own
-# binaries stale or not (L7R_GATE_STALE_OK, which task-add's runs of quick's lines inherit, the l7r-building-maps line among them), building
+# builder-next, lane, tiers, help - runs develop's shared tools build (KARO_GATE_TOOLS) where the tools are on, else the tree's own
+# binaries stale or not (KARO_GATE_STALE_OK, which task-add's runs of quick's lines inherit, the l7r-building-maps line among them), building
 # only where a tree has none; the landing's gate builds and judges afresh. WHY: each waited on a build slot for its tool's build -
 # task-add 152 waits, 7,216.5 s, plan-section 59, 2,577.0 s, builder-next 9, 511.6 s in the 24 h to 2026-12-03T06:00Z
 # (docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-03/472-t15-lane-width/waits.txt); 45 of task-add's 59 build holds from 2026-12-02T19:13Z were l7r-building-maps,
 # for quick's building-programs line, which reads nothing task-add writes and runs on the same binary with and without its line.
-# Not tick (it judges) nor owe / owed-done (l7r-guard.sh, another launcher).
+# Not tick (it judges) nor owe / owed-done (karo-guard.sh, another launcher).
 # Since 2026-12-23 every arbiter, tree, repair-moot, withdrawal, GM-question, review-row and research-record command too (511 T76, by hand on
 # the GM's word: "we *never* recompile or retest our tooling unless there's a strong reason"): a builder closing a repair whose tree was
 # ahead of the kept builds waited 15 minutes in line for a compiler token to write one line. Your own unlanded change of such a command
-# is tried by its crate's tests, or by scripts/gates/l7r-gate.sh called directly.
+# is tried by its crate's tests, or by scripts/gates/karo-gate.sh called directly.
 # The planning, task and reading commands since 2026-12-23 too: make decide built the whole gate tool in three builders' trees at once,
 # 18 to 22 minutes each. Left on the tree's own build: tick and the checks (they judge), docs, process-refs and the claims writers (a
 # check compares what they write).
 # test-makefile-layout.sh case 10 holds every arbiter and record recipe to it but the ones it names: a judge, or a writer of a file a check compares.
-# A CALLER THAT ASKS FOR THE TREE'S OWN BUILD (`L7R_GATE_OWN_BUILD=1`) has no other named here (S1921): the launcher takes develop's copy
+# A CALLER THAT ASKS FOR THE TREE'S OWN BUILD (`KARO_GATE_OWN_BUILD=1`) has no other named here (S1921): the launcher takes develop's copy
 # where both are set, so a task that moved a page and the program's path to it could run no such recipe on its own code. The launcher
 # still passes the setting over where the task changed no tool.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
-UNBUILT = $(if $(L7R_GATE_OWN_BUILD),,L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1)
+UNBUILT = $(if $(KARO_GATE_OWN_BUILD),,KARO_GATE_TOOLS=1 KARO_GATE_STALE_OK=1)
 
 # PROCESS: BUILDER_TREES_FROM_POOL.task_left_out
 # THE TASK LEFT OUT IS THE TREE'S OWN (S2903): these targets are about the task a builder's tree is held for, so one run there with no T=
@@ -114,7 +114,7 @@ else
 OWN_ASK := $(if $(and $(T),$(F)),,task)
 endif
 ifneq ($(OWN_ASK),)
-OWN_TOOK := $(shell $(UNBUILT) "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" builder-tree left-out "$(if $(filter feature,$(OWN_ASK)),feature,$(T))" "$(F)" "$(SPECIFY_FEATURE)")
+OWN_TOOK := $(shell $(UNBUILT) "$(TOOLS_AT)/scripts/gates/karo-gate.sh" builder-tree left-out "$(if $(filter feature,$(OWN_ASK)),feature,$(T))" "$(F)" "$(SPECIFY_FEATURE)")
 ifneq ($(OWN_TOOK),)
 override export F := $(firstword $(OWN_TOOK))
 override export T := $(if $(filter feature,$(OWN_ASK)),$(T),$(word 2,$(OWN_TOOK)))
@@ -124,14 +124,14 @@ endif
 # A STEP TIMED INTO ITS PHASE LINE (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
 # $(call TIMED,<src>,<step>,<command>) runs the command, then hands its span and exit to the one Phase writer, and exits as it did
 # (its lines feed the task time breakdown, make task-time, 451 T243)
-TIMED = t0=$$(date +%s.%N); $(3); rc=$$?; "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc" >/dev/null 2>&1; exit $$rc
+TIMED = t0=$$(date +%s.%N); $(3); rc=$$?; "$(TOOLS_AT)/scripts/gates/karo-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc" >/dev/null 2>&1; exit $$rc
 
-LOGBYPASS = "$(TOOLS_AT)/scripts/gates/l7r-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
+LOGBYPASS = "$(TOOLS_AT)/scripts/gates/karo-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
 
 # PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
 # PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 LOGESCAPE = @bash -c '. "$$0/scripts/hooks/lib/guardlog.sh"; \
-  printf "%s" "$$2" | "$$0/scripts/gates/l7r-gate.sh" escape reason-ok >/dev/null || { \
+  printf "%s" "$$2" | "$$0/scripts/gates/karo-gate.sh" escape reason-ok >/dev/null || { \
     printf "BLOCKED: %s needs a REASON (two words, eight characters) - it is what a later audit reads.\n" "$$1" >&2; \
     guard_log make blocked "$$2" "$$1-no-reason"; exit 2; }; \
   guard_log make escaped "$$2" "$$(printf "%s" "$$1" | tr "[:upper:]_" "[:lower:]-")"' "$(TOOLS_AT)"
@@ -141,7 +141,7 @@ QUICK_BUDGET = 60
 .PHONY: review-yield task-add task-tag task-unstart task-withdraw set-down where-time task-time callgrind measure-compare how-sure tasks-landed trials trial-figures trial-look census tier-counts task-progress land-batch fix-yield
 
 # THE TARGETS stand in scripts/make/<subject>.mk; scripts/make/CLAUDE.md says which file holds which. A new target goes into its
-# subject's file and that file's row of the index. Every tool that reads the targets reads them through `l7r_text::makefile`, which
+# subject's file and that file's row of the index. Every tool that reads the targets reads them through `karo_text::makefile`, which
 # follows the lines below: `include $(MAKE_PARTS)<subject>.mk`, one a line, in this form alone. A PROJECT'S OWN TARGETS (S2834) are the
 # files its scripts/make/project.mk includes in the same way by PROJECT_PARTS, the folder beside the Makefile that make was started on; every
 # project has that file.
@@ -172,14 +172,14 @@ include $(MAKE_PARTS)builder-checks.mk
 # often a tool is used"). The event log sees a target only when a session's Bash call runs it; one run from another target's
 # recipe, from a script or from the idle timer left no trace. Each parse records its goals `ran` in <git dir>/tool-usage.jsonl
 # (the default goal's name when none is given); `make -n` and `make -q` run nothing and record nothing. `make tool-yield` counts
-# a target's runs from these lines alone and reads their outcomes from the event log. The line is the gate's (`l7r-gate log goals`,
+# a target's runs from these lines alone and reads their outcomes from the event log. The line is the gate's (`karo-gate log goals`,
 # feature 449 T129), where a Python start on every parse was `usage_log.py`'s. It runs on develop's shared build and starts none: a parse
 # that waited for a build held every command of a tree behind it, a filing for over six minutes on 2026-12-23.
 
 # THE OUTERMOST MAKE'S GOAL, FOR WHAT A RECIPE LOGS (499 T33): set by the first make and kept by every make under it (`?=` leaves the
 # environment's), so the tool store's asks.log (`scripts/hooks/lib/tool-store.sh`) names the target a build was asked for, which 499
 # T31 could join only from holds.jsonl after the fact.
-export L7R_MAKE_GOAL ?= $(firstword $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
+export KARO_MAKE_GOAL ?= $(firstword $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
 ifeq (,$(findstring n,$(filter-out --%,$(firstword $(MAKEFLAGS))))$(findstring q,$(filter-out --%,$(firstword $(MAKEFLAGS)))))
-_TOOL_YIELD_RAN := $(shell L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 L7R_GATE_TOOLS=1 "$(MAKE_PARTS)../gates/l7r-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
+_TOOL_YIELD_RAN := $(shell KARO_GATE_STALE_OK=1 KARO_GATE_NO_BUILD=1 KARO_GATE_TOOLS=1 "$(MAKE_PARTS)../gates/karo-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
 endif

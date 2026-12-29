@@ -1,18 +1,18 @@
 // The research switch as the map project's programs read it: the `research` entry of `.settings/switches.toml`, `open` (research runs when a decision
 // needs it) or `deferred` (no search pass and no page session starts unasked, and a physical task's boxes may be answered
-// `deferred: UNRESEARCHED`). The guard, the tick's boxes, the brief and the switches tool (`l7r-gate switches`) all read it here.
+// `deferred: UNRESEARCHED`). The guard, the tick's boxes, the brief and the switches tool (`karo-gate switches`) all read it here.
 // The lane, which is built on no crate of the project's, reads the entry's state for its hold of the category `research` alone.
 //
 // A missing or malformed entry reads `open`, a malformed one saying MALFORMED in its why. `open` is the state in which the
 // research rules bind, so a broken file never silently defers research.
 //
 // A file missing from a tree of this project reads `open` too, but does not mean that the switch was never set: research may have
-// been deferred in it. So `missing` is set and `why` is [`l7r_project::settings::missing`]'s sentence, for the guard to refuse a
+// been deferred in it. So `missing` is set and `why` is [`karo_project::settings::missing`]'s sentence, for the guard to refuse a
 // research start with and `make switches` to show.
 
 use std::path::Path;
 
-use l7r_text::settings_file::{entries, SWITCHES};
+use karo_text::settings_file::{entries, SWITCHES};
 use serde_json::{Map, Value};
 
 // The research axis' states, the default first.
@@ -84,7 +84,7 @@ pub fn research_of(data: Option<&Map<String, Value>>) -> Research {
 // The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {
-    if let Some(gone) = l7r_project::settings::missing(root, SWITCHES) {
+    if let Some(gone) = karo_project::settings::missing(root, SWITCHES) {
         return Research {
             missing: true,
             ..Research::open(gone)

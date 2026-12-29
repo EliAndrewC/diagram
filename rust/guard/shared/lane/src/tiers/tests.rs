@@ -18,17 +18,17 @@ use super::{tree_spare_at, TREE_SPARE};
 // the run list's dispatch knob
 use super::{run_dispatches, RUN_DISPATCH};
 use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
-use l7r_lane_facts::knobs::{
+use karo_lane_facts::knobs::{
     builder_reuse, clone_of, embed_places_at, review_tier, review_tier_at, value, Knob, Knobs,
     Reuse, ReviewTier, BUILDER_REUSE, REVIEW_TIER,
 };
-use l7r_os::tempdir::TempDir;
-use l7r_os::testkit::knobs::{listed, recorded, repo, write};
-use l7r_text::settings_file::{entries, SWITCHES};
+use karo_os::tempdir::TempDir;
+use karo_os::testkit::knobs::{listed, recorded, repo, write};
+use karo_text::settings_file::{entries, SWITCHES};
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
-    l7r_lane_facts::knobs::knob(Path::new("/nowhere"), name).unwrap()
+    karo_lane_facts::knobs::knob(Path::new("/nowhere"), name).unwrap()
 }
 
 const BY: By = By {
@@ -300,7 +300,7 @@ fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
 fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let k = built_in(BUILDER_COUNT);
     // `builder_auto::BUILDERS` is held to this default by that module's own test
-    assert_eq!(k.default.parse::<usize>(), Ok(l7r_text::builder_pool::CAP));
+    assert_eq!(k.default.parse::<usize>(), Ok(karo_text::builder_pool::CAP));
     for bad in ["0", "-1", "five", ""] {
         assert!(k.takes(bad).is_err(), "{bad}");
     }
@@ -336,7 +336,7 @@ fn the_pools_spare_trees_are_a_knob_of_the_record() {
     let k = built_in(TREE_SPARE);
     assert_eq!(
         k.default.parse::<usize>(),
-        Ok(l7r_text::builder_pool::SPARE)
+        Ok(karo_text::builder_pool::SPARE)
     );
     assert_eq!((k.takes("0"), k.takes("5")), (Ok(()), Ok(())));
     assert!(k.takes("-1").is_err() && k.takes("three").is_err());
@@ -368,12 +368,12 @@ fn the_size_of_a_step_up_is_a_knob_of_the_record() {
 // Asserts MEASURED_MAX_BUILDERS.light_counted_apart.
 #[test]
 fn the_light_count_is_the_record_s() {
-    let light = l7r_text::builder_pool::LIGHT;
+    let light = karo_text::builder_pool::LIGHT;
     let k = built_in(BUILDERS_LIGHT);
     assert_eq!(k.default.parse::<usize>(), Ok(light));
     assert_eq!((k.takes("0"), k.takes("9")), (Ok(()), Ok(())));
     let (t, common) = recorded("tiers-light", &json!({}));
-    l7r_text::env::set("L7R_BUILDERS_LIGHT", "15");
+    karo_text::env::set("KARO_BUILDERS_LIGHT", "15");
     assert_eq!((lights(&common), lights_at(t.path())), (light, light));
     set(t.path(), BUILDERS_LIGHT, "9", BY).unwrap();
     let b1 = t.checkout.join(".worktrees/b1");
@@ -384,7 +384,7 @@ fn the_light_count_is_the_record_s() {
     );
     assert_eq!(lights_at(t.path()), light);
     assert_eq!(lights_at(TempDir::new("tiers-light-none").path()), light);
-    l7r_text::env::unset("L7R_BUILDERS_LIGHT");
+    karo_text::env::unset("KARO_BUILDERS_LIGHT");
 }
 
 // The set writes the builder reuse with its reason, as every knob's, over a value the knob does not take.

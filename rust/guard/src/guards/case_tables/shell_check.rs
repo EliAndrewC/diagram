@@ -12,7 +12,7 @@ pub(super) fn cases() -> Vec<Case> {
         ("an unfinished construct", cmd("if true; then"), "blocked"),
         ("an unbalanced quote", cmd("echo \"one; echo two"), "blocked"),
         ("extglob enabled on one line and used on the next", cmd("shopt -s extglob\nls !(x)"), "ok"),
-        ("an ordinary fold", cmd("cd /diagram && git log --oneline -3 | cat"), "ok"),
+        ("an ordinary fold", cmd("cd /karo && git log --oneline -3 | cat"), "ok"),
         // (2) A BACKTICK THAT WOULD RUN - valid syntax, so the parse cannot see it
         ("a code span in double quotes", cmd("echo \"use `make quick` first\""), "blocked"),
         ("a code span in an UNQUOTED heredoc", cmd("cat > a.md <<EOF\nsee `make done`\nEOF"), "blocked"),
@@ -69,11 +69,11 @@ pub(super) fn cases() -> Vec<Case> {
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),
         // (8) A SEARCH OF THE WHOLE CONTAINER, which pushes the sessions' programs out of memory
         // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
-        ("a find from the root", cmd("cd /tmp && timeout 60 find / -name 'l7r_gate_reviews-*' 2>/dev/null"), "blocked"),
+        ("a find from the root", cmd("cd /tmp && timeout 60 find / -name 'karo_gate_reviews-*' 2>/dev/null"), "blocked"),
         ("...of plain words alone", cmd("find / -name x"), "blocked"),
         ("a recursive grep of the root", cmd("grep -rn pat / | head"), "blocked"),
         ("a pkill by the name find does not run under", cmd("pkill -f \"find / -name\""), "blocked"),
-        ("a find of a folder", cmd("find /diagram/rust -name x"), "ok"),
+        ("a find of a folder", cmd("find /karo/rust -name x"), "ok"),
         ("a shallow find", cmd("find / -maxdepth 2 -name x"), "ok"),
         ("a mention in a message", cmd("git commit -m \"no find / walks\""), "ok"),
         ("the escape on it", cmd("find / -name x  # SHELL_CHECK_OK: the file may be anywhere"), "ok"),

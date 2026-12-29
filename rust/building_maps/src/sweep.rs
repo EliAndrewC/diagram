@@ -11,7 +11,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 use l7r_gate_research::Error;
 
 use crate::audit::onmap::read_on_map;
@@ -45,7 +45,7 @@ pub fn sheet(tree: &Path, m: &l7r_gate_pool::Map) -> Result<Sheet, Error> {
     let text = if generated {
         compose(tree, &m.file(".compound.json"))?
     } else {
-        l7r_gate_core::record::read_text(&svg)
+        karo_gate_core::record::read_text(&svg)
             .map_err(|_| Error::new("FileNotFoundError", format!("{}: {NO_SVG}", m.name)))?
     };
     Ok(Sheet {

@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::take_unread;
-use l7r_lane::tiers::{set, LANE_DISPATCH};
-use l7r_queue::builder_queue::light::BACK;
+use karo_lane::lane_wake::take_unread;
+use karo_lane::tiers::{set, LANE_DISPATCH};
+use karo_queue::builder_queue::light::BACK;
 use serde_json::{json, Value};
 
 use super::super::tests::{env_of, repo, shell, BY};
@@ -43,13 +43,13 @@ fn gone(
 }
 
 fn write(common: &Path, text: &str) {
-    let at = common.join("l7r-reports/468-T5-r1.md");
+    let at = common.join("karo-reports/468-T5-r1.md");
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(at, text).unwrap();
 }
 
 fn backs(common: &Path) -> Vec<Value> {
-    l7r_lane::lane_log::lines_with(&common.join(l7r_text::names::POOL_LOG), &[BACK])
+    karo_lane::lane_log::lines_with(&common.join(karo_text::names::POOL_LOG), &[BACK])
 }
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
@@ -92,7 +92,7 @@ fn a_repair_given_back_but_not_started_is_started_by_the_next_pass() {
         let tag = format!("s1785-cut-{}", report.is_some());
         let (_t, common, _, env) = gone(&tag, "/pool/light3", report);
         let line = json!({"utc": "2026-12-03T10:50:00Z", "event": BACK, "tree": "/pool/light3", "detail": "468 T5", "feature": "468", "tasks": ["T5"]});
-        l7r_gate_task_tree::builder_tree::log_in(&common, &line);
+        karo_gate_task_tree::builder_tree::log_in(&common, &line);
         assert_eq!(
             to_rust(&common, &env, NOW, &crate::dispatch::proc()).len(),
             1
@@ -126,7 +126,7 @@ fn an_ask_beside_the_step_is_said_and_no_step_starts_nothing() {
         assert_eq!(stranded(&common, proc).len(), 1);
     }
     let (_t, common, _, env) = gone("s1785-stale", "/pool/light3", Some(&both));
-    let at = common.join("l7r-reports/468-T5-r1.md");
+    let at = common.join("karo-reports/468-T5-r1.md");
     let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1);
     let f = std::fs::File::options().write(true).open(at).unwrap();
     f.set_modified(old).unwrap();

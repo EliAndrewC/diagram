@@ -1,15 +1,15 @@
-// A tree that the project files by a command of its own (`l7r-gate land --file-own`), its commits filed onto `staging` and the tree synced to
+// A tree that the project files by a command of its own (`karo-gate land --file-own`), its commits filed onto `staging` and the tree synced to
 // the tip for its next session. The project here is a stand-in with shelf trees, `.worktrees/shelf` and `.worktrees/shelf11`, filed by its
 // `make file-shelf`.
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::own_tree::{file_own, file_own_at, synced};
 use super::{World, UNSET};
-use l7r_gate_land_base::testkit::TASKS;
+use karo_gate_land_base::testkit::TASKS;
 
 const OWN: &str = "docs/shelf/0001-x.html";
 
@@ -368,7 +368,7 @@ fn a_stopped_filing_names_make_file_own() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.filed_by_own_door.
 #[test]
 fn no_shelf_tree_reply_names_make_file_staged() {
-    let names_its_own_door = |said: &l7r_gate_core::Reply, what: &str| {
+    let names_its_own_door = |said: &karo_gate_core::Reply, what: &str| {
         let text = format!("{}{}", said.stdout, said.stderr);
         assert!(text.contains(what), "{text}");
         assert!(text.contains("make file-shelf"), "{text}");

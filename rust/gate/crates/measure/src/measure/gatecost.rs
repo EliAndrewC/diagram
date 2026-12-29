@@ -14,9 +14,9 @@ const RECENT: usize = 25;
 
 // PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 // The last [`RECENT`] green runs of `target` in the scope asked, oldest first, an incremental run left out. Every tree of the
-// checkout writes to the one store of the git common directory (`l7r_records::records`), so they are the runs of all of them.
+// checkout writes to the one store of the git common directory (`karo_records::records`), so they are the runs of all of them.
 fn runs(root: &Path, target: &str, scope: Option<&str>) -> Vec<Value> {
-    let log = l7r_records::records::log_dir(root, l7r_records::records::RUN);
+    let log = karo_records::records::log_dir(root, karo_records::records::RUN);
     let mut all: Vec<Value> = json_files(&log)
         .iter()
         .filter_map(|path| {
@@ -59,7 +59,7 @@ pub fn run_count(root: &Path, target: &str, scope: Option<&str>) -> usize {
     runs(root, target, scope).len()
 }
 
-// `l7r-gate measure gatecost <target> [scope] | --count <target> [scope]`. A median is printed only where the log
+// `karo-gate measure gatecost <target> [scope] | --count <target> [scope]`. A median is printed only where the log
 // can answer; `--count` prints 0 where it cannot.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let (count, words) = match args.first().map(String::as_str) {

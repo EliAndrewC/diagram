@@ -8,8 +8,8 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_core::plan::git_line;
-use l7r_text::names::STANDALONE;
+use karo_gate_core::plan::git_line;
+use karo_text::names::STANDALONE;
 
 use super::rule::HOME;
 
@@ -18,7 +18,7 @@ const NOTES: &str = "docs/process/reviewer-notes";
 // A feature and its task ids, `481 T10, T20` or `F481.T10` - a bare id after a comma continuing the feature before it - or a standalone
 // task's, `S12`.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bF?(\d{3})[ .](T\d+[a-z]?(?:, T\d+[a-z]?)*)\b|\b(S\d+[a-z]?)\b")
+    karo_text::regex::build(r"\bF?(\d{3})[ .](T\d+[a-z]?(?:, T\d+[a-z]?)*)\b|\b(S\d+[a-z]?)\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -27,7 +27,7 @@ pub type Number = (u32, Option<char>);
 
 // The number of the task id `id`, `T06` or `S12a`; none for any other word.
 pub fn number(id: &str) -> Option<Number> {
-    let own = id.get(1..).filter(|_| l7r_text::py_text::is_task(id))?;
+    let own = id.get(1..).filter(|_| karo_text::py_text::is_task(id))?;
     let digits = own.trim_end_matches(|c: char| c.is_ascii_lowercase());
     Some((digits.parse().ok()?, own[digits.len()..].chars().next()))
 }

@@ -1,7 +1,7 @@
 // The clone files onto `staging` and not main. A clone ahead of `origin/main` by filings that `staging` holds is no
 // refusal, and one holding commits `staging` lacks is handed a tree all the same. A `staging` the clone cannot read is refused, naming `make tiers-init`.
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::ci::fixtures::{commit, git};
 
 use super::develop::at_develop;
 use super::words;
@@ -11,7 +11,7 @@ use crate::told::{doors, layout_world, Told, HOLDING, REFUSING};
 const STAGING: &str = "refs/heads/staging";
 
 // A take handed out with the clone's HEAD filed, or nothing to file: no line saying it was left.
-fn handed_filed(said: &l7r_gate_core::Reply) {
+fn handed_filed(said: &karo_gate_core::Reply) {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         !said.stderr.contains("is not filed onto staging"),
@@ -22,7 +22,7 @@ fn handed_filed(said: &l7r_gate_core::Reply) {
 
 // A `develop` take handed out at the tip with the clone's HEAD left unfiled, because a commit of its own changes a file that no
 // handout files; it is named with the one command.
-fn handed_unfiled(said: &l7r_gate_core::Reply) {
+fn handed_unfiled(said: &karo_gate_core::Reply) {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stderr
@@ -52,9 +52,9 @@ fn ahead(tag: &str, doors: Vec<String>) -> (Told, std::path::PathBuf, crate::bui
 
 // The lines the filing wrote on the lane's log: each its HEAD, its words and whether it wakes no one.
 fn logged(root: &std::path::Path) -> Vec<(String, String, bool)> {
-    let log = l7r_lane::lane_log::write::path(&crate::world::common_of(root));
+    let log = karo_lane::lane_log::write::path(&crate::world::common_of(root));
     let text = |v: &serde_json::Value| v.as_str().unwrap().to_owned();
-    l7r_lane::lane_log::lines_with(&log, &["file-head"])
+    karo_lane::lane_log::lines_with(&log, &["file-head"])
         .iter()
         .map(|l| (text(&l["head"]), text(&l["line"]), l["info"] == true))
         .collect()

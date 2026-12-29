@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{connect, host, name, take};
 use crate::testkit::{own, stand};
@@ -16,7 +16,7 @@ use crate::{Network, Options};
 fn places_in(dir: &Path) -> impl Fn(&str) -> String + Sync {
     let places = dir.join("places").display().to_string();
     move |k| {
-        if k == "L7R_EMBED_PLACES_DIR" {
+        if k == "KARO_EMBED_PLACES_DIR" {
             places.clone()
         } else {
             String::new()
@@ -190,7 +190,7 @@ fn a_model_is_loaded_only_once_there_is_room_for_it() {
     std::fs::write(dir.path().join("memory.max"), format!("{}\n", 10_u64 << 30)).unwrap();
     used(9);
     let var = |k: &str| match k {
-        "L7R_EMBED_CGROUP" | "HOME" => at.clone(),
+        "KARO_EMBED_CGROUP" | "HOME" => at.clone(),
         _ => String::new(),
     };
     let waits = AtomicUsize::new(0);

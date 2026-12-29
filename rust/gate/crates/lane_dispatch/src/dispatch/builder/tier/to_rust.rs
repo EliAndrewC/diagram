@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
+use karo_lane::lane_wake::agent::{LOG, MOVED, PID};
 use serde_json::Value;
 
 use super::{last_owed, owe_in, stranded, AGENT, BRIEF};

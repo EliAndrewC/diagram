@@ -9,21 +9,21 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::{field, session_file};
-use l7r_hooks::protocol::{Answer, Event, Guard, OnPass};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
-use l7r_os::tool::ask_gate_of;
-use l7r_text::shape::{strip_heredocs, strip_quotes};
-use l7r_tree_walk::tree::written::written;
-use l7r_tree_walk::tree::{realpath, walk};
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::{field, session_file};
+use karo_hooks::protocol::{Answer, Event, Guard, OnPass};
+use karo_os::log::fire;
+use karo_os::session::Session;
+use karo_os::tool::ask_gate_of;
+use karo_text::shape::{strip_heredocs, strip_quotes};
+use karo_tree_walk::tree::written::written;
+use karo_tree_walk::tree::{realpath, walk};
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
 // A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
 // among its words (`make -C <tree> -n done`).
 static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    l7r_text::regex::build(
+    karo_text::regex::build(
         r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
@@ -31,7 +31,7 @@ static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::n
 
 // `FULL=` with a value, among a call's words or before its make; an empty one is the plain gate, as the Makefile reads it.
 static FULL: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
-    l7r_text::regex::build(r#"(?:^|\s)FULL=["']?[^\s"']"#).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(r#"(?:^|\s)FULL=["']?[^\s"']"#).unwrap_or_else(|e| unreachable!("{e}"))
 });
 
 pub const GUARD: Guard = Guard {
@@ -69,7 +69,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         now: SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0)),
-        tree: env("L7R_GUARD_TREE").map_or_else(
+        tree: env("KARO_GUARD_TREE").map_or_else(
             || std::env::current_dir().unwrap_or_default(),
             PathBuf::from,
         ),
@@ -86,7 +86,7 @@ fn count(streak: &Path) -> u64 {
 }
 
 fn reset(streak: &Path) {
-    let _ = l7r_os::file_swap::put(streak, b"");
+    let _ = karo_os::file_swap::put(streak, b"");
 }
 
 pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> {
@@ -184,7 +184,7 @@ fn standing(event: &Event) -> PathBuf {
 }
 
 fn home() -> String {
-    l7r_text::env::opt("HOME").unwrap_or_default()
+    karo_text::env::opt("HOME").unwrap_or_default()
 }
 
 // One full gate a command runs: the directory it runs in, None where the command does not tell it, and whether it is `FULL=1`.
@@ -198,7 +198,7 @@ struct Gate {
 // no dry run. The walk of the command finds each call and the directory its `cd`s and `-C`s put it in. A gate the walk does not open,
 // inside a `bash -c` string, is read from the whole command, where the shell stands.
 fn gates(cmd: &str, cwd: &Path) -> Vec<Gate> {
-    let runs_done = |text: &str| l7r_base::make::invoked(text).iter().any(|t| t == "done");
+    let runs_done = |text: &str| karo_base::make::invoked(text).iter().any(|t| t == "done");
     if !runs_done(cmd) {
         return Vec::new();
     }
@@ -249,12 +249,12 @@ fn greedy_command(input: &Value) -> String {
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
 // The end, result and record of the last full gate that ran in the tree at `root`, from the store its clone's trees share: a record
-// names its tree (`l7r-gate log run`), and one that names none is no tree's. An `already-verified` record is an earlier verdict reused
+// names its tree (`karo-gate log run`), and one that names none is no tree's. An `already-verified` record is an earlier verdict reused
 // with no run, so it is passed over.
 fn last_gate(root: &Path) -> Option<(i64, String, String)> {
-    let months = std::fs::read_dir(l7r_records::records::log_dir(
+    let months = std::fs::read_dir(karo_records::records::log_dir(
         root,
-        l7r_records::records::RUN,
+        karo_records::records::RUN,
     ))
     .ok()?;
     let mut best: Option<(i64, String, String)> = None;
@@ -369,7 +369,7 @@ fn cadence(at: &Path, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
     }
     said.push_str(&id);
     said.push('\n');
-    let _ = l7r_os::file_swap::put(&marker, said.as_bytes()); // once per green run: re-issuing goes through
+    let _ = karo_os::file_swap::put(&marker, said.as_bytes()); // once per green run: re-issuing goes through
     log("blocked-cadence", "green-gate-cadence");
     Some(Answer::Refuse(format!(
         "BLOCKED (once): this tree's last full gate was GREEN {} min ago. Batch the expensive measurement; do not re-run it\n\
@@ -400,7 +400,7 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
         apply: |with| {
             let file = with["file"].as_str().unwrap_or_default();
             let n = with["n"].to_string();
-            let _ = l7r_os::file_swap::put(Path::new(file), n.as_bytes());
+            let _ = karo_os::file_swap::put(Path::new(file), n.as_bytes());
         },
         with: json!({"file": s.streak, "n": n}),
     });
@@ -410,7 +410,7 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     log("reminded", "first-run-reminded");
     let cost = ask_gate_of(
         &s.tree,
-        &l7r_base::kept_tree::files(&s.tree),
+        &karo_base::kept_tree::files(&s.tree),
         &["measure", "gatecost", "done", "full"],
         "",
     );
@@ -440,7 +440,7 @@ never blocked, however often they run. Measured on feature 146: 20 full-gate run
 of it re-deriving a coverage worklist the session already had written down.
 (GUARD_EDIT_OK: feature 162 - the durations that used to be quoted here are gone rather than restated. A
 number typed into a guard message in August is wrong in September and nothing tells anybody; `make audit`
-and `l7r-gate measure gatecost` answer from the run log instead.)
+and `karo-gate measure gatecost` answer from the run log instead.)
 
 Do this instead:
  - ASKING WHICH LINES A TEST REACHES? That is what the third run is usually for, and this is the slowest way

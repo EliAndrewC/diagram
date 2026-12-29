@@ -1,7 +1,7 @@
 // A hand-in kept on its handout's task branch is read as one kept under a done ref. Carried back, its branch moves where its done ref
 // would. Ejected with the failing change, its branch stands.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::{eject, Back};
 use super::{parent, reverted, World, FIRST, NOTES, NOW, WITH_C, WITH_L};

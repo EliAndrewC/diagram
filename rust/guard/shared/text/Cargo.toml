@@ -1,17 +1,17 @@
-# The lowest of the shared crates (S164): what `l7r_tree_walk` needs of the old `l7r_base` - text, JSON, regexes, the environment, the shell's
-# shape, the shared names, the layout and the builder pool's registry. `l7r_os` stands on it, and `l7r_base`, which changes most, on both.
-# WHY THREE: an edit of any file of the one crate recompiled `l7r_tree_walk`, `l7r_records` and all above them, which use little of what
+# The lowest of the shared crates (S164): what `karo_tree_walk` needs of the old `karo_base` - text, JSON, regexes, the environment, the shell's
+# shape, the shared names, the layout and the builder pool's registry. `karo_os` stands on it, and `karo_base`, which changes most, on both.
+# WHY THREE: an edit of any file of the one crate recompiled `karo_tree_walk`, `karo_records` and all above them, which use little of what
 # changes in it (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s157-eight-crates/results.md). A dependent names
 # the pieces it uses, with no crate re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]
-name = "l7r_text"
+name = "karo_text"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "l7r_text"
+name = "karo_text"
 
 [features]
 # THE TESTS' ENVIRONMENT FOR A DEPENDENT'S TESTS (feature 451 T58): `env` reads a test thread's own map in a test build (451 T32), which
@@ -20,7 +20,7 @@ name = "l7r_text"
 
 [dependencies]
 # the project's own names, which this crate asks for and holds none of (F532.T10)
-l7r_project = { path = "../project" }
+karo_project = { path = "../project" }
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
 serde = { version = "1", features = ["derive"] }
 # `float_roundtrip`: floats read as Python's `json.loads` reads them, the workspace's set (feature 449 T139, `rust/Cargo.toml`)
@@ -30,14 +30,14 @@ fancy-regex = "0.14"
 # the settings files under `.settings/` (`settings_file.rs`, 503 T70): a TOML text read as `serde_json` values, on `serde` alone
 basic-toml = "0.1"
 
-# `l7r_os` stands above this crate; its tests' temporary directories and fixtures alone are used here, which cargo allows of a dev-dependency.
-# That build holds two copies of this crate, so a test passes `l7r_os` paths and strings, never a type of its own.
+# `karo_os` stands above this crate; its tests' temporary directories and fixtures alone are used here, which cargo allows of a dev-dependency.
+# That build holds two copies of this crate, so a test passes `karo_os` paths and strings, never a type of its own.
 # ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
 # (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
 # `default` on, as the crates built beside this one have it, so one build serves both (S1652)
 memchr = "2"
-l7r_os = { path = "../os", features = ["testkit"] }
+karo_os = { path = "../os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }
@@ -53,5 +53,5 @@ similar_names = "allow"
 case_sensitive_file_extension_comparisons = "allow"
 
 # the claim map's test reads the shell reader that spells its paths
-[package.metadata.l7r]
+[package.metadata.karo]
 reads = ["scripts/hooks/lib/failed-open-log.sh"]

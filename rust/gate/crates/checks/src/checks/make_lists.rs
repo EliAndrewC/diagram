@@ -1,22 +1,22 @@
-// `l7r-gate check make-lists --delta ROOT`, a step of `make builder-checks` where a make file under `scripts/make/` changed: each target and
-// each form of a gate command the change adds there, against the lists they must stand in (`l7r_gate_core::make_files`), and each verb of
+// `karo-gate check make-lists --delta ROOT`, a step of `make builder-checks` where a make file under `scripts/make/` changed: each target and
+// each form of a gate command the change adds there, against the lists they must stand in (`karo_gate_core::make_files`), and each verb of
 // the gate it adds, takes out or lists anew against the two lists of verbs (532 T88): their own test stands in `rust/gate`, which a change
 // of a program's `VERBS` does not test. So it is asked where one of those files moved as well. It compiles
-// nothing and reads the lists from the tree. The base is the hand-in's (`L7R_DELTA_BASE`), else the merge base with `develop`. A line that
+// nothing and reads the lists from the tree. The base is the hand-in's (`KARO_DELTA_BASE`), else the merge base with `develop`. A line that
 // stood at the base is another change's to mend, so it is not read here; `core`'s own tests hold every line at promotion.
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_base::diff::{rows, Row};
-use l7r_gate_core::make_files::{unlisted, unsided, VERB_FILES};
+use karo_base::diff::{rows, Row};
+use karo_gate_core::make_files::{unlisted, unsided, VERB_FILES};
 
 use super::{git_z, Outcome};
 
 // The name the runs of `cli` are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-make-lists";
-const USAGE: &str = "usage: l7r-gate check make-lists --delta ROOT\n";
+const USAGE: &str = "usage: karo-gate check make-lists --delta ROOT\n";
 const DIR: &str = "scripts/make/";
 
 // What the change adds: each make file under `scripts/make/` with its lines, and the words of each line it adds to a file of the gate's
@@ -54,13 +54,13 @@ impl Change {
 }
 
 // What the change since `base` adds, a file new to git whole; none where git cannot say. One diff names them all: against the tree a
-// builder's checks have read (`l7r_base::untracked`) it holds the new files too, and only with no such reading are they looked for on the
+// builder's checks have read (`karo_base::untracked`) it holds the new files too, and only with no such reading are they looked for on the
 // disk.
 fn added(root: &Path, base: &str) -> Option<Change> {
     let pieces = format!("{DIR}*.mk");
     let mut paths = vec![pieces.as_str()];
     paths.extend(VERB_FILES);
-    let since = l7r_base::untracked::since(root, base);
+    let since = karo_base::untracked::since(root, base);
     let mut args = vec!["diff", "--no-renames", "--no-color", "--no-ext-diff", "-U0"];
     args.extend(since.iter().map(String::as_str));
     args.push("--");
@@ -83,7 +83,7 @@ fn added(root: &Path, base: &str) -> Option<Change> {
         }
     }
     if since.len() == 1 {
-        for path in l7r_base::untracked::under(root, &paths) {
+        for path in karo_base::untracked::under(root, &paths) {
             let text = std::fs::read_to_string(root.join(&path)).ok()?;
             for line in text.lines() {
                 out.line(&path, true, line);
@@ -98,7 +98,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         [flag, root] if flag == "--delta" => Path::new(root),
         _ => return Outcome::usage(USAGE),
     };
-    let base = Some(l7r_gate_core::delta_base::of(root))
+    let base = Some(karo_gate_core::delta_base::of(root))
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let Some(added) = added(root, &base) else {
@@ -131,7 +131,7 @@ mod tests {
     use crate::checks::tests::{commit, put, reading, repo};
 
     // A repository whose one make file and lists agree but for the target `stood`, which has no row.
-    fn listed(tag: &str) -> l7r_os::tempdir::TempDir {
+    fn listed(tag: &str) -> karo_os::tempdir::TempDir {
         let dir = repo(tag);
         put(&dir, "scripts/make/a.mk", "stood: x\none: x\n");
         put(
@@ -162,7 +162,7 @@ mod tests {
     fn what_a_change_adds_is_held_to_the_lists_and_what_stood_is_not() {
         let dir = listed("make-lists-delta");
         assert_eq!(asked(&dir).stdout, "check-make-lists: 0 make file(s) changed, each target, command and verb added stands in its list\n");
-        let grown = "stood: x\none: x\n\t@l7r-gate.sh task fresh\ntwo: x\n";
+        let grown = "stood: x\none: x\n\t@karo-gate.sh task fresh\ntwo: x\n";
         put(&dir, "scripts/make/a.mk", grown);
         let got = asked(&dir);
         assert_eq!((got.code, got.stdout.as_str()), (1, ""));
@@ -170,7 +170,7 @@ mod tests {
         assert!(got
             .stderr
             .contains("check-make-lists: scripts/make/a.mk: the target `two`"));
-        assert!(got.stderr.contains("`l7r-gate task fresh`"));
+        assert!(got.stderr.contains("`karo-gate task fresh`"));
         // the lists mended in the tree, and a file new to git beside it
         put(
             &dir,
@@ -192,10 +192,10 @@ mod tests {
         assert_eq!(by_disk.stderr.lines().count(), 1, "{}", by_disk.stderr);
         // by the reading of the tree handed on: the same answer, a new file named once, and the disk not scanned for one
         let told = reading(&dir);
-        l7r_base::untracked::scans();
-        let by_read = l7r_base::untracked::given(&told, || asked(&dir));
+        karo_base::untracked::scans();
+        let by_read = karo_base::untracked::given(&told, || asked(&dir));
         assert_eq!((by_read.code, &by_read.stderr), (1, &by_disk.stderr));
-        assert_eq!(l7r_base::untracked::scans(), 0);
+        assert_eq!(karo_base::untracked::scans(), 0);
     }
 
     // Would catch a line that opens `++ ` taken for a file's name, and one a make file lost, or a file that is gone, read as added.
@@ -230,7 +230,7 @@ mod tests {
         let list = "const BARE: [(&str, &[&str]); 1] = [\n    (\"it answers\", &[\"find\"]),\n];\n";
         put(&dir, "rust/gate/src/tests/operations.rs", list);
         let arm = "    task|stood|dropped) GATE_AREA=rest ;;\n";
-        put(&dir, "scripts/gates/l7r-gate.sh", arm);
+        put(&dir, "scripts/gates/karo-gate.sh", arm);
         put(
             &dir,
             lib,
@@ -240,7 +240,7 @@ mod tests {
         put(
             &dir,
             "scripts/make/a.mk",
-            "stood: x\none: x\n\t@l7r-gate.sh dropped\n",
+            "stood: x\none: x\n\t@karo-gate.sh dropped\n",
         );
         assert_eq!(asked(&dir).code, 0);
         put(
@@ -267,7 +267,7 @@ mod tests {
         let by_disk = asked(&dir).stderr;
         assert!(by_disk.contains("the verb `anew`"), "{by_disk}");
         let told = reading(&dir);
-        let by_read = l7r_base::untracked::given(&told, || asked(&dir));
+        let by_read = karo_base::untracked::given(&told, || asked(&dir));
         assert_eq!(by_read.stderr, by_disk);
         // a list that is gone is said
         std::fs::remove_file(dir.join("rust/gate/src/tests/operations.rs")).unwrap();

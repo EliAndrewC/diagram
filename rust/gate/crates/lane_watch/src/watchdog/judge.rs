@@ -16,8 +16,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::scatter;
-use l7r_records::features::task_diff;
+use karo_gate_core::scatter;
+use karo_records::features::task_diff;
 use serde_json::Value;
 
 use super::{lines, stamp};
@@ -46,10 +46,10 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "--",
     ]);
     // the `tasks.md` and the task files of every feature, open or closed, and the standalone tasks' files
-    git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
-    git.args(l7r_gate_core::spec_dir::pathspecs(task_diff::FILES[0]));
+    git.args(karo_gate_core::spec_dir::pathspecs("tasks.md"));
+    git.args(karo_gate_core::spec_dir::pathspecs(task_diff::FILES[0]));
     git.arg(task_diff::STANDALONE_FILES[0]);
-    let out = l7r_os::spawn::output(&mut git)
+    let out = karo_os::spawn::output(&mut git)
         .map(|o| task_diff::as_lines(&String::from_utf8_lossy(&o.stdout)))
         .unwrap_or_default();
     let mut at = 0.0;
@@ -84,16 +84,17 @@ fn acted(
             .filter_map(|l| serde_json::from_str(l).ok())
             .collect()
     };
-    let closed = read(&common.join(l7r_lane::owed_due::FILE))
+    let closed = read(&common.join(karo_lane::owed_due::FILE))
         .iter()
         .any(|r| within(r, "done"));
     let briefed = || {
-        read(&common.join(l7r_text::names::POOL_LOG))
+        read(&common.join(karo_text::names::POOL_LOG))
             .iter()
             .any(|r| r["event"] == "brief" && within(r, "utc"))
     };
     let filing = || filed.iter().any(|&f| window.0 <= f && f <= window.1);
-    let dispatched = || bundle.is_some_and(|b| l7r_lane::lane_wake::owed::logged(events, b, &from));
+    let dispatched =
+        || bundle.is_some_and(|b| karo_lane::lane_wake::owed::logged(events, b, &from));
     let own = closed || dispatched();
     (own || briefed() || filing(), own)
 }
@@ -214,7 +215,7 @@ fn restarts(common: &Path, watch: &[Value]) -> Vec<String> {
         .filter(|l| l["event"] == RESTART || l["event"] == GAVE_UP)
         .filter_map(|l| {
             let at = l["utc"].as_str()?;
-            (l7r_os::iso::parse(at)? >= since).then_some((at, l))
+            (karo_os::iso::parse(at)? >= since).then_some((at, l))
         })
         .map(|(at, l)| {
             let which = if l["tier"] == crate::tier::TIER {

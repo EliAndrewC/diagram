@@ -1,9 +1,9 @@
 use std::cell::{Cell, RefCell};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::*;
-use l7r_gate_process_checks::checks::process_idents::looks::kept::{DAY, HAND, IDLE};
+use karo_gate_process_checks::checks::process_idents::looks::kept::{DAY, HAND, IDLE};
 
 // A pid past any the machine gives, so that no signal could reach a process.
 const PID: u32 = 3_000_000_000;
@@ -15,7 +15,7 @@ fn at_work(proc: &Path, works: bool) {
     if works {
         std::fs::create_dir_all(&at).unwrap();
         std::fs::write(at.join("stat"), format!("{PID} (claude) S 1")).unwrap();
-        let env = format!("{}={AGENT}\0", l7r_lane_facts::agent::ENV);
+        let env = format!("{}={AGENT}\0", karo_lane_facts::agent::ENV);
         std::fs::write(at.join("environ"), env).unwrap();
     }
 }
@@ -43,7 +43,7 @@ fn the_figures_are_read_by_the_agent_that_measures() {
     let at = proc.join(PID.to_string());
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), format!("{PID} (claude) S 1")).unwrap();
-    let env = format!("{}={READER}\0", l7r_lane_facts::agent::ENV);
+    let env = format!("{}={READER}\0", karo_lane_facts::agent::ENV);
     std::fs::write(at.join("environ"), env).unwrap();
     step(common, &proc, 2.0, &start);
     assert_eq!(kept::read(common, READ)["state"], RUNNING);

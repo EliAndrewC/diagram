@@ -1,7 +1,7 @@
 // Which Chromium, and how it is started. The binary is the one `scripts/container/chromium.pin` pins and
 // `scripts/container/install-chromium.sh` installs: Chrome for Testing's headless shell, the very build Playwright 1.62 launches. It
 // starts with Playwright's own switches, so a page renders, measures and crops as it does under Playwright. `L7R_CHROMIUM` names another
-// binary (the tests' stand-in); `L7R_CHROMIUM_HOME` moves the install, as it moves the script's.
+// binary (the tests' stand-in); `KARO_CHROMIUM_HOME` moves the install, as it moves the script's.
 
 use std::path::{Path, PathBuf};
 
@@ -19,16 +19,16 @@ pub fn pinned(name: &str) -> String {
         .to_owned()
 }
 
-// The browser's executable: `L7R_CHROMIUM`, else the pinned version under `L7R_CHROMIUM_HOME` (default `~/.cache/l7r-chromium`).
+// The browser's executable: `L7R_CHROMIUM`, else the pinned version under `KARO_CHROMIUM_HOME` (default `~/.cache/karo-chromium`).
 #[must_use]
 pub fn executable(var: &dyn Fn(&str) -> String) -> PathBuf {
     let named = var("L7R_CHROMIUM");
     if !named.is_empty() {
         return PathBuf::from(named);
     }
-    let home = var("L7R_CHROMIUM_HOME");
+    let home = var("KARO_CHROMIUM_HOME");
     let base = if home.is_empty() {
-        PathBuf::from(var("HOME")).join(".cache/l7r-chromium")
+        PathBuf::from(var("HOME")).join(".cache/karo-chromium")
     } else {
         PathBuf::from(home)
     };

@@ -9,7 +9,7 @@
 // Once a feature has had an hour of work since its last checkpoint, a gate and a dispatch are refused until its step-back, a review
 // of that hour, is open. The round arbiter is let through, since it is the step-back's reviewer.
 //
-// The checkpoint and the review lookups live in the gate binary, so they are asked by command (`l7r-gate reviews`). A plain Bash
+// The checkpoint and the review lookups live in the gate binary, so they are asked by command (`karo-gate reviews`). A plain Bash
 // call asks none of them.
 
 pub mod dropped;
@@ -20,9 +20,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_hooks::protocol::{Answer, Event, Guard};
-use l7r_os::log::{self, Entry};
-use l7r_os::session::Session;
+use karo_hooks::protocol::{Answer, Event, Guard};
+use karo_os::log::{self, Entry};
+use karo_os::session::Session;
 
 pub const GUARD: Guard = Guard {
     name: "pair-hooks",
@@ -74,21 +74,21 @@ impl Ctx<'_> {
     }
 }
 
-// `l7r-gate reviews <args>` from the guard's tree: the review lookups, the glyph hour and the checkpoint.
-pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> l7r_os::tool::Said {
+// `karo-gate reviews <args>` from the guard's tree: the review lookups, the glyph hour and the checkpoint.
+pub(crate) fn reviews(cx: &Ctx, args: &[&str]) -> karo_os::tool::Said {
     let mut all = vec!["reviews"];
     all.extend_from_slice(args);
     gate(cx, &all)
 }
 
-// `l7r-gate <args>` from the guard's tree, its freshness walk shared with the process's other gate calls (`tool::ask_gate_of`).
-pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> l7r_os::tool::Said {
-    l7r_os::tool::ask_gate_of(&cx.clone, &cx.tree, args, "")
+// `karo-gate <args>` from the guard's tree, its freshness walk shared with the process's other gate calls (`tool::ask_gate_of`).
+pub(crate) fn gate(cx: &Ctx, args: &[&str]) -> karo_os::tool::Said {
+    karo_os::tool::ask_gate_of(&cx.clone, &cx.tree, args, "")
 }
 
-// The tree the guard runs from: `L7R_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
+// The tree the guard runs from: `KARO_GUARD_TREE`, which the wrapper and the suites' shim export, else `cwd`.
 fn tree(seam: Option<String>, cwd: &Path) -> PathBuf {
-    seam.map_or_else(|| cwd.to_path_buf(), l7r_base::kept_tree::files)
+    seam.map_or_else(|| cwd.to_path_buf(), karo_base::kept_tree::files)
 }
 
 // This session's clone, or the work tree `cwd` stands in where none resolves, and whether that fell back onto main's tree.
@@ -107,7 +107,7 @@ fn find_root(session: &Session, cwd: &Path) -> Option<(PathBuf, bool)> {
 // Whether the work tree `top` is main's: in the develop branch layout the layout resolver's main checkout, whether or not a
 // `.clones/` stands in it; in the older layout a tree outside `.clones/` that holds one.
 fn is_main(top: &Path) -> bool {
-    use l7r_text::layout::{Layout, Shape};
+    use karo_text::layout::{Layout, Shape};
     match Layout::of(top).filter(|l| l.shape() == Shape::Layout) {
         Some(l) => std::fs::canonicalize(top).is_ok_and(|t| t == l.main_checkout()),
         None => !top.to_string_lossy().contains("/.clones/") && top.join(".clones").is_dir(),
@@ -116,7 +116,7 @@ fn is_main(top: &Path) -> bool {
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let cwd = std::env::current_dir().unwrap_or_default();
-    resolved(event, session, &cwd, std::env::var("L7R_GUARD_TREE").ok())
+    resolved(event, session, &cwd, std::env::var("KARO_GUARD_TREE").ok())
 }
 
 // The verdict where the hook runs in `cwd` with the tree `seam` names: none where no clone resolves.
@@ -140,11 +140,11 @@ fn judge(cx: &Ctx) -> Vec<Answer> {
     pretool(cx)
 }
 
-// An invocation of the gate, not a mention of one: `done` among the targets `l7r_base::make::invoked_for_real` reads, which passes over
+// An invocation of the gate, not a mention of one: `done` among the targets `karo_base::make::invoked_for_real` reads, which passes over
 // `echo make done` and reads a shell's `-c` string. A dry run is none.
 #[must_use]
 pub fn is_gate_invocation(cmd: &str) -> bool {
-    let targets = l7r_base::make::invoked_for_real(cmd);
+    let targets = karo_base::make::invoked_for_real(cmd);
     targets.iter().any(|t| t == "done")
 }
 
@@ -195,7 +195,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
 // review lookup.
 // PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 fn stop(cx: &Ctx) -> Vec<Answer> {
-    let lane = l7r_lane_facts::agent::headless_here();
+    let lane = karo_lane_facts::agent::headless_here();
     let Some(why) = dropped::held(&cx.clone, &cx.event.input, lane) else {
         return Vec::new();
     };

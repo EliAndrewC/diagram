@@ -1,6 +1,6 @@
-// `l7r-gate measure audit runs|guards|claims`: three of `make audit`'s sections. They are the gate runs and the bypasses (the run
-// records' store, `l7r_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed
-// (`feature-numbers.jsonl` in the main checkout's tooling home, `l7r_os::tooling_home`).
+// `karo-gate measure audit runs|guards|claims`: three of `make audit`'s sections. They are the gate runs and the bypasses (the run
+// records' store, `karo_records::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed
+// (`feature-numbers.jsonl` in the main checkout's tooling home, `karo_os::tooling_home`).
 //
 // The output and the failures keep the form of the Python recipes this replaced. So a value prints as Python prints it, and a
 // record that is no JSON, or lacks a field its line cannot do without, or holds a value of the wrong type ends the section: what
@@ -13,7 +13,7 @@ use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_text::pyjson::{py_float, py_str};
+use karo_text::pyjson::{py_float, py_str};
 use serde_json::Value;
 
 use crate::Reply;
@@ -282,9 +282,9 @@ fn json_under(dir: &Path) -> Vec<PathBuf> {
 
 // The gate runs and the bypasses.
 fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
-    let rows = by_utc(load(&json_under(&l7r_records::records::log_dir(
+    let rows = by_utc(load(&json_under(&karo_records::records::log_dir(
         cwd,
-        l7r_records::records::RUN,
+        karo_records::records::RUN,
     )))?)?;
     out.line(&format!(
         "\n{BOLD}Gate runs{PLAIN} (the run records' store, run-log/)"
@@ -310,7 +310,7 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
             pad(field(r, "seconds")?, false, 4)?,
             pad(field(r, "result")?, true, 22)?,
             s(field(r, "commit")?),
-            l7r_text::py_text::strip(&tail)
+            karo_text::py_text::strip(&tail)
         ));
     }
     if last.is_empty() {
@@ -328,9 +328,9 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
             .collect();
         out.line(&format!("  {} runs: {}", rows.len(), parts.join(", ")));
     }
-    let bypasses = by_utc(load(&json_under(&l7r_records::records::log_dir(
+    let bypasses = by_utc(load(&json_under(&karo_records::records::log_dir(
         cwd,
-        l7r_records::records::BYPASS,
+        karo_records::records::BYPASS,
     )))?)?;
     out.line(&format!(
         "\n{BOLD}Bypasses{PLAIN} (the run records' store, bypass-log/) - a FULL run is only justified at the END of a feature"
@@ -577,16 +577,16 @@ fn guards(dir: &Path, cwd: &Path, out: &mut Out) -> Result<(), String> {
 // checkout is found by reading files, with no git process.
 fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     // outside a repository the path is relative to `cwd`
-    let mirror = l7r_text::layout::Layout::of(cwd)
+    let mirror = karo_text::layout::Layout::of(cwd)
         .map(|l| l.main_checkout())
         .unwrap_or_default();
-    let p = l7r_os::tooling_home::path(&mirror, "feature-numbers.jsonl");
+    let p = karo_os::tooling_home::path(&mirror, "feature-numbers.jsonl");
     let mut rows = Vec::new();
     if cwd.join(&p).is_file() {
         let bytes = std::fs::read(cwd.join(&p)).map_err(io)?;
         let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
-        for l in l7r_records::features::splitlines(&text) {
-            if !l7r_text::py_text::strip(l).is_empty() {
+        for l in karo_records::features::splitlines(&text) {
+            if !karo_text::py_text::strip(l).is_empty() {
                 rows.push(
                     serde_json::from_str::<Value>(l)
                         .map_err(|e| format!("json.decoder.JSONDecodeError: {e}"))?,
@@ -620,7 +620,7 @@ fn claims(cwd: &Path, out: &mut Out) -> Result<(), String> {
     Ok(())
 }
 
-// `l7r-gate measure audit runs|guards|claims`, from the working directory `cwd`. `guard_dir` is the guard log (`$GUARD_LOG_DIR`,
+// `karo-gate measure audit runs|guards|claims`, from the working directory `cwd`. `guard_dir` is the guard log (`$GUARD_LOG_DIR`,
 // else `~/.claude/guard-log`); the guard section reads the event logs of `cwd`'s repository too.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, guard_dir: &Path) -> Reply {
@@ -634,7 +634,7 @@ pub fn cli(args: &[String], cwd: &Path, guard_dir: &Path) -> Reply {
         _ => {
             return Reply {
                 stdout: String::new(),
-                stderr: "usage: l7r-gate measure audit runs|guards|claims\n".to_owned(),
+                stderr: "usage: karo-gate measure audit runs|guards|claims\n".to_owned(),
                 code: 2,
             }
         }
@@ -645,7 +645,7 @@ pub fn cli(args: &[String], cwd: &Path, guard_dir: &Path) -> Reply {
         Err(why) => {
             let _ = write!(
                 stderr,
-                "Traceback (most recent call last):\n  l7r-gate measure audit\n{why}\n"
+                "Traceback (most recent call last):\n  karo-gate measure audit\n{why}\n"
             );
             1
         }

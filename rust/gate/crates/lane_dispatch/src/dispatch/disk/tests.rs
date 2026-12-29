@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{due, free, guard, look, sweep, AGAIN_S, EVERY_S, LOW_GB, STARTED};
 
@@ -23,7 +23,7 @@ fn a_sweep_is_due_each_hour_or_at_once_on_a_short_disk_and_never_twice_within_it
 fn world(tag: &str, at: &str) -> TempDir {
     use std::os::unix::fs::PermissionsExt as _;
     let t = TempDir::new(tag);
-    std::fs::create_dir_all(t.join("common/l7r-lane")).unwrap();
+    std::fs::create_dir_all(t.join("common/karo-lane")).unwrap();
     let guard = t.join(at);
     std::fs::create_dir_all(guard.parent().unwrap()).unwrap();
     let said = t.join("said");
@@ -39,16 +39,16 @@ fn world(tag: &str, at: &str) -> TempDir {
 // Asserts DISK_SWEPT_BY_AGE.swept_hourly.
 #[test]
 fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_the_hour() {
-    let t = world("disk-look", "home/.cache/l7r-tools/good/l7r-guard");
+    let t = world("disk-look", "home/.cache/l7r-tools/good/karo-guard");
     let (common, home) = (t.join("common"), t.join("home").display().to_string());
     // the knob of the short disk off, whatever the machine's disk holds
     let env = |k: &str| match k {
         "HOME" => Some(home.clone()),
-        "L7R_SWEEP_LOW_GB" => Some("0".to_owned()),
-        "L7R_SWEEP_EVERY_S" => Some("no number".to_owned()),
+        "KARO_SWEEP_LOW_GB" => Some("0".to_owned()),
+        "KARO_SWEEP_EVERY_S" => Some("no number".to_owned()),
         _ => None,
     };
-    let exe = t.join("l7r-gate");
+    let exe = t.join("karo-gate");
     // a sweep started is waited for, so that none writes into the directory once it is dropped
     let swept = || {
         let began = SystemTime::now();
@@ -64,7 +64,7 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
     swept();
     assert!(!look(&common, Some(&exe), &env));
     // an hour on
-    let stamp = std::fs::File::open(common.join("l7r-lane").join(STARTED)).unwrap();
+    let stamp = std::fs::File::open(common.join("karo-lane").join(STARTED)).unwrap();
     stamp
         .set_modified(SystemTime::now() - Duration::from_secs(3601))
         .unwrap();
@@ -77,18 +77,18 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
 // Asserts DISK_SWEPT_BY_AGE.swept_hourly.
 #[test]
 fn with_no_shared_guard_the_runner_s_own_neighbor_sweeps_and_with_neither_nothing_starts() {
-    let t = world("disk-guard", "bin/l7r-guard");
+    let t = world("disk-guard", "bin/karo-guard");
     let none = |_: &str| None;
-    let (exe, own) = (t.join("bin/l7r-gate"), t.join("bin/l7r-guard"));
+    let (exe, own) = (t.join("bin/karo-gate"), t.join("bin/karo-guard"));
     assert_eq!(guard(&exe, &none), Some(own));
     let tools = t.join("tools").display().to_string();
-    let env = |k: &str| (k == "L7R_TOOLS_DIR").then(|| tools.clone());
-    assert_eq!(guard(Path::new("/none/l7r-gate"), &env), None);
+    let env = |k: &str| (k == "KARO_TOOLS_DIR").then(|| tools.clone());
+    assert_eq!(guard(Path::new("/none/karo-gate"), &env), None);
     assert!(!look(
         &t.join("common"),
-        Some(Path::new("/none/l7r-gate")),
+        Some(Path::new("/none/karo-gate")),
         &env
     ));
-    assert!(!t.join("common/l7r-lane").join(STARTED).exists());
+    assert!(!t.join("common/karo-lane").join(STARTED).exists());
     assert!(free(&t).is_some() && free(&t.join("none")).is_none());
 }

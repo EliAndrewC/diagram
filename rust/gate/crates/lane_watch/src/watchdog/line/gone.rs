@@ -12,10 +12,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_lane::pool_hold::{named, run};
-use l7r_queue::builder_queue::policy::{self, run::left_out};
-use l7r_records::features::lookup::{self, At, Missed};
-use l7r_text::names::{key_of, STAGING, STANDALONE};
+use karo_lane::pool_hold::{named, run};
+use karo_queue::builder_queue::policy::{self, run::left_out};
+use karo_records::features::lookup::{self, At, Missed};
+use karo_text::names::{key_of, STAGING, STANDALONE};
 use serde_json::{json, Value};
 
 use crate::watchdog::{stall::said, Finding};
@@ -33,9 +33,9 @@ pub const FILE: &str = "priority-gone.json";
 // The refs a box may stand on before `staging` has it: the task branches, the hand-ins waiting, and the work kept from a freed tree.
 const REFS: [&str; 4] = [
     "refs/heads/task",
-    "refs/l7r/hand-in",
-    "refs/l7r/hand-in-work",
-    "refs/l7r/keep",
+    "refs/karo/hand-in",
+    "refs/karo/hand-in-work",
+    "refs/karo/keep",
 ];
 
 // What became of a listed name.
@@ -62,7 +62,7 @@ struct Look {
 // finding for each mark whose task is lost that no wake of the watchdog's log `log` has told. A list that cannot be written is left for
 // the next look.
 pub fn swept(common: &Path, log: &[Value], now: f64, utc: &str) -> (Vec<String>, Vec<Finding>) {
-    let file = l7r_text::names::lane_dir(common).join(FILE);
+    let file = karo_text::names::lane_dir(common).join(FILE);
     let text = std::fs::read_to_string(&file).unwrap_or_default();
     let mut look: Look = serde_json::from_str(&text).unwrap_or_default();
     let due = look
@@ -182,7 +182,7 @@ fn unoffered<'a>(common: &Path, names: impl Iterator<Item = &'a String>) -> BTre
     if !names.is_empty() {
         let ranking = policy::kept::ranked(
             &crate::git::pool_tree(common),
-            &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
+            &karo_lane::lane_wake::Reading::new(common.to_path_buf()),
         );
         names.retain(|n| left_out(&ranking, n).is_some());
     }
@@ -268,14 +268,14 @@ fn on_refs(clone: &Path, key: &str, id: &str) -> bool {
 fn code(clone: &Path, args: &[&str]) -> Option<i32> {
     let mut git = std::process::Command::new("git");
     git.arg("-C").arg(clone).args(args);
-    l7r_os::spawn::output(&mut git).ok()?.status.code()
+    karo_os::spawn::output(&mut git).ok()?.status.code()
 }
 
 // What git prints over `args` in `clone`; none where it fails.
 fn git(clone: &Path, args: &[&str]) -> Option<String> {
     let mut git = std::process::Command::new("git");
     git.arg("-C").arg(clone).args(args);
-    let out = l7r_os::spawn::output(&mut git).ok()?;
+    let out = karo_os::spawn::output(&mut git).ok()?;
     out.status
         .success()
         .then(|| String::from_utf8_lossy(&out.stdout).into_owned())

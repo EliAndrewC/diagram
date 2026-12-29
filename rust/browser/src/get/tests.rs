@@ -9,7 +9,7 @@ use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 use std::time::Duration;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{get, identity, jar_cookies, jar_line, why, Ask};
@@ -64,7 +64,7 @@ fn ask<'a>(url: &'a str, headers: &'a [(String, String)]) -> Ask<'a> {
         max_redirects: 10,
         user_agent: "UA/1",
         program: "curl",
-        run: l7r_os::spawn::output,
+        run: karo_os::spawn::output,
     }
 }
 
@@ -258,7 +258,7 @@ fn curl_told() -> Rc<RefCell<Vec<Vec<String>>>> {
             stderr: why.into(),
         })
     };
-    l7r_os::spawn::answering(Some(Rc::new(answer)));
+    karo_os::spawn::answering(Some(Rc::new(answer)));
     asked
 }
 

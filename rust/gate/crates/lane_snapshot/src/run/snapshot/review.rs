@@ -1,8 +1,8 @@
 // The tier review as the snapshot batch asks for it. `main` moves only on a green batch, its review included. So at `review-tier`
 // `develop-to-main` each attempt of a snapshot batch, before anything runs, asks for the batch's review and acts on its state
-// (`l7r_gate_reviews::reviews::tier_review::state`):
+// (`karo_gate_reviews::reviews::tier_review::state`):
 //
-// - Owed (no reply recorded). The bundle is written (`crate::review::write_bundle`, `l7r-lane/reviews/<batch>.md`), and one `owed`
+// - Owed (no reply recorded). The bundle is written (`crate::review::write_bundle`, `karo-lane/reviews/<batch>.md`), and one `owed`
 //   line, carrying `review` (the bundle's path), names the one `tier-cycle` dispatch: that agent runs `spec-fidelity` on the bundle
 //   and the `make tier-review DO=record` that records its reply, and writes the ledger row. The run ends with the batch open, after
 //   the gate has run beside the review ([`beside_gate`]): `make done` over the candidate, pushing nothing, its result kept on a
@@ -38,11 +38,11 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::now_stamp;
-use l7r_gate_reviews::reviews::tier_review::{self, State};
-use l7r_lane::lane_log;
-use l7r_lane_facts::knobs::ReviewTier;
-use l7r_text::layout::log_path_in;
+use karo_event_log::guards::event_log_hooks::now_stamp;
+use karo_gate_reviews::reviews::tier_review::{self, State};
+use karo_lane::lane_log;
+use karo_lane_facts::knobs::ReviewTier;
+use karo_text::layout::log_path_in;
 use serde_json::{json, Value};
 
 use super::super::attempt::{stopped_by, Stop};
@@ -56,10 +56,10 @@ use crate::attribute;
 use crate::lines::{BESIDE, FIELD, FIXUP, TOOK};
 use crate::log::{self, Batch};
 use crate::place::Place;
-use l7r_gate_land_run::FIRST_PASS;
+use karo_gate_land_run::FIRST_PASS;
 
 pub(in crate::run) mod gate;
-// the review's decider and its wait are `l7r_gate_lane_batch`'s, whose fix-up reads the wait too
+// the review's decider and its wait are `karo_gate_lane_batch`'s, whose fix-up reads the wait too
 pub(in crate::run) use crate::run::snapshot_base::{reply_units, step, waits};
 
 pub(in crate::run) use gate::first_out;
@@ -88,7 +88,7 @@ pub(in crate::run) fn asked_here(common: &Path) -> bool {
 
 // The review tier of the clone. A record that does not read is `builder`, so the review is not asked here.
 fn tier_review_at(common: &Path) -> ReviewTier {
-    l7r_lane_facts::knobs::review_tier(common).unwrap_or(ReviewTier::Builder)
+    karo_lane_facts::knobs::review_tier(common).unwrap_or(ReviewTier::Builder)
 }
 
 // The ask (the module's doc) of attempt `n` of the snapshot `s` over `todo`: decided by [`step::next`], each call made by [`act`].
@@ -190,14 +190,14 @@ pub(in crate::run) fn beside_gate(
     let began = (l.now)();
     let args = LandArgs::of(s.tree, s.id, todo)?;
     let spec = args.spec.as_str();
-    let spec_dir = l7r_gate_core::spec_dir::rel(s.tree, spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(s.tree, spec);
     let (attempt, file, err) = attempt_named(l, &beside_name(s.id, n, fixup))?;
     // its attempt and, after the fix-up, what it keeps (`fixup::across::told`)
     let told = told(l, s, todo, n);
     let mut env = vec![
         ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", s.id),
+        ("KARO_LANE_BATCH", s.id),
     ];
     env.extend(told.iter().map(|(k, v)| (*k, v.as_str())));
     let t0 = now_stamp(SystemTime::now());
@@ -278,8 +278,8 @@ fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
     let line = format!(
         "lane: batch {} (develop's snapshot {}) waits - its fix-up {} is owed its check before it answers any tier review finding (464 T28, FR-004): {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
         s.id,
-        l7r_gate_land_base::branches::short(s.d),
-        l7r_gate_land_base::branches::short(commit),
+        karo_gate_land_base::branches::short(s.d),
+        karo_gate_land_base::branches::short(commit),
         crate::review::check_dispatch(l.common, &file, s.id, commit)
     );
     let at = file.to_string_lossy().into_owned();
@@ -306,7 +306,7 @@ fn moved(l: &Lane, id: &str, prompt: &str, mut fields: Value, at: &str) -> Resul
 pub(in crate::run) fn dropped(l: &Lane, id: &str, commit: Option<&str>) -> Result<(), String> {
     match commit {
         Some(c) if asked_here(l.common) => {
-            tier_review::void(l.common, &l7r_gate_core::record::repo::utc_now(), id, c)
+            tier_review::void(l.common, &karo_gate_core::record::repo::utc_now(), id, c)
         }
         _ => Ok(()),
     }
@@ -319,7 +319,7 @@ pub(in crate::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     let line = format!(
         "lane: batch {} (develop's snapshot {}) waits - its tier review is owed (review-tier develop-to-main, FR-012), {count} change(s) bundled at {at}: {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
         s.id,
-        l7r_gate_land_base::branches::short(s.d),
+        karo_gate_land_base::branches::short(s.d),
         crate::review::review_dispatch(l.common, &file, s.id)
     );
     let prompt = crate::review::review_prompt(l.common, &file, s.id);
@@ -364,13 +364,13 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let began = (l.now)();
     let args = LandArgs::of(s.tree, s.id, todo)?;
     let (spec, mixed) = (args.spec.as_str(), args.mixed);
-    let spec_dir = l7r_gate_core::spec_dir::rel(s.tree, spec);
+    let spec_dir = karo_gate_core::spec_dir::rel(s.tree, spec);
     let (attempt, file, err) = attempt_file(l, s.id, n)?;
     let told = told(l, s, todo, n);
     let mut env = vec![
         ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", s.id),
+        ("KARO_LANE_BATCH", s.id),
     ];
     env.extend(told.iter().map(|(k, v)| (*k, v.as_str())));
     let clone = |f: &std::fs::File| crate::tier::at(&attempt, f.try_clone());

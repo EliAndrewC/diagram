@@ -132,10 +132,10 @@ fn a_task_that_cannot_be_written_is_an_error() {
 // Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
 #[test]
 fn a_claims_round_is_the_session_s_task_and_is_held_from_the_builders() {
-    use l7r_lane::pool_hold::{holding, path, read};
+    use karo_lane::pool_hold::{holding, path, read};
     let r = dir("follow-ups-session");
     sh(&r, "git init -q");
-    let common = l7r_text::layout::common_dir(&r).unwrap();
+    let common = karo_text::layout::common_dir(&r).unwrap();
     let round = Item {
         key: "F385 question 0061".to_owned(),
         said: format!("2 {CLAIMS_OWED} - `make claims-owed` names them"),

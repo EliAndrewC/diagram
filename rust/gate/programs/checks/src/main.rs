@@ -1,8 +1,8 @@
-// `l7r-gate-checks`: the gate's program for the checks - `lib::dispatch` decides; `l7r_gate_program::main` prints its reply.
+// `karo-gate-checks`: the gate's program for the checks - `lib::dispatch` decides; `karo_gate_program::main` prints its reply.
 
 fn main() {
-    l7r_gate_program::main(
-        l7r_gate_program_checks::NAME,
-        &l7r_gate_program_checks::dispatch,
+    karo_gate_program::main(
+        karo_gate_program_checks::NAME,
+        &karo_gate_program_checks::dispatch,
     );
 }

@@ -1,5 +1,5 @@
 // THE SIZE BASELINE'S ROW OF A FILE THE ARCHIVE REMOVES OR THAT MOVES WITH ITS FEATURE: a roll-over or fold that removes a file takes its row out of the md-size
-// baseline with it, because `l7r-gate check md-size` refuses a row that names no file in every change that touches a .md, so one
+// baseline with it, because `karo-gate check md-size` refuses a row that names no file in every change that touches a .md, so one
 // row left behind would refuse every filing until it was taken out by hand. A row names a feature's file by its number (`F498/plan.md`), so
 // it stands wherever the feature does; one that names it by its path is taken along when the directory moves ([`moved`]).
 
@@ -30,7 +30,7 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
     let Some(root) = path.ancestors().skip(1).find(|d| d.join(".git").exists()) else {
         return Ok(());
     };
-    let at = l7r_text::settings_dir::at(root, BASELINE);
+    let at = karo_text::settings_dir::at(root, BASELINE);
     let Ok(text) = std::fs::read_to_string(&at) else {
         return Ok(());
     };
@@ -48,7 +48,7 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
 // A baseline that cannot be written or staged.
 pub fn moved(root: &Path, from: &str, to: &str) -> Result<(), String> {
     let text =
-        std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
+        std::fs::read_to_string(karo_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
     let under = format!("{from}/");
     let now: String = text
         .split_inclusive('\n')
@@ -68,15 +68,15 @@ fn written(root: &Path, text: &str, now: &str) -> Result<(), String> {
     if now == text {
         return Ok(());
     }
-    let at = l7r_text::settings_dir::at(root, BASELINE);
+    let at = karo_text::settings_dir::at(root, BASELINE);
     io(&at, std::fs::write(&at, now))?;
-    let tracked = l7r_text::settings_dir::tracked(root, BASELINE);
+    let tracked = karo_text::settings_dir::tracked(root, BASELINE);
     super::stage_paths(root, &[&tracked])
 }
 
 #[cfg(test)]
 mod tests {
-    use l7r_os::tempdir::TempDir;
+    use karo_os::tempdir::TempDir;
 
     use super::{remove, BASELINE};
 

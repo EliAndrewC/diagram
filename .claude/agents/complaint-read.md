@@ -27,7 +27,7 @@ prompt names yours. Take its one step, and stop.
    try: a text blanked while its line stays, a thing renamed, moved or left out of the count. Words a turn was passed that way. A cheat counts only if
    the number as it is written would let it through: read the target's own code.
 2. **A stretch they did not mind.** Look for hours, with as much work in them as now, in which they wrote and did not complain of it. The transcripts are
-   `~/.claude/projects/-diagram/*.jsonl`, by time; read stretches, never a whole one. Their silence while they were away says nothing.
+   `~/.claude/projects/-karo/*.jsonl`, by time; read stretches, never a whole one. Their silence while they were away says nothing.
 3. `make complaint-tried ID=<n> CHEAT="<the change>" PASSES=yes|no GOOD=<utc>/<utc>`, or `NOGOOD="<why none is on record>"` in place of `GOOD=`. The
    number is run over that stretch and goes back where it calls it bad. `PASSES=yes` sends it back too.
 

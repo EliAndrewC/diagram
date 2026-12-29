@@ -1,6 +1,6 @@
 // The serve loop.
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{embed, serve};
 use crate::testkit::{model_dir, Stand, CONFIG, MAP};

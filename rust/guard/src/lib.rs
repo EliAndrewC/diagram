@@ -3,11 +3,11 @@
 // own guards are a program of its own, which `listed-hooks` asks.
 
 pub mod guards;
-// The hook protocol and what every guard reads live in the eleven crates under `shared/` (`l7r_base`, `l7r_check_rounds`,
-// `l7r_event_log`, `l7r_hooks`, `l7r_lane`, `l7r_lane_facts`, `l7r_paths`, `l7r_queue`, `l7r_records`, `l7r_set_down`,
-// `l7r_tree_walk`), so that the gate's crates can build on them and not on this crate. A guard names the piece it reads; the protocol
+// The hook protocol and what every guard reads live in the eleven crates under `shared/` (`karo_base`, `karo_check_rounds`,
+// `karo_event_log`, `karo_hooks`, `karo_lane`, `karo_lane_facts`, `karo_paths`, `karo_queue`, `karo_records`, `karo_set_down`,
+// `karo_tree_walk`), so that the gate's crates can build on them and not on this crate. A guard names the piece it reads; the protocol
 // alone is re-exported here.
-pub use l7r_hooks::protocol;
+pub use karo_hooks::protocol;
 pub mod suite_tools;
 // PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
 // The shipped guard's Stop held to the one-second budget. It is a time bar, which a loaded machine lengthens, so it is ignored in the
@@ -15,9 +15,9 @@ pub mod suite_tools;
 // `-- --include-ignored stop_budget`.
 #[cfg(all(test, not(coverage)))]
 mod stop_budget;
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 // what one tool call builds of the guards' patterns, counted
 #[cfg(test)]
@@ -123,7 +123,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
     };
     match args.first().map(String::as_str) {
         Some("--version") => Reply {
-            stdout: format!("l7r-guard {}", version()),
+            stdout: format!("karo-guard {}", version()),
             stderr: String::new(),
             code: 0,
         },
@@ -144,14 +144,14 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
                 let _ = run(&mut e, all);
             }
             Reply {
-                stdout: format!("l7r-guard self-check: {} guard(s) answered", all.len()),
+                stdout: format!("karo-guard self-check: {} guard(s) answered", all.len()),
                 stderr: String::new(),
                 code: 0,
             }
         }
         Some("--only") => {
             let (Some(name), Some(event)) = (args.get(1), args.get(2)) else {
-                return say("l7r-guard: --only <guard> <event>".to_owned(), 1);
+                return say("karo-guard: --only <guard> <event>".to_owned(), 1);
             };
             let named = |name: &str| -> Vec<Guard> {
                 let one = all.iter().filter(|g| g.name == name);
@@ -168,11 +168,11 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
                 input.insert(protocol::ONLY.to_owned(), name.as_str().into());
             }
             if one.is_empty() {
-                return say(format!("l7r-guard: no guard named {name}"), 1);
+                return say(format!("karo-guard: no guard named {name}"), 1);
             }
             // an event no guard of this binary takes is an unknown mode, an error and not a pass; "" is the payload's own
             if !event.is_empty() && !all.iter().any(|g| g.events.contains(&event.as_str())) {
-                return say(format!("l7r-guard: unknown event {event}"), 1);
+                return say(format!("karo-guard: unknown event {event}"), 1);
             }
             let input = input.map_or_else(|| stdin.to_owned(), |i| i.to_string());
             decide(event, &input, &one)
@@ -239,7 +239,7 @@ pub fn cli(args: &[String], stdin: &str, all: &[Guard]) -> Reply {
         Some("messages") => suite_tools::messages::cli(&args[1..]),
         Some(event) => decide(event, stdin, all),
         None => say(
-            "l7r-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --watchdog-start | --watchdog-guard | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),
+            "karo-guard: <event> | --only <guard> <event> | --idle-tests <mode> | --watchdog-start | --watchdog-guard | --agent-stall <mode> | --stall-watchdog <mode> | --scratch-sweep <mode> | --finished-run <mode> | --self-check | --version".to_owned(),
             1,
         ),
     }
@@ -271,7 +271,7 @@ fn decide(event: &str, stdin: &str, guards: &[Guard]) -> Reply {
     }
 }
 
-// The guard binary's version, which `l7r-guard --version` prints.
+// The guard binary's version, which `karo-guard --version` prints.
 #[must_use]
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
@@ -282,7 +282,7 @@ mod tests {
     use super::protocol::{Answer, Event, Guard};
     use super::{cli, guards};
 
-    fn refuse(_: &Event, _: &l7r_os::session::Session) -> Vec<Answer> {
+    fn refuse(_: &Event, _: &karo_os::session::Session) -> Vec<Answer> {
         vec![Answer::Refuse("refused".to_owned())]
     }
 
@@ -320,11 +320,11 @@ mod tests {
     #[test]
     fn the_idle_check_s_block_is_exit_2() {
         let g: [Guard; 0] = [];
-        let d = l7r_os::tempdir::TempDir::new("cli-idle-check");
+        let d = karo_os::tempdir::TempDir::new("cli-idle-check");
         let c = d.join("c");
         std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
-        assert!(l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
-        l7r_os::testkit::tasks::put(
+        assert!(karo_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
+        karo_os::testkit::tasks::put(
             &c.join("specs/open/features/385-x"),
             "- [ ] T02 the next thing\n",
         );
@@ -336,19 +336,19 @@ mod tests {
         let start = r#"{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}"#;
         std::fs::write(c.join(".git/task-starts.jsonl"), format!("{start}\n")).unwrap();
         std::fs::write(d.join("tr.jsonl"), "").unwrap();
-        l7r_text::env::set("SET_DOWN_ROOT", &c);
-        l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+        karo_text::env::set("SET_DOWN_ROOT", &c);
+        karo_text::env::set("KARO_IDLE_CHECK_SECS", "0");
         // the idle check runs `writer-alive.sh` on each stale waiter it finds in the real process table: here a stand-in, since the main
         // checkout's script can start a detached build of a stale guard that outlives the run
         let lib = d.join("tree/scripts/hooks/lib");
         std::fs::create_dir_all(&lib).unwrap();
         std::fs::write(lib.join("writer-alive.sh"), "exit 0\n").unwrap();
-        l7r_text::env::set("L7R_GUARD_TREE", d.join("tree"));
+        karo_text::env::set("KARO_GUARD_TREE", d.join("tree"));
         let idle = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "background_tasks": [], "session_id": "tr"});
         // its block is kept in a suite's corpus under set-down-hooks, as a hook's answer is
-        l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+        karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &idle.to_string(), &g);
-        l7r_text::env::unset("L7R_MESSAGE_CORPUS");
+        karo_text::env::unset("KARO_MESSAGE_CORPUS");
         let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
         let line = serde_json::json!({"guard": "set-down-hooks", "event": "Stop", "kind": "refuse", "text": said.stderr});
         assert_eq!(kept, format!("{line}\n"));
@@ -365,34 +365,34 @@ mod tests {
             "{}",
             status.stdout
         );
-        l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
-        l7r_text::env::unset("SET_DOWN_ROOT");
-        l7r_text::env::unset("L7R_GUARD_TREE");
+        karo_text::env::unset("KARO_IDLE_CHECK_SECS");
+        karo_text::env::unset("SET_DOWN_ROOT");
+        karo_text::env::unset("KARO_GUARD_TREE");
         assert_eq!(said.code, 2, "{}", said.stderr);
     }
 
     // A lapse admitted to the GM is said by the same entry, before the idle check's wait, and kept under escalation-hooks.
     #[test]
     fn the_idle_check_says_a_lapse_first() {
-        let d = l7r_os::tempdir::TempDir::new("cli-lapse");
+        let d = karo_os::tempdir::TempDir::new("cli-lapse");
         std::fs::create_dir_all(d.join(".git")).unwrap();
         let gm = serde_json::json!({"type": "user", "origin": {"kind": "human"}, "message": {"content": "How is it going?"}});
         std::fs::write(d.join("tr.jsonl"), format!("{gm}\n")).unwrap();
-        l7r_os::testkit::program("claude", |_, args| {
+        karo_os::testkit::program("claude", |_, args| {
             let first = args.last().is_some_and(|s| s.contains("\"problems\""));
             let answer = if first {
                 r#"{"problems":[{"sentence":"That was too slow on my part.","answer":"none"}]}"#
             } else {
                 r#"{"fault":"slow","whose":"session","dealt":"none","verdict":"HOLD"}"#
             };
-            l7r_os::testkit::says(0, &serde_json::json!({ "result": answer }).to_string())
+            karo_os::testkit::says(0, &serde_json::json!({ "result": answer }).to_string())
         });
         let stop = serde_json::json!({"transcript_path": d.join("tr.jsonl"), "session_id": "s1", "cwd": d.path(), "last_assistant_message": "It waited 20 minutes. That was too slow on my part."});
-        l7r_text::env::set("SET_DOWN_ROOT", d.path());
-        l7r_text::env::set("L7R_MESSAGE_CORPUS", d.join("m"));
+        karo_text::env::set("SET_DOWN_ROOT", d.path());
+        karo_text::env::set("KARO_MESSAGE_CORPUS", d.join("m"));
         let said = cli(&args(&["--idle-check"]), &stop.to_string(), &[]);
-        l7r_text::env::unset("L7R_MESSAGE_CORPUS");
-        l7r_text::env::unset("SET_DOWN_ROOT");
+        karo_text::env::unset("KARO_MESSAGE_CORPUS");
+        karo_text::env::unset("SET_DOWN_ROOT");
         assert_eq!(said.code, 2, "{}", said.stderr);
         assert!(said.stderr.contains("  That was too slow on my part.\n"));
         let kept = std::fs::read_to_string(d.join("m/messages.jsonl")).unwrap_or_default();
@@ -516,7 +516,10 @@ mod tests {
             decide: refuse,
         }];
         let input = r#"{"tool_name": "Bash", "tool_input": {"command": "ls"}}"#;
-        assert_eq!(cli(&args(&["--version"]), "", &g).stdout, "l7r-guard 0.1.0");
+        assert_eq!(
+            cli(&args(&["--version"]), "", &g).stdout,
+            "karo-guard 0.1.0"
+        );
         assert_eq!(cli(&args(&["messages"]), "", &g).code, 64);
         // the idle check: a sub-agent's stop is silent at once
         assert_eq!(
@@ -564,7 +567,7 @@ mod tests {
         assert_eq!(cli(&of, input, &listed).stderr, "\"y-hooks\"");
         assert_eq!(cli(&of, "not json", &listed).code, 0);
         // the old recipe of `make dispatch-dropped` is never taken for a hook event, which would answer nothing with exit 0
-        let d = l7r_os::tempdir::TempDir::new("cli-dropped");
+        let d = karo_os::tempdir::TempDir::new("cli-dropped");
         std::fs::create_dir_all(d.join(".git")).unwrap();
         std::fs::create_dir_all(d.join(".settings/project")).unwrap();
         std::fs::write(d.join(".settings/project/guards.toml"), "not toml").unwrap();

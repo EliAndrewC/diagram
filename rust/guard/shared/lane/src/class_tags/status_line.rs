@@ -11,7 +11,7 @@
 // names the status line as where it was seen. Of the 12 bugs that named it or its files on 2026-12-29, 7 had it in the opening
 // clause and 2 named a file: all 9 its own. The other 3 were of other things.
 
-use l7r_records::features::line_tags;
+use karo_records::features::line_tags;
 
 // The files of the status line, and the folder of its modules.
 const FILES: [&str; 5] = [

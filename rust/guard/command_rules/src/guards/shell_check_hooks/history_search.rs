@@ -12,8 +12,8 @@
 use std::path::Path;
 
 use super::disk_walk::command_words;
-use l7r_text::spelled;
-use l7r_tree_walk::tree::{steps, Step};
+use karo_text::spelled;
+use karo_tree_walk::tree::{steps, Step};
 
 const TARGET: &str = "\nword-origin:";
 
@@ -82,7 +82,7 @@ fn judged(words: &[String], here: &Path) -> Option<String> {
         match words.next()?.as_str() {
             "log" => break,
             "-C" => dir = dir.join(words.next()?),
-            option if l7r_text::spelled::GIT_VALUED.contains(&option) => drop(words.next()),
+            option if karo_text::spelled::GIT_VALUED.contains(&option) => drop(words.next()),
             option if option.starts_with('-') => {}
             _ => return None,
         }
@@ -91,7 +91,7 @@ fn judged(words: &[String], here: &Path) -> Option<String> {
     let given = asked(words.as_slice(), &dir);
     let (option, word) = given.search?;
     let tree = dir.ancestors().find(|a| a.join(".git").exists())?;
-    let makefile = l7r_text::makefile::text(tree).unwrap_or_default();
+    let makefile = karo_text::makefile::text(tree).unwrap_or_default();
     if !makefile.contains(TARGET) || !unnarrowed(&given.paths, &dir, tree) {
         return None;
     }

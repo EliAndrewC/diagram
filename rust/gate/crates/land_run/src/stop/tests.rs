@@ -5,7 +5,7 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::{put, scratch};
+use karo_gate_core::ci::fixtures::{put, scratch};
 
 use crate::HandHold as _;
 
@@ -60,30 +60,30 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
     entry(
         &proc,
         "999999999",
-        &["/t/l7r-gate", "land", "449", "T1"],
+        &["/t/karo-gate", "land", "449", "T1"],
         &root,
     );
-    entry(&proc, "11", &["sh", "-c", "l7r-gate land 449 T1"], &root);
-    entry(&proc, "12", &["/t/l7r-gate", "land", "449"], &other);
-    entry(&proc, "13", &["/t/l7r-gate", "stamp"], &root);
+    entry(&proc, "11", &["sh", "-c", "karo-gate land 449 T1"], &root);
+    entry(&proc, "12", &["/t/karo-gate", "land", "449"], &other);
+    entry(&proc, "13", &["/t/karo-gate", "stamp"], &root);
     // the lane program's step that runs a landing is one; the land program's own process, which asked it, is not
     entry(
         &proc,
         "999999998",
-        &["/t/l7r-gate-lane", "lane-step", "land-held", "/r"],
+        &["/t/karo-gate-lane", "lane-step", "land-held", "/r"],
         &root,
     );
-    entry(&proc, "16", &["/t/l7r-gate-land", "land", "449"], &root);
+    entry(&proc, "16", &["/t/karo-gate-land", "land", "449"], &root);
     entry(
         &proc,
         "17",
-        &["/t/l7r-gate-lane", "lane-step", "moot", "/r"],
+        &["/t/karo-gate-lane", "lane-step", "moot", "/r"],
         &root,
     );
     entry(
         &proc,
         &std::process::id().to_string(),
-        &["/t/l7r-gate", "land"],
+        &["/t/karo-gate", "land"],
         &root,
     );
     put(&proc, "self/cmdline", "x");
@@ -130,7 +130,7 @@ fn a_running_landing_is_sent_term() {
     entry(
         &proc,
         &child.id().to_string(),
-        &["/t/l7r-gate", "land"],
+        &["/t/karo-gate", "land"],
         &root,
     );
     let mut said = Vec::new();
@@ -166,7 +166,7 @@ fn a_running_landing_is_sent_term() {
 // TERMs reach that member, so it is ended with the landing.
 #[test]
 fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
-    if let Ok(dir) = std::env::var("L7R_LAND_TERM_CHILD") {
+    if let Ok(dir) = std::env::var("KARO_LAND_TERM_CHILD") {
         held_groups(Path::new(&dir));
         return;
     }
@@ -177,7 +177,7 @@ fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
                 "--exact",
                 "stop::tests::term_stops_every_held_group_and_a_member_the_first_term_missed",
             ])
-            .env("L7R_LAND_TERM_CHILD", &dir)
+            .env("KARO_LAND_TERM_CHILD", &dir)
             .stdout(Stdio::null())
             .stderr(Stdio::null()),
         0,
@@ -185,9 +185,9 @@ fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
     .spawn()
     .unwrap();
     assert!(soon(|| dir.join("held").exists()));
-    assert!(l7r_os::signal::send(
-        l7r_os::signal::Target::Process(child.id()),
-        l7r_os::signal::SIGTERM
+    assert!(karo_os::signal::send(
+        karo_os::signal::Target::Process(child.id()),
+        karo_os::signal::SIGTERM
     ));
     let mut ended = None;
     soon(|| {
@@ -201,8 +201,8 @@ fn term_stops_every_held_group_and_a_member_the_first_term_missed() {
         let pid: u32 = text.trim().parse().unwrap();
         let gone = soon(|| ended_or_zombie(pid));
         // the test's own process, never left running whatever the outcome
-        let target = l7r_os::signal::Target::Process(pid);
-        l7r_os::signal::send(target, l7r_os::signal::SIGKILL);
+        let target = karo_os::signal::Target::Process(pid);
+        karo_os::signal::send(target, karo_os::signal::SIGKILL);
         assert!(gone, "{note}");
     }
 }
@@ -228,7 +228,7 @@ fn held_groups(dir: &Path) {
         "trap 'sleep 30 & echo $! > {}; exit 143' TERM; : > {}; while {}; do sleep 0.01; done",
         dir.join("member").display(),
         dir.join("ready").display(),
-        l7r_base::poll::stands(dir)
+        karo_base::poll::stands(dir)
     );
     let mut shell = Command::new("sh");
     let mut shell = shell
@@ -257,11 +257,11 @@ fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
     let mut child = Command::new("sleep").arg("30").spawn().unwrap();
     let proc = dir.join("proc");
     let pid = child.id().to_string();
-    entry(&proc, &pid, &["/t/l7r-gate", "land"], &root);
+    entry(&proc, &pid, &["/t/karo-gate", "land"], &root);
     put(
         &proc,
         &format!("{pid}/stat"),
-        &format!("{pid} (l7r-gate) S 1"),
+        &format!("{pid} (karo-gate) S 1"),
     );
     assert!(ended(&proc, 1, Duration::ZERO));
     let mut said = Vec::new();
@@ -279,7 +279,7 @@ fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
     put(
         &proc,
         &format!("{pid}/stat"),
-        &format!("{pid} (l7r-gate) Z 1"),
+        &format!("{pid} (karo-gate) Z 1"),
     );
     assert!(ended(&proc, child.id().try_into().unwrap(), Duration::ZERO));
 }

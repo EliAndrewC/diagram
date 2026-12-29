@@ -17,7 +17,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_text::names::lane_dir;
+use karo_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::figures::Spent;
@@ -86,7 +86,7 @@ pub(super) struct Log {
 
 impl Log {
     fn take(&mut self, v: Value, now: f64) {
-        let at = v["utc"].as_str().and_then(l7r_os::iso::parse);
+        let at = v["utc"].as_str().and_then(karo_os::iso::parse);
         let names: &[&str] = match v["event"].as_str() {
             Some("eject") => &["change", "revert"],
             Some("revert") => &["reverted", "to"],
@@ -187,7 +187,10 @@ pub fn read(
         }
     }
     let Some(log) = log(common, now) else {
-        return (Value::Null, Some("promotion's moves (l7r-lane/lane.jsonl)"));
+        return (
+            Value::Null,
+            Some("promotion's moves (karo-lane/lane.jsonl)"),
+        );
     };
     // a move that git cannot read any more loses its own changes and no others
     let (mut carried, mut lost, mut moved) = (Vec::new(), false, 0);
@@ -237,9 +240,9 @@ pub fn read(
     );
     row["stood"] = stood::read(common, &log, now);
     let lacks = if lost || moved == 0 && builds > 0 {
-        Some("promotion's moves (l7r-lane/lane.jsonl)")
+        Some("promotion's moves (karo-lane/lane.jsonl)")
     } else if code > 0 && builds == 0 {
-        Some("promotion's builds (make check-tier in l7r-events/*.jsonl)")
+        Some("promotion's builds (make check-tier in karo-events/*.jsonl)")
     } else {
         None
     };

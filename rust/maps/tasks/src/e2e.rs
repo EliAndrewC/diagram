@@ -1,6 +1,6 @@
 // The test kept on a repository on disk, by the real `git` (491 plan D4): a config git cannot read, which the git in memory never reads.
 
-use l7r_gate_core::ci::fixtures::{git, scratch};
+use karo_gate_core::ci::fixtures::{git, scratch};
 
 // A config git cannot read: the state's path is no answer, and never one relative to the working directory.
 #[test]

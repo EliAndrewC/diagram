@@ -1,7 +1,7 @@
 // A free tree's pick is the session's at once where the session hands out the work. Where the lane's runner does, it is the
 // session's only once the runner has not filled the tree within its bound and has no brief under way.
 
-use l7r_gate_task_tree::told;
+use karo_gate_task_tree::told;
 use serde_json::json;
 
 use super::{finding, offered, Light, Runner, Standing, Stood, FILE, LIGHT_S};
@@ -145,23 +145,23 @@ fn a_light_task_is_a_finding_only_where_nothing_fills_the_light_trees() {
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
-    use l7r_text::builder_pool::{write, Tree};
+    use karo_text::builder_pool::{write, Tree};
     let t = told::dir("lane-watchdog-pick");
     t.real_locks();
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
-    l7r_gate_core::ci::fixtures::git(&repo, &["init", "-q"]);
+    karo_gate_core::ci::fixtures::git(&repo, &["init", "-q"]);
     let common = repo.join(".git");
-    let lane = l7r_text::names::lane_dir(&common);
+    let lane = karo_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let names = l7r_lane::pool_hold::run::parse("495 T40").unwrap();
-    l7r_lane::pool_hold::run::set(&common, &names, ("a set", "r"), (false, 2, 10)).unwrap();
-    let by = l7r_lane::tiers::By {
+    let names = karo_lane::pool_hold::run::parse("495 T40").unwrap();
+    karo_lane::pool_hold::run::set(&common, &names, ("a set", "r"), (false, 2, 10)).unwrap();
+    let by = karo_lane::tiers::By {
         why: "497 T16's test",
         who: "test",
         utc: "2026-12-19T19:00:00Z",
     };
-    l7r_lane::tiers::set(&repo, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    karo_lane::tiers::set(&repo, karo_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     let tree = |name: &str, task: &str, since: &str| {
         let at = t.path().join(name);
         std::fs::create_dir_all(&at).unwrap();
@@ -193,8 +193,8 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         transcript: None,
     };
     let picks = ["495 T40".to_owned()];
-    let at = |utc: &str| live.pick(&picks, l7r_os::iso::parse(utc).unwrap(), 600.0);
-    let held = l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0);
+    let at = |utc: &str| live.pick(&picks, karo_os::iso::parse(utc).unwrap(), 600.0);
+    let held = karo_os::tool::flock_within(&lane.join(karo_lane::lane_wake::CHECK_LOCK), 1.0);
     let held = held.unwrap().unwrap();
     assert_eq!(at("2026-12-19T19:56:59Z"), None);
     let f = at("2026-12-19T19:57:00Z").unwrap();
@@ -208,7 +208,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     // a task just offered, never refused, for a tree free ten minutes and more: the runner has its whole bound from there, over checks a
     // minute apart
     let new = ["495 T42".to_owned()];
-    let from = l7r_os::iso::parse("2026-12-19T21:00:00Z").unwrap();
+    let from = karo_os::iso::parse("2026-12-19T21:00:00Z").unwrap();
     let after = |s: f64| live.pick(&new, from + s, 600.0);
     for m in 0..10 {
         assert_eq!(after(f64::from(m) * 60.0), None, "{m} minutes on");
@@ -222,22 +222,22 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     );
     // a member offered beside a free tree is said under designated work as without it
     let designated = |d| {
-        l7r_lane::pool_hold::designated::change(&common, |was| *was = d).unwrap();
+        karo_lane::pool_hold::designated::change(&common, |was| *was = d).unwrap();
     };
-    designated(Some(l7r_lane::pool_hold::designated::Designated {
+    designated(Some(karo_lane::pool_hold::designated::Designated {
         names: vec!["495 T42".to_owned()],
         ..Default::default()
     }));
     assert_eq!(after(600.0), Some(f));
     designated(None);
     // a light task: the clock is the light trees' last change, not the one longest free
-    l7r_gate_core::ci::fixtures::tasks(
+    karo_gate_core::ci::fixtures::tasks(
         &repo,
         "specs/open/features/497-x",
         &["T41 [kind: docs/tooling] a page"],
     );
     let docs = ["497 T41".to_owned()];
-    let light = |utc: &str| live.pick(&docs, l7r_os::iso::parse(utc).unwrap(), 600.0);
+    let light = |utc: &str| live.pick(&docs, karo_os::iso::parse(utc).unwrap(), 600.0);
     // ready only now, the trees unchanged since ten: nothing is said until it has waited the hour itself
     for m in (0..60).step_by(5) {
         let utc = format!("2026-12-19T13:{m:02}:00Z");
@@ -255,7 +255,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
     write(&common, &more).unwrap();
     assert_eq!(light("2026-12-19T14:01:00Z"), None);
     // the runner stopped: the session's pick, at once
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     assert!(at("2026-12-19T19:47:30Z")
         .unwrap()
         .line
@@ -268,7 +268,7 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
 #[test]
 fn a_pick_is_offered_since_the_first_check_that_saw_it() {
     let t = told::dir("lane-watchdog-pick-offered");
-    let lane = l7r_text::names::lane_dir(t.path());
+    let lane = karo_text::names::lane_dir(t.path());
     std::fs::create_dir_all(&lane).unwrap();
     let at = |picks: &[&str], now: f64| {
         let picks: Vec<String> = picks.iter().map(|p| (*p).to_owned()).collect();

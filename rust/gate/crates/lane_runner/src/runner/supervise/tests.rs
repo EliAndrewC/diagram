@@ -28,7 +28,7 @@ fn put(common: &Path, event: &str, fields: &Value) {
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     log::append(
         common,
-        &l7r_gate_core::record::repo::utc_now(),
+        &karo_gate_core::record::repo::utc_now(),
         event,
         fields,
     )
@@ -226,7 +226,7 @@ fn restarts_older_than_the_window_or_another_supervisor_s_are_not_counted() {
         line(RESTART, &json!({})),
     ];
     own[0]["utc"] = json!("2026-12-13T09:59:00Z");
-    let at = l7r_os::iso::parse("2026-12-13T10:00:00Z").unwrap();
+    let at = karo_os::iso::parse("2026-12-13T10:00:00Z").unwrap();
     assert_eq!(recent(&own, Which::Lane, at, 3600.0).len(), 1);
     assert_eq!(recent(&own, Which::Lane, at, 30.0).len(), 0);
     own[0]["utc"] = json!("not a time");
@@ -296,26 +296,26 @@ fn the_limits_are_the_knobs_defaults_the_grace_never_past_restart_s() {
 
 #[test]
 fn which_names_its_runner_its_locks_and_its_words() {
-    let (c, l) = (Path::new("/c/.git"), Path::new("/t/l7r-gate.sh"));
+    let (c, l) = (Path::new("/c/.git"), Path::new("/t/karo-gate.sh"));
     assert_eq!(Which::parse("lane"), Some(Which::Lane));
     assert_eq!(Which::parse("check"), Some(Which::Check));
     assert_eq!(Which::parse("tier"), None);
     assert_eq!(Which::Lane.said(), "the lane's runner");
     assert_eq!(Which::Check.said(), "the correctness tier's runner");
-    assert_eq!(Which::Lane.runner_lock(c), c.join("l7r-lane/lane.lock"));
-    assert_eq!(Which::Check.runner_lock(c), c.join("l7r-lane/check.lock"));
+    assert_eq!(Which::Lane.runner_lock(c), c.join("karo-lane/lane.lock"));
+    assert_eq!(Which::Check.runner_lock(c), c.join("karo-lane/check.lock"));
     assert_eq!(
         lock_path(c, Which::Check),
-        c.join("l7r-lane/supervise-check.lock")
+        c.join("karo-lane/supervise-check.lock")
     );
     assert_eq!(
         Which::Lane.words(l, c),
-        ["/t/l7r-gate.sh", "lane", "--work", "/c/.git"]
+        ["/t/karo-gate.sh", "lane", "--work", "/c/.git"]
     );
     assert_eq!(
         Which::Check.words(l, c),
         [
-            "/t/l7r-gate.sh",
+            "/t/karo-gate.sh",
             "lane",
             "--work",
             "--tier",
@@ -324,24 +324,24 @@ fn which_names_its_runner_its_locks_and_its_words() {
         ]
     );
     assert_eq!(
-        argv(Path::new("/b/l7r-gate"), Which::Lane, l, c),
+        argv(Path::new("/b/karo-gate"), Which::Lane, l, c),
         [
-            "/b/l7r-gate",
+            "/b/karo-gate",
             "lane",
             "--supervise",
             "lane",
-            "/t/l7r-gate.sh",
+            "/t/karo-gate.sh",
             "/c/.git"
         ]
     );
     assert_eq!(
-        super::supervised_by(Some(Path::new("/b/l7r-gate")), Which::Check, &[], l, c),
+        super::supervised_by(Some(Path::new("/b/karo-gate")), Which::Check, &[], l, c),
         [
-            "/b/l7r-gate",
+            "/b/karo-gate",
             "lane",
             "--supervise",
             "check",
-            "/t/l7r-gate.sh",
+            "/t/karo-gate.sh",
             "/c/.git"
         ]
     );
@@ -354,7 +354,7 @@ fn which_names_its_runner_its_locks_and_its_words() {
 #[test]
 fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
     // Real git: `lane_work` counts `develop`'s commits by a `rev-list` that the described repository does not answer.
-    let dir = l7r_gate_core::ci::fixtures::repo("supervise-work");
+    let dir = karo_gate_core::ci::fixtures::repo("supervise-work");
     let common = dir.path().join(".git");
     assert_eq!(lane_work(&common), None);
     assert_eq!(check_work(&common), None);
@@ -377,7 +377,7 @@ fn the_lane_s_work_is_an_open_batch_and_the_tier_s_none_without_its_branches() {
 // runs whatever the timing.
 fn wait_for(f: impl Fn() -> Option<u32>) -> Option<u32> {
     let mut got = None;
-    let _ = l7r_base::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
+    let _ = karo_base::poll::until(Duration::from_secs(10), Duration::from_millis(20), || {
         got = f();
         got.is_some()
     });
@@ -573,7 +573,7 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
             put(&common, "start", &json!({"pid": 101}));
             return Ok(101);
         }
-        Err("lane: l7r-gate: Resource temporarily unavailable".to_owned())
+        Err("lane: karo-gate: Resource temporarily unavailable".to_owned())
     };
     let mut take_lock = || true;
     let clock = Cell::new(1_000.0);
@@ -600,7 +600,7 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
     assert_eq!(n.get(), 3);
     let restarts = events(&common, RESTART);
     assert_eq!(restarts.len(), 2);
-    let spawn = "it was killed (no stop line), with work waiting (batch lane-1 open); its restart could not be spawned (lane: l7r-gate: Resource temporarily unavailable)";
+    let spawn = "it was killed (no stop line), with work waiting (batch lane-1 open); its restart could not be spawned (lane: karo-gate: Resource temporarily unavailable)";
     assert_eq!(restarts[1]["why"], spawn);
     assert_eq!(restarts[1]["died"].as_u64(), Some(101));
     let gave = events(&common, GAVE_UP);
@@ -612,7 +612,7 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.restarted_with_work_waiting.
 #[test]
 fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
-    use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
+    use karo_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
     let dir = repo("supervise-dispatcher");
     let common = dir.path().join(".git");
     let by = By {
@@ -639,7 +639,7 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     let dir = repo("supervise-cli-held");
     let common = dir.path().join(".git");
     let lock = lock_path(&common, Which::Lane);
-    let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    let held = karo_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let none = |_: &str| None;
     let gone = dir.path().join("no-such-launcher");
     let r = on_clock(&|_| {}, |clock| {
@@ -648,10 +648,10 @@ fn a_lock_held_as_it_starts_and_a_tier_supervisor_with_no_work_ends() {
     assert_eq!(r.code, 1);
     // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked may still hold a copy of the
     // descriptor.
-    assert!(l7r_os::tool::flock(&held, "-u"));
+    assert!(karo_os::tool::flock(&held, "-u"));
     drop(held);
     let exe = dir.path().join("gone.sh");
-    l7r_gate_core::write_executable(&exe, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&exe, "#!/bin/sh\nexit 0\n");
     let r = on_clock(&|_| {}, |clock| {
         supervise_by(Which::Check, &exe, &common, &none, clock)
     });

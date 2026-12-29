@@ -13,10 +13,10 @@ use serde_json::Value;
 #[cfg(test)]
 use super::common_of;
 use super::{launched, re, reason};
-use l7r_base::escape::enough;
-use l7r_base::state::field;
-use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
-use l7r_lane::lane_wake;
+use karo_base::escape::enough;
+use karo_base::state::field;
+use karo_guard_run_state::guards::stall_watchdog_hooks::pass;
+use karo_lane::lane_wake;
 
 // The lane rule's escape, a line of the final message that opens with the token.
 static LANE_ESCAPE: LazyLock<Regex> =
@@ -40,7 +40,7 @@ pub(crate) enum Lane {
     // Held: a tier review or a fix-up check is owed and this session has not dispatched it. It holds the lane's `owed` line that
     // names it.
     Owed(String),
-    // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`l7r_lane::lane_wake::heartbeat`) and nothing
+    // Held: the lane's work has waited the heartbeat's ceiling to reach `develop` (`karo_lane::lane_wake::heartbeat`) and nothing
     // runs that would tell the session, even where a `LANE_WAIT_OK` claims that the runners will wake it. It holds the stall's
     // line and the clone.
     Stalled { line: String, clone: PathBuf },
@@ -103,7 +103,7 @@ pub(super) fn judge_lane_in(
     let transcript = Path::new(field(input, "transcript_path"));
     // The dispatch may have been made by another session or by an agent, which this transcript does not show, so the clone's
     // event logs are read too.
-    let events = l7r_text::layout::log_path(clone, "");
+    let events = karo_text::layout::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
     // Under a hold no other question reads the lane's log, so a cheap look at a few of its lines comes before the whole.
     let owed = (!held || lane_wake::owed::may_owe(read.common()))
@@ -117,7 +117,7 @@ pub(super) fn judge_lane_in(
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // The block shows the stall's line, so this ceiling is recorded as said and the wait that the block asks for sleeps to
         // the next one. Where the log cannot be written, that wait only wakes the session once more, so the error is ignored.
-        let _ = s.record_shown_in(read, l7r_os::iso::now());
+        let _ = s.record_shown_in(read, karo_os::iso::now());
         Lane::Stalled {
             line: s.line(),
             clone: clone.to_path_buf(),
@@ -129,7 +129,7 @@ pub(super) fn judge_lane_in(
         if held {
             return None;
         }
-        lane_wake::heartbeat::stall_in(read, l7r_os::iso::now(), lane_wake::heartbeat::bound())
+        lane_wake::heartbeat::stall_in(read, karo_os::iso::now(), lane_wake::heartbeat::bound())
     };
     // A lane-wait that has just exited is gone from `/proc` while its notice, which wakes the session, is still on its way: the
     // transcript tells of that one.
@@ -141,7 +141,7 @@ pub(super) fn judge_lane_in(
     let watched = || {
         // Timed as a part of its own, so that `stop-timing.tsv` tells a wait for the watchdog from the rule's own work.
         *seen.get_or_init(|| {
-            l7r_hooks::protocol::timing::part("watchdog-wait", || {
+            karo_hooks::protocol::timing::part("watchdog-wait", || {
                 use super::starting::{watched, REAL, START_WAIT_S};
                 watched(read.common(), clone, proc, START_WAIT_S, REAL)
             })
@@ -200,11 +200,11 @@ fn unwoken(
     waiting: &dyn Fn() -> bool,
     watched: &dyn Fn() -> bool,
 ) -> Lane {
-    let ids = l7r_lane::owed_due::open_ids(read.common());
+    let ids = karo_lane::owed_due::open_ids(read.common());
     let own = || {
         let path = Some(transcript).filter(|t| !t.as_os_str().is_empty());
         path.is_some_and(|t| {
-            l7r_set_down::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
+            karo_set_down::guards::set_down_hooks::running_briefs(t).is_ok_and(|b| !b.is_empty())
         })
     };
     if ids.is_empty() || waiting() || watched() || own() {
@@ -216,14 +216,14 @@ fn unwoken(
     }
 }
 
-// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone`.
+// Whether a `make lane-wait`, or the `karo-gate lane wait` it runs, works in `clone`.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 fn waits(proc: &Path, clone: &Path) -> bool {
     waiter(proc, clone).is_some()
 }
 
-// The lowest pid of a `make lane-wait`, or of the `l7r-gate lane wait` it runs, working in `clone`. The make counts from its
-// start, since `l7r-gate.sh` may still be building the binary. The refusal of a second wait names this pid.
+// The lowest pid of a `make lane-wait`, or of the `karo-gate lane wait` it runs, working in `clone`. The make counts from its
+// start, since `karo-gate.sh` may still be building the binary. The refusal of a second wait names this pid.
 pub(super) fn waiter(proc: &Path, clone: &Path) -> Option<u64> {
     process(proc, clone, &|argv| {
         pass::waits_on_lane(argv) || pass::lane_wait_make(argv)

@@ -1,5 +1,5 @@
-// What reaches past the program's own memory, on `l7r_text`: programs started and signaled, temporary directories, locks, the session and
-// its transcript, the guard log, dates, and what `l7r_records` reads beside them (plan text, HTML, SHA-1).
+// What reaches past the program's own memory, on `karo_text`: programs started and signaled, temporary directories, locks, the session and
+// its transcript, the guard log, dates, and what `karo_records` reads beside them (plan text, HTML, SHA-1).
 // `testkit` holds the tests' repository in memory, which `spawn` and `tool` answer from.
 
 pub mod arena;
@@ -34,6 +34,6 @@ pub mod url_host;
 pub mod uuid;
 pub mod work_base;
 
-// the git in memory, linked into the test program, where it gives `l7r_git_seam` its answers (S2363)
+// the git in memory, linked into the test program, where it gives `karo_git_seam` its answers (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;

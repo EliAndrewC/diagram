@@ -17,13 +17,13 @@ use crate::log::{self, BatchState};
 use crate::probe::free;
 use crate::runner::stand_in::{holding, on_clock, repo};
 
-// A stand-in for `l7r-gate`. Called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
+// A stand-in for `karo-gate`. Called as `<exe> lane --work <common>`, it takes the lock as the runner does, writes its pid there and
 // sleeps holding it; where the lock is held already it exits 0, as a runner that lost the race does.
 fn fake_exe(dir: &Path) -> PathBuf {
-    let exe = dir.join("fake-l7r-gate");
-    l7r_gate_core::write_executable(
+    let exe = dir.join("fake-karo-gate");
+    karo_gate_core::write_executable(
         &exe,
-        "#!/bin/sh\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n",
+        "#!/bin/sh\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\nexec sleep 30\n",
     );
     exe
 }
@@ -107,7 +107,7 @@ fn a_start_that_cannot_spawn_or_whose_runner_takes_no_lock_is_an_error() {
     assert_eq!(gone.code, 1);
     assert!(gone.stderr.starts_with("lane: /no/such/setsid: "));
     let idle = dir.path().join("idle-exe");
-    l7r_gate_core::write_executable(&idle, "#!/bin/sh\nexit 0\n");
+    karo_gate_core::write_executable(&idle, "#!/bin/sh\nexit 0\n");
     let none = start(&common, &idle, "setsid", 0.0);
     assert_eq!(none.code, 1);
     assert!(none.stderr.contains("holds no lock"));
@@ -116,7 +116,7 @@ fn a_start_that_cannot_spawn_or_whose_runner_takes_no_lock_is_an_error() {
 // Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-stop-soft");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-stop-soft");
     let common = common_of(dir.path());
     let runner = holding(&lock_path(&common));
     let pid = std::process::id();
@@ -154,8 +154,8 @@ fn a_stop_after_the_batch_asks_the_runner_and_waits_for_it() {
 // A stand-in runner that takes the lock, writes its pid and then runs `body`.
 fn runner_like(dir: &Path, name: &str, body: &str) -> PathBuf {
     let exe = dir.join(name);
-    let head = "#!/bin/sh\nexec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\n";
-    l7r_gate_core::write_executable(&exe, &format!("{head}{body}"));
+    let head = "#!/bin/sh\nexec 9<>\"$3/karo-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/karo-lane/lane.lock\"\n";
+    karo_gate_core::write_executable(&exe, &format!("{head}{body}"));
     exe
 }
 
@@ -188,7 +188,7 @@ fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
     let common = common_of(dir.path());
     let mut dead = std::process::Command::new("true").spawn().unwrap();
     dead.wait().unwrap();
-    let mut lock = l7r_os::tool::flock_within(&lock_path(&common), 1.0)
+    let mut lock = karo_os::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     let name = |lock: &mut std::fs::File, pid: u32| {
@@ -220,11 +220,11 @@ fn a_pid_is_named_only_where_its_process_holds_the_lock_itself() {
 
 #[test]
 fn the_runner_s_argv_is_its_own_verb_and_the_common_directory() {
-    let words = argv(Path::new("/b/l7r-gate"), Path::new("/c/.git"));
-    assert_eq!(words, ["/b/l7r-gate", "lane", "--work", "/c/.git"]);
+    let words = argv(Path::new("/b/karo-gate"), Path::new("/c/.git"));
+    assert_eq!(words, ["/b/karo-gate", "lane", "--work", "/c/.git"]);
     assert_eq!(
         lock_path(Path::new("/c")),
-        Path::new("/c/l7r-lane/lane.lock")
+        Path::new("/c/karo-lane/lane.lock")
     );
 }
 
@@ -259,7 +259,7 @@ impl Fake {
 
 #[test]
 fn the_runner_stops_idle_once_no_hand_in_arrives_for_the_knob_s_seconds() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-idle");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-idle");
     let f = Fake::new(&[&["a"], &["a"], &["a", "b"], &["a", "b"]]);
     let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
     let hand_ins = || f.hand_ins();
@@ -298,7 +298,7 @@ fn the_runner_stops_idle_once_no_hand_in_arrives_for_the_knob_s_seconds() {
 
 #[test]
 fn a_batch_run_resets_the_idle_clock_and_a_failing_step_ends_the_runner_with_its_line() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-step");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-step");
     let f = Fake::new(&[&[]]);
     let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
     let hand_ins = || f.hand_ins();
@@ -333,7 +333,7 @@ fn a_batch_run_resets_the_idle_clock_and_a_failing_step_ends_the_runner_with_its
 // Asserts LANE_STOPPED_BY_COMMAND.stopped_by_command.
 #[test]
 fn a_stop_request_ends_its_own_runner_and_one_left_for_another_is_dropped() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-request");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-request");
     let common = dir.path();
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     // A request that an earlier runner never read must not end this one at its start.
@@ -367,7 +367,7 @@ fn a_stop_request_ends_its_own_runner_and_one_left_for_another_is_dropped() {
 
 #[test]
 fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-recover");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-recover");
     let common = dir.path();
     let put = |event: &str, fields: serde_json::Value| {
         log::append(common, "2026-11-28T03:00:00Z", event, &fields).unwrap();
@@ -477,7 +477,7 @@ fn work_on(common: &Path, pid: u32, f: &Fake, resume: &mut Resume<'_>) -> Result
 
 #[test]
 fn a_resume_that_fails_ends_the_runner_with_its_line() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-resume-fails");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-resume-fails");
     let common = dir.path();
     log::append(
         common,
@@ -511,7 +511,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     let lines = log::read(&common).to_vec();
     assert_eq!(lines[0]["pid"], std::process::id());
     // The lock is held by another: a runner that lost the race ends at once and writes nothing.
-    let lock = l7r_os::tool::flock_within(&lock_path(&common), 1.0)
+    let lock = karo_os::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     let quiet = on_clock(&|_| {}, |clock| {
@@ -526,7 +526,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     assert_eq!(refused.code, 2);
     assert!(refused.stderr.contains("LANE_IDLE_S"));
     // No git directory, a lock that cannot be opened and a log that cannot be written are each an error exit.
-    let out_of_repo = l7r_gate_core::ci::fixtures::scratch("lane-work-norepo");
+    let out_of_repo = karo_gate_core::ci::fixtures::scratch("lane-work-norepo");
     let missing = out_of_repo.path().join("missing").join(".git");
     let gone = work_cli(&missing, &env);
     assert_eq!(gone.code, 1);
@@ -548,7 +548,7 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     let dir = repo("lane-hand-in-check");
     let exe = fake_exe(dir.path());
     let hand_in = ["--hand-in".to_owned(), "T01".to_owned()];
-    let done = || l7r_gate_core::Reply {
+    let done = || karo_gate_core::Reply {
         stdout: "handed in\n".to_owned(),
         stderr: String::new(),
         code: 0,
@@ -556,7 +556,7 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     let ask = |land: &[String], d, staged| on_hand_in_check_tier(land, d, staged, dir.path(), &exe);
     assert_eq!(ask(&hand_in, done(), false), done());
     assert_eq!(ask(&["T01".to_owned()], done(), true), done());
-    let refused = || l7r_gate_core::Reply { code: 2, ..done() };
+    let refused = || karo_gate_core::Reply { code: 2, ..done() };
     assert_eq!(ask(&hand_in, refused(), true), refused());
     // This world has no tiers' branches, so the start says so and starts nothing.
     let said = ask(&hand_in, done(), true);
@@ -576,7 +576,7 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
     // And so does `make tick`'s filing.
     let ticked = ask(&["--tick".to_owned()], done(), true);
     assert!(ticked.stdout.starts_with(tier), "{ticked:?}");
-    let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
+    let nowhere = karo_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
     let lost = on_hand_in_check_tier(&hand_in, done(), true, nowhere.path(), &exe);
     assert_eq!(lost, done());
 }
@@ -587,7 +587,7 @@ fn a_hand_in_starts_the_runner_only_when_it_succeeded_and_put_work_in_the_lane()
     let common = common_of(dir.path());
     let exe = fake_exe(dir.path());
     let hand_in = ["--hand-in".to_owned(), "T01".to_owned()];
-    let ok = || l7r_gate_core::Reply {
+    let ok = || karo_gate_core::Reply {
         stdout: "handed in to the lane (make lane for its place)\n".to_owned(),
         stderr: String::new(),
         code: 0,
@@ -598,7 +598,7 @@ fn a_hand_in_starts_the_runner_only_when_it_succeeded_and_put_work_in_the_lane()
     // A tree only brought onto `staging` put nothing in the lane.
     assert_eq!(on_hand_in(&hand_in, ok(), false, dir.path(), &exe), ok());
     assert!(!held(&common));
-    let refused = || l7r_gate_core::Reply { code: 2, ..ok() };
+    let refused = || karo_gate_core::Reply { code: 2, ..ok() };
     assert_eq!(
         on_hand_in(&hand_in, refused(), true, dir.path(), &exe),
         refused()
@@ -616,14 +616,14 @@ fn a_hand_in_starts_the_runner_only_when_it_succeeded_and_put_work_in_the_lane()
         .stdout
         .ends_with(&format!("lane: the runner already runs (pid {pid})\n")));
     // A fix-up handed in whose merge into `staging` its builder still owes (exit 4) belongs to its batch already.
-    let code = l7r_gate_task_tree::builder_tree::stopped_merge::OWED;
-    let owed = l7r_gate_core::Reply { code, ..ok() };
+    let code = karo_gate_task_tree::builder_tree::stopped_merge::OWED;
+    let owed = karo_gate_core::Reply { code, ..ok() };
     let owed = on_hand_in(&hand_in, owed, true, dir.path(), &exe);
     assert_eq!(owed.code, 4);
     assert!(owed.stdout.contains("lane: the runner already runs"));
     assert_eq!(stop(&common, true, 5.0).code, 0);
     // Outside a repository the hand-in's reply stands, with the lane's error after it.
-    let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-norepo");
+    let nowhere = karo_gate_core::ci::fixtures::scratch("lane-hand-in-norepo");
     let lost = on_hand_in(&hand_in, ok(), true, nowhere.path(), &exe);
     assert_eq!(lost.code, 0);
     assert!(lost.stderr.contains("is in no git repository"));
@@ -631,7 +631,7 @@ fn a_hand_in_starts_the_runner_only_when_it_succeeded_and_put_work_in_the_lane()
 
 #[test]
 fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
-    use l7r_gate_core::ci::fixtures::{commit, git};
+    use karo_gate_core::ci::fixtures::{commit, git};
     let dir = repo("lane-work-real");
     let root = dir.path();
     let common = common_of(root);
@@ -639,9 +639,9 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     commit(root, "w.txt", "w");
     let sha = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "main"]);
-    git(root, &["update-ref", "refs/l7r/done/461-T01", &sha]);
+    git(root, &["update-ref", "refs/karo/done/461-T01", &sha]);
     let done = json!({"utc": "2026-11-28T01:00:00Z", "event": "done", "detail": "461 T01", "commit": sha, "handed_in": true});
-    std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{done}\n")).unwrap();
+    std::fs::write(common.join(karo_text::names::POOL_LOG), format!("{done}\n")).unwrap();
     log::append(
         &common,
         "t",
@@ -669,21 +669,22 @@ fn the_supervisor_s_launcher_is_the_coordinator_s_never_the_lane_tree_s() {
     let dir = repo("lane-exe-staged");
     let common = common_of(dir.path());
     let land = dir.path().join("repo-land");
-    let held_by_lane = l7r_text::builder_pool::Tree {
+    let held_by_lane = karo_text::builder_pool::Tree {
         tree: land.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
+        tasks: vec![karo_text::builder_pool::LANE.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[held_by_lane]).unwrap();
-    let put = |tree: &Path| l7r_gate_core::ci::fixtures::put(tree, "scripts/gates/l7r-gate.sh", "");
+    karo_text::builder_pool::write(&common, &[held_by_lane]).unwrap();
+    let put =
+        |tree: &Path| karo_gate_core::ci::fixtures::put(tree, "scripts/gates/karo-gate.sh", "");
     put(&land);
     let home = common.parent().unwrap();
-    let mine = Path::new("/pool/tree/l7r-gate");
+    let mine = Path::new("/pool/tree/karo-gate");
     assert_eq!(super::runner_exe(&common, mine), mine);
     put(home);
     let exe = super::runner_exe(&common, mine);
-    assert_eq!(exe, home.join("scripts/gates/l7r-gate.sh"));
+    assert_eq!(exe, home.join("scripts/gates/karo-gate.sh"));
     let words = super::supervise::argv(mine, crate::supervised::Which::Check, &exe, &common);
     assert_eq!(Path::new(&words[4]), exe);
 }
@@ -692,12 +693,12 @@ fn the_supervisor_s_launcher_is_the_coordinator_s_never_the_lane_tree_s() {
 fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_call() {
     let dir = repo("lane-exe");
     let common = common_of(dir.path());
-    let mine = Path::new("/pool/tree/l7r-gate");
+    let mine = Path::new("/pool/tree/karo-gate");
     // A coordinator's tree without the script: the caller's binary.
     assert_eq!(super::runner_exe(&common, mine), mine);
-    let script = common.parent().unwrap().join("scripts/gates/l7r-gate.sh");
+    let script = common.parent().unwrap().join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&script, "#!/bin/sh\n");
+    karo_gate_core::write_executable(&script, "#!/bin/sh\n");
     assert_eq!(super::runner_exe(&common, mine), script);
     let words = argv(&script, &common);
     let c = super::spawn_command("setsid", &words);
@@ -707,18 +708,18 @@ fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_
         .filter(|(_, v)| v.is_none())
         .map(|(k, _)| k.to_string_lossy().into_owned())
         .collect();
-    for k in ["MSG", "GUARD", "T", "F", "L7R_GATE_TREE", "MAKEFLAGS"] {
+    for k in ["MSG", "GUARD", "T", "F", "KARO_GATE_TREE", "MAKEFLAGS"] {
         assert!(removed.iter().any(|r| r == k), "{k}");
     }
     // Its own replacement takes the same off, but for the lock and the tools' build, which it hands down.
-    let again = super::exec_command(&["l7r-gate.sh".to_owned()], 9);
+    let again = super::exec_command(&["karo-gate.sh".to_owned()], 9);
     for &k in crate::ask::STRIPPED {
         let set = again.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v);
         assert_eq!(set.map(|v| v.is_none()), Some(k != super::LOCK_FD), "{k}");
     }
     // Nor does it keep the caller's builder settings, at the start or where the runner replaces itself.
-    let replaced = super::exec_command(&["l7r-gate.sh".to_owned(), "lane".to_owned()], 9);
-    let settings = ["L7R_BUILD_TOKENS"];
+    let replaced = super::exec_command(&["karo-gate.sh".to_owned(), "lane".to_owned()], 9);
+    let settings = ["KARO_BUILD_TOKENS"];
     for k in settings {
         let dropped = |c: &std::process::Command| c.get_envs().any(|(n, v)| n == k && v.is_none());
         assert!(dropped(&c) && dropped(&replaced), "{k}");
@@ -729,11 +730,11 @@ fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_
     // Asserts HOOK_AND_GUARD_BRANCH.running_build_named.
     // a project's runner is the running build's, told the coordinator's tree and not that of the builder whose hand-in starts it
     let home = crate::built::launcher_tree(&common);
-    l7r_os::testkit::tools_elsewhere(&home, &home.join("kept"));
-    let kept = home.join("kept/scripts/gates/l7r-gate.sh");
+    karo_os::testkit::tools_elsewhere(&home, &home.join("kept"));
+    let kept = home.join("kept/scripts/gates/karo-gate.sh");
     assert_eq!(super::runner_exe(&common, mine), kept);
     let c = super::spawn_command("setsid", &argv(&kept, &common));
-    let told = c.get_envs().find(|(k, _)| *k == "L7R_PROJECT_TREE");
+    let told = c.get_envs().find(|(k, _)| *k == "KARO_PROJECT_TREE");
     assert_eq!(told.and_then(|(_, v)| v), Some(home.as_os_str()));
 }
 
@@ -743,11 +744,11 @@ fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_
 fn a_word_of_the_caller_s_make_reaches_no_runner() {
     if std::env::var_os("PROCEDURE").is_none() {
         let name = "runner::tests::a_word_of_the_caller_s_make_reaches_no_runner";
-        let (passed, said) = l7r_os::testkit::passes_in_time(name, "PROCEDURE", 60);
+        let (passed, said) = karo_os::testkit::passes_in_time(name, "PROCEDURE", 60);
         assert!(passed && said.contains("1 passed"), "{said}");
         return;
     }
-    let words = ["l7r-gate.sh".to_owned(), "/".to_owned()];
+    let words = ["karo-gate.sh".to_owned(), "/".to_owned()];
     for c in [
         super::spawn_command("setsid", &words),
         super::spawn_unbuilt("setsid", &words, true),
@@ -773,7 +774,7 @@ fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor()
     drop(probe);
     assert!(!held(&common));
     drop(copy);
-    let lock = l7r_os::tool::flock_within(&lock_path(&common), 1.0)
+    let lock = karo_os::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     let copy = lock.try_clone().unwrap();
@@ -787,7 +788,7 @@ fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor()
 // `stop` line. Its `start` line carries the commit it was built from.
 #[test]
 fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_resume() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-moved");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-moved");
     let common = dir.path();
     let f = Fake::new(&[&[]]);
     let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
@@ -874,7 +875,7 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         ""
     );
     std::fs::create_dir_all(lock_path(&common).parent().unwrap()).unwrap();
-    let lock = l7r_os::tool::flock_within(&lock_path(&common), 1.0)
+    let lock = karo_os::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     std::fs::write(lock_path(&common), me.to_string()).unwrap();
@@ -918,7 +919,7 @@ fn a_build_s_id_names_its_commit_or_none() {
 // The new image's loop must keep that request at its start, not drop it as another runner's, and end on it before any step.
 #[test]
 fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_step() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-request-at-start");
+    let dir = karo_gate_core::ci::fixtures::scratch("lane-request-at-start");
     let common = dir.path();
     std::fs::create_dir_all(common.join(log::DIR)).unwrap();
     std::fs::write(stop_path(common), "31").unwrap();
@@ -935,10 +936,10 @@ fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_
 // The start runs `builder-tree lane` from the coordinator's tree, never from the main checkout that holds the git common directory.
 #[test]
 fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("runner-layout");
+    let dir = karo_gate_core::ci::fixtures::scratch("runner-layout");
     let common = common_of(dir.path());
     std::fs::create_dir_all(&common).unwrap();
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_of(dir.path());
+    let coordinator = karo_gate_core::ci::layout_world::coordinator_of(dir.path());
     assert_eq!(super::home(&common), coordinator);
     assert_ne!(super::home(&common), dir.path());
 }
@@ -948,10 +949,10 @@ fn the_start_brings_the_lane_s_tree_from_the_coordinator_s_tree() {
 #[test]
 fn a_group_kill_never_targets_init_or_every_process() {
     for pid in [0_u32, 1, u32::MAX] {
-        let sent = l7r_os::signal::arg(super::group_target(pid));
+        let sent = karo_os::signal::arg(super::group_target(pid));
         assert_eq!(sent, None, "{pid}");
     }
-    assert_eq!(l7r_os::signal::arg(super::group_target(4242)), Some(-4242));
+    assert_eq!(karo_os::signal::arg(super::group_target(4242)), Some(-4242));
 }
 
 mod critical;

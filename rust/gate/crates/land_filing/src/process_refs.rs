@@ -11,8 +11,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_gate_process_checks::checks::process_idents::{refresh_since, refs_reached};
+use karo_gate_core::Reply;
+use karo_gate_process_checks::checks::process_idents::{refresh_since, refs_reached};
 
 use super::must;
 
@@ -133,7 +133,7 @@ mod tests {
     // A refs file the scratch tree does not hold is an error naming it, never a silent skip.
     #[test]
     fn a_copy_that_fails_names_its_file() {
-        let t = l7r_os::tempdir::TempDir::new("process-refs-copy");
+        let t = karo_os::tempdir::TempDir::new("process-refs-copy");
         let got = super::copy_in(&t.join("aside"), &t, "docs/process/X/refs.json");
         assert!(got.unwrap_err().starts_with("docs/process/X/refs.json: "));
     }

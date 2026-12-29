@@ -1,6 +1,6 @@
 // Which boxes of a research task are refused, answered and ticked.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::boxes;

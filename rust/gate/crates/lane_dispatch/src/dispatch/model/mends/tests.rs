@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_log::write::{file, Entry};
+use karo_lane::lane_log::write::{file, Entry};
 use serde_json::json;
 
 use super::{effort, in_tests, repair, EFFORT_KNOB, GIVE_BACK, KNOB};

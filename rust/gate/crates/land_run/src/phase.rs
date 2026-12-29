@@ -28,13 +28,13 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
-use l7r_text::env::Rooted;
+use karo_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use karo_text::env::Rooted;
 use serde_json::{json, Value};
 
 use super::Land;
 
-use l7r_gate_land_base::run_target;
+use karo_gate_land_base::run_target;
 
 impl Land {
     // One step timed: `go` run, its line written at its end with its exit code, 1 where it failed with an error.
@@ -43,7 +43,7 @@ impl Land {
         step: &str,
         go: impl FnOnce() -> Result<i32, String>,
     ) -> Result<i32, String> {
-        let began = l7r_event_log::guards::event_log_hooks::began();
+        let began = karo_event_log::guards::event_log_hooks::began();
         let done = go();
         self.phase_line(step, began, code_of(&done));
         done
@@ -149,7 +149,7 @@ impl Land {
 //   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked.
 //
 // A step that did not run writes none, and a landing's own first pass writes none of these. Read them with `jq
-// 'select(.src=="hand-in")'` over `l7r-events/*.jsonl` in the git common directory, which every tree shares.
+// 'select(.src=="hand-in")'` over `karo-events/*.jsonl` in the git common directory, which every tree shares.
 pub(super) const HAND_IN: &str = "hand-in";
 
 // One line of a hand-in's, filed in `feature`'s log from `root`, the builder's tree.
@@ -165,7 +165,7 @@ pub fn hand_in_line(
         (feature, tasks),
         step,
         (began, SystemTime::now()),
-        l7r_os::cpu::since(began),
+        karo_os::cpu::since(began),
         code,
     );
 }
@@ -195,7 +195,7 @@ impl Land {
         name: &str,
         go: impl FnOnce() -> Result<T, String>,
     ) -> Result<T, String> {
-        let began = l7r_event_log::guards::event_log_hooks::began();
+        let began = karo_event_log::guards::event_log_hooks::began();
         let done = go();
         self.pass_line(name, began, i32::from(done.is_err()));
         done

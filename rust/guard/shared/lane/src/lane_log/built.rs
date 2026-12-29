@@ -14,7 +14,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use super::tail::{self, Rows};
-use l7r_text::names::POOL_BUILT;
+use karo_text::names::POOL_BUILT;
 
 pub mod bases;
 use bases::Bases;

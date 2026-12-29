@@ -35,7 +35,7 @@ fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
         (&json!("9001 T01"), &json!("r1"))
     );
     // the entry stays open for the rest
-    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    let open = karo_queue::builder_queue::repairs::open(&w.common);
     assert_eq!(
         (open.len(), &open[0].tasks[..]),
         (1, &["T02".to_owned()][..])
@@ -64,7 +64,7 @@ fn a_task_handed_in_is_not_taken_again_and_the_last_releases_the_tree() {
     assert!(!last.stdout.contains("stays held"), "{}", last.stdout);
     assert_eq!(w.acts()[3], "release 9001 T02");
     assert_eq!(w.last("done")["detail"], "9001 T02");
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
 }
 
 // A tree briefed for no repair hands in its whole hold: a subset is refused.

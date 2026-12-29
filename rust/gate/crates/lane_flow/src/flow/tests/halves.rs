@@ -4,8 +4,8 @@
 
 use std::io::Write as _;
 
-use l7r_gate_lane_dispatch::{dispatch::run, offer};
-use l7r_queue::builder_queue::staging_start::staging_start;
+use karo_gate_lane_dispatch::{dispatch::run, offer};
+use karo_queue::builder_queue::staging_start::staging_start;
 
 use super::{handed, World, DEVELOP, FEATURE, STAGING, WORK};
 
@@ -15,16 +15,16 @@ fn a_build_half_handed_in_is_followed_by_the_pick_of_its_closing_half() {
     let w = World::new("flow-halves");
     let names = [("900 T01".to_owned(), None)];
     let since = ("the run", "2026-12-24T18:00:00Z");
-    l7r_lane::pool_hold::run::set(&w.common, &names, since, (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &names, since, (false, 2, 10)).unwrap();
     let brief = serde_json::json!({"utc": "2026-12-24T18:01:00Z", "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "build-half"});
-    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let log = w.common.join(karo_text::names::POOL_LOG);
     let mut log = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(log)
         .unwrap();
     writeln!(log, "{brief}").unwrap();
-    let list = l7r_lane::pool_hold::run::read(&w.common).unwrap();
+    let list = karo_lane::pool_hold::run::read(&w.common).unwrap();
     // the runner's own reading of the pick, the command it would run
     let picked = || {
         let verdict = offer::free_verdict_at(&w.common, &|_| false, 0, false);
@@ -39,10 +39,11 @@ fn a_build_half_handed_in_is_followed_by_the_pick_of_its_closing_half() {
     handed(&said);
     let half = w.tip(STAGING);
     assert_ne!(half, before);
-    let waiting = l7r_lane::lane_log::hand_ins(&l7r_lane::lane_log::kept::hand_in_lines(&w.common));
+    let waiting =
+        karo_lane::lane_log::hand_ins(&karo_lane::lane_log::kept::hand_in_lines(&w.common));
     let commits: Vec<&str> = waiting.iter().map(|h| h.commit.as_str()).collect();
     assert_eq!(commits, [half.as_str()]);
-    let refs = l7r_lane::task_refs::read(&w.root).unwrap();
+    let refs = karo_lane::task_refs::read(&w.root).unwrap();
     assert!(refs.iter().any(|r| r.name == "900-T01"));
     let closing = "make builder-brief T=T01 F=900 KIND=closing-half";
     assert_eq!(picked().as_deref(), Some(closing));

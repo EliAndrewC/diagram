@@ -24,7 +24,7 @@ fn a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push() {
     // Asserts UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing.
     let (_dir, root, origin) = with_real_origin("backup-fail");
     let hook = origin.join("hooks/pre-receive");
-    l7r_gate_core::write_executable(
+    karo_gate_core::write_executable(
         &hook,
         "#!/bin/sh\necho 'backups refused here' >&2\nexit 1\n",
     );

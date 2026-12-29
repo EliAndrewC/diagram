@@ -1,5 +1,5 @@
 // The work's sources keep their times across a lost swap's carry. The carry checks the new tip out, which takes the work's files
-// back to the base's, and writes them again, each at the time of its writing. Cargo and the launcher (`l7r-gate.sh`'s `stale`) read
+// back to the base's, and writes them again, each at the time of its writing. Cargo and the launcher (`karo-gate.sh`'s `stale`) read
 // a source newer than the build as a change. So where the lists are owed again (`generated.rs`), a tool the work changes would be
 // built again from the very bytes it was built from, for minutes in which `staging` moves on and the next swap is lost.
 //
@@ -11,7 +11,7 @@ use std::fs::{read, File};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use l7r_text::given_times;
+use karo_text::given_times;
 
 use super::super::unfinished::lines;
 use super::must;
@@ -62,8 +62,8 @@ pub fn put_back(tree: &Path, kept: &[Kept]) {
 mod tests {
     use std::time::{Duration, SystemTime};
 
-    use l7r_gate_core::ci::fixtures::{git, held_repo, put};
-    use l7r_text::given_times::LIST;
+    use karo_gate_core::ci::fixtures::{git, held_repo, put};
+    use karo_text::given_times::LIST;
 
     // Would catch a carry that leaves the work's sources newer than the build made of them, and one that hides a change from it: a
     // source written again with its own bytes has its time back; one the new tip changed too, one gone and one outside `rust/` have

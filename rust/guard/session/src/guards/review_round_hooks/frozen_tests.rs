@@ -9,15 +9,15 @@ use super::{verdict, Ctx};
 // The prompt a later round is rewritten to, its feature's request changed since the first round; `frozen` is appended to both
 // rounds' prompts.
 fn later_prompt(tag: &str, frozen: &str) -> String {
-    l7r_os::log::quiet();
-    let held = l7r_os::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));
+    karo_os::log::quiet();
+    let held = karo_os::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));
     let dir = held.canonicalize().unwrap();
     let feat = dir.join("specs/open/features/301-x");
     std::fs::create_dir_all(feat.join("request")).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
-    l7r_os::testkit::launcher(&dir.join("scripts/gates/l7r-gate.sh"), |_| {
-        l7r_os::testkit::says(0, "")
+    karo_os::testkit::launcher(&dir.join("scripts/gates/karo-gate.sh"), |_| {
+        karo_os::testkit::says(0, "")
     });
     std::fs::write(feat.join("spec.md"), "# 301\n\nFR-001 stands.\n").unwrap();
     std::fs::write(feat.join("request.md"), "# Request\n\n> the ask\n").unwrap();

@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use crate::testkit::git;
 

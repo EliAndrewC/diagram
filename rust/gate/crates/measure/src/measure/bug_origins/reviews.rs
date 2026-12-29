@@ -4,10 +4,10 @@
 use std::collections::HashSet;
 use std::path::Path;
 
-use l7r_gate_core::checks::git_text;
-use l7r_gate_plan::plan::says_small_change;
-use l7r_os::plan_text::task_sections;
-use l7r_records::features::review_record::DIR;
+use karo_gate_core::checks::git_text;
+use karo_gate_plan::plan::says_small_change;
+use karo_os::plan_text::task_sections;
+use karo_records::features::review_record::DIR;
 use serde_json::Value;
 
 use super::fixes::file_of;

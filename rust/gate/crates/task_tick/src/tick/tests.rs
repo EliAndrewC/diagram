@@ -1,10 +1,10 @@
-// `l7r-gate tick`: its arguments, the feature found, every refusal path of the command, the closing tick, the archive and its record, the
+// `karo-gate tick`: its arguments, the feature found, every refusal path of the command, the closing tick, the archive and its record, the
 // land's first pass, and `--resolve`.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
+use karo_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 
 use super::{checks, cli, cli_with, repo_root, spec_dir, tick, Checked, Section};
 use crate::ask::ask;
@@ -51,7 +51,7 @@ fn the_command_line_s_arguments_and_resolution() {
     let env = env_of(&[
         ("TICK_NOTE", "from the environment"),
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let done = cli_with(&words(&["9001", "T01", "--note-from-env"]), &root, &env);
     assert_eq!(done.code, 0, "{}", done.stderr);
@@ -73,13 +73,13 @@ fn the_command_line_s_arguments_and_resolution() {
     let landing = cli_with(
         &words(&["9001", "T02", "n", "--landing"]),
         &root,
-        &env_of(&[("L7R_LAND_TICKS", "T05")]),
+        &env_of(&[("KARO_LAND_TICKS", "T05")]),
     );
     assert!(landing.stderr.contains("--landing is `make land`'s"));
     let named = cli_with(
         &words(&["9001", "T02", "landed", "--landing"]),
         &root,
-        &env_of(&[("L7R_LAND_TICKS", "T01 T02"), ("PLAN_REVIEW_OK", REASON)]),
+        &env_of(&[("KARO_LAND_TICKS", "T01 T02"), ("PLAN_REVIEW_OK", REASON)]),
     );
     assert_eq!(named.code, 0, "{}", named.stderr);
 }
@@ -179,7 +179,7 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     // join the last one's refusal; a task that would not tick, or a box left open, asks nothing
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let first =
         |ids: &[&str]| checks(&root, &d, "n", &words(ids), false, &env, Section::Owed).unwrap();
@@ -233,10 +233,10 @@ fn a_finished_section_is_archived_at_the_tick() {
     let d = root.join("specs/open/features/9001-x");
     // the plan reviewed CLEAR by the plan gate's own record, then T01's tick archives the finished section of T09; T01's own goes with its file
     let text = whole_plan(&d);
-    let verdict = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
+    let verdict = serde_json::json!({"plan_sha256": karo_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let file = dir.join("verdict.json");
     std::fs::write(&file, verdict.to_string()).unwrap();
-    let recorded = l7r_gate_plan::plan::cli(
+    let recorded = karo_gate_plan::plan::cli(
         &words(&[
             "record",
             "9001",
@@ -318,14 +318,14 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     // a task left open, so no tick here closes the feature
-    l7r_os::testkit::tasks::add(&d, "- [ ] T04 left open\n- [ ] T05 left open too\n");
+    karo_os::testkit::tasks::add(&d, "- [ ] T04 left open\n- [ ] T05 left open too\n");
     git(&root, &["add", "-A"]);
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 0);
     let tail = |id: &str| {
         std::fs::write(d.join("tasks-done.md"), format!("- [x] {id} of old\n")).unwrap();
     };
     tail("T90");
-    l7r_records::features::archive::fold(&d, true).unwrap();
+    karo_records::features::archive::fold(&d, true).unwrap();
     tail("T91");
     let said = tick(&ask(&root, &d, "T01", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -338,7 +338,7 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     assert!(!d.join("tasks-done.md").exists());
     // the parts, the index and the note the fold wrote are staged
     assert_eq!(untracked(&root), "");
-    let done = l7r_records::features::tasks::done_text(&d).unwrap();
+    let done = karo_records::features::tasks::done_text(&d).unwrap();
     assert!(done.contains("- [x] T90 of old") && done.contains("- [x] T91 of old"));
     // the parts' directory a file: the fold fails, the tick stands
     std::fs::remove_dir_all(d.join("archive/tasks-done")).unwrap();
@@ -397,7 +397,7 @@ fn the_land_s_first_pass_asks_every_task_in_one_reading() {
     let d = root.join("specs/open/features/9001-x");
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     crate::project::tests::holding(&root, "T03");
     let rows = checks(
@@ -471,7 +471,7 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     );
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
-        ("L7R_GATE_TREE", &root.to_string_lossy()),
+        ("KARO_GATE_TREE", &root.to_string_lossy()),
     ]);
     let held = |task: &str| {
         checks(&root, &d, "n", &words(&[task]), false, &env, Section::Owed).unwrap()[0]
@@ -506,7 +506,7 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
     let list = "## A. the approach\n\n1. one\n\n## B. when it resists\n\n1. two\n";
     put(&root, "docs/process/approach-checklist.md", list);
     crate::tests::at_tier(&root, "develop-to-main");
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section| {
         let ids = words(&["T05"]);
         let all = checks(&root, &d, "n", &ids, false, &env, section);
@@ -539,7 +539,7 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     let dir = held_repo("section-later");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
+    let stub = karo_gate_plan::plan::template::stubs("T05")[1].clone();
     plan_files(&root.join("specs/open/features/9001-x"), &stub);
     task_files(
         &root.join("specs/open/features/9001-x"),
@@ -550,7 +550,7 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
         "docs/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n13. one the stub leaves unanswered\n",
     );
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section| {
         checks(&root, &d, "n", &words(&["T05"]), false, &env, section)
             .unwrap()
@@ -589,7 +589,7 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
         "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n",
     );
     plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
-    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let env = env_of(&[("KARO_GATE_TREE", &root.to_string_lossy())]);
     let asked = || {
         checks(&root, &d, "n", &words(&["T05"]), false, &env, Section::Owed)
             .unwrap()
@@ -613,7 +613,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}});
-    l7r_os::testkit::knobs::write(&root, &switches.to_string());
+    karo_os::testkit::knobs::write(&root, &switches.to_string());
     git(&root, &["branch", "staging"]);
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);

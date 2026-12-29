@@ -3,15 +3,15 @@
   "label": "CONVENTION",
   "values": [],
   "triggers": [
-    {"kind": "looks", "task": "S2261", "rule": "trial_code_kept_off", "figures": {"works": {"target": "pace-report", "figure": "[\\s\\S]*work-min-to-10 ([0-9.]+)", "above": 14.3, "before": 24.2, "clock": true}, "unbroken": {"by_hand": "the session: git for-each-ref refs/l7r/trial/ in /diagram; 0 refs on 2026-12-28, one of a trial that nobody asked for is a miss", "no_command": "whether a trial was asked for stands in the words of the GM, which no target reads"}, "used": {"by_hand": "the session: how many of S2391, S2373, S2349 and S2403 have their file under specs/closed/standalone-tasks/; 0 of 4 on 2026-12-28, below 2 at the third look is a miss", "no_command": "no target counts the closed among tasks named by hand"}}},
-    {"kind": "looks", "task": "S2236", "rule": "trial_code_kept_off", "figures": {"works": {"by_hand": "the session: for each refs/l7r/trial/<task>, the files its commit on staging changes besides the task's own, by git show --name-only; 0 of 0 trials on 2026-12-27, above 0 is a miss", "ongoing": true}, "unbroken": {"by_hand": "the session: refs under refs/l7r/trial/ whose task's file on staging has no trial field, a real task's code set aside; 0 on 2026-12-27, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the finished runs make standard-change counts; 0 on 2026-12-27, below 3 at the third look is a miss"}}},
+    {"kind": "looks", "task": "S2261", "rule": "trial_code_kept_off", "figures": {"works": {"target": "pace-report", "figure": "[\\s\\S]*work-min-to-10 ([0-9.]+)", "above": 14.3, "before": 24.2, "clock": true}, "unbroken": {"by_hand": "the session: git for-each-ref refs/karo/trial/ in /karo; 0 refs on 2026-12-28, one of a trial that nobody asked for is a miss", "no_command": "whether a trial was asked for stands in the words of the GM, which no target reads"}, "used": {"by_hand": "the session: how many of S2391, S2373, S2349 and S2403 have their file under specs/closed/standalone-tasks/; 0 of 4 on 2026-12-28, below 2 at the third look is a miss", "no_command": "no target counts the closed among tasks named by hand"}}},
+    {"kind": "looks", "task": "S2236", "rule": "trial_code_kept_off", "figures": {"works": {"by_hand": "the session: for each refs/karo/trial/<task>, the files its commit on staging changes besides the task's own, by git show --name-only; 0 of 0 trials on 2026-12-27, above 0 is a miss", "ongoing": true}, "unbroken": {"by_hand": "the session: refs under refs/karo/trial/ whose task's file on staging has no trial field, a real task's code set aside; 0 on 2026-12-27, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the finished runs make standard-change counts; 0 on 2026-12-27, below 3 at the third look is a miss"}}},
     {
       "kind": "looks",
       "task": "S2162",
       "rule": "active_task_holds",
       "figures": {
         "works": {"by_hand": "the session: `git grep -nE '^- \\[[xX]\\]' origin/develop -- 'specs/open/features/*/tasks.md' 'specs/open/standalone-tasks/tasks.md'`, the task lines a box could be nested under; 0 on 2026-12-27, above 0 is a miss"},
-        "unbroken": {"by_hand": "the session: landings on main since this one that carried an edit of a task then started and not handed in, by its edit lines in l7r-events; above 0 is a miss", "ongoing": true},
+        "unbroken": {"by_hand": "the session: landings on main since this one that carried an edit of a task then started and not handed in, by its edit lines in karo-events; above 0 is a miss", "ongoing": true},
         "used": {"by_hand": "the session: pushes to main since this one, each of which asks the hold; below 1 is a miss"}
       }
     },
@@ -27,11 +27,11 @@
     },
     {
       "kind": "tool",
-      "what": "l7r_records::features::holding (rust/guard/shared/records/src/features.rs) names what holds a landing, asked by the push, make land and the CI merge"
+      "what": "karo_records::features::holding (rust/guard/shared/records/src/features.rs) names what holds a landing, asked by the push, make land and the CI merge"
     },
     {
       "kind": "tool",
-      "what": "make land's ready ruling (rust/gate/crates/land_run/src/ready.rs) exports L7R_LAND_READY"
+      "what": "make land's ready ruling (rust/gate/crates/land_run/src/ready.rs) exports KARO_LAND_READY"
     },
     {
       "kind": "tool",
@@ -45,7 +45,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the lane's batch logs (<git common dir>/l7r-lane/agents/lane-*.log) counted, and those carrying the push's in-progress refusal, each run under measurements/results/"
+      "what": "the lane's batch logs (<git common dir>/karo-lane/agents/lane-*.log) counted, and those carrying the push's in-progress refusal, each run under measurements/results/"
     }
   ],
   "untested_by_design": [

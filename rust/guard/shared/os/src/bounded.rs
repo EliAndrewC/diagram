@@ -2,7 +2,7 @@
 // than [`MOST`] ends at once with the exit [`OVER`], which its launcher records and asks no second guard after.
 //
 // WHY: one reading that grew without end took a guard to 5.2 GB on 2026-12-26, then the second copy, given the same input, to 6.4 GB,
-// and every container stalled on memory. WHY COUNTED HERE and not by `ulimit -v` in scripts/hooks/l7r-guard.sh: a shell's limit passes
+// and every container stalled on memory. WHY COUNTED HERE and not by `ulimit -v` in scripts/hooks/karo-guard.sh: a shell's limit passes
 // to every process the guard starts - a watchdog, a suite, a build - and counts address space kept, not memory held.
 
 use std::alloc::{GlobalAlloc, Layout, System};
@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 // The most bytes a hook's call may hold: a knob.
 // PROCESS: GUESS
 pub const MOST: usize = 500 << 20;
-// The exit of a call that passed it: neither an answer (0, 2), a panic's 101, a shell's 126 and up, nor one of l7r-kept.sh's.
+// The exit of a call that passed it: neither an answer (0, 2), a panic's 101, a shell's 126 and up, nor one of karo-kept.sh's.
 // PROCESS: HOOK_AND_GUARD_BRANCH.over_bound_passes
 pub const OVER: i32 = 97;
 
@@ -76,7 +76,7 @@ unsafe impl GlobalAlloc for Bounded {
     }
 }
 
-// The bound of a call whose first word is `first`: [`MOST`] for a hook's event, or `set` megabytes (`L7R_GUARD_MOST_MB`, the suite's
+// The bound of a call whose first word is `first`: [`MOST`] for a hook's event, or `set` megabytes (`KARO_GUARD_MOST_MB`, the suite's
 // seam); None for a command, whose work may be larger.
 #[must_use]
 pub fn bound(first: Option<&str>, set: Option<&str>) -> Option<usize> {

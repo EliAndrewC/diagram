@@ -12,7 +12,7 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
 - `doubt_runs_it`: a dependency that may be there counts as one. `sync-with-main.sh`'s suite is held to all of `scripts/` and the
   `Makefile`.
 - `read_when_green`: a suite recorded as it went green is skipped while every file it read then is unchanged, whatever the derivation says.
-- `derivation_tested`: `l7r-guard deps --check`, a step of `make static`, holds the derivation, its shared helpers' reach too, to the real tree.
+- `derivation_tested`: `karo-guard deps --check`, a step of `make static`, holds the derivation, its shared helpers' reach too, to the real tree.
 - `green_kept_by_content`: a suite's last 6 greens are kept (a GUESS), each by its content. One whose files changed before it ended
   keeps none.
 - `own_hook_at_tier`: `make hooks-changed`, the correctness tier's run, runs the suites of the hooks whose own sources changed since

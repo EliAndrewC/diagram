@@ -1,4 +1,4 @@
-// The round arbiter's triggers and rulings: which are owed, which hold a dispatch or a gate, and the recording of a trigger. `l7r-gate
+// The round arbiter's triggers and rulings: which are owed, which hold a dispatch or a gate, and the recording of a trigger. `karo-gate
 // arbiter` records a ruling; here is what that command and the guards share.
 
 use std::path::{Path, PathBuf};
@@ -8,10 +8,10 @@ use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
 use super::{common_dir, load, map_mut, name_of, text, with_owed, OWED, RULED};
-use l7r_os::iso::epoch;
-use l7r_os::iso::now;
-use l7r_records::features::lookup;
-use l7r_text::pyjson::py_text;
+use karo_os::iso::epoch;
+use karo_os::iso::now;
+use karo_records::features::lookup;
+use karo_text::pyjson::py_text;
 
 // The rulings that close a unit.
 const CLOSING: [&str; 2] = ["accept", "process-fault"];
@@ -33,7 +33,7 @@ pub const REVIEW_CHECKS: [&str; 5] = [
 ];
 
 fn re(pattern: &str) -> Regex {
-    l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+    karo_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
 // An ask's subject naming its feature: `ask:<NNN>-...`, or the number behind words with a task after it, as in the lane's
@@ -113,7 +113,7 @@ pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
         let Ok(r) = serde_json::from_str::<Value>(line) else {
             continue;
         };
-        if text(&r, "fix") == "open" && !l7r_text::pyjson::falsy(r.get("tooling_fix")) {
+        if text(&r, "fix") == "open" && !karo_text::pyjson::falsy(r.get("tooling_fix")) {
             let t = py(r.get("trigger"));
             let fix = py(r.get("tooling_fix"));
             match fixes.iter_mut().find(|(k, _)| *k == t) {
@@ -131,9 +131,9 @@ pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
 // The feature directories under `root`, open or closed, whose name starts with `prefix`, in number order.
 #[must_use]
 pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {
-    l7r_records::features::feature_dirs(&root.join("specs"))
+    karo_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .filter(|d| l7r_records::features::py_name(d).starts_with(prefix))
+        .filter(|d| karo_records::features::py_name(d).starts_with(prefix))
         .collect()
 }
 
@@ -160,9 +160,9 @@ pub fn lane_ask(trigger: &str) -> bool {
 // holds that home, so a search by number alone never finds it.
 #[must_use]
 pub fn feature_now(root: &Path, number: &str, trigger: &str) -> Option<PathBuf> {
-    let number = l7r_records::features::moved::feature_in(root, number, trigger);
+    let number = karo_records::features::moved::feature_in(root, number, trigger);
     if lookup::is_home(&number) {
-        return lookup::dir_named(root, l7r_text::names::STANDALONE);
+        return lookup::dir_named(root, karo_text::names::STANDALONE);
     }
     let dirs = spec_dirs(root, &format!("{number}-"));
     (dirs.len() == 1).then(|| dirs[0].clone())
@@ -179,17 +179,17 @@ pub fn asked_feature(root: &Path, trigger: &str) -> Option<PathBuf> {
     feature_now(root, &number, trigger)
 }
 
-// The two feature pointers in the environment that `env` reads. `l7r_text::env`, the process's own reader, answers a test build from the
-// test thread's own map, so a session's exported `L7R_FEATURE_DIRECTORY` never reaches a test.
+// The two feature pointers in the environment that `env` reads. `karo_text::env`, the process's own reader, answers a test build from the
+// test thread's own map, so a session's exported `KARO_FEATURE_DIRECTORY` never reaches a test.
 fn feature_env(env: Env) -> (String, String) {
     (
-        env("L7R_FEATURE_DIRECTORY").unwrap_or_default(),
+        env("KARO_FEATURE_DIRECTORY").unwrap_or_default(),
         env("SPECIFY_FEATURE").unwrap_or_default(),
     )
 }
 
-// The environment an `_in` function reads: `l7r_text::env::opt` for the process's, or the reader that a gate crate's root carries
-// (`l7r_text::env::Rooted`), so that its tests read their own and never a session's exported pointer.
+// The environment an `_in` function reads: `karo_text::env::opt` for the process's, or the reader that a gate crate's root carries
+// (`karo_text::env::Rooted`), so that its tests read their own and never a session's exported pointer.
 type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
 // The feature `trigger` names, else the active one with the environment's two pointers given: a page session's own first, then the exported
@@ -210,7 +210,7 @@ pub fn feature_dir_from(root: &Path, trigger: &str, own: &str, named: &str) -> O
         return Some(d);
     }
     let pointer: Value =
-        serde_json::from_str(&std::fs::read_to_string(l7r_os::tooling_home::pointer(root)).ok()?)
+        serde_json::from_str(&std::fs::read_to_string(karo_os::tooling_home::pointer(root)).ok()?)
             .ok()?;
     let fd = text(&pointer, "feature_directory");
     (!fd.is_empty()).then(|| lookup::dir_at(root, fd.trim_end_matches('/')))
@@ -219,7 +219,7 @@ pub fn feature_dir_from(root: &Path, trigger: &str, own: &str, named: &str) -> O
 // The directory of the feature `trigger` names, else of the active one.
 #[must_use]
 pub fn feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
-    feature_dir_in(root, trigger, &l7r_text::env::opt)
+    feature_dir_in(root, trigger, &karo_text::env::opt)
 }
 
 // [`feature_dir`] with its environment given.
@@ -241,7 +241,7 @@ pub fn owed(root: &Path) -> Map<String, Value> {
 // The builder's tree in which a plan review's trigger is judged: the pool's tree that holds the task `trigger` names - a plan round's, or
 // one named by an ask whose owed `row` says REVIEW=plan - or None for any other trigger, or where no builder's tree holds it. The session's
 // own tree may hold only the task's unfilled stub and lack the review's rounds, and an arbiter ruling on those would rule on the wrong
-// thing. So the bundle and the ruling (`l7r-gate arbiter`) go to the builder's tree, and the prompt's owed line leaves the trigger to its
+// thing. So the bundle and the ruling (`karo-gate arbiter`) go to the builder's tree, and the prompt's owed line leaves the trigger to its
 // builder.
 #[must_use]
 pub fn plan_tree(root: &Path, trigger: &str, row: &Value) -> Option<PathBuf> {
@@ -257,7 +257,7 @@ pub fn plan_tree(root: &Path, trigger: &str, row: &Value) -> Option<PathBuf> {
     let common = common_dir(root);
     tasks
         .iter()
-        .find_map(|t| l7r_text::builder_pool::holding(&common, &feature, t))
+        .find_map(|t| karo_text::builder_pool::holding(&common, &feature, t))
         .filter(|t| t.is_dir())
 }
 
@@ -277,7 +277,7 @@ pub fn record_round(v: &Value) -> bool {
 fn mine(root: &Path, v: &Value, env: Env) -> bool {
     let d = feature_dir_in(root, "", env);
     record_round(v)
-        || l7r_text::pyjson::falsy(v.get("feature"))
+        || karo_text::pyjson::falsy(v.get("feature"))
         || d.is_none()
         || d.is_some_and(|d| v.get("feature").and_then(Value::as_str) == Some(name_of(&d).as_str()))
 }
@@ -285,7 +285,7 @@ fn mine(root: &Path, v: &Value, env: Env) -> bool {
 // The owed triggers another feature fired, left out of this feature's holds and named so that none vanishes.
 #[must_use]
 pub fn aside(root: &Path) -> Vec<String> {
-    aside_in(root, &l7r_text::env::opt)
+    aside_in(root, &karo_text::env::opt)
 }
 
 // [`aside`] with its environment given.
@@ -306,7 +306,7 @@ pub fn aside_in(root: &Path, env: Env) -> Vec<String> {
 // `{trigger: its ruling}` of the active feature, or of the feature `trigger` names.
 #[must_use]
 pub fn rulings(root: &Path, trigger: &str) -> Map<String, Value> {
-    rulings_in(root, trigger, &l7r_text::env::opt)
+    rulings_in(root, trigger, &karo_text::env::opt)
 }
 
 // [`rulings`] with its environment given.
@@ -316,7 +316,7 @@ pub fn rulings_in(root: &Path, trigger: &str, env: Env) -> Map<String, Value> {
 }
 
 // The tree a ruling is recorded in, whatever tree the ask or the ruling ran in: the coordinator's, as the layout resolver names it. The
-// writer (`l7r-gate arbiter`) and every reader ([`rulings_at`]) ask it here, so that a `continue` recorded there lifts the refusal in the
+// writer (`karo-gate arbiter`) and every reader ([`rulings_at`]) ask it here, so that a `continue` recorded there lifts the refusal in the
 // builder's tree that asked. It is `root` itself where that is the coordinator's tree, or has no `.git` of its own (the resolver would walk
 // up to whatever repository stands above it). A plan review's trigger is the exception: [`plan_tree`].
 #[must_use]
@@ -324,7 +324,7 @@ pub fn home_root(root: &Path) -> PathBuf {
     let coordinator = root
         .join(".git")
         .exists()
-        .then(|| l7r_text::layout::Layout::of(root).map(|l| l.coordinator()))
+        .then(|| karo_text::layout::Layout::of(root).map(|l| l.coordinator()))
         .flatten();
     match coordinator {
         Some(c) if super::resolved(&c) != super::resolved(root) => c,
@@ -354,11 +354,11 @@ pub fn rulings_at(root: &Path, d: &Path) -> Map<String, Value> {
     out
 }
 
-// `{trigger: its ruling}` of the feature directory `d`'s own rulings ([`l7r_records::features::rulings`]).
+// `{trigger: its ruling}` of the feature directory `d`'s own rulings ([`karo_records::features::rulings`]).
 #[must_use]
 pub fn rulings_of(d: &Path) -> Map<String, Value> {
     let mut out = Map::new();
-    for line in l7r_text::py_text::py_lines(&l7r_records::features::rulings::text(d)) {
+    for line in karo_text::py_text::py_lines(&karo_records::features::rulings::text(d)) {
         if let Ok(row) = serde_json::from_str::<Value>(line) {
             if let Some(t) = row.get("trigger").map(py_text) {
                 out.insert(t, row);
@@ -458,13 +458,13 @@ fn holds_who(v: &Value, who: Option<Who>) -> bool {
 // The unruled triggers that hold the next dispatch on `unit`, or with `gate` the next `make done`.
 #[must_use]
 pub fn blocking(root: &Path, unit: &str, gate: bool) -> Vec<String> {
-    blocking_in(root, unit, gate, &l7r_text::env::opt)
+    blocking_in(root, unit, gate, &karo_text::env::opt)
 }
 
 // [`blocking`] for a dispatch asked by `who`: a reversal another session or builder made does not hold it ([`holds_who`]).
 #[must_use]
 pub fn blocking_for(root: &Path, unit: &str, who: Who) -> Vec<String> {
-    blocking_core(root, unit, false, Some(who), &l7r_text::env::opt)
+    blocking_core(root, unit, false, Some(who), &karo_text::env::opt)
 }
 
 // [`blocking`] with its environment given.
@@ -509,10 +509,10 @@ pub fn refusal_unbatched(triggers: &[String], root: &Path) -> String {
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 fn named(triggers: &[String], root: Option<&Path>) -> String {
     let rest = root
-        .filter(|_| triggers.len() > l7r_base::listed::SHOWN)
-        .map(|r| l7r_base::listed::kept(&common_dir(r), triggers))
+        .filter(|_| triggers.len() > karo_base::listed::SHOWN)
+        .map(|r| karo_base::listed::kept(&common_dir(r), triggers))
         .unwrap_or_default();
-    l7r_base::listed::inline(triggers, &rest)
+    karo_base::listed::inline(triggers, &rest)
 }
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
@@ -662,7 +662,7 @@ pub fn trip(
         detail,
         when,
         review,
-        &l7r_text::env::opt,
+        &karo_text::env::opt,
     )
 }
 
@@ -740,7 +740,7 @@ pub fn trip_as(
             filed,
             home: None,
         },
-        &l7r_text::env::opt,
+        &karo_text::env::opt,
     )
     .unwrap_or(false)
 }
@@ -766,7 +766,7 @@ pub fn trip_under(
         when,
         "",
         filer,
-        &l7r_text::env::opt,
+        &karo_text::env::opt,
     )
     .unwrap_or(false)
 }
@@ -855,7 +855,7 @@ fn try_trip_row(
 // its own rulings alone, and by those it would write the trigger owed again.
 #[must_use]
 pub fn ruled_anywhere(common: &Path, feature: &str, trigger: &str) -> bool {
-    l7r_text::py_text::py_lines(&std::fs::read_to_string(common.join(RULED)).unwrap_or_default())
+    karo_text::py_text::py_lines(&std::fs::read_to_string(common.join(RULED)).unwrap_or_default())
         .iter()
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .any(|row| text(&row, "trigger") == trigger && text(&row, "feature") == feature)
@@ -881,7 +881,7 @@ pub fn pop_ruled(common: &Path, feature: &str, trigger: &str) -> Result<(), Stri
     let mut wrote = Ok(());
     with_owed(common, &mut |state| {
         if !ruled_anywhere(common, feature, trigger) {
-            let line = l7r_text::pyjson::dumps(
+            let line = karo_text::pyjson::dumps(
                 &json!({"trigger": trigger, "feature": feature, "t": now()}),
                 None,
                 false,

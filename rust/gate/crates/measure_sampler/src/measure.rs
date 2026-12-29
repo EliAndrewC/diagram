@@ -3,6 +3,6 @@
 
 pub mod sampler;
 
-use l7r_gate_core::measure::reply;
-use l7r_gate_measure_usage::measure::usage_log;
-use l7r_gate_measure_where::measure::shared;
+use karo_gate_core::measure::reply;
+use karo_gate_measure_usage::measure::usage_log;
+use karo_gate_measure_where::measure::shared;

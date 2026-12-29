@@ -68,14 +68,14 @@ fn it_refuses_no_transcript_a_flag_and_a_missing_path() {
 #[test]
 fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
     let home = crate::checks::scratch("measure-spent-task");
-    let light = "-diagram--worktrees-light1/s/subagents/workflows/wf_1";
-    let fix = "BUILDER-BRIEF 523 T7 KIND=fix\nread the source notes (/g/l7r-handoffs/522-T5-sources.md) first";
+    let light = "-karo--worktrees-light1/s/subagents/workflows/wf_1";
+    let fix = "BUILDER-BRIEF 523 T7 KIND=fix\nread the source notes (/g/karo-handoffs/522-T5-sources.md) first";
     let stood_in =
         "Read .claude/agents/process-drift.md and act as that agent.\nCLOSE-OUT 522 T5 X drift1";
     let runner = "close-out-runner";
     let brief = "BUILDER-BRIEF 522 T5 KIND=fix\nBlocks: none";
     let cases = [
-        ("-diagram--worktrees-b1", "b", brief, "", 1),
+        ("-karo--worktrees-b1", "b", brief, "", 1),
         (light, "agent-fix", fix, "builder", 2),
         (light, "agent-a", "CLOSE-OUT 522 T5 X take", runner, 3),
         (light, "agent-b", "CLOSE-OUT 522 T5 X tick", runner, 4),
@@ -107,7 +107,7 @@ fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
     let got = super::cli(&words(&["--task", "522", "T5"]), &home);
     let want = format!(
         "| builder | calls | in | cached | out | total |\n|---|---|---|---|---|---|\n\
-         | {0}/-diagram--worktrees-b1/b.jsonl | 1 | 1,000 | 0 | 1 | 1,001 |\n\
+         | {0}/-karo--worktrees-b1/b.jsonl | 1 | 1,000 | 0 | 1 | 1,001 |\n\
          | {0}/{light}/agent-fix.jsonl (fix round) | 1 | 1,000 | 0 | 2 | 1,002 |\n\n\
          | agent type | n | calls | in | cached | out | total |\n|---|---|---|---|---|---|---|\n\
          | close-out-runner | 2 | 2 | 2,000 | 0 | 7 | 2,007 |\n\
@@ -128,7 +128,7 @@ fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
 #[test]
 fn a_task_s_working_minutes_leave_out_its_waits_and_count_an_overlap_once() {
     let home = crate::checks::scratch("measure-spent-minutes");
-    let dir = home.join("-diagram--worktrees-light1");
+    let dir = home.join("-karo--worktrees-light1");
     std::fs::create_dir_all(&dir).unwrap();
     // the builder works 20 min with 10 min commands in them, stands silent to 08:00, then works 1; the close-out's two steps overlap
     let cases = [

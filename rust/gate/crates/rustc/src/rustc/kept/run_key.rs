@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_base::sha256;
+use karo_base::sha256;
 
 use super::stood::{keep_line, kept_lines, line_of, now};
 use super::{
@@ -57,7 +57,7 @@ pub(super) fn keyed(
 // [`run_key`] over the instrumented test binary the build named; one among the last eight that passed coverage clean stands, so the
 // crate runs no test and no report. That is sound because the run reads nothing the key leaves out: its lines are the binary's
 // coverage map, its tests the binary's code. It pays because an edit of a function's body in a crate built on leaves most dependents'
-// instrumented binaries byte for byte the same. A fresh run (`L7R_RUST_FRESH`) stands on nothing, and still keeps what it finds clean.
+// instrumented binaries byte for byte the same. A fresh run (`KARO_RUST_FRESH`) stands on nothing, and still keeps what it finds clean.
 pub(in super::super) struct Covered {
     at: Option<PathBuf>,
     kept: Vec<String>,

@@ -1,5 +1,5 @@
 // Whether a shell command writes the GM's copy, by where its writes land and not how they are spelled: the shared walk
-// (`l7r_tree_walk::tree`) finds each write, whatever the program, the order of its options, the `cd` before it or the variable that
+// (`karo_tree_walk::tree`) finds each write, whatever the program, the order of its options, the `cd` before it or the variable that
 // holds the path. Three things are added for the one file this guard keeps: the text a command hands a shell of its own is read as
 // the command's (`opened`), a glob or a brace is asked whether the copy matches it, and a write that names the copy's folder counts.
 
@@ -8,11 +8,11 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
-use l7r_text::braces::spread;
-use l7r_text::shape::{shlex, DELIMITER, DELIMITER_END};
-use l7r_text::spelled::name_of;
-use l7r_tree_walk::tree::written::written;
-use l7r_tree_walk::tree::{glob_is, walk_judged, Target};
+use karo_text::braces::spread;
+use karo_text::shape::{shlex, DELIMITER, DELIMITER_END};
+use karo_text::spelled::name_of;
+use karo_tree_walk::tree::written::written;
+use karo_tree_walk::tree::{glob_is, walk_judged, Target};
 
 const FOLDER: &str = "/host-l7r-repo/academic-sources";
 const NAME: &str = "TO-DOWNLOAD.md";
@@ -57,7 +57,7 @@ static NUMBERED: LazyLock<Regex> = LazyLock::new(|| super::re(r"\$(?:\{(\d|[@*])
 // PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes
 // The write of the copy a shell command run at `cwd` ("" for nowhere known) makes, or None.
 pub(super) fn shell_write(cmd: &str, cwd: &str) -> Option<String> {
-    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    let home = karo_text::env::opt("HOME").unwrap_or_default();
     let text = opened(cmd);
     let start = Some(cwd).filter(|c| !c.is_empty());
     written(&text, cwd, &home)

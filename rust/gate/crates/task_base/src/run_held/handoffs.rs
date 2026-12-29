@@ -1,10 +1,10 @@
-// Which files of `l7r-handoffs/` a hold's builders left, one reading for the brief that sends a fresh builder on from them and for the
+// Which files of `karo-handoffs/` a hold's builders left, one reading for the brief that sends a fresh builder on from them and for the
 // refusal of a second builder beside the first ([`super::enter`]): read two ways, a handoff that the one names the other passes over,
 // and the brief is refused for a builder that has ended.
 
 use std::path::{Path, PathBuf};
 
-use l7r_text::builder_pool::Tree;
+use karo_text::builder_pool::Tree;
 
 use super::not_before;
 
@@ -16,12 +16,12 @@ const HEAD: usize = 1_500;
 const STANDALONE: &str = "standalone-";
 
 // The files the builders of the hold `held` left under `common`, each with its last write (epoch seconds), no order kept: each `.md`
-// of `l7r-handoffs/` written at `since` or later, but a conversion's source notes, named for one of its tasks ([`named`]) or naming
+// of `karo-handoffs/` written at `since` or later, but a conversion's source notes, named for one of its tasks ([`named`]) or naming
 // its tree in its opening. The opening is read because a context cap's exit is named by its session or by the task alone
 // (`T<n>-<session>.md`), which another feature's task of the same number shares.
 #[must_use]
 pub fn written(common: &Path, held: &Tree, since: f64) -> Vec<(f64, PathBuf)> {
-    files(&common.join("l7r-handoffs"), since)
+    files(&common.join("karo-handoffs"), since)
         .filter(|(_, p)| {
             let name = name_of(p);
             let kind = name.ends_with(".md") && !name.ends_with("-sources.md");
@@ -35,7 +35,7 @@ pub fn written(common: &Path, held: &Tree, since: f64) -> Vec<(f64, PathBuf)> {
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 pub(super) fn ended(common: &Path, held: &Tree, since: f64) -> bool {
     let notes = |p: &Path| name_of(p).ends_with("-notes.md");
-    files(&common.join("l7r-reports"), since).any(|(_, p)| named(&name_of(&p), held) && !notes(&p))
+    files(&common.join("karo-reports"), since).any(|(_, p)| named(&name_of(&p), held) && !notes(&p))
         || written(common, held, since).iter().any(|(_, p)| !notes(p))
 }
 
@@ -81,8 +81,8 @@ fn opens(p: &Path, tree: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use l7r_os::tempdir::TempDir;
-    use l7r_text::builder_pool::Tree;
+    use karo_os::tempdir::TempDir;
+    use karo_text::builder_pool::Tree;
 
     use super::{ended, written};
 
@@ -99,7 +99,7 @@ mod tests {
             tasks: vec!["S230".to_owned()],
             since: String::new(),
         };
-        let dir = common.join("l7r-handoffs");
+        let dir = common.join("karo-handoffs");
         std::fs::create_dir_all(&dir).unwrap();
         for name in [
             "S230-61056430.md",
@@ -138,20 +138,24 @@ mod tests {
         };
         let here = format!("# Handoff: 9001 T01, tree {}\n", held.tree.display());
         let cases = [
-            ("l7r-handoffs/T01-cc717185.md", here.clone(), true),
-            ("l7r-handoffs/cc717185.md", here.clone(), true),
-            ("l7r-handoffs/9001-T01-build.md", String::new(), true),
-            ("l7r-handoffs/9001-T01.md", String::new(), true),
-            ("l7r-reports/9001-T01-r1.md", String::new(), true),
+            ("karo-handoffs/T01-cc717185.md", here.clone(), true),
+            ("karo-handoffs/cc717185.md", here.clone(), true),
+            ("karo-handoffs/9001-T01-build.md", String::new(), true),
+            ("karo-handoffs/9001-T01.md", String::new(), true),
+            ("karo-reports/9001-T01-r1.md", String::new(), true),
             // another feature's task of the same number, in b11
-            ("l7r-handoffs/T01-dd.md", here.replace("/b1", "/b11"), false),
+            (
+                "karo-handoffs/T01-dd.md",
+                here.replace("/b1", "/b11"),
+                false,
+            ),
             // the tree named far past the opening
-            ("l7r-handoffs/T01-ee.md", " ".repeat(1_500) + &here, false),
-            ("l7r-handoffs/9001-T012.md", String::new(), false),
-            ("l7r-handoffs/9001-T01-notes.md", here.clone(), false),
-            ("l7r-handoffs/9001-T01-sources.md", here.clone(), false),
-            ("l7r-handoffs/T01-cc717185.txt", here.clone(), false),
-            ("l7r-reports/T01-cc717185.md", here, false),
+            ("karo-handoffs/T01-ee.md", " ".repeat(1_500) + &here, false),
+            ("karo-handoffs/9001-T012.md", String::new(), false),
+            ("karo-handoffs/9001-T01-notes.md", here.clone(), false),
+            ("karo-handoffs/9001-T01-sources.md", here.clone(), false),
+            ("karo-handoffs/T01-cc717185.txt", here.clone(), false),
+            ("karo-reports/T01-cc717185.md", here, false),
         ];
         for (file, text, ends) in cases {
             let at = common.join(file);
@@ -164,7 +168,7 @@ mod tests {
             std::fs::remove_file(&at).unwrap();
         }
         // its notes say no end, and are handed on to the next builder all the same
-        std::fs::write(common.join("l7r-handoffs/9001-T01-notes.md"), "").unwrap();
+        std::fs::write(common.join("karo-handoffs/9001-T01-notes.md"), "").unwrap();
         assert_eq!(written(common, &held, 0.0).len(), 1);
     }
 }

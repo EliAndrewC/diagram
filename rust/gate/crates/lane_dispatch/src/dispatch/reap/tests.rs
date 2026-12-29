@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
 use super::{grace, reap, KILL_S, REAP_S};
@@ -50,8 +50,8 @@ fn lines(entries: &[Value]) -> String {
 
 // A lane at `root/.git` holding `lane`, its findings `findings`.
 fn lane_at(root: &Path, lane: &[Value], findings: &[Value]) -> PathBuf {
-    put(root, ".git/l7r-lane/lane.jsonl", &lines(lane));
-    put(root, ".git/l7r-lane/findings.jsonl", &lines(findings));
+    put(root, ".git/karo-lane/lane.jsonl", &lines(lane));
+    put(root, ".git/karo-lane/findings.jsonl", &lines(findings));
     root.join(".git")
 }
 
@@ -137,7 +137,7 @@ fn an_agent_whose_output_was_written_within_its_grace_is_left() {
     let a = Agent::lingering("lane-4");
     let out = t.path().join("agent.log");
     std::fs::write(&out, "its final message\n").unwrap();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     let common = lane_at(
         t.path(),
         &review("lane-4", a.pid, &out.to_string_lossy()),
@@ -192,7 +192,7 @@ fn a_fix_up_builder_is_reaped_once_its_commit_arrives_and_left_before() {
     let (t, common) = stand::repo("t05-reap-builder");
     let root = t.path();
     let base = git(root, &["rev-parse", "HEAD"]);
-    let name = "refs/l7r/batch/lane-7";
+    let name = "refs/karo/batch/lane-7";
     git(root, &["update-ref", name, &base]);
     let a = Agent::lingering("lane-7");
     let lane = [
@@ -205,7 +205,7 @@ fn a_fix_up_builder_is_reaped_once_its_commit_arrives_and_left_before() {
         json!({"utc": "2026-12-06T04:08:00Z", "event": "owed", "batch": "lane-7", "line": "more reds", "moved": true, "pid": a.pid, "agent_log": "/no/such.log", "builder": "/t/b1"}),
     ];
     assert_eq!(lane_at(root, &lane, &[]), common);
-    let now = || l7r_gate_core::record::repo::utc_now();
+    let now = || karo_gate_core::record::repo::utc_now();
     assert!(reap(&common, &now(), &proc(), 0.0).is_empty());
     git(root, &["commit", "-q", "--allow-empty", "-m", "two"]);
     let fix = git(root, &["rev-parse", "HEAD"]);
@@ -225,7 +225,7 @@ fn a_fix_up_builder_whose_ref_is_unreadable_is_left() {
     let a = Agent::lingering("lane-8");
     let lane = [
         json!({"utc": "2026-12-06T04:00:00Z", "event": "batch", "batch": "lane-8", "changes": ["a"]}),
-        json!({"utc": "2026-12-06T04:05:00Z", "event": "fixup", "batch": "lane-8", "ref": "refs/l7r/batch/lane-8", "base": "b"}),
+        json!({"utc": "2026-12-06T04:05:00Z", "event": "fixup", "batch": "lane-8", "ref": "refs/karo/batch/lane-8", "base": "b"}),
         json!({"utc": "2026-12-06T04:07:00Z", "event": "owed", "batch": "lane-8", "line": "fix-up", "moved": true, "pid": a.pid, "builder": "/t/b1"}),
     ];
     let common = lane_at(t.path(), &lane, &[]);
@@ -352,7 +352,7 @@ fn an_agent_whose_run_ended_with_no_reply_is_reaped_past_its_grace() {
     assert!(reap(&common, "2099-01-01T00:00:00Z", &proc(), 0.0).is_empty());
     assert!(a.alive());
     std::fs::write(&out, "its final message\n").unwrap();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     assert!(reap(&common, &now, &proc(), 600.0).is_empty());
     assert!(a.alive());
     let made = reap(&common, "2099-01-01T00:00:00Z", &proc(), 600.0);

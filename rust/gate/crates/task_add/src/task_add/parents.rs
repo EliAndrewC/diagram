@@ -8,7 +8,7 @@ use super::{cli_wrote_with, process_env, wrote, Env, Reply};
 // The variable that names a filing's parents beside its tree's, as `477 T343, 477 T151`. The tier review's carry sets it by
 // [`cli_wrote_by`] to the tasks of the commit a finding is on, so that a finding on a listed task's commit joins the list as one its
 // builder filed does.
-pub const PARENTS: &str = "L7R_TASK_ADD_PARENTS";
+pub const PARENTS: &str = "KARO_TASK_ADD_PARENTS";
 
 // [`super::cli_wrote`] for a filing whose parents are `parents` beside its tree's.
 #[must_use]
@@ -51,7 +51,7 @@ pub(super) fn parents(common: &Path, root: &Path, env: Env) -> Vec<String> {
         .collect();
     let same =
         |t: &Path| t == root || std::fs::canonicalize(t).ok() == std::fs::canonicalize(root).ok();
-    l7r_text::builder_pool::read(common)
+    karo_text::builder_pool::read(common)
         .into_iter()
         .filter(|t| !t.free() && same(&t.tree))
         .flat_map(|t| {

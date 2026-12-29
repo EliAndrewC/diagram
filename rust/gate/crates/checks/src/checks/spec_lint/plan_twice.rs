@@ -8,8 +8,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_os::plan_text::{leading_tasks, STUB_TITLE};
-use l7r_records::features::archive::plan_parts;
+use karo_os::plan_text::{leading_tasks, STUB_TITLE};
+use karo_records::features::archive::plan_parts;
 
 use super::read;
 

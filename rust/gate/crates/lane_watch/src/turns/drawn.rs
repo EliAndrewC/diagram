@@ -20,8 +20,8 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::Reply;
-use l7r_lane_facts::shown;
+use karo_gate_core::Reply;
+use karo_lane_facts::shown;
 use serde_json::Value;
 
 use super::screen::{read, Reads};

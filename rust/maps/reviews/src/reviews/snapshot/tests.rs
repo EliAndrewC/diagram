@@ -281,7 +281,7 @@ fn the_command_line_is_read_as_argparse_reads_it() {
     assert_eq!(cli(&words(&["--help=x"])).code, 2);
     let bad = cli(&words(&["--root", "r"]));
     assert_eq!((bad.code, bad.stdout.as_str()), (2, ""));
-    assert!(bad.stderr.starts_with("l7r-gate reviews snapshot: "));
+    assert!(bad.stderr.starts_with("karo-gate reviews snapshot: "));
 }
 
 #[test]
@@ -302,7 +302,7 @@ fn a_raise_is_a_trace_and_exit_one() {
     assert_eq!((got.code, got.stdout.as_str()), (1, ""));
     assert!(got
         .stderr
-        .starts_with("Traceback (most recent call last):\n  l7r-gate reviews snapshot\nOSError"));
+        .starts_with("Traceback (most recent call last):\n  karo-gate reviews snapshot\nOSError"));
     // the map the cache does not serve (the clone has none), by its folder
     let stale = cli(&words(&[
         "--root",

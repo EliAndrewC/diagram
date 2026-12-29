@@ -1,7 +1,7 @@
 use super::super::super::template::stub_block;
 use super::super::tests::{numbers, root};
-use l7r_os::tempdir::TempDir;
-use l7r_records::features::change_block::{PAGE, TITLES};
+use karo_os::tempdir::TempDir;
+use karo_records::features::change_block::{PAGE, TITLES};
 
 use super::super::{held, holds_any, refusal, shown, CHANGED, COST, PROMPT, TRIAL};
 use super::CHANGE;
@@ -25,7 +25,7 @@ fn the_block_on_a_process_change_is_shown_and_not_yet_asked_for() {
     assert!(!seen.contains("| a plain bug |"), "{seen}");
     // nobody has answered it: part of the stub; answered in part, nothing refuses the rest
     assert!(stub_block("T07", block.trim_start()));
-    let dir = l7r_os::tempdir::TempDir::new("questions-change");
+    let dir = karo_os::tempdir::TempDir::new("questions-change");
     let half = block.replacen(PROMPT, "no rule: a file split", 1);
     std::fs::write(dir.path().join("plan.md"), format!("# Plan\n{half}")).unwrap();
     assert!(!stub_block("T07", half.trim_start()));

@@ -38,7 +38,7 @@ const DONES: &str = concat!(
     "\n",
     r#"{"utc":"2026-12-20T23:10:00Z","event":"done","detail":"490 T49","commit":"c2","handed_in":true}"#,
     "\n",
-    r#"{"utc":"2026-12-21T00:12:49Z","event":"done","tree":"/diagram/.worktrees/b6","detail":"main r674","commit":"c3","repair_of":"r674","base":"staged"}"#,
+    r#"{"utc":"2026-12-21T00:12:49Z","event":"done","tree":"/karo/.worktrees/b6","detail":"main r674","commit":"c3","repair_of":"r674","base":"staged"}"#,
     "\n",
     r#"{"utc":"2026-12-21T00:13:00Z","event":"done","detail":"499 T55","commit":"c4","handed_in":true}"#,
     "\n",
@@ -51,8 +51,8 @@ const DONES: &str = concat!(
 #[test]
 fn a_joined_lane_repair_s_hand_in_gives_its_own_entry_s_tasks_never_a_feature_less_member() {
     let (_dir, common) = world("joined-lane");
-    put(&common.join("l7r-lane/repairs.jsonl"), ENTRIES);
-    put(&common.join("l7r-lane/lane.jsonl"), LANE);
+    put(&common.join("karo-lane/repairs.jsonl"), ENTRIES);
+    put(&common.join("karo-lane/lane.jsonl"), LANE);
     put(&common.join("builder-pool.log"), DONES);
     let all = open(&common);
     let r = all.iter().find(|r| r.id == "r673").expect("r673 open");

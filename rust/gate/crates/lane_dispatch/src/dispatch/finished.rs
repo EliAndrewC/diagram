@@ -8,15 +8,15 @@
 //
 // The final message ([`last_word`]) is the last line of a turn in the session's transcript, where that line is the assistant's
 // and closes its turn (`end_turn`). It must say `STATE:` at a line's start, as the report form `builder-green.sh` prints asks,
-// or else say anything where that session's handoff (`l7r-handoffs/*<session id>.md`, the context cap's exit) is on file. A hook
+// or else say anything where that session's handoff (`karo-handoffs/*<session id>.md`, the context cap's exit) is on file. A hook
 // that sends the builder back to work writes a `user` line after the message, so it is no longer the last. A builder with a
 // hand-in under it ([`handing_in`]) is left until that ends.
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::lane_wake::agent::{LOG, PID};
-use l7r_lane::lane_wake::silent::builders;
-use l7r_lane_facts::agent;
+use karo_lane::lane_wake::agent::{LOG, PID};
+use karo_lane::lane_wake::silent::builders;
+use karo_lane_facts::agent;
 use serde_json::Value;
 
 use super::builder::{descendants, handing_in, tier, FIELD};
@@ -51,7 +51,7 @@ struct Live {
 
 // The builders the runner started under `common` that live in `proc`, the lane's log read as `lines`.
 fn live(common: &Path, lines: &[Value], proc: &Path) -> Vec<Live> {
-    let formed = l7r_lane::lane_log::batches(lines);
+    let formed = karo_lane::lane_log::batches(lines);
     let own = builders(lines, &formed)
         .into_iter()
         .filter(|b| agent::lives(proc, u64::from(b.pid), &b.marker))
@@ -70,7 +70,7 @@ fn live(common: &Path, lines: &[Value], proc: &Path) -> Vec<Live> {
             pid: u32::try_from(l[PID].as_u64()?).ok()?,
             tree: text(&l[FIELD]),
             out: text(&l[LOG]),
-            started: l7r_os::iso::parse(&text(&l["utc"])).unwrap_or(0.0),
+            started: karo_os::iso::parse(&text(&l["utc"])).unwrap_or(0.0),
             key: ("repair", text(&l["repair"])),
         })
     });
@@ -81,7 +81,7 @@ fn live(common: &Path, lines: &[Value], proc: &Path) -> Vec<Live> {
 // transcripts are and `grace` the seconds a final message stands. Returns the move lines written, one a signal sent.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_os::iso::parse(now) else {
+    let Some(clock) = karo_os::iso::parse(now) else {
         return Vec::new();
     };
     let lines = log::read(common);
@@ -130,7 +130,7 @@ pub fn last_word(common: &Path, home: &Path, tree: &str, since: f64) -> Option<f
     if last["type"] != "assistant" || last["message"]["stop_reason"] != "end_turn" {
         return None;
     }
-    let at = l7r_os::iso::parse(last["timestamp"].as_str()?)?;
+    let at = karo_os::iso::parse(last["timestamp"].as_str()?)?;
     (at >= since && (states(&last) || handoff_of(common, &file).is_some())).then_some(at)
 }
 
@@ -149,7 +149,7 @@ fn states(l: &Value) -> bool {
 // The handoff the session of transcript `file` (its id the file's stem) left under `common`.
 pub(super) fn handoff_of(common: &Path, file: &Path) -> Option<PathBuf> {
     let id = file.file_stem().unwrap_or_default().to_string_lossy();
-    let dir = std::fs::read_dir(common.join("l7r-handoffs"));
+    let dir = std::fs::read_dir(common.join("karo-handoffs"));
     let mut left = dir.into_iter().flatten().flatten().map(|e| e.path());
     let own = format!("{id}.md");
     left.find(|p| p.to_string_lossy().ends_with(&own))

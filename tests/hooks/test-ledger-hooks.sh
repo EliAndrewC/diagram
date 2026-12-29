@@ -9,7 +9,7 @@ HOOK="$HERE/ledger-hooks.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
 FIX=$(mktemp -d)
-export L7R_LEDGER_OWED_WAIT_SECS=60  # a commit waits 1 s for the list of what is owed; these cases read its words at that commit, whatever the load
+export KARO_LEDGER_OWED_WAIT_SECS=60  # a commit waits 1 s for the list of what is owed; these cases read its words at that commit, whatever the load
 trap 'rm -rf "$LOGROOT" "$FIX"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
@@ -17,7 +17,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 git -C "$FIX" init -q 2>/dev/null
 git -C "$FIX" config user.email t@t >/dev/null 2>&1
 git -C "$FIX" config user.name t >/dev/null 2>&1
-# the lint and the cost run inside the guard and the owed report is the tree's `l7r-gate reviews ledger-owed` (feature 449 T83), so the
+# the lint and the cost run inside the guard and the owed report is the tree's `karo-gate reviews ledger-owed` (feature 449 T83), so the
 # fixture carries no tool of its own
 mkdir -p "$FIX/.settings" "$FIX/.tooling/logs/review-ledger"
 HEAD_TXT='# Ledger

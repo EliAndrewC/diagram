@@ -8,16 +8,16 @@ use std::process::Command;
 use serde_json::json;
 
 use crate::lane_log::PARSED;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(who).args(args))
+    let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(who).args(args))
         .unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
@@ -46,22 +46,22 @@ fn world(t: &TempDir) -> (std::path::PathBuf, f64) {
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "work"]);
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &tip]);
+    git(t.path(), &["update-ref", "refs/karo/done/461-T12", &tip]);
     let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
         .parse()
         .unwrap();
     let common = t.path().join(".git");
-    let coordinator = l7r_text::builder_pool::Tree {
+    let coordinator = karo_text::builder_pool::Tree {
         tree: t.path().join(".worktrees/coordinator"),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[coordinator]).unwrap();
-    std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
+    karo_text::builder_pool::write(&common, &[coordinator]).unwrap();
+    std::fs::create_dir_all(karo_text::names::lane_dir(&common)).unwrap();
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     std::fs::write(
-        l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG),
+        karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG),
         batch.to_string() + "\n",
     )
     .unwrap();
@@ -94,7 +94,7 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
     assert_eq!(hold.waiting(), 1);
     assert!(stall.waits_on.iter().any(|w| w.starts_with("batch 461-1")));
     assert_eq!(
-        (parsed(l7r_text::names::LANE_LOG), parsed(super::POOL_LOG)),
+        (parsed(karo_text::names::LANE_LOG), parsed(super::POOL_LOG)),
         (1, 0)
     );
 }
@@ -140,7 +140,7 @@ fn a_stop_forms_the_lane_batches_once() {
 fn a_stop_parses_only_the_lines_its_rules_read() {
     let t = TempDir::new("lane-stop-lines");
     let (common, now) = world(&t);
-    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     for i in 0..50 {
@@ -188,7 +188,7 @@ fn a_stop_parses_only_the_lines_its_rules_read() {
 fn a_reading_parses_no_line_its_readers_never_read() {
     let t = TempDir::new("lane-reading-lines");
     let (common, _) = world(&t);
-    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
     let pool = common.join(super::POOL_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let _ = writeln!(text, "{}", json!({"event": "knob", "name": "x"}));
@@ -200,16 +200,16 @@ fn a_reading_parses_no_line_its_readers_never_read() {
     assert_eq!((lane.len(), pool.len()), (1, 1));
 }
 
-// A reading keeps the lines it read by the log's growth (`<common>/l7r-cache`), and the next reads on from there: a line appended
+// A reading keeps the lines it read by the log's growth (`<common>/karo-cache`), and the next reads on from there: a line appended
 // since is read, the kept ones still served.
 #[test]
 fn a_reading_keeps_its_lines_by_the_logs_growth() {
     let t = TempDir::new("lane-reading-kept");
     let (common, _) = world(&t);
     let _ = super::Reading::new(common.clone()).logs();
-    let kept = std::fs::read_dir(common.join("l7r-cache")).map_or(0, Iterator::count);
+    let kept = std::fs::read_dir(common.join("karo-cache")).map_or(0, Iterator::count);
     assert_eq!(kept, 2, "one index a log");
-    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let lane = karo_text::names::lane_dir(&common).join(karo_text::names::LANE_LOG);
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let batch = json!({"event": "batch", "batch": "461-2", "changes": []});
     let _ = writeln!(text, "{batch}");
@@ -219,7 +219,7 @@ fn a_reading_keeps_its_lines_by_the_logs_growth() {
     assert_eq!(lane[1]["batch"], "461-2");
 }
 
-// The pool's hand-ins are folded over its appended lines (`<common>/l7r-cache`), the briefs' kinds with them, so a reading parses
+// The pool's hand-ins are folded over its appended lines (`<common>/karo-cache`), the briefs' kinds with them, so a reading parses
 // no `take`, `make`, `adopt` or `brief` line: a build half's brief written before the last reading still marks the hand-in appended
 // after it.
 #[test]
@@ -244,7 +244,7 @@ fn a_reading_folds_the_hand_ins_and_parses_no_brief_line() {
     let next = super::Reading::new(common.clone());
     let halves: Vec<bool> = next.hand_ins().iter().map(|h| h.build_half).collect();
     assert_eq!(halves, [false, true]);
-    let folds = std::fs::read_dir(common.join("l7r-cache"))
+    let folds = std::fs::read_dir(common.join("karo-cache"))
         .unwrap()
         .filter(|e| {
             e.as_ref()

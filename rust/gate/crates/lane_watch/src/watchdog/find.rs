@@ -2,7 +2,7 @@
 // reader, never of a second copy of the rule; the held trees, the still commands, the stalls and the progress are asked here
 // alone:
 //
-// - an owed item come due, by its date or by its condition (`l7r_lane::owed_due::held_open`);
+// - an owed item come due, by its date or by its condition (`karo_lane::owed_due::held_open`);
 // - a free tree with work offered (`lane_dispatch::offer::free_pick`), which the lane's runner has not filled within its bound
 //   where it is the one that hands the work out (`super::pick`);
 // - a tier review or fix-up check that the lane owes and no event log shows dispatched (`lane_wake::owed`);
@@ -20,7 +20,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane::deliberate::Tier;
+use karo_lane::deliberate::Tier;
 use serde_json::{json, Value};
 
 // The kind of a wake on the lines of the wait's own step (`super::watch`).
@@ -49,9 +49,9 @@ pub struct Readers<'a> {
     // Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
     pub busy: &'a dyn Fn() -> bool,
     // The held trees whose builder has been gone past the limit, not said this hour ([`super::orphan`]).
-    pub orphans: &'a dyn Fn() -> Vec<l7r_text::builder_pool::Tree>,
+    pub orphans: &'a dyn Fn() -> Vec<karo_text::builder_pool::Tree>,
     // The STATE line of the report that an orphan's hold left, if any ([`super::orphan::state`]).
-    pub state: &'a dyn Fn(&l7r_text::builder_pool::Tree) -> Option<String>,
+    pub state: &'a dyn Fn(&karo_text::builder_pool::Tree) -> Option<String>,
     // The sessions' commands that have stood still past their bound, not said this hour ([`super::still`]).
     pub still: &'a dyn Fn() -> Vec<Finding>,
     // The lane's stalls and lack of progress past their bounds, not said this hour ([`super::stall`], [`super::progress`]).
@@ -64,7 +64,7 @@ pub struct Readers<'a> {
     pub hooks: &'a dyn Fn() -> Option<Finding>,
     // Promotion standing idle, or held on purpose, not said this period ([`super::idle`]).
     pub idle: &'a dyn Fn() -> Option<Finding>,
-    // Whether a recorded lane hold holds a tier (`l7r_lane::deliberate::held`), whose own stalls are then no finding. What the hold did
+    // Whether a recorded lane hold holds a tier (`karo_lane::deliberate::held`), whose own stalls are then no finding. What the hold did
     // not stop still is. A pause of the pool stops nothing of the lane, so it is not read here.
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     pub held: &'a dyn Fn(Tier) -> bool,
@@ -184,16 +184,17 @@ pub fn standing(r: &Readers) -> Vec<Finding> {
 #[must_use]
 pub fn briefs(transcript: Option<&Path>) -> Vec<String> {
     transcript
-        .and_then(|t| l7r_set_down::guards::set_down_hooks::running_briefs(t).ok())
+        .and_then(|t| karo_set_down::guards::set_down_hooks::running_briefs(t).ok())
         .unwrap_or_default()
 }
 
-// The briefs of the agents of the session of `transcript` that keep a reminder they work on unsaid ([`l7r_lane::quiet_job::KEEPS`]); none
+// The briefs of the agents of the session of `transcript` that keep a reminder they work on unsaid ([`karo_lane::quiet_job::KEEPS`]); none
 // where it cannot be read.
 #[must_use]
 pub fn working(transcript: Option<&Path>) -> Vec<String> {
-    let young =
-        |t| l7r_set_down::guards::set_down_hooks::young_briefs(t, l7r_lane::quiet_job::KEEPS).ok();
+    let young = |t| {
+        karo_set_down::guards::set_down_hooks::young_briefs(t, karo_lane::quiet_job::KEEPS).ok()
+    };
     transcript.and_then(young).unwrap_or_default()
 }
 
@@ -235,7 +236,7 @@ impl Live<'_> {
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        l7r_lane::owed_due::held_open(self.common, now as u64, &|| working(self.transcript))
+        karo_lane::owed_due::held_open(self.common, now as u64, &|| working(self.transcript))
     }
 
     // The finding of the work `picks` that a free tree is offered at `now` ([`super::pick::finding`]), the runner given `bound`
@@ -253,10 +254,10 @@ impl Live<'_> {
         // the moves of this run, each naming it by its `utc`
         let of = format!("\"{}\"", run.utc);
         let lines = crate::log::holding(&crate::log::path(self.common), &[&of]);
-        let trees = l7r_text::builder_pool::read(self.common);
+        let trees = karo_text::builder_pool::read(self.common);
         let tree = crate::git::pool_tree(self.common);
-        let count = l7r_lane::tiers::lights(self.common);
-        let lights = l7r_queue::builder_queue::light::Lights::at(&tree, self.common, count);
+        let count = karo_lane::tiers::lights(self.common);
+        let lights = karo_queue::builder_queue::light::Lights::at(&tree, self.common, count);
         let stood = |p: &str| {
             let offered = first[p];
             let (key, ids) = p.split_once(' ').unwrap_or((p, ""));
@@ -265,7 +266,7 @@ impl Live<'_> {
                 let ours = trees.iter().filter(|t| t.light());
                 return Stood {
                     light: Some(Light {
-                        at_work: l7r_queue::builder_queue::light::held(
+                        at_work: karo_queue::builder_queue::light::held(
                             self.common,
                             &crate::real::proc(),
                             &trees,
@@ -274,7 +275,7 @@ impl Live<'_> {
                         count,
                         // a take and a release both stamp the tree's `since`
                         changed: ours
-                            .filter_map(|t| l7r_os::iso::parse(&t.since))
+                            .filter_map(|t| karo_os::iso::parse(&t.since))
                             .fold(0.0, f64::max),
                     }),
                     offered,
@@ -287,7 +288,7 @@ impl Live<'_> {
                     .iter()
                     .filter(|t| t.free() && !t.light() && t.tree.is_dir())
                     .map(|t| {
-                        let since = l7r_os::iso::parse(&t.since).unwrap_or(0.0);
+                        let since = karo_os::iso::parse(&t.since).unwrap_or(0.0);
                         (t.tree.display().to_string(), since)
                     })
                     .min_by(|a, b| a.1.total_cmp(&b.1)),
@@ -311,23 +312,23 @@ impl Live<'_> {
     // The dispatch owed that neither the clone's event logs nor the session's transcript holds.
     #[must_use]
     pub fn dispatch(&self) -> Option<(String, String)> {
-        let o = l7r_lane::lane_wake::owed::dispatch_owed(self.common)?;
-        let made = l7r_lane::lane_wake::owed::logged(self.events, &o.bundle, &o.since)
+        let o = karo_lane::lane_wake::owed::dispatch_owed(self.common)?;
+        let made = karo_lane::lane_wake::owed::logged(self.events, &o.bundle, &o.since)
             || self
                 .transcript
-                .is_some_and(|t| l7r_lane::lane_wake::owed::dispatched(t, &o.bundle, &o.since));
+                .is_some_and(|t| karo_lane::lane_wake::owed::dispatched(t, &o.bundle, &o.since));
         (!made).then_some((o.line, o.bundle))
     }
 
     // A builder's tree held, or an agent or background task of the session's own other than a watchdog running.
     #[must_use]
     pub fn busy(&self) -> bool {
-        let held = l7r_text::builder_pool::read(self.common)
+        let held = karo_text::builder_pool::read(self.common)
             .iter()
             .any(|t| !t.free());
         let own = || {
             self.transcript.is_some_and(|t| {
-                l7r_set_down::guards::set_down_hooks::running_briefs(t)
+                karo_set_down::guards::set_down_hooks::running_briefs(t)
                     .is_ok_and(|b| b.iter().any(|x| !x.contains("watchdog")))
             })
         };
@@ -346,7 +347,7 @@ impl Live<'_> {
         now: f64,
         ceiling: f64,
         proc: &Path,
-    ) -> Vec<l7r_text::builder_pool::Tree> {
+    ) -> Vec<karo_text::builder_pool::Tree> {
         let hour = now - super::stall::AGAIN_S;
         let said = super::orphan::said(&super::state::since(self.common, hour), hour);
         let mut gone = self.gone(now, ceiling, proc, &said);
@@ -355,12 +356,12 @@ impl Live<'_> {
             return gone;
         }
         let (lines, pool) = (self.ends(), self.pool());
-        let on_hold = l7r_lane::pool_hold::read_at_work(self.common);
+        let on_hold = karo_lane::pool_hold::read_at_work(self.common);
         let written = |p: &str| crate::dispatch::reap::written(p);
         let runner = crate::wake::quiet::alive(self.common, &|| false);
         let clone = crate::git::pool_tree(self.common);
-        let all = l7r_queue::builder_queue::policy::designated::standing(&clone);
-        let off = l7r_queue::builder_queue::policy::early::standing(self.common, &clone, now);
+        let all = karo_queue::builder_queue::policy::designated::standing(&clone);
+        let off = karo_queue::builder_queue::policy::early::standing(self.common, &clone, now);
         super::orphan::told(&mut gone, &|| all.as_ref(), &|| pool.clone());
         gone.into_iter()
             .filter(|t| !super::orphan::on_hold(&on_hold, &off, &pool, t))
@@ -380,7 +381,7 @@ impl Live<'_> {
         &self,
         (now, ceiling, proc): (f64, f64, &Path),
         clean: &dyn Fn(&Path) -> bool,
-        release: &dyn Fn(&Path, &l7r_text::builder_pool::Tree) -> l7r_gate_core::Reply,
+        release: &dyn Fn(&Path, &karo_text::builder_pool::Tree) -> karo_gate_core::Reply,
     ) -> Vec<Value> {
         let gone = self.gone(now, ceiling, proc, &[]);
         if gone.is_empty() {
@@ -427,15 +428,15 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
         said: &[(String, String)],
-    ) -> Vec<l7r_text::builder_pool::Tree> {
+    ) -> Vec<karo_text::builder_pool::Tree> {
         use super::orphan::{named, orphaned, standing};
         let Some(Ok(briefs)) = self
             .transcript
-            .map(l7r_set_down::guards::set_down_hooks::running_briefs)
+            .map(karo_set_down::guards::set_down_hooks::running_briefs)
         else {
             return Vec::new();
         };
-        let trees = l7r_text::builder_pool::read(self.common);
+        let trees = karo_text::builder_pool::read(self.common);
         let lives = |t: &Path| !standing(proc, t).is_empty() || named(&briefs, t);
         orphaned(&trees, now, ceiling, &lives, said)
     }

@@ -54,9 +54,9 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
-use l7r_lane_facts::agent;
-use l7r_queue::builder_queue::repairs;
+use karo_lane::lane_wake::agent::{LOG, MOVED, PID};
+use karo_lane_facts::agent;
+use karo_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::{send_as, Built, CLAIMED, FIELD};
@@ -162,7 +162,7 @@ pub fn owe(
 
 // The brief of `repair` where the runner is the one to run it; none where the session dispatches, or the entry is not open.
 fn dispatched(common: &Path, repair: &str) -> Option<String> {
-    (!repair.is_empty() && l7r_lane::tiers::runner_dispatches(common))
+    (!repair.is_empty() && karo_lane::tiers::runner_dispatches(common))
         .then(|| brief_of(common, repair))
         .flatten()
 }
@@ -185,7 +185,7 @@ fn leave(common: &Path, fields: &Value) -> Result<(), String> {
     v["line"] = json!(format!(
         "{line} - the runner starts its builder beside promotion's step"
     ));
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &v)
 }
 
@@ -211,14 +211,14 @@ fn owe_in(
     let proc = &crate::dispatch::proc();
     if let Some(d) = one_path::at_work(common, proc, &repair) {
         one_path::yielded(&mut v, &d);
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &v)?;
         return Ok(None);
     }
     if let Some(said) = told::tell(common, proc, &repair) {
         v["line"] = json!(format!("{line} - {said}"));
-        v[l7r_lane::lane_wake::INFO] = json!(true);
-        let now = l7r_gate_core::record::repo::utc_now();
+        v[karo_lane::lane_wake::INFO] = json!(true);
+        let now = karo_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &v)?;
         return Ok(None);
     }
@@ -231,7 +231,7 @@ fn owe_in(
                     m.insert(k.to_owned(), x.clone());
                 }
             }
-            let now = l7r_gate_core::record::repo::utc_now();
+            let now = karo_gate_core::record::repo::utc_now();
             log::append(common, &now, "owed", &v)?;
             return Ok(None);
         }
@@ -252,7 +252,7 @@ fn owe_in(
     let cmd = dispatched(common, &repair);
     if fresh && cmd.is_some() && !run::room(common, env) {
         hold(&mut v, &line);
-        let now = l7r_gate_core::record::repo::utc_now();
+        let now = karo_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &v)?;
         return Ok(None);
     }
@@ -287,7 +287,7 @@ fn owe_in(
         _ => {}
     }
     let built = sent.ok();
-    let now = l7r_gate_core::record::repo::utc_now();
+    let now = karo_gate_core::record::repo::utc_now();
     log::append(common, &now, "owed", &v)?;
     if let Some(b) = &built {
         let mut mv = json!({"move": DISPATCH, "batch": id, "repair": repair, "pid": b.sent.pid, "agent_log": b.sent.log.to_string_lossy(), FIELD: b.tree.to_string_lossy()});
@@ -331,13 +331,13 @@ pub fn held(common: &Path) -> Vec<Value> {
 #[must_use]
 pub fn unheld(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value> {
     let mut made = Vec::new();
-    if l7r_lane::lane_hold::winding(common).is_some() {
+    if karo_lane::lane_hold::winding(common).is_some() {
         return made;
     }
     for l in held(common) {
         // one not yet asked for memory goes on, to be said to wait for it where there is none ([`owe_in`])
         if l[STARTING] != true
-            && l7r_lane::tiers::runner_dispatches(common)
+            && karo_lane::tiers::runner_dispatches(common)
             && !run::room(common, env)
         {
             continue;
@@ -436,7 +436,7 @@ pub const HANDED_IN: &str = "its hand-in is in";
 // PROCESS: LANE_AGENT_ENDED_BY_RUNNER.done_work_ends_it
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
-    let Some(clock) = l7r_os::iso::parse(now) else {
+    let Some(clock) = karo_os::iso::parse(now) else {
         return Vec::new();
     };
     let lane = log::read(common);
@@ -527,7 +527,7 @@ fn joined(common: &Path, proc: &Path, repair: &str) -> Join {
         .and_then(|p| u32::try_from(p).ok())
         .unwrap_or_default();
     let below = super::descendants(proc, pid);
-    if !l7r_lane::tiers::runner_dispatches(common) || super::handing_in(proc, &below) {
+    if !karo_lane::tiers::runner_dispatches(common) || super::handing_in(proc, &below) {
         return Join::Rides(live);
     }
     Join::Restart(live, [vec![pid], below].concat())

@@ -3,7 +3,7 @@
 
 use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 use serde_json::json;
 
 use super::{form, next_id, LANE_MAX};
@@ -217,7 +217,7 @@ fn an_open_batch_s_end_lands_a_later_hand_in_of_its_task_on_top_or_has_it_supers
     let eject = json!({"batch": "461-1", "change": ONE, "repair": id, "why": "red"});
     log::append(common, "2026-11-28T03:05:00Z", "eject", &eject).unwrap();
     let done = |utc: &str, commit: &str| json!({"utc": utc, "event": "done", "tree": "/t", "detail": "461 T1", "commit": commit, "handed_in": true});
-    let pool = common.join(l7r_text::names::POOL_LOG);
+    let pool = common.join(karo_text::names::POOL_LOG);
     std::fs::write(&pool, format!("{}\n", done("2026-11-28T03:00:00Z", ONE))).unwrap();
     assert_eq!(log::repairs_open(common), [id.clone()]);
     let both = format!(

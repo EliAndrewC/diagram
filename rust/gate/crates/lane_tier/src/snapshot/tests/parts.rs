@@ -14,7 +14,7 @@ const MEND_C: &str = "rust/crate_c/mend.rs";
 const TASK: &str = "specs/open/standalone-tasks/S9.md";
 // The manifest of each crate: its tests declare that they read the notes, else a red is taken to stand where the notes alone moved
 // (`red/known.rs`).
-const READS_NOTES: &str = "[package]\n[package.metadata.l7r]\nreads = [\"notes/\"]\n";
+const READS_NOTES: &str = "[package]\n[package.metadata.karo]\nreads = [\"notes/\"]\n";
 
 // `crate_b` and `crate_c`, each red wherever the tree holds its bad file and not its mend.
 fn reds(tree: &Path) -> Vec<RedCrate> {
@@ -69,7 +69,7 @@ fn asked(w: &World) -> Vec<(String, i64, Value)> {
 }
 
 fn alone(krate: &str) -> String {
-    format!("rust-test CRATE=rust/{krate} L7R_RUST_FRESH=1")
+    format!("rust-test CRATE=rust/{krate} KARO_RUST_FRESH=1")
 }
 
 // A change puts out what its prefix is red in; the other crate's change is found by that crate's runs, before another snapshot is cut.

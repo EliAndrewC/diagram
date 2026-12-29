@@ -153,7 +153,7 @@ fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {
 }
 
 // A landing's rule in the Makefile, and one recipe line, `T258`, that newly calls a script no entry names.
-const LAND: &str = "LAND_RUN = \"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh\" land\nland: export LAND_NOTE = $(NOTE)\nland:           ## [project] land one task\n\t@$(LAND_RUN) \"$(F)\" \"$(T)\"; rc=$$?; \\\n";
+const LAND: &str = "LAND_RUN = \"$$(git rev-parse --show-toplevel)/scripts/gates/karo-gate.sh\" land\nland: export LAND_NOTE = $(NOTE)\nland:           ## [project] land one task\n\t@$(LAND_RUN) \"$(F)\" \"$(T)\"; rc=$$?; \\\n";
 const LAND_END: &str = "\t  $(SCRATCH_TREES); exit $$rc\n";
 const T258: &str = "\t  if [ $$rc = 0 ] || [ $$rc = 3 ]; then \"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh\" push --detach || :; fi; \\\n";
 
@@ -179,7 +179,7 @@ fn a_script_newly_called_from_make_lands_recipe_is_refused_until_an_entry_covers
         "{}",
         said.stderr
     );
-    assert!(!said.stderr.contains("l7r-gate.sh"), "{}", said.stderr);
+    assert!(!said.stderr.contains("karo-gate.sh"), "{}", said.stderr);
     put(
         &dir,
         "docs/process/audits/x.md",
@@ -345,13 +345,13 @@ fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
         concat!(
             "\"$(dirname \"${BASH_SOURCE[0]}\")/state-sync.sh\" restore\n",
             "\"$(dirname \"$0\")/gates/review-gate.sh\" || exit 1\n",
-            "G=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)/gates/l7r-gate.sh\"\n",
+            "G=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")\" && pwd)/gates/karo-gate.sh\"\n",
             "R=\"$(cd \"$(dirname \"${BASH_SOURCE[0]}\")/..\" && pwd)/scripts/up.sh\"\n",
         ),
     );
     assert_eq!(
         scripts_asked(&judged(&dir)),
-        "scripts/gates/l7r-gate.sh scripts/gates/review-gate.sh scripts/state-sync.sh scripts/up.sh",
+        "scripts/gates/karo-gate.sh scripts/gates/review-gate.sh scripts/state-sync.sh scripts/up.sh",
     );
     // in the Makefile's recipes `$0` is no script's: nothing resolves
     put(&dir, "scripts/sync-with-main.sh", "true\n");
@@ -360,7 +360,7 @@ fn a_script_called_by_its_callers_own_directory_is_a_landing_script() {
         "Makefile",
         &format!("{MAKE}{LAND}\t  \"$$(dirname \"$$0\")/nowhere.sh\"; \\\n{LAND_END}"),
     );
-    assert_eq!(scripts_asked(&judged(&dir)), "scripts/gates/l7r-gate.sh");
+    assert_eq!(scripts_asked(&judged(&dir)), "scripts/gates/karo-gate.sh");
 }
 
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.

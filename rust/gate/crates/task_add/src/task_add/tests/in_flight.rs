@@ -1,7 +1,7 @@
 // A title filed twice; a filing kept on a quick already red
 // says so last.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{quick_repo, words};

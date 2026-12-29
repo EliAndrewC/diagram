@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{Embed, Program};
 
@@ -36,8 +36,8 @@ done
 "#;
 
 fn launcher(dir: &Path) -> PathBuf {
-    let p = dir.join("l7r-gate.sh");
-    l7r_gate_core::write_executable(&p, FAKE);
+    let p = dir.join("karo-gate.sh");
+    karo_gate_core::write_executable(&p, FAKE);
     p
 }
 

@@ -7,11 +7,11 @@ use std::process::Command;
 use serde_json::json;
 
 use super::holds;
-use l7r_lane_facts::runner::RUNNER_LOCK;
-use l7r_os::tempdir::TempDir;
-use l7r_os::tool::flock;
-use l7r_text::names::lane_dir;
-use l7r_text::names::LANE_LOG;
+use karo_lane_facts::runner::RUNNER_LOCK;
+use karo_os::tempdir::TempDir;
+use karo_os::tool::flock;
+use karo_text::names::lane_dir;
+use karo_text::names::LANE_LOG;
 
 fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::create_dir_all(lane_dir(common)).unwrap();
@@ -25,23 +25,23 @@ fn checkout(t: &TempDir) -> PathBuf {
     let common = t.path().join(".git");
     let coordinator = t.path().join(".worktrees/coordinator");
     std::fs::create_dir_all(&common).unwrap();
-    let entry = l7r_text::builder_pool::Tree {
+    let entry = karo_text::builder_pool::Tree {
         tree: coordinator.clone(),
         feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::COORDINATOR.to_owned()],
+        tasks: vec![karo_text::builder_pool::COORDINATOR.to_owned()],
         since: String::new(),
     };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    karo_text::builder_pool::write(&common, &[entry]).unwrap();
     common
 }
 
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
 fn git(repo: &Path, args: &[&str]) -> String {
     if args.first() == Some(&"init") {
-        assert!(l7r_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
+        assert!(karo_os::testkit::git::run(&repo.to_string_lossy(), args).ok());
         return String::new();
     }
-    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
+    let out = karo_os::spawn::output(Command::new("git").arg("-C").arg(repo).args(args)).unwrap();
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
@@ -93,7 +93,10 @@ fn a_waiting_hand_in_is_held_until_the_lane_s_lines_say_it_ended() {
     let t = TempDir::new("lane-holds-hand-in");
     let shas = repo(&t, &["one", "two"]);
     let common = checkout(&t);
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
+    git(
+        t.path(),
+        &["update-ref", "refs/karo/done/461-T12", &shas[0]],
+    );
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
     // no runner lives: held all the same, since one is owed
@@ -122,7 +125,10 @@ fn a_waiting_hand_in_is_held_until_the_lane_s_lines_say_it_ended() {
     let log =
         done(&shas[0], "461 T12") + &done(&shas[0], "461 T12") + &done(&shas[1], "461 T12,T14");
     std::fs::write(common.join("builder-pool.log"), log).unwrap();
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[1]]);
+    git(
+        t.path(),
+        &["update-ref", "refs/karo/done/461-T12", &shas[1]],
+    );
     let want = format!("hand-in 461 T12,T14 ({}) waiting", &shas[1][..10]);
     assert_eq!(holds(&common), Some(want.clone()));
     // the earlier one still on the lane by a stopped batch's line: superseded by the later hand-in of its task, not held
@@ -132,7 +138,7 @@ fn a_waiting_hand_in_is_held_until_the_lane_s_lines_say_it_ended() {
         &[batch, json!({"event": "stop", "batch": "461-2"})],
     );
     assert_eq!(holds(&common), Some(want));
-    git(t.path(), &["update-ref", "-d", "refs/l7r/done/461-T12"]);
+    git(t.path(), &["update-ref", "-d", "refs/karo/done/461-T12"]);
     assert_eq!(holds(&common), None);
 }
 
@@ -143,7 +149,10 @@ fn a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() {
     let t = TempDir::new("lane-holds-origin");
     let shas = repo(&t, &["one"]);
     let common = checkout(&t);
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
+    git(
+        t.path(),
+        &["update-ref", "refs/karo/done/461-T12", &shas[0]],
+    );
     // no hand-in on the pool's log yet: nothing held
     assert_eq!(holds(&common), None);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
@@ -183,8 +192,14 @@ fn a_hand_in_origin_main_already_holds_holds_nothing() {
     let t = TempDir::new("lane-holds-on-main");
     let shas = repo(&t, &["one", "two"]);
     let common = t.path().join(".git");
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T13", &shas[1]]);
+    git(
+        t.path(),
+        &["update-ref", "refs/karo/done/461-T12", &shas[0]],
+    );
+    git(
+        t.path(),
+        &["update-ref", "refs/karo/done/461-T13", &shas[1]],
+    );
     let log = done(&shas[0], "461 T12") + &done(&shas[1], "461 T13");
     std::fs::write(common.join("builder-pool.log"), log).unwrap();
     git(
@@ -235,13 +250,13 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
         &["update-ref", "refs/remotes/origin/main", &shas[0]],
     );
     git(t.path(), &["update-ref", "refs/heads/develop", &shas[0]]);
-    git(t.path(), &["update-ref", "refs/l7r/done/489-T1", &shas[1]]);
+    git(t.path(), &["update-ref", "refs/karo/done/489-T1", &shas[1]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[1], "489 T1")).unwrap();
     let batch = json!({"event": "batch", "batch": "lane-569", "changes": ["abcdef1"]});
     lane(&common, &[json!({"event": "start"}), batch]);
     assert_eq!(holds(&common).as_deref(), Some("batch lane-569 is open"));
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    l7r_os::testkit::knobs::write(&coordinator, &record.to_string());
+    karo_os::testkit::knobs::write(&coordinator, &record.to_string());
     // the batch parked holds nothing; the hand-in develop lacks still waits, the switch named
     let held = holds(&common).unwrap();
     let head = format!(
@@ -256,20 +271,23 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
 }
 
 // A waiting hand-in holds the Stop while a supervisor restarts the runner - its lock
-// (`l7r-lane/supervise-lane.lock`) held, the runner's free - as while the runner lives: the restart serves it within the grace.
+// (`karo-lane/supervise-lane.lock`) held, the runner's free - as while the runner lives: the restart serves it within the grace.
 #[test]
 fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {
     let t = TempDir::new("lane-holds-restart");
     let shas = repo(&t, &["one"]);
     let common = checkout(&t);
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
+    git(
+        t.path(),
+        &["update-ref", "refs/karo/done/461-T12", &shas[0]],
+    );
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
     let lock = std::fs::File::create(lane_dir(&common).join("supervise-lane.lock")).unwrap();
     assert!(flock(&lock, "-x"));
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
-    assert!(super::runner_restarting(&common) && !l7r_lane_facts::runner::runner_lives(&common));
+    assert!(super::runner_restarting(&common) && !karo_lane_facts::runner::runner_lives(&common));
     // the correctness tier's supervisor is not the lane's
     assert!(flock(&lock, "-u"));
     let check = std::fs::File::create(lane_dir(&common).join("supervise-check.lock")).unwrap();

@@ -3,8 +3,8 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put, tasks};
-use l7r_os::tempdir::TempDir;
+use karo_gate_core::ci::fixtures::{git, put, tasks};
+use karo_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::super::tests::has;
@@ -26,11 +26,11 @@ fn repo(tag: &str, passes: &str) -> TempDir {
     crate::held::init(&dir);
     tasks(&dir, "specs/open/features/900-flow", &["T02 two"]);
     put(&dir, ".git/check-passes.jsonl", passes);
-    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    let month = format!("{}/2026-10.md", karo_records::ledger::folder::DIR);
     put(
         &dir,
         &month,
-        &l7r_records::ledger::folder::head("2026-10", 1),
+        &karo_records::ledger::folder::head("2026-10", 1),
     );
     dir
 }
@@ -52,11 +52,11 @@ fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_i
         ".git/check-passes.jsonl",
         &pass("2026-11-01", "Judge this draft"),
     );
-    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    let month = format!("{}/2026-10.md", karo_records::ledger::folder::DIR);
     put(
         &w.root,
         &month,
-        &l7r_records::ledger::folder::head("2026-10", 1),
+        &karo_records::ledger::folder::head("2026-10", 1),
     );
     tasks(&w.root, HOME, &["T77 filed"]);
     let (head, tip) = (w.rev("HEAD"), w.rev("refs/heads/staging"));
@@ -138,7 +138,7 @@ fn a_pass_is_priced_from_the_filing_s_own_home() {
     assert!(refusal(&dir, &home, "", &dir.join("log")).is_some());
     let kept = std::fs::read_to_string(
         dir.join(".git")
-            .join(l7r_gate_review_ledger::reviews::ledger_passes::SETTLED),
+            .join(karo_gate_review_ledger::reviews::ledger_passes::SETTLED),
     );
     has(&kept.unwrap(), "42 s");
 }
@@ -150,7 +150,7 @@ fn a_paperwork_dispatch_s_tree_is_not_asked() {
     let mark = json!({"dispatch": "spec-cycle", "since": "2026-11-01T00:00:00Z"});
     put(
         &dir,
-        &format!(".git/{}", l7r_gate_task_base::paperwork_tree::MARK),
+        &format!(".git/{}", karo_gate_task_base::paperwork_tree::MARK),
         &mark.to_string(),
     );
     assert_eq!(refusal(&dir, "", "", &dir.join("log")), None);

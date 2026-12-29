@@ -6,8 +6,8 @@ mod e2e;
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, plan_files, put};
-use l7r_gate_core::Reply;
+use karo_gate_core::ci::fixtures::{git, plan_files, put};
+use karo_gate_core::Reply;
 
 use super::super::super::tests::has;
 use super::super::run;
@@ -117,10 +117,10 @@ fn a_standalone_first_pass_reads_its_own_tasks_and_finds_any_the_message_names()
         kind: "measurement",
     };
     let ids = || -> Vec<String> {
-        let files = l7r_records::features::task_view::of_dir(&home);
+        let files = karo_records::features::task_view::of_dir(&home);
         files.iter().map(|f| f.id().to_owned()).collect()
     };
-    let held = l7r_os::held::held(|| {
+    let held = karo_os::held::held(|| {
         super::super::own_held(&asked, &home);
         ids()
     });

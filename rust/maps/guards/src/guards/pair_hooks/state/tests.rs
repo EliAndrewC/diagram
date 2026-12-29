@@ -8,17 +8,17 @@ use super::{
     round_number, wall, write_pairing,
 };
 
-use l7r_os::testkit::{launcher, program, says};
+use karo_os::testkit::{launcher, program, says};
 
-fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
-    let d = l7r_os::tempdir::TempDir::new(&format!("guard-state-{tag}"));
+fn clone(tag: &str) -> karo_os::tempdir::TempDir {
+    let d = karo_os::tempdir::TempDir::new(&format!("guard-state-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     d
 }
 
 // The gate launcher of `c` answers the engine key `key` in this thread, exit 1 with it where it is empty, and any other question exit 0.
 fn key_is(c: &Path, key: &'static str) {
-    let script = c.join("scripts/gates/l7r-gate.sh");
+    let script = c.join("scripts/gates/karo-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
     std::fs::write(&script, "").unwrap();
     launcher(&script, move |words| match words {
@@ -56,13 +56,13 @@ fn the_pairing_state_keeps_its_other_fields() {
 #[test]
 fn the_clock_is_seamed_only_in_a_temporary_tree() {
     // the test thread's own environment: set in the process's, the clock would race every pair test under `/tmp`
-    l7r_text::env::set("PAIR_NOW", "1234");
+    karo_text::env::set("PAIR_NOW", "1234");
     assert_eq!(now(Path::new("/tmp/x")), 1234);
     assert_eq!(now(Path::new("/a/test-b")), 1234);
     assert!(now(Path::new("/home/c")) > 1_700_000_000);
-    l7r_text::env::set("PAIR_NOW", "not a number");
+    karo_text::env::set("PAIR_NOW", "not a number");
     assert!(now(Path::new("/tmp/x")) > 1_700_000_000);
-    l7r_text::env::unset("PAIR_NOW");
+    karo_text::env::unset("PAIR_NOW");
     assert!(wall() > 1_700_000_000);
 }
 
@@ -119,14 +119,14 @@ fn rounds_count_each_new_key_once_since_the_tasks_landed() {
 
 #[test]
 fn a_bypass_is_logged_only_where_the_tree_has_a_git_directory() {
-    let bare = l7r_os::tempdir::TempDir::new("guard-state-bypass-bare");
+    let bare = karo_os::tempdir::TempDir::new("guard-state-bypass-bare");
     let at = UNIX_EPOCH + Duration::from_secs(1_794_112_496);
     log_bypass(&bare, "why", "what", at);
     assert!(!bare.join(".git").exists() && !bare.join("dev").exists());
     let c = clone("bypass");
     log_bypass(&c, "named in the dispatch", "review alone", at);
     assert!(!c.join("dev/bypass-log").exists());
-    let month = l7r_records::records::log_dir(&c, "bypass-log").join("2026-11");
+    let month = karo_records::records::log_dir(&c, "bypass-log").join("2026-11");
     let files: Vec<_> = std::fs::read_dir(&month)
         .unwrap()
         .filter_map(Result::ok)
@@ -174,7 +174,7 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
     .unwrap();
     assert!(gate_green(&c, "k") && !gate_green(&c, "other"));
     std::fs::create_dir_all(c.join("scripts/gates")).unwrap();
-    let script = c.join("scripts/gates/l7r-gate.sh");
+    let script = c.join("scripts/gates/karo-gate.sh");
     std::fs::write(&script, "").unwrap();
     launcher(&script, |words| {
         says(i32::from(words != ["stamp", "--fresh", "diagram"]), "")
@@ -188,8 +188,8 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
 #[test]
 fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_own() {
     let d = clone("linked");
-    let (main, tree) = l7r_os::testkit::held_linked_worktree(&d);
-    let own = l7r_event_log::guards::event_log_hooks::own_git_dir(&tree);
+    let (main, tree) = karo_os::testkit::held_linked_worktree(&d);
+    let own = karo_event_log::guards::event_log_hooks::own_git_dir(&tree);
     assert_eq!(pairing_file(&tree), main.join(".git/pairing-state.json"));
     assert_eq!(record_dispatch(&tree, "m1", "k", 5, &[]), "");
     assert_eq!(
@@ -220,28 +220,28 @@ fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_ow
 #[test]
 fn the_stamp_rides_an_earlier_fresh_gate_call() {
     let c = clone("fresh");
-    l7r_text::env::set("L7R_GATE_TARGET", "/t504-target");
+    karo_text::env::set("KARO_GATE_TARGET", "/t504-target");
     std::fs::create_dir_all(c.join("scripts/gates")).unwrap();
-    let launcher = c.join("scripts/gates/l7r-gate.sh");
+    let launcher = c.join("scripts/gates/karo-gate.sh");
     std::fs::write(
         &launcher,
-        "[ \"$1\" = warm ] || [ \"$*,${L7R_GATE_FRESH:-}\" = \"stamp --fresh diagram,/t504-target/tool/l7r-gate\" ]\n",
+        "[ \"$1\" = warm ] || [ \"$*,${KARO_GATE_FRESH:-}\" = \"stamp --fresh diagram,/t504-target/tool/karo-gate\" ]\n",
     )
     .unwrap();
     assert!(!gate_green(&c, "k"));
-    assert!(l7r_os::tool::ask_gate(&c, &launcher, &["warm"], "").ok());
+    assert!(karo_os::tool::ask_gate(&c, &launcher, &["warm"], "").ok());
     assert!(gate_green(&c, "k"));
 }
 
 // Catches the rounds of a standalone task counted on past the last standalone task finished, or set back by one filed.
 #[test]
 fn a_finished_standalone_task_sets_the_rounds_back_and_a_filed_one_does_not() {
-    let dir = l7r_os::tempdir::TempDir::new("guard-state-rounds-standalone");
+    let dir = karo_os::tempdir::TempDir::new("guard-state-rounds-standalone");
     let git = |args: &[&str]| {
         let mut all = vec!["-C", dir.to_str().unwrap()];
         all.extend(["-c", "user.name=t", "-c", "user.email=t@t"]);
         all.extend(args);
-        assert!(l7r_os::tool::ask(&dir, "git", &all, "").ok(), "{args:?}");
+        assert!(karo_os::tool::ask(&dir, "git", &all, "").ok(), "{args:?}");
     };
     let file = |rel: &str, text: &str| {
         let at = dir.join(rel);
@@ -275,12 +275,12 @@ fn a_finished_standalone_task_sets_the_rounds_back_and_a_filed_one_does_not() {
 // looked for where the feature stands now, the rounds under the pointer's own words.
 #[test]
 fn a_landing_sets_the_rounds_back_under_a_pointer_kept_from_before_the_move() {
-    let dir = l7r_os::tempdir::TempDir::new("guard-state-rounds-moved");
+    let dir = karo_os::tempdir::TempDir::new("guard-state-rounds-moved");
     let git = |args: &[&str]| {
         let mut all = vec!["-C", dir.to_str().unwrap()];
         all.extend(["-c", "user.name=t", "-c", "user.email=t@t"]);
         all.extend(args);
-        assert!(l7r_os::tool::ask(&dir, "git", &all, "").ok(), "{args:?}");
+        assert!(karo_os::tool::ask(&dir, "git", &all, "").ok(), "{args:?}");
     };
     let file = |rel: &str, text: &str| {
         let at = dir.join(rel);
@@ -310,11 +310,11 @@ fn a_tree_with_no_launcher_is_answered_for_by_the_running_build() {
     let gates = c.join("scripts/gates");
     std::fs::create_dir_all(&gates).unwrap();
     std::fs::write(
-        gates.join("l7r-gate.sh"),
-        "echo KEY; [ \"$L7R_PROJECT_TREE\" = \"$PWD\" ]\n",
+        gates.join("karo-gate.sh"),
+        "echo KEY; [ \"$KARO_PROJECT_TREE\" = \"$PWD\" ]\n",
     )
     .unwrap();
-    l7r_os::testkit::tools_elsewhere(&c, &c.join("kept"));
+    karo_os::testkit::tools_elsewhere(&c, &c.join("kept"));
     assert_eq!(engine_key(&c), "KEY");
     assert!(gate_green(&c, "KEY") && super::stamp_fresh(&c));
 }

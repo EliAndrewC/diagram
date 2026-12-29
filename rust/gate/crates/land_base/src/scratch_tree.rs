@@ -1,12 +1,12 @@
 // The scratch trees a tool works in under a git directory. A filing and a regeneration take a standing one ([`standing`]), kept from
-// one to the next and moved by what changed; a landing's own filing makes one (`l7r-rows-filed`) and removes it.
+// one to the next and moved by what changed; a landing's own filing makes one (`karo-rows-filed`) and removes it.
 //
 // A fresh checkout writes every tracked file (about 32,000) and its removal deletes them all, for a filing that reads a few of them:
 // 16 to 20 CPU-seconds to make and remove one, against 2 to move a standing one 60 commits and clean it (observed 2026-12-23, method:
 // `time` on each git command in this repository, load average 55 to 100).
 //
-// Either kind's build directory goes when its holder ends. The launcher compiles no `l7r-gate` or `l7r-rust` there
-// (`scripts/gates/l7r-gate.sh`), but anything else a command builds in it goes to the machine's build cache under the tree's name,
+// Either kind's build directory goes when its holder ends. The launcher compiles no `karo-gate` or `karo-rust` there
+// (`scripts/gates/karo-gate.sh`), but anything else a command builds in it goes to the machine's build cache under the tree's name,
 // where it can hold gigabytes that no later command reads.
 
 use std::fs::File;
@@ -17,7 +17,7 @@ use super::{common_dir, must};
 
 // What the name of every standing tree opens with. `make land`'s list of scratch worktrees leaves these out by the same words
 // (`rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs`, `trees`): change both together.
-const STANDING: &str = "l7r-filing-";
+const STANDING: &str = "karo-filing-";
 
 // A standing scratch tree, its holder's alone until it is dropped. The tree stays for the next taker; its build directory goes.
 pub struct Standing {
@@ -39,7 +39,7 @@ impl Drop for Standing {
     // child another thread is starting holds a copy of the open file until its exec, and the next taker would find the tree still held.
     fn drop(&mut self) {
         target_gone(&self.at);
-        l7r_os::tool::flock_released(&self.lock);
+        karo_os::tool::flock_released(&self.lock);
     }
 }
 
@@ -69,7 +69,7 @@ pub fn standing(tree: &Path, commit: &str) -> Result<Standing, String> {
     let (at, lock) = loop {
         let at = standing_at(&common, order.next().unwrap_or_default());
         let lock = at.with_file_name(format!("{}.lock", super::name_of(&at)));
-        if let Some(held) = l7r_os::tool::flock_within(&lock, 0.0).map_err(super::io)? {
+        if let Some(held) = karo_os::tool::flock_within(&lock, 0.0).map_err(super::io)? {
             break (at, held);
         }
     };
@@ -107,7 +107,7 @@ fn nearest(tree: &Path, common: &Path, commit: &str) -> Vec<usize> {
         "--name-only",
         "--no-renames",
     ]);
-    let said = l7r_os::spawn::fed(&mut git, asks).map(|o| o.stdout);
+    let said = karo_os::spawn::fed(&mut git, asks).map(|o| o.stdout);
     let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
     // `commit` opens each answer, the paths after it
     let mut files: Vec<usize> = Vec::new();
@@ -167,7 +167,7 @@ fn made(tree: &Path, at: &Path, commit: &str) -> Result<(), String> {
 
 // The build directory of the scratch tree at `at`, named for it as the launcher names one, removed where it stands.
 pub fn target_gone(at: &Path) {
-    let bin = l7r_os::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None);
+    let bin = karo_os::tool::gate_binary_in(&at.join("scripts/gates/karo-gate.sh"), None);
     if let Some(target) = bin.as_deref().and_then(Path::parent).and_then(Path::parent) {
         let _ = std::fs::remove_dir_all(target);
     }

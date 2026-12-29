@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 // The note's file for the tree `holder` holds, in the clone whose git common directory is `common`.
 #[must_use]
 pub fn file(common: &Path, holder: &str) -> PathBuf {
-    l7r_text::names::lane_dir(common)
+    karo_text::names::lane_dir(common)
         .join("told")
         .join(crate::tree_memory::named(holder))
 }
@@ -21,7 +21,7 @@ mod tests {
     fn a_note_is_named_by_its_tree_s_holder() {
         assert_eq!(
             super::file(std::path::Path::new("/c/.git"), "529 T01"),
-            std::path::Path::new("/c/.git/l7r-lane/told/529-T01.json")
+            std::path::Path::new("/c/.git/karo-lane/told/529-T01.json")
         );
     }
 }

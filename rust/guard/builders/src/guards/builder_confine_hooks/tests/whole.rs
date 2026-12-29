@@ -10,7 +10,7 @@ use super::{put, refusal, World};
 // A builder's world whose bar is 8,000 bytes, which the files of these cases are sized for.
 fn world(tag: &str, tasks: &[&str], brief: &str) -> World {
     let w = super::world(tag, tasks, brief);
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &w.clone,
         &json!({"builder-read-bar": {"state": "8000"}}).to_string(),
     );
@@ -24,7 +24,7 @@ fn file(w: &World, name: &str, lines: usize) -> std::path::PathBuf {
     path
 }
 
-fn read(w: &World, input: &serde_json::Value) -> Vec<l7r_hooks::protocol::Answer> {
+fn read(w: &World, input: &serde_json::Value) -> Vec<karo_hooks::protocol::Answer> {
     w.ask("a1", "Read", input, &w.clone)
 }
 
@@ -183,7 +183,7 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
     assert!(refusal(&bare).is_some_and(|t| t.contains("WHOLE_READ_OK")));
     // the shell has no brief grant: the token goes in the command
     assert!(refusal(&w.bash(&cat)).is_some());
-    l7r_os::testkit::knobs::write(
+    karo_os::testkit::knobs::write(
         &w.clone,
         &json!({"builder-read-bar": {"state": "0"}}).to_string(),
     );

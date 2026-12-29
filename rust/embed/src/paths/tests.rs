@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use super::{online_cpus, pinned, runtime, snapshot, threads, REPO};
 
@@ -18,7 +18,7 @@ fn the_runtime_is_named_moved_or_pinned() {
     };
     assert_eq!(runtime(&named), PathBuf::from("/x.so"));
     let moved = |k: &str| {
-        (k == "L7R_ONNXRUNTIME_HOME")
+        (k == "KARO_ONNXRUNTIME_HOME")
             .then(|| "/o".to_owned())
             .unwrap_or_default()
     };

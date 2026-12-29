@@ -9,12 +9,12 @@
 
 use std::path::Path;
 
-use l7r_gate_review_ledger::reviews::ledger_passes::{cli, Env};
+use karo_gate_review_ledger::reviews::ledger_passes::{cli, Env};
 
 // The hand-in's mark: the trailer put in the commit's message unless a write of the rows failed, by which the landing tells a
 // hand-in that carried its rows from one that did not, whose owed rows it files onto `staging` (`rows_filed.rs`). Its words are the
 // plan crate's, whose `make procedure-close` tells a hand-in from a session's commit by them.
-pub const MARK: &str = l7r_gate_plan::plan::HAND_IN_MARK;
+pub const MARK: &str = karo_gate_plan::plan::HAND_IN_MARK;
 
 // `message` with [`MARK`] as its last trailer where `wrote` (its writes all ran), else as it stands: on the trailer block where the
 // message ends in one (`Co-Authored-By: ...`), else in a paragraph of its own.
@@ -37,15 +37,15 @@ pub fn stamped(message: &str, wrote: bool) -> String {
 // under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
 pub fn written(tree: &Path, feature: &str, tasks: &[String], home: &str) -> String {
-    let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature) else {
+    let Some(dir) = karo_gate_task_base::place::spec_dir(tree, feature) else {
         return String::new();
     };
     let name = super::super::name_of(&dir);
-    let ledger = tree.join(l7r_records::ledger::folder::DIR);
+    let ledger = tree.join(karo_records::ledger::folder::DIR);
     let ledger = ledger.to_string_lossy().into_owned();
     let ids = tasks.join(" ");
     // where the feature stands, open or closed
-    let place = l7r_records::features::lookup::place_of(&dir).1;
+    let place = karo_records::features::lookup::place_of(&dir).1;
     let at = format!("{place}/ (the records its hand-in wrote; make builder-done)");
     // both writes in one run, which reads the pass log, the kept costs and the ledger once for the two
     let args = [

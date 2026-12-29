@@ -7,9 +7,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::spec_dir;
-use l7r_project::{listed::LANDING, Names};
-use l7r_records::features::archive::{self, plan_parts, series::Series};
+use karo_gate_core::spec_dir;
+use karo_project::{listed::LANDING, Names};
+use karo_records::features::archive::{self, plan_parts, series::Series};
 
 use super::super::unfinished::git;
 use crate::guides;
@@ -70,7 +70,7 @@ impl Rolling {
 // What the project's program `verb` prints of `path`, a line each.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn asked(tree: &Path, verb: &str, path: &str) -> Result<Vec<String>, String> {
-    let said = l7r_os::listed::told(tree, (LANDING, verb), path)?;
+    let said = karo_os::listed::told(tree, (LANDING, verb), path)?;
     let said = said.ok_or_else(|| {
         format!("the project lists {path} as a rolling file and no `{verb}` in its landing.toml")
     })?;

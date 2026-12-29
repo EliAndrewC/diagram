@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use karo_lane::tiers::{set, By, RUN_DISPATCH};
 use serde_json::json;
 
 use super::World;
@@ -32,7 +32,7 @@ fn briefed_after(w: &World, last: &str) -> String {
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let listed = [("900 T01".to_owned(), None)];
-    l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", RUN), (false, 2, 10)).unwrap();
+    karo_lane::pool_hold::run::set(&w.common, &listed, ("the flow", RUN), (false, 2, 10)).unwrap();
     // the first builder's check, and the same one its crates turned round
     let script =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/gates/last-run.sh");
@@ -53,16 +53,16 @@ fn briefed_after(w: &World, last: &str) -> String {
             "GIT_DIR",
             "GIT_WORK_TREE",
             // a hook's gate query's own, which a session started under one hands its builder
-            "L7R_GATE_NO_BUILD",
+            "KARO_GATE_NO_BUILD",
         ] {
             c.env_remove(name);
         }
         // every knob `last-run.sh` reads (its `knobs`), whoever runs the test: a batch gate sets some, and a builder the lane's runner
-        // started inherits its `L7R_GATE_STALE_OK`, which the check's words would then lead with
+        // started inherits its `KARO_GATE_STALE_OK`, which the check's words would then lead with
         for (name, _) in std::env::vars_os() {
             let n = name.to_string_lossy();
             let one = ["CRATE", "ONLY", "RUST_OWN", "DEFER_FORM_OK"].contains(&&*n);
-            let of = ["BUILDER_", "L7R_RUST_", "L7R_TESTS_", "L7R_GATE_"];
+            let of = ["BUILDER_", "KARO_RUST_", "KARO_TESTS_", "KARO_GATE_"];
             if one || of.iter().any(|p| n.starts_with(p)) {
                 c.env_remove(&name);
             }
@@ -72,11 +72,11 @@ fn briefed_after(w: &World, last: &str) -> String {
     assert_eq!(std::fs::read_to_string(&count).unwrap(), "ran\n");
     // it ends with nothing handed in, and the sweep briefs the next in the tree
     let tree = w.tree.to_string_lossy();
-    let cmd = format!("printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}\\nREPORT to <git common dir>/l7r-reports/900-T01.md\\n'");
+    let cmd = format!("printf 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}\\nREPORT to <git common dir>/karo-reports/900-T01.md\\n'");
     let sent = json!({"move": DISPATCHED, "task": "900 T01", "run": RUN, "pid": 4242, "agent_log": last, "builder": tree, "marker": "run-900-T01", "report": "", "cmd": cmd});
     log::append(&w.common, RUN, moves::MOVE, &sent).unwrap();
     let stub = w.root.join("claude-stand-in");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
+    karo_gate_core::write_executable(&stub, "#!/bin/sh\ncat\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == crate::dispatch::PROGRAM).then(|| program.clone());
     let _ = sweep(

@@ -16,12 +16,12 @@
 // names) is refused while another drafter of that feature runs - the resumed one itself is not counted. The escape is the same token
 // in the message.
 //
-// A PROGRAM'S CYCLE TOO: `make spec-cycle` leaves its ask at `<common>/l7r-spec-cycle/asks/<feature>.json` until its end is said, and while
+// A PROGRAM'S CYCLE TOO: `make spec-cycle` leaves its ask at `<common>/karo-spec-cycle/asks/<feature>.json` until its end is said, and while
 // that file stands the feature's drafter is the program's.
 //
 // IT PASSES: a subagent's dispatch (a spec-cycle's own spec-amend: the payload carries `agent_id`), another agent type, a prompt
 // naming no feature, another feature's agent, a finished one. THE ESCAPE: `SPEC_CYCLE_OK: <why, two words or more>` in the prompt
-// (`l7r_base::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
+// (`karo_base::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
 // once, each transcript's mtime from its entry, and the meta and first line of the few moved within the window; a session's
 // `SendMessage` reads its target's meta, and the rest only where that names a drafter.
 
@@ -35,11 +35,11 @@ use fancy_regex::Regex;
 use serde_json::Value;
 
 use super::re;
-use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
-use l7r_os::log::fire;
-use l7r_os::session::Session;
+use karo_base::escape::{escape_or_refuse, Escape};
+use karo_base::state::field;
+use karo_hooks::protocol::{Answer, Event};
+use karo_os::log::fire;
+use karo_os::session::Session;
 
 // The escape token, in the dispatch's prompt or the resuming message.
 // PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
@@ -65,7 +65,7 @@ static FORMS: LazyLock<[Regex; 4]> = LazyLock::new(|| {
         re(r"\bFEATURE=(\d+)"),
         re(r"\bSPECIFY_FEATURE=(\d+)-"),
         re(r"\b[Ff]eature (\d+)\b"),
-        re(&[r"\b", l7r_records::features::spec_dir::PATTERN, r"(\d+)-"].concat()),
+        re(&[r"\b", karo_records::features::spec_dir::PATTERN, r"(\d+)-"].concat()),
     ]
 });
 
@@ -274,8 +274,8 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 // Whether a cycle that `make spec-cycle` asked for stands on `feature`, in the repository of `cwd`.
 // PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
 fn asked(cwd: &str, feature: &str) -> bool {
-    let ask = format!("l7r-spec-cycle/asks/{feature}.json");
-    l7r_text::layout::common_dir(Path::new(cwd)).is_some_and(|common| common.join(ask).is_file())
+    let ask = format!("karo-spec-cycle/asks/{feature}.json");
+    karo_text::layout::common_dir(Path::new(cwd)).is_some_and(|common| common.join(ask).is_file())
 }
 
 // The refusal of `what` (a dispatch, or a resume where `resume`) on `feature` while `theirs` drafts.

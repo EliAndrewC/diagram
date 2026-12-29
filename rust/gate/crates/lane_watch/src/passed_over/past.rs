@@ -4,9 +4,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
 
-use l7r_records::features::task_file::{self, Listed};
-use l7r_records::features::{lookup, task_view, tasks};
-use l7r_text::names::{key_of, STANDALONE};
+use karo_records::features::task_file::{self, Listed};
+use karo_records::features::{lookup, task_view, tasks};
+use karo_text::names::{key_of, STANDALONE};
 
 // What the history is asked of.
 pub trait Asks {

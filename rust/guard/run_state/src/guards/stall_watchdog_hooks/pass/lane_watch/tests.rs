@@ -6,11 +6,11 @@ use std::time::{Duration, Instant};
 use serde_json::json;
 
 use super::{line, Paths};
-use l7r_lane::lane_wake::watchdog::{record, seen};
-use l7r_lane::{lane_wake::take_unread, lane_wake::WATCHDOG_LOCK};
-use l7r_lane_facts::runner::RUNNER_LOCK;
-use l7r_os::tempdir::TempDir;
-use l7r_text::names::{lane_dir, LANE_LOG};
+use karo_lane::lane_wake::watchdog::{record, seen};
+use karo_lane::{lane_wake::take_unread, lane_wake::WATCHDOG_LOCK};
+use karo_lane_facts::runner::RUNNER_LOCK;
+use karo_os::tempdir::TempDir;
+use karo_text::names::{lane_dir, LANE_LOG};
 
 // 2026-12-22T18:25:00Z.
 const NOW: f64 = 1_797_963_900.0;
@@ -30,10 +30,10 @@ fn world(tag: &str) -> World {
     std::fs::create_dir_all(lane_dir(&common)).unwrap();
     let ran = t.path().join("ran");
     let gate = t.path().join("gate.sh");
-    l7r_os::testkit::write_executable(
+    karo_os::testkit::write_executable(
         &gate,
         &format!(
-            "#!/bin/sh\necho \"$1 $2 $L7R_WATCHDOG_UNATTENDED [$CLAUDE_CODE_SESSION_ID]\" >> {}\n",
+            "#!/bin/sh\necho \"$1 $2 $KARO_WATCHDOG_UNATTENDED [$CLAUDE_CODE_SESSION_ID]\" >> {}\n",
             ran.display()
         ),
     );
@@ -49,7 +49,7 @@ fn world(tag: &str) -> World {
 }
 
 fn hold(common: &Path, name: &str) -> std::fs::File {
-    l7r_os::tool::flock_within(&lane_dir(common).join(name), 5.0)
+    karo_os::tool::flock_within(&lane_dir(common).join(name), 5.0)
         .unwrap()
         .unwrap()
 }
@@ -76,7 +76,7 @@ fn one_down_past_ten_minutes_is_started_and_said_once_and_then_hourly() {
     let watch = hold(&w.common, WATCHDOG_LOCK);
     assert_eq!(line(&w.p, NOW), None);
     assert_eq!(seen(&w.common), (Some(NOW), None));
-    assert!(l7r_os::tool::flock(&watch, "-u"));
+    assert!(karo_os::tool::flock(&watch, "-u"));
     drop(watch);
     assert_eq!(line(&w.p, NOW + 300.0), None);
     assert!(!w.ran.exists());
@@ -113,7 +113,7 @@ fn a_lane_at_rest_is_left_and_a_recorded_stop_is_said_and_not_started_over() {
     let watch = hold(&w.common, WATCHDOG_LOCK);
     assert_eq!(line(&w.p, NOW), None);
     // let go outright: a child another test starts meanwhile holds the file open too, and with it a lock merely dropped
-    assert!(l7r_os::tool::flock(&watch, "-u"));
+    assert!(karo_os::tool::flock(&watch, "-u"));
     assert_eq!(seen(&w.common), (None, None));
     w.p.dry = false;
     let stop = json!({"t": NOW - 2000.0, "event": "stop", "reason": "the GM's stop"});
@@ -152,20 +152,20 @@ fn one_that_cannot_be_started_says_so_and_an_unwritten_line_is_said_again() {
     // a project's, with no launcher of its own: the running build's is started, told the coordinator's tree
     let kept = w.common.join("kept");
     std::fs::create_dir_all(kept.join("scripts/gates")).unwrap();
-    let gate = kept.join("scripts/gates/l7r-gate.sh");
+    let gate = kept.join("scripts/gates/karo-gate.sh");
     let told = w.common.join("told");
     let says = format!(
-        "#!/bin/sh\necho \"$L7R_PROJECT_TREE\" > {0}.new\nmv {0}.new {0}\n",
+        "#!/bin/sh\necho \"$KARO_PROJECT_TREE\" > {0}.new\nmv {0}.new {0}\n",
         told.display()
     );
-    l7r_os::testkit::write_executable(&gate, &says);
-    l7r_text::env::set("L7R_GATE_STARTED", kept.join("l7r-gate"));
+    karo_os::testkit::write_executable(&gate, &says);
+    karo_text::env::set("KARO_GATE_STARTED", kept.join("karo-gate"));
     assert!(super::start(&w.p, &w.common));
     let since = std::time::Instant::now();
     while !told.exists() && since.elapsed() < std::time::Duration::from_secs(30) {
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
-    let tree = l7r_text::layout::Layout::from_common(&w.common).coordinator();
+    let tree = karo_text::layout::Layout::from_common(&w.common).coordinator();
     let said = std::fs::read_to_string(&told).unwrap();
     assert_eq!(said, format!("{}\n", tree.display()));
 }

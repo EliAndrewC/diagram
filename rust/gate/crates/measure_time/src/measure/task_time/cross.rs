@@ -42,7 +42,7 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::names::{key_of, own};
+use karo_text::names::{key_of, own};
 use serde_json::Value;
 
 use super::super::events::{is, or_s, re, ts, Lines, Word};
@@ -56,7 +56,7 @@ static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r#"\sF=["']?([^\s"',]+)"#)
 
 // The builder places when the clone records none: the pool's own constant. A copy of the number
 // here would go wrong when the pool's changes.
-pub const CAP: usize = l7r_lane::builder_auto::BUILDERS;
+pub const CAP: usize = karo_lane::builder_auto::BUILDERS;
 
 // The figure and its sources, in seconds.
 #[derive(Debug, Clone, PartialEq, Default)]
@@ -383,7 +383,7 @@ pub fn measure_at(
 // builders-set`), else [`CAP`].
 #[must_use]
 pub fn cap_of(at: Option<&std::path::Path>) -> usize {
-    l7r_lane::builder_auto::recorded(at, CAP)
+    karo_lane::builder_auto::recorded(at, CAP)
 }
 
 // The report's paragraph under the tasks' side.

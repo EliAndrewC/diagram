@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::questions::CHANGE;
-use l7r_os::tempdir::TempDir;
+use karo_gate_plan::plan::questions::CHANGE;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{blocks, report, spoken, tasks, End, JUDGED, UNCALLED};
@@ -75,7 +75,7 @@ fn world() -> TempDir {
         line("T4", None, 7, None),
         json!({"hour": "x"}).to_string(),
     ];
-    put(root, "git/l7r-events/usage/usage.jsonl", &log.join("\n"));
+    put(root, "git/karo-events/usage/usage.jsonl", &log.join("\n"));
     let who = "spec-fidelity";
     let mut moved = verdict("T1", who, "a", &[]);
     moved["moved_from"] = json!(["529 T9"]);
@@ -101,7 +101,7 @@ fn world() -> TempDir {
         let id = if name == "529-x" { "T4" } else { "S1" };
         let second = json!({id: {"answers_sha256": "a"}});
         let record = json!({"rule_rounds": rows, "second_reads": second}).to_string();
-        put(root, &format!("git/l7r-plan-reviews/{name}.json"), &record);
+        put(root, &format!("git/karo-plan-reviews/{name}.json"), &record);
     }
     let ledger = [
         // one pass of two findings, then another
@@ -137,7 +137,7 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     let dir = world();
     for (at, over) in [("a", true), ("b", false)] {
         let row = json!({"passed_over": over}).to_string();
-        put(dir.path(), &format!("git/l7r-hand-fixes/{at}.json"), &row);
+        put(dir.path(), &format!("git/karo-hand-fixes/{at}.json"), &row);
     }
     let got = report(dir.path(), &dir.path().join("git")).unwrap();
     for want in [

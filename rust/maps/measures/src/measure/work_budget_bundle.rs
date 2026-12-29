@@ -13,7 +13,7 @@
 // - the stage's budget from `rust/gate/crates/trials/work-budget.json`, or from `BUDGET=<file>`, which lets a test case for the agent bring its
 //   own.
 //
-// The bundle is written to `/tmp/l7r-check/work-budget-<mode>-<stage>/`, with a `MANIFEST.md` naming each file. The first line of the
+// The bundle is written to `/tmp/karo-check/work-budget-<mode>-<stage>/`, with a `MANIFEST.md` naming each file. The first line of the
 // agent's reply is its verdict. Save a MODE BUDGET reply beside the derivation as `<stage>.verdict-<N>.txt`, where the next bundle looks
 // for it (`<file name>.verdict-<N>.txt` where the derivation is not named `<stage>.derivation.md`), and write the ledger row of either
 // mode (`make ledger-owed`).
@@ -26,9 +26,9 @@ use std::path::{Path, PathBuf};
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_text::py_text::{is_space, SPACE_CLASS};
-use l7r_text::pyjson::dumps;
+use karo_gate_core::record::args::{parse_with, Spec};
+use karo_text::py_text::{is_space, SPACE_CLASS};
+use karo_text::pyjson::dumps;
 
 mod code;
 mod derivation;
@@ -81,7 +81,7 @@ pub(crate) fn py_re(pattern: &str) -> Regex {
             _ => out.push(c),
         }
     }
-    l7r_text::regex::build(&out).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
+    karo_text::regex::build(&out).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
 }
 
 // Whether `c` is whitespace to Python.
@@ -96,7 +96,7 @@ fn pyast_number(lit: &str) -> bool {
 
 // The file's text, read as Python's text mode reads it: strict UTF-8, every line ending as `\n`.
 pub(crate) fn read(path: &Path) -> R<String> {
-    l7r_gate_core::record::repo::read_text(path)
+    karo_gate_core::record::repo::read_text(path)
 }
 
 // A directory's entries, in the order the system lists them (`os.scandir`'s, which `glob` keeps before any sort).
@@ -305,7 +305,7 @@ fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i
 // Whether `phase` is a stage of the roll's budget table (`stages`), or a form of one (`<stage>.<form>`, as `budget-set` reads it). Where
 // there is no table, no phase is one.
 fn hamlet_stage(root: &Path, phase: &str) -> R<bool> {
-    let path = l7r_text::settings_dir::at(root, TABLE);
+    let path = karo_text::settings_dir::at(root, TABLE);
     if !path.is_file() {
         return Ok(false);
     }
@@ -397,7 +397,7 @@ fn audit_bundle(root: &Path, phase: &str, out: &Path, budget: &str) -> R<(i32, S
         Err(refusal) => return Ok((2, refusal)),
     };
     let counts = stage_rows(&run, phase)?;
-    let table = load(&l7r_text::settings_dir::at(root, TABLE))?;
+    let table = load(&karo_text::settings_dir::at(root, TABLE))?;
     let mut seeds: Vec<PathBuf> = files
         .iter()
         .filter(|p| p.extension().is_some_and(|e| e == "py"))
@@ -534,7 +534,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
     }
 }
 
-// `l7r-maps-measures work-budget-bundle budget|audit PHASE [--derivation F] [--root R] [--out O] [--budget B]`, and `--sources PHASE`.
+// `karo-maps-measures work-budget-bundle budget|audit PHASE [--derivation F] [--root R] [--out O] [--budget B]`, and `--sources PHASE`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let usage = |why: &str| {
@@ -577,9 +577,9 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     }
     let out = PathBuf::from(a.text("--out", ""));
     let out = if out.as_os_str().is_empty() {
-        // `/tmp/l7r-check`; in a test build a directory of the test run's own, so that a test of the default never touches a session's
+        // `/tmp/karo-check`; in a test build a directory of the test run's own, so that a test of the default never touches a session's
         // bundles
-        l7r_gate_core::record::bundle::default_root().join(format!("work-budget-{mode}-{phase}"))
+        karo_gate_core::record::bundle::default_root().join(format!("work-budget-{mode}-{phase}"))
     } else {
         out
     };

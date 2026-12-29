@@ -1,6 +1,6 @@
 // A stop on a stale snapshot, on a bare directory's log, `develop`'s tip given.
 
-use l7r_gate_core::ci::fixtures::no_repo;
+use karo_gate_core::ci::fixtures::no_repo;
 
 use super::*;
 use crate::lines::MODE;

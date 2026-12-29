@@ -1,10 +1,10 @@
 // A quiz run recorded: each agent's token counts, read off its transcript as `make review-cost` reads one
-// (`l7r_records::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
+// (`karo_records::ledger::cost`), and the grades counted by reader - the run's `tokens.tsv` and `summary.md`.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_records::ledger::cost::{cost, read_segments, transcript, Cost};
+use karo_records::ledger::cost::{cost, read_segments, transcript, Cost};
 
 use super::form::{scenarios, Question, GRADES};
 use super::Reader;

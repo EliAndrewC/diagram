@@ -2,7 +2,7 @@
 // writes the wait onto `staging`; this gives it the tasks' files with the wait in them, and is its end: the work kept for the task's next
 // tree, the tree released, the tasks' starts in it ended.
 
-use l7r_gate_core::Reply;
+use karo_gate_core::Reply;
 
 use super::Found;
 use crate::builder_queue::waits_on::{self, Written};
@@ -26,7 +26,7 @@ impl Found {
         let freed = (self.doors.wait)(&self.p, (&self.hold(), since), &env)?;
         let common = &self.p.common;
         let _ended =
-            l7r_records::features::marks::end_in(common, &self.tree, &self.feature, &self.held);
+            karo_records::features::marks::end_in(common, &self.tree, &self.feature, &self.held);
         Ok(freed)
     }
 }

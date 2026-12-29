@@ -6,7 +6,7 @@ use std::path::Path;
 use std::time::Duration;
 
 use crate::snapshot::{second_tree, Second};
-use l7r_gate_core::ci::fixtures::{commit, git};
+use karo_gate_core::ci::fixtures::{commit, git};
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
@@ -63,11 +63,11 @@ fn a_hand_in_mended_while_its_checks_ran_is_not_put_out() {
                     commit(&lane, MEND, "fn mend() {}\n");
                     let tip = git(&lane, &["rev-parse", "HEAD"]);
                     git(&w.root, &["update-ref", STAGING, &tip]);
-                    let at = l7r_event_log::guards::event_log_hooks::now_stamp(
+                    let at = karo_event_log::guards::event_log_hooks::now_stamp(
                         std::time::SystemTime::now(),
                     );
                     let row = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at, "clone": tree, "crates": [DIR]});
-                    let events = w.common.join("l7r-events");
+                    let events = w.common.join("karo-events");
                     std::fs::create_dir_all(&events).unwrap();
                     std::fs::write(events.join("_unassigned.jsonl"), format!("{row}\n")).unwrap();
                 }
@@ -81,7 +81,7 @@ fn a_hand_in_mended_while_its_checks_ran_is_not_put_out() {
     let asked = crate::log::read(&w.common);
     let asked: Vec<_> = asked.iter().filter(|l| l["event"] == "recheck").collect();
     assert_eq!((asked.len(), &asked[0]["beside"]), (1, &json!(true)));
-    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert!(karo_queue::builder_queue::repairs::open(&w.common).is_empty());
     promote();
     for f in [WORK, MEND] {
         git(&w.root, &["cat-file", "-e", &format!("{DEVELOP}:{f}")]);

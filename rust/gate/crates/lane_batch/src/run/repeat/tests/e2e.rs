@@ -1,7 +1,7 @@
 // Checks that [`content`] reads HEAD's tree from git, which no value can stand in for. What is made of that reading is tested on
 // values, in `repeat/tests.rs`.
 
-use l7r_gate_core::ci::fixtures::{git, repo, scratch};
+use karo_gate_core::ci::fixtures::{git, repo, scratch};
 
 use super::super::content;
 

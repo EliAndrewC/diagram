@@ -33,7 +33,7 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
                 named.extend(each);
             }
             // the lane's lint fix (`lint/fix.rs`), and the lint that may run its passes side by side in one wide slot (`lint/wide.rs`,
-            // where `L7R_LINT_WIDE` asks for a width): a lint's alone
+            // where `KARO_LINT_WIDE` asks for a width): a lint's alone
             "--fix" | lint::wide::FLAG if cmd == "lint" => {}
             // a filtered run is a `test` run's alone (`only.rs`): the other commands keep a result for the whole crate, and a filtered
             // run's would be read as that

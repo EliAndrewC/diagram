@@ -1,4 +1,4 @@
-// `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
+// `karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
 // --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..." | --of IDENT | --of-whole IDENT] [ROOT]`: the process decisions'
 // idents, their directories and every citation of them.
 //
@@ -171,7 +171,7 @@ pub const WRITTEN: &str = "check-process-idents: written: ";
 // A base git cannot read, or a `refs.json` that could not be written.
 pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     // the untracked files read once for every reader below: each has read before the first list is written
-    l7r_base::untracked::held(|| refresh_changed(root, base, &changed_since(root, base)?))
+    karo_base::untracked::held(|| refresh_changed(root, base, &changed_since(root, base)?))
 }
 
 // [`refresh_since`] for a caller that has asked `change`, [`changed_since`]'s answer, already.
@@ -187,7 +187,7 @@ pub fn refresh_changed(root: &Path, base: &str, change: &Change) -> Result<Vec<S
 // # Errors
 // A base git cannot read.
 pub fn refs_reached(root: &Path, base: &str) -> Result<bool, String> {
-    l7r_base::untracked::held(|| {
+    karo_base::untracked::held(|| {
         let (changed, placed) = changed_since(root, base)?;
         Ok(refs::reached(root, &changed, &placed))
     })
@@ -201,10 +201,10 @@ pub type Change = (Vec<String>, Vec<String>);
 // # Errors
 // A base git cannot read.
 pub fn changed_since(root: &Path, base: &str) -> Result<Change, String> {
-    let since = l7r_base::untracked::since(root, base);
+    let since = karo_base::untracked::since(root, base);
     let sides: Vec<&str> = since.iter().map(String::as_str).collect();
     let (mut changed, mut placed) = changed_between(root, &sides)?;
-    let new = l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?;
+    let new = karo_base::untracked::files(root).ok_or("git could not list the untracked files")?;
     // a diff against a tree read whole names the new files itself
     if since.len() == 1 {
         changed.extend(new.iter().cloned());
@@ -235,7 +235,7 @@ pub fn changed_between(root: &Path, commits: &[&str]) -> Result<Change, String> 
 fn git_said(root: &Path, args: &[&str]) -> Result<String, String> {
     #[cfg(test)]
     asked("diff");
-    let out = l7r_os::spawn::output(Command::new("git").current_dir(root).args(args))
+    let out = karo_os::spawn::output(Command::new("git").current_dir(root).args(args))
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);
@@ -249,7 +249,7 @@ fn git_said(root: &Path, args: &[&str]) -> Result<String, String> {
 // coordinator's older build would put back what the work takes out of them, and no check would refuse it. The whole tree is read for
 // it, since the base's lists were written by the rule the work replaces.
 fn refreshed_since(root: &Path, base: &str) -> Outcome {
-    let written = l7r_base::untracked::held(|| refresh_work(root, &changed_since(root, base)?.0));
+    let written = karo_base::untracked::held(|| refresh_work(root, &changed_since(root, base)?.0));
     match written {
         Ok(written) => Outcome::out(
             written
@@ -435,7 +435,7 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
 // The command a problem gives as its fix names no file of the work: an edit of the launcher was laid every stale row of the baseline.
 #[must_use]
 pub fn named(problem: &str, delta: &[String]) -> bool {
-    let problem = &problem.replace("scripts/gates/l7r-gate.sh check ", "check ");
+    let problem = &problem.replace("scripts/gates/karo-gate.sh check ", "check ");
     // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
     // a further extension is (`rust/a.rs.bak`)
     let whole = |word: &str, part: fn(char) -> bool| {
@@ -493,7 +493,7 @@ fn delta(root: &Path) -> Outcome {
     let base = super::delta_base(root);
     match changed_since(root, &base) {
         Ok((changed, placed)) => {
-            l7r_gate_core::delta_base::with(&base, || delta_of(root, &base, &changed, &placed))
+            karo_gate_core::delta_base::with(&base, || delta_of(root, &base, &changed, &placed))
         }
         Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
     }
@@ -515,16 +515,16 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
     let alone = specs_alone::judged(root, changed, placed);
     let moves = LazyLock::new(|| refs::moves(root, base, changed, placed));
     let verdict = alone.unwrap_or_else(|| {
-        let today = l7r_gate_core::record::bundle::today();
+        let today = karo_gate_core::record::bundle::today();
         judge_for(root, &today, None, Reach::Change(changed, &moves))
     });
     let exits = exits::changed(root, base, changed);
     let bare = exits::bare(root, &exits);
     // the test files of the change and of its code, and each directory above one, which an entry of `untested_by_design` may name
-    let mut tests = l7r_gate_comments::test_files::of(root, changed);
+    let mut tests = karo_gate_comments::test_files::of(root, changed);
     let gone = changed
         .iter()
-        .filter(|f| l7r_gate_comments::test_files::may_be(f));
+        .filter(|f| karo_gate_comments::test_files::may_be(f));
     let above: BTreeSet<String> = tests.iter().chain(gone).flat_map(|f| above(f)).collect();
     tests.extend(above);
     let stated = format::rule("tested_behaviors_stated");
@@ -630,9 +630,9 @@ pub fn cli(args: &[String]) -> Outcome {
         }
     }
     if args.first().is_some_and(|a| a == "--rule-history") {
-        let said = l7r_gate_plan::plan::rule_history::cli(&args[1..]);
+        let said = karo_gate_plan::plan::rule_history::cli(&args[1..]);
         return said.map_or_else(
-            || Outcome::usage(l7r_gate_plan::plan::rule_history::USAGE),
+            || Outcome::usage(karo_gate_plan::plan::rule_history::USAGE),
             Outcome::out,
         );
     }
@@ -667,7 +667,7 @@ fn parsed(args: &[String]) -> Result<(Option<&str>, Option<&str>, PathBuf), Outc
         || (named && cited.is_none())
     {
         return Err(Outcome::usage(
-            "usage: l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\" | --of IDENT | --of-whole IDENT] [ROOT]\n",
+            "usage: karo-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule \"IDENT[.rule] ...\" | --of IDENT | --of-whole IDENT] [ROOT]\n",
         ));
     }
     let root = PathBuf::from(rest.first().map_or(".", String::as_str));
@@ -684,7 +684,7 @@ fn named_mode(mode: Option<&str>, root: &Path, name: &str) -> Outcome {
         Some("--rule") => expand::run(root, name),
         // they write nothing, so all their asks for the untracked files can share one scan
         Some(m @ ("--of" | "--of-whole")) => {
-            l7r_base::untracked::held(|| of_ident::run(root, name, m == "--of-whole"))
+            karo_base::untracked::held(|| of_ident::run(root, name, m == "--of-whole"))
         }
         _ => rewrite::run(root, name),
     }
@@ -700,7 +700,7 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
         "--cite-all" => rewrite::run_all(root),
         "--view" => Outcome::out(view::print(root)),
         // it writes nothing, so all its asks for the untracked files can share one scan
-        "--delta" => l7r_base::untracked::held(|| delta(root)),
+        "--delta" => karo_base::untracked::held(|| delta(root)),
         _ => return None,
     })
 }
@@ -708,13 +708,13 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
 // The check itself: what is owed and never due said, each problem refused; `owed_flag` runs the figure triggers' targets too.
 fn judged(root: &Path, owed_flag: bool) -> Outcome {
     let figure = |target: &str| run_target(root, target);
-    let today = l7r_gate_core::record::bundle::today();
+    let today = karo_gate_core::record::bundle::today();
     // one scan of the untracked files, but where a figure trigger's make target may write one
     let verdict = if owed_flag {
         judge(root, &today, Some(&figure))
     } else {
-        l7r_base::untracked::held(|| {
-            l7r_gate_core::delta_base::named(root)
+        karo_base::untracked::held(|| {
+            karo_gate_core::delta_base::named(root)
                 .and_then(|base| changed_since(root, &base).ok())
                 .and_then(|(changed, placed)| specs_alone::judged(root, &changed, &placed))
                 .unwrap_or_else(|| judge(root, &today, None))

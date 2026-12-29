@@ -2,10 +2,10 @@
 // tree is taken, refusing a scope past one decision's directory, and carries the procedure in place of the default's opening steps
 // (its plan section, `make decide` and plan review); a default task's block holds nothing of it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use karo_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use super::{env, past, pool_of, real_length, run, words, world, HAND_IN};
 
@@ -35,15 +35,15 @@ fn filed(root: &Path) {
     task_files(&root.join("specs/open/features/9001-x"), TASKS);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the conversion filed"]);
-    l7r_gate_task_tree::world::develops(root);
+    karo_gate_task_tree::world::develops(root);
 }
 
-fn refused(r: &l7r_gate_core::Reply, task: &str, why: &str) {
+fn refused(r: &karo_gate_core::Reply, task: &str, why: &str) {
     assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
     let head = format!("builder-brief: refused - 9001 {task}'s opening check (procedure process-decision-conversion): {why}. ");
     assert!(r.stderr.starts_with(&head), "{}", r.stderr);
     let first = r.stderr.lines().next().unwrap();
-    assert!(l7r_lane_facts::builder_brief::stands(first), "{first}");
+    assert!(karo_lane_facts::builder_brief::stands(first), "{first}");
     assert!(
         r.stderr
             .contains("so it runs the default: re-file it without the tag"),
@@ -156,7 +156,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     // each is one no time clears, told by its first line
     for r in [&mixed, &half] {
         let first = r.stderr.lines().next().unwrap();
-        assert!(l7r_lane_facts::builder_brief::stands(first), "{first}");
+        assert!(karo_lane_facts::builder_brief::stands(first), "{first}");
     }
     // a procedure file missing one of its three parts is refused by the shared reader, naming its headings
     put(
@@ -226,12 +226,12 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
     filed(&root);
     put(
         &super::common_of(&root),
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         "{\"repair\": \"r5\", \"feature\": \"9001-x\", \"tasks\": [\"T20\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r6\", \"feature\": \"9001-x\", \"tasks\": [\"T23\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n{\"repair\": \"r7\", \"feature\": \"9001-x\", \"tasks\": [\"T24\"], \"kind\": \"integrate\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n",
     );
     put(
         &super::common_of(&root),
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r5\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r6\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{}\", \"repair\": \"r7\"}}\n", "1".repeat(40), "2".repeat(40), "3".repeat(40)),
     );
     let ask = |t: &str, r: &str| {
@@ -285,17 +285,17 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
         &root,
         &["commit-tree", &tree_of, "-p", "HEAD", "-m", "as carried"],
     );
-    let at = "refs/l7r/batch/9001-1";
+    let at = "refs/karo/batch/9001-1";
     git(&root, &["update-ref", at, &base]);
     let common = super::common_of(&root);
     put(
         &common,
-        "l7r-lane/repairs.jsonl",
+        "karo-lane/repairs.jsonl",
         "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T20\", \"9001:T25\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [\"rust/x lint\"], \"attempt\": \"/l/9001-1-1.log\"}\n",
     );
     put(
         &common,
-        "l7r-lane/lane.jsonl",
+        "karo-lane/lane.jsonl",
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\"]}}\n"),
     );
     let tasks = "9001:T20,9001:T25";
@@ -329,7 +329,7 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     drop(dir);
 }
 
-// The brief reads the tag and the file by `l7r_records::procedure`, the one reader `make task-add` and `make quick` read them by,
+// The brief reads the tag and the file by `karo_records::procedure`, the one reader `make task-add` and `make quick` read them by,
 // so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file `make quick` refuses
 // (here, no `replaces:` line) are refused at the brief, before any tree is taken, and never run as the default.
 // Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
@@ -380,52 +380,52 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     converted(&root);
     let common = super::common_of(&root);
     let ask = || past(&words(&["T20", "9001", "fix"]), &root, &e, "");
-    let held = |r: &l7r_gate_core::Reply| {
+    let held = |r: &karo_gate_core::Reply| {
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
-        assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/l7r-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
+        assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/karo-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
     };
     // no bundle at all
     held(&ask());
     // a bundle with no verdict, a verdict with a finding, and a passing verdict on another ident are no pass
     put(
         &common,
-        "l7r-process-format/20261215T100000Z/NO_POLLING.md",
+        "karo-process-format/20261215T100000Z/NO_POLLING.md",
         "BUNDLE: x\n",
     );
     held(&ask());
     put(
         &common,
-        "l7r-process-format/20261215T100000Z/NO_POLLING-verdict.md",
+        "karo-process-format/20261215T100000Z/NO_POLLING-verdict.md",
         "BUNDLE: x\nprocess-format: NO_POLLING - 1 finding(s)\nhistory_sourced: BROKEN\n",
     );
     held(&ask());
     put(
         &common,
-        "l7r-process-format/20261215T100000Z/NO_POLLING-verdict.md",
+        "karo-process-format/20261215T100000Z/NO_POLLING-verdict.md",
         "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\nhistory_sourced: BROKEN\n",
     );
     held(&ask());
     put(
         &common,
-        "l7r-process-format/20261215T110000Z/OTHER.md",
+        "karo-process-format/20261215T110000Z/OTHER.md",
         "BUNDLE: x\n",
     );
     put(
         &common,
-        "l7r-process-format/20261215T110000Z/OTHER-verdict.md",
+        "karo-process-format/20261215T110000Z/OTHER-verdict.md",
         "BUNDLE: x\nprocess-format: OTHER - 0 finding(s)\n",
     );
     held(&ask());
     // a passing verdict beside no bundle of the ident is none
     put(
         &common,
-        "l7r-process-format/20261215T110000Z/NO_POLLING-verdict.md",
+        "karo-process-format/20261215T110000Z/NO_POLLING-verdict.md",
         "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\n",
     );
     held(&ask());
     assert!(pool_of(&root).is_empty());
     // a later brief of the same task (a fix round, its source notes written) is not held to it
-    put(&common, "l7r-handoffs/9001-T20-sources.md", "- a source\n");
+    put(&common, "karo-handoffs/9001-T20-sources.md", "- a source\n");
     let later = ask();
     assert_eq!(later.code, 0, "{}", later.stderr);
     drop(dir);
@@ -448,12 +448,12 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
         let common = super::common_of(&root);
         put(
             &common,
-            &format!("l7r-process-format/{at}/NO_POLLING.md"),
+            &format!("karo-process-format/{at}/NO_POLLING.md"),
             "BUNDLE: x\n",
         );
         put(
             &common,
-            &format!("l7r-process-format/{at}/NO_POLLING-verdict.md"),
+            &format!("karo-process-format/{at}/NO_POLLING-verdict.md"),
             verdict,
         );
         let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
@@ -468,12 +468,12 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     }
 }
 
-// The close-out cycle saves each process-format run's verdict under `l7r-close-out/`, not beside the bundle, so the format-first
+// The close-out cycle saves each process-format run's verdict under `karo-close-out/`, not beside the bundle, so the format-first
 // check must find a passing one there. A passing reply there for the ident passes; one counting a finding, one ruling a rule
 // BROKEN, one on another ident, and a round arbiter's ruling (saved there naming no ident) are no pass.
 // Asserts DECISION_FILES_HELD_TO_FORMAT.format_before_citations.
 #[test]
-fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check() {
+fn a_passing_close_out_verdict_under_karo_close_out_passes_the_format_first_check() {
     let (dir, root) = world("brief-procedure-format-close-out");
     let mut e = env(&dir);
     e.sched = "the fixture's own order".to_owned();
@@ -482,7 +482,7 @@ fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check
     converted(&root);
     let common = super::common_of(&root);
     let ask = || past(&words(&["T20", "9001", "fix"]), &root, &e, "");
-    let held = |r: &l7r_gate_core::Reply| {
+    let held = |r: &karo_gate_core::Reply| {
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
         assert!(
             r.stderr.contains("no process-format run on it has passed"),
@@ -509,13 +509,13 @@ fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check
             "{\"ruling\": \"accept\", \"why\": \"old text\"}\n",
         ),
     ] {
-        put(&common, &format!("l7r-close-out/{file}"), text);
+        put(&common, &format!("karo-close-out/{file}"), text);
         held(&ask());
     }
     assert!(pool_of(&root).is_empty());
     put(
         &common,
-        "l7r-close-out/485-T39-format3.md",
+        "karo-close-out/485-T39-format3.md",
         "BUNDLE: x\nprocess-format: NO_POLLING - 0 finding(s)\nhistory_sourced: HOLDS\n",
     );
     let said = ask();
@@ -548,18 +548,18 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
         let body = format!("BUNDLE: x\n\n### {why}\n\n````text\n{text}\n````\n");
         put(
             &common,
-            &format!("l7r-process-format/{run}/NO_POLLING.md"),
+            &format!("karo-process-format/{run}/NO_POLLING.md"),
             &body,
         );
     };
     let verdict = |run: &str, words: &str| {
-        let bundle = common.join(format!("l7r-process-format/{run}/NO_POLLING.md"));
+        let bundle = common.join(format!("karo-process-format/{run}/NO_POLLING.md"));
         format!("BUNDLE: {}\nprocess-format: NO_POLLING - 1 finding(s)\nterse_card: HOLDS\ndecisions_weighed: BROKEN\nAT: {why}, line 2\nWORDS: \"{words}\"\nWHY: w\nFIX: f\n", bundle.display())
     };
     let beside = |run: &str, text: &str| {
         put(
             &common,
-            &format!("l7r-process-format/{run}/NO_POLLING-verdict.md"),
+            &format!("karo-process-format/{run}/NO_POLLING-verdict.md"),
             text,
         );
     };
@@ -603,12 +603,12 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     beside(third, &verdict(third, "A fix wrote this."));
     beside("20990104T000000Z", &verdict("20990104T000000Z", "# why"));
     held("a newer bundle judged");
-    std::fs::remove_dir_all(common.join("l7r-process-format/20990104T000000Z")).unwrap();
+    std::fs::remove_dir_all(common.join("karo-process-format/20990104T000000Z")).unwrap();
     // a run directory whose name is no UTC time dates no fix
     bundled("by-hand", "# why\nA fix wrote this.");
     beside("by-hand", &verdict("by-hand", "Another fix."));
     held("a run with no time");
-    std::fs::remove_dir_all(common.join("l7r-process-format/by-hand")).unwrap();
+    std::fs::remove_dir_all(common.join("karo-process-format/by-hand")).unwrap();
     // a bundle with no verdict is a run only where a session's agent was sent on it
     let later = "20990105T000000Z";
     bundled(later, "# why");
@@ -618,7 +618,7 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
         "agent-1.meta.json",
         "{\"agentType\": \"process-format\"}",
     );
-    let path = format!("l7r-process-format/{later}/NO_POLLING.md");
+    let path = format!("karo-process-format/{later}/NO_POLLING.md");
     let first_line = serde_json::json!({"message": {"content": format!("judge {path}")}});
     put(&agent, "agent-1.jsonl", &format!("{first_line}\n"));
     // written after its bundle, as an agent's file is: one older than every unjudged bundle is passed over unopened
@@ -632,12 +632,12 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     std::fs::remove_dir_all(&agent).unwrap();
     assert!(pool_of(&root).is_empty());
     // the close-out's copy passes as the one beside the bundle does
-    let saved = common.join(format!("l7r-process-format/{third}/NO_POLLING-verdict.md"));
+    let saved = common.join(format!("karo-process-format/{third}/NO_POLLING-verdict.md"));
     std::fs::remove_file(&saved).unwrap();
     held("its verdict saved nowhere");
     put(
         &common,
-        "l7r-close-out/485-T39-format3.md",
+        "karo-close-out/485-T39-format3.md",
         &verdict(third, "A fix wrote this."),
     );
     let closed = ask();
@@ -721,7 +721,7 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     e.sched = "the fixture's own order".to_owned();
     e.cap = 2;
     filed(&root);
-    let own = |t: &str| l7r_records::procedure::close_out::title("9001", t, "NO_POLLING");
+    let own = |t: &str| karo_records::procedure::close_out::title("9001", t, "NO_POLLING");
     let tasks = format!(
         "{TASKS}- [ ] T40 {}\n- [ ] T41 {}\n- [ ] T42 [procedure: close-out] close `NO_POLLING` out\n- [ ] T43 {}\n",
         own("T20"),
@@ -732,9 +732,9 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     put(&root, "docs/process/procedures/close-out.md", CONVERSION);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the close-outs filed"]);
-    l7r_gate_task_tree::world::develops(&root);
-    let common = l7r_text::layout::common_dir(&root).unwrap();
-    let log = common.join(l7r_text::names::POOL_LOG);
+    karo_gate_task_tree::world::develops(&root);
+    let common = karo_text::layout::common_dir(&root).unwrap();
+    let log = common.join(karo_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&log).unwrap_or_default();
     let brief = "{\"utc\":\"2026-12-22T05:00:00Z\",\"event\":\"brief\",\"detail\":\"9001 T20\"}\n";
     std::fs::write(&log, was + brief).unwrap();
@@ -790,7 +790,7 @@ fn a_close_out_the_take_would_not_find_is_refused_at_its_brief() {
     e.sched = "the fixture's own order".to_owned();
     e.cap = 2;
     filed(&root);
-    let own = l7r_records::procedure::close_out::title("9001", "T20", "NO_POLLING");
+    let own = karo_records::procedure::close_out::title("9001", "T20", "NO_POLLING");
     let next = root.join("specs/open/features/9002-y");
     std::fs::create_dir_all(&next).unwrap();
     task_files(&next, format!("- [ ] T39 {own}\n"));
@@ -799,7 +799,7 @@ fn a_close_out_the_take_would_not_find_is_refused_at_its_brief() {
     let commit = |what: &str| {
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", what]);
-        l7r_gate_task_tree::world::develops(&root);
+        karo_gate_task_tree::world::develops(&root);
     };
     commit("the close-out filed in the successor");
     let ask = || past(&words(&["T39", "9002", "fix"]), &root, &e, "");

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::super::{running, still_running};
 use super::{append, notice, world, FINISHED, WAITING};
-use l7r_base::transcript::grown::forget;
+use karo_base::transcript::grown::forget;
 
 // The kept reading is read back by a new process as it was folded - each id's word, launched, interim or ended, with its time or
 // none - by both of its askers. A kept file with a word that is never written there is folded afresh. A transcript with no
@@ -30,7 +30,7 @@ fn a_kept_reading_is_read_back_as_it_was_folded() {
     let first = asked(&tr);
     let live = std::collections::HashSet::from(["a1".to_owned()]);
     assert_eq!(first, ([true, false, false], live));
-    let kept = tr.with_extension("").join("l7r-kept-last-words");
+    let kept = tr.with_extension("").join("karo-kept-last-words");
     let text = std::fs::read_to_string(&kept).unwrap();
     for word in [
         "\na1 L 2026-12-10T10:00:00Z\n",
@@ -67,7 +67,7 @@ fn the_stall_reading_keeps_the_session_s_reading() {
     let bound = std::time::Duration::from_secs(600);
     let found = super::super::stalls::stalled(&tr, &c, &none, bound);
     assert!(found.stalls.is_empty() && found.working.is_empty());
-    let kept = tr.with_extension("").join("l7r-kept-last-words");
+    let kept = tr.with_extension("").join("karo-kept-last-words");
     assert!(std::fs::read_to_string(&kept)
         .unwrap()
         .contains("\na1 L -\n"));
@@ -81,7 +81,7 @@ fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
     use super::super::stalls::{in_progress, Reads};
     let (_dir, c, _tr) = world("kept-progress", "no");
     std::fs::create_dir_all(c.join("specs/open/features/999-y")).unwrap();
-    l7r_os::testkit::tasks::put(&c.join("specs/open/features/999-y"), "- [ ] T01 other\n");
+    karo_os::testkit::tasks::put(&c.join("specs/open/features/999-y"), "- [ ] T01 other\n");
     let ids = ["T02".to_owned()];
     let mut reads = Reads::default();
     assert!(in_progress(&c, "385", &ids, &mut reads));
@@ -103,7 +103,7 @@ fn a_builder_named_by_a_moved_task_is_read_where_the_task_stands_now() {
     use super::super::stalls::{in_progress, Reads};
     let (_dir, c, _tr) = world("kept-moved", "no");
     std::fs::write(
-        c.join(l7r_records::features::moved::MAP),
+        c.join(karo_records::features::moved::MAP),
         "300 T9\t385 T02\t2026-12-17\n",
     )
     .unwrap();
@@ -132,7 +132,7 @@ fn a_builder_of_a_standalone_task_is_read_in_the_standalone_tasks_home() {
     let text = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), text).unwrap();
     std::fs::write(
-        c.join(l7r_records::features::moved::MAP),
+        c.join(karo_records::features::moved::MAP),
         "300 T9\tS7\t2026-12-25\n",
     )
     .unwrap();

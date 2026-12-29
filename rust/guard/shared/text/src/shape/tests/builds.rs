@@ -7,7 +7,7 @@ use std::process::Command;
 use super::super::{executing_backticks, strip_heredocs, strip_quotes};
 
 // The variable naming the command a child run strips.
-const CHILD: &str = "L7R_SHAPE_BUILDS_OF";
+const CHILD: &str = "KARO_SHAPE_BUILDS_OF";
 
 // Each command and the patterns it builds, stripped as `no_poll_hooks` and `make_only_hooks` strip a command
 // (`strip_quotes(&strip_heredocs(cmd))`) and as `shell_check_hooks` reads its backticks (`executing_backticks(cmd, false)`): none

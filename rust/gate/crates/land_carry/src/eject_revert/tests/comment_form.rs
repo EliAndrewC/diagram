@@ -2,7 +2,7 @@
 // change stops on each file whose doc lines the sweep rewrote beside the change's own. The sweep's commit reaches thousands of files,
 // so its revert can never be stacked. Such a stop is merged with every side in the one form, and the revert goes on.
 
-use l7r_gate_core::ci::fixtures::git;
+use karo_gate_core::ci::fixtures::git;
 
 use super::super::{eject, one, Ejected};
 use super::{events, World, NOW};

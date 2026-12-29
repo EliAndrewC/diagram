@@ -1,6 +1,6 @@
 // Which verb answers a command line.
 
-use l7r_gate_core::ci::fixtures::put;
+use karo_gate_core::ci::fixtures::put;
 
 use crate::tests::{held_repo, root_of};
 use crate::{answer, dispatch};
@@ -17,7 +17,7 @@ fn each_listed_verb_has_its_arm_and_any_other_the_usage() {
     };
     let usage = said(&["tasks"], "");
     assert_eq!(usage.code, 2);
-    assert!(usage.stderr.starts_with("usage: l7r-maps-tasks tasks "));
+    assert!(usage.stderr.starts_with("usage: karo-maps-tasks tasks "));
     for verb in ["may-start", "started", "unstarted", "all-wait", "briefed"] {
         let r = said(
             &["tasks", verb],

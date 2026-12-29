@@ -168,7 +168,7 @@ fn a_format_fix_that_makes_a_claim_drift_leaves_the_text_its_fix_round() {
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.same_text_read_at_once.
 #[test]
 fn the_figures_are_written_beside_a_held_tree_s_record_alone() {
-    let own = json!({"tree": "/diagram/.worktrees/light1", "as": "T140"});
+    let own = json!({"tree": "/karo/.worktrees/light1", "as": "T140"});
     let (result, calls) = scene_run(&own, "", &json!({"format": [0]}));
     assert!(result.contains(": recorded"), "{result}");
     let ran = beside(&calls, "runner figures");

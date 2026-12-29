@@ -5,7 +5,7 @@ Paths are under `src/`.
 
 | file | look here when |
 |---|---|
-| `stamp.rs` | `l7r-gate stamp`: an area's green stamp and the files its key covers |
+| `stamp.rs` | `karo-gate stamp`: an area's green stamp and the files its key covers |
 | `delta.rs` | what this tree changed since main, and whether any of it is engine code (`is_engine`) |
 | `state.rs` | the last verification, `verification-state.json` of the tree's git directory |
 | `checks.rs` | which check a change starts |

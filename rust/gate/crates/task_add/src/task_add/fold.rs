@@ -10,8 +10,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_queue::builder_queue::policy::held::{named_in, Crates};
-use l7r_queue::builder_queue::{overlap, Entry};
+use karo_queue::builder_queue::policy::held::{named_in, Crates};
+use karo_queue::builder_queue::{overlap, Entry};
 
 use crate::tick::Env;
 use crate::Reply;
@@ -62,7 +62,7 @@ fn open_boxes(tasks: &str) -> Vec<(String, String)> {
 
 // Each open task of the feature at `d` but `tid` that a path of `mine` lies under or holds: its id and the path shared.
 fn sharing(d: &Path, tid: &str, mine: &Entry, crates: &Crates) -> Vec<(String, String)> {
-    let tasks = l7r_records::features::tasks::open_text(d).unwrap_or_default();
+    let tasks = karo_records::features::tasks::open_text(d).unwrap_or_default();
     open_boxes(&tasks)
         .into_iter()
         .filter(|(id, _)| id != tid)

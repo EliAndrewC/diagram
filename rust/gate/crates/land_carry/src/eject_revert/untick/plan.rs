@@ -7,8 +7,8 @@
 
 use std::path::Path;
 
-use l7r_os::plan_text::{leading_tasks, section_places};
-use l7r_records::features::archive::{self, plan_parts};
+use karo_os::plan_text::{leading_tasks, section_places};
+use karo_records::features::archive::{self, plan_parts};
 
 use super::{put, show};
 
@@ -51,7 +51,7 @@ fn open_at(tree: &Path, rev: &str, dir: &str, id: &str) -> bool {
 // Moves `id`'s plan sections of the spec directory `name` from the archive back to the open plan of the tree, where its tick `k`
 // archived them. Returns whether any moved.
 pub fn back(tree: &Path, name: &str, k: &str, id: &str) -> Result<bool, String> {
-    let dir = format!("{}/", l7r_gate_core::spec_dir::rel(tree, name));
+    let dir = format!("{}/", karo_gate_core::spec_dir::rel(tree, name));
     let d = tree.join(&dir);
     if !d.join(plan_parts::PLAN).is_file()
         || !open_at(tree, &format!("{k}^1"), &dir, id)

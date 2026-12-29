@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_review_worlds::{dir, put};
+use karo_gate_core::ci::fixtures::git;
+use karo_gate_review_worlds::{dir, put};
 
 use super::{cli, promoted, render, stale, write, Promoted, SyncTable, HEAD, RULE, SYNC};
 
@@ -65,7 +65,7 @@ fn render_replaces_the_generated_part_and_keeps_the_agents_own_text() {
 }
 
 // A scratch clone holding one agent file `c.md` that carries `dev/g.md`.
-fn scratch(name: &str) -> l7r_os::tempdir::Held<PathBuf> {
+fn scratch(name: &str) -> karo_os::tempdir::Held<PathBuf> {
     let d = dir(name);
     put(&d, "dev/g.md", "the rule\n");
     put(&d, ".claude/agents/c.md", "contract\n");
@@ -123,8 +123,9 @@ fn a_file_unread_or_unwritten_is_the_pythons_raise() {
         (
             got.code,
             got.stdout.is_empty(),
-            got.stderr
-                .starts_with("Traceback (most recent call last):\n  l7r-gate reviews agent-sync\n"),
+            got.stderr.starts_with(
+                "Traceback (most recent call last):\n  karo-gate reviews agent-sync\n",
+            ),
         )
     };
     let d = scratch("agent-sync-raise");
@@ -156,7 +157,7 @@ fn a_file_unread_or_unwritten_is_the_pythons_raise() {
 fn a_bad_command_line_is_argparses_exit_two() {
     let got = cli(&args(&["extra"]), Path::new("."), ONE);
     assert_eq!((got.code, got.stdout.as_str()), (2, ""));
-    assert!(got.stderr.contains("usage: l7r-gate reviews agent-sync"));
+    assert!(got.stderr.contains("usage: karo-gate reviews agent-sync"));
 }
 
 // Would catch: copies written by a rule the snapshot replaces or `develop` does not hold, a page taken away read as an empty one, and an

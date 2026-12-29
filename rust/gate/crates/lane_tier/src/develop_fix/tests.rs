@@ -5,10 +5,10 @@
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, held, put};
-use l7r_gate_core::Reply;
-use l7r_gate_land_base::branches::{DEVELOP, STAGING};
-use l7r_gate_land_base::testkit::held::rival;
+use karo_gate_core::ci::fixtures::{git, held, put};
+use karo_gate_core::Reply;
+use karo_gate_land_base::branches::{DEVELOP, STAGING};
+use karo_gate_land_base::testkit::held::rival;
 use serde_json::json;
 
 use super::{develop_fix, Ask, Fix, EVENT, TRIES};
@@ -18,7 +18,7 @@ use crate::tier::{line, lines};
 const CRATE: &str = "rust/gate/crates/core";
 
 struct World {
-    _dir: l7r_os::tempdir::TempDir,
+    _dir: karo_os::tempdir::TempDir,
     root: PathBuf,
     common: PathBuf,
     // The change that waits on `staging`, and the fix after it.
@@ -41,7 +41,7 @@ fn on(root: &Path, at: &str, files: &[(&str, &str)], subject: &str) -> String {
 
 impl World {
     fn new(tag: &str) -> Self {
-        let dir = l7r_os::tempdir::TempDir::new(tag);
+        let dir = karo_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
         held(&root, &["-b", "main"]);
@@ -169,7 +169,7 @@ impl World {
 }
 
 fn afresh() -> String {
-    format!("rust-test CRATE={CRATE} L7R_RUST_FRESH=1")
+    format!("rust-test CRATE={CRATE} KARO_RUST_FRESH=1")
 }
 
 // Asserts EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it.
@@ -360,7 +360,7 @@ fn a_check_another_run_s_lock_refused_is_asked_again_and_the_fix_goes_on() {
         let attempt = std::fs::read_dir(&dir).unwrap().next().unwrap().unwrap();
         let said = format!(
             "{}held, or stop it (`kill {pid}`)\n",
-            l7r_gate_rustc_base::RUN_REFUSED
+            karo_gate_rustc_base::RUN_REFUSED
         );
         std::fs::write(attempt.path(), said).unwrap();
         2
@@ -492,13 +492,13 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
     );
     rival(DEVELOP, [&filed, &other], usize::MAX);
     let (r, _) = w.run(&w.ask());
-    l7r_os::spawn::answering(None);
+    karo_os::spawn::answering(None);
     w.refused(&r, 1, "was lost 3 times running");
     // none ran, so none is started; the one swap lost is made again
     git(&w.root, &["update-ref", DEVELOP, &d]);
     rival(DEVELOP, [&d, &filed], 1);
     let (r, did) = w.run_with(&w.ask(), &|_, _| 0, &|| Ok(false));
-    l7r_os::spawn::answering(None);
+    karo_os::spawn::answering(None);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("is left so"), "{}", r.stdout);
     assert_eq!(did.last().unwrap(), "refresh");

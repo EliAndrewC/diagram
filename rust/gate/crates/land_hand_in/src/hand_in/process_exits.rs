@@ -7,8 +7,8 @@
 // merge, about what neither parent holds. The lane's own lint fixes (no task, no builder: `lane_pass`) are not asked: a machine fix
 // keeps what the code does.
 
-use l7r_gate_core::delta_base::with;
-use l7r_gate_process_checks::checks::process_idents::{exits_owed, finished_owed};
+use karo_gate_core::delta_base::with;
+use karo_gate_process_checks::checks::process_idents::{exits_owed, finished_owed};
 
 use super::Asked;
 
@@ -43,7 +43,7 @@ pub(super) fn merged(asked: &Asked, tip: Option<&str>) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use l7r_gate_core::ci::fixtures::put;
+    use karo_gate_core::ci::fixtures::put;
 
     use super::super::tests::pool;
     use super::{refusals, Asked};

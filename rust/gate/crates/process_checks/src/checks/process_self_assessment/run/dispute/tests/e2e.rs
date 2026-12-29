@@ -8,11 +8,11 @@ use crate::checks::tests::{put, repo};
 
 // The env var that makes [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`] the gate binary: the recipe's command line,
 // its words one a line.
-const SHIM: &str = "L7R_DISPUTE_TEST_SHIM_ARGS";
+const SHIM: &str = "KARO_DISPUTE_TEST_SHIM_ARGS";
 
 // The gate binary as the real `make self-assessment-dispute`, `make arbiter-ask` and `make arbiter-ruled` recipes run it: this test
-// binary, asked for this test alone with [`SHIM`] set by the stub `scripts/gates/l7r-gate.sh`, runs `l7r-gate check
-// process-self-assessment ...` (this crate's check) or `l7r-gate arbiter ...` (the arbiter crate's) in its working directory, its
+// binary, asked for this test alone with [`SHIM`] set by the stub `scripts/gates/karo-gate.sh`, runs `karo-gate check
+// process-self-assessment ...` (this crate's check) or `karo-gate arbiter ...` (the arbiter crate's) in its working directory, its
 // stdout to fd 3 (the stub sends the harness's own lines to stderr), and exits with its code; any other command (the Makefile's goal
 // logging) does nothing. Run as a test of the suite, with no [`SHIM`], it does nothing.
 #[test]
@@ -21,14 +21,14 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
         return;
     };
     // the child stands in for the program, so it reads the environment it was given
-    l7r_text::env::started();
+    karo_text::env::started();
     let args: Vec<String> = words.lines().map(str::to_owned).collect();
     let said = match args.first().map(String::as_str) {
-        Some("arbiter") => l7r_gate_arbiter::arbiter::cli(&args[1..]),
+        Some("arbiter") => karo_gate_arbiter::arbiter::cli(&args[1..]),
         // the recipes ask `check process-self-assessment` alone, this crate's own check
         Some("check") if args.get(1).is_some_and(|a| a == "process-self-assessment") => {
             let o = crate::checks::process_self_assessment::cli(&args[2..]);
-            l7r_gate_core::Reply {
+            karo_gate_core::Reply {
                 stdout: o.stdout,
                 stderr: o.stderr,
                 code: o.code,
@@ -47,10 +47,10 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
 
 // A run at the cap in a repository holding the real Makefile, a stub gate running
 // [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`], and feature 999 active.
-fn real_arbiter(tag: &str) -> l7r_os::tempdir::TempDir {
+fn real_arbiter(tag: &str) -> karo_os::tempdir::TempDir {
     let root = to_cap(closed_in(repo(tag)));
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, &root);
+    karo_text::makefile::copy(&tree, &root);
     put(
         &root,
         ".tooling/feature.json",
@@ -61,13 +61,13 @@ fn real_arbiter(tag: &str) -> l7r_os::tempdir::TempDir {
         "specs/open/features/999-some-feature/spec.md",
         "# a feature\n",
     );
-    let stub = root.join("scripts/gates/l7r-gate.sh");
+    let stub = root.join("scripts/gates/karo-gate.sh");
     // the feature pointers a session exports are emptied, so the ask is filed in the fixture's active feature alone
     put(
         &root,
-        "scripts/gates/l7r-gate.sh",
+        "scripts/gates/karo-gate.sh",
         &format!(
-            "#!/bin/sh\nL7R_FEATURE_DIRECTORY= SPECIFY_FEATURE= {SHIM}=\"$(printf '%s\\n' \"$@\")\" exec '{}' --exact \
+            "#!/bin/sh\nKARO_FEATURE_DIRECTORY= SPECIFY_FEATURE= {SHIM}=\"$(printf '%s\\n' \"$@\")\" exec '{}' --exact \
              checks::process_self_assessment::run::dispute::tests::e2e::the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it \
              --nocapture --test-threads=1 3>&1 >&2\n",
             std::env::current_exe().unwrap().display()
@@ -131,7 +131,7 @@ fn a_dispute_past_the_cap_is_asked_through_the_real_make_arbiter_ask_and_its_rea
     }
     let doubled = bundle.contains("$$");
     assert!(!doubled, "{bundle}");
-    let owed = l7r_check_rounds::checks::arbiter::owed(&root);
+    let owed = karo_check_rounds::checks::arbiter::owed(&root);
     assert!(owed.contains_key(TRIGGER), "{owed:?}");
     assert_eq!(lines(&root).pop().unwrap()["kind"], "asked");
     put(

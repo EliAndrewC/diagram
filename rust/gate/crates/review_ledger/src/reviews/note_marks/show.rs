@@ -1,4 +1,4 @@
-// `l7r-gate reviews note-marks` (`make note-marks`): where the notes stand. It prints the count and the list of each state, which add up
+// `karo-gate reviews note-marks` (`make note-marks`): where the notes stand. It prints the count and the list of each state, which add up
 // to the ledger's notes, a note with no mark counted as not begun; the rulings on the marks as they stand; each half of a mark and
 // its pointer that lacks the other; and each note that waits on work which is closed. `--note RN-233` prints one note's marks and
 // rulings, oldest first.
@@ -11,8 +11,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::quoted::flat;
-use l7r_records::features::lookup::{self, At, Folder};
+use karo_gate_core::quoted::flat;
+use karo_records::features::lookup::{self, At, Folder};
 use serde_json::Value;
 
 use super::super::{gitdir, reply};

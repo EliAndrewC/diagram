@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
-use l7r_gate_core::checks::scratch;
+use karo_gate_core::checks::scratch;
 
 use super::{cli, dumps_py, glob, loads, nonfinite, num, py_re, rglob};
 
@@ -94,9 +94,9 @@ pub(super) fn tree(root: &Path) {
         ("pool/hamlets/one/bad.json", "{"),
         ("pool/hamlets/stray.json", "{\"stray_key\": 1}"),
         ("tests/fixtures/budget.json", "{\"per_thing\": 3}"),
-        (".git/l7r-records/perf-log/20261102T000000Z-fanout-old.txt", "old\n"),
-        (".git/l7r-records/perf-log/notes.txt", "x\n"),
-        (".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt", "hem: the chains\n  a -> b\nsink: other\nzz\n"),
+        (".git/karo-records/perf-log/20261102T000000Z-fanout-old.txt", "old\n"),
+        (".git/karo-records/perf-log/notes.txt", "x\n"),
+        (".git/karo-records/perf-log/20261103T000000Z-fanout-adhoc.txt", "hem: the chains\n  a -> b\nsink: other\nzz\n"),
     ];
     for (rel, text) in files {
         put(root, rel, text.as_bytes());
@@ -113,7 +113,7 @@ pub(super) fn tree(root: &Path) {
     }
     let report = std::fs::File::options()
         .append(true)
-        .open(root.join(".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
+        .open(root.join(".git/karo-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
         .unwrap();
     // no reading depends on the report's time; it is set ahead only so that [`stale`] makes a real change
     report
@@ -124,9 +124,9 @@ pub(super) fn tree(root: &Path) {
 
 // Makes the tree a git repository, if it is none, and keys its run on the code it holds now: the audit reads only a run of this code.
 pub(super) fn rekey(root: &Path) {
-    // `.git/HEAD` and not `.git`: the call-chain report written into the tree already made `.git/l7r-records/`
+    // `.git/HEAD` and not `.git`: the call-chain report written into the tree already made `.git/karo-records/`
     if !root.join(".git/HEAD").exists() {
-        let said = l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
+        let said = karo_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q"]);
         assert!(said.ok(), "{}", said.err);
     }
     let key = crate::measure::work_budget::code_key(root).unwrap();
@@ -145,7 +145,7 @@ pub(super) fn rekey(root: &Path) {
 fn stale(root: &Path) {
     let report = std::fs::File::options()
         .append(true)
-        .open(root.join(".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
+        .open(root.join(".git/karo-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
         .unwrap();
     report
         .set_modified(SystemTime::now() - Duration::from_secs(5000))
@@ -505,11 +505,11 @@ fn the_out_directory_is_replaced_and_a_file_there_fails() {
         default.stdout,
         format!(
             "{}/work-budget-budget-{phase}/MANIFEST.md\n",
-            l7r_gate_core::record::bundle::default_root().display()
+            karo_gate_core::record::bundle::default_root().display()
         )
     );
     std::fs::remove_dir_all(
-        l7r_gate_core::record::bundle::default_root().join(format!("work-budget-budget-{phase}")),
+        karo_gate_core::record::bundle::default_root().join(format!("work-budget-budget-{phase}")),
     )
     .unwrap();
 }
@@ -539,7 +539,7 @@ fn an_audit_bundles_the_stage_its_counters_and_its_calls() {
     assert!(counts.starts_with("{\n \"run\": \"20261102T000000Z-b.json\",\n \"summary\": {\n  \"per\": {\n   \"40\": {\n    \"ops\": 1"), "{counts}");
     assert_eq!(
         std::fs::read_to_string(out.join("chains.txt")).unwrap(),
-        "from .git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt (history: nothing regenerates it, so it may describe an older engine)\n\nhem: the chains\n  a -> b\n"
+        "from .git/karo-records/perf-log/20261103T000000Z-fanout-adhoc.txt (history: nothing regenerates it, so it may describe an older engine)\n\nhem: the chains\n  a -> b\n"
     );
     assert_eq!(
         std::fs::read_to_string(out.join("budget.json")).unwrap(),
@@ -699,7 +699,7 @@ fn an_audit_reads_an_old_report_as_history_and_refuses_a_missing_run() {
     assert!(std::fs::read_to_string(d.join("out/chains.txt"))
         .unwrap()
         .contains("history"));
-    std::fs::remove_dir_all(d.join(".git/l7r-records/perf-log")).unwrap();
+    std::fs::remove_dir_all(d.join(".git/karo-records/perf-log")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 0);
     assert_eq!(
         std::fs::read_to_string(d.join("out/chains.txt")).unwrap(),

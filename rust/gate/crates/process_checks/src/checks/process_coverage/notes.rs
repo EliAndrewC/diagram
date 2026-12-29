@@ -3,7 +3,7 @@
 //
 // A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours.
 //
-// A pointer line (`l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to another file. It is
+// A pointer line (`karo_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to another file. It is
 // read as that block; a pointer that finds no words is refused with its fix. A line after an id line that opens as a pointer and does not
 // parse is read as a block too, so that the refusal names its malformed part and not the id line before it, which stands where it should.
 
@@ -71,7 +71,7 @@ fn kinds(lines: &[&str], file: &str, problems: &mut Vec<String>) -> Vec<Kind> {
             Kind::Text
         } else if id_of(line).is_some() {
             Kind::Id
-        } else if l7r_gate_core::quoted::pointer(line).is_some() {
+        } else if karo_gate_core::quoted::pointer(line).is_some() {
             Kind::Pointer
         } else if let Some(why) = malformed_after_id(lines, at, out.last()) {
             problems.push(format!("{file}:{}: {why}", at + 1));
@@ -93,9 +93,9 @@ fn malformed_after_id(lines: &[&str], at: usize, before: Option<&Kind>) -> Optio
     if before != Some(&Kind::Id) {
         return None;
     }
-    let why = l7r_gate_core::quoted::malformed(lines[at])?;
+    let why = karo_gate_core::quoted::malformed(lines[at])?;
     let id = id_of(lines[at - 1]).unwrap_or_default();
-    Some(format!("the line after {id}'s id line opens as a pointer to the GM's words but does not parse: {why} - write it as {}", l7r_gate_core::quoted::FORM))
+    Some(format!("the line after {id}'s id line opens as a pointer to the GM's words but does not parse: {why} - write it as {}", karo_gate_core::quoted::FORM))
 }
 
 fn unclosed(file: &str, at: usize) -> String {
@@ -125,9 +125,9 @@ pub(super) fn read(
         if *kind != Kind::Pointer {
             continue;
         }
-        let at_ptr = l7r_gate_core::quoted::pointer(lines[at])
+        let at_ptr = karo_gate_core::quoted::pointer(lines[at])
             .unwrap_or_else(|| unreachable!("a pointer line"));
-        if let Err(why) = l7r_gate_core::quoted::words(&at_ptr, read_file) {
+        if let Err(why) = karo_gate_core::quoted::words(&at_ptr, read_file) {
             problems.push(format!("{file}:{}: the GM's words this line points to are not found: {why} - point it at the heading and the opening of his words as their file writes them", at + 1));
         }
     }

@@ -63,11 +63,11 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make test-starts` | the most real git processes that the tests of three mended crates started in one run of the last three days, and their mean seconds at promotion (S2301, S2313) | `rust/gate/crates/pace/src/pace/starts.rs` |
 | `make crate-users` | how many crates are built on each crate named, by their libraries or their tests, at HEAD: those compiled again at its every edit (S2393) | `rust/gate/crates/pace/src/pace/crates.rs` |
 | `make cover-builds` | the workspace coverage builds of a window, each with its wall time, peak memory and tree, and the kills | `rust/gate/crates/measure_lane/src/measure/cover_builds.rs` |
-| `make tool-builds` | the builder trees' tool builds of a window and their slot waits by binary and make, the paperwork and `l7r-rust` builds (rows D and E) classed by the task's edited crates, why each build with only a built-on crate edited found no kept build, and the kept-build runs the transcripts carry (499 T79) | `rust/gate/crates/measure_lane/src/measure/tool_builds.rs` |
+| `make tool-builds` | the builder trees' tool builds of a window and their slot waits by binary and make, the paperwork and `karo-rust` builds (rows D and E) classed by the task's edited crates, why each build with only a built-on crate edited found no kept build, and the kept-build runs the transcripts carry (499 T79) | `rust/gate/crates/measure_lane/src/measure/tool_builds.rs` |
 | `make slot-tell` | the slot telling of the pool trees' one-crate builds and checks over a window, by telling and crates compiled with their slot-wait minutes, the told-wide-compiled-one by the reasons the `wide` field names; `REPLAY=1` the telling replayed from each tree's reflog, as told before 497 T46 and by its rule (499 T46) | `rust/gate/crates/measure_lane/src/measure/slot_tell.rs` |
 | `make holder-peaks` | each build-slot holder kind's memory over its base, read alone, beside no other wide holder, and as an upper bound | `rust/gate/crates/measure_lane/src/measure/holders.rs` |
 | `make census` | a live census of every compiler process for some seconds: each one's tree, profile, crate, build slot and origin | `rust/gate/crates/measure_lane/src/measure/census.rs` |
-| `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/l7r-events/samples/`), stop it | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` |
+| `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/karo-events/samples/`), stop it | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` |
 | `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills; beneath it the processor's speed, temperature, power limit and throttled time | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs`) |
 | `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/gates/callgrind.sh` |
 
@@ -103,15 +103,15 @@ The report that re-runs recorded measurements, the targets that measure only bes
 | `make crate-split-report` | the same table again from a build's work directory's logs | `rust/gate/crates/measure_lane/src/measure/crate_split/build.rs` |
 | `make crate-split-replay` | what each past commit to a crate compiles before and after its split: the crates holding its files and every crate built on them, their mean count and lines | `rust/gate/crates/measure_lane/src/measure/crate_split/replay.rs` |
 
-`make figures` re-runs, among others, two commands no target runs directly: `l7r-gate measure push-check-times` (each of the push's
-checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `l7r-gate measure spec <feature> <name>` (the past
+`make figures` re-runs, among others, two commands no target runs directly: `karo-gate measure push-check-times` (each of the push's
+checks timed, `rust/gate/crates/measure/src/measure/push_check_times.rs`) and `karo-gate measure spec <feature> <name>` (the past
 features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec.rs`).
 
 **Targets that call a measurement only beside their own work.** Each of these acts first; the measurement is a side line:
 
-- `make done` (the whole gate, tier 3): records the run's host snapshot, failures and phases (`l7r-gate measure runstats`,
+- `make done` (the whole gate, tier 3): records the run's host snapshot, failures and phases (`karo-gate measure runstats`,
   `rust/gate/crates/measure/src/measure/runstats.rs`) and holds the run to its runtime ratchet, the median of its recorded green runs
-  (`l7r-gate measure gatecost`, `rust/gate/crates/measure/src/measure/gatecost.rs`, and `measure ratchet`,
+  (`karo-gate measure gatecost`, `rust/gate/crates/measure/src/measure/gatecost.rs`, and `measure ratchet`,
   `rust/gate/crates/tree/src/measure/ratchet.rs`).
 - `make quick`: holds a run that built no tool to its ceiling, net of the host's load (`measure ratchet`, the same file).
 - `make help`: lists every target, then prints `make done`'s median time over its recent recorded runs (`measure gatecost`).
@@ -127,7 +127,7 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
 `make work-budget-bundle` writes what the `work-budget` agent judges a stage's budget from
 (`rust/maps/measures/src/measure/work_budget_bundle.rs`).
 
-**Measurements no target runs**, each asked as `l7r-gate measure <name>`, all of what a review check costs:
+**Measurements no target runs**, each asked as `karo-gate measure <name>`, all of what a review check costs:
 
 - `model-trial`: a review check run again on another model against a recorded run, its reply and its cost beside the old one's
   (`rust/gate/crates/trials/src/measure/model_trial.rs`).

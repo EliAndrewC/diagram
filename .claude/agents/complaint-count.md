@@ -24,7 +24,7 @@ stands where it does. Your prompt names yours. Take its one step, and stop.
 ## It is `open`: choose the number
 
 1. Read their words at every moment they said it. If you can, read what stood on their screen then: the session's transcripts are
-   `~/.claude/projects/-diagram/*.jsonl`, by time; read a stretch of one, never the whole.
+   `~/.claude/projects/-karo/*.jsonl`, by time; read a stretch of one, never the whole.
 2. The number counts the very thing they see or lose, and not what we do about it. Words written, tasks landed and checks passed are not what they see.
    Where the thing itself cannot be counted, take the nearest and say why in `STANDIN=`.
 3. Look for a `make` target that counts it (`make help`); `make screen-turns` is one. It must take `SINCE=` and `UNTIL=` and print `NUMBER <n> WORK

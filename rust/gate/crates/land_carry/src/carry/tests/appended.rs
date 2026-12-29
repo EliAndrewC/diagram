@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use karo_gate_core::ci::fixtures::{git, put};
 
 use crate::held::repo;
 
@@ -25,7 +25,7 @@ fn append(root: &Path, path: &str, row: &str) {
 
 // Whether `git merge` of `other` into the branch checked out ended clean.
 fn merged(root: &Path, other: &str) -> bool {
-    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args([
+    let done = karo_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "merge",
         "-q",
         "--no-edit",

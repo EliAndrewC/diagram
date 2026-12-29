@@ -7,7 +7,7 @@
 // `adopted`, a mechanism in force, or `declined`, an option weighed and not built, so that the reasons against it can be looked up; a
 // declined entry's `measurement` is what spoke against it and its `falsifier` what would reopen it.
 //
-// `l7r-gate check audit-register`:
+// `karo-gate check audit-register`:
 //
 // - `--delta ROOT` (`make static` and the push): every entry the delta changes or leans on is well formed, each mechanism it adds (`detect.rs` says what counts as
 //   one) is named by an entry's `covers:` line, and each measurement it saves is named by a process decision
@@ -190,7 +190,7 @@ fn read_tree(root: &Path) -> Vec<Entry> {
 
 // What a git call printed, or None where it failed.
 fn answered(root: &Path, args: &[&str]) -> Option<String> {
-    l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+    karo_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -227,7 +227,7 @@ fn faults(
     let changed = answered(root, &args).map(|said| {
         let mut paths: Vec<String> = said.lines().map(str::to_owned).collect();
         if let Head::Tree = head {
-            paths.extend(l7r_base::untracked::under(root, &[DIR]));
+            paths.extend(karo_base::untracked::under(root, &[DIR]));
         }
         paths
     });
@@ -341,7 +341,7 @@ fn today() -> String {
     let secs = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
-    let (y, m, d, ..) = l7r_os::log::civil(secs);
+    let (y, m, d, ..) = karo_os::log::civil(secs);
     format!("{y:04}-{m:02}-{d:02}")
 }
 
@@ -437,9 +437,9 @@ fn judge(
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.delta_alone
-// The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`l7r_gate_core::delta_base`).
+// The merge base the push judges against (HEAD where there is none); at a hand-in, the base it names (`karo_gate_core::delta_base`).
 fn base(root: &Path) -> String {
-    let base = l7r_gate_core::delta_base::of(root);
+    let base = karo_gate_core::delta_base::of(root);
     let base = base.trim();
     if base.is_empty() {
         "HEAD".to_owned()
@@ -459,7 +459,7 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     let mut outcome = match judge(items, &entries, &unnamed, &bad) {
         Ok(n) => Outcome::out(format!("audit-register: {} entries, those the delta changes well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
         Err(Refused { text: why, what }) => match escape {
-            Some(reason) if l7r_base::escape::enough(reason) => {
+            Some(reason) if karo_base::escape::enough(reason) => {
                 // ESCAPE RECORDED HERE: AUDIT_ENTRY_OK
                 record(root, log, "escaped", reason, json!({ "refused": what }));
                 Outcome::out(format!("audit-register: ESCAPED ({ESCAPE}: {reason}) - it would have refused:\n{why}"))
@@ -490,9 +490,9 @@ fn detail(what: &[String]) -> String {
 // A firing, recorded in the guard log. Its context holds everything refused, uncut, for an escape too: whether a refusal was false is
 // judged from what it named, and the tree judged tells a test's fixture from work.
 fn record(root: &Path, log: &Path, event: &str, detail: &str, context: Value) {
-    let _ = l7r_os::log::write_at(
+    let _ = karo_os::log::write_at(
         log,
-        &l7r_os::log::Entry {
+        &karo_os::log::Entry {
             guard: "audit-register",
             event,
             detail,
@@ -561,7 +561,7 @@ fn selftest() -> Outcome {
     Outcome::selftest(passed, "audit-register selftest passed\n", "audit-register selftest FAILED - the check itself is broken; fix rust/gate/crates/checks/src/checks/audit_register.rs\n".to_owned())
 }
 
-// `l7r-gate check audit-register --delta ROOT | --range BASE HEAD [--root R] [--empty-register] | --list [--root R] [--today D] | --selftest`.
+// `karo-gate check audit-register --delta ROOT | --range BASE HEAD [--root R] [--empty-register] | --list [--root R] [--today D] | --selftest`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let after = |flag: &str, n: usize| {
         args.iter()
@@ -576,19 +576,19 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
         Some("--delta") => match args.get(1) {
-            Some(r) => l7r_base::untracked::held(|| delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_os::log::dir())),
-            None => Outcome::usage("usage: l7r-gate check audit-register --delta ROOT\n"),
+            Some(r) => karo_base::untracked::held(|| delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &karo_os::log::dir())),
+            None => Outcome::usage("usage: karo-gate check audit-register --delta ROOT\n"),
         },
         Some("--range") => match (args.get(1), args.get(2)) {
             (Some(b), Some(h)) => range(root, b, h, args.iter().any(|a| a == "--empty-register")),
-            _ => Outcome::usage("usage: l7r-gate check audit-register --range BASE HEAD [--root R] [--empty-register]\n"),
+            _ => Outcome::usage("usage: karo-gate check audit-register --range BASE HEAD [--root R] [--empty-register]\n"),
         },
         Some("--list") => {
             let entries = read_tree(root);
             let backfill = uncovered(detect::items(root, EMPTY_TREE, &Head::Tree), &entries);
             Outcome::out(list(&entries, after("--today", 1).map_or_else(today, str::to_owned).as_str(), &backfill))
         }
-        _ => Outcome::usage("usage: l7r-gate check audit-register --delta ROOT | --range BASE HEAD [--root R] [--empty-register] | --list [--root R] [--today YYYY-MM-DD] | --selftest\n"),
+        _ => Outcome::usage("usage: karo-gate check audit-register --delta ROOT | --range BASE HEAD [--root R] [--empty-register] | --list [--root R] [--today YYYY-MM-DD] | --selftest\n"),
     }
 }
 

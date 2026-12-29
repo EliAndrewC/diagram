@@ -5,7 +5,7 @@ use std::path::Path;
 
 use super::{cli, the_projects};
 
-fn run(a: &[&str]) -> l7r_gate_core::Reply {
+fn run(a: &[&str]) -> karo_gate_core::Reply {
     cli(&a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 
@@ -32,13 +32,13 @@ const REFUSED: &[(&[&str], i32, &str)] = &[
 
 #[test]
 fn every_verb_the_usage_names_reaches_its_own_tool() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
+    let _none = karo_gate_core::ci::fixtures::no_repo("program-verbs");
     let usage = run(&["nope"]);
     assert_eq!((usage.code, usage.stdout.as_str()), (2, ""));
     assert_eq!(run(&[]), usage);
     let verbs = usage
         .stderr
-        .strip_prefix("usage: l7r-gate reviews ")
+        .strip_prefix("usage: karo-gate reviews ")
         .and_then(|t| t.strip_suffix(" ...\n"))
         .unwrap();
     let asked: Vec<&str> = REFUSED.iter().map(|(line, ..)| line[0]).collect();
@@ -54,9 +54,9 @@ fn every_verb_the_usage_names_reaches_its_own_tool() {
 // Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
 fn a_verb_the_project_lists_is_its_program_s_to_answer() {
-    let dir = l7r_os::tempdir::TempDir::new("reviews-listed");
+    let dir = karo_os::tempdir::TempDir::new("reviews-listed");
     let ask = |verb: &str| the_projects(dir.path(), Some(verb), &["-c".into(), "exit 3".into()]);
-    let list = dir.path().join(l7r_project::listed::file("reviews"));
+    let list = dir.path().join(karo_project::listed::file("reviews"));
     std::fs::create_dir_all(list.parent().unwrap()).unwrap();
     std::fs::write(
         &list,
@@ -64,7 +64,7 @@ fn a_verb_the_project_lists_is_its_program_s_to_answer() {
     )
     .unwrap();
     let warn = "#!/bin/sh\nprintf 'one\\ntwo\\n' >&2; exit 4\n";
-    l7r_gate_core::write_executable(&dir.path().join("warn.sh"), warn);
+    karo_gate_core::write_executable(&dir.path().join("warn.sh"), warn);
     assert_eq!(ask("weigh").code, 3);
     let told = ask("tell");
     assert_eq!((told.stdout.as_str(), told.code), ("told -c exit 3\n", 0));

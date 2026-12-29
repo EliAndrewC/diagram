@@ -1,8 +1,8 @@
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.guard_unanswered_said
 //
-// The map project's guards on Claude Code's tool calls: the program `l7r-maps-guards`, which `.settings/project/guards.toml` lists and
-// `l7r-guard`'s `listed-hooks` starts with the hook's input (`rust/guard/shared/hooks/src/guards/listed_hooks.rs`). It answers by the hook
-// protocol, as `l7r-guard` does itself.
+// The map project's guards on Claude Code's tool calls: the program `karo-maps-guards`, which `.settings/project/guards.toml` lists and
+// `karo-guard`'s `listed-hooks` starts with the hook's input (`rust/guard/shared/hooks/src/guards/listed_hooks.rs`). It answers by the hook
+// protocol, as `karo-guard` does itself.
 
 pub mod guards;
 mod worst;
@@ -10,12 +10,12 @@ mod worst;
 use std::io::Read;
 use std::path::Path;
 
-use l7r_hooks::guards::listed_hooks::{CALLED_IN, ON_PASS, WORST};
-use l7r_hooks::protocol::{judged, Event, Guard, Reply, ONLY};
+use karo_hooks::guards::listed_hooks::{CALLED_IN, ON_PASS, WORST};
+use karo_hooks::protocol::{judged, Event, Guard, Reply, ONLY};
 use serde_json::{json, Value};
 
 // The program's name, its `[[bin]]`.
-pub const NAME: &str = "l7r-maps-guards";
+pub const NAME: &str = "karo-maps-guards";
 
 // The exit for words this program does not know: no answer to a hook, which would take 2 for a refusal.
 // PROCESS: NONE - sysexits' own code for a wrong command line.
@@ -134,9 +134,9 @@ fn reply(code: i32, stdout: String, stderr: String) -> Reply {
     }
 }
 
-// the git in memory its tests ask through `l7r_git_seam` (S2363)
+// the git in memory its tests ask through `karo_git_seam` (S2363)
 #[cfg(test)]
-use l7r_held_git as _;
+use karo_held_git as _;
 
 #[cfg(test)]
 mod tests;

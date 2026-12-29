@@ -10,7 +10,7 @@
 
 use std::path::Path;
 
-use l7r_lane::lane_log::promotion;
+use karo_lane::lane_log::promotion;
 use serde_json::Value;
 
 use super::stuck;

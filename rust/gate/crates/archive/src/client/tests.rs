@@ -1,11 +1,11 @@
-// The browser run as a program, with a stand-in for `l7r-gate.sh browser serve` that speaks its protocol. The stand-in is this test binary
+// The browser run as a program, with a stand-in for `karo-gate.sh browser serve` that speaks its protocol. The stand-in is this test binary
 // started again to run [`the_stand_in_server`] alone.
 
 use std::io::{BufRead, Write};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{launcher, netloc, Polite, Process, HOST_GAP};
@@ -89,7 +89,7 @@ fn launcher_at(dir: &Path, body: &str) -> PathBuf {
     let at = dir.join("serve");
     // not written by this process: a script it wrote itself can fail to run with "Text file busy", while a child that another test's thread
     // forked still holds it open
-    l7r_gate_core::write_executable(&at, body);
+    karo_gate_core::write_executable(&at, body);
     at
 }
 
@@ -165,7 +165,7 @@ fn a_browser_that_will_not_start_is_an_error() {
     assert!(Process::start_with(&dir.path().join("missing")).is_err());
     assert_eq!(
         launcher(Path::new("/r")).file_name().unwrap(),
-        "l7r-gate.sh"
+        "karo-gate.sh"
     );
     assert_eq!(
         (netloc("http://u@h:8/x"), netloc("not a url")),

@@ -1,6 +1,6 @@
 // The lock a hand-in and a filing share.
 
-use l7r_gate_core::ci::fixtures::scratch;
+use karo_gate_core::ci::fixtures::scratch;
 
 use super::{hold, LOCK};
 use crate::held::inited;

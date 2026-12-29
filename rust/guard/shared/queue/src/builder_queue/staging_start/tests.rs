@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use super::*;
-use l7r_os::tempdir::TempDir;
+use karo_os::tempdir::TempDir;
 
 use crate::testkit::git;
 
@@ -37,7 +37,7 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);
     std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
-    l7r_os::testkit::tasks::put(&root.join("specs/open/features/9001-x"), tasks);
+    karo_os::testkit::tasks::put(&root.join("specs/open/features/9001-x"), tasks);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "filed"]);
     let sha = git(root, &["rev-parse", "HEAD"]);
@@ -140,7 +140,7 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
     filed(
         &root,
         &other,
-        "- [ ] T01 builds on refs/l7r/done/9001-T05\n",
+        "- [ ] T01 builds on refs/karo/done/9001-T05\n",
     );
     assert_eq!(at(), says("9001 T05", &done));
     // a subject that only names a task (filed, tagged, ticked) is no done commit
@@ -162,9 +162,9 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
         assert_eq!(at(), None, "{subject}");
     }
     // a done ref staging holds and develop lacks, whatever its subject; one develop holds too: none
-    git(&root, &["update-ref", "refs/l7r/done/9001-T07", &tip]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T07", &tip]);
     assert_eq!(at(), says("9001 T07", &tip));
-    git(&root, &["update-ref", "refs/l7r/done/9001-T07", &develop]);
+    git(&root, &["update-ref", "refs/karo/done/9001-T07", &develop]);
     assert_eq!(at(), None);
     // the task's own number on its line is no dependency
     filed(&root, &tip, "- [ ] T01 like T01 before it\n");
@@ -180,7 +180,7 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     let (_, staging) = three(&root, line);
     std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
     std::fs::write(
-        root.join(l7r_records::features::moved::MAP),
+        root.join(karo_records::features::moved::MAP),
         "8001 T622\t9001 T05\t2026-12-18\n",
     )
     .unwrap();
@@ -197,7 +197,7 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     git(&root, &["update-ref", STAGING, &staging]);
     let bare = on_staging(&root, "a subject naming no task");
     assert_eq!(at(), None);
-    git(&root, &["update-ref", "refs/l7r/done/8001-T622", &bare]);
+    git(&root, &["update-ref", "refs/karo/done/8001-T622", &bare]);
     assert_eq!(at(), says(&bare));
     // its own earlier part under an old id; a standalone task by its own
     let old = on_staging(&root, "8001 T622: a helper");
@@ -326,7 +326,7 @@ fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
     let mut list: Vec<String> = (10..18).map(|n| format!("9001 T{n}")).collect();
     list.push("9001 T02".to_owned());
     list[0] = "9001 T01".to_owned();
-    l7r_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
+    karo_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
     let start = |t: &str| staging_start(&root, "9001", &[t.to_owned()]);
     let why = start("T01").unwrap();
     let first = why.starts_with("T01 is among the first of the priority");

@@ -33,11 +33,11 @@ fn a_session_call_names_the_tasks_its_command_or_dispatch_names() {
         ),
         ("make plan-section T='T9'", vec!["T9"]),
         (
-            "c=$(git rev-parse refs/l7r/done/451-T462); make carry COMMIT=$c",
+            "c=$(git rev-parse refs/karo/done/451-T462); make carry COMMIT=$c",
             vec!["T462"],
         ),
         (
-            "git rev-parse refs/l7r/done/461-landing-T06 refs/l7r/done/451-T7a",
+            "git rev-parse refs/karo/done/461-landing-T06 refs/karo/done/451-T7a",
             vec!["T06", "T7a"],
         ),
         (
@@ -102,7 +102,7 @@ fn a_task_branch_names_its_tasks_as_a_done_ref_does() {
         ),
         ("git log task/461-landing-T06+T7a", vec!["T06", "T7a"]),
         (
-            "git rev-parse refs/l7r/done/451-T4 task/451-T5",
+            "git rev-parse refs/karo/done/451-T4 task/451-T5",
             vec!["T4", "T5"],
         ),
         ("cat rust/gate/crates/task/src/builder_done.rs", vec![]),

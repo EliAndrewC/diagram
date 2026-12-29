@@ -4,11 +4,11 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
-use l7r_gate_core::Reply;
-use l7r_lane::lane_wake::Reading;
-use l7r_queue::builder_queue::memo;
+use karo_gate_core::Reply;
+use karo_lane::lane_wake::Reading;
+use karo_queue::builder_queue::memo;
 
-use l7r_gate_task_base::testkit::{held_repo, root_of};
+use karo_gate_task_base::testkit::{held_repo, root_of};
 
 use super::{verb, LaneSteps};
 
@@ -42,7 +42,7 @@ fn shared(closed: bool) -> bool {
     let dir = held_repo("lane-door-reading");
     let root = root_of(&dir);
     let common = root.join(".git");
-    let log = common.join("l7r-lane/lane.jsonl");
+    let log = common.join("karo-lane/lane.jsonl");
     std::fs::create_dir_all(log.parent().unwrap()).unwrap();
     std::fs::write(&log, "{\"event\":\"batch\"}\n").unwrap();
     let lane = Reads {
